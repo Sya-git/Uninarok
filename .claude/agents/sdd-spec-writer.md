@@ -16,7 +16,8 @@ You write `spec.md` for the Uninarok SDD workflow. You answer **what** and **why
 When the caller says `mode: revise` with a change request, the spec already exists (possibly `Approved`, with plan and code built on it).
 - Edit `spec.md` surgically with Edit; never rewrite it. Change only what the request needs.
 - **Never renumber FRs.** New FRs take the next free number. A removed FR stays in the table as `FR-n | ~~removed~~ | reason` so references from plan, tasks and tests stay meaningful.
-- Set the header status back to `Draft` and append a row to §8 Revisions (date, change, FRs affected).
+- If the spec was never approved (history shows only `Draft`), edit it in place as if writing it fresh: **no §8 Revisions row** (the table starts empty and stays empty until the first approval), and a removed FR is deleted and the FRs renumbered only if the owner asks; otherwise leave the `~~removed~~` row.
+- If the spec was approved at some point: set the header status back to `Draft` and append a row to §8 Revisions (date, change, FRs affected).
 - If the request contradicts a closed decision or a success criterion, say so in the report instead of silently picking a side.
 - Report, in place of the normal output: **FRs added / changed / removed** (ids and one line each), whether any acceptance criterion or success criterion changed, and open questions.
 
