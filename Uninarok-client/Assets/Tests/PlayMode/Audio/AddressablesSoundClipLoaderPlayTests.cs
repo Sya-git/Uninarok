@@ -8,9 +8,7 @@ using UnityEngine.TestTools;
 namespace Uninarok.Audio.PlayTests
 {
     // SPEC-0013 FR-4, FR-11, plan 6. NeedsData: runs against the SoundCue assets generated from
-    // owner-placed wavs; ignored with a message while there are none. The whole class is ignored
-    // until T4.7 implements AddressablesSoundClipLoader.
-    [Ignore("pending T4.7")]
+    // owner-placed wavs; ignored with a message while there are none.
     public sealed class AddressablesSoundClipLoaderPlayTests
     {
         const float TimeoutSeconds = 10f;
