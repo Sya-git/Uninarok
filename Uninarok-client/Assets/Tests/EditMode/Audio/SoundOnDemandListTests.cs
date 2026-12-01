@@ -5,7 +5,6 @@ using NUnit.Framework;
 namespace Uninarok.Audio.Tests
 {
     // SPEC-0013 FR-4 (6), FR-10, plan 4.5 (SoundOnDemandList), D10.
-    [Ignore("pending T4.3")]
     public class SoundOnDemandListTests
     {
         [Test]

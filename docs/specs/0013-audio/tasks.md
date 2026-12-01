@@ -72,7 +72,7 @@
 - [x] **T4.2** [core] Tests first for `SoundOnDemandList`: capacity 3, 4th add evicts the oldest and returns it, 5th the next; adding a present row returns false and does not reorder; `Remove`; `Clear` returns the rows; no allocation after construction; `[Ignore("pending T4.3")]`; stub. (FR-4, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T4.3** [core] Implement `SoundOnDemandList` as a fixed ring per plan §4.5 (D10); remove the T4.2 `[Ignore]`s. (FR-4)
+- [x] **T4.3** [core] Implement `SoundOnDemandList` as a fixed ring per plan §4.5 (D10); remove the T4.2 `[Ignore]`s. (FR-4)
   *Done when:* all `SoundOnDemandListTests` pass including the 0 B allocation case.
 
 - [ ] **T4.4** [core] Tests first for the cue table and preload (`SoundPreloadTests`, table-level cases of plan §6, driven by `FakeSoundClipLoader` and `ManualSoundClock` through the internal `SoundCueTable` API the task defines): two requests on one cue load it once; releasing one keeps it, both unload it; `IsDone` only after the last cue; 1,000 `IsDone` polls allocate 0 B; `WaitAsync` completes; a second `Release` ignored; `EndMapScope` releases `Map` slots only, keeps `Session` ones (`LoadCount` stays 1) and empties the on-demand list; an evicted cue still playing unloads only when its last voice ends; a preloaded cue never enters the list and a listed cue that gets preloaded leaves it; a loader reporting a `Ready` cue as `Unloaded` resets the row; a "summoned unit" release unloads only cues no other request holds. `[Ignore("pending T4.5")]`; stubs `SoundCueTable`. (FR-4, FR-10)
