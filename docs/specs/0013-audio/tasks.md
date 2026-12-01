@@ -89,7 +89,7 @@
 
 ## Phase 5: Audio centre
 
-- [ ] **T5.1** [core] Tests first for `SoundRequestBuffer`: 30 requests of one cue in a frame give one entry with the highest given volume and the nearest place (a UI place counts as distance 0); a different cue keeps its own entry; handle-bearing requests are never merged; cleared each frame; no allocation after warm-up; `[Ignore("pending T5.2")]`; stub. (FR-6, FR-10)
+- [x] **T5.1** [core] Tests first for `SoundRequestBuffer`: 30 requests of one cue in a frame give one entry with the highest given volume and the nearest place (a UI place counts as distance 0); a different cue keeps its own entry; handle-bearing requests are never merged; cleared each frame; no allocation after warm-up; `[Ignore("pending T5.2")]`; stub. (FR-6, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
 - [ ] **T5.2** [core] Implement `SoundRequestBuffer` (preallocated array keyed by cue, separate list for handle-bearing) per plan §4.6, D16; remove the T5.1 `[Ignore]`s. (FR-6)
