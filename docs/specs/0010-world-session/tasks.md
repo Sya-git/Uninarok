@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing (revision 2026-11-30 for FR-19, D39: rework T8.7, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
+| **Status** | Implemented (revision 2026-11-30 for FR-19, D39: rework T8.7, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
 
 **How to use this file**
 - Start only when SPEC-0009 is implemented and merged into `main` (its `UnitView`, `UnitSystem`, `RoCamera` with `SnapToTarget` and `AddressablesUnitAssetSource` are what this spec builds on). Work on branch `feature/0010-world-session`.
