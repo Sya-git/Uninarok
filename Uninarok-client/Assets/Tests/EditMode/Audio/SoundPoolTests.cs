@@ -6,7 +6,7 @@ namespace Uninarok.Audio.Tests
     // SPEC-0013 FR-6 (e), plan 4.6 and 6: after warm-up a play creates no source.
     public sealed class SoundPoolTests
     {
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void ThousandPlaysInTurn_AfterWarmUp_InstantiateNothing_FR6()
         {
             using (var kit = new SoundCentreKit())

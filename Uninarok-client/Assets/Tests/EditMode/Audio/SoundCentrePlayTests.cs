@@ -26,7 +26,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- given volume, routing, place (T5.4) ----
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void GivenVolume_IsCueBaseTimesRequest_ForEachRequestKind_FR5()
         {
             var centre = _kit.Start();
@@ -49,7 +49,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.25f, _kit.Active()[0].volume, 1e-5f);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void BaseVolumeHalf_GivesHalfTheGivenVolume_NoMasterCategoryOrSpatialFactor_FR5()
         {
             var centre = _kit.Start();
@@ -64,7 +64,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.5f, _kit.Active()[0].volume, 1e-5f);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void SourceOutput_IsTheCategorysOutput_ArgumentOrCues_FR5()
         {
             var centre = _kit.Start();
@@ -81,7 +81,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreSame(_kit.Ui.Output, _kit.Active()[0].outputAudioMixerGroup);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void UiSource_IsTwoD_PlaceAndUnitSourcesAreThreeD_AtGroundPosition_FR5()
         {
             var centre = _kit.Start();
@@ -97,18 +97,28 @@ namespace Uninarok.Audio.Tests
             centre.PlayAt(cue, new Vector3(3f, 7f, 2f));
             _kit.Frame();
             var placed = _kit.Active()[0];
-            Assert.AreEqual(1f, placed.spatialBlend);
+            AssertThreeD(placed);
             Assert.AreEqual(new Vector3(3f, 0f, 2f), placed.transform.position);
 
             _kit.Frame(1.0);
             centre.PlayOn(cue, unit);
             _kit.Frame();
             var followed = _kit.Active()[0];
-            Assert.AreEqual(1f, followed.spatialBlend);
+            AssertThreeD(followed);
             Assert.AreEqual(new Vector3(4f, 0f, 5f), followed.transform.position);
         }
 
-        [Test, Ignore("pending T5.4")]
+        // A 3D source carries the custom spatial-blend curve (plan 4.8); its spatialBlend property reads the
+        // curve at distance 0, so the curve is what is asserted.
+        static void AssertThreeD(AudioSource source)
+        {
+            Assert.AreEqual(AudioRolloffMode.Custom, source.rolloffMode);
+            var blend = source.GetCustomCurve(AudioSourceCurveType.SpatialBlend);
+            Assert.Greater(blend.length, 1);
+            Assert.AreEqual(1f, blend.Evaluate(1f), 1e-5f);
+        }
+
+        [Test]
         public void FireAndForgetCalls_ReturnNothing_FR5()
         {
             foreach (var name in new[] { "PlayAt", "PlayOn", "PlayUi" })
@@ -119,7 +129,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- volumes and mixer writes (T5.4) ----
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void SetCategoryVolume_WritesToDecibelsToThatCategorysParameterOnly_FR5_FR12()
         {
             var centre = _kit.Start();
@@ -137,7 +147,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1f, centre.VolumeOf(_kit.Effects), 1e-6f);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void SetMasterVolume_WritesOnlyTheMasterParameter_FR5_FR12()
         {
             var centre = _kit.Start();
@@ -154,7 +164,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.25f, centre.MasterVolume, 1e-6f);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void VolumesChanged_IsRaised_AndVolumesAreClampedTo01_FR12()
         {
             var centre = _kit.Start();
@@ -169,7 +179,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0f, centre.VolumeOf(_kit.Effects));
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void SettingsDefaultUnitsVolume_IsWrittenToTheUnitsParameterAtStart_FR12()
         {
             _kit.Settings.Categories = new[]
@@ -195,7 +205,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- clip and pitch (T5.4) ----
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void ThreeClips_ThirtyPlays_UseAllThree_FR11()
         {
             var centre = _kit.Start(seed: 7);
@@ -214,7 +224,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(3, seen.Count);
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void PitchVariation005_StaysWithin095And105_FR11()
         {
             var centre = _kit.Start(seed: 3);
@@ -240,7 +250,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- priority (T5.4) ----
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void Priority_UiZero_OwnCharacterRaised64_MonsterAtCuePriority_FR6()
         {
             var centre = _kit.Start();
@@ -255,7 +265,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(128, PriorityOfOne(centre, c => c.PlayOn(cue, monster)));
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void Priority_PlayAtTheOwnCharactersPosition_IsNotRaised_FR6()
         {
             var centre = _kit.Start();
@@ -267,7 +277,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(128, PriorityOfOne(centre, c => c.PlayAt(cue, own.position)));
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void Priority_OwnCharacterNearTheTop_StaysAtLeastOne_FR6()
         {
             var centre = _kit.Start();
@@ -279,7 +289,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, PriorityOfOne(centre, c => c.PlayOn(cue, own)));
         }
 
-        [Test, Ignore("pending T5.4")]
+        [Test]
         public void Priority_RuleEditInTheSettings_ChangesTheValues_FR6_FR12()
         {
             _kit.Settings.Priority = new SoundPriorityRule { UiPriority = 5, OwnCharacterBoost = 100, MostImportantNonUi = 10 };

@@ -2,46 +2,322 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.Pool;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.Audio
 {
-    // SPEC-0013 FR-4, FR-5, FR-6, FR-11, FR-12, plan 4.6. Signatures only (T5.3); the bodies come with T5.4 to T5.6.
+    // SPEC-0013 FR-4, FR-5, FR-6, FR-11, FR-12, plan 4.6. T5.4: pools, voices, volumes and mixer writes, voice start
+    // and the Play* request entry. Flush rules 1 to 5 beyond "the cue is Ready", the no-preload path, following of
+    // units, EndMapScope and Dispose are T5.5; the handle-bearing family is T5.6.
     public sealed class SoundCentre : ISoundCentre, IDisposable
     {
+        const int VoiceCapacity = 128;
+        const int RequestCapacity = 64;
+        const int MaxPooled3D = 512;
+        const int MaxPooledUi = 32;
+
+        readonly SoundSettings _settings;
+        readonly ISoundClipLoader _loader;
+        readonly ISoundMixerLevels _mixers;
+        readonly ISoundClock _clock;
+        readonly Transform _root;
+        readonly System.Random _random;
+        readonly SoundCueTable _table;
+        readonly SoundRequestBuffer _buffer = new SoundRequestBuffer(RequestCapacity);
+        readonly SoundVoices _voices = new SoundVoices(VoiceCapacity);
+        readonly SoundCounters _counters = new SoundCounters();
+        readonly SoundPriorityRule _priorityRule;
+        readonly SoundSpatialCurves _curves;
+        readonly ObjectPool<AudioSource> _pool3D;
+        readonly ObjectPool<AudioSource> _poolUi;
+        readonly AudioMixerGroup _masterGroup;
+
+        // Stored volumes (FR-5, FR-12): what the centre wrote, never read back from a mixer.
+        float _master;
+        readonly List<SoundCategory> _categories = new List<SoundCategory>();
+        readonly List<float> _categoryVolumes = new List<float>();
+        bool _defaultsWritten;
+
         public SoundCentre(SoundSettings settings, ISoundClipLoader loader, ISoundMixerLevels mixers, ISoundClock clock, Transform root, int randomSeed = 0)
         {
-            throw new NotImplementedException();
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _loader = loader ?? throw new ArgumentNullException(nameof(loader));
+            _mixers = mixers ?? throw new ArgumentNullException(nameof(mixers));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _root = root;
+            // 0 means "not seeded"; any other value gives a repeatable sequence (tests).
+            _random = randomSeed == 0 ? new System.Random() : new System.Random(randomSeed);
+            _table = new SoundCueTable(loader, settings.OnDemandCapacity);
+            _priorityRule = settings.Priority;
+            _curves = SoundSpatial.Build(SoundSpatial.OrDefaults(settings.Spatial));
+
+            _master = Mathf.Clamp01(settings.MasterVolume);
+            if (settings.Categories != null)
+            {
+                for (int i = 0; i < settings.Categories.Length; i++)
+                {
+                    var c = settings.Categories[i];
+                    if (c.Category != null) StoreCategory(c.Category, c.Volume);
+                }
+            }
+            if (settings.MasterMixer != null)
+            {
+                var groups = settings.MasterMixer.FindMatchingGroups("Master");
+                if (groups != null && groups.Length > 0) _masterGroup = groups[0];
+            }
+
+            if (settings.Source3D == null || settings.SourceUi == null)
+                throw new InvalidOperationException("[Audio] SoundSettings has no Source3D or SourceUi prefab");
+
+            _pool3D = MakePool(settings.Source3D, true, MaxPooled3D);
+            _poolUi = MakePool(settings.SourceUi, false, MaxPooledUi);
+            Warm(_pool3D, settings.Warm3D);
+            Warm(_poolUi, settings.WarmUi);
         }
 
         public ISoundListenerSource Listener { get; set; }   // null: listener at the origin, yaw 0
 
-        public float MasterVolume => throw new NotImplementedException();
-        public void SetMasterVolume(float v) => throw new NotImplementedException();
-        public float VolumeOf(SoundCategory c) => throw new NotImplementedException();
-        public void SetCategoryVolume(SoundCategory c, float v) => throw new NotImplementedException();
-        public AudioMixerGroup MasterGroup => throw new NotImplementedException();
-        public event Action VolumesChanged { add => throw new NotImplementedException(); remove => throw new NotImplementedException(); }
+        // ---- volumes (FR-5, FR-12) ----
 
-        public void EndMapScope() => throw new NotImplementedException();
-        public void Tick() => throw new NotImplementedException();
-        public SoundCounters Counters => throw new NotImplementedException();
+        public float MasterVolume => _master;
 
-        public bool TryResolve(string name, out SoundCue cue) => throw new NotImplementedException();
+        public void SetMasterVolume(float v)
+        {
+            _master = Mathf.Clamp01(v);
+            WriteMaster();
+            VolumesChanged?.Invoke();
+        }
 
-        public void PlayAt(SoundCue cue, Vector3 position, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public void PlayOn(SoundCue cue, Transform unit, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public void PlayUi(SoundCue cue, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public SoundHandle StartAt(SoundCue cue, Vector3 position, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public SoundHandle StartOn(SoundCue cue, Transform unit, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public SoundHandle StartUi(SoundCue cue, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();
-        public void Stop(SoundHandle handle) => throw new NotImplementedException();
-        public bool IsPlaying(SoundHandle handle) => throw new NotImplementedException();
+        public float VolumeOf(SoundCategory c)
+        {
+            int i = c != null ? _categories.IndexOf(c) : -1;
+            return i >= 0 ? _categoryVolumes[i] : 1f;
+        }
 
-        public PreloadHandle Preload(IReadOnlyList<SoundCue> cues, PreloadScope scope = PreloadScope.Map) => throw new NotImplementedException();
-        public bool IsDone(PreloadHandle handle) => throw new NotImplementedException();
-        public Awaitable WaitAsync(PreloadHandle handle) => throw new NotImplementedException();
-        public void Release(PreloadHandle handle) => throw new NotImplementedException();
+        public void SetCategoryVolume(SoundCategory c, float v)
+        {
+            if (c == null) return;
+            StoreCategory(c, v);
+            WriteCategory(c);
+            VolumesChanged?.Invoke();
+        }
 
-        public void Dispose() => throw new NotImplementedException();
+        public AudioMixerGroup MasterGroup => _masterGroup;
+        public event Action VolumesChanged;
+
+        void StoreCategory(SoundCategory c, float v)
+        {
+            v = Mathf.Clamp01(v);
+            int i = _categories.IndexOf(c);
+            if (i >= 0) _categoryVolumes[i] = v;
+            else
+            {
+                _categories.Add(c);
+                _categoryVolumes.Add(v);
+            }
+        }
+
+        void WriteMaster()
+        {
+            _mixers.Set(_settings.MasterMixer, _settings.MasterVolumeParameter, SoundMixerLevel.ToDecibels(_master));
+        }
+
+        void WriteCategory(SoundCategory c)
+        {
+            if (c.Output == null) return;
+            _mixers.Set(c.Output.audioMixer, c.VolumeParameter, SoundMixerLevel.ToDecibels(VolumeOf(c)));
+        }
+
+        // ---- frame ----
+
+        public SoundCounters Counters => _counters;
+
+        public void EndMapScope() => throw new NotImplementedException();   // T5.5
+
+        public void Tick()
+        {
+            if (!_defaultsWritten)
+            {
+                _defaultsWritten = true;
+                WriteMaster();
+                for (int i = 0; i < _categories.Count; i++) WriteCategory(_categories[i]);
+            }
+
+            _table.Tick();
+            Flush();
+            EndFinishedVoices();   // T5.5 adds following of unit-placed voices here
+            _buffer.Clear();
+        }
+
+        // ---- requests (FR-5, FR-6) ----
+
+        public bool TryResolve(string name, out SoundCue cue)
+        {
+            if (_settings.Catalog != null) return _settings.Catalog.TryResolve(name, out cue);
+            cue = null;
+            return false;
+        }
+
+        public void PlayAt(SoundCue cue, Vector3 position, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return;
+            Enqueue(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Position, Position = position, Volume = volume });
+        }
+
+        public void PlayOn(SoundCue cue, Transform unit, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return;
+            Enqueue(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Unit, Unit = unit, Volume = volume });
+        }
+
+        public void PlayUi(SoundCue cue, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return;
+            Enqueue(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Ui, Volume = volume });
+        }
+
+        void Enqueue(in SoundRequest request)
+        {
+            _buffer.AddOneShot(request, ListenerPosition());
+        }
+
+        Vector3 ListenerPosition()
+        {
+            var listener = Listener;
+            return listener == null ? Vector3.zero : SoundListenerRule.Pose(listener).position;
+        }
+
+        public SoundHandle StartAt(SoundCue cue, Vector3 position, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
+        public SoundHandle StartOn(SoundCue cue, Transform unit, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
+        public SoundHandle StartUi(SoundCue cue, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
+        public void Stop(SoundHandle handle) => throw new NotImplementedException();   // T5.6
+        public bool IsPlaying(SoundHandle handle) => throw new NotImplementedException();   // T5.6
+
+        // ---- preload (the table owns it; T5.5 adds the rest of the API) ----
+
+        public PreloadHandle Preload(IReadOnlyList<SoundCue> cues, PreloadScope scope = PreloadScope.Map) => _table.Preload(cues, scope);
+        public bool IsDone(PreloadHandle handle) => throw new NotImplementedException();   // T5.5
+        public Awaitable WaitAsync(PreloadHandle handle) => throw new NotImplementedException();   // T5.5
+        public void Release(PreloadHandle handle) => throw new NotImplementedException();   // T5.5
+
+        public void Dispose() => throw new NotImplementedException();   // T5.5
+
+        // ---- flush ----
+
+        void Flush()
+        {
+            for (int i = 0; i < _buffer.OneShotCount; i++)
+            {
+                var request = _buffer.GetOneShot(i);
+                // T5.5: flush rules 1 to 4 (zero volume, muted, silent distance, copies) and the no-preload path;
+                // a request whose cue is not Ready is skipped for now.
+                if (_table.State(request.Cue) != SoundLoadState.Ready) continue;
+                StartVoice(request, true);
+            }
+            // T5.6: handle-bearing requests.
+        }
+
+        void StartVoice(in SoundRequest request, bool fireAndForget)
+        {
+            var cue = request.Cue;
+            bool ui = request.Kind == SoundPlaceKind.Ui;
+
+            Vector3 position = default;
+            if (request.Kind == SoundPlaceKind.Unit)
+            {
+                if (request.Unit == null) return;
+                position = request.Unit.position;
+            }
+            else if (!ui) position = request.Position;
+
+            int clipCount = cue.Clips != null && cue.Clips.Length > 0 ? cue.Clips.Length : 1;
+            var clip = _loader.Clip(cue, _random.Next(clipCount));
+            if (clip == null) return;
+
+            var category = request.Category != null ? request.Category : cue.Category != null ? cue.Category : _settings.DefaultCategory;
+            float given = Mathf.Clamp01(cue.BaseVolume) * Mathf.Clamp01(request.Volume);
+            float pitch = 1f + (float)((_random.NextDouble() * 2.0 - 1.0) * cue.PitchVariation);
+            bool own = request.Kind == SoundPlaceKind.Unit && Listener != null && request.Unit == Listener.OwnCharacter;
+
+            var source = (ui ? _poolUi : _pool3D).Get();
+            source.outputAudioMixerGroup = category != null ? category.Output : null;
+            source.clip = clip;
+            source.volume = given;
+            source.pitch = pitch;
+            source.priority = SoundPriority.Of(_priorityRule, cue.Priority, ui, own);
+            source.loop = request.Loop && !fireAndForget;
+            if (!ui) source.transform.position = new Vector3(position.x, 0f, position.z);
+            source.Play();
+
+            double now = _clock.NowSeconds;
+            int slot = _voices.Reserve();
+            ref var v = ref _voices.At(slot);
+            v.Source = source;
+            v.Cue = cue;
+            v.Category = category;
+            v.Kind = request.Kind;
+            v.Unit = request.Unit;
+            v.GivenVolume = given;
+            v.Ui = ui;
+            v.FireAndForget = fireAndForget;
+            v.Loop = source.loop;
+            v.StartTime = now;
+            v.EndTime = now + clip.length / Mathf.Max(pitch, 0.01f);
+            _table.VoiceStarted(cue, fireAndForget);
+        }
+
+        // One-shots past their end time (the clock's, FR-6) are stopped, their source goes back to the pool and the
+        // cue unloads when nothing else holds it.
+        void EndFinishedVoices()
+        {
+            double now = _clock.NowSeconds;
+            for (int slot = 0; slot < _voices.High; slot++)
+            {
+                ref var v = ref _voices.At(slot);
+                if (!v.InUse || v.Loop || now < v.EndTime) continue;
+                var source = v.Source;
+                var cue = v.Cue;
+                bool fireAndForget = v.FireAndForget;
+                bool ui = v.Ui;
+                _voices.Free(slot);
+                if (source != null) (ui ? _poolUi : _pool3D).Release(source);
+                _table.VoiceEnded(cue, fireAndForget);
+            }
+        }
+
+        // ---- pools (FR-6 (e)) ----
+
+        ObjectPool<AudioSource> MakePool(AudioSource prefab, bool threeD, int maxSize)
+        {
+            var curves = _curves;
+            return new ObjectPool<AudioSource>(
+                createFunc: () =>
+                {
+                    var s = Object.Instantiate(prefab, _root);
+                    if (threeD) SoundSourceConfig.Apply(s, curves);
+                    return s;
+                },
+                actionOnGet: s => s.gameObject.SetActive(true),
+                actionOnRelease: s =>
+                {
+                    s.Stop();
+                    s.clip = null;
+                    s.loop = false;
+                    s.gameObject.SetActive(false);
+                },
+                actionOnDestroy: s => { if (s != null) Object.Destroy(s.gameObject); },
+                collectionCheck: false,
+                defaultCapacity: 16,
+                maxSize: maxSize);
+        }
+
+        static void Warm(ObjectPool<AudioSource> pool, int count)
+        {
+            if (count <= 0) return;
+            var taken = new AudioSource[count];
+            for (int i = 0; i < count; i++) taken[i] = pool.Get();
+            for (int i = 0; i < count; i++) pool.Release(taken[i]);
+        }
     }
 }
