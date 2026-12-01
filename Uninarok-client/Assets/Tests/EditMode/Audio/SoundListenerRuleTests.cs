@@ -6,8 +6,6 @@ namespace Uninarok.Audio.Tests
     // SPEC-0013 FR-7, FR-10, plan 4.8 (SoundListenerRule).
     public class SoundListenerRuleTests
     {
-        const string Pending = "pending T3.5";
-
         sealed class FakeSource : ISoundListenerSource
         {
             public bool HasOwn;
@@ -28,7 +26,7 @@ namespace Uninarok.Audio.Tests
             public Transform OwnCharacter => null;
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_WithOwnCharacter_IsOwnGroundWithYZero()
         {
             var s = new FakeSource { HasOwn = true, Own = new Vector3(12f, 7.5f, -3f), Focus = new Vector3(99f, 99f, 99f) };
@@ -38,7 +36,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(12f, 0f, -3f), pose.position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_AnyCameraTilt_UpIsWorldUp()
         {
             foreach (float tilt in new[] { 0f, 30f, 60f, 89f })
@@ -51,7 +49,7 @@ namespace Uninarok.Audio.Tests
             }
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_NoOwnCharacter_IsCameraFocusGround()
         {
             var s = new FakeSource { HasOwn = false, Focus = new Vector3(5f, 4f, 9f) };
@@ -61,7 +59,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(5f, 0f, 9f), pose.position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_NoOwnCharacter_FollowsFocusAsItMoves()
         {
             var s = new FakeSource { HasOwn = false, Focus = new Vector3(5f, 0f, 9f) };
@@ -72,7 +70,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(-20f, 0f, 14f), SoundListenerRule.Pose(s).position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_Yaw180_IsEuler0_180_0()
         {
             var s = new FakeSource { HasOwn = true, Own = Vector3.zero, Yaw = 180f };
@@ -82,7 +80,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0f, Quaternion.Angle(Quaternion.Euler(0f, 180f, 0f), pose.rotation), 1e-3f);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Pose_Yaw0_IsIdentityRotation()
         {
             var s = new FakeSource { HasOwn = true, Own = Vector3.zero, Yaw = 0f };
