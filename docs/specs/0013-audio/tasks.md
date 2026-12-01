@@ -124,7 +124,7 @@
 
 ## Phase 6: Camera rig listener removal (SPEC-0009 FR-12 revision)
 
-- [ ] **T6.1** [quick] Tests first: `RoCameraRigListenerTests` in `Assets/Tests/EditMode/CameraRig/` (`RoCameraRig.Create` builds no `AudioListener` in its hierarchy; `RoCameraRig.prefab` has none), `[Ignore("pending T6.2")]`; add a reference to `Uninarok.Audio` only if the test needs it. (FR-7)
+- [x] **T6.1** [quick] Tests first: `RoCameraRigListenerTests` in `Assets/Tests/EditMode/CameraRig/` (`RoCameraRig.Create` builds no `AudioListener` in its hierarchy; `RoCameraRig.prefab` has none), `[Ignore("pending T6.2")]`; add a reference to `Uninarok.Audio` only if the test needs it. (FR-7)
   *Done when:* project compiles; the two tests are listed as ignored.
 
 - [ ] **T6.2** [core] Remove `output.AddComponent<AudioListener>()` from `Assets/Scripts/CameraRig/RoCameraRig.cs` and delete the `AudioListener` component from `RoCameraRig.prefab` (through Unity-MCP); remove the T6.1 `[Ignore]`s. (FR-7)
