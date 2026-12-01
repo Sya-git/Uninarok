@@ -180,21 +180,24 @@ namespace Uninarok.Audio
         public void Tick()
         {
             if (_disposed) return;
-            if (!_defaultsWritten)
+            using (SoundMarkers.Tick.Auto())
             {
-                _defaultsWritten = true;
-                WriteMaster();
-                for (int i = 0; i < _categories.Count; i++) WriteCategory(_categories[i]);
-            }
+                if (!_defaultsWritten)
+                {
+                    _defaultsWritten = true;
+                    WriteMaster();
+                    for (int i = 0; i < _categories.Count; i++) WriteCategory(_categories[i]);
+                }
 
-            _startedThisFrame.Clear();
-            _table.Tick();
-            Flush(ListenerPosition());
-            ResumeParked();
-            FollowUnits();
-            EndFinishedVoices();
-            _buffer.Clear();
-            _counters.LoadFailures = _table.Failures;
+                _startedThisFrame.Clear();
+                _table.Tick();
+                using (SoundMarkers.Flush.Auto()) Flush(ListenerPosition());
+                ResumeParked();
+                using (SoundMarkers.Follow.Auto()) FollowUnits();
+                EndFinishedVoices();
+                _buffer.Clear();
+                _counters.LoadFailures = _table.Failures;
+            }
         }
 
         // ---- requests (FR-5, FR-6) ----
