@@ -44,7 +44,7 @@
 - [x] **T2.8** [core] Tests first for `SoundPriority.Of`: UI → 0; own character 128 → 64; own character 30 → 1; monster 128 → 128; non-UI never below `MostImportantNonUi`; values over 256 clamp to 256; a changed `OwnCharacterBoost` changes the result; `[Ignore("pending T2.9")]`; stub `SoundPriority`. (FR-6, FR-10)
   *Done when:* project compiles; the tests are listed as ignored.
 
-- [ ] **T2.9** [core] Implement `SoundPriority.Of` per plan §4.7 (UI by place, never by category, D12); remove the T2.8 `[Ignore]`s. (FR-6)
+- [x] **T2.9** [core] Implement `SoundPriority.Of` per plan §4.7 (UI by place, never by category, D12); remove the T2.8 `[Ignore]`s. (FR-6)
   *Done when:* all T2.8 tests pass.
 
 ## Phase 3: Spatial curves, source configuration, listener rule
