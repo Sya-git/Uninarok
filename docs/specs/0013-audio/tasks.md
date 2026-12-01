@@ -158,7 +158,7 @@
 - [x] **T7.8** [core] Tests first for `SoundCatalogBuilder.Build` (`SoundCatalogBuilderTests`: keys sorted ordinally; duplicate key → ordinal-first path wins and the other reported; BGM never present; `Write` rewrites only on change); `[Ignore("pending T7.9")]`; stub. (FR-1, FR-3, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T7.9** [core] Implement `SoundCatalogBuilder.Build` and `Write` (writes `Assets/Data/Audio/SoundCatalog.asset`, creating it when absent); remove the T7.8 `[Ignore]`s. (FR-1, FR-3)
+- [x] **T7.9** [core] Implement `SoundCatalogBuilder.Build` and `Write` (writes `Assets/Data/Audio/SoundCatalog.asset`, creating it when absent); remove the T7.8 `[Ignore]`s. (FR-1, FR-3)
   *Done when:* all `SoundCatalogBuilderTests` pass; a second `Write` with the same input leaves the asset's file timestamp unchanged.
 
 - [ ] **T7.10** [core] Implement `SoundAddressables.Ensure` (groups `audio` with `PackSeparately`, local, include in build; `audio-data` `PackTogether`, local; missing wav and cue entries with the project path as address; the two folder entries `Assets/Settings/Audio` and `Assets/Data/Audio` added when those folders exist; returns the change count) with `SoundAddressablesTests` (creates the two groups and missing entries; second run returns 0; schema checks; existing groups untouched). (FR-1, FR-11)

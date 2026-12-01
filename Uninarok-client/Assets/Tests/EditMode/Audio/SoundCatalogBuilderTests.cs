@@ -34,7 +34,6 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
-        [Ignore("pending T7.9")]
         public void KeysAreSortedOrdinally()
         {
             var result = SoundCatalogBuilder.Build(new[]
@@ -52,7 +51,6 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
-        [Ignore("pending T7.9")]
         public void DuplicateKeyKeepsTheOrdinalFirstPathAndReportsTheOther()
         {
             // 'E' sorts before 'e' ordinally, so the capitalised folder wins.
@@ -69,7 +67,6 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
-        [Ignore("pending T7.9")]
         public void BgmNeverAppears()
         {
             var result = SoundCatalogBuilder.Build(new[]
@@ -83,7 +80,6 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
-        [Ignore("pending T7.9")]
         public void EmptyInputGivesAnEmptyCatalog()
         {
             var result = SoundCatalogBuilder.Build(new (string, SoundCue)[0]);
@@ -93,7 +89,6 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
-        [Ignore("pending T7.9")]
         public void WriteRewritesOnlyOnChange()
         {
             Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), TempFolder));
