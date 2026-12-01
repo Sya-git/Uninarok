@@ -197,7 +197,7 @@
 
 ## Phase 10: Dev tools (dev guard)
 
-- [ ] **T10.1** [core] Tests first for `SoundCommand` in `Assets/Tests/EditMode/World/` (`SoundCommandParseTests`: `/sound a.wav`, `/sound "a b.wav" 10 20`, `/volume units 0`, `/volume master 0.5`, bad values, `/soundrange 5 10 20`, `/soundrange reset`, `/soundfalloff 0:1 1:0`, `/soundfalloff linear`, `/soundblend linear`, `/soundblend 0:0 0.3:0.7 1:1`, and the refused shapes with their reason: one point, x not increasing, x or y outside [0, 1], not a number); `[Ignore("pending T10.2")]`; stub `SoundCommand` in `Uninarok.World.Dev` with the `Uninarok.Audio` reference added. (FR-8, FR-10)
+- [x] **T10.1** [core] Tests first for `SoundCommand` in `Assets/Tests/EditMode/World/` (`SoundCommandParseTests`: `/sound a.wav`, `/sound "a b.wav" 10 20`, `/volume units 0`, `/volume master 0.5`, bad values, `/soundrange 5 10 20`, `/soundrange reset`, `/soundfalloff 0:1 1:0`, `/soundfalloff linear`, `/soundblend linear`, `/soundblend 0:0 0.3:0.7 1:1`, and the refused shapes with their reason: one point, x not increasing, x or y outside [0, 1], not a number); `[Ignore("pending T10.2")]`; stub `SoundCommand` in `Uninarok.World.Dev` with the `Uninarok.Audio` reference added. (FR-8, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
 - [ ] **T10.2** [core] Implement `SoundCommand.TryParse` and `TryParseShape` (from the end like `EffectCommand`); remove the T10.1 `[Ignore]`s. (FR-8)

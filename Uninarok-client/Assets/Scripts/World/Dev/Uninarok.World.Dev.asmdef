@@ -6,6 +6,7 @@
         "Uninarok.World.View",
         "Uninarok.Map",
         "Uninarok.Effects",
+        "Uninarok.Audio",
         "Uninarok.SpriteCatalog",
         "Unity.Addressables",
         "Unity.ResourceManager",
