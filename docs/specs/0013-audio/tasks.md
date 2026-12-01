@@ -35,7 +35,7 @@
 - [x] **T2.5** [core] Implement `SoundCatalog.TryResolve` (dictionary built in `OnEnable` with `SoundKey.Comparer`, first-miss `HashSet`, one `Debug.LogWarning("[Audio] no sound for '<name>'")`, `MissingNameRecorded` event) and `ISoundLookup`; add to `SoundKeyTests` the 1,000-lookup allocation case and a `SoundCatalogLookupTests` class with the run-time cases (50 asks of `spore_move.wav` give one warning via `LogAssert`, no cue, one event). (FR-3, FR-9)
   *Done when:* the two new test cases pass; `GC.GetAllocatedBytesForCurrentThread` delta over 1,000 lookups is 0.
 
-- [ ] **T2.6** [quick] Tests first for `SoundMixerLevel`: `SoundMixerLevelTests` with the cases listed in plan §6 (0 → -80, negative → -80, 1 → 0, 0.5 → -6.02 ±0.01, 0.0001 → -80, above 1 → 0, monotonic), `[Ignore("pending T2.7")]`; stub `SoundMixerLevel`. (FR-5, FR-10, FR-12)
+- [x] **T2.6** [quick] Tests first for `SoundMixerLevel`: `SoundMixerLevelTests` with the cases listed in plan §6 (0 → -80, negative → -80, 1 → 0, 0.5 → -6.02 ±0.01, 0.0001 → -80, above 1 → 0, monotonic), `[Ignore("pending T2.7")]`; stub `SoundMixerLevel`. (FR-5, FR-10, FR-12)
   *Done when:* project compiles; `SoundMixerLevelTests` listed as ignored.
 
 - [ ] **T2.7** [quick] Implement `SoundMixerLevel.ToDecibels` (plan §4.7) and add `ISoundMixerLevels`; remove the T2.6 `[Ignore]`s. (FR-5, FR-12)
