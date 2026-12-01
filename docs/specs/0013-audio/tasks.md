@@ -58,7 +58,7 @@
 - [x] **T3.3** [core] Implement `SoundSourceConfig.Apply` (min and max distance, `rolloffMode = Custom`, `SetCustomCurve` for `CustomRolloff` and `SpatialBlend`; never sets spread) and add to `SoundSpatialTests` the `Apply` cases: a 3D source created in the test reads back min, max and both curves equal to the built ones, `spread` stays 0; a UI-configured source gets no custom curve. (FR-7)
   *Done when:* the two new cases pass in the EditMode run.
 
-- [ ] **T3.4** [core] Tests first for `SoundListenerRule.Pose`: own ground position with yaw only (y = 0, pose up equals `Vector3.up` for any camera tilt given by a fake source), camera focus when there is no own character and following the focus as it moves, yaw 180 → rotation `Euler(0, 180, 0)`; `[Ignore("pending T3.5")]`; stubs `ISoundListenerSource`, `SoundListenerRule`. (FR-7, FR-10)
+- [x] **T3.4** [core] Tests first for `SoundListenerRule.Pose`: own ground position with yaw only (y = 0, pose up equals `Vector3.up` for any camera tilt given by a fake source), camera focus when there is no own character and following the focus as it moves, yaw 180 → rotation `Euler(0, 180, 0)`; `[Ignore("pending T3.5")]`; stubs `ISoundListenerSource`, `SoundListenerRule`. (FR-7, FR-10)
   *Done when:* project compiles; the tests are listed as ignored.
 
 - [ ] **T3.5** [core] Implement `SoundListenerRule.Pose` (plan §4.8, D13); remove the T3.4 `[Ignore]`s. (FR-7)
