@@ -628,6 +628,17 @@ namespace Uninarok.Audio
         // dev commands edit it and pass it back to SetSpatialOverride.
         public SoundSpatialData SpatialInForce => CopyOf(_spatialData);
 
+        // The category with this Id (case-insensitive) among those the centre stores volumes for; null when none (/volume).
+        public SoundCategory FindCategory(string id)
+        {
+            for (int i = 0; i < _categories.Count; i++)
+            {
+                var c = _categories[i];
+                if (c != null && string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase)) return c;
+            }
+            return null;
+        }
+
         // Session only; the whole data. Invalid: one warning, refused, the data in force kept.
         public bool SetSpatialOverride(in SoundSpatialData data)
         {

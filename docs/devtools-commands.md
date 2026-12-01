@@ -53,15 +53,15 @@ Names go through the sound catalog (case-insensitive, either slash, with or with
 
 | Command | Does | Status |
 |---|---|---|
-| `/sound <name>` | Plays that sound on the own character. Names may be quoted. | planned (0013) |
-| `/sound <name> <x> <y>` | Plays it at a cell. | planned (0013) |
-| `/volume <category\|master> <0..1>` | Sets that mixer's volume. `0` is silent. | planned (0013); `music` added by 0016 |
-| `/soundrange <both-ears> <full-pan> <silent>` | Sets the three spatial distances, in cells. Needs both-ears < full-pan ≤ silent, else it is refused with the reason. | planned (0013) |
-| `/soundrange reset` | Back to the settings' distances, fall-off and blend shape. | planned (0013) |
-| `/soundfalloff linear\|<x:y> <x:y> …` | Volume fall-off over distance (x, y in 0 to 1; at least two points, x increasing). Playing sounds follow at once. | planned (0013) |
-| `/soundblend linear\|<x:y> <x:y> …` | Spatial-blend shape over distance, same arguments. | planned (0013) |
-| `/soundpreload <name> …` | Asks a preload of those cues and keeps its handle. | planned (0013) |
-| `/soundrelease` | Releases the preloads opened with `/soundpreload`. | planned (0013) |
+| `/sound <name>` | Plays that sound on the own character. Names may be quoted. Prints `playing <key> (priority n)`, or why not (unknown sound, no character). | implemented (0013) |
+| `/sound <name> <x> <y>` | Plays it at a cell; refused with no map or a cell outside the map. | implemented (0013) |
+| `/volume <category\|master> <0..1>` | Sets that mixer's volume. `0` is silent. Prints the new value. | implemented (0013); `music` added by 0016 |
+| `/soundrange <both-ears> <full-pan> <silent>` | Sets the three spatial distances, in cells. Needs both-ears < full-pan ≤ silent, else it is refused with the reason. | implemented (0013) |
+| `/soundrange reset` | Back to the settings' distances, fall-off and blend shape. | implemented (0013) |
+| `/soundfalloff linear\|<x:y> <x:y> …` | Volume fall-off over distance (x, y in 0 to 1; at least two points, x increasing). Playing sounds follow at once. | implemented (0013) |
+| `/soundblend linear\|<x:y> <x:y> …` | Spatial-blend shape over distance, same arguments. | implemented (0013) |
+| `/soundpreload <name> …` | Asks a preload of those cues and keeps its handle (session scope). An unknown name refuses the whole line. | implemented (0013) |
+| `/soundrelease` | Releases the preloads opened with `/soundpreload`. | implemented (0013) |
 | `/soundload on\|off` | Synthetic load: 300 moving sources and 64 requests per frame; `off` removes it. | planned (0013) |
 | `/music <name or number>` | Plays that music track (a number is the mp3's number). | planned (0016) |
 | `/music stop` | Stops the music. | planned (0016) |
