@@ -38,7 +38,7 @@
 - [x] **T2.6** [quick] Tests first for `SoundMixerLevel`: `SoundMixerLevelTests` with the cases listed in plan §6 (0 → -80, negative → -80, 1 → 0, 0.5 → -6.02 ±0.01, 0.0001 → -80, above 1 → 0, monotonic), `[Ignore("pending T2.7")]`; stub `SoundMixerLevel`. (FR-5, FR-10, FR-12)
   *Done when:* project compiles; `SoundMixerLevelTests` listed as ignored.
 
-- [ ] **T2.7** [quick] Implement `SoundMixerLevel.ToDecibels` (plan §4.7) and add `ISoundMixerLevels`; remove the T2.6 `[Ignore]`s. (FR-5, FR-12)
+- [x] **T2.7** [quick] Implement `SoundMixerLevel.ToDecibels` (plan §4.7) and add `ISoundMixerLevels`; remove the T2.6 `[Ignore]`s. (FR-5, FR-12)
   *Done when:* all `SoundMixerLevelTests` pass.
 
 - [ ] **T2.8** [core] Tests first for `SoundPriority.Of`: UI → 0; own character 128 → 64; own character 30 → 1; monster 128 → 128; non-UI never below `MostImportantNonUi`; values over 256 clamp to 256; a changed `OwnCharacterBoost` changes the result; `[Ignore("pending T2.9")]`; stub `SoundPriority`. (FR-6, FR-10)

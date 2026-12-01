@@ -8,7 +8,12 @@ namespace Uninarok.Audio
         // <= 0 -> -80; else max(-80, 20 * log10(min(volume, 1))). 1 -> 0 dB, 0.5 -> -6.02 dB.
         public static float ToDecibels(float volume)
         {
-            throw new System.NotImplementedException("pending T2.7");
+            if (volume <= 0f)
+            {
+                return SilentDecibels;
+            }
+
+            return (float)System.Math.Max(SilentDecibels, 20.0 * System.Math.Log10(System.Math.Min(volume, 1f)));
         }
     }
 }

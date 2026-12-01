@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.Audio.Tests
 {
     // SPEC-0013 FR-5, FR-10, FR-12, plan 6 (SoundMixerLevelTests).
-    [Ignore("pending T2.7")]
     public class SoundMixerLevelTests
     {
         [Test]
