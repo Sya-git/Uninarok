@@ -467,6 +467,7 @@ Satisfies FR-4, FR-5, FR-7.
 
 Satisfies FR-8, FR-9.
 
+- **Normative reference:** the syntax of every command and the F8 key is `docs/devtools-commands.md` (shared by all specs; section 1.5 and the F8 row), updated in the same task as the code (T10.3 for the commands, T10.4 for the key). The text below is the design; where the two differ, fix the one that is wrong in that task.
 - `SoundDevCommands.Register(DevCommandLine line, WorldBootstrap world)` from `WorldDevTools.Attach`. Parsing is pure and test-first (`SoundCommand.TryParse`, from the end as `EffectCommand`: two trailing integers are a cell, the rest is the name, quotes allowed):
   - `/sound <name>` → `TryResolve` then `PlayOn(own transform)`; `/sound <name> <x> <y>` → `PlayAt(world.Map.CellCenter(x, y))`; messages: unknown name (also the FR-3 warning), no character, no map, outside the map, "playing <key> (priority n)".
   - `/volume <category|master> <0..1>` → `SetCategoryVolume` / `SetMasterVolume`: sets that mixer's volume for the session (the asset is not written).
