@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Uninarok.Audio.Tests
 {
@@ -27,6 +28,29 @@ namespace Uninarok.Audio.Tests
                 }
 
                 Assert.AreEqual(warm, kit.AllSources());
+            }
+        }
+
+        [Test]
+        public void PooledSourcesDestroyedFromOutside_AreReplacedWithOneWarning_Plan46()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var cue = kit.Cue("c");
+                kit.Preload(cue);
+                kit.Frame();
+
+                var all = new System.Collections.Generic.List<AudioSource>();
+                kit.RootObject.GetComponentsInChildren(true, all);
+                foreach (var s in all) Object.DestroyImmediate(s.gameObject);
+
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("destroyed from outside"));
+                centre.PlayAt(cue, new Vector3(1f, 0f, 1f));
+                kit.Frame();
+
+                Assert.AreEqual(1, kit.Active().Count);
+                Assert.AreEqual(0, centre.Counters.DroppedLoads);
             }
         }
     }

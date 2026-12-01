@@ -9,7 +9,7 @@ namespace Uninarok.Audio
 {
     // SPEC-0013 FR-4, FR-5, FR-6, FR-11, FR-12, plan 4.5, 4.6, D19, D22, D23. Pools, voices, volumes and mixer
     // writes, the Play* entry, the flush rules, parked requests of loading cues, following of units, one-shot end
-    // by the clock, preload, EndMapScope and Dispose. The handle-bearing family is T5.6. Main thread only.
+    // by the clock, preload, EndMapScope and Dispose, and the handle-bearing family. Main thread only.
     public sealed class SoundCentre : ISoundCentre, IDisposable
     {
         // A fire-and-forget request waiting for its cue to load (FR-4 (3)).
@@ -149,13 +149,20 @@ namespace Uninarok.Audio
         public void EndMapScope()
         {
             if (_disposed) return;
+            StopLoops();
             _table.EndMapScope();
-            // T5.6: handle-bearing loops stop here.
 
             int write = 0;
             for (int i = 0; i < _parkedCount; i++)
             {
-                if (_table.State(_parked[i].Request.Cue) == SoundLoadState.Unloaded) _counters.DroppedLoads++;
+                var request = _parked[i].Request;
+                bool handle = request.Generation != 0;
+                if (handle && !IsPending(request)) continue;   // stopped or cancelled: nothing to count
+                if (_table.State(request.Cue) == SoundLoadState.Unloaded)
+                {
+                    _counters.DroppedLoads++;
+                    if (handle) FreePending(request.Slot, request.Generation);
+                }
                 else _parked[write++] = _parked[i];
             }
             ClearParkedFrom(write);
@@ -222,11 +229,77 @@ namespace Uninarok.Audio
             return listener == null ? Vector3.zero : SoundListenerRule.Pose(listener).position;
         }
 
-        public SoundHandle StartAt(SoundCue cue, Vector3 position, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
-        public SoundHandle StartOn(SoundCue cue, Transform unit, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
-        public SoundHandle StartUi(SoundCue cue, bool loop, SoundCategory category = null, float volume = 1f) => throw new NotImplementedException();   // T5.6
-        public void Stop(SoundHandle handle) => throw new NotImplementedException();   // T5.6
-        public bool IsPlaying(SoundHandle handle) => throw new NotImplementedException();   // T5.6
+        // ---- handle-bearing family (FR-5, FR-6; plan 4.6, D18): never merged, not counted in copies ----
+
+        public SoundHandle StartAt(SoundCue cue, Vector3 position, bool loop, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return default;
+            return Begin(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Position, Position = position, Volume = volume, Loop = loop });
+        }
+
+        public SoundHandle StartOn(SoundCue cue, Transform unit, bool loop, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return default;
+            return Begin(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Unit, Unit = unit, Volume = volume, Loop = loop });
+        }
+
+        public SoundHandle StartUi(SoundCue cue, bool loop, SoundCategory category = null, float volume = 1f)
+        {
+            if (cue == null) return default;
+            return Begin(new SoundRequest { Cue = cue, Category = category, Kind = SoundPlaceKind.Ui, Volume = volume, Loop = loop });
+        }
+
+        // Reserves the voice slot (pending, no source yet) and buffers the request; the handle is returned at once.
+        SoundHandle Begin(SoundRequest request)
+        {
+            if (_disposed) return default;
+            int slot = _voices.Reserve();
+            ref var v = ref _voices.At(slot);
+            v.Pending = true;
+            v.Loop = request.Loop;
+            v.Cue = request.Cue;
+            request.Slot = slot;
+            request.Generation = v.Generation;
+            _buffer.AddHandle(request);
+            return new SoundHandle(slot, request.Generation);
+        }
+
+        public void Stop(SoundHandle handle)
+        {
+            if (!IsPlaying(handle)) return;
+            if (_voices.At(handle.Slot).Pending) FreePending(handle.Slot, handle.Generation);
+            else EndVoice(handle.Slot);
+        }
+
+        // True from the request until the sound is stopped, dropped or (for a non-loop) finished.
+        public bool IsPlaying(SoundHandle handle)
+        {
+            return handle.IsValid && _voices.IsLive(handle.Slot, handle.Generation);
+        }
+
+        bool IsPending(in SoundRequest request)
+        {
+            return _voices.IsLive(request.Slot, request.Generation) && _voices.At(request.Slot).Pending;
+        }
+
+        // Cancels a pending handle-bearing request (buffered or parked: a parked one finds its slot not live later).
+        void FreePending(int slot, int generation)
+        {
+            _buffer.CancelHandle(slot, generation);
+            _voices.Free(slot);
+        }
+
+        // FR-5: loops stop at the end of the map scope; a loop still buffered or parked is cancelled.
+        void StopLoops()
+        {
+            for (int slot = 0; slot < _voices.High; slot++)
+            {
+                ref var v = ref _voices.At(slot);
+                if (!v.InUse || !v.Loop || v.FireAndForget) continue;
+                if (v.Pending) FreePending(slot, v.Generation);
+                else EndVoice(slot);
+            }
+        }
 
         // ---- preload (FR-4; the table owns the requests) ----
 
@@ -249,7 +322,9 @@ namespace Uninarok.Audio
             for (int slot = 0; slot < _voices.High; slot++)
             {
                 ref var v = ref _voices.At(slot);
-                if (v.InUse) EndVoice(slot);
+                if (!v.InUse) continue;
+                if (v.Pending) _voices.Free(slot);
+                else EndVoice(slot);
             }
             ClearParkedFrom(0);
             _buffer.Clear();
@@ -283,7 +358,31 @@ namespace Uninarok.Audio
                         break;
                 }
             }
-            // T5.6: handle-bearing requests.
+
+            // Handle-bearing requests: never merged, no copy limit; a drop or failed start frees the reserved slot.
+            for (int i = 0; i < _buffer.HandleCount; i++)
+            {
+                var request = _buffer.GetHandle(i);
+                if (!IsPending(request)) continue;
+                if (!Admit(request, listener, false))
+                {
+                    _voices.Free(request.Slot);
+                    continue;
+                }
+                switch (_table.Request(request.Cue))
+                {
+                    case SoundLoadState.Ready:
+                        if (!StartVoice(request, false)) _voices.Free(request.Slot);
+                        break;
+                    case SoundLoadState.Loading:
+                        Park(request);
+                        break;
+                    default:
+                        _counters.DroppedLoads++;
+                        _voices.Free(request.Slot);
+                        break;
+                }
+            }
         }
 
         // Rules 1 to 4, in order. A unit destroyed before the flush has no place: nothing to play, nothing counted.
@@ -353,6 +452,8 @@ namespace Uninarok.Audio
             {
                 ref var p = ref _parked[i];
                 var cue = p.Request.Cue;
+                bool handle = p.Request.Generation != 0;
+                if (handle && !IsPending(p.Request)) continue;   // stopped while parked: nothing to count
                 var state = _table.State(cue);
                 if (state == SoundLoadState.Loading && now < p.Deadline)
                 {
@@ -360,9 +461,15 @@ namespace Uninarok.Audio
                     continue;
                 }
                 if (state == SoundLoadState.Ready && now <= p.Deadline && _loader.State(cue) == SoundLoadState.Ready)
-                    Resume(p.Request);
+                {
+                    if (!handle) Resume(p.Request);
+                    else if (!StartVoice(p.Request, false)) _voices.Free(p.Request.Slot);
+                }
                 else
+                {
                     _counters.DroppedLoads++;
+                    if (handle) _voices.Free(p.Request.Slot);
+                }
             }
             ClearParkedFrom(write);
         }
@@ -387,7 +494,9 @@ namespace Uninarok.Audio
             _parkedCount = count;
         }
 
-        void StartVoice(in SoundRequest request, bool fireAndForget)
+        // A handle-bearing request (fireAndForget false) starts in the slot reserved at the request; false means no
+        // voice was started and the caller frees that slot.
+        bool StartVoice(in SoundRequest request, bool fireAndForget)
         {
             var cue = request.Cue;
             bool ui = request.Kind == SoundPlaceKind.Ui;
@@ -395,21 +504,21 @@ namespace Uninarok.Audio
             Vector3 position = default;
             if (request.Kind == SoundPlaceKind.Unit)
             {
-                if (request.Unit == null) return;
+                if (request.Unit == null) return false;
                 position = request.Unit.position;
             }
             else if (!ui) position = request.Position;
 
             int clipCount = cue.Clips != null && cue.Clips.Length > 0 ? cue.Clips.Length : 1;
             var clip = _loader.Clip(cue, _random.Next(clipCount));
-            if (clip == null) return;
+            if (clip == null) return false;
 
             var category = CategoryOf(request);
             float given = GivenVolume(request);
             float pitch = 1f + (float)((_random.NextDouble() * 2.0 - 1.0) * cue.PitchVariation);
             bool own = request.Kind == SoundPlaceKind.Unit && Listener != null && request.Unit == Listener.OwnCharacter;
 
-            var source = (ui ? _poolUi : _pool3D).Get();
+            var source = TakeSource(ui ? _poolUi : _pool3D);
             source.outputAudioMixerGroup = category != null ? category.Output : null;
             source.clip = clip;
             source.volume = given;
@@ -420,8 +529,9 @@ namespace Uninarok.Audio
             source.Play();
 
             double now = _clock.NowSeconds;
-            int slot = _voices.Reserve();
+            int slot = fireAndForget ? _voices.Reserve() : request.Slot;
             ref var v = ref _voices.At(slot);
+            v.Pending = false;
             v.Source = source;
             v.Cue = cue;
             v.Category = category;
@@ -435,6 +545,22 @@ namespace Uninarok.Audio
             v.EndTime = now + clip.length / Mathf.Max(pitch, 0.01f);
             _table.VoiceStarted(cue, fireAndForget);
             if (fireAndForget) _startedThisFrame.Add(cue);
+            return true;
+        }
+
+        // Plan 4.6: a pooled source destroyed from outside (scene teardown) is replaced through the pool, with one
+        // warning per call; a destroyed one taken from the pool is dropped, so the pool makes a new one.
+        AudioSource TakeSource(ObjectPool<AudioSource> pool)
+        {
+            bool warned = false;
+            while (true)   // ends: each Get pops one pooled source or creates a new, live one
+            {
+                var s = pool.Get();
+                if (s != null) return s;
+                if (warned) continue;
+                warned = true;
+                Debug.LogWarning("[Audio] a pooled AudioSource was destroyed from outside; replaced");
+            }
         }
 
         // FR-5: a unit-placed voice follows its unit at (x, 0, z); once the unit is destroyed or inactive it stops
@@ -465,7 +591,7 @@ namespace Uninarok.Audio
             for (int slot = 0; slot < _voices.High; slot++)
             {
                 ref var v = ref _voices.At(slot);
-                if (!v.InUse || v.Loop || now < v.EndTime) continue;
+                if (!v.InUse || v.Pending || v.Loop || now < v.EndTime) continue;
                 EndVoice(slot);
             }
         }
@@ -494,9 +620,13 @@ namespace Uninarok.Audio
                     if (threeD) SoundSourceConfig.Apply(s, curves);
                     return s;
                 },
-                actionOnGet: s => s.gameObject.SetActive(true),
+                actionOnGet: s =>
+                {
+                    if (s != null) s.gameObject.SetActive(true);   // destroyed from outside: TakeSource replaces it
+                },
                 actionOnRelease: s =>
                 {
+                    if (s == null) return;
                     s.Stop();
                     s.clip = null;
                     s.loop = false;

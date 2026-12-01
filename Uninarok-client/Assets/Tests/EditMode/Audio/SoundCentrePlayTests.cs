@@ -522,7 +522,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- handle-bearing family (T5.6) ----
 
-        [Test, Ignore("pending T5.6")]
+        [Test]
         public void HandleBearingLoop_StopsOnItsHandle_FR5()
         {
             var centre = _kit.Start();
@@ -545,7 +545,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, _kit.Active().Count);
         }
 
-        [Test, Ignore("pending T5.6")]
+        [Test]
         public void HandleBearingLoop_StopsAtEndMapScope_FR5()
         {
             var centre = _kit.Start();
@@ -561,7 +561,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, _kit.Active().Count);
         }
 
-        [Test, Ignore("pending T5.6")]
+        [Test]
         public void TwoStartAtOfOneCueInAFrame_EachGetASource_AndDoNotCountTowardCopies_FR6()
         {
             var centre = _kit.Start();
@@ -581,7 +581,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, centre.Counters.DroppedCopies);
         }
 
-        [Test, Ignore("pending T5.6")]
+        [Test]
         public void StopWhileStillBuffered_CancelsTheRequest_FR5()
         {
             var centre = _kit.Start();
@@ -596,7 +596,29 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(centre.IsPlaying(handle));
         }
 
-        [Test, Ignore("pending T5.6")]
+        [Test]
+        public void HandleBearingOfALoadingCue_StartsWhenReady_AndStopWhileParkedCancels_FR4_FR5()
+        {
+            var centre = _kit.Start();
+            var slow = _kit.Cue("slow", loadSeconds: 0.05);
+            var stopped = _kit.Cue("stopped", loadSeconds: 0.05);
+            var h1 = centre.StartUi(slow, loop: false);
+            var h2 = centre.StartUi(stopped, loop: false);
+            _kit.Frame();
+            Assert.AreEqual(0, _kit.Active().Count);
+            Assert.IsTrue(centre.IsPlaying(h1));
+
+            centre.Stop(h2);
+            Assert.IsFalse(centre.IsPlaying(h2));
+            _kit.Frame(0.06);
+
+            Assert.AreEqual(1, _kit.Active().Count);
+            Assert.IsTrue(centre.IsPlaying(h1));
+            Assert.IsFalse(centre.IsPlaying(h2));
+            Assert.AreEqual(0, centre.Counters.DroppedLoads);
+        }
+
+        [Test]
         public void NullCue_GivesAnInvalidHandle_AndAnInvalidHandleIsNotPlaying_FR5()
         {
             var centre = _kit.Start();

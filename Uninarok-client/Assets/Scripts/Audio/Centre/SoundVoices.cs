@@ -17,6 +17,7 @@ namespace Uninarok.Audio
         public bool Ui;
         public bool FireAndForget;
         public bool Loop;
+        public bool Pending;            // handle-bearing slot reserved at the request, no source yet (buffered or parked)
         public double StartTime;
         public double EndTime;          // start + clip.length / pitch for a one-shot
     }
