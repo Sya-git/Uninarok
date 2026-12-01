@@ -9,8 +9,6 @@ namespace Uninarok.Audio.Tests
     // SPEC-0013 FR-4, FR-10, plan 4.5 and 6: table-level preload cases, fake loader and manual clock.
     public sealed class SoundPreloadTests
     {
-        const string Pending = "pending T4.5";
-
         ManualSoundClock _clock;
         FakeSoundClipLoader _loader;
         SoundCueTable _table;
@@ -50,7 +48,7 @@ namespace Uninarok.Audio.Tests
 
         static IReadOnlyList<SoundCue> Set(params SoundCue[] cues) => cues;
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TwoRequestsOnOneCue_LoadOnce_UnloadWhenBothReleased()
         {
             var table = Table();
@@ -69,7 +67,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(SoundLoadState.Unloaded, _loader.State(a));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void IsDone_OnlyAfterTheLastCue()
         {
             var table = Table();
@@ -87,7 +85,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsTrue(table.IsDone(h));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void IsDone_Polled1000Times_Allocates0Bytes()
         {
             var table = Table();
@@ -102,7 +100,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, after - before);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void WaitAsync_CompletesWhenTheRequestIsDone()
         {
             var table = Table();
@@ -116,7 +114,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsTrue(wait.GetAwaiter().IsCompleted);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Release_Twice_IsIgnored()
         {
             var table = Table();
@@ -133,7 +131,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, _loader.UnloadCount(a));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void EndMapScope_ReleasesMapKeepsSession_AndEmptiesOnDemand()
         {
             var table = Table();
@@ -156,7 +154,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, table.OnDemandCount);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void EvictedCueStillPlaying_UnloadsOnlyWhenItsLastVoiceEnds()
         {
             var table = Table(1);
@@ -173,7 +171,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, _loader.UnloadCount(a));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PreloadedCue_NeverEntersTheList_AndListedCueThatGetsPreloadedLeavesIt()
         {
             var table = Table();
@@ -192,7 +190,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, _loader.UnloadCount(b));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void LoaderReportingReadyCueAsUnloaded_ResetsTheRow_AndReloads()
         {
             var table = Table();
@@ -204,7 +202,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(2, _loader.LoadCount(a));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SummonedUnitRelease_UnloadsOnlyCuesNoOtherRequestHolds()
         {
             var table = Table();
@@ -221,6 +219,115 @@ namespace Uninarok.Audio.Tests
 
             table.Release(other);
             Assert.AreEqual(1, _loader.UnloadCount(shared));
+        }
+
+        // Audit cases (T4.5, plan D22): a failed cue, stale handles and slots, eviction while loading.
+
+        [Test]
+        public void FailedCue_CountsAsFinished_SoTheRequestCompletes()
+        {
+            var loader = new FailingLoader();
+            var table = new SoundCueTable(loader, 3);
+            var bad = Cue("bad");
+            var h = table.Preload(Set(bad), PreloadScope.Map);
+            var wait = table.WaitAsync(h);
+            Assert.IsFalse(table.IsDone(h));
+
+            loader.Fail = true;
+            table.Tick();
+            Assert.IsTrue(table.IsDone(h));
+            Assert.IsTrue(wait.GetAwaiter().IsCompleted);
+            Assert.AreEqual(SoundLoadState.Failed, table.Request(bad));
+        }
+
+        [Test]
+        public void ReleasedWaitingRequest_CompletesItsAwaiter_AndItsReusedSlotIsNotCountedDown()
+        {
+            var table = Table();
+            var a = Cue("a", 0.05);
+            var b = Cue("b", 0.10);
+            var session = table.Preload(Set(a), PreloadScope.Session);
+            var first = table.Preload(Set(a), PreloadScope.Map);
+            var wait = table.WaitAsync(first);
+
+            table.Release(first);
+            Assert.IsTrue(wait.GetAwaiter().IsCompleted);
+            Assert.IsTrue(table.IsDone(first));   // stale handle: nothing left to wait for
+
+            var second = table.Preload(Set(b), PreloadScope.Map);   // reuses the released slot
+            Assert.AreEqual(first.Slot, second.Slot);
+            Assert.AreNotEqual(first.Generation, second.Generation);
+
+            _clock.NowSeconds = 0.05;
+            table.Tick();                          // a turns Ready: the stale entry of `first` is skipped
+            Assert.IsTrue(table.IsDone(session));
+            Assert.IsFalse(table.IsDone(second));
+
+            table.Release(first);                  // stale release ignored
+            Assert.AreEqual(1, table.Holds(b));
+
+            _clock.NowSeconds = 0.10;
+            table.Tick();
+            Assert.IsTrue(table.IsDone(second));
+        }
+
+        [Test]
+        public void EvictedCueStillLoading_IsUnloaded_AndItsParkedRequestSeesUnloaded()
+        {
+            var table = Table(1);
+            var a = Cue("a", 0.05);
+            var b = Cue("b");
+            Assert.AreEqual(SoundLoadState.Loading, table.Request(a));
+            Assert.AreEqual(SoundLoadState.Loading, table.State(a));
+
+            Assert.AreEqual(SoundLoadState.Ready, table.Request(b));   // evicts a
+            Assert.AreEqual(1, _loader.UnloadCount(a));
+            Assert.AreEqual(SoundLoadState.Unloaded, table.State(a));
+
+            _clock.NowSeconds = 0.05;
+            table.Tick();
+            Assert.AreEqual(SoundLoadState.Unloaded, table.State(a));
+            Assert.AreEqual(1, _loader.LoadCount(a));
+        }
+
+        [Test]
+        public void Continuation_CallingBackIntoTheTable_SeesAConsistentTable()
+        {
+            var table = Table();
+            var a = Cue("a", 0.05);
+            var h = table.Preload(Set(a), PreloadScope.Map);
+            bool ran = false;
+            RunOnCompletion(table.WaitAsync(h), () =>
+            {
+                ran = true;
+                table.Release(h);
+            });
+
+            _clock.NowSeconds = 0.05;
+            table.Tick();
+            Assert.IsTrue(ran);
+            Assert.AreEqual(0, table.Holds(a));
+            Assert.AreEqual(1, _loader.UnloadCount(a));
+        }
+
+        static void RunOnCompletion(Awaitable awaitable, Action action)
+        {
+            awaitable.GetAwaiter().OnCompleted(action);
+        }
+
+        sealed class FailingLoader : ISoundClipLoader
+        {
+            public bool Fail;
+            readonly HashSet<SoundCue> _held = new HashSet<SoundCue>();
+
+            public void Load(SoundCue cue) => _held.Add(cue);
+
+            public SoundLoadState State(SoundCue cue) =>
+                !_held.Contains(cue) ? SoundLoadState.Unloaded : Fail ? SoundLoadState.Failed : SoundLoadState.Loading;
+
+            public AudioClip Clip(SoundCue cue, int index) => null;
+
+            public void Unload(SoundCue cue) => _held.Remove(cue);
         }
     }
 }
