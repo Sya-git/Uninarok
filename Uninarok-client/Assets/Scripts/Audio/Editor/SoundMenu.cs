@@ -11,7 +11,9 @@ namespace Uninarok.Audio.Editor
         [MenuItem(Root + "/Sync Sounds")]
         public static void SyncSounds()
         {
-            Debug.Log("[Audio] Sync Sounds: nothing to do");
+            var result = SoundCueSync.Run();
+            Debug.Log("[Audio] Sync Sounds: " + result.Made.Count + " cues made, " + result.Kept + " kept, "
+                      + result.Orphans.Count + " without a wav, " + result.EntryChanges + " Addressables changes");
         }
     }
 }

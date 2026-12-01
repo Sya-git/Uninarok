@@ -32,6 +32,11 @@ namespace Uninarok.Audio.Editor
             path.StartsWith(AudioRoot, System.StringComparison.OrdinalIgnoreCase)
             && !path.StartsWith(BgmRoot, System.StringComparison.OrdinalIgnoreCase);
 
+        // A cue: "<wav>.asset" beside a wav of the scope.
+        static bool IsCue(string path) =>
+            path != null && path.EndsWith(".wav.asset", System.StringComparison.OrdinalIgnoreCase)
+            && IsInScope(path.Substring(0, path.Length - ".asset".Length));
+
         public static bool TryReadLength(string userData, out float seconds)
         {
             seconds = 0f;
@@ -90,12 +95,34 @@ namespace Uninarok.Audio.Editor
                     if (AssetImporter.GetAtPath(path) is AudioImporter importer
                         && ActualBucket(importer) != rules.Choose(clip.length))
                         Pending[path] = clip.length;
+                    SoundCueSync.Queue(path);
+                }
+                else if (IsCue(path))
+                {
+                    SoundCueSync.RequestRebuild();
                 }
                 else if (IsUnderAudio(path) && !path.EndsWith(".asset", System.StringComparison.OrdinalIgnoreCase)
                          && !AssetDatabase.IsValidFolder(path) && ListedUnsupported.Add(path))
                 {
                     Debug.LogWarning("[Audio] unsupported file under Assets/Audio, skipped: " + path);
                 }
+            }
+
+            // A deleted cue is made again (its wav is queued) and the catalog is rebuilt; a moved cue changes a key.
+            foreach (string path in deleted)
+            {
+                // A file that is gone can be listed again if it comes back.
+                ListedUnreadable.Remove(path);
+                ListedUnsupported.Remove(path);
+                if (!IsCue(path)) continue;
+                string wav = path.Substring(0, path.Length - ".asset".Length);
+                if (AssetDatabase.AssetPathToGUID(wav).Length > 0) SoundCueSync.Queue(wav);
+                SoundCueSync.RequestRebuild();
+            }
+            foreach (string path in moved)
+            {
+                if (IsCue(path)) SoundCueSync.RequestRebuild();
+                else if (IsInScope(path)) SoundCueSync.Queue(path);
             }
 
             if (Pending.Count > 0 && !_flushScheduled)

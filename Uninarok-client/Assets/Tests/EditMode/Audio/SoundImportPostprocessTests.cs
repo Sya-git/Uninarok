@@ -36,6 +36,28 @@ namespace Uninarok.Audio.Tests
             _effectParentExisted = AssetDatabase.IsValidFolder(AudioRoot + "/effect");
             _bgmParentExisted = AssetDatabase.IsValidFolder(AudioRoot + "/BGM");
             _thresholdSaved = false;
+            EnsureTestSettings();
+        }
+
+        // The shipped SoundSettings and categories come with T8.1; until then (and whenever absent) the fixture folder holds
+        // a stand-in with the same folder rule, deleted with the folder.
+        static void EnsureTestSettings()
+        {
+            if (AssetDatabase.FindAssets("t:SoundSettings").Length > 0) return;
+
+            string folder = WavFixture.Folder + "/_settings";
+            EnsureFolder(folder);
+            var units = ScriptableObject.CreateInstance<SoundCategory>();
+            units.Id = "units";
+            var effects = ScriptableObject.CreateInstance<SoundCategory>();
+            effects.Id = "effects";
+            var settings = ScriptableObject.CreateInstance<SoundSettings>();
+            AssetDatabase.CreateAsset(units, folder + "/Units.asset");
+            AssetDatabase.CreateAsset(effects, folder + "/Effects.asset");
+            settings.DefaultCategory = units;
+            settings.FolderRule = new[] { new FolderCategory { Folder = "effect", Category = effects } };
+            AssetDatabase.CreateAsset(settings, folder + "/SoundSettings.asset");
+            AssetDatabase.SaveAssets();
         }
 
         [TearDown]
@@ -194,7 +216,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1, FR-11: a cue with the defaults, category by the first folder under Assets/Audio.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Cue_is_made_with_defaults_and_the_category_by_folder()
         {
             string root = Drop("cue_root.wav", 0.5);
@@ -214,7 +235,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1: the wav gets an entry in "audio", its cue one in "audio-data".
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Wav_and_cue_get_Addressables_entries()
         {
             string path = Drop("entry.wav", 0.5);
@@ -233,7 +253,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-3: the cue's key is in the catalog.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Catalog_has_the_key_of_the_cue()
         {
             string path = Drop("catalog_key.wav", 0.5);
@@ -252,7 +271,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1, FR-11: the owner's edits are never overwritten.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Owner_edited_BaseVolume_survives_reimport_and_Run()
         {
             string path = Drop("edited.wav", 0.5);
@@ -273,7 +291,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1: a deleted cue is made again with the defaults.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Deleted_cue_is_made_again()
         {
             string path = Drop("remade.wav", 0.5);
@@ -289,7 +306,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1: an unreadable wav is listed once and the rest of the import completes.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Corrupt_wav_is_listed_once_and_the_rest_completes()
         {
             var lines = new List<string>();
@@ -301,6 +317,8 @@ namespace Uninarok.Audio.Tests
                 Directory.CreateDirectory(WavFixture.Folder);
                 File.WriteAllBytes(bad, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 });
                 _wavs.Add(bad);
+                // The engine's own import error stays as it is (plan 4.3); the test expects it.
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("corrupt[.]wav"));
                 string good = WavFixture.Write("good.wav", 0.5);
                 _wavs.Add(good);
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -322,9 +340,22 @@ namespace Uninarok.Audio.Tests
             }
         }
 
+        // FR-3: the editor-time lookup returns the cue with no scene open, running a pending rebuild first.
+        [UnityTest]
+        public IEnumerator Editor_load_returns_the_cue_of_a_new_wav()
+        {
+            string path = Drop("editor_load.wav", 0.5);
+            yield return WaitFor(() => LoadCue(path) != null, "cue");
+
+            var catalog = SoundCatalogEditor.Load();
+            Assert.IsNotNull(catalog);
+            Assert.IsTrue(SoundKey.TryFromAssetPath(path, out string key));
+            Assert.IsTrue(catalog.TryResolve(key, out SoundCue cue));
+            Assert.AreSame(LoadCue(path), cue);
+        }
+
         // FR-1: BGM is outside the pipeline: no cue, no entry, no key.
         [UnityTest]
-        [Ignore("pending T7.11")]
         public IEnumerator Bgm_file_gets_no_cue_no_entry_no_key()
         {
             string path = Drop("bgm_track.wav", 0.5, "BGM");
