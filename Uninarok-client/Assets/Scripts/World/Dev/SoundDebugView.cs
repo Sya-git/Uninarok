@@ -28,6 +28,7 @@ namespace Uninarok.World.Dev
         Text _label;
         float _refreshAt;
         bool _shown;
+        SoundLoadDriver _load;
 
         public bool Shown
         {
@@ -39,6 +40,8 @@ namespace Uninarok.World.Dev
                 if (_canvas != null) _canvas.SetActive(value);
             }
         }
+
+        void Awake() => TryGetComponent(out _load);
 
         void Update()
         {
@@ -58,7 +61,7 @@ namespace Uninarok.World.Dev
             {
                 game.FillDebug(_voices);
                 game.FillDebugState(_state);
-                Write(_builder, _voices, _state, game.Counters);
+                Write(_builder, _voices, _state, game.Counters, _load != null ? _load.RequestsLastFrame : 0);
             }
             EnsureCanvas();
             _label.text = _builder.ToString();
@@ -67,7 +70,7 @@ namespace Uninarok.World.Dev
         static string F(float v, string format = "0.00") => v.ToString(format, CultureInfo.InvariantCulture);
 
         /// <summary>The whole readout of the playing voices and the centre's state.</summary>
-        internal static void Write(StringBuilder b, List<SoundDebugInfo> voices, SoundDebugState state, SoundCounters counters)
+        internal static void Write(StringBuilder b, List<SoundDebugInfo> voices, SoundDebugState state, SoundCounters counters, int requestsPerFrame = 0)
         {
             if (voices.Count == 0) b.Append("no sounds playing\n");
             else
@@ -90,6 +93,8 @@ namespace Uninarok.World.Dev
                  .Append("  silent ").Append(counters.DroppedSilent).Append("  zero ").Append(counters.DroppedZeroVolume)
                  .Append("  muted ").Append(counters.DroppedMuted).Append("  load failures ").Append(counters.LoadFailures).Append('\n');
             }
+
+            if (requestsPerFrame > 0) b.Append("synthetic load: ").Append(requestsPerFrame).Append(" requests per frame\n");
 
             b.Append("preloads ").Append(state.Preloads.Count);
             for (int i = 0; i < state.Preloads.Count; i++)

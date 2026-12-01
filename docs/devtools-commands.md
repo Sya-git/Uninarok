@@ -62,7 +62,7 @@ Names go through the sound catalog (case-insensitive, either slash, with or with
 | `/soundblend linear\|<x:y> <x:y> …` | Spatial-blend shape over distance, same arguments. | implemented (0013) |
 | `/soundpreload <name> …` | Asks a preload of those cues and keeps its handle (session scope). An unknown name refuses the whole line. | implemented (0013) |
 | `/soundrelease` | Releases the preloads opened with `/soundpreload`. | implemented (0013) |
-| `/soundload on\|off` | Synthetic load: 300 moving sources and 64 requests per frame; `off` removes it. | planned (0013) |
+| `/soundload on\|off` | Synthetic load: 300 moving sources and 64 requests per frame; `off` removes it. | implemented (0013) |
 | `/music <name or number>` | Plays that music track (a number is the mp3's number). | planned (0016) |
 | `/music stop` | Stops the music. | planned (0016) |
 

@@ -25,20 +25,26 @@ namespace Uninarok.World.Dev
         SoundSpatialData SpatialInForce { get; }
         bool SetSpatialOverride(in SoundSpatialData data);
         void ClearSpatialOverride();
+        /// <summary>The cues the synthetic load plays (the catalog's first ones); empty when there are none.</summary>
+        IReadOnlyList<SoundCue> LoadCues => Array.Empty<SoundCue>();
+        /// <summary>Engine units per cell, for the radii of the synthetic load.</summary>
+        float CellSize => 0.5f;
     }
 
     /// <summary>
     /// <c>/sound</c>, <c>/volume</c>, <c>/soundrange</c>, <c>/soundfalloff</c>, <c>/soundblend</c>, <c>/soundpreload</c> and
-    /// <c>/soundrelease</c> (SPEC-0013 FR-8, PLAN-0013 4.10). Settings changes last for the session only. Dev only (assembly-level guard).
+    /// <c>/soundrelease</c> and <c>/soundload</c> (SPEC-0013 FR-8, PLAN-0013 4.10). Settings changes last for the session only. Dev only (assembly-level guard).
     /// </summary>
     internal sealed class SoundDevCommands
     {
         readonly ISoundDevBackend _backend;
         readonly List<PreloadHandle> _preloads = new List<PreloadHandle>(4);
+        readonly SoundLoadDriver _load;
 
-        internal SoundDevCommands(ISoundDevBackend backend)
+        internal SoundDevCommands(ISoundDevBackend backend, SoundLoadDriver load = null)
         {
             _backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            _load = load;
         }
 
         /// <summary>The preloads opened and not yet released (tests).</summary>
@@ -47,7 +53,9 @@ namespace Uninarok.World.Dev
         /// <summary>Adds the sound commands to the command line of a world.</summary>
         internal static SoundDevCommands Register(DevCommandLine line, WorldBootstrap world)
         {
-            var commands = new SoundDevCommands(new WorldSoundBackend(world));
+            var go = world.gameObject;
+            if (!go.TryGetComponent<SoundLoadDriver>(out var load)) load = go.AddComponent<SoundLoadDriver>();
+            var commands = new SoundDevCommands(new WorldSoundBackend(world), load);
             line.AddWithArguments("/sound", a => commands.Run("sound", a));
             line.AddWithArguments("/volume", a => commands.Run("volume", a));
             line.AddWithArguments("/soundrange", a => commands.Run("soundrange", a));
@@ -55,6 +63,7 @@ namespace Uninarok.World.Dev
             line.AddWithArguments("/soundblend", a => commands.Run("soundblend", a));
             line.AddWithArguments("/soundpreload", commands.Preload);
             line.AddWithArguments("/soundrelease", a => commands.Release(a));
+            line.AddWithArguments("/soundload", commands.Load);
             return commands;
         }
 
@@ -165,6 +174,23 @@ namespace Uninarok.World.Dev
             return "released " + n + (n == 1 ? " preload" : " preloads");
         }
 
+        /// <summary>Runs <c>/soundload on|off</c> (FR-9); returns the message to show.</summary>
+        internal string Load(string args)
+        {
+            var arg = (args ?? string.Empty).Trim();
+            bool on = string.Equals(arg, "on", StringComparison.OrdinalIgnoreCase);
+            if (!on && !string.Equals(arg, "off", StringComparison.OrdinalIgnoreCase)) return "usage: /soundload on|off";
+            if (_load == null || !_backend.HasCentre) return "sound is off (no sound settings)";
+            if (!on)
+                return _load.End() ? "sound load is off" : "sound load is not running";
+            if (_load.Active) return "sound load is already on";
+            if (!_backend.HasCharacter) return "no character";
+            var cues = _backend.LoadCues;
+            if (cues.Count == 0) return "no sounds in the catalog to play";
+            if (!_load.Begin(_backend.Centre, _backend.OwnTransform, cues, _backend.CellSize)) return "sound load did not start";
+            return "sound load is on: " + SoundLoadDriver.SourceCount + " moving sources, " + SoundLoadDriver.RequestsPerFrame + " requests per frame";
+        }
+
         // Keys with linear tangents: the slope of the segment before is the in tangent, the one after the out tangent.
         static AnimationCurve LinearCurve(Vector2[] p)
         {
@@ -256,6 +282,22 @@ namespace Uninarok.World.Dev
             game.SetCategoryVolume(category, volume);
             return true;
         }
+
+        public IReadOnlyList<SoundCue> LoadCues
+        {
+            get
+            {
+                var cues = SoundSystem.Game?.Catalog != null ? SoundSystem.Game.Catalog.Cues : null;
+                var list = new List<SoundCue>(LoadCueCount);
+                for (int i = 0; cues != null && i < cues.Length && list.Count < LoadCueCount; i++)
+                    if (cues[i] != null) list.Add(cues[i]);
+                return list;
+            }
+        }
+
+        const int LoadCueCount = 8;
+
+        public float CellSize => SoundSystem.Game != null ? SoundSystem.Game.SpatialInForce.CellSize : 0.5f;
 
         public SoundSpatialData SpatialInForce => SoundSystem.Game.SpatialInForce;
         public bool SetSpatialOverride(in SoundSpatialData data) => SoundSystem.Game.SetSpatialOverride(data);

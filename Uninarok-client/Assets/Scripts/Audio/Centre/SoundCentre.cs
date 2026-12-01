@@ -628,6 +628,9 @@ namespace Uninarok.Audio
         // dev commands edit it and pass it back to SetSpatialOverride.
         public SoundSpatialData SpatialInForce => CopyOf(_spatialData);
 
+        // The catalog of the settings (the synthetic load picks its cues from it).
+        internal SoundCatalog Catalog => _settings.Catalog;
+
         // The category with this Id (case-insensitive) among those the centre stores volumes for; null when none (/volume).
         public SoundCategory FindCategory(string id)
         {
