@@ -149,7 +149,7 @@
   The rules applied on every import include `preloadAudioData = true` (per-platform sample settings, `loadInBackground` true).
   *Done when:* those cases pass (settings applied with `preloadAudioData` true in the sample settings, hand change reverted, threshold change moves the fixture, `.meta` persists) and a second import of an unchanged fixture queues no re-import.
 
-- [ ] **T7.6** [core] Tests first for `SoundCuePlan.Decide` (`SoundCuePlanTests`: make only missing, keep existing, orphans listed, ordinal order); `[Ignore("pending T7.7")]`; stub. (FR-1, FR-10)
+- [x] **T7.6** [core] Tests first for `SoundCuePlan.Decide` (`SoundCuePlanTests`: make only missing, keep existing, orphans listed, ordinal order); `[Ignore("pending T7.7")]`; stub. (FR-1, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
 - [ ] **T7.7** [core] Implement `SoundCuePlan.Decide`; remove the T7.6 `[Ignore]`s. (FR-1)
