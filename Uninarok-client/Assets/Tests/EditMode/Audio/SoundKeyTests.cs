@@ -1,4 +1,7 @@
+using System;
 using NUnit.Framework;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.Audio.Tests
 {
@@ -66,6 +69,35 @@ namespace Uninarok.Audio.Tests
         {
             Assert.IsFalse(SoundKey.TryFromAssetPath("Assets/Audio/BGM/01.wav.asset", out var key));
             Assert.IsNull(key);
+        }
+
+        [Test]
+        public void Lookup_1000Resolves_Allocate0Bytes_FR3()
+        {
+            var catalog = ScriptableObject.CreateInstance<SoundCatalog>();
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            try
+            {
+                catalog.Keys = new[] { "effect/ef_fire", "poring_attack" };
+                catalog.Cues = new[] { cue, cue };
+                catalog.Rebuild();
+
+                string[] names = { "poring_attack.wav", "PORING_ATTACK", @"effect\EF_FIRE.wav", "Effect/ef_fire" };
+                for (int i = 0; i < names.Length; i++)
+                    Assert.IsTrue(catalog.TryResolve(names[i], out _)); // warm up
+
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++)
+                    catalog.TryResolve(names[i & 3], out _);
+                long after = GC.GetAllocatedBytesForCurrentThread();
+
+                Assert.AreEqual(0, after - before);
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(cue);
+            }
         }
 
         [Test]
