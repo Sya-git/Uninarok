@@ -17,7 +17,6 @@ namespace Uninarok.CameraRig
             var output = Child(root, "Main Camera");
             output.tag = "MainCamera";
             output.AddComponent<Camera>();
-            output.AddComponent<AudioListener>();
             var brain = output.AddComponent<CinemachineBrain>();
             brain.UpdateMethod = CinemachineBrain.UpdateMethods.LateUpdate;
             brain.BlendUpdateMethod = CinemachineBrain.BrainUpdateMethods.LateUpdate;

@@ -12,7 +12,6 @@ namespace Uninarok.CameraRig.Tests
         const string PrefabPath = "Assets/Scripts/CameraRig/RoCameraRig.prefab";
 
         [Test]
-        [Ignore("pending T6.2")]
         public void CreateBuildsNoAudioListener()
         {
             var settings = ScriptableObject.CreateInstance<RoCameraSettings>();
@@ -29,7 +28,6 @@ namespace Uninarok.CameraRig.Tests
         }
 
         [Test]
-        [Ignore("pending T6.2")]
         public void PrefabHasNoAudioListener()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);

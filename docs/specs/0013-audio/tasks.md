@@ -127,7 +127,7 @@
 - [x] **T6.1** [quick] Tests first: `RoCameraRigListenerTests` in `Assets/Tests/EditMode/CameraRig/` (`RoCameraRig.Create` builds no `AudioListener` in its hierarchy; `RoCameraRig.prefab` has none), `[Ignore("pending T6.2")]`; add a reference to `Uninarok.Audio` only if the test needs it. (FR-7)
   *Done when:* project compiles; the two tests are listed as ignored.
 
-- [ ] **T6.2** [core] Remove `output.AddComponent<AudioListener>()` from `Assets/Scripts/CameraRig/RoCameraRig.cs` and delete the `AudioListener` component from `RoCameraRig.prefab` (through Unity-MCP); remove the T6.1 `[Ignore]`s. (FR-7)
+- [x] **T6.2** [core] Remove `output.AddComponent<AudioListener>()` from `Assets/Scripts/CameraRig/RoCameraRig.cs` and delete the `AudioListener` component from `RoCameraRig.prefab` (through Unity-MCP); remove the T6.1 `[Ignore]`s. (FR-7)
   *Done when:* `RoCameraRigListenerTests` pass; Grep finds no `AudioListener` under `Assets/Scripts/CameraRig`; the existing CameraRig tests still pass; entering play mode on Bootstrap logs no "no audio listener" warning.
 
 ## Phase 7: Editor import, cues, Addressables entries, catalog (`Uninarok.Audio.Editor`)
