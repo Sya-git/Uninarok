@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
@@ -248,6 +250,221 @@ namespace Uninarok.Audio.Tests
             finally
             {
                 Object.DestroyImmediate(go);
+            }
+        }
+
+        // ---- dev override and settings change on the centre (T5.7, FR-7, FR-8, FR-12, D6, D21) ----
+
+        static void RaiseChanged(SoundSettings settings)
+        {
+            // OnValidate is what the editor calls when the asset is edited; it raises Changed.
+            typeof(SoundSettings).GetMethod("OnValidate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(settings, null);
+        }
+
+        static AudioSource PlayOne(SoundCentreKit kit, SoundCentre centre)
+        {
+            var cue = kit.Cue("spatial-test");
+            kit.Preload(cue);
+            centre.PlayAt(cue, new Vector3(5f, 0f, 0f));
+            kit.Frame();
+            var active = kit.Active();
+            Assert.AreEqual(1, active.Count);
+            return active[0];
+        }
+
+        [Test]
+        public void SpatialInForce_WithoutOverride_IsTheSettingsData()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var d = centre.SpatialInForce;
+                Assert.AreEqual(5f, d.BothEarsRadiusCells, Tol);
+                Assert.AreEqual(16f, d.FullPanCells, Tol);
+                Assert.AreEqual(20f, d.SilentCells, Tol);
+                Assert.AreEqual(0.5f, d.CellSize, Tol);
+            }
+        }
+
+        [Test]
+        public void SetSpatialOverride_SpatialInForceReturnsIt_ClearReturnsTheSettings()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var d = centre.SpatialInForce;
+                d.FullPanCells = 10f;
+                d.BlendShape = BendedBlendShape();
+
+                Assert.IsTrue(centre.SetSpatialOverride(d));
+                var inForce = centre.SpatialInForce;
+                Assert.AreEqual(10f, inForce.FullPanCells, Tol);
+                Assert.IsTrue(SameCurve(BendedBlendShape(), inForce.BlendShape));
+                Assert.AreEqual(16f, kit.Settings.Spatial.FullPanCells, Tol, "the settings are never written");
+
+                centre.ClearSpatialOverride();
+                Assert.AreEqual(16f, centre.SpatialInForce.FullPanCells, Tol);
+                Assert.IsTrue(SameCurve(kit.Settings.Spatial.BlendShape, centre.SpatialInForce.BlendShape));
+            }
+        }
+
+        [Test]
+        public void InvalidOverride_IsRefusedWithOneWarning_AndTheDataInForceIsKept()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var source = PlayOne(kit, centre);
+                var before = source.GetCustomCurve(AudioSourceCurveType.SpatialBlend);
+
+                var bad = centre.SpatialInForce;
+                bad.BothEarsRadiusCells = 18f;
+                bad.FullPanCells = 16f;
+                LogAssert.Expect(LogType.Warning, new Regex(@"\[Audio\]"));
+                Assert.IsFalse(centre.SetSpatialOverride(bad));
+                LogAssert.NoUnexpectedReceived();
+
+                Assert.AreEqual(5f, centre.SpatialInForce.BothEarsRadiusCells, Tol);
+                Assert.IsTrue(SameCurve(before, source.GetCustomCurve(AudioSourceCurveType.SpatialBlend)));
+            }
+        }
+
+        [Test]
+        public void ChangedBlendShape_ChangesOnlyTheBlend_OnPlayingAndPooledSources()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var playing = PlayOne(kit, centre);
+                var rolloff = playing.GetCustomCurve(AudioSourceCurveType.CustomRolloff);
+                var blend = playing.GetCustomCurve(AudioSourceCurveType.SpatialBlend);
+                float min = playing.minDistance, max = playing.maxDistance;
+
+                var d = centre.SpatialInForce;
+                d.BlendShape = BendedBlendShape();
+                Assert.IsTrue(centre.SetSpatialOverride(d));
+
+                Assert.IsTrue(SameCurve(rolloff, playing.GetCustomCurve(AudioSourceCurveType.CustomRolloff)), "rolloff unchanged");
+                Assert.IsFalse(SameCurve(blend, playing.GetCustomCurve(AudioSourceCurveType.SpatialBlend)), "blend changed");
+                Assert.AreEqual(min, playing.minDistance, Tol);
+                Assert.AreEqual(max, playing.maxDistance, Tol);
+
+                var expected = SoundSpatial.Build(centre.SpatialInForce).Blend;
+                int configured = 0;
+                var all = new List<AudioSource>();
+                kit.RootObject.GetComponentsInChildren(true, all);
+                foreach (var s in all)
+                {
+                    if (s.rolloffMode != AudioRolloffMode.Custom) continue;   // the UI pool's sources are never configured
+                    configured++;
+                    Assert.IsTrue(SameCurve(expected, s.GetCustomCurve(AudioSourceCurveType.SpatialBlend)), s.name);
+                }
+                Assert.Greater(configured, 1, "idle pooled 3D sources too");
+            }
+        }
+
+        [Test]
+        public void OverrideDistances_ReachEveryPooledSource_AndClearRestoresThem()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var d = centre.SpatialInForce;
+                d.FullPanCells = 10f;
+                Assert.IsTrue(centre.SetSpatialOverride(d));
+                var all = new List<AudioSource>();
+                kit.RootObject.GetComponentsInChildren(true, all);
+                var expected = SoundSpatial.Build(centre.SpatialInForce);
+                foreach (var s in all)
+                {
+                    if (s.rolloffMode != AudioRolloffMode.Custom) continue;
+                    Assert.IsTrue(SameCurve(expected.Blend, s.GetCustomCurve(AudioSourceCurveType.SpatialBlend)), s.name);
+                }
+
+                centre.ClearSpatialOverride();
+                var restored = SoundSpatial.Build(centre.SpatialInForce);
+                foreach (var s in all)
+                {
+                    if (s.rolloffMode != AudioRolloffMode.Custom) continue;
+                    Assert.IsTrue(SameCurve(restored.Blend, s.GetCustomCurve(AudioSourceCurveType.SpatialBlend)), s.name);
+                }
+            }
+        }
+
+        [Test]
+        public void SettingsChanged_RebuildsTheCurves_AndAnOverrideStaysInForce()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var playing = PlayOne(kit, centre);
+
+                var spatial = kit.Settings.Spatial;
+                spatial.FullPanCells = 15f;
+                kit.Settings.Spatial = spatial;
+                RaiseChanged(kit.Settings);
+
+                Assert.AreEqual(15f, centre.SpatialInForce.FullPanCells, Tol);
+                Assert.IsTrue(SameCurve(SoundSpatial.Build(spatial).Blend, playing.GetCustomCurve(AudioSourceCurveType.SpatialBlend)));
+
+                var d = centre.SpatialInForce;
+                d.FullPanCells = 12f;
+                Assert.IsTrue(centre.SetSpatialOverride(d));
+                spatial.FullPanCells = 17f;
+                kit.Settings.Spatial = spatial;
+                RaiseChanged(kit.Settings);
+                Assert.AreEqual(12f, centre.SpatialInForce.FullPanCells, Tol, "the override stays in force");
+
+                centre.ClearSpatialOverride();
+                Assert.AreEqual(17f, centre.SpatialInForce.FullPanCells, Tol);
+            }
+        }
+
+        [Test]
+        public void SettingsChanged_RewritesTheDefaultVolumesToTheMixers()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                centre.Tick();
+                centre.SetCategoryVolume(kit.Units, 0.1f);
+
+                kit.Settings.Categories = new[]
+                {
+                    new CategoryVolume { Category = kit.Effects, Volume = 1f },
+                    new CategoryVolume { Category = kit.Units, Volume = 0.5f },
+                    new CategoryVolume { Category = kit.Ui, Volume = 1f },
+                };
+                int changes = 0;
+                centre.VolumesChanged += () => changes++;
+                RaiseChanged(kit.Settings);
+
+                Assert.AreEqual(0.5f, centre.VolumeOf(kit.Units), Tol);
+                Assert.AreEqual(1, changes);
+            }
+        }
+
+        [Test]
+        public void FillDebug_ListsAPlayingVoiceWithDistanceAndCurveValues_FR8()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                var centre = kit.Start();
+                var source = PlayOne(kit, centre);   // 5 units = 10 cells to the right of the listener at the origin
+
+                var list = new List<SoundDebugInfo>();
+                centre.FillDebug(list);
+
+                Assert.AreEqual(1, list.Count);
+                var info = list[0];
+                Assert.AreEqual("spatial-test", info.CueName);
+                Assert.AreEqual("point", info.Place);
+                Assert.AreEqual(10f, info.DistanceCells, Tol);
+                Assert.AreEqual(5f / 11f, info.BlendAtDistance, 0.01f);   // linear from 5 to 16 cells
+                Assert.AreEqual(info.BlendAtDistance, info.SourceBlend, 0.01f);
+                Assert.AreEqual(source.maxDistance, info.MaxDistance, Tol);
+                Assert.AreEqual(source.priority, info.Priority);
+                Assert.IsTrue(info.FireAndForget);
             }
         }
     }

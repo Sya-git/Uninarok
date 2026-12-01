@@ -34,8 +34,11 @@ namespace Uninarok.Audio
         readonly SoundRequestBuffer _buffer = new SoundRequestBuffer(RequestCapacity);
         readonly SoundVoices _voices = new SoundVoices(VoiceCapacity);
         readonly SoundCounters _counters = new SoundCounters();
-        readonly SoundPriorityRule _priorityRule;
-        readonly SoundSpatialCurves _curves;
+        SoundPriorityRule _priorityRule;
+        SoundSpatialCurves _curves;                       // the curves in force (settings' or the dev override's)
+        SoundSpatialData _spatialData;                    // the validated data _curves was built from
+        bool _hasSpatialOverride;                         // dev override set (only the dev members set it)
+        readonly List<AudioSource> _sources3D = new List<AudioSource>();   // every 3D source the pool made, to re-apply curves (D6)
         readonly ObjectPool<AudioSource> _pool3D;
         readonly ObjectPool<AudioSource> _poolUi;
         readonly AudioMixerGroup _masterGroup;
@@ -61,7 +64,8 @@ namespace Uninarok.Audio
             _random = randomSeed == 0 ? new System.Random() : new System.Random(randomSeed);
             _table = new SoundCueTable(loader, settings.OnDemandCapacity);
             _priorityRule = settings.Priority;
-            _curves = SoundSpatial.Build(SoundSpatial.OrDefaults(settings.Spatial));
+            _spatialData = SoundSpatial.OrDefaults(settings.Spatial);
+            _curves = SoundSpatial.Build(_spatialData);
 
             _master = Mathf.Clamp01(settings.MasterVolume);
             if (settings.Categories != null)
@@ -85,6 +89,9 @@ namespace Uninarok.Audio
             _poolUi = MakePool(settings.SourceUi, false, MaxPooledUi);
             Warm(_pool3D, settings.Warm3D);
             Warm(_poolUi, settings.WarmUi);
+#if UNITY_EDITOR
+            settings.Changed += OnSettingsChanged;
+#endif
         }
 
         public ISoundListenerSource Listener { get; set; }   // null: listener at the origin, yaw 0
@@ -318,6 +325,9 @@ namespace Uninarok.Audio
         {
             if (_disposed) return;
             _disposed = true;
+#if UNITY_EDITOR
+            _settings.Changed -= OnSettingsChanged;
+#endif
 
             for (int slot = 0; slot < _voices.High; slot++)
             {
@@ -608,16 +618,140 @@ namespace Uninarok.Audio
             _table.VoiceEnded(cue, fireAndForget);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // ---- dev members (FR-8, plan 4.6, D21): compiled out of release builds ----
+
+        // The spatial data in force: the session override if set, else the settings' (validated). A copy: the
+        // dev commands edit it and pass it back to SetSpatialOverride.
+        public SoundSpatialData SpatialInForce => CopyOf(_spatialData);
+
+        // Session only; the whole data. Invalid: one warning, refused, the data in force kept.
+        public bool SetSpatialOverride(in SoundSpatialData data)
+        {
+            if (!SoundSpatial.Validate(data, out string reason))
+            {
+                Debug.LogWarning("[Audio] spatial override refused (" + reason + "); data in force kept");
+                return false;
+            }
+            _hasSpatialOverride = true;
+            RebuildSpatial(CopyOf(data));
+            return true;
+        }
+
+        // Back to the settings' distances, fall-off and blend shape.
+        public void ClearSpatialOverride()
+        {
+            if (!_hasSpatialOverride) return;
+            _hasSpatialOverride = false;
+            RebuildSpatial(SoundSpatial.OrDefaults(_settings.Spatial));
+        }
+
+        // One record per started voice (a request still buffered or parked has no source and is not listed).
+        public void FillDebug(List<SoundDebugInfo> into)
+        {
+            if (into == null) return;
+            into.Clear();
+            var listener = ListenerPosition();
+            double now = _clock.NowSeconds;
+            for (int slot = 0; slot < _voices.High; slot++)
+            {
+                ref var v = ref _voices.At(slot);
+                if (!v.InUse || v.Pending || v.Source == null) continue;
+                var source = v.Source;
+                var info = new SoundDebugInfo
+                {
+                    CueName = v.Cue != null ? v.Cue.name : null,
+                    Category = v.Category != null ? v.Category.Id : null,
+                    GivenVolume = v.GivenVolume,
+                    MinDistance = source.minDistance,
+                    MaxDistance = source.maxDistance,
+                    Rolloff = source.rolloffMode,
+                    Priority = source.priority,
+                    IsVirtual = source.isVirtual,
+                    FireAndForget = v.FireAndForget,
+                    Loop = v.Loop,
+                    AgeSeconds = (float)(now - v.StartTime),
+                };
+                if (v.Ui)
+                {
+                    info.Place = "ui";
+                    info.VolumeAtDistance = 1f;
+                    info.SourceBlend = source.spatialBlend;
+                }
+                else
+                {
+                    info.Place = v.Kind == SoundPlaceKind.Unit ? "unit" : "point";
+                    if (v.Kind == SoundPlaceKind.Unit && v.Unit != null) info.UnitName = v.Unit.name;
+                    var p = source.transform.position;
+                    float dx = p.x - listener.x;
+                    float dz = p.z - listener.z;
+                    float units = Mathf.Sqrt(dx * dx + dz * dz);
+                    info.DistanceCells = units / _spatialData.CellSize;
+                    info.VolumeAtDistance = SoundSpatial.VolumeAt(_curves, units);
+                    info.BlendAtDistance = SoundSpatial.BlendAt(_curves, units);
+                    info.SourceBlend = source.GetCustomCurve(AudioSourceCurveType.SpatialBlend).Evaluate(units / Mathf.Max(source.maxDistance, 0.0001f));
+                }
+                into.Add(info);
+            }
+        }
+
+        static SoundSpatialData CopyOf(in SoundSpatialData d)
+        {
+            var c = d;
+            if (d.FallOff != null) c.FallOff = new AnimationCurve(d.FallOff.keys);
+            if (d.BlendShape != null) c.BlendShape = new AnimationCurve(d.BlendShape.keys);
+            return c;
+        }
+
+        // Rebuilds the curves once and re-applies them to every pooled 3D source, playing ones included (D6).
+        void RebuildSpatial(in SoundSpatialData data)
+        {
+            _spatialData = data;
+            _curves = SoundSpatial.Build(data);
+            for (int i = 0; i < _sources3D.Count; i++)
+                if (_sources3D[i] != null) SoundSourceConfig.Apply(_sources3D[i], _curves);
+        }
+#endif
+
+#if UNITY_EDITOR
+        // FR-12: the settings asset was edited; rebuild what comes from it. A dev override stays in force.
+        void OnSettingsChanged()
+        {
+            if (_disposed) return;
+            _priorityRule = _settings.Priority;
+            if (!_hasSpatialOverride) RebuildSpatial(SoundSpatial.OrDefaults(_settings.Spatial));
+
+            _master = Mathf.Clamp01(_settings.MasterVolume);
+            if (_settings.Categories != null)
+            {
+                for (int i = 0; i < _settings.Categories.Length; i++)
+                {
+                    var c = _settings.Categories[i];
+                    if (c.Category != null) StoreCategory(c.Category, c.Volume);
+                }
+            }
+            if (_defaultsWritten)   // before the first Tick, the Tick writes them
+            {
+                WriteMaster();
+                for (int i = 0; i < _categories.Count; i++) WriteCategory(_categories[i]);
+            }
+            VolumesChanged?.Invoke();
+        }
+#endif
+
         // ---- pools (FR-6 (e)) ----
 
         ObjectPool<AudioSource> MakePool(AudioSource prefab, bool threeD, int maxSize)
         {
-            var curves = _curves;
             return new ObjectPool<AudioSource>(
                 createFunc: () =>
                 {
                     var s = Object.Instantiate(prefab, _root);
-                    if (threeD) SoundSourceConfig.Apply(s, curves);
+                    if (threeD)
+                    {
+                        SoundSourceConfig.Apply(s, _curves);
+                        _sources3D.Add(s);
+                    }
                     return s;
                 },
                 actionOnGet: s =>
@@ -634,6 +768,7 @@ namespace Uninarok.Audio
                 },
                 actionOnDestroy: s =>
                 {
+                    if (threeD) _sources3D.Remove(s);
                     if (s == null) return;
                     if (Application.isPlaying) Object.Destroy(s.gameObject);
                     else Object.DestroyImmediate(s.gameObject);   // edit mode (tests): Destroy is refused there
