@@ -236,6 +236,47 @@ namespace Uninarok.Audio
         public int OnDemandCount => _onDemand.Count;
         public int OnDemandCapacity => _onDemand.Capacity;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // The F8 list (FR-8): open preload requests, the cues loaded or loading, the on-demand list oldest first.
+        // `into` is cleared by the caller; allocation is accepted here (dev only, four times a second).
+        public void FillDebug(SoundDebugState into)
+        {
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                var slot = _slots[i];
+                if (!slot.InUse) continue;
+                into.Preloads.Add(new SoundPreloadInfo { Scope = slot.Scope, Cues = slot.Rows.Count, Done = slot.Remaining == 0 });
+            }
+            for (int r = 0; r < _rowCount; r++)
+            {
+                ref var row = ref _rows[r];
+                if (row.State == SoundLoadState.Unloaded || row.Cue == null) continue;
+                long bytes = 0;
+                if (row.State == SoundLoadState.Ready)
+                {
+                    int clips = row.Cue.Clips != null ? row.Cue.Clips.Length : 0;
+                    for (int k = 0; k < clips; k++)
+                    {
+                        var clip = _loader.Clip(row.Cue, k);
+                        if (clip != null) bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(clip);
+                    }
+                }
+                into.LoadedCues.Add(new SoundCueInfo
+                {
+                    Name = row.Cue.name, State = row.State, Holds = row.Holds, Playing = row.Playing,
+                    Always = row.SessionHolds > 0, Bytes = bytes,
+                });
+                into.ResidentBytes += bytes;
+            }
+            for (int i = 0; i < _onDemand.Count; i++)
+            {
+                var cue = _rows[_onDemand.At(i)].Cue;
+                into.OnDemand.Add(cue != null ? cue.name : "?");
+            }
+            into.OnDemandCapacity = _onDemand.Capacity;
+        }
+#endif
+
         // ---- rows ----
 
         private bool Get(SoundCue cue, out int r)

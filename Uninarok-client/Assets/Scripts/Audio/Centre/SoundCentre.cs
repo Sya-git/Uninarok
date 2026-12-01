@@ -709,6 +709,22 @@ namespace Uninarok.Audio
             }
         }
 
+        // The centre-wide part of the F8 list: open preloads, loaded cues with memory, the on-demand list, the stored volumes
+        // with the dB written to each mixer. `into` is cleared first.
+        public void FillDebugState(SoundDebugState into)
+        {
+            if (into == null) return;
+            into.Clear();
+            _table.FillDebug(into);
+            into.Volumes.Add(new SoundVolumeInfo { Name = "master", Volume = _master, Decibels = SoundMixerLevel.ToDecibels(_master) });
+            for (int i = 0; i < _categories.Count; i++)
+            {
+                var c = _categories[i];
+                if (c == null) continue;
+                into.Volumes.Add(new SoundVolumeInfo { Name = c.Id, Volume = _categoryVolumes[i], Decibels = SoundMixerLevel.ToDecibels(_categoryVolumes[i]) });
+            }
+        }
+
         static SoundSpatialData CopyOf(in SoundSpatialData d)
         {
             var c = d;

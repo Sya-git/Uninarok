@@ -68,6 +68,14 @@ namespace Uninarok.Audio
             _count = 0;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // The row at this place, oldest first (the F8 list).
+        public int At(int index)
+        {
+            return _rows[(_head + index) % _rows.Length];
+        }
+#endif
+
         private int IndexOf(int row)
         {
             int cap = _rows.Length;

@@ -222,6 +222,7 @@ namespace Uninarok.World.Dev
             combat.Use(world);
             if (!go.TryGetComponent<EffectDebugView>(out _)) go.AddComponent<EffectDebugView>();
             EffectDevCommands.Register(line, world);
+            if (!go.TryGetComponent<SoundDebugView>(out _)) go.AddComponent<SoundDebugView>();
             SoundDevCommands.Register(line, world);
             // Before the connection: the items are listed at entry.
             var client = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();

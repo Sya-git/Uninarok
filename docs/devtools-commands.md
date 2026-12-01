@@ -72,7 +72,7 @@ Each toggles a text readout (and, for F9, drawing on the map). One key per tool;
 
 | Key | Readout | Spec | Status |
 |---|---|---|---|
-| F8 | Sound: playing sounds with distance, curve values, source settings, priority; counters; preloads; loaded cues; on-demand list; mixer volumes; resident memory. | 0013 | planned |
+| F8 | Sound: playing sounds with distance, curve values, source settings, priority; counters; preloads; loaded cues; on-demand list; mixer volumes; resident memory. | 0013 | implemented |
 | F9 | World: every entity (id, kind, cell, state), server time estimate and round trip, own path and the server's cell of the own character. | 0010 | implemented |
 | F10 | Combat: blows received and the combat state of the own character. | 0011 | implemented |
 | F11 | Effects: active effects with place, part count and age. | 0012 | implemented |
