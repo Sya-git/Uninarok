@@ -52,7 +52,7 @@
 - [x] **T3.1** [core] Tests first for `SoundSpatial` (`SoundSpatialTests`, the build-time cases of plan §6): defaults give blend 0 up to 5 cells, 0.5 at 10.5 cells (linear), 1 at 16 and beyond; volume 1 to 5 cells, falling, 0 at 20; blend keys (0,0), (0.25,0), (0.8,1), (1,1); `MinDistance` 2.5, `MaxDistance` 10; full pan 15 and 17, another fall-off, another blend shape, cell size 1 change the curves, and a data differing only in `BlendShape` changes only the blend curve (only `FallOff` only the rolloff); radius 18 / full pan 16 refused with one warning and defaults kept; `[Ignore("pending T3.2")]`; stubs `SoundSpatial`, `SoundSpatialCurves`. (FR-7, FR-10, FR-12)
   *Done when:* project compiles; the tests are listed as ignored.
 
-- [ ] **T3.2** [core] Implement `SoundSpatial.Validate`, `OrDefaults`, `Build` (remap of the shapes to [r/s, p/s] and [r/s, 1] with tangent scaling, forced end keys, `(1,1)` blend end), `VolumeAt`, `BlendAt` per plan §4.8; remove the T3.1 `[Ignore]`s. (FR-7, FR-12)
+- [x] **T3.2** [core] Implement `SoundSpatial.Validate`, `OrDefaults`, `Build` (remap of the shapes to [r/s, p/s] and [r/s, 1] with tangent scaling, forced end keys, `(1,1)` blend end), `VolumeAt`, `BlendAt` per plan §4.8; remove the T3.1 `[Ignore]`s. (FR-7, FR-12)
   *Done when:* all T3.1 tests pass.
 
 - [ ] **T3.3** [core] Implement `SoundSourceConfig.Apply` (min and max distance, `rolloffMode = Custom`, `SetCustomCurve` for `CustomRolloff` and `SpatialBlend`; never sets spread) and add to `SoundSpatialTests` the `Apply` cases: a 3D source created in the test reads back min, max and both curves equal to the built ones, `spread` stays 0; a UI-configured source gets no custom curve. (FR-7)

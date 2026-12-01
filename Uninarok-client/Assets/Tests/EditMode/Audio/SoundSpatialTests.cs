@@ -41,7 +41,7 @@ namespace Uninarok.Audio.Tests
         static AnimationCurve BendedFallOff() =>
             new AnimationCurve(new Keyframe(0f, 1f, 0f, 0f), new Keyframe(0.5f, 0.2f, 0f, 0f), new Keyframe(1f, 0f, 0f, 0f));
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_BlendIsZeroUpToRadius()
         {
             var c = BuildDefault();
@@ -51,13 +51,13 @@ namespace Uninarok.Audio.Tests
             }
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_BlendIsHalfAtTenAndAHalfCells()
         {
             Assert.AreEqual(0.5f, SoundSpatial.BlendAt(BuildDefault(), Units(10.5f)), Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_BlendIsOneAtFullPanAndBeyond()
         {
             var c = BuildDefault();
@@ -67,7 +67,7 @@ namespace Uninarok.Audio.Tests
             }
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_VolumeIsOneUpToRadiusThenFallsToZeroAtSilent()
         {
             var c = BuildDefault();
@@ -87,7 +87,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0f, SoundSpatial.VolumeAt(c, Units(20f)), Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_BlendKeysAreTheExpectedFour()
         {
             var keys = BuildDefault().Blend.keys;
@@ -100,7 +100,7 @@ namespace Uninarok.Audio.Tests
             }
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_MinAndMaxDistanceAreInEngineUnits()
         {
             var c = BuildDefault();
@@ -108,7 +108,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(10f, c.MaxDistance, Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void FullPan15And17_ChangeTheBlendCurve()
         {
             var baseline = BuildDefault();
@@ -122,7 +122,7 @@ namespace Uninarok.Audio.Tests
             }
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void AnotherFallOff_ChangesTheRolloffCurve()
         {
             var d = SoundSpatialData.Default;
@@ -131,7 +131,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(SameCurve(BuildDefault().Rolloff, c.Rolloff));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void AnotherBlendShape_ChangesTheBlendCurve()
         {
             var d = SoundSpatialData.Default;
@@ -140,7 +140,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(SameCurve(BuildDefault().Blend, c.Blend));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void CellSize1_ChangesDistancesAndCurves()
         {
             var d = SoundSpatialData.Default;
@@ -152,7 +152,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0f, SoundSpatial.VolumeAt(c, 20f), Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void DataDifferingOnlyInBlendShape_ChangesOnlyTheBlendCurve()
         {
             var d = SoundSpatialData.Default;
@@ -165,7 +165,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(baseline.MaxDistance, c.MaxDistance, Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void DataDifferingOnlyInFallOff_ChangesOnlyTheRolloffCurve()
         {
             var d = SoundSpatialData.Default;
@@ -177,7 +177,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(baseline.MaxDistance, c.MaxDistance, Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Radius18FullPan16_IsRefusedWithOneWarningAndDefaultsKept()
         {
             var d = SoundSpatialData.Default;
@@ -196,7 +196,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(20f, result.SilentCells, Tol);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void ValidData_IsAcceptedAndReturnedUnchangedWithoutWarning()
         {
             var d = SoundSpatialData.Default;
