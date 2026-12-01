@@ -26,6 +26,8 @@ namespace Uninarok.Audio.Tests
         [TearDown]
         public void TearDown()
         {
+            _kit?.Dispose();
+            _kit = null;
             for (int i = 0; i < _cues.Count; i++)
                 if (_cues[i] != null) UnityEngine.Object.DestroyImmediate(_cues[i]);
             _cues.Clear();
@@ -308,6 +310,168 @@ namespace Uninarok.Audio.Tests
             Assert.IsTrue(ran);
             Assert.AreEqual(0, table.Holds(a));
             Assert.AreEqual(1, _loader.UnloadCount(a));
+        }
+
+        // ---- play level (centre with the fake loader and manual clock; enabled by T5.5) ----
+
+        SoundCentreKit _kit;
+
+        SoundCentreKit Kit()
+        {
+            _kit = new SoundCentreKit();
+            return _kit;
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void PreloadedCue_PlaysInTheFrameAsked_FR4()
+        {
+            var kit = Kit();
+            var centre = kit.Start();
+            var cue = kit.Cue("a");
+            kit.Preload(cue);
+
+            centre.PlayAt(cue, Vector3.zero);
+            kit.Frame();
+
+            Assert.AreEqual(1, kit.Active().Count);
+            Assert.AreEqual(0, centre.Counters.DroppedLoads);
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void NotPreloaded_50msLoad_PlaysWithinTheDelay_FR4()
+        {
+            var kit = Kit();
+            var centre = kit.Start();
+            var cue = kit.Cue("a", loadSeconds: 0.05);
+
+            centre.PlayAt(cue, Vector3.zero);
+            kit.Frame();
+            Assert.AreEqual(0, kit.Active().Count);   // parked, not played from a half-loaded cue
+
+            kit.Frame(0.06);
+            Assert.AreEqual(1, kit.Active().Count);
+            Assert.AreEqual(0, centre.Counters.DroppedLoads);
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void NotPreloaded_200msLoad_IsDroppedPastTheDelay_AndCounted_FR4()
+        {
+            var kit = Kit();
+            var centre = kit.Start();
+            var cue = kit.Cue("a", loadSeconds: 0.2);
+
+            centre.PlayAt(cue, Vector3.zero);
+            kit.Frame();
+            kit.Frame(0.12);   // past the 100 ms delay, the load is not done
+
+            Assert.AreEqual(0, kit.Active().Count);
+            Assert.AreEqual(1, centre.Counters.DroppedLoads);
+
+            kit.Frame(0.5);    // the load finishes later: nothing plays by itself
+            Assert.AreEqual(0, kit.Active().Count);
+            Assert.AreEqual(1, centre.Counters.DroppedLoads);
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void NotPreloaded_RequestWhileLoading_NeverWaitsForTheLoader_FR4()
+        {
+            var kit = Kit();
+            var centre = kit.Start();
+            var cue = kit.Cue("a", loadSeconds: 0.05);
+
+            centre.PlayAt(cue, Vector3.zero);
+            kit.Frame();   // the clock has not moved: a synchronous wait would never return
+
+            Assert.AreEqual(SoundLoadState.Loading, kit.Loader.State(cue));
+            Assert.AreEqual(0, kit.Active().Count);
+            Assert.AreEqual(1, kit.Loader.LoadCount(cue));
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void OnDemandListOf3_OldestUnloadsInTurn_AndReloadsWhenAskedAgain_FR4()
+        {
+            var kit = Kit();
+            kit.Settings.OnDemandCapacity = 3;
+            var centre = kit.Start();
+            var a = kit.Cue("a");
+            var b = kit.Cue("b");
+            var c = kit.Cue("c");
+            var d = kit.Cue("d");
+            var e = kit.Cue("e");
+
+            foreach (var cue in new[] { a, b, c })
+            {
+                centre.PlayAt(cue, Vector3.zero);
+                kit.Frame();
+                kit.Frame(1.0);
+            }
+            Assert.AreEqual(0, kit.Loader.UnloadCount(a));
+
+            centre.PlayAt(d, Vector3.zero);
+            kit.Frame();
+            kit.Frame(1.0);
+            Assert.AreEqual(1, kit.Loader.UnloadCount(a));
+            Assert.AreEqual(0, kit.Loader.UnloadCount(b));
+
+            centre.PlayAt(e, Vector3.zero);
+            kit.Frame();
+            kit.Frame(1.0);
+            Assert.AreEqual(1, kit.Loader.UnloadCount(b));
+
+            centre.PlayAt(a, Vector3.zero);   // the oldest asked again: loads again and plays from a loaded clip
+            kit.Frame();
+            Assert.AreEqual(2, kit.Loader.LoadCount(a));
+            var active = kit.Active();
+            Assert.AreEqual(1, active.Count);
+            Assert.IsNotNull(active[0].clip);
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void EvictedCueStillPlayingAOneShot_UnloadsOnlyWhenItEnds_FR4()
+        {
+            var kit = Kit();
+            kit.Settings.OnDemandCapacity = 1;
+            var centre = kit.Start();
+            var a = kit.Cue("a");
+            var b = kit.Cue("b");
+
+            centre.PlayAt(a, Vector3.zero);
+            kit.Frame();
+            centre.PlayAt(b, Vector3.zero);   // evicts a while its one-shot plays
+            kit.Frame();
+            Assert.AreEqual(0, kit.Loader.UnloadCount(a));
+
+            kit.Frame(1.0);
+            Assert.AreEqual(1, kit.Loader.UnloadCount(a));
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void MapChange_LeavesTheAlwaysSetAndPlayingOneShots_AndUnloadsTheRest_FR4()
+        {
+            var kit = Kit();
+            var centre = kit.Start();
+            var always = kit.Cue("always", category: kit.Ui);
+            var mapCue = kit.Cue("map");
+            var shot = kit.Cue("shot");
+            centre.Preload(new[] { always }, PreloadScope.Session);
+            centre.Preload(new[] { mapCue }, PreloadScope.Map);
+            kit.Frame();
+            centre.PlayAt(shot, Vector3.zero);
+            kit.Frame();
+            Assert.AreEqual(1, kit.Active().Count);
+
+            centre.EndMapScope();
+
+            Assert.AreEqual(0, kit.Loader.UnloadCount(always));
+            Assert.AreEqual(1, kit.Loader.UnloadCount(mapCue));
+            Assert.AreEqual(0, kit.Loader.UnloadCount(shot));   // still playing
+            Assert.AreEqual(1, kit.Active().Count);
+
+            kit.Frame(1.0);   // the one-shot ends
+            Assert.AreEqual(1, kit.Loader.UnloadCount(shot));
+            Assert.AreEqual(0, kit.Active().Count);
+            Assert.AreEqual(1, kit.Loader.LoadCount(always));     // never reloaded
+            Assert.AreEqual(0, kit.Loader.UnloadCount(always));
         }
 
         static void RunOnCompletion(Awaitable awaitable, Action action)
