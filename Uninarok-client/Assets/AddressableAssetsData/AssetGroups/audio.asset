@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: audio
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: audio
+  m_GUID: 0ad1e9a1c4b9b6d42a745533c38c6e86
+  m_SerializeEntries:
+  - m_GUID: 07d2ea4b4ab88d541813b77a97d1a030
+    m_Address: Assets/Audio/__soundtests/short.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 11362b7fbef209a4899553424f42e6a4
+    m_Address: Assets/Audio/__soundtests/one_half.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 13307c547cb3b7a4f9ee7c5c7767eeed
+    m_Address: Assets/Audio/__soundtests/editor_load.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 249d316e5e1e482428ab981de761d01d
+    m_Address: Assets/Audio/__soundtests/meta.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 2965e7ce4f89b3344ad5282eaa73efed
+    m_Address: Assets/Audio/__soundtests/override.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 41820b4a33f8c9542b55573fdb567bb2
+    m_Address: Assets/Audio/__soundtests/settings.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 45e55cd1d87fda4459d2d5b8d347c978
+    m_Address: Assets/Audio/__soundtests/cue_root.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 49747608528f7384eb47d9b8acf44247
+    m_Address: Assets/Audio/__soundtests/edited.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4d33d9761a835cd49a41e2a17a019dfb
+    m_Address: Assets/Audio/__soundtests/entry.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 6dad3b61ca2c8104f8450d4849cbdb84
+    m_Address: Assets/Audio/__soundtests/report/a.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 6f436ac3bff0d8c458d1463e2c548834
+    m_Address: Assets/Audio/__soundtests/nostream.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 797168b58314fad4fb52e13fdd984a73
+    m_Address: Assets/Audio/__soundtests/catalog_key.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 97e06349672948344a36e66e743aabda
+    m_Address: Assets/Audio/__soundtests/addr/ping.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a37895a76a9da7449ae68475662c8633
+    m_Address: Assets/Audio/effect/__soundtests/cue_effect.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a860350c6be666b49a79b7a9a971e6f1
+    m_Address: Assets/Audio/__soundtests/hand.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ad5d844ce2691c448baa7828dab3ab17
+    m_Address: Assets/Audio/__soundtests/good.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b6a1838e64f3522498dff94dbbebc1d2
+    m_Address: Assets/Audio/__soundtests/threshold.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: cb0d8e771a86bad4e949ab4768406833
+    m_Address: Assets/Audio/__soundtests/remade.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e13ea5d53c3fa9b4185d06fdbfdc6822
+    m_Address: Assets/Audio/__soundtests/long.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e5091b41644f49443ae96be7050b150e
+    m_Address: Assets/Audio/__soundtests/half.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d8bc4805746faf3439351e6c97f8018d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: ef16f5222c4e14140afd99223f0d5473, type: 2}
+    - {fileID: 11400000, guid: 1215aeba0d4a34d43982ee043e8c1eef, type: 2}
+    m_SchemaDisplayOrder:
+    - audio_BundledAssetGroupSchema
+    - audio_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
