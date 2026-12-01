@@ -92,7 +92,7 @@
 - [x] **T5.1** [core] Tests first for `SoundRequestBuffer`: 30 requests of one cue in a frame give one entry with the highest given volume and the nearest place (a UI place counts as distance 0); a different cue keeps its own entry; handle-bearing requests are never merged; cleared each frame; no allocation after warm-up; `[Ignore("pending T5.2")]`; stub. (FR-6, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T5.2** [core] Implement `SoundRequestBuffer` (preallocated array keyed by cue, separate list for handle-bearing) per plan §4.6, D16; remove the T5.1 `[Ignore]`s. (FR-6)
+- [x] **T5.2** [core] Implement `SoundRequestBuffer` (preallocated array keyed by cue, separate list for handle-bearing) per plan §4.6, D16; remove the T5.1 `[Ignore]`s. (FR-6)
   *Done when:* all `SoundRequestBufferTests` pass, including the 0 B case.
 
 - [ ] **T5.3** [core] Tests first for the centre: add `ISoundCentre`, `SoundHandle`, `SoundCounters`, `SoundCentre` (constructor and members as stubs) per plan §4.6, and `SoundCentrePlayTests` and `SoundPoolTests` with every case listed in plan §6 for them, plus the play-level cases of `SoundPreloadTests` (preloaded cue plays in the frame asked; 50 ms load plays, 200 ms dropped with `DroppedLoads` +1, loader never asked to complete synchronously; delay 300 ms lets the 200 ms load play; on-demand size 2/3 eviction and reload with `LoadCount` 2; map change leaves the always set and playing one-shots), built on in-test `SoundSettings` instances, `FakeSoundClipLoader`, `FakeSoundMixerLevels`, `ManualSoundClock`; every test `[Ignore("pending T5.4/T5.5/T5.6")]` named per target task. (FR-4, FR-5, FR-6, FR-11, FR-12, FR-10)

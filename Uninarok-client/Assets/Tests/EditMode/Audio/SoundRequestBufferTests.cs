@@ -7,8 +7,6 @@ namespace Uninarok.Audio.Tests
     // SPEC-0013 FR-6 (b), FR-10, plan 4.6 (SoundRequestBuffer), D16.
     public class SoundRequestBufferTests
     {
-        private const string Pending = "pending T5.2";
-
         private SoundCue _cueA;
         private SoundCue _cueB;
         private GameObject _unitObject;
@@ -39,7 +37,7 @@ namespace Uninarok.Audio.Tests
             return new SoundRequest { Cue = cue, Kind = SoundPlaceKind.Ui, Volume = volume };
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ThirtyRequestsOfOneCue_GiveOneEntryWithHighestVolumeAndNearestPlace()
         {
             var buffer = new SoundRequestBuffer(16);
@@ -60,7 +58,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(1f, 0f, 0f), merged.Position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Merge_UsesGroundDistance_IgnoringHeight()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -72,7 +70,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(2f, 50f, 0f), buffer.GetOneShot(0).Position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Merge_UiPlaceCountsAsDistanceZero()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -89,7 +87,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(SoundPlaceKind.Ui, buffer.GetOneShot(0).Kind);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Merge_UnitPlaceUsesTheUnitPosition()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -104,7 +102,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.3f, merged.Volume, 1e-6f);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DifferentCue_KeepsItsOwnEntry_InOrderOfFirstRequest()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -122,7 +120,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.7f, second.Volume, 1e-6f);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void HandleBearingRequests_AreNeverMerged()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -143,7 +141,7 @@ namespace Uninarok.Audio.Tests
                 Assert.AreEqual(i, buffer.GetHandle(i).Slot);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void CancelHandle_RemovesAPendingRequestOnly()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -159,7 +157,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(buffer.CancelHandle(3, 7));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Clear_EmptiesBothListsAndTheNextFrameMergesAfresh()
         {
             var buffer = new SoundRequestBuffer(4);
@@ -181,7 +179,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(new Vector3(5f, 0f, 0f), merged.Position);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Frames_AfterWarmUp_AllocateNothing()
         {
             var buffer = new SoundRequestBuffer(16);
