@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (owner, 2026-12-01) |
+| **Status** | Implementing (owner approved 2026-12-01) |
 
 **How to use this file**
 - Written on the owner's explicit request (2026-11-30) while spec.md and plan.md are still `Draft`. Nothing here may start (`/sdd-exec`) until the owner approves spec and plan, and this file.
@@ -15,7 +15,7 @@
 
 ## Phase 1: Mixer assets
 
-- [ ] **T1.1** [core] Create the four mixer assets under `Assets/Settings/Audio/Mixers/`: `Master.mixer` (Master group, exposed `MasterVolume`), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (Master group each, exposed `EffectsVolume`, `UnitsVolume`, `UiVolume`; each mixer's `outputAudioMixerGroup` set to `Master.mixer`'s Master group), by a one-off, uncommitted editor script run through Unity-MCP as in plan §4.7 (D20). Commit only the assets and their `.meta`. (FR-5, FR-12)
+- [x] **T1.1** [core] Create the four mixer assets under `Assets/Settings/Audio/Mixers/`: `Master.mixer` (Master group, exposed `MasterVolume`), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (Master group each, exposed `EffectsVolume`, `UnitsVolume`, `UiVolume`; each mixer's `outputAudioMixerGroup` set to `Master.mixer`'s Master group), by a one-off, uncommitted editor script run through Unity-MCP as in plan §4.7 (D20). Commit only the assets and their `.meta`. (FR-5, FR-12)
   *Done when:* the four `.mixer` files and their `.meta` exist under `Assets/Settings/Audio/Mixers/` after a save and `AssetDatabase.Refresh`, and the creation script is not in the commit.
 
 ## Phase 2: Foundations in `Uninarok.Audio` (data, keys, catalog, levels, priority)

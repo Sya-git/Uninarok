@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved (owner, 2026-12-01) |
+| **Status** | Implementing (owner approved 2026-12-01) |
 | **Created** | 2026-11-24 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0002](../0002-ro-import-foundation/spec.md) (importer family: menus and report, client name decoding), [SPEC-0009](../0009-unit-display/spec.md) (camera rig: its listener is removed by a parallel revision of SPEC-0009, §6), [SPEC-0010](../0010-world-session/spec.md) (world model: cells, unit positions and the own character for the listener and for sounds on a unit; camera turn; map change; dev command line) |
