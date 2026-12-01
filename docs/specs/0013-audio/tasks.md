@@ -170,7 +170,7 @@
 - [x] **T7.12** [core] Implement `SoundMissingNames` (`[InitializeOnLoadMethod]` listener on `SoundCatalog.MissingNameRecorded`, appends once per name to `Library/Uninarok/sound-missing-names.txt`) and complete `SoundCatalogLookupTests` with the editor cases (50 asks give one line in the Library file; the editor-time cue serialized into a temp asset still references after a domain reload, `[UnityTest]` with `WaitForDomainReload`). (FR-3)
   *Done when:* both cases pass; the Library file is not tracked by git (`git status` clean for it).
 
-- [ ] **T7.13** [core] Implement `SoundImportReport` and the menu entries `Tools/Ragnarok/Audio/Report` and `Sync Sounds` (plan §2, PLAN-0002 §4.9 style): counts per folder, cues made and kept, total size before and after, per-bucket count and memory, unreadable and unsupported once each, cues without a wav, missing names once each, same state → same text, BGM absent; with `SoundImportReportTests` for each point. (FR-1, FR-2)
+- [x] **T7.13** [core] Implement `SoundImportReport` and the menu entries `Tools/Ragnarok/Audio/Report` and `Sync Sounds` (plan §2, PLAN-0002 §4.9 style): counts per folder, cues made and kept, total size before and after, per-bucket count and memory, unreadable and unsupported once each, cues without a wav, missing names once each, same state → same text, BGM absent; with `SoundImportReportTests` for each point. (FR-1, FR-2)
   *Done when:* `SoundImportReportTests` pass, including "same state gives the same text".
 
 - [ ] **T7.14** [core] Implement `SoundSettingsEditor` (custom inspector: the FR-7 validation message from `SoundSpatial.Validate`, a preview of the built blend and fall-off curves). (FR-7, FR-12)

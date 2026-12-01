@@ -8,6 +8,14 @@ namespace Uninarok.Audio.Editor
     {
         public const string Root = "Tools/Ragnarok/Audio";
 
+        // Runs a sync so the cue counts are current, then logs the report text (FR-1, FR-2).
+        [MenuItem(Root + "/Report")]
+        public static void Report()
+        {
+            var result = SoundCueSync.Run();
+            Debug.Log(SoundImportReport.Format(SoundImportReport.Gather(result)));
+        }
+
         [MenuItem(Root + "/Sync Sounds")]
         public static void SyncSounds()
         {
