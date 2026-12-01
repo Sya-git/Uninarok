@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Uninarok.Audio.Editor
 {
-    // SPEC-0013 FR-1, plan 4.4. STUB of T7.6; T7.7 implements it.
+    // SPEC-0013 FR-1, plan 4.4.
     public readonly struct SoundCuePlanResult
     {
         public SoundCuePlanResult(IReadOnlyList<string> make, IReadOnlyList<string> keep, IReadOnlyList<string> orphans)
@@ -23,6 +23,30 @@ namespace Uninarok.Audio.Editor
     {
         // Pure; every list in ordinal order.
         public static SoundCuePlanResult Decide(IEnumerable<string> wavPaths, IEnumerable<string> cuePaths)
-            => throw new NotImplementedException("T7.7");
+        {
+            var wavs = new HashSet<string>(wavPaths, StringComparer.Ordinal);
+            var cues = new HashSet<string>(cuePaths, StringComparer.Ordinal);
+
+            var make = new List<string>();
+            var keep = new List<string>();
+            var orphans = new List<string>();
+
+            foreach (var wav in wavs)
+            {
+                if (!cues.Contains(wav + ".asset")) make.Add(wav);
+            }
+            foreach (var cue in cues)
+            {
+                // A cue path is its wav path plus ".asset".
+                var wav = cue.EndsWith(".asset", StringComparison.Ordinal) ? cue.Substring(0, cue.Length - ".asset".Length) : cue;
+                if (wavs.Contains(wav)) keep.Add(cue);
+                else orphans.Add(cue);
+            }
+
+            make.Sort(StringComparer.Ordinal);
+            keep.Sort(StringComparer.Ordinal);
+            orphans.Sort(StringComparer.Ordinal);
+            return new SoundCuePlanResult(make, keep, orphans);
+        }
     }
 }

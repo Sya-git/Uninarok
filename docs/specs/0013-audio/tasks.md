@@ -152,7 +152,7 @@
 - [x] **T7.6** [core] Tests first for `SoundCuePlan.Decide` (`SoundCuePlanTests`: make only missing, keep existing, orphans listed, ordinal order); `[Ignore("pending T7.7")]`; stub. (FR-1, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T7.7** [core] Implement `SoundCuePlan.Decide`; remove the T7.6 `[Ignore]`s. (FR-1)
+- [x] **T7.7** [core] Implement `SoundCuePlan.Decide`; remove the T7.6 `[Ignore]`s. (FR-1)
   *Done when:* all `SoundCuePlanTests` pass.
 
 - [ ] **T7.8** [core] Tests first for `SoundCatalogBuilder.Build` (`SoundCatalogBuilderTests`: keys sorted ordinally; duplicate key → ordinal-first path wins and the other reported; BGM never present; `Write` rewrites only on change); `[Ignore("pending T7.9")]`; stub. (FR-1, FR-3, FR-10)
