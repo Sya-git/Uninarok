@@ -43,8 +43,7 @@ namespace Uninarok.World.Dev
             _own = own;
             Add("/doridori", () => Ask(own, c => c.Doridori()));
             Add("/bangbang", () => Ask(own, c => c.Bangbang()));
-            Add("/sit", () => Ask(own, c => c.Sit()));
-            Add("/stand", () => Ask(own, c => c.Stand()));
+            Add("/sit", () => Ask(own, c => c.ToggleSit()));
             AddWithArguments("/drop", arguments => Drop(own(), arguments));
             if (combat != null) Add("/noctrl", () => NoCtrl(combat()));
         }

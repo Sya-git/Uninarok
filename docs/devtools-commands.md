@@ -24,7 +24,7 @@ These are game commands, not dev tools. Today they are registered only in the de
 |---|---|---|
 | `/doridori` | Head turn: right if it is left, else left (one change per command). | implemented (dev builds only so far) |
 | `/bangbang` | Body one step clockwise, head straight. | implemented (dev builds only so far) |
-| `/sit` | Sits down; typed again, stands up. There is no `/stand`. | partly: today `/sit` only sits and a separate `/stand` exists (to be changed, see BACKLOG) |
+| `/sit` | Sits down; typed again, stands up. There is no `/stand`. | implemented (dev builds only so far) |
 
 ### 1.3 Own character, dev only (SPEC-0010)
 

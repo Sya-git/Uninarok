@@ -41,10 +41,12 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.CHANGE_DIRECTION));
             Assert.IsNull(line.Execute("/sit"));
             Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.REQUEST_ACT));
-            Assert.AreEqual("not now", line.Execute("/stand"), "it stands already");
             _rig.Client.Deliver(WorldSessionTests.Act(_rig.Flow.Context.AccountId, 2));
-            Assert.IsNull(line.Execute("/stand"));
+            Assert.IsNull(line.Execute("/sit"), "it toggles: sitting, it stands");
             Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.REQUEST_ACT));
+            Assert.AreEqual(3, _rig.Client.Sent[_rig.Client.Sent.Count - 1].Bytes[6], "REQUEST_ACT 3 (stand)");
+            Assert.AreEqual("unknown command: /stand", line.Execute("/stand"));
+            Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.REQUEST_ACT), "nothing sent");
         }
 
         // SPEC-0011 T7.3 (FR-2; PLAN-0011 4.10)

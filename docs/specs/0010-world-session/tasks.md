@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (revision 2026-11-30 for FR-19, D39: rework T8.7, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
+| **Status** | Implementing (revision 2026-11-30 for FR-19, D39: rework T8.7, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
 
 **How to use this file**
 - Start only when SPEC-0009 is implemented and merged into `main` (its `UnitView`, `UnitSystem`, `RoCamera` with `SnapToTarget` and `AddressablesUnitAssetSource` are what this spec builds on). Work on branch `feature/0010-world-session`.
@@ -253,7 +253,7 @@
 - [x] **T8.6** Server commands in the dev command line (plan §4.12, D38). (FR-20)
   *Done when:* `ChatPackets_GoldenBytes_SizesAndIds` and `ServerCommands_AreChatLines_AndTheirAnswersAreShown` pass; on the local server a command reaches the server and its answer is shown.
   *Result (2026-11-22):* tests pass (World EditMode 170/170; Networking 502/503, the other is the CRLF fixture of `BACKLOG.md`). On the local server `@item 501 5` was sent and the answer shown: account 2000000 is not in a group that has the command, so the server took it as chat. Then, with the account in group 99 (set in the local database at the owner's request), `@item 501 5` answered "Item created.", `/drop` listed 501 x5 and `/drop 501` left 501 x4; the dropped potion fell from 5.0 cells to 0 in 0.52 s (`ITEM_FALL_ENTRY` of the server), and a Poring ate it.
-- [ ] **T8.7** [core] Rework of T8.1 (`/sit` and `/stand`): `/sit` calls `OwnCharacter.ToggleSit()` as Insert does, and `/stand` is removed (plan §4.12, D39). (FR-19)
+- [x] **T8.7** [core] Rework of T8.1 (`/sit` and `/stand`): `/sit` calls `OwnCharacter.ToggleSit()` as Insert does, and `/stand` is removed (plan §4.12, D39). (FR-19)
   The test is changed first in the same commit: rewrite the `/stand` asserts of `Tests/EditMode/World/DevToolsTests.cs` (lines ~42 to 47) as plan §6 gives them, then change `Scripts/World/Dev/DevCommandLine.cs` (lines 46 to 47: `/sit` → `ToggleSit`, the `/stand` line deleted). In the same commit, `docs/devtools-commands.md` §1.2 `/sit` row becomes `implemented (dev builds only so far)` with no `/stand`, and the `/sit` and `/stand` item of `docs/specs/BACKLOG.md` is fixed for the toggle and keeps the release-availability part open. T8.1 stays as it is (checked, its result names `/stand` from the first version).
   *Done when:* `DevToolsTests.Commands_CallTheOwnCharacter` passes (World EditMode): `/sit` sends `REQUEST_ACT` 2; after the `UNIT_ACT` 2 echo for the own id, `/sit` again sends `REQUEST_ACT` 3; `/stand` returns `unknown command: /stand` and sends nothing. `DevCommandLine.cs` registers no `/stand`, and the World EditMode suite passes with no new warnings in `Logs/Editor.log`.
 
