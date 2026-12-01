@@ -138,7 +138,7 @@
 - [x] **T7.2** [core] Tests first for `SoundImportRules` (`SoundImportRuleTests`: `Choose` at 0.99 s and 1.0 s; `Apply` sets mono, preserve sample rate, PCM + decompress on load for Short, Vorbis + compressed in memory with `LongQuality` for Long, never streaming, `preloadAudioData = true` and `loadInBackground` true, all read through the importer's sample settings (`GetOverrideSampleSettings` / `defaultSampleSettings`), not the obsolete importer property; platform overrides cleared); `[Ignore("pending T7.3")]`; stub `SoundImportRules`, `SoundBucket`. (FR-2, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T7.3** [core] Implement `SoundImportRules` (`Choose`, `Apply`, `RulesHash` registered with `AssetDatabase.RegisterCustomDependency("Uninarok/SoundImportRules")`, `Load` with defaults and one warning if absent) and create `Assets/Editor/Audio/SoundImportRules.asset`; remove the T7.2 `[Ignore]`s. (FR-2, FR-1)
+- [x] **T7.3** [core] Implement `SoundImportRules` (`Choose`, `Apply`, `RulesHash` registered with `AssetDatabase.RegisterCustomDependency("Uninarok/SoundImportRules")`, `Load` with defaults and one warning if absent) and create `Assets/Editor/Audio/SoundImportRules.asset`; remove the T7.2 `[Ignore]`s. (FR-2, FR-1)
   `Apply` sets `preloadAudioData = true` in the per-platform sample settings and `loadInBackground` true.
   *Done when:* all `SoundImportRuleTests` pass (including `preloadAudioData` true in the sample settings); the asset exists with threshold 1 s and quality 0.7.
 

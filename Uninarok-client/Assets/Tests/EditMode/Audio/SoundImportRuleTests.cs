@@ -10,8 +10,6 @@ namespace Uninarok.Audio.Tests
     // Settings are read through the importer's sample settings, never the obsolete property.
     public sealed class SoundImportRuleTests
     {
-        const string Pending = "pending T7.3";
-
         SoundImportRules _rules;
 
         [SetUp]
@@ -36,19 +34,19 @@ namespace Uninarok.Audio.Tests
             return (AudioImporter)AssetImporter.GetAtPath(path);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Choose_below_the_threshold_is_Short()
         {
             Assert.AreEqual(SoundBucket.Short, _rules.Choose(0.99f));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Choose_at_the_threshold_is_Long()
         {
             Assert.AreEqual(SoundBucket.Long, _rules.Choose(1.0f));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Apply_Short_is_mono_PCM_decompress_on_load_with_preload()
         {
             var importer = ImportFixture("short.wav");
@@ -63,7 +61,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsTrue(s.preloadAudioData);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Apply_Long_is_mono_Vorbis_compressed_in_memory_with_LongQuality_and_preload()
         {
             _rules.LongQuality = 0.55f;
@@ -82,7 +80,6 @@ namespace Uninarok.Audio.Tests
 
         [TestCase(SoundBucket.Short)]
         [TestCase(SoundBucket.Long)]
-        [Ignore(Pending)]
         public void Apply_never_streams(SoundBucket bucket)
         {
             var importer = ImportFixture("nostream.wav");
@@ -95,7 +92,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreNotEqual(AudioClipLoadType.Streaming, importer.defaultSampleSettings.loadType);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Apply_clears_platform_overrides()
         {
             var importer = ImportFixture("override.wav");
