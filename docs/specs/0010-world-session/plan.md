@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [spec.md](spec.md) (SPEC-0010, approved 2026-11-21) |
-| **Status** | Implemented (2026-11-22; approved by the owner 2026-11-21) |
+| **Status** | Approved (revision 2026-11-30 for spec FR-19, D39, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
 | **Audience** | Architects, senior developers, AI agents |
 
 > This file defines **how**. Requirement IDs (`FR-n`) refer to `spec.md`. The connection, flow, managers and packet rules are [PLAN-0001](../0001-networking-core/plan.md) (packet rules normative in [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md)); `MapData` is [PLAN-0005](../0005-gat-map-data/plan.md); map scenes [PLAN-0006](../0006-rsw-map-scene/plan.md); `SpriteCatalog` [PLAN-0008](../0008-sprite-catalog/plan.md); `UnitView`, `UnitLook`, `UnitSystem`, `RoCamera` and `IUnitAssetSource` [PLAN-0009](../0009-unit-display/plan.md). This plan adds the layer between them: **packets → one world model → views**, plus the own character's input.
@@ -287,7 +287,7 @@ public sealed class OwnCharacter
     public WalkRequestResult RequestWalk(int x, int y);              // checks, then REQUEST_MOVE
     public void TurnTowards(int x, int y);                           // shift + click rule
     public void Doridori(); public void Bangbang();                  // commands
-    public void ToggleSit(); public void Sit(); public void Stand();  // REQUEST_ACT 2 / 3
+    public bool ToggleSit(); public bool Sit(); public bool Stand();  // REQUEST_ACT 2 / 3; false when nothing was sent
 }
 public enum WalkRequestResult : byte { Sent, Dead, Sitting, Blocked, NoPath, TooLong, Occupied, SameCell, NotInGame }
 ```
@@ -297,7 +297,7 @@ public enum WalkRequestResult : byte { Sent, Dead, Sitting, Blocked, NoPath, Too
 - **Walk rules** (FR-9), in order: not in game → `NotInGame`; dead → `Dead`; sitting → `Sitting`; same cell → `SameCell`; then `SearchWalk` from the own **server cell** (`CellX/CellY`, which is where the server's path starts) → `Blocked`/`NoPath`/`TooLong`; a one-cell walk onto a cell where the model holds a player, NPC or monster → `Occupied` (stack limit 1); else send `REQUEST_MOVE` → `Sent`. Nothing but `Sent` sends a packet. The walk starts only on `PLAYER_MOVE` (no prediction).
 - **Turn rule** (FR-13): target direction `t` from the own cell to the clicked cell (Hercules `map_calc_dir`, ported). With body `b`: `(t − b) mod 8 == 1` → head `Left`, or body `t` with head `Straight` when the head is `Left` already (D28); `== 7` → the same with `Right`; `== 0` → head `Straight`; `2`, `3` → body `t − 1`, head `Left`, and `5`, `6` → body `t + 1`, head `Right`: the head looks at `t` (D31); `== 4` → body `t`, head `Straight`. Sends `CHANGE_DIRECTION(head, body)`; because the server does not echo it to the sender (T0.2, D9), the same turn is applied to the model when the packet was queued; a turn the server sends for the own id is applied too.
 - **`/doridori`**: the head `Right` when it is `Left`, else `Left`; one `CHANGE_DIRECTION` for each command (D32). **`/bangbang`**: body one step clockwise, `(b + 7) mod 8`, head Straight. Both are checked against the original client in T0.4 (order, steps).
-- **Sit** (FR-19): `ToggleSit` sends `REQUEST_ACT(0, 3)` when sitting, `(0, 2)` otherwise; the model changes only on `UNIT_ACT` 2/3 for the own id. A refusal leaves the state unchanged (the server sends nothing).
+- **Sit** (FR-19): `ToggleSit` sends `REQUEST_ACT(0, 3)` when sitting, `(0, 2)` otherwise; the model changes only on `UNIT_ACT` 2/3 for the own id. A refusal leaves the state unchanged (the server sends nothing). `ToggleSit` is the one entry point of the player: Insert (§4.11) and `/sit` (§4.12) both call it (D39). It goes through `Sit()`/`Stand()`, so the shared `Act` check (state, `CanAct`) and the combat cancel on sitting (`Combat.Cancel()`, SPEC-0011) stay in one place. `Sit()`/`Stand()` stay public for tests and later callers; no command calls them directly.
 - **Map change** (FR-15): `ZoneManager` events (§4.8) → `EndMap`; the flow goes to `LoadingMap` and the loader runs again (§4.7). The own entry position for the new map is the packet's `(x, y)`; facing is north, or kept when `WorldSettings.WarpKeepsDirection` is on (Hercules `player_warp_keep_direction`, default off; D14).
 
 ### 4.7 Map loading: `WorldBootstrap`, `MapSceneLoader`
@@ -390,7 +390,7 @@ public sealed class OwnInput : MonoBehaviour { /* Input System actions: Walk (le
 
 Satisfies FR-13, FR-14, FR-19, FR-20.
 
-- `DevCommandLine`: Enter opens a one-line IMGUI text field at the bottom of the screen; commands `/doridori`, `/bangbang`, `/sit`, `/stand` call `OwnCharacter`; an unknown command prints one line. A table of commands, so later specs add theirs.
+- `DevCommandLine`: Enter opens a one-line IMGUI text field at the bottom of the screen; commands `/doridori`, `/bangbang`, `/sit` call `OwnCharacter` (`/sit` → `ToggleSit`, as Insert: sits when standing, stands when sitting; there is **no `/stand`**, D39); an unknown command prints one line. A table of commands, so later specs add theirs.
 - `/drop` (FR-20, D35): `DevInventory` keeps what `INVENTORY_LIST_NORMAL`, `INVENTORY_LIST_EQUIP` (without what is worn), `ITEM_PICKUP_ACK` and `DROP_ITEM_ACK` say, by inventory index, from the connection on; `OwnCharacter.DropItem(index, amount)` sends `DROP_ITEM` when the character can act. Nothing is taken out before the server says so. `DevMessages` shows the server's answers to `@` and `#` lines (D38).
 - `WorldDebugView` (F9 toggles): list of entities (id, kind, cell, state, walking), the server time estimate and its last round trip; on the map, the own path as lines and the own server cell as a square (`GL` lines in `OnRenderObject`, no allocation).
 - Both are compiled out of release builds (§3).
@@ -420,6 +420,7 @@ EditMode unless marked. `NeedsData` tests need the imported maps/catalog and are
 | `WorldSession_Replay_<capture>` (recorded real session fed through the router into a model, no scene; final entity set and cells equal the capture's "who is here" list; every later stop/move finds its unit within one cell) | FR-3, FR-4, FR-6, FR-18 |
 | `WorldSession_ViewlessEntitiesStillUpdate` | FR-3 |
 | `OwnCharacter_RequestWalk_<Result>` (each result; only `Sent` sends), `_TurnTowards_8Neighbours`, `_Doridori_Sequence`, `_Bangbang_Clockwise`, `_Sit_TogglesOnConfirmOnly`, `_DeadOnEntry_NoInput` | FR-1, FR-9, FR-13, FR-19 |
+| `DevToolsTests.Commands_CallTheOwnCharacter` (`Tests/EditMode/World/DevToolsTests.cs`; updated by D39, test-first: `/sit` sends `REQUEST_ACT` 2; after the `UNIT_ACT` 2 echo for the own id, `/sit` again sends `REQUEST_ACT` 3; `/stand` gives the unknown-command line and sends nothing) | FR-13, FR-19 |
 | `NetworkFlow_MapChange_LoadingMapThenInGame`, `_MapServerChange_Reconnects`, `ZoneManager_HeartbeatAnswered_RttFromSendTime` | FR-2, FR-15 |
 | Packet size and decode tests for every packet of §4.1 (PLAN-0001 rules) | FR-4 to FR-9, FR-15, FR-16, FR-19 |
 | `CellPicker_PrtFild08Slope_4Turns_MinMaxTilt` (PlayMode, `NeedsData`: picked cell equals the cell whose triangles contain the ray hit computed independently) | FR-11 |
@@ -477,6 +478,7 @@ Manual checks on a local Hercules (evidence in `docs/specs/0010-world-session/ev
 | D36 | (T3.6, T7.3) What the client and the server differ by at a new walk order is taken up over 500 ms, from where the unit would be shown then; a held button does not ask again for the cell it walks to | From the shown place to the next cell within the first step (first version of D7) | The owner felt each repeated request as a hitch. Measured on the local server: at each new order the server starts the walk 25 to 57 ms after the client has the unit on that cell (its timers run up to 50 ms late, `TIMER_MIN_INTERVAL`, and each step adds its own), so the first step was walked at 0.6 to 0.85 of the speed after a frame at 0.0 to 0.4; now 0.84 to 1.11 at every frame of the same walk |
 | D37 | (T6.4) A dropped item (`ITEM_FALL_ENTRY`) starts 1.95 cells above the ground, goes up at 3.2 cells/s and falls at 37.5 cells/s² (highest 2.09 cells at 0.085 s, on the ground at 0.42 s), on the server clock; one that lay there (`ITEM_ENTRY`) does not. Its shadow is `UnitShadow` (public since) at 0.4 and stays on the ground. All in `WorldSettings`. **One animation for a drop of a player and of a monster** | The item at once on the ground (first version); roBrowserLegacy's fall from 5 cells at a constant speed and its shadow of 0.25 (second version); two animations | Measured frame by frame in the owner's videos of the original client (1920 x 1080, 60 fps, default view: a cell is 51 pixels, as ours). Two drops from the inventory: 64 to 66 px above the ground when first seen, 69.1 and 69.3 px at the highest (0.07 to 0.09 s later), on the ground after 0.40 to 0.42 s, gravity 1,237 and 1,269 px/s². A monster's green herb: highest 71 px, on the ground 0.35 s after that; its start is behind the damage number, but the part that shows rises too (`evidence/t6.4-original-drop-monster-start.png`, first frames of the second row). The server sends the same packet for both and nothing that tells them apart. The shadow is 21 px wide, a player's 52 px (ours at scale 1: 51) |
 | D38 | (T8.6) The dev command line sends `@` and `#` lines as `GLOBAL_CHAT` and shows `OWN_MESSAGE`; its own line sent back means that the server took the command as chat | Commands of the original client only | The owner needs items to drop. Chat itself stays out (non-goal). Text is ASCII until the chat spec |
+| D39 | (Spec revision 2026-11-30, FR-19) `/sit` calls `OwnCharacter.ToggleSit`, the method Insert already calls (`OwnInput`); the `/stand` command is removed. No change to `OwnCharacter`: `ToggleSit` already picks `Stand()` or `Sit()` from the model's state, and `Sit()` keeps the combat cancel | `/sit` → `Sit()` and `/stand` → `Stand()` (first version, T8.1); a new toggle in `DevCommandLine` reading the state itself; keeping `/stand` as an alias | The owner compared with the original client: `/sit` toggles and `/stand` does not exist. One toggle for key and command keeps them from diverging; the state check and the cancel stay in `OwnCharacter` |
 
 ## 9. Risks
 
@@ -513,5 +515,5 @@ Manual checks on a local Hercules (evidence in `docs/specs/0010-world-session/ev
 | FR-16 | 4.1, 4.5, 4.9 | item packet tests; manual drop |
 | FR-17 | 4.4, 4.5, 4.9 | `_ZeroAllocation*` tests; profiler capture at 300 units |
 | FR-18 | 1, 3, 6 | the EditMode suite and the replay test |
-| FR-19 | 4.1, 4.6, 4.11, 4.12 | `OwnCharacter_Sit_TogglesOnConfirmOnly`; second-client check |
+| FR-19 | 4.1, 4.6, 4.11, 4.12, D39 | `OwnCharacter_Sit_TogglesOnConfirmOnly`, `DevToolsTests.Commands_CallTheOwnCharacter` (`/sit` toggles, no `/stand`); second-client check |
 | FR-20 | 4.6, 4.12 | `Drop_SendsTheSlotTheServerNamed`, packet decode tests; live check |

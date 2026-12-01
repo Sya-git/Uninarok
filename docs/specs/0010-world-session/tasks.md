@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented (2026-11-22; approved by the owner 2026-11-21) |
+| **Status** | Approved (revision 2026-11-30 for FR-19, D39: rework T8.7, approved by the owner; previously Implemented 2026-11-22; approved by the owner 2026-11-21) |
 
 **How to use this file**
 - Start only when SPEC-0009 is implemented and merged into `main` (its `UnitView`, `UnitSystem`, `RoCamera` with `SnapToTarget` and `AddressablesUnitAssetSource` are what this spec builds on). Work on branch `feature/0010-world-session`.
@@ -253,6 +253,9 @@
 - [x] **T8.6** Server commands in the dev command line (plan §4.12, D38). (FR-20)
   *Done when:* `ChatPackets_GoldenBytes_SizesAndIds` and `ServerCommands_AreChatLines_AndTheirAnswersAreShown` pass; on the local server a command reaches the server and its answer is shown.
   *Result (2026-11-22):* tests pass (World EditMode 170/170; Networking 502/503, the other is the CRLF fixture of `BACKLOG.md`). On the local server `@item 501 5` was sent and the answer shown: account 2000000 is not in a group that has the command, so the server took it as chat. Then, with the account in group 99 (set in the local database at the owner's request), `@item 501 5` answered "Item created.", `/drop` listed 501 x5 and `/drop 501` left 501 x4; the dropped potion fell from 5.0 cells to 0 in 0.52 s (`ITEM_FALL_ENTRY` of the server), and a Poring ate it.
+- [ ] **T8.7** [core] Rework of T8.1 (`/sit` and `/stand`): `/sit` calls `OwnCharacter.ToggleSit()` as Insert does, and `/stand` is removed (plan §4.12, D39). (FR-19)
+  The test is changed first in the same commit: rewrite the `/stand` asserts of `Tests/EditMode/World/DevToolsTests.cs` (lines ~42 to 47) as plan §6 gives them, then change `Scripts/World/Dev/DevCommandLine.cs` (lines 46 to 47: `/sit` → `ToggleSit`, the `/stand` line deleted). In the same commit, `docs/devtools-commands.md` §1.2 `/sit` row becomes `implemented (dev builds only so far)` with no `/stand`, and the `/sit` and `/stand` item of `docs/specs/BACKLOG.md` is fixed for the toggle and keeps the release-availability part open. T8.1 stays as it is (checked, its result names `/stand` from the first version).
+  *Done when:* `DevToolsTests.Commands_CallTheOwnCharacter` passes (World EditMode): `/sit` sends `REQUEST_ACT` 2; after the `UNIT_ACT` 2 echo for the own id, `/sit` again sends `REQUEST_ACT` 3; `/stand` returns `unknown command: /stand` and sends nothing. `DevCommandLine.cs` registers no `/stand`, and the World EditMode suite passes with no new warnings in `Logs/Editor.log`.
 
 ## Phase 9: Verify and close
 
@@ -270,6 +273,10 @@
 
 - [x] **T9.3** Spec §5 run and close the spec. (all)
   Enter prontera, walk to the south warp, arrive on prt_fild08, walk among monsters for 5 minutes.
-  *Done when:* the own cell equals `@where` at every stop, every server stop or move finds a monster within one cell of where the client shows it (debug log), no unit is duplicated or left behind; spec, plan and tasks are set to `Implemented`; leftovers are in `BACKLOG.md`.
+  *Done when:* the own cell equals `@where` at every stop, every server stop or move finds a monster within one cell of where the client shows it (debug log), no unit is duplicated or left behind; spec, plan and tasks are set to `Implemented`; leftovers are in `BACKLOG.md`.
   *Open (2026-11-22):* run done on the local server: prontera, walk to the south warp, prt_fild08, 5 minutes (305 s) of walking among wandering and chasing monsters. Own cell equal to the server's (the server's own position, written every second by `uninarok_pathdump`, in place of `@where`) at 87 of 87 stops; 680 server moves and stops of other units, none over 1.05 cells from where the client showed them (worst 1.02: shown 138,187.98, the server 139,189); no duplicate. At 86 of 87 stops the client's units equal the server's list to within one unit (84 exactly); the other three times one, one and two units of the server's list were not shown. Those three were the comparison, not the client: the server's list is up to a second old. Traced in a second run (323 s, every arrival and departure in the client with its server time against every list): at the time of each list, 304 of 319 are equal; the 15 others differ by 18 units at the edge of the view or just spawned or killed, each one settled in the client within 25 ms of the list (the packet's way plus a frame). Compared half a second late, as the first run could be, 103 of the 319 would differ. Left: closing the spec, which waits for T9.1 (owner).
   *Result (2026-11-22):* the walk changed after the run above (D36), so it was repeated on the local server. (a) prontera, walk to the south warp, prt_fild08 170,375, 5 minutes: 95 server moves and stops of other units, none over 1.05 cells from where the client showed them (worst 0.65), no duplicate; `@where` without a name fails on this Hercules, so its stops were not compared. (b) the middle of prt_fild08, 5 minutes, half of the walks with a new order on the way: own cell equal to `@where Boneco3` at 125 of 125 stops; 113 server moves and stops, none over 1.05 (worst 0.72), no duplicate (`evidence/t9.3-run-after-d36-*.txt`). Units left behind were compared in the run above only, before D36, which does not touch what comes and goes. FR-10: T3.8 (players 273 of 273). FR-17: T9.2. World EditMode 170/170, PlayMode 45/45. Leftovers are in `BACKLOG.md`.
+
+## Acceptance by the owner (not tasks)
+
+- `/sit` seen from a second client on the local server: the first `/sit` sits, the same command again stands, and `/stand` is an unknown command (FR-19; after T8.7).
