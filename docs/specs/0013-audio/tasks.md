@@ -69,7 +69,7 @@
 - [x] **T4.1** [core] Add `ISoundClipLoader`, `SoundLoadState`, `ISoundClock` and `PreloadScope`, `PreloadHandle` to `Uninarok.Audio`; create `Assets/Scripts/Audio/Testing/Uninarok.Audio.Testing.asmdef` (Editor, `UNITY_INCLUDE_TESTS`) with `ManualSoundClock`, `FakeSoundClipLoader` (`SetDelay`, `LoadCount`, `UnloadCount`, clips from `AudioClip.Create`), `FakeSoundMixerLevels` (plan §4.11). (FR-4, FR-10)
   *Done when:* project compiles; a `FakeSoundClipLoaderTests` case passes: a load with `SetDelay(cue, 0.05)` reports `Loading` at 0.04 s and `Ready` at 0.05 s of `ManualSoundClock`, `LoadCount` 1.
 
-- [ ] **T4.2** [core] Tests first for `SoundOnDemandList`: capacity 3, 4th add evicts the oldest and returns it, 5th the next; adding a present row returns false and does not reorder; `Remove`; `Clear` returns the rows; no allocation after construction; `[Ignore("pending T4.3")]`; stub. (FR-4, FR-10)
+- [x] **T4.2** [core] Tests first for `SoundOnDemandList`: capacity 3, 4th add evicts the oldest and returns it, 5th the next; adding a present row returns false and does not reorder; `Remove`; `Clear` returns the rows; no allocation after construction; `[Ignore("pending T4.3")]`; stub. (FR-4, FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
 - [ ] **T4.3** [core] Implement `SoundOnDemandList` as a fixed ring per plan §4.5 (D10); remove the T4.2 `[Ignore]`s. (FR-4)
