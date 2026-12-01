@@ -13,6 +13,7 @@
         "Uninarok.Sprites",
         "Uninarok.World.Dev",
         "Uninarok.Audio",
+        "Uninarok.Audio.Testing",
         "Uninarok.Audio.World",
         "Uninarok.Effects",
         "Uninarok.Units",

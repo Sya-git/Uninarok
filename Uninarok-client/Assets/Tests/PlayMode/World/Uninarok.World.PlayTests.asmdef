@@ -20,6 +20,9 @@
         "Uninarok.World.View",
         "Uninarok.World.Dev",
         "Uninarok.Effects",
+        "Uninarok.Audio",
+        "Uninarok.Audio.Testing",
+        "Uninarok.Audio.World",
         "Uninarok.World.UI",
         "Unity.InputSystem.TestFramework",
         "Unity.Addressables.Editor"
