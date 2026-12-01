@@ -215,7 +215,7 @@
 - [x] **T10.6** [core] Add `SoundDevPlayTests` (PlayMode, World) with every case of plan §6: `/sound` at a cell 10 to the right appears in `FillDebug` with distance, curve values, source settings, priority; `/volume units 0` writes -80 dB to the units mixer only and a units request then takes no source; `/soundrange 5 10 20` makes `BlendAt(10 cells)` 1 at once, read back from the playing source; `/soundrange reset` restores; `/soundblend 0:0 0.3:0.7 1:1` and `/soundfalloff 0:1 0.5:0.2 1:0` change the playing source's curves at the plan's sample points with no new source; edits accumulate. (FR-8, FR-7)
   *Done when:* `SoundDevPlayTests` pass.
 
-- [ ] **T10.7** [core] Add `AudioArchitectureTests` (`Uninarok.Audio` references no World, Units, CameraRig, Effects or editor assembly; `.Testing` and `.Editor` are editor only; no `panStereo` and no `AudioMixer.GetFloat` in the runtime assembly sources; the dev members are inside `#if UNITY_EDITOR || DEVELOPMENT_BUILD`; `Uninarok.World.Dev` keeps its dev `defineConstraints`) and run `RoArchitectureTests`. (FR-8, FR-10)
+- [x] **T10.7** [core] Add `AudioArchitectureTests` (`Uninarok.Audio` references no World, Units, CameraRig, Effects or editor assembly; `.Testing` and `.Editor` are editor only; no `panStereo` and no `AudioMixer.GetFloat` in the runtime assembly sources; the dev members are inside `#if UNITY_EDITOR || DEVELOPMENT_BUILD`; `Uninarok.World.Dev` keeps its dev `defineConstraints`) and run `RoArchitectureTests`. (FR-8, FR-10)
   *Done when:* `AudioArchitectureTests` and `RoArchitectureTests.NoTypeHooksIntoImport_OrRunsOnLoad` pass.
 
 ## Phase 11: Cost tests and suite run
