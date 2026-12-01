@@ -220,7 +220,7 @@
 
 ## Phase 11: Cost tests and suite run
 
-- [ ] **T11.1** [core] Add `SoundAllocationTests` (PlayMode, `NeedsData`: FR-9 load of 64 requests per frame and 300 moving transforms, preloaded cues, `ProfilerRecorder` `GC.Alloc` over 300 frames minus a baseline without the centre equals 0 B, `Sound.Tick` time recorded) and `SoundCellSizeTests` (`NeedsData`: `SoundSettings.Spatial.CellSize` equals prt_fild08's `MapData.CellSize`), each ignored with a message while no wav or map data exists. (FR-9, FR-7)
+- [x] **T11.1** [core] Add `SoundAllocationTests` (PlayMode, `NeedsData`: FR-9 load of 64 requests per frame and 300 moving transforms, preloaded cues, `ProfilerRecorder` `GC.Alloc` over 300 frames minus a baseline without the centre equals 0 B, `Sound.Tick` time recorded) and `SoundCellSizeTests` (`NeedsData`: `SoundSettings.Spatial.CellSize` equals prt_fild08's `MapData.CellSize`), each ignored with a message while no wav or map data exists. (FR-9, FR-7)
   *Done when:* project compiles; both classes are listed as ignored with the "needs data" message.
 
 - [ ] **T11.2** [quick] Run the whole EditMode suite and the new PlayMode suites; check `Logs/Editor.log` for new warnings and errors from the audio assemblies. (FR-10)
