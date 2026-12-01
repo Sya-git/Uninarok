@@ -20,6 +20,7 @@ When the caller says `mode: revise` with the affected FRs and the plan report (s
 - Report, in place of the normal output: tasks added, struck, edited (ids), rework tasks and the checked tasks they redo, and the FR coverage check.
 
 ## Rules
+- **Tasks are for IMPLEMENTATION.** Never create tasks that only verify or spike an engine behaviour, a library or an assumption of the plan (probe, measure, "confirm that X works", read a setting): that is done in the planning stage, before the plan is approved. If the plan still lists an open verification, report it as a plan issue instead of making it a task. Acceptance checks that need the owner on the finished feature (listening to the implemented system, confirming screenshots) are allowed as the last tasks of a phase or of the spec.
 - Phased checklist. Each task is **one reviewable commit**: atomic and ordered so that each leaves the project compiling.
 - Every task references at least one `FR-n`. Every FR is covered by at least one task. Check this before finishing.
 - Every task has a **Done when**: an observable, checkable condition (a test name that passes, a command and its expected result, a file that exists with given content). Never "works" or "implemented".
@@ -31,10 +32,10 @@ When the caller says `mode: revise` with the affected FRs and the plan report (s
 - Same language as the plan.
 
 ## Tags (mandatory, right after the id)
-The tag selects the model that executes the task. When unsure between two, pick the higher.
+The tag selects the model that executes the task. When unsure between two, pick the LOWER one (cost matters: opus is expensive).
 - `[quick]` (haiku): trivial or mechanical, with every detail already in the plan. Rename, move, add a constant, fix a typo, add a settings row, update a doc table, scaffolding with no logic, adding `.asmdef`/folders. **Also tasks that mostly run and wait**: run a test group or the whole suite, import or build runs, capture evidence, tests whose cases are fully listed in the plan.
 - `[core]` (sonnet): the default for implementation. New classes, features, tests with real logic, refactors inside one component, anything following a contract already in the plan.
-- `[critical]` (opus): wrong output is costly or hard to see. Concurrency and threading, packet parsing/serialization and protocol state machines, binary format decoding, public contracts other specs build on, cross-assembly refactors, performance-sensitive hot paths, anything the plan lists as a risk.
+- `[critical]` (opus, expensive, RARE: a few tasks per spec at most, usually 0 to 3): only where a wrong result is both costly and hard to see, and a mid-level model would plausibly get it subtly wrong. Real concurrency and threading, packet parsing/serialization and protocol state machines, binary format decoding, core state machines whose bugs only show up under load or ordering (ownership, reference counting with generations), cross-assembly refactors of contracts other specs already build on. NOT critical: creating assets, editor scripts, config or settings, importers with a clear contract, plain algorithms or data structures the plan fully specifies, glue code, tests, dev tools, or anything that is merely listed as a risk in the plan (a risk gets a verification task, not an expensive model). The default for implementation is `[core]`; the vast majority of tasks must be core.
 
 ## Template
 Read `.claude/skills/sdd-spec/templates/tasks.md` and follow it exactly (section numbers stay stable).
