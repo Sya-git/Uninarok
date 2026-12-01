@@ -7,8 +7,6 @@ namespace Uninarok.World.Tests
     // SPEC-0013 FR-8, FR-10 (PLAN-0013 4.10): sound dev command arguments, parsed from the end like /effect.
     public class SoundCommandParseTests
     {
-        const string Pending = "pending T10.2";
-
         static SoundCommand Parse(string verb, string args)
         {
             Assert.IsTrue(SoundCommand.TryParse(verb, args, out var cmd, out var error), $"/{verb} {args} failed: {error}");
@@ -22,7 +20,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains(reasonPart, error.ToLowerInvariant());
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SoundNamePlaysOnSelf()
         {
             var c = Parse("sound", "a.wav");
@@ -30,7 +28,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("a.wav", c.Name);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void QuotedNameWithCellPlaysAtCell()
         {
             var c = Parse("sound", "\"a b.wav\" 10 20");
@@ -40,13 +38,13 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(20, c.CellY);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SoundWithoutNameIsRefused()
         {
             AssertRefused("sound", "", "usage");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void VolumeCategory()
         {
             var c = Parse("volume", "units 0");
@@ -55,7 +53,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0f, c.Value);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void VolumeMaster()
         {
             var c = Parse("volume", "master 0.5");
@@ -64,7 +62,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0.5f, c.Value, 1e-6f);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void VolumeBadValuesAreRefused()
         {
             AssertRefused("volume", "units abc", "number");
@@ -74,7 +72,7 @@ namespace Uninarok.World.Tests
             AssertRefused("volume", "nothing 0.5", "category");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void RangeTakesThreeDistances()
         {
             var c = Parse("soundrange", "5 10 20");
@@ -84,7 +82,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(20f, c.Silent);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void RangeResetAndBadRange()
         {
             Assert.AreEqual(SoundCommandKind.RangeReset, Parse("soundrange", "reset").Kind);
@@ -92,7 +90,7 @@ namespace Uninarok.World.Tests
             AssertRefused("soundrange", "5 x 20", "number");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void FallOffLinearIsOneToZero()
         {
             var c = Parse("soundfalloff", "linear");
@@ -100,14 +98,14 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(new[] { new Vector2(0f, 1f), new Vector2(1f, 0f) }, c.Points);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void FallOffPoints()
         {
             var c = Parse("soundfalloff", "0:1 1:0");
             Assert.AreEqual(new[] { new Vector2(0f, 1f), new Vector2(1f, 0f) }, c.Points);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void BlendLinearIsZeroToOne()
         {
             var c = Parse("soundblend", "linear");
@@ -115,14 +113,14 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(new[] { new Vector2(0f, 0f), new Vector2(1f, 1f) }, c.Points);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void BlendThreePoints()
         {
             var c = Parse("soundblend", "0:0 0.3:0.7 1:1");
             Assert.AreEqual(new[] { new Vector2(0f, 0f), new Vector2(0.3f, 0.7f), new Vector2(1f, 1f) }, c.Points);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ShapeRefusalsGiveTheirReason()
         {
             Assert.IsFalse(SoundCommand.TryParseShape("0:1", false, out _, out var one));
@@ -144,7 +142,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("x:y", noColon.ToLowerInvariant());
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void ShapeCommandsRefuseThroughTryParse()
         {
             AssertRefused("soundfalloff", "0:1", "two");
