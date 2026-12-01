@@ -123,7 +123,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-2: the settings arrive by themselves on a dropped file; a 0.5 s fixture ends in the Short bucket.
         [UnityTest]
-        [Ignore("pending T7.5")]
         public IEnumerator Dropped_fixture_gets_the_FR2_settings_by_itself()
         {
             string path = Drop("settings.wav", 0.5);
@@ -140,7 +139,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-1: a hand change is put back on the next import.
         [UnityTest]
-        [Ignore("pending T7.5")]
         public IEnumerator Hand_changed_load_type_is_put_back()
         {
             string path = Drop("hand.wav", 0.5);
@@ -158,7 +156,6 @@ namespace Uninarok.Audio.Tests
 
         // FR-2: the threshold lives in the rules asset; changing it moves a 1.5 s fixture between buckets.
         [UnityTest]
-        [Ignore("pending T7.5")]
         public IEnumerator Threshold_change_moves_a_fixture_between_buckets()
         {
             string path = Drop("threshold.wav", 1.5);
@@ -183,7 +180,6 @@ namespace Uninarok.Audio.Tests
 
         // V13: what the preprocess wrote persists in the .meta.
         [UnityTest]
-        [Ignore("pending T7.5")]
         public IEnumerator Meta_keeps_the_settings()
         {
             string path = Drop("meta.wav", 0.5);
