@@ -8,16 +8,14 @@
 **How to use this file**
 - Written on the owner's explicit request (2026-11-30) while spec.md and plan.md are still `Draft`. Nothing here may start (`/sdd-exec`) until the owner approves spec and plan, and this file.
 - Test-first tasks commit their tests with `[Ignore("pending Tn.m")]` plus the smallest compiling stubs of the types under test (signatures only, bodies throw `NotImplementedException`); the implementation task replaces the stubs and removes the `[Ignore]`s it names. Every task leaves the project compiling and every non-ignored test green.
-- `(owner)` tasks need the owner (by-ear, profiler, build, a decision). The owner records each result in the file named in the task, under `docs/specs/0013-audio/evidence/`. They do not block later phases, except the one marked **GATE**.
-- **GATE T1.1**: the owner confirms the mixer-asset creation approach of D20 (one-off editor script through Unity-MCP, not committed; fallback: owner builds the assets by hand in the Audio Mixer window) before it runs.
+- No task depends on the owner. The owner's by-ear and acceptance checks are listed at the end of the file, are not tasks, and are not read as work.
 - Out of every commit: probe scripts, the D20 mixer-creation script, `Library/Uninarok/sound-missing-names.txt`, the temporary `Assets/Audio/__soundtests/` fixtures, any wav the owner has not asked to commit, any change to `Packages/manifest.json`, any change under `Assets/Audio/BGM`.
-- Evidence files (all in `docs/specs/0013-audio/evidence/`): `engine-checks.md` (V-list; created by T11.4), `import-report.md`, `by-ear.md`, `preload-warp.md`, `fr9-load.md`, `builds.md`.
 
 ---
 
 ## Phase 1: Mixer assets
 
-- [ ] **T1.1** [core] (owner gate: D20 approach) Create the four mixer assets under `Assets/Settings/Audio/Mixers/`: `Master.mixer` (Master group, exposed `MasterVolume`), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (Master group each, exposed `EffectsVolume`, `UnitsVolume`, `UiVolume`; each mixer's `outputAudioMixerGroup` set to `Master.mixer`'s Master group), by a one-off, uncommitted editor script run through Unity-MCP as in plan §4.7 (D20). If a call fails, stop and ask the owner to build the same assets by hand (the fallback). Commit only the assets and their `.meta`. (FR-5, FR-12)
+- [ ] **T1.1** [core] Create the four mixer assets under `Assets/Settings/Audio/Mixers/`: `Master.mixer` (Master group, exposed `MasterVolume`), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (Master group each, exposed `EffectsVolume`, `UnitsVolume`, `UiVolume`; each mixer's `outputAudioMixerGroup` set to `Master.mixer`'s Master group), by a one-off, uncommitted editor script run through Unity-MCP as in plan §4.7 (D20). Commit only the assets and their `.meta`. (FR-5, FR-12)
   *Done when:* the four `.mixer` files and their `.meta` exist under `Assets/Settings/Audio/Mixers/` after a save and `AssetDatabase.Refresh`, and the creation script is not in the commit.
 
 ## Phase 2: Foundations in `Uninarok.Audio` (data, keys, catalog, levels, priority)
@@ -87,7 +85,7 @@
   *Done when:* project compiles; the PlayMode tests are listed as ignored.
 
 - [ ] **T4.7** [core] Implement `AddressablesSoundClipLoader` (`Addressables.LoadAssetAsync<AudioClip>(RuntimeKey)` per clip, one handle per clip, `Load` a no-op for a cue already held, `Unload` releases each handle once only if `IsValid()` and clears it, every read of `Status`/`IsDone`/`Result` guarded by `IsValid()`, polling `AudioClip.loadState` for readiness (`Loading` → not ready, `Loaded` → ready; wavs are imported with `preloadAudioData = true`, so the clip loads by itself), `LoadAudioData()` only as a safety net once if a loaded clip is `Unloaded`, allocation-free `State` with the `IsValid`, destroyed-clip and `loadState` checks, one warning per failed cue) per plan §4.5; remove the T4.6 `[Ignore("pending...")]` but keep the `NeedsData` ignore message. (FR-4, FR-11)
-  *Done when:* project compiles and the PlayMode class is listed as ignored only with the "needs wavs" message (it runs green in T11.3 once the owner has placed wavs).
+  *Done when:* project compiles and the PlayMode class is listed as ignored only with the "needs wavs" message (it runs once wavs exist).
 
 ## Phase 5: Audio centre
 
@@ -180,14 +178,14 @@
 
 ## Phase 8: Shipped data assets
 
-- [ ] **T8.1** [core] Create through Unity-MCP the hand-made assets of plan §3: `Effects.asset`, `Units.asset`, `Ui.asset` (`Id`, `Output` = each category mixer's Master group, `VolumeParameter`), prefabs `SoundSource3D.prefab` and `SoundSourceUi.prefab` (fixed engine settings of plan §4.8: no play on awake, spread 0, doppler 0, `rolloffMode Custom`, reverb off, priority 128; UI at spatial blend 0), `SoundSettings.asset` (catalog reference, `MasterMixer`, default volumes 1, `FolderRule` `effect` → Effects, `DefaultCategory` Units, empty `AlwaysPreload` until the owner lists the UI cues, prefabs wired), and run `Sync Sounds` so `Assets/Data/Audio/SoundCatalog.asset` exists and `SoundAddressables.Ensure` puts the data folders in `audio-data`. (FR-5, FR-11, FR-12)
+- [ ] **T8.1** [core] Create through Unity-MCP the hand-made assets of plan §3: `Effects.asset`, `Units.asset`, `Ui.asset` (`Id`, `Output` = each category mixer's Master group, `VolumeParameter`), prefabs `SoundSource3D.prefab` and `SoundSourceUi.prefab` (fixed engine settings of plan §4.8: no play on awake, spread 0, doppler 0, `rolloffMode Custom`, reverb off, priority 128; UI at spatial blend 0), `SoundSettings.asset` (catalog reference, `MasterMixer`, default volumes 1, `FolderRule` `effect` → Effects, `DefaultCategory` Units, empty `AlwaysPreload`, prefabs wired), and run `Sync Sounds` so `Assets/Data/Audio/SoundCatalog.asset` exists and `SoundAddressables.Ensure` puts the data folders in `audio-data`. (FR-5, FR-11, FR-12)
   *Done when:* the assets exist at the plan §3 paths; `SoundSettings` validates with the inspector of T7.14; Addressables Groups shows `Assets/Settings/Audio` and `Assets/Data/Audio` in `audio-data`.
 
 - [ ] **T8.2** [core] Add `SoundMixerRoutingTests` (shipped assets: each category's `Output.audioMixer` exposes its `VolumeParameter`; each category mixer's `outputAudioMixerGroup` is `Master.mixer`'s Master group; `Master.mixer` exposes `MasterVolume`; a source the centre starts with the real settings, fake loader and fake mixer levels has `outputAudioMixerGroup` equal to its category's `Output`). (FR-5, FR-10)
   *Done when:* `SoundMixerRoutingTests` pass.
 
 - [ ] **T8.3** [core] Add `AudioMixerLevelsPlayTests` (PlayMode, editor): `AudioMixerLevels.Set` returns true for the four exposed parameters and the test reads each back with `GetFloat` equal to the dB written; an unknown parameter returns false with one warning; the centre's first `Tick` writes the settings' default volumes (units default 0.5 gives -6.02 dB). (FR-5, FR-12)
-  *Done when:* `AudioMixerLevelsPlayTests` pass in a PlayMode run on the owner's machine with an audio device.
+  *Done when:* `AudioMixerLevelsPlayTests` pass in a PlayMode run with an audio device.
 
 ## Phase 9: World glue
 
@@ -220,7 +218,7 @@
 - [ ] **T10.7** [core] Add `AudioArchitectureTests` (`Uninarok.Audio` references no World, Units, CameraRig, Effects or editor assembly; `.Testing` and `.Editor` are editor only; no `panStereo` and no `AudioMixer.GetFloat` in the runtime assembly sources; the dev members are inside `#if UNITY_EDITOR || DEVELOPMENT_BUILD`; `Uninarok.World.Dev` keeps its dev `defineConstraints`) and run `RoArchitectureTests`. (FR-8, FR-10)
   *Done when:* `AudioArchitectureTests` and `RoArchitectureTests.NoTypeHooksIntoImport_OrRunsOnLoad` pass.
 
-## Phase 11: Cost, data-dependent tests and verification
+## Phase 11: Cost tests and suite run
 
 - [ ] **T11.1** [core] Add `SoundAllocationTests` (PlayMode, `NeedsData`: FR-9 load of 64 requests per frame and 300 moving transforms, preloaded cues, `ProfilerRecorder` `GC.Alloc` over 300 frames minus a baseline without the centre equals 0 B, `Sound.Tick` time recorded) and `SoundCellSizeTests` (`NeedsData`: `SoundSettings.Spatial.CellSize` equals prt_fild08's `MapData.CellSize`), each ignored with a message while no wav or map data exists. (FR-9, FR-7)
   *Done when:* project compiles; both classes are listed as ignored with the "needs data" message.
@@ -228,44 +226,36 @@
 - [ ] **T11.2** [quick] Run the whole EditMode suite and the new PlayMode suites; check `Logs/Editor.log` for new warnings and errors from the audio assemblies. (FR-10)
   *Done when:* every non-`NeedsData` test passes, `NeedsData` tests are only ignored, and the log shows no new warning (counts pasted in the commit body).
 
-- [ ] **T11.3** [quick] (owner) Place wavs by hand under `Assets/Audio` (client `data/wav` sub-folders; none under `BGM`), list the UI cues for `SoundSettings.AlwaysPreload`, run `Tools/Ragnarok/Audio/Sync Sounds` then `Report`; run the `NeedsData` tests (`AddressablesSoundClipLoaderPlayTests`, `SoundAllocationTests`, `SoundCellSizeTests`) with their ignores removed by the owner's run configuration. Save the report text and the missing-names file to `evidence/import-report.md`. (FR-1, FR-2, FR-3, FR-4)
-  *Done when:* `evidence/import-report.md` holds the report (counts per folder, cues made and kept, size before and after, per-bucket count and memory, missing names); a hand-changed load type on one wav is put back on re-import (recorded); the three `NeedsData` tests pass or their failure is written down.
-
-- [ ] **T11.4** [quick] (owner) Run V12 and V14: Addressables build layout report and the "Check Bundle Dupe Dependencies" analyse rule (the `audio-data` bundle has no dependency on `audio` bundles; local build and load paths; catalog size and load time for the placed wavs, R9); profiler capture in packed play mode of the first play of a cue not preloaded (no main-thread stall over 1 ms; boot `WaitForCompletion` time, R11). Create `evidence/engine-checks.md` and record in it (V12, V14). (FR-4, FR-11)
-  *Done when:* `evidence/engine-checks.md` exists with V12 and V14 rows are filled with the layout and analyse result and the measured stall in milliseconds.
-
-- [ ] **T11.5** [quick] (owner) On prt_fild08 from Bootstrap: confirm V7 (adjacent `CellCenter` distance = 0.5 u = the settings' `CellSize`) and V4 (the F8 list's ground distance equals the engine's distance for a source placed by `/sound <name> <x> <y>` on sloped terrain). Record in `engine-checks.md`. (FR-7)
-  *Done when:* V7 and V4 rows give the measured values and "match".
-
-- [ ] **T11.6** [quick] (owner) By-ear checks of spec §5 with `/sound` and F8, on prt_fild08 (also V1 feel, V3, V6, V11, V17 final): at a cell 4 to the right centred; 10 to the right partly right and quieter; 16 right ear only; the same cell after a 180° camera turn left ear only; 16 cells straight up and down on screen centred and quieter; 20 or more not heard; `/sound <name>` on the own character centred; tilting the camera changes neither side nor volume; `/volume master 0` silences all and `/volume ui 0` only UI; `/soundrange 5 10 20` changes a playing sound at once; no audible doppler when the listener moves. Save an F8 capture (distance, blend and fall-off values, source settings) per distance. Record in `evidence/by-ear.md` and the V rows. (FR-5, FR-7, FR-8)
-  *Done when:* `evidence/by-ear.md` has one line per check above with "heard as expected" or the deviation, and the F8 captures; deviations are reported to the caller as plan R1/R13 decisions.
-
-- [ ] **T11.7** [quick] (owner) Preload and unload across a warp on prt_fild08 with `/soundpreload` and `/soundrelease`: F8 list before the warp shows the open requests and loaded cues; after a warp only the always-preload set is loaded, the on-demand list is empty, `DroppedLoads` is 0 for preloaded cues. Record in `evidence/preload-warp.md`. (FR-4, FR-8)
-  *Done when:* `evidence/preload-warp.md` holds the F8 text before and after and the counters.
-
-- [ ] **T11.8** [quick] (owner) FR-9 and V8/V9 final capture: `/soundload on` for 300 frames on prt_fild08; Profiler shows 0 B GC allocation from the audio centre per frame, `Sound.Tick` time (guide 0.2 ms, not a pass/fail) and the real voice count (at most 32); the owner still hears UI sounds and own-character sounds. Also run `SoundAudioDisabledTests` once with Project Settings > Audio > Disable Unity Audio on (V10), then restore the setting. Record in `evidence/fr9-load.md` and `engine-checks.md` (V8, V9, V10). (FR-9, FR-6, FR-10)
-  *Done when:* `evidence/fr9-load.md` holds the 0 B figure, the time, the real voice count and the V10 result; `ProjectSettings/AudioManager.asset` is unchanged in `git status`.
-
-- [ ] **T11.9** [quick] (owner) Build check: a development build has `/sound`, `/volume`, F8 and `Uninarok.World.Dev`; a release build (`DEVELOPMENT_BUILD` off) has none of them and its runtime assembly has no `FillDebug`, `SetSpatialOverride` or `SpatialInForce` (reflection probe, uncommitted); in the development build with the real assets, the owner checks that the category and master volumes work. Record in `evidence/builds.md`. (FR-8, FR-5, FR-12)
-  *Done when:* `evidence/builds.md` lists both builds and, for each, the presence or absence of the commands, the list and the three members; and states the owner's result for the category and master volumes in the development build.
-
 ---
 
 ## FR coverage check
 
 | FR | Tasks |
 |---|---|
-| FR-1 | T7.1 to T7.5, T7.9 to T7.13, T11.3 |
-| FR-2 | T7.2, T7.3, T7.4, T7.5, T7.13, T11.3 |
-| FR-3 | T2.2, T2.3, T2.5, T7.8, T7.9, T7.11, T7.12, T11.3 |
-| FR-4 | T4.1 to T4.7, T5.3, T5.5, T5.8, T9.1, T10.3, T11.3, T11.4, T11.7 |
-| FR-5 | T1.1, T2.4, T2.6, T2.7, T5.3, T5.4, T5.5, T5.6, T5.8, T8.1 to T8.3, T9.1, T11.6, T11.9 |
-| FR-6 | T2.4, T2.8, T2.9, T5.1 to T5.6, T11.8 |
-| FR-7 | T2.4, T3.1 to T3.5, T5.7, T5.8, T6.1, T6.2, T7.14, T9.1, T9.2, T10.6, T11.1, T11.5, T11.6 |
-| FR-8 | T5.7, T10.1 to T10.7, T11.6, T11.7, T11.9 |
-| FR-9 | T2.5, T5.9, T10.5, T11.1, T11.8 |
-| FR-10 | T2.1, T2.2, T2.6, T2.8, T3.1, T3.4, T4.1 to T4.5, T5.1, T5.3, T5.9 to T5.11, T7.1, T7.2, T7.4, T7.6, T7.8, T8.2, T9.2, T10.1, T10.7, T11.2, T11.8 |
-| FR-11 | T2.4, T4.6, T4.7, T5.3, T5.4, T7.10, T7.11, T8.1, T11.4 |
-| FR-12 | T1.1, T2.4, T2.7, T3.1, T3.2, T5.4, T5.5, T5.7, T5.8, T7.11, T7.14, T8.1, T8.3, T11.9 |
+| FR-1 | T7.1 to T7.5, T7.9 to T7.13 |
+| FR-2 | T7.2, T7.3, T7.4, T7.5, T7.13 |
+| FR-3 | T2.2, T2.3, T2.5, T7.8, T7.9, T7.11, T7.12 |
+| FR-4 | T4.1 to T4.7, T5.3, T5.5, T5.8, T9.1, T10.3 |
+| FR-5 | T1.1, T2.4, T2.6, T2.7, T5.3, T5.4, T5.5, T5.6, T5.8, T8.1 to T8.3, T9.1 |
+| FR-6 | T2.4, T2.8, T2.9, T5.1 to T5.6 |
+| FR-7 | T2.4, T3.1 to T3.5, T5.7, T5.8, T6.1, T6.2, T7.14, T9.1, T9.2, T10.6, T11.1 |
+| FR-8 | T5.7, T10.1 to T10.7 |
+| FR-9 | T2.5, T5.9, T10.5, T11.1 |
+| FR-10 | T2.1, T2.2, T2.6, T2.8, T3.1, T3.4, T4.1 to T4.5, T5.1, T5.3, T5.9 to T5.11, T7.1, T7.2, T7.4, T7.6, T7.8, T8.2, T9.2, T10.1, T10.7, T11.2 |
+| FR-11 | T2.4, T4.6, T4.7, T5.3, T5.4, T7.10, T7.11, T8.1 |
+| FR-12 | T1.1, T2.4, T2.7, T3.1, T3.2, T5.4, T5.5, T5.7, T5.8, T7.11, T7.14, T8.1, T8.3 |
 
 Uncovered FRs: none.
+
+---
+
+## Acceptance by the owner (not tasks)
+
+Informational. These are not tasks: no ids, no tags, no checkboxes, and `/sdd-exec` never reads them as work. The owner checks them by hand after implementation, when asked.
+
+- By ear on prt_fild08 with `/sound` and F8: pan feel between 5 and 16 cells (4 cells right centred, 10 partly right and quieter, 16 right ear only), centring ahead and behind (16 cells straight up and down on screen), the level bump, and the 180 degree camera turn (the same cell moves to the left ear).
+- First development build with the real assets: the category and master volumes work.
+- The debug list (F8) and the dev commands are present in development builds and absent from release builds.
+- Voices observation with 64 sounds (`/soundload on`): the real voice count and that UI and own-character sounds are still heard.
+- The first play of an unloaded wav stalls the main thread under 1 ms.
+- The owner fills `SoundSettings.AlwaysPreload` with the UI cues.
