@@ -119,7 +119,7 @@
 - [x] **T5.10** [core] Tests first for the fake centre: `FakeSoundCentreSampleTests` (a sample consumer plays a cue on a unit and preloads a set; the fake records cue, place, category, then the preload and its release, in order; `Names` table answers lookups; `PreloadsDone` drives `IsDone` and `WaitAsync`; `Start*`/`Stop` recorded with `HasHandle`/`Loop`); `[Ignore("pending T5.11")]`; stubs `FakeSoundCentre`, `SoundCall`, `SoundCallKind` in `Uninarok.Audio.Testing`. (FR-10)
   *Done when:* project compiles; tests listed as ignored.
 
-- [ ] **T5.11** [core] Implement `FakeSoundCentre` per plan §4.11; remove the T5.10 `[Ignore]`s. (FR-10)
+- [x] **T5.11** [core] Implement `FakeSoundCentre` per plan §4.11; remove the T5.10 `[Ignore]`s. (FR-10)
   *Done when:* `FakeSoundCentreSampleTests` pass with no audio, scene or clip.
 
 ## Phase 6: Camera rig listener removal (SPEC-0009 FR-12 revision)

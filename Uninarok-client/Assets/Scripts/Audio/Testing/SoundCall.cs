@@ -20,5 +20,23 @@ namespace Uninarok.Audio.Testing
         public readonly PreloadHandle Preload;
         public readonly PreloadScope Scope;
         public readonly SoundCue[] Cues;
+
+        public SoundCall(SoundCallKind kind, SoundCue cue = null, SoundCategory category = null, Vector3 position = default,
+            Transform unit = null, float volume = 1f, bool hasHandle = false, bool loop = false, SoundHandle handle = default,
+            PreloadHandle preload = default, PreloadScope scope = default, SoundCue[] cues = null)
+        {
+            Kind = kind;
+            Cue = cue;
+            Category = category;
+            Position = position;
+            Unit = unit;
+            Volume = volume;
+            HasHandle = hasHandle;
+            Loop = loop;
+            Handle = handle;
+            Preload = preload;
+            Scope = scope;
+            Cues = cues;
+        }
     }
 }

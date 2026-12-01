@@ -8,8 +8,6 @@ namespace Uninarok.Audio.Tests
     // SPEC-0013 FR-10, plan 4.11 and 6: a sample consumer driven against the fake centre, no audio, scene or clip.
     public sealed class FakeSoundCentreSampleTests
     {
-        const string Pending = "pending T5.11";
-
         // The consumer under test: only knows ISoundCentre, as the code of later specs will.
         sealed class SampleConsumer
         {
@@ -69,7 +67,7 @@ namespace Uninarok.Audio.Tests
             return go.transform;
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PlayOnUnit_RecordsCueUnitAndResolvedCategory()
         {
             var cue = Cue("poring_attack");
@@ -87,7 +85,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(call.HasHandle);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void CategoryArgument_WinsOverTheCueCategory()
         {
             var cue = Cue("a");
@@ -99,7 +97,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.5f, _fake.Calls[0].Volume);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PlayAt_RecordsPosition()
         {
             var cue = Cue("a");
@@ -110,14 +108,14 @@ namespace Uninarok.Audio.Tests
             Assert.AreSame(_units, _fake.Calls[0].Category);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void UnknownName_ResolvesNothing_AndRecordsNothing()
         {
             Assert.IsFalse(new SampleConsumer(_fake).Hit("nope.wav", Unit()));
             Assert.AreEqual(0, _fake.Calls.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Names_AnswersLookupsCaseAndSeparatorInsensitively()
         {
             var cue = Cue("a");
@@ -129,7 +127,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsNull(none);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PreloadThenRelease_AreRecordedInOrder_WithACopyOfTheSet()
         {
             var a = Cue("a");
@@ -150,7 +148,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(handle, _fake.Calls[1].Preload);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PlayThenPreload_KeepCallOrderAcrossKinds()
         {
             var cue = Cue("a");
@@ -165,7 +163,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(SoundCallKind.Release, _fake.Calls[2].Kind);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PreloadsDone_DrivesIsDone()
         {
             var h = _fake.Preload(new[] { Cue("a") });
@@ -175,7 +173,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(_fake.IsDone(h));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PreloadsDone_DrivesWaitAsync()
         {
             var h = _fake.Preload(new[] { Cue("a") });
@@ -185,7 +183,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsFalse(_fake.WaitAsync(h).GetAwaiter().IsCompleted);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void StartCalls_AreRecordedWithHandleAndLoop_AndStopWithTheSameHandle()
         {
             var cue = Cue("a");
@@ -213,7 +211,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(h1, _fake.Calls[3].Handle);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Clear_EmptiesTheCallList()
         {
             _fake.PlayUi(Cue("a"));
