@@ -26,7 +26,7 @@
 - [x] **T2.2** [core] Tests first for `SoundKey`: create `Assets/Tests/EditMode/Audio/Uninarok.Audio.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs per plan §3) and `SoundKeyTests` (equality of `poring_attack.wav` / `PORING_ATTACK` / `\poring_attack.WAV`, `effect\` + name vs `Effect/<name>`, Korean name round trip, `TryFromAssetPath` for root, sub-folder, BGM (false), outside root (false)), `[Ignore("pending T2.3")]`; stubs `SoundKey` and `SoundKeyComparer`. (FR-3, FR-10)
   *Done when:* the assembly compiles and `SoundKeyTests` appear in the Test Runner as ignored.
 
-- [ ] **T2.3** [core] Implement `SoundKey.TryFromAssetPath` and the allocation-free `SoundKeyComparer` (on-the-fly canonical form, FNV-1a over canonical characters, plan §4.2); remove the `[Ignore]`s of T2.2. (FR-3)
+- [x] **T2.3** [core] Implement `SoundKey.TryFromAssetPath` and the allocation-free `SoundKeyComparer` (on-the-fly canonical form, FNV-1a over canonical characters, plan §4.2); remove the `[Ignore]`s of T2.2. (FR-3)
   *Done when:* all `SoundKeyTests` from T2.2 pass.
 
 - [ ] **T2.4** [core] Add the data types of plan §4.1: `SoundCue`, `SoundCategory`, `SoundSettings` (with `CategoryVolume`, `FolderCategory`, `SoundPriorityRule.Default`, `SoundSpatialData.Default` with linear `FallOff` and `BlendShape`, the `Changed` event raised from `OnValidate`), and `SoundCatalog` data fields (`Keys`, `Cues`) with a `TryResolve` stub. (FR-11, FR-12, FR-5, FR-6, FR-7)
