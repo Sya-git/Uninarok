@@ -1,0 +1,21 @@
+{
+    "name": "Uninarok.Audio.Editor",
+    "rootNamespace": "Uninarok.Audio.Editor",
+    "references": [
+        "Uninarok.Audio",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

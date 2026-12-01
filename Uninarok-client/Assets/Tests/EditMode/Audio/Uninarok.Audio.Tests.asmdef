@@ -6,6 +6,7 @@
         "UnityEditor.TestRunner",
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
+        "Uninarok.Audio.Editor",
         "Unity.Addressables",
         "Unity.Addressables.Editor",
         "Unity.ResourceManager"
