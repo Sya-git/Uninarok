@@ -12,6 +12,8 @@
         "Uninarok.World.View",
         "Uninarok.Sprites",
         "Uninarok.World.Dev",
+        "Uninarok.Audio",
+        "Uninarok.Audio.World",
         "Uninarok.Effects",
         "Uninarok.Units",
         "Uninarok.Units.Editor",

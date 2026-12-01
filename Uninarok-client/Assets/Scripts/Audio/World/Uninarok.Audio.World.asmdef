@@ -1,0 +1,21 @@
+{
+    "name": "Uninarok.Audio.World",
+    "rootNamespace": "Uninarok.Audio.World",
+    "references": [
+        "Uninarok.Audio",
+        "Uninarok.World",
+        "Uninarok.World.View",
+        "Uninarok.CameraRig",
+        "Uninarok.Units",
+        "Uninarok.Map"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
