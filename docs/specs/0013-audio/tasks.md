@@ -184,7 +184,7 @@
 - [x] **T8.2** [core] Add `SoundMixerRoutingTests` (shipped assets: each category's `Output.audioMixer` exposes its `VolumeParameter`; each category mixer's `outputAudioMixerGroup` is `Master.mixer`'s Master group; `Master.mixer` exposes `MasterVolume`; a source the centre starts with the real settings, fake loader and fake mixer levels has `outputAudioMixerGroup` equal to its category's `Output`). (FR-5, FR-10)
   *Done when:* `SoundMixerRoutingTests` pass.
 
-- [ ] **T8.3** [core] Add `AudioMixerLevelsPlayTests` (PlayMode, editor): `AudioMixerLevels.Set` returns true for the four exposed parameters and the test reads each back with `GetFloat` equal to the dB written; an unknown parameter returns false with one warning; the centre's first `Tick` writes the settings' default volumes (units default 0.5 gives -6.02 dB). (FR-5, FR-12)
+- [x] **T8.3** [core] Add `AudioMixerLevelsPlayTests` (PlayMode, editor): `AudioMixerLevels.Set` returns true for the four exposed parameters and the test reads each back with `GetFloat` equal to the dB written; an unknown parameter returns false with one warning; the centre's first `Tick` writes the settings' default volumes (units default 0.5 gives -6.02 dB). (FR-5, FR-12)
   *Done when:* `AudioMixerLevelsPlayTests` pass in a PlayMode run with an audio device.
 
 ## Phase 9: World glue
