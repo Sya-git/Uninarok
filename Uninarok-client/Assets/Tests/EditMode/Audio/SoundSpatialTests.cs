@@ -205,5 +205,50 @@ namespace Uninarok.Audio.Tests
             LogAssert.NoUnexpectedReceived();
             Assert.AreEqual(d.FullPanCells, result.FullPanCells, Tol);
         }
+
+        [Test]
+        public void Apply_ThreeDSource_ReadsBackDistancesAndCurvesAndLeavesSpreadZero()
+        {
+            var go = new GameObject("apply-3d", typeof(AudioSource));
+            try
+            {
+                var source = go.GetComponent<AudioSource>();
+                var curves = BuildDefault();
+
+                SoundSourceConfig.Apply(source, curves);
+
+                Assert.AreEqual(curves.MinDistance, source.minDistance, Tol);
+                Assert.AreEqual(curves.MaxDistance, source.maxDistance, Tol);
+                Assert.AreEqual(AudioRolloffMode.Custom, source.rolloffMode);
+                Assert.IsTrue(SameCurve(curves.Rolloff, source.GetCustomCurve(AudioSourceCurveType.CustomRolloff)));
+                Assert.IsTrue(SameCurve(curves.Blend, source.GetCustomCurve(AudioSourceCurveType.SpatialBlend)));
+                Assert.AreEqual(0f, source.spread, Tol);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void UiSource_NeverConfigured_HasNoCustomCurve()
+        {
+            var go = new GameObject("apply-ui", typeof(AudioSource));
+            try
+            {
+                var source = go.GetComponent<AudioSource>();
+                source.spatialBlend = 0f;
+
+                Assert.AreNotEqual(AudioRolloffMode.Custom, source.rolloffMode);
+                // The engine reports the plain spatialBlend value as a one-key curve when no custom curve is set.
+                var blend = source.GetCustomCurve(AudioSourceCurveType.SpatialBlend);
+                Assert.LessOrEqual(blend.length, 1);
+                Assert.AreEqual(0f, blend.Evaluate(0.5f), Tol);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
     }
 }
