@@ -315,7 +315,7 @@ namespace Uninarok.Audio.Tests
 
         // ---- flush rules (T5.5) ----
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void ThirtyRequestsOfOneCueInAFrame_GiveOneSourceAtTheNearestPlace_FR6()
         {
             var centre = _kit.Start();
@@ -332,7 +332,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(9f - 29 * 0.2f, active[0].transform.position.x, 1e-4f);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void FifthFireAndForgetCopyOfAMax4Cue_IsDroppedAndCounted_FR6()
         {
             var centre = _kit.Start();
@@ -349,7 +349,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, centre.Counters.DroppedCopies);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void Request25CellsAway_TakesNoSource_DroppedSilent_FR6()
         {
             var centre = _kit.Start();
@@ -364,7 +364,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, centre.Counters.DroppedSilent);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void ZeroGivenVolume_TakesNoSource_DroppedZeroVolume_FR6()
         {
             var centre = _kit.Start();
@@ -378,7 +378,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, centre.Counters.DroppedZeroVolume);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void StoredMasterZero_TakesNoSourceForAnyRequest_DroppedMuted_FR6()
         {
             var centre = _kit.Start();
@@ -398,7 +398,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(3, centre.Counters.DroppedMuted);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void UnitsVolumeZero_DropsAUnitsRequest_ButAnEffectsRequestPlays_FR6()
         {
             var centre = _kit.Start();
@@ -417,7 +417,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, _kit.Active().Count);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void UiCue_WithNoListenerSourceAndNoMap_Plays_FR5()
         {
             var centre = _kit.Start();
@@ -431,7 +431,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, _kit.Active().Count);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void UnitSound_FollowsTheUnit_AndStaysWhereItIsWhenTheUnitIsDeactivated_FR5()
         {
             var centre = _kit.Start();
@@ -455,7 +455,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsTrue(source.gameObject.activeInHierarchy);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void OneShot_EndsByTheClock_AndItsSourceIsPooledAgain_FR6()
         {
             var centre = _kit.Start();
@@ -470,7 +470,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, _kit.Active().Count);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void OnDemandListSize2_AThirdCueUnloadsTheOldest_FR4_FR12()
         {
             _kit.Settings.OnDemandCapacity = 2;
@@ -491,7 +491,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, _kit.Loader.UnloadCount(c));
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void LoadingDelay300_LetsA200msLoadPlay_FR4_FR12()
         {
             _kit.Settings.LoadingDelayMs = 300f;
@@ -507,7 +507,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, centre.Counters.DroppedLoads);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void CueRemovedFromAlwaysPreload_IsLeftUnloadedAtStart_FR4_FR12()
         {
             var kept = _kit.Cue("kept", category: _kit.Ui);

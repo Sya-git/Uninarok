@@ -322,7 +322,7 @@ namespace Uninarok.Audio.Tests
             return _kit;
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void PreloadedCue_PlaysInTheFrameAsked_FR4()
         {
             var kit = Kit();
@@ -337,7 +337,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, centre.Counters.DroppedLoads);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void NotPreloaded_50msLoad_PlaysWithinTheDelay_FR4()
         {
             var kit = Kit();
@@ -353,7 +353,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, centre.Counters.DroppedLoads);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void NotPreloaded_200msLoad_IsDroppedPastTheDelay_AndCounted_FR4()
         {
             var kit = Kit();
@@ -372,7 +372,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, centre.Counters.DroppedLoads);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void NotPreloaded_RequestWhileLoading_NeverWaitsForTheLoader_FR4()
         {
             var kit = Kit();
@@ -387,7 +387,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, kit.Loader.LoadCount(cue));
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void OnDemandListOf3_OldestUnloadsInTurn_AndReloadsWhenAskedAgain_FR4()
         {
             var kit = Kit();
@@ -426,7 +426,7 @@ namespace Uninarok.Audio.Tests
             Assert.IsNotNull(active[0].clip);
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void EvictedCueStillPlayingAOneShot_UnloadsOnlyWhenItEnds_FR4()
         {
             var kit = Kit();
@@ -445,7 +445,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(1, kit.Loader.UnloadCount(a));
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void MapChange_LeavesTheAlwaysSetAndPlayingOneShots_AndUnloadsTheRest_FR4()
         {
             var kit = Kit();

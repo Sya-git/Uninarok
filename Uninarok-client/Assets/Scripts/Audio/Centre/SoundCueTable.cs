@@ -142,6 +142,30 @@ namespace Uninarok.Audio
             CompletePending();
         }
 
+        // Dispose of the centre: releases every slot (Map and Session) and empties the on-demand list, so every
+        // cue that no voice plays is unloaded. The centre ends its voices first.
+        public void ReleaseAll()
+        {
+            for (int i = 0; i < _slots.Count; i++)
+                if (_slots[i].InUse) ReleaseSlot(i);
+
+            _scratch.Clear();
+            _onDemand.Clear(_scratch);
+            for (int i = 0; i < _scratch.Count; i++)
+            {
+                int r = _scratch[i];
+                _rows[r].OnDemand = false;
+                TryUnload(r);
+            }
+            _scratch.Clear();
+            for (int i = 0; i < _loading.Count; i++) _rows[_loading[i]].InLoadingList = false;
+            _loading.Clear();
+            CompletePending();
+        }
+
+        // Loads seen turning Failed (D23: the centre's LoadFailures).
+        public int Failures { get; private set; }
+
         // Called on every play of a cue: checks the loader (a Ready row it reports Unloaded is reset, D19),
         // and for a cue with no hold that is not loaded puts it on the on-demand list and starts its load.
         // Returns the cue's state now: Ready (play), Loading (park), Failed (drop).
@@ -244,6 +268,7 @@ namespace Uninarok.Audio
             var s = _loader.State(row.Cue);
             if (s == row.State) return;
             row.State = s;
+            if (s == SoundLoadState.Failed) Failures++;
             if (s == SoundLoadState.Ready || s == SoundLoadState.Failed) ResolveWaiting(r);
         }
 
