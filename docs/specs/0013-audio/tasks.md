@@ -20,7 +20,7 @@
 
 ## Phase 2: Foundations in `Uninarok.Audio` (data, keys, catalog, levels, priority)
 
-- [ ] **T2.1** [quick] Create `Assets/Scripts/Audio/Uninarok.Audio.asmdef` (runtime, `autoReferenced: true`, references `Unity.Addressables`, `Unity.ResourceManager` only) and `AssemblyInfo.cs` with `InternalsVisibleTo` for `Uninarok.Audio.Tests`, `.PlayTests`, `.Testing`, `.Editor`, `Uninarok.World.Dev` (plan §3). (FR-10)
+- [x] **T2.1** [quick] Create `Assets/Scripts/Audio/Uninarok.Audio.asmdef` (runtime, `autoReferenced: true`, references `Unity.Addressables`, `Unity.ResourceManager` only) and `AssemblyInfo.cs` with `InternalsVisibleTo` for `Uninarok.Audio.Tests`, `.PlayTests`, `.Testing`, `.Editor`, `Uninarok.World.Dev` (plan §3). (FR-10)
   *Done when:* Unity imports the project with no new compile error or warning in `Logs/Editor.log`.
 
 - [ ] **T2.2** [core] Tests first for `SoundKey`: create `Assets/Tests/EditMode/Audio/Uninarok.Audio.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs per plan §3) and `SoundKeyTests` (equality of `poring_attack.wav` / `PORING_ATTACK` / `\poring_attack.WAV`, `effect\` + name vs `Effect/<name>`, Korean name round trip, `TryFromAssetPath` for root, sub-folder, BGM (false), outside root (false)), `[Ignore("pending T2.3")]`; stubs `SoundKey` and `SoundKeyComparer`. (FR-3, FR-10)
