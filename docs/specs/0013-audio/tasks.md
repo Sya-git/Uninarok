@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing (owner approved 2026-12-01) |
+| **Status** | Implemented (owner approved 2026-12-01) |
 
 **How to use this file**
 - Written on the owner's explicit request (2026-11-30) while spec.md and plan.md are still `Draft`. Nothing here may start (`/sdd-exec`) until the owner approves spec and plan, and this file.
