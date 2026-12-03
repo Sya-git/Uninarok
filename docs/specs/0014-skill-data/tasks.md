@@ -61,7 +61,7 @@
 
 - [x] **T3.1** (fundida na T3.2)
 
-- [ ] **T3.2** [core] Implementar `RoSkillCsv` e `RoSkillAuthored`: ler todo `*.csv` de cada pasta do plano §4.4 em ordem ordinal de arquivo, verificar o cabeçalho de cada tabela, aplicar a regra de duplicata. Com seus testes: `RoSkillCsvTests` (cabeçalho fixo por tabela, linhas de comentário `#`, células aparadas, `Source` e `ToCheck` obrigatórios, `Note` opcional, skill como nome de id ou número, efeito como número ou `EF_*`, intervalo de skills `5401-5507`, célula malformada listada com arquivo e linha e a linha pulada, chave duplicada entre arquivos: o primeiro arquivo em ordem ordinal vence e o outro é listado) (FR-2, FR-3, FR-4, FR-5, FR-7, FR-8)
+- [x] **T3.2** [core] Implementar `RoSkillCsv` e `RoSkillAuthored`: ler todo `*.csv` de cada pasta do plano §4.4 em ordem ordinal de arquivo, verificar o cabeçalho de cada tabela, aplicar a regra de duplicata. Com seus testes: `RoSkillCsvTests` (cabeçalho fixo por tabela, linhas de comentário `#`, células aparadas, `Source` e `ToCheck` obrigatórios, `Note` opcional, skill como nome de id ou número, efeito como número ou `EF_*`, intervalo de skills `5401-5507`, célula malformada listada com arquivo e linha e a linha pulada, chave duplicada entre arquivos: o primeiro arquivo em ordem ordinal vence e o outro é listado) (FR-2, FR-3, FR-4, FR-5, FR-7, FR-8)
   *Done when:* todos os `RoSkillCsvTests` passam.
 
 ## Fase 4: Builder e listagem
