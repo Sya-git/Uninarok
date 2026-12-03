@@ -7,7 +7,7 @@ Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,N
 AL_INCAGI,player,,,Idle,,,,Lead,1,the table plays IDLE
 MO_CALLSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
 MO_ABSORBSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
-MO_BODYRELOCATION,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_BODYRELOCATION,player,,,Idle,,,1,Lead,1,the table plays IDLE; the skill moves the caster (fast move)
 MO_STEELBODY,player,,,Idle,,,,Lead,1,the table plays IDLE
 MO_EXPLOSIONSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
 MO_KITRANSLATION,player,,,Idle,,,,Lead,1,the table plays IDLE

@@ -48,7 +48,7 @@ WZ_WATERBALL,Hit,,117,Lead,1,the table plays it on the caster (the water ball mo
 WZ_ICEWALL,Ground,,74,Lead,1,
 WZ_FROSTNOVA,Caster,,28,Lead,1,
 WZ_FROSTNOVA,Hit,,51,Lead,1,
-WZ_STORMGUST,Target,,89,Lead,1,
+WZ_STORMGUST,Ground,,89,Lead,1,
 WZ_STORMGUST,Hit,,51,Lead,1,
 WZ_EARTHSPIKE,Target,,79,Lead,1,
 WZ_EARTHSPIKE,Hit,,147,Lead,1,
