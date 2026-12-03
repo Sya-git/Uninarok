@@ -33,7 +33,7 @@
 - [x] **T1.2** [core] Testes primeiro para a fachada: `SkillDatabaseTests` sobre assets montados à mão (ordem de fallback de nomes EnUs, PtBr, EsEs, Ko, IdName; padrão de motion quando não há linha; `Found`, `NoEffect`, `Missing`; efeito por id e por nome; ordem de `Parts`; texto de recusa por idioma; fonte da constante; `SkillsOf` devolve só a lista própria do job); `[Ignore("pending T1.3")]`; stub `SkillDatabase`. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7)
   *Done when:* o projeto compila; os testes aparecem como ignorados.
 
-- [ ] **T1.3** [core] Implementar `SkillDatabase` (`Create` constrói os dicionários de id uma vez; `LoadAsync` e `Release` por `SkillDataKeys`; todas as consultas como no plano §4.2); remover os `[Ignore]` da T1.2. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7)
+- [x] **T1.3** [core] Implementar `SkillDatabase` (`Create` constrói os dicionários de id uma vez; `LoadAsync` e `Release` por `SkillDataKeys`; todas as consultas como no plano §4.2); remover os `[Ignore]` da T1.2. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7)
   *Done when:* todos os `SkillDatabaseTests` passam.
 
 ## Fase 2: Decodificação dos arquivos do client, do CSV de mensagens e do db do servidor

@@ -3,10 +3,9 @@ using UnityEngine;
 
 namespace Uninarok.SkillData.Tests
 {
-    // SPEC-0014 FR-2..FR-7, plan 4.2: the facade over hand-built assets. All pending T1.3.
+    // SPEC-0014 FR-2..FR-7, plan 4.2: the facade over hand-built assets.
     public sealed class SkillDatabaseTests
     {
-        const string Pending = "pending T1.3";
 
         static SkillRecord Skill(int id, string idName, string en = "", string pt = "", string es = "", string ko = "") =>
             new SkillRecord { Id = id, IdName = idName, Names = new[] { en, pt, es, ko } };
@@ -43,56 +42,56 @@ namespace Uninarok.SkillData.Tests
 
         // 1. Name fallback: preferred, EnUs, PtBr, EsEs, Ko, IdName.
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_PreferredLanguageWins()
         {
             var db = WithSkills(Skill(1, "SM_X", "en", "pt", "es", "ko"));
             Assert.AreEqual("es", db.DisplayName(1, SkillLanguage.EsEs));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_PreferredEmpty_FallsBackToEnUs()
         {
             var db = WithSkills(Skill(1, "SM_X", "en", "pt", "", "ko"));
             Assert.AreEqual("en", db.DisplayName(1, SkillLanguage.EsEs));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_EnUsEmpty_FallsBackToPtBr()
         {
             var db = WithSkills(Skill(1, "SM_X", "", "pt", "es", "ko"));
             Assert.AreEqual("pt", db.DisplayName(1));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_EnUsAndPtBrEmpty_FallsBackToEsEs()
         {
             var db = WithSkills(Skill(1, "SM_X", "", "", "es", "ko"));
             Assert.AreEqual("es", db.DisplayName(1));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_OnlyKo_FallsBackToKo()
         {
             var db = WithSkills(Skill(1, "SM_X", "", "", "", "ko"));
             Assert.AreEqual("ko", db.DisplayName(1));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_PreferredKoEmpty_FallsBackToEnUs()
         {
             var db = WithSkills(Skill(1, "SM_X", "en", "pt", "es", ""));
             Assert.AreEqual("en", db.DisplayName(1, SkillLanguage.Ko));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void DisplayName_AllEmpty_FallsBackToIdName()
         {
             var db = WithSkills(Skill(1, "SM_X"));
             Assert.AreEqual("SM_X", db.DisplayName(1));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetSkill_FindsByIdAndMissesUnknown()
         {
             var db = WithSkills(Skill(1, "A"), Skill(5, "B"), Skill(9, "C"));
@@ -103,7 +102,7 @@ namespace Uninarok.SkillData.Tests
 
         // 2. Motion: own row, else the caster default.
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Motion_OwnRow_ReturnedPerCaster()
         {
             var db = Build(motion: Make<SkillMotionAsset>(m =>
@@ -119,7 +118,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(SkillAction.Attack2, db.Motion(7, CasterKind.Doram).Use);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Motion_NoRow_ReturnsTheCasterKindDefault()
         {
             var db = Build(motion: Make<SkillMotionAsset>(m =>
@@ -158,7 +157,7 @@ namespace Uninarok.SkillData.Tests
             s.PerBlow = new PerBlowRule { DefaultEffect = 5, ExceptSkills = new[] { 3 }, ExceptEffects = new[] { -1 }, DamageTypes = new byte[] { 8 } };
         }));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void GetSkillEffects_RowWithRefs_IsFoundAndRefsAreTheRowsOwnInOrder()
         {
             var db = WithEffectRows();
@@ -174,7 +173,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(102, refs30.Array[refs30.Offset].EffectId);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void GetSkillEffects_NoEffectRow_IsNoEffect()
         {
             var db = WithEffectRows();
@@ -182,7 +181,7 @@ namespace Uninarok.SkillData.Tests
             Assert.IsTrue(row.NoEffect);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void GetSkillEffects_NoRow_IsMissing()
         {
             var db = WithEffectRows();
@@ -207,7 +206,7 @@ namespace Uninarok.SkillData.Tests
             e.Names = new[] { new EffectNameId { Name = "EF_A", Id = 1 }, new EffectNameId { Name = "EF_B", Id = 4 } };
         }));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetEffect_ById_FindsAndMisses()
         {
             var db = WithEffectTable();
@@ -216,7 +215,7 @@ namespace Uninarok.SkillData.Tests
             Assert.IsFalse(db.TryGetEffect(2, out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetEffect_ByName_FindsAndMisses()
         {
             var db = WithEffectTable();
@@ -225,7 +224,7 @@ namespace Uninarok.SkillData.Tests
             Assert.IsFalse(db.TryGetEffect("EF_NOPE", out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Parts_AreTheEntrysOwnInStorageOrder()
         {
             var db = WithEffectTable();
@@ -248,7 +247,7 @@ namespace Uninarok.SkillData.Tests
             new SkillMessage { Cause = 4, CauseName = "MONEY", Texts = new[] { "en four", "", "", "" } },
         }));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void TryGetRefusal_ByCause_FindsAndMisses()
         {
             var db = WithMessages();
@@ -257,7 +256,7 @@ namespace Uninarok.SkillData.Tests
             Assert.IsFalse(db.TryGetRefusal(2, out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Text_ReturnsThePreferredLanguage()
         {
             var db = WithMessages();
@@ -266,7 +265,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual("en one", db.Text(message));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Text_PreferredEmpty_FallsBackToEnUs()
         {
             var db = WithMessages();
@@ -276,7 +275,7 @@ namespace Uninarok.SkillData.Tests
 
         // 6. Constants keep their value and source.
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Constant_ReturnsTheStoredValueAndSource()
         {
             var db = Build(constants: Make<SkillConstantsAsset>(k => k.Constants = new[]
@@ -292,7 +291,7 @@ namespace Uninarok.SkillData.Tests
 
         // 7. Jobs: SkillsOf is the job's own list only.
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillsOf_ReturnsOnlyTheJobsOwnList_NotTheParents()
         {
             var db = Build(catalog: Make<SkillCatalogAsset>(c =>
@@ -318,7 +317,7 @@ namespace Uninarok.SkillData.Tests
 
         // 8. Ground unit effect, cast aura, lock-on, cell marker, per-blow.
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void GroundUnitEffect_IsMinusOneWhenNone_AndTheEffectWhenPresent()
         {
             var db = WithEffectRows();
@@ -326,7 +325,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(-1, db.GroundUnitEffect(0x82));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SimpleReads_CastAuraLockOnCellMarkerPerBlow()
         {
             var db = WithEffectRows();
