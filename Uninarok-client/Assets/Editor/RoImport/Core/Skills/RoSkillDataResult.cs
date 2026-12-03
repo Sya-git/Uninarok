@@ -7,8 +7,7 @@ using Uninarok.SkillData;
 namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
-    /// The content of the six generated assets as plain arrays (PLAN-0014 4.5) plus the listing. The effect table and the
-    /// skill-to-effect table are filled by the later builder steps (T4.3); until then their arrays are empty.
+    /// The content of the six generated assets as plain arrays (PLAN-0014 4.5) plus the listing.
     /// </summary>
     public sealed class RoSkillDataResult
     {
@@ -68,7 +67,7 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>Rows (skills, motions, messages, constants) still marked "to check".</summary>
         public int ToCheckRows;
 
-        /// <summary>Skills a covered job or the server's NPC_* list needs an effect row for and has none (T4.3).</summary>
+        /// <summary>Skills a covered job or the server's NPC_* list needs an effect row for and has none (a skill that several covered jobs list counts under each).</summary>
         public int MissingInCovered;
 
         public int SkillCount;
@@ -76,6 +75,12 @@ namespace Uninarok.RoImport.Core.Skills
         public int MotionRowCount;
         public int MessageCount;
         public int ConstantCount;
+        public int EffectCount;
+        public int SkillEffectRowCount;
+
+        /// <summary>Skill-to-effect refs whose effect name or id resolved to an id, and those whose EF_* name has no id (FR-5, FR-8).</summary>
+        public int ResolvedEffectRefs;
+        public int UnresolvedEffectRefs;
 
         /// <summary>Authored value used over a different decoded one, each pair once per run (D3).</summary>
         public IReadOnlyList<string> Conflicts { get { return _conflicts; } }
@@ -129,6 +134,10 @@ namespace Uninarok.RoImport.Core.Skills
             Line(sb, "motion rows: " + Num(MotionRowCount));
             Line(sb, "messages: " + Num(MessageCount));
             Line(sb, "constants: " + Num(ConstantCount));
+            Line(sb, "effects: " + Num(EffectCount));
+            Line(sb, "skill effect rows: " + Num(SkillEffectRowCount));
+            Line(sb, "effect refs resolved: " + Num(ResolvedEffectRefs) + ", unresolved: " + Num(UnresolvedEffectRefs));
+            Line(sb, "skills missing in covered jobs and NPC_*: " + Num(MissingInCovered));
             Line(sb, "rows to check: " + Num(ToCheckRows));
             Line(sb, "conflicts (" + Num(_conflicts.Count) + ")");
             foreach (string c in _conflicts) Line(sb, "  " + c);

@@ -2,16 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Uninarok.Audio;
+using Uninarok.Audio.Testing;
 using Uninarok.RoImport.Core.Catalog.Tables;
 using Uninarok.RoImport.Core.Skills;
 using Uninarok.SkillData;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Uninarok.RoImport.Tests
 {
     /// <summary>
-    /// PLAN-0014 4.5 (FR-2, FR-3, FR-6, FR-7, FR-8): the builder's catalog, jobs, flags, motions, messages and constants
-    /// over a synthetic client, server db and authored CSVs (the effect parts of the builder are T4.3).
+    /// PLAN-0014 4.5 (FR-2 to FR-8): the builder's catalog, jobs, flags, motions, messages, constants, effect table with its
+    /// cues, skill-to-effect rows, globals and coverage over a synthetic client, server db and authored CSVs.
     /// </summary>
     public class RoSkillDataBuilderTests
     {
@@ -114,10 +117,11 @@ skill_db: (
         }
 
         static RoSkillDataResult Build(RoSkillClientTables client, MemSource csv, IReadOnlyList<RoMessageRow> messages = null,
-                                       IReadOnlyList<RoUseSkillFailCause> causes = null, RoSkillDb server = null)
+                                       IReadOnlyList<RoUseSkillFailCause> causes = null, RoSkillDb server = null,
+                                       ISoundLookup sounds = null, Func<string, bool> exists = null)
         {
             var authored = RoSkillAuthored.Load(csv);
-            return RoSkillDataBuilder.Build(client, messages, server ?? Server(), authored, null, null, causes);
+            return RoSkillDataBuilder.Build(client, messages, server ?? Server(), authored, sounds, exists, causes);
         }
 
         SkillDatabase ToDb(RoSkillDataResult r)
@@ -551,6 +555,521 @@ skill_db: (
 
             Assert.AreEqual(11, r.Constants.Length);
             CollectionAssert.AreEqual(new[] { "no constant row for UseHoldMinMs" }, r.Report.Problems("constants").ToArray());
+        }
+
+        // ---- effect table, cues, skill effects, globals, coverage (FR-4, FR-5, FR-8) ----
+
+        const int NpcA = 4000, NpcB = 4001, SvOnly = 4002;
+
+        const string NpcDb = @"
+skill_db: (
+{
+	Id: 5
+	Name: ""SM_BASH""
+}, {
+	Id: 4000
+	Name: ""NPC_A""
+}, {
+	Id: 4001
+	Name: ""NPC_B""
+}, {
+	Id: 4002
+	Name: ""SV_ONLY""
+}
+)
+";
+
+        sealed class CountingLookup : ISoundLookup
+        {
+            public readonly Dictionary<string, int> Calls = new Dictionary<string, int>(SoundKey.Comparer);
+            readonly ISoundLookup _inner;
+
+            public CountingLookup(ISoundLookup inner) { _inner = inner; }
+
+            public bool TryResolve(string name, out SoundCue cue)
+            {
+                Calls.TryGetValue(name, out int n);
+                Calls[name] = n + 1;
+                return _inner.TryResolve(name, out cue);
+            }
+        }
+
+        SoundCue NewCue()
+        {
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            _made.Add(cue);
+            return cue;
+        }
+
+        static RoSkillDb ServerFrom(string text)
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(text, out var db, out var reason), reason);
+            return db;
+        }
+
+        // The client with a few EFID names: EF_BASH is 16 as in the client's effectid.lub.
+        static RoSkillClientTables ClientWithEffects()
+        {
+            var c = Client();
+            c.EffectIds = new Dictionary<string, int> { ["EF_BASH"] = 16, ["EF_MAGNUMBREAK"] = 17, ["EF_NEWFIRE"] = 500 };
+            return c;
+        }
+
+        static string Part(string effect, string name, int part, string kind, string asset, string wav = "", string delay = "",
+                           string duration = "", string loop = "", string scale = "", string direction = "")
+        {
+            return string.Join(",", effect, name, part.ToString(), kind, asset, wav, delay, duration, loop, "", "", "", "", scale, direction, "Lead", "1");
+        }
+
+        // One part for each of the ids 16, 17, 49 and 500, so a ref to them finds an entry.
+        static MemSource WithEffects(MemSource csv)
+        {
+            return csv.Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "a/16.str"), Part("17", "EF_MAGNUMBREAK", 0, "Str", "a/17.str"),
+                Part("49", "", 0, "Str", "a/49.str"), Part("500", "EF_NEWFIRE", 0, "Str", "a/500.str"));
+        }
+
+        [Test]
+        public void Effects_IdFromTheEfName_PartsInPartOrder_AndTheNameAndTheIdAreOneEntry()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 1, "Sprite", "sprite/effect/hit.spr", scale: "2", direction: "TowardTarget", duration: "500", loop: "1"),
+                Part("16", "EF_BASH", 0, "Str", "texture/effect/bash.str"),
+                Part("EF_MAGNUMBREAK", "", 0, "Str", "texture/effect/magnum.str"));
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            CollectionAssert.AreEqual(new[] { 16, 17 }, r.Effects.Select(e => e.Id).ToArray(), "a row written with a name lands on the client's id");
+            Assert.IsTrue(db.TryGetEffect("EF_BASH", out var byName));
+            Assert.IsTrue(db.TryGetEffect(16, out var byId));
+            Assert.AreEqual(byId.Id, byName.Id, "EF_BASH and 16 are one entry");
+            Assert.AreEqual("EF_BASH", byId.Name);
+            Assert.AreEqual(DataSource.Lead, byId.Source);
+            Assert.IsTrue(byId.ToCheck);
+
+            var parts = db.Parts(byId).ToArray();
+            CollectionAssert.AreEqual(new[] { "texture/effect/bash.str", "sprite/effect/hit.spr" }, parts.Select(p => p.Asset).ToArray(), "ordered by Part, not by file order");
+            Assert.AreEqual(EffectPartKind.Str, parts[0].Kind);
+            Assert.AreEqual(1f, parts[0].Scale, "an empty scale cell is 1");
+            Assert.AreEqual(EffectPartKind.Sprite, parts[1].Kind);
+            Assert.AreEqual(2f, parts[1].Scale);
+            Assert.AreEqual(500, parts[1].DurationMs);
+            Assert.IsTrue(parts[1].Loop);
+            Assert.AreEqual(EffectDirection.TowardTarget, parts[1].Direction);
+
+            Assert.IsTrue(db.TryGetEffect("EF_MAGNUMBREAK", out var magnum));
+            Assert.AreEqual(17, magnum.Id);
+            Assert.AreEqual("EF_MAGNUMBREAK", magnum.Name, "the name of the row's Effect cell when no Name cell is given");
+            Assert.IsFalse(db.TryGetEffect("EF_UNKNOWN", out _));
+            Assert.IsFalse(db.TryGetEffect(999, out _));
+            Assert.IsTrue(r.EffectNames.Any(n => n.Name == "EF_NEWFIRE" && n.Id == 500), "the client's names stay in the table without an entry");
+            Assert.IsFalse(db.TryGetEffect("EF_NEWFIRE", out _), "a name with no authored parts answers missing");
+        }
+
+        [Test]
+        public void Effects_ThePathIsNormalised_AndAPathWithoutAnAssetIsListedOnce()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "Data\\Texture\\Effect\\Bash.STR"),
+                Part("16", "EF_BASH", 1, "Str", "texture/effect/missing.str"),
+                Part("17", "", 0, "Str", "Texture/Effect/MISSING.str"),
+                Part("17", "", 1, "Str", "texture/effect/ok.str"));
+
+            var r = Build(ClientWithEffects(), csv, exists: k => k == "texture/effect/bash.str" || k == "texture/effect/ok.str");
+
+            Assert.AreEqual("texture/effect/bash.str", r.EffectParts[0].Asset, "the key as SPEC-0012 normalises it");
+            var listed = r.Report.Problems("effect part paths without an asset");
+            Assert.AreEqual(1, listed.Count, string.Join("; ", listed));
+            StringAssert.StartsWith("texture/effect/missing.str", listed[0], "two spellings of one key are listed once");
+        }
+
+        [Test]
+        public void Effects_AnEmptyAssetAndAnInvalidPath_AreListed()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Quad", ""),
+                Part("17", "", 0, "Str", "texture/../x.str"));
+
+            var r = Build(ClientWithEffects(), csv, exists: k => true);
+
+            Assert.AreEqual(2, r.Report.Problems("effect part paths without an asset").Count);
+            Assert.AreEqual(2, r.Effects.Length, "the entries are kept, the parts have no usable asset");
+        }
+
+        [Test]
+        public void Effects_ANameWithoutAnId_IsListedAndItsRowSkipped()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader, Part("EF_NOPE", "", 0, "Str", "a/a.str"));
+
+            var r = Build(ClientWithEffects(), csv);
+
+            Assert.AreEqual(0, r.Effects.Length);
+            Assert.AreEqual(1, r.Report.Problems("effect names without an id").Count);
+            StringAssert.Contains("EF_NOPE", r.Report.Problems("effect names without an id")[0]);
+        }
+
+        [Test]
+        public void Effects_ANameGivenToTwoIds_IsListed_AndAnAuthoredIdOverAClientIdIsAConflict()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("20", "EF_TWICE", 0, "Str", "a/a.str"),
+                Part("21", "EF_TWICE", 0, "Str", "a/b.str"),
+                Part("30", "EF_BASH", 0, "Str", "a/c.str"));
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            var duplicates = r.Report.Problems("duplicate effect names");
+            Assert.AreEqual(1, duplicates.Count);
+            StringAssert.Contains("EF_TWICE", duplicates[0]);
+            Assert.IsTrue(db.TryGetEffect("EF_TWICE", out var twice));
+            Assert.AreEqual(20, twice.Id, "the first one wins");
+            Assert.AreEqual(1, r.Report.Conflicts.Count);
+            StringAssert.Contains("EF_BASH", r.Report.Conflicts[0]);
+            Assert.IsTrue(db.TryGetEffect("EF_BASH", out var bash));
+            Assert.AreEqual(30, bash.Id, "authored over decoded");
+        }
+
+        [Test]
+        public void Effects_APartGivenTwice_IsListed()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "a/a.str"),
+                Part("EF_BASH", "", 0, "Str", "a/b.str"));
+
+            var r = Build(ClientWithEffects(), csv);
+
+            Assert.AreEqual(1, r.Report.Problems("duplicate effect names").Count);
+            Assert.AreEqual(2, r.Effects[0].PartCount);
+        }
+
+        // ---- cues (FR-4, D5) ----
+
+        [Test]
+        public void Cue_AKnownWavAt300Ms_KeepsItsCueAndDelay_NoWavNoCue_AnUnknownWavNoCueAndListedOnce()
+        {
+            var sounds = new FakeSoundCentre();
+            SoundCue cue = NewCue();
+            sounds.Names["effect/bash"] = cue;
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "a/a.str", wav: "Effect\\Bash.WAV", delay: "300"),
+                Part("16", "EF_BASH", 1, "Str", "a/b.str"),
+                Part("17", "", 0, "Str", "a/c.str", wav: "effect\\missing.wav", delay: "10"),
+                Part("17", "", 1, "Str", "a/d.str", wav: "Effect/MISSING.wav"));
+
+            var r = Build(ClientWithEffects(), csv, sounds: sounds);
+            var db = ToDb(r);
+
+            Assert.IsTrue(db.TryGetEffect(16, out var bash));
+            var parts = db.Parts(bash).ToArray();
+            Assert.AreSame(cue, parts[0].Cue);
+            Assert.AreEqual(300, parts[0].DelayMs);
+            Assert.AreEqual("Effect\\Bash.WAV", parts[0].Wav, "the name stays as authored");
+            Assert.IsTrue(parts[1].Cue == null, "no wav: no cue");
+            Assert.AreEqual("", parts[1].Wav);
+
+            Assert.IsTrue(db.TryGetEffect(17, out var missing));
+            parts = db.Parts(missing).ToArray();
+            Assert.IsTrue(parts[0].Cue == null && parts[1].Cue == null, "an unknown wav has no cue");
+            Assert.AreEqual(10, parts[0].DelayMs);
+            Assert.AreEqual("Effect/MISSING.wav", parts[1].Wav);
+            CollectionAssert.AreEqual(new[] { "effect\\missing.wav" }, r.Report.Problems("wavs without a cue").ToArray(), "listed once, whatever the spelling");
+        }
+
+        [Test]
+        public void Cue_EachWavNameIsResolvedOnce_WhateverItsSpellingOrUse()
+        {
+            var inner = new FakeSoundCentre();
+            inner.Names["effect/bash"] = NewCue();
+            var counting = new CountingLookup(inner);
+            var client = ClientWithEffects();
+            client.EffectList = new List<RoSkillEffectInfo>
+            {
+                new RoSkillEffectInfo { SkillId = Bash, IdName = "SM_BASH", WaveFileName = "effect\\bash.wav", TargetWaveFileName = "effect\\bash.wav" },
+            };
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "a/a.str", wav: "Effect\\Bash.wav"),
+                Part("17", "", 0, "Str", "a/b.str", wav: "EFFECT/BASH.WAV"));
+
+            Build(client, csv, sounds: counting);
+
+            Assert.AreEqual(1, counting.Calls.Count);
+            Assert.AreEqual(1, counting.Calls.Values.Single());
+        }
+
+        [Test]
+        public void SoundKeyLookup_ResolvesAKeyWhateverTheSlashCaseOrExtension_WithoutAWarning()
+        {
+            var catalog = ScriptableObject.CreateInstance<SoundCatalog>();
+            _made.Add(catalog);
+            SoundCue cue = NewCue(), orphan = NewCue();
+            catalog.Keys = new[] { "effect/ef_bash", "effect/ef_nocue", null };
+            catalog.Cues = new[] { cue, null, orphan };
+            var lookup = new RoSoundKeyLookup(catalog);
+
+            Assert.IsTrue(lookup.TryResolve("Effect\\EF_Bash.wav", out var a));
+            Assert.AreSame(cue, a);
+            Assert.IsTrue(lookup.TryResolve("/effect/ef_bash", out var b));
+            Assert.AreSame(cue, b);
+            Assert.IsFalse(lookup.TryResolve("effect/ef_nocue", out var none), "a key without a cue is no entry");
+            Assert.IsTrue(none == null);
+            Assert.IsFalse(lookup.TryResolve("effect/unknown.wav", out _));
+            Assert.IsFalse(lookup.TryResolve(null, out _));
+            Assert.IsFalse(new RoSoundKeyLookup(null).TryResolve("effect/ef_bash", out _), "no catalog: an empty lookup");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        // ---- skill-to-effect rows (FR-5) ----
+
+        [Test]
+        public void SkillEffects_DecodedRow_NamesBecomeIdsByRole_WavsBecomeCues_UnresolvedKeptWithGiven()
+        {
+            var sounds = new FakeSoundCentre();
+            SoundCue cue = NewCue();
+            sounds.Names["effect/bash"] = cue;
+            var client = ClientWithEffects();
+            client.EffectList = new List<RoSkillEffectInfo>
+            {
+                new RoSkillEffectInfo
+                {
+                    SkillId = NewA, IdName = "KO_NEWA", WaveFileName = "effect\\bash.wav", TargetWaveFileName = "effect\\nope.wav",
+                    Target = new[] { "EF_NOPE" }, Caster = new[] { "EF_NEWFIRE" }, ToTarget = new[] { "EF_MAGNUMBREAK" },
+                    Ground = new[] { "EF_BASH" }, Begin = new[] { "EF_NEWFIRE" },
+                },
+                new RoSkillEffectInfo { SkillId = NewB, IdName = "KO_NEWB", LaunchZcUseSkill = true },
+                new RoSkillEffectInfo { SkillId = Hiding, IdName = "TF_HIDING", BeginMotionType = "ST_ATTACK2" },
+            };
+
+            var r = Build(client, WithEffects(BaseCsv()), sounds: sounds);
+            var db = ToDb(r);
+
+            CollectionAssert.AreEqual(new[] { NewA, NewB }, r.SkillEffectRows.Select(x => x.SkillId).ToArray(), "a line with only a begin motion is no effect row");
+            Assert.AreEqual(SkillEffectAnswer.Found, db.GetSkillEffects(NewA, out var row));
+            var refs = db.Refs(row).ToArray();
+            CollectionAssert.AreEqual(
+                new[] { (SkillEffectRole.Target, -1, "EF_NOPE"), (SkillEffectRole.Caster, 500, ""), (SkillEffectRole.ToTarget, 17, ""),
+                        (SkillEffectRole.Ground, 16, ""), (SkillEffectRole.Casting, 500, "") },
+                refs.Select(x => (x.Role, x.EffectId, x.Given)).ToArray(), "beginEffectID is the Casting role; an unresolved name keeps what was written");
+            Assert.IsTrue(refs.All(x => x.Level == 0));
+            Assert.AreSame(cue, row.Wave);
+            Assert.AreEqual("effect\\bash.wav", row.WaveName);
+            Assert.IsTrue(row.TargetWave == null);
+            Assert.AreEqual("effect\\nope.wav", row.TargetWaveName);
+            Assert.IsFalse(row.LaunchOnUseSkill);
+            Assert.AreEqual(DataSource.Data, row.Source);
+            Assert.IsFalse(row.ToCheck);
+
+            db.GetSkillEffects(NewB, out var launch);
+            Assert.IsTrue(launch.LaunchOnUseSkill);
+            Assert.AreEqual(0, launch.RefCount);
+
+            CollectionAssert.AreEqual(new[] { "KO_NEWA Target: EF_NOPE" }, r.Report.Problems("unresolved effect names").ToArray());
+            CollectionAssert.AreEqual(new[] { "effect\\nope.wav" }, r.Report.Problems("wavs without a cue").ToArray());
+            Assert.AreEqual(4, r.Report.ResolvedEffectRefs);
+            Assert.AreEqual(1, r.Report.UnresolvedEffectRefs);
+            Assert.AreEqual(0, r.Report.Problems("skill effect ids without an effect entry").Count);
+        }
+
+        [Test]
+        public void SkillEffects_AuthoredRowReplacesTheDecodedRefs_AndADifferentPairIsAConflict()
+        {
+            var client = ClientWithEffects();
+            client.EffectList = new List<RoSkillEffectInfo>
+            {
+                new RoSkillEffectInfo { SkillId = Bash, IdName = "SM_BASH", WaveFileName = "effect\\bash.wav", LaunchZcUseSkill = true, Caster = new[] { "EF_BASH" } },
+            };
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,Caster,,17,Lead,1");
+
+            var r = Build(client, csv);
+            var db = ToDb(r);
+
+            Assert.AreEqual(SkillEffectAnswer.Found, db.GetSkillEffects(Bash, out var row));
+            var refs = db.Refs(row).ToArray();
+            Assert.AreEqual(1, refs.Length, "the decoded ref is replaced, not added to");
+            Assert.AreEqual(17, refs[0].EffectId);
+            Assert.AreEqual(DataSource.Lead, row.Source);
+            Assert.IsTrue(row.ToCheck);
+            Assert.AreEqual("effect\\bash.wav", row.WaveName, "the CSV has no wav columns: the client's stay");
+            Assert.IsTrue(row.LaunchOnUseSkill);
+            Assert.AreEqual(1, r.Report.Conflicts.Count);
+            StringAssert.Contains("SM_BASH", r.Report.Conflicts[0]);
+            StringAssert.Contains("Caster:0:17", r.Report.Conflicts[0]);
+            StringAssert.Contains("Caster:0:16", r.Report.Conflicts[0]);
+        }
+
+        [Test]
+        public void SkillEffects_AuthoredEqualToTheDecodedPair_IsNoConflict_EvenWrittenByName()
+        {
+            var client = ClientWithEffects();
+            client.EffectList = new List<RoSkillEffectInfo>
+            {
+                new RoSkillEffectInfo { SkillId = Bash, IdName = "SM_BASH", Caster = new[] { "EF_BASH" } },
+            };
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,Caster,,16,Lead,1");
+
+            var r = Build(client, csv);
+
+            Assert.AreEqual(0, r.Report.Conflicts.Count);
+            Assert.AreEqual(16, r.SkillEffectRefs.Single().EffectId);
+        }
+
+        [Test]
+        public void SkillEffects_NoneIsAnExplicitNoEffect_AndNoneBesideRefsIsListed()
+        {
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,
+                "TF_HIDING,none,,,Lead,1",
+                "KO_NEWA,Hit,,none,Lead,0",
+                "SM_BASH,none,,,Lead,1",
+                "SM_BASH,Hit,,16,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.AreEqual(SkillEffectAnswer.NoEffect, db.GetSkillEffects(Hiding, out var hiding));
+            Assert.AreEqual(0, hiding.RefCount);
+            Assert.IsTrue(hiding.ToCheck);
+            Assert.AreEqual(SkillEffectAnswer.NoEffect, db.GetSkillEffects(NewA, out _), "the effect `none` is the same");
+            Assert.AreEqual(SkillEffectAnswer.Found, db.GetSkillEffects(Bash, out var bash), "the refs win over a none row");
+            Assert.AreEqual(1, bash.RefCount);
+            var listed = r.Report.Problems("skill effects");
+            Assert.AreEqual(1, listed.Count);
+            StringAssert.Contains("SM_BASH", listed[0]);
+            Assert.AreEqual(SkillEffectAnswer.Missing, db.GetSkillEffects(Jyumonji, out _), "no row: missing");
+        }
+
+        [Test]
+        public void SkillEffects_AnUnresolvedNameAndAnIdWithoutAnEntry_AreKeptWithGivenAndListedWithCounts()
+        {
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,
+                "SM_BASH,Hit,,EF_NOPE,Lead,1",
+                "SM_BASH,Hit,,999,Lead,1",
+                "SM_BASH,Hit,,49,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+
+            CollectionAssert.AreEqual(
+                new[] { (-1, "EF_NOPE"), (999, "999"), (49, "") },
+                r.SkillEffectRefs.Select(x => (x.EffectId, x.Given)).ToArray());
+            CollectionAssert.AreEqual(new[] { "SM_BASH Hit: EF_NOPE" }, r.Report.Problems("unresolved effect names").ToArray());
+            CollectionAssert.AreEqual(new[] { "SM_BASH Hit: effect 999" }, r.Report.Problems("skill effect ids without an effect entry").ToArray());
+            Assert.AreEqual(2, r.Report.ResolvedEffectRefs);
+            Assert.AreEqual(1, r.Report.UnresolvedEffectRefs);
+            StringAssert.Contains("effect refs resolved: 2, unresolved: 1", r.Report.ToText());
+        }
+
+        [Test]
+        public void SkillEffects_SeveralRefsPerRoleAndPerLevel_AreKeptInFileOrder()
+        {
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,
+                "SM_BASH,Hit,0,49,Lead,1",
+                "SM_BASH,Hit,5,17,Lead,1",
+                "SM_BASH,Caster,,17,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            db.GetSkillEffects(Bash, out var row);
+            CollectionAssert.AreEqual(
+                new[] { (SkillEffectRole.Hit, (byte)0, 49), (SkillEffectRole.Hit, (byte)5, 17), (SkillEffectRole.Caster, (byte)0, 17) },
+                db.Refs(row).Select(x => (x.Role, x.Level, x.EffectId)).ToArray());
+        }
+
+        // ---- globals (FR-5) ----
+
+        [Test]
+        public void Globals_UnitAuraLockOnCellMarkerAndPerBlow_FillTheAssetContent()
+        {
+            var csv = WithEffects(BaseCsv()).Add("globals", RoSkillCsv.GlobalsHeader,
+                "unit,129,500,Lead,1",
+                "unit,130,16,Lead,1",
+                "unit,131,EF_NOPE,Lead,1",
+                "aura,3,16,Lead,1",
+                "aura,1,999,Lead,1",
+                "aura,12,16,Lead,1",
+                "lockon,,17,Lead,1",
+                "cellmarker,,EF_NEWFIRE,Lead,1",
+                "perblow,,EF_BASH,Lead,1",
+                "perblow-except,TF_HIDING,500,Lead,1",
+                "perblow-except,SM_BASH,none,Lead,1",
+                "perblow-damagetype,8,,Lead,1",
+                "perblow-damagetype,0,,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.AreEqual(500, db.GroundUnitEffect(129));
+            Assert.AreEqual(16, db.GroundUnitEffect(130));
+            Assert.AreEqual(-1, db.GroundUnitEffect(131), "a name without an id is no unit entry");
+            Assert.AreEqual(-1, db.GroundUnitEffect(999));
+            Assert.AreEqual(16, db.CastAura(3));
+            Assert.AreEqual(999, db.CastAura(1), "an id without an entry is kept and listed");
+            Assert.AreEqual(-1, db.CastAura(4));
+            Assert.AreEqual(17, db.LockOnEffect);
+            Assert.AreEqual(500, db.CellMarkerEffect);
+            Assert.AreEqual(16, db.PerBlow.DefaultEffect);
+            CollectionAssert.AreEqual(new[] { Bash, Hiding }, db.PerBlow.ExceptSkills, "ordered by skill id");
+            CollectionAssert.AreEqual(new[] { -1, 500 }, db.PerBlow.ExceptEffects, "none is -1");
+            CollectionAssert.AreEqual(new byte[] { 0, 8 }, db.PerBlow.DamageTypes);
+
+            Assert.IsTrue(r.Report.Problems("globals").Any(p => p.Contains("12")), "an element outside 0..9 is listed");
+            Assert.IsTrue(r.Report.Problems("unresolved effect names").Any(p => p.Contains("EF_NOPE")));
+            var noEntry = r.Report.Problems("skill effect ids without an effect entry");
+            Assert.AreEqual(1, noEntry.Count, string.Join("; ", noEntry));
+            StringAssert.Contains("effect 999", noEntry[0]);
+        }
+
+        // ---- coverage (FR-5, FR-8, D7) ----
+
+        [Test]
+        public void Coverage_CoveredJobsAndServerNpcSkillsNeedARowOrNone_AndASkillUnderTwoJobsCountsUnderEach()
+        {
+            var client = Client();
+            client.TreeByJob = new Dictionary<int, int[]> { [0] = new[] { Basic }, [1] = new[] { Bash, Hiding }, [7] = new[] { Jyumonji, Hiding } };
+            var csv = WithEffects(BaseCsv())
+                .Add("covered-jobs", RoSkillCsv.CoveredJobsHeader, "JT_SWORDMAN,Lead,1", "JT_KNIGHT,Lead,1", "JT_NOT_A_JOB,Lead,1")
+                .Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,none,,,Lead,1", "NPC_A,Hit,,16,Lead,1");
+
+            var r = Build(client, csv, server: ServerFrom(NpcDb));
+
+            CollectionAssert.AreEqual(
+                new[] { "JT_SWORDMAN: TF_HIDING", "JT_KNIGHT: KO_JYUMONJIKIRI", "JT_KNIGHT: TF_HIDING", "NPC_*: NPC_B" },
+                r.Report.Problems("skills without an effect row").ToArray());
+            Assert.AreEqual(4, r.Report.MissingInCovered);
+            Assert.AreEqual(1, r.SkillEffectRows.Count(x => x.NoEffect), "the none rows count as covered");
+            Assert.IsTrue(r.Report.Problems("authored rows").Any(p => p.Contains("JT_NOT_A_JOB")), "a covered name that is no decoded job is listed");
+            StringAssert.Contains("skills missing in covered jobs and NPC_*: 4", r.Report.ToText());
+        }
+
+        [Test]
+        public void Coverage_ASkillOnlyAnUncoveredJobListsAnswersMissing_AndIsNotListed()
+        {
+            var csv = WithEffects(BaseCsv())
+                .Add("covered-jobs", RoSkillCsv.CoveredJobsHeader, "JT_SWORDMAN,Lead,1")
+                .Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,none,,,Lead,1", "NPC_A,Hit,,16,Lead,1", "NPC_B,none,,,Lead,1");
+
+            var r = Build(Client(), csv, server: ServerFrom(NpcDb));
+            var db = ToDb(r);
+
+            CollectionAssert.AreEqual(new[] { "JT_SWORDMAN: TF_HIDING" }, r.Report.Problems("skills without an effect row").ToArray());
+            Assert.AreEqual(1, r.Report.MissingInCovered);
+            Assert.AreEqual(SkillEffectAnswer.Missing, db.GetSkillEffects(Jyumonji, out _), "KO_JYUMONJIKIRI is only in the list of the uncovered JT_KNIGHT");
+            Assert.AreEqual(SkillEffectAnswer.Missing, db.GetSkillEffects(SvOnly, out _), "a server skill that is not NPC_* needs no row");
+            Assert.AreEqual(SkillEffectAnswer.NoEffect, db.GetSkillEffects(NpcB, out _));
+            Assert.AreEqual(SkillEffectAnswer.Found, db.GetSkillEffects(NpcA, out _));
+        }
+
+        [Test]
+        public void Coverage_NothingMissing_ListsNothing()
+        {
+            var csv = WithEffects(BaseCsv())
+                .Add("covered-jobs", RoSkillCsv.CoveredJobsHeader, "JT_NOVICE,Lead,1")
+                .Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "NV_BASIC,none,,,Lead,1", "NPC_A,none,,,Lead,1", "NPC_B,none,,,Lead,1");
+
+            var r = Build(Client(), csv, server: ServerFrom(NpcDb));
+
+            Assert.AreEqual(0, r.Report.MissingInCovered);
+            Assert.AreEqual(0, r.Report.Problems("skills without an effect row").Count);
         }
 
         // ---- merge, report (FR-8, D3) ----

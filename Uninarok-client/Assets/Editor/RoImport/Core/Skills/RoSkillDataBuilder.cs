@@ -10,10 +10,10 @@ namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
     /// Merges the decoded client tables, the server db and the authored CSVs into the content of the six skill assets
-    /// (PLAN-0014 4.5). This part builds the catalog, the job table, the flags, the motions, the refusal messages and the
-    /// constants (FR-2, FR-3, FR-6, FR-7, FR-8); the effect table and the skill-to-effect table come with T4.3, so their
-    /// arrays stay empty here. Authored values win over decoded ones by key; a decoded value that differs is listed as a
-    /// conflict on every run (D3) and never written back. Pure: no Unity API besides <see cref="Color32"/>.
+    /// (PLAN-0014 4.5): the catalog, the job table, the flags, the motions, the effect table with its cues, the skill-to-effect
+    /// rows, the globals, the coverage, the refusal messages and the constants (FR-2 to FR-8). Authored values win over decoded
+    /// ones by key; a decoded value that differs is listed as a conflict on every run (D3) and never written back. Pure: no
+    /// Unity API besides <see cref="Color32"/> and the cue objects the sound lookup hands back.
     /// </summary>
     public sealed class RoSkillDataBuilder
     {
@@ -24,6 +24,15 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionActorStates = "actor states without an action";
         const string SectionRefusals = "refusals";
         const string SectionConstants = "constants";
+        const string SectionEffectNames = "effect names without an id";
+        const string SectionEffectDuplicates = "duplicate effect names";
+        const string SectionEffectPaths = "effect part paths without an asset";
+        const string SectionWavs = "wavs without a cue";
+        const string SectionEffectIds = "skill effect ids without an effect entry";
+        const string SectionUnresolved = "unresolved effect names";
+        const string SectionSkillEffects = "skill effects";
+        const string SectionGlobals = "globals";
+        const string SectionCoverage = "skills without an effect row";
 
         static readonly CasterKind[] Casters = { CasterKind.Player, CasterKind.Doram, CasterKind.Monster };
 
@@ -32,27 +41,40 @@ namespace Uninarok.RoImport.Core.Skills
         readonly RoSkillDb _server;
         readonly RoSkillAuthored _authored;
         readonly IReadOnlyList<RoUseSkillFailCause> _causes;
+        readonly ISoundLookup _sounds;
+        readonly Func<string, bool> _effectKeyExists;
         readonly RoSkillDataResult _result = new RoSkillDataResult();
         readonly RoSkillDataReport _report;
+
+        // EF_* name -> id: the client's EFID names with the authored names over them; effect ids that have an entry.
+        readonly Dictionary<string, int> _effectIds = new Dictionary<string, int>(StringComparer.Ordinal);
+        readonly HashSet<int> _entryIds = new HashSet<int>();
+        // Every wav is resolved once (SoundKey rules), null when the catalog has no cue for it.
+        readonly Dictionary<string, SoundCue> _cueByWav = new Dictionary<string, SoundCue>(SoundKey.Comparer);
+        readonly HashSet<int> _skillsWithRow = new HashSet<int>();
 
         readonly Dictionary<int, SkillRecord> _records = new Dictionary<int, SkillRecord>();
         readonly Dictionary<string, int> _idByName = new Dictionary<string, int>(StringComparer.Ordinal);
         List<int> _sortedIds;
 
         RoSkillDataBuilder(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
-                           RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes)
+                           RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes,
+                           ISoundLookup sounds, Func<string, bool> effectKeyExists)
         {
             _client = client;
             _messages = messages ?? Array.Empty<RoMessageRow>();
             _server = server;
             _authored = authored;
             _causes = causes ?? Array.Empty<RoUseSkillFailCause>();
+            _sounds = sounds;
+            _effectKeyExists = effectKeyExists;
             _report = _result.Report;
         }
 
         /// <summary>
-        /// Builds the content of the assets. <paramref name="sounds"/> and <paramref name="effectKeyExists"/> are used by the effect
-        /// table (T4.3) and may be null until then; <paramref name="causes"/> is the list of <c>enum useskill_fail_cause</c>
+        /// Builds the content of the assets. <paramref name="sounds"/> resolves the wav names to cues (null: no wav is checked and
+        /// no cue is stored); <paramref name="effectKeyExists"/> tells whether a normalised SPEC-0012 key has an asset (null: no
+        /// path is checked); <paramref name="causes"/> is the list of <c>enum useskill_fail_cause</c>
         /// (<see cref="RoClifFailCauses"/>), null when clif.h is not available.
         /// </summary>
         public static RoSkillDataResult Build(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
@@ -61,7 +83,7 @@ namespace Uninarok.RoImport.Core.Skills
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));
-            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes);
+            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists);
             builder.Run();
             return builder._result;
         }
@@ -73,6 +95,10 @@ namespace Uninarok.RoImport.Core.Skills
             BuildCatalog();
             BuildJobs();
             BuildMotions();
+            BuildEffects();
+            BuildSkillEffects();
+            BuildGlobals();
+            BuildCoverage();
             BuildMessages();
             BuildConstants();
             Count();
@@ -86,12 +112,17 @@ namespace Uninarok.RoImport.Core.Skills
             foreach (var m in _result.MotionDefaults) if (m.ToCheck) check++;
             foreach (var m in _result.Messages) if (m.ToCheck) check++;
             foreach (var c in _result.Constants) if (c.ToCheck) check++;
+            foreach (var e in _result.Effects) if (e.ToCheck) check++;
+            foreach (var r in _result.SkillEffectRows) if (r.ToCheck) check++;
+            foreach (var g in _authored.Globals) if (g.ToCheck) check++;
             _report.ToCheckRows = check;
             _report.SkillCount = _result.Skills.Length;
             _report.JobCount = _result.Jobs.Length;
             _report.MotionRowCount = _result.MotionRows.Length;
             _report.MessageCount = _result.Messages.Length;
             _report.ConstantCount = _result.Constants.Length;
+            _report.EffectCount = _result.Effects.Length;
+            _report.SkillEffectRowCount = _result.SkillEffectRows.Length;
         }
 
         // ---- catalog and flags (FR-2) -------------------------------------------------------------------------------
@@ -386,6 +417,415 @@ namespace Uninarok.RoImport.Core.Skills
         string NameOf(int skillId)
         {
             return _records.TryGetValue(skillId, out var r) ? r.IdName : skillId.ToString(CultureInfo.InvariantCulture);
+        }
+
+        // ---- effect table (FR-4) --------------------------------------------------------------------------------------
+
+        void BuildEffects()
+        {
+            foreach (var kv in _client.EffectIds) _effectIds[kv.Key] = kv.Value;
+
+            // Names the numeric rows give come first so a row written with an EF_* name can find them whatever the file order.
+            var authoredNames = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var row in _authored.Effects)
+                if (row.Effect != null && row.Effect.IsNumber && !string.IsNullOrEmpty(row.Name))
+                    RegisterEffectName(row.Name, row.Effect.Number, row, authoredNames);
+
+            var groups = new Dictionary<int, List<RoEffectPartRow>>();
+            foreach (var row in _authored.Effects)
+            {
+                if (row.Effect == null) continue;
+                int id;
+                if (row.Effect.IsNumber) id = row.Effect.Number;
+                else if (_effectIds.TryGetValue(row.Effect.Text, out id))
+                {
+                    if (!string.IsNullOrEmpty(row.Name)) RegisterEffectName(row.Name, id, row, authoredNames);
+                }
+                else
+                {
+                    _report.AddProblem(SectionEffectNames, Where("effects", row) + ": '" + row.Effect.Text + "' has no id");
+                    continue;
+                }
+                if (!groups.TryGetValue(id, out var list)) groups[id] = list = new List<RoEffectPartRow>();
+                list.Add(row);
+            }
+
+            var reverse = new Dictionary<int, string>();
+            foreach (var kv in _effectIds.OrderBy(k => k.Key, StringComparer.Ordinal))
+                if (!reverse.ContainsKey(kv.Value)) reverse[kv.Value] = kv.Key;
+
+            var entries = new List<EffectEntry>();
+            var parts = new List<EffectPart>();
+            var missingPaths = new HashSet<string>(StringComparer.Ordinal);
+            foreach (int id in groups.Keys.OrderBy(i => i))
+            {
+                List<RoEffectPartRow> rows = groups[id].OrderBy(r => r.Part).ToList();   // OrderBy is stable: file order breaks ties
+                var entry = new EffectEntry { Id = id, FirstPart = parts.Count, PartCount = rows.Count, Source = rows[0].Source };
+                string name = null, refName = null;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    RoEffectPartRow row = rows[i];
+                    if (i > 0 && row.Part == rows[i - 1].Part)
+                        _report.AddProblem(SectionEffectDuplicates, "effect " + Num(id) + " part " + Num(row.Part) + " is given twice (" + Where("effects", row) + ")");
+                    if (name == null && !string.IsNullOrEmpty(row.Name)) name = row.Name;
+                    if (refName == null && row.Effect.IsName) refName = row.Effect.Text;
+                    if (row.ToCheck) entry.ToCheck = true;
+                    parts.Add(MakePart(id, row, missingPaths));
+                }
+                entry.Name = name ?? refName ?? (reverse.TryGetValue(id, out string alias) ? alias : "");
+                entries.Add(entry);
+                _entryIds.Add(id);
+            }
+
+            _result.Effects = entries.ToArray();
+            _result.EffectParts = parts.ToArray();
+            _result.EffectNames = _effectIds.OrderBy(k => k.Key, StringComparer.Ordinal)
+                .Select(k => new EffectNameId { Name = k.Key, Id = k.Value }).ToArray();
+        }
+
+        // An authored name wins over the client's id of the same name (conflict listed); a name given to two ids is listed.
+        void RegisterEffectName(string name, int id, RoEffectPartRow row, Dictionary<string, int> authoredNames)
+        {
+            if (authoredNames.TryGetValue(name, out int previous))
+            {
+                if (previous != id)
+                    _report.AddProblem(SectionEffectDuplicates, name + " is given to effect " + Num(previous) + " and to effect " + Num(id) + " (" + Where("effects", row) + ")");
+                return;
+            }
+            authoredNames[name] = id;
+            if (_client.EffectIds.TryGetValue(name, out int decoded) && decoded != id)
+                _report.AddConflict("effect name " + name + ": authored id " + Num(id) + ", client id " + Num(decoded));
+            _effectIds[name] = id;
+        }
+
+        EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths)
+        {
+            string asset = "";
+            string where = "effect " + Num(effectId) + " part " + Num(row.Part);
+            if (string.IsNullOrWhiteSpace(row.Asset))
+            {
+                _report.AddProblem(SectionEffectPaths, where + ": no asset path");
+            }
+            else if (!Uninarok.Effects.EffectPath.TryNormalize(row.Asset, out string key))
+            {
+                asset = row.Asset.Trim();
+                _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
+            }
+            else
+            {
+                asset = key;
+                if (_effectKeyExists != null && !_effectKeyExists(key) && missingPaths.Add(key))
+                    _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
+            }
+
+            string wav = row.Wav ?? "";
+            return new EffectPart
+            {
+                Kind = row.Kind,
+                Asset = asset,
+                Wav = wav,
+                Cue = ResolveWav(wav),
+                DelayMs = row.DelayMs ?? 0,
+                DurationMs = row.DurationMs ?? 0,
+                Loop = row.Loop ?? false,
+                Duplicates = row.Duplicates ?? 0,
+                DuplicateIntervalMs = row.IntervalMs ?? 0,
+                Attached = row.Attached ?? false,
+                HeightOffset = row.Height ?? 0f,
+                Scale = row.Scale ?? 1f,
+                Direction = row.Direction ?? EffectDirection.None,
+            };
+        }
+
+        // The cue of a wav name, looked up once per name (SoundKey rules); a name the catalog lacks has no cue and is listed once.
+        SoundCue ResolveWav(string wav)
+        {
+            if (string.IsNullOrEmpty(wav)) return null;
+            if (_cueByWav.TryGetValue(wav, out SoundCue cached)) return cached;
+            SoundCue cue = null;
+            if (_sounds != null && !_sounds.TryResolve(wav, out cue))
+            {
+                cue = null;
+                _report.AddProblem(SectionWavs, wav);
+            }
+            _cueByWav[wav] = cue;
+            return cue;
+        }
+
+        // ---- skill-to-effect rows (FR-5) ------------------------------------------------------------------------------
+
+        // A ref as written: Number >= 0 for an id, else Text is an EF_* name.
+        struct RawRef
+        {
+            public SkillEffectRole Role;
+            public byte Level;
+            public string Text;
+            public int Number;
+        }
+
+        sealed class PendingRow
+        {
+            public readonly List<RawRef> Refs = new List<RawRef>();
+            public bool NoEffect;
+            public string WaveName = "", TargetWaveName = "";
+            public bool Launch;
+            public DataSource Source;
+            public bool ToCheck;
+        }
+
+        void BuildSkillEffects()
+        {
+            // The client's rows first. A line with no effect name, no wav and no launch flag only carries the begin motion: no row.
+            var decoded = new Dictionary<int, PendingRow>();
+            foreach (var info in _client.EffectList)
+            {
+                if (info == null) continue;
+                bool hasNames = Len(info.Target) + Len(info.Caster) + Len(info.ToTarget) + Len(info.Ground) + Len(info.Begin) > 0;
+                if (!hasNames && string.IsNullOrEmpty(info.WaveFileName) && string.IsNullOrEmpty(info.TargetWaveFileName) && !info.LaunchZcUseSkill) continue;
+                if (!_records.ContainsKey(info.SkillId))
+                {
+                    _report.AddProblem(SectionSkillEffects, "client effect row for skill " + Num(info.SkillId) + " has no catalog entry");
+                    continue;
+                }
+                if (decoded.ContainsKey(info.SkillId))
+                {
+                    _report.AddProblem(SectionSkillEffects, "client effect row for " + NameOf(info.SkillId) + " is repeated; the first is kept");
+                    continue;
+                }
+                var p = new PendingRow
+                {
+                    WaveName = info.WaveFileName ?? "",
+                    TargetWaveName = info.TargetWaveFileName ?? "",
+                    Launch = info.LaunchZcUseSkill,
+                    Source = DataSource.Data,
+                };
+                AddDecoded(p, info.Target, SkillEffectRole.Target);
+                AddDecoded(p, info.Caster, SkillEffectRole.Caster);
+                AddDecoded(p, info.ToTarget, SkillEffectRole.ToTarget);
+                AddDecoded(p, info.Ground, SkillEffectRole.Ground);
+                AddDecoded(p, info.Begin, SkillEffectRole.Casting);   // beginEffectID plays while the skill begins: the cast
+                decoded[info.SkillId] = p;
+            }
+
+            // The authored rows of a skill replace the decoded refs of that skill (D3); a different pair is a conflict.
+            var authored = new Dictionary<int, PendingRow>();
+            foreach (var row in _authored.SkillEffects)
+            {
+                foreach (int id in ResolveSkills(row.Skill, "skill-effects", row))
+                {
+                    if (!authored.TryGetValue(id, out var p)) authored[id] = p = new PendingRow { Source = row.Source };
+                    if (row.ToCheck) p.ToCheck = true;
+                    if (row.NoEffect || (row.Effect != null && row.Effect.IsNone)) { p.NoEffect = true; continue; }
+                    if (row.Effect == null) continue;
+                    p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1 });
+                }
+            }
+
+            var final = new SortedDictionary<int, PendingRow>(decoded);
+            foreach (var kv in authored)
+            {
+                int id = kv.Key;
+                PendingRow p = kv.Value;
+                if (p.NoEffect && p.Refs.Count > 0)
+                {
+                    _report.AddProblem(SectionSkillEffects, NameOf(id) + " has a none row and effect rows; the effect rows are used");
+                    p.NoEffect = false;
+                }
+                if (decoded.TryGetValue(id, out PendingRow d))
+                {
+                    string a = Signature(p), b = Signature(d);
+                    if (d.Refs.Count > 0 && a != b)
+                        _report.AddConflict("skill effects " + NameOf(id) + ": authored " + a + ", client " + b);
+                    // The CSV has no wav columns: the client's wav names and launch flag stay with the authored refs.
+                    p.WaveName = d.WaveName;
+                    p.TargetWaveName = d.TargetWaveName;
+                    p.Launch = d.Launch;
+                }
+                final[id] = p;
+            }
+
+            var rows = new List<SkillEffectRow>();
+            var refs = new List<SkillEffectRef>();
+            foreach (var kv in final)
+            {
+                PendingRow p = kv.Value;
+                var row = new SkillEffectRow
+                {
+                    SkillId = kv.Key,
+                    NoEffect = p.NoEffect,
+                    FirstRef = refs.Count,
+                    WaveName = p.WaveName ?? "",
+                    TargetWaveName = p.TargetWaveName ?? "",
+                    Wave = ResolveWav(p.WaveName),
+                    TargetWave = ResolveWav(p.TargetWaveName),
+                    LaunchOnUseSkill = p.Launch,
+                    Source = p.Source,
+                    ToCheck = p.ToCheck,
+                };
+                if (!p.NoEffect)
+                {
+                    foreach (RawRef raw in p.Refs)
+                    {
+                        int effectId = Resolve(raw);
+                        string given = "";
+                        string where = NameOf(kv.Key) + " " + raw.Role + ": ";
+                        if (effectId < 0)
+                        {
+                            given = raw.Text;
+                            _report.UnresolvedEffectRefs++;
+                            _report.AddProblem(SectionUnresolved, where + raw.Text);
+                        }
+                        else
+                        {
+                            _report.ResolvedEffectRefs++;
+                            if (!_entryIds.Contains(effectId))
+                            {
+                                given = raw.Text;
+                                _report.AddProblem(SectionEffectIds, where + "effect " + Num(effectId) + (raw.Number >= 0 ? "" : " (" + raw.Text + ")"));
+                            }
+                        }
+                        refs.Add(new SkillEffectRef { Role = raw.Role, Level = raw.Level, EffectId = effectId, Given = given });
+                    }
+                }
+                row.RefCount = refs.Count - row.FirstRef;
+                rows.Add(row);
+                _skillsWithRow.Add(kv.Key);
+            }
+            _result.SkillEffectRows = rows.ToArray();
+            _result.SkillEffectRefs = refs.ToArray();
+        }
+
+        static int Len(string[] names) { return names == null ? 0 : names.Length; }
+
+        static void AddDecoded(PendingRow row, string[] names, SkillEffectRole role)
+        {
+            if (names == null) return;
+            foreach (string name in names)
+                if (!string.IsNullOrEmpty(name)) row.Refs.Add(new RawRef { Role = role, Text = name, Number = -1 });
+        }
+
+        // The effect id a ref stands for, -1 when it is an EF_* name without an id.
+        int Resolve(RawRef raw)
+        {
+            if (raw.Number >= 0) return raw.Number;
+            return _effectIds.TryGetValue(raw.Text, out int id) ? id : -1;
+        }
+
+        // The refs of a row as role:level:id, ordinal, so `EF_BASH` and `16` compare equal.
+        string Signature(PendingRow row)
+        {
+            if (row.NoEffect) return "none";
+            var items = new List<string>();
+            foreach (RawRef raw in row.Refs)
+            {
+                int id = Resolve(raw);
+                items.Add(raw.Role + ":" + Num(raw.Level) + ":" + (id >= 0 ? Num(id) : "?" + raw.Text));
+            }
+            items.Sort(StringComparer.Ordinal);
+            return "[" + string.Join(",", items) + "]";
+        }
+
+        // ---- globals (FR-5) -------------------------------------------------------------------------------------------
+
+        void BuildGlobals()
+        {
+            var units = new SortedDictionary<int, int>();
+            var exceptions = new SortedDictionary<int, int>();
+            var damageTypes = new SortedSet<int>();
+            int[] aura = _result.CastAuraByElement;
+
+            foreach (var row in _authored.Globals)
+            {
+                switch (row.Kind)
+                {
+                    case "unit":
+                    {
+                        int effect = GlobalEffect(row);
+                        if (effect >= 0 && row.KeyNumber >= 0) units[row.KeyNumber] = effect;
+                        break;
+                    }
+                    case "aura":
+                    {
+                        int effect = GlobalEffect(row);
+                        if (row.KeyNumber < 0 || row.KeyNumber >= aura.Length)
+                            _report.AddProblem(SectionGlobals, Where("globals", row) + ": element " + row.Key + " is outside 0.." + Num(aura.Length - 1));
+                        else aura[row.KeyNumber] = effect;
+                        break;
+                    }
+                    case "lockon":
+                        _result.LockOnEffect = GlobalEffect(row);
+                        break;
+                    case "cellmarker":
+                        _result.CellMarkerEffect = GlobalEffect(row);
+                        break;
+                    case "perblow":
+                        _result.PerBlow.DefaultEffect = GlobalEffect(row);
+                        break;
+                    case "perblow-except":
+                    {
+                        int effect = GlobalEffect(row);
+                        foreach (int id in ResolveSkills(row.KeySkill, "globals", row))
+                            if (!exceptions.ContainsKey(id)) exceptions[id] = effect;
+                        break;
+                    }
+                    case "perblow-damagetype":
+                        if (row.KeyNumber < 0 || row.KeyNumber > byte.MaxValue)
+                            _report.AddProblem(SectionGlobals, Where("globals", row) + ": damage type '" + row.Key + "' is not 0..255");
+                        else damageTypes.Add(row.KeyNumber);
+                        break;
+                }
+            }
+
+            _result.GroundUnits = units.Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
+            _result.PerBlow.ExceptSkills = exceptions.Keys.ToArray();
+            _result.PerBlow.ExceptEffects = exceptions.Values.ToArray();
+            _result.PerBlow.DamageTypes = damageTypes.Select(t => (byte)t).ToArray();
+        }
+
+        // The effect id a global row names: -1 for `none`, for an empty cell and (listed) for a name without an id.
+        int GlobalEffect(RoGlobalRow row)
+        {
+            RoEffectRef effect = row.Effect;
+            if (effect == null || effect.IsNone) return -1;
+            int id = effect.IsNumber ? effect.Number : (_effectIds.TryGetValue(effect.Text, out int named) ? named : -1);
+            string where = Where("globals", row);
+            if (id < 0)
+                _report.AddProblem(SectionUnresolved, where + ": " + effect.Text);
+            else if (!_entryIds.Contains(id))
+                _report.AddProblem(SectionEffectIds, where + ": effect " + Num(id));
+            return id;
+        }
+
+        // ---- coverage (FR-5, FR-8, D7) --------------------------------------------------------------------------------
+
+        // Every NPC_* skill of the server db and every skill a covered job lists needs a row or `none`; another skill without one answers Missing.
+        void BuildCoverage()
+        {
+            int missing = 0;
+            foreach (JobRecord job in _result.Jobs)
+            {
+                if (!job.Covered) continue;
+                var seen = new HashSet<int>();
+                for (int i = 0; i < job.SkillCount; i++)
+                {
+                    int id = _result.SkillIdsByJob[job.FirstSkill + i];
+                    if (_skillsWithRow.Contains(id) || !seen.Add(id)) continue;
+                    _report.AddProblem(SectionCoverage, job.Name + ": " + NameOf(id));
+                    missing++;
+                }
+            }
+            if (_server != null)
+            {
+                var seen = new HashSet<int>();
+                foreach (var skill in _server.Skills.OrderBy(s => s.Id))
+                {
+                    if (skill.Name == null || !skill.Name.StartsWith("NPC_", StringComparison.Ordinal)) continue;
+                    if (_skillsWithRow.Contains(skill.Id) || !seen.Add(skill.Id)) continue;
+                    _report.AddProblem(SectionCoverage, "NPC_*: " + NameOf(skill.Id));
+                    missing++;
+                }
+            }
+            _report.MissingInCovered = missing;
         }
 
         // ---- refusal messages (FR-6) ----------------------------------------------------------------------------------
