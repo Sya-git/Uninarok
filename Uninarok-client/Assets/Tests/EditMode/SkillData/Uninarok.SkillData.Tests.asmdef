@@ -2,6 +2,8 @@
     "name": "Uninarok.SkillData.Tests",
     "rootNamespace": "Uninarok.SkillData.Tests",
     "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
         "Uninarok.SkillData",
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
