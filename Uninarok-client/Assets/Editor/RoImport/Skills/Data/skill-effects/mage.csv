@@ -1,0 +1,103 @@
+# skill-effects/mage.csv: the 64 skills of the mage batch (PLAN-0014 4.4, 4.7): Magician 14, Wizard 14, Sage 25 (WZ_ESTIMATION WZ_EARTHSPIKE WZ_HEAVENDRIVE also in Wizard), High Wizard 6, Professor 8.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; beginCastEffectId = Casting; successEffectId = Success on the target; successEffectIdOnCaster = Success with the note "on the caster".
+# damageEffectIdOnCaster and damageEffectIdOnTarget (played as each damage packet arrives) have no role of their own: they are Caster and Target rows with that said in the Note.
+# beforeHitEffectIdOnCaster and hitEffectIdOnCaster (Water Ball) are BeforeHit and Hit rows with "on the caster" in the Note.
+# The table names a few effects by a string key instead of a number (stonecurse_sound, ef_magicpower, 405_ground, 522_ground): they have no id, so they get no row and are named in the Note of their skill.
+# Sounds and assets live in effects/mage.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+MG_SRECOVERY,none,,,Lead,1,passive
+MG_SIGHT,none,,,Lead,1,the table has no entry for it (the sight state effect 22 is not here)
+MG_NAPALMBEAT,Hit,,0,Lead,1,standard hit flash on each hit; EF_NAPALMBEAT (32) is never played for it
+MG_NAPALMBEAT,Hit,,1,Lead,1,EF_HIT2 on each hit
+MG_SAFETYWALL,none,,,Lead,1,the table has no entry; the ground unit effect lives in globals
+MG_SOULSTRIKE,Caster,,15,Lead,1,played as each damage packet arrives: one soul per hit
+MG_SOULSTRIKE,Hit,,0,Lead,1,standard hit flash on each hit
+MG_SOULSTRIKE,Hit,,1,Lead,1,EF_HIT2 with the first hit of each damage packet only
+MG_COLDBOLT,Target,,26,Lead,1,played as each damage packet arrives: one ice bolt per hit
+MG_COLDBOLT,Hit,,51,Lead,1,cold hit on each hit
+MG_FROSTDIVER,Caster,,27,Lead,1,played as the damage packet arrives (ice spikes along the line to the target)
+MG_FROSTDIVER,Hit,,51,Lead,1,cold hit
+MG_FROSTDIVER,Hit,,28,Lead,1,ice spikes bursting from the target
+MG_STONECURSE,Success,,23,Lead,1,on the target; the table also plays the string-keyed sound stonecurse_sound (no id)
+MG_FIREBALL,Caster,,24,Lead,1,played as each damage packet arrives (four fireballs thrown at the target)
+MG_FIREBALL,Hit,,49,Lead,1,fire hit; once when the damage lands
+MG_FIREBALL,Hit,,1,Lead,1,EF_HIT2; once when the damage lands
+MG_FIREWALL,Ground,,25,Lead,1,
+MG_FIREWALL,Hit,,49,Lead,1,fire hit
+MG_FIREBOLT,Target,,31,Lead,1,played as each damage packet arrives: one fire bolt per hit
+MG_FIREBOLT,Hit,,49,Lead,1,fire hit on each hit
+MG_LIGHTNINGBOLT,Target,,29,Lead,1,played as each damage packet arrives
+MG_LIGHTNINGBOLT,Hit,,52,Lead,1,wind hit on each hit
+MG_THUNDERSTORM,Ground,,30,Lead,1,one entry for every skill level (the table's by-level list has one file)
+MG_THUNDERSTORM,Hit,,0,Lead,1,standard hit flash per hit
+MG_ENERGYCOAT,Success,,169,Lead,1,on the caster
+WZ_FIREPILLAR,Target,,96,Lead,1,
+WZ_FIREPILLAR,Ground,,138,Lead,1,
+WZ_FIREPILLAR,Hit,,97,Lead,1,
+WZ_SIGHTRASHER,Target,,62,Lead,1,
+WZ_SIGHTRASHER,Hit,,49,Lead,1,
+WZ_METEOR,Target,,92,Lead,1,
+WZ_METEOR,Hit,,49,Lead,1,
+WZ_JUPITEL,Target,,93,Lead,1,
+WZ_JUPITEL,BeforeHit,,94,Lead,1,
+WZ_VERMILION,Target,,90,Lead,1,
+WZ_VERMILION,Hit,,52,Lead,1,
+WZ_WATERBALL,BeforeHit,,116,Lead,1,the table plays it on the caster
+WZ_WATERBALL,Hit,,117,Lead,1,the table plays it on the caster (the water ball moving to the target)
+WZ_ICEWALL,Ground,,74,Lead,1,
+WZ_FROSTNOVA,Caster,,28,Lead,1,
+WZ_FROSTNOVA,Hit,,51,Lead,1,
+WZ_STORMGUST,Target,,89,Lead,1,
+WZ_STORMGUST,Hit,,51,Lead,1,
+WZ_EARTHSPIKE,Target,,79,Lead,1,
+WZ_EARTHSPIKE,Hit,,147,Lead,1,
+WZ_HEAVENDRIVE,Target,,142,Lead,1,
+WZ_HEAVENDRIVE,Hit,,147,Lead,1,
+WZ_QUAGMIRE,Ground,,95,Lead,1,
+WZ_ESTIMATION,none,,,Lead,1,the table lists it with an empty entry
+WZ_SIGHTBLASTER,Target,,601,Lead,1,
+SA_ADVANCEDBOOK,none,,,Lead,1,passive
+SA_CASTCANCEL,none,,,Lead,1,the table lists it with an empty entry
+SA_MAGICROD,Success,,244,Lead,1,
+SA_SPELLBREAKER,Success,,234,Lead,1,
+SA_FREECAST,none,,,Lead,1,the table has no entry
+SA_AUTOSPELL,none,,,Lead,1,the table lists it with an empty entry
+SA_FLAMELAUNCHER,Success,,255,Lead,1,
+SA_FROSTWEAPON,Success,,256,Lead,1,
+SA_LIGHTNINGLOADER,Success,,257,Lead,1,
+SA_SEISMICWEAPON,Success,,258,Lead,1,
+SA_DRAGONOLOGY,none,,,Lead,1,passive
+SA_VOLCANO,Caster,,225,Lead,1,
+SA_VOLCANO,Ground,,239,Lead,1,
+SA_DELUGE,Caster,,236,Lead,1,
+SA_DELUGE,Ground,,240,Lead,1,
+SA_VIOLENTGALE,Caster,,237,Lead,1,
+SA_VIOLENTGALE,Ground,,241,Lead,1,
+SA_LANDPROTECTOR,Caster,,238,Lead,1,
+SA_LANDPROTECTOR,Ground,,242,Lead,1,
+SA_DISPELL,Success,,235,Lead,1,
+SA_ABRACADABRA,none,,,Lead,1,the table lists it with an empty entry
+SA_CREATECON,none,,,Lead,1,the table lists it with an empty entry
+SA_ELEMENTWATER,Target,,256,Lead,1,same effect as Endow Tsunami
+SA_ELEMENTGROUND,Target,,258,Lead,1,same effect as Endow Quake
+SA_ELEMENTFIRE,Target,,255,Lead,1,same effect as Endow Blaze
+SA_ELEMENTWIND,Target,,257,Lead,1,same effect as Endow Tornado
+HW_SOULDRAIN,Caster,,217,Lead,1,
+HW_MAGICCRASHER,Target,,380,Lead,1,
+HW_MAGICPOWER,Casting,,16,Lead,1,hides the cast aura (flags/mage.csv); the table also plays the string-keyed effect ef_magicpower on the target (no id)
+HW_NAPALMVULCAN,Target,,401,Lead,1,
+HW_GANBANTEIN,Target,,223,Lead,1,
+HW_GANBANTEIN,Ground,,224,Lead,1,
+HW_GRAVITATION,none,,,Lead,1,the table gives only the string-keyed ground effect 522_ground (no id)
+PF_HPCONVERSION,Target,,383,Lead,1,
+PF_HPCONVERSION,Caster,,378,Lead,1,
+PF_HPCONVERSION,Success,,379,Lead,1,on the caster
+PF_SOULCHANGE,Target,,384,Lead,1,
+PF_SOULCHANGE,Success,,385,Lead,1,on the target
+PF_SOULBURN,Target,,406,Lead,1,
+PF_MINDBREAKER,Success,,403,Lead,1,on the target
+PF_MEMORIZE,Target,,505,Lead,1,
+PF_FOGWALL,none,,,Lead,1,the table gives only the string-keyed ground effect 405_ground (no id)
+PF_SPIDERWEB,Ground,,404,Lead,1,
+PF_DOUBLECASTING,Target,,521,Lead,1,

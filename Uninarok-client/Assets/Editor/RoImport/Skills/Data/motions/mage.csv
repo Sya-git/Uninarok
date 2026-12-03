@@ -1,0 +1,5 @@
+# motions/mage.csv: mage-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): HW_MAGICPOWER. Every other mage skill uses the default.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+HW_MAGICPOWER,player,,,Attack,,,,Lead,1,
