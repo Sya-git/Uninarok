@@ -41,7 +41,7 @@
 - [x] **T2.1** [core] Testes primeiro para a tabela de mensagens: `RoMsgStringTableTests` sobre texto CSV sintético (células base64; colunas 2 → EnUs, 7 → PtBr, 9 → EsEs, 1 → Ko; só chaves que começam com `MSI_USESKILL_FAIL` ou `MSI_SKILL_FAIL` mantidas; células vazias; uma célula base64 ruim listada com chave e coluna); `[Ignore("pending T2.2")]`; stubs `RoMsgStringTable`, `RoMessageRow`, `RoSkillDecodeLog`. (FR-6, FR-1)
   *Done when:* o projeto compila; os testes aparecem como ignorados.
 
-- [ ] **T2.2** [core] Implementar `RoSkillDecodeLog` (`Decoded`, `Missing`, `Undecodable`; um `LogWarning` cada quando impresso) e `RoMsgStringTable.TryRead` (ler `Assets/Editor/GRF Resources~/data/msgstringtable_ml.csv` com `System.IO` como UTF-8, dividir em `,`, `Convert.FromBase64String` e depois UTF-8; D8); remover os `[Ignore]` da T2.1. (FR-1, FR-6)
+- [x] **T2.2** [core] Implementar `RoSkillDecodeLog` (`Decoded`, `Missing`, `Undecodable`; um `LogWarning` cada quando impresso) e `RoMsgStringTable.TryRead` (ler `Assets/Editor/GRF Resources~/data/msgstringtable_ml.csv` com `System.IO` como UTF-8, dividir em `,`, `Convert.FromBase64String` e depois UTF-8; D8); remover os `[Ignore]` da T2.1. (FR-1, FR-6)
   *Done when:* todos os `RoMsgStringTableTests` passam.
 
 - [ ] **T2.3** [core] Testes primeiro para o leitor do db do servidor: `RoSkillDbTests` sobre um fragmento de `skill_db.conf` montado no teste (`Guild`, `FreeCastNormal`, `FreeCastReduced` dentro de `SkillInfo` ligam as flags; `GuildOnly` é ignorada; `Id` e `Name` lidos); `[Ignore("pending T2.4")]`; stubs `RoSkillDb`, `RoServerSkill`. (FR-2, FR-9)

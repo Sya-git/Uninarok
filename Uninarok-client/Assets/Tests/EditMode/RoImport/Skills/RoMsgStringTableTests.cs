@@ -13,8 +13,6 @@ namespace Uninarok.RoImport.Tests
     /// </summary>
     public class RoMsgStringTableTests
     {
-        const string Ignored = "pending T2.2";
-
         static string B64(string s) => s.Length == 0 ? "" : Convert.ToBase64String(Encoding.UTF8.GetBytes(s));
 
         // Builds one 10-column line; unspecified columns are empty.
@@ -28,7 +26,7 @@ namespace Uninarok.RoImport.Tests
 
         static string Csv(params string[] lines) => string.Join("\n", lines);
 
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Decodes_Base64_And_Maps_Columns_To_Languages()
         {
             var csv = Csv(Line("MSI_SKILL_FAIL_LEVEL", ko: "레벨이 부족합니다", en: "Not enough level", pt: "Habilidades Básicas", es: "Nivel insuficiente"));
@@ -45,7 +43,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual("레벨이 부족합니다", rows[0].Texts[(int)SkillLanguage.Ko]);
         }
 
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Keeps_Only_The_Two_Skill_Fail_Key_Families()
         {
             var csv = Csv(
@@ -60,7 +58,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEqual(new[] { "MSI_USESKILL_FAIL_SP", "MSI_SKILL_FAIL_HP" }, rows.Select(r => r.Key).ToArray());
         }
 
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Empty_Cells_Become_Empty_Strings()
         {
             var csv = Csv(Line("MSI_SKILL_FAIL_X", en: "Only English"));
@@ -76,7 +74,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // Choice: a bad cell keeps the row, that cell becomes "", the entry is logged with key and column, TryRead stays true.
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Bad_Base64_Cell_Is_Logged_With_Key_And_Column_And_Row_Is_Kept()
         {
             var cells = Line("MSI_SKILL_FAIL_BAD", en: "ok", es: "ok es").Split(',');
@@ -97,7 +95,7 @@ namespace Uninarok.RoImport.Tests
 
         [TestCase(null)]
         [TestCase("")]
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Null_Or_Empty_Text_Returns_False_With_Reason(string text)
         {
             bool ok = RoMsgStringTable.TryRead(text, new RoSkillDecodeLog(), out _, out var reason);
@@ -106,7 +104,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNotEmpty(reason);
         }
 
-        [Test, Ignore(Ignored)]
+        [Test]
         public void Crlf_Line_Endings_And_Blank_Lines_Are_Tolerated()
         {
             var csv = Line("MSI_SKILL_FAIL_A", en: "a") + "\r\n\r\n" + Line("MSI_USESKILL_FAIL_B", en: "b") + "\r\n";
