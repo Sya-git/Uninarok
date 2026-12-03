@@ -1,0 +1,15 @@
+# motions/taekwon.csv: taekwon-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): TK_STORMKICK TK_DOWNKICK TK_TURNKICK TK_COUNTER TK_JUMPKICK. NONE (the table prevents the default skill action): TK_READYSTORM TK_READYDOWN TK_READYTURN TK_READYCOUNTER TK_HIGHJUMP TK_DODGE.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+TK_STORMKICK,player,,,Attack,,,,Lead,1,
+TK_DOWNKICK,player,,,Attack,,,,Lead,1,
+TK_TURNKICK,player,,,Attack,,,,Lead,1,
+TK_COUNTER,player,,,Attack,,,,Lead,1,
+TK_JUMPKICK,player,,,Attack,,,,Lead,1,
+TK_READYSTORM,player,,,None,,,,Lead,1,the table prevents the default skill action
+TK_READYDOWN,player,,,None,,,,Lead,1,the table prevents the default skill action
+TK_READYTURN,player,,,None,,,,Lead,1,the table prevents the default skill action
+TK_READYCOUNTER,player,,,None,,,,Lead,1,the table prevents the default skill action
+TK_HIGHJUMP,player,,,None,,,,Lead,1,the table prevents the default skill action
+TK_DODGE,player,,,None,,,,Lead,1,the table prevents the default skill action

@@ -1,0 +1,6 @@
+# effects/taekwon.csv: effect ids introduced by the taekwon batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only). There are none: no numeric id of this batch has an STR part, so the file has no rows.
+# Reused from earlier batches: none authored (254 and 261 are listed as not authored in earlier effects/ files).
+# Not authored (no STR asset; the SPEC-0012 authored-asset task T7.3 was skipped): 254 261 411 413 414 419 420 424 425 427 432 433 435 439 441 442 443 445 457 487 488 503 543 546 547 553 555 589 590.
+# Of those, 411 413 414 419 424 425 427 432 433 435 439 442 443 487 488 503 546 have no entry in the effect table at all (they are commented out there). 254 445 457 543 547 553 555 590 are a sound alone (no Kind). 261 and 441 are cylinder parts (261 with a sound; 441 with a sound). 420 is a function part. 589 is an SPR (sprite) part with a sound: the asset key form for a sprite part is not defined in the plan, so it is not authored.
+# The string-keyed ef_tk_counter (two STR parts) ef_sl_stun (one STR part) ef_sl_assasin and ef_sl_hunter have no numeric id: the effect-id column of skill-effects/ takes a number, so they are not authored.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note

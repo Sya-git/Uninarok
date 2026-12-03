@@ -1,0 +1,88 @@
+# skill-effects/taekwon.csv: the 62 skills of the taekwon batch (PLAN-0014 4.4, 4.7): Taekwon 17, Star Gladiator 18, Soul Linker 27 as listed in the Hercules skill_tree.conf (the plan counts 62: the same). No skill of this batch is authored by an earlier batch.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; successEffectId = Success. The table plays an effectId given as a list as one row per id.
+# The table also names a few effects by a string key instead of a number (ef_tk_counter, ef_sl_stun, ef_sl_assasin, ef_sl_hunter, quake): they have no id, so they get no row and are named in the Note of their skill. SL_ASSASIN and SL_HUNTER are first set to the id list 424 and 503 and then replaced by their string key later in the table; the later entry is the one authored.
+# The 13 skills with no SkillType in the Hercules db are passives (listed with `passive` in the Note): TK_HPTIME TK_SPTIME TK_POWER SG_SUN_ANGER SG_MOON_ANGER SG_STAR_ANGER SG_SUN_BLESS SG_MOON_BLESS SG_STAR_BLESS SG_DEVIL SG_FRIEND SG_KNOWLEDGE SL_KAINA. Hide flags are in flags/taekwon.csv. Sounds and assets would live in effects/taekwon.csv (none of this batch has an STR asset).
+Skill,Role,Level,Effect,Source,ToCheck,Note
+TK_RUN,Target,,443,Lead,1,the effect id has no entry in the table (commented out there)
+TK_RUN,Ground,,442,Lead,1,the effect id has no entry in the table (commented out there); the table also names a wall hit 458 in a comment only
+TK_READYSTORM,none,,,Lead,1,the table lists it with an empty entry
+TK_STORMKICK,Target,,435,Lead,1,the effect id has no entry in the table (commented out there)
+TK_READYDOWN,none,,,Lead,1,the table lists it with an empty entry
+TK_DOWNKICK,Target,,413,Lead,1,the effect id has no entry in the table (commented out there)
+TK_READYTURN,none,,,Lead,1,the table lists it with an empty entry
+TK_TURNKICK,Target,,414,Lead,1,the effect id has no entry in the table (commented out there)
+TK_READYCOUNTER,none,,,Lead,1,the table lists it with an empty entry
+TK_COUNTER,none,,,Lead,1,the table names the effect by the string key ef_tk_counter (two STR parts) and it has no id so it gets no row
+TK_DODGE,none,,,Lead,1,the table lists it with an empty entry
+TK_JUMPKICK,Target,,439,Lead,1,the effect id has no entry in the table (commented out there)
+TK_JUMPKICK,Hit,,457,Lead,1,
+TK_HPTIME,none,,,Lead,1,passive; the table has no entry
+TK_SPTIME,none,,,Lead,1,passive; the table has no entry
+TK_POWER,none,,,Lead,1,passive; the table has no entry
+TK_SEVENWIND,none,,,Lead,1,the table lists it with an empty entry; the begin-effects 467 to 473 (one per level) are played by the entity code and are not a skill-effect row
+TK_HIGHJUMP,Ground,,411,Lead,1,the effect id has no entry in the table (commented out there)
+TK_HIGHJUMP,Caster,,445,Lead,1,the table names a landing effect 446 in a comment only
+TK_MISSION,none,,,Lead,1,the table lists it with an empty entry (a comment names the sound effect/piring.wav)
+SG_FEEL,Target,,432,Lead,1,the effect id has no entry in the table (commented out there)
+SG_SUN_WARM,Target,,488,Lead,1,the effect id has no entry in the table (commented out there)
+SG_MOON_WARM,Target,,488,Lead,1,the effect id has no entry in the table (commented out there)
+SG_STAR_WARM,Target,,488,Lead,1,the effect id has no entry in the table (commented out there)
+SG_SUN_COMFORT,Target,,441,Lead,1,
+SG_MOON_COMFORT,Target,,441,Lead,1,
+SG_STAR_COMFORT,Target,,441,Lead,1,
+SG_HATE,Ground,,487,Lead,1,the effect id has no entry in the table (commented out there); the effects 475 to 484 named in a comment are played by the entity code
+SG_SUN_ANGER,none,,,Lead,1,passive; the table has no entry
+SG_MOON_ANGER,none,,,Lead,1,passive; the table has no entry
+SG_STAR_ANGER,none,,,Lead,1,passive; the table has no entry
+SG_SUN_BLESS,none,,,Lead,1,passive; the table has no entry
+SG_MOON_BLESS,none,,,Lead,1,passive; the table has no entry
+SG_STAR_BLESS,none,,,Lead,1,passive; the table has no entry
+SG_DEVIL,none,,,Lead,1,passive; the table has no entry
+SG_FRIEND,none,,,Lead,1,passive; the table has no entry
+SG_KNOWLEDGE,none,,,Lead,1,passive; the table has no entry
+SG_FUSION,Target,,433,Lead,1,the effect id has no entry in the table (commented out there); the table also names the string key quake with no id so it gets no row
+SL_ALCHEMIST,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_ALCHEMIST,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_MONK,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_MONK,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_STAR,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_STAR,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SAGE,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SAGE,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_CRUSADER,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_CRUSADER,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SUPERNOVICE,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SUPERNOVICE,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_KNIGHT,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_KNIGHT,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_WIZARD,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_WIZARD,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_PRIEST,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_PRIEST,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_BARDDANCER,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_BARDDANCER,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_ROGUE,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_ROGUE,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_ASSASIN,none,,,Lead,1,the table names only the string key ef_sl_assasin (a later entry replaces the id list 424 and 503) and it has no id so it gets no row
+SL_BLACKSMITH,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_BLACKSMITH,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_HUNTER,none,,,Lead,1,the table names only the string key ef_sl_hunter (a later entry replaces the id list 424 and 503) and it has no id so it gets no row
+SL_SOULLINKER,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SOULLINKER,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
+SL_KAIZEL,Target,,590,Lead,1,
+SL_KAAHI,Target,,543,Lead,1,
+SL_KAUPE,Target,,546,Lead,1,the effect id has no entry in the table (commented out there)
+SL_KAITE,Target,,419,Lead,1,the effect id has no entry in the table (commented out there)
+SL_KAINA,none,,,Lead,1,passive; the table has no entry
+SL_STIN,Target,,547,Lead,1,
+SL_STUN,Target,,555,Lead,1,the table also names the string key ef_sl_stun (one STR part) with no id so it gets no row
+SL_SMA,Target,,553,Lead,1,
+SL_SMA,Success,,425,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SWOO,Target,,589,Lead,1,
+SL_SWOO,Success,,420,Lead,1,
+SL_SKE,Target,,427,Lead,1,the effect id has no entry in the table (commented out there)
+SL_SKA,Target,,254,Lead,1,
+SL_SKA,Target,,261,Lead,1,the table also names the string key quake with no id so it gets no row
+SL_HIGH,Target,,424,Lead,1,the effect id has no entry in the table (commented out there)
+SL_HIGH,Target,,503,Lead,1,the effect id has no entry in the table (commented out there)
