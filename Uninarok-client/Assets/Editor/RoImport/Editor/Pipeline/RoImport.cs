@@ -51,6 +51,15 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>Test hook: the folder of the own catalog CSV tables; null: the project's (PLAN-0008 4.2).</summary>
         internal string CatalogOwnTablesFolder;
 
+        /// <summary>Test hook: the folder of the authored skill CSV tables (PLAN-0014 4.4); null: <c>Assets/Editor/RoImport/Skills/Data</c>.</summary>
+        internal string SkillAuthoredFolder;
+
+        /// <summary>Test hook: the cue lookup of a skill data import (PLAN-0014 4.6); null: the sound catalog of the project.</summary>
+        internal Uninarok.Audio.ISoundLookup SkillSounds;
+
+        /// <summary>Test hook: tells whether an effect key has an asset in a skill data import; null: the effect index and the authored effect assets.</summary>
+        internal Func<string, bool> SkillEffectKeyExists;
+
         /// <summary>Also import the composition tables in a catalog run (PLAN-0009 4.1); bodies and equipment always do.</summary>
         public bool Composition;
 
@@ -234,6 +243,13 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>Every category of the catalog (PLAN-0008 4.7).</summary>
         public static global::Uninarok.RoImport.Editor.Catalog.RoCatalogReport CatalogAll(RoImportOptions options = null) =>
             Catalog((Uninarok.Catalog.SpriteCatalogCategory[])Enum.GetValues(typeof(Uninarok.Catalog.SpriteCatalogCategory)), options);
+
+        /// <summary>
+        /// Imports the skill data (PLAN-0014 4.6; SPEC-0014 FR-1, FR-8): decodes the client files, builds the six assets and writes the
+        /// ones that changed. Expected problems are one warning each; the listing is one log entry. Editor, main thread.
+        /// </summary>
+        public static global::Uninarok.RoImport.Editor.Skills.RoSkillDataImportResult SkillData(RoImportOptions options = null) =>
+            global::Uninarok.RoImport.Editor.Skills.RoSkillDataImporter.Run(options);
 
         /// <summary>Runs a batch (plan 4.10): continues past failures and returns the report, whose summary lists them.</summary>
         public static RoReport Run(IEnumerable<RoJob> jobs, RoImportOptions options = null) => RoBatch.Run(jobs, options);
