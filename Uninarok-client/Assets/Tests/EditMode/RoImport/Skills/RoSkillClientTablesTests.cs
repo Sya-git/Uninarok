@@ -296,6 +296,20 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void The_Skill_Info_List_May_Name_Jobs_Through_JOBID()
+        {
+            AddSkillId();
+            Add(Info + "jobinheritlist.lub", "JOBID = { JT_NOVICE = 0 }\nJOB_INHERIT_LIST = { }");
+            Add(Info + "skillinfolist.lub",
+                "SKILL_INFO_LIST = { [SKID.NV_BASIC] = { SkillName = \"Basic\", MaxLv = 9, Job = { JOBID.JT_NOVICE, JOBID.JT_NOT_LISTED } } }");
+
+            var t = Load(out var log);
+
+            Assert.AreEqual(9, t.Info[1].MaxLv);
+            Assert.IsFalse(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|")), string.Join("; ", log.UndecodableEntries));
+        }
+
+        [Test]
         public void A_Lua_Construct_The_Reader_Rejects_Lists_The_File_And_Does_Not_Stop_The_Others()
         {
             AddSkillId();

@@ -233,7 +233,8 @@ namespace Uninarok.RoImport.Core.Skills
         {
             string lua = Guarded(() => ReadLua(data, InfoFolder, file, RoLubEncoding.Cp1252, log), file, log);
             if (lua == null) return;
-            var chunk = Parse(lua, file, Imports(("SKID", NumberTable(Skid.Ids))), log);
+            // The base list names jobs (JOBID.JT_*) in a field the importer does not read; a JOBID import keeps the file decodable.
+            var chunk = Parse(lua, file, Imports(("SKID", NumberTable(Skid.Ids)), ("JOBID", NumberTable(JobIds))), log);
             if (chunk == null) return;
             if (!chunk.TryGetTable(global, out var list))
             {
