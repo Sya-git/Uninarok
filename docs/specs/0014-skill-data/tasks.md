@@ -38,7 +38,7 @@
 
 ## Fase 2: Decodificação dos arquivos do client, do CSV de mensagens e do db do servidor
 
-- [ ] **T2.1** [core] Testes primeiro para a tabela de mensagens: `RoMsgStringTableTests` sobre texto CSV sintético (células base64; colunas 2 → EnUs, 7 → PtBr, 9 → EsEs, 1 → Ko; só chaves que começam com `MSI_USESKILL_FAIL` ou `MSI_SKILL_FAIL` mantidas; células vazias; uma célula base64 ruim listada com chave e coluna); `[Ignore("pending T2.2")]`; stubs `RoMsgStringTable`, `RoMessageRow`, `RoSkillDecodeLog`. (FR-6, FR-1)
+- [x] **T2.1** [core] Testes primeiro para a tabela de mensagens: `RoMsgStringTableTests` sobre texto CSV sintético (células base64; colunas 2 → EnUs, 7 → PtBr, 9 → EsEs, 1 → Ko; só chaves que começam com `MSI_USESKILL_FAIL` ou `MSI_SKILL_FAIL` mantidas; células vazias; uma célula base64 ruim listada com chave e coluna); `[Ignore("pending T2.2")]`; stubs `RoMsgStringTable`, `RoMessageRow`, `RoSkillDecodeLog`. (FR-6, FR-1)
   *Done when:* o projeto compila; os testes aparecem como ignorados.
 
 - [ ] **T2.2** [core] Implementar `RoSkillDecodeLog` (`Decoded`, `Missing`, `Undecodable`; um `LogWarning` cada quando impresso) e `RoMsgStringTable.TryRead` (ler `Assets/Editor/GRF Resources~/data/msgstringtable_ml.csv` com `System.IO` como UTF-8, dividir em `,`, `Convert.FromBase64String` e depois UTF-8; D8); remover os `[Ignore]` da T2.1. (FR-1, FR-6)
