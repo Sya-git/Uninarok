@@ -1,0 +1,10 @@
+# actor-states/base.csv: ACTOR_STATE (actorstate.lub) to SkillAction (PLAN-0014 4.4, D6).
+# Only the states whose meaning is certain from the state name are mapped; every other state stays unmapped and is listed.
+# Unmapped on purpose: ST_NINJASKILL2 and ST_NINJAREADY (no SkillAction value fits them).
+State,Action,Source,ToCheck,Note
+ST_STAND,Idle,Lead,1,
+ST_ATTACK,Attack,Lead,1,
+ST_ATTACK2,Attack2,Lead,1,
+ST_PICKUP,PickUp,Lead,1,
+ST_SKILL,Skill,Lead,1,
+ST_ATTACKWAIT,Standby,Lead,1,

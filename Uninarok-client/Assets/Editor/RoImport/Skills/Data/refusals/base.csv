@@ -1,0 +1,5 @@
+# refusals/base.csv: the two useskill_fail_cause values whose English text a kept key states clearly (PLAN-0014 4.4).
+# The other 16 causes without a same-name key stay unmapped and are listed.
+Cause,HerculesName,MsiKey,Source,ToCheck,Note
+MONEY,USESKILL_FAIL_MONEY,MSI_SKILL_FAIL_MONEY,Lead,1,
+THIS_WEAPON,USESKILL_FAIL_THIS_WEAPON,MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON,Lead,1,

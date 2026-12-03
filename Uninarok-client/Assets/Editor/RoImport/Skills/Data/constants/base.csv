@@ -1,0 +1,14 @@
+# constants/base.csv: the 12 SkillConstantKey values (PLAN-0014 4.4). Unknown rows are placeholders for the owner to adjust.
+Key,Value,Unit,Source,ToCheck,Note
+BeforeHitLeadMs,200,ms,Lead,1,
+UseHoldMinMs,400,ms,Lead,1,
+AutoCounterStanceMs,1000,ms,Lead,1,
+TargetCursorAction,10,action number in sprite/cursors.act,Lead,1,
+CastBarWidth,60,screen px,Unknown,1,placeholder
+CastBarHeight,6,screen px,Unknown,1,placeholder
+CastBarBorder,1,screen px,Unknown,1,placeholder
+CastBarFill,#40C040FF,colour,Unknown,1,placeholder
+CastBarBack,#202020C0,colour,Unknown,1,placeholder
+CastBarBorderColour,#000000FF,colour,Unknown,1,placeholder
+CastBarOverHead,16,screen px above the top of the head,Unknown,1,placeholder
+SkillNameSeconds,3,s,Unknown,1,placeholder
