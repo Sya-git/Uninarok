@@ -1,0 +1,16 @@
+# effects/thief.csv: effect ids introduced by the thief batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches: none (no id of this batch is in another effects/ file).
+# Not authored (no STR asset: only 2D/3D/primitive/function parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 18 20 21 120 121 122 123 132 171 227 274 275 276 308 310 361 409 493 495 496 501 600 602 604.
+# Of those, 310 495 602 have no entry in the effect table at all (they are commented out there). 120 227 275 493 496 are a sound alone (no Kind); 18 20 21 121 171 276 308 361 409 600 are 3D parts (409 and 18 and 361 with a sound); 274 is a 2D part with a sound; 122 and 501 are function parts; 123 is a sound plus a trail of horn quads and 132 is horn quads; 604 is an SPR (sprite) part: the asset key form for a sprite part is not defined in the plan, so it is not authored.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+124,,0,Str,texture/effect/venomdust.str,effect/assasin_poisonreact.wav,,,,,,0,,,,Lead,1,
+126,,0,Str,texture/effect/poisonreact_1st.str,effect/assasin_poisonreact.wav,,,,,,1,,,,Lead,1,
+127,,0,Str,texture/effect/poisonreact.str,effect/assasin_poisonreact.wav,,,,,,1,,,,Lead,1,
+129,,0,Str,texture/effect/venomsplasher.str,effect/assasin_venomsplasher.wav,,,,,,1,,,,Lead,1,
+143,,0,Str,texture/effect/sonicblow.str,,,,,,,1,,,,Lead,1,
+268,,0,Str,texture/effect/steal_coin.str,,,,,,,1,,,,Lead,1,
+269,,0,Str,texture/effect/strip_weapon.str,effect/t_벽튕김.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+270,,0,Str,texture/effect/strip_shield.str,effect/t_벽튕김.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+271,,0,Str,texture/effect/strip_armor.str,effect/t_벽튕김.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+272,,0,Str,texture/effect/strip_helm.str,effect/t_벽튕김.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+392,,0,Str,texture/effect/sword.str,effect/kyrie_guard.wav,,,,,,1,,,,Lead,1,

@@ -1,0 +1,61 @@
+# skill-effects/thief.csv: the 48 skills of the thief batch (PLAN-0014 4.4, 4.7): Thief 10, Assassin 12, Rogue 17, Assassin Cross 5, Stalker 4 as listed in the Hercules skill_tree.conf (Rogue lists 21; four are authored by earlier batches and left out: SM_SWORD in skill-effects/swordman.csv, AC_VULTURE and AC_DOUBLE and HT_REMOVETRAP in skill-effects/archer.csv). The plan counts 48, the same as the 48 authored here.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; releaseEffectId = Release; beginCastEffectId = Casting; successEffectId = Success.
+# The table plays an effectId given as a list (RG_STEALCOIN) as one row per id. The string-keyed 496_beforecast of ST_PRESERVE has no id, so it gets no row and is named in the Note of its skill.
+# The 12 skills with no SkillType in the Hercules db are passives (listed with `passive` in the Note when the table has no entry): TF_DOUBLE TF_MISS AS_RIGHT AS_LEFT AS_KATAR AS_SONICACCEL RG_SNATCHER RG_TUNNELDRIVE RG_GANGSTER RG_COMPULSION RG_PLAGIARISM ASC_KATAR. Hide flags and name exclusions are in flags/thief.csv. Sounds and assets live in effects/thief.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+TF_DOUBLE,none,,,Lead,1,passive; the table has no entry
+TF_MISS,none,,,Lead,1,passive; the table has no entry
+TF_STEAL,Success,,18,Lead,1,
+TF_HIDING,none,,,Lead,1,the table lists it with an empty entry (handled by the hiding state)
+TF_POISON,Hit,,20,Lead,1,
+TF_DETOXIFY,Target,,21,Lead,1,
+TF_SPRINKLESAND,Target,,310,Lead,1,the effect id has no entry in the table (commented out there)
+TF_BACKSLIDING,none,,,Lead,1,the table lists it with an empty entry
+TF_PICKSTONE,none,,,Lead,1,the table only hides the cast aura (flags/thief.csv)
+TF_THROWSTONE,BeforeHit,,308,Lead,1,
+AS_RIGHT,none,,,Lead,1,passive; the table has no entry
+AS_LEFT,none,,,Lead,1,passive; the table has no entry
+AS_KATAR,none,,,Lead,1,passive; the table has no entry
+AS_CLOAKING,Target,,120,Lead,1,
+AS_SONICBLOW,Caster,,121,Lead,1,
+AS_SONICBLOW,Target,,143,Lead,1,
+AS_SONICBLOW,Hit,,122,Lead,1,the table spins the target at each hit in a function part
+AS_GRIMTOOTH,Release,,123,Lead,1,
+AS_GRIMTOOTH,Hit,,132,Lead,1,
+AS_ENCHANTPOISON,Target,,20,Lead,1,
+AS_POISONREACT,Target,,126,Lead,1,
+AS_POISONREACT,Hit,,127,Lead,1,
+AS_VENOMDUST,Target,,124,Lead,1,
+AS_VENOMDUST,Ground,,171,Lead,1,
+AS_SPLASHER,Target,,129,Lead,1,
+AS_SONICACCEL,none,,,Lead,1,passive; the table has no entry
+AS_VENOMKNIFE,BeforeHit,,600,Lead,1,
+RG_SNATCHER,none,,,Lead,1,passive; the table has no entry
+RG_STEALCOIN,Success,,268,Lead,1,
+RG_STEALCOIN,Success,,274,Lead,1,
+RG_BACKSTAP,Hit,,275,Lead,1,
+RG_TUNNELDRIVE,none,,,Lead,1,passive; the table has no entry
+RG_RAID,Caster,,276,Lead,1,
+RG_STRIPWEAPON,Success,,269,Lead,1,
+RG_STRIPSHIELD,Success,,270,Lead,1,
+RG_STRIPARMOR,Success,,271,Lead,1,
+RG_STRIPHELM,Success,,272,Lead,1,
+RG_INTIMIDATE,Target,,227,Lead,1,
+RG_GRAFFITI,none,,,Lead,1,the table lists it with an empty entry
+RG_FLAGGRAFFITI,none,,,Lead,1,the table lists it with an empty entry
+RG_CLEANER,none,,,Lead,1,the table lists it with an empty entry
+RG_GANGSTER,none,,,Lead,1,passive; the table has no entry
+RG_COMPULSION,none,,,Lead,1,passive; the table has no entry
+RG_PLAGIARISM,none,,,Lead,1,passive; the table has no entry
+RG_CLOSECONFINE,Target,,602,Lead,1,the effect id has no entry in the table (commented out there)
+RG_CLOSECONFINE,Ground,,604,Lead,1,
+ASC_KATAR,none,,,Lead,1,passive; the table has no entry
+ASC_EDP,Target,,493,Lead,1,
+ASC_BREAKER,BeforeHit,,361,Lead,1,
+ASC_METEORASSAULT,Caster,,409,Lead,1,
+ASC_CDP,none,,,Lead,1,the table lists it with an empty entry
+ST_CHASEWALK,Casting,,501,Lead,1,
+ST_REJECTSWORD,Target,,392,Lead,1,
+ST_PRESERVE,Target,,496,Lead,1,the table also names the string-keyed 496_beforecast as the cast effect (no id)
+ST_FULLSTRIP,Success,,495,Lead,1,the effect id has no entry in the table (commented out there)

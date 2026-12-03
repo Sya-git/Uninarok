@@ -1,0 +1,17 @@
+# motions/thief.csv: thief-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): AS_SONICBLOW RG_BACKSTAP RG_RAID RG_INTIMIDATE ASC_METEORASSAULT. ATTACK1 (throw, no visible weapon): TF_SPRINKLESAND TF_THROWSTONE AS_VENOMKNIFE. ATTACK2 (normal attack without a visible weapon): TF_POISON. ATTACK3 (specific attack motion): ASC_BREAKER. PICKUP: TF_PICKSTONE. IDLE (held stance): ST_CHASEWALK. NONE (the table prevents the default skill action): TF_BACKSLIDING.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+TF_POISON,player,,,Attack2,,,,Lead,1,
+TF_SPRINKLESAND,player,,,Attack1,,,,Lead,1,throw
+TF_THROWSTONE,player,,,Attack1,,,,Lead,1,throw
+TF_PICKSTONE,player,,,PickUp,,,,Lead,1,
+TF_BACKSLIDING,player,,,None,,,,Lead,1,the table prevents the default skill action
+AS_SONICBLOW,player,,,Attack,,,,Lead,1,the table plays ATTACK eight times in a row (the last seven at speed 30) then READYFIGHT; the repeat and speed are not expressible here
+AS_VENOMKNIFE,player,,,Attack1,,,,Lead,1,throw
+RG_BACKSTAP,player,,,Attack,,,,Lead,1,
+RG_RAID,player,,,Attack,,,,Lead,1,
+RG_INTIMIDATE,player,,,Attack,,,,Lead,1,
+ASC_BREAKER,player,,,Attack3,,,,Lead,1,
+ASC_METEORASSAULT,player,,,Attack,,,,Lead,1,
+ST_CHASEWALK,player,,,Idle,,,,Lead,1,the table plays IDLE
