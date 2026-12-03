@@ -13,6 +13,8 @@ namespace Uninarok.RoImport.Core.Formats
         Utf8,
         /// <summary>The <c>data/luafiles514</c> tables and <c>monster_size_effect_new.lub</c>.</summary>
         Cp949,
+        /// <summary>As listas de info de skills (<c>skillinfolist*.lub</c>).</summary>
+        Cp1252,
     }
 
     /// <summary>
@@ -33,9 +35,9 @@ namespace Uninarok.RoImport.Core.Formats
             Encoding text;
             try
             {
-                // Unity's Mono provides code page 949 itself (EncodingService.Korean); CodePagesEncodingProvider is not in
-                // Unity's API profile (T2.3 note in PLAN-0008 4.1).
-                text = encoding == RoLubEncoding.Utf8 ? Encoding.UTF8 : Encoding.GetEncoding(949);
+                // Unity's Mono provides code pages 949 and 1252 itself (EncodingService.Korean); CodePagesEncodingProvider is
+                // not in Unity's API profile (T2.3 note in PLAN-0008 4.1).
+                text = encoding == RoLubEncoding.Utf8 ? Encoding.UTF8 : Encoding.GetEncoding(CodePage(encoding));
             }
             catch (Exception e)
             {
@@ -78,7 +80,7 @@ namespace Uninarok.RoImport.Core.Formats
             {
                 var strict = encoding == RoLubEncoding.Utf8
                     ? new UTF8Encoding(false, true)
-                    : Encoding.GetEncoding(949, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+                    : Encoding.GetEncoding(CodePage(encoding), EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
                 decoded = strict.GetString(bytes);
             }
             catch (Exception e)
@@ -96,6 +98,8 @@ namespace Uninarok.RoImport.Core.Formats
             reason = null;
             return true;
         }
+
+        static int CodePage(RoLubEncoding e) => e == RoLubEncoding.Cp1252 ? 1252 : 949;
 
         static bool Fail(string message, out string reason)
         {

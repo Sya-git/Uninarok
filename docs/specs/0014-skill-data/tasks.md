@@ -22,7 +22,7 @@
 - [x] **T0.2** [quick] Adicionar `Uninarok.SkillData` e `Uninarok.Audio` às referências de `Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor` e seu assembly de testes (plano §3); adicionar `SkillDbPath` (padrão `../Hercules-2026.09/db/re/skill_db.conf`) a `RoImportSettings` e uma sobrescrita a `RoImportOptions` (plano §7). (FR-2, FR-9)
   *Done when:* o projeto compila; um teste EditMode lê o `SkillDbPath` padrão de `RoImportSettings`.
 
-- [ ] **T0.3** [quick] Adicionar `Cp1252` a `RoLubEncoding` (`Encoding.GetEncoding(1252)`; chamadores existentes inalterados) e o caso de `RoLubEncodingTests`: o byte 0xE1 lê como "á" sob `Cp1252`. (FR-1)
+- [x] **T0.3** [quick] Adicionar `Cp1252` a `RoLubEncoding` (`Encoding.GetEncoding(1252)`; chamadores existentes inalterados) e o caso de `RoLubEncodingTests`: o byte 0xE1 lê como "á" sob `Cp1252`. (FR-1)
   *Done when:* o caso passa e os testes existentes de `RoLubEncoding` continuam passando.
 
 ## Fase 1: Dados de runtime e a fachada de consulta

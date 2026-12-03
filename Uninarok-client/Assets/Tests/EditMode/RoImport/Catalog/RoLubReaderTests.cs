@@ -45,6 +45,14 @@ namespace Uninarok.RoImport.Tests.Catalog
         }
 
         [Test]
+        public void Cp1252ReadsByte0xE1AsAAcute()
+        {
+            byte[] bytes = Encoding.ASCII.GetBytes("x = \"").Concat(new byte[] { 0xE1 }).Concat(Encoding.ASCII.GetBytes("\"\n")).ToArray();
+            string lua = Read(bytes, RoLubEncoding.Cp1252);
+            Assert.That(lua, Does.Contain("á"));
+        }
+
+        [Test]
         public void ReadsPlainTextInUtf8()
         {
             Assert.That(Read(Encoding.UTF8.GetBytes("T = { \"천사날개\" }\n"), RoLubEncoding.Utf8), Does.Contain("천사날개"));
