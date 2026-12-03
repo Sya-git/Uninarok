@@ -1,6 +1,6 @@
 # PLAN-0014: Dados de skills
 
-| Implements | [spec.md](spec.md) (SPEC-0014; plano escrito antes da aprovação a pedido do dono, 2026-12-02) | Status | Implementing | Audience | Arquitetos, devs sêniores, IA |
+| Implements | [spec.md](spec.md) (SPEC-0014; plano escrito antes da aprovação a pedido do dono, 2026-12-02) | Status | Implemented | Audience | Arquitetos, devs sêniores, IA |
 |---|---|---|---|---|---|
 
 > Este arquivo define o **como**. `FR-n` refere-se ao `spec.md`. Fatos e seu status: [original-client-skill-data.md](original-client-skill-data.md) (normativo para os fatos; um fato que este plano muda é corrigido lá no mesmo commit). Reaproveitados: fonte, writer, relatório e menu da família de importadores do [PLAN-0002](../0002-ro-import-foundation/plan.md) (§4.2, §4.7, §4.9, §4.11); leitura de lub (`RoLubReader`, `RoLuaReader`, `RoLuaTables`, `RoSkillTable`) e o padrão de subconjunto libconfig (`RoItemDb`) do [PLAN-0008](../0008-sprite-catalog/plan.md) §4.1, §4.2, D21; chaves de efeito (`EffectPath`, `EffectCatalogIndex`, entradas autoradas) do [PLAN-0012](../0012-effects/plan.md) §4.4, §4.7; o catálogo de cues (`SoundCatalog`, `SoundKey.Comparer`, `ISoundLookup`, `SoundCatalogEditor.Load`) e o centro falso do [PLAN-0013](../0013-audio/plan.md) §4.2, §4.11.

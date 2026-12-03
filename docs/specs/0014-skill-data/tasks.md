@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Escrito a pedido explícito do dono (2026-12-02) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar spec, plan e este arquivo.
@@ -146,7 +146,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T8.1** [core] Adicionar `SkillDataReferenceTests` e `RoSkillDbReferenceTests` (NeedsData, os valores de aceitação da spec §4 e do plano §6): nomes de Bash em cada idioma e guild limpa; Emergency Call guild ligada; Exceed Break `FreeCastReduced` (Server); Hiding esconder nome; a tabela de jobs tem os jobs do plano §1 com seus pais (Knight → Swordman, Star Gladiator → Taekwon) e a lista do Knight contém Bowling Bash; motions de Bash, Fire Bolt (jogador, doram, monstro), Body Relocation, Raging Trifecta Blow e de uma skill mais nova; `EF_BASH` = 16; as partes do id 321 todas têm assets; dois ids que compartilham um STR; Magnum Break (caster 17, golpes 49 e 17) e Storm Gust (chão 89, golpe 51); a recusa de SP "Not Enough SP" em cada idioma; constantes todas com fonte; 0 faltando entre as 113 `NPC_*` e os jobs cobertos; uma skill de terceira classe responde `Missing`; `GD_EMERGENCYCALL` é guild e `SM_BASH` não; as causas do CSV de recusas iguais aos nomes e números de `clif.h`. (FR-1 a FR-7)
   *Done when:* todos passam contra os dados commitados.
 
-- [ ] **T8.2** [quick] Rodar toda a suíte EditMode incluindo os testes NeedsData e `Print Skill Data Listing`; verificar em `Logs/Editor.log` novos avisos e erros dos assemblies de skills. (FR-8, FR-9)
+- [x] **T8.2** [quick] Rodar toda a suíte EditMode incluindo os testes NeedsData e `Print Skill Data Listing`; verificar em `Logs/Editor.log` novos avisos e erros dos assemblies de skills. (FR-8, FR-9) *(Executada pelo dono em partes: o EditMode inteiro e o filtro `Skill`; as 4 falhas restantes são de outras specs, ver o BACKLOG.)*
   *Done when:* todo teste passa, a listagem mostra 0 linhas faltando para as 113 `NPC_*` e os jobs cobertos, e o log não mostra novo aviso dos assemblies de skills (contagens coladas no corpo do commit).
 
 ---
