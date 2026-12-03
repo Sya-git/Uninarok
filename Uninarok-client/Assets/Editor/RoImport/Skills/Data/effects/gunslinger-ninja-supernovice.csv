@@ -1,0 +1,13 @@
+# effects/gunslinger-ninja-supernovice.csv: effect ids introduced by the Gunslinger and Ninja batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches: none (no id of this batch is in another effects/ file).
+# Not authored (no STR asset: only 2D/3D/primitive/function parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 456 584 613 614 615 616 617 620 621 625 626 627 628 630 631 632 633 634 637 643 644 645 647 648.
+# Of those, 617 620 625 626 have no entry in the effect table at all (they are commented out there). 456 621 627 are a sound alone (no Kind); 613 614 615 616 are a 3D part with a sound; 628 is a sound plus cylinder parts. 584 630 631 632 633 634 637 643 644 645 647 648 are SPR (sprite) parts (some with a sound): the asset key form for a sprite part is not defined in the plan, so they are not authored.
+# The string-keyed gunslinger_coin (a sound) ef_gs_increasing (STR parts) and ef_gs_increasing_cast (STR parts) have no numeric id: the effect-id column of skill-effects/ takes a number, so they are not authored.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+618,,0,Str,texture/effect/firehit1.str,effect/ef_firearrow1.wav,,,,,,1,,,,Lead,1,the table picks firehit1 to firehit3 and ef_firearrow1 to ef_firearrow3 at random per play
+619,,0,Str,texture/effect/freeze1.str,effect/ef_icearrow1.wav,,,,,,1,,,,Lead,1,the table picks freeze1 to freeze3 and ef_icearrow1 to ef_icearrow3 at random per play
+622,,0,Str,texture/effect/setsudan.str,effect/ef_thunderstorm.wav,,,,,,1,,,,Lead,1,
+635,,0,Str,texture/effect/fire dragon.str,effect/폭염룡.wav,,,,,,0,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+636,,0,Str,texture/effect/icy.str,effect/빙정락.wav,,,,,,0,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+646,,0,Str,texture/effect/트랙킹.str,,,,,,,1,,,,Lead,1,Korean STR name (decoded from the CP949 bytes in the table)
+649,,0,Str,texture/effect/불스아이.str,,,,,,,1,,,,Lead,1,Korean STR name (decoded from the CP949 bytes in the table)

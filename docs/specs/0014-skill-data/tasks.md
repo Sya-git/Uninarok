@@ -132,7 +132,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T7.11** [core] Autorar o lote `taekwon` (62 skills: Taekwon, Star Gladiator, Soul Linker), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para esses jobs.
 
-- [ ] **T7.12** [core] Autorar o lote `gunslinger-ninja-supernovice` (45 skills novas: Gunslinger 22, Ninja 23; e a lista do Super Novice, 49 skills, em maioria skills de primeira classe já cobertas; uma task para as três linhas separadas), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
+- [x] **T7.12** [core] Autorar o lote `gunslinger-ninja-supernovice` (45 skills novas: Gunslinger 22, Ninja 23; e a lista do Super Novice, 49 skills, em maioria skills de primeira classe já cobertas; uma task para as três linhas separadas), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para `JT_GUNSLINGER`, `JT_NINJA` e `JT_SUPERNOVICE`.
 
 - [ ] **T7.13** [core] Autorar o lote `npc`, primeira metade: as primeiras 57 das 113 skills `NPC_*` do db do servidor, na ordem do db; linhas skill-efeito ou `none` para cada uma, flags de esconder, ids de efeito introduzidos. (FR-2, FR-3, FR-4, FR-5, FR-8)

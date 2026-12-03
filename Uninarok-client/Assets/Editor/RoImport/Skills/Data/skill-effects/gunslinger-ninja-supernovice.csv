@@ -1,0 +1,53 @@
+# skill-effects/gunslinger-ninja-supernovice.csv: the 45 skills of the Gunslinger and Ninja lines (PLAN-0014 4.4, 4.7): Gunslinger 22 and Ninja 23 as listed in the Hercules skill_tree.conf (the plan counts 45: the same). No skill of this batch is authored by an earlier batch.
+# Super Novice: the Hercules skill_tree.conf lists 50 skills for Super_Novice (the plan counts 49; the extra one is ALL_BUYING_STORE, which an earlier batch authored). All 50 are first-class skills already authored in the novice, swordman, mage, acolyte, merchant, archer and thief batches (checked against every skill-effects/ file), so this batch adds no Super Novice row and JT_SUPERNOVICE has no missing skill.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit.
+# The table also names a few effects by a string key instead of a number (gunslinger_coin, ef_gs_increasing, ef_gs_increasing_cast): they have no id, so they get no row and are named in the Note of their skill.
+# The 5 skills with no SkillType in the Hercules db are passives (listed with `passive` in the Note): GS_SINGLEACTION GS_SNAKEEYE GS_CHAINACTION NJ_TOBIDOUGU NJ_NINPOU. No skill of this batch has a hide flag or a name-display exclusion in the table, so there is no flags/ file. Sounds and assets live in effects/gunslinger-ninja-supernovice.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+GS_GLITTERING,none,,,Lead,1,the table names only the string-keyed target effect gunslinger_coin (a sound; no id) so it gets no row
+GS_FLING,none,,,Lead,1,the table lists it with an empty entry
+GS_TRIPLEACTION,Target,,648,Lead,1,
+GS_BULLSEYE,Target,,649,Lead,1,
+GS_MADNESSCANCEL,Target,,625,Lead,1,the roBrowserLegacy effect table has no entry for 625 (commented out there)
+GS_ADJUSTMENT,Target,,626,Lead,1,the roBrowserLegacy effect table has no entry for 626 (commented out there)
+GS_INCREASING,Target,,456,Lead,1,the table plays the id 456 (a sound alone) and the string-keyed ef_gs_increasing (STR parts; no id) on the target; it also plays the string-keyed ef_gs_increasing_cast (two STR parts; no id) on the caster; the string keys get no row
+GS_MAGICALBULLET,Target,,644,Lead,1,
+GS_CRACKER,none,,,Lead,1,the table lists it with an empty entry; a comment names the sound effect/cracker.wav
+GS_SINGLEACTION,none,,,Lead,1,passive; the table has no entry
+GS_SNAKEEYE,none,,,Lead,1,passive; the table has no entry
+GS_CHAINACTION,none,,,Lead,1,passive; the table has no entry
+GS_TRACKING,Target,,646,Lead,1,
+GS_TRACKING,Hit,,647,Lead,1,
+GS_DISARM,Target,,627,Lead,1,
+GS_PIERCINGSHOT,none,,,Lead,1,the table lists it with an empty entry
+GS_RAPIDSHOWER,Target,,643,Lead,1,
+GS_DESPERADO,Target,,637,Lead,1,
+GS_GATLINGFEVER,Target,,626,Lead,1,the table reuses the Adjustment entry; the roBrowserLegacy effect table has no entry for 626 (commented out there)
+GS_DUST,Target,,628,Lead,1,
+GS_FULLBUSTER,Target,,584,Lead,1,
+GS_SPREADATTACK,Target,,645,Lead,1,
+GS_GROUNDDRIFT,none,,,Lead,1,the table lists it with an empty entry
+NJ_TOBIDOUGU,none,,,Lead,1,passive; the table has no entry
+NJ_SYURIKEN,BeforeHit,,613,Lead,1,
+NJ_KUNAI,BeforeHit,,614,Lead,1,
+NJ_HUUMA,BeforeHit,,615,Lead,1,
+NJ_ZENYNAGE,BeforeHit,,616,Lead,1,
+NJ_TATAMIGAESHI,Ground,,631,Lead,1,
+NJ_KASUMIKIRI,Target,,632,Lead,1,
+NJ_SHADOWJUMP,none,,,Lead,1,the table lists it with an empty entry; the client code moves the caster to the target cell on use (fast move; see motions/)
+NJ_KIRIKAGE,Target,,630,Lead,1,
+NJ_UTSUSEMI,none,,,Lead,1,the table lists it with an empty entry
+NJ_BUNSINJYUTSU,Target,,617,Lead,1,the roBrowserLegacy effect table has no entry for 617 (commented out there)
+NJ_NINPOU,none,,,Lead,1,passive; the table has no entry
+NJ_KOUENKA,Target,,618,Lead,1,
+NJ_KAENSIN,Ground,,634,Lead,1,
+NJ_BAKUENRYU,Target,,635,Lead,1,
+NJ_HYOUSENSOU,Target,,619,Lead,1,
+NJ_SUITON,Ground,,620,Lead,1,the roBrowserLegacy effect table has no entry for 620 (commented out there)
+NJ_HYOUSYOURAKU,Target,,636,Lead,1,
+NJ_HUUJIN,Target,,621,Lead,1,
+NJ_RAIGEKISAI,Target,,622,Lead,1,
+NJ_KAMAITACHI,none,,,Lead,1,the table lists it with an empty entry
+NJ_NEN,none,,,Lead,1,the table lists it with an empty entry
+NJ_ISSEN,Target,,633,Lead,1,
