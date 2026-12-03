@@ -1,0 +1,369 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Uninarok.RoImport.Core.Skills;
+using Uninarok.SkillData;
+
+namespace Uninarok.RoImport.Tests
+{
+    /// <summary>
+    /// PLAN-0014 6 (FR-1 to FR-7): the acceptance values of SPEC-0014 section 4 and of plan 6, read back through
+    /// <see cref="SkillDatabase"/> over the committed data (the real client files, the Hercules db and the authored CSVs).
+    /// The expected values come from the spec and the plan, not from our CSVs. NeedsData: ignored when the data folder is absent.
+    /// A value the committed data does not hold fails here with the actual value; it is never adjusted to match.
+    /// </summary>
+    [Category("NeedsData")]
+    public class SkillDataReferenceTests
+    {
+        const string PendingEffects = "T7.3 pending: needs the SPEC-0012 authored effect entries";
+
+        SkillDataReferenceData _ref;
+        SkillDatabase Db => _ref.Db;
+
+        [OneTimeSetUp]
+        public void Build() => _ref = SkillDataReferenceData.Create();
+
+        [OneTimeTearDown]
+        public void Release() => _ref?.Dispose();
+
+        // ---- FR-2: the catalog and the job table ----
+
+        [Test]
+        public void Fr2_Bash_HasADisplayNameInEveryPresentLanguage()
+        {
+            int bash = _ref.SkillId("SM_BASH");
+            Assert.AreEqual(5, bash, "Bash is skill id 5");
+            Assert.AreEqual("Bash", Db.DisplayName(bash), "the default display name is en-US");
+            Assert.AreEqual("Bash", Db.DisplayName(bash, SkillLanguage.EnUs));
+            Assert.That(Db.DisplayName(bash, SkillLanguage.PtBr), Is.Not.Empty, "pt-BR name");
+            Assert.That(Db.DisplayName(bash, SkillLanguage.EsEs), Is.Not.Empty, "es-ES name");
+            SkillRecord skill = _ref.Skill("SM_BASH");
+            Assert.That(skill.Names[(int)SkillLanguage.EnUs], Is.EqualTo("Bash"));
+            Assert.That(skill.Names[(int)SkillLanguage.PtBr], Is.Not.Empty);
+            Assert.That(skill.Names[(int)SkillLanguage.EsEs], Is.Not.Empty);
+        }
+
+        [Test]
+        public void Fr2_Bash_GuildFlagClear_EmergencyCall_GuildFlagSet()
+        {
+            Assert.IsFalse(_ref.Skill("SM_BASH").Flags.HasFlag(SkillFlags.Guild), "Bash is not a guild skill");
+            Assert.IsTrue(_ref.Skill("GD_EMERGENCYCALL").Flags.HasFlag(SkillFlags.Guild), "Emergency Call is a guild skill");
+        }
+
+        [Test]
+        public void Fr2_ExceedBreak_IsFreeCastReduced_FromAServerRow()
+        {
+            SkillFlags flags = _ref.Skill("LG_EXEEDBREAK").Flags;
+            Assert.IsTrue(flags.HasFlag(SkillFlags.FreeCastReduced), "Exceed Break has FreeCastReduced");
+            Assert.IsFalse(flags.HasFlag(SkillFlags.FreeCastNormal), "and not FreeCastNormal");
+
+            RoSkillFlagRow row = _ref.Authored.Flags.FirstOrDefault(r => r.Skill.Text == "LG_EXEEDBREAK");
+            Assert.IsNotNull(row, "the authored flag row of Exceed Break");
+            Assert.AreEqual(DataSource.Server, row.Source, "its source is Server");
+        }
+
+        [Test]
+        public void Fr2_Hiding_HidesTheName()
+        {
+            Assert.IsTrue(_ref.Skill("TF_HIDING").Flags.HasFlag(SkillFlags.HideName), "Hiding hides the caster's skill name");
+        }
+
+        [Test]
+        public void Fr2_JobTable_HasThePlanJobsWithTheirParents()
+        {
+            // Parents of plan 1 (JOB_INHERIT_LIST): Dancer <- Archer; Taekwon, Gunslinger, Ninja, Super Novice <- Novice;
+            // Star Gladiator and Soul Linker <- Taekwon; Knight <- Swordman.
+            var parents = new Dictionary<string, string>
+            {
+                { "JT_KNIGHT", "JT_SWORDMAN" },
+                { "JT_DANCER", "JT_ARCHER" },
+                { "JT_TAEKWON", "JT_NOVICE" },
+                { "JT_STAR", "JT_TAEKWON" },
+                { "JT_LINKER", "JT_TAEKWON" },
+                { "JT_GUNSLINGER", "JT_NOVICE" },
+                { "JT_NINJA", "JT_NOVICE" },
+                { "JT_SUPERNOVICE", "JT_NOVICE" },
+            };
+            foreach (var pair in parents)
+            {
+                JobRecord job = _ref.Job(pair.Key);
+                Assert.IsTrue(Db.TryGetJob(job.Job, out JobRecord viaFacade), pair.Key + " is not reachable through the facade");
+                Assert.AreEqual(_ref.Job(pair.Value).Job, viaFacade.Parent, pair.Key + " parent");
+            }
+            Assert.AreEqual(-1, _ref.Job("JT_NOVICE").Parent, "Novice has no parent");
+        }
+
+        [Test]
+        public void Fr2_JobTable_HasEveryCoveredJob_AndTheKnightListHasBowlingBash()
+        {
+            JobRecord knight = _ref.Job("JT_KNIGHT");
+            Assert.IsTrue(knight.Covered, "Knight is a covered job");
+            Assert.That(Db.SkillsOf(knight).ToArray(), Has.Member(_ref.SkillId("KN_BOWLINGBASH")), "the Knight list holds Bowling Bash");
+            Assert.That(Db.SkillsOf(knight).Count, Is.EqualTo(knight.SkillCount));
+
+            foreach (string name in _ref.Authored.CoveredJobs.Select(r => r.Job))
+                Assert.IsTrue(_ref.Job(name).Covered, name + " is a decoded job and covered");
+        }
+
+        // ---- FR-3: motions ----
+
+        [Test]
+        public void Fr3_Bash_Player_UsesAttack()
+        {
+            SkillMotion motion = Db.Motion(_ref.SkillId("SM_BASH"), CasterKind.Player);
+            Assert.AreEqual(SkillAction.Attack, motion.Use);
+        }
+
+        [Test]
+        public void Fr3_FireBolt_Player_CastsSkillAndUsesSkill()
+        {
+            SkillMotion motion = Db.Motion(_ref.SkillId("MG_FIREBOLT"), CasterKind.Player);
+            Assert.AreEqual(SkillAction.Skill, motion.Cast, "cast");
+            Assert.AreEqual(SkillAction.Skill, motion.Use, "use");
+        }
+
+        [Test]
+        public void Fr3_FireBolt_Doram_UsesAttack2()
+        {
+            Assert.AreEqual(SkillAction.Attack2, Db.Motion(_ref.SkillId("MG_FIREBOLT"), CasterKind.Doram).Use);
+        }
+
+        [Test]
+        public void Fr3_FireBolt_Monster_HasNoCast_AndItsAttackOnUse()
+        {
+            SkillMotion motion = Db.Motion(_ref.SkillId("MG_FIREBOLT"), CasterKind.Monster);
+            Assert.AreEqual(SkillAction.None, motion.Cast, "no cast pose");
+            Assert.AreEqual(SkillAction.Attack, motion.Use, "its own attack");
+        }
+
+        [Test]
+        public void Fr3_BodyRelocation_UsesIdle_AndIsAFastMove()
+        {
+            SkillMotion motion = Db.Motion(_ref.SkillId("MO_BODYRELOCATION"), CasterKind.Player);
+            Assert.AreEqual(SkillAction.Idle, motion.Use, "use");
+            Assert.IsTrue(motion.FastMove, "fast-move flag");
+        }
+
+        [Test]
+        public void Fr3_RagingTrifectaBlow_UsesAttack_WithItsFrameSlice()
+        {
+            SkillMotion motion = Db.Motion(_ref.SkillId("MO_TRIPLEATTACK"), CasterKind.Player);
+            Assert.AreEqual(SkillAction.Attack, motion.Use, "use");
+            Assert.That(motion.SliceCount, Is.GreaterThan(0), "a slice of frames, not the whole action");
+        }
+
+        [Test]
+        public void Fr3_ANewerSkill_TakesTheMappedActionOfItsClientState()
+        {
+            // KO_JYUMONJIKIRI: beginMotionType = ST_ATTACK2 in skilleffectinfolist.lub (plan 1); ST_ATTACK2 maps to Attack2.
+            SkillMotion motion = Db.Motion(_ref.SkillId("KO_JYUMONJIKIRI"), CasterKind.Player);
+            Assert.AreEqual(SkillAction.Attack2, motion.Use, "use");
+            Assert.AreEqual(MotionOrigin.ClientState, motion.Origin, "origin");
+        }
+
+        // ---- FR-4: effects ----
+
+        [Test]
+        public void Fr4_EfBash_IsId16()
+        {
+            Assert.That(Data.EffectNames.Any(n => n.Name == "EF_BASH" && n.Id == 16), Is.True, "EF_BASH = 16 in the name table");
+            Assert.AreEqual(16, _ref.Client.EffectIds["EF_BASH"], "effectid.lub");
+        }
+
+        [Test]
+        [Ignore(PendingEffects + " (no effects/ row for id 16)")]
+        public void Fr4_EfBash_AndId16_GiveTheSameRow()
+        {
+            Assert.IsTrue(Db.TryGetEffect("EF_BASH", out EffectEntry byName));
+            Assert.IsTrue(Db.TryGetEffect(16, out EffectEntry byId));
+            Assert.AreEqual(byId.Id, byName.Id);
+            Assert.AreEqual(byId.FirstPart, byName.FirstPart);
+        }
+
+        [Test]
+        [Ignore(PendingEffects + " (warp portal id 321: quad and cylinder parts)")]
+        public void Fr4_WarpPortal321_EveryPartHasAnAsset()
+        {
+            Assert.IsTrue(Db.TryGetEffect(321, out EffectEntry entry), "id 321 has a row");
+            Assert.That(entry.PartCount, Is.GreaterThan(0));
+            Assert.That(Data.Report.Problems("effect part paths without an asset"), Is.Empty);
+        }
+
+        [Test]
+        public void Fr4_TwoIds_ThatShareAnStr_ReferenceTheSamePath()
+        {
+            // twohand.str serves 130, 250 and 369 (the Two-Hand Quicken family).
+            Assert.IsTrue(Db.TryGetEffect(130, out EffectEntry a), "id 130");
+            Assert.IsTrue(Db.TryGetEffect(250, out EffectEntry b), "id 250");
+            string pathA = Db.Parts(a).ToArray()[0].Asset, pathB = Db.Parts(b).ToArray()[0].Asset;
+            Assert.AreEqual(pathA, pathB, "the same path");
+            Assert.That(pathA, Does.EndWith(".str"));
+        }
+
+        [Test]
+        public void Fr4_AnUnknownIdOrName_AnswersMissing()
+        {
+            Assert.IsFalse(Db.TryGetEffect(999999, out _), "unknown id");
+            Assert.IsFalse(Db.TryGetEffect("EF_NO_SUCH_EFFECT", out _), "unknown name");
+        }
+
+        // ---- FR-5: skill to effect ----
+
+        [Test]
+        public void Fr5_MagnumBreak_CasterEffectIs17()
+        {
+            var refs = EffectRefs("SM_MAGNUM");
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Caster).Select(r => r.EffectId), Is.EqualTo(new[] { 17 }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_MagnumBreak_HitsAre49And17()
+        {
+            var refs = EffectRefs("SM_MAGNUM");
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EquivalentTo(new[] { 49, 17 }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_StormGust_GroundEffectIs89()
+        {
+            var refs = EffectRefs("WZ_STORMGUST");
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Ground).Select(r => r.EffectId), Is.EqualTo(new[] { 89 }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_StormGust_HitEffectIs51()
+        {
+            var refs = EffectRefs("WZ_STORMGUST");
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EqualTo(new[] { 51 }), Describe(refs));
+        }
+
+        [Test]
+        [Ignore(PendingEffects + " (effect ids 17 and 51 have no effects/ row)")]
+        public void Fr5_MagnumBreakAndStormGust_ResolveToTheirFr4Rows()
+        {
+            foreach (int id in new[] { 17, 49, 89, 51 })
+                Assert.IsTrue(Db.TryGetEffect(id, out _), "effect id " + id + " has an FR-4 row");
+        }
+
+        [Test]
+        public void Fr5_ANewerSkillRow_HoldsTheIdsOfItsEfNames_AndItsWavNames()
+        {
+            // The ids come from effectid.lub through the decoded names of skilleffectinfolist.lub, not from our CSVs.
+            int id = _ref.SkillId("KO_JYUMONJIKIRI");
+            RoSkillEffectInfo info = _ref.Client.EffectList.FirstOrDefault(r => r.SkillId == id);
+            Assert.IsNotNull(info, "KO_JYUMONJIKIRI has a row in skilleffectinfolist.lub");
+
+            Assert.AreEqual(SkillEffectAnswer.Found, Db.GetSkillEffects(id, out SkillEffectRow row));
+            var refs = Db.Refs(row).ToArray();
+            var expected = new List<(SkillEffectRole, int)>();
+            void Add(string[] names, SkillEffectRole role)
+            {
+                foreach (string name in names ?? new string[0])
+                    if (!string.IsNullOrEmpty(name)) expected.Add((role, _ref.Client.EffectIds[name]));
+            }
+            Add(info.Target, SkillEffectRole.Target); Add(info.Caster, SkillEffectRole.Caster); Add(info.ToTarget, SkillEffectRole.ToTarget);
+            Add(info.Ground, SkillEffectRole.Ground); Add(info.Begin, SkillEffectRole.Casting);
+            Assert.That(expected, Is.Not.Empty, "the client row names at least one effect");
+            foreach (var (role, effectId) in expected)
+                Assert.That(refs.Any(r => r.Role == role && r.EffectId == effectId), Is.True, role + " " + effectId + " in " + Describe(refs));
+            Assert.AreEqual(info.WaveFileName ?? "", row.WaveName, "waveFileName");
+            Assert.AreEqual(info.TargetWaveFileName ?? "", row.TargetWaveName, "targetWaveFileName");
+            Assert.AreEqual(info.LaunchZcUseSkill, row.LaunchOnUseSkill, "LaunchZC_USE_SKILL");
+        }
+
+        [Test]
+        public void Fr5_NoNpcSkillAndNoCoveredJobSkill_IsWithoutARowOrNone()
+        {
+            Assert.AreEqual(0, Data.Report.MissingInCovered, "the listing's count of skills without a row or none");
+
+            var wanted = new HashSet<int>();
+            foreach (RoCoveredJobRow covered in _ref.Authored.CoveredJobs)
+                wanted.UnionWith(Db.SkillsOf(_ref.Job(covered.Job)).ToArray());
+            foreach (SkillRecord skill in _ref.Data.Skills)
+                if (skill.IdName != null && skill.IdName.StartsWith("NPC_", System.StringComparison.Ordinal)
+                    && IsServerSkill(skill.IdName)) wanted.Add(skill.Id);
+
+            Assert.That(wanted.Count, Is.GreaterThanOrEqualTo(452 + 100), "covered skills plus the server NPC_ skills");
+            var missing = wanted.Where(s => Db.GetSkillEffects(s, out _) == SkillEffectAnswer.Missing)
+                .Select(s => Db.TryGetSkill(s, out SkillRecord r) ? r.IdName : s.ToString()).ToArray();
+            Assert.That(missing, Is.Empty, missing.Length + " without a row or none: " + string.Join(", ", missing.Take(30)));
+        }
+
+        [Test]
+        public void Fr5_AThirdClassSkill_AnswersMissing()
+        {
+            int skill = _ref.SkillId("RK_SONICWAVE");   // Rune Knight: listed by no covered job
+            foreach (RoCoveredJobRow covered in _ref.Authored.CoveredJobs)
+                Assert.That(Db.SkillsOf(_ref.Job(covered.Job)).ToArray(), Has.No.Member(skill), covered.Job + " lists it");
+
+            Assert.AreEqual(SkillEffectAnswer.Missing, Db.GetSkillEffects(skill, out _));
+        }
+
+        // ---- FR-6: refusals ----
+
+        [Test]
+        public void Fr6_SpInsufficient_ReadsNotEnoughSp_InEnUs_AndHasATextInEveryOtherLanguage()
+        {
+            Assert.IsTrue(Db.TryGetRefusal(1, out SkillMessage message), "cause 1 (USESKILL_FAIL_SP_INSUFFICIENT)");
+            Assert.AreEqual("MSI_USESKILL_FAIL_SP_INSUFFICIENT", message.Key);
+            Assert.AreEqual("Not Enough SP", Db.Text(message, SkillLanguage.EnUs));
+            Assert.AreEqual("Not Enough SP", Db.Text(message), "en-US is the default");
+            Assert.That(message.Texts[(int)SkillLanguage.PtBr], Is.Not.Empty, "pt-BR text");
+            Assert.That(message.Texts[(int)SkillLanguage.EsEs], Is.Not.Empty, "es-ES text");
+        }
+
+        // ---- FR-7: constants ----
+
+        [Test]
+        public void Fr7_EveryConstantKey_IsPresent_WithASource()
+        {
+            var keys = (SkillConstantKey[])System.Enum.GetValues(typeof(SkillConstantKey));
+            foreach (SkillConstantKey key in keys)
+            {
+                SkillConstant constant = Db.Constant(key);
+                Assert.AreEqual(key, constant.Key, key + " is present");
+                Assert.That(System.Enum.IsDefined(typeof(DataSource), constant.Source), Is.True, key + " has a source");
+                if (constant.Source == DataSource.Unknown)
+                    Assert.IsTrue(constant.ToCheck, key + " is a placeholder and stays to check");
+            }
+            Assert.AreEqual(keys.Length, Data.Constants.Length, "no constant is missing or repeated");
+        }
+
+        [Test]
+        public void Fr7_TheClientFacts_AreLeadValues()
+        {
+            Assert.AreEqual(200f, Db.Constant(SkillConstantKey.BeforeHitLeadMs).Number);
+            Assert.AreEqual(400f, Db.Constant(SkillConstantKey.UseHoldMinMs).Number);
+            Assert.AreEqual(1000f, Db.Constant(SkillConstantKey.AutoCounterStanceMs).Number);
+            Assert.AreEqual(10f, Db.Constant(SkillConstantKey.TargetCursorAction).Number);
+            foreach (var key in new[] { SkillConstantKey.BeforeHitLeadMs, SkillConstantKey.UseHoldMinMs,
+                                        SkillConstantKey.AutoCounterStanceMs, SkillConstantKey.TargetCursorAction })
+                Assert.AreEqual(DataSource.Lead, Db.Constant(key).Source, key.ToString());
+        }
+
+        // ---- helpers ----
+
+        RoSkillDataResult Data => _ref.Data;
+
+        SkillEffectRef[] EffectRefs(string idName)
+        {
+            Assert.AreEqual(SkillEffectAnswer.Found, Db.GetSkillEffects(_ref.SkillId(idName), out SkillEffectRow row), idName + " has an effect row");
+            return Db.Refs(row).ToArray();
+        }
+
+        static string Describe(IEnumerable<SkillEffectRef> refs) =>
+            "refs: " + string.Join(", ", refs.Select(r => r.Role + (r.Level != 0 ? "@" + r.Level : "") + "=" + r.EffectId));
+
+        bool IsServerSkill(string name)
+        {
+            // The server db defines these NPC_ skills (plan 1: 113); the db is read once per fixture.
+            if (_server == null)
+            {
+                Assert.IsTrue(RoSkillDb.TryReadFile(_ref.SkillDbPath, out _server, out string reason), reason);
+            }
+            return _server.Skills.Any(s => s.Name == name);
+        }
+
+        RoSkillDb _server;
+    }
+}
