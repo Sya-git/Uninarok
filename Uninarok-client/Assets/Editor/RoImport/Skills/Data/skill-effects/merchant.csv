@@ -1,0 +1,74 @@
+# skill-effects/merchant.csv: the 65 skills of the merchant batch (PLAN-0014 4.4, 4.7): Merchant 12, Blacksmith 24, Alchemist 20, Whitesmith 5, Creator 4 as listed in the Hercules skill_tree.conf (the plan counts 63: Merchant 11 and Creator 3; the Hercules lists also carry ALL_BUYING_STORE and one more Creator skill, so all are authored). No skill of this batch is authored by an earlier batch.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; beginCastEffectId = Casting.
+# The table plays an effectId given as a list (CR_FULLPROTECTION) as one Target row per id. The table also names a few effects by a string key instead of a number (98_beforecast, maximize_power_sounds, ef_greed_sound, ef_bs_adrenaline2): they have no id, so they get no row and are named in the Note of their skill.
+# The 23 skills with no SkillType in the Hercules db are passives (listed with `passive` in the Note when the table has no entry). No skill of this batch has a hide flag or a name-display exclusion in the table. Sounds and assets live in effects/merchant.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+MC_INCCARRY,none,,,Lead,1,passive; the table has no entry
+MC_DISCOUNT,none,,,Lead,1,passive; the table has no entry
+MC_OVERCHARGE,none,,,Lead,1,passive; the table has no entry
+MC_PUSHCART,none,,,Lead,1,passive; the table has no entry
+MC_IDENTIFY,none,,,Lead,1,the table lists it with an empty entry
+MC_VENDING,none,,,Lead,1,the table lists it with an empty entry
+MC_MAMMONITE,Target,,10,Lead,1,
+MC_CARTREVOLUTION,Casting,,170,Lead,1,
+MC_CARTREVOLUTION,Hit,,170,Lead,1,
+MC_CHANGECART,none,,,Lead,1,the table lists it with an empty entry; the table code opens the change-cart window on use
+MC_CARTDECORATE,none,,,Lead,1,the table lists it with an empty entry
+MC_LOUD,Target,,311,Lead,1,
+ALL_BUYING_STORE,none,,,Lead,1,the table lists it with an empty entry
+BS_IRON,none,,,Lead,1,passive; the table has no entry
+BS_STEEL,none,,,Lead,1,passive; the table has no entry
+BS_ENCHANTEDSTONE,none,,,Lead,1,passive; the table has no entry
+BS_ORIDEOCON,none,,,Lead,1,passive; the table has no entry
+BS_DAGGER,none,,,Lead,1,passive; the table has no entry
+BS_SWORD,none,,,Lead,1,passive; the table has no entry
+BS_TWOHANDSWORD,none,,,Lead,1,passive; the table has no entry
+BS_AXE,none,,,Lead,1,passive; the table has no entry
+BS_MACE,none,,,Lead,1,passive; the table has no entry
+BS_KNUCKLE,none,,,Lead,1,passive; the table has no entry
+BS_SPEAR,none,,,Lead,1,passive; the table has no entry
+BS_HILTBINDING,none,,,Lead,1,passive; the table has no entry
+BS_FINDINGORE,none,,,Lead,1,passive; the table has no entry
+BS_WEAPONRESEARCH,none,,,Lead,1,passive; the table has no entry
+BS_REPAIRWEAPON,Target,,101,Lead,1,
+BS_SKINTEMPER,none,,,Lead,1,passive; the table has no entry
+BS_HAMMERFALL,Target,,102,Lead,1,the table also shakes the screen 350 ms in (a function part of the effect)
+BS_ADRENALINE,Target,,98,Lead,1,sound only effect; the table also plays the string-keyed 98_beforecast (a sound) as the begin-cast effect (no id)
+BS_WEAPONPERFECT,Target,,103,Lead,1,
+BS_OVERTHRUST,Target,,128,Lead,1,
+BS_MAXIMIZE,Target,,104,Lead,1,the table also plays the string-keyed maximize_power_sounds (sounds from a function part) as the begin-cast effect (no id)
+BS_UNFAIRLYTRICK,none,,,Lead,1,passive; the table has no entry
+BS_GREED,none,,,Lead,1,the table gives only the string-keyed target effect ef_greed_sound (a sound; no id)
+BS_ADRENALINE2,none,,,Lead,1,the table first copies the Adrenaline Rush entry and then replaces it with only the string-keyed target effect ef_bs_adrenaline2 (an STR named adrenaline; no id)
+AM_AXEMASTERY,none,,,Lead,1,passive; the table has no entry
+AM_LEARNINGPOTION,none,,,Lead,1,passive; the table has no entry
+AM_PHARMACY,none,,,Lead,1,the table lists it with an empty entry
+AM_DEMONSTRATION,Ground,,302,Lead,1,
+AM_ACIDTERROR,BeforeHit,,298,Lead,1,
+AM_POTIONPITCHER,Target,,299,Lead,1,the roBrowserLegacy effect table has no entry for 299
+AM_CANNIBALIZE,none,,,Lead,1,the table lists it with an empty entry
+AM_SPHEREMINE,none,,,Lead,1,the table lists it with an empty entry
+AM_CP_WEAPON,Target,,300,Lead,1,
+AM_CP_SHIELD,Target,,300,Lead,1,
+AM_CP_ARMOR,Target,,300,Lead,1,
+AM_CP_HELM,Target,,300,Lead,1,
+AM_BIOETHICS,none,,,Lead,1,passive; the table has no entry
+AM_CALLHOMUN,none,,,Lead,1,the table lists it with an empty entry
+AM_REST,none,,,Lead,1,the table lists it with an empty entry
+AM_RESURRECTHOMUN,none,,,Lead,1,the table lists it with an empty entry
+AM_BERSERKPITCHER,BeforeHit,,541,Lead,1,the roBrowserLegacy effect table has no entry for 541
+AM_BERSERKPITCHER,Target,,220,Lead,1,
+AM_TWILIGHT1,Target,,497,Lead,1,the roBrowserLegacy effect table has no entry for 497
+AM_TWILIGHT2,Target,,498,Lead,1,the roBrowserLegacy effect table has no entry for 498
+AM_TWILIGHT3,Target,,499,Lead,1,the roBrowserLegacy effect table has no entry for 499
+WS_MELTDOWN,Target,,390,Lead,1,
+WS_CARTBOOST,Target,,391,Lead,1,
+WS_WEAPONREFINE,none,,,Lead,1,the table lists it with an empty entry
+WS_CARTTERMINATION,Target,,518,Lead,1,the roBrowserLegacy effect table has no entry for 518
+WS_OVERTHRUSTMAX,Target,,128,Lead,1,the table reuses the Power-Thrust entry
+CR_SLIMPITCHER,none,,,Lead,1,the table lists it with an empty entry
+CR_FULLPROTECTION,Target,,300,Lead,1,
+CR_FULLPROTECTION,Target,,500,Lead,1,the table plays both ids; the roBrowserLegacy effect table has no entry for 500
+CR_ACIDDEMONSTRATION,Target,,537,Lead,1,the only part of this effect is a screen shake (a function part)
+CR_CULTIVATION,none,,,Lead,1,the table lists it with an empty entry

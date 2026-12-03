@@ -1,0 +1,15 @@
+# effects/merchant.csv: effect ids introduced by the merchant batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches: none (no id of this batch is in another effects/ file).
+# Not authored (no STR asset: only 2D/3D/primitive/function parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 98 128 298 299 300 302 497 498 499 500 518 537 541.
+# Of those, 299 497 498 499 500 518 541 have no entry in the effect table at all (they are commented out there). 98 128 300 are a sound alone (no Kind); 298 is a 3D part; 302 is an SPR (sprite) part: the asset key form for a sprite part is not defined in the plan, so it is not authored; 537 is a screen shake function part.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+10,,0,Str,texture/effect/maemor.str,effect/ef_coin2.wav,,,,,,1,,,,Lead,1,the table also names a reduced variant memor_min (no column for it)
+101,,0,Str,texture/effect/repairweapon.str,,,,,,,1,,,,Lead,1,the table plays the wave black_weapon_repair_a again at 480 ms and 1320 ms in sound-only parts (not authored)
+102,,0,Str,texture/effect/crashearth.str,effect/black_hammerfall.wav,,,,,,0,,,,Lead,1,the table also shakes the screen 350 ms in a function part (not authored)
+103,,0,Str,texture/effect/weaponperfection.str,effect/black_weapon_perfection.wav,,,,,,1,,,,Lead,1,the table also names a reduced variant weaponperfection_min (no column for it)
+104,,0,Str,texture/effect/maximizepower.str,,,,,,,1,,,,Lead,1,the table also names a reduced variant maximize_min (no column for it)
+170,,0,Str,texture/effect/cartrevolution.str,effect/ef_magnumbreak.wav,,,,,,1,,,,Lead,1,
+220,,0,Str,texture/effect/버서크.str,effect/ac_concentration.wav,,,,,,1,,,,Lead,1,Korean STR name (decoded from the CP949 bytes in the table); the table also shakes the screen 200 ms in a function part (not authored)
+311,,0,Str,texture/effect/loud.str,effect/고성방가.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+390,,0,Str,texture/effect/melt.str,,,,,,,1,,,,Lead,1,
+391,,0,Str,texture/effect/cart.str,effect/ef_incagility.wav,,,,,,1,,,,Lead,1,

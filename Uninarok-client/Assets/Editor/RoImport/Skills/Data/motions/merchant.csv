@@ -1,0 +1,13 @@
+# motions/merchant.csv: merchant-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): BS_HAMMERFALL CR_ACIDDEMONSTRATION. ATTACK1 (throw, no visible weapon): AM_DEMONSTRATION AM_ACIDTERROR AM_POTIONPITCHER AM_CANNIBALIZE. ATTACK2 (normal attack without a visible weapon): MC_MAMMONITE MC_CARTREVOLUTION. PICKUP (PickUp): BS_GREED.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+MC_MAMMONITE,player,,,Attack2,,,,Lead,1,
+MC_CARTREVOLUTION,player,,,Attack2,,,,Lead,1,
+BS_HAMMERFALL,player,,,Attack,,,,Lead,1,
+BS_GREED,player,,,PickUp,,,,Lead,1,
+AM_DEMONSTRATION,player,,,Attack1,,,,Lead,1,throw
+AM_ACIDTERROR,player,,,Attack1,,,,Lead,1,throw
+AM_POTIONPITCHER,player,,,Attack1,,,,Lead,1,throw
+AM_CANNIBALIZE,player,,,Attack1,,,,Lead,1,throw
+CR_ACIDDEMONSTRATION,player,,,Attack,,,,Lead,1,
