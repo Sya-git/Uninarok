@@ -1,0 +1,9 @@
+# effects/npc-2.csv: effect ids introduced by the second half of the NPC_* batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches (not repeated): 49 52 89.
+# Not authored (no STR asset): 37 93 94 409 451 (3D parts, some with a sound) 453 (an SPR sprite part: the asset key form for a sprite part is not defined in the plan) 456 (a sound alone) 666 (an SPR part and a camera quake function part) 674 (a function part).
+# The string-keyed ef_firebreath (NPC_FIREBREATH) is a sound alone and has no id: not authored.
+# 668 also has a function part (a camera quake) that is not authored.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+668,,0,Str,texture/effect/dragon_h.str,effect/dragonfear.wav,,,,,,1,,,,Lead,1,the table also has a camera quake function part (not authored)
+669,,0,Str,texture/effect/wideb.str,effect/wideb.wav,,,,,,1,,,,Lead,1,
+677,,0,Str,texture/effect/cwound.str,,,,,,,1,,,,Lead,1,

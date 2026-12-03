@@ -1,0 +1,62 @@
+# skill-effects/npc-2.csv: the last 56 of the 113 NPC_* skills of the Hercules skill_db.conf in db order (NPC_DARKSTRIKE to NPC_WIDESIREN; PLAN-0014 4.4 4.7). The first 57 are in npc-1.csv.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table lists with an empty entry, or does not list, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit. The table gives NPC_DARKTHUNDER both a target (93) and a hit (94) effect: two rows. The other skills have one row each.
+# No skill of this batch has a hide flag or a name-display exclusion in the table, so there is no flags/ file. No motions/ file: the table has no per-skill action for these skills, so the monster default applies. Assets live in effects/npc-2.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+NPC_DARKSTRIKE,Target,,451,Lead,1,effect 451 has 3D and sprite parts and a sound only (no STR asset): no effects/ row
+NPC_DARKTHUNDER,Target,,93,Lead,1,effect 93 has 3D parts and a sound only (no STR asset): no effects/ row
+NPC_DARKTHUNDER,Hit,,94,Lead,1,effect 94 has 3D parts only (no STR asset): no effects/ row
+NPC_STOP,Target,,453,Lead,1,effect 453 is an SPR (sprite) part: not authored (no asset key form for a sprite)
+NPC_WEAPONBRAKER,none,,,Lead,1,the table lists it with an empty entry
+NPC_ARMORBRAKE,none,,,Lead,1,the table lists it with an empty entry
+NPC_HELMBRAKE,none,,,Lead,1,the table lists it with an empty entry
+NPC_SHIELDBRAKE,none,,,Lead,1,the table lists it with an empty entry
+NPC_UNDEADATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_CHANGEUNDEAD,none,,,Lead,1,the table lists it with an empty entry
+NPC_POWERUP,Target,,456,Lead,1,effect 456 is a sound alone (no STR asset): no effects/ row
+NPC_AGIUP,Target,,37,Lead,1,the table reuses the AL_INCAGI entry; effect 37 has 3D parts and a sound only (no STR asset): no effects/ row
+NPC_SIEGEMODE,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_CALLSLAVE,none,,,Lead,1,the table lists it with an empty entry
+NPC_INVISIBLE,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_RUN,none,,,Lead,1,the table lists it with an empty entry
+NPC_EMOTION_ON,none,,,Lead,1,the table lists it with an empty entry
+NPC_EARTHQUAKE,Caster,,666,Lead,1,effect 666 is an SPR (sprite) part and a camera quake function part: not authored
+NPC_FIREBREATH,Hit,,49,Lead,1,effect 49 is authored by an earlier batch (firehit1.str): reused; the table also plays the string-keyed ef_firebreath (a sound alone; no id)
+NPC_ICEBREATH,none,,,Lead,1,the table lists it with an empty entry
+NPC_THUNDERBREATH,Hit,,52,Lead,1,effect 52 is authored by an earlier batch (windhit1.str): reused
+NPC_ACIDBREATH,none,,,Lead,1,the table lists it with an empty entry
+NPC_DARKNESSBREATH,none,,,Lead,1,the table lists it with an empty entry
+NPC_DRAGONFEAR,Target,,668,Lead,1,the table also plays a camera quake function part (not authored)
+NPC_BLEEDING,none,,,Lead,1,the table lists it with an empty entry
+NPC_PULSESTRIKE,Caster,,409,Lead,1,effect 409 has 3D parts and a sound only (no STR asset): no effects/ row
+NPC_HELLJUDGEMENT,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDESILENCE,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDEFREEZE,Caster,,89,Lead,1,effect 89 is authored by an earlier batch (stormgust.str): reused
+NPC_WIDEBLEEDING,Caster,,669,Lead,1,
+NPC_WIDESTONE,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDECONFUSE,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDESLEEP,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDESIGHT,none,,,Lead,1,the table lists it with an empty entry
+NPC_EVILLAND,Ground,,674,Lead,1,effect 674 is a function part (a status-curse particle set) with no STR asset: no effects/ row
+NPC_MAGICMIRROR,none,,,Lead,1,the table lists it with an empty entry
+NPC_SLOWCAST,none,,,Lead,1,the table lists it with an empty entry
+NPC_CRITICALWOUND,Hit,,677,Lead,1,
+NPC_EXPULSION,none,,,Lead,1,the table lists it with an empty entry
+NPC_STONESKIN,none,,,Lead,1,the table lists it with an empty entry
+NPC_ANTIMAGIC,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDECURSE,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDESTUN,none,,,Lead,1,the table lists it with an empty entry
+NPC_VAMPIRE_GIFT,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDESOULDRAIN,none,,,Lead,1,the table lists it with an empty entry
+NPC_TALK,none,,,Lead,1,the table lists it with an empty entry
+NPC_HELLPOWER,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDEHELLDIGNITY,none,,,Lead,1,the table lists it with an empty entry
+NPC_INVINCIBLE,none,,,Lead,1,the table lists it with an empty entry
+NPC_INVINCIBLEOFF,none,,,Lead,1,the table lists it with an empty entry
+NPC_ALLHEAL,none,,,Lead,1,the table lists it with an empty entry
+NPC_WIDEHEALTHFEAR,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_WIDEBODYBURNNING,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_WIDEFROSTMISTY,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_WIDECOLD,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_WIDE_DEEP_SLEEP,none,,,Lead,1,the roBrowserLegacy effect table does not list it
+NPC_WIDESIREN,none,,,Lead,1,the roBrowserLegacy effect table does not list it

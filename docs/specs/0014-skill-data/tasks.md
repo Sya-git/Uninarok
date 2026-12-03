@@ -138,7 +138,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T7.13** [core] Autorar o lote `npc`, primeira metade: as primeiras 57 das 113 skills `NPC_*` do db do servidor, na ordem do db; linhas skill-efeito ou `none` para cada uma, flags de esconder, ids de efeito introduzidos. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 dessas 57 skills `NPC_*` sem linha ou `none`.
 
-- [ ] **T7.14** [core] Autorar o lote `npc`, segunda metade: as 56 restantes das 113 skills `NPC_*`, mesmas regras da T7.13. (FR-2, FR-3, FR-4, FR-5, FR-8)
+- [x] **T7.14** [core] Autorar o lote `npc`, segunda metade: as 56 restantes das 113 skills `NPC_*`, mesmas regras da T7.13. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 skills `NPC_*` das 113 sem linha ou `none`.
 
 ## Fase 8: Testes de referência e a execução final
