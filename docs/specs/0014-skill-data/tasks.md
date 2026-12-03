@@ -92,7 +92,7 @@
 
 ## Fase 6: Arquitetura
 
-- [ ] **T6.1** [core] Adicionar `SkillDataArchitectureTests` (`Uninarok.SkillData` referencia só `Uninarok.Audio` e Addressables; o viewer, os menus e o importador ficam em assemblies só de editor) e registrar os novos assemblies em `RoArchitectureTests`. (FR-9)
+- [x] **T6.1** [core] Adicionar `SkillDataArchitectureTests` (`Uninarok.SkillData` referencia só `Uninarok.Audio` e Addressables; o viewer, os menus e o importador ficam em assemblies só de editor) e registrar os novos assemblies em `RoArchitectureTests`. (FR-9)
   *Done when:* `SkillDataArchitectureTests` e `RoArchitectureTests` passam.
 
 ## Fase 7: Lotes de autoria (dados, sem código)

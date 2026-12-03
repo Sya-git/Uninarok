@@ -70,6 +70,7 @@ namespace Uninarok.RoImport.Tests
         [TestCase("Tests/EditMode/RoImport/Uninarok.RoImport.Tests.asmdef")]
         [TestCase("Tests/EditMode/Sprites/Uninarok.Sprites.Tests.asmdef")]
         [TestCase("Tests/EditMode/SpriteCatalog/Uninarok.SpriteCatalog.Tests.asmdef")]
+        [TestCase("Tests/EditMode/SkillData/Uninarok.SkillData.Tests.asmdef")]
         public void AssemblyDefinition_IsEditorOnly(string relative)
         {
             string json = File.ReadAllText(Path.Combine(Application.dataPath, relative));
@@ -253,6 +254,25 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.Contains(asmdef.references, "Uninarok.Effects");
             CollectionAssert.Contains(asmdef.references, "Uninarok.Units");
             CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD" }, asmdef.defineConstraints);
+        }
+
+        // SPEC-0014 FR-9 (TASKS-0014 T6.1): the skill data runtime ships in players; the importer assemblies may reference it.
+        [Test]
+        public void SkillDataRuntimeAssembly_IsForAllPlatforms_WithOnlyItsPlannedReferences()
+        {
+            var asmdef = JsonUtility.FromJson<AsmdefPlatforms>(File.ReadAllText(AssetsPath("Scripts/SkillData/Uninarok.SkillData.asmdef")));
+
+            CollectionAssert.IsEmpty(asmdef.includePlatforms ?? new string[0]);
+            CollectionAssert.IsEmpty(asmdef.excludePlatforms ?? new string[0]);
+            CollectionAssert.AreEquivalent(new[] { "Uninarok.Audio", "Unity.Addressables", "Unity.ResourceManager" }, asmdef.references ?? new string[0]);
+        }
+
+        [TestCase("Editor/RoImport/Core/Uninarok.RoImport.Core.asmdef", "Uninarok.SkillData", "Uninarok.Audio")]
+        [TestCase("Editor/RoImport/Editor/Uninarok.RoImport.Editor.asmdef", "Uninarok.SkillData", "Uninarok.Audio", "Uninarok.Audio.Editor")]
+        [TestCase("Tests/EditMode/RoImport/Uninarok.RoImport.Tests.asmdef", "Uninarok.SkillData", "Uninarok.Audio", "Uninarok.Audio.Testing")]
+        public void ImporterAssemblies_ReferenceTheSkillDataAndAudioAssemblies(string asmdefRelative, params string[] expected)
+        {
+            CollectionAssert.IsSubsetOf(expected, ReferencesOf(asmdefRelative), asmdefRelative);
         }
 
         [Test]
