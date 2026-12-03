@@ -36,6 +36,9 @@ namespace Uninarok.RoImport.Core.Skills
             RoSkillTable.TryRead("SKID = {}", out Skid, out _);
         }
 
+        /// <summary>An empty table set whose public fields tests fill with synthetic data (InternalsVisibleTo Uninarok.RoImport.Tests).</summary>
+        internal static RoSkillClientTables ForTests() => new RoSkillClientTables();
+
         /// <summary>Decodes every client skill table from <paramref name="data"/> (the data root); never throws.</summary>
         public static RoSkillClientTables Load(IRoSource data, RoSkillDecodeLog log)
         {

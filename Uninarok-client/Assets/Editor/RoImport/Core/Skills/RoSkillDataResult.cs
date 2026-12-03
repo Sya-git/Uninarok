@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using Uninarok.SkillData;
+
+namespace Uninarok.RoImport.Core.Skills
+{
+    /// <summary>
+    /// The content of the six generated assets as plain arrays (PLAN-0014 4.5) plus the listing. The effect table and the
+    /// skill-to-effect table are filled by the later builder steps (T4.3); until then their arrays are empty.
+    /// </summary>
+    public sealed class RoSkillDataResult
+    {
+        // SkillCatalog.asset
+        public SkillRecord[] Skills = Array.Empty<SkillRecord>();
+        public JobRecord[] Jobs = Array.Empty<JobRecord>();
+        public int[] SkillIdsByJob = Array.Empty<int>();
+
+        // SkillMotions.asset: only explicit rows (authored or client state); the caster defaults are apart, indexed by CasterKind.
+        public SkillMotionRow[] MotionRows = Array.Empty<SkillMotionRow>();
+        public SkillMotion[] MotionDefaults = new SkillMotion[3];
+
+        // EffectTable.asset
+        public EffectEntry[] Effects = Array.Empty<EffectEntry>();
+        public EffectPart[] EffectParts = Array.Empty<EffectPart>();
+        public EffectNameId[] EffectNames = Array.Empty<EffectNameId>();
+
+        // SkillEffects.asset
+        public SkillEffectRow[] SkillEffectRows = Array.Empty<SkillEffectRow>();
+        public SkillEffectRef[] SkillEffectRefs = Array.Empty<SkillEffectRef>();
+        public GroundUnitEffect[] GroundUnits = Array.Empty<GroundUnitEffect>();
+        public int[] CastAuraByElement = NoEffects(10);
+        public int LockOnEffect = -1;
+        public int CellMarkerEffect = -1;
+        public PerBlowRule PerBlow = new PerBlowRule
+        {
+            DefaultEffect = -1,
+            ExceptSkills = Array.Empty<int>(),
+            ExceptEffects = Array.Empty<int>(),
+            DamageTypes = Array.Empty<byte>(),
+        };
+
+        // SkillMessages.asset, SkillConstants.asset
+        public SkillMessage[] Messages = Array.Empty<SkillMessage>();
+        public SkillConstant[] Constants = Array.Empty<SkillConstant>();
+
+        public RoSkillDataReport Report = new RoSkillDataReport();
+
+        static int[] NoEffects(int count)
+        {
+            var a = new int[count];
+            for (int i = 0; i < a.Length; i++) a[i] = -1;
+            return a;
+        }
+    }
+
+    /// <summary>
+    /// The import listing (FR-8): problems by section and the decoded-versus-authored conflicts, each item once, plus counts.
+    /// <see cref="ToText"/> is deterministic (invariant culture, sections in ordinal order, items in the order they were found).
+    /// </summary>
+    public sealed class RoSkillDataReport
+    {
+        readonly Dictionary<string, List<string>> _problems = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        readonly List<string> _conflicts = new List<string>();
+        readonly HashSet<string> _seen = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Rows (skills, motions, messages, constants) still marked "to check".</summary>
+        public int ToCheckRows;
+
+        /// <summary>Skills a covered job or the server's NPC_* list needs an effect row for and has none (T4.3).</summary>
+        public int MissingInCovered;
+
+        public int SkillCount;
+        public int JobCount;
+        public int MotionRowCount;
+        public int MessageCount;
+        public int ConstantCount;
+
+        /// <summary>Authored value used over a different decoded one, each pair once per run (D3).</summary>
+        public IReadOnlyList<string> Conflicts { get { return _conflicts; } }
+
+        /// <summary>The section names that have problems, ordinal.</summary>
+        public IReadOnlyList<string> Sections
+        {
+            get
+            {
+                var names = new List<string>(_problems.Keys);
+                names.Sort(StringComparer.Ordinal);
+                return names;
+            }
+        }
+
+        /// <summary>The problems of a section in the order they were found; empty for an unknown section.</summary>
+        public IReadOnlyList<string> Problems(string section)
+        {
+            return _problems.TryGetValue(section, out var list) ? list : (IReadOnlyList<string>)Array.Empty<string>();
+        }
+
+        public int ProblemCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var list in _problems.Values) n += list.Count;
+                return n;
+            }
+        }
+
+        internal void AddProblem(string section, string text)
+        {
+            if (!_seen.Add("P|" + section + "|" + text)) return;
+            if (!_problems.TryGetValue(section, out var list)) _problems[section] = list = new List<string>();
+            list.Add(text);
+        }
+
+        internal void AddConflict(string text)
+        {
+            if (_seen.Add("C|" + text)) _conflicts.Add(text);
+        }
+
+        /// <summary>The listing text (T4.3 and T4.4 add their sections to the same layout).</summary>
+        public string ToText()
+        {
+            var sb = new StringBuilder();
+            Line(sb, "Skill data listing");
+            Line(sb, "skills: " + Num(SkillCount));
+            Line(sb, "jobs: " + Num(JobCount));
+            Line(sb, "motion rows: " + Num(MotionRowCount));
+            Line(sb, "messages: " + Num(MessageCount));
+            Line(sb, "constants: " + Num(ConstantCount));
+            Line(sb, "rows to check: " + Num(ToCheckRows));
+            Line(sb, "conflicts (" + Num(_conflicts.Count) + ")");
+            foreach (string c in _conflicts) Line(sb, "  " + c);
+            foreach (string section in Sections)
+            {
+                var list = _problems[section];
+                Line(sb, section + " (" + Num(list.Count) + ")");
+                foreach (string p in list) Line(sb, "  " + p);
+            }
+            return sb.ToString();
+        }
+
+        static string Num(int n) { return n.ToString(CultureInfo.InvariantCulture); }
+
+        static void Line(StringBuilder sb, string text) { sb.Append(text).Append('\n'); }
+    }
+}
