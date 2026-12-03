@@ -2,8 +2,12 @@
 # On every skill damage packet the original plays EF_BASH (16) on the caster unless the skill is listed, and only for damage types 4 5 6 8 9 13 14.
 # Skill ranges below (first row wins on overlap, so the none rows come first): the by-blow effect of the skills the client lists, as facts re-expressed from the roBrowserLegacy
 # tables (id ranges, 5401-5507 style): none for the no-effect ranges, EF_BEGINSPELL (12) for most magic, 4 and 6 for two single skills.
-# Not authored: the by-blow effects 43 49 144 441 454 548 768 771 911 (single skills or small ranges; no name in effectid.lub), the cast aura per element 0..9, lockon,
-# cellmarker and the ground unit types (no id with a name in effectid.lub or no source file giving it); PLAN-0014 4.7 lists them.
+# Ground units (kind unit, key = unit type id), the cast aura per element (aura, key = element 0..9), lockon (EF_LOCKON 60) and cellmarker (EF_GROUNDSAMPLE 513) are plain effect numbers (PLAN-0014 4.4),
+# facts re-expressed from the roBrowserLegacy unit, cast and effect tables; aura 7 and 9 are EF_DARKCASTING (454), 6 and 8 are EF_BEGINSPELL6 (58).
+# Not authored: the by-blow effects 43 49 144 441 454 548 768 771 911 (single skills or small ranges; no name in effectid.lub).
+# Not authored ground units: the source maps them to a string-keyed effect, not a number: unit types 143-145 147-153 (traps), 158-175 (bard/dancer songs), 179 181 182 184, 210-217 and 229 (4th-class traps).
+# Not authored ground units: the source gives no effect (none or Todo): 37 types (graffiti, ground drifts, deathwave, waterattack, and the later Todo units); PLAN-0014 4.7 lists them.
+# The 4th-job unit types the source maps to lists of string-keyed rows are not authored either.
 Kind,Key,Effect,Source,ToCheck,Note
 perblow,,EF_BASH,Lead,1,id 16
 perblow-damagetype,4,,Lead,1,
@@ -229,3 +233,50 @@ perblow-except,2536-2537,EF_BEGINSPELL,Lead,1,by-blow effect 12
 perblow-except,8222,EF_BEGINSPELL,Lead,1,by-blow effect 12
 perblow-except,8410,EF_BEGINSPELL4,Lead,1,by-blow effect 56
 perblow-except,2275,EF_BEGINSPELL6,Lead,1,by-blow effect 58
+unit,126,315,Lead,1,UNT_SAFETYWALL
+unit,127,25,Lead,1,UNT_FIREWALL
+unit,128,317,Lead,1,UNT_WARPPORTAL
+unit,129,316,Lead,1,UNT_PRE_WARPPORTAL
+unit,131,319,Lead,1,UNT_SANCTUARY
+unit,132,318,Lead,1,UNT_MAGNUS
+unit,133,141,Lead,1,UNT_PNEUMA
+unit,135,138,Lead,1,UNT_FIREPILLAR_WAITING
+unit,141,74,Lead,1,UNT_ICEWALL
+unit,142,95,Lead,1,UNT_QUAGMIRE
+unit,146,171,Lead,1,UNT_VENOMDUST
+unit,154,239,Lead,1,UNT_VOLCANO
+unit,155,240,Lead,1,UNT_DELUGE
+unit,156,241,Lead,1,UNT_VIOLENTGALE
+unit,157,242,Lead,1,UNT_LANDPROTECTOR
+unit,177,302,Lead,1,UNT_DEMONSTRATION
+unit,180,374,Lead,1,UNT_BASILICA
+unit,183,404,Lead,1,UNT_SPIDERWEB
+unit,185,517,Lead,1,UNT_HERMODE
+unit,187,620,Lead,1,UNT_SUITON
+unit,188,631,Lead,1,UNT_TATAMIGAESHI
+unit,189,634,Lead,1,UNT_KAEN
+unit,199,674,Lead,1,UNT_EVILLAND
+unit,202,754,Lead,1,UNT_EPICLESIS
+unit,203,732,Lead,1,UNT_EARTHSTRAIN
+unit,204,822,Lead,1,UNT_MANHOLE
+unit,205,825,Lead,1,UNT_DIMENSIONDOOR
+unit,206,827,Lead,1,UNT_CHAOSPANIC
+unit,207,828,Lead,1,UNT_MAELSTROM
+unit,208,829,Lead,1,UNT_BLOODYLUST
+unit,218,856,Lead,1,UNT_REVERBERATION
+unit,220,920,Lead,1,UNT_FIREWALK
+unit,221,926,Lead,1,UNT_ELECTRICWALK
+unit,222,860,Lead,1,UNT_NETHERWORLD
+unit,230,912,Lead,1,UNT_WALLOFTHORN
+aura,0,12,Lead,1,EF_BEGINSPELL
+aura,1,54,Lead,1,EF_BEGINSPELL2
+aura,2,57,Lead,1,EF_BEGINSPELL5
+aura,3,55,Lead,1,EF_BEGINSPELL3
+aura,4,56,Lead,1,EF_BEGINSPELL4
+aura,5,59,Lead,1,EF_BEGINSPELL7
+aura,6,58,Lead,1,EF_BEGINSPELL6
+aura,7,454,Lead,1,EF_DARKCASTING
+aura,8,58,Lead,1,EF_BEGINSPELL6
+aura,9,454,Lead,1,EF_DARKCASTING
+lockon,,60,Lead,1,EF_LOCKON
+cellmarker,,513,Lead,1,EF_GROUNDSAMPLE
