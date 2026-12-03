@@ -338,7 +338,7 @@ Satisfaz FR-1, FR-9.
 
 ## 6. Plano de testes
 
-Satisfaz FR-1 a FR-9. EditMode NUnit. `NeedsData` = os arquivos reais do client, o db do servidor e os CSVs commitados (`[Category("NeedsData")]`). **Teste primeiro:** leitores de CSV, tabela de mensagens, leitor do db do servidor, regras do builder, fachada.
+Satisfaz FR-1 a FR-9. EditMode NUnit. `NeedsData` = os arquivos reais do client, o db do servidor e os CSVs commitados (`[Category("NeedsData")]`). **Teste primeiro:** leitores de CSV, tabela de mensagens, leitor do db do servidor, regras do builder, fachada. Decisão do dono (2026-12-03): as tasks fundem implementação e testes num commit só (sem `[Ignore]` pendente); a T1.2/T1.3 e a T2.1/T2.2 já saíram test-first.
 
 | Classe de teste | FR | Verificações | Dados |
 |---|---|---|---|
