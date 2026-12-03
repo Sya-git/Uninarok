@@ -46,7 +46,7 @@
 
 - [x] **T2.3** (fundida na T2.4)
 
-- [ ] **T2.4** [core] Implementar `RoSkillDb.TryRead` com as regex por linha de `RoItemDb` sobre o texto sem comentários e scripts (D9), e seus testes `RoSkillDbTests` sobre um fragmento de `skill_db.conf` montado no teste (`Guild`, `FreeCastNormal`, `FreeCastReduced` dentro de `SkillInfo` ligam as flags; `GuildOnly` é ignorada; `Id` e `Name` lidos); tipos `RoSkillDb`, `RoServerSkill`. (FR-2, FR-9)
+- [x] **T2.4** [core] Implementar `RoSkillDb.TryRead` com as regex por linha de `RoItemDb` sobre o texto sem comentários e scripts (D9), e seus testes `RoSkillDbTests` sobre um fragmento de `skill_db.conf` montado no teste (`Guild`, `FreeCastNormal`, `FreeCastReduced` dentro de `SkillInfo` ligam as flags; `GuildOnly` é ignorada; `Id` e `Name` lidos); tipos `RoSkillDb`, `RoServerSkill`. (FR-2, FR-9)
   *Done when:* todos os `RoSkillDbTests` passam.
 
 - [x] **T2.5** (fundida na T2.6)
