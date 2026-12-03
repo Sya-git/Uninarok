@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Escrito a pedido explícito do dono (2026-12-02) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar spec, plan e este arquivo.
@@ -16,7 +16,7 @@
 
 ## Fase 0: Estrutura inicial
 
-- [ ] **T0.1** [quick] Criar `Assets/Scripts/SkillData/Uninarok.SkillData.asmdef` (runtime, todas as plataformas, `autoReferenced: true`, refs `Uninarok.Audio`, `Unity.Addressables`, `Unity.ResourceManager` apenas) com `AssemblyInfo.cs` `InternalsVisibleTo` para `Uninarok.SkillData.Tests`; e `Assets/Tests/EditMode/SkillData/Uninarok.SkillData.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs `Uninarok.SkillData`, `Uninarok.Audio`, `Uninarok.Audio.Testing`, NUnit). (FR-9)
+- [x] **T0.1** [quick] Criar `Assets/Scripts/SkillData/Uninarok.SkillData.asmdef` (runtime, todas as plataformas, `autoReferenced: true`, refs `Uninarok.Audio`, `Unity.Addressables`, `Unity.ResourceManager` apenas) com `AssemblyInfo.cs` `InternalsVisibleTo` para `Uninarok.SkillData.Tests`; e `Assets/Tests/EditMode/SkillData/Uninarok.SkillData.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs `Uninarok.SkillData`, `Uninarok.Audio`, `Uninarok.Audio.Testing`, NUnit). (FR-9)
   *Done when:* o Unity importa o projeto sem novo erro ou aviso de compilação em `Logs/Editor.log`.
 
 - [ ] **T0.2** [quick] Adicionar `Uninarok.SkillData` e `Uninarok.Audio` às referências de `Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor` e seu assembly de testes (plano §3); adicionar `SkillDbPath` (padrão `../Hercules-2026.09/db/re/skill_db.conf`) a `RoImportSettings` e uma sobrescrita a `RoImportOptions` (plano §7). (FR-2, FR-9)

@@ -1,6 +1,6 @@
 # SPEC-0014: Dados de skills
 
-| Status | Approved | Created | 2026-11-24 | Owner | Jhonnatan | Plan | plan.md | Tasks | tasks.md | Reference | [original-client-skill-data.md](original-client-skill-data.md) (onde o client original define efeitos, motions e tempos de skills; fatos e seu status) |
+| Status | Implementing | Created | 2026-11-24 | Owner | Jhonnatan | Plan | plan.md | Tasks | tasks.md | Reference | [original-client-skill-data.md](original-client-skill-data.md) (onde o client original define efeitos, motions e tempos de skills; fatos e seu status) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## 1. Por quê
