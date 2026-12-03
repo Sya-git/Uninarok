@@ -1,0 +1,6 @@
+# skill-effects/novice.csv: the three JT_NOVICE skills (PLAN-0014 4.4, 4.7). Facts re-expressed from the roBrowserLegacy skill-effect table (Lead).
+# NV_BASIC and NV_TRICKDEAD have no effect (the table gives none). NV_FIRSTAID: effect 309 on the caster only when the use packet succeeds.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+NV_BASIC,none,,,Lead,1,
+NV_FIRSTAID,Success,,309,Lead,1,on the caster; sound _heal_effect (no wave column in this table)
+NV_TRICKDEAD,none,,,Lead,1,

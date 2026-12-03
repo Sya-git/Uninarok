@@ -1,0 +1,5 @@
+# motions/novice.csv: JT_NOVICE skills whose motion differs from the default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# NV_BASIC and NV_TRICKDEAD are listed there as "no default skill action": no cast pose and no use motion.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+NV_BASIC,all,None,0,None,0,0,0,Lead,1,no default skill action
+NV_TRICKDEAD,all,None,0,None,0,0,0,Lead,1,no default skill action

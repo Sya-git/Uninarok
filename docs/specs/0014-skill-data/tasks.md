@@ -108,7 +108,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [ ] **T7.3** [core] Autorar o lote `success`: flags de catálogo, motions, linhas skill-efeito, todo id de efeito usado com todas as suas partes, e as entradas autoradas da SPEC-0012 (quad, cylinder) de que essas partes precisam, construídas com o construtor de efeitos autorados da SPEC-0012 nesta task em `Assets/Data/Effects/Authored/texture/effect/_authored/`, para Bash, Magnum Break, Fire Bolt, Fire Wall, Double Strafe, Heal, Increase AGI, Endure e a unidade warp portal (id 321). (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para o conjunto success, todo caminho de parte do id 321 tem um asset, e as novas entradas autoradas existem.
 
-- [ ] **T7.4** [core] Autorar o lote `novice` (`JT_NOVICE`, 3 skills): linhas skill-efeito ou `none`, linhas de motion onde diferem do padrão, flags de esconder, ids de efeito introduzidos (um id que um lote anterior autorou é reutilizado). (FR-2, FR-3, FR-4, FR-5, FR-8)
+- [x] **T7.4** [core] Autorar o lote `novice` (`JT_NOVICE`, 3 skills): linhas skill-efeito ou `none`, linhas de motion onde diferem do padrão, flags de esconder, ids de efeito introduzidos (um id que um lote anterior autorou é reutilizado). (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para `JT_NOVICE`.
 
 - [ ] **T7.5** [core] Autorar o lote `swordman` (50 skills: Swordman, Knight, Crusader, Lord Knight `JT_KNIGHT_H`, Paladin `JT_CRUSADER_H`), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
