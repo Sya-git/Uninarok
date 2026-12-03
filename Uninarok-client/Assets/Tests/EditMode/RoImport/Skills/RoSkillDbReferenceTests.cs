@@ -41,9 +41,9 @@ namespace Uninarok.RoImport.Tests
         [Test]
         public void Fr2_ThePlanCounts_HoldForTheDb()
         {
-            // Plan 1: 1,170 skills, 18 with Guild: true, 113 NPC_*; no skill of this db marks a free cast flag.
+            // Plan 1: 1,170 skills, 16 with Guild: true (the db text holds 18 'Guild: true' lines: one is the field's documentation, one is commented out; plan D13), 113 NPC_*; no skill of this db marks a free cast flag.
             Assert.AreEqual(1170, _db.Skills.Count, "skills in the db");
-            Assert.AreEqual(18, _db.Skills.Count(s => s.Guild), "guild skills");
+            Assert.AreEqual(16, _db.Skills.Count(s => s.Guild), "guild skills");
             Assert.AreEqual(113, _db.Skills.Count(s => s.Name.StartsWith("NPC_", System.StringComparison.Ordinal)), "NPC_ skills");
             Assert.AreEqual(0, _db.Skills.Count(s => s.FreeCastNormal || s.FreeCastReduced), "skills with a free cast flag");
         }
