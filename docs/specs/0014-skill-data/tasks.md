@@ -111,7 +111,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T7.4** [core] Autorar o lote `novice` (`JT_NOVICE`, 3 skills): linhas skill-efeito ou `none`, linhas de motion onde diferem do padrão, flags de esconder, ids de efeito introduzidos (um id que um lote anterior autorou é reutilizado). (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para `JT_NOVICE`.
 
-- [ ] **T7.5** [core] Autorar o lote `swordman` (50 skills: Swordman, Knight, Crusader, Lord Knight `JT_KNIGHT_H`, Paladin `JT_CRUSADER_H`), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
+- [x] **T7.5** [core] Autorar o lote `swordman` (50 skills: Swordman, Knight, Crusader, Lord Knight `JT_KNIGHT_H`, Paladin `JT_CRUSADER_H`), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para esses jobs.
 
 - [ ] **T7.6** [core] Autorar o lote `mage` (64 skills: Magician, Wizard, Sage, High Wizard `JT_WIZARD_H`, Professor), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)

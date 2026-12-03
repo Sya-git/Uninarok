@@ -1,0 +1,21 @@
+# effects/swordman.csv: effect ids introduced by the swordman batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Not authored (no STR/SPR asset, only 2D/3D/primitive/cylinder/function parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 0 1 11 17 80 222 226 249 252 312 320 336 339 365 366 367 368 370 399 400 599.
+# A part with only a sound has no Kind, so a sound-only part is not authored (the second provoke wave of effect 67 at 500 ms).
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+49,,0,Str,texture/effect/firehit1.str,effect/ef_firehit.wav,,,,,,1,,,,Lead,1,the table picks firehit1 firehit2 or firehit3 at random per play
+66,,0,Str,texture/effect/cure.str,effect/acolyte_cure.wav,,,,,,1,,,,Lead,1,
+67,,0,Str,texture/effect/provoke.str,effect/swordman_provoke.wav,83,,,,,1,,,,Lead,1,the table plays the wave again at 500 ms in a sound-only part (not authored)
+70,,0,Str,texture/effect/brandish.str,effect/knight_brandish_spear.wav,,,,,,0,,,,Lead,1,
+130,,0,Str,texture/effect/twohand.str,effect/knight_twohandquicken.wav,,,,,,1,,,,Lead,1,
+144,,0,Str,texture/effect/brandish2.str,effect/knight_brandish_spear.wav,,,,,,1,,,,Lead,1,
+147,,0,Str,texture/effect/earthhit.str,,,,,,,1,,,,Lead,1,
+148,,0,Str,texture/effect/pierce.str,,,,,,,1,,,,Lead,1,the table attaches it at the middle of the body
+149,,0,Str,texture/effect/bowling.str,_enemy_hit_normal1.wav,,,,,,1,,,,Lead,1,
+150,,0,Str,texture/effect/spearstab.str,_enemy_hit_normal1.wav,,,,,,1,,,,Lead,1,the table attaches it at the middle of the body
+151,,0,Str,texture/effect/spearboomerang.str,effect/knight_spear_boomerang.wav,,,,,,1,,,,Lead,1,
+245,,0,Str,texture/effect/holy_cross.str,effect/cru_holy cross.wav,,,,,,1,,,,Lead,1,
+246,,0,Str,texture/effect/shield_charge.str,,,,,,,1,,,,Lead,1,
+248,,0,Str,texture/effect/providence.str,,,,,,,1,,,,Lead,1,
+250,,0,Str,texture/effect/twohand.str,effect/knight_twohandquicken.wav,,,,,,1,,,,Lead,1,same STR as 130 (a STR may serve several ids)
+251,,0,Str,texture/effect/devotion.str,,,,,,,1,,,,Lead,1,
+369,,0,Str,texture/effect/twohand.str,effect/knight_twohandquicken.wav,,,,,,1,,,,Lead,1,same STR as 130; the table attaches it at the head

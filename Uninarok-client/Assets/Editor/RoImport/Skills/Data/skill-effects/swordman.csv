@@ -1,0 +1,64 @@
+# skill-effects/swordman.csv: the 50 skills of the swordman batch (PLAN-0014 4.4, 4.7): Swordman 10, Knight 12 (KN_RIDING and KN_CAVALIERMASTERY also in Crusader, KN_SPEARMASTERY too), Crusader 19, Lord Knight 8, Paladin 4.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; beginCastEffectId = Casting; successEffectId = Success on the target; successEffectIdOnCaster = Success with the note "on the caster".
+# The table also names a few effects by a string key instead of a number (ef_spear_projectile, ef_shield_projectile, white_pulse, 339_beforecast, enemy_hit_normal1, spear_hit_sound, 370_ground, quake): they have no id, so they get no row and are named in the Note of their skill.
+# The table does not carry the AL_HEAL / AL_CURE caster wave or the per-hit shake of LK_BERSERK; sounds live in effects/swordman.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+SM_SWORD,none,,,Lead,1,passive
+SM_TWOHAND,none,,,Lead,1,passive
+SM_RECOVERY,none,,,Lead,1,passive
+SM_BASH,Hit,,0,Lead,1,standard hit flash on each hit
+SM_BASH,Hit,,1,Lead,1,EF_HIT2 on each hit
+SM_PROVOKE,Success,,67,Lead,1,on the target
+SM_MAGNUM,Success,,17,Lead,1,on the caster
+SM_MAGNUM,Hit,,49,Lead,1,fire hit on each target
+SM_MAGNUM,Hit,,17,Lead,1,on each target
+SM_ENDURE,Success,,11,Lead,1,on the caster
+SM_MOVINGRECOVERY,none,,,Lead,1,passive
+SM_FATALBLOW,none,,,Lead,1,passive
+SM_AUTOBERSERK,none,,,Lead,1,the table lists it with an empty entry
+KN_SPEARMASTERY,none,,,Lead,1,passive
+KN_PIERCE,Caster,,148,Lead,1,
+KN_PIERCE,Hit,,147,Lead,1,
+KN_BRANDISHSPEAR,Target,,70,Lead,1,hides the cast bar and the cast aura (flags/swordman.csv)
+KN_BRANDISHSPEAR,Caster,,144,Lead,1,
+KN_SPEARSTAB,Caster,,150,Lead,1,
+KN_SPEARBOOMERANG,Caster,,151,Lead,1,BeforeHit is the string-keyed effect ef_spear_projectile (no id)
+KN_SPEARBOOMERANG,Hit,,80,Lead,1,
+KN_TWOHANDQUICKEN,Target,,130,Lead,1,
+KN_AUTOCOUNTER,none,,,Lead,1,the table gives no effect; effect 131 is played by the roBrowserLegacy cast-cancel handler (the stance end); hides the cast aura (flags/swordman.csv)
+KN_BOWLINGBASH,Caster,,149,Lead,1,hides the cast bar and the cast aura (flags/swordman.csv)
+KN_BOWLINGBASH,Hit,,1,Lead,1,
+KN_RIDING,none,,,Lead,1,state skill with no effect
+KN_CAVALIERMASTERY,none,,,Lead,1,passive
+KN_CHARGEATK,none,,,Lead,1,the table gives only string-keyed effects: Casting white_pulse and Hit enemy_hit_normal1 (no ids)
+KN_ONEHAND,Target,,130,Lead,1,the table reuses the Two-Hand Quicken entry
+AL_CURE,Target,,66,Lead,1,
+AL_DP,none,,,Lead,1,passive
+AL_DEMONBANE,none,,,Lead,1,passive
+AL_HEAL,Target,,312,Lead,1,
+AL_HEAL,Hit,,320,Lead,1,offensive heal on an undead target
+CR_TRUST,none,,,Lead,1,passive
+CR_AUTOGUARD,Target,,336,Lead,1,
+CR_SHIELDCHARGE,Target,,246,Lead,1,
+CR_SHIELDBOOMERANG,Target,,249,Lead,1,BeforeHit is the string-keyed effect ef_shield_projectile (no id)
+CR_REFLECTSHIELD,Target,,252,Lead,1,
+CR_HOLYCROSS,Target,,245,Lead,1,
+CR_GRANDCROSS,Target,,226,Lead,1,
+CR_DEVOTION,Target,,251,Lead,1,
+CR_PROVIDENCE,Target,,248,Lead,1,
+CR_DEFENDER,Target,,222,Lead,1,
+CR_SPEARQUICKEN,Target,,250,Lead,1,
+CR_SHRINK,Target,,599,Lead,1,the roBrowserLegacy effect table has no entry for 599
+LK_AURABLADE,Target,,367,Lead,1,Casting is the string-keyed effect white_pulse (no id)
+LK_PARRYING,Target,,336,Lead,1,
+LK_CONCENTRATION,Target,,369,Lead,1,
+LK_TENSIONRELAX,none,,,Lead,1,the table lists it with an empty entry
+LK_BERSERK,Target,,368,Lead,1,the table also plays the string-keyed effect quake (screen shake)
+LK_SPIRALPIERCE,Target,,339,Lead,1,hides the cast aura (flags/swordman.csv); Casting is the string-keyed effect 339_beforecast and Hit spear_hit_sound (no ids)
+LK_HEADCRUSH,Casting,,399,Lead,1,Hit is the string-keyed effect enemy_hit_normal1 (no id)
+LK_JOINTBEAT,Casting,,400,Lead,1,Hit is the string-keyed effect enemy_hit_normal1 (no id)
+PA_PRESSURE,BeforeHit,,365,Lead,1,
+PA_SACRIFICE,Target,,366,Lead,1,
+PA_GOSPEL,Target,,370,Lead,1,Ground is the string-keyed effect 370_ground (no id)
+PA_SHIELDCHAIN,none,,,Lead,1,the table gives only the string-keyed BeforeHit effect ef_shield_projectile (no id)

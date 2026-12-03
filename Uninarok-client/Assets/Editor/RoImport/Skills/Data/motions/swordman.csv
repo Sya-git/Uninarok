@@ -1,0 +1,22 @@
+# motions/swordman.csv: swordman-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill actions replace the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): SM_BASH SM_MAGNUM KN_PIERCE KN_BRANDISHSPEAR KN_SPEARSTAB KN_BOWLINGBASH CR_SHIELDCHARGE CR_HOLYCROSS LK_SPIRALPIERCE LK_HEADCRUSH LK_JOINTBEAT PA_SACRIFICE. ATTACK1 (throw): KN_SPEARBOOMERANG CR_SHIELDBOOMERANG PA_SHIELDCHAIN.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+SM_BASH,player,,,Attack,,,,Lead,1,
+SM_MAGNUM,player,,,Attack,,,,Lead,1,
+SM_ENDURE,player,,,Standby,,,,Lead,1,the table plays READYFIGHT (ready to fight); mapped to Standby
+KN_PIERCE,player,,,Attack,,,,Lead,1,
+KN_BRANDISHSPEAR,player,,,Attack,,,,Lead,1,
+KN_SPEARSTAB,player,,,Attack,,,,Lead,1,
+KN_SPEARBOOMERANG,player,,,Attack1,,,,Lead,1,throw
+KN_AUTOCOUNTER,player,,,Attack,,,,Lead,1,the table holds ATTACK frame 0 without playing it (the stance); not expressible here
+KN_BOWLINGBASH,player,,,Attack,,,,Lead,1,
+CR_SHIELDCHARGE,player,,,Attack,,,,Lead,1,
+CR_SHIELDBOOMERANG,player,,,Attack1,,,,Lead,1,throw
+CR_HOLYCROSS,player,,,Attack,,,,Lead,1,
+LK_TENSIONRELAX,player,,,None,,,,Lead,1,the table prevents the default skill action
+LK_SPIRALPIERCE,player,,,Attack,,,,Lead,1,
+LK_HEADCRUSH,player,,,Attack,,,,Lead,1,
+LK_JOINTBEAT,player,,,Attack,,,,Lead,1,
+PA_SACRIFICE,player,,,Attack,,,,Lead,1,
+PA_SHIELDCHAIN,player,,,Attack1,,,,Lead,1,throw
