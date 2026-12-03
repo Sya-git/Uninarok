@@ -1,0 +1,18 @@
+# effects/npc-1.csv: effect ids introduced by the first half of the NPC_* batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches (not repeated): 49 52 67 147 148 152.
+# Not authored (no STR asset): 16 (cylinder parts with a sound) 51 (a sound alone) 53 and 212 (SPR sprite parts: the asset key form for a sprite part is not defined in the plan) 216 and 217 (3D and function parts) 450 (an empty entry; no parts).
+# Not authored (no entry in the effect table: all commented out there): 172 173 174 175 177 178 179 180 184 196 198.
+# 183 also has a function part (a camera quake of 200 ms) that is not authored.
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+181,,0,Str,texture/effect/mentalbreak.str,,,,,,,1,,,,Lead,1,
+191,,0,Str,texture/effect/homing.str,,,,,,,1,,,,Lead,1,
+183,,0,Str,texture/effect/sui_explosion.str,effect/ef_hit2.wav,,,,,,1,,,,Lead,1,the table also has a camera quake function part (not authored)
+185,,0,Str,texture/effect/suicide.str,,,,,,,1,,,,Lead,1,
+192,,0,Str,texture/effect/poison.str,,,,,,,1,,,,Lead,1,
+193,,0,Str,texture/effect/silence.str,,,,,,,1,,,,Lead,1,
+194,,0,Str,texture/effect/stun.str,,,,,,,1,,,,Lead,1,
+195,,0,Str,texture/effect/stonecurse.str,,,,,,,1,,,,Lead,1,
+197,,0,Str,texture/effect/sleep.str,,,,,,,1,,,,Lead,1,
+182,,0,Str,texture/effect/magical.str,,,,,,,1,,,,Lead,1,
+214,,0,Str,texture/effect/keeping.str,,,,,,,1,,,,Lead,1,
+213,,0,Str,texture/effect/deffender.str,,,,,,,1,,,,Lead,1,

@@ -1,0 +1,64 @@
+# skill-effects/npc-1.csv: the first 57 of the 113 NPC_* skills of the Hercules skill_db.conf in db order (NPC_PIERCINGATT to NPC_GRANDDARKNESS; PLAN-0014 4.4 4.7). The next batch (T7.14) starts after NPC_GRANDDARKNESS.
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table lists with an empty entry is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; hitEffectId = Hit; successEffectId = Success.
+# The table gives NPC_DARKNESSATTACK both a target (184) and a hit (180) effect: two rows. The other 56 skills have one row each.
+# No skill of this batch has a hide flag or a name-display exclusion in the table, so there is no flags/ file. No motions/ file: the only per-skill action of the table for these skills is NPC_DARKCROSS ATTACK for the player, and the monster default (no cast; use Attack) already applies. Assets live in effects/npc-1.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+NPC_PIERCINGATT,Caster,,148,Lead,1,effect 148 is authored by the swordman batch (pierce.str): reused
+NPC_MENTALBREAKER,Target,,181,Lead,1,
+NPC_RANGEATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_ATTRICHANGE,none,,,Lead,1,the table lists it with an empty entry
+NPC_CHANGEWATER,Target,,174,Lead,1,the roBrowserLegacy effect table has no entry for 174 (commented out there)
+NPC_CHANGEGROUND,Target,,177,Lead,1,the roBrowserLegacy effect table has no entry for 177 (commented out there)
+NPC_CHANGEFIRE,Target,,173,Lead,1,the roBrowserLegacy effect table has no entry for 173 (commented out there)
+NPC_CHANGEWIND,Target,,175,Lead,1,the roBrowserLegacy effect table has no entry for 175 (commented out there)
+NPC_CHANGEPOISON,Target,,179,Lead,1,the roBrowserLegacy effect table has no entry for 179 (commented out there)
+NPC_CHANGEHOLY,Target,,178,Lead,1,the roBrowserLegacy effect table has no entry for 178 (commented out there)
+NPC_CHANGEDARKNESS,Target,,172,Lead,1,the roBrowserLegacy effect table has no entry for 172 (commented out there)
+NPC_CHANGETELEKINESIS,none,,,Lead,1,the table lists it with an empty entry
+NPC_CRITICALSLASH,Caster,,16,Lead,1,effect 16 has cylinder parts and a sound only (no STR asset): no effects/ row
+NPC_COMBOATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_GUIDEDATTACK,Target,,191,Lead,1,
+NPC_SELFDESTRUCTION,Target,,183,Lead,1,
+NPC_SPLASHATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_SUICIDE,Target,,185,Lead,1,
+NPC_POISON,Target,,192,Lead,1,
+NPC_BLINDATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_SILENCEATTACK,Target,,193,Lead,1,
+NPC_STUNATTACK,Target,,194,Lead,1,
+NPC_PETRIFYATTACK,Target,,195,Lead,1,
+NPC_CURSEATTACK,Target,,196,Lead,1,the roBrowserLegacy effect table has no entry for 196 (commented out there)
+NPC_SLEEPATTACK,Target,,197,Lead,1,
+NPC_RANDOMATTACK,none,,,Lead,1,the table lists it with an empty entry
+NPC_WATERATTACK,Hit,,51,Lead,1,effect 51 is a sound alone (no STR asset): no effects/ row
+NPC_GROUNDATTACK,Hit,,147,Lead,1,effect 147 is authored by an earlier batch (earthhit.str): reused
+NPC_FIREATTACK,Hit,,49,Lead,1,effect 49 is authored by an earlier batch (firehit1.str): reused
+NPC_WINDATTACK,Hit,,52,Lead,1,effect 52 is authored by an earlier batch (windhit1.str): reused
+NPC_POISONATTACK,Hit,,53,Lead,1,effect 53 is an SPR (sprite) part: not authored (no asset key form for a sprite)
+NPC_HOLYATTACK,Hit,,152,Lead,1,effect 152 is authored by an earlier batch (holyhit.str): reused
+NPC_DARKNESSATTACK,Target,,184,Lead,1,the roBrowserLegacy effect table has no entry for 184 (commented out there)
+NPC_DARKNESSATTACK,Hit,,180,Lead,1,the roBrowserLegacy effect table has no entry for 180 (commented out there)
+NPC_TELEKINESISATTACK,Target,,198,Lead,1,the roBrowserLegacy effect table has no entry for 198 (commented out there)
+NPC_MAGICALATTACK,Hit,,182,Lead,1,
+NPC_METAMORPHOSIS,none,,,Lead,1,the table lists it with an empty entry
+NPC_PROVOCATION,Success,,67,Lead,1,effect 67 is authored by an earlier batch (provoke.str): reused
+NPC_SMOKING,none,,,Lead,1,the table lists it with an empty entry
+NPC_SUMMONSLAVE,none,,,Lead,1,the table lists it with an empty entry
+NPC_EMOTION,none,,,Lead,1,the table lists it with an empty entry
+NPC_TRANSFORMATION,none,,,Lead,1,the table lists it with an empty entry
+NPC_BLOODDRAIN,Caster,,216,Lead,1,effect 216 is a 3D particle part (no STR asset): no effects/ row
+NPC_ENERGYDRAIN,Caster,,217,Lead,1,effect 217 is 3D and function parts (no STR asset): no effects/ row
+NPC_KEEPING,Target,,214,Lead,1,
+NPC_DARKBREATH,Target,,212,Lead,1,effect 212 is an SPR (sprite) part: not authored (no asset key form for a sprite)
+NPC_DARKBLESSING,none,,,Lead,1,the table lists it with an empty entry
+NPC_BARRIER,none,,,Lead,1,the table lists it with an empty entry
+NPC_DEFENDER,Target,,213,Lead,1,
+NPC_LICK,none,,,Lead,1,the table lists it with an empty entry
+NPC_HALLUCINATION,none,,,Lead,1,the table lists it with an empty entry
+NPC_REBIRTH,none,,,Lead,1,the table lists it with an empty entry
+NPC_SUMMONMONSTER,none,,,Lead,1,the table lists it with an empty entry
+NPC_RANDOMMOVE,none,,,Lead,1,the table lists it with an empty entry
+NPC_SPEEDUP,none,,,Lead,1,the table lists it with an empty entry
+NPC_REVENGE,none,,,Lead,1,the table lists it with an empty entry
+NPC_DARKCROSS,Target,,450,Lead,1,the table lists effect 450 with an empty entry (no parts): no effects/ row
+NPC_GRANDDARKNESS,none,,,Lead,1,the table lists it with an empty entry
