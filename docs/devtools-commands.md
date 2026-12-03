@@ -86,6 +86,7 @@ Not on the command line or a key; listed so they are found.
 | Dev auto-login | On start, logs in, picks a server and a character without a UI. Credentials come from the editor's prefs or a `dev-login.json` outside the repository, never from the repo. | 0001 FR-15 | implemented |
 | Network probe | The player started with `-uninarok-probe <mode>` runs a network probe. | 0001 | implemented |
 | Entity sandbox | A scene that spawns units on map cells with a panel (spawn, head and body turns, stress load). | 0009 | implemented |
+| Skill data listing | Editor menu `Tools/Ragnarok/Skills/Print Skill Data Listing`: builds the skill data and prints the listing to the console; writes no asset. Editor only (absent from every build). | 0014 FR-9 | implemented |
 
 ## 4. Rules for adding to this document
 
