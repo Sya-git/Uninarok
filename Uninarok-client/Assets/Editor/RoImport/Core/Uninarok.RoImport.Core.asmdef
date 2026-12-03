@@ -7,7 +7,9 @@
         "Uninarok.Networking",
         "Uninarok.SpriteCatalog",
         "Uninarok.Units",
-        "Uninarok.Effects"
+        "Uninarok.Effects",
+        "Uninarok.SkillData",
+        "Uninarok.Audio"
     ],
     "includePlatforms": [
         "Editor"

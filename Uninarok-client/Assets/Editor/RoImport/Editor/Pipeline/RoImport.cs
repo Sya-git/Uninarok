@@ -45,6 +45,9 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>The server's item_db.conf of this run (PLAN-0008 D21); null: the project setting.</summary>
         public string ItemDbPath;
 
+        /// <summary>The server's skill_db.conf of this run (PLAN-0014 D9); null: the project setting (<see cref="Catalog.RoImportSettings.SkillDbPath"/>).</summary>
+        public string SkillDbPath;
+
         /// <summary>Test hook: the folder of the own catalog CSV tables; null: the project's (PLAN-0008 4.2).</summary>
         internal string CatalogOwnTablesFolder;
 

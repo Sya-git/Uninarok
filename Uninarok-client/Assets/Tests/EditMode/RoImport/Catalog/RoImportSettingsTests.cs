@@ -31,5 +31,14 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(RoImportSettings.LanguageFor(new RoImportOptions { ItemTableLanguage = RoItemTableLanguage.English }), Is.EqualTo(RoItemTableLanguage.English));
             Assert.That(RoImportSettings.LanguageFor(null), Is.EqualTo(RoImportSettings.instance.ItemTableLanguage));
         }
+
+        // SPEC-0014 T0.2 (FR-2, FR-9; PLAN-0014 D9): the skill database path defaults to the server's skill_db.conf.
+        [Test]
+        public void TheSkillDbPathDefaultsToTheServerFile()
+        {
+            Assert.That(RoImportSettings.DefaultSkillDbPath, Is.EqualTo("../Hercules-2026.09/db/re/skill_db.conf"));
+            Assert.That(RoImportSettings.instance.SkillDbPath, Is.Not.Null.And.Not.Empty, "the setting always yields a path");
+            Assert.That(new RoImportOptions().SkillDbPath, Is.Null, "no override unless a run asks for one");
+        }
     }
 }

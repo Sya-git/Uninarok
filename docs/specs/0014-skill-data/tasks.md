@@ -19,7 +19,7 @@
 - [x] **T0.1** [quick] Criar `Assets/Scripts/SkillData/Uninarok.SkillData.asmdef` (runtime, todas as plataformas, `autoReferenced: true`, refs `Uninarok.Audio`, `Unity.Addressables`, `Unity.ResourceManager` apenas) com `AssemblyInfo.cs` `InternalsVisibleTo` para `Uninarok.SkillData.Tests`; e `Assets/Tests/EditMode/SkillData/Uninarok.SkillData.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs `Uninarok.SkillData`, `Uninarok.Audio`, `Uninarok.Audio.Testing`, NUnit). (FR-9)
   *Done when:* o Unity importa o projeto sem novo erro ou aviso de compilação em `Logs/Editor.log`.
 
-- [ ] **T0.2** [quick] Adicionar `Uninarok.SkillData` e `Uninarok.Audio` às referências de `Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor` e seu assembly de testes (plano §3); adicionar `SkillDbPath` (padrão `../Hercules-2026.09/db/re/skill_db.conf`) a `RoImportSettings` e uma sobrescrita a `RoImportOptions` (plano §7). (FR-2, FR-9)
+- [x] **T0.2** [quick] Adicionar `Uninarok.SkillData` e `Uninarok.Audio` às referências de `Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor` e seu assembly de testes (plano §3); adicionar `SkillDbPath` (padrão `../Hercules-2026.09/db/re/skill_db.conf`) a `RoImportSettings` e uma sobrescrita a `RoImportOptions` (plano §7). (FR-2, FR-9)
   *Done when:* o projeto compila; um teste EditMode lê o `SkillDbPath` padrão de `RoImportSettings`.
 
 - [ ] **T0.3** [quick] Adicionar `Cp1252` a `RoLubEncoding` (`Encoding.GetEncoding(1252)`; chamadores existentes inalterados) e o caso de `RoLubEncodingTests`: o byte 0xE1 lê como "á" sob `Cp1252`. (FR-1)

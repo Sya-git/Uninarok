@@ -36,6 +36,23 @@ namespace Uninarok.RoImport.Editor.Catalog
             }
         }
 
+        /// <summary>The server's skill database, relative to the Unity project folder (PLAN-0014 D9).</summary>
+        public const string DefaultSkillDbPath = "../Hercules-2026.09/db/re/skill_db.conf";
+
+        [SerializeField] string skillDbPath = DefaultSkillDbPath;
+
+        /// <summary>The server's skill_db.conf for the skill data of each skill, relative to the project folder or absolute.</summary>
+        public string SkillDbPath
+        {
+            get => string.IsNullOrWhiteSpace(skillDbPath) ? DefaultSkillDbPath : skillDbPath;
+            set
+            {
+                if (skillDbPath == value) return;
+                skillDbPath = value;
+                Save(true);
+            }
+        }
+
         /// <summary>The item database of one run as a full path: the override when given, else the setting.</summary>
         public static string ItemDbPathFor(RoImportOptions options)
         {

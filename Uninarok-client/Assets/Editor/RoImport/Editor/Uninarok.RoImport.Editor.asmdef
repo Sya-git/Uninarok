@@ -12,7 +12,10 @@
         "Unity.ResourceManager",
         "Uninarok.Networking",
         "Uninarok.Units",
-        "Uninarok.Effects"
+        "Uninarok.Effects",
+        "Uninarok.SkillData",
+        "Uninarok.Audio",
+        "Uninarok.Audio.Editor"
     ],
     "includePlatforms": [
         "Editor"
