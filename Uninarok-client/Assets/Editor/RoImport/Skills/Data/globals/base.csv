@@ -1,0 +1,16 @@
+# globals/base.csv: the by-blow caster effect (PLAN-0014 4.4; original-client-skill-data.md section 1, Lead).
+# On every skill damage packet the original plays EF_BASH (16) on the caster unless the skill is listed, and only for damage types 4 5 6 8 9 13 14.
+# Not authored (no fact in the plan or the reference note, so none is invented; PLAN-0014 4.7 lists them for this batch): the EF_BEGINSPELL (12) skill list
+# ("most magic"), the other skills without a by-blow effect ("some others"), CastAura per element (0..9), lockon, cellmarker and the ground unit types.
+Kind,Key,Effect,Source,ToCheck,Note
+perblow,,EF_BASH,Lead,1,id 16
+perblow-damagetype,4,,Lead,1,
+perblow-damagetype,5,,Lead,1,
+perblow-damagetype,6,,Lead,1,
+perblow-damagetype,8,,Lead,1,
+perblow-damagetype,9,,Lead,1,
+perblow-damagetype,13,,Lead,1,
+perblow-damagetype,14,,Lead,1,
+perblow-except,MG_COLDBOLT,none,Lead,1,bolts have no by-blow effect
+perblow-except,MG_FIREBOLT,none,Lead,1,bolts have no by-blow effect
+perblow-except,MG_LIGHTNINGBOLT,none,Lead,1,bolts have no by-blow effect

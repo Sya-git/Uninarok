@@ -1,0 +1,7 @@
+# motions/base.csv: the `default` row per caster kind (PLAN-0014 4.4; FR-3 defaults, Lead; original-client-skill-data.md section 2).
+# Player: cast pose SKILL frozen on frame 0, use SKILL once. Doram: use ATTACK2. Monster: no cast pose, its attack on use.
+# The note gives no doram cast pose; a doram is a player, so it takes the player cast pose (to check).
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+default,player,Skill,1,Skill,0,0,0,Lead,1,
+default,doram,Skill,1,Attack2,0,0,0,Lead,1,cast pose assumed equal to the player
+default,monster,None,0,Attack,0,0,0,Lead,1,
