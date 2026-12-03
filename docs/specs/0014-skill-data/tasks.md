@@ -120,7 +120,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T7.7** [core] Autorar o lote `archer` (64 skills: Archer, Hunter `JT_HUNTER_H`, Bard `JT_BARD_H`, Dancer `JT_DANCER_H`, Sniper, Clown, Gypsy), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para esses jobs.
 
-- [ ] **T7.8** [core] Autorar o lote `acolyte` (53 skills: Acolyte, Priest `JT_PRIEST_H`, Monk `JT_MONK_H`, High Priest, Champion), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
+- [x] **T7.8** [core] Autorar o lote `acolyte` (53 skills: Acolyte, Priest `JT_PRIEST_H`, Monk `JT_MONK_H`, High Priest, Champion), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)
   *Done when:* a listagem mostra 0 linhas faltando para esses jobs.
 
 - [ ] **T7.9** [core] Autorar o lote `merchant` (63 skills: Merchant, Blacksmith `JT_BLACKSMITH_H`, Alchemist `JT_ALCHEMIST_H`, Whitesmith, Creator), mesmas regras da T7.4. (FR-2, FR-3, FR-4, FR-5, FR-8)

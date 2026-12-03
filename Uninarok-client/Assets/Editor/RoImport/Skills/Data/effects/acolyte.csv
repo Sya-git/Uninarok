@@ -1,0 +1,26 @@
+# effects/acolyte.csv: effect ids introduced by the acolyte batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches, no row repeated: 66 (cure) of effects/swordman.csv and 1 (not authored there either).
+# Not authored (no STR asset: only 2D/3D/primitive/cylinder/function parts, SPR parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 1 12 37 38 39 42 140 166 253 254 261 262 263 265 266 267 318 319 328 329 330 374 376 377 402 510 512 514.
+# Of those, 330 and 514 have no entry in the effect table at all (330 is commented out there). 39 and 42 have an SPR (sprite) part: the asset key form for a sprite part is not defined in the plan, so they are not authored (the 3D parts of 42 are not authored either).
+# A part with only a sound has no Kind, so a sound-only part is not authored (140 254 267 329 376 are only that).
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+40,,0,Str,texture/effect/cross.str,effect/ef_signum.wav,,,,,,1,,,,Lead,1,
+41,,0,Str,texture/effect/angelus.str,effect/ef_angelus.wav,,,,,,1,,,,Lead,1,
+75,,0,Str,texture/effect/gloria.str,effect/priest_gloria.wav,,,,,,1,,,,Lead,1,
+76,,0,Str,texture/effect/magnificat.str,effect/priest_magnificat.wav,,,,,,1,,,,Lead,1,
+77,,0,Str,texture/effect/resurrection.str,effect/priest_resurrection.wav,,,,,,1,,,,Lead,1,the table also names a reduced variant resurrection_min (no column for it)
+78,,0,Str,texture/effect/recovery.str,effect/priest_recovery.wav,,,,,,1,,,,Lead,1,
+83,,0,Str,texture/effect/sanctuary.str,effect/priest_sanctuary.wav,,,,,,1,,,,Lead,1,
+84,,0,Str,texture/effect/impositio.str,effect/priest_impositio.wav,,,,,,1,,,,Lead,1,
+85,,0,Str,texture/effect/lexaeterna.str,effect/priest_lexaeterna.wav,,,,,,1,,,,Lead,1,
+86,,0,Str,texture/effect/aspersio.str,effect/priest_aspersio.wav,,,,,,1,,,,Lead,1,
+87,,0,Str,texture/effect/lexdivina.str,effect/priest_lexdivina.wav,,,,,,1,,,,Lead,1,
+88,,0,Str,texture/effect/suffragium.str,effect/priest_suffragium.wav,,,,,,1,,,,Lead,1,
+91,,0,Str,texture/effect/benedictio.str,effect/priest_benedictio.wav,,,,,,1,,,,Lead,1,
+112,,0,Str,texture/effect/kyrie.str,effect/priest_kyrie_eleison_a.wav,,,,,,1,,,,Lead,1,the table comment says the target plays priest_kyrie_eleison_b; it also names a reduced variant kyrie_min (no column for it)
+113,,0,Str,texture/effect/magnus.str,effect/priest_magnus.wav,,,,,,0,,,,Lead,1,
+136,,0,Str,texture/effect/slowp.str,effect/priest_slowpoison.wav,,,,,,0,,,,Lead,1,
+141,,0,Str,texture/effect/pneuma1.str,,,,,,,0,,,,Lead,1,the table picks pneuma1 pneuma2 or pneuma3 at random per play
+152,,0,Str,texture/effect/holyhit.str,,,,,,,1,,,,Lead,1,
+273,,0,Str,texture/effect/연환.str,effect/mon_연환.wav,,,,,,1,,,,Lead,1,Korean STR and wave name (decoded from the CP949 bytes in the table)
+440,,0,Str,texture/effect/asum.str,effect/아숨프티오.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)

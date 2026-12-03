@@ -1,0 +1,24 @@
+# motions/acolyte.csv: acolyte-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# IDLE (held stance): AL_INCAGI MO_CALLSPIRITS MO_ABSORBSPIRITS MO_BODYRELOCATION MO_STEELBODY MO_EXPLOSIONSPIRITS MO_KITRANSLATION CH_SOULCOLLECT. ATTACK slices (frames of the weapon attack): MO_TRIPLEATTACK MO_CHAINCOMBO MO_COMBOFINISH MO_EXTREMITYFIST CH_PALMSTRIKE CH_TIGERFIST CH_CHAINCRUSH. SKILL held on one frame (the table does not play it): MO_BLADESTOP MO_INVESTIGATE MO_FINGEROFFENSIVE.
+# Not expressible, left on the default: the table gives the Monk-line jobs (the DB.isMonk check) IDLE as the default use motion when a skill has no entry; the motion table is keyed by caster kind, not by job. AL_BLESSING is listed in the table with SKILL, the same as the player default, so it has no row.
+# The table applies an ATTACK slice only when the job and weapon have one (getSkillAttackSlice); the data keeps the slice.
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+AL_INCAGI,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_CALLSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_ABSORBSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_BODYRELOCATION,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_STEELBODY,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_EXPLOSIONSPIRITS,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_KITRANSLATION,player,,,Idle,,,,Lead,1,the table plays IDLE
+CH_SOULCOLLECT,player,,,Idle,,,,Lead,1,the table plays IDLE
+MO_TRIPLEATTACK,player,,,Attack,5,4,,Lead,1,
+MO_CHAINCOMBO,player,,,Attack,9,4,,Lead,1,
+MO_COMBOFINISH,player,,,Attack,13,2,,Lead,1,
+MO_EXTREMITYFIST,player,,,Attack,13,2,,Lead,1,
+CH_PALMSTRIKE,player,,,Attack,13,2,,Lead,1,
+CH_TIGERFIST,player,,,Attack,9,4,,Lead,1,
+CH_CHAINCRUSH,player,,,Attack,5,8,,Lead,1,
+MO_BLADESTOP,player,,,Skill,3,1,,Lead,1,the table holds SKILL on frame 3 without playing it; then IDLE after 3 s (not expressible here)
+MO_INVESTIGATE,player,,,Skill,4,1,,Lead,1,the table holds SKILL on frame 4 without playing it
+MO_FINGEROFFENSIVE,player,,,Skill,4,1,,Lead,1,the table holds SKILL on frame 4 without playing it
