@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: spark_a.quad
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/heal/spark_a.quad
+  Kind: 2
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames:
+  - texture/effect/pok3.tga
+  Textures:
+  - {fileID: 2800000, guid: 8a2711b176437af49822cce488037d99, type: 3}
+  Authored:
+    Facing: 0
+    Texture: 0
+    SrcBlend: 5
+    DstBlend: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 0.6
+    Alpha:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 4
+        outSlope: 4
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.25
+        value: 1
+        inSlope: 4
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.75
+        value: 1
+        inSlope: 0
+        outSlope: -4
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -4
+        outSlope: -4
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 9
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: -1.5, y: -1.5, z: 0}
+    StartMax: {x: 1.5, y: 1.5, z: 0}
+    EndMin: {x: -1.5, y: -1.5, z: 4}
+    EndMax: {x: 1.5, y: 1.5, z: 8}
+    Motion:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 1
+        outSlope: 1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 1
+        outSlope: 1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: 
+  Length: 1.3
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - 'SizePixels: 9 (size 9, random 2), source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'StartMin/StartMax: x and y in [-1.5, 1.5], z 0, source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'EndMin/EndMax: x and y in [-1.5, 1.5], z in [4, 8] cells (6 plus or minus 2), source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'MaxAlpha: 0.6, source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'SrcBlend/DstBlend: SrcAlpha / One (blendMode 2), source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'Alpha: fade in and out, source roBrowserLegacy EffectTable EF_HEAL (lead)'
+  - 'Length: 1.3 s, source roBrowserLegacy EffectTable EF_HEAL (lead)'

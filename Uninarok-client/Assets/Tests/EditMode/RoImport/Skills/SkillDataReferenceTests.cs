@@ -15,8 +15,6 @@ namespace Uninarok.RoImport.Tests
     [Category("NeedsData")]
     public class SkillDataReferenceTests
     {
-        const string PendingEffects = "T7.3 pending: needs the SPEC-0012 authored effect entries";
-
         SkillDataReferenceData _ref;
         SkillDatabase Db => _ref.Db;
 
@@ -171,7 +169,6 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        [Ignore(PendingEffects + " (no effects/ row for id 16)")]
         public void Fr4_EfBash_AndId16_GiveTheSameRow()
         {
             Assert.IsTrue(Db.TryGetEffect("EF_BASH", out EffectEntry byName));
@@ -181,7 +178,6 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        [Ignore(PendingEffects + " (warp portal id 321: quad and cylinder parts)")]
         public void Fr4_WarpPortal321_EveryPartHasAnAsset()
         {
             Assert.IsTrue(Db.TryGetEffect(321, out EffectEntry entry), "id 321 has a row");
@@ -238,7 +234,6 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        [Ignore(PendingEffects + " (effect ids 17 and 51 have no effects/ row)")]
         public void Fr5_MagnumBreakAndStormGust_ResolveToTheirFr4Rows()
         {
             foreach (int id in new[] { 17, 49, 89, 51 })

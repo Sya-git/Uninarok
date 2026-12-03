@@ -8587,6 +8587,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/ac_center2.tga",
+            "SourceHash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/ac_center2.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/ach_complete/f.bmp",
             "SourceHash": "e953ccebfd7456862a60f2894679fad77ac6cb486bd0cf365a8700e7e6410a0e",
             "Rules": 1,
@@ -13096,6 +13105,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/agi_up.bmp",
+            "SourceHash": "9b1a5b6f9723504e942c06a72063269092d497f92c70ff27459ed37854750a03",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/agi_up.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/ain_rhapsody/ain_rhapsody/ain_circle_01.bmp",
             "SourceHash": "75fff3bf0805e27d17896266ab2020b8cc81a8043522da6b35a359e6faf7c889",
             "Rules": 1,
@@ -13524,6 +13542,24 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/allow_b.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/alpha_center.tga",
+            "SourceHash": "faa164ba1256cfda6c1c20ef9cb241be6bb5f5cd9759d86801483252c541db51",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/alpha_center.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/alpha_down.tga",
+            "SourceHash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/alpha_down.tga.png"
             ],
             "Dependencies": []
         },
@@ -55707,6 +55743,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/hyper_novice/hn_spiral_pierce_max/spi_wind_08.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/ice.tga",
+            "SourceHash": "8756d0777dfec4722f4012a66552f1663d371b4e4ee481222c017e50bd58577a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/ice.tga.png"
             ],
             "Dependencies": []
         },
@@ -120214,6 +120259,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/pok3.tga",
+            "SourceHash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/pok3.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/pokjuk_a.bmp",
             "SourceHash": "0cb08fdf3ae908d75c25c5917ede600bc22da472e2e0e3015da0c1ddf9a18e03",
             "Rules": 1,
@@ -124278,6 +124332,24 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/ring_blue.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/ring_white.tga",
+            "SourceHash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/ring_white.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/ring_yellow.tga",
+            "SourceHash": "6433dd2c7484fccb1de33085d71153601f7db7a07cc0f78404cf10b8129a9e4a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/ring_yellow.tga.png"
             ],
             "Dependencies": []
         },

@@ -5,7 +5,7 @@
 # The string-keyed gunslinger_coin (a sound) ef_gs_increasing (STR parts) and ef_gs_increasing_cast (STR parts) have no numeric id: the effect-id column of skill-effects/ takes a number, so they are not authored.
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
 618,,0,Str,texture/effect/firehit1.str,effect/ef_firearrow1.wav,,,,,,1,,,,Lead,1,the table picks firehit1 to firehit3 and ef_firearrow1 to ef_firearrow3 at random per play
-619,,0,Str,texture/effect/freeze1.str,effect/ef_icearrow1.wav,,,,,,1,,,,Lead,1,the table picks freeze1 to freeze3 and ef_icearrow1 to ef_icearrow3 at random per play
+619,,0,Str,texture/effect/freeze.str,effect/ef_icearrow1.wav,,,,,,1,,,,Lead,1,the table names freeze (no %d in the file name: freeze.str) and picks ef_icearrow1 to ef_icearrow3 at random per play
 622,,0,Str,texture/effect/setsudan.str,effect/ef_thunderstorm.wav,,,,,,1,,,,Lead,1,
 635,,0,Str,texture/effect/fire dragon.str,effect/폭염룡.wav,,,,,,0,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
 636,,0,Str,texture/effect/icy.str,effect/빙정락.wav,,,,,,0,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
