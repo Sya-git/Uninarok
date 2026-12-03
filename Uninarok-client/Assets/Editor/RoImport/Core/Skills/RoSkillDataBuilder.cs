@@ -187,6 +187,7 @@ namespace Uninarok.RoImport.Core.Skills
                 foreach (int id in ResolveSkills(row.Skill, "flags", row))
                 {
                     SkillRecord r = _records[id];
+                    _result.Provenance.SetSkill(id, RoAuthoredAt.Of("flags", row, "flags"));
                     r.Flags = Set(r.Flags, SkillFlags.HideName, row.HideName);
                     r.Flags = Set(r.Flags, SkillFlags.HideCastBar, row.HideCastBar);
                     r.Flags = Set(r.Flags, SkillFlags.HideCastAura, row.HideCastAura);
@@ -268,7 +269,11 @@ namespace Uninarok.RoImport.Core.Skills
             var known = new HashSet<int>(jobs.Select(j => j.Job));
             foreach (var row in _authored.CoveredJobs)
             {
-                if (_client.JobIds.TryGetValue(row.Job, out int id) && known.Contains(id)) covered.Add(id);
+                if (_client.JobIds.TryGetValue(row.Job, out int id) && known.Contains(id))
+                {
+                    covered.Add(id);
+                    _result.Provenance.SetCoveredJob(id, RoAuthoredAt.Of("covered-jobs", row, "covered"));
+                }
                 else _report.AddProblem(SectionAuthored, Where("covered-jobs", row) + ": '" + row.Job + "' is not a decoded job");
             }
             for (int i = 0; i < jobs.Count; i++)
@@ -305,6 +310,7 @@ namespace Uninarok.RoImport.Core.Skills
                             m.Origin = MotionOrigin.Authored;
                             rows[(id, kind)] = m;
                             authoredUse[(id, kind)] = m.Use;
+                            _result.Provenance.SetSkill(id, RoAuthoredAt.Of("motions", row, "motion " + kind));
                         }
                     }
                 }
@@ -365,6 +371,7 @@ namespace Uninarok.RoImport.Core.Skills
                         m.Origin = MotionOrigin.Default;
                         defaults[(int)kind] = m;
                         given[(int)kind] = true;
+                        _result.Provenance.SetMotionDefault(kind, RoAuthoredAt.Of("motions", row, "motion default " + kind));
                     }
                 }
             }
@@ -410,6 +417,7 @@ namespace Uninarok.RoImport.Core.Skills
                     m.Source = state.Source;
                     m.ToCheck = state.ToCheck;
                     rows[key] = m;
+                    _result.Provenance.SetSkill(info.SkillId, RoAuthoredAt.Of("actor-states", state, "motion " + kind, "client state " + info.BeginMotionType));
                 }
             }
         }
@@ -470,7 +478,8 @@ namespace Uninarok.RoImport.Core.Skills
                     if (name == null && !string.IsNullOrEmpty(row.Name)) name = row.Name;
                     if (refName == null && row.Effect.IsName) refName = row.Effect.Text;
                     if (row.ToCheck) entry.ToCheck = true;
-                    parts.Add(MakePart(id, row, missingPaths));
+                    _result.Provenance.AddEffect(id, RoAuthoredAt.Of("effects", row, "part " + Num(row.Part)));
+                    parts.Add(MakePart(id, row, missingPaths, parts.Count));
                 }
                 entry.Name = name ?? refName ?? (reverse.TryGetValue(id, out string alias) ? alias : "");
                 entries.Add(entry);
@@ -498,24 +507,29 @@ namespace Uninarok.RoImport.Core.Skills
             _effectIds[name] = id;
         }
 
-        EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths)
+        EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths, int partIndex)
         {
             string asset = "";
             string where = "effect " + Num(effectId) + " part " + Num(row.Part);
             if (string.IsNullOrWhiteSpace(row.Asset))
             {
                 _report.AddProblem(SectionEffectPaths, where + ": no asset path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
             }
             else if (!Uninarok.Effects.EffectPath.TryNormalize(row.Asset, out string key))
             {
                 asset = row.Asset.Trim();
                 _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
             }
             else
             {
                 asset = key;
-                if (_effectKeyExists != null && !_effectKeyExists(key) && missingPaths.Add(key))
-                    _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
+                if (_effectKeyExists != null && !_effectKeyExists(key))
+                {
+                    _result.Provenance.MarkPartWithoutAsset(partIndex);
+                    if (missingPaths.Add(key)) _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
+                }
             }
 
             string wav = row.Wav ?? "";
@@ -615,6 +629,7 @@ namespace Uninarok.RoImport.Core.Skills
                 {
                     if (!authored.TryGetValue(id, out var p)) authored[id] = p = new PendingRow { Source = row.Source };
                     if (row.ToCheck) p.ToCheck = true;
+                    _result.Provenance.AddSkill(id, RoAuthoredAt.Of("skill-effects", row, "skill-effects " + (row.NoEffect ? "none" : row.Role.ToString())));
                     if (row.NoEffect || (row.Effect != null && row.Effect.IsNone)) { p.NoEffect = true; continue; }
                     if (row.Effect == null) continue;
                     p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1 });
@@ -868,6 +883,7 @@ namespace Uninarok.RoImport.Core.Skills
                 }
                 if (result.TryGetValue(number, out var existing) && existing.Key != row.MsiKey)
                     _report.AddConflict("refusal " + causeName + ": authored key " + row.MsiKey + ", same-name key " + existing.Key);
+                _result.Provenance.SetMessage(number, RoAuthoredAt.Of("refusals", row, "refusal"));
                 result[number] = new SkillMessage
                 {
                     Cause = number,
@@ -942,6 +958,7 @@ namespace Uninarok.RoImport.Core.Skills
                     continue;
                 }
                 byKey[row.Key] = c;
+                _result.Provenance.SetConstant(row.Key, RoAuthoredAt.Of("constants", row, "constant " + row.Key));
             }
             foreach (SkillConstantKey key in Enum.GetValues(typeof(SkillConstantKey)))
                 if (!byKey.ContainsKey(key)) _report.AddProblem(SectionConstants, "no constant row for " + key);

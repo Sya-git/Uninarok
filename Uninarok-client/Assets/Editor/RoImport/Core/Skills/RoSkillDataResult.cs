@@ -46,6 +46,9 @@ namespace Uninarok.RoImport.Core.Skills
 
         public RoSkillDataReport Report = new RoSkillDataReport();
 
+        /// <summary>The file and line of each authored value; for the editor viewer, not part of any asset.</summary>
+        public RoSkillProvenance Provenance = new RoSkillProvenance();
+
         static int[] NoEffects(int count)
         {
             var a = new int[count];

@@ -1257,5 +1257,71 @@ enum cashshop_error {
             StringAssert.Contains("useskill_fail_cause", reason);
             Assert.IsFalse(RoClifFailCauses.TryRead("", out _, out _));
         }
+
+        // ---- provenance for the viewer (FR-9) ----
+
+        [Test]
+        public void Provenance_AnAuthoredMotionPointsAtItsFileAndLine_AClientStateMotionAtTheStateRow()
+        {
+            var csv = BaseCsv().Add("motions", RoSkillCsv.MotionsHeader,
+                "TF_HIDING,player,Skill,1,Skill,,,0,Lead,1",
+                "SM_BASH,player,Skill,1,Skill,,,0,Lead,1");
+
+            var r = Build(Client(), csv);
+
+            var player = r.Provenance.ForSkill(Bash).Single(a => a.Field == "motion Player");
+            Assert.AreEqual("motions/t1.csv", player.File);
+            Assert.AreEqual(3, player.Line, "the header is line 1, the second data row line 3");
+            Assert.AreEqual("motions/t1.csv:3", player.Where);
+            Assert.AreEqual(DataSource.Lead, player.Source);
+            var doram = r.Provenance.ForSkill(Bash).Single(a => a.Field == "motion Doram");
+            Assert.AreEqual("actor-states/t0.csv", doram.File);
+            Assert.AreEqual("client state ST_ATTACK2", doram.Note);
+            Assert.AreEqual("motions/t0.csv", r.Provenance.ForMotionDefault(CasterKind.Player).File);
+            Assert.AreEqual(2, r.Provenance.ForMotionDefault(CasterKind.Player).Line);
+        }
+
+        [Test]
+        public void Provenance_AFlagRowHasItsLine_ASkillWithoutAuthoredRowsHasNone()
+        {
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,Lead,1");
+
+            var r = Build(Client(), csv);
+
+            var flag = r.Provenance.ForSkill(Hiding).Single(a => a.Field == "flags");
+            Assert.AreEqual("flags/t0.csv:2", flag.Where);
+            Assert.IsTrue(flag.ToCheck);
+            Assert.AreEqual(0, r.Provenance.ForSkill(ServerOnly).Count);
+        }
+
+        [Test]
+        public void Provenance_AConstantRowHasItsLine()
+        {
+            string[] lines = AllConstants();
+            var csv = BaseCsv().Add("constants", RoSkillCsv.ConstantsHeader, lines);
+
+            var r = Build(Client(), csv);
+
+            int index = Array.FindIndex(lines, l => l.StartsWith("BeforeHitLeadMs"));
+            var at = r.Provenance.ForConstant(SkillConstantKey.BeforeHitLeadMs);
+            Assert.AreEqual("constants/t0.csv", at.File);
+            Assert.AreEqual(index + 2, at.Line);
+        }
+
+        [Test]
+        public void Provenance_EffectPartRowsAndThePartsWithoutAnAsset()
+        {
+            var csv = BaseCsv().Add("effects", RoSkillCsv.EffectsHeader,
+                Part("16", "EF_BASH", 0, "Str", "a/16.str"), Part("17", "EF_MAGNUMBREAK", 0, "Str", "a/17.str"));
+
+            var missingAll = Build(ClientWithEffects(), csv, exists: k => false);
+            var presentAll = Build(ClientWithEffects(), csv, exists: k => true);
+
+            Assert.AreEqual("effects/t0.csv:3", missingAll.Provenance.ForEffect(17).Single().Where);
+            Assert.IsTrue(missingAll.Provenance.PartHasNoAsset(0));
+            Assert.IsTrue(missingAll.Provenance.PartHasNoAsset(1));
+            Assert.IsFalse(presentAll.Provenance.PartHasNoAsset(0));
+            Assert.IsFalse(presentAll.Provenance.PartHasNoAsset(1));
+        }
     }
 }

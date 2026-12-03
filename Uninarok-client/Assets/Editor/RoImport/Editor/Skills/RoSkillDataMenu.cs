@@ -12,5 +12,9 @@ namespace Uninarok.RoImport.Editor.Skills
         /// <summary>Builds and prints the listing; writes no asset.</summary>
         [MenuItem("Tools/Ragnarok/Skills/Print Skill Data Listing", priority = 51)]
         static void PrintSkillDataListing() => RoSkillDataImporter.Run(write: false);
+
+        /// <summary>Opens the read-only viewer of the built skill data (FR-9).</summary>
+        [MenuItem("Tools/Ragnarok/Skills/Skill Data Viewer", priority = 52)]
+        static void OpenSkillDataViewer() => RoSkillDataWindow.Open();
     }
 }

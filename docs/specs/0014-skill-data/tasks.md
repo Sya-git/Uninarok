@@ -87,7 +87,7 @@
 - [x] **T5.3** [core] Implementar os menus `Tools/Ragnarok/Skills/Import Skill Data` e `Tools/Ragnarok/Skills/Print Skill Data Listing` (`RoSkillDataMenu`, assembly só de editor, `includePlatforms: [Editor]`); adicionar a linha do menu de listagem a `docs/devtools-commands.md` §3 com a sintaxe como codificada. (FR-1, FR-9)
   *Done when:* os dois itens de menu aparecem; a listagem imprime e não escreve nenhum arquivo em `Assets/Data/Skills/`; a linha do §3 confere com o menu.
 
-- [ ] **T5.4** [core] Implementar `RoSkillDataWindow` (abas por tabela; filtro por id, nome, job, fonte, a-verificar; um job mostra seu pai e sua lista; uma skill mostra os jobs que a listam, sua linha de catálogo, seu motion por tipo de conjurador com a origem, suas refs de efeito com o estado de asset e cue de cada parte, e o arquivo e linha autorados de cada valor, guardados pelo builder no lado do editor; só leitura), o menu `Tools/Ragnarok/Skills/Skill Data Viewer`, e a linha do viewer em `docs/devtools-commands.md` §3. (FR-9)
+- [x] **T5.4** [core] Implementar `RoSkillDataWindow` (abas por tabela; filtro por id, nome, job, fonte, a-verificar; um job mostra seu pai e sua lista; uma skill mostra os jobs que a listam, sua linha de catálogo, seu motion por tipo de conjurador com a origem, suas refs de efeito com o estado de asset e cue de cada parte, e o arquivo e linha autorados de cada valor, guardados pelo builder no lado do editor; só leitura), o menu `Tools/Ragnarok/Skills/Skill Data Viewer`, e a linha do viewer em `docs/devtools-commands.md` §3. (FR-9)
   *Done when:* a janela abre; filtrar por `5` mostra Bash com seu arquivo e linha; a linha do viewer no §3 confere com o menu.
 
 ## Fase 6: Arquitetura

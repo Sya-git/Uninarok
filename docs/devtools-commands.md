@@ -87,6 +87,7 @@ Not on the command line or a key; listed so they are found.
 | Network probe | The player started with `-uninarok-probe <mode>` runs a network probe. | 0001 | implemented |
 | Entity sandbox | A scene that spawns units on map cells with a panel (spawn, head and body turns, stress load). | 0009 | implemented |
 | Skill data listing | Editor menu `Tools/Ragnarok/Skills/Print Skill Data Listing`: builds the skill data and prints the listing to the console; writes no asset. Editor only (absent from every build). | 0014 FR-9 | implemented |
+| Skill data viewer | Editor menu `Tools/Ragnarok/Skills/Skill Data Viewer`: a read-only window with a tab per table (skills, jobs, motions, effects, skill effects, messages, constants, report), a filter (id, name, job, source) and an "only to check" toggle; a selected skill shows its jobs, motions, effect refs and the authored file and line of each value. Builds the data on open and on Refresh; writes no asset. Editor only (absent from every build). | 0014 FR-9 | implemented |
 
 ## 4. Rules for adding to this document
 
