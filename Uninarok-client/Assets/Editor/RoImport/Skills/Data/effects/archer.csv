@@ -1,0 +1,14 @@
+# effects/archer.csv: effect ids introduced by the archer batch that have an STR part in the roBrowserLegacy effect table (PLAN-0014 4.4; Lead, facts only; STR names are files of texture/effect/ in the client data).
+# Reused from earlier batches, no row repeated: none (0 1 and 16 of this batch are listed as not authored in the earlier files).
+# Not authored (no STR asset: only 2D/3D/primitive/cylinder/function parts, SPR parts, a sound alone, or no table entry; the SPEC-0012 authored-asset task T7.3 was skipped): 0 1 16 99 100 115 119 145 278 279 280 281 282 283 284 285 286 287 288 289 291 292 293 294 295 296 386 387 388 389 393 394 395 396 500 517 606 607.
+# Of those, 395 396 500 have no entry in the effect table at all (commented out there) and 517 has an entry without parts. 145 606 and 607 are SPR (sprite) parts only: the asset key form for a sprite part is not defined in the plan, so they are not authored.
+# A part with only a sound has no Kind, so a sound-only part is not authored (99 100 115 119 278 to 289 291 to 294 386 388 389 393).
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+69,,0,Str,texture/effect/skidtrap.str,effect/hunter_skidtrap.wav,,,,,,0,,,,Lead,1,
+106,,0,Str,texture/effect/blastmine.str,effect/hunter_blastmine.wav,,,,,,0,,,,Lead,1,
+107,,0,Str,texture/effect/claymore.str,effect/hunter_claymoretrap.wav,,,,,,0,,,,Lead,1,
+108,,0,Str,texture/effect/freezing.str,effect/hunter_freezingtrap.wav,,,,,,0,,,,Lead,1,
+111,,0,Str,texture/effect/spring.str,effect/hunter_springtrap.wav,,,,,,0,,,,Lead,1,
+139,,0,Str,texture/effect/sandman.str,effect/hunter_sandman.wav,,,,,,0,,,,Lead,1,
+146,,0,Str,texture/effect/shockwavehit.str,,,,,,,1,,,,Lead,1,
+153,,0,Str,texture/effect/concentration.str,effect/ac_concentration.wav,,,,,,1,,,,Lead,1,

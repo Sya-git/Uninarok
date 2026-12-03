@@ -1,0 +1,8 @@
+# flags/archer.csv: hide flags of the archer batch (PLAN-0014 4.4). Lead: hideCastBar and hideCastAura of the roBrowserLegacy skill-effect table; HideName from its list of skills whose name is not shown when used (the two talking skills).
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,Source,ToCheck,Note
+AC_CHARGEARROW,,,1,,,,Lead,1,
+BA_MUSICALSTRIKE,,,1,,,,Lead,1,
+BA_FROSTJOKE,1,,,,,,Lead,1,talking skill
+DC_THROWARROW,,,1,,,,Lead,1,
+DC_SCREAM,1,,,,,,Lead,1,talking skill
+SN_FALCONASSAULT,,,1,,,,Lead,1,

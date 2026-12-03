@@ -1,0 +1,77 @@
+# skill-effects/archer.csv: the 64 skills of the archer batch (PLAN-0014 4.4, 4.7): Archer 7, Hunter 19, Bard 19, Dancer 19 (the ten BD_ skills are shared with Bard), Sniper 4, Clown 6, Gypsy 6 (the six CG_ skills are shared with Clown).
+# Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
+# Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; releaseEffectId = Release; beginCastEffectId = Casting; successEffectId = Success on the target.
+# damageEffectIdOnCaster and damageEffectIdOnTarget (played as each damage packet arrives) have no role of their own: they are Caster and Target rows with that said in the Note.
+# firstHitEffectId is a Hit row with "first hit" in the Note. The table names a few effects by a string key instead of a number (ef_ht_landmine ef_anklesnare ef_arrow_projectile ef_arrow_shower_target 496_beforecast and the ground keys 277_ground to 294_ground 394_ground and 517_music): they have no id, so they get no row and are named in the Note of their skill.
+# Sounds and assets live in effects/archer.csv.
+Skill,Role,Level,Effect,Source,ToCheck,Note
+AC_OWL,none,,,Lead,1,passive
+AC_VULTURE,none,,,Lead,1,passive
+AC_CONCENTRATION,Success,,153,Lead,1,on the caster
+AC_DOUBLE,Caster,,16,Lead,1,played as each damage packet arrives; the table also plays the string-keyed ef_arrow_projectile on the target per packet (no id)
+AC_DOUBLE,Hit,,0,Lead,1,standard hit flash on each hit
+AC_DOUBLE,Hit,,1,Lead,1,EF_HIT2 with the first hit of each damage packet only
+AC_SHOWER,Hit,,0,Lead,1,standard hit flash on each hit; the table also plays the string-keyed ef_arrow_shower_target on the target per damage packet and ef_arrow_projectile on release (no ids)
+AC_SHOWER,Hit,,1,Lead,1,EF_HIT2 on each hit
+AC_MAKINGARROW,none,,,Lead,1,the table lists it with an empty entry
+AC_CHARGEARROW,Caster,,16,Lead,1,played as each damage packet arrives; hides the cast aura (flags/archer.csv)
+AC_CHARGEARROW,Hit,,0,Lead,1,standard hit flash on each hit
+HT_SKIDTRAP,Target,,69,Lead,1,
+HT_LANDMINE,none,,,Lead,1,the table gives only the string-keyed target effect ef_ht_landmine (no id)
+HT_ANKLESNARE,none,,,Lead,1,the table gives only the string-keyed ground effect ef_anklesnare (no id)
+HT_SHOCKWAVE,Target,,145,Lead,1,
+HT_SHOCKWAVE,Hit,,146,Lead,1,
+HT_SANDMAN,Hit,,139,Lead,1,
+HT_FLASHER,Hit,,99,Lead,1,
+HT_FREEZINGTRAP,Hit,,108,Lead,1,
+HT_BLASTMINE,Hit,,106,Lead,1,
+HT_CLAYMORETRAP,Hit,,107,Lead,1,
+HT_REMOVETRAP,Target,,100,Lead,1,
+HT_TALKIEBOX,none,,,Lead,1,the table lists it with an empty entry
+HT_BEASTBANE,none,,,Lead,1,passive
+HT_FALCON,none,,,Lead,1,the table has no entry
+HT_STEELCROW,none,,,Lead,1,passive
+HT_BLITZBEAT,Target,,115,Lead,1,
+HT_DETECTING,Target,,119,Lead,1,
+HT_SPRINGTRAP,Target,,111,Lead,1,
+HT_PHANTASMIC,Hit,,1,Lead,1,EF_HIT2 on each hit; the table also plays the string-keyed ef_arrow_projectile before each hit (no id)
+HT_POWER,none,,,Lead,1,the table lists it with an empty entry
+BA_MUSICALLESSON,none,,,Lead,1,passive
+BA_MUSICALSTRIKE,none,,,Lead,1,the table gives only the string-keyed before-hit effect ef_arrow_projectile (no id); hides the cast aura (flags/archer.csv)
+BA_DISSONANCE,none,,,Lead,1,the table gives only the string-keyed ground effect 277_ground (no id)
+BA_FROSTJOKE,Casting,,295,Lead,1,a chat joke line (no visual); the skill name is hidden (flags/archer.csv)
+BA_WHISTLE,Target,,286,Lead,1,the table also gives the string-keyed ground effect 286_ground (no id)
+BA_ASSASSINCROSS,Target,,287,Lead,1,the table also gives the string-keyed ground effect 287_ground (no id)
+BA_POEMBRAGI,Target,,288,Lead,1,the table also gives the string-keyed ground effect 288_ground (no id)
+BA_APPLEIDUN,Target,,289,Lead,1,the table also gives the string-keyed ground effect 289_ground (no id)
+BA_PANGVOICE,Success,,606,Lead,1,on the target
+BD_ADAPTATION,none,,,Lead,1,the table lists it with an empty entry
+BD_ENCORE,none,,,Lead,1,the table lists it with an empty entry
+BD_LULLABY,Target,,278,Lead,1,the table also gives the string-keyed ground effect 278_ground (no id)
+BD_RICHMANKIM,Target,,279,Lead,1,the table also gives the string-keyed ground effect 279_ground (no id)
+BD_ETERNALCHAOS,Target,,280,Lead,1,the table also gives the string-keyed ground effect 280_ground (no id)
+BD_DRUMBATTLEFIELD,Target,,281,Lead,1,the table also gives the string-keyed ground effect 281_ground (no id)
+BD_RINGNIBELUNGEN,Target,,282,Lead,1,the table also gives the string-keyed ground effect 282_ground (no id)
+BD_ROKISWEIL,Target,,283,Lead,1,the table also gives the string-keyed ground effect 283_ground (no id)
+BD_INTOABYSS,Target,,284,Lead,1,the table also gives the string-keyed ground effect 284_ground (no id)
+BD_SIEGFRIED,Target,,285,Lead,1,the table also gives the string-keyed ground effect 285_ground (no id)
+DC_DANCINGLESSON,none,,,Lead,1,passive
+DC_THROWARROW,none,,,Lead,1,the table gives only the string-keyed before-hit effect ef_arrow_projectile (no id); hides the cast aura (flags/archer.csv)
+DC_UGLYDANCE,none,,,Lead,1,the table gives only the string-keyed ground effect 290_ground (no id)
+DC_SCREAM,Casting,,296,Lead,1,a chat scream line (no visual); the skill name is hidden (flags/archer.csv)
+DC_HUMMING,Target,,291,Lead,1,the table also gives the string-keyed ground effect 291_ground (no id)
+DC_DONTFORGETME,Target,,292,Lead,1,the table also gives the string-keyed ground effect 292_ground (no id)
+DC_FORTUNEKISS,Target,,293,Lead,1,the table also gives the string-keyed ground effect 293_ground (no id)
+DC_SERVICEFORYOU,Target,,294,Lead,1,the table also gives the string-keyed ground effect 294_ground (no id)
+DC_WINKCHARM,Success,,607,Lead,1,on the target
+SN_SIGHT,Target,,386,Lead,1,
+SN_FALCONASSAULT,Target,,387,Lead,1,hides the cast aura (flags/archer.csv)
+SN_SHARPSHOOTING,Hit,,388,Lead,1,the table also plays the string-keyed ef_arrow_projectile before each hit and 496_beforecast at the begin of the cast (no ids)
+SN_WINDWALK,Target,,389,Lead,1,
+CG_ARROWVULCAN,Target,,393,Lead,1,the table also plays the string-keyed ef_arrow_projectile before each hit (no id)
+CG_MOONLIT,Target,,394,Lead,1,the table also gives the string-keyed ground effect 394_ground (no id)
+CG_MARIONETTE,Target,,395,Lead,1,
+CG_MARIONETTE,Hit,,396,Lead,1,
+CG_SPECIALSINGER,none,,,Lead,1,the table has no entry
+CG_HERMODE,Ground,,517,Lead,1,the table also plays the string-keyed sound-only effect 517_music as the target effect (no id)
+CG_TAROTCARD,Success,,500,Lead,1,on the target

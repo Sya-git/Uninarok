@@ -1,0 +1,45 @@
+# motions/archer.csv: archer-batch skills whose use motion differs from the player default (PLAN-0014 4.4; Lead, SkillAction table of the roBrowserLegacy).
+# Only the player is listed: the table's per-skill action replaces the default SKILL; the doram and monster defaults stay. Empty cells keep the default (cast pose, slice, fast move).
+# ATTACK (weapon attack): AC_DOUBLE AC_SHOWER AC_CHARGEARROW BA_MUSICALSTRIKE DC_THROWARROW HT_PHANTASMIC SN_SHARPSHOOTING CG_ARROWVULCAN. PICKUP (PickUp): the ten HT_ trap skills with a pickup motion. SKILL held on frame 1 (the table does not play it): the 22 song and dance skills.
+# Not expressible, left on the default: SN_SIGHT (the table plays the player action ACTION, which has no SkillAction value here).
+Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note
+AC_DOUBLE,player,,,Attack,,,,Lead,1,
+AC_SHOWER,player,,,Attack,,,,Lead,1,the table plays ATTACK at half speed then holds READYFIGHT; the speed is not expressible here
+AC_CHARGEARROW,player,,,Attack,,,,Lead,1,
+BA_MUSICALSTRIKE,player,,,Attack,,,,Lead,1,
+DC_THROWARROW,player,,,Attack,,,,Lead,1,
+HT_PHANTASMIC,player,,,Attack,,,,Lead,1,
+SN_SHARPSHOOTING,player,,,Attack,,,,Lead,1,
+CG_ARROWVULCAN,player,,,Attack,,,,Lead,1,the table chains nine ATTACK plays (the later ones faster); only one is expressible here
+HT_LANDMINE,player,,,PickUp,,,,Lead,1,
+HT_ANKLESNARE,player,,,PickUp,,,,Lead,1,
+HT_SHOCKWAVE,player,,,PickUp,,,,Lead,1,
+HT_SANDMAN,player,,,PickUp,,,,Lead,1,
+HT_FLASHER,player,,,PickUp,,,,Lead,1,
+HT_FREEZINGTRAP,player,,,PickUp,,,,Lead,1,
+HT_BLASTMINE,player,,,PickUp,,,,Lead,1,
+HT_CLAYMORETRAP,player,,,PickUp,,,,Lead,1,
+HT_REMOVETRAP,player,,,PickUp,,,,Lead,1,
+HT_TALKIEBOX,player,,,PickUp,,,,Lead,1,
+DC_WINKCHARM,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+DC_FORTUNEKISS,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+DC_UGLYDANCE,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+DC_HUMMING,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+DC_DONTFORGETME,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+DC_SERVICEFORYOU,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BA_APPLEIDUN,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BA_DISSONANCE,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BA_WHISTLE,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BA_ASSASSINCROSS,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BA_POEMBRAGI,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_LULLABY,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_RICHMANKIM,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_ETERNALCHAOS,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_DRUMBATTLEFIELD,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_SIEGFRIED,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+CG_HERMODE,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_RINGNIBELUNGEN,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_ROKISWEIL,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+BD_INTOABYSS,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+CG_MOONLIT,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
+CG_MARIONETTE,player,,,Skill,1,1,,Lead,1,the table holds SKILL on frame 1 without playing it
