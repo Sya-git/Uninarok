@@ -1140,6 +1140,86 @@ skill_db: (
             StringAssert.Contains("refusals (3)", a);
         }
 
+        // FR-8: the listing prints every section in a fixed order with its count, items of several sections, the decode summary.
+        [Test]
+        public void Report_ToText_SectionsInTheFixedOrderWithTheirCounts_EmptyOnesAtZero()
+        {
+            var csv = BaseCsv().Add("motions", RoSkillCsv.MotionsHeader, "SM_BASH,player,,,Attack,,,,Lead,1");
+            var r = Build(Client(), csv, Messages(), Causes());
+            var log = new RoSkillDecodeLog();
+            log.Decoded("skillinfolist.lub", 7);
+            log.Decoded("skillid.lub", 3);
+            log.Missing("jobinheritlist.lub");
+            log.Undecodable("skillinfolist.lub", "SM_BASH", "bad cell");
+            r.Report.AddDecodeLog(log);
+
+            string[] lines = r.Report.ToText().Split('\n');
+            string[] titles =
+            {
+                "decoded entries per file", "missing client files", "undecodable entries", "skills without an effect row",
+                "unresolved effect names", "skill effect ids without an effect entry", "duplicate effect names",
+                "effect names without an id", "effect part paths without an asset", "wavs without a cue",
+                "actor states without an action", "conflicts", "catalog", "jobs", "motions", "refusals", "constants",
+                "skill effects", "globals", "authored rows",
+            };
+            int last = -1;
+            foreach (string title in titles)
+            {
+                int at = Array.FindIndex(lines, l => l.StartsWith(title + " (", StringComparison.Ordinal));
+                Assert.Greater(at, last, "section '" + title + "' is printed after the previous one");
+                last = at;
+            }
+
+            string text = r.Report.ToText();
+            StringAssert.Contains("decoded entries per file (2)\n  skillid.lub: 3\n  skillinfolist.lub: 7\n", text);
+            StringAssert.Contains("missing client files (1)\n  jobinheritlist.lub\n", text);
+            StringAssert.Contains("undecodable entries (1)\n  skillinfolist.lub|SM_BASH|bad cell\n", text);
+            StringAssert.Contains("conflicts (1)\n", text);
+            StringAssert.Contains("actor states without an action (1)\n  ST_NINJAREADY\n", text);
+            StringAssert.Contains("wavs without a cue (0)\n", text);
+            StringAssert.Contains("globals (0)\n", text);
+            Assert.IsFalse(text.Contains("\r"));
+        }
+
+        [Test]
+        public void Report_ToText_TwoBuildsOfTheSameInput_PrintTheSameText()
+        {
+            string Make()
+            {
+                var csv = BaseCsv().Add("motions", RoSkillCsv.MotionsHeader, "SM_BASH,player,,,Attack,,,,Lead,1");
+                var r = Build(Client(), csv, Messages(), Causes());
+                var log = new RoSkillDecodeLog();
+                log.Decoded("skillinfolist.lub", 7);
+                log.Missing("x.lub");
+                r.Report.AddDecodeLog(log);
+                return r.Report.ToText();
+            }
+
+            Assert.AreEqual(Make(), Make());
+        }
+
+        [Test]
+        public void Report_ToText_AProblemAddedTwice_AppearsOnce()
+        {
+            var r = Build(Client(), BaseCsv(), Messages(), Causes());
+            var log = new RoSkillDecodeLog();
+            log.Missing("x.lub");
+            log.Missing("x.lub");
+            r.Report.AddDecodeLog(log);
+            r.Report.AddDecodeLog(log);
+            r.Report.AddProblem("wavs without a cue", "a.wav");
+            r.Report.AddProblem("wavs without a cue", "a.wav");
+            r.Report.AddConflict("same pair");
+            r.Report.AddConflict("same pair");
+
+            string text = r.Report.ToText();
+
+            StringAssert.Contains("missing client files (1)\n  x.lub\n", text);
+            StringAssert.Contains("wavs without a cue (1)\n  a.wav\n", text);
+            StringAssert.Contains("  same pair\n", text);
+            Assert.AreEqual(1, text.Split(new[] { "same pair" }, StringSplitOptions.None).Length - 1);
+        }
+
         // ---- clif.h cause list ----
 
         [Test]

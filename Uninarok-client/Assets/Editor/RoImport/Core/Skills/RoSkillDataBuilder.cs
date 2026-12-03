@@ -17,22 +17,22 @@ namespace Uninarok.RoImport.Core.Skills
     /// </summary>
     public sealed class RoSkillDataBuilder
     {
-        const string SectionAuthored = "authored rows";
-        const string SectionCatalog = "catalog";
-        const string SectionJobs = "jobs";
-        const string SectionMotions = "motions";
-        const string SectionActorStates = "actor states without an action";
-        const string SectionRefusals = "refusals";
-        const string SectionConstants = "constants";
-        const string SectionEffectNames = "effect names without an id";
-        const string SectionEffectDuplicates = "duplicate effect names";
-        const string SectionEffectPaths = "effect part paths without an asset";
-        const string SectionWavs = "wavs without a cue";
-        const string SectionEffectIds = "skill effect ids without an effect entry";
-        const string SectionUnresolved = "unresolved effect names";
-        const string SectionSkillEffects = "skill effects";
-        const string SectionGlobals = "globals";
-        const string SectionCoverage = "skills without an effect row";
+        const string SectionAuthored = RoSkillDataReport.SectionAuthored;
+        const string SectionCatalog = RoSkillDataReport.SectionCatalog;
+        const string SectionJobs = RoSkillDataReport.SectionJobs;
+        const string SectionMotions = RoSkillDataReport.SectionMotions;
+        const string SectionActorStates = RoSkillDataReport.SectionActorStates;
+        const string SectionRefusals = RoSkillDataReport.SectionRefusals;
+        const string SectionConstants = RoSkillDataReport.SectionConstants;
+        const string SectionEffectNames = RoSkillDataReport.SectionEffectNames;
+        const string SectionEffectDuplicates = RoSkillDataReport.SectionEffectDuplicates;
+        const string SectionEffectPaths = RoSkillDataReport.SectionEffectPaths;
+        const string SectionWavs = RoSkillDataReport.SectionWavs;
+        const string SectionEffectIds = RoSkillDataReport.SectionEffectIds;
+        const string SectionUnresolved = RoSkillDataReport.SectionUnresolved;
+        const string SectionSkillEffects = RoSkillDataReport.SectionSkillEffects;
+        const string SectionGlobals = RoSkillDataReport.SectionGlobals;
+        const string SectionCoverage = RoSkillDataReport.SectionCoverage;
 
         static readonly CasterKind[] Casters = { CasterKind.Player, CasterKind.Doram, CasterKind.Monster };
 

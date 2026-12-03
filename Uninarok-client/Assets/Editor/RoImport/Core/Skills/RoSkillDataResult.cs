@@ -56,13 +56,47 @@ namespace Uninarok.RoImport.Core.Skills
 
     /// <summary>
     /// The import listing (FR-8): problems by section and the decoded-versus-authored conflicts, each item once, plus counts.
-    /// <see cref="ToText"/> is deterministic (invariant culture, sections in ordinal order, items in the order they were found).
+    /// <see cref="ToText"/> is deterministic (invariant culture, sections in a fixed order, items in the order they were found).
     /// </summary>
     public sealed class RoSkillDataReport
     {
         readonly Dictionary<string, List<string>> _problems = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         readonly List<string> _conflicts = new List<string>();
         readonly HashSet<string> _seen = new HashSet<string>(StringComparer.Ordinal);
+        readonly SortedDictionary<string, int> _decoded = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        // Section names (also the titles in the listing); the builder files its problems under these.
+        internal const string SectionDecoded = "decoded entries per file";
+        internal const string SectionMissingFiles = "missing client files";
+        internal const string SectionUndecodable = "undecodable entries";
+        internal const string SectionCoverage = "skills without an effect row";
+        internal const string SectionUnresolved = "unresolved effect names";
+        internal const string SectionEffectIds = "skill effect ids without an effect entry";
+        internal const string SectionEffectDuplicates = "duplicate effect names";
+        internal const string SectionEffectNames = "effect names without an id";
+        internal const string SectionEffectPaths = "effect part paths without an asset";
+        internal const string SectionWavs = "wavs without a cue";
+        internal const string SectionActorStates = "actor states without an action";
+        internal const string SectionConflicts = "conflicts";
+        internal const string SectionCatalog = "catalog";
+        internal const string SectionJobs = "jobs";
+        internal const string SectionMotions = "motions";
+        internal const string SectionRefusals = "refusals";
+        internal const string SectionConstants = "constants";
+        internal const string SectionSkillEffects = "skill effects";
+        internal const string SectionGlobals = "globals";
+        internal const string SectionAuthored = "authored rows";
+
+        /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
+        static readonly string[] SectionOrder =
+        {
+            SectionDecoded, SectionMissingFiles, SectionUndecodable,
+            SectionCoverage, SectionUnresolved, SectionEffectIds,
+            SectionEffectDuplicates, SectionEffectNames, SectionEffectPaths, SectionWavs,
+            SectionActorStates, SectionConflicts,
+            SectionCatalog, SectionJobs, SectionMotions, SectionRefusals, SectionConstants, SectionSkillEffects, SectionGlobals,
+            SectionAuthored,
+        };
 
         /// <summary>Rows (skills, motions, messages, constants) still marked "to check".</summary>
         public int ToCheckRows;
@@ -124,7 +158,23 @@ namespace Uninarok.RoImport.Core.Skills
             if (_seen.Add("C|" + text)) _conflicts.Add(text);
         }
 
-        /// <summary>The listing text (T4.3 and T4.4 add their sections to the same layout).</summary>
+        /// <summary>
+        /// Takes the summary of the decoding of the client files: decoded counts per file, missing files and entries that could
+        /// not be decoded (PLAN-0014 4.5). Called by the importer after <see cref="RoSkillDataBuilder.Build"/>; calling it again
+        /// with the same log adds nothing.
+        /// </summary>
+        public void AddDecodeLog(RoSkillDecodeLog log)
+        {
+            if (log == null) return;
+            foreach (string file in log.DecodedFiles) _decoded[file] = log.DecodedCount(file);
+            foreach (string file in log.MissingFiles) AddProblem(SectionMissingFiles, file);
+            foreach (string entry in log.UndecodableEntries) AddProblem(SectionUndecodable, entry);
+        }
+
+        /// <summary>
+        /// The listing text: the counts, then every section of <see cref="SectionOrder"/> in that order with its count (0 when
+        /// empty, so the owner sees the check ran), then any other section by ordinal name. Each item appears once.
+        /// </summary>
         public string ToText()
         {
             var sb = new StringBuilder();
@@ -139,15 +189,30 @@ namespace Uninarok.RoImport.Core.Skills
             Line(sb, "effect refs resolved: " + Num(ResolvedEffectRefs) + ", unresolved: " + Num(UnresolvedEffectRefs));
             Line(sb, "skills missing in covered jobs and NPC_*: " + Num(MissingInCovered));
             Line(sb, "rows to check: " + Num(ToCheckRows));
-            Line(sb, "conflicts (" + Num(_conflicts.Count) + ")");
-            foreach (string c in _conflicts) Line(sb, "  " + c);
-            foreach (string section in Sections)
+            var printed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string section in SectionOrder)
             {
-                var list = _problems[section];
-                Line(sb, section + " (" + Num(list.Count) + ")");
-                foreach (string p in list) Line(sb, "  " + p);
+                printed.Add(section);
+                PrintSection(sb, section);
             }
+            foreach (string section in Sections)
+                if (!printed.Contains(section)) PrintSection(sb, section);
             return sb.ToString();
+        }
+
+        void PrintSection(StringBuilder sb, string section)
+        {
+            IReadOnlyList<string> items;
+            if (section == SectionConflicts) items = _conflicts;
+            else if (section == SectionDecoded)
+            {
+                var lines = new List<string>();
+                foreach (var kv in _decoded) lines.Add(kv.Key + ": " + Num(kv.Value));
+                items = lines;
+            }
+            else items = Problems(section);
+            Line(sb, section + " (" + Num(items.Count) + ")");
+            foreach (string item in items) Line(sb, "  " + item);
         }
 
         static string Num(int n) { return n.ToString(CultureInfo.InvariantCulture); }

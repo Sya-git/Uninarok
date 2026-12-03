@@ -30,6 +30,9 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>Files reported through Missing.</summary>
         public IReadOnlyList<string> MissingFiles => _missing;
 
+        /// <summary>The files reported through Decoded, in the order first reported.</summary>
+        public IReadOnlyCollection<string> DecodedFiles => _decoded.Keys;
+
         /// <summary>Sum of the counts reported through Decoded for the file (0 when none).</summary>
         public int DecodedCount(string file) => _decoded.TryGetValue(file, out int count) ? count : 0;
 
