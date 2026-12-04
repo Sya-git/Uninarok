@@ -2,150 +2,150 @@
 
 | | |
 |---|---|
-| **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
+| **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
 | **Status** | Implemented |
 
-**How to use this file**
-- Start only when TASKS-0002 phases 0 to 6, TASKS-0003 phases 0 to 6, TASKS-0004 phases 0 to 5 and TASKS-0005 phases 0 to 4 are done (foundation, model prefabs, ground and `RoMapSpace`, map data and `MapRoot`). Tasks here use those contracts as written in their plans.
-- Do tasks **in order**. One task = one reviewable commit. Tick the box in the same commit. Commit message format: `feat(0006): T3.2 implement RoRswPlacement` (CLAUDE.md §1.4).
-- Each task lists the requirements it serves (`FR-n`) and a **Done when** check. Do not tick without verifying it and reporting the evidence.
-- Tests come before implementation. A "tests" task is committed with its tests marked `[Ignore("pending Tn")]`; the implementation task removes the attribute and the tests must pass.
-- Test command (batch): `Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -quit`. Tests marked `NeedsData` need the source data folder and are ignored with a message when it is absent.
-- Paths are relative to `Uninarok-client/Assets/Editor/RoImport/` unless written in full. Class names and contracts are in `plan.md` §4; do not redesign them here. If a spike (phase 0) shows a plan rule is wrong, stop and update `plan.md` first with a note under Decisions.
-- Spike scripts are scratch code: delete them when the task is done. Production code never parses RSW bytes (PLAN-0002 §1).
-- Steps that need the running editor (scratch scenes, screenshots, baking, Profiler) are done with the Unity MCP when it is connected, otherwise by the owner.
-- Unrelated problems go to `docs/specs/BACKLOG.md` as one line each.
+**Como usar este arquivo**
+- Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
+- Faça as tarefas **em ordem**. Uma tarefa = um commit revisável. Marque a caixa no mesmo commit. Formato da mensagem de commit: `feat(0006): T3.2 implement RoRswPlacement` (CLAUDE.md §1.4).
+- Cada tarefa lista os requisitos que atende (`FR-n`) e uma verificação **Done when**. Não marque sem verificar e reportar a evidência.
+- Os testes vêm antes da implementação. Uma tarefa de "testes" é commitada com seus testes marcados com `[Ignore("pending Tn")]`; a tarefa de implementação remove o atributo e os testes devem passar.
+- Comando de teste (lote): `Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -quit`. Testes marcados com `NeedsData` precisam da pasta de dados de origem e são ignorados com uma mensagem quando ela está ausente.
+- Os caminhos são relativos a `Uninarok-client/Assets/Editor/RoImport/`, a menos que escritos por completo. Os nomes de classe e contratos estão em `plan.md` §4; não os redesenhe aqui. Se um spike (fase 0) mostrar que uma regra do plano está errada, pare e atualize primeiro o `plan.md` com uma nota em Decisões.
+- Scripts de spike são código descartável: exclua-os quando a tarefa terminar. O código de produção nunca faz parsing de bytes de RSW (PLAN-0002 §1).
+- Passos que precisam do editor em execução (cenas descartáveis, capturas de tela, baking, Profiler) são feitos com o Unity MCP quando está conectado, caso contrário pelo owner.
+- Problemas não relacionados vão para `docs/specs/BACKLOG.md`, uma linha cada.
 
 ---
 
-## Phase 0: Verify before building
+## Fase 0: Verificar antes de construir
 
-- [x] **T0.1** Check the data and the old code: list the three reference maps (`map/<name>.rsw`, `.gnd`, `.gat`) and count every `.rsw` under `map/`; list scenes and prefabs in the project that were made by `RswImporter.cs` and what refers to them. Record the counts and the list in the PR. (FR-1, FR-12)
-  *Done when:* every reference file exists or its absence is agreed with the owner, and the list of old scenes and users is in the PR.
-  *Result (2026-11-18):* the map files are at the data root `Assets/Editor/GRF Resources~/data/` (the default of `RoSourceLocation`, no preference set), not in `map/` (as PLAN-0004 D11 and PLAN-0005 D9); the converter enumerates the data root for `.rsw`, not `map/`. All nine reference files present: prontera `.rsw` 417,262 B, `.gnd` 3,334,150 B, `.gat` 2,446,094 B; izlude 228,430 / 2,327,838 / 1,608,014 B; prt_fild08 219,402 / 5,272,734 / 3,200,014 B. The data set has 3 `.rsw` in total. Old code: `Assets/Editor/RswImporter.cs` (compiled out by `RO_LEGACY_IMPORTERS`) has no users; no scene, prefab or asset in `Assets/` was made by it or refers to it (the only scene is `Assets/Scenes/Bootstrap.unity`, no `.rsw` outside the hidden data folder); `UtilExtensions.cs` was already deleted by TASKS-0004 T8.4, so T8.5 deletes only `RswImporter.cs` and its `.meta`.
-- [x] **T0.2** Map GRF to the file fields (plan §4.1). In a scratch editor script load each reference `.rsw` through the GRF `Rsw` class and print the version, the file references, the water, the lighting values and the first and last object of each type, taking GRF's values as they are (no comparison with the file bytes, plan D11). Check the counts against `reference-models.md` §4. Write into `plan.md` §4.1 a table: one row per `RoRsw` field with the GRF member that supplies it, and one note for every derived member that must not be used. Record the versions of the three maps and where the water plane is read from. (FR-1, FR-7)
-  *Done when:* every `RoRsw` field has a GRF member (or is declared absent for the version), the versions are recorded, and the table is in `plan.md`.
-  *Result (2026-11-18):* field table, members not to use and observed counts in plan §4.1 (scratch code run in the editor through the Unity MCP, no file kept). All three maps are RSW 2.1, water read from the RSW. Findings for later tasks: `NodeName` is non-empty on every instance (T0.3 decides), `BlockType` is uninitialized memory on 2.1 so `Collision` is not kept (plan §4.3 updated), `AnimationSpeed` is 1 or 0.01 (a multiplier, not a percentage; T0.3 confirms on the clock towers), and 395 instances have mirrored scale (the data does have them, unlike the models of `reference-models.md` §5). GRF's totals differ from `reference-models.md` §4 (prt_fild08 570/23 vs 616/26, prontera 1303/62 vs 1367/67, izlude 552/90 vs 579/93) while every notable content matches; which numbers T1.2 pins is for the owner.
-- [x] **T0.3** Verify the rules table (plan §4.3, §4.4). In a scratch editor script place the models of prt_fild08 using the GRF values of T0.2 and the candidate rules (centre offset from `RoMapSpace`, position scale, rotation order and signs, scale Y sign), on the throwaway ground of TASKS-0004, and compare with the reference viewer from top, front and oblique. Do the four models earlier reported as misplaced first, then the control group of `reference-models.md`, then prontera's two clock towers and izlude. For any model that differs change the rule (not the model) and repeat; check the earlier models after every change. Also record: non-empty `NodeName` values (count and whether the node is the main node), animation types and speeds seen, collision values seen, a check of the ambient and sun colours against the reference viewer, and the sun direction against the shadow of a tall model. Record the final rules and "result by model" in `plan.md` §4.3 and §4.4, and decide with the owner on `NodeName`. (FR-3, FR-8)
-  *Done when:* all four reported models, the control group and both clock towers match in the three views, the rules table and lighting rule are in `plan.md`, the owner has seen the comparison images, and the scratch script is deleted.
-  *Result (2026-11-18):* the candidate rules hold except the scale Y sign, which is +1 (plan §4.3, D13). The owner compared shots of prt_fild08 (whole map; mushrooms, vine, bushes, palms), izlude (whole map; the mirrored axe and hammer on their bench) and prontera (whole map, both clock towers, lighting) with the reference viewer: all match. Lighting rule in plan §4.4. `NodeName` is ignored (owner), the warning only for a child node. Animation types and speeds recorded in §4.3; the RSW `AnimSpeed` (0.01 on the clock towers) is applied as `Animator.speed` (owner, plan D14). Spike code ran as editor snippets in unsaved scenes; nothing kept on disk.
-- [x] **T0.4** Record the ground-contact samples (plan §4.3). With the owner, pick at least 20 models across the three reference maps (street props, buildings, fountains and bridges, trees on slopes, the clock towers), measure for each in the reference viewer the vertical distance between the model's lowest point and the ground under it, and write `Assets/Tests/EditMode/RoImport/Rsw/ground-contact.json` (map, instance index, model file, expected distance, tolerance). (FR-4)
-  *Done when:* the file has at least 20 samples with distances the owner agrees with, and it is committed.
-  *Result (2026-11-18):* 29 samples (9 prt_fild08, 10 prontera, 10 izlude): street props, buildings, the fountain, both clock towers, the iz_bridge01 bridge, the airship, bushes and vines on slopes. Distances measured in a scratch scene with the T0.3 rules (lowest vertex to the ground under it, Unity units), tolerance 0.05; the owner checked them against the reference viewer and agreed.
+- [x] **T0.1** Verificar os dados e o código antigo: listar os três mapas de referência (`map/<name>.rsw`, `.gnd`, `.gat`) e contar todo `.rsw` em `map/`; listar cenas e prefabs do projeto que foram feitos por `RswImporter.cs` e o que se refere a eles. Registrar as contagens e a lista no PR. (FR-1, FR-12)
+  *Done when:* todo arquivo de referência existe ou sua ausência foi acordada com o owner, e a lista de cenas antigas e usuários está no PR.
+  *Resultado (2026-11-18):* os arquivos de mapa estão na raiz de dados `Assets/Editor/GRF Resources~/data/` (o padrão de `RoSourceLocation`, sem preferência definida), não em `map/` (como no PLAN-0004 D11 e PLAN-0005 D9); o converter enumera a raiz de dados em busca de `.rsw`, não `map/`. Todos os nove arquivos de referência presentes: prontera `.rsw` 417,262 B, `.gnd` 3,334,150 B, `.gat` 2,446,094 B; izlude 228,430 / 2,327,838 / 1,608,014 B; prt_fild08 219,402 / 5,272,734 / 3,200,014 B. O conjunto de dados tem 3 `.rsw` no total. Código antigo: `Assets/Editor/RswImporter.cs` (compilado fora por `RO_LEGACY_IMPORTERS`) não tem usuários; nenhuma cena, prefab ou asset em `Assets/` foi feito por ele nem se refere a ele (a única cena é `Assets/Scenes/Bootstrap.unity`, nenhum `.rsw` fora da pasta de dados oculta); `UtilExtensions.cs` já tinha sido excluído pelo TASKS-0004 T8.4, então a T8.5 exclui apenas `RswImporter.cs` e seu `.meta`.
+- [x] **T0.2** Mapear o GRF para os campos do arquivo (plan §4.1). Em um script de editor descartável, carregar cada `.rsw` de referência pela classe `Rsw` do GRF e imprimir a versão, as referências de arquivo, a água, os valores de iluminação e o primeiro e o último objeto de cada tipo, tomando os valores do GRF como estão (sem comparação com os bytes do arquivo, plan D11). Conferir as contagens com `reference-models.md` §4. Escrever em `plan.md` §4.1 uma tabela: uma linha por campo de `RoRsw` com o membro do GRF que o fornece, e uma nota para cada membro derivado que não deva ser usado. Registrar as versões dos três mapas e de onde o plano de água é lido. (FR-1, FR-7)
+  *Done when:* todo campo de `RoRsw` tem um membro do GRF (ou é declarado ausente para a versão), as versões estão registradas e a tabela está no `plan.md`.
+  *Resultado (2026-11-18):* tabela de campos, membros a não usar e contagens observadas no plan §4.1 (código descartável executado no editor pelo Unity MCP, nenhum arquivo mantido). Os três mapas são RSW 2.1, água lida do RSW. Achados para tarefas posteriores: `NodeName` é não vazio em toda instância (a T0.3 decide), `BlockType` é memória não inicializada na 2.1, então `Collision` não é mantido (plan §4.3 atualizado), `AnimationSpeed` é 1 ou 0.01 (um multiplicador, não uma porcentagem; a T0.3 confirma nas torres do relógio), e 395 instâncias têm escala espelhada (os dados as têm, ao contrário dos modelos de `reference-models.md` §5). Os totais do GRF diferem de `reference-models.md` §4 (prt_fild08 570/23 vs 616/26, prontera 1303/62 vs 1367/67, izlude 552/90 vs 579/93) enquanto todo conteúdo notável coincide; quais números a T1.2 fixa é decisão do owner.
+- [x] **T0.3** Verificar a tabela de regras (plan §4.3, §4.4). Em um script de editor descartável, posicionar os modelos do prt_fild08 usando os valores do GRF da T0.2 e as regras candidatas (offset do centro de `RoMapSpace`, escala de posição, ordem e sinais de rotação, sinal de Y da escala), sobre o terreno descartável do TASKS-0004, e comparar com o visualizador de referência por cima, de frente e em oblíquo. Fazer primeiro os quatro modelos reportados antes como mal posicionados, depois o grupo de controle de `reference-models.md`, depois as duas torres do relógio de prontera e a izlude. Para qualquer modelo que difira, mudar a regra (não o modelo) e repetir; conferir os modelos anteriores após cada mudança. Registrar também: valores não vazios de `NodeName` (contagem e se o nó é o nó principal), tipos e velocidades de animação vistos, valores de colisão vistos, uma verificação das cores de ambiente e sol contra o visualizador de referência, e a direção do sol contra a sombra de um modelo alto. Registrar as regras finais e o "resultado por modelo" em `plan.md` §4.3 e §4.4, e decidir com o owner sobre `NodeName`. (FR-3, FR-8)
+  *Done when:* os quatro modelos reportados, o grupo de controle e ambas as torres do relógio coincidem nas três vistas, a tabela de regras e a regra de iluminação estão no `plan.md`, o owner viu as imagens de comparação e o script descartável foi excluído.
+  *Resultado (2026-11-18):* as regras candidatas se sustentam exceto o sinal de Y da escala, que é +1 (plan §4.3, D13). O owner comparou capturas do prt_fild08 (mapa inteiro; cogumelos, vinha, arbustos, palmeiras), da izlude (mapa inteiro; o machado e o martelo espelhados sobre a bancada) e de prontera (mapa inteiro, ambas as torres do relógio, iluminação) com o visualizador de referência: todas coincidem. Regra de iluminação no plan §4.4. `NodeName` é ignorado (owner), o aviso apenas para um nó filho. Tipos e velocidades de animação registrados no §4.3; o `AnimSpeed` do RSW (0.01 nas torres do relógio) é aplicado como `Animator.speed` (owner, plan D14). O código do spike rodou como snippets de editor em cenas não salvas; nada foi mantido em disco.
+- [x] **T0.4** Registrar as amostras de contato com o terreno (plan §4.3). Com o owner, escolher pelo menos 20 modelos entre os três mapas de referência (props de rua, prédios, fontes e pontes, árvores em encostas, as torres do relógio), medir para cada um no visualizador de referência a distância vertical entre o ponto mais baixo do modelo e o terreno sob ele, e escrever `Assets/Tests/EditMode/RoImport/Rsw/ground-contact.json` (mapa, índice da instância, arquivo do modelo, distância esperada, tolerância). (FR-4)
+  *Done when:* o arquivo tem pelo menos 20 amostras com distâncias com as quais o owner concorda, e está commitado.
+  *Resultado (2026-11-18):* 29 amostras (9 prt_fild08, 10 prontera, 10 izlude): props de rua, prédios, a fonte, ambas as torres do relógio, a ponte iz_bridge01, o dirigível, arbustos e vinhas em encostas. Distâncias medidas em uma cena descartável com as regras da T0.3 (vértice mais baixo até o terreno sob ele, unidades Unity), tolerância 0.05; o owner as conferiu com o visualizador de referência e concordou.
 
-## Phase 1: Data and reader
+## Fase 1: Dados e reader
 
-- [x] **T1.1** Add `Core/Rsw/` types exactly as in plan §4.1 (`RoRsw`, `RoRswWater`, `RoRswLight`, `RoRswModel`, `RoRswPointLight`, `RoRswSound`, `RoRswEffect`) and a test-only builder `RswTestMaps` in `Assets/Tests/EditMode/RoImport/Rsw/` (a map with one model at the centre, one at each corner, rotated and mirrored models, a light, a sound, an effect, a missing-model reference, a non-square map). Add the issue codes `UnsupportedRswVersion`, `RswFileMismatch`, `RswNodeNameIgnored`, `RswUnknownAnimType`, `ModelMissing` to `RoIssueCode`. (FR-1, FR-3)
-  *Done when:* the project compiles and a test builds each sample map and checks its counts.
-- [x] **T1.2** Add `RoRswReaderTests` (`NeedsData`, failing, ignored): the three reference maps read through GRF with the object counts of `reference-models.md` §4; the versions are as recorded in T0.2; a truncated copy and an empty array return false with a reason and never throw. (FR-1)
-  *Done when:* the tests compile and are ignored with `pending T1.3`.
-- [x] **T1.3** Implement `Core/Formats/RoRswReader` using the GRF members recorded by T0.2. No parsing code of our own. (FR-1)
-  *Done when:* `[Ignore]` removed and `RoRswReaderTests` pass; a text search shows no `BinaryReader` or `BitConverter` use added.
+- [x] **T1.1** Adicionar os tipos de `Core/Rsw/` exatamente como no plan §4.1 (`RoRsw`, `RoRswWater`, `RoRswLight`, `RoRswModel`, `RoRswPointLight`, `RoRswSound`, `RoRswEffect`) e um construtor exclusivo de testes `RswTestMaps` em `Assets/Tests/EditMode/RoImport/Rsw/` (um mapa com um modelo no centro, um em cada canto, modelos rotacionados e espelhados, uma luz, um som, um efeito, uma referência a modelo ausente, um mapa não quadrado). Adicionar os códigos de issue `UnsupportedRswVersion`, `RswFileMismatch`, `RswNodeNameIgnored`, `RswUnknownAnimType`, `ModelMissing` a `RoIssueCode`. (FR-1, FR-3)
+  *Done when:* o projeto compila e um teste constrói cada mapa de amostra e confere suas contagens.
+- [x] **T1.2** Adicionar `RoRswReaderTests` (`NeedsData`, falhando, ignorados): os três mapas de referência lidos pelo GRF com as contagens de objetos de `reference-models.md` §4; as versões são as registradas na T0.2; uma cópia truncada e um array vazio retornam false com um motivo e nunca lançam exceção. (FR-1)
+  *Done when:* os testes compilam e são ignorados com `pending T1.3`.
+- [x] **T1.3** Implementar `Core/Formats/RoRswReader` usando os membros do GRF registrados pela T0.2. Nenhum código de parsing próprio. (FR-1)
+  *Done when:* `[Ignore]` removido e `RoRswReaderTests` passam; uma busca textual não mostra uso de `BinaryReader` ou `BitConverter` adicionado.
 
-## Phase 2: Map-wide values and settings
+## Fase 2: Valores do mapa inteiro e settings
 
-- [x] **T2.1** Add `RoMapSettingsTests` (failing, ignored): settings equal the RSW (water level converted to Unity units, lighting values, size); an absent RSW converts without settings. (FR-7)
-  *Done when:* the tests compile and are ignored with `pending T2.2`.
-- [x] **T2.2** Extend `RoMapDataConverter` (PLAN-0005) to read the RSW, fill `MapData.settings`, set `hasSettings` and record the RSW hash as a dependency. (FR-7)
-  *Done when:* `[Ignore]` removed, the tests of T2.1 pass, and the PLAN-0005 tests still pass.
+- [x] **T2.1** Adicionar `RoMapSettingsTests` (falhando, ignorados): os settings são iguais ao RSW (nível da água convertido para unidades Unity, valores de iluminação, tamanho); um RSW ausente converte sem settings. (FR-7)
+  *Done when:* os testes compilam e são ignorados com `pending T2.2`.
+- [x] **T2.2** Estender `RoMapDataConverter` (PLAN-0005) para ler o RSW, preencher `MapData.settings`, definir `hasSettings` e registrar o hash do RSW como dependência. (FR-7)
+  *Done when:* `[Ignore]` removido, os testes da T2.1 passam e os testes do PLAN-0005 ainda passam.
 
-## Phase 3: Placement and lighting
+## Fase 3: Posicionamento e iluminação
 
-- [x] **T3.1** Add `RoRswPlacementTests` and `RoRswLightingTests` (failing, ignored): a model at the map centre, at a corner and at a non-square map's corner; a rotation about each axis (order and signs pinned); mirrored scale on one and three axes (the instance is not inside-out); positions relative to the centre equal `RoMapSpace.FromRswRo`; ambient and sun colours, shadow strength and sun rotation for a table of longitude and latitude values. (FR-3, FR-8)
-  *Done when:* the tests compile and are ignored with `pending T3.2`.
-- [x] **T3.2** Implement `Core/Rsw/RoRswRules` (values of T0.3), `RoRswPlacement` (one matrix chain in Ragnarok space, one conversion) and `RoRswLighting` (plan §4.3, §4.4). (FR-3, FR-8)
-  *Done when:* `[Ignore]` removed and the tests of T3.1 pass.
+- [x] **T3.1** Adicionar `RoRswPlacementTests` e `RoRswLightingTests` (falhando, ignorados): um modelo no centro do mapa, em um canto e no canto de um mapa não quadrado; uma rotação em torno de cada eixo (ordem e sinais fixados); escala espelhada em um e três eixos (a instância não fica do avesso); posições relativas ao centro iguais a `RoMapSpace.FromRswRo`; cores de ambiente e sol, intensidade da sombra e rotação do sol para uma tabela de valores de longitude e latitude. (FR-3, FR-8)
+  *Done when:* os testes compilam e são ignorados com `pending T3.2`.
+- [x] **T3.2** Implementar `Core/Rsw/RoRswRules` (valores da T0.3), `RoRswPlacement` (uma cadeia de matrizes no espaço Ragnarok, uma conversão) e `RoRswLighting` (plan §4.3, §4.4). (FR-3, FR-8)
+  *Done when:* `[Ignore]` removido e os testes da T3.1 passam.
 
-## Phase 4: Runtime markers
+## Fase 4: Marcadores de runtime
 
-- [x] **T4.1** Add the marker components to `Uninarok.Map` (one file each, plan D15): `MapLightMarker`, `MapSoundMarker`, `MapEffectMarker`, `MapMissingModelMarker` (data only, public fields, no logic, no editor or importer references) and extend `MapDataAssemblyTests` to cover them. (FR-9, FR-10)
-  *Done when:* the project compiles, the assembly test still passes, and a test creates each marker and checks its fields.
+- [x] **T4.1** Adicionar os componentes marcadores a `Uninarok.Map` (um arquivo cada, plan D15): `MapLightMarker`, `MapSoundMarker`, `MapEffectMarker`, `MapMissingModelMarker` (apenas dados, campos públicos, sem lógica, sem referências a editor ou importer) e estender `MapDataAssemblyTests` para cobri-los. (FR-9, FR-10)
+  *Done when:* o projeto compila, o teste do assembly ainda passa e um teste cria cada marcador e confere seus campos.
 
-## Phase 5: The scene
+## Fase 5: A cena
 
-- [x] **T5.1** Add `RoMapSceneTests`, `RoMapMissingModelTests`, `RoMapIdempotencyTests` and `RoMapAdditiveTests` (failing, ignored): a synthetic map converts to a scene with `Map_<name>` (with `MapRoot` and the `MapData` reference), `Ground`, the four groups with their counts, and `Sun`; each model object is a prefab instance of the model prefab (changing the prefab's material changes every instance); names and order are the file order; lights, sounds and effects are markers with their parameters; static flags are set on ground chunks and instances and not on animated instances, markers and groups; a missing model gives one warning naming model and map and a placeholder with the instance's name and transform; the second conversion is `Skipped`; a forced second conversion gives an identical scene by structure with unchanged GUIDs for the scene, the map data, the ground and the models; the build settings entry survives; an additive scene with a custom object is byte-identical after re-conversion and its object still resolves under the stable names. (FR-1, FR-2, FR-5, FR-6, FR-9, FR-10, FR-11)
-  *Done when:* the tests compile and are ignored with `pending T5.3`.
-- [x] **T5.2** Add `RoMapNames` (`Group(kind)`, `FindGroup(root, kind)`, the root and child names) and `RoMapOutputPaths` (plan §3). (FR-5, FR-11)
-  *Done when:* a test pins the names and the lookups by prefix.
-- [x] **T5.3** Implement `Editor/Map/RoMapConverter` and `RoMapSceneBuilder` (plan §4.6): dependencies on demand (`ctx.Ground`, `ctx.MapData`, `ctx.Model` once per distinct file), prefab instances with the placement of T3.2, markers, `Sun` and ambient settings, static flags, saving with `SaveScene` to the same path, closing the temporary scene in `finally`, ledger entries and dependencies. Add `RoJobKind.Map`, the `RoConverterRegistry` entry, `RoImport.Map(string)` and `RoImportContext.Model(RoPath)` if not present. (FR-1, FR-2, FR-5, FR-6, FR-9, FR-10, FR-11)
-  *Done when:* `[Ignore]` removed and the tests of T5.1 pass.
-- [x] **T5.4** Add the kind `Map` to the window and the menu `Tools/Ragnarok/Convert All Maps` (every `.rsw` at the data root, plan D16), and implement `RoMapOpener` (`Tools/Ragnarok/Open Map`: generated scene, then the additive scene on top when present). Add `RoMapBatchTests`: three synthetic maps with a shared model convert the model once, end with a complete result list, a failing map does not stop the others, a second batch changes nothing. (FR-11, FR-12)
-  *Done when:* the batch tests pass and a synthetic map converts and opens from the window and the menu with progress and cancel working.
-  *Result (2026-11-18):* `RoMapBatchTests` pass (4/4: menu jobs, batch with a shared model and a corrupt map, second batch all skipped, Open Map with the additive scene). In the editor (Unity MCP) a synthetic map gave the job `Map demo.rsw` from the window's `/` line and from the menu's list (the window lists the kind `Map` from the registry); the run with the progress bar created it, the rerun skipped it, `Open Map` opened it. Cancel is `RoBatch`'s, covered by TASKS-0002's batch tests; the menu's confirmation dialogs were not clicked through (modal). A run reports a missing model once, naming the first map that uses it (SPEC-0002 FR-11).
+- [x] **T5.1** Adicionar `RoMapSceneTests`, `RoMapMissingModelTests`, `RoMapIdempotencyTests` e `RoMapAdditiveTests` (falhando, ignorados): um mapa sintético converte em uma cena com `Map_<name>` (com `MapRoot` e a referência a `MapData`), `Ground`, os quatro grupos com suas contagens e `Sun`; cada objeto de modelo é uma instância de prefab do prefab do modelo (mudar o material do prefab muda toda instância); nomes e ordem são a ordem do arquivo; luzes, sons e efeitos são marcadores com seus parâmetros; flags estáticas são definidas nos chunks do terreno e nas instâncias e não em instâncias animadas, marcadores e grupos; um modelo ausente gera um aviso nomeando modelo e mapa e um placeholder com o nome e a transformação da instância; a segunda conversão é `Skipped`; uma segunda conversão forçada dá uma cena idêntica por estrutura com GUIDs inalterados para a cena, os dados do mapa, o terreno e os modelos; a entrada nas build settings sobrevive; uma cena aditiva com um objeto personalizado é idêntica byte a byte após a reconversão e seu objeto ainda resolve sob os nomes estáveis. (FR-1, FR-2, FR-5, FR-6, FR-9, FR-10, FR-11)
+  *Done when:* os testes compilam e são ignorados com `pending T5.3`.
+- [x] **T5.2** Adicionar `RoMapNames` (`Group(kind)`, `FindGroup(root, kind)`, os nomes da raiz e dos filhos) e `RoMapOutputPaths` (plan §3). (FR-5, FR-11)
+  *Done when:* um teste fixa os nomes e as buscas por prefixo.
+- [x] **T5.3** Implementar `Editor/Map/RoMapConverter` e `RoMapSceneBuilder` (plan §4.6): dependências sob demanda (`ctx.Ground`, `ctx.MapData`, `ctx.Model` uma vez por arquivo distinto), instâncias de prefab com o posicionamento da T3.2, marcadores, `Sun` e configurações de ambiente, flags estáticas, salvamento com `SaveScene` no mesmo caminho, fechamento da cena temporária em `finally`, entradas e dependências do ledger. Adicionar `RoJobKind.Map`, a entrada em `RoConverterRegistry`, `RoImport.Map(string)` e `RoImportContext.Model(RoPath)` se ainda não existirem. (FR-1, FR-2, FR-5, FR-6, FR-9, FR-10, FR-11)
+  *Done when:* `[Ignore]` removido e os testes da T5.1 passam.
+- [x] **T5.4** Adicionar o tipo `Map` à janela e o menu `Tools/Ragnarok/Convert All Maps` (todo `.rsw` na raiz de dados, plan D16), e implementar `RoMapOpener` (`Tools/Ragnarok/Open Map`: cena gerada, depois a cena aditiva por cima quando presente). Adicionar `RoMapBatchTests`: três mapas sintéticos com um modelo compartilhado convertem o modelo uma vez, terminam com uma lista de resultados completa, um mapa com falha não impede os outros, um segundo lote não muda nada. (FR-11, FR-12)
+  *Done when:* os testes de lote passam e um mapa sintético converte e abre pela janela e pelo menu com progresso e cancelamento funcionando.
+  *Resultado (2026-11-18):* `RoMapBatchTests` passam (4/4: jobs do menu, lote com um modelo compartilhado e um mapa corrompido, segundo lote todo pulado, Open Map com a cena aditiva). No editor (Unity MCP) um mapa sintético gerou o job `Map demo.rsw` a partir da linha `/` da janela e da lista do menu (a janela lista o tipo `Map` a partir do registro); a execução com a barra de progresso o criou, a reexecução o pulou, `Open Map` o abriu. O cancelamento é do `RoBatch`, coberto pelos testes de lote do TASKS-0002; os diálogos de confirmação do menu não foram percorridos com cliques (modais). Uma execução reporta um modelo ausente uma vez, nomeando o primeiro mapa que o usa (SPEC-0002 FR-11).
 
-## Phase 6: Gizmos
+## Fase 6: Gizmos
 
-- [x] **T6.1** Implement `RoMapGizmos` (`[DrawGizmo(GizmoType.Selected | GizmoType.InSelectionHierarchy, typeof(MapRoot))]`: map rectangle from the settings, origin, labelled axes) and the label of groups if the hierarchy needs more than the name. (FR-13)
-  *Done when:* on a converted reference map selecting the map object shows the rectangle, the origin and the axes, and with nothing selected the Profiler shows no gizmo time.
-  *Result (2026-11-18):* prt_fild08 converted in the editor (Unity MCP); with `Map_prt_fild08` selected the Scene view shows the yellow map rectangle labelled `prt_fild08 200 x 200 cubes`, the origin with the X (columns), up and Z (rows, north) axes, and the centre `centre (RSW 0, 0)`. The draw carries the profiler marker `RoMapGizmos.Draw`: over 5 Scene view repaints it took 0.0 µs with nothing selected and about 1.2 ms with the map selected. The group names already show the counts, so no group label gizmo was needed.
+- [x] **T6.1** Implementar `RoMapGizmos` (`[DrawGizmo(GizmoType.Selected | GizmoType.InSelectionHierarchy, typeof(MapRoot))]`: retângulo do mapa a partir dos settings, origem, eixos rotulados) e o rótulo dos grupos se a hierarquia precisar de mais que o nome. (FR-13)
+  *Done when:* em um mapa de referência convertido, selecionar o objeto do mapa mostra o retângulo, a origem e os eixos, e com nada selecionado o Profiler não mostra tempo de gizmo.
+  *Resultado (2026-11-18):* prt_fild08 convertido no editor (Unity MCP); com `Map_prt_fild08` selecionado a Scene view mostra o retângulo amarelo do mapa rotulado `prt_fild08 200 x 200 cubes`, a origem com os eixos X (colunas), para cima e Z (linhas, norte), e o centro `centre (RSW 0, 0)`. O desenho carrega o marcador de profiler `RoMapGizmos.Draw`: em 5 repaints da Scene view levou 0.0 µs com nada selecionado e cerca de 1.2 ms com o mapa selecionado. Os nomes dos grupos já mostram as contagens, então nenhum gizmo de rótulo de grupo foi necessário.
 
-## Phase 7: Whole data set
+## Fase 7: Conjunto de dados completo
 
-- [x] **T7.1** Add `RoMapGroundContactTests` and `RoMapReferenceTests` (`NeedsData`): the samples of `ground-contact.json` sit at the recorded distance within the recorded tolerance; each reference map converts with no failure; the instance count per group equals the file's counts; every distinct model converted; a second batch skips everything. (FR-1 to FR-12)
-  *Done when:* the tests pass on the owner's data.
-  *Result (2026-11-18):* on the owner's data `RoMapGroundContactTests` 4/4 (the 29 samples within 0.05 of the recorded distance) and `RoMapReferenceTests` 1/1 in 1 min 43 s: the batch of izlude, prontera and prt_fild08 into a throwaway root gave `Created 3, Updated 0, Skipped 0, Failed 0, Warnings 0`, every group count equals the file's, no placeholder, and the second batch `Skipped 3` with nothing else. The ground-contact test places the instances with `RoRswPlacement` (as the scene builder) on the project's converted prefabs.
-- [x] **T7.2** Run **Convert All Maps** on the full data set. Record the number of maps, the models and ground chunks converted on demand, warnings by code (especially `ModelMissing`, `RswNodeNameIgnored`, `RswUnknownAnimType`), failures, total time, the time and scene size of the largest map and its instance count, and whether scenes need a `.gitattributes` rule. (FR-12)
-  *Done when:* every map converts or its failure is one listed issue, a second run skips all, and the numbers are in the PR.
-  *Result (2026-11-18):* the data set has 3 maps (`izlude`, `prontera`, `prt_fild08`); all converted, 0 failures, 0 warnings (no `ModelMissing`, `RswNodeNameIgnored` or `RswUnknownAnimType`). On demand: 0 models and 0 grounds (all already current from SPEC-0003/0004), 3 map data assets updated with their settings (converter rules 2). Times in the editor: izlude 2.1 s, prontera 2.3 s, prt_fild08 1.8 s; a second run of all three: 0.2 s, `Skipped 3`. Largest map: prontera, 1303 instances (plus 25 sounds, 152 effects), scene 4.4 MB of text YAML (izlude 2.0 MB, prt_fild08 1.8 MB); the size is the per-instance prefab overrides (name, position, rotation, static flags). `.gitattributes`: no rule now, the scenes stay text (diffable, 8.2 MB in all); revisit when the data set grows (BACKLOG).
+- [x] **T7.1** Adicionar `RoMapGroundContactTests` e `RoMapReferenceTests` (`NeedsData`): as amostras de `ground-contact.json` ficam à distância registrada dentro da tolerância registrada; cada mapa de referência converte sem falha; a contagem de instâncias por grupo é igual às contagens do arquivo; todo modelo distinto convertido; um segundo lote pula tudo. (FR-1 a FR-12)
+  *Done when:* os testes passam nos dados do owner.
+  *Resultado (2026-11-18):* nos dados do owner `RoMapGroundContactTests` 4/4 (as 29 amostras dentro de 0.05 da distância registrada) e `RoMapReferenceTests` 1/1 em 1 min 43 s: o lote de izlude, prontera e prt_fild08 em uma raiz descartável deu `Created 3, Updated 0, Skipped 0, Failed 0, Warnings 0`, toda contagem de grupo é igual à do arquivo, nenhum placeholder, e o segundo lote `Skipped 3` sem mais nada. O teste de contato com o terreno posiciona as instâncias com `RoRswPlacement` (como o scene builder) sobre os prefabs convertidos do projeto.
+- [x] **T7.2** Executar **Convert All Maps** no conjunto de dados completo. Registrar o número de mapas, os modelos e chunks de terreno convertidos sob demanda, avisos por código (especialmente `ModelMissing`, `RswNodeNameIgnored`, `RswUnknownAnimType`), falhas, tempo total, o tempo e o tamanho de cena do maior mapa e sua contagem de instâncias, e se as cenas precisam de uma regra de `.gitattributes`. (FR-12)
+  *Done when:* todo mapa converte ou sua falha é um único issue listado, uma segunda execução pula tudo, e os números estão no PR.
+  *Resultado (2026-11-18):* o conjunto de dados tem 3 mapas (`izlude`, `prontera`, `prt_fild08`); todos convertidos, 0 falhas, 0 avisos (nenhum `ModelMissing`, `RswNodeNameIgnored` ou `RswUnknownAnimType`). Sob demanda: 0 modelos e 0 terrenos (todos já atuais da SPEC-0003/0004), 3 assets de dados do mapa atualizados com seus settings (regras do converter 2). Tempos no editor: izlude 2.1 s, prontera 2.3 s, prt_fild08 1.8 s; uma segunda execução dos três: 0.2 s, `Skipped 3`. Maior mapa: prontera, 1303 instâncias (mais 25 sons, 152 efeitos), cena de 4.4 MB de YAML em texto (izlude 2.0 MB, prt_fild08 1.8 MB); o tamanho vem dos overrides de prefab por instância (nome, posição, rotação, flags estáticas). `.gitattributes`: nenhuma regra agora, as cenas permanecem em texto (comparáveis por diff, 8.2 MB no total); revisitar quando o conjunto de dados crescer (BACKLOG).
 
-## Phase 8: Verify and close
+## Fase 8: Verificar e encerrar
 
-- [x] **T8.1** Placement check: fixed-camera screenshots (top, front and one oblique) of prt_fild08, prontera and izlude against the reference viewer, including the four models earlier reported as misplaced, the two clock towers and the control group; no offset, tilt or mirroring. (FR-3)
-  *Done when:* screenshots are in the PR and each case is marked as matching.
-  *Result (2026-11-19):* 13 fixed-camera renders of the generated scenes (prt_fild08: top, front, oblique, the mushrooms, the bushes on the cliffs; prontera: top, front, oblique, both clock towers; izlude: top, front, oblique) with each scene's own sun and ambient. The owner compared them with the reference viewer: no offset, tilt or mirroring; all match. The T0.3 comparisons (the four reported models, the control group, izlude's mirrored tools) were made with the same rules.
-- [x] **T8.2** Ground contact: report the numbers of the 20 or more samples of T0.4 with the tolerance, and mark each as matching the reference viewer. (FR-4)
-  *Done when:* the table is in the PR.
-  *Result (2026-11-18):* distances (Unity units, lowest vertex to the ground under it, tolerance 0.05) measured with `RoRswPlacement` on the converted prefabs; every sample differs by 0.000 from the distance the owner checked against the reference viewer at T0.4.
+- [x] **T8.1** Verificação de posicionamento: capturas de tela de câmera fixa (topo, frente e uma oblíqua) de prt_fild08, prontera e izlude contra o visualizador de referência, incluindo os quatro modelos reportados antes como mal posicionados, as duas torres do relógio e o grupo de controle; sem deslocamento, inclinação nem espelhamento. (FR-3)
+  *Done when:* as capturas de tela estão no PR e cada caso está marcado como coincidente.
+  *Resultado (2026-11-19):* 13 renders de câmera fixa das cenas geradas (prt_fild08: topo, frente, oblíqua, os cogumelos, os arbustos nos penhascos; prontera: topo, frente, oblíqua, ambas as torres do relógio; izlude: topo, frente, oblíqua) com o próprio sol e ambiente de cada cena. O owner as comparou com o visualizador de referência: sem deslocamento, inclinação nem espelhamento; todas coincidem. As comparações da T0.3 (os quatro modelos reportados, o grupo de controle, as ferramentas espelhadas da izlude) foram feitas com as mesmas regras.
+- [x] **T8.2** Contato com o terreno: reportar os números das 20 ou mais amostras da T0.4 com a tolerância, e marcar cada uma como coincidente com o visualizador de referência. (FR-4)
+  *Done when:* a tabela está no PR.
+  *Resultado (2026-11-18):* distâncias (unidades Unity, vértice mais baixo até o terreno sob ele, tolerância 0.05) medidas com `RoRswPlacement` sobre os prefabs convertidos; toda amostra difere em 0.000 da distância que o owner conferiu com o visualizador de referência na T0.4.
 
-  | Map | # | Model | Expected | Measured | Matches the reference viewer |
+  | Mapa | # | Modelo | Esperado | Medido | Coincide com o visualizador de referência |
   |---|---|---|---|---|---|
-  | prt_fild08 | 420 | `나무잡초꽃\버섯01` | 0.112 | 0.112 | yes |
-  | prt_fild08 | 419 | `나무잡초꽃\버섯02` | -0.023 | -0.023 | yes |
-  | prt_fild08 | 430 | `나무잡초꽃\넝쿨01` | -0.527 | -0.527 | yes |
-  | prt_fild08 | 239 | `나무잡초꽃\덤불02` | 0.535 | 0.535 | yes |
-  | prt_fild08 | 244 | `나무잡초꽃\덤불02` | -0.723 | -0.723 | yes |
-  | prt_fild08 | 44 | `나무잡초꽃\야자수01` | -0.383 | -0.383 | yes |
-  | prt_fild08 | 0 | `프론테라\성_성벽` | 0.000 | 0.000 | yes |
-  | prt_fild08 | 513 | `외부소품\이정표01` | -0.014 | -0.014 | yes |
-  | prt_fild08 | 238 | `나무잡초꽃\덤불01` | 0.364 | 0.364 | yes |
-  | prontera | 147 | `프론테라\시계탑` | 0.100 | 0.100 | yes |
-  | prontera | 218 | `프론테라\시계탑` | 0.100 | 0.100 | yes |
-  | prontera | 912 | `프론테라\분수대` | 0.100 | 0.100 | yes |
-  | prontera | 1288 | `외부소품\게시판` | 0.000 | 0.000 | yes |
-  | prontera | 162 | `프론테라\교역소` | 0.030 | 0.030 | yes |
-  | prontera | 341 | `프론테라\도구점` | 0.030 | 0.030 | yes |
-  | prontera | 0 | `프론테라\성_기둥` | 0.000 | 0.000 | yes |
-  | prontera | 1046 | `프론테라\프론테라성입구` | 0.000 | 0.000 | yes |
-  | prontera | 433 | `프론테라\휘장가로등` | 0.000 | 0.000 | yes |
-  | prontera | 175 | `나무잡초꽃\나무01` | 0.000 | 0.000 | yes |
-  | izlude | 340 | `izlude\iz_bridge01` | -1.649 | -1.649 | yes |
-  | izlude | 345 | `izlude\iz_bridge01` | -1.261 | -1.261 | yes |
-  | izlude | 404 | `izlude\iz_smelter` | -0.200 | -0.200 | yes |
-  | izlude | 398 | `izlude\iz_enchant` | 0.000 | 0.000 | yes |
-  | izlude | 278 | `아인브로크\비공정` | 2.200 | 2.200 | yes |
-  | izlude | 469 | `아인브로크\벤치` | 0.000 | 0.000 | yes |
-  | izlude | 3 | `나무잡초꽃\덤불02` | -0.202 | -0.202 | yes |
-  | izlude | 290 | `나무잡초꽃\넝쿨01` | -0.378 | -0.378 | yes |
-  | izlude | 1 | `외부소품\프론아레나` | -0.100 | -0.100 | yes |
-  | izlude | 0 | `프론테라\검사길드` | 0.020 | 0.020 | yes |
-- [x] **T8.3** Batching and lighting: use static batching on prt_fild08 with no change by hand (no bake, plan D19); check that animated instances still animate and that the real-time lighting and shadows of the scene work; check the lighting of each reference map beside the reference client. (FR-6, FR-8)
-  *Done when:* screenshots and the batching statistics are in the PR.
-  *Result (2026-11-19):* no bake (plan D19). Static batching: the project's Player Settings already had it on for Standalone (the owner agreed to turn it on; it was on); in Play Mode on prt_fild08 all 739 mesh renderers (ground chunks and still instances) are part of a static batch at scene load, their meshes replaced by `Combined Mesh (root: scene)`, with no change by hand (67 distinct materials). Animation, in Play Mode on prontera: the 7 animated instances run; at speed 1 a 16 s and a 32 s clip advance 3.75 and 1.875 cycles in 60 s, the two clock towers at 0.01 advance 100 times slower (`MapModelAnimation`, D17). Lighting: the `Sun` has soft shadows, shadow strength 0.5, the RSW colour, and the ambient is flat (0.55, 0.5, 0.5) on prontera; the owner compared the lit renders of the three maps with the reference viewer at T8.1. The editor's `UnityStats` were not usable (the Game view does not render while the editor is in the background).
-- [x] **T8.4** Additive layer and gizmos by hand: add a custom object in an additive scene, re-convert, open with `Tools/Ragnarok/Open Map`, and see the object still in place; select the map object and see the gizmos. (FR-11, FR-13)
-  *Done when:* screenshots are in the PR.
-  *Result (2026-11-19):* the owner checked it by hand. An object added to the generated scene `izlude.unity` disappears on a forced re-conversion, as designed (the importer owns that scene); custom work goes in `izlude.additive.unity`, which re-conversion never touches and `Tools/Ragnarok/Open Map` opens on top. The owner keeps this pipeline. Gizmos: seen with the map selected (T6.1).
-- [x] **T8.5** Delete `RswImporter.cs` (and its `.meta`), the old scenes and prefabs listed by T0.1 that the new scenes replace, and the parts of `UtilExtensions.cs` that only it used (and the whole file if nothing else uses it; a search result is pasted). Update `plan.md` §7 if the list of remaining old importers changes. (FR-1)
-  *Done when:* the project compiles with no reference to the deleted classes and `RoArchitectureTests` (TASKS-0002 T7.2) still pass.
-  *Result (2026-11-18, done before T8.1 to T8.4, which need the owner):* `RswImporter.cs` and its `.meta` deleted. A search of `Assets` (`*.cs`, `*.asmdef`, `*.unity`, `*.prefab`) for `RswImporter` finds nothing else; no old scene or prefab existed (T0.1); `UtilExtensions.cs` was already deleted (TASKS-0004 T8.4). The project compiles and `RoArchitectureTests` pass (11/11). Plan §7 records the old importers left.
-- [x] **T8.6** Close: verify each FR of the spec against the tests and manual evidence; also close FR-3 of SPEC-0003 with the ground-contact result and set TASKS-0003/PLAN-0003/SPEC-0003 to `Implemented` if everything else there is done; set the status of this spec, plan and tasks to `Implemented`; move leftovers to `docs/specs/BACKLOG.md`.
-  *Done when:* the traceability table of the plan has a passing test or recorded evidence for each of FR-1 to FR-13 and the leftovers are in `BACKLOG.md`.
-  *Result (2026-11-19):* plan §10 lists a passing test or recorded evidence for each of FR-1 to FR-13; SPEC-0003 FR-3 closed by the ground-contact result (T8.2) and SPEC-0003, PLAN-0003 and TASKS-0003 set to `Implemented`; this spec, plan and tasks set to `Implemented`. BACKLOG: the three SPEC-0006 lines this spec resolved (sources under `map/`, FR-6 baking, the occludee flag; plan D16, D19, D18) removed; added the RSW 2.1-only rules table and a warning for objects added to a generated scene. Task order changes recorded in the commits: T5.2 before T5.1, T8.5 before T8.1 to T8.4.
+  | prt_fild08 | 420 | `나무잡초꽃\버섯01` | 0.112 | 0.112 | sim |
+  | prt_fild08 | 419 | `나무잡초꽃\버섯02` | -0.023 | -0.023 | sim |
+  | prt_fild08 | 430 | `나무잡초꽃\넝쿨01` | -0.527 | -0.527 | sim |
+  | prt_fild08 | 239 | `나무잡초꽃\덤불02` | 0.535 | 0.535 | sim |
+  | prt_fild08 | 244 | `나무잡초꽃\덤불02` | -0.723 | -0.723 | sim |
+  | prt_fild08 | 44 | `나무잡초꽃\야자수01` | -0.383 | -0.383 | sim |
+  | prt_fild08 | 0 | `프론테라\성_성벽` | 0.000 | 0.000 | sim |
+  | prt_fild08 | 513 | `외부소품\이정표01` | -0.014 | -0.014 | sim |
+  | prt_fild08 | 238 | `나무잡초꽃\덤불01` | 0.364 | 0.364 | sim |
+  | prontera | 147 | `프론테라\시계탑` | 0.100 | 0.100 | sim |
+  | prontera | 218 | `프론테라\시계탑` | 0.100 | 0.100 | sim |
+  | prontera | 912 | `프론테라\분수대` | 0.100 | 0.100 | sim |
+  | prontera | 1288 | `외부소품\게시판` | 0.000 | 0.000 | sim |
+  | prontera | 162 | `프론테라\교역소` | 0.030 | 0.030 | sim |
+  | prontera | 341 | `프론테라\도구점` | 0.030 | 0.030 | sim |
+  | prontera | 0 | `프론테라\성_기둥` | 0.000 | 0.000 | sim |
+  | prontera | 1046 | `프론테라\프론테라성입구` | 0.000 | 0.000 | sim |
+  | prontera | 433 | `프론테라\휘장가로등` | 0.000 | 0.000 | sim |
+  | prontera | 175 | `나무잡초꽃\나무01` | 0.000 | 0.000 | sim |
+  | izlude | 340 | `izlude\iz_bridge01` | -1.649 | -1.649 | sim |
+  | izlude | 345 | `izlude\iz_bridge01` | -1.261 | -1.261 | sim |
+  | izlude | 404 | `izlude\iz_smelter` | -0.200 | -0.200 | sim |
+  | izlude | 398 | `izlude\iz_enchant` | 0.000 | 0.000 | sim |
+  | izlude | 278 | `아인브로크\비공정` | 2.200 | 2.200 | sim |
+  | izlude | 469 | `아인브로크\벤치` | 0.000 | 0.000 | sim |
+  | izlude | 3 | `나무잡초꽃\덤불02` | -0.202 | -0.202 | sim |
+  | izlude | 290 | `나무잡초꽃\넝쿨01` | -0.378 | -0.378 | sim |
+  | izlude | 1 | `외부소품\프론아레나` | -0.100 | -0.100 | sim |
+  | izlude | 0 | `프론테라\검사길드` | 0.020 | 0.020 | sim |
+- [x] **T8.3** Batching e iluminação: usar static batching no prt_fild08 sem mudança à mão (sem bake, plan D19); conferir que as instâncias animadas ainda animam e que a iluminação e as sombras em tempo real da cena funcionam; conferir a iluminação de cada mapa de referência ao lado do cliente de referência. (FR-6, FR-8)
+  *Done when:* as capturas de tela e as estatísticas de batching estão no PR.
+  *Resultado (2026-11-19):* sem bake (plan D19). Static batching: os Player Settings do projeto já o tinham ligado para Standalone (o owner concordou em ligá-lo; estava ligado); em Play Mode no prt_fild08 todos os 739 mesh renderers (chunks do terreno e instâncias imóveis) fazem parte de um static batch no carregamento da cena, suas malhas substituídas por `Combined Mesh (root: scene)`, sem mudança à mão (67 materiais distintos). Animação, em Play Mode em prontera: as 7 instâncias animadas rodam; na velocidade 1 um clipe de 16 s e um de 32 s avançam 3.75 e 1.875 ciclos em 60 s, as duas torres do relógio a 0.01 avançam 100 vezes mais devagar (`MapModelAnimation`, D17). Iluminação: o `Sun` tem sombras suaves, intensidade de sombra 0.5, a cor do RSW, e o ambiente é plano (0.55, 0.5, 0.5) em prontera; o owner comparou os renders iluminados dos três mapas com o visualizador de referência na T8.1. O `UnityStats` do editor não foi utilizável (a Game view não renderiza enquanto o editor está em segundo plano).
+- [x] **T8.4** Camada aditiva e gizmos à mão: adicionar um objeto personalizado em uma cena aditiva, reconverter, abrir com `Tools/Ragnarok/Open Map` e ver o objeto ainda no lugar; selecionar o objeto do mapa e ver os gizmos. (FR-11, FR-13)
+  *Done when:* as capturas de tela estão no PR.
+  *Resultado (2026-11-19):* o owner verificou à mão. Um objeto adicionado à cena gerada `izlude.unity` desaparece em uma reconversão forçada, como projetado (o importer é dono dessa cena); o trabalho personalizado vai em `izlude.additive.unity`, que a reconversão nunca toca e que `Tools/Ragnarok/Open Map` abre por cima. O owner mantém esse pipeline. Gizmos: vistos com o mapa selecionado (T6.1).
+- [x] **T8.5** Excluir `RswImporter.cs` (e seu `.meta`), as cenas e prefabs antigos listados pela T0.1 que as novas cenas substituem, e as partes de `UtilExtensions.cs` que só ele usava (e o arquivo inteiro se nada mais o usa; um resultado de busca é colado). Atualizar `plan.md` §7 se a lista de importers antigos restantes mudar. (FR-1)
+  *Done when:* o projeto compila sem referência às classes excluídas e `RoArchitectureTests` (TASKS-0002 T7.2) ainda passam.
+  *Resultado (2026-11-18, feito antes de T8.1 a T8.4, que precisam do owner):* `RswImporter.cs` e seu `.meta` excluídos. Uma busca em `Assets` (`*.cs`, `*.asmdef`, `*.unity`, `*.prefab`) por `RswImporter` não encontra mais nada; nenhuma cena ou prefab antigo existia (T0.1); `UtilExtensions.cs` já tinha sido excluído (TASKS-0004 T8.4). O projeto compila e `RoArchitectureTests` passam (11/11). O plan §7 registra os importers antigos restantes.
+- [x] **T8.6** Encerrar: verificar cada FR da spec contra os testes e a evidência manual; fechar também o FR-3 da SPEC-0003 com o resultado do contato com o terreno e definir TASKS-0003/PLAN-0003/SPEC-0003 como `Implemented` se todo o resto de lá estiver concluído; definir o status desta spec, plano e tarefas como `Implemented`; mover o que sobrou para `docs/specs/BACKLOG.md`.
+  *Done when:* a tabela de rastreabilidade do plano tem um teste aprovado ou evidência registrada para cada um de FR-1 a FR-13 e o que sobrou está em `BACKLOG.md`.
+  *Resultado (2026-11-19):* o plan §10 lista um teste aprovado ou evidência registrada para cada um de FR-1 a FR-13; FR-3 da SPEC-0003 fechado pelo resultado do contato com o terreno (T8.2) e SPEC-0003, PLAN-0003 e TASKS-0003 definidos como `Implemented`; esta spec, plano e tarefas definidos como `Implemented`. BACKLOG: as três linhas da SPEC-0006 que esta spec resolveu (fontes em `map/`, baking do FR-6, a flag occludee; plan D16, D19, D18) removidas; adicionadas a tabela de regras apenas para RSW 2.1 e um aviso para objetos adicionados a uma cena gerada. Mudanças na ordem das tarefas registradas nos commits: T5.2 antes da T5.1, T8.5 antes de T8.1 a T8.4.
 
 ---
 
-## Coverage check (FR → tasks)
+## Verificação de cobertura (FR → tarefas)
 
-| FR | Tasks |
+| FR | Tarefas |
 |---|---|
 | FR-1 | T0.1, T0.2, T1.1, T1.2, T1.3, T5.1, T5.3, T7.1, T8.5 |
 | FR-2 | T5.1, T5.3, T7.1 |
