@@ -1,240 +1,240 @@
-# Sprite catalog: what lives where in `data/sprite`, `data/palette` and the lub tables
+# Catálogo de sprites: o que fica onde em `data/sprite`, `data/palette` e nas tabelas lub
 
 | | |
 |---|---|
-| **Belongs to** | [SPEC-0008](spec.md) (reference material, normative for its topic) |
-| **Status** | Draft (survey of 2026-11-19) |
-| **Data set** | `Uninarok-client/Assets/Editor/GRF Resources~/data` and `…/System` (LATAM client, lub files dated 2025-04 to 2026-10) |
-| **Method** | Lub files decompiled with GRF `Lub.Decompile()`; SPR/ACT read with GRF `Spr`/`Act`; file counts and MD5 duplicates with shell tools. Scratch tools only; nothing parses bytes by hand. |
+| **Belongs to** | [SPEC-0008](spec.md) (material de referência, normativo para o seu tópico) |
+| **Status** | Draft (levantamento de 2026-11-19) |
+| **Data set** | `Uninarok-client/Assets/Editor/GRF Resources~/data` e `…/System` (cliente LATAM, arquivos lub datados de 2025-04 a 2026-10) |
+| **Method** | Arquivos lub descompilados com o GRF `Lub.Decompile()`; SPR/ACT lidos com o GRF `Spr`/`Act`; contagem de arquivos e duplicatas MD5 com ferramentas de shell. Apenas ferramentas descartáveis; nada interpreta bytes à mão. |
 
-Status of each claim: **Confirmed** (checked in the data), **Candidate** (consistent with the data, not yet checked in a viewer or against the server), **Open** (see spec §7). Facts about the SPR/ACT/PAL formats themselves (actions, layers, timing, duplicates) are in [SPEC-0007's reference](../0007-spr-act-pal-sprites/act-reference.md).
+Status de cada afirmação: **Confirmed** (verificada nos dados), **Candidate** (consistente com os dados, ainda não verificada em um visualizador ou contra o servidor), **Open** (ver spec §7). Fatos sobre os próprios formatos SPR/ACT/PAL (ações, camadas, temporização, duplicatas) estão na [referência da SPEC-0007](../0007-spr-act-pal-sprites/act-reference.md).
 
-Korean folder names: 몬스터 monster, 인간족 human race, 도람족 doram race, 몸통 body, 머리통 head, 머리 hair, 몸 body (palettes), 남 male, 여 female, 로브 robe (garment), 악세사리 accessory (headgear), 방패 shield, 아이템 item, 이팩트 effect, 검광 sword light (weapon trail), 유저인터페이스 user interface.
+Nomes de pastas em coreano: 몬스터 monstro, 인간족 raça humana, 도람족 raça doram, 몸통 corpo, 머리통 cabeça, 머리 cabelo, 몸 corpo (paletas), 남 masculino, 여 feminino, 로브 robe (garment), 악세사리 acessório (headgear), 방패 escudo, 아이템 item, 이팩트 efeito, 검광 luz de espada (rastro da arma), 유저인터페이스 interface do usuário.
 
 ---
 
-## 1. Lub files (`data/luafiles514/lua files/`)
+## 1. Arquivos lub (`data/luafiles514/lua files/`)
 
-All `.lub` files are Lua 5.1 bytecode (header `ESC L u a Q`). GRF's `Lub` class decompiles 367 of the 379; 12 are plain-text Lua already (GRF reports "Unrecognized file format (Lua)": read them as text). GRF decodes string constants with `EncodingService.DisplayEncoding`: code page 949 (Korean) for the `luafiles514` tables and the scale table, UTF-8 for the item tables (PLAN-0008 §4.1, T0.3). Unity's Mono provides code page 949 itself; `CodePagesEncodingProvider` is not in Unity's API profile.
+Todos os arquivos `.lub` são bytecode Lua 5.1 (cabeçalho `ESC L u a Q`). A classe `Lub` do GRF descompila 367 dos 379; 12 já são Lua em texto puro (o GRF informa "Unrecognized file format (Lua)": leia-os como texto). O GRF decodifica constantes de string com `EncodingService.DisplayEncoding`: code page 949 (coreano) para as tabelas de `luafiles514` e a tabela de escala, UTF-8 para as tabelas de itens (PLAN-0008 §4.1, T0.3). O Mono do Unity fornece o code page 949 por conta própria; `CodePagesEncodingProvider` não está no perfil de API do Unity.
 
-| Table (global) | File | Maps | Used for |
+| Tabela (global) | Arquivo | Mapeia | Usada para |
 |---|---|---|---|
-| `jobtbl` | `datainfo/npcidentity.lub` | constant name → **job id** for NPCs, monsters, homunculi, mercenaries (`JT_PORING = 1002`) | monster/NPC id |
-| `JTtbl` | `datainfo/jobidentity.lub` | constant name → job id for **player classes** and a few late NPCs (`JT_KNIGHT = 7`, `JT_4_*` = 10xxx) | player class id |
-| `JobNameTable` | `datainfo/jobname.lub` | job id → **sprite base name** (`[jobtbl.JT_PORING] = "PORING"`); 5,300 entries | monster/NPC/homun file name |
-| `ReqJobName(id)` | `datainfo/jobname_f.lub` | lookup function over `JobNameTable` | — |
-| `ShadowFactorTable` | `datainfo/shadowtable.lub` | job id → shadow scale (0 = no shadow) | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.8) |
-| `PCJobNameTable` | `datainfo/pcjobname.lub` | **empty** in this client | — |
-| `PCJobNameTableMan`/`Woman` | `datainfo/pcjobnamegender*.lub` | player job id → **display name** (localised, not a file name) | UI only |
-| `ACCESSORY_IDs` | `datainfo/accessoryid.lub` | constant → **headgear view id** (`ACCESSORY_GOGGLES = 1`), 2,859 entries | headgear id |
-| `AccNameTable` | `datainfo/accname.lub` | view id → **headgear file stem** (`"_고글"`) | headgear file |
-| `SPRITE_ROBE_IDs` | `datainfo/spriterobeid.lub` | constant → **garment view id** (`ROBE_WINGS = 1`), 330 ids (1–331, 168 unused; T2.5) | garment id |
-| `RobeNameTable` (+ `_Eng`), `RobeTopLayer` | `datainfo/spriterobename.lub` | garment view id → **garment folder name** (`"천사날개"`); list of garments on the top layer | garment folder; layer order: SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.2) |
-| `Weapon_IDs` | `datainfo/weapontable.lub` | constant → **weapon view id** (0–102 plus named expansions) | weapon id |
-| `WeaponNameTable` | same file | weapon view id → **weapon file suffix** (`"_검"`, `"_1207"`) | weapon file |
-| `Expansion_Weapon_IDs` | same file | specific view id → **base weapon type** (Main Gauche → SHORTSWORD) | fallback when a specific suffix has no file |
-| `WeaponHitWaveNameTable` | same file | weapon type → hit sound | later spec (audio) |
-| `TB_Layer_Priority` | `datainfo/tb_layer_priority.lub` | headgear id → draw priority (Default_Top 200, Mid 100, Bottom 300, Robe 400) | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.1) |
-| `_2dlayertoHead_list`, `BigLayerDir_*`, `SmallLayerDir_*`, `LAYER_ALL_TABLE_LIST` | `spreditinfo/*.lub` | per job, sex, action and frame: garment behind or in front, garment under the head | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.3, §2.4) |
-| `SetHeadSprEditInfo(...)` | `ridingspreditinfo/ridingspreditinfo.lub` | per job and action: head and body offset correction when riding | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.5) |
-| `OffsetItemPos` | `offsetitempos/offsetitempos.lub` | per headgear id, direction, sex, doram only: pixel offset correction | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.6) |
-| `transparentItemlist` | `transparentitem/transparentitem.lub` | garment id → alpha | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.7) |
-| `hatEffectTable` | `hateffectinfo/hateffectinfo.lub` | hat effect id → STR effect file | out of scope (STR) |
-| `ET_*`, `EMOTION_ORDERLIST` | `emotion/emotionlist.lub` | emote id (`ET_SURPRISE = 0` … `ET_YUT7 = 87`) | emote action index (§3.10) |
-| `SKID` | `skillinfoz/skillid.lub` | constant → **skill id** (`SM_BASH = 5`); the lower-case constant is the icon file name | skill icons (§3.2b) |
-| `effectid`, `skilleffectinfo*`, `effecttool/*` | various | skill effects (STR/effect tool) | out of scope |
+| `jobtbl` | `datainfo/npcidentity.lub` | nome de constante → **job id** de NPCs, monstros, homúnculos, mercenários (`JT_PORING = 1002`) | id de monstro/NPC |
+| `JTtbl` | `datainfo/jobidentity.lub` | nome de constante → job id das **classes de jogador** e de alguns NPCs tardios (`JT_KNIGHT = 7`, `JT_4_*` = 10xxx) | id de classe de jogador |
+| `JobNameTable` | `datainfo/jobname.lub` | job id → **nome base do sprite** (`[jobtbl.JT_PORING] = "PORING"`); 5.300 entradas | nome de arquivo de monstro/NPC/homun |
+| `ReqJobName(id)` | `datainfo/jobname_f.lub` | função de consulta sobre `JobNameTable` | — |
+| `ShadowFactorTable` | `datainfo/shadowtable.lub` | job id → escala da sombra (0 = sem sombra) | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.8) |
+| `PCJobNameTable` | `datainfo/pcjobname.lub` | **vazia** neste cliente | — |
+| `PCJobNameTableMan`/`Woman` | `datainfo/pcjobnamegender*.lub` | job id do jogador → **nome de exibição** (localizado, não é nome de arquivo) | apenas UI |
+| `ACCESSORY_IDs` | `datainfo/accessoryid.lub` | constante → **view id de headgear** (`ACCESSORY_GOGGLES = 1`), 2.859 entradas | id de headgear |
+| `AccNameTable` | `datainfo/accname.lub` | view id → **prefixo de arquivo de headgear** (`"_고글"`) | arquivo de headgear |
+| `SPRITE_ROBE_IDs` | `datainfo/spriterobeid.lub` | constante → **view id de garment** (`ROBE_WINGS = 1`), 330 ids (1–331, 168 não usados; T2.5) | id de garment |
+| `RobeNameTable` (+ `_Eng`), `RobeTopLayer` | `datainfo/spriterobename.lub` | view id de garment → **nome da pasta do garment** (`"천사날개"`); lista de garments na camada superior | pasta de garment; ordem das camadas: SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.2) |
+| `Weapon_IDs` | `datainfo/weapontable.lub` | constante → **view id de arma** (0–102 mais expansões nomeadas) | id de arma |
+| `WeaponNameTable` | mesmo arquivo | view id de arma → **sufixo do arquivo de arma** (`"_검"`, `"_1207"`) | arquivo de arma |
+| `Expansion_Weapon_IDs` | mesmo arquivo | view id específico → **tipo base de arma** (Main Gauche → SHORTSWORD) | fallback quando um sufixo específico não tem arquivo |
+| `WeaponHitWaveNameTable` | mesmo arquivo | tipo de arma → som de acerto | spec futura (áudio) |
+| `TB_Layer_Priority` | `datainfo/tb_layer_priority.lub` | id de headgear → prioridade de desenho (Default_Top 200, Mid 100, Bottom 300, Robe 400) | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.1) |
+| `_2dlayertoHead_list`, `BigLayerDir_*`, `SmallLayerDir_*`, `LAYER_ALL_TABLE_LIST` | `spreditinfo/*.lub` | por job, sexo, ação e frame: garment atrás ou na frente, garment sob a cabeça | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.3, §2.4) |
+| `SetHeadSprEditInfo(...)` | `ridingspreditinfo/ridingspreditinfo.lub` | por job e ação: correção de offset de cabeça e corpo ao montar | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.5) |
+| `OffsetItemPos` | `offsetitempos/offsetitempos.lub` | por id de headgear, direção, sexo, apenas doram: correção de offset em pixels | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.6) |
+| `transparentItemlist` | `transparentitem/transparentitem.lub` | id de garment → alpha | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.7) |
+| `hatEffectTable` | `hateffectinfo/hateffectinfo.lub` | id de efeito de chapéu → arquivo de efeito STR | fora de escopo (STR) |
+| `ET_*`, `EMOTION_ORDERLIST` | `emotion/emotionlist.lub` | emote id (`ET_SURPRISE = 0` … `ET_YUT7 = 87`) | índice de ação do emote (§3.10) |
+| `SKID` | `skillinfoz/skillid.lub` | constante → **skill id** (`SM_BASH = 5`); a constante em minúsculas é o nome do arquivo do ícone | ícones de skill (§3.2b) |
+| `effectid`, `skilleffectinfo*`, `effecttool/*` | diversos | efeitos de skill (STR/effect tool) | fora de escopo |
 
-**Not in any lub file:**
+**Não estão em nenhum arquivo lub:**
 
-- **Player job id → body sprite name** is hard-coded in the client executable (`PCJobNameTable` is empty). The names are known from the folders (§3.3). Open question OQ-1.
-- **Shield view id → shield name** has no table either; the four basic ones follow from `itemInfo` (§3.7).
+- **Job id do jogador → nome do sprite de corpo** é fixo no executável do cliente (`PCJobNameTable` está vazia). Os nomes são conhecidos pelas pastas (§3.3). Pergunta em aberto OQ-1.
+- **View id de escudo → nome do escudo** também não tem tabela; os quatro básicos decorrem do `itemInfo` (§3.7).
 
-## 2. Client `System` folder (`GRF Resources~/System/`)
+## 2. Pasta `System` do cliente (`GRF Resources~/System/`)
 
-Lub files here are the client's own, outside the GRF. Same decompiler; **text encoding differs per file** (below), so the reader must be told the encoding per file.
+Os arquivos lub aqui são do próprio cliente, fora do GRF. Mesmo descompilador; **a codificação do texto difere por arquivo** (abaixo), então o leitor precisa receber a codificação por arquivo.
 
 ### 2.1 itemInfo — Confirmed
 
-| File | Items | Max id | Text encoding | Language |
+| Arquivo | Itens | Id máx. | Codificação do texto | Idioma |
 |---|---:|---:|---|---|
-| `iteminfo_new.lub` | 17,482 | 1,220,004 | UTF-8 | Portuguese (Brazil) |
-| `english/iteminfo_new.lub` | 17,906 | 1,220,004 | UTF-8 | English |
-| `spanish/iteminfo_new.lub` | 17,905 | 1,220,004 | UTF-8 | Spanish |
-| `iteminfo_new_.lub`, `iteminfo_sak.lub`, `System/iteminfo.lub` | 16,035–16,712 | 1,220,000 | CP949 | older copies |
-| `itemInfo.lub` | 0 | — | — | empty stub |
-| `itemInfo.lua` (text) | — | — | CP949 | older copy |
-| `iteminfo_f.lub` | — | — | — | loader: `main()` calls `AddItem(...)` for every entry |
+| `iteminfo_new.lub` | 17.482 | 1.220.004 | UTF-8 | Português (Brasil) |
+| `english/iteminfo_new.lub` | 17.906 | 1.220.004 | UTF-8 | Inglês |
+| `spanish/iteminfo_new.lub` | 17.905 | 1.220.004 | UTF-8 | Espanhol |
+| `iteminfo_new_.lub`, `iteminfo_sak.lub`, `System/iteminfo.lub` | 16.035–16.712 | 1.220.000 | CP949 | cópias antigas |
+| `itemInfo.lub` | 0 | — | — | stub vazio |
+| `itemInfo.lua` (texto) | — | — | CP949 | cópia antiga |
+| `iteminfo_f.lub` | — | — | — | carregador: `main()` chama `AddItem(...)` para cada entrada |
 
-`tbl[itemId]` fields (all items have the first six):
+Campos de `tbl[itemId]` (todos os itens têm os seis primeiros):
 
-| Field | Meaning | Use |
+| Campo | Significado | Uso |
 |---|---|---|
-| `identifiedResourceName` | Korean resource name; **ground sprite** `아이템/<name>.spr` (17,079 of 17,482 found) and the item's icon name | ground item lookup |
-| `unidentifiedResourceName` | same, for an unidentified item | ground item lookup |
-| `identifiedDisplayName`, `unidentifiedDisplayName`, `…DescriptionName` | localised name and description | UI (later spec) |
-| `slotCount` | card slots | UI |
-| `ClassNum` | **view id** of a visible equipment: weapon → `Weapon_IDs`, headgear → `ACCESSORY_IDs` (2,873 items match `AccNameTable` exactly), garment → `SPRITE_ROBE_IDs`, shield → 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드`. 0 = nothing visible. 5,044 items have one | equipment lookup |
-| `costume` | costume item (2,253) | later spec |
-| `EffectID` | hat effect id (1,110 items, `hatEffectTable`) | out of scope (STR) |
+| `identifiedResourceName` | nome de recurso em coreano; **sprite no chão** `아이템/<name>.spr` (17.079 de 17.482 encontrados) e o nome do ícone do item | consulta de item no chão |
+| `unidentifiedResourceName` | o mesmo, para um item não identificado | consulta de item no chão |
+| `identifiedDisplayName`, `unidentifiedDisplayName`, `…DescriptionName` | nome e descrição localizados | UI (spec futura) |
+| `slotCount` | slots de carta | UI |
+| `ClassNum` | **view id** de um equipamento visível: arma → `Weapon_IDs`, headgear → `ACCESSORY_IDs` (2.873 itens batem exatamente com `AccNameTable`), garment → `SPRITE_ROBE_IDs`, escudo → 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드`. 0 = nada visível. 5.044 itens têm um | consulta de equipamento |
+| `costume` | item de costume (2.253) | spec futura |
+| `EffectID` | id de efeito de chapéu (1.110 itens, `hatEffectTable`) | fora de escopo (STR) |
 
-Examples: 501 Poção Vermelha → `빨간포션`, ClassNum 0; 1201 Faca → `나이프`, ClassNum 1 (short sword, suffix `_단검`); 1207 Main Gauche → ClassNum 31 (suffix `_1207`); 2220 Chapéu → ClassNum 16 (headgear); 2101 Vembrassa → `가드`, ClassNum 1.
+Exemplos: 501 Poção Vermelha → `빨간포션`, ClassNum 0; 1201 Faca → `나이프`, ClassNum 1 (espada curta, sufixo `_단검`); 1207 Main Gauche → ClassNum 31 (sufixo `_1207`); 2220 Chapéu → ClassNum 16 (headgear); 2101 Vembrassa → `가드`, ClassNum 1.
 
-**Item-id sprites (Confirmed for the files, owner T7.5 2026-11-21; Open against the server).** Some weapon and shield files are named by item id: `_1530` (Mjolnir, ClassNum 8) and `28901_방패` (ClassNum 1). The client appears to try the item-id file first and fall back to the ClassNum name; decision (OQ-3): view id first, then item id, then base type. The owner checked the resolved files in the reference viewer (T7.5: item 1201, shield 2189); whether the server's look packets send the view id or the item id stays **Open** until those packets are implemented (plan R6).
+**Sprites por item id (Confirmed para os arquivos, owner T7.5 2026-11-21; Open em relação ao servidor).** Alguns arquivos de arma e escudo são nomeados por item id: `_1530` (Mjolnir, ClassNum 8) e `28901_방패` (ClassNum 1). O cliente parece tentar primeiro o arquivo por item id e cair no nome do ClassNum; decisão (OQ-3): view id primeiro, depois item id, depois tipo base. O owner verificou os arquivos resolvidos no visualizador de referência (T7.5: item 1201, escudo 2189); se os pacotes de aparência do servidor enviam o view id ou o item id continua **Open** até esses pacotes serem implementados (plan R6).
 
-### 2.2 Other System tables
+### 2.2 Outras tabelas de System
 
-| Table | File | Maps | Used for |
+| Tabela | Arquivo | Mapeia | Usada para |
 |---|---|---|---|
-| `tbl[mobId] = { MonsterSize, MonsterEff }` | `monster_size_effect_new.lub` (and older `monster_size_effect.lub`) | monster id → **display scale** (for example 1.2) and attached effect ids (`EFFECT.EF_*`) | monster scale: this spec; effects: later spec |
-| `mapTbl` (+ `_data`, `_enUS`, …) | `mapInfo*.lub` | map file → display name, loading background, enter notice | later spec (maps/UI) |
-| `mapNPCInfoTable` | `Towninfo.lub` | town → NPC markers (name, x, y, type) | later spec (minimap) |
-| quests, achievements, tips, attendance, pet evolution, airship | `OngoingQuestInfoList*`, `achievement_list`, `tipbox*`, `CheckAttendance`, `PetEvolutionCln`, `PrivateAirplane_true` | UI and game data | out of scope |
-| `CmdOnOffList`, `SetupMSG` | `LuaFiles514/OptionInfo`, `MsgString` | client options and their texts | out of scope |
+| `tbl[mobId] = { MonsterSize, MonsterEff }` | `monster_size_effect_new.lub` (e o antigo `monster_size_effect.lub`) | id de monstro → **escala de exibição** (por exemplo 1,2) e ids de efeitos anexados (`EFFECT.EF_*`) | escala do monstro: esta spec; efeitos: spec futura |
+| `mapTbl` (+ `_data`, `_enUS`, …) | `mapInfo*.lub` | arquivo de mapa → nome de exibição, fundo de carregamento, aviso de entrada | spec futura (mapas/UI) |
+| `mapNPCInfoTable` | `Towninfo.lub` | cidade → marcadores de NPC (nome, x, y, tipo) | spec futura (minimapa) |
+| quests, conquistas, dicas, presença, evolução de pet, aeronave | `OngoingQuestInfoList*`, `achievement_list`, `tipbox*`, `CheckAttendance`, `PetEvolutionCln`, `PrivateAirplane_true` | UI e dados de jogo | fora de escopo |
+| `CmdOnOffList`, `SetupMSG` | `LuaFiles514/OptionInfo`, `MsgString` | opções do cliente e seus textos | fora de escopo |
 
-## 3. Sprite categories (`data/sprite/`)
+## 3. Categorias de sprite (`data/sprite/`)
 
-Counts are SPR files; "unique" counts distinct SPR contents (MD5).
+As contagens são de arquivos SPR; "unique" conta conteúdos de SPR distintos (MD5).
 
-| Folder | SPR | Unique | ACT | Category |
+| Pasta | SPR | Unique | ACT | Categoria |
 |---|---:|---:|---:|---|
-| `몬스터/` | 1,493 | 1,322 | 1,522 | monsters (and pet-accessory ACTs, §3.1) |
-| `npc/` | 1,282 | 1,190 | 1,282 | NPCs |
-| `homun/` | 21 | — | 21 | homunculi (`lif`, `filir`, …) and mercenaries (`mer_*`) |
-| `인간족/몸통/` | ~548 | — | 548 | human player bodies |
-| `인간족/머리통/` | 85 | — | 85 | human heads (hair styles) |
-| `인간족/<job>/` | ~5,300 | — | — | human weapons per job |
-| `도람족/` | 50 | — | 50 | doram bodies, heads and weapons |
-| `로브/` | 60,438 | **294** | 80,963 | garments (3.9 GB of ACT) |
-| `악세사리/` | 4,812 | 2,830 | 4,810 | headgears |
-| `방패/` | 1,320 | **29** | 1,319 | shields per job |
-| `아이템/` | 9,778 | 8,783 | 10,200 | items on the ground |
-| `이팩트/` | 225 | — | 234 | sprite effects, emotes, carts, falcon, status icons, damage numbers |
-| `book/`, `item/` | 28 | — | 28 | book UI animation; bullets and ammo |
-| `sprite/`, `texture/`, `몸통/`, `악세서리/`, `여/`, `아이템/몸통`, `아이템/악세사리` | ~30 | — | — | stray or legacy copies (OQ-6) |
+| `몬스터/` | 1.493 | 1.322 | 1.522 | monstros (e ACTs de acessórios de pet, §3.1) |
+| `npc/` | 1.282 | 1.190 | 1.282 | NPCs |
+| `homun/` | 21 | — | 21 | homúnculos (`lif`, `filir`, …) e mercenários (`mer_*`) |
+| `인간족/몸통/` | ~548 | — | 548 | corpos de jogador humano |
+| `인간족/머리통/` | 85 | — | 85 | cabeças humanas (estilos de cabelo) |
+| `인간족/<job>/` | ~5.300 | — | — | armas humanas por job |
+| `도람족/` | 50 | — | 50 | corpos, cabeças e armas de doram |
+| `로브/` | 60.438 | **294** | 80.963 | garments (3,9 GB de ACT) |
+| `악세사리/` | 4.812 | 2.830 | 4.810 | headgears |
+| `방패/` | 1.320 | **29** | 1.319 | escudos por job |
+| `아이템/` | 9.778 | 8.783 | 10.200 | itens no chão |
+| `이팩트/` | 225 | — | 234 | efeitos de sprite, emotes, carrinhos, falcão, ícones de status, números de dano |
+| `book/`, `item/` | 28 | — | 28 | animação de UI de livro; balas e munição |
+| `sprite/`, `texture/`, `몸통/`, `악세서리/`, `여/`, `아이템/몸통`, `아이템/악세사리` | ~30 | — | — | cópias perdidas ou legadas (OQ-6) |
 
-### 3.1 Monsters, NPCs, homunculi, mercenaries — Confirmed
+### 3.1 Monstros, NPCs, homúnculos, mercenários — Confirmed
 
-- **Id:** a job id from `jobtbl` (`npcidentity.lub`). **File name:** `JobNameTable[id]` (`jobname.lub`), case-insensitive.
-- **Folder by id range** (checked against all 5,300 names):
+- **Id:** um job id de `jobtbl` (`npcidentity.lub`). **Nome do arquivo:** `JobNameTable[id]` (`jobname.lub`), sem diferenciar maiúsculas de minúsculas.
+- **Pasta por faixa de id** (verificado contra todos os 5.300 nomes):
 
-| Id range | Folder |
+| Faixa de id | Pasta |
 |---|---|
 | 45–999, 10001–19999 | `npc/` |
 | 1001–3999, 20000+ | `몬스터/` |
-| 6001–6099 (homunculi, mercenaries) | `homun/` |
+| 6001–6099 (homúnculos, mercenários) | `homun/` |
 
-- 194 names exist in both `npc/` and `몬스터/` (151 byte-identical, 43 different): the **id range decides**, never the presence of the file.
-- 319 names have no SPR: Granny 3D models (`*.gr2`, for example `Guildflag90_1.gr2`) and sprites of other regions. They get one "missing" warning each.
-- 29 ACTs in `몬스터/` have no SPR (`poring_책가방.act`, `deviruchi_젖꼭지.act`, …): **pet accessories**. Out of scope; skipped with one warning.
-- **Actions** (counts over all files): monsters are mostly 40 (5 animations × 8), then 64, 8, 48, 56, 72, 10, 16, 1. NPCs are mostly 8 (1 animation × 8), some 40. Homunculi 64 or 56. Layout in [SpriteAction](../../data/SpriteAction.md).
+- 194 nomes existem tanto em `npc/` quanto em `몬스터/` (151 idênticos byte a byte, 43 diferentes): a **faixa de id decide**, nunca a presença do arquivo.
+- 319 nomes não têm SPR: modelos 3D Granny (`*.gr2`, por exemplo `Guildflag90_1.gr2`) e sprites de outras regiões. Cada um recebe um aviso de "missing".
+- 29 ACTs em `몬스터/` não têm SPR (`poring_책가방.act`, `deviruchi_젖꼭지.act`, …): **acessórios de pet**. Fora de escopo; ignorados com um aviso.
+- **Ações** (contagens em todos os arquivos): monstros são em sua maioria 40 (5 animações × 8), depois 64, 8, 48, 56, 72, 10, 16, 1. NPCs são em sua maioria 8 (1 animação × 8), alguns 40. Homúnculos 64 ou 56. Layout em [SpriteAction](../../data/SpriteAction.md).
 
-### 3.2 Ground items — Confirmed
+### 3.2 Itens no chão — Confirmed
 
-- `아이템/<resource name>.spr` + `.act`; names are Korean (`사과`) or English (`c_divine_phoenix`).
-- **One action, one direction** (1,439 of 1,440 sampled); usually one frame, one layer, no anchors.
-- 60 ACTs without SPR and 6 SPR without ACT (typos such as `bs_enchntedstone`): orphans, one warning each.
-- **Lookup by item id:** `itemInfo[id].identifiedResourceName` (or `unidentifiedResourceName`), §2.1; 17,079 of 17,482 items have a ground sprite. 7,491 distinct resource names, so many items share one sprite.
+- `아이템/<resource name>.spr` + `.act`; os nomes são em coreano (`사과`) ou em inglês (`c_divine_phoenix`).
+- **Uma ação, uma direção** (1.439 de 1.440 amostrados); normalmente um frame, uma camada, sem âncoras.
+- 60 ACTs sem SPR e 6 SPR sem ACT (erros de digitação como `bs_enchntedstone`): órfãos, um aviso cada.
+- **Consulta por item id:** `itemInfo[id].identifiedResourceName` (ou `unidentifiedResourceName`), §2.1; 17.079 de 17.482 itens têm sprite no chão. 7.491 nomes de recurso distintos, então muitos itens compartilham um sprite.
 
-### 3.2b Skill icons — Confirmed
+### 3.2b Ícones de skill — Confirmed
 
-- Static skill icons are SPR in the same folder as ground items: `아이템/<skill name>.spr`, `<skill name>` = the `SKID` constant in lower case (`SKID.SM_BASH = 5` → `아이템/sm_bash.spr`), from `luafiles514/lua files/skillinfoz/skillid.lub`.
-- 1,295 of 1,806 `SKID` entries have an icon; the rest are mostly monster skills (`NPC_*`), which have none.
-- One action, one frame, like ground items. They are found by skill id, not item id.
-- Item icons for the UI (`texture/유저인터페이스/item`, `collection`, `illust`) are BMP textures, not sprites; those folders are empty in this export and belong to a UI spec.
+- Os ícones estáticos de skill são SPR na mesma pasta dos itens no chão: `아이템/<skill name>.spr`, `<skill name>` = a constante `SKID` em minúsculas (`SKID.SM_BASH = 5` → `아이템/sm_bash.spr`), de `luafiles514/lua files/skillinfoz/skillid.lub`.
+- 1.295 das 1.806 entradas de `SKID` têm ícone; o restante são em sua maioria skills de monstro (`NPC_*`), que não têm.
+- Uma ação, um frame, como os itens no chão. São encontrados por skill id, não por item id.
+- Ícones de item para a UI (`texture/유저인터페이스/item`, `collection`, `illust`) são texturas BMP, não sprites; essas pastas estão vazias nesta exportação e pertencem a uma spec de UI.
 
-### 3.3 Player bodies — Confirmed
+### 3.3 Corpos de jogador — Confirmed
 
-- `인간족/몸통/<sex>/<jobname>_<sex>.spr`, sex = `남` or `여`. Doram: `도람족/몸통/<sex>/<jobname>_<sex>.spr`.
-- `<jobname>` is Korean for the classic jobs (`초보자` novice, `기사` knight, `페코페코_기사` knight on peco) and English for the newer ones (`cardinal`, `inquisitor`). Variants are separate names: mounts (`<job>_riding`, `사자…`, `타조…`, `켈베로스…`, `…알파카`, `…멧돼지`, `…포링`), outfits (`결혼` wedding, `산타`, `여름` summer, `한복`, `턱시도`, `옥토버패스트`), `_h` (transcendent alternate), `madogear1/2`, `frog_*`.
-- `costume_1` … `costume_4` subfolders hold alternate body styles (`arch_mage_남_1.spr`): 102 files per sex.
-- A few files break the pattern (`rebellion_남_권총.spr` weapons in the body folder, `로드나이트_남''.spr`, `_여` folder): reported, not imported (OQ-6).
-- **Bodies contain only the body.** The head is a separate sprite (§3.4).
-- **104 actions** (13 animations × 8 directions), one layer per frame, **one anchor** per frame (the head attach point), no true-colour frames.
+- `인간족/몸통/<sex>/<jobname>_<sex>.spr`, sex = `남` ou `여`. Doram: `도람족/몸통/<sex>/<jobname>_<sex>.spr`.
+- `<jobname>` é coreano para os jobs clássicos (`초보자` novice, `기사` knight, `페코페코_기사` knight on peco) e inglês para os mais novos (`cardinal`, `inquisitor`). Variantes são nomes separados: montarias (`<job>_riding`, `사자…`, `타조…`, `켈베로스…`, `…알파카`, `…멧돼지`, `…포링`), roupas (`결혼` casamento, `산타`, `여름` verão, `한복`, `턱시도`, `옥토버패스트`), `_h` (alternativa transcendente), `madogear1/2`, `frog_*`.
+- Subpastas `costume_1` … `costume_4` guardam estilos de corpo alternativos (`arch_mage_남_1.spr`): 102 arquivos por sexo.
+- Alguns arquivos quebram o padrão (`rebellion_남_권총.spr` armas na pasta de corpo, `로드나이트_남''.spr`, pasta `_여`): reportados, não importados (OQ-6).
+- **Corpos contêm apenas o corpo.** A cabeça é um sprite separado (§3.4).
+- **104 ações** (13 animações × 8 direções), uma camada por frame, **uma âncora** por frame (o ponto de encaixe da cabeça), sem frames true-colour.
 
-### 3.4 Heads (hair styles) — Confirmed
+### 3.4 Cabeças (estilos de cabelo) — Confirmed
 
-- `인간족/머리통/<sex>/<n>_<sex>.spr`, n = hair style number. Doram: `도람족/머리통/<sex>/`.
-- 104 actions; **two layers per frame**, the first is always the empty index −1; one anchor per frame.
-- Hair colours are palettes (§3.9).
+- `인간족/머리통/<sex>/<n>_<sex>.spr`, n = número do estilo de cabelo. Doram: `도람족/머리통/<sex>/`.
+- 104 ações; **duas camadas por frame**, a primeira é sempre o índice vazio −1; uma âncora por frame.
+- As cores de cabelo são paletas (§3.9).
 
-### 3.5 Headgears — Confirmed for 79 %
+### 3.5 Headgears — Confirmed para 79 %
 
-- **Id:** headgear view id (`ACCESSORY_IDs`); **stem:** `AccNameTable[id]` without the leading `_`.
-- **File:** `악세사리/<sex>/<sex>_<stem>.spr` (2,266 of 2,859 ids found). Doram: `악세사리/<sex>_doram/<sex>_<stem>.spr` (85 ids have a doram file; others use the human file).
-- 593 ids have no file (regional items): warning, skipped.
-- **Lookup by item id:** `itemInfo[id].ClassNum` is the headgear view id (§2.1).
-- The folder also has `<stem>_<sex>.spr` files that `AccNameTable` does not reference (a few dozen files); they are reported as unreferenced.
-- 104 actions (some 1 or 40), one layer, one anchor (attach to the head's anchor). 109 files have true-colour frames.
-- Male and female files are often identical (4,812 SPR, 2,830 unique).
+- **Id:** view id de headgear (`ACCESSORY_IDs`); **prefixo:** `AccNameTable[id]` sem o `_` inicial.
+- **Arquivo:** `악세사리/<sex>/<sex>_<stem>.spr` (2.266 de 2.859 ids encontrados). Doram: `악세사리/<sex>_doram/<sex>_<stem>.spr` (85 ids têm arquivo doram; os demais usam o arquivo humano).
+- 593 ids não têm arquivo (itens regionais): aviso, ignorados.
+- **Consulta por item id:** `itemInfo[id].ClassNum` é o view id do headgear (§2.1).
+- A pasta também tem arquivos `<stem>_<sex>.spr` que `AccNameTable` não referencia (algumas dezenas de arquivos); são reportados como não referenciados.
+- 104 ações (algumas 1 ou 40), uma camada, uma âncora (encaixa na âncora da cabeça). 109 arquivos têm frames true-colour.
+- Os arquivos masculino e feminino costumam ser idênticos (4.812 SPR, 2.830 unique).
 
 ### 3.6 Garments — Confirmed
 
-- **Id:** garment view id (`SPRITE_ROBE_IDs`, = `itemInfo[id].ClassNum`); **folder:** `RobeNameTable[id]` (`천사날개`). Use `RobeNameTable`, not `RobeNameTable_Eng` (English names that do not match the folders).
-- **Layout:** `로브/<folder>/<sex>/<jobname>_<sex>.act` per job, using the **body job names** of §3.3 (one file per job, mount and outfit).
-- At the folder root: `<folder>.spr` + `<folder>.act` (common sheet) and usually `<folder>_doram.spr` (doram sheet).
-- **20,901 job ACTs have no SPR of their own.** They use the root sheet (`<folder>.spr`, or `<folder>_doram.spr` for doram jobs): checked on `천사날개`, where every job ACT indexes only the 9 images of the root sheet.
-- Where a job SPR exists it is almost always a **byte copy** of the root sheet (`천사날개`: 139 of 178 job SPR identical to the root; all of `로브/`: 60,438 SPR, 294 distinct).
-- The job **ACTs are not copies** (80,963 ACT, 66,897 distinct): each job moves differently, so the animation is per item × job × sex, while the image sheet is shared.
-- 104 actions, one layer, one anchor.
+- **Id:** view id de garment (`SPRITE_ROBE_IDs`, = `itemInfo[id].ClassNum`); **pasta:** `RobeNameTable[id]` (`천사날개`). Use `RobeNameTable`, não `RobeNameTable_Eng` (nomes em inglês que não batem com as pastas).
+- **Layout:** `로브/<folder>/<sex>/<jobname>_<sex>.act` por job, usando os **nomes de job de corpo** da §3.3 (um arquivo por job, montaria e roupa).
+- Na raiz da pasta: `<folder>.spr` + `<folder>.act` (sheet comum) e normalmente `<folder>_doram.spr` (sheet doram).
+- **20.901 ACTs de job não têm SPR próprio.** Eles usam a sheet da raiz (`<folder>.spr`, ou `<folder>_doram.spr` para jobs doram): verificado em `천사날개`, onde cada ACT de job indexa apenas as 9 imagens da sheet da raiz.
+- Onde existe um SPR de job, ele é quase sempre uma **cópia byte a byte** da sheet da raiz (`천사날개`: 139 de 178 SPR de job idênticos à raiz; todo `로브/`: 60.438 SPR, 294 distintos).
+- Os **ACTs** de job **não são cópias** (80.963 ACT, 66.897 distintos): cada job se move de forma diferente, então a animação é por item × job × sexo, enquanto a sheet de imagem é compartilhada.
+- 104 ações, uma camada, uma âncora.
 
-### 3.7 Shields — Confirmed
+### 3.7 Escudos — Confirmed
 
-- `방패/<job>/<job>_<sex>_<name>.spr`, name is a shield type (`가드` guard, `버클러` buckler, `쉴드` shield, `미러쉴드` mirror shield, `매드바니`) or `<item id>_방패` (`2189_방패`).
-- **Lookup by item id:** `itemInfo[id].ClassNum` 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드` (Confirmed for the basic shields 2101–2108). No lub table holds this list: it is a small hand-made table (OQ-1).
-- Item-id files (`28901_방패`, `2189_방패`, `460020_방패`) and `매드바니` belong to items whose ClassNum is 1: decision (OQ-3): view id first, then item id, then base type.
-- 1,320 SPR, **29 distinct**: one sheet per shield, the ACT differs per job.
+- `방패/<job>/<job>_<sex>_<name>.spr`, name é um tipo de escudo (`가드` guard, `버클러` buckler, `쉴드` shield, `미러쉴드` mirror shield, `매드바니`) ou `<item id>_방패` (`2189_방패`).
+- **Consulta por item id:** `itemInfo[id].ClassNum` 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드` (Confirmed para os escudos básicos 2101–2108). Nenhuma tabela lub guarda esta lista: é uma pequena tabela feita à mão (OQ-1).
+- Os arquivos por item id (`28901_방패`, `2189_방패`, `460020_방패`) e `매드바니` pertencem a itens cujo ClassNum é 1: decisão (OQ-3): view id primeiro, depois item id, depois tipo base.
+- 1.320 SPR, **29 distintos**: uma sheet por escudo, o ACT difere por job.
 
-### 3.8 Weapons — Confirmed
+### 3.8 Armas — Confirmed
 
-- `인간족/<job>/<job>_<sex><suffix>.spr`; doram `도람족/<job>/`. `<suffix>` = `WeaponNameTable[view id]`: a type (`_검` sword, `_단검` dagger, `_롯드` rod, `_활` bow, `_카타르_카타르` katar, dual wield `_단검_검`) or an item id (`_1207`).
-- `…<suffix>_검광.spr` and `<job>_<sex>_검광.spr` are the **weapon trail** ("sword light") drawn during attacks; `…광` variants (`도끼광`, `권총광`) likewise.
-- **Lookup by item id:** `itemInfo[id].ClassNum` is the weapon view id (§2.1). Unknown specific id → `Expansion_Weapon_IDs[id]` gives the base type to try next. Item-id files such as `_1530` (Mjolnir, ClassNum 8) suggest the item id is tried early; decision (OQ-3): view id first, then item id, then base type.
-- Weapon folder names are the base job (`검사` swordman, `inquisitor`); mounts reuse the job folder (`페코페코_기사` is its own folder).
-- 104 actions; frames without a weapon are layer index −1; scale and tint are set on every file sampled.
+- `인간족/<job>/<job>_<sex><suffix>.spr`; doram `도람족/<job>/`. `<suffix>` = `WeaponNameTable[view id]`: um tipo (`_검` espada, `_단검` adaga, `_롯드` rod, `_활` arco, `_카타르_카타르` katar, empunhadura dupla `_단검_검`) ou um item id (`_1207`).
+- `…<suffix>_검광.spr` e `<job>_<sex>_검광.spr` são o **rastro da arma** ("luz de espada") desenhado durante ataques; as variantes `…광` (`도끼광`, `권총광`) idem.
+- **Consulta por item id:** `itemInfo[id].ClassNum` é o view id da arma (§2.1). Id específico desconhecido → `Expansion_Weapon_IDs[id]` dá o tipo base a tentar em seguida. Arquivos por item id como `_1530` (Mjolnir, ClassNum 8) sugerem que o item id é tentado cedo; decisão (OQ-3): view id primeiro, depois item id, depois tipo base.
+- Os nomes de pasta de arma são o job base (`검사` swordman, `inquisitor`); montarias reusam a pasta do job (`페코페코_기사` é sua própria pasta).
+- 104 ações; frames sem arma têm índice de camada −1; escala e tint estão definidos em todo arquivo amostrado.
 
-### 3.9 Palettes (`data/palette/`) — Confirmed
+### 3.9 Paletas (`data/palette/`) — Confirmed
 
-| Folder | Files | Pattern | Use |
+| Pasta | Arquivos | Padrão | Uso |
 |---|---:|---|---|
-| `머리/` | 749 | `머리<style>_<sex>_<colour>.pal` | hair colour for head `<style>` |
-| `몸/` (+ `costume_1..4`) | 3,375 | `<jobname>_<sex>_<colour>.pal` | cloth colour for body `<jobname>` |
-| `도람족/머리`, `도람족/body` | 340 | same patterns | doram |
+| `머리/` | 749 | `머리<style>_<sex>_<colour>.pal` | cor de cabelo para a cabeça `<style>` |
+| `몸/` (+ `costume_1..4`) | 3.375 | `<jobname>_<sex>_<colour>.pal` | cor de roupa para o corpo `<jobname>` |
+| `도람족/머리`, `도람족/body` | 340 | mesmos padrões | doram |
 
-A palette replaces the 256-colour table of an indexed SPR; index 0 is transparent.
+Uma paleta substitui a tabela de 256 cores de um SPR indexado; o índice 0 é transparente.
 
-### 3.10 Effects and emotes (`이팩트/`) — Confirmed (owner, T7.5, 2026-11-21)
+### 3.10 Efeitos e emotes (`이팩트/`) — Confirmed (owner, T7.5, 2026-11-21)
 
-- Plain sprite effects: `emotion.spr` (98 actions, one per emote, no directions: action index = `ET_*` id, **Confirmed**: emote 0 is the `ET_SURPRISE` "!" in the reference viewer, T7.5), carts (`손수레1..8`, `마도카트`, …), falcon and wolf (`매`, `windhawk_wolf`), status (`status-sleep`, `status-stun`), damage numbers (`숫자`, `newnumber*`), traps, firewall, `shield`, and so on.
-- Action counts vary (1, 8, 5, 16, 98 …); many use true-colour frames and several layers.
-- Skill effects mostly live in STR files (`data/texture/effect`), out of scope.
+- Efeitos de sprite simples: `emotion.spr` (98 ações, uma por emote, sem direções: índice da ação = id `ET_*`, **Confirmed**: o emote 0 é o "!" de `ET_SURPRISE` no visualizador de referência, T7.5), carrinhos (`손수레1..8`, `마도카트`, …), falcão e lobo (`매`, `windhawk_wolf`), status (`status-sleep`, `status-stun`), números de dano (`숫자`, `newnumber*`), armadilhas, firewall, `shield`, e assim por diante.
+- As contagens de ações variam (1, 8, 5, 16, 98 …); muitos usam frames true-colour e várias camadas.
+- Os efeitos de skill ficam em sua maioria em arquivos STR (`data/texture/effect`), fora de escopo.
 
-## 4. Consequences for the import (input to the plan)
+## 4. Consequências para a importação (insumo para o plano)
 
-1. **Deduplicate images by content.** Hash the SPR (after the palette is applied); identical sheets are imported once. Garments go from 60,438 SPR to 294 sheets, shields from 1,320 to 29.
-2. **Equipment = shared images, per-class animations.** An equipment item has a common sheet, a doram sheet and occasional per-class sheets; the animations (ACT) are per class and sex and are the bulk of the data (3.9 GB of garment ACT).
-3. **Deduplicate actions** inside a file (and, where cheap, identical ACTs across files): about half of all actions are repeats.
-4. **Lookups need the lub tables** of §1, `itemInfo` (§2.1) and two small hand-made tables (player job names, shield names; OQ-1).
-5. **Monster display scale** comes from `monster_size_effect_new.lub` (§2.2).
-6. **Tolerate gaps:** missing animations, missing SPR (shared root sheet), orphans, regional names without files.
+1. **Deduplicar imagens por conteúdo.** Calcular o hash do SPR (depois de aplicada a paleta); sheets idênticas são importadas uma vez. Garments passam de 60.438 SPR para 294 sheets, escudos de 1.320 para 29.
+2. **Equipamento = imagens compartilhadas, animações por classe.** Um item de equipamento tem uma sheet comum, uma sheet doram e ocasionais sheets por classe; as animações (ACT) são por classe e sexo e são a maior parte dos dados (3,9 GB de ACT de garment).
+3. **Deduplicar ações** dentro de um arquivo (e, onde for barato, ACTs idênticos entre arquivos): cerca de metade de todas as ações são repetições.
+4. **As consultas precisam das tabelas lub** da §1, do `itemInfo` (§2.1) e de duas pequenas tabelas feitas à mão (nomes de job de jogador, nomes de escudo; OQ-1).
+5. **A escala de exibição do monstro** vem de `monster_size_effect_new.lub` (§2.2).
+6. **Tolerar lacunas:** animações ausentes, SPR ausente (sheet da raiz compartilhada), órfãos, nomes regionais sem arquivos.
 
-## 5. Own tables (`Uninarok-client/Assets/Editor/RoImport/Catalog/Data/`)
+## 5. Tabelas próprias (`Uninarok-client/Assets/Editor/RoImport/Catalog/Data/`)
 
-No lub maps a player class to its body file name, or a shield view id to its file name (OQ-1). Two small CSV files beside the importer hold them. They are **data, not generated code**: a first draft was written once from the body folder names and `PlayerJob` (TASKS-0008 T2.8), the owner reviews it, and from then on the CSV is the source and is edited by hand. `RoOwnTables` reads both (PLAN-0008 §4.2).
+Nenhum lub mapeia uma classe de jogador para o nome do seu arquivo de corpo, nem um view id de escudo para o nome do seu arquivo (OQ-1). Dois pequenos arquivos CSV ao lado do importador as guardam. Elas são **dados, não código gerado**: um primeiro rascunho foi escrito uma vez a partir dos nomes das pastas de corpo e de `PlayerJob` (TASKS-0008 T2.8), o owner o revisa e, a partir daí, o CSV é a fonte e é editado à mão. `RoOwnTables` lê ambos (PLAN-0008 §4.2).
 
-Format of both files: UTF-8, one header line, lines starting with `#` are comments (the draft marks rows to review with `# note:`), no quoting (no value holds a comma). A malformed row rejects the file with its line number.
+Formato dos dois arquivos: UTF-8, uma linha de cabeçalho, linhas que começam com `#` são comentários (o rascunho marca linhas a revisar com `# note:`), sem aspas (nenhum valor contém vírgula). Uma linha malformada rejeita o arquivo, informando o número da linha.
 
-**`class-bodies.csv`**: `BodyName,Job,Race,Kind,BaseJob`, one row per body file name and race.
+**`class-bodies.csv`**: `BodyName,Job,Race,Kind,BaseJob`, uma linha por nome de arquivo de corpo e raça.
 
-| Column | Meaning |
+| Coluna | Significado |
 |---|---|
-| `BodyName` | the file name without sex and extension: `페코페코_기사` for `인간족/몸통/남/페코페코_기사_남.spr` |
-| `Job` | the `PlayerJob` the server sends for this body (`JOB_KNIGHT2`) |
-| `Race` | `Human` (`인간족/`) or `Doram` (`도람족/`) |
-| `Kind` | `Base`, `Mount` (a class mount with its own id such as the peco knight, or an all-class mount that keeps the class id such as `사자기사`), `Outfit` (an alternate body of the class: the `_h` bodies, `무희바지`, `턱시도`, `cart_summoner`) or `Costume1`…`Costume4` |
-| `BaseJob` | the class whose catalog entry holds the body (`JOB_KNIGHT` for the peco knight) |
+| `BodyName` | o nome do arquivo sem sexo e extensão: `페코페코_기사` para `인간족/몸통/남/페코페코_기사_남.spr` |
+| `Job` | o `PlayerJob` que o servidor envia para este corpo (`JOB_KNIGHT2`) |
+| `Race` | `Human` (`인간족/`) ou `Doram` (`도람족/`) |
+| `Kind` | `Base`, `Mount` (uma montaria de classe com id próprio, como o knight on peco, ou uma montaria de todas as classes que mantém o id da classe, como `사자기사`), `Outfit` (um corpo alternativo da classe: os corpos `_h`, `무희바지`, `턱시도`, `cart_summoner`) ou `Costume1`…`Costume4` |
+| `BaseJob` | a classe cuja entrada de catálogo guarda o corpo (`JOB_KNIGHT` para o knight on peco) |
 
-Costume styles come from the `costume_1`…`costume_4` folders, not from this file: a body of `costume_1/` takes the row of its name with kind `Costume1`. Files that break the `<name>_<sex>.spr` pattern (weapons in the body folder, `로드나이트_남''`, the numbered `가드_남_1`, the mercenaries `검용병`) are not rows; the planner reports them as stray (OQ-6).
+Os estilos de costume vêm das pastas `costume_1`…`costume_4`, não deste arquivo: um corpo de `costume_1/` usa a linha do seu nome com o kind `Costume1`. Arquivos que quebram o padrão `<name>_<sex>.spr` (armas na pasta de corpo, `로드나이트_남''`, o `가드_남_1` numerado, os mercenários `검용병`) não são linhas; o planejador os reporta como perdidos (OQ-6).
 
-Not in the draft (no `PlayerJob`, so no row; the planner reports them as files no table references): the 4th-class bodies (`dragon_knight`, `meister`, `shadow_cross`, `arch_mage`, `cardinal`, `windhawk`, `imperial_guard`, `biolo`, `abyss_chaser`, `elemetal_master`, `inquisitor`, `troubadour`, `trouvere`, `sky_emperor`, `soul_ascetic`, `shinkiro`, `shiranui`, `night_watch`, `hyper_novice`, `spirit_handler` and their `_riding`, `_chicken`, `madogear` forms, `드래곤나이트`, `인퀴지터`), because Hercules 2026.09 has no 4th classes (PLAN-0008 D18); and `구페코크루세이더`, `마도아머`, `성제융합`, `성투사`, `성투사2`, `여름2`, `옥토버패스트`, `운영자`, `운영자2`, `한복`, `dancer_b_riding`.
+Fora do rascunho (sem `PlayerJob`, portanto sem linha; o planejador os reporta como arquivos que nenhuma tabela referencia): os corpos de 4ª classe (`dragon_knight`, `meister`, `shadow_cross`, `arch_mage`, `cardinal`, `windhawk`, `imperial_guard`, `biolo`, `abyss_chaser`, `elemetal_master`, `inquisitor`, `troubadour`, `trouvere`, `sky_emperor`, `soul_ascetic`, `shinkiro`, `shiranui`, `night_watch`, `hyper_novice`, `spirit_handler` e suas formas `_riding`, `_chicken`, `madogear`, `드래곤나이트`, `인퀴지터`), porque o Hercules 2026.09 não tem 4ªs classes (PLAN-0008 D18); e `구페코크루세이더`, `마도아머`, `성제융합`, `성투사`, `성투사2`, `여름2`, `옥토버패스트`, `운영자`, `운영자2`, `한복`, `dancer_b_riding`.
 
-**`shield-names.csv`**: `ViewId,Name`: 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드` (the basic shields of `방패/<job>/<job>_<sex>_<name>.spr`). A shield's view id is its item's `ClassNum`, the same ids as Hercules' `ViewSprite` (1 Guard, 2 Buckler, 3 Shield, 4 Mirror Shield, 5 books; checked in T2.8). View 5 has no file in `방패/` (books are not drawn as a shield). Every other shield sprite is a file named by item id (`2189_방패`, `28901_방패`, `28902_방패`, `28942_방패`, `28945_방패`, `28946_방패`, `460020_방패`) or by resource name (`매드바니`, item 2189), reached through item-id records (§3.7).
+**`shield-names.csv`**: `ViewId,Name`: 1 `가드`, 2 `버클러`, 3 `쉴드`, 4 `미러쉴드` (os escudos básicos de `방패/<job>/<job>_<sex>_<name>.spr`). O view id de um escudo é o `ClassNum` do seu item, os mesmos ids do `ViewSprite` do Hercules (1 Guard, 2 Buckler, 3 Shield, 4 Mirror Shield, 5 livros; verificado em T2.8). O view 5 não tem arquivo em `방패/` (livros não são desenhados como escudo). Todo outro sprite de escudo é um arquivo nomeado por item id (`2189_방패`, `28901_방패`, `28902_방패`, `28942_방패`, `28945_방패`, `28946_방패`, `460020_방패`) ou por nome de recurso (`매드바니`, item 2189), alcançado por registros de item id (§3.7).

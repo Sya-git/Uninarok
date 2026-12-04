@@ -1,70 +1,70 @@
-# SPEC-0008: Sprite Catalog (units, equipment, items, effects)
+# SPEC-0008: Catálogo de Sprites (unidades, equipamentos, itens, efeitos)
 
 | | |
 |---|---|
 | **Status** | Implemented (2026-11-21) |
 | **Created** | 2026-11-19 |
 | **Owner** | Jhonnatan |
-| **Depends on** | [SPEC-0007](../0007-spr-act-pal-sprites/spec.md) (converting one sprite) |
-| **Reference** | [sprite-catalog.md](sprite-catalog.md) (which table maps what, where every category lives), [SpriteAction](../../data/SpriteAction.md) |
+| **Depends on** | [SPEC-0007](../0007-spr-act-pal-sprites/spec.md) (conversão de um sprite) |
+| **Reference** | [sprite-catalog.md](sprite-catalog.md) (qual tabela mapeia o quê, onde fica cada categoria), [SpriteAction](../../data/SpriteAction.md) |
 | **Plan** | [plan.md](plan.md) |
 | **Tasks** | [tasks.md](tasks.md) |
 
-## 1. Why
+## 1. Por quê
 
-The server talks in ids: a monster's job id, a player's class and sex, an equipment's item id or view id. The client's files are named in Korean, spread over folders by category, and linked to those ids through lub tables and the client's item table. Without a catalog the game cannot show what the server sends. The data is also very repetitive (60,438 garment SPR are 294 distinct sheets; one sheet serves every class while the animation differs per class), so the catalog must group by game object, not by file. The import must be runnable per category because a full run covers about 95,000 sprite files.
+O servidor fala em ids: o job id de um monstro, a classe e o sexo de um jogador, o item id ou view id de um equipamento. Os arquivos do cliente têm nomes em coreano, espalhados em pastas por categoria, e ligados a esses ids por tabelas lub e pela tabela de itens do cliente. Sem um catálogo o jogo não consegue mostrar o que o servidor envia. Os dados também são muito repetitivos (60.438 SPR de garment são 294 sheets distintas; uma sheet serve a todas as classes enquanto a animação muda por classe), então o catálogo precisa agrupar por objeto de jogo, não por arquivo. A importação precisa poder rodar por categoria porque uma execução completa cobre cerca de 95.000 arquivos de sprite.
 
-## 2. Goals
+## 2. Objetivos
 
-1. Find every sprite the game shows from what the server sends, with the client's fallbacks.
-2. One catalog entry per game object (a monster, a garment, a hair style), not per file.
-3. Import one category, several, or everything, with a clear report.
+1. Encontrar todo sprite que o jogo mostra a partir do que o servidor envia, com os fallbacks do cliente.
+2. Uma entrada de catálogo por objeto de jogo (um monstro, um garment, um estilo de cabelo), não por arquivo.
+3. Importar uma categoria, várias ou tudo, com um relatório claro.
 
-## 3. Non-goals
+## 3. Não objetivos
 
-- Converting SPR/ACT/PAL (SPEC-0007).
-- Composing a character (layer order, offsets, riding corrections), STR and hat effects, pet accessories, 3D (Granny) monsters, item names and descriptions in the UI, shadows: the tables are documented in the reference for later specs.
+- Converter SPR/ACT/PAL (SPEC-0007).
+- Compor um personagem (ordem das camadas, offsets, correções de montaria), efeitos STR e de chapéu, acessórios de pet, monstros 3D (Granny), nomes e descrições de itens na UI, sombras: as tabelas ficam documentadas na referência para specs futuras.
 
-## 4. Requirements
+## 4. Requisitos
 
-Priority: **M** = must, **S** = should.
+Prioridade: **M** = must, **S** = should.
 
-| ID | Pri | Requirement | Acceptance (observable) |
+| ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Monsters, NPCs, homunculi and mercenaries: one entry per job id with its sprite and the display scale from the client's monster table. The folder follows the client's id ranges, not the presence of a file. | Poring (1002) returns its sprite at scale 1; an id whose name exists in both the NPC and monster folders returns the one its id range selects. |
-| FR-2 | M | Player bodies: one entry per class, with per sex, race (human, doram) and variant (mount, outfit, costume style) sprites and the class's cloth palettes. | Novice male, knight on peco female and summoner male return their bodies; a cloth palette applies. |
-| FR-3 | M | Heads: one entry per hair style, per sex and race, with its hair palettes. | Style 1 male returns its head; a hair palette applies. |
-| FR-4 | M | Equipment: one entry per visible equipment (headgear, garment, weapon with its trail, shield), found by view id and by item id. An entry holds the image sheet for common classes, the sheet for doram, optional per-class sheets, and the animations per class and sex. Asking for a class and sex returns that class's sheet if any, else the doram or common sheet, together with that class's animation; a missing class animation falls back as the client does (weapon: specific type → base type). Equipment never falls back to another action: an empty or missing action draws nothing (a weapon is hidden while walking). Units (monsters, NPCs) fall back to idle. | A garment used by 178 class files stores its common and doram sheets once and returns the right animation for a knight and for a summoner; item 1201 (Faca) returns the short-sword weapon for a swordman. |
-| FR-5 | M | Ground items: found by item id (identified and unidentified) and by resource name; items sharing a resource share one entry. | Item 501 shows the red potion on the ground. |
-| FR-6 | M | Simple effects: emotes by emote id; other effect sprites (carts, falcon, status, numbers) by name. | Emote 0 plays "surprise"; cart 1 shows. |
-| FR-7 | M | Skill icons: found by skill id; static (one frame). | Skill 5 (Bash) shows its icon. |
-| FR-8 | M | Organised output: entries are grouped in one folder per category (monsters, NPCs, homunculi, bodies, heads, headgears, garments, weapons, shields, ground items, skill icons, effects, palettes), with shared image sheets kept apart from entries. | The project shows one folder per category; no image sheet is duplicated. |
-| FR-9 | M | Import by category: the import menu offers each category on its own, any selection of categories, and everything. A run imports only what it needs from SPEC-0007 (shared sheets converted once even across categories) and reports per category: entries, sheets, actions, warnings, time. | Importing only monsters touches no equipment; importing equipment after monsters reuses no stale data and re-imports nothing already current. |
-| FR-10 | M | Gaps are warnings, not failures: a table name without a file, a file no table references, an orphan ACT or SPR, a stray legacy folder each give one warning; the rest continues. | A full run completes and lists each gap once, grouped by category. |
-| FR-11 | S | Lookup preview: in the editor, enter an id (job id, item id, view id + class + sex) and see the resolved entry play. | Entering item 2220 with knight male shows the hat on its own. |
-| FR-12 | M | Item table choice: a project setting selects which language's item table feeds ground items and equipment lookups (Portuguese, English or Spanish). Portuguese is the default. | With the setting on English, item 501 resolves from the English table; a fresh project uses Portuguese. |
+| FR-1 | M | Monstros, NPCs, homúnculos e mercenários: uma entrada por job id com seu sprite e a escala de exibição da tabela de monstros do cliente. A pasta segue as faixas de id do cliente, não a presença de um arquivo. | Poring (1002) retorna seu sprite na escala 1; um id cujo nome existe tanto na pasta de NPC quanto na de monstro retorna aquele que sua faixa de id seleciona. |
+| FR-2 | M | Corpos de jogador: uma entrada por classe, com sprites por sexo, raça (humano, doram) e variante (montaria, roupa, estilo de costume) e as paletas de roupa da classe. | Novice masculino, cavaleiro em peco feminino e summoner masculino retornam seus corpos; uma paleta de roupa se aplica. |
+| FR-3 | M | Cabeças: uma entrada por estilo de cabelo, por sexo e raça, com suas paletas de cabelo. | O estilo 1 masculino retorna sua cabeça; uma paleta de cabelo se aplica. |
+| FR-4 | M | Equipamento: uma entrada por equipamento visível (headgear, garment, arma com seu rastro, escudo), encontrada por view id e por item id. Uma entrada guarda a sheet de imagem para classes comuns, a sheet para doram, sheets opcionais por classe e as animações por classe e sexo. Pedir uma classe e um sexo retorna a sheet dessa classe se houver, senão a sheet de doram ou a comum, junto com a animação dessa classe; uma animação de classe ausente cai em fallback como no cliente (arma: tipo específico → tipo base). Equipamento nunca cai em fallback para outra ação: uma ação vazia ou ausente não desenha nada (uma arma fica oculta durante a caminhada). Unidades (monstros, NPCs) caem em fallback para idle. | Um garment usado por 178 arquivos de classe guarda suas sheets comum e doram uma única vez e retorna a animação certa para um cavaleiro e para um summoner; o item 1201 (Faca) retorna a arma de espada curta para um espadachim. |
+| FR-5 | M | Itens no chão: encontrados por item id (identificado e não identificado) e por nome de recurso; itens que compartilham um recurso compartilham uma entrada. | O item 501 mostra a poção vermelha no chão. |
+| FR-6 | M | Efeitos simples: emotes por emote id; outros sprites de efeito (carrinhos, falcão, status, números) por nome. | O emote 0 toca "surprise"; o carrinho 1 aparece. |
+| FR-7 | M | Ícones de skill: encontrados por skill id; estáticos (um frame). | A skill 5 (Bash) mostra seu ícone. |
+| FR-8 | M | Saída organizada: as entradas são agrupadas em uma pasta por categoria (monstros, NPCs, homúnculos, corpos, cabeças, headgears, garments, armas, escudos, itens no chão, ícones de skill, efeitos, paletas), com as sheets de imagem compartilhadas mantidas separadas das entradas. | O projeto mostra uma pasta por categoria; nenhuma sheet de imagem é duplicada. |
+| FR-9 | M | Importação por categoria: o menu de importação oferece cada categoria isoladamente, qualquer seleção de categorias e tudo. Uma execução importa apenas o que precisa da SPEC-0007 (sheets compartilhadas convertidas uma vez, mesmo entre categorias) e reporta por categoria: entradas, sheets, ações, avisos, tempo. | Importar apenas monstros não toca em equipamentos; importar equipamentos depois de monstros não reutiliza dados obsoletos e não reimporta nada que já esteja atual. |
+| FR-10 | M | Lacunas são avisos, não falhas: um nome de tabela sem arquivo, um arquivo que nenhuma tabela referencia, um ACT ou SPR órfão, uma pasta legada perdida geram um aviso cada; o restante continua. | Uma execução completa termina e lista cada lacuna uma vez, agrupada por categoria. |
+| FR-11 | S | Pré-visualização de consulta: no editor, informar um id (job id, item id, view id + classe + sexo) e ver a entrada resolvida tocar. | Informar o item 2220 com cavaleiro masculino mostra o chapéu sozinho. |
+| FR-12 | M | Escolha da tabela de itens: uma configuração do projeto seleciona o idioma da tabela de itens que alimenta as consultas de itens no chão e de equipamentos (português, inglês ou espanhol). Português é o padrão. | Com a configuração em inglês, o item 501 é resolvido pela tabela em inglês; um projeto novo usa português. |
 
-## 5. Success criteria
+## 5. Critérios de sucesso
 
-- The reference lookups (FR-1 to FR-6 acceptance) resolve to the files the original client uses.
-- A full import completes; per category it records entries, distinct sheets, stored actions, warnings and time, and texture memory is within a target the owner sets from these numbers.
+- As consultas de referência (aceitação de FR-1 a FR-6) resolvem para os arquivos que o cliente original usa.
+- Uma importação completa termina; por categoria registra entradas, sheets distintas, ações armazenadas, avisos e tempo, e a memória de texturas fica dentro de uma meta que o owner define a partir desses números.
 
-## 6. Assumptions and constraints
+## 6. Premissas e restrições
 
-- Ids and names come from the GRF's lub tables and the client's `System` item table, read through the GRF library; the reference document lists every table used.
-- The item table (`itemInfo`) comes in three languages; only its resource names and view ids are used here. Portuguese is the default, chosen by a project setting (FR-12).
-- For weapons and shields the view id wins, then the item id, then the base type (OQ-3). This is recorded as Candidate until checked against the server's look packets.
-- The sprite direction is the network direction (`UninarokDirection`).
+- Ids e nomes vêm das tabelas lub do GRF e da tabela de itens `System` do cliente, lidas pela biblioteca de GRF; o documento de referência lista todas as tabelas usadas.
+- A tabela de itens (`itemInfo`) vem em três idiomas; apenas seus nomes de recurso e view ids são usados aqui. Português é o padrão, escolhido por uma configuração do projeto (FR-12).
+- Para armas e escudos o view id vence, depois o item id, depois o tipo base (OQ-3). Isto fica registrado como Candidate até ser verificado com os pacotes de aparência do servidor.
+- A direção do sprite é a direção de rede (`UninarokDirection`).
 
-## 7. Open questions
+## 7. Perguntas em aberto
 
-All resolved on 2026-11-20.
+Todas resolvidas em 2026-11-20.
 
-| # | Question | Decision |
+| # | Pergunta | Decisão |
 |---|---|---|
-| OQ-1 | Class → body file name and shield view id → name are not in any lub. | Keep our own small tables in the shared data docs, built from folder names and `itemInfo`, reviewed by the owner. |
-| OQ-2 | Names for the extra animations of monsters with 48–72 actions. | `Extra5`, `Extra6`, … |
-| OQ-3 | Does the item id win over the view id for weapon/shield files named by item id? | View id first, then item id, then base type. |
-| OQ-4 | Which item table? | A project setting chooses the language; Portuguese by default (FR-12). |
-| OQ-5 | Effect sprites in scope. | The whole effect folder, by name. |
-| OQ-6 | Stray or legacy files. | Ignored, one warning each. |
+| OQ-1 | Classe → nome do arquivo de corpo e view id de escudo → nome não estão em nenhum lub. | Manter nossas próprias tabelas pequenas nos documentos de dados compartilhados, construídas a partir dos nomes de pasta e do `itemInfo`, revisadas pelo owner. |
+| OQ-2 | Nomes para as animações extras de monstros com 48–72 ações. | `Extra5`, `Extra6`, … |
+| OQ-3 | O item id vence o view id para arquivos de arma/escudo nomeados por item id? | View id primeiro, depois item id, depois tipo base. |
+| OQ-4 | Qual tabela de itens? | Uma configuração do projeto escolhe o idioma; português por padrão (FR-12). |
+| OQ-5 | Sprites de efeito no escopo. | A pasta de efeitos inteira, por nome. |
+| OQ-6 | Arquivos perdidos ou legados. | Ignorados, um aviso cada. |
