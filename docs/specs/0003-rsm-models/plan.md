@@ -2,108 +2,109 @@
 
 | | |
 |---|---|
-| **Implements** | [spec.md](spec.md) (SPEC-0003) |
+| **Implementa** | [spec.md](spec.md) (SPEC-0003) |
 | **Status** | Implemented |
-| **Audience** | Architects, senior developers, AI agents |
+| **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
-> This file defines **how**. Requirement IDs (`FR-n`) refer to `spec.md`. Shared rules (paths, units and axes, textures, materials, ledger, results, batch) come from [PLAN-0002](../0002-ro-import-foundation/plan.md) and are used here, not restated. The reference models are in [`reference-models.md`](reference-models.md), which is normative for the checks in §6.
+> Este arquivo define **como**. Os IDs de requisito (`FR-n`) se referem a `spec.md`. As regras compartilhadas (paths, unidades e eixos, texturas, materiais, ledger, resultados, lote) vêm de [PLAN-0002](../0002-ro-import-foundation/plan.md) e são usadas aqui, não repetidas. Os modelos de referência estão em [`reference-models.md`](reference-models.md), que é normativo para as verificações da §6.
 
-## 1. Constraints and assumptions
+## 1. Restrições e premissas
 
-- Everything runs in the editor assemblies of PLAN-0002 (`Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor`), main thread only. New code lives under `Core/Rsm/`, `Core/Formats/` (adapter) and `Editor/Rsm/`.
-- **RSM files are read by the GRF library** (the `Rsm` class of `GRF.dll`, including its handling of the format versions and of `.rsm2`), through one adapter, `RoRsmReader`, in `Core/Formats/`. No code of ours parses RSM bytes (PLAN-0002 §1). Everything after the adapter works on our own data type, `RoRsm` (§4.1), which makes the rules below testable without the library and without data files.
-- GRF's `Rsm` and `Mesh` types expose both members that map one-to-one to fields of the file and members GRF derives for its own viewer (the names `LocalPosition`, `GlobalPosition`, `GlobalRotationAxis`, `GlobalRotationAngle`, `GlobalScale`, `TransformationMatrix` appear in the old importer). **The adapter uses only members that correspond to file fields, and the mapping is verified by task T0.2 before any rule depends on it** (§4.1). GRF's derived values are used only to cross-check our own results.
-- The format's version differences are not fully documented (the format reference says the 1.x details conflict and are unverified). Rules that differ by version are isolated in one table (§4.4) that is filled and verified from the reference viewer and the data; the reference data has only version 1.4 (`reference-models.md` §5).
-- Meshes, prefabs, animation clips and animator controllers are written through `RoAssetWriter` (PLAN-0002 §4.7), in place, owned by ledger category `model`. Materials come from `RoMaterialFactory` (PLAN-0002 §4.6) and belong to the `material` category.
-- The reference viewer for visual comparison is the original client or a trusted viewer (spec §6); GRFEditor's own model viewer is acceptable.
-- Animation is delivered as animation clips played by an `Animator` (spec §6, decided; D5).
+- Tudo roda nos assemblies de editor de PLAN-0002 (`Uninarok.RoImport.Core`, `Uninarok.RoImport.Editor`), apenas na thread principal. O código novo fica em `Core/Rsm/`, `Core/Formats/` (adaptador) e `Editor/Rsm/`.
+- **Os arquivos RSM são lidos pela biblioteca GRF** (a classe `Rsm` de `GRF.dll`, incluindo o tratamento das versões do formato e de `.rsm2`), por meio de um único adaptador, `RoRsmReader`, em `Core/Formats/`. Nenhum código nosso faz parsing de bytes RSM (PLAN-0002 §1). Tudo depois do adaptador trabalha sobre nosso próprio tipo de dados, `RoRsm` (§4.1), o que torna as regras abaixo testáveis sem a biblioteca e sem arquivos de dados.
+- Os tipos `Rsm` e `Mesh` do GRF expõem tanto membros que mapeiam um a um para campos do arquivo quanto membros que o GRF deriva para o seu próprio visualizador (os nomes `LocalPosition`, `GlobalPosition`, `GlobalRotationAxis`, `GlobalRotationAngle`, `GlobalScale`, `TransformationMatrix` aparecem no importador antigo). **O adaptador usa apenas membros que correspondem a campos do arquivo, e o mapeamento é verificado pela tarefa T0.2 antes que qualquer regra dependa dele** (§4.1). Os valores derivados do GRF são usados apenas para conferir nossos próprios resultados.
+- As diferenças de versão do formato não estão totalmente documentadas (a referência do formato diz que os detalhes das versões 1.x se contradizem e não foram verificados). As regras que diferem por versão ficam isoladas em uma tabela (§4.4) que é preenchida e verificada a partir do visualizador de referência e dos dados; os dados de referência têm apenas a versão 1.4 (`reference-models.md` §5).
+- Malhas, prefabs, animation clips e animator controllers são escritos por meio de `RoAssetWriter` (PLAN-0002 §4.7), no próprio lugar, pertencentes à categoria de ledger `model`. Os materiais vêm de `RoMaterialFactory` (PLAN-0002 §4.6) e pertencem à categoria `material`.
+- O visualizador de referência para a comparação visual é o cliente original ou um visualizador confiável (spec §6); o visualizador de modelos do próprio GRFEditor é aceitável.
+- A animação é entregue como animation clips reproduzidos por um `Animator` (spec §6, decidido; D5).
 
-## 2. Architecture
+## 2. Arquitetura
 
-Satisfies FR-1, FR-2, FR-9.
+Atende FR-1, FR-2, FR-9.
 
 ```
  model/…/x.rsm ──(IRoSource, PLAN-0002)──> bytes
                                              │
-                                  RoRsmReader (GRF adapter)           Core/Formats
+                                  RoRsmReader (adaptador GRF)         Core/Formats
                                              │
                                              ▼
-                                    RoRsm  (our data)                 Core/Rsm
+                                    RoRsm  (nossos dados)             Core/Rsm
                                              │
         ┌────────────────┬───────────────────┼───────────────────┬──────────────────┐
         ▼                ▼                   ▼                   ▼                  ▼
   RsmHierarchy     RsmPose / RsmRules   RsmMeshBuilder     RsmShading        RsmAnimationData
-  (parents first)  (rest pose, recenter) (dedup, submeshes)  (normals)        (keys → seconds)
+  (pais primeiro)  (pose de repouso,    (dedup, submalhas) (normais)         (chaves → segundos)
+                    recentralização)
         └────────────────┴───────────────────┴───────────────────┴──────────────────┘
-                                             │  plain arrays, matrices, no UnityEngine objects
+                                             │  arrays simples, matrizes, nenhum objeto UnityEngine
                                              ▼
-                        RoRsmConverter  (Editor/Rsm: orchestrates, uses ctx)
-             meshes ─ materials(ctx) ─ prefab ─ animation clip ─ controller ─ ledger
+                        RoRsmConverter  (Editor/Rsm: orquestra, usa ctx)
+             malhas ─ materiais(ctx) ─ prefab ─ animation clip ─ controller ─ ledger
 ```
 
-Data flow for one request `RoImport.Model("model/나무잡초꽃/버섯02.rsm")`:
+Fluxo de dados para uma requisição `RoImport.Model("model/나무잡초꽃/버섯02.rsm")`:
 
-1. Ledger check (source hash, rules version, dependency textures): current → `Skipped`.
-2. Read through GRF into `RoRsm`; a read failure is one `CorruptFile` (or `UnsupportedRsmVersion`) issue and no output (FR-8).
-3. Build the node tree, compute rest-pose transforms and the model recentering in Ragnarok space, build each node's mesh data, convert to Unity space with `RoSpace` (PLAN-0002 §4.3).
-4. Resolve each texture through `ctx.Texture`, then the material through `ctx.Material` (the surface mode comes from the texture analysis, the two-sided flag from the faces).
-5. Write meshes, build and save the prefab, then the clip and controller if the model is animated; record outputs and dependencies in the ledger.
+1. Verificação do ledger (hash da origem, versão das regras, texturas dependentes): atual → `Skipped`.
+2. Leitura pelo GRF para `RoRsm`; uma falha de leitura é um único problema `CorruptFile` (ou `UnsupportedRsmVersion`) e nenhuma saída (FR-8).
+3. Construir a árvore de nós, calcular as transformações da pose de repouso e a recentralização do modelo no espaço do Ragnarok, construir os dados de malha de cada nó, converter para o espaço do Unity com `RoSpace` (PLAN-0002 §4.3).
+4. Resolver cada textura por `ctx.Texture`, depois o material por `ctx.Material` (o modo de superfície vem da análise da textura, a flag de dois lados vem das faces).
+5. Escrever as malhas, construir e salvar o prefab, depois o clip e o controller se o modelo for animado; registrar saídas e dependências no ledger.
 
-The core of the design is that **every placement rule is a pure function in Ragnarok space** (§4.4), converted to Unity space in one last step by `RoSpace`. That is what the old importer did not do: it applied a global transform only to the root node and corrected axes per case in Unity space, which is where the wrong rotations and offsets of the models in `reference-models.md` §1 come from.
+O núcleo do design é que **toda regra de posicionamento é uma função pura no espaço do Ragnarok** (§4.4), convertida para o espaço do Unity em um último passo por `RoSpace`. É isso que o importador antigo não fazia: ele aplicava uma transformação global apenas ao nó raiz e corrigia os eixos caso a caso no espaço do Unity, e é daí que vêm as rotações e deslocamentos errados dos modelos de `reference-models.md` §1.
 
-## 3. Assemblies and file layout
+## 3. Assemblies e layout de arquivos
 
-Satisfies FR-1, FR-10.
+Atende FR-1, FR-10.
 
-| Path (under `Assets/Editor/RoImport/`) | Contents | Assembly |
+| Caminho (sob `Assets/Editor/RoImport/`) | Conteúdo | Assembly |
 |---|---|---|
-| `Core/Formats/RoRsmReader.cs` | adapter: GRF `Rsm` → `RoRsm` (the only RSM code that touches GRF types) | `Uninarok.RoImport.Core` |
+| `Core/Formats/RoRsmReader.cs` | adaptador: GRF `Rsm` → `RoRsm` (o único código RSM que toca tipos do GRF) | `Uninarok.RoImport.Core` |
 | `Core/Rsm/Data/` | `RoRsm`, `RoRsmNode`, `RoRsmFace`, `RoRsmTexCoord`, `RoRsmPosKey`, `RoRsmRotKey`, `RoRsmScaleKey`, `RsmShadeType` | Core |
 | `Core/Rsm/Tree/` | `RsmHierarchy`, `RsmTree` | Core |
 | `Core/Rsm/Pose/` | `RsmRules`, `RsmPose`, `RsmBounds` | Core |
 | `Core/Rsm/Mesh/` | `RsmMeshBuilder`, `RsmMeshData`, `RsmSubmesh`, `RsmShading` | Core |
-| `Core/Rsm/Anim/` | `RsmAnimationData`, `RsmCurve` types, `RsmTiming` | Core |
+| `Core/Rsm/Anim/` | `RsmAnimationData`, tipos `RsmCurve`, `RsmTiming` | Core |
 | `Editor/Rsm/` | `RoRsmConverter` (`IRoConverter`), `RsmPrefabBuilder`, `RsmClipBuilder`, `RsmControllerBuilder`, `RsmOutputPaths` | `Uninarok.RoImport.Editor` |
-| `Assets/Tests/EditMode/RoImport/Rsm/` | tests, `Fixtures~/` (hand-made `RoRsm` data builders; no binary fixtures) | `Uninarok.RoImport.Tests` |
+| `Assets/Tests/EditMode/RoImport/Rsm/` | testes, `Fixtures~/` (construtores de dados `RoRsm` feitos à mão; sem fixtures binários) | `Uninarok.RoImport.Tests` |
 
-Output paths (through `RoOutputPaths.Mirror`, PLAN-0002 §4.5). For a source `model/a/b.rsm`:
+Caminhos de saída (por `RoOutputPaths.Mirror`, PLAN-0002 §4.5). Para uma origem `model/a/b.rsm`:
 
-| Output | Path | Notes |
+| Saída | Caminho | Notas |
 |---|---|---|
-| Prefab | `Art/Imported/model/a/b.prefab` | root object named `b`, one child object per node |
-| Mesh per node | `Art/Imported/model/a/b/<node>.asset` | `<node>` = node name made file-safe; duplicate names get `_2`, `_3` in file order |
-| Animation clip | `Art/Imported/model/a/b/b.anim`, then `b_2.anim`, `b_3.anim` … | only for animated models; one per loop group (§4.8), in ascending loop length |
-| Animator controller | `Art/Imported/model/a/b/b.controller` | only for animated models |
+| Prefab | `Art/Imported/model/a/b.prefab` | objeto raiz chamado `b`, um objeto filho por nó |
+| Malha por nó | `Art/Imported/model/a/b/<node>.asset` | `<node>` = nome do nó tornado seguro para arquivo; nomes duplicados recebem `_2`, `_3` na ordem do arquivo |
+| Animation clip | `Art/Imported/model/a/b/b.anim`, depois `b_2.anim`, `b_3.anim` … | apenas para modelos animados; um por grupo de loop (§4.8), em ordem crescente de duração do loop |
+| Animator controller | `Art/Imported/model/a/b/b.controller` | apenas para modelos animados |
 
-Node object names inside the prefab keep the original node names; only the mesh file names are made file-safe. Two nodes with the same name keep distinct object names (`name`, `name_2`) so animation paths stay unique.
+Os nomes dos objetos de nó dentro do prefab mantêm os nomes originais dos nós; apenas os nomes dos arquivos de malha são tornados seguros para arquivo. Dois nós com o mesmo nome mantêm nomes de objeto distintos (`name`, `name_2`) para que os caminhos de animação continuem únicos.
 
-## 4. Component contracts
+## 4. Contratos dos componentes
 
-### 4.1 Reading: `RoRsmReader` and the data type `RoRsm`
+### 4.1 Leitura: `RoRsmReader` e o tipo de dados `RoRsm`
 
-Satisfies FR-8, FR-2.
+Atende FR-8, FR-2.
 
 ```csharp
 public sealed class RoRsm
 {
     public int VersionMajor, VersionMinor;
-    public RsmShadeType ShadeType;                 // None, Flat, Smooth; Smooth when the file has none
-    public bool HasShadeType;                      // false for versions without it
-    public int AnimationLength;                    // in the file's keyframe units
-    public IReadOnlyList<string> Textures;         // as stored, relative to texture/
-    public IReadOnlyList<RoRsmNode> Nodes;         // file order
+    public RsmShadeType ShadeType;                 // None, Flat, Smooth; Smooth quando o arquivo não tem
+    public bool HasShadeType;                      // false para versões sem ele
+    public int AnimationLength;                    // nas unidades de keyframe do arquivo
+    public IReadOnlyList<string> Textures;         // como armazenadas, relativas a texture/
+    public IReadOnlyList<RoRsmNode> Nodes;         // ordem do arquivo
 }
 public sealed class RoRsmNode
 {
-    public string Name, ParentName;                // ParentName null or "" for a root
-    public int[] TextureSlots;                     // node-local slot -> index in RoRsm.Textures
-    public float[] OffsetMatrix;                   // 3x3, row-major, as in the file
-    public Vector3 Offset;                         // the file's per-node offset vector
+    public string Name, ParentName;                // ParentName null ou "" para uma raiz
+    public int[] TextureSlots;                     // slot local do nó -> índice em RoRsm.Textures
+    public float[] OffsetMatrix;                   // 3x3, row-major, como no arquivo
+    public Vector3 Offset;                         // o vetor de offset por nó do arquivo
     public Vector3 Position;
     public float RotationAngle; public Vector3 RotationAxis;
     public Vector3 Scale;
     public Vector3[] Vertices;
-    public RoRsmTexCoord[] TexCoords;              // u, v (and color where the version has it)
+    public RoRsmTexCoord[] TexCoords;              // u, v (e cor onde a versão tem)
     public RoRsmFace[] Faces;
     public RoRsmPosKey[] PosKeys; public RoRsmRotKey[] RotKeys; public RoRsmScaleKey[] ScaleKeys;
 }
@@ -111,100 +112,100 @@ public struct RoRsmFace { public int V0, V1, V2, T0, T1, T2, TextureSlot; public
 public static class RoRsmReader { public static bool TryRead(RoPath path, byte[] bytes, out RoRsm rsm, out string reason); }
 ```
 
-- `RoRsm` holds the file's values as GRF reads them, in Ragnarok space, unconverted: matrices and vectors as in the file, angles in radians, keyframe times in the file's units. No derived or recentered values.
-- **GRF member mapping (T0.2).** The task prints, for each reference model of `reference-models.md`, every `Rsm` and `Mesh` member that could correspond to a file field (the old importer used `Name`, `ParentName`, `LocalPosition`, `GlobalPosition`, `GlobalRotationAxis`, `GlobalRotationAngle`, `GlobalScale`, `TransformationMatrix`, `Vertices`, `TextureVertices`, `Faces`, `TextureIndexes`, `Textures`, and GRF also has `ShadeType`, `AnimationLength`, `PosKeyFrames`, `RotationKeyFrames`, `ScaleKeyFrames`, `SmoothGroup`, `Rsm2` and `Rsm2Converter`), and compares them with the raw values already recorded for the four reported models (single node, rotation and position non-zero). The result, one row per `RoRsm` field with the GRF member that supplies it, is written into this section. Fields GRF does not supply (for example a version without shade type) are left at their defaults with `HasShadeType = false`.
-- **T0.2 result (2026-11-17).** Checked against a raw read of the RSM 1.4 layout for `나무잡초꽃/버섯02`, `나무잡초꽃/넝쿨01` (single node, rotation and position non-zero), `dewata/다약화로01` (parent and child) and `프론테라/시계탑` (5 nodes, animated): every value below equals the raw value bit for bit. Despite their names, GRF's `Local*`/`Global*` node members are the plain file fields, not derived values.
+- `RoRsm` guarda os valores do arquivo como o GRF os lê, no espaço do Ragnarok, sem conversão: matrizes e vetores como no arquivo, ângulos em radianos, tempos de keyframe nas unidades do arquivo. Nenhum valor derivado ou recentralizado.
+- **Mapeamento dos membros do GRF (T0.2).** A tarefa imprime, para cada modelo de referência de `reference-models.md`, todo membro de `Rsm` e `Mesh` que possa corresponder a um campo do arquivo (o importador antigo usava `Name`, `ParentName`, `LocalPosition`, `GlobalPosition`, `GlobalRotationAxis`, `GlobalRotationAngle`, `GlobalScale`, `TransformationMatrix`, `Vertices`, `TextureVertices`, `Faces`, `TextureIndexes`, `Textures`, e o GRF também tem `ShadeType`, `AnimationLength`, `PosKeyFrames`, `RotationKeyFrames`, `ScaleKeyFrames`, `SmoothGroup`, `Rsm2` e `Rsm2Converter`), e os compara com os valores brutos já registrados para os quatro modelos reportados (um único nó, rotação e posição diferentes de zero). O resultado, uma linha por campo de `RoRsm` com o membro do GRF que o fornece, é escrito nesta seção. Os campos que o GRF não fornece (por exemplo, uma versão sem tipo de sombreamento) ficam nos valores padrão com `HasShadeType = false`.
+- **Resultado da T0.2 (2026-11-17).** Verificado contra uma leitura bruta do layout RSM 1.4 para `나무잡초꽃/버섯02`, `나무잡초꽃/넝쿨01` (um único nó, rotação e posição diferentes de zero), `dewata/다약화로01` (pai e filho) e `프론테라/시계탑` (5 nós, animado): todo valor abaixo é igual ao valor bruto bit a bit. Apesar dos nomes, os membros de nó `Local*`/`Global*` do GRF são os campos simples do arquivo, não valores derivados.
 
-  | `RoRsm` field | GRF member | Notes |
+  | Campo de `RoRsm` | Membro do GRF | Notas |
   |---|---|---|
-  | `VersionMajor`, `VersionMinor` | `Rsm.Header.MajorVersion`, `.MinorVersion` | `Rsm.Version` (double) is the same, not used |
-  | `ShadeType`, `HasShadeType` | `Rsm.ShadeType` (int: 0 none, 1 flat, 2 smooth) | every 1.x file in the data has it; `HasShadeType` comes from the `RsmRules` row |
-  | `AnimationLength` | `Rsm.AnimationLength` | file units (`시계탑`: 768000) |
-  | `Textures` | `Rsm.Textures` | relative to `texture/`, `\` separators; **needs the Korean encoding** (below) |
-  | `Nodes` | `Rsm.Meshes` | file order |
-  | `Name`, `ParentName` | `Mesh.Name`, `Mesh.ParentName` | `""` for a root |
-  | `TextureSlots` | `Mesh.TextureIndexes` | node slot → index into `Rsm.Textures` |
-  | `OffsetMatrix` | `Mesh.TransformationMatrix` (`TkMatrix3`, `[row, col]`) | row-major as in the file (raw `1,0,0, 0,0,1, 0,-1,0` = rows printed by GRF) |
-  | `Offset` | `Mesh.LocalPosition` | the file's offset vector (first 3 floats after the matrix); non-zero on 17 nodes of the data |
-  | `Position` | `Mesh.GlobalPosition` | the file's position (next 3 floats) |
-  | `RotationAngle`, `RotationAxis` | `Mesh.GlobalRotationAngle`, `Mesh.GlobalRotationAxis` | radians; axis `(0,0,0)` with angle 0 means no rotation |
+  | `VersionMajor`, `VersionMinor` | `Rsm.Header.MajorVersion`, `.MinorVersion` | `Rsm.Version` (double) é o mesmo, não usado |
+  | `ShadeType`, `HasShadeType` | `Rsm.ShadeType` (int: 0 nenhum, 1 flat, 2 smooth) | todo arquivo 1.x nos dados o tem; `HasShadeType` vem da linha de `RsmRules` |
+  | `AnimationLength` | `Rsm.AnimationLength` | unidades do arquivo (`시계탑`: 768000) |
+  | `Textures` | `Rsm.Textures` | relativas a `texture/`, separadores `\`; **precisa da codificação coreana** (abaixo) |
+  | `Nodes` | `Rsm.Meshes` | ordem do arquivo |
+  | `Name`, `ParentName` | `Mesh.Name`, `Mesh.ParentName` | `""` para uma raiz |
+  | `TextureSlots` | `Mesh.TextureIndexes` | slot do nó → índice em `Rsm.Textures` |
+  | `OffsetMatrix` | `Mesh.TransformationMatrix` (`TkMatrix3`, `[row, col]`) | row-major como no arquivo (bruto `1,0,0, 0,0,1, 0,-1,0` = linhas impressas pelo GRF) |
+  | `Offset` | `Mesh.LocalPosition` | o vetor de offset do arquivo (os 3 primeiros floats após a matriz); diferente de zero em 17 nós dos dados |
+  | `Position` | `Mesh.GlobalPosition` | a posição do arquivo (os 3 floats seguintes) |
+  | `RotationAngle`, `RotationAxis` | `Mesh.GlobalRotationAngle`, `Mesh.GlobalRotationAxis` | radianos; eixo `(0,0,0)` com ângulo 0 significa sem rotação |
   | `Scale` | `Mesh.GlobalScale` | |
   | `Vertices` | `Mesh.Vertices` (`TkVector3`) | |
-  | `TexCoords` | `Mesh.TextureVertices` (`U`, `V`, `C` color) | |
+  | `TexCoords` | `Mesh.TextureVertices` (`U`, `V`, `C` cor) | |
   | `Faces[].V0..V2`, `T0..T2` | `Face.VertexIds`, `Face.TextureVertexIds` | `ushort[3]` |
-  | `Faces[].TextureSlot` | `Face.TextureId` | node-local slot; no out-of-range slot in the data |
+  | `Faces[].TextureSlot` | `Face.TextureId` | slot local do nó; nenhum slot fora do intervalo nos dados |
   | `Faces[].TwoSided` | `Face.TwoSide != 0` | |
-  | `Faces[].SmoothGroup` | `Face.SmoothGroup[0]` | GRF stores `int[3]`; in all 21,184 faces of the data the three are equal, values 0 to 7 (an integer group id, not a mask) |
-  | `PosKeys` | `Mesh.PosKeyFrames` (`Frame`, `Position`) | per node from 1.5; none in the 1.4 data (1.4's global position keys are empty in every file) |
-  | `RotKeys` | `Mesh.RotationKeyFrames` (`Frame`, `Quaternion` X, Y, Z, W) | 44 nodes in the data have them |
-  | `ScaleKeys` | `Mesh.ScaleKeyFrames` (`Frame`, `Scale`) | 2.x only; empty for 1.x |
+  | `Faces[].SmoothGroup` | `Face.SmoothGroup[0]` | o GRF armazena `int[3]`; em todas as 21.184 faces dos dados os três são iguais, valores 0 a 7 (um id de grupo inteiro, não uma máscara) |
+  | `PosKeys` | `Mesh.PosKeyFrames` (`Frame`, `Position`) | por nó a partir da 1.5; nenhuma nos dados 1.4 (as chaves de posição globais da 1.4 estão vazias em todo arquivo) |
+  | `RotKeys` | `Mesh.RotationKeyFrames` (`Frame`, `Quaternion` X, Y, Z, W) | 44 nós dos dados as têm |
+  | `ScaleKeys` | `Mesh.ScaleKeyFrames` (`Frame`, `Scale`) | apenas 2.x; vazio para 1.x |
 
-  **Not used** (derived by GRF or for features out of scope): `Mesh.Parent`, `Mesh.Children` (we resolve parents by name, §4.2), `Mesh.Matrix1`, `Mesh.Matrix2`, `Mesh.InvertTransformationMatrix`, `Mesh.BoundingBox`, `Mesh.CalculateBoundingBox()`, `Rsm.Box`, `Rsm.MainMesh`, `Rsm.MainMeshNames`, `Mesh.Textures` (empty for 1.x), `Mesh.TextureKeyFrameGroup` (texture animation, not in this spec), `Rsm.VolumeBoxes`, `Rsm.Alpha`, `Rsm.FrameRatePerSecond` (0 for 1.x; a 2.x timing input to be checked when 2.x data is available), `Rsm.ScaleKeyFrames`, `Rsm.Flatten()`, `Rsm.Downgrade()`, `Rsm2Converter`.
+  **Não usados** (derivados pelo GRF ou para recursos fora do escopo): `Mesh.Parent`, `Mesh.Children` (resolvemos os pais por nome, §4.2), `Mesh.Matrix1`, `Mesh.Matrix2`, `Mesh.InvertTransformationMatrix`, `Mesh.BoundingBox`, `Mesh.CalculateBoundingBox()`, `Rsm.Box`, `Rsm.MainMesh`, `Rsm.MainMeshNames`, `Mesh.Textures` (vazio para 1.x), `Mesh.TextureKeyFrameGroup` (animação de textura, não está nesta spec), `Rsm.VolumeBoxes`, `Rsm.Alpha`, `Rsm.FrameRatePerSecond` (0 para 1.x; uma entrada de timing 2.x a verificar quando houver dados 2.x), `Rsm.ScaleKeyFrames`, `Rsm.Flatten()`, `Rsm.Downgrade()`, `Rsm2Converter`.
 
-  **Text encoding.** GRF decodes strings with `Utilities.Services.EncodingService.DisplayEncoding`, which is UTF-8 in the editor; Korean texture names (CP949 in the file) come out as replacement characters, which cannot be undone. The adapter sets `DisplayEncoding = EncodingService.Korean` for the read and restores the previous value in a `finally` (main thread only, §5); with it all texture paths of the 140 models resolve. Node names in the data are ASCII.
+  **Codificação de texto.** O GRF decodifica strings com `Utilities.Services.EncodingService.DisplayEncoding`, que é UTF-8 no editor; os nomes de textura coreanos (CP949 no arquivo) saem como caracteres de substituição, o que não pode ser desfeito. O adaptador define `DisplayEncoding = EncodingService.Korean` durante a leitura e restaura o valor anterior em um `finally` (apenas thread principal, §5); com isso todos os caminhos de textura dos 140 modelos são resolvidos. Os nomes de nós nos dados são ASCII.
 
-  **Versions and `.rsm2`.** The working data set has 140 `.rsm` files, all 1.4; all load through `new Rsm((GRF.MultiType)bytes)` with no failure. The full game data has 1.5, 2.2 and 2.3 (`reference-models.md` §6) but none of them is in the working set, so whether `.rsm2` loads through GRF in the editor is **not verified**; until a file is available, those versions get no `RsmRules` row and are reported `UnsupportedRsmVersion` (§4.1, §4.4).
-- Versions: the adapter records the version and passes through whatever GRF returns for it, including `.rsm2` through GRF's own `Rsm2` handling if it loads in the editor. A file GRF cannot read gives `false` with GRF's reason and the converter reports one `CorruptFile` issue; a version GRF reads but our rules table (§4.4) has no row for gives one `UnsupportedRsmVersion` issue and no output (FR-8). No version is guessed.
-- The adapter never throws to its caller.
+  **Versões e `.rsm2`.** O conjunto de dados de trabalho tem 140 arquivos `.rsm`, todos 1.4; todos carregam por `new Rsm((GRF.MultiType)bytes)` sem falha. Os dados completos do jogo têm 1.5, 2.2 e 2.3 (`reference-models.md` §6), mas nenhum deles está no conjunto de trabalho, então se `.rsm2` carrega pelo GRF no editor **não está verificado**; até que um arquivo esteja disponível, essas versões não recebem linha em `RsmRules` e são reportadas como `UnsupportedRsmVersion` (§4.1, §4.4).
+- Versões: o adaptador registra a versão e repassa o que o GRF retornar para ela, incluindo `.rsm2` pelo tratamento `Rsm2` do próprio GRF se carregar no editor. Um arquivo que o GRF não consegue ler dá `false` com o motivo do GRF e o conversor reporta um único problema `CorruptFile`; uma versão que o GRF lê mas para a qual nossa tabela de regras (§4.4) não tem linha dá um único problema `UnsupportedRsmVersion` e nenhuma saída (FR-8). Nenhuma versão é adivinhada.
+- O adaptador nunca lança exceção para quem o chama.
 
-### 4.2 Hierarchy: `RsmHierarchy`
+### 4.2 Hierarquia: `RsmHierarchy`
 
-Satisfies FR-1.
+Atende FR-1.
 
 ```csharp
 public sealed class RsmTree
 {
-    public IReadOnlyList<int> Order;               // node indices, every parent before its children
+    public IReadOnlyList<int> Order;               // índices de nós, todo pai antes dos filhos
     public IReadOnlyList<int> Roots;
-    public int[] Parent;                           // -1 for roots
+    public int[] Parent;                           // -1 para raízes
     public IReadOnlyList<int>[] Children;
-    public string[] UniqueNames;                   // original names, made unique (name, name_2, …)
+    public string[] UniqueNames;                   // nomes originais, tornados únicos (name, name_2, …)
 }
 public static class RsmHierarchy { public static bool TryBuild(RoRsm rsm, out RsmTree tree, out RoIssue issue); }
 ```
 
-- Parents are resolved by name, independent of file order (FR-1): the order is a topological sort (stable: among nodes ready at the same time, file order).
-- A parent name that matches no node makes that node a root and raises one `RsmParentMissing` warning. A cycle makes the build fail with one `RsmCycle` issue and no output. A name collision keeps the first node as the parent target and renames later ones with `_2`, `_3`, with one `RsmDuplicateName` warning.
-- **Warnings (T2.1).** `TryBuild` returns only the failing issue. The warnings above are collected in `RsmTree.Warnings` (`IReadOnlyList<RoIssue>`, item = node name), one per condition (one per missing parent, one per duplicated name), and the converter reports them with the model as referrer. A node that names itself as its parent becomes a root with one `RsmParentMissing` warning (roBrowser skips such self-references too).
-- RSM version 1.x has one root; versions that allow several roots are handled the same way (each root is recentered, §4.4).
+- Os pais são resolvidos por nome, independentemente da ordem do arquivo (FR-1): a ordem é uma ordenação topológica (estável: entre nós prontos ao mesmo tempo, ordem do arquivo).
+- Um nome de pai que não corresponde a nenhum nó torna esse nó uma raiz e gera um aviso `RsmParentMissing`. Um ciclo faz a construção falhar com um único problema `RsmCycle` e nenhuma saída. Uma colisão de nomes mantém o primeiro nó como alvo do pai e renomeia os posteriores com `_2`, `_3`, com um aviso `RsmDuplicateName`.
+- **Avisos (T2.1).** `TryBuild` retorna apenas o problema que causa a falha. Os avisos acima são coletados em `RsmTree.Warnings` (`IReadOnlyList<RoIssue>`, item = nome do nó), um por condição (um por pai ausente, um por nome duplicado), e o conversor os reporta com o modelo como referenciador. Um nó que nomeia a si mesmo como pai torna-se uma raiz com um aviso `RsmParentMissing` (o roBrowser também ignora essas autorreferências).
+- O RSM versão 1.x tem uma raiz; as versões que permitem várias raízes são tratadas da mesma forma (cada raiz é recentralizada, §4.4).
 
-### 4.3 Texture slots and materials
+### 4.3 Slots de textura e materiais
 
-Satisfies FR-6, FR-7.
+Atende FR-6, FR-7.
 
-- A node's `TextureSlots[face.TextureSlot]` gives an index into `RoRsm.Textures`; the string is parsed as `RoPath.Parse("texture").Combine(name)` (separators and case follow PLAN-0002 §4.1). A bad index is an `RsmBadIndex` issue for that face (the face is dropped, the others kept, one warning per node).
-- For every distinct `(texture, twoSided)` used by a node, `ctx.Material(new RoMaterialKey(texture, surface, twoSided))` returns the shared material; `surface` comes from the texture's analysis (`RoMaterialFactory.SurfaceFor`, PLAN-0002 §4.6), so two models using one texture and mode share one material (FR-7). A missing texture gives the placeholder material and one warning naming the texture and the model.
-- The shade type does not affect materials; it affects normals only (§4.6).
+- O `TextureSlots[face.TextureSlot]` de um nó dá um índice em `RoRsm.Textures`; a string é interpretada como `RoPath.Parse("texture").Combine(name)` (separadores e caixa seguem PLAN-0002 §4.1). Um índice inválido é um problema `RsmBadIndex` para aquela face (a face é descartada, as outras são mantidas, um aviso por nó).
+- Para cada `(texture, twoSided)` distinto usado por um nó, `ctx.Material(new RoMaterialKey(texture, surface, twoSided))` retorna o material compartilhado; `surface` vem da análise da textura (`RoMaterialFactory.SurfaceFor`, PLAN-0002 §4.6), de modo que dois modelos que usam uma textura e um modo compartilham um material (FR-7). Uma textura ausente dá o material placeholder e um aviso que nomeia a textura e o modelo.
+- O tipo de sombreamento não afeta os materiais; afeta apenas as normais (§4.6).
 
-### 4.4 Placement: `RsmRules`, `RsmPose`, `RsmBounds`
+### 4.4 Posicionamento: `RsmRules`, `RsmPose`, `RsmBounds`
 
-Satisfies FR-2, FR-3. All of this section works in Ragnarok space with column vectors (`p' = M·p`); the conversion to Unity is §4.5.
+Atende FR-2, FR-3. Toda esta seção trabalha no espaço do Ragnarok com vetores coluna (`p' = M·p`); a conversão para o Unity está na §4.5.
 
-**Rule set R1** (the rule implemented by the common RSM viewers, to be verified per version by T0.3; D1):
+**Conjunto de regras R1** (a regra implementada pelos visualizadores RSM comuns, a ser verificada por versão pela T0.3; D1):
 
-1. **Rest pose of a node.** `restPosition` = the node's first position key if it has position keys, otherwise `Position`. `restRotation` = the node's first rotation key (a quaternion) if it has rotation keys, otherwise the rotation about `RotationAxis` by `RotationAngle` (the file's axis/angle). `restScale` = the first scale key if the version has scale keys and the node has them, otherwise `Scale`.
-2. **Local matrix.** `Local = T(restPosition) · R(restRotation) · S(restScale)`.
-3. **Model-space matrix.** `Model(n) = Model(parent(n)) · Local(n)` (parents first, §4.2); for a root, `Model = Local`.
-4. **Vertex matrix.** Each node's vertices are first taken through the node's own offset: `A = [OffsetMatrix | Offset]` (the 3x3 offset matrix with the offset vector as translation, `v' = OffsetMatrix·v + Offset`). `A` applies to that node's vertices only and is **not** inherited by children. A vertex in model space is `Model(n) · A(n) · v`.
-5. **Recentering (FR-3).** From the rest-pose model-space vertices of **all** nodes, take the axis-aligned bounds. With Ragnarok's Y axis pointing down, the model's origin is the bottom center: `Recenter = T(-center.x, -max.y, -center.z)`. It is applied to every root: `Local(root) := Recenter · Local(root)`, which for a root with position keys means adding the same translation to every position key.
-6. The recentering uses the rest pose and ignores animation after frame 0, as the viewers do.
+1. **Pose de repouso de um nó.** `restPosition` = a primeira chave de posição do nó se ele tem chaves de posição, senão `Position`. `restRotation` = a primeira chave de rotação do nó (um quaternion) se ele tem chaves de rotação, senão a rotação em torno de `RotationAxis` por `RotationAngle` (o eixo/ângulo do arquivo). `restScale` = a primeira chave de escala se a versão tem chaves de escala e o nó as tem, senão `Scale`.
+2. **Matriz local.** `Local = T(restPosition) · R(restRotation) · S(restScale)`.
+3. **Matriz no espaço do modelo.** `Model(n) = Model(parent(n)) · Local(n)` (pais primeiro, §4.2); para uma raiz, `Model = Local`.
+4. **Matriz de vértices.** Os vértices de cada nó passam primeiro pelo próprio offset do nó: `A = [OffsetMatrix | Offset]` (a matriz de offset 3x3 com o vetor de offset como translação, `v' = OffsetMatrix·v + Offset`). `A` se aplica apenas aos vértices desse nó e **não** é herdada pelos filhos. Um vértice no espaço do modelo é `Model(n) · A(n) · v`.
+5. **Recentralização (FR-3).** A partir dos vértices no espaço do modelo na pose de repouso de **todos** os nós, tomar os limites alinhados aos eixos. Com o eixo Y do Ragnarok apontando para baixo, a origem do modelo é o centro da base: `Recenter = T(-center.x, -max.y, -center.z)`. Ela é aplicada a toda raiz: `Local(root) := Recenter · Local(root)`, o que para uma raiz com chaves de posição significa somar a mesma translação a cada chave de posição.
+6. A recentralização usa a pose de repouso e ignora a animação após o frame 0, como fazem os visualizadores.
 
-- **Offset matrix convention (T0.3).** The file's nine floats are three groups of three, and **each group is a column** of `OffsetMatrix` (equivalently, the file matrix multiplies row vectors: `v' = v · M_file`). Both reference viewers read it this way (roBrowser `mat3.toMat4`, BrowEdit3 `offset[i][j]` in column-major `glm`). Reading the groups as rows changes the result of 139 of the 140 models of the data, so `RoRsm.OffsetMatrix` keeps the file order and `RsmPose` builds the matrix as `A[r, c] = OffsetMatrix[3c + r]`; a test pins this on `나무잡초꽃/버섯02` (`1,0,0, 0,0,1, 0,-1,0`).
-- **R1 result (T0.3, 2026-11-17).** R1 was checked in three ways.
-  1. **Against the reference implementations.** The 1.x code of roBrowser (`src/Loaders/Model.js`) and BrowEdit3 (`components/Rsm.cpp`, `RsmRenderer.cpp`) was re-implemented in a scratch script and run on all 140 models of the data. After each implementation's own recentering, every vertex of R1 equals roBrowser within 1e-5 and BrowEdit3 within 1.4e-4 Ragnarok units (float rounding). The viewers differ in details that cancel out: roBrowser skips the offset vector of a single-node model, BrowEdit3 ignores the root's position and recenters twice; any constant translation of the whole model disappears in the bottom-center recentering, so all three give the same model.
-  2. **Visually.** The four reported models, the control group and one model per arrangement of `reference-models.md` §3 (18 models) were built with R1 in a scratch scene and captured from front, side, back and top (`Uninarok-client/Screenshots/0003-T0.3/`). Every model stands upright with its bottom center at the origin; closed buildings show their outside; no model is offset or rotated.
-  3. **Handedness.** BrowEdit3 places models with a flip of both Y and Z (a rotation), which treats the file space as right-handed; the single Y flip of `RoSpace` (PLAN-0002 D6) is the one reflection from that space to Unity's left-handed space, so models are not mirrored. One observation is left for the reference viewer: the two-sided sign planes of `외부소품/이정표01` read correctly from their back face (the texture is mirrored on the side their winding faces), which is how the plane was authored: the owner compared all 18 captures with the reference viewer and they match (2026-11-17).
+- **Convenção da matriz de offset (T0.3).** Os nove floats do arquivo são três grupos de três, e **cada grupo é uma coluna** de `OffsetMatrix` (equivalentemente, a matriz do arquivo multiplica vetores linha: `v' = v · M_file`). Os dois visualizadores de referência a leem assim (roBrowser `mat3.toMat4`, BrowEdit3 `offset[i][j]` em `glm` column-major). Ler os grupos como linhas muda o resultado de 139 dos 140 modelos dos dados, então `RoRsm.OffsetMatrix` mantém a ordem do arquivo e `RsmPose` constrói a matriz como `A[r, c] = OffsetMatrix[3c + r]`; um teste fixa isso em `나무잡초꽃/버섯02` (`1,0,0, 0,0,1, 0,-1,0`).
+- **Resultado de R1 (T0.3, 2026-11-17).** R1 foi verificada de três maneiras.
+  1. **Contra as implementações de referência.** O código 1.x do roBrowser (`src/Loaders/Model.js`) e do BrowEdit3 (`components/Rsm.cpp`, `RsmRenderer.cpp`) foi reimplementado em um script descartável e executado nos 140 modelos dos dados. Após a recentralização própria de cada implementação, todo vértice de R1 é igual ao roBrowser dentro de 1e-5 e ao BrowEdit3 dentro de 1,4e-4 unidades do Ragnarok (arredondamento de float). Os visualizadores diferem em detalhes que se cancelam: o roBrowser ignora o vetor de offset de um modelo de um único nó, o BrowEdit3 ignora a posição da raiz e recentraliza duas vezes; qualquer translação constante do modelo inteiro desaparece na recentralização pelo centro da base, então os três dão o mesmo modelo.
+  2. **Visualmente.** Os quatro modelos reportados, o grupo de controle e um modelo por arranjo de `reference-models.md` §3 (18 modelos) foram construídos com R1 em uma cena descartável e capturados de frente, de lado, de trás e de cima (`Uninarok-client/Screenshots/0003-T0.3/`). Todo modelo está de pé com o centro da base na origem; as construções fechadas mostram seu exterior; nenhum modelo está deslocado ou rotacionado.
+  3. **Lateralidade (handedness).** O BrowEdit3 posiciona modelos com uma inversão de Y e Z (uma rotação), o que trata o espaço do arquivo como destro; a única inversão de Y de `RoSpace` (PLAN-0002 D6) é a única reflexão desse espaço para o espaço canhoto do Unity, então os modelos não ficam espelhados. Uma observação fica para o visualizador de referência: os planos de placa de dois lados de `외부소품/이정표01` são lidos corretamente pela face de trás (a textura está espelhada no lado para o qual seu winding aponta), que é como o plano foi autorado: o responsável comparou as 18 capturas com o visualizador de referência e elas correspondem (2026-11-17).
 
-  | Model | R1 result |
+  | Modelo | Resultado de R1 |
   |---|---|
-  | §1 버섯02, 버섯01, 넝쿨01, 덤불02 | match the viewer formulas; upright, bottom center at origin |
-  | §2 덤불01, 야자수01, 성_기둥, 휘장, 이정표01 | match; 이정표01 sign reading side to confirm in the viewer |
-  | §3 나무01, 나무기둥01, 벤치01, 입구초소, iz_bridge01 (9 nodes), 시계탑 (5 nodes, rotation keys), iz_enchant, 이즈루드초소, 동굴입구 | match |
-  | all 140 models | match roBrowser and BrowEdit3 numerically |
+  | §1 버섯02, 버섯01, 넝쿨01, 덤불02 | correspondem às fórmulas do visualizador; de pé, centro da base na origem |
+  | §2 덤불01, 야자수01, 성_기둥, 휘장, 이정표01 | correspondem; o lado de leitura da placa de 이정표01 a confirmar no visualizador |
+  | §3 나무01, 나무기둥01, 벤치01, 입구초소, iz_bridge01 (9 nós), 시계탑 (5 nós, chaves de rotação), iz_enchant, 이즈루드초소, 동굴입구 | correspondem |
+  | todos os 140 modelos | correspondem ao roBrowser e ao BrowEdit3 numericamente |
 
-- **R1 reference values (T0.3, recorded for T3.3).** Computed by the T0.3 scratch implementation over GRF's values (independent of the production code), in Ragnarok space after recentering: the root's rest transform and the model's bounds. `RsmReferenceTests` checks the production code against them within 1e-4.
+- **Valores de referência de R1 (T0.3, registrados para a T3.3).** Calculados pela implementação descartável da T0.3 sobre os valores do GRF (independente do código de produção), no espaço do Ragnarok após a recentralização: a transformação de repouso da raiz e os limites do modelo. `RsmReferenceTests` verifica o código de produção contra eles dentro de 1e-4.
 
-  | Model | Root position | Root rotation (x, y, z, w) | Root scale | Bounds min | Bounds max |
+  | Modelo | Posição da raiz | Rotação da raiz (x, y, z, w) | Escala da raiz | Limites mín. | Limites máx. |
   |---|---|---|---|---|---|
   | 나무잡초꽃/버섯02 | (0.046991, 1.665913, -0.145184) | (0.000000, -0.923878, 0.000000, -0.382688) | (0.090100, 0.090100, 0.090100) | (-4.358802, -5.739874, -3.774851) | (4.358802, 0.000000, 3.774849) |
   | 나무잡초꽃/버섯01 | (0.046991, 1.665913, -0.145184) | (0.000000, -0.923878, 0.000000, -0.382688) | (0.090100, 0.090100, 0.090100) | (-4.358802, -5.739874, -3.774851) | (4.358802, 0.000000, 3.774849) |
@@ -215,36 +216,36 @@ Satisfies FR-2, FR-3. All of this section works in Ragnarok space with column ve
   | 프론테라/성_기둥 | (0.155977, -193.096600, 3.696754) | (0.000000, 0.831471, 0.000000, 0.555568) | (0.265800, 0.239500, 0.265800) | (-17.868410, -102.102000, -19.082910) | (17.868410, 0.000000, 19.082910) |
   | 프론테라/휘장 | (2.689514, -7.367931, -0.000003) | (0.707108, 0.000000, 0.000000, 0.707106) | (0.690800, 0.690800, 0.690800) | (-5.785612, -24.320100, -0.000045) | (5.785612, 0.000000, 0.000045) |
   | 외부소품/이정표01 | (-0.183999, -15.701740, 6.458787) | (0.707108, 0.000000, 0.000000, 0.707106) | (1.000000, 1.000000, 1.000000) | (-21.913400, -24.420230, -3.504345) | (21.913400, 0.000000, 3.504345) |
-- **Shade types (T0.3, plan §4.6 check).** roBrowser: none = one constant normal `(0, -1, 0)` in file space, which is up after the flip (the plan's rule); flat = face normal; smooth = face normals summed per (smoothing group, file vertex index), unweighted. BrowEdit3: none = no normal lighting at all (constant light factor), flat and smooth as roBrowser. The plan's smooth rule differs only where the spec asks for it: it welds by position value (FR-5, no seams where two file vertices share a position) and weights by corner angle (D3). `iz_enchant` and `이즈루드초소` (none), `넝쿨01`, `동굴입구`, `iz_bridge01` (flat) and the smooth models were rendered with these rules in the captures above.
-- **Versions found (T0.3).** The working data has only 1.4 (140 files) and no mirrored scale or mirrored offset matrix (no negative determinant). The full game data has 1.5, 2.2 and 2.3 (`reference-models.md` §6). BrowEdit3 shows that 2.x uses a different rule (no position, rotation or scale fields; the offset vector is an absolute position; children use the inverse of the parent's offset matrix; no recentering); it is recorded here as a lead and gets no `RsmRules` row until 2.x data is available. 1.5 differs from 1.4 only by per-node position keys (read by GRF), so its row equals 1.4's with `hasPosKeys`; it is kept out of the table until a 1.5 file can be checked against a viewer.
+- **Tipos de sombreamento (T0.3, verificação do plano §4.6).** roBrowser: nenhum = uma normal constante `(0, -1, 0)` no espaço do arquivo, que é para cima após a inversão (a regra do plano); flat = normal da face; smooth = normais das faces somadas por (smoothing group, índice de vértice do arquivo), sem ponderação. BrowEdit3: nenhum = sem iluminação por normal (fator de luz constante), flat e smooth como o roBrowser. A regra smooth do plano difere apenas onde a spec pede: ela mescla por valor de posição (FR-5, sem costuras onde dois vértices do arquivo compartilham uma posição) e pondera pelo ângulo do canto (D3). `iz_enchant` e `이즈루드초소` (nenhum), `넝쿨01`, `동굴입구`, `iz_bridge01` (flat) e os modelos smooth foram renderizados com essas regras nas capturas acima.
+- **Versões encontradas (T0.3).** Os dados de trabalho têm apenas 1.4 (140 arquivos) e nenhuma escala espelhada nem matriz de offset espelhada (nenhum determinante negativo). Os dados completos do jogo têm 1.5, 2.2 e 2.3 (`reference-models.md` §6). O BrowEdit3 mostra que a 2.x usa uma regra diferente (sem campos de posição, rotação ou escala; o vetor de offset é uma posição absoluta; os filhos usam o inverso da matriz de offset do pai; sem recentralização); isso é registrado aqui como uma pista e não recebe linha em `RsmRules` até que haja dados 2.x. A 1.5 difere da 1.4 apenas por chaves de posição por nó (lidas pelo GRF), então sua linha seria igual à da 1.4 com `hasPosKeys`; ela fica fora da tabela até que um arquivo 1.5 possa ser verificado contra um visualizador.
 
-  | Version | restFromFirstKey | hasScaleKeys | recenter | offsetVectorInVertexMatrix | Status |
+  | Versão | restFromFirstKey | hasScaleKeys | recenter | offsetVectorInVertexMatrix | Status |
   |---|---|---|---|---|---|
-  | 1.4 | yes | no | bottom center of rest-pose bounds | yes | verified (T0.3) |
-  | other | — | — | — | — | `UnsupportedRsmVersion` |
-- The rules live in `RsmRules` as a small table keyed by `(major, minor)` of `{ restFromFirstKey, hasScaleKeys, recenter, offsetVectorInVertexMatrix }` with a row for 1.4 from the reference data and a conservative default row for other 1.x versions that has to be confirmed by T0.3 when such a file is found; for a version with no row and no safe default the converter reports `UnsupportedRsmVersion` (§4.1). Nothing else in the code branches on the version.
-- **Why this addresses the reference failures.** The four models in `reference-models.md` §1 are single-node models with a non-zero rotation and position, so the whole result depends on how the rotation, the position, the offset and the recentering combine. R1 does it with one matrix chain in one space, and computes the bounds from our own transformed vertices rather than from values GRF derives for its viewer. The control group of §2 of the reference file (same arrangement, not reported wrong) is part of the same tests so that a rule that fixes the four and breaks the five fails.
-- `RsmPose` exposes `ComputeRest(RoRsm, RsmTree, RsmRules) → RsmRestPose` (per-node `Local` and `Model` matrices, `Recenter`) and `RsmBounds.OfRestPose(...)`. Both are pure and take `Matrix4x4` and `Vector3`.
-- **Verification (T0.3).** For each reference model R1 is run in a throwaway comparison and its result is compared with the reference viewer from front, side and top (spec FR-2). Any model where R1 differs is recorded with the difference, and the rule (not the model) is corrected in `RsmRules`; the comparison table is stored in this section (as "R1 result by model") when T0.3 is done. If the data forces a different rule for some version the table gets another row; the code does not change shape.
+  | 1.4 | sim | não | centro da base dos limites da pose de repouso | sim | verified (T0.3) |
+  | outra | — | — | — | — | `UnsupportedRsmVersion` |
+- As regras vivem em `RsmRules` como uma pequena tabela indexada por `(major, minor)` de `{ restFromFirstKey, hasScaleKeys, recenter, offsetVectorInVertexMatrix }` com uma linha para 1.4 vinda dos dados de referência e uma linha padrão conservadora para outras versões 1.x que precisa ser confirmada pela T0.3 quando tal arquivo for encontrado; para uma versão sem linha e sem padrão seguro o conversor reporta `UnsupportedRsmVersion` (§4.1). Nada mais no código se ramifica pela versão.
+- **Por que isso resolve as falhas de referência.** Os quatro modelos em `reference-models.md` §1 são modelos de um único nó com rotação e posição diferentes de zero, então todo o resultado depende de como a rotação, a posição, o offset e a recentralização se combinam. R1 faz isso com uma cadeia de matrizes em um espaço, e calcula os limites a partir dos nossos próprios vértices transformados em vez de valores que o GRF deriva para o seu visualizador. O grupo de controle da §2 do arquivo de referência (mesmo arranjo, não reportado como errado) faz parte dos mesmos testes, para que uma regra que conserta os quatro e quebra os cinco falhe.
+- `RsmPose` expõe `ComputeRest(RoRsm, RsmTree, RsmRules) → RsmRestPose` (matrizes `Local` e `Model` por nó, `Recenter`) e `RsmBounds.OfRestPose(...)`. Ambos são puros e recebem `Matrix4x4` e `Vector3`.
+- **Verificação (T0.3).** Para cada modelo de referência, R1 é executada em uma comparação descartável e seu resultado é comparado com o visualizador de referência de frente, de lado e de cima (spec FR-2). Qualquer modelo em que R1 difira é registrado com a diferença, e a regra (não o modelo) é corrigida em `RsmRules`; a tabela de comparação é guardada nesta seção (como "resultado de R1 por modelo") quando a T0.3 termina. Se os dados forçarem uma regra diferente para alguma versão, a tabela ganha outra linha; o código não muda de forma.
 
-### 4.5 Converting to Unity and building the node objects
+### 4.5 Conversão para o Unity e construção dos objetos de nó
 
-Satisfies FR-2, FR-6.
+Atende FR-2, FR-6.
 
-- A node object carries `Local(n)` converted with `RoSpace`: `localPosition = RoSpace.Point(translationOf(Local))`, `localRotation = RoSpace.Rotation(rotationOf(Local))`, `localScale = RoSpace.Scale(scaleOf(Local))`. Because the Y flip is a conjugation, the translation, rotation and scale decompose the same way before and after (PLAN-0002 §4.3), so the matrix chain of §4.4 and the transform hierarchy of the prefab agree. A negative scale component (mirrored model) stays a negative `localScale`; Unity flips the culling for negative determinants, so mirrored nodes render correctly (FR-2).
-- A node's mesh vertices are `RoSpace.Point(A·v)` (the node's own offset baked in, §4.4 step 4). If the determinant of `OffsetMatrix` is negative the triangle winding is reversed once more, so that the final facing is outward (FR-6).
-- Triangle winding: a mesh builder calls `RoSpace.ReverseWinding` once, for the conversion, plus the extra reversal above when the offset matrix mirrors. No other place reverses winding (PLAN-0002 §4.3).
-- Texture coordinates: `uv = (u, 1 - v)`, as in the old importer, applied once in the mesh builder (§4.6).
+- Um objeto de nó carrega `Local(n)` convertido com `RoSpace`: `localPosition = RoSpace.Point(translationOf(Local))`, `localRotation = RoSpace.Rotation(rotationOf(Local))`, `localScale = RoSpace.Scale(scaleOf(Local))`. Como a inversão de Y é uma conjugação, a translação, a rotação e a escala se decompõem da mesma forma antes e depois (PLAN-0002 §4.3), então a cadeia de matrizes da §4.4 e a hierarquia de transforms do prefab concordam. Um componente de escala negativo (modelo espelhado) continua sendo um `localScale` negativo; o Unity inverte o culling para determinantes negativos, então os nós espelhados são renderizados corretamente (FR-2).
+- Os vértices da malha de um nó são `RoSpace.Point(A·v)` (o offset próprio do nó embutido, §4.4 passo 4). Se o determinante de `OffsetMatrix` for negativo, o winding dos triângulos é invertido mais uma vez, para que a orientação final seja para fora (FR-6).
+- Winding dos triângulos: um construtor de malhas chama `RoSpace.ReverseWinding` uma vez, para a conversão, mais a inversão extra acima quando a matriz de offset espelha. Nenhum outro lugar inverte o winding (PLAN-0002 §4.3).
+- Coordenadas de textura: `uv = (u, 1 - v)`, como no importador antigo, aplicada uma vez no construtor de malhas (§4.6).
 
-### 4.6 Meshes: `RsmMeshBuilder` and `RsmShading`
+### 4.6 Malhas: `RsmMeshBuilder` e `RsmShading`
 
-Satisfies FR-4, FR-5, FR-6.
+Atende FR-4, FR-5, FR-6.
 
 ```csharp
 public sealed class RsmMeshData
 {
-    public Vector3[] Positions; public Vector3[] Normals; public Vector2[] Uvs;     // Unity space, node-local
-    public IReadOnlyList<RsmSubmesh> Submeshes;                                      // sorted by (texture index, twoSided)
+    public Vector3[] Positions; public Vector3[] Normals; public Vector2[] Uvs;     // espaço do Unity, local ao nó
+    public IReadOnlyList<RsmSubmesh> Submeshes;                                      // ordenadas por (índice de textura, twoSided)
 }
 public sealed class RsmSubmesh { public int TextureIndex; public bool TwoSided; public int[] Triangles; }
 public static class RsmMeshBuilder
@@ -254,166 +255,166 @@ public static class RsmMeshBuilder
 }
 ```
 
-**Vertex de-duplication (FR-4).**
+**Desduplicação de vértices (FR-4).**
 
-1. Positions are welded by value: the converted `(x, y, z)` as exact float bit patterns, with `-0` normalized to `0`. Two vertex indices of the file with equal coordinates are one position.
-2. A **vertex key** is `(welded position, u, v bit patterns, normal group key)`. Each distinct key becomes one vertex; every face corner looks its key up. The vertex count therefore equals the number of distinct (position, texture coordinate) pairs, plus extra vertices only where the shading rule below demands different normals at the same position and coordinate.
-3. Faces keep their order within a submesh. Duplicate and degenerate faces in the file are kept as they are (the format reference notes duplicates exist; the original client draws them), but a zero-area face contributes nothing to normals.
-4. Indices are 16-bit unless a node has more than 65,535 vertices, then 32-bit.
+1. As posições são mescladas por valor: o `(x, y, z)` convertido como padrões de bits de float exatos, com `-0` normalizado para `0`. Dois índices de vértice do arquivo com coordenadas iguais são uma posição.
+2. Uma **chave de vértice** é `(posição mesclada, padrões de bits de u, v, chave do grupo de normal)`. Cada chave distinta vira um vértice; cada canto de face procura sua chave. A contagem de vértices portanto é igual ao número de pares (posição, coordenada de textura) distintos, mais vértices extras apenas onde a regra de sombreamento abaixo exige normais diferentes na mesma posição e coordenada.
+3. As faces mantêm sua ordem dentro de uma submalha. Faces duplicadas e degeneradas no arquivo são mantidas como estão (a referência do formato observa que existem duplicatas; o cliente original as desenha), mas uma face de área zero não contribui para as normais.
+4. Os índices são de 16 bits, a menos que um nó tenha mais de 65.535 vértices; então são de 32 bits.
 
-**Normals (FR-5): `RsmShading`.** The normal group key of a face corner depends on the shade type:
+**Normais (FR-5): `RsmShading`.** A chave do grupo de normal de um canto de face depende do tipo de sombreamento:
 
-| Shade type | Normal group key | Result |
+| Tipo de sombreamento | Chave do grupo de normal | Resultado |
 |---|---|---|
-| Smooth, or the version has no shade type | `(welded position, face.SmoothGroup)` | faces that meet at a position and are in the same smoothing group share one normal, **across texture seams too** because the position is welded by value, not by (position, uv); faces in different groups keep a hard edge; a version without smoothing groups has every face in group 0, which is smooth everywhere as in the original client |
-| Flat | the face's normal, rounded to 1e-4 (D11) | every face keeps its own normal (crisp facets); coplanar faces share their corners |
-| None | a constant | all vertices get one fixed normal (up, in Unity space), which gives the uniform look of an unshaded model; verified on the `iz_enchant` and `이즈루드초소` references in T0.3 |
+| Smooth, ou a versão não tem tipo de sombreamento | `(posição mesclada, face.SmoothGroup)` | as faces que se encontram em uma posição e estão no mesmo smoothing group compartilham uma normal, **inclusive através de costuras de textura** porque a posição é mesclada por valor, não por (posição, uv); as faces em grupos diferentes mantêm uma aresta dura; uma versão sem smoothing groups tem toda face no grupo 0, que é suave em todo lugar como no cliente original |
+| Flat | a normal da face, arredondada a 1e-4 (D11) | cada face mantém sua própria normal (facetas nítidas); faces coplanares compartilham seus cantos |
+| Nenhum | uma constante | todos os vértices recebem uma normal fixa (para cima, no espaço do Unity), o que dá o aspecto uniforme de um modelo sem sombreamento; verificado nas referências `iz_enchant` e `이즈루드초소` na T0.3 |
 
-- A shared normal is the sum of the face normals at that position and group, **weighted by the corner angle** of each face at that position and then normalized. Angle weighting makes the result independent of how a surface is triangulated.
-- Face normals come from the converted triangle after the winding correction, so they point outward by construction.
-- Smoothing-group equality uses the integer `SmoothGroup` that GRF reports; if T0.2 shows the field is a bit mask in some version, the equality becomes "masks intersect" (a one-line change in `RsmShading.SameGroup`, covered by a test).
-- **Spec note (D3).** FR-4's acceptance counts distinct (position, UV) pairs; a hard edge (flat shading, or different smoothing groups) where two faces share both position and UV needs two vertices with different normals, so the count there is higher by exactly those vertices. The tests assert the exact equality for smooth models and "distinct (position, uv, normal group)" for the others; the spec wording is raised with the owner (§8 D3).
+- Uma normal compartilhada é a soma das normais das faces naquela posição e grupo, **ponderada pelo ângulo do canto** de cada face naquela posição e depois normalizada. A ponderação por ângulo torna o resultado independente de como uma superfície é triangulada.
+- As normais das faces vêm do triângulo convertido após a correção do winding, então apontam para fora por construção.
+- A igualdade de smoothing group usa o inteiro `SmoothGroup` que o GRF reporta; se a T0.2 mostrar que o campo é uma máscara de bits em alguma versão, a igualdade passa a ser "as máscaras se intersectam" (uma mudança de uma linha em `RsmShading.SameGroup`, coberta por um teste).
+- **Nota sobre a spec (D3).** A aceitação do FR-4 conta pares (posição, UV) distintos; uma aresta dura (sombreamento flat, ou smoothing groups diferentes) em que duas faces compartilham posição e UV precisa de dois vértices com normais diferentes, então a contagem ali é maior exatamente por esses vértices. Os testes afirmam a igualdade exata para modelos smooth e "(posição, uv, grupo de normal) distintos" para os demais; a redação da spec é levantada com o responsável (§8 D3).
 
-**Submeshes (FR-6).** Faces are grouped by `(texture index, twoSided)` into submeshes, in ascending order, so a node has at most one submesh per texture per sidedness. A two-sided face goes to a two-sided submesh and the material key carries `twoSided = true` (§4.3); one-sided faces cull their back. Two-sided faces are **not** duplicated in the index buffer.
+**Submalhas (FR-6).** As faces são agrupadas por `(índice de textura, twoSided)` em submalhas, em ordem crescente, de modo que um nó tem no máximo uma submalha por textura por tipo de lado. Uma face de dois lados vai para uma submalha de dois lados e a chave do material carrega `twoSided = true` (§4.3); as faces de um lado descartam o verso por culling. As faces de dois lados **não** são duplicadas no buffer de índices.
 
 ### 4.7 Prefab: `RsmPrefabBuilder`
 
-Satisfies FR-1, FR-7, FR-10.
+Atende FR-1, FR-7, FR-10.
 
-- An in-memory `GameObject` root named after the model; one child per node, created in `RsmTree.Order`, parented by the tree, named `UniqueNames`, with local transforms from §4.5. Nodes with at least one face get a `MeshFilter` (the node's mesh asset) and a `MeshRenderer` (materials in submesh order, shadow casting and receiving left at Unity defaults, light probes off, per SPEC-0003 non-goals).
-- (T6.3) The save goes through a new `RoAssetWriter.SavePrefab(path, root)` (path checked against the output roots, folder created, `PrefabUtility.SaveAsPrefabAsset` inside), so the writer stays the only code that writes assets (PLAN-0002 4.7).
-- The prefab is saved with `PrefabUtility.SaveAsPrefabAsset` at the mirrored path, then the in-memory object is destroyed. Saving to an existing path replaces its content and keeps its GUID; mesh and material references are to asset objects (meshes upserted first through `RoAssetWriter.UpsertObject`, in place, PLAN-0002 §4.7), so references to the model from maps (PLAN-0006) survive re-conversion (SPEC-0002 FR-5).
-- Meshes and materials are separate assets of the model (FR-10): a mesh can be assigned to a collider, a material can be changed without touching the source.
-- A model with no animation has no `Animator` and no scripts; a model with animation also gets the `Animator` of §4.8.
+- Um `GameObject` raiz em memória com o nome do modelo; um filho por nó, criado em `RsmTree.Order`, com pai definido pela árvore, nomeado com `UniqueNames`, com transforms locais da §4.5. Os nós com pelo menos uma face recebem um `MeshFilter` (o asset de malha do nó) e um `MeshRenderer` (materiais na ordem das submalhas, projeção e recebimento de sombras deixados nos padrões do Unity, light probes desligadas, conforme os não objetivos da SPEC-0003).
+- (T6.3) O salvamento passa por um novo `RoAssetWriter.SavePrefab(path, root)` (caminho verificado contra as raízes de saída, pasta criada, `PrefabUtility.SaveAsPrefabAsset` dentro), de modo que o writer continua sendo o único código que escreve assets (PLAN-0002 4.7).
+- O prefab é salvo com `PrefabUtility.SaveAsPrefabAsset` no caminho espelhado, e então o objeto em memória é destruído. Salvar em um caminho existente substitui seu conteúdo e mantém seu GUID; as referências de malha e material são a objetos de asset (malhas inseridas/atualizadas primeiro por `RoAssetWriter.UpsertObject`, no próprio lugar, PLAN-0002 §4.7), então as referências ao modelo a partir de mapas (PLAN-0006) sobrevivem à reconversão (SPEC-0002 FR-5).
+- Malhas e materiais são assets separados do modelo (FR-10): uma malha pode ser atribuída a um collider, um material pode ser alterado sem tocar na origem.
+- Um modelo sem animação não tem `Animator` nem scripts; um modelo com animação também recebe o `Animator` da §4.8.
 
-### 4.8 Animation: `RsmAnimationData`, `RsmClipBuilder`, `RsmControllerBuilder`
+### 4.8 Animação: `RsmAnimationData`, `RsmClipBuilder`, `RsmControllerBuilder`
 
-Satisfies FR-9.
+Atende FR-9.
 
 ```csharp
 public sealed class RsmAnimationData
 {
-    public IReadOnlyList<RsmLoopGroup> Loops;      // one per distinct node loop length, ascending by length
+    public IReadOnlyList<RsmLoopGroup> Loops;      // um por duração de loop de nó distinta, crescente por duração
 }
 public sealed class RsmLoopGroup
 {
-    public int LengthUnits; public float LengthSeconds;   // the nodes' last key time, and via RsmTiming
-    public IReadOnlyList<RsmNodeCurves> Nodes;     // only nodes with keyframes that loop on this length
+    public int LengthUnits; public float LengthSeconds;   // o tempo da última chave dos nós, e via RsmTiming
+    public IReadOnlyList<RsmNodeCurves> Nodes;     // apenas nós com keyframes que fazem loop nesta duração
 }
 public sealed class RsmNodeCurves { public int Node; public RsmKey<Vector3>[] Position; public RsmKey<Quaternion>[] Rotation; public RsmKey<Vector3>[] Scale; }
 public readonly struct RsmKey<T> { public float Time; public T Value; }
-public static class RsmTiming { public const float SecondsPerUnit = 0.001f; }                  // verified by T0.4
+public static class RsmTiming { public const float SecondsPerUnit = 0.001f; }                  // verificado pela T0.4
 ```
 
-- **Keys are converted once, in Core.** Position keys are `RoSpace.Point`; for a root they include the `Recenter` translation (§4.4 step 5). Rotation keys (quaternions) become matrices, go through `RoSpace.Rotation` and back to quaternions (this is the conjugation by the Y flip; for a quaternion `(x, y, z, w)` it gives `(-x, y, -z, w)`, which the tests assert). Scale keys are unchanged. Key signs are kept as in the file (no flip to the short way): the reference blends the stored quaternions as they are, and `라헬/분수` has consecutive keys 174° apart whose path depends on it (T0.4).
-- **Timing (D4, verified by T0.4).** Key times and `AnimationLength` of 1.x are **milliseconds**: `RsmTiming.SecondsPerUnit = 0.001`. This is the unit of BrowEdit3 (`tick = time * 1000`) and was confirmed by the owner against the reference viewer on `프론테라/시계탑` (minute hand: 49 keys 16000 apart, 90° each, one turn in 64 s; hour hand: 5 keys 192000 apart, one turn in 12.8 min; both clockwise seen from the dial) and on `라헬/분수`. The 160-unit key spacing common in the data is 0.16 s. 2.x multiplies times by the header frame rate (BrowEdit3), a lead for when 2.x data exists.
-- **Loop (T0.4).** Each animated node loops on **its own last key time**, not on `AnimationLength` (BrowEdit3: `tick = time % lastKey.time`; confirmed on `라헬/분수`, whose `Object*` nodes loop at 12.8 s and `Cylinder*` nodes at 19.36 s while `AnimationLength` is 12.8 s). The last key is reached at the end of the loop and the next loop starts at the first key; the segment from the last key back to the first is never interpolated. A node whose last key time is 0 holds its first key. `AnimationLength` is not used for playback.
-- **Rotation interpolation (T0.4).** Between two keys the reference blends the quaternions linearly and normalizes (`glm::mix` + `normalize`), which is how Unity samples a `localRotation` curve with linear tangents. So rotation curves are written key for key with linear tangents, with no extra keys and no sign changes. Position and scale curves are linear with linear tangents. Keys are written in time order; the result is deterministic.
-- **Clips.** Nodes are grouped by loop length (`RsmLoopGroup`). One `AnimationClip` per group, with curves for `localPosition`, `localRotation` and `localScale` on the path of each node of the group (path = names from the root, `UniqueNames`), loop time on, length = the group's loop length, first key at time 0 (the rest pose of §4.4). Nodes without keys keep their static transform. Most models have one group; `라헬/분수` has two.
-- **Playback.** The prefab gets one `Animator` whose controller is `b.controller` (`UnityEditor.Animations.AnimatorController`): one layer per loop group (layer 0 base, the others override with weight 1; their nodes are disjoint, so no layer overrides another), each with one looping state `Play` holding that group's clip, default state, no transitions, no parameters. The animator uses `cullingMode = CullUpdateTransforms` (no transform updates while off-screen) and no root motion. Nothing here needs a runtime script, so the importer assembly stays editor-only and the prefab references only Unity types.
-- **Budget (FR-9, D5).** The "agreed budget" of the spec is proposed here and is part of the plan's approval: a map with 200 instances of an animated model produces **no managed allocation per frame** in steady state (Unity Profiler `GC.Alloc` is zero for the animator update), and costs at most **0.5 ms** of main-thread animation update per frame in a standalone development build on the owner's development machine, with off-screen instances costing close to nothing (culling). Measured by T9.x with 200 instances of the clock tower; if the budget is missed the fallback is in D5.
+- **As chaves são convertidas uma vez, no Core.** As chaves de posição passam por `RoSpace.Point`; para uma raiz, incluem a translação de `Recenter` (§4.4 passo 5). As chaves de rotação (quaternions) viram matrizes, passam por `RoSpace.Rotation` e voltam a quaternions (esta é a conjugação pela inversão de Y; para um quaternion `(x, y, z, w)` dá `(-x, y, -z, w)`, o que os testes afirmam). As chaves de escala não mudam. Os sinais das chaves são mantidos como no arquivo (sem inversão para o caminho curto): a referência mistura os quaternions armazenados como estão, e `라헬/분수` tem chaves consecutivas a 174° de distância cujo caminho depende disso (T0.4).
+- **Timing (D4, verificado pela T0.4).** Os tempos das chaves e `AnimationLength` da 1.x são **milissegundos**: `RsmTiming.SecondsPerUnit = 0.001`. Esta é a unidade do BrowEdit3 (`tick = time * 1000`) e foi confirmada pelo responsável contra o visualizador de referência em `프론테라/시계탑` (ponteiro dos minutos: 49 chaves espaçadas de 16000, 90° cada, uma volta em 64 s; ponteiro das horas: 5 chaves espaçadas de 192000, uma volta em 12,8 min; ambos no sentido horário vistos do mostrador) e em `라헬/분수`. O espaçamento de chaves de 160 unidades comum nos dados é 0,16 s. A 2.x multiplica os tempos pela taxa de quadros do cabeçalho (BrowEdit3), uma pista para quando existirem dados 2.x.
+- **Loop (T0.4).** Cada nó animado faz loop no **seu próprio tempo da última chave**, não em `AnimationLength` (BrowEdit3: `tick = time % lastKey.time`; confirmado em `라헬/분수`, cujos nós `Object*` fazem loop em 12,8 s e os nós `Cylinder*` em 19,36 s enquanto `AnimationLength` é 12,8 s). A última chave é alcançada no fim do loop e o próximo loop começa na primeira chave; o segmento da última chave de volta à primeira nunca é interpolado. Um nó cujo tempo da última chave é 0 mantém sua primeira chave. `AnimationLength` não é usado na reprodução.
+- **Interpolação de rotação (T0.4).** Entre duas chaves a referência mistura os quaternions linearmente e normaliza (`glm::mix` + `normalize`), que é como o Unity amostra uma curva de `localRotation` com tangentes lineares. Portanto as curvas de rotação são escritas chave por chave com tangentes lineares, sem chaves extras e sem mudanças de sinal. As curvas de posição e escala são lineares com tangentes lineares. As chaves são escritas em ordem de tempo; o resultado é determinístico.
+- **Clips.** Os nós são agrupados por duração de loop (`RsmLoopGroup`). Um `AnimationClip` por grupo, com curvas de `localPosition`, `localRotation` e `localScale` no caminho de cada nó do grupo (caminho = nomes a partir da raiz, `UniqueNames`), loop time ligado, duração = a duração do loop do grupo, primeira chave no tempo 0 (a pose de repouso da §4.4). Os nós sem chaves mantêm sua transformação estática. A maioria dos modelos tem um grupo; `라헬/분수` tem dois.
+- **Reprodução.** O prefab recebe um `Animator` cujo controller é `b.controller` (`UnityEditor.Animations.AnimatorController`): uma layer por grupo de loop (layer 0 base, as outras sobrescrevem com peso 1; seus nós são disjuntos, então nenhuma layer sobrescreve outra), cada uma com um estado `Play` em loop que contém o clip do grupo, estado padrão, sem transições, sem parâmetros. O animator usa `cullingMode = CullUpdateTransforms` (sem atualização de transforms enquanto fora da tela) e sem root motion. Nada aqui precisa de um script de runtime, então o assembly do importador continua apenas de editor e o prefab referencia apenas tipos do Unity.
+- **Orçamento (FR-9, D5).** O "orçamento acordado" da spec é proposto aqui e faz parte da aprovação do plano: um mapa com 200 instâncias de um modelo animado produz **nenhuma alocação gerenciada por quadro** em regime estável (o `GC.Alloc` do Unity Profiler é zero para a atualização do animator), e custa no máximo **0,5 ms** de atualização de animação na thread principal por quadro em um build standalone de desenvolvimento na máquina de desenvolvimento do responsável, com instâncias fora da tela custando quase nada (culling). Medido por T9.x com 200 instâncias da torre do relógio; se o orçamento não for atingido, o plano de contingência está em D5.
 
-### 4.9 Converter: `RoRsmConverter`
+### 4.9 Conversor: `RoRsmConverter`
 
-Satisfies FR-8, FR-10 (and uses SPEC-0002 FR-5, FR-6, FR-10, FR-16).
+Atende FR-8, FR-10 (e usa SPEC-0002 FR-5, FR-6, FR-10, FR-16).
 
 ```csharp
-public sealed class RoRsmConverter : IRoConverter       // registers RoJobKind.Model
+public sealed class RoRsmConverter : IRoConverter       // registra RoJobKind.Model
 {
     public const int RulesVersion = 1;
-    public RoResult<UnityEngine.Object> Convert(RoImportContext ctx, RoPath path);    // returns the prefab
+    public RoResult<UnityEngine.Object> Convert(RoImportContext ctx, RoPath path);    // retorna o prefab
 }
 ```
 
-- `RoJobKind.Model` is added to the enum and `RoConverterRegistry` of PLAN-0002 §4.10 with the one-line wrapper `RoImport.Model(string roPath)`.
-- Steps as in §2. The ledger entry (category `model`) lists as outputs the prefab, every mesh, and the clip and controller if present; as dependencies the source hash of every texture the model uses (the surface mode, and so the material, depends on the texture's content). A change in a texture's content makes the model stale; a changed rules version makes every model stale.
-- One failing model never stops a batch: `RoReport.Fail` with the reason; no partial output is left (outputs are written only after the whole model is built in memory; a failure while writing removes the ledger entry and leaves the previous outputs untouched).
-- Expected conditions (missing texture, unsupported version, bad index, duplicate name) are warnings (PLAN-0002 §4.9) and new `RoIssueCode` values: `UnsupportedRsmVersion`, `RsmParentMissing`, `RsmCycle`, `RsmDuplicateName`, `RsmBadIndex`.
-- Menu and window (PLAN-0002 §4.11) gain the kind `Model` and the entry `Tools/Ragnarok/Convert All Models` (`Enumerate("model/")`, extensions `.rsm` and `.rsm2`).
+- `RoJobKind.Model` é adicionado ao enum e a `RoConverterRegistry` de PLAN-0002 §4.10 com o wrapper de uma linha `RoImport.Model(string roPath)`.
+- Passos como na §2. A entrada de ledger (categoria `model`) lista como saídas o prefab, toda malha, e o clip e o controller se presentes; como dependências o hash da origem de cada textura que o modelo usa (o modo de superfície, e portanto o material, depende do conteúdo da textura). Uma mudança no conteúdo de uma textura torna o modelo obsoleto (stale); uma mudança na versão das regras torna todo modelo obsoleto.
+- Um modelo com falha nunca interrompe um lote: `RoReport.Fail` com o motivo; nenhuma saída parcial é deixada (as saídas só são escritas depois que o modelo inteiro é construído em memória; uma falha durante a escrita remove a entrada do ledger e deixa as saídas anteriores intactas).
+- As condições esperadas (textura ausente, versão não suportada, índice inválido, nome duplicado) são avisos (PLAN-0002 §4.9) e novos valores de `RoIssueCode`: `UnsupportedRsmVersion`, `RsmParentMissing`, `RsmCycle`, `RsmDuplicateName`, `RsmBadIndex`.
+- O menu e a janela (PLAN-0002 §4.11) ganham o tipo `Model` e a entrada `Tools/Ragnarok/Convert All Models` (`Enumerate("model/")`, extensões `.rsm` e `.rsm2`).
 
-## 5. Threading and lifecycle
+## 5. Threading e ciclo de vida
 
-Satisfies FR-9, FR-10.
+Atende FR-9, FR-10.
 
-- Main thread only, synchronous, inside the batch of PLAN-0002 §4.10. The pure `Core/Rsm` code is allocation-friendly arrays and structs and has no Unity object dependencies except math types.
-- The in-memory prefab object, the temporary meshes and the controller are created and destroyed inside one `Convert` call; none survives it. Large models (the largest, `라헬/분수`, has 23 nodes and 1078 keyframes) are built node by node and released before the next one.
-- At runtime nothing of this plan runs. The player only sees prefabs, meshes, materials, clips and controllers.
+- Apenas thread principal, síncrono, dentro do lote de PLAN-0002 §4.10. O código puro de `Core/Rsm` usa arrays e structs amigáveis à alocação e não tem dependências de objetos Unity, exceto tipos matemáticos.
+- O objeto de prefab em memória, as malhas temporárias e o controller são criados e destruídos dentro de uma chamada de `Convert`; nenhum sobrevive a ela. Os modelos grandes (o maior, `라헬/분수`, tem 23 nós e 1078 keyframes) são construídos nó a nó e liberados antes do próximo.
+- Em runtime nada deste plano roda. O player vê apenas prefabs, malhas, materiais, clips e controllers.
 
-## 6. Test plan
+## 6. Plano de testes
 
-Satisfies every FR of the spec. EditMode NUnit tests in `Uninarok.RoImport.Tests` (command in `CLAUDE.md` §2). Tests that need the real data set are marked `[Category("NeedsData")]` and are ignored with a message when the source folder is absent; every pure test builds its `RoRsm` in code.
+Atende todo FR da spec. Testes NUnit EditMode em `Uninarok.RoImport.Tests` (comando em `CLAUDE.md` §2). Os testes que precisam do conjunto de dados real são marcados com `[Category("NeedsData")]` e são ignorados com uma mensagem quando a pasta de origem está ausente; todo teste puro constrói seu `RoRsm` em código.
 
-| Test class | FR | Checks |
+| Classe de teste | FR | Verificações |
 |---|---|---|
-| `RsmHierarchyTests` | 1 | child listed before parent gives the correct tree; names kept; duplicate names get `_2` and one warning; missing parent makes a root with one warning; a cycle fails with one issue; order is stable |
-| `RsmPoseTests` | 2, 3 | hand-computed cases: identity node; rotation only; position only; position + rotation (the class of the reference failures); offset matrix applied to the node's vertices and **not** to its child; parent rotation moves the child; first-key rest pose beats the static fields; mirrored scale; `Recenter` puts the bounds' bottom center at the origin and shifts position keys; the same model with the old importer's formula fails the test (guard against reintroducing it) |
-| `RsmSpaceConversionTests` | 2, 6 | a node's Unity `localPosition/Rotation/Scale` composed with its mesh vertices equals `RoSpace.Matrix(Model·A)` applied to the Ragnarok vertex, for random nodes; a unit cube has positive signed volume (outward facing) before and after a mirrored scale and a mirrored offset matrix |
-| `RsmMeshBuilderTests` | 4 | a cube with per-face UVs → 24 vertices; a cube with seamless UV → 8; a strip approximating a cylinder → vertices equal the number of distinct (position, uv) pairs (smooth); duplicate file vertices with equal values merge; a model with duplicate faces keeps both |
-| `RsmShadingTests` | 5 | smooth: a cylinder with a UV seam has equal normals on both sides of the seam; angle weighting is independent of triangulation of a flat quad; flat: each face keeps its normal and the vertex count rises exactly by the duplicated corners; two smoothing groups keep a hard edge; none: constant normal; no shade type in the version: smooth |
-| `RsmSubmeshTests` | 6, 7 | faces group by (texture, twoSided) in ascending order; two-sided faces are not duplicated; the material key of a two-sided group has `twoSided = true`; a missing texture slot index drops that face with one warning |
-| `RsmAnimationTests` | 9 | keys convert: position through `RoSpace.Point` (plus recenter for roots), rotation `(x,y,z,w) → (-x,y,-z,w)`, scale unchanged; `RsmTiming` maps units to seconds; slerp subdivision keeps the sampled rotation within 0.5° of the exact slerp for random key pairs; sign continuity |
-| `RsmWriterTests` | 1, 10 | converting a small hand-made model to the throwaway output root yields the prefab, meshes and materials as separate assets with the paths of §3; assigning a mesh to a `MeshCollider` and editing a material do not touch the source; hierarchy of the prefab equals the tree |
-| `RsmIdempotencyTests` | (0002 FR-5, FR-16) | second conversion is `Skipped`; a forced second conversion leaves every mesh, material, clip and controller byte-identical and every GUID unchanged; deleting only the prefab and rerunning restores it with unchanged meshes |
-| `RsmReferenceTests` (`NeedsData`) | 2, 4, 5, 8 | each model of `reference-models.md` converts with no failures; for the four reported-wrong models and the control group, the root's rest transform and bounds match the table recorded by T0.3; vertex counts are lower than the old importer's (3 per face) with equal triangle count; a batch over the full `model/` folder converts every file or lists each failure once; any non-1.4 file found is converted or reported once |
+| `RsmHierarchyTests` | 1 | filho listado antes do pai dá a árvore correta; nomes mantidos; nomes duplicados recebem `_2` e um aviso; pai ausente cria uma raiz com um aviso; um ciclo falha com um problema; a ordem é estável |
+| `RsmPoseTests` | 2, 3 | casos calculados à mão: nó identidade; apenas rotação; apenas posição; posição + rotação (a classe das falhas de referência); matriz de offset aplicada aos vértices do nó e **não** ao seu filho; a rotação do pai move o filho; a pose de repouso da primeira chave prevalece sobre os campos estáticos; escala espelhada; `Recenter` coloca o centro da base dos limites na origem e desloca as chaves de posição; o mesmo modelo com a fórmula do importador antigo falha no teste (guarda contra reintroduzi-la) |
+| `RsmSpaceConversionTests` | 2, 6 | `localPosition/Rotation/Scale` do Unity de um nó compostos com seus vértices de malha são iguais a `RoSpace.Matrix(Model·A)` aplicada ao vértice do Ragnarok, para nós aleatórios; um cubo unitário tem volume com sinal positivo (voltado para fora) antes e depois de uma escala espelhada e de uma matriz de offset espelhada |
+| `RsmMeshBuilderTests` | 4 | um cubo com UVs por face → 24 vértices; um cubo com UV contínua → 8; uma faixa que aproxima um cilindro → vértices iguais ao número de pares (posição, uv) distintos (smooth); vértices duplicados do arquivo com valores iguais são mesclados; um modelo com faces duplicadas mantém ambas |
+| `RsmShadingTests` | 5 | smooth: um cilindro com uma costura de UV tem normais iguais nos dois lados da costura; a ponderação por ângulo é independente da triangulação de um quad plano; flat: cada face mantém sua normal e a contagem de vértices sobe exatamente pelos cantos duplicados; dois smoothing groups mantêm uma aresta dura; nenhum: normal constante; sem tipo de sombreamento na versão: smooth |
+| `RsmSubmeshTests` | 6, 7 | as faces são agrupadas por (textura, twoSided) em ordem crescente; faces de dois lados não são duplicadas; a chave de material de um grupo de dois lados tem `twoSided = true`; um índice de slot de textura ausente descarta essa face com um aviso |
+| `RsmAnimationTests` | 9 | as chaves convertem: posição por `RoSpace.Point` (mais recentralização para raízes), rotação `(x,y,z,w) → (-x,y,-z,w)`, escala inalterada; `RsmTiming` mapeia unidades para segundos; a subdivisão de slerp mantém a rotação amostrada dentro de 0,5° do slerp exato para pares de chaves aleatórios; continuidade de sinal |
+| `RsmWriterTests` | 1, 10 | converter um pequeno modelo feito à mão para a raiz de saída descartável produz o prefab, as malhas e os materiais como assets separados com os caminhos da §3; atribuir uma malha a um `MeshCollider` e editar um material não tocam a origem; a hierarquia do prefab é igual à árvore |
+| `RsmIdempotencyTests` | (0002 FR-5, FR-16) | a segunda conversão é `Skipped`; uma segunda conversão forçada deixa toda malha, material, clip e controller idênticos byte a byte e todo GUID inalterado; apagar apenas o prefab e reexecutar o restaura com malhas inalteradas |
+| `RsmReferenceTests` (`NeedsData`) | 2, 4, 5, 8 | cada modelo de `reference-models.md` converte sem falhas; para os quatro modelos reportados como errados e o grupo de controle, a transformação de repouso da raiz e os limites correspondem à tabela registrada pela T0.3; as contagens de vértices são menores que as do importador antigo (3 por face) com contagem de triângulos igual; um lote sobre a pasta `model/` completa converte todo arquivo ou lista cada falha uma vez; qualquer arquivo não 1.4 encontrado é convertido ou reportado uma vez |
 
-**Manual checks** (recorded in the PR with screenshots, referenced from `reference-models.md`):
+**Verificações manuais** (registradas no PR com capturas de tela, referenciadas a partir de `reference-models.md`):
 
-- FR-2: every model in the reference tables, front, side and top, against the reference viewer, side by side (`reference-models.md` §1 first).
-- FR-5: a curved model (`야자수01` trunk, a barrel) has no facets or seams at texture borders; `넝쿨01`, `동굴입구` and `iz_bridge01` (flat) keep crisp edges; `iz_enchant` and `이즈루드초소` (none) match the reference.
-- FR-9: the clock tower hands move at the original speed and direction; the 200-instance budget measurement of §4.8 with the Profiler.
-- FR-3 is closed together with SPEC-0006's ground-contact check on prontera, izlude and prt_fild08 (closed 2026-11-19, TASKS-0006 T8.2).
+- FR-2: todo modelo das tabelas de referência, de frente, de lado e de cima, contra o visualizador de referência, lado a lado (`reference-models.md` §1 primeiro).
+- FR-5: um modelo curvo (tronco de `야자수01`, um barril) não tem facetas nem costuras nas bordas de textura; `넝쿨01`, `동굴입구` e `iz_bridge01` (flat) mantêm arestas nítidas; `iz_enchant` e `이즈루드초소` (nenhum) correspondem à referência.
+- FR-9: os ponteiros da torre do relógio se movem na velocidade e direção originais; a medição do orçamento de 200 instâncias da §4.8 com o Profiler.
+- O FR-3 é encerrado junto com a verificação de contato com o chão da SPEC-0006 em prontera, izlude e prt_fild08 (encerrado em 2026-11-19, TASKS-0006 T8.2).
 
-## 7. Migration and compatibility
+## 7. Migração e compatibilidade
 
-- `RsmImpoter.cs` (a `ScriptedImporter` on `.rsm`), `RsmImpoter.bkp.cs` and the helpers of `UtilExtensions.cs` that only it uses are deleted by the last task of this plan's implementation. `UtilExtensions.cs` is deleted only when no remaining file uses it; the remaining users (the GND, GAT and RSW importers) are removed by PLAN-0004 to PLAN-0006, and the last of those deletes it.
-- Models imported by the old importer are sub-assets of the `.rsm` source files, which are hidden from Unity (PLAN-0002 §7); nothing of them is referenced by committed scenes except `RswImporter`'s prefab lookup, which PLAN-0006 replaces. No data migration is needed.
-- PLAN-0006 (map scene) places the prefabs of this plan. The contract between them is exactly: the prefab at the mirrored path (§3), whose root has no transform of its own and whose origin is the bottom center of the rest-pose bounds (§4.4).
-- Output assets are covered by the LFS path rule of PLAN-0002 §7 (`*.asset` under `Art/Imported/`). Prefabs, clips and controllers stay text.
+- `RsmImpoter.cs` (um `ScriptedImporter` em `.rsm`), `RsmImpoter.bkp.cs` e os auxiliares de `UtilExtensions.cs` que só ele usa são apagados pela última tarefa da implementação deste plano. `UtilExtensions.cs` só é apagado quando nenhum arquivo restante o usa; os usuários restantes (os importadores de GND, GAT e RSW) são removidos por PLAN-0004 a PLAN-0006, e o último deles o apaga.
+- Os modelos importados pelo importador antigo são sub-assets dos arquivos de origem `.rsm`, que ficam ocultos do Unity (PLAN-0002 §7); nada deles é referenciado por cenas commitadas, exceto a busca de prefab do `RswImporter`, que o PLAN-0006 substitui. Nenhuma migração de dados é necessária.
+- O PLAN-0006 (cena do mapa) posiciona os prefabs deste plano. O contrato entre eles é exatamente: o prefab no caminho espelhado (§3), cuja raiz não tem transformação própria e cuja origem é o centro da base dos limites da pose de repouso (§4.4).
+- Os assets de saída são cobertos pela regra de caminho LFS de PLAN-0002 §7 (`*.asset` sob `Art/Imported/`). Prefabs, clips e controllers permanecem texto.
 
-## 8. Decisions
+## 8. Decisões
 
-| # | Decision | Alternatives rejected |
+| # | Decisão | Alternativas rejeitadas |
 |---|---|---|
-| D1 | One rule set R1 in Ragnarok space, built from our own bounds and one matrix chain; version differences in one small table; a throwaway reference comparison (T0.3) verifies it before implementation | Reusing GRF's derived `Global*`/`Local*` values (they serve GRF's viewer, their meaning is undocumented, and the old importer's use of them is the likely source of the wrong placements); per-model corrections (does not scale to the full data set) |
-| D2 | The GRF library reads RSM; the adapter produces our own `RoRsm`; rules are tested on hand-built `RoRsm` objects | Parsing RSM bytes ourselves (owner decision: read through GRF); applying rules directly on GRF's types (untestable without data, couples every rule to the library) |
-| D3 | Vertex key is (welded position, uv, normal group); smooth shading welds across texture seams by position value; counts equal distinct (position, uv) pairs for smooth models and rise only where hard edges need separate normals | De-duplicating by (position index, uv index) (does not merge equal values, misses seams); averaging normals across all faces regardless of groups (rounds off crisp edges); recalculating normals with Unity's `RecalculateNormals` (splits at every uv seam, which is the lighting bug of the old importer). **Spec wording of FR-4's acceptance is to be aligned with this (owner)** |
-| D4 | Animation timing in one constant plus per-version column, verified on the clock tower | Hard-coding per model; trusting a number from a format note without the reference |
-| D5 | Clip + `Animator` with a one-state controller per model, no runtime script; culling mode `CullUpdateTransforms`; budget of §4.8 | A custom runtime component sampling keyframes (needs a runtime assembly and breaks the editor-only importer); a legacy `Animation` component (deprecated path, less culling control); baking animation into vertex shaders (rigid node animation does not need it; large extra system). **If the budget is missed:** an instance-level `Animator` disable when off-screen, then a runtime sampler in a separate runtime assembly decided in a new plan |
-| D6 | One mesh per node, nodes stay separate (spec non-goal), with the node's own offset baked into its vertices | Merging static nodes (non-goal); baking the whole chain into vertices (breaks animation) |
-| D7 | Two-sided faces go to separate submeshes with a two-sided material | Duplicating the triangles with reversed winding (doubles index data, breaks smooth normals); making whole models two-sided (see-through walls and z-fighting) |
-| D8 | Mesh and animation assets are separate files per node and per model | Sub-assets of the prefab (read-only in the editor, spec FR-10 forbids) |
-| D9 | (T0.2, T0.3, 2026-11-17) The offset matrix's file groups are columns; the reader sets GRF's display encoding to Korean for the read; the rules table has a verified row for 1.4 only, and 1.5 and 2.x stay `UnsupportedRsmVersion` until a file of that version is checked | Reading the matrix as rows (rotates 139 of 140 models wrongly); post-correcting garbled texture names (lossy); a guessed "conservative default row" for other 1.x versions (§4.4 first draft: nothing in the working data can verify it) |
-| D10 | (T0.4, 2026-11-17) 1.x key times in milliseconds; per-node loop on the node's last key time, one clip and one animator layer per distinct loop length; linear quaternion blending written key for key (Unity's own curve sampling), no slerp subdivision and no sign flips | One clip of `AnimationLength` for the whole model (wrong period for `라헬/분수`'s 19.36 s nodes); one clip of the least common multiple of the loop lengths (25.8 min for `라헬/분수`); slerp subdivision (§4.8 first draft: the reference does not slerp, so it would change the motion); flipping key signs to the short way (changes the 174° swings of `라헬/분수`) |
-| D11 | (T4.4, 2026-11-18) Flat shading keys a corner's normal group by the face's normal (rounded to 1e-4), not by the face index: coplanar faces share their corners, every edge between faces of different normals stays hard. The flat reference models drop below three vertices per face as FR-4 asks | Face index (§4.6 first draft): the flat models `넝쿨01`, `동굴입구`, `iz_bridge01` kept exactly three vertices per face, duplicating corners whose position, uv and normal are all equal |
-| D12 | (T7.1, T7.2, 2026-11-18; owner rule: anything over a `.tga`) A model's texture name is resolved before it is requested: a `.tga` with a `.bmp`, else a `.png`, of the same name beside it uses that file; a `.png` with a `.bmp` uses the `.bmp` (PLAN-0002 D19). The material key and the ledger dependency both name the file actually used | Requesting the name as written: the texture pipeline redirects to the `.bmp`, but the material key kept the `.tga` (two keys owned one material file) and the ledger recorded the `.tga` with an empty hash, so `izlude/iz_enchant` was rebuilt on every run |
+| D1 | Um conjunto de regras R1 no espaço do Ragnarok, construído a partir dos nossos próprios limites e de uma cadeia de matrizes; diferenças de versão em uma pequena tabela; uma comparação de referência descartável (T0.3) a verifica antes da implementação | Reutilizar os valores derivados `Global*`/`Local*` do GRF (servem ao visualizador do GRF, seu significado não é documentado, e o uso deles pelo importador antigo é a provável origem dos posicionamentos errados); correções por modelo (não escala para o conjunto de dados completo) |
+| D2 | A biblioteca GRF lê o RSM; o adaptador produz nosso próprio `RoRsm`; as regras são testadas em objetos `RoRsm` construídos à mão | Fazer o parsing dos bytes RSM nós mesmos (decisão do responsável: ler pelo GRF); aplicar as regras diretamente sobre os tipos do GRF (intestável sem dados, acopla toda regra à biblioteca) |
+| D3 | A chave de vértice é (posição mesclada, uv, grupo de normal); o sombreamento smooth mescla através de costuras de textura por valor de posição; as contagens são iguais aos pares (posição, uv) distintos para modelos smooth e só sobem onde arestas duras precisam de normais separadas | Desduplicar por (índice de posição, índice de uv) (não mescla valores iguais, perde costuras); fazer a média das normais em todas as faces independentemente dos grupos (arredonda arestas nítidas); recalcular as normais com `RecalculateNormals` do Unity (divide em toda costura de uv, que é o bug de iluminação do importador antigo). **A redação da aceitação do FR-4 na spec deve ser alinhada a isto (responsável)** |
+| D4 | O timing da animação em uma constante mais uma coluna por versão, verificado na torre do relógio | Fixar no código por modelo; confiar em um número de uma nota do formato sem a referência |
+| D5 | Clip + `Animator` com um controller de um estado por modelo, sem script de runtime; modo de culling `CullUpdateTransforms`; orçamento da §4.8 | Um componente de runtime próprio que amostra keyframes (precisa de um assembly de runtime e quebra o importador apenas de editor); um componente `Animation` legado (caminho obsoleto, menos controle de culling); gravar a animação em vertex shaders (a animação rígida de nós não precisa; sistema extra grande). **Se o orçamento não for atingido:** desabilitar o `Animator` por instância quando fora da tela, depois um amostrador de runtime em um assembly de runtime separado decidido em um novo plano |
+| D6 | Uma malha por nó, os nós permanecem separados (não objetivo da spec), com o offset próprio do nó embutido em seus vértices | Mesclar nós estáticos (não objetivo); embutir a cadeia inteira nos vértices (quebra a animação) |
+| D7 | As faces de dois lados vão para submalhas separadas com um material de dois lados | Duplicar os triângulos com winding invertido (dobra os dados de índices, quebra as normais smooth); tornar modelos inteiros de dois lados (paredes transparentes e z-fighting) |
+| D8 | Os assets de malha e animação são arquivos separados por nó e por modelo | Sub-assets do prefab (somente leitura no editor, o FR-10 da spec proíbe) |
+| D9 | (T0.2, T0.3, 2026-11-17) Os grupos de arquivo da matriz de offset são colunas; o leitor define a codificação de exibição do GRF como coreana durante a leitura; a tabela de regras tem uma linha verificada apenas para 1.4, e 1.5 e 2.x continuam `UnsupportedRsmVersion` até que um arquivo dessa versão seja verificado | Ler a matriz como linhas (rotaciona 139 de 140 modelos de forma errada); corrigir a posteriori nomes de textura corrompidos (com perdas); uma "linha padrão conservadora" adivinhada para outras versões 1.x (primeiro rascunho da §4.4: nada nos dados de trabalho pode verificá-la) |
+| D10 | (T0.4, 2026-11-17) Tempos de chave 1.x em milissegundos; loop por nó no tempo da última chave do nó, um clip e uma layer de animator por duração de loop distinta; mistura linear de quaternions escrita chave por chave (a amostragem de curva própria do Unity), sem subdivisão de slerp e sem inversões de sinal | Um clip de `AnimationLength` para o modelo inteiro (período errado para os nós de 19,36 s de `라헬/분수`); um clip do mínimo múltiplo comum das durações de loop (25,8 min para `라헬/분수`); subdivisão de slerp (primeiro rascunho da §4.8: a referência não faz slerp, então mudaria o movimento); inverter os sinais das chaves para o caminho curto (muda as oscilações de 174° de `라헬/분수`) |
+| D11 | (T4.4, 2026-11-18) O sombreamento flat define o grupo de normal de um canto pela normal da face (arredondada a 1e-4), não pelo índice da face: faces coplanares compartilham seus cantos, toda aresta entre faces de normais diferentes continua dura. Os modelos de referência flat caem abaixo de três vértices por face como o FR-4 pede | Índice da face (primeiro rascunho da §4.6): os modelos flat `넝쿨01`, `동굴입구`, `iz_bridge01` mantinham exatamente três vértices por face, duplicando cantos cuja posição, uv e normal são todas iguais |
+| D12 | (T7.1, T7.2, 2026-11-18; regra do responsável: qualquer coisa acima de um `.tga`) O nome de textura de um modelo é resolvido antes de ser requisitado: um `.tga` com um `.bmp`, senão um `.png`, de mesmo nome ao lado usa esse arquivo; um `.png` com um `.bmp` usa o `.bmp` (PLAN-0002 D19). A chave do material e a dependência do ledger nomeiam o arquivo realmente usado | Requisitar o nome como escrito: o pipeline de texturas redireciona para o `.bmp`, mas a chave do material manteve o `.tga` (duas chaves eram donas de um arquivo de material) e o ledger registrou o `.tga` com um hash vazio, então `izlude/iz_enchant` era reconstruído a cada execução |
 
-Items for the owner's approval: D3's spec wording, and the animation budget of §4.8 (D5).
+Itens para a aprovação do responsável: a redação da spec em D3, e o orçamento de animação da §4.8 (D5).
 
-## 9. Risks
+## 9. Riscos
 
-| Risk | Mitigation |
+| Risco | Mitigação |
 |---|---|
-| GRF's member semantics differ from the file fields in ways the names do not reveal | T0.2 maps and checks every member against raw values of the reported models before any rule depends on it; derived members are never used |
-| R1 is the commonly implemented rule but not documented authoritatively; some version or arrangement differs | T0.3 compares every reference model with the reference viewer before implementation; the rules table isolates version differences; the control group guards against fixing one case and breaking another |
-| The data has only version 1.4 and no mirrored scale (`reference-models.md` §5) | Unsupported versions warn once and produce no output; synthetic tests cover mirrored scale and the offset-matrix mirror; a scan of the full extracted data for other versions is part of T0.3 when it is available |
-| Smoothing groups may be a bit mask in some versions | One-line `SameGroup` switch, covered by tests (§4.6) |
-| Keyframe unit and loop behavior are assumptions | T0.4 verifies on the clock tower and the stress model `라헬/분수`; one constant to change |
-| 200 animated instances exceed the budget | D5 fallback chain; measurement is a task, not a hope |
-| Prefab serialization is not byte-identical on a forced re-save (object IDs inside the prefab) | The determinism test compares meshes, materials, clips and controllers byte-for-byte and the prefab by structure; if the prefab differs textually the plan records it and SPEC-0002 FR-16 is read as applying to the data files only (owner) |
-| A very large model exceeds 16-bit indices | 32-bit indices are chosen per node (§4.6) |
-| Korean names in mesh file names | Node names are made file-safe (invalid characters replaced, Korean kept); tests use a Korean-named node |
+| A semântica dos membros do GRF difere dos campos do arquivo de maneiras que os nomes não revelam | A T0.2 mapeia e verifica todo membro contra valores brutos dos modelos reportados antes que qualquer regra dependa dele; os membros derivados nunca são usados |
+| R1 é a regra comumente implementada mas não documentada de forma autoritativa; alguma versão ou arranjo difere | A T0.3 compara todo modelo de referência com o visualizador de referência antes da implementação; a tabela de regras isola as diferenças de versão; o grupo de controle protege contra consertar um caso e quebrar outro |
+| Os dados têm apenas a versão 1.4 e nenhuma escala espelhada (`reference-models.md` §5) | Versões não suportadas avisam uma vez e não produzem saída; testes sintéticos cobrem escala espelhada e o espelhamento da matriz de offset; uma varredura dos dados completos extraídos em busca de outras versões faz parte da T0.3 quando disponível |
+| Os smoothing groups podem ser uma máscara de bits em algumas versões | Troca de uma linha em `SameGroup`, coberta por testes (§4.6) |
+| A unidade de keyframe e o comportamento de loop são premissas | A T0.4 verifica na torre do relógio e no modelo de estresse `라헬/분수`; uma constante para mudar |
+| 200 instâncias animadas excedem o orçamento | Cadeia de contingência da D5; a medição é uma tarefa, não uma esperança |
+| A serialização do prefab não é idêntica byte a byte em um novo salvamento forçado (IDs de objeto dentro do prefab) | O teste de determinismo compara malhas, materiais, clips e controllers byte a byte e o prefab por estrutura; se o prefab diferir textualmente o plano o registra e o FR-16 da SPEC-0002 é lido como aplicável apenas aos arquivos de dados (responsável) |
+| Um modelo muito grande excede índices de 16 bits | Índices de 32 bits são escolhidos por nó (§4.6) |
+| Nomes coreanos em nomes de arquivos de malha | Os nomes de nós são tornados seguros para arquivo (caracteres inválidos substituídos, coreano mantido); os testes usam um nó com nome coreano |
 
-## 10. Traceability
+## 10. Rastreabilidade
 
-| FR | Plan sections | Evidence (TASKS-0003 T8.5, 2026-11-18) |
+| FR | Seções do plano | Evidência (TASKS-0003 T8.5, 2026-11-18) |
 |---|---|---|
-| FR-1 | 3, 4.2, 4.7, 6 | `RsmHierarchyTests` (child before parent, names, duplicates, missing parent, cycle, several roots); `RsmWriterTests.PrefabHierarchy_EqualsTheTree_WithUniqueNames`; `RsmOutputPathsTests` |
-| FR-2 | 2, 4.1, 4.4, 4.5, 6 | `RsmPoseTests`, `RsmSpaceConversionTests` (incl. mirrored scale and offset matrix, old-formula guard); `RsmReferenceTests` part 1 and `RsmReferenceConversionTests` (recorded root transforms and bounds of the reported and control models); T0.3: R1 equals roBrowser and BrowEdit3 on all 140 models, and the owner compared the 18 captures with the reference viewer |
-| FR-3 | 4.4, 6 | Rule: bottom center of the rest-pose bounds at the origin, `RsmPoseTests.Recenter_*`, reference bounds max y = 0. **Closed (2026-11-19):** SPEC-0006's ground-contact check (TASKS-0006 T0.4, T7.1, T8.2): 29 instances of the reference maps placed on the ground sit at the distance the reference viewer shows (difference 0.000, tolerance 0.05). |
-| FR-4 | 4.6, 6 | `RsmMeshBuilderTests` (24/8 cube, seam, weld by value, 16/32-bit); `RsmReferenceTests` part 2 (every reference model below 3 vertices per face, counts = distinct (position, uv[, normal group])); D11 |
-| FR-5 | 4.6, 6 | `RsmShadingTests` (seam, angle weighting, flat, groups, none, no shade type); `RsmReferenceTests` part 2 (none, flat and smooth samples); T0.3 captures of the shade samples seen by the owner |
-| FR-6 | 4.3, 4.5, 4.6, 6 | `RsmSubmeshTests` (grouping, two-sided not duplicated, material key); `RsmSpaceConversionTests` (outward facing); `RsmWriterTests.TwoSidedFaces_UseTheTwoSidedMaterial` |
-| FR-7 | 4.3, 4.7, 6 | `RsmWriterTests` (shared materials from the pipeline, 1000 nodes one material, tga/png/bmp resolution D12) |
-| FR-8 | 4.1, 4.9, 6 | `RoRsmReaderTests` (34 reference models against a raw read, truncated and empty input); `RsmWriterTests.FailingModel_*`; T7.1/T7.2: 140 of 140 models convert, rerun all Skipped with no file changed (`reference-models.md` §8). 1.5 and 2.x: `UnsupportedRsmVersion` (D9), none in the working data |
-| FR-9 | 4.8, 5, 6 | `RsmAnimationTests`; `RsmWriterTests.AnimatedModel_*`, `TwoLoopLengths_*`; T0.4: clock tower and fountain timing, direction and loop confirmed by the owner. The 200-instance budget was not measured (T8.3 removed by the owner) |
-| FR-10 | 3, 4.7, 4.9, 6 | `RsmWriterTests.MeshAndMaterial_AreEditableWithoutTouchingTheSource`, separate mesh/material assets; `RsmIdempotencyTests` (skip, byte-identical forced rerun, GUIDs kept) |
+| FR-1 | 3, 4.2, 4.7, 6 | `RsmHierarchyTests` (filho antes do pai, nomes, duplicatas, pai ausente, ciclo, várias raízes); `RsmWriterTests.PrefabHierarchy_EqualsTheTree_WithUniqueNames`; `RsmOutputPathsTests` |
+| FR-2 | 2, 4.1, 4.4, 4.5, 6 | `RsmPoseTests`, `RsmSpaceConversionTests` (incl. escala espelhada e matriz de offset, guarda da fórmula antiga); `RsmReferenceTests` parte 1 e `RsmReferenceConversionTests` (transformações de raiz e limites registrados dos modelos reportados e de controle); T0.3: R1 é igual ao roBrowser e ao BrowEdit3 nos 140 modelos, e o responsável comparou as 18 capturas com o visualizador de referência |
+| FR-3 | 4.4, 6 | Regra: centro da base dos limites da pose de repouso na origem, `RsmPoseTests.Recenter_*`, y máx. dos limites de referência = 0. **Encerrado (2026-11-19):** verificação de contato com o chão da SPEC-0006 (TASKS-0006 T0.4, T7.1, T8.2): 29 instâncias dos mapas de referência posicionadas no chão ficam na distância que o visualizador de referência mostra (diferença 0,000, tolerância 0,05). |
+| FR-4 | 4.6, 6 | `RsmMeshBuilderTests` (cubo 24/8, costura, mesclagem por valor, 16/32 bits); `RsmReferenceTests` parte 2 (todo modelo de referência abaixo de 3 vértices por face, contagens = (posição, uv[, grupo de normal]) distintos); D11 |
+| FR-5 | 4.6, 6 | `RsmShadingTests` (costura, ponderação por ângulo, flat, grupos, nenhum, sem tipo de sombreamento); `RsmReferenceTests` parte 2 (amostras nenhum, flat e smooth); capturas da T0.3 das amostras de sombreamento vistas pelo responsável |
+| FR-6 | 4.3, 4.5, 4.6, 6 | `RsmSubmeshTests` (agrupamento, dois lados não duplicado, chave de material); `RsmSpaceConversionTests` (voltado para fora); `RsmWriterTests.TwoSidedFaces_UseTheTwoSidedMaterial` |
+| FR-7 | 4.3, 4.7, 6 | `RsmWriterTests` (materiais compartilhados do pipeline, 1000 nós um material, resolução tga/png/bmp D12) |
+| FR-8 | 4.1, 4.9, 6 | `RoRsmReaderTests` (34 modelos de referência contra uma leitura bruta, entrada truncada e vazia); `RsmWriterTests.FailingModel_*`; T7.1/T7.2: 140 de 140 modelos convertem, nova execução tudo Skipped sem arquivo alterado (`reference-models.md` §8). 1.5 e 2.x: `UnsupportedRsmVersion` (D9), nenhum nos dados de trabalho |
+| FR-9 | 4.8, 5, 6 | `RsmAnimationTests`; `RsmWriterTests.AnimatedModel_*`, `TwoLoopLengths_*`; T0.4: timing, direção e loop da torre do relógio e da fonte confirmados pelo responsável. O orçamento de 200 instâncias não foi medido (T8.3 removida pelo responsável) |
+| FR-10 | 3, 4.7, 4.9, 6 | `RsmWriterTests.MeshAndMaterial_AreEditableWithoutTouchingTheSource`, assets de malha/material separados; `RsmIdempotencyTests` (skip, nova execução forçada idêntica byte a byte, GUIDs mantidos) |

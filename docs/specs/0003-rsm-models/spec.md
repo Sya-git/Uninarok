@@ -3,62 +3,62 @@
 | | |
 |---|---|
 | **Status** | Implemented |
-| **Created** | 2026-11-16 |
-| **Owner** | _(fill in)_ |
-| **Plan** | plan.md _(written after approval)_ |
-| **Tasks** | tasks.md _(written after plan approval)_ |
+| **Criado em** | 2026-11-16 |
+| **Responsável** | _(preencher)_ |
+| **Plano** | plan.md _(escrito após a aprovação)_ |
+| **Tarefas** | tasks.md _(escrito após a aprovação do plano)_ |
 
-## 1. Why
+## 1. Por quê
 
-RSM models are the props and buildings of every map. Models must look and sit exactly as in the original client, and be efficient enough to place by the thousand.
+Os modelos RSM são os objetos e as construções de cada mapa. Os modelos devem ter a mesma aparência e ficar na mesma posição que no cliente original, e ser eficientes o bastante para serem posicionados aos milhares.
 
-## 2. Goals
+## 2. Objetivos
 
-1. Each RSM becomes a reusable model with its node structure intact.
-2. Every node ends up at the position, rotation and scale the original client shows, for all node arrangements found in the data.
-3. Meshes are compact and light correctly.
-4. Animated models animate as in the original.
+1. Cada RSM se torna um modelo reutilizável com sua estrutura de nós intacta.
+2. Cada nó termina na posição, rotação e escala que o cliente original mostra, para todos os arranjos de nós encontrados nos dados.
+3. As malhas são compactas e recebem iluminação correta.
+4. Os modelos animados são animados como no original.
 
-## 3. Non-goals
+## 3. Não objetivos
 
-- Placing models in maps (SPEC-0006).
-- Merging nodes into one mesh (nodes stay separate, decided).
-- Shadows and lightmap baking settings.
+- Posicionar modelos nos mapas (SPEC-0006).
+- Mesclar nós em uma única malha (os nós continuam separados, decidido).
+- Configurações de sombras e de bake de lightmap.
 
-## 4. Requirements
+## 4. Requisitos
 
-Priority: **M** = must, **S** = should.
+Prioridade: **M** = deve, **S** = deveria.
 
-| ID | Pri | Requirement | Acceptance (observable) |
+| ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | A model has one object per RSM node, with the same names and parent/child structure as the file, regardless of the order nodes appear in the file. Each node has its own mesh. | A model whose child node appears before its parent still has the correct hierarchy. Node names match the source. |
-| FR-2 | M | Every node's position, rotation and scale match the original client for all arrangements in the data: nodes with or without a parent, with or without rotation, with an offset or global transform, mirrored (negative) scale, and animated nodes (shown in their rest pose). | A reference set of models covering each arrangement matches the reference viewer in screenshots from front, side and top. Zero models in the reference set are offset, rotated or mirrored. |
-| FR-3 | M | The model's origin is the point the original client uses when placing it on a map, so a model placed at its map coordinates stands where the original puts it. | A reference building placed at its map coordinates touches the ground as in the reference client (checked in SPEC-0006). |
-| FR-4 | M | Vertices that share position and texture coordinate are stored once. A vertex is duplicated only where position or texture coordinate differs. | For a box-like and a curved reference model the vertex count equals the number of distinct (position, texture coordinate) pairs, and the model looks identical to the non-merged version. |
-| FR-5 | M | Lighting follows the shading information in the file: where it defines smoothing groups or a shading type (none, flat, smooth), those are used; where it defines none, shading is smooth as in the original client. Normals are shared between faces that meet at a position within a smoothing group, including across texture seams. | A lit curved model (for example a barrel or tree trunk) shows no facets or lighting seams along texture borders. A model whose file marks flat shading, or whose faces are in different smoothing groups, keeps crisp edges. A model from a version without shading data matches the reference client. |
-| FR-6 | M | Faces are grouped by texture. Faces flagged two-sided are visible from both sides; other faces from the front only. Triangle facing is correct (no inside-out surfaces). | A two-sided leaf plane is visible from both sides. A closed building shows no see-through walls from outside. |
-| FR-7 | M | Textures and materials come from the shared pipeline of SPEC-0002 (lit, cutout where the texture uses the transparency color). | Models sharing a texture share a material. |
-| FR-8 | M | Every RSM version present in the data imports. A version that cannot be read gives one warning naming the file, and no partial output. | A batch over the full model folder converts all files or lists each unsupported one once. |
-| FR-9 | M | Animated nodes (position, rotation, scale over time, whichever the version defines) animate as in the original: same motion, speed, direction and loop. Many animated instances in one map stay cheap. | The clock tower reference model (see `reference-models.md`) moves at the original speed and direction. A map with 200 animated instances adds no per-frame memory garbage and keeps its frame rate within the agreed budget. |
-| FR-10 | M | Meshes and materials of a model are separate editable assets (SPEC-0002 FR-4). | A mesh can be assigned to a collider and a material can be changed without touching the source. |
+| FR-1 | M | Um modelo tem um objeto por nó RSM, com os mesmos nomes e a mesma estrutura pai/filho do arquivo, independentemente da ordem em que os nós aparecem no arquivo. Cada nó tem sua própria malha. | Um modelo cujo nó filho aparece antes do pai ainda tem a hierarquia correta. Os nomes dos nós correspondem à origem. |
+| FR-2 | M | A posição, a rotação e a escala de cada nó correspondem ao cliente original para todos os arranjos presentes nos dados: nós com ou sem pai, com ou sem rotação, com deslocamento (offset) ou transformação global, escala espelhada (negativa) e nós animados (mostrados na pose de repouso). | Um conjunto de referência de modelos que cobre cada arranjo corresponde ao visualizador de referência em capturas de tela de frente, de lado e de cima. Zero modelos do conjunto de referência estão deslocados, rotacionados ou espelhados. |
+| FR-3 | M | A origem do modelo é o ponto que o cliente original usa ao posicioná-lo em um mapa, de modo que um modelo posicionado em suas coordenadas de mapa fica onde o original o coloca. | Uma construção de referência posicionada em suas coordenadas de mapa toca o chão como no cliente de referência (verificado na SPEC-0006). |
+| FR-4 | M | Vértices que compartilham posição e coordenada de textura são armazenados uma única vez. Um vértice é duplicado apenas onde a posição ou a coordenada de textura difere. | Para um modelo de referência em forma de caixa e um curvo, a contagem de vértices é igual ao número de pares distintos (posição, coordenada de textura), e o modelo tem aparência idêntica à da versão não mesclada. |
+| FR-5 | M | A iluminação segue as informações de sombreamento do arquivo: onde ele define grupos de suavização (smoothing groups) ou um tipo de sombreamento (nenhum, flat, smooth), estes são usados; onde não define nenhum, o sombreamento é suave (smooth) como no cliente original. As normais são compartilhadas entre faces que se encontram em uma posição dentro de um grupo de suavização, inclusive através de costuras de textura. | Um modelo curvo iluminado (por exemplo um barril ou um tronco de árvore) não mostra facetas nem costuras de iluminação ao longo das bordas de textura. Um modelo cujo arquivo marca sombreamento flat, ou cujas faces estão em grupos de suavização diferentes, mantém arestas nítidas. Um modelo de uma versão sem dados de sombreamento corresponde ao cliente de referência. |
+| FR-6 | M | As faces são agrupadas por textura. As faces marcadas como de dois lados (two-sided) são visíveis dos dois lados; as demais, apenas pela frente. A orientação dos triângulos está correta (sem superfícies invertidas). | Um plano de folha de dois lados é visível dos dois lados. Uma construção fechada não mostra paredes transparentes vista de fora. |
+| FR-7 | M | Texturas e materiais vêm do pipeline compartilhado da SPEC-0002 (lit, cutout quando a textura usa a cor de transparência). | Modelos que compartilham uma textura compartilham um material. |
+| FR-8 | M | Toda versão de RSM presente nos dados é importada. Uma versão que não pode ser lida gera um único aviso com o nome do arquivo, e nenhuma saída parcial. | Um lote sobre a pasta completa de modelos converte todos os arquivos ou lista cada não suportado uma única vez. |
+| FR-9 | M | Os nós animados (posição, rotação, escala ao longo do tempo, o que a versão definir) são animados como no original: mesmo movimento, velocidade, direção e loop. Muitas instâncias animadas em um mapa continuam baratas. | O modelo de referência da torre do relógio (ver `reference-models.md`) se move na velocidade e direção originais. Um mapa com 200 instâncias animadas não adiciona lixo de memória por quadro e mantém a taxa de quadros dentro do orçamento acordado. |
+| FR-10 | M | As malhas e os materiais de um modelo são assets separados e editáveis (SPEC-0002 FR-4). | Uma malha pode ser atribuída a um collider e um material pode ser alterado sem tocar na origem. |
 
-## 5. Success criteria
+## 5. Critérios de sucesso
 
-- The reference model set matches the reference viewer with no wrong offset, rotation or mirroring.
-- Vertex counts drop compared with the current importer on the same models, with identical appearance.
-- The full model folder converts in one batch.
+- O conjunto de modelos de referência corresponde ao visualizador de referência, sem deslocamento, rotação ou espelhamento errados.
+- As contagens de vértices diminuem em comparação com o importador atual nos mesmos modelos, com aparência idêntica.
+- A pasta completa de modelos é convertida em um único lote.
 
-## 6. Assumptions and constraints
+## 6. Premissas e restrições
 
-- A reference viewer (the original client or a trusted viewer) is available for comparison.
-- Other RSM versions and mirrored (negative) scale models are assumed to exist in the full game data, although the reference data has none (decided).
-- Transform meaning can differ between RSM versions. The set of rules per version is established from the reference implementation and recorded in the plan.
-- Animation is delivered as animation clips (decided). How the clips are played, and how many animated instances stay cheap, is decided in the plan against FR-9.
-- The reference models and maps are listed in `reference-models.md` next to this spec. It is normative for the acceptance checks of FR-2, FR-3, FR-5 and FR-9.
-- RSM files can carry shading data: per-face smoothing groups and, in later versions, a per-model shading type (none, flat, smooth). Which versions carry which is recorded in the plan from the format reference ([RagnarokFileFormats RSM](https://github.com/rdw-archive/RagnarokFileFormats/blob/master/RSM.MD)) and the data set. Older versions have no such data and are shaded smooth by the original client.
+- Um visualizador de referência (o cliente original ou um visualizador confiável) está disponível para comparação.
+- Presume-se que outras versões de RSM e modelos com escala espelhada (negativa) existam nos dados completos do jogo, embora os dados de referência não tenham nenhum (decidido).
+- O significado da transformação pode diferir entre versões de RSM. O conjunto de regras por versão é estabelecido a partir da implementação de referência e registrado no plano.
+- A animação é entregue como animation clips (decidido). Como os clips são reproduzidos, e como muitas instâncias animadas continuam baratas, é decidido no plano em relação ao FR-9.
+- Os modelos e mapas de referência estão listados em `reference-models.md`, ao lado desta spec. Ele é normativo para as verificações de aceitação de FR-2, FR-3, FR-5 e FR-9.
+- Os arquivos RSM podem carregar dados de sombreamento: grupos de suavização por face e, nas versões posteriores, um tipo de sombreamento por modelo (nenhum, flat, smooth). Quais versões carregam quais é registrado no plano a partir da referência do formato ([RagnarokFileFormats RSM](https://github.com/rdw-archive/RagnarokFileFormats/blob/master/RSM.MD)) e do conjunto de dados. As versões mais antigas não têm esses dados e são sombreadas de forma suave (smooth) pelo cliente original.
 
-## 7. Open questions
+## 7. Perguntas em aberto
 
-| # | Question | Blocks |
+| # | Pergunta | Bloqueia |
 |---|---|---|
-| OQ-1 | None open. Other RSM versions and mirrored-scale models are assumed to exist in the full data (decided); the plan must handle them and may search the full data. |  |
+| OQ-1 | Nenhuma em aberto. Presume-se que outras versões de RSM e modelos de escala espelhada existam nos dados completos (decidido); o plano deve tratá-los e pode pesquisar nos dados completos. |  |
