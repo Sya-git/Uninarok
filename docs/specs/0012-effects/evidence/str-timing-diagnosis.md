@@ -1,37 +1,37 @@
-# STR timing diagnosis: hasty_fire_in_the_hole_7x7.str (owner bug, T8 preview)
+# Diagnóstico de timing de STR: hasty_fire_in_the_hole_7x7.str (bug do owner, preview T8)
 
-Owner report: (A) our playback is almost 2x faster than GRF Editor, (B) we show 69 frames where GRF shows 70.
+Relato do owner: (A) nossa reprodução é quase 2x mais rápida que o GRF Editor, (B) mostramos 69 frames onde o GRF mostra 70.
 
-## Measurements
+## Medições
 
-Source: the owner's recording (10.118 s, 1904x928), played in the built-in browser; GRF Editor's "Str preview" pane, looping. Brightness of the preview pane sampled per video frame to find the cycle starts; the "Frame: n / N" counter read at two moments.
+Fonte: a gravação do owner (10,118 s, 1904x928), reproduzida no navegador embutido; painel "Str preview" do GRF Editor, em loop. O brilho do painel de preview foi amostrado por frame de vídeo para achar os inícios de ciclo; o contador "Frame: n / N" foi lido em dois momentos.
 
-| Quantity | GRF Editor (video) | Ours (imported EffectAsset, plan 4.2) |
+| Grandeza | GRF Editor (vídeo) | Nosso (EffectAsset importado, plano 4.2) |
 |---|---|---|
-| Header fps / frame count (asset) | n/a | 60 / 70 (17 layers) |
-| Counter text | "Frame: n / 70", 0-based, last shown 69 (read at +1.50 s of the cycle: 69) | preview label "frame n/69" (denominator = last index of a loop, EffectPreviewMath.LastFrame) |
-| Cycle starts in video | 5.184 s, 6.684 s, 8.185 s | n/a |
-| One cycle | 1.500 s (two consecutive cycles identical to 1 ms) | 70 / 60 = 1.1667 s (Length = EffectSampler.Length) |
-| Rate | 70 frames / 1.5 s = 46.7 frames per second | 60 frames per second (frame = Age x fps, StrPart.Tick) |
-| Counter at +0.75 s into a cycle | 36 | 45 |
-| First visible peak (brightness) | +0.12 s | +0.09 s (same keyframe, 5.6 frames at 60 fps) |
+| fps do header / contagem de frames (asset) | n/a | 60 / 70 (17 camadas) |
+| Texto do contador | "Frame: n / 70", base 0, último mostrado 69 (lido em +1,50 s do ciclo: 69) | rótulo do preview "frame n/69" (denominador = último índice de um loop, EffectPreviewMath.LastFrame) |
+| Inícios de ciclo no vídeo | 5,184 s, 6,684 s, 8,185 s | n/a |
+| Um ciclo | 1,500 s (dois ciclos consecutivos idênticos a 1 ms) | 70 / 60 = 1,1667 s (Length = EffectSampler.Length) |
+| Taxa | 70 frames / 1,5 s = 46,7 frames por segundo | 60 frames por segundo (frame = Age x fps, StrPart.Tick) |
+| Contador em +0,75 s dentro de um ciclo | 36 | 45 |
+| Primeiro pico visível (brilho) | +0,12 s | +0,09 s (mesmo keyframe, 5,6 frames a 60 fps) |
 
-Ratio GRF cycle / ours = 1.29, not 2.
+Razão ciclo GRF / nosso = 1,29, não 2.
 
-## Findings
+## Achados
 
-- (A) The "fps / 2" hypothesis is rejected: it would give 70 / 30 = 2.33 s per cycle; the video shows 1.5 s. GRF's rate (46.7 per second, about 21.4 ms per frame) is not a simple function of the header fps 60 (no factor of 2 or 1). It looks like GRF Editor's own preview timer (a nominal 20 ms tick plus overhead), but the video cannot prove that; one file only was recorded. Our 1.167 s is exactly the plan rule (FrameCount / Fps, D29) and we are 1.29x faster than GRF, which may feel like "almost 2x".
-- (B) The frame index range is the same: both show 0..69 in a loop. GRF prints the denominator as the header frame count (70), we print the last index (69, loop) as the denominator. It is a label difference; no frame is dropped (our asset has FrameCount 70, Length 70/60 s).
-- The real client's rate is unknown here (no client evidence read); GRF Editor's timer is not evidence of the client's rate.
+- (A) A hipótese "fps / 2" é rejeitada: daria 70 / 30 = 2,33 s por ciclo; o vídeo mostra 1,5 s. A taxa do GRF (46,7 por segundo, cerca de 21,4 ms por frame) não é uma função simples do fps 60 do header (nem fator 2 nem 1). Parece ser o timer de preview do próprio GRF Editor (um tick nominal de 20 ms mais overhead), mas o vídeo não consegue provar isso; só um arquivo foi gravado. Nossos 1,167 s são exatamente a regra do plano (FrameCount / Fps, D29) e somos 1,29x mais rápidos que o GRF, o que pode dar a sensação de "quase 2x".
+- (B) A faixa de índices de frame é a mesma: ambos mostram 0..69 em loop. O GRF imprime o denominador como a contagem de frames do header (70), nós imprimimos o último índice (69, loop) como denominador. É uma diferença de rótulo; nenhum frame é descartado (nosso asset tem FrameCount 70, Length 70/60 s).
+- A taxa do cliente real é desconhecida aqui (nenhuma evidência do cliente foi lida); o timer do GRF Editor não é evidência da taxa do cliente.
 
-## Decision needed (no code changed)
+## Decisão necessária (nenhum código alterado)
 
-Changing the playback rate would change plan 4.2 / D29 (length = FrameCount / Fps) and the meaning of "frame rate" in FR-3 / FR-4, so it is left to the owner. Options:
+Mudar a taxa de reprodução mudaria o plano 4.2 / D29 (duração = FrameCount / Fps) e o significado de "taxa de frames" em FR-3 / FR-4, então fica para o owner. Opções:
 
-1. Keep header fps (current). Matches the file's own data; 1.29x faster than GRF Editor's preview.
-2. Add an EffectSettings STR speed factor (for example 46.7 / 60 = 0.78) to match GRF Editor's look. A constant taken from a preview timer, not from the file; not recommended unless the client rate is shown to match.
-3. Label only: show "n / FrameCount" like GRF (a loop's denominator 70 instead of 69), no timing change.
+1. Manter o fps do header (atual). Corresponde aos dados do próprio arquivo; 1,29x mais rápido que o preview do GRF Editor.
+2. Adicionar um fator de velocidade de STR em EffectSettings (por exemplo 46,7 / 60 = 0,78) para igualar a aparência do GRF Editor. Uma constante tirada de um timer de preview, não do arquivo; não recomendado a menos que se mostre que a taxa do cliente coincide.
+3. Apenas rótulo: mostrar "n / FrameCount" como o GRF (denominador de um loop 70 em vez de 69), sem mudança de timing.
 
-## Measurement in the real window (T8.7)
+## Medição na janela real (T8.7)
 
-`RoEffectPreviewWindow` open and focused, `hasty_fire_in_the_hole_7x7.str` looped at speed 1, `Age` sampled at every `EditorApplication.update` for 4.0 s of wall time (about 67 updates per second): the loop wrapped at wall 1.150 s, 2.321 s, 3.491 s, so one cycle is 1.170 s of wall time for 1.1667 s of model time. Rate 1.00 model second per wall second (60 frames per wall second). No double tick or doubled speed: the window ticks once per `OnUpdate`. The "almost 2x" is the GRF Editor preview being slower (1.5 s per cycle), not our window being fast. Timing code unchanged. The scrubber label now reads `frame n / FrameCount` (option 3 above).
+`RoEffectPreviewWindow` aberta e com foco, `hasty_fire_in_the_hole_7x7.str` em loop a velocidade 1, `Age` amostrado a cada `EditorApplication.update` por 4,0 s de tempo real (cerca de 67 updates por segundo): o loop fechou em 1,150 s, 2,321 s, 3,491 s de tempo real, então um ciclo é 1,170 s de tempo real para 1,1667 s de tempo do modelo. Taxa de 1,00 segundo de modelo por segundo real (60 frames por segundo real). Sem tick duplo nem velocidade dobrada: a janela dá tick uma vez por `OnUpdate`. O "quase 2x" é o preview do GRF Editor ser mais lento (1,5 s por ciclo), não a nossa janela ser rápida. Código de timing inalterado. O rótulo do scrubber agora diz `frame n / FrameCount` (opção 3 acima).

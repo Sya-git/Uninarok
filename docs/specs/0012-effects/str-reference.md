@@ -1,181 +1,181 @@
-# STR facts (as read through GRF)
+# Fatos de STR (como lidos pelo GRF)
 
 | | |
 |---|---|
-| **Belongs to** | [SPEC-0012](spec.md) (reference material, normative for its topic: STR format, GRF mapping, sampling semantics; plan [PLAN-0012](plan.md) §4.1, §4.2) |
-| **Status** | T0.1 survey of 2026-11-24. Sections still to be written by later tasks: colour key (T0.2b), scale and pivot, authored-entry rules |
-| **Data set** | `Uninarok-client/Assets/Editor/GRF Resources~/data`: every file whose name ends in `.str` (2,995: 2,994 under `texture/effect/`, 1 under `sprite/이팩트/`) |
-| **Method** | Every file read twice: through `GRF.dll` (`GRF.FileFormats.StrFormat.Str`, in a scratch PowerShell tool) and by an independent byte reader (Python `struct`, layout of §2), compared field by field. GRF's interpolation API called on every integer frame of the 10 reference files and compared with the plan §4.2 rule. Raw output: [evidence/str-survey.txt](evidence/str-survey.txt). The scratch tools are not committed. |
+| **Belongs to** | [SPEC-0012](spec.md) (material de referência, normativo para o seu tópico: formato STR, mapeamento do GRF, semântica de amostragem; plano [PLAN-0012](plan.md) §4.1, §4.2) |
+| **Status** | Levantamento T0.1 de 2026-11-24. Seções ainda a serem escritas por tarefas posteriores: colour key (T0.2b), escala e pivô, regras de entradas autoradas |
+| **Data set** | `Uninarok-client/Assets/Editor/GRF Resources~/data`: todo arquivo cujo nome termina em `.str` (2.995: 2.994 sob `texture/effect/`, 1 sob `sprite/이팩트/`) |
+| **Method** | Todo arquivo lido duas vezes: pelo `GRF.dll` (`GRF.FileFormats.StrFormat.Str`, em uma ferramenta PowerShell descartável) e por um leitor de bytes independente (Python `struct`, layout do §2), comparados campo a campo. A API de interpolação do GRF chamada em cada frame inteiro dos 10 arquivos de referência e comparada com a regra do plano §4.2. Saída bruta: [evidence/str-survey.txt](evidence/str-survey.txt). As ferramentas descartáveis não são commitadas. |
 
-Status of each claim: **Confirmed** (checked on every file of the data set), **Candidate** (consistent with the data or a second source, not yet confirmed visually by the owner), **Lead** (roBrowserLegacy only, plan §1).
+Status de cada afirmação: **Confirmed** (verificada em todo arquivo do data set), **Candidate** (consistente com os dados ou uma segunda fonte, ainda não confirmada visualmente pelo owner), **Lead** (apenas roBrowserLegacy, plano §1).
 
-## 1. Summary
+## 1. Resumo
 
-- One version in the data: `0x94`, all 2,995 files. Frame rate 60 in every file.
-- GRF reads every file. It agrees with the byte read on every field of every key, except three things the adapter must handle (§3): the angle comes in degrees, a `+inf` delay comes as 0, and texture names need the Korean encoding.
-- No file has texture coordinates other than the full rectangle (R5: 0 of 2,995 files).
-- GRF's interpolation API does **not** apply the file's per-frame delta keys, so it cannot be the offline oracle. The differences were decided by the owner in §8 (O1 to O5).
-- The data confirms the lead's meaning of delta keys: for each of the 49,383 delta keys, base + delta × (next base frame − base frame) gives the next base key's position, corners, angle, colour and uv.
+- Uma versão nos dados: `0x94`, todos os 2.995 arquivos. Taxa de frames 60 em todo arquivo.
+- O GRF lê todo arquivo. Concorda com a leitura de bytes em todo campo de toda key, exceto três coisas que o adaptador precisa tratar (§3): o ângulo vem em graus, um delay `+inf` vem como 0, e os nomes de textura precisam da codificação coreana.
+- Nenhum arquivo tem coordenadas de textura diferentes do retângulo completo (R5: 0 de 2.995 arquivos).
+- A API de interpolação do GRF **não** aplica as delta keys por frame do arquivo, então não pode ser o oráculo offline. As diferenças foram decididas pelo owner no §8 (O1 a O5).
+- Os dados confirmam o significado de delta keys da pista: para cada uma das 49.383 delta keys, base + delta × (próximo frame base − frame base) dá a posição, os cantos, o ângulo, a cor e o uv da próxima key base.
 
-## 2. File layout (version 0x94) — Confirmed
+## 2. Layout do arquivo (versão 0x94) — Confirmed
 
-Little-endian. The byte reader consumes every file exactly to its end (no trailing bytes in any file).
+Little-endian. O leitor de bytes consome todo arquivo exatamente até o fim (nenhum arquivo tem bytes sobrando).
 
 | Offset | Size | Field |
 |---|---|---|
 | 0 | 4 | magic `STRM` |
-| 4 | 4 | version, uint32 (`0x94`) |
-| 8 | 4 | frame rate, uint32 |
-| 12 | 4 | frame count ("max key"), uint32 |
-| 16 | 4 | layer count, uint32 |
-| 20 | 16 | reserved |
-| 36 | … | layers, in file order |
+| 4 | 4 | versão, uint32 (`0x94`) |
+| 8 | 4 | taxa de frames, uint32 |
+| 12 | 4 | contagem de frames ("max key"), uint32 |
+| 16 | 4 | contagem de camadas, uint32 |
+| 20 | 16 | reservado |
+| 36 | … | camadas, na ordem do arquivo |
 
-Layer: texture count (int32), then that many 128-byte name slots (NUL-terminated, CP949), then key count (int32), then that many 124-byte keys.
+Camada: contagem de texturas (int32), depois essa quantidade de slots de nome de 128 bytes (terminados em NUL, CP949), depois a contagem de keys (int32), depois essa quantidade de keys de 124 bytes.
 
-Key (124 bytes): frame int32, type uint32, position 2 × float, uv 8 × float, corners 8 × float (four x, then four y), aniframe float, anitype uint32, delay float, angle float, colour 4 × float, source blend uint32, destination blend uint32, mtpreset uint32.
+Key (124 bytes): frame int32, tipo uint32, posição 2 × float, uv 8 × float, cantos 8 × float (quatro x, depois quatro y), aniframe float, anitype uint32, delay float, ângulo float, cor 4 × float, blend de origem uint32, blend de destino uint32, mtpreset uint32.
 
-## 3. GRF mapping (plan §4.1 `RoStr`, `RoStrKey`) — Confirmed
+## 3. Mapeamento do GRF (plano §4.1 `RoStr`, `RoStrKey`) — Confirmed
 
-GRF types: `Str` (constructor `Str(MultiType)`, as `RoSprReader` builds it from the bytes), `StrHeader`, `StrLayer`, `StrKeyFrame`. "Equal" means equal to the byte read on all 2,995 files.
+Tipos do GRF: `Str` (construtor `Str(MultiType)`, como o `RoSprReader` o monta a partir dos bytes), `StrHeader`, `StrLayer`, `StrKeyFrame`. "Igual" significa igual à leitura de bytes nos 2.995 arquivos.
 
 | Plan field | GRF member | Notes |
 |---|---|---|
-| `RoStr.Version` | GRF `StrHeader` built alone from the bytes (`new StrHeader(new ByteReader(bytes, 0), new Str())`, plan D24): `MajorVersion \| MinorVersion << 8` | GRF gives 148, minor 0, for `0x94` (`HexVersionFormat` `0x9400`); `StrHeader` alone parses only the header and throws `GrfException` on a wrong magic. **GRF's `Str` accepts any version** and reads it with the 0x94 layout without an error (versions 0x95, 0x93 and 0x01 all read "OK"), so `RoStrReader` checks the header's version against `0x94` before `new Str(bytes)` reads the body. The reader never reads the bytes itself |
-| `RoStr.Fps` | `Str.Fps` (int) | equal; 60 in every file |
-| `RoStr.FrameCount` | `Str.MaxKeyFrame` (int) | equal. GRF's `Str.KeyFrameCount` is `MaxKeyFrame + 1` (see §8 O2); not used |
-| `RoStr.Layers` | `Str.Layers` (`List<StrLayer>`), file order | equal count and order |
-| `RoStrLayer.TextureNames` | `StrLayer.TextureNames` (`List<string>`) | decoded with `Utilities.Services.EncodingService.DisplayEncoding`, which is Windows-1252 by default: `번개1.bmp` comes as `¹ø°³1.bmp`. Set `DisplayEncoding = EncodingService.Korean` (code page 949) around the read and restore it after, as `RoActReader` and `RoGndReader` do; then equal. Only 3 of 58,410 names are not ASCII (`texture/effect/ado.str`) |
-| `RoStrLayer.Keys` | `StrLayer.KeyFrames` (`List<StrKeyFrame>`) | equal count and order; keys are sorted by frame in every layer of the data |
-| `RoStrKey.Frame` | `StrKeyFrame.FrameIndex` (int) | equal |
-| `RoStrKey.Type` | `StrKeyFrame.Type` (int) | equal; only 0 (base) and 1 (delta) occur |
-| `RoStrKey.Position` | `StrKeyFrame.Offset` (`TkVector2`: `X`, `Y`) | equal; pixels, y down |
-| `RoStrKey.Uv0..Uv3` | `StrKeyFrame.UVs` (`float[8]`) | equal. Stored raw as `Uv0 = (UVs[0], UVs[1])`, `Uv1 = (UVs[2], UVs[3])`, `Uv2 = (UVs[4], UVs[5])`, `Uv3 = (UVs[6], UVs[7])`. These are **not four corner uvs**: GRF reads them as two points (`InterpolatedKeyFrame.GetUVVector(UvPointId)` returns `(UVs[0], UVs[1])` for `TopLeft` and `(UVs[2], UVs[3])` for the value GRF names `TopRight`, which holds (1, 1)); `UVs[4..7]` equal `UVs[0..3]` in every key of the data and GRF has no accessor for them. Every base key holds (0, 0, 1, 1, 0, 0, 1, 1), every delta key 0 (§5). Corner uvs: §6 |
-| `RoStrKey.Xy0..Xy3` | `StrKeyFrame.Positions` (`float[8]`) | equal; corner i = `(Positions[i], Positions[4 + i])`, i = 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left (GRF `PointId`, `GetXYVector`), pixels relative to `Position`, y down. Example `firewall.str`: x (−32, 32, 32, −32), y (−32, −32, 32, 32) |
-| `RoStrKey.AniFrame` | `StrKeyFrame.TextureIndex` (float) | equal |
-| `RoStrKey.AniType` | `StrKeyFrame.AnimationType` (enum `AnimationType`: 0 `Stop`, 1 `Interpolation`, 2 `Once`, 3 `Loop`, 4 `ReverseLoop`, 5 `BiLoop`), cast to int | equal; the data also holds 6, which has no GRF name (§8 O5) |
-| `RoStrKey.Delay` | `StrKeyFrame.Delay` (float) | equal, except that **GRF reads `+inf` as 0**: 8,716 delta keys in 913 files hold `+inf` in the file (their base keys hold 0). The raw `+inf` cannot be recovered without parsing bytes (§8 O4) |
-| `RoStrKey.Angle` | `StrKeyFrame.Angle` (float) | **GRF converts to degrees**: GRF value = raw × 360 / 1024 (raw 36 → 12.65625, raw 1024 → 360). To keep the plan's raw value, the adapter sets `Angle = GRF value × 1024 / 360`; largest difference from the file over all 188,736 keys: 4.9e-4 raw units. This also confirms the lead's 1024 units per turn as GRF's own reading (two sources agree; still Candidate until the owner's visual check) |
-| `RoStrKey.Color` | `StrKeyFrame.Color` (`float[4]`) | equal; raw 0..255 in base keys, signed per-frame deltas in delta keys. Order R, G, B, A (Candidate: alpha is the fourth value, the one that fades in from 0 at frame 0 in `firewall.str`) |
-| `RoStrKey.SrcBlend`, `DstBlend` | `StrKeyFrame.BlendSrc`, `BlendDst` (int) | equal; raw codes. Delta keys hold 0 / 0 |
-| `RoStrKey.MtPreset` | `StrKeyFrame.MtPresent` (int, GRF's spelling) | equal; 1 in 60 keys, 0 elsewhere |
-| — | `StrKeyFrame.IsInterpolated`, `BezierPositions`, `AngleBias`, `OffsetBias`, `ScaleBias` | GRF Editor's own editing model, not file data: false / 0 on every key after `Str(MultiType)`; not used. `Str.DetectInterpolatedFrames` is an editor heuristic and is not called |
+| `RoStr.Version` | `StrHeader` do GRF montado sozinho a partir dos bytes (`new StrHeader(new ByteReader(bytes, 0), new Str())`, plano D24): `MajorVersion \| MinorVersion << 8` | O GRF dá 148, minor 0, para `0x94` (`HexVersionFormat` `0x9400`); `StrHeader` sozinho só analisa o header e lança `GrfException` em magic errado. **O `Str` do GRF aceita qualquer versão** e a lê com o layout 0x94 sem erro (versões 0x95, 0x93 e 0x01 todas leem "OK"), então o `RoStrReader` verifica a versão do header contra `0x94` antes de `new Str(bytes)` ler o corpo. O leitor nunca lê os bytes ele mesmo |
+| `RoStr.Fps` | `Str.Fps` (int) | igual; 60 em todo arquivo |
+| `RoStr.FrameCount` | `Str.MaxKeyFrame` (int) | igual. O `Str.KeyFrameCount` do GRF é `MaxKeyFrame + 1` (ver §8 O2); não usado |
+| `RoStr.Layers` | `Str.Layers` (`List<StrLayer>`), ordem do arquivo | contagem e ordem iguais |
+| `RoStrLayer.TextureNames` | `StrLayer.TextureNames` (`List<string>`) | decodificado com `Utilities.Services.EncodingService.DisplayEncoding`, que é Windows-1252 por padrão: `번개1.bmp` vem como `¹ø°³1.bmp`. Defina `DisplayEncoding = EncodingService.Korean` (code page 949) em volta da leitura e restaure depois, como `RoActReader` e `RoGndReader` fazem; então igual. Apenas 3 de 58.410 nomes não são ASCII (`texture/effect/ado.str`) |
+| `RoStrLayer.Keys` | `StrLayer.KeyFrames` (`List<StrKeyFrame>`) | contagem e ordem iguais; as keys são ordenadas por frame em toda camada dos dados |
+| `RoStrKey.Frame` | `StrKeyFrame.FrameIndex` (int) | igual |
+| `RoStrKey.Type` | `StrKeyFrame.Type` (int) | igual; só 0 (base) e 1 (delta) ocorrem |
+| `RoStrKey.Position` | `StrKeyFrame.Offset` (`TkVector2`: `X`, `Y`) | igual; pixels, y para baixo |
+| `RoStrKey.Uv0..Uv3` | `StrKeyFrame.UVs` (`float[8]`) | igual. Armazenado cru como `Uv0 = (UVs[0], UVs[1])`, `Uv1 = (UVs[2], UVs[3])`, `Uv2 = (UVs[4], UVs[5])`, `Uv3 = (UVs[6], UVs[7])`. Estes **não são quatro uvs de canto**: o GRF os lê como dois pontos (`InterpolatedKeyFrame.GetUVVector(UvPointId)` devolve `(UVs[0], UVs[1])` para `TopLeft` e `(UVs[2], UVs[3])` para o valor que o GRF chama `TopRight`, que contém (1, 1)); `UVs[4..7]` são iguais a `UVs[0..3]` em toda key dos dados e o GRF não tem acessor para eles. Toda key base contém (0, 0, 1, 1, 0, 0, 1, 1), toda delta key 0 (§5). Uvs de canto: §6 |
+| `RoStrKey.Xy0..Xy3` | `StrKeyFrame.Positions` (`float[8]`) | igual; canto i = `(Positions[i], Positions[4 + i])`, i = 0 superior esquerdo, 1 superior direito, 2 inferior direito, 3 inferior esquerdo (GRF `PointId`, `GetXYVector`), pixels relativos a `Position`, y para baixo. Exemplo `firewall.str`: x (−32, 32, 32, −32), y (−32, −32, 32, 32) |
+| `RoStrKey.AniFrame` | `StrKeyFrame.TextureIndex` (float) | igual |
+| `RoStrKey.AniType` | `StrKeyFrame.AnimationType` (enum `AnimationType`: 0 `Stop`, 1 `Interpolation`, 2 `Once`, 3 `Loop`, 4 `ReverseLoop`, 5 `BiLoop`), convertido para int | igual; os dados também contêm 6, que não tem nome no GRF (§8 O5) |
+| `RoStrKey.Delay` | `StrKeyFrame.Delay` (float) | igual, exceto que o **GRF lê `+inf` como 0**: 8.716 delta keys em 913 arquivos contêm `+inf` no arquivo (suas keys base contêm 0). O `+inf` cru não pode ser recuperado sem analisar bytes (§8 O4) |
+| `RoStrKey.Angle` | `StrKeyFrame.Angle` (float) | o **GRF converte para graus**: valor do GRF = cru × 360 / 1024 (cru 36 → 12,65625, cru 1024 → 360). Para manter o valor cru do plano, o adaptador define `Angle = valor do GRF × 1024 / 360`; maior diferença do arquivo em todas as 188.736 keys: 4,9e-4 unidades cruas. Isso também confirma as 1024 unidades por volta da pista como a leitura do próprio GRF (duas fontes concordam; ainda Candidate até a verificação visual do owner) |
+| `RoStrKey.Color` | `StrKeyFrame.Color` (`float[4]`) | igual; cru 0..255 em keys base, deltas por frame com sinal em delta keys. Ordem R, G, B, A (Candidate: o alpha é o quarto valor, o que surge de 0 no frame 0 em `firewall.str`) |
+| `RoStrKey.SrcBlend`, `DstBlend` | `StrKeyFrame.BlendSrc`, `BlendDst` (int) | igual; códigos crus. Delta keys contêm 0 / 0 |
+| `RoStrKey.MtPreset` | `StrKeyFrame.MtPresent` (int, grafia do GRF) | igual; 1 em 60 keys, 0 nas demais |
+| — | `StrKeyFrame.IsInterpolated`, `BezierPositions`, `AngleBias`, `OffsetBias`, `ScaleBias` | Modelo de edição do próprio GRF Editor, não dados do arquivo: false / 0 em toda key após `Str(MultiType)`; não usado. `Str.DetectInterpolatedFrames` é uma heurística de editor e não é chamada |
 
-## 4. Reference files (FR-2, FR-3, FR-11) — Confirmed
+## 4. Arquivos de referência (FR-2, FR-3, FR-11) — Confirmed
 
-Read through GRF; the byte read of the headers (offsets 4, 8, 12, 16) and of every layer's key and texture counts gives the same values for each file (column "GRF = bytes"). Layer 0 is empty (no texture, no key) in all ten files.
+Lidos pelo GRF; a leitura de bytes dos headers (offsets 4, 8, 12, 16) e das contagens de keys e texturas de cada camada dá os mesmos valores para cada arquivo (coluna "GRF = bytes"). A camada 0 é vazia (sem textura, sem key) nos dez arquivos.
 
 | File | Version | Fps | Frame count | Layers | Keys per layer | Textures per layer | Distinct textures | GRF = bytes |
 |---|---|---|---|---|---|---|---|---|
-| `texture/effect/firewall.str` | 0x94 | 60 | 40 | 11 | 0 11 11 11 13 13 13 23 23 27 41 | 0 2 2 2 2 2 2 2 2 2 1 | 4 | yes |
-| `texture/effect/cross.str` | 0x94 | 60 | 121 | 11 | 0 45 45 34 34 17 17 15 15 21 5 | 0 1 1 1 1 1 1 1 1 1 1 | 2 | yes |
-| `texture/effect/angelus.str` | 0x94 | 60 | 236 | 11 | 0 30 119 119 3 3 119 119 3 27 43 | 0 31 1 1 1 1 1 1 1 1 1 | 14 | yes |
-| `texture/effect/cure.str` | 0x94 | 60 | 107 | 12 | 0 36 26 26 73 5 3 33 33 51 51 51 | 0 1 1 1 1 1 1 1 1 1 1 1 | 5 | yes |
-| `texture/effect/freeze.str` | 0x94 | 60 | 60 | 8 | 0 26 26 11 8 14 14 14 | 0 1 1 1 1 1 1 1 | 3 | yes |
-| `texture/effect/bs_refinesuccess.str` | 0x94 | 60 | 100 | 17 | 0 33 18 15 21 12 12 12 12 11 11 3 3 3 3 7 3 | 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 | 6 | yes |
-| `texture/effect/dust.str` | 0x94 | 60 | 120 | 46 | 0 11 11 11 11 5 11 5 11 5 11 5 11 5 11 5 11 5 11 5 11 11 11 5 11 11 11 11 11 11 11 11 11 11 11 11 11 5 5 5 5 5 3 7 7 7 | 0, then 1 in each of the 45 other layers | 7 | yes |
-| `texture/effect/new_splash/new_splash.str` | 0x94 | 60 | 38 | 2 | 0 3 | 0 20 | 20 | yes |
-| `texture/effect/mineffect/new_earthgrave/new_earthgrave_bottom/new_earthgrave_bottom.str` | 0x94 | 60 | 48 | 3 | 0 5 5 | 0 1 1 | 1 | yes |
-| `sprite/이팩트/jong_mini.str` | 0x94 | 60 | 100 | 6 | 0 21 5 5 38 38 | 0 31 1 1 1 1 | 10 | yes |
+| `texture/effect/firewall.str` | 0x94 | 60 | 40 | 11 | 0 11 11 11 13 13 13 23 23 27 41 | 0 2 2 2 2 2 2 2 2 2 1 | 4 | sim |
+| `texture/effect/cross.str` | 0x94 | 60 | 121 | 11 | 0 45 45 34 34 17 17 15 15 21 5 | 0 1 1 1 1 1 1 1 1 1 1 | 2 | sim |
+| `texture/effect/angelus.str` | 0x94 | 60 | 236 | 11 | 0 30 119 119 3 3 119 119 3 27 43 | 0 31 1 1 1 1 1 1 1 1 1 | 14 | sim |
+| `texture/effect/cure.str` | 0x94 | 60 | 107 | 12 | 0 36 26 26 73 5 3 33 33 51 51 51 | 0 1 1 1 1 1 1 1 1 1 1 1 | 5 | sim |
+| `texture/effect/freeze.str` | 0x94 | 60 | 60 | 8 | 0 26 26 11 8 14 14 14 | 0 1 1 1 1 1 1 1 | 3 | sim |
+| `texture/effect/bs_refinesuccess.str` | 0x94 | 60 | 100 | 17 | 0 33 18 15 21 12 12 12 12 11 11 3 3 3 3 7 3 | 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 | 6 | sim |
+| `texture/effect/dust.str` | 0x94 | 60 | 120 | 46 | 0 11 11 11 11 5 11 5 11 5 11 5 11 5 11 5 11 5 11 5 11 11 11 5 11 11 11 11 11 11 11 11 11 11 11 11 11 5 5 5 5 5 3 7 7 7 | 0, depois 1 em cada uma das outras 45 camadas | 7 | sim |
+| `texture/effect/new_splash/new_splash.str` | 0x94 | 60 | 38 | 2 | 0 3 | 0 20 | 20 | sim |
+| `texture/effect/mineffect/new_earthgrave/new_earthgrave_bottom/new_earthgrave_bottom.str` | 0x94 | 60 | 48 | 3 | 0 5 5 | 0 1 1 | 1 | sim |
+| `sprite/이팩트/jong_mini.str` | 0x94 | 60 | 100 | 6 | 0 21 5 5 38 38 | 0 31 1 1 1 1 | 10 | sim |
 
-"Keys per layer" counts base and delta keys together. "Distinct textures" counts names over all layers, case-insensitively.
+"Keys per layer" conta keys base e delta juntas. "Distinct textures" conta nomes em todas as camadas, sem distinguir maiúsculas.
 
-Coverage of the set: base-key blend pairs (5, 7) everywhere, plus (2, 1) in one layer of `angelus.str`, the only reference layer whose keys use **two blend pairs** (the FR-2 per-key blend case). Anitypes used: 0, 1 (`angelus.str`) and 3 (`firewall.str`, `new_splash.str`, `jong_mini.str`); anitypes 2 and 4 occur in no reference file, so only the synthetic `EffectSamplerTests` cover them. No reference file holds a `+inf` delay.
+Cobertura do conjunto: pares de blend de keys base (5, 7) em todo lugar, mais (2, 1) em uma camada de `angelus.str`, a única camada de referência cujas keys usam **dois pares de blend** (o caso de blend por key do FR-2). Anitypes usados: 0, 1 (`angelus.str`) e 3 (`firewall.str`, `new_splash.str`, `jong_mini.str`); anitypes 2 e 4 não ocorrem em nenhum arquivo de referência, então só o `EffectSamplerTests` sintético os cobre. Nenhum arquivo de referência contém delay `+inf`.
 
-## 5. Data set facts — Confirmed
+## 5. Fatos do data set — Confirmed
 
-Counts are over all 2,995 files (details in the evidence file).
+As contagens são sobre todos os 2.995 arquivos (detalhes no arquivo de evidência).
 
-- **Versions:** `0x94` 2,995. No bad magic, no other version.
-- **Texture coordinates (R5):** 0 files differ from the full rectangle. All 139,353 base keys hold (0, 0, 1, 1, 0, 0, 1, 1); all 49,383 delta keys hold uv deltas of 0; `UVs[4..7]` equal `UVs[0..3]` in every base key. D22 (draw with the stored uv) therefore gives the same picture as the lead's full rectangle on this data.
-- **Key structure:** 139,353 base keys (type 0), 49,383 delta keys (type 1), no other type. Every delta key comes right after a base key of the same frame; no delta key follows the last base key of its layer; no two base keys share a frame in a layer.
-- **Delta meaning:** for all 49,383 base + delta pairs, base + delta × (next base frame − base frame) equals the next base key (tolerance 1 % or 0.01) for position, corners, angle (raw units), colour and uv. So a delta key holds the per-frame change from its base key to the next base key.
-- **Held segments:** 67,320 base keys are followed directly by another base key (no delta: values held).
-- **Layer boundaries:** 12,891 layers start after frame 0; 16,584 layers end before the frame count (10,772 of them on a key with alpha 0); 6,066 keys in 2,753 files sit on frame = frame count; no key lies beyond the frame count. 2,948 of 25,598 layers have no key; 46 have a single key.
-- **Anitype** (type, anitype): base keys 0: 114,925, 1: 190, 2: 12,489, 3: 11,595, 4: 140, 5: 4, 6: 10; delta keys 0: 36,495, 1: 8, 2: 7,259, 3: 5,593, 4: 23, 6: 5. A delta key's anitype always equals its base key's. Anitype 5 in `texture/effect/_devil.str` and `texture/effect/devil.str`; 6 in `texture/effect/efst_kung_fu_panda/redyoumei2.str`.
-- **Delay:** a delta key's delay equals its base key's in every case except the 8,716 `+inf` ones (whose base delay is 0; anitype of those delta keys: 0 in 7,793, 3 in 564, 2 in 357, 6 in 2).
-- **Blend pairs** (base keys, raw codes): (5, 7) 116,972; (5, 6) 20,425; (1, 6) 576; (2, 1) 443; (6, 6) 300; (3, 9) 244; (12, 12) 95; (5, 5) 94; (2, 2) 51; (7, 6) 30; (5, 9) 27; (1, 3) 24; (5, 2) 18; (3, 6) 16; (3, 7) 14; (2, 6) 8; (1, 7) 8; (7, 5) 4; (5, 8) 2; (2, 7) 2. Code 12 is outside the plan's 1..11 table (§4.5 default and warning). 111 layers in 67 files use more than one blend pair across their base keys.
-- **Names:** 58,410 texture names, all with an extension, 3 not ASCII.
+- **Versões:** `0x94` 2.995. Sem magic ruim, sem outra versão.
+- **Coordenadas de textura (R5):** 0 arquivos diferem do retângulo completo. Todas as 139.353 keys base contêm (0, 0, 1, 1, 0, 0, 1, 1); todas as 49.383 delta keys contêm deltas de uv de 0; `UVs[4..7]` são iguais a `UVs[0..3]` em toda key base. A D22 (desenhar com o uv armazenado) portanto dá a mesma imagem que o retângulo completo da pista nestes dados.
+- **Estrutura de keys:** 139.353 keys base (tipo 0), 49.383 delta keys (tipo 1), nenhum outro tipo. Toda delta key vem logo após uma key base do mesmo frame; nenhuma delta key segue a última key base da sua camada; duas keys base nunca compartilham um frame em uma camada.
+- **Significado do delta:** para todos os 49.383 pares base + delta, base + delta × (próximo frame base − frame base) é igual à próxima key base (tolerância 1 % ou 0,01) para posição, cantos, ângulo (unidades cruas), cor e uv. Então uma delta key contém a mudança por frame da sua key base até a próxima key base.
+- **Segmentos mantidos:** 67.320 keys base são seguidas diretamente por outra key base (sem delta: valores mantidos).
+- **Limites de camada:** 12.891 camadas começam após o frame 0; 16.584 camadas terminam antes da contagem de frames (10.772 delas em uma key com alpha 0); 6.066 keys em 2.753 arquivos ficam em frame = contagem de frames; nenhuma key fica além da contagem de frames. 2.948 de 25.598 camadas não têm key; 46 têm uma única key.
+- **Anitype** (tipo, anitype): keys base 0: 114.925, 1: 190, 2: 12.489, 3: 11.595, 4: 140, 5: 4, 6: 10; delta keys 0: 36.495, 1: 8, 2: 7.259, 3: 5.593, 4: 23, 6: 5. O anitype de uma delta key é sempre igual ao da sua key base. Anitype 5 em `texture/effect/_devil.str` e `texture/effect/devil.str`; 6 em `texture/effect/efst_kung_fu_panda/redyoumei2.str`.
+- **Delay:** o delay de uma delta key é igual ao da sua key base em todos os casos, exceto os 8.716 `+inf` (cujo delay base é 0; anitype dessas delta keys: 0 em 7.793, 3 em 564, 2 em 357, 6 em 2).
+- **Pares de blend** (keys base, códigos crus): (5, 7) 116.972; (5, 6) 20.425; (1, 6) 576; (2, 1) 443; (6, 6) 300; (3, 9) 244; (12, 12) 95; (5, 5) 94; (2, 2) 51; (7, 6) 30; (5, 9) 27; (1, 3) 24; (5, 2) 18; (3, 6) 16; (3, 7) 14; (2, 6) 8; (1, 7) 8; (7, 5) 4; (5, 8) 2; (2, 7) 2. O código 12 está fora da tabela 1..11 do plano (padrão do §4.5 e aviso). 111 camadas em 67 arquivos usam mais de um par de blend nas suas keys base.
+- **Nomes:** 58.410 nomes de textura, todos com extensão, 3 não ASCII.
 
-## 6. Sampling (plan §4.2, for `EffectSampler`)
+## 6. Amostragem (plano §4.2, para `EffectSampler`)
 
-The rule is the plan's (lead, accepted by the owner, D17). What the data and GRF say about each part:
+A regra é a do plano (pista, aceita pelo owner, D17). O que os dados e o GRF dizem sobre cada parte:
 
 | Part of the rule | Status |
 |---|---|
-| At frame f the base key is the last type-0 key with `Frame ≤ f`; none → hidden | Confirmed against GRF: same visibility on all 14,298 layer-frames of the reference set (GRF returns no key before the first key) |
-| A delta key is the key right after its base key, at the same frame | Confirmed (§5) |
-| With a delta key: value = base + delta × (f − base.Frame) for position, corners, uv, angle, colour | Confirmed by the data (§5 delta meaning); GRF does not do this (§7) |
-| Without a delta key: the base key's values are held until the next base key | Confirmed against GRF on the 1,594 held layer-frames of the reference set |
-| After the last key: hidden; the last key shows on its own frame only | Confirmed against GRF (it returns no key after the last key) |
-| Blend = the base key's codes (delta keys hold 0 / 0) | Confirmed (§5) |
-| Angle → degrees: raw × 360 / `AngleUnitsPerTurn` (1024) | Candidate: GRF and the lead agree on 1024 |
-| Colour / 255 | Candidate (raw range 0..255 confirmed) |
-| Texture frame by anitype: 0 → the base key's aniframe, 1 → base + delta.aniframe × d, 2 → min(base + delay × d, n − 1), 3 → wrap modulo n, 4 → reverse, wrapped positive | Lead, with the owner decisions of 2026-11-25: anitype 0 holds the base key's aniframe, anitypes 2 to 4 use the base key's delay, anitypes 5 and 6 hold the base key's aniframe and log one warning (§8 O3 to O5) |
+| No frame f a key base é a última key tipo 0 com `Frame ≤ f`; nenhuma → oculta | Confirmed contra o GRF: mesma visibilidade em todos os 14.298 camada-frames do conjunto de referência (o GRF não devolve key antes da primeira key) |
+| Uma delta key é a key logo após sua key base, no mesmo frame | Confirmed (§5) |
+| Com uma delta key: valor = base + delta × (f − base.Frame) para posição, cantos, uv, ângulo, cor | Confirmed pelos dados (§5 significado do delta); o GRF não faz isso (§7) |
+| Sem delta key: os valores da key base são mantidos até a próxima key base | Confirmed contra o GRF nos 1.594 camada-frames mantidos do conjunto de referência |
+| Após a última key: oculta; a última key aparece apenas no seu próprio frame | Confirmed contra o GRF (não devolve key após a última key) |
+| Blend = os códigos da key base (delta keys contêm 0 / 0) | Confirmed (§5) |
+| Ângulo → graus: cru × 360 / `AngleUnitsPerTurn` (1024) | Candidate: GRF e a pista concordam em 1024 |
+| Cor / 255 | Candidate (faixa crua 0..255 confirmada) |
+| Frame de textura por anitype: 0 → o aniframe da key base, 1 → base + delta.aniframe × d, 2 → min(base + delay × d, n − 1), 3 → wrap módulo n, 4 → reverso, wrap positivo | Lead, com as decisões do owner de 2026-11-25: anitype 0 mantém o aniframe da key base, anitypes 2 a 4 usam o delay da key base, anitypes 5 e 6 mantêm o aniframe da key base e registram um aviso (§8 O3 a O5) |
 
-`EffectSampler` applies the rules of the owner decisions of 2026-11-25 (§8): anitype 0 gives the base key's aniframe (O3); anitypes 2 to 4 use the **base** key's delay (O4), and a non-finite delay reads as 0; anitypes 5, 6 and unknown hold the base key's aniframe and `StrPart` logs one warning per effect (O5); length is frame count / fps and the last frame is frame count − 1 (O2). The texture frame is floored and clamped to the layer's textures (anitype 4 wraps positive first: n = 4, d = 1 gives 3); a layer with no texture gives texture index −1.
+O `EffectSampler` aplica as regras das decisões do owner de 2026-11-25 (§8): anitype 0 dá o aniframe da key base (O3); anitypes 2 a 4 usam o delay da key **base** (O4), e um delay não finito lê como 0; anitypes 5, 6 e desconhecidos mantêm o aniframe da key base e o `StrPart` registra um aviso por efeito (O5); a duração é contagem de frames / fps e o último frame é contagem de frames − 1 (O2). O frame de textura é arredondado para baixo e limitado às texturas da camada (anitype 4 faz wrap positivo primeiro: n = 4, d = 1 dá 3); uma camada sem textura dá índice de textura −1.
 
-Corner placement and uv (Candidate, from §3): corner i of the quad is `Xy_i` (0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left, pixels, y down) placed relative to `Position`. The stored uv is a rectangle from `Uv0` (top-left) to `Uv1` (bottom-right), so the corner uvs are top-left `(Uv0.x, Uv0.y)`, top-right `(Uv1.x, Uv0.y)`, bottom-right `(Uv1.x, Uv1.y)`, bottom-left `(Uv0.x, Uv1.y)`, with v counted from the image's top row. `Uv2` and `Uv3` are kept raw and not used. Every file holds the full rectangle (§5), so the data cannot tell this from another layout; the owner's visual check stands.
+Posicionamento de cantos e uv (Candidate, do §3): o canto i do quad é `Xy_i` (0 superior esquerdo, 1 superior direito, 2 inferior direito, 3 inferior esquerdo, pixels, y para baixo) posicionado relativo a `Position`. O uv armazenado é um retângulo de `Uv0` (superior esquerdo) a `Uv1` (inferior direito), então os uvs de canto são superior esquerdo `(Uv0.x, Uv0.y)`, superior direito `(Uv1.x, Uv0.y)`, inferior direito `(Uv1.x, Uv1.y)`, inferior esquerdo `(Uv0.x, Uv1.y)`, com v contado a partir da linha superior da imagem. `Uv2` e `Uv3` são mantidos crus e não usados. Todo arquivo contém o retângulo completo (§5), então os dados não conseguem distinguir isso de outro layout; a verificação visual do owner vale.
 
-## 7. GRF's interpolation compared with the plan rule
+## 7. Interpolação do GRF comparada com a regra do plano
 
-Called: `InterpolatedKeyFrame.Interpolate(str, layer, frame, false)` (static) on every layer and every integer frame 0..frame count of the 10 reference files (14,298 layer-frames). `interpolationOnly = true` gave the same results on the frames probed by hand (`firewall.str` layer 1).
+Chamado: `InterpolatedKeyFrame.Interpolate(str, layer, frame, false)` (estático) em toda camada e todo frame inteiro 0..contagem de frames dos 10 arquivos de referência (14.298 camada-frames). `interpolationOnly = true` deu os mesmos resultados nos frames testados à mão (`firewall.str` camada 1).
 
 | Result | Layer-frames |
 |---|---|
-| Visibility (shown or hidden) agrees | 14,298 of 14,298 |
-| Values agree (frames held by a base key with no delta key) | 1,594 |
-| Values differ (frames covered by a delta key) | 4,589 |
+| Visibilidade (mostrada ou oculta) concorda | 14.298 de 14.298 |
+| Valores concordam (frames mantidos por uma key base sem delta key) | 1.594 |
+| Valores diferem (frames cobertos por uma delta key) | 4.589 |
 
-On a frame covered by a delta key, GRF returns **the delta key's own raw values** (the per-frame change, with blend 0 / 0), not base + delta × d. Example, `firewall.str` layer 1 frame 0: plan position (320, 329), GRF (−0.4, −4); plan blend (5, 7), GRF (0, 0). GRF's own interpolation (biases, Bézier, `IsInterpolated`) is GRF Editor's model for keys it marks itself; no key of the data is marked. GRF also maps frames 0..frame count inclusive (`FrameIndex2KeyIndex` has `MaxKeyFrame + 1` entries).
+Em um frame coberto por uma delta key, o GRF devolve **os valores crus da própria delta key** (a mudança por frame, com blend 0 / 0), não base + delta × d. Exemplo, `firewall.str` camada 1 frame 0: posição do plano (320, 329), GRF (−0,4, −4); blend do plano (5, 7), GRF (0, 0). A interpolação própria do GRF (biases, Bézier, `IsInterpolated`) é o modelo do GRF Editor para keys que ele mesmo marca; nenhuma key dos dados é marcada. O GRF também mapeia frames 0..contagem de frames inclusive (`FrameIndex2KeyIndex` tem `MaxKeyFrame + 1` entradas).
 
-Consequence for plan §6: GRF's interpolation is not validated as the oracle of `EffectSamplerReferenceTests`; the plan's other branch applies, as the owner decided (§8 O1).
+Consequência para o plano §6: a interpolação do GRF não é validada como o oráculo do `EffectSamplerReferenceTests`; vale o outro ramo do plano, como o owner decidiu (§8 O1).
 
-## 8. Owner decision
+## 8. Decisão do owner
 
-Differences found by T0.1. The owner decided all five on 2026-11-25 (task T10.2); each facts paragraph below is kept as T0.1 found it, and plan 4.2 and D17 state the rules.
+Diferenças encontradas pela T0.1. O owner decidiu as cinco em 2026-11-25 (tarefa T10.2); cada parágrafo de fatos abaixo é mantido como a T0.1 o encontrou, e o plano 4.2 e a D17 declaram as regras.
 
-- **O1 Oracle of the reference sampling test.** GRF's `Interpolate` does not apply delta keys (§7: 4,589 of the 6,183 shown layer-frames differ; visibility and held frames agree). The plan's fallback is the formulas of §6 applied to `RoStr`. **Owner decision 2026-11-25:** the formulas of §6 applied to `RoStr` are the oracle of `EffectSamplerReferenceTests` (GRF's `Interpolate` is not).
-- **O2 Last frame and length.** GRF treats frames 0..frame count as frames (frame count + 1 of them); the plan's length is frame count / fps, and a one-shot ends when `Age ≥` that length. 6,066 keys in 2,753 files sit exactly on frame = frame count, so under the plan they are drawn only if a tick lands exactly on the end. **Owner decision 2026-11-25:** length = frame count / fps; the last frame is frame count − 1 (as GRF's counter shows `frame n / N`).
-- **O3 Anitype 0.** The plan says "0 → 0". GRF names 0 `Stop`. 625 base keys with an anitype-0 delta key hold an aniframe other than 0: under "0 → 0" they draw texture 0, under "hold the base aniframe" they draw their own. **Owner decision 2026-11-25:** anitype 0 holds the base key's aniframe (not always texture 0).
-- **O4 Delay used by anitypes 2, 3, 4.** The plan does not say whose delay. A delta key's delay equals its base key's everywhere except 8,716 delta keys whose file value is `+inf` (base 0; 921 of them with anitype 2 or 3); GRF reads that `+inf` as 0, so through GRF both choices give 0. **Owner decision 2026-11-25:** anitypes 2, 3 and 4 use the base key's delay.
-- **O5 Anitypes 5 and 6.** Outside the lead's 0..4: 5 (GRF `BiLoop`) in 4 base keys of `texture/effect/_devil.str` and `texture/effect/devil.str`; 6 (no GRF name) in 10 base and 5 delta keys of `texture/effect/efst_kung_fu_panda/redyoumei2.str`. **Owner decision 2026-11-25:** anitypes 5 and 6 hold the base key's aniframe and log one warning per effect (not per frame).
+- **O1 Oráculo do teste de amostragem de referência.** O `Interpolate` do GRF não aplica delta keys (§7: 4.589 dos 6.183 camada-frames mostrados diferem; visibilidade e frames mantidos concordam). O fallback do plano são as fórmulas do §6 aplicadas ao `RoStr`. **Decisão do owner 2026-11-25:** as fórmulas do §6 aplicadas ao `RoStr` são o oráculo do `EffectSamplerReferenceTests` (o `Interpolate` do GRF não é).
+- **O2 Último frame e duração.** O GRF trata os frames 0..contagem de frames como frames (contagem de frames + 1 deles); a duração do plano é contagem de frames / fps, e um tiro único termina quando `Age ≥` essa duração. 6.066 keys em 2.753 arquivos ficam exatamente em frame = contagem de frames, então pelo plano só são desenhadas se um tick cair exatamente no fim. **Decisão do owner 2026-11-25:** duração = contagem de frames / fps; o último frame é contagem de frames − 1 (como o contador do GRF mostra `frame n / N`).
+- **O3 Anitype 0.** O plano diz "0 → 0". O GRF chama 0 de `Stop`. 625 keys base com uma delta key de anitype 0 contêm um aniframe diferente de 0: com "0 → 0" desenham a textura 0, com "manter o aniframe base" desenham a sua própria. **Decisão do owner 2026-11-25:** anitype 0 mantém o aniframe da key base (nem sempre a textura 0).
+- **O4 Delay usado pelos anitypes 2, 3, 4.** O plano não diz de quem é o delay. O delay de uma delta key é igual ao da sua key base em todo lugar, exceto em 8.716 delta keys cujo valor no arquivo é `+inf` (base 0; 921 delas com anitype 2 ou 3); o GRF lê esse `+inf` como 0, então pelo GRF as duas escolhas dão 0. **Decisão do owner 2026-11-25:** anitypes 2, 3 e 4 usam o delay da key base.
+- **O5 Anitypes 5 e 6.** Fora do 0..4 da pista: 5 (GRF `BiLoop`) em 4 keys base de `texture/effect/_devil.str` e `texture/effect/devil.str`; 6 (sem nome no GRF) em 10 keys base e 5 delta keys de `texture/effect/efst_kung_fu_panda/redyoumei2.str`. **Decisão do owner 2026-11-25:** anitypes 5 e 6 mantêm o aniframe da key base e registram um aviso por efeito (não por frame).
 
-## 9. Malformed input through GRF (for `RoStrReader`)
+## 9. Entrada malformada pelo GRF (para `RoStrReader`)
 
-`Str(MultiType)` on cut or patched copies of `firewall.str`:
+`Str(MultiType)` em cópias cortadas ou alteradas de `firewall.str`:
 
 | Input | GRF |
 |---|---|
-| empty, cut to 8 bytes, cut to half, cut by 1 byte | throws `IndexOutOfRangeException` |
-| 64 junk bytes | throws `GrfException` "Unrecognized file format (STR)" |
-| version patched to 0x95, 0x93, 0x01 | **reads without error** (0x94 layout) |
-| layer, texture or key count 0x7FFFFFFF | throws `OutOfMemoryException` "Array dimensions exceeded supported range", at once |
-| layer count 33,554,432; texture or key count 16,777,216; layer count + 1 | throws `IndexOutOfRangeException` within 20 ms, no large allocation |
-| texture or key count −1 | throws `ArgumentOutOfRangeException` (capacity) |
+| vazio, cortado em 8 bytes, cortado ao meio, cortado em 1 byte | lança `IndexOutOfRangeException` |
+| 64 bytes de lixo | lança `GrfException` "Unrecognized file format (STR)" |
+| versão alterada para 0x95, 0x93, 0x01 | **lê sem erro** (layout 0x94) |
+| contagem de camadas, texturas ou keys 0x7FFFFFFF | lança `OutOfMemoryException` "Array dimensions exceeded supported range", de imediato |
+| contagem de camadas 33.554.432; contagem de texturas ou keys 16.777.216; contagem de camadas + 1 | lança `IndexOutOfRangeException` em 20 ms, sem alocação grande |
+| contagem de texturas ou keys −1 | lança `ArgumentOutOfRangeException` (capacidade) |
 
-So the reader takes magic and version from GRF's `StrHeader` before the body is read (§3, plan D24): a wrong magic is `CorruptFile`, a version other than `0x94` is `UnsupportedStrVersion`; it catches every exception type from the GRF constructors, `OutOfMemoryException` included, and turns each into `CorruptFile` (plan §4.1). It also rejects fps ≤ 0 and a negative frame count. No case hangs. `RoStrReaderTests` makes wrong-version input with GRF's own writer (`Header.SetVersion`, `Save`), never by patching bytes; the patched copies above were T0.1's survey only.
+Então o leitor toma magic e versão do `StrHeader` do GRF antes de o corpo ser lido (§3, plano D24): magic errado é `CorruptFile`, uma versão diferente de `0x94` é `UnsupportedStrVersion`; ele captura todo tipo de exceção dos construtores do GRF, `OutOfMemoryException` inclusive, e transforma cada uma em `CorruptFile` (plano §4.1). Também rejeita fps ≤ 0 e contagem de frames negativa. Nenhum caso trava. O `RoStrReaderTests` cria entrada de versão errada com o próprio writer do GRF (`Header.SetVersion`, `Save`), nunca alterando bytes; as cópias alteradas acima eram apenas o levantamento da T0.1.
 
 ## 10. Colour key
 
-Decided by the owner on 2026-11-25 from `evidence/colour-key-survey.csv` (21,757 images; 18,586 used by an STR). Task T0.2b.
+Decidido pelo owner em 2026-11-25 a partir de `evidence/colour-key-survey.csv` (21.757 imagens; 18.586 usadas por um STR). Tarefa T0.2b.
 
 | Field | Value | Why (survey) |
 |---|---|---|
-| DefaultOpaque (BMP, 24-bit TGA, JPG, PNG without alpha) | `PinkAndBlack` | 97% of the used 24-bit BMPs have black corners; 135 + 91 used BMPs have pink corners |
-| DefaultWithAlpha (32-bit TGA, PNG with alpha) | `None` (use the file's alpha) | 5,975 of the 6,401 used 32-bit TGAs already have alpha 0 at the corner |
-| PinkTolerance | 0 (exact 255,0,255) | the survey does not measure it; owner choice |
-| BlackTolerance | 8 (of 255) | the survey does not measure it; allows for compression noise in 8-bit BMPs; owner choice |
-| Per-texture overrides | none | to be added if the visual review (T10.3) finds a wrong texture |
-| `ByBlend` | no | no evidence that the background follows the blend; it follows the file format |
+| DefaultOpaque (BMP, TGA 24 bits, JPG, PNG sem alpha) | `PinkAndBlack` | 97% dos BMPs de 24 bits usados têm cantos pretos; 135 + 91 BMPs usados têm cantos rosa |
+| DefaultWithAlpha (TGA 32 bits, PNG com alpha) | `None` (usar o alpha do arquivo) | 5.975 dos 6.401 TGAs de 32 bits usados já têm alpha 0 no canto |
+| PinkTolerance | 0 (exato 255,0,255) | o levantamento não mede isso; escolha do owner |
+| BlackTolerance | 8 (de 255) | o levantamento não mede isso; admite ruído de compressão em BMPs de 8 bits; escolha do owner |
+| Per-texture overrides | nenhum | a adicionar se a revisão visual (T10.3) encontrar uma textura errada |
+| `ByBlend` | não | sem evidência de que o fundo siga o blend; segue o formato do arquivo |
 
-Owner sign-off: accepted as proposed, 2026-11-25.
+Aprovação do owner: aceito como proposto, 2026-11-25.
 
-Reference textures (the pink and the black example): `texture/effect/a01.bmp` (24-bit, pink corners) and `texture/effect/4ig_judge/judge_cast/jud_shine_1.bmp` (24-bit, black corners), each used by one STR; the owner checks in the preview window (T10.3) that both come in transparent at the corners.
+Texturas de referência (o exemplo rosa e o preto): `texture/effect/a01.bmp` (24 bits, cantos rosa) e `texture/effect/4ig_judge/judge_cast/jud_shine_1.bmp` (24 bits, cantos pretos), cada uma usada por um STR; o owner verifica na janela de preview (T10.3) que ambas entram transparentes nos cantos.
 
-## 11. Blend codes (plan §4.5, `EffectBlend`)
+## 11. Códigos de blend (plano §4.5, `EffectBlend`)
 
-STR keys and authored assets store Direct3D blend codes (uint32 in the STR). The table is pinned by `EffectBlendTests`:
+Keys de STR e assets autorados armazenam códigos de blend do Direct3D (uint32 no STR). A tabela é fixada pelo `EffectBlendTests`:
 
 | Code | Unity `BlendMode` |
 |---|---|
@@ -185,22 +185,22 @@ STR keys and authored assets store Direct3D blend codes (uint32 in the STR). The
 | 4 | OneMinusSrcColor |
 | 5 | SrcAlpha |
 | 6 | OneMinusSrcAlpha |
-| 7 | One (DESTALPHA, destination alpha 1) |
+| 7 | One (DESTALPHA, alpha de destino 1) |
 | 8 | Zero (INVDESTALPHA, 1 − 1) |
 | 9 | DstColor |
 | 10 | OneMinusDstColor |
 | 11 | Zero (SRCALPHASAT, min(As, 1 − 1)) |
 
-The client draws into a backbuffer with no alpha channel, so Direct3D reads destination alpha as 1: codes 7, 8 and 11 use that constant, never the Unity target's alpha, and `Uninarok/RoEffect` keeps the target's alpha (`Blend …, Zero One`) (plan D33). Any other code (0, 12, 255, ...) falls back to SrcAlpha / OneMinusSrcAlpha for the whole pair and is reported unknown, so the caller logs one warning per asset. Code 12 occurs in 95 base keys of the data set (pair 12 / 12, §5). The most common pair is (5, 7) = SrcAlpha / DESTALPHA, which plays as additive SrcAlpha / One.
+O cliente desenha em um backbuffer sem canal alpha, então o Direct3D lê o alpha de destino como 1: os códigos 7, 8 e 11 usam essa constante, nunca o alpha do alvo do Unity, e o `Uninarok/RoEffect` mantém o alpha do alvo (`Blend …, Zero One`) (plano D33). Qualquer outro código (0, 12, 255, ...) recai em SrcAlpha / OneMinusSrcAlpha para o par inteiro e é relatado como desconhecido, para que o chamador registre um aviso por asset. O código 12 ocorre em 95 keys base do data set (par 12 / 12, §5). O par mais comum é (5, 7) = SrcAlpha / DESTALPHA, que toca como aditivo SrcAlpha / One.
 
-**Keyed texels (plan D37).** The converted textures keep their RGB under the colour-keyed texels (alpha 0). A pair whose source factor weighs by the texture alpha (SrcAlpha, so 5 / x) needs nothing more; a pair whose source does not (One, SrcColor, ... so `angelus.str`'s 2 / 1, One / Zero, layers 1 and 8, 5 base keys of layer 1 from frame 21) would draw that RGB, so `Uninarok/RoEffect` discards texels with texture alpha below 0.5 for those pairs (`EffectMaterials.KeyedCutoff`). The keyed area draws nothing, as FR-2 says.
+**Texels com chave (plano D37).** As texturas convertidas mantêm seu RGB sob os texels com colour key (alpha 0). Um par cujo fator de origem pondera pelo alpha da textura (SrcAlpha, ou seja 5 / x) não precisa de mais nada; um par cuja origem não pondera (One, SrcColor, ... ou seja o 2 / 1 do `angelus.str`, One / Zero, camadas 1 e 8, 5 keys base da camada 1 a partir do frame 21) desenharia esse RGB, então o `Uninarok/RoEffect` descarta texels com alpha de textura abaixo de 0,5 para esses pares (`EffectMaterials.KeyedCutoff`). A área com chave não desenha nada, como o FR-2 diz.
 
-## Owner review
+## Revisão do owner
 
-- **T10.1, UV (2026-11-25):** the owner confirmed in the preview window that the 10 reference files look right with the file's uv (D22). `angelus.str` first showed an opaque background and an extra quad; fixed in T8.8 (D37) and rechecked by the owner.
-- **T10.3, preview acceptance (2026-11-25):** the owner checked the 12 items (filter, play looped, pause, step, scrubber to the end, speed 0.5, stop, loop off, backgrounds, orbit 90 degrees, inspector counts, pink and black keyed textures, missing texture marker) on the warp entries and the 10 reference files: all fine.
-- **T10.4, must-list look (2026-11-25):** the owner checked each must-list entry (`firewall.str`, `fireball.act`, the sparkle, both rings, the trap model) in the preview window: real parts, no missing texture, the warp parts look right. A stale frame shown after switching to a sprite act was reported at the same time (T8.11).
-- **T10.5, speed in the preview (2026-11-25):** the owner checked `firewall.str` and a warp entry at speed 1 and speed 2 in the preview window: one cycle is halved in both.
-- **T10.2, interpolation decisions (2026-11-25):** the owner accepted all five suggestions of §8 (O1 to O5): the §6 formulas on `RoStr` are the reference oracle; length is frame count / fps with the last frame frame count − 1; anitype 0 holds the base aniframe; anitypes 2 to 4 use the base key's delay; anitypes 5 and 6 hold the base aniframe with one warning.
-- **T10.6, in-game warp paths (2026-11-25):** the owner checked the three warp paths with `/effect <path> <x> <y> loop` in the game: all fine ("tudo certo"). Confirmed in the game by the owner; no screenshots saved.
-- **T10.7, dev tools in game (2026-11-25):** the owner checked the F11 list with playing effects and `/effect stop` in the game: all fine ("tudo certo"). Confirmed in the game by the owner; no screenshots saved.
+- **T10.1, UV (2026-11-25):** o owner confirmou na janela de preview que os 10 arquivos de referência ficam certos com o uv do arquivo (D22). O `angelus.str` mostrou primeiro um fundo opaco e um quad extra; corrigido na T8.8 (D37) e reverificado pelo owner.
+- **T10.3, aceitação do preview (2026-11-25):** o owner verificou os 12 itens (filtro, tocar em loop, pause, passo, scrubber até o fim, velocidade 0,5, stop, loop desligado, fundos, órbita de 90 graus, contagens do inspetor, texturas com chave rosa e preta, marcador de textura ausente) nas entradas de warp e nos 10 arquivos de referência: tudo certo.
+- **T10.4, aparência da must-list (2026-11-25):** o owner verificou cada entrada da must-list (`firewall.str`, `fireball.act`, o brilho, os dois anéis, o modelo trap) na janela de preview: partes reais, nenhuma textura ausente, as partes do warp parecem certas. Um frame obsoleto mostrado após trocar para um act de sprite foi relatado ao mesmo tempo (T8.11).
+- **T10.5, velocidade no preview (2026-11-25):** o owner verificou `firewall.str` e uma entrada de warp em velocidade 1 e velocidade 2 na janela de preview: um ciclo é reduzido à metade em ambos.
+- **T10.2, decisões de interpolação (2026-11-25):** o owner aceitou as cinco sugestões do §8 (O1 a O5): as fórmulas do §6 em `RoStr` são o oráculo de referência; a duração é contagem de frames / fps com o último frame contagem de frames − 1; anitype 0 mantém o aniframe base; anitypes 2 a 4 usam o delay da key base; anitypes 5 e 6 mantêm o aniframe base com um aviso.
+- **T10.6, caminhos de warp em jogo (2026-11-25):** o owner verificou os três caminhos de warp com `/effect <path> <x> <y> loop` no jogo: tudo certo ("tudo certo"). Confirmado no jogo pelo owner; nenhum screenshot salvo.
+- **T10.7, ferramentas dev em jogo (2026-11-25):** o owner verificou a lista F11 com efeitos tocando e `/effect stop` no jogo: tudo certo ("tudo certo"). Confirmado no jogo pelo owner; nenhum screenshot salvo.
