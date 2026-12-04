@@ -1,261 +1,261 @@
-# TASKS-0013: Audio
+# TASKS-0013: Áudio
 
 | | |
 |---|---|
-| **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented (owner approved 2026-12-01) |
+| **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
+| **Status** | Implemented (aprovado pelo dono em 2026-12-01) |
 
-**How to use this file**
-- Written on the owner's explicit request (2026-11-30) while spec.md and plan.md are still `Draft`. Nothing here may start (`/sdd-exec`) until the owner approves spec and plan, and this file.
-- Test-first tasks commit their tests with `[Ignore("pending Tn.m")]` plus the smallest compiling stubs of the types under test (signatures only, bodies throw `NotImplementedException`); the implementation task replaces the stubs and removes the `[Ignore]`s it names. Every task leaves the project compiling and every non-ignored test green.
-- No task depends on the owner. The owner's by-ear and acceptance checks are listed at the end of the file, are not tasks, and are not read as work.
-- Out of every commit: probe scripts, the D20 mixer-creation script, `Library/Uninarok/sound-missing-names.txt`, the temporary `Assets/Audio/__soundtests/` fixtures, any wav the owner has not asked to commit, any change to `Packages/manifest.json`, any change under `Assets/Audio/BGM`.
+**Como usar este arquivo**
+- Escrito a pedido explícito do dono (2026-11-30) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar a spec, o plano e este arquivo.
+- As tarefas test-first fazem commit dos seus testes com `[Ignore("pending Tn.m")]` mais os menores stubs compiláveis dos tipos sob teste (só assinaturas, corpos lançam `NotImplementedException`); a tarefa de implementação substitui os stubs e remove os `[Ignore]`s que nomeia. Toda tarefa deixa o projeto compilando e todo teste não ignorado verde.
+- Nenhuma tarefa depende do dono. As verificações de ouvido e de aceitação do dono estão listadas no fim do arquivo, não são tarefas e não são lidas como trabalho.
+- Fora de todo commit: scripts de sonda, o script de criação de mixers da D20, `Library/Uninarok/sound-missing-names.txt`, as fixtures temporárias de `Assets/Audio/__soundtests/`, qualquer wav que o dono não tenha pedido para commitar, qualquer mudança em `Packages/manifest.json`, qualquer mudança em `Assets/Audio/BGM`.
 
 ---
 
-## Phase 1: Mixer assets
+## Fase 1: Assets de mixer
 
-- [x] **T1.1** [core] Create the four mixer assets under `Assets/Settings/Audio/Mixers/`: `Master.mixer` (Master group, exposed `MasterVolume`), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (Master group each, exposed `EffectsVolume`, `UnitsVolume`, `UiVolume`; each mixer's `outputAudioMixerGroup` set to `Master.mixer`'s Master group), by a one-off, uncommitted editor script run through Unity-MCP as in plan §4.7 (D20). Commit only the assets and their `.meta`. (FR-5, FR-12)
-  *Done when:* the four `.mixer` files and their `.meta` exist under `Assets/Settings/Audio/Mixers/` after a save and `AssetDatabase.Refresh`, and the creation script is not in the commit.
+- [x] **T1.1** [core] Criar os quatro assets de mixer em `Assets/Settings/Audio/Mixers/`: `Master.mixer` (grupo Master, `MasterVolume` exposto), `Effects.mixer`, `Units.mixer`, `Ui.mixer` (grupo Master cada um, `EffectsVolume`, `UnitsVolume`, `UiVolume` expostos; o `outputAudioMixerGroup` de cada mixer definido para o grupo Master de `Master.mixer`), por um script de editor avulso, não commitado, executado pelo Unity-MCP como no plano §4.7 (D20). Fazer commit só dos assets e seus `.meta`. (FR-5, FR-12)
+  *Done when:* os quatro arquivos `.mixer` e seus `.meta` existem em `Assets/Settings/Audio/Mixers/` após um save e `AssetDatabase.Refresh`, e o script de criação não está no commit.
 
-## Phase 2: Foundations in `Uninarok.Audio` (data, keys, catalog, levels, priority)
+## Fase 2: Fundações em `Uninarok.Audio` (dados, chaves, catálogo, níveis, prioridade)
 
-- [x] **T2.1** [quick] Create `Assets/Scripts/Audio/Uninarok.Audio.asmdef` (runtime, `autoReferenced: true`, references `Unity.Addressables`, `Unity.ResourceManager` only) and `AssemblyInfo.cs` with `InternalsVisibleTo` for `Uninarok.Audio.Tests`, `.PlayTests`, `.Testing`, `.Editor`, `Uninarok.World.Dev` (plan §3). (FR-10)
-  *Done when:* Unity imports the project with no new compile error or warning in `Logs/Editor.log`.
+- [x] **T2.1** [quick] Criar `Assets/Scripts/Audio/Uninarok.Audio.asmdef` (runtime, `autoReferenced: true`, referencia apenas `Unity.Addressables`, `Unity.ResourceManager`) e `AssemblyInfo.cs` com `InternalsVisibleTo` para `Uninarok.Audio.Tests`, `.PlayTests`, `.Testing`, `.Editor`, `Uninarok.World.Dev` (plano §3). (FR-10)
+  *Done when:* a Unity importa o projeto sem novo erro ou aviso de compilação em `Logs/Editor.log`.
 
-- [x] **T2.2** [core] Tests first for `SoundKey`: create `Assets/Tests/EditMode/Audio/Uninarok.Audio.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs per plan §3) and `SoundKeyTests` (equality of `poring_attack.wav` / `PORING_ATTACK` / `\poring_attack.WAV`, `effect\` + name vs `Effect/<name>`, Korean name round trip, `TryFromAssetPath` for root, sub-folder, BGM (false), outside root (false)), `[Ignore("pending T2.3")]`; stubs `SoundKey` and `SoundKeyComparer`. (FR-3, FR-10)
-  *Done when:* the assembly compiles and `SoundKeyTests` appear in the Test Runner as ignored.
+- [x] **T2.2** [core] Testes primeiro para `SoundKey`: criar `Assets/Tests/EditMode/Audio/Uninarok.Audio.Tests.asmdef` (Editor, `UNITY_INCLUDE_TESTS`, refs conforme plano §3) e `SoundKeyTests` (igualdade de `poring_attack.wav` / `PORING_ATTACK` / `\poring_attack.WAV`, `effect\` + nome vs `Effect/<name>`, ida e volta de nome coreano, `TryFromAssetPath` para raiz, subpasta, BGM (false), fora da raiz (false)), `[Ignore("pending T2.3")]`; stubs `SoundKey` e `SoundKeyComparer`. (FR-3, FR-10)
+  *Done when:* o assembly compila e `SoundKeyTests` aparecem no Test Runner como ignorados.
 
-- [x] **T2.3** [core] Implement `SoundKey.TryFromAssetPath` and the allocation-free `SoundKeyComparer` (on-the-fly canonical form, FNV-1a over canonical characters, plan §4.2); remove the `[Ignore]`s of T2.2. (FR-3)
-  *Done when:* all `SoundKeyTests` from T2.2 pass.
+- [x] **T2.3** [core] Implementar `SoundKey.TryFromAssetPath` e o `SoundKeyComparer` sem alocação (forma canônica na hora, FNV-1a sobre caracteres canônicos, plano §4.2); remover os `[Ignore]`s da T2.2. (FR-3)
+  *Done when:* todos os `SoundKeyTests` da T2.2 passam.
 
-- [x] **T2.4** [core] Add the data types of plan §4.1: `SoundCue`, `SoundCategory`, `SoundSettings` (with `CategoryVolume`, `FolderCategory`, `SoundPriorityRule.Default`, `SoundSpatialData.Default` with linear `FallOff` and `BlendShape`, the `Changed` event raised from `OnValidate`), and `SoundCatalog` data fields (`Keys`, `Cues`) with a `TryResolve` stub. (FR-11, FR-12, FR-5, FR-6, FR-7)
-  *Done when:* project compiles; a new EditMode test `SoundDataDefaultsTests` passes asserting every default of plan §4.1 (BaseVolume 1, MaxCopies 4, Priority 128, delay 100 ms, on-demand 32, priority rule 0/64/1, spatial 5/16/20, cell 0.5, `Warm3D` 64, `WarmUi` 8).
+- [x] **T2.4** [core] Adicionar os tipos de dados do plano §4.1: `SoundCue`, `SoundCategory`, `SoundSettings` (com `CategoryVolume`, `FolderCategory`, `SoundPriorityRule.Default`, `SoundSpatialData.Default` com `FallOff` e `BlendShape` lineares, o evento `Changed` disparado de `OnValidate`) e os campos de dados de `SoundCatalog` (`Keys`, `Cues`) com um stub `TryResolve`. (FR-11, FR-12, FR-5, FR-6, FR-7)
+  *Done when:* o projeto compila; um novo teste EditMode `SoundDataDefaultsTests` passa verificando todo padrão do plano §4.1 (BaseVolume 1, MaxCopies 4, Priority 128, atraso 100 ms, sob demanda 32, regra de prioridade 0/64/1, espacial 5/16/20, célula 0,5, `Warm3D` 64, `WarmUi` 8).
 
-- [x] **T2.5** [core] Implement `SoundCatalog.TryResolve` (dictionary built in `OnEnable` with `SoundKey.Comparer`, first-miss `HashSet`, one `Debug.LogWarning("[Audio] no sound for '<name>'")`, `MissingNameRecorded` event) and `ISoundLookup`; add to `SoundKeyTests` the 1,000-lookup allocation case and a `SoundCatalogLookupTests` class with the run-time cases (50 asks of `spore_move.wav` give one warning via `LogAssert`, no cue, one event). (FR-3, FR-9)
-  *Done when:* the two new test cases pass; `GC.GetAllocatedBytesForCurrentThread` delta over 1,000 lookups is 0.
+- [x] **T2.5** [core] Implementar `SoundCatalog.TryResolve` (dicionário construído em `OnEnable` com `SoundKey.Comparer`, `HashSet` de primeira falha, um `Debug.LogWarning("[Audio] no sound for '<name>'")`, evento `MissingNameRecorded`) e `ISoundLookup`; adicionar a `SoundKeyTests` o caso de alocação de 1.000 consultas e uma classe `SoundCatalogLookupTests` com os casos de tempo de execução (50 pedidos de `spore_move.wav` dão um aviso via `LogAssert`, nenhum sinal, um evento). (FR-3, FR-9)
+  *Done when:* os dois novos casos de teste passam; o delta de `GC.GetAllocatedBytesForCurrentThread` em 1.000 consultas é 0.
 
-- [x] **T2.6** [quick] Tests first for `SoundMixerLevel`: `SoundMixerLevelTests` with the cases listed in plan §6 (0 → -80, negative → -80, 1 → 0, 0.5 → -6.02 ±0.01, 0.0001 → -80, above 1 → 0, monotonic), `[Ignore("pending T2.7")]`; stub `SoundMixerLevel`. (FR-5, FR-10, FR-12)
-  *Done when:* project compiles; `SoundMixerLevelTests` listed as ignored.
+- [x] **T2.6** [quick] Testes primeiro para `SoundMixerLevel`: `SoundMixerLevelTests` com os casos listados no plano §6 (0 → -80, negativo → -80, 1 → 0, 0,5 → -6,02 ±0,01, 0,0001 → -80, acima de 1 → 0, monotônico), `[Ignore("pending T2.7")]`; stub `SoundMixerLevel`. (FR-5, FR-10, FR-12)
+  *Done when:* o projeto compila; `SoundMixerLevelTests` listados como ignorados.
 
-- [x] **T2.7** [quick] Implement `SoundMixerLevel.ToDecibels` (plan §4.7) and add `ISoundMixerLevels`; remove the T2.6 `[Ignore]`s. (FR-5, FR-12)
-  *Done when:* all `SoundMixerLevelTests` pass.
+- [x] **T2.7** [quick] Implementar `SoundMixerLevel.ToDecibels` (plano §4.7) e adicionar `ISoundMixerLevels`; remover os `[Ignore]`s da T2.6. (FR-5, FR-12)
+  *Done when:* todos os `SoundMixerLevelTests` passam.
 
-- [x] **T2.8** [core] Tests first for `SoundPriority.Of`: UI → 0; own character 128 → 64; own character 30 → 1; monster 128 → 128; non-UI never below `MostImportantNonUi`; values over 256 clamp to 256; a changed `OwnCharacterBoost` changes the result; `[Ignore("pending T2.9")]`; stub `SoundPriority`. (FR-6, FR-10)
-  *Done when:* project compiles; the tests are listed as ignored.
+- [x] **T2.8** [core] Testes primeiro para `SoundPriority.Of`: UI → 0; personagem próprio 128 → 64; personagem próprio 30 → 1; monstro 128 → 128; não-UI nunca abaixo de `MostImportantNonUi`; valores acima de 256 limitados a 256; um `OwnCharacterBoost` alterado muda o resultado; `[Ignore("pending T2.9")]`; stub `SoundPriority`. (FR-6, FR-10)
+  *Done when:* o projeto compila; os testes são listados como ignorados.
 
-- [x] **T2.9** [core] Implement `SoundPriority.Of` per plan §4.7 (UI by place, never by category, D12); remove the T2.8 `[Ignore]`s. (FR-6)
-  *Done when:* all T2.8 tests pass.
+- [x] **T2.9** [core] Implementar `SoundPriority.Of` conforme plano §4.7 (UI por lugar, nunca por categoria, D12); remover os `[Ignore]`s da T2.8. (FR-6)
+  *Done when:* todos os testes da T2.8 passam.
 
-## Phase 3: Spatial curves, source configuration, listener rule
+## Fase 3: Curvas espaciais, configuração de fonte, regra do listener
 
-- [x] **T3.1** [core] Tests first for `SoundSpatial` (`SoundSpatialTests`, the build-time cases of plan §6): defaults give blend 0 up to 5 cells, 0.5 at 10.5 cells (linear), 1 at 16 and beyond; volume 1 to 5 cells, falling, 0 at 20; blend keys (0,0), (0.25,0), (0.8,1), (1,1); `MinDistance` 2.5, `MaxDistance` 10; full pan 15 and 17, another fall-off, another blend shape, cell size 1 change the curves, and a data differing only in `BlendShape` changes only the blend curve (only `FallOff` only the rolloff); radius 18 / full pan 16 refused with one warning and defaults kept; `[Ignore("pending T3.2")]`; stubs `SoundSpatial`, `SoundSpatialCurves`. (FR-7, FR-10, FR-12)
-  *Done when:* project compiles; the tests are listed as ignored.
+- [x] **T3.1** [core] Testes primeiro para `SoundSpatial` (`SoundSpatialTests`, os casos de tempo de construção do plano §6): os padrões dão mistura 0 até 5 células, 0,5 a 10,5 células (linear), 1 a 16 e além; volume 1 até 5 células, caindo, 0 a 20; chaves de mistura (0,0), (0.25,0), (0.8,1), (1,1); `MinDistance` 2,5, `MaxDistance` 10; pan total 15 e 17, outra queda, outra forma de mistura, tamanho de célula 1 mudam as curvas, e um dado que difere só em `BlendShape` muda só a curva de mistura (só `FallOff`, só o rolloff); raio 18 / pan total 16 recusado com um aviso e padrões mantidos; `[Ignore("pending T3.2")]`; stubs `SoundSpatial`, `SoundSpatialCurves`. (FR-7, FR-10, FR-12)
+  *Done when:* o projeto compila; os testes são listados como ignorados.
 
-- [x] **T3.2** [core] Implement `SoundSpatial.Validate`, `OrDefaults`, `Build` (remap of the shapes to [r/s, p/s] and [r/s, 1] with tangent scaling, forced end keys, `(1,1)` blend end), `VolumeAt`, `BlendAt` per plan §4.8; remove the T3.1 `[Ignore]`s. (FR-7, FR-12)
-  *Done when:* all T3.1 tests pass.
+- [x] **T3.2** [core] Implementar `SoundSpatial.Validate`, `OrDefaults`, `Build` (remapeamento das formas para [r/s, p/s] e [r/s, 1] com escala de tangentes, chaves finais forçadas, final de mistura `(1,1)`), `VolumeAt`, `BlendAt` conforme plano §4.8; remover os `[Ignore]`s da T3.1. (FR-7, FR-12)
+  *Done when:* todos os testes da T3.1 passam.
 
-- [x] **T3.3** [core] Implement `SoundSourceConfig.Apply` (min and max distance, `rolloffMode = Custom`, `SetCustomCurve` for `CustomRolloff` and `SpatialBlend`; never sets spread) and add to `SoundSpatialTests` the `Apply` cases: a 3D source created in the test reads back min, max and both curves equal to the built ones, `spread` stays 0; a UI-configured source gets no custom curve. (FR-7)
-  *Done when:* the two new cases pass in the EditMode run.
+- [x] **T3.3** [core] Implementar `SoundSourceConfig.Apply` (distância mínima e máxima, `rolloffMode = Custom`, `SetCustomCurve` para `CustomRolloff` e `SpatialBlend`; nunca define spread) e adicionar a `SoundSpatialTests` os casos de `Apply`: uma fonte 3D criada no teste devolve na leitura mínima, máxima e ambas as curvas iguais às construídas, `spread` permanece 0; uma fonte configurada para UI não recebe curva personalizada. (FR-7)
+  *Done when:* os dois novos casos passam na execução EditMode.
 
-- [x] **T3.4** [core] Tests first for `SoundListenerRule.Pose`: own ground position with yaw only (y = 0, pose up equals `Vector3.up` for any camera tilt given by a fake source), camera focus when there is no own character and following the focus as it moves, yaw 180 → rotation `Euler(0, 180, 0)`; `[Ignore("pending T3.5")]`; stubs `ISoundListenerSource`, `SoundListenerRule`. (FR-7, FR-10)
-  *Done when:* project compiles; the tests are listed as ignored.
+- [x] **T3.4** [core] Testes primeiro para `SoundListenerRule.Pose`: posição no chão própria com yaw apenas (y = 0, up da pose igual a `Vector3.up` para qualquer inclinação de câmera dada por uma fonte falsa), foco da câmera quando não há personagem próprio e seguindo o foco conforme ele se move, yaw 180 → rotação `Euler(0, 180, 0)`; `[Ignore("pending T3.5")]`; stubs `ISoundListenerSource`, `SoundListenerRule`. (FR-7, FR-10)
+  *Done when:* o projeto compila; os testes são listados como ignorados.
 
-- [x] **T3.5** [core] Implement `SoundListenerRule.Pose` (plan §4.8, D13); remove the T3.4 `[Ignore]`s. (FR-7)
-  *Done when:* all `SoundListenerRuleTests` pass.
+- [x] **T3.5** [core] Implementar `SoundListenerRule.Pose` (plano §4.8, D13); remover os `[Ignore]`s da T3.4. (FR-7)
+  *Done when:* todos os `SoundListenerRuleTests` passam.
 
-## Phase 4: Loading, preload and the on-demand list
+## Fase 4: Carga, pré-carga e a lista sob demanda
 
-- [x] **T4.1** [core] Add `ISoundClipLoader`, `SoundLoadState`, `ISoundClock` and `PreloadScope`, `PreloadHandle` to `Uninarok.Audio`; create `Assets/Scripts/Audio/Testing/Uninarok.Audio.Testing.asmdef` (Editor, `UNITY_INCLUDE_TESTS`) with `ManualSoundClock`, `FakeSoundClipLoader` (`SetDelay`, `LoadCount`, `UnloadCount`, clips from `AudioClip.Create`), `FakeSoundMixerLevels` (plan §4.11). (FR-4, FR-10)
-  *Done when:* project compiles; a `FakeSoundClipLoaderTests` case passes: a load with `SetDelay(cue, 0.05)` reports `Loading` at 0.04 s and `Ready` at 0.05 s of `ManualSoundClock`, `LoadCount` 1.
+- [x] **T4.1** [core] Adicionar `ISoundClipLoader`, `SoundLoadState`, `ISoundClock` e `PreloadScope`, `PreloadHandle` a `Uninarok.Audio`; criar `Assets/Scripts/Audio/Testing/Uninarok.Audio.Testing.asmdef` (Editor, `UNITY_INCLUDE_TESTS`) com `ManualSoundClock`, `FakeSoundClipLoader` (`SetDelay`, `LoadCount`, `UnloadCount`, clipes de `AudioClip.Create`), `FakeSoundMixerLevels` (plano §4.11). (FR-4, FR-10)
+  *Done when:* o projeto compila; um caso `FakeSoundClipLoaderTests` passa: uma carga com `SetDelay(cue, 0.05)` reporta `Loading` a 0,04 s e `Ready` a 0,05 s de `ManualSoundClock`, `LoadCount` 1.
 
-- [x] **T4.2** [core] Tests first for `SoundOnDemandList`: capacity 3, 4th add evicts the oldest and returns it, 5th the next; adding a present row returns false and does not reorder; `Remove`; `Clear` returns the rows; no allocation after construction; `[Ignore("pending T4.3")]`; stub. (FR-4, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T4.2** [core] Testes primeiro para `SoundOnDemandList`: capacidade 3, a 4ª adição expulsa a mais antiga e a devolve, a 5ª a seguinte; adicionar uma linha presente devolve false e não reordena; `Remove`; `Clear` devolve as linhas; nenhuma alocação após a construção; `[Ignore("pending T4.3")]`; stub. (FR-4, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T4.3** [core] Implement `SoundOnDemandList` as a fixed ring per plan §4.5 (D10); remove the T4.2 `[Ignore]`s. (FR-4)
-  *Done when:* all `SoundOnDemandListTests` pass including the 0 B allocation case.
+- [x] **T4.3** [core] Implementar `SoundOnDemandList` como um anel fixo conforme plano §4.5 (D10); remover os `[Ignore]`s da T4.2. (FR-4)
+  *Done when:* todos os `SoundOnDemandListTests` passam, inclusive o caso de alocação de 0 B.
 
-- [x] **T4.4** [core] Tests first for the cue table and preload (`SoundPreloadTests`, table-level cases of plan §6, driven by `FakeSoundClipLoader` and `ManualSoundClock` through the internal `SoundCueTable` API the task defines): two requests on one cue load it once; releasing one keeps it, both unload it; `IsDone` only after the last cue; 1,000 `IsDone` polls allocate 0 B; `WaitAsync` completes; a second `Release` ignored; `EndMapScope` releases `Map` slots only, keeps `Session` ones (`LoadCount` stays 1) and empties the on-demand list; an evicted cue still playing unloads only when its last voice ends; a preloaded cue never enters the list and a listed cue that gets preloaded leaves it; a loader reporting a `Ready` cue as `Unloaded` resets the row; a "summoned unit" release unloads only cues no other request holds. `[Ignore("pending T4.5")]`; stubs `SoundCueTable`. (FR-4, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T4.4** [core] Testes primeiro para a tabela de sinais e pré-carga (`SoundPreloadTests`, casos em nível de tabela do plano §6, conduzidos por `FakeSoundClipLoader` e `ManualSoundClock` pela API interna `SoundCueTable` que a tarefa define): dois pedidos em um sinal o carregam uma vez; liberar um o mantém, ambos o descarregam; `IsDone` só após o último sinal; 1.000 consultas de `IsDone` alocam 0 B; `WaitAsync` completa; um segundo `Release` ignorado; `EndMapScope` libera só slots `Map`, mantém os `Session` (`LoadCount` permanece 1) e esvazia a lista sob demanda; um sinal expulso ainda tocando descarrega só quando sua última voz termina; um sinal pré-carregado nunca entra na lista e um sinal listado que é pré-carregado sai dela; um loader que reporta um sinal `Ready` como `Unloaded` reinicia a linha; uma liberação de "unidade invocada" descarrega só sinais que nenhum outro pedido mantém. `[Ignore("pending T4.5")]`; stubs `SoundCueTable`. (FR-4, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T4.5** [critical] Implement `SoundCueTable` (rows, holds, `OnDemand`, `Playing`, `Copies`, `Always`, state; waiting lists; preload slots with generation; `Remaining` counting; `Release`; `EndMapScope`) per plan §4.5, D10, D19; remove the T4.4 `[Ignore]`s. (FR-4)
-  *Done when:* all table-level `SoundPreloadTests` pass.
+- [x] **T4.5** [critical] Implementar `SoundCueTable` (linhas, holds, `OnDemand`, `Playing`, `Copies`, `Always`, estado; listas de espera; slots de pré-carga com geração; contagem de `Remaining`; `Release`; `EndMapScope`) conforme plano §4.5, D10, D19; remover os `[Ignore]`s da T4.4. (FR-4)
+  *Done when:* todos os `SoundPreloadTests` em nível de tabela passam.
 
-- [x] **T4.6** [core] Create `Assets/Tests/PlayMode/Audio/Uninarok.Audio.PlayTests.asmdef` (refs per plan §3) and `AddressablesSoundClipLoaderPlayTests` (no `AudioClip` loaded by loading a cue; `Load` → `Ready` only once every clip of the cue has `loadState Loaded` (`Loading` reads as not ready, `Unloaded` after `LoadAudioData()` as the safety net); a second `Load` of a cue already held makes no new handle; `Unload` → `Unloaded` and `State` after `Unload` throws nothing; reload after `Unload` works; a cue sharing its wav with another stays `Ready`), `NeedsData`: `[Ignore("pending T4.7")]` and ignored by a message while no wav exists; stub `AddressablesSoundClipLoader`. (FR-4, FR-11)
-  *Done when:* project compiles; the PlayMode tests are listed as ignored.
+- [x] **T4.6** [core] Criar `Assets/Tests/PlayMode/Audio/Uninarok.Audio.PlayTests.asmdef` (refs conforme plano §3) e `AddressablesSoundClipLoaderPlayTests` (nenhum `AudioClip` carregado ao carregar um sinal; `Load` → `Ready` só quando todo clipe do sinal tem `loadState Loaded` (`Loading` lê como não pronto, `Unloaded` após `LoadAudioData()` como rede de segurança); um segundo `Load` de um sinal já mantido não cria novo handle; `Unload` → `Unloaded` e `State` após `Unload` não lança nada; recarga após `Unload` funciona; um sinal que compartilha seu wav com outro permanece `Ready`), `NeedsData`: `[Ignore("pending T4.7")]` e ignorado por mensagem enquanto não existir wav; stub `AddressablesSoundClipLoader`. (FR-4, FR-11)
+  *Done when:* o projeto compila; os testes PlayMode são listados como ignorados.
 
-- [x] **T4.7** [core] Implement `AddressablesSoundClipLoader` (`Addressables.LoadAssetAsync<AudioClip>(RuntimeKey)` per clip, one handle per clip, `Load` a no-op for a cue already held, `Unload` releases each handle once only if `IsValid()` and clears it, every read of `Status`/`IsDone`/`Result` guarded by `IsValid()`, polling `AudioClip.loadState` for readiness (`Loading` → not ready, `Loaded` → ready; wavs are imported with `preloadAudioData = true`, so the clip loads by itself), `LoadAudioData()` only as a safety net once if a loaded clip is `Unloaded`, allocation-free `State` with the `IsValid`, destroyed-clip and `loadState` checks, one warning per failed cue) per plan §4.5; remove the T4.6 `[Ignore("pending...")]` but keep the `NeedsData` ignore message. (FR-4, FR-11)
-  *Done when:* project compiles and the PlayMode class is listed as ignored only with the "needs wavs" message (it runs once wavs exist).
+- [x] **T4.7** [core] Implementar `AddressablesSoundClipLoader` (`Addressables.LoadAssetAsync<AudioClip>(RuntimeKey)` por clipe, um handle por clipe, `Load` sem efeito para um sinal já mantido, `Unload` libera cada handle uma só vez apenas se `IsValid()` e o limpa, toda leitura de `Status`/`IsDone`/`Result` protegida por `IsValid()`, consulta de `AudioClip.loadState` para prontidão (`Loading` → não pronto, `Loaded` → pronto; os wavs são importados com `preloadAudioData = true`, então o clipe carrega sozinho), `LoadAudioData()` só como rede de segurança uma vez se um clipe carregado está `Unloaded`, `State` sem alocação com as verificações de `IsValid`, clipe destruído e `loadState`, um aviso por sinal que falhou) conforme plano §4.5; remover o `[Ignore("pending...")]` da T4.6 mas manter a mensagem de ignore `NeedsData`. (FR-4, FR-11)
+  *Done when:* o projeto compila e a classe PlayMode é listada como ignorada só com a mensagem "needs wavs" (ela roda quando existirem wavs).
 
-## Phase 5: Audio centre
+## Fase 5: Centro de áudio
 
-- [x] **T5.1** [core] Tests first for `SoundRequestBuffer`: 30 requests of one cue in a frame give one entry with the highest given volume and the nearest place (a UI place counts as distance 0); a different cue keeps its own entry; handle-bearing requests are never merged; cleared each frame; no allocation after warm-up; `[Ignore("pending T5.2")]`; stub. (FR-6, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T5.1** [core] Testes primeiro para `SoundRequestBuffer`: 30 pedidos de um sinal em um frame dão uma entrada com o maior volume dado e o lugar mais próximo (um lugar UI conta como distância 0); um sinal diferente mantém sua própria entrada; pedidos com handle nunca são fundidos; limpo a cada frame; nenhuma alocação após aquecimento; `[Ignore("pending T5.2")]`; stub. (FR-6, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T5.2** [core] Implement `SoundRequestBuffer` (preallocated array keyed by cue, separate list for handle-bearing) per plan §4.6, D16; remove the T5.1 `[Ignore]`s. (FR-6)
-  *Done when:* all `SoundRequestBufferTests` pass, including the 0 B case.
+- [x] **T5.2** [core] Implementar `SoundRequestBuffer` (array pré-alocado indexado por sinal, lista separada para pedidos com handle) conforme plano §4.6, D16; remover os `[Ignore]`s da T5.1. (FR-6)
+  *Done when:* todos os `SoundRequestBufferTests` passam, inclusive o caso de 0 B.
 
-- [x] **T5.3** [core] Tests first for the centre: add `ISoundCentre`, `SoundHandle`, `SoundCounters`, `SoundCentre` (constructor and members as stubs) per plan §4.6, and `SoundCentrePlayTests` and `SoundPoolTests` with every case listed in plan §6 for them, plus the play-level cases of `SoundPreloadTests` (preloaded cue plays in the frame asked; 50 ms load plays, 200 ms dropped with `DroppedLoads` +1, loader never asked to complete synchronously; delay 300 ms lets the 200 ms load play; on-demand size 2/3 eviction and reload with `LoadCount` 2; map change leaves the always set and playing one-shots), built on in-test `SoundSettings` instances, `FakeSoundClipLoader`, `FakeSoundMixerLevels`, `ManualSoundClock`; every test `[Ignore("pending T5.4/T5.5/T5.6")]` named per target task. (FR-4, FR-5, FR-6, FR-11, FR-12, FR-10)
-  *Done when:* project compiles; the tests are listed as ignored, each with the task that enables it.
+- [x] **T5.3** [core] Testes primeiro para o centro: adicionar `ISoundCentre`, `SoundHandle`, `SoundCounters`, `SoundCentre` (construtor e membros como stubs) conforme plano §4.6, e `SoundCentrePlayTests` e `SoundPoolTests` com todo caso listado no plano §6 para eles, mais os casos em nível de reprodução de `SoundPreloadTests` (sinal pré-carregado toca no frame pedido; carga de 50 ms toca, 200 ms descartada com `DroppedLoads` +1, o loader nunca é solicitado a completar de forma síncrona; atraso de 300 ms deixa a carga de 200 ms tocar; tamanho sob demanda 2/3 com expulsão e recarga com `LoadCount` 2; a troca de mapa deixa o conjunto permanente e os one-shots tocando), construídos sobre instâncias de `SoundSettings` no teste, `FakeSoundClipLoader`, `FakeSoundMixerLevels`, `ManualSoundClock`; todo teste `[Ignore("pending T5.4/T5.5/T5.6")]` nomeado por tarefa alvo. (FR-4, FR-5, FR-6, FR-11, FR-12, FR-10)
+  *Done when:* o projeto compila; os testes são listados como ignorados, cada um com a tarefa que o habilita.
 
-- [x] **T5.4** [core] Implement in `SoundCentre`: pools (`ObjectPool<AudioSource>` for 3D and UI, warm-up, `SoundSourceConfig.Apply` at creation), `SoundVoices` (preallocated active array, generations), volumes (`SetMasterVolume`, `SetCategoryVolume`, `VolumeOf`, `VolumesChanged`, writes through `ISoundMixerLevels` to the one mixer; first-`Tick` write of defaults), `AudioMixerLevels` adapter (one warning per parameter on `false`), voice start (routing to `category.Output`, clip pick and pitch with `System.Random`, given volume = base × request, priority via `SoundPriority`, position flattened to (x, 0, z)), and the `PlayAt/PlayOn/PlayUi` request entry. Enable the T5.3 cases for routing, given volume, volumes and mixer writes, clip and pitch choice, priority, pool stability. (FR-5, FR-6, FR-11, FR-12)
-  *Done when:* the T5.3 cases tagged "pending T5.4" pass, and `SoundPoolTests` shows `CountAll` stable over 1,000 plays.
+- [x] **T5.4** [core] Implementar em `SoundCentre`: pools (`ObjectPool<AudioSource>` para 3D e UI, aquecimento, `SoundSourceConfig.Apply` na criação), `SoundVoices` (array ativo pré-alocado, gerações), volumes (`SetMasterVolume`, `SetCategoryVolume`, `VolumeOf`, `VolumesChanged`, escritas por `ISoundMixerLevels` no único mixer; escrita dos padrões no primeiro `Tick`), adaptador `AudioMixerLevels` (um aviso por parâmetro em `false`), início de voz (roteamento para `category.Output`, escolha de clipe e pitch com `System.Random`, volume dado = base × pedido, prioridade via `SoundPriority`, posição achatada para (x, 0, z)), e a entrada de pedidos `PlayAt/PlayOn/PlayUi`. Habilitar os casos da T5.3 de roteamento, volume dado, volumes e escritas de mixer, escolha de clipe e pitch, prioridade, estabilidade do pool. (FR-5, FR-6, FR-11, FR-12)
+  *Done when:* os casos da T5.3 marcados "pending T5.4" passam, e `SoundPoolTests` mostra `CountAll` estável em 1.000 reproduções.
 
-- [x] **T5.5** [critical] Implement in `SoundCentre.Tick`: flush rules 1 to 5 (zero volume, muted, silent distance, copies, load-state check with `DroppedZeroVolume`/`DroppedMuted`/`DroppedSilent`/`DroppedCopies`), the no-preload path (on-demand list entry, parked request with deadline, `DroppedLoads`, never a synchronous wait), the validity re-check (D19), preload API (`Preload`, `IsDone`, `WaitAsync`, `Release`), `EndMapScope`, following of unit-placed voices (stop following when the unit is destroyed or inactive), one-shot end by clock, unload on last voice end. Enable the T5.3 cases tagged "pending T5.5". (FR-4, FR-5, FR-6, FR-12)
-  *Done when:* all T5.3 cases tagged "pending T5.5" pass (dedupe 30 → 1, 5th copy dropped, 25 cells dropped, units 0 vs effects, load-delay cases, on-demand eviction, map-change case, unit follow and deactivate).
+- [x] **T5.5** [critical] Implementar em `SoundCentre.Tick`: regras de flush 1 a 5 (volume zero, mudo, distância de silêncio, cópias, verificação de estado de carga com `DroppedZeroVolume`/`DroppedMuted`/`DroppedSilent`/`DroppedCopies`), o caminho sem pré-carga (entrada na lista sob demanda, pedido estacionado com prazo, `DroppedLoads`, nunca uma espera síncrona), a nova verificação de validade (D19), API de pré-carga (`Preload`, `IsDone`, `WaitAsync`, `Release`), `EndMapScope`, o seguimento de vozes colocadas em unidades (parar de seguir quando a unidade é destruída ou inativa), fim de one-shot pelo clock, descarga no fim da última voz. Habilitar os casos da T5.3 marcados "pending T5.5". (FR-4, FR-5, FR-6, FR-12)
+  *Done when:* todos os casos da T5.3 marcados "pending T5.5" passam (dedupe 30 → 1, 5ª cópia descartada, 25 células descartado, units 0 vs effects, casos de atraso de carga, expulsão sob demanda, caso de troca de mapa, seguimento de unidade e desativação).
 
-- [x] **T5.6** [core] Implement the handle-bearing family (`StartAt/StartOn/StartUi`, `Stop`, `IsPlaying`; never merged, not counted in copies, `Stop` while still buffered cancels, loops stop at `EndMapScope`). Enable the T5.3 cases tagged "pending T5.6". (FR-5, FR-6)
-  *Done when:* those cases pass: loop stops on its handle and on `EndMapScope`; two `StartAt` of one cue in a frame get two sources and `Copies` stays 0.
+- [x] **T5.6** [core] Implementar a família com handle (`StartAt/StartOn/StartUi`, `Stop`, `IsPlaying`; nunca fundidos, não contados em cópias, `Stop` enquanto ainda em buffer cancela, loops param em `EndMapScope`). Habilitar os casos da T5.3 marcados "pending T5.6". (FR-5, FR-6)
+  *Done when:* esses casos passam: um loop para no seu handle e em `EndMapScope`; dois `StartAt` de um sinal em um frame recebem duas fontes e `Copies` permanece 0.
 
-- [x] **T5.7** [core] Add the dev-guarded members of `SoundCentre` (`#if UNITY_EDITOR || DEVELOPMENT_BUILD`): `SoundDebugInfo`, `FillDebug`, `SetSpatialOverride` (validated, refused with the data in force kept), `SpatialInForce`, `ClearSpatialOverride`, re-applying the rebuilt curves to every pooled 3D source (D6, D21); and the `SoundSettings.Changed` handler that rebuilds curves and volumes in the editor (FR-12). Add the override cases of `SoundSpatialTests`. (FR-7, FR-8, FR-12)
-  *Done when:* the override cases pass: `SpatialInForce` returns the override, `ClearSpatialOverride` the settings' data, an invalid override is refused with one warning, a changed `BlendShape` changes only the blend on a playing test source, and `SoundSettings.Changed` raised in a test rebuilds the curves.
+- [x] **T5.7** [core] Adicionar os membros de `SoundCentre` protegidos por dev (`#if UNITY_EDITOR || DEVELOPMENT_BUILD`): `SoundDebugInfo`, `FillDebug`, `SetSpatialOverride` (validado, recusado mantendo os dados em vigor), `SpatialInForce`, `ClearSpatialOverride`, reaplicando as curvas reconstruídas a toda fonte 3D do pool (D6, D21); e o handler de `SoundSettings.Changed` que reconstrói curvas e volumes no editor (FR-12). Adicionar os casos de override a `SoundSpatialTests`. (FR-7, FR-8, FR-12)
+  *Done when:* os casos de override passam: `SpatialInForce` devolve o override, `ClearSpatialOverride` os dados das configurações, um override inválido é recusado com um aviso, um `BlendShape` alterado muda só a mistura em uma fonte de teste tocando, e `SoundSettings.Changed` disparado em um teste reconstrói as curvas.
 
-- [x] **T5.8** [core] Implement `SoundSystem` and `SoundCentreDriver`: `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]` boot, hidden `DontDestroyOnLoad` root `[Uninarok Audio]`, driver with `[DefaultExecutionOrder(960)]` calling `Tick` in `LateUpdate`, the one `AudioListener` child posed from `SoundListenerRule` (origin, yaw 0 without a source), settings loaded by address with `WaitForCompletion`, missing settings → one warning and an empty centre, `Session` preload of `AlwaysPreload`, `[AutoStaticsCleanup]` reset, `Dispose`. Add `SoundBootTests` (EditMode, in-test settings): a missing settings asset gives an empty centre that resolves nothing and logs no error. (FR-4, FR-5, FR-7, FR-12)
-  *Done when:* `SoundBootTests` pass; entering play mode with the project as it is logs no error and `FindObjectsByType<AudioListener>` returns the one under `[Uninarok Audio]` plus the camera rig's (still present until T6.2).
+- [x] **T5.8** [core] Implementar `SoundSystem` e `SoundCentreDriver`: boot `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`, raiz oculta `DontDestroyOnLoad` `[Uninarok Audio]`, driver com `[DefaultExecutionOrder(960)]` chamando `Tick` em `LateUpdate`, o único filho `AudioListener` posicionado por `SoundListenerRule` (origem, yaw 0 sem fonte), configurações carregadas por endereço com `WaitForCompletion`, configurações ausentes → um aviso e um centro vazio, pré-carga `Session` de `AlwaysPreload`, reset `[AutoStaticsCleanup]`, `Dispose`. Adicionar `SoundBootTests` (EditMode, configurações no teste): um asset de configurações ausente dá um centro vazio que não resolve nada e não registra erro. (FR-4, FR-5, FR-7, FR-12)
+  *Done when:* `SoundBootTests` passam; entrar em play mode com o projeto como está não registra erro e `FindObjectsByType<AudioListener>` devolve o que está sob `[Uninarok Audio]` mais o do rig de câmera (ainda presente até a T6.2).
 
-- [x] **T5.9** [core] Add profiler markers `Sound.Tick`, `Sound.Flush`, `Sound.Follow` and `SoundAudioDisabledTests` (centre boots, plays, preloads and ends one-shots with `LogAssert.NoUnexpectedReceived`, in-test settings). (FR-9, FR-10)
-  *Done when:* `SoundAudioDisabledTests` pass in the normal run; the three markers appear in a Profiler capture of a play-mode run (pasted in the commit body).
+- [x] **T5.9** [core] Adicionar marcadores de profiler `Sound.Tick`, `Sound.Flush`, `Sound.Follow` e `SoundAudioDisabledTests` (o centro inicia, toca, pré-carrega e termina one-shots com `LogAssert.NoUnexpectedReceived`, configurações no teste). (FR-9, FR-10)
+  *Done when:* `SoundAudioDisabledTests` passam na execução normal; os três marcadores aparecem em uma captura do Profiler de uma execução em play mode (colada no corpo do commit).
 
-- [x] **T5.10** [core] Tests first for the fake centre: `FakeSoundCentreSampleTests` (a sample consumer plays a cue on a unit and preloads a set; the fake records cue, place, category, then the preload and its release, in order; `Names` table answers lookups; `PreloadsDone` drives `IsDone` and `WaitAsync`; `Start*`/`Stop` recorded with `HasHandle`/`Loop`); `[Ignore("pending T5.11")]`; stubs `FakeSoundCentre`, `SoundCall`, `SoundCallKind` in `Uninarok.Audio.Testing`. (FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T5.10** [core] Testes primeiro para o centro falso: `FakeSoundCentreSampleTests` (um consumidor de exemplo toca um sinal em uma unidade e pré-carrega um conjunto; o falso registra sinal, lugar, categoria, depois a pré-carga e sua liberação, em ordem; a tabela `Names` responde consultas; `PreloadsDone` conduz `IsDone` e `WaitAsync`; `Start*`/`Stop` registrados com `HasHandle`/`Loop`); `[Ignore("pending T5.11")]`; stubs `FakeSoundCentre`, `SoundCall`, `SoundCallKind` em `Uninarok.Audio.Testing`. (FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T5.11** [core] Implement `FakeSoundCentre` per plan §4.11; remove the T5.10 `[Ignore]`s. (FR-10)
-  *Done when:* `FakeSoundCentreSampleTests` pass with no audio, scene or clip.
+- [x] **T5.11** [core] Implementar `FakeSoundCentre` conforme plano §4.11; remover os `[Ignore]`s da T5.10. (FR-10)
+  *Done when:* `FakeSoundCentreSampleTests` passam sem áudio, cena nem clipe.
 
-## Phase 6: Camera rig listener removal (SPEC-0009 FR-12 revision)
+## Fase 6: Remoção do listener do rig de câmera (revisão do FR-12 da SPEC-0009)
 
-- [x] **T6.1** [quick] Tests first: `RoCameraRigListenerTests` in `Assets/Tests/EditMode/CameraRig/` (`RoCameraRig.Create` builds no `AudioListener` in its hierarchy; `RoCameraRig.prefab` has none), `[Ignore("pending T6.2")]`; add a reference to `Uninarok.Audio` only if the test needs it. (FR-7)
-  *Done when:* project compiles; the two tests are listed as ignored.
+- [x] **T6.1** [quick] Testes primeiro: `RoCameraRigListenerTests` em `Assets/Tests/EditMode/CameraRig/` (`RoCameraRig.Create` não constrói `AudioListener` em sua hierarquia; `RoCameraRig.prefab` não tem nenhum), `[Ignore("pending T6.2")]`; adicionar uma referência a `Uninarok.Audio` só se o teste precisar. (FR-7)
+  *Done when:* o projeto compila; os dois testes são listados como ignorados.
 
-- [x] **T6.2** [core] Remove `output.AddComponent<AudioListener>()` from `Assets/Scripts/CameraRig/RoCameraRig.cs` and delete the `AudioListener` component from `RoCameraRig.prefab` (through Unity-MCP); remove the T6.1 `[Ignore]`s. (FR-7)
-  *Done when:* `RoCameraRigListenerTests` pass; Grep finds no `AudioListener` under `Assets/Scripts/CameraRig`; the existing CameraRig tests still pass; entering play mode on Bootstrap logs no "no audio listener" warning.
+- [x] **T6.2** [core] Remover `output.AddComponent<AudioListener>()` de `Assets/Scripts/CameraRig/RoCameraRig.cs` e apagar o componente `AudioListener` de `RoCameraRig.prefab` (pelo Unity-MCP); remover os `[Ignore]`s da T6.1. (FR-7)
+  *Done when:* `RoCameraRigListenerTests` passam; o Grep não encontra `AudioListener` em `Assets/Scripts/CameraRig`; os testes existentes do CameraRig ainda passam; entrar em play mode no Bootstrap não registra aviso "no audio listener".
 
-## Phase 7: Editor import, cues, Addressables entries, catalog (`Uninarok.Audio.Editor`)
+## Fase 7: Importação no editor, sinais, entradas Addressables, catálogo (`Uninarok.Audio.Editor`)
 
-- [x] **T7.1** [core] Create `Assets/Scripts/Audio/Editor/Uninarok.Audio.Editor.asmdef` (`includePlatforms: [Editor]`, refs per plan §3, no RoImport reference) with a first file `SoundMenu.cs` holding the menu root `Tools/Ragnarok/Audio` and an empty `Sync Sounds` entry that logs "nothing to do"; add `WavFixture` (writes synthetic PCM wavs under `Assets/Audio/__soundtests/`, never reads) to `Uninarok.Audio.Testing`. (FR-1, FR-10)
-  *Done when:* project compiles; the menu entry shows; a `WavFixtureTests` case writes a 0.5 s and a 1.5 s wav, `AssetDatabase.ImportAsset` imports them, and `AudioClip.length` reads 0.5 and 1.5 (±0.05), then `TearDown` deletes the folder.
+- [x] **T7.1** [core] Criar `Assets/Scripts/Audio/Editor/Uninarok.Audio.Editor.asmdef` (`includePlatforms: [Editor]`, refs conforme plano §3, sem referência a RoImport) com um primeiro arquivo `SoundMenu.cs` contendo a raiz de menu `Tools/Ragnarok/Audio` e uma entrada `Sync Sounds` vazia que registra "nothing to do"; adicionar `WavFixture` (escreve wavs PCM sintéticos em `Assets/Audio/__soundtests/`, nunca lê) a `Uninarok.Audio.Testing`. (FR-1, FR-10)
+  *Done when:* o projeto compila; a entrada de menu aparece; um caso `WavFixtureTests` escreve um wav de 0,5 s e um de 1,5 s, `AssetDatabase.ImportAsset` os importa, e `AudioClip.length` lê 0,5 e 1,5 (±0,05), depois `TearDown` apaga a pasta.
 
-- [x] **T7.2** [core] Tests first for `SoundImportRules` (`SoundImportRuleTests`: `Choose` at 0.99 s and 1.0 s; `Apply` sets mono, preserve sample rate, PCM + decompress on load for Short, Vorbis + compressed in memory with `LongQuality` for Long, never streaming, `preloadAudioData = true` and `loadInBackground` true, all read through the importer's sample settings (`GetOverrideSampleSettings` / `defaultSampleSettings`), not the obsolete importer property; platform overrides cleared); `[Ignore("pending T7.3")]`; stub `SoundImportRules`, `SoundBucket`. (FR-2, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T7.2** [core] Testes primeiro para `SoundImportRules` (`SoundImportRuleTests`: `Choose` a 0,99 s e 1,0 s; `Apply` define mono, preservar taxa de amostragem, PCM + decompress on load para Short, Vorbis + compressed in memory com `LongQuality` para Long, nunca streaming, `preloadAudioData = true` e `loadInBackground` true, tudo lido pelas configurações de amostra do importador (`GetOverrideSampleSettings` / `defaultSampleSettings`), não pela propriedade obsoleta do importador; overrides de plataforma limpos); `[Ignore("pending T7.3")]`; stub `SoundImportRules`, `SoundBucket`. (FR-2, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T7.3** [core] Implement `SoundImportRules` (`Choose`, `Apply`, `RulesHash` registered with `AssetDatabase.RegisterCustomDependency("Uninarok/SoundImportRules")`, `Load` with defaults and one warning if absent) and create `Assets/Editor/Audio/SoundImportRules.asset`; remove the T7.2 `[Ignore]`s. (FR-2, FR-1)
-  `Apply` sets `preloadAudioData = true` in the per-platform sample settings and `loadInBackground` true.
-  *Done when:* all `SoundImportRuleTests` pass (including `preloadAudioData` true in the sample settings); the asset exists with threshold 1 s and quality 0.7.
+- [x] **T7.3** [core] Implementar `SoundImportRules` (`Choose`, `Apply`, `RulesHash` registrado com `AssetDatabase.RegisterCustomDependency("Uninarok/SoundImportRules")`, `Load` com padrões e um aviso se ausente) e criar `Assets/Editor/Audio/SoundImportRules.asset`; remover os `[Ignore]`s da T7.2. (FR-2, FR-1)
+  `Apply` define `preloadAudioData = true` nas configurações de amostra por plataforma e `loadInBackground` true.
+  *Done when:* todos os `SoundImportRuleTests` passam (inclusive `preloadAudioData` true nas configurações de amostra); o asset existe com limiar de 1 s e qualidade 0,7.
 
-- [x] **T7.4** [core] Tests first for the import pipeline: `SoundImportPostprocessTests` with every case of plan §6 (settings by themselves on a dropped fixture, including `preloadAudioData = true` read through the sample settings, not the obsolete importer property; cue with defaults and category by folder; `audio` entry; catalog key; hand-changed load type put back; owner-edited `BaseVolume` survives re-import and `SoundCueSync.Run()`; deleted cue made again; corrupt `.wav` listed once and the rest completes; file under `Assets/Audio/BGM/__soundtests/` gets no cue, entry or key; threshold change moves a 1.5 s fixture between buckets; `.meta` keeps the settings, V13) using `WavFixture`; each `[Ignore("pending T7.5")]` or `"pending T7.11"`; stubs `SoundImportPostprocessor`, `SoundCueSync`. (FR-1, FR-2, FR-10)
-  *Done when:* project compiles; tests listed as ignored, each with the enabling task.
+- [x] **T7.4** [core] Testes primeiro para o pipeline de importação: `SoundImportPostprocessTests` com todo caso do plano §6 (configurações por conta própria em uma fixture solta, inclusive `preloadAudioData = true` lido pelas configurações de amostra, não pela propriedade obsoleta do importador; sinal com padrões e categoria por pasta; entrada `audio`; chave de catálogo; tipo de carga alterado à mão restaurado; `BaseVolume` editado pelo dono sobrevive à reimportação e a `SoundCueSync.Run()`; sinal apagado refeito; `.wav` corrompido listado uma vez e o resto termina; arquivo em `Assets/Audio/BGM/__soundtests/` não recebe sinal, entrada nem chave; mudança de limiar move uma fixture de 1,5 s entre buckets; o `.meta` mantém as configurações, V13) usando `WavFixture`; cada um `[Ignore("pending T7.5")]` ou `"pending T7.11"`; stubs `SoundImportPostprocessor`, `SoundCueSync`. (FR-1, FR-2, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados, cada um com a tarefa que o habilita.
 
-- [x] **T7.5** [core] Implement `SoundImportPostprocessor` (scope rule, `OnPreprocessAudio` on every import, `userData` `len=` bucket, `OnPostprocessAudio` length check, queued re-import in `OnPostprocessAllAssets` at most once per wav, `DependsOnCustomDependency`, `GetVersion`, unreadable and unsupported listing); enable the T7.4 cases tagged "pending T7.5". (FR-1, FR-2)
-  The rules applied on every import include `preloadAudioData = true` (per-platform sample settings, `loadInBackground` true).
-  *Done when:* those cases pass (settings applied with `preloadAudioData` true in the sample settings, hand change reverted, threshold change moves the fixture, `.meta` persists) and a second import of an unchanged fixture queues no re-import.
+- [x] **T7.5** [core] Implementar `SoundImportPostprocessor` (regra de escopo, `OnPreprocessAudio` em toda importação, bucket `len=` em `userData`, verificação de duração em `OnPostprocessAudio`, reimportação enfileirada em `OnPostprocessAllAssets` no máximo uma vez por wav, `DependsOnCustomDependency`, `GetVersion`, listagem de ilegíveis e não suportados); habilitar os casos da T7.4 marcados "pending T7.5". (FR-1, FR-2)
+  As regras aplicadas em toda importação incluem `preloadAudioData = true` (configurações de amostra por plataforma, `loadInBackground` true).
+  *Done when:* esses casos passam (configurações aplicadas com `preloadAudioData` true nas configurações de amostra, alteração à mão revertida, mudança de limiar move a fixture, `.meta` persiste) e uma segunda importação de uma fixture inalterada não enfileira reimportação.
 
-- [x] **T7.6** [core] Tests first for `SoundCuePlan.Decide` (`SoundCuePlanTests`: make only missing, keep existing, orphans listed, ordinal order); `[Ignore("pending T7.7")]`; stub. (FR-1, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T7.6** [core] Testes primeiro para `SoundCuePlan.Decide` (`SoundCuePlanTests`: criar só os ausentes, manter os existentes, órfãos listados, ordem ordinal); `[Ignore("pending T7.7")]`; stub. (FR-1, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T7.7** [core] Implement `SoundCuePlan.Decide`; remove the T7.6 `[Ignore]`s. (FR-1)
-  *Done when:* all `SoundCuePlanTests` pass.
+- [x] **T7.7** [core] Implementar `SoundCuePlan.Decide`; remover os `[Ignore]`s da T7.6. (FR-1)
+  *Done when:* todos os `SoundCuePlanTests` passam.
 
-- [x] **T7.8** [core] Tests first for `SoundCatalogBuilder.Build` (`SoundCatalogBuilderTests`: keys sorted ordinally; duplicate key → ordinal-first path wins and the other reported; BGM never present; `Write` rewrites only on change); `[Ignore("pending T7.9")]`; stub. (FR-1, FR-3, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T7.8** [core] Testes primeiro para `SoundCatalogBuilder.Build` (`SoundCatalogBuilderTests`: chaves ordenadas ordinalmente; chave duplicada → o caminho ordinalmente primeiro vence e o outro é reportado; BGM nunca presente; `Write` reescreve só quando há mudança); `[Ignore("pending T7.9")]`; stub. (FR-1, FR-3, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T7.9** [core] Implement `SoundCatalogBuilder.Build` and `Write` (writes `Assets/Data/Audio/SoundCatalog.asset`, creating it when absent); remove the T7.8 `[Ignore]`s. (FR-1, FR-3)
-  *Done when:* all `SoundCatalogBuilderTests` pass; a second `Write` with the same input leaves the asset's file timestamp unchanged.
+- [x] **T7.9** [core] Implementar `SoundCatalogBuilder.Build` e `Write` (escreve `Assets/Data/Audio/SoundCatalog.asset`, criando-o quando ausente); remover os `[Ignore]`s da T7.8. (FR-1, FR-3)
+  *Done when:* todos os `SoundCatalogBuilderTests` passam; um segundo `Write` com a mesma entrada deixa o timestamp do arquivo do asset inalterado.
 
-- [x] **T7.10** [core] Implement `SoundAddressables.Ensure` (groups `audio` with `PackSeparately`, local, include in build; `audio-data` `PackTogether`, local; missing wav and cue entries with the project path as address; the two folder entries `Assets/Settings/Audio` and `Assets/Data/Audio` added when those folders exist; returns the change count) with `SoundAddressablesTests` (creates the two groups and missing entries; second run returns 0; schema checks; existing groups untouched). (FR-1, FR-11)
-  *Done when:* `SoundAddressablesTests` pass; the existing `RoCatalogAddressables` tests still pass.
+- [x] **T7.10** [core] Implementar `SoundAddressables.Ensure` (grupos `audio` com `PackSeparately`, local, incluir no build; `audio-data` `PackTogether`, local; entradas de wav e sinal ausentes com o caminho do projeto como endereço; as duas entradas de pasta `Assets/Settings/Audio` e `Assets/Data/Audio` adicionadas quando essas pastas existem; devolve a contagem de mudanças) com `SoundAddressablesTests` (cria os dois grupos e as entradas ausentes; segunda execução devolve 0; verificações de schema; grupos existentes intocados). (FR-1, FR-11)
+  *Done when:* `SoundAddressablesTests` passam; os testes existentes de `RoCatalogAddressables` ainda passam.
 
-- [x] **T7.11** [core] Implement `SoundCueSync` (`Run`, `Queue`, `RebuildPending`, batching on `EditorApplication.delayCall` outside the import callback; creates only missing cues beside the wav as `<wav>.asset` with the defaults and category from `SoundSettings.FolderRule` by first sub-folder; never writes an existing cue; deleted cue made again; cues without a wav kept and reported; calls `SoundAddressables.Ensure` and rebuilds the catalog when the cue set changed), `SoundCatalogEditor.Load()` (runs a pending rebuild first), and wire `Sync Sounds` to `Run()`. Enable the T7.4 cases tagged "pending T7.11". (FR-1, FR-3, FR-11, FR-12)
-  *Done when:* those cases pass (cue with defaults, entry, key, edits survive `Run()`, deleted cue remade, BGM ignored, corrupt wav listed once); `SoundCatalogEditor.Load()` returns a cue with no scene open.
+- [x] **T7.11** [core] Implementar `SoundCueSync` (`Run`, `Queue`, `RebuildPending`, agrupamento em `EditorApplication.delayCall` fora do callback de importação; cria só sinais ausentes ao lado do wav como `<wav>.asset` com os padrões e a categoria de `SoundSettings.FolderRule` pela primeira subpasta; nunca escreve um sinal existente; sinal apagado refeito; sinais sem wav mantidos e reportados; chama `SoundAddressables.Ensure` e reconstrói o catálogo quando o conjunto de sinais mudou), `SoundCatalogEditor.Load()` (executa antes uma reconstrução pendente), e ligar `Sync Sounds` a `Run()`. Habilitar os casos da T7.4 marcados "pending T7.11". (FR-1, FR-3, FR-11, FR-12)
+  *Done when:* esses casos passam (sinal com padrões, entrada, chave, edições sobrevivem a `Run()`, sinal apagado refeito, BGM ignorado, wav corrompido listado uma vez); `SoundCatalogEditor.Load()` devolve um sinal sem cena aberta.
 
-- [x] **T7.12** [core] Implement `SoundMissingNames` (`[InitializeOnLoadMethod]` listener on `SoundCatalog.MissingNameRecorded`, appends once per name to `Library/Uninarok/sound-missing-names.txt`) and complete `SoundCatalogLookupTests` with the editor cases (50 asks give one line in the Library file; the editor-time cue serialized into a temp asset still references after a domain reload, `[UnityTest]` with `WaitForDomainReload`). (FR-3)
-  *Done when:* both cases pass; the Library file is not tracked by git (`git status` clean for it).
+- [x] **T7.12** [core] Implementar `SoundMissingNames` (listener `[InitializeOnLoadMethod]` em `SoundCatalog.MissingNameRecorded`, acrescenta uma vez por nome a `Library/Uninarok/sound-missing-names.txt`) e completar `SoundCatalogLookupTests` com os casos de editor (50 pedidos dão uma linha no arquivo da Library; o sinal em tempo de editor serializado em um asset temporário ainda referencia após um recarregamento de domínio, `[UnityTest]` com `WaitForDomainReload`). (FR-3)
+  *Done when:* ambos os casos passam; o arquivo da Library não é rastreado pelo git (`git status` limpo para ele).
 
-- [x] **T7.13** [core] Implement `SoundImportReport` and the menu entries `Tools/Ragnarok/Audio/Report` and `Sync Sounds` (plan §2, PLAN-0002 §4.9 style): counts per folder, cues made and kept, total size before and after, per-bucket count and memory, unreadable and unsupported once each, cues without a wav, missing names once each, same state → same text, BGM absent; with `SoundImportReportTests` for each point. (FR-1, FR-2)
-  *Done when:* `SoundImportReportTests` pass, including "same state gives the same text".
+- [x] **T7.13** [core] Implementar `SoundImportReport` e as entradas de menu `Tools/Ragnarok/Audio/Report` e `Sync Sounds` (plano §2, estilo PLAN-0002 §4.9): contagens por pasta, sinais criados e mantidos, tamanho total antes e depois, contagem e memória por bucket, ilegíveis e não suportados uma vez cada, sinais sem wav, nomes ausentes uma vez cada, mesmo estado → mesmo texto, BGM ausente; com `SoundImportReportTests` para cada ponto. (FR-1, FR-2)
+  *Done when:* `SoundImportReportTests` passam, inclusive "mesmo estado dá o mesmo texto".
 
-- [x] **T7.14** [core] Implement `SoundSettingsEditor` (custom inspector: the FR-7 validation message from `SoundSpatial.Validate`, a preview of the built blend and fall-off curves). (FR-7, FR-12)
-  *Done when:* in the editor, selecting a `SoundSettings` asset with radius 18 and full pan 16 shows the validation message and, with defaults, shows both curves; a `SoundSettingsEditorTests` case asserts the message text for the invalid and valid data.
+- [x] **T7.14** [core] Implementar `SoundSettingsEditor` (inspetor personalizado: a mensagem de validação do FR-7 de `SoundSpatial.Validate`, uma prévia das curvas de mistura e queda construídas). (FR-7, FR-12)
+  *Done when:* no editor, selecionar um asset `SoundSettings` com raio 18 e pan total 16 mostra a mensagem de validação e, com os padrões, mostra ambas as curvas; um caso `SoundSettingsEditorTests` verifica o texto da mensagem para os dados inválidos e válidos.
 
-## Phase 8: Shipped data assets
+## Fase 8: Assets de dados entregues
 
-- [x] **T8.1** [core] Create through Unity-MCP the hand-made assets of plan §3: `Effects.asset`, `Units.asset`, `Ui.asset` (`Id`, `Output` = each category mixer's Master group, `VolumeParameter`), prefabs `SoundSource3D.prefab` and `SoundSourceUi.prefab` (fixed engine settings of plan §4.8: no play on awake, spread 0, doppler 0, `rolloffMode Custom`, reverb off, priority 128; UI at spatial blend 0), `SoundSettings.asset` (catalog reference, `MasterMixer`, default volumes 1, `FolderRule` `effect` → Effects, `DefaultCategory` Units, empty `AlwaysPreload`, prefabs wired), and run `Sync Sounds` so `Assets/Data/Audio/SoundCatalog.asset` exists and `SoundAddressables.Ensure` puts the data folders in `audio-data`. (FR-5, FR-11, FR-12)
-  *Done when:* the assets exist at the plan §3 paths; `SoundSettings` validates with the inspector of T7.14; Addressables Groups shows `Assets/Settings/Audio` and `Assets/Data/Audio` in `audio-data`.
+- [x] **T8.1** [core] Criar pelo Unity-MCP os assets feitos à mão do plano §3: `Effects.asset`, `Units.asset`, `Ui.asset` (`Id`, `Output` = grupo Master de cada mixer de categoria, `VolumeParameter`), prefabs `SoundSource3D.prefab` e `SoundSourceUi.prefab` (configurações fixas da engine do plano §4.8: sem play on awake, spread 0, doppler 0, `rolloffMode Custom`, reverb desligado, prioridade 128; UI com mistura espacial 0), `SoundSettings.asset` (referência de catálogo, `MasterMixer`, volumes padrão 1, `FolderRule` `effect` → Effects, `DefaultCategory` Units, `AlwaysPreload` vazio, prefabs ligados), e executar `Sync Sounds` para que `Assets/Data/Audio/SoundCatalog.asset` exista e `SoundAddressables.Ensure` ponha as pastas de dados em `audio-data`. (FR-5, FR-11, FR-12)
+  *Done when:* os assets existem nos caminhos do plano §3; `SoundSettings` valida com o inspetor da T7.14; Addressables Groups mostra `Assets/Settings/Audio` e `Assets/Data/Audio` em `audio-data`.
 
-- [x] **T8.2** [core] Add `SoundMixerRoutingTests` (shipped assets: each category's `Output.audioMixer` exposes its `VolumeParameter`; each category mixer's `outputAudioMixerGroup` is `Master.mixer`'s Master group; `Master.mixer` exposes `MasterVolume`; a source the centre starts with the real settings, fake loader and fake mixer levels has `outputAudioMixerGroup` equal to its category's `Output`). (FR-5, FR-10)
-  *Done when:* `SoundMixerRoutingTests` pass.
+- [x] **T8.2** [core] Adicionar `SoundMixerRoutingTests` (assets entregues: o `Output.audioMixer` de cada categoria expõe seu `VolumeParameter`; o `outputAudioMixerGroup` de cada mixer de categoria é o grupo Master de `Master.mixer`; `Master.mixer` expõe `MasterVolume`; uma fonte que o centro inicia com as configurações reais, loader falso e níveis de mixer falsos tem `outputAudioMixerGroup` igual ao `Output` da sua categoria). (FR-5, FR-10)
+  *Done when:* `SoundMixerRoutingTests` passam.
 
-- [x] **T8.3** [core] Add `AudioMixerLevelsPlayTests` (PlayMode, editor): `AudioMixerLevels.Set` returns true for the four exposed parameters and the test reads each back with `GetFloat` equal to the dB written; an unknown parameter returns false with one warning; the centre's first `Tick` writes the settings' default volumes (units default 0.5 gives -6.02 dB). (FR-5, FR-12)
-  *Done when:* `AudioMixerLevelsPlayTests` pass in a PlayMode run with an audio device.
+- [x] **T8.3** [core] Adicionar `AudioMixerLevelsPlayTests` (PlayMode, editor): `AudioMixerLevels.Set` devolve true para os quatro parâmetros expostos e o teste lê cada um de volta com `GetFloat` igual ao dB escrito; um parâmetro desconhecido devolve false com um aviso; o primeiro `Tick` do centro escreve os volumes padrão das configurações (padrão de units 0,5 dá -6,02 dB). (FR-5, FR-12)
+  *Done when:* `AudioMixerLevelsPlayTests` passam em uma execução PlayMode com dispositivo de áudio.
 
-## Phase 9: World glue
+## Fase 9: Cola com o mundo
 
-- [x] **T9.1** [core] Create `Assets/Scripts/Audio/World/Uninarok.Audio.World.asmdef` (refs per plan §3) and `WorldSoundBinding` (attached at `AfterSceneLoad` to the `WorldBootstrap` GameObject; `ISoundListenerSource`: own view from `Presenter.ViewOf(OwnId)` cached per frame, `CameraFocus`, `CameraYaw`; sets `SoundSystem.Game.Listener` and clears it on destroy; `MapChanged(null)` → `EndMapScope`; one warning per session when `map.CellSize` differs from the settings' `CellSize`). (FR-4, FR-5, FR-7)
-  *Done when:* project compiles; `WorldSoundBindingTests` (EditMode, fake world pieces where the existing World tests allow, otherwise a PlayMode case in T9.2) assert: a `MapChanged(null)` raises `EndMapScope` once and a map with another cell size logs one warning.
+- [x] **T9.1** [core] Criar `Assets/Scripts/Audio/World/Uninarok.Audio.World.asmdef` (refs conforme plano §3) e `WorldSoundBinding` (anexado em `AfterSceneLoad` ao GameObject `WorldBootstrap`; `ISoundListenerSource`: vista própria de `Presenter.ViewOf(OwnId)` em cache por frame, `CameraFocus`, `CameraYaw`; define `SoundSystem.Game.Listener` e o limpa ao destruir; `MapChanged(null)` → `EndMapScope`; um aviso por sessão quando `map.CellSize` difere do `CellSize` das configurações). (FR-4, FR-5, FR-7)
+  *Done when:* o projeto compila; `WorldSoundBindingTests` (EditMode, peças de mundo falsas onde os testes de World existentes permitirem, senão um caso PlayMode na T9.2) verificam: um `MapChanged(null)` dispara `EndMapScope` uma vez e um mapa com outro tamanho de célula registra um aviso.
 
-- [x] **T9.2** [core] Add `Uninarok.Audio` and `Uninarok.Audio.Testing` to `Uninarok.World.Tests` and `Uninarok.World.PlayTests`, and `SoundListenerPlayTests` (PlayMode, World): after boot with the camera rig in the scene, `FindObjectsByType<AudioListener>(FindObjectsInactive.Include)` returns exactly one, the centre's, posed at the own character's (x, 0, z) (camera focus with no character) with the camera yaw and `up == Vector3.up` for camera tilts 30° and 60°. (FR-7, FR-10)
-  *Done when:* `SoundListenerPlayTests` pass.
+- [x] **T9.2** [core] Adicionar `Uninarok.Audio` e `Uninarok.Audio.Testing` a `Uninarok.World.Tests` e `Uninarok.World.PlayTests`, e `SoundListenerPlayTests` (PlayMode, World): após o boot com o rig de câmera na cena, `FindObjectsByType<AudioListener>(FindObjectsInactive.Include)` devolve exatamente um, o do centro, posicionado em (x, 0, z) do personagem próprio (foco da câmera sem personagem) com o yaw da câmera e `up == Vector3.up` para inclinações de câmera de 30° e 60°. (FR-7, FR-10)
+  *Done when:* `SoundListenerPlayTests` passam.
 
-## Phase 10: Dev tools (dev guard)
+## Fase 10: Ferramentas de desenvolvimento (guarda dev)
 
-- [x] **T10.1** [core] Tests first for `SoundCommand` in `Assets/Tests/EditMode/World/` (`SoundCommandParseTests`: `/sound a.wav`, `/sound "a b.wav" 10 20`, `/volume units 0`, `/volume master 0.5`, bad values, `/soundrange 5 10 20`, `/soundrange reset`, `/soundfalloff 0:1 1:0`, `/soundfalloff linear`, `/soundblend linear`, `/soundblend 0:0 0.3:0.7 1:1`, and the refused shapes with their reason: one point, x not increasing, x or y outside [0, 1], not a number); `[Ignore("pending T10.2")]`; stub `SoundCommand` in `Uninarok.World.Dev` with the `Uninarok.Audio` reference added. (FR-8, FR-10)
-  *Done when:* project compiles; tests listed as ignored.
+- [x] **T10.1** [core] Testes primeiro para `SoundCommand` em `Assets/Tests/EditMode/World/` (`SoundCommandParseTests`: `/sound a.wav`, `/sound "a b.wav" 10 20`, `/volume units 0`, `/volume master 0.5`, valores inválidos, `/soundrange 5 10 20`, `/soundrange reset`, `/soundfalloff 0:1 1:0`, `/soundfalloff linear`, `/soundblend linear`, `/soundblend 0:0 0.3:0.7 1:1`, e as formas recusadas com seu motivo: um ponto, x não crescente, x ou y fora de [0, 1], não é um número); `[Ignore("pending T10.2")]`; stub `SoundCommand` em `Uninarok.World.Dev` com a referência a `Uninarok.Audio` adicionada. (FR-8, FR-10)
+  *Done when:* o projeto compila; testes listados como ignorados.
 
-- [x] **T10.2** [core] Implement `SoundCommand.TryParse` and `TryParseShape` (from the end like `EffectCommand`); remove the T10.1 `[Ignore]`s. (FR-8)
-  *Done when:* all `SoundCommandParseTests` pass.
+- [x] **T10.2** [core] Implementar `SoundCommand.TryParse` e `TryParseShape` (a partir do fim como `EffectCommand`); remover os `[Ignore]`s da T10.1. (FR-8)
+  *Done when:* todos os `SoundCommandParseTests` passam.
 
-- [x] **T10.3** [core] Implement `SoundDevCommands.Register` and call it from `WorldDevTools.Attach`: `/sound` (own character or a cell; messages for unknown name, no character, no map, outside the map, "playing <key> (priority n)"), `/volume`, `/soundrange` (with `reset`), `/soundfalloff`, `/soundblend` (each editing a copy of `SpatialInForce` and calling `SetSpatialOverride`), `/soundpreload`, `/soundrelease`; set the section 1.6 rows of `docs/devtools-commands.md` that this task codes (not `/soundload` or `/music`) to `implemented`, with the syntax as coded. (FR-8)
-  *Done when:* those rows are `implemented` and match the code; in the editor on a loaded map `/sound <name>` with a placed wav prints the "playing" message and `/volume units 0` prints the new value; `SoundDevCommandsTests` (EditMode with the fake centre in the dev-guard assembly) assert each message path.
+- [x] **T10.3** [core] Implementar `SoundDevCommands.Register` e chamá-lo de `WorldDevTools.Attach`: `/sound` (personagem próprio ou uma célula; mensagens para nome desconhecido, sem personagem, sem mapa, fora do mapa, "playing <key> (priority n)"), `/volume`, `/soundrange` (com `reset`), `/soundfalloff`, `/soundblend` (cada um editando uma cópia de `SpatialInForce` e chamando `SetSpatialOverride`), `/soundpreload`, `/soundrelease`; definir as linhas da seção 1.6 de `docs/devtools-commands.md` que esta tarefa codifica (não `/soundload` nem `/music`) como `implemented`, com a sintaxe como codificada. (FR-8)
+  *Done when:* essas linhas estão `implemented` e coincidem com o código; no editor em um mapa carregado `/sound <name>` com um wav colocado imprime a mensagem "playing" e `/volume units 0` imprime o novo valor; `SoundDevCommandsTests` (EditMode com o centro falso no assembly com guarda dev) verificam cada caminho de mensagem.
 
-- [x] **T10.4** [core] Implement `SoundDebugView` (F8, text rebuilt four times a second from `FillDebug`: per voice cue, category, place, ground distance in cells, given volume, `VolumeAt` and `BlendAt` on the curves in force, source min and max distance, rolloff mode, blend read back from `GetCustomCurve`, priority, `isVirtual` where exposed, kind, age; counters; open preload requests; loaded cues; on-demand list oldest first with fill; stored master and category volumes with the dB written; resident memory via `Profiler.GetRuntimeMemorySizeLong`); set the F8 row of `docs/devtools-commands.md` to `implemented`. (FR-8)
-  *Done when:* the F8 row is `implemented`; in the editor F8 toggles the list and, with a playing sound, shows every field above; a `SoundDebugViewTests` case asserts the text builder includes distance, blend and fall-off values for a given `SoundDebugInfo`.
+- [x] **T10.4** [core] Implementar `SoundDebugView` (F8, texto reconstruído quatro vezes por segundo a partir de `FillDebug`: por voz sinal, categoria, lugar, distância no chão em células, volume dado, `VolumeAt` e `BlendAt` nas curvas em vigor, distância mínima e máxima da fonte, modo de rolloff, mistura lida de volta de `GetCustomCurve`, prioridade, `isVirtual` onde exposto, tipo, idade; contadores; pedidos de pré-carga abertos; sinais carregados; lista sob demanda do mais antigo com preenchimento; volumes master e de categoria guardados com o dB escrito; memória residente via `Profiler.GetRuntimeMemorySizeLong`); definir a linha F8 de `docs/devtools-commands.md` como `implemented`. (FR-8)
+  *Done when:* a linha F8 está `implemented`; no editor F8 alterna a lista e, com um som tocando, mostra todo campo acima; um caso `SoundDebugViewTests` verifica que o construtor de texto inclui distância, valores de mistura e queda para um `SoundDebugInfo` dado.
 
-- [x] **T10.5** [core] Implement `SoundLoadDriver` (`/soundload on|off`: 300 hidden transforms moving on circles around the own character, 64 mixed `PlayAt`/`PlayOn` requests per frame of a fixed preloaded cue list; `off` destroys them; own work outside the `Sound.*` markers); set the `/soundload` row of `docs/devtools-commands.md` to `implemented`. (FR-9, FR-8)
-  *Done when:* the row is `implemented`; `/soundload on` in the editor shows 64 requests per frame in the F8 counters and `/soundload off` leaves no leftover transform (`FindObjectsByType` count back to before).
+- [x] **T10.5** [core] Implementar `SoundLoadDriver` (`/soundload on|off`: 300 transforms ocultos movendo-se em círculos em torno do personagem próprio, 64 pedidos mistos `PlayAt`/`PlayOn` por frame de uma lista fixa de sinais pré-carregados; `off` os destrói; trabalho próprio fora dos marcadores `Sound.*`); definir a linha `/soundload` de `docs/devtools-commands.md` como `implemented`. (FR-9, FR-8)
+  *Done when:* a linha está `implemented`; `/soundload on` no editor mostra 64 pedidos por frame nos contadores do F8 e `/soundload off` não deixa transform sobrando (a contagem de `FindObjectsByType` volta ao que era antes).
 
-- [x] **T10.6** [core] Add `SoundDevPlayTests` (PlayMode, World) with every case of plan §6: `/sound` at a cell 10 to the right appears in `FillDebug` with distance, curve values, source settings, priority; `/volume units 0` writes -80 dB to the units mixer only and a units request then takes no source; `/soundrange 5 10 20` makes `BlendAt(10 cells)` 1 at once, read back from the playing source; `/soundrange reset` restores; `/soundblend 0:0 0.3:0.7 1:1` and `/soundfalloff 0:1 0.5:0.2 1:0` change the playing source's curves at the plan's sample points with no new source; edits accumulate. (FR-8, FR-7)
-  *Done when:* `SoundDevPlayTests` pass.
+- [x] **T10.6** [core] Adicionar `SoundDevPlayTests` (PlayMode, World) com todo caso do plano §6: `/sound` em uma célula 10 à direita aparece em `FillDebug` com distância, valores de curva, configurações da fonte, prioridade; `/volume units 0` escreve -80 dB só no mixer de units e um pedido de units então não toma fonte; `/soundrange 5 10 20` faz `BlendAt(10 cells)` ser 1 de imediato, lido de volta da fonte tocando; `/soundrange reset` restaura; `/soundblend 0:0 0.3:0.7 1:1` e `/soundfalloff 0:1 0.5:0.2 1:0` mudam as curvas da fonte tocando nos pontos de amostra do plano sem nova fonte; as edições se acumulam. (FR-8, FR-7)
+  *Done when:* `SoundDevPlayTests` passam.
 
-- [x] **T10.7** [core] Add `AudioArchitectureTests` (`Uninarok.Audio` references no World, Units, CameraRig, Effects or editor assembly; `.Testing` and `.Editor` are editor only; no `panStereo` and no `AudioMixer.GetFloat` in the runtime assembly sources; the dev members are inside `#if UNITY_EDITOR || DEVELOPMENT_BUILD`; `Uninarok.World.Dev` keeps its dev `defineConstraints`) and run `RoArchitectureTests`. (FR-8, FR-10)
-  *Done when:* `AudioArchitectureTests` and `RoArchitectureTests.NoTypeHooksIntoImport_OrRunsOnLoad` pass.
+- [x] **T10.7** [core] Adicionar `AudioArchitectureTests` (`Uninarok.Audio` não referencia assembly de World, Units, CameraRig, Effects nem de editor; `.Testing` e `.Editor` são só de editor; nenhum `panStereo` e nenhum `AudioMixer.GetFloat` nas fontes do assembly de runtime; os membros dev estão dentro de `#if UNITY_EDITOR || DEVELOPMENT_BUILD`; `Uninarok.World.Dev` mantém seus `defineConstraints` dev) e executar `RoArchitectureTests`. (FR-8, FR-10)
+  *Done when:* `AudioArchitectureTests` e `RoArchitectureTests.NoTypeHooksIntoImport_OrRunsOnLoad` passam.
 
-## Phase 11: Cost tests and suite run
+## Fase 11: Testes de custo e execução da suíte
 
-- [x] **T11.1** [core] Add `SoundAllocationTests` (PlayMode, `NeedsData`: FR-9 load of 64 requests per frame and 300 moving transforms, preloaded cues, `ProfilerRecorder` `GC.Alloc` over 300 frames minus a baseline without the centre equals 0 B, `Sound.Tick` time recorded) and `SoundCellSizeTests` (`NeedsData`: `SoundSettings.Spatial.CellSize` equals prt_fild08's `MapData.CellSize`), each ignored with a message while no wav or map data exists. (FR-9, FR-7)
-  *Done when:* project compiles; both classes are listed as ignored with the "needs data" message.
+- [x] **T11.1** [core] Adicionar `SoundAllocationTests` (PlayMode, `NeedsData`: carga do FR-9 de 64 pedidos por frame e 300 transforms em movimento, sinais pré-carregados, `ProfilerRecorder` `GC.Alloc` em 300 frames menos uma linha de base sem o centro igual a 0 B, tempo de `Sound.Tick` registrado) e `SoundCellSizeTests` (`NeedsData`: `SoundSettings.Spatial.CellSize` igual ao `MapData.CellSize` de prt_fild08), cada um ignorado com uma mensagem enquanto não existirem wav ou dados de mapa. (FR-9, FR-7)
+  *Done when:* o projeto compila; ambas as classes são listadas como ignoradas com a mensagem "needs data".
 
-- [x] **T11.2** [quick] Run the whole EditMode suite and the new PlayMode suites; check `Logs/Editor.log` for new warnings and errors from the audio assemblies. (FR-10)
-  *Done when:* every non-`NeedsData` test passes, `NeedsData` tests are only ignored, and the log shows no new warning (counts pasted in the commit body).
+- [x] **T11.2** [quick] Executar toda a suíte EditMode e as novas suítes PlayMode; verificar `Logs/Editor.log` por novos avisos e erros dos assemblies de áudio. (FR-10)
+  *Done when:* todo teste não `NeedsData` passa, os testes `NeedsData` são apenas ignorados, e o log não mostra novo aviso (contagens coladas no corpo do commit).
 
 ---
 
-## FR coverage check
+## Verificação de cobertura de FR
 
-| FR | Tasks |
+| FR | Tarefas |
 |---|---|
-| FR-1 | T7.1 to T7.5, T7.9 to T7.13 |
+| FR-1 | T7.1 a T7.5, T7.9 a T7.13 |
 | FR-2 | T7.2, T7.3, T7.4, T7.5, T7.13 |
 | FR-3 | T2.2, T2.3, T2.5, T7.8, T7.9, T7.11, T7.12 |
-| FR-4 | T4.1 to T4.7, T5.3, T5.5, T5.8, T9.1, T10.3 |
-| FR-5 | T1.1, T2.4, T2.6, T2.7, T5.3, T5.4, T5.5, T5.6, T5.8, T8.1 to T8.3, T9.1 |
-| FR-6 | T2.4, T2.8, T2.9, T5.1 to T5.6 |
-| FR-7 | T2.4, T3.1 to T3.5, T5.7, T5.8, T6.1, T6.2, T7.14, T9.1, T9.2, T10.6, T11.1 |
-| FR-8 | T5.7, T10.1 to T10.7 |
+| FR-4 | T4.1 a T4.7, T5.3, T5.5, T5.8, T9.1, T10.3 |
+| FR-5 | T1.1, T2.4, T2.6, T2.7, T5.3, T5.4, T5.5, T5.6, T5.8, T8.1 a T8.3, T9.1 |
+| FR-6 | T2.4, T2.8, T2.9, T5.1 a T5.6 |
+| FR-7 | T2.4, T3.1 a T3.5, T5.7, T5.8, T6.1, T6.2, T7.14, T9.1, T9.2, T10.6, T11.1 |
+| FR-8 | T5.7, T10.1 a T10.7 |
 | FR-9 | T2.5, T5.9, T10.5, T11.1 |
-| FR-10 | T2.1, T2.2, T2.6, T2.8, T3.1, T3.4, T4.1 to T4.5, T5.1, T5.3, T5.9 to T5.11, T7.1, T7.2, T7.4, T7.6, T7.8, T8.2, T9.2, T10.1, T10.7, T11.2 |
+| FR-10 | T2.1, T2.2, T2.6, T2.8, T3.1, T3.4, T4.1 a T4.5, T5.1, T5.3, T5.9 a T5.11, T7.1, T7.2, T7.4, T7.6, T7.8, T8.2, T9.2, T10.1, T10.7, T11.2 |
 | FR-11 | T2.4, T4.6, T4.7, T5.3, T5.4, T7.10, T7.11, T8.1 |
 | FR-12 | T1.1, T2.4, T2.7, T3.1, T3.2, T5.4, T5.5, T5.7, T5.8, T7.11, T7.14, T8.1, T8.3 |
 
-Uncovered FRs: none.
+FRs não cobertos: nenhum.
 
 ---
 
-## Acceptance by the owner (not tasks)
+## Aceitação pelo dono (não são tarefas)
 
-Informational. These are not tasks: no ids, no tags, no checkboxes, and `/sdd-exec` never reads them as work. The owner checks them by hand after implementation, when asked.
+Informativo. Estas não são tarefas: sem ids, sem tags, sem checkboxes, e `/sdd-exec` nunca as lê como trabalho. O dono as verifica à mão após a implementação, quando solicitado.
 
-- By ear on prt_fild08 with `/sound` and F8: pan feel between 5 and 16 cells (4 cells right centred, 10 partly right and quieter, 16 right ear only), centring ahead and behind (16 cells straight up and down on screen), the level bump, and the 180 degree camera turn (the same cell moves to the left ear).
-- First development build with the real assets: the category and master volumes work.
-- The debug list (F8) and the dev commands are present in development builds and absent from release builds.
-- Voices observation with 64 sounds (`/soundload on`): the real voice count and that UI and own-character sounds are still heard.
-- The first play of an unloaded wav stalls the main thread under 1 ms.
-- The owner fills `SoundSettings.AlwaysPreload` with the UI cues.
+- De ouvido em prt_fild08 com `/sound` e F8: sensação de pan entre 5 e 16 células (4 células à direita centrado, 10 parcialmente à direita e mais baixo, 16 só ouvido direito), centramento à frente e atrás (16 células direto para cima e para baixo na tela), o salto de nível, e o giro de câmera de 180 graus (a mesma célula passa para o ouvido esquerdo).
+- Primeiro build de desenvolvimento com os assets reais: os volumes de categoria e master funcionam.
+- A lista de debug (F8) e os comandos de desenvolvimento estão presentes em builds de desenvolvimento e ausentes de builds de release.
+- Observação de vozes com 64 sons (`/soundload on`): a contagem de vozes reais e que os sons de UI e do personagem próprio ainda são ouvidos.
+- A primeira reprodução de um wav não carregado trava a thread principal por menos de 1 ms.
+- O dono preenche `SoundSettings.AlwaysPreload` com os sinais de UI.
