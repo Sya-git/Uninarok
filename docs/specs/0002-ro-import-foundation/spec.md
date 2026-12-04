@@ -1,77 +1,77 @@
-# SPEC-0002: Ragnarok Import Foundation
+# SPEC-0002: Fundação de Importação do Ragnarok
 
 | | |
 |---|---|
 | **Status** | Implemented |
-| **Created** | 2026-11-16 |
-| **Owner** | _(fill in)_ |
-| **Plan** | [plan.md](plan.md) |
-| **Tasks** | [tasks.md](tasks.md) |
+| **Criado em** | 2026-11-16 |
+| **Responsável** | _(preencher)_ |
+| **Plano** | [plan.md](plan.md) |
+| **Tarefas** | [tasks.md](tasks.md) |
 
-Part of the importer family: 0002 foundation (this), 0003 models (RSM), 0004 ground (GND), 0005 map data (GAT), 0006 map scene (RSW), 0007 sprites (SPR/ACT/PAL). Requirements shared by all of them live here.
+Parte da família de importadores: 0002 fundação (esta), 0003 modelos (RSM), 0004 terreno (GND), 0005 dados do mapa (GAT), 0006 cena do mapa (RSW), 0007 sprites (SPR/ACT/PAL). Os requisitos compartilhados por todas elas ficam aqui.
 
-## 1. Why
+## 1. Por quê
 
-The game's content (models, maps, textures, sprites) exists only in Ragnarok formats. The client needs it as normal Unity assets. The first attempt converts files inside per-extension importers: results are stored inside the source file's asset (so materials are read-only), logic is duplicated between importers, placement and rotation are wrong for some models, and map data cannot be created reliably. The importer must cover the whole game, so it needs one dependable foundation: shared conversion rules, predictable outputs, repeatable runs.
+O conteúdo do jogo (modelos, mapas, texturas, sprites) existe apenas em formatos do Ragnarok. O cliente precisa dele como assets normais do Unity. A primeira tentativa converte os arquivos dentro de importadores por extensão: os resultados são armazenados dentro do asset do arquivo de origem (então os materiais são somente leitura), a lógica é duplicada entre os importadores, o posicionamento e a rotação estão errados em alguns modelos, e os dados de mapa não podem ser criados de forma confiável. O importador precisa cobrir o jogo inteiro, então precisa de uma fundação confiável: regras de conversão compartilhadas, saídas previsíveis, execuções repetíveis.
 
-## 2. Goals
+## 2. Objetivos
 
-1. Any supported Ragnarok file can be converted on request, from code or from the editor, by its Ragnarok path.
-2. Outputs are ordinary, editable project assets in predictable places.
-3. Re-running a conversion never duplicates or breaks anything that references the outputs.
-4. One shared definition of units, axes, textures and materials is used by every converter.
-5. The whole game can be converted in one batch.
+1. Qualquer arquivo suportado do Ragnarok pode ser convertido sob demanda, por código ou pelo editor, pelo seu caminho do Ragnarok.
+2. As saídas são assets de projeto comuns e editáveis, em lugares previsíveis.
+3. Reexecutar uma conversão nunca duplica nem quebra nada que referencie as saídas.
+4. Uma única definição compartilhada de unidades, eixos, texturas e materiais é usada por todos os conversores.
+5. O jogo inteiro pode ser convertido em um único lote.
 
-## 3. Non-goals
+## 3. Não objetivos
 
-- Importing at runtime or in player builds (editor only).
-- Reading the GRF archive itself (files come from a folder on disk).
-- Converting audio, effects (EFST/STR) or UI assets (future specs).
-- Individual format rules (see 0003 to 0007).
+- Importar em tempo de execução ou em builds de player (somente editor).
+- Ler o próprio arquivo GRF (os arquivos vêm de uma pasta em disco).
+- Converter áudio, efeitos (EFST/STR) ou assets de UI (specs futuras).
+- Regras individuais de cada formato (ver 0003 a 0007).
 
-## 4. Requirements
+## 4. Requisitos
 
-Priority: **M** = must, **S** = should.
+Prioridade: **M** = obrigatório (must), **S** = desejável (should).
 
-| ID | Pri | Requirement | Acceptance (observable) |
+| ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Source files are read from a configured folder on disk. A file is found by its Ragnarok path regardless of letter case, slash direction or Korean folder names. | Requesting `data\texture\...` and `DATA/Texture/...` for the same file returns the same file. A texture in a Korean-named folder is found. |
-| FR-2 | M | Every conversion can be started from code by Ragnarok path without any UI, and returns the resulting asset(s) or a clear failure. The editor offers the same conversions from a menu, for one item and for a batch. | A test script converts a model and a map by path. The menu converts a selected list. |
-| FR-3 | M | Converting a file never happens implicitly (copying a file or opening the project triggers nothing). | Placing a source file in the project creates no generated asset. |
-| FR-4 | M | Outputs (meshes, materials, textures, prefabs, scenes, data) are standalone project assets, never read-only parts of another asset, stored in three areas (data assets in the project's data area, all visual assets in its imported-art area, and map scenes in the project's map scenes folder, where hand-made additive scenes also live) in a layout that mirrors the Ragnarok path. | A material of an imported model can be edited and saved. Two files with the same name in different Ragnarok folders do not collide. |
-| FR-5 | M | Converting the same input twice is idempotent: no duplicates, and objects that reference an output (scenes, prefabs, data) keep their references. Unchanged inputs are skipped. | Converting a map twice leaves the same asset set, identities and references unchanged. The second run reports "skipped". |
-| FR-6 | M | Dependencies are converted on demand. Asking for a map converts its models, textures and materials that are missing. | Converting a map in an empty output folder yields a complete, working map. |
-| FR-7 | M | One shared coordinate and unit convention is used everywhere: Ragnarok content appears with correct handedness (not mirrored, not inside-out), correct up direction, and at a fixed scale where one ground cube is exactly one Unity unit wide. | A reference model and a reference map match the reference viewer side by side, including text on signs reading correctly. A ground cube measures 1 unit. |
-| FR-8 | M | Textures: the Ragnarok transparency color becomes real transparency, with no colored fringe at edges when filtered or at distance. Texture settings depend on usage (model, ground, sprite/UI), not on file extension. Supported source formats are BMP, PNG, JPG and TGA; a texture in any other format gives one warning naming the file and its referrer, and the conversion continues with a visible placeholder. | A leaf texture shows no pink edge at close and far range. A sprite texture is not treated as a model texture and vice versa. A BMP, a PNG, a JPG and a TGA texture each convert. A texture with an unsupported extension produces one warning and a placeholder. |
-| FR-9 | M | Materials are lit, shared and de-duplicated: the same texture and the same surface mode (opaque, cutout, two-sided) always resolve to one material. | 1000 models using one texture reference one material. A two-sided face renders from both sides. |
-| FR-10 | M | A batch continues past failures, shows progress, and ends with a list of failed items and reasons. A missing source file or texture produces one warning naming the item and its referrer, and the conversion continues with a visible placeholder. | A batch with one corrupt file finishes the rest and lists the corrupt one once. A missing texture shows a placeholder, not a crash. |
-| FR-11 | M | Informational and expected conditions are not logged as errors. | A clean batch produces no error log entries. |
-| FR-12 | S | Hand-made changes placed in a separate layer (additional scene or variant) survive re-conversion of the generated content. | Re-converting a map keeps an additive scene with custom objects unchanged. |
-| FR-13 | M | The conversion rules that do not need the editor (coordinate conversion, text and path rules, color keying, de-duplication) are testable by automated tests. | The tests run in batch mode. |
-| FR-14 | M | Importer code and its data are editor-only and absent from player builds. | A build contains no importer code. |
-| FR-15 | M | Keeping the source files inside the project does not make Unity import them on its own: copying or updating the full data set creates no Unity-generated assets, causes no long import, and adds nothing to builds. | Copying the full data set into the source folder starts no import of those files. A build contains no source file. |
-| FR-16 | M | Generated files are deterministic: converting the same input with the same rules twice produces identical files, so version control shows a change only when an input or a rule changed. | Converting a map twice and diffing the two outputs shows no differences. |
+| FR-1 | M | Os arquivos de origem são lidos de uma pasta configurada em disco. Um arquivo é encontrado pelo seu caminho do Ragnarok independentemente de maiúsculas/minúsculas, direção da barra ou nomes de pasta em coreano. | Pedir `data\texture\...` e `DATA/Texture/...` para o mesmo arquivo retorna o mesmo arquivo. Uma textura em uma pasta de nome coreano é encontrada. |
+| FR-2 | M | Toda conversão pode ser iniciada por código a partir do caminho do Ragnarok, sem nenhuma UI, e retorna o(s) asset(s) resultante(s) ou uma falha clara. O editor oferece as mesmas conversões por um menu, para um item e para um lote. | Um script de teste converte um modelo e um mapa pelo caminho. O menu converte uma lista selecionada. |
+| FR-3 | M | Converter um arquivo nunca acontece de forma implícita (copiar um arquivo ou abrir o projeto não dispara nada). | Colocar um arquivo de origem no projeto não cria nenhum asset gerado. |
+| FR-4 | M | As saídas (meshes, materiais, texturas, prefabs, cenas, dados) são assets de projeto independentes, nunca partes somente leitura de outro asset, armazenadas em três áreas (assets de dados na área de dados do projeto, todos os assets visuais na sua área de arte importada, e cenas de mapa na pasta de cenas de mapa do projeto, onde também ficam as cenas aditivas feitas à mão) em um layout que espelha o caminho do Ragnarok. | Um material de um modelo importado pode ser editado e salvo. Dois arquivos com o mesmo nome em pastas diferentes do Ragnarok não colidem. |
+| FR-5 | M | Converter a mesma entrada duas vezes é idempotente: sem duplicatas, e os objetos que referenciam uma saída (cenas, prefabs, dados) mantêm suas referências. Entradas inalteradas são ignoradas. | Converter um mapa duas vezes deixa o mesmo conjunto de assets, identidades e referências inalterados. A segunda execução reporta "skipped". |
+| FR-6 | M | As dependências são convertidas sob demanda. Pedir um mapa converte seus modelos, texturas e materiais que estiverem faltando. | Converter um mapa em uma pasta de saída vazia produz um mapa completo e funcional. |
+| FR-7 | M | Uma única convenção compartilhada de coordenadas e unidades é usada em todo lugar: o conteúdo do Ragnarok aparece com lateralidade (handedness) correta (não espelhado, não invertido por dentro), direção para cima correta, e em uma escala fixa em que um cubo de terreno tem exatamente uma unidade Unity de largura. | Um modelo de referência e um mapa de referência coincidem com o visualizador de referência lado a lado, incluindo textos em placas lidos corretamente. Um cubo de terreno mede 1 unidade. |
+| FR-8 | M | Texturas: a cor de transparência do Ragnarok vira transparência real, sem franja colorida nas bordas quando filtrada ou à distância. As configurações de textura dependem do uso (modelo, terreno, sprite/UI), não da extensão do arquivo. Os formatos de origem suportados são BMP, PNG, JPG e TGA; uma textura em qualquer outro formato gera um aviso nomeando o arquivo e quem o referencia, e a conversão continua com um placeholder visível. | Uma textura de folha não mostra borda rosa de perto nem de longe. Uma textura de sprite não é tratada como textura de modelo e vice-versa. Uma textura BMP, uma PNG, uma JPG e uma TGA convertem cada uma. Uma textura com extensão não suportada produz um aviso e um placeholder. |
+| FR-9 | M | Os materiais são iluminados (lit), compartilhados e desduplicados: a mesma textura e o mesmo modo de superfície (opaco, cutout, dupla face) sempre resolvem para um único material. | 1000 modelos que usam uma textura referenciam um material. Uma face de dupla face é renderizada dos dois lados. |
+| FR-10 | M | Um lote continua após falhas, mostra progresso e termina com uma lista dos itens que falharam e os motivos. Um arquivo de origem ou textura ausente produz um aviso nomeando o item e quem o referencia, e a conversão continua com um placeholder visível. | Um lote com um arquivo corrompido termina o resto e lista o corrompido uma vez. Uma textura ausente mostra um placeholder, não um crash. |
+| FR-11 | M | Condições informativas e esperadas não são registradas como erros no log. | Um lote limpo não produz entradas de log de erro. |
+| FR-12 | S | Alterações feitas à mão colocadas em uma camada separada (cena adicional ou variante) sobrevivem à reconversão do conteúdo gerado. | Reconverter um mapa mantém inalterada uma cena aditiva com objetos personalizados. |
+| FR-13 | M | As regras de conversão que não precisam do editor (conversão de coordenadas, regras de texto e de caminho, color keying, desduplicação) são testáveis por testes automatizados. | Os testes rodam em batch mode. |
+| FR-14 | M | O código do importador e seus dados são somente de editor e ausentes dos builds de player. | Um build não contém código do importador. |
+| FR-15 | M | Manter os arquivos de origem dentro do projeto não faz o Unity importá-los por conta própria: copiar ou atualizar o conjunto completo de dados não cria assets gerados pelo Unity, não causa importação longa e não adiciona nada aos builds. | Copiar o conjunto completo de dados para a pasta de origem não inicia nenhuma importação desses arquivos. Um build não contém nenhum arquivo de origem. |
+| FR-16 | M | Os arquivos gerados são determinísticos: converter a mesma entrada com as mesmas regras duas vezes produz arquivos idênticos, de modo que o controle de versão mostra uma mudança apenas quando uma entrada ou uma regra mudou. | Converter um mapa duas vezes e comparar as duas saídas não mostra diferenças. |
 
-## 5. Success criteria
+## 5. Critérios de sucesso
 
-- The whole game's models, textures and maps convert in one batch with a failure list that is empty or fully explained.
-- A second full batch changes nothing.
-- Every acceptance item in section 4 is covered by an automated test, except visual comparisons (manual, recorded with screenshots).
+- Os modelos, texturas e mapas do jogo inteiro convertem em um único lote com uma lista de falhas vazia ou totalmente explicada.
+- Um segundo lote completo não altera nada.
+- Todo item de aceitação da seção 4 é coberto por um teste automatizado, exceto comparações visuais (manuais, registradas com capturas de tela).
 
-## 6. Assumptions and constraints
+## 6. Premissas e restrições
 
-- Target pipeline is URP; materials use lit shading (decided).
-- The source folder lives inside the Unity project, in its editor-only area (decided; the exact location is set in the plan). It holds the game's files already extracted (for example `model`, `texture`, `luafiles514` folders), with Korean folder names stored as normal Unicode names. Being inside the project means Unity sees these files, which FR-15 addresses.
-- Source files are never modified.
-- The source folder's `data` subfolder is the root of Ragnarok paths, as in the GRF editor (decided).
-- Version control can hold the committed generated binary files; large-file storage is being enabled by the project owner (how it is configured is a plan matter).
-- Generated content is committed to version control (decided). Data assets (such as map data) go to the project's data area, and imported art (models, meshes, materials, textures) to the imported-art area; the exact folders are set in the plan.
-- Generated content is regenerated freely. People edit it only through FR-12.
-- Unity APIs are used on the main thread only.
-- Following CLAUDE.md, new third-party libraries need a plan entry. A format-reading library is already in the project and its use is decided in the plan.
+- O pipeline alvo é URP; os materiais usam sombreamento lit (decidido).
+- A pasta de origem fica dentro do projeto Unity, na sua área somente de editor (decidido; a localização exata é definida no plano). Ela contém os arquivos do jogo já extraídos (por exemplo as pastas `model`, `texture`, `luafiles514`), com nomes de pasta em coreano armazenados como nomes Unicode normais. Estar dentro do projeto significa que o Unity enxerga esses arquivos, o que o FR-15 trata.
+- Os arquivos de origem nunca são modificados.
+- A subpasta `data` da pasta de origem é a raiz dos caminhos do Ragnarok, como no editor de GRF (decidido).
+- O controle de versão pode conter os arquivos binários gerados que forem commitados; o armazenamento de arquivos grandes está sendo habilitado pelo responsável do projeto (como é configurado é assunto do plano).
+- O conteúdo gerado é commitado no controle de versão (decidido). Os assets de dados (como os dados de mapa) vão para a área de dados do projeto, e a arte importada (modelos, meshes, materiais, texturas) para a área de arte importada; as pastas exatas são definidas no plano.
+- O conteúdo gerado é regenerado livremente. As pessoas o editam apenas por meio do FR-12.
+- As APIs do Unity são usadas somente na thread principal.
+- Seguindo o CLAUDE.md, novas bibliotecas de terceiros precisam de uma entrada no plano. Uma biblioteca de leitura de formatos já está no projeto e seu uso é decidido no plano.
 
-## 7. Open questions
+## 7. Questões em aberto
 
-| # | Question | Blocks |
+| # | Questão | Bloqueia |
 |---|---|---|
-| OQ-1 | None open. Texture formats are BMP, PNG, JPG and TGA (decided; JPG added by the owner on 2026-11-18, after the game data turned out to contain JPG textures); others warn. |  |
+| OQ-1 | Nenhuma em aberto. Os formatos de textura são BMP, PNG, JPG e TGA (decidido; JPG adicionado pelo responsável em 2026-11-18, depois que os dados do jogo se mostraram conter texturas JPG); os demais geram aviso. |  |

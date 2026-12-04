@@ -1,133 +1,133 @@
-# PLAN-0002: Ragnarok Import Foundation
+# PLAN-0002: Fundação de Importação do Ragnarok
 
 | | |
 |---|---|
-| **Implements** | [spec.md](spec.md) (SPEC-0002) |
+| **Implementa** | [spec.md](spec.md) (SPEC-0002) |
 | **Status** | Implemented |
-| **Audience** | Architects, senior developers, AI agents |
+| **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
-> This file defines **how**. Requirement IDs (`FR-n`) refer to `spec.md`. The per-format plans (PLAN-0003 to PLAN-0007) build on the contracts here. Where this plan fixes a rule for all converters (units, paths, materials, ledger), the format plans reference it and do not restate it.
+> Este arquivo define **como**. Os IDs de requisito (`FR-n`) remetem ao `spec.md`. Os planos por formato (PLAN-0003 a PLAN-0007) se apoiam nos contratos daqui. Onde este plano fixa uma regra para todos os conversores (unidades, caminhos, materiais, ledger), os planos de formato a referenciam e não a repetem.
 
-## 1. Constraints and assumptions
+## 1. Restrições e premissas
 
-- Unity 6 (6000.x) with URP 17.7 (from `Packages/manifest.json`), C# as supported by the editor, .NET Standard 2.1 profile.
-- All importer code is **editor-only** (FR-14). Unity APIs run on the main thread only (CLAUDE.md, spec §6).
-- Output roots (spec §6 leaves the folders to this plan): `Assets/Art/Imported/` for visual assets, `Assets/Data/` for data assets (the existing `Assets/Data/Map/` is kept for map data). The art root is assumed to sit under `Assets/`; the owner wrote it as `Art/Imported/`.
-- Source root: the folder `Assets/Editor/GRF Resources~/data` (§4.2, decision D2). Ragnarok paths are relative to `data`.
-- The unit of conversion is one **source file** (a Ragnarok path). One source file produces one or more outputs; the ledger (§4.8) records which.
-- Dependencies: the Unity Test Framework (`com.unity.test-framework`, first-party, added to `Packages/manifest.json`; PLAN-0001 adds the same package). No new third-party library is added. **The existing GRF library** (GRFEditor's `GRF.dll`, with `Encryption.dll`, `ErrorManager.dll`, `Utilities.dll`, in `Assets/Editor/Library/`) **reads every Ragnarok file format** (images now; RSM, RSW, GND, GAT, SPR, ACT and PAL in the format plans). Importer code never parses file bytes itself (no `BinaryReader`, no hand-written decoders): it hands the bytes to GRF through a thin adapter in `Core/Formats/` (§4.4) and works with the result. The foundation reads files from a folder on disk, not from GRF archives (spec §3); locating a file and reading its bytes is plain file access, interpreting them is GRF's job.
-- Generated assets are committed (spec §6). Large binary outputs (meshes, textures) are covered by Git LFS path rules (§7).
-- The reference data is the folder `Assets/Editor/GRF Resources~/data` with the maps and models listed in `0003-rsm-models/reference-models.md`.
+- Unity 6 (6000.x) com URP 17.7 (de `Packages/manifest.json`), C# conforme suportado pelo editor, perfil .NET Standard 2.1.
+- Todo o código do importador é **somente de editor** (FR-14). As APIs do Unity rodam apenas na thread principal (CLAUDE.md, spec §6).
+- Raízes de saída (a spec §6 deixa as pastas para este plano): `Assets/Art/Imported/` para assets visuais, `Assets/Data/` para assets de dados (a `Assets/Data/Map/` existente é mantida para dados de mapa). Presume-se que a raiz de arte fique sob `Assets/`; o responsável a escreveu como `Art/Imported/`.
+- Raiz de origem: a pasta `Assets/Editor/GRF Resources~/data` (§4.2, decisão D2). Os caminhos do Ragnarok são relativos a `data`.
+- A unidade de conversão é um **arquivo de origem** (um caminho do Ragnarok). Um arquivo de origem produz uma ou mais saídas; o ledger (§4.8) registra quais.
+- Dependências: o Unity Test Framework (`com.unity.test-framework`, de primeira parte, adicionado ao `Packages/manifest.json`; o PLAN-0001 adiciona o mesmo pacote). Nenhuma biblioteca de terceiros nova é adicionada. **A biblioteca GRF existente** (a `GRF.dll` do GRFEditor, com `Encryption.dll`, `ErrorManager.dll`, `Utilities.dll`, em `Assets/Editor/Library/`) **lê todos os formatos de arquivo do Ragnarok** (imagens agora; RSM, RSW, GND, GAT, SPR, ACT e PAL nos planos de formato). O código do importador nunca interpreta bytes de arquivo por conta própria (sem `BinaryReader`, sem decodificadores escritos à mão): ele entrega os bytes ao GRF por um adaptador fino em `Core/Formats/` (§4.4) e trabalha com o resultado. A fundação lê arquivos de uma pasta em disco, não de arquivos GRF (spec §3); localizar um arquivo e ler seus bytes é acesso a arquivo simples, interpretá-los é trabalho do GRF.
+- Os assets gerados são commitados (spec §6). As saídas binárias grandes (meshes, texturas) são cobertas por regras de caminho do Git LFS (§7).
+- Os dados de referência são a pasta `Assets/Editor/GRF Resources~/data` com os mapas e modelos listados em `0003-rsm-models/reference-models.md`.
 
-## 2. Architecture
+## 2. Arquitetura
 
-Satisfies FR-2, FR-5, FR-6, FR-13, FR-14.
+Atende FR-2, FR-5, FR-6, FR-13, FR-14.
 
 ```
-                    Menu / window (§4.11)        Code: RoImport.* (§4.10)
+                    Menu / janela (§4.11)        Código: RoImport.* (§4.10)
                                    \              /
                                     v            v
-                         RoImportContext  (source, writer, ledger, report, roots)
+                         RoImportContext  (origem, writer, ledger, report, raízes)
                                           |
         +---------------------------------+--------------------------------+
         v                                 v                                v
-  Format converters                 Shared services                    RoAssetWriter (§4.7)
-  (PLAN-0003..0007)                 RoSpace (§4.3), imaging (§4.4),    only code that calls
-  pure data -> Unity data           materials (§4.6), paths (§4.5)     AssetDatabase
+  Conversores de formato            Serviços compartilhados            RoAssetWriter (§4.7)
+  (PLAN-0003..0007)                 RoSpace (§4.3), imagens (§4.4),    único código que chama
+  dados puros -> dados Unity        materiais (§4.6), caminhos (§4.5)  AssetDatabase
         ^                                 ^                                |
         |                                 |                                v
-  IRoSource (§4.2): folder on disk    RoLedger (§4.8)               Assets/Art/Imported, Assets/Data
+  IRoSource (§4.2): pasta em disco    RoLedger (§4.8)               Assets/Art/Imported, Assets/Data
 ```
 
-Layers, one-way dependencies (a lower layer never refers to a higher one):
+Camadas, dependências em uma só direção (uma camada inferior nunca se refere a uma superior):
 
-1. **Source**: `IRoSource` resolves Ragnarok paths to files on disk.
-2. **Core rules**: paths, units and axes, image decoding and color keying, material keys, output paths. No `AssetDatabase`. These are the rules FR-13 requires to be testable.
-3. **Writers**: `RoAssetWriter`, `RoMaterialFactory`, `RoLedger`. The only layer that touches `AssetDatabase`.
-4. **Pipeline**: context, results, report, batch, converter registry.
-5. **Entry points**: static API, menu, window.
+1. **Origem**: `IRoSource` resolve caminhos do Ragnarok para arquivos em disco.
+2. **Regras do núcleo**: caminhos, unidades e eixos, decodificação de imagem e color keying, chaves de material, caminhos de saída. Sem `AssetDatabase`. São as regras que o FR-13 exige que sejam testáveis.
+3. **Writers**: `RoAssetWriter`, `RoMaterialFactory`, `RoLedger`. A única camada que toca o `AssetDatabase`.
+4. **Pipeline**: contexto, resultados, report, lote, registro de conversores.
+5. **Pontos de entrada**: API estática, menu, janela.
 
-Data flow for one request (a map asking for a texture):
+Fluxo de dados para uma solicitação (um mapa pedindo uma textura):
 
-1. The converter calls `ctx.Texture(path)`.
-2. The ledger says the entry is current (source hash and rules version unchanged, outputs exist) → `Skipped`, return the existing asset.
-3. Otherwise read bytes from the source, decode, key, bleed, encode PNG, write through the writer, record in the ledger → `Created` or `Updated`.
-4. A missing or undecodable source yields one report issue and the placeholder (§4.12); the caller continues.
+1. O conversor chama `ctx.Texture(path)`.
+2. O ledger diz que a entrada está atual (hash da origem e versão das regras inalterados, saídas existem) → `Skipped`, retorna o asset existente.
+3. Caso contrário, lê os bytes da origem, decodifica, aplica key, bleed, codifica PNG, escreve pelo writer, registra no ledger → `Created` ou `Updated`.
+4. Uma origem ausente ou não decodificável gera um issue no report e o placeholder (§4.12); quem chamou continua.
 
-## 3. Assemblies and file layout
+## 3. Assemblies e layout de arquivos
 
-Satisfies FR-13, FR-14, FR-3.
+Atende FR-13, FR-14, FR-3.
 
-Root: `Uninarok-client/Assets/Editor/RoImport/`. The folder sits under `Editor/`, so Unity already treats it as editor-only; the asmdefs state it explicitly.
+Raiz: `Uninarok-client/Assets/Editor/RoImport/`. A pasta fica sob `Editor/`, então o Unity já a trata como somente de editor; os asmdefs declaram isso explicitamente.
 
-| Path | Contents | Assembly |
+| Caminho | Conteúdo | Assembly |
 |---|---|---|
 | `Core/Paths/` | `RoPath`, `RoPathException` | `Uninarok.RoImport.Core` (`includePlatforms: ["Editor"]`) |
 | `Core/Source/` | `IRoSource`, `RoSourceFile`, `RoFolderSource`, `RoHashCache` | Core |
 | `Core/Space/` | `RoUnits`, `RoSpace` | Core |
-| `Core/Formats/` | `RoImageReader` (adapter over the GRF image classes; the only code in the foundation that touches GRF types; the format plans add their adapters here) | Core |
+| `Core/Formats/` | `RoImageReader` (adaptador sobre as classes de imagem do GRF; o único código da fundação que toca tipos do GRF; os planos de formato adicionam seus adaptadores aqui) | Core |
 | `Core/Imaging/` | `RoImage`, `RoColorKey`, `RoTextureAnalysis`, `RoTextureUsage` | Core |
 | `Core/Materials/` | `RoSurface`, `RoMaterialKey` | Core |
 | `Core/Output/` | `RoOutputRoots`, `RoOutputPaths` | Core |
 | `Core/Results/` | `RoStatus`, `RoResult<T>`, `RoIssueCode`, `RoIssue`, `RoReport` | Core |
-| `Editor/Writing/` | `RoAssetWriter`, `RoPngCodec` | `Uninarok.RoImport.Editor` (`includePlatforms: ["Editor"]`; references Core) |
+| `Editor/Writing/` | `RoAssetWriter`, `RoPngCodec` | `Uninarok.RoImport.Editor` (`includePlatforms: ["Editor"]`; referencia Core) |
 | `Editor/Materials/` | `RoMaterialFactory` | Editor |
-| `Editor/Ledger/` | `RoLedger`, `RoLedgerEntry`, `Ledger/<category>.json` (committed data) | Editor |
+| `Editor/Ledger/` | `RoLedger`, `RoLedgerEntry`, `Ledger/<category>.json` (dados commitados) | Editor |
 | `Editor/Pipeline/` | `RoImportContext`, `RoImport`, `RoJob`, `RoJobKind`, `IRoConverter`, `RoConverterRegistry`, `RoBatch`, `RoPlaceholders`, `RoTextureConverter` | Editor |
 | `Editor/Ui/` | `RoImportMenu`, `RoImportWindow`, `RoSourceLocation` | Editor |
-| `Uninarok-client/Assets/Tests/EditMode/RoImport/` | tests, `Fixtures~/` (a folder Unity ignores) | `Uninarok.RoImport.Tests` (Editor platform; references Core, Editor, test framework) |
+| `Uninarok-client/Assets/Tests/EditMode/RoImport/` | testes, `Fixtures~/` (uma pasta que o Unity ignora) | `Uninarok.RoImport.Tests` (plataforma Editor; referencia Core, Editor, test framework) |
 
-- `Uninarok.RoImport.Core` references `UnityEngine` for math (`Vector3`, `Matrix4x4`) but never `UnityEditor`. A test (§6) checks the compiled assembly's references so the rule cannot rot.
-- `Core` and `Editor` reference the format library through `overrideReferences: true` and `precompiledReferences: ["GRF.dll", "Encryption.dll", "ErrorManager.dll", "Utilities.dll"]` (the DLLs are editor-only, so both assemblies stay editor-only). Only types under `Core/Formats/` may use GRF types; the rest of the code sees our own types (`RoImage`, and the data types of the format plans).
-- Namespaces follow folders: `Uninarok.RoImport.Core.*`, `Uninarok.RoImport.Editor.*`.
-- No `AssetPostprocessor`, `ScriptedImporter` or `[InitializeOnLoad]` conversion hook exists in either assembly (FR-3, tested).
-- `Core` and `Editor` declare `InternalsVisibleTo("Uninarok.RoImport.Tests")`.
+- `Uninarok.RoImport.Core` referencia `UnityEngine` para matemática (`Vector3`, `Matrix4x4`) mas nunca `UnityEditor`. Um teste (§6) verifica as referências da assembly compilada para que a regra não apodreça.
+- `Core` e `Editor` referenciam a biblioteca de formatos por `overrideReferences: true` e `precompiledReferences: ["GRF.dll", "Encryption.dll", "ErrorManager.dll", "Utilities.dll"]` (as DLLs são somente de editor, então ambas as assemblies continuam somente de editor). Apenas tipos sob `Core/Formats/` podem usar tipos do GRF; o resto do código vê nossos próprios tipos (`RoImage`, e os tipos de dados dos planos de formato).
+- Os namespaces seguem as pastas: `Uninarok.RoImport.Core.*`, `Uninarok.RoImport.Editor.*`.
+- Nenhum gancho de conversão `AssetPostprocessor`, `ScriptedImporter` ou `[InitializeOnLoad]` existe em nenhuma das assemblies (FR-3, testado).
+- `Core` e `Editor` declaram `InternalsVisibleTo("Uninarok.RoImport.Tests")`.
 
-## 4. Component contracts
+## 4. Contratos dos componentes
 
-### 4.1 Ragnarok paths: `RoPath`
+### 4.1 Caminhos do Ragnarok: `RoPath`
 
-Satisfies FR-1.
+Atende FR-1.
 
 ```csharp
 public readonly struct RoPath : IEquatable<RoPath>, IComparable<RoPath>
 {
     public string Canonical { get; }          // "texture/유저인터페이스/a.bmp"
-    public string Extension { get; }          // ".bmp" (lowercase, with dot) or ""
+    public string Extension { get; }          // ".bmp" (minúsculas, com ponto) ou ""
     public string FileNameWithoutExtension { get; }
     public RoPath Folder { get; }
-    public static RoPath Parse(string raw);                       // throws RoPathException
+    public static RoPath Parse(string raw);                       // lança RoPathException
     public static bool TryParse(string raw, out RoPath path);
     public RoPath WithExtension(string extension);
-    public RoPath Combine(string relative);                       // relative to this path used as a folder
+    public RoPath Combine(string relative);                       // relativo a este caminho usado como pasta
 }
 ```
 
-Rules, in this order:
+Regras, nesta ordem:
 
-1. Replace `\` with `/`; collapse repeated `/`; trim leading and trailing `/` and whitespace.
-2. Normalize to Unicode form C (so a Korean name stored decomposed on macOS equals the composed one).
-3. Lowercase with the invariant culture. Korean syllables are unaffected.
-4. Strip one leading `data/` segment, so `data\texture\a.bmp`, `DATA/Texture/a.bmp` and `texture/a.bmp` are one path.
-5. Reject (throw `RoPathException`) an empty path, a `..` or `.` segment, a drive letter, or a control character.
+1. Substituir `\` por `/`; colapsar `/` repetidas; remover `/` e espaços em branco do início e do fim.
+2. Normalizar para a forma Unicode C (para que um nome coreano armazenado decomposto no macOS seja igual ao composto).
+3. Converter para minúsculas com a cultura invariante. As sílabas coreanas não são afetadas.
+4. Remover um segmento `data/` inicial, de modo que `data\texture\a.bmp`, `DATA/Texture/a.bmp` e `texture/a.bmp` sejam um único caminho.
+5. Rejeitar (lançar `RoPathException`) um caminho vazio, um segmento `..` ou `.`, uma letra de unidade ou um caractere de controle.
 
-Equality and hashing use `Canonical` with ordinal comparison. Every other component receives a `RoPath`, never a raw string.
+Igualdade e hash usam `Canonical` com comparação ordinal. Todo outro componente recebe um `RoPath`, nunca uma string bruta.
 
-Details fixed by T1.3:
-- `default(RoPath)` is the empty root: `Canonical` is `""`, `IsEmpty` is true. It is the `Folder` of a top-level item, and `Combine` on it is `Parse`.
-- `Combine` normalizes the relative part by the same rules except rule 4, so a real `data` folder inside a path is kept.
-- `WithExtension` accepts `".png"` or `"png"`; `""` removes the extension.
-- `ToString()` returns `Canonical`.
+Detalhes fixados pela T1.3:
+- `default(RoPath)` é a raiz vazia: `Canonical` é `""`, `IsEmpty` é true. É a `Folder` de um item de nível superior, e `Combine` sobre ela é `Parse`.
+- `Combine` normaliza a parte relativa pelas mesmas regras exceto a regra 4, de modo que uma pasta `data` real dentro de um caminho seja mantida.
+- `WithExtension` aceita `".png"` ou `"png"`; `""` remove a extensão.
+- `ToString()` retorna `Canonical`.
 
-### 4.2 Source: `IRoSource`, `RoFolderSource`, `RoSourceLocation`
+### 4.2 Origem: `IRoSource`, `RoFolderSource`, `RoSourceLocation`
 
-Satisfies FR-1, FR-15, FR-3.
+Atende FR-1, FR-15, FR-3.
 
 ```csharp
 public interface IRoSource
 {
     bool TryGetFile(RoPath path, out RoSourceFile file);
-    IEnumerable<RoPath> Enumerate(string folderPrefix);           // canonical prefix, e.g. "model/"
+    IEnumerable<RoPath> Enumerate(string folderPrefix);           // prefixo canônico, ex.: "model/"
 }
 public readonly struct RoSourceFile
 {
@@ -135,158 +135,158 @@ public readonly struct RoSourceFile
     public string DiskPath { get; }
     public long Length { get; }
     public byte[] ReadAllBytes();
-    public string ContentHash();                                  // SHA-256 hex, via RoHashCache
+    public string ContentHash();                                  // SHA-256 em hex, via RoHashCache
 }
 public sealed class RoFolderSource : IRoSource
 {
     public RoFolderSource(string dataRootOnDisk, RoReport report = null);
-    public void Refresh();                                        // rebuilds the index
+    public void Refresh();                                        // reconstrói o índice
 }
 ```
 
-- On first use `RoFolderSource` enumerates the data root once and builds a dictionary from the canonical path to the real disk path. One enumeration serves all lookups in the session; `Refresh` rebuilds it. This is what makes the lookup independent of letter case, slash direction and Korean names (FR-1), because the lookup key is the canonical form of both sides.
-- Two disk files with the same canonical path (names that differ only by case) raise one `SourceDuplicate` issue; the first in ordinal disk-path order wins, so the choice is deterministic.
-- `RoHashCache` keeps `(disk path, length, last-write ticks) → SHA-256` in `Library/RoImport/hashcache.json` (local, not committed) so a full batch does not rehash gigabytes of unchanged files.
-- `RoSourceLocation.Resolve()` (editor layer) returns the data root: the `EditorPrefs` key `Uninarok.RoImport.SourceRoot` if set, otherwise the project-relative default `Assets/Editor/GRF Resources~/data`. The window shows the active path and has a Browse button that sets the preference.
-- **The default folder name ends with `~`.** Unity does not import, index or build folders whose name ends with `~`. Copying or updating the full data set there creates no `.meta`, no import and nothing in the build (FR-15). See D2 for the alternatives rejected.
-- Nothing in the source layer writes to the source folder (spec §6).
-- Details fixed by T2.2:
-  - The constructor is `RoFolderSource(string dataRootOnDisk, RoReport report = null, RoHashCache hashes = null)`; without a cache, `ContentHash` hashes the file directly.
-  - `RoSourceFile` also carries `LastWriteTicks` (UTC), which keys the cache together with `Length`.
-  - Disk paths are indexed with the internal `RoPath.TryParseRelative`, which keeps a leading `data` segment, because they are already relative to the data root. A file whose name is not a valid Ragnarok path is left out of the index.
-  - A missing data root is an empty source.
-  - `Enumerate` normalizes its prefix like a path and matches whole segments.
-  - NTFS cannot hold two names that differ only by case, so the duplicate test builds its collision from NFC and NFD forms of a Korean name, which NTFS keeps apart.
+- No primeiro uso, `RoFolderSource` enumera a raiz de dados uma vez e constrói um dicionário do caminho canônico para o caminho real em disco. Uma enumeração atende todas as consultas da sessão; `Refresh` a reconstrói. É isso que torna a busca independente de maiúsculas/minúsculas, direção da barra e nomes coreanos (FR-1), porque a chave de busca é a forma canônica dos dois lados.
+- Dois arquivos em disco com o mesmo caminho canônico (nomes que diferem apenas pela caixa) levantam um issue `SourceDuplicate`; o primeiro na ordem ordinal do caminho em disco vence, de modo que a escolha é determinística.
+- `RoHashCache` mantém `(caminho em disco, tamanho, ticks de última escrita) → SHA-256` em `Library/RoImport/hashcache.json` (local, não commitado) para que um lote completo não recalcule o hash de gigabytes de arquivos inalterados.
+- `RoSourceLocation.Resolve()` (camada de editor) retorna a raiz de dados: a chave de `EditorPrefs` `Uninarok.RoImport.SourceRoot` se definida, caso contrário o padrão relativo ao projeto `Assets/Editor/GRF Resources~/data`. A janela mostra o caminho ativo e tem um botão Browse que define a preferência.
+- **O nome da pasta padrão termina com `~`.** O Unity não importa, não indexa nem inclui em builds pastas cujo nome termina com `~`. Copiar ou atualizar o conjunto completo de dados ali não cria `.meta`, nem importação, nem nada no build (FR-15). Veja a D2 para as alternativas rejeitadas.
+- Nada na camada de origem escreve na pasta de origem (spec §6).
+- Detalhes fixados pela T2.2:
+  - O construtor é `RoFolderSource(string dataRootOnDisk, RoReport report = null, RoHashCache hashes = null)`; sem um cache, `ContentHash` calcula o hash do arquivo diretamente.
+  - `RoSourceFile` também carrega `LastWriteTicks` (UTC), que indexa o cache junto com `Length`.
+  - Os caminhos em disco são indexados com o `RoPath.TryParseRelative` interno, que mantém um segmento `data` inicial, porque eles já são relativos à raiz de dados. Um arquivo cujo nome não é um caminho válido do Ragnarok fica fora do índice.
+  - Uma raiz de dados ausente é uma origem vazia.
+  - `Enumerate` normaliza seu prefixo como um caminho e casa segmentos inteiros.
+  - O NTFS não comporta dois nomes que diferem apenas pela caixa, então o teste de duplicata constrói sua colisão a partir das formas NFC e NFD de um nome coreano, que o NTFS mantém distintas.
 
-### 4.3 Units and axes: `RoUnits`, `RoSpace`
+### 4.3 Unidades e eixos: `RoUnits`, `RoSpace`
 
-Satisfies FR-7.
+Atende FR-7.
 
 ```csharp
 public static class RoUnits
 {
-    public const float CubeRoUnits = 10f;     // one GND cube edge in Ragnarok units
-    public const float Scale = 0.1f;          // Ragnarok unit -> Unity unit (1 cube = 1 unit)
-    public const float GatCell = 0.5f;        // one GAT cell edge in Unity units (half a cube)
+    public const float CubeRoUnits = 10f;     // uma aresta de cubo do GND em unidades do Ragnarok
+    public const float Scale = 0.1f;          // unidade do Ragnarok -> unidade Unity (1 cubo = 1 unidade)
+    public const float GatCell = 0.5f;        // uma aresta de célula do GAT em unidades Unity (meio cubo)
 }
 
 public static class RoSpace
 {
     public static readonly Matrix4x4 Mirror;                      // diag(1, -1, 1, 1)
     public static Vector3 Point(Vector3 ro);                      // Mirror * p * Scale
-    public static Vector3 Direction(Vector3 ro);                  // Mirror * v (normals, axes; no scale)
-    public static Matrix4x4 Matrix(Matrix4x4 roLocal);            // Mirror * M * Mirror, translation scaled
-    public static Quaternion Rotation(Matrix4x4 roRotation);      // from the converted matrix
-    public static Vector3 Scale(Vector3 roScale);                 // unchanged by the conjugation
-    public static void ReverseWinding(int[] triangleIndices);     // swaps the 2nd and 3rd index of each triple
+    public static Vector3 Direction(Vector3 ro);                  // Mirror * v (normais, eixos; sem escala)
+    public static Matrix4x4 Matrix(Matrix4x4 roLocal);            // Mirror * M * Mirror, translação escalada
+    public static Quaternion Rotation(Matrix4x4 roRotation);      // a partir da matriz convertida
+    public static Vector3 Scale(Vector3 roScale);                 // inalterada pela conjugação
+    public static void ReverseWinding(int[] triangleIndices);     // troca o 2º e o 3º índice de cada trio
 }
 ```
 
-Rules, and the reason for each:
+Regras, e o motivo de cada uma:
 
-- Ragnarok's Y axis points down; Unity's points up. The change of basis is the reflection `F = diag(1, -1, 1)`.
-- Positions and directions are transformed as vectors (`F·p`, scaled by `Scale` for positions only).
-- **Rotations and local matrices are transformed as full matrices by conjugation, `F·M·F`.** A conjugated rotation stays a proper rotation (determinant +1), so no Euler angle is negated and no axis is swapped by hand. This replaces the sign tweaks of the old importers, whose per-case corrections are the likely source of the wrong placements listed in `reference-models.md`.
-- Scale components keep their sign (a mirrored model keeps its mirroring); winding is **not** corrected here for scale.
-- A reflection reverses triangle orientation, so mesh builders call `ReverseWinding` once per mesh, and only there. No other code reverses winding.
-- Only `RoSpace` and `RoUnits` contain the numbers `0.1`, `0.5` and the `-1` of the Y flip. A format converter that needs a different rule (for example RSM node offsets) states it in its own plan and builds it from these functions.
-- `RoSpace` is pure (no `AssetDatabase`, no scene), so it is tested in EditMode without fixtures.
+- O eixo Y do Ragnarok aponta para baixo; o do Unity aponta para cima. A mudança de base é a reflexão `F = diag(1, -1, 1)`.
+- Posições e direções são transformadas como vetores (`F·p`, escaladas por `Scale` apenas para posições).
+- **Rotações e matrizes locais são transformadas como matrizes completas por conjugação, `F·M·F`.** Uma rotação conjugada continua sendo uma rotação própria (determinante +1), então nenhum ângulo de Euler é negado e nenhum eixo é trocado à mão. Isso substitui os ajustes de sinal dos importadores antigos, cujas correções caso a caso são a provável origem dos posicionamentos errados listados em `reference-models.md`.
+- Os componentes de escala mantêm seu sinal (um modelo espelhado mantém seu espelhamento); o winding **não** é corrigido aqui para a escala.
+- Uma reflexão inverte a orientação dos triângulos, então os construtores de mesh chamam `ReverseWinding` uma vez por mesh, e somente ali. Nenhum outro código inverte o winding.
+- Somente `RoSpace` e `RoUnits` contêm os números `0.1`, `0.5` e o `-1` da inversão de Y. Um conversor de formato que precise de uma regra diferente (por exemplo os offsets de nó do RSM) a declara em seu próprio plano e a constrói a partir dessas funções.
+- `RoSpace` é pura (sem `AssetDatabase`, sem cena), então é testada em EditMode sem fixtures.
 
-### 4.4 Textures: imaging, color key, usage
+### 4.4 Texturas: imagens, color key, uso
 
-Satisfies FR-8.
+Atende FR-8.
 
 ```csharp
-public sealed class RoImage { public int Width, Height; public byte[] Rgba32; /* top row first */ public bool SourceHadAlpha; }
+public sealed class RoImage { public int Width, Height; public byte[] Rgba32; /* linha de cima primeiro */ public bool SourceHadAlpha; }
 
-public static class RoImageReader                                 // Core/Formats/: adapter over GRF
+public static class RoImageReader                                 // Core/Formats/: adaptador sobre o GRF
 {
     public static bool IsSupportedExtension(string extension);    // ".bmp", ".png", ".jpg", ".jpeg", ".tga"
     public static bool TryRead(RoPath path, byte[] bytes, IRoPngCodec png,
                                out RoImage image, out string reason);
 }
-public interface IRoPngCodec { bool TryDecode(byte[] png, out RoImage image); byte[] Encode(RoImage image); }   // Unity ImageConversion: encodes every output; decodes PNG only if GRF cannot (§4.4)
+public interface IRoPngCodec { bool TryDecode(byte[] png, out RoImage image); byte[] Encode(RoImage image); }   // ImageConversion do Unity: codifica toda saída; decodifica PNG apenas se o GRF não puder (§4.4)
 
 public enum RoTextureAlpha { None, Keyed, Partial }
 public static class RoColorKey
 {
-    public const byte KeyR = 255, KeyG = 0, KeyB = 255, Tolerance = 10;   // carried over from the current importer
-    public static RoTextureAlpha Apply(RoImage image);            // keys or classifies; see below
-    public static void BleedTransparentColor(RoImage image);      // fills RGB of alpha-0 pixels from neighbors
+    public const byte KeyR = 255, KeyG = 0, KeyB = 255, Tolerance = 10;   // herdado do importador atual
+    public static RoTextureAlpha Apply(RoImage image);            // aplica o key ou classifica; veja abaixo
+    public static void BleedTransparentColor(RoImage image);      // preenche o RGB dos pixels de alpha 0 a partir dos vizinhos
 }
 public enum RoTextureUsage { World, Ui }
 public static class RoTextureUsageRules { public static RoTextureUsage For(RoPath path); }
 ```
 
-- **Reading uses GRF, not our own decoders.** `RoImageReader` calls the GRF image classes (`GrfImage` and its BMP and TGA support) to decode the bytes, then converts the result to our `RoImage` (RGBA, top row first, `SourceHadAlpha` set from the file's pixel format). Paletted BMPs keep their palette index information only as far as GRF exposes it; the key color is applied on RGBA (below). The extension picks the format; a read that GRF rejects (bad header, truncated data) is a `CorruptFile` issue with GRF's reason, never an exception to the caller.
-- **PNG goes through `IRoPngCodec`** (recorded by T0.4). GRF decodes PNG and JPG only through an `AbstractImageConverter` registered with `ImageConverterManager.AddConverter`, and the converters it suggests are WPF or WinForms ones (`GrfToWpfBridge.dll`, `ExampleProject`). None is registered in Unity (`ImageConverterManager.IsSet == false`), so `ImageProvider.GetImage` throws `GrfException` ("No appropriate converter was found for the image") for a PNG. `RoImageReader` therefore sends `.png` to `IRoPngCodec.TryDecode`, which is Unity's `ImageConversion.LoadImage` into an `RGBA32` texture. That decoder is Unity's, not ours. `GetPixels32` returns the **bottom row first**, so the codec flips rows into `RoImage` order. `LoadImage` returns `false` for a truncated PNG. `SourceHadAlpha` is true for a PNG whose decoded alpha is not 255 everywhere. **Encoding** the output PNG always uses `ImageConversion` (`RoPngCodec`, editor layer).
-- **JPG (`.jpg`, `.jpeg`) goes through `IRoPngCodec` too** (added 2026-11-18, spec FR-8). The game data has 411 JPGs under `texture/`, for example `basepic/loading00.jpg`. GRF throws the same "No appropriate converter" `GrfException` for them, and `ImageConversion.LoadImage` decodes them (checked in the editor: 640 x 480, RGB24). A JPG has no alpha, so it is keyed like a BMP (`SourceHadAlpha` false), and the key tolerance of 10 absorbs JPG compression noise near the magenta. The codec keeps its name; it decodes PNG and JPG and encodes PNG.
-- **GRF members used** (T0.4, from the shipped `GRF.dll` 1.0.0.0, loaded in the 6000.7 editor; the dependency DLLs reference only `netstandard`, with no `System.Drawing` or WPF):
-  - `GRF.Image.ImageProvider.GetImage(MultiType data, string extension, bool firstImageOnly)`, called with the file bytes (implicit `byte[]` → `MultiType`), the lowercase extension with its dot, and `true`. It returns a `GRF.Image.GrfImage`, or `null` for an extension it does not know (the `.dds` fixture).
-  - `GrfImage.Width`, `Height`, `GrfImageType` (`GRF.Image.GrfImageType`: `Indexed8`, `Bgr24`, `Bgr32`, `Bgra32`, and `NotEvaluated*`), and `Pixels` (top row first, for BMP and for TGA with a bottom-left origin alike).
-  - `GrfImage.Convert(GrfImageType newFormat, byte[] palette)` with `palette = null`.
-- **Conversion to `RoImage`:**
-  - `Bgra32` after loading (32-bit TGA) gives `SourceHadAlpha = true`; `Pixels` are used as they are, with B and R swapped into RGBA.
-  - Every other type (`Indexed8`, `Bgr24`, `Bgr32`) gives `SourceHadAlpha = false`. It is converted with `Convert(Bgr24, null)` and then `Convert(Bgra32, null)`, with B and R swapped into RGBA.
-  - The `Bgr24` step is required: `Convert(Bgra32)` straight from `Indexed8` makes palette index 0 fully transparent whatever its color (the sprite convention), even though every palette entry has alpha 255. Through `Bgr24`, every pixel stays opaque, and the color key (below) decides transparency on RGBA (D16).
-- **Failures:** a corrupt BMP throws `GRF.ContainerFormat.GrfException` ("Unable to parse the image data"). A truncated TGA throws `IndexOutOfRangeException` or `ArgumentOutOfRangeException`. So the adapter catches **every** exception from GRF, returns `false` with the exception message as `reason`, and never lets one escape.
-- **Known GRF limitation:** a file missing only its last few bytes can still load. For example, a TGA one byte short loads with a wrong alpha value, and a BMP missing a row-padding byte loads correctly. The adapter cannot detect this without parsing headers itself, which this plan forbids. Truncation tests therefore use copies cut to half their length, which fail for every fixture.
-- Verified in T0.4 on every fixture of `Fixtures~/README.md`. The 24-bit and 8-bit BMPs, the BMPs in the Korean-named and UI folders, and the 32-bit TGA give exactly the README pixels through the rules above. The PNG gives them through `ImageConversion`. The corrupt BMP fails as described. No variant was found that neither path reads.
-- An extension outside the three gives one `UnsupportedTextureFormat` issue naming the file and its referrer, and the placeholder (§4.12) is returned (FR-8, FR-10).
-- **Color key.** For an image with no real alpha (`SourceHadAlpha == false`: BMP, 24-bit TGA, PNG without alpha), any pixel within `Tolerance` of the key color per channel gets alpha 0. The result is `Keyed` if any pixel was keyed, otherwise `None`. An image with real alpha is not keyed. It is `Partial` if it has alpha values between 1 and 254; else `Keyed` if it has a pixel with alpha 0 (binary alpha, drawn as cutout); else `None` (D17).
-- **Bleed.** After keying, the RGB of every alpha-0 pixel is replaced by the average of its nearest non-transparent neighbors (repeated passes until filled, capped at the image size). Without it, bilinear filtering and mip chains blend the key color into the edge, which is the pink fringe FR-8 forbids.
-- **Usage by path, not by extension** (FR-8): `texture/유저인터페이스/**` is `Ui`; everything else under `texture/` is `World`. Sprite frame atlases are produced by PLAN-0007 and are not source textures.
-- The output is always a PNG (D7). Import settings by usage (applied by the writer, §4.7):
+- **A leitura usa o GRF, não decodificadores nossos.** `RoImageReader` chama as classes de imagem do GRF (`GrfImage` e seu suporte a BMP e TGA) para decodificar os bytes, depois converte o resultado para o nosso `RoImage` (RGBA, linha de cima primeiro, `SourceHadAlpha` definido a partir do formato de pixel do arquivo). Os BMPs com paleta mantêm a informação de índice da paleta apenas até onde o GRF a expõe; a cor-chave é aplicada sobre RGBA (abaixo). A extensão escolhe o formato; uma leitura que o GRF rejeita (cabeçalho ruim, dados truncados) é um issue `CorruptFile` com o motivo do GRF, nunca uma exceção para quem chamou.
+- **O PNG passa por `IRoPngCodec`** (registrado pela T0.4). O GRF decodifica PNG e JPG apenas por meio de um `AbstractImageConverter` registrado com `ImageConverterManager.AddConverter`, e os conversores que ele sugere são os de WPF ou WinForms (`GrfToWpfBridge.dll`, `ExampleProject`). Nenhum está registrado no Unity (`ImageConverterManager.IsSet == false`), então `ImageProvider.GetImage` lança `GrfException` ("No appropriate converter was found for the image") para um PNG. `RoImageReader` portanto envia `.png` para `IRoPngCodec.TryDecode`, que é o `ImageConversion.LoadImage` do Unity para uma textura `RGBA32`. Esse decodificador é do Unity, não nosso. `GetPixels32` retorna a **linha de baixo primeiro**, então o codec inverte as linhas para a ordem do `RoImage`. `LoadImage` retorna `false` para um PNG truncado. `SourceHadAlpha` é true para um PNG cujo alpha decodificado não é 255 em toda parte. A **codificação** do PNG de saída sempre usa `ImageConversion` (`RoPngCodec`, camada de editor).
+- **O JPG (`.jpg`, `.jpeg`) também passa por `IRoPngCodec`** (adicionado em 2026-11-18, spec FR-8). Os dados do jogo têm 411 JPGs sob `texture/`, por exemplo `basepic/loading00.jpg`. O GRF lança o mesmo `GrfException` "No appropriate converter" para eles, e `ImageConversion.LoadImage` os decodifica (verificado no editor: 640 x 480, RGB24). Um JPG não tem alpha, então recebe o key como um BMP (`SourceHadAlpha` false), e a tolerância de key de 10 absorve o ruído de compressão do JPG perto do magenta. O codec mantém seu nome; ele decodifica PNG e JPG e codifica PNG.
+- **Membros do GRF usados** (T0.4, da `GRF.dll` 1.0.0.0 distribuída, carregada no editor 6000.7; as DLLs de dependência referenciam apenas `netstandard`, sem `System.Drawing` nem WPF):
+  - `GRF.Image.ImageProvider.GetImage(MultiType data, string extension, bool firstImageOnly)`, chamado com os bytes do arquivo (`byte[]` → `MultiType` implícito), a extensão em minúsculas com seu ponto e `true`. Retorna um `GRF.Image.GrfImage`, ou `null` para uma extensão que ele não conhece (a fixture `.dds`).
+  - `GrfImage.Width`, `Height`, `GrfImageType` (`GRF.Image.GrfImageType`: `Indexed8`, `Bgr24`, `Bgr32`, `Bgra32`, e `NotEvaluated*`), e `Pixels` (linha de cima primeiro, tanto para BMP quanto para TGA com origem inferior esquerda).
+  - `GrfImage.Convert(GrfImageType newFormat, byte[] palette)` com `palette = null`.
+- **Conversão para `RoImage`:**
+  - `Bgra32` após o carregamento (TGA de 32 bits) dá `SourceHadAlpha = true`; os `Pixels` são usados como estão, com B e R trocados para RGBA.
+  - Todo outro tipo (`Indexed8`, `Bgr24`, `Bgr32`) dá `SourceHadAlpha = false`. É convertido com `Convert(Bgr24, null)` e depois `Convert(Bgra32, null)`, com B e R trocados para RGBA.
+  - O passo por `Bgr24` é obrigatório: `Convert(Bgra32)` direto de `Indexed8` torna o índice 0 da paleta totalmente transparente seja qual for sua cor (a convenção de sprites), mesmo que toda entrada da paleta tenha alpha 255. Passando por `Bgr24`, todo pixel continua opaco, e o color key (abaixo) decide a transparência sobre RGBA (D16).
+- **Falhas:** um BMP corrompido lança `GRF.ContainerFormat.GrfException` ("Unable to parse the image data"). Um TGA truncado lança `IndexOutOfRangeException` ou `ArgumentOutOfRangeException`. Portanto o adaptador captura **toda** exceção do GRF, retorna `false` com a mensagem da exceção como `reason`, e nunca deixa uma escapar.
+- **Limitação conhecida do GRF:** um arquivo sem apenas seus últimos bytes ainda pode carregar. Por exemplo, um TGA com um byte a menos carrega com um valor de alpha errado, e um BMP sem um byte de padding de linha carrega corretamente. O adaptador não consegue detectar isso sem interpretar cabeçalhos por conta própria, o que este plano proíbe. Os testes de truncamento portanto usam cópias cortadas na metade do tamanho, que falham para toda fixture.
+- Verificado na T0.4 em toda fixture do `Fixtures~/README.md`. Os BMPs de 24 e 8 bits, os BMPs nas pastas de nome coreano e de UI, e o TGA de 32 bits dão exatamente os pixels do README pelas regras acima. O PNG os dá por `ImageConversion`. O BMP corrompido falha como descrito. Nenhuma variante foi encontrada que nenhum dos dois caminhos leia.
+- Uma extensão fora das três dá um issue `UnsupportedTextureFormat` nomeando o arquivo e quem o referencia, e o placeholder (§4.12) é retornado (FR-8, FR-10).
+- **Color key.** Para uma imagem sem alpha real (`SourceHadAlpha == false`: BMP, TGA de 24 bits, PNG sem alpha), todo pixel dentro de `Tolerance` da cor-chave por canal recebe alpha 0. O resultado é `Keyed` se algum pixel recebeu o key, caso contrário `None`. Uma imagem com alpha real não recebe key. É `Partial` se tiver valores de alpha entre 1 e 254; senão `Keyed` se tiver um pixel com alpha 0 (alpha binário, desenhado como cutout); senão `None` (D17).
+- **Bleed.** Depois do key, o RGB de todo pixel de alpha 0 é substituído pela média de seus vizinhos não transparentes mais próximos (passadas repetidas até preencher, limitadas ao tamanho da imagem). Sem isso, a filtragem bilinear e as cadeias de mip misturam a cor-chave na borda, que é a franja rosa que o FR-8 proíbe.
+- **Uso por caminho, não por extensão** (FR-8): `texture/유저인터페이스/**` é `Ui`; todo o resto sob `texture/` é `World`. Os atlas de frames de sprite são produzidos pelo PLAN-0007 e não são texturas de origem.
+- A saída é sempre um PNG (D7). Configurações de importação por uso (aplicadas pelo writer, §4.7):
 
-| Setting | World | Ui |
+| Configuração | World | Ui |
 |---|---|---|
-| Texture type | Default | Sprite (single) |
-| sRGB | on | on |
-| Alpha is transparency | on | on |
-| Mipmaps | on, preserve coverage when `Keyed` | off |
+| Tipo de textura | Default | Sprite (single) |
+| sRGB | ligado | ligado |
+| Alpha is transparency | ligado | ligado |
+| Mipmaps | ligado, preserve coverage quando `Keyed` | desligado |
 | Wrap | Repeat | Clamp |
 | Filter | Bilinear | Point |
-| Compression | normal quality | none |
-| Read/write | off | off |
-| Non-power-of-two scale | none (keep the original size) | n/a (sprites are never rescaled) |
+| Compressão | qualidade normal | nenhuma |
+| Read/write | desligado | desligado |
+| Escala não potência de dois | nenhuma (mantém o tamanho original) | n/a (sprites nunca são reescalados) |
 
-The non-power-of-two row was added on 2026-11-18 (owner decision, D20). Unity's default rescales a non-power-of-two Default texture to the nearest power of two, which distorted UI-like images kept under `texture/`, such as `basepic/loading00.jpg` (640 x 480 imported as 512 x 512). The texture converter's rules version goes to 2 with it, so a rerun applies the setting to textures converted before.
+A linha de não potência de dois foi adicionada em 2026-11-18 (decisão do responsável, D20). O padrão do Unity reescala uma textura Default de dimensões não potência de dois para a potência de dois mais próxima, o que distorcia imagens tipo UI mantidas sob `texture/`, como `basepic/loading00.jpg` (640 x 480 importada como 512 x 512). A versão das regras do conversor de texturas vai para 2 com isso, de modo que uma reexecução aplica a configuração às texturas convertidas antes.
 
-### 4.5 Output paths: `RoOutputRoots`, `RoOutputPaths`
+### 4.5 Caminhos de saída: `RoOutputRoots`, `RoOutputPaths`
 
-Satisfies FR-4, FR-16.
+Atende FR-4, FR-16.
 
 ```csharp
 public sealed class RoOutputRoots
 {
     public string Art  = "Assets/Art/Imported";
     public string Data = "Assets/Data";
-    public string Scenes = "Assets/Scenes/Maps";          // generated map scenes and the hand-made additive scenes (§4.13)
+    public string Scenes = "Assets/Scenes/Maps";          // cenas de mapa geradas e as cenas aditivas feitas à mão (§4.13)
 }
 public static class RoOutputPaths
 {
-    public static string Mirror(RoOutputRoots r, RoPath source, string newExtension);        // Art/<canonical folder>/<name><ext>
+    public static string Mirror(RoOutputRoots r, RoPath source, string newExtension);        // Art/<pasta canônica>/<nome><ext>
     public static string Texture(RoOutputRoots r, RoPath source);                            // Art/texture/a/b.png
-    public static string Material(RoOutputRoots r, RoMaterialKey key);                      // Art/_materials/<texture path>__<mode>.mat
-    public static string Placeholder(RoOutputRoots r, string name);                          // Art/_placeholders/<name>
-    public static string Data(RoOutputRoots r, string kind, string name, string extension);  // Data/<kind>/<name>.asset
-    public static string Scene(RoOutputRoots r, string mapName);                              // Scenes/<name>.unity (generated scene, ledger-owned)
-    public static string AdditiveScene(RoOutputRoots r, string mapName);                      // Scenes/<name>.additive.unity (hand-made, never written)
+    public static string Material(RoOutputRoots r, RoMaterialKey key);                      // Art/_materials/<caminho da textura>__<modo>.mat
+    public static string Placeholder(RoOutputRoots r, string name);                          // Art/_placeholders/<nome>
+    public static string Data(RoOutputRoots r, string kind, string name, string extension);  // Data/<tipo>/<nome>.asset
+    public static string Scene(RoOutputRoots r, string mapName);                              // Scenes/<nome>.unity (cena gerada, pertencente ao ledger)
+    public static string AdditiveScene(RoOutputRoots r, string mapName);                      // Scenes/<nome>.additive.unity (feita à mão, nunca escrita)
 }
 ```
 
-- Outputs mirror the canonical (lowercase, forward slash) Ragnarok path, so two files with the same name in different Ragnarok folders never collide (FR-4), and the path is the same on every machine and file system.
-- `Material` first exists as `Material(RoOutputRoots, RoPath texture, string suffix)` (T4.1), because `RoMaterialKey` comes in T5.1; T5.1 adds the `Material(RoOutputRoots, RoMaterialKey)` overload over it. `RoOutputRoots.Under(folder)` puts all three roots under one folder (used by the tests). Names passed to `Placeholder`, `Data` and `Scene` must be single segments.
-- The converter for each format chooses its own extension and kind (`Mirror(r, path, ".prefab")` and so on); the foundation owns the root, the case rule and the collision rule below.
-- **Collision rule:** two different source files must not map to the same output path (for example `a.bmp` and `a.tga`). The ledger (§4.8) owns each output by source path.
-  - **The `.bmp` is preferred (D19, owner decision 2026-11-17).** When `X.bmp` exists in the source, a request for `X.tga` or `X.png` gives one `OutputCollision` warning and resolves to the `.bmp`'s texture (`Skipped`, not failed), whichever is asked first. A `.bmp` takes over an output that another extension owned in an earlier run.
-  - Two non-`.bmp` sources for one output keep the first-owner rule: the second gives one `OutputCollision` issue and is skipped. Found in T7.1: `texture/izlude/iz_rookie_06.bmp` and `.tga` in the reference data.
-- **GUIDs are assigned by Unity** when it first imports a new asset (the writer then calls `AssetDatabase.Refresh`/`ImportAsset`); the tool never writes a `.meta` itself. An output the tool owns is always **updated in place** (§4.7), never deleted and recreated, so its GUID and every reference to it stay valid. Consequence for teams: committed outputs are pulled from version control, not regenerated from scratch on another machine, because that would assign new GUIDs (D4, §9).
-- Hand-made assets are never placed under the two output roots, except through §4.13.
+- As saídas espelham o caminho canônico do Ragnarok (minúsculas, barra normal), então dois arquivos com o mesmo nome em pastas diferentes do Ragnarok nunca colidem (FR-4), e o caminho é o mesmo em toda máquina e sistema de arquivos.
+- `Material` existe primeiro como `Material(RoOutputRoots, RoPath texture, string suffix)` (T4.1), porque `RoMaterialKey` vem na T5.1; a T5.1 adiciona a sobrecarga `Material(RoOutputRoots, RoMaterialKey)` por cima dela. `RoOutputRoots.Under(folder)` coloca as três raízes sob uma única pasta (usada pelos testes). Os nomes passados para `Placeholder`, `Data` e `Scene` devem ser segmentos únicos.
+- O conversor de cada formato escolhe sua própria extensão e tipo (`Mirror(r, path, ".prefab")` e assim por diante); a fundação é dona da raiz, da regra de caixa e da regra de colisão abaixo.
+- **Regra de colisão:** dois arquivos de origem diferentes não devem mapear para o mesmo caminho de saída (por exemplo `a.bmp` e `a.tga`). O ledger (§4.8) atribui cada saída a um caminho de origem.
+  - **O `.bmp` é preferido (D19, decisão do responsável em 2026-11-17).** Quando `X.bmp` existe na origem, um pedido de `X.tga` ou `X.png` dá um aviso `OutputCollision` e resolve para a textura do `.bmp` (`Skipped`, não falha), seja qual for pedido primeiro. Um `.bmp` assume uma saída que outra extensão possuía em uma execução anterior.
+  - Duas origens não `.bmp` para uma saída mantêm a regra do primeiro dono: a segunda dá um issue `OutputCollision` e é ignorada. Encontrado na T7.1: `texture/izlude/iz_rookie_06.bmp` e `.tga` nos dados de referência.
+- **Os GUIDs são atribuídos pelo Unity** quando ele importa um asset novo pela primeira vez (o writer então chama `AssetDatabase.Refresh`/`ImportAsset`); a ferramenta nunca escreve um `.meta` por conta própria. Uma saída que a ferramenta possui é sempre **atualizada no lugar** (§4.7), nunca apagada e recriada, de modo que seu GUID e toda referência a ela continuam válidos. Consequência para equipes: as saídas commitadas são obtidas (pull) do controle de versão, não regeneradas do zero em outra máquina, porque isso atribuiria GUIDs novos (D4, §9).
+- Assets feitos à mão nunca são colocados sob as duas raízes de saída, exceto pela §4.13.
 
-### 4.6 Materials: `RoSurface`, `RoMaterialKey`, `RoMaterialFactory`
+### 4.6 Materiais: `RoSurface`, `RoMaterialKey`, `RoMaterialFactory`
 
-Satisfies FR-9.
+Atende FR-9.
 
 ```csharp
 public enum RoSurface { Opaque, Cutout, Blend }
@@ -303,40 +303,40 @@ public static class RoMaterialFactory
 }
 ```
 
-- The key is `(texture, surface, twoSided)`, so 1000 models that use one texture reach one material asset (FR-9). The path is `Art/_materials/<texture canonical path without extension>__<suffix>.mat`.
-- The surface is **derived from the texture's analysis** (`SurfaceFor`), never from the model. The model contributes only the `twoSided` flag from its faces. `Blend` exists for textures with real partial alpha (TGA or PNG); the spec's list of surface modes names opaque, cutout and two-sided, and `Blend` is the third surface that URP Lit needs for such textures (D11, flagged for approval).
-- Shader: `Universal Render Pipeline/Lit`, found once through `Shader.Find`; if it is missing the factory returns a `Failed` result with a `ShaderMissing` issue.
-- Property setup is explicit, in one method, so it does not depend on the material inspector. For all materials: `_BaseMap` = the texture, `_BaseColor` = white, `_Metallic` = 0, `_Smoothness` = 0, keywords `_SPECULARHIGHLIGHTS_OFF` and `_ENVIRONMENTREFLECTIONS_OFF` on. Then:
+- A chave é `(texture, surface, twoSided)`, então 1000 modelos que usam uma textura chegam a um único asset de material (FR-9). O caminho é `Art/_materials/<caminho canônico da textura sem extensão>__<suffix>.mat`.
+- A superfície é **derivada da análise da textura** (`SurfaceFor`), nunca do modelo. O modelo contribui apenas com o flag `twoSided` a partir de suas faces. `Blend` existe para texturas com alpha parcial real (TGA ou PNG); a lista de modos de superfície da spec nomeia opaco, cutout e dupla face, e `Blend` é a terceira superfície que o URP Lit precisa para essas texturas (D11, marcada para aprovação).
+- Shader: `Universal Render Pipeline/Lit`, encontrado uma vez por `Shader.Find`; se estiver ausente, a factory retorna um resultado `Failed` com um issue `ShaderMissing`.
+- A configuração de propriedades é explícita, em um único método, para não depender do inspector de materiais. Para todos os materiais: `_BaseMap` = a textura, `_BaseColor` = branco, `_Metallic` = 0, `_Smoothness` = 0, keywords `_SPECULARHIGHLIGHTS_OFF` e `_ENVIRONMENTREFLECTIONS_OFF` ligadas. Então:
 
-| Mode | `_Surface` | `_AlphaClip` | `_Cutoff` | Blend | `_ZWrite` | Queue | Keywords |
+| Modo | `_Surface` | `_AlphaClip` | `_Cutoff` | Blend | `_ZWrite` | Queue | Keywords |
 |---|---|---|---|---|---|---|---|
-| Opaque | 0 | 0 | n/a | One/Zero | 1 | 2000 | none |
+| Opaque | 0 | 0 | n/a | One/Zero | 1 | 2000 | nenhuma |
 | Cutout | 0 | 1 | 0.5 | One/Zero | 1 | 2450 | `_ALPHATEST_ON` |
 | Blend | 1 | 0 | n/a | SrcAlpha/OneMinusSrcAlpha | 0 | 3000 | `_SURFACE_TYPE_TRANSPARENT` |
 
-  Two-sided sets `_Cull` = 0 (URP Lit flips the back-face normal for lighting when culling is off), otherwise `_Cull` = 2.
+  Dupla face define `_Cull` = 0 (o URP Lit inverte a normal da face traseira para a iluminação quando o culling está desligado), caso contrário `_Cull` = 2.
 
-  Also set by `Setup`, because URP 17.7 writes these on save and a material without them would be rewritten on every run (found in T5.3):
+  Também definidos por `Setup`, porque o URP 17.7 os escreve ao salvar e um material sem eles seria reescrito a cada execução (encontrado na T5.3):
 
-  | Setting | Value |
+  | Configuração | Valor |
   |---|---|
-  | `_MainTex` and `_Color` | same as `_BaseMap` and `_BaseColor` |
-  | `doubleSidedGI` | true when two-sided |
-  | `_AlphaToMask` | 1 for Cutout, else 0 |
-  | `_SrcBlendAlpha` / `_DstBlendAlpha` | One/Zero when opaque, One/OneMinusSrcAlpha for Blend |
-  | `MOTIONVECTORS` pass | disabled |
-  | `DepthOnly` and `SHADOWCASTER` passes | disabled for Blend, enabled otherwise |
-  | `RenderType` tag | `Opaque`, `TransparentCutout` or `Transparent` |
+  | `_MainTex` e `_Color` | iguais a `_BaseMap` e `_BaseColor` |
+  | `doubleSidedGI` | true quando dupla face |
+  | `_AlphaToMask` | 1 para Cutout, senão 0 |
+  | `_SrcBlendAlpha` / `_DstBlendAlpha` | One/Zero quando opaco, One/OneMinusSrcAlpha para Blend |
+  | passe `MOTIONVECTORS` | desabilitado |
+  | passes `DepthOnly` e `SHADOWCASTER` | desabilitados para Blend, habilitados nos demais |
+  | tag `RenderType` | `Opaque`, `TransparentCutout` ou `Transparent` |
 
-  `_BlendModePreserveSpecular` = 0 and `_ALPHAPREMULTIPLY_ON` off, so Blend keeps the table's SrcAlpha/OneMinusSrcAlpha. With URP's default of 1, URP switches the material to premultiplied One/OneMinusSrcAlpha.
-- A key whose texture is missing is built with the placeholder texture (§4.12) and the issue is reported once.
-- Every material is recorded in the ledger under the category `material`: the entry's source is the texture's Ragnarok path plus the key suffix, its hash is the texture's source hash, and its output is the `.mat` path. Several models and maps may ask for one material without owning it (added while writing PLAN-0003).
-- When a material is saved, URP adds the `RenderType` override tag and disables the `MOTIONVECTORS` shader pass. Found in T4.4. A freshly built material without them never compares equal to the saved one, so it would be rewritten on every run. The factory therefore also sets both explicitly, through the public `Material.SetOverrideTag` and `SetShaderPassEnabled`, to the values URP would set for the mode. T5.3 checks that a second `GetOrCreate` is `Skipped`.
-- Materials are written through `RoAssetWriter.UpsertObject`, so an existing material keeps its GUID and references. A user's manual edit of a generated material is overwritten when its inputs change (spec §6: only FR-12 layers survive).
+  `_BlendModePreserveSpecular` = 0 e `_ALPHAPREMULTIPLY_ON` desligado, de modo que Blend mantém o SrcAlpha/OneMinusSrcAlpha da tabela. Com o padrão 1 do URP, o URP muda o material para One/OneMinusSrcAlpha premultiplicado.
+- Uma chave cuja textura está ausente é construída com a textura placeholder (§4.12) e o issue é reportado uma vez.
+- Todo material é registrado no ledger sob a categoria `material`: a origem da entrada é o caminho do Ragnarok da textura mais o sufixo da chave, seu hash é o hash de origem da textura, e sua saída é o caminho do `.mat`. Vários modelos e mapas podem pedir um material sem possuí-lo (adicionado ao escrever o PLAN-0003).
+- Quando um material é salvo, o URP adiciona a tag de override `RenderType` e desabilita o passe de shader `MOTIONVECTORS`. Encontrado na T4.4. Um material recém-construído sem elas nunca é igual ao salvo, então seria reescrito a cada execução. A factory portanto também define ambos explicitamente, pelos métodos públicos `Material.SetOverrideTag` e `SetShaderPassEnabled`, com os valores que o URP definiria para o modo. A T5.3 verifica que um segundo `GetOrCreate` é `Skipped`.
+- Os materiais são escritos por `RoAssetWriter.UpsertObject`, então um material existente mantém seu GUID e suas referências. Uma edição manual de um material gerado pelo usuário é sobrescrita quando suas entradas mudam (spec §6: apenas as camadas do FR-12 sobrevivem).
 
-### 4.7 Writing assets: `RoAssetWriter`
+### 4.7 Escrita de assets: `RoAssetWriter`
 
-Satisfies FR-4, FR-5, FR-16.
+Atende FR-4, FR-5, FR-16.
 
 ```csharp
 public sealed class RoAssetWriter
@@ -345,68 +345,68 @@ public sealed class RoAssetWriter
     public RoStatus UpsertObject<T>(string projectPath, T fresh) where T : UnityEngine.Object;              // mesh, material, SO
     public bool Exists(string projectPath);
     public T Load<T>(string projectPath) where T : UnityEngine.Object;
-    public void BeginBatch(); public void EndBatch();             // StartAssetEditing / StopAssetEditing, re-entrant
+    public void BeginBatch(); public void EndBatch();             // StartAssetEditing / StopAssetEditing, reentrante
 }
 ```
 
-- Only this class and `RoAssetWriter`'s helpers call `AssetDatabase` for writes.
-- `WriteBytes`: if the file exists with identical bytes nothing is written (`Skipped`). Otherwise the folder is created, the bytes are written with `File.WriteAllBytes`, and `AssetDatabase.ImportAsset` runs. The `configure` callback sets the importer (texture settings of §4.4) and is applied only when the importer's current settings differ, so a repeat run triggers no reimport.
-- Details fixed by T4.4:
-  - The constructor takes the `RoOutputRoots` it may write to, and `InBatch` tells whether a block is open.
-  - "Settings differ" means the importer's `EditorJsonUtility` form changed after `configure`. A file created inside a batch has no importer until the batch's imports run, so its `configure` is applied at the outermost `EndBatch`.
-  - `UpsertObject` skips when the existing and fresh objects have the same `EditorJsonUtility` form. For meshes the vertex streams and triangles are compared too. Skipped and updated `fresh` objects are destroyed.
-  - Unity 6.7 can return a new managed wrapper for the same asset on each load. Identity is checked with `==` or `GetEntityId`, not reference equality.
-- `UpsertObject`: a new asset is created with `AssetDatabase.CreateAsset` and Unity assigns its GUID. For an existing asset the writer loads the existing object and copies the fresh content into it with `EditorUtility.CopySerialized`, then marks it dirty; it never deletes and re-creates, so GUIDs and every reference to it survive (FR-5). `fresh` is destroyed after the copy.
-- All writes go through the writer so that a batch brackets them with `StartAssetEditing`/`StopAssetEditing` (in `try/finally`), then `AssetDatabase.SaveAssets` per chunk (§4.10).
-- Serialization of generated objects is the project's setting (text). Meshes serialize their data in a stable order, so a rerun produces byte-identical files; this is asserted by the determinism test (§6).
-- Determinism has two forms (found in T6.4).
-  - **Rerun in place:** a rerun leaves every file and `.meta` byte-identical. This is what FR-16 asks.
-  - **From scratch:** after deleting the outputs and converting again, textures and placeholders are byte-identical. Materials differ in two expected ways. First, the GUIDs they reference: recreated assets get new GUIDs (D4). Second, the random local file ID of the hidden `AssetVersion` object URP 17.7 adds to every material, which also sets the order of the two objects in the file. `RoDeterminismTests` masks exactly these and compares the rest.
-  - This is one more reason committed outputs are pulled, not regenerated (§4.5, D4).
-- The writer refuses a path outside the two output roots (and the additive area of §4.13) with an exception: a bug, not an expected condition.
+- Somente esta classe e os helpers de `RoAssetWriter` chamam `AssetDatabase` para escritas.
+- `WriteBytes`: se o arquivo existe com bytes idênticos, nada é escrito (`Skipped`). Caso contrário a pasta é criada, os bytes são escritos com `File.WriteAllBytes`, e `AssetDatabase.ImportAsset` roda. O callback `configure` define o importador (configurações de textura da §4.4) e é aplicado apenas quando as configurações atuais do importador diferem, de modo que uma execução repetida não dispara reimportação.
+- Detalhes fixados pela T4.4:
+  - O construtor recebe os `RoOutputRoots` em que pode escrever, e `InBatch` informa se um bloco está aberto.
+  - "As configurações diferem" significa que a forma `EditorJsonUtility` do importador mudou após `configure`. Um arquivo criado dentro de um lote não tem importador até que as importações do lote rodem, então seu `configure` é aplicado no `EndBatch` mais externo.
+  - `UpsertObject` ignora quando o objeto existente e o novo têm a mesma forma `EditorJsonUtility`. Para meshes, os streams de vértices e os triângulos também são comparados. Os objetos `fresh` ignorados e atualizados são destruídos.
+  - O Unity 6.7 pode retornar um novo wrapper gerenciado para o mesmo asset a cada carregamento. A identidade é verificada com `==` ou `GetEntityId`, não com igualdade de referência.
+- `UpsertObject`: um asset novo é criado com `AssetDatabase.CreateAsset` e o Unity atribui seu GUID. Para um asset existente o writer carrega o objeto existente e copia o conteúdo novo para dentro dele com `EditorUtility.CopySerialized`, depois o marca como sujo; nunca apaga e recria, de modo que os GUIDs e toda referência a ele sobrevivem (FR-5). `fresh` é destruído após a cópia.
+- Todas as escritas passam pelo writer para que um lote as envolva com `StartAssetEditing`/`StopAssetEditing` (em `try/finally`), depois `AssetDatabase.SaveAssets` por bloco (§4.10).
+- A serialização dos objetos gerados é a configuração do projeto (texto). Os meshes serializam seus dados em uma ordem estável, então uma reexecução produz arquivos idênticos byte a byte; isso é afirmado pelo teste de determinismo (§6).
+- O determinismo tem duas formas (encontradas na T6.4).
+  - **Reexecução no lugar:** uma reexecução deixa todo arquivo e `.meta` idêntico byte a byte. É isso que o FR-16 pede.
+  - **Do zero:** depois de apagar as saídas e converter de novo, texturas e placeholders são idênticos byte a byte. Os materiais diferem de duas formas esperadas. Primeiro, os GUIDs que referenciam: assets recriados recebem GUIDs novos (D4). Segundo, o file ID local aleatório do objeto oculto `AssetVersion` que o URP 17.7 adiciona a todo material, que também define a ordem dos dois objetos no arquivo. O `RoDeterminismTests` mascara exatamente isso e compara o resto.
+  - Este é mais um motivo para as saídas commitadas serem obtidas por pull, não regeneradas (§4.5, D4).
+- O writer recusa com uma exceção um caminho fora das duas raízes de saída (e da área aditiva da §4.13): um bug, não uma condição esperada.
 
-### 4.8 Ledger and skipping: `RoLedger`
+### 4.8 Ledger e ignorar itens: `RoLedger`
 
-Satisfies FR-5, FR-16, FR-6.
+Atende FR-5, FR-16, FR-6.
 
 ```csharp
 public sealed class RoLedgerEntry
 {
-    public string Source;            // canonical source path
-    public string SourceHash;        // SHA-256 hex of the source file
-    public int Rules;                // converter rules version
-    public string[] Outputs;         // project paths owned by this source, sorted ordinally
-    public RoLedgerDependency[] Dependencies;   // (source path, hash) pairs, sorted
+    public string Source;            // caminho canônico de origem
+    public string SourceHash;        // SHA-256 em hex do arquivo de origem
+    public int Rules;                // versão das regras do conversor
+    public string[] Outputs;         // caminhos do projeto pertencentes a esta origem, ordenados ordinalmente
+    public RoLedgerDependency[] Dependencies;   // pares (caminho de origem, hash), ordenados
 }
 public sealed class RoLedger
 {
     public static RoLedger Load(string category);
     public bool IsCurrent(RoPath source, string hash, int rules, IRoSource files, RoAssetWriter writer);
     public RoLedgerEntry Find(RoPath source);
-    public void Record(RoLedgerEntry entry);                      // detects output collisions
+    public void Record(RoLedgerEntry entry);                      // detecta colisões de saída
     public string OwnerOf(string outputPath);
     public void Save();
 }
 ```
 
-- One JSON file per category (`texture`, `model`, `map`, `sprite`) at `Assets/Editor/RoImport/Ledger/<category>.json`, committed. Entries sorted by source path, keys written in a fixed order, `\n` newlines, no timestamps, so the file is deterministic and diffs show only real change. `JsonUtility` serializes a sorted list (it does not support dictionaries).
-- `IsCurrent` is true only if the source hash matches, the converter's rules version matches, **all outputs still exist**, and every dependency's current hash equals the recorded one (a map is stale when a model it uses changed). Otherwise the item is converted. This gives the "skipped" report of FR-5 and means an unchanged full batch writes nothing.
-- A converter's rules version is an integer constant in that converter. Changing a rule bumps it and forces regeneration (FR-16: a change appears in version control only when an input or a rule changed). An editor upgrade that changes encoders is handled the same way: bump the version.
-- The ledger and the output paths bound what the tool may touch (D14, owner decision 2026-11-17):
-  - **Only paths listed in a ledger entry are ever removed.**
-  - **Overwritten (in place, GUID kept) are only ledger-owned paths and the reserved generated paths.** The reserved paths are the mirrored paths of §4.5 and the `_materials` and `_placeholders` folders. A file found at a reserved path that the ledger does not list is treated as generated. This happens when the ledger file was lost, or when outputs were pulled without it, and the ledger rebuilds itself from the next run.
-  - Hand-made assets elsewhere in the roots are never touched, and the additive scenes are always protected (§4.13).
-- Saving happens at the end of each chunk (§4.10), so an aborted batch resumes where it stopped.
-- Details fixed by T4.6:
-  - `Load(category, folder = DefaultFolder)` takes a folder, so tests can use a temporary one.
-  - `Record` returns `false` when it refuses an entry. It warns `OutputCollision` with the item set to the refused source and the owner named in the message. The referrer stays the real referrer, if any, so the summary never calls the owner a referrer (fixed after T7.1). It throws for an additive-scene output.
-  - Re-recording a source replaces its outputs.
-  - `Entries` lists the entries in source order.
-  - `Save` writes only when the text changed.
+- Um arquivo JSON por categoria (`texture`, `model`, `map`, `sprite`) em `Assets/Editor/RoImport/Ledger/<category>.json`, commitado. Entradas ordenadas por caminho de origem, chaves escritas em ordem fixa, quebras de linha `\n`, sem timestamps, de modo que o arquivo é determinístico e os diffs mostram apenas mudança real. O `JsonUtility` serializa uma lista ordenada (ele não suporta dicionários).
+- `IsCurrent` é true somente se o hash da origem confere, a versão das regras do conversor confere, **todas as saídas ainda existem**, e o hash atual de cada dependência é igual ao registrado (um mapa fica obsoleto quando um modelo que ele usa muda). Caso contrário o item é convertido. Isso dá o relatório "skipped" do FR-5 e significa que um lote completo inalterado não escreve nada.
+- A versão das regras de um conversor é uma constante inteira nesse conversor. Mudar uma regra a incrementa e força a regeneração (FR-16: uma mudança aparece no controle de versão somente quando uma entrada ou uma regra mudou). Uma atualização do editor que muda codificadores é tratada do mesmo modo: incrementar a versão.
+- O ledger e os caminhos de saída delimitam o que a ferramenta pode tocar (D14, decisão do responsável em 2026-11-17):
+  - **Somente caminhos listados em uma entrada do ledger são removidos.**
+  - **Sobrescritos (no lugar, GUID mantido) são apenas os caminhos pertencentes ao ledger e os caminhos gerados reservados.** Os caminhos reservados são os caminhos espelhados da §4.5 e as pastas `_materials` e `_placeholders`. Um arquivo encontrado em um caminho reservado que o ledger não lista é tratado como gerado. Isso acontece quando o arquivo do ledger foi perdido, ou quando as saídas foram obtidas sem ele, e o ledger se reconstrói a partir da próxima execução.
+  - Assets feitos à mão em outros pontos das raízes nunca são tocados, e as cenas aditivas são sempre protegidas (§4.13).
+- O salvamento acontece ao fim de cada bloco (§4.10), de modo que um lote abortado retoma de onde parou.
+- Detalhes fixados pela T4.6:
+  - `Load(category, folder = DefaultFolder)` recebe uma pasta, para que os testes possam usar uma temporária.
+  - `Record` retorna `false` quando recusa uma entrada. Ele avisa `OutputCollision` com o item definido como a origem recusada e o dono nomeado na mensagem. O referrer continua sendo o referrer real, se houver, de modo que o resumo nunca chama o dono de referrer (corrigido após a T7.1). Ele lança exceção para uma saída de cena aditiva.
+  - Registrar de novo uma origem substitui suas saídas.
+  - `Entries` lista as entradas em ordem de origem.
+  - `Save` escreve apenas quando o texto mudou.
 
-### 4.9 Results, issues and logging: `RoResult<T>`, `RoReport`, `RoIssue`
+### 4.9 Resultados, issues e logging: `RoResult<T>`, `RoReport`, `RoIssue`
 
-Satisfies FR-2, FR-10, FR-11.
+Atende FR-2, FR-10, FR-11.
 
 ```csharp
 public enum RoStatus { Created, Updated, Skipped, Failed }
@@ -418,22 +418,22 @@ public sealed class RoIssue { public RoIssueCode Code; public string Item; publi
 
 public sealed class RoReport
 {
-    public void Warn(RoIssueCode code, string item, string referrer, string message);   // de-duplicated by (code, item)
+    public void Warn(RoIssueCode code, string item, string referrer, string message);   // desduplicado por (code, item)
     public void Fail(RoPath item, RoIssue issue);
     public int Created, Updated, Skipped, Failed;
     public IReadOnlyList<RoIssue> Issues { get; }
-    public string Summarize();                                    // counts, then each failed item once with its reason
+    public string Summarize();                                    // contagens, depois cada item que falhou uma vez com seu motivo
 }
 ```
 
-- `RoReport.Fail` takes the item as a `string` (its canonical path) from T1.1. `RoPath` only exists from T1.3, which adds the `Fail(RoPath, RoIssue)` overload and forwards to it. The report also exposes `Failures` (each failed item once) next to `Issues`. `RoResult<T>` has `Created`/`Updated`/`Skipped`/`Failed` factory methods and `Succeeded`.
-- **Expected conditions are warnings, not errors** (FR-11): a missing source file, a missing texture, an unsupported format, a corrupt file, a collision. `Warn` writes one `Debug.LogWarning` per distinct `(code, item)` in the whole run and lists the item once in the final summary (FR-10). The warning names the item and, where there is one, the referrer (the model or map that asked for it).
-- `Debug.LogError` is used only for `Unexpected`: an exception that escaped a converter (a bug). `RoBatch` catches it per item, records a `Failed` result with the exception message, logs it once as an error with the stack, and continues. A clean batch therefore produces no error log entries.
-- Converters never throw for expected conditions; they return `Failed` or a placeholder-backed `Created`.
+- `RoReport.Fail` recebe o item como uma `string` (seu caminho canônico) a partir da T1.1. `RoPath` só existe a partir da T1.3, que adiciona a sobrecarga `Fail(RoPath, RoIssue)` e encaminha para ela. O report também expõe `Failures` (cada item que falhou uma vez) ao lado de `Issues`. `RoResult<T>` tem os métodos de fábrica `Created`/`Updated`/`Skipped`/`Failed` e `Succeeded`.
+- **Condições esperadas são avisos, não erros** (FR-11): um arquivo de origem ausente, uma textura ausente, um formato não suportado, um arquivo corrompido, uma colisão. `Warn` escreve um `Debug.LogWarning` por `(code, item)` distinto na execução inteira e lista o item uma vez no resumo final (FR-10). O aviso nomeia o item e, quando há um, o referrer (o modelo ou mapa que o pediu).
+- `Debug.LogError` é usado apenas para `Unexpected`: uma exceção que escapou de um conversor (um bug). O `RoBatch` a captura por item, registra um resultado `Failed` com a mensagem da exceção, a registra uma vez como erro com a stack, e continua. Um lote limpo portanto não produz entradas de log de erro.
+- Os conversores nunca lançam exceção para condições esperadas; eles retornam `Failed` ou um `Created` apoiado em placeholder.
 
-### 4.10 Context, entry points and batch: `RoImportContext`, `RoImport`, `RoBatch`
+### 4.10 Contexto, pontos de entrada e lote: `RoImportContext`, `RoImport`, `RoBatch`
 
-Satisfies FR-2, FR-3, FR-5, FR-6, FR-10.
+Atende FR-2, FR-3, FR-5, FR-6, FR-10.
 
 ```csharp
 public sealed class RoImportContext
@@ -441,210 +441,210 @@ public sealed class RoImportContext
     public IRoSource Source; public RoAssetWriter Writer; public RoReport Report;
     public RoOutputRoots Roots; public IRoPngCodec Png; public bool Force;
     public RoLedger Ledger(string category);
-    public RoResult<Texture2D> Texture(RoPath path, string referrer = null);          // on demand (FR-6)
+    public RoResult<Texture2D> Texture(RoPath path, string referrer = null);          // sob demanda (FR-6)
     public RoResult<Material> Material(RoMaterialKey key, string referrer = null);
 }
 
 public static class RoImport
 {
-    public static RoResult<Texture2D> Texture(string roPath);                          // FR-2: by path, no UI
+    public static RoResult<Texture2D> Texture(string roPath);                          // FR-2: por caminho, sem UI
     public static RoResult<Material> Material(RoPath texture, RoSurface surface, bool twoSided);
     public static RoReport Run(IEnumerable<RoJob> jobs, RoImportOptions options = null);
-    // Model(...), Map(...), Sprite(...) are added by PLAN-0003..0007 as one-line wrappers over Run.
+    // Model(...), Map(...), Sprite(...) são adicionados pelos PLAN-0003..0007 como wrappers de uma linha sobre Run.
 }
 
 public readonly struct RoJob { public RoJobKind Kind; public RoPath Path; }
-public enum RoJobKind { Texture /*, Model, Ground, MapData, Map, Sprite: added by later plans */ }
+public enum RoJobKind { Texture /*, Model, Ground, MapData, Map, Sprite: adicionados por planos posteriores */ }
 public interface IRoConverter { RoJobKind Kind { get; } RoResult<UnityEngine.Object> Convert(RoImportContext ctx, RoPath path); }
-public static class RoConverterRegistry { public static IRoConverter For(RoJobKind kind); }   // one hand-written array
+public static class RoConverterRegistry { public static IRoConverter For(RoJobKind kind); }   // um array escrito à mão
 public sealed class RoImportOptions { public bool Force; public bool ShowProgress = true; public RoOutputRoots Roots; }
 ```
 
 - `RoImportContext` (T5.2):
-  - Constructor: `(IRoSource source, RoOutputRoots roots, string ledgerFolder = RoLedger.DefaultFolder, RoReport report = null)`, so tests keep ledgers out of the project.
-  - It owns its writer (over the roots) and a `RoPngCodec`, and `SaveLedgers()` saves every ledger the run loaded.
-  - The memo (`TryGetMemo`/`Memo`) and the in-progress set (`TryEnter`/`Exit`) are internal.
-  - `Texture` comes in two steps. T5.3 adds it in a minimal form that loads an already converted texture and reports `TextureMissing` otherwise. T6.2 replaces that with conversion on demand.
-- T6.2 details:
-  - `ctx.Texture` converts on demand through `RoTextureConverter`.
-  - A missing, unsupported or corrupt texture, or one whose output is owned by another source, is `Failed` with the placeholder as its `Value` and one warning. So the batch lists it, and whatever needed it still converts.
-  - Converters that depend on textures bracket their requests with `BeginDependencies()`/`EndDependencies()` to collect `(source, hash)` pairs for their ledger entry. A missing texture is recorded with an empty hash, never as the placeholder (§4.12).
-  - The texture converter stores the texture's `RoTextureAlpha` in the importer `userData` (`alpha=Keyed`). `RoTextureConverter.AlphaOf(path)` reads it back, so model converters can pick the surface (`SurfaceFor`) without decoding the texture again.
-- The class `RoImport` has the same name as the root namespace `Uninarok.RoImport`. Code outside our namespaces (scripts, other assemblies) writes `RoImport.Texture(...)` with a `using Uninarok.RoImport.Editor.Pipeline;`. Inside `Uninarok.RoImport.*` the bare name resolves to the namespace, so our own code uses an alias (`using RoImportApi = Uninarok.RoImport.Editor.Pipeline.RoImport;`). The name stays as planned; found in T6.3.
-- `RoImportOptions` also carries `Source` and `LedgerFolder`; null means the project defaults. This lets tests and scripts run against other folders.
-- Every conversion starts from a Ragnarok path string and returns a result; nothing needs a window or a selection (FR-2). Tests and scripts call `RoImport.*` directly.
-- **Dependencies on demand (FR-6).** A converter asks `ctx.Texture(...)`/`ctx.Material(...)` (and later `ctx.Model(...)` from the map plan) for what it needs. Each call checks the ledger, converts if missing or stale, and records itself as a dependency of the caller. A per-run memo makes repeat requests free; an in-progress set breaks a dependency cycle with a `DependencyCycle` issue (cycles do not occur in these formats; the guard prevents an endless loop).
-- **No implicit conversion (FR-3).** The importer has no `AssetPostprocessor`, no `ScriptedImporter` and no `InitializeOnLoad` converter. Source files are not assets (§4.2), so copying them triggers nothing. The old importers (`BmpImporter`, a postprocessor on every `.bmp`, and the others) are compiled out by T0.2 and deleted later (§7, D15).
-- **Batch.** `RoBatch.Run`:
-  1. Sorts jobs by `(kind, path)` for a deterministic order.
-  2. Locks assembly reload (`EditorApplication.LockReloadAssemblies`) in `try/finally`. It does **not** hold `AssetDatabase.StartAssetEditing` across jobs (D18). Converters load what they just wrote (a material its texture), and inside an asset-editing block a new file has no importer and cannot be loaded (checked in the 6000.7 editor while writing T6.4). Each asset therefore imports synchronously when written. A converter that writes many independent assets may bracket them itself with `RoAssetWriter.BeginBatch`/`EndBatch`.
-  3. Shows a cancelable progress bar (`EditorUtility.DisplayCancelableProgressBar`) with item name and counts.
-  4. Every 200 jobs (constant) calls `SaveAssets`, saves the ledgers and the hash cache, and calls `EditorUtility.UnloadUnusedAssetsImmediate`, which bounds memory on a whole-game run.
-  5. Catches an exception per job (§4.9) and continues.
-  6. Ends with the summary (one `Debug.Log`) listing failures once.
-- Cancel stops after the current job and still saves the ledgers; running the same batch again resumes because finished items are `Skipped`.
+  - Construtor: `(IRoSource source, RoOutputRoots roots, string ledgerFolder = RoLedger.DefaultFolder, RoReport report = null)`, para que os testes mantenham os ledgers fora do projeto.
+  - Ele possui seu writer (sobre as raízes) e um `RoPngCodec`, e `SaveLedgers()` salva todo ledger que a execução carregou.
+  - O memo (`TryGetMemo`/`Memo`) e o conjunto em andamento (`TryEnter`/`Exit`) são internos.
+  - `Texture` vem em dois passos. A T5.3 o adiciona em uma forma mínima que carrega uma textura já convertida e reporta `TextureMissing` caso contrário. A T6.2 o substitui pela conversão sob demanda.
+- Detalhes da T6.2:
+  - `ctx.Texture` converte sob demanda por `RoTextureConverter`.
+  - Uma textura ausente, não suportada ou corrompida, ou uma cuja saída pertence a outra origem, é `Failed` com o placeholder como seu `Value` e um aviso. Assim o lote a lista, e o que precisou dela ainda converte.
+  - Os conversores que dependem de texturas envolvem seus pedidos com `BeginDependencies()`/`EndDependencies()` para coletar pares `(source, hash)` para sua entrada de ledger. Uma textura ausente é registrada com um hash vazio, nunca como o placeholder (§4.12).
+  - O conversor de texturas armazena o `RoTextureAlpha` da textura no `userData` do importador (`alpha=Keyed`). `RoTextureConverter.AlphaOf(path)` o lê de volta, de modo que os conversores de modelo podem escolher a superfície (`SurfaceFor`) sem decodificar a textura de novo.
+- A classe `RoImport` tem o mesmo nome do namespace raiz `Uninarok.RoImport`. Código fora dos nossos namespaces (scripts, outras assemblies) escreve `RoImport.Texture(...)` com um `using Uninarok.RoImport.Editor.Pipeline;`. Dentro de `Uninarok.RoImport.*` o nome simples resolve para o namespace, então nosso próprio código usa um alias (`using RoImportApi = Uninarok.RoImport.Editor.Pipeline.RoImport;`). O nome continua como planejado; encontrado na T6.3.
+- `RoImportOptions` também carrega `Source` e `LedgerFolder`; null significa os padrões do projeto. Isso permite que testes e scripts rodem contra outras pastas.
+- Toda conversão começa de uma string de caminho do Ragnarok e retorna um resultado; nada precisa de uma janela ou de uma seleção (FR-2). Testes e scripts chamam `RoImport.*` diretamente.
+- **Dependências sob demanda (FR-6).** Um conversor pede a `ctx.Texture(...)`/`ctx.Material(...)` (e depois `ctx.Model(...)` a partir do plano de mapa) o que precisa. Cada chamada consulta o ledger, converte se estiver ausente ou obsoleto, e se registra como dependência de quem chamou. Um memo por execução torna pedidos repetidos gratuitos; um conjunto em andamento interrompe um ciclo de dependência com um issue `DependencyCycle` (ciclos não ocorrem nesses formatos; a proteção evita um loop infinito).
+- **Sem conversão implícita (FR-3).** O importador não tem `AssetPostprocessor`, nem `ScriptedImporter`, nem conversor `InitializeOnLoad`. Os arquivos de origem não são assets (§4.2), então copiá-los não dispara nada. Os importadores antigos (`BmpImporter`, um postprocessor em todo `.bmp`, e os demais) são excluídos da compilação pela T0.2 e apagados depois (§7, D15).
+- **Lote.** `RoBatch.Run`:
+  1. Ordena os jobs por `(kind, path)` para uma ordem determinística.
+  2. Trava o reload de assemblies (`EditorApplication.LockReloadAssemblies`) em `try/finally`. Ele **não** mantém `AssetDatabase.StartAssetEditing` através dos jobs (D18). Os conversores carregam o que acabaram de escrever (um material, sua textura), e dentro de um bloco de edição de assets um arquivo novo não tem importador e não pode ser carregado (verificado no editor 6000.7 ao escrever a T6.4). Cada asset portanto importa de forma síncrona quando escrito. Um conversor que escreve muitos assets independentes pode envolvê-los ele mesmo com `RoAssetWriter.BeginBatch`/`EndBatch`.
+  3. Mostra uma barra de progresso cancelável (`EditorUtility.DisplayCancelableProgressBar`) com o nome do item e contagens.
+  4. A cada 200 jobs (constante) chama `SaveAssets`, salva os ledgers e o cache de hash, e chama `EditorUtility.UnloadUnusedAssetsImmediate`, o que limita a memória em uma execução do jogo inteiro.
+  5. Captura uma exceção por job (§4.9) e continua.
+  6. Termina com o resumo (um `Debug.Log`) listando as falhas uma vez.
+- Cancelar para após o job atual e ainda salva os ledgers; executar o mesmo lote de novo retoma porque os itens concluídos são `Skipped`.
 
-### 4.11 Editor entry points: `RoImportMenu`, `RoImportWindow`
+### 4.11 Pontos de entrada do editor: `RoImportMenu`, `RoImportWindow`
 
-Satisfies FR-2.
+Atende FR-2.
 
-- Source files are not Unity assets (§4.2), so the Project window selection cannot name them. The menu therefore opens a window:
-  - `Tools/Ragnarok/Import Window` opens `RoImportWindow`.
-  - `Tools/Ragnarok/Convert All Textures` runs a batch over `Enumerate("texture/")`.
-- `RoImportWindow` shows the source root (with Browse), a kind popup (one entry per registered `RoJobKind`), a text area with one Ragnarok path or folder prefix per line (a folder prefix ends with `/` and expands through `Enumerate`), a **Scan** button that lists what the lines expand to, a **Force** toggle, and **Convert**. The result summary is shown in the window and logged once.
-- The window and the menu call only `RoImport.Run`, so UI and code paths cannot differ.
-- **Folder lines expand only to files the kind's converter handles** (owner decision 2026-11-18, D21). `IRoConverter` gains `bool Handles(RoPath path)`; for textures that means BMP, PNG, JPG and TGA. Other files under `texture/` are skipped silently: about 3,200 in the game data, for example `.str` effects, `.ezv`, `.db`, and `.spr`/`.act` sprites, which PLAN-0007 imports. A single path line, or a texture a model or map asks for, still goes to the converter, so an unsupported format there still gives its one warning and the placeholder (FR-8).
+- Os arquivos de origem não são assets do Unity (§4.2), então a seleção da janela Project não consegue nomeá-los. O menu portanto abre uma janela:
+  - `Tools/Ragnarok/Import Window` abre `RoImportWindow`.
+  - `Tools/Ragnarok/Convert All Textures` executa um lote sobre `Enumerate("texture/")`.
+- `RoImportWindow` mostra a raiz de origem (com Browse), um popup de tipo (uma entrada por `RoJobKind` registrado), uma área de texto com um caminho do Ragnarok ou prefixo de pasta por linha (um prefixo de pasta termina com `/` e expande por `Enumerate`), um botão **Scan** que lista no que as linhas expandem, um toggle **Force**, e **Convert**. O resumo do resultado é mostrado na janela e registrado no log uma vez.
+- A janela e o menu chamam apenas `RoImport.Run`, então os caminhos de UI e de código não podem divergir.
+- **As linhas de pasta expandem apenas para arquivos que o conversor do tipo trata** (decisão do responsável em 2026-11-18, D21). `IRoConverter` ganha `bool Handles(RoPath path)`; para texturas isso significa BMP, PNG, JPG e TGA. Os outros arquivos sob `texture/` são ignorados silenciosamente: cerca de 3.200 nos dados do jogo, por exemplo efeitos `.str`, `.ezv`, `.db`, e sprites `.spr`/`.act`, que o PLAN-0007 importa. Uma linha de caminho único, ou uma textura que um modelo ou mapa pede, ainda vai para o conversor, então um formato não suportado ali ainda dá seu único aviso e o placeholder (FR-8).
 
 ### 4.12 Placeholders: `RoPlaceholders`
 
-Satisfies FR-8, FR-10.
+Atende FR-8, FR-10.
 
-- `RoPlaceholders.MissingTexture(ctx)` returns a generated 16 x 16 magenta and black checker PNG at `Art/_placeholders/missing_texture.png`, created once through the normal writer (deterministic bytes), with its own material key. It is created on the first need, not at install.
-- A missing source texture, an unsupported format and a corrupt texture all resolve to it, so the model or map that needed the texture still converts and shows an obvious placeholder (FR-10), with one warning naming the texture and its referrer.
-- Details fixed by T5.4:
-  - The checker is made of 4-pixel cells, magenta first, and imports with point filtering and no mipmaps.
-  - `RoPlaceholders.MissingMaterial(ctx)` is its own opaque material at `Art/_placeholders/missing_texture.mat`.
-  - Both files are owned by the `placeholder` ledger (D14).
-  - A material whose texture is missing keeps its own key and path, uses the placeholder texture, and records an empty texture hash.
-- The placeholder is never listed as a dependency, so replacing a missing file later and re-running a batch is enough: the dependent item is stale because its recorded dependency list contains the missing path with the empty hash, which no longer matches.
+- `RoPlaceholders.MissingTexture(ctx)` retorna um PNG gerado de xadrez magenta e preto de 16 x 16 em `Art/_placeholders/missing_texture.png`, criado uma vez pelo writer normal (bytes determinísticos), com sua própria chave de material. É criado na primeira necessidade, não na instalação.
+- Uma textura de origem ausente, um formato não suportado e uma textura corrompida resolvem todos para ele, de modo que o modelo ou mapa que precisou da textura ainda converte e mostra um placeholder óbvio (FR-10), com um aviso nomeando a textura e quem a referencia.
+- Detalhes fixados pela T5.4:
+  - O xadrez é feito de células de 4 pixels, magenta primeiro, e importa com filtragem point e sem mipmaps.
+  - `RoPlaceholders.MissingMaterial(ctx)` é seu próprio material opaco em `Art/_placeholders/missing_texture.mat`.
+  - Ambos os arquivos pertencem ao ledger `placeholder` (D14).
+  - Um material cuja textura está ausente mantém sua própria chave e caminho, usa a textura placeholder, e registra um hash de textura vazio.
+- O placeholder nunca é listado como dependência, então substituir um arquivo ausente depois e reexecutar um lote basta: o item dependente está obsoleto porque sua lista de dependências registrada contém o caminho ausente com o hash vazio, que não confere mais.
 
-### 4.13 Additive layer rule
+### 4.13 Regra da camada aditiva
 
-Satisfies FR-12.
+Atende FR-12.
 
-- The foundation guarantees two things; the format plans use them:
-  1. Converters write, overwrite or delete **only** paths owned by a ledger entry (§4.8), never other files, even under the output roots.
-  2. The scenes folder `Assets/Scenes/Maps/` (the third root, `RoOutputRoots.Scenes`) holds two kinds of file side by side, and the importer treats them differently: the **generated** map scene `<map>.unity` is owned by a ledger entry and is rewritten by conversion (owner decision on SPEC-0006 OQ-2); the **additive** scene `<map>.additive.unity` is hand-made and is never created, written, renamed or deleted by the importer, even though it sits in the same folder. The importer never writes any other file in this folder (rule 1). PLAN-0006 loads the two together.
-- Re-converting a map rewrites the generated scene and map data only. The additive scene is untouched, so its custom objects remain. The reference check is by name and path of the custom object, so a regenerated generated scene must not rename or move the objects the additive scene refers to; PLAN-0006 defines which references are stable.
+- A fundação garante duas coisas; os planos de formato as usam:
+  1. Os conversores escrevem, sobrescrevem ou apagam **apenas** caminhos pertencentes a uma entrada do ledger (§4.8), nunca outros arquivos, mesmo sob as raízes de saída.
+  2. A pasta de cenas `Assets/Scenes/Maps/` (a terceira raiz, `RoOutputRoots.Scenes`) contém dois tipos de arquivo lado a lado, e o importador os trata de forma diferente: a cena de mapa **gerada** `<map>.unity` pertence a uma entrada do ledger e é reescrita pela conversão (decisão do responsável sobre a SPEC-0006 OQ-2); a cena **aditiva** `<map>.additive.unity` é feita à mão e nunca é criada, escrita, renomeada nem apagada pelo importador, embora esteja na mesma pasta. O importador nunca escreve nenhum outro arquivo nesta pasta (regra 1). O PLAN-0006 carrega as duas juntas.
+- Reconverter um mapa reescreve apenas a cena gerada e os dados do mapa. A cena aditiva fica intocada, então seus objetos personalizados permanecem. A verificação de referência é por nome e caminho do objeto personalizado, então uma cena gerada regenerada não deve renomear nem mover os objetos a que a cena aditiva se refere; o PLAN-0006 define quais referências são estáveis.
 
-### 4.14 Editor-only and build exclusion
+### 4.14 Somente editor e exclusão do build
 
-Satisfies FR-14, FR-15, FR-3.
+Atende FR-14, FR-15, FR-3.
 
-- Both importer assemblies and the test assembly have `includePlatforms: ["Editor"]`. They are not compiled into players. The generated assets the player needs (map data, meshes, textures) are ordinary assets referenced by scenes; no importer code is referenced from them.
-- The source folder is `~`-suffixed (§4.2) so Unity ignores it entirely.
-- The ledger JSON lives under `Assets/Editor/`, so it is not packed into builds.
-- A development build is made once as a manual check (T-list in `tasks.md`) and its output searched for the importer assembly names and for any source file.
+- Ambas as assemblies do importador e a assembly de testes têm `includePlatforms: ["Editor"]`. Elas não são compiladas nos players. Os assets gerados de que o player precisa (dados de mapa, meshes, texturas) são assets comuns referenciados por cenas; nenhum código do importador é referenciado por eles.
+- A pasta de origem tem o sufixo `~` (§4.2) para que o Unity a ignore por completo.
+- O JSON do ledger fica sob `Assets/Editor/`, então não é empacotado nos builds.
+- Um development build é feito uma vez como verificação manual (lista T em `tasks.md`) e sua saída é pesquisada em busca dos nomes das assemblies do importador e de qualquer arquivo de origem.
 
-## 5. Threading and lifecycle
+## 5. Threading e ciclo de vida
 
-Satisfies FR-5, FR-10.
+Atende FR-5, FR-10.
 
-- Everything runs on the main thread, synchronously, inside one editor call. No `Task`, no thread pool. Pure `Core` code (keying, bleeding, path and space rules; GRF adapters) allocates managed arrays only and could be parallelized later without changing a contract (D12).
-- Domain reload: `LockReloadAssemblies` is held for the duration of a batch. If the editor is closed or crashes mid-batch the ledger holds every finished chunk; the next run skips them.
-- `RoFolderSource` builds its index lazily on first use and is owned by the context of one run; the `RoHashCache` file is loaded and saved around each run.
-- Memory: decoded images (`byte[]`) are released after each texture; the chunked `UnloadUnusedAssetsImmediate` of §4.10 frees Unity objects. A 4096 x 4096 RGBA source needs about 64 MB transiently; Ragnarok textures are far smaller.
+- Tudo roda na thread principal, de forma síncrona, dentro de uma única chamada do editor. Sem `Task`, sem thread pool. O código puro de `Core` (key, bleed, regras de caminho e espaço; adaptadores do GRF) aloca apenas arrays gerenciados e poderia ser paralelizado depois sem mudar um contrato (D12).
+- Domain reload: `LockReloadAssemblies` é mantido durante um lote. Se o editor for fechado ou travar no meio de um lote, o ledger guarda todo bloco concluído; a próxima execução os ignora.
+- `RoFolderSource` constrói seu índice de forma preguiçosa no primeiro uso e pertence ao contexto de uma execução; o arquivo do `RoHashCache` é carregado e salvo em torno de cada execução.
+- Memória: as imagens decodificadas (`byte[]`) são liberadas após cada textura; o `UnloadUnusedAssetsImmediate` em blocos da §4.10 libera os objetos do Unity. Uma origem RGBA de 4096 x 4096 precisa de cerca de 64 MB transitoriamente; as texturas do Ragnarok são muito menores.
 
-## 6. Test plan
+## 6. Plano de testes
 
-Satisfies FR-13 and every acceptance row of spec §4. Tests are EditMode NUnit tests in `Uninarok.RoImport.Tests`, run in batch mode with the command in `CLAUDE.md` §2 (`-runTests -testPlatform EditMode`). Fixtures are tiny files created in code or placed in `Fixtures~/` (ignored by Unity). Tests that write assets use a throwaway output root `Assets/__RoImportTests/` created in `SetUp` and deleted in `TearDown`.
+Atende FR-13 e toda linha de aceitação da spec §4. Os testes são testes NUnit de EditMode em `Uninarok.RoImport.Tests`, executados em batch mode com o comando do `CLAUDE.md` §2 (`-runTests -testPlatform EditMode`). As fixtures são arquivos minúsculos criados em código ou colocados em `Fixtures~/` (ignorada pelo Unity). Os testes que escrevem assets usam uma raiz de saída descartável `Assets/__RoImportTests/` criada no `SetUp` e apagada no `TearDown`.
 
-| Test class | Covers | Checks |
+| Classe de teste | Cobre | Verificações |
 |---|---|---|
-| `RoPathTests` | FR-1 | `data\texture\a.bmp`, `DATA/Texture/a.bmp` and `texture/a.bmp` are equal; Korean folder name composed and decomposed are equal; rejects `..`, drive letters, empty |
-| `RoFolderSourceTests` | FR-1, FR-15 | a temp folder with mixed-case and Korean-named files: lookups by either form return the same disk file; duplicate-by-case gives one `SourceDuplicate` issue; the default source root name ends with `~` and `AssetDatabase.AssetPathToGUID` of a file inside it is empty |
-| `RoSpaceTests` | FR-7 | `Matrix` of a rotation has determinant +1 and round-trips; `Point` of a 10-unit RO cube edge is 1 unit; `Direction` is not scaled; `ReverseWinding` swaps each triple once; a known RO point and rotation map to the expected Unity values (table in the test) |
-| `RoImageReaderTests`, `RoPngCodecTests` | FR-8 | the fixture BMP (8-bit paletted and 24-bit), TGA (32-bit with alpha) and PNG, and a JPG built in the test, decode through GRF (or through `IRoPngCodec` for PNG if T0.4 says so) to the expected pixels at known coordinates; the corrupt fixture returns false with a reason and never throws; an encode then decode round trip of a small image is lossless |
-| `RoColorKeyTests` | FR-8 | key-color and near-key pixels (within tolerance) get alpha 0; others do not; real-alpha images are not keyed; after bleed no alpha-0 pixel's RGB is within tolerance of the key; bilinear sample at a keyed edge of a green-on-magenta image has no magenta hue |
-| `RoTextureConverterTests` | FR-8, FR-10 | a BMP, a PNG, a JPG and a TGA each convert to a PNG with the right import settings per usage; `.dds` gives one `UnsupportedTextureFormat` warning and returns the placeholder; a missing texture gives one warning naming referrer and file |
-| `RoMaterialTests` | FR-9 | 1000 requests with one key give one material asset; keys differing in surface or two-sidedness give different materials; property table of §4.6 per mode (`_Cull`, `_AlphaClip`, keywords, queue) |
-| `RoIdempotencyTests` | FR-5, FR-6 | converting a fixture texture twice: second result is `Skipped`, asset set, GUIDs and references unchanged; deleting an output and rerunning recreates it with the same content (the GUID is new, assigned by Unity); requesting a material in an empty output root converts the texture first |
-| `RoDeterminismTests` | FR-16, FR-4 | convert, snapshot the SHA-256 of every file under the output root except `.meta`, delete the root, convert again, snapshot again: identical; a second run in place also leaves every `.meta` byte-identical; two sources with the same file name in different Ragnarok folders give two outputs and no collision |
-| `RoLedgerTests` | FR-5, FR-12 | ledger file is sorted and byte-identical after a reload and save; a changed source hash or rules version makes the entry stale; the converter never deletes or rewrites a file that is not owned by a ledger entry (a hand-made asset in the root survives; the additive area is untouched) |
-| `RoBatchTests` | FR-10, FR-11 | a batch with a corrupt file and a missing file finishes the rest, lists each failure once, and produces no `LogError` (`LogAssert.NoUnexpectedReceived`); cancel saves the ledger and a rerun resumes |
-| `RoArchitectureTests` | FR-3, FR-13, FR-14 | no type in the importer assemblies derives from `AssetPostprocessor`, `ScriptedImporter` or has `InitializeOnLoad`; the `Core` assembly's referenced assemblies do not include `UnityEditor.*`; the asmdefs of the importer and tests have `includePlatforms == ["Editor"]`; no C# file of the importer assemblies outside `Core/Formats/` uses `BinaryReader`, `BitConverter`, `MemoryStream`-based parsing or references a GRF type (text search over the source files), so no file format is parsed outside GRF and its adapters |
+| `RoPathTests` | FR-1 | `data\texture\a.bmp`, `DATA/Texture/a.bmp` e `texture/a.bmp` são iguais; nome de pasta coreano composto e decomposto são iguais; rejeita `..`, letras de unidade, vazio |
+| `RoFolderSourceTests` | FR-1, FR-15 | uma pasta temporária com arquivos de caixa mista e nome coreano: buscas por qualquer forma retornam o mesmo arquivo em disco; duplicata por caixa dá um issue `SourceDuplicate`; o nome da raiz de origem padrão termina com `~` e `AssetDatabase.AssetPathToGUID` de um arquivo dentro dela é vazio |
+| `RoSpaceTests` | FR-7 | `Matrix` de uma rotação tem determinante +1 e faz round-trip; `Point` de uma aresta de cubo RO de 10 unidades é 1 unidade; `Direction` não é escalado; `ReverseWinding` troca cada trio uma vez; um ponto e uma rotação RO conhecidos mapeiam para os valores Unity esperados (tabela no teste) |
+| `RoImageReaderTests`, `RoPngCodecTests` | FR-8 | o BMP de fixture (8 bits com paleta e 24 bits), TGA (32 bits com alpha) e PNG, e um JPG construído no teste, decodificam pelo GRF (ou por `IRoPngCodec` para PNG se a T0.4 disser isso) para os pixels esperados em coordenadas conhecidas; a fixture corrompida retorna false com um motivo e nunca lança exceção; um round trip de codificar e decodificar uma imagem pequena é sem perdas |
+| `RoColorKeyTests` | FR-8 | pixels da cor-chave e quase-chave (dentro da tolerância) recebem alpha 0; os outros não; imagens com alpha real não recebem key; depois do bleed o RGB de nenhum pixel de alpha 0 está dentro da tolerância da chave; a amostra bilinear em uma borda com key de uma imagem verde sobre magenta não tem matiz magenta |
+| `RoTextureConverterTests` | FR-8, FR-10 | um BMP, um PNG, um JPG e um TGA convertem cada um para um PNG com as configurações de importação certas por uso; `.dds` dá um aviso `UnsupportedTextureFormat` e retorna o placeholder; uma textura ausente dá um aviso nomeando referrer e arquivo |
+| `RoMaterialTests` | FR-9 | 1000 pedidos com uma chave dão um asset de material; chaves que diferem em superfície ou dupla face dão materiais diferentes; a tabela de propriedades da §4.6 por modo (`_Cull`, `_AlphaClip`, keywords, queue) |
+| `RoIdempotencyTests` | FR-5, FR-6 | converter uma textura de fixture duas vezes: o segundo resultado é `Skipped`, conjunto de assets, GUIDs e referências inalterados; apagar uma saída e reexecutar a recria com o mesmo conteúdo (o GUID é novo, atribuído pelo Unity); pedir um material em uma raiz de saída vazia converte a textura primeiro |
+| `RoDeterminismTests` | FR-16, FR-4 | converter, tirar snapshot do SHA-256 de todo arquivo sob a raiz de saída exceto `.meta`, apagar a raiz, converter de novo, tirar snapshot de novo: idênticos; uma segunda execução no lugar também deixa todo `.meta` idêntico byte a byte; duas origens com o mesmo nome de arquivo em pastas diferentes do Ragnarok dão duas saídas e nenhuma colisão |
+| `RoLedgerTests` | FR-5, FR-12 | o arquivo do ledger é ordenado e idêntico byte a byte após recarregar e salvar; um hash de origem ou versão de regras alterado torna a entrada obsoleta; o conversor nunca apaga nem reescreve um arquivo que não pertence a uma entrada do ledger (um asset feito à mão na raiz sobrevive; a área aditiva fica intocada) |
+| `RoBatchTests` | FR-10, FR-11 | um lote com um arquivo corrompido e um arquivo ausente termina o resto, lista cada falha uma vez, e não produz `LogError` (`LogAssert.NoUnexpectedReceived`); cancelar salva o ledger e uma reexecução retoma |
+| `RoArchitectureTests` | FR-3, FR-13, FR-14 | nenhum tipo nas assemblies do importador deriva de `AssetPostprocessor`, `ScriptedImporter` ou tem `InitializeOnLoad`; as assemblies referenciadas pela assembly `Core` não incluem `UnityEditor.*`; os asmdefs do importador e dos testes têm `includePlatforms == ["Editor"]`; nenhum arquivo C# das assemblies do importador fora de `Core/Formats/` usa `BinaryReader`, `BitConverter`, interpretação baseada em `MemoryStream` ou referencia um tipo do GRF (busca de texto nos arquivos de código), de modo que nenhum formato de arquivo é interpretado fora do GRF e de seus adaptadores |
 
-**Manual checks** (run by the owner, outside `tasks.md` since 2026-11-18; recorded with screenshots where visual):
+**Verificações manuais** (executadas pelo responsável, fora do `tasks.md` desde 2026-11-18; registradas com capturas de tela quando visuais):
 
-- FR-7 and FR-8 visual: a reference model and map side by side with the reference viewer, a leaf texture at close and far range with no pink edge.
-- FR-15: copy the full data set into the source folder with the editor open: no import progress, no new `.meta`, and a development build contains none of the files.
-- FR-14: a development build contains no `Uninarok.RoImport.*` assembly.
-- Success criterion: a whole-game texture batch, then a second batch that reports everything `Skipped` and changes no file in `git status`.
+- FR-7 e FR-8 visual: um modelo e mapa de referência lado a lado com o visualizador de referência, uma textura de folha de perto e de longe sem borda rosa.
+- FR-15: copiar o conjunto completo de dados para a pasta de origem com o editor aberto: sem progresso de importação, sem novos `.meta`, e um development build não contém nenhum dos arquivos.
+- FR-14: um development build não contém nenhuma assembly `Uninarok.RoImport.*`.
+- Critério de sucesso: um lote de texturas do jogo inteiro, depois um segundo lote que reporta tudo como `Skipped` e não altera nenhum arquivo no `git status`.
 
-## 7. Migration and compatibility
+## 7. Migração e compatibilidade
 
-- **Hide the source folder.** With Unity closed, rename `Assets/Editor/GRF Resources` to `Assets/Editor/GRF Resources~` and delete `GRF Resources.meta` (and the `.meta` files inside it, if any remain). Unity then ignores the folder (FR-15). Reopen the editor; the folder disappears from the Project window, which is expected.
-- **Old data location.** `Assets/Res/` (the earlier copy of the data used by the old importers) has already been removed by the owner; nothing is left to decide.
-- **Old importers.** T0.2 compiles out every file of the old pipeline in `Assets/Editor/` (`BmpImporter.cs`, `AssetPostProcessor.cs`, `RsmImpoter.cs`, `RsmImpoter.bkp.cs`, `RswImporter.cs`, `GNDImporter.cs`, `GatImporter.cs`, `UtilExtensions.cs`) by wrapping each in `#if RO_LEGACY_IMPORTERS`. The define is not set in any build target, so none of them runs on any file, wherever it sits in `Assets/` (FR-3), and the code stays readable for the format plans that replace it (D15). `BmpImporter.cs` and `AssetPostProcessor.cs` are deleted by T8.1, because they conflict with FR-3 and FR-8. The others are deleted by the task of the plan that replaces each (0003, 0004, 0005, 0006), not here. Setting the define temporarily brings the old pipeline back for comparison.
+- **Esconder a pasta de origem.** Com o Unity fechado, renomear `Assets/Editor/GRF Resources` para `Assets/Editor/GRF Resources~` e apagar `GRF Resources.meta` (e os arquivos `.meta` dentro dela, se algum restar). O Unity então ignora a pasta (FR-15). Reabrir o editor; a pasta some da janela Project, o que é esperado.
+- **Local antigo dos dados.** `Assets/Res/` (a cópia anterior dos dados usada pelos importadores antigos) já foi removida pelo responsável; não resta nada a decidir.
+- **Importadores antigos.** A T0.2 exclui da compilação todo arquivo do pipeline antigo em `Assets/Editor/` (`BmpImporter.cs`, `AssetPostProcessor.cs`, `RsmImpoter.cs`, `RsmImpoter.bkp.cs`, `RswImporter.cs`, `GNDImporter.cs`, `GatImporter.cs`, `UtilExtensions.cs`) envolvendo cada um em `#if RO_LEGACY_IMPORTERS`. O define não é definido em nenhum alvo de build, então nenhum deles roda em nenhum arquivo, onde quer que ele esteja em `Assets/` (FR-3), e o código continua legível para os planos de formato que o substituem (D15). `BmpImporter.cs` e `AssetPostProcessor.cs` são apagados pela T8.1, porque conflitam com FR-3 e FR-8. Os outros são apagados pela tarefa do plano que substitui cada um (0003, 0004, 0005, 0006), não aqui. Definir o define temporariamente traz o pipeline antigo de volta para comparação.
 
-  State after SPEC-0002 (recorded by T8.3): `BmpImporter.cs` and `AssetPostProcessor.cs` are deleted (T8.1). These remain in `Assets/Editor/`, all compiled out under `RO_LEGACY_IMPORTERS`:
+  Estado após a SPEC-0002 (registrado pela T8.3): `BmpImporter.cs` e `AssetPostProcessor.cs` foram apagados (T8.1). Estes permanecem em `Assets/Editor/`, todos excluídos da compilação sob `RO_LEGACY_IMPORTERS`:
 
-  | File | What it was | Deleted by |
+  | Arquivo | O que era | Apagado por |
   |---|---|---|
-  | `RsmImpoter.cs` | `ScriptedImporter` for `.rsm` models | PLAN-0003 (models) |
-  | `RsmImpoter.bkp.cs` | earlier copy of the RSM importer, attribute already commented out | PLAN-0003 (models) |
-  | `UtilExtensions.cs` | GRF `TkVector3` to `Vector3` helpers; used only by `RsmImpoter.cs` | PLAN-0003 (models), with `RsmImpoter.cs` |
-  | `GNDImporter.cs` | `ScriptedImporter` for `.gnd` ground | PLAN-0004 (ground) |
-  | `GatImporter.cs` | `ScriptedImporter` for `.gat` map data | PLAN-0005 (map data) |
-  | `RswImporter.cs` | `ScriptedImporter` for `.rsw` map scenes | PLAN-0006 (map scene) |
+  | `RsmImpoter.cs` | `ScriptedImporter` para modelos `.rsm` | PLAN-0003 (modelos) |
+  | `RsmImpoter.bkp.cs` | cópia anterior do importador RSM, atributo já comentado | PLAN-0003 (modelos) |
+  | `UtilExtensions.cs` | helpers de `TkVector3` do GRF para `Vector3`; usados apenas por `RsmImpoter.cs` | PLAN-0003 (modelos), junto com `RsmImpoter.cs` |
+  | `GNDImporter.cs` | `ScriptedImporter` para terreno `.gnd` | PLAN-0004 (terreno) |
+  | `GatImporter.cs` | `ScriptedImporter` para dados de mapa `.gat` | PLAN-0005 (dados do mapa) |
+  | `RswImporter.cs` | `ScriptedImporter` para cenas de mapa `.rsw` | PLAN-0006 (cena do mapa) |
 
-  Each later plan deletes its files (and `.meta`) in its own task, and its architecture test then needs no exception for them.
-- **Git LFS.** `.gitattributes` already tracks `*.png`, `*.spr`, `*.act`, `*.rsw`, `*.gat`, `*.grf`, `*.jpg` and audio. A task adds `Uninarok-client/Assets/Art/Imported/**/*.asset filter=lfs diff=lfs merge=lfs -text` for generated meshes. Materials and the ledger JSON stay as text for readable diffs. Whether the source data set itself is committed is outside this plan; the `~` folder works either way.
-- **GRF verification.** T0.4 proves the GRF image classes load the fixture images inside the Unity editor and records the members used (§4.4).
-- **Test framework.** `com.unity.test-framework` is added to `Packages/manifest.json` (shared with PLAN-0001).
-- **Map data class.** The existing runtime `Assets/Scripts/MapData.cs` stays as it is; PLAN-0005 decides how it becomes the map data asset.
+  Cada plano posterior apaga seus arquivos (e `.meta`) em sua própria tarefa, e seu teste de arquitetura então não precisa de exceção para eles.
+- **Git LFS.** O `.gitattributes` já rastreia `*.png`, `*.spr`, `*.act`, `*.rsw`, `*.gat`, `*.grf`, `*.jpg` e áudio. Uma tarefa adiciona `Uninarok-client/Assets/Art/Imported/**/*.asset filter=lfs diff=lfs merge=lfs -text` para os meshes gerados. Os materiais e o JSON do ledger continuam como texto para diffs legíveis. Se o conjunto de dados de origem em si é commitado fica fora deste plano; a pasta `~` funciona nos dois casos.
+- **Verificação do GRF.** A T0.4 prova que as classes de imagem do GRF carregam as imagens de fixture dentro do editor do Unity e registra os membros usados (§4.4).
+- **Test framework.** `com.unity.test-framework` é adicionado ao `Packages/manifest.json` (compartilhado com o PLAN-0001).
+- **Classe de dados de mapa.** O `Assets/Scripts/MapData.cs` de runtime existente fica como está; o PLAN-0005 decide como ele se torna o asset de dados do mapa.
 
-## 8. Decisions
+## 8. Decisões
 
-| # | Decision | Alternatives rejected |
+| # | Decisão | Alternativas rejeitadas |
 |---|---|---|
-| D1 | Two editor assemblies (`Core` for rules, `Editor` for writers and UI) plus a test assembly; layering checked by a test | One assembly (the testable rules would mix with `AssetDatabase` code); `Core` for all platforms (it would ship in builds, violating FR-14) |
-| D2 | Source folder `Assets/Editor/GRF Resources~/data`, hidden from Unity by the `~` suffix | Keep it visible and try to stop import (Unity imports every `.bmp`/`.png`/`.tga` and creates `.meta` files; a postprocessor cannot cancel it); a folder outside the Unity project (breaks the owner's decision to keep it in `Editor/GRF Resources`) |
-| D3 | Explicit static API and context; no `ScriptedImporter` or `AssetPostprocessor` | `ScriptedImporter` per extension (outputs are read-only sub-assets, conversion is implicit: the problems that started this work) |
-| D4 | GUIDs are assigned by Unity at first import; outputs are updated in place, and committed outputs are pulled, not regenerated elsewhere | Choosing GUIDs ourselves by writing `.meta` files (owner decision: let Unity create them and refresh; more fragile across Unity versions) |
-| D5 | Committed JSON ledger per category plus a local, uncommitted hash cache | Ledger in `AssetImporter.userData` (meshes and materials have no importer); only file timestamps (not stable across git checkouts); rehashing the data set on every run |
-| D6 | Coordinate change by conjugating full matrices with `diag(1,-1,1)`; winding reversed once | Per-axis Euler sign tweaks (the likely cause of the wrong rotations in the reference models); mirroring through negative scale (breaks lighting and physics) |
-| D7 | All textures output as PNG (color key and bleed baked in). **Files are read through the GRF library** (image classes for BMP and TGA, and for PNG if it works in Unity; otherwise Unity's `ImageConversion`); output PNG is encoded by Unity | Hand-written BMP/TGA decoders (owner decision: use the GRF library to read the data; duplicated work and a rare-variant risk); keep the original BMP/TGA as assets (no real alpha, magenta fringe at mip levels); `UnityWebRequestTexture` (no BMP or TGA support) |
-| D8 | Texture usage (`World`/`Ui`) decided by the source path | A usage argument per call (one file could be converted twice with different settings and collide) |
-| D9 | Output paths are the canonical lowercase Ragnarok path | Keep original letter case (two machines or file systems disagree; Ragnarok paths are case-insensitive) |
-| D10 | Material properties set explicitly per mode in one method | `BaseShaderGUI` helper methods (internal API, moves between URP versions) |
-| D11 | A third surface `Blend` for textures with real partial alpha, derived from the texture | Treat all alpha as cutout (loses smooth edges); decide per model (the same texture would need different materials per model) |
-| D12 | Single-threaded, synchronous batch | Thread pool for decoding (complexity before a measured need; contracts allow it later) |
-| D13 | Window and menu open a path list, not "convert the selected assets" | Project-window selection (source files are not Unity assets, so there is nothing to select) |
-| D14 | Ledger-owned outputs are the only files the tool deletes. It overwrites those, plus any file at a reserved generated path (mirrored path, `_materials`, `_placeholders`), in place (owner decision 2026-11-17, after T6.2) | Clean the whole output folder before a run (destroys additive and hand-made assets); strict ledger ownership for overwrites too (after a lost ledger every existing output would fail until deleted, which would change its GUID) |
-| D15 | Old importers are compiled out at once with `#if RO_LEGACY_IMPORTERS` (owner decision, 2026-11-17) and deleted later by the plan that replaces each; the source folder is still hidden with `~` (D2) | Rely on the `~` folder alone (the old importers would still fire on any source file placed elsewhere in `Assets/`); comment the code out (a large, unreadable diff); delete everything now (the format plans read the old code as reference); keep the folder visible and only disable the old importers (Unity would still import every image and create a `.meta` per file, violating FR-15) |
-| D21 | Folder expansion in the window and menu keeps only files the converter handles (owner decision 2026-11-18) | Send every file under the folder to the converter (thousands of warnings for effects and sprites that are not textures); filter inside the converter (an explicitly requested unsupported texture must still warn, FR-8) |
-| D20 | World textures keep their original size: non-power-of-two scale none (owner decision 2026-11-18) | Unity's default nearest power of two (distorts UI-like images under `texture/`, e.g. `basepic/loading00.jpg`); reclassify such folders as Ui now (left for later, owner's call) |
-| D19 | Same-name `.bmp` wins over `.tga`/`.png`, and requests for the others resolve to it (owner decision after T7.1) | First owner wins for every extension, as first planned (a model naming the `.tga` would show the placeholder); the source with real alpha wins; keep the extension in the output name (renames only the clashing files, but references must know about it) |
-| D18 | The batch imports each asset synchronously as it is written, without a batch-wide `StartAssetEditing` (found while writing T6.4) | One asset-editing block per chunk, as first planned: new files cannot be loaded until the block ends, so a material in the same chunk as its texture would get none; resolving references after each chunk: a second pass in every converter, more complex for a speed-up that is not measured yet (D12) |
-| D17 | A real-alpha image whose alpha is only 0 and 255 is classified `Keyed` (cutout), found while writing T3.3 | `None`, as first written: an opaque material would draw its transparent pixels solid, against FR-8; `Partial`: a blended material for a hard-edged texture costs sorting and depth writes for nothing |
-| D16 | Non-alpha GRF images reach RGBA through `Convert(Bgr24)` then `Convert(Bgra32)`; PNG through `IRoPngCodec` (T0.4 findings, §4.4) | `Convert(Bgra32)` directly (GRF makes palette index 0 transparent, which would key a non-magenta color); palette lookup in our own code (decoding logic outside GRF); registering a Unity-backed `AbstractImageConverter` with GRF for PNG (more surface than the planned fallback, for the same result) |
+| D1 | Duas assemblies de editor (`Core` para regras, `Editor` para writers e UI) mais uma assembly de testes; camadas verificadas por um teste | Uma assembly (as regras testáveis se misturariam com código de `AssetDatabase`); `Core` para todas as plataformas (iria para os builds, violando o FR-14) |
+| D2 | Pasta de origem `Assets/Editor/GRF Resources~/data`, escondida do Unity pelo sufixo `~` | Mantê-la visível e tentar impedir a importação (o Unity importa todo `.bmp`/`.png`/`.tga` e cria arquivos `.meta`; um postprocessor não consegue cancelar); uma pasta fora do projeto Unity (quebra a decisão do responsável de mantê-la em `Editor/GRF Resources`) |
+| D3 | API estática explícita e contexto; sem `ScriptedImporter` nem `AssetPostprocessor` | `ScriptedImporter` por extensão (as saídas são sub-assets somente leitura, a conversão é implícita: os problemas que iniciaram este trabalho) |
+| D4 | Os GUIDs são atribuídos pelo Unity na primeira importação; as saídas são atualizadas no lugar, e as saídas commitadas são obtidas por pull, não regeneradas em outro lugar | Escolher os GUIDs nós mesmos escrevendo arquivos `.meta` (decisão do responsável: deixar o Unity criá-los e dar refresh; mais frágil entre versões do Unity) |
+| D5 | Ledger JSON commitado por categoria mais um cache de hash local não commitado | Ledger em `AssetImporter.userData` (meshes e materiais não têm importador); apenas timestamps de arquivo (não estáveis entre checkouts do git); recalcular o hash do conjunto de dados a cada execução |
+| D6 | Mudança de coordenadas por conjugação de matrizes completas com `diag(1,-1,1)`; winding invertido uma vez | Ajustes de sinal de Euler por eixo (a provável causa das rotações erradas nos modelos de referência); espelhar por escala negativa (quebra a iluminação e a física) |
+| D7 | Todas as texturas saem como PNG (color key e bleed embutidos). **Os arquivos são lidos pela biblioteca GRF** (classes de imagem para BMP e TGA, e para PNG se funcionar no Unity; caso contrário o `ImageConversion` do Unity); o PNG de saída é codificado pelo Unity | Decodificadores de BMP/TGA escritos à mão (decisão do responsável: usar a biblioteca GRF para ler os dados; trabalho duplicado e risco de variantes raras); manter o BMP/TGA original como assets (sem alpha real, franja magenta nos níveis de mip); `UnityWebRequestTexture` (sem suporte a BMP nem TGA) |
+| D8 | O uso da textura (`World`/`Ui`) é decidido pelo caminho de origem | Um argumento de uso por chamada (um arquivo poderia ser convertido duas vezes com configurações diferentes e colidir) |
+| D9 | Os caminhos de saída são o caminho canônico do Ragnarok em minúsculas | Manter a caixa original (duas máquinas ou sistemas de arquivos discordam; os caminhos do Ragnarok não diferenciam maiúsculas de minúsculas) |
+| D10 | Propriedades do material definidas explicitamente por modo em um único método | Métodos auxiliares do `BaseShaderGUI` (API interna, muda entre versões do URP) |
+| D11 | Uma terceira superfície `Blend` para texturas com alpha parcial real, derivada da textura | Tratar todo alpha como cutout (perde bordas suaves); decidir por modelo (a mesma textura precisaria de materiais diferentes por modelo) |
+| D12 | Lote síncrono de thread única | Thread pool para decodificação (complexidade antes de uma necessidade medida; os contratos permitem depois) |
+| D13 | A janela e o menu abrem uma lista de caminhos, não "converter os assets selecionados" | Seleção da janela Project (os arquivos de origem não são assets do Unity, então não há nada a selecionar) |
+| D14 | Saídas pertencentes ao ledger são os únicos arquivos que a ferramenta apaga. Ela sobrescreve essas, mais qualquer arquivo em um caminho gerado reservado (caminho espelhado, `_materials`, `_placeholders`), no lugar (decisão do responsável em 2026-11-17, após a T6.2) | Limpar a pasta de saída inteira antes de uma execução (destrói assets aditivos e feitos à mão); propriedade estrita do ledger também para sobrescritas (após um ledger perdido toda saída existente falharia até ser apagada, o que mudaria seu GUID) |
+| D15 | Os importadores antigos são excluídos da compilação de uma vez com `#if RO_LEGACY_IMPORTERS` (decisão do responsável, 2026-11-17) e apagados depois pelo plano que substitui cada um; a pasta de origem continua escondida com `~` (D2) | Confiar apenas na pasta `~` (os importadores antigos ainda disparariam em qualquer arquivo de origem colocado em outro lugar de `Assets/`); comentar o código (um diff grande e ilegível); apagar tudo agora (os planos de formato leem o código antigo como referência); manter a pasta visível e apenas desabilitar os importadores antigos (o Unity ainda importaria toda imagem e criaria um `.meta` por arquivo, violando o FR-15) |
+| D21 | A expansão de pastas na janela e no menu mantém apenas os arquivos que o conversor trata (decisão do responsável em 2026-11-18) | Enviar todo arquivo sob a pasta ao conversor (milhares de avisos para efeitos e sprites que não são texturas); filtrar dentro do conversor (uma textura não suportada pedida explicitamente ainda deve avisar, FR-8) |
+| D20 | As texturas World mantêm seu tamanho original: escala não potência de dois nenhuma (decisão do responsável em 2026-11-18) | O padrão do Unity de potência de dois mais próxima (distorce imagens tipo UI sob `texture/`, p. ex. `basepic/loading00.jpg`); reclassificar essas pastas como Ui agora (deixado para depois, decisão do responsável) |
+| D19 | O `.bmp` de mesmo nome vence sobre `.tga`/`.png`, e os pedidos pelos outros resolvem para ele (decisão do responsável após a T7.1) | O primeiro dono vence para toda extensão, como planejado inicialmente (um modelo que nomeia o `.tga` mostraria o placeholder); a origem com alpha real vence; manter a extensão no nome da saída (renomeia apenas os arquivos em conflito, mas as referências precisariam saber disso) |
+| D18 | O lote importa cada asset de forma síncrona conforme é escrito, sem `StartAssetEditing` para o lote inteiro (encontrado ao escrever a T6.4) | Um bloco de edição de assets por chunk, como planejado inicialmente: arquivos novos não podem ser carregados até o bloco terminar, então um material no mesmo chunk que sua textura não receberia nenhuma; resolver as referências após cada chunk: uma segunda passada em todo conversor, mais complexa para um ganho de velocidade que ainda não foi medido (D12) |
+| D17 | Uma imagem com alpha real cujo alpha é apenas 0 e 255 é classificada `Keyed` (cutout), encontrado ao escrever a T3.3 | `None`, como escrito inicialmente: um material opaco desenharia seus pixels transparentes sólidos, contra o FR-8; `Partial`: um material com blend para uma textura de borda dura custa ordenação e escrita de profundidade à toa |
+| D16 | As imagens do GRF sem alpha chegam a RGBA por `Convert(Bgr24)` e depois `Convert(Bgra32)`; PNG por `IRoPngCodec` (achados da T0.4, §4.4) | `Convert(Bgra32)` direto (o GRF torna o índice 0 da paleta transparente, o que aplicaria key a uma cor não magenta); consulta à paleta no nosso próprio código (lógica de decodificação fora do GRF); registrar um `AbstractImageConverter` apoiado no Unity no GRF para PNG (mais superfície que o fallback planejado, para o mesmo resultado) |
 
-Items marked for the owner's approval: D2 (the folder rename), the art output root `Assets/Art/Imported`, and D11 (`Blend`). D4 was decided by the owner.
+Itens marcados para aprovação do responsável: D2 (a renomeação da pasta), a raiz de saída de arte `Assets/Art/Imported`, e D11 (`Blend`). A D4 foi decidida pelo responsável.
 
-## 9. Risks
+## 9. Riscos
 
-| Risk | Mitigation |
+| Risco | Mitigação |
 |---|---|
-| Regenerating committed outputs from scratch on another machine assigns new GUIDs and breaks references in committed scenes and prefabs | Outputs are updated in place only; committed outputs are pulled from version control; a rules change is regenerated once, by one person, in place and committed |
-| `EncodeToPNG` output can differ between editor versions, which would break byte-identical reruns | Determinism tests run on the project's editor version; the rules version of the texture converter is bumped on an editor upgrade (§4.8) |
-| Korean folder names in Unity asset paths, git and Windows long paths | The tests use a Korean-named fixture; the first batch is run on the reference data; paths over the Windows limit are reported as a `CorruptFile`-class warning, not a crash |
-| A whole-game batch is slow single-threaded and hashing gigabytes is slow once | Hash cache after the first run; chunked batches with resume; parallel pure decoding is available later (D12) |
-| Memory growth over a long batch | Chunked editing blocks with unload (§4.10); measured in the whole-game criterion run |
-| URP property names change in a later URP version | One method sets them (§4.6); a test compares the table per mode, so an upgrade fails loudly |
-| The old importers keep importing or confusing the project | Compiled out by T0.2 (§7, D15); `Assets/Res` is already removed |
-| The owner relies on the visible `GRF Resources` folder in the Project window | Window shows the source path and offers Browse; the folder is one rename to undo, and the setting can point anywhere |
-| GRF image classes behave differently in Unity's Mono runtime than in GRFEditor (`Utilities.dll` references `System.Drawing`), or do not decode PNG or a TGA variant | T0.4 loads every fixture through GRF in the editor before any adapter is written; PNG falls back to Unity's decoder; a variant GRF cannot read is listed once by the batch and reported to the GRF library's maintainer or worked around in the adapter, never by a private decoder |
+| Regenerar saídas commitadas do zero em outra máquina atribui GUIDs novos e quebra referências em cenas e prefabs commitados | As saídas são atualizadas apenas no lugar; as saídas commitadas são obtidas por pull do controle de versão; uma mudança de regras é regenerada uma vez, por uma pessoa, no lugar e commitada |
+| A saída de `EncodeToPNG` pode diferir entre versões do editor, o que quebraria reexecuções idênticas byte a byte | Os testes de determinismo rodam na versão do editor do projeto; a versão das regras do conversor de texturas é incrementada em uma atualização do editor (§4.8) |
+| Nomes de pasta coreanos em caminhos de assets do Unity, no git e caminhos longos do Windows | Os testes usam uma fixture de nome coreano; o primeiro lote é executado nos dados de referência; caminhos acima do limite do Windows são reportados como um aviso da classe `CorruptFile`, não um crash |
+| Um lote do jogo inteiro é lento em thread única e calcular o hash de gigabytes é lento uma vez | Cache de hash após a primeira execução; lotes em blocos com retomada; a decodificação pura em paralelo fica disponível depois (D12) |
+| Crescimento de memória em um lote longo | Blocos de edição com descarregamento (§4.10); medido na execução do critério do jogo inteiro |
+| Os nomes de propriedades do URP mudam em uma versão posterior do URP | Um método as define (§4.6); um teste compara a tabela por modo, então uma atualização falha de forma ruidosa |
+| Os importadores antigos continuam importando ou confundindo o projeto | Excluídos da compilação pela T0.2 (§7, D15); `Assets/Res` já foi removida |
+| O responsável depende da pasta visível `GRF Resources` na janela Project | A janela mostra o caminho de origem e oferece Browse; a pasta é uma renomeação para desfazer, e a configuração pode apontar para qualquer lugar |
+| As classes de imagem do GRF se comportam diferente no runtime Mono do Unity do que no GRFEditor (`Utilities.dll` referencia `System.Drawing`), ou não decodificam PNG ou uma variante de TGA | A T0.4 carrega toda fixture pelo GRF no editor antes de qualquer adaptador ser escrito; o PNG recai no decodificador do Unity; uma variante que o GRF não consegue ler é listada uma vez pelo lote e reportada ao mantenedor da biblioteca GRF ou contornada no adaptador, nunca por um decodificador privado |
 
-## 10. Traceability
+## 10. Rastreabilidade
 
-"Verified by" was filled in at the close (T9.5, 2026-11-18). Every named test class passes: 318/318 EditMode tests in `Uninarok.RoImport.Tests`, run through the Unity Test Framework in the 6000.7 editor. "Owner" marks the manual checks the owner runs (§6).
+"Verificado por" foi preenchido no encerramento (T9.5, 2026-11-18). Toda classe de teste nomeada passa: 318/318 testes EditMode em `Uninarok.RoImport.Tests`, executados pelo Unity Test Framework no editor 6000.7. "Responsável" marca as verificações manuais que o responsável executa (§6).
 
-| FR | Plan sections | Verified by |
+| FR | Seções do plano | Verificado por |
 |---|---|---|
 | FR-1 | 4.1, 4.2, 6 | `RoPathTests`, `RoFolderSourceTests`, `RoHashCacheTests`, `RoSourceLocationTests` |
-| FR-2 | 2, 4.9, 4.10, 4.11 | `RoIdempotencyTests` (`TextureByPath_WorksWithoutAnyUi`), `RoImportContextTests`, `RoBatchTests`, `RoImportJobsTests`; window and script check in `evidence/` (T7.1) |
-| FR-3 | 3, 4.2, 4.10, 4.14, 6 | `RoArchitectureTests` (no import or load hook in the importer assemblies or `Assembly-CSharp-Editor`), `RoSourceLocationTests` (source files have no GUID); T0.2 |
-| FR-4 | 4.5, 4.7, 6 | `RoOutputPathsTests`, `RoAssetWriterTests`, `RoTextureConverterTests` (same name in two folders) |
-| FR-5 | 2, 4.7, 4.8, 4.10, 6 | `RoAssetWriterTests`, `RoLedgerTests`, `RoIdempotencyTests`, `RoMaterialTests` (second run skipped), `RoBatchTests` (resume); owner: whole-game rerun |
-| FR-6 | 4.8, 4.10, 6 | `RoIdempotencyTests` (material in an empty root converts its texture), `RoImportContextTests` (dependency frames) |
-| FR-7 | 4.3, 6 | `RoSpaceTests` (handedness, up axis, 1 cube = 1 unit); owner: visual comparison with the reference viewer, possible once PLAN-0003 to 0006 convert models and maps |
-| FR-8 | 4.4, 4.7, 4.12, 6 | `RoImageReaderTests` (BMP, PNG, JPG, TGA), `RoColorKeyTests`, `RoTextureUsageTests`, `RoTextureConverterTests`, `RoPngCodecTests`, `RoPlaceholdersTests`; owner: leaf texture at close and far range |
-| FR-9 | 4.6, 6 | `RoMaterialKeyTests`, `RoMaterialTests` (1000 requests, one material; `_Cull` 0 when two-sided) |
+| FR-2 | 2, 4.9, 4.10, 4.11 | `RoIdempotencyTests` (`TextureByPath_WorksWithoutAnyUi`), `RoImportContextTests`, `RoBatchTests`, `RoImportJobsTests`; verificação da janela e do script em `evidence/` (T7.1) |
+| FR-3 | 3, 4.2, 4.10, 4.14, 6 | `RoArchitectureTests` (nenhum gancho de importação ou carga nas assemblies do importador nem em `Assembly-CSharp-Editor`), `RoSourceLocationTests` (arquivos de origem não têm GUID); T0.2 |
+| FR-4 | 4.5, 4.7, 6 | `RoOutputPathsTests`, `RoAssetWriterTests`, `RoTextureConverterTests` (mesmo nome em duas pastas) |
+| FR-5 | 2, 4.7, 4.8, 4.10, 6 | `RoAssetWriterTests`, `RoLedgerTests`, `RoIdempotencyTests`, `RoMaterialTests` (segunda execução ignorada), `RoBatchTests` (retomada); responsável: reexecução do jogo inteiro |
+| FR-6 | 4.8, 4.10, 6 | `RoIdempotencyTests` (material em uma raiz vazia converte sua textura), `RoImportContextTests` (frames de dependência) |
+| FR-7 | 4.3, 6 | `RoSpaceTests` (lateralidade, eixo para cima, 1 cubo = 1 unidade); responsável: comparação visual com o visualizador de referência, possível quando os PLAN-0003 a 0006 converterem modelos e mapas |
+| FR-8 | 4.4, 4.7, 4.12, 6 | `RoImageReaderTests` (BMP, PNG, JPG, TGA), `RoColorKeyTests`, `RoTextureUsageTests`, `RoTextureConverterTests`, `RoPngCodecTests`, `RoPlaceholdersTests`; responsável: textura de folha de perto e de longe |
+| FR-9 | 4.6, 6 | `RoMaterialKeyTests`, `RoMaterialTests` (1000 pedidos, um material; `_Cull` 0 quando dupla face) |
 | FR-10 | 4.9, 4.10, 4.12, 6 | `RoReportTests`, `RoBatchTests`, `RoTextureConverterTests`, `RoPlaceholdersTests` |
-| FR-11 | 4.9, 6 | `RoReportTests`, `RoBatchTests` (no error log for expected conditions) |
-| FR-12 | 4.8, 4.13, 6 | `RoLedgerTests` (hand-made asset and additive scene survive), `RoAssetWriterTests` (additive scene never written); the additive scene itself arrives with PLAN-0006 |
-| FR-13 | 2, 3, 6 | the rule tests above run in EditMode without fixtures in the project; `RoArchitectureTests` (Core has no `UnityEditor` reference); owner: the CLI batch-mode run (`-batchmode -runTests`), which needs the editor closed |
-| FR-14 | 3, 4.14, 6 | `RoArchitectureTests` (all three asmdefs editor-only); owner: development build |
-| FR-15 | 4.2, 4.14, 7 | `RoSourceLocationTests`; T0.2; full data copy observed in `evidence/` (277,460 files, no `.meta`, no import); owner: development build |
-| FR-16 | 4.5, 4.7, 4.8, 6 | `RoDeterminismTests`, `RoLedgerTests` (file format), `RoPngCodecTests` (deterministic encode), `RoAssetWriterTests` (no rewrite of identical content); owner: whole-game rerun |
+| FR-11 | 4.9, 6 | `RoReportTests`, `RoBatchTests` (sem log de erro para condições esperadas) |
+| FR-12 | 4.8, 4.13, 6 | `RoLedgerTests` (asset feito à mão e cena aditiva sobrevivem), `RoAssetWriterTests` (cena aditiva nunca escrita); a própria cena aditiva chega com o PLAN-0006 |
+| FR-13 | 2, 3, 6 | os testes de regras acima rodam em EditMode sem fixtures no projeto; `RoArchitectureTests` (Core não tem referência a `UnityEditor`); responsável: a execução em batch mode pela CLI (`-batchmode -runTests`), que precisa do editor fechado |
+| FR-14 | 3, 4.14, 6 | `RoArchitectureTests` (os três asmdefs somente de editor); responsável: development build |
+| FR-15 | 4.2, 4.14, 7 | `RoSourceLocationTests`; T0.2; cópia completa dos dados observada em `evidence/` (277.460 arquivos, sem `.meta`, sem importação); responsável: development build |
+| FR-16 | 4.5, 4.7, 4.8, 6 | `RoDeterminismTests`, `RoLedgerTests` (formato do arquivo), `RoPngCodecTests` (codificação determinística), `RoAssetWriterTests` (sem reescrita de conteúdo idêntico); responsável: reexecução do jogo inteiro |
