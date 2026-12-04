@@ -117,24 +117,24 @@ Satisfaz FR-2 a FR-7.
 namespace Uninarok.SkillData
 {
     public enum DataSource : byte { Data, Server, Lead, Unknown }          // Unknown = placeholder (FR-7)
-    public enum SkillLanguage : byte { EnUs, PtBr, EsEs, Ko }              // index into every per-language array; EnUs first (fallback order)
+    public enum SkillLanguage : byte { EnUs, PtBr, EsEs, Ko }              // índice de todo array por idioma; EnUs primeiro (ordem de fallback)
     [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32 }
 
     [Serializable] public struct SkillRecord
     {
-        public int Id; public string IdName; public string[] Names;        // Names[(int)SkillLanguage], "" when absent
-        public bool HasIcon;                                                // icon: SpriteCatalog.TryGetSkillIcon(Id) (SPEC-0008)
-        public SkillFlags Flags; public DataSource HideSource; public bool HideToCheck;   // Guild/FreeCast* are Server (db or authored)
+        public int Id; public string IdName; public string[] Names;        // Names[(int)SkillLanguage], "" quando ausente
+        public bool HasIcon;                                                // ícone: SpriteCatalog.TryGetSkillIcon(Id) (SPEC-0008)
+        public SkillFlags Flags; public DataSource HideSource; public bool HideToCheck;   // Guild/FreeCast* são Server (db ou autorado)
     }
-    [Serializable] public struct JobRecord { public int Job; public string Name; public int Parent; public int FirstSkill, SkillCount; public bool Covered; }   // Name = JOBID constant; Parent -1 = none; skills index SkillIdsByJob
+    [Serializable] public struct JobRecord { public int Job; public string Name; public int Parent; public int FirstSkill, SkillCount; public bool Covered; }   // Name = constante JOBID; Parent -1 = nenhum; skills indexam SkillIdsByJob
 
     public enum CasterKind : byte { Player, Doram, Monster }
     public enum SkillAction : byte { None, Skill, Attack, Attack1, Attack2, Attack3, PickUp, Idle, Standby }
     public enum MotionOrigin : byte { Authored, ClientState, Default }
     [Serializable] public struct SkillMotion
     {
-        public SkillAction Cast; public bool CastFrozen;                    // frozen on frame 0
-        public SkillAction Use; public byte SliceFirst, SliceCount;         // SliceCount 0 = whole action
+        public SkillAction Cast; public bool CastFrozen;                    // congelado no frame 0
+        public SkillAction Use; public byte SliceFirst, SliceCount;         // SliceCount 0 = ação inteira
         public bool FastMove; public MotionOrigin Origin; public DataSource Source; public bool ToCheck;
     }
 
@@ -142,22 +142,22 @@ namespace Uninarok.SkillData
     public enum EffectDirection : byte { None, CasterFacing, TowardTarget }
     [Serializable] public struct EffectPart
     {
-        public EffectPartKind Kind; public string Asset;                    // SPEC-0012 catalog key (EffectPath canonical)
-        public string Wav; public SoundCue Cue; public int DelayMs;          // Wav as authored; Cue resolved at import, null when none
+        public EffectPartKind Kind; public string Asset;                    // chave de catálogo da SPEC-0012 (EffectPath canônico)
+        public string Wav; public SoundCue Cue; public int DelayMs;          // Wav como autorado; Cue resolvido na importação, null quando não há
         public int DurationMs; public bool Loop; public byte Duplicates; public int DuplicateIntervalMs;
         public bool Attached; public float HeightOffset, Scale; public EffectDirection Direction;
     }
     [Serializable] public struct EffectEntry { public int Id; public string Name; public int FirstPart, PartCount; public DataSource Source; public bool ToCheck; }
 
     public enum SkillEffectRole : byte { Caster, Target, ToTarget, Ground, Casting, Hit, BeforeHit, Release, Success }
-    [Serializable] public struct SkillEffectRef { public SkillEffectRole Role; public byte Level; public int EffectId; public string Given; }  // Level 0 = every level; EffectId -1 = unresolved, Given = what was written
+    [Serializable] public struct SkillEffectRef { public SkillEffectRole Role; public byte Level; public int EffectId; public string Given; }  // Level 0 = todo nível; EffectId -1 = não resolvido, Given = o que foi escrito
     [Serializable] public struct SkillEffectRow
     {
         public int SkillId; public bool NoEffect; public int FirstRef, RefCount;
         public string WaveName, TargetWaveName; public SoundCue Wave, TargetWave;
         public bool LaunchOnUseSkill; public DataSource Source; public bool ToCheck;
     }
-    [Serializable] public struct PerBlowRule { public int DefaultEffect; public int[] ExceptSkills; public int[] ExceptEffects; public byte[] DamageTypes; }  // ExceptEffects -1 = none
+    [Serializable] public struct PerBlowRule { public int DefaultEffect; public int[] ExceptSkills; public int[] ExceptEffects; public byte[] DamageTypes; }  // ExceptEffects -1 = nenhum
 
     [Serializable] public struct SkillMessage { public int Cause; public string CauseName, Key; public string[] Texts; public DataSource Source; public bool ToCheck; }
 
@@ -176,22 +176,22 @@ Satisfaz FR-2 a FR-7 (a API que a SPEC-0015 consome).
 public enum SkillEffectAnswer : byte { Found, NoEffect, Missing }
 public sealed class SkillDatabase
 {
-    public static AsyncOperationHandle<SkillDatabase> LoadAsync();     // the six assets by address (SkillDataKeys)
+    public static AsyncOperationHandle<SkillDatabase> LoadAsync();     // os seis assets por endereço (SkillDataKeys)
     public static SkillDatabase Create(SkillCatalogAsset c, SkillMotionAsset m, EffectTableAsset e,
-                                       SkillEffectAsset s, SkillMessageAsset g, SkillConstantsAsset k);   // tests, editor
+                                       SkillEffectAsset s, SkillMessageAsset g, SkillConstantsAsset k);   // testes, editor
     public void Release();
 
     public bool TryGetSkill(int skillId, out SkillRecord skill);
-    public string DisplayName(int skillId, SkillLanguage preferred = SkillLanguage.EnUs);   // preferred, EnUs, PtBr, EsEs, Ko, IdName
+    public string DisplayName(int skillId, SkillLanguage preferred = SkillLanguage.EnUs);   // preferido, EnUs, PtBr, EsEs, Ko, IdName
     public bool TryGetJob(int job, out JobRecord record);
-    public ArraySegment<int> SkillsOf(in JobRecord record);             // the job's own list (skill tree view)
-    public SkillMotion Motion(int skillId, CasterKind caster);          // never fails: own row, else client state, else the caster default
+    public ArraySegment<int> SkillsOf(in JobRecord record);             // a lista própria do job (visão da árvore de skills)
+    public SkillMotion Motion(int skillId, CasterKind caster);          // nunca falha: linha própria, senão estado do client, senão o padrão do conjurador
     public SkillEffectAnswer GetSkillEffects(int skillId, out SkillEffectRow row);
     public ArraySegment<SkillEffectRef> Refs(in SkillEffectRow row);
-    public bool TryGetEffect(int effectId, out EffectEntry entry);      // false = "missing"
+    public bool TryGetEffect(int effectId, out EffectEntry entry);      // false = "ausente"
     public bool TryGetEffect(string efName, out EffectEntry entry);
     public ArraySegment<EffectPart> Parts(in EffectEntry entry);
-    public int GroundUnitEffect(int unitType);                          // -1 none
+    public int GroundUnitEffect(int unitType);                          // -1 = nenhum
     public int CastAura(int element); public int LockOnEffect { get; } public int CellMarkerEffect { get; }
     public PerBlowRule PerBlow { get; }
     public bool TryGetRefusal(int cause, out SkillMessage message);
@@ -210,17 +210,17 @@ Satisfaz FR-1, FR-2, FR-5, FR-6.
 ```csharp
 public sealed class RoSkillClientTables
 {
-    public static RoSkillClientTables Load(IRoSource data, RoSkillDecodeLog log);   // §2 step 1; never throws
-    public RoSkillTable Skid;                                            // existing (PLAN-0008)
-    public IReadOnlyDictionary<int, RoSkillInfo> Info;                   // SKID → MaxLv and names per language (other fields not kept)
+    public static RoSkillClientTables Load(IRoSource data, RoSkillDecodeLog log);   // §2 passo 1; nunca lança
+    public RoSkillTable Skid;                                            // existente (PLAN-0008)
+    public IReadOnlyDictionary<int, RoSkillInfo> Info;                   // SKID → MaxLv e nomes por idioma (outros campos não mantidos)
     public IReadOnlyDictionary<string, int> JobIds;                      // JOBID
     public IReadOnlyDictionary<int, int> JobParent;                      // JOB_INHERIT_LIST
     public IReadOnlyDictionary<int, int[]> TreeByJob;                    // SKILL_TREEVIEW_FOR_JOB
     public IReadOnlyDictionary<string, int> ActorStates, EffectIds;      // ACTOR_STATE, EFID
-    public IReadOnlyList<RoSkillEffectInfo> EffectList;                  // SKID, beginMotionType, wavs, ids per role (names), LaunchZC_USE_SKILL
+    public IReadOnlyList<RoSkillEffectInfo> EffectList;                  // SKID, beginMotionType, wavs, ids por papel (nomes), LaunchZC_USE_SKILL
 }
 public sealed class RoSkillDecodeLog { public void Decoded(string file, int count); public void Missing(string file); public void Undecodable(string file, string key, string reason); }
-public static class RoMsgStringTable { public static bool TryRead(string text, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows, out string reason); }   // keeps MSI_USESKILL_FAIL*, MSI_SKILL_FAIL*
+public static class RoMsgStringTable { public static bool TryRead(string text, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows, out string reason); }   // mantém MSI_USESKILL_FAIL*, MSI_SKILL_FAIL*
 public sealed class RoSkillDb { public static bool TryRead(string text, out RoSkillDb db, out string reason); public IReadOnlyList<RoServerSkill> Skills; }   // Id, Name, Guild, FreeCastNormal, FreeCastReduced
 ```
 
@@ -281,9 +281,9 @@ public sealed class RoSkillDataBuilder
     public static RoSkillDataResult Build(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                                           RoSkillAuthored authored, ISoundLookup sounds, Func<string, bool> effectKeyExists);
 }
-public sealed class RoSkillDataResult { /* the six assets' content (plain arrays), RoSkillDataReport Report */ }
-public sealed class RoSkillDataReport { public string ToText(); public int ToCheckRows; public int MissingInCovered; /* + the counts of FR-8 */ }
-public sealed class RoSoundKeyLookup : ISoundLookup { public RoSoundKeyLookup(SoundCatalog catalog); }   // dictionary over Keys/Cues with SoundKey.Comparer; no warning, no Library file (D5)
+public sealed class RoSkillDataResult { /* o conteúdo dos seis assets (arrays simples), RoSkillDataReport Report */ }
+public sealed class RoSkillDataReport { public string ToText(); public int ToCheckRows; public int MissingInCovered; /* + as contagens do FR-8 */ }
+public sealed class RoSoundKeyLookup : ISoundLookup { public RoSoundKeyLookup(SoundCatalog catalog); }   // dicionário sobre Keys/Cues com SoundKey.Comparer; sem aviso, sem arquivo em Library (D5)
 ```
 
 - **Catálogo:** todo id de `SKID` mais toda skill só-do-servidor (nomeada pelo seu `Name` do servidor); nomes por idioma das listas de info (lista base = pt-BR); flags: flags de esconder autoradas, `Guild`/`FreeCast*` do servidor vindos do db com as linhas de servidor autoradas por cima. Jobs das tabelas decodificadas, `Covered` da lista; um nome coberto que não é um job decodificado é listado.
@@ -327,7 +327,7 @@ Tamanhos (contados em 2026-12-02 nas listas decodificadas, sem duplicatas entre 
 
 Os números por job são a lista própria de cada job; o total de um lote conta uma skill uma vez e deixa de fora as skills que um lote anterior cobre. Uma task por lote (maior 64), sem divisão adicional.
 
-Em cada task de lote: linhas skill-efeito ou `none` para toda skill que os jobs do lote listam (uma skill que um lote anterior já cobre é deixada de lado), linhas de motion só onde diferem do padrão, flags de esconder, e os ids de efeito que introduz (um id que um lote anterior autorou é reutilizado, não repetido), com qualquer entrada autorada da SPEC-0012 de que uma parte precise. Pronto quando a listagem mostra 0 linhas faltando para os jobs do lote.
+Em cada task de lote: linhas skill-efeito ou `none` para toda skill que os jobs do lote listam (uma skill que um lote anterior já cobre é deixada de lado), linhas de motion só onde diferem do padrão, flags de esconder, e os ids de efeito que introduz (um id que um lote anterior autorou é reutilizado, não repetido), com qualquer entrada autorada da SPEC-0012 de que uma parte precise. Done when a listagem mostra 0 linhas faltando para os jobs do lote.
 
 ## 5. Threading e ciclo de vida
 
