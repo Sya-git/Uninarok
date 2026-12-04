@@ -1,56 +1,56 @@
-# SPEC-0004: GND Ground
+# SPEC-0004: Terreno GND
 
 | | |
 |---|---|
 | **Status** | Implemented |
-| **Created** | 2026-11-16 |
-| **Owner** | _(fill in)_ |
-| **Plan** | plan.md _(written after approval)_ |
-| **Tasks** | tasks.md _(written after plan approval)_ |
+| **Criado em** | 2026-11-16 |
+| **Responsável** | _(preencher)_ |
+| **Plano** | plan.md _(escrito após a aprovação)_ |
+| **Tarefas** | tasks.md _(escrito após a aprovação do plano)_ |
 
-## 1. Why
+## 1. Por quê
 
-Every map's terrain is stored as a grid of cubes with corner heights and texture tiles. The ground must be rebuilt as a clean mesh that matches the original exactly: no holes, no stray walls, no swapped rows and columns on non-square maps.
+O terreno de cada mapa é armazenado como uma grade de cubos com alturas nos cantos e tiles de textura. O terreno deve ser reconstruído como uma malha limpa que corresponda exatamente ao original: sem buracos, sem paredes soltas e sem linhas e colunas trocadas em mapas não quadrados.
 
-## 2. Goals
+## 2. Objetivos
 
-1. Convert a map's ground into a mesh that matches the original client.
+1. Converter o terreno de um mapa em uma malha que corresponda à do cliente original.
 
-## 3. Non-goals
+## 3. Não objetivos
 
-- Water surfaces (future spec).
-- Walkability data (SPEC-0005).
-- Placing models (SPEC-0006).
-- Editor gizmos: the walkability gizmos are SPEC-0005 FR-7 (FR-9 below was removed by the owner on 2026-11-18).
+- Superfícies de água (spec futura).
+- Dados de caminhabilidade (SPEC-0005).
+- Posicionamento de modelos (SPEC-0006).
+- Gizmos do editor: os gizmos de caminhabilidade são o FR-7 da SPEC-0005 (o FR-9 abaixo foi removido pelo responsável em 2026-11-18).
 
-## 4. Requirements
+## 4. Requisitos
 
-Priority: **M** = must, **S** = should.
+Prioridade: **M** = obrigatório, **S** = desejável.
 
-| ID | Pri | Requirement | Acceptance (observable) |
+| ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Each cube produces its top surface from its four corner heights, with the tile's texture and coordinates. A cube without a top tile draws no top. | A reference map's top surfaces match the reference viewer. A deliberately empty cube is a visible gap. |
-| FR-2 | M | Vertical walls appear between neighbouring cubes only where their heights differ and a wall tile exists, using the tile of the cube that owns the wall. Cubes on the map edge never read outside the map. | A cliff has a wall with the correct texture. Flat areas have no wall faces. No error on edge cubes. |
-| FR-3 | M | The ground has no cracks between cubes and no overlapping duplicate faces. | Top-down and side views of a reference map show no light leaks. The face count equals the expected top plus wall count. |
-| FR-4 | M | Rows and columns are correct on maps whose width differs from height. | On a non-square reference map the ground matches the reference viewer, not a rotated or mirrored copy. |
-| FR-5 | M | Cube size and height scale follow SPEC-0002 FR-7 (one cube is one unit wide) and use the map's own values, not fixed constants. | A map with a non-default cube proportion renders at the right size. |
-| FR-6 | M | Maps of any size in the game are supported (no limit that breaks large maps), the ground is split so parts out of view can be skipped, and one material is used per texture. | The largest map in the data imports and renders. Moving the camera away from a region stops drawing it. |
-| FR-7 | M | Lit shading is smooth across cubes: no visible grid pattern on flat or sloped ground. | A flat reference area shows even lighting. |
-| FR-8 | S | _Not implemented (owner decision, OQ-2)._ The map's baked ground lighting (per-tile shadow brightness and color) is applied. | A map with painted shadows shows them as in the reference client. |
-| FR-9 | M | _Removed by the owner on 2026-11-18: gizmos belong to the walkability data, SPEC-0005 FR-7._ Selecting the ground showed editor gizmos. | |
+| FR-1 | M | Cada cubo produz sua superfície de topo a partir das quatro alturas de canto, com a textura e as coordenadas do tile. Um cubo sem tile de topo não desenha topo. | As superfícies de topo de um mapa de referência correspondem ao visualizador de referência. Um cubo deliberadamente vazio é uma lacuna visível. |
+| FR-2 | M | Paredes verticais aparecem entre cubos vizinhos somente onde suas alturas diferem e existe um tile de parede, usando o tile do cubo dono da parede. Cubos na borda do mapa nunca leem fora do mapa. | Um penhasco tem uma parede com a textura correta. Áreas planas não têm faces de parede. Nenhum erro em cubos de borda. |
+| FR-3 | M | O terreno não tem frestas entre cubos nem faces duplicadas sobrepostas. | Vistas de cima e de lado de um mapa de referência não mostram vazamento de luz. A contagem de faces é igual à contagem esperada de topos mais paredes. |
+| FR-4 | M | Linhas e colunas estão corretas em mapas cuja largura difere da altura. | Em um mapa de referência não quadrado, o terreno corresponde ao visualizador de referência, não a uma cópia rotacionada ou espelhada. |
+| FR-5 | M | O tamanho do cubo e a escala de altura seguem o FR-7 da SPEC-0002 (um cubo tem uma unidade de largura) e usam os valores do próprio mapa, não constantes fixas. | Um mapa com proporção de cubo diferente da padrão é renderizado no tamanho certo. |
+| FR-6 | M | Mapas de qualquer tamanho do jogo são suportados (sem limite que quebre mapas grandes), o terreno é dividido para que partes fora de vista possam ser ignoradas, e um material é usado por textura. | O maior mapa dos dados é importado e renderizado. Afastar a câmera de uma região interrompe o desenho dela. |
+| FR-7 | M | O sombreamento iluminado é suave entre cubos: nenhum padrão de grade visível em terreno plano ou inclinado. | Uma área plana de referência mostra iluminação uniforme. |
+| FR-8 | S | _Não implementado (decisão do responsável, OQ-2)._ A iluminação baked do terreno do mapa (brilho e cor de sombra por tile) é aplicada. | Um mapa com sombras pintadas as mostra como no cliente de referência. |
+| FR-9 | M | _Removido pelo responsável em 2026-11-18: gizmos pertencem aos dados de caminhabilidade, FR-7 da SPEC-0005._ Selecionar o terreno mostrava gizmos do editor. | |
 
-## 5. Success criteria
+## 5. Critérios de sucesso
 
-- Side-by-side comparison with the reference viewer shows no difference in heights, walls or textures on the reference maps.
+- A comparação lado a lado com o visualizador de referência não mostra diferença em alturas, paredes ou texturas nos mapas de referência.
 
-## 6. Assumptions and constraints
+## 6. Premissas e restrições
 
-- Shared rules (units and axes, textures, materials, idempotency, batches) are in SPEC-0002 and apply here.
-- Reference maps are listed in `0003-rsm-models/reference-models.md`: prontera (156 x 196 cubes) and izlude (134 x 150) are non-square, prt_fild08 is 200 x 200.
+- As regras compartilhadas (unidades e eixos, texturas, materiais, idempotência, lotes) estão na SPEC-0002 e se aplicam aqui.
+- Os mapas de referência estão listados em `0003-rsm-models/reference-models.md`: prontera (156 x 196 cubos) e izlude (134 x 150) são não quadrados, prt_fild08 é 200 x 200.
 
-## 7. Open questions
+## 7. Questões em aberto
 
-| # | Question | Blocks |
+| # | Questão | Bloqueia |
 |---|---|---|
-| OQ-1 | None open. |  |
-| OQ-2 | Closed by the owner: nothing is baked; Unity's real time lighting and shadows are used. FR-8 is not implemented. | FR-8 |
+| OQ-1 | Nenhuma em aberto. |  |
+| OQ-2 | Encerrada pelo responsável: nada é baked; usam-se a iluminação e as sombras em tempo real da Unity. O FR-8 não é implementado. | FR-8 |
