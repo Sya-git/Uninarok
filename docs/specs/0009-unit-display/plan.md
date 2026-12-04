@@ -1,197 +1,197 @@
-# PLAN-0009: Unit Display and Camera
+# PLAN-0009: Exibição de Unidades e Câmera
 
 | | |
 |---|---|
-| **Implements** | [spec.md](spec.md) (SPEC-0009, approved 2026-11-21; revisions of 2026-11-23 approved 2026-11-23: FR-1 and FR-15 amended, FR-17 and FR-18 added) |
-| **Status** | Implemented (revision 2026-11-23, approved by the owner 2026-11-23: §4.11 both hands, §4.12 composer presets, D31 to D40, R12 to R17, the notes marked "Revision 2026-11-23"); the rest Implemented (2026-11-22; approved by the owner 2026-11-21; §4.10, FR-16, approved 2026-11-22) |
-| **Audience** | Architects, senior developers, AI agents |
+| **Implements** | [spec.md](spec.md) (SPEC-0009, aprovada em 2026-11-21; revisões de 2026-11-23 aprovadas em 2026-11-23: FR-1 e FR-15 alterados, FR-17 e FR-18 adicionados) |
+| **Status** | Implemented (revisão 2026-11-23, aprovada pelo dono em 2026-11-23: §4.11 duas mãos, §4.12 presets do compositor, D31 a D40, R12 a R17, as notas marcadas "Revisão 2026-11-23"); o restante Implemented (2026-11-22; aprovado pelo dono em 2026-11-21; §4.10, FR-16, aprovado em 2026-11-22) |
+| **Audience** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
-> This file defines **how**. Requirement IDs (`FR-n`) refer to `spec.md`. One sprite (sheets, animations, palettes, `SpriteActor`, `SpriteSystem`, `Uninarok/RoSprite`) is [PLAN-0007](../0007-spr-act-pal-sprites/plan.md); finding sprites by id (`SpriteCatalog`, entries, the lub reader) is [PLAN-0008](../0008-sprite-catalog/plan.md); map scenes and `MapData` are PLAN-0005/0006. This plan adds the layer above them: **a look (ids) → loaded parts → one composed, camera-facing unit**, plus the camera that looks at it. The composition rules taken from the client's tables are documented in [composition-reference.md](composition-reference.md) (written in T0.2, normative for its topic, updated in the same commit as the code that uses it).
+> Este arquivo define **como**. Os IDs de requisitos (`FR-n`) referem-se a `spec.md`. Um sprite (sheets, animações, paletas, `SpriteActor`, `SpriteSystem`, `Uninarok/RoSprite`) é o [PLAN-0007](../0007-spr-act-pal-sprites/plan.md); encontrar sprites por id (`SpriteCatalog`, entradas, o leitor de lub) é o [PLAN-0008](../0008-sprite-catalog/plan.md); cenas de mapa e `MapData` são o PLAN-0005/0006. Este plano adiciona a camada acima deles: **uma aparência (ids) → partes carregadas → uma unidade composta, voltada para a câmera**, mais a câmera que olha para ela. As regras de composição tiradas das tabelas do cliente estão documentadas em [composition-reference.md](composition-reference.md) (escrito em T0.2, normativo para o seu tópico, atualizado no mesmo commit do código que o usa).
 
-## 1. Constraints and assumptions
+## 1. Restrições e premissas
 
-- **One new package, no third-party library.** `com.unity.cinemachine` (3.x, owner decision 2026-11-21; the exact version is the newest registry version that resolves and compiles with no warnings on Unity 6000.7.0b7, checked in T0.1, as PLAN-0008 did for Addressables) drives the camera (§4.7, D8). **T0.1 result (2026-11-22):** 6.7.0, the only version the registry offers for this editor: the Cinemachine 3 API under the editor's version number (`CinemachineCamera`, `CinemachineOrbitalFollow`, namespace `Unity.Cinemachine`); compiles with no warnings (D14). Input uses `com.unity.inputsystem` 6.7.0 (already in the manifest); rendering stays URP sprites with `Uninarok/RoSprite`.
-- **The runtime never reads lub files.** The client's composition tables (draw order, offsets, riding corrections, headgear priorities, shadow scales) are read at import time through the PLAN-0008 reader and written to one asset (§4.1). The game reads only that asset and the catalog.
-- **Spec wording to align (owner):** spec §6 says "this spec adds no new import". The composition tables must come from somewhere at run time, so this plan adds one small table import (one asset, seconds to run, D1). No sprite is imported. The intended reading is "no new sprite import"; the owner confirms before the spec is approved.
-- **Pure rules, thin components.** Facing, draw order, attachment and clocks are plain C# (`Uninarok.Units` core, no `MonoBehaviour`) and tested in EditMode with synthetic data. Components only copy results to renderers.
-- **One update loop for all units**, like `SpriteSystem` (PLAN-0007 D4): no `Update` per unit or per part.
-- **Facts used** (sprite-catalog.md §1, read 2026-11-21 with a bytecode dump, to be confirmed in T0.2): `tb_layer_priority.lub` gives a draw priority per headgear view id (`Default_Mid 100`, `Default_Top 200`, `Default_Bottom 300`, `Default_Robe 400`, per item `Default`, optional per `Direction`, `isIgnoreRiding`); `spreditinfo/*layerdir_*.lub` give, per job and file action index, lists of frame numbers (the frames where a layer swaps); `_2dlayer_headtobody.lub` holds rows of 5 numbers (sex, job, action, …); `ridingspreditinfo.lub` is a list of calls `SetHeadSprEditInfo(job, firstAction, lastAction, …, dx, dy)` and `SetBodySprEditInfo(...)`; `offsetitempos.lub` is calls `OffsetItemPos.AddOffset…(viewId, direction, {x, y})` with a Doram variant; `transparentitem.lub` rows of (view id, r, g, alpha); `spriterobename.lub` holds `RobeTopLayer`; `shadowtable.lub` gives 987 job ids a shadow scale (`ReqshadowFactor` returns −1 for an id not listed, which means the default 1). The exact meaning of every column is T0.2's job; the plan fixes the shape of the data, not the client's numbers.
-- **Directions.** The world facing is `UninarokDirection`. The sprite's action direction is the shown direction (§4.3). The offset between network direction 0 and the sprite's front (action direction 0 faces the viewer, PLAN-0007 preview) is checked in T0.3 against a real capture and the original client, and recorded in `UninarokPosition.md` (R1).
-- **Decided by the owner (spec §7):** body's clock drives every part (OQ-4); sectors of 45° with borders at ±22.5° (OQ-2); perspective camera at 15° (OQ-6); roBrowser controls, client values measured side by side (OQ-1); budget 100 players + 200 monsters ≤ 2 ms (OQ-3); doram and mounts in the reference set (OQ-5).
-- Scale: one ground cube = 1 Unity unit (SPEC-0002 FR-7); a cell is 0.5 u; one Ragnarok world unit is 0.1 u. Sprite pixels use the animation's `PixelsPerUnit` (PLAN-0007).
-- **Revision 2026-11-23 (FR-1, FR-15, FR-17, FR-18).** Implemented sections are not rewritten: the revision is in the new §4.11 (both hands) and §4.12 (composer presets), in notes marked "Revision 2026-11-23" in the sections they change, and in D31 to D40. Facts it rests on: Hercules sends the right hand as the weapon view and the left as the shield view, each the item's `View` if its item_db row has one, else the item id (`clif_get_weapon_view`; Knife 1201, Javelin 1401 and Rod 1601 have no `View` in `db/pre-re/item_db.conf`, so they arrive as item ids). The catalog already imports the assassin's two-weapon sprites (`어세신_남_단검_단검`, `_검_검`, `_도끼_도끼`, `_단검_검`, … in the catalog ledger), one weapon entry per view id 25 to 30 (`WeaponNameTable`, sprite-catalog §3.8). The weapon-type rule that combat (SPEC-0011 FR-15) and display (FR-17) share is defined once, in `Uninarok.Units` (§4.11, D31), the lowest assembly both reach. PLAN-0011's revision makes combat call it; this plan does not change combat's motion choice.
+- **Um pacote novo, nenhuma biblioteca de terceiros.** `com.unity.cinemachine` (3.x, decisão do dono 2026-11-21; a versão exata é a mais nova do registro que resolve e compila sem warnings no Unity 6000.7.0b7, verificada em T0.1, como o PLAN-0008 fez para o Addressables) controla a câmera (§4.7, D8). **Resultado de T0.1 (2026-11-22):** 6.7.0, a única versão que o registro oferece para este editor: a API do Cinemachine 3 sob o número de versão do editor (`CinemachineCamera`, `CinemachineOrbitalFollow`, namespace `Unity.Cinemachine`); compila sem warnings (D14). A entrada usa `com.unity.inputsystem` 6.7.0 (já no manifest); a renderização continua sendo sprites URP com `Uninarok/RoSprite`.
+- **O runtime nunca lê arquivos lub.** As tabelas de composição do cliente (ordem de desenho, offsets, correções de montaria, prioridades de headgear, escalas de sombra) são lidas em tempo de importação pelo leitor do PLAN-0008 e escritas em um único asset (§4.1). O jogo lê apenas esse asset e o catálogo.
+- **Redação da spec a alinhar (dono):** a spec §6 diz "esta spec não adiciona nenhuma importação nova". As tabelas de composição precisam vir de algum lugar em tempo de execução, então este plano adiciona uma pequena importação de tabelas (um asset, segundos de execução, D1). Nenhum sprite é importado. A leitura pretendida é "nenhuma importação nova de sprite"; o dono confirma antes de a spec ser aprovada.
+- **Regras puras, componentes finos.** Direção, ordem de desenho, anexação e relógios são C# puro (núcleo de `Uninarok.Units`, sem `MonoBehaviour`) e testados em EditMode com dados sintéticos. Os componentes apenas copiam resultados para os renderers.
+- **Um único loop de atualização para todas as unidades**, como o `SpriteSystem` (PLAN-0007 D4): nenhum `Update` por unidade ou por parte.
+- **Fatos usados** (sprite-catalog.md §1, lidos em 2026-11-21 com um dump de bytecode, a confirmar em T0.2): `tb_layer_priority.lub` dá uma prioridade de desenho por view id de headgear (`Default_Mid 100`, `Default_Top 200`, `Default_Bottom 300`, `Default_Robe 400`, por item `Default`, opcionalmente por `Direction`, `isIgnoreRiding`); `spreditinfo/*layerdir_*.lub` dão, por job e índice de action do arquivo, listas de números de frame (os frames em que uma camada troca); `_2dlayer_headtobody.lub` guarda linhas de 5 números (sexo, job, action, …); `ridingspreditinfo.lub` é uma lista de chamadas `SetHeadSprEditInfo(job, firstAction, lastAction, …, dx, dy)` e `SetBodySprEditInfo(...)`; `offsetitempos.lub` são chamadas `OffsetItemPos.AddOffset…(viewId, direction, {x, y})` com uma variante Doram; `transparentitem.lub` tem linhas de (view id, r, g, alpha); `spriterobename.lub` guarda `RobeTopLayer`; `shadowtable.lub` dá a 987 job ids uma escala de sombra (`ReqshadowFactor` retorna −1 para um id não listado, o que significa o padrão 1). O significado exato de cada coluna é trabalho de T0.2; o plano fixa a forma dos dados, não os números do cliente.
+- **Direções.** A direção no mundo é `UninarokDirection`. A direção de action do sprite é a direção mostrada (§4.3). O deslocamento entre a direção de rede 0 e a frente do sprite (a action de direção 0 fica de frente para o observador, preview do PLAN-0007) é verificado em T0.3 contra uma captura real e o cliente original, e registrado em `UninarokPosition.md` (R1).
+- **Decidido pelo dono (spec §7):** o relógio do corpo conduz todas as partes (OQ-4); setores de 45° com bordas em ±22.5° (OQ-2); câmera em perspectiva a 15° (OQ-6); controles do roBrowser, valores do cliente medidos lado a lado (OQ-1); orçamento de 100 jogadores + 200 monstros ≤ 2 ms (OQ-3); doram e montarias no conjunto de referência (OQ-5).
+- Escala: um cubo de chão = 1 unidade Unity (SPEC-0002 FR-7); uma célula é 0.5 u; uma unidade de mundo do Ragnarok é 0.1 u. Os pixels do sprite usam o `PixelsPerUnit` da animação (PLAN-0007).
+- **Revisão 2026-11-23 (FR-1, FR-15, FR-17, FR-18).** As seções implementadas não são reescritas: a revisão está na nova §4.11 (duas mãos) e §4.12 (presets do compositor), em notas marcadas "Revisão 2026-11-23" nas seções que ela altera, e em D31 a D40. Fatos em que ela se apoia: o Hercules envia a mão direita como a view da arma e a esquerda como a view do escudo, cada uma sendo o `View` do item se sua linha de item_db tiver um, senão o id do item (`clif_get_weapon_view`; Knife 1201, Javelin 1401 e Rod 1601 não têm `View` em `db/pre-re/item_db.conf`, então chegam como ids de item). O catálogo já importa os sprites de duas armas do assassino (`어세신_남_단검_단검`, `_검_검`, `_도끼_도끼`, `_단검_검`, … no ledger do catálogo), uma entrada de arma por view id 25 a 30 (`WeaponNameTable`, sprite-catalog §3.8). A regra de tipo de arma que o combate (SPEC-0011 FR-15) e a exibição (FR-17) compartilham é definida uma só vez, em `Uninarok.Units` (§4.11, D31), o assembly mais baixo que ambos alcançam. A revisão do PLAN-0011 faz o combate chamá-la; este plano não altera a escolha de movimento do combate.
 
-## 2. Architecture
+## 2. Arquitetura
 
-Satisfies FR-1 to FR-15; revision 2026-11-23: FR-17 (both hands resolved by `WeaponHands` before `UnitLoader` picks the weapon and shield sprites, §4.11) and FR-18 (composer presets, editor only, §4.12). The diagram is unchanged: both live inside the `UnitLoader` and `RoUnitComposerWindow` boxes.
+Satisfaz FR-1 a FR-15; revisão 2026-11-23: FR-17 (as duas mãos resolvidas por `WeaponHands` antes de `UnitLoader` escolher os sprites de arma e escudo, §4.11) e FR-18 (presets do compositor, somente editor, §4.12). O diagrama não muda: ambos vivem dentro das caixas `UnitLoader` e `RoUnitComposerWindow`.
 
 ```mermaid
 flowchart TB
-  subgraph IMP["Import time (editor)"]
-    LUB["lub tables"] --> LR["RoLuaReader (+ calls, D4)"]
+  subgraph IMP["Tempo de importação (editor)"]
+    LUB["tabelas lub"] --> LR["RoLuaReader (+ chamadas, D4)"]
     LR --> CTB["RoCompositionTablesBuilder"]
-    CTB --> CT["CompositionTables (one asset)"]
+    CTB --> CT["CompositionTables (um asset)"]
   end
 
-  subgraph RUN["Run time"]
-    LOOK["UnitLook (ids)"] --> LOADER["UnitLoader<br/>(IUnitAssetSource: Addressables / AssetDatabase, ref-counted)"]
-    LOADER --> PARTS["UnitParts<br/>(loaded animations, palettes, offsets, flags)"]
-    CT --> RULES["CompositionRules<br/>(pure: order, offsets, priority, shadow)"]
-    CAM["RoCamera (Cinemachine)<br/>+ RoCameraInput (Input System)"] -- "yaw sector" --> TICK["UnitSystem.Tick"]
+  subgraph RUN["Tempo de execução"]
+    LOOK["UnitLook (ids)"] --> LOADER["UnitLoader<br/>(IUnitAssetSource: Addressables / AssetDatabase, com contagem de referências)"]
+    LOADER --> PARTS["UnitParts<br/>(animações carregadas, paletas, offsets, flags)"]
+    CT --> RULES["CompositionRules<br/>(puro: ordem, offsets, prioridade, sombra)"]
+    CAM["RoCamera (Cinemachine)<br/>+ RoCameraInput (Input System)"] -- "setor de yaw" --> TICK["UnitSystem.Tick"]
     PARTS --> TICK
-    TICK -- "per unit: body clock gives the frame;<br/>shown direction = f(world facing, camera sector)" --> COMPOSE["UnitComposer.Compose<br/>(only if frame, direction or look changed)"]
+    TICK -- "por unidade: o relógio do corpo dá o frame;<br/>direção mostrada = f(direção no mundo, setor da câmera)" --> COMPOSE["UnitComposer.Compose<br/>(só se frame, direção ou aparência mudaram)"]
     RULES --> COMPOSE
-    COMPOSE -- "PartPlacement[]: sprite, order, offset, tint" --> VIEW["UnitView<br/>(root + part SpriteActors, driven)"]
-    VIEW --> REND["renderers<br/>billboard: full camera rotation, only when it changed<br/>ground: depth bias in Uninarok/RoSprite (D7)"]
+    COMPOSE -- "PartPlacement[]: sprite, ordem, offset, tint" --> VIEW["UnitView<br/>(raiz + SpriteActors das partes, conduzidos)"]
+    VIEW --> REND["renderers<br/>billboard: rotação completa da câmera, só quando mudou<br/>chão: depth bias em Uninarok/RoSprite (D7)"]
   end
 
-  SANDBOX["Entity Sandbox (dev scene)"] -- spawns --> VIEW
-  COMPOSER["RoUnitComposerWindow (editor)<br/>own preview camera, AssetDatabase source"] -- "builds one" --> VIEW
+  SANDBOX["Entity Sandbox (cena dev)"] -- spawns --> VIEW
+  COMPOSER["RoUnitComposerWindow (editor)<br/>câmera de preview própria, fonte AssetDatabase"] -- "constrói um" --> VIEW
 ```
 
-Data flow per frame: `UnitSystem.Tick(dt)` reads the camera once (yaw sector, rotation changed?), then for each unit advances the body clock, derives frame and shown direction, recomposes only when one of them, the look, or the head facing changed, and writes part renderers through the existing `SpriteActor` (driven mode, §4.4). No allocation.
+Fluxo de dados por frame: `UnitSystem.Tick(dt)` lê a câmera uma vez (setor de yaw, rotação mudou?), depois, para cada unidade, avança o relógio do corpo, deriva frame e direção mostrada, recompõe somente quando um deles, a aparência ou a direção da cabeça mudou, e escreve os renderers das partes pelo `SpriteActor` existente (modo conduzido, §4.4). Sem alocação.
 
-## 3. Assemblies and file layout
+## 3. Assemblies e layout de arquivos
 
-Satisfies FR-13, FR-15 (placement), and the dev-only rule.
+Satisfaz FR-13, FR-15 (posicionamento) e a regra de somente-dev.
 
-| Assembly | Path | References | Contents |
+| Assembly | Caminho | Referências | Conteúdo |
 |---|---|---|---|
-| `Uninarok.Units` (new) | `Assets/Scripts/Units/` | `Uninarok.Sprites`, `Uninarok.SpriteCatalog`, `Uninarok.Networking` (data enums), `Uninarok.Map`, Addressables | `UnitLook`, `CompositionTables`, `CompositionRules`, `UnitComposer`, `UnitFacing`, `UnitClock`, `UnitLoader`, `IUnitAssetSource`, `AddressablesUnitAssetSource`, `UnitView`, `UnitSystem`, `UnitShadow` |
-| `Uninarok.CameraRig` (new) | `Assets/Scripts/CameraRig/` | `Unity.Cinemachine`, `Unity.InputSystem` | `RoCamera`, `RoCameraSettings` (asset), `RoCameraInput`, `RoCameraRig.prefab` |
-| `Uninarok.Units.Dev` (new) | `Assets/Scripts/Units/Dev/` | Units, CameraRig, Map | `EntitySandbox`, `EntitySandboxStress`, `EntitySandboxPanel` (IMGUI). Every file wrapped in `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`, as SPEC-0001's dev code (D11) |
-| `Uninarok.Units.Editor` (new, editor only) | `Assets/Scripts/Units/Editor/` | Units, CameraRig, SpriteCatalog, `Uninarok.RoImport.Editor` (catalog paths, `RoCatalogLookupWindow.LoadInEditor`) | `RoUnitComposerWindow`, `AssetDatabaseUnitAssetSource`, `UnitPreviewStage` |
-| `Uninarok.RoImport.Core` / `.Editor` (changed) | `Assets/Editor/RoImport/…/Catalog/` | — | `RoLuaReader` call capture (D4), `RoCompositionTablesBuilder` (Core, pure), `RoCompositionTablesConverter` and a **Composition** entry in the catalog import menu (Editor) |
-| `Uninarok.Sprites` (changed) | `Assets/Scripts/Sprites/` | — | `SpriteActor` driven mode (§4.4), `Uninarok/RoSprite` depth bias (D7) |
-| Tests | `Assets/Tests/EditMode/Units/`, `Assets/Tests/EditMode/CameraRig/`, `Assets/Tests/EditMode/RoImport/Catalog/Composition/`, `Assets/Tests/PlayMode/Units/` | — | §6 |
+| `Uninarok.Units` (novo) | `Assets/Scripts/Units/` | `Uninarok.Sprites`, `Uninarok.SpriteCatalog`, `Uninarok.Networking` (enums de dados), `Uninarok.Map`, Addressables | `UnitLook`, `CompositionTables`, `CompositionRules`, `UnitComposer`, `UnitFacing`, `UnitClock`, `UnitLoader`, `IUnitAssetSource`, `AddressablesUnitAssetSource`, `UnitView`, `UnitSystem`, `UnitShadow` |
+| `Uninarok.CameraRig` (novo) | `Assets/Scripts/CameraRig/` | `Unity.Cinemachine`, `Unity.InputSystem` | `RoCamera`, `RoCameraSettings` (asset), `RoCameraInput`, `RoCameraRig.prefab` |
+| `Uninarok.Units.Dev` (novo) | `Assets/Scripts/Units/Dev/` | Units, CameraRig, Map | `EntitySandbox`, `EntitySandboxStress`, `EntitySandboxPanel` (IMGUI). Todo arquivo envolvido em `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`, como o código dev da SPEC-0001 (D11) |
+| `Uninarok.Units.Editor` (novo, somente editor) | `Assets/Scripts/Units/Editor/` | Units, CameraRig, SpriteCatalog, `Uninarok.RoImport.Editor` (paths do catálogo, `RoCatalogLookupWindow.LoadInEditor`) | `RoUnitComposerWindow`, `AssetDatabaseUnitAssetSource`, `UnitPreviewStage` |
+| `Uninarok.RoImport.Core` / `.Editor` (alterado) | `Assets/Editor/RoImport/…/Catalog/` | — | captura de chamadas em `RoLuaReader` (D4), `RoCompositionTablesBuilder` (Core, puro), `RoCompositionTablesConverter` e uma entrada **Composition** no menu de importação do catálogo (Editor) |
+| `Uninarok.Sprites` (alterado) | `Assets/Scripts/Sprites/` | — | modo conduzido do `SpriteActor` (§4.4), depth bias de `Uninarok/RoSprite` (D7) |
+| Testes | `Assets/Tests/EditMode/Units/`, `Assets/Tests/EditMode/CameraRig/`, `Assets/Tests/EditMode/RoImport/Catalog/Composition/`, `Assets/Tests/PlayMode/Units/` | — | §6 |
 
-Data and scenes:
+Dados e cenas:
 
-- `Assets/Art/Imported/catalog/composition.asset` (`CompositionTables`, Addressables key `catalog/composition`, written by the import; generated: never hand-edited).
-- `Assets/Settings/Units/RoCameraSettings.asset` (defaults and limits, filled from the T6.4 measurement).
-- `Assets/Scenes/Dev/EntitySandbox.unity` (new; loads `Scenes/Maps/prontera.unity` additively). Not in the build scene list; release builds never contain it (D11).
+- `Assets/Art/Imported/catalog/composition.asset` (`CompositionTables`, chave Addressables `catalog/composition`, escrito pela importação; gerado: nunca editado à mão).
+- `Assets/Settings/Units/RoCameraSettings.asset` (padrões e limites, preenchidos a partir da medição de T6.4).
+- `Assets/Scenes/Dev/EntitySandbox.unity` (novo; carrega `Scenes/Maps/prontera.unity` de forma aditiva). Fora da lista de cenas do build; builds de release nunca o contêm (D11).
 - `docs/specs/0009-unit-display/composition-reference.md` (T0.2).
 
-**Revision 2026-11-23** (FR-17, FR-18): new and changed files.
+**Revisão 2026-11-23** (FR-17, FR-18): arquivos novos e alterados.
 
-| Assembly | Path | Change |
+| Assembly | Caminho | Mudança |
 |---|---|---|
-| `Uninarok.Units` | `Assets/Scripts/Units/Rules/WeaponHands.cs` (new) | `HandKind`, `Hand`, `WeaponSource`, `HandsResult`, `WeaponHands`: the shared two-hands rule (§4.11) |
-| `Uninarok.Units` | `Assets/Scripts/Units/Rules/JobFamilies.cs` (new) | `JobFamilies.IsAssassinFamily` (§4.11; PLAN-0011's revision may add the other families to the same class) |
-| `Uninarok.Units` | `Assets/Scripts/Units/Loading/UnitLoader.cs`, `UnitLook.cs`, `UnitParts.cs` (changed) | hands resolved through `WeaponHands`; `UnitLook.RightValue`/`LeftValue`; `LoadReport.Hands` |
-| `Uninarok.World` | `Assets/Scripts/World/View/Combat/CatalogWeaponTypes.cs`, `Assets/Scripts/World/View/EntityLookMapping.cs` (changed) | delegate to `WeaponHands` (same behaviour); `CatalogWeaponTypes.HandsOf` |
-| `Uninarok.Units.Editor` | `Assets/Scripts/Units/Editor/RoUnitComposerWindow.cs` (changed), `UnitComposerPreset.cs`, `UnitComposerPresetStore.cs` (new) | right and left hand inputs, hands line, presets (§4.12) |
-| `Uninarok.Units.Editor` | `Assets/Scripts/Units/Editor/Presets/UnitComposerStarterPresets.json` (new, committed) | the four starter presets; inside an `Editor` folder, so never in a build |
-| — | `Uninarok-client/UserSettings/Uninarok/UnitComposerPresets.json` (per user, not committed: `UserSettings/` is in `.gitignore`) | user presets |
-| Tests | `Assets/Tests/EditMode/Units/WeaponHandsTests.cs`, `UnitLoaderHandsTests.cs`, `UnitComposerPresetStoreTests.cs`; `Assets/Tests/EditMode/World/Combat/CatalogWeaponTypesTests.cs` (extended) | §6 |
+| `Uninarok.Units` | `Assets/Scripts/Units/Rules/WeaponHands.cs` (novo) | `HandKind`, `Hand`, `WeaponSource`, `HandsResult`, `WeaponHands`: a regra compartilhada das duas mãos (§4.11) |
+| `Uninarok.Units` | `Assets/Scripts/Units/Rules/JobFamilies.cs` (novo) | `JobFamilies.IsAssassinFamily` (§4.11; a revisão do PLAN-0011 pode adicionar as outras famílias à mesma classe) |
+| `Uninarok.Units` | `Assets/Scripts/Units/Loading/UnitLoader.cs`, `UnitLook.cs`, `UnitParts.cs` (alterados) | mãos resolvidas por `WeaponHands`; `UnitLook.RightValue`/`LeftValue`; `LoadReport.Hands` |
+| `Uninarok.World` | `Assets/Scripts/World/View/Combat/CatalogWeaponTypes.cs`, `Assets/Scripts/World/View/EntityLookMapping.cs` (alterados) | delegam a `WeaponHands` (mesmo comportamento); `CatalogWeaponTypes.HandsOf` |
+| `Uninarok.Units.Editor` | `Assets/Scripts/Units/Editor/RoUnitComposerWindow.cs` (alterado), `UnitComposerPreset.cs`, `UnitComposerPresetStore.cs` (novos) | entradas das mãos direita e esquerda, linha de mãos, presets (§4.12) |
+| `Uninarok.Units.Editor` | `Assets/Scripts/Units/Editor/Presets/UnitComposerStarterPresets.json` (novo, commitado) | os quatro presets iniciais; dentro de uma pasta `Editor`, portanto nunca em um build |
+| — | `Uninarok-client/UserSettings/Uninarok/UnitComposerPresets.json` (por usuário, não commitado: `UserSettings/` está no `.gitignore`) | presets do usuário |
+| Testes | `Assets/Tests/EditMode/Units/WeaponHandsTests.cs`, `UnitLoaderHandsTests.cs`, `UnitComposerPresetStoreTests.cs`; `Assets/Tests/EditMode/World/Combat/CatalogWeaponTypesTests.cs` (estendido) | §6 |
 
-## 4. Component contracts
+## 4. Contratos dos componentes
 
-### 4.1 Composition tables: `CompositionTables`, `RoCompositionTablesBuilder`
+### 4.1 Tabelas de composição: `CompositionTables`, `RoCompositionTablesBuilder`
 
-Satisfies FR-3, FR-4, FR-8, FR-11.
+Satisfaz FR-3, FR-4, FR-8, FR-11.
 
 ```csharp
 namespace Uninarok.Units
 {
-    public sealed class CompositionTables : ScriptableObject   // written by the import, read-only at run time
+    public sealed class CompositionTables : ScriptableObject   // escrito pela importação, somente leitura em tempo de execução
     {
-        // Headgear draw priority (tb_layer_priority): per view id a default and optional per-direction values.
+        // Prioridade de desenho de headgear (tb_layer_priority): por view id um padrão e valores opcionais por direção.
         public int DefaultTop = 200, DefaultMid = 100, DefaultBottom = 300, DefaultRobe = 400;
-        public HeadgearPriority[] Priorities;        // sorted by ViewId
-        public int[] RobeTopLayer;                   // garment view ids drawn above the body, sorted
-        public LayerSwapList[] LayerSwaps;           // sorted by (Sex, Size, Job, FileAction)
-        public HeadToBodyRow[] HeadToBody;           // _2dlayer_headtobody rows, sorted
-        public SprEdit[] HeadEdits, BodyEdits;       // riding / body corrections: (Job, FirstAction, LastAction, Dx, Dy, …)
+        public HeadgearPriority[] Priorities;        // ordenado por ViewId
+        public int[] RobeTopLayer;                   // view ids de garment desenhados acima do corpo, ordenado
+        public LayerSwapList[] LayerSwaps;           // ordenado por (Sex, Size, Job, FileAction)
+        public HeadToBodyRow[] HeadToBody;           // linhas de _2dlayer_headtobody, ordenado
+        public SprEdit[] HeadEdits, BodyEdits;       // correções de montaria / corpo: (Job, FirstAction, LastAction, Dx, Dy, …)
         public ItemOffset[] ItemOffsets;             // (ViewId, Direction, Race, Dx, Dy)
         public ItemTint[] Transparency;              // (ViewId, Colour32)
-        public int[] ShadowJobIds; public float[] ShadowScales;   // parallel, sorted; missing id = 1 (FR-11)
+        public int[] ShadowJobIds; public float[] ShadowScales;   // paralelos, ordenados; id ausente = 1 (FR-11)
 
-        public float ShadowScaleOf(int jobId);       // binary search, default 1
+        public float ShadowScaleOf(int jobId);       // busca binária, padrão 1
         public int PriorityOf(int viewId, int shownDirection, bool riding, int defaultForSlot);
         public bool TryGetItemOffset(int viewId, int shownDirection, SpriteRace race, out Vector2Int offset);
-        // … one TryGet per table; all O(log n) or O(1), no allocation (D5).
+        // … um TryGet por tabela; todos O(log n) ou O(1), sem alocação (D5).
     }
 }
 ```
 
-- The struct fields mirror the table columns T0.2 confirms; the plan fixes that **every table is flat, sorted arrays with binary search** (D5).
-- `RoCompositionTablesBuilder.Build(RoCatalogTables, IReadOnlyList<RoLuaChunk>) → (CompositionTablesData, gaps)` is pure (plain data in Core); `RoCompositionTablesConverter` writes the asset through the PLAN-0002 writer and ledger, so re-import is stable (unchanged input = "skipped").
-- A table whose file is missing or unreadable gives one warning and an empty table; the unit then uses the default rule of §4.5 (FR-1 rule "missing part → warning, rest shows" applied to rules).
-- **Import menu:** `Tools/Ragnarok/Import Catalog…` gets one more category, **Composition**, that also runs when Bodies or any equipment category runs (it is seconds; D1).
+- Os campos das structs espelham as colunas das tabelas que T0.2 confirma; o plano fixa que **toda tabela é composta de arrays planos ordenados com busca binária** (D5).
+- `RoCompositionTablesBuilder.Build(RoCatalogTables, IReadOnlyList<RoLuaChunk>) → (CompositionTablesData, gaps)` é puro (dados simples no Core); `RoCompositionTablesConverter` escreve o asset pelo writer e ledger do PLAN-0002, de modo que a reimportação é estável (entrada inalterada = "skipped").
+- Uma tabela cujo arquivo está ausente ou ilegível gera um warning e uma tabela vazia; a unidade então usa a regra padrão da §4.5 (a regra "parte ausente → warning, o resto aparece" do FR-1 aplicada às regras).
+- **Menu de importação:** `Tools/Ragnarok/Import Catalog…` ganha mais uma categoria, **Composition**, que também roda quando Bodies ou qualquer categoria de equipamento roda (leva segundos; D1).
 
-### 4.2 Look and loading: `UnitLook`, `UnitLoader`, `IUnitAssetSource`
+### 4.2 Aparência e carregamento: `UnitLook`, `UnitLoader`, `IUnitAssetSource`
 
-Satisfies FR-1, FR-2, FR-9.
+Satisfaz FR-1, FR-2, FR-9.
 
 ```csharp
-public enum UnitKind : byte { Player, Unit }      // Unit = monster / NPC / homunculus / mercenary by job id
+public enum UnitKind : byte { Player, Unit }      // Unit = monstro / NPC / homúnculo / mercenário por job id
 
 [Serializable] public struct UnitLook : IEquatable<UnitLook>
 {
-    public UnitKind Kind; public int JobId;        // PlayerJob value for players
-    public AccountSex Sex; public int BodyStyle;   // costume style → BodyVariantKind
+    public UnitKind Kind; public int JobId;        // valor de PlayerJob para jogadores
+    public AccountSex Sex; public int BodyStyle;   // estilo de traje → BodyVariantKind
     public int HairStyle, HairColour, ClothColour;
-    public int HeadTop, HeadMid, HeadBottom, Garment;      // view ids, 0 = none
-    public int Weapon, Shield;                             // view ids (0 = none)
-    public int WeaponItem, ShieldItem;                     // item ids, optional, for files named by item (PLAN-0008 D10)
+    public int HeadTop, HeadMid, HeadBottom, Garment;      // view ids, 0 = nenhum
+    public int Weapon, Shield;                             // view ids (0 = nenhum)
+    public int WeaponItem, ShieldItem;                     // item ids, opcionais, para arquivos nomeados por item (PLAN-0008 D10)
     public static UnitLook ForJob(int jobId);
 }
 
-public interface IUnitAssetSource      // where loaded assets come from
+public interface IUnitAssetSource      // de onde vêm os assets carregados
 {
     SpriteCatalog Catalog { get; }
     CompositionTables Tables { get; }
-    void Acquire<T>(AssetReference reference, Action<T> done) where T : Object;   // shared, ref-counted
+    void Acquire<T>(AssetReference reference, Action<T> done) where T : Object;   // compartilhado, com contagem de referências
     void Release(AssetReference reference);
 }
 
 public sealed class UnitLoader
 {
     public UnitLoader(IUnitAssetSource source);
-    // Resolves every part of the look through the catalog, acquires what is not held, then calls done once with the
-    // parts. A newer Load for the same view supersedes an older one still in flight (only the newest is applied).
+    // Resolve cada parte da aparência pelo catálogo, adquire o que não está retido, depois chama done uma vez com as
+    // partes. Um Load mais novo para a mesma view substitui um mais antigo ainda em andamento (só o mais novo é aplicado).
     public void Load(in UnitLook look, UnitParts into, Action<UnitParts, LoadReport> done);
     public void Release(UnitParts parts);
 }
 ```
 
-- **Resolution order** (catalog, PLAN-0008): body `TryFindBody(job)` → `TryGetVariant(job, sex)` (mount by job id, costume by `BodyStyle`); head `TryFindHead(style)` → `TryGetVariant(sex, race)`; equipment `TryFindEquipment(kind, viewId, itemId)` → `TryResolve(job, sex, classes)` (+ trail for weapons); palettes `PaletteSet.TryGet(colour)`; units `TryGetUnit(jobId)`, scale from the record.
-- **Classes without a body** (FR-1, D24): when the catalog has no body for the job, every part is looked up as the job it inherits from (`CompositionTables.TryGetBaseJob`); a baby class gets the display scale `UnitLook.BabyScale` (0.8).
-- **Player-class job id on an NPC** (FR-2): `UnitLook.ForJob` with a job id below the unit ranges (PLAN-0008 §3.1) gives `Kind = Player` with default look (hair 0…), so such NPCs show as players.
-- **Shown as nothing** (FR-2): a job id whose record is empty, or that `CompositionTables` / T0.2 marks as hidden (warp NPC 45, hidden NPCs 111/139 and the `JT_HIDDEN_*` ids), gives a unit with no parts and no shadow; this is not a warning.
-- `LoadReport` lists per part: found (and how: "view id 2220 → `_고글`, any-class human male") or missing (and why). The composer window shows it (FR-15); the game logs one `LogWarning` per missing part (FR-1).
-- **Sharing** (FR-14): `AddressablesUnitAssetSource` keeps one handle per `RuntimeKey` with a count, so 300 units share each animation and palette once. `AssetDatabaseUnitAssetSource` (editor) loads synchronously and counts the same way.
-- **Live change** (FR-9): `UnitView.SetLook(newLook)` diffs old and new per part; only changed parts are acquired; the old asset of a part is released after the new one is applied. The unit's clock, animation and position do not change.
-- **Revision 2026-11-23 (FR-1, FR-17).** `Weapon`/`WeaponItem` are the **right hand** and `Shield`/`ShieldItem` the **left hand** as the server sends them (field names kept, D34). The two `Equipment(PartSlot.Weapon…)` / `Equipment(PartSlot.Shield…)` calls of `UnitLoader.Player()` are replaced by the hand resolution of §4.11; a left item that is a weapon is no longer "missing: is a Weapon". Everything else in this section stands.
+- **Ordem de resolução** (catálogo, PLAN-0008): corpo `TryFindBody(job)` → `TryGetVariant(job, sex)` (montaria por job id, traje por `BodyStyle`); cabeça `TryFindHead(style)` → `TryGetVariant(sex, race)`; equipamento `TryFindEquipment(kind, viewId, itemId)` → `TryResolve(job, sex, classes)` (+ rastro para armas); paletas `PaletteSet.TryGet(colour)`; unidades `TryGetUnit(jobId)`, escala vinda do registro.
+- **Classes sem corpo** (FR-1, D24): quando o catálogo não tem corpo para o job, cada parte é procurada como o job do qual ela herda (`CompositionTables.TryGetBaseJob`); uma classe baby recebe a escala de exibição `UnitLook.BabyScale` (0.8).
+- **Job id de classe de jogador em um NPC** (FR-2): `UnitLook.ForJob` com um job id abaixo das faixas de unidades (PLAN-0008 §3.1) dá `Kind = Player` com aparência padrão (cabelo 0…), de modo que esses NPCs aparecem como jogadores.
+- **Mostrado como nada** (FR-2): um job id cujo registro está vazio, ou que `CompositionTables` / T0.2 marca como oculto (NPC de warp 45, NPCs ocultos 111/139 e os ids `JT_HIDDEN_*`), dá uma unidade sem partes e sem sombra; isso não é um warning.
+- `LoadReport` lista por parte: encontrada (e como: "view id 2220 → `_고글`, qualquer classe humano masculino") ou ausente (e por quê). A janela do compositor o mostra (FR-15); o jogo registra um `LogWarning` por parte ausente (FR-1).
+- **Compartilhamento** (FR-14): `AddressablesUnitAssetSource` mantém um handle por `RuntimeKey` com uma contagem, de modo que 300 unidades compartilham cada animação e paleta uma única vez. `AssetDatabaseUnitAssetSource` (editor) carrega de forma síncrona e conta do mesmo jeito.
+- **Mudança ao vivo** (FR-9): `UnitView.SetLook(newLook)` compara a aparência antiga e a nova por parte; só as partes alteradas são adquiridas; o asset antigo de uma parte é liberado depois que o novo é aplicado. O relógio, a animação e a posição da unidade não mudam.
+- **Revisão 2026-11-23 (FR-1, FR-17).** `Weapon`/`WeaponItem` são a **mão direita** e `Shield`/`ShieldItem` a **mão esquerda**, como o servidor as envia (nomes de campos mantidos, D34). As duas chamadas `Equipment(PartSlot.Weapon…)` / `Equipment(PartSlot.Shield…)` de `UnitLoader.Player()` são substituídas pela resolução de mãos da §4.11; um item esquerdo que é uma arma deixa de ser "missing: is a Weapon". Todo o resto desta seção permanece.
 
-### 4.3 Facing: `UnitFacing`
+### 4.3 Direção: `UnitFacing`
 
-Satisfies FR-6, FR-8.
+Satisfaz FR-6, FR-8.
 
 ```csharp
 public static class UnitFacing
 {
     public const int Directions = 8;
-    // Camera turn (degrees, any value) → sector 0..7, borders at ±22.5° (OQ-2): floor((yaw + 22.5) / 45) mod 8.
+    // Giro da câmera (graus, qualquer valor) → setor 0..7, bordas em ±22.5° (OQ-2): floor((yaw + 22.5) / 45) mod 8.
     public static int CameraSector(float yawDegrees);
-    // World facing + camera sector → the sprite's action direction (0 = faces the viewer):
+    // Direção no mundo + setor da câmera → a direção de action do sprite (0 = de frente para o observador):
     // (FrontOffset - world - sector) mod 8, FrontOffset = 4 (T0.3, D15).
     public const int FrontOffset = 4;
     public static int Shown(UninarokDirection world, int cameraSector);
 }
 ```
 
-- Pure functions; `UnitSystem` computes the camera sector **once per tick** and every unit uses the same value, so all units and all parts of a unit switch sector on the same frame (FR-6).
-- The sign (turning the camera right decreases the shown direction) and `FrontOffset = 4` come from T0.3 ([UninarokPosition](../../data/UninarokPosition.md)) and are covered by the FR-6 tests at 0°, 22°, 23°, 90°, 180°.
-- **Body and head turning** (FR-6, FR-8). In RO a player turns the body (world facing, 8 directions) and the head separately (straight, left, right of the body), with shift + click on the map, or with commands such as `/doridori` (head left–right repeatedly) and `/bangbang` (body turning round). The server sends both as one direction change (body direction + head direction). This spec only **shows** them: `UnitView.Facing` (body) and `UnitView.HeadFacing` (head) can change at any time, every frame if needed, and the next tick shows them; issuing them from input or chat commands is the world spec's job.
-  - `HeadFacing { Straight, Right, Left }`. In `Idle` and `Sit` the player actions are not time-animated: the body and head actions have 3 frames, one per head facing, and the frame shown **is** the head facing (candidate from roBrowser, confirmed in T0.2 against the reference viewer, R3). So the head turn is a frame choice, not an animation, and both body and head use it (the body's frame shows the slight shoulder turn). `UnitClock` holds the frame at `(int)headFacing` for those two animations instead of advancing (D9). Headgears follow the head's frame.
-  - In every other animation (walk, attack, …) the head looks straight, as in the client; the head facing is kept and shows again on return to idle or sit.
-  - A body turn keeps the current frame in every part (FR-5); a head turn changes only the frame of head and headgears in idle/sit, and the body's 3-frame pose with it.
+- Funções puras; `UnitSystem` calcula o setor da câmera **uma vez por tick** e toda unidade usa o mesmo valor, de modo que todas as unidades e todas as partes de uma unidade trocam de setor no mesmo frame (FR-6).
+- O sinal (girar a câmera para a direita diminui a direção mostrada) e `FrontOffset = 4` vêm de T0.3 ([UninarokPosition](../../data/UninarokPosition.md)) e são cobertos pelos testes de FR-6 em 0°, 22°, 23°, 90°, 180°.
+- **Giro do corpo e da cabeça** (FR-6, FR-8). No RO um jogador gira o corpo (direção no mundo, 8 direções) e a cabeça separadamente (reta, esquerda, direita do corpo), com shift + clique no mapa, ou com comandos como `/doridori` (cabeça esquerda–direita repetidamente) e `/bangbang` (corpo girando em volta). O servidor envia ambos como uma única mudança de direção (direção do corpo + direção da cabeça). Esta spec apenas os **mostra**: `UnitView.Facing` (corpo) e `UnitView.HeadFacing` (cabeça) podem mudar a qualquer momento, a cada frame se preciso, e o próximo tick os mostra; emiti-los a partir de entrada ou comandos de chat é trabalho da spec de mundo.
+  - `HeadFacing { Straight, Right, Left }`. Em `Idle` e `Sit` as actions do jogador não são animadas no tempo: as actions de corpo e cabeça têm 3 frames, um por direção da cabeça, e o frame mostrado **é** a direção da cabeça (candidato do roBrowser, confirmado em T0.2 contra o visualizador de referência, R3). Assim o giro da cabeça é uma escolha de frame, não uma animação, e corpo e cabeça o usam (o frame do corpo mostra a leve virada de ombro). `UnitClock` mantém o frame em `(int)headFacing` para essas duas animações em vez de avançar (D9). Os headgears seguem o frame da cabeça.
+  - Em toda outra animação (andar, atacar, …) a cabeça olha reto, como no cliente; a direção da cabeça é mantida e aparece de novo ao voltar para idle ou sit.
+  - Um giro do corpo mantém o frame atual em toda parte (FR-5); um giro da cabeça muda apenas o frame de cabeça e headgears em idle/sit, e com ele a pose de 3 frames do corpo.
 
-### 4.4 Parts and clock: `UnitParts`, `UnitClock`, `SpriteActor` driven mode
+### 4.4 Partes e relógio: `UnitParts`, `UnitClock`, modo conduzido do `SpriteActor`
 
-Satisfies FR-5, FR-7.
+Satisfaz FR-5, FR-7.
 
 ```csharp
 public enum PartSlot : byte { Shadow, Body, Head, HeadBottom, HeadMid, HeadTop, Garment, Weapon, WeaponTrail, Shield }
@@ -200,52 +200,52 @@ public enum PlayMode : byte { Loop, OnceHold, OnceEnd }
 
 public struct UnitClock
 {
-    public int Animation; public PlayMode Mode; public float Speed;   // Speed: later specs (walk/attack speed)
-    // Advances by the BODY action's frame time; returns the frame index (FR-5, OQ-4). OnceHold stops at the last frame;
-    // OnceEnd reports Ended once. Keeps elapsed time small (no float drift on long loops, as SpriteActor does).
+    public int Animation; public PlayMode Mode; public float Speed;   // Speed: specs posteriores (velocidade de andar/atacar)
+    // Avança pelo tempo de frame da action do CORPO; retorna o índice do frame (FR-5, OQ-4). OnceHold para no último frame;
+    // OnceEnd reporta Ended uma vez. Mantém o tempo decorrido pequeno (sem deriva de float em loops longos, como o SpriteActor faz).
     public int Advance(float deltaMs, in SpriteAnimation.ActionData body, out bool ended);
 }
 ```
 
-- **Body drives** (FR-5): the frame index of every other part is the body's frame index. A part whose action has fewer frames shows `frame % its count` (T0.2 confirms against the reference viewer; R2). A part's own frame time is ignored. Units (monsters, NPCs) have only a body, so the rule is trivial for them.
-- **`SpriteActor` driven mode** (change to PLAN-0007 code): `public bool Driven;` and `public void ShowFrame(int animation, int direction, int frame)`. A driven actor is not advanced by `SpriteSystem` (it skips it in `Tick`) and writes its renderers only when `(unique action, frame)` changes. Its `FrameEvent` still fires for the body (the attack `atk` event is the combat spec's hook). The billboard flag is off for parts: the unit root turns (§4.6).
-- **Missing animations** (FR-7): body and units use `SpriteMissingAction.Fallback`; equipment `DrawNothing` (`SpriteCatalog.MissingActionOf`). A one-animation NPC asked to walk falls back to idle.
-- **Animation names**: `PcAnimation` and `MonsterAnimation` enums (values of [SpriteAction](../../data/SpriteAction.md); the data doc records the namespace `Uninarok.Units`). `UnitView.Play(PcAnimation…)` / `Play(MonsterAnimation…)`; a player-only animation asked of a unit maps by name where one exists (Attack1/2/3 → Attack, Dead → Die, Hurt → Hurt), else idle.
+- **O corpo conduz** (FR-5): o índice de frame de toda outra parte é o índice de frame do corpo. Uma parte cuja action tem menos frames mostra `frame % sua contagem` (T0.2 confirma contra o visualizador de referência; R2). O tempo de frame próprio de uma parte é ignorado. Unidades (monstros, NPCs) têm apenas um corpo, então a regra é trivial para elas.
+- **Modo conduzido do `SpriteActor`** (mudança no código do PLAN-0007): `public bool Driven;` e `public void ShowFrame(int animation, int direction, int frame)`. Um actor conduzido não é avançado pelo `SpriteSystem` (que o pula em `Tick`) e escreve seus renderers somente quando `(unique action, frame)` muda. Seu `FrameEvent` ainda dispara para o corpo (o evento de ataque `atk` é o gancho da spec de combate). A flag billboard fica desligada para as partes: a raiz da unidade gira (§4.6).
+- **Animações ausentes** (FR-7): corpo e unidades usam `SpriteMissingAction.Fallback`; equipamento `DrawNothing` (`SpriteCatalog.MissingActionOf`). Um NPC de uma animação só, solicitado a andar, recorre ao idle.
+- **Nomes de animação**: os enums `PcAnimation` e `MonsterAnimation` (valores de [SpriteAction](../../data/SpriteAction.md); o doc de dados registra o namespace `Uninarok.Units`). `UnitView.Play(PcAnimation…)` / `Play(MonsterAnimation…)`; uma animação exclusiva de jogador pedida a uma unidade é mapeada por nome onde existir (Attack1/2/3 → Attack, Dead → Die, Hurt → Hurt), senão idle.
 
-### 4.5 Composition: `CompositionRules`, `UnitComposer`
+### 4.5 Composição: `CompositionRules`, `UnitComposer`
 
-Satisfies FR-3, FR-4, FR-10 (layer depth), FR-11 (shadow placement).
+Satisfaz FR-3, FR-4, FR-10 (profundidade de camada), FR-11 (posicionamento da sombra).
 
 ```csharp
 public struct PartPlacement { public PartSlot Slot; public int Order; public Vector2 OffsetPx; public Color32 Tint; public bool Visible; }
 
 public static class UnitComposer
 {
-    // Pure. Writes placements for the visible parts, sorted back-to-front; returns the count. No allocation.
+    // Puro. Escreve os posicionamentos das partes visíveis, ordenados de trás para frente; retorna a contagem. Sem alocação.
     public static int Compose(in ComposeInput input, CompositionTables tables, PartPlacement[] into);
 }
 
 public readonly struct ComposeInput
 {
-    // job, sex, race, riding, shown direction, file action index (animation × 8 + direction), frame,
-    // body anchor of the frame, head anchor of the frame (per part), the look's view ids.
+    // job, sexo, raça, montado, direção mostrada, índice de action do arquivo (animação × 8 + direção), frame,
+    // âncora do corpo do frame, âncora da cabeça do frame (por parte), os view ids da aparência.
 }
 ```
 
-- **Order** (FR-3), applied in this sequence:
-  1. Default order per shown direction: shadow, (garment if drawn behind), body, head, headgears (by priority), (garment if in front), weapon, weapon trail, shield, with the client's front/back rule for weapon and shield (which directions draw them behind the body; values recorded in composition-reference.md).
-  2. Headgear priorities from `tb_layer_priority` (per direction when given, ignored when riding if `isIgnoreRiding`).
-  3. Frame swaps from `LayerSwaps` (`_new_biglayerdir_*`: per sex, job, file action): for a job with a table the garment is in front except in the listed frames, where it is behind (D16).
-  4. A garment in front takes priority 400 (`Default_Robe`); one in `RobeTopLayer` goes above every headgear (D16). While the view shows the face it goes above the body and under the head (D26).
-  5. `HeadToBody` rows last: the garment goes above the body and under the head (D16).
-- **Attachment** (FR-4): the head's origin is placed so its anchor 0 meets the body's anchor 0 in the current frame (the client's rule: `bodyAnchor − headAnchor`); headgears attach to the head the same way. Then `ItemOffsets` (per view id, direction, race) and the riding / body corrections (`HeadEdits`, `BodyEdits` by job and action range) add their pixel offsets.
-- **Depth**: each placement gets an `Order`; `UnitView` turns it into `SpriteRenderer.sortingOrder` within the unit and a tiny local z step (as `SpriteActor.LayerDepthStep`), so parts never z-fight and the order is exact.
-- **Tint**: `Transparency` rows set the alpha of listed garments (D18); the layer's own tint (ACT) still multiplies.
-- **No table**: every step whose table is empty is skipped; step 1 alone gives a sane result.
+- **Ordem** (FR-3), aplicada nesta sequência:
+  1. Ordem padrão por direção mostrada: sombra, (garment se desenhado atrás), corpo, cabeça, headgears (por prioridade), (garment se na frente), arma, rastro da arma, escudo, com a regra frente/trás do cliente para arma e escudo (quais direções os desenham atrás do corpo; valores registrados em composition-reference.md).
+  2. Prioridades de headgear de `tb_layer_priority` (por direção quando dada, ignoradas quando montado se `isIgnoreRiding`).
+  3. Trocas de frame de `LayerSwaps` (`_new_biglayerdir_*`: por sexo, job, action do arquivo): para um job com tabela o garment fica na frente exceto nos frames listados, onde fica atrás (D16).
+  4. Um garment na frente recebe prioridade 400 (`Default_Robe`); um em `RobeTopLayer` vai acima de todo headgear (D16). Enquanto a view mostra o rosto ele vai acima do corpo e abaixo da cabeça (D26).
+  5. Linhas de `HeadToBody` por último: o garment vai acima do corpo e abaixo da cabeça (D16).
+- **Anexação** (FR-4): a origem da cabeça é posicionada de modo que sua âncora 0 encontre a âncora 0 do corpo no frame atual (a regra do cliente: `bodyAnchor − headAnchor`); os headgears se anexam à cabeça do mesmo modo. Depois `ItemOffsets` (por view id, direção, raça) e as correções de montaria / corpo (`HeadEdits`, `BodyEdits` por job e faixa de actions) somam seus offsets em pixels.
+- **Profundidade**: cada posicionamento recebe uma `Order`; `UnitView` a transforma em `SpriteRenderer.sortingOrder` dentro da unidade e um pequeno passo local de z (como `SpriteActor.LayerDepthStep`), de modo que as partes nunca sofrem z-fighting e a ordem é exata.
+- **Tint**: linhas de `Transparency` definem o alfa dos garments listados (D18); o tint próprio da camada (ACT) ainda multiplica.
+- **Sem tabela**: todo passo cuja tabela está vazia é pulado; o passo 1 sozinho dá um resultado razoável.
 
-### 4.6 Unit component and loop: `UnitView`, `UnitSystem`, `UnitShadow`
+### 4.6 Componente de unidade e loop: `UnitView`, `UnitSystem`, `UnitShadow`
 
-Satisfies FR-5, FR-6, FR-7, FR-9, FR-10, FR-11, FR-14.
+Satisfaz FR-5, FR-6, FR-7, FR-9, FR-10, FR-11, FR-14.
 
 ```csharp
 [DisallowMultipleComponent] public sealed class UnitView : MonoBehaviour
@@ -253,429 +253,429 @@ Satisfies FR-5, FR-6, FR-7, FR-9, FR-10, FR-11, FR-14.
     public UnitLook Look { get; }
     public UninarokDirection Facing { get; set; }
     public HeadFacing HeadFacing { get; set; }
-    public void SetLook(in UnitLook look);                       // async through UnitLoader; FR-9
+    public void SetLook(in UnitLook look);                       // assíncrono via UnitLoader; FR-9
     public void Play(PcAnimation a, PlayMode mode = PlayMode.Loop);
     public void Play(MonsterAnimation a, PlayMode mode = PlayMode.Loop);
     public event Action<UnitView> AnimationEnded;               // PlayMode.OnceEnd
-    public event Action<UnitView, string> FrameEvent;           // body events (atk, sounds)
-    public void PlaceOn(MapData map, Vector3 position);          // feet on ground height (MapData.TryGetHeight)
+    public event Action<UnitView, string> FrameEvent;           // eventos do corpo (atk, sons)
+    public void PlaceOn(MapData map, Vector3 position);          // pés na altura do chão (MapData.TryGetHeight)
 }
 
-public static class UnitSystem        // [AutoStaticsCleanup], like SpriteSystem
+public static class UnitSystem        // [AutoStaticsCleanup], como o SpriteSystem
 {
-    public static RoCamera Camera { get; set; }                 // null → Camera.main with no sector change
-    internal static void Tick(float deltaSeconds);              // from a hidden driver's LateUpdate (execution order 900,
-                                                                 //  after the camera's LateUpdate, before SpriteSystem's 1000)
+    public static RoCamera Camera { get; set; }                 // null → Camera.main sem mudança de setor
+    internal static void Tick(float deltaSeconds);              // a partir do LateUpdate de um driver oculto (ordem de execução 900,
+                                                                 //  depois do LateUpdate da câmera, antes dos 1000 do SpriteSystem)
 }
 ```
 
-- `UnitView` owns one child `SpriteActor` per `PartSlot` (created on demand, `Driven = true`, `Billboard = false`) and a `Pivot` child that the system rotates.
-- **Billboard** (FR-10): the pivot takes the **full camera rotation** (yaw and pitch), not yaw only, so sprites are never squashed by the tilt; written only when the camera's rotation changed (one `Quaternion` compare per tick) or the unit is new.
-- **Ground** (FR-10, approved variant E): sprites keep the ACT origin at the ground point; `Uninarok/RoSprite` gets a **clip-space depth bias** (`_DepthBias`, world units toward the camera, default 0.5 u, D7): the vertex is moved toward the camera **in depth only** (the depth-test value), not in space. The sprite is therefore drawn exactly where and exactly as large as it would be without the bias; the bias only decides whether the ground hides its lower pixels. The unit is a normal object in the perspective view: zooming the camera out makes it smaller on screen, like the map. Result: the feet are not cut by the ground and the unit does not float. Units still sort behind buildings correctly because 0.5 u is less than one cell.
-- **Shadow** (FR-11): `UnitShadow` uses `CompositionTables.Shadow` (the client's `sprite/shadow`, D20), drawn flat on the ground (not billboarded) under the pivot, scaled by `CompositionTables.ShadowScaleOf(jobId)` × the unit's display scale; scale 0 disables it. Hidden units have none.
-- **Loop** (FR-14): `Tick` reads the camera once, then for each unit: advance `UnitClock`; if (frame, shown direction, look version, head facing) differs from last tick, `UnitComposer.Compose` and write the changed parts' `ShowFrame`/transform/sortingOrder. Pre-allocated `PartPlacement[10]` per unit; no LINQ, no closures, no boxing in the loop.
+- `UnitView` possui um `SpriteActor` filho por `PartSlot` (criado sob demanda, `Driven = true`, `Billboard = false`) e um filho `Pivot` que o sistema gira.
+- **Billboard** (FR-10): o pivot assume a **rotação completa da câmera** (yaw e pitch), não só o yaw, de modo que os sprites nunca são achatados pela inclinação; escrito somente quando a rotação da câmera mudou (uma comparação de `Quaternion` por tick) ou a unidade é nova.
+- **Chão** (FR-10, variante E aprovada): os sprites mantêm a origem do ACT no ponto do chão; `Uninarok/RoSprite` ganha um **depth bias no espaço de clip** (`_DepthBias`, unidades de mundo em direção à câmera, padrão 0.5 u, D7): o vértice é movido em direção à câmera **somente em profundidade** (o valor do teste de profundidade), não no espaço. O sprite é portanto desenhado exatamente onde e exatamente do tamanho que seria sem o bias; o bias apenas decide se o chão esconde seus pixels inferiores. A unidade é um objeto normal na vista em perspectiva: afastar a câmera a torna menor na tela, como o mapa. Resultado: os pés não são cortados pelo chão e a unidade não flutua. As unidades ainda ordenam corretamente atrás de construções porque 0.5 u é menos que uma célula.
+- **Sombra** (FR-11): `UnitShadow` usa `CompositionTables.Shadow` (o `sprite/shadow` do cliente, D20), desenhada plana no chão (sem billboard) sob o pivot, escalada por `CompositionTables.ShadowScaleOf(jobId)` × a escala de exibição da unidade; escala 0 a desativa. Unidades ocultas não têm.
+- **Loop** (FR-14): `Tick` lê a câmera uma vez, depois para cada unidade: avança `UnitClock`; se (frame, direção mostrada, versão da aparência, direção da cabeça) difere do último tick, `UnitComposer.Compose` e escreve `ShowFrame`/transform/sortingOrder das partes alteradas. `PartPlacement[10]` pré-alocado por unidade; sem LINQ, sem closures, sem boxing no loop.
 
-### 4.7 Camera: `RoCamera`, `RoCameraSettings`, `RoCameraInput`
+### 4.7 Câmera: `RoCamera`, `RoCameraSettings`, `RoCameraInput`
 
-Satisfies FR-12.
+Satisfaz FR-12.
 
-The camera is a **Cinemachine 3** rig (owner decision, D8): a `CinemachineBrain` on the Unity camera and one `CinemachineCamera` with
-- **Lens:** perspective, vertical field of view 15° (OQ-6), near 1, far 150 (10 and 1500 world units, research lab);
-- **Position:** `CinemachineOrbitalFollow` in *Sphere* mode around the tracking target: `HorizontalAxis` = turn (wrap, unbounded in effect: range −180…180 with `Wrap = true`), `VerticalAxis` = tilt, `RadialAxis` = distance. Tilt is a real vertical **orbit**: the camera moves up and down on the sphere around the player (it rises as it looks down more), within the client's small range of 50° to 65° below the horizon (below); distance is clamped to 23–40 u;
-- **Rotation:** `CinemachineRotationComposer` with zero damping and the target at screen centre (the unit's feet stay where RO puts them);
-- **Tracking target:** a `CameraTarget` transform that `RoCamera` moves (to a point, or following a unit, FR-12).
+A câmera é um rig **Cinemachine 3** (decisão do dono, D8): um `CinemachineBrain` na câmera Unity e uma `CinemachineCamera` com
+- **Lente:** perspectiva, campo de visão vertical de 15° (OQ-6), near 1, far 150 (10 e 1500 unidades de mundo, research lab);
+- **Posição:** `CinemachineOrbitalFollow` em modo *Sphere* em torno do alvo de rastreamento: `HorizontalAxis` = giro (wrap, ilimitado na prática: faixa −180…180 com `Wrap = true`), `VerticalAxis` = inclinação, `RadialAxis` = distância. A inclinação é uma **órbita** vertical real: a câmera sobe e desce na esfera em torno do jogador (sobe conforme olha mais para baixo), dentro da pequena faixa do cliente de 50° a 65° abaixo do horizonte (abaixo); a distância é limitada a 23–40 u;
+- **Rotação:** `CinemachineRotationComposer` com amortecimento zero e o alvo no centro da tela (os pés da unidade ficam onde o RO os coloca);
+- **Alvo de rastreamento:** um transform `CameraTarget` que o `RoCamera` move (para um ponto, ou seguindo uma unidade, FR-12).
 
 ```csharp
 [CreateAssetMenu] public sealed class RoCameraSettings : ScriptableObject
 {
-    public float FieldOfView = 15f;                       // vertical, degrees (perspective, OQ-6)
-    // Limits: the client's defaults for a map with no viewpointtable row (file header, see the table below).
-    public float MinDistance = 23f, MaxDistance = 40f;        // range 230, range + scope 400 world units
-    public float MinPitch = 50f, MaxPitch = 65f;              // altitudeFrom −50, altitudeTo −65 (degrees below horizon)
-    public float DefaultDistance, DefaultPitch;               // values on entering a map: not in the header, T6.4
-    public float DefaultYaw = 0f;                             // rotation_IN for the default; rotation −360…360 = free
-    // Smoothing: Cinemachine's damping, with damp times chosen to equal roBrowser's easing (D8, below).
-    public float TurnDampTime = 0.384f, TiltDampTime = 0.384f, ZoomDampTime = 0.384f;   // roBrowser 0.012 per ms
-    public float FollowDampTime = 0.768f;                     // roBrowser position smoothing 0.006 per ms
+    public float FieldOfView = 15f;                       // vertical, graus (perspectiva, OQ-6)
+    // Limites: os padrões do cliente para um mapa sem linha em viewpointtable (cabeçalho do arquivo, veja a tabela abaixo).
+    public float MinDistance = 23f, MaxDistance = 40f;        // range 230, range + scope 400 unidades de mundo
+    public float MinPitch = 50f, MaxPitch = 65f;              // altitudeFrom −50, altitudeTo −65 (graus abaixo do horizonte)
+    public float DefaultDistance, DefaultPitch;               // valores ao entrar em um mapa: não estão no cabeçalho, T6.4
+    public float DefaultYaw = 0f;                             // rotation_IN para o padrão; rotation −360…360 = livre
+    // Suavização: o amortecimento do Cinemachine, com tempos de amortecimento escolhidos para igualar o easing do roBrowser (D8, abaixo).
+    public float TurnDampTime = 0.384f, TiltDampTime = 0.384f, ZoomDampTime = 0.384f;   // roBrowser 0.012 por ms
+    public float FollowDampTime = 0.768f;                     // suavização de posição do roBrowser 0.006 por ms
     public float TurnDegreesPerScreenWidth = 720f, PitchDegreesPerScreenHeight = 300f;
-    public float WheelStep, CtrlDragZoomPerScreenHeight;      // from T6.4 (research lab: about 25 world units = 2.5 u per wheel step)
+    public float WheelStep, CtrlDragZoomPerScreenHeight;      // de T6.4 (research lab: cerca de 25 unidades de mundo = 2.5 u por passo da roda)
     public float NearClip = 1f, FarClip = 150f;
 }
 
-public sealed class RoCamera : MonoBehaviour     // on the rig; owns the CinemachineCamera and its OrbitalFollow
+public sealed class RoCamera : MonoBehaviour     // no rig; possui a CinemachineCamera e seu OrbitalFollow
 {
     public RoCameraSettings Settings;
     public CinemachineCamera Camera; public CinemachineOrbitalFollow Orbit; public Transform CameraTarget;
-    public Vector3 Target { get; set; }           // ground point it orbits (FR-12 "follows a target point")
-    public Transform Follow;                       // optional; Target follows it each frame
-    public float Yaw { get; } public float Pitch { get; } public float Distance { get; }   // current (eased) values
+    public Vector3 Target { get; set; }           // ponto do chão em torno do qual orbita (FR-12 "segue um ponto alvo")
+    public Transform Follow;                       // opcional; Target o segue a cada frame
+    public float Yaw { get; } public float Pitch { get; } public float Distance { get; }   // valores atuais (suavizados)
     public void Turn(float degrees); public void Tilt(float degrees); public void Zoom(float units);
     public void ResetTurn(); public void ResetTilt(); public void ResetZoom();
-    public void SnapToTarget();                    // jump to Target/Follow now, no damping (map change, teleport; D13)
-    public int Sector { get; }                     // UnitFacing.CameraSector of the brain's output camera yaw
-    // Update: clamp the wanted values, damp current → wanted with Cinemachine's Damper (damp times above), write
-    // Orbit.HorizontalAxis/VerticalAxis/RadialAxis.Value, move CameraTarget (followed with Orbit's position damping).
-    // Settings are applied to the lens, the axis ranges and the damping on enable and on validate.
+    public void SnapToTarget();                    // salta para Target/Follow agora, sem amortecimento (troca de mapa, teleporte; D13)
+    public int Sector { get; }                     // UnitFacing.CameraSector do yaw da câmera de saída do brain
+    // Update: limita os valores desejados, amortece atual → desejado com o Damper do Cinemachine (tempos de amortecimento acima), escreve
+    // Orbit.HorizontalAxis/VerticalAxis/RadialAxis.Value, move CameraTarget (seguido com o amortecimento de posição do Orbit).
+    // As configurações são aplicadas à lente, às faixas dos eixos e ao amortecimento no enable e no validate.
 }
 
-public sealed class RoCameraInput : MonoBehaviour   // reads Input System, calls RoCamera; no logic of its own
+public sealed class RoCameraInput : MonoBehaviour   // lê o Input System, chama RoCamera; sem lógica própria
 ```
 
-- **Why our own input instead of `CinemachineInputAxisController`:** RO's controls depend on modifiers (shift tilts, ctrl zooms) and on double-click resets with modifiers; one small input component maps them onto the three axes, and Cinemachine does the rig and the smoothing.
-- **Controls** (OQ-1, roBrowser): right-drag → `Turn`; shift + right-drag → `Tilt`; wheel and ctrl + right-drag → `Zoom`; double right-click (two presses < 500 ms, < 10 px apart) → `ResetTurn`, with shift `ResetTilt`, with ctrl `ResetZoom`. Bound in a new action map `Camera` in `InputSystem_Actions.inputactions`.
-- **Smoothing with Cinemachine, behaving as roBrowser.** roBrowser moves each value a fraction `min(1, 0.012 × dtMs)` of the remaining distance per frame (turn, tilt, zoom; 0.006 for the followed position). That is an exponential approach with rate k = 12 per second (6 for the position). Cinemachine's `Damper.Damp(remaining, dampTime, dt)` is also an exponential approach, `remaining × (1 − e^(−4.605 × dt / dampTime))` (4.605 = −ln 0.01: the damp time is when 99 % is reached). Equal curves need 4.605 / dampTime = k, so **dampTime = 0.384 s** for turn, tilt and zoom and **0.768 s** for the followed target. `RoCamera` damps the three axis values with `Damper.Damp` and lets `OrbitalFollow`'s position damping follow the target; Cinemachine's own axis recentring stays off (resets are ours). Cinemachine's form is frame-rate independent, roBrowser's only approximately (at 60 fps the two differ by under 1 % of the step); this is the intended improvement. The installed source (T0.1, `Runtime/Core/Predictor.cs`) has `public static float Damper.Damp(float initial, float dampTime, float deltaTime)` returning `initial × (1 − e^(−4.605170186 × dt / dampTime))`, the part that takes effect, as assumed, so the damp times stand; a test compares both curves.
-- Yaw is kept unbounded internally and wrapped when written to the axis.
-- **Sector**: read from the brain's output camera rotation after Cinemachine has updated (§5), so a blend or any other Cinemachine camera later still gives the right facing.
-- **Free turn on every map** (spec §6): no per-map limits.
-- **Limits and defaults** are data (`RoCameraSettings`). The **limits** come from the client's own camera table, `data/viewpointtable.txt`: its header gives the values used on a map with no row of its own (prontera, izlude and prt_fild08 have none):
+- **Por que nossa própria entrada em vez de `CinemachineInputAxisController`:** os controles do RO dependem de modificadores (shift inclina, ctrl dá zoom) e de resets com duplo clique com modificadores; um pequeno componente de entrada os mapeia nos três eixos, e o Cinemachine cuida do rig e da suavização.
+- **Controles** (OQ-1, roBrowser): arrastar com o botão direito → `Turn`; shift + arrastar com o botão direito → `Tilt`; roda e ctrl + arrastar com o botão direito → `Zoom`; clique direito duplo (duas pressões < 500 ms, < 10 px de distância) → `ResetTurn`, com shift `ResetTilt`, com ctrl `ResetZoom`. Vinculados em um novo action map `Camera` em `InputSystem_Actions.inputactions`.
+- **Suavização com Cinemachine, comportando-se como o roBrowser.** O roBrowser move cada valor uma fração `min(1, 0.012 × dtMs)` da distância restante por frame (giro, inclinação, zoom; 0.006 para a posição seguida). Isso é uma aproximação exponencial com taxa k = 12 por segundo (6 para a posição). O `Damper.Damp(remaining, dampTime, dt)` do Cinemachine também é uma aproximação exponencial, `remaining × (1 − e^(−4.605 × dt / dampTime))` (4.605 = −ln 0.01: o tempo de amortecimento é quando 99 % é atingido). Curvas iguais exigem 4.605 / dampTime = k, portanto **dampTime = 0.384 s** para giro, inclinação e zoom e **0.768 s** para o alvo seguido. O `RoCamera` amortece os três valores de eixo com `Damper.Damp` e deixa o amortecimento de posição do `OrbitalFollow` seguir o alvo; o recentramento de eixo próprio do Cinemachine fica desligado (os resets são nossos). A forma do Cinemachine é independente da taxa de frames, a do roBrowser só aproximadamente (a 60 fps as duas diferem em menos de 1 % do passo); essa é a melhoria pretendida. O código-fonte instalado (T0.1, `Runtime/Core/Predictor.cs`) tem `public static float Damper.Damp(float initial, float dampTime, float deltaTime)` retornando `initial × (1 − e^(−4.605170186 × dt / dampTime))`, a parte que tem efeito, como suposto, então os tempos de amortecimento permanecem; um teste compara as duas curvas.
+- O yaw é mantido ilimitado internamente e envolvido (wrap) quando escrito no eixo.
+- **Setor**: lido da rotação da câmera de saída do brain depois que o Cinemachine atualizou (§5), de modo que uma mistura (blend) ou qualquer outra câmera Cinemachine posterior ainda dá a direção correta.
+- **Giro livre em todo mapa** (spec §6): sem limites por mapa.
+- **Limites e padrões** são dados (`RoCameraSettings`). Os **limites** vêm da própria tabela de câmera do cliente, `data/viewpointtable.txt`: seu cabeçalho dá os valores usados em um mapa sem linha própria (prontera, izlude e prt_fild08 não têm):
 
-  | Header value | Meaning | World units / degrees | Unity |
+  | Valor do cabeçalho | Significado | Unidades de mundo / graus | Unity |
   |---|---|---|---|
-  | range 230 | nearest distance | 230 | 23 u |
-  | scope 170 | how much farther it can zoom out | 230 + 170 = 400 | 40 u |
-  | rotationFrom −360, rotationTo 360 | turn range | free | free |
-  | altitudeFrom −50, altitudeTo −65 | tilt range (vertical orbit) | 50° to 65° below the horizon | same |
-  | −25 | absolute limit any map row may use (comment, partly unreadable) | — | not used |
+  | range 230 | distância mais próxima | 230 | 23 u |
+  | scope 170 | quanto mais longe ainda pode afastar o zoom | 230 + 170 = 400 | 40 u |
+  | rotationFrom −360, rotationTo 360 | faixa de giro | livre | livre |
+  | altitudeFrom −50, altitudeTo −65 | faixa de inclinação (órbita vertical) | 50° a 65° abaixo do horizonte | igual |
+  | −25 | limite absoluto que qualquer linha de mapa pode usar (comentário, parcialmente ilegível) | — | não usado |
 
-  Maps with a row override these (for example abbey01 −50…−70, eclage −25…−60 with a fixed turn 10°…80°); per-map rows stay out of scope (spec §6). The distance range agrees with the research lab's zoom levels (225 to 400 world units in the classic client). The **values on entering a map** (`range_IN`, `rotation_IN`, `altitude_IN` of the default) are not in the header, so default distance and default tilt are still measured side by side in T6.4 (same window size, prontera; screenshots in `docs/specs/0009-unit-display/evidence/`); until then 40 u and 50° (the most common `altitude_IN` among the table's rows is −40…−50) are used. **T6.4 (2026-11-22): the owner compared the camera with the original client and it matches**; the values and limits above stand (no screenshot pairs were saved).
+  Mapas com uma linha sobrescrevem esses valores (por exemplo abbey01 −50…−70, eclage −25…−60 com giro fixo 10°…80°); linhas por mapa continuam fora de escopo (spec §6). A faixa de distância concorda com os níveis de zoom do research lab (225 a 400 unidades de mundo no cliente clássico). Os **valores ao entrar em um mapa** (`range_IN`, `rotation_IN`, `altitude_IN` do padrão) não estão no cabeçalho, então a distância padrão e a inclinação padrão ainda são medidas lado a lado em T6.4 (mesmo tamanho de janela, prontera; capturas de tela em `docs/specs/0009-unit-display/evidence/`); até lá usam-se 40 u e 50° (o `altitude_IN` mais comum entre as linhas da tabela é −40…−50). **T6.4 (2026-11-22): o dono comparou a câmera com o cliente original e ela confere**; os valores e limites acima permanecem (nenhum par de capturas de tela foi salvo).
 
 ### 4.8 Entity Sandbox: `EntitySandbox`, `EntitySandboxStress`, `EntitySandboxPanel`
 
-Satisfies FR-13, FR-14 (measurement), FR-6/10/11/12 checks.
+Satisfaz FR-13, FR-14 (medição), verificações de FR-6/10/11/12.
 
-- Scene `Scenes/Dev/EntitySandbox.unity`: camera with `RoCamera` + `RoCameraInput`, an `EntitySandbox` object; on play it loads `Scenes/Maps/prontera.unity` additively, loads the catalog (`SpriteCatalog.LoadAsync(all unit categories)`) and `CompositionTables`, then shows the panel.
-- **Panel** (IMGUI, dev only): spawn a unit from a look (same fields as the composer, §4.9) at the clicked cell (ray against the ground mesh, then `MapData.CellCenter`); select a unit; set facing, head facing, animation, play mode, change parts live; camera target follows the selected unit; buttons for the FR-6 checks (turn camera by 22°, 23°, 90°, 180°); "doridori" (head left/right every 150 ms for 2 s) and "bangbang" (body through the 8 directions) on the selected unit, to see fast head and body turns exactly as those commands will drive them.
-- **Stress mode** (FR-13, FR-14): one button fills walkable cells around the camera target with 100 players (random looks from the reference set + random headgears/garments/weapons) and 200 monsters (reference monsters), each looping one of idle, walk, attack, hurt, dead in place and turning to a random facing every 2–6 s (seeded random, so runs are comparable). A readout shows unit count, `UnitSystem.Tick` time (Stopwatch, rolling 120-frame mean and max) and GC alloc per frame (`ProfilerRecorder` "GC Allocated In Frame").
-- Profiler markers `UnitSystem.Tick`, `UnitComposer.Compose`, `UnitLoader.Apply` (dev builds).
+- Cena `Scenes/Dev/EntitySandbox.unity`: câmera com `RoCamera` + `RoCameraInput`, um objeto `EntitySandbox`; ao dar play ela carrega `Scenes/Maps/prontera.unity` de forma aditiva, carrega o catálogo (`SpriteCatalog.LoadAsync(all unit categories)`) e `CompositionTables`, depois mostra o painel.
+- **Painel** (IMGUI, somente dev): gerar uma unidade a partir de uma aparência (mesmos campos do compositor, §4.9) na célula clicada (raio contra a malha do chão, depois `MapData.CellCenter`); selecionar uma unidade; definir direção, direção da cabeça, animação, modo de reprodução, trocar partes ao vivo; o alvo da câmera segue a unidade selecionada; botões para as verificações de FR-6 (girar a câmera em 22°, 23°, 90°, 180°); "doridori" (cabeça esquerda/direita a cada 150 ms por 2 s) e "bangbang" (corpo pelas 8 direções) na unidade selecionada, para ver giros rápidos de cabeça e corpo exatamente como esses comandos os conduzirão.
+- **Modo stress** (FR-13, FR-14): um botão preenche células caminháveis em torno do alvo da câmera com 100 jogadores (aparências aleatórias do conjunto de referência + headgears/garments/armas aleatórios) e 200 monstros (monstros de referência), cada um repetindo em loop uma de idle, walk, attack, hurt, dead no lugar e girando para uma direção aleatória a cada 2–6 s (aleatório com seed, para que as execuções sejam comparáveis). Um mostrador exibe contagem de unidades, tempo de `UnitSystem.Tick` (Stopwatch, média móvel de 120 frames e máximo) e alocação de GC por frame (`ProfilerRecorder` "GC Allocated In Frame").
+- Marcadores do Profiler `UnitSystem.Tick`, `UnitComposer.Compose`, `UnitLoader.Apply` (builds de desenvolvimento).
 
-### 4.9 Unit composer: `RoUnitComposerWindow`
+### 4.9 Compositor de unidades: `RoUnitComposerWindow`
 
-Satisfies FR-15.
+Satisfaz FR-15.
 
-- Menu `Tools/Ragnarok/Unit Composer`. Edit-mode tool; assets through `AssetDatabaseUnitAssetSource` (catalog via `RoCatalogLookupWindow.LoadInEditor`, tables via `AssetDatabase`).
-- **Inputs:** mode Unit (job id) or Player (class `PlayerJob`, sex, race shown from the class, body style, hair style and colour, cloth colour, top/mid/bottom headgear, garment, weapon, shield; each equipment by view id or item id).
-- **Playback:** animation (named list of the family), play mode, world facing (compass like `RoSpritePreviewWindow`), head facing; Play/Pause, Step (one body frame), Restart, a scrub slider over the body's frames, speed.
-- **Preview:** `UnitPreviewStage` (a `PreviewRenderUtility` scene holding one `UnitView` and a plain perspective camera at 15° placed by yaw/pitch/distance sliders with the same spherical orbit as `CinemachineOrbitalFollow`; Cinemachine's brain does not run in a preview scene, and FR-6 only needs the camera's yaw, which the preview computes the same way, `UnitFacing.CameraSector`). Driven by `UnitSystem`'s per-unit step (same code path as the game, `UnitSystem.StepOne(view, dt, cameraSector, cameraRotation)`).
-- **8-direction view:** a toggle renders the unit 8 times (same frame, each world facing) in a 4 × 2 grid.
-- **Parts list:** per part: shown/hidden toggle, resolution line from `LoadReport` (or the missing reason), action, frame number (body's) and its own frame count, body frame time in ms, order and pixel offset of the current placement.
-- **Evidence:** "Save image" writes the current view (or the 8-direction grid) as PNG to a chosen folder (default `docs/specs/0009-unit-display/evidence/`).
-- **Lookup parity:** the composer uses `UnitLoader` and `UnitComposer` unchanged; only the asset source differs (D10).
-- **Revision 2026-11-23 (FR-15, FR-18).** The inputs "weapon, shield" become **right hand** and **left hand**, each a value typed as the server sends it, by view id or item id; there is no input for the combined two-weapon type (§4.11, "Composer"). A **Hands** line above the parts list says which weapon type was chosen and from which hands. A preset bar above the inputs saves and recalls looks (§4.12). Playback, preview, grid, parts list and evidence are unchanged.
+- Menu `Tools/Ragnarok/Unit Composer`. Ferramenta em modo de edição; assets por `AssetDatabaseUnitAssetSource` (catálogo via `RoCatalogLookupWindow.LoadInEditor`, tabelas via `AssetDatabase`).
+- **Entradas:** modo Unit (job id) ou Player (classe `PlayerJob`, sexo, raça mostrada a partir da classe, estilo de corpo, estilo e cor do cabelo, cor da roupa, headgear superior/médio/inferior, garment, arma, escudo; cada equipamento por view id ou item id).
+- **Reprodução:** animação (lista nomeada da família), modo de reprodução, direção no mundo (bússola como `RoSpritePreviewWindow`), direção da cabeça; Play/Pause, Step (um frame do corpo), Restart, um slider de scrub sobre os frames do corpo, velocidade.
+- **Preview:** `UnitPreviewStage` (uma cena `PreviewRenderUtility` contendo uma `UnitView` e uma câmera em perspectiva simples a 15° posicionada por sliders de yaw/pitch/distância com a mesma órbita esférica do `CinemachineOrbitalFollow`; o brain do Cinemachine não roda em uma cena de preview, e o FR-6 só precisa do yaw da câmera, que o preview calcula do mesmo modo, `UnitFacing.CameraSector`). Conduzido pelo passo por unidade do `UnitSystem` (mesmo caminho de código do jogo, `UnitSystem.StepOne(view, dt, cameraSector, cameraRotation)`).
+- **Vista de 8 direções:** um toggle renderiza a unidade 8 vezes (mesmo frame, cada direção no mundo) em uma grade 4 × 2.
+- **Lista de partes:** por parte: toggle mostrada/oculta, linha de resolução de `LoadReport` (ou o motivo da ausência), action, número do frame (do corpo) e sua própria contagem de frames, tempo de frame do corpo em ms, ordem e offset em pixels do posicionamento atual.
+- **Evidência:** "Save image" escreve a vista atual (ou a grade de 8 direções) como PNG em uma pasta escolhida (padrão `docs/specs/0009-unit-display/evidence/`).
+- **Paridade de lookup:** o compositor usa `UnitLoader` e `UnitComposer` sem alterações; só a fonte de assets difere (D10).
+- **Revisão 2026-11-23 (FR-15, FR-18).** As entradas "arma, escudo" tornam-se **mão direita** e **mão esquerda**, cada uma um valor digitado como o servidor o envia, por view id ou item id; não há entrada para o tipo combinado de duas armas (§4.11, "Compositor"). Uma linha **Hands** acima da lista de partes diz qual tipo de arma foi escolhido e a partir de quais mãos. Uma barra de presets acima das entradas salva e recupera aparências (§4.12). Reprodução, preview, grade, lista de partes e evidência permanecem inalterados.
 
-### 4.10 Depth by height: `Uninarok/RoSprite`, `SpriteActor`, `UnitView`, `GroundItemView`
+### 4.10 Profundidade por altura: `Uninarok/RoSprite`, `SpriteActor`, `UnitView`, `GroundItemView`
 
-Satisfies FR-16 (and keeps FR-10, FR-14). Depth only, like D7: nothing moves on screen.
+Satisfaz FR-16 (e mantém FR-10, FR-14). Somente profundidade, como D7: nada se move na tela.
 
-- **Why units are cut.** The pivot takes the camera's full rotation, so a pixel at height h on the picture lies h × sin(tilt) behind its ground point. At tilt 65° a head 1.6 u up is 1.45 u back: inside the wall behind the unit.
-- **Rule (shader, per vertex).** Where `_DepthBias` is not 0 and the camera is a perspective one, the depth is the **nearer** of two:
-  1. the plain bias of D7: `positionVS.z + _DepthBias`;
-  2. the **upright plane**: where the vertex's view ray meets the vertical plane through the ground point that faces the camera. In view space, with n = the camera's forward made horizontal and G = the ground point: `s = dot(n, G) / dot(n, positionVS)`, `z = positionVS.z * s`.
+- **Por que as unidades são cortadas.** O pivot assume a rotação completa da câmera, então um pixel na altura h da imagem fica h × sin(tilt) atrás do seu ponto do chão. Com inclinação de 65° uma cabeça a 1.6 u de altura fica 1.45 u atrás: dentro da parede atrás da unidade.
+- **Regra (shader, por vértice).** Onde `_DepthBias` não é 0 e a câmera é perspectiva, a profundidade é a **mais próxima** de duas:
+  1. o bias simples de D7: `positionVS.z + _DepthBias`;
+  2. o **plano vertical**: onde o raio de visão do vértice encontra o plano vertical que passa pelo ponto do chão e que fica voltado para a câmera. No espaço de view, com n = o forward da câmera tornado horizontal e G = o ponto do chão: `s = dot(n, G) / dot(n, positionVS)`, `z = positionVS.z * s`.
 
-  The upright depth never goes past the near plane (`_ProjectionParams.y` with a small margin), or a tall unit close to the camera would be clipped. It is skipped when the ray does not meet the plane in front of the camera (`s <= 0`) and when n is too short (looking straight down); then only rule 1 applies. Rule 1 alone also serves orthographic cameras.
-- **Nearer of the two, not the sum:** where the plane is the nearer one it is exact, so the bias is not added to it. Near the feet (and below the ground point, where the plane would go away from the camera) the 0.5 u of D7 stays. A quad that crosses the change between the two is interpolated, which adds at most the bias itself.
-- **Ground point.** G is needed only up to a move along the camera's right axis, so one number per layer is enough: the height H of the layer's origin above the pivot along the camera's up axis, in world units. `G = layerOriginVS - (0, H, 0)`; the layer's origin is the translation of its own matrix.
-- **How H reaches the shader (D28).** The layer's local **z scale**, unused by flat sprites: `zScale = (H + 16) / S`, where S is the unit's display scale; the shader reads `H = length(third column of the object matrix) - 16`. The 16 keeps it positive. A renderer that was never told (z scale 1, as the shadow) reads H = -15: the plane lies far behind, rule 1 wins, it renders as today. So the shadow and other users of the shader need no change.
+  A profundidade vertical nunca passa do plano near (`_ProjectionParams.y` com uma pequena margem), senão uma unidade alta perto da câmera seria cortada. Ela é pulada quando o raio não encontra o plano à frente da câmera (`s <= 0`) e quando n é curto demais (olhando direto para baixo); então só a regra 1 se aplica. A regra 1 sozinha também atende câmeras ortográficas.
+- **A mais próxima das duas, não a soma:** onde o plano é o mais próximo ele é exato, então o bias não é somado a ele. Perto dos pés (e abaixo do ponto do chão, onde o plano se afastaria da câmera) os 0.5 u de D7 permanecem. Um quad que cruza a mudança entre os dois é interpolado, o que soma no máximo o próprio bias.
+- **Ponto do chão.** G é necessário apenas a menos de um deslocamento ao longo do eixo direito da câmera, então um número por camada basta: a altura H da origem da camada acima do pivot ao longo do eixo up da câmera, em unidades de mundo. `G = layerOriginVS - (0, H, 0)`; a origem da camada é a translação de sua própria matriz.
+- **Como H chega ao shader (D28).** A **escala z** local da camada, não usada por sprites planos: `zScale = (H + 16) / S`, onde S é a escala de exibição da unidade; o shader lê `H = length(third column of the object matrix) - 16`. O 16 o mantém positivo. Um renderer que nunca foi informado (escala z 1, como a sombra) lê H = -15: o plano fica bem atrás, a regra 1 vence, renderiza como hoje. Assim a sombra e outros usuários do shader não precisam de mudança.
 
 ```csharp
 public sealed class SpriteActor                               // Uninarok.Sprites
 {
-    /// The actor's height above its ground point (world units) and its display scale: layers write z scale from it.
-    /// Off (z scale 1) until it is called.
+    /// A altura do actor acima do seu ponto do chão (unidades de mundo) e sua escala de exibição: as camadas escrevem a escala z a partir dela.
+    /// Desligado (escala z 1) até ser chamado.
     public void SetGround(float height, float scale);
-    public const float HeightOffset = 16f;                     // the same number in RoSprite.shader
-    public static float GroundScaleZ(float height, float scale); // for a renderer without an actor (ground item still)
+    public const float HeightOffset = 16f;                     // o mesmo número em RoSprite.shader
+    public static float GroundScaleZ(float height, float scale); // para um renderer sem actor (item no chão parado)
 }
 ```
 
-- `SetGround` marks the actor dirty only when a value changed; `Apply` then writes `localScale` of the layers whose z changed (`Written` gets `ScaleZ`). No allocation, no property block, no per-frame work for a unit that does not change frame: H depends neither on the camera nor on where the unit is.
-- `UnitView.Write` calls `SetGround` with the placement's height and `parts.Scale` before `ShowFrame`. `GroundItemView` calls `SetGround(0, 1)` for an animation and sets the z scale of the still directly.
-- **Draw order** does not change: it comes from the sorting groups and orders; units do not write depth. The z scale makes a layer's culling bounds thicker (a sprite's 0.2 u of depth becomes 3.3 u along the view), so a unit leaves the view a little later; the bounds' centre, used for sorting, stays.
-- **Views not drawn from the output camera** (Scene view): the plane is computed for that camera and the billboards face another, so depth there is approximate. Not a game case.
+- `SetGround` marca o actor como sujo apenas quando um valor mudou; `Apply` então escreve `localScale` das camadas cujo z mudou (`Written` ganha `ScaleZ`). Sem alocação, sem property block, sem trabalho por frame para uma unidade que não muda de frame: H não depende nem da câmera nem de onde a unidade está.
+- `UnitView.Write` chama `SetGround` com a altura do posicionamento e `parts.Scale` antes de `ShowFrame`. `GroundItemView` chama `SetGround(0, 1)` para uma animação e define a escala z do still diretamente.
+- A **ordem de desenho** não muda: ela vem dos sorting groups e das ordens; as unidades não escrevem profundidade. A escala z torna os limites de culling de uma camada mais espessos (os 0.2 u de profundidade de um sprite viram 3.3 u ao longo da vista), então uma unidade sai da vista um pouco mais tarde; o centro dos limites, usado para ordenação, permanece.
+- **Vistas não desenhadas a partir da câmera de saída** (Scene view): o plano é calculado para essa câmera e os billboards olham para outra, então a profundidade ali é aproximada. Não é um caso do jogo.
 
-### 4.11 Both hands: `WeaponHands`, `JobFamilies`, `UnitLoader` (revision 2026-11-23)
+### 4.11 Duas mãos: `WeaponHands`, `JobFamilies`, `UnitLoader` (revisão 2026-11-23)
 
-Satisfies FR-17, FR-1 (hands), FR-15 (hands as input, combined type shown), FR-9 (a hand changed while shown). The rule is SPEC-0011 FR-15's "Hands" and is defined **only here**; combat calls it through `CatalogWeaponTypes.HandsOf` (PLAN-0011's revision), the loader directly (D31). Its normative description goes into [composition-reference.md](composition-reference.md) (new section "Hands") in the same commit as the code; SPEC-0011's combat-reference doc points to it.
+Satisfaz FR-17, FR-1 (mãos), FR-15 (mãos como entrada, tipo combinado mostrado), FR-9 (uma mão alterada enquanto mostrada). A regra é o "Hands" do FR-15 da SPEC-0011 e é definida **somente aqui**; o combate a chama por `CatalogWeaponTypes.HandsOf` (revisão do PLAN-0011), o loader diretamente (D31). Sua descrição normativa vai para [composition-reference.md](composition-reference.md) (nova seção "Hands") no mesmo commit do código; o doc de referência de combate da SPEC-0011 aponta para ela.
 
 ```csharp
 namespace Uninarok.Units
 {
-    public enum HandKind : byte { None, Weapon, Shield, Unknown }   // Unknown: an item id the catalog does not have, or of another kind
+    public enum HandKind : byte { None, Weapon, Shield, Unknown }   // Unknown: um item id que o catálogo não tem, ou de outro tipo
 
     public readonly struct Hand
     {
-        public readonly int Value;        // as the server sends it: a view id (< 500) or an item id (>= 500); 0 = empty
+        public readonly int Value;        // como o servidor o envia: um view id (< 500) ou um item id (>= 500); 0 = vazia
         public readonly HandKind Kind;
-        public readonly int ViewId;       // the value, or the item table's view id of an item; 0 when unknown
-        public readonly int WeaponType;   // base type of a weapon (CompositionTables.WeaponTypeOf, 0..30); 0 otherwise
+        public readonly int ViewId;       // o valor, ou o view id da tabela de itens para um item; 0 quando desconhecido
+        public readonly int WeaponType;   // tipo base de uma arma (CompositionTables.WeaponTypeOf, 0..30); 0 caso contrário
     }
 
-    public enum WeaponSource : byte { None, Right, Left, Both }      // where the drawn weapon comes from
+    public enum WeaponSource : byte { None, Right, Left, Both }      // de onde vem a arma desenhada
 
     public readonly struct HandsResult
     {
         public readonly Hand Right, Left;
-        public readonly int WeaponType;         // the one type for motion (combat) and sprite (display): 0..30, 25..30 combined
-        public readonly WeaponSource Weapon;    // Right, Left (left weapon as the only one), Both (combined sprite), None
-        public readonly bool DrawShield;        // the left hand is a shield
-        public readonly bool LeftNotDrawn;      // weapon / weapon without a combined sprite (not the assassin family, or no pair)
-        public string Describe();               // one line for the report and the composer (allocates: not in the frame loop)
+        public readonly int WeaponType;         // o tipo único para movimento (combate) e sprite (exibição): 0..30, 25..30 combinado
+        public readonly WeaponSource Weapon;    // Right, Left (arma esquerda como a única), Both (sprite combinado), None
+        public readonly bool DrawShield;        // a mão esquerda é um escudo
+        public readonly bool LeftNotDrawn;      // arma / arma sem sprite combinado (não é da família assassino, ou sem par)
+        public string Describe();               // uma linha para o relatório e o compositor (aloca: não no loop de frames)
     }
 
     public static class WeaponHands
     {
-        public const int FirstItemId = 500;     // the value EntityLookMapping.IsItem uses today
+        public const int FirstItemId = 500;     // o valor que EntityLookMapping.IsItem usa hoje
         public const int Katar = 16;
         public static bool IsItemId(int value);
-        public static Hand Right(int value, SpriteCatalog catalog, CompositionTables tables);   // view id → Weapon; item → its kind
-        public static Hand Left(int value, SpriteCatalog catalog, CompositionTables tables);    // view id → Shield (ambiguous: FR-17)
-        public static int CombinedType(int typeA, int typeB);                // 25..30 for the six pairs in either order, else 0
-        public static HandsResult Combine(int job, in Hand right, in Hand left);   // pure: the case table below
+        public static Hand Right(int value, SpriteCatalog catalog, CompositionTables tables);   // view id → Weapon; item → seu tipo
+        public static Hand Left(int value, SpriteCatalog catalog, CompositionTables tables);    // view id → Shield (ambíguo: FR-17)
+        public static int CombinedType(int typeA, int typeB);                // 25..30 para os seis pares em qualquer ordem, senão 0
+        public static HandsResult Combine(int job, in Hand right, in Hand left);   // puro: a tabela de casos abaixo
         public static HandsResult Of(int job, int right, int left, SpriteCatalog catalog, CompositionTables tables);
     }
 
     public static class JobFamilies
     {
-        // SPEC-0011 FR-15's assassin family: JOB_ASSASSIN 12, JOB_ASSASSIN_CROSS 4013, JOB_BABY_ASSASSIN 4035,
-        // JOB_GUILLOTINE_CROSS 4059, JOB_GUILLOTINE_CROSS_T 4065, JOB_BABY_CROSS 4101 (every id PlayerJob has; ids PLAN-0011 adds join here).
+        // A família assassino do FR-15 da SPEC-0011: JOB_ASSASSIN 12, JOB_ASSASSIN_CROSS 4013, JOB_BABY_ASSASSIN 4035,
+        // JOB_GUILLOTINE_CROSS 4059, JOB_GUILLOTINE_CROSS_T 4065, JOB_BABY_CROSS 4101 (todo id que PlayerJob tem; ids que o PLAN-0011 adicionar entram aqui).
         public static bool IsAssassinFamily(int job);
     }
 }
 ```
 
-- **Classification** (`Right`, `Left`): 0 → `None`. A value below 500 is a view id: on the right a `Weapon` of type `tables.WeaponTypeOf(value)`, on the left a `Shield` (a small left value is ambiguous and counts as a shield, FR-17). A value of 500 or more is an item id: `catalog.TryGetItemView(item, out kind, out view)` gives `Weapon` (type `WeaponTypeOf(view)`) or `Shield`; any other kind, or an item not in the table, gives `Unknown`. A `Shield` on the right is `Unknown` (a shield only goes in the left hand). No catalog or no tables (not loaded yet): items are `Unknown`, types 0. No allocation; O(log n) lookups (D5).
-- **Cases** (`Combine`; `job` is the look's job id, not its sprite base job):
+- **Classificação** (`Right`, `Left`): 0 → `None`. Um valor abaixo de 500 é um view id: na direita uma `Weapon` do tipo `tables.WeaponTypeOf(value)`, na esquerda um `Shield` (um valor esquerdo pequeno é ambíguo e conta como escudo, FR-17). Um valor de 500 ou mais é um item id: `catalog.TryGetItemView(item, out kind, out view)` dá `Weapon` (tipo `WeaponTypeOf(view)`) ou `Shield`; qualquer outro tipo, ou um item que não está na tabela, dá `Unknown`. Um `Shield` na direita é `Unknown` (um escudo só vai na mão esquerda). Sem catálogo ou sem tabelas (ainda não carregados): itens são `Unknown`, tipos 0. Sem alocação; buscas O(log n) (D5).
+- **Casos** (`Combine`; `job` é o job id da aparência, não seu job base de sprite):
 
-  | Right | Left | `WeaponType` | `Weapon` | Shield drawn |
+  | Direita | Esquerda | `WeaponType` | `Weapon` | Escudo desenhado |
   |---|---|---|---|---|
-  | weapon | none | right type | Right | no |
-  | none | weapon | left type | Left | no |
-  | weapon | weapon, assassin family, `CombinedType ≠ 0` | 25..30 | Both | no |
-  | weapon | weapon, any other job, or no combined pair | right type | Right (`LeftNotDrawn`) | no |
-  | weapon | shield | right type | Right | yes |
-  | katar (type 16) | anything | 16 | Right (the katar sprite alone) | no |
-  | none | shield | 0 | None | yes |
-  | none / unknown | none / unknown | 0 | None | no |
+  | arma | nenhuma | tipo direito | Right | não |
+  | nenhuma | arma | tipo esquerdo | Left | não |
+  | arma | arma, família assassino, `CombinedType ≠ 0` | 25..30 | Both | não |
+  | arma | arma, qualquer outro job, ou sem par combinado | tipo direito | Right (`LeftNotDrawn`) | não |
+  | arma | escudo | tipo direito | Right | sim |
+  | katar (tipo 16) | qualquer coisa | 16 | Right (o sprite do katar sozinho) | não |
+  | nenhuma | escudo | 0 | None | sim |
+  | nenhuma / desconhecida | nenhuma / desconhecida | 0 | None | não |
 
-  An `Unknown` hand counts as empty for the type and is reported missing by the loader (FR-1). Pairs: short sword (1) + short sword 25, sword (2) + sword 26, axe (6) + axe 27, short sword + sword 28, short sword + axe 29, sword + axe 30, either order.
-- **Loader** (`UnitLoader.Player()`): `var hands = WeaponHands.Of(look.JobId, look.RightValue, look.LeftValue, catalog, tables)`; `UnitLook.RightValue => WeaponItem > 0 ? WeaponItem : Weapon`, `LeftValue => ShieldItem > 0 ? ShieldItem : Shield` (an item id, when given, tells the kind). Then:
-  - `Right`: the weapon part exactly as today (`Equipment(Weapon, EquipmentKind.Weapon, look.Weapon, look.WeaponItem)`), with its trail.
-  - `Left`: the weapon part from the left value, resolved as a right-hand weapon would be (`Equipment(Weapon, EquipmentKind.Weapon, hands.Left.ViewId, look.ShieldItem)`): the single-weapon sprite of that weapon (D33), with its trail.
-  - `Both`: `TryFindEquipment(EquipmentKind.Weapon, hands.WeaponType, 0)`, the combined entry (`_단검_단검`, …), resolved for the job and sex as any weapon (base job fallback included), with its trail.
-  - `DrawShield`: the shield part exactly as today. Otherwise the shield slot stays empty.
-  - The weapon line of `LoadReport` names the hands and the type, for example "right item 1201 (short sword) + left item 1201 (short sword) → type 25, short sword + short sword (assassin family): `어세신_남_단검_단검`"; `LeftNotDrawn` adds "left weapon not drawn: Swordman has no two-weapon sprite". These are found lines, not warnings. An `Unknown` hand is a missing line with its reason ("left item 2220 is a Headgear", "right item 9999999 is not in the catalog"), one `LogWarning` in play mode as every missing part (FR-1).
-  - `LoadReport.Hands` (`HandsResult`, new property) carries the result for the composer.
-- **Live change** (FR-9): either hand is a look field, so `UnitView.SetLook` reloads and keeps the frame, as for any part. Nothing new.
-- **Combat**: `CatalogWeaponTypes` gains `public HandsResult HandsOf(int job, int right, int left) => WeaponHands.Of(job, right, left, _source.Catalog, _source.Tables)`; its `TypeOf(weapon)` becomes `WeaponHands.Right(weapon, …).WeaponType` with its one trace line per unknown value kept (same results: `CatalogWeaponTypesTests` stay green). Choosing the motion from `HandsOf(...).WeaponType`, and removing the pairing of `AttackMotions.NumberOf(..., secondHand)`, is PLAN-0011's revision (R13).
-- **EntityLookMapping** (PLAN-0010 code): `IsItem` becomes `WeaponHands.IsItemId`; the split of each hand into view id or item id is unchanged.
-- **Composer** (FR-15): the fields `_weapon`, `_shield` become `_right`, `_left` (`[FormerlySerializedAs]`, D35). A hand typed by item id sets only `WeaponItem`/`ShieldItem`, by view id only `Weapon`/`Shield`: what the game gets from the server for that value. The item table's view id is no longer substituted for the hands (`ViewOf` stays for headgears and garment): the client's table can give an item a view id that Hercules does not send (D35). The **Hands** line shows `report.Hands.Describe()`. Defaults stay (right item 1101, left item 2101).
-- **Error handling**: none new. No exception escapes; an unclassifiable hand is a missing part; no `LogError`.
+  Uma mão `Unknown` conta como vazia para o tipo e é reportada como ausente pelo loader (FR-1). Pares: short sword (1) + short sword 25, sword (2) + sword 26, axe (6) + axe 27, short sword + sword 28, short sword + axe 29, sword + axe 30, em qualquer ordem.
+- **Loader** (`UnitLoader.Player()`): `var hands = WeaponHands.Of(look.JobId, look.RightValue, look.LeftValue, catalog, tables)`; `UnitLook.RightValue => WeaponItem > 0 ? WeaponItem : Weapon`, `LeftValue => ShieldItem > 0 ? ShieldItem : Shield` (um item id, quando dado, diz o tipo). Então:
+  - `Right`: a parte da arma exatamente como hoje (`Equipment(Weapon, EquipmentKind.Weapon, look.Weapon, look.WeaponItem)`), com seu rastro.
+  - `Left`: a parte da arma a partir do valor esquerdo, resolvida como uma arma da mão direita seria (`Equipment(Weapon, EquipmentKind.Weapon, hands.Left.ViewId, look.ShieldItem)`): o sprite de arma única dessa arma (D33), com seu rastro.
+  - `Both`: `TryFindEquipment(EquipmentKind.Weapon, hands.WeaponType, 0)`, a entrada combinada (`_단검_단검`, …), resolvida para o job e o sexo como qualquer arma (inclusive o fallback de job base), com seu rastro.
+  - `DrawShield`: a parte do escudo exatamente como hoje. Caso contrário o slot do escudo fica vazio.
+  - A linha de arma do `LoadReport` nomeia as mãos e o tipo, por exemplo "right item 1201 (short sword) + left item 1201 (short sword) → type 25, short sword + short sword (assassin family): `어세신_남_단검_단검`"; `LeftNotDrawn` acrescenta "left weapon not drawn: Swordman has no two-weapon sprite". Essas são linhas de encontrado, não warnings. Uma mão `Unknown` é uma linha de ausente com seu motivo ("left item 2220 is a Headgear", "right item 9999999 is not in the catalog"), um `LogWarning` em modo play como toda parte ausente (FR-1).
+  - `LoadReport.Hands` (`HandsResult`, nova propriedade) carrega o resultado para o compositor.
+- **Mudança ao vivo** (FR-9): cada mão é um campo da aparência, então `UnitView.SetLook` recarrega e mantém o frame, como para qualquer parte. Nada novo.
+- **Combate**: `CatalogWeaponTypes` ganha `public HandsResult HandsOf(int job, int right, int left) => WeaponHands.Of(job, right, left, _source.Catalog, _source.Tables)`; seu `TypeOf(weapon)` passa a ser `WeaponHands.Right(weapon, …).WeaponType`, mantendo sua linha de trace por tipo de valor desconhecido (mesmos resultados: `CatalogWeaponTypesTests` continuam verdes). Escolher o movimento a partir de `HandsOf(...).WeaponType`, e remover o pareamento de `AttackMotions.NumberOf(..., secondHand)`, é a revisão do PLAN-0011 (R13).
+- **EntityLookMapping** (código do PLAN-0010): `IsItem` passa a ser `WeaponHands.IsItemId`; a divisão de cada mão em view id ou item id permanece.
+- **Compositor** (FR-15): os campos `_weapon`, `_shield` passam a `_right`, `_left` (`[FormerlySerializedAs]`, D35). Uma mão digitada por item id define apenas `WeaponItem`/`ShieldItem`, por view id apenas `Weapon`/`Shield`: o que o jogo recebe do servidor para esse valor. O view id da tabela de itens não é mais substituído para as mãos (`ViewOf` permanece para headgears e garment): a tabela do cliente pode dar a um item um view id que o Hercules não envia (D35). A linha **Hands** mostra `report.Hands.Describe()`. Os padrões permanecem (direita item 1101, esquerda item 2101).
+- **Tratamento de erros**: nenhum novo. Nenhuma exceção escapa; uma mão não classificável é uma parte ausente; sem `LogError`.
 
-### 4.12 Composer presets: `UnitComposerPreset`, `UnitComposerPresetStore` (revision 2026-11-23)
+### 4.12 Presets do compositor: `UnitComposerPreset`, `UnitComposerPresetStore` (revisão 2026-11-23)
 
-Satisfies FR-18 (and FR-15's pointer). Editor only: `Uninarok.Units.Editor` (editor-platform assembly) and one JSON file in an `Editor` folder; no runtime code, no new library (`JsonUtility`, `System.IO`).
+Satisfaz FR-18 (e o ponteiro do FR-15). Somente editor: `Uninarok.Units.Editor` (assembly de plataforma editor) e um arquivo JSON em uma pasta `Editor`; sem código de runtime, sem biblioteca nova (`JsonUtility`, `System.IO`).
 
 ```csharp
 namespace Uninarok.Units.Editor
 {
-    [Serializable] public struct PresetHand { public bool ByItem; public int Id; }   // the composer's Equipment (view id or item id)
+    [Serializable] public struct PresetHand { public bool ByItem; public int Id; }   // o Equipment do compositor (view id ou item id)
 
     [Serializable] public sealed class UnitComposerPreset
     {
         public string Name;
-        public UnitKind Kind; public int UnitJob;                 // Unit mode
-        public int Class; public AccountSex Sex;                  // Player mode; Class is a PlayerJob value (the race follows from it; the window does not edit it)
-        public int BodyStyle, HairStyle, HairColour, ClothColour; // BodyStyle = the variant
-        public PresetHand Top, Mid, Low, Garment, Right, Left;   // as typed (FR-17)
-        public string Animation;                                  // PcAnimation / MonsterAnimation name: robust to enum reordering
+        public UnitKind Kind; public int UnitJob;                 // modo Unit
+        public int Class; public AccountSex Sex;                  // modo Player; Class é um valor de PlayerJob (a raça decorre dela; a janela não a edita)
+        public int BodyStyle, HairStyle, HairColour, ClothColour; // BodyStyle = a variante
+        public PresetHand Top, Mid, Low, Garment, Right, Left;   // como digitado (FR-17)
+        public string Animation;                                  // nome de PcAnimation / MonsterAnimation: robusto a reordenação do enum
         public PlayMode Mode; public UninarokDirection Facing;
-        // Not held (FR-18): preview camera turn, tilt, distance; frame; play/pause; head facing; speed; view toggles.
+        // Não guardados (FR-18): giro, inclinação e distância da câmera de preview; frame; play/pause; direção da cabeça; velocidade; toggles de vista.
     }
 
     public sealed class UnitComposerPresetStore
     {
-        public UnitComposerPresetStore(string userFile, string starterFile);   // paths injectable for tests
-        public static UnitComposerPresetStore ForProject();   // UserSettings/Uninarok/UnitComposerPresets.json + the starter file
-        public IReadOnlyList<(UnitComposerPreset Preset, bool Starter)> All { get; }   // starters first, then users by name
-        public string Problem { get; }                        // user file unreadable: shown in the window, else null
+        public UnitComposerPresetStore(string userFile, string starterFile);   // paths injetáveis para testes
+        public static UnitComposerPresetStore ForProject();   // UserSettings/Uninarok/UnitComposerPresets.json + o arquivo inicial
+        public IReadOnlyList<(UnitComposerPreset Preset, bool Starter)> All { get; }   // iniciais primeiro, depois os do usuário por nome
+        public string Problem { get; }                        // arquivo do usuário ilegível: mostrado na janela, senão null
         public bool IsStarter(string name);
-        public bool IsTaken(string name);                     // trimmed, case-insensitive, across both kinds
-        public SaveResult Save(UnitComposerPreset preset, bool overwrite);   // Saved, NeedsConfirm (user name taken),
-                                                                             // Refused (starter name, empty name)
-        public bool Rename(string from, string to);           // users only; refused if `to` is taken
-        public bool Delete(string name);                      // users only
-        public void Reload();                                 // reads both files again (OnEnable, after a domain reload)
+        public bool IsTaken(string name);                     // sem espaços nas pontas, sem diferenciar maiúsculas, nos dois tipos
+        public SaveResult Save(UnitComposerPreset preset, bool overwrite);   // Saved, NeedsConfirm (nome de usuário já usado),
+                                                                             // Refused (nome de inicial, nome vazio)
+        public bool Rename(string from, string to);           // somente de usuário; recusado se `to` já existe
+        public bool Delete(string name);                      // somente de usuário
+        public void Reload();                                 // lê os dois arquivos de novo (OnEnable, após um domain reload)
     }
 }
 ```
 
-- **Storage** (D37, D38): user presets in `Uninarok-client/UserSettings/Uninarok/UnitComposerPresets.json` (Unity's per-user project folder; ignored by `.gitignore`, so saving leaves nothing to commit and another checkout has its own). Starter presets in `Assets/Scripts/Units/Editor/Presets/UnitComposerStarterPresets.json`, committed, same format (`{ "Version": 1, "Presets": [ … ] }`). The store never writes the starter file.
-- **Starters** (four, FR-18): "Swordsman, dagger" (swordsman male, right item 1201 Knife), "Swordsman, spear" (right item 1401 Javelin), "Novice, rod" (novice male, right item 1601 Rod), "Assassin, two knives" (assassin male, right item 1201, left item 1201). Hair style 2, colour 3, no headgear or garment, `Idle`, `Loop`, South. Checked against `db/re/item_db.conf` on 2026-11-23: Knife 1201 is usable by Novice, Swordsman, Magician, Thief and Assassin; Javelin 1401 only by Swordsman (so not Novice or Acolyte); Rod 1601 by Novice, Magician and Acolyte. Each starter's class can use its item. The composer does not check this for typed looks (display only). The assassin one gives `WeaponSource.Both` (FR-17).
-- **Write**: the whole user file each time, through a temporary file and a replace, so an interrupted save leaves the old file. The folder is created when missing.
-- **Read errors**: a user file that cannot be read or parsed gives one `LogWarning`, `Problem` is set, the user list is empty, and the file is left untouched; the next save first moves it aside to `UnitComposerPresets.unreadable.json`, so nothing is lost silently. A missing starter file gives one warning and no starters.
-- **Window** (`RoUnitComposerWindow`): a preset bar above the look inputs: a popup listing every preset, starters marked "(starter)"; a name field; **Save as new**, **Save** (over the selected user preset), **Rename**, **Delete**. Save, Rename and Delete are not offered (disabled) for a starter. Saving under an existing user name asks first (`EditorUtility.DisplayDialog`); a starter's name is refused with a message. Delete asks first. `[SerializeField] string _preset` keeps the selection over a domain reload; `OnEnable` calls `Reload()`.
-- **Picking a preset**: copies its look fields, animation, play mode and facing into the window, then `ApplyLook()` and `PlayAnimation()`. The camera sliders, head facing, speed, toggles and play/pause are not touched; the frame restarts at 0 (owner, 2026-11-23: the preset does not keep the previous frame).
-- **Missing ids** (FR-18): the look is loaded as any typed look (the editor asset source is synchronous), so every part that resolves shows and the parts list marks the rest missing (FR-15). Problems of the preset itself also count: a class that is not a `PlayerJob` value, an animation name that does not exist (→ `Idle`), a facing or play mode out of range (→ South, `Loop`). If there is any problem, **one** `LogWarning` for the preset lists them ("[Unit Composer] preset 'X': 2 problems: HeadTop view id 65000 is not in the catalog; …"). Never `LogError`, never a refusal. (Edit-mode loads log no per-part warnings: `UnitView.OnLoaded` logs only in play mode.)
-## 5. Threading and lifecycle
+- **Armazenamento** (D37, D38): presets do usuário em `Uninarok-client/UserSettings/Uninarok/UnitComposerPresets.json` (a pasta de projeto por usuário do Unity; ignorada pelo `.gitignore`, então salvar não deixa nada para commitar e outro checkout tem o seu próprio). Presets iniciais em `Assets/Scripts/Units/Editor/Presets/UnitComposerStarterPresets.json`, commitado, mesmo formato (`{ "Version": 1, "Presets": [ … ] }`). O store nunca escreve o arquivo inicial.
+- **Iniciais** (quatro, FR-18): "Swordsman, dagger" (swordsman masculino, direita item 1201 Knife), "Swordsman, spear" (direita item 1401 Javelin), "Novice, rod" (novice masculino, direita item 1601 Rod), "Assassin, two knives" (assassin masculino, direita item 1201, esquerda item 1201). Estilo de cabelo 2, cor 3, sem headgear nem garment, `Idle`, `Loop`, South. Verificado contra `db/re/item_db.conf` em 2026-11-23: Knife 1201 é usável por Novice, Swordsman, Magician, Thief e Assassin; Javelin 1401 somente por Swordsman (portanto não Novice nem Acolyte); Rod 1601 por Novice, Magician e Acolyte. A classe de cada inicial pode usar seu item. O compositor não verifica isso para aparências digitadas (somente exibição). O do assassino dá `WeaponSource.Both` (FR-17).
+- **Escrita**: o arquivo de usuário inteiro a cada vez, por um arquivo temporário e uma substituição, de modo que um salvamento interrompido deixa o arquivo antigo. A pasta é criada quando ausente.
+- **Erros de leitura**: um arquivo de usuário que não pode ser lido ou interpretado gera um `LogWarning`, `Problem` é definido, a lista de usuário fica vazia e o arquivo é deixado intocado; o próximo salvamento primeiro o move para `UnitComposerPresets.unreadable.json`, para que nada se perca em silêncio. Um arquivo inicial ausente gera um warning e nenhum inicial.
+- **Janela** (`RoUnitComposerWindow`): uma barra de presets acima das entradas de aparência: um popup listando todo preset, iniciais marcados "(starter)"; um campo de nome; **Save as new**, **Save** (sobre o preset de usuário selecionado), **Rename**, **Delete**. Save, Rename e Delete não são oferecidos (desabilitados) para um inicial. Salvar sob um nome de usuário existente pergunta antes (`EditorUtility.DisplayDialog`); o nome de um inicial é recusado com uma mensagem. Delete pergunta antes. `[SerializeField] string _preset` mantém a seleção através de um domain reload; `OnEnable` chama `Reload()`.
+- **Escolher um preset**: copia seus campos de aparência, animação, modo de reprodução e direção para a janela, depois `ApplyLook()` e `PlayAnimation()`. Os sliders de câmera, direção da cabeça, velocidade, toggles e play/pause não são tocados; o frame reinicia em 0 (dono, 2026-11-23: o preset não mantém o frame anterior).
+- **Ids ausentes** (FR-18): a aparência é carregada como qualquer aparência digitada (a fonte de assets do editor é síncrona), então toda parte que resolve é mostrada e a lista de partes marca o resto como ausente (FR-15). Problemas do próprio preset também contam: uma classe que não é um valor de `PlayerJob`, um nome de animação que não existe (→ `Idle`), uma direção ou modo de reprodução fora da faixa (→ South, `Loop`). Se houver qualquer problema, **um** `LogWarning` para o preset os lista ("[Unit Composer] preset 'X': 2 problems: HeadTop view id 65000 is not in the catalog; …"). Nunca `LogError`, nunca uma recusa. (Cargas em modo de edição não registram warnings por parte: `UnitView.OnLoaded` registra só em modo play.)
+## 5. Threading e ciclo de vida
 
-- Everything runs on the main thread (Unity API rule). Addressables completions arrive on the main thread.
-- **Execution order:** `RoCamera.Update` (writes axes and target) → `CinemachineBrain` (LateUpdate, positions the Unity camera) → `UnitSystemDriver.LateUpdate` → `SpriteSystemDriver.LateUpdate` (1000, now only non-driven actors). The driver's order is set after the brain's (T0.1: `CinemachineBrain` has execution order 100 in its script meta and updates in `LateUpdate`; its default `UpdateMethod` is `SmartUpdate`, so the rig sets `LateUpdate` for both update methods); a test asserts that the sector `UnitSystem` reads in a frame is the one the camera renders in that frame.
-- **Loading:** `UnitView.SetLook` starts a load; until it completes the unit keeps its previous parts (or shows nothing if new). A unit destroyed mid-load releases what arrived (`UnitLoader` checks a version number).
-- **Statics:** `UnitSystem` uses `[AutoStaticsCleanup]` (UAL0010 rule) and rebuilds from enabled views; `AddressablesUnitAssetSource` is an instance owned by the scene's bootstrap (sandbox now, the world spec later), not static.
-- **Editor:** the composer's preview objects live in the preview scene and are destroyed on window close; the asset source releases everything it counted.
-- **Revision 2026-11-23:** `WeaponHands` runs inside `UnitLoader.Load` on the main thread, once per load, never per frame (FR-14 unchanged). The preset store does small synchronous file I/O on the editor's main thread, only on a user action or in `OnEnable` (which also runs after a domain reload).
+- Tudo roda na thread principal (regra da API do Unity). As conclusões do Addressables chegam na thread principal.
+- **Ordem de execução:** `RoCamera.Update` (escreve eixos e alvo) → `CinemachineBrain` (LateUpdate, posiciona a câmera Unity) → `UnitSystemDriver.LateUpdate` → `SpriteSystemDriver.LateUpdate` (1000, agora somente actors não conduzidos). A ordem do driver é definida depois da do brain (T0.1: `CinemachineBrain` tem ordem de execução 100 no meta do seu script e atualiza em `LateUpdate`; seu `UpdateMethod` padrão é `SmartUpdate`, então o rig define `LateUpdate` para ambos os métodos de atualização); um teste afirma que o setor que `UnitSystem` lê em um frame é o que a câmera renderiza naquele frame.
+- **Carregamento:** `UnitView.SetLook` inicia uma carga; até ela completar a unidade mantém suas partes anteriores (ou não mostra nada se for nova). Uma unidade destruída no meio da carga libera o que chegou (`UnitLoader` verifica um número de versão).
+- **Estáticos:** `UnitSystem` usa `[AutoStaticsCleanup]` (regra UAL0010) e se reconstrói a partir das views habilitadas; `AddressablesUnitAssetSource` é uma instância pertencente ao bootstrap da cena (sandbox agora, a spec de mundo depois), não estática.
+- **Editor:** os objetos de preview do compositor vivem na cena de preview e são destruídos ao fechar a janela; a fonte de assets libera tudo o que contou.
+- **Revisão 2026-11-23:** `WeaponHands` roda dentro de `UnitLoader.Load` na thread principal, uma vez por carga, nunca por frame (FR-14 inalterado). O store de presets faz pequenas E/S de arquivo síncronas na thread principal do editor, somente em uma ação do usuário ou em `OnEnable` (que também roda após um domain reload).
 
-## 6. Test plan
+## 6. Plano de testes
 
 EditMode (`Tests/EditMode/Units`, `CameraRig`, `RoImport/Catalog/Composition`):
 
-| Test | FR |
+| Teste | FR |
 |---|---|
 | `UnitFacing_CameraSector_Borders` (0, 22, 22.5, 23, 90, 180, −45, 720) | FR-6 |
 | `UnitFacing_Shown_SouthFrontAtDefault_BackAt180_SideAt90` | FR-6 |
 | `UnitClock_BodyDrivesFrame_TrailOf150msFollows100msBody`, `_NoDriftAfter10MinutesSimulated`, `_OnceHoldStops`, `_OnceEndReportsOnce` | FR-5, FR-7 |
 | `UnitClock_IdleAndSit_FrameIsHeadFacing`, `_HeadFacingIgnoredWhileWalking_ShowsAgainOnIdle`, `UnitView_HeadAndBodyTurnEveryFrame_Doridori` | FR-6, FR-8 |
-| `UnitComposer_DefaultOrder_PerDirection`, `_RobeTopLayerAboveBody`, `_LayerSwapOnlyListedFrames`, `_HeadgearPriority_PerDirection_IgnoreRiding`, `_HeadAttachesToBodyAnchor`, `_ItemOffset_DoramVariant`, `_EmptyTables_StillSane` (synthetic tables) | FR-3, FR-4 |
+| `UnitComposer_DefaultOrder_PerDirection`, `_RobeTopLayerAboveBody`, `_LayerSwapOnlyListedFrames`, `_HeadgearPriority_PerDirection_IgnoreRiding`, `_HeadAttachesToBodyAnchor`, `_ItemOffset_DoramVariant`, `_EmptyTables_StillSane` (tabelas sintéticas) | FR-3, FR-4 |
 | `CompositionTables_ShadowScaleOf_Default1_Zero_Baby075` | FR-11 |
-| `RoCompositionTablesBuilder_*` on small text fixtures copied from the decompiled tables (each table shape, a missing file → warning) | FR-3, FR-4, FR-11 |
+| `RoCompositionTablesBuilder_*` em pequenas fixtures de texto copiadas das tabelas decompiladas (cada forma de tabela, um arquivo ausente → warning) | FR-3, FR-4, FR-11 |
 | `RoLuaReader_Calls_CapturedWithArguments` (D4) | FR-4 |
-| `UnitLoader_ResolvesReferenceSet` (real catalog in the editor: swordsman full set, knight peco, summoner, poring, a 64-action monster, NPC), `_MissingHeadgear_ReportsReason`, `_PlayerJobOnNpc_ShowsAsPlayer`, `_HiddenJob_ShowsNothing` | FR-1, FR-2 |
+| `UnitLoader_ResolvesReferenceSet` (catálogo real no editor: conjunto completo de swordsman, knight peco, summoner, poring, um monstro de 64 actions, NPC), `_MissingHeadgear_ReportsReason`, `_PlayerJobOnNpc_ShowsAsPlayer`, `_HiddenJob_ShowsNothing` | FR-1, FR-2 |
 | `UnitView_SetLook_KeepsFrameAndPosition` | FR-9 |
-| `RoCamera_Clamps_Eases_Resets`, `RoCamera_DoubleClickVariants` (input simulated through the `RoCamera` API and an Input System test fixture) | FR-12 |
-| `RoCamera_DampingMatchesRoBrowser_At30_60_144Fps` (Cinemachine `Damper` vs `min(1, 0.012 × dtMs)`, within 2 % over 1 s) | FR-12 |
+| `RoCamera_Clamps_Eases_Resets`, `RoCamera_DoubleClickVariants` (entrada simulada pela API do `RoCamera` e uma fixture de teste do Input System) | FR-12 |
+| `RoCamera_DampingMatchesRoBrowser_At30_60_144Fps` (`Damper` do Cinemachine vs `min(1, 0.012 × dtMs)`, dentro de 2 % ao longo de 1 s) | FR-12 |
 | `RoCamera_TiltOrbitsVertically_CameraHeightGrowsWithTilt_WithinLimits` | FR-12 |
 | `SpriteActor_Driven_NotAdvancedBySystem_WritesOnlyOnChange` | FR-5, FR-14 |
 | `SpriteActor_SetGround_WritesTheHeightInZScale`, `_SameValue_WritesNothing`, `_Off_KeepsZScale1`, `UnitView_LayerHeights_AreFromThePivot_AtTheDisplayScale` | FR-16, FR-14 |
 
 PlayMode (`Tests/PlayMode/Units`):
 
-| Test | FR |
+| Teste | FR |
 |---|---|
 | `EntitySandbox_Loads_SpawnsReferenceSet_OnProntera` | FR-13 |
-| `UnitSystem_ZeroGcAllocPerFrame_300Units` (ProfilerRecorder over 300 frames after warm-up) | FR-14 |
-| `UnitSystem_AllPartsSwitchSectorSameFrame` (slow camera turn, part directions compared every frame) | FR-6 |
-| `UnitView_FeetOnGround_SlopeOfPrtFild08_MinMaxTilt` (screen-space foot vs ground point, depth test passes) | FR-10 |
-| `UnitDepth_BackToAWall_IsWhole_4Turns_MinMaxTilt` (prontera, and iz_int when imported: a swordsman on cells where a wall cut it before), `_BehindABox_IsHiddenAsAnUprightPlane`, `_TwoUnits_SameOrderAsBefore`, `_TallUnitNearTheCamera_IsNotClipped`, `_Shadow_IsUnchanged`, `_GroundItemAtAWall_IsWhole` (World PlayMode) | FR-16 |
+| `UnitSystem_ZeroGcAllocPerFrame_300Units` (ProfilerRecorder ao longo de 300 frames após o aquecimento) | FR-14 |
+| `UnitSystem_AllPartsSwitchSectorSameFrame` (giro lento da câmera, direções das partes comparadas a cada frame) | FR-6 |
+| `UnitView_FeetOnGround_SlopeOfPrtFild08_MinMaxTilt` (pé no espaço de tela vs ponto do chão, o teste de profundidade passa) | FR-10 |
+| `UnitDepth_BackToAWall_IsWhole_4Turns_MinMaxTilt` (prontera, e iz_int quando importado: um swordsman em células onde uma parede o cortava antes), `_BehindABox_IsHiddenAsAnUprightPlane`, `_TwoUnits_SameOrderAsBefore`, `_TallUnitNearTheCamera_IsNotClipped`, `_Shadow_IsUnchanged`, `_GroundItemAtAWall_IsWhole` (World PlayMode) | FR-16 |
 
-Manual (evidence in `evidence/`, linked from tasks): reference set vs reference viewer in the composer (8 directions, 4 camera turns); camera side by side with the original client (T6.4); stress mode timing on the owner's PC (FR-14 numbers).
+Manual (evidência em `evidence/`, referenciada em tasks): conjunto de referência vs visualizador de referência no compositor (8 direções, 4 giros de câmera); câmera lado a lado com o cliente original (T6.4); tempo do modo stress no PC do dono (números do FR-14).
 
-**Revision 2026-11-23** (EditMode; "catalog" = needs the imported catalog and composition tables, as `UnitLoader_ResolvesReferenceSet`; the rest use synthetic data). Test-first: `WeaponHands_*` and `UnitComposerPresetStore_*` are written before their code; the loader and composer tests follow their implementation.
+**Revisão 2026-11-23** (EditMode; "catalog" = precisa do catálogo importado e das tabelas de composição, como `UnitLoader_ResolvesReferenceSet`; os demais usam dados sintéticos). Test-first: `WeaponHands_*` e `UnitComposerPresetStore_*` são escritos antes do seu código; os testes do loader e do compositor seguem sua implementação.
 
-| Test | FR | Data |
+| Teste | FR | Dados |
 |---|---|---|
-| `WeaponHands_Combine_EveryCase` (table: weapon/none, none/weapon, assassin weapon/weapon for the six pairs in both orders, swordsman weapon/weapon, weapon/shield, katar alone and with a left value, none/shield, none/none, unknown hands) | FR-17 | synthetic |
+| `WeaponHands_Combine_EveryCase` (tabela: arma/nenhuma, nenhuma/arma, arma/arma de assassino para os seis pares em ambas as ordens, arma/arma de swordsman, arma/escudo, katar sozinho e com um valor esquerdo, nenhuma/escudo, nenhuma/nenhuma, mãos desconhecidas) | FR-17 | synthetic |
 | `WeaponHands_CombinedType_SixPairsEitherOrder_ElseZero`, `JobFamilies_IsAssassinFamily_EveryIdAndNotRogue` | FR-17 | synthetic |
-| `WeaponHands_Classify_LeftByItemKind` (left 1201 → weapon, 2101 → shield, 1 → shield, 2220 → unknown, 9999999 → unknown; right 2101 → unknown) | FR-17 | catalog |
+| `WeaponHands_Classify_LeftByItemKind` (esquerda 1201 → arma, 2101 → escudo, 1 → escudo, 2220 → desconhecido, 9999999 → desconhecido; direita 2101 → desconhecido) | FR-17 | catalog |
 | `UnitLoaderHands_AssassinTwoKnives_CombinedSprite`, `_KnifeLeftOnly_DrawnAsTheWeapon`, `_KnifeAndShield_Both`, `_Katar_Alone`, `_ShieldOnly`, `_SmallLeftValue_IsAShield`, `_SwordsmanTwoWeapons_RightOnly_NotMissing`, `_ReportNamesTypeAndHands`, `_UnknownLeftItem_MissingWithReason`, `_ChangeLeftHandWhileShown_KeepsFrame` | FR-17, FR-1, FR-9 | catalog |
-| `CatalogWeaponTypes_HandsOf_IsWeaponHandsOf_EveryCase` (World tests: the combat adapter returns the display rule's type for every case above) | FR-17 | catalog |
-| `UnitComposerPresetStore_SaveReload_AllFields_NoCameraFrameOrPlayState`, `_StartersListed_AndReadOnly`, `_NamesUniqueAcrossKinds_CaseInsensitive`, `_SaveOverUserName_NeedsConfirm_StarterNameRefused`, `_Rename_KeepsLook`, `_Delete_GoneAfterReload`, `_UnreadableFile_OneWarning_KeptAside`, `_UserFileUnderUserSettings` (temporary folders) | FR-18 | synthetic |
-| `UnitComposerPresets_Starters_ResolveWithNoMissingPart` (the assassin one gives `WeaponSource.Both`), `_UnknownHeadgear_LoadsTheRest_OneWarning` (`LogAssert`) | FR-18, FR-17 | catalog |
+| `CatalogWeaponTypes_HandsOf_IsWeaponHandsOf_EveryCase` (testes de World: o adaptador de combate retorna o tipo da regra de exibição para cada caso acima) | FR-17 | catalog |
+| `UnitComposerPresetStore_SaveReload_AllFields_NoCameraFrameOrPlayState`, `_StartersListed_AndReadOnly`, `_NamesUniqueAcrossKinds_CaseInsensitive`, `_SaveOverUserName_NeedsConfirm_StarterNameRefused`, `_Rename_KeepsLook`, `_Delete_GoneAfterReload`, `_UnreadableFile_OneWarning_KeptAside`, `_UserFileUnderUserSettings` (pastas temporárias) | FR-18 | synthetic |
+| `UnitComposerPresets_Starters_ResolveWithNoMissingPart` (o do assassino dá `WeaponSource.Both`), `_UnknownHeadgear_LoadsTheRest_OneWarning` (`LogAssert`) | FR-18, FR-17 | catalog |
 
-Manual (owner, evidence images in `evidence/`): the FR-17 composer acceptance (assassin with two knives in 8 directions and in `Attack3`, the other cases); the FR-18 acceptance on a fresh checkout (starters listed and read-only; a user preset after a domain reload and after an editor restart; `git status` clean after saving; a second checkout lists none).
+Manual (dono, imagens de evidência em `evidence/`): a aceitação do FR-17 no compositor (assassino com duas facas em 8 direções e em `Attack3`, os outros casos); a aceitação do FR-18 em um checkout novo (iniciais listados e somente leitura; um preset de usuário após um domain reload e após reiniciar o editor; `git status` limpo após salvar; um segundo checkout não lista nenhum).
 
-## 7. Migration and compatibility
+## 7. Migração e compatibilidade
 
-- `SpriteActor` gains `Driven` (default false): existing actors (map, preview window, catalog lookup) behave as before. `SpriteSystem` skips driven actors.
-- `Uninarok/RoSprite` gains `_DepthBias` (default 0): every existing material renders as before; the unit material sets 0.5. With FR-16 a renderer looks as before unless its material has a bias and its layers carry a height (§4.10).
-- The catalog import gets a Composition category; existing categories and their outputs are unchanged.
-- `InputSystem_Actions.inputactions` gets a `Camera` map; existing maps unchanged.
-- `Packages/manifest.json` gets `com.unity.cinemachine` (T0.1).
-- Docs updated in the same commits: `SpriteAction.md` (namespace of the enums), `UninarokPosition.md` (front offset, T0.3), sprite-catalog.md §1 ("later spec" → SPEC-0009 for the composition tables).
-- BACKLOG items closed by this spec: "Sprites over the ground" (variant E), "Draw order between the parts of one character".
-- **Revision 2026-11-23, implemented code it changes** (kept, not rewritten; each change is one task):
-  - `Units/Loading/UnitLoader.cs` `Player()`: the weapon and shield calls become the §4.11 hand resolution. Behaviour changes only for a left value that is a weapon (drawn, was "missing: is a Weapon") and for two weapons (combined sprite or right only). Existing `UnitLoaderTests` (`_ByItemId_WrongKindIsMissing`, the reference set with `Shield = 1, ShieldItem = 2101`) keep their results.
-  - `Units/Loading/UnitLook.cs`: doc of the hand fields, `RightValue`/`LeftValue`; layout and equality unchanged, so serialized looks (sandbox, tests) still load.
+- `SpriteActor` ganha `Driven` (padrão false): actors existentes (mapa, janela de preview, lookup do catálogo) se comportam como antes. `SpriteSystem` pula actors conduzidos.
+- `Uninarok/RoSprite` ganha `_DepthBias` (padrão 0): todo material existente renderiza como antes; o material da unidade define 0.5. Com o FR-16 um renderer parece o mesmo de antes, a menos que seu material tenha um bias e suas camadas carreguem uma altura (§4.10).
+- A importação do catálogo ganha uma categoria Composition; as categorias existentes e suas saídas permanecem inalteradas.
+- `InputSystem_Actions.inputactions` ganha um mapa `Camera`; mapas existentes inalterados.
+- `Packages/manifest.json` ganha `com.unity.cinemachine` (T0.1).
+- Docs atualizados nos mesmos commits: `SpriteAction.md` (namespace dos enums), `UninarokPosition.md` (offset de frente, T0.3), sprite-catalog.md §1 ("later spec" → SPEC-0009 para as tabelas de composição).
+- Itens do BACKLOG fechados por esta spec: "Sprites over the ground" (variante E), "Draw order between the parts of one character".
+- **Revisão 2026-11-23, código implementado que ela altera** (mantido, não reescrito; cada mudança é uma task):
+  - `Units/Loading/UnitLoader.cs` `Player()`: as chamadas de arma e escudo tornam-se a resolução de mãos da §4.11. O comportamento muda apenas para um valor esquerdo que é uma arma (desenhada, antes "missing: is a Weapon") e para duas armas (sprite combinado ou somente a direita). Os `UnitLoaderTests` existentes (`_ByItemId_WrongKindIsMissing`, o conjunto de referência com `Shield = 1, ShieldItem = 2101`) mantêm seus resultados.
+  - `Units/Loading/UnitLook.cs`: doc dos campos de mão, `RightValue`/`LeftValue`; layout e igualdade inalterados, então aparências serializadas (sandbox, testes) ainda carregam.
   - `Units/Loading/UnitParts.cs`: `LoadReport.Hands`.
-  - `World/View/Combat/CatalogWeaponTypes.cs`: `TypeOf` delegates, `HandsOf` added; same results for every existing test. `World/View/EntityLookMapping.cs`: `IsItem` delegates (same 500).
-  - `Units/Editor/RoUnitComposerWindow.cs`: `_weapon`/`_shield` renamed with `[FormerlySerializedAs]` (an open window keeps its values), hands no longer converted through the item table, the Hands line and the preset bar added.
-  - Not changed by this plan: `World/Combat/CombatTimeline.cs` (`AttackNumber` uses the right hand only) and `World/Combat/AttackMotions.cs` (`NumberOf(…, secondHand)` pairs short sword, sword and axe itself): PLAN-0011's revision (R13). `Units/Dev/EntitySandboxPanel.cs` keeps its "Shield view/item" labels; the values mean the left hand and work unchanged.
-  - Docs in the same commits: composition-reference.md gets a "Hands" section (the §4.11 table) with the `WeaponHands` change; sprite-catalog.md §3.8 is already right.
+  - `World/View/Combat/CatalogWeaponTypes.cs`: `TypeOf` delega, `HandsOf` adicionado; mesmos resultados para todo teste existente. `World/View/EntityLookMapping.cs`: `IsItem` delega (mesmo 500).
+  - `Units/Editor/RoUnitComposerWindow.cs`: `_weapon`/`_shield` renomeados com `[FormerlySerializedAs]` (uma janela aberta mantém seus valores), mãos não mais convertidas pela tabela de itens, linha Hands e barra de presets adicionadas.
+  - Não alterados por este plano: `World/Combat/CombatTimeline.cs` (`AttackNumber` usa somente a mão direita) e `World/Combat/AttackMotions.cs` (`NumberOf(…, secondHand)` pareia short sword, sword e axe por conta própria): revisão do PLAN-0011 (R13). `Units/Dev/EntitySandboxPanel.cs` mantém seus rótulos "Shield view/item"; os valores significam a mão esquerda e funcionam sem mudança.
+  - Docs nos mesmos commits: composition-reference.md ganha uma seção "Hands" (a tabela da §4.11) junto com a mudança em `WeaponHands`; sprite-catalog.md §3.8 já está correto.
 
-## 8. Decisions
+## 8. Decisões
 
-| # | Decision | Rejected | Why |
+| # | Decisão | Rejeitado | Por quê |
 |---|---|---|---|
-| D1 | Composition tables imported once into one asset, as a catalog category | Reading lub at run time; one asset per table | No GRF/lub code in the player; one load; tables are small (≈ 1 MB of source). Needs the spec §6 wording fix (§1). |
-| D2 | New assembly `Uninarok.Units` above Sprites and SpriteCatalog | Putting composition into `Uninarok.Sprites` | Sprites stays data-agnostic (PLAN-0007 principle); units need catalog and map, sprites must not. |
-| D3 | Pure `UnitComposer`/`UnitFacing`/`UnitClock`, thin components | Logic inside `UnitView` | EditMode tests on synthetic tables; same code in game, sandbox and composer. |
-| D4 | Extend `RoLuaReader` to capture top-level calls (`name(args)` → a list of calls with literal arguments and references) | A real Lua VM (MoonSharp/NLua); hand-transcribing the tables | No new library; riding and item offsets are plain call lists; transcribing would rot. |
-| D5 | Flat sorted arrays + binary search in `CompositionTables` | Dictionaries serialized | Unity serializes arrays; lookups are rare (only on recompose) and allocation-free. |
-| D6 | Parts as child `SpriteActor`s in driven mode | A new mesh-batched renderer for units | Reuses PLAN-0007's tested layer rules and palettes; batching can come later if FR-14 fails (R4). |
-| D7 | Ground fix as clip-space depth bias in `Uninarok/RoSprite` (depth only) | Moving the sprite 0.5 u along the view ray and shrinking it to compensate | Same picture as variant E (approved): the sprite keeps the size the perspective gives it at its real place, and still shrinks when the camera moves away; no per-unit transform maths; one material property. |
-| D8 | Cinemachine 3 rig (`CinemachineCamera` + `OrbitalFollow` + `RotationComposer`) driven by our own `RoCamera`/`RoCameraInput`; Cinemachine's damping tuned to equal roBrowser's easing (0.384 s / 0.768 s); limits from `viewpointtable.txt`'s defaults; perspective 15° | Hand-written orbit camera; our own easing with Cinemachine damping off; Cinemachine's input controller; orthographic | Owner decisions (2026-11-21): Cinemachine gives the rig, lens, smoothing, blends and later camera work (cut-scenes, map changes); both smoothings are exponential, so one damp time reproduces roBrowser and stays frame-rate independent. RO's modifier controls stay in a thin input layer. Orthographic: spec OQ-6. |
-| D9 | Idle/sit: the frame shown is the head facing (3 frames: straight, right, left), not a timed loop, for players | Looping idle like monsters; a separate head rotation | Matches how the client stores head turns (shift + click, `/doridori`); to confirm in T0.2 (R3); makes FR-8 cost nothing. |
-| D10 | `IUnitAssetSource` with Addressables (game) and AssetDatabase (editor) | Addressables in edit mode | The composer and EditMode tests work without building Addressables content; same loader code. |
-| D11 | Dev code under `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD` and the sandbox scene outside the build list | Runtime flag | Same rule as SPEC-0001 dev code; nothing ships. (The `DEVELOPMENT_BUILD` deprecation warning is BACKLOG, not fixed here.) |
-| D12 | Shadow = the client's `shadow` sprite (D20: not a catalog effect), flat on ground, scaled by table × display scale | A projector or blob mesh | Uses the client's own sprite and table; cheap. |
-| D13 | `RoCamera.SnapToTarget()`: sets `CameraTarget` to the current target and warps the Cinemachine state at once (`CinemachineCamera.OnTargetObjectWarped` or `ForceCameraPosition`, chosen in T6.5 from the installed version), keeping turn, tilt and zoom | Letting the follow damping slide the camera across the map; disabling damping for one frame | Added 2026-11-21 at the owner's request for SPEC-0010 (map change and teleport must show the character on the first frame, SPEC-0010 FR-12); it belongs to the camera, so it is built here. |
-| D14 | Cinemachine 6.7.0 (T0.1) | 3.1.x | Unity 6.7 ships Cinemachine 3 under the editor's own version number; the registry offers no 3.x for this editor. Same API. |
-| D15 | Facing is `(4 − network − sector) mod 8` (T0.2, T0.3): the network order is counter-clockwise from north, the sprite's clockwise from the front, so a constant offset is not enough | `FrontOffset` constant only (§4.3) | Client table `OffsetItemPos.Direction`, Hercules `dirx`/`diry` (composition-reference.md §1) |
-| D16 | Garment rules from the client's functions (T0.2): `_New_DrawOnTop` decides behind or front per frame (listed = behind); only the new "big" tables are imported (the size is always big); `RobeTopLayer` garments, when in front, go above every headgear, others take priority 400; `HeadToBody` rows put the **garment** under the head | Rules 3 and 5 of §4.5 as first written (top layer above the body in every direction; head under the body) | A backpack above the body facing front covers the chest (image check); the row's columns are (sex, job, garment, action, frame) |
-| D17 | Riding and body edits are imported and the composer can apply them, but they are **off** by default (`ComposeInput.RidingEdits`) | Applying them | Their values contradict our mount bodies (35 px on a head that is placed right): composition-reference.md §2.5. Owner check against the original client |
-| D18 | `Transparency` rows are garments (T0.2), constant mean alpha | Headgears | The ids with values are robe names |
-| D19 | In idle and sit a part with 3 × k frames (animated headgears and garments, 24 or 48) plays its group of k for the head facing, on the body's idle frame time; a part with 3 frames shows the head facing. Units (monsters, NPCs) loop idle normally | `frame % count` in idle (an animated hat would stand still or turn the head) | Frame counts of the data, roBrowser |
-| D20 | One extra sprite, `sprite/shadow`, is converted by the Composition import (it is not in the catalog's effects) and referenced by `CompositionTables.Shadow` (a `SpriteRef`; the sprite is static, its sheet is in the sheets folder entry) | Catalog effect `shadow` (D12) | The file is at the sprite root, outside the effects folder (composition-reference.md §2.9) |
-| D21 | `Uninarok.Units.Dev` is dev-only by its asmdef define constraint (`UNITY_EDITOR || DEVELOPMENT_BUILD`), and `UnitSystem.Camera` is the Unity output camera (the rig references Units, for `UnitFacing`) | `#if` in every dev file (D11); `UnitSystem.Camera` of type `RoCamera` (§4.6) | One constraint excludes the whole assembly and avoids the `UAC0009` warning of `DEVELOPMENT_BUILD` in code; Units and CameraRig would reference each other |
-| D22 | `RoCamera` eases the camera target itself (`Damper`, 0.768 s) in `LateUpdate` at order 50 (before the brain, 100); `OrbitalFollow` position damping is 0 and the distance is the orbit radius; `SnapToTarget` moves the target and calls `CinemachineCamera.OnTargetObjectWarped` (T6.5's choice) | Position damping in `OrbitalFollow` (§4.7); `RoCamera.Update`; `ForceCameraPosition` | With damping in the orbit, the rotation composer keeps looking at the undamped target and the view swings (and changes sector) while following; the curve is the same. LateUpdate follows a unit moved in this frame's Update |
-| D23 | roBrowser's easing and Cinemachine's agree after 1 s (under 2 %), not at every instant: roBrowser's per-frame step is ahead by its own frame-rate error, at most 9.0 % of the distance at 30 fps, 4.1 % at 60 and 1.7 % at 144 (measured by the test, about 80 ms into the move) | §4.7's "under 1 % of the step" at 60 fps | Arithmetic: 0.8 against e^(-0.2) = 0.819 per frame. Cinemachine's curve is the frame-rate independent one, as intended |
-| D24 | A job without a body in the catalog uses the sprites of its base job in the client's `LAYER_ALL_TABLE_LIST` (already imported); baby classes have display scale 0.8, which multiplies the shadow too | Baby and high rows in `class-bodies.csv` (a full catalog import for data the tables already have); the shadow table's 0.75/0.82 as body scale | Owner report (2026-11-22): baby classes drew nothing. The cause also hid the high first classes (4001 to 4007) and the `_T` classes. 0.8 is roBrowser's `EntityView` (`isBaby(job) ? 4 : 5`), which sizes the shadow with it. The owner's size comparison image (2026-11-22) agrees |
-| D25 | The `UnitSystem` driver is `HideInHierarchy` only, and only the current driver ticks (another one destroys itself) | `HideAndDontSave`, as the `SpriteSystem` driver | Owner report (2026-11-22): animations too fast in the sandbox. A `DontSave` object survives leaving play mode, so each session added a tick per frame (4 measured); the composer steps its own unit and was right |
-| D26 | A garment in front of the body goes **under the head** while the view shows the face: directions 0, 1, 7, and 6 in every animation but idle, walk and sit (`UnitComposer.ShowsFace`) | Priority 400 or the top layer in every direction (§4.5 rule 4) | Owner report (2026-11-22): acolyte male, Attack2, from frame 5 the wings covered the head. The tables only say behind or in front of the body; the attack views come in two groups (0, 1, 6, 7 and 2 to 5), as their rows do. Seen from behind (2 to 5) the rule is unchanged |
-| D27 | The shadow's alpha is 0.69 | 0.45 (first candidate); 0.5, the ACT's value | `shadow.act` gives its layer alpha 0x80 and the client blends in gamma space: ground 178,157,83 under the sprite's 35 grey becomes 106,96,59 (the owner's picture of the original: 108,98,58). We blend in linear space, where 0.69 gives the same over mid-bright ground (0.64 to 0.72 from dark to bright). |
-| D28 | The layer's height above the ground point travels in its local z scale (§4.10) | `MeshRenderer.SetShaderUserValue` (not on `SpriteRenderer` in 6000.7.0b7); a property block per layer (leaves the SRP batcher); `renderingLayerMask` (reaches the shader too, but is a rendering filter); the pivot's position (changes every frame while walking); a yaw-only stretched billboard (perspective enlarges the head) | Checked 2026-11-22 with an in-memory shader: z scale arrives unchanged with and without a property block and instancing. One number that depends neither on the camera nor on the unit's place, written with the frame. |
-| D29 | Exact intersection of the view ray and the vertical plane; the nearer of it and D7's bias | `h * tan(tilt)` (an approximation off the screen centre under perspective); adding the bias to the plane | Prototype 2026-11-22, swordsman, about 300 random samples per map (cells may repeat) beside something not walkable, tilts 50° and 65°, pixels visible: prontera 168,724 → 201,428 of 290,504, iz_int 178,845 → 232,295 of 288,210, no sample worse. The sum would let a unit show 0.5 u through walls along its whole height. |
-| D30 | (owner, 2026-11-22) While the camera catches up, `RoCamera` moves the camera target by less than a pixel across the view, so that what it follows is a whole number of pixels from the centre of the screen (`RoCameraSettings.AlignToPixels`). The eased place is kept apart, so nothing adds up | MSAA (273 of 2009 pixels of a sprite change between sub-pixel places, as without it); bilinear sheets (they change less, and blur); snapping the camera itself to a grid of the world | A texel is 1.46 pixels wide at the default view and the sheets are sampled without filter, so the columns that are two pixels wide move when the sprite moves by part of a pixel. Pixels that change from frame to frame while following: 112 sideways and 281 diagonally before, 0 and 9 with the followed unit on whole pixels. In game (int_land, 1920 x 1080, up to 54 pixels behind) it was never more than 0.001 pixel off. A unit that walks past is not helped. |
-| D31 | (revision 2026-11-23, FR-17) The two-hands rule is one pure class, `WeaponHands` (with `JobFamilies`), in `Uninarok.Units`; the loader calls it, combat calls it through `CatalogWeaponTypes.HandsOf` | In `Uninarok.World` combat code (`AttackMotions`); in `Uninarok.SpriteCatalog`; one copy per side | Spec revision: SPEC-0009 FR-17 and SPEC-0011 FR-15 share one rule. Units cannot reference World (World references Units); the catalog knows neither jobs nor weapon types (those are in `CompositionTables`); two copies would drift, which is what the revision forbids |
-| D32 | (FR-17) The left value's kind comes from the catalog's item table (`SpriteCatalog.TryGetItemView`); a value below 500 is a shield | Reading the left value as a weapon type, as `CatalogWeaponTypes.TypeOf` would (shield view 1 reads as a short sword); guessing by number ranges of item ids | Spec revision (FR-17: "by the item's kind, not from the number"); the item table is already loaded for `TryFindEquipmentByItem` |
-| D33 | (FR-17) Two weapons on the assassin family draw the catalog's combined entry of view id 25..30 in the weapon slot; a left weapon alone is resolved as a right-hand weapon would be (its own sprite where the catalog has one, else its type's) | Drawing two single-weapon sprites, the left one mirrored; for a left weapon alone, always the base type's sprite | The client has one file per pair (`_단검_단검`), already imported; "as if it were the only weapon" (SPEC-0011 FR-15) is what a right-hand weapon shows |
-| D34 | (FR-17) `UnitLook.Weapon`/`WeaponItem` and `Shield`/`ShieldItem` keep their names and mean the right and left hand | Renaming to `Right`/`Left` | No behaviour gain; the rename would touch World, the sandbox and about ten tests, all implemented and passing |
-| D35 | (FR-15) The composer passes each hand as typed: item mode sets only the item id, view mode only the view id; the item table's view id is not substituted for hands | Keeping `ViewOf` for hands (implemented in T7.3) | Spec revision: "as the server sends them". Hercules sends the item id when its own item_db has no `View` (Knife 1201), while the client's table may give the item a view id: substituting it would turn a left knife into a small value, that is a shield. `[FormerlySerializedAs]` keeps open windows' values |
-| D36 | (FR-15) `LoadReport.Hands` carries the `HandsResult`; the composer shows `Describe()` | Reading the report's text back | One source for the Hands line and for tests |
-| D37 | (revision 2026-11-23, FR-18) User presets in one JSON file under `UserSettings/Uninarok/` | `EditorPrefs` (per machine, shared by every checkout on it, so "another checkout does not list it" fails unless keyed by path; registry on Windows); `Library/` (lost when the library is rebuilt); a file under `Assets/` (committed) | Spec revision (per user, never committed, survives restart); `UserSettings/` is Unity's per-user project folder and already ignored |
-| D38 | (FR-18) Starter presets in a committed JSON file in the same format, under an `Editor` folder; read-only by the store and the window | C# literals (a second format to keep in step); a ScriptableObject asset (editable in the Inspector, so not read-only in practice) | Spec revision (four starters, always listed, read-only); one format means "save as a new user preset" and starters round-trip the same way; an `Editor` folder keeps it out of builds |
-| D39 | (FR-18) Animation stored by name, other enums by value; out-of-range values fall back (Idle, Loop, South) and count towards the preset's one warning | Enum values for the animation; refusing a preset with a bad value | `PcAnimation`/`MonsterAnimation` may grow or reorder; the spec says load what can be loaded, one warning, never refuse |
-| D40 | (process) This revision is written as new sections (§4.11, §4.12) and "Revision 2026-11-23" notes; implemented sections stay as they were | Rewriting §4.2, §4.9 | Owner rule for revisions: implemented work is kept and the change stays reviewable |
+| D1 | Tabelas de composição importadas uma vez em um único asset, como uma categoria do catálogo | Ler lub em tempo de execução; um asset por tabela | Sem código de GRF/lub no player; uma carga; as tabelas são pequenas (≈ 1 MB de origem). Precisa da correção de redação da spec §6 (§1). |
+| D2 | Novo assembly `Uninarok.Units` acima de Sprites e SpriteCatalog | Pôr a composição em `Uninarok.Sprites` | Sprites permanece agnóstico a dados (princípio do PLAN-0007); unidades precisam de catálogo e mapa, sprites não devem. |
+| D3 | `UnitComposer`/`UnitFacing`/`UnitClock` puros, componentes finos | Lógica dentro de `UnitView` | Testes EditMode em tabelas sintéticas; o mesmo código no jogo, no sandbox e no compositor. |
+| D4 | Estender `RoLuaReader` para capturar chamadas de nível superior (`name(args)` → uma lista de chamadas com argumentos literais e referências) | Uma VM Lua real (MoonSharp/NLua); transcrever as tabelas à mão | Nenhuma biblioteca nova; offsets de montaria e de itens são listas simples de chamadas; transcrever apodreceria. |
+| D5 | Arrays planos ordenados + busca binária em `CompositionTables` | Dicionários serializados | O Unity serializa arrays; as buscas são raras (só ao recompor) e sem alocação. |
+| D6 | Partes como `SpriteActor`s filhos em modo conduzido | Um novo renderer de malha em batch para unidades | Reaproveita as regras de camada e paletas testadas do PLAN-0007; batching pode vir depois se o FR-14 falhar (R4). |
+| D7 | Correção de chão como depth bias no espaço de clip em `Uninarok/RoSprite` (somente profundidade) | Mover o sprite 0.5 u ao longo do raio de visão e encolhê-lo para compensar | Mesma imagem da variante E (aprovada): o sprite mantém o tamanho que a perspectiva lhe dá no seu lugar real, e ainda encolhe quando a câmera se afasta; sem matemática de transform por unidade; uma propriedade de material. |
+| D8 | Rig Cinemachine 3 (`CinemachineCamera` + `OrbitalFollow` + `RotationComposer`) conduzido por nossos próprios `RoCamera`/`RoCameraInput`; amortecimento do Cinemachine ajustado para igualar o easing do roBrowser (0.384 s / 0.768 s); limites dos padrões de `viewpointtable.txt`; perspectiva 15° | Câmera orbital escrita à mão; nosso próprio easing com o amortecimento do Cinemachine desligado; o controlador de entrada do Cinemachine; ortográfica | Decisões do dono (2026-11-21): o Cinemachine dá o rig, a lente, a suavização, blends e trabalho de câmera posterior (cut-scenes, trocas de mapa); ambas as suavizações são exponenciais, então um tempo de amortecimento reproduz o roBrowser e permanece independente da taxa de frames. Os controles com modificadores do RO ficam em uma camada fina de entrada. Ortográfica: spec OQ-6. |
+| D9 | Idle/sit: o frame mostrado é a direção da cabeça (3 frames: reta, direita, esquerda), não um loop temporizado, para jogadores | Idle em loop como os monstros; uma rotação de cabeça separada | Combina com o modo como o cliente guarda giros de cabeça (shift + clique, `/doridori`); a confirmar em T0.2 (R3); faz o FR-8 não custar nada. |
+| D10 | `IUnitAssetSource` com Addressables (jogo) e AssetDatabase (editor) | Addressables em modo de edição | O compositor e os testes EditMode funcionam sem construir conteúdo Addressables; o mesmo código de loader. |
+| D11 | Código dev sob `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD` e a cena sandbox fora da lista de build | Flag de runtime | Mesma regra do código dev da SPEC-0001; nada é distribuído. (O warning de depreciação de `DEVELOPMENT_BUILD` está no BACKLOG, não corrigido aqui.) |
+| D12 | Sombra = o sprite `shadow` do cliente (D20: não é um efeito do catálogo), plana no chão, escalada por tabela × escala de exibição | Um projetor ou malha blob | Usa o sprite e a tabela do próprio cliente; barato. |
+| D13 | `RoCamera.SnapToTarget()`: define `CameraTarget` para o alvo atual e teleporta o estado do Cinemachine de uma vez (`CinemachineCamera.OnTargetObjectWarped` ou `ForceCameraPosition`, escolhido em T6.5 a partir da versão instalada), mantendo giro, inclinação e zoom | Deixar o amortecimento de seguimento deslizar a câmera pelo mapa; desligar o amortecimento por um frame | Adicionado em 2026-11-21 a pedido do dono para a SPEC-0010 (troca de mapa e teleporte devem mostrar o personagem no primeiro frame, SPEC-0010 FR-12); pertence à câmera, então é construído aqui. |
+| D14 | Cinemachine 6.7.0 (T0.1) | 3.1.x | O Unity 6.7 traz o Cinemachine 3 sob o número de versão do próprio editor; o registro não oferece 3.x para este editor. Mesma API. |
+| D15 | A direção é `(4 − network − sector) mod 8` (T0.2, T0.3): a ordem de rede é anti-horária a partir do norte, a do sprite horária a partir da frente, então um offset constante não basta | Apenas a constante `FrontOffset` (§4.3) | Tabela do cliente `OffsetItemPos.Direction`, Hercules `dirx`/`diry` (composition-reference.md §1) |
+| D16 | Regras de garment a partir das funções do cliente (T0.2): `_New_DrawOnTop` decide atrás ou na frente por frame (listado = atrás); apenas as novas tabelas "big" são importadas (o tamanho é sempre big); garments de `RobeTopLayer`, quando na frente, vão acima de todo headgear, os demais recebem prioridade 400; linhas de `HeadToBody` põem o **garment** sob a cabeça | Regras 3 e 5 da §4.5 como escritas inicialmente (camada superior acima do corpo em toda direção; cabeça sob o corpo) | Uma mochila acima do corpo de frente cobre o peito (verificação por imagem); as colunas da linha são (sexo, job, garment, action, frame) |
+| D17 | Edições de montaria e de corpo são importadas e o compositor pode aplicá-las, mas ficam **desligadas** por padrão (`ComposeInput.RidingEdits`) | Aplicá-las | Seus valores contradizem nossos corpos de montaria (35 px em uma cabeça que está bem posicionada): composition-reference.md §2.5. Verificação do dono contra o cliente original |
+| D18 | Linhas de `Transparency` são garments (T0.2), alfa médio constante | Headgears | Os ids com valores são nomes de robe |
+| D19 | Em idle e sit uma parte com 3 × k frames (headgears e garments animados, 24 ou 48) reproduz seu grupo de k para a direção da cabeça, no tempo de frame do idle do corpo; uma parte com 3 frames mostra a direção da cabeça. Unidades (monstros, NPCs) fazem loop de idle normalmente | `frame % count` em idle (um chapéu animado ficaria parado ou giraria a cabeça) | Contagens de frames dos dados, roBrowser |
+| D20 | Um sprite extra, `sprite/shadow`, é convertido pela importação Composition (não está nos efeitos do catálogo) e referenciado por `CompositionTables.Shadow` (um `SpriteRef`; o sprite é estático, sua sheet está na entrada da pasta de sheets) | Efeito `shadow` do catálogo (D12) | O arquivo está na raiz de sprite, fora da pasta de efeitos (composition-reference.md §2.9) |
+| D21 | `Uninarok.Units.Dev` é somente dev por sua restrição de define no asmdef (`UNITY_EDITOR || DEVELOPMENT_BUILD`), e `UnitSystem.Camera` é a câmera de saída do Unity (o rig referencia Units, para `UnitFacing`) | `#if` em todo arquivo dev (D11); `UnitSystem.Camera` do tipo `RoCamera` (§4.6) | Uma restrição exclui o assembly inteiro e evita o warning `UAC0009` de `DEVELOPMENT_BUILD` no código; Units e CameraRig se referenciariam mutuamente |
+| D22 | `RoCamera` suaviza o próprio alvo da câmera (`Damper`, 0.768 s) em `LateUpdate` na ordem 50 (antes do brain, 100); o amortecimento de posição do `OrbitalFollow` é 0 e a distância é o raio da órbita; `SnapToTarget` move o alvo e chama `CinemachineCamera.OnTargetObjectWarped` (escolha de T6.5) | Amortecimento de posição no `OrbitalFollow` (§4.7); `RoCamera.Update`; `ForceCameraPosition` | Com o amortecimento na órbita, o rotation composer continua olhando para o alvo não amortecido e a vista oscila (e muda de setor) ao seguir; a curva é a mesma. LateUpdate segue uma unidade movida no Update deste frame |
+| D23 | O easing do roBrowser e o do Cinemachine concordam após 1 s (menos de 2 %), não a cada instante: o passo por frame do roBrowser está adiantado pelo seu próprio erro de taxa de frames, no máximo 9.0 % da distância a 30 fps, 4.1 % a 60 e 1.7 % a 144 (medido pelo teste, cerca de 80 ms após o início do movimento) | O "menos de 1 % do passo" da §4.7 a 60 fps | Aritmética: 0.8 contra e^(-0.2) = 0.819 por frame. A curva do Cinemachine é a independente da taxa de frames, como pretendido |
+| D24 | Um job sem corpo no catálogo usa os sprites do seu job base em `LAYER_ALL_TABLE_LIST` do cliente (já importada); classes baby têm escala de exibição 0.8, que multiplica a sombra também | Linhas baby e high em `class-bodies.csv` (uma importação completa do catálogo para dados que as tabelas já têm); o 0.75/0.82 da tabela de sombra como escala do corpo | Relato do dono (2026-11-22): classes baby não desenhavam nada. A causa também escondia as primeiras classes high (4001 a 4007) e as classes `_T`. 0.8 é o `EntityView` do roBrowser (`isBaby(job) ? 4 : 5`), que dimensiona a sombra com ele. A imagem de comparação de tamanho do dono (2026-11-22) concorda |
+| D25 | O driver de `UnitSystem` é apenas `HideInHierarchy`, e somente o driver atual faz tick (outro se autodestrói) | `HideAndDontSave`, como o driver do `SpriteSystem` | Relato do dono (2026-11-22): animações rápidas demais no sandbox. Um objeto `DontSave` sobrevive à saída do modo play, então cada sessão acrescentava um tick por frame (4 medidos); o compositor conduz sua própria unidade e estava certo |
+| D26 | Um garment na frente do corpo vai **sob a cabeça** enquanto a vista mostra o rosto: direções 0, 1, 7, e 6 em toda animação exceto idle, walk e sit (`UnitComposer.ShowsFace`) | Prioridade 400 ou a camada superior em toda direção (§4.5 regra 4) | Relato do dono (2026-11-22): acolyte masculino, Attack2, a partir do frame 5 as asas cobriam a cabeça. As tabelas só dizem atrás ou na frente do corpo; as vistas de ataque vêm em dois grupos (0, 1, 6, 7 e 2 a 5), como suas linhas. Visto de trás (2 a 5) a regra permanece |
+| D27 | O alfa da sombra é 0.69 | 0.45 (primeiro candidato); 0.5, o valor do ACT | `shadow.act` dá à sua camada alfa 0x80 e o cliente mistura em espaço gama: chão 178,157,83 sob o 35 cinza do sprite vira 106,96,59 (a imagem do dono do original: 108,98,58). Nós misturamos em espaço linear, onde 0.69 dá o mesmo sobre chão de brilho médio (0.64 a 0.72 de escuro a claro). |
+| D28 | A altura da camada acima do ponto do chão viaja em sua escala z local (§4.10) | `MeshRenderer.SetShaderUserValue` (não existe em `SpriteRenderer` no 6000.7.0b7); um property block por camada (sai do SRP batcher); `renderingLayerMask` (também chega ao shader, mas é um filtro de renderização); a posição do pivot (muda a cada frame ao andar); um billboard esticado só em yaw (a perspectiva aumenta a cabeça) | Verificado em 2026-11-22 com um shader em memória: a escala z chega inalterada com e sem property block e instancing. Um número que não depende nem da câmera nem do lugar da unidade, escrito com o frame. |
+| D29 | Interseção exata do raio de visão com o plano vertical; o mais próximo entre ela e o bias de D7 | `h * tan(tilt)` (uma aproximação fora do centro da tela sob perspectiva); somar o bias ao plano | Protótipo 2026-11-22, swordsman, cerca de 300 amostras aleatórias por mapa (células podem se repetir) ao lado de algo não caminhável, inclinações 50° e 65°, pixels visíveis: prontera 168,724 → 201,428 de 290,504, iz_int 178,845 → 232,295 de 288,210, nenhuma amostra pior. A soma deixaria uma unidade aparecer 0.5 u através das paredes ao longo de toda a sua altura. |
+| D30 | (dono, 2026-11-22) Enquanto a câmera alcança, `RoCamera` move o alvo da câmera por menos de um pixel através da vista, de modo que o que ela segue fique a um número inteiro de pixels do centro da tela (`RoCameraSettings.AlignToPixels`). O lugar suavizado é mantido à parte, então nada se acumula | MSAA (273 de 2009 pixels de um sprite mudam entre lugares sub-pixel, como sem ele); sheets bilineares (mudam menos, e borram); encaixar a própria câmera em uma grade do mundo | Um texel tem 1.46 pixel de largura na vista padrão e as sheets são amostradas sem filtro, então as colunas de dois pixels de largura se movem quando o sprite se move por parte de um pixel. Pixels que mudam de frame a frame ao seguir: 112 de lado e 281 na diagonal antes, 0 e 9 com a unidade seguida em pixels inteiros. No jogo (int_land, 1920 x 1080, até 54 pixels atrás) nunca ficou a mais de 0.001 pixel. Uma unidade que passa andando não é ajudada. |
+| D31 | (revisão 2026-11-23, FR-17) A regra de duas mãos é uma classe pura, `WeaponHands` (com `JobFamilies`), em `Uninarok.Units`; o loader a chama, o combate a chama por `CatalogWeaponTypes.HandsOf` | No código de combate de `Uninarok.World` (`AttackMotions`); em `Uninarok.SpriteCatalog`; uma cópia por lado | Revisão de spec: SPEC-0009 FR-17 e SPEC-0011 FR-15 compartilham uma regra. Units não pode referenciar World (World referencia Units); o catálogo não conhece nem jobs nem tipos de arma (esses estão em `CompositionTables`); duas cópias divergiriam, o que a revisão proíbe |
+| D32 | (FR-17) O tipo do valor esquerdo vem da tabela de itens do catálogo (`SpriteCatalog.TryGetItemView`); um valor abaixo de 500 é um escudo | Ler o valor esquerdo como um tipo de arma, como `CatalogWeaponTypes.TypeOf` faria (o view 1 de escudo lê-se como short sword); adivinhar por faixas numéricas de item ids | Revisão de spec (FR-17: "pelo tipo do item, não pelo número"); a tabela de itens já está carregada para `TryFindEquipmentByItem` |
+| D33 | (FR-17) Duas armas na família assassino desenham a entrada combinada do catálogo de view id 25..30 no slot da arma; uma arma esquerda sozinha é resolvida como uma arma da mão direita seria (seu próprio sprite onde o catálogo tem um, senão o do seu tipo) | Desenhar dois sprites de arma única, o esquerdo espelhado; para uma arma esquerda sozinha, sempre o sprite do tipo base | O cliente tem um arquivo por par (`_단검_단검`), já importado; "como se fosse a única arma" (SPEC-0011 FR-15) é o que uma arma da mão direita mostra |
+| D34 | (FR-17) `UnitLook.Weapon`/`WeaponItem` e `Shield`/`ShieldItem` mantêm seus nomes e significam a mão direita e a esquerda | Renomear para `Right`/`Left` | Sem ganho de comportamento; a renomeação tocaria World, o sandbox e cerca de dez testes, todos implementados e passando |
+| D35 | (FR-15) O compositor passa cada mão como digitada: o modo item define apenas o item id, o modo view apenas o view id; o view id da tabela de itens não é substituído para as mãos | Manter `ViewOf` para as mãos (implementado em T7.3) | Revisão de spec: "como o servidor as envia". O Hercules envia o item id quando seu próprio item_db não tem `View` (Knife 1201), enquanto a tabela do cliente pode dar ao item um view id: substituí-lo transformaria uma faca esquerda em um valor pequeno, isto é, um escudo. `[FormerlySerializedAs]` mantém os valores das janelas abertas |
+| D36 | (FR-15) `LoadReport.Hands` carrega o `HandsResult`; o compositor mostra `Describe()` | Ler de volta o texto do relatório | Uma fonte para a linha Hands e para os testes |
+| D37 | (revisão 2026-11-23, FR-18) Presets do usuário em um arquivo JSON sob `UserSettings/Uninarok/` | `EditorPrefs` (por máquina, compartilhado por todo checkout nela, então "outro checkout não o lista" falha a menos que indexado por path; registro no Windows); `Library/` (perdido quando a library é reconstruída); um arquivo sob `Assets/` (commitado) | Revisão de spec (por usuário, nunca commitado, sobrevive à reinicialização); `UserSettings/` é a pasta de projeto por usuário do Unity e já é ignorada |
+| D38 | (FR-18) Presets iniciais em um arquivo JSON commitado no mesmo formato, sob uma pasta `Editor`; somente leitura para o store e a janela | Literais C# (um segundo formato para manter em sincronia); um asset ScriptableObject (editável no Inspector, portanto não somente leitura na prática) | Revisão de spec (quatro iniciais, sempre listados, somente leitura); um formato significa que "salvar como novo preset de usuário" e os iniciais fazem round-trip do mesmo jeito; uma pasta `Editor` o mantém fora dos builds |
+| D39 | (FR-18) Animação guardada por nome, outros enums por valor; valores fora da faixa recorrem a um padrão (Idle, Loop, South) e contam para o único warning do preset | Valores de enum para a animação; recusar um preset com um valor ruim | `PcAnimation`/`MonsterAnimation` podem crescer ou ser reordenados; a spec diz carregar o que puder ser carregado, um warning, nunca recusar |
+| D40 | (processo) Esta revisão é escrita como novas seções (§4.11, §4.12) e notas "Revisão 2026-11-23"; as seções implementadas permanecem como estavam | Reescrever §4.2, §4.9 | Regra do dono para revisões: o trabalho implementado é mantido e a mudança permanece revisável |
 
-## 9. Risks
+## 9. Riscos
 
-| # | Risk | Mitigation |
+| # | Risco | Mitigação |
 |---|---|---|
-| R1 | Network direction 0 and the sprite's front may differ by a fixed offset (the enum doc says identical; the preview comment says direction 0 faces the viewer). | T0.3 checks a real capture against the original client before any facing code; the offset is one constant in `UnitFacing`, covered by tests. |
-| R2 | Parts with fewer frames than the body: wrap, hold or hide? | T0.2 compares the reference viewer on the reference set; the rule is one line in `UnitClock`. |
-| R3 | Meaning of some table columns (`*layerdir_*`, `_2dlayer_headtobody`, `SetBodySprEditInfo`) is unknown from data alone. | T0.2 documents each with Confirmed/Candidate as sprite-catalog.md did; Candidate rules are checked in the composer against the reference viewer; a wrong column is a table fix, not a redesign. |
-| R4 | 300 units × up to 10 parts × layers = thousands of `SpriteRenderer`s may miss 2 ms. | Recompose only on change; parts write only on frame change; measure in T7.2 early with the stress mode; fallback (plan change first) is a batched mesh renderer per unit. |
-| R5 | Depth bias of 0.5 u may let a unit show through a thin wall or model edge. | Bias is a material property; tuned in the sandbox on prontera; documented value. |
-| R6 | Measuring camera defaults needs the original client running next to the editor. | Owner task T6.4; until then the research values are used and FR-12's acceptance is not ticked. |
-| R7 | Addressables handles leaking on rapid look changes. | Versioned loads, ref-counted source, a test that loads/changes/destroys 1,000 times and checks counts return to zero. |
-| R8 | Cinemachine on the Unity 6000.7 beta: version may warn or behave differently; its damping formula may differ from the one assumed (4.605 / dampTime). | T0.1 adds and compiles it with no warnings and reads `Damper` in the installed source; if the formula differs, the damp times are recomputed (one setting each); a test compares the Cinemachine curve with roBrowser's at 30, 60 and 144 fps. |
-| R9 | The `viewpointtable.txt` copies found are community copies of the client file (header comment partly unreadable, Korean bytes mangled); the client in our data may differ. | Limits are settings, not constants; T6.4 checks them on screen against the original client. |
-| R10 | Different z scales may cost draw batches, or a later Unity version may treat a layer's matrix differently. | Phase 9 compares batches and frame time with and without the heights in the stress mode; the `UnitDepth_*` tests fail if the channel breaks; fallback (plan change first) is `renderingLayerMask`. |
-| R11 | A steep tilt makes the upright picture tall (1.6 u at 65° stands 3.8 u high), so a unit close behind a low object is hidden less or more than the eye expects. | It is what a vertical picture there does, which is FR-16; the owner checks the evidence images. |
-| R12 | (revision 2026-11-23) SPEC-0011 is still Draft for FR-15; if its hand rule changes on approval, FR-17 changes with it. | One rule in one class (D31): a change is one edit and its table test; the owner approves the two revisions together. |
-| R13 | Until PLAN-0011's revision lands, combat picks the motion from the right hand only and pairs weapons in `AttackMotions` itself: an assassin with a left knife only shows the knife but plays `Attack1`. | Run this revision's `WeaponHands` task before PLAN-0011's; `CatalogWeaponTypes_HandsOf_*` exists so combat only has to call it; PLAN-0011 removes its pairing. |
-| R14 | A small left value (below 500) is read as a shield view id (FR-17). Could a left-hand weapon arrive as a small value? | **Measured 2026-11-23: no.** None of the 1,064 weapons of `db/re/item_db.conf`, the 708 of `db/pre-re/item_db.conf` or those of `db/item_db2.conf` has a `ViewSprite`, so Hercules (`clif_get_weapon_view`) always sends a weapon's item id (500 or more), and a small left value can only be a shield's view id (2101 Guard has view 1). The rule is kept, with the evidence written in composition-reference.md; if a future server item gives a weapon a small `ViewSprite`, it shows as a shield and the parts list says "left value 3 counts as a shield view". |
-| R15 | A combined sprite may be missing for some job or sex of the family (Guillotine Cross, baby classes through their base job). | It is then a missing part with its reason, the rest shows (FR-1); `UnitLoaderHands_*` runs over every family id and sex and lists what is missing. |
-| R16 | Assassin-family ids that `PlayerJob` does not have (second outfits above 4300) are not in `JobFamilies`. | PLAN-0011's revision adds its family table to the same class; FR-17 then follows it. |
-| R17 | A hand-edited user preset file can be malformed. | One warning, the file is kept aside before the next save (§4.12), never lost silently. |
+| R1 | A direção de rede 0 e a frente do sprite podem diferir por um offset fixo (o doc do enum diz idênticas; o comentário do preview diz que a direção 0 fica de frente para o observador). | T0.3 verifica uma captura real contra o cliente original antes de qualquer código de direção; o offset é uma constante em `UnitFacing`, coberta por testes. |
+| R2 | Partes com menos frames que o corpo: repetir, manter ou ocultar? | T0.2 compara o visualizador de referência no conjunto de referência; a regra é uma linha em `UnitClock`. |
+| R3 | O significado de algumas colunas de tabela (`*layerdir_*`, `_2dlayer_headtobody`, `SetBodySprEditInfo`) é desconhecido apenas pelos dados. | T0.2 documenta cada uma com Confirmed/Candidate como o sprite-catalog.md fez; as regras Candidate são verificadas no compositor contra o visualizador de referência; uma coluna errada é uma correção de tabela, não um redesenho. |
+| R4 | 300 unidades × até 10 partes × camadas = milhares de `SpriteRenderer`s podem estourar 2 ms. | Recompor somente na mudança; as partes escrevem só na mudança de frame; medir em T7.2 cedo com o modo stress; o fallback (mudança de plano primeiro) é um renderer de malha em batch por unidade. |
+| R5 | O depth bias de 0.5 u pode deixar uma unidade aparecer através de uma parede fina ou borda de modelo. | O bias é uma propriedade de material; ajustado no sandbox em prontera; valor documentado. |
+| R6 | Medir os padrões da câmera exige o cliente original rodando ao lado do editor. | Task do dono T6.4; até lá os valores da pesquisa são usados e a aceitação do FR-12 não é marcada. |
+| R7 | Handles do Addressables vazando em mudanças rápidas de aparência. | Cargas versionadas, fonte com contagem de referências, um teste que carrega/muda/destrói 1.000 vezes e verifica que as contagens voltam a zero. |
+| R8 | Cinemachine no beta do Unity 6000.7: a versão pode gerar warnings ou se comportar diferente; sua fórmula de amortecimento pode diferir da suposta (4.605 / dampTime). | T0.1 o adiciona e compila sem warnings e lê `Damper` no código-fonte instalado; se a fórmula diferir, os tempos de amortecimento são recalculados (uma configuração cada); um teste compara a curva do Cinemachine com a do roBrowser a 30, 60 e 144 fps. |
+| R9 | As cópias de `viewpointtable.txt` encontradas são cópias da comunidade do arquivo do cliente (comentário do cabeçalho parcialmente ilegível, bytes coreanos corrompidos); o cliente em nossos dados pode diferir. | Os limites são configurações, não constantes; T6.4 os verifica na tela contra o cliente original. |
+| R10 | Escalas z diferentes podem custar batches de draw, ou uma versão posterior do Unity pode tratar a matriz de uma camada de forma diferente. | A fase 9 compara batches e tempo de frame com e sem as alturas no modo stress; os testes `UnitDepth_*` falham se o canal quebrar; o fallback (mudança de plano primeiro) é `renderingLayerMask`. |
+| R11 | Uma inclinação acentuada torna a imagem vertical alta (1.6 u a 65° fica com 3.8 u de altura), então uma unidade logo atrás de um objeto baixo fica menos ou mais escondida do que o olho espera. | É o que uma imagem vertical ali faz, que é o FR-16; o dono verifica as imagens de evidência. |
+| R12 | (revisão 2026-11-23) A SPEC-0011 ainda é Draft para o FR-15; se sua regra de mãos mudar na aprovação, o FR-17 muda junto. | Uma regra em uma classe (D31): uma mudança é uma edição e seu teste de tabela; o dono aprova as duas revisões juntas. |
+| R13 | Até a revisão do PLAN-0011 chegar, o combate escolhe o movimento só pela mão direita e pareia armas no próprio `AttackMotions`: um assassino com uma faca só na esquerda mostra apenas a faca mas toca `Attack1`. | Rodar a task de `WeaponHands` desta revisão antes da do PLAN-0011; `CatalogWeaponTypes_HandsOf_*` existe para que o combate só precise chamá-la; o PLAN-0011 remove seu pareamento. |
+| R14 | Um valor esquerdo pequeno (abaixo de 500) é lido como view id de escudo (FR-17). Uma arma da mão esquerda poderia chegar como um valor pequeno? | **Medido em 2026-11-23: não.** Nenhuma das 1.064 armas de `db/re/item_db.conf`, das 708 de `db/pre-re/item_db.conf` ou das de `db/item_db2.conf` tem um `ViewSprite`, então o Hercules (`clif_get_weapon_view`) sempre envia o item id da arma (500 ou mais), e um valor esquerdo pequeno só pode ser o view id de um escudo (2101 Guard tem view 1). A regra é mantida, com a evidência escrita em composition-reference.md; se um item de servidor futuro der a uma arma um `ViewSprite` pequeno, ela aparece como escudo e a lista de partes diz "left value 3 counts as a shield view". |
+| R15 | Um sprite combinado pode estar ausente para algum job ou sexo da família (Guillotine Cross, classes baby pelo job base). | Então é uma parte ausente com seu motivo, o resto aparece (FR-1); `UnitLoaderHands_*` roda sobre todo id da família e sexo e lista o que falta. |
+| R16 | Ids da família assassino que `PlayerJob` não tem (segundos trajes acima de 4300) não estão em `JobFamilies`. | A revisão do PLAN-0011 adiciona sua tabela de famílias à mesma classe; o FR-17 então a segue. |
+| R17 | Um arquivo de presets de usuário editado à mão pode estar malformado. | Um warning, o arquivo é mantido à parte antes do próximo salvamento (§4.12), nunca perdido em silêncio. |
 
-## 10. Traceability
+## 10. Rastreabilidade
 
-| FR | Plan sections | Tests / evidence |
+| FR | Seções do plano | Testes / evidência |
 |---|---|---|
-| FR-1 | 4.2, 4.5; amended 2026-11-23: 4.11 (D32, D34) | `UnitLoader_ResolvesReferenceSet`, `_MissingHeadgear_ReportsReason`; `UnitLoaderHands_*` |
+| FR-1 | 4.2, 4.5; alterado em 2026-11-23: 4.11 (D32, D34) | `UnitLoader_ResolvesReferenceSet`, `_MissingHeadgear_ReportsReason`; `UnitLoaderHands_*` |
 | FR-2 | 4.2 | `_PlayerJobOnNpc_ShowsAsPlayer`, `_HiddenJob_ShowsNothing` |
-| FR-3 | 4.1, 4.5 | `UnitComposer_*Order*`, `_RobeTopLayer*`, `_LayerSwap*`, `_HeadgearPriority*`; composer evidence |
-| FR-4 | 4.1, 4.5 | `_HeadAttachesToBodyAnchor`, `_ItemOffset_DoramVariant`, riding edits; composer evidence |
+| FR-3 | 4.1, 4.5 | `UnitComposer_*Order*`, `_RobeTopLayer*`, `_LayerSwap*`, `_HeadgearPriority*`; evidência do compositor |
+| FR-4 | 4.1, 4.5 | `_HeadAttachesToBodyAnchor`, `_ItemOffset_DoramVariant`, edições de montaria; evidência do compositor |
 | FR-5 | 4.4 | `UnitClock_*`, `SpriteActor_Driven_*` |
 | FR-6 | 4.3, 4.6, 4.7 | `UnitFacing_*`, `UnitSystem_AllPartsSwitchSectorSameFrame` |
-| FR-7 | 4.4 | `UnitClock_OnceHold*`, `_OnceEnd*`; NPC fallback |
+| FR-7 | 4.4 | `UnitClock_OnceHold*`, `_OnceEnd*`; fallback de NPC |
 | FR-8 | 4.3, 4.4 | `UnitClock_IdleAndSit_FrameIsHeadFacing` |
 | FR-9 | 4.2, 4.6 | `UnitView_SetLook_KeepsFrameAndPosition` |
-| FR-10 | 4.6 (D7) | `UnitView_FeetOnGround_*`; sandbox evidence |
-| FR-11 | 4.1, 4.6 (D12) | `CompositionTables_ShadowScaleOf_*`; sandbox evidence |
-| FR-12 | 4.7 (D8) | `RoCamera_*`; side-by-side evidence (T6.4) |
-| FR-13 | 3, 4.8 (D11) | `EntitySandbox_Loads_*`; release build check |
-| FR-14 | 4.6, 4.8 | `UnitSystem_ZeroGcAllocPerFrame_300Units`; stress mode timing on owner's PC |
-| FR-15 | 4.9 (D10); amended 2026-11-23: 4.9 note, 4.11 "Composer" (D35, D36), 4.12 | composer acceptance run with evidence images; `UnitLoaderHands_ReportNamesTypeAndHands` |
-| FR-16 | 4.10 (D28, D29) | `UnitDepth_*`, `SpriteActor_SetGround_*`; prontera, iz_int and stress evidence |
-| FR-17 | 4.11 (D31, D32, D33, D34), 7 | `WeaponHands_*`, `JobFamilies_*`, `UnitLoaderHands_*`, `CatalogWeaponTypes_HandsOf_IsWeaponHandsOf_EveryCase`; composer evidence (assassin, 8 directions, `Attack3`) |
-| FR-18 | 3, 4.12 (D37, D38, D39) | `UnitComposerPresetStore_*`, `UnitComposerPresets_*`; manual fresh-checkout, domain reload and restart check |
+| FR-10 | 4.6 (D7) | `UnitView_FeetOnGround_*`; evidência do sandbox |
+| FR-11 | 4.1, 4.6 (D12) | `CompositionTables_ShadowScaleOf_*`; evidência do sandbox |
+| FR-12 | 4.7 (D8) | `RoCamera_*`; evidência lado a lado (T6.4) |
+| FR-13 | 3, 4.8 (D11) | `EntitySandbox_Loads_*`; verificação de build de release |
+| FR-14 | 4.6, 4.8 | `UnitSystem_ZeroGcAllocPerFrame_300Units`; tempo do modo stress no PC do dono |
+| FR-15 | 4.9 (D10); alterado em 2026-11-23: nota da 4.9, 4.11 "Compositor" (D35, D36), 4.12 | execução de aceitação do compositor com imagens de evidência; `UnitLoaderHands_ReportNamesTypeAndHands` |
+| FR-16 | 4.10 (D28, D29) | `UnitDepth_*`, `SpriteActor_SetGround_*`; evidência de prontera, iz_int e stress |
+| FR-17 | 4.11 (D31, D32, D33, D34), 7 | `WeaponHands_*`, `JobFamilies_*`, `UnitLoaderHands_*`, `CatalogWeaponTypes_HandsOf_IsWeaponHandsOf_EveryCase`; evidência do compositor (assassino, 8 direções, `Attack3`) |
+| FR-18 | 3, 4.12 (D37, D38, D39) | `UnitComposerPresetStore_*`, `UnitComposerPresets_*`; verificação manual de checkout novo, domain reload e reinício |
