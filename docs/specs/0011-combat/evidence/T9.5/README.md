@@ -1,51 +1,51 @@
-# T9.5 Cost of the combat update (FR-12, PLAN-0011 6.1)
+# T9.5 Custo da atualização de combate (FR-12, PLAN-0011 6.1)
 
-Result: **GC: 0 B in every measured call over 600 frames (pass). CPU: the overlay exceeds the 0.5 ms guide in the Editor (mean 1.02 ms, p95 1.37 ms, max 4.07 ms); the task is therefore NOT ticked.** FR-12 itself treats the frame time as "measured and reported, not a pass/fail target"; the task's Done-when asks it to be recorded against the 0.5 ms guide, and it is above it.
+Resultado: **GC: 0 B em toda chamada medida ao longo de 600 quadros (aprovado). CPU: o overlay excede o guia de 0,5 ms no Editor (média 1,02 ms, p95 1,37 ms, máx 4,07 ms); a task portanto NÃO é marcada.** O próprio FR-12 trata o tempo de quadro como "medido e relatado, não uma meta de aprovação/reprovação"; o Done-when da task pede que seja registrado contra o guia de 0,5 ms, e está acima dele.
 
-Guide source: the 0.5 ms figure is the FR-12 text of `spec.md` ("guide: 0.5 ms on the owner's PC"); the same budget as SPEC-0003's FR-9 (`BACKLOG.md`, 0.5 ms animation update).
+Fonte do guia: o valor de 0,5 ms é o texto do FR-12 de `spec.md` ("guide: 0.5 ms on the owner's PC"); o mesmo orçamento do FR-9 da SPEC-0003 (`BACKLOG.md`, 0,5 ms de atualização de animação).
 
-## Method
+## Método
 
-- Machine: the owner's PC (Windows 11), **Unity Editor in Play Mode, Mono (no IL2CPP), the test runner's PlayMode**. The editor is not a player: Mono and the editor's checks overstate CPU time, so the player would be faster; nothing here was measured in a build.
-- Scratch code (kept as text in `measure-source.txt`, never committed to Assets) was added temporarily to the existing tests' classes and removed with `git checkout`: it reuses the setups of `CombatOverlay_ZeroAllocation_100Numbers300Units` (PlayMode, `WorldPresenterPlayTests`) and `Combat_ZeroAllocation_100Fighting` (EditMode, `CombatAllocationTests`).
-- Per frame, each call is bracketed by `GC.GetAllocatedBytesForCurrentThread()` (exact bytes allocated by that call on the main thread) and `Stopwatch.GetTimestamp()`.
-- Real frames: the PlayMode loop `yield return null` between measured iterations, 240 warm-up frames (pools, shaders, JIT) before the 600 measured ones; the clock advances 16 ms per frame. Project settings were not changed (nothing to restore).
-- Load, verified from the objects each frame (columns `numbers`, `bars`, `arrows`, `marks`, `shown` in `combat-frames.csv`): 300 units shown (`WorldPresenter.ShownCount` 300 in all 600 frames), 100 distinct monsters hitting the own character in turn plus the own bow shots, a blow fed every frame (two every 10th), **numbers on screen 102 to 105 (mean 103.4)**, bars 201 in every frame, arrows 1 to 2, marks 1. So 300 units / 100 fighting / 100 numbers is reached.
-- The overlay is measured as the real `CombatOverlay.LateUpdate` (a delegate to it, so `Draw(camera)` plus the four `Graphics.RenderMesh` calls); the test camera was tagged `MainCamera` so its `UnitSystemCamera()` finds it. (A first run of `Draw` alone gave 0.94 ms mean; the LateUpdate gives 1.02 ms.)
-- The model side (packet delivery, `OwnCombat.Tick`, `CombatTimeline.Advance`, the DAMAGE packets) comes from the EditMode run: 1,200 warm-up frames then 600 measured, the 100 fighting monsters, 215 to 222 numbers alive in the timeline (more than 100 as the model test feeds a hit and a counter-hit every frame).
+- Máquina: o PC do dono (Windows 11), **Unity Editor em Play Mode, Mono (sem IL2CPP), o PlayMode do test runner**. O editor não é um player: o Mono e as verificações do editor superestimam o tempo de CPU, então o player seria mais rápido; nada aqui foi medido em um build.
+- Código descartável (mantido como texto em `measure-source.txt`, nunca commitado em Assets) foi adicionado temporariamente às classes dos testes existentes e removido com `git checkout`: reutiliza as configurações de `CombatOverlay_ZeroAllocation_100Numbers300Units` (PlayMode, `WorldPresenterPlayTests`) e `Combat_ZeroAllocation_100Fighting` (EditMode, `CombatAllocationTests`).
+- Por quadro, cada chamada é envolvida por `GC.GetAllocatedBytesForCurrentThread()` (bytes exatos alocados por aquela chamada na main thread) e `Stopwatch.GetTimestamp()`.
+- Quadros reais: o laço do PlayMode `yield return null` entre as iterações medidas, 240 quadros de aquecimento (pools, shaders, JIT) antes dos 600 medidos; o relógio avança 16 ms por quadro. As configurações do projeto não foram alteradas (nada a restaurar).
+- Carga, verificada a partir dos objetos a cada quadro (colunas `numbers`, `bars`, `arrows`, `marks`, `shown` em `combat-frames.csv`): 300 unidades exibidas (`WorldPresenter.ShownCount` 300 em todos os 600 quadros), 100 monstros distintos atacando o personagem próprio em sequência mais os disparos de arco próprios, um golpe alimentado a cada quadro (dois a cada 10º), **números na tela 102 a 105 (média 103,4)**, barras 201 em todo quadro, flechas 1 a 2, marcas 1. Então 300 unidades / 100 lutando / 100 números é alcançado.
+- O overlay é medido como o `CombatOverlay.LateUpdate` real (um delegate para ele, então `Draw(camera)` mais as quatro chamadas `Graphics.RenderMesh`); a câmera de teste foi marcada `MainCamera` para que seu `UnitSystemCamera()` a encontre. (Uma primeira execução de `Draw` sozinho deu média de 0,94 ms; o LateUpdate dá 1,02 ms.)
+- O lado do modelo (entrega de pacotes, `OwnCombat.Tick`, `CombatTimeline.Advance`, os pacotes DAMAGE) vem da execução EditMode: 1.200 quadros de aquecimento e depois 600 medidos, os 100 monstros lutando, 215 a 222 números vivos na timeline (mais de 100, pois o teste do modelo alimenta um golpe e um contragolpe a cada quadro).
 
-## Numbers (600 frames each; ms, mean / p95 / max; bytes min = max = 0 unless said)
+## Números (600 quadros cada; ms, média / p95 / máx; bytes mín = máx = 0 salvo indicação)
 
-PlayMode, 300 units, 100 fighting, about 103 numbers (`combat-frames.csv`):
+PlayMode, 300 unidades, 100 lutando, cerca de 103 números (`combat-frames.csv`):
 
-| Part | GC bytes | mean | p95 | max |
+| Parte | Bytes GC | média | p95 | máx |
 |---|---|---|---|---|
-| `CombatTimeline.Add` (the blows fed, 1 or 2 per frame) | 0 | 0.0056 | 0.0095 | 0.0367 |
+| `CombatTimeline.Add` (os golpes alimentados, 1 ou 2 por quadro) | 0 | 0.0056 | 0.0095 | 0.0367 |
 | `WorldModel.Advance` | 0 | 0.0061 | 0.0121 | 0.0237 |
 | `CombatTimeline.Advance` | 0 | 0.0052 | 0.0097 | 0.0204 |
-| `WorldPresenter.Sync` (motion handling; SPEC-0009's unit update is not counted in the combat budget) | 0 | 0.0088 | 0.0139 | 0.0227 |
-| `CombatOverlay.LateUpdate` (numbers, bars, marks, arrows meshes + RenderMesh) | 0 | **1.015** | **1.369** | 4.070 |
-| Sum of the above (all five) | 0 | 1.041 | 1.409 | 4.120 |
+| `WorldPresenter.Sync` (tratamento de movimento; a atualização de unidades da SPEC-0009 não conta no orçamento de combate) | 0 | 0.0088 | 0.0139 | 0.0227 |
+| `CombatOverlay.LateUpdate` (meshes de números, barras, marcas, flechas + RenderMesh) | 0 | **1.015** | **1.369** | 4.070 |
+| Soma dos acima (os cinco) | 0 | 1.041 | 1.409 | 4.120 |
 
-EditMode, model only (`combat-model-frames.csv`), 100 fighting, 2 DAMAGE packets per frame:
+EditMode, só o modelo (`combat-model-frames.csv`), 100 lutando, 2 pacotes DAMAGE por quadro:
 
-| Part | GC bytes | mean | p95 | max |
+| Parte | Bytes GC | média | p95 | máx |
 |---|---|---|---|---|
-| Two DAMAGE packets delivered (parse + model + timeline) | 0 | 0.0007 | 0.0015 | 0.0146 |
+| Dois pacotes DAMAGE entregues (parse + modelo + timeline) | 0 | 0.0007 | 0.0015 | 0.0146 |
 | `WorldModel.Advance` | 0 | 0.0001 | 0.0003 | 0.0064 |
 | `OwnCombat.Tick` | 0 | 0.0001 | 0.0002 | 0.0146 |
 | `CombatTimeline.Advance` | 0 | 0.0018 | 0.0029 | 0.0222 |
 
-Combat update = Add + Advance + Timeline + Overlay (+ OwnCombat.Tick, 0.0001): about **1.03 ms mean, 1.39 ms p95, 4.1 ms max** in the Editor. Practically all of it (over 98 %) is the overlay's mesh writing; the model, the timeline, the own combat and the presenter's motion handling together cost under 0.03 ms.
+Atualização de combate = Add + Advance + Timeline + Overlay (+ OwnCombat.Tick, 0,0001): cerca de **1,03 ms de média, 1,39 ms p95, 4,1 ms máx** no Editor. Praticamente tudo (mais de 98 %) é a escrita de mesh do overlay; o modelo, a timeline, o combate próprio e o tratamento de movimento do presenter juntos custam menos de 0,03 ms.
 
-## Verdict
+## Veredito
 
-- **Zero allocation (FR-12): met.** Every measured call allocated 0 B in all 600 frames, in both runs (also the packets). `GC.GetAllocatedBytesForCurrentThread` is exact per call.
-- **Frame time: above the 0.5 ms guide in the Editor** (overlay mean 1.02 ms, p95 1.37 ms, a spike to 4.07 ms). Mono and the Editor overstate it by an unknown factor; a player build was not measured. Not ticked; recorded in `BACKLOG.md`.
+- **Zero alocação (FR-12): atendido.** Toda chamada medida alocou 0 B em todos os 600 quadros, nas duas execuções (também os pacotes). `GC.GetAllocatedBytesForCurrentThread` é exato por chamada.
+- **Tempo de quadro: acima do guia de 0,5 ms no Editor** (média do overlay 1,02 ms, p95 1,37 ms, um pico de 4,07 ms). O Mono e o Editor o superestimam por um fator desconhecido; um build de player não foi medido. Não marcada; registrado em `BACKLOG.md`.
 
-## Caveats
+## Ressalvas
 
-- `frame_gc_bytes_profiler` (the profiler counter "GC Allocated In Frame", read after each frame) is about 24.9 KB per frame in the measured run and 24.2 KB in an idle run with the overlay disabled and nothing combat (`baseline-empty-frames.csv`): that is the Editor and the test runner, not the combat update; it cannot show the 0 B and was not used for it. The per-call counter is the evidence. A Profiler `.raw` capture of a player build would be the clean "0 B per frame" capture.
-- Timings of sub-0.01 ms calls are near the `Stopwatch` resolution; the sum is what matters.
-- The first row of each PlayMode run after a domain reload can show a spike (shader and pool warm-up beyond 240 frames); the max of 4.07 ms is such a frame.
-- Suggestion (not done, out of this task): a permanent `ProfilerMarker` around `CombatOverlay.LateUpdate`, `CombatTimeline.Advance` and `OwnCombat.Tick` would let a player's Profiler capture show the parts without scratch code.
+- `frame_gc_bytes_profiler` (o contador do profiler "GC Allocated In Frame", lido após cada quadro) é cerca de 24,9 KB por quadro na execução medida e 24,2 KB numa execução ociosa com o overlay desativado e sem combate (`baseline-empty-frames.csv`): isso é o Editor e o test runner, não a atualização de combate; ele não pode mostrar os 0 B e não foi usado para isso. O contador por chamada é a evidência. Uma captura `.raw` do Profiler de um build de player seria a captura limpa de "0 B por quadro".
+- Tempos de chamadas abaixo de 0,01 ms estão perto da resolução do `Stopwatch`; o que importa é a soma.
+- A primeira linha de cada execução do PlayMode após um domain reload pode mostrar um pico (aquecimento de shader e pool além de 240 quadros); o máx de 4,07 ms é um quadro assim.
+- Sugestão (não feita, fora desta task): um `ProfilerMarker` permanente em torno de `CombatOverlay.LateUpdate`, `CombatTimeline.Advance` e `OwnCombat.Tick` permitiria que uma captura do Profiler de um player mostrasse as partes sem código descartável.

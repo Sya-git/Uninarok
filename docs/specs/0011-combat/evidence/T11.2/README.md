@@ -1,19 +1,19 @@
-# T11.2 evidence: the target mark in the overlay (FR-16, FR-12)
+# Evidência T11.2: a marca de alvo no overlay (FR-16, FR-12)
 
-## The picture
-Found in the extracted client data: `sprite/cursors` frame 6 (14 x 10 px), the diamond of `evidence/T0.3/mark_sprite_26x18_x8.png`. A template match of that frame, scaled to 22 x 15, on the original client's frame at 17.63 s of `Ragnarok 2026-11-22 22-32-58.mp4` scores 0.975. It is shown at 22 x 15 screen px (`TargetMarkSizePx`). See `combat-reference.md`.
+## A imagem
+Encontrada nos dados extraídos do cliente: `sprite/cursors` quadro 6 (14 x 10 px), o losango de `evidence/T0.3/mark_sprite_26x18_x8.png`. Um template match desse quadro, escalado para 22 x 15, no quadro do cliente original em 17,63 s de `Ragnarok 2026-11-22 22-32-58.mp4` pontua 0,975. É exibida a 22 x 15 px de tela (`TargetMarkSizePx`). Ver `combat-reference.md`.
 
-## Live check (2026-11-23, local Hercules, prt_fild08, Play Mode from Bootstrap, game view 1920 x 1080)
-A scratch script (not kept) spawned porings with `@monster 1002`, called `OwnCombat.Attack(id, continuous)` and took a `ScreenCapture` every 0.2 to 0.3 s, logging `OwnCombat.State` and `MarkedTarget` (`continuous_log.txt`, `single_log.txt`).
+## Verificação ao vivo (2026-11-23, Hercules local, prt_fild08, Play Mode a partir do Bootstrap, game view 1920 x 1080)
+Um script descartável (não mantido) gerou porings com `@monster 1002`, chamou `OwnCombat.Attack(id, continuous)` e tirou um `ScreenCapture` a cada 0,2 a 0,3 s, registrando `OwnCombat.State` e `MarkedTarget` (`continuous_log.txt`, `single_log.txt`).
 
-Continuous attack (`continuous_*.png`, `Attack(id, true)`): the mark is over the poring while it approaches (t 0 to 0.9 s) and while attacking (1.2 to 2.8 s), and is gone at the first frame after the kill (3.09 s, state Idle).
-- `continuous_1_approach.png`, `continuous_2_attacking_mark.png`: mark present (in the second one over the poring beside the character, with a damage number).
-- `continuous_3_after_kill_no_mark.png`: no mark.
+Ataque contínuo (`continuous_*.png`, `Attack(id, true)`): a marca fica sobre o poring enquanto ele se aproxima (t 0 a 0,9 s) e enquanto ataca (1,2 a 2,8 s), e some no primeiro quadro após a morte (3,09 s, estado Idle).
+- `continuous_1_approach.png`, `continuous_2_attacking_mark.png`: marca presente (no segundo, sobre o poring ao lado do personagem, com um número de dano).
+- `continuous_3_after_kill_no_mark.png`: sem marca.
 
-Single attack (`single_*.png`, `Attack(id, false)`): the mark shows while approaching (0 to 0.7 s), stays after the blow was sent (state Idle at 0.87 s) until the blow's hit moment, and is gone from 1.48 s (`TargetMarkSingleMs` = 0).
-- `single_1_approach.png`, `single_2_after_blow_mark.png`, `single_3_last_mark_frame.png`: mark present.
-- `single_4_mark_gone.png`: mark gone.
+Ataque único (`single_*.png`, `Attack(id, false)`): a marca aparece durante a aproximação (0 a 0,7 s), permanece depois que o golpe foi enviado (estado Idle em 0,87 s) até o momento do acerto do golpe, e some a partir de 1,48 s (`TargetMarkSingleMs` = 0).
+- `single_1_approach.png`, `single_2_after_blow_mark.png`, `single_3_last_mark_frame.png`: marca presente.
+- `single_4_mark_gone.png`: marca ausente.
 
-Beside the original client's frames: `../T0.3/mark_single_22-32-58_t16.8-18.9.jpg` (single attack), `../T0.3/mark_poring_follow_22-32-58_t4.0-5.4.jpg` (continuous attack), `../T0.3/mark_sprite_26x18_x8.png`.
+Ao lado dos quadros do cliente original: `../T0.3/mark_single_22-32-58_t16.8-18.9.jpg` (ataque único), `../T0.3/mark_poring_follow_22-32-58_t4.0-5.4.jpg` (ataque contínuo), `../T0.3/mark_sprite_26x18_x8.png`.
 
-Not verified: the exact moment a single attack's mark goes against the original beyond what T0.3 measured; the live captures show it goes within about 0.6 s of the blow being sent, the hit moment being the rule in `OwnCombat`. The height over a unit that is not a poring was not compared.
+Não verificado: o momento exato em que a marca de um ataque único some em comparação com o original, além do que o T0.3 mediu; as capturas ao vivo mostram que ela some em cerca de 0,6 s após o golpe ser enviado, sendo o momento do acerto a regra em `OwnCombat`. A altura sobre uma unidade que não seja um poring não foi comparada.

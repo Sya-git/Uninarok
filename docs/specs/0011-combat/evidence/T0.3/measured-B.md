@@ -1,92 +1,92 @@
-# T0.3 part B: bow (shot 11) and whip (shot 13)
+# T0.3 parte B: arco (shot 11) e chicote (shot 13)
 
-Videos (1920 x 1080, about 59.5 fps, frame = `round(t * fps)`, one frame = 16.8 ms): `Ragnarok 2026-11-22 22-39-21.mp4` (dancer, bow, Roween) and `22-41-02.mp4` (dancer, whip). Read by zoom sheets one frame apart (frame numbers `f...` below are the video's). Frame sheets are in this folder as `B_*.jpg`.
+Vídeos (1920 x 1080, cerca de 59,5 fps, quadro = `round(t * fps)`, um quadro = 16,8 ms): `Ragnarok 2026-11-22 22-39-21.mp4` (dançarina, arco, Roween) e `22-41-02.mp4` (dançarina, chicote). Lidos por folhas de zoom com um quadro de distância (os números de quadro `f...` abaixo são os do vídeo). As folhas de quadros estão nesta pasta como `B_*.jpg`.
 
-Scale: the green ground-cell cursor brackets measure **52 px wide x 50 px tall** at the footage's zoom (`B_*` frame 618, brackets at abs 1333..1385 x 465..515). Cell distances below use that (dx/52, dy/50, distance = Euclid) between the shooter's and the target's HP bars (both bars hang a fixed offset below the feet). The scale and the bar offset are estimates: distances are +-0.5 cell.
+Escala: os colchetes verdes do cursor de célula do chão medem **52 px de largura x 50 px de altura** no zoom da filmagem (quadro 618 de `B_*`, colchetes em abs 1333..1385 x 465..515). As distâncias em células abaixo usam isso (dx/52, dy/50, distância = Euclides) entre as barras de HP do atirador e do alvo (ambas as barras ficam a um deslocamento fixo abaixo dos pés). A escala e o deslocamento da barra são estimativas: as distâncias têm +-0,5 célula.
 
-Players' stats window: video 1 ASPD **161** (attack delay 2 x (200 - 161) x 10 = 780 ms); video 2 ASPD **181** (380 ms). Measured arrow-to-arrow interval in video 1: 47 / 46 frames = 783 ms, so `attackMT` here is about 780 ms.
+Janela de status dos jogadores: vídeo 1 ASPD **161** (atraso de ataque 2 x (200 - 161) x 10 = 780 ms); vídeo 2 ASPD **181** (380 ms). Intervalo medido de flecha a flecha no vídeo 1: 47 / 46 quadros = 783 ms, então `attackMT` aqui é cerca de 780 ms.
 
-## Arrow events measured (video 1)
+## Eventos de flecha medidos (vídeo 1)
 
-| # | Shooter-target distance | Attack start (first changed pose) | Arrow first / last seen | Number + hurt + white hit arc first seen | Sheet |
+| # | Distância atirador-alvo | Início do ataque (primeira pose alterada) | Flecha vista pela primeira / última vez | Número + dano recebido + arco branco de acerto vistos pela primeira vez | Folha |
 |---|---|---|---|---|---|
-| 1 | about 7.1 cells (dx 356 px, dy 92 px, monster nearly still) | f621 (10.45 s) | f636 (10.70) / f645 (10.85) = 10 frames | f647 (10.89 s) | `B_arrow7cells_22-39-21_10.40s.jpg`, `B_attackstart_...` |
-| 2 | about 5.3 cells (dx 270, dy 60); the monster WALKS toward the archer | f668 inferred (47 frames after #1) | f683 (11.49) / f689 (11.59) = 7 frames | f694 (11.67 s) | `B_arrow5cells_movingtarget_22-39-21_11.25s.jpg` |
-| 3 | about 1.2 cells (adjacent, dx 43, dy 39) | f714 (12.02 s) | f729 (12.27) / f731 (12.30) = 3 frames (partly behind the sprites) | f740 (12.46 s) | `B_arrow1cell_22-39-21_12.17s.jpg` |
-| 4 | far, about 11 cells across, 7 cells up (about 13 Euclid; beyond the 8-cell cap) | not framed (about f1917) | f1932 (32.50) / f1942 (32.67) = 11 frames | f1943 (32.68 s) | `B_arrowfar_launch_...32.30s.jpg`, `B_arrowfar_hit_...32.60s.jpg` |
-| 5 | about 9.5 cells (monster walks away to the right) | not framed | f2025 (34.07) / f2032 (34.19) = 8 frames (tip ends 110 px short of the monster's launch-time spot) | f2035 (34.24 s) | `B_arrow9cells_22-39-21_34.02s.jpg` |
+| 1 | cerca de 7,1 células (dx 356 px, dy 92 px, monstro quase parado) | f621 (10,45 s) | f636 (10,70) / f645 (10,85) = 10 quadros | f647 (10,89 s) | `B_arrow7cells_22-39-21_10.40s.jpg`, `B_attackstart_...` |
+| 2 | cerca de 5,3 células (dx 270, dy 60); o monstro ANDA em direção à arqueira | f668 inferido (47 quadros após o #1) | f683 (11,49) / f689 (11,59) = 7 quadros | f694 (11,67 s) | `B_arrow5cells_movingtarget_22-39-21_11.25s.jpg` |
+| 3 | cerca de 1,2 célula (adjacente, dx 43, dy 39) | f714 (12,02 s) | f729 (12,27) / f731 (12,30) = 3 quadros (parcialmente atrás dos sprites) | f740 (12,46 s) | `B_arrow1cell_22-39-21_12.17s.jpg` |
+| 4 | longe, cerca de 11 células na horizontal, 7 células para cima (cerca de 13 euclidianas; além do limite de 8 células) | não enquadrado (cerca de f1917) | f1932 (32,50) / f1942 (32,67) = 11 quadros | f1943 (32,68 s) | `B_arrowfar_launch_...32.30s.jpg`, `B_arrowfar_hit_...32.60s.jpg` |
+| 5 | cerca de 9,5 células (o monstro anda para a direita, afastando-se) | não enquadrado | f2025 (34,07) / f2032 (34,19) = 8 quadros (a ponta termina 110 px antes do ponto onde o monstro estava no lançamento) | f2035 (34,24 s) | `B_arrow9cells_22-39-21_34.02s.jpg` |
 
-Derived: attack start to arrow first seen = **15 frames (252 ms)** in #1 and #3 (and 15 in #2 by inference); arrow first seen to number = **11 frames (185 ms)** in #1, #2, #3, #4, and 10 frames (168 ms) in #5; attack start to number = 26 frames (437 ms) in #1 and #3. Arrow speed on screen: 34 to 44 px/frame (about 2,000 to 2,600 px/s), constant along the flight.
+Derivado: início do ataque até a flecha vista pela primeira vez = **15 quadros (252 ms)** no #1 e #3 (e 15 no #2 por inferência); flecha vista pela primeira vez até o número = **11 quadros (185 ms)** no #1, #2, #3, #4, e 10 quadros (168 ms) no #5; início do ataque até o número = 26 quadros (437 ms) no #1 e #3. Velocidade da flecha na tela: 34 a 44 px/quadro (cerca de 2.000 a 2.600 px/s), constante ao longo do voo.
 
-## Projectiles (plan 4.7)
+## Projéteis (plano 4.7)
 
-| Row | Lead | Measured | Evidence | Confidence | Verdict |
+| Linha | Hipótese | Medido | Evidência | Confiança | Veredicto |
 |---|---|---|---|---|---|
-| `FlightMs` | 192 ms | the arrow of the far shot (#4) is visible 11 frames = 185 ms (f1932 to f1942), the tip ending on the monster's body; the number the next frame | video 1, f1932..f1943 | 1 clean far sample, 1 more (#5) at 8 frames (tip stopped short, see surprises) | confirmed (within one frame) |
-| `FlightFullCells` (flight scales with cells up to 8) | `192 x cells / 8` | arrow visible 10 frames at 7.1 cells (lead 10.0 frames), 7 frames at 5.3 cells (lead 7.6), 3 frames at 1.2 cells (lead 1.7; first frames hidden behind the sprites), 11 frames at over 8 cells (cap, lead 11.4) | events #1 to #4 | 4 samples, spread about 1 frame | confirmed |
-| launch (player) | `At + hitFrame x 24 x attackMT / 432`, number at launch + flight | launch = attack start + 15 frames (252 ms). With `attackMT` = 780 ms and hit frame 6 the lead gives 260 ms: match. Hit frame that gives 252 ms is **5.8** (lead says roBrowserLegacy has a 5.85 special case: probably this one) | #1, #3 (#2 inferred) | 2 measured, equal | confirmed (hit frame 5.8 to 6) |
-| the number's wait | number at launch + flight (so shorter for a near target) | **number at launch + about 185 ms (11 frames) for 1.2, 5.3, 7.1 and over 8 cells alike**, so it does NOT shorten with distance; the arrow vanishes 8 frames (#3), 5 frames (#2), 1 frame (#1, #4) before the number. Total attack start to number = 26 frames (437 ms) in both framed events | #1, #2, #3, #4 (#5: 10 frames) | 5 samples, 10 to 11 frames | **contradicted if the plan means "launch + flight"; confirmed if it means the flat 192 ms of plan 4.7 text** (the reference row says "launch + flight"; fix the row) |
-| hurt and white hit arc | with the number | the monster's hurt pose, a white curved slash arc plus sparkles on the target, and the number all start on the same frame (#1 f647, #3 f740, #4 f1943, #5 f2035) | all | 4 samples | new value (the white arc is a hit effect; SPEC-0013 or an overlay detail) |
-| launch (monster) | at the hit moment | not visible (no shooting monster in the footage) | | | not visible |
-| `ProjectileHeight` | 1 cell (first value) | about 35 to 40 px above the shooter's feet at launch (arrow tail near the hip); at the target the tip is at the body's middle, about 30 to 40 px above the monster's feet; on screen the arrow keeps the same slope as the ground line between feet (-0.27 measured, -0.26 for the ground), so the height is constant along the flight. 40 px at 50 px/cell vertical = 0.8 cell on the screen, which is about 1 cell in world height | #1, #4 | 2 | new value: about 0.8 to 1 cell, keep 1 |
-| arrow path | straight line | straight, no arc, no fall; constant speed | #1, #4, #5 | many frames | confirmed |
-| follows a moving target? | no (flies to the position at launch) | **No.** In #2 the monster walks toward the archer; the arrow flies to where the monster stood at launch, passes the monster's body at f687 to f689 (monster now left of the arrow tip), then vanishes at that spot at f690; the number and hurt then show on the monster's current place 5 frames later. In #5 the monster walks away and the arrow stops 110 px short of the monster's launch spot at f2032 | #2, #5 | 2 | confirmed |
-| arrow picture | not in lead | thin flat line: dark maroon shaft about 2 px thick, a white-grey arrowhead at the front and a white-grey fletching at the back, length about 85 px at the default zoom (about 1.6 cells), pointing along the flight line | `B_arrowpicture_22-39-21_10.74s.jpg` | 1 close-up, same look in all events | new value |
-| arrow rotation | not in lead | one fixed angle for the whole flight, equal to the screen direction shooter to target (15 degrees above horizontal in #1; about 25 degrees in #4); the head always forward; no spin, no tumble | #1, #4 | 2 | new value |
-| arrow drawing order | | drawn over the monster's sprite while crossing it (#2 f687 to f689), over the archer's sprite at launch | #2, #1 | 2 | new value |
-| arrow at launch position | | first visible with its tail already at the archer's body (hip height), head about 70 to 100 px ahead of the body | #1 f636, #2 f683 | 2 | new value |
-| hit frame (bow) | 6 | about 5.8 (see launch) | | | confirmed |
-| hit frame (whip) | 6 | about **4** (see whip) | video 2 | 2 samples | contradicted |
-| attack motion rows | Dancer: 14 -> 2, 11 -> 3 | the bow shows a draw-and-release pose (one motion; I cannot tell Attack3 from Attack2 without the act file); the whip shows one motion with the whip unfurling | | | not decidable from the pictures |
-| `ProjectilePool` | 32 | not displayed. Overlap: shots are 783 ms apart and an arrow lives at most 190 ms, so 1 arrow is on screen at a time | | | not visible |
-| miss with a bow | | **not in the footage** (all bow shots in video 1 hit; the number shows each time) | | | not visible |
-| camera angles | | the camera does not rotate and the zoom does not change in either video | | | not visible |
+| `FlightMs` | 192 ms | a flecha do tiro distante (#4) fica visível 11 quadros = 185 ms (f1932 a f1942), a ponta terminando no corpo do monstro; o número no quadro seguinte | vídeo 1, f1932..f1943 | 1 amostra distante limpa, mais 1 (#5) com 8 quadros (ponta parou antes, ver surpresas) | confirmado (dentro de um quadro) |
+| `FlightFullCells` (o voo escala com as células até 8) | `192 x cells / 8` | flecha visível 10 quadros a 7,1 células (hipótese 10,0 quadros), 7 quadros a 5,3 células (hipótese 7,6), 3 quadros a 1,2 célula (hipótese 1,7; primeiros quadros escondidos atrás dos sprites), 11 quadros a mais de 8 células (limite, hipótese 11,4) | eventos #1 a #4 | 4 amostras, dispersão de cerca de 1 quadro | confirmado |
+| lançamento (jogador) | `At + hitFrame x 24 x attackMT / 432`, número no lançamento + voo | lançamento = início do ataque + 15 quadros (252 ms). Com `attackMT` = 780 ms e hit frame 6 a hipótese dá 260 ms: bate. O hit frame que dá 252 ms é **5,8** (a hipótese diz que o roBrowserLegacy tem um caso especial 5,85: provavelmente este) | #1, #3 (#2 inferido) | 2 medidos, iguais | confirmado (hit frame 5,8 a 6) |
+| a espera do número | número no lançamento + voo (então mais curto para um alvo próximo) | **número no lançamento + cerca de 185 ms (11 quadros) para 1,2, 5,3, 7,1 e mais de 8 células por igual**, então NÃO encurta com a distância; a flecha some 8 quadros (#3), 5 quadros (#2), 1 quadro (#1, #4) antes do número. Total início do ataque até o número = 26 quadros (437 ms) nos dois eventos enquadrados | #1, #2, #3, #4 (#5: 10 quadros) | 5 amostras, 10 a 11 quadros | **contradito se o plano quer dizer "lançamento + voo"; confirmado se quer dizer os 192 ms fixos do texto do plano 4.7** (a linha de referência diz "lançamento + voo"; corrigir a linha) |
+| dano recebido e arco branco de acerto | com o número | a pose de dano do monstro, um arco de corte branco curvo mais faíscas no alvo, e o número começam todos no mesmo quadro (#1 f647, #3 f740, #4 f1943, #5 f2035) | todos | 4 amostras | novo valor (o arco branco é um efeito de acerto; SPEC-0013 ou um detalhe do overlay) |
+| lançamento (monstro) | no momento do acerto | não visível (nenhum monstro atirador na filmagem) | | | não visível |
+| `ProjectileHeight` | 1 célula (primeiro valor) | cerca de 35 a 40 px acima dos pés do atirador no lançamento (cauda da flecha perto do quadril); no alvo a ponta fica no meio do corpo, cerca de 30 a 40 px acima dos pés do monstro; na tela a flecha mantém a mesma inclinação da linha do chão entre os pés (-0,27 medido, -0,26 para o chão), então a altura é constante ao longo do voo. 40 px a 50 px/célula na vertical = 0,8 célula na tela, que é cerca de 1 célula em altura de mundo | #1, #4 | 2 | novo valor: cerca de 0,8 a 1 célula, manter 1 |
+| trajeto da flecha | linha reta | reta, sem arco, sem queda; velocidade constante | #1, #4, #5 | muitos quadros | confirmado |
+| segue um alvo em movimento? | não (voa até a posição no lançamento) | **Não.** No #2 o monstro anda em direção à arqueira; a flecha voa até onde o monstro estava no lançamento, passa pelo corpo do monstro em f687 a f689 (monstro agora à esquerda da ponta da flecha), depois some naquele ponto em f690; o número e o dano recebido aparecem então no lugar atual do monstro 5 quadros depois. No #5 o monstro se afasta andando e a flecha para 110 px antes do ponto de lançamento do monstro em f2032 | #2, #5 | 2 | confirmado |
+| imagem da flecha | não está na hipótese | linha fina e plana: haste marrom-escura de cerca de 2 px de espessura, uma ponta branco-acinzentada na frente e uma pena branco-acinzentada atrás, comprimento cerca de 85 px no zoom padrão (cerca de 1,6 célula), apontando ao longo da linha de voo | `B_arrowpicture_22-39-21_10.74s.jpg` | 1 close-up, mesma aparência em todos os eventos | novo valor |
+| rotação da flecha | não está na hipótese | um ângulo fixo durante todo o voo, igual à direção na tela do atirador ao alvo (15 graus acima da horizontal no #1; cerca de 25 graus no #4); a ponta sempre à frente; sem giro, sem rolar | #1, #4 | 2 | novo valor |
+| ordem de desenho da flecha | | desenhada sobre o sprite do monstro ao cruzá-lo (#2 f687 a f689), sobre o sprite da arqueira no lançamento | #2, #1 | 2 | novo valor |
+| flecha na posição de lançamento | | primeiro visível com a cauda já no corpo da arqueira (altura do quadril), ponta cerca de 70 a 100 px à frente do corpo | #1 f636, #2 f683 | 2 | novo valor |
+| hit frame (arco) | 6 | cerca de 5,8 (ver lançamento) | | | confirmado |
+| hit frame (chicote) | 6 | cerca de **4** (ver chicote) | vídeo 2 | 2 amostras | contradito |
+| linhas de movimento de ataque | Dancer: 14 -> 2, 11 -> 3 | o arco mostra uma pose de puxar e soltar (um movimento; não consigo distinguir Attack3 de Attack2 sem o arquivo act); o chicote mostra um movimento com o chicote se desenrolando | | | não decidível pelas imagens |
+| `ProjectilePool` | 32 | não exibido. Sobreposição: os tiros ficam 783 ms afastados e uma flecha vive no máximo 190 ms, então há 1 flecha na tela por vez | | | não visível |
+| miss com arco | | **não está na filmagem** (todos os tiros de arco no vídeo 1 acertam; o número aparece todas as vezes) | | | não visível |
+| ângulos de câmera | | a câmera não gira e o zoom não muda em nenhum dos vídeos | | | não visível |
 
-## Whip (shot 13, video 2)
+## Chicote (shot 13, vídeo 2)
 
-| Row | Lead | Measured | Evidence | Confidence | Verdict |
+| Linha | Hipótese | Medido | Evidência | Confiança | Veredicto |
 |---|---|---|---|---|---|
-| projectile for the whip | none | none: no flying object. The red whip is part of the dancer's sprite motion: coiled at the hand at rest (f1132 to f1139), unfurled to a long line pointing up-right (f1140 to f1146; about 130 px long, going past the adjacent monster, so it does not aim at the target), then coiled again (f1152) | `B_whip_22-41-02_19.01s.jpg` | 3 attacks seen alike | confirmed |
-| attack start to number | hit frame 6 (about 7.6 frames at attackMT 380) | whip unfurls at f1140 (19.09 s); the number, the target's hurt and the white arc show at f1145 (19.18 s): **5 frames = 84 ms**. The previous attack: white arc at f1125, 20 frames before f1145. 84 ms = 4 frames of 24 ms x (380 / 432), so the hit frame is about 4 | f1139 to f1146; earlier hit f1125 (same pose rule) | 2 samples | **contradicted** (not 6; 4 or 3.6 to 4.5) |
-| motion length | fitted to `attackMT` | the unfurl-to-recoil motion lasts f1140 to f1152 = 12 frames (210 ms); the interval between attacks is 20 frames (336 ms) at ASPD 181 (amotion 380 ms by the formula; the displayed ASPD may include a buff change) | | 2 samples | new value |
-| the number | | shown at the target when the hit starts, with the white arc; no wait | f1145 | 2 | new value |
-| effect | | white curved slash arc plus a sparkle at the target on the hit frame, the same effect as for the bow hit | | | new value |
+| projétil para o chicote | nenhum | nenhum: nenhum objeto voador. O chicote vermelho faz parte do movimento do sprite da dançarina: enrolado na mão em repouso (f1132 a f1139), desenrolado numa linha longa apontando para cima e à direita (f1140 a f1146; cerca de 130 px de comprimento, passando do monstro adjacente, então não mira o alvo), depois enrolado de novo (f1152) | `B_whip_22-41-02_19.01s.jpg` | 3 ataques vistos iguais | confirmado |
+| início do ataque até o número | hit frame 6 (cerca de 7,6 quadros com attackMT 380) | o chicote se desenrola em f1140 (19,09 s); o número, o dano recebido do alvo e o arco branco aparecem em f1145 (19,18 s): **5 quadros = 84 ms**. O ataque anterior: arco branco em f1125, 20 quadros antes de f1145. 84 ms = 4 quadros de 24 ms x (380 / 432), então o hit frame é cerca de 4 | f1139 a f1146; acerto anterior f1125 (mesma regra de pose) | 2 amostras | **contradito** (não 6; 4 ou 3,6 a 4,5) |
+| duração do movimento | ajustada a `attackMT` | o movimento de desenrolar até o recuo dura f1140 a f1152 = 12 quadros (210 ms); o intervalo entre ataques é 20 quadros (336 ms) com ASPD 181 (amotion 380 ms pela fórmula; o ASPD exibido pode incluir uma mudança de buff) | | 2 amostras | novo valor |
+| o número | | mostrado no alvo quando o acerto começa, com o arco branco; sem espera | f1145 | 2 | novo valor |
+| efeito | | arco de corte branco curvo mais uma faísca no alvo no hit frame, o mesmo efeito do acerto do arco | | | novo valor |
 
-## Other rows these videos answer
+## Outras linhas que estes vídeos respondem
 
-| Section / row | Lead | Measured | Evidence | Confidence | Verdict |
+| Seção / linha | Hipótese | Medido | Evidência | Confiança | Veredicto |
 |---|---|---|---|---|---|
-| Timeline: hit moment | `At + attackMT` | for the bow: At + 252 ms (arrow launch) + 185 ms = At + 437 ms with `attackMT` about 780; so the number is at `At + 0.56 x attackMT`, not `At + attackMT` | #1, #3 | 2 samples | **contradicted** for ranged attacks (the plan's own 4.7 formula, launch + 192, gives 260 + 192 = 452 ms, which matches) |
-| Timeline: hit moment (whip) | `At + attackMT` | At + 84 ms with `attackMT` about 380 | video 2 | 2 | contradicted |
-| `NumberMs` (1,500 ms), alpha, scale | `Damage.js` | the number of #4 (first at f1943 = 32.68 s) is still faintly visible at 33.45 s (0.8 s later) and gone by 34 s: plausible with 1.5 s fade, not measured exactly | video 1 | 1 | not measured |
-| number size | world size | the digits scale from large to small while rising, as in the lead (see `B_arrow*` sheets, the "3 7 3" series) | video 1 | qualitative | confirmed qualitatively |
+| Timeline: momento do acerto | `At + attackMT` | para o arco: At + 252 ms (lançamento da flecha) + 185 ms = At + 437 ms com `attackMT` cerca de 780; então o número fica em `At + 0,56 x attackMT`, não `At + attackMT` | #1, #3 | 2 amostras | **contradito** para ataques à distância (a própria fórmula do plano 4.7, lançamento + 192, dá 260 + 192 = 452 ms, que bate) |
+| Timeline: momento do acerto (chicote) | `At + attackMT` | At + 84 ms com `attackMT` cerca de 380 | vídeo 2 | 2 | contradito |
+| `NumberMs` (1.500 ms), alpha, escala | `Damage.js` | o número do #4 (primeiro em f1943 = 32,68 s) ainda é fracamente visível em 33,45 s (0,8 s depois) e sumido em 34 s: plausível com desvanecimento de 1,5 s, não medido exatamente | vídeo 1 | 1 | não medido |
+| tamanho do número | tamanho de mundo | os dígitos escalam de grande para pequeno enquanto sobem, como na hipótese (ver as folhas `B_arrow*`, a série "3 7 3") | vídeo 1 | qualitativo | confirmado qualitativamente |
 
-## Rules and surprises (the plan does not know)
+## Regras e surpresas (que o plano não conhece)
 
-1. **The number does not wait for the arrow, it waits a fixed 11 frames (about 185 ms, equal to the 8-cell flight) after launch, whatever the distance.** A near target sees the arrow vanish up to 8 frames before the number. Make `Times` return `arrives = launch + 192 ms` for the number when the attacker is a player (the plan's "number at launch + 192 ms" text); the reference row "launch + flight" is wrong for the number (right for the arrow's disappearance).
-2. The arrow flies to the target's position at launch and vanishes there even if the target has moved (#2, #5). The number and hurt are on the target's current place.
-3. Attack start to arrow launch is 15 frames at attackMT 780 (hit frame 5.8): the lead's 6 is right for the bow (within 1 frame). For the whip it is about 4. Hit frame needs a per-weapon value (bow 5.8 to 6, whip 4).
-4. The white curved slash arc plus sparkles on the target on every hit (bow and whip, normal hits) is a hit effect not in the plan.
-5. Arrow length about 85 px (about 1.6 cells), thin; the arrow's tail is already at the archer's body on its first frame, so the draw can start at the shooter's position.
-6. In #5 the arrow ends 110 px (about 2 cells) short of the monster's launch-time position at f2032, after only 8 frames; the flight there was not full length. Possible causes: the shown positions at launch differ from what I read, or the arrow's flight uses the target cell the server knew. One sample: do not rely on it.
-7. Cell scale: 52 x 50 px per cell at the default zoom (the ground cursor), pitch nearly top-down.
-8. The monster's hurt pose, number and arc start on the same frame; for a bow the monster is not hurt when the arrow passes it (#2).
+1. **O número não espera pela flecha, espera 11 quadros fixos (cerca de 185 ms, igual ao voo de 8 células) após o lançamento, qualquer que seja a distância.** Um alvo próximo vê a flecha sumir até 8 quadros antes do número. Fazer `Times` retornar `arrives = launch + 192 ms` para o número quando o atacante é um jogador (o texto "número no lançamento + 192 ms" do plano); a linha de referência "lançamento + voo" está errada para o número (certa para o desaparecimento da flecha).
+2. A flecha voa até a posição do alvo no lançamento e some ali mesmo se o alvo se moveu (#2, #5). O número e o dano recebido ficam no lugar atual do alvo.
+3. Início do ataque até o lançamento da flecha é 15 quadros com attackMT 780 (hit frame 5,8): o 6 da hipótese está certo para o arco (dentro de 1 quadro). Para o chicote é cerca de 4. O hit frame precisa de um valor por arma (arco 5,8 a 6, chicote 4).
+4. O arco de corte branco curvo mais faíscas no alvo em todo acerto (arco e chicote, acertos normais) é um efeito de acerto que não está no plano.
+5. Comprimento da flecha cerca de 85 px (cerca de 1,6 célula), fina; a cauda da flecha já está no corpo da arqueira no seu primeiro quadro, então o desenho pode começar na posição do atirador.
+6. No #5 a flecha termina 110 px (cerca de 2 células) antes da posição do monstro no lançamento em f2032, após apenas 8 quadros; o voo ali não teve o comprimento total. Causas possíveis: as posições mostradas no lançamento diferem do que li, ou o voo da flecha usa a célula alvo que o servidor conhecia. Uma amostra: não confiar nisso.
+7. Escala da célula: 52 x 50 px por célula no zoom padrão (o cursor do chão), inclinação quase de cima para baixo.
+8. A pose de dano recebido do monstro, o número e o arco começam no mesmo quadro; para um arco o monstro não é ferido quando a flecha passa por ele (#2).
 
-## Not answered by this footage
+## Não respondido por esta filmagem
 
-- Miss with a bow or whip; own miss pictures; camera angle variants; monster archers (shot 12); guns, shuriken, instruments.
-- The precise attack-start frame of events #2, #4, #5 (inferred or not framed).
-- Whether attack motion number is 2 or 3 for the bow (needs `act` comparison).
-- Whip hit frame needs more samples at another ASPD.
+- Miss com arco ou chicote; imagens de miss próprio; variantes de ângulo de câmera; monstros arqueiros (shot 12); armas de fogo, shuriken, instrumentos.
+- O quadro exato de início de ataque dos eventos #2, #4, #5 (inferido ou não enquadrado).
+- Se o número do movimento de ataque é 2 ou 3 para o arco (precisa de comparação de `act`).
+- O hit frame do chicote precisa de mais amostras com outro ASPD.
 
-## Key frames saved (this folder)
+## Quadros-chave salvos (nesta pasta)
 
-- `B_attackstart_22-39-21_10.40s.jpg`: the dancer f618 to f641, attack start f621, arrow at f636.
-- `B_arrow7cells_22-39-21_10.40s.jpg`: event 1, f618 to f653 (arrow, number and hit arc at f647).
-- `B_arrow5cells_movingtarget_22-39-21_11.25s.jpg`: event 2, the arrow passing a walking monster.
-- `B_arrow1cell_22-39-21_12.17s.jpg`: event 3, adjacent target, arrow gone 8 frames before the number.
-- `B_arrowfar_launch_22-39-21_32.30s.jpg`, `B_arrowfar_hit_22-39-21_32.60s.jpg`: event 4, the far shot.
-- `B_arrow9cells_22-39-21_34.02s.jpg`: event 5.
-- `B_arrowpicture_22-39-21_10.74s.jpg`: the arrow close-up, 8 times.
-- `B_whip_22-41-02_19.01s.jpg`, `B_whip_wide_22-41-02_18.85s.jpg`: the whip attack f1125 to f1157.
-- `B_aspd_bow_22-39-21_11.00s.jpg`, `B_aspd_whip_22-41-02_19.00s.jpg`: the stats windows (ASPD 161 and 181).
+- `B_attackstart_22-39-21_10.40s.jpg`: a dançarina f618 a f641, início do ataque f621, flecha em f636.
+- `B_arrow7cells_22-39-21_10.40s.jpg`: evento 1, f618 a f653 (flecha, número e arco de acerto em f647).
+- `B_arrow5cells_movingtarget_22-39-21_11.25s.jpg`: evento 2, a flecha passando por um monstro que anda.
+- `B_arrow1cell_22-39-21_12.17s.jpg`: evento 3, alvo adjacente, flecha sumida 8 quadros antes do número.
+- `B_arrowfar_launch_22-39-21_32.30s.jpg`, `B_arrowfar_hit_22-39-21_32.60s.jpg`: evento 4, o tiro distante.
+- `B_arrow9cells_22-39-21_34.02s.jpg`: evento 5.
+- `B_arrowpicture_22-39-21_10.74s.jpg`: o close-up da flecha, 8 vezes.
+- `B_whip_22-41-02_19.01s.jpg`, `B_whip_wide_22-41-02_18.85s.jpg`: o ataque de chicote f1125 a f1157.
+- `B_aspd_bow_22-39-21_11.00s.jpg`, `B_aspd_whip_22-41-02_19.00s.jpg`: as janelas de status (ASPD 161 e 181).

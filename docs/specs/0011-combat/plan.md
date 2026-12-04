@@ -1,190 +1,190 @@
-# PLAN-0011: Combat
+# PLAN-0011: Combate
 
 | | |
 |---|---|
-| **Implements** | [spec.md](spec.md) (SPEC-0011, approved 2026-11-22; revision approved 2026-11-23: FR-4 amended, FR-15 added) |
-| **Status** | Implemented (2026-11-23, T9.6; approved by the owner; owner, 2026-11-23: revision for FR-4 and FR-15: §2 diagram, §3, §4.6, §4.7, §6.1, §7, §8 D18 and D20 to D27, §9, §10; earlier version approved by the owner 2026-11-22) |
-| **Audience** | Architects, senior developers, AI agents |
+| **Implementa** | [spec.md](spec.md) (SPEC-0011, aprovada em 2026-11-22; revisão aprovada em 2026-11-23: FR-4 alterado, FR-15 adicionado) |
+| **Status** | Implemented (2026-11-23, T9.6; aprovado pelo dono; dono, 2026-11-23: revisão para FR-4 e FR-15: §2 diagrama, §3, §4.6, §4.7, §6.1, §7, §8 D18 e D20 a D27, §9, §10; versão anterior aprovada pelo dono em 2026-11-22) |
+| **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
-> This file defines **how**. Requirement IDs (`FR-n`) refer to `spec.md`. Packets and flow are [PLAN-0001](../0001-networking-core/plan.md) (packet rules normative in [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md)); animations and unit display [PLAN-0009](../0009-unit-display/plan.md); the world model, the server clock, the own character, picking and the presenter [PLAN-0010](../0010-world-session/plan.md). This plan adds four things to them: **combat state in the world model**, **the own character's combat rules**, **a timeline that turns each blow into motions, numbers and projectiles**, and **what draws those**.
+> Este arquivo define o **como**. Os IDs de requisito (`FR-n`) referem-se a `spec.md`. Pacotes e fluxo estão no [PLAN-0001](../0001-networking-core/plan.md) (regras de pacote normativas em [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md)); animações e exibição de unidades no [PLAN-0009](../0009-unit-display/plan.md); o modelo de mundo, o relógio do servidor, o personagem próprio, a seleção (picking) e o presenter no [PLAN-0010](../0010-world-session/plan.md). Este plano acrescenta quatro coisas a eles: **o estado de combate no modelo de mundo**, **as regras de combate do personagem próprio**, **uma timeline que transforma cada golpe em movimentos, números e projéteis**, e **o que desenha tudo isso**.
 
-## 1. Constraints and assumptions
+## 1. Restrições e premissas
 
-- **Builds on SPEC-0010** (merged into `main`, `97162719d`). Where this plan and the merged code differ on a signature, the code wins and the difference goes under Decisions (as PLAN-0010 §1).
-- **No new third-party library.** UI Toolkit (`com.unity.modules.uielements`) is already in the manifest.
-- **Pure core, thin components** (PLAN-0010 D1): range, approach, timeline, number motion, projectile choice and the restart rules are plain C# with no scene. Components read and draw.
-- **Two times.** The model holds what the server said, when it said it. The timeline holds what is *shown*, which is later (a hit moment is after the blow's packet). Nothing in the model waits for the display (D2).
-- **Hercules facts** (`Hercules-2026.09/src/map`, read 2026-11-22) beyond those in spec §6:
+- **Parte da SPEC-0010** (mesclada em `main`, `97162719d`). Onde este plano e o código mesclado divergem em uma assinatura, o código vence e a diferença vai em Decisões (como no PLAN-0010 §1).
+- **Nenhuma biblioteca de terceiros nova.** O UI Toolkit (`com.unity.modules.uielements`) já está no manifesto.
+- **Núcleo puro, componentes finos** (PLAN-0010 D1): alcance, aproximação, timeline, movimento dos números, escolha de projétil e as regras de reinício são C# puro, sem cena. Os componentes leem e desenham.
+- **Dois tempos.** O modelo guarda o que o servidor disse, quando disse. A timeline guarda o que é *mostrado*, que vem depois (o momento do acerto é posterior ao pacote do golpe). Nada no modelo espera pela exibição (D2).
+- **Fatos do Hercules** (`Hercules-2026.09/src/map`, lido em 2026-11-22) além dos da spec §6:
 
-| # | Fact | Where | Effect here |
+| # | Fato | Onde | Efeito aqui |
 |---|---|---|---|
-| H1 | An attack also needs a **line of sight**: `path_search_long(…, CELL_CHKWALL)` from the attacker's to the target's cell. When it fails the server drops the attack and **sends nothing** | `unit_attack_timer_sub`, `battle_check_range` | The client's range rule includes it (§4.4); a continuous attack that goes silent is asked for again (§4.5) |
-| H2 | `CELL_CHKWALL` = neither walkable nor shootable; a cliff (type 5) does not block | `map_getcellp`, `map_gat2cell` | `IWalkGrid.BlocksSight` (§4.4) |
-| H3 | The range is tested on full cells: `(int)(sqrt(dx² + dy²) − 0.0625) ≤ range`, `range + 1` while the target walks or for a request the server kept while the player walked (`step_attack`); targets more than 14 cells away (square) are refused | `path.cpp` `distance_client`, `battle_check_range` | §4.4 |
-| H4 | A request while the player walks and not within `range − 1` is kept and run at the next full step, then tested with `range + 1`. A walk request deletes a kept one | `unit_attack`, `unit_steptimer`, `unit_walk_toxy` | The client may ask as soon as its own server cell is in range, also while walking, and sends no walk after the request (§4.5) |
-| H5 | A walk request during the walk delay after a blow (`attack_walk_delay`: the attacker's `amotion`) is **kept by the server** and run when the delay ends (up to 2 s); every accepted walk stops the attack | `unit_walk_toxy` (flag 4), `unit_stop_attack` | The client sends the walk at once and buffers nothing (§4.5) |
-| H6 | A continuous attack ends silently when: no line of sight, weight ≥ 90 %, warg riding, a status that forbids attacking. With no arrows the server answers `ZC_ACTION_FAILURE` `0x013B` (type 0) | `unit_attack`, `pc_can_attack`, `battle_check_arrows`, `clif_arrow_fail` | Watchdog with a limit (§4.5); `0x013B` ends the attack |
-| H7 | An attack sends `UNIT_STOP_MOVE` for the player first (`clif_fixpos`) when it was asked for (not for the repeats) | `unit_attack_timer_sub` | Already handled (SPEC-0010 FR-7); it must not end a motion (§4.6) |
-| H8 | Damage is applied `amotion` after the blow; for attackers that are not players `amotion` is capped at **1,000 ms** there (a constant in the code), while the packet carries the uncapped value. 268 of the 1,759 monsters of `db/re/mob_db.conf` have an attack motion above that (at most 2,000 after the server's limit). No packet says when the damage is applied: `DAMAGE` is sent once, at the start of the blow; after it only the new HP arrives | `battle_delay_damage`, `mob_db` | Shown by the packet's value, not by the cap (D3); a death that arrives earlier waits (§4.6) |
-| H9 | A monster's death notice (`UNIT_VANISH` 1) is sent **250 ms after** the damage was applied; a player's at once. A monster that looks like a player class dies at once too, and vanishes (reason 0) 3 s later | `mob_dead` (`clearunit_delayed(…, tick + 250)`), `pc_dead` | A monster's hurt motion has about 250 ms before its death (§4.6, FR-9) |
-| H10 | Each damage or heal of a monster below full HP re-sends `0x09FD` with `maxHP`, `HP`, the killing blow with HP 0. At full HP nothing is sent (a monster healed to full is **not** reported) | `mob_damage`, `mob_heal`, `clif_show_monster_hp_bar` | `HP` is taken from all three entry packets (§4.2); limit in §9 |
-| H11 | Self damage (poison and others) is a damage packet with source = target, both times 0 and often `count` 0; `@heal` sends negative damage the same way; an absorbed blow is −1 | callers of `clif->damage` | §4.6 rules for `attackMT` 0, `count` 0 and negative damage |
-| H12 | The restart answers `CZ_RESTART` 0 with a map change; with `ZC_RESURRECTION` when the warp fails | `pc_respawn` | §4.11 |
-| H13 | `0x00B1` is never sent at this PACKETVER: EXP and zeny use `0x0ACB` | `clif_updatestatus` | Not implemented (§4.1) |
+| H1 | Um ataque também precisa de **linha de visão**: `path_search_long(…, CELL_CHKWALL)` da célula do atacante até a do alvo. Quando falha, o servidor descarta o ataque e **não envia nada** | `unit_attack_timer_sub`, `battle_check_range` | A regra de alcance do cliente a inclui (§4.4); um ataque contínuo que fica em silêncio é pedido de novo (§4.5) |
+| H2 | `CELL_CHKWALL` = nem caminhável nem atirável; um penhasco (tipo 5) não bloqueia | `map_getcellp`, `map_gat2cell` | `IWalkGrid.BlocksSight` (§4.4) |
+| H3 | O alcance é testado em células inteiras: `(int)(sqrt(dx² + dy²) − 0.0625) ≤ range`, `range + 1` enquanto o alvo anda ou para um pedido que o servidor manteve enquanto o jogador andava (`step_attack`); alvos a mais de 14 células de distância (quadrado) são recusados | `path.cpp` `distance_client`, `battle_check_range` | §4.4 |
+| H4 | Um pedido enquanto o jogador anda e fora de `range − 1` é mantido e executado no próximo passo completo, e então testado com `range + 1`. Um pedido de andar apaga um mantido | `unit_attack`, `unit_steptimer`, `unit_walk_toxy` | O cliente pode pedir assim que sua própria célula do servidor estiver no alcance, também enquanto anda, e não envia andar depois do pedido (§4.5) |
+| H5 | Um pedido de andar durante o atraso de andar após um golpe (`attack_walk_delay`: o `amotion` do atacante) é **mantido pelo servidor** e executado quando o atraso termina (até 2 s); todo andar aceito interrompe o ataque | `unit_walk_toxy` (flag 4), `unit_stop_attack` | O cliente envia o andar imediatamente e não guarda nada em buffer (§4.5) |
+| H6 | Um ataque contínuo termina em silêncio quando: sem linha de visão, peso ≥ 90 %, montado em warg, um status que proíbe atacar. Sem flechas o servidor responde `ZC_ACTION_FAILURE` `0x013B` (tipo 0) | `unit_attack`, `pc_can_attack`, `battle_check_arrows`, `clif_arrow_fail` | Watchdog com limite (§4.5); `0x013B` termina o ataque |
+| H7 | Um ataque envia `UNIT_STOP_MOVE` para o jogador primeiro (`clif_fixpos`) quando foi pedido (não nas repetições) | `unit_attack_timer_sub` | Já tratado (SPEC-0010 FR-7); não pode terminar um movimento (§4.6) |
+| H8 | O dano é aplicado `amotion` depois do golpe; para atacantes que não são jogadores o `amotion` é limitado a **1.000 ms** ali (uma constante no código), enquanto o pacote carrega o valor sem limite. 268 dos 1.759 monstros de `db/re/mob_db.conf` têm movimento de ataque acima disso (no máximo 2.000 pelo limite do servidor). Nenhum pacote diz quando o dano é aplicado: `DAMAGE` é enviado uma vez, no início do golpe; depois dele só chega o novo HP | `battle_delay_damage`, `mob_db` | Mostrado pelo valor do pacote, não pelo limite (D3); uma morte que chega antes espera (§4.6) |
+| H9 | O aviso de morte de um monstro (`UNIT_VANISH` 1) é enviado **250 ms depois** de o dano ter sido aplicado; o de um jogador, imediatamente. Um monstro que parece uma classe de jogador também morre imediatamente, e some (motivo 0) 3 s depois | `mob_dead` (`clearunit_delayed(…, tick + 250)`), `pc_dead` | O movimento de dano de um monstro tem cerca de 250 ms antes de sua morte (§4.6, FR-9) |
+| H10 | Cada dano ou cura de um monstro abaixo do HP cheio reenvia `0x09FD` com `maxHP`, `HP`, o golpe mortal com HP 0. Com HP cheio nada é enviado (um monstro curado até o máximo **não** é informado) | `mob_damage`, `mob_heal`, `clif_show_monster_hp_bar` | `HP` é tomado dos três pacotes de entrada (§4.2); limite em §9 |
+| H11 | Dano em si mesmo (veneno e outros) é um pacote de dano com origem = alvo, ambos os tempos 0 e frequentemente `count` 0; `@heal` envia dano negativo do mesmo modo; um golpe absorvido é −1 | chamadores de `clif->damage` | Regras do §4.6 para `attackMT` 0, `count` 0 e dano negativo |
+| H12 | O reinício responde `CZ_RESTART` 0 com uma troca de mapa; com `ZC_RESURRECTION` quando o warp falha | `pc_respawn` | §4.11 |
+| H13 | `0x00B1` nunca é enviado neste PACKETVER: EXP e zeny usam `0x0ACB` | `clif_updatestatus` | Não implementado (§4.1) |
 
-- **Client data** (extracted GRF, checked 2026-11-22): `sprite/이팩트/숫자` (digits 0 to 9 and two suffixes, 6 × 11 to 13 × 13 px) and `sprite/이팩트/msg` (0 miss, 1 guard, 2 critical, 3 critical background, 4 lucky background, 5 lucky; meanings from roBrowserLegacy) are there and **already imported** (effect category); `sprite/npc/skel_archer_arrow` (one frame, 8 × 61) is there and not imported yet; `sprite/cursors` action 5 is the attack cursor (lead). **The window textures of the restart prompt (`esc_*.bmp`) are not in the extracted data** and its label texts were not found in it (T0.4 asks the owner).
-- **roBrowserLegacy** (read 2026-11-22: `Entity.js` `onEntityAction`, `Damage.js`, `EntityLife.js`, `WeaponAction.js`, `EquipmentRules.js`, `ArrowFlight.js`, `AttackEffectTable.js`, `Escape.html`) gives the first values of §4.6 to §4.9. They are **leads**: each is one setting or one table row, marked *(lead)*, and replaced by what the original client's footage shows (T0.3). A correction is a setting change plus a Decisions note, not a redesign.
-- **Phase 0 checks** ([tasks.md](tasks.md)): **T0.1** packets of §4.1 against `packets_struct.h`, `clif.cpp` and captures; **T0.2** the plugin's new output (the fights are recorded in T1.5, when the packets exist); **T0.3** measurements on the owner's footage of the original client (shot list in §6.3); **T0.4** restart prompt: labels, images and layout from the original client. T0.3 and T0.4 depend on the owner and do not block the code phases; the evidence phase does not close without them.
+- **Dados do cliente** (GRF extraído, verificado em 2026-11-22): `sprite/이팩트/숫자` (dígitos de 0 a 9 e dois sufixos, 6 × 11 a 13 × 13 px) e `sprite/이팩트/msg` (0 miss, 1 guard, 2 critical, 3 fundo de critical, 4 fundo de lucky, 5 lucky; significados do roBrowserLegacy) estão lá e **já importados** (categoria de efeito); `sprite/npc/skel_archer_arrow` (um quadro, 8 × 61) está lá e ainda não foi importado; `sprite/cursors` ação 5 é o cursor de ataque (lead). **As texturas de janela do prompt de reinício (`esc_*.bmp`) não estão nos dados extraídos** e os textos de seus rótulos não foram encontrados neles (T0.4 pergunta ao dono).
+- **roBrowserLegacy** (lido em 2026-11-22: `Entity.js` `onEntityAction`, `Damage.js`, `EntityLife.js`, `WeaponAction.js`, `EquipmentRules.js`, `ArrowFlight.js`, `AttackEffectTable.js`, `Escape.html`) fornece os primeiros valores do §4.6 ao §4.9. São **leads**: cada um é uma configuração ou uma linha de tabela, marcado *(lead)*, e substituído pelo que a filmagem do cliente original mostrar (T0.3). Uma correção é uma mudança de configuração mais uma nota em Decisões, não um redesenho.
+- **Verificações da Fase 0** ([tasks.md](tasks.md)): **T0.1** pacotes do §4.1 contra `packets_struct.h`, `clif.cpp` e capturas; **T0.2** a nova saída do plugin (as lutas são gravadas em T1.5, quando os pacotes existirem); **T0.3** medições na filmagem do cliente original feita pelo dono (lista de tomadas no §6.3); **T0.4** prompt de reinício: rótulos, imagens e layout do cliente original. T0.3 e T0.4 dependem do dono e não bloqueiam as fases de código; a fase de evidências não fecha sem elas.
 
-## 2. Architecture
+## 2. Arquitetura
 
-Satisfies FR-1 to FR-14.
+Satisfaz FR-1 a FR-14.
 
 ```mermaid
 flowchart LR
-    Packets["packets"] --> Session["WorldSession"]
+    Packets["pacotes"] --> Session["WorldSession"]
     Session --> Model["WorldModel (Entity: + Hp, MaxHp, TargetId, LastBlow)"]
-    Session --> Status["OwnStatus (HP, SP, levels, EXP, range)"]
-    Session --> Timeline["CombatTimeline: pending hits → unit motions, numbers, projectiles"]
-    Tables["AttackMotions, ProjectileRules (pure tables)"] --> Timeline
-    Session -- "event BlowReceived(in Blow)" --> Hud["dev HUD"]
-    Presenter["WorldPresenter"] -. "read" .-> Model
-    Presenter -. "read (motions)" .-> Timeline
-    Overlay["CombatOverlay"] -. "read (bars)" .-> Status
-    Hud -. "read" .-> Status
-    Overlay -. "read (numbers, projectiles)" .-> Timeline
-    subgraph Input["input"]
+    Session --> Status["OwnStatus (HP, SP, níveis, EXP, alcance)"]
+    Session --> Timeline["CombatTimeline: acertos pendentes → movimentos de unidade, números, projéteis"]
+    Tables["AttackMotions, ProjectileRules (tabelas puras)"] --> Timeline
+    Session -- "event BlowReceived(in Blow)" --> Hud["HUD de dev"]
+    Presenter["WorldPresenter"] -. "lê" .-> Model
+    Presenter -. "lê (movimentos)" .-> Timeline
+    Overlay["CombatOverlay"] -. "lê (barras)" .-> Status
+    Hud -. "lê" .-> Status
+    Overlay -. "lê (números, projéteis)" .-> Timeline
+    subgraph Input["entrada"]
         OwnInput["OwnInput"] --> Picker["UnitPicker"] --> Combat["OwnCombat (idle / approaching / attacking / fetching)"]
-        PromptView["RestartPromptView"] --> Prompt["RestartPrompt (pure)"]
+        PromptView["RestartPromptView"] --> Prompt["RestartPrompt (puro)"]
     end
     Combat --> Out1["REQUEST_ACT, STOP_ATTACK, PICKUP_ITEM, REQUEST_MOVE"]
     Prompt --> Out2["RESTART"]
 ```
 
-Per frame, in `WorldBootstrap.LateUpdate` (order 10, as before): `WorldModel.Advance(now)` → **`OwnCombat.Tick(now)`** → **`CombatTimeline.Advance(now)`** → `RestartPrompt.Update()` → `WorldPresenter.Sync` (base animation, or the timeline's motion when one plays). After the camera (`RoCamera` 50, brain 100) and the units (900): **`CombatOverlay` (950)** writes the number and bar meshes and places the projectiles with the final camera.
+Por quadro, em `WorldBootstrap.LateUpdate` (ordem 10, como antes): `WorldModel.Advance(now)` → **`OwnCombat.Tick(now)`** → **`CombatTimeline.Advance(now)`** → `RestartPrompt.Update()` → `WorldPresenter.Sync` (animação base, ou o movimento da timeline quando um está tocando). Depois da câmera (`RoCamera` 50, brain 100) e das unidades (900): **`CombatOverlay` (950)** escreve as malhas de números e barras e posiciona os projéteis com a câmera final.
 
-## 3. Assemblies and file layout
+## 3. Assemblies e organização de arquivos
 
-Satisfies FR-13 (placement) and the dev-only rule.
+Satisfaz FR-13 (posicionamento) e a regra de somente-dev.
 
-| Assembly | Path | Contents |
+| Assembly | Caminho | Conteúdo |
 |---|---|---|
-| `Uninarok.Networking` (changed) | `Assets/Scripts/Networking/Runtime/Packets/` | new packets (§4.1), `PacketIds` |
-| `Uninarok.World` (changed) | `Assets/Scripts/World/Combat/` | `Blow`, `BlowKind`, `OwnStatus`, `AttackRange`, `OwnCombat`, `CombatTimeline`, `UnitMotion`, `DamageNumber`, `NumberMotion`, `Projectile`, `ProjectileRules`, `AttackMotions`, `IWeaponTypes`, `RestartPrompt`, `CombatSettings` |
-| | `Assets/Scripts/World/` | `Entity`, `WorldModel`, `WorldSession`, `OwnCharacter`, `WalkGrid`, `HerculesPathfinder` (additions) |
-| `Uninarok.Units` (changed) | `Assets/Scripts/Units/` | `UnitClock.FitMs`, `UnitView.PlayFor`, `UnitView.PickRect`, weapon types in `CompositionTables`; `Rules/JobFamilies.cs`: the job family table of FR-15 (`RowJobOf`, §4.7, D20), the place PLAN-0009 §4.11 and R16 reserve for it |
-| `Uninarok.World.View` (changed) | `Assets/Scripts/World/View/Combat/` | `UnitPicker`, `CombatOverlay`, `QuadMesh`, `DamageNumberMesh`, `UnitBarMesh`, `ProjectileView`, `CatalogWeaponTypes`; `OwnInput`, `MouseCursor`, `GroundItemView`, `WorldPresenter`, `WorldBootstrap` (additions) |
-| `Uninarok.World.UI` (new) | `Assets/Scripts/World/UI/` | `RestartPromptView` (UI Toolkit). References `Uninarok.World`, `Uninarok.World.View`, `Unity.InputSystem` |
-| `Uninarok.World.Dev` (changed) | `Assets/Scripts/World/Dev/` | `CombatDebugView`, `/noctrl` in `DevCommandLine` |
-| RoImport (changed) | `Assets/Editor/RoImport/Core/Catalog/Composition/` | weapon types into the composition tables (§4.7) |
-| Hercules plugin (changed, dev tool) | `Hercules-2026.09/src/plugins/uninarok_pathdump/` | HP in the view lines and a status line of the player (§6.2) |
-| Tests | `Assets/Tests/EditMode/World/Combat/`, `EditMode/Networking/`, `EditMode/Units/`, `PlayMode/World/` | §6 |
+| `Uninarok.Networking` (alterado) | `Assets/Scripts/Networking/Runtime/Packets/` | pacotes novos (§4.1), `PacketIds` |
+| `Uninarok.World` (alterado) | `Assets/Scripts/World/Combat/` | `Blow`, `BlowKind`, `OwnStatus`, `AttackRange`, `OwnCombat`, `CombatTimeline`, `UnitMotion`, `DamageNumber`, `NumberMotion`, `Projectile`, `ProjectileRules`, `AttackMotions`, `IWeaponTypes`, `RestartPrompt`, `CombatSettings` |
+| | `Assets/Scripts/World/` | `Entity`, `WorldModel`, `WorldSession`, `OwnCharacter`, `WalkGrid`, `HerculesPathfinder` (adições) |
+| `Uninarok.Units` (alterado) | `Assets/Scripts/Units/` | `UnitClock.FitMs`, `UnitView.PlayFor`, `UnitView.PickRect`, tipos de arma em `CompositionTables`; `Rules/JobFamilies.cs`: a tabela de famílias de job do FR-15 (`RowJobOf`, §4.7, D20), o lugar que o PLAN-0009 §4.11 e R16 reservam para ela |
+| `Uninarok.World.View` (alterado) | `Assets/Scripts/World/View/Combat/` | `UnitPicker`, `CombatOverlay`, `QuadMesh`, `DamageNumberMesh`, `UnitBarMesh`, `ProjectileView`, `CatalogWeaponTypes`; `OwnInput`, `MouseCursor`, `GroundItemView`, `WorldPresenter`, `WorldBootstrap` (adições) |
+| `Uninarok.World.UI` (novo) | `Assets/Scripts/World/UI/` | `RestartPromptView` (UI Toolkit). Referencia `Uninarok.World`, `Uninarok.World.View`, `Unity.InputSystem` |
+| `Uninarok.World.Dev` (alterado) | `Assets/Scripts/World/Dev/` | `CombatDebugView`, `/noctrl` em `DevCommandLine` |
+| RoImport (alterado) | `Assets/Editor/RoImport/Core/Catalog/Composition/` | tipos de arma nas tabelas de composição (§4.7) |
+| Plugin do Hercules (alterado, ferramenta de dev) | `Hercules-2026.09/src/plugins/uninarok_pathdump/` | HP nas linhas de visão e uma linha de status do jogador (§6.2) |
+| Testes | `Assets/Tests/EditMode/World/Combat/`, `EditMode/Networking/`, `EditMode/Units/`, `PlayMode/World/` | §6 |
 
-Data: `Assets/Settings/World/CombatSettings.asset` (every value of §4.5 to §4.9, the sprite references: digits, messages, arrow); `Assets/UI/RestartPrompt.uxml`, `.uss`, `Assets/UI/GamePanelSettings.asset` (and the theme it needs); `Assets/Shaders/World/Overlay.shader` (§4.8); `docs/specs/0011-combat/combat-reference.md` (normative for display values: one row per value, with source and evidence; updated in the same commit as `CombatSettings`); `docs/specs/0011-combat/fixtures/` and `evidence/`.
+Dados: `Assets/Settings/World/CombatSettings.asset` (todo valor do §4.5 ao §4.9, as referências de sprite: dígitos, mensagens, flecha); `Assets/UI/RestartPrompt.uxml`, `.uss`, `Assets/UI/GamePanelSettings.asset` (e o tema de que precisa); `Assets/Shaders/World/Overlay.shader` (§4.8); `docs/specs/0011-combat/combat-reference.md` (normativo para valores de exibição: uma linha por valor, com fonte e evidência; atualizado no mesmo commit que `CombatSettings`); `docs/specs/0011-combat/fixtures/` e `evidence/`.
 
-## 4. Component contracts
+## 4. Contratos dos componentes
 
-### 4.1 Packets
+### 4.1 Pacotes
 
-Satisfies FR-1, FR-2, FR-3, FR-5, FR-8, FR-9, FR-10, FR-11, FR-12.
+Satisfaz FR-1, FR-2, FR-3, FR-5, FR-8, FR-9, FR-10, FR-11, FR-12.
 
-Sizes from the Hercules length table for 20220406. "Seen": how often in SPEC-0010's captures (`fixtures/world-*.bin`, counted 2026-11-22). Each is checked in T0.1 before its struct is written; docs change in the same commit.
+Tamanhos da tabela de comprimentos do Hercules para 20220406. "Visto": quantas vezes nas capturas da SPEC-0010 (`fixtures/world-*.bin`, contadas em 2026-11-22). Cada um é verificado em T0.1 antes de sua struct ser escrita; a documentação muda no mesmo commit.
 
-| Dir | ID | Struct | Size | Hot | Doc | Layout after the ID, notes | Seen |
+| Dir | ID | Struct | Tamanho | Quente | Doc | Layout após o ID, notas | Visto |
 |---|---|---|---:|---|---|---|---|
-| in | `0x08C8` | `DAMAGE` | 34 | yes | exists | source `uint`, target `uint`, tick `uint`, attackMT `int`, attackedMT `int`, damage `int`, isSpDamage `byte`, count `short`, type `byte`, leftDamage `int` (`packet_damage`) | 119 |
-| in | `0x008A` | `UNIT_ACT` (changed) | 29 | warm | exists | adds `TargetId` `uint` at 6, **valid for action 1 only** (`clif_takeitem`; uninitialised for 2 and 3) | no |
-| in | `0x0139` | `ATTACK_TOO_FAR` | 16 | warm | new | target `uint`, target x, y, own x, y `short`, range `short` (`PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE`) | no |
-| in | `0x013A` | `ATTACK_RANGE` | 4 | cold | new | range `short` | 6 |
-| in | `0x013B` | `ACTION_FAILURE` | 4 | cold | new | type `ushort`: 0 no ammunition (H6) | no |
-| in | `0x00B0` | `PARAMETER_CHANGE` | 8 | warm | exists | vars read: 0 speed (SPEC-0010), 5 HP, 6 max HP, 7 SP, 8 max SP, 11 base level, 55 job level | 72 |
-| in | `0x0ACB` | `LONG_PARAMETER_CHANGE` | 12 | warm | new | var `ushort`, value `long`: 1 base EXP, 2 job EXP, 22 next base, 23 next job; 20 zeny ignored | 28 |
-| in | `0x0ACC` | `EXP_GAIN` | 18 | warm | new | id `uint`, amount `long`, var `ushort` (1 base, 2 job), quest `ushort` | 16 |
-| in | `0x0148` | `RESURRECTION` | 8 | cold | new | id `uint`, type `ushort` (always 0) | no |
-| in | `0x09FD`, `0x09FE`, `0x09FF` | unit entries | – | yes | exist | `MaxHp`, `Hp` already decoded; −1 = not shown | 7 with HP |
-| in | `0x0B41` | `ITEM_PICKUP_ACK` | 70 | warm | exists | `Result` ≠ 0 is a failure; the result table goes into its doc (T0.1) | 1 |
-| in | `0x0080`, `0x00A1` | vanish, item gone | 7, 6 | yes | exist | unchanged | 422, 69 |
-| out | `0x0437` | `REQUEST_ACT` | 7 | warm | exists | new constants `Attack` 0, `AttackRepeat` 7 | – |
-| out | `0x0118` | `STOP_ATTACK` | 2 | warm | new | no payload (`clif_parse_StopAttack`) | – |
-| out | `0x0362` | `PICKUP_ITEM` | 6 | warm | exists | item object id `uint` | – |
-| out | `0x00B2` | `RESTART` | 3 | cold | exists | type `byte`: 0 save point (1 is never sent) | – |
+| in | `0x08C8` | `DAMAGE` | 34 | sim | existe | source `uint`, target `uint`, tick `uint`, attackMT `int`, attackedMT `int`, damage `int`, isSpDamage `byte`, count `short`, type `byte`, leftDamage `int` (`packet_damage`) | 119 |
+| in | `0x008A` | `UNIT_ACT` (alterado) | 29 | morno | existe | acrescenta `TargetId` `uint` em 6, **válido só para a ação 1** (`clif_takeitem`; não inicializado para 2 e 3) | não |
+| in | `0x0139` | `ATTACK_TOO_FAR` | 16 | morno | novo | target `uint`, x, y do alvo, x, y próprios `short`, range `short` (`PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE`) | não |
+| in | `0x013A` | `ATTACK_RANGE` | 4 | frio | novo | range `short` | 6 |
+| in | `0x013B` | `ACTION_FAILURE` | 4 | frio | novo | type `ushort`: 0 sem munição (H6) | não |
+| in | `0x00B0` | `PARAMETER_CHANGE` | 8 | morno | existe | variáveis lidas: 0 velocidade (SPEC-0010), 5 HP, 6 HP máximo, 7 SP, 8 SP máximo, 11 nível base, 55 nível de job | 72 |
+| in | `0x0ACB` | `LONG_PARAMETER_CHANGE` | 12 | morno | novo | var `ushort`, value `long`: 1 EXP base, 2 EXP de job, 22 próximo base, 23 próximo job; 20 zeny ignorado | 28 |
+| in | `0x0ACC` | `EXP_GAIN` | 18 | morno | novo | id `uint`, amount `long`, var `ushort` (1 base, 2 job), quest `ushort` | 16 |
+| in | `0x0148` | `RESURRECTION` | 8 | frio | novo | id `uint`, type `ushort` (sempre 0) | não |
+| in | `0x09FD`, `0x09FE`, `0x09FF` | entradas de unidade | – | sim | existem | `MaxHp`, `Hp` já decodificados; −1 = não mostrado | 7 com HP |
+| in | `0x0B41` | `ITEM_PICKUP_ACK` | 70 | morno | existe | `Result` ≠ 0 é uma falha; a tabela de resultados vai em sua doc (T0.1) | 1 |
+| in | `0x0080`, `0x00A1` | vanish, item sumiu | 7, 6 | sim | existem | inalterados | 422, 69 |
+| out | `0x0437` | `REQUEST_ACT` | 7 | morno | existe | constantes novas `Attack` 0, `AttackRepeat` 7 | – |
+| out | `0x0118` | `STOP_ATTACK` | 2 | morno | novo | sem payload (`clif_parse_StopAttack`) | – |
+| out | `0x0362` | `PICKUP_ITEM` | 6 | morno | existe | id de objeto do item `uint` | – |
+| out | `0x00B2` | `RESTART` | 3 | frio | existe | type `byte`: 0 ponto de save (1 nunca é enviado) | – |
 
-`UNIT_HP` (`0x0977`) gets a note in its doc: never sent at this PACKETVER (H10). `0x00B1` is not implemented (H13).
+`UNIT_HP` (`0x0977`) ganha uma nota em sua doc: nunca enviado neste PACKETVER (H10). `0x00B1` não é implementado (H13).
 
-**T0.1 results** (2026-11-22). Sources: lengths from `src/common/packets/packets2022_len_main.h`; the client-to-server IDs from the `PACKETVER == 20220406` block of `src/map/packets_shuffle_main.h` (`PACKETVER_RE` and `PACKETVER_ZERO` are off in `mmo.h`); layouts from `packets_struct.h` or the sender in `clif.cpp`; samples: SPEC-0010's three `world-*.bin` walked packet by packet with that length table, all three to their last byte.
+**Resultados de T0.1** (2026-11-22). Fontes: comprimentos de `src/common/packets/packets2022_len_main.h`; os IDs de cliente para servidor do bloco `PACKETVER == 20220406` de `src/map/packets_shuffle_main.h` (`PACKETVER_RE` e `PACKETVER_ZERO` estão desligados em `mmo.h`); layouts de `packets_struct.h` ou do emissor em `clif.cpp`; amostras: os três `world-*.bin` da SPEC-0010 percorridos pacote a pacote com essa tabela de comprimentos, os três até seu último byte.
 
-| ID | Size (table) | Layout source | Layout | Capture | Result |
+| ID | Tamanho (tabela) | Fonte do layout | Layout | Captura | Resultado |
 |---|---:|---|---|---|---|
-| `0x08C8` | 34 | `packet_damage` (`PACKETVER` ≥ 20131223: `is_sp_damaged` present; ≥ 20071113: `int32` damages), `clif_damage` | as §4.1 | 119 in prt_fild08: 118 type 0 and one type 11, all on the own character, `attackMT` 912, `attackedMT` 0, damage 0, count 1 | ok |
-| `0x008A` | 29 | `clif_takeitem`: id at 2, item id at 6, action at 26 = 1; `clif_sitting`, `clif_standing` write only id and action into an uninitialised buffer | as §4.1 | none | ok |
-| `0x0139` | 16 | `PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE` | as §4.1 | none | ok |
-| `0x013A` | 4 | `PACKET_ZC_ATTACK_RANGE` | as §4.1 | 6, range 1 (bare hands) | ok |
-| `0x013B` | 4 | `clif_arrow_fail`: type `uint16` at 2 | as §4.1 | none | ok |
-| `0x00B0` | 8 | `PACKET_ZC_PAR_CHANGE`, `clif_updatestatus` | vars 0, 5, 6, 7, 8, 11, 55 as §4.1; HP of a dead player is `get_restart_hp` (spec FR-1) | 72; vars 5 to 8 seen | ok |
-| `0x00B1` | 8 | `clif_updatestatus` uses it for zeny and EXP only under `#else` of `PACKETVER_MAIN_NUM >= 20170906` | not sent | none | ok (H13) |
-| `0x0ACB` | 12 | `PACKET_ZC_LONGLONGPAR_CHANGE`; vars 1, 2, 20, 22, 23 | as §4.1 | 28; vars 1, 2, 22, 23 with values 0 to 8, 350 and 10 | ok |
-| `0x0ACC` | 18 | `clif_displayexp`: id at 2, amount `int64` at 6, var at 14, quest at 16 | as §4.1 | 16, amount 1, vars 1 and 2, quest 0 | ok |
-| `0x0148` | 8 | `clif_resurrection`: id at 2, type 0 at 6 | as §4.1 | none | ok |
-| `0x09FD`, `0x09FE`, `0x09FF` | variable | SPEC-0010 | unchanged | 186, 35, 184 | ok |
-| `0x0B41` | 70 | `PACKET_ZC_ITEM_PICKUP_ACK`: `result` at 33 | result codes below | 1: red potion (501) × 5, result 0 | differed from spec §6, now corrected (D13) |
-| `0x0080`, `0x00A1` | 7, 6 | SPEC-0010 | unchanged | 422, 69 | ok |
-| `0x0437` out | 7 | `clif_parse_ActionRequest`, shuffle `packet(0x0437, pActionRequest, 2, 6)`: target at 2, action at 6; actions 0 attack, 1 pickup, 2 sit, 3 stand, 7 continuous | as §4.1 | – | ok |
-| `0x0118` out | 2 | `clif_parse_StopAttack` | no payload | – | ok |
-| `0x0362` out | 6 | shuffle `packet(0x0362, pTakeItem, 2)` | item object id at 2 | – | ok |
-| `0x00B2` out | 3 | `clif_parse_Restart`: type at 2, 0 respawn, 1 character select | as §4.1 | – | ok |
+| `0x08C8` | 34 | `packet_damage` (`PACKETVER` ≥ 20131223: `is_sp_damaged` presente; ≥ 20071113: danos `int32`), `clif_damage` | como no §4.1 | 119 em prt_fild08: 118 tipo 0 e um tipo 11, todos no personagem próprio, `attackMT` 912, `attackedMT` 0, damage 0, count 1 | ok |
+| `0x008A` | 29 | `clif_takeitem`: id em 2, id do item em 6, ação em 26 = 1; `clif_sitting`, `clif_standing` escrevem só id e ação em um buffer não inicializado | como no §4.1 | nenhuma | ok |
+| `0x0139` | 16 | `PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE` | como no §4.1 | nenhuma | ok |
+| `0x013A` | 4 | `PACKET_ZC_ATTACK_RANGE` | como no §4.1 | 6, range 1 (mãos nuas) | ok |
+| `0x013B` | 4 | `clif_arrow_fail`: type `uint16` em 2 | como no §4.1 | nenhuma | ok |
+| `0x00B0` | 8 | `PACKET_ZC_PAR_CHANGE`, `clif_updatestatus` | vars 0, 5, 6, 7, 8, 11, 55 como no §4.1; o HP de um jogador morto é `get_restart_hp` (spec FR-1) | 72; vars 5 a 8 vistas | ok |
+| `0x00B1` | 8 | `clif_updatestatus` o usa para zeny e EXP somente no `#else` de `PACKETVER_MAIN_NUM >= 20170906` | não enviado | nenhuma | ok (H13) |
+| `0x0ACB` | 12 | `PACKET_ZC_LONGLONGPAR_CHANGE`; vars 1, 2, 20, 22, 23 | como no §4.1 | 28; vars 1, 2, 22, 23 com valores 0 a 8, 350 e 10 | ok |
+| `0x0ACC` | 18 | `clif_displayexp`: id em 2, amount `int64` em 6, var em 14, quest em 16 | como no §4.1 | 16, amount 1, vars 1 e 2, quest 0 | ok |
+| `0x0148` | 8 | `clif_resurrection`: id em 2, type 0 em 6 | como no §4.1 | nenhuma | ok |
+| `0x09FD`, `0x09FE`, `0x09FF` | variável | SPEC-0010 | inalterados | 186, 35, 184 | ok |
+| `0x0B41` | 70 | `PACKET_ZC_ITEM_PICKUP_ACK`: `result` em 33 | códigos de resultado abaixo | 1: poção vermelha (501) × 5, resultado 0 | divergiu da spec §6, agora corrigido (D13) |
+| `0x0080`, `0x00A1` | 7, 6 | SPEC-0010 | inalterados | 422, 69 | ok |
+| `0x0437` out | 7 | `clif_parse_ActionRequest`, shuffle `packet(0x0437, pActionRequest, 2, 6)`: alvo em 2, ação em 6; ações 0 ataque, 1 pegar, 2 sentar, 3 levantar, 7 contínuo | como no §4.1 | – | ok |
+| `0x0118` out | 2 | `clif_parse_StopAttack` | sem payload | – | ok |
+| `0x0362` out | 6 | shuffle `packet(0x0362, pTakeItem, 2)` | id de objeto do item em 2 | – | ok |
+| `0x00B2` out | 3 | `clif_parse_Restart`: type em 2, 0 respawn, 1 seleção de personagem | como no §4.1 | – | ok |
 
-Pickup results (`ITEM_PICKUP_ACK.Result`, `clif_additem`): **0** success; on failure the packet is all zero but `Index` 2 and `result`. **6** from `clif_parse_TakeItem` for every refusal before the item is given: dead, item gone or on another map, hiding and similar states, cannot act, too far (`check_distance_bl` 2), permission, loot reserved for someone else. From `pc_additem` through `party_share_loot`: **1** invalid item or amount, **2** overweight, **4** no free inventory slot, **5** maximum amount, **7** stack limit (also bound items).
+Resultados de pegar item (`ITEM_PICKUP_ACK.Result`, `clif_additem`): **0** sucesso; em falha o pacote é todo zero exceto `Index` 2 e `result`. **6** vindo de `clif_parse_TakeItem` para toda recusa antes de o item ser entregue: morto, item sumiu ou em outro mapa, escondido e estados semelhantes, não pode agir, longe demais (`check_distance_bl` 2), permissão, loot reservado para outro. De `pc_additem` até `party_share_loot`: **1** item ou quantidade inválidos, **2** excesso de peso, **4** nenhum slot livre no inventário, **5** quantidade máxima, **7** limite de pilha (também itens vinculados).
 
-### 4.2 Model: `Entity`, `WorldModel`, `OwnStatus`, `Blow`
+### 4.2 Modelo: `Entity`, `WorldModel`, `OwnStatus`, `Blow`
 
-Satisfies FR-1, FR-4 (facing), FR-7 (values), FR-9, FR-12.
+Satisfaz FR-1, FR-4 (orientação), FR-7 (valores), FR-9, FR-12.
 
 ```csharp
-public enum BlowKind : byte { Normal, Critical, LuckyDodge, MultiHit }       // a miss is a blow with no damage
+public enum BlowKind : byte { Normal, Critical, LuckyDodge, MultiHit }       // um miss é um golpe sem dano
 
 public readonly struct Blow
 {
-    public readonly uint AttackerId, TargetId, At;       // At: ServerClock.Now when the packet was handled
+    public readonly uint AttackerId, TargetId, At;       // At: ServerClock.Now quando o pacote foi tratado
     public readonly int AttackMs, HurtMs, Damage, LeftDamage;
-    public readonly short Hits;                          // at least 1
+    public readonly short Hits;                          // pelo menos 1
     public readonly BlowKind Kind; public readonly bool Endured; public readonly byte WireType;
     public bool IsMiss { get; }                          // Damage == 0 && LeftDamage == 0 && Kind != LuckyDodge
     public static Blow From(in DAMAGE p, uint now);
 }
 
-public struct Entity   // added
-{ public int Hp, MaxHp;            // −1: not known
-  public uint TargetId;            // who it attacks; 0: nobody
-  public Blow LastBlow;            // the last one it struck
-  public bool Feigning; }          // Dead by VanishReason.FeignedDeath (Trick Dead)
+public struct Entity   // adicionado
+{ public int Hp, MaxHp;            // −1: desconhecido
+  public uint TargetId;            // quem ele ataca; 0: ninguém
+  public Blow LastBlow;            // o último que ele desferiu
+  public bool Feigning; }          // Dead por VanishReason.FeignedDeath (Trick Dead)
 
-public sealed class WorldModel    // added
+public sealed class WorldModel    // adicionado
 {
-    public void SetHp(uint id, int hp, int maxHp);       // hp or maxHp < 0: not known
-    public void Strike(in Blow blow);                    // target, last blow, facing
-    public void ClearTargets(uint targetId);             // everyone who attacks it
+    public void SetHp(uint id, int hp, int maxHp);       // hp ou maxHp < 0: desconhecido
+    public void Strike(in Blow blow);                    // alvo, último golpe, orientação
+    public void ClearTargets(uint targetId);             // todos que o atacam
 }
 
-public sealed class OwnStatus     // lives in WorldSession, across maps
+public sealed class OwnStatus     // vive em WorldSession, entre mapas
 {
     public long Hp, MaxHp, Sp, MaxSp, BaseExp, JobExp, NextBaseExp, NextJobExp;
-    public int BaseLevel, JobLevel, AttackRange;         // AttackRange 1 until the server says
+    public int BaseLevel, JobLevel, AttackRange;         // AttackRange 1 até o servidor informar
     public int Version { get; }
 }
 ```
 
-- **`Blow.From`**: wire types 0, 5, 6 and unknown ones → `Normal` (unknown: one trace line); 4 → `Normal` endured; 8 → `MultiHit`; 9 → `MultiHit` endured; 10 → `Critical`; 11 → `LuckyDodge`; 13 → `MultiHit` (D12). `Hits = max(1, count)`. Negative damage is kept; the timeline shows nothing for it (H11).
-- **`Strike`**: sets the attacker's `TargetId` and `LastBlow`; when attacker and target are both known, differ, and their cells differ, the attacker's `Facing` becomes `DirectionTo` the target's cell (the port SPEC-0010 uses for turns), head straight, one `Version` bump. It does not stop a walk and moves nobody. When one of the two is unknown, the other's part is still applied.
-- **HP**: `SetHp` is called by the three entry handlers right after `Upsert`/`UpsertWalking` with the packet's values (−1 clears), and for the own id by `PARAMETER_CHANGE` (so the own entity equals `OwnStatus`). Death is **never** derived from it (FR-1). `0x09FD` for a known unit keeps working as PLAN-0010 says (a re-sent entry of a standing monster has source = destination and ends as `SameCell`).
-- **`OwnStatus`** starts from the selected `CharInfo` at entry (HP, SP, levels, EXP; the next-level values and the range come from the server) and is updated by `PARAMETER_CHANGE`, `LONG_PARAMETER_CHANGE`, `ATTACK_RANGE`, and the range in `ATTACK_TOO_FAR`, also before the map is loaded. It is kept through map changes and reset where `WorldSession` resets `_entered`.
-- **Death and life**: `Vanish(Died)` sets `State = Dead`, `Feigning = false`; `Vanish(FeignedDeath)` sets `Dead`, `Feigning = true`. `RESURRECTION` → `SetState(id, Standing)`. `Feigning` goes back to false whenever the state leaves `Dead`. Every `Vanish` calls `ClearTargets(id)`, and a unit that died has its own `TargetId` cleared (FR-9).
-- Storage stays the fixed struct array of PLAN-0010 §4.5; `Entity` grows by about 60 bytes. `ClearTargets` walks the used slots (a rare event).
+- **`Blow.From`**: tipos de pacote 0, 5, 6 e desconhecidos → `Normal` (desconhecido: uma linha de trace); 4 → `Normal` endured; 8 → `MultiHit`; 9 → `MultiHit` endured; 10 → `Critical`; 11 → `LuckyDodge`; 13 → `MultiHit` (D12). `Hits = max(1, count)`. Dano negativo é mantido; a timeline não mostra nada para ele (H11).
+- **`Strike`**: define o `TargetId` e o `LastBlow` do atacante; quando atacante e alvo são ambos conhecidos, diferentes, e suas células diferem, o `Facing` do atacante passa a ser `DirectionTo` a célula do alvo (a porta que a SPEC-0010 usa para giros), cabeça reta, um incremento de `Version`. Não interrompe um andar e não move ninguém. Quando um dos dois é desconhecido, a parte do outro ainda é aplicada.
+- **HP**: `SetHp` é chamado pelos três tratadores de entrada logo depois de `Upsert`/`UpsertWalking` com os valores do pacote (−1 limpa), e para o id próprio por `PARAMETER_CHANGE` (assim a entidade própria é igual a `OwnStatus`). A morte **nunca** é derivada dele (FR-1). `0x09FD` para uma unidade conhecida continua funcionando como diz o PLAN-0010 (uma entrada reenviada de um monstro parado tem origem = destino e termina como `SameCell`).
+- **`OwnStatus`** parte do `CharInfo` selecionado na entrada (HP, SP, níveis, EXP; os valores do próximo nível e o alcance vêm do servidor) e é atualizado por `PARAMETER_CHANGE`, `LONG_PARAMETER_CHANGE`, `ATTACK_RANGE` e pelo alcance em `ATTACK_TOO_FAR`, também antes de o mapa ser carregado. É mantido através de trocas de mapa e zerado onde `WorldSession` zera `_entered`.
+- **Morte e vida**: `Vanish(Died)` define `State = Dead`, `Feigning = false`; `Vanish(FeignedDeath)` define `Dead`, `Feigning = true`. `RESURRECTION` → `SetState(id, Standing)`. `Feigning` volta a false sempre que o estado sai de `Dead`. Todo `Vanish` chama `ClearTargets(id)`, e uma unidade que morreu tem seu próprio `TargetId` zerado (FR-9).
+- O armazenamento continua sendo o array fixo de structs do PLAN-0010 §4.5; `Entity` cresce cerca de 60 bytes. `ClearTargets` percorre os slots usados (evento raro).
 
-### 4.3 Session: handlers
+### 4.3 Sessão: tratadores
 
-Satisfies FR-1, FR-5, FR-8, FR-9, FR-10, FR-11.
+Satisfaz FR-1, FR-5, FR-8, FR-9, FR-10, FR-11.
 
-`WorldSession` gets one `PacketHandler<T>` per new packet, under the rules of PLAN-0010 §4.6 (created once, no closures). `OnDamage`: `Blow.From` → `Model.Strike` → `Timeline.Add` → `Combat.OnBlow` → `BlowReceived`. `OnAct` with action 1: `Timeline.AddPickUp(id, itemId)`. `OnTooFar`, `OnActionFailure`, `OnPickupAck` → `OwnCombat`. `OnExpGain` raises `ExpGained` (HUD only). New members:
+`WorldSession` ganha um `PacketHandler<T>` por pacote novo, sob as regras do PLAN-0010 §4.6 (criados uma vez, sem closures). `OnDamage`: `Blow.From` → `Model.Strike` → `Timeline.Add` → `Combat.OnBlow` → `BlowReceived`. `OnAct` com ação 1: `Timeline.AddPickUp(id, itemId)`. `OnTooFar`, `OnActionFailure`, `OnPickupAck` → `OwnCombat`. `OnExpGain` dispara `ExpGained` (somente HUD). Membros novos:
 
 ```csharp
 public OwnStatus Status { get; }  public OwnCombat Combat { get; }  public CombatTimeline Timeline { get; }  public RestartPrompt Restart { get; }
@@ -192,27 +192,27 @@ public delegate void BlowHandler(in Blow blow);
 public event BlowHandler BlowReceived;  public event Action<int, long> ExpGained;  public event Action<uint, byte> PickupAnswered;  public event Action<uint> TooFarAnswered;
 ```
 
-### 4.4 Range rule: `AttackRange`, `IWalkGrid.BlocksSight`
+### 4.4 Regra de alcance: `AttackRange`, `IWalkGrid.BlocksSight`
 
-Satisfies FR-3, FR-10, FR-13.
+Satisfaz FR-3, FR-10, FR-13.
 
 ```csharp
-public interface IWalkGrid { /* … */ bool BlocksSight(int x, int y); }     // not walkable and not shootable; true outside
+public interface IWalkGrid { /* … */ bool BlocksSight(int x, int y); }     // nem caminhável nem atirável; true fora do mapa
 public sealed class HerculesPathfinder { /* … */ public bool LineOfSight(int x0, int y0, int x1, int y1); }
 public static class AttackRange
 {
-    public static int ClientDistance(int dx, int dy);       // (int)max(0, sqrt(dx²+dy²) − 0.0625), in double as path.cpp
+    public static int ClientDistance(int dx, int dy);       // (int)max(0, sqrt(dx²+dy²) − 0.0625), em double como em path.cpp
     public static bool CanStrike(HerculesPathfinder paths, int ax, int ay, int tx, int ty, int range, bool targetWalks);
     public static bool CanPickUp(int ax, int ay, int ix, int iy);            // max(|dx|, |dy|) ≤ 2
 }
 ```
 
-- `CanStrike` = `ClientDistance ≤ range + (targetWalks ? 1 : 0)`, and either `max(|dx|, |dy|) < 2` (no sight check, as `battle_check_range`) or `max(|dx|, |dy|) ≤ 14` and `LineOfSight` (the existing `path_search_long` port with `BlocksSight` instead of "not passable"; it and `StraightLine` share one loop) (H1 to H3). `LineOfSight` keeps the server's edge rule: a cell outside the map or on its last row or column never blocks sight (`map_getcellp` answers false there for `CELL_CHKWALL`); a grid with no cells has no sight at all (D15).
-- Both cells are the model's `CellX/CellY`: server cells (spec FR-3). `UnknownWalkGrid.BlocksSight` is true and it has no cells, so without map data only adjacent targets are in range (D15).
+- `CanStrike` = `ClientDistance ≤ range + (targetWalks ? 1 : 0)`, e ou `max(|dx|, |dy|) < 2` (sem verificação de visão, como `battle_check_range`) ou `max(|dx|, |dy|) ≤ 14` e `LineOfSight` (a porta existente de `path_search_long` com `BlocksSight` no lugar de "não passável"; ela e `StraightLine` compartilham um único laço) (H1 a H3). `LineOfSight` mantém a regra de borda do servidor: uma célula fora do mapa ou em sua última linha ou coluna nunca bloqueia a visão (`map_getcellp` responde false ali para `CELL_CHKWALL`); uma grade sem células não tem visão alguma (D15).
+- Ambas as células são `CellX/CellY` do modelo: células do servidor (spec FR-3). `UnknownWalkGrid.BlocksSight` é true e não tem células, então sem dados de mapa só alvos adjacentes estão no alcance (D15).
 
-### 4.5 Own combat: `OwnCombat`, changes in `OwnCharacter`
+### 4.5 Combate próprio: `OwnCombat`, mudanças em `OwnCharacter`
 
-Satisfies FR-2, FR-3, FR-8 (input), FR-10, FR-13, FR-16 (the marked target).
+Satisfaz FR-2, FR-3, FR-8 (entrada), FR-10, FR-13, FR-16 (o alvo marcado).
 
 ```csharp
 public enum CombatState : byte { Idle, Approaching, Attacking, Fetching }
@@ -221,34 +221,34 @@ public enum AttackResult : byte { Sent, Approaching, NotInGame, Dead, Sitting, N
 public sealed class OwnCombat
 {
     public CombatState State { get; }  public uint TargetId { get; }  public bool Continuous { get; }
-    public bool NoCtrl { get; set; }                             // /noctrl: plain clicks are continuous
-    public AttackResult Attack(uint id, bool continuous);        // click on a monster
-    public bool PickUp(uint itemId);                             // click on an item
-    public void Cancel();                                        // sit, map change, death: forgets, sends nothing
+    public bool NoCtrl { get; set; }                             // /noctrl: cliques simples são contínuos
+    public AttackResult Attack(uint id, bool continuous);        // clique em um monstro
+    public bool PickUp(uint itemId);                             // clique em um item
+    public void Cancel();                                        // sentar, troca de mapa, morte: esquece, não envia nada
     public void Tick(uint now);
     internal void OnBlow(in Blow blow, uint now);  internal void OnTooFar(in ATTACK_TOO_FAR p, uint now);
     internal void OnActionFailure(int type);       internal void OnPickupAnswer(int result, uint now);
 }
 ```
 
-- **Attackable** (FR-2): `Kind == Monster` and not `Dead`. Players, NPCs, pets, homunculi, mercenaries, elementals, items and the own character are not (spec non-goals). Own character dead or sitting, not in game, target gone → nothing is sent.
-- **`Attack`**: in range (§4.4) → send `REQUEST_ACT(id, continuous ? 7 : 0)`, state `Attacking`; else approach. Asking again for the current target with the same kind while `Attacking` sends nothing; another kind (single → continuous) sends.
-- **Approach**: A* from the own server cell to the target's cell; the destination is the **first cell on that path from which `CanStrike`** holds for a standing target (so range 9 stops 9 away). An internal walk request with `CheckWalk`'s rules (length, occupied cell: then the next cell of the path is tried; too long: the farthest earlier cell of the path that the server accepts, D16) that does not cancel the attack. No usable cell → `NoPath`, `Idle`.
-- **`Tick` while `Approaching`**: target gone or dead → `Idle`. `CanStrike` now (own server cell, also while still walking, H4) → send the request, `Attacking`, no further walk. Otherwise ask for a new walk when the target's cell changed or the own walk ended, at most every `ApproachRepeatMs` (200).
-- **Too far** (`0x0139` for the current target): → `Approaching` again, with a range one cell stricter for this target (`_caution`, at most `range − 1`, back to 0 at the next own blow), so a disagreement about a cell cannot loop on one spot (D4). For a single blow the request is repeated too, until it lands or the player does something else.
-- **Own blow on the target** (`OnBlow`, attacker = own id): `_caution = 0`, the silence starts over. A single attack (`Continuous` false) → `Idle` after its blow.
-- **Watchdog** (H1, H6): `Attacking` and no own blow for `max(AttackSilenceMs (1,500), 2 × last AttackMs + 500)`: in range → ask again; out of range or no line of sight → approach; after `AttackRetries` (3) in a row without a blow → `Idle`, one info line.
-- **No ammunition** (`0x013B` type 0) → `Idle`, one info line.
-- **Ground click** while `Approaching`, `Attacking` or `Fetching`: when `CheckWalk` gives `Sent`, send `STOP_ATTACK` first if an attack request is outstanding, then `REQUEST_MOVE`, state `Idle`; the server runs the walk when its walk delay ends (H5). A click that cannot walk changes nothing. This is `OwnCharacter.RequestWalk`, the player's walk.
-- **Pickup** (FR-10): `CanPickUp` and not walking → send `PICKUP_ITEM`; else walk to the first cell of the path within two cells, `Fetching`; when that walk ends in range → send. The walk must have ended because the server tests its own cell once and keeps nothing (unlike attacks, H4). An answer with `Result` ≠ 0 while the item is still there: the first time, ask once more after `PickupRetryMs` (400; a step of lag); then one info line with the code. Success needs nothing: the server removes the item.
-- **Marked target** (FR-16, D29): `uint MarkedTarget(uint now)` answers the id of the monster that shows the mark, or 0. Every accepted `Attack` sets it (state `Approaching` or `Attacking`, from the click), so it follows `TargetId` while the attack is active. A **continuous** attack keeps it until the state leaves `Approaching`/`Attacking` for any reason (target dead or gone, silence give-up, no ammunition, ground click, sit, own death, map change, another target). A **single** attack keeps it after its own blow, when the state goes `Idle`, until that blow's hit moment (`blow.At + AttackMs`) plus `TargetMarkSingleMs` (first value 0; the footage shows it going between 0.12 s before and 0.4 s after the number, three samples, `evidence/T0.3/README.md`), then 0; with no blow yet (approaching) it stays; a ground click, a sit, death, a map change or a new `Attack` clear it at once. Only monsters are ever marked (the attackable rule above).
-- **Single attack done** (D38): `uint SingleDoneTarget` is the monster whose single attack ended with its own blow while the state is still `Idle` after it; any other action (`Attack`, `PickUp`, `Cancel`, every way to `Idle`) clears it. `OwnInput`'s hold reads it (§4.10).
-- **Death, map change, disconnect** → `Cancel`. A **sit** request → `Cancel` (the server stops the attack, `clif_parse_ActionRequest`).
-- The requests of `OwnCharacter` already refuse while dead (SPEC-0010); `OwnInput` adds: while dead no cell cursor, no attack cursor, no picking.
+- **Atacável** (FR-2): `Kind == Monster` e não `Dead`. Jogadores, NPCs, pets, homúnculos, mercenários, elementais, itens e o personagem próprio não são (não-objetivos da spec). Personagem próprio morto ou sentado, fora do jogo, alvo sumido → nada é enviado.
+- **`Attack`**: no alcance (§4.4) → envia `REQUEST_ACT(id, continuous ? 7 : 0)`, estado `Attacking`; senão, aproxima. Pedir de novo para o alvo atual com o mesmo tipo enquanto `Attacking` não envia nada; outro tipo (simples → contínuo) envia.
+- **Aproximação**: A* da célula do servidor própria até a célula do alvo; o destino é a **primeira célula daquele caminho a partir da qual `CanStrike`** vale para um alvo parado (então alcance 9 para a 9 de distância). Um pedido de andar interno com as regras de `CheckWalk` (comprimento, célula ocupada: então a próxima célula do caminho é tentada; longo demais: a célula anterior mais distante do caminho que o servidor aceita, D16) que não cancela o ataque. Nenhuma célula utilizável → `NoPath`, `Idle`.
+- **`Tick` durante `Approaching`**: alvo sumido ou morto → `Idle`. `CanStrike` agora (célula do servidor própria, também enquanto ainda anda, H4) → envia o pedido, `Attacking`, sem novo andar. Caso contrário, pede um novo andar quando a célula do alvo mudou ou o andar próprio terminou, no máximo a cada `ApproachRepeatMs` (200).
+- **Longe demais** (`0x0139` para o alvo atual): → `Approaching` de novo, com um alcance uma célula mais estrito para esse alvo (`_caution`, no máximo `range − 1`, volta a 0 no próximo golpe próprio), de modo que uma divergência sobre uma célula não possa girar em um só ponto (D4). Para um golpe simples o pedido também é repetido, até acertar ou o jogador fazer outra coisa.
+- **Golpe próprio no alvo** (`OnBlow`, atacante = id próprio): `_caution = 0`, o silêncio recomeça. Um ataque simples (`Continuous` false) → `Idle` depois do seu golpe.
+- **Watchdog** (H1, H6): `Attacking` e nenhum golpe próprio por `max(AttackSilenceMs (1.500), 2 × último AttackMs + 500)`: no alcance → pede de novo; fora do alcance ou sem linha de visão → aproxima; após `AttackRetries` (3) seguidas sem golpe → `Idle`, uma linha de info.
+- **Sem munição** (`0x013B` tipo 0) → `Idle`, uma linha de info.
+- **Clique no chão** durante `Approaching`, `Attacking` ou `Fetching`: quando `CheckWalk` dá `Sent`, envia `STOP_ATTACK` primeiro se um pedido de ataque está pendente, depois `REQUEST_MOVE`, estado `Idle`; o servidor executa o andar quando seu atraso de andar termina (H5). Um clique que não pode andar não muda nada. Isto é `OwnCharacter.RequestWalk`, o andar do jogador.
+- **Pegar item** (FR-10): `CanPickUp` e não andando → envia `PICKUP_ITEM`; senão anda até a primeira célula do caminho a até duas células, `Fetching`; quando esse andar termina no alcance → envia. O andar deve ter terminado porque o servidor testa sua própria célula uma vez e não mantém nada (ao contrário dos ataques, H4). Uma resposta com `Result` ≠ 0 enquanto o item ainda está lá: na primeira vez, pede mais uma vez após `PickupRetryMs` (400; um passo de lag); depois, uma linha de info com o código. Sucesso não precisa de nada: o servidor remove o item.
+- **Alvo marcado** (FR-16, D29): `uint MarkedTarget(uint now)` responde o id do monstro que mostra a marca, ou 0. Todo `Attack` aceito o define (estado `Approaching` ou `Attacking`, desde o clique), então ele acompanha `TargetId` enquanto o ataque está ativo. Um ataque **contínuo** o mantém até o estado sair de `Approaching`/`Attacking` por qualquer motivo (alvo morto ou sumido, desistência por silêncio, sem munição, clique no chão, sentar, morte própria, troca de mapa, outro alvo). Um ataque **simples** o mantém depois do seu próprio golpe, quando o estado vai para `Idle`, até o momento do acerto desse golpe (`blow.At + AttackMs`) mais `TargetMarkSingleMs` (primeiro valor 0; a filmagem mostra a marca saindo entre 0,12 s antes e 0,4 s depois do número, três amostras, `evidence/T0.3/README.md`), então 0; sem golpe ainda (aproximando) ela fica; um clique no chão, um sentar, a morte, uma troca de mapa ou um novo `Attack` a limpam imediatamente. Só monstros são marcados (a regra de atacável acima).
+- **Ataque simples concluído** (D38): `uint SingleDoneTarget` é o monstro cujo ataque simples terminou com seu próprio golpe enquanto o estado ainda é `Idle` depois dele; qualquer outra ação (`Attack`, `PickUp`, `Cancel`, todo caminho até `Idle`) o limpa. O segurar (hold) de `OwnInput` o lê (§4.10).
+- **Morte, troca de mapa, desconexão** → `Cancel`. Um pedido de **sentar** → `Cancel` (o servidor interrompe o ataque, `clif_parse_ActionRequest`).
+- Os pedidos de `OwnCharacter` já recusam enquanto morto (SPEC-0010); `OwnInput` acrescenta: enquanto morto, sem cursor de célula, sem cursor de ataque, sem picking.
 
 ### 4.6 Timeline: `CombatTimeline`
 
-Satisfies FR-4, FR-5, FR-6 (what and when), FR-9, FR-10 (motion), FR-12, FR-13, FR-14 (when), FR-15 (the attack number it stores).
+Satisfaz FR-4, FR-5, FR-6 (o quê e quando), FR-9, FR-10 (movimento), FR-12, FR-13, FR-14 (quando), FR-15 (o número de ataque que ela guarda).
 
 ```csharp
 public enum MotionKind : byte { None, Attack, Hurt, PickUp, Standby }
@@ -266,59 +266,59 @@ public sealed class CombatTimeline
     public void Add(in Blow blow);  public void AddPickUp(uint id, uint itemId, uint now);
     public void Advance(uint now);
     public ref readonly UnitMotion MotionOf(int slot);
-    public bool HoldsDeath(int slot, uint now);          // FR-9: a hit that came before the death notice is not shown yet
+    public bool HoldsDeath(int slot, uint now);          // FR-9: um acerto que veio antes do aviso de morte ainda não é mostrado
     public ReadOnlySpan<DamageNumber> Numbers { get; }  public ReadOnlySpan<Projectile> Projectiles { get; }
     public void Clear();
 }
 ```
 
-- **Storage**: arrays allocated once; pending hits, numbers and projectiles are compact arrays with swap removal; `UnitMotion` per model slot with the slot's `Generation` (a reused slot has no motion). Full: the oldest entry is dropped, one warning per session.
-- **Hit moment** (FR-4, D3): `At + AttackMs`, for every attacker. For a blow with a projectile the original client waits for: the projectile's arrival (§4.7). `AttackMs ≤ 0` (H11): at once.
-- **Attack motion** at `At`, when the attacker is known, alive, differs from the target and `AttackMs > 0`: `Attack`, `DurationMs = AttackMs`, `AttackNumber` from `AttackMotions` by the job's row and both hands (§4.7, FR-15), computed once at `At` from the look the model has then. It replaces whatever motion plays (FR-4: a new blow restarts it). After an attack or a hurt a player stands in `Standby` for `StandbyMs` *(lead: until it does something else; measured in T0.3; 0 turns it off)* (D11).
-- **At each hit moment**: the number starts (kind, value, the target's shown position then), and the target plays `Hurt` for `HurtMs` unless: no damage, endured, lucky dodge, `HurtMs ≤ 0`, the target's death already shown. A hurt replaces an attack, standby or pickup motion. Walking goes on underneath: the model is not touched, so a walking unit keeps its path position and shows its walk again when the hurt ends.
-- **Which numbers** (FR-5):
+- **Armazenamento**: arrays alocados uma vez; acertos pendentes, números e projéteis são arrays compactos com remoção por troca (swap); `UnitMotion` por slot do modelo com a `Generation` do slot (um slot reutilizado não tem movimento). Cheio: a entrada mais antiga é descartada, um aviso por sessão.
+- **Momento do acerto** (FR-4, D3): `At + AttackMs`, para todo atacante. Para um golpe com projétil, o que o cliente original espera: a chegada do projétil (§4.7). `AttackMs ≤ 0` (H11): imediatamente.
+- **Movimento de ataque** em `At`, quando o atacante é conhecido, está vivo, difere do alvo e `AttackMs > 0`: `Attack`, `DurationMs = AttackMs`, `AttackNumber` de `AttackMotions` pela linha do job e ambas as mãos (§4.7, FR-15), calculado uma vez em `At` a partir do visual que o modelo tem então. Substitui qualquer movimento que esteja tocando (FR-4: um novo golpe o reinicia). Depois de um ataque ou de um dano, um jogador fica em `Standby` por `StandbyMs` *(lead: até fazer outra coisa; medido em T0.3; 0 o desliga)* (D11).
+- **A cada momento de acerto**: o número começa (tipo, valor, a posição mostrada do alvo então), e o alvo toca `Hurt` por `HurtMs`, a menos que: sem dano, endured, lucky dodge, `HurtMs ≤ 0`, a morte do alvo já mostrada. Um hurt substitui um movimento de ataque, standby ou pickup. O andar continua por baixo: o modelo não é tocado, então uma unidade andando mantém sua posição no caminho e mostra seu andar de novo quando o hurt termina.
+- **Quais números** (FR-5):
 
-| Blow | Numbers (time after the hit moment) |
+| Golpe | Números (tempo após o momento do acerto) |
 |---|---|
-| Normal | value (0) |
-| Critical | value as critical (0) |
-| no damage, not lucky | miss (0), **over the attacker** (the unit that missed), white if it is a monster, red if a player (D31); no number when the attacker is not in the model, and it neither hurts nor holds a death |
-| Lucky dodge | lucky (0), over the target (the unit that dodged) |
-| Multi-hit, `n` hits | `n` numbers, the `i`-th at `i × MultiHitMs` with a left hand, `i × MultiHitNoLeftMs` without (100 and 200, D36; footage C, D32); with each part a `Total` with the running sum, **only when the target is not a player** (D28); the parts are `Normal` (white on a monster, red on a player) |
-| second hand (`LeftDamage` > 0), any kind | its own number at `LeftHandMs` (350 after the first part, confirmed by footage C); for a multi-hit with totals, a last `Total` with the running sum plus the second hand (D32) |
-| damage < 0 | nothing (H11; heals are SPEC-0012's) |
+| Normal | valor (0) |
+| Critical | valor como critical (0) |
+| sem dano, não lucky | miss (0), **sobre o atacante** (a unidade que errou), branco se for monstro, vermelho se for jogador (D31); nenhum número quando o atacante não está no modelo, e ele nem fere nem segura uma morte |
+| Lucky dodge | lucky (0), sobre o alvo (a unidade que desviou) |
+| Multi-hit, `n` acertos | `n` números, o `i`-ésimo em `i × MultiHitMs` com mão esquerda, `i × MultiHitNoLeftMs` sem (100 e 200, D36; filmagem C, D32); com cada parte um `Total` com a soma acumulada, **somente quando o alvo não é jogador** (D28); as partes são `Normal` (branco em monstro, vermelho em jogador) |
+| segunda mão (`LeftDamage` > 0), qualquer tipo | seu próprio número em `LeftHandMs` (350 depois da primeira parte, confirmado pela filmagem C); para um multi-hit com totais, um último `Total` com a soma acumulada mais a segunda mão (D32) |
+| damage < 0 | nada (H11; curas são da SPEC-0012) |
 
-  Split of a multi-hit: each hit `damage / n`, the remainder on the last, so they always sum to the blow's damage (FR-5); a total smaller than `n` shows one number (and no total). Each split hit starts its own hurt. **One total per unit on screen** (D32): when a `Total` is shown, the one already over that unit is removed (a new number, so it grows again); a total that is older, or at the same moment smaller, than the one shown is dropped, so the last value is always the blow's whole damage, second hand included.
-- **Motion and base animation**: the presenter shows the motion while one plays, else the base animation of PLAN-0010 §4.9. A walk that *starts* while an attack, pickup or standby motion plays ends it; a hurt is not ended by a walk. Sitting and death end every motion, death subject to `HoldsDeath`. `Stop` and facing changes end nothing (H7).
-- **Death after the hit** (FR-9): `Vanish(Died)` changes the model at once. `HoldsDeath(slot)` is true while a hit added before the death notice is pending, and until `HurtBeforeDeathMs` after that last hit moment for units that are not players (250, H9; 0 for players; T0.3). The presenter keeps showing the hurt until it is false, then plays the death. It delays neither the model nor the removal time. With a slow monster the notice can come up to 1 s before the hit moment (H8): the number, the hurt and the death are then shown in that order, and the HP bar falls before them, as the server sends it.
-- **Pickup motion** (FR-10): players only, `PickUp` once at its own speed, facing the item when its cell differs. Monsters that loot have no such animation.
-- **A target or attacker that is not in the model**: no number without a target; the motion of the known one still plays.
+  Divisão de um multi-hit: cada acerto `damage / n`, o resto no último, de modo que sempre somam o dano do golpe (FR-5); um total menor que `n` mostra um número (e nenhum total). Cada acerto dividido inicia seu próprio hurt. **Um total por unidade na tela** (D32): quando um `Total` é mostrado, o que já está sobre aquela unidade é removido (um número novo, então cresce de novo); um total mais antigo, ou no mesmo momento menor, que o mostrado é descartado, de modo que o último valor é sempre o dano inteiro do golpe, segunda mão incluída.
+- **Movimento e animação base**: o presenter mostra o movimento enquanto um toca, senão a animação base do PLAN-0010 §4.9. Um andar que *começa* enquanto um movimento de ataque, pickup ou standby toca o termina; um hurt não é terminado por um andar. Sentar e morrer terminam todo movimento, a morte sujeita a `HoldsDeath`. `Stop` e mudanças de orientação não terminam nada (H7).
+- **Morte depois do acerto** (FR-9): `Vanish(Died)` muda o modelo imediatamente. `HoldsDeath(slot)` é true enquanto um acerto adicionado antes do aviso de morte está pendente, e até `HurtBeforeDeathMs` depois do momento desse último acerto para unidades que não são jogadores (250, H9; 0 para jogadores; T0.3). O presenter continua mostrando o hurt até ser false, então toca a morte. Não atrasa nem o modelo nem o tempo de remoção. Com um monstro lento o aviso pode vir até 1 s antes do momento do acerto (H8): o número, o hurt e a morte são então mostrados nessa ordem, e a barra de HP cai antes deles, como o servidor a envia.
+- **Movimento de pegar item** (FR-10): somente jogadores, `PickUp` uma vez em sua própria velocidade, voltado para o item quando sua célula difere. Monstros que pegam loot não têm essa animação.
+- **Um alvo ou atacante que não está no modelo**: nenhum número sem alvo; o movimento do conhecido ainda toca.
 
-### 4.7 Attack motion and projectile rules: `AttackMotions`, `ProjectileRules`, `IWeaponTypes`
+### 4.7 Regras de movimento de ataque e de projétil: `AttackMotions`, `ProjectileRules`, `IWeaponTypes`
 
-Satisfies FR-4 (which animation: the one FR-15 chooses), FR-13, FR-14, FR-15. Revised 2026-11-23 for FR-15 (D20 to D23; D18 superseded).
+Satisfaz FR-4 (qual animação: a que o FR-15 escolhe), FR-13, FR-14, FR-15. Revisado em 2026-11-23 para o FR-15 (D20 a D23; D18 substituído).
 
 ```csharp
-// Uninarok.World (pure)
-public interface IWeaponTypes { int TypeOf(int job, int right, int left); }      // both hands the server sends (Look.Weapon, Look.Shield) → one type 0..30
-public interface IJobRows     { int RowJobOf(int job); byte RowSexOf(int job, byte sex); }   // replaces IJobBases.BaseJobOf (D20); RowSexOf: D24
+// Uninarok.World (puro)
+public interface IWeaponTypes { int TypeOf(int job, int right, int left); }      // ambas as mãos que o servidor envia (Look.Weapon, Look.Shield) → um tipo 0..30
+public interface IJobRows     { int RowJobOf(int job); byte RowSexOf(int job, byte sex); }   // substitui IJobBases.BaseJobOf (D20); RowSexOf: D24
 public static class AttackMotions
-{   public static int NumberOf(int rowJob, byte sex, int weaponType);               // 1..3: PcAnimation Attack1..3; secondHand removed (D21)
-    public static float HitFrameOf(int rowJob, byte sex, int weaponType); }         // the motion's hit frame, in frames of 24 ms at 432 ms
+{   public static int NumberOf(int rowJob, byte sex, int weaponType);               // 1..3: PcAnimation Attack1..3; secondHand removido (D21)
+    public static float HitFrameOf(int rowJob, byte sex, int weaponType); }         // o quadro de acerto do movimento, em quadros de 24 ms a 432 ms
 
-// Uninarok.Units (pure, existing class of PLAN-0009 §4.11, extended)
+// Uninarok.Units (puro, classe existente do PLAN-0009 §4.11, estendida)
 public static class JobFamilies
-{   public const int Taekwon = 4046;                                                // the row job of the Taekwon and Star Gladiator family
-    public static int RowJobOf(int job);                                            // the job id whose attack row `job` uses; `job` itself when none
-    public static byte RowSexOf(int job, byte sex);                                 // male for the Soul Reaper family (D24); `sex` otherwise
-    public static bool IsAssassinFamily(int job); }                                 // now RowJobOf(job) == 12 (same answers for every PlayerJob id)
+{   public const int Taekwon = 4046;                                                // o job de linha da família Taekwon e Star Gladiator
+    public static int RowJobOf(int job);                                            // o id de job cuja linha de ataque `job` usa; o próprio `job` quando não há
+    public static byte RowSexOf(int job, byte sex);                                 // masculino para a família Soul Reaper (D24); `sex` nos demais
+    public static bool IsAssassinFamily(int job); }                                 // agora RowJobOf(job) == 12 (mesmas respostas para todo id de PlayerJob)
 
-// Uninarok.World.View (existing, changed)
+// Uninarok.World.View (existente, alterado)
 public sealed class CatalogWeaponTypes : IWeaponTypes, IJobRows
-{   public int TypeOf(int weapon);                                                  // unchanged: one value as a right hand (tests, trace)
-    public int TypeOf(int job, int right, int left);                                // HandsOf(job, right, left).WeaponType; unknown values traced once
-    public HandsResult HandsOf(int job, int right, int left);                       // unchanged: WeaponHands.Of (PLAN-0009 §4.11)
-    public int RowJobOf(int job);                                                   // JobFamilies.RowJobOf; BaseJobOf removed
+{   public int TypeOf(int weapon);                                                  // inalterado: um valor como mão direita (testes, trace)
+    public int TypeOf(int job, int right, int left);                                // HandsOf(job, right, left).WeaponType; valores desconhecidos registrados uma vez
+    public HandsResult HandsOf(int job, int right, int left);                       // inalterado: WeaponHands.Of (PLAN-0009 §4.11)
+    public int RowJobOf(int job);                                                   // JobFamilies.RowJobOf; BaseJobOf removido
     public byte RowSexOf(int job, byte sex); }                                      // JobFamilies.RowSexOf
 public enum ProjectileKind : byte { None, Arrow, Other }
 public static class ProjectileRules
@@ -331,42 +331,42 @@ public static class ProjectileRules
 flowchart LR
     Blow["Blow (DAMAGE)"] --> Add["CombatTimeline.Add"]
     Add -- "Look.Job, Look.Weapon, Look.Shield" --> Types["IWeaponTypes.TypeOf(job, right, left)"]
-    Types -- "CatalogWeaponTypes" --> Hands["WeaponHands.Of: Right / Left by SpriteCatalog.TryGetItemView, then Combine"]
+    Types -- "CatalogWeaponTypes" --> Hands["WeaponHands.Of: Right / Left por SpriteCatalog.TryGetItemView, depois Combine"]
     Add -- "Look.Job" --> Rows["IJobRows.RowJobOf(job)"]
     Rows -- "CatalogWeaponTypes" --> Families["JobFamilies.RowJobOf"]
     Rows -- "RowSexOf(job, sex)" --> Number
-    Hands -- "weapon type 0..30" --> Number["AttackMotions.NumberOf(rowJob, rowSex, type)"]
-    Families -- "row job" --> Number
+    Hands -- "tipo de arma 0..30" --> Number["AttackMotions.NumberOf(rowJob, rowSex, type)"]
+    Families -- "job de linha" --> Number
     Number -- "1..3" --> Motion["UnitMotion.AttackNumber"]
-    Hands -- "weapon type" --> Proj["ProjectileRules.Of, HitFrameOf"]
+    Hands -- "tipo de arma" --> Proj["ProjectileRules.Of, HitFrameOf"]
 ```
 
-- **Weapon type of one value.** The importer writes the client's `weapontable.lub` `Expansion_Weapon_IDs` (view id → base type), which `RoViewIdTables` reads already, into `CompositionTables` (two parallel sorted arrays). A value ≥ 500 is an item → its view id (`ItemSpriteTable`, PLAN-0010 D22) → base type; else view id → base type; unknown → 0 (bare hand). Unchanged; `CatalogWeaponTypes.TypeOf(int)` keeps doing it through `WeaponHands.Right`.
-- **Both hands** (FR-15 "Hands", D21). The timeline asks `Weapons.TypeOf(e.Look.Job, e.Look.Weapon, e.Look.Shield)` with the **server's** job id. `CatalogWeaponTypes` answers `WeaponHands.Of(job, right, left, catalog, tables).WeaponType`: the rule of PLAN-0009 §4.11, defined there once and shared with the unit display, so the motion and the drawn weapon cannot disagree. Nothing new is written for the hands: the left value's kind is the item table's (`SpriteCatalog.TryGetItemView(item, out EquipmentKind kind, out int viewId)`, inside `WeaponHands.Left`), a left value below 500 is a shield view id (ambiguous, counts as a shield), an item that the table does not have or of another kind is `Unknown` and counts as empty. The resulting type for each case of FR-15:
+- **Tipo de arma de um valor.** O importador escreve o `Expansion_Weapon_IDs` do `weapontable.lub` do cliente (id de visual → tipo base), que `RoViewIdTables` já lê, em `CompositionTables` (dois arrays paralelos ordenados). Um valor ≥ 500 é um item → seu id de visual (`ItemSpriteTable`, PLAN-0010 D22) → tipo base; senão id de visual → tipo base; desconhecido → 0 (mão nua). Inalterado; `CatalogWeaponTypes.TypeOf(int)` continua fazendo isso através de `WeaponHands.Right`.
+- **Ambas as mãos** (FR-15 "Hands", D21). A timeline pergunta `Weapons.TypeOf(e.Look.Job, e.Look.Weapon, e.Look.Shield)` com o id de job do **servidor**. `CatalogWeaponTypes` responde `WeaponHands.Of(job, right, left, catalog, tables).WeaponType`: a regra do PLAN-0009 §4.11, definida lá uma vez e compartilhada com a exibição de unidades, de modo que o movimento e a arma desenhada não podem divergir. Nada de novo é escrito para as mãos: o tipo do valor esquerdo é o da tabela de itens (`SpriteCatalog.TryGetItemView(item, out EquipmentKind kind, out int viewId)`, dentro de `WeaponHands.Left`), um valor esquerdo abaixo de 500 é um id de visual de escudo (ambíguo, conta como escudo), um item que a tabela não tem ou de outro tipo é `Unknown` e conta como vazio. O tipo resultante para cada caso do FR-15:
 
-| Right / left (server values) | `WeaponHands` result | Type for the motion | Example (row job → number) |
+| Direita / esquerda (valores do servidor) | Resultado de `WeaponHands` | Tipo para o movimento | Exemplo (job de linha → número) |
 |---|---|---|---|
-| weapon / none | `Right` | right type | Assassin, knife (1) → 2 |
-| none / weapon (item of kind weapon) | `Left` | left type, as the only weapon (also drawn, SPEC-0009) | Assassin, knife in the left hand → 2, not 1 |
-| weapon / weapon, assassin family | `Both` | `CombinedType`: 25 to 30 | Assassin Cross, two knives → 25 → 3 |
-| weapon / weapon, other job, or no pair | `Right` | right type | Swordman, two knives → 1 → 2 |
-| weapon / shield (item of kind shield, or a view id < 500) | `Right` | right type | as weapon / none |
-| two-handed weapon / none | `Right` | its type | Knight, two-handed sword (3) → 2 |
-| katar / anything | `Right` | 16 | Assassin, Guillotine Cross → 3 |
-| none / shield | `None` | 0 | bare hand → 1; Gunslinger family → 2 |
-| none / none | `None` | 0 | bare hand |
+| arma / nenhuma | `Right` | tipo direito | Assassin, faca (1) → 2 |
+| nenhuma / arma (item do tipo arma) | `Left` | tipo esquerdo, como única arma (também desenhada, SPEC-0009) | Assassin, faca na mão esquerda → 2, não 1 |
+| arma / arma, família assassin | `Both` | `CombinedType`: 25 a 30 | Assassin Cross, duas facas → 25 → 3 |
+| arma / arma, outro job, ou sem par | `Right` | tipo direito | Swordman, duas facas → 1 → 2 |
+| arma / escudo (item do tipo escudo, ou um id de visual < 500) | `Right` | tipo direito | como arma / nenhuma |
+| arma de duas mãos / nenhuma | `Right` | seu tipo | Knight, espada de duas mãos (3) → 2 |
+| katar / qualquer coisa | `Right` | 16 | Assassin, Guillotine Cross → 3 |
+| nenhuma / escudo | `None` | 0 | mão nua → 1; família Gunslinger → 2 |
+| nenhuma / nenhuma | `None` | 0 | mão nua |
 
-  The `IsAssassinFamily` test inside `Combine` is answered by the family table below, so a derived assassin job (any id whose row job is 12) gets the two-weapon types. A shield never changes the type, so it never changes the motion. Drawing the second weapon beside the first is not done (spec FR-15; PLAN-0009 `LeftNotDrawn`).
-- **Job families** (FR-15, D20). `JobFamilies.RowJobOf(job)` in `Uninarok.Units` (where PLAN-0009 §4.11 and R16 put the families; `Uninarok.World` cannot reference `Uninarok.Units`, so the timeline reaches it through `IJobRows`, implemented by `CatalogWeaponTypes`). Data: sorted `(job, rowJob)` pairs of `ushort`, little endian, as `ReadOnlySpan<byte>` (no static field: no UAL warning), binary search, no allocation. Each entry also carries a flag byte (bit 0: the row is the male one for either sex, D24). Ids up to 4242 are Hercules's (`src/common/class.h`, `class_hidden.h`); ids above it are not in Hercules 2026.09 nor in `PlayerJob` and are copied from roBrowserLegacy untested (accepted by the owner, 2026-11-23, D27) (`DB/Jobs/JobConst.js` and the `WeaponAction[JobId.X] = WeaponAction[JobId.Y]` copies of `DB/Jobs/WeaponAction.js`), each with its constant name in a comment. The task reads roBrowserLegacy again for them; the table below is normative for the Hercules ids:
+  O teste `IsAssassinFamily` dentro de `Combine` é respondido pela tabela de famílias abaixo, então um job assassin derivado (qualquer id cujo job de linha é 12) recebe os tipos de duas armas. Um escudo nunca muda o tipo, então nunca muda o movimento. Desenhar a segunda arma ao lado da primeira não é feito (spec FR-15; PLAN-0009 `LeftNotDrawn`).
+- **Famílias de job** (FR-15, D20). `JobFamilies.RowJobOf(job)` em `Uninarok.Units` (onde o PLAN-0009 §4.11 e R16 colocam as famílias; `Uninarok.World` não pode referenciar `Uninarok.Units`, então a timeline o alcança por `IJobRows`, implementado por `CatalogWeaponTypes`). Dados: pares `(job, rowJob)` ordenados de `ushort`, little endian, como `ReadOnlySpan<byte>` (sem campo estático: sem aviso UAL), busca binária, sem alocação. Cada entrada também leva um byte de flags (bit 0: a linha é a masculina para qualquer sexo, D24). Ids até 4242 são do Hercules (`src/common/class.h`, `class_hidden.h`); ids acima disso não estão no Hercules 2026.09 nem em `PlayerJob` e são copiados do roBrowserLegacy sem teste (aceito pelo dono, 2026-11-23, D27) (`DB/Jobs/JobConst.js` e as cópias `WeaponAction[JobId.X] = WeaponAction[JobId.Y]` de `DB/Jobs/WeaponAction.js`), cada um com seu nome de constante em um comentário. A tarefa lê o roBrowserLegacy de novo para eles; a tabela abaixo é normativa para os ids do Hercules:
 
-| Row job | Job ids mapped to it |
+| Job de linha | Ids de job mapeados a ele |
 |---|---|
 | 0 Novice | 4001, 4023 |
-| 1 Swordman, 2 Mage, 3 Archer, 4 Acolyte, 5 Merchant, 6 Thief | high (4002 to 4007) and baby (4024 to 4029) of each |
-| 7 Knight | 4008, 4030, 4054, 4060, 4096; Dragon Knight (above 4242) |
-| 13 Knight on a peco (rows equal to 7) | 4014, 4036, 4080, 4081, 4088 to 4095, 4109 |
+| 1 Swordman, 2 Mage, 3 Archer, 4 Acolyte, 5 Merchant, 6 Thief | high (4002 a 4007) e baby (4024 a 4029) de cada |
+| 7 Knight | 4008, 4030, 4054, 4060, 4096; Dragon Knight (acima de 4242) |
+| 13 Knight em peco (linhas iguais às de 7) | 4014, 4036, 4080, 4081, 4088 a 4095, 4109 |
 | 14 Crusader | 4015, 4037, 4066, 4073, 4102; Imperial Guard |
-| 21 Crusader on a peco (no row for type 9) | 4022, 4044, 4082, 4083, 4110: **each mapped to 21 or 14 exactly as roBrowserLegacy's `WeaponAction.js` copies it** (owner, 2026-11-23, D25); the task records each id's choice in `combat-reference.md` |
+| 21 Crusader em peco (sem linha para o tipo 9) | 4022, 4044, 4082, 4083, 4110: **cada um mapeado para 21 ou 14 exatamente como a cópia em `WeaponAction.js` do roBrowserLegacy** (dono, 2026-11-23, D25); a tarefa registra a escolha de cada id em `combat-reference.md` |
 | 8 Priest | 4009, 4031, 4057, 4063, 4099; Cardinal |
 | 9 Wizard | 4010, 4032, 4055, 4061, 4097; Arch Mage |
 | 16 Sage | 4017, 4039, 4067, 4074, 4103; Elemental Master |
@@ -380,243 +380,243 @@ flowchart LR
 | 20 Dancer | 4021, 4043, 4069, 4076, 4105; Trouvere |
 | 23 Super Novice | 4045, 4190, 4191; Hyper Novice |
 | 24 Gunslinger | 4215, 4228, 4229; Night Watch |
-| 25 Ninja | 4211, 4212, 4222, 4223, 4224; their fourth jobs |
+| 25 Ninja | 4211, 4212, 4222, 4223, 4224; seus quartos jobs |
 | 4049 Soul Linker | 4227 |
 | 4218 Summoner (Doram) | 4220; Spirit Handler |
-| 4046 Taekwon: `Attack2` for every weapon | 4046, 4047, 4048, 4225, 4226, 4238, 4239, 4241; Sky Emperor and its variants |
-| 9 Wizard, **male** row for either sex (`RowSexOf`) | Soul Reaper 4240, 4242; Soul Ascetic (above 4242) (owner, 2026-11-23, D24) |
-| no row: `Attack1` | 4050 Gangsi, 4051 Death Knight (spec: deliberately); 4052 Dark Collector, 22 Wedding, 26 Xmas, 27 Summer and the other outfit jobs (owner, 2026-11-23: they do not usually attack, D26); any id not listed |
+| 4046 Taekwon: `Attack2` para toda arma | 4046, 4047, 4048, 4225, 4226, 4238, 4239, 4241; Sky Emperor e suas variantes |
+| 9 Wizard, linha **masculina** para qualquer sexo (`RowSexOf`) | Soul Reaper 4240, 4242; Soul Ascetic (acima de 4242) (dono, 2026-11-23, D24) |
+| sem linha: `Attack1` | 4050 Gangsi, 4051 Death Knight (spec: deliberadamente); 4052 Dark Collector, 22 Wedding, 26 Xmas, 27 Summer e os demais jobs de traje (dono, 2026-11-23: normalmente não atacam, D26); qualquer id não listado |
 
-  Second outfits, mounted and baby variants above 4242 follow the job they are a variant of. Druid and its jobs get **their own rows** in `AttackMotions` from roBrowserLegacy (FR-15: "with its own row where it has one"); their ids map to themselves or to the Druid row as roBrowserLegacy copies them. The table is the same for display: `IsAssassinFamily(job)` becomes `RowJobOf(job) == 12`, which keeps its answer for every id `PlayerJob` has (the six ids of PLAN-0009 §4.11) and adds the assassin ids above 4242 (PLAN-0009 R16).
-- **Attack number** *(lead: `WeaponAction.js`, 0 to 2 → `Attack1` to `Attack3`)*: compact rows (row job, sex or any, weapon type → number) in code as `ReadOnlySpan<byte>` data (no static mutable object, so no UAL warning). The timeline calls `NumberOf(Jobs?.RowJobOf(job) ?? job, Jobs?.RowSexOf(job, sex) ?? sex, type)` with the type of both hands (`RowSexOf` reads a flag of the same family table entry, so it costs one lookup); the two-weapon rows 25 to 30 are found by the combined type itself, so `secondHand` goes (D21). New rows: job 4046 with weapon `AnyWeapon` (0xFF) → 2, matched after the exact rows (D22); the Druid rows. Missing row → `Attack1`. Units that are not players always play `Attack`. With no catalog yet (`Weapons` and `Jobs` null) every type is 0 and the job stands for itself: no unit is drawn before the catalog either (`WorldBootstrap.UseAssets` sets both and creates the presenter), so nothing visible depends on it.
-- **One type per blow.** `Add` computes the both-hands type once and passes it to `AttackNumber`, `HitFrameOf` and `ProjectileRules.Of` (today `AddProjectile` reads the right hand alone). For a projectile it changes nothing in practice (a bow is two-handed; 25 to 30 have no projectile), and the three cannot disagree.
-- **Reference doc** (same commit as the `JobFamilies` and `AttackMotions` code): `combat-reference.md`, section "Attack animation": the rule "the caller maps them, T5.4" is replaced by the family table above with the ids above 4242 and their roBrowserLegacy names; the Taekwon family `Attack2` (owner-observed, 2026-11-23); Gangsi, Death Knight, Dark Collector and the outfit jobs without a row; the Druid rows; "with two weapons" becomes the hands table above, pointing to `composition-reference.md` "Hands" (PLAN-0009) for the rule itself; the Soul Reaper family on the male Wizard row (owner, 2026-11-23) and each mounted Crusader id's row as roBrowserLegacy copies it; the ids above 4242 marked "copied from roBrowserLegacy, not run" (accepted by the owner, 2026-11-23).
-- **Projectile by attacker** *(lead: spec §6)*: players with bow types → `Arrow`; monsters and mercenaries by a list of job ids → `Arrow`; the other monsters of that table → `Other`: **no sprite here, but the launch and hit moments are computed and kept** for SPEC-0013. Everything else → `None`. Guns, throwing weapons, whips and instruments are `None` until T0.3 says otherwise.
-- **Times** *(lead: `ArrowFlight.js`; confirmed by footage B)*: flight `192 ms × min(1, cells / 8)`, at least 1 ms, `cells` the distance between the shown positions at the launch: how long the arrow is drawn. Player: launch at `At + hitFrame × 24 × AttackMs / 432` (hit frame 6; 4 for the whip, D35), the number at launch + `FlightMs` (192) **whatever the distance** (`ProjectileRules.NumberAt`, D33). Monster: launch at the hit moment, the number does not wait. The launch is computed, not taken from the sprite's `atk` event, so it is the same without assets (FR-13).
-- **Flight**: from the attacker's to the target's shown position at launch; it does not follow a moving target (footage B); linear in time, both ends at `ProjectileHeight` above the ground (1 cell, consistent with footage B). One projectile for each blow, also a multi-hit.
+  Segundos trajes, variantes montadas e baby acima de 4242 seguem o job de que são variante. Druid e seus jobs recebem **linhas próprias** em `AttackMotions` do roBrowserLegacy (FR-15: "com sua própria linha onde houver uma"); seus ids mapeiam para si mesmos ou para a linha Druid como o roBrowserLegacy os copia. A tabela é a mesma para a exibição: `IsAssassinFamily(job)` passa a ser `RowJobOf(job) == 12`, o que mantém sua resposta para todo id que `PlayerJob` tem (os seis ids do PLAN-0009 §4.11) e acrescenta os ids assassin acima de 4242 (PLAN-0009 R16).
+- **Número de ataque** *(lead: `WeaponAction.js`, 0 a 2 → `Attack1` a `Attack3`)*: linhas compactas (job de linha, sexo ou qualquer, tipo de arma → número) no código como dados `ReadOnlySpan<byte>` (sem objeto estático mutável, então sem aviso UAL). A timeline chama `NumberOf(Jobs?.RowJobOf(job) ?? job, Jobs?.RowSexOf(job, sex) ?? sex, type)` com o tipo de ambas as mãos (`RowSexOf` lê um flag da mesma entrada da tabela de famílias, então custa uma consulta); as linhas de duas armas 25 a 30 são achadas pelo próprio tipo combinado, então `secondHand` sai (D21). Linhas novas: job 4046 com arma `AnyWeapon` (0xFF) → 2, casada depois das linhas exatas (D22); as linhas Druid. Linha ausente → `Attack1`. Unidades que não são jogadores sempre tocam `Attack`. Sem catálogo ainda (`Weapons` e `Jobs` nulos) todo tipo é 0 e o job vale por si: nenhuma unidade é desenhada antes do catálogo também (`WorldBootstrap.UseAssets` define ambos e cria o presenter), então nada visível depende disso.
+- **Um tipo por golpe.** `Add` calcula o tipo de ambas as mãos uma vez e o passa a `AttackNumber`, `HitFrameOf` e `ProjectileRules.Of` (hoje `AddProjectile` lê só a mão direita). Para um projétil isso não muda nada na prática (um arco é de duas mãos; 25 a 30 não têm projétil), e os três não podem divergir.
+- **Doc de referência** (mesmo commit do código de `JobFamilies` e `AttackMotions`): `combat-reference.md`, seção "Attack animation": a regra "the caller maps them, T5.4" é substituída pela tabela de famílias acima com os ids acima de 4242 e seus nomes do roBrowserLegacy; a família Taekwon `Attack2` (observado pelo dono, 2026-11-23); Gangsi, Death Knight, Dark Collector e os jobs de traje sem linha; as linhas Druid; "with two weapons" passa a ser a tabela de mãos acima, apontando para `composition-reference.md` "Hands" (PLAN-0009) para a regra em si; a família Soul Reaper na linha do Wizard masculino (dono, 2026-11-23) e a linha de cada id de Crusader montado como o roBrowserLegacy a copia; os ids acima de 4242 marcados "copied from roBrowserLegacy, not run" (aceito pelo dono, 2026-11-23).
+- **Projétil por atacante** *(lead: spec §6)*: jogadores com tipos de arco → `Arrow`; monstros e mercenários por uma lista de ids de job → `Arrow`; os outros monstros dessa tabela → `Other`: **sem sprite aqui, mas os momentos de lançamento e acerto são calculados e guardados** para a SPEC-0013. Todo o resto → `None`. Armas de fogo, armas de arremesso, chicotes e instrumentos são `None` até T0.3 dizer outra coisa.
+- **Tempos** *(lead: `ArrowFlight.js`; confirmado pela filmagem B)*: voo `192 ms × min(1, cells / 8)`, no mínimo 1 ms, `cells` a distância entre as posições mostradas no lançamento: por quanto tempo a flecha é desenhada. Jogador: lançamento em `At + hitFrame × 24 × AttackMs / 432` (quadro de acerto 6; 4 para o chicote, D35), o número em lançamento + `FlightMs` (192) **qualquer que seja a distância** (`ProjectileRules.NumberAt`, D33). Monstro: lançamento no momento do acerto, o número não espera. O lançamento é calculado, não tomado do evento `atk` do sprite, então é o mesmo sem assets (FR-13).
+- **Voo**: da posição mostrada do atacante à do alvo no lançamento; não segue um alvo em movimento (filmagem B); linear no tempo, ambas as pontas a `ProjectileHeight` acima do chão (1 célula, consistente com a filmagem B). Um projétil para cada golpe, também em um multi-hit.
 
-### 4.8 Drawing: `CombatOverlay`, numbers, bars, projectiles
+### 4.8 Desenho: `CombatOverlay`, números, barras, projéteis
 
-Satisfies FR-6, FR-7, FR-12, FR-14, FR-16.
+Satisfaz FR-6, FR-7, FR-12, FR-14, FR-16.
 
 ```csharp
-public sealed class CombatOverlay : MonoBehaviour      // [DefaultExecutionOrder(950)], created by WorldBootstrap
+public sealed class CombatOverlay : MonoBehaviour      // [DefaultExecutionOrder(950)], criado por WorldBootstrap
 { public void Use(WorldSession session, WorldPresenter presenter, CombatSettings settings); public void Clear(); }
-sealed class QuadMesh : IDisposable                    // one dynamic Mesh over NativeArrays of a fixed capacity
+sealed class QuadMesh : IDisposable                    // um Mesh dinâmico sobre NativeArrays de capacidade fixa
 { public void Begin(); public void Quad(in Vector3 a, in Vector3 b, in Vector3 c, in Vector3 d, in Rect uv, Color32 colour); public void End(); }
-public static class NumberMotion                       // pure, in Uninarok.World
-{ public static NumberPose At(NumberKind kind, float t, CombatSettings settings); }   // offset in cells, scale, alpha; t 0..1
+public static class NumberMotion                       // puro, em Uninarok.World
+{ public static NumberPose At(NumberKind kind, float t, CombatSettings settings); }   // deslocamento em células, escala, alfa; t 0..1
 ```
 
-- **One mesh each** for digits, message sprites and bars: vertices in persistent `NativeArray`s, written with `Mesh.SetVertexBufferData` and `SetSubMesh`, validation and bounds recalculation off (fixed large bounds). Nothing per number or per bar is a GameObject (D6). Capacity: 512 numbers of at most 10 digits, 512 bars.
-- **Digits** come from the `숫자` animation's sprites (frame = digit), messages from `msg`; UVs and pixel sizes from the sprites' rects and the sheet texture, read once. Spacing 2 px *(lead)*. A number is laid out centred, in the plane that faces the camera, `pixels / PixelsPerUnit × scale` large, so it zooms with the world as a sprite does *(T0.3: world or screen size)*.
-- **Motion** *(lead: `Damage.js`; corrected from the footage in T9.3, D32, D34)*: normal and critical 1,500 ms, scale 4 → 1 smooth-step over `NumberShrinkMs` (400) and then 1, drifting `3.1 · sin(π t / 2)` cells to +x (decelerating) and 4 to −y over the life, height `2 + 5 · sin(−π/2 + π(0.5 + 1.5 t))`, alpha `1 − t`; miss over 1,500 ms, scale 0.5, rising at a constant speed from 0.4 to 3.5 cells, over the unit that missed (D31); lucky over 800 ms, scale 0.5, rising 7 from 3.5 (`LuckyMs`, `LuckyHeight*`: the lead, kept); total 2,500 ms, above the target, scale growing from 0.6 to 1.5 over 100 ms at each update. Colours: on a monster white; on a player red; critical (0.9, 0.9, 0.15) over the `msg` critical background; the multi-hit `Total` in the same yellow-green, `NumberTotal` (D28); miss and lucky are the `msg` pictures. Each is a row of `combat-reference.md`, with its measurement.
-- **Hit effect** (footage A, B): the original shows a white curved slash arc with sparkles on the target at the hit moment. It is a hit effect, **SPEC-0013's** (hit effects are a non-goal of this spec); nothing is drawn for it here.
-- **Target mark** (FR-16, D29): one quad of the mark's sprite over the unit that `OwnCombat.MarkedTarget(now)` names, in its own small mesh (its picture is on the cursors sheet, not the `msg` sheet). Placed like a bar: from the unit's projected position, at `TargetMarkHeight` screen pixels above the top of the unit's **standing** sprite (not of the frame it plays: the footage shows the mark staying put while a Roween rears up), on whole pixels, constant size in screen pixels. First values from the footage (`evidence/T0.3/README.md`, one zoom): a white faceted diamond pointing down, about 22 × 15 px, about 66 px above the standing top; it **floats as the original's `cursors.act` action 3 does** (D30): 21 frames of 100 ms, 0 to 10 sprite px down and back (`TargetMarkBobFrames`, 15 screen px at the lowest = `TargetMarkBobPixels`, period `TargetMarkBobMs` 2,100), played from server time, the footage's y going 514 to 529 to 515. Hidden when the unit is not shown or dead. The picture is `sprite/cursors` frame 6 (T11.2). All are rows of `combat-reference.md`.
-- **Order**: after the units, no depth test, newer over older *(lead; T0.3)*.
-- **Bars** (FR-7): under the feet, on whole pixels, constant size in screen pixels *(lead: `EntityLife.js`: 60 × 5 for HP, 60 × 9 with SP; frame `#10189c`, empty `#424242`, own HP `#10ef21`, below 25 % `#ff0000`, SP `#1863de`, monster `#ff00e7`, below 25 % `#ffff00`; 0.5 below the feet)*. The corners are computed in screen pixels from the projected feet and unprojected in front of the near plane, so turn, tilt and zoom need nothing more. Which units: the own character always, from `OwnStatus`; a monster that is shown, not dead, with `0 < Hp < MaxHp`.
-- **Projectile**: `ProjectileView`, a pooled object with one driven `SpriteActor` (`skel_archer_arrow`), turned in the camera plane along its flight on the screen, placed each frame from `CombatTimeline.Projectiles`; 32 made in advance.
-- **Shader** `Uninarok/Overlay`: texture × vertex colour, alpha blend, `ZTest` and queue as material properties (Always, Transparent+200), `ZWrite Off`.
+- **Uma malha cada** para dígitos, sprites de mensagem e barras: vértices em `NativeArray`s persistentes, escritos com `Mesh.SetVertexBufferData` e `SetSubMesh`, validação e recálculo de bounds desligados (bounds grandes fixos). Nada por número ou por barra é um GameObject (D6). Capacidade: 512 números de no máximo 10 dígitos, 512 barras.
+- **Dígitos** vêm dos sprites da animação `숫자` (quadro = dígito), mensagens de `msg`; UVs e tamanhos em pixels dos retângulos dos sprites e da textura da folha, lidos uma vez. Espaçamento 2 px *(lead)*. Um número é disposto centralizado, no plano voltado para a câmera, `pixels / PixelsPerUnit × scale` de tamanho, então dá zoom com o mundo como um sprite *(T0.3: tamanho de mundo ou de tela)*.
+- **Movimento** *(lead: `Damage.js`; corrigido pela filmagem em T9.3, D32, D34)*: normal e critical 1.500 ms, escala 4 → 1 suave (smooth-step) ao longo de `NumberShrinkMs` (400) e depois 1, derivando `3.1 · sin(π t / 2)` células para +x (desacelerando) e 4 para −y ao longo da vida, altura `2 + 5 · sin(−π/2 + π(0.5 + 1.5 t))`, alfa `1 − t`; miss ao longo de 1.500 ms, escala 0,5, subindo a velocidade constante de 0,4 a 3,5 células, sobre a unidade que errou (D31); lucky ao longo de 800 ms, escala 0,5, subindo 7 a partir de 3,5 (`LuckyMs`, `LuckyHeight*`: o lead, mantido); total 2.500 ms, acima do alvo, escala crescendo de 0,6 a 1,5 em 100 ms a cada atualização. Cores: em monstro branco; em jogador vermelho; critical (0.9, 0.9, 0.15) sobre o fundo critical de `msg`; o `Total` do multi-hit no mesmo amarelo-esverdeado, `NumberTotal` (D28); miss e lucky são as imagens de `msg`. Cada um é uma linha de `combat-reference.md`, com sua medição.
+- **Efeito de acerto** (filmagem A, B): o original mostra um arco de corte branco curvo com faíscas no alvo no momento do acerto. É um efeito de acerto, **da SPEC-0013** (efeitos de acerto são um não-objetivo desta spec); nada é desenhado para ele aqui.
+- **Marca de alvo** (FR-16, D29): um quad do sprite da marca sobre a unidade que `OwnCombat.MarkedTarget(now)` nomeia, em sua própria malha pequena (sua imagem está na folha de cursors, não na folha `msg`). Posicionada como uma barra: a partir da posição projetada da unidade, a `TargetMarkHeight` pixels de tela acima do topo do sprite **parado** da unidade (não do quadro que ela toca: a filmagem mostra a marca ficando parada enquanto um Roween se empina), em pixels inteiros, tamanho constante em pixels de tela. Primeiros valores da filmagem (`evidence/T0.3/README.md`, um zoom): um diamante facetado branco apontando para baixo, cerca de 22 × 15 px, cerca de 66 px acima do topo parado; ela **flutua como a ação 3 de `cursors.act` do original** (D30): 21 quadros de 100 ms, 0 a 10 px de sprite para baixo e de volta (`TargetMarkBobFrames`, 15 px de tela no ponto mais baixo = `TargetMarkBobPixels`, período `TargetMarkBobMs` 2.100), tocada a partir do tempo do servidor, o y da filmagem indo de 514 a 529 a 515. Oculta quando a unidade não é mostrada ou está morta. A imagem é o quadro 6 de `sprite/cursors` (T11.2). Todos são linhas de `combat-reference.md`.
+- **Ordem**: depois das unidades, sem teste de profundidade, o mais novo sobre o mais antigo *(lead; T0.3)*.
+- **Barras** (FR-7): sob os pés, em pixels inteiros, tamanho constante em pixels de tela *(lead: `EntityLife.js`: 60 × 5 para HP, 60 × 9 com SP; moldura `#10189c`, vazia `#424242`, HP próprio `#10ef21`, abaixo de 25 % `#ff0000`, SP `#1863de`, monstro `#ff00e7`, abaixo de 25 % `#ffff00`; 0,5 abaixo dos pés)*. Os cantos são calculados em pixels de tela a partir dos pés projetados e desprojetados à frente do plano próximo (near plane), então giro, inclinação e zoom não precisam de mais nada. Quais unidades: o personagem próprio sempre, a partir de `OwnStatus`; um monstro que é mostrado, não morto, com `0 < Hp < MaxHp`.
+- **Projétil**: `ProjectileView`, um objeto em pool com um `SpriteActor` conduzido (`skel_archer_arrow`), girado no plano da câmera ao longo de seu voo na tela, posicionado a cada quadro a partir de `CombatTimeline.Projectiles`; 32 criados antecipadamente.
+- **Shader** `Uninarok/Overlay`: textura × cor de vértice, alpha blend, `ZTest` e fila como propriedades do material (Always, Transparent+200), `ZWrite Off`.
 
-### 4.9 Units: `UnitClock.FitMs`, `UnitView.PlayFor`, `PickRect`; presenter
+### 4.9 Unidades: `UnitClock.FitMs`, `UnitView.PlayFor`, `PickRect`; presenter
 
-Satisfies FR-2 (picking), FR-4, FR-9, FR-10.
+Satisfaz FR-2 (picking), FR-4, FR-9, FR-10.
 
 ```csharp
-public struct UnitClock { /* … */ public int FitMs; }                     // 0: the body's own frame time × Speed
+public struct UnitClock { /* … */ public int FitMs; }                     // 0: o tempo de quadro próprio do corpo × Speed
 public sealed class UnitView { /* … */ public void PlayFor(PcAnimation animation, int durationMs, PlayMode mode); public Rect PickRect { get; } }
 ```
 
-- **`FitMs`**: while > 0 a frame lasts `FitMs / FrameCount` of the action shown, whatever the file's frame time and the direction (the count may differ between directions); `Play` sets it to 0. So an attack lasts exactly `attackMT`, ±1 frame (FR-4).
-- **Presenter**: per slot it keeps the last `UnitMotion.Version` seen. Changed: `Attack` → `PlayFor(Attack1..3, DurationMs, OnceHold)` (non-players through the existing mapping to `Attack`); `Hurt` → `PlayFor(Hurt, …)`; `PickUp` → `Play(PickUp, OnceHold)`; `Standby` → `Play(Standby)`; `None` → the base animation (`Animate`). While a motion plays, `AnimationVersion` changes are noted and not played (§4.6 says when a motion ends). `Dead` is played when `HoldsDeath` is false. Still read-only (SPEC-0010 FR-3).
-- **`PickRect`**: the rectangle of the body's layers of the frame shown, in the pivot's plane (Unity units), updated in `Compose` only; empty when nothing is shown. `GroundItemView` gets the same.
+- **`FitMs`**: enquanto > 0 um quadro dura `FitMs / FrameCount` da ação mostrada, qualquer que seja o tempo de quadro do arquivo e a direção (a contagem pode diferir entre direções); `Play` o define como 0. Assim um ataque dura exatamente `attackMT`, ±1 quadro (FR-4).
+- **Presenter**: por slot ele guarda a última `UnitMotion.Version` vista. Mudou: `Attack` → `PlayFor(Attack1..3, DurationMs, OnceHold)` (não-jogadores pelo mapeamento existente para `Attack`); `Hurt` → `PlayFor(Hurt, …)`; `PickUp` → `Play(PickUp, OnceHold)`; `Standby` → `Play(Standby)`; `None` → a animação base (`Animate`). Enquanto um movimento toca, mudanças de `AnimationVersion` são anotadas e não tocadas (§4.6 diz quando um movimento termina). `Dead` é tocado quando `HoldsDeath` é false. Ainda somente leitura (SPEC-0010 FR-3).
+- **`PickRect`**: o retângulo das camadas do corpo do quadro mostrado, no plano do pivô (unidades Unity), atualizado só em `Compose`; vazio quando nada é mostrado. `GroundItemView` recebe o mesmo.
 
-### 4.10 Input: `UnitPicker`, `OwnInput`, `MouseCursor`, `/noctrl`
+### 4.10 Entrada: `UnitPicker`, `OwnInput`, `MouseCursor`, `/noctrl`
 
-Satisfies FR-2, FR-8, FR-10, FR-12.
+Satisfaz FR-2, FR-8, FR-10, FR-12.
 
 ```csharp
 public sealed class UnitPicker
-{ public float MinPx { get; set; } public bool TryPick(WorldPresenter presenter, WorldModel model, Camera camera, Vector2 pointer, out uint id); }   // nearest unit or item under the pointer (D19)
+{ public float MinPx { get; set; } public bool TryPick(WorldPresenter presenter, WorldModel model, Camera camera, Vector2 pointer, out uint id); }   // a unidade ou item mais próximo sob o ponteiro (D19)
 ```
 
-- **Picking**: for each shown view, the ray against its pivot's plane (it faces the camera), the point inside `PickRect` (taken as at least `PickMinPx` (24) wide and high); the hit nearest to the camera wins. The own character never catches the pointer; other players and NPCs do (a player in front of a monster hides it: a click on a player never attacks). Invisible looks and dead units do not count. About 300 ray-plane tests for the frame's pointer position; no allocation.
-- **Pointer over** a monster: attack cursor (action 5 of `cursors`), no cell cursor; over an item, a player or an NPC: as the ground below it, so a click on a player or an NPC still walks, as today.
-- **Left button**: press on a monster → `Combat.Attack(id, continuous: ctrl held or NoCtrl)`; still held after `HoldAttackMs` (300; T0.3) on a plain press → `Attack(id, true)` when the combat still has that monster as `TargetId` or as `SingleDoneTarget` (its single blow already came back, D38), and is not continuous; another action in between (sit, death, another target) is not undone. Releasing the button does not stop a continuous attack *(T0.3)*. Press on an item → `Combat.PickUp(id)`. Shift keeps its SPEC-0010 meaning (turn). Otherwise the ground rules of SPEC-0010; a hold that began on a monster never walks.
-- New input actions in `WorldInputActions`: `AttackModifier` (ctrl), `Menu` (Esc). The camera's ctrl + right drag is another button.
-- **`/noctrl`** in `DevCommandLine` toggles `Combat.NoCtrl` and prints the new state; it lasts for the session.
+- **Picking**: para cada view mostrada, o raio contra o plano do seu pivô (que está voltado para a câmera), o ponto dentro de `PickRect` (tomado como de pelo menos `PickMinPx` (24) de largura e altura); vence o acerto mais próximo da câmera. O personagem próprio nunca captura o ponteiro; outros jogadores e NPCs capturam (um jogador na frente de um monstro o esconde: um clique em um jogador nunca ataca). Visuais invisíveis e unidades mortas não contam. Cerca de 300 testes raio-plano para a posição do ponteiro do quadro; sem alocação.
+- **Ponteiro sobre** um monstro: cursor de ataque (ação 5 de `cursors`), sem cursor de célula; sobre um item, um jogador ou um NPC: como o chão abaixo dele, então um clique em um jogador ou NPC ainda anda, como hoje.
+- **Botão esquerdo**: pressionar em um monstro → `Combat.Attack(id, continuous: ctrl pressionado ou NoCtrl)`; ainda pressionado após `HoldAttackMs` (300; T0.3) em um clique simples → `Attack(id, true)` quando o combate ainda tem esse monstro como `TargetId` ou como `SingleDoneTarget` (seu golpe simples já voltou, D38), e não é contínuo; outra ação no meio (sentar, morte, outro alvo) não é desfeita. Soltar o botão não interrompe um ataque contínuo *(T0.3)*. Pressionar em um item → `Combat.PickUp(id)`. Shift mantém seu significado da SPEC-0010 (girar). Fora isso, as regras de chão da SPEC-0010; um segurar que começou em um monstro nunca anda.
+- Novas ações de entrada em `WorldInputActions`: `AttackModifier` (ctrl), `Menu` (Esc). O ctrl + arrastar com o botão direito da câmera é outro botão.
+- **`/noctrl`** em `DevCommandLine` alterna `Combat.NoCtrl` e imprime o novo estado; dura a sessão.
 
-### 4.11 Death and restart: `RestartPrompt`, `RestartPromptView`
+### 4.11 Morte e reinício: `RestartPrompt`, `RestartPromptView`
 
-Satisfies FR-8.
+Satisfaz FR-8.
 
 ```csharp
-public sealed class RestartPrompt                      // pure
+public sealed class RestartPrompt                      // puro
 {
-    public bool IsOpen { get; }                         // own character dead (not feigning) and its death shown, not closed, no answer awaited
+    public bool IsOpen { get; }                         // personagem próprio morto (não feigning) e sua morte mostrada, não fechado, nenhuma resposta aguardada
     public event Action Changed;
-    public void Update(uint now);                       // each frame, from the model's own state
-    public void ToggleByEscape();                       // only while dead
-    public void Close();  public bool ReturnToSavePoint();   // sends RESTART(0) once, then waits
+    public void Update(uint now);                       // a cada quadro, a partir do estado do próprio modelo
+    public void ToggleByEscape();                       // somente enquanto morto
+    public void Close();  public bool ReturnToSavePoint();   // envia RESTART(0) uma vez, depois espera
 }
 ```
 
-- Opens when the own entity is `Dead`, not `Feigning`, and `HoldsDeath` is false (also when the character enters the map dead), closes when it stands (resurrection, respawn on the new map) or leaves the game. After `ReturnToSavePoint` it is hidden and waits; with neither a map change nor a resurrection within `RestartTimeoutMs` (3,000) it opens again.
-- **View**: UI Toolkit (`UIDocument`, `RestartPrompt.uxml`/`.uss`), in every build (not in the Dev assembly), a scene object in Bootstrap. Two buttons with the labels and order of T0.4. Esc is ignored while the dev command line is open. If the owner can extract the `esc_*.bmp` images, window and buttons use them through the importer; if not, plain USS in the same size and layout (D8).
-- While dead `OwnInput` sends nothing; the camera and the dev tools keep working.
+- Abre quando a entidade própria é `Dead`, não `Feigning`, e `HoldsDeath` é false (também quando o personagem entra no mapa morto), fecha quando ela está de pé (ressurreição, respawn no novo mapa) ou sai do jogo. Depois de `ReturnToSavePoint` fica oculto e espera; sem troca de mapa nem ressurreição dentro de `RestartTimeoutMs` (3.000) ele abre de novo.
+- **View**: UI Toolkit (`UIDocument`, `RestartPrompt.uxml`/`.uss`), em todo build (não no assembly Dev), um objeto de cena no Bootstrap. Dois botões com os rótulos e a ordem de T0.4. Esc é ignorado enquanto a linha de comando de dev está aberta. Se o dono conseguir extrair as imagens `esc_*.bmp`, janela e botões as usam através do importador; se não, USS simples no mesmo tamanho e layout (D8).
+- Enquanto morto, `OwnInput` não envia nada; a câmera e as ferramentas de dev continuam funcionando.
 
-### 4.12 Dev HUD: `CombatDebugView`
+### 4.12 HUD de dev: `CombatDebugView`
 
-Satisfies FR-11.
+Satisfaz FR-11.
 
-F10 toggles. A uGUI text overlay refreshed four times a second (as `WorldDebugView`, PLAN-0010 D26), beside it: own HP, SP, levels, EXP, range; combat state, target id and its HP; the last 20 blows (attacker, target, damage + left, type, hits, `attackMT`, `attackedMT`) from `WorldSession.BlowReceived` in a ring; the last too-far replies, pickup answers and EXP gains. Dev assembly: not in release builds.
+F10 alterna. Um overlay de texto uGUI atualizado quatro vezes por segundo (como `WorldDebugView`, PLAN-0010 D26), ao lado dele: HP, SP, níveis, EXP, alcance próprios; estado de combate, id do alvo e seu HP; os últimos 20 golpes (atacante, alvo, dano + esquerdo, tipo, acertos, `attackMT`, `attackedMT`) de `WorldSession.BlowReceived` em um anel; as últimas respostas de longe-demais, respostas de pegar item e ganhos de EXP. Assembly Dev: fora dos builds de release.
 
-## 5. Threading and lifecycle
+## 5. Threading e ciclo de vida
 
-- Main thread only. Order per frame in §2. Values: `OwnInput.Update` 0, `WorldBootstrap.LateUpdate` 10, `RoCamera` 50, brain 100, `UnitSystemDriver` 900, `CombatOverlay` 950, `SpriteSystemDriver` 1000.
-- `OwnStatus`, `OwnCombat`, `CombatTimeline` and `RestartPrompt` are owned by `WorldSession` and live as long as it. `EndMap` → `Combat.Cancel`, `Timeline.Clear`; numbers and projectiles of the old map go with it.
-- `CombatOverlay` owns its meshes and native arrays and frees them in `OnDestroy`. No statics.
-- Sprites of numbers, messages and arrow are direct references of `CombatSettings` (as the cursors, PLAN-0010 D29): small and always needed.
+- Somente thread principal. Ordem por quadro no §2. Valores: `OwnInput.Update` 0, `WorldBootstrap.LateUpdate` 10, `RoCamera` 50, brain 100, `UnitSystemDriver` 900, `CombatOverlay` 950, `SpriteSystemDriver` 1000.
+- `OwnStatus`, `OwnCombat`, `CombatTimeline` e `RestartPrompt` pertencem a `WorldSession` e vivem tanto quanto ela. `EndMap` → `Combat.Cancel`, `Timeline.Clear`; números e projéteis do mapa antigo vão com ele.
+- `CombatOverlay` possui suas malhas e arrays nativos e os libera em `OnDestroy`. Sem estáticos.
+- Sprites de números, mensagens e flecha são referências diretas de `CombatSettings` (como os cursors, PLAN-0010 D29): pequenos e sempre necessários.
 
-## 6. Test plan
+## 6. Plano de testes
 
-### 6.1 Tests
+### 6.1 Testes
 
-EditMode unless marked. `NeedsData`: needs imported maps, the catalog or the fixtures, else ignored with a message.
+EditMode salvo indicação em contrário. `NeedsData`: precisa de mapas importados, do catálogo ou das fixtures, senão é ignorado com uma mensagem.
 
-| Test | Covers |
+| Teste | Cobre |
 |---|---|
-| Size and decode tests of every packet of §4.1 (real samples where seen); `_ZeroAllocation1000Decodes` for `DAMAGE`, `PARAMETER_CHANGE`, `LONG_PARAMETER_CHANGE` | FR-1, FR-5, FR-12 |
+| Testes de tamanho e decodificação de todo pacote do §4.1 (amostras reais onde vistos); `_ZeroAllocation1000Decodes` para `DAMAGE`, `PARAMETER_CHANGE`, `LONG_PARAMETER_CHANGE` | FR-1, FR-5, FR-12 |
 | `Blow_From_EachWireType`, `_CountZeroIsOneHit` | FR-5 |
 | `WorldModel_Strike_TargetFacingLastBlow`, `_SetHp_FromEachEntry`, `_VanishClearsTargets`, `_FeignedDeathIsNotDeath`, `_ZeroHpDoesNotKill` | FR-1, FR-9 |
 | `OwnStatus_FromCharInfoThenUpdates`, `_FakeHpWhileDead_StaysDead`, `_KeptAcrossMaps` | FR-1 |
-| `AttackRange_ClientDistance_Table` (values computed with `path.cpp`'s formula), `_WalkingTargetOneMore`, `_WallBlocks_CliffDoesNot`, `_CanPickUp`; `LineOfSight_MatchesServer_<map>` (a flag added to the path fixtures by the plugin) — `NeedsData` | FR-3, FR-10, FR-13 |
+| `AttackRange_ClientDistance_Table` (valores calculados com a fórmula de `path.cpp`), `_WalkingTargetOneMore`, `_WallBlocks_CliffDoesNot`, `_CanPickUp`; `LineOfSight_MatchesServer_<map>` (um flag acrescentado às fixtures de caminho pelo plugin) — `NeedsData` | FR-3, FR-10, FR-13 |
 | `OwnCombat_Click_SendsSingle`, `_CtrlHoldNoCtrl_SendContinuous`, `_PlayerNpcOwn_SendNothing`, `_SittingOrDead_SendNothing`, `_GroundClick_StopsThenWalks` | FR-2 |
 | `OwnCombat_Approach_StopsAtRange1And9`, `_TargetMoves_WalksAgain`, `_AsksWhileWalkingOnceInRange`, `_TooFar_ApproachesAgainAndCloser`, `_Silence_AsksAgainThenGivesUp`, `_TargetDies_Idle`, `_NoAmmo_Idle` | FR-3 |
 | `OwnCombat_PickUp_WalksWithinTwoThenAsks`, `_FailureRetriedOnce`, `_FailureReportedOnce` | FR-10 |
 | `OwnCombat_Mark_ContinuousStaysSingleExpires`, `_ClearedByGroundClickSitDeathTargetGone`, `_OnlyAttackableMonster` | FR-16 |
 | `CombatTimeline_AttackLasts500_HitAt500_Hurt300`, `_EnduredHasNumberNoHurt`, `_MissNoHurt`, `_WalkKeepsPosition`, `_NewBlowRestarts`, `_SlowMonster1320_HitAt1320`, `_SelfDamage` | FR-4 |
-| `CombatTimeline_Kinds` (each row of §4.6's table), `_DoubleAttack300_150_150_300`, `_DualWield_TwoNumbers`, `_SplitAlwaysSums` (1 to 100 hits) | FR-5 |
-| `CombatTimeline_DeathHeldUntilHit` (also a notice at 1,000 for a hit at 1,320), `_MonsterHurt250`, `_OwnDeath`, `_PickUpMotion` | FR-9, FR-10 |
-| `ProjectileRules_Players`, `_Monsters`, `_FlightTimes_2_5_9`, `_NumberWaits`; `AttackMotions_Rows` (changed: no `secondHand`, the rows 25 to 30 asked with the combined type) | FR-4, FR-14 |
-| **Revision 2026-11-23 (FR-15), test-first.** `JobFamilies_RowJobOf_Table` (EditMode/Units; table-driven over every id of `class.h` and `class_hidden.h` and the roBrowserLegacy ids above 4242: expected row job; Gangsi 4050, Death Knight 4051, Dark Collector 4052, Wedding 22, Xmas 26, Summer 27 and an unlisted id → themselves; each mounted Crusader id → the row roBrowserLegacy copies), `JobFamilies_RowSexOf_SoulReaperMale` (4240, 4242 and Soul Ascetic with either sex → male; every other id keeps its sex), `JobFamilies_IsAssassinFamily_EveryIdAndNotRogue` (extended with the assassin ids above 4242) | FR-15 |
-| `AttackMotions_JobFamilies_EveryWeaponType` (table-driven: for each derived id and each weapon type 0 to 30 and both sexes, `NumberOf(RowJobOf(id), …)` equals the number of its first-class row; Hyper Novice as Super Novice, the Druid and Doram rows their own), `_TaekwonFamily_Attack2EveryWeapon` (4046, 4047, 4048, 4225, 4226, 4238, 4239, 4241 and the ids above 4242), `_SoulReaper_MaleWizardRowEitherSex`, `_NoRowJobs_Attack1` (Gangsi, Death Knight, Dark Collector, Wedding, Xmas, Summer) | FR-15 |
-| `AttackMotions_Hands_EachCase` (one case per row of the §4.7 hands table, through the pure `WeaponHands.Combine` with synthetic `Hand`s, so no catalog: knife left only → 2 and `WeaponSource.Left`; two knives for 12, 4013, 4059 → 3; two knives for a swordman → 2; katar for Assassin 12 and Guillotine Cross 4059 → 3; shield with an empty right hand → 1, Gunslinger → 2; two-handed weapon), `_ShieldNeverChangesMotion` (every row job × right weapon type: weapon / shield equals weapon / none) | FR-15 |
-| `CatalogWeaponTypes_TypeOf_BothHands_IsHandsOf` (replaces `_BaseJobOf` lines of the existing test), `_LeftShieldViewId_IsShield` (left view id 1, which would read as a short sword, leaves the right type), `_RowJobOf_IsJobFamilies` — `NeedsData` (catalog and composition tables) | FR-15 |
-| `CombatTimeline_AttackNumber_BothHandsAndRowJob` (fake `IWeaponTypes` and `IJobRows`: the timeline passes the server's job, `Look.Weapon` and `Look.Shield`, and the row job and row sex; the same type reaches `ProjectileRules`) | FR-15 |
-| `WorldSession_CombatReplay_DualWield` (`combat-dual`: replayed into a session with the timeline and the real `CatalogWeaponTypes`; the assassin's own attack motions are `Attack2` while only the left hand holds a knife, `Attack3` once both hands hold knives, and those blows carry `LeftDamage`) — `NeedsData` (fixture and catalog) | FR-5, FR-15 |
-| `NumberMotion_Table` (pose at fixed times against `combat-reference.md`) | FR-6 |
-| T9.3: `CombatTimeline_MissNoHurt` (miss over the attacker, D31), `_LuckyOverTheDodgingUnit`, `_DoubleAttackNoLeftHand300_150_150_300`, `_DoubleAttackWithLeftHand_PartsAt0And100` (D36) and `_DoubleAttackDualWield_TotalIncludesLeftHand` (running total, D32), `_SplitAlwaysSums` (with a second hand); `ProjectileRules_NumberWaits` (launch + 192, D33); `AttackMotions_HitFrame_BowSixWhipFour` (D35) | FR-5, FR-6, FR-14 |
+| `CombatTimeline_Kinds` (cada linha da tabela do §4.6), `_DoubleAttack300_150_150_300`, `_DualWield_TwoNumbers`, `_SplitAlwaysSums` (1 a 100 acertos) | FR-5 |
+| `CombatTimeline_DeathHeldUntilHit` (também um aviso em 1.000 para um acerto em 1.320), `_MonsterHurt250`, `_OwnDeath`, `_PickUpMotion` | FR-9, FR-10 |
+| `ProjectileRules_Players`, `_Monsters`, `_FlightTimes_2_5_9`, `_NumberWaits`; `AttackMotions_Rows` (alterado: sem `secondHand`, as linhas 25 a 30 consultadas com o tipo combinado) | FR-4, FR-14 |
+| **Revisão 2026-11-23 (FR-15), test-first.** `JobFamilies_RowJobOf_Table` (EditMode/Units; guiado por tabela sobre todo id de `class.h` e `class_hidden.h` e os ids do roBrowserLegacy acima de 4242: o job de linha esperado; Gangsi 4050, Death Knight 4051, Dark Collector 4052, Wedding 22, Xmas 26, Summer 27 e um id não listado → eles mesmos; cada id de Crusader montado → a linha que o roBrowserLegacy copia), `JobFamilies_RowSexOf_SoulReaperMale` (4240, 4242 e Soul Ascetic com qualquer sexo → masculino; todo outro id mantém seu sexo), `JobFamilies_IsAssassinFamily_EveryIdAndNotRogue` (estendido com os ids assassin acima de 4242) | FR-15 |
+| `AttackMotions_JobFamilies_EveryWeaponType` (guiado por tabela: para cada id derivado e cada tipo de arma 0 a 30 e ambos os sexos, `NumberOf(RowJobOf(id), …)` é igual ao número de sua linha de primeira classe; Hyper Novice como Super Novice, as linhas Druid e Doram as suas próprias), `_TaekwonFamily_Attack2EveryWeapon` (4046, 4047, 4048, 4225, 4226, 4238, 4239, 4241 e os ids acima de 4242), `_SoulReaper_MaleWizardRowEitherSex`, `_NoRowJobs_Attack1` (Gangsi, Death Knight, Dark Collector, Wedding, Xmas, Summer) | FR-15 |
+| `AttackMotions_Hands_EachCase` (um caso por linha da tabela de mãos do §4.7, através do `WeaponHands.Combine` puro com `Hand`s sintéticas, então sem catálogo: faca só à esquerda → 2 e `WeaponSource.Left`; duas facas para 12, 4013, 4059 → 3; duas facas para um swordman → 2; katar para Assassin 12 e Guillotine Cross 4059 → 3; escudo com a mão direita vazia → 1, Gunslinger → 2; arma de duas mãos), `_ShieldNeverChangesMotion` (todo job de linha × tipo de arma direita: arma / escudo é igual a arma / nenhuma) | FR-15 |
+| `CatalogWeaponTypes_TypeOf_BothHands_IsHandsOf` (substitui as linhas `_BaseJobOf` do teste existente), `_LeftShieldViewId_IsShield` (id de visual esquerdo 1, que seria lido como uma espada curta, deixa o tipo direito), `_RowJobOf_IsJobFamilies` — `NeedsData` (catálogo e tabelas de composição) | FR-15 |
+| `CombatTimeline_AttackNumber_BothHandsAndRowJob` (`IWeaponTypes` e `IJobRows` falsos: a timeline passa o job do servidor, `Look.Weapon` e `Look.Shield`, e o job de linha e o sexo de linha; o mesmo tipo chega a `ProjectileRules`) | FR-15 |
+| `WorldSession_CombatReplay_DualWield` (`combat-dual`: reproduzido em uma sessão com a timeline e o `CatalogWeaponTypes` real; os movimentos de ataque do próprio assassin são `Attack2` enquanto só a mão esquerda segura uma faca, `Attack3` quando ambas as mãos seguram facas, e esses golpes carregam `LeftDamage`) — `NeedsData` (fixture e catálogo) | FR-5, FR-15 |
+| `NumberMotion_Table` (pose em tempos fixos contra `combat-reference.md`) | FR-6 |
+| T9.3: `CombatTimeline_MissNoHurt` (miss sobre o atacante, D31), `_LuckyOverTheDodgingUnit`, `_DoubleAttackNoLeftHand300_150_150_300`, `_DoubleAttackWithLeftHand_PartsAt0And100` (D36) e `_DoubleAttackDualWield_TotalIncludesLeftHand` (total acumulado, D32), `_SplitAlwaysSums` (com segunda mão); `ProjectileRules_NumberWaits` (lançamento + 192, D33); `AttackMotions_HitFrame_BowSixWhipFour` (D35) | FR-5, FR-6, FR-14 |
 | `UnitClock_FitMs_LastsExactly_AnyFrameCount`; `UnitView_PlayFor_DirectionChangeKeepsTime` | FR-4 |
 | `RestartPrompt_OpensOnDeath`, `_CloseThenEsc`, `_SendsOnce`, `_ResurrectionCloses`, `_FeignedDeathDoesNotOpen`, `_TimeoutReopens` | FR-8 |
-| `WorldSession_CombatReplay_<capture>` (fight into a model, no scene: own HP, SP, levels, EXP and every damaged monster's HP equal the server's lines, §6.2) — `NeedsData` | FR-1, FR-13 |
-| `Combat_ZeroAllocation_100Fighting` (session and timeline, 600 frames after warm-up) | FR-12 |
+| `WorldSession_CombatReplay_<capture>` (luta em um modelo, sem cena: HP, SP, níveis, EXP próprios e o HP de todo monstro danificado são iguais às linhas do servidor, §6.2) — `NeedsData` | FR-1, FR-13 |
+| `Combat_ZeroAllocation_100Fighting` (sessão e timeline, 600 quadros após o aquecimento) | FR-12 |
 | `CombatDebugView_ListsBlowsAsReceived` | FR-11 |
-| PlayMode: `CombatOverlay_TargetMark_AboveHeadAtFourTurns`, `_OnlyOneMark`, `_HiddenWhenDead` (and `CombatOverlay_ZeroAllocation_100Numbers300Units` includes a mark) | FR-12, FR-16 |
-| PlayMode: `CombatOverlay_ZeroAllocation_100Numbers300Units`, `_BarsFollowAtFourTurns`, `_BarHiddenAtFullAndWhenDead`; `WorldPresenter_PlaysMotionThenBase`, `_DeathAfterHurt`; `UnitPicker_NearestUnit_PlayerHidesMonster`; `RestartPromptView_TwoButtons` | FR-2, FR-4, FR-6 to FR-9, FR-12 |
-| Release check: no type of `Uninarok.World.Dev` in a release build; the prompt is there | FR-8, FR-11 |
+| PlayMode: `CombatOverlay_TargetMark_AboveHeadAtFourTurns`, `_OnlyOneMark`, `_HiddenWhenDead` (e `CombatOverlay_ZeroAllocation_100Numbers300Units` inclui uma marca) | FR-12, FR-16 |
+| PlayMode: `CombatOverlay_ZeroAllocation_100Numbers300Units`, `_BarsFollowAtFourTurns`, `_BarHiddenAtFullAndWhenDead`; `WorldPresenter_PlaysMotionThenBase`, `_DeathAfterHurt`; `UnitPicker_NearestUnit_PlayerHidesMonster`; `RestartPromptView_TwoButtons` | FR-2, FR-4, FR-6 a FR-9, FR-12 |
+| Verificação de release: nenhum tipo de `Uninarok.World.Dev` em um build de release; o prompt está lá | FR-8, FR-11 |
 
 ### 6.2 Fixtures (T0.2, T1.5)
 
-`docs/specs/0011-combat/fixtures/combat-*.bin` with the capture tee (as PLAN-0010 T0.5), a README with how each was made, searched for credentials: **(a)** 20 kills on prt_fild08 with a dagger (normal, critical, miss, multi-hit), own HP falling and refilling, a level up; **(b)** own death, `@raise`, death again, restart; **(c)** a bow user with and without arrows, a too-far reply; **(d)** dual wield; pickup of own and of reserved loot; a second client seen fighting and picking up (the reserved loot and the second client are recorded on their own as **(e)**, T1.6, D14). The plugin `uninarok_pathdump` writes, beside its view lines, HP and max HP of each monster and one `S` line per second with the player's HP, SP, levels and EXP: the server's truth the replay test compares with (and with `@stats` and `@exp` typed at the end).
+`docs/specs/0011-combat/fixtures/combat-*.bin` com o tee de captura (como o PLAN-0010 T0.5), um README com como cada uma foi feita, verificado quanto a credenciais: **(a)** 20 mortes em prt_fild08 com uma adaga (normal, critical, miss, multi-hit), HP próprio caindo e se enchendo, um level up; **(b)** morte própria, `@raise`, morte de novo, reinício; **(c)** um usuário de arco com e sem flechas, uma resposta de longe-demais; **(d)** dual wield; pegar loot próprio e reservado; um segundo cliente visto lutando e pegando itens (o loot reservado e o segundo cliente são gravados à parte como **(e)**, T1.6, D14). O plugin `uninarok_pathdump` escreve, ao lado de suas linhas de visão, HP e HP máximo de cada monstro e uma linha `S` por segundo com HP, SP, níveis e EXP do jogador: a verdade do servidor com a qual o teste de replay compara (e com `@stats` e `@exp` digitados no fim).
 
-### 6.3 Reference footage of the original client (owner, T0.3)
+### 6.3 Filmagem de referência do cliente original (dono, T0.3)
 
-1920 × 1080, 60 fps, default view, as for PLAN-0010 D37. Shots: **1** ten normal blows on a poring (path, size, colour and time of the numbers; hurt; bar; pose after the attack); **2** criticals; **3** misses in both directions (over whom are they shown); **4** own damage; **5** double attack (places and times of the parts and the total); **6** dual wield; **7** fast attacks, many numbers; **8** a kill (last number, hurt, death); **9** own death and the prompt, Esc, close; **10** HP bars at several zooms and at low HP; **11** bow at 2, 5 and 9 cells; **12** an archer skeleton; **13** one attack each with gun, throwing weapon, whip, instrument; **14** click, hold and release on a monster; a player standing in front of a monster; a ground click right after a blow; **15** picking up an item; **16** a monster slower than 1 s (Medusa, 1,320 ms): when its attack ends, when the number and the hurt start, when the own HP falls; **17** the target mark: a click on a standing monster and on a walking one, a continuous attack until the kill, a single attack and how long the mark stays, a ground click while it shows (picture, size, height, float, time). Footage the owner already has (2026-11-22, `C:\Users\catdo\Videos\Captures`): `Ragnarok 2026-11-22 22-32-58.mp4` (acolyte without a weapon; attacks cancelled by walking, monster misses, own damage: shots 1, 3, 4, 14, 17), `... 22-39-21.mp4` (dancer with a bow on Roween at several distances: shot 11), `... 22-41-02.mp4` (dancer with a whip: shot 13), `... 22-47-07.mp4` (Archbishop hit by Medusa, most skills and attacks miss: shots 3, 4, 16). Missing: dual wield, from YouTube Shorts the owner named (assassin cross with katar, critical, high attack speed against Tao Gunka, about 0:42 of `3uhR2cXSJ0A`; katar critical, 188 aspd, `11XUFSB_bLg`; dual dagger, 172 aspd, with the double attack that corrects our timing, `Y3VDwW-GuDM`): shots 5, 6 and the timing of FR-5. These are not stored in the repo; the owner provides the files for frame extraction. Measured values go to `combat-reference.md` with the frame numbers; frames are kept in `evidence/`.
+1920 × 1080, 60 fps, visão padrão, como para o PLAN-0010 D37. Tomadas: **1** dez golpes normais em um poring (trajetória, tamanho, cor e tempo dos números; hurt; barra; pose após o ataque); **2** criticals; **3** misses nas duas direções (sobre quem são mostrados); **4** dano próprio; **5** double attack (lugares e tempos das partes e do total); **6** dual wield; **7** ataques rápidos, muitos números; **8** uma morte (último número, hurt, morte); **9** morte própria e o prompt, Esc, fechar; **10** barras de HP em vários zooms e com HP baixo; **11** arco a 2, 5 e 9 células; **12** um esqueleto arqueiro; **13** um ataque cada com arma de fogo, arma de arremesso, chicote, instrumento; **14** clique, segurar e soltar em um monstro; um jogador parado na frente de um monstro; um clique no chão logo após um golpe; **15** pegar um item; **16** um monstro mais lento que 1 s (Medusa, 1.320 ms): quando seu ataque termina, quando o número e o hurt começam, quando o HP próprio cai; **17** a marca de alvo: um clique em um monstro parado e em um andando, um ataque contínuo até a morte, um ataque simples e por quanto tempo a marca fica, um clique no chão enquanto ela aparece (imagem, tamanho, altura, flutuação, tempo). Filmagens que o dono já tem (2026-11-22, `C:\Users\catdo\Videos\Captures`): `Ragnarok 2026-11-22 22-32-58.mp4` (acolyte sem arma; ataques cancelados ao andar, misses de monstro, dano próprio: tomadas 1, 3, 4, 14, 17), `... 22-39-21.mp4` (dancer com arco em Roween a várias distâncias: tomada 11), `... 22-41-02.mp4` (dancer com chicote: tomada 13), `... 22-47-07.mp4` (Archbishop atingido por Medusa, a maioria das skills e ataques erra: tomadas 3, 4, 16). Faltam: dual wield, dos YouTube Shorts que o dono nomeou (assassin cross com katar, critical, alta velocidade de ataque contra Tao Gunka, cerca de 0:42 de `3uhR2cXSJ0A`; critical de katar, 188 aspd, `11XUFSB_bLg`; adaga dupla, 172 aspd, com o double attack que corrige nosso timing, `Y3VDwW-GuDM`): tomadas 5, 6 e o timing do FR-5. Eles não são guardados no repositório; o dono fornece os arquivos para extração de quadros. Valores medidos vão para `combat-reference.md` com os números dos quadros; os quadros são guardados em `evidence/`.
 
-## 7. Migration and compatibility
+## 7. Migração e compatibilidade
 
-- `IWalkGrid` gets a member: `MapDataWalkGrid` (from `MapCellFlags.Shootable`), `UnknownWalkGrid` and the test grids follow.
-- `UNIT_ACT` gets a field and `REQUEST_ACT` constants; their sizes stay.
-- `CompositionTables` gets two arrays: the composition tables asset is rebuilt once (`Tools/Ragnarok/Catalog/Composition`), no sprite is converted again. `sprite/npc/skel_archer_arrow` is converted with the importer as it is.
-- `WorldModel.Checksum` includes the new fields.
-- Revision 2026-11-23 (FR-15): `IWeaponTypes.TypeOf(int)` becomes `TypeOf(int job, int right, int left)`; the test fakes that implement it (`ProjectileRulesTests.SameTypes`, `WorldPresenterPlayTests.BowWeapons`) follow. `IJobBases.BaseJobOf` becomes `IJobRows.RowJobOf` and `RowSexOf`; `CatalogWeaponTypes.BaseJobOf` and its two asserts in `CatalogWeaponTypesTests` go; `WorldBootstrap.UseAssets` keeps setting `timeline.Jobs = types`. `AttackMotions.NumberOf` loses `secondHand`. `JobFamilies.IsAssassinFamily` keeps its answers for every `PlayerJob` id, so SPEC-0009's hands tests stay valid. No asset is rebuilt.
-- SPEC-0010's input tests stay valid: with no unit under the pointer nothing changes.
-- The working tree holds uncommitted imports of int_land and iz_int and a package change (2026-11-22); they are not part of this spec and stay out of its commits.
+- `IWalkGrid` ganha um membro: `MapDataWalkGrid` (de `MapCellFlags.Shootable`), `UnknownWalkGrid` e as grades de teste acompanham.
+- `UNIT_ACT` ganha um campo e `REQUEST_ACT` constantes; seus tamanhos permanecem.
+- `CompositionTables` ganha dois arrays: o asset das tabelas de composição é reconstruído uma vez (`Tools/Ragnarok/Catalog/Composition`), nenhum sprite é convertido de novo. `sprite/npc/skel_archer_arrow` é convertido com o importador como está.
+- `WorldModel.Checksum` inclui os novos campos.
+- Revisão 2026-11-23 (FR-15): `IWeaponTypes.TypeOf(int)` passa a ser `TypeOf(int job, int right, int left)`; os fakes de teste que o implementam (`ProjectileRulesTests.SameTypes`, `WorldPresenterPlayTests.BowWeapons`) acompanham. `IJobBases.BaseJobOf` passa a ser `IJobRows.RowJobOf` e `RowSexOf`; `CatalogWeaponTypes.BaseJobOf` e suas duas asserções em `CatalogWeaponTypesTests` saem; `WorldBootstrap.UseAssets` continua definindo `timeline.Jobs = types`. `AttackMotions.NumberOf` perde `secondHand`. `JobFamilies.IsAssassinFamily` mantém suas respostas para todo id de `PlayerJob`, então os testes de mãos da SPEC-0009 continuam válidos. Nenhum asset é reconstruído.
+- Os testes de entrada da SPEC-0010 continuam válidos: sem unidade sob o ponteiro nada muda.
+- A árvore de trabalho contém importações não commitadas de int_land e iz_int e uma mudança de pacote (2026-11-22); elas não fazem parte desta spec e ficam fora de seus commits.
 
-## 8. Decisions
+## 8. Decisões
 
-| # | Chosen | Rejected | Why |
+| # | Escolhido | Rejeitado | Por quê |
 |---|---|---|---|
-| D1 | Combat values in `Entity`, `OwnStatus` beside the model, `OwnCombat` for the own character's intent | A separate combat world keyed by id | One owner per fact (PLAN-0010 D1); the own status outlives a map, the model does not |
-| D2 | The model changes when the packet arrives; a separate timeline holds what is shown later | Delaying packets or model changes to the hit moment | The server's state must stay testable and immediate (range, death, HUD); only the display waits |
-| D3 | Hit moment by the packet alone: `attackMT`, for every attacker, as FR-4 says | `min(attackMT, 1,000)` for attackers that are not players (first draft): the moment Hercules applies the damage (H8) | Owner's question, 2026-11-22: the cap is a constant inside the server that no packet carries, so copying it ties the client to one server's code, for 15 % of the monsters. The original client does not know it either. A cap of the client's own is possible (roBrowserLegacy has 864 ms) and is measured with shot 16; then it is one value of `CombatSettings` |
-| D4 | After a too-far reply the client approaches one cell closer for that target | Retrying at the same cell; predicting the server's cell | Cannot loop, costs at most one step; prediction is a non-goal |
-| D5 | The client reacts to too-far replies and to silence, not to its own idea that the target of a running attack moved away | Walking as soon as the model says out of range | A walk request ends the server's attack; the server's answer comes within one attack interval and is never wrong |
-| D6 | Numbers and bars are two or three dynamic meshes | `SpriteRenderer`/`SpriteActor` per digit; UI Toolkit or uGUI elements per number and bar | 100 numbers and 300 bars at 0 B per frame (FR-12); moving UI elements every frame costs layout and style writes. The UI Toolkit rule (spec §6) is for game UI such as the prompt; the owner confirmed the meshes (2026-11-22) |
-| D7 | Attack motion, hit frame and projectile lists are tables in code with a reference document | Read from the sprite's `atk` event at run time | Testable without assets (FR-13) |
-| D8 | Restart prompt in UI Toolkit, with the client's images if the owner extracts them, else plain in the same layout | Waiting for the images | The images are not in the extracted data; the labels and the behaviour are what FR-8 asks for |
-| D9 | `0x013B` is handled though the spec's packet list does not name it | Letting the watchdog find out | FR-2: no request that the server would refuse; without it an archer without arrows asks three times |
-| D10 | Pick by the body's rectangle in the pivot plane, nearest to the camera | Alpha test; colliders | No physics, no texture reads; checked against the original (shot 14) |
-| D11 | `Standby` pose of players after an attack or a hurt | Back to idle at once | Goal 2 ("as the original client shows it"); one setting turns it off if T0.3 shows otherwise |
-| D12 | Wire type 13 (multi-hit critical) shown as a multi-hit | Ignoring it | Hercules 2026.09 has it only among the request actions and never sends it for a basic attack |
-| D13 | (T0.1) Any pickup result ≠ 0 is a failure; its code is logged at info level as received | Treating only 6 as a failure, as spec §6 first said (corrected by the owner after T0.1) | `pc_additem` failures reach the client with their own code (2 overweight, 4, 5, 7) through `party_share_loot`; 6 covers only the refusals before that. FR-10 is unchanged: §4.1 already says "`Result` ≠ 0 is a failure" |
-| D14 | (T1.5) The second client of fixture (d) and the reserved loot are a capture of their own, (e) | Waiting with (a) to (d) until a second player can be started | The second player is the owner's Multiplayer Play Mode player and needs the owner; (a) to (d) are enough for the replay of T2.4, and (e) is only needed by the live checks of T9.2 |
-| D15 | (T3.1) `LineOfSight` applies the server's edges itself (outside and the last row and column: no wall) and is false on an empty grid; `BlocksSight` is asked only inside; no sight check below a square distance of 2 | `BlocksSight` true outside deciding the edges (first draft) | `map_getcellp` returns `cellchk == CELL_CHKNOPASS` outside, false for `CELL_CHKWALL`, so the first draft would refuse lines along the edges that the server accepts; `battle_check_range` returns true for adjacent cells before the path check. `UnknownWalkGrid` allows only adjacent targets (no cells, no sight), which the server also accepts |
-| D16 | (T3.3) When the first cell in range is farther than one walk the server accepts, the approach walks to the farthest earlier cell of the path it does accept, and asks again when that walk ends | Refusing the attack as `NoPath`; walking to the target's cell | The plan did not say; a target 15 to 30 cells away in view is common for a bow, and the next walk request follows within `ApproachRepeatMs` |
-| D17 | (T4.9) `WorldSession.UseCombat(CombatSettings)` creates the timeline and gives `OwnCombat` its values; until it is called `Timeline` is null and `OwnCombat` uses the same values as its defaults. The session feeds the timeline: `Use` at each map, damage, and `UNIT_ACT` 1, which also turns a standing player towards the item | A `CombatSettings` parameter in the session's constructor | The constructor is used by SPEC-0010's bootstrap and every session test; the tests that need no display keep working unchanged |
-| D18 | **Superseded by D20 and D21 (revision 2026-11-23).** (T5.4) `CombatTimeline.Jobs` (`IJobBases`, implemented by `CatalogWeaponTypes`) maps baby, high and transcendent jobs to the job of their sprites (`LAYER_ALL_TABLE_LIST`) before `AttackMotions` is asked; the second hand is not told apart yet (a shield's view id reads as a weapon type) and dual wield plays the one-weapon row until T9.3 checks fixture (d) | A `BaseJob` member in `IWeaponTypes`; reading the shield value as a second weapon | Without it a lord knight plays `Attack1`; the shield value is ambiguous at this PACKETVER and needs the dual-wield capture to settle |
-| D19 | (T7.1) `UnitPicker.TryPick` takes the camera and the pointer's screen position instead of a ray | A ray alone | The plane of each view faces the camera, and `PickMinPx` is in screen pixels: both need the camera, which a ray does not carry |
+| D1 | Valores de combate em `Entity`, `OwnStatus` ao lado do modelo, `OwnCombat` para a intenção do personagem próprio | Um mundo de combate separado indexado por id | Um dono por fato (PLAN-0010 D1); o status próprio sobrevive a um mapa, o modelo não |
+| D2 | O modelo muda quando o pacote chega; uma timeline separada guarda o que é mostrado depois | Atrasar pacotes ou mudanças do modelo até o momento do acerto | O estado do servidor deve continuar testável e imediato (alcance, morte, HUD); só a exibição espera |
+| D3 | Momento do acerto só pelo pacote: `attackMT`, para todo atacante, como diz o FR-4 | `min(attackMT, 1.000)` para atacantes que não são jogadores (primeiro rascunho): o momento em que o Hercules aplica o dano (H8) | Pergunta do dono, 2026-11-22: o limite é uma constante dentro do servidor que nenhum pacote carrega, então copiá-lo amarra o cliente ao código de um servidor, para 15 % dos monstros. O cliente original também não o conhece. Um limite próprio do cliente é possível (o roBrowserLegacy tem 864 ms) e é medido com a tomada 16; então é um valor de `CombatSettings` |
+| D4 | Após uma resposta de longe-demais o cliente se aproxima uma célula a mais para esse alvo | Tentar de novo na mesma célula; prever a célula do servidor | Não pode entrar em laço, custa no máximo um passo; previsão é um não-objetivo |
+| D5 | O cliente reage a respostas de longe-demais e ao silêncio, não à sua própria ideia de que o alvo de um ataque em andamento se afastou | Andar assim que o modelo diz fora do alcance | Um pedido de andar encerra o ataque do servidor; a resposta do servidor vem dentro de um intervalo de ataque e nunca está errada |
+| D6 | Números e barras são duas ou três malhas dinâmicas | `SpriteRenderer`/`SpriteActor` por dígito; elementos de UI Toolkit ou uGUI por número e barra | 100 números e 300 barras a 0 B por quadro (FR-12); mover elementos de UI a cada quadro custa escritas de layout e estilo. A regra do UI Toolkit (spec §6) é para UI de jogo como o prompt; o dono confirmou as malhas (2026-11-22) |
+| D7 | Movimento de ataque, quadro de acerto e listas de projétil são tabelas no código com um documento de referência | Ler do evento `atk` do sprite em tempo de execução | Testável sem assets (FR-13) |
+| D8 | Prompt de reinício em UI Toolkit, com as imagens do cliente se o dono as extrair, senão simples no mesmo layout | Esperar pelas imagens | As imagens não estão nos dados extraídos; os rótulos e o comportamento são o que o FR-8 pede |
+| D9 | `0x013B` é tratado embora a lista de pacotes da spec não o nomeie | Deixar o watchdog descobrir | FR-2: nenhum pedido que o servidor recusaria; sem isso um arqueiro sem flechas pede três vezes |
+| D10 | Picking pelo retângulo do corpo no plano do pivô, o mais próximo da câmera | Alpha test; colliders | Sem física, sem leituras de textura; conferido com o original (tomada 14) |
+| D11 | Pose `Standby` dos jogadores após um ataque ou um hurt | Voltar a idle imediatamente | Objetivo 2 ("como o cliente original mostra"); um ajuste o desliga se T0.3 mostrar outra coisa |
+| D12 | Tipo de pacote 13 (critical multi-hit) mostrado como multi-hit | Ignorá-lo | O Hercules 2026.09 só o tem entre as ações de pedido e nunca o envia para um ataque básico |
+| D13 | (T0.1) Todo resultado de pegar item ≠ 0 é uma falha; seu código é registrado em nível info como recebido | Tratar só 6 como falha, como a spec §6 dizia primeiro (corrigido pelo dono após T0.1) | Falhas de `pc_additem` chegam ao cliente com seu próprio código (2 excesso de peso, 4, 5, 7) através de `party_share_loot`; 6 cobre só as recusas antes disso. O FR-10 não muda: o §4.1 já diz "`Result` ≠ 0 é uma falha" |
+| D14 | (T1.5) O segundo cliente da fixture (d) e o loot reservado são uma captura própria, (e) | Esperar com (a) a (d) até que um segundo jogador possa ser iniciado | O segundo jogador é o jogador do Multiplayer Play Mode do dono e precisa do dono; (a) a (d) bastam para o replay de T2.4, e (e) só é necessária para as verificações ao vivo de T9.2 |
+| D15 | (T3.1) `LineOfSight` aplica as bordas do servidor por si mesma (fora e a última linha e coluna: sem parede) e é false em uma grade vazia; `BlocksSight` é consultada só dentro; sem verificação de visão abaixo de uma distância quadrada de 2 | `BlocksSight` true fora decidindo as bordas (primeiro rascunho) | `map_getcellp` retorna `cellchk == CELL_CHKNOPASS` fora, false para `CELL_CHKWALL`, então o primeiro rascunho recusaria linhas ao longo das bordas que o servidor aceita; `battle_check_range` retorna true para células adjacentes antes da verificação de caminho. `UnknownWalkGrid` permite só alvos adjacentes (sem células, sem visão), o que o servidor também aceita |
+| D16 | (T3.3) Quando a primeira célula no alcance está mais longe que um andar que o servidor aceita, a aproximação anda até a célula anterior mais distante do caminho que ele aceita, e pede de novo quando esse andar termina | Recusar o ataque como `NoPath`; andar até a célula do alvo | O plano não dizia; um alvo a 15 a 30 células à vista é comum para um arco, e o próximo pedido de andar vem dentro de `ApproachRepeatMs` |
+| D17 | (T4.9) `WorldSession.UseCombat(CombatSettings)` cria a timeline e dá a `OwnCombat` seus valores; até ser chamado `Timeline` é null e `OwnCombat` usa os mesmos valores como padrões. A sessão alimenta a timeline: `Use` a cada mapa, dano, e `UNIT_ACT` 1, que também vira um jogador parado para o item | Um parâmetro `CombatSettings` no construtor da sessão | O construtor é usado pelo bootstrap da SPEC-0010 e por todo teste de sessão; os testes que não precisam de exibição continuam funcionando sem mudança |
+| D18 | **Substituído por D20 e D21 (revisão 2026-11-23).** (T5.4) `CombatTimeline.Jobs` (`IJobBases`, implementado por `CatalogWeaponTypes`) mapeia jobs baby, high e transcendentes para o job de seus sprites (`LAYER_ALL_TABLE_LIST`) antes de `AttackMotions` ser consultado; a segunda mão ainda não é distinguida (o id de visual de um escudo é lido como um tipo de arma) e o dual wield toca a linha de uma arma até T9.3 verificar a fixture (d) | Um membro `BaseJob` em `IWeaponTypes`; ler o valor do escudo como uma segunda arma | Sem isso um lord knight toca `Attack1`; o valor do escudo é ambíguo neste PACKETVER e precisa da captura de dual wield para ser resolvido |
+| D19 | (T7.1) `UnitPicker.TryPick` recebe a câmera e a posição de tela do ponteiro em vez de um raio | Um raio sozinho | O plano de cada view está voltado para a câmera, e `PickMinPx` está em pixels de tela: ambos precisam da câmera, que um raio não carrega |
 
-**Revision 2026-11-23** (spec revision: FR-4 amended to point to FR-15, FR-15 added; plan status back to Draft). What changed: §4.7 chooses the attack number from the job's family row and both hands; the timeline passes the server's job and both hand values; the family table joins `JobFamilies`; tests and `combat-reference.md` follow. Why: D18 mapped jobs to their **sprite** job (`LAYER_ALL_TABLE_LIST`), which never turns a third or fourth job into its first class (a rune knight has its own sprites, so it played `Attack1`), and it read only the right hand (`secondHand` always false), so a left-only knife played `Attack1` and two knives never played the two-weapon row. `combat-reference.md` said "the caller maps them, T5.4"; T5.4 wired the sprite mapping instead.
+**Revisão 2026-11-23** (revisão da spec: FR-4 alterado para apontar ao FR-15, FR-15 adicionado; status do plano de volta a Draft). O que mudou: o §4.7 escolhe o número de ataque pela linha da família do job e por ambas as mãos; a timeline passa o job do servidor e ambos os valores de mão; a tabela de famílias entra em `JobFamilies`; testes e `combat-reference.md` acompanham. Por quê: D18 mapeava jobs para seu job de **sprite** (`LAYER_ALL_TABLE_LIST`), o que nunca transforma um terceiro ou quarto job em sua primeira classe (um rune knight tem sprites próprios, então tocava `Attack1`), e lia só a mão direita (`secondHand` sempre false), então uma faca só à esquerda tocava `Attack1` e duas facas nunca tocavam a linha de duas armas. `combat-reference.md` dizia "the caller maps them, T5.4"; T5.4 ligou o mapeamento de sprite no lugar.
 
-| # | Chosen | Rejected | Why |
+| # | Escolhido | Rejeitado | Por quê |
 |---|---|---|---|
-| D20 | The family table is `JobFamilies.RowJobOf` in `Uninarok.Units`, reached by the timeline through `IJobRows` (implemented by `CatalogWeaponTypes`); `IsAssassinFamily` is derived from it | (a) Keeping `BaseJobOf` (the sprite job); (b) the table inside `AttackMotions` in `Uninarok.World`; (c) `Uninarok.World` referencing `Uninarok.Units` | (a) gives the sprite job, not the row's (see above); (b) `WeaponHands` in `Uninarok.Units` needs the assassin family for the drawn weapon too, and two copies of one family list would drift (PLAN-0009 §4.11 and R16 reserve `JobFamilies` for it); (c) puts Addressables and the unit display under the pure core (D1 of PLAN-0010) |
-| D21 | Both hands through `IWeaponTypes.TypeOf(job, right, left)` = `WeaponHands.Of(…).WeaponType`; `AttackMotions` takes the resulting type, with the rows 25 to 30 found by the type itself | `NumberOf(…, secondHand)` with the right type only (as implemented); decoding the left hand in the timeline | `secondHand` cannot express a left-only weapon or a shield that must not count, and it guessed pairs from the right type; the hands rule exists once (PLAN-0009 D31, D32: item kinds by `TryGetItemView`) and the display uses it, so motion and drawn weapon agree by construction |
-| D22 | Taekwon and Star Gladiator family: one wildcard row (job 4046, any weapon → 2); Gangsi and Death Knight: no row | Copying a row per weapon type; following roBrowserLegacy (no row: `Attack1`) | The spec closes OQ-1 with the owner's observation (`Attack2` for every weapon); one row says exactly that |
-| D23 | One both-hands type per blow for the motion, the hit frame and the projectile | Keeping the right hand alone for `ProjectileRules` | One value cannot disagree with itself; no projectile case changes (bows are two-handed) |
-| D24 | (Owner, 2026-11-23) Soul Reaper (4240, 4242) and Soul Ascetic use the Wizard row, **male** variant for either sex: `RowSexOf` from a flag of the family entry | The Sage row (FR-15 also lists Soul Reaper under Sage); the Soul Linker row; whatever roBrowserLegacy copies; the Wizard row by the unit's own sex | Owner's answer to the spec issue of this revision (FR-15 named two families whose rows differ). A flag in the same table entry keeps one lookup and one source; a separate sex table would be a second list to keep in step |
-| D25 | (Owner, 2026-11-23) Mounted Crusader ids (4022, 4044, 4082, 4083, 4110) take row 21 or 14 exactly as roBrowserLegacy copies each | Always 21; always 14 | Owner's answer; the per-id choice and its source go into `combat-reference.md`; a correction from footage is a table change |
-| D26 | (Owner, 2026-11-23) Dark Collector, Wedding, Xmas, Summer (and the other outfit jobs): no row, `Attack1` by the default | A row per outfit copied from the job worn before | Owner's answer: they do not usually attack; the default already gives `Attack1`, so no data is added |
-| D27 | (Owner, 2026-11-23) Ids above 4242 are copied from roBrowserLegacy and accepted untested | Leaving them out until a server sends them | Owner accepts the risk (spec §6); they are marked in code and in `combat-reference.md`, and corrected like any lead |
-| D28 | (Owner, 2026-11-23) Multi-hit: parts white over a monster and red over a player; the `Total` only over a target that is not a player, in the yellow-green of the critical number (`NumberTotal` in `CombatSettings`, default (0.9, 0.9, 0.15)) | A total over a player too; a white total | The owner saw the client: the total is yellow-green, a hit on a player shows the parts alone in red. Timeline: no `Total` for a player target; overlay: colour by kind. Task T9.7 |
-| D29 | (Owner, 2026-11-23) The target mark of FR-16: `OwnCombat.MarkedTarget(now)` and a quad in the combat overlay; a single attack keeps it for `TargetMarkSingleMs` after its blow, a continuous attack until it stops | Drawing it from `TargetId` alone (a single attack would lose it at once); a unit-level marker in the presenter | `TargetId` is only set while the attack lasts, so the single-attack time needs state in `OwnCombat`; the overlay already draws pictures over units at 950. Sprite and values come from footage (T11.2) |
-| D30 | (T11.2 follow-up, coordinator, 2026-11-23) The mark floats as `cursors.act` action 3 does, from a frame table, not a sine; first values 0 px / 1,000 ms were wrong | No float (read from 0.3 s of footage); a sine of 9 px | The track of `mark_track_22-32-58.json` over a standing poring: y 514 at 4.6 to 5.0 s, 527 to 529 at 5.45 to 5.86 s, 515 at 6.66 s, a float of about 15 px every 2.1 s, equal to the act's 10 sprite px x 1.5. `TargetMarkBobPixels` 15 is that 10 px scaled by the size ratio 22 x 15 / 14 x 10 (1.5) |
+| D20 | A tabela de famílias é `JobFamilies.RowJobOf` em `Uninarok.Units`, alcançada pela timeline através de `IJobRows` (implementado por `CatalogWeaponTypes`); `IsAssassinFamily` é derivada dela | (a) Manter `BaseJobOf` (o job de sprite); (b) a tabela dentro de `AttackMotions` em `Uninarok.World`; (c) `Uninarok.World` referenciando `Uninarok.Units` | (a) dá o job de sprite, não o da linha (veja acima); (b) `WeaponHands` em `Uninarok.Units` precisa da família assassin também para a arma desenhada, e duas cópias de uma lista de família divergiriam (PLAN-0009 §4.11 e R16 reservam `JobFamilies` para isso); (c) coloca Addressables e a exibição de unidades sob o núcleo puro (D1 do PLAN-0010) |
+| D21 | Ambas as mãos por `IWeaponTypes.TypeOf(job, right, left)` = `WeaponHands.Of(…).WeaponType`; `AttackMotions` recebe o tipo resultante, com as linhas 25 a 30 achadas pelo próprio tipo | `NumberOf(…, secondHand)` só com o tipo direito (como implementado); decodificar a mão esquerda na timeline | `secondHand` não consegue expressar uma arma só à esquerda nem um escudo que não deve contar, e adivinhava pares a partir do tipo direito; a regra das mãos existe uma vez (PLAN-0009 D31, D32: tipos de item por `TryGetItemView`) e a exibição a usa, então movimento e arma desenhada concordam por construção |
+| D22 | Família Taekwon e Star Gladiator: uma linha curinga (job 4046, qualquer arma → 2); Gangsi e Death Knight: sem linha | Copiar uma linha por tipo de arma; seguir o roBrowserLegacy (sem linha: `Attack1`) | A spec fecha OQ-1 com a observação do dono (`Attack2` para toda arma); uma linha diz exatamente isso |
+| D23 | Um tipo de ambas as mãos por golpe para o movimento, o quadro de acerto e o projétil | Manter só a mão direita para `ProjectileRules` | Um valor não pode discordar de si mesmo; nenhum caso de projétil muda (arcos são de duas mãos) |
+| D24 | (Dono, 2026-11-23) Soul Reaper (4240, 4242) e Soul Ascetic usam a linha Wizard, variante **masculina** para qualquer sexo: `RowSexOf` a partir de um flag da entrada da família | A linha Sage (o FR-15 também lista Soul Reaper sob Sage); a linha Soul Linker; o que o roBrowserLegacy copiar; a linha Wizard pelo sexo da própria unidade | Resposta do dono à questão da spec desta revisão (o FR-15 nomeava duas famílias cujas linhas diferem). Um flag na mesma entrada da tabela mantém uma consulta e uma fonte; uma tabela de sexo separada seria uma segunda lista para manter em dia |
+| D25 | (Dono, 2026-11-23) Ids de Crusader montado (4022, 4044, 4082, 4083, 4110) tomam a linha 21 ou 14 exatamente como o roBrowserLegacy copia cada um | Sempre 21; sempre 14 | Resposta do dono; a escolha por id e sua fonte vão em `combat-reference.md`; uma correção pela filmagem é uma mudança de tabela |
+| D26 | (Dono, 2026-11-23) Dark Collector, Wedding, Xmas, Summer (e os demais jobs de traje): sem linha, `Attack1` pelo padrão | Uma linha por traje copiada do job usado antes | Resposta do dono: normalmente não atacam; o padrão já dá `Attack1`, então nenhum dado é acrescentado |
+| D27 | (Dono, 2026-11-23) Ids acima de 4242 são copiados do roBrowserLegacy e aceitos sem teste | Deixá-los de fora até um servidor enviá-los | O dono aceita o risco (spec §6); eles são marcados no código e em `combat-reference.md`, e corrigidos como qualquer lead |
+| D28 | (Dono, 2026-11-23) Multi-hit: partes brancas sobre um monstro e vermelhas sobre um jogador; o `Total` só sobre um alvo que não é jogador, no amarelo-esverdeado do número critical (`NumberTotal` em `CombatSettings`, padrão (0.9, 0.9, 0.15)) | Um total sobre um jogador também; um total branco | O dono viu o cliente: o total é amarelo-esverdeado, um acerto em um jogador mostra as partes sozinhas em vermelho. Timeline: nenhum `Total` para um alvo jogador; overlay: cor por tipo. Tarefa T9.7 |
+| D29 | (Dono, 2026-11-23) A marca de alvo do FR-16: `OwnCombat.MarkedTarget(now)` e um quad no overlay de combate; um ataque simples a mantém por `TargetMarkSingleMs` após seu golpe, um ataque contínuo até parar | Desenhá-la só a partir de `TargetId` (um ataque simples a perderia imediatamente); um marcador no nível da unidade no presenter | `TargetId` só é definido enquanto o ataque dura, então o tempo do ataque simples precisa de estado em `OwnCombat`; o overlay já desenha imagens sobre as unidades em 950. Sprite e valores vêm da filmagem (T11.2) |
+| D30 | (acompanhamento de T11.2, coordenador, 2026-11-23) A marca flutua como a ação 3 de `cursors.act`, a partir de uma tabela de quadros, não um seno; os primeiros valores 0 px / 1.000 ms estavam errados | Sem flutuação (lido de 0,3 s de filmagem); um seno de 9 px | A trilha de `mark_track_22-32-58.json` sobre um poring parado: y 514 em 4,6 a 5,0 s, 527 a 529 em 5,45 a 5,86 s, 515 em 6,66 s, uma flutuação de cerca de 15 px a cada 2,1 s, igual aos 10 px de sprite da ação x 1,5. `TargetMarkBobPixels` 15 é esses 10 px escalados pela razão de tamanho 22 x 15 / 14 x 10 (1,5) |
 
-**T9.3 corrections** (2026-11-23, from T0.3's footage `evidence/T0.3/measured-A.md`, `-B.md`, `-C.md` and the owner's decisions of 2026-11-23; every value is a row of `combat-reference.md`).
+**Correções de T9.3** (2026-11-23, da filmagem de T0.3 `evidence/T0.3/measured-A.md`, `-B.md`, `-C.md` e das decisões do dono de 2026-11-23; todo valor é uma linha de `combat-reference.md`).
 
-| # | Chosen | Rejected | Why |
+| # | Escolhido | Rejeitado | Por quê |
 |---|---|---|---|
-| D31 | (Owner, 2026-11-23) A miss is shown **over the attacker** (the unit that missed), tinted as a number over it (white over a monster, red over a player); lucky stays over the target. A pending miss neither hurts nor holds anyone's death | Over the target (first version: the plan did not say which of the two) | Footage A: a monster's miss floats up white from the monster, the own miss red from the own character (about 6 samples; also C). Spec FR-5/FR-6 text amended |
-| D32 | (Owner, 2026-11-23) Multi-hit: parts `MultiHitMs` 100 apart; the `Total` is a **running sum** from the first part, a new number with each part and with the second hand's number, replacing the one over that unit; it ends equal to the blow's damage of both hands. Not over a player (D28), none for a blow without a split multi-hit. `TotalMs` 2,500, scale 0.6 → 1.5 over 100 ms at each update | One total with the last part (first version); updating one total's value in place in the overlay | Footage C: 549, 1098, then 1261 with the left hand, each a new small number that grows, the old one gone; parts 6 frames apart (2 samples). A new number per update keeps the overlay unchanged (it reads the timeline's numbers) and restarts the grow by itself; the replacement is one scan of the numbers when a total shows (rare). Spec FR-5 text amended |
-| D33 | A player's arrow number at **launch + `FlightMs` (192 ms) whatever the distance** (`ProjectileRules.NumberAt`); the arrow is still drawn launch to launch + flight | Launch + flight (as implemented: a near target got its number up to 170 ms early) | Footage B: 11 frames (185 ms) from the arrow's first frame to the number at 1.2, 5.3, 7.1 and 13 cells; the plan's §4.7 text already said launch + 192, the code and the reference row did not |
-| D34 | Number and miss motion from footage A: scale 4 → 1 smooth-step over `NumberShrinkMs` 400, then 1; x drift 3.1 cells, `sin(π t / 2)` (decelerating); miss 1,500 ms rising at a constant speed from 0.4 to 3.5 cells; lucky keeps the lead (800 ms, 3.5 → 7) in settings of its own (`LuckyMs`, `LuckyHeightStart`, `LuckyHeightEnd`). The drift's sign, the height arc, alpha and the bars' gap stay leads | Scale 4 → 0 over the life, linear drift of 4 (lead); changing the lucky with the miss | Two or more clear samples for each change (scale: 1 full curve and 6 final sizes; drift: a monster and a player number; miss: 2). Lucky has one sample (0.55 s, no rise), so it keeps its lead, which needs its own settings once the miss changes. The arc's amplitude cannot be converted (a height cell is not measurable apart from a ground cell) |
-| D35 | `AttackMotions.HitFrameOf` gives 4 for the whip (type 14), 6 otherwise | 6 for all (lead) | Footage B: the whip's number 84 ms after it unfurls at `attackMT` about 380 (2 samples); the bow's 5.8 confirms 6. Only a projectile's launch reads the hit frame, so nothing visible changes today; the whip's early number against FR-4's hit moment is left to the spec (BACKLOG) |
-| D36 | The gap between the parts of a multi-hit depends on the second hand: `MultiHitMs` (100) when the blow has `LeftDamage` > 0, new `MultiHitNoLeftMs` (200) when it has none. D32's running total and `LeftHandMs` are unchanged. Each split part starts its own hurt at its number's time, so the hurt follows the new gap with no further change | 100 for every multi-hit (D32, T9.3) | roBrowserLegacy `Entity.js` `onEntityAction`: the parts at `attackMT` and `+C/2` (100) with a left hand, `+C` (200) without (`C_MULTIHIT_DELAY` 200). Footage C has only dual-wield samples (100); the no-left value is the lead's, **no footage sample**. The gaps are constants, not scaled by the attack speed |
-| D37 | (Owner, 2026-11-23) T9.4 dropped: no side-by-side comparison with the original client; the evidence is our screenshots checked against the T0.3 footage measurements | Filming both clients on the same blows | The original client connects to the original server; adapting one for Hercules is too much work for the gain |
-| D38 | (Owner bug, 2026-11-24) The hold of FR-2 also turns a single attack whose blow already came back into a continuous one: `OwnCombat.SingleDoneTarget`, read by `OwnInput` beside `TargetId` | Hold check on `TargetId` alone (as before); delaying the single request until the hold is decided | In range the blow comes back before `HoldAttackMs` (300) and the single attack goes `Idle`, clearing `TargetId`, so the hold sent nothing (owner's report: click and hold never attacked without end; ctrl click and `/noctrl` worked). Delaying the first blow would slow every plain click; a sit, death or another target in between still clears it |
+| D31 | (Dono, 2026-11-23) Um miss é mostrado **sobre o atacante** (a unidade que errou), tingido como um número sobre ela (branco sobre um monstro, vermelho sobre um jogador); lucky continua sobre o alvo. Um miss pendente nem fere nem segura a morte de ninguém | Sobre o alvo (primeira versão: o plano não dizia qual dos dois) | Filmagem A: o miss de um monstro flutua para cima em branco a partir do monstro, o miss próprio em vermelho a partir do personagem próprio (cerca de 6 amostras; também C). Texto da spec FR-5/FR-6 alterado |
+| D32 | (Dono, 2026-11-23) Multi-hit: partes separadas por `MultiHitMs` 100; o `Total` é uma **soma acumulada** desde a primeira parte, um número novo a cada parte e com o número da segunda mão, substituindo o que está sobre aquela unidade; termina igual ao dano do golpe de ambas as mãos. Não sobre um jogador (D28), nenhum para um golpe sem multi-hit dividido. `TotalMs` 2.500, escala 0,6 → 1,5 em 100 ms a cada atualização | Um total com a última parte (primeira versão); atualizar o valor de um total no lugar no overlay | Filmagem C: 549, 1098, depois 1261 com a mão esquerda, cada um um número pequeno novo que cresce, o antigo sumido; partes 6 quadros afastadas (2 amostras). Um número novo por atualização mantém o overlay inalterado (ele lê os números da timeline) e reinicia o crescimento sozinho; a substituição é uma varredura dos números quando um total aparece (raro). Texto da spec FR-5 alterado |
+| D33 | O número da flecha de um jogador em **lançamento + `FlightMs` (192 ms) qualquer que seja a distância** (`ProjectileRules.NumberAt`); a flecha ainda é desenhada de lançamento a lançamento + voo | Lançamento + voo (como implementado: um alvo próximo recebia seu número até 170 ms cedo demais) | Filmagem B: 11 quadros (185 ms) do primeiro quadro da flecha ao número a 1,2, 5,3, 7,1 e 13 células; o texto do §4.7 do plano já dizia lançamento + 192, o código e a linha de referência não |
+| D34 | Movimento de número e miss da filmagem A: escala 4 → 1 suave (smooth-step) ao longo de `NumberShrinkMs` 400, depois 1; deriva em x 3,1 células, `sin(π t / 2)` (desacelerando); miss 1.500 ms subindo a velocidade constante de 0,4 a 3,5 células; lucky mantém o lead (800 ms, 3,5 → 7) em ajustes próprios (`LuckyMs`, `LuckyHeightStart`, `LuckyHeightEnd`). O sinal da deriva, o arco de altura, o alfa e o intervalo das barras continuam leads | Escala 4 → 0 ao longo da vida, deriva linear de 4 (lead); mudar o lucky junto com o miss | Duas ou mais amostras claras para cada mudança (escala: 1 curva completa e 6 tamanhos finais; deriva: um número de monstro e um de jogador; miss: 2). Lucky tem uma amostra (0,55 s, sem subida), então mantém seu lead, que precisa de ajustes próprios agora que o miss muda. A amplitude do arco não pode ser convertida (uma célula de altura não é mensurável separada de uma célula de chão) |
+| D35 | `AttackMotions.HitFrameOf` dá 4 para o chicote (tipo 14), 6 nos demais | 6 para todos (lead) | Filmagem B: o número do chicote 84 ms depois de ele se desenrolar em `attackMT` cerca de 380 (2 amostras); o 5,8 do arco confirma 6. Só o lançamento de um projétil lê o quadro de acerto, então nada visível muda hoje; o número antecipado do chicote contra o momento de acerto do FR-4 fica para a spec (BACKLOG) |
+| D36 | O intervalo entre as partes de um multi-hit depende da segunda mão: `MultiHitMs` (100) quando o golpe tem `LeftDamage` > 0, novo `MultiHitNoLeftMs` (200) quando não tem. O total acumulado de D32 e `LeftHandMs` não mudam. Cada parte dividida inicia seu próprio hurt no tempo do seu número, então o hurt segue o novo intervalo sem mais mudanças | 100 para todo multi-hit (D32, T9.3) | roBrowserLegacy `Entity.js` `onEntityAction`: as partes em `attackMT` e `+C/2` (100) com mão esquerda, `+C` (200) sem (`C_MULTIHIT_DELAY` 200). A filmagem C só tem amostras de dual wield (100); o valor sem esquerda é do lead, **sem amostra de filmagem**. Os intervalos são constantes, não escalados pela velocidade de ataque |
+| D37 | (Dono, 2026-11-23) T9.4 descartada: sem comparação lado a lado com o cliente original; a evidência são nossas capturas de tela conferidas com as medições da filmagem de T0.3 | Filmar ambos os clientes nos mesmos golpes | O cliente original conecta ao servidor original; adaptar um para o Hercules dá trabalho demais para o ganho |
+| D38 | (Bug do dono, 2026-11-24) O segurar do FR-2 também transforma em contínuo um ataque simples cujo golpe já voltou: `OwnCombat.SingleDoneTarget`, lido por `OwnInput` ao lado de `TargetId` | Verificar o segurar só em `TargetId` (como antes); atrasar o pedido simples até o segurar ser decidido | No alcance o golpe volta antes de `HoldAttackMs` (300) e o ataque simples vai a `Idle`, limpando `TargetId`, então o segurar não enviava nada (relato do dono: clicar e segurar nunca atacava sem fim; ctrl clique e `/noctrl` funcionavam). Atrasar o primeiro golpe tornaria lento todo clique simples; um sentar, morte ou outro alvo no meio ainda o limpa |
 
-## 9. Risks
+## 9. Riscos
 
-| Risk | Mitigation |
+| Risco | Mitigação |
 |---|---|
-| The footage contradicts several leads | All display values are settings or table rows; `combat-reference.md` is the single list; the evidence phase measures again |
-| The original's numbers or bars do not scale as assumed (world or screen) | Both placements go through one function per mesh (§4.8); decided by shots 1 and 10 |
-| A monster healed to full keeps a bar (H10: not reported) | The client shows the last report; the bar goes at the next report or when the unit leaves. Heal skills only. Written into the packet doc; accepted by the owner, FR-7 amended (2026-11-22) |
-| Client ahead of the server by up to a step (PLAN-0010 D36) gives too-far replies | H4 (the server keeps a request made while walking), D4; the success criterion is measured in the 20-kill run |
-| UI Toolkit input beside the Input System package (no EventSystem in Bootstrap) | Checked first in the prompt's task with a button in an empty panel; fallback: an EventSystem in Bootstrap, recorded here. **Checked (T7.5, Unity 6000.7):** the panel gets the Input System's mouse and keyboard without an EventSystem, with simulated devices (`RestartPromptView_TwoButtons`) and with events queued on the real devices in game; no fallback needed |
-| The server's `attack_walk_delay` or `delay_battle_damage` changed by configuration | Spec §6: defaults assumed only where nothing is sent; both only move what is shown |
-| Weapon value forms (view id or item id) wrong for some weapons | PLAN-0010 D22 holds so far; unknown weapons fall back to bare hand and log one trace line per value |
-| (FR-15) A left-hand weapon the item table does not have counts as empty (`Unknown`), so it plays the right weapon's or the bare-hand motion | Same rule as the display (PLAN-0009 §4.11), traced once per value; the `combat-dual` replay checks the knives of the capture |
+| A filmagem contradiz vários leads | Todo valor de exibição é um ajuste ou uma linha de tabela; `combat-reference.md` é a lista única; a fase de evidências mede de novo |
+| Os números ou barras do original não escalam como suposto (mundo ou tela) | Ambos os posicionamentos passam por uma função por malha (§4.8); decidido pelas tomadas 1 e 10 |
+| Um monstro curado até o máximo mantém uma barra (H10: não informado) | O cliente mostra o último informe; a barra some no próximo informe ou quando a unidade sai. Apenas skills de cura. Escrito na doc do pacote; aceito pelo dono, FR-7 alterado (2026-11-22) |
+| Cliente adiantado em relação ao servidor em até um passo (PLAN-0010 D36) gera respostas de longe-demais | H4 (o servidor mantém um pedido feito enquanto anda), D4; o critério de sucesso é medido na execução de 20 mortes |
+| Entrada do UI Toolkit ao lado do pacote Input System (sem EventSystem no Bootstrap) | Verificado primeiro na tarefa do prompt com um botão em um painel vazio; alternativa: um EventSystem no Bootstrap, registrado aqui. **Verificado (T7.5, Unity 6000.7):** o painel recebe o mouse e o teclado do Input System sem um EventSystem, com dispositivos simulados (`RestartPromptView_TwoButtons`) e com eventos enfileirados nos dispositivos reais no jogo; nenhuma alternativa necessária |
+| O `attack_walk_delay` ou `delay_battle_damage` do servidor alterado por configuração | Spec §6: padrões assumidos só onde nada é enviado; ambos só movem o que é mostrado |
+| Formas de valor de arma (id de visual ou id de item) erradas para algumas armas | PLAN-0010 D22 vale até agora; armas desconhecidas recuam para mão nua e registram uma linha de trace por valor |
+| (FR-15) Uma arma da mão esquerda que a tabela de itens não tem conta como vazia (`Unknown`), então toca o movimento da arma direita ou de mão nua | Mesma regra da exibição (PLAN-0009 §4.11), registrada uma vez por valor; o replay `combat-dual` verifica as facas da captura |
 
-## 10. Traceability
+## 10. Rastreabilidade
 
-| FR | Plan sections | Tests / evidence |
+| FR | Seções do plano | Testes / evidência |
 |---|---|---|
 | FR-1 | 4.1, 4.2, 4.3 | `WorldSession_CombatReplay_*`, `OwnStatus_*`, `WorldModel_ZeroHpDoesNotKill` |
-| FR-2 | 4.1, 4.5, 4.9, 4.10 | `OwnCombat_Click_*` and following; `UnitPicker_*`; live check |
-| FR-3 | 4.1, 4.4, 4.5 | `AttackRange_*`, `OwnCombat_Approach_*`; 10 tries live, bow live |
-| FR-4 | 4.2, 4.6, 4.7 (the motion FR-15 chooses), 4.9 | `CombatTimeline_*`, `UnitClock_FitMs_*`, `AttackMotions_Rows` |
+| FR-2 | 4.1, 4.5, 4.9, 4.10 | `OwnCombat_Click_*` e seguintes; `UnitPicker_*`; verificação ao vivo |
+| FR-3 | 4.1, 4.4, 4.5 | `AttackRange_*`, `OwnCombat_Approach_*`; 10 tentativas ao vivo, arco ao vivo |
+| FR-4 | 4.2, 4.6, 4.7 (o movimento que o FR-15 escolhe), 4.9 | `CombatTimeline_*`, `UnitClock_FitMs_*`, `AttackMotions_Rows` |
 | FR-5 | 4.2, 4.6 | `Blow_From_*`, `CombatTimeline_Kinds` |
-| FR-6 | 4.6, 4.8 | `NumberMotion_Table`; the T0.3 measurements (shots 1 to 7) |
-| FR-7 | 4.2, 4.8 | `CombatOverlay_Bars*`; the T0.3 measurements (shot 10) |
-| FR-8 | 4.1, 4.5, 4.10, 4.11 | `RestartPrompt_*`, `RestartPromptView_*`; live check, release build |
-| FR-9 | 4.2, 4.6, 4.9 | `CombatTimeline_Death*`, `WorldPresenter_DeathAfterHurt`; second client |
-| FR-10 | 4.1, 4.4, 4.5, 4.6, 4.10 | `OwnCombat_PickUp_*`; live check, second client |
-| FR-11 | 4.3, 4.12 | `CombatDebugView_*`; live check; release build contains no dev type |
-| FR-12 | 4.2, 4.6, 4.8, 4.10 | `Combat_ZeroAllocation_*`, `CombatOverlay_ZeroAllocation_*`; profiler capture |
-| FR-13 | 3, 4.4 to 4.7, 6 | the EditMode suite and the replay test |
-| FR-14 | 4.6, 4.7, 4.8 | `ProjectileRules_*`; the T0.3 measurements (shots 11 to 13) |
-| FR-15 | 3, 4.6, 4.7 (hands table, family table, reference doc), 7, 8 (D20 to D27) | `JobFamilies_RowJobOf_Table`, `JobFamilies_RowSexOf_SoulReaperMale`, `JobFamilies_IsAssassinFamily_*`, `AttackMotions_JobFamilies_*`, `_TaekwonFamily_*`, `_SoulReaper_*`, `_NoRowJobs_Attack1`, `AttackMotions_Hands_*`, `_ShieldNeverChangesMotion`, `CatalogWeaponTypes_TypeOf_BothHands_*`, `_LeftShieldViewId_IsShield`, `CombatTimeline_AttackNumber_*`, `WorldSession_CombatReplay_DualWield`; `combat-reference.md` "Attack animation" |
-| FR-16 | 4.5, 4.8, 8 (D29) | `OwnCombat_Mark_*`, `CombatOverlay_TargetMark_*`; the T0.3 measurements (shot 17) |
+| FR-6 | 4.6, 4.8 | `NumberMotion_Table`; as medições de T0.3 (tomadas 1 a 7) |
+| FR-7 | 4.2, 4.8 | `CombatOverlay_Bars*`; as medições de T0.3 (tomada 10) |
+| FR-8 | 4.1, 4.5, 4.10, 4.11 | `RestartPrompt_*`, `RestartPromptView_*`; verificação ao vivo, build de release |
+| FR-9 | 4.2, 4.6, 4.9 | `CombatTimeline_Death*`, `WorldPresenter_DeathAfterHurt`; segundo cliente |
+| FR-10 | 4.1, 4.4, 4.5, 4.6, 4.10 | `OwnCombat_PickUp_*`; verificação ao vivo, segundo cliente |
+| FR-11 | 4.3, 4.12 | `CombatDebugView_*`; verificação ao vivo; o build de release não contém tipo de dev |
+| FR-12 | 4.2, 4.6, 4.8, 4.10 | `Combat_ZeroAllocation_*`, `CombatOverlay_ZeroAllocation_*`; captura do profiler |
+| FR-13 | 3, 4.4 a 4.7, 6 | a suíte EditMode e o teste de replay |
+| FR-14 | 4.6, 4.7, 4.8 | `ProjectileRules_*`; as medições de T0.3 (tomadas 11 a 13) |
+| FR-15 | 3, 4.6, 4.7 (tabela de mãos, tabela de famílias, doc de referência), 7, 8 (D20 a D27) | `JobFamilies_RowJobOf_Table`, `JobFamilies_RowSexOf_SoulReaperMale`, `JobFamilies_IsAssassinFamily_*`, `AttackMotions_JobFamilies_*`, `_TaekwonFamily_*`, `_SoulReaper_*`, `_NoRowJobs_Attack1`, `AttackMotions_Hands_*`, `_ShieldNeverChangesMotion`, `CatalogWeaponTypes_TypeOf_BothHands_*`, `_LeftShieldViewId_IsShield`, `CombatTimeline_AttackNumber_*`, `WorldSession_CombatReplay_DualWield`; `combat-reference.md` "Attack animation" |
+| FR-16 | 4.5, 4.8, 8 (D29) | `OwnCombat_Mark_*`, `CombatOverlay_TargetMark_*`; as medições de T0.3 (tomada 17) |

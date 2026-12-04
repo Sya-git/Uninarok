@@ -1,50 +1,50 @@
-# T9.1 evidence: live checks with one client (FR-2, FR-3, FR-10)
+# Evidência T9.1: verificações ao vivo com um cliente (FR-2, FR-3, FR-10)
 
-2026-11-23, local Hercules (`prt_fild08`, `prontera` for item 4 and 5), Play Mode from the Bootstrap scene with the dev auto login, one client.
-The character: assassin (job 12), base level 13, a knife in each hand, range 1 (a bow user for item 3).
+2026-11-23, Hercules local (`prt_fild08`, `prontera` para os itens 4 e 5), Play Mode a partir da cena Bootstrap com o auto login de desenvolvimento, um cliente.
+O personagem: assassino (job 12), nível base 13, uma faca em cada mão, alcance 1 (um usuário de arco para o item 3).
 
-## How it was run
-A scratch script (not kept) through the Unity MCP:
-- put a logging wrapper in place of the `INetworkClient` of `OwnCombat` and `OwnCharacter`, so every packet they send is written with the server time and its fields, and (REQUEST_ACT, PICKUP_ITEM) the own cell, the target cell and the distance at that moment (`clientDistance` is `AttackRange.ClientDistance`, `chebyshev` the plain cell distance);
-- subscribed ATTACK_TOO_FAR, ITEM_PICKUP_ACK, DAMAGE and ACTION_FAILURE on the real `NetworkClient` and wrote their fields;
-- spawned porings with `@monster 1002 n` through the dev command line, walked the character to the wanted distance with `OwnCharacter.RequestWalk`, and called `OwnCombat.Attack(id, true)` / `PickUp(id)`, the calls the click path makes.
-The time of each line is the client's server clock estimate in ms. `REQUEST_MOVE` lines are the walks of `OwnCharacter` (the placement walks of the script and the approach walks of `OwnCombat`); `GLOBAL_CHAT` is the `@` command.
-No code of the product was changed.
+## Como foi executado
+Um script descartável (não mantido) pelo Unity MCP:
+- colocou um wrapper de log no lugar do `INetworkClient` de `OwnCombat` e `OwnCharacter`, de modo que todo pacote que eles enviam é escrito com o tempo do servidor e seus campos, e (REQUEST_ACT, PICKUP_ITEM) a célula própria, a célula do alvo e a distância naquele momento (`clientDistance` é `AttackRange.ClientDistance`, `chebyshev` a distância simples em células);
+- assinou ATTACK_TOO_FAR, ITEM_PICKUP_ACK, DAMAGE e ACTION_FAILURE no `NetworkClient` real e escreveu seus campos;
+- gerou porings com `@monster 1002 n` pela linha de comando de desenvolvimento, andou com o personagem até a distância desejada com `OwnCharacter.RequestWalk`, e chamou `OwnCombat.Attack(id, true)` / `PickUp(id)`, as chamadas que o caminho do clique faz.
+O tempo de cada linha é a estimativa do relógio do servidor pelo cliente, em ms. As linhas `REQUEST_MOVE` são as caminhadas de `OwnCharacter` (as caminhadas de posicionamento do script e as caminhadas de aproximação de `OwnCombat`); `GLOBAL_CHAT` é o comando `@`.
+Nenhum código do produto foi alterado.
 
-## 1. A poring at 8 cells, attacked 10 times (`item1_poring_8_cells.log`)
-Each try: a new poring (class 1002, checked), the character on a cell at client distance 8 (`clientDistance=8`, by the script, standing target), `Attack(id, continuous)` -> `Approaching` for all 10, then the log until the poring died.
-- Tries: 10. Killed: 10 of 10 (1.4 to 3.1 s from the click to the death).
-- Tries with a too-far reply: **1** (try 8); other tries: 0. Too-far replies in total: 1. The bar was at most one.
-- The try with the reply (try 8, lines `ATTEMPT 8`): the poring was walking when the first request was sent (own cell 159,349 while walking, target 156,349 walking, client distance 2); the server answered `ATTACK_TOO_FAR` (target 155,348, own server cell 158,349, range 1); the client walked once more (`REQUEST_MOVE` 157,348) and the second `REQUEST_ACT` at distance 1 landed. No loop: one reply, one more request.
-- A try where the placement at 8 cells failed (monster 110033550, line `placement at 8 failed`) was skipped and not counted.
-- The first 8-cell run of the same script (not kept in the repo) took 10 tries with the first monster in view and showed no too-far reply either; its monsters were not checked for class, so this log is the second, class-checked run.
+## 1. Um poring a 8 células, atacado 10 vezes (`item1_poring_8_cells.log`)
+Cada tentativa: um poring novo (classe 1002, verificada), o personagem numa célula à distância de cliente 8 (`clientDistance=8`, pelo script, alvo parado), `Attack(id, continuous)` -> `Approaching` nas 10, depois o log até o poring morrer.
+- Tentativas: 10. Mortos: 10 de 10 (1,4 a 3,1 s do clique até a morte).
+- Tentativas com resposta de longe demais: **1** (tentativa 8); demais tentativas: 0. Respostas de longe demais no total: 1. A barra era no máximo uma.
+- A tentativa com a resposta (tentativa 8, linhas `ATTEMPT 8`): o poring estava andando quando a primeira requisição foi enviada (célula própria 159,349 andando, alvo 156,349 andando, distância de cliente 2); o servidor respondeu `ATTACK_TOO_FAR` (alvo 155,348, célula própria no servidor 158,349, alcance 1); o cliente andou mais uma vez (`REQUEST_MOVE` 157,348) e o segundo `REQUEST_ACT` à distância 1 acertou. Sem laço: uma resposta, uma requisição a mais.
+- Uma tentativa em que o posicionamento a 8 células falhou (monstro 110033550, linha `placement at 8 failed`) foi pulada e não contada.
+- A primeira execução a 8 células do mesmo script (não mantida no repositório) levou 10 tentativas com o primeiro monstro à vista e também não mostrou resposta de longe demais; seus monstros não tiveram a classe verificada, então este log é a segunda execução, com classe verificada.
 
-## 2. A walking monster, followed and killed (`item2_walking_monster.log`)
-3 runs, each against a poring that was walking when `Attack(id, true)` was called (`walking=True` in the start line), 3 to 8 cells away.
-- Run 1: start at distance 3, walking target; `REQUEST_MOVE` towards it, `REQUEST_ACT` (type 7) at distance 2, killed after 1.2 s.
-- Run 2: start at distance 8, walking target (21 of 25 samples at 100 ms had it walking): the first approach `REQUEST_MOVE` 149,343, a second one 150,344 (the target moved: the approach repeat), `REQUEST_ACT` at distance 2 (target walking, range 1 + 1), two blows, killed after 2.4 s.
-- Run 3: start at distance 3; `REQUEST_MOVE`, `REQUEST_ACT` at distance 2, killed after 2.0 s.
-- End state: all 3 killed, `OwnCombat.State` Idle, no too-far reply, no `STOP_ATTACK`.
+## 2. Um monstro andando, seguido e morto (`item2_walking_monster.log`)
+3 execuções, cada uma contra um poring que estava andando quando `Attack(id, true)` foi chamado (`walking=True` na linha inicial), a 3 a 8 células de distância.
+- Execução 1: início à distância 3, alvo andando; `REQUEST_MOVE` em direção a ele, `REQUEST_ACT` (type 7) à distância 2, morto após 1,2 s.
+- Execução 2: início à distância 8, alvo andando (21 de 25 amostras a 100 ms o tinham andando): o primeiro `REQUEST_MOVE` de aproximação 149,343, um segundo 150,344 (o alvo se moveu: a repetição da aproximação), `REQUEST_ACT` à distância 2 (alvo andando, alcance 1 + 1), dois golpes, morto após 2,4 s.
+- Execução 3: início à distância 3; `REQUEST_MOVE`, `REQUEST_ACT` à distância 2, morto após 2,0 s.
+- Estado final: os 3 mortos, `OwnCombat.State` Idle, sem resposta de longe demais, sem `STOP_ATTACK`.
 
-## 3. A bow stops at the server's range (`item3a_bow_range5.log`, `item3b_bow_range9.log`)
-Done as an archer: `@job 11`, the bow (1701) and arrows (1750) equipped with a scratch equip packet (0x0998), then the server's range read from `OwnStatus.AttackRange` (ATTACK_RANGE).
-- `item3a`: the bow alone, server range **5**. Three porings placed 11, 11 and 14 cells away: the first `REQUEST_ACT` was sent at client distance **5** every time (own cell stands 6 cells from the target on the x axis, `chebyshev=6`), 0 too-far replies, killed (DAMAGE with arrow damage about 130).
-- `item3b`: the spec's number 9. `@skpoint 20`, then Owl's Eye 3 and Vulture's Eye 4 by skill-up packets: the server sent range **9** (5 + 4). Three porings placed 12, 12 and 13 cells away: the first `REQUEST_ACT` was sent at client distance **9** (runs 1 and 3, standing target, `chebyshev=10`) and **10** (run 2, the poring was walking, range + 1); 0 too-far replies, no request loop, killed each time. The client distance is the rule of the server (`distance_client`, circular minus 0.0625), so 10 plain cells on one axis is distance 9.
-- The Hercules database has no `@skill` command; the range 9 was reached with skill points.
+## 3. Um arco para no alcance do servidor (`item3a_bow_range5.log`, `item3b_bow_range9.log`)
+Feito como arqueiro: `@job 11`, o arco (1701) e flechas (1750) equipados com um pacote de equipar descartável (0x0998), depois o alcance do servidor lido de `OwnStatus.AttackRange` (ATTACK_RANGE).
+- `item3a`: só o arco, alcance do servidor **5**. Três porings colocados a 11, 11 e 14 células: o primeiro `REQUEST_ACT` foi enviado à distância de cliente **5** todas as vezes (a célula própria fica a 6 células do alvo no eixo x, `chebyshev=6`), 0 respostas de longe demais, mortos (DAMAGE com dano de flecha de cerca de 130).
+- `item3b`: o número 9 da spec. `@skpoint 20`, depois Owl's Eye 3 e Vulture's Eye 4 por pacotes de skill-up: o servidor enviou alcance **9** (5 + 4). Três porings colocados a 12, 12 e 13 células: o primeiro `REQUEST_ACT` foi enviado à distância de cliente **9** (execuções 1 e 3, alvo parado, `chebyshev=10`) e **10** (execução 2, o poring estava andando, alcance + 1); 0 respostas de longe demais, sem laço de requisição, mortos todas as vezes. A distância de cliente é a regra do servidor (`distance_client`, circular menos 0,0625), então 10 células simples num eixo é distância 9.
+- O banco de dados do Hercules não tem o comando `@skill`; o alcance 9 foi alcançado com pontos de habilidade.
 
-## 4. A town NPC and the own character are never attacked (`item4_npc_and_own_never_attacked.log`)
-In prontera (`@warp prontera 156 191`) 10 NPCs were in view (classes 92, 99, 105, 700 and 722; no Kafra among them, none of the classes is a Kafra sprite that I could name, so "a town NPC" is what was tested). For each NPC, for the own character (id 2000000), for id 0 and for an unknown id: `Attack(id, false)` and `Attack(id, true)`.
-- 13 targets x 2 calls: all `NotAttackable`, `OwnCombat.State` stayed `Idle`.
-- Packets sent in the log during all of it: **0 REQUEST_ACT, 0 REQUEST_MOVE** (the line `RESULT item4`).
-- Not driven: the real click path (`OwnInput.Step` with a mouse press). Read in code: `OwnInput` calls `Attack` only for `EntityKind.Monster`; a click on an NPC or on the own character is a walk click (`Ask`), not an attack.
+## 4. Um NPC da cidade e o próprio personagem nunca são atacados (`item4_npc_and_own_never_attacked.log`)
+Em prontera (`@warp prontera 156 191`) 10 NPCs estavam à vista (classes 92, 99, 105, 700 e 722; nenhum Kafra entre eles, nenhuma das classes é um sprite de Kafra que eu pudesse nomear, então "um NPC da cidade" é o que foi testado). Para cada NPC, para o próprio personagem (id 2000000), para o id 0 e para um id desconhecido: `Attack(id, false)` e `Attack(id, true)`.
+- 13 alvos x 2 chamadas: todos `NotAttackable`, `OwnCombat.State` permaneceu `Idle`.
+- Pacotes enviados no log durante tudo isso: **0 REQUEST_ACT, 0 REQUEST_MOVE** (a linha `RESULT item4`).
+- Não exercitado: o caminho real do clique (`OwnInput.Step` com um pressionar do mouse). Lido no código: `OwnInput` chama `Attack` apenas para `EntityKind.Monster`; um clique num NPC ou no próprio personagem é um clique de caminhada (`Ask`), não um ataque.
 
-## 5. A potion at 6 cells, picked up (`item5_potion_6_cells.log`)
-In prontera: `@item 501 3`, `/drop 501 1` (the dev command), the item fell at the character's cell (object 5631 at 157,192), the character walked to a cell at plain distance 6 (own 157,186) and `OwnCombat.PickUp(item)` was called. 3 runs:
-- Run 1 (6 cells straight): `PickUp()` true, state `Fetching`, a walk to 157,190 (2 cells from the item), then `PICKUP_ITEM` sent with the own cell 157,190 standing; the server answered result **6** (refused, as with a stale server cell), the client asked again 400 ms later (`PickupRetryMs`), answer result **0** (itemId 501, amount 1), the item left the model 0.8 s after the call.
-- Run 2: the same, a first refusal (result 6) and the second request with result 0; gone after 0.8 s.
-- Run 3: one `PICKUP_ITEM`, result 0, gone after 0.5 s.
-- In all 3 the request was sent only after the walk ended within 2 cells; the item was removed and the potion count in the dev inventory stayed 4 (3 from `@item` plus the one in the inventory; each dropped one was picked up again).
-- The result 6 on a request sent right after the walk ended (2 of 3 runs) is the lag the plan's retry (D13) is for; it needed one extra request each time, no second failure.
+## 5. Uma poção a 6 células, coletada (`item5_potion_6_cells.log`)
+Em prontera: `@item 501 3`, `/drop 501 1` (o comando de desenvolvimento), o item caiu na célula do personagem (objeto 5631 em 157,192), o personagem andou até uma célula à distância simples 6 (própria 157,186) e `OwnCombat.PickUp(item)` foi chamado. 3 execuções:
+- Execução 1 (6 células em linha reta): `PickUp()` true, estado `Fetching`, uma caminhada até 157,190 (2 células do item), depois `PICKUP_ITEM` enviado com a célula própria 157,190 parado; o servidor respondeu resultado **6** (recusado, como com uma célula de servidor desatualizada), o cliente pediu de novo 400 ms depois (`PickupRetryMs`), resposta resultado **0** (itemId 501, amount 1), o item saiu do modelo 0,8 s após a chamada.
+- Execução 2: o mesmo, uma primeira recusa (resultado 6) e a segunda requisição com resultado 0; sumiu após 0,8 s.
+- Execução 3: um `PICKUP_ITEM`, resultado 0, sumiu após 0,5 s.
+- Nas 3 a requisição foi enviada só depois que a caminhada terminou a até 2 células; o item foi removido e a contagem de poções no inventário de desenvolvimento permaneceu 4 (3 do `@item` mais a que estava no inventário; cada uma largada foi coletada de novo).
+- O resultado 6 numa requisição enviada logo após o fim da caminhada (2 de 3 execuções) é a latência para a qual serve a nova tentativa do plano (D13); precisou de uma requisição extra cada vez, sem segunda falha.
 
-## Left behind
-The character was put back as an assassin (`@job 12`, a knife in each hand, `prt_fild08` 102,298, base level 13). Server side the Owl's Eye and Vulture's Eye points of item 3 and the `@skpoint` change stay in the dev character's data, and 4 red potions and the bow with arrows are in its inventory. Play Mode was stopped; nothing was created in the scene or in the settings.
+## O que ficou
+O personagem foi devolvido como assassino (`@job 12`, uma faca em cada mão, `prt_fild08` 102,298, nível base 13). No lado do servidor, os pontos de Owl's Eye e Vulture's Eye do item 3 e a mudança de `@skpoint` permanecem nos dados do personagem de desenvolvimento, e 4 poções vermelhas e o arco com flechas estão em seu inventário. O Play Mode foi parado; nada foi criado na cena nem nas configurações.

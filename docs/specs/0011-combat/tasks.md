@@ -3,247 +3,247 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) (rev. 2026-11-23) → [spec.md](spec.md) (rev. 2026-11-23) |
-| **Status** | Implemented (2026-11-23, T9.6; approved by the owner; owner, 2026-11-23: revision with phase 10 for FR-15 and the plan's revision; checked tasks unchanged; earlier version approved by the owner 2026-11-22) |
+| **Status** | Implemented (2026-11-23, T9.6; aprovado pelo dono; dono, 2026-11-23: revisão com a fase 10 para o FR-15 e a revisão do plano; tasks marcadas inalteradas; versão anterior aprovada pelo dono em 2026-11-22) |
 
-**How to use this file**
-- Work on branch `feature/0011-combat`. Do tasks **in order**, except T0.3 and T0.4: they wait for the owner and do not block phases 1 to 8; phase 9 does not close without them.
-- One task = one reviewable commit. Tick the box in the same commit. Commit message format: `feat(0011): T3.3 approach the target` (CLAUDE.md §1.4).
-- Each task lists the requirements it serves (`FR-n`) and a **Done when** check. Do not tick without verifying it and reporting the evidence (command + result).
-- Tests come before implementation. A "tests" task is committed with its tests marked `[Ignore("pending Tn")]`; the implementation task removes the attribute and the tests must pass. "Tests, then implementation" in one task means one commit holding both.
-- Through the Unity MCP, run tests in groups (BACKLOG: one full run exceeds the tool timeout). Tests marked `NeedsData` are ignored with a message when their data is absent.
-- "No new warnings" is checked in `Logs/Editor.log` after a refresh, not in the console.
-- Paths are relative to `Uninarok-client/Assets/` unless written in full. Class names and contracts are in `plan.md` §4; do not redesign them here. If a check shows a plan rule is wrong, stop and update `plan.md` first with a note under Decisions.
-- Values marked *(lead)* in the plan are implemented as settings or table rows with that value and corrected in T9.3.
-- Reference documents are updated in the same commit as the code they describe: packet docs and `INDEX.md`, `combat-reference.md`, the fixtures `README.md`.
-- Evidence goes to `docs/specs/0011-combat/evidence/` and is linked from the task's report. Scratch code is deleted when its task is done.
-- The uncommitted imports of int_land and iz_int in the working tree stay out of every commit (plan §7).
-- Unrelated problems go to `docs/specs/BACKLOG.md` as one line each.
+**Como usar este arquivo**
+- Trabalhe no branch `feature/0011-combat`. Faça as tasks **em ordem**, exceto T0.3 e T0.4: elas esperam pelo dono e não bloqueiam as fases 1 a 8; a fase 9 não fecha sem elas.
+- Uma task = um commit revisável. Marque a caixa no mesmo commit. Formato da mensagem de commit: `feat(0011): T3.3 approach the target` (CLAUDE.md §1.4).
+- Cada task lista os requisitos que atende (`FR-n`) e uma verificação **Done when**. Não marque sem verificar e relatar a evidência (comando + resultado).
+- Os testes vêm antes da implementação. Uma task de "testes" é commitada com seus testes marcados `[Ignore("pending Tn")]`; a task de implementação remove o atributo e os testes devem passar. "Testes, depois implementação" numa task significa um commit contendo ambos.
+- Pelo Unity MCP, rode os testes em grupos (BACKLOG: uma execução completa excede o timeout da ferramenta). Testes marcados `NeedsData` são ignorados com uma mensagem quando seus dados estão ausentes.
+- "Sem novos warnings" é verificado em `Logs/Editor.log` após um refresh, não no console.
+- Os caminhos são relativos a `Uninarok-client/Assets/` salvo quando escritos por inteiro. Nomes de classes e contratos estão em `plan.md` §4; não os redesenhe aqui. Se uma verificação mostrar que uma regra do plano está errada, pare e atualize `plan.md` primeiro com uma nota em Decisions.
+- Valores marcados *(pista)* no plano são implementados como settings ou linhas de tabela com esse valor e corrigidos no T9.3.
+- Os documentos de referência são atualizados no mesmo commit do código que descrevem: docs de pacotes e `INDEX.md`, `combat-reference.md`, o `README.md` das fixtures.
+- A evidência vai para `docs/specs/0011-combat/evidence/` e é linkada do relatório da task. O código descartável é apagado quando sua task termina.
+- As importações não commitadas de int_land e iz_int na árvore de trabalho ficam fora de todo commit (plano §7).
+- Problemas não relacionados vão para `docs/specs/BACKLOG.md` como uma linha cada.
 
 ---
 
-## Phase 0: Prepare
+## Fase 0: Preparar
 
-- [x] **T0.1** Verify every packet of plan §4.1 against Hercules for PACKETVER 20220406. (FR-1, FR-2, FR-3, FR-5, FR-8, FR-9, FR-10, FR-11)
-  ID, size and layout in `packets_struct.h`/`clif.cpp`; the samples in SPEC-0010's captures; the result codes of `ITEM_PICKUP_ACK`; that `0x00B1` is not sent.
-  *Done when:* a results table is in plan §4.1 (a Decisions note for any difference).
+- [x] **T0.1** Verificar todo pacote do plano §4.1 contra o Hercules para o PACKETVER 20220406. (FR-1, FR-2, FR-3, FR-5, FR-8, FR-9, FR-10, FR-11)
+  ID, tamanho e layout em `packets_struct.h`/`clif.cpp`; as amostras nas capturas da SPEC-0010; os códigos de resultado de `ITEM_PICKUP_ACK`; que `0x00B1` não é enviado.
+  *Done when:* uma tabela de resultados está no plano §4.1 (uma nota em Decisions para qualquer diferença).
 
-- [x] **T0.2** Extend the plugin `uninarok_pathdump`. (FR-1, FR-3, FR-13)
-  HP and max HP per monster in the view lines, one `S` line per second with the player's HP, SP, levels and EXP; a line-of-sight flag (`path->search_long`, `CELL_CHKWALL`) per pair in the path fixtures, which are made again with the same seeds.
-  *Done when:* the plugin builds and loads; the three path files differ from the committed ones only in the new flag and SPEC-0010's pathfinder tests still pass on them; a sample of the new lines is in the report; `docs/specs/0010-world-session/fixtures/README.md` describes both formats.
+- [x] **T0.2** Estender o plugin `uninarok_pathdump`. (FR-1, FR-3, FR-13)
+  HP e HP máximo por monstro nas linhas de visão, uma linha `S` por segundo com HP, SP, níveis e EXP do jogador; uma flag de linha de visão (`path->search_long`, `CELL_CHKWALL`) por par nas fixtures de caminho, que são refeitas com as mesmas sementes.
+  *Done when:* o plugin compila e carrega; os três arquivos de caminho diferem dos commitados apenas na nova flag e os testes do pathfinder da SPEC-0010 ainda passam neles; uma amostra das novas linhas está no relatório; `docs/specs/0010-world-session/fixtures/README.md` descreve ambos os formatos.
 
-- [x] **T0.3** Owner: record the reference footage; then measure it. (FR-2, FR-4 to FR-7, FR-9, FR-10, FR-14)
-  The 17 shots of plan §6.3. The owner's footage of 2026-11-22 (`C:\Users\catdo\Videos\Captures`, four files, listed in plan §6.3) covers shots 1, 3, 4, 11, 13, 14, 16 and 17 in part; dual wield (shots 5, 6) comes from three YouTube Shorts the owner named, as files the owner provides. FR-16's mark (shot 17) is measured here too.
-  *Done when:* every row of `combat-reference.md` (T4.1) has a measured value or "as lead", with the shot and frame numbers, and the frames used are in `evidence/`.
+- [x] **T0.3** Dono: gravar a filmagem de referência; depois medi-la. (FR-2, FR-4 a FR-7, FR-9, FR-10, FR-14)
+  Os 17 shots do plano §6.3. A filmagem do dono de 2026-11-22 (`C:\Users\catdo\Videos\Captures`, quatro arquivos, listados no plano §6.3) cobre os shots 1, 3, 4, 11, 13, 14, 16 e 17 em parte; o dual wield (shots 5, 6) vem de três YouTube Shorts que o dono nomeou, como arquivos que o dono fornece. A marca do FR-16 (shot 17) também é medida aqui.
+  *Done when:* toda linha de `combat-reference.md` (T4.1) tem um valor medido ou "como a pista", com os números de shot e quadro, e os quadros usados estão em `evidence/`.
 
-- [x] **T0.4** Owner: the restart prompt of the original client. (FR-8)
-  The labels, their order, a screenshot, Esc and close; the `esc_*.bmp` images if they can be extracted.
-  *Done when:* labels, order and layout are in `combat-reference.md`, and whether the images exist (D8).
+- [x] **T0.4** Dono: o prompt de restart do cliente original. (FR-8)
+  Os rótulos, sua ordem, uma captura de tela, Esc e fechar; as imagens `esc_*.bmp` se puderem ser extraídas.
+  *Done when:* rótulos, ordem e layout estão em `combat-reference.md`, e se as imagens existem (D8).
 
-## Phase 1: Packets
+## Fase 1: Pacotes
 
-- [x] **T1.1** Write the new packet docs and update the existing ones. (FR-1, FR-2, FR-3, FR-5, FR-8, FR-10, FR-11)
-  New: `ATTACK_TOO_FAR`, `ATTACK_RANGE`, `ACTION_FAILURE`, `LONG_PARAMETER_CHANGE`, `EXP_GAIN`, `RESURRECTION`, `STOP_ATTACK`. Existing: `DAMAGE` (types, times), `UNIT_ACT` (action 1), `PARAMETER_CHANGE` (vars), `ITEM_PICKUP_ACK` (results), `UNIT_HP` (never sent), `UNIT_MOVE_ENTRY` (HP re-sent, not at full), `REQUEST_ACT`, `PICKUP_ITEM`, `RESTART`.
-  *Done when:* every doc follows Packet-Implementation.md with T0.1's layout; `INDEX.md` and `CATALOG.md` list them.
+- [x] **T1.1** Escrever os novos docs de pacotes e atualizar os existentes. (FR-1, FR-2, FR-3, FR-5, FR-8, FR-10, FR-11)
+  Novos: `ATTACK_TOO_FAR`, `ATTACK_RANGE`, `ACTION_FAILURE`, `LONG_PARAMETER_CHANGE`, `EXP_GAIN`, `RESURRECTION`, `STOP_ATTACK`. Existentes: `DAMAGE` (tipos, tempos), `UNIT_ACT` (ação 1), `PARAMETER_CHANGE` (vars), `ITEM_PICKUP_ACK` (resultados), `UNIT_HP` (nunca enviado), `UNIT_MOVE_ENTRY` (HP reenviado, não no máximo), `REQUEST_ACT`, `PICKUP_ITEM`, `RESTART`.
+  *Done when:* todo doc segue Packet-Implementation.md com o layout do T0.1; `INDEX.md` e `CATALOG.md` os listam.
 
-- [x] **T1.2** Tests, then structs: `DAMAGE`, `LONG_PARAMETER_CHANGE`, `EXP_GAIN`. (FR-1, FR-5, FR-11, FR-12)
-  *Done when:* size and decode tests pass (real samples from the captures), each leaves no unread byte, and 1,000 decodes of `DAMAGE`, `PARAMETER_CHANGE` and `LONG_PARAMETER_CHANGE` allocate 0 B.
+- [x] **T1.2** Testes, depois structs: `DAMAGE`, `LONG_PARAMETER_CHANGE`, `EXP_GAIN`. (FR-1, FR-5, FR-11, FR-12)
+  *Done when:* os testes de tamanho e decodificação passam (amostras reais das capturas), cada um não deixa nenhum byte sem ler, e 1.000 decodificações de `DAMAGE`, `PARAMETER_CHANGE` e `LONG_PARAMETER_CHANGE` alocam 0 B.
 
-- [x] **T1.3** Tests, then structs: `ATTACK_TOO_FAR`, `ATTACK_RANGE`, `ACTION_FAILURE`, `RESURRECTION`; `UNIT_ACT.TargetId`. (FR-2, FR-3, FR-8, FR-9, FR-10)
-  *Done when:* size and decode tests pass, the sit and stand tests of `UNIT_ACT` too.
+- [x] **T1.3** Testes, depois structs: `ATTACK_TOO_FAR`, `ATTACK_RANGE`, `ACTION_FAILURE`, `RESURRECTION`; `UNIT_ACT.TargetId`. (FR-2, FR-3, FR-8, FR-9, FR-10)
+  *Done when:* os testes de tamanho e decodificação passam, os testes de sentar e levantar de `UNIT_ACT` também.
 
-- [x] **T1.4** Tests, then structs: `STOP_ATTACK`, `PICKUP_ITEM`, `RESTART`, the `REQUEST_ACT` constants. (FR-2, FR-3, FR-8, FR-10)
-  *Done when:* golden-byte and size tests pass.
+- [x] **T1.4** Testes, depois structs: `STOP_ATTACK`, `PICKUP_ITEM`, `RESTART`, as constantes de `REQUEST_ACT`. (FR-2, FR-3, FR-8, FR-10)
+  *Done when:* os testes de golden-byte e tamanho passam.
 
-- [x] **T1.5** Record the fights of plan §6.2. (FR-1, FR-13)
-  On the local server with the capture tee and T0.2's plugin; a scratch script sends the requests. The second client of (d) moved to T1.6 (2026-11-23: it needs the owner's second Multiplayer Play Mode player).
-  *Done when:* the captures (a) to (d) and their server lines are under `fixtures/` with a `README.md`, and none contains the account name or password (searched).
+- [x] **T1.5** Gravar as lutas do plano §6.2. (FR-1, FR-13)
+  No servidor local com o capture tee e o plugin do T0.2; um script descartável envia as requisições. O segundo cliente de (d) foi movido para T1.6 (2026-11-23: precisa do segundo jogador de Multiplayer Play Mode do dono).
+  *Done when:* as capturas (a) a (d) e suas linhas do servidor estão em `fixtures/` com um `README.md`, e nenhuma contém o nome da conta nem a senha (pesquisado).
 
-- [x] **T1.6** ~~Record (e), the second client.~~ **Removed by the owner, 2026-11-23**: the owner runs both clients and compares by hand.
+- [x] **T1.6** ~~Gravar (e), o segundo cliente.~~ **Removida pelo dono, 2026-11-23**: o dono roda ambos os clientes e compara à mão.
 
-## Phase 2: Combat state
+## Fase 2: Estado de combate
 
-- [x] **T2.1** Tests for `Blow`, the model's combat state and `OwnStatus` (plan §4.2). (FR-1, FR-5, FR-9)
-  *Done when:* the `Blow_*`, `WorldModel_*` and `OwnStatus_*` tests of plan §6.1 exist, compile and are ignored as pending.
+- [x] **T2.1** Testes para `Blow`, o estado de combate do modelo e `OwnStatus` (plano §4.2). (FR-1, FR-5, FR-9)
+  *Done when:* os testes `Blow_*`, `WorldModel_*` e `OwnStatus_*` do plano §6.1 existem, compilam e estão ignorados como pendentes.
 
-- [x] **T2.2** `Blow`, the `Entity` fields, `SetHp`, `Strike`, `ClearTargets`, `Feigning`, `RESURRECTION` in the model. (FR-1, FR-4, FR-9)
-  *Done when:* the `Blow_*` and `WorldModel_*` tests of T2.1 pass, SPEC-0010's model tests too.
+- [x] **T2.2** `Blow`, os campos de `Entity`, `SetHp`, `Strike`, `ClearTargets`, `Feigning`, `RESURRECTION` no modelo. (FR-1, FR-4, FR-9)
+  *Done when:* os testes `Blow_*` e `WorldModel_*` do T2.1 passam, os testes do modelo da SPEC-0010 também.
 
-- [x] **T2.3** `OwnStatus` and the session's status, HP, damage and resurrection handlers (plan §4.2, §4.3). (FR-1, FR-5, FR-7, FR-9, FR-11)
-  *Done when:* the `OwnStatus_*` tests pass; handling 1,000 damage and status packets after warm-up allocates 0 B.
+- [x] **T2.3** `OwnStatus` e os handlers de status, HP, dano e ressurreição da sessão (plano §4.2, §4.3). (FR-1, FR-5, FR-7, FR-9, FR-11)
+  *Done when:* os testes `OwnStatus_*` passam; tratar 1.000 pacotes de dano e status após o aquecimento aloca 0 B.
 
-- [x] **T2.4** `WorldSession_CombatReplay_*` on the captures of T1.5. (FR-1, FR-13)
-  *Done when:* own HP, SP, levels and EXP and every damaged monster's HP equal the server's lines at the end of each capture.
+- [x] **T2.4** `WorldSession_CombatReplay_*` nas capturas do T1.5. (FR-1, FR-13)
+  *Done when:* HP, SP, níveis e EXP próprios e o HP de todo monstro danificado são iguais às linhas do servidor ao fim de cada captura.
 
-## Phase 3: Own combat
+## Fase 3: Combate próprio
 
-- [x] **T3.1** Tests, then implementation: `IWalkGrid.BlocksSight`, `HerculesPathfinder.LineOfSight`, `AttackRange` (plan §4.4). (FR-3, FR-10, FR-13)
-  *Done when:* the `AttackRange_*` and `LineOfSight_MatchesServer_<map>` tests pass (30,000 pairs), SPEC-0010's pathfinder tests too.
+- [x] **T3.1** Testes, depois implementação: `IWalkGrid.BlocksSight`, `HerculesPathfinder.LineOfSight`, `AttackRange` (plano §4.4). (FR-3, FR-10, FR-13)
+  *Done when:* os testes `AttackRange_*` e `LineOfSight_MatchesServer_<map>` passam (30.000 pares), os testes do pathfinder da SPEC-0010 também.
 
-- [x] **T3.2** Tests for `OwnCombat` (plan §4.5). (FR-2, FR-3, FR-10)
-  *Done when:* every `OwnCombat_*` test of plan §6.1 exists, compiles and is ignored as pending.
+- [x] **T3.2** Testes para `OwnCombat` (plano §4.5). (FR-2, FR-3, FR-10)
+  *Done when:* todo teste `OwnCombat_*` do plano §6.1 existe, compila e está ignorado como pendente.
 
-- [x] **T3.3** `OwnCombat`: attack and approach. (FR-2, FR-3)
-  *Done when:* the click, approach, target-moves and target-dies tests pass.
+- [x] **T3.3** `OwnCombat`: atacar e aproximar. (FR-2, FR-3)
+  *Done when:* os testes de clique, aproximação, alvo se move e alvo morre passam.
 
-- [x] **T3.4** `OwnCombat`: too far, silence, no ammunition, ground click, cancel. (FR-2, FR-3, FR-8)
-  *Done when:* the remaining attack tests pass, SPEC-0010's `OwnCharacter_*` tests too.
+- [x] **T3.4** `OwnCombat`: longe demais, silêncio, sem munição, clique no chão, cancelar. (FR-2, FR-3, FR-8)
+  *Done when:* os testes de ataque restantes passam, os testes `OwnCharacter_*` da SPEC-0010 também.
 
 - [x] **T3.5** `OwnCombat`: pickup. (FR-10)
-  *Done when:* the `OwnCombat_PickUp_*` tests pass.
+  *Done when:* os testes `OwnCombat_PickUp_*` passam.
 
-## Phase 4: Timeline
+## Fase 4: Timeline
 
-- [x] **T4.1** `CombatSettings` with the first values, and `combat-reference.md`. (FR-4, FR-6, FR-7, FR-14)
-  *Done when:* `Settings/World/CombatSettings.asset` exists; every value of plan §4.5 to §4.9 is a field of it or a table row, and a row of `combat-reference.md` with its source.
+- [x] **T4.1** `CombatSettings` com os primeiros valores, e `combat-reference.md`. (FR-4, FR-6, FR-7, FR-14)
+  *Done when:* `Settings/World/CombatSettings.asset` existe; todo valor do plano §4.5 a §4.9 é um campo dele ou uma linha de tabela, e uma linha de `combat-reference.md` com sua fonte.
 
-- [x] **T4.2** Tests for `CombatTimeline` (plan §4.6). (FR-4, FR-5, FR-9, FR-10)
-  *Done when:* every `CombatTimeline_*` test of plan §6.1 exists, compiles and is ignored as pending.
+- [x] **T4.2** Testes para `CombatTimeline` (plano §4.6). (FR-4, FR-5, FR-9, FR-10)
+  *Done when:* todo teste `CombatTimeline_*` do plano §6.1 existe, compila e está ignorado como pendente.
 
-- [x] **T4.3** `CombatTimeline`: hit moments and motions. (FR-4)
-  *Done when:* the tests of plan §6.1's FR-4 row pass.
+- [x] **T4.3** `CombatTimeline`: momentos de acerto e movimentos. (FR-4)
+  *Done when:* os testes da linha FR-4 do plano §6.1 passam.
 
-- [x] **T4.4** `CombatTimeline`: kinds of blow and numbers. (FR-5, FR-6)
-  *Done when:* the tests of plan §6.1's FR-5 row pass.
+- [x] **T4.4** `CombatTimeline`: tipos de golpe e números. (FR-5, FR-6)
+  *Done when:* os testes da linha FR-5 do plano §6.1 passam.
 
-- [x] **T4.5** `CombatTimeline`: death after the hit, pickup motion. (FR-9, FR-10)
-  *Done when:* the `_DeathHeldUntilHit`, `_MonsterHurt250`, `_OwnDeath` and `_PickUpMotion` tests pass.
+- [x] **T4.5** `CombatTimeline`: morte após o acerto, movimento de pickup. (FR-9, FR-10)
+  *Done when:* os testes `_DeathHeldUntilHit`, `_MonsterHurt250`, `_OwnDeath` e `_PickUpMotion` passam.
 
-- [x] **T4.6** Weapon types in the composition tables (plan §4.7). (FR-4, FR-14)
-  *Done when:* builder tests pass (Main Gauche → short sword, a bow, an unknown id → 0); the asset is rebuilt and only it changed.
+- [x] **T4.6** Tipos de arma nas tabelas de composição (plano §4.7). (FR-4, FR-14)
+  *Done when:* os testes do builder passam (Main Gauche → short sword, um arco, um id desconhecido → 0); o asset é reconstruído e apenas ele mudou.
 
-- [x] **T4.7** Tests, then implementation: `AttackMotions` (plan §4.7, D7). (FR-4)
-  *Done when:* `AttackMotions_Rows` passes; the rows are in `combat-reference.md`.
+- [x] **T4.7** Testes, depois implementação: `AttackMotions` (plano §4.7, D7). (FR-4)
+  *Done when:* `AttackMotions_Rows` passa; as linhas estão em `combat-reference.md`.
 
-- [x] **T4.8** Tests, then implementation: `ProjectileRules` and the timeline's projectiles. (FR-13, FR-14)
-  *Done when:* the `ProjectileRules_*` tests pass, with a blow of each of the cases (bow, archer monster, other, none) through the timeline.
+- [x] **T4.8** Testes, depois implementação: `ProjectileRules` e os projéteis da timeline. (FR-13, FR-14)
+  *Done when:* os testes `ProjectileRules_*` passam, com um golpe de cada um dos casos (arco, monstro arqueiro, outro, nenhum) pela timeline.
 
 - [x] **T4.9** `Combat_ZeroAllocation_100Fighting`. (FR-12)
-  *Done when:* it passes: 0 B over 600 frames after warm-up.
+  *Done when:* passa: 0 B ao longo de 600 quadros após o aquecimento.
 
-## Phase 5: Units and presenter
+## Fase 5: Unidades e presenter
 
-- [x] **T5.1** Tests, then implementation: `UnitClock.FitMs`, `UnitView.PlayFor`. (FR-4)
-  *Done when:* `UnitClock_FitMs_*` and `UnitView_PlayFor_*` pass, SPEC-0009's clock and view tests too.
+- [x] **T5.1** Testes, depois implementação: `UnitClock.FitMs`, `UnitView.PlayFor`. (FR-4)
+  *Done when:* `UnitClock_FitMs_*` e `UnitView_PlayFor_*` passam, os testes de clock e view da SPEC-0009 também.
 
-- [x] **T5.2** Tests, then implementation: `PickRect` of units and ground items. (FR-2, FR-10)
-  *Done when:* the rect of a known frame equals its layers' rectangle (test), it is empty when nothing is shown, and it is not computed on frames without `Compose`.
+- [x] **T5.2** Testes, depois implementação: `PickRect` de unidades e itens no chão. (FR-2, FR-10)
+  *Done when:* o rect de um quadro conhecido é igual ao retângulo de suas camadas (teste), está vazio quando nada é mostrado, e não é calculado em quadros sem `Compose`.
 
-- [x] **T5.3** Presenter: motions, base animation, death after the hit. (FR-4, FR-9, FR-10)
-  *Done when:* `WorldPresenter_PlaysMotionThenBase` and `_DeathAfterHurt` pass, `WorldPresenter_ReadsOnly` and the zero-allocation test too.
+- [x] **T5.3** Presenter: movimentos, animação base, morte após o acerto. (FR-4, FR-9, FR-10)
+  *Done when:* `WorldPresenter_PlaysMotionThenBase` e `_DeathAfterHurt` passam, `WorldPresenter_ReadsOnly` e o teste de zero alocação também.
 
-- [x] **T5.4** `CatalogWeaponTypes` and the wiring in `WorldBootstrap` (order of plan §2, §5). (FR-4, FR-14)
-  *Done when:* a view id, an item id and an unknown value give their types (test); on the local server attacks and hurts of monsters and players are seen (clip).
+- [x] **T5.4** `CatalogWeaponTypes` e a ligação em `WorldBootstrap` (ordem do plano §2, §5). (FR-4, FR-14)
+  *Done when:* um id de view, um id de item e um valor desconhecido dão seus tipos (teste); no servidor local ataques e danos recebidos de monstros e jogadores são vistos (clipe).
 
-## Phase 6: Drawing
+## Fase 6: Desenho
 
-- [x] **T6.1** `Uninarok/Overlay` shader and `QuadMesh`. (FR-6, FR-7, FR-12)
-  *Done when:* a test mesh of 512 quads is written each frame at 0 B and shows its texture and colours (screenshot).
+- [x] **T6.1** Shader `Uninarok/Overlay` e `QuadMesh`. (FR-6, FR-7, FR-12)
+  *Done when:* uma malha de teste de 512 quads é escrita a cada quadro com 0 B e mostra sua textura e cores (captura de tela).
 
-- [x] **T6.2** Tests, then implementation: `NumberMotion` and the numbers of `CombatOverlay`. (FR-6)
-  *Done when:* `NumberMotion_Table` passes; each kind is seen on the local server or from test packets (screenshots).
+- [x] **T6.2** Testes, depois implementação: `NumberMotion` e os números de `CombatOverlay`. (FR-6)
+  *Done when:* `NumberMotion_Table` passa; cada tipo é visto no servidor local ou a partir de pacotes de teste (capturas de tela).
 
-- [x] **T6.3** HP and SP bars of `CombatOverlay`. (FR-7)
-  *Done when:* `_BarsFollowAtFourTurns` and `_BarHiddenAtFullAndWhenDead` pass; a hit poring shows its bar, an MVP none, the own bars shrink and refill (screenshots).
+- [x] **T6.3** Barras de HP e SP de `CombatOverlay`. (FR-7)
+  *Done when:* `_BarsFollowAtFourTurns` e `_BarHiddenAtFullAndWhenDead` passam; um poring atingido mostra sua barra, um MVP nenhuma, as barras próprias encolhem e reabastecem (capturas de tela).
 
-- [x] **T6.4** Convert `sprite/npc/skel_archer_arrow`; `ProjectileView`. (FR-14)
-  *Done when:* an archer's and an archer skeleton's arrow fly to their targets on the local server, turned along their flight at four camera turns (screenshots).
+- [x] **T6.4** Converter `sprite/npc/skel_archer_arrow`; `ProjectileView`. (FR-14)
+  *Done when:* a flecha de um arqueiro e a de um archer skeleton voam até seus alvos no servidor local, giradas ao longo do voo em quatro giros de câmera (capturas de tela).
 
 - [x] **T6.5** `CombatOverlay_ZeroAllocation_100Numbers300Units`. (FR-12)
-  *Done when:* it passes.
+  *Done when:* passa.
 
-## Phase 7: Input and restart
+## Fase 7: Entrada e restart
 
-- [x] **T7.1** Tests, then implementation: `UnitPicker`. (FR-2, FR-10)
-  *Done when:* `UnitPicker_NearestUnit_PlayerHidesMonster` passes, with the own character, dead units and items; 300 units allocate nothing.
+- [x] **T7.1** Testes, depois implementação: `UnitPicker`. (FR-2, FR-10)
+  *Done when:* `UnitPicker_NearestUnit_PlayerHidesMonster` passa, com o personagem próprio, unidades mortas e itens; 300 unidades não alocam nada.
 
-- [x] **T7.2** `OwnInput` and the attack cursor (plan §4.10). (FR-2, FR-8, FR-10)
-  *Done when:* input tests pass for click, ctrl, hold, shift, player, NPC, item, ground while attacking, and dead; SPEC-0010's input tests too; the attack cursor shows over a monster (frames checked as pictures).
+- [x] **T7.2** `OwnInput` e o cursor de ataque (plano §4.10). (FR-2, FR-8, FR-10)
+  *Done when:* os testes de entrada passam para clique, ctrl, hold, shift, jogador, NPC, item, chão durante o ataque, e morto; os testes de entrada da SPEC-0010 também; o cursor de ataque aparece sobre um monstro (quadros verificados como imagens).
 
 - [x] **T7.3** `/noctrl`. (FR-2)
-  *Done when:* a test shows that it toggles a plain click to continuous and back, and says so.
+  *Done when:* um teste mostra que ele alterna um clique simples para contínuo e de volta, e o diz.
 
-- [x] **T7.4** Tests, then implementation: `RestartPrompt`. (FR-8)
-  *Done when:* the `RestartPrompt_*` tests pass.
+- [x] **T7.4** Testes, depois implementação: `RestartPrompt`. (FR-8)
+  *Done when:* os testes `RestartPrompt_*` passam.
 
-- [x] **T7.5** `RestartPromptView` in UI Toolkit. (FR-8)
-  First check UI Toolkit input with a button in an empty panel in Bootstrap (plan §9).
-  *Done when:* `RestartPromptView_TwoButtons` passes; mouse and Esc work in game; labels from T0.4, or marked as provisional until it is done.
+- [x] **T7.5** `RestartPromptView` em UI Toolkit. (FR-8)
+  Primeiro verifique a entrada do UI Toolkit com um botão num painel vazio no Bootstrap (plano §9).
+  *Done when:* `RestartPromptView_TwoButtons` passa; mouse e Esc funcionam no jogo; rótulos do T0.4, ou marcados como provisórios até ele estar feito.
 
-- [x] **T7.6** Own death end to end. (FR-8)
-  *Done when:* on the local server: death to monsters, prompt, clicks and turns send nothing (trace), close and Esc, return to the save point alive with input, `@raise` stands the character up in place and closes the prompt (evidence).
+- [x] **T7.6** Morte própria de ponta a ponta. (FR-8)
+  *Done when:* no servidor local: morte para monstros, prompt, cliques e giros não enviam nada (trace), fechar e Esc, voltar ao save point vivo com entrada, `@raise` põe o personagem de pé no lugar e fecha o prompt (evidência).
 
-## Phase 8: Dev tools
+## Fase 8: Ferramentas de desenvolvimento
 
-- [x] **T8.1** `CombatDebugView` (plan §4.12). (FR-11)
-  *Done when:* `CombatDebugView_ListsBlowsAsReceived` passes; during a fight its numbers equal the packet trace (screenshot and trace).
+- [x] **T8.1** `CombatDebugView` (plano §4.12). (FR-11)
+  *Done when:* `CombatDebugView_ListsBlowsAsReceived` passa; durante uma luta seus números são iguais ao trace de pacotes (captura de tela e trace).
 
-- [x] **T8.2** Release check. (FR-8, FR-11)
-  *Done when:* the non-development player scripts contain no `Uninarok.World.Dev` type and contain `RestartPromptView` (reflection, command and result in the report).
+- [x] **T8.2** Verificação de release. (FR-8, FR-11)
+  *Done when:* os scripts do player sem development não contêm nenhum tipo `Uninarok.World.Dev` e contêm `RestartPromptView` (reflexão, comando e resultado no relatório).
 
-## Phase 9: Verify and close
+## Fase 9: Verificar e fechar
 
-- [x] **T9.1** Live checks with one client. (FR-2, FR-3, FR-10)
-  *Done when:* recorded in `evidence/`: a poring at 8 cells attacked 10 times, at most one try with a too-far reply; a walking monster followed and killed; a bow stops at 9 cells; a town NPC and the own character never attacked; a potion at 6 cells picked up.
+- [x] **T9.1** Verificações ao vivo com um cliente. (FR-2, FR-3, FR-10)
+  *Done when:* registrado em `evidence/`: um poring a 8 células atacado 10 vezes, no máximo uma tentativa com resposta de longe demais; um monstro andando seguido e morto; um arco para a 9 células; um NPC da cidade e o personagem próprio nunca atacados; uma poção a 6 células coletada.
 
-- [x] **T9.2** ~~Live checks with a second client.~~ **Removed by the owner, 2026-11-23**: the owner runs both clients and checks by hand.
+- [x] **T9.2** ~~Verificações ao vivo com um segundo cliente.~~ **Removida pelo dono, 2026-11-23**: o dono roda ambos os clientes e verifica à mão.
 
-- [x] **T9.3** Correct the leads with T0.3's and T0.4's results. (FR-2, FR-4 to FR-10, FR-14)
-  *Done when:* no row of `combat-reference.md` is a bare lead; settings, tables and tests follow it; each rule changed has a Decisions note.
+- [x] **T9.3** Corrigir as pistas com os resultados do T0.3 e T0.4. (FR-2, FR-4 a FR-10, FR-14)
+  *Done when:* nenhuma linha de `combat-reference.md` é uma pista pura; settings, tabelas e testes a seguem; cada regra alterada tem uma nota em Decisions.
 
-- [x] **T9.4** ~~Side by side with the original client.~~ **Dropped by the owner, 2026-11-23** (plan D37): the original client connects to the original server; adapting one for Hercules is too much work. FR-6, FR-7, FR-14 and FR-16 are checked against the T0.3 measurements (T9.3).
+- [x] **T9.4** ~~Lado a lado com o cliente original.~~ **Descartada pelo dono, 2026-11-23** (plano D37): o cliente original se conecta ao servidor original; adaptar um para o Hercules dá trabalho demais. FR-6, FR-7, FR-14 e FR-16 são verificados contra as medições do T0.3 (T9.3).
 
-- [x] **T9.5** Cost (plan §6.1). (FR-12)
-  300 units, 100 fighting, 100 numbers on screen.
-  *Done when:* a profiler capture in `evidence/` shows 0 B GC per frame from the combat update; its frame time is recorded (guide 0.5 ms).
+- [x] **T9.5** Custo (plano §6.1). (FR-12)
+  300 unidades, 100 lutando, 100 números na tela.
+  *Done when:* uma captura do profiler em `evidence/` mostra 0 B de GC por quadro da atualização de combate; seu tempo de quadro é registrado (guia 0,5 ms).
 
-- [x] **T9.7** [core] Multi-hit colours (D28; spec FR-5, FR-6 revision 2026-11-23). Tests first, one commit: `CombatTimeline_MultiHit_TotalOnlyOverNonPlayer` (a multi-hit over a monster has the parts and a `Total`; over a player the parts and no `Total`) and `CombatOverlay` colour choice (parts white over a monster, red over a player; `Total` in `CombatSettings.NumberTotal`, (0.9, 0.9, 0.15)). `CombatSettings.NumberTotal` and its asset value; `combat-reference.md` row already written. Done after phase 10; it does not wait for T9.6's run. (FR-5, FR-6)
-  *Done when:* the new tests pass, the existing `CombatTimeline_*` and overlay tests pass (a test that expected a total over a player is changed with a note); a screenshot of a multi-hit over a monster (white parts, yellow-green total) and over the own character (red parts, no total) is in `evidence/`.
+- [x] **T9.7** [core] Cores de multi-hit (D28; spec FR-5, FR-6 revisão 2026-11-23). Testes primeiro, um commit: `CombatTimeline_MultiHit_TotalOnlyOverNonPlayer` (um multi-hit sobre um monstro tem as partes e um `Total`; sobre um jogador as partes e nenhum `Total`) e a escolha de cor de `CombatOverlay` (partes brancas sobre um monstro, vermelhas sobre um jogador; `Total` em `CombatSettings.NumberTotal`, (0,9, 0,9, 0,15)). `CombatSettings.NumberTotal` e seu valor no asset; a linha de `combat-reference.md` já está escrita. Feita após a fase 10; não espera pela execução do T9.6. (FR-5, FR-6)
+  *Done when:* os novos testes passam, os testes `CombatTimeline_*` e de overlay existentes passam (um teste que esperava um total sobre um jogador é alterado com uma nota); uma captura de tela de um multi-hit sobre um monstro (partes brancas, total amarelo-esverdeado) e sobre o personagem próprio (partes vermelhas, sem total) está em `evidence/`.
 
-- [x] **T9.6** Spec §5 run and close the spec. (all)
-  Bootstrap to prt_fild08, 20 monsters with continuous attack, their loot, death, save point.
-  *Done when:* no more than one too-far reply per target; own HP, SP and EXP equal `@stats` and `@exp`; every monster's last bar equals its HP; no unit is left behind; spec, plan and tasks are set to `Implemented`; leftovers are in `BACKLOG.md`.
+- [x] **T9.6** Execução do §5 da spec e fechar a spec. (todos)
+  Bootstrap até prt_fild08, 20 monstros com ataque contínuo, seu loot, morte, save point.
+  *Done when:* no máximo uma resposta de longe demais por alvo; HP, SP e EXP próprios iguais a `@stats` e `@exp`; a última barra de todo monstro é igual ao seu HP; nenhuma unidade é deixada para trás; spec, plano e tasks são definidos como `Implemented`; as sobras estão em `BACKLOG.md`.
 
-## Phase 10: Revision 2026-11-23 (FR-15): job families and both hands
+## Fase 10: Revisão 2026-11-23 (FR-15): famílias de jobs e ambas as mãos
 
-Rework and new work for plan §4.6, §4.7, §6.1, §7 and §8 (D18, D20 to D27). Do **before T9.6**: the spec does not close without this phase (owner, 2026-11-23: run it now, before T9.1 to T9.5). Checked tasks keep their commits; each rework is a new task that names the task it redoes. Test-first: a tests task is committed with `[Ignore("pending Tn.m")]`, and the implementation task removes it. T10.3 and T10.4 are one commit each, because a changed signature must compile with its callers and its tests.
+Retrabalho e trabalho novo para o plano §4.6, §4.7, §6.1, §7 e §8 (D18, D20 a D27). Faça **antes do T9.6**: a spec não fecha sem esta fase (dono, 2026-11-23: execute agora, antes de T9.1 a T9.5). Tasks marcadas mantêm seus commits; cada retrabalho é uma nova task que nomeia a task que refaz. Test-first: uma task de testes é commitada com `[Ignore("pending Tn.m")]`, e a task de implementação o remove. T10.3 e T10.4 são um commit cada, porque uma assinatura alterada deve compilar com seus chamadores e seus testes.
 
-- [x] **T10.1** [core] Tests for `JobFamilies` in `EditMode/Units`: `JobFamilies_RowJobOf_Table`, `JobFamilies_RowSexOf_SoulReaperMale`, and `JobFamilies_IsAssassinFamily_EveryIdAndNotRogue` extended with the assassin ids above 4242 (plan §6.1, §4.7 family table). Committed with `[Ignore("pending T10.2")]`. (FR-15)
-  *Done when:* the three tests exist and compile and are ignored; the rest of the `Units` suite passes unchanged.
+- [x] **T10.1** [core] Testes para `JobFamilies` em `EditMode/Units`: `JobFamilies_RowJobOf_Table`, `JobFamilies_RowSexOf_SoulReaperMale`, e `JobFamilies_IsAssassinFamily_EveryIdAndNotRogue` estendido com os ids assassin acima de 4242 (plano §6.1, tabela de famílias do §4.7). Commitados com `[Ignore("pending T10.2")]`. (FR-15)
+  *Done when:* os três testes existem e compilam e estão ignorados; o resto da suíte `Units` passa inalterado.
 
-- [x] **T10.2** [critical] `JobFamilies`: the sorted `(job, rowJob, flag)` table as a `ReadOnlySpan<byte>` (no static field), `RowJobOf`, `RowSexOf` (flag bit 0, D24), `IsAssassinFamily` = `RowJobOf(job) == 12`. Ids above 4242 copied from roBrowserLegacy (`DB/Jobs/JobConst.js`, `WeaponAction.js`), each with its constant name in a comment; the mounted Crusader choices of D25 recorded per id. Removes the ignore of T10.1. Reference: `combat-reference.md`, "Attack animation": the family table (plan §4.7), the ids above 4242 marked "copied from roBrowserLegacy, not run" (D27), the Soul Reaper male row (D24), the Taekwon `Attack2` rule (D22). (FR-15, FR-4)
-  *Done when:* the three `JobFamilies_*` tests pass; the `WeaponHands` and `IsAssassinFamily` tests of SPEC-0009 pass unchanged; `combat-reference.md` has the family table; Logs/Editor.log has no new warning (UAL0010 checked).
+- [x] **T10.2** [critical] `JobFamilies`: a tabela ordenada `(job, rowJob, flag)` como um `ReadOnlySpan<byte>` (sem campo estático), `RowJobOf`, `RowSexOf` (bit 0 da flag, D24), `IsAssassinFamily` = `RowJobOf(job) == 12`. Ids acima de 4242 copiados do roBrowserLegacy (`DB/Jobs/JobConst.js`, `WeaponAction.js`), cada um com seu nome de constante num comentário; as escolhas de Crusader montado da D25 registradas por id. Remove o ignore do T10.1. Referência: `combat-reference.md`, "Attack animation": a tabela de famílias (plano §4.7), os ids acima de 4242 marcados "copied from roBrowserLegacy, not run" (D27), a linha masculina de Soul Reaper (D24), a regra `Attack2` de Taekwon (D22). (FR-15, FR-4)
+  *Done when:* os três testes `JobFamilies_*` passam; os testes `WeaponHands` e `IsAssassinFamily` da SPEC-0009 passam inalterados; `combat-reference.md` tem a tabela de famílias; Logs/Editor.log não tem novo warning (UAL0010 verificado).
 
-- [x] **T10.3** [critical] Rework of **T4.7** (`AttackMotions`): `NumberOf(rowJob, sex, weaponType)` without `secondHand` (D21); rows 25 to 30 found by the combined type; job 4046 with any weapon → `Attack2` (D22); no row for Gangsi, Death Knight, Dark Collector, Wedding, Xmas, Summer (D26); Druid rows from roBrowserLegacy; `HitFrameOf` takes the same arguments. `AttackMotionsTests` rewritten to plan §6.1's FR-15 list: `AttackMotions_Rows` (changed), `_JobFamilies_EveryWeaponType`, `_TaekwonFamily_Attack2EveryWeapon`, `_SoulReaper_MaleWizardRowEitherSex`, `_NoRowJobs_Attack1`, `_Hands_EachCase`, `_ShieldNeverChangesMotion`. The one call in `CombatTimeline` drops `secondHand` so the project compiles. Reference: the attack-number rows in `combat-reference.md`. One commit (signature and its tests). (FR-4, FR-15)
-  *Done when:* the `AttackMotions_*` tests pass (`_Hands_EachCase` through `WeaponHands.Combine` with synthetic hands); `_ShieldNeverChangesMotion` passes for every row job × weapon type 0 to 30; the `CombatTimeline` tests of T4.3 and T4.8 still pass; the rows in `combat-reference.md` equal the test's table.
+- [x] **T10.3** [critical] Retrabalho do **T4.7** (`AttackMotions`): `NumberOf(rowJob, sex, weaponType)` sem `secondHand` (D21); linhas 25 a 30 encontradas pelo tipo combinado; job 4046 com qualquer arma → `Attack2` (D22); sem linha para Gangsi, Death Knight, Dark Collector, Wedding, Xmas, Summer (D26); linhas de Druid do roBrowserLegacy; `HitFrameOf` recebe os mesmos argumentos. `AttackMotionsTests` reescrito para a lista do FR-15 do plano §6.1: `AttackMotions_Rows` (alterado), `_JobFamilies_EveryWeaponType`, `_TaekwonFamily_Attack2EveryWeapon`, `_SoulReaper_MaleWizardRowEitherSex`, `_NoRowJobs_Attack1`, `_Hands_EachCase`, `_ShieldNeverChangesMotion`. A única chamada em `CombatTimeline` abandona `secondHand` para o projeto compilar. Referência: as linhas de número de ataque em `combat-reference.md`. Um commit (assinatura e seus testes). (FR-4, FR-15)
+  *Done when:* os testes `AttackMotions_*` passam (`_Hands_EachCase` por `WeaponHands.Combine` com mãos sintéticas); `_ShieldNeverChangesMotion` passa para todo job de linha × tipo de arma 0 a 30; os testes `CombatTimeline` do T4.3 e T4.8 ainda passam; as linhas em `combat-reference.md` são iguais à tabela do teste.
 
-- [x] **T10.4** [critical] Rework of **T5.4** (interfaces and `CatalogWeaponTypes`): `IWeaponTypes.TypeOf(job, right, left)` (plan §4.7); `IJobBases` replaced by `IJobRows` (`RowJobOf`, `RowSexOf`). `CatalogWeaponTypes` implements both: `TypeOf(job, right, left)` = `HandsOf(job, right, left).WeaponType` with unknown values traced once; `RowJobOf` and `RowSexOf` from `JobFamilies`; `BaseJobOf` and its two asserts in `CatalogWeaponTypesTests` removed. The test fakes migrated (`ProjectileRulesTests.SameTypes`, `WorldPresenterPlayTests.BowWeapons`, and any other fake of either interface). `CombatTimeline.Weapons` and `Jobs` typed to the new interfaces, and `Add` asks `TypeOf(job, right, left)`; the rest of the timeline follows in T10.6. Tests in `CatalogWeaponTypesTests`: `CatalogWeaponTypes_TypeOf_BothHands_IsHandsOf`, `_LeftShieldViewId_IsShield`, `_RowJobOf_IsJobFamilies` (`NeedsData`). `combat-reference.md`: "the caller maps them" sentence replaced by a pointer to the hands table (plan §4.7) and `composition-reference.md` "Hands". One commit (interface, implementation, fakes). (FR-15, FR-4)
-  *Done when:* the project compiles; the `CatalogWeaponTypes_*` tests pass (or are reported as not run if their data is absent, which blocks the task); the `ProjectileRules` and `WorldPresenter` tests pass; `BaseJobOf` and `IJobBases` are gone from `Assets` (grep); `git status` shows no asset changed (no rebuild, plan §7).
+- [x] **T10.4** [critical] Retrabalho do **T5.4** (interfaces e `CatalogWeaponTypes`): `IWeaponTypes.TypeOf(job, right, left)` (plano §4.7); `IJobBases` substituída por `IJobRows` (`RowJobOf`, `RowSexOf`). `CatalogWeaponTypes` implementa ambas: `TypeOf(job, right, left)` = `HandsOf(job, right, left).WeaponType` com valores desconhecidos registrados uma vez; `RowJobOf` e `RowSexOf` de `JobFamilies`; `BaseJobOf` e seus dois asserts em `CatalogWeaponTypesTests` removidos. Os fakes de teste migrados (`ProjectileRulesTests.SameTypes`, `WorldPresenterPlayTests.BowWeapons`, e qualquer outro fake de qualquer interface). `CombatTimeline.Weapons` e `Jobs` tipados para as novas interfaces, e `Add` pergunta `TypeOf(job, right, left)`; o resto da timeline segue no T10.6. Testes em `CatalogWeaponTypesTests`: `CatalogWeaponTypes_TypeOf_BothHands_IsHandsOf`, `_LeftShieldViewId_IsShield`, `_RowJobOf_IsJobFamilies` (`NeedsData`). `combat-reference.md`: a frase "the caller maps them" substituída por um ponteiro para a tabela de mãos (plano §4.7) e `composition-reference.md` "Hands". Um commit (interface, implementação, fakes). (FR-15, FR-4)
+  *Done when:* o projeto compila; os testes `CatalogWeaponTypes_*` passam (ou são relatados como não executados se seus dados estão ausentes, o que bloqueia a task); os testes `ProjectileRules` e `WorldPresenter` passam; `BaseJobOf` e `IJobBases` sumiram de `Assets` (grep); `git status` não mostra nenhum asset alterado (sem rebuild, plano §7).
 
-- [x] **T10.5** [core] Tests, then implementation (part 1): `CombatTimeline_AttackNumber_BothHandsAndRowJob` with fake `IWeaponTypes` and `IJobRows`: the server's job, `Look.Weapon` and `Look.Shield` reach `TypeOf`; the row job and row sex reach `NumberOf`; the same type reaches `ProjectileRules`. Committed with `[Ignore("pending T10.6")]`. (FR-15, FR-4)
-  *Done when:* the test exists, compiles and is ignored; the rest of the `Combat` suite passes unchanged.
+- [x] **T10.5** [core] Testes, depois implementação (parte 1): `CombatTimeline_AttackNumber_BothHandsAndRowJob` com `IWeaponTypes` e `IJobRows` falsos: o job do servidor, `Look.Weapon` e `Look.Shield` chegam a `TypeOf`; o job de linha e o sexo de linha chegam a `NumberOf`; o mesmo tipo chega a `ProjectileRules`. Commitado com `[Ignore("pending T10.6")]`. (FR-15, FR-4)
+  *Done when:* o teste existe, compila e está ignorado; o resto da suíte `Combat` passa inalterado.
 
-- [x] **T10.6** [critical] Rework of **T4.3** and **T4.8** (`CombatTimeline` both hands): `Add` computes the both-hands type once per blow and passes it to `AttackNumber` (`NumberOf(Jobs?.RowJobOf(job) ?? job, Jobs?.RowSexOf(job, sex) ?? sex, type)`), `HitFrameOf` and `ProjectileRules.Of`; `AddProjectile` takes the same type, not the right hand alone (D23). Removes the ignore of T10.5. (FR-4, FR-14, FR-15)
-  *Done when:* `CombatTimeline_AttackNumber_BothHandsAndRowJob` passes; the `ProjectileRules_*` and `CombatTimeline_*` tests of T4.3 and T4.8 pass; `Combat_ZeroAllocation_100Fighting` (T4.9) still passes at 0 B over 600 frames.
+- [x] **T10.6** [critical] Retrabalho do **T4.3** e **T4.8** (`CombatTimeline` ambas as mãos): `Add` calcula o tipo de ambas as mãos uma vez por golpe e o passa a `AttackNumber` (`NumberOf(Jobs?.RowJobOf(job) ?? job, Jobs?.RowSexOf(job, sex) ?? sex, type)`), `HitFrameOf` e `ProjectileRules.Of`; `AddProjectile` recebe o mesmo tipo, não a mão direita sozinha (D23). Remove o ignore do T10.5. (FR-4, FR-14, FR-15)
+  *Done when:* `CombatTimeline_AttackNumber_BothHandsAndRowJob` passa; os testes `ProjectileRules_*` e `CombatTimeline_*` do T4.3 e T4.8 passam; `Combat_ZeroAllocation_100Fighting` (T4.9) ainda passa com 0 B ao longo de 600 quadros.
 
-- [x] **T10.7** [core] Dual-wield replay: `WorldSession_CombatReplay_DualWield` replays `fixtures/combat-dual.bin` into a session with the timeline and the real `CatalogWeaponTypes` (`NeedsData`). The assassin's own attack motions are `Attack2` while only the left hand holds a knife, `Attack3` once both hands hold knives, and those blows carry `LeftDamage`. (FR-5, FR-15)
-  *Done when:* the test passes on the committed fixture, and its motion sequence is written in the test with the blow numbers it is read from (the capture's server lines are listed in `fixtures/README.md`).
+- [x] **T10.7** [core] Replay de dual-wield: `WorldSession_CombatReplay_DualWield` reproduz `fixtures/combat-dual.bin` numa sessão com a timeline e o `CatalogWeaponTypes` real (`NeedsData`). Os movimentos de ataque próprios do assassino são `Attack2` enquanto apenas a mão esquerda segura uma faca, `Attack3` quando ambas as mãos seguram facas, e esses golpes carregam `LeftDamage`. (FR-5, FR-15)
+  *Done when:* o teste passa na fixture commitada, e sua sequência de movimentos está escrita no teste com os números de golpe de que é lida (as linhas do servidor da captura estão listadas em `fixtures/README.md`).
 
-- [x] **T10.8** [quick] Rework of **T5.4** (wiring): `WorldBootstrap.UseAssets` sets `timeline.Weapons` and `timeline.Jobs` from one `CatalogWeaponTypes` instance (plan §7). Only the assignments change; no other line of the bootstrap is touched. (FR-15)
-  *Done when:* `WorldBootstrap.cs` assigns both members from the same instance (grep shows both lines); the project compiles; Logs/Editor.log has no new warning after a refresh.
+- [x] **T10.8** [quick] Retrabalho do **T5.4** (ligação): `WorldBootstrap.UseAssets` define `timeline.Weapons` e `timeline.Jobs` a partir de uma instância de `CatalogWeaponTypes` (plano §7). Apenas as atribuições mudam; nenhuma outra linha do bootstrap é tocada. (FR-15)
+  *Done when:* `WorldBootstrap.cs` atribui ambos os membros da mesma instância (o grep mostra ambas as linhas); o projeto compila; Logs/Editor.log não tem novo warning após um refresh.
 
-## Phase 11: Revision 2026-11-23 (FR-16): the target mark
+## Fase 11: Revisão 2026-11-23 (FR-16): a marca de alvo
 
-New work for plan §4.5, §4.8, §6.1 and D29. Independent of phase 10 and of T9.1 to T9.6; do it **before T9.6**, because the spec does not close without it. Test-first as in phase 10.
+Trabalho novo para o plano §4.5, §4.8, §6.1 e D29. Independente da fase 10 e de T9.1 a T9.6; faça **antes do T9.6**, porque a spec não fecha sem ele. Test-first como na fase 10.
 
-- [x] **T11.1** [core] Tests, then implementation: `OwnCombat.MarkedTarget(now)` (plan §4.5). `OwnCombat_Mark_ContinuousStaysSingleExpires`, `_ClearedByGroundClickSitDeathTargetGone`, `_OnlyAttackableMonster`; `CombatSettings.TargetMarkSingleMs` (first value 0 after the single blow's hit moment, from `evidence/T0.3/README.md`; a row of `combat-reference.md`). One commit: tests, state and setting. (FR-16)
-  *Done when:* the three tests pass, the `OwnCombat_*` tests of T3.3 to T3.5 pass unchanged, and `combat-reference.md` has the row.
+- [x] **T11.1** [core] Testes, depois implementação: `OwnCombat.MarkedTarget(now)` (plano §4.5). `OwnCombat_Mark_ContinuousStaysSingleExpires`, `_ClearedByGroundClickSitDeathTargetGone`, `_OnlyAttackableMonster`; `CombatSettings.TargetMarkSingleMs` (primeiro valor 0 após o momento do acerto do golpe único, de `evidence/T0.3/README.md`; uma linha de `combat-reference.md`). Um commit: testes, estado e setting. (FR-16)
+  *Done when:* os três testes passam, os testes `OwnCombat_*` do T3.3 a T3.5 passam inalterados, e `combat-reference.md` tem a linha.
 
-- [x] **T11.2** [core] The mark in `CombatOverlay` (plan §4.8, D29). First find the picture: `evidence/T0.3/README.md` describes it (a white faceted diamond pointing down, about 22 × 15 px, about 66 px above the standing sprite top, no float of its own) with the frames; search the extracted client data (sprites of effects, cursors, the UI) for that picture; record the values in `combat-reference.md` with their source. Then draw it with `CombatSettings` fields (`TargetMark` sprite, `TargetMarkHeight`, `TargetMarkBobPixels`, `TargetMarkBobMs`; `TargetMarkSingleMs` corrected from the footage); tests `CombatOverlay_TargetMark_AboveHeadAtFourTurns`, `_OnlyOneMark`, `_HiddenWhenDead` and a mark inside `CombatOverlay_ZeroAllocation_100Numbers300Units`. If the sprite cannot be identified from the footage and the data, stop and ask the owner. (FR-16, FR-12)
-  *Done when:* the PlayMode tests pass, the zero-allocation test still passes, and screenshots of a continuous attack (mark stays until the kill) and of a single attack (mark goes away after its time) are in `evidence/`, beside the original client's frames.
+- [x] **T11.2** [core] A marca em `CombatOverlay` (plano §4.8, D29). Primeiro encontre a imagem: `evidence/T0.3/README.md` a descreve (um diamante branco facetado apontando para baixo, cerca de 22 × 15 px, cerca de 66 px acima do topo do sprite em pé, sem flutuação própria) com os quadros; procure nos dados do cliente extraídos (sprites de efeitos, cursores, a UI) por essa imagem; registre os valores em `combat-reference.md` com sua fonte. Depois desenhe-a com campos de `CombatSettings` (sprite `TargetMark`, `TargetMarkHeight`, `TargetMarkBobPixels`, `TargetMarkBobMs`; `TargetMarkSingleMs` corrigido a partir da filmagem); testes `CombatOverlay_TargetMark_AboveHeadAtFourTurns`, `_OnlyOneMark`, `_HiddenWhenDead` e uma marca dentro de `CombatOverlay_ZeroAllocation_100Numbers300Units`. Se o sprite não puder ser identificado pela filmagem e pelos dados, pare e pergunte ao dono. (FR-16, FR-12)
+  *Done when:* os testes de PlayMode passam, o teste de zero alocação ainda passa, e capturas de tela de um ataque contínuo (a marca permanece até a morte) e de um ataque único (a marca some após seu tempo) estão em `evidence/`, ao lado dos quadros do cliente original.
 
-## Phase 12: Bug: hold to attack (owner, 2026-11-24)
+## Fase 12: Bug: segurar para atacar (dono, 2026-11-24)
 
-Owner's report: pressing and holding the left button on a monster does not attack without end (ctrl click, plain click and `/noctrl` work). Cause: in range the single blow comes back before `HoldAttackMs` and the single attack goes `Idle`, so the hold's `TargetId` check fails (plan D38). Test-first.
+Relato do dono: pressionar e manter o botão esquerdo sobre um monstro não ataca sem parar (ctrl clique, clique simples e `/noctrl` funcionam). Causa: no alcance o golpe único volta antes de `HoldAttackMs` e o ataque único vai para `Idle`, então a verificação de `TargetId` do hold falha (plano D38). Test-first.
 
-- [x] **T12.1** [critical] Tests, then fix (plan §4.5, §4.10, D38): `OwnInput_Hold_InRange_BlowBeforeHoldAttackMs_StillContinuous` (seen failing first), `OwnInput_Hold_Approaching_BecomesContinuous`, `OwnInput_Hold_SitDuringHold_DoesNotAttackAgain`, `OwnCombat_SingleDoneTarget_UntilAnotherAction`; `OwnCombat.SingleDoneTarget`; the hold in `OwnInput` reads it beside `TargetId`. (FR-2)
-  *Done when:* the four tests pass, the `OwnInput_*`, `OwnCombat_*`, `WorldSession*` and `CombatAllocationTests` tests pass unchanged; Logs/Editor.log has no new warning.
+- [x] **T12.1** [critical] Testes, depois correção (plano §4.5, §4.10, D38): `OwnInput_Hold_InRange_BlowBeforeHoldAttackMs_StillContinuous` (visto falhando primeiro), `OwnInput_Hold_Approaching_BecomesContinuous`, `OwnInput_Hold_SitDuringHold_DoesNotAttackAgain`, `OwnCombat_SingleDoneTarget_UntilAnotherAction`; `OwnCombat.SingleDoneTarget`; o hold em `OwnInput` o lê ao lado de `TargetId`. (FR-2)
+  *Done when:* os quatro testes passam, os testes `OwnInput_*`, `OwnCombat_*`, `WorldSession*` e `CombatAllocationTests` passam inalterados; Logs/Editor.log não tem novo warning.

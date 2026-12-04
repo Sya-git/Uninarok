@@ -1,6 +1,6 @@
-# T8.2 Release check (FR-8, FR-11)
+# T8.2 Verificação de release (FR-8, FR-11)
 
-Method: `PlayerBuildInterface.CompilePlayerScripts` through the Unity MCP script-execute, target StandaloneWindows64 / group Standalone, `ScriptCompilationOptions.None` (non-development), into a temp folder outside the repo. The produced `Uninarok*.dll` were loaded with `Assembly.LoadFile` and their types listed by reflection (`GetTypes`). No project setting or build target was changed.
+Método: `PlayerBuildInterface.CompilePlayerScripts` pelo script-execute do Unity MCP, alvo StandaloneWindows64 / grupo Standalone, `ScriptCompilationOptions.None` (não development), para uma pasta temporária fora do repositório. Os `Uninarok*.dll` produzidos foram carregados com `Assembly.LoadFile` e seus tipos listados por reflexão (`GetTypes`). Nenhuma configuração de projeto nem build target foi alterada.
 
 ```csharp
 var s = new ScriptCompilationSettings { group = BuildTargetGroup.Standalone,
@@ -10,7 +10,7 @@ PlayerBuildInterface.CompilePlayerScripts(s, outDir);
 // starts with "Uninarok.World.Dev" or whose name is "RestartPromptView"
 ```
 
-## Result (release, `options = None`)
+## Resultado (release, `options = None`)
 
 ```
 Uninarok.CameraRig.dll types=6
@@ -26,11 +26,11 @@ Uninarok.World.UI.dll types=3
 Uninarok.World.View.dll types=31
 ```
 
-- `Uninarok.World.Dev.dll` is not produced at all: no type in namespace `Uninarok.World.Dev` (FR-11 holds).
-- `Uninarok.World.UI.RestartPromptView` is present (FR-8 holds).
+- `Uninarok.World.Dev.dll` não é produzido: nenhum tipo no namespace `Uninarok.World.Dev` (FR-11 vale).
+- `Uninarok.World.UI.RestartPromptView` está presente (FR-8 vale).
 
-## Positive control (same call with `ScriptCompilationOptions.DevelopmentBuild`)
+## Controle positivo (mesma chamada com `ScriptCompilationOptions.DevelopmentBuild`)
 
-`Uninarok.World.Dev.dll` is produced with 13 types (`CombatDebugView`, `DevCommandLine`, `DevInventory`, `DevMessages`, `WorldDebugView`, `WorldDevTools` and nested), so the check does detect Dev types when they are compiled in.
+`Uninarok.World.Dev.dll` é produzido com 13 tipos (`CombatDebugView`, `DevCommandLine`, `DevInventory`, `DevMessages`, `WorldDebugView`, `WorldDevTools` e aninhados), então a verificação detecta de fato os tipos Dev quando eles são compilados.
 
-Verdict: pass.
+Veredito: aprovado.

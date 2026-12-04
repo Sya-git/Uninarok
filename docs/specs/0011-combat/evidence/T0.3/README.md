@@ -1,27 +1,27 @@
-# T0.3 evidence: the target mark (FR-16, shot 17)
+# Evidência T0.3: a marca de alvo (FR-16, shot 17)
 
-Measured on `Ragnarok 2026-11-22 22-32-58.mp4` (acolyte, bare hands, poring), `22-39-21.mp4` and `22-41-02.mp4` (dancer, Roween), 1920 x 1080, about 59.5 fps (frame = `round(t * fps)`). Tool: OpenCV template match on the mark (a venv, not kept); `mark_track_22-32-58.json` holds `(frame, time, score, x, y)` for every second frame (score above 0.75 = mark seen).
+Medido em `Ragnarok 2026-11-22 22-32-58.mp4` (acólito, mãos nuas, poring), `22-39-21.mp4` e `22-41-02.mp4` (dançarina, Roween), 1920 x 1080, cerca de 59,5 fps (quadro = `round(t * fps)`). Ferramenta: template match do OpenCV na marca (um venv, não mantido); `mark_track_22-32-58.json` contém `(frame, time, score, x, y)` para cada segundo quadro (score acima de 0,75 = marca vista).
 
-## What the mark is
-A small **white faceted diamond pointing down** (a cut gem), about 22 x 15 px at 1080p, with a dark outline: `mark_sprite_26x18_x8.png` (the 26 x 18 cut, 8 times larger). It is a flat picture, always upright, not turned with the camera, over the attacked monster. It is not one of the green corner brackets (that is the ground-cell cursor).
+## O que é a marca
+Um pequeno **diamante branco facetado apontando para baixo** (uma gema lapidada), de cerca de 22 x 15 px em 1080p, com contorno escuro: `mark_sprite_26x18_x8.png` (o recorte de 26 x 18, 8 vezes maior). É uma imagem plana, sempre na vertical, não girada com a câmera, sobre o monstro atacado. Não é um dos colchetes verdes de canto (esse é o cursor da célula do chão).
 
-## When it shows and goes (22-32-58)
-| Run (s) | What happens | Reading |
+## Quando aparece e some (22-32-58)
+| Trecho (s) | O que acontece | Leitura |
 |---|---|---|
-| 17.55 to 18.24 | The pointer turns into the attack cursor over the poring at 17.55; the mark is there at 17.63 and stays through the blow whose number `26` shows at 17.85; gone at 18.24 | single attack: shown from the click, goes after the blow |
-| 20.29 to 21.13 | Click at 20.2 on a poring 4 cells away; the mark appears at 20.29 and **moves with the monster while the acolyte walks to it**; the number `26` shows at 21.25; the mark is already gone at 21.25 | shown during the approach too; gone at about the hit moment (0.1 s before) |
-| 35.40 to 35.91 | Click on a standing poring at 35.3; the number `26` shows at 35.95; the mark goes at 35.91 | gone at about the hit moment (0.04 s before) |
-| 3.90 to 7.00 | Several blows and misses with the mark staying through them (the owner held the attack) | continuous attack: stays until the attack stops |
-| 10.47 to 11.95, 37.05 to 39.5, 40.55 to 43.2, 44.0 to 46.4 | The mark follows monsters that walk | follows the monster |
+| 17,55 a 18,24 | O ponteiro vira o cursor de ataque sobre o poring em 17,55; a marca está lá em 17,63 e permanece durante o golpe cujo número `26` aparece em 17,85; some em 18,24 | ataque único: exibida desde o clique, some após o golpe |
+| 20,29 a 21,13 | Clique em 20,2 num poring a 4 células; a marca aparece em 20,29 e **se move com o monstro enquanto o acólito anda até ele**; o número `26` aparece em 21,25; a marca já sumiu em 21,25 | exibida também durante a aproximação; some por volta do momento do acerto (0,1 s antes) |
+| 35,40 a 35,91 | Clique num poring parado em 35,3; o número `26` aparece em 35,95; a marca some em 35,91 | some por volta do momento do acerto (0,04 s antes) |
+| 3,90 a 7,00 | Vários golpes e erros com a marca permanecendo durante eles (o dono manteve o ataque) | ataque contínuo: permanece até o ataque parar |
+| 10,47 a 11,95, 37,05 a 39,5, 40,55 a 43,2, 44,0 a 46,4 | A marca segue monstros que andam | segue o monstro |
 
-Reading for a **single** attack: the mark goes at the hit moment of its own blow (the moment its number shows), between 0.12 s before and 0.4 s after (three samples: -0.04 s, -0.12 s, and about +0.4 s). First value `TargetMarkSingleMs` = 0 after the hit moment; to be refined with more single attacks.
+Leitura para um ataque **único**: a marca some no momento do acerto do seu próprio golpe (o momento em que seu número aparece), entre 0,12 s antes e 0,4 s depois (três amostras: -0,04 s, -0,12 s e cerca de +0,4 s). Primeiro valor `TargetMarkSingleMs` = 0 após o momento do acerto; a refinar com mais ataques únicos.
 
-## Where it floats
-- It follows the monster's position on screen frame by frame, and also floats on its own: over a standing poring its y is 514 px at 4.6 to 5.0 s, 527 to 529 at 5.45 to 5.86 s and 515 again at 6.66 s, a slow float of about 15 px with a period of about 2.1 s, the same as `cursors.act` action 3 (10 sprite px x 1.5; found in T11.2). *(An earlier reading, "no independent bobbing", came from the 0.3 s of 4.7 to 5.0 s, where the mark is at the top of its float.)*
-- Height: **about 66 px above the top of the standing sprite** at the default view: poring (top 580, mark centre 514) and Roween (about 65 to 70). The mark is not tied to the *current* frame's top: over a Roween that rears up the mark stays at the standing height (`mark_roween_22-39-21_and_22-41-02.jpg`, left picture). The sprites are small, so this reads as "a fixed height above the feet, depending on the monster": about 93 px above the poring's feet and about 125 px above Roween's.
-- Size does not change with the monster.
+## Onde flutua
+- Segue a posição do monstro na tela quadro a quadro, e também flutua por conta própria: sobre um poring parado seu y é 514 px em 4,6 a 5,0 s, 527 a 529 em 5,45 a 5,86 s e 515 de novo em 6,66 s, uma flutuação lenta de cerca de 15 px com período de cerca de 2,1 s, igual à ação 3 de `cursors.act` (10 px de sprite x 1,5; encontrada no T11.2). *(Uma leitura anterior, "sem oscilação independente", veio dos 0,3 s de 4,7 a 5,0 s, em que a marca está no topo da sua flutuação.)*
+- Altura: **cerca de 66 px acima do topo do sprite em pé** na visão padrão: poring (topo 580, centro da marca 514) e Roween (cerca de 65 a 70). A marca não está presa ao topo do quadro *atual*: sobre uma Roween que se empina a marca fica na altura em pé (`mark_roween_22-39-21_and_22-41-02.jpg`, imagem da esquerda). Os sprites são pequenos, então isso se lê como "uma altura fixa acima dos pés, dependendo do monstro": cerca de 93 px acima dos pés do poring e cerca de 125 px acima dos da Roween.
+- O tamanho não muda com o monstro.
 
-## Not settled
-- Whether the height depends on the monster's own sprite height or on a data field of the monster; two monsters only.
-- Whether the picture and its size change with camera zoom (the footage is at one zoom).
-- The single-attack time needs more samples; the video has three.
+## Não resolvido
+- Se a altura depende da altura do sprite do próprio monstro ou de um campo de dados do monstro; apenas dois monstros.
+- Se a imagem e o seu tamanho mudam com o zoom da câmera (a filmagem está em um só zoom).
+- O tempo do ataque único precisa de mais amostras; o vídeo tem três.

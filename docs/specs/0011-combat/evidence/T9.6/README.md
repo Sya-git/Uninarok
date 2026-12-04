@@ -1,62 +1,62 @@
-# T9.6 evidence: the spec §5 run
+# Evidência T9.6: a execução do §5 da spec
 
-2026-11-23, local Hercules (login, char, map), Play Mode from `Assets/Scenes/Bootstrap.unity` with the dev auto login (account `testeAdmin`, slot 1: DevHero, char 150005, Novice, base 99, job 3, 1012 HP, bare-handed, attack range 1), one client.
+2026-11-23, Hercules local (login, char, map), Play Mode a partir de `Assets/Scenes/Bootstrap.unity` com o auto login de desenvolvimento (conta `testeAdmin`, slot 1: DevHero, char 150005, Novice, base 99, job 3, 1012 HP, mãos nuas, alcance de ataque 1), um cliente.
 
-## How it was run
-`driver.cs` (in this folder; run through the Unity MCP `script-execute`, hooked on `EditorApplication.update`, not part of the product) drove the client through the calls the mouse makes:
-- a monster: `OwnCombat.Attack(id, continuous: true)` (what `OwnInput` calls on a ctrl-click or a held button); the nearest living monster each time;
-- an item: `OwnCombat.PickUp(id)` (what `OwnInput` calls on an item click), for each item that fell within 4 cells of the dead monster's cell;
-- the death prompt: a `NavigationSubmitEvent` sent to the `save-point` button of `RestartPromptView` (its `clicked` handler, `RestartPrompt.ReturnToSavePoint`);
-- server commands: `OwnCharacter.Command` (the dev command line's path, SPEC-0010 FR-13/FR-20).
-It wrote `run.log` (every own blow, too-far reply, pickup answer, EXP gain, server message, phase, and the unit counts) and `targets.tsv` (one row per target). `end-check.log` and `end-check-2.log` are the two status checks after the run (below). No product code was changed.
+## Como foi executado
+`driver.cs` (nesta pasta; executado pelo `script-execute` do Unity MCP, ligado a `EditorApplication.update`, não faz parte do produto) conduziu o cliente pelas chamadas que o mouse faz:
+- um monstro: `OwnCombat.Attack(id, continuous: true)` (o que `OwnInput` chama num ctrl-clique ou botão mantido); o monstro vivo mais próximo a cada vez;
+- um item: `OwnCombat.PickUp(id)` (o que `OwnInput` chama num clique de item), para cada item que caiu a até 4 células da célula do monstro morto;
+- o prompt de morte: um `NavigationSubmitEvent` enviado ao botão `save-point` de `RestartPromptView` (seu handler `clicked`, `RestartPrompt.ReturnToSavePoint`);
+- comandos do servidor: `OwnCharacter.Command` (o caminho da linha de comando de desenvolvimento, SPEC-0010 FR-13/FR-20).
+Escreveu `run.log` (cada golpe próprio, resposta de longe demais, resposta de pickup, ganho de EXP, mensagem do servidor, fase e contagens de unidades) e `targets.tsv` (uma linha por alvo). `end-check.log` e `end-check-2.log` são as duas verificações de status após a execução (abaixo). Nenhum código do produto foi alterado.
 
-Test data: DevHero's save point was set in SQL to `prontera` 156,191 before the run (it was `iz_int` 18,27, inside the `startpoint` OnTouch area); the editor's dev login user and the scene's slot were set for the run and put back afterwards (`testeAdmin2`, slot 0; the scene was not saved).
+Dados de teste: o save point do DevHero foi definido em SQL para `prontera` 156,191 antes da execução (era `iz_int` 18,27, dentro da área OnTouch de `startpoint`); o usuário de login de desenvolvimento do editor e o slot da cena foram definidos para a execução e devolvidos depois (`testeAdmin2`, slot 0; a cena não foi salva).
 
-## Steps
-1. In game on prt_fild08 at 112,179 (`IN GAME` line); start status HP 1012/1012, SP 110/110, base 99 exp 30, job 3 exp 2.
-2. 20 monsters killed with continuous attack (natural ones, and porings spawned with `@monster 1002 3` when none was within 14 cells): 20 of 20 killed, none abandoned, none re-clicked (`reclicks` 0: the continuous attack ran to the kill each time).
-3. 26 items fell next to them; 26 picked up, 0 failures (`PICKUP_ACK` result 0 each time; the items leave the model).
-4. `@monster 1039 1` (Baphomet): the character died 1.1 s later (`OWN DEAD`); the restart prompt was shown (`view.Shown` true, prompt open) 2 s later; the save-point button event returned the character to prontera 156,191, standing, prompt closed (`RESPAWNED`).
-5. `@stats`, `@exp`, `@killmonster2 prt_fild08` (clean-up of the Baphomet and the spawned porings), 6 unit counts 1 s apart.
+## Passos
+1. No jogo em prt_fild08 em 112,179 (linha `IN GAME`); status inicial HP 1012/1012, SP 110/110, base 99 exp 30, job 3 exp 2.
+2. 20 monstros mortos com ataque contínuo (naturais, e porings gerados com `@monster 1002 3` quando nenhum estava a até 14 células): 20 de 20 mortos, nenhum abandonado, nenhum reclicado (`reclicks` 0: o ataque contínuo foi até a morte todas as vezes).
+3. 26 itens caíram ao lado deles; 26 coletados, 0 falhas (`PICKUP_ACK` resultado 0 todas as vezes; os itens saem do modelo).
+4. `@monster 1039 1` (Baphomet): o personagem morreu 1,1 s depois (`OWN DEAD`); o prompt de restart foi exibido (`view.Shown` true, prompt aberto) 2 s depois; o evento do botão de save point devolveu o personagem a prontera 156,191, em pé, prompt fechado (`RESPAWNED`).
+5. `@stats`, `@exp`, `@killmonster2 prt_fild08` (limpeza do Baphomet e dos porings gerados), 6 contagens de unidades com 1 s de intervalo.
 
-## Criteria
+## Critérios
 
-### No attack refused for distance more than once per target: pass
-| Too-far replies | Targets |
+### Nenhum ataque recusado por distância mais de uma vez por alvo: aprovado
+| Respostas de longe demais | Alvos |
 |---|---|
 | 0 | 17 |
-| 1 | 3 (#6 lunatic, #10 and #16 porings; each answered by one more walk and request, then the kill) |
-| 2 or more | 0 |
+| 1 | 3 (#6 lunatic, #10 e #16 porings; cada um respondido por mais uma caminhada e requisição, depois a morte) |
+| 2 ou mais | 0 |
 
-### Every monster's last bar equals its HP: pass
-The bar is drawn from the model's `Hp`/`MaxHp` (`CombatOverlay.DrawBars`, alive and `0 < Hp < MaxHp`); `lastBar` is that value on the last frame the bar was drawn. Expected: the server's max HP (`db/re/mob_db.conf`) minus the damage of every own blow but the killing one (nobody else hit them).
+### A última barra de cada monstro é igual ao seu HP: aprovado
+A barra é desenhada a partir de `Hp`/`MaxHp` do modelo (`CombatOverlay.DrawBars`, vivo e `0 < Hp < MaxHp`); `lastBar` é esse valor no último quadro em que a barra foi desenhada. Esperado: o HP máximo do servidor (`db/re/mob_db.conf`) menos o dano de cada golpe próprio exceto o que mata (ninguém mais os atingiu).
 
-| Class | Max HP (mob_db / client) | Targets | Damage per blow | Last bar | Expected |
+| Classe | HP máx (mob_db / cliente) | Alvos | Dano por golpe | Última barra | Esperado |
 |---|---|---|---|---|---|
 | 1002 Poring | 60 / 60 | 13 | 50 | 10/60 | 60 − 50 = 10 |
 | 1007 Fabre | 72 / 72 | 4 | 44 | 28/72 | 72 − 44 = 28 |
 | 1063 Lunatic | 55 / 55 | 1 | 46 | 9/55 | 55 − 46 = 9 |
-| 2398 Little Poring | 40 / 40 | 2 | 50 (one blow) | no bar (full HP until death) | no bar |
+| 2398 Little Poring | 40 / 40 | 2 | 50 (um golpe) | sem barra (HP cheio até a morte) | sem barra |
 
-All 20 rows of `targets.tsv` agree; every HP the client saw ended at 0.
+Todas as 20 linhas de `targets.tsv` concordam; todo HP que o cliente viu terminou em 0.
 
-### Own HP, SP and EXP equal the server's: pass, with a note
-| When | Client (`OwnStatus`) | Server |
+### HP, SP e EXP próprios iguais aos do servidor: aprovado, com uma nota
+| Quando | Cliente (`OwnStatus`) | Servidor |
 |---|---|---|
-| after the 20 kills, before death | HP 1012/1012, SP 110/110, job 7 exp 163/205, base 99 exp 786 | `@stats` HP 1012, MaxHp 1012, SP 110, MaxSp 110, job level 7 |
-| 5 s after the respawn | HP 506/1012, SP 110/110 | `@stats` Hp 1012 (see the note) |
-| after `@heal -337 -23`, then `@save` | HP 675/1012, SP 87/110, job 7 exp 163/205, base 99 exp 786 | `@stats` Hp 675, MaxHp 1012, Sp 87, MaxSp 110; `@exp` "Job Level: 7 (79.512%)" = 163/205; SQL `char` after `@save`: hp 675, sp 87, base_exp 786, job_exp 163 |
-| after logout | (last client value before stopping) | SQL `char`: base 99, job 7, base_exp 786, job_exp 163, online 0 |
+| após as 20 mortes, antes da morte | HP 1012/1012, SP 110/110, job 7 exp 163/205, base 99 exp 786 | `@stats` HP 1012, MaxHp 1012, SP 110, MaxSp 110, nível de job 7 |
+| 5 s após o respawn | HP 506/1012, SP 110/110 | `@stats` Hp 1012 (ver a nota) |
+| após `@heal -337 -23`, depois `@save` | HP 675/1012, SP 87/110, job 7 exp 163/205, base 99 exp 786 | `@stats` Hp 675, MaxHp 1012, Sp 87, MaxSp 110; `@exp` "Job Level: 7 (79.512%)" = 163/205; SQL `char` após `@save`: hp 675, sp 87, base_exp 786, job_exp 163 |
+| após o logout | (último valor do cliente antes de parar) | SQL `char`: base 99, job 7, base_exp 786, job_exp 163, online 0 |
 
-EXP: 30 + 756 base, 2 → 163 job (3 → 7) from the `EXP_GAIN` lines; the client's values equal SQL exactly.
+EXP: 30 + 756 base, 2 → 163 job (3 → 7) a partir das linhas `EXP_GAIN`; os valores do cliente são exatamente iguais ao SQL.
 
-Note on the respawn row: `@stats` prints `sd->status.hp`, which Hercules copies from the live HP only when it saves the character (`pc_makesavestatus`, `pc.cpp` 705/718). A novice respawns with half HP (`status_get_restart_hp`, `status.cpp` 1406: max 1012 / 2 = 506, also the HP the server shows while dead, `display_fake_hp_when_dead`), and the client then got the server's regeneration updates 530, 554. So `@stats` was stale there; with a save first (`@save`, which calls `chrif->save`) `@stats` and SQL equal the client, as the third row shows.
+Nota sobre a linha do respawn: `@stats` imprime `sd->status.hp`, que o Hercules copia do HP vivo só quando salva o personagem (`pc_makesavestatus`, `pc.cpp` 705/718). Um novice renasce com metade do HP (`status_get_restart_hp`, `status.cpp` 1406: máx 1012 / 2 = 506, também o HP que o servidor mostra enquanto morto, `display_fake_hp_when_dead`), e o cliente então recebeu as atualizações de regeneração do servidor 530, 554. Então `@stats` estava desatualizado ali; com um save antes (`@save`, que chama `chrif->save`) `@stats` e o SQL são iguais ao cliente, como mostra a terceira linha.
 
-### No unit left behind: pass
-28 checks (start, after each kill and its loot, before death, 6 after the respawn): model entities = units shown (`WorldPresenter.ShownCount`) + items shown (`ItemCount`) = active `UnitView` + active `GroundItemView` objects, every time (`COUNT ... OK`, 0 mismatches). After the respawn in prontera: 11 units, 0 items, stable over 6 s.
+### Nenhuma unidade deixada para trás: aprovado
+28 verificações (início, após cada morte e seu loot, antes da morte, 6 após o respawn): entidades do modelo = unidades exibidas (`WorldPresenter.ShownCount`) + itens exibidos (`ItemCount`) = objetos `UnitView` ativos + `GroundItemView` ativos, todas as vezes (`COUNT ... OK`, 0 divergências). Após o respawn em prontera: 11 unidades, 0 itens, estável por 6 s.
 
-## Finding (not a §5 criterion; in `BACKLOG.md`)
-Two targets (#2 and #14, porings spawned by `@monster` and attacked where they stood) had the cell **0,0** in the model when they died. Hercules re-sends `ZC_NOTIFY_MOVEENTRY` after each damage to update the HP (`mob.cpp` 2467 to 2471, SPEC-0011 H10) with `ud->to_x, ud->to_y` as the destination (`clif_set_unit_walking`, `clif.cpp` 1431), which is 0,0 for a monster that never walked. `WorldModel.Walk` finds no path there and places the unit on the destination ("the server got there, so the client must too"), so such a monster jumps to cell 0,0 after the first blow (out of sight) while the server still has it in place; the attack went on and killed it, and its bar and loot were not seen at its place. A monster that stopped short of an old destination would walk there instead. The fix changes the walking rule of SPEC-0010's model (a known unit's move entry), so it is not made here.
+## Achado (não é um critério do §5; em `BACKLOG.md`)
+Dois alvos (#2 e #14, porings gerados por `@monster` e atacados onde estavam) tinham a célula **0,0** no modelo quando morreram. O Hercules reenvia `ZC_NOTIFY_MOVEENTRY` após cada dano para atualizar o HP (`mob.cpp` 2467 a 2471, SPEC-0011 H10) com `ud->to_x, ud->to_y` como destino (`clif_set_unit_walking`, `clif.cpp` 1431), que é 0,0 para um monstro que nunca andou. `WorldModel.Walk` não encontra caminho ali e coloca a unidade no destino ("the server got there, so the client must too"), então tal monstro salta para a célula 0,0 após o primeiro golpe (fora de vista) enquanto o servidor ainda o tem no lugar; o ataque continuou e o matou, e sua barra e loot não foram vistos em seu lugar. Um monstro que parou antes de um destino antigo andaria até lá. A correção altera a regra de caminhada do modelo da SPEC-0010 (uma move entry de unidade conhecida), então não é feita aqui.
 
-## Left behind
-DevHero is in prontera 156,191 (save point prontera 156,191), HP 747/1012 at logout, base 99, job 7; the 26 picked items are in its inventory. prt_fild08's monsters were killed with `@killmonster2` (natural ones respawn). Play Mode was stopped; the editor's dev login user and the Bootstrap slot are back as they were.
+## O que ficou
+DevHero está em prontera 156,191 (save point prontera 156,191), HP 747/1012 no logout, base 99, job 7; os 26 itens coletados estão em seu inventário. Os monstros de prt_fild08 foram mortos com `@killmonster2` (os naturais renascem). O Play Mode foi parado; o usuário de login de desenvolvimento do editor e o slot do Bootstrap voltaram como estavam.
