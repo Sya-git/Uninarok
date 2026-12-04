@@ -1,39 +1,39 @@
-# Fixtures of SPEC-0010
+# Fixtures da SPEC-0010
 
-## Reference paths: `paths-<map>.bin` (T3.4, FR-10)
+## Caminhos de referência: `paths-<map>.bin` (T3.4, FR-10)
 
-The paths Hercules itself finds between random cells, written by the plugin `uninarok_pathdump` (`Hercules-2026.09/src/plugins/uninarok_pathdump/`) that calls the server's `path->search` (A* and easy path) and `path->search_long`.
+Os caminhos que o próprio Hercules encontra entre células aleatórias, escritos pelo plugin `uninarok_pathdump` (`Hercules-2026.09/src/plugins/uninarok_pathdump/`), que chama o `path->search` do servidor (A* e easy path) e o `path->search_long`.
 
-| File | Map | Seed | Pairs | Server |
+| Arquivo | Mapa | Semente | Pares | Servidor |
 |---|---|---:|---:|---|
-| `paths-prontera.bin` | prontera, 312 × 392 | 1001 | 10,000 | `Hercules-2026.09/` of this repository, sources as of commit `6daf337f8`, debug build of 2026-11-12, `PACKETVER` 20220406, renewal map cache of the client data |
-| `paths-izlude.bin` | izlude, 268 × 300 | 1002 | 10,000 | same |
-| `paths-prt_fild08.bin` | prt_fild08, 400 × 400 | 1003 | 10,000 | same |
+| `paths-prontera.bin` | prontera, 312 × 392 | 1001 | 10,000 | `Hercules-2026.09/` deste repositório, fontes no commit `6daf337f8`, build de debug de 12/11/2026, `PACKETVER` 20220406, map cache renewal dos dados do cliente |
+| `paths-izlude.bin` | izlude, 268 × 300 | 1002 | 10,000 | idem |
+| `paths-prt_fild08.bin` | prt_fild08, 400 × 400 | 1003 | 10,000 | idem |
 
-Made on 2026-11-22, per map; made again with the same seeds on 2026-11-22 for SPEC-0011 T0.2 (flag 32; every other byte unchanged; in sight: prontera 4,800, izlude 4,224, prt_fild08 7,937) (from `Hercules-2026.09/`; the server runs in minimal mode, needs no database and exits):
+Feitos em 22/11/2026, por mapa; feitos de novo com as mesmas sementes em 22/11/2026 para a T0.2 da SPEC-0011 (flag 32; todos os outros bytes inalterados; à vista: prontera 4,800, izlude 4,224, prt_fild08 7,937) (a partir de `Hercules-2026.09/`; o servidor roda em modo mínimo, não precisa de banco de dados e termina sozinho):
 
 ```powershell
 bin/map-server.exe --load-plugin uninarok_pathdump --uninarok-paths prontera,1001,10000,../docs/specs/0010-world-session/fixtures/paths-prontera.bin
 ```
 
-Results of the runs: prontera 6,791 found, 371 without a path to a passable cell, 2,564 too long; izlude 5,490 / 66 / 1,794; prt_fild08 8,224 / 218 / 2,512.
+Resultados das execuções: prontera 6,791 encontrados, 371 sem caminho até uma célula transitável, 2,564 longos demais; izlude 5,490 / 66 / 1,794; prt_fild08 8,224 / 218 / 2,512.
 
-Build: `ninja plugin.uninarok_pathdump` in `Hercules-2026.09/build` (Visual Studio environment), then copy `build/src/plugins/uninarok_pathdump/uninarok_pathdump.dll` to `bin/herc-plugins/`. The plugin is not in `conf/plugins.conf`: a normal start does not load it.
+Build: `ninja plugin.uninarok_pathdump` em `Hercules-2026.09/build` (ambiente do Visual Studio), depois copie `build/src/plugins/uninarok_pathdump/uninarok_pathdump.dll` para `bin/herc-plugins/`. O plugin não está em `conf/plugins.conf`: uma inicialização normal não o carrega.
 
-Format (little-endian): `UNPF`, version 1 (`u32`), map name (16 B), width, height (`u16`), seed, pairs (`u32`), FNV-1a over one byte per cell, 1 = passable (`u32`). Per pair: x0, y0, x1, y1 (`u16`), flags (`u8`: 1 destination passable, 2 A* found, 4 easy path found, 8 straight line free, 16 the server accepts the walk: 17 cells, 14 without a straight line, 32 line of sight free: `path->search_long` with `CELL_CHKWALL`, the attack check of `battle_check_range`, added for SPEC-0011 T0.2), A* length, easy length (`u8`), the A* steps, the easy steps (directions 0 to 7, one byte each).
+Formato (little-endian): `UNPF`, versão 1 (`u32`), nome do mapa (16 B), largura, altura (`u16`), semente, pares (`u32`), FNV-1a sobre um byte por célula, 1 = transitável (`u32`). Por par: x0, y0, x1, y1 (`u16`), flags (`u8`: 1 destino transitável, 2 A* encontrou, 4 easy path encontrou, 8 linha reta livre, 16 o servidor aceita a caminhada: 17 células, 14 sem linha reta, 32 linha de visão livre: `path->search_long` com `CELL_CHKWALL`, a checagem de ataque de `battle_check_range`, adicionada para a T0.2 da SPEC-0011), comprimento do A*, comprimento do easy (`u8`), os passos do A*, os passos do easy (direções 0 a 7, um byte cada).
 
-## Recorded sessions: `world-*.bin`, `world-*.view.txt` (T0.5, FR-3, FR-18)
+## Sessões gravadas: `world-*.bin`, `world-*.view.txt` (T0.5, FR-3, FR-18)
 
-What the map server sent to the dev character `DevHero` (a test account of the local server, group 99 for the session through the plugin), recorded with the capture tee of SPEC-0001 (`UNINAROK_NET_TRACE`) on 2026-11-22: the received bytes of one map connection, from the first one. Server: as above, with `uninarok_pathdump --uninarok-walklog <file> --uninarok-gm <account>`.
+O que o servidor de mapa enviou ao personagem de desenvolvimento `DevHero` (uma conta de teste do servidor local, grupo 99 para a sessão por meio do plugin), gravado com o capture tee da SPEC-0001 (`UNINAROK_NET_TRACE`) em 22/11/2026: os bytes recebidos de uma conexão de mapa, desde o primeiro. Servidor: como acima, com `uninarok_pathdump --uninarok-walklog <arquivo> --uninarok-gm <conta>`.
 
-| File | Session |
+| Arquivo | Sessão |
 |---|---|
-| `world-prontera` | enters prontera on 156,191 and stands 60 s among NPCs (no other player was online); one refused sit at the end |
-| `world-prt_fild08` | nine minutes on prt_fild08: a script walks the character (273 walks) among the map's monsters, spawned zombies, wolves and skeletons chase and hit it; `@killmonster` kills them twice and their items drop |
-| `world-warp` | enters prontera on 156,40, walks into the south warp and stands on prt_fild08 |
+| `world-prontera` | entra em prontera em 156,191 e fica 60 s entre NPCs (nenhum outro jogador estava online); um sentar recusado no final |
+| `world-prt_fild08` | nove minutos em prt_fild08: um script caminha com o personagem (273 caminhadas) entre os monstros do mapa, zumbis, lobos e esqueletos invocados o perseguem e o atingem; `@killmonster` os mata duas vezes e seus itens caem |
+| `world-warp` | entra em prontera em 156,40, caminha para dentro do warp sul e para em prt_fild08 |
 
-`<name>.view.txt` is the last look the plugin took at the player before the session ended: `A tick account map x y`, then per entity in view `U id type class x y walking state` (type 1 player, 2 monster, 32 item, 128 NPC; class is the item id of an item), then `E count`. From SPEC-0011 T0.2 the plugin also writes, once a second before each `A` line, `S tick account hp max_hp sp max_sp base_level job_level base_exp job_exp next_base_exp next_job_exp` (the player's own status), and a monster's `U` line ends with `hp max_hp`; the files above are older and have neither. No file holds the account name or the password (searched for both).
+`<nome>.view.txt` é a última olhada que o plugin deu no jogador antes do fim da sessão: `A tick account map x y`, depois, por entidade à vista, `U id type class x y walking state` (type 1 jogador, 2 monstro, 32 item, 128 NPC; class é o id do item no caso de um item), depois `E count`. A partir da T0.2 da SPEC-0011 o plugin também escreve, uma vez por segundo antes de cada linha `A`, `S tick account hp max_hp sp max_sp base_level job_level base_exp job_exp next_base_exp next_job_exp` (o status do próprio jogador), e a linha `U` de um monstro termina com `hp max_hp`; os arquivos acima são mais antigos e não têm nenhum dos dois. Nenhum arquivo contém o nome da conta nem a senha (ambos foram procurados).
 
-## Walk log: `walklog-prt_fild08.txt` (T3.8, FR-6, FR-10)
+## Log de caminhadas: `walklog-prt_fild08.txt` (T3.8, FR-6, FR-10)
 
-Every walk that started on prt_fild08 during the `world-prt_fild08` session, with the path the server chose: `W tick map id type easy speed x y to_x to_y steps` (type 1 player, 2 monster; easy 1 when the server used its easy path, a chase). 2,763 monster walks (365 easy), 273 player walks.
+Toda caminhada que começou em prt_fild08 durante a sessão `world-prt_fild08`, com o caminho que o servidor escolheu: `W tick map id type easy speed x y to_x to_y steps` (type 1 jogador, 2 monstro; easy 1 quando o servidor usou seu easy path, uma perseguição). 2,763 caminhadas de monstros (365 easy), 273 caminhadas do jogador.
