@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_PLAYERID` |
-| **Packet ID** | `0x0283` |
-| **Declared size** | 6 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_PLAYERID` |
+| **ID do pacote** | `0x0283` |
+| **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; `clif_authok`-time sender, `clif.cpp` (4-byte ID at offset 2, total 6) Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; emissor da hora de `clif_authok`, `clif.cpp` (ID de 4 bytes no offset 2, total 6) Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by Hercules after accepting a map-server connection request.
+**Uso no Hercules:** Enviado pelo Hercules após aceitar um pedido de conexão ao servidor de mapa.
 
-**Description:** Confirms the player's map-server connection and provides the assigned character object ID.
+**Descrição:** Confirma a conexão do jogador ao servidor de mapa e fornece o ID de objeto atribuído ao personagem.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0283`. |
-| CharacterObjectId | `uint` | 4 bytes | Player's object ID assigned by the map server. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0283`. |
+| CharacterObjectId | `uint` | 4 bytes | ID de objeto do jogador atribuído pelo servidor de mapa. |
 
-**Parsing:** read `CharacterObjectId` and finish with `Remaining == 0`. The packet is exactly 6 bytes (header plus the 4-byte ID); Hercules writes nothing after it, so no `Skip` is needed.
+**Leitura:** leia `CharacterObjectId` e termine com `Remaining == 0`. O pacote tem exatamente 6 bytes (cabeçalho mais o ID de 4 bytes); o Hercules não escreve nada depois dele, então nenhum `Skip` é necessário.

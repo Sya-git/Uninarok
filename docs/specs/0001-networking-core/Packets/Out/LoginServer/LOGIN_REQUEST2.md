@@ -2,25 +2,25 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_LOGIN2` |
-| **Packet ID** | `0x01DD` |
-| **Declared size** | 47 bytes, fixed |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_LOGIN2` |
+| **ID do pacote** | `0x01DD` |
+| **Tamanho declarado** | 47 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Registered and processed by the login server; credentials are used for authentication.
+**Uso no Hercules:** Registrado e processado pelo servidor de login; as credenciais são usadas para autenticação.
 
-**Description:** Login request using a 16-byte MD5 password digest instead of a plaintext password field.
+**Descrição:** Pedido de login que usa um digest MD5 de 16 bytes da senha em vez de um campo de senha em texto puro.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x01DD`. |
-| Version | `uint32` | 4 bytes | Client version. |
-| Id | fixed byte array | 24 bytes | Account username. |
-| PasswordMd5 | `byte[16]` | 16 bytes | MD5 password digest. |
-| ClientType | `uint8` | 1 byte | Client type. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x01DD`. |
+| Version | `uint32` | 4 bytes | Versão do cliente. |
+| Id | array de bytes fixo | 24 bytes | Nome de usuário da conta. |
+| PasswordMd5 | `byte[16]` | 16 bytes | Digest MD5 da senha. |
+| ClientType | `uint8` | 1 byte | Tipo de cliente. |
 
-**Hercules handling:** The login server reads these fields and treats `PasswordMd5` as a hexadecimal-encoded password hash.
+**Tratamento no Hercules:** O servidor de login lê estes campos e trata `PasswordMd5` como um hash de senha codificado em hexadecimal.

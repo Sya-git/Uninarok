@@ -2,27 +2,27 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | struct `packet_status_change` |
-| **Packet ID** | `0x0983` |
-| **Declared size** | 29 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | struct `packet_status_change` |
+| **ID do pacote** | `0x0983` |
+| **Tamanho declarado** | 29 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; layout from `packets_struct.h` (`packet_status_change`) |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; layout de `packets_struct.h` (`packet_status_change`) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_status_change` and related.
+**Uso no Hercules:** Enviado por `clif_status_change` e relacionados.
 
-**Description:** A status effect (buff, debuff, ailment) starts or ends on a unit, with remaining time.
+**Descrição:** Um efeito de estado (buff, debuff, alteração de estado) começa ou termina em uma unidade, com o tempo restante.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header. |
-| index | `short` | 2 bytes | Status icon ID (`SI_*`). |
-| AID | `uint` | 4 bytes | Unit ID. |
-| state | `byte` | 1 byte | `1` start, `0` end. |
-| Total | `uint` | 4 bytes | Total duration (ms). |
-| Left | `uint` | 4 bytes | Remaining duration (ms). |
-| val1 | `int` | 4 bytes | Status value 1. |
-| val2 | `int` | 4 bytes | Status value 2. |
-| val3 | `int` | 4 bytes | Status value 3. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho. |
+| index | `short` | 2 bytes | ID do ícone de estado (`SI_*`). |
+| AID | `uint` | 4 bytes | ID da unidade. |
+| state | `byte` | 1 byte | `1` início, `0` fim. |
+| Total | `uint` | 4 bytes | Duração total (ms). |
+| Left | `uint` | 4 bytes | Duração restante (ms). |
+| val1 | `int` | 4 bytes | Valor de estado 1. |
+| val2 | `int` | 4 bytes | Valor de estado 2. |
+| val3 | `int` | 4 bytes | Valor de estado 3. |

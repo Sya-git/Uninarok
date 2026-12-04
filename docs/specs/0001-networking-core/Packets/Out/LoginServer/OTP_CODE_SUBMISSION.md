@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_OTP_CODE` |
-| **Packet ID** | `0x0AD0` |
-| **Declared size** | 11 bytes, fixed |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_OTP_CODE` |
+| **ID do pacote** | `0x0AD0` |
+| **Tamanho declarado** | 11 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Registered, but the login-side handler currently has a TODO and does not parse the field.
+**Uso no Hercules:** Registrado, mas o handler do lado do login tem atualmente um TODO e não interpreta o campo.
 
-**Description:** Carries a fixed-width OTP code to the login server.
+**Descrição:** Leva um código OTP de largura fixa ao servidor de login.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x0AD0`. |
-| Code | fixed byte array | 9 bytes | OTP code field. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x0AD0`. |
+| Code | array de bytes fixo | 9 bytes | Campo do código OTP. |
 
-**Hercules handling:** The login-side handler currently has a TODO for parsing the packet data.
+**Tratamento no Hercules:** O handler do lado do login tem atualmente um TODO para interpretar os dados do pacote.

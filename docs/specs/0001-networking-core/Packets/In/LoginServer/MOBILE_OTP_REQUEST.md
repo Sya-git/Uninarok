@@ -2,20 +2,20 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_REQ_MOBILE_OTP` |
-| **Packet ID** | `0x09A2` |
-| **Declared size** | 6 bytes, fixed |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_REQ_MOBILE_OTP` |
+| **ID do pacote** | `0x09A2` |
+| **Tamanho declarado** | 6 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Defined by Hercules, but no call site for its send helper was found in the login server source; it is not sent by the current default flow.
+**Uso no Hercules:** Definido pelo Hercules, mas nenhum ponto de chamada de seu helper de envio foi encontrado no código-fonte do servidor de login; não é enviado pelo fluxo padrão atual.
 
-**Description:** Requests mobile OTP confirmation for an account.
+**Descrição:** Pede a confirmação do OTP móvel para uma conta.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x09A2`. |
-| Aid | `uint32` | 4 bytes | Account identifier for the OTP request. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x09A2`. |
+| Aid | `uint32` | 4 bytes | Identificador da conta para o pedido de OTP. |

@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ITEM_THROW_ACK` |
-| **Packet ID** | `0x00AF` |
-| **Declared size** | 6 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ITEM_THROW_ACK` |
+| **ID do pacote** | `0x00AF` |
+| **Tamanho declarado** | 6 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-22). Capture: no; layout from `packets_struct.h`. Real server 2026-11-22 (Hercules built for 20220406): sent and received on the local server, decoded with nothing left over (SPEC-0010 T8.5). |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-22). Captura: não; layout de `packets_struct.h`. Servidor real 2026-11-22 (Hercules compilado para 20220406): enviado e recebido no servidor local, decodificado sem sobra (SPEC-0010 T8.5). |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_dropitem`, after the item is on the ground (`ITEM_FALL_ENTRY`).
+**Uso no Hercules:** Enviado por `clif_dropitem`, depois que o item está no chão (`ITEM_FALL_ENTRY`).
 
-**Description:** Items left the inventory: dropped. A drop the server refuses has no answer of its own.
+**Descrição:** Itens saíram do inventário: foram largados. Um drop que o servidor recusa não tem resposta própria.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x00AF`. |
-| InventoryIndex | `ushort` | 2 bytes | Inventory index **plus 2**. |
-| Amount | `ushort` | 2 bytes | Amount removed. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x00AF`. |
+| InventoryIndex | `ushort` | 2 bytes | Índice do inventário **mais 2**. |
+| Amount | `ushort` | 2 bytes | Quantidade removida. |

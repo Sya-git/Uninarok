@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ACTION_FAILURE` |
-| **Packet ID** | `0x013B` |
-| **Declared size** | 4 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ACTION_FAILURE` |
+| **ID do pacote** | `0x013B` |
+| **Tamanho declarado** | 4 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout read in `src/map/clif.cpp` `clif_arrow_fail` (no struct) (checked 2026-11-22, SPEC-0011 T0.1). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout lido em `src/map/clif.cpp` `clif_arrow_fail` (sem struct) (verificado em 2026-11-22, SPEC-0011 T0.1). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_arrow_fail`. Type 0 comes from `battle_check_arrows` when a bow user attacks without arrows, and the attack stops. Other types come from skill code (SPEC-0012).
+**Uso no Hercules:** Enviado por `clif_arrow_fail`. O tipo 0 vem de `battle_check_arrows` quando um usuário de arco ataca sem flechas, e o ataque é interrompido. Os outros tipos vêm do código de skills (SPEC-0012).
 
-**Description:** An action failed for lack of ammunition or a similar reason.
+**Descrição:** Uma ação falhou por falta de munição ou motivo semelhante.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x013B`. |
-| Type | `ushort` | 2 bytes | `0` no arrows equipped (the only one SPEC-0011 handles); other values are sent by skills. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x013B`. |
+| Type | `ushort` | 2 bytes | `0` sem flechas equipadas (o único que a SPEC-0011 trata); os outros valores são enviados por skills. |
 
-**Parsing:** read the field; ends with `Remaining == 0`.
+**Leitura:** leia o campo; termina com `Remaining == 0`.

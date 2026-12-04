@@ -2,29 +2,29 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ACCEPT_ENTER2` (`ZC_ACCEPT_ENTER` in older packet versions) |
-| **Packet ID** | `0x02EB` |
-| **Declared size** | 13 bytes total, including the 2-byte packet ID (payload: 11 bytes) |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ACCEPT_ENTER2` (`ZC_ACCEPT_ENTER` em versões de pacotes mais antigas) |
+| **ID do pacote** | `0x02EB` |
+| **Tamanho declarado** | 13 bytes no total, incluindo o ID de pacote de 2 bytes (payload: 11 bytes) |
 | **Status** | verified |
-| **Frequency** | cold (once per map entry) |
-| **Verified** | Size and layout: Hercules `packet_authok` and length table 20220406 (13). Real capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | no |
+| **Frequência** | cold (uma vez por entrada no mapa) |
+| **Verificado** | Tamanho e layout: `packet_authok` do Hercules e tabela de comprimentos 20220406 (13). Captura real: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | não |
 
-**Hercules usage:** Sent after successful map-server authentication. PACKETVER 20220406 selects `ZC_ACCEPT_ENTER2`.
+**Uso no Hercules:** Enviado após a autenticação bem-sucedida no servidor de mapa. PACKETVER 20220406 seleciona `ZC_ACCEPT_ENTER2`.
 
-**Description:** Provides the initial server tick, player position and direction, map view size, and font setting. In SPEC-0001 this packet moves the flow from `ConnectingToMap` into `LoadingMap` and fills `SessionContext.Entry` (`MapEntry`).
+**Descrição:** Fornece o tick inicial do servidor, a posição e a direção do jogador, o tamanho da visão do mapa e a configuração de fonte. Na SPEC-0001 este pacote leva o fluxo de `ConnectingToMap` a `LoadingMap` e preenche `SessionContext.Entry` (`MapEntry`).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x02EB`. Not part of the payload. |
-| StartTimestamp | `uint` | 4 bytes | Initial server tick value. |
-| Position | `UninarokPosition` | 3 bytes | Packed X, Y and facing direction. See [`data/UninarokPosition.md`](../../../../../data/UninarokPosition.md). |
-| XSize | `byte` | 1 byte | Client/map view size value; Hercules currently sets it to 5. |
-| YSize | `byte` | 1 byte | Client/map view size value; Hercules currently sets it to 5. |
-| Font | `short` | 2 bytes | Character font value. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x02EB`. Não faz parte do payload. |
+| StartTimestamp | `uint` | 4 bytes | Valor inicial do tick do servidor. |
+| Position | `UninarokPosition` | 3 bytes | X, Y e direção de frente empacotados. Veja [`data/UninarokPosition.md`](../../../../../data/UninarokPosition.md). |
+| XSize | `byte` | 1 byte | Valor do tamanho da visão do cliente/mapa; atualmente o Hercules o define como 5. |
+| YSize | `byte` | 1 byte | Valor do tamanho da visão do cliente/mapa; atualmente o Hercules o define como 5. |
+| Font | `short` | 2 bytes | Valor da fonte do personagem. |
 
-**Parsing:**
+**Leitura:**
 
 ```csharp
 StartTimestamp = r.ReadUInt32();
@@ -34,4 +34,4 @@ YSize          = r.ReadByte();
 Font           = r.ReadInt16();                  // Remaining == 0
 ```
 
-**Sample (full packet):** `EB 02 04 03 02 01 25 8C 84 05 05 00 00` decodes to StartTimestamp `0x01020304`, Position (X 150, Y 200, South), XSize 5, YSize 5, Font 0.
+**Exemplo (pacote completo):** `EB 02 04 03 02 01 25 8C 84 05 05 00 00` decodifica para StartTimestamp `0x01020304`, Position (X 150, Y 200, Sul), XSize 5, YSize 5, Font 0.

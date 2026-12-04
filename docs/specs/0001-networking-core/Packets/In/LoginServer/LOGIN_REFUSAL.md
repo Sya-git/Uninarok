@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_REFUSE_LOGIN` |
-| **Packet ID** | `0x006A` |
-| **Declared size** | 23 bytes, fixed |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_REFUSE_LOGIN` |
+| **ID do pacote** | `0x006A` |
+| **Tamanho declarado** | 23 bytes, fixo |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by the login server's login-error path for the legacy refusal response.
+**Uso no Hercules:** Enviado pelo caminho de erro de login do servidor de login para a resposta de recusa legada.
 
-**Description:** Refuses a login request and optionally provides a block expiration date.
+**Descrição:** Recusa um pedido de login e, opcionalmente, informa a data de expiração do bloqueio.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x006A`. |
-| ErrorCode | `uint8` | 1 byte | Login refusal reason. |
-| BlockDate | fixed byte array | 20 bytes | Ban expiration date when the error code indicates a ban; otherwise Hercules zero-fills this field. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x006A`. |
+| ErrorCode | `uint8` | 1 byte | Motivo da recusa de login. |
+| BlockDate | array de bytes fixo | 20 bytes | Data de expiração do banimento quando o código de erro indica um banimento; caso contrário o Hercules preenche este campo com zeros. |
 
-This is the legacy `AC_REFUSE_LOGIN` structure emitted by Hercules' login-error path. It is not `0x0081`: that ID is `LOGIN_SERVER_NOTICE` for version `20220406`.
+Esta é a estrutura legada `AC_REFUSE_LOGIN` emitida pelo caminho de erro de login do Hercules. Não é `0x0081`: esse ID é `LOGIN_SERVER_NOTICE` na versão `20220406`.

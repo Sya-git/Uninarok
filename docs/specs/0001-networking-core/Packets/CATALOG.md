@@ -1,187 +1,187 @@
-# Packet catalog (Hercules 2026.09, PACKETVER 20220406)
+# Catálogo de pacotes (Hercules 2026.09, PACKETVER 20220406)
 
-**Machine-generated reference, not normative.** It lists every packet Hercules defines for the map server that is not yet documented one-per-file. To implement one: create its doc from the template in `Packet-Implementation.md`, then follow the normal task flow. Sizes come from `packets2022_len_main.h` and the C structs in `packets_struct.h` (evaluated for PACKETVER 20220406); `size verified` means the struct size equals the table size.
+**Referência gerada por máquina, não normativa.** Lista todo pacote que o Hercules define para o servidor de mapa e que ainda não está documentado um por arquivo. Para implementar um: crie seu doc a partir do template em `Packet-Implementation.md` e depois siga o fluxo normal de tarefas. Os tamanhos vêm de `packets2022_len_main.h` e das structs C em `packets_struct.h` (avaliadas para PACKETVER 20220406); `tamanho verificado` significa que o tamanho da struct é igual ao tamanho da tabela.
 
-## Server to client (map server): 168 packets defined by struct
+## Servidor para cliente (servidor de mapa): 168 pacotes definidos por struct
 
-| ID | Hercules name | Size | Check | Fields | Doc |
+| ID | Nome no Hercules | Size | Verificação | Campos | Doc |
 |---|---|---:|---|---|---|
-| `0x00B0` | ZC_PAR_CHANGE | 8 | size verified | varID, count |[PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) |
-| `0x00B4` | ZC_SAY_DIALOG | -1 | variable (layout not auto-sized) | PacketLength, NpcID, ... |  |
-| `0x00B4` | ZC_SAY_DIALOG2 | -1 | variable (layout not auto-sized) | PacketLength, NpcID, ... |  |
-| `0x00B5` | ZC_WAIT_DIALOG | 6 | size verified | NpcID |  |
-| `0x00B5` | ZC_WAIT_DIALOG2 | 6 | size verified | NpcID |  |
-| `0x00BC` | ZC_STATUS_CHANGE_ACK | 6 | size verified | packetType, sp, ok, value |  |
-| `0x00BE` | ZC_STATUS_CHANGE | 5 | size verified | statusID, value |  |
-| `0x00E1` | ZC_ROLE_CHANGE | 30 | size verified | packetType, flag, name[NAME_LENGTH] |  |
-| `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | size verified | result |  |
-| `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | size verified | AID, characterName[NAME_LENGTH], result |  |
-| `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | size verified | AID, xPos, yPos |  |
-| `0x0109` | ZC_NOTIFY_CHAT_PARTY | -1 | variable (layout not auto-sized) | PacketLength, AID, ... |  |
-| `0x010F` | ZC_SKILLINFO_LIST | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0110` | ZC_ACK_TOUSESKILL | 14 | size verified | packetType, skillId, btype, itemId, flag, cause |  |
-| `0x0111` | ZC_ADD_SKILL | 39 | size verified | packetType, skill |  |
-| `0x0115` | ZC_NOTIFY_SKILL_POSITION | 35 | size verified | SKID, AID, targetID, startTime, attackMT, attackedMT, xPos, yPos, damage, level, count, action |  |
-| `0x0117` | ZC_NOTIFY_GROUNDSKILL | 18 | size verified | SKID, AID, level, xPos, yPos, startTime |  |
-| `0x0121` | ZC_NOTIFY_CARTITEM_COUNTINFO | 14 | size verified | curCount, maxCount, curWeight, maxWeight |  |
-| `0x012C` | cart_additem_ack | 3 | size verified | result |  |
-| `0x0131` | ZC_STORE_ENTRY | 86 | MISMATCH struct 1506 / table 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
-| `0x0139` | ZC_ATTACK_FAILURE_FOR_DISTANCE | 16 | size verified | targetAID, targetXPos, targetYPos, xPos, yPos, currentAttRange | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) |
-| `0x013A` | ZC_ATTACK_RANGE | 4 | size verified | currentAttRange | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) |
-| `0x0147` | ZC_AUTORUN_SKILL | 39 | size verified | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag |  |
-| `0x014C` | ZC_MYGUILD_BASIC_INFO | -1 | variable (layout not auto-sized) | PacketLength, ... |  |
-| `0x0160` | ZC_POSITION_INFO | -1 | variable (layout not auto-sized) | PacketLength, ..., positionID, right, ranking, payRate |  |
-| `0x0162` | ZC_GUILD_SKILLINFO | -1 | variable (layout not auto-sized) | PacketLength, skillPoint, ... |  |
-| `0x0166` | ZC_POSITION_ID_NAME_INFO | -1 | variable (layout not auto-sized) | PacketLength, ..., positionID, posName[NAME_LENGTH] |  |
-| `0x0191` | ZC_TALKBOX_CHATCONTENTS | 27 | size not auto-computed | aid, message[TALKBOX_MESSAGE_SIZE] |  |
-| `0x0196` | sc_notick | 9 | size verified | index, AID, state |  |
-| `0x0196` | status_change_end | 9 | size verified | index, AID, state |  |
-| `0x019E` | ZC_START_CAPTURE | 2 | size verified |  |  |
-| `0x01A0` | ZC_TRYCAPTURE_MONSTER | 3 | size verified | result |  |
-| `0x01A2` | ZC_PROPERTY_PET | 37 | size verified | szName[NAME_LENGTH], bModified, nLevel, nFullness, nRelationship, ITID, job |  |
-| `0x01A4` | ZC_CHANGESTATE_PET | 11 | size verified | type, GID, data |  |
-| `0x01AD` | ZC_MAKINGARROW_LIST | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x01B3` | ZC_SHOW_IMAGE | 67 | size verified | packetType, image[64], type |  |
-| `0x01C9` | graffiti_entry | 97 | size verified | AID, creatorAID, xPos, yPos, job, isVisible, isContens, msg[80] |  |
-| `0x01D0` | ZC_SPIRITS | 8 | size verified | AID, num |  |
-| `0x01D3` | ZC_SOUND | 35 | size verified | name[NAME_LENGTH], act, term, AID |  |
-| `0x01DE` | ZC_NOTIFY_SKILL | 33 | size verified | SKID, AID, targetID, startTime, attackMT, attackedMT, damage, level, count, action |  |
-| `0x01E1` | ZC_SPIRITS2 | 8 | size verified | AID, num |  |
-| `0x0229` | ZC_STATE_CHANGE | 15 | size verified | packetType, AID, bodyState, healthState, effectState, isPKModeON |  |
-| `0x025A` | ZC_MAKINGITEM_LIST | -1 | variable (layout not auto-sized) | packetType, packetLength, makeItem, ... |  |
-| `0x02C5` | ZC_PARTY_JOIN_REQ_ACK | 30 | size verified | characterName[NAME_LENGTH], result |  |
-| `0x02C6` | ZC_PARTY_JOIN_REQ | 30 | size verified | GRID, groupName[NAME_LENGTH] |  |
-| `0x02C9` | ZC_PARTY_CONFIG | 3 | size verified | packetType, denyPartyInvites |  |
-| `0x02D3` | notify_bounditem | 4 | size verified | index |  |
-| `0x02EB` | authok | 13 | size verified | startTime, PosDir[3], xSize, ySize, font | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) |
-| `0x02F7` | ZC_UPDATE_GDID | 47 | size verified | guildId, emblemVersion, mode, isMaster, interSid, guildName[NAME_LENGTH], masterGID |  |
-| `0x043D` | ZC_SKILL_POSTDELAY | 8 | size verified | SKID, DelayTM |  |
-| `0x043F` | status_change2 | 25 | size verified | index, AID, state, Left, val1, val2, val3 |  |
-| `0x0442` | ZC_SKILL_SELECT_REQUEST | -1 | variable (layout not auto-sized) | packetType, packetLength, flag, ... |  |
-| `0x07E1` | ZC_SKILLINFO_UPDATE2 | 15 | size verified | packetType, id, inf, level, sp, range2, upFlag |  |
-| `0x07FD` | ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item | -1 | variable (Hercules sends 39) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], boxItemID_len, BoxItemID |  |
-| `0x07FD` | item_drop_announce | -1 | variable (Hercules sends 59) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], monsterNameLen, monsterName[NAME_LENGTH] |  |
-| `0x07FE` | ZC_PLAY_NPC_BGM | 26 | size verified | bgm[NAME_LENGTH] |  |
-| `0x080E` | ZC_NOTIFY_HP_TO_GROUPM | 14 | size verified | AID, hp, maxhp |  |
-| `0x0814` | ZC_BUYING_STORE_ENTRY | 86 | MISMATCH struct 1506 / table 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
-| `0x0816` | ZC_DISAPPEAR_BUYING_STORE_ENTRY | 6 | size verified | packetType, makerAID |  |
-| `0x0849` | ZC_SE_PC_BUY_CASHITEM_RESULT | 16 | size verified | packetType, itemId, result, cashPoints, kafraPoints |  |
-| `0x08C8` | damage | 34 | size verified | GID, targetGID, startTime, attackMT, attackedMT, damage, is_sp_damaged, count, action, leftDamage | [DAMAGE](In/MapServer/DAMAGE.md) |
-| `0x08D6` | script_clear | 6 | size verified | NpcID |  |
-| `0x08D7` | bgqueue_register | 28 | size verified | type, bg_name[NAME_LENGTH] |  |
-| `0x08D8` | bgqueue_ack | 27 | size verified | type, bg_name[NAME_LENGTH] |  |
-| `0x08D9` | bgqueue_notify_entry | 30 | size verified | name[NAME_LENGTH], position |  |
-| `0x08DB` | bgqueue_notice_delete | 27 | size verified | type, bg_name[NAME_LENGTH] |  |
-| `0x08DF` | bgqueue_battlebegins | 50 | size verified | bg_name[NAME_LENGTH], game_name[NAME_LENGTH] |  |
-| `0x090A` | bgqueue_checkstate | 26 | size verified | bg_name[NAME_LENGTH] |  |
-| `0x096D` | ZC_MERGE_ITEM_OPEN | -1 | variable (layout not auto-sized) | packetType, packetLen, ... |  |
-| `0x096F` | ZC_ACK_MERGE_ITEM | 7 | size verified | packetType, index, amount, reason |  |
-| `0x097B` | ZC_PERSONAL_INFOMATION | -1 | variable (layout not auto-sized) | packetType, length, total_exp, total_death, total_drop, ... |  |
-| `0x0983` | status_change | 29 | size verified | index, AID, state, Total, Left, val1, val2, val3 | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) |
-| `0x098A` | ZC_CLANINFO | -1 | variable (Hercules sends 74) | PacketLength, ClanID, ClanName[NAME_LENGTH], MasterName[NAME_LENGTH], Map[MAP_NAME_LENGTH_EXT], AllyCount, ... |  |
-| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | size verified | index, wearLocation, wItemSpriteNumber, result |  |
-| `0x099B` | maptypeproperty2 | 8 | size not auto-computed | type, ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ... |  |
-| `0x09A6` | banking_check | 12 | size verified | Money, Reason |  |
-| `0x09A8` | banking_deposit_ack | 16 | size verified | Reason, Money, Balance |  |
-| `0x09AA` | banking_withdraw_ack | 16 | size verified | Reason, Money, Balance |  |
-| `0x09C1` | ZC_C_MARKERINFO | 10 | size verified | AID, xPos, yPos |  |
-| `0x09CA` | skill_entry | -1 | variable (Hercules sends 23) | PacketLength, AID, creatorAID, xPos, yPos, job, RadiusRange, isVisible, level | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) |
-| `0x09CB` | ZC_USE_SKILL | 17 | size verified | SKID, level, targetAID, srcAID, result |  |
-| `0x09DE` | ZC_WHISPER | -1 | variable (layout not auto-sized) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... |  |
-| `0x09FD` | unit_walking | -1 | variable (Hercules sends 114) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) |
-| `0x09FE` | spawn_unit | -1 | variable (Hercules sends 107) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) |
-| `0x09FF` | idle_unit | -1 | variable (Hercules sends 108) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) |
-| `0x0A0E` | ZC_BATTLEFIELD_NOTIFY_HP | 14 | size verified | AID, hp, maxhp |  |
-| `0x0A15` | ZC_GOLDPCCAFE_POINT | 12 | size verified | isActive, mode, point, playedTime |  |
-| `0x0A17` | ZC_DYNAMICNPC_CREATE_RESULT | 6 | size verified | result |  |
-| `0x0A1E` | ZC_ACK_CLOSE_ROULETTE | 3 | size verified | packetType, result |  |
-| `0x0A30` | ZC_ACK_REQNAMEALL | 106 | size verified | gid, name[NAME_LENGTH], party_name[NAME_LENGTH], guild_name[NAME_LENGTH], position_name[NAME_LENGTH], title... | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) |
-| `0x0A3B` | ZC_EQUIPMENT_EFFECT | -1 | variable (layout not auto-sized) | packetType, packetLength, aid, status, ... |  |
-| `0x0A3F` | ZC_UPDATE_CARDSLOT | 11 | size verified | packetType, wearState, cardSlot, itemId, equipFlag |  |
-| `0x0A4E` | ZC_RANDOM_COMBINE_ITEM_UI_OPEN | 6 | size verified | packetType, itemId |  |
-| `0x0A50` | ZC_ACK_RANDOM_COMBINE_ITEM | 4 | size verified | packetType, result |  |
-| `0x0A51` | ZC_CHECKNAME | 34 | size verified | CharId, Class, BaseLevel, Name[24] |  |
-| `0x0A53` | ZC_ACK_UPLOAD_MACRO_DETECTOR | 10 | size verified | captchaKey[4], captchaFlag |  |
-| `0x0A55` | ZC_COMPLETE_UPLOAD_MACRO_DETECTOR_CAPTCHA | 2 | size verified |  |  |
-| `0x0A57` | ZC_ACK_APPLY_MACRO_DETECTOR | 6 | size verified | status |  |
-| `0x0A58` | ZC_APPLY_MACRO_DETECTOR | 8 | size verified | imageSize, captchaKey[4] |  |
-| `0x0A59` | ZC_APPLY_MACRO_DETECTOR_CAPTCHA | -1 | variable (layout not auto-sized) | PacketLength, captchaKey[4], ... |  |
-| `0x0A5B` | ZC_REQ_ANSWER_MACRO_DETECTOR | 7 | size verified | retryCount, timeout |  |
-| `0x0A5D` | ZC_CLOSE_MACRO_DETECTOR | 6 | size verified | status |  |
-| `0x0A6A` | ZC_ACK_PREVIEW_MACRO_DETECTOR | 12 | size verified | captchaFlag, imageSize, captchaKey[4] |  |
-| `0x0A6B` | ZC_PREVIEW_MACRO_DETECTOR_CAPTCHA | -1 | variable (layout not auto-sized) | PacketLength, captchaKey[4], ... |  |
-| `0x0A6D` | ZC_ACK_PLAYER_AID_IN_RANGE | -1 | variable (layout not auto-sized) | PacketLength, ... |  |
-| `0x0A78` | ZC_VIEW_CAMERAINFO | 15 | size verified | packetType, action, range, rotation, latitude |  |
-| `0x0AA0` | ZC_OPEN_REFINING_UI | 2 | size verified | packetType |  |
-| `0x0AA2` | ZC_REFINING_MATERIAL_LIST | -1 | variable (layout not auto-sized) | packetType, packetLength, itemIndex, blacksmithBlessing, ... |  |
-| `0x0AA7` | ZC_MOVE_ITEM_FAILED | 6 | size verified | packetType, itemIndex, itemCount |  |
-| `0x0AB4` | ZC_RANDOM_UPGRADE_ITEM_UI_OPEN | 6 | size verified | packetType, itemId |  |
-| `0x0AB7` | ZC_ACK_RANDOM_UPGRADE_ITEM | 4 | size verified | packetType, result |  |
-| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | size verified | AID, job, level |  |
-| `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | size verified | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
-| `0x0ADB` | ZC_DEBUGMSG | -1 | variable (layout not auto-sized) | packetType, packetLength, color, ... |  |
-| `0x0ADD` | dropflooritem | 24 | size verified | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
-| `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | size verified | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] |  |
-| `0x0AE2` | ZC_UI_OPEN | 7 | size verified | UIType, data |  |
-| `0x0AE7` | ZC_ADVENTURER_AGENCY_JOIN_REQ | 38 | size verified | packetType, GRID, AID, groupName[NAME_LENGTH], level, job |  |
-| `0x0AF6` | ZC_ACK_RANKING | 88 | size verified | packetType, rankType, chars[10], points[10], myPoints |  |
-| `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | size verified | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |
-| `0x0AFB` | ZC_AUTOSPELLLIST | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B08` | ZC_INVENTORY_START | -1 | variable (layout not auto-sized) | packetType, packetLength, invType, ... |  |
-| `0x0B0B` | ZC_INVENTORY_END | 4 | size verified | packetType, invType, flag |  |
-| `0x0B15` | ZC_ACK_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE | 7 | size verified | packetType, result, itemId |  |
-| `0x0B17` | ZC_ACK_EXTEND_BODYITEM_SIZE | 3 | size verified | packetType, result |  |
-| `0x0B18` | ZC_EXTEND_BODYITEM_SIZE | 4 | size verified | packetType, expansionSize | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) |
-| `0x0B1A` | ZC_USESKILL_ACK | 29 | size verified | packetType, srcId, dstId, x, y, skillId, element, delayTime, disposable, attackMT |  |
-| `0x0B1B` | ZC_NOTIFY_ACTORINIT | 2 | size verified | packetType |  |
-| `0x0B1D` | ZC_PING_LIVE | 2 | size verified | packetType |  |
-| `0x0B27` | ZC_GUILD_AGIT_INFO | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B2D` | ZC_REQ_ACK_AGIT_INVESTMENT | 11 | size verified | packetType, castle_id, economy, defense |  |
-| `0x0B2E` | ZC_REQ_ACK_MOVE_GUILD_AGIT | 4 | size verified | packetType, result |  |
-| `0x0B36` | ZC_GUILD_EMBLEM_IMG | -1 | variable (layout not auto-sized) | packetType, packetLength, result, guild_id, emblem_id, ... |  |
-| `0x0B37` | ZC_EQUIPWIN_MICROSCOPE | -1 | variable (layout not auto-sized) | PacketLength, characterName[NAME_LENGTH], job, head, accessory, accessory2, accessory3, robe, headpalette, ... |  |
-| `0x0B3D` | ZC_PC_PURCHASE_ITEMLIST_FROMMC | -1 | variable (layout not auto-sized) | packetType, packetLength, AID, venderId, ... |  |
-| `0x0B3F` | ZC_ACK_ADD_ITEM_RODEX | 64 | size verified | result, index, count, itemId, type, IsIdentified, IsDamaged, slot, optionData[MAX_ITEM_OPTIONS], weight, fa... |  |
-| `0x0B40` | ZC_PC_PURCHASE_MYITEMLIST | -1 | variable (layout not auto-sized) | packetType, packetLength, AID, ... |  |
-| `0x0B41` | ZC_ITEM_PICKUP_ACK | 70 | size verified | Index, count, nameid, IsIdentified, IsDamaged, slot, location, type, result, HireExpireDate, bindOnEquipTyp... | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) |
-| `0x0B42` | ZC_ADD_EXCHANGE_ITEM | 62 | size verified | packetType, itemId, itemType, amount, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], location, l... |  |
-| `0x0B43` | ZC_CHANGE_ITEM_OPTION | 48 | size verified | packetType, index, isDamaged, slot, option_data[MAX_ITEM_OPTIONS], refiningLevel, grade |  |
-| `0x0B44` | ZC_ADD_ITEM_TO_STORE | 58 | size verified | packetType, index, amount, itemId, itemType, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], refi... |  |
-| `0x0B45` | ZC_ADD_ITEM_TO_CART | 58 | size verified | packetType, index, amount, itemId, itemType, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], refi... |  |
-| `0x0B47` | ZC_CHANGE_GUILD | 14 | size verified | packetType, guild_id, emblem_id, AID |  |
-| `0x0B4E` | ZC_NPC_MARKET_PURCHASE_RESULT | -1 | variable (layout not auto-sized) | PacketLength, result, ... |  |
-| `0x0B5A` | ZC_GRADE_ENCHANT_MATERIAL_LIST | -1 | variable (layout not auto-sized) | PacketLength, index, success_chance, blessing_info, protect_itemid, protect_amount, ... |  |
-| `0x0B5D` | ZC_GRADE_ENCHANT_ACK | 10 | size verified | index, grade, result |  |
-| `0x0B5E` | ZC_GRADE_ENCHANT_BROADCAST_RESULT | 33 | size verified | packetType, name[NAME_LENGTH], itemId, grade, status |  |
-| `0x0B63` | ZC_ACK_READ_RODEX | -1 | variable (layout not auto-sized) | PacketLength, opentype, MailID, TextcontentsLength, zeny, ItemCnt, ... |  |
-| `0x0B64` | ZC_SEARCH_STORE_INFO_ACK | -1 | variable (layout not auto-sized) | packetType, packetLength, firstPage, nextPage, usesCount, ... |  |
-| `0x0B65` | ZC_REPAIRITEMLIST | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B67` | ZC_ITEM_PICKUP_PARTY | 33 | size verified | packetType, AID, itemId, identified, damaged, slot, location, itemType, refine, grade |  |
-| `0x0B69` | ZC_NOTIFY_EFFECT3 | 18 | size verified | packetType, aid, effectId, num |  |
-| `0x0B6E` | ZC_SE_CASHSHOP_OPEN | 14 | size verified | packetType, cashPoints, kafraPoints, tab |  |
-| `0x0B73` | ZC_SOULENERGY | 8 | size verified | AID, num |  |
-| `0x0B77` | ZC_PC_PURCHASE_ITEMLIST | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B78` | ZC_NPC_BARTER_MARKET_ITEMINFO | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B79` | ZC_NPC_EXPANDED_BARTER_MARKET_ITEMINFO | -1 | variable (layout not auto-sized) | packetType, packetLength, items_count, ... |  |
-| `0x0B7A` | ZC_NPC_MARKET_OPEN | -1 | variable (layout not auto-sized) | packetType, packetLength, ... |  |
-| `0x0B7B` | ZC_GUILD_INFO | 118 | size verified | GDID, level, userNum, maxUserNum, userAverageLevel, exp, maxExp, point, honor, virtue, emblemVersion, guild... |  |
-| `0x0B7C` | ZC_BAN_LIST | -1 | variable (layout not auto-sized) | packetType, packetLen, ... |  |
-| `0x0B7D` | ZC_MEMBERMGR_INFO | -1 | variable (layout not auto-sized) | packetLength, ... |  |
-| `0x0B8F` | ZC_OPEN_REFORM_UI | 6 | size verified | ITID |  |
-| `0x0B92` | ZC_ITEM_REFORM_ACK | 5 | size verified | index, result |  |
-| `0x0B9A` | ZC_UI_OPEN2 | 11 | size verified | UIType, data |  |
-| `0x0B9F` | ZC_RESPONSE_ENCHANT | 10 | size verified | msgId, ITID |  |
-| `0x0BA1` | ZC_DIALOG_TEXT_ALIGN | 3 | size verified | align |  |
-| `0x0BA4` | ZC_PROPERTY_HOMUN | 85 | size verified | packetType, name[NAME_LENGTH], flags, level, hunger, intimacy, atk2, matk, hit, crit, def, mdef, flee, amot... |  |
-| `0x0BAE` | ZC_ACK_TAKEOFF_EQUIP_ALL | 3 | size verified | result |  |
+| `0x00B0` | ZC_PAR_CHANGE | 8 | tamanho verificado | varID, count |[PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) |
+| `0x00B4` | ZC_SAY_DIALOG | -1 | variável (layout sem tamanho automático) | PacketLength, NpcID, ... |  |
+| `0x00B4` | ZC_SAY_DIALOG2 | -1 | variável (layout sem tamanho automático) | PacketLength, NpcID, ... |  |
+| `0x00B5` | ZC_WAIT_DIALOG | 6 | tamanho verificado | NpcID |  |
+| `0x00B5` | ZC_WAIT_DIALOG2 | 6 | tamanho verificado | NpcID |  |
+| `0x00BC` | ZC_STATUS_CHANGE_ACK | 6 | tamanho verificado | packetType, sp, ok, value |  |
+| `0x00BE` | ZC_STATUS_CHANGE | 5 | tamanho verificado | statusID, value |  |
+| `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] |  |
+| `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | tamanho verificado | result |  |
+| `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result |  |
+| `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | tamanho verificado | AID, xPos, yPos |  |
+| `0x0109` | ZC_NOTIFY_CHAT_PARTY | -1 | variável (layout sem tamanho automático) | PacketLength, AID, ... |  |
+| `0x010F` | ZC_SKILLINFO_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0110` | ZC_ACK_TOUSESKILL | 14 | tamanho verificado | packetType, skillId, btype, itemId, flag, cause |  |
+| `0x0111` | ZC_ADD_SKILL | 39 | tamanho verificado | packetType, skill |  |
+| `0x0115` | ZC_NOTIFY_SKILL_POSITION | 35 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, xPos, yPos, damage, level, count, action |  |
+| `0x0117` | ZC_NOTIFY_GROUNDSKILL | 18 | tamanho verificado | SKID, AID, level, xPos, yPos, startTime |  |
+| `0x0121` | ZC_NOTIFY_CARTITEM_COUNTINFO | 14 | tamanho verificado | curCount, maxCount, curWeight, maxWeight |  |
+| `0x012C` | cart_additem_ack | 3 | tamanho verificado | result |  |
+| `0x0131` | ZC_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
+| `0x0139` | ZC_ATTACK_FAILURE_FOR_DISTANCE | 16 | tamanho verificado | targetAID, targetXPos, targetYPos, xPos, yPos, currentAttRange | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) |
+| `0x013A` | ZC_ATTACK_RANGE | 4 | tamanho verificado | currentAttRange | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) |
+| `0x0147` | ZC_AUTORUN_SKILL | 39 | tamanho verificado | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag |  |
+| `0x014C` | ZC_MYGUILD_BASIC_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ... |  |
+| `0x0160` | ZC_POSITION_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ..., positionID, right, ranking, payRate |  |
+| `0x0162` | ZC_GUILD_SKILLINFO | -1 | variável (layout sem tamanho automático) | PacketLength, skillPoint, ... |  |
+| `0x0166` | ZC_POSITION_ID_NAME_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ..., positionID, posName[NAME_LENGTH] |  |
+| `0x0191` | ZC_TALKBOX_CHATCONTENTS | 27 | tamanho não calculado automaticamente | aid, message[TALKBOX_MESSAGE_SIZE] |  |
+| `0x0196` | sc_notick | 9 | tamanho verificado | index, AID, state |  |
+| `0x0196` | status_change_end | 9 | tamanho verificado | index, AID, state |  |
+| `0x019E` | ZC_START_CAPTURE | 2 | tamanho verificado |  |  |
+| `0x01A0` | ZC_TRYCAPTURE_MONSTER | 3 | tamanho verificado | result |  |
+| `0x01A2` | ZC_PROPERTY_PET | 37 | tamanho verificado | szName[NAME_LENGTH], bModified, nLevel, nFullness, nRelationship, ITID, job |  |
+| `0x01A4` | ZC_CHANGESTATE_PET | 11 | tamanho verificado | type, GID, data |  |
+| `0x01AD` | ZC_MAKINGARROW_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x01B3` | ZC_SHOW_IMAGE | 67 | tamanho verificado | packetType, image[64], type |  |
+| `0x01C9` | graffiti_entry | 97 | tamanho verificado | AID, creatorAID, xPos, yPos, job, isVisible, isContens, msg[80] |  |
+| `0x01D0` | ZC_SPIRITS | 8 | tamanho verificado | AID, num |  |
+| `0x01D3` | ZC_SOUND | 35 | tamanho verificado | name[NAME_LENGTH], act, term, AID |  |
+| `0x01DE` | ZC_NOTIFY_SKILL | 33 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, damage, level, count, action |  |
+| `0x01E1` | ZC_SPIRITS2 | 8 | tamanho verificado | AID, num |  |
+| `0x0229` | ZC_STATE_CHANGE | 15 | tamanho verificado | packetType, AID, bodyState, healthState, effectState, isPKModeON |  |
+| `0x025A` | ZC_MAKINGITEM_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, makeItem, ... |  |
+| `0x02C5` | ZC_PARTY_JOIN_REQ_ACK | 30 | tamanho verificado | characterName[NAME_LENGTH], result |  |
+| `0x02C6` | ZC_PARTY_JOIN_REQ | 30 | tamanho verificado | GRID, groupName[NAME_LENGTH] |  |
+| `0x02C9` | ZC_PARTY_CONFIG | 3 | tamanho verificado | packetType, denyPartyInvites |  |
+| `0x02D3` | notify_bounditem | 4 | tamanho verificado | index |  |
+| `0x02EB` | authok | 13 | tamanho verificado | startTime, PosDir[3], xSize, ySize, font | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) |
+| `0x02F7` | ZC_UPDATE_GDID | 47 | tamanho verificado | guildId, emblemVersion, mode, isMaster, interSid, guildName[NAME_LENGTH], masterGID |  |
+| `0x043D` | ZC_SKILL_POSTDELAY | 8 | tamanho verificado | SKID, DelayTM |  |
+| `0x043F` | status_change2 | 25 | tamanho verificado | index, AID, state, Left, val1, val2, val3 |  |
+| `0x0442` | ZC_SKILL_SELECT_REQUEST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, flag, ... |  |
+| `0x07E1` | ZC_SKILLINFO_UPDATE2 | 15 | tamanho verificado | packetType, id, inf, level, sp, range2, upFlag |  |
+| `0x07FD` | ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item | -1 | variável (o Hercules envia 39) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], boxItemID_len, BoxItemID |  |
+| `0x07FD` | item_drop_announce | -1 | variável (o Hercules envia 59) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], monsterNameLen, monsterName[NAME_LENGTH] |  |
+| `0x07FE` | ZC_PLAY_NPC_BGM | 26 | tamanho verificado | bgm[NAME_LENGTH] |  |
+| `0x080E` | ZC_NOTIFY_HP_TO_GROUPM | 14 | tamanho verificado | AID, hp, maxhp |  |
+| `0x0814` | ZC_BUYING_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
+| `0x0816` | ZC_DISAPPEAR_BUYING_STORE_ENTRY | 6 | tamanho verificado | packetType, makerAID |  |
+| `0x0849` | ZC_SE_PC_BUY_CASHITEM_RESULT | 16 | tamanho verificado | packetType, itemId, result, cashPoints, kafraPoints |  |
+| `0x08C8` | damage | 34 | tamanho verificado | GID, targetGID, startTime, attackMT, attackedMT, damage, is_sp_damaged, count, action, leftDamage | [DAMAGE](In/MapServer/DAMAGE.md) |
+| `0x08D6` | script_clear | 6 | tamanho verificado | NpcID |  |
+| `0x08D7` | bgqueue_register | 28 | tamanho verificado | type, bg_name[NAME_LENGTH] |  |
+| `0x08D8` | bgqueue_ack | 27 | tamanho verificado | type, bg_name[NAME_LENGTH] |  |
+| `0x08D9` | bgqueue_notify_entry | 30 | tamanho verificado | name[NAME_LENGTH], position |  |
+| `0x08DB` | bgqueue_notice_delete | 27 | tamanho verificado | type, bg_name[NAME_LENGTH] |  |
+| `0x08DF` | bgqueue_battlebegins | 50 | tamanho verificado | bg_name[NAME_LENGTH], game_name[NAME_LENGTH] |  |
+| `0x090A` | bgqueue_checkstate | 26 | tamanho verificado | bg_name[NAME_LENGTH] |  |
+| `0x096D` | ZC_MERGE_ITEM_OPEN | -1 | variável (layout sem tamanho automático) | packetType, packetLen, ... |  |
+| `0x096F` | ZC_ACK_MERGE_ITEM | 7 | tamanho verificado | packetType, index, amount, reason |  |
+| `0x097B` | ZC_PERSONAL_INFOMATION | -1 | variável (layout sem tamanho automático) | packetType, length, total_exp, total_death, total_drop, ... |  |
+| `0x0983` | status_change | 29 | tamanho verificado | index, AID, state, Total, Left, val1, val2, val3 | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) |
+| `0x098A` | ZC_CLANINFO | -1 | variável (o Hercules envia 74) | PacketLength, ClanID, ClanName[NAME_LENGTH], MasterName[NAME_LENGTH], Map[MAP_NAME_LENGTH_EXT], AllyCount, ... |  |
+| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | tamanho verificado | index, wearLocation, wItemSpriteNumber, result |  |
+| `0x099B` | maptypeproperty2 | 8 | tamanho não calculado automaticamente | type, ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ... |  |
+| `0x09A6` | banking_check | 12 | tamanho verificado | Money, Reason |  |
+| `0x09A8` | banking_deposit_ack | 16 | tamanho verificado | Reason, Money, Balance |  |
+| `0x09AA` | banking_withdraw_ack | 16 | tamanho verificado | Reason, Money, Balance |  |
+| `0x09C1` | ZC_C_MARKERINFO | 10 | tamanho verificado | AID, xPos, yPos |  |
+| `0x09CA` | skill_entry | -1 | variável (o Hercules envia 23) | PacketLength, AID, creatorAID, xPos, yPos, job, RadiusRange, isVisible, level | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) |
+| `0x09CB` | ZC_USE_SKILL | 17 | tamanho verificado | SKID, level, targetAID, srcAID, result |  |
+| `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... |  |
+| `0x09FD` | unit_walking | -1 | variável (o Hercules envia 114) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) |
+| `0x09FE` | spawn_unit | -1 | variável (o Hercules envia 107) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) |
+| `0x09FF` | idle_unit | -1 | variável (o Hercules envia 108) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) |
+| `0x0A0E` | ZC_BATTLEFIELD_NOTIFY_HP | 14 | tamanho verificado | AID, hp, maxhp |  |
+| `0x0A15` | ZC_GOLDPCCAFE_POINT | 12 | tamanho verificado | isActive, mode, point, playedTime |  |
+| `0x0A17` | ZC_DYNAMICNPC_CREATE_RESULT | 6 | tamanho verificado | result |  |
+| `0x0A1E` | ZC_ACK_CLOSE_ROULETTE | 3 | tamanho verificado | packetType, result |  |
+| `0x0A30` | ZC_ACK_REQNAMEALL | 106 | tamanho verificado | gid, name[NAME_LENGTH], party_name[NAME_LENGTH], guild_name[NAME_LENGTH], position_name[NAME_LENGTH], title... | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) |
+| `0x0A3B` | ZC_EQUIPMENT_EFFECT | -1 | variável (layout sem tamanho automático) | packetType, packetLength, aid, status, ... |  |
+| `0x0A3F` | ZC_UPDATE_CARDSLOT | 11 | tamanho verificado | packetType, wearState, cardSlot, itemId, equipFlag |  |
+| `0x0A4E` | ZC_RANDOM_COMBINE_ITEM_UI_OPEN | 6 | tamanho verificado | packetType, itemId |  |
+| `0x0A50` | ZC_ACK_RANDOM_COMBINE_ITEM | 4 | tamanho verificado | packetType, result |  |
+| `0x0A51` | ZC_CHECKNAME | 34 | tamanho verificado | CharId, Class, BaseLevel, Name[24] |  |
+| `0x0A53` | ZC_ACK_UPLOAD_MACRO_DETECTOR | 10 | tamanho verificado | captchaKey[4], captchaFlag |  |
+| `0x0A55` | ZC_COMPLETE_UPLOAD_MACRO_DETECTOR_CAPTCHA | 2 | tamanho verificado |  |  |
+| `0x0A57` | ZC_ACK_APPLY_MACRO_DETECTOR | 6 | tamanho verificado | status |  |
+| `0x0A58` | ZC_APPLY_MACRO_DETECTOR | 8 | tamanho verificado | imageSize, captchaKey[4] |  |
+| `0x0A59` | ZC_APPLY_MACRO_DETECTOR_CAPTCHA | -1 | variável (layout sem tamanho automático) | PacketLength, captchaKey[4], ... |  |
+| `0x0A5B` | ZC_REQ_ANSWER_MACRO_DETECTOR | 7 | tamanho verificado | retryCount, timeout |  |
+| `0x0A5D` | ZC_CLOSE_MACRO_DETECTOR | 6 | tamanho verificado | status |  |
+| `0x0A6A` | ZC_ACK_PREVIEW_MACRO_DETECTOR | 12 | tamanho verificado | captchaFlag, imageSize, captchaKey[4] |  |
+| `0x0A6B` | ZC_PREVIEW_MACRO_DETECTOR_CAPTCHA | -1 | variável (layout sem tamanho automático) | PacketLength, captchaKey[4], ... |  |
+| `0x0A6D` | ZC_ACK_PLAYER_AID_IN_RANGE | -1 | variável (layout sem tamanho automático) | PacketLength, ... |  |
+| `0x0A78` | ZC_VIEW_CAMERAINFO | 15 | tamanho verificado | packetType, action, range, rotation, latitude |  |
+| `0x0AA0` | ZC_OPEN_REFINING_UI | 2 | tamanho verificado | packetType |  |
+| `0x0AA2` | ZC_REFINING_MATERIAL_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, itemIndex, blacksmithBlessing, ... |  |
+| `0x0AA7` | ZC_MOVE_ITEM_FAILED | 6 | tamanho verificado | packetType, itemIndex, itemCount |  |
+| `0x0AB4` | ZC_RANDOM_UPGRADE_ITEM_UI_OPEN | 6 | tamanho verificado | packetType, itemId |  |
+| `0x0AB7` | ZC_ACK_RANDOM_UPGRADE_ITEM | 4 | tamanho verificado | packetType, result |  |
+| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level |  |
+| `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
+| `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... |  |
+| `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
+| `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] |  |
+| `0x0AE2` | ZC_UI_OPEN | 7 | tamanho verificado | UIType, data |  |
+| `0x0AE7` | ZC_ADVENTURER_AGENCY_JOIN_REQ | 38 | tamanho verificado | packetType, GRID, AID, groupName[NAME_LENGTH], level, job |  |
+| `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |
+| `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | tamanho verificado | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |
+| `0x0AFB` | ZC_AUTOSPELLLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B08` | ZC_INVENTORY_START | -1 | variável (layout sem tamanho automático) | packetType, packetLength, invType, ... |  |
+| `0x0B0B` | ZC_INVENTORY_END | 4 | tamanho verificado | packetType, invType, flag |  |
+| `0x0B15` | ZC_ACK_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE | 7 | tamanho verificado | packetType, result, itemId |  |
+| `0x0B17` | ZC_ACK_EXTEND_BODYITEM_SIZE | 3 | tamanho verificado | packetType, result |  |
+| `0x0B18` | ZC_EXTEND_BODYITEM_SIZE | 4 | tamanho verificado | packetType, expansionSize | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) |
+| `0x0B1A` | ZC_USESKILL_ACK | 29 | tamanho verificado | packetType, srcId, dstId, x, y, skillId, element, delayTime, disposable, attackMT |  |
+| `0x0B1B` | ZC_NOTIFY_ACTORINIT | 2 | tamanho verificado | packetType |  |
+| `0x0B1D` | ZC_PING_LIVE | 2 | tamanho verificado | packetType |  |
+| `0x0B27` | ZC_GUILD_AGIT_INFO | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B2D` | ZC_REQ_ACK_AGIT_INVESTMENT | 11 | tamanho verificado | packetType, castle_id, economy, defense |  |
+| `0x0B2E` | ZC_REQ_ACK_MOVE_GUILD_AGIT | 4 | tamanho verificado | packetType, result |  |
+| `0x0B36` | ZC_GUILD_EMBLEM_IMG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, result, guild_id, emblem_id, ... |  |
+| `0x0B37` | ZC_EQUIPWIN_MICROSCOPE | -1 | variável (layout sem tamanho automático) | PacketLength, characterName[NAME_LENGTH], job, head, accessory, accessory2, accessory3, robe, headpalette, ... |  |
+| `0x0B3D` | ZC_PC_PURCHASE_ITEMLIST_FROMMC | -1 | variável (layout sem tamanho automático) | packetType, packetLength, AID, venderId, ... |  |
+| `0x0B3F` | ZC_ACK_ADD_ITEM_RODEX | 64 | tamanho verificado | result, index, count, itemId, type, IsIdentified, IsDamaged, slot, optionData[MAX_ITEM_OPTIONS], weight, fa... |  |
+| `0x0B40` | ZC_PC_PURCHASE_MYITEMLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, AID, ... |  |
+| `0x0B41` | ZC_ITEM_PICKUP_ACK | 70 | tamanho verificado | Index, count, nameid, IsIdentified, IsDamaged, slot, location, type, result, HireExpireDate, bindOnEquipTyp... | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) |
+| `0x0B42` | ZC_ADD_EXCHANGE_ITEM | 62 | tamanho verificado | packetType, itemId, itemType, amount, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], location, l... |  |
+| `0x0B43` | ZC_CHANGE_ITEM_OPTION | 48 | tamanho verificado | packetType, index, isDamaged, slot, option_data[MAX_ITEM_OPTIONS], refiningLevel, grade |  |
+| `0x0B44` | ZC_ADD_ITEM_TO_STORE | 58 | tamanho verificado | packetType, index, amount, itemId, itemType, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], refi... |  |
+| `0x0B45` | ZC_ADD_ITEM_TO_CART | 58 | tamanho verificado | packetType, index, amount, itemId, itemType, identified, damaged, slot, option_data[MAX_ITEM_OPTIONS], refi... |  |
+| `0x0B47` | ZC_CHANGE_GUILD | 14 | tamanho verificado | packetType, guild_id, emblem_id, AID |  |
+| `0x0B4E` | ZC_NPC_MARKET_PURCHASE_RESULT | -1 | variável (layout sem tamanho automático) | PacketLength, result, ... |  |
+| `0x0B5A` | ZC_GRADE_ENCHANT_MATERIAL_LIST | -1 | variável (layout sem tamanho automático) | PacketLength, index, success_chance, blessing_info, protect_itemid, protect_amount, ... |  |
+| `0x0B5D` | ZC_GRADE_ENCHANT_ACK | 10 | tamanho verificado | index, grade, result |  |
+| `0x0B5E` | ZC_GRADE_ENCHANT_BROADCAST_RESULT | 33 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, grade, status |  |
+| `0x0B63` | ZC_ACK_READ_RODEX | -1 | variável (layout sem tamanho automático) | PacketLength, opentype, MailID, TextcontentsLength, zeny, ItemCnt, ... |  |
+| `0x0B64` | ZC_SEARCH_STORE_INFO_ACK | -1 | variável (layout sem tamanho automático) | packetType, packetLength, firstPage, nextPage, usesCount, ... |  |
+| `0x0B65` | ZC_REPAIRITEMLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B67` | ZC_ITEM_PICKUP_PARTY | 33 | tamanho verificado | packetType, AID, itemId, identified, damaged, slot, location, itemType, refine, grade |  |
+| `0x0B69` | ZC_NOTIFY_EFFECT3 | 18 | tamanho verificado | packetType, aid, effectId, num |  |
+| `0x0B6E` | ZC_SE_CASHSHOP_OPEN | 14 | tamanho verificado | packetType, cashPoints, kafraPoints, tab |  |
+| `0x0B73` | ZC_SOULENERGY | 8 | tamanho verificado | AID, num |  |
+| `0x0B77` | ZC_PC_PURCHASE_ITEMLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B78` | ZC_NPC_BARTER_MARKET_ITEMINFO | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B79` | ZC_NPC_EXPANDED_BARTER_MARKET_ITEMINFO | -1 | variável (layout sem tamanho automático) | packetType, packetLength, items_count, ... |  |
+| `0x0B7A` | ZC_NPC_MARKET_OPEN | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
+| `0x0B7B` | ZC_GUILD_INFO | 118 | tamanho verificado | GDID, level, userNum, maxUserNum, userAverageLevel, exp, maxExp, point, honor, virtue, emblemVersion, guild... |  |
+| `0x0B7C` | ZC_BAN_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLen, ... |  |
+| `0x0B7D` | ZC_MEMBERMGR_INFO | -1 | variável (layout sem tamanho automático) | packetLength, ... |  |
+| `0x0B8F` | ZC_OPEN_REFORM_UI | 6 | tamanho verificado | ITID |  |
+| `0x0B92` | ZC_ITEM_REFORM_ACK | 5 | tamanho verificado | index, result |  |
+| `0x0B9A` | ZC_UI_OPEN2 | 11 | tamanho verificado | UIType, data |  |
+| `0x0B9F` | ZC_RESPONSE_ENCHANT | 10 | tamanho verificado | msgId, ITID |  |
+| `0x0BA1` | ZC_DIALOG_TEXT_ALIGN | 3 | tamanho verificado | align |  |
+| `0x0BA4` | ZC_PROPERTY_HOMUN | 85 | tamanho verificado | packetType, name[NAME_LENGTH], flags, level, hunger, intimacy, atk2, matk, hit, crit, def, mdef, flee, amot... |  |
+| `0x0BAE` | ZC_ACK_TAKEOFF_EQUIP_ALL | 3 | tamanho verificado | result |  |
 
-Packets that Hercules builds by hand in `clif.cpp` (without a struct) are not listed here, for example `PLAYER_MOVE` (0x0087), `UNIT_VANISH` (0x0080), `UNIT_STOP_MOVE` (0x0088), `ITEM_DISAPPEAR` (0x00A1), `ACTION_FAILURE` (0x013B), `RESURRECTION` (0x0148), `EXP_GAIN` (0x0ACC), and `LONG_PARAMETER_CHANGE` (0x0ACB, declared with `DEFINE_PACKET_ID`); the ones the client needs are documented individually and listed in [`INDEX.md`](INDEX.md). Find others with `WFIFOW(fd, 0) = 0x....` or `// ZC_...` comments in `clif.cpp`.
+Os pacotes que o Hercules monta à mão em `clif.cpp` (sem uma struct) não estão listados aqui, por exemplo `PLAYER_MOVE` (0x0087), `UNIT_VANISH` (0x0080), `UNIT_STOP_MOVE` (0x0088), `ITEM_DISAPPEAR` (0x00A1), `ACTION_FAILURE` (0x013B), `RESURRECTION` (0x0148), `EXP_GAIN` (0x0ACC) e `LONG_PARAMETER_CHANGE` (0x0ACB, declarado com `DEFINE_PACKET_ID`); os que o cliente precisa estão documentados individualmente e listados em [`INDEX.md`](INDEX.md). Encontre os demais com `WFIFOW(fd, 0) = 0x....` ou comentários `// ZC_...` em `clif.cpp`.
 
-## Client to server (map server): 303 handlers
+## Cliente para servidor (servidor de mapa): 303 handlers
 
-One row per Hercules handler: the ID registered for PACKETVER 20220406 (the shuffle table wins over older registrations). `Offsets` are the field positions Hercules reads (from `packet()`); the first field is at 2.
+Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a tabela de shuffle prevalece sobre registros mais antigos). `Offsets` são as posições dos campos que o Hercules lê (a partir de `packet()`); o primeiro campo fica em 2.
 
-| ID | Hercules name | Handler | Offsets | Size | Doc |
+| ID | Nome no Hercules | Handler | Offsets | Size | Doc |
 |---|---|---|---|---:|---|
 | `0x007D` |  | pLoadEndAck | 0 | 2 | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) |
 | `0x0090` |  | pNpcClicked | 2 | 7 | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) |

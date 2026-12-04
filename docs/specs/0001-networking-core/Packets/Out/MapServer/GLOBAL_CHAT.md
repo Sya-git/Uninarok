@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_REQUEST_CHAT` |
-| **Packet ID** | `0x00F3` |
-| **Declared size** | Variable (`Size = -1`) |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_REQUEST_CHAT` |
+| **ID do pacote** | `0x00F3` |
+| **Tamanho declarado** | Variable (`Size = -1`) |
 | **Status** | implemented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Real server 2026-11-22 (Hercules built for 20220406): sent and received on the local server (SPEC-0010 T8.6). Capture: no; handler `clif->pGlobalMessage` registered for this ID in `packets_shuffle_main.h` |
-| **Allocates** | cold packet: it holds its text |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Servidor real 2026-11-22 (Hercules compilado para 20220406): enviado e recebido no servidor local (SPEC-0010 T8.6). Captura: não; handler `clif->pGlobalMessage` registrado para este ID em `packets_shuffle_main.h` |
+| **Aloca** | pacote frio: guarda seu texto |
 
-**Hercules usage:** Handled by `clif_parse_GlobalMessage` (offsets 2 and 4).
+**Uso no Hercules:** Tratado por `clif_parse_GlobalMessage` (offsets 2 e 4).
 
-**Description:** Sends a public chat message.
+**Descrição:** Envia uma mensagem de chat público.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x00F3`. |
-| PacketLength | `ushort` | 2 bytes | Total length including header. |
-| Message | text | n bytes | NUL-terminated `<name> : <text>`; the server checks that the prefix is the player's own name. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x00F3`. |
+| PacketLength | `ushort` | 2 bytes | Comprimento total incluindo o cabeçalho. |
+| Message | texto | n bytes | `<name> : <text>` terminado em NUL; o servidor verifica se o prefixo é o próprio nome do jogador. |
 
-**Serialization:** variable packet; `WireSize = 4 + bytes + 1`. Text encoding is Windows-1252 by default (spec section 6); the client writes ASCII so far. A text that starts with `@` or `#` after the name is a command of the server; one the account's group does not have is a chat line as any other, sent back as [OWN_MESSAGE](../../In/MapServer/OWN_MESSAGE.md).
+**Serialização:** pacote variável; `WireSize = 4 + bytes + 1`. A codificação do texto é Windows-1252 por padrão (seção 6 da spec); até agora o cliente escreve ASCII. Um texto que começa com `@` ou `#` após o nome é um comando do servidor; um que o grupo da conta não possui é uma linha de chat como qualquer outra, devolvida como [OWN_MESSAGE](../../In/MapServer/OWN_MESSAGE.md).

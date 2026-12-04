@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_LOGIN4` |
-| **Packet ID** | `0x027C` |
-| **Declared size** | 60 bytes, fixed |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_LOGIN4` |
+| **ID do pacote** | `0x027C` |
+| **Tamanho declarado** | 60 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Registered and processed by the login server; `MacAddress` is currently ignored.
+**Uso no Hercules:** Registrado e processado pelo servidor de login; `MacAddress` é atualmente ignorado.
 
-**Description:** MD5-based login request that also carries a client MAC address.
+**Descrição:** Pedido de login baseado em MD5 que também carrega o endereço MAC do cliente.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x027C`. |
-| Version | `uint32` | 4 bytes | Client version. |
-| Id | fixed byte array | 24 bytes | Account username. |
-| PasswordMd5 | `byte[16]` | 16 bytes | MD5 password digest. |
-| ClientType | `uint8` | 1 byte | Client type. |
-| MacAddress | fixed byte array | 13 bytes | MAC address field. Hercules' login parser currently leaves this field unused. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x027C`. |
+| Version | `uint32` | 4 bytes | Versão do cliente. |
+| Id | array de bytes fixo | 24 bytes | Nome de usuário da conta. |
+| PasswordMd5 | `byte[16]` | 16 bytes | Digest MD5 da senha. |
+| ClientType | `uint8` | 1 byte | Tipo de cliente. |
+| MacAddress | array de bytes fixo | 13 bytes | Campo de endereço MAC. O parser de login do Hercules atualmente deixa este campo sem uso. |

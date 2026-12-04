@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_TIME` |
-| **Packet ID** | `0x007F` |
-| **Declared size** | 6 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_TIME` |
+| **ID do pacote** | `0x007F` |
+| **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; `clif_notify_time`, `clif.cpp` (4-byte tick at offset 2) Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; `clif_notify_time`, `clif.cpp` (tick de 4 bytes no offset 2) Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by Hercules in response to a client time request.
+**Uso no Hercules:** Enviado pelo Hercules em resposta a um pedido de horário do cliente.
 
-**Description:** Returns the map server's current tick value.
+**Descrição:** Devolve o valor atual do tick do servidor de mapa.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x007F`. |
-| ServerTimestamp | `uint` | 4 bytes | Current server tick returned in response to a time request. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x007F`. |
+| ServerTimestamp | `uint` | 4 bytes | Tick atual do servidor devolvido em resposta a um pedido de horário. |
 
-**Parsing:** reply to `HEARTBEAT_REQUEST` (0x0360). It is not `0x0188`, which Hercules uses for `ZC_ACK_ITEMREFINING`.
+**Leitura:** resposta a `HEARTBEAT_REQUEST` (0x0360). Não é `0x0188`, que o Hercules usa para `ZC_ACK_ITEMREFINING`.

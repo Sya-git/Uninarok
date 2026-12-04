@@ -2,20 +2,20 @@
 
 | | |
 |---|---|
-| **Direction** | Client to character server |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x0066` |
-| **Declared size** | 3 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de personagem |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x0066` |
+| **Tamanho declarado** | 3 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Description:** Selects a character slot.
+**Descrição:** Seleciona um slot de personagem.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0066`. |
-| Slot | `byte` | 1 byte | Index of the character slot to select. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0066`. |
+| Slot | `byte` | 1 byte | Índice do slot de personagem a selecionar. |
 
-**Serialization:** writes 3 bytes in table order.
+**Serialização:** escreve 3 bytes na ordem da tabela.

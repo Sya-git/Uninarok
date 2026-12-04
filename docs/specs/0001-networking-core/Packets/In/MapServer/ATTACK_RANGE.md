@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ATTACK_RANGE` |
-| **Packet ID** | `0x013A` |
-| **Declared size** | 4 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ATTACK_RANGE` |
+| **ID do pacote** | `0x013A` |
+| **Tamanho declarado** | 4 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout from `packets_struct.h` (`PACKET_ZC_ATTACK_RANGE`) (checked 2026-11-22, SPEC-0011 T0.1). Capture: yes, SPEC-0010 `world-*.bin` (6, range 1 bare-handed) |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout de `packets_struct.h` (`PACKET_ZC_ATTACK_RANGE`) (verificado em 2026-11-22, SPEC-0011 T0.1). Captura: sim, SPEC-0010 `world-*.bin` (6, alcance 1 de mãos nuas) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_updatestatus` (`SP_ATTACKRANGE`) at map entry and when equipment changes the range.
+**Uso no Hercules:** Enviado por `clif_updatestatus` (`SP_ATTACKRANGE`) na entrada no mapa e quando o equipamento muda o alcance.
 
-**Description:** The own character's basic attack range in cells.
+**Descrição:** O alcance de ataque básico do próprio personagem, em células.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x013A`. |
-| Range | `short` | 2 bytes | Attack range in cells (`currentAttRange`). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x013A`. |
+| Range | `short` | 2 bytes | Alcance de ataque em células (`currentAttRange`). |
 
-**Parsing:** read the field; ends with `Remaining == 0`.
+**Leitura:** leia o campo; termina com `Remaining == 0`.

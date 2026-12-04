@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_REFUSE_LOGIN_R3` (uses the `PACKET_AC_REFUSE_LOGIN_R2` layout) |
-| **Packet ID** | `0x0B02` |
-| **Declared size** | 26 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_REFUSE_LOGIN_R3` (usa o layout `PACKET_AC_REFUSE_LOGIN_R2`) |
+| **ID do pacote** | `0x0B02` |
+| **Tamanho declarado** | 26 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by the login server for authentication failures at this packet version.
+**Uso no Hercules:** Enviado pelo servidor de login para falhas de autenticação nesta versão de pacotes.
 
-**Description:** Login refusal packet containing an error code and a fixed-width block-date value. The exact error-code meanings are not yet documented.
+**Descrição:** Pacote de recusa de login contendo um código de erro e um valor de data de bloqueio de largura fixa. Os significados exatos dos códigos de erro ainda não estão documentados.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0B02`. |
-| ErrorCode | `int` | 4 bytes | Login refusal/error code. |
-| BlockDate | fixed byte string | 20 bytes | Block date or related message value; zero bytes are omitted when converted to the in-memory string. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0B02`. |
+| ErrorCode | `int` | 4 bytes | Código de recusa/erro de login. |
+| BlockDate | string de bytes fixa | 20 bytes | Data de bloqueio ou valor de mensagem relacionado; bytes zero são omitidos na conversão para a string em memória. |
 
-**Parsing:** The constructor receives the payload after the packet ID and reads the fields in table order.
+**Leitura:** O construtor recebe o payload após o ID do pacote e lê os campos na ordem da tabela.

@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_ITEM_THROW` |
-| **Packet ID** | `0x0363` |
-| **Declared size** | 6 bytes total, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_ITEM_THROW` |
+| **ID do pacote** | `0x0363` |
+| **Tamanho declarado** | 6 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Real server 2026-11-22 (Hercules built for 20220406): sent and received on the local server, decoded with nothing left over (SPEC-0010 T8.5). Capture: no; handler `clif->pDropItem` registered for this ID in `packets_shuffle_main.h` |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Servidor real 2026-11-22 (Hercules compilado para 20220406): enviado e recebido no servidor local, decodificado sem sobra (SPEC-0010 T8.5). Captura: não; handler `clif->pDropItem` registrado para este ID em `packets_shuffle_main.h` |
+| **Aloca** | não |
 
-**Hercules usage:** Handled by `clif_parse_DropItem` (offsets 2 and 4).
+**Uso no Hercules:** Tratado por `clif_parse_DropItem` (offsets 2 e 4).
 
-**Description:** Drops items from the inventory onto the ground.
+**Descrição:** Larga itens do inventário no chão.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0363`. |
-| InventoryIndex | `ushort` | 2 bytes | Inventory index **plus 2** (the server subtracts 2). |
-| Amount | `ushort` | 2 bytes | Amount to drop. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0363`. |
+| InventoryIndex | `ushort` | 2 bytes | Índice do inventário **mais 2** (o servidor subtrai 2). |
+| Amount | `ushort` | 2 bytes | Quantidade a largar. |

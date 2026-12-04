@@ -2,20 +2,20 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_REQNAME_BYGID` |
-| **Packet ID** | `0x0369` |
-| **Declared size** | 6 bytes total, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_REQNAME_BYGID` |
+| **ID do pacote** | `0x0369` |
+| **Tamanho declarado** | 6 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; handler `clif->pSolveCharName` registered for this ID in `packets_shuffle_main.h` |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pSolveCharName` registrado para este ID em `packets_shuffle_main.h` |
+| **Aloca** | não |
 
-**Hercules usage:** Handled by `clif_parse_SolveCharName`. Answer: `ZC_ACK_REQNAME_BYGID`.
+**Uso no Hercules:** Tratado por `clif_parse_SolveCharName`. Resposta: `ZC_ACK_REQNAME_BYGID`.
 
-**Description:** Asks the name of a character by character ID (not object ID).
+**Descrição:** Pergunta o nome de um personagem pelo ID do personagem (não o ID do objeto).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0369`. |
-| CharId | `uint` | 4 bytes | Character ID whose name is wanted. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0369`. |
+| CharId | `uint` | 4 bytes | ID do personagem cujo nome se quer. |

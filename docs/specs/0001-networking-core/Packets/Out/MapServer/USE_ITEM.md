@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_USE_ITEM` |
-| **Packet ID** | `0x0439` |
-| **Declared size** | 8 bytes total, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_USE_ITEM` |
+| **ID do pacote** | `0x0439` |
+| **Tamanho declarado** | 8 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; handler `clif->pUseItem` registered for this ID in `packets_shuffle_main.h` |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pUseItem` registrado para este ID em `packets_shuffle_main.h` |
+| **Aloca** | não |
 
-**Hercules usage:** Handled by `clif_parse_UseItem` (offsets 2 and 4).
+**Uso no Hercules:** Tratado por `clif_parse_UseItem` (offsets 2 e 4).
 
-**Description:** Uses an inventory item.
+**Descrição:** Usa um item do inventário.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0439`. |
-| InventoryIndex | `ushort` | 2 bytes | Inventory index **plus 2**. |
-| TargetId | `uint` | 4 bytes | Target object ID (the player's own ID for self use). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0439`. |
+| InventoryIndex | `ushort` | 2 bytes | Índice do inventário **mais 2**. |
+| TargetId | `uint` | 4 bytes | ID do objeto do alvo (o próprio ID do jogador para uso em si mesmo). |

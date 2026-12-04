@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x0AC5` |
-| **Declared size** | 156 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x0AC5` |
+| **Tamanho declarado** | 156 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | não |
 
-**Description:** Provides the character ID and network endpoint used to enter the map server.
+**Descrição:** Fornece o ID do personagem e o endpoint de rede usados para entrar no servidor de mapa.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0AC5`. |
-| CharId | `int` | 4 bytes | Character identifier. |
-| MapName | fixed byte string | 16 bytes | Map name. |
-| IpAddress | `byte[4]` | 4 bytes | IPv4 address octets. Stored as `uint IpAddress` (first octet in the lowest byte); `FormatIpAddress()` returns the dotted text (allocates, call once per session). |
-| Port | `ushort` | 2 bytes | Server port. Read as `ushort`: a `short` makes ports above 32767 negative (FR-12). |
-| DnsHost | fixed byte string | 128 bytes | DNS host value. Needs `FixedString512Bytes`: 128 wire bytes can hold 127 characters, more than `FixedString128Bytes` capacity (125). |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0AC5`. |
+| CharId | `int` | 4 bytes | Identificador do personagem. |
+| MapName | string de bytes fixa | 16 bytes | Nome do mapa. |
+| IpAddress | `byte[4]` | 4 bytes | Octetos do endereço IPv4. Armazenado como `uint IpAddress` (primeiro octeto no byte menos significativo); `FormatIpAddress()` devolve o texto com pontos (aloca, chame uma vez por sessão). |
+| Port | `ushort` | 2 bytes | Porta do servidor. Lida como `ushort`: um `short` tornaria negativas as portas acima de 32767 (FR-12). |
+| DnsHost | string de bytes fixa | 128 bytes | Valor do host DNS. Precisa de `FixedString512Bytes`: 128 bytes no fio comportam 127 caracteres, mais do que a capacidade de `FixedString128Bytes` (125). |
 
-**Parsing:** The constructor receives the payload after the packet ID and reads fields in table order.
+**Leitura:** O construtor recebe o payload após o ID do pacote e lê os campos na ordem da tabela.

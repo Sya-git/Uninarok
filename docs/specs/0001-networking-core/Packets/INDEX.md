@@ -1,97 +1,97 @@
-# Packet index
+# Índice de pacotes
 
-One row per documented packet (SPEC-0001, PACKETVER 20220406). Generated from the packet docs; edit the docs, not this table. `Size` is the total including the 2-byte ID. Packets that exist in Hercules but have no doc yet are listed in [`CATALOG.md`](CATALOG.md).
+Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a partir dos docs de pacotes; edite os docs, não esta tabela. `Size` é o total incluindo o ID de 2 bytes. Os pacotes que existem no Hercules mas ainda não têm doc estão listados em [`CATALOG.md`](CATALOG.md).
 
-| Direction | ID | Doc | Size | Status | Frequency |
+| Direção | ID | Doc | Size | Status | Frequência |
 |---|---|---|---:|---|---|
-| Character server to client | `0x006B` | [CHARACTER_DATA](In/CharacterServer/CHARACTER_DATA.md) | variable | verified | cold |
-| Character server to client | `0x006C` | [MAP_ENTER_REQUEST_REFUSED](In/CharacterServer/MAP_ENTER_REQUEST_REFUSED.md) | 3 | implemented | cold |
-| Character server to client | `0x006E` | [CHARACTER_CREATION_FAILED](In/CharacterServer/CHARACTER_CREATION_FAILED.md) | 3 | implemented | cold |
-| Character server to client | `0x082D` | [CHARACTER_SLOTS_INFO](In/CharacterServer/CHARACTER_SLOTS_INFO.md) | variable | verified | cold |
-| Character server to client | `0x08B9` | [PINCODE_LOGINSTATE](In/CharacterServer/PINCODE_LOGINSTATE.md) | 12 | verified | cold |
-| Character server to client | `0x0AC5` | [MAP_ENTER_REQUEST_ACCEPTED](In/CharacterServer/MAP_ENTER_REQUEST_ACCEPTED.md) | 156 | verified | cold |
-| Character server to client | `0x0B6F` | [CHARACTER_CREATION_SUCCESS](In/CharacterServer/CHARACTER_CREATION_SUCCESS.md) | 177 | verified | cold |
-| Client to character server | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
-| Client to character server | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
-| Client to character server | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
-| Client to character server | `0x0A39` | [CREATE_CHARACTER](Out/CharacterServer/CREATE_CHARACTER.md) | 36 | implemented | cold |
-| Client to login server | `0x0064` | [REQUEST_LOGIN](Out/LoginServer/REQUEST_LOGIN.md) | 55 | verified | cold |
-| Client to login server | `0x01DB` | [HASH_CHALLENGE_REQUEST](Out/LoginServer/HASH_CHALLENGE_REQUEST.md) | 2 | documented | cold |
-| Client to login server | `0x01DD` | [LOGIN_REQUEST2](Out/LoginServer/LOGIN_REQUEST2.md) | 47 | documented | cold |
-| Client to login server | `0x01FA` | [LOGIN_REQUEST3](Out/LoginServer/LOGIN_REQUEST3.md) | 48 | documented | cold |
-| Client to login server | `0x0200` | [CONNECTION_KEEPALIVE](Out/LoginServer/CONNECTION_KEEPALIVE.md) | 26 | documented | warm |
-| Client to login server | `0x0204` | [CLIENT_EXECUTABLE_HASH](Out/LoginServer/CLIENT_EXECUTABLE_HASH.md) | 18 | documented | cold |
-| Client to login server | `0x0277` | [LOGIN_REQUEST_PCBANG](Out/LoginServer/LOGIN_REQUEST_PCBANG.md) | 84 | documented | cold |
-| Client to login server | `0x027C` | [LOGIN_REQUEST4](Out/LoginServer/LOGIN_REQUEST4.md) | 60 | documented | cold |
-| Client to login server | `0x02B0` | [LOGIN_REQUEST_HAN](Out/LoginServer/LOGIN_REQUEST_HAN.md) | 85 | documented | cold |
-| Client to login server | `0x0825` | [SSO_LOGIN_REQUEST](Out/LoginServer/SSO_LOGIN_REQUEST.md) | variable | documented | cold |
-| Client to login server | `0x09A3` | [MOBILE_OTP_ACK](Out/LoginServer/MOBILE_OTP_ACK.md) | variable | documented | cold |
-| Client to login server | `0x0ACF` | [LOGIN_OTP_REQUEST](Out/LoginServer/LOGIN_OTP_REQUEST.md) | 68 | documented | cold |
-| Client to login server | `0x0AD0` | [OTP_CODE_SUBMISSION](Out/LoginServer/OTP_CODE_SUBMISSION.md) | 11 | documented | cold |
-| Client to map server | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
-| Client to map server | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | documented | cold |
-| Client to map server | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
-| Client to map server | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variable | implemented | warm |
-| Client to map server | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
-| Client to map server | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
-| Client to map server | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
-| Client to map server | `0x0360` | [HEARTBEAT_REQUEST](Out/MapServer/HEARTBEAT_REQUEST.md) | 6 | verified | warm |
-| Client to map server | `0x0361` | [CHANGE_DIRECTION](Out/MapServer/CHANGE_DIRECTION.md) | 5 | implemented | warm |
-| Client to map server | `0x0362` | [PICKUP_ITEM](Out/MapServer/PICKUP_ITEM.md) | 6 | implemented | warm |
-| Client to map server | `0x0363` | [DROP_ITEM](Out/MapServer/DROP_ITEM.md) | 6 | implemented | warm |
-| Client to map server | `0x0366` | [USE_SKILL_TO_POS](Out/MapServer/USE_SKILL_TO_POS.md) | 10 | documented | warm |
-| Client to map server | `0x0368` | [REQUEST_UNIT_NAME](Out/MapServer/REQUEST_UNIT_NAME.md) | 6 | documented | warm |
-| Client to map server | `0x0369` | [REQUEST_UNIT_NAME_BY_ID](Out/MapServer/REQUEST_UNIT_NAME_BY_ID.md) | 6 | documented | warm |
-| Client to map server | `0x0436` | [REQUEST_ENTER_MAP](Out/MapServer/REQUEST_ENTER_MAP.md) | 23 | verified | cold |
-| Client to map server | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
-| Client to map server | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | documented | hot |
-| Client to map server | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | documented | warm |
-| Login server to client | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
-| Login server to client | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
-| Login server to client | `0x01DC` | [HASH_CHALLENGE](In/LoginServer/HASH_CHALLENGE.md) | variable | documented | cold |
-| Login server to client | `0x09A2` | [MOBILE_OTP_REQUEST](In/LoginServer/MOBILE_OTP_REQUEST.md) | 6 | documented | cold |
-| Login server to client | `0x0AC4` | [ACCEPT_LOGIN](In/LoginServer/ACCEPT_LOGIN.md) | variable | verified | cold |
-| Login server to client | `0x0AE3` | [LOGIN_OTP_RESPONSE](In/LoginServer/LOGIN_OTP_RESPONSE.md) | variable | documented | cold |
-| Login server to client | `0x0B02` | [REFUSE_LOGIN_3](In/LoginServer/REFUSE_LOGIN_3.md) | 26 | implemented | cold |
-| Map server to client | `0x0074` | [MAP_ENTRY_REFUSAL](In/MapServer/MAP_ENTRY_REFUSAL.md) | 3 | implemented | cold |
-| Map server to client | `0x007F` | [SERVER_HEARTBEAT_RESPONSE](In/MapServer/SERVER_HEARTBEAT_RESPONSE.md) | 6 | verified | warm |
-| Map server to client | `0x0080` | [UNIT_VANISH](In/MapServer/UNIT_VANISH.md) | 7 | implemented | hot |
-| Map server to client | `0x0086` | [UNIT_MOVE](In/MapServer/UNIT_MOVE.md) | 16 | implemented | hot |
-| Map server to client | `0x0087` | [PLAYER_MOVE](In/MapServer/PLAYER_MOVE.md) | 12 | implemented | warm |
-| Map server to client | `0x0088` | [UNIT_STOP_MOVE](In/MapServer/UNIT_STOP_MOVE.md) | 10 | implemented | hot |
-| Map server to client | `0x008A` | [UNIT_ACT](In/MapServer/UNIT_ACT.md) | 29 | implemented | hot |
-| Map server to client | `0x008D` | [GLOBAL_MESSAGE](In/MapServer/GLOBAL_MESSAGE.md) | variable | documented | warm |
-| Map server to client | `0x008E` | [OWN_MESSAGE](In/MapServer/OWN_MESSAGE.md) | variable | implemented | cold |
-| Map server to client | `0x0091` | [MAP_CHANGE](In/MapServer/MAP_CHANGE.md) | 22 | verified | cold |
-| Map server to client | `0x009C` | [UNIT_DIRECTION](In/MapServer/UNIT_DIRECTION.md) | 9 | implemented | warm |
-| Map server to client | `0x009D` | [ITEM_ENTRY](In/MapServer/ITEM_ENTRY.md) | 19 | implemented | hot |
-| Map server to client | `0x00A1` | [ITEM_DISAPPEAR](In/MapServer/ITEM_DISAPPEAR.md) | 6 | implemented | hot |
-| Map server to client | `0x00AF` | [DROP_ITEM_ACK](In/MapServer/DROP_ITEM_ACK.md) | 6 | implemented | warm |
-| Map server to client | `0x00B0` | [PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) | 8 | verified | warm |
-| Map server to client | `0x0139` | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) | 16 | implemented | warm |
-| Map server to client | `0x013A` | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) | 4 | verified | cold |
-| Map server to client | `0x013B` | [ACTION_FAILURE](In/MapServer/ACTION_FAILURE.md) | 4 | implemented | cold |
-| Map server to client | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
-| Map server to client | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
-| Map server to client | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
-| Map server to client | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
-| Map server to client | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
-| Map server to client | `0x08C8` | [DAMAGE](In/MapServer/DAMAGE.md) | 34 | verified | hot |
-| Map server to client | `0x0977` | [UNIT_HP](In/MapServer/UNIT_HP.md) | 14 | documented | hot |
-| Map server to client | `0x0983` | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) | 29 | documented | warm |
-| Map server to client | `0x09CA` | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) | variable | documented | warm |
-| Map server to client | `0x09FD` | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) | variable | implemented | hot |
-| Map server to client | `0x09FE` | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) | variable | implemented | hot |
-| Map server to client | `0x09FF` | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) | variable | verified | hot |
-| Map server to client | `0x0A30` | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) | 106 | documented | warm |
-| Map server to client | `0x0AC7` | [MAP_SERVER_CHANGE](In/MapServer/MAP_SERVER_CHANGE.md) | 156 | implemented | cold |
-| Map server to client | `0x0ACB` | [LONG_PARAMETER_CHANGE](In/MapServer/LONG_PARAMETER_CHANGE.md) | 12 | verified | warm |
-| Map server to client | `0x0ACC` | [EXP_GAIN](In/MapServer/EXP_GAIN.md) | 18 | verified | warm |
-| Map server to client | `0x0ADD` | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) | 24 | implemented | hot |
-| Map server to client | `0x0ADE` | [OVERWEIGHT_PERCENT_INFO](In/MapServer/OVERWEIGHT_PERCENT_INFO.md) | 6 | documented | warm |
-| Map server to client | `0x0B09` | [INVENTORY_LIST_NORMAL](In/MapServer/INVENTORY_LIST_NORMAL.md) | variable | implemented | cold |
-| Map server to client | `0x0B18` | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) | 4 | documented | cold |
-| Map server to client | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variable | implemented | cold |
-| Map server to client | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
+| Servidor de personagem para cliente | `0x006B` | [CHARACTER_DATA](In/CharacterServer/CHARACTER_DATA.md) | variável | verified | cold |
+| Servidor de personagem para cliente | `0x006C` | [MAP_ENTER_REQUEST_REFUSED](In/CharacterServer/MAP_ENTER_REQUEST_REFUSED.md) | 3 | implemented | cold |
+| Servidor de personagem para cliente | `0x006E` | [CHARACTER_CREATION_FAILED](In/CharacterServer/CHARACTER_CREATION_FAILED.md) | 3 | implemented | cold |
+| Servidor de personagem para cliente | `0x082D` | [CHARACTER_SLOTS_INFO](In/CharacterServer/CHARACTER_SLOTS_INFO.md) | variável | verified | cold |
+| Servidor de personagem para cliente | `0x08B9` | [PINCODE_LOGINSTATE](In/CharacterServer/PINCODE_LOGINSTATE.md) | 12 | verified | cold |
+| Servidor de personagem para cliente | `0x0AC5` | [MAP_ENTER_REQUEST_ACCEPTED](In/CharacterServer/MAP_ENTER_REQUEST_ACCEPTED.md) | 156 | verified | cold |
+| Servidor de personagem para cliente | `0x0B6F` | [CHARACTER_CREATION_SUCCESS](In/CharacterServer/CHARACTER_CREATION_SUCCESS.md) | 177 | verified | cold |
+| Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
+| Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
+| Cliente para servidor de personagem | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
+| Cliente para servidor de personagem | `0x0A39` | [CREATE_CHARACTER](Out/CharacterServer/CREATE_CHARACTER.md) | 36 | implemented | cold |
+| Cliente para servidor de login | `0x0064` | [REQUEST_LOGIN](Out/LoginServer/REQUEST_LOGIN.md) | 55 | verified | cold |
+| Cliente para servidor de login | `0x01DB` | [HASH_CHALLENGE_REQUEST](Out/LoginServer/HASH_CHALLENGE_REQUEST.md) | 2 | documented | cold |
+| Cliente para servidor de login | `0x01DD` | [LOGIN_REQUEST2](Out/LoginServer/LOGIN_REQUEST2.md) | 47 | documented | cold |
+| Cliente para servidor de login | `0x01FA` | [LOGIN_REQUEST3](Out/LoginServer/LOGIN_REQUEST3.md) | 48 | documented | cold |
+| Cliente para servidor de login | `0x0200` | [CONNECTION_KEEPALIVE](Out/LoginServer/CONNECTION_KEEPALIVE.md) | 26 | documented | warm |
+| Cliente para servidor de login | `0x0204` | [CLIENT_EXECUTABLE_HASH](Out/LoginServer/CLIENT_EXECUTABLE_HASH.md) | 18 | documented | cold |
+| Cliente para servidor de login | `0x0277` | [LOGIN_REQUEST_PCBANG](Out/LoginServer/LOGIN_REQUEST_PCBANG.md) | 84 | documented | cold |
+| Cliente para servidor de login | `0x027C` | [LOGIN_REQUEST4](Out/LoginServer/LOGIN_REQUEST4.md) | 60 | documented | cold |
+| Cliente para servidor de login | `0x02B0` | [LOGIN_REQUEST_HAN](Out/LoginServer/LOGIN_REQUEST_HAN.md) | 85 | documented | cold |
+| Cliente para servidor de login | `0x0825` | [SSO_LOGIN_REQUEST](Out/LoginServer/SSO_LOGIN_REQUEST.md) | variável | documented | cold |
+| Cliente para servidor de login | `0x09A3` | [MOBILE_OTP_ACK](Out/LoginServer/MOBILE_OTP_ACK.md) | variável | documented | cold |
+| Cliente para servidor de login | `0x0ACF` | [LOGIN_OTP_REQUEST](Out/LoginServer/LOGIN_OTP_REQUEST.md) | 68 | documented | cold |
+| Cliente para servidor de login | `0x0AD0` | [OTP_CODE_SUBMISSION](Out/LoginServer/OTP_CODE_SUBMISSION.md) | 11 | documented | cold |
+| Cliente para servidor de mapa | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
+| Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | documented | cold |
+| Cliente para servidor de mapa | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
+| Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
+| Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
+| Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
+| Cliente para servidor de mapa | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
+| Cliente para servidor de mapa | `0x0360` | [HEARTBEAT_REQUEST](Out/MapServer/HEARTBEAT_REQUEST.md) | 6 | verified | warm |
+| Cliente para servidor de mapa | `0x0361` | [CHANGE_DIRECTION](Out/MapServer/CHANGE_DIRECTION.md) | 5 | implemented | warm |
+| Cliente para servidor de mapa | `0x0362` | [PICKUP_ITEM](Out/MapServer/PICKUP_ITEM.md) | 6 | implemented | warm |
+| Cliente para servidor de mapa | `0x0363` | [DROP_ITEM](Out/MapServer/DROP_ITEM.md) | 6 | implemented | warm |
+| Cliente para servidor de mapa | `0x0366` | [USE_SKILL_TO_POS](Out/MapServer/USE_SKILL_TO_POS.md) | 10 | documented | warm |
+| Cliente para servidor de mapa | `0x0368` | [REQUEST_UNIT_NAME](Out/MapServer/REQUEST_UNIT_NAME.md) | 6 | documented | warm |
+| Cliente para servidor de mapa | `0x0369` | [REQUEST_UNIT_NAME_BY_ID](Out/MapServer/REQUEST_UNIT_NAME_BY_ID.md) | 6 | documented | warm |
+| Cliente para servidor de mapa | `0x0436` | [REQUEST_ENTER_MAP](Out/MapServer/REQUEST_ENTER_MAP.md) | 23 | verified | cold |
+| Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
+| Cliente para servidor de mapa | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | documented | hot |
+| Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | documented | warm |
+| Servidor de login para cliente | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
+| Servidor de login para cliente | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
+| Servidor de login para cliente | `0x01DC` | [HASH_CHALLENGE](In/LoginServer/HASH_CHALLENGE.md) | variável | documented | cold |
+| Servidor de login para cliente | `0x09A2` | [MOBILE_OTP_REQUEST](In/LoginServer/MOBILE_OTP_REQUEST.md) | 6 | documented | cold |
+| Servidor de login para cliente | `0x0AC4` | [ACCEPT_LOGIN](In/LoginServer/ACCEPT_LOGIN.md) | variável | verified | cold |
+| Servidor de login para cliente | `0x0AE3` | [LOGIN_OTP_RESPONSE](In/LoginServer/LOGIN_OTP_RESPONSE.md) | variável | documented | cold |
+| Servidor de login para cliente | `0x0B02` | [REFUSE_LOGIN_3](In/LoginServer/REFUSE_LOGIN_3.md) | 26 | implemented | cold |
+| Servidor de mapa para cliente | `0x0074` | [MAP_ENTRY_REFUSAL](In/MapServer/MAP_ENTRY_REFUSAL.md) | 3 | implemented | cold |
+| Servidor de mapa para cliente | `0x007F` | [SERVER_HEARTBEAT_RESPONSE](In/MapServer/SERVER_HEARTBEAT_RESPONSE.md) | 6 | verified | warm |
+| Servidor de mapa para cliente | `0x0080` | [UNIT_VANISH](In/MapServer/UNIT_VANISH.md) | 7 | implemented | hot |
+| Servidor de mapa para cliente | `0x0086` | [UNIT_MOVE](In/MapServer/UNIT_MOVE.md) | 16 | implemented | hot |
+| Servidor de mapa para cliente | `0x0087` | [PLAYER_MOVE](In/MapServer/PLAYER_MOVE.md) | 12 | implemented | warm |
+| Servidor de mapa para cliente | `0x0088` | [UNIT_STOP_MOVE](In/MapServer/UNIT_STOP_MOVE.md) | 10 | implemented | hot |
+| Servidor de mapa para cliente | `0x008A` | [UNIT_ACT](In/MapServer/UNIT_ACT.md) | 29 | implemented | hot |
+| Servidor de mapa para cliente | `0x008D` | [GLOBAL_MESSAGE](In/MapServer/GLOBAL_MESSAGE.md) | variável | documented | warm |
+| Servidor de mapa para cliente | `0x008E` | [OWN_MESSAGE](In/MapServer/OWN_MESSAGE.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0091` | [MAP_CHANGE](In/MapServer/MAP_CHANGE.md) | 22 | verified | cold |
+| Servidor de mapa para cliente | `0x009C` | [UNIT_DIRECTION](In/MapServer/UNIT_DIRECTION.md) | 9 | implemented | warm |
+| Servidor de mapa para cliente | `0x009D` | [ITEM_ENTRY](In/MapServer/ITEM_ENTRY.md) | 19 | implemented | hot |
+| Servidor de mapa para cliente | `0x00A1` | [ITEM_DISAPPEAR](In/MapServer/ITEM_DISAPPEAR.md) | 6 | implemented | hot |
+| Servidor de mapa para cliente | `0x00AF` | [DROP_ITEM_ACK](In/MapServer/DROP_ITEM_ACK.md) | 6 | implemented | warm |
+| Servidor de mapa para cliente | `0x00B0` | [PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) | 8 | verified | warm |
+| Servidor de mapa para cliente | `0x0139` | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) | 16 | implemented | warm |
+| Servidor de mapa para cliente | `0x013A` | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) | 4 | verified | cold |
+| Servidor de mapa para cliente | `0x013B` | [ACTION_FAILURE](In/MapServer/ACTION_FAILURE.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
+| Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
+| Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
+| Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
+| Servidor de mapa para cliente | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
+| Servidor de mapa para cliente | `0x08C8` | [DAMAGE](In/MapServer/DAMAGE.md) | 34 | verified | hot |
+| Servidor de mapa para cliente | `0x0977` | [UNIT_HP](In/MapServer/UNIT_HP.md) | 14 | documented | hot |
+| Servidor de mapa para cliente | `0x0983` | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) | 29 | documented | warm |
+| Servidor de mapa para cliente | `0x09CA` | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) | variável | documented | warm |
+| Servidor de mapa para cliente | `0x09FD` | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) | variável | implemented | hot |
+| Servidor de mapa para cliente | `0x09FE` | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) | variável | implemented | hot |
+| Servidor de mapa para cliente | `0x09FF` | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) | variável | verified | hot |
+| Servidor de mapa para cliente | `0x0A30` | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) | 106 | documented | warm |
+| Servidor de mapa para cliente | `0x0AC7` | [MAP_SERVER_CHANGE](In/MapServer/MAP_SERVER_CHANGE.md) | 156 | implemented | cold |
+| Servidor de mapa para cliente | `0x0ACB` | [LONG_PARAMETER_CHANGE](In/MapServer/LONG_PARAMETER_CHANGE.md) | 12 | verified | warm |
+| Servidor de mapa para cliente | `0x0ACC` | [EXP_GAIN](In/MapServer/EXP_GAIN.md) | 18 | verified | warm |
+| Servidor de mapa para cliente | `0x0ADD` | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) | 24 | implemented | hot |
+| Servidor de mapa para cliente | `0x0ADE` | [OVERWEIGHT_PERCENT_INFO](In/MapServer/OVERWEIGHT_PERCENT_INFO.md) | 6 | documented | warm |
+| Servidor de mapa para cliente | `0x0B09` | [INVENTORY_LIST_NORMAL](In/MapServer/INVENTORY_LIST_NORMAL.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0B18` | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) | 4 | documented | cold |
+| Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-89 packets documented. Data shared by several packets is documented in `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`).
+89 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`).

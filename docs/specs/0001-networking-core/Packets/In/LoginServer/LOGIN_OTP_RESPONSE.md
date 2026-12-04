@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_LOGIN_OTP` |
-| **Packet ID** | `0x0AE3` |
-| **Declared size** | Variable; fixed prefix is 28 bytes |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_LOGIN_OTP` |
+| **ID do pacote** | `0x0AE3` |
+| **Tamanho declarado** | Variável; o prefixo fixo tem 28 bytes |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | cold packet: may allocate (arrays); see parsing note |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | pacote frio: pode alocar (arrays); veja a nota de leitura |
 
-**Hercules usage:** Sent by the login server in the OTP login response flow.
+**Uso no Hercules:** Enviado pelo servidor de login no fluxo de resposta do login OTP.
 
-**Description:** Returns the OTP login response and token.
+**Descrição:** Devolve a resposta do login OTP e o token.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x0AE3`. |
-| PacketLength | `int16` | 2 bytes | Total packet length, including this header. |
-| LoginFlag | `int32` | 4 bytes | Login result flag; Hercules sends zero for its normal-login response. |
-| LoginFlag2 | fixed byte array | 20 bytes | Additional login status value; Hercules sends `S1000` in its normal-login response and zero-fills the remaining bytes. |
-| Token | variable byte sequence | Remaining bytes | Login token; the current Hercules response writes `token` including a terminating zero byte. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x0AE3`. |
+| PacketLength | `int16` | 2 bytes | Comprimento total do pacote, incluindo este cabeçalho. |
+| LoginFlag | `int32` | 4 bytes | Flag de resultado do login; o Hercules envia zero em sua resposta de login normal. |
+| LoginFlag2 | array de bytes fixo | 20 bytes | Valor adicional de estado do login; o Hercules envia `S1000` em sua resposta de login normal e preenche os bytes restantes com zeros. |
+| Token | sequência de bytes variável | Bytes restantes | Token de login; a resposta atual do Hercules escreve `token` incluindo um byte zero terminador. |

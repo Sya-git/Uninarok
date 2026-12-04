@@ -2,25 +2,25 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x006B` |
-| **Declared size** | Variable (`Size = -1`) |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x006B` |
+| **Tamanho declarado** | Variable (`Size = -1`) |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | cold packet: may allocate (arrays); see parsing note |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | pacote frio: pode alocar (arrays); veja a nota de leitura |
 
-**Description:** Contains character-list metadata followed by zero or more fixed-width character records. Each record is 175 bytes and is documented separately in [`../../../../../data/CharInfo.md`](../../../../../data/CharInfo.md).
+**Descrição:** Contém metadados da lista de personagens seguidos de zero ou mais registros de personagem de largura fixa. Cada registro tem 175 bytes e é documentado separadamente em [`../../../../../data/CharInfo.md`](../../../../../data/CharInfo.md).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x006B`. |
-| PacketLength | `ushort` | 2 bytes | Total variable packet length, including this 4-byte framing header. |
-| MaxChars | `byte` | 1 byte | Maximum character count. |
-| AvailableSlots | `byte` | 1 byte | Available character-slot count. |
-| PremiumSlots | `byte` | 1 byte | Premium slot count. |
-| UnknownBytes | `byte[20]` | 20 bytes | Bytes retained without interpretation. |
-| CharsInfo | `CharInfo[]` | 175 bytes per record | Remaining payload divided into 175-byte character records; the count is derived from the remaining byte length. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x006B`. |
+| PacketLength | `ushort` | 2 bytes | Comprimento total do pacote variável, incluindo este cabeçalho de framing de 4 bytes. |
+| MaxChars | `byte` | 1 byte | Quantidade máxima de personagens. |
+| AvailableSlots | `byte` | 1 byte | Quantidade de slots de personagem disponíveis. |
+| PremiumSlots | `byte` | 1 byte | Quantidade de slots premium. |
+| UnknownBytes | `byte[20]` | 20 bytes | Bytes mantidos sem interpretação. |
+| CharsInfo | `CharInfo[]` | 175 bytes por registro | Payload restante dividido em registros de personagem de 175 bytes; a quantidade é derivada do comprimento restante em bytes. |
 
-**Parsing:** The constructor receives payload bytes after the four-byte variable-length header. The parser derives the record count by dividing the bytes after the 23-byte metadata payload by `CharInfo.Size`.
+**Leitura:** O construtor recebe os bytes do payload após o cabeçalho de comprimento variável de quatro bytes. O parser deriva a quantidade de registros dividindo os bytes após o payload de metadados de 23 bytes por `CharInfo.Size`.

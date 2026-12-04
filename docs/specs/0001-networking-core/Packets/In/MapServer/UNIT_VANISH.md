@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_VANISH` |
-| **Packet ID** | `0x0080` |
-| **Declared size** | 7 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_VANISH` |
+| **ID do pacote** | `0x0080` |
+| **Tamanho declarado** | 7 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | hot (every unit leaving view) |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | hot (toda unidade que sai de visão) |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_clearunit_single` / `clif_clearunit_area`.
+**Uso no Hercules:** Enviado por `clif_clearunit_single` / `clif_clearunit_area`.
 
-**Description:** Removes a unit from the client's world.
+**Descrição:** Remove uma unidade do mundo do cliente.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0080`. |
-| UnitId | `uint` | 4 bytes | Object ID of the unit (player, NPC, monster, pet, homunculus). |
-| Type | `byte` | 1 byte | Why the unit disappears: `0` out of sight, `1` died, `2` logged out / respawn, `3` teleported, `4` trick dead (`enum clr_type`). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0080`. |
+| UnitId | `uint` | 4 bytes | ID do objeto da unidade (jogador, NPC, monstro, pet, homunculus). |
+| Type | `byte` | 1 byte | Por que a unidade desaparece: `0` saiu de vista, `1` morreu, `2` deslogou / respawn, `3` teleportou, `4` trick dead (`enum clr_type`). |
 
-**Parsing:** read `UnitId` and `Type`. Dead monsters play their death animation on `Type = 1` (the client decides).
+**Leitura:** leia `UnitId` e `Type`. Monstros mortos tocam a animação de morte em `Type = 1` (o cliente decide).

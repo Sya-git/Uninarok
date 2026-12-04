@@ -2,26 +2,26 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x082D` |
-| **Declared size** | Variable (`Size = -1`); the parser reads 25 payload bytes |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x082D` |
+| **Tamanho declarado** | Variable (`Size = -1`); o parser lê 25 bytes de payload |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | cold packet: may allocate (arrays); see parsing note |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | pacote frio: pode alocar (arrays); veja a nota de leitura |
 
-**Description:** Reports character-slot counts and a 20-byte region whose meaning is not defined.
+**Descrição:** Informa as contagens de slots de personagem e uma região de 20 bytes cujo significado não é definido.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x082D`. |
-| PacketLength | `ushort` | 2 bytes | Total variable packet length, including this 4-byte framing header. |
-| CharSlots | `byte` | 1 byte | Slot count read from the first payload byte. |
-| AvailableCharSlots | `byte` | 1 byte | Available slot count. |
-| Unknown | `byte` | 1 byte | Payload value with no defined meaning. |
-| CharSlots2 | `byte` | 1 byte | Additional slot-related value; its exact meaning is unspecified. |
-| CharSlots3 | `byte` | 1 byte | Additional slot-related value; its exact meaning is unspecified. |
-| UnusedBytes | `byte[20]` | 20 bytes | Not interpreted; skipped by the parser and not stored. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x082D`. |
+| PacketLength | `ushort` | 2 bytes | Comprimento total do pacote variável, incluindo este cabeçalho de framing de 4 bytes. |
+| CharSlots | `byte` | 1 byte | Quantidade de slots lida do primeiro byte do payload. |
+| AvailableCharSlots | `byte` | 1 byte | Quantidade de slots disponíveis. |
+| Unknown | `byte` | 1 byte | Valor do payload sem significado definido. |
+| CharSlots2 | `byte` | 1 byte | Valor adicional relacionado a slots; seu significado exato não é especificado. |
+| CharSlots3 | `byte` | 1 byte | Valor adicional relacionado a slots; seu significado exato não é especificado. |
+| UnusedBytes | `byte[20]` | 20 bytes | Não interpretado; ignorado pelo parser e não armazenado. |
 
-**Parsing:** The constructor receives payload bytes after the four-byte variable-length header.
+**Leitura:** O construtor recebe os bytes do payload após o cabeçalho de comprimento variável de quatro bytes.

@@ -2,29 +2,29 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ITEM_ENTRY` |
-| **Packet ID** | `0x009D` |
-| **Declared size** | 19 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ITEM_ENTRY` |
+| **ID do pacote** | `0x009D` |
+| **Tamanho declarado** | 19 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | hot |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout read in `packets_struct.h` `PACKET_ZC_ITEM_ENTRY`, `src/map/clif.cpp` `clif_getareachar_item` (checked 2026-11-22, SPEC-0010 T0.2). Capture: no |
-| **Allocates** | no |
+| **Frequência** | hot |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout lido em `packets_struct.h` `PACKET_ZC_ITEM_ENTRY`, `src/map/clif.cpp` `clif_getareachar_item` (verificado em 2026-11-22, SPEC-0010 T0.2). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_getareachar_item` when an item already on the ground enters the player's view.
+**Uso no Hercules:** Enviado por `clif_getareachar_item` quando um item que já estava no chão entra na visão do jogador.
 
-**Description:** An item lying on the ground.
+**Descrição:** Um item caído no chão.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x009D`. |
-| ItemObjectId | `uint` | 4 bytes | Object ID of the item on the ground. |
-| ItemId | `uint` | 4 bytes | Item id (its view item when it has one). |
-| Identified | `byte` | 1 byte | `1` if identified. |
-| X | `ushort` | 2 bytes | Cell X. |
-| Y | `ushort` | 2 bytes | Cell Y. |
-| Amount | `ushort` | 2 bytes | Stack amount. |
-| SubX | `byte` | 1 byte | Sub-cell X, see [`ITEM_FALL_ENTRY`](ITEM_FALL_ENTRY.md). |
-| SubY | `byte` | 1 byte | Sub-cell Y. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x009D`. |
+| ItemObjectId | `uint` | 4 bytes | ID do objeto do item no chão. |
+| ItemId | `uint` | 4 bytes | ID do item (seu item de visualização quando ele tem um). |
+| Identified | `byte` | 1 byte | `1` se identificado. |
+| X | `ushort` | 2 bytes | Célula X. |
+| Y | `ushort` | 2 bytes | Célula Y. |
+| Amount | `ushort` | 2 bytes | Quantidade na pilha. |
+| SubX | `byte` | 1 byte | Subcélula X, veja [`ITEM_FALL_ENTRY`](ITEM_FALL_ENTRY.md). |
+| SubY | `byte` | 1 byte | Subcélula Y. |
 
-**Parsing:** read fields in order; ends with `Remaining == 0`. `Amount` comes **before** the sub-cell here, after it in `ITEM_FALL_ENTRY`.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. `Amount` vem **antes** da subcélula aqui, e depois dela em `ITEM_FALL_ENTRY`.

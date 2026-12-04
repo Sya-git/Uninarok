@@ -2,47 +2,47 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_ACCEPT_LOGIN2` |
-| **Packet ID** | `0x0AC4` |
-| **Declared size** | Variable; fixed prefix is 64 bytes, followed by one or more server entries |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_ACCEPT_LOGIN2` |
+| **ID do pacote** | `0x0AC4` |
+| **Tamanho declarado** | Variável; o prefixo fixo tem 64 bytes, seguido de uma ou mais entradas de servidor |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | cold packet: may allocate (arrays); see parsing note |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | pacote frio: pode alocar (arrays); veja a nota de leitura |
 
-**Packet ID note:** `0x0AC4` (`AC_ACCEPT_LOGIN2` in Hercules)
+**Nota sobre o ID do pacote:** `0x0AC4` (`AC_ACCEPT_LOGIN2` no Hercules)
 
-**Hercules usage:** Sent by the login server after successful authentication.
+**Uso no Hercules:** Enviado pelo servidor de login após a autenticação bem-sucedida.
 
-**Description:** Confirms login and returns account authentication values and the available character-server endpoints.
+**Descrição:** Confirma o login e devolve os valores de autenticação da conta e os endpoints disponíveis dos servidores de personagem.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x0AC4`. |
-| PacketLength | `int16` | 2 bytes | Total packet length, including this header. |
-| AuthCode | `int32` | 4 bytes | Authentication code. |
-| Aid | `uint32` | 4 bytes | Account identifier. |
-| UserLevel | `uint32` | 4 bytes | Account user level. |
-| LastLoginIp | `uint32` | 4 bytes | Last login IP field; Hercules currently sends zero because it is unused. |
-| LastLoginTime | fixed byte array | 26 bytes | Last-login timestamp field; Hercules currently sends zero-filled bytes because it is unused. |
-| Sex | `uint8` | 1 byte | Account sex value. |
-| AuthToken | `byte[16]` | 16 bytes | Authentication token. |
-| TwitterFlag | `uint8` | 1 byte | Twitter-related flag. |
-| ServerList | `ServerEndpoint[]` | 160 bytes per entry | Variable list of character-server endpoints. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x0AC4`. |
+| PacketLength | `int16` | 2 bytes | Comprimento total do pacote, incluindo este cabeçalho. |
+| AuthCode | `int32` | 4 bytes | Código de autenticação. |
+| Aid | `uint32` | 4 bytes | Identificador da conta. |
+| UserLevel | `uint32` | 4 bytes | Nível de usuário da conta. |
+| LastLoginIp | `uint32` | 4 bytes | Campo do IP do último login; atualmente o Hercules envia zero porque ele não é usado. |
+| LastLoginTime | array de bytes fixo | 26 bytes | Campo de timestamp do último login; atualmente o Hercules envia bytes zerados porque ele não é usado. |
+| Sex | `uint8` | 1 byte | Valor do sexo da conta. |
+| AuthToken | `byte[16]` | 16 bytes | Token de autenticação. |
+| TwitterFlag | `uint8` | 1 byte | Flag relacionada ao Twitter. |
+| ServerList | `ServerEndpoint[]` | 160 bytes por entrada | Lista variável de endpoints de servidores de personagem. |
 
-Each `ServerEndpoint` is serialized as follows:
+Cada `ServerEndpoint` é serializado da seguinte forma:
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| Ip | IPv4 address bytes | 4 bytes | Server IPv4 address; Hercules writes the address in network byte order. |
-| Port | `int16` | 2 bytes | Character-server port. Read as `ushort` (same bits), so ports above 32767 stay positive. |
-| Name | fixed byte array | 20 bytes | Character-server name. |
-| UserCount | `uint16` | 2 bytes | Online user count. |
-| State | `uint16` | 2 bytes | Server state. |
-| Property | `uint16` | 2 bytes | Server property. |
-| Unknown2 | fixed byte array | 128 bytes | Opaque field whose meaning is not defined by the packet source. |
+| Ip | IPv4 address bytes | 4 bytes | Endereço IPv4 do servidor; o Hercules escreve o endereço na ordem de bytes da rede. |
+| Port | `int16` | 2 bytes | Porta do servidor de personagem. Lida como `ushort` (mesmos bits), de modo que portas acima de 32767 permanecem positivas. |
+| Name | array de bytes fixo | 20 bytes | Nome do servidor de personagem. |
+| UserCount | `uint16` | 2 bytes | Quantidade de usuários online. |
+| State | `uint16` | 2 bytes | Estado do servidor. |
+| Property | `uint16` | 2 bytes | Propriedade do servidor. |
+| Unknown2 | array de bytes fixo | 128 bytes | Campo opaco cujo significado não é definido pela fonte do pacote. |
 
-The total length is `64 + 160 * ServerList.Length` bytes. Hercules confirms the fixed 128-byte `Unknown2` region; read it with `Skip(128)`.
+O comprimento total é `64 + 160 * ServerList.Length` bytes. O Hercules confirma a região fixa `Unknown2` de 128 bytes; leia-a com `Skip(128)`.
 
-**Implementation:** the server list is decoded into `ServerEndpoint[]` (`Uninarok.Networking.Flow.ServerEndpoint`); the IPv4 bytes become a dotted `Host` string. A server list whose size is not a multiple of 160 is a `PacketFormatException`. `AuthToken` is a `FixedBytes16`.
+**Implementação:** a lista de servidores é decodificada em `ServerEndpoint[]` (`Uninarok.Networking.Flow.ServerEndpoint`); os bytes IPv4 viram uma string `Host` com pontos. Uma lista de servidores cujo tamanho não é múltiplo de 160 é uma `PacketFormatException`. `AuthToken` é um `FixedBytes16`.

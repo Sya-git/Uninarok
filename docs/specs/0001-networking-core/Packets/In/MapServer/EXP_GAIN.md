@@ -2,25 +2,25 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_EXP2` |
-| **Packet ID** | `0x0ACC` |
-| **Declared size** | 18 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_EXP2` |
+| **ID do pacote** | `0x0ACC` |
+| **Tamanho declarado** | 18 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout read in `src/map/clif.cpp` `clif_displayexp` (no struct) (checked 2026-11-22, SPEC-0011 T0.1). Capture: yes, SPEC-0010 `world-prt_fild08.bin` (16) |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout lido em `src/map/clif.cpp` `clif_displayexp` (sem struct) (verificado em 2026-11-22, SPEC-0011 T0.1). Captura: sim, SPEC-0010 `world-prt_fild08.bin` (16) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_displayexp` from `pc_gainexp` on every gain, one packet for base EXP and one for job EXP (each only when not 0).
+**Uso no Hercules:** Enviado por `clif_displayexp` a partir de `pc_gainexp` a cada ganho, um pacote para a EXP base e um para a EXP de job (cada um apenas quando diferente de 0).
 
-**Description:** EXP gained by the own character. It is for display only; the totals come from `LONG_PARAMETER_CHANGE`.
+**Descrição:** EXP ganha pelo próprio personagem. Serve apenas para exibição; os totais vêm de `LONG_PARAMETER_CHANGE`.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0ACC`. |
-| UnitId | `uint` | 4 bytes | Own object ID. |
-| Amount | `long` | 8 bytes | EXP gained. |
-| VarId | `ushort` | 2 bytes | `1` base EXP, `2` job EXP. |
-| Quest | `ushort` | 2 bytes | `1` quest EXP (shown in another colour), `0` otherwise. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0ACC`. |
+| UnitId | `uint` | 4 bytes | ID do próprio objeto. |
+| Amount | `long` | 8 bytes | EXP ganha. |
+| VarId | `ushort` | 2 bytes | `1` EXP base, `2` EXP de job. |
+| Quest | `ushort` | 2 bytes | `1` EXP de quest (mostrada em outra cor), `0` caso contrário. |
 
-**Parsing:** read fields in order; ends with `Remaining == 0`.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`.

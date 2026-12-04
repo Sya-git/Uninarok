@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_PAR_CHANGE` |
-| **Packet ID** | `0x00B0` |
-| **Declared size** | 8 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_PAR_CHANGE` |
+| **ID do pacote** | `0x00B0` |
+| **Tamanho declarado** | 8 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout read in `packets_struct.h` `PACKET_ZC_PAR_CHANGE`, `src/map/clif.cpp` `clif_updatestatus` (checked 2026-11-22, SPEC-0010 T0.2). Capture: yes (`Map-20261117-124252.bin`) |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout lido em `packets_struct.h` `PACKET_ZC_PAR_CHANGE`, `src/map/clif.cpp` `clif_updatestatus` (verificado em 2026-11-22, SPEC-0010 T0.2). Captura: sim (`Map-20261117-124252.bin`) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_updatestatus` when a status value of the own character changes.
+**Uso no Hercules:** Enviado por `clif_updatestatus` quando um valor de estado do próprio personagem muda.
 
-**Description:** A status value of the own character. SPEC-0010 reads `VarId` 0 (walk speed); SPEC-0011 adds 5, 6, 7, 8, 11 and 55. While the character is dead, `5` (HP) carries the HP it will have after a restart (`display_fake_hp_when_dead`), not 0: death is never taken from it.
+**Descrição:** Um valor de estado do próprio personagem. A SPEC-0010 lê `VarId` 0 (velocidade de caminhada); a SPEC-0011 acrescenta 5, 6, 7, 8, 11 e 55. Enquanto o personagem está morto, `5` (HP) traz o HP que ele terá após um restart (`display_fake_hp_when_dead`), não 0: a morte nunca é deduzida dele.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x00B0`. |
-| VarId | `ushort` | 2 bytes | Which value (`enum status_point_types`): `0` walk speed (ms per cell), `5` HP, `6` max HP, `7` SP, `8` max SP, `11` base level, `55` job level. Others are ignored. EXP and zeny use `LONG_PARAMETER_CHANGE` (`0x0ACB`). |
-| Value | `int` | 4 bytes | New value. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x00B0`. |
+| VarId | `ushort` | 2 bytes | Qual valor (`enum status_point_types`): `0` velocidade de caminhada (ms por célula), `5` HP, `6` HP máximo, `7` SP, `8` SP máximo, `11` nível base, `55` nível de job. Os demais são ignorados. EXP e zeny usam `LONG_PARAMETER_CHANGE` (`0x0ACB`). |
+| Value | `int` | 4 bytes | Novo valor. |
 
-**Parsing:** read fields in order; ends with `Remaining == 0`.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`.

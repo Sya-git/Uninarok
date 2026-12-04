@@ -2,27 +2,27 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ATTACK_FAILURE_FOR_DISTANCE` |
-| **Packet ID** | `0x0139` |
-| **Declared size** | 16 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ATTACK_FAILURE_FOR_DISTANCE` |
+| **ID do pacote** | `0x0139` |
+| **Tamanho declarado** | 16 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout from `packets_struct.h` (`PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE`) (checked 2026-11-22, SPEC-0011 T0.1). Capture: no |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout de `packets_struct.h` (`PACKET_ZC_ATTACK_FAILURE_FOR_DISTANCE`) (verificado em 2026-11-22, SPEC-0011 T0.1). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_movetoattack` from `unit_attack_timer_sub` when the own character's target is out of range. The server does not walk a player into range: the attack stops (SPEC-0011 §6).
+**Uso no Hercules:** Enviado por `clif_movetoattack` a partir de `unit_attack_timer_sub` quando o alvo do próprio personagem está fora de alcance. O servidor não leva um jogador andando até o alcance: o ataque é interrompido (SPEC-0011 §6).
 
-**Description:** The own character's attack was refused because the target is too far. Carries both cells as the server sees them and the attack range.
+**Descrição:** O ataque do próprio personagem foi recusado porque o alvo está longe demais. Traz as duas células como o servidor as vê e o alcance de ataque.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0139`. |
-| TargetId | `uint` | 4 bytes | Object ID of the target (`targetAID`). |
-| TargetX | `short` | 2 bytes | Target's cell x on the server. |
-| TargetY | `short` | 2 bytes | Target's cell y on the server. |
-| X | `short` | 2 bytes | Own cell x on the server. |
-| Y | `short` | 2 bytes | Own cell y on the server. |
-| Range | `short` | 2 bytes | Current attack range (`currentAttRange`). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0139`. |
+| TargetId | `uint` | 4 bytes | ID do objeto do alvo (`targetAID`). |
+| TargetX | `short` | 2 bytes | Célula x do alvo no servidor. |
+| TargetY | `short` | 2 bytes | Célula y do alvo no servidor. |
+| X | `short` | 2 bytes | Célula x do próprio personagem no servidor. |
+| Y | `short` | 2 bytes | Célula y do próprio personagem no servidor. |
+| Range | `short` | 2 bytes | Alcance de ataque atual (`currentAttRange`). |
 
-**Parsing:** read fields in order; ends with `Remaining == 0`.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`.

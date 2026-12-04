@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | no named constant (`chr->auth_error`, `char.cpp`) |
-| **Packet ID** | `0x006C` |
-| **Declared size** | 3 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | sem constante nomeada (`chr->auth_error`, `char.cpp`) |
+| **ID do pacote** | `0x006C` |
+| **Tamanho declarado** | 3 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; layout from `char_auth_error` |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; layout de `char_auth_error` |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by the character server when it refuses the request to enter the map after a character was selected (`SELECT_CHARACTER`).
+**Uso no Hercules:** Enviado pelo servidor de personagem quando ele recusa o pedido de entrada no mapa após a seleção de um personagem (`SELECT_CHARACTER`).
 
-**Description:** The request to enter the map was refused. In SPEC-0001 (plan 4.9) this is `CharacterManager.MapEnterRefused`: the flow returns from `SelectingCharacter` to `CharSelection` and keeps the reason. It is not a character-server entry refusal and not a failure state.
+**Descrição:** O pedido de entrada no mapa foi recusado. Na SPEC-0001 (plano 4.9) isto é `CharacterManager.MapEnterRefused`: o fluxo volta de `SelectingCharacter` para `CharSelection` e guarda o motivo. Não é uma recusa de entrada no servidor de personagem nem um estado de falha.
 
-**Correction (2026-11-17):** earlier text described this as a refusal of entry to the character server (`Failed(CharServerRefused)`); that was wrong.
+**Correção (2026-11-17):** o texto anterior descrevia isto como uma recusa de entrada no servidor de personagem (`Failed(CharServerRefused)`); isso estava errado.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x006C`. |
-| ErrorCode | `byte` | 1 byte | Hercules always sends `0` ("rejected from server"). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x006C`. |
+| ErrorCode | `byte` | 1 byte | O Hercules sempre envia `0` ("rejected from server"). |
 
-**Parsing:** the total size is 3 (header plus 1 byte).
+**Leitura:** o tamanho total é 3 (cabeçalho mais 1 byte).

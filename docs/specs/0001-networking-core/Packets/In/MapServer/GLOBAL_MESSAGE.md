@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_CHAT` |
-| **Packet ID** | `0x008D` |
-| **Declared size** | Variable (`Size = -1`) |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_CHAT` |
+| **ID do pacote** | `0x008D` |
+| **Tamanho declarado** | Variable (`Size = -1`) |
 | **Status** | documented |
-| **Frequency** | warm (chat) |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no (decode into a FixedString) |
+| **Frequência** | warm (chat) |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não (decodifique para um FixedString) |
 
-**Hercules usage:** Sent by `clif_GlobalMessage` and `clif_process_message`.
+**Uso no Hercules:** Enviado por `clif_GlobalMessage` e `clif_process_message`.
 
-**Description:** Public chat bubble and chat-window line from a unit in range.
+**Descrição:** Balão de chat público e linha da janela de chat de uma unidade ao alcance.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x008D`. |
-| PacketLength | `ushort` | 2 bytes | Total length including header (8 + message bytes). |
-| UnitId | `uint` | 4 bytes | Object ID of the speaker. |
-| Message | text | n bytes | NUL-terminated text, `PacketLength - 8` bytes including the NUL. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x008D`. |
+| PacketLength | `ushort` | 2 bytes | Comprimento total incluindo o cabeçalho (8 + bytes da mensagem). |
+| UnitId | `uint` | 4 bytes | ID do objeto de quem fala. |
+| Message | texto | n bytes | Texto terminado em NUL, `PacketLength - 8` bytes incluindo o NUL. |
 
-**Parsing:** variable packet; `Message` is the rest of the payload up to the NUL. The text may contain `Name : text` for players. Text encoding is Windows-1252 by default (spec section 6). **Allocates:** reading into `FixedString512Bytes` avoids a `string`.
+**Leitura:** pacote variável; `Message` é o restante do payload até o NUL. O texto pode conter `Name : text` para jogadores. A codificação do texto é Windows-1252 por padrão (seção 6 da spec). **Aloca:** ler para `FixedString512Bytes` evita uma `string`.

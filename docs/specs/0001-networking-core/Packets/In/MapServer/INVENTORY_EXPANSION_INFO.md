@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_EXTEND_BODYITEM_SIZE` |
-| **Packet ID** | `0x0B18` |
-| **Declared size** | 4 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_EXTEND_BODYITEM_SIZE` |
+| **ID do pacote** | `0x0B18` |
+| **Tamanho declarado** | 4 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Hercules has an active sender for inventory expansion information when supported by the client version.
+**Uso no Hercules:** O Hercules tem um emissor ativo para a informação de expansão do inventário quando a versão do cliente a suporta.
 
-**Description:** Reports the inventory expansion size.
+**Descrição:** Informa o tamanho da expansão do inventário.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0B18`. |
-| ExpansionSize | `short` | 2 bytes | Inventory expansion size. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0B18`. |
+| ExpansionSize | `short` | 2 bytes | Tamanho da expansão do inventário. |
 
-**Parsing:** The constructor receives the payload after the packet ID.
+**Leitura:** O construtor recebe o payload após o ID do pacote.

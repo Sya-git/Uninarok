@@ -2,29 +2,29 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_ENTER2` |
-| **Packet ID** | `0x0436` |
-| **Declared size** | 23 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_ENTER2` |
+| **ID do pacote** | `0x0436` |
+| **Tamanho declarado** | 23 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Real server built for 20220406 accepts this 23-byte layout (see the finding below). Capture: no; handler `clif->pWantToConnection` offsets 2, 6, 10, 18, 22 at 0x0436 in `packets_shuffle_main.h` Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). O servidor real compilado para 20220406 aceita este layout de 23 bytes (veja o achado abaixo). Captura: não; handler `clif->pWantToConnection` offsets 2, 6, 10, 18, 22 at 0x0436 in `packets_shuffle_main.h` Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Hercules usage:** Parsed by Hercules as the client's map-server connection request for `PACKETVER 20220406`.
+**Uso no Hercules:** Interpretado pelo Hercules como o pedido de conexão do cliente ao servidor de mapa para `PACKETVER 20220406`.
 
-**Description:** Requests entry to the map server using the account, character, authentication, and timestamp values.
+**Descrição:** Pede entrada no servidor de mapa usando os valores de conta, personagem, autenticação e timestamp.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0436`. |
-| AccountId | `uint` | 4 bytes | Account identifier. |
-| CharId | `int` | 4 bytes | Character identifier. |
-| AuthCode | `int` | 4 bytes | Authentication code. |
-| Reserved | `byte[4]` | 4 bytes | Padding at offsets 14–17 in the 20220406 shuffled packet; Hercules reads the client tick beginning at offset 18. |
-| Timestamp | `uint` | 4 bytes | Client tick value. |
-| Sex | `byte` | 1 byte | Account sex value. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0436`. |
+| AccountId | `uint` | 4 bytes | Identificador da conta. |
+| CharId | `int` | 4 bytes | Identificador do personagem. |
+| AuthCode | `int` | 4 bytes | Código de autenticação. |
+| Reserved | `byte[4]` | 4 bytes | Preenchimento nos offsets 14–17 do pacote embaralhado de 20220406; o Hercules lê o tick do cliente a partir do offset 18. |
+| Timestamp | `uint` | 4 bytes | Valor do tick do cliente. |
+| Sex | `byte` | 1 byte | Valor do sexo da conta. |
 
-**Real-server finding (2026-11-17), resolved:** a map server built for an older `PACKETVER` (the stale `bin/map-server.exe`, whose packet table is the Hercules block for versions up to `20210616`) reads `0x0436` as the 19-byte form (`Timestamp` at 14, `Sex` at 18). Sent the 23-byte layout below, it consumed 19 bytes and disconnected on the remaining 4. A server built for `PACKETVER 20220406` (the newer `build/map-server.exe`) accepts the 23-byte layout below: login to map took 113 ms and the session stayed in game for 62 s. The client therefore requires a server built for 20220406.
+**Achado em servidor real (2026-11-17), resolvido:** um servidor de mapa compilado para um `PACKETVER` mais antigo (o `bin/map-server.exe` desatualizado, cuja tabela de pacotes é o bloco do Hercules para versões até `20210616`) lê `0x0436` como a forma de 19 bytes (`Timestamp` em 14, `Sex` em 18). Ao receber o layout de 23 bytes abaixo, consumiu 19 bytes e desconectou nos 4 restantes. Um servidor compilado para `PACKETVER 20220406` (o `build/map-server.exe` mais novo) aceita o layout de 23 bytes abaixo: do login ao mapa levou 113 ms e a sessão ficou em jogo por 62 s. O cliente, portanto, exige um servidor compilado para 20220406.
 
-**Serialization:** offsets in the 20220406 shuffled packet: `AccountId` 2, `CharId` 6, `AuthCode` 10, `Reserved` 14 to 17 (write zeros), `Timestamp` 18, `Sex` 22; verified against `packets_shuffle_main.h`. The packet is 23 bytes; omitting the reserved region desynchronizes the server.
+**Serialização:** offsets no pacote embaralhado de 20220406: `AccountId` 2, `CharId` 6, `AuthCode` 10, `Reserved` 14 a 17 (escreva zeros), `Timestamp` 18, `Sex` 22; verificado contra `packets_shuffle_main.h`. O pacote tem 23 bytes; omitir a região reservada dessincroniza o servidor.

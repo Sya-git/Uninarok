@@ -2,46 +2,46 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_SPRITE_CHANGE2` (struct `PACKET_ZC_SPRITE_CHANGE`) |
-| **Packet ID** | `0x01D7` |
-| **Declared size** | 15 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_SPRITE_CHANGE2` (struct `PACKET_ZC_SPRITE_CHANGE`) |
+| **ID do pacote** | `0x01D7` |
+| **Tamanho declarado** | 15 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; layout read in `src/map/clif.cpp` `clif_sendlook`, `clif_changelook`; `packets_struct.h` (checked 2026-11-22, SPEC-0010 T0.2). Capture: yes (`Map-20261117-124252.bin`: weapon 1201) |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout lido em `src/map/clif.cpp` `clif_sendlook`, `clif_changelook`; `packets_struct.h` (verificado em 2026-11-22, SPEC-0010 T0.2). Captura: sim (`Map-20261117-124252.bin`: arma 1201) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_changelook` / `clif_refreshlook` when a part of a unit's look changes, and after entry for the own character. NPCs are sent again (`npc_refresh`: vanish and spawn) instead.
+**Uso no Hercules:** Enviado por `clif_changelook` / `clif_refreshlook` quando uma parte da aparência de uma unidade muda, e após a entrada para o próprio personagem. NPCs são reenviados (`npc_refresh`: vanish e spawn) no lugar.
 
-**Description:** One part of a unit's look changed.
+**Descrição:** Uma parte da aparência de uma unidade mudou.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x01D7`. |
-| UnitId | `uint` | 4 bytes | Object ID of the unit. |
-| Type | `byte` | 1 byte | What changed, see below. |
-| Value | `uint` | 4 bytes | New value. |
-| Value2 | `uint` | 4 bytes | Shield for type `2`, else `0`. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x01D7`. |
+| UnitId | `uint` | 4 bytes | ID do objeto da unidade. |
+| Type | `byte` | 1 byte | O que mudou, veja abaixo. |
+| Value | `uint` | 4 bytes | Novo valor. |
+| Value2 | `uint` | 4 bytes | Escudo para o tipo `2`, senão `0`. |
 
-**Types** (`enum look`, `src/map/map.h`):
+**Tipos** (`enum look`, `src/map/map.h`):
 
-| Type | Name | Value |
+| Tipo | Nome | Valor |
 |---:|---|---|
-| 0 | base | job id |
-| 1 | hair | hair style |
-| 2 | weapon | `Value` weapon, `Value2` shield (a shield change is sent as this type) |
+| 0 | base | id do job |
+| 1 | hair | estilo de cabelo |
+| 2 | weapon | `Value` arma, `Value2` escudo (uma troca de escudo é enviada como este tipo) |
 | 3 | head bottom | view id |
 | 4 | head top | view id |
 | 5 | head mid | view id |
-| 6 | hair colour | colour |
-| 7 | cloth colour | colour |
-| 8 | shield | never sent (folded into 2) |
-| 9 | shoes | not shown |
-| 10 | body | unknown use |
-| 11 | floor | unknown use |
+| 6 | hair colour | cor |
+| 7 | cloth colour | cor |
+| 8 | shield | nunca enviado (incorporado ao 2) |
+| 9 | shoes | não exibido |
+| 10 | body | uso desconhecido |
+| 11 | floor | uso desconhecido |
 | 12 | robe | view id |
-| 13 | body2 | costume style |
+| 13 | body2 | estilo de costume |
 
-Weapon and shield are the item's view id when it has one, else the **item id** (`clif_get_weapon_view`).
+Arma e escudo são o view id do item quando ele tem um, senão o **id do item** (`clif_get_weapon_view`).
 
-**Parsing:** read fields in order; ends with `Remaining == 0`. Unknown types are ignored.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. Tipos desconhecidos são ignorados.

@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_PLAYERCHAT` |
-| **Packet ID** | `0x008E` |
-| **Declared size** | Variable (`Size = -1`) |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_PLAYERCHAT` |
+| **ID do pacote** | `0x008E` |
+| **Tamanho declarado** | Variable (`Size = -1`) |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-22). Capture: no; layout from `clif_displaymessage`. Real server 2026-11-22 (Hercules built for 20220406): sent and received on the local server (SPEC-0010 T8.6). |
-| **Allocates** | cold packet: it allocates its text |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-22). Captura: não; layout de `clif_displaymessage`. Servidor real 2026-11-22 (Hercules compilado para 20220406): enviado e recebido no servidor local (SPEC-0010 T8.6). |
+| **Aloca** | pacote frio: aloca seu texto |
 
-**Hercules usage:** Sent by `clif_displaymessage` (answers of commands, notices) and with the own chat line.
+**Uso no Hercules:** Enviado por `clif_displaymessage` (respostas de comandos, avisos) e com a própria linha de chat.
 
-**Description:** A line for the own chat window.
+**Descrição:** Uma linha para a janela de chat do próprio jogador.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x008E`. |
-| PacketLength | `ushort` | 2 bytes | Total length. |
-| Message | text | n bytes | NUL-terminated text. Read as ASCII so far. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x008E`. |
+| PacketLength | `ushort` | 2 bytes | Comprimento total. |
+| Message | texto | n bytes | Texto terminado em NUL. Até agora é lido como ASCII. |

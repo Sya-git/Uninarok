@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_REQ_HASH` |
-| **Packet ID** | `0x01DB` |
-| **Declared size** | 2 bytes, fixed |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_REQ_HASH` |
+| **ID do pacote** | `0x01DB` |
+| **Tamanho declarado** | 2 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Registered and processed; the login server generates and sends a hash challenge.
+**Uso no Hercules:** Registrado e processado; o servidor de login gera e envia um desafio de hash.
 
-**Description:** Requests the login server's hash challenge.
+**Descrição:** Pede o desafio de hash do servidor de login.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x01DB`. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x01DB`. |
 
-**Hercules handling:** The login server generates a 12-to-15-byte challenge and replies with `AC_ACK_HASH`.
+**Tratamento no Hercules:** O servidor de login gera um desafio de 12 a 15 bytes e responde com `AC_ACK_HASH`.

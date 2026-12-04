@@ -2,23 +2,23 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_NOTIFY_PLAYERMOVE` |
-| **Packet ID** | `0x0087` |
-| **Declared size** | 12 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_NOTIFY_PLAYERMOVE` |
+| **ID do pacote** | `0x0087` |
+| **Tamanho declarado** | 12 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | warm (every time the local player is told to walk) |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | warm (toda vez que o jogador local recebe ordem de andar) |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_walkok` after a valid `REQUEST_MOVE`.
+**Uso no Hercules:** Enviado por `clif_walkok` após um `REQUEST_MOVE` válido.
 
-**Description:** Confirms the local player's walk request and gives the destination. The client then interpolates the movement.
+**Descrição:** Confirma o pedido de caminhada do jogador local e informa o destino. O cliente então interpola o movimento.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0087`. |
-| StartTick | `uint` | 4 bytes | Server tick when the move starts. |
-| MoveData | `UninarokMoveData` | 6 bytes | Source and destination tile of the path. [`UninarokMoveData`](../../../../../data/UninarokMoveData.md). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0087`. |
+| StartTick | `uint` | 4 bytes | Tick do servidor em que o movimento começa. |
+| MoveData | `UninarokMoveData` | 6 bytes | Tile de origem e de destino do caminho. [`UninarokMoveData`](../../../../../data/UninarokMoveData.md). |
 
-**Parsing:** `StartTick = r.ReadUInt32(); MoveData = UninarokMoveData.Read(ref r);` ending with `Remaining == 0`. Other units use `UNIT_MOVE_ENTRY` / `UNIT_NEW_ENTRY`.
+**Leitura:** `StartTick = r.ReadUInt32(); MoveData = UninarokMoveData.Read(ref r);` terminando com `Remaining == 0`. Outras unidades usam `UNIT_MOVE_ENTRY` / `UNIT_NEW_ENTRY`.

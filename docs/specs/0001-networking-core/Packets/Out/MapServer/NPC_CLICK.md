@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_CONTACTNPC` |
-| **Packet ID** | `0x0090` |
-| **Declared size** | 7 bytes total, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_CONTACTNPC` |
+| **ID do pacote** | `0x0090` |
+| **Tamanho declarado** | 7 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; handler `clif->pNpcClicked` registered for this ID in `packets_shuffle_main.h` |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pNpcClicked` registrado para este ID em `packets_shuffle_main.h` |
+| **Aloca** | não |
 
-**Hercules usage:** Handled by `clif_parse_NpcClicked` (offset 2).
+**Uso no Hercules:** Tratado por `clif_parse_NpcClicked` (offset 2).
 
-**Description:** Starts a dialogue with an NPC.
+**Descrição:** Inicia um diálogo com um NPC.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0090`. |
-| NpcId | `uint` | 4 bytes | Object ID of the NPC. |
-| Type | `byte` | 1 byte | Click type (`1` talk). |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0090`. |
+| NpcId | `uint` | 4 bytes | ID do objeto do NPC. |
+| Type | `byte` | 1 byte | Tipo de clique (`1` conversar). |

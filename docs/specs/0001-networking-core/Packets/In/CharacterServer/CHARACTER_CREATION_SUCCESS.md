@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | `HC_ACCEPT_MAKECHAR` |
-| **Packet ID** | `0x0B6F` (`0x006D` before `PACKETVER_MAIN_NUM 20201007`) |
-| **Declared size** | 177 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | `HC_ACCEPT_MAKECHAR` |
+| **ID do pacote** | `0x0B6F` (`0x006D` antes de `PACKETVER_MAIN_NUM 20201007`) |
+| **Tamanho declarado** | 177 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server built for 20220406, 2026-11-17: creation of `DevHero2` returned this packet; it decoded with nothing left over (the 175-byte `CharInfo`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real compilado para 20220406, 2026-11-17: a criação de `DevHero2` devolveu este pacote; ele foi decodificado sem sobra (o `CharInfo` de 175 bytes). |
+| **Aloca** | não |
 
-**Description:** Reports successful character creation and returns the new character's `CharInfo` record.
+**Descrição:** Informa que o personagem foi criado com sucesso e devolve o registro `CharInfo` do novo personagem.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0B6F`. |
-| CharInfo | `CharInfo` | 175 bytes | Character record parsed from the packet payload; see [`../../../../../data/CharInfo.md`](../../../../../data/CharInfo.md). |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0B6F`. |
+| CharInfo | `CharInfo` | 175 bytes | Registro do personagem interpretado a partir do payload do pacote; veja [`../../../../../data/CharInfo.md`](../../../../../data/CharInfo.md). |
 
-**Parsing:** The constructor receives the payload after the packet ID and passes it to the `CharInfo` parser.
+**Leitura:** O construtor recebe o payload após o ID do pacote e o repassa ao parser de `CharInfo`.
 
-**ID by version (found 2026-11-17 against a real server):** `src/char/packets_hc_struct.h` defines `HC_ACCEPT_MAKECHAR` as `0x0b6f` for `PACKETVER_MAIN_NUM >= 20201007` and as `0x006d` before. `0x0b6f` is 177 bytes in the Hercules 2022 table (`2 + MAX_CHAR_BUF`, with the 175-byte `CharInfo`), so the table needs no correction. A first version of this document used the old ID `0x006d`: against a server built for 20220406 the creation reply (`0x0b6f`) was skipped by length as an unhandled packet and the flow waited in `CreatingCharacter` until its reply timeout. The same version switch also moves `HC_ACK_CHANGE_CHARACTER_SLOT` (`0x0b70`) and `HC_UPDATE_CHARINFO` (`0x0b71`); they are not implemented yet.
+**ID por versão (encontrado em 2026-11-17 contra um servidor real):** `src/char/packets_hc_struct.h` define `HC_ACCEPT_MAKECHAR` como `0x0b6f` para `PACKETVER_MAIN_NUM >= 20201007` e como `0x006d` antes disso. `0x0b6f` tem 177 bytes na tabela do Hercules 2022 (`2 + MAX_CHAR_BUF`, com o `CharInfo` de 175 bytes), então a tabela não precisa de correção. Uma primeira versão deste documento usava o ID antigo `0x006d`: contra um servidor compilado para 20220406, a resposta de criação (`0x0b6f`) era ignorada pelo comprimento como pacote não tratado e o fluxo esperava em `CreatingCharacter` até o timeout da resposta. A mesma troca de versão também move `HC_ACK_CHANGE_CHARACTER_SLOT` (`0x0b70`) e `HC_UPDATE_CHARINFO` (`0x0b71`); eles ainda não estão implementados.

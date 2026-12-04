@@ -2,27 +2,27 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_LOGIN_PCBANG` |
-| **Packet ID** | `0x0277` |
-| **Declared size** | 84 bytes, fixed |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_LOGIN_PCBANG` |
+| **ID do pacote** | `0x0277` |
+| **Tamanho declarado** | 84 bytes, fixo |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Registered and processed by the login server; `Ip` and `MacAddress` are currently ignored.
+**Uso no Hercules:** Registrado e processado pelo servidor de login; `Ip` e `MacAddress` são atualmente ignorados.
 
-**Description:** Login request variant carrying account credentials and PC-bang network identifiers.
+**Descrição:** Variante do pedido de login que carrega credenciais da conta e identificadores de rede de PC-bang.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x0277`. |
-| Version | `uint32` | 4 bytes | Client version. |
-| Id | fixed byte array | 24 bytes | Account username. |
-| Password | fixed byte array | 24 bytes | Account password. |
-| ClientType | `uint8` | 1 byte | Client type. |
-| Ip | fixed byte array | 16 bytes | IP address field. |
-| MacAddress | fixed byte array | 13 bytes | MAC address field. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x0277`. |
+| Version | `uint32` | 4 bytes | Versão do cliente. |
+| Id | array de bytes fixo | 24 bytes | Nome de usuário da conta. |
+| Password | array de bytes fixo | 24 bytes | Senha da conta. |
+| ClientType | `uint8` | 1 byte | Tipo de cliente. |
+| Ip | array de bytes fixo | 16 bytes | Campo de endereço IP. |
+| MacAddress | array de bytes fixo | 13 bytes | Campo de endereço MAC. |
 
-**Hercules handling:** The login parser currently uses the version, client type, username, and password; it leaves the IP and MAC fields unused.
+**Tratamento no Hercules:** O parser de login usa atualmente a versão, o tipo de cliente, o nome de usuário e a senha; deixa os campos de IP e MAC sem uso.

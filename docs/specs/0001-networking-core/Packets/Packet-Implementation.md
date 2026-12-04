@@ -1,108 +1,108 @@
-# Packet Implementation
+# Implementação de pacotes
 
-Normative rules for packet definitions. Linked from `plan.md` §4.6 of SPEC-0001. Target: Hercules, `PACKETVER 20220406`.
+Regras normativas para definições de pacotes. Referenciado em `plan.md` §4.6 da SPEC-0001. Alvo: Hercules, `PACKETVER 20220406`.
 
-## Wire format
+## Formato no wire
 
-- All values are little-endian.
-- Every packet starts with a `ushort` packet ID.
-- `Size` is the packet's **total** length in bytes, **including the header**.
-  - `Size >= 2`: fixed length. Header is the 2-byte ID.
-  - `Size == -1`: variable length. Header is the 2-byte ID followed by a `ushort` **total** length (which includes these 4 header bytes).
-  - `Size` of `0`, `1` or below `-1` is invalid.
-- The payload handed to an incoming constructor **excludes** the header.
-- A wrong `Size` desynchronizes the whole connection (the receiver consumes exactly `Size` bytes), so sizes are verified against Hercules by test (see "Verification").
+- Todos os valores são little-endian.
+- Todo pacote começa com um ID `ushort`.
+- `Size` é o comprimento **total** do pacote em bytes, **incluindo o cabeçalho**.
+  - `Size >= 2`: comprimento fixo. O cabeçalho é o ID de 2 bytes.
+  - `Size == -1`: comprimento variável. O cabeçalho é o ID de 2 bytes seguido de um comprimento **total** `ushort` (que inclui esses 4 bytes de cabeçalho).
+  - `Size` igual a `0`, `1` ou abaixo de `-1` é inválido.
+- O payload entregue a um construtor de pacote recebido **exclui** o cabeçalho.
+- Um `Size` errado dessincroniza toda a conexão (o receptor consome exatamente `Size` bytes), então os tamanhos são verificados contra o Hercules por teste (veja "Verificação").
 
-## Registration
+## Registro
 
-- One packet per file, one `readonly struct`.
-- Register with `[InPacket(id, size)]` or `[OutPacket(id, size)]`. `[InPacket]` structs are inputs to the source generator, which produces the router. Frame lengths come from the Hercules length table, and a test checks every declared `Size` against it.
-- Packet IDs are `ushort` values in `Uninarok.Networking.Packets.PacketIds`. The generator fails the build on duplicate IDs per direction.
-- `Size` is a `const` field on the struct.
+- Um pacote por arquivo, um `readonly struct`.
+- Registre com `[InPacket(id, size)]` ou `[OutPacket(id, size)]`. Os structs `[InPacket]` são entradas do source generator, que produz o router. Os comprimentos de frame vêm da tabela de tamanhos do Hercules, e um teste confere cada `Size` declarado contra ela.
+- Os IDs de pacote são valores `ushort` em `Uninarok.Networking.Packets.PacketIds`. O generator falha o build em IDs duplicados por direção.
+- `Size` é um campo `const` no struct.
 
-## Incoming packets
+## Pacotes recebidos
 
-- The constructor takes a `ReadOnlySpan<byte>` payload and reads fields in wire order with `PacketReader`.
-- The constructor must consume the whole payload. Use `reader.Skip(n)` for reserved or unknown regions so that `Remaining == 0` at the end. Tests enforce this.
-- The span is valid only during the call. Never store it. Copy into fields.
-- A malformed payload throws `PacketFormatException` (rare path). Handlers never see a half-built struct.
-- Handlers receive the struct by `in` and must not retain it past the call.
+- O construtor recebe um payload `ReadOnlySpan<byte>` e lê os campos na ordem do wire com `PacketReader`.
+- O construtor deve consumir todo o payload. Use `reader.Skip(n)` para regiões reservadas ou desconhecidas, de modo que `Remaining == 0` no final. Os testes garantem isso.
+- O span só é válido durante a chamada. Nunca o armazene. Copie para campos.
+- Um payload malformado lança `PacketFormatException` (caminho raro). Os handlers nunca veem um struct pela metade.
+- Os handlers recebem o struct por `in` e não devem retê-lo além da chamada.
 
-## Outgoing packets
+## Pacotes enviados
 
-- Implement `IOutgoingPacket`:
-  - `int WireSize { get; }`: exact total bytes (fixed packets: `Size`; variable packets: header + payload, computed without allocating).
-  - `void Serialize(Span<byte> destination)`: writes **exactly** `WireSize` bytes with `PacketWriter`: the ID, then the length field if variable (value = `WireSize`), then the fields.
-- Send with `INetworkClient.Send(in packet)`. Never build `byte[]` or `Memory<byte>`, and never return a buffer from `Serialize`.
-- `Serialize` must not throw for valid field values. A text field longer than its wire size is truncated by the writer, never overflowed.
+- Implemente `IOutgoingPacket`:
+  - `int WireSize { get; }`: total exato de bytes (pacotes fixos: `Size`; pacotes variáveis: cabeçalho + payload, calculado sem alocar).
+  - `void Serialize(Span<byte> destination)`: escreve **exatamente** `WireSize` bytes com `PacketWriter`: o ID, depois o campo de comprimento se for variável (valor = `WireSize`), depois os campos.
+- Envie com `INetworkClient.Send(in packet)`. Nunca construa `byte[]` ou `Memory<byte>`, e nunca retorne um buffer de `Serialize`.
+- `Serialize` não deve lançar exceção para valores de campo válidos. Um campo de texto maior que seu tamanho no wire é truncado pelo writer, nunca estourado.
 
-## Text fields
+## Campos de texto
 
-- **Binary regions are not text.** Reserved blocks and packed values are read as bytes. Only documented text fields use `FixedString*`.
-- **Never** use `string`. Use `FixedString32Bytes` (or the smallest `FixedString*` that fits the wire maximum).
-- `FixedString` capacity is 3 bytes less than the type name (for example `FixedString32Bytes` holds 29 bytes). Choose the type from the wire maximum. A test fails if a wire field is larger than its type.
-- On the wire, text ends at the first `'\0'`. Bytes after it up to the field size are ignored on read and zero-filled on write.
-- The wire encoding for text is Windows-1252 by default (decided in `spec.md` section 6). `FixedString*` is UTF-8, so any conversion happens only in the shared text helpers, never inside individual packets.
-- Convert to `string` only in code that needs one (UI), never in a packet or a per-packet handler.
+- **Regiões binárias não são texto.** Blocos reservados e valores empacotados são lidos como bytes. Somente campos de texto documentados usam `FixedString*`.
+- **Nunca** use `string`. Use `FixedString32Bytes` (ou o menor `FixedString*` que comporte o máximo do wire).
+- A capacidade de um `FixedString` é 3 bytes a menos que o nome do tipo (por exemplo, `FixedString32Bytes` comporta 29 bytes). Escolha o tipo a partir do máximo do wire. Um teste falha se um campo do wire for maior que seu tipo.
+- No wire, o texto termina no primeiro `'\0'`. Os bytes depois dele, até o tamanho do campo, são ignorados na leitura e preenchidos com zero na escrita.
+- A codificação do texto no wire é Windows-1252 por padrão (decidido na `spec.md` seção 6). `FixedString*` é UTF-8, então qualquer conversão acontece apenas nos helpers de texto compartilhados, nunca dentro de pacotes individuais.
+- Converta para `string` apenas em código que precise de uma (UI), nunca em um pacote nem em um handler por pacote.
 
-## Arrays and repeated records
+## Arrays e registros repetidos
 
-- Hot packets (see `Frequency`) must not contain arrays, lists or `string`. Use fixed inline fields, or expose records one at a time.
-- Cold packets (login accept, character list, map info) may allocate an array while decoding. State this in the packet doc.
+- Pacotes hot (veja `Frequency`) não devem conter arrays, listas nem `string`. Use campos inline fixos, ou exponha os registros um por vez.
+- Pacotes cold (aceite de login, lista de personagens, informações do mapa) podem alocar um array durante a decodificação. Declare isso no doc do pacote.
 
-## DON'T
+## O QUE NÃO FAZER
 
-- No `string`, `List<T>`, LINQ, closures, boxing, `ToString()`, or string interpolation inside a packet or its serialization.
-- No logging inside packet code.
-- No `ref struct` packets (they cannot pass through the generic dispatcher).
-- No reading or writing outside the packet's own payload.
+- Sem `string`, `List<T>`, LINQ, closures, boxing, `ToString()` ou interpolação de string dentro de um pacote ou de sua serialização.
+- Sem logging dentro do código do pacote.
+- Sem pacotes `ref struct` (eles não passam pelo dispatcher genérico).
+- Sem ler ou escrever fora do payload do próprio pacote.
 
-## Per-packet documentation
+## Documentação por pacote
 
-Each packet has a document next to its code description. Required header fields:
+Cada pacote tem um documento ao lado da descrição do seu código. Campos obrigatórios do cabeçalho:
 
-| Field | Values |
+| Campo | Valores |
 |---|---|
-| Direction | Client to server / Server to client, and the server (login, char, map) |
-| Hercules packet name | for example `ZC_ACCEPT_ENTER2` |
+| Direction | Cliente para servidor / Servidor para cliente, e o servidor (login, char, map) |
+| Hercules packet name | por exemplo `ZC_ACCEPT_ENTER2` |
 | Packet ID | `0x....` |
-| Declared size | total bytes including header, or `-1` |
-| **Status** | `documented` (spec only), `implemented` (struct and tests exist), `verified` (matched against Hercules and a real capture) |
-| **Frequency** | `hot` (per frame or per entity), `warm` (occasional during play), `cold` (login, loading, rare) |
-| **Verified** | date and source (Hercules file/line or capture name), or `no` |
-| **Allocates** | `no`, or the reason (cold packets only) |
+| Declared size | total de bytes incluindo o cabeçalho, ou `-1` |
+| **Status** | `documented` (apenas spec), `implemented` (struct e testes existem), `verified` (conferido contra o Hercules e uma captura real) |
+| **Frequency** | `hot` (por frame ou por entidade), `warm` (ocasional durante o jogo), `cold` (login, carregamento, raro) |
+| **Verified** | data e fonte (arquivo/linha do Hercules ou nome da captura), ou `no` |
+| **Allocates** | `no`, ou o motivo (apenas pacotes cold) |
 
-Followed by the field table (name, wire type, size, description) and a parsing note.
+Seguido da tabela de campos (nome, tipo no wire, tamanho, descrição) e de uma nota de parsing.
 
-## Verification (required for every implemented packet)
+## Verificação (obrigatória para todo pacote implementado)
 
-1. **Size test:** the declared `Size` equals Hercules' length for PACKETVER 20220406 (`PacketSizeTests`, fixture `Fixtures/hercules-packetlen-20220406.json`).
-2. **Decode test:** a known sample payload decodes with `Remaining == 0` and the expected field values (`PacketDecodeTests`).
-3. **Serialize test (outgoing):** output equals the expected golden bytes and has length `WireSize`.
-4. **Allocation test (hot packets):** decode and serialize allocate 0 bytes.
+1. **Teste de tamanho:** o `Size` declarado é igual ao tamanho do Hercules para PACKETVER 20220406 (`PacketSizeTests`, fixture `Fixtures/hercules-packetlen-20220406.json`).
+2. **Teste de decodificação:** um payload de amostra conhecido decodifica com `Remaining == 0` e os valores de campo esperados (`PacketDecodeTests`).
+3. **Teste de serialização (enviados):** a saída é igual aos bytes de referência (golden bytes) esperados e tem comprimento `WireSize`.
+4. **Teste de alocação (pacotes hot):** decodificar e serializar aloca 0 bytes.
 
-## Shared data types
+## Tipos de dados compartilhados
 
-Values used by more than one packet (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`) are documented in `docs/data/` and live in `Assets/Scripts/Networking/Runtime/Data/` (`Uninarok.Networking.Data`). Packet docs link to them with the field type set to the data type name. Never redefine one inside a packet.
+Valores usados por mais de um pacote (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`) são documentados em `docs/data/` e ficam em `Assets/Scripts/Networking/Runtime/Data/` (`Uninarok.Networking.Data`). Os docs de pacote linkam para eles com o tipo do campo definido como o nome do tipo de dados. Nunca redefina um dentro de um pacote.
 
-## Documentation upkeep
+## Manutenção da documentação
 
-Packet code and its doc change in the same commit. Wire types in docs are C# types (`ushort`, `uint`, `short`, `byte`), not C names.
+O código do pacote e seu doc mudam no mesmo commit. Os tipos no wire nos docs são tipos C# (`ushort`, `uint`, `short`, `byte`), não nomes de C.
 
-## Coverage
+## Cobertura
 
-- [`INDEX.md`](INDEX.md): every documented packet (one doc each).
-- [`CATALOG.md`](CATALOG.md): every other map-server packet Hercules defines for 20220406 (machine-generated; promote an entry to a doc when a feature needs it).
+- [`INDEX.md`](INDEX.md): todo pacote documentado (um doc cada).
+- [`CATALOG.md`](CATALOG.md): todo outro pacote do servidor de mapa que o Hercules define para 20220406 (gerado por máquina; promova uma entrada a um doc quando uma funcionalidade precisar dela).
 
-## Verified facts
+## Fatos verificados
 
-All IDs and sizes in the docs were checked against the Hercules 2026.09 length table and, for map-server packets, against `packets_shuffle_main.h` (which overrides `packets.h` for this version). Points that are easy to get wrong:
+Todos os IDs e tamanhos nos docs foram conferidos contra a tabela de tamanhos do Hercules 2026.09 e, para pacotes do servidor de mapa, contra `packets_shuffle_main.h` (que sobrescreve `packets.h` para esta versão). Pontos fáceis de errar:
 
-- The map keepalive is `HEARTBEAT_REQUEST` (`0x0360`, 6 bytes), answered by `SERVER_HEARTBEAT_RESPONSE` (`0x007F`). `0x0187` is the **character-server** ping (`CHARACTER_SERVER_PING`); `0x0188` is an unrelated packet.
-- `REQUEST_ENTER_MAP` is 23 bytes with `Reserved` at offsets 14 to 17.
-- `MAP_ENTRY_ACCEPTANCE` is exactly 6 bytes (header plus ID); reading the ID leaves `Remaining == 0`.
-- `MAP_ENTER_REQUEST_REFUSED` is 3 bytes.
-- Login refusals come as `LOGIN_SERVER_NOTICE` (`0x0081`, 3 bytes), `LOGIN_REFUSAL` (`0x006A`, 23) or `REFUSE_LOGIN_3` (`0x0B02`, 26); all three are handled as refusals.
-- `0x0368` is `REQUEST_UNIT_NAME`; its payload is a unit ID, not a packet version.
-- `MAP_ENTER_REQUEST_ACCEPTED.Port` is `ushort`; `DnsHost` needs a type that holds 127 characters (`FixedString512Bytes`).
-- `MAP_ENTRY_REFUSAL` (0x0074) and `CHARACTER_CREATION_FAILED` (0x006E) are 3 bytes; `CREATE_CHARACTER.JobClass` is 4 bytes (`char.cpp` reads it with `RFIFOL`); `ACCEPT_LOGIN` has a fixed 128-byte reserved region (`Skip(128)`).
+- O keepalive do mapa é `HEARTBEAT_REQUEST` (`0x0360`, 6 bytes), respondido por `SERVER_HEARTBEAT_RESPONSE` (`0x007F`). `0x0187` é o ping do **servidor de personagem** (`CHARACTER_SERVER_PING`); `0x0188` é um pacote não relacionado.
+- `REQUEST_ENTER_MAP` tem 23 bytes com `Reserved` nos offsets 14 a 17.
+- `MAP_ENTRY_ACCEPTANCE` tem exatamente 6 bytes (cabeçalho mais ID); ler o ID deixa `Remaining == 0`.
+- `MAP_ENTER_REQUEST_REFUSED` tem 3 bytes.
+- As recusas de login vêm como `LOGIN_SERVER_NOTICE` (`0x0081`, 3 bytes), `LOGIN_REFUSAL` (`0x006A`, 23) ou `REFUSE_LOGIN_3` (`0x0B02`, 26); os três são tratados como recusas.
+- `0x0368` é `REQUEST_UNIT_NAME`; seu payload é um ID de unidade, não uma versão de pacote.
+- `MAP_ENTER_REQUEST_ACCEPTED.Port` é `ushort`; `DnsHost` precisa de um tipo que comporte 127 caracteres (`FixedString512Bytes`).
+- `MAP_ENTRY_REFUSAL` (0x0074) e `CHARACTER_CREATION_FAILED` (0x006E) têm 3 bytes; `CREATE_CHARACTER.JobClass` tem 4 bytes (`char.cpp` o lê com `RFIFOL`); `ACCEPT_LOGIN` tem uma região reservada fixa de 128 bytes (`Skip(128)`).

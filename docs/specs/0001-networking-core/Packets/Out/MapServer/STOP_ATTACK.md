@@ -2,19 +2,19 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_CANCEL_LOCKON` |
-| **Packet ID** | `0x0118` |
-| **Declared size** | 2 bytes total, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_CANCEL_LOCKON` |
+| **ID do pacote** | `0x0118` |
+| **Tamanho declarado** | 2 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406; handler `clif->pStopAttack` in `packets.h`, and `clif_parse_StopAttack` reads nothing (checked 2026-11-22, SPEC-0011 T0.1). Capture: no |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; handler `clif->pStopAttack` em `packets.h`, e `clif_parse_StopAttack` não lê nada (verificado em 2026-11-22, SPEC-0011 T0.1). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Handled by `clif_parse_StopAttack`, which calls `pc_stop_attack`. No answer.
+**Uso no Hercules:** Tratado por `clif_parse_StopAttack`, que chama `pc_stop_attack`. Sem resposta.
 
-**Description:** Stops the own character's continuous attack.
+**Descrição:** Interrompe o ataque contínuo do próprio personagem.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0118`. No payload. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0118`. Sem payload. |

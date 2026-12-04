@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_STOPMOVE` |
-| **Packet ID** | `0x0088` |
-| **Declared size** | 10 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_STOPMOVE` |
+| **ID do pacote** | `0x0088` |
+| **Tamanho declarado** | 10 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | hot |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | hot |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_fixpos`.
+**Uso no Hercules:** Enviado por `clif_fixpos`.
 
-**Description:** Stops a unit and places it on the given tile (also used to correct position, for example after a refused move).
+**Descrição:** Para uma unidade e a coloca no tile indicado (também usado para corrigir a posição, por exemplo após um movimento recusado).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x0088`. |
-| UnitId | `uint` | 4 bytes | Object ID of the unit. |
-| X | `ushort` | 2 bytes | Tile X to snap to. |
-| Y | `ushort` | 2 bytes | Tile Y to snap to. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x0088`. |
+| UnitId | `uint` | 4 bytes | ID do objeto da unidade. |
+| X | `ushort` | 2 bytes | Tile X para o qual encaixar. |
+| Y | `ushort` | 2 bytes | Tile Y para o qual encaixar. |

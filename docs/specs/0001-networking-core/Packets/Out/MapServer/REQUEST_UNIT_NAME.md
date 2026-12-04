@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_REQNAME2` |
-| **Packet ID** | `0x0368` |
-| **Declared size** | 6 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_REQNAME2` |
+| **ID do pacote** | `0x0368` |
+| **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; handler `clif->pGetCharNameRequest` (offset 2) at 0x0368 in `packets_shuffle_main.h` |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pGetCharNameRequest` (offset 2) em 0x0368 em `packets_shuffle_main.h` |
+| **Aloca** | não |
 
-**Hercules usage:** Parsed by Hercules as a request for a visible unit's name; packet ID `0x0368` is registered for this handler for PACKETVER 20220406.
+**Uso no Hercules:** Interpretado pelo Hercules como um pedido do nome de uma unidade visível; o ID de pacote `0x0368` está registrado para este handler em PACKETVER 20220406.
 
-**Description:** Requests the name associated with a unit object ID.
+**Descrição:** Pede o nome associado ao ID de objeto de uma unidade.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0368`. |
-| UnitId | `uint` | 4 bytes | Object ID of the visible unit whose name is requested. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0368`. |
+| UnitId | `uint` | 4 bytes | ID do objeto da unidade visível cujo nome é pedido. |
 
-**Serialization:** Hercules interprets the 4-byte payload as `UnitId`, not a packet version.
+**Serialização:** O Hercules interpreta o payload de 4 bytes como `UnitId`, não como uma versão de pacotes.

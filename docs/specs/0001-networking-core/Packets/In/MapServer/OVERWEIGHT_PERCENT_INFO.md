@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_OVERWEIGHT_PERCENT` |
-| **Packet ID** | `0x0ADE` |
-| **Declared size** | 6 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_OVERWEIGHT_PERCENT` |
+| **ID do pacote** | `0x0ADE` |
+| **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | documented |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | não |
 
-**Packet ID note:** `0x0ADE` (`OVERWEIGHT_PERCENT` in `PacketIds`)
+**Nota sobre o ID do pacote:** `0x0ADE` (`OVERWEIGHT_PERCENT` em `PacketIds`)
 
-**Hercules usage:** Hercules has an active sender for the player's current overweight percentage when supported by the client version.
+**Uso no Hercules:** O Hercules tem um emissor ativo para a porcentagem atual de excesso de peso do jogador quando a versão do cliente a suporta.
 
-**Description:** Reports the current overweight percentage.
+**Descrição:** Informa a porcentagem atual de excesso de peso.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0ADE`. |
-| Percentage | `uint` | 4 bytes | Overweight percentage value. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0ADE`. |
+| Percentage | `uint` | 4 bytes | Valor da porcentagem de excesso de peso. |
 
-**Parsing:** The constructor receives the payload after the packet ID.
+**Leitura:** O construtor recebe o payload após o ID do pacote.

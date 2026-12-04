@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Character server to client |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x08B9` |
-| **Declared size** | 12 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de personagem para o cliente |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x08B9` |
+| **Tamanho declarado** | 12 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): decoded from the captures `Login/Character/Map-20261117-124252.bin` with nothing left over (`RealCaptureDecodeTests`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): decodificado a partir das capturas `Login/Character/Map-20261117-124252.bin` sem sobra (`RealCaptureDecodeTests`). |
+| **Aloca** | não |
 
-**Description:** Reports PIN-code login state and its associated seed and account identifier.
+**Descrição:** Informa o estado do login por código PIN e a seed e o identificador de conta associados.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x08B9`. |
-| PincodeSeed | `int` | 4 bytes | Seed value associated with PIN-code handling. |
-| AccountId | `int` | 4 bytes | Account identifier. |
-| State | `short` | 2 bytes | PIN-code state value; meanings are not yet documented. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x08B9`. |
+| PincodeSeed | `int` | 4 bytes | Valor de seed associado ao tratamento do código PIN. |
+| AccountId | `int` | 4 bytes | Identificador da conta. |
+| State | `short` | 2 bytes | Valor do estado do código PIN; os significados ainda não estão documentados. |
 
-**Parsing:** The constructor receives the payload after the packet ID and reads fields in table order.
+**Leitura:** O construtor recebe o payload após o ID do pacote e lê os campos na ordem da tabela.

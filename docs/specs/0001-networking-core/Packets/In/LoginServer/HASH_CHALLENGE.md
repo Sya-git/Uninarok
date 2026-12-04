@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Login server to client |
-| **Hercules packet name** | `AC_ACK_HASH` |
-| **Packet ID** | `0x01DC` |
-| **Declared size** | Variable; minimum header is 4 bytes |
+| **Direção** | Servidor de login para o cliente |
+| **Nome do pacote no Hercules** | `AC_ACK_HASH` |
+| **ID do pacote** | `0x01DC` |
+| **Tamanho declarado** | Variável; o cabeçalho mínimo tem 4 bytes |
 | **Status** | documented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no |
-| **Allocates** | cold packet: may allocate (arrays); see parsing note |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não |
+| **Aloca** | pacote frio: pode alocar (arrays); veja a nota de leitura |
 
-**Hercules usage:** Sent by the login server in response to `CA_REQ_HASH`.
+**Uso no Hercules:** Enviado pelo servidor de login em resposta a `CA_REQ_HASH`.
 
-**Description:** Returns the login server's hash challenge in response to `CA_REQ_HASH`.
+**Descrição:** Devolve o desafio de hash do servidor de login em resposta a `CA_REQ_HASH`.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `int16` | 2 bytes | Packet identifier `0x01DC`. |
-| PacketLength | `int16` | 2 bytes | Total packet length, including this header. |
-| Secret | `byte[]` | Variable | Challenge bytes. Hercules currently generates 12 to 15 bytes. |
+| PacketId | `int16` | 2 bytes | Identificador do pacote `0x01DC`. |
+| PacketLength | `int16` | 2 bytes | Comprimento total do pacote, incluindo este cabeçalho. |
+| Secret | `byte[]` | Variável | Bytes do desafio. Atualmente o Hercules gera de 12 a 15 bytes. |

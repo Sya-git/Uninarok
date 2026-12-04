@@ -2,22 +2,22 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_REFUSE_ENTER` |
-| **Packet ID** | `0x0074` |
-| **Declared size** | 3 bytes, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_REFUSE_ENTER` |
+| **ID do pacote** | `0x0074` |
+| **Tamanho declarado** | 3 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; `clif_authrefuse`, `clif.cpp` (3 bytes) |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; `clif_authrefuse`, `clif.cpp` (3 bytes) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by Hercules when a map-server connection attempt is refused.
+**Uso no Hercules:** Enviado pelo Hercules quando uma tentativa de conexão ao servidor de mapa é recusada.
 
-**Description:** Reports that the map server refused the client's connection attempt.
+**Descrição:** Informa que o servidor de mapa recusou a tentativa de conexão do cliente.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0074`. |
-| ErrorCode | `byte` | 1 byte | Refusal code. Hercules documents values 0–4 for client mismatch, ID mismatch, or mobile-client states. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0074`. |
+| ErrorCode | `byte` | 1 byte | Código de recusa. O Hercules documenta os valores 0–4 para divergência de cliente, divergência de ID ou estados de cliente móvel. |
 
-**Parsing:** `ErrorCode` is the only payload byte after the packet ID.
+**Leitura:** `ErrorCode` é o único byte de payload após o ID do pacote.

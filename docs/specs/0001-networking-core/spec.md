@@ -3,86 +3,86 @@
 | | |
 |---|---|
 | **Status** | Implemented |
-| **Created** | 2026-11-16 |
-| **Owner** | _(fill in)_ |
-| **Plan** | [plan.md](plan.md) |
-| **Tasks** | [tasks.md](tasks.md) |
+| **Criado em** | 2026-11-16 |
+| **Responsável** | _(preencher)_ |
+| **Plano** | [plan.md](plan.md) |
+| **Tarefas** | [tasks.md](tasks.md) |
 
-> This file defines **what** and **why**. It contains no class names, file paths or library choices. Those live in `plan.md`.
+> Este arquivo define **o quê** e **por quê**. Não contém nomes de classes, caminhos de arquivos nem escolhas de bibliotecas. Isso fica no `plan.md`.
 
-## 1. Why
+## 1. Por quê
 
-The client reaches the game through three Hercules servers in sequence: login, character, map. It needs one networking layer that carries a player from credentials to a loaded map and keeps the world in sync afterwards. Everything else (entities, movement, inventory, UI) is built on it, and the packet count will grow into the hundreds, so the layer has to be right before features pile on it.
+O cliente alcança o jogo por meio de três servidores Hercules em sequência: login, personagem e mapa. Ele precisa de uma única camada de rede que leve o jogador das credenciais até um mapa carregado e o mantenha sincronizado depois. Todo o resto (entidades, movimento, inventário, UI) é construído sobre ela, e a quantidade de pacotes vai crescer para as centenas, então a camada precisa estar certa antes que as funcionalidades se acumulem sobre ela.
 
-The layer must:
+A camada deve:
 
-- **Never stall silently.** Fragmented, merged or malformed data is handled, and every failure is reported once and ends in a defined state.
-- **Never hang a flow.** Login, character selection and map entry always end in a known state within bounded time, and a refused login is never retried in a loop.
-- **Stay cheap at runtime.** Reading, dispatching and sending packets create no per-packet garbage on the main thread, so heavy traffic does not cause frame hitches.
-- **Clean up after itself.** Event subscriptions are released with their owners.
-- **Be testable.** The packet-reading core and the per-server protocol logic run in automated tests, without the game and without a server, including against recorded real sessions.
+- **Nunca travar em silêncio.** Dados fragmentados, mesclados ou malformados são tratados, e toda falha é reportada uma única vez e termina em um estado definido.
+- **Nunca deixar um fluxo pendurado.** Login, seleção de personagem e entrada no mapa sempre terminam em um estado conhecido dentro de um tempo limitado, e um login recusado nunca é repetido em loop.
+- **Ser barata em tempo de execução.** Ler, despachar e enviar pacotes não gera lixo por pacote na thread principal, de modo que tráfego intenso não causa travadas de frame.
+- **Limpar depois de si mesma.** As assinaturas de eventos são liberadas junto com seus donos.
+- **Ser testável.** O núcleo de leitura de pacotes e a lógica de protocolo de cada servidor rodam em testes automatizados, sem o jogo e sem um servidor, inclusive contra sessões reais gravadas.
 
-## 2. Goals
+## 2. Objetivos
 
-1. Packet reading is correct however the network splits or merges data.
-2. Any protocol or transport failure is detected, reported once, and leads to a defined, recoverable state.
-3. The login → character → map flow always ends in a known state (progressing, failed, or disconnected) within bounded time.
-4. The packet-reading core and the protocol logic of each server can be tested automatically, with recorded real sessions.
+1. A leitura de pacotes é correta, não importa como a rede divida ou mescle os dados.
+2. Qualquer falha de protocolo ou de transporte é detectada, reportada uma única vez, e leva a um estado definido e recuperável.
+3. O fluxo login → personagem → mapa sempre termina em um estado conhecido (progredindo, falho ou desconectado) dentro de um tempo limitado.
+4. O núcleo de leitura de pacotes e a lógica de protocolo de cada servidor podem ser testados automaticamente, com sessões reais gravadas.
 
-## 3. Non-goals
+## 3. Não objetivos
 
-- Packet encryption or packet-ID obfuscation (not needed for the target version, see section 6).
-- Entity, movement or inventory handling (future specs; this spec only guarantees their packets can be received and sent).
-- Login, character selection or in-game UI.
+- Criptografia de pacotes ou ofuscação de IDs de pacote (não necessárias para a versão alvo, veja a seção 6).
+- Tratamento de entidades, movimento ou inventário (specs futuras; esta spec só garante que seus pacotes possam ser recebidos e enviados).
+- Login, seleção de personagem ou UI do jogo.
 
-## 4. Requirements
+## 4. Requisitos
 
-Priority: **M** = must, **S** = should.
+Prioridade: **M** = deve (must), **S** = deveria (should).
 
-| ID | Pri | Requirement | Acceptance (observable) |
+| ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Packets are read correctly under any TCP segmentation: split, coalesced, fixed-length and variable-length. | Replaying the same recorded session split into chunks of 1, 2, 3, 7, 64 bytes and whole yields identical packet sequences. |
-| FR-2 | M | Protocol faults (unknown packet ID, zero ID, invalid length, buffer limit exceeded) are detected, reported once with a diagnostic (reason + the next bytes), and the connection is closed. | Feeding each fault produces exactly one error log and a closed connection. No repeated logs. |
-| FR-3 | M | Raw bytes that are not packets (the char server's 4-byte account-ID echo) are skipped reliably, even when they arrive in pieces or contain zeros. | Skipping works with 1-byte chunks and with `00 00 00 00`. |
-| FR-4 | M | A failing handler, or a packet whose content cannot be decoded, never stalls the packet stream or prevents other handlers of the same packet from running. | A throwing handler does not block the next handler or the next packet. A malformed payload is reported once and the next packet is still handled. |
-| FR-5 | M | All incoming packets are processed on the main thread, once per frame, in a deterministic order, with a bounded amount of work per frame. | A burst of 1000 packets is spread over several frames. Handlers only run on the main thread. |
-| FR-6 | M | In steady state, framing, dispatching and sending packets do not allocate managed memory per packet on the main thread. Packets with inherently variable content (names, lists) may allocate while being decoded, but high-frequency packets (movement, spawn, ping) must not. | Allocation tests over 1000 received fixed-size packets and 1000 sent packets show zero allocated bytes on the main thread. A device profiler capture of 60 s of play shows no per-packet allocation from the network layer. |
-| FR-7 | M | The game can tell, from the main thread and soon after, that a connection closed (by us, by the server, by error or by fault) and why. An intentional disconnect logs no error. Packets already received before a close are still delivered first. | Server closes the socket: closure is observed within 1 s. A login refusal sent just before the server closes is still handled. |
-| FR-8 | M | Sending never blocks the main thread and does not throw for connection problems. A send that cannot be queued reports failure to the caller. If the unsent backlog exceeds its limit, the connection is closed with a reason. Empty sends are harmless. | Sending after close reports failure. Overfilling the backlog closes the connection with a reason. An empty send does nothing. Packets arrive in the order they were sent, with no partial or interleaved packets. |
-| FR-9 | M | Event subscriptions are always released when their owner stops being active. | Activating and deactivating an owner 100 times leaves the subscriber count unchanged. |
-| FR-10 | M | The login → character → map flow is an explicit state machine with failure and disconnected states. Every connection attempt and every wait for a server reply has a timeout. No state can be stuck. | Connecting to a closed port, or to a silent server, reaches a failed state within the configured timeouts. |
-| FR-11 | M | A refused login never triggers an unbounded automatic retry. | Wrong credentials produce exactly one login request (or at most the configured number). |
-| FR-12 | M | Data handed from one server to the next (account, authorization codes, selected character, map address) lives in one shared, correctly typed session record. Ports cover the full 0–65535 range. | A map port above 32767 connects correctly. |
-| FR-13 | M | PIN state is "unknown" until the server reports it. Character creation success and failure both lead to a state from which the user can continue, and failure exposes its reason. | Creation failure returns to character selection with a reason. |
-| FR-14 | M | Keepalives are sent while a connection is idle-prone: on the map server `HEARTBEAT_REQUEST` (0x0360, answered by `SERVER_HEARTBEAT_RESPONSE` 0x007F) every 10 s with a monotonic millisecond timestamp, starting when the session is in game; on the character server `CHARACTER_SERVER_PING` (0x0187) every 12 s. Both stop on disconnect. | A test server receives well-formed keepalives at the configured interval (map: increasing timestamps), and none after disconnect or after leaving that server. |
-| FR-15 | S | A development auto-login tool drives the flow for local testing: it issues each action once per state entry, every setting it exposes has an effect, it holds no committed credentials, and it is absent from release builds. | A release build contains no auto-login tool. Each action is sent once. |
-| FR-16 | S | Per-packet tracing is opt-in at build time. Informational events are not logged as errors. | Without the trace option, no per-packet logging cost remains. |
-| FR-17 | M | The packet-reading core can be tested automatically outside the running game, including with recorded real sessions. | The test suite runs in the editor test runner and in batch mode. |
-| FR-18 | M | Every registered packet's declared size matches the server's size for PACKETVER 20220406, and every incoming packet decoder consumes exactly its payload. (A wrong size desynchronizes the whole stream.) | An automated test compares all registered sizes with the Hercules length table. Decoding a real sample of each implemented incoming packet leaves no unread bytes. |
-| FR-19 | M | A packet the server may send that the client does not handle yet is skipped by its known length and never closes the connection. Only an ID absent from the server's length table is a protocol fault. | Feeding a known-but-unhandled ID (for example a 0x0ADE-style info packet) yields no error and the next packet decodes correctly. |
-| FR-20 | M | The game talks to the servers through a single connection point. The protocol logic of each server (login, character, map) and the flow that hands the player from one server to the next never touch the socket directly, and can be exercised in automated tests without a socket. | Each server's protocol logic and every flow transition are covered by tests that run with a simulated connection. Only the connection point opens sockets. |
+| FR-1 | M | Os pacotes são lidos corretamente sob qualquer segmentação TCP: divididos, agrupados, de tamanho fixo e de tamanho variável. | Reproduzir a mesma sessão gravada dividida em blocos de 1, 2, 3, 7, 64 bytes e inteira produz sequências de pacotes idênticas. |
+| FR-2 | M | Falhas de protocolo (ID de pacote desconhecido, ID zero, tamanho inválido, limite de buffer excedido) são detectadas, reportadas uma única vez com um diagnóstico (motivo + os próximos bytes), e a conexão é fechada. | Alimentar cada falha produz exatamente um log de erro e uma conexão fechada. Sem logs repetidos. |
+| FR-3 | M | Bytes brutos que não são pacotes (o eco de 4 bytes do ID da conta no servidor de personagem) são descartados de forma confiável, mesmo quando chegam em pedaços ou contêm zeros. | O descarte funciona com blocos de 1 byte e com `00 00 00 00`. |
+| FR-4 | M | Um handler que falha, ou um pacote cujo conteúdo não pode ser decodificado, nunca trava o fluxo de pacotes nem impede que os outros handlers do mesmo pacote sejam executados. | Um handler que lança exceção não bloqueia o próximo handler nem o próximo pacote. Um payload malformado é reportado uma única vez e o próximo pacote ainda é tratado. |
+| FR-5 | M | Todos os pacotes recebidos são processados na thread principal, uma vez por frame, em ordem determinística, com uma quantidade limitada de trabalho por frame. | Uma rajada de 1000 pacotes é distribuída por vários frames. Os handlers só executam na thread principal. |
+| FR-6 | M | Em regime estável, enquadrar, despachar e enviar pacotes não aloca memória gerenciada por pacote na thread principal. Pacotes com conteúdo inerentemente variável (nomes, listas) podem alocar durante a decodificação, mas pacotes de alta frequência (movimento, spawn, ping) não podem. | Testes de alocação com 1000 pacotes de tamanho fixo recebidos e 1000 pacotes enviados mostram zero bytes alocados na thread principal. Uma captura do profiler em dispositivo de 60 s de jogo não mostra alocação por pacote vinda da camada de rede. |
+| FR-7 | M | O jogo consegue saber, a partir da thread principal e logo em seguida, que uma conexão foi fechada (por nós, pelo servidor, por erro ou por falha) e por quê. Uma desconexão intencional não registra erro. Pacotes já recebidos antes de um fechamento ainda são entregues primeiro. | O servidor fecha o socket: o fechamento é observado em até 1 s. Uma recusa de login enviada logo antes de o servidor fechar ainda é tratada. |
+| FR-8 | M | Enviar nunca bloqueia a thread principal e não lança exceção por problemas de conexão. Um envio que não pode ser enfileirado reporta falha ao chamador. Se o backlog não enviado exceder seu limite, a conexão é fechada com um motivo. Envios vazios são inofensivos. | Enviar após o fechamento reporta falha. Encher demais o backlog fecha a conexão com um motivo. Um envio vazio não faz nada. Os pacotes chegam na ordem em que foram enviados, sem pacotes parciais ou intercalados. |
+| FR-9 | M | As assinaturas de eventos são sempre liberadas quando seu dono deixa de estar ativo. | Ativar e desativar um dono 100 vezes deixa a contagem de assinantes inalterada. |
+| FR-10 | M | O fluxo login → personagem → mapa é uma máquina de estados explícita com estados de falha e de desconectado. Toda tentativa de conexão e toda espera por resposta do servidor tem um timeout. Nenhum estado pode ficar preso. | Conectar a uma porta fechada, ou a um servidor silencioso, chega a um estado de falha dentro dos timeouts configurados. |
+| FR-11 | M | Um login recusado nunca dispara uma nova tentativa automática ilimitada. | Credenciais erradas produzem exatamente uma requisição de login (ou no máximo o número configurado). |
+| FR-12 | M | Os dados passados de um servidor ao próximo (conta, códigos de autorização, personagem selecionado, endereço do mapa) vivem em um único registro de sessão compartilhado e com tipos corretos. As portas cobrem toda a faixa de 0–65535. | Uma porta de mapa acima de 32767 conecta corretamente. |
+| FR-13 | M | O estado do PIN é "desconhecido" até o servidor informá-lo. Tanto o sucesso quanto a falha na criação de personagem levam a um estado a partir do qual o usuário pode continuar, e a falha expõe seu motivo. | A falha na criação retorna à seleção de personagem com um motivo. |
+| FR-14 | M | Keepalives são enviados enquanto uma conexão está propensa a ficar ociosa: no servidor de mapa `HEARTBEAT_REQUEST` (0x0360, respondido por `SERVER_HEARTBEAT_RESPONSE` 0x007F) a cada 10 s com um timestamp monotônico em milissegundos, começando quando a sessão está em jogo; no servidor de personagem `CHARACTER_SERVER_PING` (0x0187) a cada 12 s. Ambos param ao desconectar. | Um servidor de teste recebe keepalives bem formados no intervalo configurado (mapa: timestamps crescentes), e nenhum após a desconexão ou após sair daquele servidor. |
+| FR-15 | S | Uma ferramenta de auto-login de desenvolvimento conduz o fluxo em testes locais: ela emite cada ação uma única vez por entrada de estado, toda configuração que expõe tem efeito, não guarda credenciais commitadas e está ausente de builds de release. | Um build de release não contém a ferramenta de auto-login. Cada ação é enviada uma única vez. |
+| FR-16 | S | O rastreamento por pacote é opt-in em tempo de build. Eventos informativos não são registrados como erros. | Sem a opção de trace, não resta nenhum custo de log por pacote. |
+| FR-17 | M | O núcleo de leitura de pacotes pode ser testado automaticamente fora do jogo em execução, inclusive com sessões reais gravadas. | A suíte de testes roda no test runner do editor e em modo batch. |
+| FR-18 | M | O tamanho declarado de cada pacote registrado corresponde ao tamanho do servidor para PACKETVER 20220406, e todo decodificador de pacote recebido consome exatamente seu payload. (Um tamanho errado dessincroniza todo o fluxo.) | Um teste automatizado compara todos os tamanhos registrados com a tabela de tamanhos do Hercules. Decodificar uma amostra real de cada pacote recebido implementado não deixa bytes sem ler. |
+| FR-19 | M | Um pacote que o servidor pode enviar e que o cliente ainda não trata é pulado pelo seu tamanho conhecido e nunca fecha a conexão. Apenas um ID ausente da tabela de tamanhos do servidor é uma falha de protocolo. | Alimentar um ID conhecido mas não tratado (por exemplo, um pacote informativo no estilo 0x0ADE) não gera erro e o próximo pacote decodifica corretamente. |
+| FR-20 | M | O jogo fala com os servidores por um único ponto de conexão. A lógica de protocolo de cada servidor (login, personagem, mapa) e o fluxo que leva o jogador de um servidor ao próximo nunca tocam o socket diretamente, e podem ser exercitados em testes automatizados sem um socket. | A lógica de protocolo de cada servidor e toda transição do fluxo são cobertas por testes que rodam com uma conexão simulada. Apenas o ponto de conexão abre sockets. |
 
-## 5. Success criteria
+## 5. Critérios de sucesso
 
-- A full local run (login, create or select a character, enter map, 60 s idle with heartbeat, server shutdown) completes with no unhandled exception and no repeated error logs.
-- Every acceptance item in section 4 is covered by an automated test, except FR-15's release-build check (manual).
-- Replay tests pass for recorded login, character and map sessions.
+- Uma execução local completa (login, criar ou selecionar um personagem, entrar no mapa, 60 s ocioso com heartbeat, desligamento do servidor) termina sem exceção não tratada e sem logs de erro repetidos.
+- Todo item de aceitação da seção 4 é coberto por um teste automatizado, exceto a verificação de build de release do FR-15 (manual).
+- Os testes de replay passam para sessões gravadas de login, personagem e mapa.
 
-## 6. Assumptions and constraints
+## 6. Premissas e restrições
 
-- Servers are Hercules; target packet version is `20220406`.
-- Unity APIs may only be used from the main thread.
-- Packet definitions come from the packets reference (`Packets/`), which is verified against Hercules and is normative for IDs, sizes and field layouts.
-- The session is `InGame` once the client has sent `MAP_LOADED` (0x007D) after `AUTHENTICATION_ACCEPTED`; the map keepalive starts then.
-- Keepalives: map server `HEARTBEAT_REQUEST` (0x0360) every 10 s; character server `CHARACTER_SERVER_PING` (0x0187, account ID) every 12 s; none on the login server after `ACCEPT_LOGIN`. Hercules closes idle sockets after `stall_time` = 60 s (`conf/common/socket.conf`).
-- Packet-ID obfuscation is not needed: `packet_obfuscation` is 2 in `conf/map/battle/client.conf`, but for PACKETVER 20220406 `packets_keys_main.h` sets all three keys to 0, so the XOR is a no-op. Revisit only if the server is compiled with `OBFUSCATIONKEY1..3`.
-- A refused login ends in a failed state. There is no automatic retry; the user retries by action.
-- High-frequency (hot) packets for FR-6: `UNIT_MOVE_ENTRY`, `UNIT_NEW_ENTRY`, `UNIT_STAND_ENTRY`, `UNIT_VANISH`, `UNIT_STOP_MOVE`, `UNIT_HP`, `DAMAGE`, `ITEM_FALL_ENTRY`, `ITEM_DISAPPEAR`, `REQUEST_ACT`, `USE_SKILL_TO_ID`. Warm: local player movement, chat, status, pickups, keepalives. Hot packets must not allocate.
-- Wire text is converted in one shared place. The default wire encoding is Windows-1252 (ASCII-identical for ordinary names); it is a single setting, to change if the client data is not Western (for example CP949).
-- `REQUEST_ENTER_MAP` is 0x0436 (23 bytes) and the map keepalive is 0x0360: `packets_shuffle_main.h` overrides `packets.h` for this version.
+- Os servidores são Hercules; a versão de pacotes alvo é `20220406`.
+- As APIs da Unity só podem ser usadas a partir da thread principal.
+- As definições de pacotes vêm da referência de pacotes (`Packets/`), que é verificada contra o Hercules e é normativa para IDs, tamanhos e layouts de campos.
+- A sessão está `InGame` quando o cliente enviou `MAP_LOADED` (0x007D) após `AUTHENTICATION_ACCEPTED`; o keepalive do mapa começa então.
+- Keepalives: servidor de mapa `HEARTBEAT_REQUEST` (0x0360) a cada 10 s; servidor de personagem `CHARACTER_SERVER_PING` (0x0187, ID da conta) a cada 12 s; nenhum no servidor de login após `ACCEPT_LOGIN`. O Hercules fecha sockets ociosos após `stall_time` = 60 s (`conf/common/socket.conf`).
+- A ofuscação de ID de pacote não é necessária: `packet_obfuscation` é 2 em `conf/map/battle/client.conf`, mas para PACKETVER 20220406 `packets_keys_main.h` define as três chaves como 0, então o XOR é uma operação nula. Reavaliar apenas se o servidor for compilado com `OBFUSCATIONKEY1..3`.
+- Um login recusado termina em um estado de falha. Não há nova tentativa automática; o usuário tenta de novo por ação.
+- Pacotes de alta frequência (hot) para o FR-6: `UNIT_MOVE_ENTRY`, `UNIT_NEW_ENTRY`, `UNIT_STAND_ENTRY`, `UNIT_VANISH`, `UNIT_STOP_MOVE`, `UNIT_HP`, `DAMAGE`, `ITEM_FALL_ENTRY`, `ITEM_DISAPPEAR`, `REQUEST_ACT`, `USE_SKILL_TO_ID`. Mornos (warm): movimento do jogador local, chat, status, pickups, keepalives. Pacotes hot não podem alocar.
+- O texto trafegado na rede é convertido em um único lugar compartilhado. A codificação padrão é Windows-1252 (idêntica ao ASCII para nomes comuns); é uma única configuração, a ser alterada se os dados do cliente não forem ocidentais (por exemplo, CP949).
+- `REQUEST_ENTER_MAP` é 0x0436 (23 bytes) e o keepalive do mapa é 0x0360: `packets_shuffle_main.h` sobrescreve `packets.h` para esta versão.
 
-## 7. Open questions
+## 7. Questões em aberto
 
-| # | Question | Blocks |
+| # | Questão | Bloqueia |
 |---|---|---|
-| — | None open. | — |
+| — | Nenhuma em aberto. | — |

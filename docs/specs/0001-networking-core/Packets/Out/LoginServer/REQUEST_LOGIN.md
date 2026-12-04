@@ -2,27 +2,27 @@
 
 | | |
 |---|---|
-| **Direction** | Client to login server |
-| **Hercules packet name** | `CA_LOGIN` |
-| **Packet ID** | `0x0064` |
-| **Declared size** | 55 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de login |
+| **Nome do pacote no Hercules** | `CA_LOGIN` |
+| **ID do pacote** | `0x0064` |
+| **Tamanho declarado** | 55 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Packet ID note:** `0x0064` (`LOGIN`)
+**Nota sobre o ID do pacote:** `0x0064` (`LOGIN`)
 
-**Hercules usage:** Registered and processed by the login server as the standard credential login request.
+**Uso no Hercules:** Registrado e processado pelo servidor de login como o pedido de login padrão por credenciais.
 
-**Description:** Sends the account credentials, client packet version, and client type to begin login.
+**Descrição:** Envia as credenciais da conta, a versão de pacotes do cliente e o tipo de cliente para iniciar o login.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0064`. |
-| PacketVersion | `uint` | 4 bytes | Value of `ProtocolInfo.PacketVersion` (20220406). |
-| AccountName | fixed byte string | 24 bytes | Account name, padded with zero bytes or truncated to the fixed width. |
-| AccountPassword | fixed byte string | 24 bytes | Account password, padded with zero bytes or truncated to the fixed width. |
-| ClientType | `byte` | 1 byte | Client type; Hercules stores it without interpreting it. Default `ProtocolInfo.DefaultClientType` (the character `'0'`, as the prototype sent). |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0064`. |
+| PacketVersion | `uint` | 4 bytes | Valor de `ProtocolInfo.PacketVersion` (20220406). |
+| AccountName | string de bytes fixa | 24 bytes | Nome da conta, preenchido com bytes zero ou truncado para a largura fixa. |
+| AccountPassword | string de bytes fixa | 24 bytes | Senha da conta, preenchida com bytes zero ou truncada para a largura fixa. |
+| ClientType | `byte` | 1 byte | Tipo de cliente; o Hercules o armazena sem interpretá-lo. Padrão `ProtocolInfo.DefaultClientType` (o caractere `'0'`, como o protótipo enviava). |
 
-**Serialization:** writes 55 bytes in table order; unused text bytes are zero.
+**Serialização:** escreve 55 bytes na ordem da tabela; os bytes de texto não usados são zero.

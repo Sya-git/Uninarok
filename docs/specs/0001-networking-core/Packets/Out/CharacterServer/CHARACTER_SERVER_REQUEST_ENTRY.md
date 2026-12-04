@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Client to character server |
-| **Hercules packet name** | no named constant in the Hercules source |
-| **Packet ID** | `0x0065` |
-| **Declared size** | 17 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de personagem |
+| **Nome do pacote no Hercules** | sem constante nomeada no código-fonte do Hercules |
+| **ID do pacote** | `0x0065` |
+| **Tamanho declarado** | 17 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | cold |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | cold |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Description:** Requests entry to the character server using login credentials and account attributes.
+**Descrição:** Pede entrada no servidor de personagem usando as credenciais de login e os atributos da conta.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0065`. |
-| AccountId | `uint` | 4 bytes | Account identifier. |
-| AuthCode | `int` | 4 bytes | Authentication code received during login. |
-| UserLevel | `uint` | 4 bytes | Account user level. |
-| Reserved | zero-filled bytes | 2 bytes | Written as zeros. Their meaning is unspecified. |
-| Sex | `byte` | 1 byte | Account sex value. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0065`. |
+| AccountId | `uint` | 4 bytes | Identificador da conta. |
+| AuthCode | `int` | 4 bytes | Código de autenticação recebido durante o login. |
+| UserLevel | `uint` | 4 bytes | Nível de usuário da conta. |
+| Reserved | bytes preenchidos com zero | 2 bytes | Escritos como zeros. Seu significado não é especificado. |
+| Sex | `byte` | 1 byte | Valor do sexo da conta. |
 
-**Serialization:** writes 17 bytes in table order.
+**Serialização:** escreve 17 bytes na ordem da tabela.

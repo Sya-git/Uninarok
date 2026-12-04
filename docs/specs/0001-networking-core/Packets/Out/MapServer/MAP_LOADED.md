@@ -2,21 +2,21 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_NOTIFY_ACTORINIT` (handler `clif_parse_LoadEndAck`) |
-| **Packet ID** | `0x007D` |
-| **Declared size** | 2 bytes total (header only, no payload) |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_NOTIFY_ACTORINIT` (handler `clif_parse_LoadEndAck`) |
+| **ID do pacote** | `0x007D` |
+| **Tamanho declarado** | 2 bytes no total (somente cabeçalho, sem payload) |
 | **Status** | verified |
-| **Frequency** | cold (once per map load) |
-| **Verified** | no (Hercules length table 20220406 lists 0x007D = 2; confirm with a capture) Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | cold (uma vez por carregamento de mapa) |
+| **Verificado** | não (a tabela de comprimentos do Hercules 20220406 lista 0x007D = 2; confirme com uma captura) Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by the client when it has finished loading the map. The server then spawns the character and starts sending the surroundings. Without it the character never appears.
+**Uso no Hercules:** Enviado pelo cliente quando termina de carregar o mapa. O servidor então faz o spawn do personagem e começa a enviar os arredores. Sem ele o personagem nunca aparece.
 
-**Description:** Empty notification. In SPEC-0001 it is sent when the flow leaves `LoadingMap`, which moves the flow to `InGame` (spec section 6).
+**Descrição:** Notificação vazia. Na SPEC-0001 é enviada quando o fluxo sai de `LoadingMap`, o que leva o fluxo a `InGame` (seção 6 da spec).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header, `0x007D`. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho, `0x007D`. |
 
-**Serialization:** `WireSize = 2`; write the ID only.
+**Serialização:** `WireSize = 2`; escreva apenas o ID.

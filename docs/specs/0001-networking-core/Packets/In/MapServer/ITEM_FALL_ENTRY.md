@@ -2,34 +2,34 @@
 
 | | |
 |---|---|
-| **Direction** | Map server to client |
-| **Hercules packet name** | `ZC_ITEM_FALL_ENTRY` (struct `packet_dropflooritem`) |
-| **Packet ID** | `0x0ADD` |
-| **Declared size** | 24 bytes total, including the 2-byte packet ID |
+| **Direção** | Servidor de mapa para o cliente |
+| **Nome do pacote no Hercules** | `ZC_ITEM_FALL_ENTRY` (struct `packet_dropflooritem`) |
+| **ID do pacote** | `0x0ADD` |
+| **Tamanho declarado** | 24 bytes no total, incluindo o ID de pacote de 2 bytes |
 | **Status** | implemented |
-| **Frequency** | hot |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; layout from `packets_struct.h` (`packet_dropflooritem`) |
-| **Allocates** | no |
+| **Frequência** | hot |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; layout de `packets_struct.h` (`packet_dropflooritem`) |
+| **Aloca** | não |
 
-**Hercules usage:** Sent by `clif_dropflooritem` and when a unit with floor items enters view.
+**Uso no Hercules:** Enviado por `clif_dropflooritem` e quando uma unidade com itens no chão entra em visão.
 
-**Description:** A dropped item appears on the ground (monster drop, player drop, or an item already on the floor when the client enters view).
+**Descrição:** Um item largado aparece no chão (drop de monstro, drop de jogador, ou um item que já estava no chão quando o cliente entra em visão).
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Header. |
-| ITAID | `uint` | 4 bytes | Object ID of the floor item. |
-| ITID | `uint` | 4 bytes | Item ID (view ID). |
-| type | `ushort` | 2 bytes | Item type. |
-| IsIdentified | `byte` | 1 byte | `1` if identified. |
+| PacketId | `ushort` | 2 bytes | Cabeçalho. |
+| ITAID | `uint` | 4 bytes | ID do objeto do item no chão. |
+| ITID | `uint` | 4 bytes | ID do item (view ID). |
+| type | `ushort` | 2 bytes | Tipo do item. |
+| IsIdentified | `byte` | 1 byte | `1` se identificado. |
 | xPos | `short` | 2 bytes | Tile X. |
 | yPos | `short` | 2 bytes | Tile Y. |
-| subX | `byte` | 1 byte | Sub-tile X (drop jitter inside the tile): 3, 6, 9 or 12. |
-| subY | `byte` | 1 byte | Sub-tile Y, same values. |
-| count | `short` | 2 bytes | Stack amount. |
-| showdropeffect | `sbyte` | 1 byte | `1` to play the drop effect. |
-| dropeffectmode | `short` | 2 bytes | Drop effect mode. |
+| subX | `byte` | 1 byte | Subtile X (variação do drop dentro do tile): 3, 6, 9 ou 12. |
+| subY | `byte` | 1 byte | Subtile Y, mesmos valores. |
+| count | `short` | 2 bytes | Quantidade na pilha. |
+| showdropeffect | `sbyte` | 1 byte | `1` para tocar o efeito de drop. |
+| dropeffectmode | `short` | 2 bytes | Modo do efeito de drop. |
 
-**Position:** `xPos + subX / 12`, `yPos + subY / 12` in cells from the map's south-west corner, so `sub / 12 − 0.5` from the cell's centre (Hercules `map.cpp` `map_addflooritem` draws the values; formula from roBrowserLegacy `src/Engine/MapEngine/Item.js`; SPEC-0010 T0.3).
+**Posição:** `xPos + subX / 12`, `yPos + subY / 12` em células a partir do canto sudoeste do mapa, portanto `sub / 12 − 0.5` a partir do centro da célula (o `map_addflooritem` de `map.cpp` do Hercules sorteia os valores; fórmula de roBrowserLegacy `src/Engine/MapEngine/Item.js`; SPEC-0010 T0.3).
 
-**Parsing:** read fields in order; ends with `Remaining == 0`. `ITAID` is the key later used by `PICKUP_ITEM` and `ITEM_DISAPPEAR`.
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. `ITAID` é a chave usada depois por `PICKUP_ITEM` e `ITEM_DISAPPEAR`.

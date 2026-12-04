@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| **Direction** | Client to map server |
-| **Hercules packet name** | `CZ_REQUEST_TIME2` (`CZ_REQUEST_TIME` in older packet versions) |
-| **Packet ID** | `0x0360` |
-| **Declared size** | 6 bytes, including the 2-byte packet ID |
+| **Direção** | Cliente para o servidor de mapa |
+| **Nome do pacote no Hercules** | `CZ_REQUEST_TIME2` (`CZ_REQUEST_TIME` em versões de pacotes mais antigas) |
+| **ID do pacote** | `0x0360` |
+| **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
 | **Status** | verified |
-| **Frequency** | warm |
-| **Verified** | ID and size match Hercules 2026.09 length table for PACKETVER 20220406 (checked 2026-11-16). Capture: no; handler `clif->pTickSend` (offset 2) registered at 0x0360 in `packets_shuffle_main.h` Real server 2026-11-17 (Hercules built for 20220406): accepted by the server during a full login to map and 62 s in game (`Captures/`). |
-| **Allocates** | no |
+| **Frequência** | warm |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pTickSend` (offset 2) registrado em 0x0360 em `packets_shuffle_main.h` Servidor real 2026-11-17 (Hercules compilado para 20220406): aceito pelo servidor durante um login completo até o mapa e 62 s em jogo (`Captures/`). |
+| **Aloca** | não |
 
-**Packet ID note:** `0x0360` (20220406); legacy `0x007E`
+**Nota sobre o ID do pacote:** `0x0360` (20220406); legado `0x007E`
 
-**Hercules usage:** Hercules handles this request as `0x0360` for PACKETVER 20220406; older versions use `0x007E`.
+**Uso no Hercules:** O Hercules trata este pedido como `0x0360` para PACKETVER 20220406; versões mais antigas usam `0x007E`.
 
-**Description:** Requests the server tick value and includes the client's tick.
+**Descrição:** Pede o valor do tick do servidor e inclui o tick do cliente.
 
-| Field | Wire type | Size | Description |
+| Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
-| PacketId | `ushort` | 2 bytes | Packet identifier `0x0360` for PACKETVER 20220406, or legacy `0x007E`. |
-| ClientTimestamp | `uint` | 4 bytes | Client tick value. |
+| PacketId | `ushort` | 2 bytes | Identificador do pacote `0x0360` para PACKETVER 20220406, ou o legado `0x007E`. |
+| ClientTimestamp | `uint` | 4 bytes | Valor do tick do cliente. |
 
-**Serialization:** the active 20220406 request is `0x0360` (verified in `packets_shuffle_main.h`); `0x0187` is the character-server ping, not a map-server packet. Reply: `SERVER_HEARTBEAT_RESPONSE` (0x007F).
+**Serialização:** o pedido ativo em 20220406 é `0x0360` (verificado em `packets_shuffle_main.h`); `0x0187` é o ping do servidor de personagem, não um pacote do servidor de mapa. Resposta: `SERVER_HEARTBEAT_RESPONSE` (0x007F).
