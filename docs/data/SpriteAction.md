@@ -1,52 +1,52 @@
 # SpriteAction
 
-- **Kind:** Shared enums (animation types of a sprite), one per sprite family
-- **Namespace:** `Uninarok.Units` (`PcAnimation`, `MonsterAnimation`, SPEC-0009; SPEC-0007 addresses animations by number)
+- **Kind:** Enums compartilhados (tipos de animação de um sprite), um por família de sprite
+- **Namespace:** `Uninarok.Units` (`PcAnimation`, `MonsterAnimation`, SPEC-0009; a SPEC-0007 endereça as animações por número)
 - **Underlying type:** `byte`
-- **Source of the values:** the ACT files themselves, read through GRF (survey in [act-reference.md](../specs/0007-spr-act-pal-sprites/act-reference.md) §1). Player names follow the owner's reference viewer (Act Editor list); monster names are confirmed by the sound events of `몬스터/poring.act` (walk carries `poring_move.wav`, attack `poring_attack.wav`, hurt `poring_damage.wav`, die `poring_die.wav`).
-- **Description:** The animation number of an ACT action. For a directional sprite, **action index = animation × 8 + direction**, the direction being the sprite direction, 0 = front, clockwise ([UninarokPosition](UninarokPosition.md), not the network value); for a non-directional sprite (ground item, emote) the action index is the animation. Files may have fewer animations than the family defines; a missing animation is not an error (SPEC-0007 FR-5 says what is shown instead).
+- **Source of the values:** os próprios arquivos ACT, lidos via GRF (levantamento em [act-reference.md](../specs/0007-spr-act-pal-sprites/act-reference.md) §1). Os nomes de jogador seguem o visualizador de referência do dono (lista do Act Editor); os nomes de monstro são confirmados pelos eventos de som de `몬스터/poring.act` (walk carrega `poring_move.wav`, attack `poring_attack.wav`, hurt `poring_damage.wav`, die `poring_die.wav`).
+- **Description:** O número de animação de uma ação ACT. Para um sprite direcional, **índice da ação = animação × 8 + direção**, sendo a direção a direção do sprite, 0 = frente, sentido horário ([UninarokPosition](UninarokPosition.md), não o valor da rede); para um sprite não direcional (item no chão, emote) o índice da ação é a animação. Os arquivos podem ter menos animações do que a família define; uma animação ausente não é um erro (a SPEC-0007 FR-5 diz o que é mostrado no lugar).
 
-## PcAnimation (player bodies, heads, headgears, garments, weapons, shields)
+## PcAnimation (corpos de jogador, cabeças, acessórios de cabeça, vestimentas, armas, escudos)
 
-104 actions = 13 animations × 8 directions in almost every file.
-
-| Name | Value | First action index | Description |
-|---|---:|---:|---|
-| `Idle` | `0` | 0 | Standing. |
-| `Walk` | `1` | 8 | Walking. Action 8 is walk facing front. |
-| `Sit` | `2` | 16 | Sitting. |
-| `PickUp` | `3` | 24 | Picking up an item. |
-| `Standby` | `4` | 32 | Ready stance after being hit or while in combat ("After Hit"). |
-| `Attack1` | `5` | 40 | Attack (default). |
-| `Hurt` | `6` | 48 | Taking damage ("Hit"). |
-| `Freeze1` | `7` | 56 | Frozen pose 1 (one frame). |
-| `Dead` | `8` | 64 | Lying dead. |
-| `Freeze2` | `9` | 72 | Frozen pose 2 (one frame; heads use one image for all 8 directions). |
-| `Attack2` | `10` | 80 | Attack without weapon. |
-| `Attack3` | `11` | 88 | Attack with weapon. |
-| `Cast` | `12` | 96 | Casting a spell. |
-
-## MonsterAnimation (monsters, most NPCs with more than one animation, homunculi, mercenaries)
+104 ações = 13 animações × 8 direções em quase todo arquivo.
 
 | Name | Value | First action index | Description |
 |---|---:|---:|---|
-| `Idle` | `0` | 0 | Standing. |
-| `Walk` | `1` | 8 | Moving. |
-| `Attack` | `2` | 16 | Attack. |
-| `Hurt` | `3` | 24 | Taking damage. |
-| `Die` | `4` | 32 | Dying; holds the last frame. |
-| `Extra5`… | `5`+ | 40+ | Present in files with 48, 56, 64 or 72 actions (extra attacks or skills). Meaning per file is not known yet. |
+| `Idle` | `0` | 0 | Em pé. |
+| `Walk` | `1` | 8 | Caminhando. A ação 8 é caminhar de frente. |
+| `Sit` | `2` | 16 | Sentado. |
+| `PickUp` | `3` | 24 | Pegando um item. |
+| `Standby` | `4` | 32 | Postura de prontidão após ser atingido ou em combate ("After Hit"). |
+| `Attack1` | `5` | 40 | Ataque (padrão). |
+| `Hurt` | `6` | 48 | Recebendo dano ("Hit"). |
+| `Freeze1` | `7` | 56 | Pose congelada 1 (um quadro). |
+| `Dead` | `8` | 64 | Deitado, morto. |
+| `Freeze2` | `9` | 72 | Pose congelada 2 (um quadro; as cabeças usam uma imagem para as 8 direções). |
+| `Attack2` | `10` | 80 | Ataque sem arma. |
+| `Attack3` | `11` | 88 | Ataque com arma. |
+| `Cast` | `12` | 96 | Conjurando uma magia. |
 
-## Single-animation sprites
+## MonsterAnimation (monstros, a maioria dos NPCs com mais de uma animação, homúnculos, mercenários)
+
+| Name | Value | First action index | Description |
+|---|---:|---:|---|
+| `Idle` | `0` | 0 | Em pé. |
+| `Walk` | `1` | 8 | Movendo-se. |
+| `Attack` | `2` | 16 | Ataque. |
+| `Hurt` | `3` | 24 | Recebendo dano. |
+| `Die` | `4` | 32 | Morrendo; mantém o último quadro. |
+| `Extra5`… | `5`+ | 40+ | Presente em arquivos com 48, 56, 64 ou 72 ações (ataques ou skills extras). O significado por arquivo ainda não é conhecido. |
+
+## Sprites de animação única
 
 | Family | Actions | Meaning |
 |---|---|---|
-| NPC (most) | 8 | `Idle` in 8 directions. |
-| Ground item | 1 | One animation, no direction. |
-| Emote (`이팩트/emotion`) | 98 | One action per emote; action index = emote id (`ET_*` of `emotionlist.lub`). Candidate. |
+| NPC (maioria) | 8 | `Idle` em 8 direções. |
+| Item no chão | 1 | Uma animação, sem direção. |
+| Emote (`이팩트/emotion`) | 98 | Uma ação por emote; índice da ação = id do emote (`ET_*` de `emotionlist.lub`). Candidato. |
 
 ## Notes
 
-- Action counts found (whole data set, sampled): players 104 (one body has 112); monsters 40, 64, 8, 48, 56, 72, 10, 16, 1; NPCs 8, 40, 48, 16, 10; homunculi 64, 56.
-- A file whose action count is not a multiple of 8 (1, 10, 41, 47 …) is treated as non-directional unless the plan decides otherwise.
-- Consumers: the sprite import (SPEC-0007) and the later character, monster and NPC display specs.
+- Contagens de ações encontradas (conjunto de dados inteiro, por amostragem): jogadores 104 (um corpo tem 112); monstros 40, 64, 8, 48, 56, 72, 10, 16, 1; NPCs 8, 40, 48, 16, 10; homúnculos 64, 56.
+- Um arquivo cuja contagem de ações não é múltiplo de 8 (1, 10, 41, 47 …) é tratado como não direcional, a menos que o plan decida o contrário.
+- Consumidores: a importação de sprites (SPEC-0007) e as specs posteriores de exibição de personagem, monstro e NPC.

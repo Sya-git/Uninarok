@@ -2,26 +2,26 @@
 
 | | |
 |---|---|
-| **Kind** | `readonly struct` (shared packet data) |
+| **Kind** | `readonly struct` (dados de pacote compartilhados) |
 | **Namespace** | `Uninarok.Networking.Data` |
 | **Wire size** | 6 bytes (`UninarokMoveData.WireSize`) |
-| **Hercules** | `WBUFPOS2` / `RBUFPOS2` in `src/map/clif.cpp` |
+| **Hercules** | `WBUFPOS2` / `RBUFPOS2` em `src/map/clif.cpp` |
 | **Used by** | `PLAYER_MOVE` (0x0087), `UNIT_MOVE` (0x0086), `UNIT_MOVE_ENTRY` (0x09FD) |
 
-**Description:** A walk segment: source tile, destination tile and the sub-tile offset of the source, bit-packed into 6 bytes. A single position with direction is [`UninarokPosition`](UninarokPosition.md).
+**Description:** Um segmento de caminhada: tile de origem, tile de destino e o deslocamento de sub-tile da origem, empacotados em bits em 6 bytes. Uma única posição com direção é [`UninarokPosition`](UninarokPosition.md).
 
 ## Fields
 
 | Field | C# type | Range | Description |
 |---|---|---|---|
-| SourceX | `ushort` | 0–1023 | Start tile X (10 bits). |
-| SourceY | `ushort` | 0–1023 | Start tile Y (10 bits). |
-| DestX | `ushort` | 0–1023 | Destination tile X (10 bits). |
-| DestY | `ushort` | 0–1023 | Destination tile Y (10 bits). |
-| SubX | `byte` | 0–15 | Sub-tile offset of the start, X (4 bits). Client adds `SubX * 0.0625 - 0.5`. |
-| SubY | `byte` | 0–15 | Sub-tile offset of the start, Y (4 bits). Client adds `SubY * 0.0625 - 0.5`. |
+| SourceX | `ushort` | 0–1023 | X do tile inicial (10 bits). |
+| SourceY | `ushort` | 0–1023 | Y do tile inicial (10 bits). |
+| DestX | `ushort` | 0–1023 | X do tile de destino (10 bits). |
+| DestY | `ushort` | 0–1023 | Y do tile de destino (10 bits). |
+| SubX | `byte` | 0–15 | Deslocamento de sub-tile do início, X (4 bits). O cliente soma `SubX * 0.0625 - 0.5`. |
+| SubY | `byte` | 0–15 | Deslocamento de sub-tile do início, Y (4 bits). O cliente soma `SubY * 0.0625 - 0.5`. |
 
-## Wire layout (bit-packed, 6 bytes, 48 bits)
+## Wire layout (empacotado em bits, 6 bytes, 48 bits)
 
 ```
 byte 0: SourceX bits 9..2
@@ -32,7 +32,7 @@ byte 4: DestY bits 7..0
 byte 5: SubX (4 bits)     | SubY (4 bits)
 ```
 
-Decode (identical to Hercules `RBUFPOS2`):
+Decodificação (idêntica ao `RBUFPOS2` do Hercules):
 
 ```
 sx = (p[0] << 2) | (p[1] >> 6)          sy = ((p[1] & 0x3F) << 4) | (p[2] >> 4)
@@ -48,12 +48,12 @@ public readonly struct UninarokMoveData
     public const int WireSize = 6;
     public readonly ushort SourceX, SourceY, DestX, DestY;
     public readonly byte SubX, SubY;
-    public static UninarokMoveData Read(ref PacketReader r);   // exactly 6 bytes
-    public void Write(ref PacketWriter w);                      // masks out-of-range values
+    public static UninarokMoveData Read(ref PacketReader r);   // exatamente 6 bytes
+    public void Write(ref PacketWriter w);                      // mascara valores fora da faixa
 }
 ```
 
-Same rules as `UninarokPosition`: no allocation, lives in `Runtime/Data` (assembly `Uninarok.Networking`, plan section 3), out-of-range values are masked on write.
+As mesmas regras de `UninarokPosition`: sem alocação, fica em `Runtime/Data` (assembly `Uninarok.Networking`, seção 3 do plan), valores fora da faixa são mascarados na escrita.
 
 ## Test vectors
 

@@ -1,57 +1,57 @@
 # CharInfo
 
-- **Kind:** Shared character data structure
+- **Kind:** Estrutura de dados de personagem compartilhada
 - **Serialized size:** 175 bytes (PACKETVER 20220406)
-- **Description:** Character identity, progression, status, appearance, slot, and character-state data. Used by several character-server packets and by gameplay code.
+- **Description:** Identidade, progressão, status, aparência, slot e dados de estado do personagem. Usada por vários pacotes do servidor de personagens e pelo código de jogabilidade.
 
-Fields are serialized and parsed in the following order. All integer fields use the packet reader's little-endian encoding. Fixed strings occupy their full wire width; zero bytes are omitted when converted to `FixedString32Bytes`.
+Os campos são serializados e lidos na ordem a seguir. Todos os campos inteiros usam a codificação little-endian do leitor de pacotes. Strings fixas ocupam sua largura completa no fio; os bytes zero são omitidos na conversão para `FixedString32Bytes`.
 
 | Field | Wire type | Size | Description |
 |---|---:|---:|---|
-| CharId | `int` | 4 bytes | Character identifier. |
-| BaseExp | `ulong` | 8 bytes | Base experience points; read as two 32-bit words. |
-| Zeny | `int` | 4 bytes | Character currency value. |
-| JobExp | `ulong` | 8 bytes | Job experience points; read as two 32-bit words. |
-| JobLevel | `int` | 4 bytes | Job level. |
-| Opt1 | `int` | 4 bytes | Status/option value; meaning is not specified in this type. |
-| Opt2 | `int` | 4 bytes | Status/option value; meaning is not specified in this type. |
-| Option | `int` | 4 bytes | Character option flags/value. |
-| Karma | `int` | 4 bytes | Karma value. |
-| Manner | `int` | 4 bytes | Manner value. |
-| StatusPoint | `short` | 2 bytes | Unspent status points. |
-| Hp | `long` | 8 bytes | Current HP. |
-| MaxHp | `long` | 8 bytes | Maximum HP. |
-| Sp | `long` | 8 bytes | Current SP. |
-| MaxSp | `long` | 8 bytes | Maximum SP. |
-| DefaultWalkSpeed | `short` | 2 bytes | Default walking speed. |
-| Class | `short` | 2 bytes | Character class value. |
-| Hair | `short` | 2 bytes | Hair style value. |
-| Body | `short` | 2 bytes | Body value. |
-| Weapon | `short` | 2 bytes | Weapon appearance/value; source marks this field for verification. |
-| BaseLevel | `short` | 2 bytes | Base level. |
-| SkillPoint | `short` | 2 bytes | Unspent skill points. |
-| LookHeadBottom | `short` | 2 bytes | Bottom headgear appearance value. |
-| LookShield | `short` | 2 bytes | Shield appearance value. |
-| LookHeadTop | `short` | 2 bytes | Top headgear appearance value. |
-| LookHeadMid | `short` | 2 bytes | Mid headgear appearance value. |
-| HairColor | `short` | 2 bytes | Hair color value. |
-| ClothesColor | `short` | 2 bytes | Clothing color value. |
-| Name | fixed byte string | 24 bytes | Character name. |
-| Str | `byte` | 1 byte | Strength. |
-| Agi | `byte` | 1 byte | Agility. |
-| Vit | `byte` | 1 byte | Vitality. |
-| Int | `byte` | 1 byte | Intelligence. |
-| Dex | `byte` | 1 byte | Dexterity. |
-| Luk | `byte` | 1 byte | Luck. |
-| Slot | `short` | 2 bytes | Character slot value. |
-| Rename | `ushort` | 2 bytes | Rename flag/count value. |
-| MapName | fixed byte string | 16 bytes | Character's map name. |
-| DeleteName | `int` | 4 bytes | Deletion-related value; exact semantics are not specified in this type. |
-| LookRobe | `int` | 4 bytes | Robe appearance value. |
-| SlotChangeEnabled | `int` | 4 bytes | Slot-change availability value. |
-| RenameEnabled | `int` | 4 bytes | Rename availability value. |
-| Sex | `byte` | 1 byte | Character sex value; see [`AccountSex.md`](AccountSex.md) for the corresponding shared enum values. |
+| CharId | `int` | 4 bytes | Identificador do personagem. |
+| BaseExp | `ulong` | 8 bytes | Pontos de experiência base; lido como duas palavras de 32 bits. |
+| Zeny | `int` | 4 bytes | Valor da moeda do personagem. |
+| JobExp | `ulong` | 8 bytes | Pontos de experiência de job; lido como duas palavras de 32 bits. |
+| JobLevel | `int` | 4 bytes | Nível de job. |
+| Opt1 | `int` | 4 bytes | Valor de status/opção; o significado não é especificado neste tipo. |
+| Opt2 | `int` | 4 bytes | Valor de status/opção; o significado não é especificado neste tipo. |
+| Option | `int` | 4 bytes | Flags/valor de opção do personagem. |
+| Karma | `int` | 4 bytes | Valor de karma. |
+| Manner | `int` | 4 bytes | Valor de manner. |
+| StatusPoint | `short` | 2 bytes | Pontos de status não gastos. |
+| Hp | `long` | 8 bytes | HP atual. |
+| MaxHp | `long` | 8 bytes | HP máximo. |
+| Sp | `long` | 8 bytes | SP atual. |
+| MaxSp | `long` | 8 bytes | SP máximo. |
+| DefaultWalkSpeed | `short` | 2 bytes | Velocidade de caminhada padrão. |
+| Class | `short` | 2 bytes | Valor da classe do personagem. |
+| Hair | `short` | 2 bytes | Valor do estilo de cabelo. |
+| Body | `short` | 2 bytes | Valor do corpo. |
+| Weapon | `short` | 2 bytes | Aparência/valor da arma; a fonte marca este campo para verificação. |
+| BaseLevel | `short` | 2 bytes | Nível base. |
+| SkillPoint | `short` | 2 bytes | Pontos de skill não gastos. |
+| LookHeadBottom | `short` | 2 bytes | Valor de aparência do acessório de cabeça inferior. |
+| LookShield | `short` | 2 bytes | Valor de aparência do escudo. |
+| LookHeadTop | `short` | 2 bytes | Valor de aparência do acessório de cabeça superior. |
+| LookHeadMid | `short` | 2 bytes | Valor de aparência do acessório de cabeça médio. |
+| HairColor | `short` | 2 bytes | Valor da cor do cabelo. |
+| ClothesColor | `short` | 2 bytes | Valor da cor da roupa. |
+| Name | fixed byte string | 24 bytes | Nome do personagem. |
+| Str | `byte` | 1 byte | Força. |
+| Agi | `byte` | 1 byte | Agilidade. |
+| Vit | `byte` | 1 byte | Vitalidade. |
+| Int | `byte` | 1 byte | Inteligência. |
+| Dex | `byte` | 1 byte | Destreza. |
+| Luk | `byte` | 1 byte | Sorte. |
+| Slot | `short` | 2 bytes | Valor do slot do personagem. |
+| Rename | `ushort` | 2 bytes | Valor de flag/contagem de renomeação. |
+| MapName | fixed byte string | 16 bytes | Nome do mapa do personagem. |
+| DeleteName | `int` | 4 bytes | Valor relacionado à exclusão; a semântica exata não é especificada neste tipo. |
+| LookRobe | `int` | 4 bytes | Valor de aparência da capa. |
+| SlotChangeEnabled | `int` | 4 bytes | Valor de disponibilidade de troca de slot. |
+| RenameEnabled | `int` | 4 bytes | Valor de disponibilidade de renomeação. |
+| Sex | `byte` | 1 byte | Valor de sexo do personagem; veja [`AccountSex.md`](AccountSex.md) para os valores correspondentes do enum compartilhado. |
 
-**Size check:** The field widths total 175 bytes. This type has no packet ID of its own; it is embedded in packets such as `CHARACTER_DATA` and `CHARACTER_CREATION_SUCCESS`.
+**Size check:** As larguras dos campos somam 175 bytes. Este tipo não tem ID de pacote próprio; é embutido em pacotes como `CHARACTER_DATA` e `CHARACTER_CREATION_SUCCESS`.
 
-**Version dependence and correction (2026-11-17):** the size of this record depends on `PACKETVER` (`char_mmo_char_tobuf`, `src/char/char.cpp`). The 155-byte layout this document first described has 4-byte `Hp`/`MaxHp` and 2-byte `Sp`/`MaxSp`; it is the layout of a server built for an older version. From `PACKETVER_MAIN_NUM >= 20201007`, which includes 20220406, Hercules writes all four as 8-byte values, giving 175 bytes. This was found against a real server built for 20220406 (the character list came as records of 175 bytes) and confirmed in the Hercules source: `MAX_CHAR_BUF` is 175.
+**Version dependence and correction (2026-11-17):** o tamanho deste registro depende de `PACKETVER` (`char_mmo_char_tobuf`, `src/char/char.cpp`). O layout de 155 bytes que este documento descreveu inicialmente tem `Hp`/`MaxHp` de 4 bytes e `Sp`/`MaxSp` de 2 bytes; é o layout de um servidor compilado para uma versão mais antiga. A partir de `PACKETVER_MAIN_NUM >= 20201007`, que inclui 20220406, o Hercules escreve os quatro como valores de 8 bytes, resultando em 175 bytes. Isso foi descoberto contra um servidor real compilado para 20220406 (a lista de personagens veio como registros de 175 bytes) e confirmado no código-fonte do Hercules: `MAX_CHAR_BUF` é 175.
