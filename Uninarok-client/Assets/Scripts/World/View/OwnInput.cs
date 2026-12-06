@@ -13,6 +13,8 @@ namespace Uninarok.World.View
     /// SPEC-0011 FR-2, FR-8, FR-10 (PLAN-0011 4.10): a press on a monster attacks it (continuous with ctrl, <c>/noctrl</c>, or
     /// when held for <c>HoldAttackMs</c>), a press on an item picks it up; over a player, an NPC or an item the ground rules
     /// stay; while the own character is dead nothing is sent.
+    /// SPEC-0015 FR-2, FR-7 (PLAN-0015 4.8): with a unit or ground skill armed the left button uses it (<c>UseOnUnit</c>,
+    /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc, cancels it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OwnInput : MonoBehaviour
@@ -26,7 +28,8 @@ namespace Uninarok.World.View
         public InputActionAsset Actions;
 
         InputActionMap _actions;
-        InputAction _walk, _turnModifier, _sit, _position, _attackModifier;
+        InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel, _menu;
+        Vector2 _cancelFrom;
         CellPicker _picker;
         readonly UnitPicker _units = new UnitPicker();
 
@@ -47,6 +50,29 @@ namespace Uninarok.World.View
 
         internal Func<OwnCharacter> Own { get; set; }
         internal Func<OwnCombat> Combat { get; set; }
+        internal Func<OwnSkillUse> SkillUse { get; set; }
+
+        /// <summary>The cursor of an armed skill (SPEC-0015 FR-2); null: none.</summary>
+        public SkillCursor SkillCursor { get; set; }
+
+        /// <summary>The pixels the right button may move between press and release and still count as a click.</summary>
+        const float ClickSlopPx = 4f;
+
+        /// <summary>What an armed skill does with this frame's input (PLAN-0015 4.8).</summary>
+        internal enum ArmedAction : byte { None, UseUnit, UseCell, Cancel }
+
+        /// <summary>
+        /// The armed skill's routing, pure: cancel wins; a press uses a unit skill on the unit under the mouse and a ground skill on
+        /// the cell under it; anything else does nothing (and the press never walks).
+        /// </summary>
+        internal static ArmedAction RouteArmed(SkillTarget target, bool pressed, bool cancel, bool over, uint unit)
+        {
+            if (cancel) return ArmedAction.Cancel;
+            if (!pressed) return ArmedAction.None;
+            if (target == SkillTarget.Unit && unit != 0) return ArmedAction.UseUnit;
+            if (target == SkillTarget.Ground && over) return ArmedAction.UseCell;
+            return ArmedAction.None;
+        }
 
         void OnEnable()
         {
@@ -67,6 +93,7 @@ namespace Uninarok.World.View
         {
             Own ??= () => World != null && World.Session != null ? World.Session.Own : null;
             Combat ??= () => World != null && World.Session != null ? World.Session.Combat : null;
+            SkillUse ??= () => World != null && World.Session != null ? World.Session.SkillUse : null;
             _actions = Actions != null ? Actions.FindActionMap(MapName) : null;
             if (_actions == null) return;
             _walk = _actions.FindAction("Walk", true);
@@ -74,6 +101,8 @@ namespace Uninarok.World.View
             _sit = _actions.FindAction("Sit", true);
             _position = _actions.FindAction("Position", true);
             _attackModifier = _actions.FindAction("AttackModifier", true);
+            _skillCancel = _actions.FindAction("SkillCancel", true);
+            _menu = _actions.FindAction("Menu", false);
             _actions.Enable();
         }
 
@@ -144,6 +173,15 @@ namespace Uninarok.World.View
 
             if (_sit.WasPressedThisFrame()) own.ToggleSit();
 
+            var skill = SkillUse?.Invoke();
+            if (skill != null && skill.State == SkillUseState.Armed)
+            {
+                _holding = _onMonster = false;
+                StepArmed(skill, over, x, y, unit, model.Grid.IsPassable(x, y), monster);
+                return;
+            }
+            else if (_skillCancel.WasPressedThisFrame()) _cancelFrom = _position.ReadValue<Vector2>();
+
             if (_walk.WasPressedThisFrame())
             {
                 _holding = _onMonster = false;
@@ -180,6 +218,26 @@ namespace Uninarok.World.View
             else Mark(false, false, x, y, monster);
         }
 
+        // An armed skill owns the mouse: the press uses it, the other button or Esc drops it; nothing walks, turns or attacks. A use
+        // the rules refuse (a cast or delay on the ground, a wrong target) leaves it armed and changes nothing.
+        void StepArmed(OwnSkillUse skill, bool over, int x, int y, uint unit, bool walkable, bool monster)
+        {
+            bool cancel = false;
+            var pointer = _position.ReadValue<Vector2>();
+            if (_skillCancel.WasPressedThisFrame()) _cancelFrom = pointer;
+            if (_skillCancel.WasReleasedThisFrame() && (pointer - _cancelFrom).sqrMagnitude <= ClickSlopPx * ClickSlopPx) cancel = true;
+            if (_menu != null && _menu.WasPressedThisFrame()) cancel = true;
+
+            switch (RouteArmed(skill.ArmedTarget, _walk.WasPressedThisFrame(), cancel, over, unit))
+            {
+                case ArmedAction.UseUnit: skill.UseOnUnit(unit, _turnModifier.IsPressed()); break;
+                case ArmedAction.UseCell: skill.UseOnCell(x, y); break;
+                case ArmedAction.Cancel: skill.Cancel(); break;
+            }
+            if (over) Mark(true, walkable, x, y, monster);
+            else Mark(false, false, x, y, monster);
+        }
+
         int RepeatMs => World != null && World.Settings != null ? World.Settings.HoldRepeatMs : 500;
         int HoldAttackMs => World != null && World.Combat != null ? World.Combat.HoldAttackMs : 300;
 
@@ -202,6 +260,11 @@ namespace Uninarok.World.View
             }
             if (Mouse != null)
                 Mouse.Kind = monster ? MouseCursorKind.Attack : over && !walkable ? MouseCursorKind.NoWalk : MouseCursorKind.Default;
+            if (SkillCursor != null)
+            {
+                var use = SkillUse?.Invoke();
+                SkillCursor.Update(use != null ? use.State : SkillUseState.Idle, use != null ? use.ArmedTarget : SkillTarget.Passive, over, x, y);
+            }
         }
     }
 }

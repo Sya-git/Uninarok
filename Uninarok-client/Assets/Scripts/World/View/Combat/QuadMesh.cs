@@ -12,7 +12,7 @@ namespace Uninarok.World.View
     /// and one sub-mesh, with validation and bounds recalculation off (fixed large bounds). The index buffer is written once. Nothing
     /// allocates after construction. Main thread.
     /// </summary>
-    sealed class QuadMesh : IDisposable
+    public sealed class QuadMesh : IDisposable
     {
         [StructLayout(LayoutKind.Sequential)]
         struct Vertex

@@ -10,9 +10,11 @@
                 { "name": "Sit", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a13", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Position", "type": "Value", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a14", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
                 { "name": "AttackModifier", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a15", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "SkillCancel", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a17", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "Menu", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a16", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
+                { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a27", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "", "action": "SkillCancel", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a21", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": "", "action": "Walk", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a22", "path": "<Keyboard>/shift", "interactions": "", "processors": "", "groups": "", "action": "TurnModifier", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a23", "path": "<Keyboard>/insert", "interactions": "", "processors": "", "groups": "", "action": "Sit", "isComposite": false, "isPartOfComposite": false },

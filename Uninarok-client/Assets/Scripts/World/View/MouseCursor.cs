@@ -37,8 +37,10 @@ namespace Uninarok.World.View
         /// <summary>The converted <c>sprite/cursors.act</c>; null keeps the system's cursor.</summary>
         public SpriteAnimation Animation;
 
-        readonly Frames[] _frames = new Frames[(int)MouseCursorKind.NoWalk + 1];
+        Frames[] _frames = new Frames[(int)MouseCursorKind.NoWalk + 1];
         MouseCursorKind _kind;
+        // Uma ação qualquer de cursors.act pedida por ShowAction (SPEC-0015 FR-2); -1: vale o Kind.
+        int _shownAction = -1;
         double _startedAt = -1.0;
         Texture2D _shown;
         // The sheet's pixels, read once from the GPU: the importer keeps no CPU copy.
@@ -58,12 +60,29 @@ namespace Uninarok.World.View
             }
         }
 
+        /// <summary>A ação de <c>cursors.act</c> que está valendo: a de <see cref="ShowAction"/> ou a do <see cref="Kind"/>.</summary>
+        internal int ActiveAction => _shownAction >= 0 ? _shownAction : (int)_kind;
+
+        /// <summary>
+        /// Mostra qualquer ação de <c>cursors.act</c> (a de alvo das skills, SPEC-0015 FR-2) no lugar do <see cref="Kind"/>;
+        /// <c>-1</c> restaura o <see cref="Kind"/>. O Kind segue sendo escrito por quem o decide.
+        /// </summary>
+        public void ShowAction(int action)
+        {
+            if (action < 0) action = -1;
+            if (action == _shownAction) return;
+            _shownAction = action;
+            _startedAt = -1.0; // a animação recomeça
+        }
+
         void Update() => Step(Time.unscaledTimeAsDouble);
 
         internal void Step(double now)
         {
             if (Animation == null) return;
-            var frames = _frames[(int)_kind] ??= Build((int)_kind);
+            int action = ActiveAction;
+            if (action >= _frames.Length) Array.Resize(ref _frames, action + 1);
+            var frames = _frames[action] ??= Build(action);
             if (frames.Textures.Length == 0) return;
             if (_startedAt < 0.0) _startedAt = now;
             int frame = frames.FrameMs > 0f ? (int)((now - _startedAt) * 1000.0 / frames.FrameMs) % frames.Textures.Length : 0;
@@ -113,7 +132,7 @@ namespace Uninarok.World.View
 
             built.Textures = new Texture2D[data.FrameCount];
             built.Hotspot = new Vector2(Mathf.Clamp(-bounds.xMin, 0, bounds.width - 1), Mathf.Clamp(-bounds.yMin, 0, bounds.height - 1));
-            built.FrameMs = data.FrameMs * DelayFactor((MouseCursorKind)action);
+            built.FrameMs = data.FrameMs * DelayFactor(action);
             bool fits = bounds.width <= HardwareSize && bounds.height <= HardwareSize;
             built.Mode = fits ? CursorMode.Auto : CursorMode.ForceSoftware;
             bounds.width = bounds.height = fits ? HardwareSize : Mathf.Max(bounds.width, bounds.height);
@@ -132,7 +151,7 @@ namespace Uninarok.World.View
         }
 
         // The client plays its default cursor at half the ACT's speed (roBrowserLegacy CursorManager, delayMult).
-        static float DelayFactor(MouseCursorKind kind) => kind == MouseCursorKind.Default ? 2f : 1f;
+        static float DelayFactor(int action) => action == (int)MouseCursorKind.Default ? 2f : 1f;
 
         // Where a layer lies, in pixels from the ACT's origin, y down.
         bool TryLayer(int index, out SpriteAnimation.LayerData layer, out RectInt at)
