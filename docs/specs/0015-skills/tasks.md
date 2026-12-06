@@ -53,7 +53,7 @@
 
 ---
 
-## Fase 4: Momentos, preloads e timeline
+## Fase 4: Momentos, preloads, timeline e HUD de debug
 
 - [ ] **T4.1** [core] Escrever os testes de momentos, preloads e ganchos (teste primeiro, plan §6.1): `SkillMoments_*`, `SkillPreloads_*` e `SkillTimeline_Hooks_*`, com `FakeSoundCentre`, `SkillDatabase.Create` e efeitos e palco falsos. Stubs de §4.4, §4.6 e §4.7; `[Ignore("pending T4.2")]` para momentos e preloads, `[Ignore("pending T4.4")]` para ganchos. (FR-10, FR-11, FR-12, FR-13)
   *Done when:* o assembly de teste compila e a execução reporta esses testes como ignorados, não falhos.
@@ -66,6 +66,9 @@
 
 - [ ] **T4.4** [core] Implementar o lado de uso de `SkillTimeline` (plan §4.4 "Uso", "Fast move" e "Ganchos"): `OnDamage` (`Blow.FromSkill`, `AddSkillBlow`, um `Used` por lançador, `Hit` por alvo, papel before-hit), `OnNoDamage` (movimento e papel `Success`, sem número de cura), `OnGround`, `OnUnit` (grupo para unidade visível, placeholder), `OnPositionJump` para fast move, `OnRefused` do personagem próprio e os ganchos de uso. Ligação de sessão (plan §4.9): `WorldSession.UseSkills(settings, db, sounds)`, handlers de `SKILL_CAST`, `SKILL_CAST_CANCEL`, `SKILL_DAMAGE`, `SKILL_NO_DAMAGE`, `SKILL_GROUND`, `SKILL_REFUSED`, `UNIT_SNAP`, `UNIT_SLIDE` e `UNIT_VANISH` (termina o cast), `BeginMap` e `EndMap`. Escrever `SkillTimeline_Blow_*` (exceto cura) e `_UseEndsCast_CastEndBeforeUsed`; remover os `Ignore` de `SkillTimeline_Hooks_*`. (FR-6, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13)
   *Done when:* `SkillTimeline_Blow_*` (exceto `_Heal_GreenNumber`), `_UseEndsCast_CastEndBeforeUsed` e `SkillTimeline_Hooks_*` passam; os testes existentes de `WorldSession` passam.
+
+- [ ] **T4.5** [core] Implementar `SkillDebugView` em F7 (plan §4.10; atualização 4 Hz; skills, skill armada, cast e bloqueios, delays, últimos 20 `SkillEvent`s, recusas, unidades à vista), já aqui para conferir cast, cancelamento e ganchos no jogo antes da parte visual. Teste `SkillDebugView_ListsEventsAsReceived`. F7 entra em [devtools-commands.md](../../devtools-commands.md) §2 no mesmo commit. (FR-14)
+  *Done when:* o teste passa; `devtools-commands.md` §2 lista F7 para o HUD de skills; o código está sob o define dev.
 
 ---
 
@@ -82,16 +85,13 @@
 
 ---
 
-## Fase 6: Interface dev e HUD
+## Fase 6: Interface dev
 
 - [ ] **T6.1** [core] Escrever os testes dev (teste primeiro, plan §6.1): `SkillDevRows_*` (job e pais, nível 0, `CanLearn`; com catálogo `NeedsData`), `SkillDevWindow_Learn_SendsSkpointThenUpgrade`, `SkillDevWindow_Use_CallsChoose` e `SkillDevCommands_*` (parse e resolução). Stubs de §4.10; testes marcados `[Ignore("pending T6.2")]`. (FR-3)
   *Done when:* o assembly de teste compila e a execução reporta esses testes como ignorados, não falhos.
 
 - [ ] **T6.2** [core] Implementar `SkillDevRows`, `SkillDevCommands` e `SkillDevWindow` (uGUI, plan §4.10, D18, D19): `/skill <id ou nome> [nível]` com resolução e ambiguidade; `/skills` alterna a janela; linhas reconstruídas por `OwnSkills.Version` ou mudança de job; aprender = `OwnCharacter.Command("@skpoint 1")` seguido de `UPGRADE_SKILL` só com `Upgradable`; usar = `OwnSkillUse.Choose(id, nível)` em qualquer nível aprendido, com o resultado na linha. Tudo em `Uninarok.World.Dev`. Em [devtools-commands.md](../../devtools-commands.md), a §1.7 "Skills (SPEC-0015)" com `/skill` e `/skills` e suas sintaxes, no mesmo commit. Remover os `Ignore` de T6.1. (FR-2, FR-3)
   *Done when:* os testes de T6.1 passam; `devtools-commands.md` §1.7 lista `/skill` e `/skills` com a sintaxe; todo o código novo está sob o define dev.
-
-- [ ] **T6.3** [core] Implementar `SkillDebugView` em F7 (plan §4.10; atualização 4 Hz; skills, skill armada, cast e bloqueios, delays, últimos 20 `SkillEvent`s, recusas, unidades à vista). Teste `SkillDebugView_ListsEventsAsReceived`. F7 entra em [devtools-commands.md](../../devtools-commands.md) §2 no mesmo commit. (FR-14)
-  *Done when:* o teste passa; `devtools-commands.md` §2 lista F7 para o HUD de skills; o código está sob o define dev.
 
 ---
 
