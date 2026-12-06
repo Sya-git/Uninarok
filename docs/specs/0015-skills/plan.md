@@ -302,6 +302,7 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 | D17 | Texto de recusa sobre o personagem, com os rótulos | Linha de comando dev; chat | Visível em todo build; chat fora de escopo |
 | D18 | Janela dev: job + cadeia `Parent`, uGUI, aberta por `/skills` | Só o job atual; UI Toolkit; hotkey | Swordsman também tem skills de novice; segue as views dev existentes |
 | D19 | Aprender = `@skpoint 1` + `0x0112`, só com `Upgradable` | Só `0x0112`; `@allskill`; contar pontos pelo `PARAMETER_CHANGE` | Funciona com personagem novo, por linha, sem gastar ponto em skill bloqueada |
+| D20 | (T1.2) Duas exceções às regras de Packet-Implementation, só nestes pacotes: `SKILL_UNIT_ENTRY` chama `NetLog.Warn` no construtor quando o payload não tem 19 bytes (mais bytes: decodifica o começo; menos: lança `PacketFormatException`); `SKILL_LIST`/`SKILL_ADD` expõem `Name` como `string` (frios, convertido por `WireText`, como `OWN_MESSAGE`) | Aviso no handler; `FixedString128Bytes` no registro | Só o construtor vê o comprimento do payload (§4.1 "outro comprimento → aviso"); o nome é lido uma vez por login e só a UI dev o usa; o caminho normal continua sem alocar |
 
 ## 9. Riscos
 

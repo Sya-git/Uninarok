@@ -12,18 +12,16 @@ namespace Uninarok.Networking.Tests
 {
     // SPEC-0015 FR-1, FR-3, FR-15 (plan 4.1 e 6.1, T1.1): tamanho e decodificação de cada pacote de skills, com bytes montados à mão
     // a partir do layout de packets_struct.h do Hercules (payload sem o ID de pacote; os de tamanho variável também sem o campo de
-    // comprimento). Os pacotes quentes não alocam em 1000 decodificações. Escritos antes do código: ficam ignorados até T1.2.
+    // comprimento). Os pacotes quentes não alocam em 1000 decodificações. Escritos antes do código (T1.1).
     public partial class PacketDecodeTests
     {
-        const string PendingT12 = "pending T1.2";
-
         // Registro S2: id 0x0059 (89), inf 0x01, level 5, sp 12, range 9, nome "Bash", upFlag 1.
         static string SkillRecord(bool withName) =>
             "5900" + "01000000" + "0500" + "0C00" + "0900" + (withName ? "42617368" + new string('0', 40) : "") + "01";
 
         // ---- lista e atualizações de skills (S2, S15) ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_LIST_Decodes_AndRejectsPartialRecords()
         {
             var two = new SKILL_LIST(Hex(SkillRecord(true) + SkillRecord(true)));
@@ -36,7 +34,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual((0x010F, 37), ((int)PacketIds.SKILL_LIST, SKILL_LIST.RecordSize));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_ADD_Decodes_AndRejectsWrongLengths()
         {
             var p = new SKILL_ADD(Hex(SkillRecord(true)));
@@ -45,7 +43,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_ADD(new byte[38]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_UPDATE_Decodes_AndRejectsWrongLengths()
         {
             var p = new SKILL_UPDATE(Hex(SkillRecord(false)));
@@ -54,7 +52,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_UPDATE(new byte[14]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_LEVEL_UP_Decodes_AndRejectsWrongLengths()
         {
             // FR-3: resposta de 0x0112 (S15): id 89, nível 6, sp 14, alcance 9, ainda upgradável
@@ -64,7 +62,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_LEVEL_UP(new byte[10]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_REMOVE_Decodes_AndRejectsWrongLengths()
         {
             Assert.AreEqual(89, new SKILL_REMOVE(Hex("5900")).Id);
@@ -74,7 +72,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- conjuração e dano (S5 a S9) ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_CAST_Decodes_AndRejectsWrongLengths()
         {
             // origem 2000000, alvo 110019945, célula 150,200, skill 28 (Heal), elemento 6, 1500 ms, disposable 1, attackMT 912
@@ -86,7 +84,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_CAST(new byte[28]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_CAST_CANCEL_Decodes_AndRejectsWrongLengths()
         {
             Assert.AreEqual(2000000u, new SKILL_CAST_CANCEL(Hex("80841E00")).UnitId);
@@ -94,7 +92,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_CAST_CANCEL(new byte[5]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_DAMAGE_Decodes_AndRejectsWrongLengths()
         {
             // Bash (5) de 2000000 em 110019945: tick 0x3439C34D, 480 ms, 300 ms, dano 1234, nível 3, 1 golpe, ação 8
@@ -106,7 +104,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_DAMAGE(new byte[32]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_NO_DAMAGE_Decodes_AndRejectsWrongLengths()
         {
             // Heal (28) que cura 250 (level carrega a quantidade, S8), alvo 2000000, origem 2000000, resultado 1
@@ -116,7 +114,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_NO_DAMAGE(new byte[16]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_GROUND_Decodes_AndRejectsWrongLengths()
         {
             // Storm Gust (89) nível 10 na célula 150,200, tick 0x3439C34D
@@ -128,7 +126,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- unidades de skill no chão (S10) ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_UNIT_ENTRY_Decodes_AndWarnsForAnyOtherLength()
         {
             // Safety Wall: unidade 110019999 criada por 2000000 em 150,200, job 0x81 (129), raio 1, visível, nível 5
@@ -146,7 +144,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_UNIT_ENTRY(new byte[18]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_UNIT_REMOVE_Decodes_AndRejectsWrongLengths()
         {
             Assert.AreEqual(110019999u, new SKILL_UNIT_REMOVE(Hex("9FC58E06")).UnitId);
@@ -156,7 +154,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- recusa, recarga, estado, deslocamento (S11 a S13) ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_REFUSED_Decodes_AndRejectsWrongLengths()
         {
             // skill 28, btype 0, item 7139, flag 0, causa 1 (SP insuficiente)
@@ -166,7 +164,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_REFUSED(new byte[13]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SKILL_COOLDOWN_Decodes_AndRejectsWrongLengths()
         {
             var p = new SKILL_COOLDOWN(Hex("1C00" + "B80B0000"));
@@ -175,7 +173,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new SKILL_COOLDOWN(new byte[7]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void STATUS_CHANGE_Decodes_AndRejectsWrongLengths()
         {
             // ícone 46 (delay pós-cast, S12) começa em 2000000: total 2000 ms, restam 1500, val1..3 = 1, 2, -3
@@ -187,7 +185,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STATUS_CHANGE(new byte[28]));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void UNIT_SNAP_Decodes_AndRejectsWrongLengths()
         {
             var p = new UNIT_SNAP(Hex("80841E00" + "9600" + "C800"));
@@ -198,7 +196,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- saída (FR-3): pedidos de uso e de aumento de nível ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void UPGRADE_SKILL_Is4Bytes_AndWritesGoldenBytes()
         {
             Assert.AreEqual((0x0112, 4), ((int)PacketIds.UPGRADE_SKILL, UPGRADE_SKILL.Size));
@@ -206,7 +204,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Hex("1201" + "5900"), Serialized(new UPGRADE_SKILL(89)));
         }
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void USE_SKILL_WriteGoldenBytes()
         {
             Assert.AreEqual(Hex("3804" + "0500" + "1C00" + "80841E00"), Serialized(new USE_SKILL_TO_ID(5, 28, 2000000)));
@@ -216,7 +214,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- ids e tamanhos (plan 4.1) ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SkillPackets_SizesAndIds()
         {
             Assert.AreEqual((0x0111, 39), ((int)PacketIds.SKILL_ADD, SKILL_ADD.Size));
@@ -239,7 +237,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- FR-15: os cinco pacotes quentes não alocam ----
 
-        [Test, Ignore(PendingT12)]
+        [Test]
         public void SkillHotPackets_ZeroAllocation1000Decodes()
         {
             var cast = Hex("80841E00" + "69C58E06" + "9600" + "C800" + "1C00" + "06000000" + "DC050000" + "01" + "90030000");

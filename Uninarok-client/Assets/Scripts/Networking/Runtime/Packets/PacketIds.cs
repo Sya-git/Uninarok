@@ -44,12 +44,21 @@ namespace Uninarok.Networking.Packets
         public const ushort PARAMETER_CHANGE = 0x00B0;               // in
         public const ushort RESTART = 0x00B2;                        // out
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
+        public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
+        public const ushort SKILL_LIST = 0x010F;                     // in
+        public const ushort SKILL_REFUSED = 0x0110;                  // in
+        public const ushort SKILL_ADD = 0x0111;                      // in
+        public const ushort UPGRADE_SKILL = 0x0112;                  // out
+        public const ushort SKILL_GROUND = 0x0117;                   // in
         public const ushort STOP_ATTACK = 0x0118;                    // out
+        public const ushort SKILL_UNIT_REMOVE = 0x0120;              // in
         public const ushort ATTACK_TOO_FAR = 0x0139;                 // in
         public const ushort ATTACK_RANGE = 0x013A;                   // in
         public const ushort ACTION_FAILURE = 0x013B;                 // in
         public const ushort RESURRECTION = 0x0148;                   // in
+        public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
         public const ushort UNIT_LOOK_CHANGE = 0x01D7;               // in
+        public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
@@ -58,9 +67,18 @@ namespace Uninarok.Networking.Packets
         public const ushort CHANGE_DIRECTION = 0x0361;               // out
         public const ushort PICKUP_ITEM = 0x0362;                    // out
         public const ushort DROP_ITEM = 0x0363;                      // out
+        public const ushort USE_SKILL_TO_POS = 0x0366;               // out
         public const ushort REQUEST_ENTER_MAP = 0x0436;              // out
         public const ushort REQUEST_ACT = 0x0437;                    // out
+        public const ushort USE_SKILL_TO_ID = 0x0438;                // out
+        public const ushort SKILL_COOLDOWN = 0x043D;                 // in
+        public const ushort SKILL_REMOVE = 0x0441;                   // in
+        public const ushort SKILL_UPDATE = 0x07E1;                   // in
         public const ushort DAMAGE = 0x08C8;                         // in
+        public const ushort UNIT_SNAP = 0x08D2;                      // in
+        public const ushort STATUS_CHANGE = 0x0983;                  // in
+        public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
+        public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in
         public const ushort UNIT_MOVE_ENTRY = 0x09FD;                // in
         public const ushort UNIT_NEW_ENTRY = 0x09FE;                 // in
         public const ushort UNIT_STAND_ENTRY = 0x09FF;               // in
@@ -69,29 +87,8 @@ namespace Uninarok.Networking.Packets
         public const ushort EXP_GAIN = 0x0ACC;                       // in
         public const ushort ITEM_FALL_ENTRY = 0x0ADD;                // in
         public const ushort INVENTORY_LIST_NORMAL = 0x0B09;          // in
+        public const ushort SKILL_CAST = 0x0B1A;                     // in
         public const ushort INVENTORY_LIST_EQUIP = 0x0B39;           // in
         public const ushort ITEM_PICKUP_ACK = 0x0B41;                // in
-
-        // STUB de T1.1 (SPEC-0015), substituído em T1.2: IDs dos pacotes de skills, sem struct decorada nem doc ainda.
-        public const ushort SKILL_LIST = 0x010F;                     // in
-        public const ushort SKILL_ADD = 0x0111;                      // in
-        public const ushort SKILL_UPDATE = 0x07E1;                   // in
-        public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
-        public const ushort SKILL_REMOVE = 0x0441;                   // in
-        public const ushort SKILL_CAST = 0x0B1A;                     // in
-        public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
-        public const ushort SKILL_DAMAGE = 0x01DE;                   // in
-        public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in
-        public const ushort SKILL_GROUND = 0x0117;                   // in
-        public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
-        public const ushort SKILL_UNIT_REMOVE = 0x0120;              // in
-        public const ushort SKILL_REFUSED = 0x0110;                  // in
-        public const ushort SKILL_COOLDOWN = 0x043D;                 // in
-        public const ushort STATUS_CHANGE = 0x0983;                  // in
-        public const ushort UNIT_SNAP = 0x08D2;                      // in
-        public const ushort USE_SKILL_TO_ID = 0x0438;                // out
-        public const ushort USE_SKILL_TO_POS = 0x0366;               // out
-        public const ushort UPGRADE_SKILL = 0x0112;                  // out
-        // fim do stub de T1.1
     }
 }

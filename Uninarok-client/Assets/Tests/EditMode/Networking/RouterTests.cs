@@ -103,6 +103,11 @@ namespace Uninarok.Networking.Tests
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
                 PacketIds.ATTACK_TOO_FAR, PacketIds.ATTACK_RANGE, PacketIds.ACTION_FAILURE, PacketIds.RESURRECTION,
+                // SPEC-0015
+                PacketIds.SKILL_LIST, PacketIds.SKILL_ADD, PacketIds.SKILL_UPDATE, PacketIds.SKILL_LEVEL_UP, PacketIds.SKILL_REMOVE,
+                PacketIds.SKILL_CAST, PacketIds.SKILL_CAST_CANCEL, PacketIds.SKILL_DAMAGE, PacketIds.SKILL_NO_DAMAGE,
+                PacketIds.SKILL_GROUND, PacketIds.SKILL_UNIT_ENTRY, PacketIds.SKILL_UNIT_REMOVE, PacketIds.SKILL_REFUSED,
+                PacketIds.SKILL_COOLDOWN, PacketIds.STATUS_CHANGE, PacketIds.UNIT_SNAP,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

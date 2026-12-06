@@ -18,11 +18,11 @@
 | `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result |  |
 | `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | tamanho verificado | AID, xPos, yPos |  |
 | `0x0109` | ZC_NOTIFY_CHAT_PARTY | -1 | variável (layout sem tamanho automático) | PacketLength, AID, ... |  |
-| `0x010F` | ZC_SKILLINFO_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
-| `0x0110` | ZC_ACK_TOUSESKILL | 14 | tamanho verificado | packetType, skillId, btype, itemId, flag, cause |  |
-| `0x0111` | ZC_ADD_SKILL | 39 | tamanho verificado | packetType, skill |  |
-| `0x0115` | ZC_NOTIFY_SKILL_POSITION | 35 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, xPos, yPos, damage, level, count, action |  |
-| `0x0117` | ZC_NOTIFY_GROUNDSKILL | 18 | tamanho verificado | SKID, AID, level, xPos, yPos, startTime |  |
+| `0x010F` | ZC_SKILLINFO_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... | [SKILL_LIST](In/MapServer/SKILL_LIST.md) |
+| `0x0110` | ZC_ACK_TOUSESKILL | 14 | tamanho verificado | packetType, skillId, btype, itemId, flag, cause | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) |
+| `0x0111` | ZC_ADD_SKILL | 39 | tamanho verificado | packetType, skill | [SKILL_ADD](In/MapServer/SKILL_ADD.md) |
+| `0x0115` | ZC_NOTIFY_SKILL_POSITION | 35 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, xPos, yPos, damage, level, count, action | nunca enviado pelo Hercules 2026.09; o dano de skill vem como [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) (SPEC-0015 S7) |
+| `0x0117` | ZC_NOTIFY_GROUNDSKILL | 18 | tamanho verificado | SKID, AID, level, xPos, yPos, startTime | [SKILL_GROUND](In/MapServer/SKILL_GROUND.md) |
 | `0x0121` | ZC_NOTIFY_CARTITEM_COUNTINFO | 14 | tamanho verificado | curCount, maxCount, curWeight, maxWeight |  |
 | `0x012C` | cart_additem_ack | 3 | tamanho verificado | result |  |
 | `0x0131` | ZC_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
@@ -45,7 +45,7 @@
 | `0x01C9` | graffiti_entry | 97 | tamanho verificado | AID, creatorAID, xPos, yPos, job, isVisible, isContens, msg[80] |  |
 | `0x01D0` | ZC_SPIRITS | 8 | tamanho verificado | AID, num |  |
 | `0x01D3` | ZC_SOUND | 35 | tamanho verificado | name[NAME_LENGTH], act, term, AID |  |
-| `0x01DE` | ZC_NOTIFY_SKILL | 33 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, damage, level, count, action |  |
+| `0x01DE` | ZC_NOTIFY_SKILL | 33 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, damage, level, count, action | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) |
 | `0x01E1` | ZC_SPIRITS2 | 8 | tamanho verificado | AID, num |  |
 | `0x0229` | ZC_STATE_CHANGE | 15 | tamanho verificado | packetType, AID, bodyState, healthState, effectState, isPKModeON |  |
 | `0x025A` | ZC_MAKINGITEM_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, makeItem, ... |  |
@@ -55,10 +55,10 @@
 | `0x02D3` | notify_bounditem | 4 | tamanho verificado | index |  |
 | `0x02EB` | authok | 13 | tamanho verificado | startTime, PosDir[3], xSize, ySize, font | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) |
 | `0x02F7` | ZC_UPDATE_GDID | 47 | tamanho verificado | guildId, emblemVersion, mode, isMaster, interSid, guildName[NAME_LENGTH], masterGID |  |
-| `0x043D` | ZC_SKILL_POSTDELAY | 8 | tamanho verificado | SKID, DelayTM |  |
+| `0x043D` | ZC_SKILL_POSTDELAY | 8 | tamanho verificado | SKID, DelayTM | [SKILL_COOLDOWN](In/MapServer/SKILL_COOLDOWN.md) |
 | `0x043F` | status_change2 | 25 | tamanho verificado | index, AID, state, Left, val1, val2, val3 |  |
 | `0x0442` | ZC_SKILL_SELECT_REQUEST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, flag, ... |  |
-| `0x07E1` | ZC_SKILLINFO_UPDATE2 | 15 | tamanho verificado | packetType, id, inf, level, sp, range2, upFlag |  |
+| `0x07E1` | ZC_SKILLINFO_UPDATE2 | 15 | tamanho verificado | packetType, id, inf, level, sp, range2, upFlag | [SKILL_UPDATE](In/MapServer/SKILL_UPDATE.md) |
 | `0x07FD` | ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item | -1 | variável (o Hercules envia 39) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], boxItemID_len, BoxItemID |  |
 | `0x07FD` | item_drop_announce | -1 | variável (o Hercules envia 59) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], monsterNameLen, monsterName[NAME_LENGTH] |  |
 | `0x07FE` | ZC_PLAY_NPC_BGM | 26 | tamanho verificado | bgm[NAME_LENGTH] |  |
@@ -86,7 +86,7 @@
 | `0x09AA` | banking_withdraw_ack | 16 | tamanho verificado | Reason, Money, Balance |  |
 | `0x09C1` | ZC_C_MARKERINFO | 10 | tamanho verificado | AID, xPos, yPos |  |
 | `0x09CA` | skill_entry | -1 | variável (o Hercules envia 23) | PacketLength, AID, creatorAID, xPos, yPos, job, RadiusRange, isVisible, level | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) |
-| `0x09CB` | ZC_USE_SKILL | 17 | tamanho verificado | SKID, level, targetAID, srcAID, result |  |
+| `0x09CB` | ZC_USE_SKILL | 17 | tamanho verificado | SKID, level, targetAID, srcAID, result | [SKILL_NO_DAMAGE](In/MapServer/SKILL_NO_DAMAGE.md) |
 | `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... |  |
 | `0x09FD` | unit_walking | -1 | variável (o Hercules envia 114) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) |
 | `0x09FE` | spawn_unit | -1 | variável (o Hercules envia 107) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) |
@@ -132,7 +132,7 @@
 | `0x0B15` | ZC_ACK_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE | 7 | tamanho verificado | packetType, result, itemId |  |
 | `0x0B17` | ZC_ACK_EXTEND_BODYITEM_SIZE | 3 | tamanho verificado | packetType, result |  |
 | `0x0B18` | ZC_EXTEND_BODYITEM_SIZE | 4 | tamanho verificado | packetType, expansionSize | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) |
-| `0x0B1A` | ZC_USESKILL_ACK | 29 | tamanho verificado | packetType, srcId, dstId, x, y, skillId, element, delayTime, disposable, attackMT |  |
+| `0x0B1A` | ZC_USESKILL_ACK | 29 | tamanho verificado | packetType, srcId, dstId, x, y, skillId, element, delayTime, disposable, attackMT | [SKILL_CAST](In/MapServer/SKILL_CAST.md) |
 | `0x0B1B` | ZC_NOTIFY_ACTORINIT | 2 | tamanho verificado | packetType |  |
 | `0x0B1D` | ZC_PING_LIVE | 2 | tamanho verificado | packetType |  |
 | `0x0B27` | ZC_GUILD_AGIT_INFO | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
@@ -175,7 +175,7 @@
 | `0x0BA4` | ZC_PROPERTY_HOMUN | 85 | tamanho verificado | packetType, name[NAME_LENGTH], flags, level, hunger, intimacy, atk2, matk, hit, crit, def, mdef, flee, amot... |  |
 | `0x0BAE` | ZC_ACK_TAKEOFF_EQUIP_ALL | 3 | tamanho verificado | result |  |
 
-Os pacotes que o Hercules monta à mão em `clif.cpp` (sem uma struct) não estão listados aqui, por exemplo `PLAYER_MOVE` (0x0087), `UNIT_VANISH` (0x0080), `UNIT_STOP_MOVE` (0x0088), `ITEM_DISAPPEAR` (0x00A1), `ACTION_FAILURE` (0x013B), `RESURRECTION` (0x0148), `EXP_GAIN` (0x0ACC) e `LONG_PARAMETER_CHANGE` (0x0ACB, declarado com `DEFINE_PACKET_ID`); os que o cliente precisa estão documentados individualmente e listados em [`INDEX.md`](INDEX.md). Encontre os demais com `WFIFOW(fd, 0) = 0x....` ou comentários `// ZC_...` em `clif.cpp`.
+Os pacotes que o Hercules monta à mão em `clif.cpp` (sem uma struct) não estão listados aqui, por exemplo `PLAYER_MOVE` (0x0087), `UNIT_VANISH` (0x0080), `UNIT_STOP_MOVE` (0x0088), `ITEM_DISAPPEAR` (0x00A1), `ACTION_FAILURE` (0x013B), `RESURRECTION` (0x0148), `EXP_GAIN` (0x0ACC) `LONG_PARAMETER_CHANGE` (0x0ACB, declarado com `DEFINE_PACKET_ID`) e, da SPEC-0015, `SKILL_LEVEL_UP` (0x010E), `SKILL_UNIT_REMOVE` (0x0120), `SKILL_CAST_CANCEL` (0x01B9), `SKILL_REMOVE` (0x0441) e `UNIT_SNAP` (0x08D2); os que o cliente precisa estão documentados individualmente e listados em [`INDEX.md`](INDEX.md). Encontre os demais com `WFIFOW(fd, 0) = 0x....` ou comentários `// ZC_...` em `clif.cpp`.
 
 ## Cliente para servidor (servidor de mapa): 303 handlers
 
@@ -221,7 +221,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0100` |  | pLeaveParty | 0 | 2 |  |
 | `0x0103` |  | pRemovePartyMember | 2,6 | 30 |  |
 | `0x0108` |  | pPartyMessage | 2,4 | -1 |  |
-| `0x0112` |  | pSkillUp | 2 | 4 |  |
+| `0x0112` |  | pSkillUp | 2 | 4 | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) |
 | `0x0118` |  | pStopAttack | 0 | 2 | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) |
 | `0x011B` |  | pUseSkillMap | 2,4 | 20 |  |
 | `0x011D` |  | pRequestMemo | 0 | 2 |  |
