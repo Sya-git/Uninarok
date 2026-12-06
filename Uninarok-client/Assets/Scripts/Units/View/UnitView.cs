@@ -238,10 +238,28 @@ namespace Uninarok.Units
         /// <c>attackedMT</c>; SPEC-0011 FR-4, PLAN-0011 4.9); a unit that is not a player plays the mapped animation. 0 or less: at
         /// its own speed.
         /// </summary>
-        public void PlayFor(PcAnimation animation, int durationMs, PlayMode mode)
+        public void PlayFor(PcAnimation animation, int durationMs, PlayMode mode) => PlayFor(animation, durationMs, mode, 0, 0);
+
+        /// <summary>
+        /// <see cref="PlayFor(PcAnimation, int, PlayMode)"/> with only a slice of the action: <paramref name="sliceCount"/> frames from
+        /// <paramref name="sliceFirst"/> (0: the whole action; SPEC-0015 FR-4), the slice lasting <paramref name="durationMs"/>.
+        /// </summary>
+        public void PlayFor(PcAnimation animation, int durationMs, PlayMode mode, byte sliceFirst, byte sliceCount)
         {
             Play(true, (int)animation, mode);
             _clock.FitMs = durationMs > 0 ? durationMs : 0;
+            _clock.SliceFirst = sliceFirst;
+            _clock.SliceCount = sliceCount;
+        }
+
+        /// <summary>
+        /// Shows one frame of an action and holds it, whatever the time (SPEC-0015 FR-4: the cast pose is frame 0 for the whole cast).
+        /// </summary>
+        public void PlayFrozen(PcAnimation animation, int frame)
+        {
+            Play(true, (int)animation, PlayMode.OnceHold);
+            _clock.Frozen = true;
+            _clock.SetFrame(frame);
         }
 
         void Play(bool player, int animation, PlayMode mode)

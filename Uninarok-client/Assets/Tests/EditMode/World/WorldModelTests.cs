@@ -633,5 +633,38 @@ namespace Uninarok.World.Tests
             frames();
             Assert.That(() => frames(), UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory());
         }
+
+        // SPEC-0015 FR-8, S13: a fast move: the cell at once, the shown position gets there in durationMs.
+        [Test]
+        public void WorldModel_Glide_NewCellAtOnce_ShownPositionArrivesInDuration()
+        {
+            Monster(50, 50);
+            _world.Glide(Poring, 56, 50, 1000, 600);
+            var e = Get(Poring);
+            Assert.AreEqual((56, 50), (e.CellX, e.CellY), "the server's cell is the new one at once");
+            Assert.AreEqual((50f, 50f), (e.PosX, e.PosY), "shown where it was");
+            _world.Advance(1300);
+            e = Get(Poring);
+            Assert.AreEqual(53f, e.PosX, 0.001f, "half way at half the time");
+            _world.Advance(1583);
+            Assert.Less(Get(Poring).PosX, 56f, "not there before its time");
+            _world.Advance(1600);
+            e = Get(Poring);
+            Assert.AreEqual((56f, 50f, false), (e.PosX, e.PosY, e.Gliding), "there at durationMs");
+        }
+
+        [Test]
+        public void WorldModel_Glide_NoDurationIsAJump_AWalkTakesOver()
+        {
+            Monster(50, 50);
+            _world.Glide(Poring, 55, 50, 1000, 0);
+            Assert.AreEqual((55f, false), (Get(Poring).PosX, Get(Poring).Gliding));
+            _world.Glide(Poring, 60, 50, 2000, 500);
+            _world.Advance(2100);
+            _world.Walk(Poring, 60, 50, 64, 50, 2100, 2100);
+            Assert.IsFalse(Get(Poring).Gliding, "a walk ends the glide");
+            _world.Slide(Poring, 70, 50);
+            Assert.AreEqual(70f, Get(Poring).PosX);
+        }
     }
 }

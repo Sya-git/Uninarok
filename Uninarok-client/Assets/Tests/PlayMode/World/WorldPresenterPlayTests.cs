@@ -7,6 +7,7 @@ using UnityEngine.TestTools.Constraints;
 using Uninarok.Catalog;
 using Uninarok.Map;
 using Uninarok.Networking.Data;
+using Uninarok.SkillData;
 using Uninarok.Units;
 using Uninarok.World.View;
 
@@ -377,6 +378,37 @@ namespace Uninarok.World.PlayTests
             _model.Walk(2, 12, 20, 16, 20, 1900, 1900);
             At(timeline, 1950);
             Assert.AreEqual((int)PcAnimation.Walk, novice.AnimationNumber, "a walk ends the standby and shows itself");
+            UnityEngine.Object.Destroy(settings);
+        }
+
+        // SPEC-0015 FR-4 (PLAN-0015 4.5): the cast holds frame 0; the use plays once and the player stands by after it.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator WorldPresenter_CastHoldsFrameZero_SkillUsePlaysThenStandby()
+        {
+            Novice(2, 12, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(2);
+            var timeline = Combat(out var settings);
+            var novice = _presenter.ViewOf(2);
+            Assert.IsTrue(_model.TryGetSlot(2, out int slot));
+
+            timeline.StartCast(slot, SkillAction.Skill, 1000, 1500);
+            At(timeline, 1000);
+            Assert.AreEqual((int)PcAnimation.Cast, novice.AnimationNumber, "the cast action");
+            Assert.IsTrue(novice.Clock.Frozen, "frozen");
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(0, novice.Frame, "frame 0 for the whole cast");
+            At(timeline, 2400);
+            Assert.AreEqual((int)PcAnimation.Cast, novice.AnimationNumber, "still casting");
+
+            var use = new SkillMotion { Use = SkillAction.Attack3, SliceFirst = 0, SliceCount = 0 };
+            timeline.StartSkillUse(slot, use, 2500, 800, 400);
+            At(timeline, 2500);
+            Assert.AreEqual((int)PcAnimation.Attack3, novice.AnimationNumber, "the use action");
+            Assert.IsFalse(novice.Clock.Frozen);
+            Assert.AreEqual((Uninarok.Units.PlayMode.OnceHold, 800), (novice.PlayMode, novice.Clock.FitMs), "once, stretched to attackMs");
+            At(timeline, 3300);
+            Assert.AreEqual((int)PcAnimation.Standby, novice.AnimationNumber, "then the player stands by");
             UnityEngine.Object.Destroy(settings);
         }
 

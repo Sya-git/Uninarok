@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using Uninarok.Map;
+using Uninarok.SkillData;
 using Uninarok.Units;
 using PlayMode = Uninarok.Units.PlayMode;
 
@@ -230,6 +231,7 @@ namespace Uninarok.World.View
                 view.Facing = e.Facing;
                 Place(view, e);
             }
+            else if (e.Gliding) Place(view, e); // SPEC-0015 FR-8: a fast move glides to its cell
             Motion(slot, view, e);
         }
 
@@ -272,11 +274,39 @@ namespace Uninarok.World.View
                     view.Play(PcAnimation.Standby);
                     _inMotion[slot] = true;
                     break;
+                case MotionKind.Cast:
+                    // SPEC-0015 FR-4: the cast action stays at its frame 0 for the whole cast.
+                    view.Speed = 1f;
+                    view.PlayFrozen(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0);
+                    _inMotion[slot] = true;
+                    break;
+                case MotionKind.SkillUse:
+                    // SPEC-0015 FR-4: the use action plays once and holds until the motion ends; the timeline then stands a player by.
+                    view.Speed = 1f;
+                    view.PlayFor(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), m.PlayMs, PlayMode.OnceHold, m.SliceFirst, m.SliceCount);
+                    _inMotion[slot] = true;
+                    break;
                 default:
                     _inMotion[slot] = false;
                     if (e.State == EntityState.Dead && timeline.HoldsDeath(slot, timeline.Now)) _deathHeld[slot] = true;
                     else Animate(view, e);
                     break;
+            }
+        }
+
+        // The animation of a skill action (SPEC-0015 FR-4, PLAN-0015 4.5): Skill is Cast; Attack is the attack of the motion.
+        static PcAnimation ActionOf(SkillAction action, byte attackNumber, bool player)
+        {
+            switch (action)
+            {
+                case SkillAction.Skill: return PcAnimation.Cast;
+                case SkillAction.PickUp: return PcAnimation.PickUp;
+                case SkillAction.Idle: return PcAnimation.Idle;
+                case SkillAction.Standby: return PcAnimation.Standby;
+                case SkillAction.Attack1: return PcAnimation.Attack1;
+                case SkillAction.Attack2: return PcAnimation.Attack2;
+                case SkillAction.Attack3: return PcAnimation.Attack3;
+                default: return attackNumber == 3 ? PcAnimation.Attack3 : attackNumber == 2 ? PcAnimation.Attack2 : PcAnimation.Attack1;
             }
         }
 

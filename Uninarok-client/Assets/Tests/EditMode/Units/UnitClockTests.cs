@@ -170,6 +170,41 @@ namespace Uninarok.Units.Tests
             Assert.That(c.Advance(0f, Action(6, 100f), -1, out _), Is.EqualTo(3), "half way in a direction with 6 frames too");
             Assert.That(c.Advance(150f, Action(6, 100f), -1, out _), Is.EqualTo(4));
         }
+
+        // SPEC-0015 FR-4 (PLAN-0015 4.5): the cast action is held at frame 0 for as long as it lasts.
+        [Test]
+        public void UnitClock_Frozen_DoesNotAdvance()
+        {
+            var body = Action(6, 100f);
+            var c = Clock(PlayMode.OnceHold, (int)PcAnimation.Cast);
+            c.Frozen = true;
+            c.SetFrame(0);
+            for (int i = 0; i < 100; i++) Assert.That(c.Advance(1000f, body, -1, out bool ended), Is.EqualTo(0), "frame 0, however long it lasts");
+            Assert.That(c.Ticks, Is.EqualTo(0));
+            c.Play((int)PcAnimation.Attack1, PlayMode.OnceHold);
+            Assert.That(c.Frozen, Is.False, "Play thaws it");
+            Assert.That(c.Advance(250f, body, -1, out _), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void UnitClock_Slice_PlaysOnlyThoseFrames()
+        {
+            var body = Action(8, 100f);
+            var c = Clock(PlayMode.OnceHold, (int)PcAnimation.Attack1);
+            c.SliceFirst = 2;
+            c.SliceCount = 3;
+            Assert.That(c.Advance(0f, body, -1, out _), Is.EqualTo(2));
+            Assert.That(c.Advance(100f, body, -1, out _), Is.EqualTo(3));
+            Assert.That(c.Advance(100f, body, -1, out _), Is.EqualTo(4));
+            Assert.That(c.Advance(1000f, body, -1, out _), Is.EqualTo(4), "holds the slice's last frame");
+            c.Play((int)PcAnimation.Attack1, PlayMode.OnceHold);
+            c.FitMs = 300;
+            c.SliceFirst = 4;
+            c.SliceCount = 2;
+            Assert.That(c.Advance(0f, body, -1, out _), Is.EqualTo(4));
+            Assert.That(c.Advance(160f, body, -1, out _), Is.EqualTo(5), "300 ms over the 2 frames of the slice");
+            Assert.That(c.Advance(200f, body, -1, out _), Is.EqualTo(5));
+        }
     }
 
     // TASKS-0009 T3.3 (FR-7)

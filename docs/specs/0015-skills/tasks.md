@@ -21,7 +21,7 @@
 - [x] **T0.2** [core] Extrair `RangeApproach` de `OwnCombat` sem mudança de comportamento (plan §3, D5) e acrescentar os casos de `CombatTimeline`, `UnitMotion`, `WorldPresenter` e `NumberMotion` do plan §4.5 e §7 (`MotionKind.Cast`/`SkillUse`, `NumberKind.Heal`, campos de fatia, `StartCast`, `StartSkillUse`, `AddSkillBlow`); `CombatSettings.NumberHeal` com sua linha em [combat-reference.md](../0011-combat/combat-reference.md) no mesmo commit. (FR-2, FR-4, FR-8)
   *Done when:* todo teste `OwnCombat_*` existente passa sem alteração; os testes de `CombatTimeline` e `WorldPresenter` existentes passam; um teste mostra que nenhum valor de enum existente mudou de número; `combat-reference.md` tem a linha de `NumberHeal`.
 
-- [ ] **T0.3** [core] Movimento de unidade: `UnitClock.Frozen`, campos de fatia, `UnitView.PlayFrozen` e `PlayFor` (plan §4.5, `Uninarok.Units`); `WorldModel.Glide` (plan §4.5, S13). (FR-4, FR-8)
+- [x] **T0.3** [core] Movimento de unidade: `UnitClock.Frozen`, campos de fatia, `UnitView.PlayFrozen` e `PlayFor` (plan §4.5, `Uninarok.Units`); `WorldModel.Glide` (plan §4.5, S13); ligar `MotionKind.Cast`/`SkillUse` em `WorldPresenter.Motion` com teste PlayMode (movido de T0.2). (FR-4, FR-8)
   *Done when:* `UnitClock_Frozen_DoesNotAdvance` e `UnitView_PlayFor_Slice` passam; um teste de Glide mostra a célula nova de imediato e a posição mostrada alcançando-a em `durationMs` (±1 frame); os testes existentes de `Uninarok.Units` e `WorldModel` passam.
 
 ---

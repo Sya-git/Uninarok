@@ -198,6 +198,29 @@ namespace Uninarok.Units.Tests
             Assert.That(_view.Clock.FitMs, Is.EqualTo(0), "Play forgets the fitted time");
         }
 
+        // SPEC-0015 FR-4 (PLAN-0015 4.5): PlayFor plays a slice of the action; PlayFrozen holds a frame.
+        [Test]
+        public void UnitView_PlayFor_Slice()
+        {
+            _view.SetLook(UnitTestData.Swordsman());
+            _view.Facing = UninarokDirection.South;
+            _view.PlayFor(PcAnimation.Attack1, 600, PlayMode.OnceHold, 1, 2);
+            Step(0f);
+            Assert.That(_view.Frame, Is.EqualTo(1), "starts at the slice's first frame");
+            Step(0.35f);
+            Assert.That(_view.Frame, Is.EqualTo(2), "the second frame of the slice after half its 600 ms");
+            Step(1f);
+            Assert.That(_view.Frame, Is.EqualTo(2), "holds the slice's last frame, not the action's");
+            _view.PlayFor(PcAnimation.Attack1, 600, PlayMode.OnceHold);
+            Assert.That(_view.Clock.SliceCount, Is.EqualTo(0), "no slice: the whole action, as before");
+            _view.PlayFrozen(PcAnimation.Cast, 0);
+            Step(0f);
+            Step(5f);
+            Assert.That((_view.AnimationNumber, _view.Frame), Is.EqualTo(((int)PcAnimation.Cast, 0)), "frozen at frame 0");
+            _view.Play(PcAnimation.Idle);
+            Assert.That(_view.Clock.Frozen, Is.False);
+        }
+
         // TASKS-0011 T5.2 (SPEC-0011 FR-2, FR-10; PLAN-0011 4.9): the pick rectangle is the body layers' rectangle.
         [Test]
         public void UnitView_PickRect_IsTheBodyLayers()

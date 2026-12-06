@@ -114,6 +114,8 @@ namespace Uninarok.World
         /// <summary>How far it was shown from where the walk had it when it was ordered; gone at <see cref="OffEnds"/> (D36).</summary>
         internal float OffX, OffY;
         internal uint OffStarts, OffEnds;
+        /// <summary>It is shown sliding to its cell, not walking (<see cref="WorldModel.Glide"/>; SPEC-0015 FR-8): the offset runs out at <see cref="OffEnds"/>.</summary>
+        public bool Gliding;
 
         /// <summary>HP and max HP when the server gave them; −1: not known (SPEC-0011 FR-1). Death is never taken from them.</summary>
         public int Hp, MaxHp;

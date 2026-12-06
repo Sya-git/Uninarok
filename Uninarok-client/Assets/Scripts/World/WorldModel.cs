@@ -134,6 +134,7 @@ namespace Uninarok.World
             }
 
             e.RunsIn = walked;
+            e.Gliding = false;
             e.OffX = e.OffY = 0f;
             e.CellX = sx;
             e.CellY = sy;
@@ -177,6 +178,29 @@ namespace Uninarok.World
 
         /// <summary>A unit moves to a cell at once, without walking, and keeps its facing (FR-7).</summary>
         public void Slide(uint id, int x, int y) => Stop(id, x, y);
+
+        /// <summary>
+        /// A unit moves to a cell by a fast move, shown gliding there (SPEC-0015 FR-8, S13): the server's cell is the new one at once;
+        /// the position shown goes in a line from where it was shown to the cell, in <paramref name="durationMs"/> from
+        /// <paramref name="now"/> (<see cref="Advance"/> moves it). 0 or less: a jump, as <see cref="Slide"/>.
+        /// </summary>
+        public void Glide(uint id, int x, int y, uint now, int durationMs)
+        {
+            if (!_slots.TryGetValue(id, out int slot)) return;
+            ref var e = ref _entities[slot];
+            float shownX = e.PosX, shownY = e.PosY;
+            EndWalk(ref e);
+            Place(ref e, x, y);
+            e.Version++;
+            if (durationMs <= 0 || (shownX == x && shownY == y)) return;
+            e.OffX = shownX - x;
+            e.OffY = shownY - y;
+            e.OffStarts = now;
+            e.OffEnds = unchecked(now + (uint)durationMs);
+            e.PosX = shownX;
+            e.PosY = shownY;
+            e.Gliding = true;
+        }
 
         /// <summary>A unit turned its body and head (FR-8).</summary>
         public void Turn(uint id, UninarokDirection body, HeadDirection head)
@@ -362,12 +386,31 @@ namespace Uninarok.World
             {
                 ref var e = ref _entities[i];
                 if (e.Walking) Step(i, now);
+                else if (e.Gliding) Glide(ref e, now);
                 else if (e.Falling) Fall(ref e, now);
                 else if (e.Removing && ServerClock.Diff(now, e.RemoveAt) >= 0) Remove(i);
             }
         }
 
         // ---- the rules ----
+
+        // The offset of a glide runs out in a line; at its end the unit is on its cell.
+        static void Glide(ref Entity e, uint now)
+        {
+            int rest = ServerClock.Diff(e.OffEnds, now);
+            if (rest <= 0)
+            {
+                e.Gliding = false;
+                e.OffX = e.OffY = 0f;
+                e.PosX = e.CellX;
+                e.PosY = e.CellY;
+                e.Version++;
+                return;
+            }
+            float part = Math.Min(1f, (float)rest / Math.Max(1, ServerClock.Diff(e.OffEnds, e.OffStarts)));
+            e.PosX = e.CellX + e.OffX * part;
+            e.PosY = e.CellY + e.OffY * part;
+        }
 
         void Fall(ref Entity e, uint now)
         {
@@ -459,6 +502,7 @@ namespace Uninarok.World
             e.CellY = y;
             e.PosX = x;
             e.PosY = y;
+            e.Gliding = false;
         }
 
         static void SetState(ref Entity e, EntityState state)

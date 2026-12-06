@@ -18,6 +18,16 @@ namespace Uninarok.Units
         /// whatever the file's frame time and the direction (SPEC-0011 FR-4, PLAN-0011 4.9). <see cref="Play"/> sets it to 0.
         /// </summary>
         public int FitMs;
+        /// <summary>
+        /// Congelado (SPEC-0015 FR-4): o relógio não avança e mostra o frame em que está (a ação de cast fica no frame 0). <see cref="Play"/>
+        /// o desliga.
+        /// </summary>
+        public bool Frozen;
+        /// <summary>
+        /// A fatia da ação que toca (SPEC-0015 FR-4): <see cref="SliceCount"/> frames a partir de <see cref="SliceFirst"/>; 0 é a ação
+        /// inteira. Os frames da fatia contam de 0 em <see cref="Ticks"/>. <see cref="Play"/> a zera.
+        /// </summary>
+        public byte SliceFirst, SliceCount;
 
         float _elapsedMs;   // into the current frame
         float _fitMs;       // into the animation, while FitMs is set
@@ -41,6 +51,8 @@ namespace Uninarok.Units
             Mode = mode;
             if (!(Speed > 0f)) Speed = 1f;
             FitMs = 0;
+            Frozen = false;
+            SliceFirst = SliceCount = 0;
             _fitMs = 0f;
             _elapsedMs = 0f;
             _ticks = 0;
@@ -57,7 +69,14 @@ namespace Uninarok.Units
         {
             ended = false;
             int count = body.FrameCount;
-            if (FitMs > 0 && count > 0) return AdvanceFit(deltaMs, count, headFrame, ref ended);
+            int first = 0;
+            if (SliceCount > 0 && SliceFirst < count)
+            {
+                first = SliceFirst;
+                count = System.Math.Min(SliceCount, count - first);
+            }
+            if (Frozen) return headFrame >= 0 && count > 0 ? headFrame % count : first + FrameOf(count);
+            if (FitMs > 0 && count > 0) return AdvanceFit(deltaMs, count, headFrame, ref ended, first);
             float frameMs = body.FrameMs * (Speed > 0f ? Speed : 1f);
             if (frameMs < 0.001f) frameMs = 0.001f;
 
@@ -85,11 +104,11 @@ namespace Uninarok.Units
             }
 
             if (headFrame >= 0) return count > 0 ? headFrame % count : 0;
-            return FrameOf(count);
+            return first + FrameOf(count);
         }
 
         // FitMs: time into the animation, not frames, so a direction with another frame count shows the same point of it.
-        int AdvanceFit(float deltaMs, int count, int headFrame, ref bool ended)
+        int AdvanceFit(float deltaMs, int count, int headFrame, ref bool ended, int first)
         {
             if (!_finished)
             {
@@ -103,7 +122,7 @@ namespace Uninarok.Units
                 }
             }
             _ticks = _finished ? count - 1 : System.Math.Min(count - 1, (int)(_fitMs * count / FitMs));
-            return headFrame >= 0 ? headFrame % count : _ticks;
+            return headFrame >= 0 ? headFrame % count : first + _ticks;
         }
 
         /// <summary>The frame of an action with <paramref name="count"/> frames, without advancing.</summary>
