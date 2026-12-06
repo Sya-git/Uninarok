@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Uninarok.Audio;
+using Uninarok.Audio.Testing;
+using Uninarok.SkillData;
+
+namespace Uninarok.World.Tests
+{
+    // SPEC-0015 FR-10..FR-13 (PLAN-0015 6.1): efeitos e palco falsos e um construtor de catálogo de efeitos à mão.
+
+    /// <summary>Uma chamada de <see cref="ISkillEffects.Start"/>, com o relógio de teste do instante.</summary>
+    internal readonly struct EffectStart
+    {
+        public readonly string Asset;
+        public readonly SkillPlace Place;
+        public readonly EffectPart Part;
+        public readonly bool Loop;
+        public readonly int Token;
+        public readonly uint At;
+
+        public EffectStart(string asset, in SkillPlace place, in EffectPart part, bool loop, int token, uint at)
+        {
+            Asset = asset; Place = place; Part = part; Loop = loop; Token = token; At = at;
+        }
+    }
+
+    internal sealed class FakeSkillEffects : ISkillEffects
+    {
+        public readonly List<EffectStart> Started = new List<EffectStart>();
+        public readonly List<int> Stopped = new List<int>();
+        /// <summary>O relógio do servidor do teste; o teste o põe antes de cada <c>Advance</c>.</summary>
+        public uint Now;
+        int _next = 1;
+
+        public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop)
+        {
+            int token = _next++;
+            Started.Add(new EffectStart(asset, place, part, loop, token, Now));
+            return token;
+        }
+
+        public void Stop(int token) => Stopped.Add(token);
+
+        public List<EffectStart> Of(string asset) => Started.FindAll(s => s.Asset == asset);
+    }
+
+    internal sealed class FakeSkillStage : ISkillStage, IDisposable
+    {
+        readonly Dictionary<uint, Transform> _units = new Dictionary<uint, Transform>();
+        readonly List<GameObject> _objects = new List<GameObject>();
+
+        public Transform Place(uint id, Vector3 position)
+        {
+            if (!_units.TryGetValue(id, out var t))
+            {
+                var go = new GameObject("unit " + id);
+                _objects.Add(go);
+                _units[id] = t = go.transform;
+            }
+            t.position = position;
+            return t;
+        }
+
+        public bool TryUnit(uint id, out Transform unit) => _units.TryGetValue(id, out unit);
+
+        public bool TryUnitPosition(uint id, out Vector3 p)
+        {
+            if (_units.TryGetValue(id, out var t)) { p = t.position; return true; }
+            p = default;
+            return false;
+        }
+
+        public Vector3 Cell(int x, int y) => new Vector3(x, 0, y);
+
+        public void Dispose()
+        {
+            foreach (var go in _objects) UnityEngine.Object.DestroyImmediate(go);
+            _objects.Clear();
+            _units.Clear();
+        }
+    }
+
+    /// <summary>Um papel de uma skill: o efeito e, se não for 0, o nível em que vale.</summary>
+    internal readonly struct RoleRef
+    {
+        public readonly SkillEffectRole Role;
+        public readonly int Effect;
+        public readonly byte Level;
+        public RoleRef(SkillEffectRole role, int effect, byte level = 0) { Role = role; Effect = effect; Level = level; }
+    }
+
+    /// <summary>Monta um <see cref="SkillDatabase"/> com a tabela skill→efeito que o teste quer (PLAN-0015 6.1: <c>SkillDatabase.Create</c>).</summary>
+    internal sealed class EffectDbBuilder
+    {
+        public const int FrameMs = 16;
+
+        readonly List<EffectEntry> _entries = new List<EffectEntry>();
+        readonly List<EffectPart> _parts = new List<EffectPart>();
+        readonly SortedDictionary<int, (bool noEffect, List<RoleRef> refs)> _skills = new SortedDictionary<int, (bool, List<RoleRef>)>();
+        readonly List<GroundUnitEffect> _ground = new List<GroundUnitEffect>();
+        readonly int[] _aura = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+        int _perBlow = -1, _lockOn = -1, _marker = -1;
+        int[] _exceptSkills = new int[0];
+
+        public static EffectPart Part(string asset = "fx.str", SoundCue cue = null, int delay = 0, int duration = 0, bool loop = false,
+                                      byte duplicates = 0, int interval = 0, bool attached = false) =>
+            new EffectPart
+            {
+                Kind = EffectPartKind.Str, Asset = asset, Cue = cue, DelayMs = delay, DurationMs = duration, Loop = loop,
+                Duplicates = duplicates, DuplicateIntervalMs = interval, Attached = attached, Scale = 1f,
+            };
+
+        public EffectDbBuilder Effect(int id, params EffectPart[] parts)
+        {
+            _entries.Add(new EffectEntry { Id = id, Name = "EF_" + id, FirstPart = _parts.Count, PartCount = parts.Length, Source = DataSource.Data });
+            _parts.AddRange(parts);
+            return this;
+        }
+
+        public EffectDbBuilder Skill(int skillId, params RoleRef[] refs)
+        {
+            _skills[skillId] = (false, new List<RoleRef>(refs));
+            return this;
+        }
+
+        public EffectDbBuilder SkillWithoutEffect(int skillId)
+        {
+            _skills[skillId] = (true, new List<RoleRef>());
+            return this;
+        }
+
+        public EffectDbBuilder Ground(int unitType, int effectId) { _ground.Add(new GroundUnitEffect { UnitType = unitType, EffectId = effectId }); return this; }
+        public EffectDbBuilder PerBlow(int effectId, params int[] exceptSkills) { _perBlow = effectId; _exceptSkills = exceptSkills; return this; }
+        public EffectDbBuilder Aura(int element, int effectId) { _aura[element] = effectId; return this; }
+
+        static T Make<T>(Action<T> fill) where T : ScriptableObject
+        {
+            var a = ScriptableObject.CreateInstance<T>();
+            fill(a);
+            return a;
+        }
+
+        public SkillDatabase Build()
+        {
+            var skills = new List<SkillRecord>();
+            foreach (var s in SkillTestKit.Catalog)
+                skills.Add(new SkillRecord { Id = s.Id, IdName = s.IdName, Names = new[] { s.IdName, "", "", "" }, Flags = s.Flags });
+            var entries = new List<EffectEntry>(_entries);
+            entries.Sort((a, b) => a.Id.CompareTo(b.Id));
+            var rows = new List<SkillEffectRow>();
+            var refs = new List<SkillEffectRef>();
+            foreach (var kv in _skills)
+            {
+                int first = refs.Count;
+                foreach (var r in kv.Value.refs) refs.Add(new SkillEffectRef { Role = r.Role, Level = r.Level, EffectId = r.Effect, Given = "EF_" + r.Effect });
+                rows.Add(new SkillEffectRow { SkillId = kv.Key, NoEffect = kv.Value.noEffect, FirstRef = first, RefCount = refs.Count - first, Source = DataSource.Data });
+            }
+            return SkillDatabase.Create(
+                Make<SkillCatalogAsset>(c => { c.Skills = skills.ToArray(); c.Jobs = new JobRecord[0]; c.SkillIdsByJob = new int[0]; }),
+                Make<SkillMotionAsset>(m => { m.Rows = new SkillMotionRow[0]; m.Defaults = new SkillMotion[3]; }),
+                Make<EffectTableAsset>(e => { e.Entries = entries.ToArray(); e.Parts = _parts.ToArray(); e.Names = new EffectNameId[0]; }),
+                Make<SkillEffectAsset>(s =>
+                {
+                    s.Rows = rows.ToArray(); s.Refs = refs.ToArray(); s.GroundUnits = _ground.ToArray();
+                    s.CastAuraByElement = _aura; s.LockOnEffect = _lockOn; s.CellMarkerEffect = _marker;
+                    s.PerBlow = new PerBlowRule { DefaultEffect = _perBlow, ExceptSkills = _exceptSkills, ExceptEffects = new int[_exceptSkills.Length], DamageTypes = new byte[0] };
+                }),
+                Make<SkillMessageAsset>(g => g.Messages = new SkillMessage[0]),
+                Make<SkillConstantsAsset>(k => k.Constants = new[] { new SkillConstant { Key = SkillConstantKey.BeforeHitLeadMs, Number = 200 } }));
+        }
+    }
+
+    /// <summary>Os momentos sozinhos, com efeitos, palco e som falsos e o relógio do servidor em passos de um quadro (16 ms).</summary>
+    internal sealed class MomentsRig : IDisposable
+    {
+        public readonly FakeSkillEffects Fx = new FakeSkillEffects();
+        public readonly FakeSkillStage Stage = new FakeSkillStage();
+        public readonly FakeSoundCentre Sound = new FakeSoundCentre();
+        public readonly SkillSettings Settings = ScriptableObject.CreateInstance<SkillSettings>();
+        public readonly SoundCategory Category = ScriptableObject.CreateInstance<SoundCategory>();
+        public readonly SkillMoments Moments;
+        public uint Now = 100_000;
+
+        public MomentsRig(SkillDatabase db, int pendingParts = 4096, int activeParts = 2048, int groups = 1024)
+        {
+            Settings.EffectsCategory = Category;
+            Moments = new SkillMoments(Settings, pendingParts, activeParts, groups);
+            Moments.Use(db, Fx, Stage, Sound, Category);
+        }
+
+        public static SoundCue Cue(string name)
+        {
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            cue.name = name;
+            return cue;
+        }
+
+        /// <summary>Avança o relógio em quadros de <see cref="EffectDbBuilder.FrameMs"/>, chamando <c>Advance</c> a cada um.</summary>
+        public void Step(int ms)
+        {
+            for (int t = 0; t < ms; t += EffectDbBuilder.FrameMs)
+            {
+                Now += EffectDbBuilder.FrameMs;
+                Fx.Now = Now;
+                Moments.Advance(Now);
+            }
+        }
+
+        public List<SoundCall> Plays() => Sound.Calls.FindAll(c => c.Kind == SoundCallKind.PlayAt || c.Kind == SoundCallKind.PlayOn);
+
+        public void Dispose()
+        {
+            Stage.Dispose();
+            UnityEngine.Object.DestroyImmediate(Settings);
+            UnityEngine.Object.DestroyImmediate(Category);
+        }
+    }
+}

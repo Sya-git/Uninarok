@@ -55,7 +55,7 @@
 
 ## Fase 4: Momentos, preloads, timeline e HUD de debug
 
-- [ ] **T4.1** [core] Escrever os testes de momentos, preloads e ganchos (teste primeiro, plan §6.1): `SkillMoments_*`, `SkillPreloads_*` e `SkillTimeline_Hooks_*`, com `FakeSoundCentre`, `SkillDatabase.Create` e efeitos e palco falsos. Stubs de §4.4, §4.6 e §4.7; `[Ignore("pending T4.2")]` para momentos e preloads, `[Ignore("pending T4.4")]` para ganchos. (FR-10, FR-11, FR-12, FR-13)
+- [x] **T4.1** [core] Escrever os testes de momentos, preloads e ganchos (teste primeiro, plan §6.1): `SkillMoments_*`, `SkillPreloads_*` e `SkillTimeline_Hooks_*`, com `FakeSoundCentre`, `SkillDatabase.Create` e efeitos e palco falsos. Stubs de §4.4, §4.6 e §4.7; `[Ignore("pending T4.2")]` para momentos e preloads, `[Ignore("pending T4.4")]` para ganchos. (FR-10, FR-11, FR-12, FR-13)
   *Done when:* o assembly de teste compila e a execução reporta esses testes como ignorados, não falhos.
 
 - [ ] **T4.2** [core] Implementar `SkillMoments`, `ISkillEffects`, `ISkillStage` e `SkillPreloads` (plan §4.6, §4.7): papéis filtrados por nível, partes com atraso, duplicatas, loop e fixação, sons one-shot pelo `ISoundCentre` na categoria de `SkillSettings`, grupos, arrays fixos com descarte e aviso, preload próprio por `PreloadScope.Map` com liberação na troca de versão, preload no início de cast. Remover os `Ignore` de `SkillMoments_*` e `SkillPreloads_*`. (FR-10, FR-11, FR-12, FR-15)
