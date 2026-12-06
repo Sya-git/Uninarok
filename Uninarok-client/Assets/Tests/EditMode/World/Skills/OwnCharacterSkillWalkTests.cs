@@ -5,11 +5,9 @@ using static Uninarok.World.Tests.SkillTestKit;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0015 FR-7 (PLAN-0015 4.3, S14): sem andar durante o cast próprio, salvo Free Cast. Teste primeiro: ignorados até T3.1.
+    // SPEC-0015 FR-7 (PLAN-0015 4.3, S14): sem andar durante o cast próprio, salvo Free Cast.
     public class OwnCharacterSkillWalkTests
     {
-        const string Pending = "pending T3.1";
-
         SkillRig _r;
 
         [TearDown]
@@ -19,7 +17,7 @@ namespace Uninarok.World.Tests
 
         OwnCharacter Own => _r.Session.Own;
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_CastingLocked_SendsNothing()
         {
             Start(FireBolt);
@@ -28,7 +26,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _r.Rig.Client.Sent.Count, "durante o Fire Bolt o clique no chão não envia nada");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_CastingLocked_DoesNotCancelTheAttack()
         {
             Start(FireBolt);
@@ -41,7 +39,7 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(CombatState.Idle, _r.Session.Combat.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_WalkFor_CastingLocked_SendsNothing()
         {
             Start(FireBolt);
@@ -50,7 +48,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _r.Rig.Client.Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_CastingLocked_DoesNotCancelArmedSkill()
         {
             Start(FireBolt, FireWall);
@@ -60,7 +58,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Armed, _r.Session.SkillUse.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_CastingLocked_EndsWithTheCast()
         {
             Start(FireBolt);
@@ -70,7 +68,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _r.Count(PacketIds.REQUEST_MOVE));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_FreeCast_Sends()
         {
             Start(FireBolt, FreeCast);
@@ -79,7 +77,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _r.Count(PacketIds.REQUEST_MOVE));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_FreeCast_CatalogFlagOfTheSkillAllowsItWithoutFreeCast()
         {
             Start(FreeCastFlagged);
@@ -87,7 +85,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(WalkRequestResult.Sent, Own.RequestWalk(155, 200));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnCharacter_RequestWalk_FreeCast_GuildSkillsIgnoreIt()
         {
             Start(GuildSkill, FreeCast);

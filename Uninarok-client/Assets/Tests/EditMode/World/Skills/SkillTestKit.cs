@@ -149,7 +149,8 @@ namespace Uninarok.World.Tests
         public uint Now => Rig.Clock.Now;
 
         public void Monster(uint id, int x, int y) => Rig.Client.Deliver(Stand(id, x, y));
-        public void Player(uint id, int x, int y) => Rig.Client.Deliver(Stand(id, x, y, type: 0, job: 1));
+        // Um jogador precisa de id de personagem: tipo 0 sem ele é um monstro com aparência de classe (WorldSession.KindOf).
+        public void Player(uint id, int x, int y) => Rig.Client.Deliver(Stand(id, x, y, type: 0, gid: id, job: 1));
 
         /// <summary>O relógio, o modelo e o uso de skills, em passos de 50 ms.</summary>
         public void Run(int ms)

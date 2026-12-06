@@ -9,10 +9,9 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-2, FR-3 (uso), FR-9 (PLAN-0015 4.3): o uso de skills do personagem próprio pela conexão simulada, sem cena.
-    // O personagem entra em (150, 200), a skill da lista vem do servidor. Teste primeiro: ignorados até T3.1.
+    // O personagem entra em (150, 200), a skill da lista vem do servidor.
     public class OwnSkillUseTests
     {
-        const string Pending = "pending T3.1";
         const uint Poring = MonsterA;
 
         SkillRig _r;
@@ -49,7 +48,7 @@ namespace Uninarok.World.Tests
 
         // ---- si mesmo (FR-2) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Self_SendsAtOnce_WithoutArming()
         {
             Assert.AreEqual(SkillUseResult.Sent, Use.Choose(Endure.Id));
@@ -58,7 +57,7 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(SkillUseState.Armed, Use.State, "o cursor não muda");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_ExplicitLevel_BelowLearned_IsSent_AboveIsRefused()
         {
             Assert.AreEqual(SkillUseResult.Sent, Use.Choose(Endure.Id, 4));
@@ -72,7 +71,7 @@ namespace Uninarok.World.Tests
 
         // ---- bloqueios: nada é enviado ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_NotLearned_Passive_AndUnknown_SendNothing()
         {
             Assert.AreEqual(SkillUseResult.NotLearned, Use.Choose(MagnumBreak.Id));
@@ -82,7 +81,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Idle, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Dead_SendsNothing()
         {
             _r.Dispose();
@@ -91,7 +90,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Sitting_SendsNothing()
         {
             _r.Rig.Client.Deliver(Act(_r.Own, 2));
@@ -100,7 +99,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_WhileCasting_SendsNothing()
         {
             _r.OwnCast(FireBolt, 1500);
@@ -108,7 +107,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_DuringTheAfterCastDelay_SendsNothing_UntilItEnds()
         {
             _r.Rig.Client.Deliver(PostDelay(_r.Own, 700));
@@ -119,7 +118,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_DuringASkillCooldown_SendsNothing_OnlyForThatSkill()
         {
             _r.Rig.Client.Deliver(Cooldown(Endure.Id, 1000));
@@ -133,7 +132,7 @@ namespace Uninarok.World.Tests
 
         // ---- unidade: Increase AGI (FR-2) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_IncreaseAgi_Choose_Arms_AndSendsNothing()
         {
             Assert.AreEqual(SkillUseResult.Armed, Use.Choose(IncreaseAgi.Id));
@@ -141,7 +140,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_IncreaseAgi_OnSelf_SendsOne()
         {
             Use.Choose(IncreaseAgi.Id);
@@ -151,7 +150,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Requested, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_IncreaseAgi_OnAnotherPlayer_SendsOne()
         {
             _r.Player(PlayerB, 152, 200);
@@ -161,7 +160,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(UseOnIdBytes(10, IncreaseAgi.Id, PlayerB), Sent[0].Bytes);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_IncreaseAgi_OnAMonster_NeedsShift()
         {
             _r.Monster(Poring, 152, 200);
@@ -174,7 +173,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(UseOnIdBytes(10, IncreaseAgi.Id, Poring), Sent[0].Bytes);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_OffensiveSkill_OnAPlayer_IsNotAllowed()
         {
             _r.Player(PlayerB, 151, 200);
@@ -186,7 +185,7 @@ namespace Uninarok.World.Tests
 
         // ---- chão ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_FireWall_Armed_ClickOnACell_SendsGroundRequest()
         {
             Assert.AreEqual(SkillUseResult.Armed, Use.Choose(FireWall.Id));
@@ -196,7 +195,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(UseOnPosBytes(5, FireWall.Id, 152, 203), Sent[0].Bytes);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_TrapSkill_OnACell_IsNotAllowed()
         {
             Assert.AreEqual(SkillUseResult.Armed, Use.Choose(LandMine.Id));
@@ -204,7 +203,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_UnitSkill_OnACell_IsNotAllowed_GroundSkill_OnAUnit_IsNotAllowed()
         {
             _r.Monster(Poring, 151, 200);
@@ -216,7 +215,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Cancel_DisarmsAndSendsNothing()
         {
             Use.Choose(FireWall.Id);
@@ -227,7 +226,7 @@ namespace Uninarok.World.Tests
 
         // ---- aproximação (S4) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Bash_OutOfRange_Walks_ThenRequestsAsSoonAsInRange()
         {
             _r.Monster(Poring, 156, 200);
@@ -247,7 +246,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Requested, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Approach_WalksAgain_AtMostEveryApproachRepeat()
         {
             _r.Monster(Poring, 156, 200);
@@ -260,7 +259,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, Walks, "o servidor não andou: pede de novo");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_InRange_RequestsWithoutWalking()
         {
             _r.Monster(Poring, 151, 200);
@@ -270,7 +269,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SkillPackets);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Approach_NoPath_IsRefused()
         {
             // o alvo está fora do mapa conhecido: nenhum caminho
@@ -282,7 +281,7 @@ namespace Uninarok.World.Tests
 
         // ---- watchdog (D4) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Reply_Cast_Use_EndTheWait()
         {
             Use.Choose(IncreaseAgi.Id);
@@ -297,7 +296,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Idle, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Reply_OfAnotherCasterOrSkill_DoesNotEndTheWait()
         {
             Use.Choose(IncreaseAgi.Id);
@@ -307,7 +306,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Requested, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Silence_AsksAgain_ThenGivesUp_WithOneInfoLine()
         {
             Use.Choose(IncreaseAgi.Id);
@@ -326,7 +325,7 @@ namespace Uninarok.World.Tests
 
         // ---- combate e andar (S14) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_SendCancelsCombat()
         {
             _r.Monster(Poring, 151, 200);
@@ -337,7 +336,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(CombatState.Idle, _r.Session.Combat.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_AttackCancelsArmed()
         {
             _r.Monster(Poring, 151, 200);
@@ -346,7 +345,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Idle, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_WalkCancelsArmed_AndApproaching()
         {
             Use.Choose(FireWall.Id);
@@ -361,7 +360,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillUseState.Idle, Use.State);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_WalkLocked_FollowsTheOwnCast()
         {
             Assert.IsFalse(Use.WalkLocked(_r.Now));
@@ -372,7 +371,7 @@ namespace Uninarok.World.Tests
 
         // ---- recusa (FR-9) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Refused_ShowsTheTableText_OnceInInfo_AndLeavesNothingArmedOrCasting()
         {
             _r.OwnCast(FireBolt, 1500);
@@ -384,7 +383,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _info.FindAll(l => l.Contains("Insufficient SP")).Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkillUse_Refused_WithACauseOutsideTheTable_SaysSkillFailed()
         {
             Use.Choose(IncreaseAgi.Id);

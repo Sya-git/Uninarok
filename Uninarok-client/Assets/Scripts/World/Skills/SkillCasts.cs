@@ -40,6 +40,15 @@ namespace Uninarok.World
             return c.Active && unchecked((int)(now - c.Ends)) < 0;
         }
 
+        /// <summary>A skill do cast próprio registrado (ativo ou já vencido); 0 sem cast próprio.</summary>
+        internal int OwnSkillId => _ownSlot >= 0 ? _casts[_ownSlot].SkillId : 0;
+
+        /// <summary>Termina o cast próprio, se houver (recusa, FR-9).</summary>
+        internal void EndOwn()
+        {
+            if (_ownSlot >= 0) End(_ownSlot);
+        }
+
         internal void Begin(int slot, in SkillCast c)
         {
             if ((uint)slot >= (uint)_casts.Length) return;

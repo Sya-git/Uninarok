@@ -66,6 +66,11 @@ namespace Uninarok.World
         readonly PacketHandler<SKILL_COOLDOWN> _onSkillCooldown;
         readonly PacketHandler<SKILL_UNIT_ENTRY> _onSkillUnitEntry;
         readonly PacketHandler<SKILL_UNIT_REMOVE> _onSkillUnitRemove;
+        readonly PacketHandler<SKILL_CAST> _onSkillCast;
+        readonly PacketHandler<SKILL_DAMAGE> _onSkillDamage;
+        readonly PacketHandler<SKILL_NO_DAMAGE> _onSkillNoDamage;
+        readonly PacketHandler<SKILL_GROUND> _onSkillGround;
+        readonly PacketHandler<SKILL_REFUSED> _onSkillRefused;
 
         public WorldSession(INetworkClient client, NetworkFlow flow, ServerClock clock, WorldSettings settings)
         {
@@ -107,8 +112,14 @@ namespace Uninarok.World
             _onSkillCooldown = OnSkillCooldown;
             _onSkillUnitEntry = OnSkillUnitEntry;
             _onSkillUnitRemove = OnSkillUnitRemove;
+            _onSkillCast = OnSkillCast;
+            _onSkillDamage = OnSkillDamage;
+            _onSkillNoDamage = OnSkillNoDamage;
+            _onSkillGround = OnSkillGround;
+            _onSkillRefused = OnSkillRefused;
             Own = new OwnCharacter(this, client, _flow);
             Combat = new OwnCombat(this, client, _flow);
+            SkillUse = new OwnSkillUse(this, client, _flow);
             Restart = new RestartPrompt(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
@@ -154,19 +165,19 @@ namespace Uninarok.World
         /// <summary>Os valores de skills da sessão; nulo até <see cref="UseSkills"/>.</summary>
         public SkillSettings SkillSettings { get; private set; }
 
-        // stub de T2.1, substituído em T3.1 (PLAN-0015 4.9).
-        /// <summary>O uso de skills do personagem próprio (SPEC-0015 FR-2).</summary>
-        public OwnSkillUse SkillUse => throw new NotImplementedException("stub de T2.1, substituído em T3.1");
+        /// <summary>O uso de skills do personagem próprio (SPEC-0015 FR-2, FR-7, FR-9); valores padrão até <see cref="UseSkills"/>.</summary>
+        public OwnSkillUse SkillUse { get; }
 
         /// <summary>
-        /// Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9). T2.2: o catálogo (pode ser nulo: só o modelo) e os
-        /// slots dos casts; T3.1 e T4.4 acrescentam o uso próprio, a linha do tempo e o som.
+        /// Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9): o catálogo (pode ser nulo: só o modelo), os slots dos
+        /// casts e os valores do uso próprio; T4.4 acrescenta a linha do tempo e o som.
         /// </summary>
         public void UseSkills(SkillSettings settings, Uninarok.SkillData.SkillDatabase db, Uninarok.Audio.ISoundCentre sounds, int slots = 2048)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             SkillSettings = settings;
             Skills.Use(db);
+            SkillUse.Use(settings, db);
             if (slots != Casts.Capacity)
             {
                 Casts = new SkillCasts(slots);
@@ -266,6 +277,7 @@ namespace Uninarok.World
         public void EndMap()
         {
             Combat.Cancel();
+            SkillUse.Cancel();
             Timeline?.Use(null);
             Casts.Clear();
             SkillUnits.Clear();
@@ -347,6 +359,11 @@ namespace Uninarok.World
             _subscriptions.Add(_onSkillCooldown);
             _subscriptions.Add(_onSkillUnitEntry);
             _subscriptions.Add(_onSkillUnitRemove);
+            _subscriptions.Add(_onSkillCast);
+            _subscriptions.Add(_onSkillDamage);
+            _subscriptions.Add(_onSkillNoDamage);
+            _subscriptions.Add(_onSkillGround);
+            _subscriptions.Add(_onSkillRefused);
             _subscriptions.Add(_onStand);
             _subscriptions.Add(_onNew);
             _subscriptions.Add(_onMoveEntry);
@@ -404,7 +421,11 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var reason = p.Type <= (byte)VanishReason.FeignedDeath ? (VanishReason)p.Type : VanishReason.OutOfSight;
-            if (p.UnitId == Model.OwnId && reason == VanishReason.Died) Combat.Cancel(); // SPEC-0011 FR-8
+            if (p.UnitId == Model.OwnId && reason == VanishReason.Died)
+            {
+                Combat.Cancel(); // SPEC-0011 FR-8
+                SkillUse.Cancel();
+            }
             Model.Vanish(p.UnitId, reason, _clock.Now);
         }
 
@@ -514,6 +535,34 @@ namespace Uninarok.World
         void OnSkillUnitRemove(in SKILL_UNIT_REMOVE p)
         {
             if (Model != null) SkillUnits.Remove(p.UnitId, out _);
+        }
+
+        // Respostas a pedidos de uso: terminam a espera do watchdog do uso próprio (D4). T4.4 acrescenta a linha do tempo.
+
+        void OnSkillCast(in SKILL_CAST p)
+        {
+            SkillUse.OnCast(p, _clock.Now);
+        }
+
+        void OnSkillDamage(in SKILL_DAMAGE p)
+        {
+            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+        }
+
+        void OnSkillNoDamage(in SKILL_NO_DAMAGE p)
+        {
+            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+        }
+
+        void OnSkillGround(in SKILL_GROUND p)
+        {
+            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+        }
+
+        // Só o próprio personagem recebe recusas (clif_skill_fail); vale também sem modelo.
+        void OnSkillRefused(in SKILL_REFUSED p)
+        {
+            SkillUse.OnRefused(p, _clock.Now);
         }
 
         // ---- wire to model ----

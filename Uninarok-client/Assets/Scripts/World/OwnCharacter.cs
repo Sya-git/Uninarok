@@ -68,6 +68,7 @@ namespace Uninarok.World
             var combat = _session.Combat;
             if (combat.State != CombatState.Idle && combat.AttackRequested) _client.Send(new STOP_ATTACK());
             combat.Cancel();
+            _session.SkillUse.Interrupt(); // SPEC-0015 FR-2: o andar do jogador cancela a skill armada ou em aproximação
             return _client.Send(new REQUEST_MOVE((ushort)x, (ushort)y)) ? WalkRequestResult.Sent : WalkRequestResult.NotInGame;
         }
 
@@ -86,6 +87,8 @@ namespace Uninarok.World
             ref readonly var own = ref model[slot];
             if (own.State == EntityState.Dead) return WalkRequestResult.Dead;
             if (own.State == EntityState.Sitting) return WalkRequestResult.Sitting;
+            // SPEC-0015 FR-7 (S14): durante o cast próprio sem Free Cast o servidor não anda; nada é enviado nem cancelado.
+            if (_session.SkillUse.WalkLocked(_session.Clock.Now)) return WalkRequestResult.Casting;
 
             // The server's path starts on its cell of the character, also in the middle of a walk.
             switch (model.Pathfinder.SearchWalk(own.CellX, own.CellY, x, y, ref _path, _session.Settings.WalkRules))

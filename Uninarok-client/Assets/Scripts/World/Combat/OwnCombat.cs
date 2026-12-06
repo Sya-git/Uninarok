@@ -153,6 +153,7 @@ namespace Uninarok.World
             if (model[own].State == EntityState.Dead) return AttackResult.Dead;
             if (model[own].State == EntityState.Sitting) return AttackResult.Sitting;
             if (!IsAttackable(model, id, out _)) return AttackResult.NotAttackable;
+            _session.SkillUse.Interrupt(); // SPEC-0015 FR-2: o ataque cancela a skill armada ou em aproximação
             _markId = 0;
             _singleDone = 0;
 
