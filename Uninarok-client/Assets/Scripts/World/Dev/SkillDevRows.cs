@@ -1,0 +1,24 @@
+using Uninarok.SkillData;
+
+namespace Uninarok.World.Dev
+{
+    /// <summary>Uma linha da janela dev de skills (SPEC-0015 FR-3, PLAN-0015 4.10).</summary>
+    public struct SkillDevRow
+    {
+        public int SkillId, Learned, Sp, Range;
+        public SkillTarget Target;
+        /// <summary>O servidor deixa subir a skill (<see cref="OwnSkill.Upgradable"/>, D19).</summary>
+        public bool CanLearn;
+    }
+
+    /// <summary>
+    /// stub de T6.1, substituído em T6.2. As linhas da janela dev: as skills do job e as da cadeia <c>Parent</c> (D18), com nível
+    /// 0 para as não aprendidas.
+    /// </summary>
+    public static class SkillDevRows
+    {
+        /// <summary>Preenche <paramref name="rows"/> (até o seu tamanho) e devolve quantas linhas pôs. Job desconhecido: 0.</summary>
+        public static int Build(SkillDatabase db, int job, OwnSkills own, SkillDevRow[] rows) =>
+            throw new System.NotImplementedException("stub de T6.1, substituído em T6.2");
+    }
+}
