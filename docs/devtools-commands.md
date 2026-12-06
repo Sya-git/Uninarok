@@ -72,6 +72,7 @@ Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla
 
 | Tecla | Leitura | Spec | Status |
 |---|---|---|---|
+| F7 | Skills: skills próprias com cooldowns, skill armada e estado do uso, cast próprio e bloqueio de andar, delay, unidades de skill à vista, últimas recusas e os últimos 20 eventos de skill como chegaram (cast, uso, golpe, chão, unidades, recusa), com os valores dos pacotes. | 0015 | implemented |
 | F8 | Som: sons em reprodução com distância, valores de curva, configurações da fonte, prioridade; contadores; preloads; cues carregadas; lista sob demanda; volumes do mixer; memória residente. | 0013 | implemented |
 | F9 | Mundo: toda entidade (id, tipo, célula, estado), estimativa do horário do servidor e round trip, caminho próprio e a célula do servidor do personagem próprio. | 0010 | implemented |
 | F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
