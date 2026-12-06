@@ -10,8 +10,6 @@ using static Uninarok.World.Tests.SkillTestKit;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-13 (PLAN-0015 4.4 "Ganchos", 6.1): os eventos da linha do tempo, em ordem, com os ids do servidor.
-    // Teste primeiro: pending T4.4.
-    [Ignore("pending T4.4")]
     public class SkillTimelineHooksTests
     {
         const uint Poring = MonsterA;

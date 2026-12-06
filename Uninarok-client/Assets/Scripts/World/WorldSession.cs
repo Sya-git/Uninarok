@@ -67,6 +67,8 @@ namespace Uninarok.World
         readonly PacketHandler<SKILL_UNIT_ENTRY> _onSkillUnitEntry;
         readonly PacketHandler<SKILL_UNIT_REMOVE> _onSkillUnitRemove;
         readonly PacketHandler<SKILL_CAST> _onSkillCast;
+        readonly PacketHandler<SKILL_CAST_CANCEL> _onSkillCastCancel;
+        readonly PacketHandler<UNIT_SNAP> _onSnap;
         readonly PacketHandler<SKILL_DAMAGE> _onSkillDamage;
         readonly PacketHandler<SKILL_NO_DAMAGE> _onSkillNoDamage;
         readonly PacketHandler<SKILL_GROUND> _onSkillGround;
@@ -113,6 +115,8 @@ namespace Uninarok.World
             _onSkillUnitEntry = OnSkillUnitEntry;
             _onSkillUnitRemove = OnSkillUnitRemove;
             _onSkillCast = OnSkillCast;
+            _onSkillCastCancel = OnSkillCastCancel;
+            _onSnap = OnSnap;
             _onSkillDamage = OnSkillDamage;
             _onSkillNoDamage = OnSkillNoDamage;
             _onSkillGround = OnSkillGround;
@@ -151,6 +155,7 @@ namespace Uninarok.World
             Restart.TimeoutMs = settings.RestartTimeoutMs;
             Timeline = new CombatTimeline(settings, slots);
             Timeline.Use(Model);
+            SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
         }
 
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
@@ -168,14 +173,29 @@ namespace Uninarok.World
         /// <summary>O uso de skills do personagem próprio (SPEC-0015 FR-2, FR-7, FR-9); valores padrão até <see cref="UseSkills"/>.</summary>
         public OwnSkillUse SkillUse { get; }
 
+        /// <summary>A linha do tempo das skills de todas as unidades à vista (SPEC-0015 FR-4 a FR-13); nula até <see cref="UseSkills"/>.</summary>
+        public SkillTimeline SkillTimeline { get; private set; }
+
+        /// <summary>O preload dos sons das skills do mapa (SPEC-0015 FR-12); nulo até <see cref="UseSkills"/> com um centro de som.</summary>
+        public SkillPreloads Preloads { get; private set; }
+
+        /// <summary>Os ganchos de skills, em ordem (SPEC-0015 FR-13): cast, uso, golpe, chão, unidades e recusa.</summary>
+        public event SkillEventHandler SkillEvent;
+
+        Uninarok.SkillData.SkillDatabase _skillDb;
+        Uninarok.Audio.ISoundCentre _skillSounds;
+
         /// <summary>
         /// Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9): o catálogo (pode ser nulo: só o modelo), os slots dos
-        /// casts e os valores do uso próprio; T4.4 acrescenta a linha do tempo e o som.
+        /// casts, os valores do uso próprio, a linha do tempo e o preload dos sons. Os efeitos e o palco vêm de
+        /// <see cref="UseSkillView"/>; sem eles a linha do tempo roda sem desenhar nada.
         /// </summary>
         public void UseSkills(SkillSettings settings, Uninarok.SkillData.SkillDatabase db, Uninarok.Audio.ISoundCentre sounds, int slots = 2048)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             SkillSettings = settings;
+            _skillDb = db;
+            _skillSounds = sounds;
             Skills.Use(db);
             SkillUse.Use(settings, db);
             if (slots != Casts.Capacity)
@@ -183,7 +203,25 @@ namespace Uninarok.World
                 Casts = new SkillCasts(slots);
                 Casts.OwnId = Model?.OwnId ?? 0;
             }
+            if (SkillTimeline != null) SkillTimeline.Event -= ForwardSkillEvent;
+            SkillTimeline = new SkillTimeline(settings, slots);
+            SkillTimeline.UseData(db, Timeline?.Jobs);
+            SkillTimeline.Moments.Use(db, null, null, sounds, settings.EffectsCategory);
+            SkillTimeline.Use(Model, SkillUnits, Casts, Timeline);
+            SkillTimeline.Event += ForwardSkillEvent;
+            Preloads = sounds != null ? new SkillPreloads(sounds) : null;
+            Preloads?.UseData(db);
+            if (Model != null) Preloads?.OnMapBegun(Skills);
         }
+
+        /// <summary>Liga o jogador de efeitos e o palco da vista (T5.1); sem eles os momentos não desenham nem tocam.</summary>
+        public void UseSkillView(ISkillEffects effects, ISkillStage stage)
+        {
+            if (SkillSettings == null) throw new InvalidOperationException("UseSkills first");
+            SkillTimeline.Moments.Use(_skillDb, effects, stage, _skillSounds, SkillSettings.EffectsCategory);
+        }
+
+        void ForwardSkillEvent(in SkillEvent e) => SkillEvent?.Invoke(e);
 
         public ServerClock Clock => _clock;
         public WorldSettings Settings => _settings;
@@ -217,7 +255,9 @@ namespace Uninarok.World
             EndMap();
             Model = new WorldModel(grid, _settings);
             Timeline?.Use(Model);
+            SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
             AddOwn();
+            Preloads?.OnMapBegun(Skills);
         }
 
         // FR-1: the selected character on the cell and facing the server gave. The character server's data are from before the first
@@ -281,6 +321,9 @@ namespace Uninarok.World
             Timeline?.Use(null);
             Casts.Clear();
             SkillUnits.Clear();
+            SkillTimeline?.Clear();
+            SkillTimeline?.Use(null, SkillUnits, Casts, Timeline);
+            Preloads?.OnMapEnded();
             var model = Model;
             if (model == null) return;
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -360,6 +403,8 @@ namespace Uninarok.World
             _subscriptions.Add(_onSkillUnitEntry);
             _subscriptions.Add(_onSkillUnitRemove);
             _subscriptions.Add(_onSkillCast);
+            _subscriptions.Add(_onSkillCastCancel);
+            _subscriptions.Add(_onSnap);
             _subscriptions.Add(_onSkillDamage);
             _subscriptions.Add(_onSkillNoDamage);
             _subscriptions.Add(_onSkillGround);
@@ -415,12 +460,23 @@ namespace Uninarok.World
 
         void OnStop(in UNIT_STOP_MOVE p) => Model?.Stop(p.UnitId, p.X, p.Y);
 
-        void OnSlide(in UNIT_SLIDE p) => Model?.Slide(p.UnitId, p.X, p.Y);
+        // Um pulo de quem acabou de usar uma skill de pulo rápido é um deslize; o resto (knock-back) é um pulo (SPEC-0015 FR-8, S13).
+        void OnSlide(in UNIT_SLIDE p) => Jump(p.UnitId, p.X, p.Y);
+
+        void OnSnap(in UNIT_SNAP p) => Jump(p.UnitId, p.X, p.Y);
+
+        void Jump(uint id, int x, int y)
+        {
+            if (Model == null) return;
+            if (SkillTimeline != null && SkillTimeline.OnPositionJump(id, x, y, _clock.Now)) return;
+            Model.Slide(id, x, y);
+        }
 
         void OnVanish(in UNIT_VANISH p)
         {
             if (Model == null) return;
             var reason = p.Type <= (byte)VanishReason.FeignedDeath ? (VanishReason)p.Type : VanishReason.OutOfSight;
+            SkillTimeline?.EndCastById(p.UnitId, _clock.Now, cancelled: true); // FR-6: sumir ou morrer acaba o cast
             if (p.UnitId == Model.OwnId && reason == VanishReason.Died)
             {
                 Combat.Cancel(); // SPEC-0011 FR-8
@@ -508,15 +564,35 @@ namespace Uninarok.World
         // ---- skills (SPEC-0015, PLAN-0015 4.2) ----
         // A lista é da sessão, não do mapa: chega antes de BeginMap e vale sem modelo. As unidades de chão são do mapa.
 
-        void OnSkillList(in SKILL_LIST p) => Skills.Replace(p);
+        void OnSkillList(in SKILL_LIST p)
+        {
+            Skills.Replace(p);
+            Preloads?.OnSkillsChanged(Skills);
+        }
 
-        void OnSkillAdd(in SKILL_ADD p) => Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+        void OnSkillAdd(in SKILL_ADD p)
+        {
+            Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+            Preloads?.OnSkillsChanged(Skills);
+        }
 
-        void OnSkillUpdate(in SKILL_UPDATE p) => Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+        void OnSkillUpdate(in SKILL_UPDATE p)
+        {
+            Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+            Preloads?.OnSkillsChanged(Skills);
+        }
 
-        void OnSkillLevelUp(in SKILL_LEVEL_UP p) => Skills.SetLevel(p);
+        void OnSkillLevelUp(in SKILL_LEVEL_UP p)
+        {
+            Skills.SetLevel(p);
+            Preloads?.OnSkillsChanged(Skills);
+        }
 
-        void OnSkillRemove(in SKILL_REMOVE p) => Skills.Remove(p.Id);
+        void OnSkillRemove(in SKILL_REMOVE p)
+        {
+            Skills.Remove(p.Id);
+            Preloads?.OnSkillsChanged(Skills);
+        }
 
         // D10: do ícone de estado só o delay pós-cast (46) do próprio personagem; Left zero (ou fim) o limpa.
         void OnStatusChange(in STATUS_CHANGE p)
@@ -529,40 +605,56 @@ namespace Uninarok.World
 
         void OnSkillUnitEntry(in SKILL_UNIT_ENTRY p)
         {
-            if (Model != null) SkillUnits.Upsert(p);
+            if (Model == null) return;
+            int i = SkillUnits.Upsert(p);
+            SkillTimeline?.OnUnit(i, true, SkillUnits[i], _clock.Now);
         }
 
         void OnSkillUnitRemove(in SKILL_UNIT_REMOVE p)
         {
-            if (Model != null) SkillUnits.Remove(p.UnitId, out _);
+            if (Model != null && SkillUnits.Remove(p.UnitId, out var removed)) SkillTimeline?.OnUnit(-1, false, removed, _clock.Now);
         }
 
-        // Respostas a pedidos de uso: terminam a espera do watchdog do uso próprio (D4). T4.4 acrescenta a linha do tempo.
+        // Respostas a pedidos de uso: terminam a espera do watchdog do uso próprio (D4) e vão para a linha do tempo.
 
         void OnSkillCast(in SKILL_CAST p)
         {
-            SkillUse.OnCast(p, _clock.Now);
+            uint now = _clock.Now;
+            SkillUse.OnCast(p, now);
+            if (SkillTimeline == null) return;
+            Preloads?.OnCastStart(p.SkillId);
+            SkillTimeline.OnCast(p, now);
         }
+
+        void OnSkillCastCancel(in SKILL_CAST_CANCEL p) => SkillTimeline?.OnCancel(p.UnitId, _clock.Now);
 
         void OnSkillDamage(in SKILL_DAMAGE p)
         {
-            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+            uint now = _clock.Now;
+            SkillUse.OnUse(p.SourceId, p.SkillId, now);
+            SkillTimeline?.OnDamage(p, now);
         }
 
         void OnSkillNoDamage(in SKILL_NO_DAMAGE p)
         {
-            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+            uint now = _clock.Now;
+            SkillUse.OnUse(p.SourceId, p.SkillId, now);
+            SkillTimeline?.OnNoDamage(p, now);
         }
 
         void OnSkillGround(in SKILL_GROUND p)
         {
-            SkillUse.OnUse(p.SourceId, p.SkillId, _clock.Now);
+            uint now = _clock.Now;
+            SkillUse.OnUse(p.SourceId, p.SkillId, now);
+            SkillTimeline?.OnGround(p, now);
         }
 
         // Só o próprio personagem recebe recusas (clif_skill_fail); vale também sem modelo.
         void OnSkillRefused(in SKILL_REFUSED p)
         {
-            SkillUse.OnRefused(p, _clock.Now);
+            uint now = _clock.Now;
+            SkillUse.OnRefused(p, now);
+            SkillTimeline?.OnRefused(p, now);
         }
 
         // ---- wire to model ----

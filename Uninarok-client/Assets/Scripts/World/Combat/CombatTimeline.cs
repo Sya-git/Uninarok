@@ -356,6 +356,9 @@ namespace Uninarok.World
         /// <summary>The server time of the last <see cref="Advance"/>.</summary>
         public uint Now { get; private set; }
 
+        /// <summary>The gap between the parts of a multi-hit with no second hand (SPEC-0015: the skill's hits are as far apart).</summary>
+        internal int MultiHitGapMs => Math.Max(0, _settings.MultiHitNoLeftMs);
+
         public void Advance(uint now)
         {
             Now = now;

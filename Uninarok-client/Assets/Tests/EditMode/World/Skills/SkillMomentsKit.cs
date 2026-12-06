@@ -102,6 +102,7 @@ namespace Uninarok.World.Tests
         readonly int[] _aura = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
         int _perBlow = -1, _lockOn = -1, _marker = -1;
         int[] _exceptSkills = new int[0];
+        readonly List<SkillMessage> _messages = new List<SkillMessage>();
         readonly List<SkillMotionRow> _motions = new List<SkillMotionRow>();
         readonly SkillMotion[] _defaults = new SkillMotion[3];
         readonly List<SkillConstant> _constants = new List<SkillConstant> { new SkillConstant { Key = SkillConstantKey.BeforeHitLeadMs, Number = 200 } };
@@ -137,6 +138,13 @@ namespace Uninarok.World.Tests
 
         public EffectDbBuilder Ground(int unitType, int effectId) { _ground.Add(new GroundUnitEffect { UnitType = unitType, EffectId = effectId }); return this; }
         public EffectDbBuilder PerBlow(int effectId, params int[] exceptSkills) { _perBlow = effectId; _exceptSkills = exceptSkills; return this; }
+        /// <summary>A mensagem de recusa da causa (SPEC-0014), só em inglês.</summary>
+        public EffectDbBuilder Refusal(int cause, string text)
+        {
+            _messages.Add(new SkillMessage { Cause = cause, CauseName = "CAUSE_" + cause, Texts = new[] { text, "", "", "" } });
+            return this;
+        }
+
         public EffectDbBuilder Aura(int element, int effectId) { _aura[element] = effectId; return this; }
         public EffectDbBuilder LockOn(int effectId) { _lockOn = effectId; return this; }
         public EffectDbBuilder CellMarker(int effectId) { _marker = effectId; return this; }
@@ -190,7 +198,7 @@ namespace Uninarok.World.Tests
                     s.CastAuraByElement = _aura; s.LockOnEffect = _lockOn; s.CellMarkerEffect = _marker;
                     s.PerBlow = new PerBlowRule { DefaultEffect = _perBlow, ExceptSkills = _exceptSkills, ExceptEffects = new int[_exceptSkills.Length], DamageTypes = new byte[0] };
                 }),
-                Make<SkillMessageAsset>(g => g.Messages = new SkillMessage[0]),
+                Make<SkillMessageAsset>(g => g.Messages = _messages.ToArray()),
                 Make<SkillConstantsAsset>(k => k.Constants = _constants.ToArray()));
         }
     }

@@ -1,0 +1,452 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using Uninarok.Audio.Testing;
+using Uninarok.Networking.Packets.In.Map;
+using Uninarok.SkillData;
+using static Uninarok.World.Tests.EffectDbBuilder;
+using static Uninarok.World.Tests.SkillTestKit;
+using static Uninarok.World.Tests.WorldSessionTests;
+
+namespace Uninarok.World.Tests
+{
+    // SPEC-0015 FR-6, FR-8 a FR-11, FR-13 (PLAN-0015 4.4 "Uso", "Fast move", 6.1): o lado de uso do SkillTimeline, com efeitos, palco
+    // e som falsos. O golpe sai pelo CombatTimeline da sessão (D5): os números e o hurt se veem nele. A cura é de T7.2 (R3).
+
+    public class SkillTimelineBlowTests : SkillTimelineCastBase
+    {
+        static readonly SkillSpec DoubleStrafe = new SkillSpec(46, "AC_DOUBLE", 0x01, 5, range: 9);
+
+        // O relógio, o modelo, a linha do tempo de skills e a de combate, em quadros de 16 ms.
+        static void Run(SkillTimelineRig t, int ms)
+        {
+            for (int i = 0; i < ms; i += FrameMs)
+            {
+                t.Run(FrameMs);
+                t.World.Session.Timeline.Advance(t.Now);
+            }
+        }
+
+        static List<DamageNumber> Numbers(SkillTimelineRig t)
+        {
+            var list = new List<DamageNumber>();
+            foreach (var n in t.World.Session.Timeline.Numbers) list.Add(n);
+            return list;
+        }
+
+        // ---- um golpe de skill é um golpe da SPEC-0011 (FR-8) ----
+
+        [Test]
+        public void SkillTimeline_Blow_Bash_NumberAndHurtAtTheHitMoment_CasterShowsTheSkillMotion()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, damage: 220, attackMt: 400), t.Now);
+
+            Assert.AreEqual(MotionKind.SkillUse, CombatMotion(t.Own).Kind, "o movimento de uso do lançador começa no golpe");
+            Run(t, 300);
+            Assert.AreEqual(0, Numbers(t).Count, "o número espera o momento do acerto (attackMT)");
+            Run(t, 200);
+            var numbers = Numbers(t);
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((Poring, 220, NumberKind.Normal), (numbers[0].TargetId, numbers[0].Value, numbers[0].Kind));
+            Assert.AreEqual(MotionKind.Hurt, CombatMotion(Poring).Kind, "o alvo se machuca com o acerto");
+            CollectionAssert.AreEqual(new[] { SkillEventKind.Used, SkillEventKind.Hit }, t.Kinds());
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_DoubleStrafe_TwoNumbersAndTheTotal()
+        {
+            var t = Start(Builder().Extra(DoubleStrafe), DoubleStrafe);
+            // Hercules manda a skill de dois golpes como multi-hit (8): 2 números e o total na soma.
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(DoubleStrafe, t.Own, Poring, t.Now, count: 2, damage: 300, action: 8), t.Now);
+            Run(t, 1000);
+
+            var numbers = Numbers(t);
+            var parts = numbers.FindAll(n => n.Kind == NumberKind.Normal);
+            var totals = numbers.FindAll(n => n.Kind == NumberKind.Total);
+            Assert.AreEqual(2, parts.Count, "um número por golpe");
+            Assert.AreEqual(300, parts[0].Value + parts[1].Value);
+            Assert.IsNotEmpty(totals, "o total do multi-hit");
+            Assert.AreEqual(300, totals[totals.Count - 1].Value);
+            var hits = t.Events.FindAll(e => e.Kind == SkillEventKind.Hit);
+            Assert.AreEqual(2, hits.Count);
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count);
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_MagnumBreak_OneNumberPerMonster_OneUsed()
+        {
+            var t = Start(Builder(), MagnumBreak);
+            uint tick = t.Now;
+            for (uint i = 1; i <= 3; i++)
+            {
+                t.Monster(Poring + i, 150 + (int)i, 201);
+                t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + i, tick, damage: 100 * (int)i), t.Now);
+            }
+            Run(t, 600);
+
+            var numbers = Numbers(t);
+            Assert.AreEqual(3, numbers.Count, "um número por monstro");
+            for (uint i = 1; i <= 3; i++)
+                Assert.IsTrue(numbers.Exists(n => n.TargetId == Poring + i && n.Value == 100 * (int)i), $"monstro {i}");
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count, "um Used por lançador e startTime");
+            Assert.AreEqual(3, t.Events.FindAll(e => e.Kind == SkillEventKind.Hit).Count, "um Hit por alvo");
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_UsedAgain_WhenTheStartTimeChanges()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            t.Run(1000);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(2, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count, "o mesmo startTime é um uso; outro é outro uso");
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_Miss_ShowsMissOverTheCaster_NoHurt()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, damage: 0), t.Now);
+            Run(t, 500);
+            var numbers = Numbers(t);
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((t.Own, NumberKind.Miss), (numbers[0].TargetId, numbers[0].Kind), "o miss aparece sobre quem errou (SPEC-0011 D31)");
+            Assert.AreNotEqual(MotionKind.Hurt, CombatMotion(Poring).Kind);
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_Endure_ShowsTheNumber_TargetDoesNotFlinch()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, damage: 150, action: 4), t.Now);
+            Run(t, 500);
+            var numbers = Numbers(t);
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual(150, numbers[0].Value);
+            Assert.AreNotEqual(MotionKind.Hurt, CombatMotion(Poring).Kind, "o endure não recua");
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_IncreaseAgi_NoDamage_OnlyMotionAndEffects()
+        {
+            var b = Builder()
+                .Effect(1, Part("caster.str")).Effect(2, Part("success.str"))
+                .Skill(IncreaseAgi.Id, R(SkillEffectRole.Caster, 1), R(SkillEffectRole.Success, 2));
+            var t = Start(b, IncreaseAgi);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, t.Own, Poring), t.Now);
+            Assert.AreEqual(MotionKind.SkillUse, CombatMotion(t.Own).Kind);
+            Run(t, 600);
+
+            Assert.AreEqual(0, Numbers(t).Count, "nenhum número: nem dano nem cura (R3)");
+            Assert.AreEqual(1, t.Fx.Of("caster.str").Count);
+            var success = t.Fx.Of("success.str");
+            Assert.AreEqual(1, success.Count, "o servidor confirmou o uso sem dano");
+            Assert.AreEqual(Poring, success[0].Place.UnitId, "o sucesso fica sobre quem recebeu");
+            CollectionAssert.AreEqual(new[] { SkillEventKind.Used }, t.Kinds());
+        }
+
+        [Test]
+        public void SkillTimeline_Blow_NoDamage_ResultNotOne_PlaysNothing()
+        {
+            var b = Builder().Effect(2, Part("success.str")).Skill(IncreaseAgi.Id, R(SkillEffectRole.Success, 2));
+            var t = Start(b, IncreaseAgi);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, t.Own, Poring, result: 0), t.Now);
+            Run(t, 300);
+            Assert.AreEqual(0, t.Fx.Started.Count);
+            Assert.AreEqual(0, t.Events.Count);
+        }
+
+        // ---- o uso acaba o cast (FR-6) ----
+
+        [Test]
+        public void SkillTimeline_UseEndsCast_CastEndBeforeUsed()
+        {
+            var b = Builder()
+                .Effect(1, Part("casting.str", loop: true)).Effect(2, Part("release.str"))
+                .Skill(FireBolt.Id, R(SkillEffectRole.Casting, 1), R(SkillEffectRole.Release, 2));
+            var t = Start(b, FireBolt);
+            t.Cast(FireBolt, Poring, 2000);
+            t.Run(100);
+            Assert.IsTrue(CastOf(t.Own).Active);
+
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(FireBolt, t.Own, Poring, t.Now), t.Now);
+            t.Run(32);
+
+            Assert.IsFalse(CastOf(t.Own).Active, "o cast acabou com o uso, sem esperar o tempo");
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastEnd, SkillEventKind.Used }, t.Kinds().GetRange(0, 3));
+            Assert.LessOrEqual(t.Events[1].At, t.Events[2].At);
+            Assert.AreEqual(1, t.Fx.Stopped.Count, "o casting parou");
+            Assert.AreEqual(1, t.Fx.Of("release.str").Count, "e o fim normal toca o release");
+
+            t.Run(2500);
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.CastEnd).Count, "o tempo do cast não acaba de novo");
+        }
+
+        [Test]
+        public void SkillTimeline_UseEndsCast_AlsoOnGroundAndNoDamageUses()
+        {
+            var t = Start(Builder(), FireWall, IncreaseAgi);
+            t.Cast(FireWall, 0, 2000, x: 155, y: 205);
+            t.Run(50);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(FireWall, t.Own, 155, 205, t.Now), t.Now);
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastEnd, SkillEventKind.GroundUsed }, t.Kinds());
+
+            t.Events.Clear();
+            t.Cast(IncreaseAgi, t.Own, 2000);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, t.Own, t.Own), t.Now);
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastEnd, SkillEventKind.Used }, t.Kinds());
+        }
+
+        // ---- recusa do personagem próprio (FR-9) ----
+
+        [Test]
+        public void SkillTimeline_Refused_ShowsTheTableTextOverTheCharacter_AndCancelsTheCast()
+        {
+            var t = Start(Builder().Refusal(1, "Insufficient SP"), FireBolt);
+            t.Cast(FireBolt, Poring, 2000);
+            t.Run(50);
+            t.Timeline.OnRefused(Refused(FireBolt.Id, 1), t.Now);
+
+            var labels = t.Timeline.Labels; // o nome da skill do cast e o texto da recusa
+            Assert.AreEqual(2, labels.Length);
+            Assert.AreEqual((t.Own, "Insufficient SP"), (labels[1].UnitId, labels[1].Text));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastCancel, SkillEventKind.Refused }, t.Kinds());
+            Assert.IsFalse(CastOf(t.Own).Active);
+        }
+
+        [Test]
+        public void SkillTimeline_Refused_UnknownCause_ShowsTheGenericText()
+        {
+            var t = Start(Builder(), FireBolt);
+            t.Timeline.OnRefused(Refused(FireBolt.Id, 99), t.Now);
+            Assert.AreEqual("skill failed (cause 99)", t.Timeline.Labels[0].Text);
+        }
+
+        // ---- fast move (S13, FR-8) ----
+
+        static EffectDbBuilder FastMoveDb() =>
+            Builder().Motion(BodyRelocation.Id, CasterKind.Player, Row(SkillAction.Skill, SkillAction.Idle, fast: true));
+
+        [Test]
+        public void SkillTimeline_FastMove_TheNextJumpOfTheCaster_GlidesToTheServerCell()
+        {
+            var t = Start(FastMoveDb(), BodyRelocation);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(BodyRelocation, t.Own, 155, 200, t.Now), t.Now);
+
+            Assert.IsTrue(t.Timeline.OnPositionJump(t.Own, 155, 200, t.Now), "o deslize é do pulo rápido");
+            var e = t.World.Rig.Get(t.Own);
+            Assert.AreEqual(155, e.CellX, "a célula do servidor é a nova de uma vez");
+            Assert.IsTrue(e.Gliding);
+            Assert.Less(e.PosX, 155f, "o desenho ainda está a caminho");
+            t.Run(1200);
+            e = t.World.Rig.Get(t.Own);
+            Assert.IsFalse(e.Gliding, "chegou");
+            Assert.AreEqual(155f, e.PosX, 0.001f);
+            Assert.IsFalse(t.Timeline.OnPositionJump(t.Own, 150, 200, t.Now), "um só pulo por uso: o seguinte é um salto");
+        }
+
+        [Test]
+        public void SkillTimeline_FastMove_KnockBackAndOtherUnits_AreJumps()
+        {
+            var t = Start(FastMoveDb(), BodyRelocation);
+            Assert.IsFalse(t.Timeline.OnPositionJump(t.Own, 155, 200, t.Now), "sem uso de pulo rápido: salto");
+            t.Timeline.OnGround(SkillTimelineRig.Ground(BodyRelocation, t.Own, 155, 200, t.Now), t.Now);
+            Assert.IsFalse(t.Timeline.OnPositionJump(Poring, 160, 200, t.Now), "outra unidade: salto");
+        }
+
+        [Test]
+        public void SkillTimeline_FastMove_AfterTheWindow_IsAJump()
+        {
+            var t = Start(FastMoveDb(), BodyRelocation);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(BodyRelocation, t.Own, 155, 200, t.Now), t.Now);
+            t.Run(t.World.Settings.FastMoveWindowMs + 100);
+            Assert.IsFalse(t.Timeline.OnPositionJump(t.Own, 155, 200, t.Now), "fora da janela o pulo é de outra origem");
+        }
+
+        [Test]
+        public void SkillTimeline_FastMove_NotAFastMoveSkill_NeverArms()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            Assert.IsFalse(t.Timeline.OnPositionJump(t.Own, 155, 200, t.Now));
+        }
+
+        // ---- unidades de chão: marcador sem efeito, escondida e atualizada (FR-11) ----
+
+        [Test]
+        public void SkillTimeline_Unit_UpdatedInPlace_AnnouncesOnce_AndHidingEndsIt()
+        {
+            const int Type = 0x7F;
+            var b = Builder().Effect(1, Part("wall.str", loop: true)).Ground(Type, 1);
+            var t = Start(b, FireWall);
+            t.World.Rig.Client.Deliver(UnitEntry(5000, t.Own, 155, 205, Type));
+            Assert.IsTrue(t.World.Session.SkillUnits.TryGet(5000, out int i));
+            t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
+            t.Run(50);
+            t.World.Rig.Client.Deliver(UnitEntry(5000, t.Own, 155, 205, Type));
+            t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
+            t.Run(50);
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.UnitAppeared).Count, "a atualização no lugar não anuncia de novo");
+
+            t.World.Rig.Client.Deliver(UnitEntry(5000, t.Own, 155, 205, Type, visible: false));
+            t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
+            t.Run(50);
+            Assert.AreEqual(t.Fx.Started.Count, t.Fx.Stopped.Count, "escondida: o efeito acabou");
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.UnitRemoved).Count);
+        }
+    }
+
+    // O fio da sessão (PLAN-0015 4.9): os pacotes chegam pelo cliente de rede falso e vão à linha do tempo da sessão.
+    public class SkillTimelineSessionTests
+    {
+        const uint Poring = MonsterA;
+
+        SkillRig _w;
+        readonly List<SkillEvent> _events = new List<SkillEvent>();
+
+        [SetUp]
+        public void SetUp() => _events.Clear();
+
+        [TearDown]
+        public void TearDown() => _w?.Dispose();
+
+        SkillRig Start(SkillDatabase db = null)
+        {
+            _w = new SkillRig(null, FireBolt, SkillTimelineCastBase.BodyRelocation);
+            if (db != null) _w.Session.UseSkills(_w.Settings, db, new FakeSoundCentre());
+            _w.Session.SkillEvent += (in SkillEvent e) => _events.Add(e);
+            _w.Monster(Poring, 152, 200);
+            return _w;
+        }
+
+        List<SkillEventKind> Kinds() => _events.ConvertAll(e => e.Kind);
+
+        void Run(int ms)
+        {
+            for (int t = 0; t < ms; t += 16)
+            {
+                _w.Rig.Local.AdvanceMs(16);
+                _w.Rig.Model.Advance(_w.Now);
+                _w.Session.SkillTimeline.Advance(_w.Now);
+            }
+        }
+
+        [Test]
+        public void WorldSession_SkillCast_StartsTheCast_AndTheModelHoldsIt()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Cast(w.Own, Poring, FireBolt.Id, 700, element: 3));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart }, Kinds());
+            Assert.AreEqual(FireBolt.Id, _events[0].SkillId);
+            Assert.IsTrue(w.Rig.Model.TryGetSlot(w.Own, out int slot));
+            Assert.IsTrue(w.Session.Casts.Of(slot).Active);
+            Assert.IsNotNull(w.Session.Preloads, "o preload do mapa nasce com o centro de som");
+        }
+
+        [Test]
+        public void WorldSession_SkillCastCancel_EndsTheCast()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Cast(w.Own, Poring, FireBolt.Id, 2000));
+            w.Rig.Client.Deliver(new SKILL_CAST_CANCEL(Hex(Le(w.Own))));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastCancel }, Kinds());
+            Assert.IsTrue(w.Rig.Model.TryGetSlot(w.Own, out int slot));
+            Assert.IsFalse(w.Session.Casts.Of(slot).Active);
+        }
+
+        [Test]
+        public void WorldSession_SkillDamage_EndsTheCast_AnnouncesUsed_AndTheHitLater()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Cast(w.Own, Poring, FireBolt.Id, 2000));
+            w.Rig.Client.Deliver(SkillTimelineRig.Damage(FireBolt, w.Own, Poring, w.Now));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastEnd, SkillEventKind.Used }, Kinds());
+            Run(600);
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastEnd, SkillEventKind.Used, SkillEventKind.Hit }, Kinds());
+        }
+
+        [Test]
+        public void WorldSession_UnitVanish_EndsTheCastOfThatUnit()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Cast(Poring, w.Own, FireBolt.Id, 2000));
+            w.Rig.Client.Deliver(VanishPacket(Poring, 0));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastCancel }, Kinds());
+            Assert.AreEqual(Poring, _events[1].CasterId);
+        }
+
+        [Test]
+        public void WorldSession_SkillRefused_AnnouncesAndLabelsTheOwnCharacter()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Refused(FireBolt.Id, 1));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.Refused }, Kinds());
+            Assert.AreEqual(1, w.Session.SkillTimeline.Labels.Length);
+        }
+
+        [Test]
+        public void WorldSession_SkillUnitEntryAndRemove_AnnounceTheUnit()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(UnitEntry(5000, w.Own, 155, 205, 0x7F));
+            w.Rig.Client.Deliver(new SKILL_UNIT_REMOVE(Hex(Le(5000u))));
+            CollectionAssert.AreEqual(new[] { SkillEventKind.UnitAppeared, SkillEventKind.UnitRemoved }, Kinds());
+            Assert.AreEqual(0, w.Session.SkillUnits.Count);
+        }
+
+        [Test]
+        public void WorldSession_EndMap_ForgetsTheCastsUnitsAndLabels_AndLaterPacketsAreIgnored()
+        {
+            var w = Start();
+            w.Rig.Client.Deliver(Cast(w.Own, Poring, FireBolt.Id, 2000));
+            w.Rig.Client.Deliver(UnitEntry(5000, w.Own, 155, 205, 0x7F));
+            w.Rig.Client.Deliver(Refused(FireBolt.Id, 1));
+            _events.Clear();
+
+            w.Session.EndMap();
+
+            Assert.AreEqual(0, w.Session.SkillUnits.Count);
+            Assert.AreEqual(0, w.Session.SkillTimeline.Labels.Length);
+            Assert.AreEqual(0, _events.Count, "trocar de mapa não anuncia nada");
+            w.Rig.Client.Deliver(Cast(w.Own, Poring, FireBolt.Id, 700));
+            Assert.AreEqual(0, _events.Count, "sem mundo, nada é lançado");
+        }
+
+        [Test]
+        public void WorldSession_UnitSnap_AfterAFastMoveUse_GlidesButAKnockBackJumps()
+        {
+            var db = new EffectDbBuilder().Extra(SkillTimelineCastBase.BodyRelocation)
+                .Motion(SkillTimelineCastBase.BodyRelocation.Id, CasterKind.Player, SkillTimelineCastBase.Row(SkillAction.Skill, SkillAction.Idle, fast: true))
+                .Build();
+            var w = Start(db);
+
+            // sem uso: um pulo (knock-back)
+            w.Rig.Client.Deliver(new UNIT_SNAP(Hex(Le(Poring) + Le16(160) + Le16(200))));
+            var jumped = w.Rig.Get(Poring);
+            Assert.AreEqual(160, jumped.CellX);
+            Assert.IsFalse(jumped.Gliding);
+
+            // com o uso: um deslize
+            w.Rig.Client.Deliver(SkillTimelineRig.Ground(SkillTimelineCastBase.BodyRelocation, w.Own, 155, 200, w.Now));
+            w.Rig.Client.Deliver(new UNIT_SNAP(Hex(Le(w.Own) + Le16(155) + Le16(200))));
+            var glided = w.Rig.Get(w.Own);
+            Assert.AreEqual(155, glided.CellX);
+            Assert.IsTrue(glided.Gliding);
+            Assert.Less(glided.PosX, 155f);
+        }
+
+        [Test]
+        public void WorldSession_UnitSlide_AfterAFastMoveUse_Glides()
+        {
+            var db = new EffectDbBuilder().Extra(SkillTimelineCastBase.BodyRelocation)
+                .Motion(SkillTimelineCastBase.BodyRelocation.Id, CasterKind.Player, SkillTimelineCastBase.Row(SkillAction.Skill, SkillAction.Idle, fast: true))
+                .Build();
+            var w = Start(db);
+            w.Rig.Client.Deliver(SkillTimelineRig.Ground(SkillTimelineCastBase.BodyRelocation, w.Own, 155, 200, w.Now));
+            w.Rig.Client.Deliver(new UNIT_SLIDE(Hex(Le(w.Own) + Le16(155) + Le16(200))));
+            Assert.IsTrue(w.Rig.Get(w.Own).Gliding, "Shadow Jump e companhia chegam por 0x01FF");
+        }
+    }
+}

@@ -20,15 +20,32 @@ namespace Uninarok.World
     }
 
     /// <summary>
-    /// A linha do tempo das skills de todas as unidades à vista (SPEC-0015 FR-4 a FR-6, FR-13; PLAN-0015 4.4, 4.5). Esta parte: o
-    /// cast e o movimento (virar, pose, barra, aura, lock-on, rótulo, fim e cancelamento, ganchos); o uso é de T4.4. Vetores fixos,
-    /// nada se aloca por quadro (FR-15). Thread principal.
+    /// A linha do tempo das skills de todas as unidades à vista (SPEC-0015 FR-4 a FR-6, FR-13; PLAN-0015 4.4, 4.5). O cast e o
+    /// movimento (virar, pose, barra, aura, lock-on, rótulo, fim e cancelamento) e o uso (golpe, sem dano, chão, unidades, pulo
+    /// rápido, recusa), com os ganchos (FR-13). Vetores fixos, nada se aloca por quadro (FR-15). Thread principal.
     /// </summary>
     public sealed class SkillTimeline
     {
         const string AutoCounterIdName = "KN_AUTOCOUNTER";
         // Valores de engenharia usados só quando o catálogo de constantes não os dá (a SPEC-0014 os tem como Lead/placeholder).
         const int FallbackAutoCounterMs = 1000, FallbackUseHoldMinMs = 400, FallbackNameMs = 3000;
+
+        // Quantos usos recentes se lembram para anunciar um só Used por lançador e startTime; quantas esperas de pulo rápido.
+        const int UsedMemory = 16, ArmedMax = 8, MaxHitsPerPacket = 64, FallbackBeforeHitMs = 200;
+
+        struct UsedKey
+        {
+            public uint CasterId, Tick;
+            public int SkillId;
+            public bool Set;
+        }
+
+        // Um lançador de skill de pulo rápido: o próximo UNIT_SNAP/UNIT_SLIDE dele até Until vira deslize de Ms.
+        struct FastArm
+        {
+            public uint Id, Until;
+            public int Ms;
+        }
 
         struct PendingEnd
         {
@@ -45,6 +62,13 @@ namespace Uninarok.World
         readonly OverheadLabel[] _labels;
         readonly HashSet<int> _missingRows = new HashSet<int>();
         readonly Dictionary<int, string> _labelText = new Dictionary<int, string>();
+        readonly Dictionary<int, string> _refusalText = new Dictionary<int, string>();
+        readonly Dictionary<uint, int> _unitGroup = new Dictionary<uint, int>(512);
+        readonly SkillEvent[] _hits;
+        readonly UsedKey[] _used = new UsedKey[UsedMemory];
+        readonly FastArm[] _armed = new FastArm[ArmedMax];
+        int _hitCount, _usedNext, _armedCount;
+        bool _hitsWarned;
         SkillEventHandler[] _listeners = new SkillEventHandler[4];
         int _listenerCount, _pendingCount, _labelCount;
         bool _advancing, _pendingWarned, _labelsWarned;
@@ -64,6 +88,7 @@ namespace Uninarok.World
             for (int i = 0; i < _group.Length; i++) _group[i] = -1;
             _pending = new PendingEnd[Mathf.Max(1, pending)];
             _labels = new OverheadLabel[settings != null ? Mathf.Max(1, settings.LabelPool) : 32];
+            _hits = new SkillEvent[Mathf.Max(1, pending)];
         }
 
         public void Use(WorldModel model, SkillUnits units, SkillCasts casts, CombatTimeline combat)
@@ -350,10 +375,31 @@ namespace Uninarok.World
             _labelCount = lw;
             if (_labelCount < _labels.Length) _labelsWarned = false;
 
+            FireHits(now);
+            int aw = 0;
+            for (int i = 0; i < _armedCount; i++)
+            {
+                if ((int)(now - _armed[i].Until) <= 0)
+                {
+                    if (aw != i) _armed[aw] = _armed[i];
+                    aw++;
+                }
+            }
+            _armedCount = aw;
+
             _moments.Advance(now);
         }
 
         // ---- rótulos (FR-5) ----
+
+        int NameLabelMs
+        {
+            get
+            {
+                int seconds = _db != null ? (int)(_db.Constant(SkillConstantKey.SkillNameSeconds).Number * 1000f) : 0;
+                return seconds > 0 ? seconds : FallbackNameMs;
+            }
+        }
 
         void AddNameLabel(uint unitId, int skillId, uint now)
         {
@@ -364,8 +410,7 @@ namespace Uninarok.World
                 _labelText[skillId] = text;
             }
             if (text == null) return;
-            int seconds = _db != null ? (int)(_db.Constant(SkillConstantKey.SkillNameSeconds).Number * 1000f) : 0;
-            AddLabel(unitId, text, now, seconds > 0 ? seconds : FallbackNameMs);
+            AddLabel(unitId, text, now, NameLabelMs);
         }
 
         /// <summary>Um texto sobre a unidade por <paramref name="ms"/>; cheio, o mais antigo sai (um aviso por sessão).</summary>
@@ -380,14 +425,246 @@ namespace Uninarok.World
             _labels[_labelCount++] = new OverheadLabel(unitId, text, now, unchecked(now + (uint)ms));
         }
 
-        // ---- uso (T4.4) ----
+        // ---- uso (FR-6, FR-8 a FR-11, FR-13) ----
 
-        internal void OnDamage(in SKILL_DAMAGE p, uint now) => throw new NotImplementedException();
-        internal void OnNoDamage(in SKILL_NO_DAMAGE p, uint now) => throw new NotImplementedException();
-        internal void OnGround(in SKILL_GROUND p, uint now) => throw new NotImplementedException();
-        internal void OnUnit(int index, bool appeared, in SkillUnit u, uint now) => throw new NotImplementedException();
-        internal void OnRefused(in SKILL_REFUSED p, uint now) => throw new NotImplementedException();
-        internal bool OnPositionJump(uint id, int x, int y, uint now) => throw new NotImplementedException();
+        int BeforeHitLeadMs
+        {
+            get
+            {
+                int n = _db != null ? (int)_db.Constant(SkillConstantKey.BeforeHitLeadMs).Number : 0;
+                return n > 0 ? n : FallbackBeforeHitMs;
+            }
+        }
+
+        /// <summary>
+        /// O começo de todo uso: o cast do lançador acaba (<c>CastEnd</c> antes de <c>Used</c>, FR-6) e, na primeira vez por lançador,
+        /// skill e <paramref name="tick"/>, anuncia <c>Used</c> e toca o papel <c>Caster</c>. Falso se já fora anunciado.
+        /// </summary>
+        bool BeginUse(uint casterId, uint targetId, int skillId, int level, uint tick, uint now, int motionMs, SkillAction motionUsed)
+        {
+            EndCastById(casterId, now, cancelled: false);
+            for (int i = 0; i < UsedMemory; i++)
+            {
+                ref readonly var k = ref _used[i];
+                if (k.Set && k.CasterId == casterId && k.SkillId == skillId && k.Tick == tick) return false;
+            }
+            _used[_usedNext] = new UsedKey { CasterId = casterId, SkillId = skillId, Tick = tick, Set = true };
+            _usedNext = (_usedNext + 1) % UsedMemory;
+            Raise(new SkillEvent(SkillEventKind.Used, now, casterId, targetId, 0, skillId, level, motionMs: motionMs, motionUsed: motionUsed));
+            StartRoles(skillId, level, SkillEffectRole.Caster, new SkillPlace(SkillPlaceKind.Unit, unitId: casterId), now);
+            return true;
+        }
+
+        /// <summary>O movimento de uso do lançador, mantido por <c>max(attackMt, UseHoldMinMs)</c> (FR-4), e a espera de pulo rápido.</summary>
+        void StartUseMotion(uint casterId, in SkillMotion m, uint now, int attackMs)
+        {
+            if (_combat != null && _model != null && _model.TryGetSlot(casterId, out int slot))
+                _combat.StartSkillUse(slot, m, now, attackMs, UseHoldMs(attackMs));
+            if (m.FastMove) Arm(casterId, now, UseHoldMs(attackMs));
+        }
+
+        internal void OnDamage(in SKILL_DAMAGE p, uint now)
+        {
+            if (_model == null) return;
+            var m = MotionOf(p.SourceId, p.SkillId);
+            int level = p.Level;
+            int hits = Mathf.Clamp(p.Count, 1, MaxHitsPerPacket);
+            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use);
+
+            // O golpe da skill é um golpe da SPEC-0011: número e dano no momento do acerto, multi-hit, miss e endure (D5).
+            var blow = Blow.FromSkill(p, now);
+            _combat?.AddSkillBlow(blow, m, UseHoldMs(p.AttackMt));
+            if (m.FastMove) Arm(p.SourceId, now, UseHoldMs(p.AttackMt));
+
+            uint first = unchecked(now + (uint)Math.Max(0, p.AttackMt));
+            int gap = _combat != null ? _combat.MultiHitGapMs : 200;
+            int lead = BeforeHitLeadMs;
+            var target = new SkillPlace(SkillPlaceKind.Unit, unitId: p.TargetId);
+            StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
+                       new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first), now);
+            for (int i = 0; i < hits; i++)
+            {
+                uint at = unchecked(first + (uint)(i * gap));
+                uint before = unchecked(at - (uint)lead);
+                if ((int)(before - now) < 0) before = now;
+                StartRoles(p.SkillId, level, SkillEffectRole.BeforeHit, target, before);
+                StartRoles(p.SkillId, level, SkillEffectRole.Target, target, at);
+                StartRoles(p.SkillId, level, SkillEffectRole.Hit, target, at);
+                AddHit(new SkillEvent(SkillEventKind.Hit, at, p.SourceId, p.TargetId, 0, p.SkillId, level, motionMs: p.AttackMt, damage: p.Damage,
+                                      hits: (short)hits, hitIndex: (short)i));
+            }
+            PerBlowEffect(p.SkillId, p.SourceId, now);
+        }
+
+        /// <summary>O efeito por golpe do lançador, a cada pacote de dano (FR-10); a skill da exceção toca o que a regra manda, ou nada.</summary>
+        void PerBlowEffect(int skillId, uint casterId, uint now)
+        {
+            if (_db == null || _db.GetSkillEffects(skillId, out _) == SkillEffectAnswer.Missing) return;
+            var rule = _db.PerBlow;
+            int effect = rule.DefaultEffect;
+            var except = rule.ExceptSkills;
+            if (except != null)
+            {
+                for (int i = 0; i < except.Length; i++)
+                {
+                    if (except[i] != skillId) continue;
+                    effect = rule.ExceptEffects != null && i < rule.ExceptEffects.Length ? rule.ExceptEffects[i] : -1;
+                    break;
+                }
+            }
+            if (effect >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Unit, unitId: casterId), now);
+        }
+
+        /// <summary>Uma skill sem dano (FR-8): só movimento e efeitos; o resultado 1 confirma o uso. Nenhum número de cura (D16, R3).</summary>
+        internal void OnNoDamage(in SKILL_NO_DAMAGE p, uint now)
+        {
+            if (_model == null || p.Result != 1) return;
+            var m = MotionOf(p.SourceId, p.SkillId);
+            int level = p.Level;
+            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, now, now, 0, m.Use);
+            StartUseMotion(p.SourceId, m, now, 0);
+            uint on = p.TargetId != 0 ? p.TargetId : p.SourceId;
+            StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on), now);
+        }
+
+        internal void OnGround(in SKILL_GROUND p, uint now)
+        {
+            if (_model == null) return;
+            var m = MotionOf(p.SourceId, p.SkillId);
+            int level = p.Level;
+            // Só GroundUsed (e CastEnd antes): uma skill de chão não tem Used (FR-13).
+            EndCastById(p.SourceId, now, cancelled: false);
+            Raise(new SkillEvent(SkillEventKind.GroundUsed, now, p.SourceId, 0, 0, p.SkillId, level, x: p.X, y: p.Y, motionUsed: m.Use));
+            StartUseMotion(p.SourceId, m, now, 0);
+            StartRoles(p.SkillId, level, SkillEffectRole.Caster, new SkillPlace(SkillPlaceKind.Unit, unitId: p.SourceId), now);
+            StartRoles(p.SkillId, level, SkillEffectRole.Ground, new SkillPlace(SkillPlaceKind.Cell, x: p.X, y: p.Y), now);
+        }
+
+        /// <summary>
+        /// Uma unidade de chão chega, é atualizada ou sai (FR-11): visível com efeito do tipo toca o efeito em laço na célula; sem efeito
+        /// fica o marcador da vista; escondida ou removida termina o efeito. Anuncia <c>UnitAppeared</c> uma vez e <c>UnitRemoved</c>.
+        /// </summary>
+        internal void OnUnit(int index, bool appeared, in SkillUnit u, uint now)
+        {
+            bool known = _unitGroup.TryGetValue(u.Id, out int oldGroup);
+            if (known && oldGroup >= 0) _moments.EndGroup(oldGroup);
+            if (appeared && u.Visible)
+            {
+                int group = -1;
+                int effect = _db != null ? _db.GroundUnitEffect(u.UnitType) : -1;
+                if (effect >= 0)
+                {
+                    group = _moments.BeginGroup();
+                    if (group >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Cell, x: u.X, y: u.Y), now, group, true);
+                }
+                _unitGroup[u.Id] = group;
+                if (!known)
+                    Raise(new SkillEvent(SkillEventKind.UnitAppeared, now, u.CreatorId, 0, u.Id, 0, u.Level, unitType: u.UnitType, x: u.X, y: u.Y));
+                return;
+            }
+            if (!known) return;
+            _unitGroup.Remove(u.Id);
+            Raise(new SkillEvent(SkillEventKind.UnitRemoved, now, u.CreatorId, 0, u.Id, 0, u.Level, unitType: u.UnitType, x: u.X, y: u.Y));
+        }
+
+        /// <summary>
+        /// A skill do próprio personagem foi recusada (FR-9): o cast acaba cancelado, o gancho avisa e o texto da tabela de recusas
+        /// (ou o genérico) aparece sobre o personagem (D17). A linha info é de <see cref="OwnSkillUse"/>.
+        /// </summary>
+        internal void OnRefused(in SKILL_REFUSED p, uint now)
+        {
+            uint own = _model != null ? _model.OwnId : 0;
+            if (own != 0 && _model.TryGetSlot(own, out int slot)) EndCast(slot, now, cancelled: true, ownLog: false);
+            Raise(new SkillEvent(SkillEventKind.Refused, now, own, 0, 0, p.SkillId, cause: p.Cause));
+            if (own != 0) AddLabel(own, RefusalText(p.Cause), now, NameLabelMs);
+        }
+
+        string RefusalText(int cause)
+        {
+            if (_refusalText.TryGetValue(cause, out string text)) return text;
+            if (_db != null && _db.TryGetRefusal(cause, out var message)) text = _db.Text(message);
+            if (string.IsNullOrEmpty(text)) text = $"skill failed (cause {cause})";
+            _refusalText[cause] = text;
+            return text;
+        }
+
+        // ---- pulo rápido (S13, FR-8) ----
+
+        void Arm(uint id, uint now, int ms)
+        {
+            int window = _settings != null ? _settings.FastMoveWindowMs : 1000;
+            int at = -1;
+            for (int i = 0; i < _armedCount; i++)
+                if (_armed[i].Id == id) { at = i; break; }
+            if (at < 0)
+            {
+                if (_armedCount == _armed.Length)
+                {
+                    Array.Copy(_armed, 1, _armed, 0, _armedCount - 1);
+                    _armedCount--;
+                }
+                at = _armedCount++;
+            }
+            _armed[at] = new FastArm { Id = id, Until = unchecked(now + (uint)window), Ms = ms };
+        }
+
+        /// <summary>
+        /// Um <c>UNIT_SNAP</c> ou <c>UNIT_SLIDE</c> de <paramref name="id"/>: de um lançador de pulo rápido dentro da janela, vira
+        /// deslize pelo tempo do uso (verdadeiro, o modelo já foi movido); senão é um pulo (knock-back), tratado por quem chama.
+        /// </summary>
+        internal bool OnPositionJump(uint id, int x, int y, uint now)
+        {
+            if (_model == null) return false;
+            for (int i = 0; i < _armedCount; i++)
+            {
+                if (_armed[i].Id != id) continue;
+                var a = _armed[i];
+                Array.Copy(_armed, i + 1, _armed, i, _armedCount - i - 1);
+                _armedCount--;
+                if ((int)(now - a.Until) > 0) return false;
+                _model.Glide(id, x, y, now, a.Ms);
+                return true;
+            }
+            return false;
+        }
+
+        // ---- acertos (FR-13) ----
+
+        void AddHit(in SkillEvent e)
+        {
+            if (_hitCount == _hits.Length)
+            {
+                if (!_hitsWarned) { _hitsWarned = true; Debug.LogWarning("[Skills] the pending hits are full; the oldest is dropped"); }
+                Array.Copy(_hits, 1, _hits, 0, _hitCount - 1);
+                _hitCount--;
+            }
+            _hits[_hitCount++] = e;
+        }
+
+        // Anuncia os acertos que chegaram, na ordem em que foram pedidos.
+        void FireHits(uint now)
+        {
+            if (_hitCount < _hits.Length) _hitsWarned = false;
+            int n = _hitCount, w = 0;
+            for (int r = 0; r < n; r++)
+            {
+                if (!Reached(now, _hits[r].At))
+                {
+                    if (w != r) _hits[w] = _hits[r];
+                    w++;
+                    continue;
+                }
+                var e = _hits[r];
+                Raise(in e);
+            }
+            if (_hitCount > n) // um ouvinte pediu mais acertos durante o anúncio
+            {
+                Array.Copy(_hits, n, _hits, w, _hitCount - n);
+                w += _hitCount - n;
+            }
+            for (int i = w; i < _hitCount; i++) _hits[i] = default;
+            _hitCount = w;
+        }
 
         /// <summary>Esquece tudo sem anunciar (troca de mapa): efeitos, casts, rótulos.</summary>
         public void Clear()
@@ -398,6 +675,12 @@ namespace Uninarok.World
             _pendingCount = 0;
             Array.Clear(_labels, 0, _labelCount);
             _labelCount = 0;
+            Array.Clear(_hits, 0, _hitCount);
+            _hitCount = 0;
+            Array.Clear(_used, 0, _used.Length);
+            _usedNext = 0;
+            _armedCount = 0;
+            _unitGroup.Clear();
         }
     }
 }

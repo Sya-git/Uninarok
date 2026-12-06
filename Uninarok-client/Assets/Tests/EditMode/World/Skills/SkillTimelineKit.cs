@@ -68,10 +68,10 @@ namespace Uninarok.World.Tests
         public void Cast(SkillSpec skill, uint target, uint ms, int x = 0, int y = 0, uint element = 0) =>
             Timeline.OnCast(SkillTestKit.Cast(Own, target, skill.Id, ms, x, y, element), Now);
 
-        /// <summary>Um <c>SKILL_DAMAGE</c> de <paramref name="count"/> golpes, com o movimento de ataque de 400 ms.</summary>
-        public static SKILL_DAMAGE Damage(SkillSpec skill, uint source, uint target, uint tick, int count = 1, int damage = 100, int attackMt = 400) =>
+        /// <summary>Um <c>SKILL_DAMAGE</c> de <paramref name="count"/> golpes, com o movimento de ataque de 400 ms; <paramref name="action"/> é o tipo de dano.</summary>
+        public static SKILL_DAMAGE Damage(SkillSpec skill, uint source, uint target, uint tick, int count = 1, int damage = 100, int attackMt = 400, int action = 6) =>
             new SKILL_DAMAGE(Hex(Le16(skill.Id) + Le(source) + Le(target) + Le(tick) + Le((uint)attackMt) + Le(300u) + Le((uint)damage)
-                                 + Le16(skill.Level) + Le16(count) + "06"));
+                                 + Le16(skill.Level) + Le16(count) + $"{action:X2}"));
 
         public static SKILL_NO_DAMAGE NoDamage(SkillSpec skill, uint source, uint target, int result = 1) =>
             new SKILL_NO_DAMAGE(Hex(Le16(skill.Id) + Le((uint)skill.Level) + Le(target) + Le(source) + $"{result:X2}"));

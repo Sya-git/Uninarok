@@ -9,8 +9,7 @@ using static Uninarok.World.Tests.SkillTestKit;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-10, FR-11 (PLAN-0015 4.4, 4.6, 6.1): os papéis da tabela skill→efeito nos momentos da skill e as unidades de
-    // chão, pelo SkillTimeline com efeitos, palco e som falsos. Dependem do uso e do cast da linha do tempo: pending T4.4.
-    [Ignore("pending T4.4")]
+    // chão, pelo SkillTimeline com efeitos, palco e som falsos..
     public class SkillMomentsRoleTests
     {
         const uint Poring = MonsterA;

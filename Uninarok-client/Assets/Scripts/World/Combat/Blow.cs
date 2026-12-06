@@ -53,40 +53,49 @@ namespace Uninarok.World
         /// <summary>The packet's blow, starting <paramref name="now"/> (server clock). Unknown wire types are normal blows.</summary>
         public static Blow From(in DAMAGE p, uint now)
         {
-            BlowKind kind;
-            bool endured = false;
-            switch (p.Type)
+            var kind = Classify(p.Type, out bool endured);
+            return new Blow(p.SourceId, p.TargetId, now, p.AttackMt, p.AttackedMt, p.Damage, p.LeftDamage, (short)Math.Max(1, (int)p.Count),
+                            kind, endured, p.Type);
+        }
+
+        /// <summary>
+        /// The blow of a skill packet (SPEC-0015 FR-8, S7): the same kinds as <see cref="From"/> by its action (Hercules sends the
+        /// skill type 6 as 8), <c>Count</c> blows, no second hand. A negative damage is a heal (SPEC-0015 D16).
+        /// </summary>
+        public static Blow FromSkill(in SKILL_DAMAGE p, uint now)
+        {
+            var kind = Classify(p.Action, out bool endured);
+            return new Blow(p.SourceId, p.TargetId, now, p.AttackMt, p.AttackedMt, p.Damage, 0, (short)Math.Max(1, (int)p.Count),
+                            kind, endured, p.Action);
+        }
+
+        // The wire type of DAMAGE and SKILL_DAMAGE (battle_dmg_type) to what is shown.
+        static BlowKind Classify(byte type, out bool endured)
+        {
+            endured = false;
+            switch (type)
             {
                 case 0: // normal
                 case 5: // splash
                 case 6: // skill
-                    kind = BlowKind.Normal;
-                    break;
+                    return BlowKind.Normal;
                 case 4:
-                    kind = BlowKind.Normal;
                     endured = true;
-                    break;
+                    return BlowKind.Normal;
                 case 8:
                 case 13: // multi-hit critical: never sent for a basic attack by Hercules 2026.09 (D12)
-                    kind = BlowKind.MultiHit;
-                    break;
+                    return BlowKind.MultiHit;
                 case 9:
-                    kind = BlowKind.MultiHit;
                     endured = true;
-                    break;
+                    return BlowKind.MultiHit;
                 case 10:
-                    kind = BlowKind.Critical;
-                    break;
+                    return BlowKind.Critical;
                 case 11:
-                    kind = BlowKind.LuckyDodge;
-                    break;
+                    return BlowKind.LuckyDodge;
                 default:
-                    NetLog.Trace("damage of unknown type " + p.Type);
-                    kind = BlowKind.Normal;
-                    break;
+                    NetLog.Trace("damage of unknown type " + type);
+                    return BlowKind.Normal;
             }
-            return new Blow(p.SourceId, p.TargetId, now, p.AttackMt, p.AttackedMt, p.Damage, p.LeftDamage, (short)Math.Max(1, (int)p.Count),
-                            kind, endured, p.Type);
         }
     }
 }
