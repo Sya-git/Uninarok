@@ -6,6 +6,8 @@
         "Uninarok.Networking.Core",
         "Uninarok.Map",
         "Uninarok.Sprites",
+        "Uninarok.SkillData",
+        "Uninarok.Audio",
         "Unity.Collections"
     ],
     "includePlatforms": [],

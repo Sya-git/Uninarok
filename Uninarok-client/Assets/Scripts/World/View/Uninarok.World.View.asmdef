@@ -11,6 +11,9 @@
         "Uninarok.Networking",
         "Uninarok.Networking.Core",
         "Unity.Collections",
+        "Uninarok.SkillData",
+        "Uninarok.Audio",
+        "Uninarok.Effects",
         "Unity.InputSystem",
         "Unity.Addressables",
         "Unity.ResourceManager"

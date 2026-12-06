@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Aprovado |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Notas específicas da spec: onde o plano manda teste primeiro (T1.1, T2.1, T4.1, T6.1), a tarefa de teste vem antes e usa stubs que lançam `NotImplementedException` para o projeto compilar; a tarefa de implementação remove o `Ignore`.
@@ -15,7 +15,7 @@
 
 ## Fase 0: Preparar
 
-- [ ] **T0.1** [quick] Adicionar as referências de assembly do plan §3 e §7 e criar os assemblies de §3 que ainda não existirem; `Uninarok.World.Dev` com `defineConstraints` `UNITY_EDITOR || DEVELOPMENT_BUILD`. (FR-3, FR-14)
+- [x] **T0.1** [quick] Adicionar as referências de assembly do plan §3 e §7 e criar os assemblies de §3 que ainda não existirem; `Uninarok.World.Dev` com `defineConstraints` `UNITY_EDITOR || DEVELOPMENT_BUILD`. (FR-3, FR-14)
   *Done when:* a solution compila e os testes EditMode existentes passam, incluindo `AudioArchitectureTests` e `SkillDataArchitectureTests`.
 
 - [ ] **T0.2** [core] Extrair `RangeApproach` de `OwnCombat` sem mudança de comportamento (plan §3, D5) e acrescentar os casos de `CombatTimeline`, `UnitMotion`, `WorldPresenter` e `NumberMotion` do plan §4.5 e §7 (`MotionKind.Cast`/`SkillUse`, `NumberKind.Heal`, campos de fatia, `StartCast`, `StartSkillUse`, `AddSkillBlow`); `CombatSettings.NumberHeal` com sua linha em [combat-reference.md](../0011-combat/combat-reference.md) no mesmo commit. (FR-2, FR-4, FR-8)

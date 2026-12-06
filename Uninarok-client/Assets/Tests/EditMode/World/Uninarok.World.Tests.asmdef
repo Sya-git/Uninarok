@@ -14,6 +14,7 @@
         "Uninarok.World.Dev",
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
+        "Uninarok.SkillData",
         "Uninarok.Audio.World",
         "Uninarok.Effects",
         "Uninarok.Units",
