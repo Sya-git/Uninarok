@@ -2,7 +2,7 @@ using Uninarok.SkillData;
 
 namespace Uninarok.World
 {
-    // stub de T4.1, substituído em T4.4 (PLAN-0015 4.4). Só os tipos, para os testes compilarem.
+    // Os eventos da linha do tempo de skills (PLAN-0015 4.4). Só dados; o SkillTimeline os cria.
 
     /// <summary>O que aconteceu, para os ganchos de evento (SPEC-0015 FR-13).</summary>
     public enum SkillEventKind : byte { CastStart, CastEnd, CastCancel, Used, Hit, GroundUsed, UnitAppeared, UnitRemoved, Refused }
@@ -16,6 +16,15 @@ namespace Uninarok.World
         public readonly short X, Y, Hits, HitIndex;
         public readonly byte Cause;
         public readonly SkillAction MotionUsed;
+
+        internal SkillEvent(SkillEventKind kind, uint at, uint casterId = 0, uint targetId = 0, uint unitId = 0, int skillId = 0, int level = 0,
+                            int castMs = 0, int element = 0, int motionMs = 0, int damage = 0, int unitType = 0, int effectRowSkill = 0,
+                            short x = 0, short y = 0, short hits = 0, short hitIndex = 0, byte cause = 0, SkillAction motionUsed = SkillAction.None)
+        {
+            Kind = kind; At = at; CasterId = casterId; TargetId = targetId; UnitId = unitId; SkillId = skillId; Level = level;
+            CastMs = castMs; Element = element; MotionMs = motionMs; Damage = damage; UnitType = unitType; EffectRowSkill = effectRowSkill;
+            X = x; Y = y; Hits = hits; HitIndex = hitIndex; Cause = cause; MotionUsed = motionUsed;
+        }
     }
 
     public delegate void SkillEventHandler(in SkillEvent e);

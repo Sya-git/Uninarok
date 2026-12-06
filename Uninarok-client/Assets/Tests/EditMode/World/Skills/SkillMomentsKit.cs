@@ -102,6 +102,11 @@ namespace Uninarok.World.Tests
         readonly int[] _aura = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
         int _perBlow = -1, _lockOn = -1, _marker = -1;
         int[] _exceptSkills = new int[0];
+        readonly List<SkillMotionRow> _motions = new List<SkillMotionRow>();
+        readonly SkillMotion[] _defaults = new SkillMotion[3];
+        readonly List<SkillConstant> _constants = new List<SkillConstant> { new SkillConstant { Key = SkillConstantKey.BeforeHitLeadMs, Number = 200 } };
+        readonly List<SkillSpec> _extra = new List<SkillSpec>();
+        readonly Dictionary<int, SkillFlags> _flags = new Dictionary<int, SkillFlags>();
 
         public static EffectPart Part(string asset = "fx.str", SoundCue cue = null, int delay = 0, int duration = 0, bool loop = false,
                                       byte duplicates = 0, int interval = 0, bool attached = false) =>
@@ -133,6 +138,21 @@ namespace Uninarok.World.Tests
         public EffectDbBuilder Ground(int unitType, int effectId) { _ground.Add(new GroundUnitEffect { UnitType = unitType, EffectId = effectId }); return this; }
         public EffectDbBuilder PerBlow(int effectId, params int[] exceptSkills) { _perBlow = effectId; _exceptSkills = exceptSkills; return this; }
         public EffectDbBuilder Aura(int element, int effectId) { _aura[element] = effectId; return this; }
+        public EffectDbBuilder LockOn(int effectId) { _lockOn = effectId; return this; }
+        public EffectDbBuilder CellMarker(int effectId) { _marker = effectId; return this; }
+
+        /// <summary>A linha de movimento (skill, lançador) do catálogo de teste (SPEC-0014 FR-3).</summary>
+        public EffectDbBuilder Motion(int skillId, CasterKind caster, SkillMotion motion)
+        {
+            _motions.Add(new SkillMotionRow { SkillId = skillId, Caster = caster, Motion = motion });
+            return this;
+        }
+
+        public EffectDbBuilder DefaultMotion(CasterKind caster, SkillMotion motion) { _defaults[(int)caster] = motion; return this; }
+        public EffectDbBuilder Constant(SkillConstantKey key, float number) { _constants.RemoveAll(c => c.Key == key); _constants.Add(new SkillConstant { Key = key, Number = number }); return this; }
+        /// <summary>Uma skill a mais no catálogo de teste, além das de <see cref="SkillTestKit.Catalog"/>.</summary>
+        public EffectDbBuilder Extra(SkillSpec spec) { _extra.Add(spec); return this; }
+        public EffectDbBuilder Flags(int skillId, SkillFlags flags) { _flags[skillId] = flags; return this; }
 
         static T Make<T>(Action<T> fill) where T : ScriptableObject
         {
@@ -144,8 +164,12 @@ namespace Uninarok.World.Tests
         public SkillDatabase Build()
         {
             var skills = new List<SkillRecord>();
-            foreach (var s in SkillTestKit.Catalog)
-                skills.Add(new SkillRecord { Id = s.Id, IdName = s.IdName, Names = new[] { s.IdName, "", "", "" }, Flags = s.Flags });
+            var all = new List<SkillSpec>(SkillTestKit.Catalog);
+            all.AddRange(_extra);
+            foreach (var s in all)
+                skills.Add(new SkillRecord { Id = s.Id, IdName = s.IdName, Names = new[] { s.IdName, "", "", "" }, Flags = _flags.TryGetValue(s.Id, out var f) ? f : s.Flags });
+            skills.Sort((a, b) => a.Id.CompareTo(b.Id));
+            _motions.Sort((a, b) => a.SkillId != b.SkillId ? a.SkillId.CompareTo(b.SkillId) : a.Caster.CompareTo(b.Caster));
             var entries = new List<EffectEntry>(_entries);
             entries.Sort((a, b) => a.Id.CompareTo(b.Id));
             var rows = new List<SkillEffectRow>();
@@ -158,7 +182,7 @@ namespace Uninarok.World.Tests
             }
             return SkillDatabase.Create(
                 Make<SkillCatalogAsset>(c => { c.Skills = skills.ToArray(); c.Jobs = new JobRecord[0]; c.SkillIdsByJob = new int[0]; }),
-                Make<SkillMotionAsset>(m => { m.Rows = new SkillMotionRow[0]; m.Defaults = new SkillMotion[3]; }),
+                Make<SkillMotionAsset>(m => { m.Rows = _motions.ToArray(); m.Defaults = _defaults; }),
                 Make<EffectTableAsset>(e => { e.Entries = entries.ToArray(); e.Parts = _parts.ToArray(); e.Names = new EffectNameId[0]; }),
                 Make<SkillEffectAsset>(s =>
                 {
@@ -167,7 +191,7 @@ namespace Uninarok.World.Tests
                     s.PerBlow = new PerBlowRule { DefaultEffect = _perBlow, ExceptSkills = _exceptSkills, ExceptEffects = new int[_exceptSkills.Length], DamageTypes = new byte[0] };
                 }),
                 Make<SkillMessageAsset>(g => g.Messages = new SkillMessage[0]),
-                Make<SkillConstantsAsset>(k => k.Constants = new[] { new SkillConstant { Key = SkillConstantKey.BeforeHitLeadMs, Number = 200 } }));
+                Make<SkillConstantsAsset>(k => k.Constants = _constants.ToArray()));
         }
     }
 
