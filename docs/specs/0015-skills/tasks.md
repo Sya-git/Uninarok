@@ -28,7 +28,7 @@
 
 ## Fase 1: Pacotes
 
-- [ ] **T1.1** [core] Escrever os testes de pacotes (teste primeiro, plan §6.1 e §4.1): tamanho e decodificação de cada pacote de entrada a partir de bytes montados à mão; `UPGRADE_SKILL` com 4 bytes; `SKILL_UNIT_ENTRY` com aviso para outro comprimento; `_ZeroAllocation1000Decodes` dos pacotes quentes. Marcados `[Ignore("pending T1.2")]`. (FR-1, FR-3, FR-15)
+- [x] **T1.1** [core] Escrever os testes de pacotes (teste primeiro, plan §6.1 e §4.1): tamanho e decodificação de cada pacote de entrada a partir de bytes montados à mão; `UPGRADE_SKILL` com 4 bytes; `SKILL_UNIT_ENTRY` com aviso para outro comprimento; `_ZeroAllocation1000Decodes` dos pacotes quentes. Marcados `[Ignore("pending T1.2")]`. (FR-1, FR-3, FR-15)
   *Done when:* o assembly de teste compila e a execução reporta esses testes como ignorados, não falhos.
 
 - [ ] **T1.2** [critical] Implementar os pacotes do plan §4.1 como `readonly struct`s com construtor de payload e entradas em `PacketIds`, incluindo `SKILL_LEVEL_UP` (`0x010E`) e `UPGRADE_SKILL` (`0x0112`, saída); `STATUS_CHANGE` lê só o índice 46 (D10). Cada pacote novo ganha seu doc em [Packets/In/MapServer](../0001-networking-core/Packets/In/MapServer/) ou `Out/MapServer/` no mesmo commit (Packet-Implementation.md); `INDEX.md` e `CATALOG.md` os listam, com `0x0115` anotado como nunca enviado (S7). Remover os `Ignore` de T1.1. (FR-1, FR-3, FR-5, FR-6, FR-8, FR-9, FR-10, FR-11, FR-15)

@@ -71,5 +71,27 @@ namespace Uninarok.Networking.Packets
         public const ushort INVENTORY_LIST_NORMAL = 0x0B09;          // in
         public const ushort INVENTORY_LIST_EQUIP = 0x0B39;           // in
         public const ushort ITEM_PICKUP_ACK = 0x0B41;                // in
+
+        // STUB de T1.1 (SPEC-0015), substituído em T1.2: IDs dos pacotes de skills, sem struct decorada nem doc ainda.
+        public const ushort SKILL_LIST = 0x010F;                     // in
+        public const ushort SKILL_ADD = 0x0111;                      // in
+        public const ushort SKILL_UPDATE = 0x07E1;                   // in
+        public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
+        public const ushort SKILL_REMOVE = 0x0441;                   // in
+        public const ushort SKILL_CAST = 0x0B1A;                     // in
+        public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
+        public const ushort SKILL_DAMAGE = 0x01DE;                   // in
+        public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in
+        public const ushort SKILL_GROUND = 0x0117;                   // in
+        public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
+        public const ushort SKILL_UNIT_REMOVE = 0x0120;              // in
+        public const ushort SKILL_REFUSED = 0x0110;                  // in
+        public const ushort SKILL_COOLDOWN = 0x043D;                 // in
+        public const ushort STATUS_CHANGE = 0x0983;                  // in
+        public const ushort UNIT_SNAP = 0x08D2;                      // in
+        public const ushort USE_SKILL_TO_ID = 0x0438;                // out
+        public const ushort USE_SKILL_TO_POS = 0x0366;               // out
+        public const ushort UPGRADE_SKILL = 0x0112;                  // out
+        // fim do stub de T1.1
     }
 }
