@@ -11,8 +11,7 @@ using static Uninarok.World.Tests.EffectDbBuilder;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-10, FR-11 (PLAN-0015 4.6, 6.1): as partes de um efeito (atraso, duplicatas, loop, fixação), o som e os grupos,
-    // pelo SkillMoments sozinho, com efeitos, palco e centro de som falsos. Teste primeiro: pending T4.2.
-    [Ignore("pending T4.2")]
+    // pelo SkillMoments sozinho, com efeitos, palco e centro de som falsos.
     public class SkillMomentsTests
     {
         const uint Caster = 2000000, TargetA = 0x068EB5EC;
@@ -79,6 +78,7 @@ namespace Uninarok.World.Tests
             // Duplicates = o total de cópias (0 e 1 = uma só); a primeira toca o som, as outras não.
             var cue = MomentsRig.Cue("dup");
             var r = Start(new EffectDbBuilder().Effect(1, Part("dup.str", cue: cue, duplicates: 3, interval: 100)));
+            r.Stage.Place(Caster, Vector3.zero); // sem a unidade no palco não há onde tocar o som
             uint at = r.Now + 50;
             r.Moments.StartEffect(1, OnUnit(Caster), at);
             r.Step(500);
@@ -226,6 +226,7 @@ namespace Uninarok.World.Tests
         {
             var cue = MomentsRig.Cue("cast");
             var r = Start(new EffectDbBuilder().Effect(1, Part("cast.str", cue: cue, loop: true)));
+            r.Stage.Place(Caster, Vector3.zero);
             int group = r.Moments.BeginGroup();
             r.Moments.StartEffect(1, OnUnit(Caster), r.Now, group, loop: true);
             r.Step(100);
@@ -244,6 +245,23 @@ namespace Uninarok.World.Tests
             Assert.DoesNotThrow(() => r.Moments.StartEffect(404, OnUnit(Caster), r.Now));
             r.Step(64);
             Assert.AreEqual(0, r.Fx.Started.Count);
+        }
+
+        [Test]
+        public void SkillMoments_Advance_ZeroAllocation()
+        {
+            // FR-15: com laços ativos e partes esperando, um quadro não aloca nada.
+            var r = Start(new EffectDbBuilder().Effect(1, Part("loop.str", loop: true)).Effect(2, Part("later.str", delay: 60000)));
+            for (uint i = 0; i < 20; i++)
+            {
+                r.Moments.StartEffect(1, OnUnit(Caster + i), r.Now, loop: true);
+                r.Moments.StartEffect(2, OnUnit(Caster + i), r.Now);
+            }
+            r.Step(64); // os laços começam aqui (a lista do efeito falso aloca)
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            r.Step(1600);
+            long after = System.GC.GetAllocatedBytesForCurrentThread();
+            Assert.AreEqual(0, after - before);
         }
 
         [Test]

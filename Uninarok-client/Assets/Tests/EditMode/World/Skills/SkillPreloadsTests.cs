@@ -10,8 +10,7 @@ using static Uninarok.World.Tests.SkillTestKit;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-12 (PLAN-0015 4.7, 6.1): os pedidos de preload de som dos efeitos das skills, no centro de som falso.
-    // Teste primeiro: pending T4.2. O personagem sabe Bash e Magnum Break; Fire Bolt só aparece por um monstro ou por SKILL_ADD.
-    [Ignore("pending T4.2")]
+    // O personagem sabe Bash e Magnum Break; Fire Bolt só aparece por um monstro ou por SKILL_ADD.
     public class SkillPreloadsTests
     {
         SkillRig _r;
