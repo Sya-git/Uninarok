@@ -1,5 +1,6 @@
 using System;
 using Uninarok.Networking.Client;
+using Uninarok.SkillData;
 
 namespace Uninarok.World
 {
@@ -11,6 +12,10 @@ namespace Uninarok.World
         Hurt,
         PickUp,
         Standby,
+        /// <summary>SPEC-0015 FR-4: the cast action frozen at frame 0 for the whole cast (<see cref="UnitMotion.Action"/>).</summary>
+        Cast,
+        /// <summary>SPEC-0015 FR-4: a skill's use action, played once and held (<see cref="UnitMotion.Action"/>, slice, <see cref="UnitMotion.PlayMs"/>).</summary>
+        SkillUse,
     }
 
     /// <summary>The motion of a model slot: what, from when, for how long (0: at its own speed; −1: until it ends).</summary>
@@ -23,6 +28,12 @@ namespace Uninarok.World
         public int Version;
         /// <summary>1 to 3: the player's attack animation (PLAN-0011 4.7).</summary>
         public byte AttackNumber;
+        /// <summary>The action of a <see cref="MotionKind.Cast"/> or <see cref="MotionKind.SkillUse"/> (SPEC-0015 FR-4).</summary>
+        public SkillAction Action;
+        /// <summary>The frames of the action to play (SPEC-0015 FR-4): <see cref="SliceCount"/> 0 is the whole action.</summary>
+        public byte SliceFirst, SliceCount;
+        /// <summary>How long the action plays, in ms, before it is held (0: at its own speed). <see cref="DurationMs"/> is how long the motion lasts.</summary>
+        public int PlayMs;
     }
 
     public enum NumberKind : byte
@@ -33,6 +44,8 @@ namespace Uninarok.World
         Lucky,
         /// <summary>The running sum of a multi-hit, from its first part, replaced by each later number of the blow (D32).</summary>
         Total,
+        /// <summary>SPEC-0015 FR-8: an amount healed, a green number of the same size and arc.</summary>
+        Heal,
     }
 
     /// <summary>
@@ -281,6 +294,64 @@ namespace Uninarok.World
             Start(model, slot, MotionKind.PickUp, now, 0, 0);
         }
 
+        /// <summary>
+        /// A skill's cast starts (SPEC-0015 FR-4): the action frozen at frame 0 for <paramref name="castMs"/>. Only players: monsters
+        /// keep no cast pose. Nothing without a cast time or an action.
+        /// </summary>
+        public void StartCast(int slot, SkillAction a, uint starts, int castMs)
+        {
+            var model = _model;
+            if (model == null || a == SkillAction.None || castMs <= 0 || slot < 0 || slot >= _motions.Length) return;
+            ref readonly var e = ref model[slot];
+            if (e.Id == 0 || e.Kind != EntityKind.Player || e.State == EntityState.Dead) return;
+            Start(model, slot, MotionKind.Cast, starts, castMs, 0, a, 0, 0, 0);
+        }
+
+        /// <summary>
+        /// A skill is used (SPEC-0015 FR-4): its use action plays once (an attack action stretched to <paramref name="attackMs"/>)
+        /// and is held until <c>max(attackMs, holdMs)</c>, then a player stands by. No use action: a cast pose ends and nothing starts.
+        /// </summary>
+        public void StartSkillUse(int slot, in SkillMotion m, uint starts, int attackMs, int holdMs)
+        {
+            var model = _model;
+            if (model == null || slot < 0 || slot >= _motions.Length) return;
+            ref readonly var e = ref model[slot];
+            if (e.Id == 0 || e.State == EntityState.Dead) return;
+            if (m.Use == SkillAction.None)
+            {
+                if (_motions[slot].Kind == MotionKind.Cast) End(slot);
+                return;
+            }
+            bool attack = m.Use == SkillAction.Attack || m.Use == SkillAction.Attack1 || m.Use == SkillAction.Attack2 || m.Use == SkillAction.Attack3;
+            byte number = 0;
+            if (attack)
+                number = m.Use == SkillAction.Attack1 ? (byte)1 : m.Use == SkillAction.Attack2 ? (byte)2 : m.Use == SkillAction.Attack3 ? (byte)3
+                       : AttackNumber(e, WeaponTypeOf(e));
+            int play = attack ? Math.Max(0, attackMs) : 0;
+            Start(model, slot, MotionKind.SkillUse, starts, Math.Max(Math.Max(0, attackMs), holdMs), number, m.Use, m.SliceFirst, m.SliceCount, play);
+        }
+
+        /// <summary>
+        /// A skill's blow (SPEC-0015 FR-8, D5): the same numbers, hurts and hit moments as <see cref="Add"/>, with the caster's motion
+        /// of the skill; a negative damage is a heal. No projectile: the effects are SkillMoments'.
+        /// </summary>
+        public void AddSkillBlow(in Blow blow, in SkillMotion m, int holdMs)
+        {
+            var model = _model;
+            if (model == null) return;
+            if (model.TryGetSlot(blow.AttackerId, out int attacker)) StartSkillUse(attacker, m, blow.At, blow.AttackMs, holdMs);
+            uint hit = unchecked(blow.At + (uint)Math.Max(0, blow.AttackMs));
+            if (blow.Damage < 0) AddHeal(blow.TargetId, blow.Damage == int.MinValue ? int.MaxValue : -blow.Damage, hit);
+            else AddNumbers(blow, hit);
+        }
+
+        /// <summary>An amount healed, shown over the unit at <paramref name="at"/> (SPEC-0015 FR-8); it hurts nothing.</summary>
+        public void AddHeal(uint targetId, int amount, uint at)
+        {
+            if (_model == null || amount <= 0) return;
+            Pend(at, targetId, amount, NumberKind.Heal, false, 0);
+        }
+
         /// <summary>Shows what is due at this server time and ends what is over.</summary>
         /// <summary>The server time of the last <see cref="Advance"/>.</summary>
         public uint Now { get; private set; }
@@ -336,7 +407,7 @@ namespace Uninarok.World
         {
             int count = 0;
             for (int i = 0; i < _hitCount; i++)
-                if (_hits[i].TargetId == id && _hits[i].Kind != NumberKind.Miss) count++; // a miss is over its attacker (D31)
+                if (_hits[i].TargetId == id && _hits[i].Kind != NumberKind.Miss && _hits[i].Kind != NumberKind.Heal) count++; // a miss is over its attacker (D31); a heal holds nothing
             return count;
         }
 
@@ -415,12 +486,13 @@ namespace Uninarok.World
             {
                 Starts = hit.At, TargetId = hit.TargetId, Value = hit.Value, Kind = hit.Kind, OnPlayer = t.Kind == EntityKind.Player, X = t.PosX, Y = t.PosY,
             };
-            if (target >= _motions.Length || hit.Kind == NumberKind.Miss) return; // a miss is no hit on the unit it is over
+            if (target >= _motions.Length || hit.Kind == NumberKind.Miss || hit.Kind == NumberKind.Heal) return; // a miss is no hit on the unit it is over, a heal is no hit
             bool deathShown = t.State == EntityState.Dead && DeathShown(target, t);
             _lastHitAt[target] = hit.At;
             _lastHitGeneration[target] = t.Generation;
             _hasLastHit[target] = true;
             if (!hit.Hurts || deathShown) return;
+            if (_generations[target] == t.Generation && _motions[target].Kind == MotionKind.Cast) return; // SPEC-0015 FR-4: damage does not replace a cast
             if (_generations[target] == t.Generation && ServerClock.Diff(hit.At, _motions[target].Starts) < 0 && _motions[target].Kind != MotionKind.None) return;
             Start(model, target, MotionKind.Hurt, hit.At, hit.HurtMs, 0);
         }
@@ -441,12 +513,17 @@ namespace Uninarok.World
             return true;
         }
 
-        void Start(WorldModel model, int slot, MotionKind kind, uint starts, int durationMs, byte attackNumber)
+        void Start(WorldModel model, int slot, MotionKind kind, uint starts, int durationMs, byte attackNumber,
+                   SkillAction action = SkillAction.None, byte sliceFirst = 0, byte sliceCount = 0, int playMs = 0)
         {
             ref readonly var e = ref model[slot];
             _generations[slot] = e.Generation;
             _walkedAtStart[slot] = e.Walking;
-            _motions[slot] = new UnitMotion { Kind = kind, Starts = starts, DurationMs = durationMs, Version = ++_version, AttackNumber = attackNumber };
+            _motions[slot] = new UnitMotion
+            {
+                Kind = kind, Starts = starts, DurationMs = durationMs, Version = ++_version, AttackNumber = attackNumber,
+                Action = action, SliceFirst = sliceFirst, SliceCount = sliceCount, PlayMs = playMs,
+            };
         }
 
         void End(int slot)
@@ -483,7 +560,7 @@ namespace Uninarok.World
 
             // D11: after an attack or a hurt a player stands by.
             uint ends = unchecked(m.Starts + (uint)m.DurationMs);
-            if ((m.Kind == MotionKind.Attack || m.Kind == MotionKind.Hurt) && e.Kind == EntityKind.Player && _settings.StandbyMs != 0)
+            if ((m.Kind == MotionKind.Attack || m.Kind == MotionKind.Hurt || m.Kind == MotionKind.SkillUse) && e.Kind == EntityKind.Player && _settings.StandbyMs != 0)
                 Start(model, slot, MotionKind.Standby, ends, _settings.StandbyMs, 0);
             else End(slot);
         }

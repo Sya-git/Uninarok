@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using Uninarok.Networking.Data;
+using Uninarok.SkillData;
 
 namespace Uninarok.World.Tests
 {
@@ -66,6 +67,143 @@ namespace Uninarok.World.Tests
             var list = new List<DamageNumber>();
             foreach (var n in _timeline.Numbers) list.Add(n);
             return list;
+        }
+
+        // ---- SPEC-0015 FR-4, FR-8: casts, skill uses, skill blows, heals ----
+
+        static SkillMotion Use(SkillAction use, byte first = 0, byte count = 0) => new SkillMotion { Use = use, SliceFirst = first, SliceCount = count };
+
+        [Test]
+        public void CombatTimeline_EnumValues_ExistingNumbersAreStable()
+        {
+            // New values are appended: nothing that exists changed its number (PLAN-0015 4.5).
+            Assert.AreEqual(new[] { 0, 1, 2, 3, 4 },
+                new[] { (int)MotionKind.None, (int)MotionKind.Attack, (int)MotionKind.Hurt, (int)MotionKind.PickUp, (int)MotionKind.Standby });
+            Assert.AreEqual(new[] { 0, 1, 2, 3, 4 },
+                new[] { (int)NumberKind.Normal, (int)NumberKind.Critical, (int)NumberKind.Miss, (int)NumberKind.Lucky, (int)NumberKind.Total });
+            Assert.AreEqual((5, 6, 5), ((int)MotionKind.Cast, (int)MotionKind.SkillUse, (int)NumberKind.Heal));
+        }
+
+        [Test]
+        public void CombatTimeline_StartCast_FreezesForTheCastTime_PlayersOnly()
+        {
+            _timeline.StartCast(_p, SkillAction.Skill, T, 1500);
+            _timeline.StartCast(_m, SkillAction.Skill, T, 1500);
+            At(T);
+            var cast = _timeline.MotionOf(_p);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.Skill, T, 1500), (cast.Kind, cast.Action, cast.Starts, cast.DurationMs));
+            Assert.AreEqual(MotionKind.None, KindOf(_m), "monsters keep no cast pose");
+            int version = cast.Version;
+            At(T + 1499);
+            Assert.AreEqual((MotionKind.Cast, version), (KindOf(_p), _timeline.MotionOf(_p).Version));
+            At(T + 1500);
+            Assert.AreEqual(MotionKind.None, KindOf(_p), "the cast time is over");
+        }
+
+        [Test]
+        public void CombatTimeline_StartCast_NoTimeOrNoAction_ShowsNothing()
+        {
+            _timeline.StartCast(_p, SkillAction.Skill, T, 0);
+            _timeline.StartCast(_q, SkillAction.None, T, 1000);
+            At(T);
+            Assert.AreEqual((MotionKind.None, MotionKind.None), (KindOf(_p), KindOf(_q)));
+        }
+
+        [Test]
+        public void CombatTimeline_Cast_IsNotReplacedByDamage()
+        {
+            _timeline.StartCast(_q, SkillAction.Skill, T, 2000);
+            Add(Hit(M, Q, T + 100, 30, attackMs: 200, hurtMs: 300));
+            At(T + 100);
+            At(T + 300);
+            Assert.AreEqual(1, NumbersNow().Count, "the number is shown");
+            Assert.AreEqual(MotionKind.Cast, KindOf(_q), "but the hurt does not replace the cast");
+        }
+
+        [Test]
+        public void CombatTimeline_StartSkillUse_PlaysOnceHoldsMaxOfAttackAndHold_ThenStandby()
+        {
+            var m = Use(SkillAction.Skill, 2, 3);
+            _timeline.StartSkillUse(_p, m, T, 300, 400);
+            At(T);
+            var use = _timeline.MotionOf(_p);
+            Assert.AreEqual((MotionKind.SkillUse, SkillAction.Skill, 400), (use.Kind, use.Action, use.DurationMs));
+            Assert.AreEqual((2, 3, 0), ((int)use.SliceFirst, (int)use.SliceCount, use.PlayMs), "a slice; a non-attack action plays at its own speed");
+            At(T + 399);
+            Assert.AreEqual(MotionKind.SkillUse, KindOf(_p));
+            At(T + 400);
+            Assert.AreEqual(MotionKind.Standby, KindOf(_p), "a player stands by after the use");
+        }
+
+        [Test]
+        public void CombatTimeline_StartSkillUse_AttackActionStretchedToAttackMs()
+        {
+            _timeline.StartSkillUse(_p, Use(SkillAction.Attack2), T, 800, 400);
+            _timeline.StartSkillUse(_m, Use(SkillAction.Attack), T, 700, 400);
+            At(T);
+            var p = _timeline.MotionOf(_p);
+            Assert.AreEqual((MotionKind.SkillUse, 800, 800, 2), (p.Kind, p.DurationMs, p.PlayMs, (int)p.AttackNumber));
+            var mo = _timeline.MotionOf(_m);
+            Assert.AreEqual((MotionKind.SkillUse, 700, 700), (mo.Kind, mo.DurationMs, mo.PlayMs));
+            At(T + 700);
+            Assert.AreEqual(MotionKind.None, KindOf(_m), "a monster does not stand by");
+        }
+
+        [Test]
+        public void CombatTimeline_StartSkillUse_ReplacesCast_NoneActionEndsIt()
+        {
+            _timeline.StartCast(_p, SkillAction.Skill, T, 3000);
+            _timeline.StartCast(_q, SkillAction.Skill, T, 3000);
+            At(T);
+            _timeline.StartSkillUse(_p, Use(SkillAction.Skill), T + 100, 0, 400);
+            _timeline.StartSkillUse(_q, Use(SkillAction.None), T + 100, 0, 400);
+            At(T + 100);
+            Assert.AreEqual((MotionKind.SkillUse, MotionKind.None), (KindOf(_p), KindOf(_q)));
+        }
+
+        [Test]
+        public void CombatTimeline_AddSkillBlow_SameNumberAndHurtAsABlow_WithTheSkillMotion()
+        {
+            _timeline.AddSkillBlow(Hit(P, M, T, 50, attackMs: 300, hurtMs: 200), Use(SkillAction.Skill), 400);
+            At(T);
+            var use = _timeline.MotionOf(_p);
+            Assert.AreEqual((MotionKind.SkillUse, 400), (use.Kind, use.DurationMs));
+            Assert.AreEqual(0, _timeline.Projectiles.Length, "the effects of a skill are not projectiles");
+            At(T + 300);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((M, 50, NumberKind.Normal), (numbers[0].TargetId, numbers[0].Value, numbers[0].Kind));
+            Assert.AreEqual(MotionKind.Hurt, KindOf(_m));
+        }
+
+        [Test]
+        public void CombatTimeline_AddSkillBlow_NegativeDamageIsAHeal()
+        {
+            _timeline.AddSkillBlow(Hit(P, Q, T, -120, attackMs: 200, hurtMs: 200), Use(SkillAction.Skill), 400);
+            At(T + 200);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((Q, 120, NumberKind.Heal), (numbers[0].TargetId, numbers[0].Value, numbers[0].Kind));
+            Assert.AreEqual(MotionKind.None, KindOf(_q), "a heal hurts nothing");
+        }
+
+        [Test]
+        public void CombatTimeline_AddHeal_ShowsAtItsMoment_GreenAndHoldsNoDeath()
+        {
+            _timeline.AddHeal(Q, 77, T + 100);
+            _timeline.AddHeal(Q, 0, T + 100);
+            At(T + 99);
+            Assert.AreEqual(0, NumbersNow().Count);
+            Assert.IsFalse(_timeline.HoldsDeath(_q, T + 99));
+            At(T + 100);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count, "no number for nothing healed");
+            Assert.AreEqual((Q, 77, NumberKind.Heal, true), (numbers[0].TargetId, numbers[0].Value, numbers[0].Kind, numbers[0].OnPlayer));
+            Assert.AreEqual(_settings.NumberHeal, NumberMotion.ColourOf(NumberKind.Heal, true, _settings));
+            Assert.Greater(_settings.NumberHeal.g, _settings.NumberHeal.r);
+            Assert.Greater(_settings.NumberHeal.g, _settings.NumberHeal.b);
+            At(T + 100 + (uint)_settings.NumberMs);
+            Assert.AreEqual(0, NumbersNow().Count, "the life of a damage number");
         }
 
         // ---- FR-4: motions and hit moments ----

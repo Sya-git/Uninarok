@@ -75,7 +75,9 @@ namespace Uninarok.World
         readonly WorldSession _session;
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
+        // The path of a walk to an item (the walk into range is the approach's).
         WalkPath _path;
+        readonly RangeApproach _approach = new RangeApproach();
 
         CombatState _state;
         uint _target;
@@ -412,51 +414,19 @@ namespace Uninarok.World
             Resume(model, own, now);
         }
 
-        // A* to the target's cell; the walk goes to the first cell of that path from which a standing target is in range. An
-        // occupied cell: the next one; a walk too long for the server: the farthest cell before it that the server accepts.
+        // The walk into range is RangeApproach's (D5 of PLAN-0015): the same rule for attacks and skills.
         bool Approach(WorldModel model, int own, uint now)
         {
             if (!model.TryGetSlot(_target, out int target)) return false;
-            ref readonly var o = ref model[own];
             ref readonly var t = ref model[target];
             _askedAt = now;
             _askedX = t.CellX;
             _askedY = t.CellY;
-            if (model.Pathfinder.Search(o.CellX, o.CellY, t.CellX, t.CellY, ref _path) != PathResult.Found) return false;
-
-            int first = -1, x, y;
-            for (int i = 0; i < _path.Length && first < 0; i++)
-            {
-                CellAt(i, out x, out y);
-                if (AttackRange.CanStrike(model.Pathfinder, x, y, t.CellX, t.CellY, Range, false)) first = i;
-            }
-            if (first < 0) return false;
-            for (int i = first; i < _path.Length; i++)
-            {
-                CellAt(i, out x, out y);
-                var result = _session.Own.WalkFor(x, y);
-                if (result == WalkRequestResult.Sent) return true;
-                if (result != WalkRequestResult.Occupied) break;
-            }
-            for (int i = first - 1; i >= 0; i--)
-            {
-                CellAt(i, out x, out y);
-                if (_session.Own.WalkFor(x, y) == WalkRequestResult.Sent) return true;
-            }
-            return false;
+            return _approach.Walk(_session.Own, model, own, t.CellX, t.CellY, Range);
         }
 
         // The cell after step 'index' of the path.
-        void CellAt(int index, out int x, out int y)
-        {
-            x = _path.StartX;
-            y = _path.StartY;
-            for (int i = 0; i <= index; i++)
-            {
-                x += HerculesPathfinder.Dx(_path.Step(i));
-                y += HerculesPathfinder.Dy(_path.Step(i));
-            }
-        }
+        void CellAt(int index, out int x, out int y) => RangeApproach.CellAt(in _path, index, out x, out y);
 
         void Idle()
         {

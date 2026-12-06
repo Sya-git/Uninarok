@@ -59,6 +59,7 @@ MonoBehaviour:
   NumberOnPlayer: {r: 1, g: 0, b: 0, a: 1}
   NumberCritical: {r: 0.9, g: 0.9, b: 0.15, a: 1}
   NumberTotal: {r: 0.9, g: 0.9, b: 0.15, a: 1}
+  NumberHeal: {r: 0.1, g: 0.9, b: 0.1, a: 1}
   NumberCapacity: 512
   MaxDigits: 10
   HpBarPx: {x: 60, y: 5}

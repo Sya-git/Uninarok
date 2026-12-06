@@ -7,6 +7,26 @@ namespace Uninarok.World.Tests
     public class NumberMotionTests
     {
         [Test]
+        public void NumberMotion_Heal_SameSizeAndArcAsADamageNumber_Green()
+        {
+            // SPEC-0015 FR-8.
+            var s = ScriptableObject.CreateInstance<CombatSettings>();
+            try
+            {
+                foreach (float t in new[] { 0f, 0.1f, 0.5f, 1f / 3f, 1f })
+                {
+                    var heal = NumberMotion.At(NumberKind.Heal, t, s);
+                    var damage = NumberMotion.At(NumberKind.Normal, t, s);
+                    Assert.AreEqual((damage.X, damage.Y, damage.Height, damage.Scale, damage.Alpha), (heal.X, heal.Y, heal.Height, heal.Scale, heal.Alpha), "t " + t);
+                }
+                Assert.AreEqual(NumberMotion.LifeMs(NumberKind.Normal, s), NumberMotion.LifeMs(NumberKind.Heal, s));
+                Assert.AreEqual(s.NumberHeal, NumberMotion.ColourOf(NumberKind.Heal, false, s));
+                Assert.AreEqual(s.NumberHeal, NumberMotion.ColourOf(NumberKind.Heal, true, s), "green over a player too");
+            }
+            finally { Object.DestroyImmediate(s); }
+        }
+
+        [Test]
         public void NumberMotion_Table()
         {
             var s = ScriptableObject.CreateInstance<CombatSettings>();

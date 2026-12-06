@@ -233,9 +233,10 @@ Imagem da flecha (B, `B_arrowpicture_22-39-21_10.74s.jpg`, nova, nada a mudar): 
 | `NumberOnPlayer` | vermelho | pista: `Damage.js` | como a pista, confirmado: A shot 4, `244` vermelho (`22-47-07` f416), `1` vermelho no acólito (25 s, 45,5 s) |
 | `NumberCritical` | (0,9, 0,9, 0,15), sobre o fundo crítico `msg` | pista: `Damage.js` | como a pista: C shot 2 (Classic) parece amarelo totalmente saturado, baixa confiança (vídeo de celular, JPEG); não está na filmagem do dono |
 | `NumberTotal` | (0,9, 0,9, 0,15): o total do multi-hit, amarelo-esverdeado; as partes mantêm `NumberOnMonster` / `NumberOnPlayer` | dono, 2026-11-23 (D28) | como D28: C shot 5, amarelo vivo, a cor do crítico sem seu fundo; partes brancas (`dual` f162, f168) |
+| `NumberHeal` | (0,1, 0,9, 0,1): o número de cura da SPEC-0015, verde, do mesmo tamanho e arco que um número de dano (`NumberKind.Heal`) | filmagem A `22-47-07` f492 (um `244` verde, mesmo tamanho e arco); SPEC-0015 FR-8 | cor aproximada da filmagem; o valor exato não foi medido |
 | tamanho do número | pixels do sprite / pixels por unidade × escala, no mundo (dá zoom com ele) | pista: `Damage.js` | como a pista: tamanho de mundo ou de tela não decidível, o zoom não muda em nenhum vídeo (B) |
 | ordem | após as unidades, sem teste de profundidade, mais novo sobre mais antigo | pista, plano §4.8 | como a pista, confirmado: A shot 1 f1059 (o número 4x sobre o poring, o acólito e o efeito de acerto); C (`dual`, a188): os números se sobrepõem, mais novo sobre mais antigo, sem empilhar |
-| números de cura | não desenhados (dano < 0 não mostra nada) | H11; curas são da SPEC-0012 | A `22-47-07` f492: um `244` **verde**, mesmo tamanho e arco: para a SPEC-0012 (BACKLOG) |
+| números de cura | `NumberKind.Heal` (SPEC-0015 FR-8) mostra a quantidade com `NumberHeal`; um `DAMAGE` básico com dano < 0 continua sem mostrar nada (H11) | H11; SPEC-0015 | A `22-47-07` f492: um `244` **verde**, mesmo tamanho e arco |
 | `NumberCapacity`, `MaxDigits` | 512 números, 10 dígitos | escolha do plano (FR-12) | não exibido |
 
 ## Barras (plano §4.8)

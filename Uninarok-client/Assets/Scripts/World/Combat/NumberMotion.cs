@@ -20,6 +20,7 @@ namespace Uninarok.World
         {
             if (kind == NumberKind.Critical) return settings.NumberCritical;
             if (kind == NumberKind.Total) return settings.NumberTotal;
+            if (kind == NumberKind.Heal) return settings.NumberHeal;
             return onPlayer ? settings.NumberOnPlayer : settings.NumberOnMonster;
         }
 

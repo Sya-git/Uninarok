@@ -98,6 +98,8 @@ namespace Uninarok.World
         public Color NumberCritical = new Color(0.9f, 0.9f, 0.15f);
         [Tooltip("A multi-hit's total (D28).")]
         public Color NumberTotal = new Color(0.9f, 0.9f, 0.15f);
+        [Tooltip("An amount healed (SPEC-0015 FR-8): green, the size and arc of a damage number.")]
+        public Color NumberHeal = new Color(0.1f, 0.9f, 0.1f);
         [Tooltip("Numbers on screen at most, and digits of one number.")]
         [Min(1)] public int NumberCapacity = 512;
         [Min(1)] public int MaxDigits = 10;
