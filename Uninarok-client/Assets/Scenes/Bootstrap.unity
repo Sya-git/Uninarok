@@ -384,6 +384,7 @@ MonoBehaviour:
   CameraRig: {fileID: 1493915940}
   Settings: {fileID: 11400000, guid: 2fedfc7384612594eb7b2f18cc7af076, type: 2}
   Combat: {fileID: 11400000, guid: 78817477a6a7bc84d888d68e2a02ecb9, type: 2}
+  Skills: {fileID: 11400000, guid: e30eb00ac4674a3c9c27d749542846cf, type: 2}
   UnitMaterial: {fileID: 2100000, guid: 7564f1b793a26a9468149218c26c83af, type: 2}
 --- !u!114 &1746140162
 MonoBehaviour:
@@ -561,6 +562,78 @@ PanelRenderer:
   m_TrackScreenSpacePosition: 0
   m_ScreenSpaceOffsetX: 0
   m_ScreenSpaceOffsetY: 0
+--- !u!1 &1829613356
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1829613359}
+  - component: {fileID: 1829613358}
+  - component: {fileID: 1829613357}
+  m_Layer: 0
+  m_Name: Skill Labels
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1829613357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829613356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 890c20fd25c2b144d95daed3918c88a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.SkillLabelsView
+  World: {fileID: 1746140161}
+  Styles: {fileID: 7433441132597879392, guid: 0fae68d3df7f66240bb1cab916a7354d, type: 3}
+  Pool: 32
+--- !u!114 &1829613358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829613356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: a13fbd265db644d4e93c301f0b84d86b, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 0}
+  m_SortingOrder: 1
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+  m_GenerateAccessibilityHierarchy: 1
+--- !u!4 &1829613359
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829613356}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -569,3 +642,4 @@ SceneRoots:
   - {fileID: 1746140158}
   - {fileID: 1493915939}
   - {fileID: 1789916486}
+  - {fileID: 1829613359}

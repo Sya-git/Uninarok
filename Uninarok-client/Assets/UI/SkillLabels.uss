@@ -1,0 +1,21 @@
+/* SPEC-0015 FR-5, FR-9 (PLAN-0015 4.8, D17): rótulos de skill sobre os personagens; a posição vem do código (translate). */
+.skill-labels {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.skill-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    padding: 0 3px;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+}

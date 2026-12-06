@@ -7,6 +7,9 @@ using Uninarok.Map;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
 using Uninarok.Units;
+using Uninarok.Audio;
+using Uninarok.SkillData;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Uninarok.World.View
 {
@@ -23,8 +26,13 @@ namespace Uninarok.World.View
         public WorldSettings Settings;
         /// <summary><c>Settings/World/CombatSettings.asset</c> (SPEC-0011); without it the own combat uses its defaults and no blow is shown.</summary>
         public CombatSettings Combat;
+        /// <summary><c>Settings/World/SkillSettings.asset</c> (SPEC-0015); without it no skill is known or shown.</summary>
+        public SkillSettings Skills;
         /// <summary><c>sprite_unit.mat</c>.</summary>
         public Material UnitMaterial;
+
+        /// <summary>The skills' part of a frame: own use, timeline, effects and markers (SPEC-0015 FR-15).</summary>
+        internal static readonly ProfilerMarker SkillsMarker = new ProfilerMarker("World.Skills");
 
         /// <summary>The whole world update of a frame: own character, model and views (FR-17).</summary>
         internal static readonly ProfilerMarker UpdateMarker = new ProfilerMarker("World.Update");
@@ -34,6 +42,13 @@ namespace Uninarok.World.View
         AddressablesUnitAssetSource _assets;
         WorldPresenter _presenter;
         CombatOverlay _overlay;
+        SkillDatabase _skillDb;
+        AsyncOperationHandle<SkillDatabase> _skillLoad;
+        SkillEffectPlayer _skillEffects;
+        SkillUnitMarkers _skillMarkers;
+        CastBarOverlay _castBars;
+        Material _markerMaterial;
+        bool _skillsUsed;
         MapData _map;
         bool _mapReady;        // a model runs, with or without a map to show it on
         int _loads;
@@ -61,6 +76,7 @@ namespace Uninarok.World.View
             }
             Connect(client, client.Flow, new UnityClock());
             LoadAssets();
+            LoadSkills();
         }
 
         internal void Connect(INetworkClient client, NetworkFlow flow, IClock clock)
@@ -93,6 +109,72 @@ namespace Uninarok.World.View
             UseAssets(source);
         }, SpriteCatalogCategory.GroundItems);
 
+        // SPEC-0015 FR-1, FR-13 (PLAN-0015 4.9): the data comes by Addressables; without it the model still runs.
+        void LoadSkills()
+        {
+            if (Skills == null)
+            {
+                Debug.LogWarning("[World] no skill settings: skills are not shown");
+                return;
+            }
+            _skillLoad = SkillDatabase.LoadAsync();
+            _skillLoad.Completed += handle =>
+            {
+                var db = handle.Status == AsyncOperationStatus.Succeeded ? handle.Result : null;
+                if (this == null)
+                {
+                    db?.Release();
+                    return;
+                }
+                if (db == null)
+                {
+                    Debug.LogError("[World] no skill data, skills are not shown: " + handle.OperationException?.Message);
+                    return;
+                }
+                _skillDb = db;
+                UseSkillData(db, SoundSystem.Centre);
+            };
+        }
+
+        /// <summary>The skill catalog is there: the session learns it and the view is wired when the presenter is too.</summary>
+        internal void UseSkillData(SkillDatabase db, ISoundCentre sounds)
+        {
+            if (Session == null || Skills == null) return;
+            Session.UseSkills(Skills, db, sounds);
+            _skillsUsed = true;
+            WireSkillView();
+        }
+
+        // Needs the skills in the session and the presenter, in either order (D12): effects, markers, bars, cursor.
+        void WireSkillView()
+        {
+            if (!_skillsUsed || _presenter == null || Session?.SkillTimeline == null) return;
+            var stage = new PresenterSkillStage(_presenter);
+            _skillEffects?.Dispose();
+            _skillEffects = new SkillEffectPlayer(transform, stage);
+            Session.UseSkillView(_skillEffects, stage);
+            var shader = Combat != null ? Combat.OverlayShader : null;
+            _skillMarkers?.Dispose();
+            _skillMarkers = null;
+            if (shader != null)
+            {
+                if (_markerMaterial == null)
+                    _markerMaterial = new Material(shader) { name = "Skill Unit Markers", mainTexture = Texture2D.whiteTexture, hideFlags = HideFlags.DontSave };
+                _skillMarkers = new SkillUnitMarkers(transform, _markerMaterial, Skills, stage);
+                _skillMarkers.Use(Session.SkillUnits, _skillDb);
+            }
+            if (_castBars == null) _castBars = gameObject.AddComponent<CastBarOverlay>();
+            _castBars.Use(Session, _skillDb, HeadOf, shader, Skills.CastBars);
+            var input = FindAnyObjectByType<OwnInput>();
+            if (input != null && _skillDb != null)
+            {
+                int action = _skillDb != null ? (int)_skillDb.Constant(SkillConstantKey.TargetCursorAction).Number : -1;
+                input.SkillCursor = new SkillCursor(input.Mouse, input.Cursor, Session.SkillTimeline.Moments, () => Clock.Now, action, _skillDb.CellMarkerEffect);
+            }
+        }
+
+        bool HeadOf(uint id, Camera camera, out Vector3 head) => UnitHeads.Of(_presenter, id, camera, out head);
+
         internal void UseAssets(AddressablesUnitAssetSource source)
         {
             _assets = source;
@@ -116,6 +198,7 @@ namespace Uninarok.World.View
                 _overlay.SpriteMaterial = UnitMaterial;
                 _overlay.Use(Session, presenter, Combat);
             }
+            WireSkillView();
             if (_map != null) ShowMap();
         }
 
@@ -163,6 +246,7 @@ namespace Uninarok.World.View
             _presenter?.ReleaseAll();
             if (_presenter != null) _presenter.Map = null;
             if (_overlay != null) _overlay.Clear();
+            if (_castBars != null) _castBars.Clear();
             _map = null;
             if (!_mapReady) return;
             _mapReady = false;
@@ -193,12 +277,28 @@ namespace Uninarok.World.View
             uint now = Clock.Now;
             model.Advance(now);
             Session.Combat.Tick(now);         // SPEC-0011, PLAN-0011 §2
+            using (SkillsMarker.Auto())
+            {
+                if (_skillsUsed)
+                {
+                    Session.SkillUse.Tick(now);
+                    Session.SkillTimeline?.Advance(now); // before the combat one: the movement shows in the same frame
+                }
+            }
             Session.Timeline?.Advance(now);
             Session.Restart.Update(now);
             if (_presenter != null && _map != null)
             {
                 _presenter.Sync(model);
                 if (CameraRig != null && CameraRig.Follow == null) FollowOwn();
+            }
+            if (_skillsUsed)
+            {
+                using (SkillsMarker.Auto())
+                {
+                    _skillEffects?.Advance(now);
+                    if (_map != null) _skillMarkers?.Refresh();
+                }
             }
         }
 
@@ -213,6 +313,10 @@ namespace Uninarok.World.View
             Session?.Dispose();
             _presenter?.Dispose();
             _scenes?.Dispose();
+            _skillEffects?.Dispose();
+            _skillMarkers?.Dispose();
+            if (_markerMaterial != null) Destroy(_markerMaterial);
+            _skillDb?.Release();
             if (_ownsAssets) _assets?.Dispose();
         }
     }
