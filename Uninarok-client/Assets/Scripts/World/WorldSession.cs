@@ -123,6 +123,19 @@ namespace Uninarok.World
             Timeline.Use(Model);
         }
 
+        // stub de T2.1, substituído em T2.2/T3.1/T4.4 (PLAN-0015 4.9): o modelo e o uso de skills da sessão.
+        /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
+        public OwnSkills Skills => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        /// <summary>Os casts em andamento do mapa.</summary>
+        public SkillCasts Casts => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        /// <summary>As unidades de skill de chão do mapa (SPEC-0015 FR-11).</summary>
+        public SkillUnits SkillUnits => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        /// <summary>O uso de skills do personagem próprio (SPEC-0015 FR-2).</summary>
+        public OwnSkillUse SkillUse => throw new NotImplementedException("stub de T2.1, substituído em T3.1");
+        /// <summary>Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9).</summary>
+        public void UseSkills(SkillSettings settings, Uninarok.SkillData.SkillDatabase db, Uninarok.Audio.ISoundCentre sounds, int slots = 2048) =>
+            throw new NotImplementedException("stub de T2.1, substituído em T3.1/T4.4");
+
         public ServerClock Clock => _clock;
         public WorldSettings Settings => _settings;
 

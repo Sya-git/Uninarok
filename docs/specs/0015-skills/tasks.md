@@ -38,7 +38,7 @@
 
 ## Fase 2: Modelo de skills
 
-- [ ] **T2.1** [core] Escrever os testes de modelo, regras, uso próprio e andar (teste primeiro, plan §6.1): grupos `OwnSkills_*`, `SkillUnits_*`, `SkillRules_*`, `OwnSkillUse_*`, `OwnCharacter_RequestWalk_CastingLocked_*` e `_FreeCast_Sends`. Stubs dos contratos de §4.2 e §4.3 lançando `NotImplementedException`; testes marcados `[Ignore("pending T2.2")]` (modelo) ou `[Ignore("pending T3.1")]` (uso e andar). (FR-1, FR-2, FR-3, FR-4, FR-7, FR-9, FR-11)
+- [x] **T2.1** [core] Escrever os testes de modelo, regras, uso próprio e andar (teste primeiro, plan §6.1): grupos `OwnSkills_*`, `SkillUnits_*`, `SkillRules_*`, `OwnSkillUse_*`, `OwnCharacter_RequestWalk_CastingLocked_*` e `_FreeCast_Sends`. Stubs dos contratos de §4.2 e §4.3 lançando `NotImplementedException`; testes marcados `[Ignore("pending T2.2")]` (modelo) ou `[Ignore("pending T3.1")]` (uso e andar). (FR-1, FR-2, FR-3, FR-4, FR-7, FR-9, FR-11)
   *Done when:* o assembly de teste compila e a execução reporta esses testes como ignorados, não falhos.
 
 - [ ] **T2.2** [core] Implementar `SkillTarget`, `OwnSkill`, `OwnSkills`, `SkillCasts`, `SkillUnits`, `SkillRules` e `SkillSettings` (plan §4.2, §4.9; asset `Assets/Settings/World/SkillSettings.asset` com os padrões de §4.9). `WorldSession` ganha `Skills`, `Casts`, `SkillUnits` e os handlers de `SKILL_LIST`, `SKILL_ADD`, `SKILL_UPDATE`, `SKILL_LEVEL_UP`, `SKILL_REMOVE`, `STATUS_CHANGE` (46), `SKILL_COOLDOWN`, `SKILL_UNIT_ENTRY` e `SKILL_UNIT_REMOVE`; `Reset` só com personagem novo ou login (S1); `EndMap` limpa `Casts` e `SkillUnits`. Remover os `Ignore` de T2.1 deste grupo. (FR-1, FR-7, FR-9, FR-11, FR-15)

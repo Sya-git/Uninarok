@@ -20,6 +20,8 @@ namespace Uninarok.World
         Occupied,
         SameCell,
         NotInGame,
+        /// <summary>Cast próprio em andamento sem Free Cast: nada é enviado nem cancelado (SPEC-0015 FR-7).</summary>
+        Casting,
     }
 
     /// <summary>
