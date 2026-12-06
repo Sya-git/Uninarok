@@ -3,14 +3,13 @@ using static Uninarok.World.Tests.SkillTestKit;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0015 FR-11 (PLAN-0015 4.2): unidades de skill de chão como entidades do modelo. Teste primeiro: ignorados até T2.2.
+    // SPEC-0015 FR-11 (PLAN-0015 4.2): unidades de skill de chão como entidades do modelo.
     public class SkillUnitsTests
     {
-        const string Pending = "pending T2.2";
         const uint A = 0x068EB5F0, B = 0x068EB5F1, Creator = 2000003;
         const int FireWallUnit = 0x7F;
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_Upsert_AddsAUnitWithItsFields()
         {
             var units = new SkillUnits();
@@ -23,7 +22,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(i, found);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_Upsert_OfTheSameId_UpdatesInPlace()
         {
             var units = new SkillUnits();
@@ -36,7 +35,7 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(version, units[second].Version);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_HiddenUnit_IsKept_NotVisible()
         {
             var units = new SkillUnits();
@@ -48,7 +47,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, units.Count, "aparecer não duplica");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_Remove_ReturnsTheUnit_AndKeepsTheOthers()
         {
             var units = new SkillUnits();
@@ -62,7 +61,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(B, units[i].Id);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_Remove_OfAnUnknownId_IsFalse()
         {
             var units = new SkillUnits();
@@ -71,7 +70,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, units.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_Clear_RemovesEverything()
         {
             var units = new SkillUnits();
@@ -82,7 +81,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(units.TryGet(A, out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillUnits_ThroughTheSession_FollowTheServer_AndTheMapEnd()
         {
             using var rig = new SkillRig(null, FireWall);

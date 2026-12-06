@@ -1,9 +1,8 @@
-using System;
 using Uninarok.SkillData;
 
 namespace Uninarok.World
 {
-    // stub de T2.1, substituído em T2.2/T3.1 (PLAN-0015 4.2). Só os contratos; o corpo lança NotImplementedException.
+    // Tipos do modelo de skills (PLAN-0015 4.2). Só dados; as regras vivem em SkillRules.
 
     /// <summary>O tipo de alvo de uma skill, derivado de <c>inf</c> (PLAN-0015 D10).</summary>
     public enum SkillTarget : byte { Passive, Self, Unit, Ground }
@@ -19,8 +18,8 @@ namespace Uninarok.World
             Id = id; Level = level; Sp = sp; Range = range; Inf = inf; Upgradable = upgradable;
         }
 
-        public SkillTarget Target => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
-        public bool IsSupport => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        public SkillTarget Target => SkillRules.TargetOf(Inf);
+        public bool IsSupport => SkillRules.IsSupport(Inf);
     }
 
     /// <summary>Um cast em andamento (PLAN-0015 4.2).</summary>
@@ -41,6 +40,7 @@ namespace Uninarok.World
         public int UnitType, Radius, Level;
         public short X, Y;
         public bool Visible;
+        /// <summary>Cresce a cada atualização da unidade, para a vista saber que mudou.</summary>
         public int Version;
     }
 }

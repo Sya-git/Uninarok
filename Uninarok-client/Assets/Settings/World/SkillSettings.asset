@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14c2b282a3a66540b184a7416757f2a, type: 3}
+  m_Name: SkillSettings
+  m_EditorClassIdentifier: Uninarok.World::Uninarok.World.SkillSettings
+  ApproachRepeatMs: 200
+  ReplyWatchMs: 600
+  ReplyRetries: 2
+  FastMoveWindowMs: 1000
+  LabelPool: 32
+  CastBars: 64
+  EffectsCategory: {fileID: 11400000, guid: ba5f567a101be424fbc08bc19e0152bf, type: 2}
+  UnitPlaceholderColour: {r: 1, g: 0.5, b: 0.1, a: 0.5}

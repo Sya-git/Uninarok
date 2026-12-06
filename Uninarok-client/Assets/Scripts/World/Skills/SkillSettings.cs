@@ -1,12 +1,37 @@
 using UnityEngine;
+using Uninarok.Audio;
 
 namespace Uninarok.World
 {
-    /// <summary>stub de T2.1, substituído em T2.2 (asset e demais campos de PLAN-0015 4.9). Só o que os testes de uso próprio leem.</summary>
+    /// <summary>
+    /// Os valores de engenharia de skills (PLAN-0015 4.9; todo valor por skill vem de <c>SkillDatabase</c>).
+    /// <c>Settings/World/SkillSettings.asset</c>.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Uninarok/Skill Settings", fileName = "SkillSettings")]
     public sealed class SkillSettings : ScriptableObject
     {
+        [Header("Uso próprio (4.3)")]
+        [Tooltip("No máximo um pedido de caminhada em direção ao alvo a cada tanto, em ms.")]
         [Min(50)] public int ApproachRepeatMs = 200;
+        [Tooltip("Sem resposta do servidor a um pedido de uso por tanto, em ms, o pedido é repetido.")]
         [Min(50)] public int ReplyWatchMs = 600;
+        [Tooltip("Quantas vezes o pedido é repetido antes de desistir.")]
         [Min(0)] public int ReplyRetries = 2;
+
+        [Header("Movimento do lançador (4.5)")]
+        [Tooltip("Um movimento de outra origem dentro desta janela, em ms, vale como pulo rápido.")]
+        [Min(0)] public int FastMoveWindowMs = 1000;
+
+        [Header("Vista (4.7, 4.8)")]
+        [Tooltip("Rótulos de nome de skill simultâneos.")]
+        [Min(1)] public int LabelPool = 32;
+        [Tooltip("Barras de cast simultâneas.")]
+        [Min(1)] public int CastBars = 64;
+
+        [Header("Som e unidades (4.6, 4.9)")]
+        [Tooltip("A categoria dos sons de efeitos de skills.")]
+        public SoundCategory EffectsCategory;
+        [Tooltip("A cor da unidade de skill de chão sem efeito no catálogo.")]
+        public Color UnitPlaceholderColour = new Color(1f, 0.5f, 0.1f, 0.5f);
     }
 }

@@ -56,6 +56,16 @@ namespace Uninarok.World
         readonly PacketHandler<RESURRECTION> _onResurrection;
         readonly PacketHandler<ACTION_FAILURE> _onActionFailure;
         readonly PacketHandler<ITEM_PICKUP_ACK> _onPickupAnswer;
+        // SPEC-0015
+        readonly PacketHandler<SKILL_LIST> _onSkillList;
+        readonly PacketHandler<SKILL_ADD> _onSkillAdd;
+        readonly PacketHandler<SKILL_UPDATE> _onSkillUpdate;
+        readonly PacketHandler<SKILL_LEVEL_UP> _onSkillLevelUp;
+        readonly PacketHandler<SKILL_REMOVE> _onSkillRemove;
+        readonly PacketHandler<STATUS_CHANGE> _onStatusChange;
+        readonly PacketHandler<SKILL_COOLDOWN> _onSkillCooldown;
+        readonly PacketHandler<SKILL_UNIT_ENTRY> _onSkillUnitEntry;
+        readonly PacketHandler<SKILL_UNIT_REMOVE> _onSkillUnitRemove;
 
         public WorldSession(INetworkClient client, NetworkFlow flow, ServerClock clock, WorldSettings settings)
         {
@@ -88,6 +98,15 @@ namespace Uninarok.World
             _onResurrection = OnResurrection;
             _onActionFailure = OnActionFailure;
             _onPickupAnswer = OnPickupAnswer;
+            _onSkillList = OnSkillList;
+            _onSkillAdd = OnSkillAdd;
+            _onSkillUpdate = OnSkillUpdate;
+            _onSkillLevelUp = OnSkillLevelUp;
+            _onSkillRemove = OnSkillRemove;
+            _onStatusChange = OnStatusChange;
+            _onSkillCooldown = OnSkillCooldown;
+            _onSkillUnitEntry = OnSkillUnitEntry;
+            _onSkillUnitRemove = OnSkillUnitRemove;
             Own = new OwnCharacter(this, client, _flow);
             Combat = new OwnCombat(this, client, _flow);
             Restart = new RestartPrompt(this, client, _flow);
@@ -123,18 +142,37 @@ namespace Uninarok.World
             Timeline.Use(Model);
         }
 
-        // stub de T2.1, substituído em T2.2/T3.1/T4.4 (PLAN-0015 4.9): o modelo e o uso de skills da sessão.
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
-        public OwnSkills Skills => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
-        /// <summary>Os casts em andamento do mapa.</summary>
-        public SkillCasts Casts => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        public OwnSkills Skills { get; } = new OwnSkills(null);
+
+        /// <summary>Os casts em andamento do mapa (SPEC-0015 FR-5).</summary>
+        public SkillCasts Casts { get; private set; } = new SkillCasts();
+
         /// <summary>As unidades de skill de chão do mapa (SPEC-0015 FR-11).</summary>
-        public SkillUnits SkillUnits => throw new NotImplementedException("stub de T2.1, substituído em T2.2");
+        public SkillUnits SkillUnits { get; } = new SkillUnits();
+
+        /// <summary>Os valores de skills da sessão; nulo até <see cref="UseSkills"/>.</summary>
+        public SkillSettings SkillSettings { get; private set; }
+
+        // stub de T2.1, substituído em T3.1 (PLAN-0015 4.9).
         /// <summary>O uso de skills do personagem próprio (SPEC-0015 FR-2).</summary>
         public OwnSkillUse SkillUse => throw new NotImplementedException("stub de T2.1, substituído em T3.1");
-        /// <summary>Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9).</summary>
-        public void UseSkills(SkillSettings settings, Uninarok.SkillData.SkillDatabase db, Uninarok.Audio.ISoundCentre sounds, int slots = 2048) =>
-            throw new NotImplementedException("stub de T2.1, substituído em T3.1/T4.4");
+
+        /// <summary>
+        /// Liga os valores e o catálogo de skills à sessão (PLAN-0015 4.9). T2.2: o catálogo (pode ser nulo: só o modelo) e os
+        /// slots dos casts; T3.1 e T4.4 acrescentam o uso próprio, a linha do tempo e o som.
+        /// </summary>
+        public void UseSkills(SkillSettings settings, Uninarok.SkillData.SkillDatabase db, Uninarok.Audio.ISoundCentre sounds, int slots = 2048)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            SkillSettings = settings;
+            Skills.Use(db);
+            if (slots != Casts.Capacity)
+            {
+                Casts = new SkillCasts(slots);
+                Casts.OwnId = Model?.OwnId ?? 0;
+            }
+        }
 
         public ServerClock Clock => _clock;
         public WorldSettings Settings => _settings;
@@ -191,6 +229,7 @@ namespace Uninarok.World
             else if (entry.StartTick == 0 && _settings.WarpKeepsDirection) facing = _ownFacing; // D14
             Model.Upsert(context.AccountId, EntityKind.Player, _ownLook, _ownSpeed, entry.Position.X, entry.Position.Y, facing, HeadDirection.Straight, state);
             Model.OwnId = context.AccountId;
+            Casts.OwnId = context.AccountId;
             SetOwnHp();
         }
 
@@ -228,6 +267,8 @@ namespace Uninarok.World
         {
             Combat.Cancel();
             Timeline?.Use(null);
+            Casts.Clear();
+            SkillUnits.Clear();
             var model = Model;
             if (model == null) return;
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -266,6 +307,7 @@ namespace Uninarok.World
                     _ownSpeed = 0;
                     _statusKnown = false;
                     Status.Reset();
+                    Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                 }
             }
         }
@@ -296,6 +338,15 @@ namespace Uninarok.World
             _subscriptions.Add(_onResurrection);
             _subscriptions.Add(_onActionFailure);
             _subscriptions.Add(_onPickupAnswer);
+            _subscriptions.Add(_onSkillList);
+            _subscriptions.Add(_onSkillAdd);
+            _subscriptions.Add(_onSkillUpdate);
+            _subscriptions.Add(_onSkillLevelUp);
+            _subscriptions.Add(_onSkillRemove);
+            _subscriptions.Add(_onStatusChange);
+            _subscriptions.Add(_onSkillCooldown);
+            _subscriptions.Add(_onSkillUnitEntry);
+            _subscriptions.Add(_onSkillUnitRemove);
             _subscriptions.Add(_onStand);
             _subscriptions.Add(_onNew);
             _subscriptions.Add(_onMoveEntry);
@@ -432,6 +483,38 @@ namespace Uninarok.World
         }
 
         void OnResurrection(in RESURRECTION p) => Model?.SetState(p.UnitId, EntityState.Standing);
+
+        // ---- skills (SPEC-0015, PLAN-0015 4.2) ----
+        // A lista é da sessão, não do mapa: chega antes de BeginMap e vale sem modelo. As unidades de chão são do mapa.
+
+        void OnSkillList(in SKILL_LIST p) => Skills.Replace(p);
+
+        void OnSkillAdd(in SKILL_ADD p) => Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+
+        void OnSkillUpdate(in SKILL_UPDATE p) => Skills.Upsert(new OwnSkill(p.Id, p.Level, p.Sp, p.Range, p.Inf, p.UpFlag != 0));
+
+        void OnSkillLevelUp(in SKILL_LEVEL_UP p) => Skills.SetLevel(p);
+
+        void OnSkillRemove(in SKILL_REMOVE p) => Skills.Remove(p.Id);
+
+        // D10: do ícone de estado só o delay pós-cast (46) do próprio personagem; Left zero (ou fim) o limpa.
+        void OnStatusChange(in STATUS_CHANGE p)
+        {
+            if (p.Index != STATUS_CHANGE.PostDelayIcon || p.UnitId != _flow.Context.AccountId) return;
+            Skills.SetDelay(p.State == 0 || p.Left == 0 ? 0 : unchecked(_clock.Now + p.Left));
+        }
+
+        void OnSkillCooldown(in SKILL_COOLDOWN p) => Skills.SetCooldown(p.SkillId, unchecked(_clock.Now + p.DelayMs));
+
+        void OnSkillUnitEntry(in SKILL_UNIT_ENTRY p)
+        {
+            if (Model != null) SkillUnits.Upsert(p);
+        }
+
+        void OnSkillUnitRemove(in SKILL_UNIT_REMOVE p)
+        {
+            if (Model != null) SkillUnits.Remove(p.UnitId, out _);
+        }
 
         // ---- wire to model ----
 

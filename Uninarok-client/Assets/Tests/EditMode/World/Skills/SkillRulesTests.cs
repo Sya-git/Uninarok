@@ -4,10 +4,9 @@ using static Uninarok.World.Tests.SkillTestKit;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0015 FR-2, FR-4, FR-7 (PLAN-0015 4.3, S3, S14, D12): regras puras. Teste primeiro: ignorados até T2.2.
+    // SPEC-0015 FR-2, FR-4, FR-7 (PLAN-0015 4.3, S3, S14, D12): regras puras.
     public class SkillRulesTests
     {
-        const string Pending = "pending T2.2";
 
         static OwnSkill Of(in SkillSpec s) => new OwnSkill(s.Id, s.Level, s.Sp, s.Range, s.Inf, s.Up);
 
@@ -19,11 +18,10 @@ namespace Uninarok.World.Tests
         [TestCase(0x04, SkillTarget.Self)]
         [TestCase(0x10, SkillTarget.Unit)]
         [TestCase(0x22, SkillTarget.Ground)]
-        [Ignore(Pending)]
         public void SkillRules_TargetOf_ReadsTheInfBits(int inf, SkillTarget expected) =>
             Assert.AreEqual(expected, SkillRules.TargetOf(inf));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_SupportAndTrapBits()
         {
             Assert.IsTrue(SkillRules.IsSupport(0x10));
@@ -34,7 +32,7 @@ namespace Uninarok.World.Tests
 
         // ---- ofensiva, suporte e Shift (FR-2) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_Allows_Offensive_AliveMonsterOnly()
         {
             var bash = Of(Bash);
@@ -45,7 +43,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(SkillRules.Allows(bash, EntityKind.Player, EntityState.Standing, true, false), "nem o próprio");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_Allows_Support_OwnAndLivingPlayers_MonsterOnlyWithShift()
         {
             var agi = Of(IncreaseAgi);
@@ -60,27 +58,27 @@ namespace Uninarok.World.Tests
 
         // ---- Free Cast e guild (FR-7, S14) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_WalkLocked_OnlyWhileCasting()
         {
             Assert.IsFalse(SkillRules.WalkLocked(false, false, SkillFlags.None));
             Assert.IsTrue(SkillRules.WalkLocked(true, false, SkillFlags.None));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_WalkLocked_FreeCastLearned_Unlocks()
         {
             Assert.IsFalse(SkillRules.WalkLocked(true, true, SkillFlags.None));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_WalkLocked_CatalogFreeCastFlags_Unlock_WithoutFreeCast()
         {
             Assert.IsFalse(SkillRules.WalkLocked(true, false, SkillFlags.FreeCastNormal));
             Assert.IsFalse(SkillRules.WalkLocked(true, false, SkillFlags.FreeCastReduced));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_WalkLocked_GuildSkillsIgnoreFreeCast()
         {
             Assert.IsTrue(SkillRules.WalkLocked(true, true, SkillFlags.Guild));
@@ -89,7 +87,7 @@ namespace Uninarok.World.Tests
 
         // ---- movimento do lançador (FR-4) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_CasterKindOf_DoramJobs_Monsters_AndTheRest()
         {
             Assert.AreEqual(CasterKind.Doram, SkillRules.CasterKindOf(EntityKind.Player, 4218), "Summoner");
@@ -98,7 +96,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(CasterKind.Monster, SkillRules.CasterKindOf(EntityKind.Monster, 1002));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillRules_UseHoldMs_IsTheLongerOfAttackMtAndTheMinimum()
         {
             Assert.AreEqual(400, SkillRules.UseHoldMs(200, 400));

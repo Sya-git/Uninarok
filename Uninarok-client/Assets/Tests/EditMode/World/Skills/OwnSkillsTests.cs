@@ -8,10 +8,9 @@ using static Uninarok.World.Tests.SkillTestKit;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0015 FR-1, FR-9 (PLAN-0015 4.2): as skills do personagem próprio. Teste primeiro: ignorados até T2.2.
+    // SPEC-0015 FR-1, FR-9 (PLAN-0015 4.2): as skills do personagem próprio.
     public class OwnSkillsTests
     {
-        const string Pending = "pending T2.2";
 
         SkillDatabase _db;
         readonly List<string> _warnings = new List<string>();
@@ -44,7 +43,7 @@ namespace Uninarok.World.Tests
 
         // ---- lista, add, update, level-up, remove (FR-1) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_List_HoldsEachSkillAsTheServerGaveIt()
         {
             var skills = Skills(Bash, IncreaseAgi, FireWall, Sword);
@@ -61,7 +60,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(skills.TryGet(MagnumBreak.Id, out _), "não aprendida");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_List_UpgradableComesFromTheUpFlag()
         {
             var skills = Skills(new SkillSpec(Bash.Id, Bash.IdName, Bash.Inf, 3, up: true));
@@ -69,7 +68,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(bash.Upgradable);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_ANewList_ReplacesTheOldOne()
         {
             var skills = Skills(Bash, Endure, Heal);
@@ -79,7 +78,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(skills.TryGet(Bash.Id, out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Add_AddsAnUnknownSkill_AndUpdatesAKnownOne()
         {
             var skills = Skills(Bash);
@@ -91,7 +90,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((4, 18, true), (bash.Level, bash.Sp, bash.Upgradable));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_LevelUp_ChangesLevelSpRangeAndFlag_KeepsInf()
         {
             var skills = Skills(FireBolt);
@@ -100,7 +99,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((7, 21, 10, true, FireBolt.Inf), (s.Level, s.Sp, s.Range, s.Upgradable, s.Inf));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_LevelUp_OfAnUnknownSkill_AddsIt()
         {
             var skills = Skills(Bash);
@@ -110,7 +109,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, s.Level);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Remove_DropsTheSkill_AndIgnoresAnUnknownId()
         {
             var skills = Skills(Bash, Endure);
@@ -122,7 +121,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, skills.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Version_ChangesWithTheList_NotWithDelays()
         {
             var skills = new OwnSkills(_db);
@@ -146,7 +145,7 @@ namespace Uninarok.World.Tests
 
         // ---- delays (FR-9) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Delay_IsSetAndCleared()
         {
             var skills = Skills(Bash);
@@ -157,7 +156,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0u, skills.DelayUntil);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Cooldown_IsPerSkill()
         {
             var skills = Skills(Bash, Endure);
@@ -167,7 +166,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(skills.TryGetCooldown(Endure.Id, out _));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Delay46_OfTheOwnCharacter_SetsNowPlusLeft_AndZeroClears()
         {
             using var rig = new SkillRig(null, Bash);
@@ -177,7 +176,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0u, rig.Session.Skills.DelayUntil);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Delay46_OfAnotherUnit_IsIgnored()
         {
             using var rig = new SkillRig(null, Bash);
@@ -185,7 +184,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0u, rig.Session.Skills.DelayUntil);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Cooldown_PacketSetsNowPlusDelay()
         {
             using var rig = new SkillRig(null, Bash);
@@ -196,7 +195,7 @@ namespace Uninarok.World.Tests
 
         // ---- sessão: entre mapas, reset (S1) ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_AreKeptAcrossMaps_AndAWarpOnTheSameMapServer()
         {
             using var rig = new SkillRig(null, Bash, Endure);
@@ -208,7 +207,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, rig.Session.Skills.Count);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_AnotherCharacter_StartsOver()
         {
             using var rig = new SkillRig(null, Bash, Endure);
@@ -219,7 +218,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0u, rig.Session.Skills.DelayUntil);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_Reset_EmptiesListDelayAndCooldowns()
         {
             var skills = Skills(Bash, Endure);
@@ -233,7 +232,7 @@ namespace Uninarok.World.Tests
 
         // ---- catálogo: id ausente (FR-1) e Free Cast ----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_UnknownId_IsHeldById_WithOneWarningPerId()
         {
             var unknown = new SkillSpec(9999, "", 0x01, 3);
@@ -248,7 +247,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _warnings.FindAll(w => w.Contains("9999")).Count, "nunca de novo para o mesmo id");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_HasFreeCast_WhenSaFreecastIsLearned()
         {
             Assert.IsFalse(Skills(Bash).HasFreeCast);
@@ -258,7 +257,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(skills.HasFreeCast);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OwnSkills_WithoutACatalog_HasNoFreeCast_AndNoWarning()
         {
             var skills = new OwnSkills(null);
