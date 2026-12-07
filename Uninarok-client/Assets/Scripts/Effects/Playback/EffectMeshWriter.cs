@@ -234,6 +234,9 @@ namespace Uninarok.Effects
             }
 
             mesh.SetVertexBufferParams(usedVertices, attributes);
+            // O buffer nasce sem inicializar e `subMeshCount` lê os vértices: lixo (NaN) dispara "Invalid MinMaxAABB".
+            for (int v = 0; v < usedVertices; v++) vertices[v] = default;
+            mesh.SetVertexBufferData(vertices, 0, 0, usedVertices, 0, FrameFlags);
             mesh.SetIndexBufferParams(usedIndices, IndexFormat.UInt16);
             mesh.SetIndexBufferData(indices, 0, 0, usedIndices, BindFlags);
             mesh.bounds = new Bounds(Vector3.zero, Vector3.one);   // Clear() leaves the bounds invalid; subMeshCount converts them (EndLayout sets the real ones)
