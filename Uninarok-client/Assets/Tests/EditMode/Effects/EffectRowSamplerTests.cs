@@ -445,6 +445,24 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
+        public void Part_Length_AnEarlierCopyMayEndLast_FR12()
+        {
+            var d = Part();
+            d.Duplicate = 4; d.TimeBetweenDupli = 10f; d.Duration = Between(500f, 2000f);
+            bool earlier = false;
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                float latest = 0f;
+                for (int copy = 0; copy < 4; copy++)
+                    latest = Mathf.Max(latest, EffectRowSampler.CopyBirth(d, copy) + EffectRowSampler.CopyLife(d, copy, seed));
+                Assert.AreEqual(latest, EffectRowSampler.Length(d, 1, seed, settings), Tol, "semente " + seed);
+                Assert.AreEqual(latest, EffectRowSampler.CyclePeriod(d, settings, 1, seed), Tol, "o período segue o Length");
+                earlier |= latest > EffectRowSampler.CopyBirth(d, 3) + EffectRowSampler.CopyLife(d, 3, seed) + Tol;
+            }
+            Assert.IsTrue(earlier, "alguma semente faz uma cópia anterior acabar depois da última");
+        }
+
+        [Test]
         public void Part_CyclePeriod_RepeatDelayAndDelayLate_WithoutTheFirstDelayStart_FR12()
         {
             var d = Part();
@@ -622,12 +640,12 @@ namespace Uninarok.Effects.Tests
         };
 
         // Aos 0,5 s de uma vida de 2 s: p = 0,25; o crescimento das animações 1 e 2 dura no máximo 1 s, então está em 0,5.
-        [TestCase(0, 4f, 2f, 6f, Ignore = "pending T13.7")]
-        [TestCase(1, 4f, 2f, 3f, Ignore = "pending T13.7")]
-        [TestCase(2, 2f, 2f, 6f, Ignore = "pending T13.7")]
-        [TestCase(3, 3f, 1.5f, 3f, Ignore = "pending T13.7")]
-        [TestCase(4, 1f, 0.5f, 6f, Ignore = "pending T13.7")]
-        [TestCase(5, 4f, 2f, 3f, Ignore = "pending T13.7")]
+        [TestCase(0, 4f, 2f, 6f)]
+        [TestCase(1, 4f, 2f, 3f)]
+        [TestCase(2, 2f, 2f, 6f)]
+        [TestCase(3, 3f, 1.5f, 3f)]
+        [TestCase(4, 1f, 0.5f, 6f)]
+        [TestCase(5, 4f, 2f, 3f)]
         public void Ring_Animation_ShapesRadiiAndHeight_FR12(int animation, float top, float bottom, float height)
         {
             var d = Cylinder();
@@ -639,7 +657,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(height * Cell, r.Height, Tol, "altura");
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Ring_CenterColourAndQuarterFades_FR12()
         {
             var d = Cylinder();
@@ -658,7 +676,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsFalse(Ring(d, 2.1f).Visible);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Ring_SpinIsAQuarterDegreePerMillisecond_FR12()
         {
             var d = Cylinder();
@@ -668,7 +686,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0f, Mathf.DeltaAngle(375f, Ring(d, 1.5f).SpinDegrees), Tol);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Ring_Tilt_PlusATruncatedRandomDrawnOncePerCopy_FR12()
         {
             var d = Cylinder();
@@ -685,7 +703,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Ring_PartialArc_StretchesTheTextureOverTheShownSides_FR12()
         {
             var d = Cylinder();
@@ -700,7 +718,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.2f, r.UPerSide, 1e-5f);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Ring_SameSeed_SameSample_InAnyOrder_AndAllocatesNothing_FR9()
         {
             var d = Cylinder();
@@ -734,7 +752,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(expected, frame, "idade " + age);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_Action_IsTheSideActionInHalfOfTheDraws_FR12()
         {
             var d = Spr();
@@ -752,7 +770,7 @@ namespace Uninarok.Effects.Tests
             Assert.That(side, Is.InRange(400, 600));
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_FrameTime_FromTheActOrDelayFrame_FR12()
         {
             var d = Spr();
@@ -765,7 +783,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.01f, Life(d), 1e-5f, "no mínimo 1 ms por quadro");
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_FrameTime_InTicks_WinsOverDelayFrame_AndFirstFrameShortensTheLife_FR12()
         {
             var d = Spr();
@@ -786,7 +804,7 @@ namespace Uninarok.Effects.Tests
             CollectionAssert.AreEqual(new[] { true, true, true }, seen);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_PlayedOnce_EndsAfterTheLastFrame_UnlessStopAtEndOrHold_FR12()
         {
             var d = Spr();
@@ -806,7 +824,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(1f, Life(d), Tol, "sem duration escrito não há o que estender");
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_Drawn_LimitsTheLifeInTicks_FR12()
         {
             var d = Spr();
@@ -821,7 +839,7 @@ namespace Uninarok.Effects.Tests
             AssertFrame(d, 1.05f, 9);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_RepeatWithDuration_LoopsTheFramesUntilItEnds_FR12()
         {
             var d = Spr();
@@ -832,7 +850,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsFalse(Frame(d, 2.55f, out _));
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_CopyBirth_SprDelayPlusTheInterval_FR12()
         {
             var d = Spr();
@@ -841,7 +859,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.7f, EffectRowSampler.CopyBirth(d, 2), Tol);
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_Sample_RaisedByYOffset_ScaledAndWithItsOwnAlpha_FR12()
         {
             var d = Spr();
@@ -858,7 +876,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor - Vector3.up * Cell, Sample(d, 0f).Pivot, "y para baixo");
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_PartWithSprite_HoldsFirstFrame_OrLoopsWithPlaySprite_FR12()
         {
             var d = Part();
@@ -870,7 +888,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(1, EffectRowSampler.PartSpriteFrame(d, 0.55f, 4, 100f));
         }
 
-        [Test, Ignore("pending T13.7")]
+        [Test]
         public void Spr_SameSeed_GivesTheSameResult_InAnyCallOrder_FR12()
         {
             var d = Spr();
