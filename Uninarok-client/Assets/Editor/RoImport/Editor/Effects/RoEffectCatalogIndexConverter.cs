@@ -43,11 +43,7 @@ namespace Uninarok.RoImport.Editor.Effects
             string authored = RoEffectOutputPaths.AuthoredRoot(ctx.Roots);
             string indexPath = RoEffectOutputPaths.Index(ctx.Roots);
 
-            var folders = new[] { generated, authored }.Where(AssetDatabase.IsValidFolder).ToArray();
-            var assetPaths = folders.Length == 0
-                ? new List<string>()
-                : AssetDatabase.FindAssets("t:EffectAsset", folders).Select(AssetDatabase.GUIDToAssetPath).Distinct().ToList();
-            assetPaths.Sort(StringComparer.Ordinal);
+            var assetPaths = EffectAssetPaths(generated, authored);
 
             // key -> (asset path, source missing); the ordinal-first asset path wins.
             var byKey = new SortedDictionary<string, (string asset, bool missing)>(StringComparer.Ordinal);
@@ -91,6 +87,22 @@ namespace Uninarok.RoImport.Editor.Effects
             var ledger = ctx.Ledger(RoEffectSpriteEntryConverter.LedgerCategory);
             ledger.Record(new RoLedgerEntry { Source = path.Canonical, SourceHash = Fingerprint(written), Rules = RulesVersion, Outputs = new[] { indexPath } }, ctx.Report);
             return new RoResult<UnityEngine.Object>(status, written);
+        }
+
+        /// <summary>
+        /// Os assets de efeito das pastas, achados pelos arquivos no disco e ordenados. Não usa <c>FindAssets("t:EffectAsset")</c>:
+        /// o índice de busca do Unity pode estar incompleto e fazia o rebuild perder mais de mil entradas existentes.
+        /// </summary>
+        public static List<string> EffectAssetPaths(params string[] folders)
+        {
+            var paths = folders.Where(AssetDatabase.IsValidFolder)
+                .SelectMany(f => System.IO.Directory.GetFiles(f, "*.asset", System.IO.SearchOption.AllDirectories))
+                .Select(f => f.Replace('\\', '/'))
+                .Where(p => AssetDatabase.GetMainAssetTypeAtPath(p) == typeof(EffectAsset))
+                .Distinct()
+                .ToList();
+            paths.Sort(StringComparer.Ordinal);
+            return paths;
         }
 
         // Existence only, through the importer's source; a key that is no source path (an authored or odd key) counts as present.
