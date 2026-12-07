@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Created** | 2026-11-24 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0002](../0002-ro-import-foundation/spec.md) (família de importadores, dados de jogo de trabalho), [SPEC-0003](../0003-rsm-models/spec.md) (modelos), [SPEC-0007](../0007-spr-act-pal-sprites/spec.md) e [SPEC-0008](../0008-sprite-catalog/spec.md) (sprites de efeito por nome), [SPEC-0009](../0009-unit-display/spec.md) (âncoras de unidade), [SPEC-0010](../0010-world-session/spec.md) (modelo de mundo, células, troca de mapa, linha de comando dev) |
