@@ -91,7 +91,7 @@ Um efeito é iniciado com uma **âncora** (a entidade ou célula onde ele aconte
 | `overlay`, `onTop` | 76 | R/B | Desenha sobre tudo, sem teste de profundidade (`onTop` em `spr`). |
 | `zIndex` | 133 | B | Ordem de desenho entre partes (padrão 0). |
 | `renderBeforeEntities` | 5 | B | Desenha antes das unidades (fica atrás delas). |
-| `shadowTexture` | 1 | B | Desenha uma sombra no chão junto da parte. |
+| `shadowTexture` | 1 | B | Desenha uma sombra no chão junto da parte. **Ainda não desenhada** (exceção do FR-12): listada como não tratada. |
 
 ## Textura e sprite
 
