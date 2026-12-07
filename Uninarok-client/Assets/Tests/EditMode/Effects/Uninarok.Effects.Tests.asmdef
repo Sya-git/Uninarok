@@ -7,7 +7,8 @@
         "Uninarok.Effects",
         "Uninarok.Effects.Editor",
         "Uninarok.Map",
-        "Uninarok.RoImport.Core"
+        "Uninarok.RoImport.Core",
+        "Uninarok.Sprites"
     ],
     "includePlatforms": [
         "Editor"

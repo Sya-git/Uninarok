@@ -14,8 +14,10 @@ namespace Uninarok.Effects
         /// <summary>Por tick: puro na moldura; sem alocação, sem estado.</summary>
         void Write(in EffectProcedureFrame frame, ref EffectDrawSpan draw);
 
-        /// <summary>Segundos de efeito em que o objeto do golpe <paramref name="hit"/> chega; &lt; 0 se a família não tem objeto por golpe.</summary>
-        float HitTime(EffectAsset asset, int hit);
+        /// <summary>Tick em que o objeto do golpe <paramref name="hit"/> chega; &lt; 0 se a família não tem objeto por golpe.
+        /// A semente é a da instância (o pouso depende de sorteios, D52); quem quer segundos multiplica pelo
+        /// <c>ProcedureTickSeconds</c> das suas configurações (D53).</summary>
+        int HitTick(EffectAsset asset, int hit, uint seed);
 
         /// <summary>Um objeto por golpe (lido pelo índice, D47).</summary>
         bool UsesHits { get; }
@@ -34,6 +36,28 @@ namespace Uninarok.Effects
         public readonly bool AnchorLost, OtherLost;
         public readonly EffectView View;
         public readonly EffectSettings Settings;
+
+        internal EffectProcedureFrame(EffectAsset asset, EffectProcedureParams parameters, float age, float length, int cycle,
+            int hits, int tick, uint seed, in Vector3 anchorNow, in Vector3 anchorBirth, in Vector3 otherNow, in Vector3 otherBirth,
+            bool anchorLost, bool otherLost, in EffectView view, EffectSettings settings)
+        {
+            Asset = asset;
+            Params = parameters;
+            Age = age;
+            Length = length;
+            Cycle = cycle;
+            Hits = hits;
+            Tick = tick;
+            Seed = seed;
+            AnchorNow = anchorNow;
+            AnchorBirth = anchorBirth;
+            OtherNow = otherNow;
+            OtherBirth = otherBirth;
+            AnchorLost = anchorLost;
+            OtherLost = otherLost;
+            View = view;
+            Settings = settings;
+        }
     }
 
     /// <summary>
