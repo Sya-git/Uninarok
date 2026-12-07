@@ -434,7 +434,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T16.7** [core] Preview: `RoEffectPreviewWindow` escolhe a âncora (alvo, conjurador ou célula sob o alvo), a outra ponta (conjurador, alvo ou nenhuma) e os golpes (1 a 10); um alternador faz o alvo andar em círculo; tocar uma pasta da árvore toca todos os assets dela com o mesmo contexto (`CollectFolder`). Casos novos em `EffectPreviewControllerTests`: tocar uma pasta toca N assets; a âncora escolhida vai ao contexto. (FR-11, FR-13)
   *Done when:* os casos novos de `EffectPreviewControllerTests` passam e a janela compila.
 
-- [ ] **T16.8** [core] Inspetor: `EffectInspectorModel` e `EffectInspectorPanel` mostram, para Part, Ring e Spr, os parâmetros como no arquivo (`Row.Parameters`), os não tratados (`Row.Unhandled`) e os valores duvidosos; para um procedural, a família e os parâmetros; para Shake, atraso e duração. Casos novos em `EffectInspectorModelTests` para um asset Part, um procedural e um Shake construídos em código. (FR-11, FR-12)
+- [x] **T16.8** [core] Inspetor: `EffectInspectorModel` e `EffectInspectorPanel` mostram, para Part, Ring e Spr, os parâmetros como no arquivo (`Row.Parameters`), os não tratados (`Row.Unhandled`) e os valores duvidosos; para um procedural, a família e os parâmetros; para Shake, atraso e duração. Casos novos em `EffectInspectorModelTests` para um asset Part, um procedural e um Shake construídos em código. (FR-11, FR-12)
   *Done when:* os casos novos de `EffectInspectorModelTests` passam.
 
 ## Fase 17: Custo, arquitetura e evidência da revisão (FR-4, FR-9, FR-12, FR-13, FR-14)

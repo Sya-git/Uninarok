@@ -148,6 +148,88 @@ namespace Uninarok.Effects.Tests
             Assert.That(m.Layers, Is.Empty);
         }
 
+        [Test]
+        public void PartAsset_ShowsParametersUnhandledAndDoubtful_FR12()
+        {
+            var asset = Memory(EffectKind.Part);
+            try
+            {
+                asset.Row = new EffectRowData
+                {
+                    Parameters = new[] { "duration=500", "sizeX=10", "foo=1" },
+                    Unhandled = new[] { "foo=1" },
+                };
+                asset.Doubtful = new[] { "fade: lead" };
+                var m = EffectInspectorModel.Build(asset);
+                Assert.That(m.Parameters, Is.EqualTo(new[] { "duration=500", "sizeX=10", "foo=1" }), "como no arquivo, na ordem");
+                Assert.That(m.Unhandled, Is.EqualTo(new[] { "foo=1" }));
+                Assert.That(m.Doubtful, Is.EqualTo(new[] { "fade: lead" }));
+                Assert.That(m.Family, Is.Null);
+
+                foreach (var kind in new[] { EffectKind.Ring, EffectKind.Spr })
+                {
+                    asset.Kind = kind;
+                    Assert.That(EffectInspectorModel.Build(asset).Parameters.Count, Is.EqualTo(3), kind.ToString());
+                }
+            }
+            finally { Object.DestroyImmediate(asset); }
+        }
+
+        [Test]
+        public void ProceduralAsset_ShowsFamilyAndParameters_FR11()
+        {
+            var asset = Memory(EffectKind.Procedural);
+            try
+            {
+                asset.Authored = new AuthoredData
+                {
+                    Procedure = "projectile",
+                    Params = new ProjectileParams { SpriteName = "fireball", LaunchTicks = new[] { 20, 24 }, FlightTicks = 20, Scale = 1.3f },
+                };
+                var m = EffectInspectorModel.Build(asset);
+                Assert.That(m.Family, Is.EqualTo("projectile"));
+                Assert.That(m.Parameters, Is.SupersetOf(new[] { "SpriteName=fireball", "LaunchTicks=[20, 24]", "FlightTicks=20", "Scale=1.3" }));
+                Assert.That(m.Unhandled, Is.Empty);
+
+                // estruturas aninhadas (rising_bands) aparecem campo a campo
+                asset.Authored.Procedure = "rising_bands";
+                asset.Authored.Params = new RisingBandsParams
+                {
+                    Bands = new[] { new RisingBand { Segments = 8, Passes = new[] { new RisingBandPass { Radius = 2.5f } } } },
+                    Sparkles = new RisingSparkles { FlashTexture = -1 },
+                };
+                m = EffectInspectorModel.Build(asset);
+                Assert.That(m.Parameters, Is.SupersetOf(new[] { "Bands[0].Segments=8", "Bands[0].Passes[0].Radius=2.5", "Sparkles.FlashTexture=-1" }));
+            }
+            finally { Object.DestroyImmediate(asset); }
+        }
+
+        [Test]
+        public void ShakeAsset_ShowsDelayAndDuration_FR11()
+        {
+            var asset = Memory(EffectKind.Shake);
+            try
+            {
+                asset.Shake = new EffectShakeData { DelayMs = 100f, DurationMs = 400f };
+                asset.Length = 0.5f;
+                var m = EffectInspectorModel.Build(asset);
+                Assert.That(m.Shake.DelayMs, Is.EqualTo(100f));
+                Assert.That(m.Shake.DurationMs, Is.EqualTo(400f));
+                Assert.That(m.LengthSeconds, Is.EqualTo(0.5f));
+                Assert.That(m.Parameters, Is.Empty);
+            }
+            finally { Object.DestroyImmediate(asset); }
+        }
+
+        static EffectAsset Memory(EffectKind kind)
+        {
+            var a = ScriptableObject.CreateInstance<EffectAsset>();
+            a.hideFlags = HideFlags.HideAndDontSave;
+            a.Path = "texture/effect/_imported/1/0." + kind.ToString().ToLowerInvariant();
+            a.Kind = kind;
+            return a;
+        }
+
         static EffectAsset LoadByKey(string key) =>
             AssetDatabase.FindAssets("t:EffectAsset")
                 .Select(g => AssetDatabase.LoadAssetAtPath<EffectAsset>(AssetDatabase.GUIDToAssetPath(g)))
