@@ -82,5 +82,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - SPEC-0012: `Tests/EditMode/Effects/EffectPreviewStageTests.cs` cria `new EffectAsset()` em vez de `ScriptableObject.CreateInstance`, o que loga um aviso do Unity ao rodar o teste.
 - SPEC-0012: desenhar a sombra no chão de `shadowTexture` (1 uso); hoje é listada como não tratada (exceção do FR-12). Falta definir textura e tamanho.
 - SPEC-0012 (T14.10): `Uninarok-client/Assets/Tests/EditMode/RoImport/Effects/EffectCatalogIndexTests.cs` leva cerca de 45 s por caso (272 s a classe) e estoura o tempo do `tests-run` do Unity-MCP.
-- SPEC-0012 (T16.5): `Uninarok-client/Assets/AddressableAssetsData/AssetGroups/effects.asset` não tem mais a entrada `Assets/Settings/Effects/EffectSettings.asset` (saiu em 4673b7416): o `/effect` no jogo não carrega as configurações e `EffectDevRealCatalogPlayTests` falha no SetUp com `InvalidKeyException`.
 - Aviso de compilação preexistente visto na SPEC-0012 T17.1: UAL0010/UAL0013 em `Uninarok-client/Assets/Tests/EditMode/RoImport/Skills/RoSkillClientTablesTests.cs` (campo estático `Cp949`).
+- SPEC-0012 (T17.5): `World/Dev/EffectDevCommands.cs` (`WorldEffectBackend.OneDone`): quando o catálogo de efeitos falha, o handle do catálogo de sprites não é liberado.

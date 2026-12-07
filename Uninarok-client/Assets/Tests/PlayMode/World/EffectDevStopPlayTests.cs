@@ -43,6 +43,7 @@ namespace Uninarok.World.PlayTests
                 return id == Self && _self != null;
             }
 
+            public bool HasSettings => EffectSystem.Settings != null;
             public bool IsReady => true;
             public bool IsLoading => false;
             public void BeginLoad(Action<string> done) => done(null);

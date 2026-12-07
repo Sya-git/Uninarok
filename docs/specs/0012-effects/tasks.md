@@ -451,7 +451,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T17.4** [core] `RoEffectRowParser` lista `shadowTexture` em `Unhandled` (exceção do FR-12), com caso em `RoEffectRowParserTests`. (FR-12)
   *Done when:* `RoEffectRowParserTests` passa, com um caso que mostra `shadowTexture` em `Unhandled`.
 
-- [ ] **T17.5** [core] `/effect` usa o `EffectSettings` que o bootstrap entrega a `EffectSystem.Settings`, sem carregá-lo por Addressables (D57); `EffectDevRealCatalogPlayTests` fornece o asset como o bootstrap faz. (FR-8)
+- [x] **T17.5** [core] `/effect` usa o `EffectSettings` que o bootstrap entrega a `EffectSystem.Settings`, sem carregá-lo por Addressables (D57); `EffectDevRealCatalogPlayTests` fornece o asset como o bootstrap faz. (FR-8)
   *Done when:* `EffectDevRealCatalogPlayTests`, `EffectDevStopPlayTests` e `EffectDevCommandsTests` passam, e nenhum código de runtime cita o endereço Addressables do `EffectSettings`.
 
 ## Acceptance by the owner (not tasks)

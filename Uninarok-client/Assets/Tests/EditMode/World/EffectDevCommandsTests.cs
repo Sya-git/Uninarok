@@ -13,6 +13,7 @@ namespace Uninarok.World.Tests
     {
         sealed class Fake : IEffectBackend
         {
+            public bool HasSettings { get; set; } = true;
             public bool IsReady { get; set; } = true;
             public bool IsLoading { get; set; }
             public bool HasCharacter { get; set; } = true;
@@ -181,6 +182,17 @@ namespace Uninarok.World.Tests
             _fake.IsLoading = false;
             _fake.Done("catalog: gone");
             Assert.AreEqual("effects could not be loaded: catalog: gone", _shown[_shown.Count - 1]);
+        }
+
+        // SPEC-0012 FR-8 (D57): sem o EffectSettings do bootstrap nada é carregado nem tocado.
+        [Test]
+        public void NoSettings_SaysSo_AndLoadsNothing()
+        {
+            _fake.HasSettings = false;
+            _fake.IsReady = false;
+            Assert.AreEqual("no effect settings: effects cannot play", _commands.Run("texture/effect/firewall.str"));
+            Assert.AreEqual(0, _fake.Loads);
+            Assert.IsNull(_fake.LastPlay);
         }
 
         [Test]

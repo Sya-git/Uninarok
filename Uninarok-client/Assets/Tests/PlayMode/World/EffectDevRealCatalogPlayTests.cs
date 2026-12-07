@@ -14,12 +14,12 @@ using UnityEngine.TestTools;
 namespace Uninarok.World.PlayTests
 {
     // SPEC-0012 FR-6, FR-8 (T7.3): the real /effect commands over a real EffectSystem with the REAL catalog index (T6.9),
-    // the real EffectSettings and the real effect sprite catalog, loaded through Addressables the way WorldEffectBackend does
-    // (WorldEffectBackend itself needs a live WorldBootstrap, so its load steps are replicated; the only difference is that
-    // the sprite material is not set, as it comes from the world).
+    // the real EffectSettings and the real effect sprite catalog. The catalogs load through Addressables the way
+    // WorldEffectBackend does (it needs a live WorldBootstrap, so its load steps are replicated; the sprite material is not
+    // set, as it comes from the world). O EffectSettings é referência direta ao asset, como a do WorldBootstrap (D57).
     public class EffectDevRealCatalogPlayTests
     {
-        const string SettingsKey = "Assets/Settings/Effects/EffectSettings.asset";
+        const string SettingsPath = "Assets/Settings/Effects/EffectSettings.asset";
         const string Firewall = "texture/effect/firewall.str";
 
         sealed class SystemBackend : IEffectBackend, IEffectEntities
@@ -37,6 +37,7 @@ namespace Uninarok.World.PlayTests
                 return id == Self && _self != null;
             }
 
+            public bool HasSettings => EffectSystem.Settings != null;
             public bool IsReady => true;
             public bool IsLoading => false;
             public void BeginLoad(Action<string> done) => done(null);
@@ -65,7 +66,6 @@ namespace Uninarok.World.PlayTests
         }
 
         AsyncOperationHandle<EffectCatalog> catalogHandle;
-        AsyncOperationHandle<EffectSettings> settingsHandle;
         AsyncOperationHandle<SpriteCatalog> spritesHandle;
         MapData map;
         GameObject self;
@@ -83,15 +83,14 @@ namespace Uninarok.World.PlayTests
             yield return null;
 
             catalogHandle = EffectCatalog.LoadAsync();
-            settingsHandle = Addressables.LoadAssetAsync<EffectSettings>(SettingsKey);
             spritesHandle = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
             yield return Wait(catalogHandle);
-            yield return Wait(settingsHandle);
             yield return Wait(spritesHandle);
             Assert.AreEqual(AsyncOperationStatus.Succeeded, catalogHandle.Status, "catalog: " + catalogHandle.OperationException?.Message);
-            Assert.AreEqual(AsyncOperationStatus.Succeeded, settingsHandle.Status, "settings: " + settingsHandle.OperationException?.Message);
             if (spritesHandle.Status == AsyncOperationStatus.Succeeded) EffectSystem.SpriteCatalog = spritesHandle.Result;
-            EffectSystem.Settings = settingsHandle.Result;
+            var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            Assert.IsNotNull(settings, SettingsPath);
+            EffectSystem.Settings = settings;
             EffectSystem.Catalog = catalogHandle.Result;
 
             const int n = 16;
@@ -107,7 +106,6 @@ namespace Uninarok.World.PlayTests
             if (self != null) UnityEngine.Object.DestroyImmediate(self);
             if (map != null) UnityEngine.Object.DestroyImmediate(map);
             if (catalogHandle.IsValid()) { catalogHandle.Result?.Release(); Addressables.Release(catalogHandle); }
-            if (settingsHandle.IsValid()) Addressables.Release(settingsHandle);
             if (spritesHandle.IsValid()) Addressables.Release(spritesHandle);
             yield return null;
         }

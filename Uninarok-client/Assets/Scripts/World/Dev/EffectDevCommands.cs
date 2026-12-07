@@ -12,6 +12,8 @@ namespace Uninarok.World.Dev
     /// <summary>What the dev command plays through (the game's <see cref="EffectSystem"/> in the game, a fake in tests).</summary>
     internal interface IEffectBackend
     {
+        /// <summary>False quando o mundo não entregou um <c>EffectSettings</c> a <see cref="EffectSystem.Settings"/> (D57).</summary>
+        bool HasSettings { get; }
         bool IsReady { get; }
         bool IsLoading { get; }
         /// <summary>Starts loading what plays need (once); <paramref name="done"/> gets null on success, else the reason.</summary>
@@ -76,6 +78,7 @@ namespace Uninarok.World.Dev
         {
             if (!EffectCommand.TryParse(args, out var cmd, out var error)) return error;
             if (cmd.Kind == EffectCommandKind.Stop) return Stop();
+            if (!_backend.HasSettings) return "no effect settings: effects cannot play";
 
             if (!_backend.IsReady)
             {
@@ -172,14 +175,14 @@ namespace Uninarok.World.Dev
         }
     }
 
-    /// <summary>The backend on the game's <see cref="EffectSystem"/> and a world; the catalog, the settings and the effect sprite catalog load through Addressables (D31).</summary>
+    /// <summary>
+    /// O backend sobre o <see cref="EffectSystem"/> do jogo e um mundo. O catálogo e o catálogo de sprites de efeito são
+    /// carregados por Addressables (D31); o <c>EffectSettings</c> é o que o <see cref="WorldBootstrap"/> entregou (D57).
+    /// </summary>
     sealed class WorldEffectBackend : IEffectBackend
     {
-        const string SettingsKey = "Assets/Settings/Effects/EffectSettings.asset";
-
         readonly WorldBootstrap _world;
         AsyncOperationHandle<EffectCatalog> _catalog;
-        AsyncOperationHandle<EffectSettings> _settings;
         AsyncOperationHandle<SpriteCatalog> _sprites;
         Action<string> _done;
         int _waiting;
@@ -187,7 +190,8 @@ namespace Uninarok.World.Dev
 
         internal WorldEffectBackend(WorldBootstrap world) => _world = world;
 
-        public bool IsReady => EffectSystem.Catalog != null && EffectSystem.Settings != null;
+        public bool HasSettings => EffectSystem.Settings != null;
+        public bool IsReady => EffectSystem.Catalog != null;
         public bool IsLoading { get; private set; }
 
         public void BeginLoad(Action<string> done)
@@ -195,12 +199,10 @@ namespace Uninarok.World.Dev
             IsLoading = true;
             _done = done;
             _failure = null;
-            _waiting = 3;
+            _waiting = 2;
             _catalog = EffectCatalog.LoadAsync();
-            _settings = Addressables.LoadAssetAsync<EffectSettings>(SettingsKey);
             _sprites = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
             _catalog.Completed += _ => OneDone();
-            _settings.Completed += _ => OneDone();
             _sprites.Completed += _ => OneDone();
         }
 
@@ -211,11 +213,9 @@ namespace Uninarok.World.Dev
             var done = _done;
             _done = null;
             if (_catalog.Status != AsyncOperationStatus.Succeeded) _failure = "catalog: " + _catalog.OperationException?.Message;
-            else if (_settings.Status != AsyncOperationStatus.Succeeded) _failure = "settings: " + _settings.OperationException?.Message;
             if (_failure != null)
             {
                 if (_catalog.IsValid()) Addressables.Release(_catalog);
-                if (_settings.IsValid()) Addressables.Release(_settings);
                 done?.Invoke(_failure);
                 return;
             }
@@ -223,7 +223,6 @@ namespace Uninarok.World.Dev
             if (_sprites.Status == AsyncOperationStatus.Succeeded) EffectSystem.SpriteCatalog = _sprites.Result;
             else Debug.LogWarning("[Effects] no effect sprite catalog; sprite entries cannot draw");
             EffectSystem.SpriteMaterial = _world.UnitMaterial;
-            EffectSystem.Settings = _settings.Result;
             EffectSystem.Catalog = _catalog.Result;
             done?.Invoke(null);
         }
