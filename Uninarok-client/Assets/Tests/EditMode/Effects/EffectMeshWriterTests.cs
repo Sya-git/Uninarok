@@ -309,6 +309,109 @@ namespace Uninarok.Effects.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => writer.HideQuad(0, 0));
         }
 
+        EffectAsset BatchAsset()
+        {
+            var asset = ScriptableObject.CreateInstance<EffectAsset>();
+            asset.Textures = new[] { texA, texB };
+            return asset;
+        }
+
+        [Test]
+        public void Batches_SumOverVertexLimit_FailsEndLayout_FR12()
+        {
+            var asset = BatchAsset();
+            int third = EffectMeshWriter.MaxVertices / 4 / 3 + 1;      // cada lote cabe sozinho; a soma não
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            Assert.AreEqual(0, layout.Batch(0, 5, 6, EffectFacing.Camera, third));
+            Assert.AreEqual(1, layout.Batch(1, 5, 2, EffectFacing.Camera, third));
+            Assert.AreEqual(-1, layout.Batch(0, 5, 2, EffectFacing.Ground, third));
+            Assert.IsFalse(writer.EndLayout(bounds));
+            Assert.AreEqual(0, writer.Mesh.vertexCount);
+            Assert.AreEqual(0, writer.SubMeshCount);
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+
+        [Test]
+        public void Batch_IsOneSubMeshWithItsMaterial_FR13()
+        {
+            var asset = BatchAsset();
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            int a = layout.Batch(0, 5, 6, EffectFacing.Camera, 3);
+            int b = layout.Batch(1, 5, 2, EffectFacing.Ground, 2, overlay: true, zIndex: 7);
+            Assert.IsTrue(writer.EndLayout(bounds));
+            writer.Upload();
+
+            Assert.AreEqual(2, writer.Mesh.subMeshCount);
+            Assert.AreEqual(12, writer.Mesh.GetSubMesh(a).vertexCount);
+            Assert.AreEqual(8, writer.Mesh.GetSubMesh(b).vertexCount);
+            var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreSame(materials.Get(texA, 5, 6, EffectFacing.Camera, false), shared[a]);
+            Assert.AreSame(materials.Get(texB, 5, 2, EffectFacing.Ground, false, 0f, out _, true, 7), shared[b]);
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+
+        [Test]
+        public void DrawSpan_ConvertsToObjectSpaceAndHidesUnwrittenQuads_FR13()
+        {
+            var asset = BatchAsset();
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            int camera = layout.Batch(0, 5, 6, EffectFacing.Camera, 2);
+            int ground = layout.Batch(1, 5, 2, EffectFacing.Ground, 1);
+            Assert.IsTrue(writer.EndLayout(bounds));
+            go.transform.position = new Vector3(10, 0, 20);
+            var toObject = go.transform.worldToLocalMatrix;
+            var world = new EffectWorldQuad
+            {
+                P0 = new Vector3(10, 1, 20), P1 = new Vector3(11, 1, 20), P2 = new Vector3(11, 1, 21), P3 = new Vector3(10, 1, 21),
+                Color = Color.white,
+            };
+
+            var draw = new EffectDrawSpan(writer, toObject);
+            draw.Billboard(camera, new Vector3(11, 2, 23), new Vector2(2, 4), 0f, Color.white);
+            draw.Billboard(camera, new Vector3(10, 0, 20), new Vector2(2, 4), 90f, Color.white, ray: true);
+            draw.Billboard(camera, Vector3.zero, Vector2.one, 0f, Color.white);          // acima da capacidade: ignorado
+            draw.WorldQuad(ground, world);
+            draw.End();
+            writer.Upload();
+
+            var vb = ReadBack();
+            for (int i = 0; i < 4; i++) Assert.AreEqual(new Vector3(1, 2, 3), vb[i].Pivot);
+            Assert.AreEqual(new Vector3(-1, 2, 0), vb[0].Position, "centrado no pivô");
+            Assert.AreEqual(new Vector3(1, -2, 0), vb[2].Position);
+            // ray de 2 x 4 girado 90°: parte do pivô (y local vira -x)
+            Assert.AreEqual(-4f, vb[4].Position.x, 1e-5f);
+            Assert.AreEqual(-1f, vb[4].Position.y, 1e-5f);
+            Assert.AreEqual(0f, vb[6].Position.x, 1e-5f);
+            Assert.AreEqual(1f, vb[6].Position.y, 1e-5f);
+            Assert.AreEqual(new Vector3(0, 1, 0), vb[8].Position, "mundo convertido ao espaço do objeto");
+            Assert.AreEqual(new Vector3(1, 1, 1), vb[10].Position);
+            Assert.AreEqual(Vector3.zero, vb[8].Pivot);
+
+            // Frame seguinte com menos quads: o que não foi escrito fica com área zero.
+            draw = new EffectDrawSpan(writer, toObject);
+            draw.Billboard(camera, new Vector3(11, 2, 23), new Vector2(2, 4), 0f, Color.white);
+            draw.End();
+            writer.Upload();
+            vb = ReadBack();
+            Assert.AreNotEqual(vb[0].Position, vb[2].Position);
+            for (int i = 4; i < 12; i++) Assert.AreEqual(default(EffectVertex), vb[i], "vértice " + i);
+
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int f = 0; f < 100; f++)
+            {
+                var d = new EffectDrawSpan(writer, toObject);
+                d.Billboard(camera, Vector3.one, Vector2.one, f, Color.white);
+                d.WorldQuad(ground, world);
+                d.End();
+                writer.Upload();
+            }
+            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before, "B em 100 frames (FR-9)");
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+
         [Test]
         public void Materials_SetOnlyWhenChanged()
         {

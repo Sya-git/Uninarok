@@ -16,6 +16,9 @@ namespace Uninarok.Effects
     /// <para>Per frame: <see cref="WriteQuad"/>, <see cref="HideQuad"/>, <see cref="HideSubMesh"/>,
     /// <see cref="WriteCylinder"/>, <see cref="SetMaterial"/>, then one <see cref="Upload"/>. No managed allocation after
     /// warm-up; the vertex and index arrays are native and grow only when a larger layout is bound.</para>
+    /// <para>Lotes dos procedurais (FR-13, D44): um lote é uma submalha de quads de capacidade fixa com seu material;
+    /// <see cref="BeginBatches"/>, <see cref="TryNextQuad"/> e <see cref="HideUnwritten"/> preenchem os lotes a cada frame.
+    /// O limite de <see cref="MaxVertices"/> vale para a soma dos lotes.</para>
     /// Main thread only (Unity mesh and renderer API). <see cref="Dispose"/> frees the native arrays and the mesh.
     /// </summary>
     public sealed class EffectMeshWriter : IDisposable
@@ -58,11 +61,13 @@ namespace Uninarok.Effects
         // Pending layout (between BeginLayout and EndLayout) and bound layout.
         Shape[] pendingShape = new Shape[4], shape = new Shape[4];
         int[] pendingCount = new int[4], count = new int[4];       // quads, or sides for a cylinder
+        Material[] pendingMaterials = new Material[4];             // null: o lote não traz material no layout
         int pendingSubMeshes, pendingVertices, pendingIndices;
         bool pendingFailed, building;
 
         int[] firstVertex = new int[4], vertexCount = new int[4];
         Material[] materials = new Material[4];
+        int[] written = new int[4];                                 // quads já escritos no frame, por lote
         int subMeshes, usedVertices, usedIndices;
         bool bound, materialsDirty, disposed;
 
@@ -106,6 +111,14 @@ namespace Uninarok.Effects
             return Add(Shape.Quads, quads, quads * QuadVertices, quads * QuadIndices);
         }
 
+        /// <summary>Um lote (FR-12, FR-13): como <see cref="AddQuads(int)"/>, com o material aplicado em <see cref="EndLayout"/>.</summary>
+        internal int AddQuads(int quads, Material material)
+        {
+            int s = AddQuads(quads);
+            if (s >= 0) pendingMaterials[s] = material;
+            return s;
+        }
+
         /// <summary>Adds a cylinder strip of <paramref name="sides"/> sides ((sides + 1) × 2 vertices). -1 if sides &lt; 3 or over <see cref="MaxVertices"/>.</summary>
         public int AddCylinder(int sides)
         {
@@ -129,7 +142,9 @@ namespace Uninarok.Effects
             {
                 Array.Resize(ref pendingShape, pendingSubMeshes * 2);
                 Array.Resize(ref pendingCount, pendingSubMeshes * 2);
+                Array.Resize(ref pendingMaterials, pendingSubMeshes * 2);
             }
+            pendingMaterials[pendingSubMeshes] = null;
             pendingShape[pendingSubMeshes] = s;
             pendingCount[pendingSubMeshes] = n;
             pendingVertices += v;
@@ -158,6 +173,8 @@ namespace Uninarok.Effects
                 same = pendingShape[s] == shape[s] && pendingCount[s] == count[s];
 
             if (!same) Commit();
+            for (int s = 0; s < subMeshes; s++)
+                if (pendingMaterials[s] != null) SetMaterial(s, pendingMaterials[s]);
             for (int v = 0; v < usedVertices; v++) vertices[v] = default;    // zero-area: nothing stale from the last play
             if (usedVertices > 0) mesh.SetVertexBufferData(vertices, 0, 0, usedVertices, 0, FrameFlags);
             mesh.bounds = bounds;
@@ -173,6 +190,7 @@ namespace Uninarok.Effects
             {
                 int n = pendingShape.Length;
                 shape = new Shape[n]; count = new int[n]; firstVertex = new int[n]; vertexCount = new int[n];
+                written = new int[n];
                 Array.Resize(ref materials, n);
             }
             Array.Copy(pendingShape, shape, subMeshes);
@@ -275,6 +293,26 @@ namespace Uninarok.Effects
         {
             int v = QuadStart(submesh, quad);
             for (int i = 0; i < QuadVertices; i++) vertices[v + i] = default;
+        }
+
+        /// <summary>Começa um frame de lotes: todo lote volta a vazio.</summary>
+        internal void BeginBatches() => Array.Clear(written, 0, written.Length);
+
+        /// <summary>Reserva o próximo quad do lote neste frame; false quando a capacidade acabou (o excedente não é desenhado).</summary>
+        internal bool TryNextQuad(int submesh, out int quad)
+        {
+            CheckSubMesh(submesh);
+            quad = written[submesh];
+            if (quad >= count[submesh]) return false;
+            written[submesh] = quad + 1;
+            return true;
+        }
+
+        /// <summary>Oculta os quads não escritos neste frame; só para layouts feitos inteiramente de lotes.</summary>
+        internal void HideUnwritten()
+        {
+            for (int s = 0; s < subMeshes; s++)
+                for (int q = written[s]; q < count[s]; q++) HideQuad(s, q);
         }
 
         /// <summary>Every vertex of the submesh zero-area (any shape).</summary>
