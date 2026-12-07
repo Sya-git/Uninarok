@@ -1,11 +1,13 @@
 // Uninarok/RoEffect (PLAN-0012 4.5, SPEC-0012 FR-3, FR-4, FR-9): URP unlit shader for effect meshes (STR layers and authored parts).
-// Blend comes from the material (_SrcBlend, _DstBlend), ZWrite Off, Cull Off, ZTest LEqual, vertex colour x texture.
+// Blend comes from the material (_SrcBlend, _DstBlend), ZWrite Off, Cull Off, ZTest from the material (_ZTest, LEqual by
+// default; Always for overlay parts, FR-12), vertex colour x texture.
 // SRP Batcher compatible: every per-material property is in UnityPerMaterial, no property blocks. Hand-written.
-// Vertex layout: the shader reads the POSITION, COLOR and TEXCOORD0 semantics, so the byte order of the vertex does not matter
-// to HLSL. Unity requires vertex attributes in VertexAttribute enum order, so EffectVertex (24 bytes) is float3 position,
-// Color32 color, float2 uv, in that order (T0.3 spike, evidence/submesh-order.md).
-// _FACING_CAMERA: the vertex x and y are offsets along the camera's right and up axes from the object origin (spherical
-// billboard, as units, PLAN-0009 4.6); z is ignored. Without it the position is object space.
+// Vertex layout: the shader reads the POSITION, COLOR, TEXCOORD0 and TEXCOORD1 semantics, so the byte order of the vertex does
+// not matter to HLSL. Unity requires vertex attributes in VertexAttribute enum order, so EffectVertex (36 bytes) is float3
+// position, Color32 color, float2 uv, float3 pivot, in that order (T0.3 spike, evidence/submesh-order.md; plan D41).
+// _FACING_CAMERA: the vertex x and y are offsets along the camera's right and up axes from the pivot, a point in object space
+// (spherical billboard, as units, PLAN-0009 4.6); z is ignored. A pivot of 0 is the object origin. Without the keyword the
+// position is object space and the pivot is ignored.
 // _UV_REPEAT: the texture is sampled through an inline repeat sampler state (cylinder strips with RepeatU > 1); converted effect
 // textures are clamp, so the default samples with the texture's own sampler.
 // _DepthBias: as Uninarok/RoSprite (PLAN-0009 D7): the depth the pixel is tested with moves toward the camera along the view
@@ -23,6 +25,7 @@ Shader "Uninarok/RoEffect"
         [MainTexture] _BaseMap ("Texture", 2D) = "white" {}
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = 5 // SrcAlpha
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 10 // OneMinusSrcAlpha
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4 // LEqual
         _DepthBias ("Depth Bias (world units toward the camera)", Float) = 0
         _Cutoff ("Alpha cutoff (texture alpha below it is discarded)", Range(0, 1)) = 0
         _AlphaFloor ("Alpha floor (texture alpha remapped to (a - f) / (1 - f))", Range(0, 1)) = 0
@@ -41,7 +44,7 @@ Shader "Uninarok/RoEffect"
             // alpha: the destination-alpha codes read the constant 1 (EffectBlend, plan D33), never this channel.
             Blend [_SrcBlend] [_DstBlend], Zero One
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Cull Off
 
             HLSLPROGRAM
@@ -57,6 +60,7 @@ Shader "Uninarok/RoEffect"
                 float3 positionOS : POSITION;
                 half4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float3 pivot : TEXCOORD1; // centro do billboard no espaço do objeto (só com _FACING_CAMERA)
             };
 
             struct Varyings
@@ -74,6 +78,7 @@ Shader "Uninarok/RoEffect"
                 float4 _BaseMap_ST;
                 float _SrcBlend;
                 float _DstBlend;
+                float _ZTest;
                 float _DepthBias;
                 float _Cutoff;
                 float _AlphaFloor;
@@ -85,7 +90,7 @@ Shader "Uninarok/RoEffect"
             #if defined(_FACING_CAMERA)
                 float3 right = UNITY_MATRIX_V[0].xyz;
                 float3 up = UNITY_MATRIX_V[1].xyz;
-                float3 positionWS = GetObjectToWorldMatrix()._m03_m13_m23 + right * input.positionOS.x + up * input.positionOS.y;
+                float3 positionWS = TransformObjectToWorld(input.pivot) + right * input.positionOS.x + up * input.positionOS.y;
             #else
                 float3 positionWS = TransformObjectToWorld(input.positionOS);
             #endif

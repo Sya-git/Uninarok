@@ -90,6 +90,46 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(6, materials.Count);
         }
 
+        Material Get(bool overlay = false, int zIndex = 0, bool beforeEntities = false)
+            => materials.Get(texA, 5, 6, EffectFacing.Camera, false, 0f, out _, overlay, zIndex, beforeEntities);
+
+        [Test]
+        public void ZTest_IsPartOfTheKey_AndSetOnTheMaterial_FR12()
+        {
+            var normal = Get();
+            var onTop = Get(overlay: true);
+            Assert.AreNotSame(normal, onTop);
+            Assert.AreSame(onTop, Get(overlay: true), "mesma chave, mesma instância");
+            Assert.AreSame(normal, materials.Get(texA, 5, 6, EffectFacing.Camera, false), "padrão é LEqual na fila 3000");
+            Assert.AreEqual((float)CompareFunction.LessEqual, normal.GetFloat("_ZTest"));
+            Assert.AreEqual((float)CompareFunction.Always, onTop.GetFloat("_ZTest"));
+            Assert.AreEqual(2, materials.Count);
+        }
+
+        [Test]
+        public void RenderQueue_IsPartOfTheKey_ClampedFromZIndex_FR12()
+        {
+            var normal = Get();
+            var above = Get(zIndex: 3);
+            Assert.AreNotSame(normal, above);
+            Assert.AreSame(above, Get(zIndex: 3), "mesma chave, mesma instância");
+            Assert.AreEqual(3000, normal.renderQueue);
+            Assert.AreEqual(3003, above.renderQueue);
+            Assert.AreEqual(3050, Get(zIndex: 999).renderQueue);
+            Assert.AreEqual(2950, Get(zIndex: -999).renderQueue);
+            Assert.AreSame(Get(zIndex: 50), Get(zIndex: 999), "a chave usa a fila, não o zIndex bruto");
+        }
+
+        [Test]
+        public void RenderBeforeEntities_UsesTheSettingsQueue_FR12()
+        {
+            settings.BeforeEntitiesQueue = 2987;
+            var before = Get(beforeEntities: true);
+            Assert.AreEqual(2987, before.renderQueue);
+            Assert.AreNotSame(Get(), before);
+            Assert.AreSame(before, Get(zIndex: 7, beforeEntities: true), "o zIndex não vale antes das entidades");
+        }
+
         [Test]
         public void RepeatedGet_AllocatesNothing()
         {
