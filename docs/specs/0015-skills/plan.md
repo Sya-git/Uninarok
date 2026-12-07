@@ -30,7 +30,7 @@
 | S14 | Sem andar durante `skilltimer`, exceto `FreeCastNormal`/`FreeCastReduced` ou `SA_FREECAST` em skill não-guild; monstros nunca | `unit.cpp` 1233-1244 |
 | S15 | `0x0112` (4, `skillId u16`) → `pc_skillup`: exige ponto de skill, skill na árvore e abaixo do máximo; responde `0x010E` (11: `id, lv, sp, range u16, upFlag u8`) e reenvia `0x010F`. `@skpoint <n>` soma pontos; `@allskill` aprende tudo | `clif.cpp` 13397, `pc.cpp` 7320, `atcommand.cpp` 2645, 3424 |
 
-- **Fase 0** (sem código): conferir cada pacote do §4.1 contra `packets_struct.h`, `packets2022_len_main.h` e uma captura; gravar as fixtures do §6.2; registrar `display_status_timers`, `display_skill_fail`, `skill_add_range`, `@showdelay` do servidor do responsável; confirmar `cursors.act` ação 10 e os frames da ação `Cast` (12).
+- **Fase 0** (sem código): conferir cada pacote do §4.1 contra `packets_struct.h`, `packets2022_len_main.h` e o servidor local; (sem fixtures gravadas, ver §6.2); registrar `display_status_timers`, `display_skill_fail`, `skill_add_range`, `@showdelay` do servidor do responsável; confirmar `cursors.act` ação 10 e os frames da ação `Cast` (12).
 
 ## 2. Arquitetura (satisfaz FR-1 a FR-15)
 
@@ -82,7 +82,7 @@ Caminhos sob `Assets/Scripts/`.
 | `Uninarok.World.Dev` (+ `SkillData`) | `World/Dev/` | `SkillDevCommands`, `SkillDevRows`, `SkillDevWindow`, `SkillDebugView` |
 | Testes (+ `SkillData`, `Audio`, `Audio.Testing`) | `Assets/Tests/{EditMode,PlayMode}/World/Skills/`, `EditMode/Networking/`, `EditMode/Units/` | §6 |
 
-Também: `Assets/Settings/World/SkillSettings.asset`, `Assets/UI/SkillLabels.uss`, docs em `docs/specs/0001-networking-core/Packets/{In,Out}/MapServer/`, `docs/specs/0015-skills/{fixtures,evidence}/`, plugin `Hercules-2026.09/src/plugins/uninarok_pathdump/` (§6.2).
+Também: `Assets/Settings/World/SkillSettings.asset`, `Assets/UI/SkillLabels.uss`, docs em `docs/specs/0001-networking-core/Packets/{In,Out}/MapServer/`, `docs/specs/0015-skills/evidence/`.
 
 ## 4. Contratos dos componentes
 
@@ -276,9 +276,9 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 | PlayMode: `SkillEffectPlayer_*`, `CastBarOverlay_*` (linear, constantes, 0 B com 50 barras), `SkillLabelsView_*`, `SkillCursor_*`, `MouseCursor_ShowAction_*` | FR-2, FR-5, FR-10, FR-15 | catálogo NeedsData |
 | Build de release: nenhum tipo de `World.Dev`; `/skill` desconhecido | FR-3, FR-14 | build |
 
-### 6.2 Fixtures e evidência
+### 6.2 Verificação no servidor e evidência
 
-`docs/specs/0015-skills/fixtures/skills-*.bin` pelo capture tee (PLAN-0010 T0.5), com README, sem credenciais: **(a)** swordsman: Bash, Magnum Break, Endure, recusa por SP, `@skilllist`; **(b)** mage: Fire Bolt normal e cancelado, Fire Wall, aprender pela janela dev; **(c)** acolyte: Heal, Increase AGI em si, em jogador e em monstro; **(d)** archer: Double Strafe; **(e)** monstro lançando; **(f)** warp no mesmo map server. O plugin `uninarok_pathdump` adiciona linhas `K` (unidades) e SP/`canact_tick` na linha `S`. Evidência (profiler, screenshots) em `evidence/`.
+Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código do Hercules e no servidor local; o dono fornece capturas quando quiser ou ao achar um erro, e `WorldSession_SkillReplay_*` e `SkillDataBinding_SuccessSetComplete` do §6.1 não são escritos até lá. Evidência (profiler, screenshots) em `evidence/`.
 
 ## 7. Migração e compatibilidade
 
@@ -318,7 +318,7 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 | R10 | Mudanças em código das SPEC-0009 a 0011 | Uma tarefa por mudança, testes como guarda |
 | R12 | `display_status_timers`/`display_skill_fail` desligados | Mostrar o que chega; watchdog encerra pedidos mudos |
 | R13 | Partes sem asset da SPEC-0012; valores Lead da SPEC-0014 errados no jogo | Placeholder da SPEC-0012; editar o CSV, sem código |
-| R14 | `@skpoint` exige conta GM no servidor dev | Registrar no README das fixtures; botão só com `Upgradable` |
+| R14 | `@skpoint` exige conta GM no servidor dev | Botão só com `Upgradable` |
 
 ## 10. Rastreabilidade
 

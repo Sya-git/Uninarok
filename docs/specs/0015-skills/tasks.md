@@ -7,9 +7,9 @@
 
 **Como usar este arquivo**
 - Notas específicas da spec: onde o plano manda teste primeiro (T1.1, T2.1, T4.1, T6.1), a tarefa de teste vem antes e usa stubs que lançam `NotImplementedException` para o projeto compilar; a tarefa de implementação remove o `Ignore`.
-- Tarefa `(owner)` T7.3 não bloqueia fases posteriores e só passa com as fixtures e os assets no lugar. R3 está resolvido (2026-12-06): a flag `HealAmount` da SPEC-0014 vem na T7.2a e o número de cura tem movimento próprio (plan §4.5, D16), medido no vídeo do dono; T7.2 deixou de ser do responsável.
+- T7.3 foi cancelada (sem fixtures gravadas). R3 está resolvido (2026-12-06): a flag `HealAmount` da SPEC-0014 vem na T7.2a e o número de cura tem movimento próprio (plan §4.5, D16), medido no vídeo do dono; T7.2 deixou de ser do responsável.
 - Padrões do plano aplicados sem decisão adicional: R7 não aplicado (escala e direção não são aplicadas; uma linha info por id de efeito); R9 (alvo trap responde `NotAllowedTarget`).
-- A Fase 0 do plano (plan §1) não gera tarefas: são verificações de servidor e captura, listadas em "Aceitação pelo responsável".
+- A Fase 0 do plano (plan §1) não gera tarefas: são verificações de servidor, listadas em "Aceitação pelo responsável".
 
 ---
 
@@ -117,8 +117,7 @@
 
 ## Aceitação pelo responsável (não são tarefas)
 
-- Gravar as fixtures (a) a (f) do plan §6.2 com o capture tee, o README (sem credenciais) e as linhas do plugin `uninarok_pathdump`; necessário só para T7.3.
-- Conferir no servidor `display_status_timers`, `display_skill_fail`, `skill_add_range` e `@showdelay` e registrar com a evidência (plan §1, Fase 0). `@skpoint` exige conta GM (R14): registrar no README das fixtures.
+- Conferir no servidor `display_status_timers`, `display_skill_fail`, `skill_add_range` e `@showdelay` e registrar com a evidência (plan §1, Fase 0). `@skpoint` exige conta GM (R14).
 - Confirmar no jogo o cursor de alvo (ação 10 de `cursors.act`) e a manutenção do frame 0 da ação de cast; conferir que dano durante o cast não substitui a pose de cast (plan §4.5).
 - Confirmar no jogo o movimento do número de cura (valores aproximados do vídeo, em `CombatSettings`), decidir R9 (alvo trap) e confirmar o padrão R7 (escala e direção não aplicadas).
 - Executar os critérios de sucesso da spec §5 em um servidor local, com screenshots de movimento, barra, efeito e som em `evidence/`, e a captura do profiler de FR-15.
