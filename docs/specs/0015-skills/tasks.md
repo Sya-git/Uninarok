@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Draft |
+| **Status** | Approved |
 
 **Como usar este arquivo**
 - Notas específicas da spec: onde o plano manda teste primeiro (T1.1, T2.1, T4.1, T6.1), a tarefa de teste vem antes e usa stubs que lançam `NotImplementedException` para o projeto compilar; a tarefa de implementação remove o `Ignore`.

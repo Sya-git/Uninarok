@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Draft |
+| **Status** | Approved |
 
 **Como usar este arquivo**
 - Escrito a pedido explícito do dono (2026-12-02) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar spec, plan e este arquivo.
