@@ -97,7 +97,7 @@
 
 ## Fase 7: Custo, pendências do responsável e verificação final
 
-- [ ] **T7.1** [core] Escrever `Skills_ZeroAllocation_300Units50Casting100Numbers` (plan §6.1: 600 frames após aquecimento, `GC.GetAllocatedBytesForCurrentThread`) e corrigir as alocações que ele achar no código de skills desta spec. (FR-15)
+- [x] **T7.1** [core] Escrever `Skills_ZeroAllocation_300Units50Casting100Numbers` (plan §6.1: 600 frames após aquecimento, `GC.GetAllocatedBytesForCurrentThread`) e corrigir as alocações que ele achar no código de skills desta spec. (FR-15)
   *Done when:* o teste passa com 0 bytes alocados por frame na atualização de skills.
 
 - [ ] **T7.2** [core] (owner) Números de cura, bloqueada por R3 (plan §9): `SKILL_NO_DAMAGE` com skill de quantidade de cura (flag da SPEC-0014 que R3 propõe) mostra a quantidade como `NumberKind.Heal` verde no momento do uso, com o mesmo tamanho e arco dos números de dano (D16). Escrever `SkillTimeline_Heal_GreenNumber` nesta tarefa. Não começa até R3 ser decidida. (FR-8)
