@@ -142,3 +142,6 @@ Uninarok-client/[Aa]ssets/[Ss]ceneDependencyCache*
 Tools/**/[Bb]in/
 Tools/**/[Oo]bj/
 Uninarok-client/Assets/Editor/GRF Resources~
+
+# Repositórios de referência baixados para consulta e importação (não versionados)
+Tools/refs/
