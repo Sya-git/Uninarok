@@ -125,6 +125,17 @@ namespace Uninarok.Effects
             return rt != null ? rt.PlayAtCellPath(path, map, x, y, loop) : default;
         }
 
+        /// <summary>True quando o efeito tem um objeto por golpe, sem carregar o asset (SPEC-0012 FR-13, D47); false sem
+        /// catálogo.</summary>
+        public static bool UsesHits(string path) => s_catalog != null && s_catalog.UsesHits(path);
+
+        /// <summary>Como <see cref="EffectRuntime.TryGetHitTime"/>; false antes do primeiro play.</summary>
+        public static bool TryGetHitTime(EffectHandle h, int hit, out float seconds)
+        {
+            seconds = 0f;
+            return s_runtime != null && s_runtime.TryGetHitTime(h, hit, out seconds);
+        }
+
         public static void SetSpeed(EffectHandle h, float speed) => s_runtime?.SetSpeed(h, speed);
 
         public static void Stop(EffectHandle h) => s_runtime?.Stop(h);

@@ -20,11 +20,12 @@ namespace Uninarok.RoImport.Editor.Effects
     /// <see cref="RoIssueCode.EffectKeyPathMismatch"/> (it is still listed under its own key). <c>SourceMissing[i]</c> is true
     /// when a generated asset's source file (derived from its <c>Path</c>) is gone from the working data; authored assets have
     /// no source. Written in place, so an unchanged index is not touched; ledger <c>effect/_index</c>.
+    /// <para><c>UsesHits[i]</c> é derivado do asset (SPEC-0012 FR-13, plano 4.14, D47).</para>
     /// </summary>
     public sealed class RoEffectCatalogIndexConverter : IRoConverter
     {
         /// <summary>Raised when what the index holds changes.</summary>
-        public const int RulesVersion = 1;
+        public const int RulesVersion = 2;
 
         /// <summary>The job path of the index.</summary>
         public static RoPath JobPath => RoPath.Parse(RoEffectSpriteEntryConverter.LedgerCategory + "/_index");
@@ -45,8 +46,8 @@ namespace Uninarok.RoImport.Editor.Effects
 
             var assetPaths = EffectAssetPaths(generated, authored);
 
-            // key -> (asset path, source missing); the ordinal-first asset path wins.
-            var byKey = new SortedDictionary<string, (string asset, bool missing)>(StringComparer.Ordinal);
+            // key -> (asset path, source missing, uses hits); the ordinal-first asset path wins.
+            var byKey = new SortedDictionary<string, (string asset, bool missing, bool usesHits)>(StringComparer.Ordinal);
             var losers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (string assetPath in assetPaths)
             {
@@ -68,7 +69,7 @@ namespace Uninarok.RoImport.Editor.Effects
                     list.Add(assetPath);
                     continue;
                 }
-                byKey.Add(key, (assetPath, !isAuthored && SourceGone(ctx, key)));
+                byKey.Add(key, (assetPath, !isAuthored && SourceGone(ctx, key), UsesHits(asset)));
             }
             foreach (var pair in losers.OrderBy(p => p.Key, StringComparer.Ordinal))
                 ctx.Report.Warn(RoIssueCode.EffectKeyDuplicate, pair.Key, null,
@@ -79,6 +80,7 @@ namespace Uninarok.RoImport.Editor.Effects
             index.Keys = byKey.Keys.ToArray();
             index.Assets = byKey.Values.Select(v => new EffectAssetRef { Guid = AssetDatabase.AssetPathToGUID(v.asset) }).ToArray();
             index.SourceMissing = byKey.Values.Select(v => v.missing).ToArray();
+            index.UsesHits = byKey.Values.Select(v => v.usesHits).ToArray();
 
             var status = ctx.Writer.UpsertObject(indexPath, index);
             var written = ctx.Writer.Load<EffectCatalogIndex>(indexPath);
@@ -105,13 +107,29 @@ namespace Uninarok.RoImport.Editor.Effects
             return paths;
         }
 
+        // Procedural cuja família tem um objeto por golpe, ou parte por dados com uma cópia por golpe (D46, D47).
+        static bool UsesHits(EffectAsset asset)
+        {
+            switch (asset.Kind)
+            {
+                case EffectKind.Procedural:
+                    return asset.Authored != null && EffectProcedures.TryGet(asset.Authored.Procedure, out var procedure) && procedure.UsesHits;
+                case EffectKind.Part:
+                case EffectKind.Ring:
+                case EffectKind.Spr:
+                    return asset.Row != null && asset.Row.Duplicate == -1;
+                default:
+                    return false;
+            }
+        }
+
         // Existence only, through the importer's source; a key that is no source path (an authored or odd key) counts as present.
         static bool SourceGone(RoImportContext ctx, string key) =>
             RoPath.TryParse(key, out var source) && !ctx.Source.TryGetFile(source, out _);
 
         static string Fingerprint(EffectCatalogIndex index)
         {
-            var text = string.Join("\n", index.Keys.Select((k, i) => k + "\t" + index.Assets[i].Guid + "\t" + (index.SourceMissing[i] ? "1" : "0")));
+            var text = string.Join("\n", index.Keys.Select((k, i) => k + "\t" + index.Assets[i].Guid + "\t" + (index.SourceMissing[i] ? "1" : "0") + "\t" + (index.UsesHits[i] ? "1" : "0")));
             using (var sha = System.Security.Cryptography.SHA256.Create())
                 return string.Concat(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(text)).Select(b => b.ToString("x2")));
         }

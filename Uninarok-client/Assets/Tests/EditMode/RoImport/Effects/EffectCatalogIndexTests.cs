@@ -115,7 +115,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Run();
 
             var fields = typeof(EffectCatalogIndex).GetFields().Select(f => f.Name).OrderBy(n => n).ToArray();
-            Assert.That(fields, Is.EqualTo(new[] { "Assets", "Keys", "SourceMissing" }));
+            Assert.That(fields, Is.EqualTo(new[] { "Assets", "Keys", "SourceMissing", "UsesHits" }));
             Assert.That(typeof(EffectAssetRef).GetFields().Select(f => f.Name), Is.EqualTo(new[] { "Guid" }));
         }
 
@@ -166,6 +166,50 @@ namespace Uninarok.RoImport.Tests.Effects
             var issue = report.Issues.Single(i => i.Code == RoIssueCode.EffectKeyPathMismatch);
             Assert.That(issue.Item, Is.EqualTo(Authored("texture/effect/_authored/elsewhere.quad")));
             Assert.That(Index().Keys, Is.EqualTo(new[] { Quad }), "still listed under its own key");
+        }
+
+        // FR-13 (D47): o índice diz, sem carregar o asset, quem tem um objeto por golpe.
+        [Test]
+        public void UsesHits_IsDerivedFromTheAsset_AndASecondRunChangesNothing()
+        {
+            const string fireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
+            const string fireBall = "texture/effect/_authored/fire_ball/fire_ball.proc";
+            const string perHit = "texture/effect/_imported/15/0.part";
+            const string fixedCopies = "texture/effect/_imported/15/1.part";
+            const string str = "texture/effect/firewall.str";
+            Put(str);
+            MakeProcedural(fireBolt, "fall_per_hit");
+            MakeProcedural(fireBall, "projectile");
+            MakeRow(perHit, -1);
+            MakeRow(fixedCopies, 3);
+            Make(Generated(str), str, EffectKind.Str);
+
+            var report = Run();
+
+            Assert.That(report.Failed, Is.EqualTo(0), report.Summarize());
+            var index = Index();
+            Assert.That(index.Keys, Is.EqualTo(new[] { fireBall, fireBolt, perHit, fixedCopies, str }));
+            Assert.That(index.UsesHits, Is.EqualTo(new[] { false, true, true, false, false }));
+
+            var again = Run();
+            Assert.That(again.Skipped, Is.EqualTo(1), again.Summarize());
+            Assert.That(again.Created + again.Updated, Is.EqualTo(0));
+        }
+
+        void MakeProcedural(string key, string procedure)
+        {
+            var e = ScriptableObject.CreateInstance<EffectAsset>();
+            e.Path = key; e.Kind = EffectKind.Procedural;
+            e.Authored = new AuthoredData { Procedure = procedure };
+            _writer.UpsertObject(Authored(key), e);
+        }
+
+        void MakeRow(string key, int duplicate)
+        {
+            var e = ScriptableObject.CreateInstance<EffectAsset>();
+            e.Path = key; e.Kind = EffectKind.Part;
+            e.Row = new EffectRowData { Duplicate = duplicate };
+            _writer.UpsertObject(Authored(key), e);
         }
 
         [Test]

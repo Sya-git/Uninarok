@@ -299,6 +299,53 @@ namespace Uninarok.Effects.PlayTests
             Assert.IsNull(EffectSystem.Runtime.SpriteMaterial, "set after");
         }
 
+        // FR-13: o tempo de chegada de cada golpe sai do sistema, com a semente e os golpes da instância.
+        [Test]
+        public void TryGetHitTime_GivesTheArrivalOfEachHit()
+        {
+            const string path = "texture/effect/_authored/test/fall.proc";
+            const uint seed = 7u;
+            var asset = Make<EffectAsset>();
+            asset.Path = path;
+            asset.Kind = EffectKind.Procedural;
+            var fall = new FallPerHitParams
+            {
+                TextureCount = 1, FirstTick = 12, EveryTicks = 10, MaxObjects = 50, SpeedRo = 2.75f,
+                LifeTicks = 70, LandedAge = 45, FadeFrom = 50, HalfLength = 14f, HalfWidth = 3.5f,
+                StartBoxMin = new Vector3(25f, 60f, 15f), StartBoxMax = new Vector3(34f, 60f, 24f), AimSpread = 2f,
+                LengthTicks = 160, RingSides = 3,
+            };
+            asset.Authored = new AuthoredData { Procedure = "fall_per_hit", Params = fall };
+            asset.Textures = new[] { Texture2D.whiteTexture };
+            var index = Make<EffectCatalogIndex>();
+            index.Keys = new[] { path };
+            index.Assets = new[] { new EffectAssetRef { Guid = "f" } };
+            index.SourceMissing = new bool[1];
+            index.UsesHits = new[] { true };
+            var src = new FakeSource();
+            src.Assets["f"] = asset;
+
+            Assert.IsFalse(EffectSystem.TryGetHitTime(default, 0, out _), "antes do primeiro play");
+            EffectSystem.Catalog = EffectCatalog.Create(index, src);
+            Assert.IsTrue(EffectSystem.UsesHits(path));
+
+            var h = EffectSystem.Play(path, new EffectContext(EffectEnd.At(Vector3.zero), default, 2, seed));
+            EffectSystem.Tick(0.001f);
+
+            Assert.IsTrue(EffectProcedures.TryGet("fall_per_hit", out var procedure));
+            for (int hit = 0; hit < 2; hit++)
+            {
+                Assert.IsTrue(EffectSystem.TryGetHitTime(h, hit, out float seconds), "golpe " + hit);
+                Assert.AreEqual(procedure.HitTick(asset, hit, seed) * settings.ProcedureTickSeconds, seconds, 1e-5f);
+                Assert.Greater(seconds, 0f);
+            }
+            Assert.IsFalse(EffectSystem.TryGetHitTime(h, 2, out _), "golpe que não existe");
+            Assert.IsFalse(EffectSystem.TryGetHitTime(h, -1, out _));
+
+            EffectSystem.Stop(h);
+            Assert.IsFalse(EffectSystem.TryGetHitTime(h, 0, out _), "efeito parado");
+        }
+
         // FR-12, FR-13: o driver define o View a partir da câmera antes do tick.
         [UnityTest]
         public IEnumerator Driver_TakesTheView_FromTheCamera()
