@@ -137,5 +137,141 @@ namespace Uninarok.World.Tests
             AssertError("");
             AssertError("   ");
         }
+
+        // SPEC-0012 FR-13 (plano 4.8, revisão 2026-12-07): opções on=, other= e hits=.
+
+        [Test, Ignore("pending T16.4")]
+        public void WithoutOptionsTheAnchorIsSelfOrTheCell()
+        {
+            var self = Parse("p.str");
+            Assert.AreEqual(EffectCommandEnd.Self, self.Anchor);
+            Assert.AreEqual(EffectCommandEnd.None, self.Other);
+            Assert.AreEqual(1, self.Hits);
+
+            var cell = Parse("p.str 10 20");
+            Assert.AreEqual(EffectCommandEnd.Cell(10, 20), cell.Anchor);
+            Assert.AreEqual(EffectCommandEnd.None, cell.Other);
+            Assert.AreEqual(1, cell.Hits);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void OnSelfAnchorsOnTheOwnCharacter()
+        {
+            var c = Parse("p.str on=self");
+            Assert.AreEqual("p.str", c.Path);
+            Assert.AreEqual(EffectCommandEnd.Self, c.Anchor);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void OnIdAnchorsOnThatUnit()
+        {
+            var c = Parse("p.str on=123");
+            Assert.AreEqual("p.str", c.Path);
+            Assert.AreEqual(EffectCommandEnd.Unit(123), c.Anchor);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void OtherAcceptsACellOrAUnit()
+        {
+            var cell = Parse("p.str other=45,60");
+            Assert.AreEqual("p.str", cell.Path);
+            Assert.AreEqual(EffectCommandEnd.Cell(45, 60), cell.Other);
+            Assert.AreEqual(EffectCommandEnd.Self, cell.Anchor);
+
+            Assert.AreEqual(EffectCommandEnd.Unit(77), Parse("p.str other=77").Other);
+            Assert.AreEqual(EffectCommandEnd.Self, Parse("p.str other=self").Other);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void HitsFromOneTo999()
+        {
+            var c = Parse("p.str hits=5");
+            Assert.AreEqual("p.str", c.Path);
+            Assert.AreEqual(5, c.Hits);
+
+            Assert.AreEqual(1, Parse("p.str hits=1").Hits);
+            Assert.AreEqual(999, Parse("p.str hits=999").Hits);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void HitsOutOfRangeIsAnError()
+        {
+            AssertError("p.str hits=0");
+            AssertError("p.str hits=1000");
+            AssertError("p.str hits=-1");
+            AssertError("p.str hits=x");
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void OptionsComeInAnyOrder()
+        {
+            foreach (var args in new[]
+                     {
+                         "p.str on=123 other=45,60 hits=5 loop",
+                         "p.str hits=5 other=45,60 on=123 loop",
+                         "p.str other=45,60 on=123 hits=5 loop",
+                     })
+            {
+                var c = Parse(args);
+                Assert.AreEqual("p.str", c.Path, args);
+                Assert.AreEqual(EffectCommandEnd.Unit(123), c.Anchor, args);
+                Assert.AreEqual(EffectCommandEnd.Cell(45, 60), c.Other, args);
+                Assert.AreEqual(5, c.Hits, args);
+                Assert.IsTrue(c.Loop, args);
+            }
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void RepeatedOptionIsAnError()
+        {
+            AssertError("p.str on=self on=123");
+            AssertError("p.str other=1 other=2");
+            AssertError("p.str hits=2 on=self hits=2");
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void UnknownOptionIsAnError()
+        {
+            AssertError("p.str foo=1");
+            AssertError("p.str hits=2 foo=1 loop");
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void OptionsWithoutAPathAreAnError()
+        {
+            AssertError("on=self");
+            AssertError("10 20 hits=2 loop");
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void PathWithSpacesAndOptions()
+        {
+            var c = Parse("blast mine.str 10 20 other=77 hits=3 loop");
+            Assert.AreEqual(EffectCommandKind.PlayAtCell, c.Kind);
+            Assert.AreEqual("blast mine.str", c.Path);
+            Assert.AreEqual(EffectCommandEnd.Cell(10, 20), c.Anchor);
+            Assert.AreEqual(EffectCommandEnd.Unit(77), c.Other);
+            Assert.AreEqual(3, c.Hits);
+            Assert.IsTrue(c.Loop);
+
+            var quoted = Parse("\"fire dragon.str\" on=123");
+            Assert.AreEqual("fire dragon.str", quoted.Path);
+            Assert.AreEqual(EffectCommandEnd.Unit(123), quoted.Anchor);
+        }
+
+        [Test, Ignore("pending T16.4")]
+        public void PathEndingInSlashIsKeptAsAFolder()
+        {
+            var plain = Parse("texture/effect/_imported/24/");
+            Assert.AreEqual("texture/effect/_imported/24/", plain.Path);
+            Assert.AreEqual(EffectCommandEnd.Self, plain.Anchor);
+
+            var c = Parse("texture/effect/_imported/24/ on=123 other=self hits=5 loop");
+            Assert.AreEqual("texture/effect/_imported/24/", c.Path);
+            Assert.AreEqual(EffectCommandEnd.Unit(123), c.Anchor);
+            Assert.AreEqual(EffectCommandEnd.Self, c.Other);
+            Assert.AreEqual(5, c.Hits);
+            Assert.IsTrue(c.Loop);
+        }
     }
 }

@@ -419,7 +419,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T16.2** [core] `PresenterEffectEntities` (World.View, `IEffectEntities` sobre `WorldPresenter.ViewOf`, por id de servidor) e `WorldBootstrap` define `EffectSystem.Entities` ao carregar o mapa. `PresenterEffectEntitiesTests` (World PlayMode): o id de uma unidade criada devolve sua posição; um id ausente devolve false. (FR-13, FR-6)
   *Done when:* `PresenterEffectEntitiesTests` passa.
 
-- [ ] **T16.3** [core] Test-first: estender `EffectCommandParseTests` (World EditMode) com `on=self`, `on=123`, `other=45,60`, `hits=5`, ordem livre, opção repetida ou desconhecida → erro, `hits` fora de 1..999 → erro, caminho com espaços e opções, caminho terminado em `/`; stubs de `EffectCommand.Anchor`, `Other` (`EffectCommandEnd`) e `Hits`. Casos `[Ignore("pending T16.4")]`. (FR-8, FR-13, FR-10)
+- [x] **T16.3** [core] Test-first: estender `EffectCommandParseTests` (World EditMode) com `on=self`, `on=123`, `other=45,60`, `hits=5`, ordem livre, opção repetida ou desconhecida → erro, `hits` fora de 1..999 → erro, caminho com espaços e opções, caminho terminado em `/`; stubs de `EffectCommand.Anchor`, `Other` (`EffectCommandEnd`) e `Hits`. Casos `[Ignore("pending T16.4")]`. (FR-8, FR-13, FR-10)
   *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
 
 - [ ] **T16.4** [core] Implementar no `EffectCommand.TryParse` as opções `on=`, `other=` e `hits=` (tiradas do fim, antes de `loop` e da célula) e o caminho terminado em `/`; remover os Ignores. (FR-8, FR-13)

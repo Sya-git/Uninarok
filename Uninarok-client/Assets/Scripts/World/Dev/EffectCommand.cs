@@ -11,6 +11,40 @@ namespace Uninarok.World.Dev
         Stop,
     }
 
+    /// <summary>Tipo de uma ponta escrita no comando.</summary>
+    public enum EffectCommandEndKind
+    {
+        None,
+        Self,
+        Unit,
+        Cell,
+    }
+
+    /// <summary>Uma ponta (âncora ou outra ponta) como escrita no /effect (SPEC-0012 FR-13, plano 4.8).</summary>
+    public readonly struct EffectCommandEnd
+    {
+        public EffectCommandEndKind Kind { get; }
+        /// <summary>Id de servidor (<see cref="EffectCommandEndKind.Unit"/>).</summary>
+        public uint UnitId { get; }
+        public int CellX { get; }
+        public int CellY { get; }
+
+        EffectCommandEnd(EffectCommandEndKind kind, uint unitId, int cellX, int cellY)
+        {
+            Kind = kind;
+            UnitId = unitId;
+            CellX = cellX;
+            CellY = cellY;
+        }
+
+        public static EffectCommandEnd None => default;
+        public static EffectCommandEnd Self => new EffectCommandEnd(EffectCommandEndKind.Self, 0, 0, 0);
+        public static EffectCommandEnd Unit(uint id) => new EffectCommandEnd(EffectCommandEndKind.Unit, id, 0, 0);
+        public static EffectCommandEnd Cell(int x, int y) => new EffectCommandEnd(EffectCommandEndKind.Cell, 0, x, y);
+
+        public override string ToString() => $"{Kind} id={UnitId} cell={CellX},{CellY}";
+    }
+
     /// <summary>A parsed /effect command line (the text after "/effect").</summary>
     public readonly struct EffectCommand
     {
@@ -19,6 +53,13 @@ namespace Uninarok.World.Dev
         public int CellX { get; }
         public int CellY { get; }
         public bool Loop { get; }
+
+        /// <summary>Onde o efeito acontece: <c>on=</c> ou, sem ele, a célula dada ou o próprio personagem.</summary>
+        public EffectCommandEnd Anchor => throw new NotImplementedException();
+        /// <summary>A outra ponta (<c>other=</c>); <see cref="EffectCommandEndKind.None"/> sem a opção.</summary>
+        public EffectCommandEnd Other => throw new NotImplementedException();
+        /// <summary>Golpes (<c>hits=</c>), de 1 a 999; padrão 1.</summary>
+        public int Hits => throw new NotImplementedException();
 
         public EffectCommand(EffectCommandKind kind, string path, int cellX, int cellY, bool loop)
         {
