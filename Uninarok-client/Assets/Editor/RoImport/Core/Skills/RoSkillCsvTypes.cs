@@ -194,6 +194,7 @@ namespace Uninarok.RoImport.Core.Skills
         public bool? Guild { get; internal set; }
         public bool? FreeCastNormal { get; internal set; }
         public bool? FreeCastReduced { get; internal set; }
+        public bool? HealAmount { get; internal set; }
     }
 
     /// <summary><c>actor-states/</c>: an <c>ST_*</c> actor state mapped to a SkillAction.</summary>

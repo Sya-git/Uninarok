@@ -61,6 +61,15 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void Fr2_HealAmount_OnTheFourServerSkills_OffIncreaseAgiAndBash()
+        {
+            foreach (string name in new[] { "AL_HEAL", "AB_HIGHNESSHEAL", "SU_TUNABELLY", "HLIF_HEAL" })
+                Assert.IsTrue(_ref.Skill(name).Flags.HasFlag(SkillFlags.HealAmount), name + " tem HealAmount");
+            Assert.IsFalse(_ref.Skill("AL_INCAGI").Flags.HasFlag(SkillFlags.HealAmount), "Increase AGI não tem");
+            Assert.IsFalse(_ref.Skill("SM_BASH").Flags.HasFlag(SkillFlags.HealAmount), "Bash não tem");
+        }
+
+        [Test]
         public void Fr2_Hiding_HidesTheName()
         {
             Assert.IsTrue(_ref.Skill("TF_HIDING").Flags.HasFlag(SkillFlags.HideName), "Hiding hides the caster's skill name");

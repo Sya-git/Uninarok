@@ -40,6 +40,44 @@ namespace Uninarok.SkillData.Tests
         static SkillDatabase WithSkills(params SkillRecord[] skills) =>
             Build(catalog: Make<SkillCatalogAsset>(c => { c.Skills = skills; c.Jobs = new JobRecord[0]; c.SkillIdsByJob = new int[0]; }));
 
+        // SPEC-0014 FR-2 (R3): HealAmount liga só nas skills marcadas nos dados; mudar a linha muda a consulta, sem mudar código.
+
+        static bool HasHealAmount(SkillDatabase db, int id) =>
+            db.TryGetSkill(id, out SkillRecord skill) && (skill.Flags & SkillFlags.HealAmount) != 0;
+
+        [Test]
+        public void Fr2_HealAmount_OnHeal_OffIncreaseAgiAndBash_AndFollowsTheDataRow()
+        {
+            const int bash = 5, heal = 28, increaseAgi = 29;
+            var db = WithSkills(
+                new SkillRecord { Id = bash, IdName = "SM_BASH", Names = new string[4] },
+                new SkillRecord { Id = heal, IdName = "AL_HEAL", Names = new string[4], Flags = SkillFlags.HealAmount },
+                new SkillRecord { Id = increaseAgi, IdName = "AL_INCAGI", Names = new string[4] });
+            Assert.IsTrue(HasHealAmount(db, heal), "Heal tem HealAmount");
+            Assert.IsFalse(HasHealAmount(db, increaseAgi), "Increase AGI não tem");
+            Assert.IsFalse(HasHealAmount(db, bash), "Bash não tem");
+
+            // a mesma consulta, outra linha de dados: a resposta muda, o código não
+            var edited = WithSkills(
+                new SkillRecord { Id = bash, IdName = "SM_BASH", Names = new string[4] },
+                new SkillRecord { Id = heal, IdName = "AL_HEAL", Names = new string[4] },
+                new SkillRecord { Id = increaseAgi, IdName = "AL_INCAGI", Names = new string[4], Flags = SkillFlags.HealAmount });
+            Assert.IsFalse(HasHealAmount(edited, heal));
+            Assert.IsTrue(HasHealAmount(edited, increaseAgi));
+        }
+
+        [Test]
+        public void Fr2_SkillFlags_ExistingValuesUnchanged_HealAmountIs64()
+        {
+            Assert.AreEqual(1, (int)SkillFlags.HideName);
+            Assert.AreEqual(2, (int)SkillFlags.HideCastBar);
+            Assert.AreEqual(4, (int)SkillFlags.HideCastAura);
+            Assert.AreEqual(8, (int)SkillFlags.Guild);
+            Assert.AreEqual(16, (int)SkillFlags.FreeCastNormal);
+            Assert.AreEqual(32, (int)SkillFlags.FreeCastReduced);
+            Assert.AreEqual(64, (int)SkillFlags.HealAmount);
+        }
+
         // 1. Name fallback: preferred, EnUs, PtBr, EsEs, Ko, IdName.
 
         [Test]

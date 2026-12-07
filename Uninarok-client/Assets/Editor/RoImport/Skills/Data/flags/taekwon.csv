@@ -1,3 +1,3 @@
 # flags/taekwon.csv: hide flags of the taekwon batch (PLAN-0014 4.4). Lead: hideCastBar and hideCastAura of the roBrowserLegacy skill-effect table; none of this batch is in its list of skills whose name is not shown when used.
-Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,Source,ToCheck,Note
-TK_HIGHJUMP,,,1,,,,Lead,1,
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note
+TK_HIGHJUMP,,,1,,,,,Lead,1,

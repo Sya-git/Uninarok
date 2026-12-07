@@ -1,6 +1,6 @@
 # flags/swordman.csv: hide flags of the swordman batch (PLAN-0014 4.4). Lead: hideCastBar and hideCastAura of the roBrowserLegacy skill-effect table.
-Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,Source,ToCheck,Note
-KN_BRANDISHSPEAR,,1,1,,,,Lead,1,
-KN_AUTOCOUNTER,,,1,,,,Lead,1,
-KN_BOWLINGBASH,,1,1,,,,Lead,1,
-LK_SPIRALPIERCE,,,1,,,,Lead,1,
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note
+KN_BRANDISHSPEAR,,1,1,,,,,Lead,1,
+KN_AUTOCOUNTER,,,1,,,,,Lead,1,
+KN_BOWLINGBASH,,1,1,,,,,Lead,1,
+LK_SPIRALPIERCE,,,1,,,,,Lead,1,

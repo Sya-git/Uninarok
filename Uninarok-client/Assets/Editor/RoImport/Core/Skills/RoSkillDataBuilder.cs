@@ -194,6 +194,7 @@ namespace Uninarok.RoImport.Core.Skills
                     r.Flags = Set(r.Flags, SkillFlags.Guild, row.Guild);
                     r.Flags = Set(r.Flags, SkillFlags.FreeCastNormal, row.FreeCastNormal);
                     r.Flags = Set(r.Flags, SkillFlags.FreeCastReduced, row.FreeCastReduced);
+                    r.Flags = Set(r.Flags, SkillFlags.HealAmount, row.HealAmount);
                     if (row.HideName.HasValue || row.HideCastBar.HasValue || row.HideCastAura.HasValue)
                     {
                         r.HideSource = row.Source;

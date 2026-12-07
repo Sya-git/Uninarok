@@ -1,0 +1,6 @@
+# flags/heal.csv: skills cujo level do SKILL_NO_DAMAGE (0x09CB) é a quantidade curada (SPEC-0014 FR-2, SPEC-0015 FR-8). Hercules skill.cpp 6955-6997: HLIF_HEAL, AL_HEAL, AB_HIGHNESSHEAL, SU_TUNABELLY.
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note
+AL_HEAL,,,,,,,1,Server,0,
+AB_HIGHNESSHEAL,,,,,,,1,Server,0,
+SU_TUNABELLY,,,,,,,1,Server,0,
+HLIF_HEAL,,,,,,,1,Server,0,

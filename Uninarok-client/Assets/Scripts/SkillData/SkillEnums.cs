@@ -5,7 +5,7 @@ namespace Uninarok.SkillData
     // SPEC-0014 FR-2..FR-7, plan 4.1.
     public enum DataSource : byte { Data, Server, Lead, Unknown }
     public enum SkillLanguage : byte { EnUs, PtBr, EsEs, Ko }
-    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32 }
+    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32, HealAmount = 64 }
 
     public enum CasterKind : byte { Player, Doram, Monster }
     public enum SkillAction : byte { None, Skill, Attack, Attack1, Attack2, Attack3, PickUp, Idle, Standby }

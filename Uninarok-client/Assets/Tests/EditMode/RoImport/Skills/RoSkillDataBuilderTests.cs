@@ -188,7 +188,7 @@ skill_db: (
         public void Flags_GuildAndFreeCastFromTheDb_HideFromAuthoredRows_WithSource()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,Lead,1");
+                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.Guild, Skill(r, EmergencyCall).Flags);
@@ -205,8 +205,8 @@ skill_db: (
         {
             var csv = BaseCsv()
                 .Add("flags", RoSkillCsv.FlagsHeader,
-                    "LG_EXEEDBREAK,,,,,,1,Server,0",
-                    "GD_EMERGENCYCALL,,1,,,,,Lead,1");
+                    "LG_EXEEDBREAK,,,,,,1,,Server,0",
+                    "GD_EMERGENCYCALL,,1,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.FreeCastReduced, Skill(r, ExceedBreak).Flags);
@@ -215,12 +215,22 @@ skill_db: (
         }
 
         [Test]
+        public void Flags_HealAmountCell_SetsTheFlagOnly_AndLeavesTheHideSourceAlone()
+        {
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,,,,,,,1,Server,0");
+            var r = Build(Client(), csv);
+
+            Assert.AreEqual(SkillFlags.HealAmount, Skill(r, Bash).Flags);
+            Assert.AreEqual(DataSource.Data, Skill(r, Bash).HideSource, "no hide cell given: the hide source is untouched");
+        }
+
+        [Test]
         public void Flags_AuthoredFalseClearsTheDbFlag_AndARangeCoversTheCatalogIdsInIt()
         {
             var csv = BaseCsv()
                 .Add("flags", RoSkillCsv.FlagsHeader,
-                    "GD_EMERGENCYCALL,,,,0,,,Lead,1",
-                    "1-6,,,1,,,,Lead,0");
+                    "GD_EMERGENCYCALL,,,,0,,,,Lead,1",
+                    "1-6,,,1,,,,,Lead,0");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.None, Skill(r, EmergencyCall).Flags);
@@ -232,7 +242,7 @@ skill_db: (
         [Test]
         public void Flags_ASkillNotInTheCatalog_IsListedAndSkipped()
         {
-            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "NO_SUCH_SKILL,1,,,,,,Lead,1");
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "NO_SUCH_SKILL,1,,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(1, r.Report.Problems("authored rows").Count);
@@ -1094,7 +1104,7 @@ skill_db: (
         public void Report_AuthoredFileIssuesAreProblems_EachItemOnce_AndCountsMatch()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,maybe,,,,,,Lead,1")
+                .Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,maybe,,,,,,,Lead,1")
                 .Add("constants", RoSkillCsv.ConstantsHeader, AllConstants());
 
             var r = Build(Client(), csv, Messages(), Causes());
@@ -1111,7 +1121,7 @@ skill_db: (
         public void Report_ToCheckRows_CountsMotionsMessagesConstantsAndHideFlagsMarkedToCheck()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,Lead,1")
+                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1")
                 .Add("constants", RoSkillCsv.ConstantsHeader, AllConstants())
                 .Add("refusals", RoSkillCsv.RefusalsHeader, "MONEY,USESKILL_FAIL_MONEY,MSI_SKILL_FAIL_MONEY,Lead,1");
 
@@ -1284,7 +1294,7 @@ enum cashshop_error {
         [Test]
         public void Provenance_AFlagRowHasItsLine_ASkillWithoutAuthoredRowsHasNone()
         {
-            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,Lead,1");
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1");
 
             var r = Build(Client(), csv);
 
