@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Draft |
 
 **Como usar este arquivo**
 - Branch: `feature/0012-effects`, mesclada na main com `--no-ff` quando a spec estiver pronta.
@@ -15,6 +15,7 @@
 - Tarefas que rodam o editor são feitas pelo Unity-MCP.
 - Revisão 2026-11-24 (decisões do owner, plano D21, D22): T1.7 desbloqueada e reescrita (`EffectPath` normaliza por conta própria em tempo de execução, `EffectPathAgreementTests` a verifica contra `RoPath`); T3.2 declara que `KeyData.Delay` fica e apenas campos em nível de asset de atraso de início, duplicata, wav/som e anexação são proibidos; a verificação de contagem de vértices do cilindro fica na T5.3; T10.1 é apenas uma confirmação visual (R5 resolvido: uv das keys do STR).
 - Revisão 2026-11-25 (adicionada durante a execução; os gates visuais do owner T10.3 a T10.7 são confirmados a olho, nenhuma imagem é salva): tarefas T6.10 (verificação de dados, nomes de textura com caminho completo), T8.5 (busca de sprite no preview), T8.6 (alpha de destino), T8.7 (rótulo de frame do preview e taxa de STR) e T9.7 (sincronização de docs); decisões de plano D31 a D36 (D31 ligação dev, D32 alocações ocultas, D33 alpha de destino, D34 busca de sprite no preview, D35 caminhos completos na verificação de dados, D36 fonte de navegação do preview). A regra de colour key (T0.2b, T3.8) foi decidida pelo owner e está registrada em str-reference.md §10.
+- Revisão 2026-12-07 (FR-12, FR-13, FR-14; o limite de procedurais do FR-4 sai, substituído pelo FR-13; plano §4.12 a §4.16, D41 a D49): tarefas novas nas fases 11 a 17, sem renumerar nem alterar tarefas marcadas. Retrabalho de tarefa já marcada aparece como `(retrabalho de Tn.m)`. Ordem entre specs: (1) SPEC-0012, estas fases (contratos, player, parser de linha, procedurais, tremor, comandos e preview); (2) SPEC-0014, importador do `effects.txt` e famílias (FR-11 dela), que consome `RoEffectRowParser` e `RoEffectRowAssets`; (3) SPEC-0015, FR-16 dela, que consome o contrato do plano §4.16. Nenhuma tarefa destas fases depende da SPEC-0014 ou da SPEC-0015 e nenhuma é `(owner)`. As verificações visuais dos ids 1, 15, 93 e 92 dependem do importador da SPEC-0014; por regra do SDD são aceitação do owner e ficam em `## Acceptance by the owner (not tasks)`, ao fim deste arquivo, sem bloquear fase alguma. Testes que leem a cópia local `Tools/refs/rustnarok-client` (fora do git) são marcados NeedsRefs.
 
 ---
 
@@ -304,3 +305,148 @@
 
 - [x] **T10.10** [quick] Salvar a evidência final: o relatório da verificação do FR-1 (Save check report, T8.4) como `docs/specs/0012-effects/evidence/check-report.txt` (executado duas vezes, mesmo texto; contagens e lista de ausentes), a lista de avisos e os valores `Doubtful` da must-list como `evidence/warnings.txt` e `evidence/doubtful.txt`. (FR-1, FR-5)
   *Done when:* os três arquivos existem e a segunda execução do relatório de verificação bate com a primeira.
+
+## Fase 11: Retrabalho dos contratos da revisão de 2026-12-07
+
+Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0012; (2) SPEC-0014 e (3) SPEC-0015 vêm depois, como descrito no cabeçalho.
+
+- [ ] **T11.1** [quick] (retrabalho de T1.3) Acrescentar os tipos de dados dos planos §4.13 e §4.15 sem lógica: `EffectRowSpace`, `EffectTrajectory`, `EffectSidePattern`, `EffectRange`, `EffectAxis`, `EffectRowData` com seus campos, `EffectShakeData`, e `EffectProcedureParams` (classe abstrata, sem subclasses); acrescentar a `EffectKind` os valores `Part = 6`, `Ring = 7`, `Spr = 8`, `Shake = 9` no fim, e a `EffectAsset` os campos `Row` e `Shake`, a `AuthoredData` o campo `[SerializeReference] Params`. (FR-12, FR-13, FR-14)
+  *Done when:* o projeto compila com 0 erros; os valores de `EffectKind` existentes (`Str` até `Procedural`) não mudam; os tipos novos têm os campos do plano §4.13 e §4.15 e nenhum corpo de método.
+
+- [ ] **T11.2** [quick] (retrabalho de T1.4) Acrescentar a `EffectSettings` os campos do plano §4.6 da revisão: `ProcedureTickSeconds` (0,016), `RoUnitsPerCell` (5), `ShakeAmplitude` (0,1; 0,024; 0,02), `ShakeNoise` (0,02), `BeforeEntitiesQueue` (2990), `MaxRowCopies` (999), cada um com tooltip nomeando a fonte (pista do rustnarok, a verificar). (FR-12, FR-13, FR-14)
+  *Done when:* `Assets/Settings/Effects/EffectSettings.asset` carrega com esses valores; cada valor novo tem tooltip.
+
+- [ ] **T11.3** [core] (retrabalho de T5.3) Trocar `EffectVertex` para 36 bytes com `float3 pivot` em `TEXCOORD1` (offset 24) e acrescentar a `EffectMeshWriter` a sobrecarga `WriteQuad` com pivô; a sobrecarga antiga escreve pivô 0, e STR, quads e cylinders autorais continuam com pivô 0. Ajustar `EffectMeshWriterTests`. (FR-9, FR-12)
+  *Done when:* `EffectMeshWriterTests` passam com tamanho de vértice 36 B e pivô no offset 24; o STR de 3 camadas ainda escreve 12 vértices em 3 submalhas; `EffectPreviewStageTests` do quadro 32 de `hasty_fire_in_the_hole_7x7.str` segue passando.
+
+- [ ] **T11.4** [core] (retrabalho de T5.1 e T5.2) O shader `Uninarok/RoEffect` expande os cantos a partir de `pivot` quando `_FACING_CAMERA` (`TransformObjectToWorld(pivot) + right × x + up × y`) e troca `ZTest LEqual` por `ZTest [_ZTest]` (padrão `LEqual`); `EffectMaterials` põe `ZTest` e fila na chave do material (fila = 3000 + clamp(zIndex, −50, 50); `renderBeforeEntities` usa `EffectSettings.BeforeEntitiesQueue`). Ajustar `EffectMaterialsTests`. (FR-9, FR-12, FR-13)
+  *Done when:* `Logs/Editor.log` não tem erro de shader para nenhuma variante; `EffectMaterialsTests` passam, incluindo: mesma chave dá a mesma instância, ZTest diferente dá material diferente, fila diferente dá material diferente.
+
+- [ ] **T11.5** [core] (retrabalho de T5.6) Trocar o contrato de procedural pelo do plano §4.14: `EffectProcedureFrame`, `IEffectProcedure` (`Layout`, `Write`, `HitTime`, `UsesHits`), `EffectLayoutBuilder`, `EffectDrawSpan`, `EffectWorldQuad` e o registro `EffectProcedures.TryGet`, ainda vazio. `EffectQuadSpan` e a antiga `IEffectProcedure` saem. `AuthoredPart` chama o registro; nome desconhecido ou `Params` nulo → placeholder com um aviso. Os métodos novos são stubs `NotImplementedException` até a T14.1. (FR-4, FR-13)
+  *Done when:* os casos de cilindro e quad de T5.6 e o caso procedural não construído de T5.8 passam; uma busca no código por `EffectQuadSpan` não acha nada.
+
+- [ ] **T11.6** [quick] (retrabalho de T3.2) Ajustar o teste de reflexão de `RoStrCompilerTests`: continua proibindo atraso inicial, duplicata, wav e anexo no nível do `EffectAsset`, e permite `Row` e `Shake` aninhados (D42). (FR-2, FR-12)
+  *Done when:* `RoStrCompilerTests` passa.
+
+## Fase 12: Contexto de reprodução (plano §4.12)
+
+- [ ] **T12.1** [core] Test-first: `EffectContextTests` (EditMode, cria GameObjects raiz) com stubs de `EffectEnd`, `EffectContext`, `IEffectEntities`, `EffectView` e da sobrecarga `EffectRuntime.Play(EffectRef, in EffectContext, bool)` (`NotImplementedException`). Casos: sem outra ponta → a âncora; golpes < 1 → 1; semente fixa; entidade presente segue; entidade que some mantém a última posição e fica perdida para sempre; transform destruído idem; célula e ponto fixos; posições ao nascer guardadas no tick do vínculo; ponta sem posição usa a outra; sem nenhuma ponta a instância não desenha e termina com um aviso. Cada caso `[Ignore("pending T12.2")]`. (FR-13, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T12.2** [core] Implementar `EffectEnd`, `EffectContext` (normalização no construtor), `IEffectEntities`, `EffectView`, a resolução de pontas por tick em `EffectInstance` e `EffectRuntime.Tick` (sem alocação, antes das partes), `EffectRuntime.Entities`, `EffectRuntime.Play(ref, ctx, loop)`, `EffectSystem.Entities` e `EffectSystem.Play(path, ctx, loop)`; `Play`, `PlayOn` e `PlayAtCell` viram atalhos com o mesmo comportamento. Remover os Ignores. (FR-13, FR-6)
+  *Done when:* `EffectContextTests` passam; `EffectPlayTests` (T5.4 e T5.5) passam sem alteração.
+
+- [ ] **T12.3** [core] `EffectSystemDriver` define `Runtime.View` (eixos e giro) antes de cada `Tick`, a partir de `EffectSystem.Camera` (plano §5), que `World.View` preenche junto com `UnitSystem.Camera`; `Uninarok.Effects` não referencia `Uninarok.Units`. Acrescentar a `EffectSystemPlayTests` um caso: câmera de teste girada em 90° dá `View.YawDegrees` 90. (FR-12, FR-13)
+  *Done when:* `EffectSystemPlayTests` passa com o caso novo.
+
+## Fase 13: Parser de linha, dados e amostragem das partes por dados (plano §4.13)
+
+- [ ] **T13.1** [core] Test-first: `RoEffectRowParserTests` (RoImport, EditMode) com stubs de `RoEffectRow`, `RoEffectRowParser` (`TryParseLine`, `ToData`, `KeyFor`, `KnownParameters`). Casos: linhas `part`, `ring`, `spr` e `func quake` sintéticas; cada parâmetro de `KnownParameters` cai no seu campo; precedência por eixo e por dimensão (tabela fixada); `blendMode` 2, 1 e ausente; `fade` em `part` vira `FadeOut` e duvidoso; `wav` preservado e não tratado; nome desconhecido e valor ilegível viram `Unhandled` uma vez; `KeyFor` dá `texture/effect/_imported/<id>/<n>.<tipo>`; `KnownParameters` igual à lista de effect-parameters.md (lido como texto). Cada caso `[Ignore("pending T13.2")]`. (FR-12, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T13.2** [core] Implementar `RoEffectRow` e `RoEffectRowParser` (`TryParseLine`, `ToData` com a precedência do plano §4.13, `KeyFor`, `KnownParameters`) em `Core/Effects/`. `blendMode` 2 → 5/2, 1 → 5/1, 8 e ausente → 5/6. `head=true` em `spr` vale deslocamento vertical de 100 px para cima quando não há `yOffset`. Acrescentar a effect-parameters.md a seção "Regras de combinação" no mesmo commit. Remover os Ignores. (FR-12)
+  *Done when:* `RoEffectRowParserTests` passam; effect-parameters.md tem a seção "Regras de combinação".
+
+- [ ] **T13.3** [core] Implementar `RoEffectRowAssets.Build` (Uninarok.RoImport.Editor, em memória: `Kind`, `Path` = `KeyFor`, `Row` ou `Shake`, `TextureNames` com o caminho completo de origem e `Textures` por `RoImportContext.EffectTexture`, `Length` de Shake = atraso + duração em segundos, `Doubtful` com "rustnarok 5f860af, a verificar") e `RoEffectRowAssetsTests` (fonte temporária: Kind, Path, texturas resolvidas, ausente → placeholder e `TextureMissing`, Length de Shake, Doubtful, nada escrito em disco). (FR-12, FR-14)
+  *Done when:* `RoEffectRowAssetsTests` passam.
+
+- [ ] **T13.4** [core] `RoEffectRowRealDataTests` (RoImport, EditMode, NeedsRefs: `Tools/refs/rustnarok-client/src/fx/effects.txt`): toda linha `part`, `ring`, `spr` e `quake` lê sem erro; as contagens por tipo saem no log do teste; 0 nomes fora da referência; nenhum parâmetro ou valor não tratado além de `wav` (que é do som); as linhas dos ids 1, 15 e 93 existem. (FR-12)
+  *Done when:* o teste passa com essas condições.
+
+- [ ] **T13.5** [core] Test-first: `EffectRowSamplerTests` (Effects.Tests, EditMode) com stubs de `EffectRowSampler` (`CopyCount`, `CopyBirth`, `CopyLife`, `Length`, `Sample`, `SampleRing`), `EffectRowSample` e `EffectRingSample`. Um caso por grupo do plano §6: posição, tamanho, rotação e órbita, opacidade, mistura, número de cópias, tempos, trajeto, circlePattern, ring e spr; mesma semente dá mesma amostra em qualquer ordem de chamada. Os casos de part vão com `[Ignore("pending T13.6")]`, os de ring e spr com `[Ignore("pending T13.7")]`. (FR-12, FR-13, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T13.6** [core] Implementar `EffectRowSampler` para part: `CopyCount` (`duplicate`; -1 usa os golpes, até `MaxRowCopies`), `CopyBirth`, `CopyLife`, `Length`, `Sample` (posição por `EffectRandom` com canal, tamanho, ângulo, trajeto com arco, recuo, zOffset e padrões de alma e drenagem, órbita, alfa com quartos e sparkling, textura por `FrameDelay`, circlePattern). Sem alocação. Remover os Ignores de T13.5 de part. (FR-12, FR-9)
+  *Done when:* os casos de part de `EffectRowSamplerTests` passam; 10.000 amostras alocam 0 B (`GC.GetAllocatedBytesForCurrentThread`).
+
+- [ ] **T13.7** [core] Implementar `SampleRing` (animações 0 a 5, fade em quartos, giro de 0,25° por ms, inclinação angleX, angleY e angleZ, arco parcial, uv esticado) e a amostragem de spr (quadros por ms e por ticks, `drawn`, `stopAtEnd`, `hold`, `restart`); remover os Ignores de ring e spr. (FR-12)
+  *Done when:* `EffectRowSamplerTests` passa por completo.
+
+## Fase 14: Partes por dados e procedurais por família (FR-4, FR-9, FR-12, FR-13)
+
+- [ ] **T14.1** [core] Implementar em `EffectMeshWriter` os lotes (`AddQuads`, um lote por textura, blend, facing e opções; `HideQuad`) com o limite de 65.535 vértices pela soma (`EndLayout` retorna false acima dele), e os corpos de `EffectDrawSpan` (`Billboard` com pivô, `WorldQuad` convertido ao espaço do objeto) e de `EffectLayoutBuilder.Batch`. Ajustar `EffectMeshWriterTests`: quad oculto tem área zero; soma acima do limite faz `EndLayout` retornar false. (FR-9, FR-12)
+  *Done when:* `EffectMeshWriterTests` passam com esses casos.
+
+- [ ] **T14.2** [core] Implementar `EffectRowPart` (Kind Part e Ring, sem sprite): no bind, número de cópias, cópias vivas (`⌈vida máxima / intervalo⌉ + 1`), lotes e pré-alocação; por tick nascem as cópias (captura das pontas ao nascer da cópia), amostram-se as vivas, escrevem-se por `EffectDrawSpan` e oculta-se o resto; `Repeat` com `RepeatDelay`, `DelayLate` só nos reinícios; fim no `Length`. Acrescentar `EffectRowPartPlayTests` (PlayMode) com: cópia com `attachedEntity` segue o `IEffectEntities` de teste e sem ele fica onde nasceu; trajeto captura as duas pontas; `duplicate` 8 desenha 8 quads; `fileList` troca a textura; fim no `Length`; `Stop` limpa. (FR-12, FR-13)
+  *Done when:* os casos citados de `EffectRowPartPlayTests` passam.
+
+- [ ] **T14.3** [core] Implementar `EffectSpriteQuads` (camadas do quadro do `SpriteAnimation` como quads: página de atlas, uv do Sprite, deslocamento, espelho, escala, rotação, tint; um lote por página), `EffectLayoutBuilder.SpriteBatch`, e o caminho de spr em `EffectRowPart` (sprite por `EffectSpriteAnimations.TryGet` no bind; sem ele, placeholder com aviso). `head` sobe o sprite 100 px quando não há `yOffset`. Acrescentar o caso de spr a `EffectRowPartPlayTests` (NeedsData). (FR-12)
+  *Done when:* o caso de spr de `EffectRowPartPlayTests` passa, com a contagem de quads do quadro.
+
+- [ ] **T14.4** [core] Test-first: `EffectProcedureTests` (EditMode, frames montados em código) e as classes `ProjectileParams`, `FallPerHitParams` e `RisingBandsParams` (campos do plano §4.14, sem lógica), com stubs de `ProjectileProcedure`, `FallPerHitProcedure` e `RisingBandsProcedure`. Casos: projectile sai de `OtherBirth` e chega a `AnchorBirth` no tick 20 + voo, gira pelo rumo menos o giro da vista, um objeto por tick de lançamento; fall_per_hit desenha uma flecha por golpe (1 e 5), acompanha `AnchorNow`, dá `HitTime` dos golpes 0 a 4, anel ao pousar e faíscas; rising_bands (312, 320) número de segmentos e brilhos por tick, alfa em forma fechada igual à simulação por tick reescrita no teste, 5 lotes; `Write` duas vezes com a mesma moldura escreve o mesmo. Cada caso `[Ignore]` com "pending T14.5", "pending T14.6" ou "pending T14.7", conforme a família. (FR-13, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T14.5** [core] Implementar a família `projectile` (Fire Ball, plano §4.14), o registro `EffectProcedures` por nome (`projectile`, `fall_per_hit`, `rising_bands`), a montagem da moldura em `AuthoredPart` (Layout no bind, Write por tick); remover os Ignores de projectile. (FR-13, FR-4)
+  *Done when:* os casos de projectile de `EffectProcedureTests` passam e `EffectPlayTests` segue passando.
+
+- [ ] **T14.6** [core] Implementar a família `fall_per_hit` (Fire Bolt e Cold Bolt, com anel e faíscas), `HitTime`, `UsesHits` e `EffectRuntime.TryGetHitTime`; remover os Ignores de fall_per_hit. (FR-13, FR-9)
+  *Done when:* os casos de fall_per_hit de `EffectProcedureTests` passam.
+
+- [ ] **T14.7** [core] Implementar a família `rising_bands` (curas 312 e 320: faixas com onda e esmaecimento em forma fechada por tick, brilhos billboard que sobem, 5 lotes de textura); remover os Ignores de rising_bands. (FR-13)
+  *Done when:* os casos de rising_bands de `EffectProcedureTests` passam.
+
+- [ ] **T14.8** [quick] Autorar as quatro entradas procedurais em `Assets/Data/Effects/Authored/texture/effect/_authored/`: `fire_ball/fire_ball.proc.asset` (24), `fire_bolt/fire_bolt.proc.asset` (31), `heal/heal_312.proc.asset` e `heal/heal_320.proc.asset`, com `Params` da família, valores da tabela do plano §4.14 e `Doubtful` com uma linha por valor e sua fonte. (FR-13, FR-5)
+  *Done when:* os quatro assets existem nesses caminhos; cada `Path` é igual à sua chave; o tipo de `Params` é o da família; `Doubtful` tem uma linha por valor da referência.
+
+- [ ] **T14.9** [quick] Executar Convert Effect Folder (Unity-MCP) para as texturas nomeadas pelas entradas `.proc` (`fire_ball`, `fire_bolt`, `heal`), pela categoria `effecttexture`; uma nova execução não importa nada. (FR-2, FR-13)
+  *Done when:* cada textura nomeada tem sua saída `Art/Imported/effect/…png` com entrada de ledger; uma segunda execução não importa nada.
+
+- [ ] **T14.10** [core] `ProcedureAssetTests` (EditMode, NeedsData): as quatro entradas `.proc` estão registradas, têm `Params` do tipo da família, suas texturas nomeadas estão presentes e convertidas, e `Doubtful` lista os valores da referência. (FR-13, FR-10)
+  *Done when:* `ProcedureAssetTests` passa.
+
+## Fase 15: Tremor de câmera (plano §4.15)
+
+- [ ] **T15.1** [core] Test-first: `EffectShakeTests` (EditMode) com stubs de `EffectShake` (`Open`, `Cancel`, `Offset`) e de `ShakePart`. Casos: a janela abre no atraso e fecha em atraso + duração (±1 quadro), na velocidade 1 e 2; duas janelas sobrepostas dão a amplitude de uma; `Stop` antes do atraso dá nenhum deslocamento; deslocamento zero sem janela. Cada caso `[Ignore("pending T15.2")]`. (FR-14, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T15.2** [core] Implementar `EffectShake` (64 janelas fixas; a mais antiga é substituída com aviso; amplitude máxima entre as ativas, sinal alternado por quadro e ruído de `EffectRandom`), `ShakePart` (Kind Shake: comprimento = atraso + duração, não desenha), `EffectRuntime.ShakeOffset` e `EffectSystem.ShakeOffset`, com `Stop` e `StopAll` cancelando; remover os Ignores. (FR-14, FR-9)
+  *Done when:* `EffectShakeTests` passam; 10.000 chamadas de `Offset` alocam 0 B.
+
+- [ ] **T15.3** [core] Acrescentar `RoCamera.ShakeOffset` (padrão zero, somado à posição escrita no `CameraTarget` em `Step`, fora do estado suavizado), `EffectCameraShake` (World.View, `LateUpdate` ordem 40, copia `EffectSystem.ShakeOffset`) e `RoCameraShakeTests` (PlayMode). (FR-14)
+  *Done when:* `RoCameraShakeTests` passa (com `ShakeOffset` ≠ 0 por N quadros e depois 0, a posição do `CameraTarget` é bit a bit igual à de uma câmera gêmea sem tremor) e os testes existentes de câmera passam.
+
+## Fase 16: Entidades, golpes, comandos dev e preview (FR-8, FR-11, FR-13; plano §4.4, §4.8, §4.11, §4.12)
+
+- [ ] **T16.1** [core] Índice: `EffectCatalogIndex.UsesHits`, `EffectCatalog.UsesHits(path)` (O(1), sem carregar), `EffectCatalog.CollectFolder(prefix, into)`; `RoEffectCatalogIndexConverter` preenche `UsesHits` (procedural cuja família diz `UsesHits`, ou parte com `Duplicate` -1) e sobe a versão de regras; `EffectSystem.UsesHits` e `EffectSystem.TryGetHitTime`. Casos em `EffectCatalogIndexTests` e `EffectCatalogTests`: `UsesHits` de `fire_bolt.proc` true e de `firewall.str` false; índice antigo sem o array responde false; `CollectFolder` lista as entradas da pasta em ordem ordinal. (FR-13, FR-5)
+  *Done when:* os casos passam; após Rebuild Effect Index (Unity-MCP) `_index.asset` tem `UsesHits` preenchido, e uma nova execução não muda nada.
+
+- [ ] **T16.2** [core] `PresenterEffectEntities` (World.View, `IEffectEntities` sobre `WorldPresenter.ViewOf`, por id de servidor) e `WorldBootstrap` define `EffectSystem.Entities` ao carregar o mapa. `PresenterEffectEntitiesTests` (World PlayMode): o id de uma unidade criada devolve sua posição; um id ausente devolve false. (FR-13, FR-6)
+  *Done when:* `PresenterEffectEntitiesTests` passa.
+
+- [ ] **T16.3** [core] Test-first: estender `EffectCommandParseTests` (World EditMode) com `on=self`, `on=123`, `other=45,60`, `hits=5`, ordem livre, opção repetida ou desconhecida → erro, `hits` fora de 1..999 → erro, caminho com espaços e opções, caminho terminado em `/`; stubs de `EffectCommand.Anchor`, `Other` (`EffectCommandEnd`) e `Hits`. Casos `[Ignore("pending T16.4")]`. (FR-8, FR-13, FR-10)
+  *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
+
+- [ ] **T16.4** [core] Implementar no `EffectCommand.TryParse` as opções `on=`, `other=` e `hits=` (tiradas do fim, antes de `loop` e da célula) e o caminho terminado em `/`; remover os Ignores. (FR-8, FR-13)
+  *Done when:* `EffectCommandParseTests` passa por completo.
+
+- [ ] **T16.5** [core] `EffectDevCommands` executa a forma nova: monta o `EffectContext` (`on=` self ou id; "unit <id> not in sight" quando o id não está à vista; `other=` id ou célula; `hits=`) e chama `EffectSystem.Play(path, ctx, loop)`; caminho terminado em `/` toca todos os assets da pasta com o mesmo contexto e informa a contagem; `EffectDebugView` mostra âncora, outra ponta e golpes; `docs/devtools-commands.md` passa a linha `/effect … on= other= hits=` a implemented no mesmo commit. (FR-8, FR-13)
+  *Done when:* em build de desenvolvimento, `EffectDevStopPlayTests` passa e um caso novo nele mostra a mensagem com a contagem para uma pasta; `docs/devtools-commands.md` lista a forma com as opções como implemented.
+
+- [ ] **T16.6** [core] Preview: `EffectPreviewStage` ganha dois marcadores de entidade no chão a 5 células (conjurador, id 1; alvo, id 2), implementa `IEffectEntities` (`Runtime.Entities`) e aplica `Runtime.ShakeOffset` à câmera do preview. Casos novos em `EffectPreviewStageTests`: uma parte com `attachedEntity` segue o marcador do alvo quando ele se move; o tremor move a câmera do preview e depois a devolve. (FR-11, FR-13, FR-14)
+  *Done when:* os casos novos de `EffectPreviewStageTests` passam; os casos do quadro 32 e do angelus seguem passando.
+
+- [ ] **T16.7** [core] Preview: `RoEffectPreviewWindow` escolhe a âncora (alvo, conjurador ou célula sob o alvo), a outra ponta (conjurador, alvo ou nenhuma) e os golpes (1 a 10); um alternador faz o alvo andar em círculo; tocar uma pasta da árvore toca todos os assets dela com o mesmo contexto (`CollectFolder`). Casos novos em `EffectPreviewControllerTests`: tocar uma pasta toca N assets; a âncora escolhida vai ao contexto. (FR-11, FR-13)
+  *Done when:* os casos novos de `EffectPreviewControllerTests` passam e a janela compila.
+
+- [ ] **T16.8** [core] Inspetor: `EffectInspectorModel` e `EffectInspectorPanel` mostram, para Part, Ring e Spr, os parâmetros como no arquivo (`Row.Parameters`), os não tratados (`Row.Unhandled`) e os valores duvidosos; para um procedural, a família e os parâmetros; para Shake, atraso e duração. Casos novos em `EffectInspectorModelTests` para um asset Part, um procedural e um Shake construídos em código. (FR-11, FR-12)
+  *Done when:* os casos novos de `EffectInspectorModelTests` passam.
+
+## Fase 17: Custo, arquitetura e evidência da revisão (FR-4, FR-9, FR-12, FR-13, FR-14)
+
+- [ ] **T17.1** [core] Estender `RoArchitectureTests`: `Uninarok.RoImport.Core` referencia `Uninarok.Effects`; `Uninarok.Effects` não referencia `Uninarok.CameraRig`, `Uninarok.Units` nem assemblies `Uninarok.World*`. A checagem de VFX, partículas e compute já existente continua valendo. (FR-4, FR-12)
+  *Done when:* `RoArchitectureTests` passa.
+
+- [ ] **T17.2** [core] Estender `EffectAllocationTests` (PlayMode, NeedsData): mistura de 50 partes por dados (cópias e spr), 30 procedurais (as quatro entradas) e 10 tremores, com pontas em entidades em movimento: 0 B de GC por quadro em 300 quadros; 1.000 inícios e paradas com contexto após o aquecimento: 0 B. (FR-9, FR-12, FR-13, FR-14)
+  *Done when:* `EffectAllocationTests` passa com esses casos.
+
+- [ ] **T17.3** [quick] Regenerar `docs/specs/0012-effects/evidence/alloc-report.txt` com a carga da revisão (saída de `EffectAllocationTests`), com as alocações por quadro, os 1.000 ciclos e o tempo de quadro médio, mediana e p95. (FR-9)
+  *Done when:* o arquivo contém as alocações por quadro e os 1.000 ciclos da carga nova, e o tempo de quadro.
+
+## Acceptance by the owner (not tasks)
+
+- Não são tarefas e não bloqueiam nenhuma fase. Dependem do importador da SPEC-0014 (FR-11 dela), que gera os assets `_imported/<id>/` dos ids citados; só depois dele o owner os confirma a olho, sem salvar imagem.
+- Preview (FR-12, depende da SPEC-0014): os 8 clarões do hit (id 1), a Soul Strike (id 15, saindo do conjurador) e a bola do Jupitel (id 93, com as duas entidades).
+- Preview (FR-13, depende da SPEC-0014 para as linhas de id; Fire Ball e Fire Bolt já existem como procedurais autorados): Fire Ball (24) voa de uma entidade à outra; Fire Bolt (31) com 5 golpes acompanha o alvo que anda; uma parte com `attachedEntity` segue a unidade e uma sem ele fica no lugar; curas 312 e 320 desenham suas faixas.
+- Em jogo (FR-13): `/effect … on= other= hits=` em um build de desenvolvimento, com um Hercules local.
+- Tremor (FR-14, depende da SPEC-0014): Meteor Storm (id 92) treme no tempo do dado e a câmera volta ao lugar.
+- Build de release sem as opções de dev (FR-13).

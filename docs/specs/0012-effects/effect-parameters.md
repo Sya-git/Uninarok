@@ -87,7 +87,7 @@ Um efeito é iniciado com uma **âncora** (a entidade ou célula onde ele aconte
 | `fadeIn`, `fadeOut` | 281 | R/B | Sobe no primeiro quarto da vida; desce no último. |
 | `fade` | 35 | R | As duas rampas (`ring`). Em `part` o rustnarok trata como só `fadeOut`: a verificar. |
 | `sparkling`, `sparkNumber`, `sparkNumberRand` | 16 | B | Pisca a opacidade; `sparkNumber` é a frequência (fixa ou sorteada em `min,max`). |
-| `blendMode` | 153 | R | Fator de destino da mistura (origem sempre é o alpha). `2` é aditivo; ausente é alpha normal. Valores presentes nos dados: `2` (138), `1` (10), `8` (5). |
+| `blendMode` | 153 | R | Fator de destino da mistura (origem sempre é o alpha). `2` é aditivo; `1` zera o destino; `8` e ausente são alpha normal. Valores presentes nos dados: `2` (138), `1` (10), `8` (5). |
 | `overlay`, `onTop` | 76 | R/B | Desenha sobre tudo, sem teste de profundidade (`onTop` em `spr`). |
 | `zIndex` | 133 | B | Ordem de desenho entre partes (padrão 0). |
 | `renderBeforeEntities` | 5 | B | Desenha antes das unidades (fica atrás delas). |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Draft |
 
 **Como usar este arquivo**
 - Escrito a pedido explícito do dono (2026-12-02) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar spec, plan e este arquivo.
@@ -11,6 +11,7 @@
 - Nenhuma task depende do dono e nenhuma verifica uma premissa do plano: o plano registra os formatos decodificados, encodings e contagens (§1), então não existe task de sondagem. As verificações do dono ficam no fim do arquivo, não são tasks, e não são lidas como trabalho.
 - Os lotes de autoria (Fase 7) seguem o plano §4.7, uma task por linha, exceto `base` (dividido em dois, pois a lista de cobertura e os globais são revisões separadas) e `npc` (duas tasks). Cada lote escreve seu próprio arquivo em toda pasta de tabela que toca (`<folder>/<batch>.csv`).
 - Fora de todo commit: saída de sondagens, os arquivos de `Library/`, qualquer mudança em `Hercules-2026.09` e qualquer arquivo do client RO (os dados de trabalho em `Assets/Editor/GRF Resources~/data/` são lidos, nunca commitados).
+- **Revisão 2026-12-07 (FR-10, FR-11; mode revise):** fases 9 a 11 novas, no fim. Cada fase diz sua ordem entre specs no cabeçalho. As tarefas já marcadas (`[x]`) não foram tocadas. Nenhuma tarefa aqui depende do dono; a verificação em jogo fica em "Aceitação pelo dono".
 
 ---
 
@@ -151,6 +152,88 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 
 ---
 
+## Fase 9: Importação mecânica do `effects.txt` (FR-11)
+
+> **Ordem entre specs (revisão 2026-12-07).** 1) A revisão da SPEC-0012 precisa estar pronta antes desta fase: contexto de reprodução (PLAN-0012 §4.12), `RoEffectRowParser` e `RoEffectRowAssets` (§4.13) e os procedurais `projectile`, `fall_per_hit` e `rising_bands` (§4.14). 2) Estas tarefas. 3) SPEC-0015 FR-16: a verificação em jogo do FR-10 depende dela (aceitação do dono, não task).
+> Fonte: `Tools/refs/rustnarok-client/src/fx/effects.txt` (fora do git, PLAN-0014 §1). Testes com `NeedsRefs` usam o arquivo real; os demais são texto sintético.
+
+- [ ] **T9.1** [quick] Acrescentar ao fim dos enums de `SkillEnums.cs` os valores da revisão do plano §4.1 (D14): `DataSource.Imported`; `EffectPartKind.Part`, `Ring`, `Spr`, `Shake`, `Sound`; `RoSkillCsv` passa a aceitar esses nomes na coluna `Kind`. (FR-11)
+  *Done when:* `SkillDataTypesTests` passa; `RoSkillCsvTests` aceita `Kind` = `Ring` e continua recusando `Source` = `Imported` (fonte só da importação).
+
+- [ ] **T9.2** [quick] Acrescentar `EffectsTxtPath` (padrão `../Tools/refs/rustnarok-client/src/fx/effects.txt`) a `RoImportSettings`, a sobrescrita `EffectsTxtPath` e `HerculesSkillHPath` a `RoImportOptions`, e a busca do `skill.h` como a do `clif.h` (`FindClifH`: ancestral do db com `src/map/skill.h`) (plano §3, §4.6). (FR-11)
+  *Done when:* o projeto compila; um teste EditMode, no mesmo caso que lê `SkillDbPath` (T0.2), lê o `EffectsTxtPath` padrão e a sobrescrita de `RoImportOptions`.
+
+- [ ] **T9.3** [core] Testes primeiro e implementação de `RoEffectsTxt.Parse` (fundidos, um commit): divide por TAB, `#` é comentário; `part`, `ring`, `spr` e `func … quake` vão para `RoEffectRowParser.TryParseLine` (PLAN-0012 §4.13, sem reinterpretar); `str`, `wav` e `length` com `%d` e sorteio (`RandomFrom`/`RandomTo`, D17) e `once`/`hold`/pasta de textura lidos; `hit`, `caster` e `unit` com a mesma chave: vale a última (`Repeated`); `cast`, `struck`, `used`, `ground` e `skill` acumulam (D19); tipo desconhecido em `UnsupportedCounts`; linha ruim em `Problems` com o número, sem lançar. Tipos do plano §4.8. Com `RoEffectsTxtTests` sobre texto sintético. (FR-11, FR-4, FR-5)
+  *Done when:* todos os `RoEffectsTxtTests` passam (cada tipo de linha cai na sua tabela; `-1` sem ref; a repetição; sorteio; tipo desconhecido; linha malformada listada e pulada).
+
+- [ ] **T9.4** [core] Implementar `RoEffectsTxtRevision.Read` (sobe até a raiz da cópia: `.git/HEAD` → ref → `refs/heads` ou `packed-refs`; HEAD destacado; senão um `REVISION` de texto; senão `unknown`) e `RoEffectsTxt.Load` (`null` quando o arquivo não existe); testes com pasta temporária em `RoEffectsTxtRevisionTests`. (FR-11)
+  *Done when:* todos os `RoEffectsTxtRevisionTests` passam, incluindo "arquivo ausente → `Load` devolve `null`".
+
+- [ ] **T9.5** [core] Implementar `RoHerculesUnitTypes.TryRead` (o enum "The client view ids for land skills" de `skill.h`, com o estilo de regex de `RoClifFailCauses`: `NAME = <decimal|0xhex>` fixa o valor, `NAME,` incrementa, `//` e `/* */` ignorados, termina em `};`) e `TryGetNames` (mais de um nome = colisão); testes `RoHerculesUnitTypesTests` (sintético) e `RoHerculesUnitTypesReferenceTests` (`NeedsData`, `skill.h` real). (FR-11)
+  *Done when:* `RoHerculesUnitTypesTests` e `RoHerculesUnitTypesReferenceTests` passam (126 `UNT_SAFETYWALL`, 127 `UNT_FIREWALL`, 128 `UNT_WARP_WAITING`, 129 `UNT_WARP_ACTIVE`, 261 `UNT_FIRE_RAIN`, colisão em 193).
+
+- [ ] **T9.6** [core] Builder, tabela de efeitos importada: `RoSkillDataBuilder.Build` ganha os parâmetros opcionais do plano §4.5 (revisão) e `RoSkillDataResult.HasImported`; partes `Str` (`Asset` por `EffectPath.TryNormalize`, `DurationMs` = `length` × 16), `Part`/`Ring`/`Spr`/`Shake` (`Asset` = `RoEffectRowParser.KeyFor`, `Duplicates` 1, `DelayMs` 0, `Loop` falso, `Attached` como o §4.8), `Sound` (`wav` com atraso > 0 ou sem parte livre; `wav` com atraso 0 vai à primeira parte livre); cada wav resolvido uma vez por `ISoundLookup`; precedência por id de efeito (decodificado < importado < autorado; uma linha autorada do id substitui as importadas dele, D15), cada divergência listada; `RoSkillProvenance` guarda linha e revisão. Casos de `RoSkillDataBuilderImportTests` sobre partes. (FR-4, FR-11)
+  *Done when:* os casos de `RoSkillDataBuilderImportTests` de partes passam (`Str` com variante e `length`; `Part`/`Ring`/`Spr`/`Shake` com `KeyFor` e `Duplicates` 1; `wav` com atraso 0 na primeira parte e atraso > 0 como `Sound`; autorado vence por id e a divergência sai uma vez; `imported` nulo → `HasImported` falso).
+
+- [ ] **T9.7** [core] Builder, relações importadas: a tabela do plano §4.8 papel por papel (`hit`, `struck`, `used`, `ground`, `skill` com `beforeHitEffectId` e `successEffectId`, e o fallback de `skill` para `hitEffectId`, `beginCastEffectId`, `effectIdOnCaster`, `effectId`, `groundEffectId`, na ordem de `effects.rs` (`table.skills`), fixada no teste); `cast` 12 sem ref e `-1` com divergência se `HideCastAura` estiver limpa; `caster` como exceção do padrão por golpe (`-1` = `none`, `16` = o padrão); `unit` para `GroundUnits`; `when` desconhecido listado; precedência por (skill, papel) com `none` autorado valendo para a skill inteira, e `unit` autorado por tipo. Casos em `RoSkillDataBuilderImportTests`. (FR-5, FR-11)
+  *Done when:* os casos de relações de `RoSkillDataBuilderImportTests` passam (papel por papel, fallback, `cast 12`, `caster` como exceção, `unit` por tipo, `none` pela skill, divergência listada uma vez com autorado, importado e linha do `effects.txt`).
+
+- [ ] **T9.8** [core] `RoSkillAuthored`/`RoSkillCsv`: ler a pasta `families/` (cabeçalho `Effect,Family,Reference,Source,ToCheck,Note`; `Effect` = id ou intervalo; `Source` `Data|Server|Lead|Unknown`), sem leitura em tempo de execução (plano §4.4); casos em `RoSkillCsvTests`. (FR-10)
+  *Done when:* os casos de `families/` em `RoSkillCsvTests` passam (cabeçalho, intervalo, linha malformada listada com arquivo e linha e pulada).
+
+- [ ] **T9.9** [core] Builder e listagem, seção de famílias: todo id usado (FR-5 e globais) sem entrada no FR-4 é classificado como "pendente de `<família>`" (id em `families/`, família não registrada em `familyExists`), "família registrada sem entrada" (falta `procedural-<família>.csv`) ou "sem fonte", agrupado por família com contagem; `RoSkillDataReport.ToText` ganha a seção. Casos em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
+  *Done when:* os casos de famílias passam (pendente, registrada sem entrada, sem fonte) e o texto da listagem tem a seção com as contagens.
+
+- [ ] **T9.10** [core] Implementar `RoEffectRowWriter.Write` (plano §4.8): para cada `RoEffectRow`, `RoEffectRowAssets.Build` (PLAN-0012 §4.13) em memória e `RoAssetWriter.UpsertObject` no caminho `Art/Imported/effect/texture/effect/_imported/<id>/<n>.<kind>.asset`; entrada no ledger `Assets/Editor/RoImport/Ledger/effectrow.json` (origem `effects.txt#<chave>`, hash da linha, revisão e texturas); remove do ledger e do disco as saídas cuja chave sumiu; escreve `NOTICE-rustnarok.txt` com a revisão; `write=false` só conta. Testes em `RoEffectRowWriterTests` (raízes temporárias, fonte sintética). (FR-11, FR-4)
+  *Done when:* todos os `RoEffectRowWriterTests` passam (um asset por linha; segunda execução com 0 escritos; linha removida → órfão removido; `NOTICE` escrito; `write=false` não escreve).
+
+- [ ] **T9.11** [core] Seção de importação da listagem (`RoSkillDataReport`): caminho e revisão da fonte (ou "ausente"); contagens por tipo de linha (lidas e usadas); tipos não suportados com contagem e primeira linha; parâmetros fora da referência e `EffectRowData.Unhandled` por nome; parâmetros não suportados de `str`, `wav` e `unit` por id; chaves repetidas; divergências autorado × importado; ids de skill da fonte fora do catálogo; tipos de unidade sem `UNT_` e colisões; contagens de entradas e refs por origem (`Data`, `Imported`, `Lead`, `Server`). Casos de texto em `RoSkillDataBuilderImportTests`. (FR-8, FR-11)
+  *Done when:* os casos da seção passam (fonte presente com revisão; fonte ausente → "ausente"; tipo não suportado com contagem; contagens por origem).
+
+- [ ] **T9.12** [core] Importador: passo 2b de `RoSkillDataImporter` dentro de `RoImport.Session` (`LockReloadAssemblies`; ledger salvo no fim): `RoEffectsTxt.Load`, `RoHerculesUnitTypes`, `RoEffectRowWriter.Write`, reconstrução de `RoImportApi.EffectIndex` antes do passo 3 para `effectKeyExists` ver as chaves novas. Sem a cópia local: um `LogWarning` `SourceMissing`, nenhum asset de linha tocado, `HasImported` falso e `EffectTable.asset`/`SkillEffects.asset` não reescritos (D16); os outros quatro assets seguem normais. `Print Skill Data Listing` lê a fonte e não escreve nada. Estende `SkillDataImportTests`. (FR-11, FR-8)
+  *Done when:* os `SkillDataImportTests` novos passam (sem a cópia local: aviso, nenhum asset de linha tocado, `EffectTable.asset` e `SkillEffects.asset` iguais byte a byte; duas execuções com a fonte não mudam nenhum asset) e o menu de listagem não cria arquivo em `Assets/Data/Skills/` nem em `Art/Imported/`.
+
+- [ ] **T9.13** [core] Testes de referência do arquivo real, `EffectsTxtReferenceTests` (`NeedsRefs`, `NeedsData`): contagens por tipo de linha; Fire Wall 25, Storm Gust 89, Meteor Storm 92 (com `Shake`), Magnus 113, Soul Strike 15, Jupitel 93 e 94, hit 1 e warp portal 317 com entradas `Imported` cujas chaves existem no índice depois do passo 2b; relações do conjunto Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt) como na fonte; nenhum tipo ou parâmetro sem listagem. (FR-11, FR-10, FR-5)
+  *Done when:* todos os `EffectsTxtReferenceTests` passam contra `Tools/refs` e os dados commitados.
+
+## Fase 10: Conjunto de verificação de efeitos (FR-10)
+
+> **Ordem entre specs (revisão 2026-12-07).** 1) Revisão da SPEC-0012 pronta (`IEffectProcedure`, `EffectProcedures`, `EffectProcedureParams` e os procedurais `projectile`, `fall_per_hit` e `rising_bands`). 2) Fase 9 concluída e estas tarefas. 3) SPEC-0015 FR-16: a verificação em jogo do conjunto depende dela (aceitação do dono, não task).
+> Famílias `burst`, `rising_bands` (aura), `performer_cones` e `spike_line` são código novo desta spec em `Uninarok.Effects` (`Playback/Procedures/<Family>Procedure.cs`, PLAN-0014 §4.9, D20). Cada família: teste-e-implementação fundidos em um commit (decisão de 2026-12-03); valores da referência em `Doubtful`; sem código por skill ou job.
+
+- [ ] **T10.1** [quick] Remover as linhas autoradas dos ids 25, 89, 92 e 113 das tabelas `effects/*.csv` onde estão (o plano §4.9 cita `effects/mage.csv` e `effects/acolyte.csv`) e os assets `_authored` que só essas linhas referenciavam (decisão do dono de 2026-12-07, sem nova pergunta). (FR-11, FR-10)
+  *Done when:* `Print Skill Data Listing` mostra 25, 89, 92 e 113 com origem `Imported` e sem linha autorada; `SkillDataReferenceTests` e `SkillDataImportTests` passam.
+
+- [ ] **T10.2** [core] Família `burst` (Bash, id 16): `BurstProcedure` com seus parâmetros em `Data/EffectProcedureParams.cs` (disco e 20 raios de `prims/burst.rs`), registrada em `EffectProcedures`; entrada `Data/Effects/Authored/texture/effect/_authored/burst/16.proc.asset`; linha FR-4 em `effects/procedural-burst.csv`; `families/burst.csv` com 16 (e 82, 121, 215 só se a listagem mostrar uma skill que os usa); as três partes cylinder autoradas de 16 em `effects/success.csv` são removidas. Caso `burst` em `EffectProcedureTests`, entrada 16 em `ProcedureAssetTests`. (FR-10, FR-4)
+  *Done when:* os casos `burst` de `EffectProcedureTests` (contagem de quads, forma fechada igual à simulação de referência, `Write` duas vezes igual, sem alocação) e a entrada 16 de `ProcedureAssetTests` passam; a listagem mostra o id 16 com família `burst` e nenhuma parte cylinder autorada.
+
+- [ ] **T10.3** [core] Família `rising_bands`, auras de cast: entradas `.proc` dos ids 12 e 54 a 59 que o `effects.rs` desenha como faixas giratórias (`Banded`); linhas FR-4 em `effects/procedural-rising_bands.csv` e `families/rising_bands.csv`. Se `RisingBandsParams` não expressar os arcos abertos de 315° e a coluna, estender só com campos novos e revisar PLAN-0012 §4.14 no mesmo commit (D20). Ids que não são faixa ficam sem entrada e listados, sem tarefa. (FR-10, FR-4)
+  *Done when:* os casos de aura em `EffectProcedureTests` e as entradas de aura em `ProcedureAssetTests` passam; a listagem mostra as auras desenhadas com família `rising_bands` e sem "pendente".
+
+- [ ] **T10.4** [core] Família `rising_bands`, cura: trocar as linhas autoradas de 312 e 320 em `effects/success.csv` (cilindros e quads de aproximação) pelas entradas `heal_312.proc` e `heal_320.proc`; criar as entradas `.proc` de 253, 313, 325, 1143 e 1144 da mesma família (plano §4.9); se `heal_312` ou `heal_320` ainda não existirem (a SPEC-0012 não as criou), criá-las aqui com o construtor de efeitos autorados da SPEC-0012; linhas em `families/rising_bands.csv`. (FR-10, FR-4)
+  *Done when:* as entradas 312, 320, 253, 313, 325, 1143 e 1144 passam em `ProcedureAssetTests` (família registrada, `Params` do tipo, `Doubtful` preenchido); a listagem mostra 312 e 320 sem partes cylinder ou quad autoradas.
+
+- [ ] **T10.5** [quick] Família `projectile`, id 24 (Fire Ball): linha FR-4 em `effects/procedural-projectile.csv` (`Kind` `Procedural`, `Asset` = `fire_ball.proc`, `Duplicates` 1, `DelayMs` 0) e `families/projectile.csv` com 24. A família e a entrada `fire_ball.proc` são da SPEC-0012 (pré-requisito). (FR-10, FR-4)
+  *Done when:* a listagem mostra 24 com família `projectile` registrada e entrada, sem "pendente"; `SkillDataReferenceTests` passa.
+
+- [ ] **T10.6** [core] Família `fall_per_hit`, ids 26 e 31 (Cold Bolt, Fire Bolt): entrada `.proc` `fall_per_hit/26.proc.asset` (família mesma, outros dados; PLAN-0014 §4.9, com `Doubtful`); linhas FR-4 de 26 e 31 em `effects/procedural-fall_per_hit.csv` (31 usa `fire_bolt.proc` da SPEC-0012); `families/fall_per_hit.csv`. (FR-10, FR-4)
+  *Done when:* a entrada 26 passa em `ProcedureAssetTests` e a listagem mostra 26 e 31 com família `fall_per_hit`, sem "pendente".
+
+- [ ] **T10.7** [core] Família `performer_cones`, ids 841 a 845 e 843 (Poem of Bragi, cone de bolhas no executante; `prims/songs.rs` `Cone`): `PerformerConesProcedure` e seus parâmetros em `Data/EffectProcedureParams.cs`, registrada em `EffectProcedures`; entradas `.proc` dos ids 841 a 845 em `_authored/performer_cones/`; linhas FR-4 em `effects/procedural-performer_cones.csv`; `families/performer_cones.csv`. Casos em `EffectProcedureTests` e `ProcedureAssetTests`. (FR-10, FR-4)
+  *Done when:* os casos `performer_cones` passam e a listagem mostra 843 (usado por `used 321 caster 843`) com família `performer_cones`, sem "pendente".
+
+- [ ] **T10.8** [core] Família `spike_line`, ids 27 e 28 (Frost Diver: linha de espinhos do conjurador ao alvo, e espinhos no alvo; `effects.rs` `frost_diver`): `SpikeLineProcedure` e seus parâmetros em `Data/EffectProcedureParams.cs`, registrada em `EffectProcedures`; entradas `.proc` de 27 e 28 em `_authored/spike_line/`; linhas FR-4 em `effects/procedural-spike_line.csv`; `families/spike_line.csv`. Os ids 0 e 51 (quads já autorados) não mudam. Casos em `EffectProcedureTests` e `ProcedureAssetTests`. (FR-10, FR-4)
+  *Done when:* os casos `spike_line` passam e a listagem mostra 27 e 28 com família `spike_line`, sem "pendente".
+
+## Fase 11: Demais famílias: listagem e ordem (FR-10)
+
+> **Ordem entre specs (revisão 2026-12-07).** 1) Revisão da SPEC-0012 pronta. 2) Fases 9 e 10 concluídas. 3) SPEC-0015 FR-16 (verificação em jogo, aceitação do dono). Esta fase não cria código: só lista o que falta.
+
+- [ ] **T11.1** [quick] Rodar `Print Skill Data Listing` e registrar a seção de famílias: as famílias "pendente de `<família>`" e "sem fonte" agrupadas, com a contagem de ids usados pela tabela de skills, em ordem decrescente de contagem (a ordem proposta); cada família é uma linha com nome, número de ids, referência do rustnarok (`src/fx/prims/*.rs`) e um id de exemplo. Nenhuma tarefa de família é criada aqui: a lista volta ao caller para uma revisão de `tasks.md` por família (plano §4.9). (FR-10)
+  *Done when:* a listagem imprime a seção de famílias sem erro; a lista ordenada está no relatório da execução (ou no corpo do commit, se a task tiver commit); "sem fonte" não entra na ordem.
+
+---
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -158,12 +241,14 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T10.1 a T10.8 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
-| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2 |
+| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2 |
+| FR-10 | T9.8, T9.9, T10.2 a T10.8, T11.1 |
+| FR-11 | T9.1 a T9.13, T10.1 |
 
 FRs sem cobertura: nenhum.
 
@@ -177,3 +262,7 @@ Informativo. Isto não são tasks: sem ids, sem tags, sem checkboxes, e o `/sdd-
 - Revisar as linhas Lead no jogo quando a SPEC-0015 as executar.
 - Confirmar o mapeamento causa-para-chave das recusas marcado "a verificar" (FR-6).
 - Confirmar a ação do cursor de alvo (10, FR-7) no ACT de cursores.
+- Verificação em jogo do FR-10 com o Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): aura no cast, efeito no conjurador, alvo ou célula, sem placeholder e sem "is not in the effect table" no log. Depende da SPEC-0015 FR-16.
+- Conferir no preview da SPEC-0012 as pastas `_imported/<id>/` e as entradas `.proc` do conjunto de verificação.
+- Confirmar o visual do cone de bolhas da música (843) e do Frost Diver (27, 28): são portados da referência e estão marcados "a verificar".
+- O aceite do FR-11 da spec lista também as linhas autoradas de 15, 93, 94, 1 e 317; só 25, 89, 92 e 113 foram removidas (decisão de 2026-12-07). Se o dono quiser as outras também, é uma tarefa nova de dados.
