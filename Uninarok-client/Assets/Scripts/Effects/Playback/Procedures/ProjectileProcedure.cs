@@ -1,17 +1,73 @@
-using System;
+using UnityEngine;
 
 namespace Uninarok.Effects
 {
-    /// <summary>Família <c>projectile</c> (SPEC-0012 FR-13, plano 4.14): sprites da outra ponta até a âncora. Stub até a T14.5.</summary>
+    /// <summary>
+    /// Família <c>projectile</c> (SPEC-0012 FR-13, plano 4.14, D52, D53): um sprite por tick de lançamento, de onde a outra
+    /// ponta estava até onde a âncora estava, um passo por tick. Comportamento da referência (rustnarok, Fire Ball): o voo
+    /// segue o grau inteiro anterior ao do rumo (até 2° de desvio) e é horizontal, na altura de <c>OtherBirth</c> mais
+    /// <c>RiseCells</c>, qualquer que seja a altura da âncora. Um lote só, o 0, do sprite.
+    /// </summary>
     internal sealed class ProjectileProcedure : IEffectProcedure
     {
         public bool Layout(EffectAsset asset, int hits, ref EffectLayoutBuilder layout, out float lengthSeconds, out string problem)
-            => throw new NotImplementedException("T14.5");
+        {
+            lengthSeconds = 0f;
+            problem = null;
+            var data = asset.Authored;
+            if (!(data.Params is ProjectileParams p)) { problem = "has parameters of another procedure"; return false; }
+            if (p.LaunchTicks == null || p.LaunchTicks.Length == 0 || p.FlightTicks < 1)
+            {
+                problem = "has no launch ticks or no flight time";
+                return false;
+            }
+            if (p.Looks == null || p.Looks.Length < p.LaunchTicks.Length) { problem = "has fewer looks than launches"; return false; }
+            if (!layout.HasSpriteAction(p.SpriteName, p.Action)
+                || layout.SpriteBatch(p.SpriteName, data.SrcBlend, data.DstBlend, p.LaunchTicks.Length) < 0)
+            {
+                problem = "cannot draw action " + p.Action + " of sprite '" + p.SpriteName + "'";
+                return false;
+            }
 
-        public void Write(in EffectProcedureFrame frame, ref EffectDrawSpan draw) => throw new NotImplementedException("T14.5");
+            int last = 0;
+            for (int i = 0; i < p.LaunchTicks.Length; i++) last = Mathf.Max(last, p.LaunchTicks[i]);
+            lengthSeconds = (last + p.FlightTicks + 1) * layout.ProcedureTickSeconds;     // o tick da chegada ainda desenha
+            return true;
+        }
 
-        public int HitTick(EffectAsset asset, int hit, uint seed) => throw new NotImplementedException("T14.5");
+        public void Write(in EffectProcedureFrame frame, ref EffectDrawSpan draw)
+        {
+            if (!(frame.Params is ProjectileParams p)) return;
+            var across = frame.AnchorBirth - frame.OtherBirth;
+            across.y = 0f;
 
-        public bool UsesHits => throw new NotImplementedException("T14.5");
+            // O rumo da referência: 0 para −z, 90 para +x; o voo usa o grau inteiro anterior (0 abaixo de 1°).
+            int whole = (int)Mathf.Repeat(Mathf.Atan2(across.x, -across.z) * Mathf.Rad2Deg, 360f);
+            float heading = (whole == 0 ? 0 : whole - 1) * Mathf.Deg2Rad;
+            var direction = new Vector3(Mathf.Sin(heading), 0f, -Mathf.Cos(heading));
+            float step = across.magnitude / p.FlightTicks;
+            float closest = Vector3.Dot(across, direction);          // percurso em que o voo passa mais perto da mira
+
+            var from = frame.OtherBirth;
+            from.y += p.RiseCells * EffectUnits.GatCell;
+            // O giro na tela é o rumo de bússola (0 = +z) menos o da câmera, no sentido horário.
+            float angle = p.TurnToBearing ? frame.View.YawDegrees - Mathf.Atan2(across.x, across.z) * Mathf.Rad2Deg : 0f;
+            float near = p.NearCells * EffectUnits.GatCell;
+
+            for (int i = 0; i < p.LaunchTicks.Length; i++)
+            {
+                int moves = frame.Tick - p.LaunchTicks[i];
+                if (moves < 0 || moves > p.FlightTicks) continue;
+                float travelled = step * moves;
+                // Depois de chegar perto da mira não volta: o teste para no ponto de maior aproximação.
+                if (near > 0f && moves > 0 && (across - direction * Mathf.Min(travelled, closest)).sqrMagnitude <= near * near)
+                    continue;
+                draw.Sprite(0, p.Action, moves, from + direction * travelled, p.Scale, angle, p.Looks[i]);
+            }
+        }
+
+        public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
+
+        public bool UsesHits => false;
     }
 }

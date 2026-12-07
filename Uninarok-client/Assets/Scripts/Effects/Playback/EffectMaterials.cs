@@ -34,6 +34,9 @@ namespace Uninarok.Effects
             public override int GetHashCode() => HashCode.Combine(texture, src, dst, facing, wrap, floor, overlay, queue);
         }
 
+        /// <summary>O tick dos procedurais nas configurações deste runtime (D53).</summary>
+        internal float ProcedureTickSeconds => settings.ProcedureTickSeconds;
+
         static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend");
         static readonly int DstBlendId = Shader.PropertyToID("_DstBlend");

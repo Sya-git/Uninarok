@@ -6,12 +6,16 @@ namespace Uninarok.Effects
     internal sealed class RisingBandsProcedure : IEffectProcedure
     {
         public bool Layout(EffectAsset asset, int hits, ref EffectLayoutBuilder layout, out float lengthSeconds, out string problem)
-            => throw new NotImplementedException("T14.7");
+        {
+            lengthSeconds = 0f;
+            problem = "names a procedure that cannot be drawn yet";     // placeholder até a T14.7
+            return false;
+        }
 
         public void Write(in EffectProcedureFrame frame, ref EffectDrawSpan draw) => throw new NotImplementedException("T14.7");
 
-        public int HitTick(EffectAsset asset, int hit, uint seed) => throw new NotImplementedException("T14.7");
+        public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => throw new NotImplementedException("T14.7");
+        public bool UsesHits => false;
     }
 }

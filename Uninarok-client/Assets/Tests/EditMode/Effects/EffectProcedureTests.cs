@@ -213,7 +213,7 @@ namespace Uninarok.Effects.Tests
 
         static List<Quad> Ball(List<Quad> quads, int index) => quads.FindAll(q => Mathf.Abs(q.Color.a - LookAlphas[index]) <= 1);
 
-        [Test, Ignore("pending T14.5")]
+        [Test]
         public void Projectile_LeavesOtherBirthAndReachesAnchorBirth_FR13()
         {
             BindProjectile(37.5f);
@@ -230,7 +230,7 @@ namespace Uninarok.Effects.Tests
             Assert.GreaterOrEqual(lengthSeconds, 52 * settings.ProcedureTickSeconds - 1e-4f, "até o último chegar");
         }
 
-        [Test, Ignore("pending T14.5")]
+        [Test]
         public void Projectile_OneObjectPerLaunchTick_FR13()
         {
             BindProjectile(37.5f);
@@ -247,7 +247,7 @@ namespace Uninarok.Effects.Tests
             Assert.Less(procedure.HitTick(asset, 0, Seed), 0);
         }
 
-        [Test, Ignore("pending T14.5")]
+        [Test]
         public void Projectile_TurnsByBearingMinusViewYaw_FR13()
         {
             foreach (float heading in new[] { 0f, 90f, 37.5f, 213.7f })
@@ -265,7 +265,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T14.5")]
+        [Test]
         public void Projectile_GoneNearTheAim_FR13()
         {
             BindProjectile(0f, nearCells: 0.6f);                      // 0,3 u: some a 2 passos da mira
@@ -274,7 +274,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsEmpty(Ball(Draw(40), 0));
         }
 
-        [Test, Ignore("pending T14.5")]
+        [Test]
         public void Projectile_SameFrameWritesTheSameWithoutAllocating_FR9()
         {
             BindProjectile(37.5f);

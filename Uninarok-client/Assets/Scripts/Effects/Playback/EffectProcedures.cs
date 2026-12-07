@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Uninarok.Effects
@@ -61,21 +62,26 @@ namespace Uninarok.Effects
     }
 
     /// <summary>
-    /// O registro de procedurais por nome (plano 4.14). Ainda vazio: toda entrada procedural toca o placeholder com um aviso.
-    /// Uma família entra por um caso em <see cref="Find"/> (um método, não um campo estático, para não haver estado estático
-    /// a limpar entre recargas de domínio).
+    /// O registro de procedurais por nome (plano 4.14): <c>projectile</c>, <c>fall_per_hit</c> e <c>rising_bands</c>.
+    /// Um nome fora daqui toca o placeholder com um aviso.
     /// </summary>
+    [NoAutoStaticsCleanup] // instâncias sem estado, criadas uma vez: nada a limpar
     public static class EffectProcedures
     {
+        static readonly IEffectProcedure Projectile = new ProjectileProcedure();
+        static readonly IEffectProcedure FallPerHit = new FallPerHitProcedure();
+        static readonly IEffectProcedure RisingBands = new RisingBandsProcedure();
+
         public static bool TryGet(string name, out IEffectProcedure p)
         {
-            p = string.IsNullOrEmpty(name) ? null : Find(name);
+            switch (name)
+            {
+                case "projectile": p = Projectile; break;
+                case "fall_per_hit": p = FallPerHit; break;
+                case "rising_bands": p = RisingBands; break;
+                default: p = null; break;
+            }
             return p != null;
-        }
-
-        static IEffectProcedure Find(string name)
-        {
-            return null;       // nenhuma família registrada ainda
         }
     }
 }
