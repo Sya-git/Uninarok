@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented |
+| **Status** | Draft |
 | **Created** | 2026-11-23 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0014](../0014-skill-data/spec.md) (catálogo, movimentos, efeitos, recusas, barra de cast), [SPEC-0012](../0012-effects/spec.md) (efeitos por caminho), [SPEC-0013](../0013-audio/spec.md) (centro de áudio), [SPEC-0011](../0011-combat/spec.md) (golpes, números, alcance), [SPEC-0010](../0010-world-session/spec.md) (modelo de mundo, cursor, linha de comando dev), [SPEC-0009](../0009-unit-display/spec.md) (ações), [SPEC-0001](../0001-networking-core/spec.md) (pacotes), [SPEC-0008](../0008-sprite-catalog/spec.md) (sprites) |
@@ -49,6 +49,7 @@ Prioridade: **M** = deve, **S** = deveria. "Somente dev" = presente apenas no ed
 | FR-13 | M | **Ganchos de evento:** início, fim e cancelamento de cast, skill usada, acerto (por alvo), uso no chão, unidade de skill surgida e removida são anunciados em ordem, com ids do servidor, para o FR-10 e para os testes. | Um listener recebe para um Fire Bolt gravado: início, fim, usada e um acerto por bolt, nessa ordem. |
 | FR-14 | S | **HUD de debug de skills** (somente dev): skills próprias, skill armada, estado de cast e de bloqueio de andar, delays, últimos 20 eventos de skill, recusas e unidades de skill à vista. | Durante uma luta o HUD lista cada evento com os valores dos pacotes; em release não existe. |
 | FR-15 | M | **Custo:** com 300 unidades à vista, 50 lançando e 100 números na tela, a atualização de skills não aloca nada por frame e nenhum nome de som é buscado ao tocar uma parte. O tempo de frame é medido e reportado. | Captura do profiler dessa carga mostra 0 B de GC por frame. |
+| FR-16 | M | **Contexto dos efeitos de skill:** ao iniciar um efeito (FR-10), a skill entrega à SPEC-0012 (FR-13) a posição do conjurador como origem, a do alvo ou da célula como destino e o número de golpes do resultado do servidor. Um efeito que já cria um objeto por golpe é iniciado uma vez por resultado, não uma vez por golpe, e seus objetos chegam junto com os números de dano. Tudo vem do mapeamento de dados; nenhum código é específico de uma skill. | Em jogo: Fire Bolt de nível 5 mostra 5 lanças, cada número saindo quando uma chega; Fire Ball sai do conjurador e explode no alvo; Soul Strike mostra uma alma por golpe; Meteor Storm toca um meteoro em cada célula que o servidor avisa; teste offline do contexto entregue por pacote. |
 
 ## 5. Critérios de sucesso
 
@@ -74,3 +75,4 @@ Nenhuma.
 | Date | Change | FRs affected |
 |---|---|---|
 | 2026-12-06 | O feedback do número de cura mudou de "mesmo tamanho e arco do dano" para movimento próprio (grande, encolhe, sobe devagar, esmaece), medido no vídeo `Ragnarok 2026-12-06 21-59-27.mp4` do dono; a flag `HealAmount` entra na SPEC-0014 (R3). | FR-8 |
+| 2026-12-07 | Novo FR-16: origem, destino e número de golpes entregues aos efeitos (SPEC-0012 FR-13), para projéteis e efeitos de um objeto por golpe. | FR-10, FR-16 (novo) |

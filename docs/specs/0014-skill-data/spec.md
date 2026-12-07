@@ -34,13 +34,34 @@ Prioridade: **M** = deve, **S** = deveria.
 | FR-7 | S | Constantes do client como dados, cada uma marcada pela fonte: tamanho, cores, borda e altura da barra de cast sobre a cabeça; tempo do nome da skill sobre o conjurador; antecedência do before-hit (200 ms); retenção mínima do motion de uso (400 ms); tempo da postura do Auto Counter (1 s); a ação do cursor de alvo no ACT de cursores (10, a verificar no ACT). Um valor sem fato conhecido está presente e marcado "desconhecido, placeholder". | Cada constante mostra sua fonte; mudar uma muda o que a SPEC-0015 lê sem mudar código; nenhuma está sem marca. |
 | FR-8 | M | Listagem no console impressa pela mesma importação, cada problema uma vez, com contagens: ids de skills sem linha de motion ou efeito (por job coberto, e `NPC_*`); nomes de efeito que não resolveram (por skill e papel) com contagens de resolvidos e não resolvidos; ids de efeito de skill sem linha no FR-4; verificações do FR-4 (nomes duplicados, nomes sem id, ids usados por uma linha mas sem partes, caminhos de partes sem asset no catálogo da SPEC-0012, nomes de wav sem cue no catálogo da SPEC-0013); estados de ator sem mapeamento; entradas não decodificáveis (FR-1); linhas de lead ainda "a verificar". Nada é salvo como evidência. Linhas autoradas sobrevivem a uma nova decodificação; um valor decodificado que agora difere de um autorado é listado, nunca sobrescrito em silêncio. | A importação imprime cada item acima com contagens; uma nova decodificação após editar uma linha mantém a edição e imprime o conflito. |
 | FR-9 | M | Testes offline, sem servidor e sem cena, contra os arquivos reais do client: decodificação, catálogo, consulta de motion, tabela de efeitos e sua resolução de cues, consulta de efeito de skill e cobertura, mensagens, a listagem. As ferramentas de dev (visualizador de catálogo e tabelas, o comando de listagem) existem só no editor e em builds de desenvolvimento, atrás de `#if UNITY_EDITOR \|\| DEVELOPMENT_BUILD`, e são listadas com sua sintaxe em `docs/devtools-commands.md`. | Os testes passam no test runner do editor; um build de release não contém nenhuma das ferramentas de dev. |
-| FR-10 | M | **Efeitos desenhados para todas as classes:** todo id de efeito que a tabela do FR-5 usa (jobs cobertos e `NPC_*`), mais as globais (auras de cast, lock-on, marcador de célula, por golpe, unidades de chão), tem linha no FR-4 e asset da SPEC-0012, e é desenhado em jogo. Nenhum código é específico de uma skill ou de um job: um efeito de um tipo que o player já desenha (STR, sprite, quad, cilindro, modelo, projétil até o alvo) é só dado; um comportamento que dados não expressam (por exemplo, queda de um objeto por golpe ou uma linha de objetos até o alvo) é um procedural da SPEC-0012 parametrizado pelos dados e reaproveitado por todos os efeitos que o têm. A regra da SPEC-0012 de construir procedurais só para a lista obrigatória passa a incluir estes. | A listagem do FR-8 mostra 0 ids sem entrada, exceto os que dependem de um comportamento ainda não construído, cada um listado com o comportamento que falta; acrescentar um efeito de comportamento já suportado não muda código. A verificação em jogo usa o Mage: Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball e Fire Bolt mostram aura no cast e efeito no conjurador, alvo ou célula, sem placeholder nem linha "is not in the effect table" no log, e o dono confirma o visual. |
+| FR-10 | M | **Efeitos desenhados para todas as classes:** todo id de efeito que a tabela do FR-5 usa (jobs cobertos e `NPC_*`), mais as globais (auras de cast, lock-on, marcador de célula, por golpe, unidades de chão), tem linha no FR-4 e asset da SPEC-0012, e é desenhado em jogo. Nenhum código é específico de uma skill ou de um job: um efeito de um tipo que o player já desenha (STR, sprite, quad, cilindro, modelo, projétil até o alvo) é só dado; um comportamento que dados não expressam (por exemplo, queda de um objeto por golpe ou uma linha de objetos até o alvo) é um procedural da SPEC-0012 parametrizado pelos dados e reaproveitado por todos os efeitos que o têm. O que o FR-11 não traz é portado por família de comportamento (SPEC-0012 FR-13), usando o código do rustnarok-client como referência: primeiro o conjunto de verificação do §5, depois as demais famílias, uma tarefa por família. | A listagem do FR-8 mostra 0 ids sem entrada, exceto os que dependem de um comportamento ainda não construído, cada um listado com o comportamento que falta; acrescentar um efeito de comportamento já suportado não muda código. A verificação em jogo usa o Mage: Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball e Fire Bolt mostram aura no cast e efeito no conjurador, alvo ou célula, sem placeholder nem linha "is not in the effect table" no log, e o dono confirma o visual. |
+| FR-11 | M | **Importação mecânica da tabela de efeitos.** Um passo repetível do importador lê o `effects.txt` do rustnarok-client (MIT / Apache-2.0), de uma cópia local fora do git (`Tools/refs/`), e gera, sem transcrição à mão: as linhas do FR-4 e os assets da SPEC-0012 (STR, `part`, `ring`, `spr`, duração, tremor de câmera, wav) e as relações do FR-5 (no conjurador, no alvo, antes do golpe, golpe, cast, chão, unidades de chão). Uma linha autorada nos CSVs do projeto vence a importada, e cada divergência é listada. Cada linha guarda a origem; a listagem do FR-8 mostra a revisão (commit) da fonte, as contagens por tipo e todo tipo ou parâmetro não suportado. Nada é lido em tempo de execução; o aviso de copyright da fonte acompanha os dados gerados. | Rodar duas vezes não muda nenhum asset; sem a cópia local a importação avisa e preserva o que já foi gerado; Fire Wall (25), Storm Gust (89), Meteor Storm (92), Magnus (113), Soul Strike (15), Jupitel (93, 94), hit (1) e warp portal (317) saem da importação sem linha autorada nova; testes offline sobre o arquivo real. |
 
 ## 5. Critérios de sucesso
 
 - A importação imprime 0 skills sem linha de efeito ou "sem efeito" entre as `NPC_*` e as skills dos jobs cobertos, e a contagem de linhas de lead ainda a verificar.
 - As skills dos critérios de sucesso da SPEC-0015 (Bash, Magnum Break, Fire Bolt, Fire Wall, Double Strafe, Heal, Increase AGI, Endure) e a unidade warp portal do acólito têm linhas completas de catálogo, motion e efeito, e todo id de efeito que usam tem uma linha no FR-4 cujos caminhos de partes todos têm assets da SPEC-0012.
 - Os testes do FR-9 passam; o dono revisou essas linhas no visualizador de tabelas do editor; nada é comparado com o client original rodando.
+
+### Conjunto de verificação de efeitos (FR-10, FR-11)
+
+Um exemplo de cada tipo. "Dados": vem da importação do FR-11. "Procedural": desenhado em código (SPEC-0012 FR-13).
+
+| Tipo | Skill | Efeitos | Como é obtido |
+|---|---|---|---|
+| STR simples no alvo | Storm Gust | 89 | Dados |
+| STR fixo no chão | Magnus Exorcismus | 113 | Dados |
+| Clarões em círculo no golpe | Bash | 1 | Dados |
+| Projétil até o alvo, com explosão | Fire Ball | 24, depois 49 | Procedural + dados |
+| Queda do céu, um objeto por golpe | Fire Bolt | 31, depois 49 | Procedural + dados |
+| Curva até o alvo, um por golpe | Soul Strike | 15 | Dados |
+| Unidade persistente no chão | Fire Wall | 25 | Dados |
+| Chuva em área, com tremor (o servidor sorteia cada ponto) | Meteor Storm | 92 | Dados |
+| Esfera rápida entre unidades | Jupitel Thunder | 93, 94 | Dados |
+| Cura (faixas que sobem) | Heal | 312, 320 | Procedural |
+| Anel contínuo no chão | Poem of Bragi | 288 | Procedural |
+| Efeito em volta do conjurador | Magnum Break | 17 | Já autorado |
+| Flecha do ataque básico | (ataque com arco) | — | Já existe (SPEC-0011) |
 
 ## 6. Premissas e restrições
 
@@ -49,12 +70,13 @@ Prioridade: **M** = deve, **S** = deveria.
 - Partes de efeito dos tipos quad, cilindro ou procedural precisam de assets de efeito autorados da SPEC-0012 (seu construtor de efeitos autorados); são dados autorados junto com as linhas de efeito, e um ausente é listado (FR-8).
 - O skill db do Hercules (renewal) é lido só para as flags do FR-2; em tempo de execução os pacotes do servidor mandam.
 - roBrowserLegacy (GPL v3) é um lead apenas para fatos; nada é copiado. Seus nomes de wav e tempos são autoria dele, então os nossos são marcados "a verificar".
+- rustnarok-client (MIT / Apache-2.0) é a fonte da importação do FR-11 e a referência dos procedurais. É uma reimplementação, não o client original: seus valores são marcados "a verificar" e o owner confirma o visual. Ele não cobre tudo: dos 245 ids de efeito que a nossa tabela de skills ainda não desenha (medido em 2026-12-07, commit `5f860af`), 37 têm linha de desenho no `effects.txt`; os demais são código ou não são desenhados.
 
 ## 7. Questões em aberto
 
 | # | Questão | Bloqueia |
 |---|---|---|
-| Q1 | As linhas do FR-10 podem ser geradas em lote, por um conversor de uso único a partir da tabela de efeitos do roBrowserLegacy (GPL v3), em vez de autoradas à mão? Isso muda a premissa do §6 ("lead apenas para fatos; nada é copiado"). | Plano do FR-10 |
+| Q2 | As linhas `part`, `ring` e `spr` do `effects.txt` usam os mesmos nomes de parâmetro da tabela do roBrowserLegacy (GPL v3), embora o rustnarok declare não conter código dele. Os assets gerados delas podem ser commitados neste repositório? Sugestão: sim, enquanto o projeto for pessoal e não distribuído, mantendo o arquivo-fonte fora do git. | Plano do FR-11 |
 
 ## 8. Revisões
 <!-- Só depois da primeira aprovação. Uma linha por revisão; ids de FR nunca são renumerados. -->
@@ -62,3 +84,4 @@ Prioridade: **M** = deve, **S** = deveria.
 |---|---|---|
 | 2026-12-06 | Nova flag autorada `HealAmount` (quantidade de cura), pedida pela SPEC-0015 (R3, FR-8): marca as skills cujo resultado de skill sem dano traz a quantidade curada (`AL_HEAL`, `AB_HIGHNESSHEAL`, `SU_TUNABELLY`, `HLIF_HEAL`, conforme `skill.cpp` do Hercules). Implementada pela task T7.2a da SPEC-0015. | FR-2 |
 | 2026-12-07 | Novo FR-10: desenhar os efeitos que ficaram sem autorar (sem STR/SPR pronto), para todas as classes; o Mage é o conjunto de verificação em jogo. | FR-10 (novo), FR-4, FR-5 |
+| 2026-12-07 | Novo FR-11: importação mecânica da tabela de efeitos do rustnarok-client, que substitui a pergunta sobre converter a tabela do roBrowserLegacy (Q1). FR-10 passa a portar por família o que a importação não traz. Conjunto de verificação por tipo de efeito no §5. | FR-4, FR-5, FR-10, FR-11 (novo) |
