@@ -86,3 +86,7 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - SPEC-0012 (T17.5): `World/Dev/EffectDevCommands.cs` (`WorldEffectBackend.OneDone`): quando o catálogo de efeitos falha, o handle do catálogo de sprites não é liberado.
 - SPEC-0014: o id 15 (Soul Strike) deve usar o procedural autorado `texture/effect/_authored/soul_strike/soul_strike.proc`, não as linhas `part` do `effects.txt`. Outras skills podem ter linhas antigas do mesmo jeito.
 - SPEC-0014 (ideia do owner): com os efeitos importados, conferir todas as skills ativas (cerca de 200) contra os GIFs da página de cada uma no browiki.
+- SPEC-0012 (owner, 2026-12-07): na Soul Strike, o brilho a 150% fica melhor que os 275% das referências; por enquanto fica 275% (`Scale` em `soul_strike.proc`).
+- SPEC-0012: o `/effect` de dev ocupa o nome do comando do cliente original que liga e desliga os efeitos; renomear o de dev (por exemplo `/fx`) quando o comando do jogador existir.
+- SPEC-0012: conferências em jogo ainda não feitas (owner): partes do portal de warp pelo `/effect` em prontera, `/effect` com `on=`, `other=` e `hits=`, e o tremor (Meteor Storm, depois da SPEC-0014; o sinal treme mais na vertical e o rustnarok mais na lateral, ajustável em `EffectShake.asset`).
+- SPEC-0012: sem teste de que o `WorldBootstrap` entrega as entidades a `EffectSystem.Entities`, nem teste de regressão da correção de vértices não inicializados no `EffectMeshWriter`.
