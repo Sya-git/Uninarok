@@ -42,8 +42,9 @@ namespace Uninarok.RoImport.Tests.Effects
             {
                 unknown.AddRange(row.Parameters.Where(p => !known.Contains(p.Key)).Select(p => $"linha {row.Line}: {p.Key}"));
                 var data = RoEffectRowParser.ToData(row, new List<string>(), new List<string>());
-                // wav é do som (SPEC-0013), não do player.
-                unhandled.AddRange(data.Unhandled.Where(u => !u.StartsWith("wav=")).Select(u => $"linha {row.Line}: {u}"));
+                // wav é do som (SPEC-0013), não do player; shadowTexture ligado é a exceção do FR-12.
+                unhandled.AddRange(data.Unhandled.Where(u => !u.StartsWith("wav=") && u != "shadowTexture=true")
+                    .Select(u => $"linha {row.Line}: {u}"));
             }
 
             Assert.That(errors, Is.Empty, "linhas com erro");

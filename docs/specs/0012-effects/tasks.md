@@ -448,7 +448,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T17.3** [quick] Regenerar `docs/specs/0012-effects/evidence/alloc-report.txt` com a carga da revisão (saída de `EffectAllocationTests`), com as alocações por quadro, os 1.000 ciclos e o tempo de quadro médio, mediana e p95. (FR-9)
   *Done when:* o arquivo contém as alocações por quadro e os 1.000 ciclos da carga nova, e o tempo de quadro.
 
-- [ ] **T17.4** [core] `RoEffectRowParser` lista `shadowTexture` em `Unhandled` (exceção do FR-12), com caso em `RoEffectRowParserTests`. (FR-12)
+- [x] **T17.4** [core] `RoEffectRowParser` lista `shadowTexture` em `Unhandled` (exceção do FR-12), com caso em `RoEffectRowParserTests`. (FR-12)
   *Done when:* `RoEffectRowParserTests` passa, com um caso que mostra `shadowTexture` em `Unhandled`.
 
 ## Acceptance by the owner (not tasks)

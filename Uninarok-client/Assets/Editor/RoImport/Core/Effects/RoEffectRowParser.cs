@@ -384,6 +384,8 @@ namespace Uninarok.RoImport.Core.Effects
             data.ZIndex = reader.Integer("zIndex") ?? 0;
             data.RenderBeforeEntities = reader.Flag("renderBeforeEntities");
             data.ShadowTexture = reader.Flag("shadowTexture");
+            // Exceção do FR-12: a sombra ainda não é desenhada, então a linha que a liga a lista como não tratada.
+            if (data.ShadowTexture) reader.Reject("shadowTexture");
         }
 
         static void ReadTextures(Reader reader, EffectRowData data, List<string> textureSources)

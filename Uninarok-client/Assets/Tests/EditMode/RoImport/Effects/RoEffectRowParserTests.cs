@@ -331,7 +331,9 @@ namespace Uninarok.RoImport.Tests.Effects
             var textures = new List<string>();
             var data = RoEffectRowParser.ToData(Row(c.Line), textures, new List<string>());
 
-            Assert.That(data.Unhandled, Is.Empty);
+            // shadowTexture é lido, mas ainda não desenhado (exceção do FR-12).
+            var unhandled = name == "shadowTexture" ? new[] { "shadowTexture=true" } : Array.Empty<string>();
+            Assert.That(data.Unhandled, Is.EqualTo(unhandled));
             c.Check(data, textures);
         }
 
@@ -522,6 +524,18 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled.Count(u => u.Contains("arc")), Is.EqualTo(1));
             Near(data.Retreat, 2f, "Retreat");
             Assert.That(data.Parameters, Is.EqualTo(new[] { "notAParameter=1", "arc=abc", "retreat=2" }));
+        }
+
+        [Test]
+        public void ShadowTexture_IsUnhandledOnlyWhenEnabled_FR12()
+        {
+            var enabled = Data(Part("shadowTexture=true;size=2"));
+            Assert.That(enabled.ShadowTexture, Is.True);
+            Assert.That(enabled.Unhandled, Is.EqualTo(new[] { "shadowTexture=true" }));
+
+            var disabled = Data(Part("shadowTexture=false"));
+            Assert.That(disabled.ShadowTexture, Is.False);
+            Assert.That(disabled.Unhandled, Is.Empty);
         }
 
         [TestCase("blendMode=3", "blendMode")]
