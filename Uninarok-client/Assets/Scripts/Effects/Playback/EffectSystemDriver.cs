@@ -17,8 +17,29 @@ namespace Uninarok.Effects
             return go.AddComponent<EffectSystemDriver>();
         }
 
-        void LateUpdate() => EffectSystem.Tick(Time.deltaTime);
+        void LateUpdate()
+        {
+            var runtime = EffectSystem.Runtime;
+            var camera = EffectSystem.Camera;
+            if (runtime != null && camera != null) runtime.View = ViewOf(camera.transform.rotation);
+            EffectSystem.Tick(Time.deltaTime);
+        }
 
         void OnDestroy() => EffectSystem.DriverDestroyed(this);
+
+        // O mesmo giro do UnitSystem.YawOf (0 olha para +Z, 90 para +X); Uninarok.Effects não referencia Uninarok.Units.
+        internal static EffectView ViewOf(Quaternion rotation)
+        {
+            var forward = rotation * Vector3.forward;
+            var up = rotation * Vector3.up;
+            var heading = forward.x * forward.x + forward.z * forward.z < 1e-6f ? up : forward; // olhando a pino: o topo da tela
+            return new EffectView
+            {
+                Right = rotation * Vector3.right,
+                Up = up,
+                Forward = forward,
+                YawDegrees = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg,
+            };
+        }
     }
 }

@@ -13,8 +13,16 @@ namespace Uninarok.Effects
         public Vector3 Position;
         /// <summary>Map cell of a <see cref="EffectPlace.Cell"/> play.</summary>
         public int CellX, CellY;
-        /// <summary>Name of the followed unit for <see cref="EffectPlace.Unit"/>; "(gone)" once it was destroyed.</summary>
+        /// <summary>Para <see cref="EffectPlace.Unit"/>: nome do transform seguido ou "#id" da entidade; "(gone)" quando perdida.</summary>
         public string UnitName;
+        /// <summary>True quando a outra ponta é diferente da âncora; só então os campos <c>Other*</c> valem (SPEC-0012 FR-13, D56).</summary>
+        public bool HasOther;
+        public EffectPlace OtherPlace;
+        public Vector3 OtherPosition;
+        public int OtherCellX, OtherCellY;
+        public string OtherUnitName;
+        /// <summary>Golpes da instância (1 quando não informados).</summary>
+        public int Hits;
         /// <summary>Parts drawn: the STR layer count, 1 for the other kinds and the placeholder, 0 while the asset loads.</summary>
         public int Parts;
         /// <summary>Effect seconds into the current cycle.</summary>

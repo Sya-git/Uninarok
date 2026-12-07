@@ -4,7 +4,7 @@ namespace Uninarok.Effects
 {
     /// <summary>
     /// What draws one instance (SPEC-0012 plan 4.5 "Parts"): <c>StrPart</c>, <c>AuthoredPart</c>, <c>SpritePart</c>,
-    /// <c>ModelPart</c>, <c>PlaceholderPart</c> . The runtime owns the clock; a part only reads it. Main thread only.
+    /// <c>ModelPart</c>, <c>PlaceholderPart</c>, <c>ShakePart</c> (draws nothing). The runtime owns the clock; a part only reads it. Main thread only.
     /// </summary>
     internal interface IEffectPart
     {
@@ -63,18 +63,30 @@ namespace Uninarok.Effects
         public float Length;
         /// <summary>Frames per effect second for <see cref="EffectRuntime.FrameOf"/>: the STR fps, else the authored frame rate.</summary>
         public float FrameRate;
-        /// <summary>D19: slot, generation and entry hashed, drawn once per play.</summary>
+        /// <summary>A semente do contexto quando há uma; senão a do D19 (slot, geração e entrada), tirada uma vez por play.</summary>
         public uint Seed;
 
+        /// <summary>Tipo de local, derivado da ponta âncora (lista dev).</summary>
         public EffectPlace Place;
+        /// <summary>Posição do <see cref="Object"/>: a âncora atual.</summary>
         public Vector3 Position;
-        public Transform Unit;
-        /// <summary>Map cell of a <see cref="EffectPlace.Cell"/> play (dev list only).</summary>
-        public int CellX, CellY;
         /// <summary>Key of a play whose path the catalog did not know (the placeholder plays); null otherwise (dev list only).</summary>
         public string UnknownKey;
         public IEffectPart Part;
         internal int BornTick;
+        /// <summary>Ordem do pedido no runtime: um `spr` com `restart` encerra só os pedidos anteriores.</summary>
+        internal long Serial;
+
+        // Pontas do SPEC-0012 FR-13 (plano 4.12): o pedido e o estado resolvido uma vez por tick, antes das partes.
+        public EffectEnd AnchorEnd, OtherEnd;
+        public int Hits;
+        public Vector3 AnchorNow, OtherNow;
+        /// <summary>Posições do tick em que a instância se vinculou (D29).</summary>
+        public Vector3 AnchorBirth, OtherBirth;
+        /// <summary>A ponta falhou uma vez: mantém a última posição conhecida e não volta a seguir.</summary>
+        public bool AnchorLost, OtherLost;
+        /// <summary>A ponta já teve posição; sem isso ela usa a da outra, e sem nenhuma a instância termina.</summary>
+        public bool AnchorKnown, OtherKnown;
 
         public GameObject Object;
         /// <summary>The instance's one mesh writer (MeshFilter and MeshRenderer on <see cref="Object"/>), made at the slot's
@@ -84,10 +96,14 @@ namespace Uninarok.Effects
         public StrPart StrPart;
         /// <summary>This slot's pooled <c>AuthoredPart</c> (Quad, Cylinder, Procedural; kept between plays).</summary>
         public AuthoredPart AuthoredPart;
+        /// <summary>This slot's pooled <c>EffectRowPart</c> (Part, Ring, Spr; kept between plays).</summary>
+        public EffectRowPart RowPart;
         /// <summary>This slot's pooled <c>SpritePart</c> (and its <c>SpriteActor</c>; kept between plays).</summary>
         public SpritePart SpritePart;
         /// <summary>This slot's pooled <c>ModelPart</c> (and its prefab instance; kept between plays).</summary>
         public ModelPart ModelPart;
+        /// <summary>A <c>ShakePart</c> deste slot (mantida entre reproduções).</summary>
+        public ShakePart ShakePart;
         /// <summary>This slot's pooled <c>PlaceholderPart</c> (kept between plays).</summary>
         public PlaceholderPart PlaceholderPart;
 

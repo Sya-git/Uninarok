@@ -15,14 +15,15 @@ namespace Uninarok.Effects
     /// (top-left (0, 1)). Cylinder: <see cref="EffectMeshWriter.WriteCylinder"/>, ground (object space), RepeatU &gt; 1 enables
     /// repeat wrap. A part that cannot draw (invalid Sides, unknown procedure) writes nothing and says so in
     /// <see cref="CanDraw"/>; the runtime then plays <see cref="PlaceholderPart"/>.</para>
+    /// <para>Procedural (FR-13, plano 4.14): o <c>Layout</c> da família declara os lotes e a duração no bind; a cada tick a
+    /// moldura da instância vai ao <c>Write</c>, em posições de mundo, e os bounds da malha acompanham o que foi escrito.</para>
     /// </summary>
     internal sealed class AuthoredPart : IEffectPart
     {
         readonly EffectRuntime runtime;
         EffectKind kind;
+        IEffectProcedure procedure;             // só no Kind Procedural
         int submesh;
-        IEffectProcedure procedure;
-        int procedureQuads;
         bool bound;
 
         public AuthoredPart(EffectRuntime runtime) { this.runtime = runtime; }
@@ -65,13 +66,7 @@ namespace Uninarok.Effects
                     if (!ck) runtime.WarnBlendOnce(asset);
                     break;
                 case EffectKind.Procedural:
-                    if (!EffectProcedures.TryGet(data.Procedure, out procedure))
-                        return Fail(writer, "names an unknown procedure '" + data.Procedure + "'");
-                    procedureQuads = procedure.MaxQuads;
-                    submesh = writer.AddQuads(procedureQuads);
-                    bounds = new Bounds(Vector3.zero, Vector3.one * 100f);       // a procedure's reach is not known: generous
-                    material = materials.Get(texture, data.SrcBlend, data.DstBlend, data.Facing, false);
-                    break;
+                    return BindProcedure(instance, writer);
                 default:
                     return Fail(writer, "is not an authored kind");
             }
@@ -83,6 +78,24 @@ namespace Uninarok.Effects
             writer.Upload();
             bound = true;
             return asset.Length;
+        }
+
+        float BindProcedure(EffectInstance instance, EffectMeshWriter writer)
+        {
+            var asset = instance.Asset;
+            var data = asset.Authored;
+            if (!EffectProcedures.TryGet(data.Procedure, out var found))
+                return Fail(writer, "names an unknown procedure '" + data.Procedure + "'");
+            if (data.Params == null) return Fail(writer, "has no procedure parameters");
+
+            var layout = new EffectLayoutBuilder(writer, runtime.Materials, asset, runtime.SpriteAnimations);
+            if (!found.Layout(asset, instance.Hits, ref layout, out float length, out string problem)) return Fail(writer, problem);
+            if (!writer.EndLayout(new Bounds(Vector3.zero, Vector3.zero))) return Fail(writer, "has an invalid layout", false);
+            writer.Upload();
+            if (layout.UnknownBlend) runtime.WarnBlendOnce(asset);
+            procedure = found;
+            bound = true;
+            return length;
         }
 
         float Fail(EffectMeshWriter writer, string why, bool endLayout = true)
@@ -99,6 +112,11 @@ namespace Uninarok.Effects
             var asset = instance.Asset;
             var data = asset.Authored;
             var writer = instance.GetWriter();
+            if (kind == EffectKind.Procedural)
+            {
+                TickProcedure(instance, writer);
+                return;
+            }
 
             float length = instance.Length;
             float t = instance.Loop ? (instance.Age % length) / length : Mathf.Clamp01(instance.Age / length);
@@ -114,13 +132,24 @@ namespace Uninarok.Effects
                     AuthoredSampler.SampleCylinder(data, settings, t, out var c);
                     writer.WriteCylinder(submesh, c, data.RepeatU);
                     break;
-                case EffectKind.Procedural:
-                    var span = new EffectQuadSpan(writer, submesh, procedureQuads, runtime, asset);
-                    procedure.Write(data, t, instance.Seed, instance.Cycle, ref span);
-                    span.HideRest();
-                    break;
             }
             writer.Upload();
+        }
+
+        void TickProcedure(EffectInstance instance, EffectMeshWriter writer)
+        {
+            var asset = instance.Asset;
+            var settings = runtime.Settings;
+            int tick = Mathf.FloorToInt(instance.Age / settings.ProcedureTickSeconds);
+            var frame = new EffectProcedureFrame(asset, asset.Authored.Params, instance.Age, instance.Length, instance.Cycle,
+                instance.Hits, tick, instance.Seed, instance.AnchorNow, instance.AnchorBirth, instance.OtherNow, instance.OtherBirth,
+                instance.AnchorLost, instance.OtherLost, runtime.View, settings);
+            var draw = new EffectDrawSpan(writer, instance.Object.transform.worldToLocalMatrix);
+            procedure.Write(frame, ref draw);
+            draw.End();
+            writer.Upload();
+            // Um procedural desenha longe do objeto da instância (a âncora): os bounds acompanham o que foi escrito.
+            if (draw.TryGetBounds(out var bounds)) writer.Mesh.bounds = bounds;
         }
 
         public void Release(EffectInstance instance)

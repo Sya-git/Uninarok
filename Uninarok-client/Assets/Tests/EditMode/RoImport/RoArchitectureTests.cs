@@ -199,7 +199,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.IsEmpty(asmdef.includePlatforms ?? new string[0]);
             CollectionAssert.IsEmpty(asmdef.excludePlatforms ?? new string[0]);
             CollectionAssert.AreEquivalent(
-                new[] { "Uninarok.Sprites", "Uninarok.SpriteCatalog", "Uninarok.Map", "Unity.Addressables", "Unity.ResourceManager" },
+                new[] { "Uninarok.Sprites", "Uninarok.SpriteCatalog", "Uninarok.Map", "Unity.Addressables", "Unity.ResourceManager", "Unity.Cinemachine" },
                 asmdef.references ?? new string[0]);
         }
 
@@ -220,10 +220,12 @@ namespace Uninarok.RoImport.Tests
         public void EffectsTestAssemblies_HaveTheirJustifiedReferences()
         {
             // Edit mode: the editor assembly, and the importer core (tests build STR fixtures through it).
+            // Uninarok.Map: os testes do contexto de reprodução criam pontas de célula sobre um MapData (SPEC-0012 FR-13).
+            // Uninarok.Sprites: os testes dos procedurais montam um SpriteAnimation em código (SPEC-0012 FR-13, D53).
             var edit = JsonUtility.FromJson<AsmdefPlatforms>(File.ReadAllText(AssetsPath("Tests/EditMode/Effects/Uninarok.Effects.Tests.asmdef")));
             CollectionAssert.AreEqual(new[] { "Editor" }, edit.includePlatforms);
             CollectionAssert.AreEquivalent(
-                new[] { "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Effects.Editor", "Uninarok.RoImport.Core" },
+                new[] { "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Effects.Editor", "Uninarok.RoImport.Core", "Uninarok.Map", "Uninarok.Sprites" },
                 edit.references ?? new string[0]);
 
             // Play mode (editor runs only, UNITY_EDITOR constraint): units and networking drive the walking-unit tests,
@@ -234,7 +236,8 @@ namespace Uninarok.RoImport.Tests
                 new[]
                 {
                     "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Map", "Uninarok.Sprites", "Uninarok.SpriteCatalog",
-                    "Uninarok.Units", "Uninarok.Networking", "Unity.Addressables", "Unity.ResourceManager", "Unity.Addressables.Editor"
+                    "Uninarok.Units", "Uninarok.Networking", "Unity.Addressables", "Unity.ResourceManager", "Unity.Addressables.Editor",
+                    "Unity.Cinemachine"   // EffectShakeTests lê os eventos de impulso (T15.1)
                 },
                 play.references ?? new string[0]);
         }
@@ -288,6 +291,26 @@ namespace Uninarok.RoImport.Tests
                 .ToArray();
 
             CollectionAssert.IsEmpty(offenders);
+        }
+
+        // SPEC-0012 FR-4, FR-12 (TASKS-0012 T17.1): o importador monta os assets de efeito, então o Core referencia o runtime.
+        [Test]
+        public void ImporterCoreAssembly_ReferencesTheEffectsRuntime()
+        {
+            CollectionAssert.Contains(ReferencesOf("Editor/RoImport/Core/Uninarok.RoImport.Core.asmdef"), "Uninarok.Effects");
+        }
+
+        // O player de efeitos não conhece câmera, unidades nem mundo: quem os liga a ele são os assemblies de fora.
+        static bool IsAboveEffects(string assembly) =>
+            assembly == "Uninarok.CameraRig" || assembly == "Uninarok.Units" || assembly.StartsWith("Uninarok.World", StringComparison.Ordinal);
+
+        [Test]
+        public void EffectsRuntimeAssembly_ReferencesNoCameraRigNoUnitsAndNoWorld()
+        {
+            CollectionAssert.IsEmpty(ReferencesOf("Scripts/Effects/Uninarok.Effects.asmdef").Where(IsAboveEffects).ToArray());
+
+            var compiled = Assembly.Load("Uninarok.Effects").GetReferencedAssemblies().Select(r => r.Name);
+            CollectionAssert.IsEmpty(compiled.Where(IsAboveEffects).ToArray());
         }
 
         // FR-4: no particle system, no visual effect graph, no compute.

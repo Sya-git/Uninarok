@@ -1,0 +1,30 @@
+using System;
+using UnityEngine;
+using Uninarok.Effects;
+
+namespace Uninarok.World.View
+{
+    /// <summary>
+    /// As pontas de entidade dos efeitos sobre a vista (SPEC-0012 FR-13, FR-6; plano 4.12, D49): a posição (pés) da unidade
+    /// que <see cref="WorldPresenter.ViewOf"/> mostra para o id de servidor. Uma unidade que não é mostrada responde false.
+    /// Só lê e não aloca. Thread principal.
+    /// </summary>
+    public sealed class PresenterEffectEntities : IEffectEntities
+    {
+        readonly WorldPresenter _presenter;
+
+        public PresenterEffectEntities(WorldPresenter presenter) => _presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
+
+        public bool TryGetPosition(uint id, out Vector3 feet)
+        {
+            var view = _presenter.ViewOf(id);
+            if (view == null) // não mostrada, ou destruída junto com a cena
+            {
+                feet = default;
+                return false;
+            }
+            feet = view.transform.position;
+            return true;
+        }
+    }
+}

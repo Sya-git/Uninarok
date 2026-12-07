@@ -20,6 +20,7 @@ namespace Uninarok.Effects
         static EffectSettings s_settings;
         static Uninarok.Catalog.SpriteCatalog s_spriteCatalog;
         static Material s_spriteMaterial;
+        static IEffectEntities s_entities;
         static EffectRuntime s_runtime = null;
         static EffectSystemDriver s_driver;
         static bool s_warnedNotReady;
@@ -77,6 +78,21 @@ namespace Uninarok.Effects
             }
         }
 
+        /// <summary>De onde saem as posições das pontas de entidade (SPEC-0012 FR-13, plano 4.12).</summary>
+        public static IEffectEntities Entities
+        {
+            get => s_entities;
+            set
+            {
+                s_entities = value;
+                if (s_runtime != null) s_runtime.Entities = value;
+            }
+        }
+
+        /// <summary>A câmera que desenha os efeitos, a mesma das unidades, preenchida pelo mundo (SPEC-0012 FR-13, plano 5).
+        /// O driver tira dela o <see cref="EffectRuntime.View"/> antes de cada tick; null: o último valor fica.</summary>
+        public static Camera Camera { get; set; }
+
         /// <summary>Active effects, waiting ones included; 0 before the first play.</summary>
         public static int ActiveCount => s_runtime != null ? s_runtime.ActiveCount : 0;
 
@@ -88,18 +104,36 @@ namespace Uninarok.Effects
             return rt != null ? rt.PlayPath(path, point, loop) : default;
         }
 
-        /// <summary>As <see cref="Play"/>, following the unit's position (not its rotation).</summary>
+        /// <summary>Toca o efeito com âncora, outra ponta, golpes e semente (SPEC-0012 FR-13, plano 4.12).</summary>
+        public static EffectHandle Play(string path, in EffectContext context, bool loop = false)
+        {
+            var rt = Ensure();
+            return rt != null ? rt.PlayPath(path, context, loop) : default;
+        }
+
+        /// <summary>As <see cref="Play(string, Vector3, bool)"/>, following the unit's position (not its rotation).</summary>
         public static EffectHandle PlayOn(string path, Transform unit, bool loop = false)
         {
             var rt = Ensure();
             return rt != null ? rt.PlayOnPath(path, unit, loop) : default;
         }
 
-        /// <summary>As <see cref="Play"/>, at the centre of a map cell.</summary>
+        /// <summary>As <see cref="Play(string, Vector3, bool)"/>, at the centre of a map cell.</summary>
         public static EffectHandle PlayAtCell(string path, MapData map, int x, int y, bool loop = false)
         {
             var rt = Ensure();
             return rt != null ? rt.PlayAtCellPath(path, map, x, y, loop) : default;
+        }
+
+        /// <summary>True quando o efeito tem um objeto por golpe, sem carregar o asset (SPEC-0012 FR-13, D47); false sem
+        /// catálogo.</summary>
+        public static bool UsesHits(string path) => s_catalog != null && s_catalog.UsesHits(path);
+
+        /// <summary>Como <see cref="EffectRuntime.TryGetHitTime"/>; false antes do primeiro play.</summary>
+        public static bool TryGetHitTime(EffectHandle h, int hit, out float seconds)
+        {
+            seconds = 0f;
+            return s_runtime != null && s_runtime.TryGetHitTime(h, hit, out seconds);
         }
 
         public static void SetSpeed(EffectHandle h, float speed) => s_runtime?.SetSpeed(h, speed);
@@ -146,6 +180,8 @@ namespace Uninarok.Effects
             s_settings = null;
             s_spriteCatalog = null;
             s_spriteMaterial = null;
+            s_entities = null;
+            Camera = null;
             s_warnedNotReady = false;
         }
 
@@ -169,6 +205,7 @@ namespace Uninarok.Effects
             {
                 SpriteCatalog = s_spriteCatalog,
                 SpriteMaterial = s_spriteMaterial,
+                Entities = s_entities,
             };
             return s_runtime;
         }

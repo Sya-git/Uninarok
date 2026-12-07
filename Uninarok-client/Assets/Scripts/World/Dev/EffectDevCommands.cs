@@ -12,24 +12,34 @@ namespace Uninarok.World.Dev
     /// <summary>What the dev command plays through (the game's <see cref="EffectSystem"/> in the game, a fake in tests).</summary>
     internal interface IEffectBackend
     {
+        /// <summary>False quando o mundo não entregou um <c>EffectSettings</c> a <see cref="EffectSystem.Settings"/> (D57).</summary>
+        bool HasSettings { get; }
         bool IsReady { get; }
         bool IsLoading { get; }
         /// <summary>Starts loading what plays need (once); <paramref name="done"/> gets null on success, else the reason.</summary>
         void BeginLoad(Action<string> done);
         bool HasCharacter { get; }
+        /// <summary>Id de servidor do próprio personagem (só vale com <see cref="HasCharacter"/>).</summary>
+        uint OwnId { get; }
+        /// <summary>True quando a unidade de id <paramref name="id"/> está à vista.</summary>
+        bool InSight(uint id);
         bool HasMap { get; }
         bool InMap(int x, int y);
+        /// <summary>A ponta numa célula do mapa atual.</summary>
+        EffectEnd CellEnd(int x, int y);
         /// <summary>True when the catalog knows the path; <paramref name="key"/> is the name to show.</summary>
         bool Resolve(string path, out string key);
-        EffectHandle PlayOnSelf(string path, bool loop);
-        EffectHandle PlayAtCell(string path, int x, int y, bool loop);
+        /// <summary>Acrescenta a <paramref name="keys"/> o caminho de cada entrada do catálogo sob a pasta.</summary>
+        void CollectFolder(string folder, List<string> keys);
+        EffectHandle Play(string path, in EffectContext context, bool loop);
         void Stop(EffectHandle handle);
         void StopAll();
     }
 
     /// <summary>
-    /// <c>/effect</c> (SPEC-0012 FR-8, PLAN-0012 4.8, D31): plays an effect on the own character or at a cell, and stops what it
-    /// started. Loads the catalog on first use. Dev only (assembly-level guard).
+    /// <c>/effect</c> (SPEC-0012 FR-8, FR-13, PLAN-0012 4.8, D31): plays an effect (or every effect of a folder) with the anchor,
+    /// the other end and the hits asked for, and stops what it started. Loads the catalog on first use. Dev only (assembly-level
+    /// guard).
     /// </summary>
     internal sealed class EffectDevCommands
     {
@@ -68,6 +78,7 @@ namespace Uninarok.World.Dev
         {
             if (!EffectCommand.TryParse(args, out var cmd, out var error)) return error;
             if (cmd.Kind == EffectCommandKind.Stop) return Stop();
+            if (!_backend.HasSettings) return "no effect settings: effects cannot play";
 
             if (!_backend.IsReady)
             {
@@ -103,36 +114,75 @@ namespace Uninarok.World.Dev
             return "stopped " + n;
         }
 
+        const string NothingPlayed = "nothing was played (see the log)";
+
         string Play(EffectCommand cmd)
         {
-            if (cmd.Kind == EffectCommandKind.PlayOnSelf)
-            {
-                if (!_backend.HasCharacter) return "no character";
-            }
-            else
-            {
-                if (!_backend.HasMap) return "no map";
-                if (!_backend.InMap(cmd.CellX, cmd.CellY)) return $"cell {cmd.CellX} {cmd.CellY} is outside the map";
-            }
+            if (!TryEnd(cmd.Anchor, out var anchor, out var error)) return error;
+            if (!TryEnd(cmd.Other, out var other, out error)) return error;
+            var context = new EffectContext(anchor, other, cmd.Hits);
+
+            char last = cmd.Path[cmd.Path.Length - 1];
+            if (last == '/' || last == '\\') return PlayFolder(cmd.Path, context, cmd.Loop);
 
             bool known = _backend.Resolve(cmd.Path, out string key);
-            var handle = cmd.Kind == EffectCommandKind.PlayOnSelf
-                ? _backend.PlayOnSelf(cmd.Path, cmd.Loop)
-                : _backend.PlayAtCell(cmd.Path, cmd.CellX, cmd.CellY, cmd.Loop);
-            if (!handle.IsValid) return "nothing was played (see the log)";
-            _handles.Add(handle);
+            if (!Start(cmd.Path, context, cmd.Loop)) return NothingPlayed;
             return known ? "playing " + key : "unknown effect path: " + cmd.Path + " (placeholder playing)";
+        }
+
+        // Toca todo asset da pasta com o mesmo contexto; a mensagem traz quantos começaram.
+        string PlayFolder(string folder, in EffectContext context, bool loop)
+        {
+            var keys = new List<string>();
+            _backend.CollectFolder(folder, keys);
+            if (keys.Count == 0) return "no effects in folder " + folder;
+            int n = 0;
+            for (int i = 0; i < keys.Count; i++)
+                if (Start(keys[i], context, loop)) n++;
+            return n > 0 ? $"playing {n} effects in {folder}" : NothingPlayed;
+        }
+
+        bool Start(string path, in EffectContext context, bool loop)
+        {
+            var handle = _backend.Play(path, context, loop);
+            if (!handle.IsValid) return false;
+            _handles.Add(handle);
+            return true;
+        }
+
+        // Converte uma ponta escrita no comando; false com a mensagem quando o mundo não a tem.
+        bool TryEnd(in EffectCommandEnd written, out EffectEnd end, out string error)
+        {
+            end = default;
+            error = null;
+            switch (written.Kind)
+            {
+                case EffectCommandEndKind.Self:
+                    if (!_backend.HasCharacter) error = "no character";
+                    else end = EffectEnd.Entity(_backend.OwnId);
+                    break;
+                case EffectCommandEndKind.Unit:
+                    if (!_backend.InSight(written.UnitId)) error = $"unit {written.UnitId} not in sight";
+                    else end = EffectEnd.Entity(written.UnitId);
+                    break;
+                case EffectCommandEndKind.Cell:
+                    if (!_backend.HasMap) error = "no map";
+                    else if (!_backend.InMap(written.CellX, written.CellY)) error = $"cell {written.CellX} {written.CellY} is outside the map";
+                    else end = _backend.CellEnd(written.CellX, written.CellY);
+                    break;
+            }
+            return error == null;
         }
     }
 
-    /// <summary>The backend on the game's <see cref="EffectSystem"/> and a world; the catalog, the settings and the effect sprite catalog load through Addressables (D31).</summary>
+    /// <summary>
+    /// O backend sobre o <see cref="EffectSystem"/> do jogo e um mundo. O catálogo e o catálogo de sprites de efeito são
+    /// carregados por Addressables (D31); o <c>EffectSettings</c> é o que o <see cref="WorldBootstrap"/> entregou (D57).
+    /// </summary>
     sealed class WorldEffectBackend : IEffectBackend
     {
-        const string SettingsKey = "Assets/Settings/Effects/EffectSettings.asset";
-
         readonly WorldBootstrap _world;
         AsyncOperationHandle<EffectCatalog> _catalog;
-        AsyncOperationHandle<EffectSettings> _settings;
         AsyncOperationHandle<SpriteCatalog> _sprites;
         Action<string> _done;
         int _waiting;
@@ -140,7 +190,8 @@ namespace Uninarok.World.Dev
 
         internal WorldEffectBackend(WorldBootstrap world) => _world = world;
 
-        public bool IsReady => EffectSystem.Catalog != null && EffectSystem.Settings != null;
+        public bool HasSettings => EffectSystem.Settings != null;
+        public bool IsReady => EffectSystem.Catalog != null;
         public bool IsLoading { get; private set; }
 
         public void BeginLoad(Action<string> done)
@@ -148,12 +199,10 @@ namespace Uninarok.World.Dev
             IsLoading = true;
             _done = done;
             _failure = null;
-            _waiting = 3;
+            _waiting = 2;
             _catalog = EffectCatalog.LoadAsync();
-            _settings = Addressables.LoadAssetAsync<EffectSettings>(SettingsKey);
             _sprites = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
             _catalog.Completed += _ => OneDone();
-            _settings.Completed += _ => OneDone();
             _sprites.Completed += _ => OneDone();
         }
 
@@ -164,11 +213,9 @@ namespace Uninarok.World.Dev
             var done = _done;
             _done = null;
             if (_catalog.Status != AsyncOperationStatus.Succeeded) _failure = "catalog: " + _catalog.OperationException?.Message;
-            else if (_settings.Status != AsyncOperationStatus.Succeeded) _failure = "settings: " + _settings.OperationException?.Message;
             if (_failure != null)
             {
                 if (_catalog.IsValid()) Addressables.Release(_catalog);
-                if (_settings.IsValid()) Addressables.Release(_settings);
                 done?.Invoke(_failure);
                 return;
             }
@@ -176,14 +223,23 @@ namespace Uninarok.World.Dev
             if (_sprites.Status == AsyncOperationStatus.Succeeded) EffectSystem.SpriteCatalog = _sprites.Result;
             else Debug.LogWarning("[Effects] no effect sprite catalog; sprite entries cannot draw");
             EffectSystem.SpriteMaterial = _world.UnitMaterial;
-            EffectSystem.Settings = _settings.Result;
             EffectSystem.Catalog = _catalog.Result;
             done?.Invoke(null);
         }
 
-        public bool HasCharacter => OwnTransform() != null;
+        public bool HasCharacter => _world.Session?.Model != null && InSight(OwnId);
+        public uint OwnId => _world.Session?.Model?.OwnId ?? 0;
+
+        // À vista = a mesma regra de PresenterEffectEntities, que dá a posição da ponta.
+        public bool InSight(uint id)
+        {
+            var view = _world.Presenter?.ViewOf(id);
+            return view != null;
+        }
+
         public bool HasMap => _world.Map != null;
         public bool InMap(int x, int y) => _world.Map != null && _world.Map.InBounds(x, y);
+        public EffectEnd CellEnd(int x, int y) => EffectEnd.Cell(_world.Map, x, y);
 
         public bool Resolve(string path, out string key)
         {
@@ -193,16 +249,16 @@ namespace Uninarok.World.Dev
             return true;
         }
 
-        public EffectHandle PlayOnSelf(string path, bool loop) => EffectSystem.PlayOn(path, OwnTransform(), loop);
-        public EffectHandle PlayAtCell(string path, int x, int y, bool loop) => EffectSystem.PlayAtCell(path, _world.Map, x, y, loop);
+        public void CollectFolder(string folder, List<string> keys)
+        {
+            var catalog = EffectSystem.Catalog;
+            var entries = new List<EffectRef>();
+            catalog.CollectFolder(folder, entries);
+            for (int i = 0; i < entries.Count; i++) keys.Add(catalog.KeyOf(entries[i]));
+        }
+
+        public EffectHandle Play(string path, in EffectContext context, bool loop) => EffectSystem.Play(path, context, loop);
         public void Stop(EffectHandle handle) => EffectSystem.Stop(handle);
         public void StopAll() => EffectSystem.StopAll();
-
-        Transform OwnTransform()
-        {
-            var model = _world.Session?.Model;
-            var view = model != null ? _world.Presenter?.ViewOf(model.OwnId) : null;
-            return view != null ? view.transform : null;
-        }
     }
 }

@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: fire_bolt.proc
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/fire_bolt/fire_bolt.proc
+  Kind: 5
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames:
+  - "texture/effect/\uBD88\uD654\uC0B41.tga"
+  - "texture/effect/\uBD88\uD654\uC0B42.tga"
+  - "texture/effect/\uBD88\uD654\uC0B43.tga"
+  - "texture/effect/\uBD88\uD654\uC0B44.tga"
+  - "texture/effect/\uBD88\uD654\uC0B45.tga"
+  - "texture/effect/\uBD88\uD654\uC0B46.tga"
+  - texture/effect/ring_yellow.tga
+  Textures:
+  - {fileID: 2800000, guid: 053496dc8d49b2543986cdbe0f566285, type: 3}
+  - {fileID: 2800000, guid: 527441c2f96c64e41bb3a95c88099b85, type: 3}
+  - {fileID: 2800000, guid: c3dde05a718a49d40aff766e87d66acb, type: 3}
+  - {fileID: 2800000, guid: 4051ebb5ef9bf2b4186924eee75b9299, type: 3}
+  - {fileID: 2800000, guid: 412d1bbab5a0f31448a26b2358a3c676, type: 3}
+  - {fileID: 2800000, guid: 8e1c26ce45634b946abdd35c155cda9f, type: 3}
+  - {fileID: 2800000, guid: 832e35eaaaf5aae448271b9a0c336778, type: 3}
+  Authored:
+    Facing: 0
+    Texture: -1
+    SrcBlend: 5
+    DstBlend: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 1
+    Alpha:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 35
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: 0, y: 0, z: 0}
+    StartMax: {x: 0, y: 0, z: 0}
+    EndMin: {x: 0, y: 0, z: 0}
+    EndMax: {x: 0, y: 0, z: 0}
+    Motion:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: fall_per_hit
+    Params:
+      rid: 3320686894284013647
+  Length: 0
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - "FirstTexture: 0 (texture/effect/\uBD88\uD654\uC0B41.tga), source rustnarok 5f860af, a verificar"
+  - "TextureCount: 6 arrow textures \uBD88\uD654\uC0B41..6.tga, source rustnarok 5f860af, a verificar"
+  - 'RingTexture: 6 (texture/effect/ring_yellow.tga), source rustnarok 5f860af, a verificar'
+  - 'FirstTick: 12, source rustnarok 5f860af, a verificar'
+  - 'EveryTicks: 10, source rustnarok 5f860af, a verificar'
+  - 'MaxObjects: 50, source rustnarok 5f860af, a verificar'
+  - 'SpeedRo: 2.75, source rustnarok 5f860af, a verificar'
+  - 'LifeTicks: 70, source rustnarok 5f860af, a verificar'
+  - 'LandedAge: 45, source rustnarok 5f860af, a verificar'
+  - 'FadeFrom: 50, source rustnarok 5f860af, a verificar'
+  - 'HalfLength: 14 RO, source rustnarok 5f860af, a verificar'
+  - 'HalfWidth: 3.5 RO, source rustnarok 5f860af, a verificar'
+  - 'StartBoxMin: (25, 60, 15), source rustnarok 5f860af, a verificar'
+  - 'StartBoxMax: (34, 60, 24), source rustnarok 5f860af, a verificar'
+  - 'AimSpread: 2, source rustnarok 5f860af, a verificar'
+  - 'LengthTicks: 160, source rustnarok 5f860af, a verificar'
+  - 'RingLife: 30, source rustnarok 5f860af, a verificar'
+  - 'RingStep: 1.2, source rustnarok 5f860af, a verificar'
+  - 'RingWidth: 10, source rustnarok 5f860af, a verificar'
+  - 'RingSides: 24, source rustnarok 5f860af, a verificar'
+  - 'RingLift: 0.2, source rustnarok 5f860af, a verificar'
+  - 'SparkSprite: particle4, source rustnarok 5f860af, a verificar'
+  - 'SparkEvery: 4, source rustnarok 5f860af, a verificar'
+  - 'SparkLife: 6 to 30 ticks, source rustnarok 5f860af, a verificar'
+  - 'SparkSpeed: 0.6 to 1.5, source rustnarok 5f860af, a verificar'
+  - 'SparkScale: 0.2 to 0.5, source rustnarok 5f860af, a verificar'
+  - 'SrcBlend/DstBlend: 5 / 2, source rustnarok 5f860af, a verificar'
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3320686894284013647
+      type: {class: FallPerHitParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
+      data:
+        FirstTexture: 0
+        TextureCount: 6
+        FirstTick: 12
+        EveryTicks: 10
+        MaxObjects: 50
+        SpeedRo: 2.75
+        LifeTicks: 70
+        LandedAge: 45
+        FadeFrom: 50
+        HalfLength: 14
+        HalfWidth: 3.5
+        StartBoxMin: {x: 25, y: 60, z: 15}
+        StartBoxMax: {x: 34, y: 60, z: 24}
+        AimSpread: 2
+        LengthTicks: 160
+        RingTexture: 6
+        RingLife: 30
+        RingStep: 1.2
+        RingWidth: 10
+        RingSides: 24
+        RingLift: 0.2
+        SparkSprite: particle4
+        SparkEvery: 4
+        SparkLife:
+          Min: 6
+          Max: 30
+        SparkSpeed:
+          Min: 0.6
+          Max: 1.5
+        SparkScale:
+          Min: 0.2
+          Max: 0.5

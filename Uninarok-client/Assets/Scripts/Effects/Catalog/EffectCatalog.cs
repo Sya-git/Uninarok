@@ -126,6 +126,41 @@ namespace Uninarok.Effects
             return true;
         }
 
+        /// <summary>True quando o efeito tem um objeto por golpe (SPEC-0012 FR-13, D47): lido do índice, sem carregar o
+        /// asset. False para caminho desconhecido ou índice sem o array.</summary>
+        public bool UsesHits(string path)
+        {
+            if (!TryResolve(path, out var entry)) return false;
+            var flags = index.UsesHits;
+            return flags != null && entry.Index < flags.Length && flags[entry.Index];
+        }
+
+        /// <summary>
+        /// Acrescenta a <paramref name="into"/> todas as entradas sob a pasta, na ordem ordinal das keys (a do índice), e
+        /// devolve quantas acrescentou. A pasta aceita as mesmas formas de <see cref="TryResolve"/>, com ou sem a barra
+        /// final; o primeiro prefixo que tiver entradas vence. Só para o preview e o <c>/effect</c> de pasta (plano 4.4).
+        /// </summary>
+        public int CollectFolder(string folderPrefix, List<EffectRef> into)
+        {
+            if (into == null) throw new ArgumentNullException(nameof(into));
+            if (!EffectPath.TryNormalize(folderPrefix, out string folder)) return 0;
+            if (folder[folder.Length - 1] != '/') folder += "/";
+
+            int added = 0;
+            string[] prefixes = EffectPath.Prefixes;
+            for (int p = 0; p < prefixes.Length && added == 0; p++)
+            {
+                string candidate = prefixes[p] + folder;
+                for (int i = 0; i < states.Length; i++)
+                {
+                    if (index.Keys[i] == null || !index.Keys[i].StartsWith(candidate, StringComparison.Ordinal)) continue;
+                    into.Add(new EffectRef(i));
+                    added++;
+                }
+            }
+            return added;
+        }
+
         public EffectAssetState GetState(EffectRef entry)
         {
             return InRange(entry) ? states[entry.Index] : EffectAssetState.Failed;
@@ -196,8 +231,9 @@ namespace Uninarok.Effects
             indexHandle = default;
         }
 
-        /// <summary>The canonical key of an entry (the runtime's warning key); null when out of range.</summary>
-        internal string KeyOf(EffectRef entry) => InRange(entry) && index.Keys != null && entry.Index < index.Keys.Length ? index.Keys[entry.Index] : null;
+        /// <summary>O caminho canônico de uma entrada listada; null fora do índice. É a key de aviso do runtime e o que o
+        /// <c>/effect</c> de pasta toca (D56).</summary>
+        public string KeyOf(EffectRef entry) => InRange(entry) && index.Keys != null && entry.Index < index.Keys.Length ? index.Keys[entry.Index] : null;
 
         bool InRange(EffectRef entry) => entry.Index >= 0 && entry.Index < states.Length;
 

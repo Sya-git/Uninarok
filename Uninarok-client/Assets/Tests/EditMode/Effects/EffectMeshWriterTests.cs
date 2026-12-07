@@ -64,16 +64,20 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
-        public void Vertex_Is24BytesInAttributeOrder()
+        public void Vertex_Is36BytesInAttributeOrder()
         {
-            Assert.AreEqual(24, UnsafeUtility.SizeOf<EffectVertex>());
+            Assert.AreEqual(36, UnsafeUtility.SizeOf<EffectVertex>());
             Assert.AreEqual(0, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Position)));
             Assert.AreEqual(12, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Color)));
             Assert.AreEqual(16, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Uv)));
+            Assert.AreEqual(24, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Pivot)));
 
             writer.BeginLayout(); writer.AddQuads(); Assert.IsTrue(writer.EndLayout(bounds));
             var m = writer.Mesh;
-            Assert.AreEqual(24, m.GetVertexBufferStride(0));
+            Assert.AreEqual(36, m.GetVertexBufferStride(0));
+            Assert.AreEqual(24, m.GetVertexAttributeOffset(VertexAttribute.TexCoord1));
+            Assert.AreEqual(VertexAttributeFormat.Float32, m.GetVertexAttributeFormat(VertexAttribute.TexCoord1));
+            Assert.AreEqual(3, m.GetVertexAttributeDimension(VertexAttribute.TexCoord1));
             Assert.AreEqual(0, m.GetVertexAttributeOffset(VertexAttribute.Position));
             Assert.AreEqual(12, m.GetVertexAttributeOffset(VertexAttribute.Color));
             Assert.AreEqual(16, m.GetVertexAttributeOffset(VertexAttribute.TexCoord0));
@@ -110,6 +114,34 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(new Vector3(21, 1, 0), vb[9].Position, "layer 2, corner 1 (top-right)");
             Assert.AreEqual(new Color32(255, 128, 64, 200), vb[9].Color);
             Assert.AreEqual(new Vector2(1, 1), vb[9].Uv);
+            foreach (var v in vb) Assert.AreEqual(Vector3.zero, v.Pivot, "sem pivô: 0 (STR)");
+        }
+
+        [Test]
+        public void WriteQuadWithPivot_StoresPivotOnTheFourCornersOnly_FR12()
+        {
+            writer.BeginLayout(); int s = writer.AddQuads(2); writer.EndLayout(bounds);
+            var pivot = new Vector3(2, 3, 4);
+            var color = new Color32(1, 2, 3, 4);
+            for (int q = 0; q < 2; q++)
+                writer.WriteQuad(s, q,
+                    new Vector3(-1, 1, 0), new Vector3(1, 1, 0), new Vector3(1, -1, 0), new Vector3(-1, -1, 0),
+                    new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0), color, pivot);
+            writer.Upload();
+            var vb = ReadBack();
+            for (int i = 0; i < 8; i++) Assert.AreEqual(pivot, vb[i].Pivot, "vértice " + i);
+            Assert.AreEqual(new Vector3(1, 1, 0), vb[5].Position, "o pivô não desloca a posição");
+            Assert.AreEqual(new Vector2(1, 1), vb[5].Uv);
+            Assert.AreEqual(color, vb[5].Color);
+
+            // A sobrecarga antiga sobre o mesmo quad volta o pivô a 0.
+            writer.WriteQuad(s, 1,
+                new Vector3(-1, 1, 0), new Vector3(1, 1, 0), new Vector3(1, -1, 0), new Vector3(-1, -1, 0),
+                new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0), color);
+            writer.Upload();
+            vb = ReadBack();
+            Assert.AreEqual(pivot, vb[0].Pivot);
+            for (int i = 4; i < 8; i++) Assert.AreEqual(Vector3.zero, vb[i].Pivot, "vértice " + i);
         }
 
         [Test]
@@ -137,6 +169,8 @@ namespace Uninarok.Effects.Tests
                 Assert.AreEqual(0.55f, t.Position.y, 1e-6f, "top ring at Height");
                 Assert.AreEqual(1f, new Vector2(b.Position.x, b.Position.z).magnitude, 1e-5f, "bottom radius");
                 Assert.AreEqual(1.5f, new Vector2(t.Position.x, t.Position.z).magnitude, 1e-5f, "top radius");
+                Assert.AreEqual(Vector3.zero, b.Pivot, "cylinder sem pivô");
+                Assert.AreEqual(Vector3.zero, t.Pivot, "cylinder sem pivô");
             }
             Assert.AreEqual(vb[0].Position.x, vb[40].Position.x, 1e-5f, "seam closes");
             Assert.AreEqual(vb[0].Position.z, vb[40].Position.z, 1e-5f, "seam closes");
@@ -273,6 +307,109 @@ namespace Uninarok.Effects.Tests
 
             writer.Upload();     // an empty mesh uploads nothing and does not throw
             Assert.Throws<ArgumentOutOfRangeException>(() => writer.HideQuad(0, 0));
+        }
+
+        EffectAsset BatchAsset()
+        {
+            var asset = ScriptableObject.CreateInstance<EffectAsset>();
+            asset.Textures = new[] { texA, texB };
+            return asset;
+        }
+
+        [Test]
+        public void Batches_SumOverVertexLimit_FailsEndLayout_FR12()
+        {
+            var asset = BatchAsset();
+            int third = EffectMeshWriter.MaxVertices / 4 / 3 + 1;      // cada lote cabe sozinho; a soma não
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            Assert.AreEqual(0, layout.Batch(0, 5, 6, EffectFacing.Camera, third));
+            Assert.AreEqual(1, layout.Batch(1, 5, 2, EffectFacing.Camera, third));
+            Assert.AreEqual(-1, layout.Batch(0, 5, 2, EffectFacing.Ground, third));
+            Assert.IsFalse(writer.EndLayout(bounds));
+            Assert.AreEqual(0, writer.Mesh.vertexCount);
+            Assert.AreEqual(0, writer.SubMeshCount);
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+
+        [Test]
+        public void Batch_IsOneSubMeshWithItsMaterial_FR13()
+        {
+            var asset = BatchAsset();
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            int a = layout.Batch(0, 5, 6, EffectFacing.Camera, 3);
+            int b = layout.Batch(1, 5, 2, EffectFacing.Ground, 2, overlay: true, zIndex: 7);
+            Assert.IsTrue(writer.EndLayout(bounds));
+            writer.Upload();
+
+            Assert.AreEqual(2, writer.Mesh.subMeshCount);
+            Assert.AreEqual(12, writer.Mesh.GetSubMesh(a).vertexCount);
+            Assert.AreEqual(8, writer.Mesh.GetSubMesh(b).vertexCount);
+            var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreSame(materials.Get(texA, 5, 6, EffectFacing.Camera, false), shared[a]);
+            Assert.AreSame(materials.Get(texB, 5, 2, EffectFacing.Ground, false, 0f, out _, true, 7), shared[b]);
+            UnityEngine.Object.DestroyImmediate(asset);
+        }
+
+        [Test]
+        public void DrawSpan_ConvertsToObjectSpaceAndHidesUnwrittenQuads_FR13()
+        {
+            var asset = BatchAsset();
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset);
+            int camera = layout.Batch(0, 5, 6, EffectFacing.Camera, 2);
+            int ground = layout.Batch(1, 5, 2, EffectFacing.Ground, 1);
+            Assert.IsTrue(writer.EndLayout(bounds));
+            go.transform.position = new Vector3(10, 0, 20);
+            var toObject = go.transform.worldToLocalMatrix;
+            var world = new EffectWorldQuad
+            {
+                P0 = new Vector3(10, 1, 20), P1 = new Vector3(11, 1, 20), P2 = new Vector3(11, 1, 21), P3 = new Vector3(10, 1, 21),
+                Color = Color.white,
+            };
+
+            var draw = new EffectDrawSpan(writer, toObject);
+            draw.Billboard(camera, new Vector3(11, 2, 23), new Vector2(2, 4), 0f, Color.white);
+            draw.Billboard(camera, new Vector3(10, 0, 20), new Vector2(2, 4), 90f, Color.white, ray: true);
+            draw.Billboard(camera, Vector3.zero, Vector2.one, 0f, Color.white);          // acima da capacidade: ignorado
+            draw.WorldQuad(ground, world);
+            draw.End();
+            writer.Upload();
+
+            var vb = ReadBack();
+            for (int i = 0; i < 4; i++) Assert.AreEqual(new Vector3(1, 2, 3), vb[i].Pivot);
+            Assert.AreEqual(new Vector3(-1, 2, 0), vb[0].Position, "centrado no pivô");
+            Assert.AreEqual(new Vector3(1, -2, 0), vb[2].Position);
+            // ray de 2 x 4 girado 90°: parte do pivô (y local vira -x)
+            Assert.AreEqual(-4f, vb[4].Position.x, 1e-5f);
+            Assert.AreEqual(-1f, vb[4].Position.y, 1e-5f);
+            Assert.AreEqual(0f, vb[6].Position.x, 1e-5f);
+            Assert.AreEqual(1f, vb[6].Position.y, 1e-5f);
+            Assert.AreEqual(new Vector3(0, 1, 0), vb[8].Position, "mundo convertido ao espaço do objeto");
+            Assert.AreEqual(new Vector3(1, 1, 1), vb[10].Position);
+            Assert.AreEqual(Vector3.zero, vb[8].Pivot);
+
+            // Frame seguinte com menos quads: o que não foi escrito fica com área zero.
+            draw = new EffectDrawSpan(writer, toObject);
+            draw.Billboard(camera, new Vector3(11, 2, 23), new Vector2(2, 4), 0f, Color.white);
+            draw.End();
+            writer.Upload();
+            vb = ReadBack();
+            Assert.AreNotEqual(vb[0].Position, vb[2].Position);
+            for (int i = 4; i < 12; i++) Assert.AreEqual(default(EffectVertex), vb[i], "vértice " + i);
+
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int f = 0; f < 100; f++)
+            {
+                var d = new EffectDrawSpan(writer, toObject);
+                d.Billboard(camera, Vector3.one, Vector2.one, f, Color.white);
+                d.WorldQuad(ground, world);
+                d.End();
+                writer.Upload();
+            }
+            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before, "B em 100 frames (FR-9)");
+            UnityEngine.Object.DestroyImmediate(asset);
         }
 
         [Test]

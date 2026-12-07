@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using UnityEngine;
 using Uninarok.RoImport.Core.Effects;
 
@@ -83,6 +84,14 @@ namespace Uninarok.Effects.Editor
         public List<TextureInfo> Textures = new List<TextureInfo>();
         public List<string> Warnings = new List<string>();
         public List<string> Doubtful = new List<string>();
+        /// <summary>Procedural: a família (<see cref="AuthoredData.Procedure"/>); null nos demais tipos.</summary>
+        public string Family;
+        /// <summary>"nome=valor": em Part, Ring e Spr como na linha do arquivo (FR-12); em procedural, os parâmetros da família.</summary>
+        public List<string> Parameters = new List<string>();
+        /// <summary>Part, Ring, Spr: o que o player não desenha (FR-12).</summary>
+        public List<string> Unhandled = new List<string>();
+        /// <summary>Atraso e duração do tremor; só vale quando <see cref="Kind"/> é Shake.</summary>
+        public EffectShakeData Shake;
 
         /// <summary>Name of a Direct3D blend code with the code, e.g. <c>SrcAlpha(5)</c>; <c>?(n)</c> outside 1..11.</summary>
         public static string BlendName(byte code)
@@ -141,6 +150,14 @@ namespace Uninarok.Effects.Editor
             AddLayers(m, asset);
             bool authoredKind = asset.Kind == EffectKind.Quad || asset.Kind == EffectKind.Cylinder || asset.Kind == EffectKind.Procedural;
             if (authoredKind && asset.Authored != null) AddAuthored(m, asset.Authored);
+            // Row só é lido pelo tipo: o Unity desserializa uma instância vazia também nos outros assets
+            bool rowKind = asset.Kind == EffectKind.Part || asset.Kind == EffectKind.Ring || asset.Kind == EffectKind.Spr;
+            if (rowKind && asset.Row != null)
+            {
+                if (asset.Row.Parameters != null) m.Parameters.AddRange(asset.Row.Parameters);
+                if (asset.Row.Unhandled != null) m.Unhandled.AddRange(asset.Row.Unhandled);
+            }
+            if (asset.Kind == EffectKind.Shake) m.Shake = asset.Shake;
             AddTextures(m, asset, input);
             AddLines(m.Warnings, "check: ", input.CheckLines);
             AddLines(m.Warnings, "ledger: ", input.LedgerLines);
@@ -198,6 +215,8 @@ namespace Uninarok.Effects.Editor
                     break;
                 case EffectKind.Procedural:
                     V("Procedure", d.Procedure ?? "");
+                    m.Family = d.Procedure ?? "";
+                    if (d.Params != null) AddFields(m.Parameters, "", d.Params);
                     break;
             }
 
@@ -205,6 +224,50 @@ namespace Uninarok.Effects.Editor
             AddCurve(m, "Rotation", d.Rotation);
             if (m.Kind == EffectKind.Quad) { AddCurve(m, "SizeScale", d.SizeScale); AddCurve(m, "Motion", d.Motion); }
             if (m.Kind == EffectKind.Cylinder) { AddCurve(m, "RadiusScale", d.RadiusScale); AddCurve(m, "HeightScale", d.HeightScale); }
+        }
+
+        // Campos públicos de um objeto de parâmetros, por reflexão: uma família nova aparece sem mudar o inspetor.
+        static void AddFields(List<string> to, string prefix, object owner)
+        {
+            foreach (var field in owner.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+                AddValue(to, prefix + field.Name, field.GetValue(owner));
+        }
+
+        static void AddValue(List<string> to, string name, object value)
+        {
+            if (value is Array array)
+            {
+                // vetor de valores simples numa linha; de estruturas, um bloco por elemento
+                if (array.Length > 0 && IsComposite(array.GetType().GetElementType()))
+                {
+                    for (int i = 0; i < array.Length; i++) AddFields(to, name + "[" + i + "].", array.GetValue(i));
+                    return;
+                }
+                var items = new string[array.Length];
+                for (int i = 0; i < items.Length; i++) items[i] = Text(array.GetValue(i));
+                to.Add(name + "=[" + string.Join(", ", items) + "]");
+            }
+            else if (value != null && IsComposite(value.GetType())) AddFields(to, name + ".", value);
+            else to.Add(name + "=" + Text(value));
+        }
+
+        static bool IsComposite(Type t) =>
+            !t.IsPrimitive && !t.IsEnum && !t.IsArray && t != typeof(string)
+            && t != typeof(Color) && t != typeof(Vector3) && t != typeof(EffectRange);
+
+        static string Text(object value)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            string F(float f) => f.ToString("0.###", inv);
+            switch (value)
+            {
+                case null: return "";
+                case float f: return F(f);
+                case Color c: return ColorUtility.ToHtmlStringRGBA(c);
+                case Vector3 v: return "(" + F(v.x) + ", " + F(v.y) + ", " + F(v.z) + ")";
+                case EffectRange r: return r.IsFixed ? F(r.Min) : F(r.Min) + ".." + F(r.Max);
+                default: return Convert.ToString(value, inv);
+            }
         }
 
         static void AddCurve(EffectInspectorModel m, string name, AnimationCurve curve)

@@ -24,6 +24,7 @@ namespace Uninarok.Effects
         int freeCount;
         int activeCount;
         int tickNumber;
+        long playSerial;
         float timeScale = 1f;
         bool disposed;
         readonly EffectMaterials materials;
@@ -109,66 +110,60 @@ namespace Uninarok.Effects
         // ---- play ----
 
         /// <summary>Plays at a world point. <c>default</c> when the pool is full (one warning).</summary>
-        public EffectHandle Play(EffectRef effect, Vector3 point, bool loop = false)
-        {
-            var inst = Acquire(effect, loop, EffectPlace.Point, point, null);
-            return inst != null ? inst.Handle : default;
-        }
+        public EffectHandle Play(EffectRef effect, Vector3 point, bool loop = false) =>
+            Play(effect, new EffectContext(EffectEnd.At(point)), loop);
 
         /// <summary>Follows the unit's position (not its rotation). A unit destroyed later leaves the instance at its last
         /// position, ending normally (plan 5). A null unit plays nothing and returns <c>default</c>.</summary>
-        public EffectHandle PlayOn(EffectRef effect, Transform unit, bool loop = false)
-        {
-            if (unit == null) return default;
-            var inst = Acquire(effect, loop, EffectPlace.Unit, unit.position, unit);
-            return inst != null ? inst.Handle : default;
-        }
+        public EffectHandle PlayOn(EffectRef effect, Transform unit, bool loop = false) =>
+            unit != null ? Play(effect, new EffectContext(EffectEnd.Of(unit)), loop) : default;
 
         /// <summary>Plays at <see cref="MapData.CellCenter"/> of (x, y). A null map plays nothing and returns <c>default</c>.</summary>
-        public EffectHandle PlayAtCell(EffectRef effect, MapData map, int x, int y, bool loop = false)
+        public EffectHandle PlayAtCell(EffectRef effect, MapData map, int x, int y, bool loop = false) =>
+            map != null ? Play(effect, new EffectContext(EffectEnd.Cell(map, x, y)), loop) : default;
+
+        /// <summary>De onde saem as posições das pontas <see cref="EffectEndKind.Entity"/>; null: elas contam como perdidas
+        /// desde o início (SPEC-0012 FR-13, plano 4.12).</summary>
+        public IEffectEntities Entities { get; set; }
+
+        /// <summary>Eixos e giro da câmera que desenha este runtime (SPEC-0012 FR-13, plano 4.12), definidos a cada frame pelo
+        /// driver ou pelo preview. Sem câmera: os eixos do mundo e giro 0.</summary>
+        public EffectView View { get; set; } =
+            new EffectView { Right = Vector3.right, Up = Vector3.up, Forward = Vector3.forward };
+
+        /// <summary>Toca com âncora, outra ponta, golpes e semente (SPEC-0012 FR-13, plano 4.12). Sem nenhuma ponta com
+        /// posição a instância não desenha e termina no tick seguinte (um aviso por key).</summary>
+        public EffectHandle Play(EffectRef effect, in EffectContext context, bool loop = false)
         {
-            if (map == null) return default;
-            var inst = Acquire(effect, loop, EffectPlace.Cell, map.CellCenter(x, y), null);
-            if (inst == null) return default;
-            inst.CellX = x;
-            inst.CellY = y;
-            return inst.Handle;
+            var inst = Acquire(effect, context, loop);
+            return inst != null ? inst.Handle : default;
         }
 
         // ---- play by path (EffectSystem, T5.9): an unknown path plays the placeholder ----
 
         /// <summary>Resolves <paramref name="path"/> through the catalog and plays it at a world point; an unknown path plays the
         /// placeholder (one <see cref="Warned"/> per key; the catalog logs it once).</summary>
-        internal EffectHandle PlayPath(string path, Vector3 point, bool loop = false)
+        internal EffectHandle PlayPath(string path, Vector3 point, bool loop = false) =>
+            PlayPath(path, new EffectContext(EffectEnd.At(point)), loop);
+
+        /// <summary>Como <see cref="PlayPath(string, Vector3, bool)"/>, com um contexto de reprodução.</summary>
+        internal EffectHandle PlayPath(string path, in EffectContext context, bool loop = false)
         {
-            if (catalog.TryResolve(path, out var entry)) return Play(entry, point, loop);
-            var inst = Acquire(default, loop, EffectPlace.Point, point, null, path);
+            if (catalog.TryResolve(path, out var entry)) return Play(entry, context, loop);
+            var inst = Acquire(default, context, loop, path);
             return inst != null ? inst.Handle : default;
         }
 
-        /// <summary>As <see cref="PlayPath"/>, following the unit's position (a null unit plays nothing).</summary>
-        internal EffectHandle PlayOnPath(string path, Transform unit, bool loop = false)
-        {
-            if (unit == null) return default;
-            if (catalog.TryResolve(path, out var entry)) return PlayOn(entry, unit, loop);
-            var inst = Acquire(default, loop, EffectPlace.Unit, unit.position, unit, path);
-            return inst != null ? inst.Handle : default;
-        }
+        /// <summary>As <see cref="PlayPath(string, Vector3, bool)"/>, following the unit's position (a null unit plays nothing).</summary>
+        internal EffectHandle PlayOnPath(string path, Transform unit, bool loop = false) =>
+            unit != null ? PlayPath(path, new EffectContext(EffectEnd.Of(unit)), loop) : default;
 
-        /// <summary>As <see cref="PlayPath"/>, at the centre of a map cell (a null map plays nothing).</summary>
-        internal EffectHandle PlayAtCellPath(string path, MapData map, int x, int y, bool loop = false)
-        {
-            if (map == null) return default;
-            if (catalog.TryResolve(path, out var entry)) return PlayAtCell(entry, map, x, y, loop);
-            var inst = Acquire(default, loop, EffectPlace.Cell, map.CellCenter(x, y), null, path);
-            if (inst == null) return default;
-            inst.CellX = x;
-            inst.CellY = y;
-            return inst.Handle;
-        }
+        /// <summary>As <see cref="PlayPath(string, Vector3, bool)"/>, at the centre of a map cell (a null map plays nothing).</summary>
+        internal EffectHandle PlayAtCellPath(string path, MapData map, int x, int y, bool loop = false) =>
+            map != null ? PlayPath(path, new EffectContext(EffectEnd.Cell(map, x, y)), loop) : default;
 
         /// <param name="unknownPath">Non-null: the path the catalog could not resolve; the instance plays the placeholder at once.</param>
-        EffectInstance Acquire(EffectRef effect, bool loop, EffectPlace place, Vector3 position, Transform unit, string unknownPath = null)
+        EffectInstance Acquire(EffectRef effect, in EffectContext context, bool loop, string unknownPath = null)
         {
             ThrowIfDisposed();
             if (freeCount == 0)
@@ -191,14 +186,22 @@ namespace Uninarok.Effects
             inst.Length = 0f;
             inst.FrameRate = 0f;
             inst.Part = null;
-            inst.Place = place;
-            inst.Position = position;
-            inst.Unit = unit;
-            inst.CellX = inst.CellY = 0;
             inst.UnknownKey = null;
             inst.BornTick = tickNumber;
-            inst.Seed = Seed(inst.Slot, inst.Generation, effect.Index);
+            inst.Serial = ++playSerial;
+            inst.Seed = context.HasSeed ? context.Seed : Seed(inst.Slot, inst.Generation, effect.Index);
             inst.State = EffectInstanceState.Waiting;
+
+            // Normaliza de novo: um contexto `default` não passou pelo construtor (FR-13).
+            inst.AnchorEnd = context.Anchor;
+            inst.OtherEnd = context.Other.IsSet ? context.Other : context.Anchor;
+            inst.Hits = context.Hits > 1 ? context.Hits : 1;
+            inst.AnchorNow = inst.OtherNow = inst.AnchorBirth = inst.OtherBirth = Vector3.zero;
+            inst.AnchorLost = inst.OtherLost = false;
+            inst.AnchorKnown = inst.OtherKnown = false;
+            inst.Place = PlaceOf(inst.AnchorEnd.Kind);
+            ResolveEnds(inst);
+            inst.Position = inst.AnchorNow;
 
             if (inst.Object == null)
             {
@@ -206,13 +209,18 @@ namespace Uninarok.Effects
                 inst.Object.transform.SetParent(root, false);
             }
             var t = inst.Object.transform;
-            t.SetPositionAndRotation(position, Quaternion.identity);
+            t.SetPositionAndRotation(inst.Position, Quaternion.identity);
             inst.Object.SetActive(true);
 
             if (unknownPath != null)
+                inst.UnknownKey = string.IsNullOrEmpty(unknownPath) ? "<empty>" : EffectPath.TryNormalize(unknownPath, out string normalized) ? normalized : unknownPath;
+
+            // Sem posição nenhuma: não vincula (nada é desenhado) e o próximo tick encerra.
+            if (!inst.AnchorKnown && !inst.OtherKnown) return inst;
+
+            if (unknownPath != null)
             {
-                string key = string.IsNullOrEmpty(unknownPath) ? "<empty>" : EffectPath.TryNormalize(unknownPath, out string normalized) ? normalized : unknownPath;
-                inst.UnknownKey = key;
+                string key = inst.UnknownKey;
                 if (!HasWarned(key)) Warn(key, $"[Effects] Effect '{unknownPath}' is not in the catalog; the placeholder is shown.", log: false);   // the catalog logged it
                 UsePlaceholder(inst);
                 return inst;
@@ -221,6 +229,67 @@ namespace Uninarok.Effects
             catalog.RequestAsset(effect);                     // no callback: polled (D29); sync sources complete here
             TryBind(inst);
             return inst;
+        }
+
+        // ---- pontas (SPEC-0012 FR-13, plano 4.12) ----
+
+        static EffectPlace PlaceOf(EffectEndKind kind)
+        {
+            switch (kind)
+            {
+                case EffectEndKind.Entity:
+                case EffectEndKind.Transform: return EffectPlace.Unit;
+                case EffectEndKind.Cell: return EffectPlace.Cell;
+                default: return EffectPlace.Point;
+            }
+        }
+
+        /// <summary>Atualiza <c>AnchorNow</c> e <c>OtherNow</c>; uma ponta que nunca teve posição usa a da outra. Sem alocação.</summary>
+        void ResolveEnds(EffectInstance inst)
+        {
+            Resolve(inst.AnchorEnd, ref inst.AnchorNow, ref inst.AnchorLost, ref inst.AnchorKnown);
+            Resolve(inst.OtherEnd, ref inst.OtherNow, ref inst.OtherLost, ref inst.OtherKnown);
+            if (!inst.AnchorKnown) inst.AnchorNow = inst.OtherNow;
+            else if (!inst.OtherKnown) inst.OtherNow = inst.AnchorNow;
+        }
+
+        /// <summary>Uma ponta perdida mantém a última posição e não volta a ser seguida.</summary>
+        void Resolve(in EffectEnd end, ref Vector3 now, ref bool lost, ref bool known)
+        {
+            if (lost) return;
+            switch (end.Kind)
+            {
+                case EffectEndKind.Entity:
+                    var entities = Entities;
+                    if (entities != null && entities.TryGetPosition(end.EntityId, out var feet)) { now = feet; known = true; }
+                    else lost = true;
+                    break;
+                case EffectEndKind.Transform:
+                    if (end.Transform != null) { now = end.Transform.position; known = true; }
+                    else lost = true;
+                    break;
+                case EffectEndKind.Cell:
+                case EffectEndKind.Point:
+                    now = end.Point;
+                    known = true;
+                    break;
+                default:
+                    lost = true;
+                    break;
+            }
+        }
+
+        static void CaptureBirth(EffectInstance inst)
+        {
+            inst.AnchorBirth = inst.AnchorNow;
+            inst.OtherBirth = inst.OtherNow;
+        }
+
+        void EndWithoutPosition(EffectInstance inst)
+        {
+            string key = inst.UnknownKey ?? catalog.KeyOf(inst.Entry);
+            if (!HasWarned(key)) Warn(key, $"[Effects] Effect '{key}': no end has a position; nothing is drawn.");
+            Release(inst);
         }
 
         /// <summary>Binds when the asset is loaded or has failed (placeholder rule); stays waiting while loading.</summary>
@@ -240,6 +309,7 @@ namespace Uninarok.Effects
             }
 
             inst.Asset = asset;                               // null: failed, placeholder rule
+            CaptureBirth(inst);
             var part = CreatePart(inst);
             if (part == null)
             {
@@ -271,12 +341,30 @@ namespace Uninarok.Effects
                 : settings.AuthoredFrameRate;
             inst.State = EffectInstanceState.Playing;
             Normalize(inst);
+            if (asset.Kind == EffectKind.Spr && asset.Row.Restart) StopEarlierPlays(inst);
         }
+
+        /// <summary>`restart` de uma linha `spr` (SPEC-0012 FR-12): um novo pedido do mesmo asset na mesma âncora recomeça a
+        /// parte, encerrando as anteriores em vez de se somar a elas.</summary>
+        void StopEarlierPlays(EffectInstance newest)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var other = slots[i];
+                if (other.State != EffectInstanceState.Free && other.Serial < newest.Serial && other.UnknownKey == null
+                    && other.Entry.Index == newest.Entry.Index && SameEnd(other.AnchorEnd, newest.AnchorEnd))
+                    Release(other);
+            }
+        }
+
+        static bool SameEnd(in EffectEnd a, in EffectEnd b) =>
+            a.Kind == b.Kind && a.EntityId == b.EntityId && ReferenceEquals(a.Transform, b.Transform) && a.Point == b.Point;
 
         /// <summary>Switches the instance to the placeholder part: <c>PlaceholderSeconds</c> long, the authored frame rate for
         /// <see cref="FrameOf"/>; the asset (when there is one) stays on the instance.</summary>
         void UsePlaceholder(EffectInstance inst)
         {
+            CaptureBirth(inst);
             var part = inst.PlaceholderPart ?? (inst.PlaceholderPart = new PlaceholderPart(this));
             inst.Part = part;
             inst.Length = LengthOf(null, part.Bind(inst), settings);
@@ -298,10 +386,16 @@ namespace Uninarok.Effects
                 case EffectKind.Cylinder:
                 case EffectKind.Procedural:
                     return inst.AuthoredPart ?? (inst.AuthoredPart = new AuthoredPart(this));
+                case EffectKind.Part:
+                case EffectKind.Ring:
+                case EffectKind.Spr:
+                    return inst.RowPart ?? (inst.RowPart = new EffectRowPart(this));
                 case EffectKind.Sprite:
                     return inst.SpritePart ?? (inst.SpritePart = new SpritePart(this));
                 case EffectKind.Model:
                     return inst.ModelPart ?? (inst.ModelPart = new ModelPart());
+                case EffectKind.Shake:
+                    return inst.ShakePart ?? (inst.ShakePart = new ShakePart(this));
             }
             return null;
         }
@@ -378,6 +472,40 @@ namespace Uninarok.Effects
             return inst.Age * rate;
         }
 
+        /// <summary>Segundos de efeito, desde o início, em que o objeto do golpe <paramref name="hit"/> (base 0) chega
+        /// (SPEC-0012 FR-13, plano 4.12). False quando o efeito não tem objeto por golpe, não tem esse golpe, toca o
+        /// placeholder ou o asset ainda carrega.</summary>
+        public bool TryGetHitTime(EffectHandle h, int hit, out float seconds)
+        {
+            seconds = 0f;
+            if (!TryGet(h, out var inst) || !(inst.Part is AuthoredPart) || inst.Asset.Kind != EffectKind.Procedural) return false;
+            if ((uint)hit >= (uint)inst.Hits || !EffectProcedures.TryGet(inst.Asset.Authored.Procedure, out var procedure)) return false;
+            int tick = procedure.HitTick(inst.Asset, hit, inst.Seed);     // a mesma semente do desenho
+            if (tick < 0) return false;
+            seconds = tick * settings.ProcedureTickSeconds;
+            return true;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Alguma instância de tremor está dentro da janela atraso–duração, no relógio do efeito (o indicador do
+        /// preview, SPEC-0012 FR-14).</summary>
+        internal bool HasActiveShake
+        {
+            get
+            {
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var inst = slots[i];
+                    if (inst.State != EffectInstanceState.Playing || !(inst.Part is ShakePart)) continue;
+                    var shake = inst.Asset.Shake;
+                    float into = inst.Age - shake.DelayMs / 1000f;
+                    if (into >= 0f && into < shake.DurationMs / 1000f) return true;
+                }
+                return false;
+            }
+        }
+#endif
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Appends one <see cref="EffectDebugInfo"/> per active instance, in slot order (the F11 list; dev only). The caller clears the list.</summary>
         public void FillDebug(List<EffectDebugInfo> into)
@@ -396,15 +524,29 @@ namespace Uninarok.Effects
                     Key = inst.UnknownKey ?? (asset != null ? asset.Path : null) ?? catalog.KeyOf(inst.Entry) ?? "?",
                     Place = inst.Place,
                     Position = inst.Position,
-                    CellX = inst.CellX,
-                    CellY = inst.CellY,
-                    UnitName = inst.Place == EffectPlace.Unit ? (inst.Unit != null ? inst.Unit.name : "(gone)") : null,
+                    CellX = inst.AnchorEnd.CellX,
+                    CellY = inst.AnchorEnd.CellY,
+                    UnitName = UnitNameOf(inst.AnchorEnd, inst.AnchorLost),
+                    HasOther = !SameEnd(inst.AnchorEnd, inst.OtherEnd),
+                    OtherPlace = PlaceOf(inst.OtherEnd.Kind),
+                    OtherPosition = inst.OtherNow,
+                    OtherCellX = inst.OtherEnd.CellX,
+                    OtherCellY = inst.OtherEnd.CellY,
+                    OtherUnitName = UnitNameOf(inst.OtherEnd, inst.OtherLost),
+                    Hits = inst.Hits,
                     Parts = parts,
                     Age = inst.Age,
                     Loop = inst.Loop,
                     Waiting = inst.State == EffectInstanceState.Waiting,
                 });
             }
+        }
+
+        static string UnitNameOf(in EffectEnd end, bool lost)
+        {
+            if (end.Kind == EffectEndKind.Transform) return end.Transform != null ? end.Transform.name : "(gone)";
+            if (end.Kind == EffectEndKind.Entity) return lost ? "(gone)" : "#" + end.EntityId;
+            return null;
         }
 #endif
 
@@ -430,7 +572,7 @@ namespace Uninarok.Effects
             inst.HideMesh();                           // the slot's next play may be a kind that never writes the mesh (D40)
             if (inst.Object != null) inst.Object.SetActive(false);
             inst.Asset = null;
-            inst.Unit = null;
+            inst.AnchorEnd = inst.OtherEnd = default;     // solta as referências de Transform
             inst.Generation = inst.Generation == int.MaxValue ? 1 : inst.Generation + 1;
             free[freeCount++] = inst.Slot;
             activeCount--;
@@ -449,14 +591,15 @@ namespace Uninarok.Effects
                 var inst = slots[i];
                 if (inst.State == EffectInstanceState.Free || inst.BornTick == tickNumber) continue;
 
-                if (inst.Place == EffectPlace.Unit && inst.Unit != null)
+                if (!inst.AnchorKnown && !inst.OtherKnown) { EndWithoutPosition(inst); continue; }
+
+                // Pontas resolvidas uma vez por tick, antes das partes (FR-13); o objeto fica na âncora atual.
+                ResolveEnds(inst);
+                var anchor = inst.AnchorNow;
+                if (anchor != inst.Position)
                 {
-                    var p = inst.Unit.position;
-                    if (p != inst.Position)
-                    {
-                        inst.Position = p;
-                        if (inst.Object != null) inst.Object.transform.position = p;
-                    }
+                    inst.Position = anchor;
+                    if (inst.Object != null) inst.Object.transform.position = anchor;
                 }
 
                 if (inst.State == EffectInstanceState.Waiting)

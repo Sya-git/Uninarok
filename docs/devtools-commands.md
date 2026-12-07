@@ -45,7 +45,8 @@ Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apen
 |---|---|---|
 | `/effect <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
 | `/effect <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
-| `/effect <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. | planned (0012) |
+| `/effect <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. `<unidade>` é `self` ou o id de servidor de uma unidade à vista (senão: "unit <id> not in sight" e nada toca); `x,y` é uma célula; `<n>` vai de 1 a 999 (padrão 1). As opções vêm em qualquer ordem depois do caminho e da célula; com `on=`, a âncora é a unidade, mesmo que uma célula também seja dada. | implemented |
+| `/effect <pasta>/ [<x> <y>] [on=…] [other=…] [hits=<n>] [loop]` | Um caminho terminado em `/` toca todo asset do catálogo sob a pasta, com o mesmo contexto, e informa a contagem. | implemented |
 | `/effect stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
 
 ### 1.6 Som (SPEC-0013 e SPEC-0016)

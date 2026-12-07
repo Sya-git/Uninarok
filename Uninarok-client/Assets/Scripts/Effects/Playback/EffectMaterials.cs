@@ -6,7 +6,8 @@ using UnityEngine.Rendering;
 namespace Uninarok.Effects
 {
     /// <summary>
-    /// One material per (texture, src code, dst code, facing, wrap), shared by STR layers and authored parts; created on
+    /// One material per (texture, src code, dst code, facing, wrap, alpha floor, ZTest, render queue), shared by STR layers
+    /// and effect parts; created on
     /// first use and kept, so a repeated <see cref="Get(Texture2D, byte, byte, EffectFacing, bool)"/> allocates nothing
     /// (SPEC-0012 FR-3, FR-9; plan 4.5). Main thread only (creates UnityEngine.Material).
     /// </summary>
@@ -17,17 +18,24 @@ namespace Uninarok.Effects
             readonly EntityId texture;
             readonly byte src, dst, facing, wrap;
             readonly float floor;
+            readonly bool overlay;
+            readonly int queue;
 
-            public Key(EntityId texture, byte src, byte dst, EffectFacing facing, bool repeatWrap, float floor)
+            public Key(EntityId texture, byte src, byte dst, EffectFacing facing, bool repeatWrap, float floor, bool overlay, int queue)
             {
+                this.overlay = overlay; this.queue = queue;
                 this.texture = texture; this.src = src; this.dst = dst; this.facing = (byte)facing; wrap = repeatWrap ? (byte)1 : (byte)0;
                 this.floor = floor;
             }
 
-            public bool Equals(Key o) => texture == o.texture && src == o.src && dst == o.dst && facing == o.facing && wrap == o.wrap && floor == o.floor;
+            public bool Equals(Key o) => texture == o.texture && src == o.src && dst == o.dst && facing == o.facing && wrap == o.wrap && floor == o.floor
+                && overlay == o.overlay && queue == o.queue;
             public override bool Equals(object obj) => obj is Key k && Equals(k);
-            public override int GetHashCode() => HashCode.Combine(texture, src, dst, facing, wrap, floor);
+            public override int GetHashCode() => HashCode.Combine(texture, src, dst, facing, wrap, floor, overlay, queue);
         }
+
+        /// <summary>O tick dos procedurais nas configurações deste runtime (D53).</summary>
+        internal float ProcedureTickSeconds => settings.ProcedureTickSeconds;
 
         static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend");
@@ -35,6 +43,9 @@ namespace Uninarok.Effects
         static readonly int DepthBiasId = Shader.PropertyToID("_DepthBias");
         static readonly int CutoffId = Shader.PropertyToID("_Cutoff");
         static readonly int AlphaFloorId = Shader.PropertyToID("_AlphaFloor");
+        static readonly int ZTestId = Shader.PropertyToID("_ZTest");
+
+        const int MaxZIndex = 50;
 
         /// <summary>Texture alpha below which a texel is discarded when the pair's source factor is not SrcAlpha (plan D37).</summary>
         public const float KeyedCutoff = 0.5f;
@@ -67,11 +78,18 @@ namespace Uninarok.Effects
         /// <summary>
         /// A null texture uses <see cref="EffectSettings.PlaceholderTexture"/>. <paramref name="blendKnown"/> is false when
         /// either code is outside 1..11 (the material then uses SrcAlpha / OneMinusSrcAlpha); the caller logs one warning per asset.
+        /// <paramref name="overlay"/> (também <c>onTop</c>) desenha por cima da cena (ZTest Always). A fila é
+        /// 3000 + <paramref name="zIndex"/> limitado a −50..50; <paramref name="renderBeforeEntities"/> usa
+        /// <see cref="EffectSettings.BeforeEntitiesQueue"/> e ignora o zIndex (FR-12).
         /// </summary>
-        public Material Get(Texture2D texture, byte srcCode, byte dstCode, EffectFacing facing, bool repeatWrap, float alphaFloor, out bool blendKnown)
+        public Material Get(Texture2D texture, byte srcCode, byte dstCode, EffectFacing facing, bool repeatWrap, float alphaFloor, out bool blendKnown,
+            bool overlay = false, int zIndex = 0, bool renderBeforeEntities = false)
         {
             if (texture == null) texture = settings.PlaceholderTexture;
-            var key = new Key(texture != null ? texture.GetEntityId() : default, srcCode, dstCode, facing, repeatWrap, alphaFloor);
+            int queue = renderBeforeEntities
+                ? settings.BeforeEntitiesQueue
+                : (int)RenderQueue.Transparent + Mathf.Clamp(zIndex, -MaxZIndex, MaxZIndex);
+            var key = new Key(texture != null ? texture.GetEntityId() : default, srcCode, dstCode, facing, repeatWrap, alphaFloor, overlay, queue);
             if (materials.TryGetValue(key, out var material) && material != null)
             {
                 blendKnown = KnownPair(srcCode, dstCode);
@@ -83,11 +101,12 @@ namespace Uninarok.Effects
             {
                 name = "EffectMaterial",
                 hideFlags = HideFlags.HideAndDontSave,
-                renderQueue = (int)RenderQueue.Transparent,
+                renderQueue = queue,
             };
             material.SetTexture(BaseMapId, texture);
             material.SetFloat(SrcBlendId, (float)src);
             material.SetFloat(DstBlendId, (float)dst);
+            material.SetFloat(ZTestId, (float)(overlay ? CompareFunction.Always : CompareFunction.LessEqual));
             material.SetFloat(DepthBiasId, settings.DepthBias);
             // A source factor that ignores the texture's alpha (One, SrcColor, ...) would draw the RGB under a keyed texel: discard it (D37).
             material.SetFloat(CutoffId, src == BlendMode.SrcAlpha ? 0f : KeyedCutoff);

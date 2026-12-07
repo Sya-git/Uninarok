@@ -6,7 +6,8 @@
         "Uninarok.SpriteCatalog",
         "Uninarok.Map",
         "Unity.Addressables",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

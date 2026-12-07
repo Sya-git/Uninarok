@@ -32,21 +32,36 @@ namespace Uninarok.Effects.Editor
                 foreach (var c in m.Curves) DrawCurve(c, inv);
             }
 
+            if (m.Kind == EffectKind.Shake)
+            {
+                EditorGUILayout.LabelField("Shake", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Delay", m.Shake.DelayMs.ToString("0.###", inv) + " ms");
+                EditorGUILayout.LabelField("Duration", m.Shake.DurationMs.ToString("0.###", inv) + " ms");
+            }
+
+            if (m.Parameters.Count > 0)
+            {
+                string title = m.Family == null ? "Parameters" : "Parameters of family " + m.Family;
+                EditorGUILayout.LabelField(title + " (" + m.Parameters.Count + ")", EditorStyles.boldLabel);
+                foreach (string p in m.Parameters) EditorGUILayout.LabelField(p, EditorStyles.miniLabel);
+            }
+            DrawLines("Not handled", m.Unhandled, MessageType.Warning);
+
             if (m.Textures.Count > 0)
             {
                 EditorGUILayout.LabelField("Textures (" + m.Textures.Count + ")", EditorStyles.boldLabel);
                 foreach (var t in m.Textures) DrawTexture(t);
             }
 
-            DrawLines("Warnings", m.Warnings);
-            DrawLines("Doubtful", m.Doubtful);
+            DrawLines("Warnings", m.Warnings, MessageType.Warning);
+            DrawLines("Doubtful", m.Doubtful, MessageType.Info);
         }
 
-        static void DrawLines(string title, System.Collections.Generic.List<string> lines)
+        static void DrawLines(string title, System.Collections.Generic.List<string> lines, MessageType type)
         {
             if (lines.Count == 0) return;
             EditorGUILayout.LabelField(title + " (" + lines.Count + ")", EditorStyles.boldLabel);
-            foreach (string l in lines) EditorGUILayout.HelpBox(l, title == "Warnings" ? MessageType.Warning : MessageType.Info);
+            foreach (string l in lines) EditorGUILayout.HelpBox(l, type);
         }
 
         static void DrawTexture(EffectInspectorModel.TextureInfo t)

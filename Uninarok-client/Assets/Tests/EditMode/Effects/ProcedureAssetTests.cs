@@ -1,0 +1,406 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using NUnit.Framework;
+using Uninarok.Effects.Editor;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Uninarok.Effects.Tests
+{
+    /// <summary>
+    /// As entradas procedurais autoradas (SPEC-0012 FR-13, FR-10; plano 4.14): registro no índice, parâmetros da
+    /// família, texturas convertidas, linhas <c>Doubtful</c> e o desenho de cada asset real, com os sprites de efeito do
+    /// projeto (<c>sprite/이팩트</c>) resolvidos como na janela de preview.
+    /// </summary>
+    [Category("NeedsData")]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // tabelas imutáveis do teste: nada a limpar
+    public class ProcedureAssetTests
+    {
+        const string Root = "Assets/Data/Effects/Authored/";
+        const string TextureOutRoot = "Assets/Art/Imported/effect/";
+        const string SettingsPath = "Assets/Settings/Effects/EffectSettings.asset";
+        const string Source = "source rustnarok";
+        const uint Seed = 1234u;
+
+        const string FireBall = "texture/effect/_authored/fire_ball/fire_ball.proc";
+        const string FireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
+        const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
+        const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
+        const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
+
+        static readonly (string Key, string Procedure, Type Params)[] Entries =
+        {
+            (FireBall, "projectile", typeof(ProjectileParams)),
+            (FireBolt, "fall_per_hit", typeof(FallPerHitParams)),
+            (Heal312, "rising_bands", typeof(RisingBandsParams)),
+            (Heal320, "rising_bands", typeof(RisingBandsParams)),
+            (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
+        };
+
+        static EffectAsset Load(string key)
+        {
+            var a = AssetDatabase.LoadAssetAtPath<EffectAsset>(Root + key + ".asset");
+            Assert.IsNotNull(a, "authored asset missing for key " + key);
+            return a;
+        }
+
+        static EffectCatalogIndex Index()
+        {
+            var index = AssetDatabase.LoadAssetAtPath<EffectCatalogIndex>(EffectCatalog.IndexKey);
+            Assert.IsNotNull(index, EffectCatalog.IndexKey);
+            return index;
+        }
+
+        // ---- registro, parâmetros e texturas ----
+
+        [Test]
+        public void Entries_AreRegisteredInTheIndex_AndTheirProcedureExists_FR13()
+        {
+            var index = Index();
+            foreach (var e in Entries)
+            {
+                var a = Load(e.Key);
+                Assert.AreEqual(e.Key, a.Path);
+                Assert.AreEqual(EffectKind.Procedural, a.Kind, e.Key);
+                Assert.AreEqual(e.Procedure, a.Authored.Procedure, e.Key);
+                Assert.IsTrue(EffectProcedures.TryGet(a.Authored.Procedure, out _), e.Key + ": família não registrada");
+                int i = Array.IndexOf(index.Keys, e.Key);
+                Assert.GreaterOrEqual(i, 0, "o índice não lista " + e.Key);
+                Assert.AreEqual(AssetDatabase.AssetPathToGUID(Root + e.Key + ".asset"), index.Assets[i].Guid, e.Key);
+            }
+        }
+
+        [Test]
+        public void Entries_HaveTheParamsOfTheirFamily_FR13()
+        {
+            foreach (var e in Entries)
+                Assert.IsInstanceOf(e.Params, Load(e.Key).Authored.Params, e.Key);
+        }
+
+        [Test]
+        public void NamedTextures_ArePresentAndConverted_FR13()
+        {
+            var arrows = Enumerable.Range(1, 6).Select(i => "texture/effect/불화살" + i + ".tga");
+            AssertTextures(FireBall);
+            AssertTextures(SoulStrike);
+            AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
+            AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
+            AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+        }
+
+        static void AssertTextures(string key, params string[] names)
+        {
+            var a = Load(key);
+            CollectionAssert.AreEqual(names, a.TextureNames, key);
+            Assert.AreEqual(names.Length, a.Textures.Length, key + " parallel arrays");
+            for (int i = 0; i < names.Length; i++)
+            {
+                Assert.IsNotNull(a.Textures[i], key + " slot " + i);
+                Assert.AreEqual(TextureOutRoot + names[i] + ".png", AssetDatabase.GetAssetPath(a.Textures[i]), key);
+            }
+        }
+
+        // ---- Doubtful: cada valor de referência que o asset usa tem sua linha, com a fonte ----
+
+        [Test]
+        public void Doubtful_EveryLineNamesItsSource_FR13()
+        {
+            foreach (var e in Entries)
+            {
+                var a = Load(e.Key);
+                Assert.IsNotEmpty(a.Doubtful, e.Key);
+                foreach (var line in a.Doubtful) StringAssert.Contains(Source, line, e.Key);
+                AssertLine(a, "SrcBlend/DstBlend", a.Authored.SrcBlend + " / " + a.Authored.DstBlend);
+            }
+        }
+
+        [Test]
+        public void Doubtful_FireBallListsItsReferenceValues_FR13()
+        {
+            var a = Load(FireBall);
+            var p = (ProjectileParams)a.Authored.Params;
+            AssertLine(a, "SpriteName", p.SpriteName);
+            AssertLine(a, "Action", Text(p.Action));
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "Scale", Text(p.Scale));
+            for (int i = 0; i < p.Looks.Length; i++)
+            {
+                Color32 c = p.Looks[i];
+                AssertLine(a, "Looks[" + i + "]", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+            }
+            AssertLine(a, "NearCells", Text(p.NearCells));
+            AssertLine(a, "TurnToBearing", Text(p.TurnToBearing));
+        }
+
+        [Test]
+        public void Doubtful_FireBoltListsItsReferenceValues_FR13()
+        {
+            var a = Load(FireBolt);
+            var p = (FallPerHitParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("FirstTexture", p.FirstTexture), ("TextureCount", p.TextureCount), ("FirstTick", p.FirstTick),
+                ("EveryTicks", p.EveryTicks), ("MaxObjects", p.MaxObjects), ("SpeedRo", p.SpeedRo), ("LifeTicks", p.LifeTicks),
+                ("LandedAge", p.LandedAge), ("FadeFrom", p.FadeFrom), ("HalfLength", p.HalfLength), ("HalfWidth", p.HalfWidth),
+                ("StartBoxMin", p.StartBoxMin), ("StartBoxMax", p.StartBoxMax), ("AimSpread", p.AimSpread),
+                ("LengthTicks", p.LengthTicks), ("RingTexture", p.RingTexture), ("RingLife", p.RingLife), ("RingStep", p.RingStep),
+                ("RingWidth", p.RingWidth), ("RingSides", p.RingSides), ("RingLift", p.RingLift), ("SparkSprite", p.SparkSprite),
+                ("SparkEvery", p.SparkEvery), ("SparkLife", p.SparkLife), ("SparkSpeed", p.SparkSpeed), ("SparkScale", p.SparkScale),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+        }
+
+        [Test]
+        public void Doubtful_HealsListTheirReferenceValues_FR13()
+        {
+            foreach (var key in new[] { Heal312, Heal320 })
+            {
+                var a = Load(key);
+                var p = (RisingBandsParams)a.Authored.Params;
+                AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+                for (int i = 0; i < p.Bands.Length; i++)
+                {
+                    var band = p.Bands[i];
+                    string name = "Bands[" + i + "].";
+                    AssertLine(a, name + "Texture", Text(band.Texture));
+                    Assert.IsTrue(a.Doubtful.Any(l => l.StartsWith(name + "Color:") && l.Contains(Hex(band.Color))), key + " Color");
+                    AssertLine(a, name + "FadeAge", Text(band.FadeAge));
+                    AssertLine(a, name + "Segments", Text(band.Segments));
+                    AssertLine(a, name + "SegmentStepDegrees", Text(band.SegmentStepDegrees));
+                    AssertLine(a, name + "SharedHeightDraw", Text(band.SharedHeightDraw));
+                    for (int j = 0; j < band.Passes.Length; j++)
+                    {
+                        var pass = band.Passes[j];
+                        AssertLine(a, name + "Passes[" + j + "]",
+                            "Radius " + Text(pass.Radius) + ", RadiusRandom " + Text(pass.RadiusRandom) + ", Height " + Text(pass.Height)
+                            + ", HeightRandom " + Text(pass.HeightRandom) + ", HeightPerSegment " + Text(pass.HeightPerSegment)
+                            + ", WaveSpeed " + Text(pass.WaveSpeed));
+                        // inclinação e início são comuns às passadas: uma linha só
+                        string common = name + "Passes lean " + Text(pass.LeanDegrees) + " degrees, random start " + Text(pass.RandomStart);
+                        Assert.IsTrue(a.Doubtful.Any(l => l.StartsWith(common)), key + " lacks: " + common);
+                    }
+                }
+
+                var s = p.Sparkles;
+                AssertLine(a, "Sparkles.EveryTicks", Text(s.EveryTicks));
+                AssertLine(a, "Sparkles.LastTick", Text(s.LastTick));
+                AssertLine(a, "Sparkles.Count", Text(s.Count));
+                AssertLine(a, "Sparkles.Texture", Text(s.Texture));
+                AssertLine(a, "Sparkles.FlashTexture", Text(s.FlashTexture));
+                AssertLine(a, "Sparkles.Color", "(" + Hex(s.Color) + ")");
+                AssertLine(a, "Sparkles.Spread", Text(s.Spread));
+                AssertLine(a, "Sparkles.Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
+                AssertLine(a, "Sparkles.Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
+            }
+        }
+
+        [Test]
+        public void SoulStrike_UsesHitsInTheIndex_FR13()
+        {
+            var index = Index();
+            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, SoulStrike)]);
+        }
+
+        [Test]
+        public void Doubtful_SoulStrikeListsItsReferenceValues_FR13()
+        {
+            var a = Load(SoulStrike);
+            var p = (ArcPerHitParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("SpriteName", p.SpriteName), ("Action", p.Action), ("FirstTick", p.FirstTick), ("EveryTicks", p.EveryTicks),
+                ("MaxObjects", p.MaxObjects), ("FlightTicks", p.FlightTicks), ("RiseRo", p.RiseRo), ("BackRo", p.BackRo),
+                ("BowRo", p.BowRo), ("Scale", p.Scale), ("TrailCount", p.TrailCount),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            Color32 c = p.Color;
+            AssertLine(a, "Color", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+        }
+
+        static string Text(object value)
+        {
+            switch (value)
+            {
+                case bool b: return b ? "true" : "false";
+                case Vector3 v: return "(" + Text(v.x) + ", " + Text(v.y) + ", " + Text(v.z) + ")";
+                case EffectRange r: return Text(r.Min) + " to " + Text(r.Max);
+                default: return Convert.ToString(value, CultureInfo.InvariantCulture);
+            }
+        }
+
+        static string Hex(Color32 c) => "0x" + c.r.ToString("X2") + ", 0x" + c.g.ToString("X2") + ", 0x" + c.b.ToString("X2");
+
+        // a linha é "Campo: valor", e o valor não continua em outro dígito (2 não casa com 25 nem com 2.5)
+        static void AssertLine(EffectAsset a, string field, string value)
+        {
+            string start = field + ": " + value;
+            bool found = a.Doubtful.Any(l => l.StartsWith(start, StringComparison.Ordinal) && l.Length > start.Length
+                && !char.IsDigit(l[start.Length]) && l[start.Length] != '.');
+            Assert.IsTrue(found, a.Path + " Doubtful lacks: " + start);
+        }
+
+        // ---- desenho dos assets reais ----
+
+        EffectPreviewStage stage;
+        GameObject go;
+        EffectMeshWriter writer;
+        EffectSettings settings;
+        EffectMaterials materials;
+        EffectAsset asset;
+        IEffectProcedure procedure;
+        int hits;
+        float lengthSeconds;
+
+        [TearDown]
+        public void TearDown()
+        {
+            writer?.Dispose();
+            materials?.Dispose();
+            stage?.Dispose();
+            if (go != null) Object.DestroyImmediate(go);
+            writer = null;
+            materials = null;
+            stage = null;
+        }
+
+        static readonly Vector3 AnchorPoint = new Vector3(3f, 0f, 5f), OtherPoint = new Vector3(-3f, 0f, 1f);
+
+        /// <summary>Faz o <c>Layout</c> do asset real; os sprites vêm do catálogo importado, pelo resolver do preview.</summary>
+        void Bind(string key, int hitCount)
+        {
+            asset = Load(key);
+            hits = hitCount;
+            Assert.IsTrue(EffectProcedures.TryGet(asset.Authored.Procedure, out procedure), key);
+
+            stage = new EffectPreviewStage(EffectCatalog.Create(Index(), new AssetDatabaseEffectSource()));
+            go = new GameObject("ProcedureAssetTests") { hideFlags = HideFlags.HideAndDontSave };
+            writer = new EffectMeshWriter(go.AddComponent<MeshFilter>(), go.AddComponent<MeshRenderer>());
+            settings = AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            materials = new EffectMaterials(settings);
+
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset, stage.Runtime.SpriteAnimations);
+            Assert.IsTrue(procedure.Layout(asset, hitCount, ref layout, out lengthSeconds, out string problem), key + " " + problem);
+            Assert.IsFalse(layout.UnknownBlend, key + " blend");
+            Assert.IsTrue(writer.EndLayout(new Bounds(Vector3.zero, Vector3.one)), key);
+            Assert.Greater(lengthSeconds, 0f, key);
+        }
+
+        /// <summary>Escreve o tick e devolve a textura de cada quad visível (os ocultos têm área zero).</summary>
+        List<Texture> Draw(int tick)
+        {
+            var rotation = Quaternion.Euler(45f, 0f, 0f);
+            var view = new EffectView
+            {
+                Right = rotation * Vector3.right, Up = rotation * Vector3.up, Forward = rotation * Vector3.forward,
+            };
+            var frame = new EffectProcedureFrame(asset, asset.Authored.Params, (tick + 0.5f) * settings.ProcedureTickSeconds,
+                lengthSeconds, 0, hits, tick, Seed, AnchorPoint, AnchorPoint, OtherPoint, OtherPoint, false, false, view, settings);
+            var draw = new EffectDrawSpan(writer, Matrix4x4.identity);
+            procedure.Write(frame, ref draw);
+            draw.End();
+            writer.Upload();
+
+            var result = new List<Texture>();
+            var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
+            var vertices = writer.Vertices;
+            for (int s = 0; s < writer.SubMeshCount; s++)
+            {
+                var sub = writer.Mesh.GetSubMesh(s);
+                var texture = shared[s].GetTexture("_BaseMap");
+                for (int v = sub.firstVertex; v < sub.firstVertex + sub.vertexCount; v += 4)
+                {
+                    Vector3 p0 = vertices[v].Position;
+                    if (vertices[v].Color.a == 0
+                        || (p0 == vertices[v + 1].Position && p0 == vertices[v + 2].Position && p0 == vertices[v + 3].Position))
+                        continue;
+                    result.Add(texture);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// As páginas do sprite de efeito real. Uma animação importada vem de <c>sprite/이팩트</c>; um sprite parado (D54) é uma
+        /// animação em memória, e a folha importada (guardada por hash, sem a pasta de origem) leva o nome do sprite.
+        /// </summary>
+        Texture[] SpritePages(string name)
+        {
+            var sprites = stage.Runtime.SpriteAnimations;
+            Assert.IsTrue(sprites.TryGet(name, out var animation, out string problem), problem);
+            string path = AssetDatabase.GetAssetPath(animation);
+            if (path.Length > 0)
+                StringAssert.Contains("/이팩트/", path, name);
+            else
+                StringAssert.Contains("/" + name + "_", AssetDatabase.GetAssetPath(animation.Sprites[0]), name);
+            return sprites.QuadsOf(animation).Pages.Cast<Texture>().ToArray();
+        }
+
+        [Test]
+        public void FireBall_DrawsItsRealSprite_FR13()
+        {
+            Bind(FireBall, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName);
+            foreach (int launch in p.LaunchTicks)
+                foreach (int tick in new[] { launch, launch + p.FlightTicks / 2 })
+                {
+                    var drawn = Draw(tick);
+                    Assert.IsNotEmpty(drawn, "tick " + tick);
+                    Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite no tick " + tick);
+                }
+        }
+
+        [Test]
+        public void FireBolt_DrawsArrowsRingAndRealSparkSprite_FR13()
+        {
+            Bind(FireBolt, 5);
+            var p = (FallPerHitParams)asset.Authored.Params;
+            var sparkPages = SpritePages(p.SparkSprite);
+            var arrows = asset.Textures.Skip(p.FirstTexture).Take(p.TextureCount).Cast<Texture>().ToArray();
+
+            Assert.IsTrue(Draw(p.FirstTick).Any(arrows.Contains), "flecha no primeiro tick");
+            int land = procedure.HitTick(asset, 0, Seed);
+            Assert.Greater(land, p.FirstTick);
+            Assert.IsTrue(Draw(land + 1).Contains(asset.Textures[p.RingTexture]), "anel depois do pouso");
+            // o quadro do sprite varia com o tick: basta aparecer em alguns nascimentos
+            Assert.IsTrue(Enumerable.Range(1, 8).Any(k => Draw(k * p.SparkEvery).Any(sparkPages.Contains)), "faíscas");
+        }
+
+        [Test]
+        public void SoulStrike_DrawsItsRealSpriteForEveryHit_FR13()
+        {
+            Bind(SoulStrike, 5);
+            var p = (ArcPerHitParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName);
+            for (int hit = 0; hit < 5; hit++)
+            {
+                var drawn = Draw(procedure.HitTick(asset, hit, Seed) - p.FlightTicks / 2);
+                Assert.IsNotEmpty(drawn, "golpe " + hit);
+                Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite no golpe " + hit);
+            }
+        }
+
+        [TestCase(Heal312)]
+        [TestCase(Heal320)]
+        public void Heal_DrawsBandsSparklesAndFlash_FR13(string key)
+        {
+            Bind(key, 1);
+            var p = (RisingBandsParams)asset.Authored.Params;
+            foreach (int tick in new[] { 5, 20, 40 })
+            {
+                var drawn = Draw(tick);
+                foreach (var band in p.Bands) Assert.IsTrue(drawn.Contains(asset.Textures[band.Texture]), "faixa no tick " + tick);
+                Assert.IsTrue(drawn.Contains(asset.Textures[p.Sparkles.Texture]), "brilhos no tick " + tick);
+            }
+            if (p.Sparkles.FlashTexture >= 0)
+                Assert.IsTrue(Enumerable.Range(0, p.LengthTicks).Any(t => Draw(t).Contains(asset.Textures[p.Sparkles.FlashTexture])),
+                    "clarão");
+        }
+    }
+}

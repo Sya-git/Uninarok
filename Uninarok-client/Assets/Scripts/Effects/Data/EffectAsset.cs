@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Uninarok.Effects
 {
-    public enum EffectKind : byte { Str, Sprite, Quad, Cylinder, Model, Procedural }
+    public enum EffectKind : byte { Str, Sprite, Quad, Cylinder, Model, Procedural, Part = 6, Ring = 7, Spr = 8, Shake = 9 }
     public enum EffectFacing : byte { Camera, Ground }
 
     public sealed class EffectAsset : ScriptableObject
@@ -20,6 +20,8 @@ namespace Uninarok.Effects
         public string SpriteName; public int SpriteAction;       // Sprite kind: SPEC-0008 name, action
         public GameObject Model;                                 // Model kind: SPEC-0003 prefab
         public string[] Doubtful;                                // "field: reason (lead / unverified)", authored only
+        public EffectRowData Row;                                // Part, Ring, Spr: dados da linha (FR-12)
+        public EffectShakeData Shake;                            // Shake: atraso e duração do tremor (FR-14)
 
         [Serializable] public struct LayerData { public int FirstKey, KeyCount, FirstTexture, TextureCount; }
 

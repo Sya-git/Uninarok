@@ -70,6 +70,7 @@ namespace Uninarok.Effects.Tests
         // T8.5, FR-11: sprite effects show their real sprites in the preview (no sprite catalog warning, no placeholder)
         [TestCase("sprite/이팩트/05vallentine.act")]
         [TestCase("sprite/이팩트/fireball.act")]
+        [TestCase("sprite/이팩트/particle4.act")]     // sprite parado (T14.9b, plano D54)
         public void SpriteEffect_DrawsRealSprite_FR11(string key)
         {
             var index = AssetDatabase.LoadAssetAtPath<EffectCatalogIndex>(EffectCatalog.IndexKey);
@@ -244,6 +245,122 @@ namespace Uninarok.Effects.Tests
             int n = 0;
             foreach (var p in px) if (Mathf.Abs(p.r - bg.r) + Mathf.Abs(p.g - bg.g) + Mathf.Abs(p.b - bg.b) > 12) n++;
             Assert.That(n, Is.EqualTo(0), "nothing drawn after StopAll");
+        }
+
+        // ---- T16.6: entidades de preview e indicador de tremor, com assets montados no código ----
+
+        const string CodeKey = "texture/effect/_imported/1/0.part";
+
+        sealed class CodeSource : IEffectAssetSource
+        {
+            public EffectAsset Asset;
+            public void Load(EffectAssetRef r, System.Action<EffectAsset> done) => done(Asset);
+            public void Release(EffectAssetRef r) { }
+        }
+
+        readonly System.Collections.Generic.List<Object> created = new System.Collections.Generic.List<Object>();
+
+        [TearDown]
+        public void DestroyCreated()
+        {
+            stage?.Dispose();     // antes dos assets que o runtime ainda usa
+            stage = null;
+            foreach (var o in created) if (o != null) Object.DestroyImmediate(o);
+            created.Clear();
+        }
+
+        T Track<T>(T o) where T : Object { created.Add(o); return o; }
+
+        EffectHandle PlayCodeAsset(EffectAsset asset, in EffectContext context)
+        {
+            asset.Path = CodeKey;
+            var index = Track(ScriptableObject.CreateInstance<EffectCatalogIndex>());
+            index.Keys = new[] { CodeKey };
+            index.Assets = new[] { new EffectAssetRef { Guid = "g" } };
+            index.SourceMissing = new bool[1];
+            stage = new EffectPreviewStage(EffectCatalog.Create(index, new CodeSource { Asset = asset }));
+            Assert.That(stage.Catalog.TryResolve(CodeKey, out var entry), Is.True);
+            return stage.Runtime.Play(entry, context);
+        }
+
+        // Pivô em mundo do primeiro quad: o do vértice é relativo ao objeto da instância.
+        Vector3 FirstPivot(EffectHandle h)
+        {
+            var inst = stage.Runtime.InstanceOf(h);
+            Assert.That(inst, Is.Not.Null, "active instance");
+            return inst.Position + inst.GetWriter().Vertices[0].Pivot;
+        }
+
+        [Test]
+        public void AttachedPart_FollowsTheTargetMarker_FR13()
+        {
+            var size = new EffectAxis
+            {
+                Start = new EffectRange { Min = 35f, Max = 35f },
+                End = new EffectRange { Min = 35f, Max = 35f },
+            };
+            var asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Part;
+            asset.Row = new EffectRowData { SizeX = size, SizeY = size, TextureCount = 1, AttachedEntity = true };
+            asset.Textures = new[] { Track(new Texture2D(2, 2)) };
+            asset.TextureNames = new[] { "a" };
+            var h = PlayCodeAsset(asset, new EffectContext(EffectEnd.Entity(EffectPreviewStage.TargetId),
+                EffectEnd.Entity(EffectPreviewStage.CasterId)));
+
+            Assert.That(stage.TryGetPosition(EffectPreviewStage.CasterId, out var caster), Is.True);
+            Assert.That(stage.TryGetPosition(EffectPreviewStage.TargetId, out var target), Is.True);
+            Assert.That(stage.TryGetPosition(3u, out _), Is.False, "only the two markers");
+            Assert.That(Vector3.Distance(caster, target), Is.EqualTo(5 * EffectPreviewStage.GridCell).Within(1e-4f), "5 cells apart");
+            Assert.That(caster.y, Is.EqualTo(0f));
+            Assert.That(target.y, Is.EqualTo(0f));
+
+            stage.Tick(0.1f);
+            Assert.That(Vector3.Distance(FirstPivot(h), target), Is.LessThan(1e-4f), "on the target");
+
+            var moved = target + new Vector3(1.5f, 0f, 1f);
+            stage.MoveEntity(EffectPreviewStage.TargetId, moved);
+            stage.Tick(0.1f);
+            Assert.That(Vector3.Distance(FirstPivot(h), moved), Is.LessThan(1e-4f), "follows the target");
+        }
+
+        [Test]
+        public void ShakeIndicator_OnOnlyDuringTheWindow_FR14()
+        {
+            var asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Shake;
+            asset.Shake = new EffectShakeData { DelayMs = 200f, DurationMs = 300f };
+            var h = PlayCodeAsset(asset, new EffectContext(EffectEnd.Entity(EffectPreviewStage.TargetId)));
+
+            Assert.That(stage.IsShaking, Is.False, "at the start");
+            stage.Tick(0.1f);
+            Assert.That(stage.IsShaking, Is.False, "before the delay");
+            stage.Tick(0.2f);
+            Assert.That(stage.IsShaking, Is.True, "inside the window");
+            stage.Runtime.TimeScale = 0f;
+            stage.Tick(0.5f);
+            Assert.That(stage.IsShaking, Is.True, "paused inside the window");
+            stage.Runtime.TimeScale = 1f;
+            stage.Tick(0.3f);
+            Assert.That(stage.Runtime.IsActive(h), Is.False);
+            Assert.That(stage.IsShaking, Is.False, "after the window");
+        }
+
+        // T16.7 (plano 4.12): o runtime do palco vê a câmera da órbita
+        [Test]
+        public void Tick_RuntimeViewFollowsTheOrbitCamera_FR13()
+        {
+            var asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Shake;
+            asset.Shake = new EffectShakeData { DelayMs = 0f, DurationMs = 100f };
+            PlayCodeAsset(asset, new EffectContext(EffectEnd.Entity(EffectPreviewStage.TargetId)));
+
+            stage.Yaw = 90f;
+            stage.Tick(0f);
+            var view = stage.Runtime.View;
+            Assert.That(view.YawDegrees, Is.EqualTo(90f).Within(1e-3f));
+            Assert.That(Vector3.Distance(view.Right, stage.CameraRotation * Vector3.right), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(view.Up, stage.CameraRotation * Vector3.up), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(view.Forward, stage.CameraRotation * Vector3.forward), Is.LessThan(1e-4f));
         }
 
         // renders the stage after (optionally) playing key at frame; null key renders as is
