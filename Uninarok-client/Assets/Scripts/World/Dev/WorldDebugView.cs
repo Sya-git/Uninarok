@@ -211,6 +211,12 @@ namespace Uninarok.World.Dev
             if (world != null) Attach(world);
         }
 
+        static string Toggled(SkillDevWindow window)
+        {
+            window.Toggle();
+            return window.Shown ? "skills window open" : "skills window closed";
+        }
+
         internal static void Attach(WorldBootstrap world)
         {
             var go = world.gameObject;
@@ -226,6 +232,11 @@ namespace Uninarok.World.Dev
             SoundDevCommands.Register(line, world);
             if (!go.TryGetComponent<SkillDebugView>(out var skills)) skills = go.AddComponent<SkillDebugView>();
             skills.Use(world);
+            SkillDevCommands.Register(line, world);
+            if (!go.TryGetComponent<SkillDevWindow>(out var window)) window = go.AddComponent<SkillDevWindow>();
+            var devClient = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();
+            window.Use(world, devClient);
+            line.AddWithArguments("/skills", args => args.Length == 0 ? Toggled(window) : "/skills takes nothing");
             // Before the connection: the items are listed at entry.
             var client = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();
             if (client == null) return;

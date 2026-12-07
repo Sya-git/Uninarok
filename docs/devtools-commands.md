@@ -66,6 +66,15 @@ Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer
 | `/music <name or number>` | Toca essa faixa de música (um número é o número do mp3). | planned (0016) |
 | `/music stop` | Para a música. | planned (0016) |
 
+### 1.7 Skills (SPEC-0015)
+
+Apenas dev. Os comandos agem sobre as skills que o servidor deu ao personagem (a lista própria); `@skpoint` é um comando de GM e exige uma conta GM no servidor (R14 do plano).
+
+| Comando | Faz | Status |
+|---|---|---|
+| `/skill <id ou nome> [nível]` | Escolhe a skill como se fosse pela barra: de unidade ou de chão, fica armada (clique no alvo); de si mesmo, o pedido sai na hora. A chave é o id, o `IdName` com ou sem prefixo (`SM_BASH`, `BASH`) ou o nome sem espaços (`magnumbreak`), sem diferenciar maiúsculas, e só entre as skills aprendidas. Nível ausente ou `0`: o aprendido; maior que o aprendido é recusado (`level 11 above learned 10`). Nome ambíguo lista os `IdName` possíveis; desconhecido diz `unknown skill`. | implemented (0015) |
+| `/skills` | Abre ou fecha a janela de skills (uGUI): as do job do personagem e as dos jobs-pai, com ícone, nome, nível aprendido, SP, alcance e tipo. `Learn` (ativo só quando o servidor deixa subir a skill) envia `@skpoint 1` e depois `UPGRADE_SKILL`; `-`/`+` escolhem o nível (1 até o aprendido) e `Use` o usa, com o resultado na linha. As linhas são refeitas quando a lista de skills ou o job muda. | implemented (0015) |
+
 ## 2. Teclas de debug
 
 Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.

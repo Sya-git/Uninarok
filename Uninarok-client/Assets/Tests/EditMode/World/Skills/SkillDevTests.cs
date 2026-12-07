@@ -12,7 +12,7 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-3 (PLAN-0015 4.10, D18, D19): as linhas, os botões e o comando da janela dev de skills, sem cena. Escritos antes
-    // da implementação (T6.1); os Ignore saem em T6.2.
+    // da implementação (T6.1);.
     internal static class SkillDevKit
     {
         public static readonly SkillSpec BashUp = new SkillSpec(5, "SM_BASH", 0x01, 10, sp: 15, range: 1, up: true);
@@ -63,7 +63,6 @@ namespace Uninarok.World.Tests
             new SkillDevRow { SkillId = s.Id, Learned = s.Level, Sp = s.Sp, Range = s.Range, Target = s.Target, CanLearn = s.Upgradable };
     }
 
-    [Ignore("pending T6.2")]
     public class SkillDevRowsTests
     {
         SkillRig _r;
@@ -183,7 +182,6 @@ namespace Uninarok.World.Tests
         }
     }
 
-    [Ignore("pending T6.2")]
     public class SkillDevWindowTests
     {
         SkillRig _r;
@@ -245,7 +243,6 @@ namespace Uninarok.World.Tests
         }
     }
 
-    [Ignore("pending T6.2")]
     public class SkillDevCommandsTests
     {
         SkillRig _r;
