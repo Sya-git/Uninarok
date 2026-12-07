@@ -140,7 +140,7 @@ namespace Uninarok.World.Tests
 
         // SPEC-0012 FR-13 (plano 4.8, revisão 2026-12-07): opções on=, other= e hits=.
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void WithoutOptionsTheAnchorIsSelfOrTheCell()
         {
             var self = Parse("p.str");
@@ -154,7 +154,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, cell.Hits);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void OnSelfAnchorsOnTheOwnCharacter()
         {
             var c = Parse("p.str on=self");
@@ -162,7 +162,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(EffectCommandEnd.Self, c.Anchor);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void OnIdAnchorsOnThatUnit()
         {
             var c = Parse("p.str on=123");
@@ -170,7 +170,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(EffectCommandEnd.Unit(123), c.Anchor);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void OtherAcceptsACellOrAUnit()
         {
             var cell = Parse("p.str other=45,60");
@@ -182,7 +182,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(EffectCommandEnd.Self, Parse("p.str other=self").Other);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void HitsFromOneTo999()
         {
             var c = Parse("p.str hits=5");
@@ -193,7 +193,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(999, Parse("p.str hits=999").Hits);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void HitsOutOfRangeIsAnError()
         {
             AssertError("p.str hits=0");
@@ -202,7 +202,7 @@ namespace Uninarok.World.Tests
             AssertError("p.str hits=x");
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void OptionsComeInAnyOrder()
         {
             foreach (var args in new[]
@@ -221,7 +221,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void RepeatedOptionIsAnError()
         {
             AssertError("p.str on=self on=123");
@@ -229,21 +229,33 @@ namespace Uninarok.World.Tests
             AssertError("p.str hits=2 on=self hits=2");
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void UnknownOptionIsAnError()
         {
             AssertError("p.str foo=1");
             AssertError("p.str hits=2 foo=1 loop");
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
+        public void MalformedEndIsAnError()
+        {
+            AssertError("p.str on=");
+            AssertError("p.str on=45,60");
+            AssertError("p.str on=-1");
+            AssertError("p.str on=bob");
+            AssertError("p.str other=");
+            AssertError("p.str other=45,");
+            AssertError("p.str other=1,2,3");
+        }
+
+        [Test]
         public void OptionsWithoutAPathAreAnError()
         {
             AssertError("on=self");
             AssertError("10 20 hits=2 loop");
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void PathWithSpacesAndOptions()
         {
             var c = Parse("blast mine.str 10 20 other=77 hits=3 loop");
@@ -259,7 +271,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(EffectCommandEnd.Unit(123), quoted.Anchor);
         }
 
-        [Test, Ignore("pending T16.4")]
+        [Test]
         public void PathEndingInSlashIsKeptAsAFolder()
         {
             var plain = Parse("texture/effect/_imported/24/");

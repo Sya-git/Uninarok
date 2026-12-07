@@ -422,7 +422,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T16.3** [core] Test-first: estender `EffectCommandParseTests` (World EditMode) com `on=self`, `on=123`, `other=45,60`, `hits=5`, ordem livre, opção repetida ou desconhecida → erro, `hits` fora de 1..999 → erro, caminho com espaços e opções, caminho terminado em `/`; stubs de `EffectCommand.Anchor`, `Other` (`EffectCommandEnd`) e `Hits`. Casos `[Ignore("pending T16.4")]`. (FR-8, FR-13, FR-10)
   *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
 
-- [ ] **T16.4** [core] Implementar no `EffectCommand.TryParse` as opções `on=`, `other=` e `hits=` (tiradas do fim, antes de `loop` e da célula) e o caminho terminado em `/`; remover os Ignores. (FR-8, FR-13)
+- [x] **T16.4** [core] Implementar no `EffectCommand.TryParse` as opções `on=`, `other=` e `hits=` (tiradas do fim, antes de `loop` e da célula) e o caminho terminado em `/`; remover os Ignores. (FR-8, FR-13)
   *Done when:* `EffectCommandParseTests` passa por completo.
 
 - [ ] **T16.5** [core] `EffectDevCommands` executa a forma nova: monta o `EffectContext` (`on=` self ou id; "unit <id> not in sight" quando o id não está à vista; `other=` id ou célula; `hits=`) e chama `EffectSystem.Play(path, ctx, loop)`; caminho terminado em `/` toca todos os assets da pasta com o mesmo contexto e informa a contagem; `EffectDebugView` mostra âncora, outra ponta e golpes; `docs/devtools-commands.md` passa a linha `/effect … on= other= hits=` a implemented no mesmo commit. (FR-8, FR-13)
