@@ -40,6 +40,18 @@ namespace Uninarok.Effects
         public EffectRange SparkLife, SparkSpeed, SparkScale;
     }
 
+    // Família `arc_per_hit` (plano 4.14, D58): um sprite por golpe, da outra ponta à âncora, em leque e com rastro.
+    // Distâncias em unidades RO.
+    [Serializable] public sealed class ArcPerHitParams : EffectProcedureParams
+    {
+        public string SpriteName; public int Action;
+        public int FirstTick, EveryTicks, MaxObjects, FlightTicks;
+        public float RiseRo, BackRo, BowRo;       // altura, recuo e afastamento da linha
+        public float Scale;
+        public Color Color;
+        public int TrailCount;                    // posições do rastro, o objeto inclusive
+    }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
     { public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles; }

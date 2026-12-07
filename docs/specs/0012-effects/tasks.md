@@ -454,7 +454,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T17.5** [core] `/effect` usa o `EffectSettings` que o bootstrap entrega a `EffectSystem.Settings`, sem carregá-lo por Addressables (D57); `EffectDevRealCatalogPlayTests` fornece o asset como o bootstrap faz. (FR-8)
   *Done when:* `EffectDevRealCatalogPlayTests`, `EffectDevStopPlayTests` e `EffectDevCommandsTests` passam, e nenhum código de runtime cita o endereço Addressables do `EffectSettings`.
 
-- [ ] **T17.6** [core] Família `arc_per_hit` (`ArcPerHitParams`, plano §4.14, D58), registrada em `EffectProcedures`, com testes primeiro; entrada autorada `texture/effect/_authored/soul_strike/soul_strike.proc` e índice reconstruído. (FR-13, FR-9)
+- [x] **T17.6** [core] Família `arc_per_hit` (`ArcPerHitParams`, plano §4.14, D58), registrada em `EffectProcedures`, com testes primeiro; entrada autorada `texture/effect/_authored/soul_strike/soul_strike.proc` e índice reconstruído. (FR-13, FR-9)
   *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam com casos da família (lançamento por golpe, partida no conjurador e chegada no alvo, leque, rastro, `HitTick`, mais de 7 golpes, sem alocação), e o índice marca `UsesHits` para `soul_strike.proc`.
 
 ## Acceptance by the owner (not tasks)

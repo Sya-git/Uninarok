@@ -69,7 +69,7 @@ namespace Uninarok.Effects.Tests
                 new SpriteAnimation.LayerData { Slot = 0, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) },
             };
             animation.MaxLayers = 1;
-            sprites = new EffectSpriteAnimations { Resolver = name => name == "fireball" || name == "particle4" ? animation : null };
+            sprites = new EffectSpriteAnimations { Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation : null };
 
             anchorNow = anchorBirth = otherNow = otherBirth = Vector3.zero;
             yaw = 0f;
@@ -615,6 +615,170 @@ namespace Uninarok.Effects.Tests
                 AssertSameFrameWritesTheSame(26);
                 AssertWriteAllocatesNothing(26);
             }
+        }
+
+        // ---- arc_per_hit (Soul Strike, 15) ----
+
+        const int ArcFirst = 6, ArcEvery = 11, ArcFlight = 40, ArcTrail = 12;
+        const float ArcRiseRo = 10f, ArcBackRo = 3.5f, ArcBowRo = -2f;
+        const byte ArcAlpha = 254;
+        static readonly float[] ArcSteps = { 1f, 180f, 90f, 60f, 45f, 30f, 25f };     // por número de golpes
+
+        static ArcPerHitParams ArcParams(int maxObjects = 7) => new ArcPerHitParams
+        {
+            SpriteName = "particle1", Action = 0, FirstTick = ArcFirst, EveryTicks = ArcEvery, MaxObjects = maxObjects,
+            FlightTicks = ArcFlight, RiseRo = ArcRiseRo, BackRo = ArcBackRo, BowRo = ArcBowRo, Scale = 2.75f,
+            Color = new Color32(255, 255, 255, ArcAlpha), TrailCount = ArcTrail,
+        };
+
+        void BindArc(int hitCount, float headingDegrees = 37.5f, float drop = 1.5f)
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
+            anchorBirth = otherBirth + new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad)) * Distance + Vector3.up * drop;
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);       // as pontas de agora não contam
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            Bind(new ArcPerHitProcedure(), "arc_per_hit", ArcParams(), 6, 0, hitCount);
+        }
+
+        // A regra da D58 reescrita como simulação por tick: onde está o objeto k (1..golpes) com n ticks de voo.
+        Vector3 ArcPlace(int k, int n)
+        {
+            var across = anchorBirth - otherBirth;
+            float drop = across.y;
+            across.y = 0f;
+            float dist = across.magnitude / Ro;                       // unidades RO
+            var heading = dist > 1e-3f ? across.normalized : Vector3.forward;
+            var right = new Vector3(heading.z, 0f, -heading.x);
+            float along = 0f, away = 0f;
+            for (int m = 1; m <= n; m++)
+            {
+                along += dist / ArcFlight - (ArcBackRo - 2f * ArcBackRo / ArcFlight * m);
+                away += ArcBowRo - 2f * ArcBowRo / ArcFlight * (m - 1);
+            }
+            float angle = (k * ArcSteps[hits - 1] + (hits == 1 ? 0f : -90f)) * Mathf.Deg2Rad;
+            float height = (ArcRiseRo - away * Mathf.Cos(angle)) * Ro + (dist > 1e-3f ? drop * along / dist : 0f);
+            return otherBirth + heading * (along * Ro) + right * (away * Mathf.Sin(angle) * Ro) + Vector3.up * height;
+        }
+
+        static List<Quad> Heads(List<Quad> quads) => quads.FindAll(q => q.Color.a >= ArcAlpha - 1);
+
+        [Test]
+        public void ArcPerHit_LaunchesOneObjectPerHit_FR13()
+        {
+            BindArc(3);
+            Assert.IsTrue(procedure.UsesHits);
+            Assert.AreEqual((ArcFirst + 2 * ArcEvery + ArcFlight) * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+            Assert.IsEmpty(Draw(ArcFirst - 1));
+            for (int hit = 0; hit < 3; hit++)
+            {
+                int born = ArcFirst + ArcEvery * hit;
+                Assert.AreEqual(hit, Heads(Draw(born - 1)).Count, "antes do golpe " + hit);
+                var heads = Heads(Draw(born));
+                Assert.AreEqual(hit + 1, heads.Count, "no golpe " + hit);
+                Assert.IsTrue(heads.Exists(q => Vector3.Distance(q.Pivot, ArcPlace(hit + 1, 1)) < 1e-3f), "nasce o golpe " + hit);
+            }
+        }
+
+        [Test]
+        public void ArcPerHit_LeavesOtherBirthAndArrivesAtAnchorBirth_FR13()
+        {
+            BindArc(1);
+            for (int n = 1; n <= ArcFlight; n++)
+                AssertNear(ArcPlace(1, n), Heads(Draw(ArcFirst + n - 1))[0].Pivot, 1e-3f, "n " + n);
+
+            var rise = Vector3.up * (ArcRiseRo * Ro);
+            var start = Heads(Draw(ArcFirst))[0].Pivot;
+            Assert.LessOrEqual(Vector3.Distance(otherBirth + rise, start), 6f * Ro, "sai do conjurador");
+            var end = Heads(Draw(ArcFirst + ArcFlight - 1))[0].Pivot;
+            Assert.LessOrEqual(Vector3.Distance(anchorBirth + rise, end), 6f * Ro, "chega ao alvo");
+            Assert.IsEmpty(Draw(ArcFirst + ArcFlight), "objeto e rastro somem juntos");
+        }
+
+        [Test]
+        public void ArcPerHit_FansAroundTheLine_FR13()
+        {
+            for (int count = 1; count <= 7; count++)
+            {
+                BindArc(count);
+                for (int hit = 0; hit < count; hit++)
+                {
+                    var heads = Heads(Draw(ArcFirst + ArcEvery * hit + 19));
+                    var expected = ArcPlace(hit + 1, 20);
+                    Assert.AreEqual(1, heads.FindAll(q => Vector3.Distance(q.Pivot, expected) < 1e-3f).Count,
+                        count + " golpes, objeto " + hit);
+                }
+            }
+
+            // Rumo +x: a direita é −z. Com 2 golpes e afastamento negativo, o primeiro abre à esquerda e o segundo à direita.
+            BindArc(2, headingDegrees: 90f, drop: 0f);
+            Assert.Greater(Heads(Draw(ArcFirst + 19))[0].Pivot.z - otherBirth.z, 0.1f);
+            var both = Heads(Draw(ArcFirst + ArcEvery + 19));
+            Assert.IsTrue(both.Exists(q => q.Pivot.z - otherBirth.z < -0.1f), "o segundo abre para o outro lado");
+        }
+
+        [Test]
+        public void ArcPerHit_TrailShowsEarlierPositionsFadingAndShrinking_FR13()
+        {
+            BindArc(1);
+            Assert.AreEqual(5, Draw(ArcFirst + 4).Count, "só posições com n >= 1");
+
+            var quads = Draw(ArcFirst + 19);
+            Assert.AreEqual(ArcTrail, quads.Count);
+            quads.Sort((a, b) => b.Color.a.CompareTo(a.Color.a));
+            float full = Vector3.Distance(quads[0].P0, quads[0].P1);
+            for (int i = 0; i < ArcTrail; i++)
+            {
+                AssertNear(ArcPlace(1, 20 - i), quads[i].Pivot, 1e-3f, "rastro " + i);
+                Assert.AreEqual(ArcAlpha * (1f - i / (float)ArcTrail), quads[i].Color.a, 1.01f, "alfa " + i);
+                Assert.AreEqual(full * (1f - i / (2f * ArcTrail)), Vector3.Distance(quads[i].P0, quads[i].P1), 1e-3f, "escala " + i);
+            }
+        }
+
+        [Test]
+        public void ArcPerHit_HitTickIsLaunchPlusFlight_FR13()
+        {
+            BindArc(7);
+            for (int hit = 0; hit < 7; hit++)
+                Assert.AreEqual(ArcFirst + ArcEvery * hit + ArcFlight, procedure.HitTick(asset, hit, Seed), "golpe " + hit);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 7, Seed));
+            Assert.AreEqual(-1, procedure.HitTick(asset, -1, Seed));
+        }
+
+        [Test]
+        public void ArcPerHit_MoreHitsThanMaxObjectsDrawsNothing_FR13()
+        {
+            BindArc(8);
+            Assert.Greater(lengthSeconds, 0f);
+            for (int tick = 0; tick < 130; tick++) Assert.IsEmpty(Draw(tick), "tick " + tick);
+        }
+
+        [Test]
+        public void ArcPerHit_MoreThanSevenMaxObjectsIsALayoutProblem_FR13()
+        {
+            var broken = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            broken.Authored = new AuthoredData { Procedure = "arc_per_hit", Params = ArcParams(8), SrcBlend = 5, DstBlend = 6 };
+            broken.Textures = new Texture2D[0];
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, broken, sprites);
+            Assert.IsFalse(new ArcPerHitProcedure().Layout(broken, 1, ref layout, out _, out string problem));
+            Assert.IsNotEmpty(problem);
+        }
+
+        [Test]
+        public void ArcPerHit_SamePointHeadsPlusZWithoutDrop_FR13()
+        {
+            BindArc(1);
+            anchorBirth = otherBirth + Vector3.up * 2f;
+            AssertNear(ArcPlace(1, 20), Heads(Draw(ArcFirst + 19))[0].Pivot, 1e-3f, "dist 0");
+        }
+
+        [Test]
+        public void ArcPerHit_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindArc(7);
+            AssertSameFrameWritesTheSame(45);
+            AssertWriteAllocatesNothing(45);
         }
     }
 }

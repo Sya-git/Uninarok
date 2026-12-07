@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace Uninarok.Effects.Tests
 {
     /// <summary>
-    /// As quatro entradas procedurais autoradas (SPEC-0012 FR-13, FR-10; plano 4.14): registro no índice, parâmetros da
+    /// As entradas procedurais autoradas (SPEC-0012 FR-13, FR-10; plano 4.14): registro no índice, parâmetros da
     /// família, texturas convertidas, linhas <c>Doubtful</c> e o desenho de cada asset real, com os sprites de efeito do
     /// projeto (<c>sprite/이팩트</c>) resolvidos como na janela de preview.
     /// </summary>
@@ -29,6 +29,7 @@ namespace Uninarok.Effects.Tests
         const string FireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
         const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
+        const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
 
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
@@ -36,6 +37,7 @@ namespace Uninarok.Effects.Tests
             (FireBolt, "fall_per_hit", typeof(FallPerHitParams)),
             (Heal312, "rising_bands", typeof(RisingBandsParams)),
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
+            (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
         };
 
         static EffectAsset Load(string key)
@@ -83,6 +85,7 @@ namespace Uninarok.Effects.Tests
         {
             var arrows = Enumerable.Range(1, 6).Select(i => "texture/effect/불화살" + i + ".tga");
             AssertTextures(FireBall);
+            AssertTextures(SoulStrike);
             AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
             AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
             AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
@@ -194,6 +197,29 @@ namespace Uninarok.Effects.Tests
                 AssertLine(a, "Sparkles.Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
                 AssertLine(a, "Sparkles.Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
             }
+        }
+
+        [Test]
+        public void SoulStrike_UsesHitsInTheIndex_FR13()
+        {
+            var index = Index();
+            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, SoulStrike)]);
+        }
+
+        [Test]
+        public void Doubtful_SoulStrikeListsItsReferenceValues_FR13()
+        {
+            var a = Load(SoulStrike);
+            var p = (ArcPerHitParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("SpriteName", p.SpriteName), ("Action", p.Action), ("FirstTick", p.FirstTick), ("EveryTicks", p.EveryTicks),
+                ("MaxObjects", p.MaxObjects), ("FlightTicks", p.FlightTicks), ("RiseRo", p.RiseRo), ("BackRo", p.BackRo),
+                ("BowRo", p.BowRo), ("Scale", p.Scale), ("TrailCount", p.TrailCount),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            Color32 c = p.Color;
+            AssertLine(a, "Color", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
         }
 
         static string Text(object value)
@@ -344,6 +370,20 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(Draw(land + 1).Contains(asset.Textures[p.RingTexture]), "anel depois do pouso");
             // o quadro do sprite varia com o tick: basta aparecer em alguns nascimentos
             Assert.IsTrue(Enumerable.Range(1, 8).Any(k => Draw(k * p.SparkEvery).Any(sparkPages.Contains)), "faíscas");
+        }
+
+        [Test]
+        public void SoulStrike_DrawsItsRealSpriteForEveryHit_FR13()
+        {
+            Bind(SoulStrike, 5);
+            var p = (ArcPerHitParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName);
+            for (int hit = 0; hit < 5; hit++)
+            {
+                var drawn = Draw(procedure.HitTick(asset, hit, Seed) - p.FlightTicks / 2);
+                Assert.IsNotEmpty(drawn, "golpe " + hit);
+                Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite no golpe " + hit);
+            }
         }
 
         [TestCase(Heal312)]
