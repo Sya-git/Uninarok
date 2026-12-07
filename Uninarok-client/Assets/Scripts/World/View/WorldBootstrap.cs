@@ -8,6 +8,7 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
 using Uninarok.Units;
 using Uninarok.Audio;
+using Uninarok.Effects;
 using Uninarok.SkillData;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
@@ -30,6 +31,8 @@ namespace Uninarok.World.View
         public SkillSettings Skills;
         /// <summary><c>sprite_unit.mat</c>.</summary>
         public Material UnitMaterial;
+        [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
+        public EffectSettings Effects;
 
         /// <summary>The skills' part of a frame: own use, timeline, effects and markers (SPEC-0015 FR-15).</summary>
         internal static readonly ProfilerMarker SkillsMarker = new ProfilerMarker("World.Skills");
@@ -44,6 +47,9 @@ namespace Uninarok.World.View
         CombatOverlay _overlay;
         SkillDatabase _skillDb;
         AsyncOperationHandle<SkillDatabase> _skillLoad;
+        AsyncOperationHandle<EffectCatalog> _effectLoad;
+        AsyncOperationHandle<SpriteCatalog> _effectSpriteLoad;
+        EffectCatalog _effectCatalog;
         SkillEffectPlayer _skillEffects;
         SkillUnitMarkers _skillMarkers;
         CastBarOverlay _castBars;
@@ -79,6 +85,43 @@ namespace Uninarok.World.View
             Connect(client, client.Flow, new UnityClock());
             LoadAssets();
             LoadSkills();
+            LoadEffects();
+        }
+
+        // O EffectSystem só toca depois de receber catálogo e configurações; os efeitos de skill pedidos antes são descartados.
+        void LoadEffects()
+        {
+            if (Effects == null)
+            {
+                Debug.LogWarning("[World] no effect settings: effects are not drawn");
+                return;
+            }
+            EffectSystem.Settings = Effects;
+            EffectSystem.SpriteMaterial = UnitMaterial;
+            _effectSpriteLoad = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
+            _effectSpriteLoad.Completed += handle =>
+            {
+                if (this == null) return;
+                if (handle.Status == AsyncOperationStatus.Succeeded) EffectSystem.SpriteCatalog = handle.Result;
+                else Debug.LogWarning("[World] no effect sprite catalog: sprite effects are not drawn");
+            };
+            _effectLoad = EffectCatalog.LoadAsync();
+            _effectLoad.Completed += handle =>
+            {
+                var catalog = handle.Status == AsyncOperationStatus.Succeeded ? handle.Result : null;
+                if (this == null)
+                {
+                    catalog?.Release();
+                    return;
+                }
+                if (catalog == null)
+                {
+                    Debug.LogError("[World] no effect catalog, effects are not drawn: " + handle.OperationException?.Message);
+                    return;
+                }
+                _effectCatalog = catalog;
+                EffectSystem.Catalog = catalog;
+            };
         }
 
         internal void Connect(INetworkClient client, NetworkFlow flow, IClock clock)
@@ -306,6 +349,8 @@ namespace Uninarok.World.View
 
         void OnDestroy()
         {
+            // O EffectSystem é dono do catálogo que recebe: tirar o nosso o libera (outro que o tenha trocado já o liberou).
+            if (_effectCatalog != null && ReferenceEquals(EffectSystem.Catalog, _effectCatalog)) EffectSystem.Catalog = null;
             if (_flow != null)
             {
                 _flow.MapLoadRequested -= OnMapLoadRequested;

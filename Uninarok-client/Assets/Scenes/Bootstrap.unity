@@ -386,6 +386,7 @@ MonoBehaviour:
   Combat: {fileID: 11400000, guid: 78817477a6a7bc84d888d68e2a02ecb9, type: 2}
   Skills: {fileID: 11400000, guid: e30eb00ac4674a3c9c27d749542846cf, type: 2}
   UnitMaterial: {fileID: 2100000, guid: 7564f1b793a26a9468149218c26c83af, type: 2}
+  Effects: {fileID: 11400000, guid: 5873cbfa98370c24493f89e0cbf20050, type: 2}
 --- !u!114 &1746140162
 MonoBehaviour:
   m_ObjectHideFlags: 0
