@@ -45,7 +45,7 @@ Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apen
 |---|---|---|
 | `/effect <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
 | `/effect <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
-| `/effect <path> [<x> <y>] [from=<x>,<y>] [hits=<n>] [loop]` | Como acima, informando a célula de origem (projéteis) e o número de golpes. | planned (0012) |
+| `/effect <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. | planned (0012) |
 | `/effect stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
 
 ### 1.6 Som (SPEC-0013 e SPEC-0016)
