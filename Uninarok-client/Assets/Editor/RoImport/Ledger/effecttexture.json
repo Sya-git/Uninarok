@@ -167390,6 +167390,60 @@
                 "Assets/Art/Imported/effect/texture/effect/번개3.bmp.png"
             ],
             "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살1.tga",
+            "SourceHash": "bb2e3658ef5a160b1dcf0b9aa741bb4b13b21b1ba9f6d5b169517fb1b489fd8c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살1.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살2.tga",
+            "SourceHash": "cf3cb6523f1be2fa715db47814c0344a9c9a516b35478e95a9504dd28128ecc7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살2.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살3.tga",
+            "SourceHash": "12c5591674ce2454c8cc3076a8ae02505a75dd0b876c951b048c136bfc490136",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살3.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살4.tga",
+            "SourceHash": "2727218e1771c5b666a8b5f1fba695438ed0ed8550a3f292560f249aa0fac748",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살4.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살5.tga",
+            "SourceHash": "bad4d4ce432a480354eabd56e37f4fa3c91d86c06848e7cb8dc40e6e77901cec",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살5.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/불화살6.tga",
+            "SourceHash": "424cc50d522f127fc8576631ad7079e3ad2ab08fb2e29c01971594a932a3ff89",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/불화살6.tga.png"
+            ],
+            "Dependencies": []
         }
     ]
 }

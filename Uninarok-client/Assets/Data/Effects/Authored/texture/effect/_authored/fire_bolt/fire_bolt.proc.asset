@@ -27,13 +27,13 @@ MonoBehaviour:
   - "texture/effect/\uBD88\uD654\uC0B46.tga"
   - texture/effect/ring_yellow.tga
   Textures:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 2800000, guid: 053496dc8d49b2543986cdbe0f566285, type: 3}
+  - {fileID: 2800000, guid: 527441c2f96c64e41bb3a95c88099b85, type: 3}
+  - {fileID: 2800000, guid: c3dde05a718a49d40aff766e87d66acb, type: 3}
+  - {fileID: 2800000, guid: 4051ebb5ef9bf2b4186924eee75b9299, type: 3}
+  - {fileID: 2800000, guid: 412d1bbab5a0f31448a26b2358a3c676, type: 3}
+  - {fileID: 2800000, guid: 8e1c26ce45634b946abdd35c155cda9f, type: 3}
+  - {fileID: 2800000, guid: 832e35eaaaf5aae448271b9a0c336778, type: 3}
   Authored:
     Facing: 0
     Texture: -1
