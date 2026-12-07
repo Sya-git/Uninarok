@@ -231,8 +231,9 @@ namespace Uninarok.Effects
             indexHandle = default;
         }
 
-        /// <summary>The canonical key of an entry (the runtime's warning key); null when out of range.</summary>
-        internal string KeyOf(EffectRef entry) => InRange(entry) && index.Keys != null && entry.Index < index.Keys.Length ? index.Keys[entry.Index] : null;
+        /// <summary>O caminho canônico de uma entrada listada; null fora do índice. É a key de aviso do runtime e o que o
+        /// <c>/effect</c> de pasta toca (D56).</summary>
+        public string KeyOf(EffectRef entry) => InRange(entry) && index.Keys != null && entry.Index < index.Keys.Length ? index.Keys[entry.Index] : null;
 
         bool InRange(EffectRef entry) => entry.Index >= 0 && entry.Index < states.Length;
 

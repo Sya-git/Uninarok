@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Uninarok.Effects;
+using Uninarok.Map;
 using Uninarok.World.Dev;
+using UnityEngine;
 
 namespace Uninarok.World.Tests
 {
@@ -15,6 +17,11 @@ namespace Uninarok.World.Tests
             public bool IsLoading { get; set; }
             public bool HasCharacter { get; set; } = true;
             public bool HasMap { get; set; } = true;
+            public uint OwnId => 7;
+            public HashSet<uint> Sight = new HashSet<uint> { 7, 8 };
+            public MapData Map;
+            public EffectContext LastContext;
+            public List<string> Folder = new List<string>();
             public int Width = 20, Height = 20;
             public HashSet<string> Known = new HashSet<string> { "texture/effect/firewall.str" };
             public int Next = 1;
@@ -28,8 +35,16 @@ namespace Uninarok.World.Tests
             public void BeginLoad(Action<string> done) { Loads++; IsLoading = true; Done = done; }
             public bool InMap(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
             public bool Resolve(string path, out string key) { key = path; return Known.Contains(path); }
-            public EffectHandle PlayOnSelf(string path, bool loop) { LastPlay = "self " + path + loop; return Fails ? default : new EffectHandle(Next, Next++); }
-            public EffectHandle PlayAtCell(string path, int x, int y, bool loop) { LastPlay = $"cell {path} {x} {y} {loop}"; return Fails ? default : new EffectHandle(Next, Next++); }
+            public bool InSight(uint id) => Sight.Contains(id);
+            public EffectEnd CellEnd(int x, int y) => EffectEnd.Cell(Map, x, y);
+            public void CollectFolder(string folder, List<string> keys) => keys.AddRange(Folder);
+            public EffectHandle Play(string path, in EffectContext context, bool loop)
+            {
+                LastContext = context;
+                var a = context.Anchor;
+                LastPlay = a.Kind == EffectEndKind.Cell ? $"cell {path} {a.CellX} {a.CellY} {loop}" : $"unit {path} {a.EntityId} {loop}";
+                return Fails ? default : new EffectHandle(Next, Next++);
+            }
             public void Stop(EffectHandle handle) => Stopped.Add(handle);
             public void StopAll() => StopAllCalls++;
         }
@@ -41,9 +56,51 @@ namespace Uninarok.World.Tests
         [SetUp]
         public void SetUp()
         {
-            _fake = new Fake();
+            _fake = new Fake { Map = ScriptableObject.CreateInstance<MapData>() };
+            const int n = 20;
+            _fake.Map.Assign("small", n, n, 0.5f, Vector2.zero, 1f, false, new float[n * n * 4], new byte[n * n], new byte[n * n], new byte[n * n]);
             _shown = new List<string>();
             _commands = new EffectDevCommands(_fake, _shown.Add);
+        }
+
+        [TearDown]
+        public void TearDown() => UnityEngine.Object.DestroyImmediate(_fake.Map);
+
+        // SPEC-0012 FR-13: o contexto montado a partir das opções.
+        [Test]
+        public void Options_BuildTheContext()
+        {
+            _commands.Run("texture/effect/firewall.str");
+            Assert.AreEqual(EffectEndKind.Entity, _fake.LastContext.Anchor.Kind);
+            Assert.AreEqual(7u, _fake.LastContext.Anchor.EntityId, "the own character by its id");
+            Assert.AreEqual(1, _fake.LastContext.Hits);
+
+            _commands.Run("texture/effect/firewall.str 1 1 on=8 other=self hits=5");
+            Assert.AreEqual(8u, _fake.LastContext.Anchor.EntityId, "on= wins over the cell");
+            Assert.AreEqual(7u, _fake.LastContext.Other.EntityId);
+            Assert.AreEqual(5, _fake.LastContext.Hits);
+
+            _commands.Run("texture/effect/firewall.str other=3,4");
+            Assert.AreEqual(EffectEndKind.Cell, _fake.LastContext.Other.Kind);
+            Assert.AreEqual(3, _fake.LastContext.Other.CellX);
+            Assert.AreEqual(4, _fake.LastContext.Other.CellY);
+        }
+
+        [Test]
+        public void UnitNotInSight_OrCellOutside_PlaysNothing()
+        {
+            Assert.AreEqual("unit 9 not in sight", _commands.Run("texture/effect/firewall.str on=9"));
+            Assert.AreEqual("unit 9 not in sight", _commands.Run("texture/effect/firewall.str other=9"));
+            Assert.AreEqual("cell 20 0 is outside the map", _commands.Run("texture/effect/firewall.str other=20,0"));
+            Assert.IsNull(_fake.LastPlay);
+            Assert.AreEqual(0, _commands.Started);
+        }
+
+        [Test]
+        public void EmptyFolder_SaysSo_AndPlaysNothing()
+        {
+            Assert.AreEqual("no effects in folder nope/", _commands.Run("nope/"));
+            Assert.IsNull(_fake.LastPlay);
         }
 
         [Test]

@@ -174,6 +174,20 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, infos.Count);
         }
 
+        // SPEC-0012 FR-13: a outra ponta e os golpes aparecem quando informados.
+        [Test]
+        public void Write_ShowsTheOtherEndAndTheHits_WhenGiven()
+        {
+            _runtime.Catalog.TryResolve(PathQuad, out var quad);
+            var map = Map();
+            _runtime.Play(quad, new EffectContext(EffectEnd.Cell(map, 2, 3), EffectEnd.Cell(map, 1, 0), 5), loop: true);
+
+            var infos = new List<EffectDebugInfo>();
+            _runtime.FillDebug(infos);
+
+            StringAssert.Contains(PathQuad + "  cell 2 3  other cell 1 0  hits 5  parts 1", Text(infos));
+        }
+
         [Test]
         public void Write_CapsTheLines_AndFormatsEachField()
         {

@@ -10,7 +10,7 @@ namespace Uninarok.World.Dev
 {
     /// <summary>
     /// The effects playing now (SPEC-0012 FR-8; PLAN-0012 4.8): F11 lists every active effect with its key, place (point, cell or
-    /// unit), part count and age. The text is made anew four times a second from <see cref="EffectSystem.FillDebug"/>. Dev only.
+    /// unit), other end and hits when given, part count and age. The text is made anew four times a second from <see cref="EffectSystem.FillDebug"/>. Dev only.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("")]
@@ -73,20 +73,32 @@ namespace Uninarok.World.Dev
                 }
                 var e = infos[i];
                 b.Append(e.Key).Append("  ");
-                switch (e.Place)
+                AppendPlace(b, e.Place, e.Position, e.CellX, e.CellY, e.UnitName);
+                if (e.HasOther)
                 {
-                    case EffectPlace.Cell: b.Append("cell ").Append(e.CellX).Append(' ').Append(e.CellY); break;
-                    case EffectPlace.Unit: b.Append("unit ").Append(e.UnitName); break;
-                    default:
-                        b.Append("point ").Append(e.Position.x.ToString("0.0", CultureInfo.InvariantCulture)).Append(' ')
-                         .Append(e.Position.y.ToString("0.0", CultureInfo.InvariantCulture)).Append(' ')
-                         .Append(e.Position.z.ToString("0.0", CultureInfo.InvariantCulture));
-                        break;
+                    b.Append("  other ");
+                    AppendPlace(b, e.OtherPlace, e.OtherPosition, e.OtherCellX, e.OtherCellY, e.OtherUnitName);
                 }
+                if (e.Hits > 1) b.Append("  hits ").Append(e.Hits);
                 b.Append("  parts ").Append(e.Parts).Append("  age ").Append(e.Age.ToString("0.00", CultureInfo.InvariantCulture)).Append(" s");
                 if (e.Loop) b.Append(" loop");
                 if (e.Waiting) b.Append(" loading");
                 b.Append('\n');
+            }
+        }
+
+        // O texto de uma ponta (âncora ou outra ponta).
+        static void AppendPlace(StringBuilder b, EffectPlace place, Vector3 position, int cellX, int cellY, string unitName)
+        {
+            switch (place)
+            {
+                case EffectPlace.Cell: b.Append("cell ").Append(cellX).Append(' ').Append(cellY); break;
+                case EffectPlace.Unit: b.Append("unit ").Append(unitName); break;
+                default:
+                    b.Append("point ").Append(position.x.ToString("0.0", CultureInfo.InvariantCulture)).Append(' ')
+                     .Append(position.y.ToString("0.0", CultureInfo.InvariantCulture)).Append(' ')
+                     .Append(position.z.ToString("0.0", CultureInfo.InvariantCulture));
+                    break;
             }
         }
 

@@ -22,19 +22,30 @@ namespace Uninarok.World.PlayTests
         const string SettingsKey = "Assets/Settings/Effects/EffectSettings.asset";
         const string Firewall = "texture/effect/firewall.str";
 
-        sealed class SystemBackend : IEffectBackend
+        sealed class SystemBackend : IEffectBackend, IEffectEntities
         {
             readonly MapData _map;
             readonly Transform _self;
 
-            internal SystemBackend(MapData map, Transform self) { _map = map; _self = self; }
+            internal SystemBackend(MapData map, Transform self) { _map = map; _self = self; EffectSystem.Entities = this; }
+
+            // Só o próprio personagem está à vista.
+            const uint Self = 150000;
+            public bool TryGetPosition(uint id, out Vector3 feet)
+            {
+                feet = id == Self && _self != null ? _self.position : default;
+                return id == Self && _self != null;
+            }
 
             public bool IsReady => true;
             public bool IsLoading => false;
             public void BeginLoad(Action<string> done) => done(null);
             public bool HasCharacter => _self != null;
+            public uint OwnId => Self;
+            public bool InSight(uint id) => TryGetPosition(id, out _);
             public bool HasMap => _map != null;
             public bool InMap(int x, int y) => _map.InBounds(x, y);
+            public EffectEnd CellEnd(int x, int y) => EffectEnd.Cell(_map, x, y);
             public bool Resolve(string path, out string key)
             {
                 key = path;
@@ -42,8 +53,13 @@ namespace Uninarok.World.PlayTests
                 if (EffectPath.TryNormalize(path, out var normal)) key = normal;
                 return true;
             }
-            public EffectHandle PlayOnSelf(string path, bool loop) => EffectSystem.PlayOn(path, _self, loop);
-            public EffectHandle PlayAtCell(string path, int x, int y, bool loop) => EffectSystem.PlayAtCell(path, _map, x, y, loop);
+            public void CollectFolder(string folder, List<string> keys)
+            {
+                var entries = new List<EffectRef>();
+                EffectSystem.Catalog.CollectFolder(folder, entries);
+                foreach (var e in entries) keys.Add(EffectSystem.Catalog.KeyOf(e));
+            }
+            public EffectHandle Play(string path, in EffectContext context, bool loop) => EffectSystem.Play(path, context, loop);
             public void Stop(EffectHandle handle) => EffectSystem.Stop(handle);
             public void StopAll() => EffectSystem.StopAll();
         }

@@ -506,7 +506,14 @@ namespace Uninarok.Effects
                     Position = inst.Position,
                     CellX = inst.AnchorEnd.CellX,
                     CellY = inst.AnchorEnd.CellY,
-                    UnitName = UnitNameOf(inst),
+                    UnitName = UnitNameOf(inst.AnchorEnd, inst.AnchorLost),
+                    HasOther = !SameEnd(inst.AnchorEnd, inst.OtherEnd),
+                    OtherPlace = PlaceOf(inst.OtherEnd.Kind),
+                    OtherPosition = inst.OtherNow,
+                    OtherCellX = inst.OtherEnd.CellX,
+                    OtherCellY = inst.OtherEnd.CellY,
+                    OtherUnitName = UnitNameOf(inst.OtherEnd, inst.OtherLost),
+                    Hits = inst.Hits,
                     Parts = parts,
                     Age = inst.Age,
                     Loop = inst.Loop,
@@ -515,11 +522,10 @@ namespace Uninarok.Effects
             }
         }
 
-        static string UnitNameOf(EffectInstance inst)
+        static string UnitNameOf(in EffectEnd end, bool lost)
         {
-            var end = inst.AnchorEnd;
             if (end.Kind == EffectEndKind.Transform) return end.Transform != null ? end.Transform.name : "(gone)";
-            if (end.Kind == EffectEndKind.Entity) return inst.AnchorLost ? "(gone)" : "#" + end.EntityId;
+            if (end.Kind == EffectEndKind.Entity) return lost ? "(gone)" : "#" + end.EntityId;
             return null;
         }
 #endif
