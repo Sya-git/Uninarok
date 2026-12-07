@@ -142,6 +142,7 @@ Como o `RoEffectRowParser` converte uma linha nos campos de `EffectRowData`. A p
 **Tempo**
 
 - `duration` < `durationRand`.
+- `HasDuration` é `true` quando a linha escreve `duration` ou `durationRand` com valor legível; sem nenhum dos dois, fica `false` e a vida é o padrão de 1000 ms.
 - `delayStart` e `delay` são o mesmo atraso do primeiro início, nunca negativo. Em `spr` vai para `SprDelay`, e `delay` vence `delayStart`, como no rustnarok. Em `part` e `ring` vai para `DelayStart`, e `delayStart` vence `delay`. O rustnarok não lê `delay` em `part`: o parser o trata como atraso de início e o marca em `Doubtful`, a verificar.
 - `delayOffset` < `delayLate`.
 

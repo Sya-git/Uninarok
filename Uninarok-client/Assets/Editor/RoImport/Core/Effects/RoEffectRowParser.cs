@@ -210,7 +210,9 @@ namespace Uninarok.RoImport.Core.Effects
 
             float? duration = reader.Number("duration");
             if (duration.HasValue) data.Duration = Fixed(duration.Value);
-            if (reader.Pair("durationRand") is EffectRange random) data.Duration = random;
+            EffectRange? random = reader.Pair("durationRand");
+            if (random.HasValue) data.Duration = random.Value;
+            data.HasDuration = duration.HasValue || random.HasValue;
 
             float? delayStart = reader.Number("delayStart");
             float? delay = reader.Number("delay");

@@ -26,6 +26,7 @@ namespace Uninarok.Effects
         public int Duplicate = 1;                                          // -1 = uma cópia por golpe (D46)
         public float TimeBetweenDupli = 200f, DelayStart, DelayLate, RepeatDelay;
         public EffectRange Duration = new EffectRange { Min = 1000f, Max = 1000f };   // durationRand → Min < Max
+        public bool HasDuration;                                           // a linha escreveu duration ou durationRand com valor legível (D51)
         public bool Repeat;
         // Posição (células: x através, y ao longo, z altura) e tamanho (part: pixels STR; sprite: porcentagem)
         public EffectAxis PosX, PosY, PosZ, SizeX, SizeY; public float SizeDelta;

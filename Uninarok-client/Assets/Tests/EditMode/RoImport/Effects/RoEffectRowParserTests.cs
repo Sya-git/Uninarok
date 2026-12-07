@@ -358,6 +358,34 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled, Is.Empty);
         }
 
+        // Duração escrita na linha (D51): HasDuration marca que o arquivo a fixou, para quem decide o padrão.
+        [Test]
+        public void Duration_WithDuration_SetsHasDuration()
+        {
+            var data = Data(Part("duration=400"));
+
+            Assert.That(data.HasDuration, Is.True);
+            Fixed(data.Duration, 400f, "Duration");
+        }
+
+        [Test]
+        public void Duration_WithDurationRand_SetsHasDuration()
+        {
+            var data = Data(Part("durationRand=200,350"));
+
+            Assert.That(data.HasDuration, Is.True);
+            Range(data.Duration, 200f, 350f, "Duration");
+        }
+
+        [Test]
+        public void Duration_WithoutAny_LeavesHasDurationFalse()
+        {
+            var data = Data(Part("posz=2"));
+
+            Assert.That(data.HasDuration, Is.False);
+            Fixed(data.Duration, 1000f, "Duration");
+        }
+
         [Test]
         public void ParameterCases_CoverEveryKnownParameter()
             => Assert.That(BuildParameterCases().Select(c => c.Name), Is.EquivalentTo(RoEffectRowParser.KnownParameters));
