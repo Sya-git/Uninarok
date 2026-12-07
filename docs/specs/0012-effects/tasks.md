@@ -402,7 +402,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 
 ## Fase 15: Tremor de câmera (plano §4.15)
 
-- [ ] **T15.1** [core] Test-first: `EffectShakeTests` (PlayMode) com stub de `ShakePart` e o asmdef de `Uninarok.Effects` referenciando `Unity.Cinemachine`. Casos: nenhum evento de impulso antes do atraso e um depois, com a duração do dado, na velocidade 1 e 2; `Stop` antes do atraso não cria evento; durante o tremor, o evento é cancelado. Cada caso `[Ignore("pending T15.2")]`. (FR-14, FR-10)
+- [x] **T15.1** [core] Test-first: `EffectShakeTests` (PlayMode) com stub de `ShakePart` e o asmdef de `Uninarok.Effects` referenciando `Unity.Cinemachine`. Casos: nenhum evento de impulso antes do atraso e um depois, com a duração do dado, na velocidade 1 e 2; `Stop` antes do atraso não cria evento; durante o tremor, o evento é cancelado. Cada caso `[Ignore("pending T15.2")]`. (FR-14, FR-10)
   *Done when:* a classe compila e a execução mostra os casos ignorados, 0 falhas.
 
 - [ ] **T15.2** [core] Implementar `ShakePart` (Kind Shake: comprimento = atraso + duração, não desenha) criando o evento com `CinemachineImpulseManager` (`NewImpulseEvent`/`AddImpulseEvent`, plano §4.15), com `Stop` e `StopAll` cancelando; criar o asset `NoiseSettings` do tremor (só posição, a partir do preset "6D Shake") e ligá-lo em `EffectSettings`; remover os Ignores. (FR-14, FR-9)

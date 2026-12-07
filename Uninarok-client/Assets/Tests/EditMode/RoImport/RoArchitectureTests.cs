@@ -236,7 +236,8 @@ namespace Uninarok.RoImport.Tests
                 new[]
                 {
                     "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Map", "Uninarok.Sprites", "Uninarok.SpriteCatalog",
-                    "Uninarok.Units", "Uninarok.Networking", "Unity.Addressables", "Unity.ResourceManager", "Unity.Addressables.Editor"
+                    "Uninarok.Units", "Uninarok.Networking", "Unity.Addressables", "Unity.ResourceManager", "Unity.Addressables.Editor",
+                    "Unity.Cinemachine"   // EffectShakeTests lê os eventos de impulso (T15.1)
                 },
                 play.references ?? new string[0]);
         }
