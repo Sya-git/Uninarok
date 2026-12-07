@@ -388,7 +388,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T14.7** [core] Implementar a família `rising_bands` (curas 312 e 320: faixas com onda e esmaecimento em forma fechada por tick, brilhos billboard que sobem, um lote por textura usada); remover os Ignores de rising_bands. (FR-13)
   *Done when:* os casos de rising_bands de `EffectProcedureTests` passam.
 
-- [ ] **T14.8** [quick] Autorar as quatro entradas procedurais em `Assets/Data/Effects/Authored/texture/effect/_authored/`: `fire_ball/fire_ball.proc.asset` (24), `fire_bolt/fire_bolt.proc.asset` (31), `heal/heal_312.proc.asset` e `heal/heal_320.proc.asset`, com `Params` da família, valores da tabela do plano §4.14 e `Doubtful` com uma linha por valor e sua fonte. (FR-13, FR-5)
+- [x] **T14.8** [quick] Autorar as quatro entradas procedurais em `Assets/Data/Effects/Authored/texture/effect/_authored/`: `fire_ball/fire_ball.proc.asset` (24), `fire_bolt/fire_bolt.proc.asset` (31), `heal/heal_312.proc.asset` e `heal/heal_320.proc.asset`, com `Params` da família, valores da tabela do plano §4.14 e `Doubtful` com uma linha por valor e sua fonte. (FR-13, FR-5)
   *Done when:* os quatro assets existem nesses caminhos; cada `Path` é igual à sua chave; o tipo de `Params` é o da família; `Doubtful` tem uma linha por valor da referência.
 
 - [ ] **T14.9** [quick] Executar Convert Effect Folder (Unity-MCP) para as texturas nomeadas pelas entradas `.proc` (`fire_ball`, `fire_bolt`, `heal`), pela categoria `effecttexture`; uma nova execução não importa nada. (FR-2, FR-13)
