@@ -19,6 +19,7 @@ Specs live in `docs/specs/NNNN-slug/` as `spec.md` (what and why) → `plan.md` 
 
 Subsystem rules (threading, allocation, packet formats and so on) live in that subsystem's `plan.md` and reference docs, not here. Read the plan of the spec you are working on.
 
+- **Idioma:** os arquivos `.md` do projeto e os comentários em C# são escritos em português (pt-BR). Nomes de classes, funções e variáveis continuam em inglês.
 - **Unity API:** only on the main thread unless a plan says otherwise.
 - **Logging levels:** `LogError` only for real errors. State changes and info use `Log`/`LogWarning`.
 - **Generated code:** never hand-edit generated files; change the generator or its inputs.
