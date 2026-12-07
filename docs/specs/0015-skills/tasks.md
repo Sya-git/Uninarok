@@ -106,7 +106,7 @@
 - [ ] **T7.3** [core] (owner) Testes com dados reais (plan §6.2): `WorldSession_SkillReplay_<fixture>` para as fixtures (a) a (f) (lista final de skills, unidades, ordem de ganchos de um Fire Bolt, SP igual a `@stats`) e `SkillDataBinding_SuccessSetComplete`; marcados `NeedsData` e ignorados com mensagem quando faltarem fixtures ou assets. (FR-1, FR-4, FR-9, FR-10, FR-11, FR-13)
   *Done when:* os testes estão escritos; sem fixtures ou assets, cada um aparece como ignorado com a sua mensagem.
 
-- [ ] **T7.4** [quick] Verificação final: rodar as suítes EditMode e PlayMode de `Uninarok.World`, `Uninarok.Units`, `Uninarok.Networking` e os testes de skills (`NeedsData` reportados como ignorados); gerar o build de release via Unity-MCP sem `DEVELOPMENT_BUILD` e sem o define do editor. (FR-3, FR-14)
+- [x] **T7.4** [quick] Verificação final: rodar as suítes EditMode e PlayMode de `Uninarok.World`, `Uninarok.Units`, `Uninarok.Networking` e os testes de skills (`NeedsData` reportados como ignorados); gerar o build de release via Unity-MCP sem `DEVELOPMENT_BUILD` e sem o define do editor. (FR-3, FR-14)
   *Done when:* as suítes passam, com as contagens reportadas; o build de release é bem-sucedido e não contém `SkillDevRows`, `SkillDevWindow`, `SkillDevCommands` nem `SkillDebugView`, e `/skill` é comando desconhecido nele.
 
 ---
