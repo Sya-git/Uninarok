@@ -48,6 +48,7 @@ namespace Uninarok.Effects
             new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
             new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
             new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 3),
         };
         readonly List<Material> materialList = new List<Material>();
 
@@ -255,12 +256,18 @@ namespace Uninarok.Effects
         /// <summary>Writes quad <paramref name="quad"/> of a quads submesh; corners in perimeter order, object space.</summary>
         public void WriteQuad(int submesh, int quad, in Vector3 c0, in Vector3 c1, in Vector3 c2, in Vector3 c3,
             in Vector2 uv0, in Vector2 uv1, in Vector2 uv2, in Vector2 uv3, Color32 color)
+            => WriteQuad(submesh, quad, c0, c1, c2, c3, uv0, uv1, uv2, uv3, color, Vector3.zero);
+
+        /// <summary>Como a sobrecarga sem pivô, gravando <paramref name="pivot"/> nos quatro vértices (FR-12, D41): o centro
+        /// do billboard no espaço do objeto da instância.</summary>
+        public void WriteQuad(int submesh, int quad, in Vector3 c0, in Vector3 c1, in Vector3 c2, in Vector3 c3,
+            in Vector2 uv0, in Vector2 uv1, in Vector2 uv2, in Vector2 uv3, Color32 color, in Vector3 pivot)
         {
             int v = QuadStart(submesh, quad);
-            vertices[v] = new EffectVertex(c0, color, uv0);
-            vertices[v + 1] = new EffectVertex(c1, color, uv1);
-            vertices[v + 2] = new EffectVertex(c2, color, uv2);
-            vertices[v + 3] = new EffectVertex(c3, color, uv3);
+            vertices[v] = new EffectVertex(c0, color, uv0, pivot);
+            vertices[v + 1] = new EffectVertex(c1, color, uv1, pivot);
+            vertices[v + 2] = new EffectVertex(c2, color, uv2, pivot);
+            vertices[v + 3] = new EffectVertex(c3, color, uv3, pivot);
         }
 
         /// <summary>A hidden layer or quad: four equal vertices (zero area), alpha 0; the submesh's material stays.</summary>

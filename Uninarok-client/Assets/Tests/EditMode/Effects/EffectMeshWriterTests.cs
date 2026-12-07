@@ -64,16 +64,20 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
-        public void Vertex_Is24BytesInAttributeOrder()
+        public void Vertex_Is36BytesInAttributeOrder()
         {
-            Assert.AreEqual(24, UnsafeUtility.SizeOf<EffectVertex>());
+            Assert.AreEqual(36, UnsafeUtility.SizeOf<EffectVertex>());
             Assert.AreEqual(0, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Position)));
             Assert.AreEqual(12, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Color)));
             Assert.AreEqual(16, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Uv)));
+            Assert.AreEqual(24, (int)Marshal.OffsetOf<EffectVertex>(nameof(EffectVertex.Pivot)));
 
             writer.BeginLayout(); writer.AddQuads(); Assert.IsTrue(writer.EndLayout(bounds));
             var m = writer.Mesh;
-            Assert.AreEqual(24, m.GetVertexBufferStride(0));
+            Assert.AreEqual(36, m.GetVertexBufferStride(0));
+            Assert.AreEqual(24, m.GetVertexAttributeOffset(VertexAttribute.TexCoord1));
+            Assert.AreEqual(VertexAttributeFormat.Float32, m.GetVertexAttributeFormat(VertexAttribute.TexCoord1));
+            Assert.AreEqual(3, m.GetVertexAttributeDimension(VertexAttribute.TexCoord1));
             Assert.AreEqual(0, m.GetVertexAttributeOffset(VertexAttribute.Position));
             Assert.AreEqual(12, m.GetVertexAttributeOffset(VertexAttribute.Color));
             Assert.AreEqual(16, m.GetVertexAttributeOffset(VertexAttribute.TexCoord0));
@@ -110,6 +114,34 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(new Vector3(21, 1, 0), vb[9].Position, "layer 2, corner 1 (top-right)");
             Assert.AreEqual(new Color32(255, 128, 64, 200), vb[9].Color);
             Assert.AreEqual(new Vector2(1, 1), vb[9].Uv);
+            foreach (var v in vb) Assert.AreEqual(Vector3.zero, v.Pivot, "sem pivô: 0 (STR)");
+        }
+
+        [Test]
+        public void WriteQuadWithPivot_StoresPivotOnTheFourCornersOnly_FR12()
+        {
+            writer.BeginLayout(); int s = writer.AddQuads(2); writer.EndLayout(bounds);
+            var pivot = new Vector3(2, 3, 4);
+            var color = new Color32(1, 2, 3, 4);
+            for (int q = 0; q < 2; q++)
+                writer.WriteQuad(s, q,
+                    new Vector3(-1, 1, 0), new Vector3(1, 1, 0), new Vector3(1, -1, 0), new Vector3(-1, -1, 0),
+                    new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0), color, pivot);
+            writer.Upload();
+            var vb = ReadBack();
+            for (int i = 0; i < 8; i++) Assert.AreEqual(pivot, vb[i].Pivot, "vértice " + i);
+            Assert.AreEqual(new Vector3(1, 1, 0), vb[5].Position, "o pivô não desloca a posição");
+            Assert.AreEqual(new Vector2(1, 1), vb[5].Uv);
+            Assert.AreEqual(color, vb[5].Color);
+
+            // A sobrecarga antiga sobre o mesmo quad volta o pivô a 0.
+            writer.WriteQuad(s, 1,
+                new Vector3(-1, 1, 0), new Vector3(1, 1, 0), new Vector3(1, -1, 0), new Vector3(-1, -1, 0),
+                new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0), new Vector2(0, 0), color);
+            writer.Upload();
+            vb = ReadBack();
+            Assert.AreEqual(pivot, vb[0].Pivot);
+            for (int i = 4; i < 8; i++) Assert.AreEqual(Vector3.zero, vb[i].Pivot, "vértice " + i);
         }
 
         [Test]
@@ -137,6 +169,8 @@ namespace Uninarok.Effects.Tests
                 Assert.AreEqual(0.55f, t.Position.y, 1e-6f, "top ring at Height");
                 Assert.AreEqual(1f, new Vector2(b.Position.x, b.Position.z).magnitude, 1e-5f, "bottom radius");
                 Assert.AreEqual(1.5f, new Vector2(t.Position.x, t.Position.z).magnitude, 1e-5f, "top radius");
+                Assert.AreEqual(Vector3.zero, b.Pivot, "cylinder sem pivô");
+                Assert.AreEqual(Vector3.zero, t.Pivot, "cylinder sem pivô");
             }
             Assert.AreEqual(vb[0].Position.x, vb[40].Position.x, 1e-5f, "seam closes");
             Assert.AreEqual(vb[0].Position.z, vb[40].Position.z, 1e-5f, "seam closes");
