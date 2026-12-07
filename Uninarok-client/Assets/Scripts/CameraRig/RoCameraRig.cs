@@ -9,6 +9,9 @@ namespace Uninarok.CameraRig
     /// </summary>
     public static class RoCameraRig
     {
+        // O mesmo canal de EffectSettings.ShakeChannel; o rig não referencia Uninarok.Effects (RoCameraShakeTests compara).
+        const int ShakeChannel = 1;
+
         public static RoCamera Create(RoCameraSettings settings)
         {
             var root = new GameObject("RoCameraRig");
@@ -36,6 +39,22 @@ namespace Uninarok.CameraRig
             composer.Composition.HardLimits.Enabled = false;
             composer.Lookahead.Enabled = false;
             composer.CenterOnActivate = true;
+
+            // O tremor dos efeitos (SPEC-0012 FR-14, plano 4.15, D48). Em play mode o Reset() do componente não roda, então
+            // todos os campos são preenchidos aqui.
+            var impulse = virtualCamera.AddComponent<CinemachineImpulseListener>();
+            impulse.ApplyAfter = CinemachineCore.Stage.Noise;       // depois da mira: desloca sem girar
+            impulse.ChannelMask = ShakeChannel;
+            impulse.Gain = 1f;                                      // a força é a do sinal (D55)
+            impulse.Use2DDistance = false;
+            impulse.UseCameraSpace = true;
+            impulse.SignalCombinationMode = CinemachineImpulseListener.SignalCombinationModes.UseLargest;
+            impulse.ReactionSettings = new CinemachineImpulseListener.ImpulseReaction
+            {
+                AmplitudeGain = 1f,
+                FrequencyGain = 1f,
+                Duration = 1f
+            };
 
             var ro = root.AddComponent<RoCamera>();
             ro.Settings = settings;

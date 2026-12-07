@@ -408,7 +408,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T15.2** [core] Implementar `ShakePart` (Kind Shake: comprimento = atraso + duração, não desenha) criando o evento com `CinemachineImpulseManager` (`NewImpulseEvent`/`AddImpulseEvent`, plano §4.15), com `Stop` e `StopAll` cancelando; criar o asset `NoiseSettings` do tremor (só posição, a partir do preset "6D Shake", com pico de cerca de 0,1 unidade) e ligá-lo em `EffectSettings`; remover `ShakeGain` de `EffectSettings` e do asset (D55); remover os Ignores. (FR-14, FR-9)
   *Done when:* `EffectShakeTests` passam, incluindo o caso sem alocação após o aquecimento.
 
-- [ ] **T15.3** [core] Acrescentar `CinemachineImpulseListener` (canal do tremor, `SignalCombinationMode.UseLargest`) à `CinemachineCamera` em `RoCameraRig` e no `RoCameraRig.prefab`, e `RoCameraShakeTests` (PlayMode): o impulso desloca a câmera sem girá-la, dois sobrepostos não passam de um, a pose volta ao fim. (FR-14)
+- [x] **T15.3** [core] Acrescentar `CinemachineImpulseListener` (canal do tremor, `SignalCombinationMode.UseLargest`) à `CinemachineCamera` em `RoCameraRig` e no `RoCameraRig.prefab`, e `RoCameraShakeTests` (PlayMode): o impulso desloca a câmera sem girá-la, dois sobrepostos não passam de um, a pose volta ao fim. (FR-14)
   *Done when:* `RoCameraShakeTests` passa (com um impulso ativo por N quadros e depois nenhum, a posição do `CameraTarget` é bit a bit igual à de uma câmera gêmea sem tremor) e os testes existentes de câmera passam.
 
 ## Fase 16: Entidades, golpes, comandos dev e preview (FR-8, FR-11, FR-13; plano §4.4, §4.8, §4.11, §4.12)
