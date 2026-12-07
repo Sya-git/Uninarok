@@ -44,6 +44,7 @@ namespace Uninarok.World.View
         MapSceneLoader _scenes;
         AddressablesUnitAssetSource _assets;
         WorldPresenter _presenter;
+        PresenterEffectEntities _effectEntities;
         CombatOverlay _overlay;
         SkillDatabase _skillDb;
         AsyncOperationHandle<SkillDatabase> _skillLoad;
@@ -236,6 +237,7 @@ namespace Uninarok.World.View
         internal void UsePresenter(WorldPresenter presenter)
         {
             _presenter = presenter;
+            _effectEntities = presenter != null ? new PresenterEffectEntities(presenter) : null;
             if (presenter != null && presenter.Timeline == null) presenter.Timeline = Session?.Timeline;
             if (presenter != null && Combat != null && Session != null)
             {
@@ -273,6 +275,7 @@ namespace Uninarok.World.View
         void ShowMap()
         {
             _presenter.Map = _map;
+            EffectSystem.Entities = _effectEntities; // pontas de entidade dos efeitos (SPEC-0012 FR-13)
             _presenter.Sync(Session.Model);
             FollowOwn();
             if (CameraRig != null) CameraRig.SnapToTarget();
@@ -352,6 +355,7 @@ namespace Uninarok.World.View
         {
             // O EffectSystem é dono do catálogo que recebe: tirar o nosso o libera (outro que o tenha trocado já o liberou).
             if (_effectCatalog != null && ReferenceEquals(EffectSystem.Catalog, _effectCatalog)) EffectSystem.Catalog = null;
+            if (_effectEntities != null && ReferenceEquals(EffectSystem.Entities, _effectEntities)) EffectSystem.Entities = null;
             if (_flow != null)
             {
                 _flow.MapLoadRequested -= OnMapLoadRequested;
