@@ -293,6 +293,26 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.IsEmpty(offenders);
         }
 
+        // SPEC-0012 FR-4, FR-12 (TASKS-0012 T17.1): o importador monta os assets de efeito, então o Core referencia o runtime.
+        [Test]
+        public void ImporterCoreAssembly_ReferencesTheEffectsRuntime()
+        {
+            CollectionAssert.Contains(ReferencesOf("Editor/RoImport/Core/Uninarok.RoImport.Core.asmdef"), "Uninarok.Effects");
+        }
+
+        // O player de efeitos não conhece câmera, unidades nem mundo: quem os liga a ele são os assemblies de fora.
+        static bool IsAboveEffects(string assembly) =>
+            assembly == "Uninarok.CameraRig" || assembly == "Uninarok.Units" || assembly.StartsWith("Uninarok.World", StringComparison.Ordinal);
+
+        [Test]
+        public void EffectsRuntimeAssembly_ReferencesNoCameraRigNoUnitsAndNoWorld()
+        {
+            CollectionAssert.IsEmpty(ReferencesOf("Scripts/Effects/Uninarok.Effects.asmdef").Where(IsAboveEffects).ToArray());
+
+            var compiled = Assembly.Load("Uninarok.Effects").GetReferencedAssemblies().Select(r => r.Name);
+            CollectionAssert.IsEmpty(compiled.Where(IsAboveEffects).ToArray());
+        }
+
         // FR-4: no particle system, no visual effect graph, no compute.
         static readonly Regex ForbiddenEffectApi = new Regex(@"\bParticleSystem\w*\b|\bUnityEngine\.VFX\b|\bVisualEffect\b|\bComputeShader\b|\bComputeBuffer\b");
 

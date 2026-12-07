@@ -439,7 +439,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 
 ## Fase 17: Custo, arquitetura e evidência da revisão (FR-4, FR-9, FR-12, FR-13, FR-14)
 
-- [ ] **T17.1** [core] Estender `RoArchitectureTests`: `Uninarok.RoImport.Core` referencia `Uninarok.Effects`; `Uninarok.Effects` não referencia `Uninarok.CameraRig`, `Uninarok.Units` nem assemblies `Uninarok.World*`. A checagem de VFX, partículas e compute já existente continua valendo. (FR-4, FR-12)
+- [x] **T17.1** [core] Estender `RoArchitectureTests`: `Uninarok.RoImport.Core` referencia `Uninarok.Effects`; `Uninarok.Effects` não referencia `Uninarok.CameraRig`, `Uninarok.Units` nem assemblies `Uninarok.World*`. A checagem de VFX, partículas e compute já existente continua valendo. (FR-4, FR-12)
   *Done when:* `RoArchitectureTests` passa.
 
 - [ ] **T17.2** [core] Estender `EffectAllocationTests` (PlayMode, NeedsData): mistura de 50 partes por dados (cópias e spr), 30 procedurais (as quatro entradas) e 10 tremores, com pontas em entidades em movimento: 0 B de GC por quadro em 300 quadros; 1.000 inícios e paradas com contexto após o aquecimento: 0 B. (FR-9, FR-12, FR-13, FR-14)
