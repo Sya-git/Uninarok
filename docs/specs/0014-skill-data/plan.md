@@ -1,13 +1,13 @@
 # PLAN-0014: Dados de skills
 
-| Implements | [spec.md](spec.md) (SPEC-0014; plano escrito antes da aprovação a pedido do dono, 2026-12-02) | Status | Implemented | Audience | Arquitetos, devs sêniores, IA |
+| Implements | [spec.md](spec.md) (SPEC-0014; plano escrito antes da aprovação a pedido do dono, 2026-12-02; revisado em 2026-12-07 para FR-10 e FR-11) | Status | Draft | Audience | Arquitetos, devs sêniores, IA |
 |---|---|---|---|---|---|
 
-> Este arquivo define o **como**. `FR-n` refere-se ao `spec.md`. Fatos e seu status: [original-client-skill-data.md](original-client-skill-data.md) (normativo para os fatos; um fato que este plano muda é corrigido lá no mesmo commit). Reaproveitados: fonte, writer, relatório e menu da família de importadores do [PLAN-0002](../0002-ro-import-foundation/plan.md) (§4.2, §4.7, §4.9, §4.11); leitura de lub (`RoLubReader`, `RoLuaReader`, `RoLuaTables`, `RoSkillTable`) e o padrão de subconjunto libconfig (`RoItemDb`) do [PLAN-0008](../0008-sprite-catalog/plan.md) §4.1, §4.2, D21; chaves de efeito (`EffectPath`, `EffectCatalogIndex`, entradas autoradas) do [PLAN-0012](../0012-effects/plan.md) §4.4, §4.7; o catálogo de cues (`SoundCatalog`, `SoundKey.Comparer`, `ISoundLookup`, `SoundCatalogEditor.Load`) e o centro falso do [PLAN-0013](../0013-audio/plan.md) §4.2, §4.11.
+> Este arquivo define o **como**. `FR-n` refere-se ao `spec.md`. Fatos e seu status: [original-client-skill-data.md](original-client-skill-data.md) (normativo para os fatos; um fato que este plano muda é corrigido lá no mesmo commit). Reaproveitados: fonte, writer, relatório e menu da família de importadores do [PLAN-0002](../0002-ro-import-foundation/plan.md) (§4.2, §4.7, §4.9, §4.11); leitura de lub (`RoLubReader`, `RoLuaReader`, `RoLuaTables`, `RoSkillTable`) e o padrão de subconjunto libconfig (`RoItemDb`) do [PLAN-0008](../0008-sprite-catalog/plan.md) §4.1, §4.2, D21; chaves de efeito (`EffectPath`, `EffectCatalogIndex`, entradas autoradas) do [PLAN-0012](../0012-effects/plan.md) §4.4, §4.7; o catálogo de cues (`SoundCatalog`, `SoundKey.Comparer`, `ISoundLookup`, `SoundCatalogEditor.Load`) e o centro falso do [PLAN-0013](../0013-audio/plan.md) §4.2, §4.11. Revisão 2026-12-07 (FR-10, FR-11): consome do PLAN-0012 o contexto de reprodução (§4.12), as partes por dados (`RoEffectRow`, `RoEffectRowParser`, `RoEffectRowAssets.Build` em memória, `EffectRowData`; §4.13), os procedurais por família (`IEffectProcedure`, `EffectProcedures`, `EffectProcedureParams`; §4.14), o tremor (§4.15) e as decisões D42, D45, D46, D47; referência normativa dos parâmetros: [effect-parameters.md](../0012-effects/effect-parameters.md).
 
 ## 1. Restrições e premissas
 
-Satisfaz FR-1, FR-8, FR-9.
+Satisfaz FR-1, FR-8, FR-9 (e FR-10, FR-11 na revisão de 2026-12-07).
 
 - **Nenhum pacote novo, nenhuma biblioteca de terceiros.** Os arquivos lub passam pelo GRF (`RoLubReader`) e pelo nosso leitor de subconjunto de Lua; só tabelas de dados são lidas, funções de acesso são puladas (o leitor já pula `function … end`).
 - **Arquivos do client** (dados de trabalho, à mão; nenhum arquivo GRF é aberto), em `Assets/Editor/GRF Resources~/data/`:
@@ -34,11 +34,13 @@ Satisfaz FR-1, FR-8, FR-9.
 - **Db do servidor:** 1.170 skills (3 fora de `SKID`), 16 com `Guild: true` (corrigido de 18, D13), 113 `NPC_*` (todas em `SKID`; as outras 88 `NPC_*` do client não estão no servidor e ficam fora da cobertura). O `enum useskill_fail_cause` de `clif.h` tem 88 causas; 70 mapeiam por nome (`USESKILL_FAIL_X` → `MSI_USESKILL_FAIL_X`); 18 não: `LEVEL`, `STUFF_INSUFFICIENT`, `SKILLINTERVAL`, `MONEY` (candidata `MSI_SKILL_FAIL_MONEY`), `THIS_WEAPON` (candidata `MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON`), `REDJAMSTONE`, `BLUEJAMSTONE`, `MANUAL_NOTIFY`, `EXPLOSIONSPIRITS`, `HP_TOOMANY`, `NEED_ROYAL_GUARD_BANDING`, `NEED_EQUIPPED_WEAPON_CLASS`, `NEED_MORE_BULLET`, `COINS`, `MSG`, `GC_WEAPONBLOK_ON`, `EMPTY_SERVANTWEAPON`, `NO_SPACE_BEHIND_THE_TARGET`.
 - **Wavs.** O dono colocou wavs em `Assets/Data/Audio/` (2026-12-02). Os cues resolvem contra o que o `SoundCatalog` tiver na importação; um nome que ele não conhece não guarda cue e é listado (FR-8). A resolução de cues também é testada com o centro falso (aceitação do FR-4).
 - **Assets de efeito.** `Art/Imported/effect/_index.asset` existe (SPEC-0012); as entradas de efeito autoradas hoje são as três do warp portal e o modelo da armadilha.
+- **Fonte da importação mecânica** (FR-11; revisão 2026-12-07): `Tools/refs/rustnarok-client/src/fx/effects.txt` (caminho relativo à raiz do repositório, fora do git; MIT / Apache-2.0, `LICENSE-MIT` e `LICENSE-APACHE` na mesma cópia). Texto UTF-8, uma linha por fato, campos separados por TAB, `#` = comentário; o cabeçalho do arquivo (linhas 1-32) define os tipos. Contagem em 2026-12-07: 5.876 linhas de dados. Tipos lidos (§4.8): `str`, `part`, `ring`, `spr`, `func … quake`, `wav`, `length` (desenho e som, por id de efeito); `hit`, `caster`, `cast`, `struck`, `used`, `ground`, `skill` (relações skill → efeito); `unit` (tipo de unidade de chão → efeito). Tipos só listados como não suportados (FR-11): `misc`, `item`, `status`, `minid`, `facing`, `point`, `swing`, `wdelay`, `unitw`, `unitr`, `area`, `every`, `keep`, `rsm`, `trap`, `skillwav`, `hitwav`, `hitquake`, `skillquake` e qualquer tipo novo. Fatos medidos: 9 linhas `str` com `%d` e sorteio (`firewall%d 1 2`, `firehit%d 1 3`, `meteor%d 1 3`…); 15 linhas `str` com pasta de textura própria; `caster`, `hit` e `unit` repetidos são sobrescritos pelo último no loader do rustnarok (`effects.rs`, `HashMap::insert`; por exemplo `caster 11` nas linhas 2635 e 3416), enquanto `cast`, `struck`, `used`, `ground` e `skill` acumulam (`struck 84 caster 93` aparece duas vezes); 463 linhas `skill` com os papéis `hitEffectId`, `beforeHitEffectId`, `beginCastEffectId`, `successEffectId`, `effectIdOnCaster`, `effectId` (mais os que o parser encontrar, listados). Os ids 12, 16, 17, 24, 31, 54-59, 288, 312, 320 só têm linhas `wav` no arquivo: são desenhados em código no rustnarok (`effects.rs` `Banded`, `prims/burst.rs`, `prims/first.rs`, `prims/balls.rs`, `prims/bolts.rs`).
+- **Tipos de unidade de chão.** Os números das linhas `unit` do `effects.txt` são os `UNT_` do rathena; o servidor deste projeto é o Hercules. Os números são o valor que o pacote `ZC_SKILL_ENTRY` leva, então a chave continua sendo o número; a conferência é contra o enum anônimo "The client view ids for land skills" de `Hercules-2026.09/src/map/skill.h` (linha 1653: `UNT_SAFETYWALL = 0x7e` e incrementos implícitos até `UNT_BOOKOFCREATINGSTAR`, depois `UNT_GD_LEADERSHIP = 0xc1`…). Fatos lidos: 126 `UNT_SAFETYWALL`, 127 `UNT_FIREWALL`, 128 `UNT_WARP_WAITING`, 129 `UNT_WARP_ACTIVE`, 261 `UNT_FIRE_RAIN` (= 0x105, como o comentário da linha 1790); as auras de guild 0xc1-0xc4 (193-196) colidem na sequência implícita com `UNT_GROUNDDRIFT_WATER`, `UNT_GROUNDDRIFT_FIRE`, `UNT_DEATHWAVE` e `UNT_WATERATTACK` (o `effects.txt` dá 193 → 641 e 194 → 642, as derivas de chão). Os nomes das notas de `globals/base.csv` (`UNT_WARPPORTAL`, `UNT_PRE_WARPPORTAL`) são do lead, não do Hercules; só o número vale (§4.8).
 - **Só thread principal** para toda API Unity (importação, viewer, carga em tempo de execução).
 
 ## 2. Arquitetura
 
-Satisfaz FR-1 a FR-9.
+Satisfaz FR-1 a FR-9 (e FR-10, FR-11: nós `ETX`, `EFT`, `UNT`, `ERA` e os passos 0 e 2b abaixo).
 
 ```mermaid
 flowchart TB
@@ -49,6 +51,8 @@ flowchart TB
     AUT["authored CSVs<br/>Assets/Editor/RoImport/Skills/Data/**.csv"]
     SND["SoundCatalog.asset (SPEC-0013)"]
     EFX["effect _index.asset (SPEC-0012)"]
+    ETX["rustnarok effects.txt<br/>Tools/refs (fora do git)"]
+    SKH["Hercules src/map/skill.h"]
   end
   subgraph CORE["Uninarok.RoImport.Core / Skills (pure)"]
     DEC["RoSkillClientTables<br/>(decode, per file)"]
@@ -57,10 +61,13 @@ flowchart TB
     RCS["RoSkillAuthored (CSV readers)"]
     BLD["RoSkillDataBuilder<br/>merge, resolve ids, cues, paths, coverage"]
     REP["RoSkillDataReport (listing text)"]
+    EFT["RoEffectsTxt<br/>(lines, relations, units;<br/>part/ring/spr/quake via RoEffectRowParser)"]
+    UNT["RoHerculesUnitTypes"]
   end
   subgraph ED["Uninarok.RoImport.Editor / Skills"]
     IMP["RoSkillDataImporter<br/>menu, write, Addressables"]
     WIN["RoSkillDataWindow (viewer)"]
+    ERA["RoEffectRowWriter<br/>RoEffectRowAssets.Build (SPEC-0012),<br/>write, ledger effectrow, index"]
   end
   subgraph RT["Uninarok.SkillData (run time)"]
     AS["6 generated assets<br/>Assets/Data/Skills/*.asset"]
@@ -83,18 +90,25 @@ flowchart TB
   AS --> DB
   DB --> C15["SPEC-0015"]
   BLD --> WIN
+  ETX --> EFT
+  SKH --> UNT
+  EFT --> ERA
+  ERA -- "row assets + index" --> EFX
+  EFT --> BLD
+  UNT --> BLD
 ```
 
 **Ordem da importação** (uma chamada, `RoImport.SkillData`, editor, thread principal):
 
 1. Decodificar os arquivos do client em ordem de dependência, cada um opcional: `skillid` (`SKID`), `jobinheritlist` (`JOBID`, `JOB_INHERIT_LIST`), `skilltreeview` (importa `JOBID`, `SKID`), as quatro `skillinfolist*` (importam `SKID`), `actorstate` (`ACTOR_STATE`), `effectid` (`EFID`), `skilleffectinfolist` (importa `SKID`, `ACTOR_STATE`, `EFID`), depois o CSV de mensagens. Um arquivo ausente é um aviso `SourceMissing` e uma tabela vazia; um arquivo que depende dele decodifica o que puder e lista o resto como não decodificável (arquivo e chave).
 2. Ler o db do servidor, depois cada CSV autorado.
-3. Construir, nesta ordem (cada passo precisa do anterior): catálogo → tabela de efeitos (nomes para ids, nomes de wav para cues, caminhos de partes verificados) → tabela skill-para-efeito → tabela de motions → mensagens → constantes.
+   - **2b (FR-11).** Ler `effects.txt` (`RoEffectsTxt.Load`, §4.8) e o enum de unidades do `skill.h` (`RoHerculesUnitTypes`). Com o arquivo presente: montar em memória um `EffectAsset` por linha `part`/`ring`/`spr`/`func quake` (`RoEffectRowAssets.Build`, PLAN-0012 §4.13), escrever os que mudaram, remover os órfãos do ledger `effectrow`, e reconstruir o índice de efeitos (`RoImportApi.EffectIndex`) **antes** do passo 3, para que `effectKeyExists` e `UsesHits` vejam as chaves novas. Sem o arquivo: um aviso `SourceMissing`, nenhum asset de linha tocado, e o passo 4 não reescreve `EffectTable.asset` nem `SkillEffects.asset` (D16).
+3. Construir, nesta ordem (cada passo precisa do anterior): catálogo → tabela de efeitos (nomes para ids, entradas autoradas por cima das importadas, nomes de wav para cues, caminhos de partes verificados) → tabela skill-para-efeito (decodificada, depois importada, depois autorada por cima) → tabela de motions → mensagens → constantes.
 4. Calcular a listagem (FR-8), escrever cada um dos seis assets só quando o conteúdo mudou, imprimir o relatório.
 
 ## 3. Assemblies e layout de arquivos
 
-Satisfaz FR-1 a FR-9.
+Satisfaz FR-1 a FR-9 (e FR-10, FR-11 na tabela da revisão).
 
 | Assembly | Caminho | Conteúdo |
 |---|---|---|
@@ -107,11 +121,24 @@ Satisfaz FR-1 a FR-9.
 
 Os assets gerados nunca são editados à mão (CLAUDE.md); são reconstruídos a partir das entradas a cada importação.
 
+**Revisão 2026-12-07 (FR-10, FR-11): arquivos novos e alterados.** Nenhum assembly novo; `Uninarok.RoImport.Core` e `.Editor` já referenciam `Uninarok.Effects` (PLAN-0012 §3).
+
+| Assembly | Arquivos |
+|---|---|
+| `Uninarok.SkillData` | `SkillEnums.cs`: `EffectPartKind` ganha `Part`, `Ring`, `Spr`, `Shake`, `Sound` no fim; `DataSource` ganha `Imported` no fim (§4.1, D14) |
+| `Uninarok.RoImport.Core` | novos em `Core/Skills/`: `RoEffectsTxt.cs` (leitor do `effects.txt`, tabelas por id e relações, §4.8), `RoEffectsTxtRevision.cs` (revisão da cópia local), `RoHerculesUnitTypes.cs` (enum de unidades do `skill.h`); alterados: `RoSkillDataBuilder` (entradas importadas, precedência, famílias), `RoSkillDataReport` (seção de importação e de famílias), `RoSkillCsv`/`RoSkillCsvTypes`/`RoSkillAuthored` (tabela `families/`, §4.4), `RoSkillProvenance` (origem importada: linha e revisão) |
+| `Uninarok.RoImport.Editor` | novo em `Editor/Skills/`: `RoEffectRowWriter.cs` (escreve os assets de `RoEffectRowAssets.Build`, ledger `effectrow`, aviso de copyright, índice); alterados: `RoSkillDataImporter` (passo 2b), `RoImportSettings` (`EffectsTxtPath`), `RoImportOptions` (`EffectsTxtPath`, `HerculesSkillHPath`), `RoSkillDataWindow` (origem importada, família pendente) |
+| `Uninarok.Effects` (código da SPEC-0012, tarefas desta spec, FR-10) | uma classe por família portada em `Playback/Procedures/<Family>Procedure.cs`, seus parâmetros em `Data/EffectProcedureParams.cs`, registro em `EffectProcedures` (§4.9) |
+| Dados autorados | `Assets/Editor/RoImport/Skills/Data/families/*.csv` (novo, §4.4); `effects/procedural-<family>.csv` (uma por família, §4.9) |
+| Dados gerados | `Art/Imported/effect/texture/effect/_imported/<id>/<n>.<part\|ring\|spr\|shake>.asset` (caminho e chave do PLAN-0012 §3, `KeyFor`) e `Art/Imported/effect/texture/effect/_imported/NOTICE-rustnarok.txt` (texto de `LICENSE-MIT` e `LICENSE-APACHE` da cópia local e a revisão); ledger `Assets/Editor/RoImport/Ledger/effectrow.json` |
+| Entradas procedurais | `Data/Effects/Authored/texture/effect/_authored/<family>/<id>.proc.asset` (feitas à mão com o construtor de efeitos autorados da SPEC-0012, como as do PLAN-0012 §4.14) |
+| Testes | novos em `Assets/Tests/EditMode/RoImport/Skills/` e `Assets/Tests/EditMode/Effects/` (§6) |
+
 ## 4. Contratos dos componentes
 
 ### 4.1 Dados de runtime
 
-Satisfaz FR-2 a FR-7.
+Satisfaz FR-2 a FR-7 (e FR-11: `Imported`, tipos de parte importados).
 
 ```csharp
 namespace Uninarok.SkillData
@@ -164,6 +191,15 @@ namespace Uninarok.SkillData
     public enum SkillConstantKey : byte { CastBarWidth, CastBarHeight, CastBarBorder, CastBarFill, CastBarBack, CastBarBorderColour, CastBarOverHead, SkillNameSeconds, BeforeHitLeadMs, UseHoldMinMs, AutoCounterStanceMs, TargetCursorAction }
     [Serializable] public struct SkillConstant { public SkillConstantKey Key; public float Number; public Color32 Colour; public DataSource Source; public bool ToCheck; }
 }
+```
+
+**Revisão 2026-12-07 (FR-10, FR-11; D14):** os dois enums crescem só no fim (os assets serializam o valor numérico, então nada existente muda):
+
+```csharp
+public enum DataSource : byte { Data, Server, Lead, Unknown, Imported }                    // Imported = linha gerada do effects.txt (sempre ToCheck)
+public enum EffectPartKind : byte { Str, Sprite, Quad, Cylinder, Model, Procedural, Part, Ring, Spr, Shake, Sound }
+// Part/Ring/Spr/Shake: Asset = chave _imported de KeyFor; Duplicates 1, DelayMs 0, DurationMs 0 (o tempo e as cópias estão no asset, PLAN-0012 D42).
+// Sound: só som (Asset ""), Wav/Cue e DelayMs da linha `wav`; o runtime não inicia efeito para ela (impacto na SPEC-0015, §7).
 ```
 
 Os seis assets são `ScriptableObject`s que guardam arrays ordenados desses tipos (catálogo por id, mais jobs por id e `SkillIdsByJob`; linhas de motion por (skill, conjurador) mais `Defaults[3]`; entradas de efeito por id, partes e nomes `EF_*` → id; linhas skill-para-efeito por skill, refs, tipos de unidade de chão → efeito, `CastAuraByElement[10]`, `LockOnEffect`, `CellMarkerEffect`, `PerBlowRule`; mensagens por causa; constantes por chave). Arrays ordenados mantêm os arquivos serializados determinísticos.
@@ -234,7 +270,7 @@ public sealed class RoSkillDb { public static bool TryRead(string text, out RoSk
 
 ### 4.4 Dados autorados: tabelas CSV
 
-Satisfaz FR-2 a FR-7, FR-8.
+Satisfaz FR-2 a FR-7, FR-8 (e FR-10: `families/`; FR-11: precedência sobre o importado).
 
 Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela é lido, em ordem ordinal de arquivo, para que os lotes de autoria adicionem seus próprios arquivos e não editem os dos outros (§4.7). Regras de todo arquivo: linha de cabeçalho fixa por tabela, `#` inicia uma linha de comentário, células aparadas, sem vírgula dentro de células, vazio = não informado; toda linha termina com `Source` (`Data|Server|Lead|Unknown`) e `ToCheck` (`1|0`), depois um `Note` opcional. Uma skill é escrita como seu nome de id (`SM_BASH`) ou número; um efeito como seu número ou nome `EF_*`.
 
@@ -249,6 +285,7 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 | `globals/` | `Kind,Key,Effect,Source,ToCheck,Note` | `Kind` = `unit` (chave = tipo de unidade de chão), `aura` (chave = elemento), `lockon`, `cellmarker`, `perblow`, `perblow-except` (chave = skill, o efeito pode ser `none`), `perblow-damagetype` (chave = tipo) |
 | `refusals/` | `Cause,HerculesName,MsiKey,Source,ToCheck,Note` | causas de `enum useskill_fail_cause` em `src/map/clif.h` do Hercules |
 | `constants/` | `Key,Value,Unit,Source,ToCheck,Note` | `Key` = nome de `SkillConstantKey`; cores `#rrggbbaa` |
+| `families/` (revisão 2026-12-07, FR-10) | `Effect,Family,Reference,Source,ToCheck,Note` | id (ou intervalo) de efeito → nome de família de procedural (`EffectProcedures`) que o desenha; `Reference` = arquivo do rustnarok (`src/fx/prims/burst.rs`); uma família ainda não registrada torna o id "pendente de <família>" na listagem (§4.9). Não é lida em tempo de execução |
 
 - **Constantes** (FR-7; `constants/base.csv`, escrito pelo lote `base`). Valores sem fato são placeholders para a SPEC-0015 poder desenhar; o dono os ajusta no CSV:
 
@@ -270,10 +307,11 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 - **Regra de mapeamento de recusas** (FR-6): as 18 causas sem chave de mesmo nome (§1) ganham uma linha autorada só onde o texto em inglês de uma chave mantida diz claramente a mesma coisa (`MONEY` → `MSI_SKILL_FAIL_MONEY`, `THIS_WEAPON` → `MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON`; Lead, ToCheck 1). Toda outra causa fica sem mapeamento e é listada; sem adivinhar.
 - **Regra de mesclagem** (FR-8, D3): por chave, um valor autorado vence um decodificado. Onde ambos existem e diferem (uma linha de motion contra o `beginMotionType` do client, um papel skill-efeito contra a linha decodificada, um nome decodificado contra um autorado), o valor autorado é usado e o par é listado como conflito a cada execução até um dos lados mudar. Dados decodificados nunca são escritos de volta em um CSV, então uma nova decodificação não pode tocar uma linha autorada.
 - Chaves duplicadas entre arquivos: vence o primeiro arquivo em ordem ordinal, os outros são listados. Uma célula malformada é listada com arquivo e linha; a linha é pulada.
+- **Autorado sobre importado** (FR-11, D15; a mesma regra do D3, agora com três camadas: decodificado < importado < autorado). Chaves: tabela de efeitos por **id de efeito** (qualquer linha autorada de um id substitui todas as partes importadas dele); skill-para-efeito por **(skill, papel)**, e uma linha `none` autorada vale para a skill inteira; `globals` por tipo de unidade (`unit`), por skill (`perblow-except`) e por elemento (`aura`). Cada chave em que os dois lados existem e diferem é listada como divergência (autorado, importado, linha do `effects.txt`) a cada execução, até um dos lados mudar. Aceitar a linha importada é apagar a autorada no CSV (decisão do dono, por linha).
 
 ### 4.5 Builder e listagem: `RoSkillDataBuilder`, `RoSkillDataReport`
 
-Satisfaz FR-2 a FR-8.
+Satisfaz FR-2 a FR-8 (e FR-10, FR-11 na revisão de 2026-12-07).
 
 ```csharp
 public sealed class RoSkillDataBuilder
@@ -286,20 +324,35 @@ public sealed class RoSkillDataReport { public string ToText(); public int ToChe
 public sealed class RoSoundKeyLookup : ISoundLookup { public RoSoundKeyLookup(SoundCatalog catalog); }   // dicionário sobre Keys/Cues com SoundKey.Comparer; sem aviso, sem arquivo em Library (D5)
 ```
 
+Revisão 2026-12-07 (FR-10, FR-11): `Build` ganha dois parâmetros opcionais no fim (chamadores e testes existentes compilam sem mudança):
+
+```csharp
+public static RoSkillDataResult Build(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
+                                      RoSkillAuthored authored, ISoundLookup sounds, Func<string, bool> effectKeyExists,
+                                      IReadOnlyList<RoUseSkillFailCause> causes = null,
+                                      RoEffectsTxt imported = null,                       // null = sem fonte (D16)
+                                      RoHerculesUnitTypes units = null,                   // null = conferência de unidades pulada, listada
+                                      Func<string, bool> familyExists = null);            // EffectProcedures.TryGet; null = nenhuma registrada
+public sealed class RoSkillDataResult { /* … */ public bool HasImported; }              // false: o importador não reescreve EffectTable nem SkillEffects
+```
+
 - **Catálogo:** todo id de `SKID` mais toda skill só-do-servidor (nomeada pelo seu `Name` do servidor); nomes por idioma das listas de info (lista base = pt-BR); flags: flags de esconder autoradas, `Guild`/`FreeCast*` do servidor vindos do db com as linhas de servidor autoradas por cima. Jobs das tabelas decodificadas, `Covered` da lista; um nome coberto que não é um job decodificado é listado.
 - **Tabela de efeitos:** nomes `EF_*` → ids de `EffectIds`; o `Asset` de cada parte é normalizado com `EffectPath.TryNormalize` e verificado com `effectKeyExists` (chaves do índice mais entradas autoradas); cada `Wav` é resolvido uma vez por `sounds` e o cue guardado ao lado de `DelayMs`; sem wav → sem cue; wav desconhecido → sem cue, listado uma vez.
 - **Skill-para-efeito:** linhas decodificadas (nomes resolvidos, wavs resolvidos), depois linhas autoradas por cima (§4.4). Um nome não resolvido ou um id sem entrada de efeito continua como ref com `EffectId = -1` / seu id e `Given`, e é listado. Cobertura: toda skill `NPC_*` que o db do servidor define e toda skill que um job coberto lista precisa de uma linha ou `none`; qualquer outra skill sem linha responde `Missing`.
 - **Motions:** linhas autoradas (`all` expande para os três tipos) → `beginMotionType` do client pela tabela de estados de ator para Player e Doram (D6) → `Defaults`.
 - **Texto da listagem** (`ToText`, determinístico, cultura invariante): contagens de decodificação por arquivo, arquivos ausentes, entradas não decodificáveis; skills sem linha de motion ou efeito por job coberto e para `NPC_*` (uma skill que vários jobs cobertos listam é contada sob cada um); nomes de efeito não resolvidos por skill e papel com contagens de resolvidos/não resolvidos; ids de efeito de skill sem entrada; verificações de efeito (nomes duplicados, nomes sem id, ids usados sem partes, caminhos de partes sem asset, wavs sem cue); estados de ator sem ação; conflitos; linhas de lead ainda a verificar; linhas autoradas malformadas. Cada item uma vez, cada seção com sua contagem.
+- **Seção de importação** (FR-11, revisão 2026-12-07): caminho e revisão da fonte (ou "ausente"); contagens por tipo de linha (lidas, usadas); tipos não suportados com contagem e a primeira linha de cada; parâmetros fora da referência e valores não tratados (`EffectRowData.Unhandled`) por nome com contagem; parâmetros de `str`/`wav`/`unit` não suportados (sorteio `%d`, pasta de textura, `once`, `hold`), por id; chaves repetidas na fonte (sobrescritas ou acumuladas, §4.8); divergências autorado × importado (§4.4); ids de skill da fonte fora do catálogo; tipos de unidade sem `UNT_` no Hercules e números com dois nomes (§4.8). As contagens de entradas e refs por origem (`Data`, `Imported`, `Lead`, `Server`).
+- **Seção de famílias** (FR-10): todo id usado (FR-5 e globais) sem entrada no FR-4 é classificado: "pendente de <família>" (o id está em `families/` e a família não está registrada), "família registrada sem entrada" (falta a linha `procedural-<família>.csv`) ou "sem fonte" (nem `effects.txt`, nem `families/`, nem autorado); agrupado por família com contagem, para que cada família vire uma tarefa.
 
 ### 4.6 Editor: importador, viewer, menus
 
-Satisfaz FR-1, FR-8, FR-9.
+Satisfaz FR-1, FR-8, FR-9 (e FR-11).
 
 - `RoImport.SkillData(RoImportOptions o = null)` e `RoSkillDataImporter.Run`: ordem do §2; sounds = `new RoSoundKeyLookup(SoundCatalogEditor.Load())` (um lookup vazio com um aviso quando não há catálogo); `effectKeyExists` das chaves de `EffectCatalogIndex` mais `t:EffectAsset` em `Data/Effects/Authored`. Assets escritos por `RoAssetWriter.UpsertObject` em `RoOutputPaths.Data(roots, "Skills", …)`, então uma execução sem mudanças não escreve nada (FR-1 "uma segunda execução não muda nada"; D2). Grupo Addressables `skills-data` garantido de forma idempotente, como `SoundAddressables.Ensure`.
 - **Só console:** condições esperadas (arquivo ausente, entrada não decodificável) são um `LogWarning` cada (PLAN-0002 §4.9); a listagem é um `Debug.Log` com o `ToText` inteiro. Nada é salvo em disco além dos seis assets.
 - Menus (`Tools/Ragnarok/Skills/`): `Import Skill Data` (construir, escrever, imprimir), `Print Skill Data Listing` (construir, imprimir, não escrever nada), `Skill Data Viewer`.
 - **Viewer** `RoSkillDataWindow`: abas por tabela; filtro por id, nome, job, fonte, a-verificar; um job mostra seu pai e sua lista; uma skill mostra os jobs que a listam, sua linha de catálogo, seu motion resolvido por tipo de conjurador com a origem, suas refs de efeito com cada parte (asset presente ou não, cue ou não), e o arquivo e linha autorados de cada valor (o builder o guarda, só no lado do editor). Só leitura: edições vão para os CSVs, depois `Import`.
+- **Revisão 2026-12-07 (FR-11):** `RoImportSettings.EffectsTxtPath` (padrão `../Tools/refs/rustnarok-client/src/fx/effects.txt`, relativo ao projeto Unity) e `RoImportOptions.EffectsTxtPath`; o `skill.h` é achado como o `clif.h` (`FindClifH`, ancestral do db com `src/map/skill.h`), sobrescrevível por `RoImportOptions.HerculesSkillHPath`. O passo 2b roda dentro de uma `RoImport.Session` (a mesma do `RoBatch`), que dá o `RoImportContext` para `RoEffectRowAssets.Build` e salva os ledgers. `Print Skill Data Listing` lê a fonte e monta os assets em memória, mas não escreve nada (nem assets de linha, nem índice). O viewer mostra, por entrada e ref importada, a linha do `effects.txt` e a revisão; por id pendente, a família que falta.
 - **Guarda de dev** (D10): os três são código só de editor (em `Uninarok.RoImport.Editor`, `includePlatforms: [Editor]`), então nenhum build os contém; nenhum comando in-game é adicionado. `docs/devtools-commands.md` §3 ganha duas linhas (o viewer, o menu de listagem) na mesma task do código.
 
 ### 4.7 Volume de autoria
@@ -329,16 +382,110 @@ Os números por job são a lista própria de cada job; o total de um lote conta 
 
 Em cada task de lote: linhas skill-efeito ou `none` para toda skill que os jobs do lote listam (uma skill que um lote anterior já cobre é deixada de lado), linhas de motion só onde diferem do padrão, flags de esconder, e os ids de efeito que introduz (um id que um lote anterior autorou é reutilizado, não repetido), com qualquer entrada autorada da SPEC-0012 de que uma parte precise. Done when a listagem mostra 0 linhas faltando para os jobs do lote.
 
+### 4.8 Importação mecânica do `effects.txt`: `RoEffectsTxt`, `RoEffectRowWriter`, `RoHerculesUnitTypes`
+
+Satisfaz FR-11 (e FR-4, FR-5, FR-8). Revisão 2026-12-07.
+
+```csharp
+namespace Uninarok.RoImport.Core.Skills
+{
+    public enum RoEffectsTxtRole : byte { Hit, Caster, Cast, StruckCaster, StruckTarget, UsedCaster, UsedTarget, GroundCell, GroundCaster, Skill }
+    public sealed class RoEffectsTxtStr { public int EffectId, Line; public string File, TextureFolder; public bool Attached, Once, Hold; public int RandomFrom, RandomTo; }   // RandomTo 0 = sem sorteio
+    public sealed class RoEffectsTxtWav { public int EffectId, Line, DelayMs; public string File; public int RandomFrom, RandomTo; }
+    public sealed class RoEffectsTxtRelation { public RoEffectsTxtRole Role; public int SkillId, EffectId, Line; public string SkillWhen; }   // EffectId -1 = nenhum; SkillWhen só em Skill
+    public sealed class RoEffectsTxtUnit { public int UnitType, EffectId, Line; public bool Once; }
+
+    public sealed class RoEffectsTxt
+    {
+        public static RoEffectsTxt Parse(string text, string revision);       // puro, nunca lança; linhas ruins vão para Problems
+        public static RoEffectsTxt Load(string path);                         // null quando o arquivo não existe; revisão por RoEffectsTxtRevision
+        public string Revision;                                               // commit da cópia local, ou "unknown"
+        public IReadOnlyDictionary<int, IReadOnlyList<RoEffectsTxtStr>> Strs;
+        public IReadOnlyDictionary<int, IReadOnlyList<RoEffectRow>> Rows;     // part, ring, spr, quake (RoEffectRowParser.TryParseLine, PLAN-0012 §4.13), Index já atribuído
+        public IReadOnlyDictionary<int, IReadOnlyList<RoEffectsTxtWav>> Wavs;
+        public IReadOnlyDictionary<int, int> LengthTicks;                    // `length`, ticks de 16 ms
+        public IReadOnlyList<RoEffectsTxtRelation> Relations;                 // na ordem do arquivo, já com a regra de repetição aplicada
+        public IReadOnlyList<RoEffectsTxtUnit> Units;
+        public IReadOnlyDictionary<string, int> LineCounts, UnsupportedCounts;   // por tipo de linha
+        public IReadOnlyList<string> Problems;                                // "linha N: motivo"
+        public IReadOnlyList<string> Repeated;                                // chaves repetidas na fonte, com a regra aplicada
+    }
+    public static class RoEffectsTxtRevision { public static string Read(string effectsTxtPath); }   // sobe até a raiz da cópia: .git/HEAD → ref → refs/heads ou packed-refs; senão um REVISION de texto; senão "unknown"
+    public sealed class RoHerculesUnitTypes
+    {
+        public static bool TryRead(string skillH, out RoHerculesUnitTypes units, out string reason);   // o enum "client view ids for land skills"
+        public bool TryGetNames(int unitType, out IReadOnlyList<string> names);                     // mais de um nome = colisão
+    }
+}
+namespace Uninarok.RoImport.Editor.Skills
+{
+    public static class RoEffectRowWriter
+    {
+        /// Para cada RoEffectRow: RoEffectRowAssets.Build (PLAN-0012) em memória, RoAssetWriter.UpsertObject no caminho do PLAN-0012 §3,
+        /// entrada no ledger `effectrow` (origem = "effects.txt#<chave>", hash = texto da linha + revisão + hashes das texturas resolvidas);
+        /// remove saídas do ledger cuja chave sumiu; escreve NOTICE-rustnarok.txt; devolve as contagens. write=false: só conta.
+        public static RoEffectRowWriteResult Write(RoImportContext ctx, RoEffectsTxt source, bool write);
+    }
+}
+```
+
+- **Leitura** (`RoEffectsTxt.Parse`, test-first): divide por TAB; `part`/`ring`/`spr`/`func … quake` vão para `RoEffectRowParser.TryParseLine` (a precedência e o significado dos parâmetros são do PLAN-0012 §4.13 e da [referência](../0012-effects/effect-parameters.md); este leitor não reinterpreta nenhum). Repetição: `hit`, `caster` e `unit` com a mesma chave → vale a última linha, como no loader do rustnarok (`effects.rs`, `HashMap::insert`); `cast`, `struck`, `used`, `ground`, `skill` acumulam na ordem do arquivo, também como lá (D19). Toda repetição vai para `Repeated`.
+- **Tabela de efeitos (FR-4) por id**, origem `Imported`, `ToCheck` 1, na ordem: (1) uma parte `Str` por linha `str`, `Asset` = `texture/effect/<file>.str` normalizado por `EffectPath.TryNormalize`, `Attached` da coluna "segue", `DurationMs` = `length` × 16 quando há `length` para o id; `%d` com sorteio → a variante `RandomFrom` e o sorteio listado (D17); pasta de textura própria, `once`, `hold` → listados por id; (2) uma parte por `RoEffectRow`, `Kind` `Part`/`Ring`/`Spr`/`Shake`, `Asset` = `RoEffectRowParser.KeyFor(row)`, `Duplicates` 1, `DelayMs` 0, `DurationMs` 0, `Loop` falso (PLAN-0012 D42), `Attached` = `attachedEntity` (part, ring) ou a coluna "segue" (spr); (3) som: cada linha `wav` com atraso 0 vai para a primeira parte do id ainda sem wav; as demais (atraso > 0, ou sem parte livre) viram uma parte `Sound` com `Wav` e `DelayMs` da linha; `%d` → a variante `RandomFrom`, listado. O parâmetro `wav=` dentro de uma linha `part`/`ring` não gera som (está em `EffectRowData.Parameters`, PLAN-0012 §4.13): é comparado com as linhas `wav` do id e uma diferença é listada. Wavs resolvem para cues como no FR-4 (`RoSoundKeyLookup`).
+- **Relações (FR-5)**, origem `Imported`, `ToCheck` 1; `-1` não gera ref:
+
+| Linha da fonte | Destino |
+|---|---|
+| `hit <skill> <e1> <e2>` | refs `Hit` e1, e2 (as duas, na ordem) |
+| `struck <skill> caster\|target <e>`, `used …` | refs `Caster` / `Target` |
+| `ground <skill> ground\|caster <e>` | refs `Ground` / `Caster` |
+| `skill <skill> beforeHitEffectId <e>` | ref `BeforeHit` |
+| `skill <skill> successEffectId <e>` | ref `Success` |
+| `skill <skill> hitEffectId / beginCastEffectId / effectIdOnCaster / effectId / groundEffectId <e>` | `Hit` / `Casting` / `Caster` / `Target` / `Ground`, **só quando** as linhas específicas acima não dão aquele papel para a skill (o cabeçalho: "skills not listed fall back to the skill lines"); a ordem exata de fallback é fixada no teste a partir de `effects.rs` (`table.skills`), e um `when` desconhecido é listado |
+| `cast <skill> <e>` | `12` → nenhuma ref (vale a aura por elemento de `CastAuraByElement`); outro id → ref `Casting`; `-1` → nenhuma ref, e uma divergência listada se a flag `HideCastAura` da skill estiver limpa (a flag é FR-2, autorada; não é escrita pela importação) |
+| `caster <skill> <e>` | exceção do padrão por golpe (`PerBlowRule.ExceptSkills`/`ExceptEffects`; `-1` → `none`; `16` = o padrão, nenhuma exceção); as faixas autoradas de `globals/` vencem por skill |
+| `unit <tipo> <e> [once]` | `GroundUnits` (tipo → efeito); `once` listado; as linhas `unit` autoradas vencem por tipo |
+
+  Os papéis `ToTarget` e `Release` não vêm da fonte. A cobertura (FR-5) conta uma skill com refs importadas como coberta; as linhas `none` autoradas continuam valendo (§4.4).
+- **Tipos de unidade** (`RoHerculesUnitTypes`): lê o enum de `skill.h` com o mesmo estilo de regex do `RoClifFailCauses` (sem compilar C): `NAME = <decimal|0xhex>` fixa o valor, `NAME,` incrementa, comentários `//` e `/* */` ignorados, o enum termina em `};`. A listagem dá, para cada tipo de `unit` da fonte e de `globals/`, o nome Hercules; sem nome → "tipo sem UNT_ no Hercules" (o Hercules nunca o envia; a linha fica, inofensiva); dois nomes → "colisão" (193-196, §1). Conferência, não filtro: a chave continua o número do pacote.
+- **Erros**: arquivo ausente → `SourceMissing` uma vez e `null` (D16); linha malformada → `Problems` e pulada; nunca lança. `RoEffectRowAssets.Build` com textura ausente dá o placeholder e o `TextureMissing` do PLAN-0012, contado na seção de importação.
+- **Idempotência**: `UpsertObject` pula assets idênticos e o ledger pula linhas com o mesmo hash, então uma segunda execução não escreve nada (aceitação do FR-11); o índice só é reescrito quando um asset de linha mudou.
+
+### 4.9 Porte por família e conjunto de verificação
+
+Satisfaz FR-10 (e FR-4, FR-8). Revisão 2026-12-07.
+
+**Regra.** Um id que a importação traz (`str`, `part`, `ring`, `spr`, `quake`) é só dado. Um id que no rustnarok é código é portado como **família** de procedural, no contrato do PLAN-0012 §4.14 (`IEffectProcedure`, `EffectProcedureParams` aninhados por `[SerializeReference]`, `Write` puro e sem alocação, D45): uma classe por família em `Uninarok.Effects` (`Playback/Procedures/<Family>Procedure.cs`), parâmetros em `Data/EffectProcedureParams.cs`, registro em `EffectProcedures`; uma entrada `.proc` por id em `Data/Effects/Authored/texture/effect/_authored/<family>/<id>.proc.asset` com os valores da referência em `Doubtful`; as linhas do FR-4 em `effects/procedural-<family>.csv` (`Kind` `Procedural`, `Asset` = a chave `.proc`, `Duplicates` 1, `DelayMs` 0); os ids em `families/<family>.csv`. Nenhum código por skill ou por job: o id e a skill nunca aparecem no código, só nos dados. Uma família nova que precise mudar o contrato do §4.14 pede antes uma revisão do PLAN-0012 (D20).
+
+**Conjunto de verificação (spec §5) e quem cobre:**
+
+| Tipo | Ids | Origem | Quem cobre |
+|---|---|---|---|
+| STR no alvo / fixo no chão / unidade persistente / chuva com tremor | 89, 113, 25 (+ `unit 127`), 92 (+ `func quake`) | `str`, `length`, `quake`, `wav` | importação (§4.8); as linhas autoradas de 25, 89, 92, 113 em `effects/mage.csv` e `acolyte.csv` vencem e são divergências até o dono as apagar (§9) |
+| Clarões em círculo / curva por golpe / esfera entre unidades | 1, 15, 93, 94 | `part` | importação; desenho e contexto pelo PLAN-0012 §4.12, §4.13 |
+| Projétil até o alvo | 24 | código (`prims/balls.rs`) | família `projectile`, **SPEC-0012** (entrada `fire_ball.proc`); esta spec só acrescenta a linha do FR-4 e o id em `families/` |
+| Queda por golpe | 31 (e 26, Cold Bolt) | código (`prims/bolts.rs`) | família `fall_per_hit`, **SPEC-0012** (`fire_bolt.proc`); a entrada de 26 (mesma família, outros dados, PLAN-0012 §4.14) e as linhas do FR-4 de 26 e 31 são desta spec |
+| Cura (faixas que sobem) | 312, 320 | código (`effects.rs` `Banded`) | família `rising_bands`, **SPEC-0012** (`heal_312.proc`, `heal_320.proc`); esta spec troca as linhas autoradas de 312 e 320 em `effects/success.csv` (cilindros e quads de aproximação) pelas entradas `.proc`; 253, 313, 325, 1143, 1144 são entradas desta spec na mesma família |
+| Auras de cast | 12, 54-59 | código (`effects.rs` `Banded`, "The turning bands (54–57, 59)") | **esta spec**: entradas `.proc` da família `rising_bands`; se os parâmetros do PLAN-0012 não expressarem os arcos abertos de 315° e a coluna, a tarefa estende `RisingBandsParams` (só acréscimo de campos) com revisão do PLAN-0012 §4.14 no mesmo commit (D20) |
+| Efeito em volta do conjurador (Bash) | 16 | código (`prims/burst.rs`: disco e 20 raios; também 82, 121, 215) | **esta spec**: família `burst`; substitui as três partes cylinder autoradas de 16 em `effects/success.csv` |
+| Anel contínuo no chão | 288 (Poem of Bragi) | só `wav` no `effects.txt`; o desenho do rustnarok precisa ser localizado (as unidades 158-175 das canções não têm linha `unit`) | **esta spec**: família própria (nome fixado na tarefa, por comportamento, por exemplo `ground_ring`) a partir do código do rustnarok; se o rustnarok não o desenha, a tarefa para e devolve como questão da spec (§9) |
+| Em volta do conjurador (Magnum Break) | 17 | já autorado (`effects/success.csv`) | nada a fazer |
+| Flecha do ataque básico | — | SPEC-0011 | nada a fazer |
+
+**Verificação em jogo do FR-10 (Mage)** pede também o que o §5 da spec não lista: Frost Diver 27 (linha de espinhos do conjurador ao alvo) e 28 (espinhos no alvo), código em `effects.rs` (`frost_diver`), viram a família `spike_line` logo depois do conjunto (questão da spec reportada); 0 e 51 já têm linhas autoradas (quads).
+
+**Demais famílias.** Depois do conjunto e da `spike_line`, a seção de famílias da listagem (§4.5) dá os ids pendentes agrupados; cada família entra numa tarefa própria (código, parâmetros, entradas `.proc`, CSVs `families/` e `procedural-<family>.csv`, caso no `EffectProcedureTests`), na ordem do número de ids usados pela tabela de skills que ela resolve. Os candidatos vêm dos módulos `src/fx/prims/*.rs` do rustnarok (um módulo pode ter mais de uma família por comportamento; o nome é do comportamento, nunca da skill). Ids que o rustnarok não desenha ficam "sem fonte" na listagem, sem tarefa.
+
 ## 5. Threading e ciclo de vida
 
-Satisfaz FR-1, FR-9.
+Satisfaz FR-1, FR-9 (e FR-10, FR-11).
 
-- Importação, listagem e viewer: thread principal do editor, síncronos; um build completo são alguns arquivos pequenos (sem lote, sem ledger, sem barra de progresso).
+- Importação, listagem e viewer: thread principal do editor, síncronos; um build completo são alguns arquivos pequenos (sem lote, sem ledger, sem barra de progresso; a exceção da revisão de 2026-12-07 é o ledger `effectrow` dos assets de linha, D2).
+- Revisão 2026-12-07 (FR-11): o passo 2b continua síncrono na thread principal; com algumas centenas de assets de linha, roda numa `RoImport.Session` com `LockReloadAssemblies` e salva ledger e assets no fim (sem lotes de 200: são poucos). Os procedurais portados (FR-10) seguem as regras de thread e alocação do PLAN-0012 §4.14 e §5.
 - Runtime: `SkillDatabase.LoadAsync` termina na thread principal; as consultas são leituras de dados construídos em `Create` e não guardam estado estático.
 
 ## 6. Plano de testes
 
-Satisfaz FR-1 a FR-9. EditMode NUnit. `NeedsData` = os arquivos reais do client, o db do servidor e os CSVs commitados (`[Category("NeedsData")]`). **Teste primeiro:** leitores de CSV, tabela de mensagens, leitor do db do servidor, regras do builder, fachada. Decisão do dono (2026-12-03): as tasks fundem implementação e testes num commit só (sem `[Ignore]` pendente); a T1.2/T1.3 e a T2.1/T2.2 já saíram test-first.
+Satisfaz FR-1 a FR-9 (e FR-10, FR-11 na tabela da revisão). EditMode NUnit. `NeedsData` = os arquivos reais do client, o db do servidor e os CSVs commitados (`[Category("NeedsData")]`). **Teste primeiro:** leitores de CSV, tabela de mensagens, leitor do db do servidor, regras do builder, fachada. Decisão do dono (2026-12-03): as tasks fundem implementação e testes num commit só (sem `[Ignore]` pendente); a T1.2/T1.3 e a T2.1/T2.2 já saíram test-first.
 
 | Classe de teste | FR | Verificações | Dados |
 |---|---|---|---|
@@ -356,17 +503,44 @@ Satisfaz FR-1 a FR-9. EditMode NUnit. `NeedsData` = os arquivos reais do client,
 
 Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 
+**Revisão 2026-12-07 (FR-10, FR-11).** `NeedsRefs` = precisa da cópia local `Tools/refs/rustnarok-client` (fora do git; `[Category("NeedsRefs")]`, como no PLAN-0012).
+
+| Classe de teste | FR | Verificações | Dados |
+|---|---|---|---|
+| `RoEffectsTxtTests` | 11 | texto sintético: cada tipo de linha cai na sua tabela; `-1` sem ref; `hit`/`caster`/`unit` repetidos → a última vence e vai para `Repeated`; `struck` repetido acumula; `%d` com sorteio → `RandomFrom/To`; `once`/`hold`/pasta de textura lidos; tipo desconhecido → `UnsupportedCounts`; linha malformada → `Problems` com o número, nunca lança; `part`/`ring`/`spr`/`quake` delegados ao `RoEffectRowParser` com `Index` por (id, tipo) | — |
+| `RoEffectsTxtRevisionTests` | 11 | pasta temporária com `.git/HEAD` → ref → `refs/heads/x`; com `packed-refs`; HEAD destacado; arquivo `REVISION`; nada → `unknown` | — |
+| `RoHerculesUnitTypesTests` | 11 | enum sintético: valor explícito decimal e hex, incremento implícito, comentários, colisão com dois nomes | — |
+| `RoHerculesUnitTypesReferenceTests` | 11 | o `skill.h` real: 126 `UNT_SAFETYWALL`, 127 `UNT_FIREWALL`, 128 `UNT_WARP_WAITING`, 129 `UNT_WARP_ACTIVE`, 261 `UNT_FIRE_RAIN`, colisão em 193 | NeedsData |
+| `RoSkillDataBuilderImportTests` | 4, 5, 8, 10, 11 | `RoEffectsTxt` sintético: partes `Str` (variante `RandomFrom`, `length` × 16), `Part`/`Ring`/`Spr`/`Shake` com `KeyFor`, `Duplicates` 1 e `DelayMs` 0, `wav` atraso 0 na primeira parte e atraso > 0 como `Sound`; tabela de relações do §4.8 papel por papel, fallback de `skill`, `cast 12` sem ref, `caster` como exceção do padrão por golpe; autorado vence por id de efeito, por (skill, papel), `none` pela skill, `unit` por tipo, e cada divergência listada uma vez; origem `Imported` e `ToCheck`; `imported` null → `HasImported` falso; seção de famílias: pendente, registrada sem entrada, sem fonte | — |
+| `RoEffectRowWriterTests` | 11 | raízes temporárias e fonte sintética: um asset por linha no caminho do PLAN-0012 §3; segunda execução 0 escritos; linha removida da fonte → asset órfão removido pelo ledger; `NOTICE-rustnarok.txt` escrito; `write=false` não escreve nada | — |
+| `SkillDataImportTests` (estendido) | 11 | sem a cópia local: aviso `SourceMissing`, nenhum asset de linha tocado, `EffectTable.asset` e `SkillEffects.asset` iguais byte a byte; duas execuções com a fonte não mudam nenhum asset | — e NeedsRefs |
+| `EffectsTxtReferenceTests` | 10, 11 | o arquivo real: contagens por tipo registradas na listagem; Fire Wall 25, Storm Gust 89, Meteor Storm 92 (com `Shake`), Magnus 113, Soul Strike 15, Jupitel 93 e 94, hit 1 e warp portal 317 têm entradas `Imported` cujas chaves existem no índice depois do passo 2b; relações do conjunto Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt) como na fonte; 0 tipos ou parâmetros não listados | NeedsRefs, NeedsData |
+| `EffectProcedureTests` (estendido, `Uninarok.Effects.Tests`) | 10 | um caso por família portada por esta spec (`burst`, variantes de aura do `rising_bands`, a família do 288, `spike_line`, e cada família seguinte): contagem de quads e lotes por tick, forma fechada igual à simulação por tick da referência reescrita no teste, `Write` duas vezes igual, sem alocação | — |
+| `ProcedureAssetTests` (estendido) | 10 | toda entrada `.proc` desta spec: família registrada, `Params` do tipo, texturas presentes, `Doubtful` preenchido | NeedsData |
+| `SkillDataReferenceTests` (estendido) | 10 | a listagem mostra 0 ids sem entrada para o conjunto Mage do FR-10 e, para os demais, cada um com sua família ou "sem fonte" | NeedsData, NeedsRefs |
+
+**Test-first** (revisão): `RoEffectsTxt.Parse`, `RoHerculesUnitTypes`, `RoEffectsTxtRevision`, as regras de importação do builder, e cada família de procedural (o teste da família antes da classe, como no PLAN-0012).
+
+**Manual (dono):** no jogo, com o Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): aura no cast e efeito no conjurador, alvo ou célula, sem placeholder e sem "is not in the effect table" no log (FR-10); o conjunto de verificação no preview da SPEC-0012 (pastas `_imported/<id>/` e entradas `.proc`).
+
 ## 7. Migração e compatibilidade
 
 - Só adições. `RoLubEncoding` ganha `Cp1252` (chamadores existentes inalterados); `RoImportSettings` ganha `SkillDbPath`; `RoImportOptions` ganha a sobrescrita `SkillDbPath`; `Uninarok.RoImport.Core`/`.Editor` ganham as referências do §3; `RoArchitectureTests` recebe o novo assembly. O código das SPEC-0012 e SPEC-0013 é usado como está.
 - Os lotes de autoria adicionam entradas autoradas da SPEC-0012 em `Assets/Data/Effects/Authored/texture/effect/_authored/` com o construtor de efeitos autorados da SPEC-0012 (PLAN-0012 §4.7, como as do warp portal); dados, não código. O lote `success` adiciona as de que seu conjunto precisa; qualquer outro asset de parte ausente é listado (FR-8).
+- **Revisão 2026-12-07 (FR-10, FR-11):**
+  - `DataSource` e `EffectPartKind` crescem só no fim: os seis assets existentes leem igual; o `SkillDataTypesTests` e o `RoSkillCsv` (que aceita os nomes de `EffectPartKind` na coluna `Kind`) não mudam de comportamento, e os novos nomes passam a ser aceitos.
+  - `RoSkillDataBuilder.Build` ganha parâmetros opcionais no fim; `RoSkillDataResult` ganha `HasImported` (padrão verdadeiro quando `imported` não é null). Chamadores existentes compilam sem mudança.
+  - **Impacto na SPEC-0015 (código implementado):** `SkillMoments.StartCopy` (`Assets/Scripts/World/Skills/SkillMoments.cs`) chama `_effects.Start(p.Part.Asset, …)` para toda parte; uma parte `Sound` (Asset vazio) precisa só tocar o som, sem iniciar efeito, senão o player da SPEC-0012 toca o placeholder. As partes `Part`/`Ring`/`Spr`/`Shake` são tocadas por chave como as outras (`SkillEffectPlayer`), mas o contexto de duas pontas e golpes (PLAN-0012 §4.16) é da SPEC-0015 FR-16. Nenhuma dessas mudanças é feita aqui; ficam para o plano da SPEC-0015.
+  - `RoImportSettings.EffectsTxtPath`, `RoImportOptions.EffectsTxtPath` e `HerculesSkillHPath` são acréscimos. O ledger `effectrow.json` é novo; os assets `_imported/` são novos (não há saída anterior).
+  - Os CSVs autorados existentes não mudam por esta revisão de plano; as tarefas de dados (troca de 16, 312, 320 por `.proc`, e a retirada das linhas superadas por decisão do dono) editam linhas próprias.
+  - `docs/devtools-commands.md`: nenhum comando novo (o importador e a listagem são menus de editor já listados).
 
 ## 8. Decisões
 
 | # | Decisão | Rejeitado |
 |---|---|---|
 | D1 | Dados autorados como CSVs pequenos (uma pasta por tabela, um arquivo por lote) em `Assets/Editor/RoImport/Skills/Data/`; os dados de runtime são seis assets gerados, reconstruídos a cada importação | ScriptableObjects editados no inspector (diffs YAML, difíceis de autorar em lotes, a decodificação teria de escrever neles); JSON (verboso para ~1.500 linhas planas); um asset único mesclado e editável (nova decodificação e edições colidem) |
-| D2 | Sem ledger: o build é determinístico e o writer pula assets idênticos | Um ledger por entrada (uma dúzia de arquivos pequenos; o build inteiro é rápido) |
+| D2 (revisada 2026-12-07) | Sem ledger para os seis assets: o build é determinístico e o writer pula assets idênticos. **Revisão (FR-11):** os assets de linha `_imported/` (centenas, em `Art/Imported`, a área que o PLAN-0002 só deixa tocar com ledger) ganham o ledger `effectrow`, que também remove os órfãos quando uma linha some da fonte | Um ledger por entrada (uma dúzia de arquivos pequenos; o build inteiro é rápido); para os assets de linha, sem ledger (um asset de linha removida da fonte ficaria para sempre e o PLAN-0012 §3 atribui o ledger a esta spec) |
 | D3 | O autorado vence por chave; um valor decodificado diferente é listado a cada execução | Decodificado vence (dados mais novos do client apagariam trabalho de revisão em silêncio); perguntar interativamente |
 | D4 | As partes de efeito guardam a string de chave da SPEC-0012 | Um `EffectRef` (índice por catálogo carregado, não estável) ou uma referência de asset (a SPEC-0012 endereça efeitos por chave) |
 | D5 | Cues resolvidos na importação por `RoSoundKeyLookup` sobre as chaves do catálogo | `SoundCatalog.TryResolve` (loga um aviso e escreve o arquivo de nomes ausentes em Library para cada wav desconhecido na importação); guardar só nomes (o FR-4 proíbe consulta ao tocar) |
@@ -379,6 +553,19 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D11 | Só `skillinfoz/` e `skilleffectinfo/` são lidos | A cópia antiga `newskillinfo/` (desatualizada) |
 | D13 (2026-12-03, correção) | O db tem 16 skills com `Guild: true` dentro de `SkillInfo`, não 18: um `grep -c "Guild: true"` dá 18 porque conta a linha 63 (a documentação do campo, `Guild: true/false`) e a linha 40860 (`//		Guild: true`, comentada). O leitor, que ignora comentários e só lê dentro de `SkillInfo`, está certo; o número do plano e o teste `Fr2_ThePlanCounts_HoldForTheDb` foram corrigidos para 16 | Manter 18 e fazer o leitor contar comentários e documentação |
 
+**Revisão 2026-12-07 (revisão da spec: FR-10 reescrito para porte por família, FR-11 novo, conjunto de verificação no §5).** Seções editadas: cabeçalho, §1, §2, §3, §4.1, §4.4, §4.5, §4.6, §4.8 (nova), §4.9 (nova), §5, §6, §7, D2, §9, §10. Status de volta a `Draft`.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D14 | `DataSource.Imported` e os tipos de parte `Part`, `Ring`, `Spr`, `Shake`, `Sound` acrescentados no fim dos enums; a linha e a revisão da fonte ficam no `RoSkillProvenance` (viewer), não nos assets | Marcar importadas como `Lead` (FR-11 pede a origem por linha; não separaria o que é revisão do dono do que é gerado); guardar a linha do `effects.txt` no asset de runtime (só o editor a usa) |
+| D15 | Precedência em três camadas (decodificado < importado < autorado), chave por id de efeito no FR-4 e por (skill, papel) no FR-5; `none` autorado vale pela skill; aceitar o importado é apagar a linha autorada | Mesclar partes autoradas e importadas do mesmo id (cada id viraria uma mistura sem dono; tempo dobrado entre linhas de lugares diferentes); importado vence (apagaria em silêncio o trabalho dos lotes da Fase 7, contra o FR-11) |
+| D16 | Sem a cópia local, nenhum asset de linha é tocado e `EffectTable`/`SkillEffects` não são reescritos; os outros quatro assets seguem normais | Um instantâneo commitado das linhas lidas (seria commitar o conteúdo do arquivo-fonte, que o FR-11 manda deixar fora do git); reconstruir as duas tabelas sem o importado (apagaria o que já foi gerado, contra o FR-11) |
+| D17 | `str`/`wav` com `%d` e sorteio usam a variante `RandomFrom` e o sorteio é listado como não suportado | Um campo de variantes em `EffectPart` (mudaria o contrato que a SPEC-0015 consome; a escolha por toque é comportamento dela); uma parte por variante (tocaria todas juntas) |
+| D18 | `wav` com atraso 0 vai para a primeira parte livre do id; os demais viram partes `Sound` | Guardar todo som como parte `Sound` (dobraria as partes e desalinharia os cues já autorados); descartar os sons com atraso (o FR-4 guarda o atraso do som) |
+| D19 | Repetições da fonte seguem o loader do rustnarok: `hit`, `caster`, `unit` → a última; `cast`, `struck`, `used`, `ground`, `skill` acumulam; tudo listado | Primeira vence (divergiria da referência que o dono vê rodando); recusar repetidos (perderia o Jupitel, `struck 84 caster 93` duas vezes) |
+| D20 | O código das famílias portadas fica em `Uninarok.Effects`, no contrato do PLAN-0012 §4.14, em tarefas desta spec, uma por família; estender os parâmetros de uma família existente (`RisingBandsParams`) é só acréscimo e revisa o PLAN-0012 no mesmo commit | Um assembly de procedurais desta spec (o `EffectProcedures` e o `AuthoredPart` são da SPEC-0012; duplicaria o registro); uma família por skill (proibido pelo FR-10) |
+| D21 | Tipos de unidade conferidos contra o enum do `skill.h` do Hercules só na listagem; a chave é o número do pacote | Filtrar tipos sem `UNT_` no Hercules (perderia dados inofensivos); traduzir números rathena → Hercules por nome (os nomes divergem entre os servidores, por exemplo 128/129; o número é o que o client entende, e onde o Hercules não o tem a listagem mostra) |
+
 ## 9. Riscos
 
 | Risco | Mitigação |
@@ -389,6 +576,13 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | Nomes de wav que o catálogo de sons não tem (wavs ausentes, divergências de nome como prefixos de pasta) | Os cues resolvem contra o que o `SoundCatalog` tiver; nomes não resolvidos são listados uma vez com sua contagem; uma reimportação depois que o catálogo muda os preenche |
 | Linhas de lead erradas para as clássicas | Toda linha `ToCheck`, contagem impressa; revisão do dono no viewer e no jogo (SPEC-0015) |
 | Volume de autoria (565 skills, aproximadamente 200–300 ids de efeito) | Lotes do §4.7, um arquivo cada, cada um fechado pela contagem da sua listagem |
+| (FR-11) As 221 linhas `none` e as ~437 refs autoradas dos lotes da Fase 7 vencem a importação (D15) e escondem o que ela traz; o aceite do FR-11 ("saem da importação sem linha autorada nova") exige que 25, 89, 92, 113 passem a vir da importação, mas hoje têm linhas autoradas | A seção de divergências lista cada caso; apagar linhas autoradas é decisão do dono, por linha; a tarefa de dados que retira as superadas cobre só os ids do aceite e pede confirmação |
+| (FR-11) O `cast` do rustnarok diz que skills não listadas mostram 16 no cast, enquanto o nosso modelo aplica a aura por elemento a todo cast sem `HideCastAura` | Não importado como regra; listado; decisão do dono (pode pedir revisão da spec) |
+| (FR-11) Sorteio `%d` de STR e wav reduzido à primeira variante (D17) | Listado por id; um pedido de sorteio por toque é comportamento da SPEC-0015 |
+| (FR-11) A cópia local muda de revisão e reescreve muitos assets de uma vez | A revisão aparece na listagem e no `NOTICE`; o diff dos assets é revisado no commit; o ledger remove os órfãos |
+| (FR-10) O desenho do Poem of Bragi (288) pode não existir no rustnarok | A tarefa da família localiza o código antes de começar; sem referência, devolve como questão da spec em vez de inventar |
+| (FR-10) Uma família precisa de algo que o contrato do PLAN-0012 §4.14 não tem | Revisão do PLAN-0012 antes da tarefa (D20) |
+| (FR-10) Partes `Sound` e partes de duas pontas dependem de mudanças na SPEC-0015 já implementada (§7) | Listadas como impacto; até lá uma parte `Sound` pode tocar o placeholder; a tarefa da SPEC-0015 é pré-requisito da verificação em jogo do FR-10 |
 
 ## 10. Rastreabilidade
 
@@ -397,9 +591,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
 | FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7, D9, D12 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
-| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D4, D5 |
-| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7 |
+| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18 |
+| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 6, D7, D15, D19 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
 | FR-7 | 4.1, 4.2, 4.4, 4.7, 6 |
-| FR-8 | 2, 4.4, 4.5, 4.6, 6, D2, D3, D7 |
+| FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |
 | FR-9 | 3, 4.6, 5, 6, D10 |
+| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 5, 6, 7, 9, D20 |
+| FR-11 | 1, 2, 3, 4.1, 4.4, 4.5, 4.6, 4.8, 5, 6, 7, 9, D2, D14 a D19, D21 |
