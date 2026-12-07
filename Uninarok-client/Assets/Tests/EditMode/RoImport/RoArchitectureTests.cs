@@ -199,7 +199,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.IsEmpty(asmdef.includePlatforms ?? new string[0]);
             CollectionAssert.IsEmpty(asmdef.excludePlatforms ?? new string[0]);
             CollectionAssert.AreEquivalent(
-                new[] { "Uninarok.Sprites", "Uninarok.SpriteCatalog", "Uninarok.Map", "Unity.Addressables", "Unity.ResourceManager" },
+                new[] { "Uninarok.Sprites", "Uninarok.SpriteCatalog", "Uninarok.Map", "Unity.Addressables", "Unity.ResourceManager", "Unity.Cinemachine" },
                 asmdef.references ?? new string[0]);
         }
 

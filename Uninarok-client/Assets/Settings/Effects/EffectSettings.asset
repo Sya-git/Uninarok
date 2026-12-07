@@ -21,3 +21,10 @@ MonoBehaviour:
   PlaceholderTexture: {fileID: 2800000, guid: ef08abda014ed894dab52a96c96b8292, type: 3}
   PlaceholderSeconds: 1
   AuthoredFrameRate: 60
+  ProcedureTickSeconds: 0.016
+  RoUnitsPerCell: 5
+  ShakeSignal: {fileID: 0}
+  ShakeGain: 0.1
+  ShakeChannel: 1
+  BeforeEntitiesQueue: 2990
+  MaxRowCopies: 999
