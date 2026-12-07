@@ -15,8 +15,10 @@ namespace Uninarok.Effects.Editor
     /// root, pooled objects and materials live in a <see cref="PreviewRenderUtility"/> scene, so nothing reaches an open scene.
     /// The camera is a 15 degree perspective on a sphere around <see cref="Target"/>; the background is dark, grey, a checker
     /// on a far quad or a 0.5 u ground grid. The window ticks it and calls <see cref="Render(Rect)"/>. Dispose it to release everything.
+    /// <para>Tem duas entidades de preview a 5 células uma da outra, o alvo na origem e o conjurador atrás e à esquerda, e é o
+    /// <see cref="IEffectEntities"/> do seu runtime (SPEC-0012 FR-13, plano 4.11).</para>
     /// </summary>
-    public sealed class EffectPreviewStage : IDisposable
+    public sealed class EffectPreviewStage : IDisposable, IEffectEntities
     {
         public enum BackgroundKind { Dark, Grey, Checker, Grid }
 
@@ -25,6 +27,12 @@ namespace Uninarok.Effects.Editor
         public const string SettingsPath = "Assets/Settings/Effects/EffectSettings.asset";
         public const float FieldOfView = 15f;
         public const float GridCell = 0.5f;
+        /// <summary>Ids das entidades de preview.</summary>
+        public const uint CasterId = 1, TargetId = 2;
+        // Entre a grade (-0.001) e o plano dos efeitos (0), para não encobrir quads de chão.
+        const float MarkerHeight = -0.0005f;
+        // A 5 células do alvo (3, 4, 5), na diagonal para caber no enquadramento inicial da câmera.
+        static readonly Vector3 CasterStart = new Vector3(-3 * GridCell, 0f, 4 * GridCell);
         const float CheckerDistance = 120f;
         const float GridHalfSize = 20f;
 
@@ -34,6 +42,9 @@ namespace Uninarok.Effects.Editor
         readonly GameObject gridQuad;
         readonly Material checkerMaterial, gridMaterial;
         readonly Texture2D checkerTexture, gridTexture;
+        readonly GameObject casterMarker, targetMarker;
+        readonly Material casterMaterial, targetMaterial;
+        Vector3 casterFeet = CasterStart, targetFeet;
         readonly EffectSettings settings;
         readonly bool ownsSettings;
         BackgroundKind background;
@@ -65,6 +76,7 @@ namespace Uninarok.Effects.Editor
             Runtime.SpriteMaterial = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
             Runtime.SpriteAnimations.Resolver = ResolveSprite;
             Runtime.SpriteAnimations.StillResolver = ResolveStill;
+            Runtime.Entities = this;
 
             var unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
             checkerTexture = MakeTexture(2, 16, new Color(0.30f, 0.30f, 0.30f), new Color(0.42f, 0.42f, 0.42f), false);
@@ -76,6 +88,11 @@ namespace Uninarok.Effects.Editor
             gridQuad.transform.SetPositionAndRotation(new Vector3(0f, -0.001f, 0f), Quaternion.Euler(90f, 0f, 0f));
             gridQuad.transform.localScale = new Vector3(GridHalfSize * 2f, GridHalfSize * 2f, 1f);
             gridMaterial.mainTextureScale = new Vector2(GridHalfSize * 2f / GridCell, GridHalfSize * 2f / GridCell);
+            casterMaterial = new Material(unlit) { hideFlags = HideFlags.HideAndDontSave, color = new Color(0.25f, 0.55f, 0.95f) };
+            targetMaterial = new Material(unlit) { hideFlags = HideFlags.HideAndDontSave, color = new Color(0.95f, 0.35f, 0.25f) };
+            casterMarker = MakeMarker("Caster", casterMaterial, casterFeet);
+            targetMarker = MakeMarker("Target", targetMaterial, targetFeet);
+            ShowMarkers = false;
             Background = BackgroundKind.Dark;
         }
 
@@ -115,6 +132,32 @@ namespace Uninarok.Effects.Editor
             var part = Runtime.InstanceOf(handle)?.SpritePart;
             return part != null && part.CanDraw && part.Actor != null && part.Actor.gameObject.activeSelf;
         }
+
+        /// <summary>Posição dos pés de uma das duas entidades de preview (<see cref="CasterId"/>, <see cref="TargetId"/>).</summary>
+        public bool TryGetPosition(uint id, out Vector3 feet)
+        {
+            feet = id == CasterId ? casterFeet : id == TargetId ? targetFeet : default;
+            return id == CasterId || id == TargetId;
+        }
+
+        /// <summary>Move uma entidade de preview e o marcador dela; um id desconhecido é ignorado. Os efeitos veem a posição
+        /// nova no próximo <see cref="Tick"/>.</summary>
+        public void MoveEntity(uint id, Vector3 feet)
+        {
+            if (id == CasterId) { casterFeet = feet; PlaceMarker(casterMarker, feet); }
+            else if (id == TargetId) { targetFeet = feet; PlaceMarker(targetMarker, feet); }
+        }
+
+        /// <summary>Desenha os marcadores das duas entidades (a janela liga; desligados, o palco mostra só os efeitos).</summary>
+        public bool ShowMarkers
+        {
+            get => casterMarker.activeSelf;
+            set { casterMarker.SetActive(value); targetMarker.SetActive(value); }
+        }
+
+        /// <summary>Há um efeito de tremor dentro da sua janela. A câmera do preview não tem Cinemachine: o palco só indica
+        /// (SPEC-0012 FR-14, plano 4.11).</summary>
+        public bool IsShaking => Runtime.HasActiveShake;
 
         public EffectCatalog Catalog { get; }
         public EffectRuntime Runtime { get; }
@@ -203,6 +246,10 @@ namespace Uninarok.Effects.Editor
             if (gridMaterial != null) Object.DestroyImmediate(gridMaterial);
             if (checkerTexture != null) Object.DestroyImmediate(checkerTexture);
             if (gridTexture != null) Object.DestroyImmediate(gridTexture);
+            if (casterMarker != null) Object.DestroyImmediate(casterMarker);
+            if (targetMarker != null) Object.DestroyImmediate(targetMarker);
+            if (casterMaterial != null) Object.DestroyImmediate(casterMaterial);
+            if (targetMaterial != null) Object.DestroyImmediate(targetMaterial);
             if (ownsSettings && settings != null) Object.DestroyImmediate(settings);
             preview.Cleanup();
         }
@@ -217,6 +264,19 @@ namespace Uninarok.Effects.Editor
             preview.AddSingleGO(go);
             return go;
         }
+
+        // um quadrado de meia célula deitado no chão
+        GameObject MakeMarker(string name, Material material, Vector3 feet)
+        {
+            var go = MakeQuad(name, material);
+            go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale = new Vector3(GridCell * 0.5f, GridCell * 0.5f, 1f);
+            PlaceMarker(go, feet);
+            return go;
+        }
+
+        static void PlaceMarker(GameObject marker, Vector3 feet) =>
+            marker.transform.position = feet + new Vector3(0f, MarkerHeight, 0f);
 
         // cells x cells squares of px pixels in two shades (checker), or one tile with a 1 px border on two edges (grid)
         static Texture2D MakeTexture(int cells, int px, Color a, Color b, bool lines)

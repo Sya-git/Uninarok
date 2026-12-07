@@ -486,6 +486,26 @@ namespace Uninarok.Effects
             return true;
         }
 
+#if UNITY_EDITOR
+        /// <summary>Alguma instância de tremor está dentro da janela atraso–duração, no relógio do efeito (o indicador do
+        /// preview, SPEC-0012 FR-14).</summary>
+        internal bool HasActiveShake
+        {
+            get
+            {
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var inst = slots[i];
+                    if (inst.State != EffectInstanceState.Playing || !(inst.Part is ShakePart)) continue;
+                    var shake = inst.Asset.Shake;
+                    float into = inst.Age - shake.DelayMs / 1000f;
+                    if (into >= 0f && into < shake.DurationMs / 1000f) return true;
+                }
+                return false;
+            }
+        }
+#endif
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Appends one <see cref="EffectDebugInfo"/> per active instance, in slot order (the F11 list; dev only). The caller clears the list.</summary>
         public void FillDebug(List<EffectDebugInfo> into)

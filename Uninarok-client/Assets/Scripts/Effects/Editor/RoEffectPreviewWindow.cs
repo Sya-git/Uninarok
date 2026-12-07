@@ -76,7 +76,7 @@ namespace Uninarok.Effects.Editor
             Teardown();
             source = EffectBrowseSource.Load();
             catalog = source.CreateCatalog();
-            stage = new EffectPreviewStage(catalog);
+            stage = new EffectPreviewStage(catalog) { ShowMarkers = true };
             player = new EffectPreviewController(stage);
             player.SetSpeed(1f);
             stage.Runtime.Warned += OnRuntimeWarned;
@@ -226,7 +226,11 @@ namespace Uninarok.Effects.Editor
                 }
             }
             if (e.type == EventType.Repaint && rect.width > 1f && rect.height > 1f)
+            {
                 GUI.DrawTexture(rect, stage.Render(rect), ScaleMode.StretchToFill, false);
+                if (stage.IsShaking)
+                    EditorGUI.DropShadowLabel(new Rect(rect.x + 4f, rect.y + 4f, 120f, 18f), "camera shake", EditorStyles.boldLabel);
+            }
         }
 
         void DrawTransport()
