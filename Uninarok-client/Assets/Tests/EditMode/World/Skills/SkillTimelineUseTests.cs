@@ -11,7 +11,7 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0015 FR-6, FR-8 a FR-11, FR-13 (PLAN-0015 4.4 "Uso", "Fast move", 6.1): o lado de uso do SkillTimeline, com efeitos, palco
-    // e som falsos. O golpe sai pelo CombatTimeline da sessão (D5): os números e o hurt se veem nele. A cura é de T7.2 (R3).
+    // e som falsos. O golpe sai pelo CombatTimeline da sessão (D5): os números e o hurt se veem nele. A cura é de T7.2 (R3, D16).
 
     public class SkillTimelineBlowTests : SkillTimelineCastBase
     {
@@ -145,6 +145,23 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, success.Count, "o servidor confirmou o uso sem dano");
             Assert.AreEqual(Poring, success[0].Place.UnitId, "o sucesso fica sobre quem recebeu");
             CollectionAssert.AreEqual(new[] { SkillEventKind.Used }, t.Kinds());
+        }
+
+        [Test]
+        public void SkillTimeline_Heal_GreenNumber()
+        {
+            // FR-8, D16, R3: com a flag HealAmount o campo level do pacote é a quantidade curada; sem ela nenhum número.
+            var heal = new SkillSpec(28, "AL_HEAL", 0x10, 250, sp: 40, range: 9, flags: SkillFlags.HealAmount);
+            var t = Start(Builder().Flags(heal.Id, SkillFlags.HealAmount), heal, IncreaseAgi);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(heal, t.Own, Poring), t.Now);
+            Run(t, 100);
+            var numbers = Numbers(t);
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((Poring, 250, NumberKind.Heal), (numbers[0].TargetId, numbers[0].Value, numbers[0].Kind));
+
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, t.Own, Poring), t.Now);
+            Run(t, 100);
+            Assert.AreEqual(1, Numbers(t).Count, "sem a flag HealAmount nenhum número de cura a mais");
         }
 
         [Test]

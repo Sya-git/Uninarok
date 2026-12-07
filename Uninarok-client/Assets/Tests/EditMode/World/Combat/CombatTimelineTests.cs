@@ -203,7 +203,9 @@ namespace Uninarok.World.Tests
             Assert.Greater(_settings.NumberHeal.g, _settings.NumberHeal.r);
             Assert.Greater(_settings.NumberHeal.g, _settings.NumberHeal.b);
             At(T + 100 + (uint)_settings.NumberMs);
-            Assert.AreEqual(0, NumbersNow().Count, "the life of a damage number");
+            Assert.AreEqual(1, NumbersNow().Count, "a heal number outlives a damage number (D16)");
+            At(T + 100 + (uint)_settings.HealLifeMs);
+            Assert.AreEqual(0, NumbersNow().Count, "the life of a heal number");
         }
 
         // ---- FR-4: motions and hit moments ----

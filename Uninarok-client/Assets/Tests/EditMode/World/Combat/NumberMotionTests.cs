@@ -7,21 +7,52 @@ namespace Uninarok.World.Tests
     public class NumberMotionTests
     {
         [Test]
-        public void NumberMotion_Heal_SameSizeAndArcAsADamageNumber_Green()
+        public void NumberMotion_Heal_Green_BothOwners()
         {
-            // SPEC-0015 FR-8.
+            // SPEC-0015 FR-8. (O movimento do número de cura é próprio desde D16: ver NumberMotion_Heal_* abaixo.)
             var s = ScriptableObject.CreateInstance<CombatSettings>();
             try
             {
-                foreach (float t in new[] { 0f, 0.1f, 0.5f, 1f / 3f, 1f })
-                {
-                    var heal = NumberMotion.At(NumberKind.Heal, t, s);
-                    var damage = NumberMotion.At(NumberKind.Normal, t, s);
-                    Assert.AreEqual((damage.X, damage.Y, damage.Height, damage.Scale, damage.Alpha), (heal.X, heal.Y, heal.Height, heal.Scale, heal.Alpha), "t " + t);
-                }
-                Assert.AreEqual(NumberMotion.LifeMs(NumberKind.Normal, s), NumberMotion.LifeMs(NumberKind.Heal, s));
                 Assert.AreEqual(s.NumberHeal, NumberMotion.ColourOf(NumberKind.Heal, false, s));
                 Assert.AreEqual(s.NumberHeal, NumberMotion.ColourOf(NumberKind.Heal, true, s), "green over a player too");
+            }
+            finally { Object.DestroyImmediate(s); }
+        }
+
+        // SPEC-0015 FR-8, D16: o movimento medido no vídeo do dono (surge ~3x, normal aos ~350 ms, sobe devagar, esmaece no fim).
+        [Test]
+        public void NumberMotion_Heal_StartsAbout3xAndShrinksToNormalAt350ms()
+        {
+            var s = ScriptableObject.CreateInstance<CombatSettings>();
+            try
+            {
+                float life = NumberMotion.LifeMs(NumberKind.Heal, s);
+                Assert.AreEqual(2300f, life, "vida ~2,3 s");
+                var start = NumberMotion.At(NumberKind.Heal, 0f, s);
+                Assert.AreEqual(3f * s.NumberScaleEnd, start.Scale, 0.01f, "~3x o tamanho normal");
+                Assert.Greater(start.Scale, NumberMotion.At(NumberKind.Heal, 100f / life, s).Scale, "encolhendo");
+                Assert.AreEqual(s.NumberScaleEnd, NumberMotion.At(NumberKind.Heal, 350f / life, s).Scale, 0.001f, "normal aos 350 ms");
+                Assert.AreEqual(s.NumberScaleEnd, NumberMotion.At(NumberKind.Heal, 0.9f, s).Scale, 0.001f, "e fica ali");
+                Assert.AreEqual((0f, 0f), (start.X, start.Y), "sem deriva de chão");
+            }
+            finally { Object.DestroyImmediate(s); }
+        }
+
+        [Test]
+        public void NumberMotion_Heal_RisesSlowly_AndFadesOverTheLast400ms()
+        {
+            var s = ScriptableObject.CreateInstance<CombatSettings>();
+            try
+            {
+                float life = NumberMotion.LifeMs(NumberKind.Heal, s);
+                var a = NumberMotion.At(NumberKind.Heal, 500f / life, s);
+                var b = NumberMotion.At(NumberKind.Heal, 1500f / life, s);
+                Assert.AreEqual(0.7f, (b.Height - a.Height) / 1f, 0.01f, "0,7 célula por segundo (~35 px/s a 50 px por célula)");
+                Assert.Less(b.Height - a.Height, 1f, "devagar: bem menos que o arco do dano");
+
+                Assert.AreEqual(1f, NumberMotion.At(NumberKind.Heal, (life - 400f) / life, s).Alpha, 0.001f, "sólido até 400 ms do fim");
+                Assert.AreEqual(0.5f, NumberMotion.At(NumberKind.Heal, (life - 200f) / life, s).Alpha, 0.001f);
+                Assert.AreEqual(0f, NumberMotion.At(NumberKind.Heal, 1f, s).Alpha, 0.001f);
             }
             finally { Object.DestroyImmediate(s); }
         }

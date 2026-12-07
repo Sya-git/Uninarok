@@ -98,8 +98,20 @@ namespace Uninarok.World
         public Color NumberCritical = new Color(0.9f, 0.9f, 0.15f);
         [Tooltip("A multi-hit's total (D28).")]
         public Color NumberTotal = new Color(0.9f, 0.9f, 0.15f);
-        [Tooltip("An amount healed (SPEC-0015 FR-8): green, the size and arc of a damage number.")]
+        [Tooltip("An amount healed (SPEC-0015 FR-8): green; its own motion, see the Heal values below (D16).")]
         public Color NumberHeal = new Color(0.1f, 0.9f, 0.1f);
+        [Tooltip("A heal number starts at this scale (about 3 times a damage number at rest), measured from the owner's video (SPEC-0015 D16).")]
+        public float HealStartScale = 3f;
+        [Tooltip("A heal number shrinks from HealStartScale to NumberScaleEnd over this, smooth-step, in ms.")]
+        [Min(0)] public int HealShrinkMs = 350;
+        [Tooltip("How fast a heal number rises, in cells per second: about 35 px/s measured at 2560x1424, at 50 px per cell (combat-reference.md, the miss rise) = 0.7.")]
+        public float HealRiseSpeed = 0.7f;
+        [Tooltip("Height at which a heal number starts, in cells (the middle of the target's body).")]
+        public float HealHeight = 1f;
+        [Tooltip("Life of a heal number, in ms.")]
+        [Min(1)] public int HealLifeMs = 2300;
+        [Tooltip("A heal number fades out over the last this many ms of its life.")]
+        [Min(0)] public int HealFadeMs = 400;
         [Tooltip("Numbers on screen at most, and digits of one number.")]
         [Min(1)] public int NumberCapacity = 512;
         [Min(1)] public int MaxDigits = 10;

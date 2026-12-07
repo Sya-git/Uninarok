@@ -515,7 +515,10 @@ namespace Uninarok.World
             if (effect >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Unit, unitId: casterId), now);
         }
 
-        /// <summary>Uma skill sem dano (FR-8): só movimento e efeitos; o resultado 1 confirma o uso. Nenhum número de cura (D16, R3).</summary>
+        /// <summary>
+        /// Uma skill sem dano (FR-8): movimento e efeitos; o resultado 1 confirma o uso. Só uma skill com a flag <c>HealAmount</c>
+        /// (SPEC-0014) mostra o número de cura: nela o campo <c>level</c> do pacote é a quantidade curada (D16, R3).
+        /// </summary>
         internal void OnNoDamage(in SKILL_NO_DAMAGE p, uint now)
         {
             if (_model == null || p.Result != 1) return;
@@ -525,6 +528,8 @@ namespace Uninarok.World
             StartUseMotion(p.SourceId, m, now, 0);
             uint on = p.TargetId != 0 ? p.TargetId : p.SourceId;
             StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on), now);
+            if (_db != null && _db.TryGetSkill(p.SkillId, out var record) && (record.Flags & SkillFlags.HealAmount) != 0)
+                _combat?.AddHeal(on, level, now);
         }
 
         internal void OnGround(in SKILL_GROUND p, uint now)

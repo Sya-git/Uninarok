@@ -32,6 +32,7 @@ namespace Uninarok.World
                 case NumberKind.Miss: return settings.MessageMs;
                 case NumberKind.Lucky: return settings.LuckyMs;
                 case NumberKind.Total: return settings.TotalMs;
+                case NumberKind.Heal: return settings.HealLifeMs;
                 default: return settings.NumberMs;
             }
         }
@@ -53,6 +54,16 @@ namespace Uninarok.World
                     pose.Height = settings.LuckyHeightStart + (settings.LuckyHeightEnd - settings.LuckyHeightStart) * t;
                     pose.Scale = settings.MessageScale;
                     break;
+                case NumberKind.Heal:
+                {
+                    // Owner's video (SPEC-0015 D16): starts big, shrinks to normal, rises slowly, fades over the last HealFadeMs.
+                    float age = t * settings.HealLifeMs;
+                    pose.Height = settings.HealHeight + settings.HealRiseSpeed * age / 1000f;
+                    float shrink = Share(age, settings.HealShrinkMs);
+                    pose.Scale = settings.HealStartScale + (settings.NumberScaleEnd - settings.HealStartScale) * (shrink * shrink * (3f - 2f * shrink));
+                    pose.Alpha = settings.HealFadeMs <= 0 ? 1f : 1f - Share(age - (settings.HealLifeMs - settings.HealFadeMs), settings.HealFadeMs);
+                    break;
+                }
                 case NumberKind.Total:
                     // Footage C (D32): each update grows quickly, then stays.
                     pose.Height = settings.TotalHeight;
