@@ -367,6 +367,9 @@ namespace Uninarok.Effects
                 case EffectKind.Cylinder:
                 case EffectKind.Procedural:
                     return inst.AuthoredPart ?? (inst.AuthoredPart = new AuthoredPart(this));
+                case EffectKind.Part:
+                case EffectKind.Ring:
+                    return inst.RowPart ?? (inst.RowPart = new EffectRowPart(this));
                 case EffectKind.Sprite:
                     return inst.SpritePart ?? (inst.SpritePart = new SpritePart(this));
                 case EffectKind.Model:

@@ -192,3 +192,11 @@ Escolhas do `EffectRowSampler` onde as tabelas acima não bastam. São pistas a 
 - O ângulo na tela é anti-horário, com 0 na imagem em pé. `rotateToTarget` aponta o alto da imagem para o fim do trajeto e, nesse caso, o giro da câmera não é somado.
 - Um sorteio único de tamanho (`sizeRand`) vale para largura e altura.
 
+## Regras de desenho (`part`, `ring`)
+
+Escolhas do `EffectRowPart` fora do sampler. São pistas a confirmar pelo owner.
+
+- `ring` com `rotateWithCamera`: o player gira o cilindro e o seu deslocamento (`posX`, `posY`, `posZ`) em torno do eixo vertical da âncora pelo giro da câmera (o `SampleRing` não recebe a câmera).
+- `ring`: o giro vertical vem primeiro, depois a inclinação em x, y e z, e por último o giro da câmera.
+- `repeat`: o ciclo seguinte nasce `repeatDelay` + `delayLate` depois do fim do anterior; `delayStart` só atrasa o primeiro.
+

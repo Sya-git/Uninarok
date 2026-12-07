@@ -28,11 +28,17 @@ namespace Uninarok.Effects
         /// <param name="texture">Índice em <c>asset.Textures</c>.</param>
         /// <returns>O índice do lote; -1 se inválido ou acima do limite de vértices.</returns>
         public int Batch(int texture, byte src, byte dst, EffectFacing facing, int quads, bool overlay = false, int zIndex = 0)
+            => Batch(texture, src, dst, facing, quads, overlay, zIndex, false, false);
+
+        /// <summary>Como a pública, com as opções que só as linhas por dados usam (FR-12): fila antes das unidades e textura
+        /// repetida em u.</summary>
+        internal int Batch(int texture, byte src, byte dst, EffectFacing facing, int quads, bool overlay, int zIndex,
+            bool renderBeforeEntities, bool repeatWrap)
         {
             var textures = asset.Textures;
             Texture2D tex = textures != null && (uint)texture < (uint)textures.Length ? textures[texture] : null;
             float floor = asset.Authored != null ? asset.Authored.AlphaFloor : 0f;
-            var material = materials.Get(tex, src, dst, facing, false, floor, out bool known, overlay, zIndex);
+            var material = materials.Get(tex, src, dst, facing, repeatWrap, floor, out bool known, overlay, zIndex, renderBeforeEntities);
             if (!known) UnknownBlend = true;
             return writer.AddQuads(quads, material);
         }
