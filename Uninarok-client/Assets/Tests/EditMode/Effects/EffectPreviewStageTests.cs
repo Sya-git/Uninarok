@@ -345,6 +345,24 @@ namespace Uninarok.Effects.Tests
             Assert.That(stage.IsShaking, Is.False, "after the window");
         }
 
+        // T16.7 (plano 4.12): o runtime do palco vê a câmera da órbita
+        [Test]
+        public void Tick_RuntimeViewFollowsTheOrbitCamera_FR13()
+        {
+            var asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Shake;
+            asset.Shake = new EffectShakeData { DelayMs = 0f, DurationMs = 100f };
+            PlayCodeAsset(asset, new EffectContext(EffectEnd.Entity(EffectPreviewStage.TargetId)));
+
+            stage.Yaw = 90f;
+            stage.Tick(0f);
+            var view = stage.Runtime.View;
+            Assert.That(view.YawDegrees, Is.EqualTo(90f).Within(1e-3f));
+            Assert.That(Vector3.Distance(view.Right, stage.CameraRotation * Vector3.right), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(view.Up, stage.CameraRotation * Vector3.up), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(view.Forward, stage.CameraRotation * Vector3.forward), Is.LessThan(1e-4f));
+        }
+
         // renders the stage after (optionally) playing key at frame; null key renders as is
         Color32[] RenderPixels(EffectPreviewStage s, string key, int frame)
         {

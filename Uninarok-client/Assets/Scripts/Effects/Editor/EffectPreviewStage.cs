@@ -193,7 +193,12 @@ namespace Uninarok.Effects.Editor
         }
 
         /// <summary>Advances the runtime by wall seconds (the window calls it from <c>EditorApplication.update</c>).</summary>
-        public void Tick(float deltaSeconds) => Runtime.Tick(deltaSeconds);
+        public void Tick(float deltaSeconds)
+        {
+            // a câmera da órbita é a que desenha este runtime (rotateToTarget, rotateWithCamera; plano 4.12)
+            Runtime.View = EffectSystemDriver.ViewOf(CameraRotation);
+            Runtime.Tick(deltaSeconds);
+        }
 
         void PlaceCamera()
         {

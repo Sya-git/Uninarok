@@ -28,7 +28,7 @@ namespace Uninarok.Effects
         void OnDestroy() => EffectSystem.DriverDestroyed(this);
 
         // O mesmo giro do UnitSystem.YawOf (0 olha para +Z, 90 para +X); Uninarok.Effects não referencia Uninarok.Units.
-        static EffectView ViewOf(Quaternion rotation)
+        internal static EffectView ViewOf(Quaternion rotation)
         {
             var forward = rotation * Vector3.forward;
             var up = rotation * Vector3.up;

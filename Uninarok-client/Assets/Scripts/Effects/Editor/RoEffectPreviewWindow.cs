@@ -10,6 +10,8 @@ namespace Uninarok.Effects.Editor
     /// loop, step by one frame, scrubber, speed. The play state is <see cref="EffectPreviewController"/>, the list logic
     /// <see cref="EffectBrowse"/> and the arithmetic <see cref="EffectPreviewMath"/>. Ticked from
     /// <see cref="EditorApplication.update"/>; the stage and the browse source are disposed when the window closes.
+    /// <para>Escolhe âncora, outra ponta, golpes e o alvo andando; o botão de uma pasta da árvore toca todos os assets
+    /// dela (SPEC-0012 FR-11, FR-13).</para>
     /// </summary>
     public sealed class RoEffectPreviewWindow : EditorWindow
     {
@@ -29,6 +31,7 @@ namespace Uninarok.Effects.Editor
         bool rowsDirty = true;
         Vector2 listScroll;
         int selectedKey = -1;
+        string selectedFolder;
         double lastTime;
         Vector2 inspectScroll;
         Uninarok.RoImport.Core.Effects.RoEffectDataReport checkReport;
@@ -51,6 +54,7 @@ namespace Uninarok.Effects.Editor
             {
                 if (source.Keys[i] != key) continue;
                 selectedKey = i;
+                selectedFolder = null;
                 player.Play(key);
                 Repaint();
                 return;
@@ -82,6 +86,7 @@ namespace Uninarok.Effects.Editor
             stage.Runtime.Warned += OnRuntimeWarned;
             runtimeWarnings.Clear();
             selectedKey = -1;
+            selectedFolder = null;
             rowsDirty = true;
         }
 
@@ -102,7 +107,7 @@ namespace Uninarok.Effects.Editor
             double now = EditorApplication.timeSinceStartup;
             float dt = Mathf.Min((float)(now - lastTime), MaxFrameStep);
             lastTime = now;
-            if (player == null || !player.HasEffect) return;
+            if (player == null || (!player.HasEffect && !player.TargetWalks)) return;
             player.Tick(dt);
             Repaint();
         }
@@ -115,6 +120,7 @@ namespace Uninarok.Effects.Editor
             DrawList();
             EditorGUILayout.BeginVertical();
             DrawView();
+            DrawContext();
             DrawTransport();
             DrawInfo();
             EditorGUILayout.EndVertical();
@@ -171,6 +177,15 @@ namespace Uninarok.Effects.Editor
         void DrawFolderRow(Rect rect, BrowseRow row)
         {
             bool open = !collapsed.Contains(row.Folder);
+            if (row.Folder == selectedFolder) EditorGUI.DrawRect(rect, new Color(0.24f, 0.37f, 0.58f, 0.8f));
+            var play = new Rect(rect.xMax - 40f, rect.y, 38f, rect.height - 1f);
+            if (GUI.Button(play, new GUIContent("Play", "play every effect under " + row.Folder), EditorStyles.miniButton))
+            {
+                selectedKey = -1;
+                selectedFolder = row.Folder;
+                player.PlayFolder(row.Folder);
+            }
+            rect.xMax = play.xMin - 2f;
             rect.xMin += row.Depth * 12f;
             bool now = EditorGUI.Foldout(rect, open, row.Label, true);
             if (now == open) return;
@@ -190,6 +205,7 @@ namespace Uninarok.Effects.Editor
             if (GUI.Button(label, content, style))
             {
                 selectedKey = row.KeyIndex;
+                selectedFolder = null;
                 player.Play(source.Keys[row.KeyIndex]);
             }
         }
@@ -233,6 +249,20 @@ namespace Uninarok.Effects.Editor
             }
         }
 
+        // o contexto de reprodução (FR-13)
+        void DrawContext()
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label("Anchor", GUILayout.Width(48f));
+            player.SetAnchor((EffectPreviewController.AnchorChoice)EditorGUILayout.EnumPopup(player.Anchor, GUILayout.Width(120f)));
+            GUILayout.Label("Other", GUILayout.Width(40f));
+            player.SetOther((EffectPreviewController.OtherChoice)EditorGUILayout.EnumPopup(player.Other, GUILayout.Width(70f)));
+            GUILayout.Label("Hits", GUILayout.Width(28f));
+            player.SetHits(EditorGUILayout.IntSlider(player.Hits, 1, EffectPreviewController.MaxHits, GUILayout.Width(150f)));
+            player.SetTargetWalks(GUILayout.Toggle(player.TargetWalks, "Target walks", GUILayout.Width(100f)));
+            EditorGUILayout.EndHorizontal();
+        }
+
         void DrawTransport()
         {
             bool has = player.Key != null;
@@ -269,6 +299,7 @@ namespace Uninarok.Effects.Editor
         {
             if (player.Key == null) { EditorGUILayout.LabelField("Select an effect on the left."); return; }
             if (!player.HasEffect) EditorGUILayout.LabelField("Nothing is playing for this key (unknown to the catalog or it failed to load).", EditorStyles.miniLabel);
+            if (player.IsFolder) { DrawFolderInfo(); return; }
             if (!catalog.TryResolve(player.Key, out var entry) || !catalog.TryGetAsset(entry, out var asset)) return;
 
             var input = MakeInput(asset);
@@ -281,6 +312,21 @@ namespace Uninarok.Effects.Editor
             EditorGUILayout.EndHorizontal();
             inspectScroll = EditorGUILayout.BeginScrollView(inspectScroll, GUILayout.MaxHeight(260f));
             EffectInspectorPanel.Draw(EffectInspectorModel.Build(asset, input));
+            EditorGUILayout.EndScrollView();
+        }
+
+        // uma pasta não tem inspetor: lista o que toca e os avisos de cada um
+        void DrawFolderInfo()
+        {
+            EditorGUILayout.LabelField($"Folder {player.Key}: {player.Handles.Count} of {player.Entries.Count} effects started");
+            inspectScroll = EditorGUILayout.BeginScrollView(inspectScroll, GUILayout.MaxHeight(260f));
+            for (int i = 0; i < player.Entries.Count; i++)
+            {
+                string key = catalog.KeyOf(player.Entries[i]);
+                EditorGUILayout.LabelField(key, EditorStyles.miniLabel);
+                if (key == null || !runtimeWarnings.TryGetValue(key, out var lines)) continue;
+                foreach (var line in lines) EditorGUILayout.HelpBox(line, MessageType.Warning);
+            }
             EditorGUILayout.EndScrollView();
         }
 

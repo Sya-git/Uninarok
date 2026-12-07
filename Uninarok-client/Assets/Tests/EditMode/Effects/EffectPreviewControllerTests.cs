@@ -188,6 +188,83 @@ namespace Uninarok.Effects.Tests
             Assert.That(player.ShownFrame, Is.EqualTo(player.LastFrame - 1));
         }
 
+        // ---- T16.7: contexto escolhido e pasta ----
+
+        const string WarpFolder = "texture/effect/_authored/warp_portal";
+
+        [Test]
+        public void PlayFolder_PlaysEveryAssetOfTheFolderWithTheSameContext_FR11()
+        {
+            player.SetAnchor(EffectPreviewController.AnchorChoice.Caster);
+            player.SetOther(EffectPreviewController.OtherChoice.Target);
+            player.SetHits(3);
+
+            Assert.That(player.PlayFolder(WarpFolder + "/"), Is.EqualTo(3));
+            Assert.That(player.IsFolder, Is.True);
+            Assert.That(player.Key, Is.EqualTo(WarpFolder));
+            Assert.That(player.HasEffect, Is.True);
+            Assert.That(stage.Runtime.ActiveCount, Is.EqualTo(3));
+            foreach (var h in player.Handles)
+            {
+                var inst = stage.Runtime.InstanceOf(h);
+                Assert.That(inst.AnchorEnd.EntityId, Is.EqualTo(EffectPreviewStage.CasterId));
+                Assert.That(inst.OtherEnd.EntityId, Is.EqualTo(EffectPreviewStage.TargetId));
+                Assert.That(inst.Hits, Is.EqualTo(3));
+                Assert.That(inst.Length, Is.LessThanOrEqualTo(player.Length), "the clock is the longest instance");
+            }
+
+            Assert.That(player.Play(SparkleKey), Is.True);
+            Assert.That(player.IsFolder, Is.False);
+            Assert.That(stage.Runtime.ActiveCount, Is.EqualTo(1), "the folder is stopped");
+        }
+
+        [Test]
+        public void ChosenAnchor_GoesToTheContext_FR13()
+        {
+            Assert.That(player.Play(SparkleKey), Is.True);
+            var inst = stage.Runtime.InstanceOf(player.Handle);
+            Assert.That(inst.AnchorEnd.EntityId, Is.EqualTo(EffectPreviewStage.TargetId), "default anchor");
+            Assert.That(inst.OtherEnd.EntityId, Is.EqualTo(EffectPreviewStage.CasterId), "default other end");
+            Assert.That(inst.Hits, Is.EqualTo(1));
+
+            player.SetAnchor(EffectPreviewController.AnchorChoice.Caster);   // repete o toque
+            inst = stage.Runtime.InstanceOf(player.Handle);
+            Assert.That(inst.AnchorEnd.Kind, Is.EqualTo(EffectEndKind.Entity));
+            Assert.That(inst.AnchorEnd.EntityId, Is.EqualTo(EffectPreviewStage.CasterId));
+
+            var feet = new Vector3(1f, 0f, 0.5f);
+            stage.MoveEntity(EffectPreviewStage.TargetId, feet);
+            player.SetAnchor(EffectPreviewController.AnchorChoice.CellUnderTarget);
+            player.SetOther(EffectPreviewController.OtherChoice.None);
+            player.SetHits(99);
+            inst = stage.Runtime.InstanceOf(player.Handle);
+            Assert.That(inst.AnchorEnd.Kind, Is.EqualTo(EffectEndKind.Point), "a fixed point, it does not follow");
+            Assert.That(inst.AnchorEnd.Point, Is.EqualTo(feet));
+            Assert.That(inst.OtherEnd.Point, Is.EqualTo(feet), "no other end: the anchor");
+            Assert.That(inst.Hits, Is.EqualTo(EffectPreviewController.MaxHits));
+            Assert.That(stage.Runtime.ActiveCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TargetWalks_MovesTheTargetUntilPausedOrOff_FR11()
+        {
+            Assert.That(player.Play(SparkleKey), Is.True);
+            player.SetTargetWalks(true);
+            player.Tick(0.5f);
+            Assert.That(stage.TryGetPosition(EffectPreviewStage.TargetId, out var walked), Is.True);
+            Assert.That(walked.magnitude, Is.GreaterThan(0.1f));
+            Assert.That(stage.Runtime.InstanceOf(player.Handle).Position, Is.EqualTo(walked), "the anchor follows");
+
+            player.Pause();
+            player.Tick(0.5f);
+            stage.TryGetPosition(EffectPreviewStage.TargetId, out var paused);
+            Assert.That(paused, Is.EqualTo(walked));
+
+            player.SetTargetWalks(false);
+            stage.TryGetPosition(EffectPreviewStage.TargetId, out var back);
+            Assert.That(back, Is.EqualTo(Vector3.zero));
+        }
+
         [Test]
         public void UnknownKeyPlaysNothing_FR11()
         {
