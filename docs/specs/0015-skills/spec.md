@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing |
+| **Status** | Implemented |
 | **Created** | 2026-11-23 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0014](../0014-skill-data/spec.md) (catálogo, movimentos, efeitos, recusas, barra de cast), [SPEC-0012](../0012-effects/spec.md) (efeitos por caminho), [SPEC-0013](../0013-audio/spec.md) (centro de áudio), [SPEC-0011](../0011-combat/spec.md) (golpes, números, alcance), [SPEC-0010](../0010-world-session/spec.md) (modelo de mundo, cursor, linha de comando dev), [SPEC-0009](../0009-unit-display/spec.md) (ações), [SPEC-0001](../0001-networking-core/spec.md) (pacotes), [SPEC-0008](../0008-sprite-catalog/spec.md) (sprites) |
