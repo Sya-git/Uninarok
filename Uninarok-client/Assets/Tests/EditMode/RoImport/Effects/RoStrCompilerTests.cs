@@ -145,13 +145,15 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.AreEqual(2, c.Layers[1].FirstKey);
         }
 
-        // Plan 4.2 / FR-2: the asset holds no play data. Every field of EffectAsset is listed; a new field must be added here
-        // on purpose, so a forbidden one (asset-level start delay, duplicate, wav/sound, attachment, id) fails.
-        // KeyData.Delay is the STR file's per-key animation delay and is allowed.
+        // Plano 4.2 / FR-2 / FR-12 / D42: o asset não guarda dados de reprodução no nível do EffectAsset (atraso de início,
+        // duplicata, wav/som, anexação, id). Os dados de tempo e cópias de uma linha part/ring/spr ficam aninhados em Row
+        // (EffectRowData), e o tremor em Shake (EffectShakeData); ambos são permitidos. Todo campo do EffectAsset está listado;
+        // um campo novo precisa entrar aqui de propósito, então um campo proibido falha.
+        // KeyData.Delay é o atraso de animação por key do arquivo STR e é permitido.
         static readonly string[] AllowedAssetFields =
         {
             "Path", "Kind", "Fps", "FrameCount", "Layers", "Keys", "TextureNames", "Textures", "Authored", "Length",
-            "SpriteName", "SpriteAction", "Model", "Doubtful"
+            "SpriteName", "SpriteAction", "Model", "Doubtful", "Row", "Shake"
         };
 
         static readonly string[] ForbiddenNameParts = { "delay", "duplicate", "wav", "sound", "attach" };

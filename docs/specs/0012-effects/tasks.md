@@ -325,7 +325,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T11.5** [core] (retrabalho de T5.6) Trocar o contrato de procedural pelo do plano §4.14: `EffectProcedureFrame`, `IEffectProcedure` (`Layout`, `Write`, `HitTime`, `UsesHits`), `EffectLayoutBuilder`, `EffectDrawSpan`, `EffectWorldQuad` e o registro `EffectProcedures.TryGet`, ainda vazio. `EffectQuadSpan` e a antiga `IEffectProcedure` saem. `AuthoredPart` chama o registro; nome desconhecido ou `Params` nulo → placeholder com um aviso. Os métodos novos são stubs `NotImplementedException` até a T14.1. (FR-4, FR-13)
   *Done when:* os casos de cilindro e quad de T5.6 e o caso procedural não construído de T5.8 passam; uma busca no código por `EffectQuadSpan` não acha nada.
 
-- [ ] **T11.6** [quick] (retrabalho de T3.2) Ajustar o teste de reflexão de `RoStrCompilerTests`: continua proibindo atraso inicial, duplicata, wav e anexo no nível do `EffectAsset`, e permite `Row` e `Shake` aninhados (D42). (FR-2, FR-12)
+- [x] **T11.6** [quick] (retrabalho de T3.2) Ajustar o teste de reflexão de `RoStrCompilerTests`: continua proibindo atraso inicial, duplicata, wav e anexo no nível do `EffectAsset`, e permite `Row` e `Shake` aninhados (D42). (FR-2, FR-12)
   *Done when:* `RoStrCompilerTests` passa.
 
 ## Fase 12: Contexto de reprodução (plano §4.12)
