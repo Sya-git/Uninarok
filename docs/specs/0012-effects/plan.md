@@ -95,14 +95,14 @@ flowchart TB
     subgraph PARTS["partes"]
       ROW["EffectRowPart: cópias por EffectRowSampler (part, ring, spr)"]
       PROC["AuthoredPart Procedural: IEffectProcedure da família"]
-      SHK["ShakePart: janela de tremor"]
+      SHK["ShakePart: dispara o impulso"]
     end
     ROW --> SPAN["EffectDrawSpan: Billboard, WorldQuad, Sprite"]
     PROC --> SPAN
     SPAN --> MESH2["EffectMeshWriter: lotes (textura, blend, facing, ZTest, fila)<br/>vértice com pivô de billboard"]
-    SHK --> SO["EffectRuntime.ShakeOffset"]
+    SHK --> SO["CinemachineImpulseManager"]
   end
-  SO --> BR["World.View: EffectCameraShake → RoCamera.ShakeOffset"]
+  SO --> BR["CinemachineImpulseListener na CinemachineCamera"]
   W15["SPEC-0015 SkillEffectPlayer (FR-16 dela)"] --> CTX
   DEV2["/effect on= other= hits= (dev guard)"] --> CTX
   PRV2["Preview: dois marcadores de entidade, âncora, outra ponta, golpes"] --> CTX
@@ -112,7 +112,7 @@ Fluxo de `EffectSystem.Play("texture/effect/_authored/fire_ball/fire_ball.proc",
 
 1. Como antes, a key resolve no catálogo e a instância sai do pool; ela guarda as duas pontas do contexto (sem outra ponta, a outra é a âncora; golpes < 1 vira 1; sem semente, a semente do D19).
 2. A cada tick, antes das partes, o runtime resolve cada ponta: entidade → `IEffectEntities.TryGetPosition`, transform → sua posição, célula ou ponto → fixo. A posição ao nascer da instância é guardada no primeiro tick vinculado; uma entidade que sai de vista mantém a última posição conhecida e marca a ponta como perdida (FR-13). O objeto da instância fica na âncora atual.
-3. A parte desenha: uma parte por dados (`Part`, `Ring`, `Spr`) amostra cada cópia viva com o `EffectRowSampler` (a cópia usa a âncora atual com `attachedEntity`, senão a capturada ao nascer da cópia; um trajeto captura as duas pontas ao nascer da cópia); um procedural recebe a moldura (`EffectProcedureFrame`: idade, ciclo, golpes, semente, pontas agora e ao nascer, vista) e escreve billboards, quads de mundo e quadros de sprite por um `EffectDrawSpan`; uma parte de tremor só abre e fecha sua janela.
+3. A parte desenha: uma parte por dados (`Part`, `Ring`, `Spr`) amostra cada cópia viva com o `EffectRowSampler` (a cópia usa a âncora atual com `attachedEntity`, senão a capturada ao nascer da cópia; um trajeto captura as duas pontas ao nascer da cópia); um procedural recebe a moldura (`EffectProcedureFrame`: idade, ciclo, golpes, semente, pontas agora e ao nascer, vista) e escreve billboards, quads de mundo e quadros de sprite por um `EffectDrawSpan`; uma parte de tremor só dispara seu impulso no atraso.
 4. Fim e loop seguem o relógio único (D14, D29); o comprimento de uma parte por dados ou procedural vem dos seus dados e dos golpes (§4.13, §4.14).
 
 ## 3. Assemblies e layout de arquivos
@@ -134,13 +134,13 @@ Atende FR-2, FR-4, FR-5, FR-7, FR-8, FR-10, FR-11 (e FR-12, FR-13, FR-14 na tabe
 
 | Assembly | Arquivos |
 |---|---|
-| `Uninarok.Effects` | novos: `Data/EffectRowData.cs` (`EffectRowData`, `EffectRange`, `EffectAxis`, enums, §4.13), `Data/EffectShakeData.cs`, `Data/EffectProcedureParams.cs` (base abstrata e as classes de parâmetros por família, §4.14), `Playback/EffectContext.cs` (`EffectEnd`, `EffectContext`, `IEffectEntities`, `EffectView`, §4.12), `Playback/EffectRowSampler.cs`, `Playback/EffectRowPart.cs`, `Playback/ShakePart.cs`, `Playback/EffectShake.cs`, `Playback/EffectDrawSpan.cs` (substitui `EffectQuadSpan`), `Playback/EffectSpriteQuads.cs` (camadas de um quadro de sprite como quads), `Playback/Procedures/ProjectileProcedure.cs`, `FallPerHitProcedure.cs`, `RisingBandsProcedure.cs`; alterados: `EffectAsset` (campos `Row`, `Shake`; `EffectKind` ganha `Part`, `Ring`, `Spr`, `Shake` no fim), `AuthoredData` (`Params`), `EffectProcedures` (registro com as famílias), `EffectInstance` (pontas), `EffectRuntime` (`Play(ref, ctx)`, `Entities`, `View`, `ShakeOffset`, `TryGetHitTime`), `EffectSystem` (mesmos), `EffectVertex` e `EffectMeshWriter` (pivô, lotes), `EffectMaterials` (ZTest e fila na chave), `AuthoredPart` (procedural pela nova interface), `EffectCatalog`/`EffectCatalogIndex` (`UsesHits`), `EffectSettings` (tick de procedural, tremor, filas) |
+| `Uninarok.Effects` | novos: `Data/EffectRowData.cs` (`EffectRowData`, `EffectRange`, `EffectAxis`, enums, §4.13), `Data/EffectShakeData.cs`, `Data/EffectProcedureParams.cs` (base abstrata e as classes de parâmetros por família, §4.14), `Playback/EffectContext.cs` (`EffectEnd`, `EffectContext`, `IEffectEntities`, `EffectView`, §4.12), `Playback/EffectRowSampler.cs`, `Playback/EffectRowPart.cs`, `Playback/ShakePart.cs` (o asmdef passa a referenciar `Unity.Cinemachine`), `Playback/EffectDrawSpan.cs` (substitui `EffectQuadSpan`), `Playback/EffectSpriteQuads.cs` (camadas de um quadro de sprite como quads), `Playback/Procedures/ProjectileProcedure.cs`, `FallPerHitProcedure.cs`, `RisingBandsProcedure.cs`; alterados: `EffectAsset` (campos `Row`, `Shake`; `EffectKind` ganha `Part`, `Ring`, `Spr`, `Shake` no fim), `AuthoredData` (`Params`), `EffectProcedures` (registro com as famílias), `EffectInstance` (pontas), `EffectRuntime` (`Play(ref, ctx)`, `Entities`, `View`, `TryGetHitTime`), `EffectSystem` (mesmos), `EffectVertex` e `EffectMeshWriter` (pivô, lotes), `EffectMaterials` (ZTest e fila na chave), `AuthoredPart` (procedural pela nova interface), `EffectCatalog`/`EffectCatalogIndex` (`UsesHits`), `EffectSettings` (tick de procedural, tremor, filas) |
 | — (assets de runtime) | `Assets/Shaders/Effects/RoEffect.shader` (pivô do billboard em `TEXCOORD1`, `ZTest [_ZTest]`); entradas procedurais autoradas `Data/Effects/Authored/texture/effect/_authored/fire_ball/fire_ball.proc.asset`, `…/fire_bolt/fire_bolt.proc.asset`, `…/heal/heal_312.proc.asset`, `…/heal/heal_320.proc.asset` (§4.14) |
 | `Uninarok.RoImport.Core` | novos em `Core/Effects/`: `RoEffectRow.cs`, `RoEffectRowParser.cs` (puro, §4.13) |
 | `Uninarok.RoImport.Editor` | novo em `Editor/Effects/`: `RoEffectRowAssets.cs` (monta o `EffectAsset` em memória e resolve texturas por `RoImportContext.EffectTexture`); `RoEffectCatalogIndexConverter` preenche `UsesHits` (versão de regras +1) |
-| `Uninarok.Effects.Editor` | `EffectPreviewStage` (dois marcadores de entidade, `IEffectEntities` do preview, tremor aplicado à câmera do preview), `RoEffectPreviewWindow` (âncora, outra ponta, golpes, marcador andando, tocar uma pasta), `EffectInspectorModel`/`Panel` (parâmetros de linha, não tratados, parâmetros de procedural) |
-| `Uninarok.World.View` | novos: `View/Effects/PresenterEffectEntities.cs` (`IEffectEntities` sobre `WorldPresenter.ViewOf`), `View/Effects/EffectCameraShake.cs` (lê `EffectSystem.ShakeOffset`, escreve `RoCamera.ShakeOffset`); `WorldBootstrap` define `EffectSystem.Entities` ao carregar o mapa |
-| `Uninarok.CameraRig` | `RoCamera` ganha `ShakeOffset` (§4.15) |
+| `Uninarok.Effects.Editor` | `EffectPreviewStage` (dois marcadores de entidade, `IEffectEntities` do preview, indicador de tremor ativo), `RoEffectPreviewWindow` (âncora, outra ponta, golpes, marcador andando, tocar uma pasta), `EffectInspectorModel`/`Panel` (parâmetros de linha, não tratados, parâmetros de procedural) |
+| `Uninarok.World.View` | novos: `View/Effects/PresenterEffectEntities.cs` (`IEffectEntities` sobre `WorldPresenter.ViewOf`); `WorldBootstrap` define `EffectSystem.Entities` ao carregar o mapa |
+| `Uninarok.CameraRig` | `RoCameraRig` (e o `RoCameraRig.prefab`) acrescentam `CinemachineImpulseListener` à `CinemachineCamera` (§4.15) |
 | `Uninarok.World.Dev` | `EffectCommand` (opções `on=`, `other=`, `hits=`), `EffectDevCommands`; `docs/devtools-commands.md` no mesmo commit |
 | Tests | novos em `Assets/Tests/EditMode/Effects/` e `Assets/Tests/EditMode/RoImport/Effects/` (§6) |
 
@@ -413,8 +413,9 @@ Atende FR-3, FR-4, FR-11.
     // Revisão 2026-12-07 (FR-12, FR-13, FR-14); todos pistas, a verificar
     public float ProcedureTickSeconds = 0.016f; // tick dos procedurais e das linhas spr em ticks (rustnarok TICK 16 ms)
     public float RoUnitsPerCell = 5f;           // unidades de mundo do rustnarok por célula (CELL), para converter as constantes de procedural
-    public Vector3 ShakeAmplitude = new Vector3(0.1f, 0.024f, 0.02f);   // unidades Unity (rustnarok 1,0 / 0,24 / 0,2 RO × 0,1 u)
-    public float ShakeNoise = 0.02f;            // ruído máximo por eixo, unidades Unity
+    public NoiseSettings ShakeSignal;           // sinal do Cinemachine, só posição (asset nosso, a partir do preset "6D Shake")
+    public float ShakeGain = 0.1f;              // unidades Unity (rustnarok ~1,0 RO × 0,1 u), a verificar
+    public int ShakeChannel = 1;
     public int BeforeEntitiesQueue = 2990;      // fila de renderBeforeEntities
     public int MaxRowCopies = 999;              // teto de cópias; duplicate=-1 usa os golpes do contexto (D46)
 }
@@ -512,7 +513,7 @@ Atende FR-11 (e as checagens do dono de FR-3, FR-4).
 - **View**: fundo escuro, cinza, xadrez (quad distante voltado para a câmera) ou grade do chão (uma grade de células de 0,5 u em y = 0); câmera em órbita (arrastar para yaw e pitch, roda para distância, a mesma órbita esférica do palco de preview do PLAN-0009), perspectiva de 15° por padrão.
 - **Inspect**: key, tipo, fps, duração (quadros e segundos), contagem de keys; por camada a contagem de keys e os nomes de blend de origem/destino (os pares distintos que suas keys usam, já que o blend é por key, FR-2); para entradas autorais seus valores e um pequeno gráfico de cada curva ao longo do ciclo, e a velocidade atual; por textura uma miniatura, a key aplicada (`key=` do userData do importer) e um marcador de ausente / placeholder; os avisos desse efeito: as linhas de ausentes da checagem para ele, as linhas do relatório de importação mantidas pela execução do ledger, e os avisos do runtime capturados enquanto toca (o runtime dispara `Warned(string key, string message)`); linhas `Doubtful` autorais.
 - **Save image**: renderiza o stage em uma `RenderTexture` no tamanho da janela e escreve um PNG (pasta padrão `docs/specs/0012-effects/evidence/`, nome a partir da key e do quadro).
-- **Revisão 2026-12-07 (FR-12, FR-13, FR-14):** o stage tem duas entidades de preview, "conjurador" (id 1) e "alvo" (id 2), desenhadas como marcadores simples no chão a 5 células uma da outra, e implementa `IEffectEntities` para elas (`Runtime.Entities`); a janela escolhe a **âncora** (alvo, conjurador, célula sob o alvo), a **outra ponta** (conjurador, alvo, nenhuma) e os **golpes** (1 a 10), e um alternador faz o alvo andar em círculo (para ver uma parte seguir ou ficar). Tocar uma **pasta** da árvore toca todos os assets dela juntos com o mesmo contexto (os ids importados, §4.13). O stage aplica `Runtime.ShakeOffset` à sua câmera a cada frame. O inspetor mostra, para Part/Ring/Spr, os parâmetros como no arquivo (`Row.Parameters`), os não tratados (`Row.Unhandled`) e os valores duvidosos; para um procedural, sua família e seus parâmetros; para Shake, atraso e duração. O seek continua exato com entidades paradas: partes por dados e procedurais são funções puras da idade e das posições capturadas (§4.13, §4.14); um seek recaptura as posições "ao nascer" a partir das posições atuais, então com o alvo andando a imagem após um seek pode diferir da tocada continuamente (aceito: só preview).
+- **Revisão 2026-12-07 (FR-12, FR-13, FR-14):** o stage tem duas entidades de preview, "conjurador" (id 1) e "alvo" (id 2), desenhadas como marcadores simples no chão a 5 células uma da outra, e implementa `IEffectEntities` para elas (`Runtime.Entities`); a janela escolhe a **âncora** (alvo, conjurador, célula sob o alvo), a **outra ponta** (conjurador, alvo, nenhuma) e os **golpes** (1 a 10), e um alternador faz o alvo andar em círculo (para ver uma parte seguir ou ficar). Tocar uma **pasta** da árvore toca todos os assets dela juntos com o mesmo contexto (os ids importados, §4.13). A câmera do preview não tem Cinemachine: o stage só indica que há um tremor ativo (o tremor em si é verificado em Play). O inspetor mostra, para Part/Ring/Spr, os parâmetros como no arquivo (`Row.Parameters`), os não tratados (`Row.Unhandled`) e os valores duvidosos; para um procedural, sua família e seus parâmetros; para Shake, atraso e duração. O seek continua exato com entidades paradas: partes por dados e procedurais são funções puras da idade e das posições capturadas (§4.13, §4.14); um seek recaptura as posições "ao nascer" a partir das posições atuais, então com o alvo andando a imagem após um seek pode diferir da tocada continuamente (aceito: só preview).
 
 ### 4.12 Contexto de reprodução: âncora, outra ponta, golpes, semente
 
@@ -556,7 +557,6 @@ namespace Uninarok.Effects
         public EffectView View { get; set; }                               // definido a cada frame pelo driver (câmera de saída) ou pelo preview
         public EffectHandle Play(EffectRef effect, in EffectContext context, bool loop = false);
         public bool TryGetHitTime(EffectHandle h, int hit, out float seconds);   // segundos de efeito desde o início em que o objeto do golpe `hit` (base 0) chega; false: o tipo não tem tempo por golpe ou o asset ainda carrega
-        public Vector3 ShakeOffset { get; }                                // §4.15
     }
     public static partial class EffectSystem                                // só os acréscimos
     {
@@ -564,7 +564,6 @@ namespace Uninarok.Effects
         public static EffectHandle Play(string path, in EffectContext context, bool loop = false);
         public static bool TryGetHitTime(EffectHandle h, int hit, out float seconds);
         public static bool UsesHits(string path);                          // O(1) pelo índice, sem carregar o asset (§4.4, D47)
-        public static Vector3 ShakeOffset { get; }
     }
 }
 ```
@@ -742,24 +741,20 @@ namespace Uninarok.Effects
 - Nome desconhecido, parâmetros nulos ou de outra família, layout acima do limite → placeholder e um aviso por key (como hoje). Nenhum procedural acessa Unity fora do `EffectDrawSpan`.
 - **`UsesHits` no índice** (D47): o passo de índice grava `EffectCatalogIndex.UsesHits[i]` = procedural cuja família diz `UsesHits`, ou parte por dados com `Duplicate = -1` (D46); `EffectSystem.UsesHits(path)` responde sem carregar o asset, para a SPEC-0015 iniciar uma vez por resultado.
 
-### 4.15 Tremor de câmera: `EffectShakeData`, `ShakePart`, `EffectShake`
+### 4.15 Tremor de câmera: impulso do Cinemachine (`EffectShakeData`, `ShakePart`)
 
-Atende FR-14 (e FR-9).
+Atende FR-14. Nenhum código próprio move a câmera: o tremor é um evento de impulso do Cinemachine, ouvido pela `CinemachineCamera` do jogo (PLAN-0009 §4.7).
 
 ```csharp
 [Serializable] public struct EffectShakeData { public float DelayMs, DurationMs; }   // da linha `func <id> quake <atraso> <duração>`, como no arquivo
 internal sealed class ShakePart : IEffectPart { }                                    // Kind Shake: comprimento = atraso + duração; não desenha
-internal struct EffectShake                                                           // um por runtime, puro sobre a lista de janelas ativas
-{
-    public void Open(EffectHandle owner, float from, float until);                   // segundos do relógio do runtime
-    public void Cancel(EffectHandle owner);                                           // Stop antes do atraso ou durante
-    public Vector3 Offset(long tick, EffectSettings s);                              // zero sem janela ativa
-}
-// RoCamera (Uninarok.CameraRig): public Vector3 ShakeOffset { get; set; }  somado à posição escrita do CameraTarget em Step
 ```
 
-- A parte abre sua janela quando a idade da instância passa do atraso e a fecha no fim; `Stop` (ou `StopAll`) antes do atraso cancela o tremor (FR-14). Várias janelas ativas **não se somam**: o deslocamento é o de um único tremor (a amplitude máxima entre as ativas; todas usam `EffectSettings.ShakeAmplitude`), com sinal alternado a cada frame do runtime e ruído de `EffectRandom` sobre o número do frame (fato do `quake` do rustnarok). Capacidade fixa de janelas (64; acima, a mais antiga é substituída com um aviso), sem alocação.
-- **A câmera volta exatamente ao lugar**: `RoCamera.Step` escreve `CameraTarget.position = base + ShakeOffset`, onde `base` é o valor que já escreve hoje (suavizado e alinhado a pixel); o deslocamento nunca entra no estado suavizado, então com offset zero a posição é bit a bit a de sem tremor. `EffectCameraShake` (World.View, `LateUpdate` ordem 40, antes do `RoCamera`) copia `EffectSystem.ShakeOffset` para `RoCamera.ShakeOffset`; o tremor aparece com um frame de atraso em relação ao tick dos efeitos (aceito, D48). O preview aplica `Runtime.ShakeOffset` à sua câmera.
+- Quando a idade da instância passa do atraso, `ShakePart` pede um evento a `CinemachineImpulseManager.Instance.NewImpulseEvent()` (reaproveitado pelo pool do Cinemachine), preenche envelope (`SustainTime` = duração dividida pela velocidade, sem ataque nem decaimento), `SignalSource` = `EffectSettings.ShakeSignal`, velocidade/ganho de `ShakeGain`, canal `ShakeChannel`, sem atenuação por distância, e chama `AddImpulseEvent`. `CinemachineImpulseDefinition.CreateAndReturnEvent` não é usado porque aloca uma fonte de sinal por chamada (FR-9).
+- `Stop`/`StopAll` antes do atraso: o evento nem é criado. Durante o tremor: `Cancel(agora, true)`. A parte solta a referência quando a janela acaba, para não cancelar um evento reaproveitado.
+- **Não somar além do maior** (FR-14): o `CinemachineImpulseListener` usa `SignalCombinationMode = UseLargest`.
+- **A câmera volta exatamente ao lugar:** o impulso é uma correção do estado da câmera aplicada pelo pipeline do Cinemachine; o `RoCamera` e o alvo não mudam.
+- O sinal tem só posição, sem rotação: o setor de direção dos sprites (`RoCamera.Sector`) vem da rotação da câmera de saída e não pode oscilar com o tremor.
 - O asset Shake é criado pelo importador da SPEC-0014 (`RoEffectRowKind.Quake`, key `_imported/<id>/<n>.shake`) e tocado pela tabela de efeitos dela como qualquer parte.
 
 ### 4.16 Chamada pela SPEC-0015 (FR-16 dela)
@@ -772,7 +767,7 @@ Atende FR-13. Nada aqui é código da SPEC-0015; é o contrato que ela usa.
 
 ## 5. Threads e ciclo de vida
 
-Atende FR-6, FR-9 (e FR-13, FR-14 na revisão de 2026-12-07: pontas resolvidas no `Tick` antes das partes; `EffectSystemDriver` define `View` a partir de `EffectSystem.Camera` (nova propriedade estática, preenchida por `World.View` com a mesma câmera de `UnitSystem.Camera`; `Uninarok.Effects` não referencia `Uninarok.Units`) antes do tick; `EffectCameraShake` roda em `LateUpdate` 40, antes do `RoCamera` (50); tudo na thread principal).
+Atende FR-6, FR-9 (e FR-13, FR-14 na revisão de 2026-12-07: pontas resolvidas no `Tick` antes das partes; `EffectSystemDriver` define `View` a partir de `EffectSystem.Camera` (nova propriedade estática, preenchida por `World.View` com a mesma câmera de `UnitSystem.Camera`; `Uninarok.Effects` não referencia `Uninarok.Units`) antes do tick; tudo na thread principal).
 
 - Importação e checagem: thread principal, síncrona, dentro de `RoBatch` (PLAN-0002 §4.10); texturas antes do STR que precisa delas (sob demanda); o índice por último.
 - Tempo de execução: somente thread principal. `EffectSystemDriver` (`[DefaultExecutionOrder(950)]`, oculto, criado no primeiro play) chama `Tick` em `LateUpdate`, depois que as unidades são posicionadas (900) e antes do `SpriteSystem` (1000). As conclusões do Addressables chegam na thread principal; uma instância que espera seu asset está ativa e não desenha nada até ser carregada.
@@ -824,8 +819,8 @@ Atende FR-1 a FR-11. NUnit EditMode, salvo quando marcado PlayMode. `NeedsData` 
 | `EffectRowPartPlayTests` (PlayMode) | 12, 13 | com um `IEffectEntities` de teste e uma unidade andando: cópia com `attachedEntity` segue, sem ele fica onde nasceu; trajeto captura as duas pontas ao nascer da cópia; `duplicate` 8 desenha 8 quads com seus intervalos; textura `fileList` troca; parte com sprite desenha as camadas do quadro (contagem de quads); fim no comprimento do sampler; `Stop` limpa | — e NeedsData (sprite) |
 | `EffectProcedureTests` | 13 | por família, com moldura montada em código: `projectile` sai de `OtherBirth` e chega em `AnchorBirth` no tick 20 + voo, gira pelo rumo menos o giro da vista, um objeto por tick de lançamento; `fall_per_hit` desenha uma flecha por golpe (1 e 5 golpes), acompanha `AnchorNow`, `HitTime` dos golpes 0 a 4, anel ao pousar, faíscas; `rising_bands` (312, 320): número de segmentos e brilhos por tick, alpha em forma fechada igual à simulação por tick da referência reescrita no teste, 5 lotes de textura; `Write` duas vezes com a mesma moldura escreve o mesmo; sem alocação | — |
 | `ProcedureAssetTests` | 13 | as quatro entradas `.proc`: família registrada, `Params` do tipo da família, texturas nomeadas presentes e convertidas, `Doubtful` lista os valores da referência; `UsesHits` no índice para `fire_bolt.proc` | NeedsData |
-| `EffectShakeTests` | 14 | janela abre no atraso e fecha em atraso + duração (±1 frame), na velocidade 1 e 2; duas janelas sobrepostas dão a amplitude de uma; `Stop` antes do atraso → nenhum deslocamento; deslocamento zero sem janela | — |
-| `RoCameraShakeTests` (PlayMode, CameraRig) | 14 | com `ShakeOffset` ≠ 0 por N frames e depois 0, a posição do `CameraTarget` é igual, bit a bit, à de uma câmera gêmea sem tremor | — |
+| `EffectShakeTests` (PlayMode) | 14 | nenhum evento antes do atraso e um depois, com a duração do dado (velocidade 1 e 2); `Stop` antes do atraso → nenhum evento; durante → cancelado; sem alocação após o aquecimento | — |
+| `RoCameraShakeTests` (PlayMode, CameraRig) | 14 | o rig tem o listener em `UseLargest`; um impulso desloca a câmera de saída sem girá-la; dois sobrepostos não passam da amplitude de um; depois do fim a pose é a de antes | — |
 | `EffectCommandParseTests` (estendido) | 13 | `on=self`, `on=123`, `other=45,60`, `hits=5`, ordem livre, repetida e desconhecida → erro, `hits` fora de 1..999 → erro, caminho com espaços e opções, caminho terminado em `/` | — |
 | `EffectAllocationTests` (estendido) | 9, 13 | a mistura do FR-9 com 50 partes por dados (cópias e sprite), 30 procedurais (as quatro entradas) com pontas entidade em movimento e 10 tremores: 0 B por frame; 1.000 início e parada com contexto após o aquecimento: 0 B | NeedsData |
 | `EffectMeshWriterTests` e `EffectBlendTests` (ajustados) | 9, 12 | vértice de 36 bytes com pivô em `TEXCOORD1`; STR e autorais escrevem pivô 0 (imagem igual, `EffectPreviewStageTests` do quadro 32 e do angelus continuam passando); lotes; chave de material com ZTest e fila | — |
@@ -854,7 +849,7 @@ Atende FR-2, FR-4, FR-5, FR-7.
   - **Quebra de contrato interno:** `IEffectProcedure` e `EffectQuadSpan` são substituídos (§4.14); não havia implementação, só o ramo Procedural de `AuthoredPart`, que é reescrito.
   - `EffectVertex` passa de 24 para 36 bytes e o shader lê `TEXCOORD1`; malhas são dinâmicas e nada serializado guarda o formato, então nenhum asset muda. `ZTest [_ZTest]` com padrão `LEqual` deixa os materiais existentes como estão (eles são criados em runtime por `EffectMaterials`).
   - `EffectCatalogIndex.UsesHits`: o `RoEffectCatalogIndexConverter` sobe sua versão de regras e reescreve `_index.asset` uma vez; um índice antigo responde false.
-  - `RoCamera.ShakeOffset` padrão zero: nenhuma mudança de comportamento sem efeitos.
+  - `RoCameraRig` e seu prefab ganham o `CinemachineImpulseListener`: sem impulso, nenhuma mudança de comportamento.
   - `EffectSystem.Play/PlayOn/PlayAtCell` e `EffectRuntime.Play/PlayOn/PlayAtCell` mantêm assinatura e comportamento; o `SkillEffectPlayer` da SPEC-0015 continua compilando e funcionando sem mudança.
   - `docs/devtools-commands.md`: a linha `/effect … on= other= hits=` passa de planned a implemented no commit do comando.
 
@@ -909,7 +904,7 @@ Atende FR-2, FR-4, FR-5, FR-7.
 | D45 | Parâmetros de procedural como uma classe por família em `[SerializeReference] AuthoredData.Params`, editável no inspector e verificada pelo tipo | Um `float[]` por índice (ilegível, sem checagem); um tipo de asset por família (fura o "assets são o catálogo" e o índice único); valores no código (o FR-13 pede parametrizado pelo asset) |
 | D46 | `duplicate=-1` gera uma cópia por golpe do contexto, até `EffectSettings.MaxRowCopies`, e marca `UsesHits` (decisão do owner, 2026-12-07; só o id 15 usa) | 999 cópias enquanto o efeito durar, como a pista (a Soul Strike não mostraria uma alma por golpe) |
 | D47 | `UsesHits` calculado na importação e guardado no índice, consultável sem carregar o asset, para a SPEC-0015 decidir "uma vez por resultado" no momento do pacote | Perguntar ao asset carregado (assíncrono: o pacote não pode esperar); uma coluna na tabela da SPEC-0014 (duplicaria o que o asset já sabe) |
-| D48 | Tremor como deslocamento somado pelo `RoCamera` à posição escrita do `CameraTarget`, fora do estado suavizado, copiado do `EffectSystem` por `EffectCameraShake` no `World.View`; um frame de atraso em relação ao tick dos efeitos | `CinemachineImpulse` (outro sistema de tempo e amplitude, difícil de garantir o retorno exato e o "não somar além do maior"); `Uninarok.Effects` referenciar `CameraRig` (efeitos não devem conhecer a câmera do jogo; o preview tem a sua); mover o driver de efeitos para antes da câmera (as unidades se movem em 900, os efeitos precisam vir depois) |
+| D48 | Tremor pelo impulso do Cinemachine (decisão do owner, 2026-12-07): evento criado pelo `ShakePart` e `CinemachineImpulseListener` em `UseLargest` na câmera do jogo | Deslocamento próprio somado pelo `RoCamera` (reimplementa o que o Cinemachine já faz); `CinemachineImpulseSource` por efeito (um componente e um `GameObject` por tremor, e alocação por disparo) |
 | D49 | Entidades por **id de servidor** e `IEffectEntities`, resolvidas a cada tick; o `Transform` fica só para o `PlayOn` legado e testes | Só `Transform` (as views de unidade podem ser reaproveitadas: um transform vivo pode passar a ser de outra unidade, e "saiu de vista" não seria observável); posições passadas pelo chamador a cada frame (cada consumidor refaria o seguimento) |
 
 **Revisão 2026-12-07 (spec revisada: FR-12, FR-13, FR-14 novos; o limite de procedurais do FR-4 substituído pelo FR-13).** O que mudou no plano: §1 (fatos do rustnarok e tick de procedural), §2 (diagrama e fluxo da revisão), §3 (arquivos novos e alterados, saída dos assets importados), §4.2 (tipos `Part`, `Ring`, `Spr`, `Shake` no fim de `EffectKind`; `Row`, `Shake`, `Params`; o registro vazio do D20 substituído), §4.4 (`UsesHits`, `CollectFolder`), §4.5 (pivô por vértice, lotes, ZTest e fila na chave, `Play` com contexto), §4.6 (settings novos), §4.8 (`/effect` com `on=`, `other=`, `hits=` e pasta), §4.11 (entidades de preview, pasta, tremor, inspetor), novas §4.12 a §4.16, §5, §6, §7, §9, §10. Por quê: a revisão da spec pede que todo parâmetro das linhas `part`/`ring`/`spr` seja desenhado por dados, que o efeito receba as entidades e os golpes e que comportamentos que dados não expressam sejam procedurais por família. Alternativas rejeitadas para a revisão inteira: converter linhas `part`/`ring` em entradas autorais `Quad`/`Cylinder` com curvas (perde sorteios por cópia, `sizeX`/`sizeY` independentes, trajetos e cópias; as curvas não expressam "um sorteio por cópia"); um procedural por skill (o FR-13 proíbe); um player novo fora da família (quebra o pool único e a verificação do FR-9). D20 fica superada pelo §4.14 quanto ao registro vazio; D5, D14, D19, D28 e D29 continuam valendo e são estendidos por D41 a D49.
@@ -945,7 +940,7 @@ Atende FR-2, FR-4, FR-5, FR-7.
 | R20 **Decisão humana:** `renderBeforeEntities` e `zIndex` como fila de material dependem da fila dos sprites de unidade (SPEC-0009) | `BeforeEntitiesQueue` é dado; a tarefa confere a fila real das unidades e o dono julga no jogo |
 | R21 O vértice com pivô (36 B) aumenta a banda de envio em 50% para todo efeito | Medido pela carga do FR-9 (`EffectAllocationTests` e tempo de quadro); se pesar, as STR podem usar um stream sem pivô (registrado aqui antes) |
 | R22 Procedurais da referência são escritos por estado acumulado por tick; a forma fechada pode divergir | `EffectProcedureTests` compara a forma fechada com uma simulação por tick escrita no teste a partir dos fatos; onde não houver forma fechada, laço limitado sem alocação |
-| R23 O tremor aparece um frame depois do tick do efeito (D48) | Aceito; se o dono notar, o `EffectSystemDriver` pode calcular só o tremor antes do `RoCamera` |
+| R23 A forma e a força do tremor vêm do sinal do Cinemachine, não da fórmula do rustnarok | O owner ajusta `ShakeSignal` e `ShakeGain` vendo o Meteor Storm |
 | R24 A aceitação do FR-12 (ids 1, 15, 93) e do FR-14 (92) depende dos assets gerados pelo importador da SPEC-0014 (FR-11 dela) | Esta spec entrega parser, builder e testes sobre o `effects.txt` real; as checagens visuais dessas ids rodam depois da importação da SPEC-0014 (ordem de tarefas) |
 
 ## 10. Rastreabilidade
@@ -965,4 +960,4 @@ Atende FR-2, FR-4, FR-5, FR-7.
 | FR-11 | 3, 4.5 (seek exato, velocidade), 4.6, 4.11, 6 (`EffectSpeedPlayTests`, `EffectPreviewStageTests`, `EffectPreviewWindowLogicTests`, `EffectPreviewControllerTests`, `EffectInspectorModelTests`, `EffectInspectorReferenceTests`, manual), D8, D14, D19, D34, D36 |
 | FR-12 | 1, 2, 3, 4.2 (`Part`, `Ring`, `Spr`, `Row`), 4.5 (pivô, lotes, ZTest e fila), 4.11 (inspetor, pasta), 4.13 (`EffectRowData`, parser, sampler, `EffectRowPart`, `RoEffectRowAssets`), 6 (`RoEffectRowParserTests`, `RoEffectRowRealDataTests`, `RoEffectRowAssetsTests`, `EffectRowSamplerTests`, `EffectRowPartPlayTests`, `RoStrCompilerTests` ajustado, manual dos ids 1, 15, 93), 7, D41, D42, D43, D44, D46, R18, R19, R20, R21, R24 |
 | FR-13 | 1, 2, 3, 4.2 (`Params`), 4.4 (`UsesHits`, `CollectFolder`), 4.5 (`Play` com contexto), 4.8 (`/effect on= other= hits=`), 4.11 (entidades de preview), 4.12 (`EffectContext`, `IEffectEntities`), 4.13 (`attachedEntity`, trajetos), 4.14 (famílias `projectile`, `fall_per_hit`, `rising_bands`; entradas 24, 31, 312, 320), 4.16, 5, 6 (`EffectContextTests`, `EffectRowPartPlayTests`, `EffectProcedureTests`, `ProcedureAssetTests`, `EffectCommandParseTests`, `EffectAllocationTests`, manual), 7, D45, D47, D49, R22 |
-| FR-14 | 3, 4.6 (`ShakeAmplitude`), 4.11 (tremor no preview), 4.15 (`EffectShakeData`, `ShakePart`, `EffectShake`, `RoCamera.ShakeOffset`), 5, 6 (`EffectShakeTests`, `RoCameraShakeTests`, manual do 92), 7, D48, R23, R24 |
+| FR-14 | 3, 4.6 (`ShakeSignal`, `ShakeGain`), 4.15 (`EffectShakeData`, `ShakePart`, listener do Cinemachine), 5, 6 (`EffectShakeTests`, `RoCameraShakeTests`, manual do 92), 7, D48, R23, R24 |
