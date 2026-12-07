@@ -26,7 +26,7 @@ Um efeito é iniciado com uma **âncora** (a entidade ou célula onde ele aconte
 
 | Parâmetro | Usos | Pista | Significado |
 |---|---|---|---|
-| `duplicate` | 42 | R | Número de cópias (padrão 1). `-1`: sem limite fixo (a pista usa 999, enquanto o efeito durar); nas skills é onde entra o número de golpes (a verificar). |
+| `duplicate` | 42 | R | Número de cópias (padrão 1). `-1`: uma cópia por golpe (decisão do owner; só a Soul Strike, id 15, usa). |
 | `timeBetweenDupli` | 35 | R | Intervalo entre o início das cópias, ms (padrão 200). |
 | `duration` | 224 | R | Vida da parte, ms (padrão 1000). Em `spr`, encerra um sprite que repete. |
 | `durationRand` | 8 | R | `min,max`: sorteia a vida. |

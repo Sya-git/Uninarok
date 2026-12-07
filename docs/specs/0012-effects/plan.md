@@ -1,6 +1,6 @@
 # PLAN-0012: Efeitos
 
-| Implements | [spec.md](spec.md) (SPEC-0012, approved) | Status | Draft | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) (SPEC-0012, approved) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 > Este arquivo define o **como**. Os IDs de requisito (`FR-n`) referem-se ao `spec.md`. As regras compartilhadas de importação (caminhos, fonte, writer, ledger, relatório, lote, menu, placeholders) estão no [PLAN-0002](../0002-ro-import-foundation/plan.md); o padrão de um asset por arquivo, `SpriteActor`/`SpriteSystem` e o padrão de preview estão no [PLAN-0007](../0007-spr-act-pal-sprites/plan.md); os sprites de efeito por nome estão no [PLAN-0008](../0008-sprite-catalog/plan.md) (`SpriteCatalog.TryGetEffect`); os modelos estão no [PLAN-0003](../0003-rsm-models/plan.md) (`RoImport.Model`); a orientação da câmera e o palco de preview do composer estão no [PLAN-0009](../0009-unit-display/plan.md); a linha de comando de dev e a conexão das ferramentas de dev estão no [PLAN-0010](../0010-world-session/plan.md) §4.12. Os fatos do formato STR, a semântica de amostragem, os códigos de blend, a escala e as regras das entradas autorais (amostragem de quad e cylinder, §4.2) estão documentados em **[str-reference.md](str-reference.md)** (escrito em T0.1, normativo para o seu tema, atualizado no mesmo commit do código que descreve). Os parâmetros das linhas `part`, `ring` e `spr` (FR-12, FR-13) têm como referência normativa **[effect-parameters.md](effect-parameters.md)**: significado, unidade e padrão de cada parâmetro; as regras de combinação que o importador aplica (§4.13) são acrescentadas a ele no mesmo commit do parser.
@@ -416,7 +416,7 @@ Atende FR-3, FR-4, FR-11.
     public Vector3 ShakeAmplitude = new Vector3(0.1f, 0.024f, 0.02f);   // unidades Unity (rustnarok 1,0 / 0,24 / 0,2 RO × 0,1 u)
     public float ShakeNoise = 0.02f;            // ruído máximo por eixo, unidades Unity
     public int BeforeEntitiesQueue = 2990;      // fila de renderBeforeEntities
-    public int MaxRowCopies = 999;              // duplicate=-1 (pista: 999 enquanto o efeito durar)
+    public int MaxRowCopies = 999;              // teto de cópias; duplicate=-1 usa os golpes do contexto (D46)
 }
 ```
 
@@ -600,7 +600,7 @@ namespace Uninarok.Effects
         public bool AttachedEntity, RotateToTarget; public EffectTrajectory Trajectory; public EffectSidePattern SidePattern;
         public float Arc, Retreat, ZOffsetStart, ZOffset;                 // células
         // Cópias e tempo (ms)
-        public int Duplicate = 1;                                          // -1 = sem limite fixo (D46)
+        public int Duplicate = 1;                                          // -1 = uma cópia por golpe (D46)
         public float TimeBetweenDupli = 200f, DelayStart, DelayLate, RepeatDelay;
         public EffectRange Duration = new EffectRange { Min = 1000f, Max = 1000f };   // durationRand → Min < Max
         public bool Repeat;
@@ -740,7 +740,7 @@ namespace Uninarok.Effects
 | `rising_bands` (`RisingBandsParams`) | `Bands[]` (anel ou parede: textura, cor, idade de esmaecer, passadas, segmentos, raio e sorteio por passada, altura e sorteio, inclinação, ângulo inicial fixo ou sorteado, velocidade da onda), `Sparkles` (a cada N ticks até T, quantos, texturas `pok1`/`pok3`, cor, tamanho, subida), `LengthTicks` | `texture/effect/_authored/heal/heal_312.proc`, `…/heal_320.proc` (variantes 4 e 3 do `heal.rs`) | faixas de segmentos de mundo em volta da âncora (agora), com onda e esmaecimento em forma fechada por tick, e brilhos billboard que sobem; 5 texturas em lotes próprios. 253, 313, 325, 1143, 1144 são os mesmos dados com outras variantes (SPEC-0014) |
 
 - Nome desconhecido, parâmetros nulos ou de outra família, layout acima do limite → placeholder e um aviso por key (como hoje). Nenhum procedural acessa Unity fora do `EffectDrawSpan`.
-- **`UsesHits` no índice** (D47): o passo de índice grava `EffectCatalogIndex.UsesHits[i]` = procedural cuja família diz `UsesHits`, ou parte por dados com `Duplicate = -1` quando a regra do D46 a liga a golpes; `EffectSystem.UsesHits(path)` responde sem carregar o asset, para a SPEC-0015 iniciar uma vez por resultado.
+- **`UsesHits` no índice** (D47): o passo de índice grava `EffectCatalogIndex.UsesHits[i]` = procedural cuja família diz `UsesHits`, ou parte por dados com `Duplicate = -1` (D46); `EffectSystem.UsesHits(path)` responde sem carregar o asset, para a SPEC-0015 iniciar uma vez por resultado.
 
 ### 4.15 Tremor de câmera: `EffectShakeData`, `ShakePart`, `EffectShake`
 
@@ -907,7 +907,7 @@ Atende FR-2, FR-4, FR-5, FR-7.
 | D43 | `2D` e `3D` de `part` desenham igual, billboard de mundo; a coluna é guardada (`Space`) e marcada duvidosa | Um modo de tela para `2D` (o rustnarok ignora a coluna e a referência não diz o que muda; seria inventado) |
 | D44 | **Quadros de sprite como quads da nossa malha** (partes por dados e procedurais): `EffectSpriteQuads` lê as camadas do quadro do `SpriteAnimation` (página de atlas, uv do `Sprite`, deslocamento, espelho, escala, rotação, tint) e as escreve num lote por página, com o blend e o ZTest da parte | `SpriteActor`s em pool por cópia (o material de sprite é alpha blend: `blendMode 2` aditivo, `alphaMax` e rotação no plano não teriam como valer; muitos `GameObject`s); deixar sprites de partes como "não tratado" (o Fire Ball e as faíscas do Fire Bolt são sprites) |
 | D45 | Parâmetros de procedural como uma classe por família em `[SerializeReference] AuthoredData.Params`, editável no inspector e verificada pelo tipo | Um `float[]` por índice (ilegível, sem checagem); um tipo de asset por família (fura o "assets são o catálogo" e o índice único); valores no código (o FR-13 pede parametrizado pelo asset) |
-| D46 | `duplicate=-1` gera `EffectSettings.MaxRowCopies` (999) cópias no intervalo da linha, como a pista; **não** é ligado aos golpes até o dono decidir (a referência diz "a verificar") | Ligar `-1` aos golpes do contexto (pode estar certo para skills, mas não está confirmado; fica como opção registrada no R19) |
+| D46 | `duplicate=-1` gera uma cópia por golpe do contexto, até `EffectSettings.MaxRowCopies`, e marca `UsesHits` (decisão do owner, 2026-12-07; só o id 15 usa) | 999 cópias enquanto o efeito durar, como a pista (a Soul Strike não mostraria uma alma por golpe) |
 | D47 | `UsesHits` calculado na importação e guardado no índice, consultável sem carregar o asset, para a SPEC-0015 decidir "uma vez por resultado" no momento do pacote | Perguntar ao asset carregado (assíncrono: o pacote não pode esperar); uma coluna na tabela da SPEC-0014 (duplicaria o que o asset já sabe) |
 | D48 | Tremor como deslocamento somado pelo `RoCamera` à posição escrita do `CameraTarget`, fora do estado suavizado, copiado do `EffectSystem` por `EffectCameraShake` no `World.View`; um frame de atraso em relação ao tick dos efeitos | `CinemachineImpulse` (outro sistema de tempo e amplitude, difícil de garantir o retorno exato e o "não somar além do maior"); `Uninarok.Effects` referenciar `CameraRig` (efeitos não devem conhecer a câmera do jogo; o preview tem a sua); mover o driver de efeitos para antes da câmera (as unidades se movem em 900, os efeitos precisam vir depois) |
 | D49 | Entidades por **id de servidor** e `IEffectEntities`, resolvidas a cada tick; o `Transform` fica só para o `PlayOn` legado e testes | Só `Transform` (as views de unidade podem ser reaproveitadas: um transform vivo pode passar a ser de outra unidade, e "saiu de vista" não seria observável); posições passadas pelo chamador a cada frame (cada consumidor refaria o seguimento) |
@@ -941,7 +941,7 @@ Atende FR-2, FR-4, FR-5, FR-7.
 | R16 Os fatos da referência para os tipos autorais (tubo do cylinder e layout de uv, modo 3 e quartos de fade, caixas do brilho, 35 px por célula para `size`) vêm de uma reimplementação, não do cliente original | Todo valor é dado (curvas e campos) marcado como duvidoso; `AuthoredSamplerTests` fixam nossa regra, não a da referência; o dono confirma o portal de warp visualmente na janela de preview e no jogo (FR-7) e altera valores sem código |
 | R17 Texturas de cylinder que precisam de repetição horizontal conflitam com as texturas de efeito importadas como clamp (§4.3) | Apenas as entradas com `RepeatU` > 1 usam a keyword `_UV_REPEAT` (sampler repeat embutido, §4.5); os anéis do warp usam 1; registrado em str-reference.md |
 | R18 Os significados da coluna `B` (`toSrc`, `arc`, `retreat`, `soulStrikePattern`, `drainPattern`, órbita, `sparkling`, `zIndex`, `renderBeforeEntities`, `shadowTexture`, `delayLate`) vêm só do roBrowserLegacy e o rustnarok não os desenha | Valores e regras são dados e o sampler é puro e testado; o dono julga Soul Strike e Jupitel no preview; um valor errado é corrigido no effect-parameters.md e no sampler no mesmo commit |
-| R19 **Decisão humana:** `duplicate=-1` (999 cópias, pista) vs. "nas skills é onde entra o número de golpes" | D46 escolhe 999 até o dono decidir; ligar a golpes é uma troca de uma linha em `CopyCount` e de uma regra do `UsesHits` |
+| R19 (resolvido, 2026-12-07) `duplicate=-1` | Uma cópia por golpe (D46) |
 | R20 **Decisão humana:** `renderBeforeEntities` e `zIndex` como fila de material dependem da fila dos sprites de unidade (SPEC-0009) | `BeforeEntitiesQueue` é dado; a tarefa confere a fila real das unidades e o dono julga no jogo |
 | R21 O vértice com pivô (36 B) aumenta a banda de envio em 50% para todo efeito | Medido pela carga do FR-9 (`EffectAllocationTests` e tempo de quadro); se pesar, as STR podem usar um stream sem pivô (registrado aqui antes) |
 | R22 Procedurais da referência são escritos por estado acumulado por tick; a forma fechada pode divergir | `EffectProcedureTests` compara a forma fechada com uma simulação por tick escrita no teste a partir dos fatos; onde não houver forma fechada, laço limitado sem alocação |
