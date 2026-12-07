@@ -35,7 +35,7 @@ namespace Uninarok.Effects.Tests
         static EffectRowData Part() => new EffectRowData { SizeX = Axis(35f, 35f), SizeY = Axis(35f, 35f), TextureCount = 1 };
 
         /// <summary>Um `spr`: o sprite vem da coluna do arquivo e não há parâmetro de tamanho.</summary>
-        static EffectRowData Spr() => new EffectRowData { SpriteName = "x" };
+        static EffectRowData Spr() => new EffectRowData { IsSpr = true, SpriteName = "x" };
 
         static EffectView View() => new EffectView { Right = Vector3.right, Up = Vector3.up, Forward = Vector3.forward };
 
@@ -62,7 +62,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- posição -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Position_FixedValue_IsAddedToTheAnchorInUnits_FR12()
         {
             var d = Part();
@@ -75,7 +75,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Position_StartToEnd_IsLinearOverTheCopyLife_FR12()
         {
             var d = Part();
@@ -86,7 +86,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor + new Vector3(6f, 4f, 3f) * Cell, Sample(d, 2f * NearEnd).Pivot);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Visible_OnlyWhileTheCopyLives_FR12()
         {
             var d = Part();
@@ -94,7 +94,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsFalse(Sample(d, 1.1f).Visible);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Position_Smooth_UsesTheLogCurve_OnlyOnItsAxis_FR12()
         {
             var d = Part();
@@ -105,7 +105,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(Anchor.y + 10f * Mathf.Log10(5.5f) * Cell, q.Pivot.y, Tol, "z suavizado: log10(1 + 9p)");
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Position_OneDraw_IsTheSameAtBothEnds_FR12()
         {
             var d = Part();
@@ -122,7 +122,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(differs, "sementes diferentes sorteiam valores diferentes");
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Position_EachEndIsDrawnAroundItsMiddle_AndHeldForTheWholeLife_FR12()
         {
             var d = Part();
@@ -140,7 +140,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- tamanho -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Size_WidthAndHeightAreIndependent_PixelsToUnits_FR12()
         {
             var d = Part();
@@ -153,7 +153,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(2f * Cell, q.Size.y, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Size_Smooth_UsesTheLogCurve_FR12()
         {
             var d = Part();
@@ -162,7 +162,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(10f * Mathf.Log10(5.5f) * Cell, Sample(d, 0.5f).Size.x, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Size_DeltaIsAddedPerCopy_FR12()
         {
             var d = Part();
@@ -176,7 +176,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Size_SizeRandUsesOneDrawForWidthAndHeight_FR12()
         {
             var d = Part();
@@ -190,7 +190,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Size_OfASprite_IsPercentOfItsNaturalSize_FR12()
         {
             var d = Part();
@@ -203,7 +203,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- rotação e órbita -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Angle_IsFixedUnlessRotate_ThenGoesToToAngle_FR12()
         {
             var d = Part();
@@ -214,7 +214,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(60f, Sample(d, 0.5f).AngleDegrees, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Angle_RandomIsDrawnOncePerCopy_FR12()
         {
             var d = Part();
@@ -227,7 +227,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Angle_RotateWithCameraAddsTheViewYaw_FR12()
         {
             var d = Part();
@@ -241,7 +241,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0f, Mathf.DeltaAngle(75f, q.AngleDegrees), Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Angle_RotateToTargetFollowsTheTrajectoryOnScreen_FR13()
         {
             var d = Part();
@@ -260,7 +260,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0f, Mathf.DeltaAngle(right, q.AngleDegrees), 0.1f);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Orbit_ReplacesThePositionOnlyOnTheAxesWithARadius_FR12()
         {
             var d = Part();
@@ -270,7 +270,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor + new Vector3(-2f, 0f, 3f) * Cell, Sample(d, 0.5f).Pivot);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Orbit_TurnsPhaseAndCopyDelta_FR12()
         {
             var d = Part();
@@ -287,7 +287,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor + new Vector3(-2f, 0f, 0f) * Cell, Sample(d, 0f, 1).Pivot, "fase da segunda cópia");
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Orbit_ClockwiseInvertsTheXAxis_FR12()
         {
             var d = Part();
@@ -300,7 +300,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- opacidade, cor, textura e mistura -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Alpha_ColourIsTheTint_AndAlphaMaxIsSaturated_FR12()
         {
             var d = Part();
@@ -313,7 +313,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(1f, c.a, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Alpha_DeltaPerCopyIsSaturatedAfterTheSum_FR12()
         {
             var d = Part();
@@ -325,7 +325,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.75f, Sample(d, 0.5f, 3).Color.a, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Alpha_FadesOverTheFirstAndLastQuarter_FR12()
         {
             var d = Part();
@@ -340,7 +340,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.4f, Sample(d, 1.75f).Color.a, Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Alpha_SparklingBlinksAtTheDrawnFrequency_FR12()
         {
             var d = Part();
@@ -358,7 +358,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(differs);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Texture_ChangesEveryFrameDelay_AndWraps_FR12()
         {
             var d = Part();
@@ -370,7 +370,7 @@ namespace Uninarok.Effects.Tests
         }
 
         // A mistura não passa pela amostra: os códigos da linha vão para o material como estão (§4.5).
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Blend_RowCodesMapToUnityFactors_AndSamplingKeepsThem_FR12()
         {
             var d = Part();
@@ -387,7 +387,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- cópias e tempo -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_CopyCount_DuplicateOrOnePerHit_UpToTheLimit_FR13()
         {
             var d = Part();
@@ -403,7 +403,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(3, EffectRowSampler.CopyCount(d, 5, settings));
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_CopyBirth_DelayStartPlusTheInterval_FR12()
         {
             var d = Part();
@@ -414,7 +414,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.8f, EffectRowSampler.CopyBirth(d, 3), Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_CopyLife_DurationOrDurationRandPerCopy_FR12()
         {
             var d = Part();
@@ -432,7 +432,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(differs);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Length_IsTheLastCopyBirthPlusItsLife_FR12()
         {
             var d = Part();
@@ -444,7 +444,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(expected, EffectRowSampler.Length(d, 5, Seed, settings), Tol);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_CyclePeriod_RepeatDelayAndDelayLate_WithoutTheFirstDelayStart_FR12()
         {
             var d = Part();
@@ -463,7 +463,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- trajeto -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Trajectory_ToSrcGoesFromTheOtherToTheAnchor_FromSrcTheOpposite_FR13()
         {
             var other = Anchor + new Vector3(-10f, 2f, 4f);
@@ -477,7 +477,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Vector3.Lerp(Anchor, other, 0.25f), Travel(d, 0.25f, other).Pivot);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Trajectory_ArcRisesAndRetreatPullsBackAtTheMiddle_FR13()
         {
             var other = Anchor + new Vector3(8f, 0f, 0f);
@@ -488,7 +488,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor + new Vector3(4f - 1f * Cell, 2f * Cell, 0f), Travel(d, 0.5f, other).Pivot);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Trajectory_ZOffsetStartRaisesTheStart_ZOffsetBothEnds_FR13()
         {
             var other = Anchor + new Vector3(8f, 0f, 0f);
@@ -502,7 +502,7 @@ namespace Uninarok.Effects.Tests
             AreClose(Anchor + new Vector3(4f, 4f * Cell, 0f), Travel(d, 0.5f, other).Pivot);
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Trajectory_SoulStrikeRepeatsTheFirstSide_DrainChangesSidePerCopy_FR13()
         {
             var other = Anchor + new Vector3(8f, 0f, 0f);
@@ -528,7 +528,7 @@ namespace Uninarok.Effects.Tests
 
         // ----- circlePattern -----
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_CirclePattern_RaysAroundTheAnchorMovingOutwardsOnTheScreenPlane_FR12()
         {
             var d = Part();
@@ -573,7 +573,7 @@ namespace Uninarok.Effects.Tests
             return d;
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_SameSeed_GivesTheSameSample_InAnyCallOrder_FR12()
         {
             var d = RandomPart();
@@ -594,7 +594,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreNotEqual(forward[0].Pivot, forward[1].Pivot, "cada cópia tem o seu sorteio");
         }
 
-        [Test, Ignore("pending T13.6")]
+        [Test]
         public void Part_Sampling_AllocatesNothing_FR9()
         {
             var d = RandomPart();

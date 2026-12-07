@@ -358,6 +358,13 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled, Is.Empty);
         }
 
+        [Test]
+        public void IsSpr_IsSetOnlyForSprLines_FR12()
+        {
+            Assert.That(Data(Spr("-")).IsSpr, Is.True);
+            Assert.That(Data(Part("spriteName=synthetic")).IsSpr, Is.False);
+        }
+
         // Duração escrita na linha (D51): HasDuration marca que o arquivo a fixou, para quem decide o padrão.
         [Test]
         public void Duration_WithDuration_SetsHasDuration()

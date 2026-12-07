@@ -158,6 +158,7 @@ namespace Uninarok.RoImport.Core.Effects
 
             if (row.Kind == RoEffectRowKind.Spr)
             {
+                data.IsSpr = true;
                 data.SpriteName = row.Sprite;
                 data.Follows = row.Follows;
                 data.AttachedEntity = row.Follows;

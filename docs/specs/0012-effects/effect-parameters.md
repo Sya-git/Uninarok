@@ -182,3 +182,13 @@ Como o `RoEffectRowParser` converte uma linha nos campos de `EffectRowData`. A p
 **`head`**
 
 - Sem `yOffset`, `head=true` grava `YOffset` = -100 px (y para baixo, ou seja, 100 px para cima). Essa subida fica só no parser: o player aplica `YOffset` e não soma nada por causa de `Head`.
+
+## Regras de amostragem (`part`)
+
+Escolhas do `EffectRowSampler` onde as tabelas acima não bastam. São pistas a confirmar pelo owner.
+
+- Com trajeto, a posição da linha (`pos…`, órbita) é somada ao ponto do trajeto.
+- `soulStrikePattern` e `drainPattern`: o lado é um ângulo múltiplo de 72° no chão; a ponta inicial se desloca 2 células nesse ângulo, `2 × cos` soma ao recuo e `2 × sin` ao arco. Na Soul Strike o lado é um sorteio da instância; no dreno é o número da cópia, com até 2 células sorteadas a mais no arco e no recuo.
+- O ângulo na tela é anti-horário, com 0 na imagem em pé. `rotateToTarget` aponta o alto da imagem para o fim do trajeto e, nesse caso, o giro da câmera não é somado.
+- Um sorteio único de tamanho (`sizeRand`) vale para largura e altura.
+

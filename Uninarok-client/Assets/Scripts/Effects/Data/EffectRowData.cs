@@ -46,6 +46,7 @@ namespace Uninarok.Effects
         public float TopSize = 1f, BottomSize = 1f, Height = 1f; public int Animation, TotalSides = 20, ShownSides = 20;
         public float RepeatTextureX = 1f; public Vector3 Tilt, TiltRandom, RingOffset; public bool Spin;
         // Só spr
+        public bool IsSpr;                                                 // linha `spr`: o sampler usa Scale, SprAlpha, SprDelay e a vida do sprite (D51)
         public int Action, SideAction = -1, FirstFrame, FrameTicks, FrameTicksRand, Drawn;
         public float FrameMs, Scale = 1f, YOffset, SprAlpha = 1f, SprDelay; public bool StopAtEnd, Hold, Restart, Head, Follows;
         // Rastreio (não lidos pelo player)
