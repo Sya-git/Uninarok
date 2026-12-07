@@ -70,6 +70,7 @@ namespace Uninarok.Effects.Tests
         // T8.5, FR-11: sprite effects show their real sprites in the preview (no sprite catalog warning, no placeholder)
         [TestCase("sprite/이팩트/05vallentine.act")]
         [TestCase("sprite/이팩트/fireball.act")]
+        [TestCase("sprite/이팩트/particle4.act")]     // sprite parado (T14.9b, plano D54)
         public void SpriteEffect_DrawsRealSprite_FR11(string key)
         {
             var index = AssetDatabase.LoadAssetAtPath<EffectCatalogIndex>(EffectCatalog.IndexKey);

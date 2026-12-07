@@ -464,6 +464,42 @@ namespace Uninarok.Effects.PlayTests
             Assert.Greater(counts.Count, 1, "the sprite changes its layer count");
         }
 
+        // FR-12, FR-13 (plano D54): um ACT estático só tem o sprite parado no catálogo.
+        [UnityTest]
+        [Category("NeedsData")]
+        public IEnumerator Part_ImportedStillSprite_DrawsOneQuadWithItsTexture()
+        {
+            const string Name = "particle4";
+            if (UnityEditor.AssetDatabase.LoadMainAssetAtPath(SpriteCatalogKeys.Index(SpriteCatalogCategory.Effects)) == null)
+                Assert.Ignore("NeedsData: the effect sprite catalog is not imported (SPEC-0008)");
+            var load = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
+            yield return load;
+            if (load.Status != AsyncOperationStatus.Succeeded)
+                Assert.Ignore("NeedsData: the effect sprite catalog did not load through Addressables");
+            spriteCatalog = load.Result;
+            if (!spriteCatalog.TryGetEffect(Name, out var reference))
+                Assert.Ignore("NeedsData: '" + Name + "' is not in the effect sprite catalog");
+            Assert.IsTrue(reference.HasStill && !reference.HasAnimation, "a still sprite");
+            runtime.SpriteCatalog = spriteCatalog;
+
+            row.SpriteName = Name;
+            row.SizeX = row.SizeY = Fixed(100f);
+            var h = Play();
+            runtime.Tick(0.1f);
+
+            Assert.IsTrue(runtime.SpriteAnimations.TryGet(Name, out var animation, out var problem), problem);
+            var sprite = animation.Sprites[0];
+            Assert.AreEqual(1, Drawn(Writer(h)).Count);
+            var materials = runtime.InstanceOf(h).Object.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreSame(sprite.texture, materials[0].mainTexture);
+            // O quad tem o tamanho natural do sprite em torno do pivô dele.
+            var corner = Writer(h).Vertices[0].Position;
+            Assert.That(corner.x, NUnit.Framework.Is.EqualTo(-sprite.pivot.x / sprite.pixelsPerUnit).Within(1e-4f));
+            Assert.That(corner.y, NUnit.Framework.Is.EqualTo((sprite.rect.height - sprite.pivot.y) / sprite.pixelsPerUnit).Within(1e-4f));
+
+            Assert.That(() => runtime.Tick(0.1f), Is.Not.AllocatingGCMemory());
+        }
+
         [Test]
         public void Spr_Tick_DoesNotAllocate()
         {

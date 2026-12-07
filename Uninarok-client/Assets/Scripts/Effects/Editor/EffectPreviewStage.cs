@@ -4,6 +4,7 @@ using UnityEngine;
 using Uninarok.Catalog;
 using Uninarok.RoImport.Core.Output;
 using Uninarok.RoImport.Editor.Catalog;
+using Uninarok.RoImport.Editor.Sprites;
 using Uninarok.Sprites;
 using Object = UnityEngine.Object;
 
@@ -63,6 +64,7 @@ namespace Uninarok.Effects.Editor
             // index assets once, on the first sprite lookup, and the animation is loaded through the AssetDatabase (T8.5).
             Runtime.SpriteMaterial = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
             Runtime.SpriteAnimations.Resolver = ResolveSprite;
+            Runtime.SpriteAnimations.StillResolver = ResolveStill;
 
             var unlit = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
             checkerTexture = MakeTexture(2, 16, new Color(0.30f, 0.30f, 0.30f), new Color(0.42f, 0.42f, 0.42f), false);
@@ -82,15 +84,29 @@ namespace Uninarok.Effects.Editor
 
         SpriteAnimation ResolveSprite(string name)
         {
+            if (!TryFindSprite(name, out var reference) || !reference.HasAnimation) return null;
+            string path = AssetDatabase.GUIDToAssetPath(reference.Animation.AssetGUID);
+            return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<SpriteAnimation>(path);
+        }
+
+        // ACT estático: o catálogo guarda só o sprite, um sub-asset da folha (plano D54).
+        Sprite ResolveStill(string name)
+        {
+            if (!TryFindSprite(name, out var reference) || !reference.HasStill) return null;
+            string path = AssetDatabase.GUIDToAssetPath(reference.Still.AssetGUID);
+            return string.IsNullOrEmpty(path) ? null : RoSpriteSheetWriter.LoadSprite(path, reference.Still.SubObjectName);
+        }
+
+        bool TryFindSprite(string name, out SpriteRef reference)
+        {
             if (!spriteCatalogLoaded)
             {
                 spriteCatalogLoaded = true;
                 spriteCatalog = RoCatalogLookupWindow.LoadInEditor(new RoOutputRoots());
                 Runtime.SpriteCatalog = spriteCatalog;   // clears the lookup's cache, so only here, before anything is found
             }
-            if (spriteCatalog == null || !spriteCatalog.TryGetEffect(name, out var reference) || !reference.HasAnimation) return null;
-            string path = AssetDatabase.GUIDToAssetPath(reference.Animation.AssetGUID);
-            return string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<SpriteAnimation>(path);
+            reference = default;
+            return spriteCatalog != null && spriteCatalog.TryGetEffect(name, out reference);
         }
 
         /// <summary>True when the effect is a sprite entry that bound a drawable actor (not the placeholder); tests and the window.</summary>
