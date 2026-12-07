@@ -47,3 +47,19 @@ Por golpe: o número de dano do alvo e hurt em `attackMT` mais `C_MULTIHIT_DELAY
 
 - O conjunto de efeitos extraído precisa ser completado a partir do GRF (STR, texturas, SPR de efeito) antes de qualquer STR poder ser importado; o arquivo GRF não está no repositório.
 - Se as tabelas Lead estão certas para as clássicas só pode ser conferido olhando o client original, que o dono não quer filmar; aceitar o roBrowserLegacy mais os dados do client, e registrar cada linha duvidosa como uma entrada de dados configurável.
+
+## Efeitos do Mage sem STR (levantado em 2026-12-07, FR-10)
+
+**Lead** (`EffectTable.js` do roBrowserLegacy, só fatos). As texturas `ring_*`, `pok3`, `lens1`, `lens2` e `magic_target` existem em `texture/effect/` nos dados do client.
+
+| Ids | Composição no original | Como se encaixa no player atual |
+|---|---|---|
+| 12, 54, 55, 56, 57, 59 (auras) | 1 a 3 cilindros `ring_*`, presos ao conjurador, rotação e fade; wav `ef_beginspell` | Só dado (cilindro). O significado dos modos de animação 1 e 2 ainda precisa ser conferido |
+| 0 (flash de acerto) | 4 partículas `pok3.tga`, 300 ms, fim aleatório | Só dado (quad com duplicatas) |
+| 24 (Fire Ball) | 4 cópias do sprite `fireball` do conjurador ao alvo, atrasos 333/400/467/533 ms, voo de 333 ms, wav `ef_fireball` | Dado com papel `ToTarget` (o player já move). Sem cor por cópia nem rotação para o alvo (R7 da SPEC-0015); o tempo de chegada precisa ser conferido |
+| 1 (EF_HIT2) | 8 flashes `lens1`/`lens2` esticados, ângulo aleatório em leque, 200 a 350 ms | Código: o quad autorado não tem largura e altura separadas |
+| 26 (Cold Bolt), 31 (Fire Bolt) | Chuva de bolts, um por golpe, a cada 10 ticks a partir do 12; anel ao cair | Código (procedural; precisa da quantidade de golpes) |
+| 27, 28 (Frost Diver) | Linha de espinhos do conjurador ao alvo; 8 espinhos no alvo | Código (procedural) |
+| 60 (lock-on), 513 (marcador de célula) | Funções próprias, sem parâmetros na tabela | A conferir (talvez um quad no chão girando) |
+| 15 (Soul Strike) | Definido em `SoulStrikeEffect.js`, não lido | A conferir |
+| 58, 454 (auras fantasma e sombra) | Não lidos | A conferir |
