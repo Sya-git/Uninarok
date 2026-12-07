@@ -34,9 +34,9 @@ For each task:
 |---|---|---|---|
 | `[quick]` | `sdd-exec-quick` | haiku | none: stops at the first missing detail. Also runs the long tests |
 | `[core]` | `sdd-exec-core` | sonnet | small details; fixes its own compile and test errors (at least 2 attempts). **Default when the tag is missing.** |
-| `[critical]` | `sdd-exec-critical` | opus | audits the plan first and may fix grave flaws (recorded in Decisions) |
+| `[critical]` | `sdd-exec-critical` | sonnet (opus only on explicit request) | audits the plan first and may fix grave flaws (recorded in Decisions) |
 
-Spawn it with the Agent tool using that `subagent_type`; the model and the autonomy profile come from the agent definition. Tasks run sequentially, never in parallel: they share the working tree and the Unity editor.
+Spawn it with the Agent tool using that `subagent_type`; the model and the autonomy profile come from the agent definition. Pass `model: opus` to `sdd-exec-critical` **only** when the user explicitly asked for opus, and only for the scope they asked it for. Tasks run sequentially, never in parallel: they share the working tree and the Unity editor. Executors on sonnet or opus delegate their test runs to a haiku `sdd-exec-quick` subagent (see the protocol, step 4); that is not a model upgrade and needs no ask. When you run a test group yourself to check a task, do the same.
 
 ### 3.2 Give it only this context
 - The spec folder root path.
@@ -53,7 +53,7 @@ Before moving on, verify yourself, cheaply: `git show --stat HEAD` touches only 
 ### 3.4 Failures
 Never weaken the check and never skip the task.
 - **`quick` reports STOPPED or fails**: if the cause is a missing detail you can settle from the plan, add it to the prompt and retry once (same model, no ask needed). Otherwise, **before retrying with `sdd-exec-core` ask the user** (AskUserQuestion) for permission to move up from haiku to sonnet, with the STOPPED reason in two lines and these options: *Retry with sdd-exec-core* (recommended), *Retry with sdd-exec-quick and my hint*, *Stop here*.
-- **`core` fails** (it already made at least 2 attempts of its own): do **not** escalate on your own. Ask the user (AskUserQuestion) with the failure summarized in two lines and these options: *Retry with sdd-exec-critical* (recommended when the cause looks like design, concurrency or the plan), *Retry with sdd-exec-core and my hint* (the user types the hint), *Stop here*.
+- **`core` fails** (it already made at least 2 attempts of its own): do **not** escalate on your own. Ask the user (AskUserQuestion) with the failure summarized in two lines and these options: *Retry with sdd-exec-critical* (recommended when the cause looks like design, concurrency or the plan), *Retry with sdd-exec-critical on opus*, *Retry with sdd-exec-core and my hint* (the user types the hint), *Stop here*.
 - **`critical` fails**, or any executor reports a plan or spec problem: **stop the loop** and report what blocks it. A spec problem always goes to the user. If the plan must change, it is updated first with a note under Decisions.
 - **Model-upgrade rule:** never move a task to a more capable model (haiku → sonnet → opus), by retry or by any other path, without the user's explicit yes in this run. Moving to a cheaper or equal model needs no ask.
 - Task list changes (split, reorder, add) are allowed; record them in the final report.

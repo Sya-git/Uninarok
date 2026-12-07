@@ -1,7 +1,7 @@
 ---
 name: sdd-plan-writer
 description: Writes or revises an SDD plan.md (HOW) from an approved spec.md for Uninarok. Use from /sdd-spec; never writes specs, tasks or production code.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Write, Edit
 ---
 
@@ -31,7 +31,7 @@ Read the spec fully, `CLAUDE.md` (project conventions), and the `plan.md` of spe
 - If a normative reference document is involved (for example a packet reference), link it from the plan.
 - Design so the work splits into atomic, reviewable tasks; avoid designs that force one giant change.
 - Status in the header is `Draft`. **Never write `Approved`.**
-- Same language as the spec.
+- Write in Brazilian Portuguese (pt-BR): prose, headings and comments; keep ids, paths, identifiers, status words and tags in English.
 
 ## Template
 Read `.claude/skills/sdd-spec/templates/plan.md` and follow it exactly (section numbers stay stable).

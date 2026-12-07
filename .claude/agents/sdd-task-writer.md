@@ -29,13 +29,13 @@ When the caller says `mode: revise` with the affected FRs and the plan report (s
 - A reference document that the plan makes normative is updated in the same task as the code it describes; do not make a separate "update docs" task for it.
 - Do not put design discussion in `tasks.md`. Point to plan sections: "Contract in plan §4.3".
 - Status in the header is `Draft`. **Never write `Approved`.**
-- Same language as the plan.
+- Write in Brazilian Portuguese (pt-BR): prose and headings; keep ids, paths, identifiers, status words and tags in English.
 
 ## Tags (mandatory, right after the id)
-The tag selects the model that executes the task. When unsure between two, pick the LOWER one (cost matters: opus is expensive).
+The tag selects the executor (model and autonomy) of the task. When unsure between two, pick the LOWER one (cost matters).
 - `[quick]` (haiku): trivial or mechanical, with every detail already in the plan. Rename, move, add a constant, fix a typo, add a settings row, update a doc table, scaffolding with no logic, adding `.asmdef`/folders. **Also tasks that mostly run and wait**: run a test group or the whole suite, import or build runs, capture evidence, tests whose cases are fully listed in the plan.
 - `[core]` (sonnet): the default for implementation. New classes, features, tests with real logic, refactors inside one component, anything following a contract already in the plan.
-- `[critical]` (opus, expensive, RARE: a few tasks per spec at most, usually 0 to 3): only where a wrong result is both costly and hard to see, and a mid-level model would plausibly get it subtly wrong. Real concurrency and threading, packet parsing/serialization and protocol state machines, binary format decoding, core state machines whose bugs only show up under load or ordering (ownership, reference counting with generations), cross-assembly refactors of contracts other specs already build on. NOT critical: creating assets, editor scripts, config or settings, importers with a clear contract, plain algorithms or data structures the plan fully specifies, glue code, tests, dev tools, or anything that is merely listed as a risk in the plan (a risk gets a verification task, not an expensive model). The default for implementation is `[core]`; the vast majority of tasks must be core.
+- `[critical]` (sonnet with a plan audit, expensive, RARE: a few tasks per spec at most, usually 0 to 3): only where a wrong result is both costly and hard to see, and an implementation without an audit would plausibly get it subtly wrong. Real concurrency and threading, packet parsing/serialization and protocol state machines, binary format decoding, core state machines whose bugs only show up under load or ordering (ownership, reference counting with generations), cross-assembly refactors of contracts other specs already build on. NOT critical: creating assets, editor scripts, config or settings, importers with a clear contract, plain algorithms or data structures the plan fully specifies, glue code, tests, dev tools, or anything that is merely listed as a risk in the plan (a risk gets a verification task, not an expensive executor). The default for implementation is `[core]`; the vast majority of tasks must be core.
 
 ## Template
 Read `.claude/skills/sdd-spec/templates/tasks.md` and follow it exactly (section numbers stay stable).

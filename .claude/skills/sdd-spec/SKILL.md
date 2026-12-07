@@ -26,6 +26,8 @@ Reference material (for example a packet reference under `Packets/`) may sit nex
 
 A task is one reviewable commit. The agents read the templates themselves; do not paste them.
 
+`sdd-spec-writer` and `sdd-plan-writer` run on sonnet, from their definitions. Pass `model: opus` to them **only** when the user explicitly asked for opus.
+
 ## Lifecycle
 `Draft → Approved → Implementing → Implemented` (or `Superseded by NNNN`). Status lives in the header of each file. **Only a human sets `Approved`**: either the user edits the file, or tells you in chat to mark it, and then you edit the header.
 
