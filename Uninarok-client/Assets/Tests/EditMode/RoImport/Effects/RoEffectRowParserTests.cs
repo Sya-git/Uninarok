@@ -16,7 +16,6 @@ namespace Uninarok.RoImport.Tests.Effects
     /// </summary>
     public class RoEffectRowParserTests
     {
-        const string Pending = "pending T13.2";
         const float Tolerance = 1e-4f;
         const string SpriteFolder = "data/sprite/이팩트/";
 
@@ -50,7 +49,7 @@ namespace Uninarok.RoImport.Tests.Effects
 
         // ----- linhas -----
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PartLine_IsRead()
         {
             var row = Row("part\t901\t3D\tduration=250;posz=2", 42);
@@ -68,7 +67,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(Data("part\t901\t2D\tposz=1").Space, Is.EqualTo(EffectRowSpace.TwoD));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void RingLine_IsRead()
         {
             var row = Row("ring\t902\ttextureName=synthetic;height=3", 7);
@@ -78,7 +77,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(Names(row), Is.EqualTo(new[] { "textureName=synthetic", "height=3" }));
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SprLine_IsRead()
         {
             var row = Row("spr\t903\tsynthetic\t1\tscale=2;frame=1");
@@ -94,7 +93,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.AttachedEntity, Is.True);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SprLine_WithDashHasNoParameters()
         {
             var row = Row(Spr("-"));
@@ -103,7 +102,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(RoEffectRowParser.ToData(row, new List<string>(), new List<string>()).Unhandled, Is.Empty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void QuakeLine_IsRead()
         {
             var row = Row("func\t904\tquake\t800\t650", 3);
@@ -114,7 +113,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(row.Line, Is.EqualTo(3));
         }
 
-        [TestCase("# part <effect id> <2D|3D> <name=value;...>"), Ignore(Pending)]
+        [TestCase("# part <effect id> <2D|3D> <name=value;...>")]
         [TestCase("")]
         [TestCase("str\t10\tsynthetic\t-\t0")]
         [TestCase("skill\t1\tbegin\t2")]
@@ -325,7 +324,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Fixed(axis.End, end, what + ".End");
         }
 
-        [TestCaseSource(nameof(ParameterSource)), Ignore(Pending)]
+        [TestCaseSource(nameof(ParameterSource))]
         public void Parameter_LandsInItsField(string name)
         {
             var c = BuildParameterCases().Single(x => x.Name == name);
@@ -336,11 +335,34 @@ namespace Uninarok.RoImport.Tests.Effects
             c.Check(data, textures);
         }
 
-        [Test, Ignore(Pending)]
+        // Os dois nomes de atraso aparecem nos dados fora do tipo usual.
+        [Test]
+        public void DelayInAPart_IsTheStartDelayAndDoubtful()
+        {
+            var doubtful = new List<string>();
+            var data = RoEffectRowParser.ToData(Row(Part("delay=500")), new List<string>(), doubtful);
+
+            Near(data.DelayStart, 500f, "DelayStart");
+            Near(data.SprDelay, 0f, "SprDelay");
+            Assert.That(doubtful.Count(d => d.Contains("delay")), Is.EqualTo(1));
+            Assert.That(data.Unhandled, Is.Empty);
+        }
+
+        [Test]
+        public void DelayStartInASpr_IsTheSprDelay()
+        {
+            var data = Data(Spr("delayStart=480"));
+
+            Near(data.SprDelay, 480f, "SprDelay");
+            Near(data.DelayStart, 0f, "DelayStart");
+            Assert.That(data.Unhandled, Is.Empty);
+        }
+
+        [Test]
         public void ParameterCases_CoverEveryKnownParameter()
             => Assert.That(BuildParameterCases().Select(c => c.Name), Is.EquivalentTo(RoEffectRowParser.KnownParameters));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void KnownParameters_MatchTheReferenceDocument()
         {
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../../docs/specs/0012-effects/effect-parameters.md"));
@@ -362,7 +384,7 @@ namespace Uninarok.RoImport.Tests.Effects
 
         // Colunas: parâmetros; início mínimo e máximo; fim mínimo e máximo; um sorteio só. Os mais fortes vêm antes na
         // linha em alguns casos, para a ordem de escrita não decidir.
-        [TestCase("posxStart=1;posx=2", 2f, 2f, 2f, 2f, false), Ignore(Pending)]
+        [TestCase("posxStart=1;posx=2", 2f, 2f, 2f, 2f, false)]
         [TestCase("posx=2;posxStart=1", 2f, 2f, 2f, 2f, false)]
         [TestCase("posxRand=1;posx=5", -1f, 1f, -1f, 1f, true)]
         [TestCase("posxStartRand=3;posxStartRandMiddle=10;posxRand=1", 7f, 13f, -1f, 1f, false)]
@@ -376,7 +398,7 @@ namespace Uninarok.RoImport.Tests.Effects
         }
 
         // Colunas: parâmetros; largura (início mínimo e máximo, fim mínimo e máximo); altura, na mesma ordem.
-        [TestCase("sizeStart=10;sizeEnd=20;size=5", 10, 10, 20, 20, 10, 10, 20, 20), Ignore(Pending)]
+        [TestCase("sizeStart=10;sizeEnd=20;size=5", 10, 10, 20, 20, 10, 10, 20, 20)]
         [TestCase("sizeX=30;sizeStart=10;sizeEnd=20", 30, 30, 30, 30, 10, 10, 20, 20)]
         [TestCase("sizeStartX=40;sizeX=30;sizeY=35", 40, 40, 30, 30, 35, 35, 35, 35)]
         [TestCase("sizeRandStartY=1,2;sizeStartY=40;sizeEndY=50;size=7", 7, 7, 7, 7, 1, 2, 50, 50)]
@@ -392,7 +414,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Range(data.SizeY.End, yEndMin, yEndMax, "SizeY.End");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OtherCombinationRules()
         {
             Range(Data(Part("angleRand=10,20;angle=90")).Angle, 10f, 20f, "Angle");
@@ -413,7 +435,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(ring.Spin, Is.True, "ring: rotate é o giro vertical");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SprHead_RaisesBy100PixelsOnlyWithoutYOffset()
         {
             // Pixels com y para baixo: subir é negativo.
@@ -423,7 +445,7 @@ namespace Uninarok.RoImport.Tests.Effects
 
         // ----- mistura, dúvidas e o que não é tratado -----
 
-        [TestCase("blendMode=2", 2), Ignore(Pending)]
+        [TestCase("blendMode=2", 2)]
         [TestCase("blendMode=1", 1)]
         [TestCase("blendMode=8", 6)]
         [TestCase("zIndex=0", 6)]
@@ -435,7 +457,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled, Is.Empty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void FadeInAPart_IsFadeOutAndDoubtful()
         {
             var doubtful = new List<string>();
@@ -447,7 +469,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled, Is.Empty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Wav_IsKeptAndNotUnhandled()
         {
             var data = Data(Ring("height=2;wav=effect/synthetic"));
@@ -455,7 +477,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Unhandled, Is.Empty);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void UnknownNameAndUnreadableValue_AreUnhandledOnce()
         {
             var data = Data(Part("notAParameter=1;arc=abc;retreat=2"));
@@ -467,7 +489,7 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(data.Parameters, Is.EqualTo(new[] { "notAParameter=1", "arc=abc", "retreat=2" }));
         }
 
-        [TestCase("blendMode=3", "blendMode"), Ignore(Pending)]
+        [TestCase("blendMode=3", "blendMode")]
         [TestCase("durationRand=200", "durationRand")]
         [TestCase("attachedEntity=maybe", "attachedEntity")]
         [TestCase("absoluteSpriteName=data/sprite/other/synthetic", "absoluteSpriteName")]
@@ -480,7 +502,7 @@ namespace Uninarok.RoImport.Tests.Effects
 
         // ----- chave -----
 
-        [TestCase(RoEffectRowKind.Part, "part"), Ignore(Pending)]
+        [TestCase(RoEffectRowKind.Part, "part")]
         [TestCase(RoEffectRowKind.Ring, "ring")]
         [TestCase(RoEffectRowKind.Spr, "spr")]
         [TestCase(RoEffectRowKind.Quake, "shake")]

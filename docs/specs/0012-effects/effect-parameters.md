@@ -30,7 +30,7 @@ Um efeito é iniciado com uma **âncora** (a entidade ou célula onde ele aconte
 | `timeBetweenDupli` | 35 | R | Intervalo entre o início das cópias, ms (padrão 200). |
 | `duration` | 224 | R | Vida da parte, ms (padrão 1000). Em `spr`, encerra um sprite que repete. |
 | `durationRand` | 8 | R | `min,max`: sorteia a vida. |
-| `delayStart`, `delay` | 29 | R/B | Atraso do primeiro início, ms (`delay` só em `spr`). |
+| `delayStart`, `delay` | 29 | R/B | Atraso do primeiro início, ms. O usual é `delayStart` em `part` e `ring` e `delay` em `spr`; ver "Regras de combinação". |
 | `delayLate`, `delayOffset` | 13 | B | Atraso extra aplicado só quando a parte **reinicia** (repetição), ms. A pista é ambígua: a verificar. |
 | `repeat` | 31 | R | Reinicia ao terminar. Em unidade de chão ou status tudo reinicia, salvo `repeat=false`. |
 | `repeatDelay` | 2 | B | Espera antes de reiniciar, ms; pode ser negativa (sobrepõe). |
@@ -128,3 +128,56 @@ Um efeito é iniciado com uma **âncora** (a entidade ou célula onde ele aconte
 | Parâmetro | Usos | Pista | Significado |
 |---|---|---|---|
 | `wav` | 35 | R | Som da parte; tocado pela SPEC-0013 a partir da tabela da SPEC-0014, não pelo player de efeitos. |
+
+## Regras de combinação
+
+Como o `RoEffectRowParser` converte uma linha nos campos de `EffectRowData`. A precedência é a do `Floating::new` e do `Ring::new` do rustnarok. Em "A < B", B vence A, em qualquer ordem de escrita na linha.
+
+**Geral**
+
+- Um nome fora desta referência, um valor que não se lê como o tipo dela (booleano é `true` ou `false`; faixa é `min,max`) ou um valor que o player não desenha vai para `Unhandled` como `nome=valor`. Um parâmetro vencido por outro mais forte, ou um modificador sem o seu par (`…RandMiddle` sem o `…Rand`), não conta.
+- Nome repetido na mesma linha: vale o último.
+- `wav` fica só em `Parameters`.
+
+**Tempo**
+
+- `duration` < `durationRand`.
+- `delayStart` e `delay` são o mesmo atraso do primeiro início, nunca negativo. Em `spr` vai para `SprDelay`, e `delay` vence `delayStart`, como no rustnarok. Em `part` e `ring` vai para `DelayStart`, e `delayStart` vence `delay`. O rustnarok não lê `delay` em `part`: o parser o trata como atraso de início e o marca em `Doubtful`, a verificar.
+- `delayOffset` < `delayLate`.
+
+**Posição, por eixo**
+
+- `…Start` e `…End` (padrão 0) < `pos…` < `pos…Rand` (um só sorteio para as duas pontas) < `pos…StartRand` e `pos…EndRand`, cada um na sua ponta, em torno do respectivo `…RandMiddle`. Uma ponta sorteada à parte desfaz o sorteio único.
+
+**Tamanho, por dimensão**
+
+- `size` < `sizeStart`, `sizeEnd` < `sizeX`, `sizeY` < `sizeStartX`, `sizeStartY`, `sizeEndX`, `sizeEndY` < `sizeRandStartX`, `sizeRandStartY`, `sizeRandEndY` < `sizeRandY` (meio padrão 100) < `sizeRand`.
+- Sem nenhum parâmetro de tamanho, a dimensão vale 0.
+- `sizeRand` sorteia em torno de `size`; o rustnarok usa um só sorteio para largura e altura.
+- `sizeDelta` é guardado em `SizeDelta` e somado por quem amostra; nos dados só acompanha `size`.
+
+**Rotação e órbita**
+
+- `angle` < `angleRand`.
+- `toAngle` só vale com `rotate`. Em `ring`, `rotate` é o giro vertical (`Spin`).
+- `rotateLate` e `rotateLateDelta` são guardados em `OrbitPhase` e `OrbitPhaseDelta` como estão no arquivo, em unidades de 90°. Quem amostra converte.
+
+**Cor, opacidade e mistura**
+
+- `red`, `green` e `blue` menores ou iguais a 0 valem 1.
+- `alphaMax` é saturado em [0, 1]. Com `alphaMaxDelta`, o parser o guarda sem saturar, e a saturação é feita depois da soma de cada cópia. Em `ring`, `alphaMax` menor ou igual a 0 vale 1.
+- `fade` liga as duas rampas em `ring`. Fora de `ring` liga só `fadeOut` e vai para `Doubtful`.
+- `blendMode` (origem sempre SrcAlpha, código D3D 5): `2` dá destino 2; `1` dá destino 1; `8` e ausente dão destino 6. Outro valor vai para `Unhandled`.
+- `toSrc` vence `fromSrc`; `soulStrikePattern` vence `drainPattern`.
+- `overlay` ou `onTop` ligam `Overlay`.
+
+**Textura e sprite**
+
+- `file` < `fileList` < `textureName`. Os caminhos completos são `texture/<file>` e `texture/effect/<textureName>.tga`.
+- `spriteName` < `absoluteSpriteName`, que só é aceito sob `sprite/이팩트/`. Havendo textura, o sprite não é usado.
+- Em `spr`, o sprite vem da coluna do arquivo, e a coluna "segue" vale `Follows` e `AttachedEntity`.
+- `circleSides` é limitado a `totalCircleSides`.
+
+**`head`**
+
+- Sem `yOffset`, `head=true` grava `YOffset` = -100 px (y para baixo, ou seja, 100 px para cima). Essa subida fica só no parser: o player aplica `YOffset` e não soma nada por causa de `Head`.
