@@ -6,6 +6,7 @@
         "UnityEditor.TestRunner",
         "Uninarok.Effects",
         "Uninarok.Effects.Editor",
+        "Uninarok.Map",
         "Uninarok.RoImport.Core"
     ],
     "includePlatforms": [

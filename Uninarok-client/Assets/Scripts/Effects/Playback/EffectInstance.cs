@@ -76,6 +76,15 @@ namespace Uninarok.Effects
         public IEffectPart Part;
         internal int BornTick;
 
+        // Pontas do SPEC-0012 FR-13 (plano 4.12): o pedido e o estado resolvido uma vez por tick, antes das partes.
+        public EffectEnd AnchorEnd, OtherEnd;
+        public int Hits;
+        public Vector3 AnchorNow, OtherNow;
+        /// <summary>Posições do tick em que a instância se vinculou (D29).</summary>
+        public Vector3 AnchorBirth, OtherBirth;
+        /// <summary>A ponta falhou uma vez: mantém a última posição conhecida e não volta a seguir.</summary>
+        public bool AnchorLost, OtherLost;
+
         public GameObject Object;
         /// <summary>The instance's one mesh writer (MeshFilter and MeshRenderer on <see cref="Object"/>), made at the slot's
         /// first drawing bind and kept; parts of every drawing kind share it.</summary>

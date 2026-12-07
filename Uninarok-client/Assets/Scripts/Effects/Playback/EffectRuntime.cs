@@ -135,6 +135,13 @@ namespace Uninarok.Effects
             return inst.Handle;
         }
 
+        /// <summary>De onde saem as posições das pontas <see cref="EffectEndKind.Entity"/>; null: elas contam como perdidas
+        /// desde o início (SPEC-0012 FR-13, plano 4.12).</summary>
+        public IEffectEntities Entities { get; set; }
+
+        /// <summary>Toca com âncora, outra ponta, golpes e semente (SPEC-0012 FR-13, plano 4.12).</summary>
+        public EffectHandle Play(EffectRef effect, in EffectContext context, bool loop = false) => throw new NotImplementedException();
+
         // ---- play by path (EffectSystem, T5.9): an unknown path plays the placeholder ----
 
         /// <summary>Resolves <paramref name="path"/> through the catalog and plays it at a world point; an unknown path plays the
