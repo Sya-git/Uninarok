@@ -491,7 +491,7 @@ namespace Uninarok.Effects.Tests
             return alpha;
         }
 
-        [Test, Ignore("pending T14.7")]
+        [Test]
         public void RisingBands_OneBatchPerUsedTexture_FR13()
         {
             foreach (int effect in new[] { 312, 320 })
@@ -512,7 +512,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T14.7")]
+        [Test]
         public void RisingBands_SegmentsAndAlphaMatchTheTickSimulation_FR13()
         {
             foreach (int effect in new[] { 312, 320 })
@@ -529,7 +529,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T14.7")]
+        [Test]
         public void RisingBands_SparklesAndFlashesPerTick_FR13()
         {
             foreach (int effect in new[] { 312, 320 })
@@ -565,7 +565,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T14.7")]
+        [Test]
         public void RisingBands_RiseAroundAnchorNow_FR13()
         {
             BindBands(312);
@@ -606,7 +606,7 @@ namespace Uninarok.Effects.Tests
                 AssertNear(sparkles[i].Pivot + delta, movedSparkles[i].Pivot, 1e-3f, "brilho " + i);
         }
 
-        [Test, Ignore("pending T14.7")]
+        [Test]
         public void RisingBands_SameFrameWritesTheSameWithoutAllocating_FR9()
         {
             foreach (int effect in new[] { 312, 320 })

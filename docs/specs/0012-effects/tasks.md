@@ -385,7 +385,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T14.6** [core] Implementar a família `fall_per_hit` (Fire Bolt e Cold Bolt, com anel e faíscas), `HitTick`, `UsesHits` e `EffectRuntime.TryGetHitTime`; remover os Ignores de fall_per_hit. (FR-13, FR-9)
   *Done when:* os casos de fall_per_hit de `EffectProcedureTests` passam.
 
-- [ ] **T14.7** [core] Implementar a família `rising_bands` (curas 312 e 320: faixas com onda e esmaecimento em forma fechada por tick, brilhos billboard que sobem, um lote por textura usada); remover os Ignores de rising_bands. (FR-13)
+- [x] **T14.7** [core] Implementar a família `rising_bands` (curas 312 e 320: faixas com onda e esmaecimento em forma fechada por tick, brilhos billboard que sobem, um lote por textura usada); remover os Ignores de rising_bands. (FR-13)
   *Done when:* os casos de rising_bands de `EffectProcedureTests` passam.
 
 - [ ] **T14.8** [quick] Autorar as quatro entradas procedurais em `Assets/Data/Effects/Authored/texture/effect/_authored/`: `fire_ball/fire_ball.proc.asset` (24), `fire_bolt/fire_bolt.proc.asset` (31), `heal/heal_312.proc.asset` e `heal/heal_320.proc.asset`, com `Params` da família, valores da tabela do plano §4.14 e `Doubtful` com uma linha por valor e sua fonte. (FR-13, FR-5)
