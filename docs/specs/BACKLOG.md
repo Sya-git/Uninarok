@@ -84,3 +84,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - SPEC-0012 (T14.10): `Uninarok-client/Assets/Tests/EditMode/RoImport/Effects/EffectCatalogIndexTests.cs` leva cerca de 45 s por caso (272 s a classe) e estoura o tempo do `tests-run` do Unity-MCP.
 - Aviso de compilação preexistente visto na SPEC-0012 T17.1: UAL0010/UAL0013 em `Uninarok-client/Assets/Tests/EditMode/RoImport/Skills/RoSkillClientTablesTests.cs` (campo estático `Cp949`).
 - SPEC-0012 (T17.5): `World/Dev/EffectDevCommands.cs` (`WorldEffectBackend.OneDone`): quando o catálogo de efeitos falha, o handle do catálogo de sprites não é liberado.
+- SPEC-0014: o id 15 (Soul Strike) deve usar o procedural autorado `texture/effect/_authored/soul_strike/soul_strike.proc`, não as linhas `part` do `effects.txt`. Outras skills podem ter linhas antigas do mesmo jeito.
+- SPEC-0014 (ideia do owner): com os efeitos importados, conferir todas as skills ativas (cerca de 200) contra os GIFs da página de cada uma no browiki.

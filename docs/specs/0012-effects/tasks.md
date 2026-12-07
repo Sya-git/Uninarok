@@ -454,11 +454,14 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T17.5** [core] `/effect` usa o `EffectSettings` que o bootstrap entrega a `EffectSystem.Settings`, sem carregá-lo por Addressables (D57); `EffectDevRealCatalogPlayTests` fornece o asset como o bootstrap faz. (FR-8)
   *Done when:* `EffectDevRealCatalogPlayTests`, `EffectDevStopPlayTests` e `EffectDevCommandsTests` passam, e nenhum código de runtime cita o endereço Addressables do `EffectSettings`.
 
+- [ ] **T17.6** [core] Família `arc_per_hit` (`ArcPerHitParams`, plano §4.14, D58), registrada em `EffectProcedures`, com testes primeiro; entrada autorada `texture/effect/_authored/soul_strike/soul_strike.proc` e índice reconstruído. (FR-13, FR-9)
+  *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam com casos da família (lançamento por golpe, partida no conjurador e chegada no alvo, leque, rastro, `HitTick`, mais de 7 golpes, sem alocação), e o índice marca `UsesHits` para `soul_strike.proc`.
+
 ## Acceptance by the owner (not tasks)
 
 - Não são tarefas e não bloqueiam nenhuma fase. Dependem do importador da SPEC-0014 (FR-11 dela), que gera os assets `_imported/<id>/` dos ids citados; só depois dele o owner os confirma a olho, sem salvar imagem.
-- Preview (FR-12, depende da SPEC-0014): os 8 clarões do hit (id 1), a Soul Strike (id 15, saindo do conjurador) e a bola do Jupitel (id 93, com as duas entidades).
-- Preview (FR-13, depende da SPEC-0014 para as linhas de id; Fire Ball e Fire Bolt já existem como procedurais autorados): Fire Ball (24) voa de uma entidade à outra; Fire Bolt (31) com 5 golpes acompanha o alvo que anda; uma parte com `attachedEntity` segue a unidade e uma sem ele fica no lugar; curas 312 e 320 desenham suas faixas.
+- Preview (FR-12, depende da SPEC-0014): os 8 clarões do hit (id 1) e a bola do Jupitel (id 93, com as duas entidades).
+- Preview (FR-13, depende da SPEC-0014 para as linhas de id; Fire Ball e Fire Bolt já existem como procedurais autorados): Fire Ball (24) voa de uma entidade à outra; Fire Bolt (31) com 5 golpes acompanha o alvo que anda; uma parte com `attachedEntity` segue a unidade e uma sem ele fica no lugar; curas 312 e 320 desenham suas faixas; Soul Strike (15), já um procedural autorado, sai do conjurador.
 - Em jogo (FR-13): `/effect … on= other= hits=` em um build de desenvolvimento, com um Hercules local.
 - Tremor (FR-14, depende da SPEC-0014): Meteor Storm (id 92) treme no tempo do dado e a câmera volta ao lugar.
 - Build de release sem as opções de dev (FR-13).
