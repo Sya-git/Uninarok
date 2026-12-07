@@ -1,6 +1,6 @@
 # PLAN-0015: Skills
 
-| Implements | [spec.md](spec.md) (SPEC-0015) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) (SPEC-0015) | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 > `FR-n` refere-se a `spec.md`. Normativos: [INDEX](../0001-networking-core/Packets/INDEX.md), [CATALOG](../0001-networking-core/Packets/CATALOG.md), [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md) (doc de pacote no mesmo commit da struct), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md), [combat-reference.md](../0011-combat/combat-reference.md) (cor de cura), [devtools-commands.md](../../devtools-commands.md). Reutilizados sem alteração salvo o §7: [PLAN-0010](../0010-world-session/plan.md) (modelo, sessão, personagem próprio, presenter, cursor, linha de comando dev), [PLAN-0011](../0011-combat/plan.md) (alcance, `OwnCombat`, `CombatTimeline`, `QuadMesh`), [PLAN-0012](../0012-effects/plan.md) (`EffectSystem`), [PLAN-0013](../0013-audio/plan.md) (`ISoundCentre`, `FakeSoundCentre`, preload), [PLAN-0014](../0014-skill-data/plan.md) §4.2 (`SkillDatabase`).
@@ -171,7 +171,7 @@ public sealed class SkillTimeline {
 ```
 - **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso. `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
-- **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, **R3**). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`.
+- **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, §4.5). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`.
 - **Fast move** (S13): com `FastMove`, o próximo `UNIT_SNAP`/`UNIT_SLIDE` do lançador em `FastMoveWindowMs` vira `WorldModel.Glide`; knock-back segue salto.
 - **Ganchos** (FR-13): síncronos, em ordem, sem alocação; listener que lança é registrado e os outros rodam. Pendentes e rótulos em arrays fixos; cheio → descarta o mais antigo, um aviso por sessão.
 
@@ -184,6 +184,7 @@ public sealed partial class CombatTimeline { public void StartCast(int slot, Ski
 public sealed class UnitView { public void PlayFrozen(PcAnimation a, int frame); public void PlayFor(PcAnimation a, int durationMs, PlayMode mode, byte sliceFirst, byte sliceCount); }
 ```
 - `Skill` → `PcAnimation.Cast`; `Attack` → `Attack1..3` (monstros `Attack`), esticada a `attackMT`; `None` → nada. `Cast` = `PlayFrozen(a, 0)`; `SkillUse` = `PlayFor(OnceHold)` por `max(attackMT, UseHoldMinMs)`, depois `Standby`. Regras de fim do PLAN-0011 §4.6; dano não substitui `Cast`.
+- **Número de cura** (FR-8, D16): `NumberKind.Heal` não segue o arco do dano. Medido no vídeo do dono (2026-12-06, 2560x1424; Heal em si mesmo, duas vezes): o número surge no meio do corpo do alvo com cerca de **3 vezes** a altura de um número de dano e espaçamento largo, encolhe até o tamanho normal em cerca de **350 ms**, depois sobe devagar (cerca de 56 px em 1,6 s, ~35 px/s a 2560x1424) e some esmaecendo nos últimos ~400 ms; vida total cerca de **2,3 s**. Um segundo Heal mostra um segundo número enquanto o primeiro ainda sobe. Valores aproximados: ficam em `CombatSettings` (`HealStartScale`, `HealShrinkMs`, `HealRiseSpeed`, `HealLifeMs`, `HealFadeMs`) e em `combat-reference.md`, e o responsável confirma no jogo. O brilho verde em volta do alvo é o efeito da skill (SPEC-0014), não do número.
 - `WorldModel.Glide(id, x, y, now, durationMs)`: célula do servidor imediata, posição mostrada linear pelos `Off*`.
 
 ### 4.6 Efeitos e sons: `SkillMoments`, `SkillEffectPlayer`, `SkillUnitMarkers` (satisfaz FR-5, FR-10, FR-11, FR-15)
@@ -264,7 +265,7 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 | `OwnCombat_*` do PLAN-0011 após `RangeApproach` | FR-2 (regressão) | — |
 | `SkillTimeline_Motion_*` (Bash, Fire Bolt, monk, doram, Body Relocation, padrão; frame 0; `max(attackMT, 400)`; Glide), `UnitClock_Frozen_*`, `UnitView_PlayFor_Slice` | FR-4 | — |
 | `SkillTimeline_Cast_*` (barra, aura, lock-on, chão, tempo 0, `Hide*`, Auto Counter, nome só de jogador), `_End_*` (cancelamento, `CastEnd` antes de `Used`) | FR-5, FR-6 | — |
-| `SkillTimeline_Blow_*` (Bash, Double Strafe, Magnum Break, miss/endure, Increase AGI); `_Heal_GreenNumber` (**R3**) | FR-8 | — |
+| `SkillTimeline_Blow_*` (Bash, Double Strafe, Magnum Break, miss/endure, Increase AGI); `_Heal_GreenNumber`; `NumberMotion_Heal_*` (surge grande, encolhe, sobe devagar, esmaece) | FR-8 | — |
 | `SkillMoments_*`: papéis nos momentos (before-hit 200 ms ±1 frame), `PerBlow`, linha ausente, duplicatas, loop, sons (lugar, sem cue, 5 alvos 5 pedidos, `EndGroup` não para som); unidades com efeito ou placeholder; `SkillUnits_*` | FR-10, FR-11 | — |
 | `SkillPreloads_*` (carregar mapa, nova versão libera a antiga, cast de monstro, nada aberto após troca) | FR-12 | — |
 | `SkillTimeline_Hooks_*` (ordem do Fire Bolt, Fire Wall, listener que lança) | FR-13 | — |
@@ -299,7 +300,7 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 | D12 | `SA_FREECAST` e `KN_AUTOCOUNTER` por `IdName` | Ids numéricos; flags novas na SPEC-0014 | São regras, não valores de exibição |
 | D13 | Unidades de skill fora de `Entity` | Slots de `Entity` | Entidades seriam selecionadas e atacadas |
 | D15 | Preload inclui todos os efeitos de unidade de chão | Preload na primeira aparição | A SPEC-0014 não mapeia skill → tipo de unidade; a tabela é pequena |
-| D16 | Número de cura só com flag `HealAmount` da SPEC-0014 | Todo `level` de `0x09CB`; lista no código | S8; lista seria valor por skill |
+| D16 | Número de cura só com flag `HealAmount` da SPEC-0014, com movimento próprio (`NumberMotion` do `Heal`: surge grande, encolhe, sobe devagar, esmaece) | Todo `level` de `0x09CB`; lista no código; mesmo tamanho e arco do dano | S8; lista seria valor por skill; o vídeo do dono (2026-12-06) mostra um feedback diferente do dano |
 | D17 | Texto de recusa sobre o personagem, com os rótulos | Linha de comando dev; chat | Visível em todo build; chat fora de escopo |
 | D18 | Janela dev: job + cadeia `Parent`, uGUI, aberta por `/skills` | Só o job atual; UI Toolkit; hotkey | Swordsman também tem skills de novice; segue as views dev existentes |
 | D19 | Aprender = `@skpoint 1` + `0x0112`, só com `Upgradable` | Só `0x0112`; `@allskill`; contar pontos pelo `PARAMETER_CHANGE` | Funciona com personagem novo, por linha, sem gastar ponto em skill bloqueada |
@@ -310,7 +311,7 @@ EditMode salvo indicação; `SkillDatabase.Create` sobre assets feitos à mão e
 
 | # | Risco | Mitigação |
 |---|---|---|
-| R3 | **Problema de spec (FR-8)**: número verde exige saber quais skills enviam quantidade (S8); a SPEC-0014 não tem flag | Tarefa de cura bloqueada; proposta: `SkillFlags.HealAmount` na SPEC-0014 |
+| R3 | **Resolvido** (FR-8): número verde exige saber quais skills enviam quantidade (S8); a SPEC-0014 não tinha flag | `SkillFlags.HealAmount` na SPEC-0014 (T7.2a); o movimento do número de cura é próprio (D16, T7.2) |
 | R7 | **Decisão**: escala/direção exigem `EffectSystem.SetPose` (mudança na SPEC-0012) | Padrão: não aplicar |
 | R9 | Skills com alvo trap não têm alvo clicável | `NotAllowedTarget`; ou BACKLOG |
 | R10 | Mudanças em código das SPEC-0009 a 0011 | Uma tarefa por mudança, testes como guarda |

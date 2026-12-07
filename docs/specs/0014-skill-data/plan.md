@@ -118,7 +118,7 @@ namespace Uninarok.SkillData
 {
     public enum DataSource : byte { Data, Server, Lead, Unknown }          // Unknown = placeholder (FR-7)
     public enum SkillLanguage : byte { EnUs, PtBr, EsEs, Ko }              // índice de todo array por idioma; EnUs primeiro (ordem de fallback)
-    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32 }
+    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32, HealAmount = 64 }
 
     [Serializable] public struct SkillRecord
     {
@@ -241,7 +241,7 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 | Pasta | Cabeçalho | Notas |
 |---|---|---|
 | `covered-jobs/` | `Job,Source,ToCheck,Note` | nomes `JT_*` cujas listas devem ser cobertas (§4.7); as 113 `NPC_*` que o db do servidor define são sempre cobertas |
-| `flags/` | `Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,Source,ToCheck,Note` | `Skill` pode ser um intervalo `5401-5507` (a regra da aura de cast da nota de referência); flags de servidor vazias = vêm do db; `LG_EXEEDBREAK,,,,,,1,Server,0` é a única linha de servidor |
+| `flags/` | `Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note` | `Skill` pode ser um intervalo `5401-5507` (a regra da aura de cast da nota de referência); flags de servidor vazias = vêm do db; `LG_EXEEDBREAK,,,,,,1,,Server,0` é a única linha de servidor |
 | `actor-states/` | `State,Action,Source,ToCheck,Note` | `ST_*` → `SkillAction`; um estado sem linha é listado |
 | `motions/` | `Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note` | `Caster` = `player|doram|monster|all`; uma linha de skill `default` por tipo de conjurador dá os padrões do FR-3 |
 | `effects/` | `Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note` | uma linha por parte, `Part` = ordem; um STR pode aparecer sob vários ids; uma parte quad, cylinder ou procedural nomeia uma entrada autorada da SPEC-0012 (`texture/effect/_authored/<effect>/<part>.<kind>`), feita com o construtor de efeitos autorados da SPEC-0012 como as do warp portal (PLAN-0012 §4.7) na mesma task da linha |

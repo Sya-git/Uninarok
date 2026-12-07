@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Notas específicas da spec: onde o plano manda teste primeiro (T1.1, T2.1, T4.1, T6.1), a tarefa de teste vem antes e usa stubs que lançam `NotImplementedException` para o projeto compilar; a tarefa de implementação remove o `Ignore`.
-- Tarefas `(owner)` (T7.2, T7.3) não bloqueiam fases posteriores. T7.2 não começa até a decisão R3 (plan §9); T7.3 só passa com as fixtures e os assets no lugar.
+- Tarefa `(owner)` T7.3 não bloqueia fases posteriores e só passa com as fixtures e os assets no lugar. R3 está resolvido (2026-12-06): a flag `HealAmount` da SPEC-0014 vem na T7.2a e o número de cura tem movimento próprio (plan §4.5, D16), medido no vídeo do dono; T7.2 deixou de ser do responsável.
 - Padrões do plano aplicados sem decisão adicional: R7 não aplicado (escala e direção não são aplicadas; uma linha info por id de efeito); R9 (alvo trap responde `NotAllowedTarget`).
 - A Fase 0 do plano (plan §1) não gera tarefas: são verificações de servidor e captura, listadas em "Aceitação pelo responsável".
 
@@ -100,8 +100,11 @@
 - [x] **T7.1** [core] Escrever `Skills_ZeroAllocation_300Units50Casting100Numbers` (plan §6.1: 600 frames após aquecimento, `GC.GetAllocatedBytesForCurrentThread`) e corrigir as alocações que ele achar no código de skills desta spec. (FR-15)
   *Done when:* o teste passa com 0 bytes alocados por frame na atualização de skills.
 
-- [ ] **T7.2** [core] (owner) Números de cura, bloqueada por R3 (plan §9): `SKILL_NO_DAMAGE` com skill de quantidade de cura (flag da SPEC-0014 que R3 propõe) mostra a quantidade como `NumberKind.Heal` verde no momento do uso, com o mesmo tamanho e arco dos números de dano (D16). Escrever `SkillTimeline_Heal_GreenNumber` nesta tarefa. Não começa até R3 ser decidida. (FR-8)
-  *Done when:* `SkillTimeline_Heal_GreenNumber` passa com uma linha marcada como cura; uma linha sem a flag não mostra número de cura.
+- [ ] **T7.2a** [core] SPEC-0014: flag `HealAmount` (R3). Acrescentar `SkillFlags.HealAmount = 64`, a coluna `HealAmount` no CSV `flags/` (antes de `Source`; as linhas existentes ganham a coluna vazia, a de `LG_EXEEDBREAK` fica `...,1,,Server,0`) e o leitor do importador, e marcar `AL_HEAL`, `AB_HIGHNESSHEAL`, `SU_TUNABELLY` e `HLIF_HEAL` (`skill.cpp` do Hercules, plan §1 S8) nos dados autorados; atualizar a referência de dados da SPEC-0014 se ela listar as colunas e os testes de flags da SPEC-0014 (spec e plano da SPEC-0014 já foram revisados em 2026-12-06). (FR-8)
+  *Done when:* um teste mostra que `HealAmount` liga em Heal e fica desligada em Increase AGI e Bash, e que mudar a linha de dados muda a consulta sem mudar código; os testes existentes de `SkillData` e do importador (`Uninarok.SkillData.Tests`, `Uninarok.RoImport.Tests` que leem flags) passam; nenhum valor existente de `SkillFlags` mudou.
+
+- [ ] **T7.2** [core] Números de cura (R3, D16, plan §4.5). `SKILL_NO_DAMAGE` resultado 1 de uma skill com `HealAmount`: `level` é a quantidade curada e vira `NumberKind.Heal` verde no alvo; `NumberMotion` do `Heal` ganha o movimento próprio medido no vídeo do dono (surge ~3x maior, encolhe até o normal em ~350 ms, sobe devagar ~35 px/s, esmaece nos últimos ~400 ms, vida ~2,3 s), com os valores em `CombatSettings` (`HealStartScale`, `HealShrinkMs`, `HealRiseSpeed`, `HealLifeMs`, `HealFadeMs`) e `combat-reference.md` atualizado no mesmo commit (as linhas `NumberHeal` e "números de cura" hoje dizem "mesmo tamanho e arco": corrigir). Escrever `SkillTimeline_Heal_GreenNumber` e `NumberMotion_Heal_*`. (FR-8)
+  *Done when:* `SkillTimeline_Heal_GreenNumber` passa com uma linha `HealAmount` e uma linha sem a flag não mostra número de cura; os testes de `NumberMotion` mostram o tamanho inicial ~3x, o tamanho normal aos ~350 ms, a subida lenta e o esmaecimento; os testes existentes de `NumberMotion`, `CombatTimeline` e `CombatOverlay` passam sem alteração.
 
 - [ ] **T7.3** [core] (owner) Testes com dados reais (plan §6.2): `WorldSession_SkillReplay_<fixture>` para as fixtures (a) a (f) (lista final de skills, unidades, ordem de ganchos de um Fire Bolt, SP igual a `@stats`) e `SkillDataBinding_SuccessSetComplete`; marcados `NeedsData` e ignorados com mensagem quando faltarem fixtures ou assets. (FR-1, FR-4, FR-9, FR-10, FR-11, FR-13)
   *Done when:* os testes estão escritos; sem fixtures ou assets, cada um aparece como ignorado com a sua mensagem.
@@ -116,5 +119,5 @@
 - Gravar as fixtures (a) a (f) do plan §6.2 com o capture tee, o README (sem credenciais) e as linhas do plugin `uninarok_pathdump`; necessário só para T7.3.
 - Conferir no servidor `display_status_timers`, `display_skill_fail`, `skill_add_range` e `@showdelay` e registrar com a evidência (plan §1, Fase 0). `@skpoint` exige conta GM (R14): registrar no README das fixtures.
 - Confirmar no jogo o cursor de alvo (ação 10 de `cursors.act`) e a manutenção do frame 0 da ação de cast; conferir que dano durante o cast não substitui a pose de cast (plan §4.5).
-- Decidir R3 (bloqueia T7.2), R9 (alvo trap) e confirmar o padrão R7 (escala e direção não aplicadas).
+- Confirmar no jogo o movimento do número de cura (valores aproximados do vídeo, em `CombatSettings`), decidir R9 (alvo trap) e confirmar o padrão R7 (escala e direção não aplicadas).
 - Executar os critérios de sucesso da spec §5 em um servidor local, com screenshots de movimento, barra, efeito e som em `evidence/`, e a captura do profiler de FR-15.
