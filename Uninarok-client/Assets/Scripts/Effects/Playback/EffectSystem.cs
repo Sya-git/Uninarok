@@ -89,6 +89,10 @@ namespace Uninarok.Effects
             }
         }
 
+        /// <summary>A câmera que desenha os efeitos, a mesma das unidades, preenchida pelo mundo (SPEC-0012 FR-13, plano 5).
+        /// O driver tira dela o <see cref="EffectRuntime.View"/> antes de cada tick; null: o último valor fica.</summary>
+        public static Camera Camera { get; set; }
+
         /// <summary>Active effects, waiting ones included; 0 before the first play.</summary>
         public static int ActiveCount => s_runtime != null ? s_runtime.ActiveCount : 0;
 
@@ -166,6 +170,7 @@ namespace Uninarok.Effects
             s_spriteCatalog = null;
             s_spriteMaterial = null;
             s_entities = null;
+            Camera = null;
             s_warnedNotReady = false;
         }
 

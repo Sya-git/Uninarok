@@ -336,7 +336,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T12.2** [core] Implementar `EffectEnd`, `EffectContext` (normalização no construtor), `IEffectEntities`, `EffectView`, a resolução de pontas por tick em `EffectInstance` e `EffectRuntime.Tick` (sem alocação, antes das partes), `EffectRuntime.Entities`, `EffectRuntime.Play(ref, ctx, loop)`, `EffectSystem.Entities` e `EffectSystem.Play(path, ctx, loop)`; `Play`, `PlayOn` e `PlayAtCell` viram atalhos com o mesmo comportamento. Remover os Ignores. (FR-13, FR-6)
   *Done when:* `EffectContextTests` passam; `EffectPlayTests` (T5.4 e T5.5) passam sem alteração.
 
-- [ ] **T12.3** [core] `EffectSystemDriver` define `Runtime.View` (eixos e giro) antes de cada `Tick`, a partir de `EffectSystem.Camera` (plano §5), que `World.View` preenche junto com `UnitSystem.Camera`; `Uninarok.Effects` não referencia `Uninarok.Units`. Acrescentar a `EffectSystemPlayTests` um caso: câmera de teste girada em 90° dá `View.YawDegrees` 90. (FR-12, FR-13)
+- [x] **T12.3** [core] `EffectSystemDriver` define `Runtime.View` (eixos e giro) antes de cada `Tick`, a partir de `EffectSystem.Camera` (plano §5), que `World.View` preenche junto com `UnitSystem.Camera`; `Uninarok.Effects` não referencia `Uninarok.Units`. Acrescentar a `EffectSystemPlayTests` um caso: câmera de teste girada em 90° dá `View.YawDegrees` 90. (FR-12, FR-13)
   *Done when:* `EffectSystemPlayTests` passa com o caso novo.
 
 ## Fase 13: Parser de linha, dados e amostragem das partes por dados (plano §4.13)

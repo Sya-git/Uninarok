@@ -125,6 +125,11 @@ namespace Uninarok.Effects
         /// desde o início (SPEC-0012 FR-13, plano 4.12).</summary>
         public IEffectEntities Entities { get; set; }
 
+        /// <summary>Eixos e giro da câmera que desenha este runtime (SPEC-0012 FR-13, plano 4.12), definidos a cada frame pelo
+        /// driver ou pelo preview. Sem câmera: os eixos do mundo e giro 0.</summary>
+        public EffectView View { get; set; } =
+            new EffectView { Right = Vector3.right, Up = Vector3.up, Forward = Vector3.forward };
+
         /// <summary>Toca com âncora, outra ponta, golpes e semente (SPEC-0012 FR-13, plano 4.12). Sem nenhuma ponta com
         /// posição a instância não desenha e termina no tick seguinte (um aviso por key).</summary>
         public EffectHandle Play(EffectRef effect, in EffectContext context, bool loop = false)

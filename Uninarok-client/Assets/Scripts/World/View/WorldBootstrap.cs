@@ -312,6 +312,7 @@ namespace Uninarok.World.View
 
         void LateUpdate()
         {
+            EffectSystem.Camera = UnitSystem.Camera; // os efeitos desenham com a câmera das unidades (SPEC-0012 FR-13)
             var model = Session?.Model;
             if (model == null)
             {

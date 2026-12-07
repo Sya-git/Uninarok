@@ -299,6 +299,26 @@ namespace Uninarok.Effects.PlayTests
             Assert.IsNull(EffectSystem.Runtime.SpriteMaterial, "set after");
         }
 
+        // FR-12, FR-13: o driver define o View a partir da câmera antes do tick.
+        [UnityTest]
+        public IEnumerator Driver_TakesTheView_FromTheCamera()
+        {
+            var go = new GameObject("camera");
+            created.Add(go);
+            var camera = go.AddComponent<Camera>();
+            go.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            EffectSystem.Camera = camera;
+            EffectSystem.Play(LongPath, Vector3.zero);
+            yield return null;
+            yield return null;
+
+            var view = EffectSystem.Runtime.View;
+            Assert.AreEqual(90f, view.YawDegrees, 1e-3f);
+            Assert.That(Vector3.Distance(Vector3.right, view.Forward), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(Vector3.back, view.Right), Is.LessThan(1e-4f));
+            Assert.That(Vector3.Distance(Vector3.up, view.Up), Is.LessThan(1e-4f));
+        }
+
         [UnityTest]
         public IEnumerator DestroyingTheDriver_DisposesTheRuntime_AndANewPlayRecreatesIt()
         {
