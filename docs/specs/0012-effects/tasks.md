@@ -397,7 +397,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T14.9b** [core] (retrabalho de T14.3) A busca de sprite dos efeitos (`EffectSpriteAnimations.TryGet` e o resolvedor do `EffectPreviewStage`) aceita um sprite parado do catálogo (`Still` preenchido, sem `SpriteAnimation`) e o desenha como uma ação de um quadro, com o pivô do próprio sprite (plano D54). `EffectSpriteQuads` e as partes de sprite (linhas `spr`, `part` com sprite, famílias, `SpritePart`) funcionam com ele. (FR-4, FR-12, FR-13)
   *Done when:* um teste (NeedsData) resolve `particle4` e escreve um quad com a textura dele; `EffectRowPartPlayTests`, `EffectProcedureTests` e `EffectPreviewStageTests` seguem passando.
 
-- [ ] **T14.10** [core] `ProcedureAssetTests` (EditMode, NeedsData): as quatro entradas `.proc` estão registradas, têm `Params` do tipo da família, suas texturas nomeadas estão presentes e convertidas, e `Doubtful` lista os valores da referência. (FR-13, FR-10)
+- [x] **T14.10** [core] `ProcedureAssetTests` (EditMode, NeedsData): as quatro entradas `.proc` estão registradas, têm `Params` do tipo da família, suas texturas nomeadas estão presentes e convertidas, e `Doubtful` lista os valores da referência. (FR-13, FR-10)
   *Done when:* `ProcedureAssetTests` passa.
 
 ## Fase 15: Tremor de câmera (plano §4.15)
