@@ -648,7 +648,7 @@ namespace Uninarok.Effects
         public static int CopyCount(EffectRowData d, int hits, EffectSettings s);
         public static float CopyBirth(EffectRowData d, int copy);          // segundos de efeito
         public static float CopyLife(EffectRowData d, int copy, uint seed);
-        public static float Length(EffectRowData d, int hits, uint seed, EffectSettings s);   // última cópia nascida + sua vida
+        public static float Length(EffectRowData d, int hits, uint seed, EffectSettings s);   // maior (nascimento + vida) entre as cópias: com durationRand uma anterior pode acabar depois (D51)
         public static void Sample(EffectRowData d, EffectSettings s, int copy, float copyAge, uint seed,
                                   in Vector3 anchor, in Vector3 other, in EffectView view, out EffectRowSample q);
         public static void SampleRing(EffectRowData d, EffectSettings s, int copy, float copyAge, uint seed,
