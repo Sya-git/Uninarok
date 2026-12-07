@@ -13,7 +13,7 @@ namespace Uninarok.Effects
         public Vector3 Position;
         /// <summary>Map cell of a <see cref="EffectPlace.Cell"/> play.</summary>
         public int CellX, CellY;
-        /// <summary>Name of the followed unit for <see cref="EffectPlace.Unit"/>; "(gone)" once it was destroyed.</summary>
+        /// <summary>Para <see cref="EffectPlace.Unit"/>: nome do transform seguido ou "#id" da entidade; "(gone)" quando perdida.</summary>
         public string UnitName;
         /// <summary>Parts drawn: the STR layer count, 1 for the other kinds and the placeholder, 0 while the asset loads.</summary>
         public int Parts;

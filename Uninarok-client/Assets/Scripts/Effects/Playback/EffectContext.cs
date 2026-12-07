@@ -1,4 +1,3 @@
-using System;
 using Uninarok.Map;
 using UnityEngine;
 
@@ -26,15 +25,29 @@ namespace Uninarok.Effects
         /// <summary><see cref="EffectEndKind.Cell"/>.</summary>
         public readonly int CellX, CellY;
 
-        public static EffectEnd Entity(uint id) => throw new NotImplementedException();
+        EffectEnd(EffectEndKind kind, uint entityId, Transform transform, Vector3 point, int cellX, int cellY)
+        {
+            Kind = kind;
+            EntityId = entityId;
+            Transform = transform;
+            Point = point;
+            CellX = cellX;
+            CellY = cellY;
+        }
 
-        public static EffectEnd Of(Transform t) => throw new NotImplementedException();
+        public static EffectEnd Entity(uint id) => new EffectEnd(EffectEndKind.Entity, id, null, default, 0, 0);
 
-        public static EffectEnd Cell(MapData map, int x, int y) => throw new NotImplementedException();
+        /// <summary>Um transform nulo ou destruído dá uma ponta vazia.</summary>
+        public static EffectEnd Of(Transform t) =>
+            t != null ? new EffectEnd(EffectEndKind.Transform, 0, t, default, 0, 0) : default;
 
-        public static EffectEnd At(Vector3 point) => throw new NotImplementedException();
+        /// <summary>Um mapa nulo dá uma ponta vazia.</summary>
+        public static EffectEnd Cell(MapData map, int x, int y) =>
+            map != null ? new EffectEnd(EffectEndKind.Cell, 0, null, map.CellCenter(x, y), x, y) : default;
 
-        public bool IsSet => throw new NotImplementedException();
+        public static EffectEnd At(Vector3 point) => new EffectEnd(EffectEndKind.Point, 0, null, point, 0, 0);
+
+        public bool IsSet => Kind != EffectEndKind.None;
     }
 
     /// <summary>Contexto de reprodução de um efeito: âncora, outra ponta, golpes e semente (SPEC-0012 FR-13, plano 4.12).</summary>
@@ -50,8 +63,19 @@ namespace Uninarok.Effects
         public readonly bool HasSeed;
         public readonly uint Seed;
 
-        public EffectContext(in EffectEnd anchor, in EffectEnd other = default, int hits = 1) => throw new NotImplementedException();
+        public EffectContext(in EffectEnd anchor, in EffectEnd other = default, int hits = 1)
+        {
+            Anchor = anchor;
+            Other = other.IsSet ? other : anchor;
+            Hits = hits > 1 ? hits : 1;
+            HasSeed = false;
+            Seed = 0;
+        }
 
-        public EffectContext(in EffectEnd anchor, in EffectEnd other, int hits, uint seed) => throw new NotImplementedException();
+        public EffectContext(in EffectEnd anchor, in EffectEnd other, int hits, uint seed) : this(anchor, other, hits)
+        {
+            HasSeed = true;
+            Seed = seed;
+        }
     }
 }

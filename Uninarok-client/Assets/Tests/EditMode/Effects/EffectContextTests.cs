@@ -108,7 +108,7 @@ namespace Uninarok.Effects.Tests
         static void AssertAt(Vector3 expected, Vector3 actual) =>
             Assert.Less(Vector3.Distance(expected, actual), 1e-4f, $"esperado {expected}, veio {actual}");
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_WithoutOtherEnd_OtherIsTheAnchor()
         {
             var point = new Vector3(1f, 2f, 3f);
@@ -124,7 +124,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(EffectEndKind.Point, inst.OtherEnd.Kind);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_HitsBelowOne_BecomeOne()
         {
             var anchor = EffectEnd.At(Vector3.one);
@@ -139,7 +139,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(5, TickAndGet(Play(new EffectContext(anchor, default, 5))).Hits);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_FixedSeed_IsTheInstanceSeed()
         {
             var anchor = EffectEnd.At(Vector3.one);
@@ -153,7 +153,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(1234u, TickAndGet(Play(new EffectContext(anchor, default, 1, 1234u))).Seed);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_PresentEntity_IsFollowed()
         {
             _entities.Feet[1] = new Vector3(1f, 0f, 0f);
@@ -172,7 +172,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsFalse(inst.OtherLost);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_EntityGone_KeepsLastPositionAndStaysLost()
         {
             var anchorLast = new Vector3(1f, 0f, 0f);
@@ -199,7 +199,7 @@ namespace Uninarok.Effects.Tests
             AssertAt(anchorLast, inst.Object.transform.position);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_DestroyedTransform_KeepsLastPositionAndStaysLost()
         {
             var unit = MakeObject("unit");
@@ -220,7 +220,7 @@ namespace Uninarok.Effects.Tests
             AssertAt(last, inst.Object.transform.position);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_CellAndPointEnds_AreFixed()
         {
             var map = Make<MapData>();
@@ -246,7 +246,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsFalse(inst.OtherLost);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_BirthPositions_AreThoseOfTheBindTick()
         {
             _source.Defer = true;
@@ -272,7 +272,7 @@ namespace Uninarok.Effects.Tests
             AssertAt(new Vector3(8f, 0f, 8f), inst.OtherNow);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_EndWithoutPosition_UsesTheOtherEnd()
         {
             var point = new Vector3(1f, 2f, 3f);
@@ -287,7 +287,7 @@ namespace Uninarok.Effects.Tests
             AssertAt(point, noOther.OtherBirth);
         }
 
-        [Test, Ignore("pending T12.2")]
+        [Test]
         public void FR13_WithoutAnyEnd_DrawsNothingAndEndsWithOneWarning()
         {
             _runtime.Entities = null;                               // pontas de entidade perdidas desde o início

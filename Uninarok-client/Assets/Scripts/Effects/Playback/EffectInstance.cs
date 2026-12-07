@@ -63,14 +63,13 @@ namespace Uninarok.Effects
         public float Length;
         /// <summary>Frames per effect second for <see cref="EffectRuntime.FrameOf"/>: the STR fps, else the authored frame rate.</summary>
         public float FrameRate;
-        /// <summary>D19: slot, generation and entry hashed, drawn once per play.</summary>
+        /// <summary>A semente do contexto quando há uma; senão a do D19 (slot, geração e entrada), tirada uma vez por play.</summary>
         public uint Seed;
 
+        /// <summary>Tipo de local, derivado da ponta âncora (lista dev).</summary>
         public EffectPlace Place;
+        /// <summary>Posição do <see cref="Object"/>: a âncora atual.</summary>
         public Vector3 Position;
-        public Transform Unit;
-        /// <summary>Map cell of a <see cref="EffectPlace.Cell"/> play (dev list only).</summary>
-        public int CellX, CellY;
         /// <summary>Key of a play whose path the catalog did not know (the placeholder plays); null otherwise (dev list only).</summary>
         public string UnknownKey;
         public IEffectPart Part;
@@ -84,6 +83,8 @@ namespace Uninarok.Effects
         public Vector3 AnchorBirth, OtherBirth;
         /// <summary>A ponta falhou uma vez: mantém a última posição conhecida e não volta a seguir.</summary>
         public bool AnchorLost, OtherLost;
+        /// <summary>A ponta já teve posição; sem isso ela usa a da outra, e sem nenhuma a instância termina.</summary>
+        public bool AnchorKnown, OtherKnown;
 
         public GameObject Object;
         /// <summary>The instance's one mesh writer (MeshFilter and MeshRenderer on <see cref="Object"/>), made at the slot's

@@ -220,10 +220,11 @@ namespace Uninarok.RoImport.Tests
         public void EffectsTestAssemblies_HaveTheirJustifiedReferences()
         {
             // Edit mode: the editor assembly, and the importer core (tests build STR fixtures through it).
+            // Uninarok.Map: os testes do contexto de reprodução criam pontas de célula sobre um MapData (SPEC-0012 FR-13).
             var edit = JsonUtility.FromJson<AsmdefPlatforms>(File.ReadAllText(AssetsPath("Tests/EditMode/Effects/Uninarok.Effects.Tests.asmdef")));
             CollectionAssert.AreEqual(new[] { "Editor" }, edit.includePlatforms);
             CollectionAssert.AreEquivalent(
-                new[] { "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Effects.Editor", "Uninarok.RoImport.Core" },
+                new[] { "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Uninarok.Effects", "Uninarok.Effects.Editor", "Uninarok.RoImport.Core", "Uninarok.Map" },
                 edit.references ?? new string[0]);
 
             // Play mode (editor runs only, UNITY_EDITOR constraint): units and networking drive the walking-unit tests,
