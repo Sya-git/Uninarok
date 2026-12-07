@@ -382,7 +382,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T14.5** [core] Implementar a família `projectile` (Fire Ball, plano §4.14), o registro `EffectProcedures` por nome (`projectile`, `fall_per_hit`, `rising_bands`), a montagem da moldura em `AuthoredPart` (Layout no bind, Write por tick); remover os Ignores de projectile. (FR-13, FR-4)
   *Done when:* os casos de projectile de `EffectProcedureTests` passam e `EffectPlayTests` segue passando.
 
-- [ ] **T14.6** [core] Implementar a família `fall_per_hit` (Fire Bolt e Cold Bolt, com anel e faíscas), `HitTick`, `UsesHits` e `EffectRuntime.TryGetHitTime`; remover os Ignores de fall_per_hit. (FR-13, FR-9)
+- [x] **T14.6** [core] Implementar a família `fall_per_hit` (Fire Bolt e Cold Bolt, com anel e faíscas), `HitTick`, `UsesHits` e `EffectRuntime.TryGetHitTime`; remover os Ignores de fall_per_hit. (FR-13, FR-9)
   *Done when:* os casos de fall_per_hit de `EffectProcedureTests` passam.
 
 - [ ] **T14.7** [core] Implementar a família `rising_bands` (curas 312 e 320: faixas com onda e esmaecimento em forma fechada por tick, brilhos billboard que sobem, um lote por textura usada); remover os Ignores de rising_bands. (FR-13)

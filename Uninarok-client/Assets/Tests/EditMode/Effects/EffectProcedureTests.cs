@@ -311,7 +311,7 @@ namespace Uninarok.Effects.Tests
 
         List<Quad> Ring(int tick) => With(Draw(tick), asset.Textures[RingTextureIndex]);
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_OneCrossedArrowPerHit_FR13()
         {
             BindFall(1);
@@ -335,7 +335,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(10, Arrows(Draw(55)).Count);
         }
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_HitTickIsWhenTheArrowReachesTheAnchor_FR13()
         {
             BindFall(5);
@@ -355,7 +355,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_FollowsAnchorNow_FR13()
         {
             BindFall(5);
@@ -375,7 +375,7 @@ namespace Uninarok.Effects.Tests
             for (int i = 0; i < ring.Count; i++) AssertNear(ring[i].Center + delta, movedRing[i].Center, 1e-3f, "anel " + i);
         }
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_OpensAFlatRingOnLanding_FR13()
         {
             BindFall(1);
@@ -405,7 +405,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsEmpty(Ring(land + 32));
         }
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_SparksEveryFewTicks_FR13()
         {
             BindFall(5);
@@ -424,7 +424,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsEmpty(With(Draw(40), spritePage));
         }
 
-        [Test, Ignore("pending T14.6")]
+        [Test]
         public void FallPerHit_SameFrameWritesTheSameWithoutAllocating_FR9()
         {
             BindFall(5);

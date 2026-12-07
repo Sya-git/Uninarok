@@ -470,6 +470,20 @@ namespace Uninarok.Effects
             return inst.Age * rate;
         }
 
+        /// <summary>Segundos de efeito, desde o início, em que o objeto do golpe <paramref name="hit"/> (base 0) chega
+        /// (SPEC-0012 FR-13, plano 4.12). False quando o efeito não tem objeto por golpe, não tem esse golpe, toca o
+        /// placeholder ou o asset ainda carrega.</summary>
+        public bool TryGetHitTime(EffectHandle h, int hit, out float seconds)
+        {
+            seconds = 0f;
+            if (!TryGet(h, out var inst) || !(inst.Part is AuthoredPart) || inst.Asset.Kind != EffectKind.Procedural) return false;
+            if ((uint)hit >= (uint)inst.Hits || !EffectProcedures.TryGet(inst.Asset.Authored.Procedure, out var procedure)) return false;
+            int tick = procedure.HitTick(inst.Asset, hit, inst.Seed);     // a mesma semente do desenho
+            if (tick < 0) return false;
+            seconds = tick * settings.ProcedureTickSeconds;
+            return true;
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Appends one <see cref="EffectDebugInfo"/> per active instance, in slot order (the F11 list; dev only). The caller clears the list.</summary>
         public void FillDebug(List<EffectDebugInfo> into)
