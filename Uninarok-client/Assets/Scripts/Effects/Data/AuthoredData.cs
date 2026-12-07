@@ -25,5 +25,6 @@ namespace Uninarok.Effects
         public AnimationCurve RadiusScale, HeightScale;          // x both radii, x height; null = 1
         // Procedural
         public string Procedure;                                 // name in EffectProcedures; null or unknown -> placeholder, one warning
+        [SerializeReference] public EffectProcedureParams Params; // parâmetros da família, uma subclasse por família (FR-13)
     }
 }

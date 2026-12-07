@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Branch: `feature/0012-effects`, mesclada na main com `--no-ff` quando a spec estiver pronta.
@@ -310,7 +310,7 @@
 
 Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0012; (2) SPEC-0014 e (3) SPEC-0015 vêm depois, como descrito no cabeçalho.
 
-- [ ] **T11.1** [quick] (retrabalho de T1.3) Acrescentar os tipos de dados dos planos §4.13 e §4.15 sem lógica: `EffectRowSpace`, `EffectTrajectory`, `EffectSidePattern`, `EffectRange`, `EffectAxis`, `EffectRowData` com seus campos, `EffectShakeData`, e `EffectProcedureParams` (classe abstrata, sem subclasses); acrescentar a `EffectKind` os valores `Part = 6`, `Ring = 7`, `Spr = 8`, `Shake = 9` no fim, e a `EffectAsset` os campos `Row` e `Shake`, a `AuthoredData` o campo `[SerializeReference] Params`. (FR-12, FR-13, FR-14)
+- [x] **T11.1** [quick] (retrabalho de T1.3) Acrescentar os tipos de dados dos planos §4.13 e §4.15 sem lógica: `EffectRowSpace`, `EffectTrajectory`, `EffectSidePattern`, `EffectRange`, `EffectAxis`, `EffectRowData` com seus campos, `EffectShakeData`, e `EffectProcedureParams` (classe abstrata, sem subclasses); acrescentar a `EffectKind` os valores `Part = 6`, `Ring = 7`, `Spr = 8`, `Shake = 9` no fim, e a `EffectAsset` os campos `Row` e `Shake`, a `AuthoredData` o campo `[SerializeReference] Params`. (FR-12, FR-13, FR-14)
   *Done when:* o projeto compila com 0 erros; os valores de `EffectKind` existentes (`Str` até `Procedural`) não mudam; os tipos novos têm os campos do plano §4.13 e §4.15 e nenhum corpo de método.
 
 - [ ] **T11.2** [quick] (retrabalho de T1.4) Acrescentar a `EffectSettings` os campos do plano §4.6 da revisão: `ProcedureTickSeconds` (0,016), `RoUnitsPerCell` (5), `ShakeSignal` (`NoiseSettings`), `ShakeGain` (0,1), `ShakeChannel` (1), `BeforeEntitiesQueue` (2990), `MaxRowCopies` (999), cada um com tooltip nomeando a fonte (pista do rustnarok, a verificar). (FR-12, FR-13, FR-14)
