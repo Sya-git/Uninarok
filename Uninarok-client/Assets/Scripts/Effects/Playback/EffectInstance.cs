@@ -74,6 +74,8 @@ namespace Uninarok.Effects
         public string UnknownKey;
         public IEffectPart Part;
         internal int BornTick;
+        /// <summary>Ordem do pedido no runtime: um `spr` com `restart` encerra só os pedidos anteriores.</summary>
+        internal long Serial;
 
         // Pontas do SPEC-0012 FR-13 (plano 4.12): o pedido e o estado resolvido uma vez por tick, antes das partes.
         public EffectEnd AnchorEnd, OtherEnd;
@@ -94,7 +96,7 @@ namespace Uninarok.Effects
         public StrPart StrPart;
         /// <summary>This slot's pooled <c>AuthoredPart</c> (Quad, Cylinder, Procedural; kept between plays).</summary>
         public AuthoredPart AuthoredPart;
-        /// <summary>This slot's pooled <c>EffectRowPart</c> (Part, Ring; kept between plays).</summary>
+        /// <summary>This slot's pooled <c>EffectRowPart</c> (Part, Ring, Spr; kept between plays).</summary>
         public EffectRowPart RowPart;
         /// <summary>This slot's pooled <c>SpritePart</c> (and its <c>SpriteActor</c>; kept between plays).</summary>
         public SpritePart SpritePart;

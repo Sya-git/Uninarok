@@ -19,6 +19,14 @@ namespace Uninarok.Effects
         readonly Dictionary<string, SpriteAnimation> found = new Dictionary<string, SpriteAnimation>(StringComparer.Ordinal);
         readonly List<AsyncOperationHandle<SpriteAnimation>> handles = new List<AsyncOperationHandle<SpriteAnimation>>();
         SpriteCatalog catalog;
+        readonly Dictionary<SpriteAnimation, EffectSpriteQuads> quads = new Dictionary<SpriteAnimation, EffectSpriteQuads>();
+
+        /// <summary>A tabela de quads da animação, montada no primeiro pedido e mantida.</summary>
+        public EffectSpriteQuads QuadsOf(SpriteAnimation animation)
+        {
+            if (!quads.TryGetValue(animation, out var found)) quads[animation] = found = new EffectSpriteQuads(animation);
+            return found;
+        }
 
         public SpriteCatalog Catalog
         {
@@ -73,6 +81,7 @@ namespace Uninarok.Effects
         public void Clear()
         {
             found.Clear();
+            quads.Clear();
             for (int i = 0; i < handles.Count; i++)
                 if (handles[i].IsValid()) Addressables.Release(handles[i]);
             handles.Clear();

@@ -192,11 +192,14 @@ Escolhas do `EffectRowSampler` onde as tabelas acima não bastam. São pistas a 
 - O ângulo na tela é anti-horário, com 0 na imagem em pé. `rotateToTarget` aponta o alto da imagem para o fim do trajeto e, nesse caso, o giro da câmera não é somado.
 - Um sorteio único de tamanho (`sizeRand`) vale para largura e altura.
 
-## Regras de desenho (`part`, `ring`)
+## Regras de desenho (`part`, `ring`, `spr`)
 
 Escolhas do `EffectRowPart` fora do sampler. São pistas a confirmar pelo owner.
 
 - `ring` com `rotateWithCamera`: o player gira o cilindro e o seu deslocamento (`posX`, `posY`, `posZ`) em torno do eixo vertical da âncora pelo giro da câmera (o `SampleRing` não recebe a câmera).
 - `ring`: o giro vertical vem primeiro, depois a inclinação em x, y e z, e por último o giro da câmera.
 - `repeat`: o ciclo seguinte nasce `repeatDelay` + `delayLate` depois do fim do anterior; `delayStart` só atrasa o primeiro.
-
+- `spr` com `repeat`: com `duration`, os quadros se repetem até a duração acabar; sem ela, a instância dá a volta como em `part`.
+- `restart` (`spr`): um novo pedido do mesmo asset na mesma âncora encerra os anteriores e recomeça, em vez de se somar a eles.
+- A ação de um sprite (`frame`, `sideAction`) é o número dela no ACT, sem o agrupamento por direção.
+- `circlePattern` com sprite: o quadro fica centrado no ponto do raio (só um quad de textura parte dele).

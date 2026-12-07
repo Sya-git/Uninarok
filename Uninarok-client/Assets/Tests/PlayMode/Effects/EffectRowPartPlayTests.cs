@@ -1,13 +1,18 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Uninarok.Catalog;
+using Uninarok.Sprites;
 using UnityEngine;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Uninarok.Effects.PlayTests
 {
-    // SPEC-0012 FR-12, FR-13, FR-9 (plano 4.13): o EffectRowPart desenha as linhas `part` e `ring`. Assets montados no
+    // SPEC-0012 FR-12, FR-13, FR-9 (plano 4.13): o EffectRowPart desenha as linhas `part`, `ring` e `spr`. Assets montados no
     // código, entidades de teste, e o runtime avançado à mão: nada depende do tempo dos frames.
     public class EffectRowPartPlayTests
     {
@@ -33,6 +38,7 @@ namespace Uninarok.Effects.PlayTests
         EffectRowData row;
         GameObject root;
         EffectRuntime runtime;
+        SpriteCatalog spriteCatalog;
 
         T Track<T>(T o) where T : UnityEngine.Object
         {
@@ -75,6 +81,8 @@ namespace Uninarok.Effects.PlayTests
         public void TearDown()
         {
             runtime.Dispose();
+            spriteCatalog?.Release();
+            spriteCatalog = null;
             UnityEngine.Object.DestroyImmediate(root);
             foreach (var o in created)
                 if (o != null) UnityEngine.Object.DestroyImmediate(o);
@@ -281,6 +289,192 @@ namespace Uninarok.Effects.PlayTests
             Assert.IsFalse(runtime.IsActive(h));
             Assert.AreEqual(0, Drawn(w).Count);
             Assert.IsFalse(instance.activeSelf);
+        }
+
+        // Uma linha `spr` sobre uma animação de teste: duas folhas, quadro 0 com duas camadas e quadro 1 com uma, 100 ms cada.
+        SpriteAnimation UseSpr()
+        {
+            var animation = Track(ScriptableObject.CreateInstance<SpriteAnimation>());
+            var sheets = new[] { Track(new Texture2D(4, 4)), Track(new Texture2D(4, 4)) };
+            animation.Sprites = new[]
+            {
+                Track(Sprite.Create(sheets[0], new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f), 1f)),
+                Track(Sprite.Create(sheets[1], new Rect(2f, 2f, 2f, 2f), new Vector2(0.5f, 0.5f), 1f)),
+            };
+            animation.FileActionCount = 1;
+            animation.ActionMap = new short[] { 0 };
+            animation.Actions = new[] { new SpriteAnimation.ActionData { FirstFrame = 0, FrameCount = 2, FrameMs = 100f } };
+            animation.Frames = new[]
+            {
+                new SpriteAnimation.FrameData { FirstLayer = 0, LayerCount = 2, EventId = -1 },
+                new SpriteAnimation.FrameData { FirstLayer = 2, LayerCount = 1, EventId = -1 },
+            };
+            var white = new Color32(255, 255, 255, 255);
+            animation.Layers = new[]
+            {
+                new SpriteAnimation.LayerData { Slot = 0, OffsetX = 10, OffsetY = 4, ScaleX = 1f, ScaleY = 1f, Tint = white },
+                new SpriteAnimation.LayerData { Slot = 1, Mirror = true, ScaleX = 1f, ScaleY = 1f, Tint = white },
+                new SpriteAnimation.LayerData { Slot = 0, ScaleX = 1f, ScaleY = 1f, Tint = white },
+            };
+            animation.MaxLayers = 2;
+            runtime.SpriteAnimations.Resolver = name => name == "test" ? animation : null;
+
+            asset.Kind = EffectKind.Spr;
+            row.IsSpr = true;
+            row.SpriteName = "test";
+            return animation;
+        }
+
+        [Test]
+        public void Spr_DrawsEachLayerOnItsAtlasPage()
+        {
+            var animation = UseSpr();
+            row.Scale = 0.5f;
+            row.YOffset = -35f;                            // uma célula para cima (o `head` já vem somado aqui)
+            row.Head = true;
+            var h = Play();
+            runtime.Tick(0.05f);
+
+            var w = Writer(h);
+            var drawn = Drawn(w);
+            CollectionAssert.AreEqual(new[] { 0, 2 }, drawn, "one quad on each page");
+            var materials = runtime.InstanceOf(h).Object.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreSame(animation.Sprites[0].texture, materials[0].mainTexture);
+            Assert.AreSame(animation.Sprites[1].texture, materials[1].mainTexture);
+            AssertNear(entities.At[Target] + Vector3.up * EffectUnits.GatCell, Pivot(h, 0));
+            AssertNear(new Vector3(4.5f, -1.5f, 0f), w.Vertices[0].Position, "offset and scale, top left");
+            AssertNear(new Vector3(0.5f, 0.5f, 0f), w.Vertices[drawn[1] * 4].Position, "mirrored, top left");
+            Assert.AreEqual(new Vector2(0f, 0.5f), w.Vertices[0].Uv);
+            Assert.AreEqual(new Vector2(0.5f, 1f), w.Vertices[drawn[1] * 4].Uv);
+
+            runtime.Tick(0.1f);
+            CollectionAssert.AreEqual(new[] { 0 }, Drawn(w), "second frame");
+            runtime.Tick(0.1f);
+            Assert.IsFalse(runtime.IsActive(h), "two frames of 100 ms");
+        }
+
+        [Test]
+        public void Spr_RepeatWithDuration_EndsAtTheDuration_AndWithoutIt_Loops()
+        {
+            UseSpr();
+            row.Repeat = true;
+            row.HasDuration = true;
+            row.Duration = new EffectRange { Min = 500f, Max = 500f };
+            var timed = Play();
+            row.HasDuration = false;
+            var endless = Play();
+
+            runtime.Tick(0.45f);
+            Assert.IsTrue(runtime.IsActive(timed));
+            runtime.Tick(0.1f);
+            Assert.IsFalse(runtime.IsActive(timed));
+            Assert.IsTrue(runtime.IsActive(endless));
+            Assert.AreEqual(1, Drawn(Writer(endless)).Count, "0.55 s into a 0.2 s cycle: second frame");
+        }
+
+        [Test]
+        public void PartWithSprite_SizeIsAFactorOfTheNaturalSize()
+        {
+            UseSpr();
+            asset.Kind = EffectKind.Part;
+            row.IsSpr = false;
+            row.FirstFrame = 1;                            // parado no quadro 1 sem playSprite
+            row.SizeX = Fixed(200f);
+            row.SizeY = Fixed(50f);
+            var h = Play();
+            runtime.Tick(0.5f);
+
+            var w = Writer(h);
+            Assert.AreEqual(1, Drawn(w).Count);
+            AssertNear(new Vector3(-2f, 0.5f, 0f), w.Vertices[0].Position);
+            Assert.AreEqual(1f, runtime.InstanceOf(h).Length, 1e-5f, "the life is the part's");
+        }
+
+        [Test]
+        public void Spr_WithoutItsSprite_PlaysThePlaceholderWithOneWarning()
+        {
+            UseSpr();
+            row.SpriteName = "missing";
+            var warnings = new List<string>();
+            runtime.Warned += (key, message) => warnings.Add(message);
+            var h = Play();
+            Play();
+
+            Assert.IsInstanceOf<PlaceholderPart>(runtime.InstanceOf(h).Part);
+            Assert.AreEqual(1, warnings.Count);
+            StringAssert.Contains("missing", warnings[0]);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Spr_Restart_ReplacesTheEarlierPlayOnTheSameAnchor(bool restart)
+        {
+            UseSpr();
+            row.Restart = restart;
+            var first = Play();
+            var elsewhere = runtime.Play(new EffectRef(0), new EffectContext(EffectEnd.Entity(Caster)));
+            var second = Play();
+
+            Assert.AreEqual(!restart, runtime.IsActive(first));
+            Assert.IsTrue(runtime.IsActive(elsewhere), "another anchor");
+            Assert.IsTrue(runtime.IsActive(second));
+        }
+
+        [UnityTest]
+        [Category("NeedsData")]
+        public IEnumerator Spr_ImportedSprite_DrawsTheQuadsOfItsFrame()
+        {
+            const string Name = "05vallentine";            // quadros de 4 e 5 camadas, 100 ms cada
+            if (UnityEditor.AssetDatabase.LoadMainAssetAtPath(SpriteCatalogKeys.Index(SpriteCatalogCategory.Effects)) == null)
+                Assert.Ignore("NeedsData: the effect sprite catalog is not imported (SPEC-0008)");
+            var load = SpriteCatalog.LoadAsync(SpriteCatalogCategory.Effects);
+            yield return load;
+            if (load.Status != AsyncOperationStatus.Succeeded)
+                Assert.Ignore("NeedsData: the effect sprite catalog did not load through Addressables");
+            spriteCatalog = load.Result;
+            if (!spriteCatalog.TryGetEffect(Name, out var reference) || !reference.HasAnimation)
+                Assert.Ignore("NeedsData: '" + Name + "' is not in the effect sprite catalog");
+            runtime.SpriteCatalog = spriteCatalog;
+
+            asset.Kind = EffectKind.Spr;
+            row.IsSpr = true;
+            row.SpriteName = Name;
+            var h = Play();
+            Assert.IsTrue(runtime.SpriteAnimations.TryGet(Name, out var animation, out var problem), problem);
+            var action = animation.Actions[animation.ActionMap[0]];
+
+            float age = 0f;
+            var counts = new HashSet<int>();
+            for (int frame = 0; frame < action.FrameCount; frame++)
+            {
+                float at = (frame + 0.5f) * action.FrameMs / 1000f;
+                runtime.Tick(at - age);
+                age = at;
+
+                var data = animation.Frames[action.FirstFrame + frame];
+                int expected = 0;
+                for (int i = 0; i < data.LayerCount; i++)
+                {
+                    int slot = animation.Layers[data.FirstLayer + i].Slot;
+                    if (slot >= 0 && animation.Sprites[slot] != null) expected++;
+                }
+                Assert.AreEqual(expected, Drawn(Writer(h)).Count, "frame " + frame);
+                counts.Add(expected);
+            }
+            Assert.Greater(counts.Count, 1, "the sprite changes its layer count");
+        }
+
+        [Test]
+        public void Spr_Tick_DoesNotAllocate()
+        {
+            UseSpr();
+            row.Duplicate = 4;
+            row.TimeBetweenDupli = 50f;
+            row.Repeat = true;
+            Play();
+            runtime.Tick(0.1f);
+
+            Assert.That(() => runtime.Tick(0.1f), Is.Not.AllocatingGCMemory());
         }
 
         [Test]

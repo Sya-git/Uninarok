@@ -62,6 +62,7 @@ namespace Uninarok.Effects
         Shape[] pendingShape = new Shape[4], shape = new Shape[4];
         int[] pendingCount = new int[4], count = new int[4];       // quads, or sides for a cylinder
         Material[] pendingMaterials = new Material[4];             // null: o lote não traz material no layout
+        EffectSpriteQuads[] pendingSprites = new EffectSpriteQuads[4], sprites = new EffectSpriteQuads[4];   // só lotes de sprite
         int pendingSubMeshes, pendingVertices, pendingIndices;
         bool pendingFailed, building;
 
@@ -112,11 +113,25 @@ namespace Uninarok.Effects
         }
 
         /// <summary>Um lote (FR-12, FR-13): como <see cref="AddQuads(int)"/>, com o material aplicado em <see cref="EndLayout"/>.</summary>
-        internal int AddQuads(int quads, Material material)
+        internal int AddQuads(int quads, Material material, EffectSpriteQuads sprite = null)
         {
             int s = AddQuads(quads);
-            if (s >= 0) pendingMaterials[s] = material;
+            if (s >= 0)
+            {
+                pendingMaterials[s] = material;
+                pendingSprites[s] = sprite;
+            }
             return s;
+        }
+
+        /// <summary>Faz o layout em construção falhar (um lote de sprite sem sprite); devolve -1.</summary>
+        internal int FailLayout() => Fail();
+
+        /// <summary>A tabela de quads de um lote de sprite; null nos outros lotes.</summary>
+        internal EffectSpriteQuads SpriteOf(int submesh)
+        {
+            CheckSubMesh(submesh);
+            return sprites[submesh];
         }
 
         /// <summary>Adds a cylinder strip of <paramref name="sides"/> sides ((sides + 1) × 2 vertices). -1 if sides &lt; 3 or over <see cref="MaxVertices"/>.</summary>
@@ -143,8 +158,10 @@ namespace Uninarok.Effects
                 Array.Resize(ref pendingShape, pendingSubMeshes * 2);
                 Array.Resize(ref pendingCount, pendingSubMeshes * 2);
                 Array.Resize(ref pendingMaterials, pendingSubMeshes * 2);
+                Array.Resize(ref pendingSprites, pendingSubMeshes * 2);
             }
             pendingMaterials[pendingSubMeshes] = null;
+            pendingSprites[pendingSubMeshes] = null;
             pendingShape[pendingSubMeshes] = s;
             pendingCount[pendingSubMeshes] = n;
             pendingVertices += v;
@@ -173,6 +190,8 @@ namespace Uninarok.Effects
                 same = pendingShape[s] == shape[s] && pendingCount[s] == count[s];
 
             if (!same) Commit();
+            if (sprites.Length < subMeshes) sprites = new EffectSpriteQuads[pendingSprites.Length];
+            Array.Copy(pendingSprites, sprites, subMeshes);
             for (int s = 0; s < subMeshes; s++)
                 if (pendingMaterials[s] != null) SetMaterial(s, pendingMaterials[s]);
             for (int v = 0; v < usedVertices; v++) vertices[v] = default;    // zero-area: nothing stale from the last play

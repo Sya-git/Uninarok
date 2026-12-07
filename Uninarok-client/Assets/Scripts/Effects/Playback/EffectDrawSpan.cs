@@ -13,12 +13,15 @@ namespace Uninarok.Effects
         readonly EffectMeshWriter writer;
         readonly EffectMaterials materials;
         readonly EffectAsset asset;
+        readonly EffectSpriteAnimations sprites;
 
-        internal EffectLayoutBuilder(EffectMeshWriter writer, EffectMaterials materials, EffectAsset asset)
+        internal EffectLayoutBuilder(EffectMeshWriter writer, EffectMaterials materials, EffectAsset asset,
+            EffectSpriteAnimations sprites = null)
         {
             this.writer = writer;
             this.materials = materials;
             this.asset = asset;
+            this.sprites = sprites;
             UnknownBlend = false;
         }
 
@@ -44,8 +47,32 @@ namespace Uninarok.Effects
         }
 
         /// <param name="frames">Quadros de sprite simultâneos; resolve o sprite e reserva camadas × páginas.</param>
+        /// <returns>O índice do lote (uma submalha por página de atlas, a partir dele); -1 se o sprite não é encontrado ou
+        /// passa do limite de vértices.</returns>
         public int SpriteBatch(string spriteName, byte src, byte dst, int frames)
-            => throw new NotImplementedException();
+            => SpriteBatch(spriteName, src, dst, frames, false, 0, false);
+
+        /// <summary>Como a pública, com o ZTest e a fila das linhas por dados (FR-12).</summary>
+        internal int SpriteBatch(string spriteName, byte src, byte dst, int frames, bool overlay, int zIndex,
+            bool renderBeforeEntities)
+        {
+            if (sprites == null || !sprites.TryGet(spriteName, out var animation, out _)) return writer.FailLayout();
+            var quads = sprites.QuadsOf(animation);
+            if (quads.Pages.Length == 0) return writer.FailLayout();
+
+            int capacity = (int)Math.Min((long)frames * quads.MaxLayers, int.MaxValue);
+            int first = -1;
+            for (int page = 0; page < quads.Pages.Length; page++)
+            {
+                var material = materials.Get(quads.Pages[page], src, dst, EffectFacing.Camera, false, 0f, out bool known,
+                    overlay, zIndex, renderBeforeEntities);
+                if (!known) UnknownBlend = true;
+                int batch = writer.AddQuads(capacity, material, quads);
+                if (batch < 0) return -1;
+                if (page == 0) first = batch;
+            }
+            return first;
+        }
     }
 
     /// <summary>
@@ -92,8 +119,18 @@ namespace Uninarok.Effects
                 quad.Uv0, quad.Uv1, quad.Uv2, quad.Uv3, quad.Color);
         }
 
+        /// <summary>As camadas de um quadro de sprite como billboards em torno de <paramref name="pivot"/>; para lotes de
+        /// <see cref="EffectLayoutBuilder.SpriteBatch(string, byte, byte, int)"/>.</summary>
+        /// <param name="action">Número da ação no ACT.</param>
+        /// <param name="scale">Fator do tamanho natural.</param>
+        /// <param name="angleDegrees">Giro em torno do pivô, anti-horário na tela.</param>
         public void Sprite(int batch, int action, int frame, in Vector3 pivot, float scale, float angleDegrees, in Color tint)
-            => throw new NotImplementedException();
+            => Sprite(batch, action, frame, pivot, new Vector2(scale, scale), angleDegrees, tint);
+
+        /// <summary>Como a pública, com largura e altura independentes (FR-12).</summary>
+        internal void Sprite(int batch, int action, int frame, in Vector3 pivot, Vector2 scale, float angleDegrees, in Color tint)
+            => writer.SpriteOf(batch)?.Write(writer, batch, action, frame, worldToObject.MultiplyPoint3x4(pivot), scale,
+                angleDegrees, tint);
 
         /// <summary>Fecha o frame: oculta os quads que o procedural não escreveu.</summary>
         internal void End() => writer.HideUnwritten();

@@ -3,14 +3,16 @@ using UnityEngine;
 namespace Uninarok.Effects
 {
     /// <summary>
-    /// Desenha uma linha por dados `part` ou `ring` (SPEC-0012 FR-12, FR-13, FR-9; plano 4.13). No bind: cópias, cópias
+    /// Desenha uma linha por dados `part`, `ring` ou `spr` (SPEC-0012 FR-12, FR-13, FR-9; plano 4.13). No bind: cópias, cópias
     /// vivas ao mesmo tempo, lotes e o estado delas. Por tick: nascem as cópias (as pontas são capturadas no nascimento de
     /// cada uma), as vivas são amostradas pelo <see cref="EffectRowSampler"/> e escritas por um <see cref="EffectDrawSpan"/>,
     /// e o resto fica oculto, sem alocação.
     /// <para>Repetição: com <c>Repeat</c> a instância vira um loop de período <see cref="EffectRowSampler.CyclePeriod"/>; a
     /// cópia do ciclo k nasce em <c>CopyBirth + k × período</c>, então ciclos vizinhos podem estar vivos juntos
     /// (<c>repeatDelay</c> negativo, ou <c>delayStart</c> maior que a espera).</para>
-    /// <para>Linhas com sprite ainda não são desenhadas aqui (tocam o placeholder).</para>
+    /// <para>Sprites (`spr`, ou `part` com `spriteName`) são quads da mesma malha (<see cref="EffectSpriteQuads"/>, D44):
+    /// um lote por página de atlas. Num `spr` a vida e o quadro vêm do sampler a partir da ação sorteada, e `repeat` com
+    /// `duration` só repete os quadros até a duração acabar.</para>
     /// </summary>
     internal sealed class EffectRowPart : IEffectPart
     {
@@ -23,7 +25,8 @@ namespace Uninarok.Effects
 
         readonly EffectRuntime runtime;
         Copy[] copies = System.Array.Empty<Copy>();
-        int[] batches = System.Array.Empty<int>();     // um por textura da faixa
+        int[] batches = System.Array.Empty<int>();     // um por textura da faixa; com sprite, só o primeiro
+        EffectSpriteQuads sprite;               // null: a linha desenha texturas
         int count;                              // cópias de um ciclo
         int alivePerCycle;                      // cópias de um ciclo vivas ao mesmo tempo
         int cycles;                             // ciclos que podem estar vivos ao mesmo tempo
@@ -44,40 +47,64 @@ namespace Uninarok.Effects
             var asset = instance.Asset;
             var d = asset != null ? asset.Row : null;
             if (d == null) return Fail("has no row data");
-            if (!string.IsNullOrEmpty(d.SpriteName)) return Fail("draws a sprite, which a data row cannot do yet");
             ring = asset.Kind == EffectKind.Ring;
+            sprite = null;
+            if (asset.Kind == EffectKind.Spr || !string.IsNullOrEmpty(d.SpriteName))
+            {
+                if (ring) return Fail("is a ring that names a sprite");
+                if (!runtime.SpriteAnimations.TryGet(d.SpriteName, out var animation, out var problem)) return Fail(problem);
+                sprite = runtime.SpriteAnimations.QuadsOf(animation);
+                if (sprite.Pages.Length == 0) return Fail("sprite '" + d.SpriteName + "' has no image");
+                if (!sprite.TryGetAction(d.Action, out _)) return Fail("sprite '" + d.SpriteName + "' has no action " + d.Action);
+                if (d.SideAction >= 0 && !sprite.TryGetAction(d.SideAction, out _))
+                    return Fail("sprite '" + d.SpriteName + "' has no action " + d.SideAction);
+            }
             if (ring && (d.ShownSides < 1 || d.TotalSides < 1)) return Fail("has an invalid ring side count");
 
             var settings = runtime.Settings;
             uint seed = instance.Seed;
             count = EffectRowSampler.CopyCount(d, instance.Hits, settings);
 
-            float maxLife = 0f;
-            for (int i = 0; i < count; i++) maxLife = Mathf.Max(maxLife, EffectRowSampler.CopyLife(d, i, seed));
+            // Maior vida e maior (nascimento + vida): num `spr` as duas vêm do sprite (D51).
+            float maxLife = 0f, length = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float life = Life(d, settings, i, seed);
+                maxLife = Mathf.Max(maxLife, life);
+                length = Mathf.Max(length, EffectRowSampler.CopyBirth(d, i) + life);
+            }
+            if (!(length > 0f)) return Fail("has no length");
             float interval = d.TimeBetweenDupli * 0.001f;
             alivePerCycle = interval > 0f ? (int)Mathf.Min(count, Mathf.Ceil(maxLife / interval) + 1f) : count;
 
-            if (d.Repeat) instance.Loop = true;
-            float length = EffectRowSampler.Length(d, instance.Hits, seed, settings);
-            period = EffectRowSampler.CyclePeriod(d, settings, instance.Hits, seed);
+            // Num `spr`, `duration` encerra o que repete.
+            if (d.Repeat && !(d.IsSpr && d.HasDuration)) instance.Loop = true;
+            period = d.IsSpr
+                ? Mathf.Max(length + (d.RepeatDelay + d.DelayLate - d.SprDelay) * 0.001f, settings.ProcedureTickSeconds)
+                : EffectRowSampler.CyclePeriod(d, settings, instance.Hits, seed);
             cycles = instance.Loop
                 ? Mathf.FloorToInt(Mathf.Max(0f, length - EffectRowSampler.CopyBirth(d, 0)) / period) + 1
                 : 1;
 
             long alive = (long)alivePerCycle * cycles;
             long quads = alive * (ring ? d.ShownSides : 1);
-            textures = ring ? 1 : Mathf.Max(1, d.TextureCount);
-            // Cada textura da faixa pode receber todas as cópias vivas no mesmo quadro.
-            if (quads * textures > EffectMeshWriter.MaxVertices / EffectMeshWriter.QuadVertices)
+            textures = ring || sprite != null ? 1 : Mathf.Max(1, d.TextureCount);
+            // Cada textura da faixa (ou página do sprite) pode receber todas as cópias vivas no mesmo quadro.
+            long total = sprite != null ? alive * sprite.MaxLayers * sprite.Pages.Length : quads * textures;
+            if (total > EffectMeshWriter.MaxVertices / EffectMeshWriter.QuadVertices)
                 return Fail("needs more vertices than one mesh holds");
 
             if (batches.Length < textures) batches = new int[textures];
             var writer = instance.GetWriter();
             writer.BeginLayout();
-            var layout = new EffectLayoutBuilder(writer, runtime.Materials, asset);
+            var layout = new EffectLayoutBuilder(writer, runtime.Materials, asset, runtime.SpriteAnimations);
             var facing = ring ? EffectFacing.Ground : EffectFacing.Camera;
-            for (int t = 0; t < textures; t++)
-                batches[t] = layout.Batch(d.FirstTexture + t, d.SrcBlend, d.DstBlend, facing, (int)quads,
+            if (sprite != null)
+                batches[0] = layout.SpriteBatch(d.SpriteName, d.SrcBlend, d.DstBlend, (int)alive,
+                    d.Overlay, d.ZIndex, d.RenderBeforeEntities);
+            else
+                for (int t = 0; t < textures; t++)
+                    batches[t] = layout.Batch(d.FirstTexture + t, d.SrcBlend, d.DstBlend, facing, (int)quads,
                     d.Overlay, d.ZIndex, d.RenderBeforeEntities, ring && d.RepeatTextureX > 1f);
             if (!writer.EndLayout(new Bounds(Vector3.zero, Vector3.zero)))
             {
@@ -96,6 +123,13 @@ namespace Uninarok.Effects
 
             bound = true;
             return instance.Loop ? period : length;
+        }
+
+        float Life(EffectRowData d, EffectSettings settings, int copy, uint seed)
+        {
+            if (!d.IsSpr || sprite == null) return EffectRowSampler.CopyLife(d, copy, seed);
+            sprite.TryGetAction(EffectRowSampler.SpriteAction(d, copy, seed), out var action);
+            return EffectRowSampler.SpriteLife(d, settings, copy, seed, action.FrameCount, action.FrameMs);
         }
 
         float Fail(string why)
@@ -127,14 +161,29 @@ namespace Uninarok.Effects
                 for (int i = 0; i < count; i++)
                 {
                     float copyAge = age - EffectRowSampler.CopyBirth(d, i);
-                    if (copyAge < 0f || copyAge > EffectRowSampler.CopyLife(d, i, seed)) continue;
+                    if (copyAge < 0f || copyAge > Life(d, settings, i, seed)) continue;
 
                     ref var copy = ref copies[cycle % cycles * alivePerCycle + i % alivePerCycle];
                     long id = (long)cycle * count + i;
                     if (copy.Id != id) copy = new Copy { Id = id, Anchor = instance.AnchorNow, Other = instance.OtherNow };
                     Vector3 anchor = follows ? instance.AnchorNow : copy.Anchor;
 
-                    if (ring)
+                    if (sprite != null)
+                    {
+                        int action = EffectRowSampler.SpriteAction(d, i, seed);
+                        sprite.TryGetAction(action, out var data);
+                        int frame;
+                        if (!d.IsSpr)
+                            frame = EffectRowSampler.PartSpriteFrame(d, copyAge, data.FrameCount, data.FrameMs);
+                        else if (!EffectRowSampler.SampleSpriteFrame(d, settings, i, copyAge, seed, data.FrameCount, data.FrameMs, out frame))
+                            continue;
+                        EffectRowSampler.Sample(d, settings, i, copyAge, seed, anchor, copy.Other, view, out var q);
+                        if (!q.Visible) continue;
+                        draw.Sprite(batches[0], action, frame, q.Pivot, q.Size, q.AngleDegrees, q.Color);
+                        Encapsulate(ref min, ref max, ref any, q.Pivot,
+                            sprite.Reach * Mathf.Max(Mathf.Abs(q.Size.x), Mathf.Abs(q.Size.y)));
+                    }
+                    else if (ring)
                     {
                         EffectRowSampler.SampleRing(d, settings, i, copyAge, seed, anchor, out var r);
                         if (!r.Visible) continue;
@@ -163,6 +212,7 @@ namespace Uninarok.Effects
         public void Release(EffectInstance instance)
         {
             bound = false;
+            sprite = null;
         }
 
         /// <summary>

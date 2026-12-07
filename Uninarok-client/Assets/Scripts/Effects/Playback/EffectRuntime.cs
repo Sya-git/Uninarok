@@ -24,6 +24,7 @@ namespace Uninarok.Effects
         int freeCount;
         int activeCount;
         int tickNumber;
+        long playSerial;
         float timeScale = 1f;
         bool disposed;
         readonly EffectMaterials materials;
@@ -187,6 +188,7 @@ namespace Uninarok.Effects
             inst.Part = null;
             inst.UnknownKey = null;
             inst.BornTick = tickNumber;
+            inst.Serial = ++playSerial;
             inst.Seed = context.HasSeed ? context.Seed : Seed(inst.Slot, inst.Generation, effect.Index);
             inst.State = EffectInstanceState.Waiting;
 
@@ -339,7 +341,24 @@ namespace Uninarok.Effects
                 : settings.AuthoredFrameRate;
             inst.State = EffectInstanceState.Playing;
             Normalize(inst);
+            if (asset.Kind == EffectKind.Spr && asset.Row.Restart) StopEarlierPlays(inst);
         }
+
+        /// <summary>`restart` de uma linha `spr` (SPEC-0012 FR-12): um novo pedido do mesmo asset na mesma âncora recomeça a
+        /// parte, encerrando as anteriores em vez de se somar a elas.</summary>
+        void StopEarlierPlays(EffectInstance newest)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var other = slots[i];
+                if (other.State != EffectInstanceState.Free && other.Serial < newest.Serial && other.UnknownKey == null
+                    && other.Entry.Index == newest.Entry.Index && SameEnd(other.AnchorEnd, newest.AnchorEnd))
+                    Release(other);
+            }
+        }
+
+        static bool SameEnd(in EffectEnd a, in EffectEnd b) =>
+            a.Kind == b.Kind && a.EntityId == b.EntityId && ReferenceEquals(a.Transform, b.Transform) && a.Point == b.Point;
 
         /// <summary>Switches the instance to the placeholder part: <c>PlaceholderSeconds</c> long, the authored frame rate for
         /// <see cref="FrameOf"/>; the asset (when there is one) stays on the instance.</summary>
@@ -369,6 +388,7 @@ namespace Uninarok.Effects
                     return inst.AuthoredPart ?? (inst.AuthoredPart = new AuthoredPart(this));
                 case EffectKind.Part:
                 case EffectKind.Ring:
+                case EffectKind.Spr:
                     return inst.RowPart ?? (inst.RowPart = new EffectRowPart(this));
                 case EffectKind.Sprite:
                     return inst.SpritePart ?? (inst.SpritePart = new SpritePart(this));
