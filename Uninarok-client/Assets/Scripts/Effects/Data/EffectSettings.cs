@@ -17,8 +17,7 @@ namespace Uninarok.Effects
         // Revisão 2026-12-07 (FR-12, FR-13, FR-14); todos são pistas, a verificar
         [Tooltip("Pista do rustnarok (TICK 16 ms): tick dos procedurais e das linhas spr em ticks. A verificar.")] public float ProcedureTickSeconds = 0.016f;
         [Tooltip("Pista do rustnarok (CELL): unidades de mundo do rustnarok por célula, para converter as constantes dos procedurais. A verificar.")] public float RoUnitsPerCell = 5f;
-        [Tooltip("Sinal de ruído do Cinemachine (asset nosso, a partir do preset \"6D Shake\"), só posição. Vazio até T15.2 criar e ligar o sinal.")] public NoiseSettings ShakeSignal;
-        [Tooltip("Pista do rustnarok (~1,0 RO × 0,1 unidade Unity): ganho do tremor de câmera. A verificar.")] public float ShakeGain = 0.1f;
+        [Tooltip("Sinal de ruído do Cinemachine (asset nosso, a partir do preset \"6D Shake\"), só posição. A força é a amplitude dele (D55): pico de cerca de 0,1 unidade (pista do rustnarok, ~1,0 unidade RO). A verificar.")] public NoiseSettings ShakeSignal;
         [Tooltip("Pista do rustnarok: canal do tremor de câmera (1). A verificar.")] public int ShakeChannel = 1;
         [Tooltip("Pista do rustnarok: fila de renderBeforeEntities dos efeitos (2990). A verificar.")] public int BeforeEntitiesQueue = 2990;
         [Tooltip("Pista do rustnarok: teto de cópias de uma linha (999); duplicate=-1 usa os golpes do contexto (D46). A verificar.")] public int MaxRowCopies = 999;

@@ -394,6 +394,8 @@ namespace Uninarok.Effects
                     return inst.SpritePart ?? (inst.SpritePart = new SpritePart(this));
                 case EffectKind.Model:
                     return inst.ModelPart ?? (inst.ModelPart = new ModelPart());
+                case EffectKind.Shake:
+                    return inst.ShakePart ?? (inst.ShakePart = new ShakePart(this));
             }
             return null;
         }

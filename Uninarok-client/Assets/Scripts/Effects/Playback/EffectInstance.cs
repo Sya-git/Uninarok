@@ -4,7 +4,7 @@ namespace Uninarok.Effects
 {
     /// <summary>
     /// What draws one instance (SPEC-0012 plan 4.5 "Parts"): <c>StrPart</c>, <c>AuthoredPart</c>, <c>SpritePart</c>,
-    /// <c>ModelPart</c>, <c>PlaceholderPart</c> . The runtime owns the clock; a part only reads it. Main thread only.
+    /// <c>ModelPart</c>, <c>PlaceholderPart</c>, <c>ShakePart</c> (draws nothing). The runtime owns the clock; a part only reads it. Main thread only.
     /// </summary>
     internal interface IEffectPart
     {
@@ -102,6 +102,8 @@ namespace Uninarok.Effects
         public SpritePart SpritePart;
         /// <summary>This slot's pooled <c>ModelPart</c> (and its prefab instance; kept between plays).</summary>
         public ModelPart ModelPart;
+        /// <summary>A <c>ShakePart</c> deste slot (mantida entre reproduções).</summary>
+        public ShakePart ShakePart;
         /// <summary>This slot's pooled <c>PlaceholderPart</c> (kept between plays).</summary>
         public PlaceholderPart PlaceholderPart;
 

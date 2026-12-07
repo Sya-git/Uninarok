@@ -88,7 +88,6 @@ namespace Uninarok.Effects.PlayTests
 
         [TestCase(1f)]
         [TestCase(2f)]
-        [Ignore("pending T15.2")]
         public void Event_IsCreatedOnceAfterTheDelayWithTheDurationOfTheData(float speed)
         {
             var h = Play();
@@ -110,7 +109,6 @@ namespace Uninarok.Effects.PlayTests
         }
 
         [Test]
-        [Ignore("pending T15.2")]
         public void Stop_BeforeTheDelayCreatesNoEvent()
         {
             var h = Play();
@@ -123,7 +121,6 @@ namespace Uninarok.Effects.PlayTests
 
         [TestCase(false)]
         [TestCase(true)]
-        [Ignore("pending T15.2")]
         public void Stop_DuringTheShakeCancelsTheEvent(bool stopAll)
         {
             var h = Play();
@@ -140,7 +137,6 @@ namespace Uninarok.Effects.PlayTests
         }
 
         [Test]
-        [Ignore("pending T15.2")]
         public void Shake_DoesNotAllocateAfterWarmUp()
         {
             float now = Start;

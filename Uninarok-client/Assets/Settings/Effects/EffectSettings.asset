@@ -23,8 +23,7 @@ MonoBehaviour:
   AuthoredFrameRate: 60
   ProcedureTickSeconds: 0.016
   RoUnitsPerCell: 5
-  ShakeSignal: {fileID: 0}
-  ShakeGain: 0.1
+  ShakeSignal: {fileID: 11400000, guid: 8913752697b1d074eb9a59e23670dd68, type: 2}
   ShakeChannel: 1
   BeforeEntitiesQueue: 2990
   MaxRowCopies: 999
