@@ -3,78 +3,55 @@ using UnityEngine;
 namespace Uninarok.Effects
 {
     /// <summary>
-    /// A registered procedural effect (SPEC-0012 FR-4, plan 4.2, D20): writes up to <see cref="MaxQuads"/> quads through
-    /// <see cref="EffectQuadSpan"/> from the entry's data, the cycle position t in [0, 1], the instance seed and the cycle index.
-    /// Keep no state: the same arguments give the same picture (a seek or a test sees what the player saw).
+    /// Uma família de efeito procedural (SPEC-0012 FR-4, FR-13; plano 4.14): uma por comportamento, nunca por skill,
+    /// parametrizada pelo asset. Instâncias sem estado: a mesma moldura dá a mesma imagem. Thread principal.
     /// </summary>
     public interface IEffectProcedure
     {
-        int MaxQuads { get; }
-        void Write(AuthoredData d, float t, uint seed, int cycle, ref EffectQuadSpan quads);
+        /// <summary>Aquecimento (bind): declara lotes e capacidades a partir dos parâmetros e dos golpes; false + problema → placeholder.</summary>
+        bool Layout(EffectAsset asset, int hits, ref EffectLayoutBuilder layout, out float lengthSeconds, out string problem);
+
+        /// <summary>Por tick: puro na moldura; sem alocação, sem estado.</summary>
+        void Write(in EffectProcedureFrame frame, ref EffectDrawSpan draw);
+
+        /// <summary>Segundos de efeito em que o objeto do golpe <paramref name="hit"/> chega; &lt; 0 se a família não tem objeto por golpe.</summary>
+        float HitTime(EffectAsset asset, int hit);
+
+        /// <summary>Um objeto por golpe (lido pelo índice, D47).</summary>
+        bool UsesHits { get; }
+    }
+
+    /// <summary>A moldura de um tick: tudo o que um procedural pode ler (plano 4.14).</summary>
+    public readonly struct EffectProcedureFrame
+    {
+        public readonly EffectAsset Asset;
+        public readonly EffectProcedureParams Params;
+        public readonly float Age, Length;
+        /// <summary><c>Tick</c> = ⌊Age / ProcedureTickSeconds⌋.</summary>
+        public readonly int Cycle, Hits, Tick;
+        public readonly uint Seed;
+        public readonly Vector3 AnchorNow, AnchorBirth, OtherNow, OtherBirth;
+        public readonly bool AnchorLost, OtherLost;
+        public readonly EffectView View;
+        public readonly EffectSettings Settings;
     }
 
     /// <summary>
-    /// The procedure registry (plan D20). Empty in SPEC-0012: the must-list needs no procedure, so every procedural entry plays
-    /// the placeholder with one warning. A procedure is added by a case in <see cref="Find"/> (a method, not a static field,
-    /// so no static state needs cleanup across domain reloads).
+    /// O registro de procedurais por nome (plano 4.14). Ainda vazio: toda entrada procedural toca o placeholder com um aviso.
+    /// Uma família entra por um caso em <see cref="Find"/> (um método, não um campo estático, para não haver estado estático
+    /// a limpar entre recargas de domínio).
     /// </summary>
     public static class EffectProcedures
     {
-        public static bool TryGet(string name, out IEffectProcedure procedure)
+        public static bool TryGet(string name, out IEffectProcedure p)
         {
-            procedure = string.IsNullOrEmpty(name) ? null : Find(name);
-            return procedure != null;
+            p = string.IsNullOrEmpty(name) ? null : Find(name);
+            return p != null;
         }
 
         static IEffectProcedure Find(string name)
         {
-            return null;       // none built in (D20)
-        }
-    }
-
-    /// <summary>
-    /// A procedure's view of its submesh: a fixed number of quads (<see cref="Capacity"/> = the procedure's MaxQuads) written in
-    /// order. The submesh has one material, taken from the first <see cref="Quad"/> call of the frame; later calls with
-    /// another texture, blend or facing draw with that first material (plan 4.5: one material per authored entry). Quads
-    /// the procedure does not write are hidden by the part after <c>Write</c>. Main thread only.
-    /// </summary>
-    public ref struct EffectQuadSpan
-    {
-        readonly EffectMeshWriter writer;
-        readonly int submesh;
-        readonly EffectRuntime runtime;
-        readonly EffectAsset asset;
-        int written;
-        bool materialSet;
-
-        internal EffectQuadSpan(EffectMeshWriter writer, int submesh, int capacity, EffectRuntime runtime, EffectAsset asset)
-        {
-            this.writer = writer; this.submesh = submesh; Capacity = capacity; this.runtime = runtime; this.asset = asset;
-            written = 0; materialSet = false;
-        }
-
-        public int Capacity { get; }
-        public int Written => written;
-
-        /// <summary>Writes the next quad (offset in units, size in cells, as <see cref="AuthoredSampler.SampleQuad"/>); ignored when full.</summary>
-        public void Quad(in AuthoredQuadSample q, EffectFacing facing, int texture, byte src, byte dst)
-        {
-            if (written >= Capacity) return;
-            if (!materialSet)
-            {
-                materialSet = true;
-                var textures = asset != null ? asset.Textures : null;
-                Texture2D tex = textures != null && (uint)texture < (uint)textures.Length ? textures[texture] : null;
-                var material = runtime.Materials.Get(tex, src, dst, facing, false, out bool known);
-                if (!known) runtime.WarnBlendOnce(asset);
-                writer.SetMaterial(submesh, material);
-            }
-            AuthoredPart.WriteQuad(writer, submesh, written++, q, facing);
-        }
-
-        internal void HideRest()
-        {
-            for (int i = written; i < Capacity; i++) writer.HideQuad(submesh, i);
+            return null;       // nenhuma família registrada ainda
         }
     }
 }

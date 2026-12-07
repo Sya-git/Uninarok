@@ -21,8 +21,6 @@ namespace Uninarok.Effects
         readonly EffectRuntime runtime;
         EffectKind kind;
         int submesh;
-        IEffectProcedure procedure;
-        int procedureQuads;
         bool bound;
 
         public AuthoredPart(EffectRuntime runtime) { this.runtime = runtime; }
@@ -37,7 +35,6 @@ namespace Uninarok.Effects
         {
             bound = false;
             Problem = null;
-            procedure = null;
             var asset = instance.Asset;
             var data = asset != null ? asset.Authored : null;
             var writer = instance.GetWriter();
@@ -65,13 +62,11 @@ namespace Uninarok.Effects
                     if (!ck) runtime.WarnBlendOnce(asset);
                     break;
                 case EffectKind.Procedural:
-                    if (!EffectProcedures.TryGet(data.Procedure, out procedure))
+                    if (!EffectProcedures.TryGet(data.Procedure, out _))
                         return Fail(writer, "names an unknown procedure '" + data.Procedure + "'");
-                    procedureQuads = procedure.MaxQuads;
-                    submesh = writer.AddQuads(procedureQuads);
-                    bounds = new Bounds(Vector3.zero, Vector3.one * 100f);       // a procedure's reach is not known: generous
-                    material = materials.Get(texture, data.SrcBlend, data.DstBlend, data.Facing, false);
-                    break;
+                    if (data.Params == null) return Fail(writer, "has no procedure parameters");
+                    // A moldura, o Layout e o Write entram com a primeira família (plano 4.14); até lá, placeholder.
+                    return Fail(writer, "names a procedure that cannot be drawn yet");
                 default:
                     return Fail(writer, "is not an authored kind");
             }
@@ -114,11 +109,6 @@ namespace Uninarok.Effects
                     AuthoredSampler.SampleCylinder(data, settings, t, out var c);
                     writer.WriteCylinder(submesh, c, data.RepeatU);
                     break;
-                case EffectKind.Procedural:
-                    var span = new EffectQuadSpan(writer, submesh, procedureQuads, runtime, asset);
-                    procedure.Write(data, t, instance.Seed, instance.Cycle, ref span);
-                    span.HideRest();
-                    break;
             }
             writer.Upload();
         }
@@ -126,7 +116,6 @@ namespace Uninarok.Effects
         public void Release(EffectInstance instance)
         {
             bound = false;
-            procedure = null;
         }
 
         /// <summary>Writes one quad at <paramref name="index"/> of a quads submesh (see the class comment for the geometry).</summary>
