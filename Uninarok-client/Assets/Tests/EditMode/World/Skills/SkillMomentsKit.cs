@@ -33,14 +33,32 @@ namespace Uninarok.World.Tests
         public uint Now;
         int _next = 1;
 
+        // FR-16: programáveis pelo teste; vazios, nenhum efeito usa golpes nem dá tempo de chegada.
+        public readonly HashSet<string> HitAssets = new HashSet<string>();
+        /// <summary>Os assets cujo <see cref="Start"/> falha (token negativo).</summary>
+        public readonly HashSet<string> FailAssets = new HashSet<string>();
+        /// <summary>Segundos de chegada do objeto de cada golpe, por asset.</summary>
+        public readonly Dictionary<string, float[]> Arrivals = new Dictionary<string, float[]>();
+
         public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop)
         {
-            int token = _next++;
+            int token = asset != null && FailAssets.Contains(asset) ? -1 : _next++;
             Started.Add(new EffectStart(asset, place, part, loop, token, Now));
             return token;
         }
 
         public void Stop(int token) => Stopped.Add(token);
+
+        public bool UsesHits(string asset) => asset != null && HitAssets.Contains(asset);
+
+        public bool TryGetHitTime(int token, int hit, out float seconds)
+        {
+            seconds = 0f;
+            int i = token >= 0 ? Started.FindIndex(s => s.Token == token) : -1;
+            if (i < 0 || !Arrivals.TryGetValue(Started[i].Asset, out var times) || (uint)hit >= (uint)times.Length) return false;
+            seconds = times[hit];
+            return true;
+        }
 
         public List<EffectStart> Of(string asset) => Started.FindAll(s => s.Asset == asset);
     }
@@ -110,10 +128,10 @@ namespace Uninarok.World.Tests
         readonly Dictionary<int, SkillFlags> _flags = new Dictionary<int, SkillFlags>();
 
         public static EffectPart Part(string asset = "fx.str", SoundCue cue = null, int delay = 0, int duration = 0, bool loop = false,
-                                      byte duplicates = 0, int interval = 0, bool attached = false) =>
+                                      byte duplicates = 0, int interval = 0, bool attached = false, EffectPartKind kind = EffectPartKind.Str) =>
             new EffectPart
             {
-                Kind = EffectPartKind.Str, Asset = asset, Cue = cue, DelayMs = delay, DurationMs = duration, Loop = loop,
+                Kind = kind, Asset = asset, Cue = cue, DelayMs = delay, DurationMs = duration, Loop = loop,
                 Duplicates = duplicates, DuplicateIntervalMs = interval, Attached = attached, Scale = 1f,
             };
 

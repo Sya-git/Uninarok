@@ -32,6 +32,7 @@ namespace Uninarok.World
 
         // Quantos usos recentes se lembram para anunciar um só Used por lançador e startTime; quantas esperas de pulo rápido.
         const int UsedMemory = 16, ArmedMax = 8, MaxHitsPerPacket = 64, FallbackBeforeHitMs = 200;
+        const int MaxHeldResults = 256, FallbackHitAlignWaitMs = 1000, FallbackMultiHitGapMs = 200;
 
         struct UsedKey
         {
@@ -45,6 +46,15 @@ namespace Uninarok.World
         {
             public uint Id, Until;
             public int Ms;
+        }
+
+        // Um SKILL_DAMAGE com partes que usam golpes, à espera dos momentos de chegada dos objetos (FR-16, D24).
+        struct HeldResult
+        {
+            /// <summary>O token do golpe retido na CombatTimeline e o id de alinhamento nos SkillMoments.</summary>
+            public int Token, Align;
+            public uint CasterId, TargetId, Deadline;
+            public int SkillId, Level, Hits, AttackMt, Damage;
         }
 
         struct PendingEnd
@@ -67,8 +77,11 @@ namespace Uninarok.World
         readonly SkillEvent[] _hits;
         readonly UsedKey[] _used = new UsedKey[UsedMemory];
         readonly FastArm[] _armed = new FastArm[ArmedMax];
-        int _hitCount, _usedNext, _armedCount;
-        bool _hitsWarned;
+        readonly HeldResult[] _held = new HeldResult[MaxHeldResults];
+        int _hitCount, _usedNext, _armedCount, _heldCount;
+        // Nunca volta atrás, nem no Clear: um id de alinhamento não se repete entre resultados.
+        int _lastAlign;
+        bool _hitsWarned, _heldWarned;
         SkillEventHandler[] _listeners = new SkillEventHandler[4];
         int _listenerCount, _pendingCount, _labelCount;
         bool _advancing, _pendingWarned, _labelsWarned;
@@ -181,8 +194,10 @@ namespace Uninarok.World
         /// <summary>
         /// Começa os efeitos de um papel da tabela skill→efeito (FR-10). Sem linha da skill: nada, e uma linha info por id.
         /// Nível 0 da referência vale para todos os níveis; o nível n, só para ele. T4.4 usa o mesmo para os papéis do uso.
+        /// <paramref name="filter"/> escolhe as partes que começam (FR-16).
         /// </summary>
-        internal void StartRoles(int skillId, int level, SkillEffectRole role, in SkillPlace place, uint startsAt, int group = -1, bool loop = false)
+        internal void StartRoles(int skillId, int level, SkillEffectRole role, in SkillPlace place, uint startsAt, int group = -1, bool loop = false,
+                                 SkillPartFilter filter = SkillPartFilter.All)
         {
             if (_db == null) return;
             var answer = _db.GetSkillEffects(skillId, out var row);
@@ -197,7 +212,7 @@ namespace Uninarok.World
             {
                 var r = refs.Array[refs.Offset + i];
                 if (r.Role != role || (r.Level != 0 && r.Level != level)) continue;
-                _moments.StartEffect(r.EffectId, place, startsAt, group, loop);
+                _moments.StartEffect(r.EffectId, place, startsAt, group, loop, filter);
             }
         }
 
@@ -263,7 +278,7 @@ namespace Uninarok.World
             int group = _moments.BeginGroup();
             if (group < 0) return; // sem grupo, um laço não teria quem o terminasse
             _group[slot] = group;
-            var caster = new SkillPlace(SkillPlaceKind.Unit, unitId: c.CasterId);
+            var caster = new SkillPlace(SkillPlaceKind.Unit, unitId: c.CasterId, fromId: c.TargetId); // no chão o alvo é 0
             StartRoles(c.SkillId, 0, SkillEffectRole.Casting, caster, now, group, true);
             if ((flags & SkillFlags.HideCastAura) == 0)
             {
@@ -274,12 +289,12 @@ namespace Uninarok.World
             {
                 int lockOn = _db.LockOnEffect;
                 if (lockOn >= 0 && c.TargetId != c.CasterId)
-                    _moments.StartEffect(lockOn, new SkillPlace(SkillPlaceKind.Unit, unitId: c.TargetId), now, group, true);
+                    _moments.StartEffect(lockOn, new SkillPlace(SkillPlaceKind.Unit, unitId: c.TargetId, fromId: c.CasterId), now, group, true);
             }
             else
             {
                 int marker = _db.CellMarkerEffect;
-                if (marker >= 0) _moments.StartEffect(marker, new SkillPlace(SkillPlaceKind.Cell, x: c.X, y: c.Y), now, group, true);
+                if (marker >= 0) _moments.StartEffect(marker, new SkillPlace(SkillPlaceKind.Cell, fromId: c.CasterId, x: c.X, y: c.Y), now, group, true);
             }
         }
 
@@ -309,7 +324,8 @@ namespace Uninarok.World
             Raise(new SkillEvent(cancelled ? SkillEventKind.CastCancel : SkillEventKind.CastEnd, now, c.CasterId, c.TargetId, 0, c.SkillId,
                                  c.Level, c.CastMs, c.Element, x: c.X, y: c.Y));
             if (!cancelled)
-                StartRoles(c.SkillId, c.Level, SkillEffectRole.Release, new SkillPlace(SkillPlaceKind.Unit, unitId: c.CasterId), now);
+                StartRoles(c.SkillId, c.Level, SkillEffectRole.Release,
+                           new SkillPlace(SkillPlaceKind.Unit, unitId: c.CasterId, fromId: c.TargetId), now);
             else if (ownLog && _model != null && c.CasterId == _model.OwnId)
                 Debug.Log($"[Skills] own cast of skill {c.SkillId} was cancelled");
             return true;
@@ -375,6 +391,7 @@ namespace Uninarok.World
             _labelCount = lw;
             if (_labelCount < _labels.Length) _labelsWarned = false;
 
+            ResolveHeld(now); // antes de FireHits e dos momentos: o que já chegou sai neste quadro
             FireHits(now);
             int aw = 0;
             for (int i = 0; i < _armedCount; i++)
@@ -440,7 +457,8 @@ namespace Uninarok.World
         /// O começo de todo uso: o cast do lançador acaba (<c>CastEnd</c> antes de <c>Used</c>, FR-6) e, na primeira vez por lançador,
         /// skill e <paramref name="tick"/>, anuncia <c>Used</c> e toca o papel <c>Caster</c>. Falso se já fora anunciado.
         /// </summary>
-        bool BeginUse(uint casterId, uint targetId, int skillId, int level, uint tick, uint now, int motionMs, SkillAction motionUsed)
+        bool BeginUse(uint casterId, uint targetId, int skillId, int level, uint tick, uint now, int motionMs, SkillAction motionUsed,
+                      short hits = 1)
         {
             EndCastById(casterId, now, cancelled: false);
             for (int i = 0; i < UsedMemory; i++)
@@ -451,9 +469,13 @@ namespace Uninarok.World
             _used[_usedNext] = new UsedKey { CasterId = casterId, SkillId = skillId, Tick = tick, Set = true };
             _usedNext = (_usedNext + 1) % UsedMemory;
             Raise(new SkillEvent(SkillEventKind.Used, now, casterId, targetId, 0, skillId, level, motionMs: motionMs, motionUsed: motionUsed));
-            StartRoles(skillId, level, SkillEffectRole.Caster, new SkillPlace(SkillPlaceKind.Unit, unitId: casterId), now);
+            StartRoles(skillId, level, SkillEffectRole.Caster, OnCaster(casterId, targetId, hits), now);
             return true;
         }
+
+        // Um efeito no conjurador (FR-16): a outra ponta é o alvo do pacote; em si mesmo, nenhuma.
+        static SkillPlace OnCaster(uint casterId, uint targetId, short hits) =>
+            new SkillPlace(SkillPlaceKind.Unit, unitId: casterId, fromId: targetId != casterId ? targetId : 0, hits: hits);
 
         /// <summary>O movimento de uso do lançador, mantido por <c>max(attackMt, UseHoldMinMs)</c> (FR-4), e a espera de pulo rápido.</summary>
         void StartUseMotion(uint casterId, in SkillMotion m, uint now, int attackMs)
@@ -469,35 +491,150 @@ namespace Uninarok.World
             var m = MotionOf(p.SourceId, p.SkillId);
             int level = p.Level;
             int hits = Mathf.Clamp(p.Count, 1, MaxHitsPerPacket);
-            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use);
+            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, (short)hits);
 
             // O golpe da skill é um golpe da SPEC-0011: número e dano no momento do acerto, multi-hit, miss e endure (D5).
             var blow = Blow.FromSkill(p, now);
-            _combat?.AddSkillBlow(blow, m, UseHoldMs(p.AttackMt));
+            uint first = unchecked(now + (uint)Math.Max(0, p.AttackMt));
+
+            // FR-16: com uma parte que usa golpes o resultado é retido; sem vaga, segue a temporização do servidor.
+            int token = 0;
+            bool hold = _combat != null && RolesUseHits(p.SkillId, level) && HasHeldRoom();
+            uint deadline = unchecked(first + (uint)HitAlignWaitMs);
+            if (hold) token = _combat.HoldSkillBlow(blow, m, UseHoldMs(p.AttackMt), deadline); // 0: já mostrado como AddSkillBlow
+            else _combat?.AddSkillBlow(blow, m, UseHoldMs(p.AttackMt));
             if (m.FastMove) Arm(p.SourceId, now, UseHoldMs(p.AttackMt));
 
-            uint first = unchecked(now + (uint)Math.Max(0, p.AttackMt));
-            int gap = _combat != null ? _combat.MultiHitGapMs : 200;
-            int lead = BeforeHitLeadMs;
-            var target = new SkillPlace(SkillPlaceKind.Unit, unitId: p.TargetId);
-            StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
-                       new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first), now);
-            for (int i = 0; i < hits; i++)
+            // Retido, as partes por acerto que começam aqui são só as que usam golpes, uma vez, com todos eles.
+            var filter = SkillPartFilter.All;
+            int align = 0;
+            if (token != 0)
             {
-                uint at = unchecked(first + (uint)(i * gap));
-                uint before = unchecked(at - (uint)lead);
-                if ((int)(before - now) < 0) before = now;
-                StartRoles(p.SkillId, level, SkillEffectRole.BeforeHit, target, before);
-                StartRoles(p.SkillId, level, SkillEffectRole.Target, target, at);
-                StartRoles(p.SkillId, level, SkillEffectRole.Hit, target, at);
-                AddHit(new SkillEvent(SkillEventKind.Hit, at, p.SourceId, p.TargetId, 0, p.SkillId, level, motionMs: p.AttackMt, damage: p.Damage,
-                                      hits: (short)hits, hitIndex: (short)i));
+                filter = SkillPartFilter.HitsOnly;
+                align = _lastAlign = _lastAlign == int.MaxValue ? 1 : _lastAlign + 1;
+                _held[_heldCount++] = new HeldResult
+                {
+                    Token = token, Align = align, CasterId = p.SourceId, TargetId = p.TargetId, Deadline = deadline, SkillId = p.SkillId,
+                    Level = level, Hits = hits, AttackMt = p.AttackMt, Damage = p.Damage,
+                };
             }
-            PerBlowEffect(p.SkillId, p.SourceId, now);
+
+            var target = new SkillPlace(SkillPlaceKind.Unit, unitId: p.TargetId, fromId: p.SourceId, hits: (short)hits, align: align);
+            StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
+                       new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,
+                                      hits: (short)hits, align: align), now, filter: filter);
+            if (token != 0)
+            {
+                // O projétil comum e o som de lançamento saem no pacote, sem esperar a chegada dos objetos (D27).
+                StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
+                           new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,
+                                          hits: (short)hits), now, filter: SkillPartFilter.NoHits);
+                StartHitRoles(p.SkillId, level, target, first, now, filter);
+            }
+            else
+            {
+                int gap = MultiHitGapMs;
+                for (int i = 0; i < hits; i++)
+                {
+                    uint at = unchecked(first + (uint)(i * gap));
+                    StartHitRoles(p.SkillId, level, target, at, now, filter);
+                    AddHit(new SkillEvent(SkillEventKind.Hit, at, p.SourceId, p.TargetId, 0, p.SkillId, level, motionMs: p.AttackMt,
+                                          damage: p.Damage, hits: (short)hits, hitIndex: (short)i));
+                }
+            }
+            PerBlowEffect(p.SkillId, OnCaster(p.SourceId, p.TargetId, (short)hits), now);
+        }
+
+        int MultiHitGapMs => _combat != null ? _combat.MultiHitGapMs : FallbackMultiHitGapMs;
+
+        int HitAlignWaitMs => _settings != null ? Mathf.Max(0, _settings.HitAlignWaitMs) : FallbackHitAlignWaitMs;
+
+        // Os papéis de um acerto no momento "at": BeforeHit com a antecedência (nunca antes de agora), Target e Hit.
+        void StartHitRoles(int skillId, int level, in SkillPlace place, uint at, uint now, SkillPartFilter filter)
+        {
+            uint before = unchecked(at - (uint)BeforeHitLeadMs);
+            if ((int)(before - now) < 0) before = now;
+            StartRoles(skillId, level, SkillEffectRole.BeforeHit, place, before, filter: filter);
+            StartRoles(skillId, level, SkillEffectRole.Target, place, at, filter: filter);
+            StartRoles(skillId, level, SkillEffectRole.Hit, place, at, filter: filter);
+        }
+
+        // ---- resultados retidos (FR-16, D24) ----
+
+        // Algum papel do resultado (ToTarget, BeforeHit, Target, Hit) tem uma parte que usa golpes.
+        bool RolesUseHits(int skillId, int level)
+        {
+            if (_db == null) return false;
+            var answer = _db.GetSkillEffects(skillId, out var row);
+            if (answer == SkillEffectAnswer.Missing || answer == SkillEffectAnswer.NoEffect) return false;
+            var refs = _db.Refs(row);
+            for (int i = 0; i < refs.Count; i++)
+            {
+                var r = refs.Array[refs.Offset + i];
+                if (r.Level != 0 && r.Level != level) continue;
+                if (r.Role != SkillEffectRole.ToTarget && r.Role != SkillEffectRole.BeforeHit && r.Role != SkillEffectRole.Target
+                    && r.Role != SkillEffectRole.Hit) continue;
+                if (_moments.UsesHits(r.EffectId)) return true;
+            }
+            return false;
+        }
+
+        bool HasHeldRoom()
+        {
+            if (_heldCount < _held.Length) return true;
+            if (!_heldWarned) { _heldWarned = true; Debug.LogWarning("[Skills] the held results are full; the newest use the server timing"); }
+            return false;
+        }
+
+        // Solta os resultados cujos momentos já se sabem, falharam ou passaram do prazo.
+        void ResolveHeld(uint now)
+        {
+            if (_heldCount == 0) return;
+            Span<uint> moments = stackalloc uint[MaxHitsPerPacket];
+            int w = 0;
+            for (int r = 0; r < _heldCount; r++)
+            {
+                var h = _held[r];
+                var times = moments.Slice(0, h.Hits);
+                var answer = _moments.HitTimes(h.Align, times);
+                if (answer == SkillHitTimes.Waiting && !Reached(now, h.Deadline))
+                {
+                    if (w != r) _held[w] = h;
+                    w++;
+                    continue;
+                }
+                if (answer != SkillHitTimes.Ready) times.Clear(); // nenhum golpe tem tempo próprio
+                Release(in h, times, now);
+            }
+            _heldCount = w;
+        }
+
+        // Completa os momentos (0 = sem tempo próprio, D26; nunca antes de agora nem fora de ordem) e mostra o resultado neles.
+        void Release(in HeldResult h, Span<uint> moments, uint now)
+        {
+            int gap = MultiHitGapMs;
+            uint previous = now;
+            for (int i = 0; i < moments.Length; i++)
+            {
+                uint at = moments[i];
+                if (at == 0) at = i == 0 ? now : unchecked(previous + (uint)gap);
+                if ((int)(at - previous) < 0) at = previous;
+                moments[i] = previous = at;
+            }
+            _combat?.ReleaseSkillBlow(h.Token, moments);
+
+            var target = new SkillPlace(SkillPlaceKind.Unit, unitId: h.TargetId, fromId: h.CasterId, hits: (short)h.Hits);
+            for (int i = 0; i < moments.Length; i++)
+            {
+                StartHitRoles(h.SkillId, h.Level, target, moments[i], now, SkillPartFilter.NoHits);
+                AddHit(new SkillEvent(SkillEventKind.Hit, moments[i], h.CasterId, h.TargetId, 0, h.SkillId, h.Level, motionMs: h.AttackMt,
+                                      damage: h.Damage, hits: (short)h.Hits, hitIndex: (short)i));
+            }
+            _moments.Forget(h.Align);
         }
 
         /// <summary>O efeito por golpe do lançador, a cada pacote de dano (FR-10); a skill da exceção toca o que a regra manda, ou nada.</summary>
-        void PerBlowEffect(int skillId, uint casterId, uint now)
+        void PerBlowEffect(int skillId, in SkillPlace place, uint now)
         {
             if (_db == null || _db.GetSkillEffects(skillId, out _) == SkillEffectAnswer.Missing) return;
             var rule = _db.PerBlow;
@@ -512,7 +649,7 @@ namespace Uninarok.World
                     break;
                 }
             }
-            if (effect >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Unit, unitId: casterId), now);
+            if (effect >= 0) _moments.StartEffect(effect, place, now);
         }
 
         /// <summary>
@@ -527,7 +664,7 @@ namespace Uninarok.World
             BeginUse(p.SourceId, p.TargetId, p.SkillId, level, now, now, 0, m.Use);
             StartUseMotion(p.SourceId, m, now, 0);
             uint on = p.TargetId != 0 ? p.TargetId : p.SourceId;
-            StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on), now);
+            StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on, fromId: p.SourceId), now);
             if (_db != null && _db.TryGetSkill(p.SkillId, out var record) && (record.Flags & SkillFlags.HealAmount) != 0)
                 _combat?.AddHeal(on, level, now);
         }
@@ -541,8 +678,8 @@ namespace Uninarok.World
             EndCastById(p.SourceId, now, cancelled: false);
             Raise(new SkillEvent(SkillEventKind.GroundUsed, now, p.SourceId, 0, 0, p.SkillId, level, x: p.X, y: p.Y, motionUsed: m.Use));
             StartUseMotion(p.SourceId, m, now, 0);
-            StartRoles(p.SkillId, level, SkillEffectRole.Caster, new SkillPlace(SkillPlaceKind.Unit, unitId: p.SourceId), now);
-            StartRoles(p.SkillId, level, SkillEffectRole.Ground, new SkillPlace(SkillPlaceKind.Cell, x: p.X, y: p.Y), now);
+            StartRoles(p.SkillId, level, SkillEffectRole.Caster, OnCaster(p.SourceId, 0, 1), now);
+            StartRoles(p.SkillId, level, SkillEffectRole.Ground, new SkillPlace(SkillPlaceKind.Cell, fromId: p.SourceId, x: p.X, y: p.Y), now);
         }
 
         /// <summary>
@@ -560,7 +697,7 @@ namespace Uninarok.World
                 if (effect >= 0)
                 {
                     group = _moments.BeginGroup();
-                    if (group >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Cell, x: u.X, y: u.Y), now, group, true);
+                    if (group >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Cell, fromId: u.CreatorId, x: u.X, y: u.Y), now, group, true);
                 }
                 _unitGroup[u.Id] = group;
                 if (!known)
@@ -685,6 +822,7 @@ namespace Uninarok.World
             Array.Clear(_used, 0, _used.Length);
             _usedNext = 0;
             _armedCount = 0;
+            _heldCount = 0; // os golpes e os registros deles saem com a CombatTimeline e os SkillMoments
             _unitGroup.Clear();
         }
     }

@@ -584,6 +584,127 @@ namespace Uninarok.World.Tests
             }
         }
 
+        // ---- SPEC-0015 FR-8, FR-16: golpes de skill retidos (PLAN-0015 4.11) ----
+
+        int HoldBlow(in Blow blow, uint deadline = T + 5000) => _timeline.HoldSkillBlow(blow, Use(SkillAction.Skill), 400, deadline);
+
+        List<DamageNumber> NumbersOf(NumberKind kind) => NumbersNow().FindAll(n => n.Kind == kind);
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_NoNumbersUntilReleased_MotionStartsAtOnce()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50));
+            Assert.Greater(token, 0);
+            At(T);
+            Assert.AreEqual(MotionKind.SkillUse, KindOf(_p));
+            At(T + 800);
+            Assert.AreEqual(0, NumbersNow().Count, "passou o attackMs e nada saiu");
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 900 });
+            At(T + 899);
+            Assert.AreEqual(0, NumbersNow().Count);
+            At(T + 900);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual((M, 50, T + 900), (numbers[0].TargetId, numbers[0].Value, numbers[0].Starts));
+            Assert.AreEqual(MotionKind.Hurt, KindOf(_m));
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_HoldsTheDeath()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50));
+            At(T);
+            _model.Vanish(M, VanishReason.Died, T + 200);
+            At(T + 800);
+            Assert.IsTrue(_timeline.HoldsDeath(_m, T + 800), "o golpe retido ainda não foi mostrado");
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 900 });
+            At(T + 900);
+            Assert.IsTrue(_timeline.HoldsDeath(_m, T + 1149));
+            Assert.IsFalse(_timeline.HoldsDeath(_m, T + 1150));
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_MultiHitAndTotalAtTheGivenMoments()
+        {
+            int token = HoldBlow(Hit(P, M, T, 300, kind: BlowKind.MultiHit, hits: 3));
+            var moments = new uint[] { T + 600, T + 650, T + 750 };
+            _timeline.ReleaseSkillBlow(token, moments);
+            for (int i = 0; i < moments.Length; i++)
+            {
+                At(moments[i] - 1);
+                Assert.AreEqual(i, NumbersOf(NumberKind.Normal).Count);
+                At(moments[i]);
+                Assert.AreEqual(i + 1, NumbersOf(NumberKind.Normal).Count);
+                var total = NumbersOf(NumberKind.Total);
+                Assert.AreEqual(1, total.Count);
+                Assert.AreEqual((100 * (i + 1), moments[i]), (total[0].Value, total[0].Starts));
+            }
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_LeftHandAfterTheFirstMoment()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50, left: 20));
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 700 });
+            uint left = T + 700 + (uint)_settings.LeftHandMs;
+            At(left - 1);
+            Assert.AreEqual(1, NumbersNow().Count);
+            At(left);
+            var numbers = NumbersNow();
+            Assert.AreEqual(2, numbers.Count);
+            Assert.IsTrue(numbers.Exists(n => n.Value == 20 && n.Starts == left));
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_ReleasedWithoutMoments_UsesTheBlowTiming()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50));
+            At(T + 100);
+            _timeline.ReleaseSkillBlow(token, new uint[0]);
+            At(T + 499);
+            Assert.AreEqual(0, NumbersNow().Count);
+            At(T + 500);
+            Assert.AreEqual(1, NumbersNow().Count);
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_Forgotten_IsReleasedAtTheDeadline_FromNow()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50), deadline: T + 1500);
+            At(T + 1499);
+            Assert.AreEqual(0, NumbersNow().Count);
+            At(T + 1500);
+            At(T + 1501);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count);
+            Assert.AreEqual(T + 1500, numbers[0].Starts);
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 1600 });
+            At(T + 1600);
+            Assert.AreEqual(1, NumbersNow().Count, "um token já solto não mostra de novo");
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_Clear_ForgetsTheHeld()
+        {
+            int token = HoldBlow(Hit(P, M, T, 50), deadline: T + 1500);
+            _timeline.Clear();
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 600 });
+            At(T + 2000);
+            Assert.AreEqual(0, NumbersNow().Count);
+        }
+
+        [Test]
+        public void CombatTimeline_HoldSkillBlow_Full_ReturnsZeroAndShowsAsASkillBlow()
+        {
+            const int Held = 256;
+            for (int i = 0; i < Held; i++) Assert.Greater(HoldBlow(Hit(P, M, T, 50)), 0);
+            Assert.AreEqual(0, HoldBlow(Hit(P, Q, T, 7)));
+            At(T + 500);
+            var numbers = NumbersNow();
+            Assert.AreEqual(1, numbers.Count, "só o golpe sem vaga é mostrado");
+            Assert.AreEqual((Q, 7), (numbers[0].TargetId, numbers[0].Value));
+        }
+
         // ---- FR-9, FR-10: death after the hit, pickup ----
 
         [Test]
