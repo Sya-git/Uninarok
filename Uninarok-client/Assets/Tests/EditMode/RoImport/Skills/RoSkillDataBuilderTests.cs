@@ -949,6 +949,39 @@ skill_db: (
         }
 
         [Test]
+        public void SkillEffects_NonePerRole_LeavesTheOtherRolesAlone_AndOnlyNoneRolesAnswerNoEffect_FR5()
+        {
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,
+                "SM_BASH,Caster,,none,Lead,1",
+                "SM_BASH,Target,,16,Lead,1",
+                "TF_HIDING,Caster,,none,Lead,1",
+                "TF_HIDING,Target,,none,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.AreEqual(SkillEffectAnswer.Found, db.GetSkillEffects(Bash, out var bash));
+            CollectionAssert.AreEqual(new[] { (SkillEffectRole.Target, 16) }, db.Refs(bash).Select(x => (x.Role, x.EffectId)).ToArray());
+            Assert.AreEqual(SkillEffectAnswer.NoEffect, db.GetSkillEffects(Hiding, out var hiding));
+            Assert.AreEqual(0, hiding.RefCount);
+            Assert.AreEqual(0, r.Report.Problems("skill effects").Count);
+        }
+
+        [Test]
+        public void SkillEffects_NoneAndAnEffectInTheSameRole_TheEffectIsUsedAndListed_FR5()
+        {
+            var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,
+                "SM_BASH,Hit,,none,Lead,1",
+                "SM_BASH,Hit,5,16,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+
+            Assert.AreEqual(16, r.SkillEffectRefs.Single().EffectId);
+            Assert.IsFalse(r.SkillEffectRows.Single(x => x.SkillId == Bash).NoEffect);
+            StringAssert.Contains("SM_BASH Hit", r.Report.Problems("skill effects").Single());
+        }
+
+        [Test]
         public void SkillEffects_AnUnresolvedNameAndAnIdWithoutAnEntry_AreKeptWithGivenAndListedWithCounts()
         {
             var csv = WithEffects(BaseCsv()).Add("skill-effects", RoSkillCsv.SkillEffectsHeader,

@@ -752,7 +752,10 @@ namespace Uninarok.RoImport.Core.Skills
         sealed class PendingRow
         {
             public readonly List<RawRef> Refs = new List<RawRef>();
-            public bool NoEffect;
+            public bool SkillNone;   // `Role` none: a skill inteira
+            // `Effect` none: ocupa só a chave (skill, papel), em todos os níveis (D28).
+            public readonly SortedSet<SkillEffectRole> NoneRoles = new SortedSet<SkillEffectRole>();
+            public bool NoEffect { get { return Refs.Count == 0 && (SkillNone || NoneRoles.Count > 0); } }
             public string WaveName = "", TargetWaveName = "";
             public bool Launch;
             public DataSource Source;
@@ -802,8 +805,9 @@ namespace Uninarok.RoImport.Core.Skills
                     if (!authored.TryGetValue(id, out var p)) authored[id] = p = new PendingRow { Source = row.Source };
                     if (row.ToCheck) p.ToCheck = true;
                     _result.Provenance.AddSkill(id, RoAuthoredAt.Of("skill-effects", row, "skill-effects " + (row.NoEffect ? "none" : row.Role.ToString())));
-                    if (row.NoEffect || (row.Effect != null && row.Effect.IsNone)) { p.NoEffect = true; continue; }
+                    if (row.NoEffect) { p.SkillNone = true; continue; }
                     if (row.Effect == null) continue;
+                    if (row.Effect.IsNone) { p.NoneRoles.Add(row.Role); continue; }
                     p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1 });
                 }
             }
@@ -813,11 +817,11 @@ namespace Uninarok.RoImport.Core.Skills
             {
                 int id = kv.Key;
                 PendingRow p = kv.Value;
-                if (p.NoEffect && p.Refs.Count > 0)
-                {
+                if (p.SkillNone && p.Refs.Count > 0)
                     _report.AddProblem(SectionSkillEffects, NameOf(id) + " has a none row and effect rows; the effect rows are used");
-                    p.NoEffect = false;
-                }
+                foreach (SkillEffectRole role in p.NoneRoles)
+                    if (p.Refs.Any(r => r.Role == role))
+                        _report.AddProblem(SectionSkillEffects, NameOf(id) + " " + role + " has a none row and effect rows; the effect rows are used");
                 if (decoded.TryGetValue(id, out PendingRow d))
                 {
                     string a = Signature(p), b = Signature(d);
