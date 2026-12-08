@@ -388,12 +388,15 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEqual(new[] { "Casting:16" }, Refs(r));
         }
 
-        [Test]
-        public void Relations_AnyStruckLineStopsEffectId() // D30
+        [TestCase("struck\t5\tcaster\t93", "Caster:93")]
+        [TestCase("used\t5\tcaster\t93", "Caster:93")]
+        [TestCase("ground\t5\tcaster\t93", "Caster:93")]
+        [TestCase("ground\t5\tground\t93", "Ground:93")]
+        public void Relations_AnyStruckUsedOrGroundLineStopsEffectId(string line, string expected) // FR-5, FR-11, D30
         {
-            var r = Relations(Source("struck\t5\tcaster\t93", "skill\t5\teffectId\t93"));
+            var r = Relations(Source(line, "skill\t5\teffectId\t4"));
 
-            CollectionAssert.AreEqual(new[] { "Caster:93" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { expected }, Refs(r));
         }
 
         [Test]

@@ -937,7 +937,10 @@ namespace Uninarok.RoImport.Core.Skills
             {
                 if (!KnownSourceSkill(skill.Key)) continue;
                 bool hasHit = skill.Any(r => r.Role == RoEffectsTxtRole.Hit);
-                bool hasStruck = skill.Any(r => r.Role == RoEffectsTxtRole.StruckCaster || r.Role == RoEffectsTxtRole.StruckTarget);
+                // Qualquer linha `struck`, `used` ou `ground`, de qualquer lado e mesmo com -1, dispensa o `effectId` (D30).
+                bool hasStruckUsedOrGround = skill.Any(r => r.Role == RoEffectsTxtRole.StruckCaster || r.Role == RoEffectsTxtRole.StruckTarget
+                    || r.Role == RoEffectsTxtRole.UsedCaster || r.Role == RoEffectsTxtRole.UsedTarget
+                    || r.Role == RoEffectsTxtRole.GroundCell || r.Role == RoEffectsTxtRole.GroundCaster);
                 var refs = new List<RawRef>();
                 var given = new HashSet<SkillEffectRole>();   // papéis que as linhas específicas já dão
 
@@ -989,7 +992,7 @@ namespace Uninarok.RoImport.Core.Skills
                         case "beginCastEffectId": role = SkillEffectRole.Casting; break;
                         case "effectIdOnCaster": role = SkillEffectRole.Caster; break;
                         case "effectId":
-                            if (hasStruck) continue;   // D30
+                            if (hasStruckUsedOrGround) continue;   // D30
                             role = SkillEffectRole.Target;
                             break;
                         case "groundEffectId": role = SkillEffectRole.Ground; break;
