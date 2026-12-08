@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6261ebbebf6a2b44cad235bbeb237810, type: 3}
   m_Name: SoundSettings
   m_EditorClassIdentifier: Uninarok.Audio::Uninarok.Audio.SoundSettings
-  Catalog: {fileID: 11400000, guid: d05993f2237dfb64a85326344661c451, type: 2}
+  Catalog: {fileID: 11400000, guid: ac238980b084e7843a77df7b27926ec7, type: 2}
   MasterMixer: {fileID: 24100000, guid: b4d554e792e006c459342d99536cce32, type: 2}
   MasterVolumeParameter: MasterVolume
   MasterVolume: 1
