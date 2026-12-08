@@ -46,6 +46,9 @@ namespace Uninarok.RoImport.Core.Skills
 
         public RoSkillDataReport Report = new RoSkillDataReport();
 
+        /// <summary>false sem o <c>effects.txt</c>: o importador não reescreve EffectTable nem SkillEffects (FR-11, D16).</summary>
+        public bool HasImported;
+
         /// <summary>The file and line of each authored value; for the editor viewer, not part of any asset.</summary>
         public RoSkillProvenance Provenance = new RoSkillProvenance();
 
@@ -89,6 +92,7 @@ namespace Uninarok.RoImport.Core.Skills
         internal const string SectionSkillEffects = "skill effects";
         internal const string SectionGlobals = "globals";
         internal const string SectionAuthored = "authored rows";
+        internal const string SectionImport = "effects.txt import";
 
         /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
         static readonly string[] SectionOrder =

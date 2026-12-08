@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Uninarok.Audio;
+using Uninarok.RoImport.Core.Effects;
 using UnityEngine;
 using Uninarok.SkillData;
 
@@ -18,6 +19,7 @@ namespace Uninarok.RoImport.Core.Skills
     public sealed class RoSkillDataBuilder
     {
         const string SectionAuthored = RoSkillDataReport.SectionAuthored;
+        const string SectionImport = RoSkillDataReport.SectionImport;
         const string SectionCatalog = RoSkillDataReport.SectionCatalog;
         const string SectionJobs = RoSkillDataReport.SectionJobs;
         const string SectionMotions = RoSkillDataReport.SectionMotions;
@@ -34,6 +36,9 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionGlobals = RoSkillDataReport.SectionGlobals;
         const string SectionCoverage = RoSkillDataReport.SectionCoverage;
 
+        // `length` é dado em ticks do rustnarok.
+        const int MsPerTick = 16;
+
         static readonly CasterKind[] Casters = { CasterKind.Player, CasterKind.Doram, CasterKind.Monster };
 
         readonly RoSkillClientTables _client;
@@ -43,6 +48,7 @@ namespace Uninarok.RoImport.Core.Skills
         readonly IReadOnlyList<RoUseSkillFailCause> _causes;
         readonly ISoundLookup _sounds;
         readonly Func<string, bool> _effectKeyExists;
+        readonly RoEffectsTxt _imported;
         readonly RoSkillDataResult _result = new RoSkillDataResult();
         readonly RoSkillDataReport _report;
 
@@ -59,7 +65,7 @@ namespace Uninarok.RoImport.Core.Skills
 
         RoSkillDataBuilder(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                            RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes,
-                           ISoundLookup sounds, Func<string, bool> effectKeyExists)
+                           ISoundLookup sounds, Func<string, bool> effectKeyExists, RoEffectsTxt imported)
         {
             _client = client;
             _messages = messages ?? Array.Empty<RoMessageRow>();
@@ -68,6 +74,8 @@ namespace Uninarok.RoImport.Core.Skills
             _causes = causes ?? Array.Empty<RoUseSkillFailCause>();
             _sounds = sounds;
             _effectKeyExists = effectKeyExists;
+            _imported = imported;
+            _result.HasImported = imported != null;
             _report = _result.Report;
         }
 
@@ -76,14 +84,20 @@ namespace Uninarok.RoImport.Core.Skills
         /// no cue is stored); <paramref name="effectKeyExists"/> tells whether a normalised SPEC-0012 key has an asset (null: no
         /// path is checked); <paramref name="causes"/> is the list of <c>enum useskill_fail_cause</c>
         /// (<see cref="RoClifFailCauses"/>), null when clif.h is not available.
+        /// <paramref name="imported"/> é o <c>effects.txt</c> (FR-11), null sem a fonte (D16); <paramref name="units"/> e
+        /// <paramref name="familyExists"/> são os tipos de unidade do Hercules e o registro de famílias de procedurais
+        /// (PLAN-0014 4.5), ambos opcionais.
         /// </summary>
         public static RoSkillDataResult Build(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                                               RoSkillAuthored authored, ISoundLookup sounds, Func<string, bool> effectKeyExists,
-                                              IReadOnlyList<RoUseSkillFailCause> causes = null)
+                                              IReadOnlyList<RoUseSkillFailCause> causes = null,
+                                              RoEffectsTxt imported = null,
+                                              RoHerculesUnitTypes units = null,
+                                              Func<string, bool> familyExists = null)
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));
-            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists);
+            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported);
             builder.Run();
             return builder._result;
         }
@@ -466,9 +480,23 @@ namespace Uninarok.RoImport.Core.Skills
             var entries = new List<EffectEntry>();
             var parts = new List<EffectPart>();
             var missingPaths = new HashSet<string>(StringComparer.Ordinal);
-            foreach (int id in groups.Keys.OrderBy(i => i))
+            var ids = new SortedSet<int>(groups.Keys);
+            if (_imported != null)
             {
-                List<RoEffectPartRow> rows = groups[id].OrderBy(r => r.Part).ToList();   // OrderBy is stable: file order breaks ties
+                ids.UnionWith(_imported.Strs.Keys);
+                ids.UnionWith(_imported.Rows.Keys);
+                ids.UnionWith(_imported.Wavs.Keys);
+            }
+            foreach (int id in ids)
+            {
+                // A precedência é por id (D15): com qualquer linha autorada, nenhuma parte importada entra.
+                if (!groups.TryGetValue(id, out var group))
+                {
+                    entries.Add(AddImportedEntry(id, reverse.TryGetValue(id, out string imported) ? imported : "", parts, missingPaths));
+                    _entryIds.Add(id);
+                    continue;
+                }
+                List<RoEffectPartRow> rows = group.OrderBy(r => r.Part).ToList();   // OrderBy is stable: file order breaks ties
                 var entry = new EffectEntry { Id = id, FirstPart = parts.Count, PartCount = rows.Count, Source = rows[0].Source };
                 string name = null, refName = null;
                 for (int i = 0; i < rows.Count; i++)
@@ -485,6 +513,7 @@ namespace Uninarok.RoImport.Core.Skills
                 entry.Name = name ?? refName ?? (reverse.TryGetValue(id, out string alias) ? alias : "");
                 entries.Add(entry);
                 _entryIds.Add(id);
+                if (_imported != null) ListDivergence(id, rows[0], parts.GetRange(entry.FirstPart, entry.PartCount));
             }
 
             _result.Effects = entries.ToArray();
@@ -510,29 +539,7 @@ namespace Uninarok.RoImport.Core.Skills
 
         EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths, int partIndex)
         {
-            string asset = "";
-            string where = "effect " + Num(effectId) + " part " + Num(row.Part);
-            if (string.IsNullOrWhiteSpace(row.Asset))
-            {
-                _report.AddProblem(SectionEffectPaths, where + ": no asset path");
-                _result.Provenance.MarkPartWithoutAsset(partIndex);
-            }
-            else if (!Uninarok.Effects.EffectPath.TryNormalize(row.Asset, out string key))
-            {
-                asset = row.Asset.Trim();
-                _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
-                _result.Provenance.MarkPartWithoutAsset(partIndex);
-            }
-            else
-            {
-                asset = key;
-                if (_effectKeyExists != null && !_effectKeyExists(key))
-                {
-                    _result.Provenance.MarkPartWithoutAsset(partIndex);
-                    if (missingPaths.Add(key)) _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
-                }
-            }
-
+            string asset = CheckAsset(row.Asset, "effect " + Num(effectId) + " part " + Num(row.Part), missingPaths, partIndex);
             string wav = row.Wav ?? "";
             return new EffectPart
             {
@@ -550,6 +557,167 @@ namespace Uninarok.RoImport.Core.Skills
                 Scale = row.Scale ?? 1f,
                 Direction = row.Direction ?? EffectDirection.None,
             };
+        }
+
+        // A chave normalizada de uma parte; caminho vazio, inválido ou sem asset é listado e marcado no índice da parte.
+        string CheckAsset(string raw, string where, HashSet<string> missingPaths, int partIndex)
+        {
+            string asset = "";
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                _report.AddProblem(SectionEffectPaths, where + ": no asset path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
+            }
+            else if (!Uninarok.Effects.EffectPath.TryNormalize(raw, out string key))
+            {
+                asset = raw.Trim();
+                _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
+            }
+            else
+            {
+                asset = key;
+                if (_effectKeyExists != null && !_effectKeyExists(key))
+                {
+                    _result.Provenance.MarkPartWithoutAsset(partIndex);
+                    if (missingPaths.Add(key)) _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
+                }
+            }
+
+            return asset;
+        }
+
+        // ---- partes importadas do effects.txt (FR-11, PLAN-0014 4.8) ----------------------------------------------------
+
+        // As partes que a fonte dá a um id, na ordem str, linhas, som, cada uma com a linha de origem; sem cue e sem
+        // verificação de asset, para servirem também à comparação com as autoradas.
+        List<(EffectPart Part, int Line)> ImportedParts(int id)
+        {
+            var parts = new List<(EffectPart Part, int Line)>();
+            if (_imported.Strs.TryGetValue(id, out var strs))
+            {
+                int duration = _imported.LengthTicks.TryGetValue(id, out int ticks) ? ticks * MsPerTick : 0;
+                foreach (RoEffectsTxtStr str in strs)
+                {
+                    string raw = "texture/effect/" + Variant(str.File, str.RandomFrom, str.RandomTo) + ".str";
+                    EffectPart part = ImportedPart(EffectPartKind.Str, Uninarok.Effects.EffectPath.TryNormalize(raw, out string key) ? key : raw);
+                    part.DurationMs = duration;
+                    part.Attached = str.Attached;
+                    parts.Add((part, str.Line));
+                }
+            }
+            if (_imported.Rows.TryGetValue(id, out var rows))
+            {
+                foreach (RoEffectRow row in rows)
+                {
+                    EffectPart part = ImportedPart(KindOf(row.Kind), RoEffectRowParser.KeyFor(row));
+                    part.Attached = RoEffectRowParser.ToData(row, new List<string>(), new List<string>()).AttachedEntity;
+                    parts.Add((part, row.Line));
+                }
+            }
+            if (_imported.Wavs.TryGetValue(id, out var wavs))
+            {
+                foreach (RoEffectsTxtWav wav in wavs)
+                {
+                    string name = Variant(wav.File, wav.RandomFrom, wav.RandomTo);
+                    int free = wav.DelayMs == 0 ? parts.FindIndex(p => p.Part.Wav.Length == 0) : -1;
+                    EffectPart part = free >= 0 ? parts[free].Part : ImportedPart(EffectPartKind.Sound, "");
+                    part.Wav = name;
+                    if (free >= 0) parts[free] = (part, parts[free].Line);
+                    else
+                    {
+                        part.DelayMs = wav.DelayMs;
+                        parts.Add((part, wav.Line));
+                    }
+                }
+            }
+            return parts;
+        }
+
+        static EffectPart ImportedPart(EffectPartKind kind, string asset)
+        {
+            return new EffectPart { Kind = kind, Asset = asset, Wav = "", Duplicates = 1, Scale = 1f };
+        }
+
+        static EffectPartKind KindOf(RoEffectRowKind kind)
+        {
+            switch (kind)
+            {
+                case RoEffectRowKind.Part: return EffectPartKind.Part;
+                case RoEffectRowKind.Ring: return EffectPartKind.Ring;
+                case RoEffectRowKind.Spr: return EffectPartKind.Spr;
+                default: return EffectPartKind.Shake;
+            }
+        }
+
+        // Um nome com sorteio (%d) usa sempre a primeira variante (D17).
+        static string Variant(string file, int from, int to)
+        {
+            return to > 0 ? file.Replace("%d", Num(from)) : file;
+        }
+
+        EffectEntry AddImportedEntry(int id, string name, List<EffectPart> parts, HashSet<string> missingPaths)
+        {
+            List<(EffectPart Part, int Line)> imported = ImportedParts(id);
+            var entry = new EffectEntry { Id = id, Name = name, FirstPart = parts.Count, PartCount = imported.Count, Source = DataSource.Imported, ToCheck = true };
+            for (int i = 0; i < imported.Count; i++)
+            {
+                EffectPart part = imported[i].Part;
+                if (part.Kind != EffectPartKind.Sound)
+                    part.Asset = CheckAsset(part.Asset, "effect " + Num(id) + " part " + Num(i), missingPaths, parts.Count);
+                part.Cue = ResolveWav(part.Wav);
+                _result.Provenance.AddEffect(id, RoAuthoredAt.OfImported("part " + Num(i), imported[i].Line, _imported.Revision));
+                parts.Add(part);
+            }
+            ListRowWavDifferences(id);
+            return entry;
+        }
+
+        // O parâmetro wav= de uma linha part/ring não gera som; um nome que as linhas `wav` do id não têm é listado.
+        void ListRowWavDifferences(int id)
+        {
+            if (!_imported.Rows.TryGetValue(id, out var rows)) return;
+            var wavs = new HashSet<string>(SoundKey.Comparer);
+            if (_imported.Wavs.TryGetValue(id, out var lines))
+                foreach (RoEffectsTxtWav wav in lines) wavs.Add(Variant(wav.File, wav.RandomFrom, wav.RandomTo));
+            foreach (RoEffectRow row in rows)
+                foreach (var parameter in row.Parameters)
+                    if (parameter.Key == "wav" && !wavs.Contains(parameter.Value))
+                        _report.AddProblem(SectionImport, "effect " + Num(id) + ": wav=" + parameter.Value + " has no wav line");
+        }
+
+        // Um id com linhas autoradas e na fonte, com partes diferentes, é listado a cada execução (D15).
+        void ListDivergence(int id, RoEffectPartRow first, List<EffectPart> authored)
+        {
+            List<(EffectPart Part, int Line)> imported = ImportedParts(id);
+            if (imported.Count == 0) return;
+            if (authored.Count == imported.Count && !authored.Where((part, i) => !SamePart(part, imported[i].Part)).Any()) return;
+
+            var lines = new SortedSet<int>(imported.Select(p => p.Line));
+            _imported.Wavs.TryGetValue(id, out var wavs);
+            if (wavs != null) lines.UnionWith(wavs.Select(w => w.Line));
+
+            string text = "effect " + Num(id) + ": authored " + Describe(authored) + " (" + Where("effects", first) + "), imported " +
+                          Describe(imported.Select(p => p.Part)) + " (effects.txt lines " + string.Join(", ", lines.Select(Num)) + ")";
+            // A linha autorada declara o som; o importado nunca é copiado (PLAN-0014 4.4).
+            if (wavs != null && authored.All(p => p.Wav.Length == 0))
+                text += "; authored without sound (wav " + string.Join(", ", wavs.Select(w => w.File)) + ")";
+            _report.AddConflict(text);
+        }
+
+        static bool SamePart(EffectPart a, EffectPart b)
+        {
+            return a.Kind == b.Kind && a.Asset == b.Asset && SoundKey.Comparer.Equals(a.Wav, b.Wav) && a.DelayMs == b.DelayMs &&
+                   a.DurationMs == b.DurationMs && a.Loop == b.Loop && Math.Max((byte)1, a.Duplicates) == Math.Max((byte)1, b.Duplicates) &&
+                   a.DuplicateIntervalMs == b.DuplicateIntervalMs && a.Attached == b.Attached && a.HeightOffset == b.HeightOffset &&
+                   a.Scale == b.Scale && a.Direction == b.Direction;
+        }
+
+        static string Describe(IEnumerable<EffectPart> parts)
+        {
+            return "[" + string.Join(", ", parts.Select(p => p.Kind +
+                (p.Asset.Length > 0 ? " " + p.Asset : "") +
+                (p.Wav.Length > 0 ? " wav " + p.Wav + (p.DelayMs > 0 ? " at " + Num(p.DelayMs) + " ms" : "") : ""))) + "]";
         }
 
         // The cue of a wav name, looked up once per name (SoundKey rules); a name the catalog lacks has no cue and is listed once.
