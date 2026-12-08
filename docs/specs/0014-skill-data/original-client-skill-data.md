@@ -61,5 +61,5 @@ Por golpe: o número de dano do alvo e hurt em `attackMT` mais `C_MULTIHIT_DELAY
 | 26 (Cold Bolt), 31 (Fire Bolt) | Chuva de bolts, um por golpe, a cada 10 ticks a partir do 12; anel ao cair | Código (procedural; precisa da quantidade de golpes) |
 | 27, 28 (Frost Diver) | Linha de espinhos do conjurador ao alvo; 8 espinhos no alvo | Código (procedural) |
 | 60 (lock-on), 513 (marcador de célula) | Funções próprias, sem parâmetros na tabela | A conferir (talvez um quad no chão girando) |
-| 15 (Soul Strike) | Definido em `SoulStrikeEffect.js`, não lido | A conferir |
+| 15 (Soul Strike) | Um objeto por golpe (até 7), sprite `particle1`, em arco com leque e rastro, do conjurador ao alvo (`SoulStrikeEffect.js`/`SoulStrikeSim`; o rustnarok concorda), wav `ef_soulstrike`. Valores no PLAN-0012 §4.14 (D58); as linhas `part` do `effects.txt` são uma versão antiga | Código (procedural `arc_per_hit`), a verificar |
 | 58, 454 (auras fantasma e sombra) | Não lidos | A conferir |
