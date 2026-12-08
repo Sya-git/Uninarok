@@ -213,6 +213,35 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
+        public void SkillTimeline_Context_UsesHits_PlainToTargetPartStartsAtPacket()
+        {
+            // D27: o projétil comum e o som de lançamento não esperam a chegada dos objetos.
+            const string Trail = "trail.str";
+            var cue = MomentsRig.Cue("launch");
+            var b = Builder()
+                .Effect(1, Part(Bolt, kind: EffectPartKind.Procedural))
+                .Effect(2, Part(Trail), Part(null, cue: cue, kind: EffectPartKind.Sound))
+                .Skill(FireBolt.Id, R(SkillEffectRole.ToTarget, 1), R(SkillEffectRole.ToTarget, 2));
+            var t = Start(b, FireBolt);
+            t.Fx.HitAssets.Add(Bolt);
+            uint now = t.Now;
+            Damage(t, count: 3); // o efeito nunca responde: o resultado fica retido até o prazo
+            Run(t, FrameMs);
+
+            var trails = t.Fx.Of(Trail);
+            Assert.AreEqual(1, trails.Count, "a parte comum começa no pacote");
+            var p = trails[0].Place;
+            Assert.AreEqual((SkillPlaceKind.Travel, Poring, t.Own, now, now + AttackMt, 3, 0),
+                            (p.Kind, p.UnitId, p.FromId, p.Launches, p.Arrives, (int)p.Hits, p.Align));
+            Assert.AreEqual(1, t.Sound.Calls.FindAll(c => c.Cue == cue).Count, "o som de lançamento toca no pacote");
+
+            Run(t, 2400);
+            Assert.AreEqual(1, t.Fx.Of(Bolt).Count);
+            Assert.AreEqual(1, t.Fx.Of(Trail).Count);
+            Assert.AreEqual(1, t.Sound.Calls.FindAll(c => c.Cue == cue).Count);
+        }
+
+        [Test]
         public void SkillTimeline_Context_UsesHits_NumbersAtArrival()
         {
             var t = StartHits(0.5f, 0.75f, 1f);

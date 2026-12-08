@@ -505,7 +505,7 @@ namespace Uninarok.World
             else _combat?.AddSkillBlow(blow, m, UseHoldMs(p.AttackMt));
             if (m.FastMove) Arm(p.SourceId, now, UseHoldMs(p.AttackMt));
 
-            // Retido, aqui só começam as partes que usam golpes, uma vez, com todos eles.
+            // Retido, as partes por acerto que começam aqui são só as que usam golpes, uma vez, com todos eles.
             var filter = SkillPartFilter.All;
             int align = 0;
             if (token != 0)
@@ -523,7 +523,14 @@ namespace Uninarok.World
             StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
                        new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,
                                       hits: (short)hits, align: align), now, filter: filter);
-            if (token != 0) StartHitRoles(p.SkillId, level, target, first, now, filter);
+            if (token != 0)
+            {
+                // O projétil comum e o som de lançamento saem no pacote, sem esperar a chegada dos objetos (D27).
+                StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
+                           new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,
+                                          hits: (short)hits), now, filter: SkillPartFilter.NoHits);
+                StartHitRoles(p.SkillId, level, target, first, now, filter);
+            }
             else
             {
                 int gap = MultiHitGapMs;
