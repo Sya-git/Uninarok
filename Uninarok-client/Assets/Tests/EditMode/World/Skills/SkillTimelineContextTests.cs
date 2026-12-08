@@ -39,7 +39,6 @@ namespace Uninarok.World.Tests
                 .Skill(skill.Id, R(SkillEffectRole.Casting, 1), R(SkillEffectRole.Release, 3));
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_Cast_OnATarget_EachEffectGetsBothEnds()
         {
             var t = Start(CastDb(FireBolt), FireBolt);
@@ -52,7 +51,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_Cast_OnTheGround_MarkerGetsTheCaster_NoOtherEndOnTheCaster()
         {
             var t = Start(CastDb(FireWall), FireWall);
@@ -74,7 +72,6 @@ namespace Uninarok.World.Tests
                        R(SkillEffectRole.Target, 4), R(SkillEffectRole.Hit, 5));
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_Damage_RolesCarryBothEndsAndTheHitCount()
         {
             var t = Start(DamageDb(), FireBolt);
@@ -89,7 +86,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_Damage_OnTheCasterItself_CasterEffectsHaveNoOtherEnd()
         {
             var t = Start(DamageDb(), FireBolt);
@@ -100,7 +96,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_NoDamage_CasterGetsTheTarget_SuccessGetsTheCaster()
         {
             var b = Builder().Effect(1, Part("caster.str")).Effect(2, Part("success.str"))
@@ -113,7 +108,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_Ground_EachPacketGivesItsCellAndTheCaster()
         {
             // Meteor Storm: o servidor avisa cada meteoro com um 0x0117 na sua célula.
@@ -132,7 +126,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.6")]
         public void SkillTimeline_Context_GroundUnit_EffectGetsTheCellAndTheCreator()
         {
             const int Type = 0x7F;
