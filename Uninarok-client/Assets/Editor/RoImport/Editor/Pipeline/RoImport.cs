@@ -48,6 +48,12 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>The server's skill_db.conf of this run (PLAN-0014 D9); null: the project setting (<see cref="Catalog.RoImportSettings.SkillDbPath"/>).</summary>
         public string SkillDbPath;
 
+        /// <summary>O <c>effects.txt</c> do rustnarok-client desta execução (SPEC-0014 FR-11); null: a configuração do projeto (<see cref="Catalog.RoImportSettings.EffectsTxtPath"/>).</summary>
+        public string EffectsTxtPath;
+
+        /// <summary>O <c>src/map/skill.h</c> do servidor desta execução (SPEC-0014 FR-11); null: achado a partir do skill_db.conf, como o clif.h.</summary>
+        public string HerculesSkillHPath;
+
         /// <summary>Test hook: the folder of the own catalog CSV tables; null: the project's (PLAN-0008 4.2).</summary>
         internal string CatalogOwnTablesFolder;
 

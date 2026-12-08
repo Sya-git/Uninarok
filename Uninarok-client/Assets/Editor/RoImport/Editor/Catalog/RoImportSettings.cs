@@ -53,6 +53,23 @@ namespace Uninarok.RoImport.Editor.Catalog
             }
         }
 
+        /// <summary>O <c>effects.txt</c> da cópia local do rustnarok-client, fora do git (SPEC-0014 FR-11, PLAN-0014 §1 e §3), relativo ao projeto Unity.</summary>
+        public const string DefaultEffectsTxtPath = "../Tools/refs/rustnarok-client/src/fx/effects.txt";
+
+        [SerializeField] string effectsTxtPath = DefaultEffectsTxtPath;
+
+        /// <summary>O <c>effects.txt</c> do rustnarok-client, relativo ao projeto Unity ou absoluto.</summary>
+        public string EffectsTxtPath
+        {
+            get => string.IsNullOrWhiteSpace(effectsTxtPath) ? DefaultEffectsTxtPath : effectsTxtPath;
+            set
+            {
+                if (effectsTxtPath == value) return;
+                effectsTxtPath = value;
+                Save(true);
+            }
+        }
+
         /// <summary>The item database of one run as a full path: the override when given, else the setting.</summary>
         public static string ItemDbPathFor(RoImportOptions options)
         {

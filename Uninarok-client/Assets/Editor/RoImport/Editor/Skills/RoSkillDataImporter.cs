@@ -147,6 +147,22 @@ namespace Uninarok.RoImport.Editor.Skills
             return null;
         }
 
+        /// <summary>
+        /// The <c>src/map/skill.h</c> of the Hercules folder that holds the db (<c>.../db/re/skill_db.conf</c> to <c>.../src/map/skill.h</c>):
+        /// the nearest ancestor that has it, as <see cref="FindClifH"/> does for the clif.h. Null when there is none.
+        /// </summary>
+        internal static string FindSkillH(string skillDbPath)
+        {
+            string dir = string.IsNullOrEmpty(skillDbPath) ? null : Path.GetDirectoryName(skillDbPath);
+            while (!string.IsNullOrEmpty(dir))
+            {
+                string candidate = Path.Combine(dir, "src", "map", "skill.h");
+                if (File.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
+            return null;
+        }
+
         static IReadOnlyList<RoUseSkillFailCause> ReadCauses(string dbPath)
         {
             string clif = FindClifH(dbPath);
