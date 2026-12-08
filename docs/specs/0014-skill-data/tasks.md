@@ -189,7 +189,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T9.16** [core] Retrabalho de T9.7 (D30 estendido pelo owner): o `effectId` só vai para `Target` quando a skill não tem linha `struck`, `used` nem `ground`, de qualquer lado (plano §4.8). Casos em `RoSkillDataBuilderImportTests` (papéis). (FR-5, FR-11)
   *Done when:* em `RoSkillDataBuilderImportTests`, `effectId` não entra em `Target` com `used` e com `ground` (também só `caster`) e continua entrando sem nenhuma das três; os demais casos continuam passando.
 
-- [ ] **T9.17** [quick] Skill Data Viewer mostra a origem importada (plano §4.6, D14): na aba de efeitos, um valor com `Source` `Imported` mostra o arquivo `effects.txt`, a linha e a revisão (a `Note` do `RoAuthoredAt` devolvido por `Provenance.ForEffect`), sem rotular o bloco como autorado. Só editor. (FR-11, FR-9)
+- [x] **T9.17** [quick] Skill Data Viewer mostra a origem importada (plano §4.6, D14): na aba de efeitos, um valor com `Source` `Imported` mostra o arquivo `effects.txt`, a linha e a revisão (a `Note` do `RoAuthoredAt` devolvido por `Provenance.ForEffect`), sem rotular o bloco como autorado. Só editor. (FR-11, FR-9)
   *Done when:* o projeto compila sem avisos novos; no viewer, um efeito importado mostra `effects.txt`, linha e revisão e não é rotulado como autorado; um efeito autorado continua mostrando arquivo e linha como antes.
 
 - [ ] **T9.8** [core] `RoSkillAuthored`/`RoSkillCsv`: ler a pasta `families/` (cabeçalho `Effect,Family,Reference,Source,ToCheck,Note`; `Effect` = id ou intervalo; `Source` `Data|Server|Lead|Unknown`), sem leitura em tempo de execução (plano §4.4); casos em `RoSkillCsvTests`. (FR-10)
