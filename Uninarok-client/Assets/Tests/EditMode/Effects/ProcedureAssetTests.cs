@@ -27,17 +27,78 @@ namespace Uninarok.Effects.Tests
 
         const string FireBall = "texture/effect/_authored/fire_ball/fire_ball.proc";
         const string FireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
+        const string ColdBolt = "texture/effect/_authored/fall_per_hit/26.proc";
         const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
+        const string Heal253 = "texture/effect/_authored/rising_bands/253.proc";
+        const string Heal313 = "texture/effect/_authored/rising_bands/313.proc";
+        const string Heal325 = "texture/effect/_authored/rising_bands/325.proc";
+        const string Heal1143 = "texture/effect/_authored/rising_bands/1143.proc";
+        const string Heal1144 = "texture/effect/_authored/rising_bands/1144.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
+        const string Burst16 = "texture/effect/_authored/burst/16.proc";
+        const string Auras = "texture/effect/_authored/rising_bands/";
+
+        // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
+        static readonly (int Id, string Texture, int Length, RisingBandMotion Motion, int Dst)[] AuraEntries =
+        {
+            (12, "ring_yellow", 56, RisingBandMotion.Blooming, 2),
+            (54, "ring_blue", 70, RisingBandMotion.Turning, 6),
+            (55, "ring_yellow", 70, RisingBandMotion.Turning, 2),
+            (56, "magic_green", 70, RisingBandMotion.Turning, 6),
+            (57, "ring_yellow", 70, RisingBandMotion.Turning, 6),
+            (58, "ring_white", 56, RisingBandMotion.Blooming, 2),
+            (59, "magic_violet", 70, RisingBandMotion.Turning, 6),
+            (441, "ring_blue", 56, RisingBandMotion.Blooming, 2),
+        };
+
+        static string AuraKey(int id) => Auras + id + ".proc";
+
+        // Os cones de quem toca ou dança (SPEC-0014 FR-10): id e cor da camada somada.
+        static readonly (int Id, Color Color)[] ConeEntries =
+        {
+            (841, new Color(0f, 1f, 0f)),
+            (842, new Color(1f, 1f, 0f)),
+            (843, new Color(1f, 1f, 1f)),
+            (844, new Color(1f, 0f, 1f)),
+            (845, new Color(0f, 1f, 1f)),
+        };
+
+        static string ConeKey(int id) => "texture/effect/_authored/performer_cones/" + id + ".proc";
+
+        // Os espinhos do Frost Diver (SPEC-0014 FR-10): a linha (27) e os do alvo (28).
+        const string SpikeLine27 = "texture/effect/_authored/spike_line/27.proc";
+        const string SpikeLine28 = "texture/effect/_authored/spike_line/28.proc";
 
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
             (FireBall, "projectile", typeof(ProjectileParams)),
             (FireBolt, "fall_per_hit", typeof(FallPerHitParams)),
+            (ColdBolt, "fall_per_hit", typeof(FallPerHitParams)),
             (Heal312, "rising_bands", typeof(RisingBandsParams)),
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
+            (Heal253, "rising_bands", typeof(RisingBandsParams)),
+            (Heal313, "rising_bands", typeof(RisingBandsParams)),
+            (Heal325, "rising_bands", typeof(RisingBandsParams)),
+            (Heal1143, "rising_bands", typeof(RisingBandsParams)),
+            (Heal1144, "rising_bands", typeof(RisingBandsParams)),
             (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
+            (Burst16, "burst", typeof(BurstParams)),
+            (Auras + "12.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "54.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "55.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "56.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "57.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "58.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "59.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "441.proc", "rising_bands", typeof(RisingBandsParams)),
+            (ConeKey(841), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(842), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(843), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(844), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(845), "performer_cones", typeof(PerformerConesParams)),
+            (SpikeLine27, "spike_line", typeof(SpikeLineParams)),
+            (SpikeLine28, "spike_line", typeof(SpikeLineParams)),
         };
 
         static EffectAsset Load(string key)
@@ -86,9 +147,17 @@ namespace Uninarok.Effects.Tests
             var arrows = Enumerable.Range(1, 6).Select(i => "texture/effect/불화살" + i + ".tga");
             AssertTextures(FireBall);
             AssertTextures(SoulStrike);
+            AssertTextures(Burst16, "texture/effect/alpha_down.tga", "texture/effect/alpha_center.tga");
             AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
+            AssertTextures(ColdBolt, "texture/effect/icearrow.tga", "texture/effect/ring_blue.tga");
             AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
             AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(Heal253, "texture/effect/ring_blue.tga");
+            AssertTextures(Heal313, "texture/effect/ring_white.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(Heal325, "texture/effect/ring_white.tga", "texture/effect/alpha_down.tga", "texture/effect/pok1.tga",
+                "texture/effect/pok3.tga");
+            foreach (var key in new[] { Heal1143, Heal1144 })
+                AssertTextures(key, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -156,9 +225,27 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
+        public void Doubtful_ColdBoltListsItsReferenceValues_FR10()
+        {
+            var a = Load(ColdBolt);
+            var p = (FallPerHitParams)a.Authored.Params;
+            Assert.IsEmpty(p.SparkSprite, "Cold Bolt não tem faíscas");
+            var values = new (string, object)[]
+            {
+                ("FirstTexture", p.FirstTexture), ("TextureCount", p.TextureCount), ("FirstTick", p.FirstTick),
+                ("EveryTicks", p.EveryTicks), ("MaxObjects", p.MaxObjects), ("SpeedRo", p.SpeedRo), ("LifeTicks", p.LifeTicks),
+                ("LandedAge", p.LandedAge), ("FadeFrom", p.FadeFrom), ("HalfLength", p.HalfLength), ("HalfWidth", p.HalfWidth),
+                ("StartBoxMin", p.StartBoxMin), ("StartBoxMax", p.StartBoxMax), ("AimSpread", p.AimSpread),
+                ("LengthTicks", p.LengthTicks), ("RingTexture", p.RingTexture), ("RingLife", p.RingLife), ("RingStep", p.RingStep),
+                ("RingWidth", p.RingWidth), ("RingSides", p.RingSides), ("RingLift", p.RingLift),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+        }
+
+        [Test]
         public void Doubtful_HealsListTheirReferenceValues_FR13()
         {
-            foreach (var key in new[] { Heal312, Heal320 })
+            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144 })
             {
                 var a = Load(key);
                 var p = (RisingBandsParams)a.Authored.Params;
@@ -186,17 +273,24 @@ namespace Uninarok.Effects.Tests
                     }
                 }
 
-                var s = p.Sparkles;
-                AssertLine(a, "Sparkles.EveryTicks", Text(s.EveryTicks));
-                AssertLine(a, "Sparkles.LastTick", Text(s.LastTick));
-                AssertLine(a, "Sparkles.Count", Text(s.Count));
-                AssertLine(a, "Sparkles.Texture", Text(s.Texture));
-                AssertLine(a, "Sparkles.FlashTexture", Text(s.FlashTexture));
-                AssertLine(a, "Sparkles.Color", "(" + Hex(s.Color) + ")");
-                AssertLine(a, "Sparkles.Spread", Text(s.Spread));
-                AssertLine(a, "Sparkles.Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
-                AssertLine(a, "Sparkles.Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
+                AssertSparkleLines(a, "Sparkles.", p.Sparkles);
+                AssertSparkleLines(a, "SecondSparkles.", p.SecondSparkles);
             }
+        }
+
+        static void AssertSparkleLines(EffectAsset a, string name, in RisingSparkles s)
+        {
+            if (s.Count == 0) return;
+            if (s.FirstTick != 0) AssertLine(a, name + "FirstTick", Text(s.FirstTick));
+            AssertLine(a, name + "EveryTicks", Text(s.EveryTicks));
+            AssertLine(a, name + "LastTick", Text(s.LastTick));
+            AssertLine(a, name + "Count", Text(s.Count));
+            AssertLine(a, name + "Texture", Text(s.Texture));
+            AssertLine(a, name + "FlashTexture", Text(s.FlashTexture));
+            AssertLine(a, name + "Color", "(" + Hex(s.Color) + ")");
+            AssertLine(a, name + "Spread", Text(s.Spread));
+            AssertLine(a, name + "Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
+            AssertLine(a, name + "Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
         }
 
         [Test]
@@ -220,6 +314,129 @@ namespace Uninarok.Effects.Tests
             foreach (var (field, value) in values) AssertLine(a, field, Text(value));
             Color32 c = p.Color;
             AssertLine(a, "Color", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+        }
+
+        [Test]
+        public void Doubtful_BurstListsItsReferenceValues_FR10()
+        {
+            var a = Load(Burst16);
+            var p = (BurstParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("LifeTicks", p.LifeTicks), ("RisePixels", p.RisePixels), ("DiscTexture", p.DiscTexture),
+                ("DiscRadius", p.DiscRadius), ("RayTexture", p.RayTexture), ("RayCount", p.RayCount),
+                ("RayLength", p.RayLength), ("RayLengthRandom", p.RayLengthRandom), ("RayGrowth", p.RayGrowth),
+                ("RayGrowthRandom", p.RayGrowthRandom), ("RayTurnDrag", p.RayTurnDrag),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            AssertLine(a, "DiscAlpha", "max " + Text(p.DiscAlpha.Max) + ", fade " + Text(p.DiscAlpha.FadeTick));
+            AssertLine(a, "RayAlpha", "max " + Text(p.RayAlpha.Max) + ", fade " + Text(p.RayAlpha.FadeTick));
+        }
+
+        [Test]
+        public void Auras_HaveTheirLookAndTextures_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                string key = AuraKey(aura.Id);
+                var a = Load(key);
+                var p = (RisingBandsParams)a.Authored.Params;
+                AssertTextures(key, "texture/effect/" + aura.Texture + ".tga");
+                Assert.AreEqual(aura.Length, p.LengthTicks, key);
+                Assert.AreEqual(aura.Dst, a.Authored.DstBlend, key);
+                Assert.IsTrue(p.Bands.All(b => b.Motion == aura.Motion), key + " movimento");
+            }
+        }
+
+        [Test]
+        public void Doubtful_AurasListTheirReferenceValues_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                var a = Load(AuraKey(aura.Id));
+                var p = (RisingBandsParams)a.Authored.Params;
+                AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+                for (int i = 0; i < p.Bands.Length; i++)
+                {
+                    var band = p.Bands[i];
+                    string name = "Bands[" + i + "].";
+                    AssertLine(a, name + "Motion", band.Motion.ToString());
+                    AssertLine(a, name + "Color", "(" + Hex(band.Color) + ")");
+                    AssertLine(a, name + "Segments", Text(band.Segments));
+                    AssertLine(a, name + "SegmentStepDegrees", Text(band.SegmentStepDegrees));
+                    for (int j = 0; j < band.Passes.Length; j++)
+                    {
+                        var pass = band.Passes[j];
+                        AssertLine(a, name + "Passes[" + j + "]", band.Motion == RisingBandMotion.Blooming
+                            ? "Height " + Text(pass.Height) + ", StartDegrees " + Text(pass.StartDegrees) + ", Alpha " + Text(pass.Alpha)
+                              + ", WaveSpeed " + Text(pass.WaveSpeed) + ", WavePhaseDegrees " + Text(pass.WavePhaseDegrees)
+                            : "Radius " + Text(pass.Radius) + ", Height " + Text(pass.Height) + ", LeanDegrees " + Text(pass.LeanDegrees)
+                              + ", StartDegrees " + Text(pass.StartDegrees) + ", TurnPerTick " + Text(pass.TurnPerTick)
+                              + ", Alpha " + Text(pass.Alpha));
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void PerformerCones_HaveTheirColorAndTextures_FR10()
+        {
+            var bubbles = Enumerable.Range(1, 27).Select(i => "texture/effect/w_bubble" + i.ToString("00") + ".tga").ToArray();
+            foreach (var cone in ConeEntries)
+            {
+                string key = ConeKey(cone.Id);
+                var a = Load(key);
+                var p = (PerformerConesParams)a.Authored.Params;
+                AssertTextures(key, bubbles);
+                Assert.AreEqual(cone.Color, p.Color, key);
+                Assert.AreEqual(2f, p.Strength, key);
+                Assert.AreEqual(6, a.Authored.DstBlend, key + " a camada branca mistura");
+            }
+        }
+
+        [Test]
+        public void Doubtful_PerformerConesListTheirReferenceValues_FR10()
+        {
+            foreach (var cone in ConeEntries)
+            {
+                var a = Load(ConeKey(cone.Id));
+                var p = (PerformerConesParams)a.Authored.Params;
+                var values = new (string, object)[]
+                {
+                    ("LifeTicks", p.LifeTicks), ("FadeAge", p.FadeAge), ("FirstTexture", p.FirstTexture),
+                    ("TextureCount", p.TextureCount), ("Radius", p.Radius), ("Height", p.Height), ("Strength", p.Strength),
+                };
+                foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+                AssertLine(a, "Color", "(" + Hex(p.Color) + ")");
+                for (int i = 0; i < p.Cones.Length; i++)
+                {
+                    var c = p.Cones[i];
+                    AssertLine(a, "Cones[" + i + "]", "StartDegrees " + Text(c.StartDegrees) + ", LeanDegrees " + Text(c.LeanDegrees)
+                        + ", WaveSpeed " + Text(c.WaveSpeed) + ", WavePhaseDegrees " + Text(c.WavePhaseDegrees));
+                }
+            }
+        }
+
+        [TestCase(SpikeLine27)]
+        [TestCase(SpikeLine28)]
+        public void Doubtful_SpikeLinesListTheirReferenceValues_FR10(string key)
+        {
+            var a = Load(key);
+            AssertTextures(key, "texture/effect/ice.tga");
+            Assert.AreEqual(6, a.Authored.DstBlend, key + " os espinhos misturam");
+            var p = (SpikeLineParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("LengthTicks", p.LengthTicks), ("ClusterCount", p.ClusterCount), ("LifeTicks", p.LifeTicks),
+                ("FadeTicks", p.FadeTicks), ("Alpha", p.Alpha), ("DepthRo", p.DepthRo), ("SpeedRo", p.SpeedRo),
+                ("SpeedChangeRo", p.SpeedChangeRo), ("StopAge", p.StopAge), ("AroundRo", p.AroundRo), ("HalfRo", p.HalfRo),
+                ("HeightRo", p.HeightRo), ("PitchDegrees", p.PitchDegrees),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            if (p.ClusterCount > 0) return;
+            AssertLine(a, "FirstRo", Text(p.FirstRo));
+            AssertLine(a, "StepRo", Text(p.StepRo));
+            AssertLine(a, "ReachRo", Text(p.ReachRo));
         }
 
         static string Text(object value)
@@ -373,6 +590,21 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
+        public void ColdBolt_DrawsItsArrowThenItsRing_FR10()
+        {
+            Bind(ColdBolt, 5);
+            var p = (FallPerHitParams)asset.Authored.Params;
+            Texture arrow = asset.Textures[p.FirstTexture], ring = asset.Textures[p.RingTexture];
+
+            var first = Draw(p.FirstTick);
+            Assert.AreEqual(2, first.Count(t => t == arrow), "duas faixas cruzadas");
+            Assert.AreEqual(2, first.Count, "só a flecha no primeiro tick");
+            var landed = Draw(procedure.HitTick(asset, 0, Seed) + 1);
+            Assert.IsTrue(landed.Contains(ring), "anel depois do pouso");
+            Assert.IsTrue(landed.All(t => t == arrow || t == ring), "sem faíscas");
+        }
+
+        [Test]
         public void SoulStrike_DrawsItsRealSpriteForEveryHit_FR13()
         {
             Bind(SoulStrike, 5);
@@ -386,8 +618,74 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        [Test]
+        public void Burst_DrawsItsDiscAndRays_FR10()
+        {
+            Bind(Burst16, 1);
+            var p = (BurstParams)asset.Authored.Params;
+            foreach (int tick in new[] { 0, 20, 38 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(10, drawn.Count(t => t == asset.Textures[p.DiscTexture]), "disco no tick " + tick);
+                Assert.AreEqual(p.RayCount, drawn.Count(t => t == asset.Textures[p.RayTexture]), "raios no tick " + tick);
+            }
+        }
+
+        [Test]
+        public void Auras_DrawTheirBandsThroughTheLoop_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                TearDown();
+                Bind(AuraKey(aura.Id), 1);
+                foreach (int tick in new[] { 5, 30, aura.Length - 1 })
+                {
+                    var drawn = Draw(tick);
+                    Assert.IsNotEmpty(drawn, aura.Id + " no tick " + tick);
+                    Assert.IsTrue(drawn.All(t => t == asset.Textures[0]), aura.Id + " textura no tick " + tick);
+                }
+            }
+        }
+
+        [Test]
+        public void PerformerCones_DrawBothLayersWithTheBubbleOfTheTick_FR10()
+        {
+            foreach (var cone in ConeEntries)
+            {
+                TearDown();
+                Bind(ConeKey(cone.Id), 1);
+                var p = (PerformerConesParams)asset.Authored.Params;
+                foreach (int tick in new[] { 0, 26, 40, 116 })
+                {
+                    var drawn = Draw(tick);
+                    Assert.AreEqual(2 * p.Cones.Length * 20, drawn.Count, cone.Id + " no tick " + tick);
+                    var picture = asset.Textures[(tick + 1) % p.TextureCount];
+                    Assert.IsTrue(drawn.All(t => t == picture), cone.Id + " textura no tick " + tick);
+                }
+            }
+        }
+
+        [Test]
+        public void SpikeLines_DrawTheLineAndTheCluster_FR10()
+        {
+            Bind(SpikeLine27, 1);
+            Assert.AreEqual(4, Draw(0).Count, "um espinho no primeiro tick");
+            Assert.Greater(Draw(20).Count, 4, "a linha cresce");
+
+            TearDown();
+            Bind(SpikeLine28, 1);
+            var drawn = Draw(0);
+            Assert.AreEqual(4 * 8, drawn.Count, "oito espinhos de uma vez");
+            Assert.IsTrue(drawn.All(t => t == asset.Textures[0]));
+        }
+
         [TestCase(Heal312)]
         [TestCase(Heal320)]
+        [TestCase(Heal253)]
+        [TestCase(Heal313)]
+        [TestCase(Heal325)]
+        [TestCase(Heal1143)]
+        [TestCase(Heal1144)]
         public void Heal_DrawsBandsSparklesAndFlash_FR13(string key)
         {
             Bind(key, 1);
@@ -396,9 +694,10 @@ namespace Uninarok.Effects.Tests
             {
                 var drawn = Draw(tick);
                 foreach (var band in p.Bands) Assert.IsTrue(drawn.Contains(asset.Textures[band.Texture]), "faixa no tick " + tick);
-                Assert.IsTrue(drawn.Contains(asset.Textures[p.Sparkles.Texture]), "brilhos no tick " + tick);
+                if (p.Sparkles.Count > 0)
+                    Assert.IsTrue(drawn.Contains(asset.Textures[p.Sparkles.Texture]), "brilhos no tick " + tick);
             }
-            if (p.Sparkles.FlashTexture >= 0)
+            if (p.Sparkles.Count > 0 && p.Sparkles.FlashTexture >= 0)
                 Assert.IsTrue(Enumerable.Range(0, p.LengthTicks).Any(t => Draw(t).Contains(asset.Textures[p.Sparkles.FlashTexture])),
                     "clarão");
         }

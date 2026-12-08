@@ -1,0 +1,735 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59d38afcc33f3a3418db1ecac665e8b3, type: 3}
+  m_Name: SkillMessages
+  m_EditorClassIdentifier: Uninarok.SkillData::Uninarok.SkillData.SkillMessageAsset
+  Messages:
+  - Cause: 1
+    CauseName: USESKILL_FAIL_SP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_SP_INSUFFICIENT
+    Texts:
+    - Not Enough SP
+    - SP insuficiente
+    - SP insuficientes
+    - "SP\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 2
+    CauseName: USESKILL_FAIL_HP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_HP_INSUFFICIENT
+    Texts:
+    - Not Enough HP
+    - HP insuficiente
+    - HP insuficientes
+    - "HP\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 5
+    CauseName: USESKILL_FAIL_MONEY
+    Key: MSI_SKILL_FAIL_MONEY
+    Texts:
+    - Skill has failed because you do not have enough zeny.
+    - "Habilidade falhou porque voc\xEA n\xE3o tem Zeny suficiente."
+    - "La habilidad fall\xF3 porque no tienes suficientes zeny."
+    - "\uC81C\uB2C8\uAC00 \uBD80\uC871\uD574\uC11C \uC2A4\uD0AC\uC744 \uC0AC\uC6A9 \uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 2
+    ToCheck: 1
+  - Cause: 6
+    CauseName: USESKILL_FAIL_THIS_WEAPON
+    Key: MSI_USESKILL_FAIL_NOT_SUITABLE_WEAPON
+    Texts:
+    - The skill cannot be used with this weapon.
+    - "Voc\xEA n\xE3o pode utilizar esta habilidade com esta arma."
+    - La habilidad no se puede usar con esta arma.
+    - "\uD604\uC7AC \uBB34\uAE30\uB85C\uB294 \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 2
+    ToCheck: 1
+  - Cause: 9
+    CauseName: USESKILL_FAIL_WEIGHTOVER
+    Key: MSI_USESKILL_FAIL_WEIGHTOVER
+    Texts:
+    - You can't use this Skill because you are over your Weight Limit.
+    - "Voc\xEA n\xE3o pode usar esta habilidade porque est\xE1 carregando coisas demais."
+    - "No puedes usar esta habilidad porque est\xE1s por encima de tu l\xEDmite de peso."
+    - "\uBB34\uAC8C\uAC00 90%\uB97C \uCD08\uACFC\uD558\uC5EC \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 10
+    CauseName: USESKILL_FAIL
+    Key: MSI_USESKILL_FAIL
+    Texts:
+    - Skill has failed.
+    - Habilidade falhou.
+    - "La habilidad fall\xF3."
+    - "\uC2A4\uD0AC\uC0AC\uC6A9 \uC2E4\uD328"
+    Source: 1
+    ToCheck: 0
+  - Cause: 11
+    CauseName: USESKILL_FAIL_TOTARGET
+    Key: MSI_USESKILL_FAIL_TOTARGET
+    Texts:
+    - This skill can't be used on that object
+    - "Esta habilidade n\xE3o pode ser usada neste item"
+    - Esta habilidad no se puede usar en ese objeto.
+    - "\uC774 \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uB294 \uB300\uC0C1\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 12
+    CauseName: USESKILL_FAIL_ANCILLA_NUMOVER
+    Key: MSI_USESKILL_FAIL_ANCILLA_NUMOVER
+    Texts:
+    - You can't use skill because you have exceeded the number Ansila possession limit
+    - "Voc\xEA n\xE3o pode utilizar a habilidade porque excedeu a quantidade de Ancillas que pode carregar"
+    - "No puedes usar la habilidad porque superaste el l\xEDmite de posesi\xF3n de Ancilla."
+    - "\uC548\uC2E4\uB77C \uC18C\uC720 \uAC1C\uC218\uAC00 \uCD08\uACFC\uD558\uC5EC \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 13
+    CauseName: USESKILL_FAIL_HOLYWATER
+    Key: MSI_USESKILL_FAIL_HOLYWATER
+    Texts:
+    - need Holy Water
+    - "Necessita de \xC1gua Benta"
+    - necesitas Agua bendita
+    - "\uC131\uC218\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 14
+    CauseName: USESKILL_FAIL_ANCILLA
+    Key: MSI_USESKILL_FAIL_ANCILLA
+    Texts:
+    - need Ancilla to cast skill
+    - Necessita de Ancilla
+    - necesitas Ancilla para lanzar la habilidad
+    - "\uC548\uC2E4\uB77C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 15
+    CauseName: USESKILL_FAIL_DUPLICATE_RANGEIN
+    Key: MSI_USESKILL_FAIL_DUPLICATE_RANGEIN
+    Texts:
+    - Can't be duplicated with certain distance
+    - "N\xE3o pode ser duplicado nesta dist\xE2ncia"
+    - No se puede duplicar con cierta distancia.
+    - "\uC77C\uC815\uAC70\uB9AC \uB0B4\uC5D0 \uC911\uBCF5\uB420 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 16
+    CauseName: USESKILL_FAIL_NEED_OTHER_SKILL
+    Key: MSI_USESKILL_FAIL_NEED_OTHER_SKILL
+    Texts:
+    - In order to use this skill, you need other skill
+    - "Para usar esta habilidade, voc\xEA precisa de outras habilidades"
+    - Para usar esta habilidad, necesitas otra habilidad.
+    - "\uC774 \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD558\uAE30 \uC704\uD574\uC11C\uB294 \uB2E4\uB978 \uC2A4\uD0AC\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 17
+    CauseName: USESKILL_FAIL_NEED_HELPER
+    Key: MSI_USESKILL_FAIL_NEED_HELPER
+    Texts:
+    - This skill can't be used alone
+    - "A habilidade n\xE3o pode ser usada isoladamente."
+    - Esta habilidad no puede usarse sola.
+    - "\uC774\uC2A4\uD0AC\uC740 \uD63C\uC790\uC11C \uC0AC\uC6A9\uD560\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 18
+    CauseName: USESKILL_FAIL_INVALID_DIR
+    Key: MSI_USESKILL_FAIL_INVALID_DIR
+    Texts:
+    - This skill can be used to certain direction only
+    - "A habilidade s\xF3 pode ser usada em uma dire\xE7\xE3o espec\xEDfica."
+    - "Esta habilidad solo puede usarse en una direcci\xF3n determinada."
+    - "\uC774\uC2A4\uD0AC\uC740 \uD2B9\uC815\uBC29\uD5A5\uC73C\uB85C\uB9CC \uC0AC\uC6A9\uD560\uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 19
+    CauseName: USESKILL_FAIL_SUMMON
+    Key: MSI_USESKILL_FAIL_SUMMON
+    Texts:
+    - Can't summon anymore
+    - "N\xE3o \xE9 mais poss\xEDvel convocar."
+    - Ya no puedes invocar.
+    - "\uB354\uC774\uC0C1 \uC18C\uD658\uD560\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 20
+    CauseName: USESKILL_FAIL_SUMMON_NONE
+    Key: MSI_USESKILL_FAIL_SUMMON_NONE
+    Texts:
+    - There is no summoned sphere
+    - "N\xE3o h\xE1 nenhuma esfera convocada."
+    - No hay esfera convocada.
+    - "\uC18C\uD658\uB41C \uAD6C\uCCB4\uAC00 \uC874\uC7AC\uD558\uC9C0 \uC54A\uAC70\uB098 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 21
+    CauseName: USESKILL_FAIL_IMITATION_SKILL_NONE
+    Key: MSI_USESKILL_FAIL_IMITATION_SKILL_NONE
+    Texts:
+    - There exists no usable imitaion skill
+    - "N\xE3o h\xE1 habilidade copiada para usar."
+    - "No existe ninguna habilidad de imitaci\xF3n utilizable."
+    - "\uC0AC\uC6A9\uAC00\uB2A5\uD55C \uBAA8\uBC29\uC2A4\uD0AC\uC774 \uC874\uC7AC\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 22
+    CauseName: USESKILL_FAIL_DUPLICATE
+    Key: MSI_USESKILL_FAIL_DUPLICATE
+    Texts:
+    - You can't reuse this skill
+    - "A habilidade n\xE3o pode ser repetida."
+    - No puedes volver a usar esta habilidad.
+    - "\uC774 \uC2A4\uD0AC\uC740 \uC911\uBCF5\uD574\uC11C \uC0AC\uC6A9\uD560\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 23
+    CauseName: USESKILL_FAIL_CONDITION
+    Key: MSI_USESKILL_FAIL_CONDITION
+    Texts:
+    - Skill can't be used in this state
+    - "N\xE3o \xE9 poss\xEDvel usar a habilidade."
+    - La habilidad no se puede usar en este estado.
+    - "\uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560\uC218 \uC5C6\uB294 \uC0C1\uD0DC\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 24
+    CauseName: USESKILL_FAIL_PAINTBRUSH
+    Key: MSI_USESKILL_FAIL_PAINTBRUSH
+    Texts:
+    - Paintbrush is needed
+    - "Pincel necess\xE1rio."
+    - Se necesita un pincel.
+    - "\uD398\uC778\uD2B8\uBD93\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 25
+    CauseName: USESKILL_FAIL_DRAGON
+    Key: MSI_USESKILL_FAIL_DRAGON
+    Texts:
+    - available only on the dragon
+    - "Dispon\xEDvel apenas no drag\xE3o"
+    - "Disponible solo en el drag\xF3n."
+    - "\uB4DC\uB798\uACE4 \uD0D1\uC2B9\uC2DC\uC5D0\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 26
+    CauseName: USESKILL_FAIL_POS
+    Key: MSI_USESKILL_FAIL_POS
+    Texts:
+    - 'Skill can''t be used on designated spot '
+    - "N\xE3o \xE9 poss\xEDvel usar uma habilidade na \xE1rea designada."
+    - 'La habilidad no se puede usar en el lugar designado. '
+    - "\uC9C0\uC815\uD55C \uC704\uCE58\uC5D0 \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 27
+    CauseName: USESKILL_FAIL_HELPER_SP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_HELPER_SP_INSUFFICIENT
+    Texts:
+    - Assistant SP is not enough
+    - "O SP do Assistente est\xE1 baixo."
+    - Los SP de ayuda no son suficientes.
+    - "\uB3C4\uC6B0\uBBF8\uC758 SP\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 28
+    CauseName: USESKILL_FAIL_NEER_WALL
+    Key: MSI_USESKILL_FAIL_NEER_WALL
+    Texts:
+    - Objects can only be used near a wall.
+    - "Voc\xEA pode utilizar essa habilidade apenas pr\xF3ximo a muros ."
+    - Los objetos solo pueden usarse cerca de un muro.
+    - "\uBCBD\uC774\uB098 \uBB3C\uCCB4 \uADFC\uCC98\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 29
+    CauseName: USESKILL_FAIL_NEED_EXP_1PERCENT
+    Key: MSI_USESKILL_FAIL_NEED_EXP_1PERCENT
+    Texts:
+    - This skill requires one percent experience.
+    - "Voc\xEA precisa de 1% de EXP para utilizar essa habilidade."
+    - Esta habilidad requiere un uno por ciento de experiencia.
+    - "\uC774 \uC2A4\uD0AC\uC740 1%\uC758 \uACBD\uD5D8\uCE58\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 30
+    CauseName: USESKILL_FAIL_CHORUS_SP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_CHORUS_SP_INSUFFICIENT
+    Texts:
+    - ' Amount of SP to cast the skill Chorus is too low.'
+    - Quantidade de SP insuficiente para fazer Duetos ou Corais.
+    - ' La cantidad de SP para lanzar la habilidad Coro es demasiado baja.'
+    - " \uD569\uCC3D\uC2A4\uD0AC\uC744 \uC2DC\uC804\uD560 \uD30C\uD2F0\uC6D0\uC758 SP\uB7C9\uC774 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 31
+    CauseName: USESKILL_FAIL_GC_WEAPONBLOCKING
+    Key: MSI_USESKILL_FAIL_GC_WEAPONBLOCKING
+    Texts:
+    - Can only be used for linked to weapon blocking
+    - Pode ser usado apenas para bloquear ataques
+    - Solo puede usarse para el Bloqueo de arma.
+    - "\uC6E8\uD3F0 \uBE14\uB85C\uD0B9\uC758 \uC5F0\uACC4\uB85C\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 32
+    CauseName: USESKILL_FAIL_GC_POISONINGWEAPON
+    Key: MSI_USESKILL_FAIL_GC_POISONINGWEAPON
+    Texts:
+    - Need a weapon coated with poison of a guillotine cross
+    - "Necessita de uma arma envenenada com a toxina de um Sic\xE1rio"
+    - Necesita un arma recubierta con veneno de un Cortador de cruces.
+    - "\uAE38\uB85C\uD2F4\uD06C\uB85C\uC2A4\uC758 \uB3C5\uC744 \uBC14\uB978 \uBB34\uAE30\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 33
+    CauseName: USESKILL_FAIL_MADOGEAR
+    Key: MSI_USESKILL_FAIL_MADOGEAR
+    Texts:
+    - Can only be used while riding Madogear
+    - Pode ser usado apenas no M.E.C.H.A.
+    - "Solo puede usarse mientras se monta un meca m\xE1gico."
+    - "\uB9C8\uB3C4\uAE30\uC5B4 \uD0D1\uC2B9\uC2DC\uC5D0\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 34
+    CauseName: USESKILL_FAIL_NEED_EQUIPMENT_KUNAI
+    Key: MSI_USESKILL_FAIL_NEED_EQUIPMENT_KUNAI
+    Texts:
+    - It can only be used while equipped with a Kunai item.
+    - "Voc\xEA precisa equipar [Kunai] para utilizar essa habilidade."
+    - Solo se puede usar cuando se tiene equipado un objeto Kunai.
+    - " \uCFE0\uB098\uC774 \uC544\uC774\uD15C\uC744 \uC7A5\uCC29 \uD55C \uC0C1\uD0DC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 35
+    CauseName: USESKILL_FAIL_TOTARGET_PLAYER
+    Key: MSI_USESKILL_FAIL_TOTARGET_PLAYER
+    Texts:
+    - This skill is only available to players.
+    - "Esta habilidade est\xE1 dispon\xEDvel apenas para personagens."
+    - "Esta habilidad solo est\xE1 disponible para los jugadores."
+    - "\uC774 \uC2A4\uD0AC\uC740 \uD50C\uB808\uC774\uC5B4\uC5D0\uAC8C\uB9CC \uC0AC\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 36
+    CauseName: USESKILL_FAIL_SIZE
+    Key: MSI_USESKILL_FAIL_SIZE
+    Texts:
+    - This skill is only available during WoE.
+    - "Esta habilidade est\xE1 dispon\xEDvel apenas para os mapas de guerra."
+    - "Esta habilidad solo est\xE1 disponible durante la GdI."
+    - "\uC774 \uC2A4\uD0AC\uC740 \uACF5\uC131\uC804\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 37
+    CauseName: USESKILL_FAIL_CANONBALL
+    Key: MSI_USESKILL_FAIL_CANONBALL
+    Texts:
+    - Load a Cannon Ball
+    - "Carregue uma Bala de Canh\xE3o"
+    - "Cargar una bala de ca\xF1\xF3n"
+    - "\uCE90\uB17C\uBCFC\uC744 \uC7A5\uC804 \uD558\uC138\uC694."
+    Source: 1
+    ToCheck: 0
+  - Cause: 43
+    CauseName: USESKILL_FAIL_GUILLONTINE_POISON
+    Key: MSI_USESKILL_FAIL_GUILLONTINE_POISON
+    Texts:
+    - Need a Guillotine Poison
+    - "Necessita de uma Toxina de Sic\xE1rio"
+    - Necesita un veneno de guillotina
+    - "\uAE38\uB85C\uD2F4\uB3C5\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 50
+    CauseName: USESKILL_FAIL_MADOGEAR_RIDE
+    Key: MSI_USESKILL_FAIL_MADOGEAR_RIDE
+    Texts:
+    - Can't be used while on Magic Gear
+    - "N\xE3o pode ser usado com o M.E.C.H.A."
+    - "No se puede usar con equipo m\xE1gico."
+    - "\uB9C8\uB3C4\uAE30\uC5B4 \uD0D1\uC2B9\uC2DC\uC5D0\uB294 \uC0AC\uC6A9 \uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 51
+    CauseName: USESKILL_FAIL_SPELLBOOK
+    Key: MSI_USESKILL_FAIL_SPELLBOOK
+    Texts:
+    - Need a Magic Book
+    - "Necessita de um Grim\xF3rio"
+    - Necesita un libro de magia.
+    - "\uB9C8\uBC95\uC11C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 52
+    CauseName: USESKILL_FAIL_SPELLBOOK_DIFFICULT_SLEEP
+    Key: MSI_USESKILL_FAIL_SPELLBOOK_DIFFICULT_SLEEP
+    Texts:
+    - Feel sleepy since Magic Book is too difficult to understand
+    - "Voc\xEA sente sono, j\xE1 que o Grim\xF3rio \xE9 muito dif\xEDcil de entender"
+    - "Siente sue\xF1o porque el libro de magia es muy dif\xEDcil de entender."
+    - "\uB9C8\uBC95\uC11C\uAC00 \uB108\uBB34 \uC5B4\uB824\uC6CC\uC11C \uC878\uC74C\uC774 \uBAB0\uB824\uC628\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 53
+    CauseName: USESKILL_FAIL_SPELLBOOK_PRESERVATION_POINT
+    Key: MSI_USESKILL_FAIL_SPELLBOOK_PRESERVATION_POINT
+    Texts:
+    - Not enough saved point
+    - "N\xE3o possui Pontos M\xE1gicos suficientes"
+    - No hay suficientes puntos guardados.
+    - "\uBCF4\uC874\uD3EC\uC778\uD2B8\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 54
+    CauseName: USESKILL_FAIL_SPELLBOOK_READING
+    Key: MSI_USESKILL_FAIL_SPELLBOOK_READING
+    Texts:
+    - Can't read a Magic Book anymore
+    - "N\xE3o pode ler mais Grim\xF3rios"
+    - Ya no puede leer un libro de magia.
+    - "\uB354\uC774\uC0C1 \uB9C8\uBC95\uC11C\uB97C \uC77D\uC744\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 57
+    CauseName: USESKILL_FAIL_CART
+    Key: MSI_USESKILL_FAIL_CART
+    Texts:
+    - usable only when cart is put on
+    - "S\xF3 pode ser usado quando estiver com carrinho"
+    - "utilizable solo cuando la carreta est\xE1 puesta"
+    - "\uCE74\uD2B8\uC7A5\uCC29\uC2DC\uC5D0\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 60
+    CauseName: USESKILL_FAIL_NO_MORE_SPELL
+    Key: MSI_USESKILL_FAIL_NO_MORE_SPELL
+    Texts:
+    - Can't cast anymore
+    - "N\xE3o pode mais conjurar"
+    - Ya no puede lanzar.
+    - "\uB354\uC774\uC0C1 \uC2DC\uC804\uD560\uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 71
+    CauseName: USESKILL_FAIL_NEED_ITEM
+    Key: MSI_USESKILL_FAIL_NEED_ITEM
+    Texts:
+    - '[%s] need %d'
+    - Precisa de [%s], %dx
+    - '[%s] necesita %d.'
+    - "[%s] %d\uAC1C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 72
+    CauseName: USESKILL_FAIL_NEED_EQUIPMENT
+    Key: MSI_USESKILL_FAIL_NEED_EQUIPMENT
+    Texts:
+    - need to put on [%s] in order to use
+    - Precisa colocar [%s] para usar
+    - necesita ponerse [%s] para usar
+    - "[%s]\uB97C \uC7A5\uBE44\uD558\uACE0 \uC788\uC5B4\uC57C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4"
+    Source: 1
+    ToCheck: 0
+  - Cause: 73
+    CauseName: USESKILL_FAIL_COMBOSKILL
+    Key: MSI_USESKILL_FAIL_COMBOSKILL
+    Texts:
+    - 'Skill is tied of [%s]'
+    - 'Habilidade associada a [%s]'
+    - "La habilidad est\xE1 ligada a [%s]."
+    - "[%s]\uC758 \uC5F0\uACC4 \uC2A4\uD0AC\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 74
+    CauseName: USESKILL_FAIL_SPIRITS
+    Key: MSI_USESKILL_FAIL_SPIRITS
+    Texts:
+    - Need %d Spirit Spheres
+    - Necessita de %d Esperas Espirituais
+    - "Necesita %d Esferas de esp\xEDritus."
+    - "\uAE30\uAD6C\uCCB4 %d \uAC1C\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4"
+    Source: 1
+    ToCheck: 0
+  - Cause: 79
+    CauseName: USESKILL_FAIL_EL_SUMMON
+    Key: MSI_USESKILL_FAIL_EL_SUMMON
+    Texts:
+    - there is no summoned spirit
+    - "N\xE3o h\xE1 Elemental"
+    - "No hay esp\xEDritu invocado."
+    - "\uD574\uB2F9 \uC815\uB839\uC744 \uC18C\uD658\uD560 \uC218 \uC5C6\uB294 \uC0C1\uD0DC\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 80
+    CauseName: USESKILL_FAIL_RELATIONGRADE
+    Key: MSI_USESKILL_FAIL_RELATIONGRADE
+    Texts:
+    - 'need to increase the level of closeness '
+    - "Necess\xE1rio aumentar Lealdade"
+    - "Necesita aumentar el nivel de cercan\xEDa. "
+    - "\uCE5C\uBC00\uB3C4\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 81
+    CauseName: USESKILL_FAIL_STYLE_CHANGE_FIGHTER
+    Key: MSI_USESKILL_FAIL_STYLE_CHANGE_FIGHTER
+    Texts:
+    - only available on style change fighter mode
+    - "Dispon\xEDvel apenas no modo de Combate"
+    - Disponible solo en el modo de luchador con Cambio de estilo.
+    - "\uC2A4\uD0C0\uC77C\uCCB4\uC778\uC9C0 \uD30C\uC774\uD130 \uC0C1\uD0DC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 82
+    CauseName: USESKILL_FAIL_STYLE_CHANGE_GRAPPLER
+    Key: MSI_USESKILL_FAIL_STYLE_CHANGE_GRAPPLER
+    Texts:
+    - only available on style change grapler mode Novice
+    - only available on style change grapler mode Novice
+    - Disponible solo en el modo de grappler con Cambio de estilo Principiante.
+    - "\uC2A4\uD0C0\uC77C\uCCB4\uC778\uC9C0 \uADF8\uB798\uD50C\uB7EC \uC0C1\uD0DC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 83
+    CauseName: USESKILL_FAIL_THERE_ARE_NPC_AROUND
+    Key: MSI_USESKILL_FAIL_THERE_ARE_NPC_AROUND
+    Texts:
+    - shop and chat room creation is disable at current location.
+    - "Voc\xEA n\xE3o pode usar o 'chat' ou 'vender' nessa localiza\xE7\xE3o."
+    - "La creaci\xF3n de tiendas y salas de chat est\xE1 deshabilitada en la ubicaci\xF3n actual."
+    - "\uD604\uC7AC \uC704\uCE58\uC5D0\uC11C\uB294 \uC0C1\uC810 \uBC0F \uCC44\uD305\uBC29\uC758 \uC0DD\uC131\uC774 \uBD88\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 87
+    CauseName: USESKILL_FAIL_MAP
+    Key: MSI_USESKILL_FAIL_MAP
+    Texts:
+    - This skill cannot be used in this map.
+    - "Essa habilidade n\xE3o pode ser usada nesse mapa."
+    - Esta habilidad no se puede usar en este mapa.
+    - "\uD604\uC7AC \uB9F5\uC5D0\uC11C\uB294 \uC0AC\uC6A9\uD560 \uC218 \uC5C6\uB294 \uC2A4\uD0AC\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 88
+    CauseName: USESKILL_FAIL_SUMMON_SP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_SUMMON_SP_INSUFFICIENT
+    Texts:
+    - Summonee is short of SP
+    - Summonee is short of SP
+    - Le faltan SP al invocado.
+    - "\uC18C\uD658\uBB3C\uC758 SP\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 89
+    CauseName: USESKILL_FAIL_EXIST_STORE_ASSISTANT
+    Key: MSI_USESKILL_FAIL_EXIST_STORE_ASSISTANT
+    Texts:
+    - Already vending a shop NPC.
+    - "Voc\xEA j\xE1 tem uma loja ativa em outro lugar."
+    - "Ya se est\xE1 vendiendo un NPC de tienda."
+    - "\uC774\uBBF8 \uB3D9\uC77C\uD55C \uB178\uC810 NPC\uAC00 \uC124\uCE58 \uC911\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 90
+    CauseName: USESKILL_FAIL_NEED_MORE_BULLET_CNT
+    Key: MSI_USESKILL_FAIL_NEED_MORE_BULLET_CNT
+    Texts:
+    - You need %d bullet(s) to activate the skill.
+    - "Voc\xEA precisa de pelo menos %d Proj\xE9teis para usar essa habilidade."
+    - Necesitas %d bala(s) para activar la habilidad.
+    - "\uC2A4\uD0AC \uBC1C\uB3D9\uC2DC \uCD5C\uC18C %d\uAC1C\uC758 \uD0C4\uC54C\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 91
+    CauseName: USESKILL_FAIL_NEED_MORE_ARROW_CNT
+    Key: MSI_USESKILL_FAIL_NEED_MORE_ARROW_CNT
+    Texts:
+    - You need %d arrow(s) to activate the skill.
+    - "Voc\xEA precisa de %d flecha(s) para usar a habilidade."
+    - Necesitas %d flecha(s) para activar la habilidad.
+    - "\uC2A4\uD0AC \uBC1C\uB3D9\uC2DC \uCD5C\uC18C %d\uAC1C\uC758 \uD654\uC0B4\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 92
+    CauseName: USESKILL_FAIL_NOT_PARTY_MEMBER
+    Key: MSI_USESKILL_FAIL_NOT_PARTY_MEMBER
+    Texts:
+    - Skill can only be used as a party.
+    - "Essa habilidade s\xF3 pode ser usada dentro de um Grupo."
+    - La habilidad solo puede usarse en grupo.
+    - "\uD574\uB2F9 \uC2A4\uD0AC\uC740 \uD30C\uD2F0 \uC0C1\uD0DC\uC5D0\uC11C \uC0AC\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 93
+    CauseName: USESKILL_FAIL_NOT_PARTY_MASTER
+    Key: MSI_USESKILL_FAIL_NOT_PARTY_MASTER
+    Texts:
+    - Can only be used by a party leader.
+    - "Essa habilidade s\xF3 pode ser usada se voc\xEA for L\xEDder do grupo."
+    - "Solo puede usarlo un l\xEDder del grupo."
+    - "\uD574\uB2F9 \uC2A4\uD0AC\uC740 \uD30C\uD2F0\uC7A5\uC77C\uB54C\uB9CC \uC0AC\uC6A9 \uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 94
+    CauseName: USESKILL_FAIL_ENSEMBLE_PARTYNER
+    Key: MSI_USESKILL_FAIL_ENSEMBLE_PARTYNER
+    Texts:
+    - Partner's SP is insufficient or skill cannot be used now.
+    - "O SP do parceiro \xE9 insuficiente ou a habilidade n\xE3o pode ser usada."
+    - "Los SP del compa\xF1ero son insuficientes o la habilidad no puede usarse ahora."
+    - "\uD30C\uD2B8\uB108\uC758 SP\uAC00 \uBD80\uC871\uD558\uAC70\uB098, \uC2A4\uD0AC \uC0AC\uC6A9 \uBD88\uAC00 \uC0C1\uD0DC\uC785\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 95
+    CauseName: USESKILL_FAIL_NEED_EQUIPPED_WEAPONE
+    Key: MSI_USESKILL_FAIL_NEED_EQUIPPED_WEAPONE
+    Texts:
+    - There is no equipped weapon.
+    - Nenhuma arma equipada.
+    - No hay ninguna arma equipada.
+    - "\uC7A5\uCC29\uB41C \uBB34\uAE30\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 96
+    CauseName: USESKILL_FAIL_EMPTY_SOUL_ENERGY
+    Key: MSI_USESKILL_FAIL_EMPTY_SOUL_ENERGY
+    Texts:
+    - Not enough Energy Balls.
+    - Esferas Espirituais insuficientes.
+    - "No hay suficientes bolas energ\xE9ticas."
+    - "\uC5D0\uB108\uC9C0 \uAD6C\uCCB4\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 98
+    CauseName: USESKILL_FAIL_OVER_INSTALLATION
+    Key: MSI_USESKILL_FAIL_OVER_INSTALLATION
+    Texts:
+    - You cannot install more than %d.
+    - "Voc\xEA n\xE3o pode colocar mais do que %d."
+    - "No puedes instalar m\xE1s de %d."
+    - "%d\uAC1C\uB97C \uCD08\uACFC\uD560 \uACBD\uC6B0 \uB354 \uC774\uC0C1 \uC124\uCE58 \uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 99
+    CauseName: USESKILL_FAIL_SPELLBOOK_NONE
+    Key: MSI_USESKILL_FAIL_SPELLBOOK_NONE
+    Texts:
+    - There is no magic memorized using Reading Spellbook.
+    - "N\xE3o h\xE1 magias memorizadas."
+    - No hay magia memorizada usando Leer Libro de hechizos.
+    - "\uB9AC\uB529 \uC2A4\uD3A0\uBD81\uC73C\uB85C \uC800\uC7A5\uB41C \uB9C8\uBC95\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 100
+    CauseName: USESKILL_FAIL_AP_INSUFFICIENT
+    Key: MSI_USESKILL_FAIL_AP_INSUFFICIENT
+    Texts:
+    - Not enough AP.
+    - AP insuficiente.
+    - No hay suficiente AP.
+    - "AP\uAC00 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 102
+    CauseName: USESKILL_FAIL_NEED_TWINKLING_GALAXY_AREA
+    Key: MSI_USESKILL_FAIL_NEED_TWINKLING_GALAXY_AREA
+    Texts:
+    - Available only in Twinkling Galaxy Area.
+    - "Dispon\xEDvel apenas na Twinkling Galaxy Area."
+    - Disponible solo en la zona Galaxia centelleante.
+    - "\uCC9C\uC9C0\uB9CC\uC131 \uC9C0\uC5ED\uC5D0\uC11C \uC0AC\uC6A9\uAC00\uB2A5\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 103
+    CauseName: USESKILL_FAIL_NEED_SOULCOLLECT
+    Key: MSI_USESKILL_FAIL_NEED_SOULCOLLECT
+    Texts:
+    - Requires Soul Collect effect.
+    - Requer efeito Soul Collect.
+    - "Requiere el efecto Colecci\xF3n de almas."
+    - "\uC601\uD63C \uCD95\uC801 \uD6A8\uACFC\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 104
+    CauseName: USESKILL_FAIL_NEED_CHARMS
+    Key: MSI_USESKILL_FAIL_NEED_CHARMS
+    Texts:
+    - Requires Charm/Talisman.
+    - Requer Charm/Talisman.
+    - "Requiere Encanto/Talism\xE1n."
+    - "\uBD80\uC801\uC774 \uBD80\uC871\uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 105
+    CauseName: USESKILL_FAIL_NEED_GATLING_OR_SHOTGUN
+    Key: MSI_USESKILL_FAIL_NEED_GATLING_OR_SHOTGUN
+    Texts:
+    - Must be equipped with a Gatling gun or Shotgun type firearm.
+    - Deve estar equipado com uma arma de fogo do tipo Gatling ou Shotgun.
+    - Tiene que tener equipada un arma de fuego tipo ametralladora o escopeta.
+    - "\uAC1C\uD2C0\uB9C1\uAC74 \uD639\uC740 \uC0F7\uAC74 \uACC4\uC5F4\uC758 \uCD1D\uAE30\uB958\uB97C \uC7A5\uCC29\uD55C \uC0C1\uD0DC\uC5EC\uC57C \uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 106
+    CauseName: USESKILL_FAIL_NEED_RIFLE_OR_HANDGUN
+    Key: MSI_USESKILL_FAIL_NEED_RIFLE_OR_HANDGUN
+    Texts:
+    - Must be equipped with a Rifle or Revolver type firearm.
+    - Deve estar equipado com uma arma de fogo do tipo Rifle ou Revolver.
+    - "Tiene que tener equipada un arma de fuego tipo rifle o rev\xF3lver."
+    - "\uB77C\uC774\uD50C \uD639\uC740 \uB9AC\uBCFC\uBC84 \uACC4\uC5F4\uC758 \uCD1D\uAE30\uB958\uB97C \uC7A5\uCC29\uD55C \uC0C1\uD0DC\uC5EC\uC57C \uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 107
+    CauseName: USESKILL_FAIL_NEED_GRANADE_OR_RIFLE
+    Key: MSI_USESKILL_FAIL_NEED_GRANADE_OR_RIFLE
+    Texts:
+    - Must be equipped with a Grenade launcher or Rifle type firearm.
+    - "Deve estar equipado com um lan\xE7ador de granadas ou arma de fogo do tipo Rifle."
+    - Tiene que tener equipada un arma de fuego tipo lanzagranadas o rifle.
+    - "\uADF8\uB808\uB124\uC774\uB4DC \uB7F0\uCC98 \uD639\uC740 \uB77C\uC774\uD50C \uACC4\uC5F4\uC758 \uCD1D\uAE30\uB958\uB97C \uC7A5\uCC29\uD55C \uC0C1\uD0DC\uC5EC\uC57C \uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 108
+    CauseName: USESKILL_FAIL_NEED_GATLING_OR_HANDGUN
+    Key: MSI_USESKILL_FAIL_NEED_GATLING_OR_HANDGUN
+    Texts:
+    - You must be equipped with a Gatling gun or Revolver type firearm.
+    - "Voc\xEA deve estar equipado com uma arma de fogo do tipo Gatling ou Revolver."
+    - "Tienes que tener equipada un arma de fuego tipo ametralladora o rev\xF3lver."
+    - "\uAC1C\uD2C0\uB9C1\uAC74 \uD639\uC740 \uB9AC\uBCFC\uBC84 \uACC4\uC5F4\uC758 \uCD1D\uAE30\uB958\uB97C \uC7A5\uCC29\uD55C \uC0C1\uD0DC\uC5EC\uC57C \uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 109
+    CauseName: USESKILL_FAIL_NEED_SHOTGUN_OR_GRANADE
+    Key: MSI_USESKILL_FAIL_NEED_SHOTGUN_OR_GRANADE
+    Texts:
+    - You must be equipped with a Shotgun or Grenade launcher type firearm.
+    - "Voc\xEA deve estar equipado com uma arma de fogo do tipo Shotgun ou Grenade launcher."
+    - Tienes que tener equipada un arma de fuego del tipo escopeta o lanzagranadas.
+    - "\uC0F7\uAC74 \uD639\uC740 \uADF8\uB808\uB124\uC774\uB4DC \uB7F0\uCC98 \uACC4\uC5F4\uC758 \uCD1D\uAE30\uB958\uB97C \uC7A5\uCC29\uD55C \uC0C1\uD0DC\uC5EC\uC57C \uD569\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0
+  - Cause: 110
+    CauseName: USESKILL_FAIL_NEED_SHIELD_WEAPON
+    Key: MSI_USESKILL_FAIL_NEED_SHIELD_WEAPON
+    Texts:
+    - No shield equipped.
+    - Nenhum escudo equipado.
+    - Sin escudo equipado.
+    - "\uC7A5\uCC29\uD55C \uBC29\uD328\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."
+    Source: 1
+    ToCheck: 0

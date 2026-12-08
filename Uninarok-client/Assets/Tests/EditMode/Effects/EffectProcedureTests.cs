@@ -110,7 +110,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(writer.EndLayout(new Bounds(Vector3.zero, Vector3.one)));
         }
 
-        EffectProcedureFrame Frame(int tick)
+        EffectProcedureFrame Frame(int tick, int cycle = 0)
         {
             var rotation = Quaternion.Euler(45f, yaw, 0f);
             var view = new EffectView
@@ -118,7 +118,7 @@ namespace Uninarok.Effects.Tests
                 Right = rotation * Vector3.right, Up = rotation * Vector3.up, Forward = rotation * Vector3.forward, YawDegrees = yaw,
             };
             return new EffectProcedureFrame(asset, asset.Authored.Params, (tick + 0.5f) * settings.ProcedureTickSeconds, lengthSeconds,
-                0, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings);
+                cycle, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings);
         }
 
         void Write(in EffectProcedureFrame frame)
@@ -130,9 +130,9 @@ namespace Uninarok.Effects.Tests
         }
 
         /// <summary>Os quads visíveis do tick (os ocultos têm área zero).</summary>
-        List<Quad> Draw(int tick)
+        List<Quad> Draw(int tick, int cycle = 0)
         {
-            Write(Frame(tick));
+            Write(Frame(tick, cycle));
             var result = new List<Quad>();
             var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
             var vertices = writer.Vertices;
@@ -617,6 +617,228 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        // O 325 tem dois conjuntos de brilhos: um a cada 6 ticks e outro a cada 9 a partir do tick 2 (SPEC-0014 FR-10).
+        void BindTwoSparkleSets()
+        {
+            anchorNow = anchorBirth = new Vector3(3f, 2f, 5f);
+            var first = new RisingSparkles
+            {
+                EveryTicks = 6, LastTick = 50, Count = 4, Texture = SparkleTexture, FlashTexture = FlashTexture,
+                Color = Color.white, Spread = 6f, Size = 2f, SizeRandom = 1f, Rise = 0.6f, RiseRandom = 0.4f,
+            };
+            var second = first;
+            second.FirstTick = 2;
+            second.EveryTicks = 9;
+            second.LastTick = 47;
+            Bind(new RisingBandsProcedure(), "rising_bands", new RisingBandsParams
+            {
+                LengthTicks = 100,
+                Bands = new[]
+                {
+                    new RisingBand
+                    {
+                        Texture = BandTexture, Color = Color.white, FadeAge = 40, Segments = 21, SegmentStepDegrees = 18f,
+                        Passes = new[] { Pass(4.6f, 0f, 60f, 0f, false, 4) },
+                    },
+                },
+                Sparkles = first,
+                SecondSparkles = second,
+            }, 2, 3, 1);
+        }
+
+        [Test]
+        public void RisingBands_SecondSparkleSetHasItsOwnRhythm_FR10()
+        {
+            BindTwoSparkleSets();
+            for (int tick = 0; tick < 100; tick++)
+            {
+                var alphas = new List<int>();
+                int flashes = 0;
+                foreach (var (from, every, last) in new[] { (0, 6, 50), (2, 9, 47) })
+                    for (int born = from; born <= Math.Min(tick, last); born += every)
+                    {
+                        int age = tick - born, alpha = SparkleAlpha(age);
+                        if (alpha <= 0) continue;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            alphas.Add(alpha);
+                            if (age > 10 && (age + 7 * k == 35 || age + 7 * k == 36)) flashes++;
+                        }
+                    }
+
+                var drawn = Draw(tick);
+                var flash = With(drawn, asset.Textures[FlashTexture]);
+                var all = With(drawn, asset.Textures[SparkleTexture]);
+                all.AddRange(flash);
+                Assert.AreEqual(flashes, flash.Count, "clarões no tick " + tick);
+                Assert.AreEqual(alphas.Count, all.Count, "brilhos no tick " + tick);
+                all.Sort((a, b) => a.Color.a.CompareTo(b.Color.a));
+                alphas.Sort();
+                for (int i = 0; i < alphas.Count; i++)
+                    Assert.AreEqual(alphas[i], all[i].Color.a, 1.01, "alpha do brilho no tick " + tick);
+            }
+            AssertSameFrameWritesTheSame(40);
+            AssertWriteAllocatesNothing(40);
+        }
+
+        // ---- rising_bands: auras de cast (SPEC-0014 FR-10; 54 a 57 e 59 giram, 12 e 58 florescem) ----
+
+        const int AuraLength = 70;
+        static readonly int[] BloomFirstAlphas = { 180, 135, 90, 45, 160, 115, 70, 25 };
+
+        // Três arcos de 315 graus e a coluna. 90 - ângulo da referência: lá 0 aponta para +z e gira para +x.
+        void BindTurningAura()
+        {
+            anchorNow = anchorBirth = new Vector3(3f, 2f, 5f);
+            var arcs = new RisingBandPass[3];
+            for (int k = 0; k < 3; k++)
+                arcs[k] = new RisingBandPass
+                {
+                    Radius = 4.5f + 0.5f * k, Height = 25f - 3f * k, LeanDegrees = new[] { 70f, 57f, 45f }[k],
+                    StartDegrees = 90f - 90f * k, TurnPerTick = -(3f + k), Alpha = 180,
+                };
+            var column = new RisingBandPass { Radius = 4f, Height = 250f, LeanDegrees = 89f, StartDegrees = 90f, Alpha = 60 };
+            RisingBand Band(float step, RisingBandPass[] passes) => new RisingBand
+            {
+                Texture = 0, Color = Color.white, Segments = 21, SegmentStepDegrees = step,
+                Passes = passes, Motion = RisingBandMotion.Turning,
+            };
+            Bind(new RisingBandsProcedure(), "rising_bands", new RisingBandsParams
+            {
+                LengthTicks = AuraLength,
+                Bands = new[] { Band(-15.75f, arcs), Band(-18f, new[] { column }) },
+            }, 2, 1, 1);
+        }
+
+        void BindBloomAura()
+        {
+            anchorNow = anchorBirth = new Vector3(3f, 2f, 5f);
+            var cones = new RisingBandPass[8];
+            for (int i = 0; i < cones.Length; i++)
+            {
+                int k = i % 4;
+                cones[i] = new RisingBandPass
+                {
+                    Height = 20f - k, StartDegrees = 90f - (180f + 90f * k), Alpha = BloomFirstAlphas[i],
+                    WaveSpeed = k < 2 ? 1 : 2, WavePhaseDegrees = 90f * k,
+                };
+            }
+            Bind(new RisingBandsProcedure(), "rising_bands", new RisingBandsParams
+            {
+                LengthTicks = AuraLength,
+                Bands = new[]
+                {
+                    new RisingBand
+                    {
+                        Texture = 0, Color = Color.white, Segments = 21, SegmentStepDegrees = -18f, Passes = cones,
+                        Motion = RisingBandMotion.Blooming,
+                    },
+                },
+            }, 2, 1, 1);
+        }
+
+        // O tick `total` de um laço: a volta e o tick dentro dela, como o runtime os dá.
+        List<Quad> DrawLooped(int total) => Draw(total % AuraLength, total / AuraLength);
+
+        // Os dois pontos de uma coluna de segmentos (pé e topo), como a `band_points` da referência.
+        void AssertSegment(in Quad quad, int s, float arc, float turn, float radius, float lean, Func<int, float> height, string message)
+        {
+            var corners = Corners(quad);
+            for (int end = s; end <= s + 1; end++)
+            {
+                float angle = (turn + end * arc / 20f) * Mathf.Deg2Rad;
+                var way = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+                float h = height(end), tilt = lean * Mathf.Deg2Rad;
+                var foot = anchorNow + way * (radius * Ro);
+                var top = anchorNow + (way * (radius + h * Mathf.Cos(tilt)) + Vector3.up * (h * Mathf.Sin(tilt))) * Ro;
+                foreach (var expected in new[] { foot, top })
+                    Assert.IsTrue(Array.Exists(corners, c => Vector3.Distance(c, expected) < 2e-3f), message + ": " + expected);
+            }
+        }
+
+        [Test]
+        public void RisingBands_TurningAuraMatchesTheReference_FR10()
+        {
+            BindTurningAura();
+            Assert.AreEqual(1, writer.SubMeshCount);
+            // 69, 70 e 71 atravessam a primeira volta do laço; 400 está várias voltas adiante
+            foreach (int tick in new[] { 0, 1, 45, 69, 70, 71, 90, 120, 400 })
+            {
+                float grow = Mathf.Sin(Math.Min(tick, 90) * Mathf.Deg2Rad);
+                var quads = DrawLooped(tick);
+                // no tick 0 a altura é zero: cada quad é um segmento do chão, com área zero mas visível para o filtro
+                Assert.AreEqual(80, quads.Count, "quads no tick " + tick);
+
+                int next = 0;
+                for (int band = 0; band < 4; band++)
+                {
+                    int alpha = band == 3 ? 60 : 180;
+                    float height = band == 3 ? 250f : 25f - 3f * band;
+                    for (int s = 0; s < 20; s++, next++)
+                    {
+                        Assert.AreEqual(alpha, quads[next].Color.a, 1.01, "alpha no tick " + tick);
+                        AssertSegment(quads[next], s, band == 3 ? 360f : 315f, band == 3 ? 0f : 90f * band + (3f + band) * tick,
+                            band == 3 ? 4f : 4.5f + 0.5f * band, new[] { 70f, 57f, 45f, 89f }[band],
+                            end => height * Mathf.Sin(9f * end * Mathf.Deg2Rad) * grow, "faixa " + band + " no tick " + tick);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void RisingBands_BloomAuraMatchesTheTickSimulation_FR10()
+        {
+            BindBloomAura();
+            // a referência passo a passo (rustnarok `bloom`, enquanto a aura dura), raio em centésimos
+            var radius = new int[8];
+            var lean = new int[8];
+            var alpha = new int[8];
+            for (int i = 0; i < 8; i++) (radius[i], lean[i], alpha[i]) = (410, 80, BloomFirstAlphas[i]);
+
+            for (int tick = 0; tick < 200; tick++)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    alpha[i] = radius[i] < 400 ? alpha[i] + 10 : Math.Max(alpha[i] - 3, 0);
+                    radius[i] += 7;
+                    lean[i] -= 1;
+                    if (lean[i] <= 10) alpha[i] = 0;
+                    if (alpha[i] == 0) (radius[i], lean[i]) = (337, 74);
+                }
+
+                var quads = DrawLooped(tick);
+                int visible = 0;
+                foreach (int a in alpha) if (a > 0) visible += 20;
+                Assert.AreEqual(visible, quads.Count, "quads no tick " + tick);
+
+                int next = 0;
+                for (int i = 0; i < 8; i++)
+                {
+                    if (alpha[i] <= 0) continue;
+                    int k = i % 4, t = tick;
+                    float theta = (k < 2 ? t + 90f * k : 2f * (t + 45f * k)) * Mathf.Deg2Rad;
+                    for (int s = 0; s < 20; s++, next++)
+                    {
+                        Assert.AreEqual(Math.Min(alpha[i], 255), quads[next].Color.a, 1.01, "alpha no tick " + tick);
+                        AssertSegment(quads[next], s, 360f, 180f + 90f * k, radius[i] / 100f, lean[i],
+                            end => (20f - k) * (1f + 0.3f * Mathf.Sin(9f * end * Mathf.Deg2Rad) * Mathf.Sin(theta)),
+                            "cone " + i + " no tick " + tick);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void RisingBands_AurasWriteTheSameWithoutAllocating_FR9()
+        {
+            BindTurningAura();
+            AssertSameFrameWritesTheSame(26);
+            AssertWriteAllocatesNothing(26);
+            BindBloomAura();
+            AssertSameFrameWritesTheSame(100);
+            AssertWriteAllocatesNothing(100);
+        }
+
         // ---- arc_per_hit (Soul Strike, 15) ----
 
         const int ArcFirst = 6, ArcEvery = 11, ArcFlight = 40, ArcTrail = 12;
@@ -779,6 +1001,346 @@ namespace Uninarok.Effects.Tests
             BindArc(7);
             AssertSameFrameWritesTheSame(45);
             AssertWriteAllocatesNothing(45);
+        }
+
+        // ---- burst (Bash, 16) ----
+
+        const int BurstLife = 40, BurstDisc = 10, BurstRays = 20;
+        const float BurstRise = 40f, BurstRadius = 100f, BurstDrag = 60f;
+
+        static BurstParams BashParams(float radius = BurstRadius) => new BurstParams
+        {
+            LifeTicks = BurstLife, RisePixels = BurstRise, DiscTexture = 0, DiscRadius = radius,
+            DiscAlpha = new BurstAlpha { Step = 170f / 6f, Max = 170f, FadeTick = 30 },
+            RayTexture = 1, RayCount = BurstRays, RayLength = 20f, RayLengthRandom = 40, RayGrowth = 20f, RayGrowthRandom = 30,
+            RayTurnDrag = BurstDrag, RayAlpha = new BurstAlpha { Step = 20f, Max = 200f, FadeTick = 27 },
+        };
+
+        void BindBurst(float radius = BurstRadius)
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherNow = otherBirth = new Vector3(-4f, 0f, 1f);      // só a âncora de agora conta
+            yaw = 30f;
+            Bind(new BurstProcedure(), "burst", BashParams(radius), 6, 2, 1);
+        }
+
+        // Um ponto a graus inteiros do centro (em pixels de tela, no plano da câmera), anti-horário.
+        Vector3 BurstPoint(float radius, float degrees)
+        {
+            var view = Frame(0).View;
+            float pixel = EffectUnits.GatCell / settings.PixelsPerCell;
+            float rad = (int)degrees * Mathf.Deg2Rad;
+            return anchorNow + (view.Right * (radius * Mathf.Cos(rad)) + view.Up * (BurstRise + radius * Mathf.Sin(rad))) * pixel;
+        }
+
+        // Os alphas do disco e dos raios em cada tick desenhado, como nos testes da referência (burst.rs, bash_burst).
+        static int[] BurstDiscAlphas()
+        {
+            var values = new List<int> { 28, 56, 85, 113, 141 };
+            for (int i = 0; i < 25; i++) values.Add(170);
+            values.AddRange(new[] { 153, 136, 119, 102, 85, 68, 51, 34, 17 });
+            return values.ToArray();
+        }
+
+        static int[] BurstRayAlphas()
+        {
+            var values = new List<int>();
+            for (int step = 1; step <= 10; step++) values.Add(20 * step);
+            for (int i = 0; i < 17; i++) values.Add(200);
+            values.AddRange(new[] { 184, 169, 153, 138, 123, 107, 92, 76, 61, 46, 30, 15 });
+            return values.ToArray();
+        }
+
+        [Test]
+        public void Burst_DrawsTheDiscAndTwentyRaysWhileTheyLive_FR10()
+        {
+            BindBurst();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(BurstLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+            for (int tick = 0; tick < BurstLife - 1; tick++)
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(BurstDisc, With(quads, asset.Textures[0]).Count, "disco no tick " + tick);
+                Assert.AreEqual(BurstRays, With(quads, asset.Textures[1]).Count, "raios no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(BurstLife - 1), "alpha zero no último tick");
+            Assert.IsEmpty(Draw(BurstLife), "depois da vida");
+
+            BindBurst(0f);
+            Assert.AreEqual(BurstRays, Draw(5).Count, "sem raio de disco, só os raios");
+        }
+
+        [Test]
+        public void Burst_MatchesTheReferenceSimulationTickByTick_FR10()
+        {
+            BindBurst();
+            var parameters = (BurstParams)asset.Authored.Params;
+            var rays = new BurstProcedure.Ray[BurstRays];
+            var angles = new double[BurstRays];
+            var turns = new double[BurstRays];
+            var lengths = new double[BurstRays];
+            for (int i = 0; i < BurstRays; i++)
+            {
+                rays[i] = BurstProcedure.RayOf(parameters, Seed, i);
+                Assert.That(rays[i].Angle, Is.InRange(0f, 359f));
+                Assert.That(rays[i].Turn, Is.InRange(1f - 1e-4f, 6.9f + 1e-4f));
+                Assert.That(rays[i].Half, Is.InRange(0.5f - 1e-4f, 2.9f + 1e-4f));
+                Assert.That(rays[i].Length, Is.InRange(20f, 59f));
+                Assert.That(rays[i].Growth, Is.InRange(2f - 1e-4f, 4.9f + 1e-4f));
+                angles[i] = rays[i].Angle;
+                turns[i] = rays[i].Turn;
+                lengths[i] = rays[i].Length;
+            }
+
+            int[] discAlphas = BurstDiscAlphas(), rayAlphas = BurstRayAlphas();
+            for (int tick = 0; tick < BurstLife - 1; tick++)
+            {
+                var quads = Draw(tick);
+                var disc = With(quads, asset.Textures[0]);
+                var drawn = With(quads, asset.Textures[1]);
+                for (int i = 0; i < BurstDisc; i++)
+                {
+                    Assert.AreEqual(discAlphas[tick], disc[i].Color.a, "alpha do disco no tick " + tick);
+                    AssertNear(BurstPoint(0f, 0f), disc[i].P0, 1e-4f, "centro do disco");
+                    AssertNear(BurstPoint(BurstRadius, 36f * (i + 1)), disc[i].P1, 1e-4f, "borda do disco " + i);
+                    AssertNear(BurstPoint(BurstRadius, 36f * i), disc[i].P2, 1e-4f, "borda do disco " + i);
+                }
+                for (int i = 0; i < BurstRays; i++)
+                {
+                    turns[i] -= rays[i].Turn / (double)BurstDrag;   // o giro perde antes de cada passo
+                    angles[i] += turns[i];
+                    lengths[i] += rays[i].Growth;
+                    Assert.AreEqual(rayAlphas[tick], drawn[i].Color.a, "alpha do raio no tick " + tick);
+                    AssertNear(BurstPoint(0f, 0f), drawn[i].P0, 1e-4f, "centro do raio");
+                    string where = "raio " + i + " tick " + tick;
+                    AssertRayEnd((float)lengths[i], (float)angles[i] - rays[i].Half, drawn[i].P1, where);
+                    AssertRayEnd((float)lengths[i], (float)angles[i] + rays[i].Half, drawn[i].P2, where);
+                }
+            }
+        }
+
+        // O ângulo é truncado ao grau: quando a soma passo a passo cai a menos de 0,01° de um grau inteiro, o arredondamento
+        // em float da forma fechada pode ficar de qualquer um dos dois lados.
+        void AssertRayEnd(float length, float degrees, Vector3 actual, string message)
+        {
+            float nearest = Mathf.Round(degrees);
+            if (Mathf.Abs(degrees - nearest) >= 1e-2f)
+            {
+                AssertNear(BurstPoint(length, degrees), actual, 1e-3f, message);
+                return;
+            }
+            float miss = Mathf.Min(Vector3.Distance(BurstPoint(length, nearest), actual),
+                Vector3.Distance(BurstPoint(length, nearest - 1f), actual));
+            Assert.LessOrEqual(miss, 1e-3f, message);
+        }
+
+        [Test]
+        public void Burst_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindBurst();
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
+        // ---- performer_cones (músicas e danças, 841 a 845) ----
+
+        const int ConeLife = 119, ConeQuads = 4 * 20;
+        const float ConeRadius = 4.3f, ConeHeight = 23f;
+        static readonly float[] ConeStarts = { 180f, 270f, 0f, 90f }, ConeLeans = { 75f, 63f, 52f, 40f };
+        static readonly Color ConeColor = new Color(0f, 1f, 0f);
+
+        static PerformerConesParams ConeParams() => new PerformerConesParams
+        {
+            LifeTicks = ConeLife, FadeAge = 74, FirstTexture = 0, TextureCount = 27, Radius = ConeRadius, Height = ConeHeight,
+            Color = ConeColor, Strength = 2f,
+            Cones = new[]
+            {
+                new PerformerCone { StartDegrees = 180f, LeanDegrees = 75f, WaveSpeed = 1, WavePhaseDegrees = 0f },
+                new PerformerCone { StartDegrees = 270f, LeanDegrees = 63f, WaveSpeed = 1, WavePhaseDegrees = 90f },
+                new PerformerCone { StartDegrees = 0f, LeanDegrees = 52f, WaveSpeed = 2, WavePhaseDegrees = 180f },
+                new PerformerCone { StartDegrees = 90f, LeanDegrees = 40f, WaveSpeed = 2, WavePhaseDegrees = 270f },
+            },
+        };
+
+        void BindCones()
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherNow = otherBirth = new Vector3(-4f, 0f, 1f);      // só a âncora de agora conta
+            Bind(new PerformerConesProcedure(), "performer_cones", ConeParams(), 6, 27, 1);
+        }
+
+        [Test]
+        public void PerformerCones_DrawFourConesInTwoLayersWithTheReferenceAlpha_FR10()
+        {
+            BindCones();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(ConeLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            // Alphas da referência (songs.rs): a camada branca e a somada, com o dobro e no máximo 255.
+            foreach (var (tick, white, glow) in new[] { (0, 3, 6), (28, 87, 174), (73, 87, 174), (74, 85, 170), (116, 1, 2) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(2 * ConeQuads, quads.Count, "tick " + tick);
+                Assert.IsTrue(quads.TrueForAll(q => q.Texture == asset.Textures[(tick + 1) % 27]), "bolha do tick " + tick);
+                for (int i = 0; i < ConeQuads; i++)
+                {
+                    Assert.AreEqual(new Color32(255, 255, 255, (byte)white), quads[i].Color, "branca no tick " + tick);
+                    Assert.AreEqual(new Color32(0, 255, 0, (byte)glow), quads[ConeQuads + i].Color, "somada no tick " + tick);
+                }
+            }
+            Assert.IsEmpty(Draw(117), "alpha zero");
+            Assert.IsEmpty(Draw(ConeLife), "depois da vida");
+        }
+
+        [Test]
+        public void PerformerCones_TurnPulseAndWaveAroundAnchorNow_FR10()
+        {
+            BindCones();
+            foreach (int tick in new[] { 0, 33, 90 })
+            {
+                var quads = Draw(tick);
+                int age = tick + 1;
+                for (int k = 0; k < 4; k++)
+                {
+                    float turn = (ConeStarts[k] + 3f * age) % 360f;
+                    float radius = ConeRadius + Mathf.Sin(turn * Mathf.Deg2Rad);
+                    int rim = k < 2 ? (age + 90 * k) % 360 : 2 * (age + 45 * k) % 360;
+                    Func<int, float> height = s => Mathf.Sin(9f * s * Mathf.Deg2Rad) * ConeHeight * 0.3f
+                        * Mathf.Sin(rim * Mathf.Deg2Rad) + ConeHeight;
+                    // songs.rs mede o ângulo de +x para +z; o AssertSegment, de +z para +x: 90° menos o ângulo.
+                    for (int s = 0; s < 20; s++)
+                        AssertSegment(quads[k * 20 + s], s, -360f, 90f - turn, radius, ConeLeans[k], height,
+                            "cone " + k + " no tick " + tick);
+                }
+            }
+        }
+
+        [Test]
+        public void PerformerCones_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindCones();
+            AssertSameFrameWritesTheSame(40);
+            AssertWriteAllocatesNothing(40);
+        }
+
+        // ---- spike_line (Frost Diver: a linha 27 e os espinhos no alvo 28) ----
+
+        static SpikeLineParams LineParams() => new SpikeLineParams
+        {
+            Texture = 0, LengthTicks = 150, FirstRo = 5f, StepRo = 2f, ReachRo = 2.5f, LifeTicks = 40, FadeTicks = 10,
+            Alpha = 254, DepthRo = 30f, SpeedRo = 3f, SpeedChangeRo = -0.15f, StopAge = 20,
+            AroundRo = Fixed(0.5f), HalfRo = Fixed(0.6f), HeightRo = Fixed(15f), PitchDegrees = Fixed(90f),
+        };
+
+        static EffectRange Fixed(float value) => new EffectRange { Min = value, Max = value };
+
+        // A âncora (alvo) a 45 unidades RO da outra ponta (conjurador), no eixo +z.
+        void BindLine(float distanceRo = 45f)
+        {
+            otherBirth = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherBirth + new Vector3(0f, 0f, distanceRo * Ro);
+            anchorNow = otherNow = new Vector3(-9f, 0f, -9f);      // só as pontas ao nascer contam
+            Bind(new SpikeLineProcedure(), "spike_line", LineParams(), 6, 1, 1);
+        }
+
+        // As quatro faces de um espinho dividem o ápice (P0 = P1); a base é o centro dos cantos.
+        static Vector3 SpikeBase(List<Quad> quads, int spike)
+        {
+            var sum = Vector3.zero;
+            for (int f = 0; f < 4; f++) sum += quads[spike * 4 + f].P2 + quads[spike * 4 + f].P3;
+            return sum / 8f;
+        }
+
+        [Test]
+        public void SpikeLine_LaysOneSpikeATickFromTheOtherEndToTheAnchor_FR10()
+        {
+            BindLine();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(150 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            for (int tick = 0; tick < 20; tick++) Assert.AreEqual(4 * (tick + 1), Draw(tick).Count, "tick " + tick);
+            var quads = Draw(25);
+            Assert.AreEqual(4 * 20, quads.Count, "a linha acaba no espinho 43 unidades adiante");
+
+            // O rumo é o grau inteiro anterior (179° para +z); cada base fica 0,5 unidade fora do ponto, 30 abaixo e já subida.
+            var way = new Vector3(Mathf.Sin(179f * Mathf.Deg2Rad), 0f, -Mathf.Cos(179f * Mathf.Deg2Rad));
+            for (int i = 0; i < 20; i++)
+            {
+                var foot = SpikeBase(quads, i);
+                var point = otherBirth + way * ((5f + 2f * i) * Ro);
+                Assert.AreEqual(0.5f * Ro, new Vector2(foot.x - point.x, foot.z - point.z).magnitude, 1e-4f, "espinho " + i);
+                int moved = Mathf.Min(25 - i + 1, 21);
+                float rise = 3f * moved - 0.15f * moved * (moved + 1) * 0.5f;
+                Assert.AreEqual(otherBirth.y + (rise - 30f) * Ro, foot.y, 1e-4f, "altura do espinho " + i);
+                Assert.AreEqual(15f * Ro, quads[i * 4].P0.y - foot.y, 1e-4f, "em pé com inclinação 90");
+                Assert.AreEqual(quads[i * 4].P0, quads[i * 4].P1);
+            }
+        }
+
+        [Test]
+        public void SpikeLine_EachSpikeRisesThenFadesOverItsLastTicks_FR10()
+        {
+            BindLine();
+            float ground = otherBirth.y - 30f * Ro;
+            foreach (var (tick, rise, alpha) in new[] { (0, 2.85f, 254), (20, 28.35f, 254), (29, 28.35f, 254), (35, 28.35f, 101) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(ground + rise * Ro, SpikeBase(quads, 0).y, 1e-4f, "tick " + tick);
+                Assert.AreEqual(alpha, quads[0].Color.a, 1.0, "tick " + tick);
+            }
+            Assert.AreEqual(4 * 19, Draw(39).Count, "o primeiro espinho acabou");
+            Assert.IsEmpty(Draw(58), "o último acabou");
+            Assert.IsEmpty(Draw(150), "depois da duração");
+        }
+
+        [Test]
+        public void SpikeLine_NeverRunsPastTheAnchor_FR10()
+        {
+            BindLine(0f);
+            Assert.AreEqual(4, Draw(20).Count, "conjurador sobre o alvo: um espinho");
+
+            // Rumo de 180,99° a 80 unidades: o desvio de quase 2° passa a mais de 2,5 da âncora, e a linha para na altura dela,
+            // com 39 espinhos (o último, 81 unidades adiante).
+            BindLine();
+            float bearing = 180.99f * Mathf.Deg2Rad;
+            anchorBirth = otherBirth + new Vector3(Mathf.Sin(bearing), 0f, -Mathf.Cos(bearing)) * (80f * Ro);
+            Assert.AreEqual(4 * 39, Draw(38).Count);
+            Assert.AreEqual(4 * 32, Draw(45).Count, "nenhum espinho novo depois do 39º");
+        }
+
+        [Test]
+        public void SpikeLine_ClusterRaisesAllItsSpikesAtOnceOnTheAnchor_FR10()
+        {
+            var p = LineParams();
+            p.LengthTicks = 40;
+            p.ClusterCount = 8;
+            p.Alpha = 200;
+            p.AroundRo = new EffectRange { Min = 0.1f, Max = 0.4f };
+            anchorBirth = new Vector3(2f, 1f, -3f);
+            anchorNow = otherNow = otherBirth = new Vector3(-9f, 0f, -9f);
+            Bind(new SpikeLineProcedure(), "spike_line", p, 6, 1, 1);
+
+            var quads = Draw(0);
+            Assert.AreEqual(4 * 8, quads.Count);
+            for (int i = 0; i < 8; i++)
+            {
+                var foot = SpikeBase(quads, i);
+                float away = new Vector2(foot.x - anchorBirth.x, foot.z - anchorBirth.z).magnitude;
+                Assert.That(away, Is.InRange(0.1f * Ro - 1e-4f, 0.4f * Ro + 1e-4f), "espinho " + i);
+            }
+            Assert.AreEqual(200, quads[0].Color.a, 1.0);
+            Assert.IsEmpty(Draw(40), "depois da vida");
+        }
+
+        [Test]
+        public void SpikeLine_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLine();
+            AssertSameFrameWritesTheSame(15);
+            AssertWriteAllocatesNothing(15);
         }
     }
 }

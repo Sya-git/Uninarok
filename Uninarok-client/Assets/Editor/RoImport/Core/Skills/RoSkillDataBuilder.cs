@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Uninarok.Audio;
+using Uninarok.RoImport.Core.Effects;
 using UnityEngine;
 using Uninarok.SkillData;
 
@@ -18,6 +19,7 @@ namespace Uninarok.RoImport.Core.Skills
     public sealed class RoSkillDataBuilder
     {
         const string SectionAuthored = RoSkillDataReport.SectionAuthored;
+        const string SectionImport = RoSkillDataReport.SectionImport;
         const string SectionCatalog = RoSkillDataReport.SectionCatalog;
         const string SectionJobs = RoSkillDataReport.SectionJobs;
         const string SectionMotions = RoSkillDataReport.SectionMotions;
@@ -29,10 +31,16 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionEffectPaths = RoSkillDataReport.SectionEffectPaths;
         const string SectionWavs = RoSkillDataReport.SectionWavs;
         const string SectionEffectIds = RoSkillDataReport.SectionEffectIds;
+        const string SectionFamilies = RoSkillDataReport.SectionFamilies;
         const string SectionUnresolved = RoSkillDataReport.SectionUnresolved;
         const string SectionSkillEffects = RoSkillDataReport.SectionSkillEffects;
         const string SectionGlobals = RoSkillDataReport.SectionGlobals;
         const string SectionCoverage = RoSkillDataReport.SectionCoverage;
+
+        // `length` é dado em ticks do rustnarok.
+        const int MsPerTick = 16;
+        // No effects.txt, `cast 12` é a aura pelo elemento e `caster 16` é o padrão por golpe (PLAN-0014 4.8).
+        const int ElementCastAura = 12, DefaultCasterEffect = 16;
 
         static readonly CasterKind[] Casters = { CasterKind.Player, CasterKind.Doram, CasterKind.Monster };
 
@@ -43,6 +51,9 @@ namespace Uninarok.RoImport.Core.Skills
         readonly IReadOnlyList<RoUseSkillFailCause> _causes;
         readonly ISoundLookup _sounds;
         readonly Func<string, bool> _effectKeyExists;
+        readonly RoEffectsTxt _imported;
+        readonly RoHerculesUnitTypes _units;
+        readonly Func<string, bool> _familyExists;
         readonly RoSkillDataResult _result = new RoSkillDataResult();
         readonly RoSkillDataReport _report;
 
@@ -52,6 +63,11 @@ namespace Uninarok.RoImport.Core.Skills
         // Every wav is resolved once (SoundKey rules), null when the catalog has no cue for it.
         readonly Dictionary<string, SoundCue> _cueByWav = new Dictionary<string, SoundCue>(SoundKey.Comparer);
         readonly HashSet<int> _skillsWithRow = new HashSet<int>();
+        readonly HashSet<int> _unknownSourceSkills = new HashSet<int>();
+        // Para a seção de importação: ids com linha autorada, linhas de relação que geraram algo e refs por origem.
+        readonly HashSet<int> _authoredEffectIds = new HashSet<int>();
+        readonly HashSet<int> _usedLines = new HashSet<int>();
+        readonly int[] _refsBySource = new int[Enum.GetValues(typeof(DataSource)).Length];
 
         readonly Dictionary<int, SkillRecord> _records = new Dictionary<int, SkillRecord>();
         readonly Dictionary<string, int> _idByName = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -59,7 +75,8 @@ namespace Uninarok.RoImport.Core.Skills
 
         RoSkillDataBuilder(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                            RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes,
-                           ISoundLookup sounds, Func<string, bool> effectKeyExists)
+                           ISoundLookup sounds, Func<string, bool> effectKeyExists, RoEffectsTxt imported,
+                           RoHerculesUnitTypes units, Func<string, bool> familyExists)
         {
             _client = client;
             _messages = messages ?? Array.Empty<RoMessageRow>();
@@ -68,6 +85,10 @@ namespace Uninarok.RoImport.Core.Skills
             _causes = causes ?? Array.Empty<RoUseSkillFailCause>();
             _sounds = sounds;
             _effectKeyExists = effectKeyExists;
+            _imported = imported;
+            _units = units;
+            _familyExists = familyExists;
+            _result.HasImported = imported != null;
             _report = _result.Report;
         }
 
@@ -76,14 +97,20 @@ namespace Uninarok.RoImport.Core.Skills
         /// no cue is stored); <paramref name="effectKeyExists"/> tells whether a normalised SPEC-0012 key has an asset (null: no
         /// path is checked); <paramref name="causes"/> is the list of <c>enum useskill_fail_cause</c>
         /// (<see cref="RoClifFailCauses"/>), null when clif.h is not available.
+        /// <paramref name="imported"/> é o <c>effects.txt</c> (FR-11), null sem a fonte (D16); <paramref name="units"/> e
+        /// <paramref name="familyExists"/> são os tipos de unidade do Hercules e o registro de famílias de procedurais
+        /// (PLAN-0014 4.5), ambos opcionais.
         /// </summary>
         public static RoSkillDataResult Build(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                                               RoSkillAuthored authored, ISoundLookup sounds, Func<string, bool> effectKeyExists,
-                                              IReadOnlyList<RoUseSkillFailCause> causes = null)
+                                              IReadOnlyList<RoUseSkillFailCause> causes = null,
+                                              RoEffectsTxt imported = null,
+                                              RoHerculesUnitTypes units = null,
+                                              Func<string, bool> familyExists = null)
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));
-            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists);
+            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported, units, familyExists);
             builder.Run();
             return builder._result;
         }
@@ -98,6 +125,8 @@ namespace Uninarok.RoImport.Core.Skills
             BuildEffects();
             BuildSkillEffects();
             BuildGlobals();
+            BuildFamilies();
+            BuildImportReport();
             BuildCoverage();
             BuildMessages();
             BuildConstants();
@@ -458,6 +487,7 @@ namespace Uninarok.RoImport.Core.Skills
                 if (!groups.TryGetValue(id, out var list)) groups[id] = list = new List<RoEffectPartRow>();
                 list.Add(row);
             }
+            _authoredEffectIds.UnionWith(groups.Keys);
 
             var reverse = new Dictionary<int, string>();
             foreach (var kv in _effectIds.OrderBy(k => k.Key, StringComparer.Ordinal))
@@ -466,9 +496,23 @@ namespace Uninarok.RoImport.Core.Skills
             var entries = new List<EffectEntry>();
             var parts = new List<EffectPart>();
             var missingPaths = new HashSet<string>(StringComparer.Ordinal);
-            foreach (int id in groups.Keys.OrderBy(i => i))
+            var ids = new SortedSet<int>(groups.Keys);
+            if (_imported != null)
             {
-                List<RoEffectPartRow> rows = groups[id].OrderBy(r => r.Part).ToList();   // OrderBy is stable: file order breaks ties
+                ids.UnionWith(_imported.Strs.Keys);
+                ids.UnionWith(_imported.Rows.Keys);
+                ids.UnionWith(_imported.Wavs.Keys);
+            }
+            foreach (int id in ids)
+            {
+                // A precedência é por id (D15): com qualquer linha autorada, nenhuma parte importada entra.
+                if (!groups.TryGetValue(id, out var group))
+                {
+                    entries.Add(AddImportedEntry(id, reverse.TryGetValue(id, out string imported) ? imported : "", parts, missingPaths));
+                    _entryIds.Add(id);
+                    continue;
+                }
+                List<RoEffectPartRow> rows = group.OrderBy(r => r.Part).ToList();   // OrderBy is stable: file order breaks ties
                 var entry = new EffectEntry { Id = id, FirstPart = parts.Count, PartCount = rows.Count, Source = rows[0].Source };
                 string name = null, refName = null;
                 for (int i = 0; i < rows.Count; i++)
@@ -485,6 +529,7 @@ namespace Uninarok.RoImport.Core.Skills
                 entry.Name = name ?? refName ?? (reverse.TryGetValue(id, out string alias) ? alias : "");
                 entries.Add(entry);
                 _entryIds.Add(id);
+                if (_imported != null) ListDivergence(id, rows[0], parts.GetRange(entry.FirstPart, entry.PartCount));
             }
 
             _result.Effects = entries.ToArray();
@@ -510,29 +555,10 @@ namespace Uninarok.RoImport.Core.Skills
 
         EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths, int partIndex)
         {
-            string asset = "";
-            string where = "effect " + Num(effectId) + " part " + Num(row.Part);
-            if (string.IsNullOrWhiteSpace(row.Asset))
-            {
-                _report.AddProblem(SectionEffectPaths, where + ": no asset path");
-                _result.Provenance.MarkPartWithoutAsset(partIndex);
-            }
-            else if (!Uninarok.Effects.EffectPath.TryNormalize(row.Asset, out string key))
-            {
-                asset = row.Asset.Trim();
-                _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
-                _result.Provenance.MarkPartWithoutAsset(partIndex);
-            }
-            else
-            {
-                asset = key;
-                if (_effectKeyExists != null && !_effectKeyExists(key))
-                {
-                    _result.Provenance.MarkPartWithoutAsset(partIndex);
-                    if (missingPaths.Add(key)) _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
-                }
-            }
-
+            // Uma parte Sound só toca o wav: sem asset, não há caminho a verificar (PLAN-0014 4.4).
+            string asset = row.Kind == EffectPartKind.Sound && string.IsNullOrWhiteSpace(row.Asset)
+                ? ""
+                : CheckAsset(row.Asset, "effect " + Num(effectId) + " part " + Num(row.Part), missingPaths, partIndex);
             string wav = row.Wav ?? "";
             return new EffectPart
             {
@@ -550,6 +576,167 @@ namespace Uninarok.RoImport.Core.Skills
                 Scale = row.Scale ?? 1f,
                 Direction = row.Direction ?? EffectDirection.None,
             };
+        }
+
+        // A chave normalizada de uma parte; caminho vazio, inválido ou sem asset é listado e marcado no índice da parte.
+        string CheckAsset(string raw, string where, HashSet<string> missingPaths, int partIndex)
+        {
+            string asset = "";
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                _report.AddProblem(SectionEffectPaths, where + ": no asset path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
+            }
+            else if (!Uninarok.Effects.EffectPath.TryNormalize(raw, out string key))
+            {
+                asset = raw.Trim();
+                _report.AddProblem(SectionEffectPaths, where + ": '" + asset + "' is not a valid path");
+                _result.Provenance.MarkPartWithoutAsset(partIndex);
+            }
+            else
+            {
+                asset = key;
+                if (_effectKeyExists != null && !_effectKeyExists(key))
+                {
+                    _result.Provenance.MarkPartWithoutAsset(partIndex);
+                    if (missingPaths.Add(key)) _report.AddProblem(SectionEffectPaths, key + " (" + where + ")");
+                }
+            }
+
+            return asset;
+        }
+
+        // ---- partes importadas do effects.txt (FR-11, PLAN-0014 4.8) ----------------------------------------------------
+
+        // As partes que a fonte dá a um id, na ordem str, linhas, som, cada uma com a linha de origem; sem cue e sem
+        // verificação de asset, para servirem também à comparação com as autoradas.
+        List<(EffectPart Part, int Line)> ImportedParts(int id)
+        {
+            var parts = new List<(EffectPart Part, int Line)>();
+            if (_imported.Strs.TryGetValue(id, out var strs))
+            {
+                int duration = _imported.LengthTicks.TryGetValue(id, out int ticks) ? ticks * MsPerTick : 0;
+                foreach (RoEffectsTxtStr str in strs)
+                {
+                    string raw = "texture/effect/" + Variant(str.File, str.RandomFrom, str.RandomTo) + ".str";
+                    EffectPart part = ImportedPart(EffectPartKind.Str, Uninarok.Effects.EffectPath.TryNormalize(raw, out string key) ? key : raw);
+                    part.DurationMs = duration;
+                    part.Attached = str.Attached;
+                    parts.Add((part, str.Line));
+                }
+            }
+            if (_imported.Rows.TryGetValue(id, out var rows))
+            {
+                foreach (RoEffectRow row in rows)
+                {
+                    EffectPart part = ImportedPart(KindOf(row.Kind), RoEffectRowParser.KeyFor(row));
+                    part.Attached = RoEffectRowParser.ToData(row, new List<string>(), new List<string>()).AttachedEntity;
+                    parts.Add((part, row.Line));
+                }
+            }
+            if (_imported.Wavs.TryGetValue(id, out var wavs))
+            {
+                foreach (RoEffectsTxtWav wav in wavs)
+                {
+                    string name = Variant(wav.File, wav.RandomFrom, wav.RandomTo);
+                    int free = wav.DelayMs == 0 ? parts.FindIndex(p => p.Part.Wav.Length == 0) : -1;
+                    EffectPart part = free >= 0 ? parts[free].Part : ImportedPart(EffectPartKind.Sound, "");
+                    part.Wav = name;
+                    if (free >= 0) parts[free] = (part, parts[free].Line);
+                    else
+                    {
+                        part.DelayMs = wav.DelayMs;
+                        parts.Add((part, wav.Line));
+                    }
+                }
+            }
+            return parts;
+        }
+
+        static EffectPart ImportedPart(EffectPartKind kind, string asset)
+        {
+            return new EffectPart { Kind = kind, Asset = asset, Wav = "", Duplicates = 1, Scale = 1f };
+        }
+
+        static EffectPartKind KindOf(RoEffectRowKind kind)
+        {
+            switch (kind)
+            {
+                case RoEffectRowKind.Part: return EffectPartKind.Part;
+                case RoEffectRowKind.Ring: return EffectPartKind.Ring;
+                case RoEffectRowKind.Spr: return EffectPartKind.Spr;
+                default: return EffectPartKind.Shake;
+            }
+        }
+
+        // Um nome com sorteio (%d) usa sempre a primeira variante (D17).
+        static string Variant(string file, int from, int to)
+        {
+            return to > 0 ? file.Replace("%d", Num(from)) : file;
+        }
+
+        EffectEntry AddImportedEntry(int id, string name, List<EffectPart> parts, HashSet<string> missingPaths)
+        {
+            List<(EffectPart Part, int Line)> imported = ImportedParts(id);
+            var entry = new EffectEntry { Id = id, Name = name, FirstPart = parts.Count, PartCount = imported.Count, Source = DataSource.Imported, ToCheck = true };
+            for (int i = 0; i < imported.Count; i++)
+            {
+                EffectPart part = imported[i].Part;
+                if (part.Kind != EffectPartKind.Sound)
+                    part.Asset = CheckAsset(part.Asset, "effect " + Num(id) + " part " + Num(i), missingPaths, parts.Count);
+                part.Cue = ResolveWav(part.Wav);
+                _result.Provenance.AddEffect(id, RoAuthoredAt.OfImported("part " + Num(i), imported[i].Line, _imported.Revision));
+                parts.Add(part);
+            }
+            ListRowWavDifferences(id);
+            return entry;
+        }
+
+        // O parâmetro wav= de uma linha part/ring não gera som; um nome que as linhas `wav` do id não têm é listado.
+        void ListRowWavDifferences(int id)
+        {
+            if (!_imported.Rows.TryGetValue(id, out var rows)) return;
+            var wavs = new HashSet<string>(SoundKey.Comparer);
+            if (_imported.Wavs.TryGetValue(id, out var lines))
+                foreach (RoEffectsTxtWav wav in lines) wavs.Add(Variant(wav.File, wav.RandomFrom, wav.RandomTo));
+            foreach (RoEffectRow row in rows)
+                foreach (var parameter in row.Parameters)
+                    if (parameter.Key == "wav" && !wavs.Contains(parameter.Value))
+                        _report.AddProblem(SectionImport, "effect " + Num(id) + ": wav=" + parameter.Value + " has no wav line");
+        }
+
+        // Um id com linhas autoradas e na fonte, com partes diferentes, é listado a cada execução (D15).
+        void ListDivergence(int id, RoEffectPartRow first, List<EffectPart> authored)
+        {
+            List<(EffectPart Part, int Line)> imported = ImportedParts(id);
+            if (imported.Count == 0) return;
+            if (authored.Count == imported.Count && !authored.Where((part, i) => !SamePart(part, imported[i].Part)).Any()) return;
+
+            var lines = new SortedSet<int>(imported.Select(p => p.Line));
+            _imported.Wavs.TryGetValue(id, out var wavs);
+            if (wavs != null) lines.UnionWith(wavs.Select(w => w.Line));
+
+            string text = "effect " + Num(id) + ": authored " + Describe(authored) + " (" + Where("effects", first) + "), imported " +
+                          Describe(imported.Select(p => p.Part)) + " (effects.txt lines " + string.Join(", ", lines.Select(Num)) + ")";
+            // A linha autorada declara o som; o importado nunca é copiado (PLAN-0014 4.4).
+            if (wavs != null && authored.All(p => p.Wav.Length == 0))
+                text += "; authored without sound (wav " + string.Join(", ", wavs.Select(w => w.File)) + ")";
+            _report.AddConflict(text);
+        }
+
+        static bool SamePart(EffectPart a, EffectPart b)
+        {
+            return a.Kind == b.Kind && a.Asset == b.Asset && SoundKey.Comparer.Equals(a.Wav, b.Wav) && a.DelayMs == b.DelayMs &&
+                   a.DurationMs == b.DurationMs && a.Loop == b.Loop && Math.Max((byte)1, a.Duplicates) == Math.Max((byte)1, b.Duplicates) &&
+                   a.DuplicateIntervalMs == b.DuplicateIntervalMs && a.Attached == b.Attached && a.HeightOffset == b.HeightOffset &&
+                   a.Scale == b.Scale && a.Direction == b.Direction;
+        }
+
+        static string Describe(IEnumerable<EffectPart> parts)
+        {
+            return "[" + string.Join(", ", parts.Select(p => p.Kind +
+                (p.Asset.Length > 0 ? " " + p.Asset : "") +
+                (p.Wav.Length > 0 ? " wav " + p.Wav + (p.DelayMs > 0 ? " at " + Num(p.DelayMs) + " ms" : "") : ""))) + "]";
         }
 
         // The cue of a wav name, looked up once per name (SoundKey rules); a name the catalog lacks has no cue and is listed once.
@@ -576,12 +763,20 @@ namespace Uninarok.RoImport.Core.Skills
             public byte Level;
             public string Text;
             public int Number;
+            public int Line;   // linha do effects.txt de uma ref importada
+            public DataSource Source;   // o padrão, Data, é o das refs decodificadas
         }
 
         sealed class PendingRow
         {
             public readonly List<RawRef> Refs = new List<RawRef>();
-            public bool NoEffect;
+            public bool SkillNone;   // `Role` none: a skill inteira
+            // `Effect` none: ocupa só a chave (skill, papel), em todos os níveis (D28).
+            public readonly SortedSet<SkillEffectRole> NoneRoles = new SortedSet<SkillEffectRole>();
+            // Onde o autorado ocupa cada papel (e a skill inteira), para a divergência com o importado.
+            public readonly Dictionary<SkillEffectRole, string> RoleAt = new Dictionary<SkillEffectRole, string>();
+            public string SkillNoneAt;
+            public bool NoEffect { get { return Refs.Count == 0 && (SkillNone || NoneRoles.Count > 0); } }
             public string WaveName = "", TargetWaveName = "";
             public bool Launch;
             public DataSource Source;
@@ -631,9 +826,11 @@ namespace Uninarok.RoImport.Core.Skills
                     if (!authored.TryGetValue(id, out var p)) authored[id] = p = new PendingRow { Source = row.Source };
                     if (row.ToCheck) p.ToCheck = true;
                     _result.Provenance.AddSkill(id, RoAuthoredAt.Of("skill-effects", row, "skill-effects " + (row.NoEffect ? "none" : row.Role.ToString())));
-                    if (row.NoEffect || (row.Effect != null && row.Effect.IsNone)) { p.NoEffect = true; continue; }
+                    if (row.NoEffect) { p.SkillNone = true; p.SkillNoneAt = Where("skill-effects", row); continue; }
                     if (row.Effect == null) continue;
-                    p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1 });
+                    if (!p.RoleAt.ContainsKey(row.Role)) p.RoleAt[row.Role] = Where("skill-effects", row);
+                    if (row.Effect.IsNone) { p.NoneRoles.Add(row.Role); continue; }
+                    p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1, Source = row.Source });
                 }
             }
 
@@ -642,11 +839,11 @@ namespace Uninarok.RoImport.Core.Skills
             {
                 int id = kv.Key;
                 PendingRow p = kv.Value;
-                if (p.NoEffect && p.Refs.Count > 0)
-                {
+                if (p.SkillNone && p.Refs.Count > 0)
                     _report.AddProblem(SectionSkillEffects, NameOf(id) + " has a none row and effect rows; the effect rows are used");
-                    p.NoEffect = false;
-                }
+                foreach (SkillEffectRole role in p.NoneRoles)
+                    if (p.Refs.Any(r => r.Role == role))
+                        _report.AddProblem(SectionSkillEffects, NameOf(id) + " " + role + " has a none row and effect rows; the effect rows are used");
                 if (decoded.TryGetValue(id, out PendingRow d))
                 {
                     string a = Signature(p), b = Signature(d);
@@ -659,6 +856,8 @@ namespace Uninarok.RoImport.Core.Skills
                 }
                 final[id] = p;
             }
+
+            if (_imported != null) ApplyImportedRefs(final, authored);
 
             var rows = new List<SkillEffectRow>();
             var refs = new List<SkillEffectRef>();
@@ -700,6 +899,7 @@ namespace Uninarok.RoImport.Core.Skills
                                 _report.AddProblem(SectionEffectIds, where + "effect " + Num(effectId) + (raw.Number >= 0 ? "" : " (" + raw.Text + ")"));
                             }
                         }
+                        _refsBySource[(int)raw.Source]++;
                         refs.Add(new SkillEffectRef { Role = raw.Role, Level = raw.Level, EffectId = effectId, Given = given });
                     }
                 }
@@ -741,6 +941,228 @@ namespace Uninarok.RoImport.Core.Skills
             return "[" + string.Join(",", items) + "]";
         }
 
+        // ---- relações importadas do effects.txt (FR-5, FR-11, PLAN-0014 4.8) --------------------------------------------
+
+        // As refs que a fonte dá a cada skill do catálogo, na ordem do arquivo: as linhas específicas e depois o fallback
+        // das linhas `skill`. ToTarget e Release não vêm da fonte.
+        SortedDictionary<int, List<RawRef>> ImportedRefs()
+        {
+            var result = new SortedDictionary<int, List<RawRef>>();
+            foreach (var skill in _imported.Relations.Where(r => r.Role != RoEffectsTxtRole.Caster).GroupBy(r => r.SkillId))
+            {
+                if (!KnownSourceSkill(skill.Key)) continue;
+                bool hasHit = skill.Any(r => r.Role == RoEffectsTxtRole.Hit);
+                // Qualquer linha `struck`, `used` ou `ground`, de qualquer lado e mesmo com -1, dispensa o `effectId` (D30).
+                bool hasStruckUsedOrGround = skill.Any(r => r.Role == RoEffectsTxtRole.StruckCaster || r.Role == RoEffectsTxtRole.StruckTarget
+                    || r.Role == RoEffectsTxtRole.UsedCaster || r.Role == RoEffectsTxtRole.UsedTarget
+                    || r.Role == RoEffectsTxtRole.GroundCell || r.Role == RoEffectsTxtRole.GroundCaster);
+                var refs = new List<RawRef>();
+                var given = new HashSet<SkillEffectRole>();   // papéis que as linhas específicas já dão
+
+                void Add(SkillEffectRole role, RoEffectsTxtRelation r)
+                {
+                    if (r.EffectId >= 0) refs.Add(new RawRef { Role = role, Text = Num(r.EffectId), Number = r.EffectId, Line = r.Line, Source = DataSource.Imported });
+                }
+
+                void Give(SkillEffectRole role, RoEffectsTxtRelation r)
+                {
+                    given.Add(role);
+                    Add(role, r);
+                }
+
+                foreach (RoEffectsTxtRelation r in skill)
+                {
+                    switch (r.Role)
+                    {
+                        case RoEffectsTxtRole.Hit: Give(SkillEffectRole.Hit, r); break;
+                        case RoEffectsTxtRole.StruckCaster:
+                        case RoEffectsTxtRole.UsedCaster:
+                        case RoEffectsTxtRole.GroundCaster: Give(SkillEffectRole.Caster, r); break;
+                        case RoEffectsTxtRole.StruckTarget:
+                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.GroundCell: Give(SkillEffectRole.Ground, r); break;
+                        case RoEffectsTxtRole.Cast:
+                            if (r.EffectId < 0) ListHiddenCastAura(r);
+                            else if (r.EffectId != ElementCastAura) Add(SkillEffectRole.Casting, r);
+                            break;
+                        case RoEffectsTxtRole.Skill:
+                            if (r.SkillWhen == "successEffectId") Add(SkillEffectRole.Success, r);
+                            else if (r.SkillWhen == "beforeHitEffectId" && !hasHit) Add(SkillEffectRole.BeforeHit, r);   // D29
+                            break;
+                    }
+                }
+
+                foreach (RoEffectsTxtRelation r in skill)
+                {
+                    if (r.Role != RoEffectsTxtRole.Skill) continue;
+                    SkillEffectRole role;
+                    switch (r.SkillWhen)
+                    {
+                        case "successEffectId":
+                        case "beforeHitEffectId": continue;
+                        case "hitEffectId":
+                            if (hasHit) continue;   // D29
+                            role = SkillEffectRole.Hit;
+                            break;
+                        case "beginCastEffectId": role = SkillEffectRole.Casting; break;
+                        case "effectIdOnCaster": role = SkillEffectRole.Caster; break;
+                        case "effectId":
+                            if (hasStruckUsedOrGround) continue;   // D30
+                            role = SkillEffectRole.Target;
+                            break;
+                        case "groundEffectId": role = SkillEffectRole.Ground; break;
+                        default:
+                            _report.AddProblem(SectionImport, "effects.txt line " + Num(r.Line) + ": skill " + NameOf(r.SkillId) + " has unknown when '" + r.SkillWhen + "'");
+                            continue;
+                    }
+                    if (!given.Contains(role)) Add(role, r);
+                }
+
+                if (refs.Count > 0) result[skill.Key] = refs;
+            }
+            return result;
+        }
+
+        bool KnownSourceSkill(int skillId)
+        {
+            if (_records.ContainsKey(skillId)) return true;
+            if (_unknownSourceSkills.Add(skillId))
+                _report.AddProblem(SectionImport, "effects.txt skill " + Num(skillId) + " is not in the catalog");
+            return false;
+        }
+
+        // `cast -1` diz que a skill não tem aura; a flag é autorada (FR-2), a importação só aponta a diferença.
+        void ListHiddenCastAura(RoEffectsTxtRelation r)
+        {
+            if ((_records[r.SkillId].Flags & SkillFlags.HideCastAura) == 0)
+                _report.AddConflict("cast aura " + NameOf(r.SkillId) + ": effects.txt line " + Num(r.Line) + " gives none, HideCastAura is clear");
+        }
+
+        // Precedência por (skill, papel): o importado vence o decodificado, o autorado vence os dois (D15, D28).
+        void ApplyImportedRefs(SortedDictionary<int, PendingRow> final, Dictionary<int, PendingRow> authored)
+        {
+            foreach (var kv in ImportedRefs())
+            {
+                int id = kv.Key;
+                authored.TryGetValue(id, out PendingRow a);
+                if (!final.TryGetValue(id, out PendingRow p)) final[id] = p = new PendingRow { Source = DataSource.Imported };
+                List<RawRef> own = a == null ? new List<RawRef>() : a.Refs.ToList();
+
+                var taken = new HashSet<SkillEffectRole>();   // papéis em que o importado entra
+                foreach (var role in kv.Value.GroupBy(r => r.Role))
+                {
+                    if (a != null && (a.SkillNone || a.NoneRoles.Contains(role.Key) || own.Any(r => r.Role == role.Key)))
+                    {
+                        List<RawRef> mine = own.Where(r => r.Role == role.Key).ToList();
+                        if (RoleSignature(mine) != RoleSignature(role))
+                        {
+                            if (!a.RoleAt.TryGetValue(role.Key, out string at)) at = a.SkillNoneAt;
+                            _report.AddConflict("skill effects " + NameOf(id) + " " + role.Key + ": authored " + RoleSignature(mine) + " (" + at +
+                                                "), imported " + RoleSignature(role) + " (effects.txt " + Lines(role) + ")");
+                        }
+                        continue;
+                    }
+
+                    // Só sem linha autorada ainda há refs decodificadas aqui: as autoradas já substituíram a skill (D3).
+                    List<RawRef> decoded = p.Refs.Where(r => r.Role == role.Key).ToList();
+                    if (a == null && decoded.Count > 0)
+                    {
+                        if (RoleSignature(decoded) != RoleSignature(role))
+                            _report.AddConflict("skill effects " + NameOf(id) + " " + role.Key + ": imported " + RoleSignature(role) +
+                                                " (effects.txt " + Lines(role) + "), client " + RoleSignature(decoded));
+                        p.Refs.RemoveAll(r => r.Role == role.Key);
+                    }
+                    taken.Add(role.Key);
+                }
+                if (taken.Count == 0) continue;
+
+                foreach (RawRef raw in kv.Value)
+                {
+                    if (!taken.Contains(raw.Role)) continue;
+                    int twice = own.FindIndex(r => Resolve(r) == raw.Number);
+                    if (twice >= 0)
+                        _report.AddConflict("skill effects " + NameOf(id) + ": effect " + Num(raw.Number) + " plays twice, authored " + own[twice].Role +
+                                            " and imported " + raw.Role + " (effects.txt line " + Num(raw.Line) + ")");
+                    p.Refs.Add(raw);
+                    _usedLines.Add(raw.Line);
+                    _result.Provenance.AddSkill(id, RoAuthoredAt.OfImported("skill-effects " + raw.Role, raw.Line, _imported.Revision));
+                }
+                if (a == null) p.Source = DataSource.Imported;
+                p.ToCheck = true;
+            }
+        }
+
+        // Os ids de um papel (com @nível quando há), em ordem ordinal; sem refs é `none`.
+        string RoleSignature(IEnumerable<RawRef> refs)
+        {
+            var items = new List<string>();
+            foreach (RawRef raw in refs)
+            {
+                int id = Resolve(raw);
+                items.Add((id >= 0 ? Num(id) : "?" + raw.Text) + (raw.Level > 0 ? "@" + Num(raw.Level) : ""));
+            }
+            if (items.Count == 0) return "none";
+            items.Sort(StringComparer.Ordinal);
+            return "[" + string.Join(",", items) + "]";
+        }
+
+        static string Lines(IEnumerable<RawRef> refs)
+        {
+            return "line " + string.Join(", ", refs.Select(r => r.Line).Distinct().Select(Num));
+        }
+
+        // `caster` é a exceção do padrão por golpe; a faixa autorada vence por skill.
+        void ApplyImportedPerBlow(SortedDictionary<int, int> exceptions, Dictionary<int, string> authoredAt)
+        {
+            foreach (RoEffectsTxtRelation r in _imported.Relations)
+            {
+                if (r.Role != RoEffectsTxtRole.Caster || !KnownSourceSkill(r.SkillId)) continue;
+                if (exceptions.TryGetValue(r.SkillId, out int authored))
+                {
+                    if (authored != r.EffectId)
+                        ListGlobalDivergence("per-blow " + NameOf(r.SkillId), authored, authoredAt[r.SkillId], r.EffectId, r.Line);
+                }
+                else if (r.EffectId != DefaultCasterEffect)
+                {
+                    exceptions[r.SkillId] = r.EffectId;
+                    _usedLines.Add(r.Line);
+                    CheckImportedEffect(r.EffectId, r.Line);
+                }
+            }
+        }
+
+        // `unit`: tipo de unidade de chão para efeito; a linha autorada (mesmo `none`) vence por tipo.
+        void ApplyImportedUnits(SortedDictionary<int, int> units, Dictionary<int, string> authoredAt)
+        {
+            foreach (RoEffectsTxtUnit unit in _imported.Units)
+            {
+                if (unit.Once) _report.AddProblem(SectionImport, "effects.txt line " + Num(unit.Line) + ": unit " + Num(unit.UnitType) + " once is not supported");
+                if (units.TryGetValue(unit.UnitType, out int authored))
+                {
+                    if (authored != unit.EffectId)
+                        ListGlobalDivergence("ground unit " + Num(unit.UnitType), authored, authoredAt[unit.UnitType], unit.EffectId, unit.Line);
+                }
+                else if (unit.EffectId >= 0)
+                {
+                    units[unit.UnitType] = unit.EffectId;
+                    _usedLines.Add(unit.Line);
+                    CheckImportedEffect(unit.EffectId, unit.Line);
+                }
+            }
+        }
+
+        void ListGlobalDivergence(string key, int authored, string authoredAt, int imported, int line)
+        {
+            _report.AddConflict(key + ": authored " + (authored >= 0 ? Num(authored) : "none") + " (" + authoredAt + "), imported " +
+                                (imported >= 0 ? Num(imported) : "none") + " (effects.txt line " + Num(line) + ")");
+        }
+
+        void CheckImportedEffect(int effectId, int line)
+        {
+            if (effectId >= 0 && !_entryIds.Contains(effectId))
+                _report.AddProblem(SectionEffectIds, "effects.txt line " + Num(line) + ": effect " + Num(effectId));
+        }
+
         // ---- globals (FR-5) -------------------------------------------------------------------------------------------
 
         void BuildGlobals()
@@ -748,6 +1170,8 @@ namespace Uninarok.RoImport.Core.Skills
             var units = new SortedDictionary<int, int>();
             var exceptions = new SortedDictionary<int, int>();
             var damageTypes = new SortedSet<int>();
+            var unitAt = new Dictionary<int, string>();
+            var exceptionAt = new Dictionary<int, string>();
             int[] aura = _result.CastAuraByElement;
 
             foreach (var row in _authored.Globals)
@@ -757,7 +1181,11 @@ namespace Uninarok.RoImport.Core.Skills
                     case "unit":
                     {
                         int effect = GlobalEffect(row);
-                        if (effect >= 0 && row.KeyNumber >= 0) units[row.KeyNumber] = effect;
+                        if (row.KeyNumber >= 0)
+                        {
+                            units[row.KeyNumber] = effect;
+                            unitAt[row.KeyNumber] = Where("globals", row);
+                        }
                         break;
                     }
                     case "aura":
@@ -781,7 +1209,11 @@ namespace Uninarok.RoImport.Core.Skills
                     {
                         int effect = GlobalEffect(row);
                         foreach (int id in ResolveSkills(row.KeySkill, "globals", row))
-                            if (!exceptions.ContainsKey(id)) exceptions[id] = effect;
+                        {
+                            if (exceptions.ContainsKey(id)) continue;
+                            exceptions[id] = effect;
+                            exceptionAt[id] = Where("globals", row);
+                        }
                         break;
                     }
                     case "perblow-damagetype":
@@ -792,7 +1224,14 @@ namespace Uninarok.RoImport.Core.Skills
                 }
             }
 
-            _result.GroundUnits = units.Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
+            if (_imported != null)
+            {
+                ApplyImportedPerBlow(exceptions, exceptionAt);
+                ApplyImportedUnits(units, unitAt);
+            }
+
+            // Um `unit` autorado `none` só ocupa o tipo.
+            _result.GroundUnits = units.Where(kv => kv.Value >= 0).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
             _result.PerBlow.ExceptSkills = exceptions.Keys.ToArray();
             _result.PerBlow.ExceptEffects = exceptions.Values.ToArray();
             _result.PerBlow.DamageTypes = damageTypes.Select(t => (byte)t).ToArray();
@@ -810,6 +1249,232 @@ namespace Uninarok.RoImport.Core.Skills
             else if (!_entryIds.Contains(id))
                 _report.AddProblem(SectionEffectIds, where + ": effect " + Num(id));
             return id;
+        }
+
+        // ---- famílias de procedurais (FR-8, FR-10, PLAN-0014 4.5) ------------------------------------------------------
+
+        // Classifica os ids usados (skills e globais) sem entrada, e os importados que esperam o porte, uma linha por grupo.
+        void BuildFamilies()
+        {
+            ListFamilyOverlaps();
+
+            var used = new SortedSet<int>(_result.SkillEffectRefs.Select(r => r.EffectId));
+            used.UnionWith(_result.GroundUnits.Select(u => u.EffectId));
+            used.UnionWith(_result.CastAuraByElement);
+            used.UnionWith(_result.PerBlow.ExceptEffects);
+            used.Add(_result.LockOnEffect);
+            used.Add(_result.CellMarkerEffect);
+            used.Add(_result.PerBlow.DefaultEffect);
+
+            var missing = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
+            var inUse = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
+            var noSource = new List<int>();
+
+            void Add(SortedDictionary<string, List<int>> groups, string family, int id)
+            {
+                if (!groups.TryGetValue(family, out var ids)) groups[family] = ids = new List<int>();
+                ids.Add(id);
+            }
+
+            foreach (int id in used)
+            {
+                if (id < 0 || _entryIds.Contains(id)) continue;
+                string family = FamilyOf(id);
+                if (family == null) noSource.Add(id);
+                else Add(missing, family, id);
+            }
+            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte.
+            foreach (EffectEntry entry in _result.Effects)
+            {
+                if (entry.Source != DataSource.Imported) continue;
+                string family = FamilyOf(entry.Id);
+                if (family != null && !IsRegistered(family)) Add(inUse, family, entry.Id);
+            }
+
+            foreach (string family in missing.Keys.Union(inUse.Keys).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                if (missing.TryGetValue(family, out var ids))
+                    _report.AddProblem(SectionFamilies, IsRegistered(family)
+                        ? "registered without entry, " + family + " " + IdList(ids) + " (missing effects/procedural-" + family + ".csv row)"
+                        : "pending " + family + " " + IdList(ids));
+                if (inUse.TryGetValue(family, out var imported))
+                    _report.AddProblem(SectionFamilies, "imported in use, pending " + family + " " + IdList(imported));
+            }
+            if (noSource.Count > 0) _report.AddProblem(SectionFamilies, "no source " + IdList(noSource));
+        }
+
+        // A primeira linha de families/ que contém o id vence; null quando nenhuma o contém.
+        string FamilyOf(int id)
+        {
+            foreach (RoFamilyRow row in _authored.Families)
+                if (id >= row.First && id <= row.Last) return row.Family;
+            return null;
+        }
+
+        bool IsRegistered(string family) { return _familyExists != null && _familyExists(family); }
+
+        void ListFamilyOverlaps()
+        {
+            IReadOnlyList<RoFamilyRow> rows = _authored.Families;
+            for (int i = 1; i < rows.Count; i++)
+            {
+                for (int j = 0; j < i; j++)
+                {
+                    int first = Math.Max(rows[i].First, rows[j].First), last = Math.Min(rows[i].Last, rows[j].Last);
+                    if (first > last || string.Equals(rows[i].Family, rows[j].Family, StringComparison.Ordinal)) continue;
+                    _report.AddProblem(SectionAuthored, Where("families", rows[i]) + ": effect " + Num(first) +
+                        (last > first ? "-" + Num(last) : "") + " is already of family '" + rows[j].Family + "' (" +
+                        Where("families", rows[j]) + "); the first row wins");
+                }
+            }
+        }
+
+        static string IdList(List<int> ids) { return "(" + Num(ids.Count) + "): " + string.Join(", ", ids.Select(Num)); }
+
+        // ---- seção de importação da listagem (FR-8, FR-11, PLAN-0014 4.5) ----------------------------------------------
+
+        // As divergências (conflitos), `unit once`, `wav=` de part/ring e as skills fora do catálogo são listadas onde acontecem.
+        void BuildImportReport()
+        {
+            if (_imported != null)
+            {
+                _report.ImportRevision = _imported.Revision;
+                ListLineCounts();
+                ListUnsupportedTypes();
+                ListUnhandledParameters();
+                ListUnsupportedStrAndWav();
+                foreach (string repeated in _imported.Repeated) _report.AddProblem(SectionImport, "repeated key, " + repeated);
+                foreach (string problem in _imported.Problems) _report.AddProblem(SectionImport, "malformed line, " + problem);
+                ListUnusedLineAssets();
+            }
+            _report.ImportSummary.Add("effect entries by origin: " + ByOrigin(source => _result.Effects.Count(e => e.Source == source)));
+            _report.ImportSummary.Add("skill effect refs by origin: " + ByOrigin(source => _refsBySource[(int)source]));
+            ListUnitTypes();
+        }
+
+        static string ByOrigin(Func<DataSource, int> count)
+        {
+            var origins = new[] { DataSource.Data, DataSource.Imported, DataSource.Lead, DataSource.Server, DataSource.Unknown };
+            return string.Join(", ", origins.Select(o => o + " " + Num(count(o))));
+        }
+
+        // Lidas: toda linha do tipo. Usadas: as que deram uma parte, uma duração, uma ref, uma exceção ou uma unidade.
+        void ListLineCounts()
+        {
+            var used = new Dictionary<string, int>(StringComparer.Ordinal);
+
+            void Use(string type, int count)
+            {
+                used.TryGetValue(type, out int total);
+                used[type] = total + count;
+            }
+
+            bool Imported(int id) => !_authoredEffectIds.Contains(id);
+
+            foreach (var kv in _imported.Strs.Where(kv => Imported(kv.Key))) Use("str", kv.Value.Count);
+            foreach (var kv in _imported.Wavs.Where(kv => Imported(kv.Key))) Use("wav", kv.Value.Count);
+            Use("length", _imported.LengthTicks.Keys.Count(id => Imported(id) && _imported.Strs.ContainsKey(id)));
+            foreach (var kv in _imported.Rows.Where(kv => Imported(kv.Key)))
+                foreach (RoEffectRow row in kv.Value)
+                    Use(row.Kind == RoEffectRowKind.Quake ? "func" : row.Kind.ToString().ToLowerInvariant(), 1);
+            foreach (var line in _imported.Relations.Where(r => _usedLines.Contains(r.Line)).GroupBy(r => r.Line))
+                Use(LineType(line.First().Role), 1);
+            Use("unit", _imported.Units.Count(u => _usedLines.Contains(u.Line)));
+
+            foreach (var kv in _imported.LineCounts.OrderBy(k => k.Key, StringComparer.Ordinal))
+            {
+                used.TryGetValue(kv.Key, out int count);
+                _report.ImportSummary.Add("lines " + kv.Key + ": read " + Num(kv.Value) + ", used " + Num(count));
+            }
+        }
+
+        static string LineType(RoEffectsTxtRole role)
+        {
+            switch (role)
+            {
+                case RoEffectsTxtRole.StruckCaster:
+                case RoEffectsTxtRole.StruckTarget: return "struck";
+                case RoEffectsTxtRole.UsedCaster:
+                case RoEffectsTxtRole.UsedTarget: return "used";
+                case RoEffectsTxtRole.GroundCell:
+                case RoEffectsTxtRole.GroundCaster: return "ground";
+                default: return role.ToString().ToLowerInvariant();
+            }
+        }
+
+        // `wav listener` está em UnsupportedCounts mas é um parâmetro, listado por id; por isso não tem primeira linha.
+        void ListUnsupportedTypes()
+        {
+            foreach (var kv in _imported.UnsupportedFirstLines.OrderBy(k => k.Key, StringComparer.Ordinal))
+                _report.AddProblem(SectionImport, "unsupported line type " + kv.Key + ": " + Num(_imported.UnsupportedCounts[kv.Key]) +
+                                                  " (first line " + Num(kv.Value) + ")");
+        }
+
+        // EffectRowData.Unhandled de toda linha da fonte, por nome: fora da referência ou com um valor que o player não desenha.
+        void ListUnhandledParameters()
+        {
+            var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (RoEffectRow row in _imported.Rows.Values.SelectMany(rows => rows))
+            {
+                foreach (string item in RoEffectRowParser.ToData(row, new List<string>(), new List<string>()).Unhandled)
+                {
+                    string name = item.Substring(0, item.IndexOf('='));
+                    counts.TryGetValue(name, out int count);
+                    counts[name] = count + 1;
+                }
+            }
+            foreach (var kv in counts)
+                _report.AddProblem(SectionImport, (RoEffectRowParser.KnownParameters.Contains(kv.Key) ? "unhandled value of parameter " : "unknown parameter ") +
+                                                  kv.Key + ": " + Num(kv.Value) + " lines");
+        }
+
+        void ListUnsupportedStrAndWav()
+        {
+            void List(int id, string text) => _report.AddProblem(SectionImport, "effect " + Num(id) + ": " + text);
+            string Draw(int from, int to) => " draw " + Num(from) + "-" + Num(to) + ", variant " + Num(from) + " used";
+
+            foreach (RoEffectsTxtStr str in _imported.Strs.OrderBy(kv => kv.Key).SelectMany(kv => kv.Value))
+            {
+                if (str.RandomTo > 0) List(str.EffectId, "str" + Draw(str.RandomFrom, str.RandomTo));
+                if (str.TextureFolder.Length > 0) List(str.EffectId, "str texture folder '" + str.TextureFolder + "' is not supported");
+                if (str.Once) List(str.EffectId, "str once is not supported");
+                if (str.Hold) List(str.EffectId, "str hold is not supported");
+            }
+            foreach (RoEffectsTxtWav wav in _imported.Wavs.OrderBy(kv => kv.Key).SelectMany(kv => kv.Value))
+            {
+                if (wav.RandomTo > 0) List(wav.EffectId, "wav" + Draw(wav.RandomFrom, wav.RandomTo));
+                if (wav.Listener) List(wav.EffectId, "wav listener is not supported");
+            }
+        }
+
+        // O asset de linha de um id autorado é gerado mas nenhuma parte da tabela o referencia (D22).
+        void ListUnusedLineAssets()
+        {
+            var ids = _imported.Rows.Keys.Where(_authoredEffectIds.Contains).OrderBy(i => i).ToList();
+            int assets = ids.Sum(id => _imported.Rows[id].Count);
+            _report.ImportSummary.Add("unused line assets (authored id): " + Num(assets) +
+                                      (ids.Count > 0 ? ", effects " + string.Join(", ", ids.Select(Num)) : ""));
+        }
+
+        // Conferência, não filtro: os tipos `unit` da fonte e de globals/ contra os UNT_ do Hercules.
+        void ListUnitTypes()
+        {
+            var types = new SortedSet<int>(_authored.Globals.Where(g => g.Kind == "unit" && g.KeyNumber >= 0).Select(g => g.KeyNumber));
+            if (_imported != null) types.UnionWith(_imported.Units.Select(u => u.UnitType));
+            if (types.Count == 0) return;
+            if (_units == null)
+            {
+                _report.AddProblem(SectionImport, "unit types not checked: no Hercules skill.h");
+                return;
+            }
+            foreach (int type in types)
+            {
+                if (!_units.TryGetNames(type, out IReadOnlyList<string> names))
+                    _report.AddProblem(SectionImport, "unit type " + Num(type) + " has no UNT_ in Hercules");
+                else if (names.Count > 1)
+                    _report.AddProblem(SectionImport, "unit type " + Num(type) + " collision: " + string.Join(", ", names));
+                else _report.ImportSummary.Add("unit type " + Num(type) + ": " + names[0]);
+            }
         }
 
         // ---- coverage (FR-5, FR-8, D7) --------------------------------------------------------------------------------

@@ -63,6 +63,9 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>An effect asset was written in this run, so the effect folder exists and needs its Addressables entry (PLAN-0012 4.10).</summary>
         internal bool EffectsConverted { get; set; }
 
+        /// <summary>O <c>effects.txt</c> desta execução, de cuja cópia saem as licenças do aviso (PLAN-0014 4.8); null: a configuração do projeto.</summary>
+        internal string EffectsTxtPath { get; set; }
+
         /// <summary>Where the ledgers (and the sprite sheet index, PLAN-0007 4.2) live.</summary>
         public string LedgerFolder => _ledgerFolder;
 

@@ -1,0 +1,6 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+841,,0,Procedural,texture/effect/_authored/performer_cones/841.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+842,,0,Procedural,texture/effect/_authored/performer_cones/842.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+843,,0,Procedural,texture/effect/_authored/performer_cones/843.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+844,,0,Procedural,texture/effect/_authored/performer_cones/844.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+845,,0,Procedural,texture/effect/_authored/performer_cones/845.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,

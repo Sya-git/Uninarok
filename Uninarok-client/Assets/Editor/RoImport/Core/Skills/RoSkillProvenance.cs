@@ -4,7 +4,7 @@ using Uninarok.SkillData;
 
 namespace Uninarok.RoImport.Core.Skills
 {
-    /// <summary>One authored value and where it was written: table, file, line, source and to-check (PLAN-0014 4.6, FR-9).</summary>
+    /// <summary>One authored or imported value and where it was written: table, file, line, source and to-check (PLAN-0014 4.6, FR-9).</summary>
     public sealed class RoAuthoredAt
     {
         /// <summary>What the row set, e.g. <c>flags</c>, <c>motion Player</c>, <c>part 2</c>, <c>skill-effects Target</c>.</summary>
@@ -35,6 +35,20 @@ namespace Uninarok.RoImport.Core.Skills
             };
         }
 
+        /// <summary>Um valor importado: a linha do <c>effects.txt</c>, com a revisão da fonte na nota (FR-11, D14).</summary>
+        internal static RoAuthoredAt OfImported(string field, int line, string revision)
+        {
+            return new RoAuthoredAt
+            {
+                Field = field,
+                File = "effects.txt",
+                Line = line,
+                Source = DataSource.Imported,
+                ToCheck = true,
+                Note = "revision " + revision,
+            };
+        }
+
         /// <summary><c>file:line</c>.</summary>
         public string Where { get { return File + ":" + Line.ToString(CultureInfo.InvariantCulture); } }
 
@@ -60,7 +74,7 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>The authored values of a skill (flags, motions, skill-effect rows), in the order they were applied.</summary>
         public IReadOnlyList<RoAuthoredAt> ForSkill(int skillId) { return _skills.TryGetValue(skillId, out var l) ? l : None; }
 
-        /// <summary>The authored part rows of an effect id.</summary>
+        /// <summary>The authored part rows of an effect id, or the <c>effects.txt</c> lines of an imported one.</summary>
         public IReadOnlyList<RoAuthoredAt> ForEffect(int effectId) { return _effects.TryGetValue(effectId, out var l) ? l : None; }
 
         /// <summary>The refusal row that mapped a cause, or null.</summary>

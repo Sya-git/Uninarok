@@ -18,7 +18,6 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 88,,0,Str,texture/effect/suffragium.str,effect/priest_suffragium.wav,,,,,,1,,,,Lead,1,
 91,,0,Str,texture/effect/benedictio.str,effect/priest_benedictio.wav,,,,,,1,,,,Lead,1,
 112,,0,Str,texture/effect/kyrie.str,effect/priest_kyrie_eleison_a.wav,,,,,,1,,,,Lead,1,the table comment says the target plays priest_kyrie_eleison_b; it also names a reduced variant kyrie_min (no column for it)
-113,,0,Str,texture/effect/magnus.str,effect/priest_magnus.wav,,,,,,0,,,,Lead,1,
 136,,0,Str,texture/effect/slowp.str,effect/priest_slowpoison.wav,,,,,,0,,,,Lead,1,
 141,,0,Str,texture/effect/pneuma1.str,,,,,,,0,,,,Lead,1,the table picks pneuma1 pneuma2 or pneuma3 at random per play
 152,,0,Str,texture/effect/holyhit.str,,,,,,,1,,,,Lead,1,

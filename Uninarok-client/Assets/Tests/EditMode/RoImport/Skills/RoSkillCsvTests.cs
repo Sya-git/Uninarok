@@ -68,6 +68,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual("Cause,HerculesName,MsiKey,Source,ToCheck,Note", H(RoSkillCsv.RefusalsHeader));
             Assert.AreEqual("Key,Value,Unit,Source,ToCheck,Note", H(RoSkillCsv.ConstantsHeader));
             Assert.AreEqual("State,Action,Source,ToCheck,Note", H(RoSkillCsv.ActorStatesHeader));
+            Assert.AreEqual("Effect,Family,Reference,Source,ToCheck,Note", H(RoSkillCsv.FamiliesHeader));
 
             var src = new MemSource().Add("flags", "x.csv", "Skill,Source,ToCheck", "SM_BASH,Data,1");
             var issues = NewIssues();
@@ -358,6 +359,24 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNull(b.Scale);
         }
 
+        // SPEC-0014 FR-11, plan 4.1 (D14): Kind Ring e aceito; Source Imported so vem da importacao.
+        [Test]
+        public void Effects_KindRing_Accepted_SourceImported_Refused()
+        {
+            var src = new MemSource().Add("effects", "e.csv", H(RoSkillCsv.EffectsHeader),
+                "16,EF_BASH,0,Ring" + ",,,," + ",,,," + ",,,," + "Lead,1,");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadEffects(src, issues);
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            Assert.AreEqual(EffectPartKind.Ring, rows[0].Kind);
+
+            var imported = NewIssues();
+            RoSkillCsv.ReadCoveredJobs(new MemSource().Add("covered-jobs", "a.csv", H(RoSkillCsv.CoveredJobsHeader),
+                "JT_A,Imported,1"), imported);
+            Assert.AreEqual(1, imported.Count, string.Join("; ", imported));
+            Assert.AreEqual(2, imported[0].Line);
+        }
+
         [Test]
         public void Effects_BadKindPartOrNumber_Listed()
         {
@@ -451,6 +470,80 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEqual(new[] { 4, 5, 6 }, issues.Select(i => i.Line).ToArray(), "bad value, bad key, colour without alpha");
         }
 
+        // ---- families (SPEC-0014 FR-10) ----
+
+        [Test]
+        public void Families_IdOrRange_FamilyAndReference()
+        {
+            var src = new MemSource().Add("families", "burst.csv", H(RoSkillCsv.FamiliesHeader),
+                "16,burst,src/fx/prims/burst.rs,Lead,1,n",
+                "54-59,rising_bands,,Data,0");
+            var authored = RoSkillAuthored.Load(src);
+
+            Assert.AreEqual(0, authored.Issues.Count, string.Join("; ", authored.Issues));
+            Assert.AreEqual(2, authored.Families.Count);
+            var a = authored.Families[0];
+            Assert.AreEqual(16, a.First);
+            Assert.AreEqual(16, a.Last);
+            Assert.AreEqual("burst", a.Family);
+            Assert.AreEqual("src/fx/prims/burst.rs", a.Reference);
+            Assert.AreEqual(DataSource.Lead, a.Source);
+            Assert.IsTrue(a.ToCheck);
+            Assert.AreEqual("n", a.Note);
+            Assert.AreEqual("burst.csv", a.File);
+            Assert.AreEqual(2, a.Line);
+
+            var b = authored.Families[1];
+            Assert.AreEqual(54, b.First);
+            Assert.AreEqual(59, b.Last);
+            Assert.AreEqual(string.Empty, b.Reference);
+        }
+
+        [Test]
+        public void Families_WrongHeader_FileSkipped()
+        {
+            var src = new MemSource().Add("families", "f.csv", "Effect,Family,Source,ToCheck,Note", "16,burst,Lead,1");
+            var issues = NewIssues();
+
+            Assert.AreEqual(0, RoSkillCsv.ReadFamilies(src, issues).Count);
+            Assert.AreEqual(1, issues.Count);
+            Assert.AreEqual("f.csv", issues[0].File);
+            Assert.AreEqual(1, issues[0].Line);
+            Assert.AreEqual("families", issues[0].Table);
+        }
+
+        [Test]
+        public void Families_Malformed_IsListedWithFileAndLine_AndTheRowIsSkipped()
+        {
+            var src = new MemSource().Add("families", "f.csv", H(RoSkillCsv.FamiliesHeader),
+                "59-54,burst,,Lead,1",       // 2: intervalo descendente
+                "EF_BASH,burst,,Lead,1",     // 3: um nome não é um id
+                ",burst,,Lead,1",            // 4: sem efeito
+                "16,,,Lead,1",               // 5: sem família
+                "16,burst,,Imported,1",      // 6: Imported é só da importação
+                "16,burst,,Lead,1");         // 7: válida
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadFamilies(src, issues);
+
+            Assert.AreEqual(1, rows.Count);
+            Assert.AreEqual(7, rows[0].Line);
+            CollectionAssert.AreEqual(new[] { 2, 3, 4, 5, 6 }, issues.Select(i => i.Line).ToArray());
+            Assert.IsTrue(issues.All(i => i.File == "f.csv" && i.Table == "families"));
+        }
+
+        [Test]
+        public void Families_DuplicateIdOrRange_FirstFileWins()
+        {
+            var src = new MemSource()
+                .Add("families", "b.csv", H(RoSkillCsv.FamiliesHeader), "16,other,,Lead,1")
+                .Add("families", "a.csv", H(RoSkillCsv.FamiliesHeader), "16,burst,,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadFamilies(src, issues);
+
+            Assert.AreEqual("burst", rows.Single().Family);
+            Assert.AreEqual("b.csv", issues.Single().File);
+        }
+
         // ---- duplicates across files ----
 
         [Test]
@@ -538,6 +631,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(0, authored.Globals.Count);
             Assert.AreEqual(0, authored.Refusals.Count);
             Assert.AreEqual(0, authored.Constants.Count);
+            Assert.AreEqual(0, authored.Families.Count);
             Assert.AreEqual(0, authored.Issues.Count, "an absent or empty file is not a problem");
         }
 

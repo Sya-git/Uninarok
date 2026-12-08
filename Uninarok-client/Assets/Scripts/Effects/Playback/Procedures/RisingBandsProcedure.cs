@@ -6,7 +6,8 @@ namespace Uninarok.Effects
     /// Família <c>rising_bands</c> (SPEC-0012 FR-13, plano 4.14, D52): faixas de segmentos em volta da âncora de agora, que
     /// crescem, ondulam e somem, e grupos de brilhos billboard que sobem por dentro delas. Comportamento da referência
     /// (rustnarok, objeto de cura), em forma fechada sobre o tick. Lotes: um por textura de faixa (na ordem em que aparecem),
-    /// o dos brilhos e o do clarão.
+    /// os dos brilhos e do clarão de cada conjunto de brilhos. As auras de cast (SPEC-0014 FR-10; rustnarok, src/fx/effects.rs, <c>turning</c> e
+    /// <c>bloom</c>) são os movimentos <see cref="RisingBandMotion.Turning"/> e <see cref="RisingBandMotion.Blooming"/>.
     /// </summary>
     internal sealed class RisingBandsProcedure : IEffectProcedure
     {
@@ -23,8 +24,17 @@ namespace Uninarok.Effects
         const float DiagonalToSide = 1.41421356f;         // Size é a meia diagonal do brilho
         const int FlashAge = 35, FlashStep = 7;           // clarão quando idade + 7 × k é 35 ou 36
 
+        // Ritmos fixos do cone que floresce; raios em centésimos de unidade RO, para os passos fecharem em 4,00.
+        const int BloomStartRadius = 410, BloomStartLean = 80, BloomRestartRadius = 337, BloomRestartLean = 74;
+        const int BloomWiden = 7, BloomFullRadius = 400, BloomGoneLean = 10;          // por tick: +0,07 e -1 grau
+        const int BloomRise = 10, BloomFall = 3;                                      // alpha abaixo e a partir de 4,00
+        const float BloomSwing = 0.3f;                                                // fração da altura que ondula
+        const int BloomRiseTicks = (BloomFullRadius - BloomRestartRadius + BloomWiden - 1) / BloomWiden;
+        const int BloomPeriod = BloomRiseTicks + (BloomRiseTicks * BloomRise + BloomFall - 1) / BloomFall;
+
         // Canais de sorteio: (faixa, passada, parâmetro); os brilhos ficam numa faixa própria.
         const int ChannelsPerBand = 1 << 16, ChannelsPerPass = 1 << 8, ChannelsPerSparkle = 4, SparkleChannels = 1 << 28;
+        const int SecondSparkleChannels = 1 << 29;
         const int StartChannel = 0, RadiusChannel = 1, HeightChannel = 2, SegmentHeightChannel = 3;
 
         public bool Layout(EffectAsset asset, int hits, ref EffectLayoutBuilder layout, out float lengthSeconds, out string problem)
@@ -56,18 +66,10 @@ namespace Uninarok.Effects
                 }
             }
 
-            var s = p.Sparkles;
-            if (HasSparkles(s))
+            if (!LayoutSparkles(p.Sparkles, data, ref layout) || !LayoutSparkles(p.SecondSparkles, data, ref layout))
             {
-                // Vivos ao mesmo tempo: os grupos nascidos durante a vida de um brilho, no máximo todos.
-                int alive = Mathf.Min((SparkleLife() - 1) / s.EveryTicks, s.LastTick / s.EveryTicks) + 1;
-                int quads = (int)System.Math.Min((long)alive * s.Count, int.MaxValue);
-                if (layout.Batch(s.Texture, data.SrcBlend, data.DstBlend, EffectFacing.Camera, quads) < 0
-                    || (HasFlashBatch(s) && layout.Batch(s.FlashTexture, data.SrcBlend, data.DstBlend, EffectFacing.Camera, quads) < 0))
-                {
-                    problem = "draws too many sparkles";
-                    return false;
-                }
+                problem = "draws too many sparkles";
+                return false;
             }
 
             lengthSeconds = p.LengthTicks * layout.ProcedureTickSeconds;
@@ -85,10 +87,18 @@ namespace Uninarok.Effects
                 int batch = batches;
                 if (IsFirstOfTexture(p.Bands, i)) batches++;
                 else batch = BandBatch(p.Bands, p.Bands[i].Texture);
-                WriteBand(p.Bands[i], i, batch, frame, ro, ref draw);
+                // Cura: o tick da volta. Auras: o tempo segue através das voltas do laço, sem emenda.
+                int age = p.Bands[i].Motion == RisingBandMotion.Wall ? frame.Tick : frame.Cycle * p.LengthTicks + frame.Tick;
+                WriteBand(p.Bands[i], i, batch, age, frame, ro, ref draw);
             }
 
-            if (HasSparkles(p.Sparkles)) WriteSparkles(p.Sparkles, batches, frame, ro, ref draw);
+            if (HasSparkles(p.Sparkles))
+            {
+                WriteSparkles(p.Sparkles, batches, SparkleChannels, frame, ro, ref draw);
+                batches += HasFlashBatch(p.Sparkles) ? 2 : 1;
+            }
+            if (HasSparkles(p.SecondSparkles))
+                WriteSparkles(p.SecondSparkles, batches, SecondSparkleChannels, frame, ro, ref draw);
         }
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
@@ -114,9 +124,20 @@ namespace Uninarok.Effects
             return batch;
         }
 
-        static bool HasSparkles(in RisingSparkles s) => s.Count > 0 && s.EveryTicks > 0 && s.LastTick >= 0;
+        static bool HasSparkles(in RisingSparkles s) => s.Count > 0 && s.EveryTicks > 0 && s.LastTick >= s.FirstTick;
 
         static bool HasFlashBatch(in RisingSparkles s) => s.FlashTexture >= 0 && s.FlashTexture != s.Texture;
+
+        // O lote dos brilhos de um conjunto e o do clarão, com lugar para os vivos ao mesmo tempo.
+        static bool LayoutSparkles(in RisingSparkles s, AuthoredData data, ref EffectLayoutBuilder layout)
+        {
+            if (!HasSparkles(s)) return true;
+            // Vivos ao mesmo tempo: os grupos nascidos durante a vida de um brilho, no máximo todos.
+            int alive = Mathf.Min((SparkleLife() - 1) / s.EveryTicks, (s.LastTick - s.FirstTick) / s.EveryTicks) + 1;
+            int quads = (int)System.Math.Min((long)alive * s.Count, int.MaxValue);
+            return layout.Batch(s.Texture, data.SrcBlend, data.DstBlend, EffectFacing.Camera, quads) >= 0
+                && (!HasFlashBatch(s) || layout.Batch(s.FlashTexture, data.SrcBlend, data.DstBlend, EffectFacing.Camera, quads) >= 0);
+        }
 
         static int BandAlpha(int tick, int fadeAge)
             => Mathf.Max(0, BandRise * Mathf.Max(0, Mathf.Min(tick + 1, Mathf.Min(BandRiseTicks, fadeAge)))
@@ -130,15 +151,36 @@ namespace Uninarok.Effects
         static int SparkleLife()
             => SparkleRiseAge + (SparkleRise - SparkleFall) * (SparkleRiseAge + 1) / SparkleFall;
 
+        // O cone em um tick, em forma fechada: o primeiro perde alpha a partir do inicial; cada renascido dura BloomPeriod
+        // ticks. Devolve o alpha; 0 no tick em que um cone some e outro nasce.
+        static int Bloom(int tick, int firstAlpha, out int radius, out int lean)
+        {
+            int gone = Mathf.Min((firstAlpha + BloomFall - 1) / BloomFall, BloomStartLean - BloomGoneLean) - 1;
+            if (tick < gone)
+            {
+                radius = BloomStartRadius + BloomWiden * (tick + 1);
+                lean = BloomStartLean - (tick + 1);
+                return firstAlpha - BloomFall * (tick + 1);
+            }
+
+            radius = lean = 0;
+            int since = tick - gone;
+            if (since <= 0) return 0;
+            int age = (since - 1) % BloomPeriod + 1;
+            radius = BloomRestartRadius + BloomWiden * age;
+            lean = BloomRestartLean - age;
+            return age <= BloomRiseTicks
+                ? BloomRise * age
+                : Mathf.Max(0, BloomRise * BloomRiseTicks - BloomFall * (age - BloomRiseTicks));
+        }
+
         // Cada passada é uma volta de segmentos; um quad liga cada segmento ao anterior, com a base no chão.
-        static void WriteBand(in RisingBand band, int index, int batch, in EffectProcedureFrame frame, float ro,
+        static void WriteBand(in RisingBand band, int index, int batch, int age, in EffectProcedureFrame frame, float ro,
             ref EffectDrawSpan draw)
         {
-            int age = frame.Tick;
-            int alpha = BandAlpha(age, band.FadeAge);
-            if (alpha <= 0) return;
+            int wallAlpha = band.Motion == RisingBandMotion.Wall ? BandAlpha(age, band.FadeAge) : 0;
+            if (band.Motion == RisingBandMotion.Wall && wallAlpha <= 0) return;
 
-            var color = new Color(band.Color.r, band.Color.g, band.Color.b, alpha / 255f);
             float grow = age <= GrowAge ? Mathf.Sin(age * Mathf.Deg2Rad) : 1f;
             int bandChannel = index * ChannelsPerBand;
             float sharedDraw = EffectRandom.Range(frame.Seed, bandChannel + ChannelsPerBand - 1, 0f, 1f);
@@ -146,15 +188,32 @@ namespace Uninarok.Effects
             for (int pass = 0; pass < band.Passes.Length; pass++)
             {
                 var ring = band.Passes[pass];
+                int alpha = wallAlpha, bloomRadius = 0, bloomLean = 0;
+                if (band.Motion == RisingBandMotion.Turning)
+                    alpha = ring.Alpha;
+                else if (band.Motion == RisingBandMotion.Blooming)
+                    alpha = Bloom(age, ring.Alpha, out bloomRadius, out bloomLean);
+                if (alpha <= 0) continue;
+
+                var color = new Color(band.Color.r, band.Color.g, band.Color.b, alpha / 255f);
                 int channel = bandChannel + pass * ChannelsPerPass;
                 float start = ring.RandomStart
                     ? EffectRandom.Range(frame.Seed, channel + StartChannel, 0f, 360f)
                     : ring.StartDegrees;
                 float radius = ring.Radius + EffectRandom.Range(frame.Seed, channel + RadiusChannel, 0f, ring.RadiusRandom);
+                float leanDegrees = ring.LeanDegrees;
+                if (band.Motion == RisingBandMotion.Turning)
+                    start += ring.TurnPerTick * age;
+                else if (band.Motion == RisingBandMotion.Blooming)
+                {
+                    radius = bloomRadius / 100f;
+                    leanDegrees = bloomLean;
+                }
                 float passDraw = band.SharedHeightDraw
                     ? sharedDraw
                     : EffectRandom.Range(frame.Seed, channel + HeightChannel, 0f, 1f);
-                float lean = ring.LeanDegrees * Mathf.Deg2Rad;
+                float lean = leanDegrees * Mathf.Deg2Rad;
+                float swing = Mathf.Sin((ring.WaveSpeed * age + ring.WavePhaseDegrees) % 360f * Mathf.Deg2Rad);
                 float outward = Mathf.Cos(lean), upward = Mathf.Sin(lean);
 
                 Vector3 lastBottom = default, lastTop = default;
@@ -163,9 +222,18 @@ namespace Uninarok.Effects
                     float heightDraw = ring.HeightPerSegment
                         ? EffectRandom.Range(frame.Seed, channel + SegmentHeightChannel + j, 0f, 1f)
                         : passDraw;
-                    int wave = (ring.WaveSpeed * age + WaveSegmentDegrees * j) % 360;
-                    float height = Mathf.Max(0f, (ring.Height + ring.HeightRandom * heightDraw)
-                                                 * (WaveBase + WaveSwing * Mathf.Sin(wave * Mathf.Deg2Rad)) * grow);
+                    float shape;
+                    if (band.Motion == RisingBandMotion.Wall)
+                    {
+                        int wave = (ring.WaveSpeed * age + WaveSegmentDegrees * j) % 360;
+                        shape = (WaveBase + WaveSwing * Mathf.Sin(wave * Mathf.Deg2Rad)) * grow;
+                    }
+                    else
+                    {
+                        float hump = Mathf.Sin(Mathf.PI * j / (band.Segments - 1));       // 0 nas pontas, 1 no meio
+                        shape = band.Motion == RisingBandMotion.Turning ? hump * grow : 1f + BloomSwing * hump * swing;
+                    }
+                    float height = Mathf.Max(0f, (ring.Height + ring.HeightRandom * heightDraw) * shape);
                     float theta = (start + band.SegmentStepDegrees * j) * Mathf.Deg2Rad;
                     var way = new Vector3(Mathf.Cos(theta), 0f, Mathf.Sin(theta));
                     var bottom = frame.AnchorNow + way * (radius * ro);
@@ -188,14 +256,16 @@ namespace Uninarok.Effects
             }
         }
 
-        // Um grupo de Count brilhos a cada EveryTicks até LastTick; no clarão o brilho troca de textura.
-        static void WriteSparkles(in RisingSparkles s, int batch, in EffectProcedureFrame frame, float ro, ref EffectDrawSpan draw)
+        // Um grupo de Count brilhos a cada EveryTicks, de FirstTick até LastTick; no clarão o brilho troca de textura.
+        static void WriteSparkles(in RisingSparkles s, int batch, int channels, in EffectProcedureFrame frame, float ro,
+            ref EffectDrawSpan draw)
         {
             int tick = frame.Tick;
-            int newest = Mathf.Min(tick, s.LastTick) / s.EveryTicks;
+            if (tick < s.FirstTick) return;
+            int newest = (Mathf.Min(tick, s.LastTick) - s.FirstTick) / s.EveryTicks;
             for (int group = 0; group <= newest; group++)
             {
-                int age = tick - group * s.EveryTicks;
+                int age = tick - s.FirstTick - group * s.EveryTicks;
                 int alpha = SparkleAlpha(age);
                 if (alpha <= 0) continue;
 
@@ -203,7 +273,7 @@ namespace Uninarok.Effects
                 float angle = SparklePhaseDegrees + SparkleSpinDegrees * (age + 1);
                 for (int k = 0; k < s.Count; k++)
                 {
-                    int channel = SparkleChannels + (group * s.Count + k) * ChannelsPerSparkle;
+                    int channel = channels + (group * s.Count + k) * ChannelsPerSparkle;
                     float x = EffectRandom.Range(frame.Seed, channel, -s.Spread, s.Spread);
                     float z = EffectRandom.Range(frame.Seed, channel + 1, -s.Spread, s.Spread);
                     float size = s.Size + EffectRandom.Range(frame.Seed, channel + 2, 0f, s.SizeRandom);

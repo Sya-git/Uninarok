@@ -278,4 +278,17 @@ namespace Uninarok.RoImport.Core.Skills
         public string Value { get; internal set; }
         public string Unit { get; internal set; }
     }
+
+    /// <summary><c>families/</c>: ids de efeito desenhados por uma família de procedural (SPEC-0014 FR-10).</summary>
+    public sealed class RoFamilyRow : RoSkillCsvRow
+    {
+        /// <summary>O id, ou o primeiro do intervalo.</summary>
+        public int First { get; internal set; }
+        /// <summary>O último id do intervalo (igual a First para um id só).</summary>
+        public int Last { get; internal set; }
+        /// <summary>Nome da família em <c>EffectProcedures</c>, como escrito.</summary>
+        public string Family { get; internal set; }
+        /// <summary>Arquivo de referência no rustnarok; vazio quando não informado.</summary>
+        public string Reference { get; internal set; }
+    }
 }

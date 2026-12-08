@@ -16,5 +16,13 @@ namespace Uninarok.RoImport.Editor.Skills
         /// <summary>Opens the read-only viewer of the built skill data (FR-9).</summary>
         [MenuItem("Tools/Ragnarok/Skills/Skill Data Viewer", priority = 52)]
         static void OpenSkillDataViewer() => RoSkillDataWindow.Open();
+
+        /// <summary>Regenerates docs/specs/0014-skill-data/rustnarok-paths.md when its content changes (FR-12).</summary>
+        [MenuItem("Tools/Ragnarok/Skills/Update Rustnarok Path Inventory")]
+        static void UpdateRustPathInventory() => RoRustPathInventoryTool.Run();
+
+        /// <summary>Regenerates docs/specs/0014-skill-data/visual-check.md, merging the existing file (FR-10, FR-11).</summary>
+        [MenuItem("Tools/Ragnarok/Skills/Update Visual Check List")]
+        static void UpdateVisualCheckList() => RoSkillVisualCheckTool.Run();
     }
 }

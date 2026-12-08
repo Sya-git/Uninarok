@@ -440,10 +440,12 @@ namespace Uninarok.RoImport.Editor.Skills
             EffectEntry e = _data.Effects[ei];
             sb.Append("Effect ").Append(N(e.Id)).Append(' ').Append(e.Name).Append(", ").Append(e.Source).Append(e.ToCheck ? " (to check)" : "").Append('\n');
             AppendParts(sb, e, "  ");
-            sb.Append("authored:\n");
-            var authored = _data.Provenance.ForEffect(id);
-            if (authored.Count == 0) sb.Append("  (no authored row)\n");
-            foreach (RoAuthoredAt a in authored) sb.Append("  ").Append(a.Field).Append(": ").Append(a.Where).Append(' ').Append(a.Source).Append('\n');
+            sb.Append("source:\n");
+            var sources = _data.Provenance.ForEffect(id);
+            if (sources.Count == 0) sb.Append("  (no authored row)\n");
+            foreach (RoAuthoredAt a in sources)
+                sb.Append("  ").Append(a.Field).Append(": ").Append(a.Where).Append(' ').Append(a.Source)
+                  .Append(string.IsNullOrEmpty(a.Note) ? "" : " (" + a.Note + ")").Append('\n');
         }
 
         void AppendParts(StringBuilder sb, EffectEntry e, string indent)

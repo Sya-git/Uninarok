@@ -5,13 +5,10 @@
 # A part with only a sound has no Kind, so a sound-only part is not authored (380 and 384 are only that), unless it plays with the STR of the same id (25 and 95), where the sound is joined to the STR part.
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
 23,,0,Str,texture/effect/stonecurse.str,,,,,,,1,,,,Lead,1,the table also plays the string-keyed sound stonecurse_sound (not an id; no wave named)
-25,,0,Str,texture/effect/firewall1.str,effect/ef_firewall.wav,,,,,,0,,,,Lead,1,the table picks firewall1 or firewall2 at random per play; the sound is a separate sound-only part in the table (joined to the STR here)
 29,,0,Str,texture/effect/lightning.str,,,,,,,1,,,,Lead,1,
 30,,0,Str,texture/effect/thunderstorm.str,effect/magician_thunderstorm.wav,,,,,,0,,,,Lead,1,
 52,,0,Str,texture/effect/windhit1.str,_hit_fist1.wav,,,,,,1,,,,Lead,1,the table picks windhit1 windhit2 or windhit3 and _hit_fist1 to _hit_fist3 at random per play
-89,,0,Str,texture/effect/stormgust.str,effect/wizard_stormgust.wav,,,,,,1,,,,Lead,1,
 90,,0,Str,texture/effect/lord.str,effect/wizard_fire_ivy.wav,,,,,,1,,,,Lead,1,
-92,,0,Str,texture/effect/meteor1.str,effect/wizard_meteor.wav,,,,,,1,,,,Lead,1,the table picks meteor1 to meteor4 at random per play; its second part is a function part (not authored)
 95,,0,Str,texture/effect/quagmire.str,effect/wizard_quagmire.wav,,,,,,0,,,,Lead,1,the sound is a separate sound-only part in the table (joined to the STR here)
 96,,0,Str,texture/effect/firepillar.str,effect/wizard_fire_pillar_a.wav,,,,,,0,,,,Lead,1,
 97,,0,Str,texture/effect/firepillarbomb.str,effect/wizard_fire_pillar_b.wav,,,,,,0,,,,Lead,1,

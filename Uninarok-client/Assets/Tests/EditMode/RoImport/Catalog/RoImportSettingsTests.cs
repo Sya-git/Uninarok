@@ -40,5 +40,18 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(RoImportSettings.instance.SkillDbPath, Is.Not.Null.And.Not.Empty, "the setting always yields a path");
             Assert.That(new RoImportOptions().SkillDbPath, Is.Null, "no override unless a run asks for one");
         }
+
+        // SPEC-0014 T9.2 (FR-11; PLAN-0014 §3, §4.6): the effects.txt path defaults to the local rustnarok copy and a run can override it.
+        [Test]
+        public void TheEffectsTxtPathDefaultsToTheRustnarokCopy()
+        {
+            Assert.That(RoImportSettings.DefaultEffectsTxtPath, Is.EqualTo("../Tools/refs/rustnarok-client/src/fx/effects.txt"));
+            Assert.That(RoImportSettings.instance.EffectsTxtPath, Is.Not.Null.And.Not.Empty, "the setting always yields a path");
+            Assert.That(new RoImportOptions().EffectsTxtPath, Is.Null, "no override unless a run asks for one");
+            Assert.That(new RoImportOptions().HerculesSkillHPath, Is.Null, "the skill.h is found beside the db unless a run asks for one");
+            var options = new RoImportOptions { EffectsTxtPath = "copy/effects.txt", HerculesSkillHPath = "server/skill.h" };
+            Assert.That(options.EffectsTxtPath, Is.EqualTo("copy/effects.txt"), "the run's override is kept");
+            Assert.That(options.HerculesSkillHPath, Is.EqualTo("server/skill.h"), "the run's override is kept");
+        }
     }
 }

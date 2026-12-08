@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
-    /// The authored data of PLAN-0014 §4.4, all nine tables read from CSV (FR-2..FR-8). Every row knows its file and line; malformed
+    /// The authored data of PLAN-0014 §4.4, all ten tables read from CSV (FR-2..FR-8, FR-10). Every row knows its file and line; malformed
     /// cells, wrong headers and duplicate keys are in <see cref="Issues"/>. A missing file or folder is an empty table, not an issue.
     /// </summary>
     public sealed class RoSkillAuthored
@@ -20,6 +20,7 @@ namespace Uninarok.RoImport.Core.Skills
         public IReadOnlyList<RoGlobalRow> Globals { get; private set; }
         public IReadOnlyList<RoRefusalRow> Refusals { get; private set; }
         public IReadOnlyList<RoConstantRow> Constants { get; private set; }
+        public IReadOnlyList<RoFamilyRow> Families { get; private set; }
         public IReadOnlyList<RoSkillCsvIssue> Issues { get; private set; }
 
         /// <summary>Reads every table from a source. Never throws.</summary>
@@ -37,6 +38,7 @@ namespace Uninarok.RoImport.Core.Skills
                 Globals = RoSkillCsv.ReadGlobals(source, issues),
                 Refusals = RoSkillCsv.ReadRefusals(source, issues),
                 Constants = RoSkillCsv.ReadConstants(source, issues),
+                Families = RoSkillCsv.ReadFamilies(source, issues),
                 Issues = issues,
             };
         }

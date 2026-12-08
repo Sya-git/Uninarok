@@ -1,0 +1,2 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+16,,0,Procedural,texture/effect/_authored/burst/16.proc,effect/ef_bash.wav,0,,,1,,1,,,,Lead,1,

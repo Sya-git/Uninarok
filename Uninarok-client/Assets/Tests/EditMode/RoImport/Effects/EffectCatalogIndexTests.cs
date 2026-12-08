@@ -132,6 +132,21 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.That(index.SourceMissing, Is.EqualTo(new[] { false, true }));
         }
 
+        // SPEC-0014 FR-11: um asset de linha importada não tem arquivo no client, então não é SourceMissing.
+        [Test]
+        public void SourceMissing_IsNotSetForImportedRowKeys()
+        {
+            const string imported = "texture/effect/_imported/15/0.part";
+            Make(Generated(imported), imported, EffectKind.Part);
+            Make(Generated("sprite/이팩트/gone.act"), Gone);
+
+            Run();
+
+            var index = Index();
+            Assert.That(index.Keys, Is.EqualTo(new[] { Gone, imported }));
+            Assert.That(index.SourceMissing, Is.EqualTo(new[] { true, false }));
+        }
+
         [Test]
         public void UnchangedIndex_IsNotRewritten_AndTheLedgerIsSkipped()
         {

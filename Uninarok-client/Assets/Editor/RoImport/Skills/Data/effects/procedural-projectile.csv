@@ -1,0 +1,2 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+24,,0,Procedural,texture/effect/_authored/fire_ball/fire_ball.proc,effect/ef_fireball.wav,0,,,1,,,,,,Lead,1,

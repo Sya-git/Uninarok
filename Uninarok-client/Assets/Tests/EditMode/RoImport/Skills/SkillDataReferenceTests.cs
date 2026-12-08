@@ -296,7 +296,7 @@ namespace Uninarok.RoImport.Tests
         [Test]
         public void Fr5_AThirdClassSkill_AnswersMissing()
         {
-            int skill = _ref.SkillId("RK_SONICWAVE");   // Rune Knight: listed by no covered job
+            int skill = _ref.SkillId("RK_RUNEMASTERY");   // Rune Knight: listed by no covered job, no row from any source
             foreach (RoCoveredJobRow covered in _ref.Authored.CoveredJobs)
                 Assert.That(Db.SkillsOf(_ref.Job(covered.Job)).ToArray(), Has.No.Member(skill), covered.Job + " lists it");
 

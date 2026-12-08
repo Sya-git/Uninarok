@@ -46,6 +46,9 @@ namespace Uninarok.RoImport.Core.Skills
 
         public RoSkillDataReport Report = new RoSkillDataReport();
 
+        /// <summary>false sem o <c>effects.txt</c>: o importador não reescreve EffectTable nem SkillEffects (FR-11, D16).</summary>
+        public bool HasImported;
+
         /// <summary>The file and line of each authored value; for the editor viewer, not part of any asset.</summary>
         public RoSkillProvenance Provenance = new RoSkillProvenance();
 
@@ -89,14 +92,16 @@ namespace Uninarok.RoImport.Core.Skills
         internal const string SectionSkillEffects = "skill effects";
         internal const string SectionGlobals = "globals";
         internal const string SectionAuthored = "authored rows";
+        internal const string SectionImport = "effects.txt import";
+        internal const string SectionFamilies = "effect families";
 
         /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
         static readonly string[] SectionOrder =
         {
             SectionDecoded, SectionMissingFiles, SectionUndecodable,
-            SectionCoverage, SectionUnresolved, SectionEffectIds,
+            SectionCoverage, SectionUnresolved, SectionEffectIds, SectionFamilies,
             SectionEffectDuplicates, SectionEffectNames, SectionEffectPaths, SectionWavs,
-            SectionActorStates, SectionConflicts,
+            SectionActorStates, SectionConflicts, SectionImport,
             SectionCatalog, SectionJobs, SectionMotions, SectionRefusals, SectionConstants, SectionSkillEffects, SectionGlobals,
             SectionAuthored,
         };
@@ -118,6 +123,18 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>Skill-to-effect refs whose effect name or id resolved to an id, and those whose EF_* name has no id (FR-5, FR-8).</summary>
         public int ResolvedEffectRefs;
         public int UnresolvedEffectRefs;
+
+        /// <summary>Caminho do <c>effects.txt</c>, dado por quem leu o arquivo; null imprime só o nome.</summary>
+        public string ImportSource;
+
+        /// <summary>Texturas citadas pelas linhas e ausentes dos dados, contadas por quem escreve os assets; null sem fonte.</summary>
+        public int? ImportMissingTextures;
+
+        /// <summary>Revisão da fonte; null = sem fonte, impressa como "ausente" (FR-11, D16).</summary>
+        internal string ImportRevision;
+
+        // Linhas informativas da seção de importação: impressas antes dos problemas e fora da contagem deles.
+        internal readonly List<string> ImportSummary = new List<string>();
 
         /// <summary>Authored value used over a different decoded one, each pair once per run (D3).</summary>
         public IReadOnlyList<string> Conflicts { get { return _conflicts; } }
@@ -215,6 +232,14 @@ namespace Uninarok.RoImport.Core.Skills
             }
             else items = Problems(section);
             Line(sb, section + " (" + Num(items.Count) + ")");
+            if (section == SectionImport)
+            {
+                Line(sb, "  source: " + (ImportRevision == null
+                    ? "ausente" + (ImportSource == null ? "" : " (" + ImportSource + ")")
+                    : (ImportSource ?? "effects.txt") + ", revision " + ImportRevision));
+                foreach (string line in ImportSummary) Line(sb, "  " + line);
+                if (ImportMissingTextures.HasValue) Line(sb, "  line asset textures missing: " + Num(ImportMissingTextures.Value));
+            }
             foreach (string item in items) Line(sb, "  " + item);
         }
 

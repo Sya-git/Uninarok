@@ -1,0 +1,3 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+27,,0,Procedural,texture/effect/_authored/spike_line/27.proc,,0,,,1,,1,,,,Lead,1,no wav row in effects.txt
+28,,0,Procedural,texture/effect/_authored/spike_line/28.proc,effect/ef_frostdiver2.wav,0,,,1,,1,,,,Lead,1,

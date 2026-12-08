@@ -1,0 +1,3 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+26,,0,Procedural,texture/effect/_authored/fall_per_hit/26.proc,effect/ef_icearrow1.wav,0,,,1,,1,,,,Lead,1,
+31,,0,Procedural,texture/effect/_authored/fire_bolt/fire_bolt.proc,effect/ef_firearrow1.wav,0,,,1,,1,,,,Lead,1,

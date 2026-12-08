@@ -52,26 +52,96 @@ namespace Uninarok.Effects
         public int TrailCount;                    // posições do rastro, o objeto inclusive
     }
 
-    // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem.
+    // Família `burst` (SPEC-0014 FR-10, PLAN-0014 4.9): disco e raios chapados na tela acima dos pés da âncora, por cima da
+    // cena. Comprimentos em pixels de tela (EffectSettings.PixelsPerCell).
+    [Serializable] public sealed class BurstParams : EffectProcedureParams
+    {
+        public int LifeTicks;                     // vida das partes e duração do efeito
+        public float RisePixels;                  // centro acima dos pés
+        public int DiscTexture;                   // índice em asset.Textures
+        public float DiscRadius;                  // <= 0: sem disco
+        public BurstAlpha DiscAlpha;
+        public int RayTexture, RayCount;
+        public float RayLength; public int RayLengthRandom;      // comprimento = rand(RayLengthRandom) + RayLength
+        public float RayGrowth; public int RayGrowthRandom;      // por tick, em décimos de pixel: rand + base
+        public float RayTurnDrag;                 // o giro perde 1/RayTurnDrag do inicial por tick
+        public BurstAlpha RayAlpha;
+    }
+
+    // Alpha 0..255: sobe Step por tick até Max; a partir de FadeTick desce até zero no fim da vida.
+    [Serializable] public struct BurstAlpha { public float Step, Max; public int FadeTick; }
+
+    // Família `performer_cones` (SPEC-0014 FR-10, PLAN-0014 4.9): cones de bolhas que giram em volta de quem toca ou dança,
+    // com os pés na âncora de agora. Cada cone é desenhado em duas camadas: uma branca, com o blend do asset, e depois uma
+    // somada na cor do efeito. A textura troca a cada tick. Comprimentos em unidades RO.
+    [Serializable] public sealed class PerformerConesParams : EffectProcedureParams
+    {
+        public int LifeTicks;                     // duração do efeito
+        public int FadeAge;                       // idade (tick + 1) a partir da qual o alpha cai
+        public int FirstTexture, TextureCount;    // índices em asset.Textures
+        public float Radius, Height;
+        public Color Color;                       // camada somada
+        public float Strength;                    // alpha da camada somada em relação à branca (no máximo 255)
+        public PerformerCone[] Cones;
+    }
+
+    [Serializable] public struct PerformerCone
+    {
+        public float StartDegrees, LeanDegrees;
+        public int WaveSpeed; public float WavePhaseDegrees;     // onda do topo, em graus por tick
+    }
+
+    // Família `spike_line` (SPEC-0014 FR-10, PLAN-0014 4.9): espinhos que sobem do chão, em linha da outra ponta até a âncora
+    // (um por tick) ou todos de uma vez em volta da âncora. Comprimentos em unidades RO.
+    [Serializable] public sealed class SpikeLineParams : EffectProcedureParams
+    {
+        public int Texture;                       // índice em asset.Textures
+        public int LengthTicks;                   // duração do efeito; na linha, também o limite de espinhos
+        public int ClusterCount;                  // > 0: tantos de uma vez na âncora; 0: linha
+        public float FirstRo, StepRo, ReachRo;    // só na linha: primeiro espinho, passo e distância da âncora que a encerra
+        public int LifeTicks, FadeTicks;          // vida de cada espinho; esmaece nos últimos FadeTicks
+        public int Alpha;                         // 0..255
+        public float DepthRo;                     // a base nasce abaixo do chão
+        public float SpeedRo, SpeedChangeRo;      // subida por tick e a variação dela
+        public int StopAge;                       // para de subir depois deste tick de vida
+        public EffectRange AroundRo, HalfRo, HeightRo, PitchDegrees;     // sorteios por espinho
+    }
+
+    // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
+    // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
-    { public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles; }
+    {
+        public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles;
+        public RisingSparkles SecondSparkles;     // segundo conjunto, com ritmo próprio (cura 325); Count 0: sem
+    }
 
     [Serializable] public struct RisingBand
     {
         public int Texture; public Color Color; public int FadeAge, Segments; public float SegmentStepDegrees;
         public bool SharedHeightDraw;             // um sorteio de altura para todas as passadas
         public RisingBandPass[] Passes;
+        public RisingBandMotion Motion;
     }
+
+    // Wall: muro que sobe, ondula e esmaece (cura). Turning: arco com o topo em lombada, que gira com alpha constante.
+    // Blooming: cone com o topo em lombada ondulante, que abre, deita, some e renasce. Turning e Blooming contam o tempo
+    // através das voltas do laço (Cycle × LengthTicks + Tick), sem emenda: quem toca em laço decide quando acabam.
+    public enum RisingBandMotion : byte { Wall, Turning, Blooming }
 
     [Serializable] public struct RisingBandPass
     {
         public float Radius, RadiusRandom, Height, HeightRandom; public bool HeightPerSegment;   // unidades RO
         public float LeanDegrees, StartDegrees; public bool RandomStart; public int WaveSpeed;
+        // Só em Turning e Blooming:
+        public int Alpha;                         // 0..255; Turning: constante; Blooming: o do primeiro cone
+        public float TurnPerTick;                 // Turning: graus por tick
+        public float WavePhaseDegrees;            // Blooming: fase da onda do topo (WaveSpeed graus por tick)
     }
 
     [Serializable] public struct RisingSparkles
     {
         public int EveryTicks, LastTick, Count, Texture, FlashTexture;                           // FlashTexture -1: sem clarão
         public Color Color; public float Spread, Size, SizeRandom, Rise, RiseRandom;             // unidades RO
+        public int FirstTick;                     // tick do primeiro grupo
     }
 }

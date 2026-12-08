@@ -20,12 +20,16 @@ namespace Uninarok.RoImport.Editor.Effects
     /// <see cref="RoIssueCode.EffectKeyPathMismatch"/> (it is still listed under its own key). <c>SourceMissing[i]</c> is true
     /// when a generated asset's source file (derived from its <c>Path</c>) is gone from the working data; authored assets have
     /// no source. Written in place, so an unchanged index is not touched; ledger <c>effect/_index</c>.
+    /// <para>As chaves sob <c>texture/effect/_imported/</c> (linhas importadas, SPEC-0014 FR-11) também não têm arquivo de
+    /// origem, como as autoradas: <c>SourceMissing</c> é sempre falso; os órfãos são removidos pelo ledger <c>effectrow</c>.</para>
     /// <para><c>UsesHits[i]</c> é derivado do asset (SPEC-0012 FR-13, plano 4.14, D47).</para>
     /// </summary>
     public sealed class RoEffectCatalogIndexConverter : IRoConverter
     {
         /// <summary>Raised when what the index holds changes.</summary>
         public const int RulesVersion = 2;
+
+        const string ImportedKeyPrefix = "texture/effect/_imported/";
 
         /// <summary>The job path of the index.</summary>
         public static RoPath JobPath => RoPath.Parse(RoEffectSpriteEntryConverter.LedgerCategory + "/_index");
@@ -124,8 +128,10 @@ namespace Uninarok.RoImport.Editor.Effects
         }
 
         // Existence only, through the importer's source; a key that is no source path (an authored or odd key) counts as present.
+        // As chaves de linhas importadas parecem caminhos, mas não são arquivos dos dados do client.
         static bool SourceGone(RoImportContext ctx, string key) =>
-            RoPath.TryParse(key, out var source) && !ctx.Source.TryGetFile(source, out _);
+            !key.StartsWith(ImportedKeyPrefix, StringComparison.Ordinal)
+            && RoPath.TryParse(key, out var source) && !ctx.Source.TryGetFile(source, out _);
 
         static string Fingerprint(EffectCatalogIndex index)
         {

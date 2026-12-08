@@ -1,6 +1,7 @@
 # skill-effects/mage.csv: the 64 skills of the mage batch (PLAN-0014 4.4, 4.7): Magician 14, Wizard 14, Sage 25 (WZ_ESTIMATION WZ_EARTHSPIKE WZ_HEAVENDRIVE also in Wizard), High Wizard 6, Professor 8.
 # Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
 # Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; beginCastEffectId = Casting; successEffectId = Success on the target; successEffectIdOnCaster = Success with the note "on the caster".
+# ToTarget: the effect that travels from the caster to the target (Soul Strike, Fire Ball, Frost Diver, Jupitel). Those skills have a Caster row with effect none beside it.
 # damageEffectIdOnCaster and damageEffectIdOnTarget (played as each damage packet arrives) have no role of their own: they are Caster and Target rows with that said in the Note.
 # beforeHitEffectIdOnCaster and hitEffectIdOnCaster (Water Ball) are BeforeHit and Hit rows with "on the caster" in the Note.
 # The table names a few effects by a string key instead of a number (stonecurse_sound, ef_magicpower, 405_ground, 522_ground): they have no id, so they get no row and are named in the Note of their skill.
@@ -11,16 +12,19 @@ MG_SIGHT,none,,,Lead,1,the table has no entry for it (the sight state effect 22 
 MG_NAPALMBEAT,Hit,,0,Lead,1,standard hit flash on each hit; EF_NAPALMBEAT (32) is never played for it
 MG_NAPALMBEAT,Hit,,1,Lead,1,EF_HIT2 on each hit
 MG_SAFETYWALL,none,,,Lead,1,the table has no entry; the ground unit effect lives in globals
-MG_SOULSTRIKE,Caster,,15,Lead,1,played as each damage packet arrives: one soul per hit
+MG_SOULSTRIKE,ToTarget,,15,Lead,1,the soul travelling to the target; played as each damage packet arrives: one soul per hit
+MG_SOULSTRIKE,Caster,,none,Lead,1,no effect on the caster; the travel is the ToTarget row
 MG_SOULSTRIKE,Hit,,0,Lead,1,standard hit flash on each hit
 MG_SOULSTRIKE,Hit,,1,Lead,1,EF_HIT2 with the first hit of each damage packet only
 MG_COLDBOLT,Target,,26,Lead,1,played as each damage packet arrives: one ice bolt per hit
 MG_COLDBOLT,Hit,,51,Lead,1,cold hit on each hit
-MG_FROSTDIVER,Caster,,27,Lead,1,played as the damage packet arrives (ice spikes along the line to the target)
+MG_FROSTDIVER,ToTarget,,27,Lead,1,the ice spikes along the line to the target; played as the damage packet arrives
+MG_FROSTDIVER,Caster,,none,Lead,1,no effect on the caster; the travel is the ToTarget row
 MG_FROSTDIVER,Hit,,51,Lead,1,cold hit
 MG_FROSTDIVER,Hit,,28,Lead,1,ice spikes bursting from the target
 MG_STONECURSE,Success,,23,Lead,1,on the target; the table also plays the string-keyed sound stonecurse_sound (no id)
-MG_FIREBALL,Caster,,24,Lead,1,played as each damage packet arrives (four fireballs thrown at the target)
+MG_FIREBALL,ToTarget,,24,Lead,1,the four fireballs thrown at the target; played as each damage packet arrives
+MG_FIREBALL,Caster,,none,Lead,1,no effect on the caster; the throw is the ToTarget row
 MG_FIREBALL,Hit,,49,Lead,1,fire hit; once when the damage lands
 MG_FIREBALL,Hit,,1,Lead,1,EF_HIT2; once when the damage lands
 MG_FIREWALL,Ground,,25,Lead,1,
@@ -39,8 +43,8 @@ WZ_SIGHTRASHER,Target,,62,Lead,1,
 WZ_SIGHTRASHER,Hit,,49,Lead,1,
 WZ_METEOR,Target,,92,Lead,1,
 WZ_METEOR,Hit,,49,Lead,1,
-WZ_JUPITEL,Target,,93,Lead,1,
-WZ_JUPITEL,BeforeHit,,94,Lead,1,
+WZ_JUPITEL,ToTarget,,93,Lead,1,the thunder travelling to the target
+WZ_JUPITEL,Caster,,none,Lead,1,no effect on the caster; before-hit 94 has no row
 WZ_VERMILION,Target,,90,Lead,1,
 WZ_VERMILION,Hit,,52,Lead,1,
 WZ_WATERBALL,BeforeHit,,116,Lead,1,the table plays it on the caster
