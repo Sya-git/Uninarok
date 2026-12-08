@@ -12,6 +12,7 @@ Base para FR-1 a FR-6.
 - **Só Unity e o que já existe:** o centro de áudio toca, junta sons iguais do mesmo instante, carrega e libera. Nenhum pacote novo.
 - **Código próprio** apenas para saber em que quadros a animação entrou (D1). As unidades não usam `Animator` nem `AnimationEvent`.
 - O catálogo resolve o nome do evento direto (com ou sem `.wav`, sem diferenciar maiúsculas). Nome ausente gera um aviso e silêncio.
+- O centro e o importador usam o catálogo de `SoundSettings`, que é `Data/Audio/SoundCatalog.asset` (o que o sync de sons gera).
 - `weapontable.lub` é bytecode. É lido só por `RoLubReader`. A tabela atual tem uma linha para cada tipo de 0 a 30. Para a mão nua ela diz `_hit_mace.wav`, que não é usado (D7).
 - Um `SoundCue` já aceita vários clipes e o centro sorteia um a cada vez que toca.
 - A animação de ataque de mão vazia não nomeia som em nenhum corpo de jogador; o som do golpe vem da tabela (FR-6).
@@ -19,7 +20,7 @@ Base para FR-1 a FR-6.
 
 ## 2. Arquitetura
 
-Satisfaz FR-1 a FR-5.
+Satisfaz FR-1 a FR-6.
 
 ```mermaid
 flowchart LR
@@ -40,7 +41,7 @@ flowchart LR
 
 ## 3. Assemblies e layout de arquivos
 
-Satisfaz FR-1 a FR-5. Nenhum assembly nem referência nova.
+Satisfaz FR-1 a FR-6. Nenhum assembly nem referência nova.
 
 | Assembly | Arquivos |
 |---|---|
@@ -74,6 +75,7 @@ public void Freeze(int frame);       // pose de cast: congela sem anular a entra
 | `OnceHold`, `OnceEnd` | até o último quadro; parado nele, 0 |
 | `FitMs` | pelo tempo, com a contagem da ação atual; virar não cria entrada |
 | Após `SetFrame` | 0 (quem já morreu ao aparecer não soa) |
+| Fatia da ação (`SliceFirst`, `SliceCount`) | só os quadros da fatia; `EnteredFrame` já soma `SliceFirst` |
 
 ### 4.2 Eventos da unidade
 
@@ -87,6 +89,7 @@ public SpriteAnimation AnimationOf(PartSlot slot);  // null sem a parte
 ```
 
 - `Step` emite os eventos depois de compor e antes de `AnimationEnded`.
+- `PlayFrozen` passa a usar `Freeze` no lugar de `SetFrame`.
 - Para cada posição de 4.1 e cada parte desenhada, o quadro da parte vem de `UnitClock.PartFrame`. O `EventId` dele é emitido.
 - Jogador parado ou sentado (quadro = direção da cabeça): as partes emitem só quando `Started`. Headgear animado emite a cada tick.
 - `UnitView` deixa de assinar `SpriteActor.FrameEvent`. Assim, mudança de direção, câmera ou visual não emite nada.
@@ -108,13 +111,15 @@ public sealed class UnitSounds
 }
 ```
 
-- `OnFrameEvent`: só nomes terminados em `.wav`; `TryResolve`; `PlayOn(cue, view.transform, category)`. Sons iguais no mesmo instante o centro já junta.
+- `hits` nulo (centro vazio): `PlayHit` e `PlayBareSwing` não fazem nada.
+- `OnFrameEvent`: só nomes terminados em `.wav` (comparação ordinal, sem diferenciar maiúsculas); `TryResolve`; `PlayOn(cue, view.transform, category)`. Sons iguais no mesmo instante o centro já junta.
 - `Preload`: junta os `.wav` de `Events` das partes e pede `PreloadScope.Map`. Cada `SpriteAnimation` é pedida uma vez por mapa. Ninguém espera a carga.
 - `ForgetPreloads`: limpa esse registro. A liberação é do `EndMapScope`, já ligado na troca de mapa.
 
 Ligação:
 
-- `WorldPresenter.Sounds` (opcional). `NewView` assina os dois eventos da view.
+- `WorldPresenter.Sounds` (opcional). `NewView` assina os dois eventos da view com métodos do próprio presenter, que leem `Sounds` na hora da chamada: 64 views nascem no construtor, antes de `Sounds` existir.
+- `Show` de uma unidade sem movimento em curso (`Kind` `None`) guarda em `_motionVersions[slot]` a versão atual da timeline, e não 0. Sem isso, um morto num slot reaproveitado cai de novo e soa.
 - `Show` chama `Preload`, porque a view própria é mantida entre mapas e não recarrega.
 - `ReleaseAll` chama `ForgetPreloads`.
 - `WorldBootstrap.UsePresenter` cria `UnitSounds(SoundSystem.Centre, SoundSystem.UnitsCategory, SoundSystem.WeaponHits)`.
@@ -141,7 +146,7 @@ public sealed class WeaponHitSounds : ScriptableObject
     public SoundCue NonPlayerSound;        // vazia; o importador não toca nela
     public Row BareSwing;                  // golpe de mão vazia (FR-6)
     public SoundCue Of(int hit);           // null: silêncio
-    public IReadOnlyList<SoundCue> Cues(); // as não nulas, BareSwing incluída
+    public IReadOnlyList<SoundCue> Cues(); // as não nulas, BareSwing e NonPlayerSound incluídas
     public void Import(int type, string name, SoundCue fresh);
     public void ImportBareSwing(SoundCue fresh);   // mesma regra de Import
 }
@@ -195,13 +200,13 @@ public event Action<uint, int> HitShown;   // alvo, linha da tabela
 - Golpes de skill (`AddSkillBlow`, `HoldSkillBlow`) guardam `None`.
 - Flecha: o som sai com o número, porque nasce em `Show`.
 - Sem catálogo de sprites, o jogador usa a linha 0.
-- `WorldBootstrap` assina `HitShown` após `UseCombat` e chama `PlayHit(presenter.ViewOf(alvo), linha)`.
+- `WorldBootstrap.Connect` assina `HitShown` logo após `UseCombat`. O presenter ainda não existe ali: o handler o lê na hora da chamada e faz `PlayHit(presenter.ViewOf(alvo), linha)` por `presenter.Sounds`.
 
 ### 4.6 Som do golpe de mão vazia
 
 Satisfaz FR-6.
 
-- `CombatTimeline`: o `Motion` ganha `bool BareSwing`. Só `Add` (ataque normal) o liga, quando o atacante é jogador e o tipo das duas mãos é 0. Os movimentos de skill ficam com `false`.
+- `CombatTimeline`: `UnitMotion` ganha `bool BareSwing`. Só `Add` (ataque normal) o liga, quando o atacante é jogador e o tipo das duas mãos é 0. Os movimentos de skill ficam com `false`.
 - `WorldPresenter`: ao iniciar a animação de um `MotionKind.Attack` com `BareSwing`, chama `Sounds.PlayBareSwing(view)`.
 - O som sai no início do movimento, acertando ou errando.
 
@@ -216,22 +221,23 @@ Satisfaz FR-3, FR-4.
 
 ## 6. Plano de testes
 
-Satisfaz FR-1 a FR-5. Rodam sem servidor e sem dispositivo de áudio.
+Satisfaz FR-1 a FR-6. Rodam sem servidor e sem dispositivo de áudio. Um teste ignorado por falta de dados não conta como aprovado.
 
 | Testes | Cobrem | Dados externos |
 |---|---|---|
 | `UnitClockTests` (ampliado): cada linha da tabela de 4.1 | FR-2 | não |
-| `UnitViewSoundEventTests`: todas as partes; três ciclos, três eventos; quadro pulado; virar e trocar visual não repetem; parado | FR-1, FR-2 | não |
-| `UnitSoundsTests`: `atk` ignorado; ausente em silêncio; categoria; preload uma vez por mapa; `PlayHit` com linha vazia e alvo nulo; zero alocação com um centro contador | FR-1, FR-3, FR-5 | não |
-| PlayMode `WorldPresenterPlayTests` (ampliado): preload ao aparecer, também da view própria após troca de mapa | FR-3 | não |
+| `UnitViewSoundEventTests`: todas as partes; três ciclos, três eventos; quadro pulado; virar e trocar visual não repetem; parado | FR-1, FR-2 | sim (catálogo de sprites) |
+| `UnitSoundsTests`: `atk` ignorado; ausente em silêncio; categoria; preload uma vez por mapa; `PlayHit` com linha vazia, alvo nulo, `hits` nulo e não jogador; zero alocação com um centro contador | FR-1, FR-3, FR-5 | só o preload (catálogo de sprites) |
+| PlayMode `WorldPresenterPlayTests` (ampliado): preload ao aparecer, também da view própria após troca de mapa; view pré-criada soa; morto em slot reaproveitado não cai nem soa | FR-1, FR-3 | sim (catálogo de sprites) |
+| PlayMode `WorldBootstrapPlayTests` (ampliado): um número de dano toca o som no alvo, num centro falso | FR-5 | sim (catálogo de sprites) |
 | `RoWeaponHitTableTests`: texto Lua sintético | FR-4 | não |
-| `RoWeaponHitTableDataTests`: arco → `_hit_arrow.wav`, todo wav resolve no catálogo, os quatro de soco incluídos | FR-4 | sim |
+| `RoWeaponHitTableDataTests`: arco → `_hit_arrow.wav`, no catálogo de `SoundSettings` resolvem todo wav da tabela, os quatro `_hit_fist` e `attack_fist.wav` | FR-4, FR-6 | sim |
 | `WeaponHitSoundsTests`: reimportação mantém edição e linha esvaziada; `Of`; `Cues` | FR-4 | não |
 | `SoundPreloadTests` (ampliado): cues da tabela sobrevivem a `EndMapScope` | FR-4 | não |
 | `CombatTimelineTests` (ampliado): um por número, no momento dele; duas mãos; não jogador; miss, lucky, zero, total e skill sem som | FR-5 | não |
 | `CatalogWeaponTypesTests` (ampliado): `HandTypesOf`, incluindo katar | FR-5 | sim |
 | `CombatTimelineTests` (ampliado): `BareSwing` no jogador sem arma, também no miss; não com arma, skill ou monstro | FR-6 | não |
-| PlayMode `WorldPresenterPlayTests` (ampliado): o soco toca ao iniciar o movimento, uma vez | FR-6 | não |
+| PlayMode `WorldPresenterPlayTests` (ampliado): o soco toca ao iniciar o movimento, uma vez | FR-6 | sim (catálogo de sprites) |
 
 - **Testes junto:** cada componente e seus testes saem na mesma tarefa.
 - **Manual (dono):** a luta com o poring em prt_fild08, de ouvido.
@@ -239,7 +245,7 @@ Satisfaz FR-1 a FR-5. Rodam sem servidor e sem dispositivo de áudio.
 
 ## 7. Migração e compatibilidade
 
-Satisfaz FR-1, FR-4, FR-5.
+Satisfaz FR-1, FR-4, FR-5, FR-6.
 
 - Sprites, cenas e cues não mudam. Nada precisa de reconversão.
 - Os fakes de `IWeaponTypes` nos testes ganham `HandTypesOf`.
@@ -262,7 +268,6 @@ Satisfaz FR-1, FR-4, FR-5.
 ## 9. Riscos
 
 - **Limite do centro.** Muitos monstros iguais ficam limitados a `MaxCopies` por cue (4).
-- **Addressables com mudanças locais.** `AddressableAssetSettings.asset` e `audio.asset` têm alterações não commitadas do dono. Este plano não precisa tocá-los; os commits não podem levá-los.
 
 ## 10. Rastreabilidade
 
