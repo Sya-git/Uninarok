@@ -6,15 +6,18 @@ using UnityEngine;
 using Uninarok.Audio;
 using Uninarok.Audio.Editor;
 using Uninarok.Effects;
+using Uninarok.RoImport.Core.Effects;
 using Uninarok.RoImport.Core.Output;
 using Uninarok.RoImport.Core.Results;
 using Uninarok.RoImport.Core.Skills;
 using Uninarok.RoImport.Core.Source;
 using Uninarok.RoImport.Editor.Catalog;
+using Uninarok.RoImport.Editor.Ledger;
 using Uninarok.RoImport.Editor.Pipeline;
 using Uninarok.RoImport.Editor.Ui;
 using Uninarok.RoImport.Editor.Writing;
 using Uninarok.SkillData;
+using RoImportApi = Uninarok.RoImport.Editor.Pipeline.RoImport;
 
 namespace Uninarok.RoImport.Editor.Skills
 {
@@ -24,7 +27,7 @@ namespace Uninarok.RoImport.Editor.Skills
         /// <summary>Assets created or changed; 0 on a run with nothing new (FR-1).</summary>
         public int Written;
 
-        /// <summary>Assets whose content was identical, so nothing was written.</summary>
+        /// <summary>Assets left alone: identical content, or one of the two effect tables kept because there is no effects.txt (D16).</summary>
         public int Unchanged;
 
         /// <summary>The Addressables changes made (0 when the layout was already there or the run does not touch the project's layout).</summary>
@@ -42,7 +45,8 @@ namespace Uninarok.RoImport.Editor.Skills
     /// <summary>
     /// The skill data import (PLAN-0014 2, 4.6; SPEC-0014 FR-1, FR-8, FR-9): decodes the client files and reads the server db and the
     /// authored CSVs, builds the six assets with <see cref="RoSkillDataBuilder"/>, writes each one only when its content changed, and
-    /// prints the listing. Expected problems (a missing file, an entry that cannot be decoded) are one warning each and never stop
+    /// prints the listing. With the local copy of <c>effects.txt</c> (SPEC-0014 FR-11) it also writes the effect line assets and
+    /// rebuilds the effect index before building; without it those and the two effect tables are kept. Expected problems (a missing file, an entry that cannot be decoded) are one warning each and never stop
     /// the run. Editor only, main thread, synchronous.
     /// </summary>
     public static class RoSkillDataImporter
@@ -53,7 +57,8 @@ namespace Uninarok.RoImport.Editor.Skills
         const string Tag = "[RoSkillData] ";
 
         /// <summary>
-        /// Imports the skill data. <paramref name="write"/> false builds and prints only: no asset is touched (the listing menu).
+        /// Imports the skill data. <paramref name="write"/> false builds and prints only: no asset, line asset, ledger or index is
+        /// touched (the listing menu).
         /// </summary>
         public static RoSkillDataImportResult Run(RoImportOptions options = null, bool write = true)
         {
@@ -93,6 +98,17 @@ namespace Uninarok.RoImport.Editor.Skills
             string authoredRoot = options.SkillAuthoredFolder ?? Path.Combine(ProjectRoot, RoSkillAuthored.DefaultRelativeRoot);
             var authored = RoSkillAuthored.LoadFromDisk(authoredRoot);
 
+            // 2b. O effects.txt (FR-11): os assets das linhas e o índice vêm antes do passo 3, que confere as chaves.
+            string effectsTxt = !string.IsNullOrWhiteSpace(options.EffectsTxtPath) ? options.EffectsTxtPath : RoImportSettings.instance.EffectsTxtPath;
+            RoEffectsTxt imported = RoEffectsTxt.Load(Path.GetFullPath(Path.Combine(ProjectRoot, effectsTxt)));
+            RoEffectRowWriteResult rows = null;
+            if (imported == null)
+                Debug.LogWarning(Tag + RoIssueCode.SourceMissing + ": effects.txt not found (" + effectsTxt +
+                                 "); the effect line assets, EffectTable and SkillEffects are kept as they are");
+            else
+                rows = ImportEffectRows(options, data, roots, imported, write);
+            RoHerculesUnitTypes units = ReadUnits(options, dbPath);
+
             // 3. The sounds and the effect keys the builder resolves against.
             ISoundLookup sounds = options.SkillSounds;
             if (sounds == null)
@@ -102,11 +118,15 @@ namespace Uninarok.RoImport.Editor.Skills
                     Debug.LogWarning(Tag + RoIssueCode.SourceMissing + ": no sound catalog yet; every wav of the skill data has no cue (import the audio, then this)");
                 sounds = new RoSoundKeyLookup(catalog);
             }
-            Func<string, bool> effectKeyExists = options.SkillEffectKeyExists ?? EffectKeys(roots);
+            // Sem escrever, o índice ainda não tem as chaves que a importação criaria.
+            Func<string, bool> effectKeyExists = options.SkillEffectKeyExists ?? EffectKeys(roots, write ? null : imported);
 
             // 4. Build, add the decode summary, print, write what changed.
-            var result = RoSkillDataBuilder.Build(client, messages, server, authored, sounds, effectKeyExists, causes);
+            var result = RoSkillDataBuilder.Build(client, messages, server, authored, sounds, effectKeyExists, causes,
+                                                  imported, units, name => EffectProcedures.TryGet(name, out _));
             result.Report.AddDecodeLog(decodeLog);
+            result.Report.ImportSource = effectsTxt;
+            result.Report.ImportMissingTextures = rows?.MissingTextures;
 
             foreach (string file in decodeLog.MissingFiles) Debug.LogWarning(Tag + "missing: " + file);
             foreach (string entry in decodeLog.UndecodableEntries) Debug.LogWarning(Tag + "undecodable: " + entry);
@@ -163,6 +183,40 @@ namespace Uninarok.RoImport.Editor.Skills
             return null;
         }
 
+        // Os assets das linhas numa sessão própria (que salva o ledger); o índice só é refeito quando um asset mudou.
+        // Sem escrever, o contexto não é salvo e o writer só conta.
+        static RoEffectRowWriteResult ImportEffectRows(RoImportOptions options, IRoSource data, RoOutputRoots roots,
+                                                       RoEffectsTxt imported, bool write)
+        {
+            if (!write)
+                return RoEffectRowWriter.Write(new RoImportContext(data, roots, options.LedgerFolder ?? RoLedger.DefaultFolder), imported, false);
+
+            RoEffectRowWriteResult rows;
+            using (var session = new RoImportApi.Session(options))
+            {
+                session.Context.EffectsTxtPath = options.EffectsTxtPath;
+                EditorApplication.LockReloadAssemblies();
+                try { rows = RoEffectRowWriter.Write(session.Context, imported, true); }
+                finally { EditorApplication.UnlockReloadAssemblies(); }
+            }
+            if (rows.Written + rows.Removed > 0) RoImportApi.EffectIndex(options);
+            return rows;
+        }
+
+        static RoHerculesUnitTypes ReadUnits(RoImportOptions options, string dbPath)
+        {
+            string skillH = !string.IsNullOrWhiteSpace(options.HerculesSkillHPath) ? options.HerculesSkillHPath : FindSkillH(dbPath);
+            if (skillH == null || !File.Exists(skillH))
+            {
+                Debug.LogWarning(Tag + RoIssueCode.SourceMissing + ": src/map/skill.h not found (" + (skillH ?? "beside " + dbPath) +
+                                 "); the ground unit types are not checked");
+                return null;
+            }
+            if (RoHerculesUnitTypes.TryRead(File.ReadAllText(skillH), out var units, out string reason)) return units;
+            Debug.LogWarning(Tag + skillH + " cannot be used: " + reason + "; the ground unit types are not checked");
+            return null;
+        }
+
         static IReadOnlyList<RoUseSkillFailCause> ReadCauses(string dbPath)
         {
             string clif = FindClifH(dbPath);
@@ -179,9 +233,13 @@ namespace Uninarok.RoImport.Editor.Skills
         static string ProjectRoot => Path.GetDirectoryName(Application.dataPath) ?? ".";
 
         // Keys of the effect index plus the authored effect assets (PLAN-0012 4.4, 4.7): a part path is checked against these.
-        static Func<string, bool> EffectKeys(RoOutputRoots roots)
+        // pending: o effects.txt cujos assets de linha esta execução não escreveu.
+        static Func<string, bool> EffectKeys(RoOutputRoots roots, RoEffectsTxt pending)
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
+            if (pending != null)
+                foreach (var list in pending.Rows.Values)
+                    foreach (var row in list) keys.Add(RoEffectRowParser.KeyFor(row));
             var index = AssetDatabase.LoadAssetAtPath<EffectCatalogIndex>(roots.Art.TrimEnd('/') + "/effect/_index.asset");
             if (index != null && index.Keys != null)
                 foreach (string key in index.Keys)
@@ -214,13 +272,13 @@ namespace Uninarok.RoImport.Editor.Skills
 
             var effects = ScriptableObject.CreateInstance<EffectTableAsset>();
             effects.Entries = r.Effects; effects.Parts = r.EffectParts; effects.Names = r.EffectNames;
-            Count(outcome, writer.UpsertObject(AssetPath(roots, "EffectTable"), effects));
+            UpsertEffectTable(outcome, writer, AssetPath(roots, "EffectTable"), effects, r.HasImported);
 
             var skillEffects = ScriptableObject.CreateInstance<SkillEffectAsset>();
             skillEffects.Rows = r.SkillEffectRows; skillEffects.Refs = r.SkillEffectRefs; skillEffects.GroundUnits = r.GroundUnits;
             skillEffects.CastAuraByElement = r.CastAuraByElement; skillEffects.LockOnEffect = r.LockOnEffect;
             skillEffects.CellMarkerEffect = r.CellMarkerEffect; skillEffects.PerBlow = r.PerBlow;
-            Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillEffects"), skillEffects));
+            UpsertEffectTable(outcome, writer, AssetPath(roots, "SkillEffects"), skillEffects, r.HasImported);
 
             var messages = ScriptableObject.CreateInstance<SkillMessageAsset>();
             messages.Messages = r.Messages;
@@ -231,6 +289,18 @@ namespace Uninarok.RoImport.Editor.Skills
             Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillConstants"), constants));
 
             AssetDatabase.SaveAssets();
+        }
+
+        // D16: sem a fonte, uma tabela já gerada não é reescrita sem o conteúdo importado.
+        static void UpsertEffectTable(RoSkillDataImportResult outcome, RoAssetWriter writer, string path, ScriptableObject asset, bool hasImported)
+        {
+            if (!hasImported && File.Exists(Path.Combine(ProjectRoot, path)))
+            {
+                outcome.Unchanged++;
+                UnityEngine.Object.DestroyImmediate(asset);
+                return;
+            }
+            Count(outcome, writer.UpsertObject(path, asset));
         }
 
         static string AssetPath(RoOutputRoots roots, string name) => RoOutputPaths.Data(roots, OutputFolder, name, ".asset");

@@ -127,6 +127,9 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>Caminho do <c>effects.txt</c>, dado por quem leu o arquivo; null imprime só o nome.</summary>
         public string ImportSource;
 
+        /// <summary>Texturas citadas pelas linhas e ausentes dos dados, contadas por quem escreve os assets; null sem fonte.</summary>
+        public int? ImportMissingTextures;
+
         /// <summary>Revisão da fonte; null = sem fonte, impressa como "ausente" (FR-11, D16).</summary>
         internal string ImportRevision;
 
@@ -235,6 +238,7 @@ namespace Uninarok.RoImport.Core.Skills
                     ? "ausente" + (ImportSource == null ? "" : " (" + ImportSource + ")")
                     : (ImportSource ?? "effects.txt") + ", revision " + ImportRevision));
                 foreach (string line in ImportSummary) Line(sb, "  " + line);
+                if (ImportMissingTextures.HasValue) Line(sb, "  line asset textures missing: " + Num(ImportMissingTextures.Value));
             }
             foreach (string item in items) Line(sb, "  " + item);
         }

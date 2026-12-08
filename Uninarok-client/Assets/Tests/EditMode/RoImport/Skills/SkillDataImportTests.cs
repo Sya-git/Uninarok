@@ -7,9 +7,11 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Uninarok.Audio;
+using Uninarok.Effects;
 using Uninarok.RoImport.Core.Output;
 using Uninarok.RoImport.Core.Skills;
 using Uninarok.RoImport.Core.Source;
+using Uninarok.RoImport.Editor.Effects;
 using Uninarok.RoImport.Editor.Pipeline;
 using Uninarok.RoImport.Editor.Skills;
 using Uninarok.SkillData;
@@ -17,9 +19,9 @@ using Uninarok.SkillData;
 namespace Uninarok.RoImport.Tests
 {
     /// <summary>
-    /// PLAN-0014 4.6 (FR-1, FR-8): the importer over a small synthetic client (plain-text lub files), server db and authored CSVs in a
+    /// PLAN-0014 4.6 (FR-1, FR-8, FR-11): the importer over a small synthetic client (plain-text lub files), server db and authored CSVs in a
     /// temporary folder, writing to a throwaway output root. Sounds and effect keys are the test hooks of <see cref="RoImportOptions"/>,
-    /// so no real client file, sound catalog or effect index is needed.
+    /// so no real client file, sound catalog or effect index is needed. The <c>effects.txt</c> and the ledgers are temporary too.
     /// </summary>
     public class SkillDataImportTests
     {
@@ -51,7 +53,9 @@ skill_db: (
             }
         }
 
-        string _tmp, _data, _authored, _db;
+        const string LineKey = "texture/effect/_imported/7/0.part";
+
+        string _tmp, _data, _authored, _db, _effects, _ledger;
         RoOutputRoots _roots;
         SoundCue _cueBash, _cueOther;
         MapLookup _sounds;
@@ -67,6 +71,14 @@ skill_db: (
             Directory.CreateDirectory(_data);
             Directory.CreateDirectory(_authored);
             File.WriteAllText(_db, ServerDb);
+
+            _ledger = Path.Combine(_tmp, "ledger");
+            string copy = Path.Combine(_tmp, "copy");
+            _effects = Path.Combine(copy, "src", "fx", "effects.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(_effects));
+            File.WriteAllText(Path.Combine(copy, "LICENSE-MIT"), "texto MIT de teste");
+            File.WriteAllText(Path.Combine(copy, "LICENSE-APACHE"), "texto Apache de teste");
+            File.WriteAllText(_effects, "# sem linhas\n");
 
             WriteClient();
             WriteMessages();
@@ -160,6 +172,8 @@ skill_db: (
             SkillAuthoredFolder = _authored,
             SkillSounds = _sounds,
             SkillEffectKeyExists = _ => true,
+            EffectsTxtPath = _effects,
+            LedgerFolder = _ledger,
             ShowProgress = false,
         };
 
@@ -175,6 +189,32 @@ skill_db: (
         SkillDatabase ReadBack() => SkillDatabase.Create(
             Load<SkillCatalogAsset>("SkillCatalog"), Load<SkillMotionAsset>("SkillMotions"), Load<EffectTableAsset>("EffectTable"),
             Load<SkillEffectAsset>("SkillEffects"), Load<SkillMessageAsset>("SkillMessages"), Load<SkillConstantsAsset>("SkillConstants"));
+
+        // Duas linhas part (uma com textura ausente) e a relação que usa o efeito delas.
+        void WriteEffectLines()
+        {
+            Client("texture/effect/keep.txt", "");
+            File.Copy(Path.Combine(RoFolderSourceTests.FixtureRoot, "texture", "a.bmp"), Path.Combine(_data, "texture", "effect", "a.bmp"));
+            File.WriteAllText(_effects, string.Join("\n",
+                "part\t7\t3D\tfile=effect\\a.bmp;duration=500",
+                "part\t7\t2D\tfile=effect\\gone.bmp;duration=300",
+                "struck\t5\ttarget\t7") + "\n");
+        }
+
+        // Conteúdo e data de escrita de todo arquivo gerado: os assets (com o índice e o aviso) e os ledgers.
+        Dictionary<string, string> Snapshot()
+        {
+            var files = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string folder in new[] { RoImportTestRoot.FullPath(RoImportTestRoot.Folder), _ledger })
+                if (Directory.Exists(folder))
+                    foreach (string file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories))
+                        files[file] = File.GetLastWriteTimeUtc(file).Ticks + " " + Convert.ToBase64String(File.ReadAllBytes(file));
+            return files;
+        }
+
+        string SkillAssetFile(string name) => RoImportTestRoot.FullPath(RoOutputPaths.Data(_roots, "Skills", name, ".asset"));
+
+        EffectCatalogIndex Index() => AssetDatabase.LoadAssetAtPath<EffectCatalogIndex>(RoEffectOutputPaths.Index(_roots));
 
         IEnumerable<string> Messages(LogType type) => _logs.Where(l => l.Key == type).Select(l => l.Value);
 
@@ -297,6 +337,82 @@ skill_db: (
             Assert.AreEqual(1, printed.Length);
             StringAssert.Contains("conflicts (1)", printed[0]);
             StringAssert.Contains("SM_BASH", printed[0], "the conflict is in the printed listing");
+        }
+
+        [Test]
+        public void Fr11_WithTheSource_TheLineKeysAreIndexedBeforeTheBuild_AndASecondRunChangesNothing()
+        {
+            WriteEffectLines();
+            var options = Options();
+            options.SkillEffectKeyExists = null;   // the index of the run's roots
+
+            var first = RoSkillDataImporter.Run(options);
+
+            Assert.AreEqual(6, first.Written);
+            int at = Array.IndexOf(Index().Keys, LineKey);
+            Assert.GreaterOrEqual(at, 0, "the line asset is indexed");
+            Assert.IsFalse(Index().SourceMissing[at]);
+            Assert.IsFalse(first.ListingText.Contains(LineKey), "the build saw the new key");
+            var db = ReadBack();
+            Assert.IsTrue(db.TryGetEffect(7, out var entry));
+            Assert.AreEqual(LineKey, db.Parts(entry).ToArray()[0].Asset);
+            StringAssert.Contains("source: " + _effects + ", revision", first.ListingText);
+            StringAssert.Contains("line asset textures missing: 1", first.ListingText);
+            string notice = RoImportTestRoot.FullPath(_roots.Art + "/effect/texture/effect/_imported/NOTICE-rustnarok.txt");
+            StringAssert.Contains("texto MIT de teste", File.ReadAllText(notice), "the licences come from the run's copy");
+            var before = Snapshot();
+
+            var second = RoSkillDataImporter.Run(options);
+
+            Assert.AreEqual(0, second.Written);
+            CollectionAssert.AreEquivalent(before, Snapshot(), "a second run changes no asset (FR-11)");
+        }
+
+        [Test]
+        public void Fr11_WithoutTheLocalCopy_Warns_AndKeepsTheLineAssetsAndTheEffectTables()
+        {
+            WriteEffectLines();
+            Import();
+            var before = Snapshot();
+            byte[] effects = File.ReadAllBytes(SkillAssetFile("EffectTable"));
+            byte[] skillEffects = File.ReadAllBytes(SkillAssetFile("SkillEffects"));
+
+            // Edits that would change the two tables and one of the other four.
+            Csv("effects", RoSkillCsv.EffectsHeader, "e", Part("16", "EF_BASH", 0, "a/a.str"));
+            Csv("motions", RoSkillCsv.MotionsHeader, "b", "NV_BASIC,player,,,Attack,,,,Lead,1");
+            _effects = Path.Combine(_tmp, "no-copy", "effects.txt");
+            _logs.Clear();
+
+            var result = Import();
+
+            Assert.IsFalse(result.Data.HasImported);
+            Assert.AreEqual(1, Messages(LogType.Warning).Count(m => m.Contains("SourceMissing") && m.Contains("effects.txt not found")));
+            StringAssert.Contains("source: ausente (" + _effects + ")", result.ListingText);
+            CollectionAssert.AreEqual(effects, File.ReadAllBytes(SkillAssetFile("EffectTable")));
+            CollectionAssert.AreEqual(skillEffects, File.ReadAllBytes(SkillAssetFile("SkillEffects")));
+            Assert.AreEqual(1, result.Written, "the other assets follow their sources");
+            Assert.AreEqual(SkillAction.Attack, ReadBack().Motion(Basic, CasterKind.Player).Use);
+            var after = Snapshot();
+            foreach (var file in before.Where(f => !f.Key.Contains("SkillMotions")))
+                Assert.AreEqual(file.Value, after[file.Key], file.Key);
+            Assert.AreEqual(before.Count, after.Count);
+        }
+
+        [Test]
+        public void Fr11_TheListing_ReadsTheSource_AndWritesNothing()
+        {
+            WriteEffectLines();
+            var options = Options();
+            options.SkillEffectKeyExists = null;
+            var before = Snapshot();
+
+            var result = RoSkillDataImporter.Run(options, write: false);
+
+            Assert.IsTrue(result.Data.HasImported);
+            StringAssert.Contains("source: " + _effects + ", revision", result.ListingText);
+            StringAssert.Contains("line asset textures missing: 1", result.ListingText);
+            Assert.IsFalse(result.ListingText.Contains(LineKey), "a key the import would create is not listed as missing");
+            CollectionAssert.AreEquivalent(before, Snapshot());
         }
 
         [Test]
