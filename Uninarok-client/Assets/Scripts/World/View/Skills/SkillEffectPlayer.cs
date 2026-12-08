@@ -10,7 +10,11 @@ namespace Uninarok.World.View
     /// O jogador de efeitos de skills (SPEC-0015 FR-10, FR-15; PLAN-0015 4.6, D6): só a API da SPEC-0012 (<c>Play</c>, <c>PlayOn</c>,
     /// <c>Stop</c>). O trajeto e a fixação com altura usam carriers (transforms vazios em pool, criados no construtor) que o
     /// <see cref="Advance"/> move; o efeito toca com <c>PlayOn(carrier)</c>. A posição de um efeito só muda por <c>Play</c>,
-    /// <c>PlayOn</c> e <c>Stop</c>. Escala e direção não são aplicadas (R7 padrão: a SPEC-0012 não tem <c>SetPose</c>): cada asset que
+    /// <c>PlayOn</c> e <c>Stop</c>.
+    /// <para>Modo contexto (FR-16, PLAN-0015 4.11, D23): as partes <c>Procedural</c>, <c>Part</c>, <c>Ring</c>, <c>Spr</c> e <c>Shake</c>
+    /// se posicionam pelos próprios dados; recebem âncora, outra ponta e golpes por <c>EffectContext</c>, sem carrier, sem lerp e sem
+    /// <c>HeightOffset</c>. O slot do token continua, para <c>Stop</c> e <c>TryGetHitTime</c>.</para>
+    /// Escala e direção não são aplicadas (R7 padrão: a SPEC-0012 não tem <c>SetPose</c>): cada asset que
     /// as tenha aparece uma vez em nível info (a parte não carrega o id do efeito, a chave é o asset). Pool cheio: descarta o mais
     /// novo com um aviso. Nada aloca em <see cref="Advance"/>. Thread principal.
     /// </summary>
@@ -36,6 +40,7 @@ namespace Uninarok.World.View
         readonly Slot[] _slots;
         readonly int[] _free;
         readonly HashSet<string> _poseNoted = new HashSet<string>();
+        readonly HashSet<string> _heightNoted = new HashSet<string>();
         int _freeCount;
         bool _fullWarned;
 
@@ -92,7 +97,8 @@ namespace Uninarok.World.View
             var up = new Vector3(0f, part.HeightOffset, 0f);
             EffectHandle h;
 
-            switch (place.Kind)
+            if (UsesContext(part.Kind)) h = PlayInContext(asset, in place, in part, loop);
+            else switch (place.Kind)
             {
                 case SkillPlaceKind.Cell:
                     h = EffectSystem.Play(asset, _stage.Cell(place.X, place.Y) + up, loop);
@@ -129,6 +135,22 @@ namespace Uninarok.World.View
             s.Used = true;
             s.Handle = h;
             return (s.Gen << 16) | slot;
+        }
+
+        // O modo sai do tipo da parte, nunca da skill (D23).
+        static bool UsesContext(EffectPartKind kind) =>
+            kind == EffectPartKind.Procedural || kind == EffectPartKind.Part || kind == EffectPartKind.Ring ||
+            kind == EffectPartKind.Spr || kind == EffectPartKind.Shake;
+
+        EffectHandle PlayInContext(string asset, in SkillPlace place, in EffectPart part, bool loop)
+        {
+            if (part.HeightOffset != 0f && _heightNoted.Add(asset))
+                Debug.Log($"[Skills] effect {asset}: height offset {part.HeightOffset} is not added (the effect places itself by its own data)");
+            var anchor = place.Kind == SkillPlaceKind.Cell
+                ? EffectEnd.At(_stage.Cell(place.X, place.Y))
+                : EffectEnd.Entity(place.UnitId);
+            var other = place.FromId != 0 ? EffectEnd.Entity(place.FromId) : default;
+            return EffectSystem.Play(asset, new EffectContext(anchor, other, place.Hits), loop);
         }
 
         void NotePose(string asset, in EffectPart part)

@@ -178,7 +178,6 @@ namespace Uninarok.World.PlayTests
             Assert.That(Vector3.Distance(expected, actual), Is.LessThan(0.001f), $"esperado {expected}, veio {actual}");
 
         [UnityTest]
-        [Ignore("pending T8.5")]
         public IEnumerator SkillEffectPlayer_Context_ProceduralTravel_NoCarrierNoLerp()
         {
             EffectSystem.Entities = new StageEntities(_stage);
@@ -204,7 +203,6 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        [Ignore("pending T8.5")]
         public IEnumerator SkillEffectPlayer_Context_Cell_AnchorsAtTheStageCell()
         {
             EffectSystem.Entities = new StageEntities(_stage);
@@ -220,7 +218,6 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        [Ignore("pending T8.5")]
         public IEnumerator SkillEffectPlayer_Context_StrTravel_StillLerps()
         {
             NewUnit(1, new Vector3(0f, 0f, 0f));
@@ -234,7 +231,6 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        [Ignore("pending T8.5")]
         public IEnumerator SkillEffectPlayer_Context_TryGetHitTime_Forwarded()
         {
             const string path = "texture/effect/_authored/test/skill_fall.proc";
@@ -279,7 +275,6 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        [Ignore("pending T8.5")]
         public IEnumerator SkillEffectPlayer_Context_HeightOffset_OneInfoLinePerAsset()
         {
             EffectSystem.Entities = new StageEntities(_stage);
