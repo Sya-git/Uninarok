@@ -591,7 +591,6 @@ namespace Uninarok.World.Tests
         List<DamageNumber> NumbersOf(NumberKind kind) => NumbersNow().FindAll(n => n.Kind == kind);
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_NoNumbersUntilReleased_MotionStartsAtOnce()
         {
             int token = HoldBlow(Hit(P, M, T, 50));
@@ -611,7 +610,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_HoldsTheDeath()
         {
             int token = HoldBlow(Hit(P, M, T, 50));
@@ -626,7 +624,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_MultiHitAndTotalAtTheGivenMoments()
         {
             int token = HoldBlow(Hit(P, M, T, 300, kind: BlowKind.MultiHit, hits: 3));
@@ -645,7 +642,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_LeftHandAfterTheFirstMoment()
         {
             int token = HoldBlow(Hit(P, M, T, 50, left: 20));
@@ -660,7 +656,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_ReleasedWithoutMoments_UsesTheBlowTiming()
         {
             int token = HoldBlow(Hit(P, M, T, 50));
@@ -673,7 +668,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_Forgotten_IsReleasedAtTheDeadline_FromNow()
         {
             int token = HoldBlow(Hit(P, M, T, 50), deadline: T + 1500);
@@ -690,7 +684,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_Clear_ForgetsTheHeld()
         {
             int token = HoldBlow(Hit(P, M, T, 50), deadline: T + 1500);
@@ -701,7 +694,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.4")]
         public void CombatTimeline_HoldSkillBlow_Full_ReturnsZeroAndShowsAsASkillBlow()
         {
             const int Held = 256;

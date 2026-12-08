@@ -99,3 +99,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014 T10.6) `_authored/fire_bolt/fire_bolt.proc.asset` (SPEC-0012): usa blend 5 / 2 (soma), mas o rustnarok 5f860af desenha as flechas e anéis dos bolts misturados por cima (5 / 6, como a entrada 26); conferir o visual do Fire Bolt.
 - (SPEC-0014 T10.7) spec.md §5 e plan.md §4.9 citam 288 como o som da aura de cast 441: no effects.txt o som do 441 é `effect\EF_BeginSpell`; o 288 é o efeito da canção (wav `effect\브라기의 시`), já em `BA_POEMBRAGI` `Target`. Corrigir o texto.
 - (SPEC-0014 T9.13) plan.md §1 cita 5.876 linhas de dados no `effects.txt`: a cópia local tem 5.930 (o valor fixado em `EffectsTxtReferenceTests`). Corrigir o texto.
+- `Uninarok-client/Assets/Scripts/World/Combat/CombatTimeline.cs`: o `<summary>` de `Advance` está acima de `Now`, que fica com dois resumos e `Advance` com nenhum.

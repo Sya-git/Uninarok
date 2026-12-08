@@ -114,6 +114,16 @@ namespace Uninarok.World
             public int HurtMs;
         }
 
+        // Um golpe de skill que espera os momentos de chegada (SPEC-0015 FR-16, D25).
+        struct HeldBlow
+        {
+            public int Token;
+            public Blow Blow;
+            public uint Deadline;
+        }
+
+        const int MaxHeld = 256;
+
         readonly CombatSettings _settings;
         readonly PendingHit[] _hits;
         readonly DamageNumber[] _numbers;
@@ -129,7 +139,10 @@ namespace Uninarok.World
         // Per slot: the death is shown (the hold is over), for that generation; a later hit neither hurts nor holds it again.
         readonly bool[] _deathShown;
         readonly int[] _deathGeneration;
-        int _hitCount, _numberCount, _projectileCount;
+        readonly HeldBlow[] _held = new HeldBlow[MaxHeld];
+        int _hitCount, _numberCount, _projectileCount, _heldCount;
+        // Nunca volta atrás, nem no Clear: um token antigo não solta um golpe novo.
+        int _lastToken;
         int _version;
         bool _warnedFull;
         WorldModel _model;
@@ -241,8 +254,9 @@ namespace Uninarok.World
             }
         }
 
-        // FR-5, the table of 4.6.
-        void AddNumbers(in Blow blow, uint hit)
+        // FR-5, the table of 4.6. hitAt (SPEC-0015 FR-16): o momento da parte i de um multi-hit; hit é o da primeira, e uma parte
+        // sem momento dado segue a anterior pelo intervalo de sempre.
+        void AddNumbers(in Blow blow, uint hit, ReadOnlySpan<uint> hitAt = default)
         {
             if (blow.Damage < 0) return; // heals are SPEC-0012's
             bool hurts = Hurts(blow);
@@ -264,9 +278,11 @@ namespace Uninarok.World
                     int part = blow.Damage / hits;
                     // D36: the gap depends on whether the blow has a second hand.
                     int gap = Math.Max(0, blow.LeftDamage > 0 ? _settings.MultiHitMs : _settings.MultiHitNoLeftMs);
+                    uint at = hit;
                     for (int i = 0; i < hits; i++)
                     {
-                        uint at = unchecked(hit + (uint)(i * gap));
+                        if (i < hitAt.Length) at = hitAt[i];
+                        else if (i > 0) at = unchecked(at + (uint)gap);
                         int value = i == hits - 1 ? blow.Damage - part * (hits - 1) : part;
                         sum += value;
                         Pend(at, blow.TargetId, value, kind, hurts, blow.HurtMs);
@@ -340,21 +356,50 @@ namespace Uninarok.World
             var model = _model;
             if (model == null) return;
             if (model.TryGetSlot(blow.AttackerId, out int attacker)) StartSkillUse(attacker, m, blow.At, blow.AttackMs, holdMs);
-            uint hit = unchecked(blow.At + (uint)Math.Max(0, blow.AttackMs));
+            AddSkillNumbers(blow, HitMomentOf(blow));
+        }
+
+        static uint HitMomentOf(in Blow blow) => unchecked(blow.At + (uint)Math.Max(0, blow.AttackMs));
+
+        void AddSkillNumbers(in Blow blow, uint hit, ReadOnlySpan<uint> hitAt = default)
+        {
             if (blow.Damage < 0) AddHeal(blow.TargetId, blow.Damage == int.MinValue ? int.MaxValue : -blow.Damage, hit);
-            else AddNumbers(blow, hit);
+            else AddNumbers(blow, hit, hitAt);
         }
 
         /// <summary>
         /// Um golpe de skill retido (SPEC-0015 FR-16): o movimento começa agora e os números esperam <see cref="ReleaseSkillBlow"/>
         /// ou o prazo. Maior que 0: o token; 0: sem vaga, o golpe é mostrado como em <see cref="AddSkillBlow"/>.
         /// </summary>
-        public int HoldSkillBlow(in Blow blow, in SkillMotion m, int holdMs, uint deadline) => throw new NotImplementedException(); // T8.4
+        public int HoldSkillBlow(in Blow blow, in SkillMotion m, int holdMs, uint deadline)
+        {
+            var model = _model;
+            if (model == null) return 0;
+            if (_heldCount == _held.Length)
+            {
+                AddSkillBlow(blow, m, holdMs);
+                return 0;
+            }
+            if (model.TryGetSlot(blow.AttackerId, out int attacker)) StartSkillUse(attacker, m, blow.At, blow.AttackMs, holdMs);
+            _lastToken = _lastToken == int.MaxValue ? 1 : _lastToken + 1;
+            _held[_heldCount++] = new HeldBlow { Token = _lastToken, Blow = blow, Deadline = deadline };
+            return _lastToken;
+        }
 
         /// <summary>
         /// Solta um golpe retido com os momentos de chegada dados (SPEC-0015 FR-16); vazio: a temporização da SPEC-0011.
         /// </summary>
-        public void ReleaseSkillBlow(int token, ReadOnlySpan<uint> hitAt) => throw new NotImplementedException(); // T8.4
+        public void ReleaseSkillBlow(int token, ReadOnlySpan<uint> hitAt)
+        {
+            for (int i = 0; i < _heldCount; i++)
+            {
+                if (_held[i].Token != token) continue;
+                var blow = _held[i].Blow;
+                _held[i] = _held[--_heldCount];
+                AddSkillNumbers(blow, hitAt.Length > 0 ? hitAt[0] : HitMomentOf(blow), hitAt);
+                return;
+            }
+        }
 
         /// <summary>An amount healed, shown over the unit at <paramref name="at"/> (SPEC-0015 FR-8); it hurts nothing.</summary>
         public void AddHeal(uint targetId, int amount, uint at)
@@ -375,6 +420,19 @@ namespace Uninarok.World
             Now = now;
             var model = _model;
             if (model == null) return;
+
+            // SPEC-0015 FR-16: um golpe retido esquecido sai no prazo, contado de agora.
+            for (int i = 0; i < _heldCount;)
+            {
+                if (ServerClock.Diff(now, _held[i].Deadline) < 0)
+                {
+                    i++;
+                    continue;
+                }
+                var blow = _held[i].Blow;
+                _held[i] = _held[--_heldCount];
+                AddSkillNumbers(blow, now);
+            }
 
             for (int i = 0; i < _hitCount;)
             {
@@ -422,6 +480,9 @@ namespace Uninarok.World
             int count = 0;
             for (int i = 0; i < _hitCount; i++)
                 if (_hits[i].TargetId == id && _hits[i].Kind != NumberKind.Miss && _hits[i].Kind != NumberKind.Heal) count++; // a miss is over its attacker (D31); a heal holds nothing
+            // SPEC-0015 FR-16, D25: um golpe retido também segura a morte, pela mesma regra (nem miss, nem cura).
+            for (int i = 0; i < _heldCount; i++)
+                if (_held[i].Blow.TargetId == id && _held[i].Blow.Damage >= 0 && !_held[i].Blow.IsMiss) count++;
             return count;
         }
 
@@ -440,7 +501,7 @@ namespace Uninarok.World
 
         public void Clear()
         {
-            _hitCount = _numberCount = _projectileCount = 0;
+            _hitCount = _numberCount = _projectileCount = _heldCount = 0;
             Array.Clear(_motions, 0, _motions.Length);
             Array.Clear(_generations, 0, _generations.Length);
             Array.Clear(_walkedAtStart, 0, _walkedAtStart.Length);

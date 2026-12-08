@@ -43,6 +43,7 @@ Filmagem (T0.3, lida no T9.3 em 2026-11-23): **A** = `evidence/T0.3/measured-A.m
 | `LeftHandMs` | 350 ms após a primeira parte (o momento do acerto) | pista, plano §4.6 (roBrowserLegacy) | como a pista, confirmado a partir da parte 1 (a timeline conta a partir do momento do acerto, que é a parte 1): C shot 6, `dual` f162 a f182 (20 quadros, 333 ms), f4719 a f4740 (21, 350 ms), golpes simples 20 quadros |
 | `HurtBeforeDeathMs` | 250 ms (monstros) | H9: o aviso de morte vem 250 ms após o dano | como a pista (H9): não medido, A `22-32-58` shot 8 (pupa morta cerca de 55,5 s, afunda em 56,0 s) não enquadrado |
 | `PlayerHurtBeforeDeathMs` | 0 ms | H9: o aviso de um jogador vem de imediato | como a pista (H9): shot 9 (morte própria) não está na filmagem |
+| golpe de skill retido (SPEC-0015 FR-16) | sem números até ser solto; solto com os momentos de chegada: a parte i do multi-hit (e o total) no momento i, a segunda mão `LeftHandMs` após o primeiro; solto sem momentos: `At + attackMT`; esquecido: no prazo dado, contado daquele instante. Retido, segura a morte do alvo (salvo miss ou cura). No máximo 256 retidos (constante de código); sem vaga, o golpe sai na temporização normal | PLAN-0015 §4.11, D25 | escolha do plano; o responsável confirma no jogo |
 | ataque cancelado | (sem regra própria: um clique no chão interrompe o ataque, FR-2) | FR-2 | como a pista: não visível na filmagem (A shot 14: nenhum cancelamento limpo por caminhada) |
 
 ## Projéteis (plano §4.7)
