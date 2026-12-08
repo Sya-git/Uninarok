@@ -181,6 +181,45 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void AuthoredSoundRow_ResolvesTheCue_KeepsTheDelay_AndNeedsNoAsset() // FR-4, FR-11
+        {
+            var centre = new FakeSoundCentre();
+            SoundCue cue = NewCue();
+            centre.Names["effect\\a"] = cue;
+            var r = Build(null, centre, _ => false, "5,,0,Sound,,effect\\a,300,,,,,,,,,Lead,1,");
+
+            EffectPart part = Parts(r, 5).Single();
+            Assert.AreEqual(EffectPartKind.Sound, part.Kind);
+            Assert.AreEqual("", part.Asset);
+            Assert.AreSame(cue, part.Cue);
+            Assert.AreEqual(300, part.DelayMs);
+            Assert.IsFalse(r.Provenance.PartHasNoAsset(Entry(r, 5).FirstPart));
+            CollectionAssert.IsEmpty(r.Report.Problems("effect part paths without an asset"));
+        }
+
+        [Test]
+        public void AuthoredSoundRow_IsTheOnlySoundOfTheId() // FR-11, D15
+        {
+            var centre = new FakeSoundCentre();
+            SoundCue cue = NewCue();
+            centre.Names["effect\\ef_soulstrike"] = cue;
+            var sounds = new CountingLookup(centre);
+            var r = Build(Source(
+                    "part\t15\t3D\tduration=200",
+                    "wav\t15\teffect\\ef_imported\t0"),
+                sounds, null,
+                "15,,0,Procedural,texture/effect/_authored/soul_strike/soul_strike.proc,,,,,,,,,,,Lead,1,",
+                "15,,1,Sound,,effect\\ef_soulstrike,,,,,,,,,,Lead,1,");
+
+            EffectPart[] parts = Parts(r, 15);
+            CollectionAssert.AreEqual(new[] { EffectPartKind.Procedural, EffectPartKind.Sound }, parts.Select(p => p.Kind).ToArray());
+            Assert.AreSame(cue, parts[1].Cue);
+            CollectionAssert.AreEqual(new[] { "effect\\ef_soulstrike" }, sounds.Asked);
+            CollectionAssert.IsEmpty(r.Report.Problems("effect part paths without an asset"));
+            StringAssert.DoesNotContain("authored without sound", r.Report.Conflicts.Single());
+        }
+
+        [Test]
         public void AuthoredRowsEqualToTheImportedOnes_AreNotADivergence() // FR-11
         {
             var r = Build(Source("str\t16\tbash\t-\t1"), null, null,

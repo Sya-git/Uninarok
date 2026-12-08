@@ -539,7 +539,10 @@ namespace Uninarok.RoImport.Core.Skills
 
         EffectPart MakePart(int effectId, RoEffectPartRow row, HashSet<string> missingPaths, int partIndex)
         {
-            string asset = CheckAsset(row.Asset, "effect " + Num(effectId) + " part " + Num(row.Part), missingPaths, partIndex);
+            // Uma parte Sound só toca o wav: sem asset, não há caminho a verificar (PLAN-0014 4.4).
+            string asset = row.Kind == EffectPartKind.Sound && string.IsNullOrWhiteSpace(row.Asset)
+                ? ""
+                : CheckAsset(row.Asset, "effect " + Num(effectId) + " part " + Num(row.Part), missingPaths, partIndex);
             string wav = row.Wav ?? "";
             return new EffectPart
             {
