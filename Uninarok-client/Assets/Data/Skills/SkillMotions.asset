@@ -1,0 +1,1699 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abf7847d626790942ad6986f9d506f1a, type: 3}
+  m_Name: SkillMotions
+  m_EditorClassIdentifier: Uninarok.SkillData::Uninarok.SkillData.SkillMotionAsset
+  Rows:
+  - SkillId: 1
+    Caster: 0
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1
+    Caster: 1
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1
+    Caster: 2
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 5
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 7
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 8
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 8
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 29
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 42
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 4
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 46
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 47
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 52
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 4
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 56
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 57
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 58
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 59
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 61
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 62
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 110
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 116
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 117
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 118
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 119
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 120
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 121
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 122
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 123
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 124
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 125
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 136
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 143
+    Caster: 0
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 143
+    Caster: 1
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 143
+    Caster: 2
+    Motion:
+      Cast: 0
+      CastFrozen: 0
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 148
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 149
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 150
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 151
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 152
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 153
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 4
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 212
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 214
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 219
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 229
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 230
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 231
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 232
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 250
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 251
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 253
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 261
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 262
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 263
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 5
+      SliceCount: 4
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 264
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 1
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 266
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 4
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 267
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 4
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 268
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 269
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 3
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 270
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 271
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 13
+      SliceCount: 2
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 272
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 9
+      SliceCount: 4
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 273
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 13
+      SliceCount: 2
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 306
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 307
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 308
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 309
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 310
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 311
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 312
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 313
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 316
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 317
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 319
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 320
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 321
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 322
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 324
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 325
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 327
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 328
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 329
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 330
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 358
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 366
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 368
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 370
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 13
+      SliceCount: 2
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 371
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 9
+      SliceCount: 4
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 372
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 5
+      SliceCount: 8
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 379
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 5
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 382
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 389
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 394
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 395
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 396
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 397
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 398
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 399
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 401
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 406
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 412
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 413
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 414
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 415
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 416
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 417
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 418
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 419
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 420
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 421
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 426
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 0
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 480
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 488
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 490
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 502
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 503
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 512
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 513
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 514
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 515
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 516
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 518
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 519
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 520
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 521
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 523
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 524
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 525
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 526
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 527
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 528
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 529
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 0
+      SliceCount: 1
+      FastMove: 1
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 530
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 544
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1004
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 3
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1009
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1011
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 1
+      SliceFirst: 1
+      SliceCount: 1
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1013
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 6
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1015
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 7
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 3004
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 4
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 1
+      Source: 2
+      ToCheck: 1
+  - SkillId: 3004
+    Caster: 1
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 4
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 1
+      Source: 2
+      ToCheck: 1
+  Defaults:
+  - Cast: 1
+    CastFrozen: 1
+    Use: 1
+    SliceFirst: 0
+    SliceCount: 0
+    FastMove: 0
+    Origin: 2
+    Source: 2
+    ToCheck: 1
+  - Cast: 1
+    CastFrozen: 1
+    Use: 4
+    SliceFirst: 0
+    SliceCount: 0
+    FastMove: 0
+    Origin: 2
+    Source: 2
+    ToCheck: 1
+  - Cast: 0
+    CastFrozen: 0
+    Use: 2
+    SliceFirst: 0
+    SliceCount: 0
+    FastMove: 0
+    Origin: 2
+    Source: 2
+    ToCheck: 1

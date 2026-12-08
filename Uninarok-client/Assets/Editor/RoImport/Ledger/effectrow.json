@@ -1,0 +1,4274 @@
+{
+    "entries": [
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/0.part",
+            "SourceHash": "41a1f0f9ae4ee5a02a607a431369cacd56db4f8706b05a553a0d2d6833c243bf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens1.tga",
+                    "Hash": "d51df8bc46b67ea556bd2c7f63ebb66aa91c8dcdf075b7f768ff14cdc964d39a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/1.part",
+            "SourceHash": "42e3ec4ad2954429540fc63af05e2c569b9d5bb2c56ba821f4b90d7d0121c2d5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/2.part",
+            "SourceHash": "3cb1d60b9407ac85cfedc8d88899caba1818009a9f556dbe8c8f05addd3de21b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens1.tga",
+                    "Hash": "d51df8bc46b67ea556bd2c7f63ebb66aa91c8dcdf075b7f768ff14cdc964d39a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/3.part",
+            "SourceHash": "04bd272048fc51ac3cdb23f26b428ccf78a1a0fa47bccf2c2cab57caf6d191a1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/4.part",
+            "SourceHash": "3c0ef604ffac8c23ec58e7bad906d32e27c801e4fb834ad66065cd820ebd932b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens1.tga",
+                    "Hash": "d51df8bc46b67ea556bd2c7f63ebb66aa91c8dcdf075b7f768ff14cdc964d39a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/5.part",
+            "SourceHash": "21678f89b47259fcc815974c46ae8dfa3aaad5fec0f7a16d01bf9abc38cd0f07",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/5.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/6.part",
+            "SourceHash": "1e1134e466b3a3f9da75038d4fbc296b198f287e73484b6beba6e13fc8d002ed",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/6.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens1.tga",
+                    "Hash": "d51df8bc46b67ea556bd2c7f63ebb66aa91c8dcdf075b7f768ff14cdc964d39a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1/7.part",
+            "SourceHash": "3d1e6dce193be2afb74a7f06a874bee6625395085dbe00ae0020455b70873ad6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1/7.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/102/0.shake",
+            "SourceHash": "ca727fc0ab0b4e7fd66ad7b1091bc0f65758ff4b0c5f9ba260951505a4342ec9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/102/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1026/0.spr",
+            "SourceHash": "d8c784b5bca397439c11514c51dad7485d7be86149dcaa403b13fd90e1834177",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1026/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1053/0.spr",
+            "SourceHash": "122a4088215cc8be1e88dee41e1d91762c0e42a1670435708b77b777f5f118f0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1053/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1054/0.spr",
+            "SourceHash": "d14729b00a3e729090625d6a49402711865e5e90755a3191bb8d27f875005137",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1054/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/116/0.part",
+            "SourceHash": "8b9cb161a9b556af996f0028493bb70f2e78d2800e7aef382f64ecbd4bc039a3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/116/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/water_out_a.bmp",
+                    "Hash": "a0263545ffc029c877dba19664cc8bb390effe497dc39efc91e04f926d8f4976"
+                },
+                {
+                    "Source": "texture/effect/water_out_b.bmp",
+                    "Hash": "09463a611038ed82ab7b1c6fccae907f8dfeb2c3819b225624704ed6c8c9c218"
+                },
+                {
+                    "Source": "texture/effect/water_out_c.bmp",
+                    "Hash": "0ddd37ea577a65b55d9f85bba2ae7f4d5ffdb8d8ff29e55c63ca3076a4a7dd4b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1240/0.spr",
+            "SourceHash": "c2959f767b8b10049b72cbd5e3ce3735a66b7cc50fb6729832655215c7656f1e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1240/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/1399/0.shake",
+            "SourceHash": "a81dda2e5b55eb4ec7f192c33133f947542fa536c9141ef9ca0718785cc00bd5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/1399/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/14/0.part",
+            "SourceHash": "0c0bbb791d2642fba0565dffd8d79991a049038b7688572dca379725d9afbae2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/14/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/14/0.ring",
+            "SourceHash": "aac5345639b2c877243f4f892d7e0bd493b8c0a7e4370c3b5716c3d3578d425b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/14/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/14/1.part",
+            "SourceHash": "019d61ef44558ec71a688db11e841714ed8fd78009b0048e4026e25a66b4a0eb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/14/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/142/0.shake",
+            "SourceHash": "773fcc0fef2e08f1921c52ab7a610d4d27261c2a5142bcc3024d97497e0b0f5e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/142/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/15/0.part",
+            "SourceHash": "8aab4b2f93480bfa59deae7130127aa9d387a14061d70082e639525e0a8d56fc",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/15/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/15/1.part",
+            "SourceHash": "aef4c6d550a47b6d3f2cbbaac9dce54bc7330f63c919e3a8e6422c8525eabb47",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/15/1.part.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/165/0.spr",
+            "SourceHash": "da2615c2f152617cdee6f2000f0ff66d6020579d09d2035fed7600607759fa57",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/165/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/183/0.shake",
+            "SourceHash": "0d620afe1f480c4659264a56ccd7dbebe5c9cc8078665d9050b4e6d2c6d66e72",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/183/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/183/1.shake",
+            "SourceHash": "e036f132cbde8648e6c68d176169f5a882c0bab86bf5dad29455164dd9db72c0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/183/1.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/183/2.shake",
+            "SourceHash": "19f0e3065006d4ad7c5d4251f997ec621e4e18dcf10b49466bd56bead49938e7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/183/2.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/2/0.ring",
+            "SourceHash": "5deed1b755c2c9ddbb93718bda3e5cccf04daaef27ad5b1eb3b8aeb639a7f2d7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/2/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/2/1.ring",
+            "SourceHash": "503c47bc0cc1e8901734a911dd21378078f6bd6c6552f13c45658c85cf8b26cc",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/2/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/20/0.part",
+            "SourceHash": "1b74288d1810b4129f559b5144b289155e12702d15eac2f0a271c70472cf89af",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/20/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok1.tga",
+                    "Hash": "4e49d27462e514ead1ad58d5601a5881f26d1ca8ccced1f86993547f7aa13025"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/212/0.spr",
+            "SourceHash": "870002542345209d70b58cefad7dc0c9532d6ad7e8cb6b5775df99f60006ea4d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/212/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/215/0.spr",
+            "SourceHash": "da39d3a44eb97bdddfa2fdb3078a458ae08425dcc0cfa72a8c3af41ae28fdd12",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/215/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/217/0.part",
+            "SourceHash": "3c2afd2a119c281c7bbba417f4088185f7b4acc17d66f42ca8e71b36471f46a5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/217/0.part.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/220/0.shake",
+            "SourceHash": "a84eb2505d4003e5496eb6fda8badfa15fd7f8902463733cc54d03d12570f5ff",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/220/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/232/0.part",
+            "SourceHash": "4982badf1f46a3c47861acc3150960c8ccfa4632e140f666ae9eedf79a3d774c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/232/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_center.tga",
+                    "Hash": "faa164ba1256cfda6c1c20ef9cb241be6bb5f5cd9759d86801483252c541db51"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/262/0.part",
+            "SourceHash": "7bc552b0b43ee7fc28a6ea8a8dde641a414c98955e119e9717c0a60a27e4b443",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/262/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_center.tga",
+                    "Hash": "faa164ba1256cfda6c1c20ef9cb241be6bb5f5cd9759d86801483252c541db51"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/266/0.shake",
+            "SourceHash": "fb8e89204c324686c173beca55e17b5549dd1a13db1bf73952b7c3c437bd17ed",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/266/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/3/0.ring",
+            "SourceHash": "26117f9bfba99b9a6768f66903df15acc09cb1e32963945061b9266162b7178d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/3/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/302/0.spr",
+            "SourceHash": "acac2e58d3b423381b924606e5647af15b3c9d79475110c7af36c85f0e151570",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/302/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/303/0.shake",
+            "SourceHash": "6db5ff5e3d7fe6162c1cb69811870add50ff975c735f376d3f2c49889164428a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/303/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/313/0.part",
+            "SourceHash": "82572d27e0252cfaf61134ef4e675f531c47e219093c5bc174fe67feae8cf693",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/313/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/313/0.ring",
+            "SourceHash": "e7a991a36a7f2c08054d7c55dd07225e32163850c98195811d27fbd463e39ab5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/313/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/313/1.part",
+            "SourceHash": "f658412e81e6674f3cccb455be9b066b2b0fdedb3dfc423058286afbcbcf8180",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/313/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/313/2.part",
+            "SourceHash": "509ac6f58712e93d60412dc8f286305190a8d62ae661423038556c7e1ad10b9e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/313/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/316/0.ring",
+            "SourceHash": "0c83f8862dec956ef459793fd7f3e96e490628bf9ed6bd85585637c5379ccf61",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/316/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/317/0.ring",
+            "SourceHash": "248b126962773dca2670d5edd346e1066f43068ed45983f8818df936a9a68eca",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/317/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/317/1.ring",
+            "SourceHash": "5573e4b6568f04e0b7035237bcf0d52fe1234fe6d0d0f5c7a57aeb3d7928a13e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/317/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/317/2.ring",
+            "SourceHash": "16c68a21cb98918d33fe897851cd5e32c39b684c8ce9478a5e4cf825b00271fa",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/317/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/317/3.ring",
+            "SourceHash": "2a767bee590883dcac1bfc43205c364de4ff9f77d9bad47fc789ad3cb97a5bb7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/317/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha1.tga",
+                    "Hash": "faa164ba1256cfda6c1c20ef9cb241be6bb5f5cd9759d86801483252c541db51"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/321/0.part",
+            "SourceHash": "7c96674df30dbd3a1f9340c72c99cb0261858942ea26e23f79f9cc5890499211",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/321/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok1.tga",
+                    "Hash": "4e49d27462e514ead1ad58d5601a5881f26d1ca8ccced1f86993547f7aa13025"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/321/0.ring",
+            "SourceHash": "3a96548fd5ef651b2df016dadb1bb962383f54b86d49e2fc0070c1fb688d1017",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/321/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/321/1.ring",
+            "SourceHash": "e5d249d181f8081bf7b447abdbaf1ea3574b22bbcdf5cbabeb582cb8e78c6436",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/321/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/325/0.part",
+            "SourceHash": "dca27b524c602f2d7a69c11c232a829cf800bad0aa27cdd9ec199a44372af584",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/325/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/325/0.ring",
+            "SourceHash": "4eb2a0244acec26a0193eee4d5a8ef6ff4031a87011b9a222ba36e25629f1f81",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/325/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/325/1.part",
+            "SourceHash": "bd46520df357f50ca694d3eb123dfc4422d8c99157dd443dbd5fec13621cbbac",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/325/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/325/2.part",
+            "SourceHash": "0645d2b0cc1f4e526426ea1e0a0501f3062b299dc47ec1f649fdf9cf72232ce3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/325/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok3.tga",
+                    "Hash": "1caab1bcfacc26e2fb0ccf7ead8b1e9a6ae140f739676d114ec3e9d8b912cec4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/0.part",
+            "SourceHash": "e26a26d22c7ef834cd5f8d964b7b902f34671ed72d5cb53e7c03b3b1febf3514",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura1.tga",
+                    "Hash": "2c05babdbaeee81f68e313d46c659c64adc15b27537e1a1ba51bf8fbc9682507"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/0.ring",
+            "SourceHash": "3d9e0bf904f3ab3aaf6dd43691a1d7bf60538f1ab7e5a1d2922463d61b0c82f4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/1.part",
+            "SourceHash": "365056f5fd936725da8cd6e56b6ca380001357580a319123fff8965bd7076ef4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura1.tga",
+                    "Hash": "2c05babdbaeee81f68e313d46c659c64adc15b27537e1a1ba51bf8fbc9682507"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/1.ring",
+            "SourceHash": "92d8900dbbd60ad1098ad38fc131e7d7adc5b5b2fe9359cac2dcebb7e2991433",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/10.part",
+            "SourceHash": "b2637da58283d75eda071090f1b20e61d0b168ec036e753691cc9229bf8b22b1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/10.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura6.tga",
+                    "Hash": "616052a2a807bb2aa9d1b5af384f126d720d82b91e413be0d1fba7b18f84d288"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/11.part",
+            "SourceHash": "84f5ef75402ac0413b19040b5a4bfc1da544c5c33876921c5851dd3e1ca88ec6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/11.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura6.tga",
+                    "Hash": "616052a2a807bb2aa9d1b5af384f126d720d82b91e413be0d1fba7b18f84d288"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/2.part",
+            "SourceHash": "1ee5460dc4560d6ad8f0b26e298d471252acea8baeacfaa24c544663e4db10cf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura2.tga",
+                    "Hash": "be0f99d33bf6fd5b75d0a285733d0afd89477fd0359b7cad2a229c944b8ab79a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/3.part",
+            "SourceHash": "ba96aa5bdf6066af701593f970c12e7b93a43dad04f6452087b19fadb86eaeda",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura2.tga",
+                    "Hash": "be0f99d33bf6fd5b75d0a285733d0afd89477fd0359b7cad2a229c944b8ab79a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/4.part",
+            "SourceHash": "7e883d1f82de1f30e497b8711b61d6cf05deeb290f64c08b7b242f8da3e73f21",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura3.tga",
+                    "Hash": "a53634fa93e70aa0351ec4c97abbfe59e07d491702195d8a9b97d5fb84eef0e0"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/5.part",
+            "SourceHash": "72ee9387fb65fa7ce4c28191d88cd973de66af86af92bafe5867fb568ba9217d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/5.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura3.tga",
+                    "Hash": "a53634fa93e70aa0351ec4c97abbfe59e07d491702195d8a9b97d5fb84eef0e0"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/6.part",
+            "SourceHash": "cd3c6f4af5dd8dfb178bfe8995e6d65068718a028e709276e8c681820aa60af1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/6.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura4.tga",
+                    "Hash": "5990276217e3a99df2b1fb13850630d4b4435287ecd7c4ccd718ea68ac9dc0d1"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/7.part",
+            "SourceHash": "89ae6935c4ecbc499ca9552c2c1e956ac62e2a4729a5ca478d5c1f840ad2c4a8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/7.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura4.tga",
+                    "Hash": "5990276217e3a99df2b1fb13850630d4b4435287ecd7c4ccd718ea68ac9dc0d1"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/8.part",
+            "SourceHash": "ee9512fe8878b607ecb8ebe36a8ea7b25998e49d04d8b336f4ec05f3043d7697",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/8.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura5.tga",
+                    "Hash": "c4d0932d95d926020d26d11eb79db997f1f83a9b29f6181d28c60a9aededce95"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/328/9.part",
+            "SourceHash": "7f32a0a936c669ca61bf23915fe9c45f40f49012b715b32a5ee459174b831aa9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/328/9.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura5.tga",
+                    "Hash": "c4d0932d95d926020d26d11eb79db997f1f83a9b29f6181d28c60a9aededce95"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/33/0.part",
+            "SourceHash": "cb385f007264403e9036e9c5df0358112482531528ba59ef9a991b0689cc23f5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/33/0.part.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/33/1.part",
+            "SourceHash": "a66f39759e705175d3e3345420b0251ba3cd06a60da63f9dcf96a81304393f00",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/33/1.part.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/330/0.shake",
+            "SourceHash": "69429d582f6eacb38e69b356b6d5020c1044d8ab1d401d49510c68752a6310d3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/330/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/331/0.part",
+            "SourceHash": "327405a5d266ba8484c0a6ff268cc42267124baeb8d7dfa204efb8b81bdabcfb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/331/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok1.tga",
+                    "Hash": "4e49d27462e514ead1ad58d5601a5881f26d1ca8ccced1f86993547f7aa13025"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/332/0.part",
+            "SourceHash": "f7c9d03c97ff3dd29d9caa68add331387ada46e6a7c8b7f7a81efd70d0a342f9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/332/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok1.tga",
+                    "Hash": "4e49d27462e514ead1ad58d5601a5881f26d1ca8ccced1f86993547f7aa13025"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/34/0.ring",
+            "SourceHash": "223c23f0e98842cd24aa37bc9aa48a79ed44e072ae2df73fe0b9088f30d049dd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/34/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/35/0.ring",
+            "SourceHash": "9e6ff131d402855f1b5eebd71db4dcce00d24f6e8724195c09d5169b9372fe7f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/35/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/363/0.spr",
+            "SourceHash": "4b67d1016219b6478dc7dbf8f47bd35227c2605ba5476abea1ea66762eb914e2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/363/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/365/0.shake",
+            "SourceHash": "0f2ecb0a3ae57b35e8a21e44eff63a398223393e7e29db44404d45b6721354d6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/365/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/37/0.part",
+            "SourceHash": "23fffd3be5d8041af0fd3b1cb3be0b119698a5f1fe907ea68729c23aeecb6318",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/37/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ac_center2.tga",
+                    "Hash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/37/1.part",
+            "SourceHash": "3ab44e6926dcf8d99f0dc3a8b48c99ababb1752aa7e9e373fb9ee176655033fa",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/37/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ac_center2.tga",
+                    "Hash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/37/2.part",
+            "SourceHash": "f2ad59eb3e03858f676a2055c8e5b8305f2c8ca9f487ce6a2737937753c9f40a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/37/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ac_center2.tga",
+                    "Hash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/37/3.part",
+            "SourceHash": "b3a7ed36df833c22465195b9af12fa5803c7c5ace2789d5fdc2e21b3fc1e9cb8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/37/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/agi_up.bmp",
+                    "Hash": "9b1a5b6f9723504e942c06a72063269092d497f92c70ff27459ed37854750a03"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/373/0.spr",
+            "SourceHash": "a6d23f6b7dad578fa11613b6c8a541988226b641df80aa1941b561c914ec01c0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/373/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/374/0.ring",
+            "SourceHash": "6536b4db63c7834f2d364ae1fbcef1d5ae7779ae1c835c18430b6ba25654a315",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/374/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/374/1.ring",
+            "SourceHash": "41c754259aa786e8f464274f29c29cf0f913adf01860c1107800d076f7f0ae03",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/374/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/374/2.ring",
+            "SourceHash": "cc9a9e170bb393272cf09aef7add2e26bda69ba3c97709c13ecba0935ade21e6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/374/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/374/3.ring",
+            "SourceHash": "1bf4a1dc64530882a70c3c4e50376d06cdf7c2302c266d8006446cafcdd53e1e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/374/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/380/0.shake",
+            "SourceHash": "fd574b70f0ef2a94b0e731941699fb49df587f03f5cbc6d0b920008ea9c21bc8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/380/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/387/0.shake",
+            "SourceHash": "285bc2eb672a9b580e76ea0103257bf1e8a77fd894d55c633a8cd95733ca57d3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/387/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/4/0.part",
+            "SourceHash": "0fef0b807503760cf5f147e9549b970c91be7b12a4dde3709d35001753d37764",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/4/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/4/1.part",
+            "SourceHash": "577ed3b17756bc87d8113361eb17589fba5a8809cd1ba5820b79f86e658d9f54",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/4/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/452/0.part",
+            "SourceHash": "70bfdd15a4bb5cefbcfb9393c75bec8e923523306eb7c2b6d38e15019cc28a33",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/452/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pokjuk_d.bmp",
+                    "Hash": "7cfda79f14deb7456d10f8e3862d02ca8e287303ddc3726949a7e892a41c32b8"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/452/1.part",
+            "SourceHash": "502d8bc012111be0280967662b8d426c985ea4d4bd6f3bf7e5e1bb047e904cbd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/452/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/thunder_ball_b.bmp",
+                    "Hash": "36e08c82e86f6b7abac26d5be13b2eb1962e72f8e60c1445e9a5eb759275886e"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_c.bmp",
+                    "Hash": "d8ef5f2729a9fa6adb280869c6757ec0b3bff26df500e14ef6b1250386ab9758"
+                },
+                {
+                    "Source": "texture/effect/twirl_soft.bmp",
+                    "Hash": "f1beadb30704431a249322c896c48ea68f48ccc1b6bab5307e9144fbf641fcb6"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/453/0.spr",
+            "SourceHash": "f12a42c5be596445bde051032b7329381fc41dfb200331864613ba34ebdb7ac6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/453/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/467/0.part",
+            "SourceHash": "5d8b5508b66038992aa3d536ba6e2b67279d8c3b3cab31b332239605f676fdf8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/467/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon1.tga",
+                    "Hash": "04d55c091c8a370314244de979fe353ed27613c99e8a1b638f7ade0a7ff87e6d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/467/1.part",
+            "SourceHash": "9b51847814d0431f7406534a02da1a695560135516ec66734302f71f64c36d4a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/467/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon1.tga",
+                    "Hash": "04d55c091c8a370314244de979fe353ed27613c99e8a1b638f7ade0a7ff87e6d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/467/2.part",
+            "SourceHash": "22edd3a40822614f44b5a94ff158be9fbdbd416e9518f19df574862bb2585359",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/467/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon1.tga",
+                    "Hash": "04d55c091c8a370314244de979fe353ed27613c99e8a1b638f7ade0a7ff87e6d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/467/3.part",
+            "SourceHash": "c81aa01f9dc73ed177c00b29bbcf01a0cdb7fdb5da5845b5823297353bbc7d34",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/467/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon1.tga",
+                    "Hash": "04d55c091c8a370314244de979fe353ed27613c99e8a1b638f7ade0a7ff87e6d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/467/4.part",
+            "SourceHash": "d86d99862ea77cc06d5150914dafd935f8711aa3aaa529f6adf1640a7d967642",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/467/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon1.tga",
+                    "Hash": "04d55c091c8a370314244de979fe353ed27613c99e8a1b638f7ade0a7ff87e6d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/468/0.part",
+            "SourceHash": "4f5a2c1109b2d1f0a27a4a60a8d9718b75a46560348e182efeff9d5260800915",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/468/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon2.tga",
+                    "Hash": "d58f8e8ce593971c13fa6d3fce33e425a608c8674b2f272e7b02949b1aaf028b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/468/1.part",
+            "SourceHash": "002524762303e538e7bb0c3c5ceb786ed35a76a851be778b79cf1ae4eb5427dd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/468/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon2.tga",
+                    "Hash": "d58f8e8ce593971c13fa6d3fce33e425a608c8674b2f272e7b02949b1aaf028b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/468/2.part",
+            "SourceHash": "6fc47c86d85bdf1708c5bb28d325c3a93e6f3c4502ee3843e6bfec3a75f99a75",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/468/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon2.tga",
+                    "Hash": "d58f8e8ce593971c13fa6d3fce33e425a608c8674b2f272e7b02949b1aaf028b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/468/3.part",
+            "SourceHash": "01ef6170d994ff3c620a45892427b80e4614b25adb609688a0ce39b4156ee142",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/468/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon2.tga",
+                    "Hash": "d58f8e8ce593971c13fa6d3fce33e425a608c8674b2f272e7b02949b1aaf028b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/468/4.part",
+            "SourceHash": "d3143afeb56fd5bfb072cc4ff84a14b203717dd100a52accaad1b1546033b0ec",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/468/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon2.tga",
+                    "Hash": "d58f8e8ce593971c13fa6d3fce33e425a608c8674b2f272e7b02949b1aaf028b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/469/0.part",
+            "SourceHash": "5b4d8fe96ce525aedf3a65acf2701abc8df6d3dfbf472f5c613545593092500f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/469/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon3.tga",
+                    "Hash": "61bd6cc8331fe899d6ead11f9e6cc3bc57a23f0678540b53ed85c76487047709"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/469/1.part",
+            "SourceHash": "7dce671052460609a7d453969addc68601881ea62e673e0771c32081fe9c93cf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/469/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon3.tga",
+                    "Hash": "61bd6cc8331fe899d6ead11f9e6cc3bc57a23f0678540b53ed85c76487047709"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/469/2.part",
+            "SourceHash": "dd8656ee403b46e4b940f9e75c3643cd1b392a2e97dd1593d1ac7ed7a0591559",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/469/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon3.tga",
+                    "Hash": "61bd6cc8331fe899d6ead11f9e6cc3bc57a23f0678540b53ed85c76487047709"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/469/3.part",
+            "SourceHash": "c1140e1a3d74d8339bf39c673529512efb4bbd18638133f1a3445864bbb9650e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/469/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon3.tga",
+                    "Hash": "61bd6cc8331fe899d6ead11f9e6cc3bc57a23f0678540b53ed85c76487047709"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/469/4.part",
+            "SourceHash": "f5dee524b80c92cf483583a8b44d797e3abd19eb93d4340c768e039a5f6b514c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/469/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon3.tga",
+                    "Hash": "61bd6cc8331fe899d6ead11f9e6cc3bc57a23f0678540b53ed85c76487047709"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/47/0.part",
+            "SourceHash": "d4d6a4b3d7a5a8f3d3b74d2631a2d5032c19702a47b06529240ca8b8642670c9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/47/0.part.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/470/0.part",
+            "SourceHash": "f0d3087b4eafec775940ffb14218efc4aec7e08d32a664e9feacfb6456e16abf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/470/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon4.tga",
+                    "Hash": "4ddc45615d7e70cb7daa6e1bff189480dbef2f894f91f05ea9987c1b3d1d123f"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/470/1.part",
+            "SourceHash": "f31f99bc14724d47ccf8fa72211198acc3e5df1e3677a1cfeb349ed00cb51811",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/470/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon4.tga",
+                    "Hash": "4ddc45615d7e70cb7daa6e1bff189480dbef2f894f91f05ea9987c1b3d1d123f"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/470/2.part",
+            "SourceHash": "62f79f796c4097dfe7d78ec11326106a85d0fc820fbe9046e4fd9ff4396e9e85",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/470/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon4.tga",
+                    "Hash": "4ddc45615d7e70cb7daa6e1bff189480dbef2f894f91f05ea9987c1b3d1d123f"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/470/3.part",
+            "SourceHash": "3165bdc4143fbd9153462e64be606365a49434a3c1fd16297e12395065878213",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/470/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon4.tga",
+                    "Hash": "4ddc45615d7e70cb7daa6e1bff189480dbef2f894f91f05ea9987c1b3d1d123f"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/470/4.part",
+            "SourceHash": "475ee9e56235291fafca5601127cfdea67690fcc8130fcf8e36dc5989caf5287",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/470/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon4.tga",
+                    "Hash": "4ddc45615d7e70cb7daa6e1bff189480dbef2f894f91f05ea9987c1b3d1d123f"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/471/0.part",
+            "SourceHash": "ae25d5e547893815e96cb26c8fdcf2782eff348f472c3f0c17c0f59a3e3f1cb6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/471/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon7.tga",
+                    "Hash": "a6ea9874bd12016914e6226afada0b82637bd8aa7c0f033773233adf3e8aa53a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/471/1.part",
+            "SourceHash": "15aab8543805aff5e8f47c8ac2ae9c2e4821e8d7af044ef635549d90b45f74a9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/471/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon7.tga",
+                    "Hash": "a6ea9874bd12016914e6226afada0b82637bd8aa7c0f033773233adf3e8aa53a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/471/2.part",
+            "SourceHash": "3a3b5d838e5c088a58ca2d6491a551d50eaa3435070e932f59e930c37f720577",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/471/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon7.tga",
+                    "Hash": "a6ea9874bd12016914e6226afada0b82637bd8aa7c0f033773233adf3e8aa53a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/471/3.part",
+            "SourceHash": "44f7054f6315a034b082adbef91f3514ae27fc20be8bbd46a5d0cacbb09f1508",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/471/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon7.tga",
+                    "Hash": "a6ea9874bd12016914e6226afada0b82637bd8aa7c0f033773233adf3e8aa53a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/471/4.part",
+            "SourceHash": "c15d3a6b6b218aeea432434bea35380f27133d7cc80947a254171adcae21b54f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/471/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon7.tga",
+                    "Hash": "a6ea9874bd12016914e6226afada0b82637bd8aa7c0f033773233adf3e8aa53a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/472/0.part",
+            "SourceHash": "4538b12c776b3012ff3b967fadaffc21674cc0e61bbe6dcf4a3c12916ea8c93c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/472/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon5.tga",
+                    "Hash": "16ba5113e0dcaf314ca40b644698f674d55292d4bbb0fc6f5f4f2bc51cf6d247"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/472/1.part",
+            "SourceHash": "5999fb94e920ed2130fe8646416a32ccf313306002cf982fe3deb2d7f9e2bbf1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/472/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon5.tga",
+                    "Hash": "16ba5113e0dcaf314ca40b644698f674d55292d4bbb0fc6f5f4f2bc51cf6d247"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/472/2.part",
+            "SourceHash": "4279134a80650df1c3517a9f51876a9c35ec8b674be9757b59d60ddf90121f8b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/472/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon5.tga",
+                    "Hash": "16ba5113e0dcaf314ca40b644698f674d55292d4bbb0fc6f5f4f2bc51cf6d247"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/472/3.part",
+            "SourceHash": "5f1fd2a1ffbf412962a7a274de3bc2c31ec4c5bff167b4a3505f7f95ce1ad7a4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/472/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon5.tga",
+                    "Hash": "16ba5113e0dcaf314ca40b644698f674d55292d4bbb0fc6f5f4f2bc51cf6d247"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/472/4.part",
+            "SourceHash": "b1bdaa9e527d62ad42697b3812887e48709c2ef8b4b1e2e14ce11cfd20810fa6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/472/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon5.tga",
+                    "Hash": "16ba5113e0dcaf314ca40b644698f674d55292d4bbb0fc6f5f4f2bc51cf6d247"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/473/0.part",
+            "SourceHash": "0e89abeafa407a930f02b7c8ec1b07dd3eb9bc7d206e980a199bb731afdce0a6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/473/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon6.tga",
+                    "Hash": "9aa5b27d39abf695aeda396e1fba3bfe9814dab4bce55b05565537cf47257da5"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/473/1.part",
+            "SourceHash": "1ff4ff398558a386297d544fd0666442ea68394a4f6437d2570738d7f42c3980",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/473/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon6.tga",
+                    "Hash": "9aa5b27d39abf695aeda396e1fba3bfe9814dab4bce55b05565537cf47257da5"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/473/2.part",
+            "SourceHash": "d5af6c7ce57dcbaea3e161d330650a363a8011a3ee9f86b19af42eff1e1579e6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/473/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon6.tga",
+                    "Hash": "9aa5b27d39abf695aeda396e1fba3bfe9814dab4bce55b05565537cf47257da5"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/473/3.part",
+            "SourceHash": "f03f83565cd8a28a939b8589fb23b1605876ca49c01c06a7fcb10b007ac908c7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/473/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon6.tga",
+                    "Hash": "9aa5b27d39abf695aeda396e1fba3bfe9814dab4bce55b05565537cf47257da5"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/473/4.part",
+            "SourceHash": "55d9242b07cbd46e6ffd82fa81a6494583312da34cf6b6696792d8f6126ae02b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/473/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/hanmoon6.tga",
+                    "Hash": "9aa5b27d39abf695aeda396e1fba3bfe9814dab4bce55b05565537cf47257da5"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/5/0.part",
+            "SourceHash": "d97230ea62dc15d75ba289a1c39e27518b7989030a15e2a32c5aa84f60cc7b7b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/5/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/5/1.part",
+            "SourceHash": "59b0a848aa5c6fab91e2c74520e3f66ba01a35819698312857c58b69ab32d027",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/5/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/lens2.tga",
+                    "Hash": "515b5170b6e55a25815b25cda6a97ac22b5bf925f38ba6fd793055b71d0c720c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/50/0.part",
+            "SourceHash": "8e3f004c4bb99ddb223faee84ba2a3368b33b17dd4a3dae9d28852d35fa9e43d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/50/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/firering.tga",
+                    "Hash": "9d9550a381a6703b4a53b585419f2a20cf80675031de2dc63ba82def945ac228"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/509/0.spr",
+            "SourceHash": "999549b291834c311d69c6d06f03e9c6125f88a3a524d8803c51c3393f60d093",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/509/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/0.part",
+            "SourceHash": "679150f01a98d4c1a22544b79809026e6299ab6a30ef03ced98a3ece6ea64ece",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura11.tga",
+                    "Hash": "069b2e5d972044dbc2b36e37b3040bdf29d4fee2e97058ec2c17b4dab859bcf4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/0.ring",
+            "SourceHash": "d895ce1910476ac3c4f7bf65ca76b5c0f8a42dd88c68ca2ffa85fa6f1b4aa149",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/1.part",
+            "SourceHash": "a1aeb11c0fcf16b233b6531f38ac409e927337059a4d2528de76495aeda07a5e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura11.tga",
+                    "Hash": "069b2e5d972044dbc2b36e37b3040bdf29d4fee2e97058ec2c17b4dab859bcf4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/1.ring",
+            "SourceHash": "b94fd8651ade35fa578320880390a692d241746c06357eda9f264c640d5cda61",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/10.part",
+            "SourceHash": "929bf4152cae2ee29184e57c13eab1f6aa34d8cd9743eba12770853a1d928045",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/10.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura16.tga",
+                    "Hash": "0a740b825a775e990bc4aa32ccf2b78f1799eb0d0a913a4c6159f4d7b0666147"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/11.part",
+            "SourceHash": "49ed93af8e97f1cd44639a4a3ef12cdac1115c8b03ff15018f1e505c10d14f02",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/11.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura16.tga",
+                    "Hash": "0a740b825a775e990bc4aa32ccf2b78f1799eb0d0a913a4c6159f4d7b0666147"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/2.part",
+            "SourceHash": "c4066537b1a17037524cfbfd91fc448e5db7837185323f254721d74b6991378c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura12.tga",
+                    "Hash": "21c44549205e17fd7cd2cd9f4e36f7505f91732060b1f9dca99a4752cb67177c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/3.part",
+            "SourceHash": "08715822bf6fe98ceb4d8c16d933a4d06c2e94b25207201f46a2b198afbbabaf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura12.tga",
+                    "Hash": "21c44549205e17fd7cd2cd9f4e36f7505f91732060b1f9dca99a4752cb67177c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/4.part",
+            "SourceHash": "1dad6e9d00d8cd5220b29ece4807f0ed29d9dbb89c20a6cf36333f224d070568",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura13.tga",
+                    "Hash": "024d5722eb684afee714d11607bca67c267bfabd6a03c6edf8e65a35f7b20806"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/5.part",
+            "SourceHash": "a2902df2d4982894ffad04cc281e41208fcb9dd4b1ce8cc91d0f0a0853e41c13",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/5.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura13.tga",
+                    "Hash": "024d5722eb684afee714d11607bca67c267bfabd6a03c6edf8e65a35f7b20806"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/6.part",
+            "SourceHash": "1d85eb0199a36d7f6c7228725647f95e1448099c4774c1b2bf509578f329304a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/6.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura14.tga",
+                    "Hash": "5239c590eaf53578407eba2fd28ac320947c755ec72dee00412c924c08e7c3d0"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/7.part",
+            "SourceHash": "8a2745cfee90b8fa4f938c5ad1088aa9e2b1a7911b9ff40995e7d369714225c7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/7.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura14.tga",
+                    "Hash": "5239c590eaf53578407eba2fd28ac320947c755ec72dee00412c924c08e7c3d0"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/8.part",
+            "SourceHash": "4c4663ce9a28cd5c6dbeb4425d4424b39b24f62d01a4d5ed3545cb738bc6ff7e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/8.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura15.tga",
+                    "Hash": "6b480ed59fa01bc617a5f6f550f2382e90324ea3887f34803558f30353b01506"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/510/9.part",
+            "SourceHash": "1c1c3b9841881cdde6ca8726d956f20e866a0f52b060041876ac2f6099562574",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/510/9.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/asura15.tga",
+                    "Hash": "6b480ed59fa01bc617a5f6f550f2382e90324ea3887f34803558f30353b01506"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/512/0.shake",
+            "SourceHash": "34e452554efda0bcc0da63d1a19c2d55c05ca0265c3d45b7c4ff84d0bc80c68e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/512/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/519/0.spr",
+            "SourceHash": "a5e5cfe73401c1bcd3abdc2210a5a0d2f8130c2fabb84b16c1ee8e86f4e3cf6f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/519/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/522/0.shake",
+            "SourceHash": "049d1a20cb0911ccd330ac576eca433de212afd9f2a315b7f041a921904acc3d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/522/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/523/0.part",
+            "SourceHash": "50b7cd9aa26f9cbed10520f1c6f0efcf60d8dabddf4e556425eed1d332726694",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/523/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot01.tga",
+                    "Hash": "0c1ebb13ed0755deaaa02a0eca4cd6245e2f21ff33a78267f652b3f36839bcc7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/524/0.part",
+            "SourceHash": "7e68f5783c582a17adbcfe951224a58ba6864f81bc6c3acbad2989566c98a625",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/524/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot02.tga",
+                    "Hash": "dc10976c2bec7d66499570c1eba8c0c3eb564aadb2907781e81fec3ca28af3e8"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/525/0.part",
+            "SourceHash": "0ca2a8deb44d270338f00f1ed9c65542cd11500d279ab519e2163d907cdaa054",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/525/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot03.tga",
+                    "Hash": "4a28cd0f34df93b74d73ce8bb086672104d7999c3bad184e51b9a622fc370987"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/526/0.part",
+            "SourceHash": "4fbe8ac97d5065a3b5a3b34c3befe7f3f9bd28f07c997c457f685f25e74a6c17",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/526/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot04.tga",
+                    "Hash": "16e26f23c17967601d7a685bf2442abbab916c765910325f7ddb6bf92b56e2dd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/527/0.part",
+            "SourceHash": "9cb979f242c93973eb065b0e6005e533917739d300e3dd206626158e29d4dc34",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/527/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot05.tga",
+                    "Hash": "99bac0aeb3af484d8fd8c59e797fcb93bf11b414a95bec71533155e156720e3b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/528/0.part",
+            "SourceHash": "5188b39e731e726e155db605e812f1ce86af6b5bd61df8602fc50b9a31c7ef51",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/528/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot06.tga",
+                    "Hash": "51a93ff46185bc2630cdd8db5cd05ed6fd92672b8d48c1b1da18a9f68d8aca1a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/529/0.part",
+            "SourceHash": "7f1e8a0e5a8386d50c024505e2490414ce5fa0af7912f9fd6c93741496e87ce0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/529/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot07.tga",
+                    "Hash": "3a390c1fa2a8e2954f7fcb3352e255cc22b6637114a0ec60032a7d71f2bc368c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/53/0.spr",
+            "SourceHash": "19762b019da8fc70fa948132554f185800e12222c79e254a8f3aa31214765841",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/53/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/530/0.part",
+            "SourceHash": "8fce7c85f6b9084a2dff99b4934d32fde4dc7237c47d7ed247fcfba28911d28d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/530/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot08.tga",
+                    "Hash": "10176e83d54cd22a646def775bffe324aa07aa32632ef04a3752d4c8903b9fcd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/531/0.part",
+            "SourceHash": "d745aabb7a19b3cc020f6b41e70f97ef546d3b17650b0d25704f3527f3c61297",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/531/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot09.tga",
+                    "Hash": "94d2dc88d1bc9072e93308ed3812839d6b0ffbc2406008338ce239b4357ac79a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/532/0.part",
+            "SourceHash": "f164c8b01e93d9773326dc100cebcf3287f83a22fa8c5c1716d67391cd807c2d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/532/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot10.tga",
+                    "Hash": "f06fb41782f665f6bc015abbf4e6298817382c2992825e481ade84acc8db9b11"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/533/0.part",
+            "SourceHash": "ecf7872e452e7926072abe434da30f4d052e4a6abc46ae40b1b9c791169a65e4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/533/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot11.tga",
+                    "Hash": "3de383b4dea49ab7c6b867cd91d29b8e5e4921a5bd45c5abc9f78a55555488da"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/534/0.part",
+            "SourceHash": "45f3d4913fbed4da586b4f4c62fc6388d46a66d707c7d37e1e9df5bd3b0a6b4e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/534/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot12.tga",
+                    "Hash": "2152e3b8c9ef858f183175ce8ca8f892120007088effb0796b222f0a791d5778"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/535/0.part",
+            "SourceHash": "e812859294656107fc48176bf61611c6306dc70db9cf79aa330a140ee5a0f2f3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/535/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot13.tga",
+                    "Hash": "3efc4e2563c1d2a8b5f34a42b26bf61b50fc6ee56ab45fc031a9bcbc0779e1bb"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/536/0.part",
+            "SourceHash": "a11c95e694e1405fb9e51c6b9cadc3c80a8543d5359962cee1ec9ef6b9a7b98a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/536/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/tarot14.tga",
+                    "Hash": "c5717f3840ff5378406371ed83b8f181864ad466b1dfe0de9243fa8155cb2a07"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/537/0.shake",
+            "SourceHash": "88cfa25c5d9021eb72b06524c93c6cd8c3678e20bc38875426ccc8349f8907cf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/537/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/0.shake",
+            "SourceHash": "ff7c4f719cc2384ab0d231bb818bfde0b37eecfd51988e273c3c6ff474f450f6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/1.shake",
+            "SourceHash": "20dd67683f316ad924026b58332294f11f32b04d0cbac33e0596e7aa112041af",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/1.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/10.shake",
+            "SourceHash": "ab1be71fcf856bfdbc69f5fc4f7e03b83b9e5b20d6567b2e97ccf20c342ee3ac",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/10.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/11.shake",
+            "SourceHash": "a2a5416125f864ca8557bd381ff6225812c163d9d04ea70e0670ef19ac6076b0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/11.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/12.shake",
+            "SourceHash": "f0dcca5534a11f58a7dbb2bd027b881037f5a164cebf377f39b4e3cbfcf5a4db",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/12.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/13.shake",
+            "SourceHash": "6950dd6b552f76da536e6e40205120f637c6f31bc3ff2f37708c7020e577c4af",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/13.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/14.shake",
+            "SourceHash": "45b9e340e3d0537d17a6eac89152bd19749c20236468796531c0190f88d5fa25",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/14.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/15.shake",
+            "SourceHash": "6a98f531da326b9b2a21949968f2774e22369fe3a377aba483b70fd85163aee2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/15.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/16.shake",
+            "SourceHash": "d8a0a044cd613a2253ba3ed5bb51805ecfa820e2d03a91ab3fdc1fa26038518e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/16.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/17.shake",
+            "SourceHash": "54224220bb170455a8d99b74626b71768f3bab5af10e23cfc878f99e14a14e6d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/17.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/18.shake",
+            "SourceHash": "26d4d892532960281ad33d78302172fdbc6dcdb49f36b7dc4971b0bf4a3b2312",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/18.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/19.shake",
+            "SourceHash": "b775ab7dd28de668eba50507fb06fd61a526b0dd30c070da242ea663bfa412bd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/19.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/2.shake",
+            "SourceHash": "19732992b25e4b848c3726a19469ac4e4ee61cf4c1a2cd88d1f8bd96dc98da8d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/2.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/3.shake",
+            "SourceHash": "af24448c4aa1bae399282060bda372e093e12ba68bb61929dff5ab63e99d5a01",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/3.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/4.shake",
+            "SourceHash": "0bd4686c07b1dc9cbd8bd0eac69e76b9f95d255a86a730d56ee1d446e34aeb9b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/4.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/5.shake",
+            "SourceHash": "cc30f39cfcd23b49987e9dfbdec9f0f0f5ab08cc2403564c4bf512e953302edb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/5.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/6.shake",
+            "SourceHash": "c1693456ddb4385e3ae4163f0821042163d4db06277fb8effadb8fcaf6a3c82e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/6.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/7.shake",
+            "SourceHash": "30dff299667b2b95814aa4395ba677b93eaadb5791e06e07d33c0b7d3075ea2c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/7.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/8.shake",
+            "SourceHash": "52431773ad7b2c18f01ff48d38e80b3b86fb8d740302048bec69345e0f9e478b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/8.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/563/9.shake",
+            "SourceHash": "2212af936025abd99c62fdf8ba319acd3df0191d3a8680e15bb7ba4e57014fec",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/563/9.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/570/0.spr",
+            "SourceHash": "e6c621df46ed0bcef091ee28dea86dcbd58b15c8219f1226a2286846e1a66165",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/570/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/571/0.spr",
+            "SourceHash": "60563fbbd1d1da3c87a28f94dbd992aa4ea24551f1c8f23e51f80429d4f67f69",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/571/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/576/0.spr",
+            "SourceHash": "3d34a15aa03c1319f933cdef4e2618f935ad37f122fd26eb07aa910303bd4f2a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/576/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/577/0.spr",
+            "SourceHash": "033132fb1282efa16cc0512d80caa2748e04cf7e8a0611b0eaf4611444e233e4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/577/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/578/0.spr",
+            "SourceHash": "58b71b7107fd2a0a610ac54bfa4048b48a1a7d3a6245ca268bd43cd7bc428014",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/578/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/579/0.spr",
+            "SourceHash": "3eae313765f69240434d0b5f9cc48eb11427a3f0b484f57d4f1ea719e4d8de65",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/579/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/580/0.spr",
+            "SourceHash": "c7ecbbd2208ac01bec7be983ae79df8a8cd5704cde87952b32ea95430341ac14",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/580/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/583/0.spr",
+            "SourceHash": "e9c9455b3639007e44acea984cebe0de7d070d5643aa0ef41d77b3d01bf79d9e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/583/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/584/0.spr",
+            "SourceHash": "f090a6962205b3e22413f0c7728d22fc731bd353ca8e4828a933ec7db0c7cd7d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/584/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/585/0.spr",
+            "SourceHash": "4c668245959f8abfb17a37756dc8b73e4f085a7a86cfffe06a56a28364baabd4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/585/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/586/0.spr",
+            "SourceHash": "e1267c8cd7325fd16e94155ad9096ff4d212b2d901655c4e568987aee7e8b82e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/586/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/587/0.spr",
+            "SourceHash": "5da0d973b2d70663d7c21b6a327de73a66c3c2d4028afff6fd8e708b24746168",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/587/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/588/0.spr",
+            "SourceHash": "10e24f4c9363fa013dfd34777db7b587d1c1dc84588919e553c87a5859ef699a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/588/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/589/0.spr",
+            "SourceHash": "2411ba7be41fb0316f84d8859e0ffa57834ccaec59f1a859307d0a2940c4a278",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/589/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/6/0.ring",
+            "SourceHash": "e4d472f3330afec20cfc38fd148ff03693f1007e30bb7fca711fcf85b05ce219",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/6/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/6/1.ring",
+            "SourceHash": "b2403b7224fdcc2016d5428aa1dd28ae097564794a5da03e82dfbda8639ec387",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/6/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/6/2.ring",
+            "SourceHash": "80389c5e4e4b2384ce2315508d1880e255e4f0186cece402097963fe5723cda2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/6/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/604/0.spr",
+            "SourceHash": "87d54f77f45ef3e60dc8aeb4d868044d30c5e61ff6fc05aaf2bf658d145ecbdf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/604/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/61/0.part",
+            "SourceHash": "eb90fd19e54e23fc5136788a5ef91dd6126a6d0238f2d1475a223ff2057064cf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/61/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/pok1.tga",
+                    "Hash": "4e49d27462e514ead1ad58d5601a5881f26d1ca8ccced1f86993547f7aa13025"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/61/0.ring",
+            "SourceHash": "7a8678b2c4b68beb73c214bc889e67c2c2d26ae498ffa24e15f43149dae7f1e1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/61/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/61/1.ring",
+            "SourceHash": "38f27b398986c38f1ad9c2d95c9fb7bd99452bd0577a796f6057f98481ec6669",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/61/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_blue.tga",
+                    "Hash": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/612/0.spr",
+            "SourceHash": "8b4830d493d816be6bf6a0bc5790b97a4cfb210da2b201a353eb2b82a9aa9856",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/612/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/619/0.shake",
+            "SourceHash": "5bd4071b52e8df403dfbff557e2b916fe95441bb5a35a5a29c4c18d9b1556ffa",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/619/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/622/0.spr",
+            "SourceHash": "4576cc4ce5b817779ea51812e8443eaff764afc53008a437a1f9b3d35f7f898a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/622/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/630/0.spr",
+            "SourceHash": "d78ef572b81cc4b3170b689a5091e3430f046bd41b9852a60963fca64e40b847",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/630/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/631/0.spr",
+            "SourceHash": "7b591c1b00408327123d624e70e2fb640b9b1be5150494338949236f3b2a6f22",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/631/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/632/0.spr",
+            "SourceHash": "61bb9f44acffd09b7b33d6d693761e0a53c14914e0bf0a6d9224942f7b2a4749",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/632/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/633/0.spr",
+            "SourceHash": "f73e41c6555c0748ab59e0d6f17af9d2a9f5aa489b09bef6b1d5834971fdbcc1",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/633/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/634/0.spr",
+            "SourceHash": "4333b1d0e382dd2a0ccd93cdbf4e23cdae33e600fa5ab3cfd5e01af7e8132d30",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/634/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/637/0.spr",
+            "SourceHash": "34ba356d164a17319dd1356a697f98f140b187d7e34c48766ad71f14c1427ac2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/637/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/638/0.spr",
+            "SourceHash": "be976c511598c1da466702543b486fe777a4ea11ceacf8667fc519eebd1e52b9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/638/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/639/0.spr",
+            "SourceHash": "4f09ce323af601c1bedb59217540cff20aa5179b61c3da3258d50c608b105e7a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/639/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/640/0.spr",
+            "SourceHash": "3f54bef37fe431d424588786550a0a3ca4e5bba1c9027b51654a013ad3543fd0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/640/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/641/0.spr",
+            "SourceHash": "f22cff34ec69203fbcb216a91f32529f0c0c25e1e560c5f3925e195dd52c1619",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/641/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/642/0.spr",
+            "SourceHash": "91f5d0bbdb840e44d0309a6a8f3c51cf3f391f784c2395a4e314743a6c3a894a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/642/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/643/0.spr",
+            "SourceHash": "60f01156b5609174cbc8c628953d15acc7c3097fd2b3926080930621fbc8fd77",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/643/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/644/0.spr",
+            "SourceHash": "edf4347aa61c4ba7a22d562f91f9f2ef364e5ef89afb3f3c3f88a5571b5f8638",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/644/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/645/0.spr",
+            "SourceHash": "93caa9d2f6c24f32756b016467696c472d5ba7f364f1b150be413a3e2cd11532",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/645/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/647/0.spr",
+            "SourceHash": "abfeec888330b1a8d8a7f816cc7a2a7b83c02b12d9a442645dad3d3aea544db7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/647/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/648/0.spr",
+            "SourceHash": "d710ff8df0047809c1f29e5c4f0c1cf12de8fffc99043845f17bfcdf957aa205",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/648/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/666/0.shake",
+            "SourceHash": "309647a53e42583d8d095c1b477f56c6daed9d1f606b9b05f617334805485b57",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/666/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/666/0.spr",
+            "SourceHash": "2d1b7992a94a729e0f698e4ecff5cbd61819abe70d1a4dd555ffffe4b57d73ae",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/666/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/666/1.shake",
+            "SourceHash": "148bde1e40f8e2adc32aaa926c66c646e6a8fcbef76eec6f97af6709bab166d5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/666/1.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/666/2.shake",
+            "SourceHash": "1272d53d3fc9d70a92eda0700b5a04f384d9108c1e1582c513071d773f837bf8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/666/2.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/668/0.shake",
+            "SourceHash": "692fde15d1d12ac537361270122962a8683fda7f7a5f4e80bd3c4a6982f230d2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/668/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/682/0.spr",
+            "SourceHash": "958f6594d1f21a10df59c29475577d02095f70f64f35a1460482fa40a3ca51e6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/682/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/683/0.spr",
+            "SourceHash": "ab5fae9a069509227f34cbd7ef1357deeac61668b7536d3f8efe89bc3c95e88b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/683/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/684/0.spr",
+            "SourceHash": "a284a52b7805387ed092f4b67bfaeb8f5cb91d5c518b4407a172aa1789866e31",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/684/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/685/0.spr",
+            "SourceHash": "2e5ec645ad9621dc24a50113dd2dae0c8b36bba357c086a04f95132d60c26d96",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/685/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/686/0.spr",
+            "SourceHash": "9ca76c6c2ff6aa2159892580b462e5b1c9d27b80232ed52baeed3c89b32d87c5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/686/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/715/0.ring",
+            "SourceHash": "8d15a3b0f089482471b61d5a09ef3133dc377dbc6ab69ddc3ec3368886d759bd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/715/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/715/1.ring",
+            "SourceHash": "6690f6bbbc739c9dd74d970aa1b27f41843e8c47212eb007eb6cde94271f6169",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/715/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/715/2.ring",
+            "SourceHash": "2abcf36c030de346a07fb4dd796b93502a1c9a3b2ea5b649ddeaacdeb6069916",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/715/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/715/3.ring",
+            "SourceHash": "ad22ea5f534dc6efff0e092ac3525de4c778f6d3bedb71fcc68b8e876e6eca7b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/715/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/716/0.ring",
+            "SourceHash": "61680f94480bfe50a0459c6a33f99d5dac26565b2b27499207ca38a7945cbedf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/716/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/716/1.ring",
+            "SourceHash": "d332d6c77160e6b3413c099126a98996019e9fbacbc5d61a185d611e8eb470be",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/716/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/716/2.ring",
+            "SourceHash": "1e0b45e9405f1808846761c10b70108d1572ed62d15ff558c80a2a7c43e3d0ec",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/716/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/716/3.ring",
+            "SourceHash": "ebecdc307efbdcbccfffac2e2e0077036d62727a4d68d4c0da196818d530075d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/716/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/718/0.ring",
+            "SourceHash": "b5d776db2c9141e1c10c1d8e75ecb3d87ba526857b9a7aa9d72b5858ce3131ed",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/718/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/718/1.ring",
+            "SourceHash": "03e16d704a962289760ec15d3f75e413f963a3868f4f617855abad23b1d0653f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/718/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/718/2.ring",
+            "SourceHash": "18939bc52336896ee6ea4a1a186c6d1e3a3c495ca51db2b0a88ae6ce319708ee",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/718/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_white.tga",
+                    "Hash": "b48dc6a00fceda637a25187c8e7ff8feac4a43e5feaf0219be7c04678ccf5dc4"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/729/0.spr",
+            "SourceHash": "bf84e05dd74e45057d64260b0de89f4666eac80c58a0c94dcd1b160d10b22448",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/729/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/732/0.shake",
+            "SourceHash": "033360616bb6c747b9ff0f225fb2ad96b52de72945ab14b8ff5b8f932747bfb8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/732/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/754/0.ring",
+            "SourceHash": "7fd0dfce7bee4b12f51ebd0a2e7cbb3533384477698c102dfd90195627bdfb32",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/754/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/magic_green.tga",
+                    "Hash": "c0306cda5d5fd0ad6cc2f647af4d4fd63408523d81e1ce2cac5485dbb52533d7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/754/1.ring",
+            "SourceHash": "627f6beabdd1cda2644499008bee30c315f8f1ab0a3bc10072b07f58114ddee3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/754/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/magic_green.tga",
+                    "Hash": "c0306cda5d5fd0ad6cc2f647af4d4fd63408523d81e1ce2cac5485dbb52533d7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/754/2.ring",
+            "SourceHash": "c079b2ce8c0490864d977aea12f87d49432b6191ecd66d4386627c9587b1d072",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/754/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/magic_green.tga",
+                    "Hash": "c0306cda5d5fd0ad6cc2f647af4d4fd63408523d81e1ce2cac5485dbb52533d7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/754/3.ring",
+            "SourceHash": "c885eaa4844807eeb9fff32f7bd3f6f208bb84f8f1bcc4c4624e7367df6e6c6e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/754/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha1.tga",
+                    "Hash": "faa164ba1256cfda6c1c20ef9cb241be6bb5f5cd9759d86801483252c541db51"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/756/0.shake",
+            "SourceHash": "8a27398015625683d0b2eee4d58e91943a0268109f03a141c167213c51072550",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/756/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/758/0.part",
+            "SourceHash": "6960c29142879e36825ba110b3254015a70a078907d0824421a2f507b1d68339",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/758/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터1.tga",
+                    "Hash": "7127fc368e363642e53840e061a0ddd7b61a39496fe14e9e13070a9067da71bd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/758/1.part",
+            "SourceHash": "d17b17f1dc99d3cecf918457bcbdc2ca236a94e1671d15deab9bf0d17234449f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/758/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터1.tga",
+                    "Hash": "7127fc368e363642e53840e061a0ddd7b61a39496fe14e9e13070a9067da71bd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/758/2.part",
+            "SourceHash": "95a23bf4006c81cacb450bf592313e7df2138476e9c1cf88f84ebe535e111141",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/758/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터1.tga",
+                    "Hash": "7127fc368e363642e53840e061a0ddd7b61a39496fe14e9e13070a9067da71bd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/758/3.part",
+            "SourceHash": "21b80bd3f33392c76c9f4f7d3f53fe3f596d7199105c48258452e3a2fc0cb839",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/758/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터1.tga",
+                    "Hash": "7127fc368e363642e53840e061a0ddd7b61a39496fe14e9e13070a9067da71bd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/758/4.part",
+            "SourceHash": "59d9b4329dd50150d6474c4b355aa4d196de84e7368423d8cdedd0be8fa1e309",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/758/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터1.tga",
+                    "Hash": "7127fc368e363642e53840e061a0ddd7b61a39496fe14e9e13070a9067da71bd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/759/0.part",
+            "SourceHash": "118e6852bc9059505c2ec22f5109f490f00ea06148dbc7f94f79d0ab1160b541",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/759/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터2.tga",
+                    "Hash": "88f816822cf09782c99f930d153e99c33835e9ae28680bac44de67028a2d5fda"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/759/1.part",
+            "SourceHash": "ee34b96a3f44039cf6e6bba1ddd1b37c4c90019e6badecf01ebafb53a51a5d68",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/759/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터2.tga",
+                    "Hash": "88f816822cf09782c99f930d153e99c33835e9ae28680bac44de67028a2d5fda"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/759/2.part",
+            "SourceHash": "96991730e6f95b40b08617d5854cafed372ae9cd1beacfb19f0e39d46e546887",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/759/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터2.tga",
+                    "Hash": "88f816822cf09782c99f930d153e99c33835e9ae28680bac44de67028a2d5fda"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/759/3.part",
+            "SourceHash": "cff11baf65f716af06ce655f8e19afd445ea2e5bf20ec2b15eddcf50096be8b9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/759/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터2.tga",
+                    "Hash": "88f816822cf09782c99f930d153e99c33835e9ae28680bac44de67028a2d5fda"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/759/4.part",
+            "SourceHash": "2df25fb4536306fa1747eaeb333659d502eb8aabe3e1d1be95d04c868b8995d8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/759/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터2.tga",
+                    "Hash": "88f816822cf09782c99f930d153e99c33835e9ae28680bac44de67028a2d5fda"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/760/0.part",
+            "SourceHash": "70f8a564fb8e0d6b0a62266ef5c5fb5f96b317cc9769b8de9077d32e6d590f20",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/760/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터3.tga",
+                    "Hash": "6832cd25b8bc0714313366da885d5d3b48bb71e0b2d2627765715e4ab7b1be41"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/760/1.part",
+            "SourceHash": "9218b134200e21533b0bfb8ad9652747a402ff87da35ccb608b3a4859450c959",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/760/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터3.tga",
+                    "Hash": "6832cd25b8bc0714313366da885d5d3b48bb71e0b2d2627765715e4ab7b1be41"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/760/2.part",
+            "SourceHash": "d7c63fc719d043a00ec9d746b48877153b983615d9f0ca7b43c4c3d4010a1341",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/760/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터3.tga",
+                    "Hash": "6832cd25b8bc0714313366da885d5d3b48bb71e0b2d2627765715e4ab7b1be41"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/760/3.part",
+            "SourceHash": "902e1ffe28738772895a4acedc573fb1d8ac7d2d1ab6b649b86057aaf3df35c6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/760/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터3.tga",
+                    "Hash": "6832cd25b8bc0714313366da885d5d3b48bb71e0b2d2627765715e4ab7b1be41"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/760/4.part",
+            "SourceHash": "82a3901e134eeb8855b6ac3275572290ac1ef12d838a67e6a413eeccbf5eaa1e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/760/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터3.tga",
+                    "Hash": "6832cd25b8bc0714313366da885d5d3b48bb71e0b2d2627765715e4ab7b1be41"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/761/0.part",
+            "SourceHash": "192c492d27ab909f7825173670c4dc61500b9b41554f05deb9c7703a5e8e4f8b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/761/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터4.tga",
+                    "Hash": "eea237cbea51970db1ec5130bfd50000338e5338eeb4c7c7bc8a29eb8df518a7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/761/1.part",
+            "SourceHash": "ab472d5c61550ba4d749793974455cecfd413fd54f1155e07cff0a0098a6e55d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/761/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터4.tga",
+                    "Hash": "eea237cbea51970db1ec5130bfd50000338e5338eeb4c7c7bc8a29eb8df518a7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/761/2.part",
+            "SourceHash": "999ba8e8e66a9fab855ffa27e0738e1406e7450d9e35d06beaf47b598e2ff3fd",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/761/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터4.tga",
+                    "Hash": "eea237cbea51970db1ec5130bfd50000338e5338eeb4c7c7bc8a29eb8df518a7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/761/3.part",
+            "SourceHash": "2626cf95f00af2beb047dc112034bfa8d4198b5175bf9520dcfcfec7bce3852f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/761/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터4.tga",
+                    "Hash": "eea237cbea51970db1ec5130bfd50000338e5338eeb4c7c7bc8a29eb8df518a7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/761/4.part",
+            "SourceHash": "44dc59d7182fbd6daca0dc422d1c8cc5dc5e0f616ae292afdd53576fa9cc7a95",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/761/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터4.tga",
+                    "Hash": "eea237cbea51970db1ec5130bfd50000338e5338eeb4c7c7bc8a29eb8df518a7"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/762/0.part",
+            "SourceHash": "43c39134f7586638fc52b80209bdebb7e372a5f467dcdc3cf5bed017dced2176",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/762/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터5.tga",
+                    "Hash": "8c1d8e857ae387135bfb95d7d945725c909f0b05905f076504542c61a276d6ec"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/762/1.part",
+            "SourceHash": "2d3e773354bb8019539a1874583357220dcdac63947a75771b3acfae9a4736c6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/762/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터5.tga",
+                    "Hash": "8c1d8e857ae387135bfb95d7d945725c909f0b05905f076504542c61a276d6ec"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/762/2.part",
+            "SourceHash": "c516aa0ec4f3c1b16e4e5c2036cf52057e7668e2f384d48db9646696e7b98d72",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/762/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터5.tga",
+                    "Hash": "8c1d8e857ae387135bfb95d7d945725c909f0b05905f076504542c61a276d6ec"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/762/3.part",
+            "SourceHash": "6dd36c632b2b565b0638c598ecdc8351d913f46fb3790b243a19d2b553ef3887",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/762/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터5.tga",
+                    "Hash": "8c1d8e857ae387135bfb95d7d945725c909f0b05905f076504542c61a276d6ec"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/762/4.part",
+            "SourceHash": "170d559ab6bfc0d020ebec7864c0e0a54709486def08c6b69060533f2ccd01fa",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/762/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터5.tga",
+                    "Hash": "8c1d8e857ae387135bfb95d7d945725c909f0b05905f076504542c61a276d6ec"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/763/0.part",
+            "SourceHash": "730ce67fe7ad1963646a4d90fb15ffe174ebfd0ab419ea921336036fd7bf8376",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/763/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터6.tga",
+                    "Hash": "d317b73370a28ff2a8a40f8893520c66c388b77c03a5bebc15c0df466744250d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/763/1.part",
+            "SourceHash": "f06d54005f3b290f1979149ce121f0f8164862356dc77a1895564b622251c6a2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/763/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터6.tga",
+                    "Hash": "d317b73370a28ff2a8a40f8893520c66c388b77c03a5bebc15c0df466744250d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/763/2.part",
+            "SourceHash": "1da5d93ca603a817206f329c56e35101fda588fe043c9decba177f7f49ac78ed",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/763/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터6.tga",
+                    "Hash": "d317b73370a28ff2a8a40f8893520c66c388b77c03a5bebc15c0df466744250d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/763/3.part",
+            "SourceHash": "3e6ae8bae8b78caebcf233f5035ee935d9b11ede05f18ad479bc4baac8836c14",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/763/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터6.tga",
+                    "Hash": "d317b73370a28ff2a8a40f8893520c66c388b77c03a5bebc15c0df466744250d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/763/4.part",
+            "SourceHash": "715ab37a3eba147769cdfc40f031ae0764662cb52e02a61c34e083630444f7ee",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/763/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터6.tga",
+                    "Hash": "d317b73370a28ff2a8a40f8893520c66c388b77c03a5bebc15c0df466744250d"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/764/0.part",
+            "SourceHash": "0dfd985ecf4b7fa5184ec73cee7246492979b14fc897f7647c78e63a2ea1d536",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/764/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터7.tga",
+                    "Hash": "bbd0fc0f7c791d557f7bafb1a9585ab1875e8c72ecca02e9f516f2ae1f725ca3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/764/1.part",
+            "SourceHash": "48b4d97431f1afd66dfd7115511ba58735b4e0487d39f5379b399cdebec4fbf7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/764/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터7.tga",
+                    "Hash": "bbd0fc0f7c791d557f7bafb1a9585ab1875e8c72ecca02e9f516f2ae1f725ca3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/764/2.part",
+            "SourceHash": "1c47505dbd1c0f892d6df30fddaec810d7ca51c228deaebb4ed46a862621b1ac",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/764/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터7.tga",
+                    "Hash": "bbd0fc0f7c791d557f7bafb1a9585ab1875e8c72ecca02e9f516f2ae1f725ca3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/764/3.part",
+            "SourceHash": "21efe76cd2b3c10ad89b3789608eb1834be0a9f4e76c37896a69e54f2223a640",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/764/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터7.tga",
+                    "Hash": "bbd0fc0f7c791d557f7bafb1a9585ab1875e8c72ecca02e9f516f2ae1f725ca3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/764/4.part",
+            "SourceHash": "eb1e0dcd251017b13f272e4acb6b05705265e82e95983eb8991178cb63788ec3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/764/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터7.tga",
+                    "Hash": "bbd0fc0f7c791d557f7bafb1a9585ab1875e8c72ecca02e9f516f2ae1f725ca3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/765/0.part",
+            "SourceHash": "bd7f1924fa69231af338df398724c2e1866d887ac2316841ce93274b0c9d766a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/765/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터8.tga",
+                    "Hash": "952ad719177210ec6f03b0fbee0b72888fc7798ef6ca2a6db61c62c76689408a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/765/1.part",
+            "SourceHash": "ea383e96fd02d77402948ec31b5cc5cf1a70d746f820c06d0badb66a8dce3965",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/765/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터8.tga",
+                    "Hash": "952ad719177210ec6f03b0fbee0b72888fc7798ef6ca2a6db61c62c76689408a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/765/2.part",
+            "SourceHash": "4574a1ae8a74f393a1e96cad2a9ed805dbd84f74b87677e7b3b450185717100b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/765/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터8.tga",
+                    "Hash": "952ad719177210ec6f03b0fbee0b72888fc7798ef6ca2a6db61c62c76689408a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/765/3.part",
+            "SourceHash": "544649c3f858e3032b311180536ff65935839dcf39e003db66e5e350f4066c14",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/765/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터8.tga",
+                    "Hash": "952ad719177210ec6f03b0fbee0b72888fc7798ef6ca2a6db61c62c76689408a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/765/4.part",
+            "SourceHash": "b3deec0ff21df34e32da035a9a0e7a74a8450e151e2f5954d7e454a0a54cdda6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/765/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터8.tga",
+                    "Hash": "952ad719177210ec6f03b0fbee0b72888fc7798ef6ca2a6db61c62c76689408a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/766/0.part",
+            "SourceHash": "5c109dd6fc13ca1d86fd90465d426915326f6b653971601f1ac8fdd3bc3e2b4b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/766/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터9.tga",
+                    "Hash": "8a0f9050ec3b560492cc09b600903dd0d8cbdf437f839056fd1b67f7725bb6e9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/766/1.part",
+            "SourceHash": "44787de83cc6b0491e61bc44497573f2a9e03cb5d2f83031b3710cd30971afb6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/766/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터9.tga",
+                    "Hash": "8a0f9050ec3b560492cc09b600903dd0d8cbdf437f839056fd1b67f7725bb6e9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/766/2.part",
+            "SourceHash": "c1463442e96e6563797b702825747201fcec5080a7b5e4006f49593a6094bfd3",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/766/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터9.tga",
+                    "Hash": "8a0f9050ec3b560492cc09b600903dd0d8cbdf437f839056fd1b67f7725bb6e9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/766/3.part",
+            "SourceHash": "31b7fb217f2a696cf5701987ea3922a245f34599b93b890549db1fe4d661d9c2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/766/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터9.tga",
+                    "Hash": "8a0f9050ec3b560492cc09b600903dd0d8cbdf437f839056fd1b67f7725bb6e9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/766/4.part",
+            "SourceHash": "28e8c2831f83e91d0c54e64af66e1808faa777a02f5e08bb5b2088817d25286f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/766/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터9.tga",
+                    "Hash": "8a0f9050ec3b560492cc09b600903dd0d8cbdf437f839056fd1b67f7725bb6e9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/767/0.part",
+            "SourceHash": "f1322976d49d4ab3bf1013ce884545822aa37759ee0b7d23e74254cc37f4b9ce",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/767/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터10.tga",
+                    "Hash": "8f692d517d8637ce57237a24f91f451794e6227f667b2b20c701dfb5eec6401b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/767/1.part",
+            "SourceHash": "60cb8ebbbbf076c8d4c7929c510454042b26684118a793b7ea84e55f7e3ef865",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/767/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터10.tga",
+                    "Hash": "8f692d517d8637ce57237a24f91f451794e6227f667b2b20c701dfb5eec6401b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/767/2.part",
+            "SourceHash": "672aedd7a4c66ce4ee1d5a65d2dba004f6b3b555e7ebd92b923a481861ec8204",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/767/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터10.tga",
+                    "Hash": "8f692d517d8637ce57237a24f91f451794e6227f667b2b20c701dfb5eec6401b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/767/3.part",
+            "SourceHash": "6a50b054a141fcaccb6882531f02d45ec5130066683722020fef65f1b007a722",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/767/3.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터10.tga",
+                    "Hash": "8f692d517d8637ce57237a24f91f451794e6227f667b2b20c701dfb5eec6401b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/767/4.part",
+            "SourceHash": "c4ae2b9cedb4f230aa24424fbc46523eed3bb029325b2f670dd3490d3444086d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/767/4.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/회전카운터10.tga",
+                    "Hash": "8f692d517d8637ce57237a24f91f451794e6227f667b2b20c701dfb5eec6401b"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/79/0.shake",
+            "SourceHash": "b59b1c61b39242e35d2f7cde55622a74cbae505d54132fce092f9eeb9de0e904",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/79/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/8/0.ring",
+            "SourceHash": "aa72f655f0f939dd28652164fe0dfebcc9bd03dc7cc7c695e9df3d9661130c01",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/8/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ring_yellow.tga",
+                    "Hash": "6433dd2c7484fccb1de33085d71153601f7db7a07cc0f78404cf10b8129a9e4a"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/802/0.ring",
+            "SourceHash": "282c963a406c73a329cd2ce395e03e777bad89c5fe80f186f9829e44ccc80874",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/802/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/802/1.ring",
+            "SourceHash": "159c92de328689c109eeb61d602a49d1ca4e1dd44f3e3f11f77a6cd40d92eb62",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/802/1.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/802/2.ring",
+            "SourceHash": "41dc6457eed624265ac82c91e8346c9677f54678518f6c2b6e1db7bc70974f18",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/802/2.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/802/3.ring",
+            "SourceHash": "7bfc55861b398ea358307c362476d24e50306a35c5ad617d07bb27115402350d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/802/3.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/804/0.shake",
+            "SourceHash": "99cabb4ad368153b25477338f4707e84fb14a4eba31160831c88fb6fa62a606d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/804/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/804/1.shake",
+            "SourceHash": "1f628ae493b572e9bf0a34e07a29d45ec627ae10816f91c42588d94592d76a3d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/804/1.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/804/2.shake",
+            "SourceHash": "1d28332c9fabccfbc36dfca16fe344d2d40050aa277d3b2f6f48bd7fb1da3fe7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/804/2.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/835/0.shake",
+            "SourceHash": "bb09de047515d5a60264b04d21946318954b4c43ee065f6b71c63e96ede19a08",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/835/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/863/0.shake",
+            "SourceHash": "40330a60dd292a17bfc9c3b0c8545f45ba8f47b737600b184e87c2061dd5c8ad",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/863/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/883/0.part",
+            "SourceHash": "a40cc20115f72e37c38c1a354aa8891ddf54140aea2eabf42e2703b6232c4c3f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/883/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ef_epitree.tga",
+                    "Hash": "8db71aed16bace9152f37f0a24372c883554e1052df3e24f3af617f95e0fbf5c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/883/1.part",
+            "SourceHash": "4b62a3ca6b62277f9473cd2d10feddd12af4814c13fa06faafa515b07483ff60",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/883/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ef_epitree.tga",
+                    "Hash": "8db71aed16bace9152f37f0a24372c883554e1052df3e24f3af617f95e0fbf5c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/883/2.part",
+            "SourceHash": "ee3dffe70b41cbe0e98ababe09443ed36ec9e822553d2cacda9e10872a484f21",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/883/2.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ef_epitree.tga",
+                    "Hash": "8db71aed16bace9152f37f0a24372c883554e1052df3e24f3af617f95e0fbf5c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/9/0.part",
+            "SourceHash": "fa5c9334f9e6fed875a04985bfd4985dd99f4cd4452cd22932b1dd8a749daa92",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/9/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ac_center2.tga",
+                    "Hash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/9/0.ring",
+            "SourceHash": "bf0a6ef7e1ebc48d13a3d87667e17678a469eb8ea2ce04b291d21ae4c7f88437",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/9/0.ring.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/alpha_down.tga",
+                    "Hash": "315a4ae73bfe1a9c59692bea35a18169fe1d1907e7077cd82fc7ed21e3b0ad65"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/9/1.part",
+            "SourceHash": "87d67897ec2fb50c6dfb27700a9d84f02158a13e0c71fa3a222a549e1585b48d",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/9/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/ac_center2.tga",
+                    "Hash": "8c766a28c2b89f0dfaac6a7d30e50db3ae7e9d8d35b8b2eea4b6b10c83a93edd"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/90/0.shake",
+            "SourceHash": "9b6d98e93c91b75378107f17140eae8dc1c2adc0e7ac0f4ecf48da2e30a3b4d0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/90/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/90/1.shake",
+            "SourceHash": "946ef8809b028b3ad3f70b3bf5e1141992e624f604e5b00e0d80dbe6984b92a9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/90/1.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/90/2.shake",
+            "SourceHash": "341e3e98fb63d5d6f5352db4f7d7035fa0c0f0c7454f498ec42d51faa6f6ca1f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/90/2.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/90/3.shake",
+            "SourceHash": "eced0451d6250b5d896caa7dccf8d7ecdef07cc4f3404b83e2e653aa2b16fd53",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/90/3.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/906/0.shake",
+            "SourceHash": "4c3ed14a427a66774c3690fa049f8b462076007b57636a34242336dcb3f7d17e",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/906/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/92/0.shake",
+            "SourceHash": "699facc52171214811d71ccf9f8956f8ab84f6b2d5f3abbd145b37d99b813f4b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/92/0.shake.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/93/0.part",
+            "SourceHash": "3df1af5196def90012076068a0b819a2f2053bfa145bc080d71aa7bbab47f283",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/93/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/thunder_center.bmp",
+                    "Hash": "1fcfc7ad3a49b381b9da39818569ad1212a4ec7caf48fc0f3a9578654deaf904"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/93/1.part",
+            "SourceHash": "0e3ab9f67d6b44b8cb9a4fd3c6d866092ef2a764a337f25d275f36844bdf4d96",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/93/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/thunder_ball_a.bmp",
+                    "Hash": "3747170ca143dd1ef0fd5a7dff18afc795af757e562325077e779ff71ae62b1e"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_b.bmp",
+                    "Hash": "36e08c82e86f6b7abac26d5be13b2eb1962e72f8e60c1445e9a5eb759275886e"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_c.bmp",
+                    "Hash": "d8ef5f2729a9fa6adb280869c6757ec0b3bff26df500e14ef6b1250386ab9758"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_d.bmp",
+                    "Hash": "b0d6b1edff9756fa5b19cea2fc642e6aa16b402bf1a7f82463ed4757054bbd60"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_e.bmp",
+                    "Hash": "cb7e0cbec0027147299aad155a2dfe55b2ab8b4f7a98e292440812785194957f"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_f.bmp",
+                    "Hash": "a1e844c2daaf7015188937e55f6e3377ddf7503e7a195e8675baf47616afdfb6"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/930/0.part",
+            "SourceHash": "f10f1db02f123ae48f1da7b8f430cff1be73907d6ece1c341826e8039fb83589",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/930/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/cross1.bmp",
+                    "Hash": "88d25fe8827366f0d4d8eab7c17ffdf906843630135151bf738f14de665d83d9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/930/1.part",
+            "SourceHash": "6e85daf52239694f362806bb43c9ec0ed6a86804dbd657fc11387c6b56e4a3e5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/930/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/cross1.bmp",
+                    "Hash": "88d25fe8827366f0d4d8eab7c17ffdf906843630135151bf738f14de665d83d9"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/94/0.part",
+            "SourceHash": "a2a7b3656346cf65952d71d66dcd3d544c409b1a133d9c1d5ef5752e54f94fb5",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/94/0.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/thunder_pang.bmp",
+                    "Hash": "6e07d4bfa16e8ccd579b8b6f602f90187d85501becffde79c9961d048b2e9c9c"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/94/1.part",
+            "SourceHash": "347c489b348e3d4762584a6d7d6c8e0f99ae90ff0831f2abd8190874adb0d739",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/94/1.part.asset"
+            ],
+            "Dependencies": [
+                {
+                    "Source": "texture/effect/thunder_ball_d.bmp",
+                    "Hash": "b0d6b1edff9756fa5b19cea2fc642e6aa16b402bf1a7f82463ed4757054bbd60"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_e.bmp",
+                    "Hash": "cb7e0cbec0027147299aad155a2dfe55b2ab8b4f7a98e292440812785194957f"
+                },
+                {
+                    "Source": "texture/effect/thunder_ball_f.bmp",
+                    "Hash": "a1e844c2daaf7015188937e55f6e3377ddf7503e7a195e8675baf47616afdfb6"
+                },
+                {
+                    "Source": "texture/effect/thunder_plazma_blast_a.bmp",
+                    "Hash": "455cbf57deded1115657def1de31de2e724f58c4abd7f0ea86c8766d7b82c661"
+                },
+                {
+                    "Source": "texture/effect/thunder_plazma_blast_b.bmp",
+                    "Hash": "3cfdadd86934d0701e52b466b70ffb29324305e6e52947fa208d714b390cf2e3"
+                }
+            ]
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/947/0.spr",
+            "SourceHash": "a9c26b1379b545d9f2c82fcd69bf078c803821e33b47869f141575b2c093ef72",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/947/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/948/0.spr",
+            "SourceHash": "eddb64e40c3103bfafbd7a79250669a5326b6a7280454d44512142722e7cef85",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/948/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/949/0.spr",
+            "SourceHash": "93b4ba19d9dff9b30b88e3dc980ff02c1122480fdd3bc6ec5895a99d9008f9b9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/949/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/950/0.spr",
+            "SourceHash": "c7cb6a426b831333942af17a6cd987aa0302593af3888ff9babd81c93e0b0679",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/950/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/951/0.spr",
+            "SourceHash": "50f5d2bb3cd66b86214783648dfd427470000fbe1393057c7c4b2b6a6453b0cb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/951/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/952/0.spr",
+            "SourceHash": "781a21117394155348821879dcee03a0efc003ad98d6f1b03841e6613b2d2fdf",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/952/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/953/0.spr",
+            "SourceHash": "ee1e5ad320bc3d12a8429afbb56fe66f61b3ea3d8d438e2a018ba299040f7eae",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/953/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/954/0.spr",
+            "SourceHash": "c0e566ced940ade986cb3ecbf0b07624191fa62b49741e4a5137adac6b69b503",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/954/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/955/0.spr",
+            "SourceHash": "d2287c89e5cfef404c98541a20a2c1a1bb79590110092fcdeb394ffb45f6eb03",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/955/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/956/0.spr",
+            "SourceHash": "eb56975729e8e06403f720eb6251dab17156b561638d1319330dd75ac1cab88f",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/956/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/957/0.spr",
+            "SourceHash": "6da94959b6f7ff3e4bef88fa863c8aca86083bb0cb420810aaf856533e6739c4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/957/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/958/0.spr",
+            "SourceHash": "45cdcc9d3991801462444f5074675006cf026c97e4e774d09308d19e18676cf4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/958/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/961/0.spr",
+            "SourceHash": "6de3184e62985826d7240d3442a1c624051d1352a8221998e03c5e9d05bacc0a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/961/0.spr.asset"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "effects.txt#texture/effect/_imported/962/0.spr",
+            "SourceHash": "ff7f8f923d5d336d648269c776909516eba8f9bff022b5d941eac34bd911dd38",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/_imported/962/0.spr.asset"
+            ],
+            "Dependencies": []
+        }
+    ]
+}
