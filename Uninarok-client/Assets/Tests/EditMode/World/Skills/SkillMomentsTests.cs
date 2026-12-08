@@ -292,7 +292,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_Filter_HitsOnly_StartsOnlyTheHitParts()
         {
             var r = StartMixed();
@@ -303,7 +302,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_Filter_NoHits_StartsOnlyTheOtherParts()
         {
             var r = StartMixed();
@@ -313,7 +311,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_Filter_UsesHits_TrueWhenAnyPartDoes()
         {
             var r = Start(new EffectDbBuilder().Effect(1, Part("flash.str"), HitPart("bolt.proc")).Effect(2, Part("flash.str")));
@@ -324,7 +321,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_WaitingUntilThePartStarts()
         {
             var r = StartMixed();
@@ -337,7 +333,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_Ready_ConvertsSecondsToServerTime()
         {
             var r = StartMixed();
@@ -351,7 +346,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_Waiting_WhileTheFirstHitHasNoTime()
         {
             var r = StartMixed(); // sem Arrivals: o efeito ainda não sabe quando chega
@@ -361,7 +355,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_Failed_WhenTheStartFails()
         {
             var r = StartMixed();
@@ -372,7 +365,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_OnlyTheFirstCopyOfTheFirstHitPartCounts()
         {
             var r = Start(new EffectDbBuilder().Effect(1, HitPart("a.proc", duplicates: 3, interval: 100), HitPart("b.proc", delay: 48)));
@@ -388,7 +380,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_Forget_ReleasesTheRecord()
         {
             var r = StartMixed();
@@ -400,7 +391,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_HitTimes_Failed_WhenTheRecordsAreFull()
         {
             const int Records = 512;
@@ -415,7 +405,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.3")]
         public void SkillMoments_SoundPart_DoesNotCallEffect()
         {
             // R16: uma parte Sound só toca o cue; o efeito nunca é pedido para ela.

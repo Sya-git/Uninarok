@@ -68,6 +68,8 @@ namespace Uninarok.World
             public int Group;
             public bool Loop;
             public byte Copy, Copies;
+            /// <summary>O alinhamento que a parte ainda pode registrar; 0 depois de <see cref="Forget"/>.</summary>
+            public int Align;
             public EffectPart Part;
             public SkillPlace Place;
         }
@@ -79,6 +81,15 @@ namespace Uninarok.World
             public uint EndsAt;
         }
 
+        /// <summary>A parte que dá os momentos de chegada de um resultado retido (FR-16); token negativo: não começou.</summary>
+        struct HitRecord
+        {
+            public int Align, Token;
+            public uint StartedAt;
+            public short Hits;
+        }
+
+        const int HitRecords = 512;
         const int GroupSlotBits = 16, GroupSlotMask = (1 << GroupSlotBits) - 1, GroupGenMask = 0x7FFF;
 
         readonly SkillSettings _settings;
@@ -88,6 +99,10 @@ namespace Uninarok.World
         readonly bool[] _groupAlive;
         readonly int[] _groupFree;
         readonly HashSet<int> _missing = new HashSet<int>();
+        readonly HitRecord[] _hits = new HitRecord[HitRecords];
+        // Os alinhamentos que não couberam no registro (respondem Failed); cheio, o mais antigo sai.
+        readonly int[] _hitsDropped = new int[HitRecords];
+        int _hitCount, _droppedNext;
         int _pendingCount, _activeCount, _freeCount;
         bool _pendingWarned, _activeWarned, _groupsWarned;
 
@@ -148,7 +163,6 @@ namespace Uninarok.World
         public void StartEffect(int effectId, in SkillPlace place, uint startsAt, int group = -1, bool loop = false,
                                 SkillPartFilter filter = SkillPartFilter.All)
         {
-            if (filter != SkillPartFilter.All) throw new NotImplementedException(); // T8.3
             if (_db == null || _effects == null) return;
             if (group >= 0 && !IsAlive(group)) return; // o grupo já acabou
             if (!_db.TryGetEffect(effectId, out var entry))
@@ -160,6 +174,7 @@ namespace Uninarok.World
             for (int i = 0; i < parts.Count; i++)
             {
                 var part = parts.Array[parts.Offset + i];
+                if (filter != SkillPartFilter.All && PartUsesHits(in part) != (filter == SkillPartFilter.HitsOnly)) continue;
                 if (_pendingCount == _pending.Length)
                 {
                     if (!_pendingWarned)
@@ -179,17 +194,73 @@ namespace Uninarok.World
                 p.Copies = part.Duplicates > 1 ? part.Duplicates : (byte)1;
                 p.Part = part;
                 p.Place = place;
+                p.Align = place.Align;
             }
         }
 
         /// <summary>Alguma parte do efeito usa golpes (FR-16).</summary>
-        public bool UsesHits(int effectId) => throw new NotImplementedException(); // T8.3
+        public bool UsesHits(int effectId)
+        {
+            if (_db == null || _effects == null || !_db.TryGetEffect(effectId, out var entry)) return false;
+            var parts = _db.Parts(entry);
+            for (int i = 0; i < parts.Count; i++)
+                if (PartUsesHits(in parts.Array[parts.Offset + i])) return true;
+            return false;
+        }
+
+        // Uma parte de som não tem asset de efeito (R16).
+        bool PartUsesHits(in EffectPart part) => part.Kind != EffectPartKind.Sound && _effects != null && _effects.UsesHits(part.Asset);
 
         /// <summary>Os momentos (relógio do servidor) de chegada dos objetos do resultado <paramref name="align"/> (FR-16).</summary>
-        public SkillHitTimes HitTimes(int align, Span<uint> into) => throw new NotImplementedException(); // T8.3
+        /// <remarks>Um golpe sem tempo próprio fica com 0 em <paramref name="into"/> (D26).</remarks>
+        public SkillHitTimes HitTimes(int align, Span<uint> into)
+        {
+            if (align == 0) return SkillHitTimes.Waiting;
+            int i = FindRecord(align);
+            if (i < 0) return Array.IndexOf(_hitsDropped, align) >= 0 ? SkillHitTimes.Failed : SkillHitTimes.Waiting;
+            ref var record = ref _hits[i];
+            if (record.Token < 0) return SkillHitTimes.Failed;
+            if (!_effects.TryGetHitTime(record.Token, 0, out float seconds)) return SkillHitTimes.Waiting;
+            for (int hit = 0; hit < into.Length; hit++)
+            {
+                bool known = hit == 0 || (hit < record.Hits && _effects.TryGetHitTime(record.Token, hit, out seconds));
+                into[hit] = known ? record.StartedAt + (uint)Mathf.Max(0, Mathf.RoundToInt(seconds * 1000f)) : 0u;
+            }
+            return SkillHitTimes.Ready;
+        }
 
         /// <summary>Esquece o registro do resultado <paramref name="align"/> (FR-16).</summary>
-        public void Forget(int align) => throw new NotImplementedException(); // T8.3
+        public void Forget(int align)
+        {
+            if (align == 0) return;
+            int i = FindRecord(align);
+            if (i >= 0) _hits[i] = _hits[--_hitCount];
+            int dropped = Array.IndexOf(_hitsDropped, align);
+            if (dropped >= 0) _hitsDropped[dropped] = 0;
+            // Uma parte que ainda não começou não pode registrar depois: ninguém liberaria o registro.
+            for (int p = 0; p < _pendingCount; p++)
+                if (_pending[p].Align == align) _pending[p].Align = 0;
+        }
+
+        int FindRecord(int align)
+        {
+            for (int i = 0; i < _hitCount; i++)
+                if (_hits[i].Align == align) return i;
+            return -1;
+        }
+
+        // Vale a primeira parte registrada do resultado.
+        void Record(in Pending p, int token, uint now)
+        {
+            if (FindRecord(p.Align) >= 0 || Array.IndexOf(_hitsDropped, p.Align) >= 0) return;
+            if (_hitCount == _hits.Length)
+            {
+                _hitsDropped[_droppedNext] = p.Align;
+                _droppedNext = (_droppedNext + 1) % _hitsDropped.Length;
+                return;
+            }
+            _hits[_hitCount++] = new HitRecord { Align = p.Align, Token = token, StartedAt = now, Hits = p.Place.Hits };
+        }
 
         /// <summary>Acaba o grupo: cancela as partes que não começaram e para os laços; os sons seguem.</summary>
         public void EndGroup(int group)
@@ -257,12 +328,14 @@ namespace Uninarok.World
 
         void StartCopy(ref Pending p, uint now)
         {
-            if (p.Loop && _activeCount == _active.Length)
+            bool sound = p.Part.Kind == EffectPartKind.Sound; // só o cue: o efeito nunca é pedido (R16)
+            if (!sound && p.Loop && _activeCount == _active.Length)
             {
                 if (!_activeWarned) { _activeWarned = true; Debug.LogWarning("[Skills] the active looping effects are full; the newest is dropped"); }
                 return;
             }
-            int token = _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
+            int token = sound ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
+            if (p.Copy == 0 && p.Align != 0 && PartUsesHits(in p.Part)) Record(in p, token, now);
             if (p.Copy == 0 && p.Part.Cue != null && _sounds != null) PlaySound(in p);
             if (p.Loop && token >= 0)
             {
@@ -298,6 +371,8 @@ namespace Uninarok.World
         {
             while (_activeCount > 0) StopActive(_activeCount - 1);
             _pendingCount = 0;
+            _hitCount = _droppedNext = 0;
+            Array.Clear(_hitsDropped, 0, _hitsDropped.Length);
             for (int i = 0; i < _groupGen.Length; i++) _groupGen[i] = (_groupGen[i] + 1) & GroupGenMask;
             ResetGroups();
             _pendingWarned = _activeWarned = _groupsWarned = false;
