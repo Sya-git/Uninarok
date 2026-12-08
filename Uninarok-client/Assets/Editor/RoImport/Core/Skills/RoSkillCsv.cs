@@ -22,6 +22,7 @@ namespace Uninarok.RoImport.Core.Skills
         public const string GlobalsFolder = "globals";
         public const string RefusalsFolder = "refusals";
         public const string ConstantsFolder = "constants";
+        public const string FamiliesFolder = "families";
 
         public static readonly string[] CoveredJobsHeader = { "Job", "Source", "ToCheck", "Note" };
         public static readonly string[] FlagsHeader = { "Skill", "HideName", "HideCastBar", "HideCastAura", "Guild", "FreeCastNormal", "FreeCastReduced", "HealAmount", "Source", "ToCheck", "Note" };
@@ -32,6 +33,7 @@ namespace Uninarok.RoImport.Core.Skills
         public static readonly string[] GlobalsHeader = { "Kind", "Key", "Effect", "Source", "ToCheck", "Note" };
         public static readonly string[] RefusalsHeader = { "Cause", "HerculesName", "MsiKey", "Source", "ToCheck", "Note" };
         public static readonly string[] ConstantsHeader = { "Key", "Value", "Unit", "Source", "ToCheck", "Note" };
+        public static readonly string[] FamiliesHeader = { "Effect", "Family", "Reference", "Source", "ToCheck", "Note" };
 
         public static List<RoCoveredJobRow> ReadCoveredJobs(IRoSkillCsvSource src, List<RoSkillCsvIssue> issues)
         {
@@ -191,6 +193,23 @@ namespace Uninarok.RoImport.Core.Skills
                     r.Fail(1, "expected a number or a #rrggbbaa colour");
                 return new RoConstantRow { Key = key ?? SkillConstantKey.CastBarWidth, Value = value, Unit = r.Text(2) };
             }, row => row.Key.ToString());
+        }
+
+        /// <summary>FR-10: id (ou intervalo) de efeito e a família de procedural que o desenha. Só o editor lê esta tabela.</summary>
+        public static List<RoFamilyRow> ReadFamilies(IRoSkillCsvSource src, List<RoSkillCsvIssue> issues)
+        {
+            return ReadTable(src, FamiliesFolder, FamiliesHeader, issues, r =>
+            {
+                var row = new RoFamilyRow();
+                if (r.IdRange(0, out int first, out int last))
+                {
+                    row.First = first;
+                    row.Last = last;
+                }
+                row.Family = r.Required(1);
+                row.Reference = r.Text(2);
+                return row;
+            }, row => row.First.ToString(CultureInfo.InvariantCulture) + "-" + row.Last.ToString(CultureInfo.InvariantCulture));
         }
 
         static bool IsNumber(string s)
@@ -442,6 +461,20 @@ namespace Uninarok.RoImport.Core.Skills
                     return null;
                 }
                 return value;
+            }
+
+            // Um id numérico ou um intervalo a-b; nomes não são aceitos.
+            public bool IdRange(int col, out int first, out int last)
+            {
+                first = last = 0;
+                if (!RoSkillRef.TryParse(_cells[col], out RoSkillRef value) || value.IsName)
+                {
+                    Fail(col, "expected an effect number or a range a-b");
+                    return false;
+                }
+                first = value.First;
+                last = value.Last;
+                return true;
             }
 
             public RoEffectRef Effect(int col, bool required, bool allowNone)
