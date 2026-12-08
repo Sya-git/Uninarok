@@ -33,12 +33,12 @@ O mundo não tem música de fundo nem som ambiente. As faixas já estão no proj
 | ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
 | FR-1 | M | Cada mapa toca em loop a faixa indicada pela tabela mapa→música do cliente (`data/mp3nametable.txt`). As faixas são os mp3 de `Assets/Audio/BGM`, carregados só quando necessários. Mapa sem faixa fica em silêncio, com um aviso. | prontera toca `210.mp3` e prt_fild08 toca `12.mp3`, em loop. Ao iniciar o cliente, nenhuma faixa está carregada. |
-| FR-2 | M | Na troca de mapa, a música sai em fade out durante o carregamento. Com o mapa carregado, a nova faixa entra em fade in. Cada fade dura 1 s por padrão (configurável). Não há crossfade. Ao desconectar, a música sai em fade out e para. | Num warp, as duas faixas nunca soam juntas. Mudar a duração muda o fade. |
+| FR-2 | M | Na troca de mapa, a música sai em fade out durante o carregamento. Com o mapa carregado, a nova faixa entra em fade in. Cada fade dura 1 s por padrão (configurável). Não há crossfade. Ao desconectar, a música sai em fade out e para. Um teleporte no mesmo mapa não faz fade. | Num warp, as duas faixas nunca soam juntas. Mudar a duração muda o fade. |
 | FR-3 | M | Se o próximo mapa usa a mesma faixa, há o mesmo fade out e fade in. A faixa não reinicia nem pausa: continua tocando em silêncio. | Após o warp, a faixa volta em um ponto mais adiante, não do início. |
 | FR-4 | M | A música pode tocar fora de um mapa (para a tela de login) e oferece controles de play e stop para uma interface futura. Depois de um stop, a música fica parada, mesmo trocando de mapa, até um play, que toca do início a faixa do mapa atual. | Sem mapa carregado, uma faixa pedida toca. Após stop, um warp continua em silêncio; play toca a faixa do mapa atual desde o início. |
 | FR-5 | M | O volume da música é master × categoria música. | Master 0,5 e música 0,5 dão 0,25. Música 0 não afeta os outros sons. |
 | FR-6 | S | Opção, desligada por padrão: silenciar a música quando a janela perde o foco. Ela não pausa: continua tocando muda. | Ligada, a música volta em um ponto mais adiante. Desligada, continua audível. |
-| FR-7 | M | Cada fonte de som do mapa repete seu arquivo. O intervalo da fonte é a pausa entre o fim de uma repetição e o começo da seguinte. As fontes param ao sair do mapa. | Um som de 13 s com intervalo de 4 s recomeça a cada 17 s. Após o warp, nada do mapa anterior é ouvido. |
+| FR-7 | M | Cada fonte de som do mapa repete seu arquivo. O intervalo da fonte é a pausa entre o fim de uma repetição e o começo da seguinte. Ao entrar no mapa, cada fonte começa depois de um atraso aleatório, até um máximo configurável (4 s por padrão). As fontes param ao sair do mapa. | Um som de 13 s com intervalo de 4 s recomeça a cada 17 s. Após o warp, nada do mapa anterior é ouvido. |
 | FR-8 | M | O som ambiente é mais alto perto da fonte e silencioso além do alcance dela, respeitando o volume da fonte. A distância é medida até o centro da fonte; a área (largura e altura) não é usada. Tem categoria de volume e mixer próprios, "ambiente", sob o master. | Andar para longe de uma fonte reduz o som até sumir. Ambiente 0 não afeta música nem efeitos. |
 | FR-9 | S | Comandos dev, só no editor e em builds de desenvolvimento (ausentes do release): `/music <nome ou número>`, `/music stop` e `/volume music\|ambient <0..1>`. São listados em `docs/devtools-commands.md`. | Cada comando tem o efeito descrito. O build de release não os tem. |
 
@@ -66,3 +66,4 @@ Nenhuma em aberto.
 <!-- Only after the first approval. One row per revision; FR ids are never renumbered. -->
 | Date | Change | FRs affected |
 |---|---|---|
+| 2026-12-08 | Atraso aleatório no início de cada fonte; teleporte no mesmo mapa sem fade. | FR-2, FR-7 |
