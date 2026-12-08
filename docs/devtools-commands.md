@@ -91,17 +91,13 @@ Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla
 
 ## 3. Outros pontos de entrada de dev
 
-Não estão na linha de comando nem em uma tecla; listados para serem encontrados.
+Não estão na linha de comando nem em uma tecla; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).
 
 | Ferramenta | Como é usada | Spec | Status |
 |---|---|---|---|
 | Auto-login de dev | Ao iniciar, faz login, escolhe um servidor e um personagem sem UI. As credenciais vêm das prefs do editor ou de um `dev-login.json` fora do repositório, nunca do repositório. | 0001 FR-15 | implemented |
 | Sonda de rede | O player iniciado com `-uninarok-probe <mode>` executa uma sonda de rede. | 0001 | implemented |
 | Sandbox de entidades | Uma cena que gera unidades em células do mapa com um painel (gerar, giros de cabeça e corpo, carga de estresse). | 0009 | implemented |
-| Listagem de dados de skills | Menu do editor `Tools/Ragnarok/Skills/Print Skill Data Listing`: constrói os dados de skills e imprime a listagem no console; não escreve nenhum asset. Apenas editor (ausente de toda build). | 0014 FR-9 | implemented |
-| Inventário de caminhos do rustnarok | Menu do editor `Tools/Ragnarok/Skills/Update Rustnarok Path Inventory`: lê os `*.rs` da cópia local do rustnarok e regrava `docs/specs/0014-skill-data/rustnarok-paths.md` só quando o conteúdo muda; sem a cópia ou os dados de trabalho, um aviso e nada é escrito. Apenas editor (ausente de toda build). | 0014 FR-12 | implemented |
-| Lista de conferência visual de skills | Menu do editor `Tools/Ragnarok/Skills/Update Visual Check List`: regrava `docs/specs/0014-skill-data/visual-check.md` mesclando o arquivo existente; se a mesclagem não é válida, cita as linhas e não escreve. Apenas editor (ausente de toda build). | 0014 FR-12 | implemented |
-| Visualizador de dados de skills | Menu do editor `Tools/Ragnarok/Skills/Skill Data Viewer`: uma janela somente leitura com uma aba por tabela (skills, jobs, motions, effects, skill effects, messages, constants, report), um filtro (id, nome, job, origem) e um alternador "only to check"; uma skill selecionada mostra seus jobs, motions, refs de efeito e o arquivo e a linha de autoria de cada valor. Constrói os dados ao abrir e em Refresh; não escreve nenhum asset. Apenas editor (ausente de toda build). | 0014 FR-9 | implemented |
 
 ## 4. Regras para adicionar a este documento
 

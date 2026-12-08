@@ -1,0 +1,72 @@
+# Ferramentas de editor
+
+Os menus do Unity Editor do projeto: o que cada um faz. Nenhum entra em um build. Comandos digitados no jogo e teclas de debug ficam em [devtools-commands.md](devtools-commands.md).
+
+Um menu novo ganha sua linha aqui no mesmo commit do código. Sem marca, o menu existe; `(planejado)` = em spec, ainda não codificado.
+
+As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor/GRF Resources~/data/`) e só rodam quando pedidas.
+
+## Importação geral (`Tools > Ragnarok`)
+
+| Menu | O que faz |
+|---|---|
+| `Import Window` | Janela de importação: escolher o que converter. |
+| `Convert All Textures` | Converte todas as texturas de `texture/`. |
+| `Convert All Models` | Converte todos os modelos `.rsm` e `.rsm2`. |
+| `Convert All Grounds` | Converte todos os terrenos `.gnd`. |
+| `Convert All Map Data` | Converte todos os `.gat`; opcionalmente gera imagens deles. |
+| `Convert All Maps` | Converte todos os mapas `.rsw`, com terreno, dados e modelos que faltarem. |
+| `Convert Sprite Folder…` | Converte os sprites (`.act` e `.spr`) de uma pasta; opcionalmente com paletas. |
+| `Convert All Palettes` | Converte todas as paletas de `palette/`. |
+| `Register Map Scenes` | Registra no Addressables as cenas de mapa convertidas, para o jogo carregá-las. |
+
+## Catálogo de sprites (`Tools > Ragnarok`)
+
+| Menu | O que faz |
+|---|---|
+| `Import Catalog…` | Janela para importar o catálogo por categoria, com a tabela de resultados. |
+| `Catalog/All` e `Catalog/<categoria>` | Importa todas as categorias ou uma só (monstros, NPCs, corpos, cabeças, armas etc.). |
+| `Catalog Lookup…` | Mostra qual sprite o catálogo resolve para os ids informados, e por qual caminho. |
+
+## Efeitos (`Tools > Ragnarok`)
+
+| Menu | O que faz |
+|---|---|
+| `Effects/Convert Effect Folder` | Converte os efeitos STR e as texturas dos efeitos autorados. |
+| `Effects/Convert Effect Sprites` | Cria as entradas de efeito para os sprites de efeito. |
+| `Effects/Rebuild Effect Index` | Refaz o índice de efeitos que o jogo consulta. |
+| `Effects/Check Effect Data` | Imprime no console o que falta ou está errado nos dados de efeito. Só lê. |
+| `Effect Preview` | Janela para procurar e tocar um efeito sem abrir cena. |
+
+## Skills (`Tools > Ragnarok > Skills`)
+
+| Menu | O que faz |
+|---|---|
+| `Import Skill Data` | Gera os dados de skills, grava o que mudou e imprime a listagem. |
+| `Print Skill Data Listing` | Imprime a listagem sem gravar nada. |
+| `Skill Data Viewer` | Janela somente leitura, uma aba por tabela, com filtro; mostra de onde veio cada valor. |
+| `Update Rustnarok Path Inventory` | Regrava [rustnarok-paths.md](specs/0014-skill-data/rustnarok-paths.md) quando o conteúdo muda. Precisa da cópia local do rustnarok. |
+| `Update Visual Check List` | Regrava [visual-check.md](specs/0014-skill-data/visual-check.md), mantendo o que foi preenchido à mão. |
+
+## Áudio (`Tools > Ragnarok > Audio`)
+
+| Menu | O que faz |
+|---|---|
+| `Sync Sounds` | Cria as cues dos wavs novos e registra-as no Addressables. |
+| `Report` | Faz o sync e imprime o relatório de importação de som. |
+| `Convert Music` (planejado, SPEC-0016) | Lê `mp3nametable.txt`, importa os mp3 de `Assets/Audio/BGM` em Streaming, registra-os no grupo `audio-bgm` e grava o `MusicTable`. Mantém o volume ajustado por faixa; rodar de novo sem mudanças não altera nada. |
+
+## Pré-visualização
+
+| Menu | O que faz |
+|---|---|
+| `Tools > Ragnarok > Sprite Preview` | Toca uma animação de sprite, com direção, velocidade e âncoras. |
+| `Tools > Ragnarok > Unit Composer` | Monta uma unidade pelos ids, como o jogo faz, e a mostra de qualquer lado. |
+| `Tools > Ragnarok > Open Map` | Abre a cena de um mapa convertido, com a cena aditiva feita à mão se houver. |
+
+## Rede (`Uninarok > Networking`)
+
+| Menu | O que faz |
+|---|---|
+| `Dev Login Credentials...` | Guarda o login de dev nas preferências do editor, fora do repositório. |
+| `Regenerate Hercules Packet Table` | Regera a tabela de tamanhos de pacote a partir do JSON. |

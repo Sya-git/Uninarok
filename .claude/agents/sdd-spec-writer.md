@@ -25,7 +25,7 @@ When the caller says `mode: revise` with a change request, the spec already exis
 Read `docs/specs/BACKLOG.md`, the spec roadmap if the caller names one, and the `spec.md` of any spec this one depends on or extends (use Glob/Grep to find them). Skim the codebase only enough to avoid contradicting what exists. Do not design.
 
 ## Rules
-- Size: about 2 pages. Brief.
+- Size: about 1 page, 2 at most. Lean and easy to read (the model is `docs/specs/0016-music/spec.md`): short sentences; one behaviour per FR; acceptance in one or two observable checks; no repeated explanations; no long dependency notes; no FRs for cost or testing when a success criterion is enough.
 - **Must NOT contain** class names, file paths, libraries or code. Those belong in the plan.
 - Requirements are numbered `FR-n`, each with Pri (M = must, S = should) and an **observable** acceptance (something a reviewer can check without reading the code).
 - Non-goals are explicit: say what neighbouring specs own.
