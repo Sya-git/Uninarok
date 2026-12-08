@@ -109,6 +109,19 @@ namespace Uninarok.RoImport.Editor.Writing
         public bool Exists(string projectPath) => File.Exists(Disk(Normalize(projectPath)));
 
         /// <summary>
+        /// Remove uma saída órfã e a pasta dela quando fica vazia (PLAN-0014 4.8). Quem chama só passa saídas que o próprio
+        /// ledger lista.
+        /// </summary>
+        internal void Delete(string projectPath)
+        {
+            string path = Checked(projectPath);
+            AssetDatabase.DeleteAsset(path);
+            string folder = Parent(path);
+            if (Directory.Exists(Disk(folder)) && Directory.GetFileSystemEntries(Disk(folder)).Length == 0)
+                AssetDatabase.DeleteAsset(folder);
+        }
+
+        /// <summary>
         /// Saves a scene built in memory to its path (PLAN-0006 4.6, FR-11). An existing scene file is replaced in place, so
         /// its <c>.meta</c> and GUID, the build settings entry and every link to it survive. Never an additive scene.
         /// </summary>
