@@ -474,7 +474,9 @@ namespace Uninarok.RoImport.Core.Skills
                 else
                 {
                     DataSource? parsed = EnumText<DataSource>(n - 3, src);
-                    if (parsed.HasValue) row.Source = parsed.Value;
+                    // Imported e so da importacao do effects.txt (SPEC-0014 FR-11): um CSV autorado nao o escreve.
+                    if (parsed == DataSource.Imported) Fail(n - 3, "not one of Data|Server|Lead|Unknown (Imported is written by the importer only)");
+                    else if (parsed.HasValue) row.Source = parsed.Value;
                 }
 
                 string check = _cells[n - 2];

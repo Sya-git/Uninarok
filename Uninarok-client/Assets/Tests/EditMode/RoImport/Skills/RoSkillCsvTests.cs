@@ -358,6 +358,24 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNull(b.Scale);
         }
 
+        // SPEC-0014 FR-11, plan 4.1 (D14): Kind Ring e aceito; Source Imported so vem da importacao.
+        [Test]
+        public void Effects_KindRing_Accepted_SourceImported_Refused()
+        {
+            var src = new MemSource().Add("effects", "e.csv", H(RoSkillCsv.EffectsHeader),
+                "16,EF_BASH,0,Ring" + ",,,," + ",,,," + ",,,," + "Lead,1,");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadEffects(src, issues);
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            Assert.AreEqual(EffectPartKind.Ring, rows[0].Kind);
+
+            var imported = NewIssues();
+            RoSkillCsv.ReadCoveredJobs(new MemSource().Add("covered-jobs", "a.csv", H(RoSkillCsv.CoveredJobsHeader),
+                "JT_A,Imported,1"), imported);
+            Assert.AreEqual(1, imported.Count, string.Join("; ", imported));
+            Assert.AreEqual(2, imported[0].Line);
+        }
+
         [Test]
         public void Effects_BadKindPartOrNumber_Listed()
         {

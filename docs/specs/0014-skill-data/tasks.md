@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Escrito a pedido explícito do dono (2026-12-02) enquanto spec.md e plan.md ainda estão `Draft`. Nada aqui pode começar (`/sdd-exec`) até o dono aprovar spec, plan e este arquivo.
@@ -159,7 +159,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 > Fonte: `Tools/refs/rustnarok-client/src/fx/effects.txt` (fora do git, PLAN-0014 §1). Testes com `NeedsRefs` usam o arquivo real; os demais são texto sintético.
 > Ordem dentro da fase (revisão segunda): T9.14 e T9.15 (retrabalho de T4.3) ficam logo após T9.6 e antes de T9.7, que depende delas. T9.13 não fica aqui: vai para o fim da fase 10, depois dos dados.
 
-- [ ] **T9.1** [quick] Acrescentar ao fim dos enums de `SkillEnums.cs` os valores da revisão do plano §4.1 (D14): `DataSource.Imported`; `EffectPartKind.Part`, `Ring`, `Spr`, `Shake`, `Sound`; `RoSkillCsv` passa a aceitar esses nomes na coluna `Kind`. (FR-11)
+- [x] **T9.1** [quick] Acrescentar ao fim dos enums de `SkillEnums.cs` os valores da revisão do plano §4.1 (D14): `DataSource.Imported`; `EffectPartKind.Part`, `Ring`, `Spr`, `Shake`, `Sound`; `RoSkillCsv` passa a aceitar esses nomes na coluna `Kind`. (FR-11)
   *Done when:* `SkillDataTypesTests` passa; `RoSkillCsvTests` aceita `Kind` = `Ring` e continua recusando `Source` = `Imported` (fonte só da importação).
 
 - [ ] **T9.2** [quick] Acrescentar `EffectsTxtPath` (padrão `../Tools/refs/rustnarok-client/src/fx/effects.txt`) a `RoImportSettings`, a sobrescrita `EffectsTxtPath` e `HerculesSkillHPath` a `RoImportOptions`, e a busca do `skill.h` como a do `clif.h` (`FindClifH`: ancestral do db com `src/map/skill.h`) (plano §3, §4.6). (FR-11)
