@@ -55981,6 +55981,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/icearrow.tga",
+            "SourceHash": "ca5a23e1ab6ec9b31c0df90ac7b6e49ed0b4c5a9ef0ded939bc4d7a2ae57b994",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/icearrow.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/igle_a.bmp",
             "SourceHash": "33ce4d33d32f116af4b18302df461dc54383654a9618f52cef969976da7fde3a",
             "Rules": 1,

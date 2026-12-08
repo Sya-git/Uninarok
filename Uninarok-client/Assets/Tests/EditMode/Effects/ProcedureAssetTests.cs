@@ -27,6 +27,7 @@ namespace Uninarok.Effects.Tests
 
         const string FireBall = "texture/effect/_authored/fire_ball/fire_ball.proc";
         const string FireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
+        const string ColdBolt = "texture/effect/_authored/fall_per_hit/26.proc";
         const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
         const string Heal253 = "texture/effect/_authored/rising_bands/253.proc";
@@ -56,6 +57,7 @@ namespace Uninarok.Effects.Tests
         {
             (FireBall, "projectile", typeof(ProjectileParams)),
             (FireBolt, "fall_per_hit", typeof(FallPerHitParams)),
+            (ColdBolt, "fall_per_hit", typeof(FallPerHitParams)),
             (Heal312, "rising_bands", typeof(RisingBandsParams)),
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
             (Heal253, "rising_bands", typeof(RisingBandsParams)),
@@ -122,6 +124,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(SoulStrike);
             AssertTextures(Burst16, "texture/effect/alpha_down.tga", "texture/effect/alpha_center.tga");
             AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
+            AssertTextures(ColdBolt, "texture/effect/icearrow.tga", "texture/effect/ring_blue.tga");
             AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
             AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
             AssertTextures(Heal253, "texture/effect/ring_blue.tga");
@@ -192,6 +195,24 @@ namespace Uninarok.Effects.Tests
                 ("LengthTicks", p.LengthTicks), ("RingTexture", p.RingTexture), ("RingLife", p.RingLife), ("RingStep", p.RingStep),
                 ("RingWidth", p.RingWidth), ("RingSides", p.RingSides), ("RingLift", p.RingLift), ("SparkSprite", p.SparkSprite),
                 ("SparkEvery", p.SparkEvery), ("SparkLife", p.SparkLife), ("SparkSpeed", p.SparkSpeed), ("SparkScale", p.SparkScale),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+        }
+
+        [Test]
+        public void Doubtful_ColdBoltListsItsReferenceValues_FR10()
+        {
+            var a = Load(ColdBolt);
+            var p = (FallPerHitParams)a.Authored.Params;
+            Assert.IsEmpty(p.SparkSprite, "Cold Bolt não tem faíscas");
+            var values = new (string, object)[]
+            {
+                ("FirstTexture", p.FirstTexture), ("TextureCount", p.TextureCount), ("FirstTick", p.FirstTick),
+                ("EveryTicks", p.EveryTicks), ("MaxObjects", p.MaxObjects), ("SpeedRo", p.SpeedRo), ("LifeTicks", p.LifeTicks),
+                ("LandedAge", p.LandedAge), ("FadeFrom", p.FadeFrom), ("HalfLength", p.HalfLength), ("HalfWidth", p.HalfWidth),
+                ("StartBoxMin", p.StartBoxMin), ("StartBoxMax", p.StartBoxMax), ("AimSpread", p.AimSpread),
+                ("LengthTicks", p.LengthTicks), ("RingTexture", p.RingTexture), ("RingLife", p.RingLife), ("RingStep", p.RingStep),
+                ("RingWidth", p.RingWidth), ("RingSides", p.RingSides), ("RingLift", p.RingLift),
             };
             foreach (var (field, value) in values) AssertLine(a, field, Text(value));
         }
@@ -480,6 +501,21 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(Draw(land + 1).Contains(asset.Textures[p.RingTexture]), "anel depois do pouso");
             // o quadro do sprite varia com o tick: basta aparecer em alguns nascimentos
             Assert.IsTrue(Enumerable.Range(1, 8).Any(k => Draw(k * p.SparkEvery).Any(sparkPages.Contains)), "faíscas");
+        }
+
+        [Test]
+        public void ColdBolt_DrawsItsArrowThenItsRing_FR10()
+        {
+            Bind(ColdBolt, 5);
+            var p = (FallPerHitParams)asset.Authored.Params;
+            Texture arrow = asset.Textures[p.FirstTexture], ring = asset.Textures[p.RingTexture];
+
+            var first = Draw(p.FirstTick);
+            Assert.AreEqual(2, first.Count(t => t == arrow), "duas faixas cruzadas");
+            Assert.AreEqual(2, first.Count, "só a flecha no primeiro tick");
+            var landed = Draw(procedure.HitTick(asset, 0, Seed) + 1);
+            Assert.IsTrue(landed.Contains(ring), "anel depois do pouso");
+            Assert.IsTrue(landed.All(t => t == arrow || t == ring), "sem faíscas");
         }
 
         [Test]
