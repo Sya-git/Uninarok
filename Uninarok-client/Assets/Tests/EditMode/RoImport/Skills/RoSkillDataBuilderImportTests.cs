@@ -48,6 +48,8 @@ namespace Uninarok.RoImport.Tests
                 {
                     case "flags": return RoSkillCsv.FlagsHeader;
                     case "globals": return RoSkillCsv.GlobalsHeader;
+                    case "families": return RoSkillCsv.FamiliesHeader;
+                    case "effects": return RoSkillCsv.EffectsHeader;
                     default: return RoSkillCsv.SkillEffectsHeader;
                 }
             }
@@ -518,6 +520,76 @@ namespace Uninarok.RoImport.Tests
                 "effects.txt line 1: skill SM_BASH has unknown when 'noSuchEffectId'",
                 "effects.txt skill 999 is not in the catalog",
             }, r.Report.Problems("effects.txt import").ToArray());
+        }
+
+        // ---- famílias (FR-8, FR-10) ----
+
+        static (string, string) Family(string row) => ("families", row);
+
+        static RoSkillDataResult Families(RoEffectsTxt imported, Func<string, bool> registered, params (string, string)[] authored)
+        {
+            var client = RoSkillClientTables.ForTests();
+            Assert.IsTrue(RoSkillTable.TryRead("SKID = { SM_BASH = 5 }", out var skid, out var reason), reason);
+            client.Skid = skid;
+            var csv = RoSkillAuthored.Load(new FolderCsv(authored));
+            Assert.IsEmpty(csv.Issues);
+            return RoSkillDataBuilder.Build(client, null, null, csv, null, null, imported: imported, familyExists: registered);
+        }
+
+        static string[] FamilyLines(RoSkillDataResult r) => r.Report.Problems("effect families").ToArray();
+
+        [Test]
+        public void Families_UsedIdsWithoutEntry_ArePendingRegisteredOrWithoutSource() // FR-8, FR-10
+        {
+            var r = Families(null, f => f == "burst",
+                Effects("SM_BASH,Target,,16,Lead,1,"), Effects("SM_BASH,Hit,,24,Lead,1,"), Effects("SM_BASH,Caster,,500,Lead,1,"),
+                Global("lockon,,60,Lead,1,"), Global("unit,126,25,Lead,1,"), Global("perblow,,82,Lead,1,"),
+                Family("24-25,projectile,,Lead,1,"), Family("16,burst,,Lead,1,"), Family("82,burst,,Lead,1,"),
+                Family("999,burst,,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "registered without entry, burst (2): 16, 82 (missing effects/procedural-burst.csv row)",
+                "pending projectile (2): 24, 25",
+                "no source (2): 60, 500",
+            }, FamilyLines(r));
+            StringAssert.Contains("effect families (3)\n  registered without entry, burst (2): 16, 82", r.Report.ToText());
+        }
+
+        [Test]
+        public void Families_AnImportedEntryOfAnUnregisteredFamily_IsListedAsInUse() // FR-8, FR-10
+        {
+            RoEffectsTxt source = Source("str\t15\ta\t-\t0", "str\t16\tb\t-\t0", "str\t17\tc\t-\t0");
+            (string, string)[] authored =
+            {
+                Family("15,arc_per_hit,,Lead,1,"), Family("16-17,burst,,Lead,1,"),
+                ("effects", "17,,0,Str,texture/effect/c.str,,,,,,,,,,,Lead,1,"),
+            };
+
+            var r = Families(source, f => f == "burst", authored);
+
+            CollectionAssert.AreEqual(new[] { "imported in use, pending arc_per_hit (1): 15" }, FamilyLines(r));
+            StringAssert.Contains("effect families (1)\n  imported in use, pending arc_per_hit (1): 15\n", r.Report.ToText());
+            CollectionAssert.AreEqual(
+                new[] { "imported in use, pending arc_per_hit (1): 15", "imported in use, pending burst (1): 16" },
+                FamilyLines(Families(source, null, authored)));
+        }
+
+        [Test]
+        public void Families_OverlappingRowsOfDifferentFamilies_TheFirstWinsAndTheOverlapIsListed() // FR-10
+        {
+            var r = Families(null, null, Effects("SM_BASH,Target,,16,Lead,1,"),
+                Family("10-20,burst,,Lead,1,"), Family("16-30,projectile,,Lead,1,"), Family("12,burst,,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[] { "pending burst (1): 16" }, FamilyLines(r));
+            Assert.AreEqual("families/t0.csv:3: effect 16-20 is already of family 'burst' (families/t0.csv:2); the first row wins",
+                r.Report.Problems("authored rows").Single());
+        }
+
+        [Test]
+        public void Families_NothingPending_PrintsTheSectionAtZero() // FR-8
+        {
+            StringAssert.Contains("effect families (0)\n", Families(null, null).Report.ToText());
         }
     }
 }

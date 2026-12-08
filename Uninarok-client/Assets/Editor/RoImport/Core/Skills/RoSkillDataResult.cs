@@ -93,12 +93,13 @@ namespace Uninarok.RoImport.Core.Skills
         internal const string SectionGlobals = "globals";
         internal const string SectionAuthored = "authored rows";
         internal const string SectionImport = "effects.txt import";
+        internal const string SectionFamilies = "effect families";
 
         /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
         static readonly string[] SectionOrder =
         {
             SectionDecoded, SectionMissingFiles, SectionUndecodable,
-            SectionCoverage, SectionUnresolved, SectionEffectIds,
+            SectionCoverage, SectionUnresolved, SectionEffectIds, SectionFamilies,
             SectionEffectDuplicates, SectionEffectNames, SectionEffectPaths, SectionWavs,
             SectionActorStates, SectionConflicts,
             SectionCatalog, SectionJobs, SectionMotions, SectionRefusals, SectionConstants, SectionSkillEffects, SectionGlobals,

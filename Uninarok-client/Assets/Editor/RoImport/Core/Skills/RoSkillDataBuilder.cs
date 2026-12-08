@@ -31,6 +31,7 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionEffectPaths = RoSkillDataReport.SectionEffectPaths;
         const string SectionWavs = RoSkillDataReport.SectionWavs;
         const string SectionEffectIds = RoSkillDataReport.SectionEffectIds;
+        const string SectionFamilies = RoSkillDataReport.SectionFamilies;
         const string SectionUnresolved = RoSkillDataReport.SectionUnresolved;
         const string SectionSkillEffects = RoSkillDataReport.SectionSkillEffects;
         const string SectionGlobals = RoSkillDataReport.SectionGlobals;
@@ -51,6 +52,7 @@ namespace Uninarok.RoImport.Core.Skills
         readonly ISoundLookup _sounds;
         readonly Func<string, bool> _effectKeyExists;
         readonly RoEffectsTxt _imported;
+        readonly Func<string, bool> _familyExists;
         readonly RoSkillDataResult _result = new RoSkillDataResult();
         readonly RoSkillDataReport _report;
 
@@ -68,7 +70,8 @@ namespace Uninarok.RoImport.Core.Skills
 
         RoSkillDataBuilder(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                            RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes,
-                           ISoundLookup sounds, Func<string, bool> effectKeyExists, RoEffectsTxt imported)
+                           ISoundLookup sounds, Func<string, bool> effectKeyExists, RoEffectsTxt imported,
+                           Func<string, bool> familyExists)
         {
             _client = client;
             _messages = messages ?? Array.Empty<RoMessageRow>();
@@ -78,6 +81,7 @@ namespace Uninarok.RoImport.Core.Skills
             _sounds = sounds;
             _effectKeyExists = effectKeyExists;
             _imported = imported;
+            _familyExists = familyExists;
             _result.HasImported = imported != null;
             _report = _result.Report;
         }
@@ -100,7 +104,7 @@ namespace Uninarok.RoImport.Core.Skills
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));
-            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported);
+            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported, familyExists);
             builder.Run();
             return builder._result;
         }
@@ -115,6 +119,7 @@ namespace Uninarok.RoImport.Core.Skills
             BuildEffects();
             BuildSkillEffects();
             BuildGlobals();
+            BuildFamilies();
             BuildCoverage();
             BuildMessages();
             BuildConstants();
@@ -1232,6 +1237,86 @@ namespace Uninarok.RoImport.Core.Skills
                 _report.AddProblem(SectionEffectIds, where + ": effect " + Num(id));
             return id;
         }
+
+        // ---- famílias de procedurais (FR-8, FR-10, PLAN-0014 4.5) ------------------------------------------------------
+
+        // Classifica os ids usados (skills e globais) sem entrada, e os importados que esperam o porte, uma linha por grupo.
+        void BuildFamilies()
+        {
+            ListFamilyOverlaps();
+
+            var used = new SortedSet<int>(_result.SkillEffectRefs.Select(r => r.EffectId));
+            used.UnionWith(_result.GroundUnits.Select(u => u.EffectId));
+            used.UnionWith(_result.CastAuraByElement);
+            used.UnionWith(_result.PerBlow.ExceptEffects);
+            used.Add(_result.LockOnEffect);
+            used.Add(_result.CellMarkerEffect);
+            used.Add(_result.PerBlow.DefaultEffect);
+
+            var missing = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
+            var inUse = new SortedDictionary<string, List<int>>(StringComparer.Ordinal);
+            var noSource = new List<int>();
+
+            void Add(SortedDictionary<string, List<int>> groups, string family, int id)
+            {
+                if (!groups.TryGetValue(family, out var ids)) groups[family] = ids = new List<int>();
+                ids.Add(id);
+            }
+
+            foreach (int id in used)
+            {
+                if (id < 0 || _entryIds.Contains(id)) continue;
+                string family = FamilyOf(id);
+                if (family == null) noSource.Add(id);
+                else Add(missing, family, id);
+            }
+            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte.
+            foreach (EffectEntry entry in _result.Effects)
+            {
+                if (entry.Source != DataSource.Imported) continue;
+                string family = FamilyOf(entry.Id);
+                if (family != null && !IsRegistered(family)) Add(inUse, family, entry.Id);
+            }
+
+            foreach (string family in missing.Keys.Union(inUse.Keys).OrderBy(f => f, StringComparer.Ordinal))
+            {
+                if (missing.TryGetValue(family, out var ids))
+                    _report.AddProblem(SectionFamilies, IsRegistered(family)
+                        ? "registered without entry, " + family + " " + IdList(ids) + " (missing effects/procedural-" + family + ".csv row)"
+                        : "pending " + family + " " + IdList(ids));
+                if (inUse.TryGetValue(family, out var imported))
+                    _report.AddProblem(SectionFamilies, "imported in use, pending " + family + " " + IdList(imported));
+            }
+            if (noSource.Count > 0) _report.AddProblem(SectionFamilies, "no source " + IdList(noSource));
+        }
+
+        // A primeira linha de families/ que contém o id vence; null quando nenhuma o contém.
+        string FamilyOf(int id)
+        {
+            foreach (RoFamilyRow row in _authored.Families)
+                if (id >= row.First && id <= row.Last) return row.Family;
+            return null;
+        }
+
+        bool IsRegistered(string family) { return _familyExists != null && _familyExists(family); }
+
+        void ListFamilyOverlaps()
+        {
+            IReadOnlyList<RoFamilyRow> rows = _authored.Families;
+            for (int i = 1; i < rows.Count; i++)
+            {
+                for (int j = 0; j < i; j++)
+                {
+                    int first = Math.Max(rows[i].First, rows[j].First), last = Math.Min(rows[i].Last, rows[j].Last);
+                    if (first > last || string.Equals(rows[i].Family, rows[j].Family, StringComparison.Ordinal)) continue;
+                    _report.AddProblem(SectionAuthored, Where("families", rows[i]) + ": effect " + Num(first) +
+                        (last > first ? "-" + Num(last) : "") + " is already of family '" + rows[j].Family + "' (" +
+                        Where("families", rows[j]) + "); the first row wins");
+                }
+            }
+        }
+
+        static string IdList(List<int> ids) { return "(" + Num(ids.Count) + "): " + string.Join(", ", ids.Select(Num)); }
 
         // ---- coverage (FR-5, FR-8, D7) --------------------------------------------------------------------------------
 
