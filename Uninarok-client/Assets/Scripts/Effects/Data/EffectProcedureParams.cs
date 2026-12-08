@@ -71,6 +71,26 @@ namespace Uninarok.Effects
     // Alpha 0..255: sobe Step por tick até Max; a partir de FadeTick desce até zero no fim da vida.
     [Serializable] public struct BurstAlpha { public float Step, Max; public int FadeTick; }
 
+    // Família `performer_cones` (SPEC-0014 FR-10, PLAN-0014 4.9): cones de bolhas que giram em volta de quem toca ou dança,
+    // com os pés na âncora de agora. Cada cone é desenhado em duas camadas: uma branca, com o blend do asset, e depois uma
+    // somada na cor do efeito. A textura troca a cada tick. Comprimentos em unidades RO.
+    [Serializable] public sealed class PerformerConesParams : EffectProcedureParams
+    {
+        public int LifeTicks;                     // duração do efeito
+        public int FadeAge;                       // idade (tick + 1) a partir da qual o alpha cai
+        public int FirstTexture, TextureCount;    // índices em asset.Textures
+        public float Radius, Height;
+        public Color Color;                       // camada somada
+        public float Strength;                    // alpha da camada somada em relação à branca (no máximo 255)
+        public PerformerCone[] Cones;
+    }
+
+    [Serializable] public struct PerformerCone
+    {
+        public float StartDegrees, LeanDegrees;
+        public int WaveSpeed; public float WavePhaseDegrees;     // onda do topo, em graus por tick
+    }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
     // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams

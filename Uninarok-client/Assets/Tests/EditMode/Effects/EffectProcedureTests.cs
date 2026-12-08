@@ -1142,5 +1142,87 @@ namespace Uninarok.Effects.Tests
             AssertSameFrameWritesTheSame(20);
             AssertWriteAllocatesNothing(20);
         }
+
+        // ---- performer_cones (músicas e danças, 841 a 845) ----
+
+        const int ConeLife = 119, ConeQuads = 4 * 20;
+        const float ConeRadius = 4.3f, ConeHeight = 23f;
+        static readonly float[] ConeStarts = { 180f, 270f, 0f, 90f }, ConeLeans = { 75f, 63f, 52f, 40f };
+        static readonly Color ConeColor = new Color(0f, 1f, 0f);
+
+        static PerformerConesParams ConeParams() => new PerformerConesParams
+        {
+            LifeTicks = ConeLife, FadeAge = 74, FirstTexture = 0, TextureCount = 27, Radius = ConeRadius, Height = ConeHeight,
+            Color = ConeColor, Strength = 2f,
+            Cones = new[]
+            {
+                new PerformerCone { StartDegrees = 180f, LeanDegrees = 75f, WaveSpeed = 1, WavePhaseDegrees = 0f },
+                new PerformerCone { StartDegrees = 270f, LeanDegrees = 63f, WaveSpeed = 1, WavePhaseDegrees = 90f },
+                new PerformerCone { StartDegrees = 0f, LeanDegrees = 52f, WaveSpeed = 2, WavePhaseDegrees = 180f },
+                new PerformerCone { StartDegrees = 90f, LeanDegrees = 40f, WaveSpeed = 2, WavePhaseDegrees = 270f },
+            },
+        };
+
+        void BindCones()
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherNow = otherBirth = new Vector3(-4f, 0f, 1f);      // só a âncora de agora conta
+            Bind(new PerformerConesProcedure(), "performer_cones", ConeParams(), 6, 27, 1);
+        }
+
+        [Test]
+        public void PerformerCones_DrawFourConesInTwoLayersWithTheReferenceAlpha_FR10()
+        {
+            BindCones();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(ConeLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            // Alphas da referência (songs.rs): a camada branca e a somada, com o dobro e no máximo 255.
+            foreach (var (tick, white, glow) in new[] { (0, 3, 6), (28, 87, 174), (73, 87, 174), (74, 85, 170), (116, 1, 2) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(2 * ConeQuads, quads.Count, "tick " + tick);
+                Assert.IsTrue(quads.TrueForAll(q => q.Texture == asset.Textures[(tick + 1) % 27]), "bolha do tick " + tick);
+                for (int i = 0; i < ConeQuads; i++)
+                {
+                    Assert.AreEqual(new Color32(255, 255, 255, (byte)white), quads[i].Color, "branca no tick " + tick);
+                    Assert.AreEqual(new Color32(0, 255, 0, (byte)glow), quads[ConeQuads + i].Color, "somada no tick " + tick);
+                }
+            }
+            Assert.IsEmpty(Draw(117), "alpha zero");
+            Assert.IsEmpty(Draw(ConeLife), "depois da vida");
+        }
+
+        [Test]
+        public void PerformerCones_TurnPulseAndWaveAroundAnchorNow_FR10()
+        {
+            BindCones();
+            foreach (int tick in new[] { 0, 33, 90 })
+            {
+                var quads = Draw(tick);
+                int age = tick + 1;
+                for (int k = 0; k < 4; k++)
+                {
+                    float turn = (ConeStarts[k] + 3f * age) % 360f;
+                    float radius = ConeRadius + Mathf.Sin(turn * Mathf.Deg2Rad);
+                    int rim = k < 2 ? (age + 90 * k) % 360 : 2 * (age + 45 * k) % 360;
+                    Func<int, float> height = s => Mathf.Sin(9f * s * Mathf.Deg2Rad) * ConeHeight * 0.3f
+                        * Mathf.Sin(rim * Mathf.Deg2Rad) + ConeHeight;
+                    // songs.rs mede o ângulo de +x para +z; o AssertSegment, de +z para +x: 90° menos o ângulo.
+                    for (int s = 0; s < 20; s++)
+                        AssertSegment(quads[k * 20 + s], s, -360f, 90f - turn, radius, ConeLeans[k], height,
+                            "cone " + k + " no tick " + tick);
+                }
+            }
+        }
+
+        [Test]
+        public void PerformerCones_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindCones();
+            AssertSameFrameWritesTheSame(40);
+            AssertWriteAllocatesNothing(40);
+        }
     }
 }

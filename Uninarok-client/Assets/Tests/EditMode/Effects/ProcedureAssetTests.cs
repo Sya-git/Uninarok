@@ -49,9 +49,22 @@ namespace Uninarok.Effects.Tests
             (57, "ring_yellow", 70, RisingBandMotion.Turning, 6),
             (58, "ring_white", 56, RisingBandMotion.Blooming, 2),
             (59, "magic_violet", 70, RisingBandMotion.Turning, 6),
+            (441, "ring_blue", 56, RisingBandMotion.Blooming, 2),
         };
 
         static string AuraKey(int id) => Auras + id + ".proc";
+
+        // Os cones de quem toca ou dança (SPEC-0014 FR-10): id e cor da camada somada.
+        static readonly (int Id, Color Color)[] ConeEntries =
+        {
+            (841, new Color(0f, 1f, 0f)),
+            (842, new Color(1f, 1f, 0f)),
+            (843, new Color(1f, 1f, 1f)),
+            (844, new Color(1f, 0f, 1f)),
+            (845, new Color(0f, 1f, 1f)),
+        };
+
+        static string ConeKey(int id) => "texture/effect/_authored/performer_cones/" + id + ".proc";
 
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
@@ -74,6 +87,12 @@ namespace Uninarok.Effects.Tests
             (Auras + "57.proc", "rising_bands", typeof(RisingBandsParams)),
             (Auras + "58.proc", "rising_bands", typeof(RisingBandsParams)),
             (Auras + "59.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "441.proc", "rising_bands", typeof(RisingBandsParams)),
+            (ConeKey(841), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(842), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(843), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(844), "performer_cones", typeof(PerformerConesParams)),
+            (ConeKey(845), "performer_cones", typeof(PerformerConesParams)),
         };
 
         static EffectAsset Load(string key)
@@ -353,6 +372,45 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        [Test]
+        public void PerformerCones_HaveTheirColorAndTextures_FR10()
+        {
+            var bubbles = Enumerable.Range(1, 27).Select(i => "texture/effect/w_bubble" + i.ToString("00") + ".tga").ToArray();
+            foreach (var cone in ConeEntries)
+            {
+                string key = ConeKey(cone.Id);
+                var a = Load(key);
+                var p = (PerformerConesParams)a.Authored.Params;
+                AssertTextures(key, bubbles);
+                Assert.AreEqual(cone.Color, p.Color, key);
+                Assert.AreEqual(2f, p.Strength, key);
+                Assert.AreEqual(6, a.Authored.DstBlend, key + " a camada branca mistura");
+            }
+        }
+
+        [Test]
+        public void Doubtful_PerformerConesListTheirReferenceValues_FR10()
+        {
+            foreach (var cone in ConeEntries)
+            {
+                var a = Load(ConeKey(cone.Id));
+                var p = (PerformerConesParams)a.Authored.Params;
+                var values = new (string, object)[]
+                {
+                    ("LifeTicks", p.LifeTicks), ("FadeAge", p.FadeAge), ("FirstTexture", p.FirstTexture),
+                    ("TextureCount", p.TextureCount), ("Radius", p.Radius), ("Height", p.Height), ("Strength", p.Strength),
+                };
+                foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+                AssertLine(a, "Color", "(" + Hex(p.Color) + ")");
+                for (int i = 0; i < p.Cones.Length; i++)
+                {
+                    var c = p.Cones[i];
+                    AssertLine(a, "Cones[" + i + "]", "StartDegrees " + Text(c.StartDegrees) + ", LeanDegrees " + Text(c.LeanDegrees)
+                        + ", WaveSpeed " + Text(c.WaveSpeed) + ", WavePhaseDegrees " + Text(c.WavePhaseDegrees));
+                }
+            }
+        }
+
         static string Text(object value)
         {
             switch (value)
@@ -557,6 +615,24 @@ namespace Uninarok.Effects.Tests
                     var drawn = Draw(tick);
                     Assert.IsNotEmpty(drawn, aura.Id + " no tick " + tick);
                     Assert.IsTrue(drawn.All(t => t == asset.Textures[0]), aura.Id + " textura no tick " + tick);
+                }
+            }
+        }
+
+        [Test]
+        public void PerformerCones_DrawBothLayersWithTheBubbleOfTheTick_FR10()
+        {
+            foreach (var cone in ConeEntries)
+            {
+                TearDown();
+                Bind(ConeKey(cone.Id), 1);
+                var p = (PerformerConesParams)asset.Authored.Params;
+                foreach (int tick in new[] { 0, 26, 40, 116 })
+                {
+                    var drawn = Draw(tick);
+                    Assert.AreEqual(2 * p.Cones.Length * 20, drawn.Count, cone.Id + " no tick " + tick);
+                    var picture = asset.Textures[(tick + 1) % p.TextureCount];
+                    Assert.IsTrue(drawn.All(t => t == picture), cone.Id + " textura no tick " + tick);
                 }
             }
         }

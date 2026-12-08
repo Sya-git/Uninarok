@@ -11,5 +11,6 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 313,,0,Procedural,texture/effect/_authored/rising_bands/313.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 320,,0,Procedural,texture/effect/_authored/heal/heal_320.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 325,,0,Procedural,texture/effect/_authored/rising_bands/325.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
+441,,0,Procedural,texture/effect/_authored/rising_bands/441.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
 1143,,0,Procedural,texture/effect/_authored/rising_bands/1143.proc,,0,,,1,,1,,,,Lead,1,
 1144,,0,Procedural,texture/effect/_authored/rising_bands/1144.proc,,0,,,1,,1,,,,Lead,1,

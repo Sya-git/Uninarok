@@ -1,0 +1,319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: 843.proc
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/performer_cones/843.proc
+  Kind: 5
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames:
+  - texture/effect/w_bubble01.tga
+  - texture/effect/w_bubble02.tga
+  - texture/effect/w_bubble03.tga
+  - texture/effect/w_bubble04.tga
+  - texture/effect/w_bubble05.tga
+  - texture/effect/w_bubble06.tga
+  - texture/effect/w_bubble07.tga
+  - texture/effect/w_bubble08.tga
+  - texture/effect/w_bubble09.tga
+  - texture/effect/w_bubble10.tga
+  - texture/effect/w_bubble11.tga
+  - texture/effect/w_bubble12.tga
+  - texture/effect/w_bubble13.tga
+  - texture/effect/w_bubble14.tga
+  - texture/effect/w_bubble15.tga
+  - texture/effect/w_bubble16.tga
+  - texture/effect/w_bubble17.tga
+  - texture/effect/w_bubble18.tga
+  - texture/effect/w_bubble19.tga
+  - texture/effect/w_bubble20.tga
+  - texture/effect/w_bubble21.tga
+  - texture/effect/w_bubble22.tga
+  - texture/effect/w_bubble23.tga
+  - texture/effect/w_bubble24.tga
+  - texture/effect/w_bubble25.tga
+  - texture/effect/w_bubble26.tga
+  - texture/effect/w_bubble27.tga
+  Textures:
+  - {fileID: 2800000, guid: 28ad9fbaf51bc3743a190d09e17ddc10, type: 3}
+  - {fileID: 2800000, guid: ce95f9dbc51d2194bb1081116e0fcfd8, type: 3}
+  - {fileID: 2800000, guid: 45ce4f70e8003c849b41a0c11660e047, type: 3}
+  - {fileID: 2800000, guid: f4174b812acd6854bb48a91951c1322f, type: 3}
+  - {fileID: 2800000, guid: 90bdbc7cfc145f74b9ed2d5fa21f6e77, type: 3}
+  - {fileID: 2800000, guid: aed5ec526dfef1740bfbd17a8559a89b, type: 3}
+  - {fileID: 2800000, guid: 5b1b5fb1eaa8ec64497a7bbec1866934, type: 3}
+  - {fileID: 2800000, guid: 9cd3cc0f2a9a93c4d9c293ef63f43edd, type: 3}
+  - {fileID: 2800000, guid: 632038b13ecfa764180400c7f6482ada, type: 3}
+  - {fileID: 2800000, guid: 2f9a2985251ab884583bd531731135e2, type: 3}
+  - {fileID: 2800000, guid: 48803b4875a027942b645cb6c3a5c463, type: 3}
+  - {fileID: 2800000, guid: 9ec50fe4b64ac4c4f9b2a364ad1ba095, type: 3}
+  - {fileID: 2800000, guid: f3555e3836dfa60439f34a37d582780b, type: 3}
+  - {fileID: 2800000, guid: 4c7bf3dea5ee59140b77719a37e098c6, type: 3}
+  - {fileID: 2800000, guid: fee2f302494734b4a8c011ca3a2a23fa, type: 3}
+  - {fileID: 2800000, guid: 8310c49dcbf39b642a9031c0e671429a, type: 3}
+  - {fileID: 2800000, guid: 74456a96ceb0ad145a8517a75ac0a514, type: 3}
+  - {fileID: 2800000, guid: 55ba076e5538d1549b94ecd5fbc140a1, type: 3}
+  - {fileID: 2800000, guid: ed91654cb205a1f4badea1ab642f713d, type: 3}
+  - {fileID: 2800000, guid: c9f08573ba76b4e47b5a8f40a4be284f, type: 3}
+  - {fileID: 2800000, guid: 731a0a2eb038fec42968f31ce44793f0, type: 3}
+  - {fileID: 2800000, guid: a0660c5dbcc36d34bacc936c2adff574, type: 3}
+  - {fileID: 2800000, guid: 6b3051fc0dcad5349b86ede17fe77361, type: 3}
+  - {fileID: 2800000, guid: 9a26a963cc2e1f048bcf76065262fbb7, type: 3}
+  - {fileID: 2800000, guid: 0ec48a2e731186d4097da952f16008d4, type: 3}
+  - {fileID: 2800000, guid: bfac4895b23787d4091e847e0c782767, type: 3}
+  - {fileID: 2800000, guid: d86003b75456a9a4ca69ffb7860133e3, type: 3}
+  Authored:
+    Facing: 0
+    Texture: -1
+    SrcBlend: 5
+    DstBlend: 6
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 1
+    Alpha:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 35
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: 0, y: 0, z: 0}
+    StartMax: {x: 0, y: 0, z: 0}
+    EndMin: {x: 0, y: 0, z: 0}
+    EndMax: {x: 0, y: 0, z: 0}
+    Motion:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: performer_cones
+    Params:
+      rid: 3320686894284013666
+  Length: 0
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - 'LifeTicks: 119, source rustnarok 5f860af, a verificar'
+  - 'FadeAge: 74, source rustnarok 5f860af, a verificar'
+  - 'FirstTexture: 0 (texture/effect/w_bubble01.tga), source rustnarok 5f860af, a verificar'
+  - 'TextureCount: 27, source rustnarok 5f860af, a verificar'
+  - 'Radius: 4.3, source rustnarok 5f860af, a verificar'
+  - 'Height: 23, source rustnarok 5f860af, a verificar'
+  - 'Color: (0xFF, 0xFF, 0xFF), source rustnarok 5f860af, a verificar'
+  - 'Strength: 2, source rustnarok 5f860af, a verificar'
+  - 'Cones[0]: StartDegrees 180, LeanDegrees 75, WaveSpeed 1, WavePhaseDegrees 0, source rustnarok 5f860af, a verificar'
+  - 'Cones[1]: StartDegrees 270, LeanDegrees 63, WaveSpeed 1, WavePhaseDegrees 90, source rustnarok 5f860af, a verificar'
+  - 'Cones[2]: StartDegrees 0, LeanDegrees 52, WaveSpeed 2, WavePhaseDegrees 180, source rustnarok 5f860af, a verificar'
+  - 'Cones[3]: StartDegrees 90, LeanDegrees 40, WaveSpeed 2, WavePhaseDegrees 270, source rustnarok 5f860af, a verificar'
+  - 'SrcBlend/DstBlend: 5 / 6, source rustnarok 5f860af, a verificar'
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3320686894284013666
+      type: {class: PerformerConesParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
+      data:
+        LifeTicks: 119
+        FadeAge: 74
+        FirstTexture: 0
+        TextureCount: 27
+        Radius: 4.3
+        Height: 23
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Strength: 2
+        Cones:
+        - StartDegrees: 180
+          LeanDegrees: 75
+          WaveSpeed: 1
+          WavePhaseDegrees: 0
+        - StartDegrees: 270
+          LeanDegrees: 63
+          WaveSpeed: 1
+          WavePhaseDegrees: 90
+        - StartDegrees: 0
+          LeanDegrees: 52
+          WaveSpeed: 2
+          WavePhaseDegrees: 180
+        - StartDegrees: 90
+          LeanDegrees: 40
+          WaveSpeed: 2
+          WavePhaseDegrees: 270

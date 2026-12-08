@@ -165403,6 +165403,249 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/w_bubble01.tga",
+            "SourceHash": "5c879676984f39c41267a38203091e718235e29cf4c3ac95249bdf45968cdda9",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble01.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble02.tga",
+            "SourceHash": "ef9e05b661867c687c3817c99339dda2ec11a6f84145d764df7bded135e94325",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble02.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble03.tga",
+            "SourceHash": "7fd9d565f574a3f738d944e29bbc5ce36e7e1ec6852ce9994ff551cc180cec69",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble03.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble04.tga",
+            "SourceHash": "9292589b8ccc47d02144b8d1500dda231d8141477066fdeef0a29d92adb119c7",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble04.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble05.tga",
+            "SourceHash": "5af6925454571a2bc3cf2047da520c5575c8357716c2ab86e7e9e1f4d97f3442",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble05.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble06.tga",
+            "SourceHash": "7186c472004637d727cc6c937a9e39faa515c60a27a44e213715dd7d3ae31509",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble06.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble07.tga",
+            "SourceHash": "59a5c0927f2b7f99a2071c155985ec289e917ec1ef82fa5d42b705c2dc6428f4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble07.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble08.tga",
+            "SourceHash": "a859d97cb0220af29c600ee45a96673340d0ef9b2b36ddbaaefaae3871bc58e0",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble08.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble09.tga",
+            "SourceHash": "4b4149d260ad25c67c980bfeadf4d75ff1cd90296a8971d3f439ae47169239e2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble09.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble10.tga",
+            "SourceHash": "4589b3a84c4f2bdfa20075ed2338a69cd923836d406a9f41976e33c2ee6b6cc8",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble10.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble11.tga",
+            "SourceHash": "771279adfd2346c5bfba6ace7c13dd12582e9ed7a2f54fb4433494bcde2a3c24",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble11.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble12.tga",
+            "SourceHash": "8c11c99c57a8ba7049b9d2a58942ab5fc1346fcc49a35076d730bd09420b7272",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble12.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble13.tga",
+            "SourceHash": "53d7f851ecf405f88a445bce8bc509c58050b3598b03315b3ff239607be86c43",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble13.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble14.tga",
+            "SourceHash": "82a51c94350b1cbb690e8a911f249823cc52d70da500b1c1bdcac3edc489f511",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble14.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble15.tga",
+            "SourceHash": "061930339fe67f97bd702b8df0838fef78ff9a641fd503ac53b91c0c09dc698b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble15.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble16.tga",
+            "SourceHash": "482648c28405ff814065965fecee37c4d80d24e9b9469c27bb890badbc4835d6",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble16.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble17.tga",
+            "SourceHash": "e82d732504bb5dd011ede419c5f5eef4c1654a27c40f7988decd19f1ab979743",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble17.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble18.tga",
+            "SourceHash": "662081d7252ba9dd715c8c21de33e1df968a81ca75f1af6197f40ec81153c02b",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble18.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble19.tga",
+            "SourceHash": "ed052617ee6800d845e7cd62c2009c2355b3b97c0c8ec577420afadaa211c250",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble19.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble20.tga",
+            "SourceHash": "a9ebb071e6c150f0fccfb3f8d33454635ddb8ea19bd82942dc9fa4945bad1fd2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble20.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble21.tga",
+            "SourceHash": "01d8eaccd507a5015ea74a8beb98c7caa80ce8a2ef8a6c57e184ff0921d9db12",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble21.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble22.tga",
+            "SourceHash": "186184e2b488c3011af4671e63298c3c780e0808bbc6d0b9596fb93ca9db8874",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble22.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble23.tga",
+            "SourceHash": "38ccda0869af19a3669df549968409ac89d140f8b38863daa61fb9c276a5d6eb",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble23.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble24.tga",
+            "SourceHash": "f16b64f6343c290e68b5be9a7ab736f83f8bc501f0f04e9fb675ea1a3b00aacc",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble24.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble25.tga",
+            "SourceHash": "d714764522a5c10ff54a2cbf4a40a8e9eb6708bdf144d38fb526688bcfe3865c",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble25.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble26.tga",
+            "SourceHash": "f96ba3a098b7fe0a33501610a6dc71899b07489c56df24a66bfbd6728ae5d4fe",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble26.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/w_bubble27.tga",
+            "SourceHash": "e1d906cf5cbd48da6a3c4f3d29d373c0af85dfab133e1972bc937afb74a1a51a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/w_bubble27.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/water_out_a.bmp",
             "SourceHash": "a0263545ffc029c877dba19664cc8bb390effe497dc39efc91e04f926d8f4976",
             "Rules": 1,
