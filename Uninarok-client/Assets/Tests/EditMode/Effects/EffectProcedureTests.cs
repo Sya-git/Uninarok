@@ -1224,5 +1224,123 @@ namespace Uninarok.Effects.Tests
             AssertSameFrameWritesTheSame(40);
             AssertWriteAllocatesNothing(40);
         }
+
+        // ---- spike_line (Frost Diver: a linha 27 e os espinhos no alvo 28) ----
+
+        static SpikeLineParams LineParams() => new SpikeLineParams
+        {
+            Texture = 0, LengthTicks = 150, FirstRo = 5f, StepRo = 2f, ReachRo = 2.5f, LifeTicks = 40, FadeTicks = 10,
+            Alpha = 254, DepthRo = 30f, SpeedRo = 3f, SpeedChangeRo = -0.15f, StopAge = 20,
+            AroundRo = Fixed(0.5f), HalfRo = Fixed(0.6f), HeightRo = Fixed(15f), PitchDegrees = Fixed(90f),
+        };
+
+        static EffectRange Fixed(float value) => new EffectRange { Min = value, Max = value };
+
+        // A âncora (alvo) a 45 unidades RO da outra ponta (conjurador), no eixo +z.
+        void BindLine(float distanceRo = 45f)
+        {
+            otherBirth = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherBirth + new Vector3(0f, 0f, distanceRo * Ro);
+            anchorNow = otherNow = new Vector3(-9f, 0f, -9f);      // só as pontas ao nascer contam
+            Bind(new SpikeLineProcedure(), "spike_line", LineParams(), 6, 1, 1);
+        }
+
+        // As quatro faces de um espinho dividem o ápice (P0 = P1); a base é o centro dos cantos.
+        static Vector3 SpikeBase(List<Quad> quads, int spike)
+        {
+            var sum = Vector3.zero;
+            for (int f = 0; f < 4; f++) sum += quads[spike * 4 + f].P2 + quads[spike * 4 + f].P3;
+            return sum / 8f;
+        }
+
+        [Test]
+        public void SpikeLine_LaysOneSpikeATickFromTheOtherEndToTheAnchor_FR10()
+        {
+            BindLine();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(150 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            for (int tick = 0; tick < 20; tick++) Assert.AreEqual(4 * (tick + 1), Draw(tick).Count, "tick " + tick);
+            var quads = Draw(25);
+            Assert.AreEqual(4 * 20, quads.Count, "a linha acaba no espinho 43 unidades adiante");
+
+            // O rumo é o grau inteiro anterior (179° para +z); cada base fica 0,5 unidade fora do ponto, 30 abaixo e já subida.
+            var way = new Vector3(Mathf.Sin(179f * Mathf.Deg2Rad), 0f, -Mathf.Cos(179f * Mathf.Deg2Rad));
+            for (int i = 0; i < 20; i++)
+            {
+                var foot = SpikeBase(quads, i);
+                var point = otherBirth + way * ((5f + 2f * i) * Ro);
+                Assert.AreEqual(0.5f * Ro, new Vector2(foot.x - point.x, foot.z - point.z).magnitude, 1e-4f, "espinho " + i);
+                int moved = Mathf.Min(25 - i + 1, 21);
+                float rise = 3f * moved - 0.15f * moved * (moved + 1) * 0.5f;
+                Assert.AreEqual(otherBirth.y + (rise - 30f) * Ro, foot.y, 1e-4f, "altura do espinho " + i);
+                Assert.AreEqual(15f * Ro, quads[i * 4].P0.y - foot.y, 1e-4f, "em pé com inclinação 90");
+                Assert.AreEqual(quads[i * 4].P0, quads[i * 4].P1);
+            }
+        }
+
+        [Test]
+        public void SpikeLine_EachSpikeRisesThenFadesOverItsLastTicks_FR10()
+        {
+            BindLine();
+            float ground = otherBirth.y - 30f * Ro;
+            foreach (var (tick, rise, alpha) in new[] { (0, 2.85f, 254), (20, 28.35f, 254), (29, 28.35f, 254), (35, 28.35f, 101) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(ground + rise * Ro, SpikeBase(quads, 0).y, 1e-4f, "tick " + tick);
+                Assert.AreEqual(alpha, quads[0].Color.a, 1.0, "tick " + tick);
+            }
+            Assert.AreEqual(4 * 19, Draw(39).Count, "o primeiro espinho acabou");
+            Assert.IsEmpty(Draw(58), "o último acabou");
+            Assert.IsEmpty(Draw(150), "depois da duração");
+        }
+
+        [Test]
+        public void SpikeLine_NeverRunsPastTheAnchor_FR10()
+        {
+            BindLine(0f);
+            Assert.AreEqual(4, Draw(20).Count, "conjurador sobre o alvo: um espinho");
+
+            // Rumo de 180,99° a 80 unidades: o desvio de quase 2° passa a mais de 2,5 da âncora, e a linha para na altura dela,
+            // com 39 espinhos (o último, 81 unidades adiante).
+            BindLine();
+            float bearing = 180.99f * Mathf.Deg2Rad;
+            anchorBirth = otherBirth + new Vector3(Mathf.Sin(bearing), 0f, -Mathf.Cos(bearing)) * (80f * Ro);
+            Assert.AreEqual(4 * 39, Draw(38).Count);
+            Assert.AreEqual(4 * 32, Draw(45).Count, "nenhum espinho novo depois do 39º");
+        }
+
+        [Test]
+        public void SpikeLine_ClusterRaisesAllItsSpikesAtOnceOnTheAnchor_FR10()
+        {
+            var p = LineParams();
+            p.LengthTicks = 40;
+            p.ClusterCount = 8;
+            p.Alpha = 200;
+            p.AroundRo = new EffectRange { Min = 0.1f, Max = 0.4f };
+            anchorBirth = new Vector3(2f, 1f, -3f);
+            anchorNow = otherNow = otherBirth = new Vector3(-9f, 0f, -9f);
+            Bind(new SpikeLineProcedure(), "spike_line", p, 6, 1, 1);
+
+            var quads = Draw(0);
+            Assert.AreEqual(4 * 8, quads.Count);
+            for (int i = 0; i < 8; i++)
+            {
+                var foot = SpikeBase(quads, i);
+                float away = new Vector2(foot.x - anchorBirth.x, foot.z - anchorBirth.z).magnitude;
+                Assert.That(away, Is.InRange(0.1f * Ro - 1e-4f, 0.4f * Ro + 1e-4f), "espinho " + i);
+            }
+            Assert.AreEqual(200, quads[0].Color.a, 1.0);
+            Assert.IsEmpty(Draw(40), "depois da vida");
+        }
+
+        [Test]
+        public void SpikeLine_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLine();
+            AssertSameFrameWritesTheSame(15);
+            AssertWriteAllocatesNothing(15);
+        }
     }
 }

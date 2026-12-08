@@ -91,6 +91,22 @@ namespace Uninarok.Effects
         public int WaveSpeed; public float WavePhaseDegrees;     // onda do topo, em graus por tick
     }
 
+    // Família `spike_line` (SPEC-0014 FR-10, PLAN-0014 4.9): espinhos que sobem do chão, em linha da outra ponta até a âncora
+    // (um por tick) ou todos de uma vez em volta da âncora. Comprimentos em unidades RO.
+    [Serializable] public sealed class SpikeLineParams : EffectProcedureParams
+    {
+        public int Texture;                       // índice em asset.Textures
+        public int LengthTicks;                   // duração do efeito; na linha, também o limite de espinhos
+        public int ClusterCount;                  // > 0: tantos de uma vez na âncora; 0: linha
+        public float FirstRo, StepRo, ReachRo;    // só na linha: primeiro espinho, passo e distância da âncora que a encerra
+        public int LifeTicks, FadeTicks;          // vida de cada espinho; esmaece nos últimos FadeTicks
+        public int Alpha;                         // 0..255
+        public float DepthRo;                     // a base nasce abaixo do chão
+        public float SpeedRo, SpeedChangeRo;      // subida por tick e a variação dela
+        public int StopAge;                       // para de subir depois deste tick de vida
+        public EffectRange AroundRo, HalfRo, HeightRo, PitchDegrees;     // sorteios por espinho
+    }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
     // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams

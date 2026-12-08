@@ -66,6 +66,10 @@ namespace Uninarok.Effects.Tests
 
         static string ConeKey(int id) => "texture/effect/_authored/performer_cones/" + id + ".proc";
 
+        // Os espinhos do Frost Diver (SPEC-0014 FR-10): a linha (27) e os do alvo (28).
+        const string SpikeLine27 = "texture/effect/_authored/spike_line/27.proc";
+        const string SpikeLine28 = "texture/effect/_authored/spike_line/28.proc";
+
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
             (FireBall, "projectile", typeof(ProjectileParams)),
@@ -93,6 +97,8 @@ namespace Uninarok.Effects.Tests
             (ConeKey(843), "performer_cones", typeof(PerformerConesParams)),
             (ConeKey(844), "performer_cones", typeof(PerformerConesParams)),
             (ConeKey(845), "performer_cones", typeof(PerformerConesParams)),
+            (SpikeLine27, "spike_line", typeof(SpikeLineParams)),
+            (SpikeLine28, "spike_line", typeof(SpikeLineParams)),
         };
 
         static EffectAsset Load(string key)
@@ -411,6 +417,28 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        [TestCase(SpikeLine27)]
+        [TestCase(SpikeLine28)]
+        public void Doubtful_SpikeLinesListTheirReferenceValues_FR10(string key)
+        {
+            var a = Load(key);
+            AssertTextures(key, "texture/effect/ice.tga");
+            Assert.AreEqual(6, a.Authored.DstBlend, key + " os espinhos misturam");
+            var p = (SpikeLineParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("LengthTicks", p.LengthTicks), ("ClusterCount", p.ClusterCount), ("LifeTicks", p.LifeTicks),
+                ("FadeTicks", p.FadeTicks), ("Alpha", p.Alpha), ("DepthRo", p.DepthRo), ("SpeedRo", p.SpeedRo),
+                ("SpeedChangeRo", p.SpeedChangeRo), ("StopAge", p.StopAge), ("AroundRo", p.AroundRo), ("HalfRo", p.HalfRo),
+                ("HeightRo", p.HeightRo), ("PitchDegrees", p.PitchDegrees),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            if (p.ClusterCount > 0) return;
+            AssertLine(a, "FirstRo", Text(p.FirstRo));
+            AssertLine(a, "StepRo", Text(p.StepRo));
+            AssertLine(a, "ReachRo", Text(p.ReachRo));
+        }
+
         static string Text(object value)
         {
             switch (value)
@@ -635,6 +663,20 @@ namespace Uninarok.Effects.Tests
                     Assert.IsTrue(drawn.All(t => t == picture), cone.Id + " textura no tick " + tick);
                 }
             }
+        }
+
+        [Test]
+        public void SpikeLines_DrawTheLineAndTheCluster_FR10()
+        {
+            Bind(SpikeLine27, 1);
+            Assert.AreEqual(4, Draw(0).Count, "um espinho no primeiro tick");
+            Assert.Greater(Draw(20).Count, 4, "a linha cresce");
+
+            TearDown();
+            Bind(SpikeLine28, 1);
+            var drawn = Draw(0);
+            Assert.AreEqual(4 * 8, drawn.Count, "oito espinhos de uma vez");
+            Assert.IsTrue(drawn.All(t => t == asset.Textures[0]));
         }
 
         [TestCase(Heal312)]
