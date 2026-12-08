@@ -90,4 +90,3 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - SPEC-0012: o `/effect` de dev ocupa o nome do comando do cliente original que liga e desliga os efeitos; renomear o de dev (por exemplo `/fx`) quando o comando do jogador existir.
 - SPEC-0012: conferências em jogo ainda não feitas (owner): partes do portal de warp pelo `/effect` em prontera, `/effect` com `on=`, `other=` e `hits=`, e o tremor (Meteor Storm, depois da SPEC-0014; o sinal treme mais na vertical e o rustnarok mais na lateral, ajustável em `EffectShake.asset`).
 - SPEC-0012: sem teste de que o `WorldBootstrap` entrega as entidades a `EffectSystem.Entities`, nem teste de regressão da correção de vértices não inicializados no `EffectMeshWriter`.
-- SPEC-0012: `RoEffectCatalogIndexConverter.SourceGone` marca `SourceMissing` nos assets de linha `texture/effect/_imported/` (a chave não é um arquivo dos dados do client); relevante a partir da SPEC-0014 T9.12.
