@@ -30,6 +30,7 @@ namespace Uninarok.Effects.Tests
         const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
+        const string Burst16 = "texture/effect/_authored/burst/16.proc";
 
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
@@ -38,6 +39,7 @@ namespace Uninarok.Effects.Tests
             (Heal312, "rising_bands", typeof(RisingBandsParams)),
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
             (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
+            (Burst16, "burst", typeof(BurstParams)),
         };
 
         static EffectAsset Load(string key)
@@ -86,6 +88,7 @@ namespace Uninarok.Effects.Tests
             var arrows = Enumerable.Range(1, 6).Select(i => "texture/effect/불화살" + i + ".tga");
             AssertTextures(FireBall);
             AssertTextures(SoulStrike);
+            AssertTextures(Burst16, "texture/effect/alpha_down.tga", "texture/effect/alpha_center.tga");
             AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
             AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
             AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
@@ -220,6 +223,23 @@ namespace Uninarok.Effects.Tests
             foreach (var (field, value) in values) AssertLine(a, field, Text(value));
             Color32 c = p.Color;
             AssertLine(a, "Color", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+        }
+
+        [Test]
+        public void Doubtful_BurstListsItsReferenceValues_FR10()
+        {
+            var a = Load(Burst16);
+            var p = (BurstParams)a.Authored.Params;
+            var values = new (string, object)[]
+            {
+                ("LifeTicks", p.LifeTicks), ("RisePixels", p.RisePixels), ("DiscTexture", p.DiscTexture),
+                ("DiscRadius", p.DiscRadius), ("RayTexture", p.RayTexture), ("RayCount", p.RayCount),
+                ("RayLength", p.RayLength), ("RayLengthRandom", p.RayLengthRandom), ("RayGrowth", p.RayGrowth),
+                ("RayGrowthRandom", p.RayGrowthRandom), ("RayTurnDrag", p.RayTurnDrag),
+            };
+            foreach (var (field, value) in values) AssertLine(a, field, Text(value));
+            AssertLine(a, "DiscAlpha", "max " + Text(p.DiscAlpha.Max) + ", fade " + Text(p.DiscAlpha.FadeTick));
+            AssertLine(a, "RayAlpha", "max " + Text(p.RayAlpha.Max) + ", fade " + Text(p.RayAlpha.FadeTick));
         }
 
         static string Text(object value)
@@ -383,6 +403,19 @@ namespace Uninarok.Effects.Tests
                 var drawn = Draw(procedure.HitTick(asset, hit, Seed) - p.FlightTicks / 2);
                 Assert.IsNotEmpty(drawn, "golpe " + hit);
                 Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite no golpe " + hit);
+            }
+        }
+
+        [Test]
+        public void Burst_DrawsItsDiscAndRays_FR10()
+        {
+            Bind(Burst16, 1);
+            var p = (BurstParams)asset.Authored.Params;
+            foreach (int tick in new[] { 0, 20, 38 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(10, drawn.Count(t => t == asset.Textures[p.DiscTexture]), "disco no tick " + tick);
+                Assert.AreEqual(p.RayCount, drawn.Count(t => t == asset.Textures[p.RayTexture]), "raios no tick " + tick);
             }
         }
 

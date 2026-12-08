@@ -780,5 +780,145 @@ namespace Uninarok.Effects.Tests
             AssertSameFrameWritesTheSame(45);
             AssertWriteAllocatesNothing(45);
         }
+
+        // ---- burst (Bash, 16) ----
+
+        const int BurstLife = 40, BurstDisc = 10, BurstRays = 20;
+        const float BurstRise = 40f, BurstRadius = 100f, BurstDrag = 60f;
+
+        static BurstParams BashParams(float radius = BurstRadius) => new BurstParams
+        {
+            LifeTicks = BurstLife, RisePixels = BurstRise, DiscTexture = 0, DiscRadius = radius,
+            DiscAlpha = new BurstAlpha { Step = 170f / 6f, Max = 170f, FadeTick = 30 },
+            RayTexture = 1, RayCount = BurstRays, RayLength = 20f, RayLengthRandom = 40, RayGrowth = 20f, RayGrowthRandom = 30,
+            RayTurnDrag = BurstDrag, RayAlpha = new BurstAlpha { Step = 20f, Max = 200f, FadeTick = 27 },
+        };
+
+        void BindBurst(float radius = BurstRadius)
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = otherNow = otherBirth = new Vector3(-4f, 0f, 1f);      // só a âncora de agora conta
+            yaw = 30f;
+            Bind(new BurstProcedure(), "burst", BashParams(radius), 6, 2, 1);
+        }
+
+        // Um ponto a graus inteiros do centro (em pixels de tela, no plano da câmera), anti-horário.
+        Vector3 BurstPoint(float radius, float degrees)
+        {
+            var view = Frame(0).View;
+            float pixel = EffectUnits.GatCell / settings.PixelsPerCell;
+            float rad = (int)degrees * Mathf.Deg2Rad;
+            return anchorNow + (view.Right * (radius * Mathf.Cos(rad)) + view.Up * (BurstRise + radius * Mathf.Sin(rad))) * pixel;
+        }
+
+        // Os alphas do disco e dos raios em cada tick desenhado, como nos testes da referência (burst.rs, bash_burst).
+        static int[] BurstDiscAlphas()
+        {
+            var values = new List<int> { 28, 56, 85, 113, 141 };
+            for (int i = 0; i < 25; i++) values.Add(170);
+            values.AddRange(new[] { 153, 136, 119, 102, 85, 68, 51, 34, 17 });
+            return values.ToArray();
+        }
+
+        static int[] BurstRayAlphas()
+        {
+            var values = new List<int>();
+            for (int step = 1; step <= 10; step++) values.Add(20 * step);
+            for (int i = 0; i < 17; i++) values.Add(200);
+            values.AddRange(new[] { 184, 169, 153, 138, 123, 107, 92, 76, 61, 46, 30, 15 });
+            return values.ToArray();
+        }
+
+        [Test]
+        public void Burst_DrawsTheDiscAndTwentyRaysWhileTheyLive_FR10()
+        {
+            BindBurst();
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(BurstLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+            for (int tick = 0; tick < BurstLife - 1; tick++)
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(BurstDisc, With(quads, asset.Textures[0]).Count, "disco no tick " + tick);
+                Assert.AreEqual(BurstRays, With(quads, asset.Textures[1]).Count, "raios no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(BurstLife - 1), "alpha zero no último tick");
+            Assert.IsEmpty(Draw(BurstLife), "depois da vida");
+
+            BindBurst(0f);
+            Assert.AreEqual(BurstRays, Draw(5).Count, "sem raio de disco, só os raios");
+        }
+
+        [Test]
+        public void Burst_MatchesTheReferenceSimulationTickByTick_FR10()
+        {
+            BindBurst();
+            var parameters = (BurstParams)asset.Authored.Params;
+            var rays = new BurstProcedure.Ray[BurstRays];
+            var angles = new double[BurstRays];
+            var turns = new double[BurstRays];
+            var lengths = new double[BurstRays];
+            for (int i = 0; i < BurstRays; i++)
+            {
+                rays[i] = BurstProcedure.RayOf(parameters, Seed, i);
+                Assert.That(rays[i].Angle, Is.InRange(0f, 359f));
+                Assert.That(rays[i].Turn, Is.InRange(1f - 1e-4f, 6.9f + 1e-4f));
+                Assert.That(rays[i].Half, Is.InRange(0.5f - 1e-4f, 2.9f + 1e-4f));
+                Assert.That(rays[i].Length, Is.InRange(20f, 59f));
+                Assert.That(rays[i].Growth, Is.InRange(2f - 1e-4f, 4.9f + 1e-4f));
+                angles[i] = rays[i].Angle;
+                turns[i] = rays[i].Turn;
+                lengths[i] = rays[i].Length;
+            }
+
+            int[] discAlphas = BurstDiscAlphas(), rayAlphas = BurstRayAlphas();
+            for (int tick = 0; tick < BurstLife - 1; tick++)
+            {
+                var quads = Draw(tick);
+                var disc = With(quads, asset.Textures[0]);
+                var drawn = With(quads, asset.Textures[1]);
+                for (int i = 0; i < BurstDisc; i++)
+                {
+                    Assert.AreEqual(discAlphas[tick], disc[i].Color.a, "alpha do disco no tick " + tick);
+                    AssertNear(BurstPoint(0f, 0f), disc[i].P0, 1e-4f, "centro do disco");
+                    AssertNear(BurstPoint(BurstRadius, 36f * (i + 1)), disc[i].P1, 1e-4f, "borda do disco " + i);
+                    AssertNear(BurstPoint(BurstRadius, 36f * i), disc[i].P2, 1e-4f, "borda do disco " + i);
+                }
+                for (int i = 0; i < BurstRays; i++)
+                {
+                    turns[i] -= rays[i].Turn / (double)BurstDrag;   // o giro perde antes de cada passo
+                    angles[i] += turns[i];
+                    lengths[i] += rays[i].Growth;
+                    Assert.AreEqual(rayAlphas[tick], drawn[i].Color.a, "alpha do raio no tick " + tick);
+                    AssertNear(BurstPoint(0f, 0f), drawn[i].P0, 1e-4f, "centro do raio");
+                    string where = "raio " + i + " tick " + tick;
+                    AssertRayEnd((float)lengths[i], (float)angles[i] - rays[i].Half, drawn[i].P1, where);
+                    AssertRayEnd((float)lengths[i], (float)angles[i] + rays[i].Half, drawn[i].P2, where);
+                }
+            }
+        }
+
+        // O ângulo é truncado ao grau: quando a soma passo a passo cai a menos de 0,01° de um grau inteiro, o arredondamento
+        // em float da forma fechada pode ficar de qualquer um dos dois lados.
+        void AssertRayEnd(float length, float degrees, Vector3 actual, string message)
+        {
+            float nearest = Mathf.Round(degrees);
+            if (Mathf.Abs(degrees - nearest) >= 1e-2f)
+            {
+                AssertNear(BurstPoint(length, degrees), actual, 1e-3f, message);
+                return;
+            }
+            float miss = Mathf.Min(Vector3.Distance(BurstPoint(length, nearest), actual),
+                Vector3.Distance(BurstPoint(length, nearest - 1f), actual));
+            Assert.LessOrEqual(miss, 1e-3f, message);
+        }
+
+        [Test]
+        public void Burst_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindBurst();
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
     }
 }

@@ -52,6 +52,25 @@ namespace Uninarok.Effects
         public int TrailCount;                    // posições do rastro, o objeto inclusive
     }
 
+    // Família `burst` (SPEC-0014 FR-10, PLAN-0014 4.9): disco e raios chapados na tela acima dos pés da âncora, por cima da
+    // cena. Comprimentos em pixels de tela (EffectSettings.PixelsPerCell).
+    [Serializable] public sealed class BurstParams : EffectProcedureParams
+    {
+        public int LifeTicks;                     // vida das partes e duração do efeito
+        public float RisePixels;                  // centro acima dos pés
+        public int DiscTexture;                   // índice em asset.Textures
+        public float DiscRadius;                  // <= 0: sem disco
+        public BurstAlpha DiscAlpha;
+        public int RayTexture, RayCount;
+        public float RayLength; public int RayLengthRandom;      // comprimento = rand(RayLengthRandom) + RayLength
+        public float RayGrowth; public int RayGrowthRandom;      // por tick, em décimos de pixel: rand + base
+        public float RayTurnDrag;                 // o giro perde 1/RayTurnDrag do inicial por tick
+        public BurstAlpha RayAlpha;
+    }
+
+    // Alpha 0..255: sobe Step por tick até Max; a partir de FadeTick desce até zero no fim da vida.
+    [Serializable] public struct BurstAlpha { public float Step, Max; public int FadeTick; }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
     { public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles; }

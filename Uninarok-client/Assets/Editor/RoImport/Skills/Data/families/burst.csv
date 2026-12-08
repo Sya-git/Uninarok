@@ -1,0 +1,4 @@
+Effect,Family,Reference,Source,ToCheck,Note
+16,burst,src/fx/prims/burst.rs,Lead,1,
+82,burst,src/fx/prims/burst.rs,Lead,1,sem entrada .proc: o disco que encolhe e o anel no chão não são desta família ainda
+121,burst,src/fx/prims/burst.rs,Lead,1,sem entrada .proc: o anel chapado não é desta família ainda

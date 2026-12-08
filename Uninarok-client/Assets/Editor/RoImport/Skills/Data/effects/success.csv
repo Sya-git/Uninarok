@@ -1,12 +1,9 @@
-# effects/success.csv: effect ids of the success batch (Bash Magnum Break Fire Bolt Fire Wall Double Strafe Heal Increase AGI Endure and the warp portal) that have quad or cylinder parts (PLAN-0014 4.4; Lead, facts only; roBrowserLegacy effect table).
+# effects/success.csv: effect ids of the success batch (Magnum Break Fire Bolt Fire Wall Double Strafe Heal Increase AGI Endure and the warp portal) that have quad or cylinder parts (PLAN-0014 4.4; Lead, facts only; roBrowserLegacy effect table).
 # Parts are SPEC-0012 authored entries under texture/effect/_authored/ built in T7.3 (the warp portal ones were built by SPEC-0012 T6.4) with the values of the table as curves; every value is listed in the entry's Doubtful field.
 # Reused from earlier batches, no row repeated: 25 (firewall) and 49 (firehit1). Kept as written there.
 # Not authored: 1 (EF_HIT2: 2D lens parts with a circle pattern) 11 (EF_ENDURE: the table delegates to a script not in the lead copies) 31 (EF_FIREARROW: one function part) and the fire sphere of 17 (primitive sphere; SPEC-0012 has no kind for it).
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
 0,,0,Quad,texture/effect/_authored/hit1/flash.quad,,,300,,4,0,0,,,,Lead,1,standard hit flash (a 3D part of the table)
-16,,0,Cylinder,texture/effect/_authored/bash/disc_down.cylinder,effect/ef_bash.wav,,1000,,,,1,1.5,,,Lead,1,flat disc; the table tilts it with angleX -90 (not modelled)
-16,,1,Cylinder,texture/effect/_authored/bash/disc_a.cylinder,,,1000,,10,0,1,1.5,,,Lead,1,
-16,,2,Cylinder,texture/effect/_authored/bash/disc_b.cylinder,,,1000,,8,0,1,1.5,,,Lead,1,
 17,,0,Cylinder,texture/effect/_authored/magnumbreak/ring.cylinder,effect/ef_magnumbreak.wav,,500,,,,0,,,,Lead,1,the table's yellow ring primitive approximated as a flat cylinder
 17,,1,Cylinder,texture/effect/_authored/magnumbreak/ring.cylinder,,,500,,,,0,,,,Lead,1,the table's third part (a second yellow ring); its middle part (fire sphere primitive) is not authored
 37,,0,Quad,texture/effect/_authored/incagility/streak.quad,,500,1000,,7,,1,,,,Lead,1,the table's delayLate 500
