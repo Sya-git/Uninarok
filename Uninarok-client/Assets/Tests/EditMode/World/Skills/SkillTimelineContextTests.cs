@@ -186,7 +186,6 @@ namespace Uninarok.World.Tests
         static List<uint> HitMoments(SkillTimelineRig t) => t.Events.FindAll(e => e.Kind == SkillEventKind.Hit).ConvertAll(e => e.At);
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_StartsOncePerResult()
         {
             var t = StartHits(0.5f, 0.75f, 1f, 1.25f, 1.5f);
@@ -214,7 +213,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_NumbersAtArrival()
         {
             var t = StartHits(0.5f, 0.75f, 1f);
@@ -231,7 +229,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_FallbackAtDeadline()
         {
             var t = StartHits(); // o efeito nunca responde
@@ -251,7 +248,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_StartFailed_FallsBackNow()
         {
             var t = StartHits(0.5f);
@@ -264,7 +260,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_FewerObjectsThanHits()
         {
             var t = StartHits(0.5f, 0.75f);
@@ -277,7 +272,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T8.7")]
         public void SkillTimeline_Context_UsesHits_HeldFull_UsesServerTiming()
         {
             const int Held = 256;
