@@ -17,10 +17,16 @@ namespace Uninarok.World
         public readonly SkillPlaceKind Kind;
         public readonly uint UnitId, FromId, Launches, Arrives;
         public readonly short X, Y;
+        /// <summary>Golpes do resultado do servidor (FR-16); menor que 1 vale 1.</summary>
+        public readonly short Hits;
+        /// <summary>Diferente de 0: o id de alinhamento do resultado retido (só vale para partes que usam golpes).</summary>
+        public readonly int Align;
 
-        public SkillPlace(SkillPlaceKind kind, uint unitId = 0, uint fromId = 0, uint launches = 0, uint arrives = 0, short x = 0, short y = 0)
+        public SkillPlace(SkillPlaceKind kind, uint unitId = 0, uint fromId = 0, uint launches = 0, uint arrives = 0, short x = 0, short y = 0,
+                          short hits = 1, int align = 0)
         {
             Kind = kind; UnitId = unitId; FromId = fromId; Launches = launches; Arrives = arrives; X = x; Y = y;
+            Hits = hits > 1 ? hits : (short)1; Align = align;
         }
     }
 
@@ -29,7 +35,17 @@ namespace Uninarok.World
     {
         int Start(string asset, in SkillPlace place, in EffectPart part, bool loop);
         void Stop(int token);
+        /// <summary>O efeito tem um objeto por golpe (FR-16); responde sem carregar o asset.</summary>
+        bool UsesHits(string asset);
+        /// <summary>Segundos de efeito, desde o <see cref="Start"/>, em que o objeto do golpe <paramref name="hit"/> (base 0) chega.</summary>
+        bool TryGetHitTime(int token, int hit, out float seconds);
     }
+
+    /// <summary>Quais partes de um efeito começam (FR-16): todas, só as que usam golpes ou só as outras.</summary>
+    public enum SkillPartFilter : byte { All, HitsOnly, NoHits }
+
+    /// <summary>A resposta sobre os momentos de chegada de um resultado retido (FR-16).</summary>
+    public enum SkillHitTimes : byte { Waiting, Ready, Failed }
 
     /// <summary>O palco: onde estão as unidades e as células.</summary>
     public interface ISkillStage
@@ -129,8 +145,10 @@ namespace Uninarok.World
         }
 
         /// <summary>Pede o efeito para o momento <paramref name="startsAt"/> (relógio do servidor), com todas as suas partes.</summary>
-        public void StartEffect(int effectId, in SkillPlace place, uint startsAt, int group = -1, bool loop = false)
+        public void StartEffect(int effectId, in SkillPlace place, uint startsAt, int group = -1, bool loop = false,
+                                SkillPartFilter filter = SkillPartFilter.All)
         {
+            if (filter != SkillPartFilter.All) throw new NotImplementedException(); // T8.3
             if (_db == null || _effects == null) return;
             if (group >= 0 && !IsAlive(group)) return; // o grupo já acabou
             if (!_db.TryGetEffect(effectId, out var entry))
@@ -163,6 +181,15 @@ namespace Uninarok.World
                 p.Place = place;
             }
         }
+
+        /// <summary>Alguma parte do efeito usa golpes (FR-16).</summary>
+        public bool UsesHits(int effectId) => throw new NotImplementedException(); // T8.3
+
+        /// <summary>Os momentos (relógio do servidor) de chegada dos objetos do resultado <paramref name="align"/> (FR-16).</summary>
+        public SkillHitTimes HitTimes(int align, Span<uint> into) => throw new NotImplementedException(); // T8.3
+
+        /// <summary>Esquece o registro do resultado <paramref name="align"/> (FR-16).</summary>
+        public void Forget(int align) => throw new NotImplementedException(); // T8.3
 
         /// <summary>Acaba o grupo: cancela as partes que não começaram e para os laços; os sons seguem.</summary>
         public void EndGroup(int group)

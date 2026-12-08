@@ -345,6 +345,17 @@ namespace Uninarok.World
             else AddNumbers(blow, hit);
         }
 
+        /// <summary>
+        /// Um golpe de skill retido (SPEC-0015 FR-16): o movimento começa agora e os números esperam <see cref="ReleaseSkillBlow"/>
+        /// ou o prazo. Maior que 0: o token; 0: sem vaga, o golpe é mostrado como em <see cref="AddSkillBlow"/>.
+        /// </summary>
+        public int HoldSkillBlow(in Blow blow, in SkillMotion m, int holdMs, uint deadline) => throw new NotImplementedException(); // T8.4
+
+        /// <summary>
+        /// Solta um golpe retido com os momentos de chegada dados (SPEC-0015 FR-16); vazio: a temporização da SPEC-0011.
+        /// </summary>
+        public void ReleaseSkillBlow(int token, ReadOnlySpan<uint> hitAt) => throw new NotImplementedException(); // T8.4
+
         /// <summary>An amount healed, shown over the unit at <paramref name="at"/> (SPEC-0015 FR-8); it hurts nothing.</summary>
         public void AddHeal(uint targetId, int amount, uint at)
         {

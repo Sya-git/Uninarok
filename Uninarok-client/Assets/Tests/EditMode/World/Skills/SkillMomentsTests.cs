@@ -274,5 +274,160 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, r.Fx.Started.Count);
             CollectionAssert.AreEquivalent(new[] { Caster, Caster + 1 }, r.Fx.Started.ConvertAll(s => s.Place.UnitId), "ficam os mais antigos");
         }
+
+        // ---- FR-16: filtro de partes, momentos de chegada e parte de som (PLAN-0015 4.11) ----
+
+        static SkillPlace Aligned(int align, short hits = 3) =>
+            new SkillPlace(SkillPlaceKind.Unit, unitId: TargetA, fromId: Caster, hits: hits, align: align);
+
+        static EffectPart HitPart(string asset, int delay = 0, byte duplicates = 0, int interval = 0) =>
+            Part(asset, delay: delay, duplicates: duplicates, interval: interval, kind: EffectPartKind.Procedural);
+
+        // O efeito 1 tem uma parte que usa golpes ("bolt.proc") e uma que não ("flash.str").
+        MomentsRig StartMixed()
+        {
+            var r = Start(new EffectDbBuilder().Effect(1, HitPart("bolt.proc"), Part("flash.str")));
+            r.Fx.HitAssets.Add("bolt.proc");
+            return r;
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_Filter_HitsOnly_StartsOnlyTheHitParts()
+        {
+            var r = StartMixed();
+            r.Moments.StartEffect(1, Aligned(1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            CollectionAssert.AreEqual(new[] { "bolt.proc" }, r.Fx.Started.ConvertAll(s => s.Asset));
+            Assert.AreEqual(3, r.Fx.Started[0].Place.Hits);
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_Filter_NoHits_StartsOnlyTheOtherParts()
+        {
+            var r = StartMixed();
+            r.Moments.StartEffect(1, OnUnit(TargetA), r.Now, filter: SkillPartFilter.NoHits);
+            r.Step(64);
+            CollectionAssert.AreEqual(new[] { "flash.str" }, r.Fx.Started.ConvertAll(s => s.Asset));
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_Filter_UsesHits_TrueWhenAnyPartDoes()
+        {
+            var r = Start(new EffectDbBuilder().Effect(1, Part("flash.str"), HitPart("bolt.proc")).Effect(2, Part("flash.str")));
+            r.Fx.HitAssets.Add("bolt.proc");
+            Assert.IsTrue(r.Moments.UsesHits(1));
+            Assert.IsFalse(r.Moments.UsesHits(2));
+            Assert.IsFalse(r.Moments.UsesHits(404), "um efeito que não está na tabela");
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_WaitingUntilThePartStarts()
+        {
+            var r = StartMixed();
+            r.Fx.Arrivals["bolt.proc"] = new[] { 0.5f, 0.75f, 1f };
+            var into = new uint[3];
+            r.Moments.StartEffect(1, Aligned(7), r.Now + 200, filter: SkillPartFilter.HitsOnly);
+            Assert.AreEqual(SkillHitTimes.Waiting, r.Moments.HitTimes(7, into));
+            r.Step(100);
+            Assert.AreEqual(SkillHitTimes.Waiting, r.Moments.HitTimes(7, into), "a parte ainda não começou");
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_Ready_ConvertsSecondsToServerTime()
+        {
+            var r = StartMixed();
+            r.Fx.Arrivals["bolt.proc"] = new[] { 0.5f, 0.75f, 1f };
+            r.Moments.StartEffect(1, Aligned(7), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            var into = new uint[3];
+            Assert.AreEqual(SkillHitTimes.Ready, r.Moments.HitTimes(7, into));
+            uint start = r.Fx.Started[0].At;
+            CollectionAssert.AreEqual(new[] { start + 500, start + 750, start + 1000 }, into);
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_Waiting_WhileTheFirstHitHasNoTime()
+        {
+            var r = StartMixed(); // sem Arrivals: o efeito ainda não sabe quando chega
+            r.Moments.StartEffect(1, Aligned(7), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            Assert.AreEqual(SkillHitTimes.Waiting, r.Moments.HitTimes(7, new uint[3]));
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_Failed_WhenTheStartFails()
+        {
+            var r = StartMixed();
+            r.Fx.FailAssets.Add("bolt.proc");
+            r.Moments.StartEffect(1, Aligned(7), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            Assert.AreEqual(SkillHitTimes.Failed, r.Moments.HitTimes(7, new uint[3]));
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_OnlyTheFirstCopyOfTheFirstHitPartCounts()
+        {
+            var r = Start(new EffectDbBuilder().Effect(1, HitPart("a.proc", duplicates: 3, interval: 100), HitPart("b.proc", delay: 48)));
+            r.Fx.HitAssets.Add("a.proc");
+            r.Fx.HitAssets.Add("b.proc");
+            r.Fx.Arrivals["a.proc"] = new[] { 0.5f };
+            r.Fx.Arrivals["b.proc"] = new[] { 2f };
+            r.Moments.StartEffect(1, Aligned(7, hits: 1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(400);
+            var into = new uint[1];
+            Assert.AreEqual(SkillHitTimes.Ready, r.Moments.HitTimes(7, into));
+            Assert.AreEqual(r.Fx.Of("a.proc")[0].At + 500, into[0]);
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_Forget_ReleasesTheRecord()
+        {
+            var r = StartMixed();
+            r.Fx.Arrivals["bolt.proc"] = new[] { 0.5f };
+            r.Moments.StartEffect(1, Aligned(7, hits: 1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            r.Moments.Forget(7);
+            Assert.AreEqual(SkillHitTimes.Waiting, r.Moments.HitTimes(7, new uint[1]));
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_HitTimes_Failed_WhenTheRecordsAreFull()
+        {
+            const int Records = 512;
+            var r = StartMixed();
+            r.Fx.Arrivals["bolt.proc"] = new[] { 0.5f };
+            for (int align = 1; align <= Records + 1; align++)
+                r.Moments.StartEffect(1, Aligned(align, hits: 1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            var into = new uint[1];
+            Assert.AreEqual(SkillHitTimes.Ready, r.Moments.HitTimes(1, into));
+            Assert.AreEqual(SkillHitTimes.Failed, r.Moments.HitTimes(Records + 1, into));
+        }
+
+        [Test]
+        [Ignore("pending T8.3")]
+        public void SkillMoments_SoundPart_DoesNotCallEffect()
+        {
+            // R16: uma parte Sound só toca o cue; o efeito nunca é pedido para ela.
+            var cue = MomentsRig.Cue("only");
+            var r = Start(new EffectDbBuilder().Effect(1, Part(null, cue: cue, kind: EffectPartKind.Sound)));
+            r.Stage.Place(Caster, Vector3.zero);
+            r.Moments.StartEffect(1, OnUnit(Caster), r.Now);
+            r.Step(64);
+            Assert.AreEqual(0, r.Fx.Started.Count);
+            var plays = r.Plays();
+            Assert.AreEqual(1, plays.Count);
+            Assert.AreSame(cue, plays[0].Cue);
+        }
     }
 }

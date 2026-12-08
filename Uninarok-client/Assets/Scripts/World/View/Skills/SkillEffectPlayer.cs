@@ -146,6 +146,14 @@ namespace Uninarok.World.View
             _free[_freeCount++] = slot;
         }
 
+        public bool UsesHits(string asset) => EffectSystem.UsesHits(asset);
+
+        public bool TryGetHitTime(int token, int hit, out float seconds)
+        {
+            seconds = 0f;
+            return TryResolve(token, out int slot) && EffectSystem.TryGetHitTime(_slots[slot].Handle, hit, out seconds);
+        }
+
         public void Stop(int token)
         {
             if (!TryResolve(token, out int slot)) return;
