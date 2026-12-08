@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using Uninarok.RoImport.Core.Effects;
 
@@ -42,6 +43,10 @@ namespace Uninarok.RoImport.Core.Skills
             }
             return reader.Result(revision);
         }
+
+        /// <summary><c>null</c> quando o arquivo não existe; a revisão vem de <see cref="RoEffectsTxtRevision"/>.</summary>
+        public static RoEffectsTxt Load(string path) =>
+            File.Exists(path) ? Parse(File.ReadAllText(path), RoEffectsTxtRevision.Read(path)) : null;
 
         sealed class Reader
         {
