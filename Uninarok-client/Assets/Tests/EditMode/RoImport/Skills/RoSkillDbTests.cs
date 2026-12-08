@@ -109,6 +109,75 @@ skill_db: (
             Assert.IsFalse(Skill(db, 7).Guild);
         }
 
+        [TestCase("Enemy")]
+        [TestCase("Place")]
+        [TestCase("Self")]
+        [TestCase("Friend")]
+        public void SkillType_Target_Makes_The_Skill_Active(string type)
+        {
+            var db = Read(@"{
+	Id: 7
+	SkillType: {
+		" + type + @": true
+	}
+}");
+            Assert.IsTrue(Skill(db, 7).Active);
+        }
+
+        [Test]
+        public void Skill_Without_SkillType_Or_Only_Passive_Is_Passive()
+        {
+            var db = Read(@"{
+	Id: 1
+}, {
+	Id: 2
+	SkillType: {
+		Passive: true
+	}
+}, {
+	Id: 3
+	SkillType: {
+		Enemy: false
+	}
+}");
+            Assert.IsFalse(Skill(db, 1).Active);
+            Assert.IsFalse(Skill(db, 2).Active);
+            Assert.IsFalse(Skill(db, 3).Active);
+        }
+
+        [Test]
+        public void Target_Words_Outside_SkillType_Do_Not_Make_The_Skill_Active()
+        {
+            // Depois do fim do bloco, e em outro bloco ou num script, as mesmas palavras não contam.
+            var db = Read(@"{
+	Id: 1
+	SkillType: {
+		Passive: true
+	}
+	SkillInfo: {
+		Guild: true
+	}
+	Unit: {
+		Self: true
+	}
+	Script: <""
+		SkillType: {
+		Enemy: true
+	"">
+}, {
+	Id: 2
+	SkillType: {
+		Friend: true
+	}
+}, {
+	Id: 3
+}");
+            Assert.IsFalse(Skill(db, 1).Active);
+            Assert.IsTrue(Skill(db, 1).Guild);
+            Assert.IsTrue(Skill(db, 2).Active);
+            Assert.IsFalse(Skill(db, 3).Active);
+        }
+
         [Test]
         public void Empty_Or_Skill_Less_Text_Is_False_With_Reason()
         {

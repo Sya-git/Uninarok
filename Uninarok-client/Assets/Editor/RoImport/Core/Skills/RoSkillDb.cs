@@ -7,16 +7,18 @@ using System.Text.RegularExpressions;
 
 namespace Uninarok.RoImport.Core.Skills
 {
-    /// <summary>One skill of the server's skill_db.conf: its id, its name and the three SkillInfo flags the importer needs (FR-2, FR-9).</summary>
+    /// <summary>One skill of the server's skill_db.conf: its id, its name, the three SkillInfo flags the importer needs (FR-2, FR-9)
+    /// and whether it is active (spec §5).</summary>
     public sealed class RoServerSkill
     {
-        public RoServerSkill(int id, string name, bool guild, bool freeCastNormal, bool freeCastReduced)
+        public RoServerSkill(int id, string name, bool guild, bool freeCastNormal, bool freeCastReduced, bool active = false)
         {
             Id = id;
             Name = name;
             Guild = guild;
             FreeCastNormal = freeCastNormal;
             FreeCastReduced = freeCastReduced;
+            Active = active;
         }
 
         public int Id { get; }
@@ -24,12 +26,15 @@ namespace Uninarok.RoImport.Core.Skills
         public bool Guild { get; }
         public bool FreeCastNormal { get; }
         public bool FreeCastReduced { get; }
+        /// <summary>Ativa (PLAN-0014 D25): o SkillType tem Enemy, Place, Self ou Friend verdadeiro.</summary>
+        public bool Active { get; }
     }
 
     /// <summary>
     /// The skills of the server's skill database (Hercules <c>db/re/skill_db.conf</c>, PLAN-0014 D9), a libconfig file read like
     /// <c>RoItemDb</c>: comments and scripts are removed, then one regex per line. Only <c>Id</c>, <c>Name</c> and the booleans
-    /// <c>Guild</c>, <c>FreeCastNormal</c>, <c>FreeCastReduced</c> inside the <c>SkillInfo: { ... }</c> block are read.
+    /// <c>Guild</c>, <c>FreeCastNormal</c>, <c>FreeCastReduced</c> inside the <c>SkillInfo: { ... }</c> block are read, plus the
+    /// targets <c>Enemy</c>, <c>Place</c>, <c>Self</c>, <c>Friend</c> inside the <c>SkillType: { ... }</c> block (D25).
     /// </summary>
     public sealed class RoSkillDb
     {
@@ -37,6 +42,8 @@ namespace Uninarok.RoImport.Core.Skills
         static readonly Regex NameLine = new Regex(@"^\s*Name:\s*""([^""]*)""", RegexOptions.Compiled);
         static readonly Regex InfoOpen = new Regex(@"^\s*SkillInfo:\s*\{", RegexOptions.Compiled);
         static readonly Regex FlagLine = new Regex(@"^\s*(Guild|FreeCastNormal|FreeCastReduced):\s*(true|false)\b", RegexOptions.Compiled);
+        static readonly Regex TypeOpen = new Regex(@"^\s*SkillType:\s*\{", RegexOptions.Compiled);
+        static readonly Regex ActiveTypeLine = new Regex(@"^\s*(Enemy|Place|Self|Friend):\s*true\b", RegexOptions.Compiled);
 
         RoSkillDb(List<RoServerSkill> skills)
         {
@@ -71,10 +78,11 @@ namespace Uninarok.RoImport.Core.Skills
             string name = null;
             bool guild = false, freeNormal = false, freeReduced = false;
             int infoDepth = 0;
+            bool active = false, inType = false;
 
             void Flush()
             {
-                if (id >= 0) skills.Add(new RoServerSkill(id, name ?? string.Empty, guild, freeNormal, freeReduced));
+                if (id >= 0) skills.Add(new RoServerSkill(id, name ?? string.Empty, guild, freeNormal, freeReduced, active));
             }
 
             foreach (string line in Lines(text))
@@ -87,6 +95,7 @@ namespace Uninarok.RoImport.Core.Skills
                     name = null;
                     guild = freeNormal = freeReduced = false;
                     infoDepth = 0;
+                    active = inType = false;
                     continue;
                 }
                 if (id < 0) continue;
@@ -105,6 +114,17 @@ namespace Uninarok.RoImport.Core.Skills
                     }
                     if (line.IndexOf('{') >= 0) infoDepth++;
                     if (line.IndexOf('}') >= 0) infoDepth--;
+                    continue;
+                }
+                if (inType)
+                {
+                    if (ActiveTypeLine.IsMatch(line)) active = true;
+                    if (line.IndexOf('}') >= 0) inType = false;
+                    continue;
+                }
+                if (TypeOpen.IsMatch(line))
+                {
+                    inType = line.IndexOf('}') < 0;
                     continue;
                 }
                 if (InfoOpen.IsMatch(line))
