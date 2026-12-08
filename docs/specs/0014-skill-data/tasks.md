@@ -260,7 +260,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 
 > **Ordem entre specs (revisão 2026-12-07).** 1) Revisão da SPEC-0012 pronta. 2) Fases 9 e 10 concluídas. 3) SPEC-0015 FR-16 (verificação em jogo, aceitação do dono). Esta fase não cria código: só lista o que falta.
 
-- [ ] **T11.1** [quick] Rodar `Print Skill Data Listing` e registrar a seção de famílias: as famílias "pendente de `<família>`" e "sem fonte" agrupadas, com a contagem de ids usados pela tabela de skills, em ordem decrescente de contagem (a ordem proposta); cada família é uma linha com nome, número de ids, referência do rustnarok (`src/fx/prims/*.rs`) e um id de exemplo. Nenhuma tarefa de família é criada aqui: a lista volta ao caller para uma revisão de `tasks.md` por família (plano §4.9). (FR-10)
+- [x] **T11.1** [quick] Rodar `Print Skill Data Listing` e registrar a seção de famílias: as famílias "pendente de `<família>`" e "sem fonte" agrupadas, com a contagem de ids usados pela tabela de skills, em ordem decrescente de contagem (a ordem proposta); cada família é uma linha com nome, número de ids, referência do rustnarok (`src/fx/prims/*.rs`) e um id de exemplo. Nenhuma tarefa de família é criada aqui: a lista volta ao caller para uma revisão de `tasks.md` por família (plano §4.9). (FR-10)
   *Done when:* a listagem imprime a seção de famílias sem erro; a lista ordenada está no relatório da execução (ou no corpo do commit, se a task tiver commit); "sem fonte" não entra na ordem.
 
 ---
