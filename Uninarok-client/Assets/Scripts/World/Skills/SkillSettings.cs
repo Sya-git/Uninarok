@@ -33,5 +33,9 @@ namespace Uninarok.World
         public SoundCategory EffectsCategory;
         [Tooltip("A cor da unidade de skill de chão sem efeito no catálogo.")]
         public Color UnitPlaceholderColour = new Color(1f, 0.5f, 0.1f, 0.5f);
+
+        [Header("Golpes alinhados (FR-16, 4.11)")]
+        [Tooltip("Prazo, em ms, para o efeito dar os momentos de chegada dos golpes retidos; passado, volta à temporização do servidor.")]
+        [Min(0)] public int HitAlignWaitMs = 1000;
     }
 }

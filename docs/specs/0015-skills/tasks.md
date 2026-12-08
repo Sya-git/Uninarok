@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Notas específicas da spec: onde o plano manda teste primeiro (T1.1, T2.1, T4.1, T6.1), a tarefa de teste vem antes e usa stubs que lançam `NotImplementedException` para o projeto compilar; a tarefa de implementação remove o `Ignore`.
@@ -120,7 +120,7 @@
 > Revisão 2026-12-07 (plan §4.11, §6.1, §7, D23 a D25, R16 a R18). **Ordem entre specs:** (1) revisão da SPEC-0012 (`EffectSystem.Play(path, in EffectContext, loop)`, `UsesHits`, `TryGetHitTime`, `PresenterEffectEntities`); (2) revisão da SPEC-0014 (`EffectPartKind` Part, Ring, Spr, Shake e Sound, e o importador); (3) esta fase. Nenhuma tarefa desta fase começa antes de (1) e (2) estarem concluídas. `SkillMoments` nunca chama o efeito para uma parte `Sound` (R16): só toca o cue.
 > Tarefas marcadas (`[x]`) não mudam; o código que esta revisão altera entra como **rework** com o id da tarefa original. A ordem das tarefas desta fase é a de dependência; cada uma deixa o projeto compilando.
 
-- [ ] **T8.1** [quick] Acrescentar `HitAlignWaitMs` = 1000 ms a `SkillSettings` (acréscimo a T2.2) e ao asset `Assets/Settings/World/SkillSettings.asset` (acréscimo a T5.3), como valor de engenharia e não por skill (plan §4.9). (FR-16)
+- [x] **T8.1** [quick] Acrescentar `HitAlignWaitMs` = 1000 ms a `SkillSettings` (acréscimo a T2.2) e ao asset `Assets/Settings/World/SkillSettings.asset` (acréscimo a T5.3), como valor de engenharia e não por skill (plan §4.9). (FR-16)
   *Done when:* o asset `SkillSettings.asset` tem `HitAlignWaitMs` com valor 1000 e o projeto compila.
 
 - [ ] **T8.2** [core] Testes primeiro do FR-16 (plan §6.1, §7): acrescentar os contratos de §4.11 para o assembly de teste compilar: `SkillPlace` com `Hits` e `Align` (padrões 1 e 0); `ISkillEffects` com `UsesHits` e `TryGetHitTime`, com `SkillEffectPlayer` delegando a `EffectSystem.UsesHits` e `EffectSystem.TryGetHitTime` (SPEC-0012 revisada) e `FakeSkillEffects` (`SkillMomentsKit.cs`) e `CountingEffects` (`SkillZeroAllocationTests.cs`) retornando false por padrão; `SkillPartFilter` e `SkillHitTimes`; `SkillMoments.StartEffect` com filtro, `UsesHits`, `HitTimes` e `Forget`; `CombatTimeline.HoldSkillBlow` e `ReleaseSkillBlow`, com stubs que lançam `NotImplementedException`. Escrever `SkillMoments_Filter_*`, `SkillMoments_HitTimes_*` e `SkillMoments_SoundPart_DoesNotCallEffect` (R16), marcados `[Ignore("pending T8.3")]`; `CombatTimeline_HoldSkillBlow_*`, `[Ignore("pending T8.4")]`; `SkillEffectPlayer_Context_*` (PlayMode), `[Ignore("pending T8.5")]`; `SkillTimeline_Context_*` das pontas por papel, `[Ignore("pending T8.6")]`; `SkillTimeline_Context_UsesHits_*` (início uma vez por resultado, números na chegada, prazo, falha no início, menos objetos que golpes, retidos cheios), `[Ignore("pending T8.7")]`. (FR-8, FR-10, FR-13, FR-16)

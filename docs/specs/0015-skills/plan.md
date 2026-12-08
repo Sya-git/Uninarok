@@ -1,6 +1,6 @@
 # PLAN-0015: Skills
 
-| Implements | [spec.md](spec.md) (SPEC-0015) | Status | Approved | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) (SPEC-0015) | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 > `FR-n` refere-se a `spec.md`. Normativos: [INDEX](../0001-networking-core/Packets/INDEX.md), [CATALOG](../0001-networking-core/Packets/CATALOG.md), [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md) (doc de pacote no mesmo commit da struct), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md), [combat-reference.md](../0011-combat/combat-reference.md) (cor de cura), [devtools-commands.md](../../devtools-commands.md). Reutilizados sem alteração salvo o §7: [PLAN-0010](../0010-world-session/plan.md) (modelo, sessão, personagem próprio, presenter, cursor, linha de comando dev), [PLAN-0011](../0011-combat/plan.md) (alcance, `OwnCombat`, `CombatTimeline`, `QuadMesh`), [PLAN-0012](../0012-effects/plan.md) (`EffectSystem`; para o FR-16, o contrato de contexto do §4.12 e a chamada do §4.16: `IEffectEntities`, `EffectEnd`, `EffectContext`, `EffectSystem.Play(path, in EffectContext, loop)`, `UsesHits`, `TryGetHitTime`), [PLAN-0013](../0013-audio/plan.md) (`ISoundCentre`, `FakeSoundCentre`, preload), [PLAN-0014](../0014-skill-data/plan.md) §4.2 (`SkillDatabase`).
