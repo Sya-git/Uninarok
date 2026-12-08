@@ -137,7 +137,7 @@ public sealed class MusicTable : ScriptableObject
 
 - Linha válida: `mapa.rsw#bgm\\N.mp3#`. Linhas `//` e vazias são ignoradas. Mapa repetido: vale o último. Linha ruim: aviso.
 - Buscas sem diferenciar maiúsculas.
-- Menu `Tools/Ragnarok/Audio/Convert Music`. Ele lê a tabela pelo `IRoSource` (texto; D6), ajusta a importação dos mp3, garante o grupo `audio-bgm` e grava `MusicTable.asset`, mantendo o `Volume` de cada faixa já existente (o único campo ajustado à mão). É idempotente.
+- Menu `Tools/Ragnarok/Audio/Convert Music`. Ele lê a tabela pelo `IRoSource` (texto; D6), ajusta a importação dos mp3, garante o grupo `audio-bgm` e grava `MusicTable.asset` (descrito em [editor-tools.md](../../editor-tools.md)), mantendo o `Volume` de cada faixa já existente (o único campo ajustado à mão). É idempotente.
 - Importação dos mp3: `Streaming`, Vorbis 0,7, `preloadAudioData` desligado, `loadInBackground` ligado, estéreo mantido.
 - Mapa que aponta para um mp3 ausente fica fora da tabela e é listado num aviso.
 
@@ -281,7 +281,7 @@ Satisfaz FR-1 a FR-9. Rodam sem dispositivo de áudio, com `ManualSoundClock` e 
 | PlayMode `MusicAmbientAllocationTests`: zero alocação por frame | critério §5 | não |
 | PlayMode `MusicLoaderPlayTests`: carrega e libera uma faixa pelo Addressables | FR-1 | sim |
 
-- **Test-first:** `RoMp3NameTable`, `MusicPlayer`, `AmbientPlayer`.
+- **Testes junto:** cada componente e seus testes saem na mesma tarefa (dono, 2026-12-08).
 - **Manual (dono):** o roteiro do §5 da spec, de ouvido. Conferir também o release sem `/music`.
 - Rodar só os testes da tarefa.
 
