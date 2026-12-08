@@ -522,6 +522,113 @@ namespace Uninarok.RoImport.Tests
             }, r.Report.Problems("effects.txt import").ToArray());
         }
 
+        // ---- seção de importação da listagem (FR-8, FR-11) ----
+
+        static string[] ImportProblems(RoSkillDataResult r) => r.Report.Problems("effects.txt import").ToArray();
+
+        [Test]
+        public void ImportSection_ShowsThePathAndRevision_AndTheLinesReadAndUsed() // FR-8, FR-11
+        {
+            var r = Build(Source(
+                    "# fonte",
+                    "str\t16\tbash\t-\t0",
+                    "length\t16\t10",
+                    "part\t15\t3D\tduration=200",
+                    "part\t17\t3D\tduration=200"),
+                null, null,
+                "15,,0,Procedural,texture/effect/_authored/soul_strike/soul_strike.proc,,,,,,,,,,,Lead,1,");
+            r.Report.ImportSource = "Tools/refs/effects.txt";
+
+            string text = r.Report.ToText();
+
+            StringAssert.Contains("effects.txt import (0)\n  source: Tools/refs/effects.txt, revision abc123\n" +
+                "  lines length: read 1, used 1\n  lines part: read 2, used 1\n  lines str: read 1, used 1\n" +
+                "  unused line assets (authored id): 1, effects 15\n", text);
+        }
+
+        [Test]
+        public void ImportSection_WithoutTheSource_SaysAusente() // FR-11, D16
+        {
+            StringAssert.Contains("effects.txt import (0)\n  source: ausente\n", Build(null).Report.ToText());
+        }
+
+        [Test]
+        public void ImportSection_CountsRelationLinesThatGaveSomething() // FR-8, FR-11
+        {
+            var r = Relations(Source("hit\t5\t1\t2", "cast\t5\t12", "struck\t6\ttarget\t4", "caster\t6\t16"));
+
+            string text = r.Report.ToText();
+
+            StringAssert.Contains("lines cast: read 1, used 0\n", text);
+            StringAssert.Contains("lines caster: read 1, used 0\n", text);
+            StringAssert.Contains("lines hit: read 1, used 1\n", text);
+            StringAssert.Contains("lines struck: read 1, used 1\n", text);
+        }
+
+        [Test]
+        public void ImportSection_ListsUnsupportedTypesParametersAndRepeatedKeys() // FR-8, FR-11
+        {
+            var r = Build(Source(
+                "misc\ta",
+                "misc\tb",
+                "str\t5\tx%d\tfolder\t0\t1\t3\tonce",
+                "str\t6\ty\t-\t0\thold",
+                "wav\t5\teffect\\a%d\t0\t2\t4\tlistener",
+                "part\t7\t2D\tnotAParameter=1;arc=x",
+                "part\t8\t2D\tnotAParameter=2",
+                "length\t5\t1",
+                "length\t5\t2"));
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "unsupported line type misc: 2 (first line 1)",
+                "unhandled value of parameter arc: 1 lines",
+                "unknown parameter notAParameter: 2 lines",
+                "effect 5: str draw 1-3, variant 1 used",
+                "effect 5: str texture folder 'folder' is not supported",
+                "effect 5: str once is not supported",
+                "effect 6: str hold is not supported",
+                "effect 5: wav draw 2-4, variant 2 used",
+                "effect 5: wav listener is not supported",
+                "repeated key, linha 9: length 5 repetida, vale a última",
+            }, ImportProblems(r));
+        }
+
+        [Test]
+        public void ImportSection_CountsEntriesAndRefsByOrigin() // FR-8, FR-11
+        {
+            var decoded = new RoSkillEffectInfo { SkillId = Skill, IdName = "SM_BASH", Ground = new[] { "EF_Y" } };
+            var r = Relations(Source("str\t4\ta\t-\t0", "used\t5\ttarget\t4"), decoded);
+            var authored = Relations(Source("used\t5\ttarget\t4"), Effects("SM_BASH,Hit,,49,Lead,1,"),
+                ("effects", "49,,0,Str,texture/effect/c.str,,,,,,,,,,,Server,1,"));
+
+            StringAssert.Contains("effect entries by origin: Data 0, Imported 1, Lead 0, Server 0, Unknown 0\n", r.Report.ToText());
+            StringAssert.Contains("skill effect refs by origin: Data 1, Imported 1, Lead 0, Server 0, Unknown 0\n", r.Report.ToText());
+            StringAssert.Contains("effect entries by origin: Data 0, Imported 0, Lead 0, Server 1, Unknown 0\n", authored.Report.ToText());
+            StringAssert.Contains("skill effect refs by origin: Data 0, Imported 1, Lead 1, Server 0, Unknown 0\n", authored.Report.ToText());
+        }
+
+        [Test]
+        public void ImportSection_ChecksTheUnitTypesOfTheSourceAndOfGlobals() // FR-8, FR-11
+        {
+            Assert.IsTrue(RoHerculesUnitTypes.TryRead(
+                "// client view ids for land skills\nenum { UNT_A = 126, UNT_B = 193, UNT_C = 193 };", out var units, out var reason), reason);
+            var client = RoSkillClientTables.ForTests();
+            var csv = RoSkillAuthored.Load(new FolderCsv(Global("unit,500,none,Lead,1,")));
+            var r = RoSkillDataBuilder.Build(client, null, null, csv, null, null,
+                imported: Source("unit\t126\t-1", "unit\t193\t-1"), units: units);
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "unit type 193 collision: UNT_B, UNT_C",
+                "unit type 500 has no UNT_ in Hercules",
+            }, ImportProblems(r));
+            StringAssert.Contains("  unit type 126: UNT_A\n", r.Report.ToText());
+
+            var unchecked_ = RoSkillDataBuilder.Build(client, null, null, csv, null, null);
+            CollectionAssert.AreEqual(new[] { "unit types not checked: no Hercules skill.h" }, ImportProblems(unchecked_));
+        }
+
         // ---- famílias (FR-8, FR-10) ----
 
         static (string, string) Family(string row) => ("families", row);

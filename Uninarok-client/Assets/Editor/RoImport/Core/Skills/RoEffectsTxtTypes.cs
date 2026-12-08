@@ -31,6 +31,8 @@ namespace Uninarok.RoImport.Core.Skills
     {
         public int EffectId, Line, DelayMs;
         public string File;
+        /// <summary>A coluna <c>listener</c>, não suportada: só a listagem a usa.</summary>
+        internal bool Listener;
         /// <summary><see cref="RandomTo"/> 0 = sem sorteio.</summary>
         public int RandomFrom, RandomTo;
     }

@@ -27,6 +27,8 @@ namespace Uninarok.RoImport.Core.Skills
         public IReadOnlyList<RoEffectsTxtUnit> Units;
         /// <summary>Por tipo de linha.</summary>
         public IReadOnlyDictionary<string, int> LineCounts, UnsupportedCounts;
+        /// <summary>A primeira linha de cada tipo não suportado, para a listagem (FR-8).</summary>
+        internal IReadOnlyDictionary<string, int> UnsupportedFirstLines;
         /// <summary>"linha N: motivo".</summary>
         public IReadOnlyList<string> Problems;
         /// <summary>Chaves repetidas na fonte, com a regra aplicada.</summary>
@@ -58,6 +60,7 @@ namespace Uninarok.RoImport.Core.Skills
             readonly List<RoEffectsTxtUnit> _units = new List<RoEffectsTxtUnit>();
             readonly Dictionary<string, int> _lineCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             readonly Dictionary<string, int> _unsupported = new Dictionary<string, int>(StringComparer.Ordinal);
+            readonly Dictionary<string, int> _unsupportedFirst = new Dictionary<string, int>(StringComparer.Ordinal);
             readonly List<string> _problems = new List<string>();
             readonly List<string> _repeated = new List<string>();
 
@@ -103,6 +106,7 @@ namespace Uninarok.RoImport.Core.Skills
                     case "unit": read = ReadUnit(fields, number); break;
                     default:
                         Count(_unsupported, type);
+                        if (!_unsupportedFirst.ContainsKey(type)) _unsupportedFirst.Add(type, number);
                         return;
                 }
 
@@ -127,6 +131,7 @@ namespace Uninarok.RoImport.Core.Skills
                     Units = _units,
                     LineCounts = _lineCounts,
                     UnsupportedCounts = _unsupported,
+                    UnsupportedFirstLines = _unsupportedFirst,
                     Problems = _problems,
                     Repeated = _repeated,
                 };
@@ -191,6 +196,7 @@ namespace Uninarok.RoImport.Core.Skills
                     Line = number,
                     File = fields[2],
                     DelayMs = delay,
+                    Listener = listener,
                     RandomFrom = from,
                     RandomTo = to,
                 });
