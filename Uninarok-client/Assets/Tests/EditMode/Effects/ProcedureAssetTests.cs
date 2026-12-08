@@ -31,6 +31,21 @@ namespace Uninarok.Effects.Tests
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
+        const string Auras = "texture/effect/_authored/rising_bands/";
+
+        // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
+        static readonly (int Id, string Texture, int Length, RisingBandMotion Motion, int Dst)[] AuraEntries =
+        {
+            (12, "ring_yellow", 56, RisingBandMotion.Blooming, 2),
+            (54, "ring_blue", 70, RisingBandMotion.Turning, 6),
+            (55, "ring_yellow", 70, RisingBandMotion.Turning, 2),
+            (56, "magic_green", 70, RisingBandMotion.Turning, 6),
+            (57, "ring_yellow", 70, RisingBandMotion.Turning, 6),
+            (58, "ring_white", 56, RisingBandMotion.Blooming, 2),
+            (59, "magic_violet", 70, RisingBandMotion.Turning, 6),
+        };
+
+        static string AuraKey(int id) => Auras + id + ".proc";
 
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
@@ -40,6 +55,13 @@ namespace Uninarok.Effects.Tests
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
             (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
             (Burst16, "burst", typeof(BurstParams)),
+            (Auras + "12.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "54.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "55.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "56.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "57.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "58.proc", "rising_bands", typeof(RisingBandsParams)),
+            (Auras + "59.proc", "rising_bands", typeof(RisingBandsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -242,6 +264,51 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, "RayAlpha", "max " + Text(p.RayAlpha.Max) + ", fade " + Text(p.RayAlpha.FadeTick));
         }
 
+        [Test]
+        public void Auras_HaveTheirLookAndTextures_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                string key = AuraKey(aura.Id);
+                var a = Load(key);
+                var p = (RisingBandsParams)a.Authored.Params;
+                AssertTextures(key, "texture/effect/" + aura.Texture + ".tga");
+                Assert.AreEqual(aura.Length, p.LengthTicks, key);
+                Assert.AreEqual(aura.Dst, a.Authored.DstBlend, key);
+                Assert.IsTrue(p.Bands.All(b => b.Motion == aura.Motion), key + " movimento");
+            }
+        }
+
+        [Test]
+        public void Doubtful_AurasListTheirReferenceValues_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                var a = Load(AuraKey(aura.Id));
+                var p = (RisingBandsParams)a.Authored.Params;
+                AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+                for (int i = 0; i < p.Bands.Length; i++)
+                {
+                    var band = p.Bands[i];
+                    string name = "Bands[" + i + "].";
+                    AssertLine(a, name + "Motion", band.Motion.ToString());
+                    AssertLine(a, name + "Color", "(" + Hex(band.Color) + ")");
+                    AssertLine(a, name + "Segments", Text(band.Segments));
+                    AssertLine(a, name + "SegmentStepDegrees", Text(band.SegmentStepDegrees));
+                    for (int j = 0; j < band.Passes.Length; j++)
+                    {
+                        var pass = band.Passes[j];
+                        AssertLine(a, name + "Passes[" + j + "]", band.Motion == RisingBandMotion.Blooming
+                            ? "Height " + Text(pass.Height) + ", StartDegrees " + Text(pass.StartDegrees) + ", Alpha " + Text(pass.Alpha)
+                              + ", WaveSpeed " + Text(pass.WaveSpeed) + ", WavePhaseDegrees " + Text(pass.WavePhaseDegrees)
+                            : "Radius " + Text(pass.Radius) + ", Height " + Text(pass.Height) + ", LeanDegrees " + Text(pass.LeanDegrees)
+                              + ", StartDegrees " + Text(pass.StartDegrees) + ", TurnPerTick " + Text(pass.TurnPerTick)
+                              + ", Alpha " + Text(pass.Alpha));
+                    }
+                }
+            }
+        }
+
         static string Text(object value)
         {
             switch (value)
@@ -416,6 +483,22 @@ namespace Uninarok.Effects.Tests
                 var drawn = Draw(tick);
                 Assert.AreEqual(10, drawn.Count(t => t == asset.Textures[p.DiscTexture]), "disco no tick " + tick);
                 Assert.AreEqual(p.RayCount, drawn.Count(t => t == asset.Textures[p.RayTexture]), "raios no tick " + tick);
+            }
+        }
+
+        [Test]
+        public void Auras_DrawTheirBandsThroughTheLoop_FR10()
+        {
+            foreach (var aura in AuraEntries)
+            {
+                TearDown();
+                Bind(AuraKey(aura.Id), 1);
+                foreach (int tick in new[] { 5, 30, aura.Length - 1 })
+                {
+                    var drawn = Draw(tick);
+                    Assert.IsNotEmpty(drawn, aura.Id + " no tick " + tick);
+                    Assert.IsTrue(drawn.All(t => t == asset.Textures[0]), aura.Id + " textura no tick " + tick);
+                }
             }
         }
 

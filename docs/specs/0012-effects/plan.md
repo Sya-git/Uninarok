@@ -763,17 +763,25 @@ namespace Uninarok.Effects
 
 [Serializable] public struct RisingBand
 { public int Texture; public Color Color; public int FadeAge, Segments; public float SegmentStepDegrees;
-  public bool SharedHeightDraw; public RisingBandPass[] Passes; }        // SharedHeightDraw: um sorteio de altura para todas as passadas (320)
+  public bool SharedHeightDraw; public RisingBandPass[] Passes;          // SharedHeightDraw: um sorteio de altura para todas as passadas (320)
+  public RisingBandMotion Motion; }
+
+public enum RisingBandMotion : byte { Wall, Turning, Blooming }           // auras de cast (SPEC-0014 D20)
 
 [Serializable] public struct RisingBandPass
 { public float Radius, RadiusRandom, Height, HeightRandom; public bool HeightPerSegment;   // unidades RO
-  public float LeanDegrees, StartDegrees; public bool RandomStart; public int WaveSpeed; }
+  public float LeanDegrees, StartDegrees; public bool RandomStart; public int WaveSpeed;
+  public int Alpha; public float TurnPerTick, WavePhaseDegrees; }        // só Turning e Blooming
 
 [Serializable] public struct RisingSparkles
 { public int EveryTicks, LastTick, Count, Texture, FlashTexture;         // FlashTexture -1: sem clarão (312)
   public Color Color; public float Spread, Size, SizeRandom, Rise, RiseRandom; }           // unidades RO
 ```
 
+- **Auras de cast na família `rising_bands`** (SPEC-0014 FR-10, D20 dela; só acréscimo de campos; fonte rustnarok `src/fx/effects.rs`, `turning` e `bloom`): entradas `texture/effect/_authored/rising_bands/<id>.proc` de 12, 54 a 59. `Wall` (zero, o da cura) não muda.
+  - `Turning` (54 a 57 e 59): topo em lombada, `h × sen(180° × j / (Segments − 1))`, subindo com `sen(idade°)` até a idade 90; alpha constante `Alpha`; o início gira `TurnPerTick` por tick. Os arcos abertos de 315° são `SegmentStepDegrees` −15,75 em 21 pontos; a coluna é uma segunda faixa (−18).
+  - `Blooming` (12 e 58): oito cones, topo `h × (1 + 0,3 × lombada × sen(WaveSpeed × idade + WavePhaseDegrees))`; raio, inclinação e alpha em forma fechada, com os ritmos da referência como constantes no código (como D52): o primeiro cone parte de 4,10, 80° e `Alpha`, abrindo 0,07 e deitando 1° por tick e perdendo 3 de alpha; cada renascido parte de 3,37 e 74°, ganha 10 de alpha por tick até 4,00 e perde 3 daí, a cada 39 ticks. `Radius` e `LeanDegrees` não são lidos.
+  - **Idade e laço**: em `Turning` e `Blooming` a idade é `Cycle × LengthTicks + Tick`, então o laço não tem emenda. `LengthTicks` é a menor duração de aura da referência (56 nos cones, 70 nos arcos): é o que dura quem toca uma vez (o efeito por golpe), e quem toca em laço (o cast) para a aura quando quer. Não há o esmaecimento final da referência, que depende do tempo do cast, que a moldura não dá.
 - **Tipos dos campos** (D53): `ProjectileParams`: `int[] LaunchTicks`, `Color[] Looks`. `FallPerHitParams`: `Vector3 StartBoxMin, StartBoxMax`, `float AimSpread`, `EffectRange SparkLife, SparkSpeed, SparkScale`.
 - **Projétil** (D53): `NearCells` ≤ 0 desliga o sumiço perto da mira (o 24 usa 0,6); "chega a `AnchorBirth`" admite o desvio do rumo arredondado ao grau anterior (até 2°).
 - **Duração em segundos** (D53): `Layout` obtém o `ProcedureTickSeconds` por um acesso `internal` do `EffectLayoutBuilder`, alimentado pelo `EffectMaterials` do runtime; nada estático.

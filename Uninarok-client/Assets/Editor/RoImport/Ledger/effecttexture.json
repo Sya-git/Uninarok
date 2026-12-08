@@ -64153,6 +64153,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/magic_violet.tga",
+            "SourceHash": "0272a06f789ce543ec9a190b99d18f33e41fd982d62983072ea825a625f10eb4",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/magic_violet.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/magician_strorn_a.bmp",
             "SourceHash": "cd4ba7cbebcafedae908e6469f2a59fa2762ea875b568479bf8044827f9b0578",
             "Rules": 1,

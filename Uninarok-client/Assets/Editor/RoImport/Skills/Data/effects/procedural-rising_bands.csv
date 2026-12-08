@@ -1,0 +1,8 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+12,,0,Procedural,texture/effect/_authored/rising_bands/12.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+54,,0,Procedural,texture/effect/_authored/rising_bands/54.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+55,,0,Procedural,texture/effect/_authored/rising_bands/55.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+56,,0,Procedural,texture/effect/_authored/rising_bands/56.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+57,,0,Procedural,texture/effect/_authored/rising_bands/57.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+58,,0,Procedural,texture/effect/_authored/rising_bands/58.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+59,,0,Procedural,texture/effect/_authored/rising_bands/59.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,

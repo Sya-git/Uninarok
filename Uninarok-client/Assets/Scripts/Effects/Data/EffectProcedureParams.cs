@@ -71,7 +71,8 @@ namespace Uninarok.Effects
     // Alpha 0..255: sobe Step por tick até Max; a partir de FadeTick desce até zero no fim da vida.
     [Serializable] public struct BurstAlpha { public float Step, Max; public int FadeTick; }
 
-    // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem.
+    // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
+    // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
     { public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles; }
 
@@ -80,12 +81,22 @@ namespace Uninarok.Effects
         public int Texture; public Color Color; public int FadeAge, Segments; public float SegmentStepDegrees;
         public bool SharedHeightDraw;             // um sorteio de altura para todas as passadas
         public RisingBandPass[] Passes;
+        public RisingBandMotion Motion;
     }
+
+    // Wall: muro que sobe, ondula e esmaece (cura). Turning: arco com o topo em lombada, que gira com alpha constante.
+    // Blooming: cone com o topo em lombada ondulante, que abre, deita, some e renasce. Turning e Blooming contam o tempo
+    // através das voltas do laço (Cycle × LengthTicks + Tick), sem emenda: quem toca em laço decide quando acabam.
+    public enum RisingBandMotion : byte { Wall, Turning, Blooming }
 
     [Serializable] public struct RisingBandPass
     {
         public float Radius, RadiusRandom, Height, HeightRandom; public bool HeightPerSegment;   // unidades RO
         public float LeanDegrees, StartDegrees; public bool RandomStart; public int WaveSpeed;
+        // Só em Turning e Blooming:
+        public int Alpha;                         // 0..255; Turning: constante; Blooming: o do primeiro cone
+        public float TurnPerTick;                 // Turning: graus por tick
+        public float WavePhaseDegrees;            // Blooming: fase da onda do topo (WaveSpeed graus por tick)
     }
 
     [Serializable] public struct RisingSparkles
