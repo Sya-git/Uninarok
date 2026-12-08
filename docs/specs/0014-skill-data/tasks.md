@@ -204,8 +204,14 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T9.11** [core] Seção de importação da listagem (`RoSkillDataReport`): caminho e revisão da fonte (ou "ausente"); contagens por tipo de linha (lidas e usadas); tipos não suportados com contagem e primeira linha; parâmetros fora da referência e `EffectRowData.Unhandled` por nome; parâmetros não suportados de `str`, `wav` e `unit` por id; chaves repetidas; divergências autorado × importado; ids de skill da fonte fora do catálogo; tipos de unidade sem `UNT_` e colisões; assets de linha sem uso (id com linha autorada, D22); contagens de entradas e refs por origem (`Data`, `Imported`, `Lead`, `Server`). Casos de texto em `RoSkillDataBuilderImportTests`. (FR-8, FR-11)
   *Done when:* os casos da seção passam (fonte presente com revisão; fonte ausente → "ausente"; tipo não suportado com contagem; contagens por origem).
 
+- [ ] **T9.18** [core] Correção no índice de efeitos da SPEC-0012, autorizada pelo owner, pré-requisito da T9.12: `RoEffectCatalogIndexConverter` trata as chaves sob `texture/effect/_imported/` como sem arquivo de origem, como as autoradas (`SourceMissing` falso; os órfãos são removidos pelo ledger `effectrow`). No mesmo commit: um caso em `EffectCatalogIndexTests`, o comentário XML da classe, o PLAN-0012 §4.4 (texto sobre `SourceMissing`) e a remoção da linha correspondente do BACKLOG. (FR-11)
+  *Done when:* o caso novo de `EffectCatalogIndexTests` passa (chave `_imported/` sem arquivo no client não é `SourceMissing`; uma chave gerada comum sem arquivo continua sendo); rodar só esse caso, a classe inteira estoura o tempo do `tests-run`.
+
 - [ ] **T9.12** [core] Importador: passo 2b de `RoSkillDataImporter` dentro de `RoImport.Session` (`LockReloadAssemblies`; ledger salvo no fim): `RoEffectsTxt.Load`, `RoHerculesUnitTypes`, `RoEffectRowWriter.Write`, reconstrução de `RoImportApi.EffectIndex` antes do passo 3 para `effectKeyExists` ver as chaves novas. Sem a cópia local: um `LogWarning` `SourceMissing`, nenhum asset de linha tocado, `HasImported` falso e `EffectTable.asset`/`SkillEffects.asset` não reescritos (D16); os outros quatro assets seguem normais. `Print Skill Data Listing` lê a fonte e não escreve nada. Estende `SkillDataImportTests`. (FR-11, FR-8)
   *Done when:* os `SkillDataImportTests` novos passam (sem a cópia local: aviso, nenhum asset de linha tocado, `EffectTable.asset` e `SkillEffects.asset` iguais byte a byte; duas execuções com a fonte não mudam nenhum asset) e o menu de listagem não cria arquivo em `Assets/Data/Skills/` nem em `Art/Imported/`.
+
+- [ ] **T9.19** [quick] Rodar `Tools/Ragnarok/Skills/Import Skill Data` (`RoImport.SkillData`) com a cópia local presente e commitar o resultado (decisão do owner): `Art/Imported/effect/**` novo ou alterado, o ledger `effectrow` (e os ledgers que a importação mudar), `Assets/Data/Skills/**` e o grupo Addressables `skills-data` com a sua entrada em `AddressableAssetSettings.asset`. `AssetGroups/audio.asset` fica fora. (FR-11)
+  *Done when:* a importação termina sem erro; uma segunda execução não muda nenhum arquivo; o commit não contém `audio.asset`; as contagens da listagem (assets escritos, texturas ausentes, divergências) estão no relatório.
 
 ## Fase 10: Conjunto de verificação de efeitos (FR-10)
 
@@ -300,7 +306,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
 | FR-10 | T9.8, T9.9, T10.1 a T10.10, T11.1, T12.5, T12.6, T12.8 |
-| FR-11 | T9.1 a T9.17, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
+| FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8 |
 
