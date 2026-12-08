@@ -144,7 +144,7 @@
 - [x] **T8.9** [core] Rework de T8.7 (plan §4.11 passo 2, D27): num resultado retido, `OnDamage` também inicia o papel `ToTarget` com `SkillPartFilter.NoHits`, no momento do pacote, com o mesmo `Travel` (`launches` = agora, `arrives` = primeiro acerto) e sem `Align`. Teste primeiro: `SkillTimeline_Context_UsesHits_PlainToTargetPartStartsAtPacket`, com uma parte comum e uma parte `Sound` em `ToTarget` junto de uma parte `UsesHits`. Feita antes da T8.8. (FR-10, FR-16)
   *Done when:* o teste novo passa (cada parte de `ToTarget` começa uma única vez; o cue do `Sound` toca no pacote) e os testes existentes de `SkillTimeline_*` passam sem alteração.
 
-- [ ] **T8.8** [core] Estender `Skills_ZeroAllocation_*` (extensão de T7.1) com resultados retidos: 50 lançadores com partes `UsesHits` (`CountingEffects` com `UsesHits` verdadeiro), além da carga de 300 unidades, 50 lançando e 100 números; 600 frames após aquecimento com `GC.GetAllocatedBytesForCurrentThread`; corrigir no código de skills e de `CombatTimeline` desta revisão o que o teste achar. (FR-15, FR-16)
+- [x] **T8.8** [core] Estender `Skills_ZeroAllocation_*` (extensão de T7.1) com resultados retidos: 50 lançadores com partes `UsesHits` (`CountingEffects` com `UsesHits` verdadeiro), além da carga de 300 unidades, 50 lançando e 100 números; 600 frames após aquecimento com `GC.GetAllocatedBytesForCurrentThread`; corrigir no código de skills e de `CombatTimeline` desta revisão o que o teste achar. (FR-15, FR-16)
   *Done when:* `Skills_ZeroAllocation_300Units50Casting100Numbers` e a variante com resultados retidos passam com 0 bytes alocados por frame na atualização de skills.
 
 ---

@@ -12,18 +12,46 @@ namespace Uninarok.World.Tests
     // SPEC-0015 FR-15 (PLAN-0015 5, 6.1): com 300 unidades à vista, 50 lançando e 100 números na tela, a atualização de skills não
     // aloca nada por quadro. Efeitos e som são contadores sem lista: os falsos de SkillMomentsKit guardam cada chamada numa List.
     // As partes que precisam de MonoBehaviour (barras, rótulos, carriers, marcadores) estão no teste de PlayMode de mesmo nome.
+    // A variante HeldResults (FR-16) é a mesma carga com os 50 monstros que golpeiam como 50 lançadores a mais, de resultado retido.
     public class SkillZeroAllocationTests
     {
         const int Units = 300, Casters = 50, Numbers = 100, WarmUpFrames = 300, MeasuredFrames = 600, FrameMs = 16;
         const uint FirstCaster = 3000, FirstMonster = 4000;
+        // FR-16: o único asset que usa golpes e quadros sem pacotes novos para os retidos saírem (mais que o maior prazo).
+        const string HitAsset = "lances.hit";
+        const int DrainFrames = 300;
+
+        // O comportamento de cada início do asset por golpe vai nos bits baixos do token, sem coleções. São 5 (e não 4) para não
+        // andarem juntos com o multi-hit, um pacote em cada 4.
+        enum HitMode { Ready, FewerObjects, Silent, ReadyToo, Failed }
 
         sealed class CountingEffects : ISkillEffects
         {
-            public int Starts, Stops, Next = 1;
-            public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop) { Starts++; return Next++; }
+            const int Modes = 5;
+            public int Starts, Stops, Next = 1, AlignedHitStarts;
+            public readonly int[] ByMode = new int[Modes];
+            int _hitStarts;
+
+            public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop)
+            {
+                Starts++;
+                int token = Next++ * Modes;
+                if (asset != HitAsset) return token;
+                if (place.Align != 0) AlignedHitStarts++;
+                var mode = (HitMode)(_hitStarts++ % Modes);
+                ByMode[(int)mode]++;
+                return mode == HitMode.Failed ? -1 : token + (int)mode;
+            }
+
             public void Stop(int token) => Stops++;
-            public bool UsesHits(string asset) => false;
-            public bool TryGetHitTime(int token, int hit, out float seconds) { seconds = 0f; return false; }
+            public bool UsesHits(string asset) => asset == HitAsset;
+
+            public bool TryGetHitTime(int token, int hit, out float seconds)
+            {
+                seconds = 0.4f + hit * 0.15f;
+                var mode = (HitMode)(token % Modes);
+                return mode != HitMode.Silent && (mode != HitMode.FewerObjects || hit == 0);
+            }
         }
 
         sealed class CountingSound : ISoundCentre
@@ -44,17 +72,35 @@ namespace Uninarok.World.Tests
             public void Release(PreloadHandle handle) { }
         }
 
-        int _events;
-        void CountEvent(in SkillEvent e) => _events++;
+        int _events, _hitEvents;
+        void CountEvent(in SkillEvent e)
+        {
+            _events++;
+            if (e.Kind == SkillEventKind.Hit) _hitEvents++;
+        }
 
         static SkillMotion Motion(SkillAction cast, SkillAction use, bool frozen = true) =>
             new SkillMotion { Cast = cast, CastFrozen = frozen, Use = use };
 
         [Test]
-        public void Skills_ZeroAllocation_300Units50Casting100Numbers()
+        public void Skills_ZeroAllocation_300Units50Casting100Numbers() => RunLoad(held: false);
+
+        [Test]
+        public void Skills_ZeroAllocation_300Units50Casting100Numbers_HeldResults() => RunLoad(held: true);
+
+        void RunLoad(bool held)
         {
+            _events = _hitEvents = 0;
             var cue = ScriptableObject.CreateInstance<SoundCue>();
             var fire = FireBolt;
+            var roles = new List<RoleRef>
+            {
+                new RoleRef(SkillEffectRole.Casting, 1), new RoleRef(SkillEffectRole.Release, 2), new RoleRef(SkillEffectRole.ToTarget, 3),
+                new RoleRef(SkillEffectRole.BeforeHit, 4), new RoleRef(SkillEffectRole.Target, 5), new RoleRef(SkillEffectRole.Hit, 6),
+                new RoleRef(SkillEffectRole.Caster, 7),
+            };
+            // travel.str continua no mesmo papel: mede também as partes comuns de ToTarget de um resultado retido (D27).
+            if (held) roles.Add(new RoleRef(SkillEffectRole.ToTarget, 11));
             var db = new EffectDbBuilder()
                 .Effect(1, Part("cast.str", cue: cue, loop: true, attached: true))
                 .Effect(2, Part("release.str", cue: cue))
@@ -66,10 +112,8 @@ namespace Uninarok.World.Tests
                 .Effect(8, Part("aura.str", loop: true))
                 .Effect(9, Part("lockon.str", loop: true))
                 .Effect(10, Part("blow.str", delay: 30))
-                .Skill(fire.Id,
-                    new RoleRef(SkillEffectRole.Casting, 1), new RoleRef(SkillEffectRole.Release, 2), new RoleRef(SkillEffectRole.ToTarget, 3),
-                    new RoleRef(SkillEffectRole.BeforeHit, 4), new RoleRef(SkillEffectRole.Target, 5), new RoleRef(SkillEffectRole.Hit, 6),
-                    new RoleRef(SkillEffectRole.Caster, 7))
+                .Effect(11, Part(HitAsset, cue: cue, kind: EffectPartKind.Procedural))
+                .Skill(fire.Id, roles.ToArray())
                 .Aura(0, 8).LockOn(9).PerBlow(10)
                 .DefaultMotion(CasterKind.Player, Motion(SkillAction.Skill, SkillAction.Skill))
                 .DefaultMotion(CasterKind.Doram, Motion(SkillAction.Skill, SkillAction.Attack2))
@@ -112,7 +156,7 @@ namespace Uninarok.World.Tests
                 blows[i] = SkillTimelineRig.Damage(fire, attacker, target, 7000u + (uint)i, count: multi ? 3 : 1, damage: 90 + i, attackMt: 400, action: multi ? 8 : 6);
             }
 
-            int blowNext = 0, peakNumbers = 0, minNumbers = int.MaxValue, castsActive = 0;
+            int hitsSent = 0, blowNext = 0, peakNumbers = 0, minNumbers = int.MaxValue, castsActive = 0;
             long total = 0, worst = 0;
             bool started = false;
 
@@ -128,7 +172,12 @@ namespace Uninarok.World.Tests
                 for (int i = 0; i < casts.Length; i++)
                     if (!session.Casts.Of(casts[i].Slot).Active) t.Timeline.OnCast(in casts[i].Packet, now);
                 // Two packets in three frames: a number shows 400 ms after its packet and lasts 1500 ms, so about 110 stay up.
-                if (f % 3 != 0) t.Timeline.OnDamage(in blows[blowNext++ % Blows], now);
+                if (f % 3 != 0)
+                {
+                    ref readonly var blow = ref blows[blowNext++ % Blows];
+                    hitsSent += blow.Count;
+                    t.Timeline.OnDamage(in blow, now);
+                }
                 t.Timeline.Advance(now);
                 session.Timeline.Advance(now);
                 _ = session.Casts.OwnCasting(now);
@@ -153,6 +202,23 @@ namespace Uninarok.World.Tests
             Assert.Greater(sound.Plays, 0, "sounds were played");
             Assert.AreEqual(0, worst, "the worst frame of the skills update allocates nothing");
             Assert.AreEqual(0, total, "600 frames of the skills update allocate nothing (FR-15)");
+
+            // Sem pacotes novos, tudo o que ficou pendente ou retido sai.
+            for (int f = 0; f < DrainFrames; f++)
+            {
+                t.World.Rig.Local.AdvanceMs(FrameMs);
+                uint now = t.Now;
+                model.Advance(now);
+                t.Timeline.Advance(now);
+                session.Timeline.Advance(now);
+            }
+            Assert.AreEqual(hitsSent, _hitEvents, "every hit sent was announced");
+            if (held)
+            {
+                Debug.Log($"[Skills] held results: {fx.AlignedHitStarts} aligned starts for {blowNext} packets, {hitsSent} hits; by mode {string.Join("/", fx.ByMode)}");
+                Assert.AreEqual(blowNext, fx.AlignedHitStarts, "every damage packet was a held result, started once (FR-16)");
+                foreach (int n in fx.ByMode) Assert.Greater(n, 0, "every kind of answer was measured");
+            }
 
             t.Timeline.Event -= CountEvent;
             UnityEngine.Object.DestroyImmediate(cue);
