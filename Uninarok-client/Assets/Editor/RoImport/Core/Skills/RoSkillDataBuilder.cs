@@ -38,6 +38,8 @@ namespace Uninarok.RoImport.Core.Skills
 
         // `length` é dado em ticks do rustnarok.
         const int MsPerTick = 16;
+        // No effects.txt, `cast 12` é a aura pelo elemento e `caster 16` é o padrão por golpe (PLAN-0014 4.8).
+        const int ElementCastAura = 12, DefaultCasterEffect = 16;
 
         static readonly CasterKind[] Casters = { CasterKind.Player, CasterKind.Doram, CasterKind.Monster };
 
@@ -58,6 +60,7 @@ namespace Uninarok.RoImport.Core.Skills
         // Every wav is resolved once (SoundKey rules), null when the catalog has no cue for it.
         readonly Dictionary<string, SoundCue> _cueByWav = new Dictionary<string, SoundCue>(SoundKey.Comparer);
         readonly HashSet<int> _skillsWithRow = new HashSet<int>();
+        readonly HashSet<int> _unknownSourceSkills = new HashSet<int>();
 
         readonly Dictionary<int, SkillRecord> _records = new Dictionary<int, SkillRecord>();
         readonly Dictionary<string, int> _idByName = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -747,6 +750,7 @@ namespace Uninarok.RoImport.Core.Skills
             public byte Level;
             public string Text;
             public int Number;
+            public int Line;   // linha do effects.txt de uma ref importada
         }
 
         sealed class PendingRow
@@ -755,6 +759,9 @@ namespace Uninarok.RoImport.Core.Skills
             public bool SkillNone;   // `Role` none: a skill inteira
             // `Effect` none: ocupa só a chave (skill, papel), em todos os níveis (D28).
             public readonly SortedSet<SkillEffectRole> NoneRoles = new SortedSet<SkillEffectRole>();
+            // Onde o autorado ocupa cada papel (e a skill inteira), para a divergência com o importado.
+            public readonly Dictionary<SkillEffectRole, string> RoleAt = new Dictionary<SkillEffectRole, string>();
+            public string SkillNoneAt;
             public bool NoEffect { get { return Refs.Count == 0 && (SkillNone || NoneRoles.Count > 0); } }
             public string WaveName = "", TargetWaveName = "";
             public bool Launch;
@@ -805,8 +812,9 @@ namespace Uninarok.RoImport.Core.Skills
                     if (!authored.TryGetValue(id, out var p)) authored[id] = p = new PendingRow { Source = row.Source };
                     if (row.ToCheck) p.ToCheck = true;
                     _result.Provenance.AddSkill(id, RoAuthoredAt.Of("skill-effects", row, "skill-effects " + (row.NoEffect ? "none" : row.Role.ToString())));
-                    if (row.NoEffect) { p.SkillNone = true; continue; }
+                    if (row.NoEffect) { p.SkillNone = true; p.SkillNoneAt = Where("skill-effects", row); continue; }
                     if (row.Effect == null) continue;
+                    if (!p.RoleAt.ContainsKey(row.Role)) p.RoleAt[row.Role] = Where("skill-effects", row);
                     if (row.Effect.IsNone) { p.NoneRoles.Add(row.Role); continue; }
                     p.Refs.Add(new RawRef { Role = row.Role, Level = row.Level, Text = row.Effect.Text, Number = row.Effect.IsNumber ? row.Effect.Number : -1 });
                 }
@@ -834,6 +842,8 @@ namespace Uninarok.RoImport.Core.Skills
                 }
                 final[id] = p;
             }
+
+            if (_imported != null) ApplyImportedRefs(final, authored);
 
             var rows = new List<SkillEffectRow>();
             var refs = new List<SkillEffectRef>();
@@ -916,6 +926,222 @@ namespace Uninarok.RoImport.Core.Skills
             return "[" + string.Join(",", items) + "]";
         }
 
+        // ---- relações importadas do effects.txt (FR-5, FR-11, PLAN-0014 4.8) --------------------------------------------
+
+        // As refs que a fonte dá a cada skill do catálogo, na ordem do arquivo: as linhas específicas e depois o fallback
+        // das linhas `skill`. ToTarget e Release não vêm da fonte.
+        SortedDictionary<int, List<RawRef>> ImportedRefs()
+        {
+            var result = new SortedDictionary<int, List<RawRef>>();
+            foreach (var skill in _imported.Relations.Where(r => r.Role != RoEffectsTxtRole.Caster).GroupBy(r => r.SkillId))
+            {
+                if (!KnownSourceSkill(skill.Key)) continue;
+                bool hasHit = skill.Any(r => r.Role == RoEffectsTxtRole.Hit);
+                bool hasStruck = skill.Any(r => r.Role == RoEffectsTxtRole.StruckCaster || r.Role == RoEffectsTxtRole.StruckTarget);
+                var refs = new List<RawRef>();
+                var given = new HashSet<SkillEffectRole>();   // papéis que as linhas específicas já dão
+
+                void Add(SkillEffectRole role, RoEffectsTxtRelation r)
+                {
+                    if (r.EffectId >= 0) refs.Add(new RawRef { Role = role, Text = Num(r.EffectId), Number = r.EffectId, Line = r.Line });
+                }
+
+                void Give(SkillEffectRole role, RoEffectsTxtRelation r)
+                {
+                    given.Add(role);
+                    Add(role, r);
+                }
+
+                foreach (RoEffectsTxtRelation r in skill)
+                {
+                    switch (r.Role)
+                    {
+                        case RoEffectsTxtRole.Hit: Give(SkillEffectRole.Hit, r); break;
+                        case RoEffectsTxtRole.StruckCaster:
+                        case RoEffectsTxtRole.UsedCaster:
+                        case RoEffectsTxtRole.GroundCaster: Give(SkillEffectRole.Caster, r); break;
+                        case RoEffectsTxtRole.StruckTarget:
+                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.GroundCell: Give(SkillEffectRole.Ground, r); break;
+                        case RoEffectsTxtRole.Cast:
+                            if (r.EffectId < 0) ListHiddenCastAura(r);
+                            else if (r.EffectId != ElementCastAura) Add(SkillEffectRole.Casting, r);
+                            break;
+                        case RoEffectsTxtRole.Skill:
+                            if (r.SkillWhen == "successEffectId") Add(SkillEffectRole.Success, r);
+                            else if (r.SkillWhen == "beforeHitEffectId" && !hasHit) Add(SkillEffectRole.BeforeHit, r);   // D29
+                            break;
+                    }
+                }
+
+                foreach (RoEffectsTxtRelation r in skill)
+                {
+                    if (r.Role != RoEffectsTxtRole.Skill) continue;
+                    SkillEffectRole role;
+                    switch (r.SkillWhen)
+                    {
+                        case "successEffectId":
+                        case "beforeHitEffectId": continue;
+                        case "hitEffectId":
+                            if (hasHit) continue;   // D29
+                            role = SkillEffectRole.Hit;
+                            break;
+                        case "beginCastEffectId": role = SkillEffectRole.Casting; break;
+                        case "effectIdOnCaster": role = SkillEffectRole.Caster; break;
+                        case "effectId":
+                            if (hasStruck) continue;   // D30
+                            role = SkillEffectRole.Target;
+                            break;
+                        case "groundEffectId": role = SkillEffectRole.Ground; break;
+                        default:
+                            _report.AddProblem(SectionImport, "effects.txt line " + Num(r.Line) + ": skill " + NameOf(r.SkillId) + " has unknown when '" + r.SkillWhen + "'");
+                            continue;
+                    }
+                    if (!given.Contains(role)) Add(role, r);
+                }
+
+                if (refs.Count > 0) result[skill.Key] = refs;
+            }
+            return result;
+        }
+
+        bool KnownSourceSkill(int skillId)
+        {
+            if (_records.ContainsKey(skillId)) return true;
+            if (_unknownSourceSkills.Add(skillId))
+                _report.AddProblem(SectionImport, "effects.txt skill " + Num(skillId) + " is not in the catalog");
+            return false;
+        }
+
+        // `cast -1` diz que a skill não tem aura; a flag é autorada (FR-2), a importação só aponta a diferença.
+        void ListHiddenCastAura(RoEffectsTxtRelation r)
+        {
+            if ((_records[r.SkillId].Flags & SkillFlags.HideCastAura) == 0)
+                _report.AddConflict("cast aura " + NameOf(r.SkillId) + ": effects.txt line " + Num(r.Line) + " gives none, HideCastAura is clear");
+        }
+
+        // Precedência por (skill, papel): o importado vence o decodificado, o autorado vence os dois (D15, D28).
+        void ApplyImportedRefs(SortedDictionary<int, PendingRow> final, Dictionary<int, PendingRow> authored)
+        {
+            foreach (var kv in ImportedRefs())
+            {
+                int id = kv.Key;
+                authored.TryGetValue(id, out PendingRow a);
+                if (!final.TryGetValue(id, out PendingRow p)) final[id] = p = new PendingRow { Source = DataSource.Imported };
+                List<RawRef> own = a == null ? new List<RawRef>() : a.Refs.ToList();
+
+                var taken = new HashSet<SkillEffectRole>();   // papéis em que o importado entra
+                foreach (var role in kv.Value.GroupBy(r => r.Role))
+                {
+                    if (a != null && (a.SkillNone || a.NoneRoles.Contains(role.Key) || own.Any(r => r.Role == role.Key)))
+                    {
+                        List<RawRef> mine = own.Where(r => r.Role == role.Key).ToList();
+                        if (RoleSignature(mine) != RoleSignature(role))
+                        {
+                            if (!a.RoleAt.TryGetValue(role.Key, out string at)) at = a.SkillNoneAt;
+                            _report.AddConflict("skill effects " + NameOf(id) + " " + role.Key + ": authored " + RoleSignature(mine) + " (" + at +
+                                                "), imported " + RoleSignature(role) + " (effects.txt " + Lines(role) + ")");
+                        }
+                        continue;
+                    }
+
+                    // Só sem linha autorada ainda há refs decodificadas aqui: as autoradas já substituíram a skill (D3).
+                    List<RawRef> decoded = p.Refs.Where(r => r.Role == role.Key).ToList();
+                    if (a == null && decoded.Count > 0)
+                    {
+                        if (RoleSignature(decoded) != RoleSignature(role))
+                            _report.AddConflict("skill effects " + NameOf(id) + " " + role.Key + ": imported " + RoleSignature(role) +
+                                                " (effects.txt " + Lines(role) + "), client " + RoleSignature(decoded));
+                        p.Refs.RemoveAll(r => r.Role == role.Key);
+                    }
+                    taken.Add(role.Key);
+                }
+                if (taken.Count == 0) continue;
+
+                foreach (RawRef raw in kv.Value)
+                {
+                    if (!taken.Contains(raw.Role)) continue;
+                    int twice = own.FindIndex(r => Resolve(r) == raw.Number);
+                    if (twice >= 0)
+                        _report.AddConflict("skill effects " + NameOf(id) + ": effect " + Num(raw.Number) + " plays twice, authored " + own[twice].Role +
+                                            " and imported " + raw.Role + " (effects.txt line " + Num(raw.Line) + ")");
+                    p.Refs.Add(raw);
+                    _result.Provenance.AddSkill(id, RoAuthoredAt.OfImported("skill-effects " + raw.Role, raw.Line, _imported.Revision));
+                }
+                if (a == null) p.Source = DataSource.Imported;
+                p.ToCheck = true;
+            }
+        }
+
+        // Os ids de um papel (com @nível quando há), em ordem ordinal; sem refs é `none`.
+        string RoleSignature(IEnumerable<RawRef> refs)
+        {
+            var items = new List<string>();
+            foreach (RawRef raw in refs)
+            {
+                int id = Resolve(raw);
+                items.Add((id >= 0 ? Num(id) : "?" + raw.Text) + (raw.Level > 0 ? "@" + Num(raw.Level) : ""));
+            }
+            if (items.Count == 0) return "none";
+            items.Sort(StringComparer.Ordinal);
+            return "[" + string.Join(",", items) + "]";
+        }
+
+        static string Lines(IEnumerable<RawRef> refs)
+        {
+            return "line " + string.Join(", ", refs.Select(r => r.Line).Distinct().Select(Num));
+        }
+
+        // `caster` é a exceção do padrão por golpe; a faixa autorada vence por skill.
+        void ApplyImportedPerBlow(SortedDictionary<int, int> exceptions, Dictionary<int, string> authoredAt)
+        {
+            foreach (RoEffectsTxtRelation r in _imported.Relations)
+            {
+                if (r.Role != RoEffectsTxtRole.Caster || !KnownSourceSkill(r.SkillId)) continue;
+                if (exceptions.TryGetValue(r.SkillId, out int authored))
+                {
+                    if (authored != r.EffectId)
+                        ListGlobalDivergence("per-blow " + NameOf(r.SkillId), authored, authoredAt[r.SkillId], r.EffectId, r.Line);
+                }
+                else if (r.EffectId != DefaultCasterEffect)
+                {
+                    exceptions[r.SkillId] = r.EffectId;
+                    CheckImportedEffect(r.EffectId, r.Line);
+                }
+            }
+        }
+
+        // `unit`: tipo de unidade de chão para efeito; a linha autorada (mesmo `none`) vence por tipo.
+        void ApplyImportedUnits(SortedDictionary<int, int> units, Dictionary<int, string> authoredAt)
+        {
+            foreach (RoEffectsTxtUnit unit in _imported.Units)
+            {
+                if (unit.Once) _report.AddProblem(SectionImport, "effects.txt line " + Num(unit.Line) + ": unit " + Num(unit.UnitType) + " once is not supported");
+                if (units.TryGetValue(unit.UnitType, out int authored))
+                {
+                    if (authored != unit.EffectId)
+                        ListGlobalDivergence("ground unit " + Num(unit.UnitType), authored, authoredAt[unit.UnitType], unit.EffectId, unit.Line);
+                }
+                else if (unit.EffectId >= 0)
+                {
+                    units[unit.UnitType] = unit.EffectId;
+                    CheckImportedEffect(unit.EffectId, unit.Line);
+                }
+            }
+        }
+
+        void ListGlobalDivergence(string key, int authored, string authoredAt, int imported, int line)
+        {
+            _report.AddConflict(key + ": authored " + (authored >= 0 ? Num(authored) : "none") + " (" + authoredAt + "), imported " +
+                                (imported >= 0 ? Num(imported) : "none") + " (effects.txt line " + Num(line) + ")");
+        }
+
+        void CheckImportedEffect(int effectId, int line)
+        {
+            if (effectId >= 0 && !_entryIds.Contains(effectId))
+                _report.AddProblem(SectionEffectIds, "effects.txt line " + Num(line) + ": effect " + Num(effectId));
+        }
+
         // ---- globals (FR-5) -------------------------------------------------------------------------------------------
 
         void BuildGlobals()
@@ -923,6 +1149,8 @@ namespace Uninarok.RoImport.Core.Skills
             var units = new SortedDictionary<int, int>();
             var exceptions = new SortedDictionary<int, int>();
             var damageTypes = new SortedSet<int>();
+            var unitAt = new Dictionary<int, string>();
+            var exceptionAt = new Dictionary<int, string>();
             int[] aura = _result.CastAuraByElement;
 
             foreach (var row in _authored.Globals)
@@ -932,7 +1160,11 @@ namespace Uninarok.RoImport.Core.Skills
                     case "unit":
                     {
                         int effect = GlobalEffect(row);
-                        if (effect >= 0 && row.KeyNumber >= 0) units[row.KeyNumber] = effect;
+                        if (row.KeyNumber >= 0)
+                        {
+                            units[row.KeyNumber] = effect;
+                            unitAt[row.KeyNumber] = Where("globals", row);
+                        }
                         break;
                     }
                     case "aura":
@@ -956,7 +1188,11 @@ namespace Uninarok.RoImport.Core.Skills
                     {
                         int effect = GlobalEffect(row);
                         foreach (int id in ResolveSkills(row.KeySkill, "globals", row))
-                            if (!exceptions.ContainsKey(id)) exceptions[id] = effect;
+                        {
+                            if (exceptions.ContainsKey(id)) continue;
+                            exceptions[id] = effect;
+                            exceptionAt[id] = Where("globals", row);
+                        }
                         break;
                     }
                     case "perblow-damagetype":
@@ -967,7 +1203,14 @@ namespace Uninarok.RoImport.Core.Skills
                 }
             }
 
-            _result.GroundUnits = units.Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
+            if (_imported != null)
+            {
+                ApplyImportedPerBlow(exceptions, exceptionAt);
+                ApplyImportedUnits(units, unitAt);
+            }
+
+            // Um `unit` autorado `none` só ocupa o tipo.
+            _result.GroundUnits = units.Where(kv => kv.Value >= 0).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
             _result.PerBlow.ExceptSkills = exceptions.Keys.ToArray();
             _result.PerBlow.ExceptEffects = exceptions.Values.ToArray();
             _result.PerBlow.DamageTypes = damageTypes.Select(t => (byte)t).ToArray();

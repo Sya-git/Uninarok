@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace Uninarok.RoImport.Tests
 {
-    /// <summary>SPEC-0014 FR-4 e FR-11 (PLAN-0014 4.5, 4.8): as regras de importação do builder sobre um effects.txt sintético.</summary>
+    /// <summary>SPEC-0014 FR-4, FR-5 e FR-11 (PLAN-0014 4.5, 4.8): as regras de importação do builder sobre um effects.txt sintético.</summary>
     public class RoSkillDataBuilderImportTests
     {
         sealed class EffectsCsv : IRoSkillCsvSource
@@ -26,6 +26,35 @@ namespace Uninarok.RoImport.Tests
                 folder == "effects" && _text != null ? new[] { "t0.csv" } : Array.Empty<string>();
 
             public string ReadText(string folder, string file) => _text;
+        }
+
+        sealed class FolderCsv : IRoSkillCsvSource
+        {
+            readonly Dictionary<string, List<string>> _rows = new Dictionary<string, List<string>>();
+
+            public FolderCsv(params (string Folder, string Row)[] rows)
+            {
+                foreach (var (folder, row) in rows)
+                {
+                    if (!_rows.TryGetValue(folder, out var list))
+                        _rows[folder] = list = new List<string> { string.Join(",", Header(folder)) };
+                    list.Add(row);
+                }
+            }
+
+            static string[] Header(string folder)
+            {
+                switch (folder)
+                {
+                    case "flags": return RoSkillCsv.FlagsHeader;
+                    case "globals": return RoSkillCsv.GlobalsHeader;
+                    default: return RoSkillCsv.SkillEffectsHeader;
+                }
+            }
+
+            public IReadOnlyList<string> ListFiles(string folder) => _rows.ContainsKey(folder) ? new[] { "t0.csv" } : Array.Empty<string>();
+
+            public string ReadText(string folder, string file) => string.Join("\n", _rows[folder]);
         }
 
         sealed class CountingLookup : ISoundLookup
@@ -259,6 +288,233 @@ namespace Uninarok.RoImport.Tests
         {
             Assert.IsFalse(Build(null).HasImported);
             Assert.IsTrue(Build(Source()).HasImported);
+        }
+
+        // ---- relações (FR-5) ----
+
+        const int Skill = 5, Other = 6;
+
+        static (string, string) Effects(string row) => ("skill-effects", row);
+        static (string, string) Global(string row) => ("globals", row);
+
+        static RoSkillDataResult Relations(RoEffectsTxt imported, params (string, string)[] authored) =>
+            Relations(imported, null, authored);
+
+        static RoSkillDataResult Relations(RoEffectsTxt imported, RoSkillEffectInfo decoded, params (string, string)[] authored)
+        {
+            var client = RoSkillClientTables.ForTests();
+            Assert.IsTrue(RoSkillTable.TryRead("SKID = { SM_BASH = 5, SM_PROVOKE = 6 }", out var skid, out var reason), reason);
+            client.Skid = skid;
+            if (decoded != null) client.EffectList = new List<RoSkillEffectInfo> { decoded };
+            var csv = RoSkillAuthored.Load(new FolderCsv(authored));
+            Assert.IsEmpty(csv.Issues);
+            return RoSkillDataBuilder.Build(client, null, null, csv, null, null, imported: imported);
+        }
+
+        // As refs de uma skill como "Papel:id", na ordem do asset.
+        static string[] Refs(RoSkillDataResult r, int skill = Skill)
+        {
+            SkillEffectRow row = r.SkillEffectRows.Single(x => x.SkillId == skill);
+            return r.SkillEffectRefs.Skip(row.FirstRef).Take(row.RefCount).Select(x => x.Role + ":" + x.EffectId).ToArray();
+        }
+
+        static string[] SkillConflicts(RoSkillDataResult r) =>
+            r.Report.Conflicts.Where(c => c.StartsWith("skill effects")).ToArray();
+
+        [Test]
+        public void Relations_EachSpecificLineGivesItsRole() // FR-5, FR-11, D32
+        {
+            var r = Relations(Source(
+                "hit\t5\t1\t2",
+                "struck\t5\tcaster\t3",
+                "struck\t5\ttarget\t4",
+                "used\t5\tcaster\t7",
+                "used\t5\ttarget\t8",
+                "ground\t5\tground\t9",
+                "ground\t5\tcaster\t10",
+                "skill\t5\tsuccessEffectId\t11",
+                "hit\t6\t-1\t13",
+                "struck\t6\ttarget\t-1"));
+
+            CollectionAssert.AreEqual(
+                new[] { "Hit:1", "Hit:2", "Caster:3", "Target:4", "Caster:7", "Target:8", "Ground:9", "Caster:10", "Success:11" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { "Hit:13" }, Refs(r, Other));
+            SkillEffectRow row = r.SkillEffectRows.First();
+            Assert.AreEqual(DataSource.Imported, row.Source);
+            Assert.IsTrue(row.ToCheck);
+            Assert.AreEqual("effects.txt:1", r.Provenance.ForSkill(Skill)[0].Where);
+        }
+
+        [Test]
+        public void Relations_SkillLinesFallBackInFileOrder() // FR-11, effects.rs table.skills
+        {
+            var r = Relations(Source(
+                "skill\t5\thitEffectId\t1",
+                "skill\t5\tbeginCastEffectId\t2",
+                "skill\t5\teffectIdOnCaster\t3",
+                "skill\t5\teffectId\t4",
+                "skill\t5\tgroundEffectId\t7",
+                "skill\t5\teffectId\t8",
+                "skill\t5\tbeforeHitEffectId\t9"));
+
+            // beforeHitEffectId é específico: entra antes do fallback.
+            CollectionAssert.AreEqual(
+                new[] { "BeforeHit:9", "Hit:1", "Casting:2", "Caster:3", "Target:4", "Ground:7", "Target:8" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_SpecificLinesSuppressTheFallbackOfTheirRole() // FR-11
+        {
+            var r = Relations(Source(
+                "used\t5\tcaster\t20",
+                "used\t5\ttarget\t21",
+                "ground\t5\tground\t22",
+                "skill\t5\teffectIdOnCaster\t3",
+                "skill\t5\teffectId\t4",
+                "skill\t5\tgroundEffectId\t7"));
+
+            CollectionAssert.AreEqual(new[] { "Caster:20", "Target:21", "Ground:22" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_AHitLineStopsBeforeHitAndHitFallback_EvenWithNoEffect() // D29
+        {
+            var r = Relations(Source(
+                "hit\t5\t-1\t-1",
+                "skill\t5\tbeforeHitEffectId\t15",
+                "skill\t5\thitEffectId\t1",
+                "skill\t5\tbeginCastEffectId\t16"));
+
+            CollectionAssert.AreEqual(new[] { "Casting:16" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_AnyStruckLineStopsEffectId() // D30
+        {
+            var r = Relations(Source("struck\t5\tcaster\t93", "skill\t5\teffectId\t93"));
+
+            CollectionAssert.AreEqual(new[] { "Caster:93" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_Cast12HasNoRef_MinusOneIsListedWhenTheAuraIsNotHidden() // FR-5, FR-11
+        {
+            RoEffectsTxt source = Source("cast\t5\t12", "cast\t6\t-1", "cast\t5\t54");
+
+            var r = Relations(source);
+            CollectionAssert.AreEqual(new[] { "Casting:54" }, Refs(r));
+            Assert.IsFalse(r.SkillEffectRows.Any(x => x.SkillId == Other));
+            Assert.AreEqual("cast aura SM_PROVOKE: effects.txt line 2 gives none, HideCastAura is clear", r.Report.Conflicts.Single());
+
+            var hidden = Relations(source, ("flags", "SM_PROVOKE,,,1,,,,,Lead,1,"));
+            CollectionAssert.IsEmpty(hidden.Report.Conflicts);
+        }
+
+        [Test]
+        public void Relations_CasterIsThePerBlowException_AndTheAuthoredRowWinsBySkill() // FR-5, FR-11
+        {
+            var r = Relations(Source("caster\t5\t-1", "caster\t6\t16"));
+            CollectionAssert.AreEqual(new[] { Skill }, r.PerBlow.ExceptSkills);
+            CollectionAssert.AreEqual(new[] { -1 }, r.PerBlow.ExceptEffects);
+            CollectionAssert.IsEmpty(r.SkillEffectRows);
+
+            var authored = Relations(Source("caster\t5\t-1", "caster\t6\t17"),
+                Global("perblow-except,SM_BASH,500,Lead,1,"), Global("perblow-except,SM_PROVOKE,17,Lead,1,"));
+            CollectionAssert.AreEqual(new[] { 500, 17 }, authored.PerBlow.ExceptEffects);
+            Assert.AreEqual("per-blow SM_BASH: authored 500 (globals/t0.csv:2), imported none (effects.txt line 1)",
+                authored.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_UnitFillsGroundUnits_AndTheAuthoredRowWinsByType() // FR-5, FR-11
+        {
+            var r = Relations(Source("unit\t126\t25", "unit\t127\t26\tonce", "unit\t128\t27", "unit\t129\t-1"),
+                Global("unit,126,500,Lead,1,"), Global("unit,128,none,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[] { 126, 127 }, r.GroundUnits.Select(u => u.UnitType).ToArray());
+            CollectionAssert.AreEqual(new[] { 500, 26 }, r.GroundUnits.Select(u => u.EffectId).ToArray());
+            CollectionAssert.AreEqual(new[]
+            {
+                "ground unit 126: authored 500 (globals/t0.csv:2), imported 25 (effects.txt line 1)",
+                "ground unit 128: authored none (globals/t0.csv:3), imported 27 (effects.txt line 3)",
+            }, r.Report.Conflicts.ToArray());
+            CollectionAssert.Contains(r.Report.Problems("effects.txt import"), "effects.txt line 2: unit 127 once is not supported");
+        }
+
+        [Test]
+        public void Relations_AnAuthoredRoleReplacesThatRoleOnly_AndTheDivergenceIsListedOnce() // FR-11, D15
+        {
+            var r = Relations(Source("hit\t5\t1\t-1", "used\t5\ttarget\t4"), Effects("SM_BASH,Hit,,49,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[] { "Hit:49", "Target:4" }, Refs(r));
+            Assert.AreEqual(DataSource.Lead, r.SkillEffectRows.Single().Source);
+            Assert.AreEqual("skill effects SM_BASH Hit: authored [49] (skill-effects/t0.csv:2), imported [1] (effects.txt line 1)",
+                r.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_AnAuthoredRoleEqualToTheImportedOne_IsNoDivergence() // FR-11
+        {
+            var r = Relations(Source("hit\t5\t1\t2"), Effects("SM_BASH,Hit,,1,Lead,1,"), Effects("SM_BASH,Hit,,2,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[] { "Hit:1", "Hit:2" }, Refs(r));
+            CollectionAssert.IsEmpty(r.Report.Conflicts);
+        }
+
+        [Test]
+        public void Relations_NonePerRoleDropsOnlyThatImportedRole() // D28
+        {
+            var r = Relations(Source("struck\t5\tcaster\t93", "hit\t5\t0\t94"),
+                Effects("SM_BASH,ToTarget,,93,Lead,1,"), Effects("SM_BASH,Caster,,none,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[] { "ToTarget:93", "Hit:0", "Hit:94" }, Refs(r));
+            Assert.AreEqual("skill effects SM_BASH Caster: authored none (skill-effects/t0.csv:3), imported [93] (effects.txt line 1)",
+                r.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_SkillNoneDropsEveryImportedRole() // D28
+        {
+            var r = Relations(Source("hit\t5\t1\t-1", "used\t5\ttarget\t4"), Effects("SM_BASH,none,,,Lead,1,"));
+
+            SkillEffectRow row = r.SkillEffectRows.Single();
+            Assert.IsTrue(row.NoEffect);
+            Assert.AreEqual(0, row.RefCount);
+            Assert.AreEqual(2, SkillConflicts(r).Length);
+            StringAssert.Contains("authored none (skill-effects/t0.csv:2)", SkillConflicts(r)[0]);
+        }
+
+        [Test]
+        public void Relations_TheSameEffectInAnAuthoredAndAnImportedRole_IsListed() // FR-11
+        {
+            var r = Relations(Source("used\t5\tcaster\t93"), Effects("SM_BASH,ToTarget,,93,Lead,1,"));
+
+            Assert.AreEqual("skill effects SM_BASH: effect 93 plays twice, authored ToTarget and imported Caster (effects.txt line 1)",
+                r.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_TheImportedRoleWinsOverTheClientRow_ByRole() // D15
+        {
+            var decoded = new RoSkillEffectInfo { SkillId = Skill, IdName = "SM_BASH", Target = new[] { "EF_X" }, Ground = new[] { "EF_Y" } };
+            var r = Relations(Source("used\t5\ttarget\t4"), decoded);
+
+            CollectionAssert.AreEqual(new[] { "Ground:-1", "Target:4" }, Refs(r));
+            Assert.AreEqual("skill effects SM_BASH Target: imported [4] (effects.txt line 1), client [?EF_X]", r.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_UnknownWhenAndUnknownSkillAreListed() // FR-8, FR-11
+        {
+            var r = Relations(Source("skill\t5\tnoSuchEffectId\t4", "hit\t999\t1\t-1", "caster\t999\t-1"));
+
+            CollectionAssert.IsEmpty(r.SkillEffectRows);
+            CollectionAssert.IsEmpty(r.PerBlow.ExceptSkills);
+            CollectionAssert.AreEquivalent(new[]
+            {
+                "effects.txt line 1: skill SM_BASH has unknown when 'noSuchEffectId'",
+                "effects.txt skill 999 is not in the catalog",
+            }, r.Report.Problems("effects.txt import").ToArray());
         }
     }
 }
