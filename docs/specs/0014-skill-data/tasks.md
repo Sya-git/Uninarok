@@ -250,6 +250,9 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T10.8** [core] Família `spike_line`, ids 27 e 28 (Frost Diver: linha de espinhos do conjurador ao alvo, e espinhos no alvo; `effects.rs` `frost_diver`): `SpikeLineProcedure` e seus parâmetros em `Data/EffectProcedureParams.cs`, registrada em `EffectProcedures`; entradas `.proc` de 27 e 28 em `_authored/spike_line/`; linhas FR-4 em `effects/procedural-spike_line.csv`, declarando o `Wav` de cada id (header da fase); o 27 vai em `ToTarget` (T10.10): a linha parte da outra ponta (conjurador) e chega à âncora no alvo; o 28 segue em `Hit`; `families/spike_line.csv`. Os ids 0 e 51 (quads já autorados) não mudam. Casos em `EffectProcedureTests` e `ProcedureAssetTests`. (FR-10, FR-4)
   *Done when:* os casos `spike_line` passam e a listagem mostra 27 e 28 com família `spike_line`, sem "pendente"; 27 aparece em `ToTarget` e 28 em `Hit`.
 
+- [ ] **T10.11** [quick] Reimportar depois dos dados novos da fase 10: rodar `Import Skill Data` e commitar o que mudar em `Assets/Data/Skills/**`, `Art/Imported/effect/**` e ledgers, com a mesma regra da T9.19 (`AddressableAssetSettings.asset` e `audio.asset` fora). (FR-11, FR-10)
+  *Done when:* a importação termina sem erro e uma segunda execução não muda nenhum arquivo.
+
 - [ ] **T9.13** [core] Testes de referência do arquivo real, `EffectsTxtReferenceTests` (`NeedsRefs`, `NeedsData`), movido para o fim da fase 10 (depende de T10.1, T10.9 e T10.10): contagens por tipo de linha; Fire Wall 25, Storm Gust 89, Meteor Storm 92 (com `Shake`), Magnus 113, Jupitel 93 e 94, hit 1 e warp portal 317 com entradas `Imported` cujas chaves existem no índice depois do passo 2b (25, 89, 92 e 113 sem linha autorada, por T10.1); **id 15**: a entrada é uma só parte `Procedural` com a chave `soul_strike.proc` e o wav `effect/ef_soulstrike`, nenhuma parte `Imported` do 15, a divergência listada uma vez e os assets `_imported/15/` gerados (D22); refs finais do conjunto Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): 15, 24 e 27 só em `ToTarget`, sem `Caster` e sem `BeforeHit` importado; 26 e 31 só em `Target`; Jupitel com o 93 só em `ToTarget` e o 94 só em `Hit`; nenhum tipo ou parâmetro sem listagem. (FR-11, FR-10, FR-5)
   *Done when:* todos os `EffectsTxtReferenceTests` passam contra `Tools/refs` e os dados commitados.
 
@@ -305,7 +308,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.10, T11.1, T12.5, T12.6, T12.8 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8 |
