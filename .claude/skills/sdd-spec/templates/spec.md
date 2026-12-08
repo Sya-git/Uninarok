@@ -3,7 +3,7 @@
 | Status | Draft | Created | YYYY-MM-DD | Owner | name | Plan | plan.md | Tasks | tasks.md |
 |---|---|---|---|---|---|---|---|---|---|
 
-## 1. Why
+## 1. Contexto
 <!-- problem, impact, why now -->
 
 ## 2. Goals
