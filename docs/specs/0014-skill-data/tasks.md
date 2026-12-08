@@ -186,6 +186,12 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T9.7** [core] Builder, relações importadas: a tabela do plano §4.8 papel por papel: `hit` (Hit, as duas refs, D32), `struck` (Caster/Target), `used` (Caster/Target), `ground` (Ground/Caster), `skill` com `successEffectId` (Success), `skill` com `beforeHitEffectId` (BeforeHit, **só quando a skill não tem linha `hit`**, inclusive `-1`; D29), e o fallback de `skill` para `hitEffectId` (Hit, só sem linha `hit`), `beginCastEffectId` (Casting), `effectIdOnCaster` (Caster), `effectId` (Target, **só sem nenhuma linha `struck`**; D30) e `groundEffectId` (Ground), na ordem de `effects.rs` (`table.skills`), fixada no teste; `cast` 12 sem ref e `-1` com divergência se `HideCastAura` estiver limpa; `caster` como exceção do padrão por golpe (`-1` = `none`, `16` = o padrão); `unit` para `GroundUnits`; `when` desconhecido listado; precedência por (skill, papel) com `Effect` `none` por papel (T9.15), `Role` `none` pela skill inteira e `unit` autorado por tipo. O papel `ToTarget` não vem da fonte. Casos em `RoSkillDataBuilderImportTests` (papéis). (FR-5, FR-11)
   *Done when:* os casos de relações de `RoSkillDataBuilderImportTests` passam (papel por papel, fallback, `cast 12`, `caster` como exceção, `unit` por tipo, `none` por papel e pela skill, `beforeHitEffectId` e `effectId` com as regras de D29 e D30, divergência listada uma vez com autorado, importado e linha do `effects.txt`).
 
+- [ ] **T9.16** [core] Retrabalho de T9.7 (D30 estendido pelo owner): o `effectId` só vai para `Target` quando a skill não tem linha `struck`, `used` nem `ground`, de qualquer lado (plano §4.8). Casos em `RoSkillDataBuilderImportTests` (papéis). (FR-5, FR-11)
+  *Done when:* em `RoSkillDataBuilderImportTests`, `effectId` não entra em `Target` com `used` e com `ground` (também só `caster`) e continua entrando sem nenhuma das três; os demais casos continuam passando.
+
+- [ ] **T9.17** [quick] Skill Data Viewer mostra a origem importada (plano §4.6, D14): na aba de efeitos, um valor com `Source` `Imported` mostra o arquivo `effects.txt`, a linha e a revisão (a `Note` do `RoAuthoredAt` devolvido por `Provenance.ForEffect`), sem rotular o bloco como autorado. Só editor. (FR-11, FR-9)
+  *Done when:* o projeto compila sem avisos novos; no viewer, um efeito importado mostra `effects.txt`, linha e revisão e não é rotulado como autorado; um efeito autorado continua mostrando arquivo e linha como antes.
+
 - [ ] **T9.8** [core] `RoSkillAuthored`/`RoSkillCsv`: ler a pasta `families/` (cabeçalho `Effect,Family,Reference,Source,ToCheck,Note`; `Effect` = id ou intervalo; `Source` `Data|Server|Lead|Unknown`), sem leitura em tempo de execução (plano §4.4); casos em `RoSkillCsvTests`. (FR-10)
   *Done when:* os casos de `families/` em `RoSkillCsvTests` passam (cabeçalho, intervalo, linha malformada listada com arquivo e linha e pulada).
 
@@ -288,13 +294,13 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
 | FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T10.10 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
 | FR-10 | T9.8, T9.9, T10.1 a T10.10, T11.1, T12.5, T12.6, T12.8 |
-| FR-11 | T9.1 a T9.15, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
+| FR-11 | T9.1 a T9.17, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8 |
 
