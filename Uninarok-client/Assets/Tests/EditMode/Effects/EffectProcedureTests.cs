@@ -617,6 +617,70 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        // O 325 tem dois conjuntos de brilhos: um a cada 6 ticks e outro a cada 9 a partir do tick 2 (SPEC-0014 FR-10).
+        void BindTwoSparkleSets()
+        {
+            anchorNow = anchorBirth = new Vector3(3f, 2f, 5f);
+            var first = new RisingSparkles
+            {
+                EveryTicks = 6, LastTick = 50, Count = 4, Texture = SparkleTexture, FlashTexture = FlashTexture,
+                Color = Color.white, Spread = 6f, Size = 2f, SizeRandom = 1f, Rise = 0.6f, RiseRandom = 0.4f,
+            };
+            var second = first;
+            second.FirstTick = 2;
+            second.EveryTicks = 9;
+            second.LastTick = 47;
+            Bind(new RisingBandsProcedure(), "rising_bands", new RisingBandsParams
+            {
+                LengthTicks = 100,
+                Bands = new[]
+                {
+                    new RisingBand
+                    {
+                        Texture = BandTexture, Color = Color.white, FadeAge = 40, Segments = 21, SegmentStepDegrees = 18f,
+                        Passes = new[] { Pass(4.6f, 0f, 60f, 0f, false, 4) },
+                    },
+                },
+                Sparkles = first,
+                SecondSparkles = second,
+            }, 2, 3, 1);
+        }
+
+        [Test]
+        public void RisingBands_SecondSparkleSetHasItsOwnRhythm_FR10()
+        {
+            BindTwoSparkleSets();
+            for (int tick = 0; tick < 100; tick++)
+            {
+                var alphas = new List<int>();
+                int flashes = 0;
+                foreach (var (from, every, last) in new[] { (0, 6, 50), (2, 9, 47) })
+                    for (int born = from; born <= Math.Min(tick, last); born += every)
+                    {
+                        int age = tick - born, alpha = SparkleAlpha(age);
+                        if (alpha <= 0) continue;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            alphas.Add(alpha);
+                            if (age > 10 && (age + 7 * k == 35 || age + 7 * k == 36)) flashes++;
+                        }
+                    }
+
+                var drawn = Draw(tick);
+                var flash = With(drawn, asset.Textures[FlashTexture]);
+                var all = With(drawn, asset.Textures[SparkleTexture]);
+                all.AddRange(flash);
+                Assert.AreEqual(flashes, flash.Count, "clarões no tick " + tick);
+                Assert.AreEqual(alphas.Count, all.Count, "brilhos no tick " + tick);
+                all.Sort((a, b) => a.Color.a.CompareTo(b.Color.a));
+                alphas.Sort();
+                for (int i = 0; i < alphas.Count; i++)
+                    Assert.AreEqual(alphas[i], all[i].Color.a, 1.01, "alpha do brilho no tick " + tick);
+            }
+            AssertSameFrameWritesTheSame(40);
+            AssertWriteAllocatesNothing(40);
+        }
+
         // ---- rising_bands: auras de cast (SPEC-0014 FR-10; 54 a 57 e 59 giram, 12 e 58 florescem) ----
 
         const int AuraLength = 70;

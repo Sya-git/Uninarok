@@ -29,6 +29,11 @@ namespace Uninarok.Effects.Tests
         const string FireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
         const string Heal312 = "texture/effect/_authored/heal/heal_312.proc";
         const string Heal320 = "texture/effect/_authored/heal/heal_320.proc";
+        const string Heal253 = "texture/effect/_authored/rising_bands/253.proc";
+        const string Heal313 = "texture/effect/_authored/rising_bands/313.proc";
+        const string Heal325 = "texture/effect/_authored/rising_bands/325.proc";
+        const string Heal1143 = "texture/effect/_authored/rising_bands/1143.proc";
+        const string Heal1144 = "texture/effect/_authored/rising_bands/1144.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
         const string Auras = "texture/effect/_authored/rising_bands/";
@@ -53,6 +58,11 @@ namespace Uninarok.Effects.Tests
             (FireBolt, "fall_per_hit", typeof(FallPerHitParams)),
             (Heal312, "rising_bands", typeof(RisingBandsParams)),
             (Heal320, "rising_bands", typeof(RisingBandsParams)),
+            (Heal253, "rising_bands", typeof(RisingBandsParams)),
+            (Heal313, "rising_bands", typeof(RisingBandsParams)),
+            (Heal325, "rising_bands", typeof(RisingBandsParams)),
+            (Heal1143, "rising_bands", typeof(RisingBandsParams)),
+            (Heal1144, "rising_bands", typeof(RisingBandsParams)),
             (SoulStrike, "arc_per_hit", typeof(ArcPerHitParams)),
             (Burst16, "burst", typeof(BurstParams)),
             (Auras + "12.proc", "rising_bands", typeof(RisingBandsParams)),
@@ -114,6 +124,12 @@ namespace Uninarok.Effects.Tests
             AssertTextures(FireBolt, arrows.Append("texture/effect/ring_yellow.tga").ToArray());
             AssertTextures(Heal312, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga");
             AssertTextures(Heal320, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(Heal253, "texture/effect/ring_blue.tga");
+            AssertTextures(Heal313, "texture/effect/ring_white.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(Heal325, "texture/effect/ring_white.tga", "texture/effect/alpha_down.tga", "texture/effect/pok1.tga",
+                "texture/effect/pok3.tga");
+            foreach (var key in new[] { Heal1143, Heal1144 })
+                AssertTextures(key, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -183,7 +199,7 @@ namespace Uninarok.Effects.Tests
         [Test]
         public void Doubtful_HealsListTheirReferenceValues_FR13()
         {
-            foreach (var key in new[] { Heal312, Heal320 })
+            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144 })
             {
                 var a = Load(key);
                 var p = (RisingBandsParams)a.Authored.Params;
@@ -211,17 +227,24 @@ namespace Uninarok.Effects.Tests
                     }
                 }
 
-                var s = p.Sparkles;
-                AssertLine(a, "Sparkles.EveryTicks", Text(s.EveryTicks));
-                AssertLine(a, "Sparkles.LastTick", Text(s.LastTick));
-                AssertLine(a, "Sparkles.Count", Text(s.Count));
-                AssertLine(a, "Sparkles.Texture", Text(s.Texture));
-                AssertLine(a, "Sparkles.FlashTexture", Text(s.FlashTexture));
-                AssertLine(a, "Sparkles.Color", "(" + Hex(s.Color) + ")");
-                AssertLine(a, "Sparkles.Spread", Text(s.Spread));
-                AssertLine(a, "Sparkles.Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
-                AssertLine(a, "Sparkles.Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
+                AssertSparkleLines(a, "Sparkles.", p.Sparkles);
+                AssertSparkleLines(a, "SecondSparkles.", p.SecondSparkles);
             }
+        }
+
+        static void AssertSparkleLines(EffectAsset a, string name, in RisingSparkles s)
+        {
+            if (s.Count == 0) return;
+            if (s.FirstTick != 0) AssertLine(a, name + "FirstTick", Text(s.FirstTick));
+            AssertLine(a, name + "EveryTicks", Text(s.EveryTicks));
+            AssertLine(a, name + "LastTick", Text(s.LastTick));
+            AssertLine(a, name + "Count", Text(s.Count));
+            AssertLine(a, name + "Texture", Text(s.Texture));
+            AssertLine(a, name + "FlashTexture", Text(s.FlashTexture));
+            AssertLine(a, name + "Color", "(" + Hex(s.Color) + ")");
+            AssertLine(a, name + "Spread", Text(s.Spread));
+            AssertLine(a, name + "Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
+            AssertLine(a, name + "Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
         }
 
         [Test]
@@ -504,6 +527,11 @@ namespace Uninarok.Effects.Tests
 
         [TestCase(Heal312)]
         [TestCase(Heal320)]
+        [TestCase(Heal253)]
+        [TestCase(Heal313)]
+        [TestCase(Heal325)]
+        [TestCase(Heal1143)]
+        [TestCase(Heal1144)]
         public void Heal_DrawsBandsSparklesAndFlash_FR13(string key)
         {
             Bind(key, 1);
@@ -512,9 +540,10 @@ namespace Uninarok.Effects.Tests
             {
                 var drawn = Draw(tick);
                 foreach (var band in p.Bands) Assert.IsTrue(drawn.Contains(asset.Textures[band.Texture]), "faixa no tick " + tick);
-                Assert.IsTrue(drawn.Contains(asset.Textures[p.Sparkles.Texture]), "brilhos no tick " + tick);
+                if (p.Sparkles.Count > 0)
+                    Assert.IsTrue(drawn.Contains(asset.Textures[p.Sparkles.Texture]), "brilhos no tick " + tick);
             }
-            if (p.Sparkles.FlashTexture >= 0)
+            if (p.Sparkles.Count > 0 && p.Sparkles.FlashTexture >= 0)
                 Assert.IsTrue(Enumerable.Range(0, p.LengthTicks).Any(t => Draw(t).Contains(asset.Textures[p.Sparkles.FlashTexture])),
                     "clarão");
         }

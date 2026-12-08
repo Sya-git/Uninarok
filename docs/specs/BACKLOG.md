@@ -94,3 +94,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014 T10.2) `Assets/Data/Effects/Authored/texture/effect/_authored/bash/*.cylinder.asset`: sem nenhuma linha que os use depois que o efeito 16 virou `burst`.
 - (SPEC-0014 T10.3) `RisingBandsProcedure` (auras de cast 12, 54 a 59): sem o esmaecimento final da referência (a aura some de uma vez no fim do cast ou da volta única do efeito por golpe), porque `EffectProcedureFrame` não leva o tempo do cast nem diz se a instância está em laço.
 - (SPEC-0014 T10.3) Efeitos 441 (aura de cast das músicas, no conjunto de verificação) e 342: no rustnarok são cones que florescem como o 12, mas não estão em T10.3 nem em T10.7; só tocam o som importado, sem aviso na listagem. Com `RisingBandMotion.Blooming` são só dados (entrada `.proc`, linha e família).
+
+- (SPEC-0014 T10.4) `Assets/Data/Effects/Authored/texture/effect/_authored/heal/{ring_a,ring_b}.cylinder.asset`, `heal/{spark_a,spark_b}.quad.asset` e `heal3/*`: sem nenhuma linha que os use depois que os efeitos 312 e 320 viraram `rising_bands`.

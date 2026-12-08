@@ -11,14 +11,6 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 37,,2,Quad,texture/effect/_authored/incagility/streak.quad,,,1000,,10,,1,,,,Lead,1,
 37,,3,Quad,texture/effect/_authored/incagility/arrow.quad,effect/ef_incagility.wav,,1000,,,,1,,,,Lead,1,
 51,,0,Quad,texture/effect/_authored/coldhit/ice.quad,_hit_fist3.wav,,140,,9,0,1,,,,Lead,1,the table's live part is only the sound (_hit_fist3 or _hit_fist4 at random per play); the ice quad is its commented-out block
-312,,0,Cylinder,texture/effect/_authored/heal/ring_a.cylinder,_heal_effect.wav,,1500,,,,1,,,,Lead,1,
-312,,1,Cylinder,texture/effect/_authored/heal/ring_b.cylinder,,,1500,,,,1,,,,Lead,1,
-312,,2,Quad,texture/effect/_authored/heal/spark_a.quad,,400,1300,,15,10,1,,,,Lead,1,
-312,,3,Quad,texture/effect/_authored/heal/spark_b.quad,,200,1100,,7,50,1,,,,Lead,1,the table's delayLate 200
-320,,0,Cylinder,texture/effect/_authored/heal3/ring_a.cylinder,_heal_effect.wav,,1000,,,,1,,,,Lead,1,
-320,,1,Cylinder,texture/effect/_authored/heal3/ring_b.cylinder,,,1000,,,,1,,,,Lead,1,
-320,,2,Quad,texture/effect/_authored/heal3/spark_a.quad,,400,1000,,10,10,1,,,,Lead,1,
-320,,3,Quad,texture/effect/_authored/heal3/spark_b.quad,,200,900,,5,50,1,,,,Lead,1,the table's delayLate 200
 321,,0,Cylinder,texture/effect/_authored/warp_portal/ring_outer.cylinder,,,4000,1,4,1000,1,,,,Lead,1,warp portal ground unit; repeats until removed
 321,,1,Cylinder,texture/effect/_authored/warp_portal/ring_inner.cylinder,,,4000,1,4,1000,1,,,,Lead,1,
 321,,2,Quad,texture/effect/_authored/warp_portal/sparkle.quad,,,1000,1,5,300,1,,,,Lead,1,

@@ -74,7 +74,10 @@ namespace Uninarok.Effects
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
     // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
-    { public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles; }
+    {
+        public int LengthTicks; public RisingBand[] Bands; public RisingSparkles Sparkles;
+        public RisingSparkles SecondSparkles;     // segundo conjunto, com ritmo próprio (cura 325); Count 0: sem
+    }
 
     [Serializable] public struct RisingBand
     {
@@ -103,5 +106,6 @@ namespace Uninarok.Effects
     {
         public int EveryTicks, LastTick, Count, Texture, FlashTexture;                           // FlashTexture -1: sem clarão
         public Color Color; public float Spread, Size, SizeRandom, Rise, RiseRandom;             // unidades RO
+        public int FirstTick;                     // tick do primeiro grupo
     }
 }
