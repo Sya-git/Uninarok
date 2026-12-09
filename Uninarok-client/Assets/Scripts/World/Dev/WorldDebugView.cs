@@ -234,8 +234,7 @@ namespace Uninarok.World.Dev
             skills.Use(world);
             SkillDevCommands.Register(line, world);
             if (!go.TryGetComponent<SkillDevWindow>(out var window)) window = go.AddComponent<SkillDevWindow>();
-            var devClient = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();
-            window.Use(world, devClient);
+            window.Use(world);
             line.AddWithArguments("/skills", args => args.Length == 0 ? Toggled(window) : "/skills takes nothing");
             // Before the connection: the items are listed at entry.
             var client = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();

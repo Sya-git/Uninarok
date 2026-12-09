@@ -192,7 +192,7 @@ namespace Uninarok.World.Tests
         {
             _r = new SkillRig(null, SkillDevKit.BashUp, Endure);
             var session = _r.Session;
-            _actions = new SkillDevActions(session.SkillUse, session.Own.Command, id => _r.Rig.Client.Send(new Uninarok.Networking.Packets.Out.Map.UPGRADE_SKILL(id)));
+            _actions = new SkillDevActions(session.SkillUse, session.Own.Command);
         }
 
         [TearDown]
@@ -222,6 +222,16 @@ namespace Uninarok.World.Tests
         {
             Assert.IsFalse(_actions.Learn(RowOf(8)));
             Assert.AreEqual(0, Sent.Count);
+        }
+
+        [Test]
+        public void OwnSkillUse_Learn_SendsOnlyForAnUpgradableSkill()
+        {
+            Assert.IsFalse(_r.Session.SkillUse.Learn(8), "não pode subir");
+            Assert.IsFalse(_r.Session.SkillUse.Learn(9999), "não está na lista");
+            Assert.AreEqual(0, Sent.Count);
+            Assert.IsTrue(_r.Session.SkillUse.Learn(5));
+            Assert.AreEqual(Hex("1201" + Le16(5)), Sent[0].Bytes);
         }
 
         [Test]

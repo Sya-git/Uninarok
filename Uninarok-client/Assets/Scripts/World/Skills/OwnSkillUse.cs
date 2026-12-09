@@ -82,6 +82,17 @@ namespace Uninarok.World
         public SkillTarget ArmedTarget => _target;
 
         /// <summary>
+        /// Pede ao servidor um nível a mais da skill, só em jogo e se ela pode subir. O nível muda na resposta do servidor.
+        /// Falso: nada foi enviado.
+        /// </summary>
+        public bool Learn(int skillId)
+        {
+            if (!_session.Own.TryGet(out _, out _)) return false;
+            if (!_session.Skills.TryGet(skillId, out var s) || !s.Upgradable) return false;
+            return _client.Send(new UPGRADE_SKILL((ushort)skillId));
+        }
+
+        /// <summary>
         /// Escolhe uma skill aprendida, no nível dado (0: o aprendido). Si mesmo: pede já ao próprio id, sem armar. Unidade ou chão:
         /// arma, também durante um cast ou delay (o bloqueio vale no clique). Recusada: nada muda.
         /// </summary>

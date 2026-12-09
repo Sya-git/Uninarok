@@ -6,8 +6,6 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 using Uninarok.Catalog;
-using Uninarok.Networking.Client;
-using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.SkillData;
 using Uninarok.World.View;
 
@@ -16,7 +14,7 @@ namespace Uninarok.World.Dev
     /// <summary>
     /// A janela dev de skills (uGUI), aberta por <c>/skills</c> (SPEC-0015 FR-3, PLAN-0015 4.10, D18, D19). Lista as skills do job
     /// do personagem e as dos jobs-pai: ícone, nome, nível aprendido, SP, alcance e tipo; "Learn" (<c>@skpoint 1</c> e
-    /// <c>UPGRADE_SKILL</c>, só se o servidor deixa subir) e "Use" com a escolha do nível (1 até o aprendido); o resultado fica na
+    /// <see cref="OwnSkillUse.Learn"/>, só se o servidor deixa subir) e "Use" com a escolha do nível (1 até o aprendido); o resultado fica na
     /// linha. As linhas são refeitas quando <see cref="OwnSkills.Version"/> ou o job mudam. Somente dev (guarda do assembly).
     /// </summary>
     [DisallowMultipleComponent]
@@ -42,7 +40,6 @@ namespace Uninarok.World.Dev
         readonly List<AsyncOperationHandle<Sprite>> _icons = new List<AsyncOperationHandle<Sprite>>();
 
         WorldBootstrap _world;
-        INetworkClient _client;
         SkillDevActions _actions;
         WorldSession _actionsFor;
         SpriteCatalog _sprites;
@@ -57,11 +54,7 @@ namespace Uninarok.World.Dev
 
         public bool Shown => _shown;
 
-        internal void Use(WorldBootstrap world, INetworkClient client)
-        {
-            _world = world;
-            _client = client;
-        }
+        internal void Use(WorldBootstrap world) => _world = world;
 
         /// <summary>Abre ou fecha a janela (<c>/skills</c>).</summary>
         public void Toggle()
@@ -99,8 +92,7 @@ namespace Uninarok.World.Dev
         {
             if (_actions != null && _actionsFor == session) return _actions;
             _actionsFor = session;
-            _actions = new SkillDevActions(session.SkillUse, session.Own.Command,
-                id => _client != null && _client.Send(new UPGRADE_SKILL(id)));
+            _actions = new SkillDevActions(session.SkillUse, session.Own.Command);
             return _actions;
         }
 

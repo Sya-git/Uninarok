@@ -129,7 +129,7 @@ Também: `Assets/Settings/World/SkillSettings.asset`, `Assets/UI/SkillLabels.uss
 | in | `0x0983` | `STATUS_CHANGE` | 29 | | novo | `index u16, AID u32, state u8, Total, Left, val1..3 i32`; só índice 46 próprio (D10) |
 | in | `0x08D2` | `UNIT_SNAP` | 10 | | novo | S13 |
 | out | `0x0438` / `0x0366` | `USE_SKILL_TO_ID` / `_TO_POS` | 10 | | existe | `level, skill u16, target u32` / `level, skill, x, y u16` |
-| out | `0x0112` | `UPGRADE_SKILL` | 4 | | novo | `skill u16` (só a janela dev) |
+| out | `0x0112` | `UPGRADE_SKILL` | 4 | | novo | `skill u16` (`OwnSkillUse.Learn`) |
 
 ### 4.2 Modelo: `OwnSkills`, `SkillCasts`, `SkillUnits` (satisfaz FR-1, FR-5, FR-6, FR-9, FR-11)
 
@@ -260,7 +260,7 @@ public static class SkillDevRows { public static int Build(SkillDatabase db, int
 public sealed class SkillDevWindow : MonoBehaviour { public void Toggle(); }                                                // uGUI
 ```
 - **Janela** (FR-3): `/skills` alterna. Linhas de `SkillDevRows` (job de `Entity.Job` do próprio, via `TryGetJob`/`SkillsOf`), reconstruídas quando `OwnSkills.Version` ou o job muda: ícone (`SpriteCatalog.TryGetSkillIcon`), nome, nível aprendido (0 se ausente), SP, alcance, tipo.
-  - **Aprender** (D19): habilitado com `Upgradable`; envia `OwnCharacter.Command("@skpoint 1")` e depois `UPGRADE_SKILL(id)`, nessa ordem. A resposta (`0x010E`, `0x010F`) atualiza a lista.
+  - **Aprender** (D19): habilitado com `Upgradable`; envia `OwnCharacter.Command("@skpoint 1")` e depois chama `OwnSkillUse.Learn(id)`, que envia `UPGRADE_SKILL`, nessa ordem. A janela não envia pacotes. A resposta (`0x010E`, `0x010F`) atualiza a lista.
   - **Usar**: `OwnSkillUse.Choose(id, nível)` com nível de 1 ao aprendido; mostra o resultado na linha.
 - **`/skill <id ou nome> [nível]`**: resolve entre as skills próprias por id, `IdName` com ou sem prefixo, ou nome sem espaços, sem diferenciar maiúsculas; ambiguidade lista as opções; imprime o resultado (`"level 11 above learned 10"`).
 - **F7** alterna `SkillDebugView` (4 Hz): skills, armada, cast e bloqueio, delays, últimos 20 `SkillEvent`s, recusas, unidades.
