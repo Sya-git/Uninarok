@@ -21,7 +21,7 @@ O jogo não tem uma base de janelas. Sem ela, cada tela resolveria sozinha arras
 ## 3. Fora de escopo
 
 - O conteúdo de qualquer janela do jogo.
-- Minimizar ou redimensionar janelas, janela de opções, remapear teclas.
+- O comportamento de minimizar (cada janela define o seu), redimensionar janelas, janela de opções, remapear teclas.
 
 ## 4. Requisitos
 
@@ -29,7 +29,7 @@ O jogo não tem uma base de janelas. Sem ela, cada tela resolveria sozinha arras
 
 | ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Uma janela tem barra de título e botão de fechar. É arrastada pelo título e nunca sai da tela. Um clique a traz para a frente. | Arrastar além da borda para na borda. Clicar numa janela coberta a mostra por cima. |
+| FR-1 | M | Uma janela tem barra de título e botão de fechar, e pode mostrar um botão de minimizar, cujo efeito é definido por ela. É arrastada pelo título e nunca sai da tela, nem quando muda de tamanho. Um clique a traz para a frente. Sair do jogo fecha todas. | Arrastar além da borda para na borda. Clicar numa janela coberta a mostra por cima. Voltar à seleção de personagem não deixa janela aberta. |
 | FR-2 | S | A posição de cada janela é lembrada neste computador. | Mover, fechar o jogo e voltar mostra a janela no mesmo lugar. |
 | FR-3 | M | `Esc` fecha a janela da frente, uma por vez. | Com duas janelas abertas, cada `Esc` fecha uma. |
 | FR-4 | M | Janelas, botões e slots usam as imagens do cliente original, importadas dos dados do cliente. Imagem ausente vira um quadro simples, com um aviso. | Uma janela tem título e botões do cliente original. Sem uma imagem, ela continua utilizável. |

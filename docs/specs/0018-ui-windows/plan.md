@@ -55,6 +55,8 @@ public sealed class UiWindow : VisualElement
     public string Id { get; }
     public VisualElement Content { get; }
     public bool IsOpen { get; }
+    public bool ShowMinimize { get; set; }   // padrão false
+    public event Action MinimizeClicked;     // a base não minimiza nada
 }
 
 public sealed class UiWindowManager
@@ -63,15 +65,26 @@ public sealed class UiWindowManager
     public void Open(UiWindow window);   // traz para a frente
     public void Close(UiWindow window);
     public bool CloseFront();            // false: nenhuma aberta
+    public void CloseAll();
+    public event Action<UiWindow> Closed;    // X, Esc, Close e CloseAll
     internal static Vector2 Clamp(Vector2 position, Vector2 size, Vector2 area);
+}
+
+public sealed class UiRoot : MonoBehaviour
+{
+    public UiWindowManager Windows { get; }  // criado no Awake
+    public UiSkin Skin { get; }
+    public bool IsOverUi(Vector2 screen);
 }
 ```
 
 - A ordem na tela é a ordem dos filhos (`VisualElement.BringToFront`).
 - Um `PointerDownEvent` em qualquer ponto da janela (fase de trickle down) a traz para a frente.
 - O arrasto pelo título usa um `PointerManipulator` com captura do ponteiro.
-- `Clamp` mantém a janela inteira na área; se ela for maior que a área, alinha no canto superior esquerdo. É aplicado ao abrir, ao arrastar e quando a área muda (`GeometryChangedEvent`).
+- `Clamp` mantém a janela inteira na área; se ela for maior que a área, alinha no canto superior esquerdo. É aplicado ao abrir, ao arrastar, quando a área muda e quando o tamanho da própria janela muda (`GeometryChangedEvent` da área e da janela), só se o resultado diferir da posição atual. Não salva a posição.
 - Um `Id` repetido lança `ArgumentException`.
+- O botão de minimizar fica à esquerda do X, oculto por padrão. O clique dispara `MinimizeClicked`, não inicia o arrasto e não muda a janela. O modo minimizado é da janela (a de skills troca de conteúdo; a de atributos deixa só o título); um ajudante comum entra com a spec da primeira janela que precisar dele.
+- `Windows` e `Skin` do `UiRoot` valem depois do `Awake`: quem os usa não os lê no próprio `Awake`.
 
 ### 4.2 Posição (FR-2)
 
@@ -119,6 +132,7 @@ public sealed class UiEscapeStack
 
 - `OwnInput` e `RestartPromptView` deixam de ler `Menu`.
 - O `Esc` é ignorado fora do jogo, com `OwnInput.InputEnabled == false` (linha de comando dev) ou com um campo de texto focado. Essa regra fica num só lugar (`UiWorldBinder.HotkeysAllowed`), público para outros atalhos.
+- Ao sair do jogo, com o mesmo sinal de `HotkeysAllowed`, o `UiWorldBinder` chama `UiWindowManager.CloseAll()`. A base não conhece o mundo.
 - **Ponteiro:** elementos que bloqueiam o mundo têm a classe `ui-blocks-world` (janelas e aviso de morte). `UiRoot.IsOverUi(Vector2 screen)` converte para coordenadas de painel, faz `panel.Pick` e procura a classe nos ancestrais.
 - O `UiWorldBinder` atribui `OwnInput.Blocked` e `RoCameraInput.Blocked`.
 - `OwnInput` passa a ignorar também o botão direito (cancelar skill) quando o ponteiro está bloqueado.
@@ -133,9 +147,11 @@ public sealed class UiEscapeStack
 | título | `titlebar_left`, `titlebar_mid`, `titlebar_right` | o meio estica na largura |
 | rodapé | `btnbar_left`, `btnbar_mid`, `btnbar_right` | o meio estica na largura |
 | fechar | `sys_close_off`, `sys_close_on` | normal e ponteiro em cima |
+| minimizar | `sys_mini_off`, `sys_mini_on` | normal e ponteiro em cima; a confirmar na `/uisample` |
 | slot | `itemwin_mid` | fundo de um slot |
 | botão | `btn_close`, `btn_close_a`, `btn_close_b` | normal, em cima, pressionado; o texto vem na imagem |
 
+- **Draw calls:** cada peça é um Sprite separado (sem atlas no importador). Todas têm menos de 64 px de lado e não são comprimidas; por isso entram no atlas dinâmico do `PanelSettings`, que já está ativo (`GamePanelSettings.asset`: `m_MaxSubTextureSize` 64). Sem atlas próprio. Medição: §6.
 - O corpo da janela é branco, por `Window.uss`.
 - Menu `Uninarok/RO Import/UI skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
 - Conversão `Failed` deixa a peça **nula** (nunca a textura magenta). A janela usa então o estilo de `Window.uss`, e o `UiRoot` registra um `LogWarning` por peça, uma vez.
@@ -162,7 +178,7 @@ public sealed class UiIconDrag
 
 ### 4.7 Janela de exemplo (FR-8, dev only)
 
-- `UiSampleDevTools` registra `/uisample` na `DevCommandLine`: abre ou fecha duas janelas de exemplo, uma com ícones (peças da skin) e outra com slots, um deles recusando.
+- `UiSampleDevTools` registra `/uisample` na `DevCommandLine`: abre ou fecha duas janelas de exemplo, uma com ícones (peças da skin) e outra com slots, um deles recusando. A primeira mostra o botão de minimizar (`ShowMinimize = true`), só para a conferência visual.
 - Fica em `Uninarok.World.Dev`, que já tem `defineConstraints` `UNITY_EDITOR || DEVELOPMENT_BUILD`.
 - Listado em `docs/devtools-commands.md` no mesmo commit.
 
@@ -179,16 +195,18 @@ Nenhum precisa de servidor nem dos dados do cliente. Test-first: `UiScale`, `Cla
 | Teste | Tipo | FR |
 |---|---|---|
 | `UiScaleTests` (720, 1080, 1440, 2160, multiplicador) | EditMode | 5 |
-| `UiWindowManagerTests` (clamp, frente, `CloseFront`, id repetido) | EditMode | 1, 3 |
+| `UiWindowManagerTests` (clamp, frente, `CloseFront`, `CloseAll`, `Closed`, id repetido) | EditMode | 1, 3 |
 | `WindowPositionStoreTests` | EditMode | 2 |
 | `UiEscapeStackTests` | EditMode | 3 |
 | `RoUiSkinImporterTests` (imagens sintéticas; peça ausente fica nula) | EditMode | 4 |
-| `UiWindowPlayTests` (arrastar, clicar, fechar) | PlayMode | 1 |
-| `UiWorldBinderPlayTests` (ponteiro bloqueado; `Esc` por prioridade e ignorado ao digitar) | PlayMode | 3, 6 |
+| `UiWindowPlayTests` (arrastar, clicar, fechar; minimizar oculto por padrão, o clique dispara o evento sem arrastar nem mudar a janela; janela que cresce é reposicionada) | PlayMode | 1 |
+| `UiWorldBinderPlayTests` (ponteiro bloqueado; `Esc` por prioridade e ignorado ao digitar; sair do jogo fecha todas) | PlayMode | 1, 3, 6 |
 | `UiIconDragPlayTests` (aceita, recusa, fora) | PlayMode | 7 |
 | `UiZeroAllocationPlayTests` | PlayMode | critério de sucesso |
 
 FR-8 e o visual são confirmados pelo responsável no jogo.
+
+**Draw calls:** com a `/uisample` aberta, o responsável conta os draw calls na Frame Debugger e confere no UI Toolkit Debugger que as peças da skin entram no atlas dinâmico. Esperado: nenhuma chamada por peça de skin. Se falhar, o fallback é um `SpriteAtlas` v2 só com as peças da skin (D9).
 
 ## 7. Migração e compatibilidade
 
@@ -206,6 +224,9 @@ FR-8 e o visual são confirmados pelo responsável no jogo.
 | D4 | Assembly `Uninarok.UI` sem dependência do mundo | Colocar em `World.UI`: janelas futuras herdariam o mundo inteiro |
 | D5 | Skin gerada em ScriptableObject | Caminhos de imagem no USS: uma imagem ausente quebraria sem aviso útil |
 | D6 | Um só leitor do `Esc`, com prioridades | Cada tela lendo a ação: um `Esc` faria várias coisas |
+| D7 | Minimizar só como botão e evento na barra de título | Modo minimizado único na base: cada janela minimiza diferente (skills: lista menor; atributos: só o título) |
+| D9 | Atlas dinâmico do UI Toolkit, já ativo no `GamePanelSettings` | Empacotador próprio no importador: código próprio onde o ecossistema atende. `SpriteAtlas` v2 fica de fallback: a documentação do Unity diz que o UI Toolkit aceita os dois, mas só a medição (§6) confirma o ganho neste projeto |
+| D8 | Fechar ao sair do jogo pelo `UiWorldBinder`, com `CloseAll` | Cada janela assinar a sessão: regra repetida, e uma janela esquecida ficaria presa na seleção de personagem, com o `Esc` desligado |
 
 ## 9. Riscos
 
@@ -213,13 +234,14 @@ FR-8 e o visual são confirmados pelo responsável no jogo.
 |---|---|
 | Dados do cliente sem alguma imagem | A peça fica nula e a janela usa o estilo simples |
 | Pixels irregulares em escalas quebradas | Avaliar na janela de exemplo; arredondar a escala é uma mudança só em `UiScale`, com revisão do FR-5 |
+| Atlas dinâmico não agrupa as peças (muitos draw calls) | Medir na `/uisample` (§6); fallback: `SpriteAtlas` v2 com as peças da skin (D9) |
 | Ordem do `Esc` diferente do esperado | Tabela da 4.4, a confirmar na aprovação deste plano |
 
 ## 10. Rastreabilidade
 
 | FR | Seções |
 |---|---|
-| FR-1 | 4.1 |
+| FR-1 | 4.1, 4.4, 4.5 |
 | FR-2 | 4.2 |
 | FR-3 | 4.1, 4.4 |
 | FR-4 | 4.5 |
