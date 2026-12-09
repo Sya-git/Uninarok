@@ -43147,6 +43147,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/endure.tga",
+            "SourceHash": "9bb3cbec2fc6c429698abd9973b861378ac5c3bb7b2035ffd5d813306b61b903",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/endure.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/enervation_01.bmp",
             "SourceHash": "6d758cc0a30539a9eed1a91e11650598daf52939fe761aee0e1bbb876e8158e1",
             "Rules": 1,
@@ -120115,6 +120124,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/pikapika2.bmp",
+            "SourceHash": "71fc345383efef393740527e37c6524650a2279d99e28779003a50340dd0ae59",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/pikapika2.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/pistor_o_p.bmp",
             "SourceHash": "752d6acbf6bfb4807cc554717144c16829c8f79a08e9ebd3c7a812fbb7be0717",
             "Rules": 1,
@@ -142962,6 +142980,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/slash_b_.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/slow.bmp",
+            "SourceHash": "1fc9fe6300b41bc710c11f67039ac6e2154b04ef677ee1959953d8189a795eb2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/slow.bmp.png"
             ],
             "Dependencies": []
         },
@@ -168000,6 +168027,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/zz.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/대폭발.tga",
+            "SourceHash": "cdc674faac5b5d73cbd9f63719fce204f18dd8ab7c40408154dffc116492cb76",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/대폭발.tga.png"
             ],
             "Dependencies": []
         },

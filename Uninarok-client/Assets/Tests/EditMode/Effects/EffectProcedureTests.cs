@@ -1342,5 +1342,348 @@ namespace Uninarok.Effects.Tests
             AssertSameFrameWritesTheSame(15);
             AssertWriteAllocatesNothing(15);
         }
+
+        // ---- layered_parts (SPEC-0014 FR-10, D33: 11, 17, 18, 21, 38 e 309; valores e números dos testes de first.rs) ----
+
+        static LayeredAlpha Envelope(float step, float max, int riseTicks, int fallFrom, float fallStep)
+            => new LayeredAlpha { Step = step, Max = max, RiseTicks = riseTicks, FallFrom = fallFrom, FallStep = fallStep };
+
+        static LayeredPart Part(LayeredPartKind kind, int texture, int life, LayeredAlpha alpha) => new LayeredPart
+        {
+            Kind = kind, Texture = texture, Count = 1, LifeTicks = life, Alpha = alpha, Color = Color.white,
+        };
+
+        void BindLayered(int length, bool follows, int textures, params LayeredPart[] parts)
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = new Vector3(-4f, 0.5f, 1f);
+            otherNow = otherBirth = new Vector3(9f, 0f, 9f);
+            Bind(new LayeredPartsProcedure(), "layered_parts",
+                new LayeredPartsParams { LengthTicks = length, FollowsAnchor = follows, Parts = parts }, 6, textures, 1);
+        }
+
+        float Pixel => EffectUnits.GatCell / settings.PixelsPerCell;
+
+        // Um ponto em pixels de tela a partir da âncora, com y para cima.
+        Vector2 OnScreen(Vector3 point, Vector3 anchor)
+        {
+            var view = Frame(0).View;
+            var d = point - anchor;
+            return new Vector2(Vector3.Dot(d, view.Right), Vector3.Dot(d, view.Up)) / Pixel;
+        }
+
+        static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+        // Endure (11): a crista e os riscos chapados na tela, seguindo a âncora.
+        static LayeredPart[] EndureParts()
+        {
+            var crest = Part(LayeredPartKind.Billboard, 0, 80, Envelope(12.7f, 254f, 20, 53, 254f / 26f));
+            crest.Overlay = crest.Screen = true;
+            crest.Lift = 20f;
+            crest.Half = new Vector2(150f, 150f);
+            crest.HalfSpeed = -5f;
+            crest.HalfCurve = 1f / 18f;
+            crest.HalfTicks = 45;
+            var streaks = Part(LayeredPartKind.Streaks, 1, 40, Envelope(12.7f, 254f, 20, 26, 19.54f));
+            streaks.EveryTicks = 1;
+            streaks.LastTick = 40;
+            streaks.Overlay = streaks.Screen = true;
+            streaks.Lift = 20f;
+            streaks.Width = Fixed(1f);
+            streaks.Length = Fixed(40f);
+            streaks.Distance = Fixed(100f);
+            streaks.DistanceSpeed = -4f;
+            streaks.DistanceCurve = 0.05f;
+            return new[] { crest, streaks };
+        }
+
+        [Test]
+        public void LayeredParts_ScreenCrestShrinksAndFadesAsTheReference_FR10()
+        {
+            BindLayered(80, true, 2, EndureParts());
+            Assert.IsFalse(procedure.UsesHits);
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(80 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            // Meia largura 145,11, 140,33 e 40 a partir de a = 44; alpha 12, 254 de 19 a 53, 244 em 54, 9 em 78; 79 desenhos.
+            foreach (var (tick, half, alpha) in new[] { (0, 145.11f, 12), (1, 140.33f, 25), (19, 73.33f, 254), (44, 40f, 254),
+                         (45, 40f, 254), (53, 40f, 254), (54, 40f, 244), (78, 40f, 9) })
+            {
+                var crest = With(Draw(tick), asset.Textures[0]);
+                Assert.AreEqual(1, crest.Count, "tick " + tick);
+                var q = crest[0];
+                Assert.AreEqual(half, OnScreen(q.P1, q.P0).x / 2f, 0.01f, "meia largura no tick " + tick);
+                Assert.AreEqual(half, OnScreen(q.P0, q.P3).y / 2f, 0.01f, "meia altura no tick " + tick);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+                var center = OnScreen(q.Center, anchorNow);
+                Assert.AreEqual(0f, center.x, 1e-3f);
+                Assert.AreEqual(20f, center.y, 1e-3f, "20 pixels acima dos pés de agora");
+            }
+            Assert.IsEmpty(With(Draw(79), asset.Textures[0]), "o fim do efeito corta a vida");
+        }
+
+        [Test]
+        public void LayeredParts_ScreenStreaksCloseInRadiallyAsTheReference_FR10()
+        {
+            BindLayered(80, true, 2, EndureParts());
+            foreach (int tick in new[] { 0, 10, 20 })
+                Assert.AreEqual(tick + 1, With(Draw(tick), asset.Textures[1]).Count, "um risco por tick, tick " + tick);
+
+            // O risco nascido em 0: raio d − 4n + 0,05 n(n + 1) com d = 100; alpha 254 em 19 e 26, 234 em 27.
+            foreach (var (tick, radius, alpha) in new[] { (0, 96.1f, 12), (19, 41f, 254), (26, 29.8f, 254), (27, 28.6f, 234) })
+            {
+                var q = With(Draw(tick), asset.Textures[1])[0];
+                var center = OnScreen(q.Center, anchorNow) - new Vector2(0f, 20f);
+                Assert.AreEqual(radius, center.magnitude, 0.01f, "raio no tick " + tick);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+                // o comprimento é radial, com o topo (v 1) para fora
+                var along = OnScreen((q.P0 + q.P1) * 0.5f, anchorNow) - OnScreen((q.P2 + q.P3) * 0.5f, anchorNow);
+                Assert.AreEqual(80f, along.magnitude, 0.01f, "comprimento no tick " + tick);
+                Assert.AreEqual(1f, Vector2.Dot(along.normalized, center.normalized), 1e-3f, "radial no tick " + tick);
+            }
+        }
+
+        // Magnum Break (17): dois anéis por cima da cena e a cúpula que gira, onde a âncora nasceu.
+        static LayeredPart[] MagnumParts()
+        {
+            var alpha = Envelope(16.93f, 254f, 15, 14, 16.93f);
+            var ring = Part(LayeredPartKind.GroundRing, 0, 30, alpha);
+            ring.Overlay = true;
+            ring.RadiusSpeed = 1.75f;
+            ring.RadiusCurve = -0.0145833f;
+            ring.MaxWidth = 12f;
+            ring.Segments = 10;
+            var dome = Part(LayeredPartKind.Dome, 1, 30, alpha);
+            dome.RadiusSpeed = 1.15f;
+            dome.RadiusCurve = -0.0095833f;
+            dome.Rows = 5;
+            dome.Segments = 10;
+            dome.TurnPerTick = 3f;
+            return new[] { ring, ring, dome };
+        }
+
+        [Test]
+        public void LayeredParts_GroundRingsGrowAsTheReference_FR10()
+        {
+            BindLayered(30, false, 2, MagnumParts());
+            foreach (var (tick, alpha) in new[] { (0, 16), (14, 253), (15, 237), (28, 16) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(20, With(quads, asset.Textures[0]).Count, "dois anéis de 10 setores no tick " + tick);
+                Assert.AreEqual(50, With(quads, asset.Textures[1]).Count, "5 × 10 células no tick " + tick);
+                Assert.IsTrue(quads.TrueForAll(q => q.Color.a == alpha), "alpha no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(29), "29 desenhos");
+
+            // R 1,721 em a = 0, 11,433 em 6, 25,29 em 16, 38,06 em 28; disco até 6, 12 de largura a partir de 7.
+            foreach (var (tick, outer) in new[] { (0, 1.721f), (6, 11.433f), (16, 25.29f), (28, 38.06f) })
+            {
+                var ring = With(Draw(tick), asset.Textures[0]);
+                Assert.AreEqual(outer, Flat(ring[0].P2, anchorBirth) / Ro, 0.01f, "raio de fora no tick " + tick);
+                Assert.AreEqual(anchorBirth.y, ring[0].P2.y, 1e-5f, "deitado nos pés de quando nasceu");
+            }
+            Assert.Less(Flat(With(Draw(6), asset.Textures[0])[0].P0, anchorBirth), 1e-3f);
+            var seven = With(Draw(7), asset.Textures[0])[0];
+            Assert.AreEqual(Flat(seven.P3, anchorBirth) / Ro - 12f, Flat(seven.P0, anchorBirth) / Ro, 0.01f);
+        }
+
+        [Test]
+        public void LayeredParts_DomeGrowsAndTurnsAsTheReference_FR10()
+        {
+            BindLayered(30, false, 2, MagnumParts());
+            // Raio 1,131 em a = 0 e 25,01 em 28; o polo de baixo é um furo de 1°.
+            foreach (var (tick, radius) in new[] { (0, 1.131f), (28, 25.01f) })
+            {
+                var dome = With(Draw(tick), asset.Textures[1]);
+                float widest = 0f, lowest = float.MaxValue;
+                foreach (var q in dome)
+                    foreach (var p in Corners(q))
+                    {
+                        widest = Mathf.Max(widest, Vector3.Distance(p, anchorBirth) / Ro);
+                        lowest = Mathf.Min(lowest, (p.y - anchorBirth.y) / Ro);
+                    }
+                Assert.AreEqual(radius, widest, 0.01f, "raio no tick " + tick);
+                Assert.AreEqual(-radius * Mathf.Sin(89f * Mathf.Deg2Rad), lowest, 0.01f, "polo no tick " + tick);
+            }
+            // Gira 3(a + 1)°: o primeiro ponto da segunda linha a 3° em a = 0 e 30° em 9 (rumo da referência: +x de −z).
+            foreach (var (tick, yaw) in new[] { (0, 3f), (9, 30f) })
+            {
+                var p = With(Draw(tick), asset.Textures[1])[10].P0 - anchorBirth;
+                Assert.AreEqual(yaw, Mathf.Atan2(p.x, -p.z) * Mathf.Rad2Deg, 0.01f, "giro no tick " + tick);
+            }
+        }
+
+        // Steal (18): fagulhas que correm, sobem, caem e quicam; os valores fixos são os de rand = 0 da referência, sem a
+        // inclinação (o raio no chão fica d + corrida, seja qual for o rumo sorteado).
+        static LayeredPart Sparks()
+        {
+            var sparks = Part(LayeredPartKind.Particles, 0, 50, Envelope(0f, 254f, 0, 33, 15.875f));
+            sparks.SpriteName = "particle1";
+            sparks.Count = 10;
+            sparks.Lift = 10f;
+            sparks.Around = Fixed(4f);
+            sparks.Tilt = Fixed(0f);
+            sparks.Run = Fixed(0.5f);
+            sparks.Rise = Fixed(0.6f);
+            sparks.Scale = Fixed(1f);
+            sparks.RunDragTicks = 100f;
+            sparks.RiseDragTicks = 25f;
+            sparks.Bounce = 1.5f;
+            sparks.ShrinkTicks = 50f;
+            return sparks;
+        }
+
+        [Test]
+        public void LayeredParts_ParticlesRunRiseAndFadeAsTheReference_FR10()
+        {
+            BindLayered(50, false, 0, Sparks());
+            Assert.AreEqual(10, Draw(0).Count);
+            // n = 25: subida 0,6 n (1 − (n + 1)/50) = 7,2 sobre a altura 10; corrida 0,5 (n − n(n + 1)/200) = 10,875 além de 4.
+            foreach (var q in Draw(24))
+            {
+                Assert.AreEqual(17.2f, (q.Pivot.y - anchorBirth.y) / Ro, 1e-3f, "altura");
+                Assert.AreEqual(14.875f, Flat(q.Pivot, anchorBirth) / Ro, 1e-3f, "corrida");
+            }
+            foreach (var (tick, alpha) in new[] { (33, 254), (34, 238), (48, 15) })
+                Assert.IsTrue(Draw(tick).TrueForAll(q => q.Color.a == alpha), "alpha no tick " + tick);
+            Assert.IsEmpty(Draw(49), "vida cortada pelo fim do efeito");
+        }
+
+        [Test]
+        public void LayeredParts_ParticlesBounceOffTheFeetAndRiseByTheirDrag_FR10()
+        {
+            var bounce = Sparks();
+            bounce.Lift = 0.5f;
+            bounce.Rise = Fixed(-1f);
+            bounce.RiseDragTicks = 0f;
+            BindLayered(50, false, 0, bounce);
+            Assert.AreEqual(-0.5f, (Draw(0)[0].Pivot.y - anchorBirth.y) / Ro, 1e-4f, "desce abaixo dos pés");
+            Assert.AreEqual(-0.5f + 1f / 1.5f, (Draw(1)[0].Pivot.y - anchorBirth.y) / Ro, 1e-4f, "quica com 1/1,5 da velocidade");
+
+            // Detoxify (21): subida v0 (n − n(n + 1)/160) com v0 0,3: 8,775 em n = 39; a cada 5 ticks.
+            var rise = Part(LayeredPartKind.Particles, 0, 40, Envelope(25.4f, 254f, 10, 31, 31.75f));
+            rise.SpriteName = "particle1";
+            rise.EveryTicks = 5;
+            rise.LastTick = 60;
+            rise.Around = Fixed(2f);
+            rise.Rise = Fixed(0.3f);
+            rise.RiseDragTicks = 80f;
+            rise.Scale = Fixed(0.4f);
+            BindLayered(100, false, 0, rise);
+            var drawn = Draw(38);
+            Assert.AreEqual(8, drawn.Count, "nascidos em 0, 5 … 35");
+            Assert.AreEqual(8.775f, (drawn[0].Pivot.y - anchorBirth.y) / Ro, 1e-3f);
+            Assert.AreEqual(2f, Flat(drawn[0].Pivot, anchorBirth) / Ro, 1e-3f, "não corre");
+        }
+
+        // First Aid (309): um brilho voltado à câmera, 12 acima, que oscila de tamanho.
+        [Test]
+        public void LayeredParts_WorldBillboardGlowsAsTheReference_FR10()
+        {
+            var glow = Part(LayeredPartKind.Billboard, 0, 299, Envelope(4f, 80f, 20, 99, 1f));
+            glow.Color = new Color32(0x96, 0x96, 0xFA, 0xFF);
+            glow.Additive = true;
+            glow.Lift = 12f;
+            glow.Half = new Vector2(10f, 10f) / Mathf.Sqrt(2f);
+            glow.RandomSpin = true;
+            glow.Wobble = 0.05f;
+            glow.WobbleSpeed = 3f;
+            BindLayered(299, false, 1, glow);
+
+            var q = Draw(0)[0];
+            AssertNear(anchorBirth + Vector3.up * (12f * Ro), q.Pivot, 1e-4f, "12 acima dos pés de quando nasceu");
+            Assert.That(Vector3.Distance(q.P0, q.P2) * 0.5f / Ro, Is.InRange(9.5f - 1e-3f, 10.5f + 1e-3f), "meia diagonal 10 ± 0,5");
+            Assert.AreEqual(new Color32(0x96, 0x96, 0xFA, 4), q.Color);
+            // alpha 4 por tick até 80 em n = 20, 80 até 100, 79 em 101, 1 em 179, 0 em 180: 179 desenhos visíveis
+            foreach (var (n, alpha) in new[] { (20, 80), (100, 80), (101, 79), (179, 1) })
+                Assert.AreEqual(alpha, Draw(n - 1)[0].Color.a, "n = " + n);
+            int visible = 0;
+            for (int tick = 0; tick < 299; tick++) visible += Draw(tick).Count;
+            Assert.AreEqual(179, visible);
+        }
+
+        // Decrease AGI (38): a placa que desce na tela e as faixas cruzadas que caem.
+        static LayeredPart[] DecreaseAgiParts()
+        {
+            var sign = Part(LayeredPartKind.Billboard, 0, 100, Envelope(13.33f, 200f, 14, 84, 13.33f));
+            sign.Overlay = sign.Screen = true;
+            sign.Lift = 80f;
+            sign.LiftSpeed = -1f;
+            sign.LiftCurve = 0.005f;
+            sign.Half = new Vector2(40f, 10f);
+            var blades = Part(LayeredPartKind.Streaks, 1, 50, Envelope(10f, 200f, 20, 29, 10f));
+            blades.Crossed = true;
+            blades.EveryTicks = 2;
+            blades.LastTick = 50;
+            blades.Lift = 20f;
+            blades.LiftCurve = -0.0075f;
+            blades.Width = Fixed(0.18f);
+            blades.Length = Fixed(3f);
+            blades.Distance = Fixed(2f);
+            return new[] { sign, blades };
+        }
+
+        [Test]
+        public void LayeredParts_SinkingSignAndFallingCrossedBlades_FR10()
+        {
+            BindLayered(100, true, 2, DecreaseAgiParts());
+            // A placa: 79,01 acima em a = 0, 30,5 em 98; 80 × 20 pixels; alpha 13, 200, 200, 13.
+            foreach (var (tick, alpha) in new[] { (0, 13), (14, 200), (84, 200), (98, 13) })
+            {
+                var q = With(Draw(tick), asset.Textures[0])[0];
+                float expected = 80f - (tick + 1) + 0.005f * (tick + 1) * (tick + 2);
+                Assert.AreEqual(expected, OnScreen(q.Center, anchorNow).y, 0.01f, "altura no tick " + tick);
+                if (tick == 0) Assert.AreEqual(79.01f, expected, 1e-3f);
+                if (tick == 98) Assert.AreEqual(30.5f, expected, 1e-3f);
+                Assert.AreEqual(80f, OnScreen(q.P1, q.P0).x, 0.01f);
+                Assert.AreEqual(20f, OnScreen(q.P0, q.P3).y, 0.01f);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+            }
+            Assert.IsEmpty(With(Draw(99), asset.Textures[0]));
+
+            Assert.AreEqual(2, With(Draw(0), asset.Textures[1]).Count, "duas faixas por risco");
+            Assert.AreEqual(4, With(Draw(2), asset.Textures[1]).Count);
+            // O risco nascido em 0 cai 0,0075 n(n + 1): topo 20 + 3 − 19,125 em n = 50; a 2 do centro; alpha 10 em 48.
+            var blade = With(Draw(48), asset.Textures[1]);
+            float top = Mathf.Max(blade[0].P0.y, blade[0].P1.y) - anchorNow.y;
+            Assert.AreEqual(20f + 3f - 0.0075f * 49f * 50f, top / Ro, 1e-3f);
+            Assert.AreEqual(2f, Flat(blade[0].Center, anchorNow) / Ro, 1e-3f);
+            Assert.AreEqual(10, blade[0].Color.a);
+            Assert.AreEqual(0.36f, Vector3.Distance(blade[0].P0, blade[0].P1) / Ro, 1e-4f, "largura 2 × 0,18");
+            AssertNear(blade[0].Center, blade[1].Center, 1e-5f, "as duas faixas se cruzam");
+        }
+
+        [Test]
+        public void LayeredParts_MoreThanOneParticlePartIsALayoutProblem_FR10()
+        {
+            asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Procedural;
+            asset.Authored = new AuthoredData
+            {
+                Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                Params = new LayeredPartsParams { LengthTicks = 50, Parts = new[] { Sparks(), Sparks() } },
+            };
+            asset.Textures = new Texture2D[0];
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+            Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem));
+            StringAssert.Contains("particle", problem);
+        }
+
+        [Test]
+        public void LayeredParts_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            var parts = new List<LayeredPart>(EndureParts());
+            foreach (var part in MagnumParts())
+            {
+                var moved = part;
+                moved.Texture += 2;
+                parts.Add(moved);
+            }
+            parts.Add(Sparks());
+            BindLayered(80, true, 4, parts.ToArray());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
     }
 }

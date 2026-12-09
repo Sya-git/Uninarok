@@ -70,6 +70,19 @@ namespace Uninarok.Effects.Tests
         const string SpikeLine27 = "texture/effect/_authored/spike_line/27.proc";
         const string SpikeLine28 = "texture/effect/_authored/spike_line/28.proc";
 
+        // Os efeitos de partes elementares de first.rs (SPEC-0014 FR-10, D33): id e partes, na ordem dos lotes.
+        static readonly (int Id, LayeredPartKind[] Kinds)[] LayeredEntries =
+        {
+            (11, new[] { LayeredPartKind.Billboard, LayeredPartKind.Streaks }),
+            (17, new[] { LayeredPartKind.GroundRing, LayeredPartKind.GroundRing, LayeredPartKind.Dome }),
+            (18, new[] { LayeredPartKind.Particles }),
+            (21, new[] { LayeredPartKind.Particles }),
+            (38, new[] { LayeredPartKind.Billboard, LayeredPartKind.Streaks }),
+            (309, new[] { LayeredPartKind.Billboard }),
+        };
+
+        static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
+
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
             (FireBall, "projectile", typeof(ProjectileParams)),
@@ -99,6 +112,12 @@ namespace Uninarok.Effects.Tests
             (ConeKey(845), "performer_cones", typeof(PerformerConesParams)),
             (SpikeLine27, "spike_line", typeof(SpikeLineParams)),
             (SpikeLine28, "spike_line", typeof(SpikeLineParams)),
+            (LayeredKey(11), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(17), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(18), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(21), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(38), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(309), "layered_parts", typeof(LayeredPartsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -158,6 +177,12 @@ namespace Uninarok.Effects.Tests
                 "texture/effect/pok3.tga");
             foreach (var key in new[] { Heal1143, Heal1144 })
                 AssertTextures(key, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(LayeredKey(11), "texture/effect/endure.tga", "texture/effect/alpha_down.tga");
+            AssertTextures(LayeredKey(17), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
+            AssertTextures(LayeredKey(18));
+            AssertTextures(LayeredKey(21));
+            AssertTextures(LayeredKey(38), "texture/effect/slow.bmp", "texture/effect/ac_center2.tga");
+            AssertTextures(LayeredKey(309), "texture/effect/pikapika2.bmp");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -439,6 +464,32 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, "ReachRo", Text(p.ReachRo));
         }
 
+        [Test]
+        public void Doubtful_LayeredPartsListTheirReferenceValues_FR10()
+        {
+            foreach (var entry in LayeredEntries)
+            {
+                var a = Load(LayeredKey(entry.Id));
+                var p = (LayeredPartsParams)a.Authored.Params;
+                CollectionAssert.AreEqual(entry.Kinds, p.Parts.Select(part => part.Kind).ToArray(), entry.Id + " partes");
+                AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+                AssertLine(a, "FollowsAnchor", Text(p.FollowsAnchor));
+                for (int i = 0; i < p.Parts.Length; i++)
+                {
+                    var part = p.Parts[i];
+                    string name = "Parts[" + i + "].";
+                    AssertLine(a, name + "Kind", part.Kind.ToString());
+                    AssertLine(a, name + "LifeTicks", Text(part.LifeTicks));
+                    AssertLine(a, name + "Births", "first " + Text(part.FirstTick) + ", every " + Text(part.EveryTicks) + ", last "
+                        + Text(part.LastTick) + ", count " + Text(part.Count));
+                    var e = part.Alpha;
+                    AssertLine(a, name + "Alpha", "step " + Text(e.Step) + ", max " + Text(e.Max) + ", rise " + Text(e.RiseTicks)
+                        + ", fall from " + Text(e.FallFrom) + ", fall step " + Text(e.FallStep));
+                    if (part.Kind == LayeredPartKind.Particles) AssertLine(a, name + "SpriteName", part.SpriteName);
+                }
+            }
+        }
+
         static string Text(object value)
         {
             switch (value)
@@ -677,6 +728,27 @@ namespace Uninarok.Effects.Tests
             var drawn = Draw(0);
             Assert.AreEqual(4 * 8, drawn.Count, "oito espinhos de uma vez");
             Assert.IsTrue(drawn.All(t => t == asset.Textures[0]));
+        }
+
+        [Test]
+        public void LayeredParts_DrawEveryPartWithItsTextureOrRealSprite_FR10()
+        {
+            foreach (var entry in LayeredEntries)
+            {
+                TearDown();
+                Bind(LayeredKey(entry.Id), 1);
+                var p = (LayeredPartsParams)asset.Authored.Params;
+                var drawn = Draw(5);
+                Assert.IsNotEmpty(drawn, entry.Id + " no tick 5");
+                foreach (var part in p.Parts)
+                {
+                    if (part.Kind == LayeredPartKind.Particles)
+                        Assert.IsTrue(drawn.All(SpritePages(part.SpriteName).Contains), entry.Id + " só páginas do sprite");
+                    else
+                        Assert.IsTrue(drawn.Contains(asset.Textures[part.Texture]), entry.Id + " parte " + part.Kind);
+                }
+                Assert.IsEmpty(Draw(p.LengthTicks), entry.Id + " depois da duração");
+            }
         }
 
         [TestCase(Heal312)]

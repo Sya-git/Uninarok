@@ -1,0 +1,7 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+11,,0,Procedural,texture/effect/_authored/layered_parts/11.proc,effect/ef_endure.wav,0,,,1,,1,,,,Lead,1,
+17,,0,Procedural,texture/effect/_authored/layered_parts/17.proc,effect/ef_magnumbreak.wav,0,,,1,,0,,,,Lead,1,
+18,,0,Procedural,texture/effect/_authored/layered_parts/18.proc,effect/ef_steal.wav,0,,,1,,0,,,,Lead,1,
+21,,0,Procedural,texture/effect/_authored/layered_parts/21.proc,effect/ef_detoxication.wav,0,,,1,,0,,,,Lead,1,
+38,,0,Procedural,texture/effect/_authored/layered_parts/38.proc,effect/ef_decagility.wav,0,,,1,,1,,,,Lead,1,
+309,,0,Procedural,texture/effect/_authored/layered_parts/309.proc,_heal_effect.wav,0,,,1,,0,,,,Lead,1,

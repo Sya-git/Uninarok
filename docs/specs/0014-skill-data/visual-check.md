@@ -22,12 +22,12 @@ Contagens (skills na lista: 366):
 
 | Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação |
 |---|---|---|---|---|---|---|---|
-| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309 | reprovada | O efeito 309 só tem som; no GIF há raios azulados fracos em volta do conjurador. |
+| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309 | aprovada | O efeito 309 desenha o brilho azulado fraco que pulsa no conjurador (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
 | 143 | NV_TRICKDEAD | Play Dead | Fingir de Morto | JT_NOVICE | sem efeito | reprovada | No GIF o personagem cai; o cliente não trata o estado (WorldSession.OnStatusChange só trata o delay). |
 | 5 | SM_BASH | Bash | Golpe Fulminante | JT_SUPERNOVICE | Casting 16; Hit 0, 1 | aprovada | O clarão vem do efeito por golpe (16) e os golpes (0, 1) conferem. Conferido no preview e no código, não em jogo. |
 | 6 | SM_PROVOKE | Provoke | Provocar | JT_SUPERNOVICE | Target 67; Casting 16; Hit 0; Success 67 | aprovada | Efeito 67 confere. Conferido no preview do editor, não em jogo. |
-| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49, 17 | reprovada | Falta a esfera de fogo que cresce no conjurador; o efeito 17 só desenha um anel fino. |
-| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11 | reprovada | O efeito 11 só tem som; faltam o ideograma com círculo verde e os raios. |
+| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49, 17 | aprovada | O efeito 17 desenha a cúpula de fogo que cresce e gira em volta do conjurador e os dois anéis no chão (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11 | aprovada | O efeito 11 desenha o ideograma no círculo verde, que encolhe, e os raios que fecham nele (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
 | 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito | não conferida |  |
 | 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | não conferida |  |
 | 12 | MG_SAFETYWALL | Safety Wall | Escudo Mágico | JT_SUPERNOVICE | sem efeito | não conferida |  |

@@ -1,0 +1,392 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: 38.proc
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/layered_parts/38.proc
+  Kind: 5
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames:
+  - texture/effect/slow.bmp
+  - texture/effect/ac_center2.tga
+  Textures:
+  - {fileID: 2800000, guid: d9a5dd6d0afe47d4aaf6858eb7558ab6, type: 3}
+  - {fileID: 2800000, guid: 9a096c942c2e42749b7737e6474e9723, type: 3}
+  Authored:
+    Facing: 0
+    Texture: -1
+    SrcBlend: 5
+    DstBlend: 6
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 1
+    Alpha:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 35
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: 0, y: 0, z: 0}
+    StartMax: {x: 0, y: 0, z: 0}
+    EndMin: {x: 0, y: 0, z: 0}
+    EndMax: {x: 0, y: 0, z: 0}
+    Motion:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: layered_parts
+    Params:
+      rid: 3320686967181803602
+  Length: 0
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - 'LengthTicks: 100, source rustnarok 5f860af, a verificar'
+  - 'FollowsAnchor: true, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Kind: Billboard, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Texture: 0 (texture/effect/slow.bmp), source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Births: first 0, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].LifeTicks: 100, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Alpha: step 13.33, max 200, rise 14, fall from 84, fall step 13.33, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Color: (0xFF, 0xFF, 0xFF), additive false, overlay true, screen true, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Lift: 80, speed -1, curve 0.005, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Half: (40, 10), speed 0, curve 0, ticks 0, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Spin: random false, wobble 0, wobble speed 0, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Kind: Streaks, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Texture: 1 (texture/effect/ac_center2.tga), source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Births: first 0, every 2, last 50, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].LifeTicks: 50, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Alpha: step 10, max 200, rise 20, fall from 29, fall step 10, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Color: (0xFF, 0xFF, 0xFF), additive false, overlay false, screen false, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Lift: 20, speed 0, curve -0.0075, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Width: 0.18 to 0.18, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Length: 3 to 8.9, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Distance: 2 to 8, speed 0, curve 0, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Crossed: true, source rustnarok 5f860af, a verificar'
+  - 'Parts[0]: a placa que desce (first.rs DECREASE_AGI, shapes), source rustnarok 5f860af, a verificar'
+  - "Parts[1]: as faixas cruzadas que caem (first.rs blades), sem a inclina\xE7\xE3o de 1\xB0 da refer\xEAncia, source rustnarok 5f860af, a verificar"
+  - 'Unidades: RO (RoUnitsPerCell) no mundo, pixels de tela (PixelsPerCell) nas partes screen, source rustnarok 5f860af, a verificar'
+  - 'SrcBlend/DstBlend: 5 / 6, source rustnarok 5f860af, a verificar'
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3320686967181803602
+      type: {class: LayeredPartsParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
+      data:
+        LengthTicks: 100
+        FollowsAnchor: 1
+        Parts:
+        - Kind: 0
+          Texture: 0
+          SpriteName: 
+          FirstTick: 0
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 100
+          Alpha:
+            Step: 13.33
+            Max: 200
+            FallStep: 13.33
+            RiseTicks: 14
+            FallFrom: 84
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 1
+          Screen: 1
+          Lift: 80
+          LiftSpeed: -1
+          LiftCurve: 0.005
+          Half: {x: 40, y: 10}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 0
+            Max: 0
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+        - Kind: 1
+          Texture: 1
+          SpriteName: 
+          FirstTick: 0
+          EveryTicks: 2
+          LastTick: 50
+          Count: 1
+          LifeTicks: 50
+          Alpha:
+            Step: 10
+            Max: 200
+            FallStep: 10
+            RiseTicks: 20
+            FallFrom: 29
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 20
+          LiftSpeed: 0
+          LiftCurve: -0.0075
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0.18
+            Max: 0.18
+          Length:
+            Min: 3
+            Max: 8.9
+          Distance:
+            Min: 2
+            Max: 8
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 1
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 0
+            Max: 0
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0

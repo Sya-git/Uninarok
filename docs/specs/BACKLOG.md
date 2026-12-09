@@ -104,3 +104,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, visto em jogo pelo dono em 2026-12-08) Venom Dust / Névoa Tóxica (`AS_VENOMDUST`, efeitos 124 e 171): sprite faltando.
 - (SPEC-0014/0012, visto em jogo pelo dono em 2026-12-08) A aura de cast aparece gigante. O dono espera haver outros erros visuais; a conferência de `visual-check.md` ainda não foi feita.
 - (SPEC-0015, visto no plano da 0017; não verificado num build) `SkillSettings.EffectsCategory` aponta direto para a pasta `Settings/Audio`, que é Addressables: num build, a categoria e o mixer podem ser duplicados e o volume de efeitos não valer nos sons de skill.
+- (SPEC-0014 T13.1) `Assets/Data/Effects/Authored/texture/effect/_authored/magnumbreak/ring.cylinder.asset`: sem nenhuma linha que o use depois que o efeito 17 virou `layered_parts`.

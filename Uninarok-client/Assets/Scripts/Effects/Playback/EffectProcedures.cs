@@ -63,7 +63,8 @@ namespace Uninarok.Effects
 
     /// <summary>
     /// O registro de procedurais por nome (plano 4.14): <c>projectile</c>, <c>fall_per_hit</c>, <c>rising_bands</c>,
-    /// <c>arc_per_hit</c>, <c>burst</c>, <c>performer_cones</c> e <c>spike_line</c>. Um nome fora daqui toca o placeholder com um aviso.
+    /// <c>arc_per_hit</c>, <c>burst</c>, <c>performer_cones</c>, <c>spike_line</c> e
+    /// <c>layered_parts</c>. Um nome fora daqui toca o placeholder com um aviso.
     /// </summary>
     [NoAutoStaticsCleanup] // instâncias sem estado, criadas uma vez: nada a limpar
     public static class EffectProcedures
@@ -75,6 +76,7 @@ namespace Uninarok.Effects
         static readonly IEffectProcedure Burst = new BurstProcedure();
         static readonly IEffectProcedure PerformerCones = new PerformerConesProcedure();
         static readonly IEffectProcedure SpikeLine = new SpikeLineProcedure();
+        static readonly IEffectProcedure LayeredParts = new LayeredPartsProcedure();
 
         public static bool TryGet(string name, out IEffectProcedure p)
         {
@@ -87,6 +89,7 @@ namespace Uninarok.Effects
                 case "burst": p = Burst; break;
                 case "performer_cones": p = PerformerCones; break;
                 case "spike_line": p = SpikeLine; break;
+                case "layered_parts": p = LayeredParts; break;
                 default: p = null; break;
             }
             return p != null;

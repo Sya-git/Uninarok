@@ -107,6 +107,61 @@ namespace Uninarok.Effects
         public EffectRange AroundRo, HalfRo, HeightRo, PitchDegrees;     // sorteios por espinho
     }
 
+    // Família `layered_parts` (SPEC-0014 FR-10, D33; PLAN-0012 4.14): um efeito montado de poucas partes elementares, cada
+    // uma com seus nascimentos, vida e envoltória de alpha. Uma parte nascida no tick b vive min(LifeTicks, LengthTicks − b − 1)
+    // ticks: o fim do efeito a corta. Curvas por idade n (1 no tick em que a parte nasce): v(n) = base + Speed × n + Curve ×
+    // n(n + 1). Comprimentos em unidades RO; nas partes `Screen`, em pixels de tela (EffectSettings.PixelsPerCell).
+    [Serializable] public sealed class LayeredPartsParams : EffectProcedureParams
+    {
+        public int LengthTicks;                   // duração do efeito
+        public bool FollowsAnchor;                // true: a âncora de agora; false: a do nascimento
+        public LayeredPart[] Parts;               // no máximo uma parte Particles
+    }
+
+    // Billboard: quadrado voltado à câmera. Streaks: riscos com ângulo, tamanho e distância sorteados. GroundRing: anel
+    // deitado no chão. Dome: esfera de linhas e colunas que gira. Particles: sprites que andam, sobem e quicam.
+    public enum LayeredPartKind : byte { Billboard, Streaks, GroundRing, Dome, Particles }
+
+    [Serializable] public struct LayeredPart
+    {
+        public LayeredPartKind Kind;
+        public int Texture;                       // índice em asset.Textures (todas menos Particles)
+        public string SpriteName;                 // só Particles
+        public int FirstTick, EveryTicks, LastTick, Count;       // nascimentos em FirstTick + k × EveryTicks até LastTick
+                                                                 // (EveryTicks 0: um só), Count objetos em cada um
+        public int LifeTicks;
+        public LayeredAlpha Alpha;
+        public Color Color;                       // rgb que multiplica a textura; o alpha vem da envoltória
+        public bool Additive;                     // soma (DstBlend 2); senão, o blend do asset
+        public bool Overlay;                      // sem teste de profundidade, por cima da cena
+        public bool Screen;                       // Billboard e Streaks: chapado na tela a partir dos pés, em pixels
+        public float Lift, LiftSpeed, LiftCurve;  // altura sobre os pés
+        // Billboard
+        public Vector2 Half;                      // meia largura e meia altura
+        public float HalfSpeed, HalfCurve;        // somados às duas metades
+        public int HalfTicks;                     // a idade da curva para em HalfTicks (0: não para)
+        public bool RandomSpin;                   // giro sorteado de 0 a 360 graus
+        public float Wobble, WobbleSpeed;         // tamanho × (1 + Wobble × sen(grau inteiro de fase sorteada + WobbleSpeed × n))
+        // Streaks: meia largura, meia altura e distância ao centro sorteadas; rumo sorteado de 0 a 360
+        public EffectRange Width, Length, Distance;
+        public float DistanceSpeed, DistanceCurve;
+        public bool Crossed;                      // no mundo: duas faixas em pé, cruzadas, em vez de um risco na tela
+        // GroundRing (raio de fora, largura até MaxWidth) e Dome (raio; Rows × Segments células que giram TurnPerTick)
+        public float RadiusSpeed, RadiusCurve, MaxWidth;
+        public int Segments, Rows;
+        public float TurnPerTick;
+        // Particles: distância ao centro, inclinação da saída, velocidade de corrida e de subida, escala (sorteios)
+        public EffectRange Around, Tilt, Run, Rise, Scale;
+        public float RunDragTicks, RiseDragTicks; // a velocidade perde a inicial / DragTicks por tick (0: não perde)
+        public float Bounce;                      // descendo abaixo dos pés, a subida vira −subida / Bounce (0: não quica)
+        public float ShrinkTicks;                 // escala × (1 − n / ShrinkTicks) (0: não encolhe)
+        public float SpinPerTick;                 // graus
+    }
+
+    // Alpha 0..255 na idade a (0 no nascimento): Step × (a + 1) até Max enquanto a < RiseTicks; Max até FallFrom; depois
+    // Max − FallStep × (a − FallFrom). Truncado ao inteiro.
+    [Serializable] public struct LayeredAlpha { public float Step, Max, FallStep; public int RiseTicks, FallFrom; }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
     // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
