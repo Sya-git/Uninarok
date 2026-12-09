@@ -1,13 +1,13 @@
 # PLAN-0019: Janela de skills
 
-| Implements | [spec.md](spec.md) | Status | Draft | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, skin, input e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md) (usados sem redefinir); `OwnSkills`, `OwnSkillUse` do [PLAN-0015](../0015-skills/plan.md) §4.2, §4.3; catálogo do [PLAN-0014](../0014-skill-data/plan.md) §4.1-§4.3 (anotado no §4.3); ícones do [PLAN-0008](../0008-sprite-catalog/plan.md). Normativos: [PARAMETER_CHANGE.md](../0001-networking-core/Packets/In/MapServer/PARAMETER_CHANGE.md), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md). Referência visual: as capturas do cliente original enviadas pelo responsável em 2026-12-09 (acólito com 0 pontos; noviço com 1 ponto; clique pendente em Diminuir Agilidade; hover com pré-requisitos; a janela inteira numa tela 2K, medida no §4.5). Personagem da janela (FR-8): `UnitView`, `UnitSystem` e `UnitPreviewStage` do [PLAN-0009](../0009-unit-display/plan.md); `WorldPresenter` e `EntityLookMapping` do [PLAN-0010](../0010-world-session/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
 
 ## 1. Restrições e premissas
 
-Base para FR-1 a FR-9.
+Base para FR-1 a FR-10.
 
 - UI Toolkit em runtime sobre a base da SPEC-0018 (`UiWindow`, `UiWindowManager`, `UiSkin`, `UiWorldBinder.HotkeysAllowed`). Nenhuma biblioteca nova.
 - A interface não envia pacotes: pede ao jogo (`OwnSkillUse.Learn`, `OwnSkillUse.Choose`) e lê o modelo (`OwnSkills`, `OwnStatus`, catálogo). Os níveis pendentes (FR-3) são estado do modelo da janela, sem pacote até o Aplicar.
@@ -24,6 +24,8 @@ Base para FR-1 a FR-9.
 | SP por nível em runtime | só o do aprendido | `OwnSkill.Sp` (do servidor, nível aprendido; 0 nas de nível 0) |
 | Janelas, skin, minimizar, fechar ao sair | PLAN-0018 (a implementar antes) | `UiRoot.Windows`, `UiRoot.Skin` (depois do `Awake`); `UiWindowManager.CloseAll()` e o evento `Closed` (X, `Esc`, `Close`, `CloseAll`); `UiWindow.ShowMinimize` e `MinimizeClicked`; `Clamp` também quando a janela muda de tamanho; o `UiWorldBinder` chama `CloseAll` ao sair do jogo |
 | Slot da árvore | não | `RoSkillClientTables.ReadTree` ordena por slot e descarta o número |
+| Descrição de skill (FR-10) | não | `skilldescript.lub` está em `luafiles514/lua files/skillinfoz/` e nenhum leitor o lê; formato conferido (§4.10) |
+| Tempos de conjuração (FR-10) | não, no cliente | só no `skill_db.conf` do Hercules (`CastTime`, `FixedCastTime`, `AfterCastActDelay`, `CoolDown`); `RoSkillDb` não os lê (§4.10) |
 | Saber que a lista do servidor chegou | não | `OwnSkills` não distingue "vazia" de "ainda não recebida" |
 | Personagem atual na sessão | não | `SessionContext.CharacterId` existe; `WorldSession` não o expõe |
 | Catálogo em `World.UI` | não | `WorldBootstrap.SkillDb` é `internal` |
@@ -52,7 +54,7 @@ Base para FR-1 a FR-9.
 
 ## 2. Arquitetura
 
-Satisfaz FR-1 a FR-9.
+Satisfaz FR-1 a FR-10.
 
 ```mermaid
 flowchart LR
@@ -78,12 +80,12 @@ flowchart LR
 
 ## 3. Assemblies e arquivos
 
-Satisfaz FR-1 a FR-9. Nenhum assembly novo.
+Satisfaz FR-1 a FR-10. Nenhum assembly novo.
 
 | Assembly | Arquivo | Mudança |
 |---|---|---|
 | `Uninarok.SkillData` | `Scripts/SkillData/SkillRecords.cs`, `SkillCatalogAsset.cs`, `SkillDatabase.cs` | campos e consultas do §4.1 |
-| `Uninarok.RoImport.Core` | `Editor/RoImport/Core/Skills/RoSkillInfo.cs`, `RoSkillClientTables.cs`, `RoSkillDataBuilder.cs`, `RoSkillDataResult.cs`, `RoSkillDataReport.cs`, `RoSkillDb.cs` (`SPCost`); novo `RoSkillTreeDb.cs` | leitura, cópia e listagem (§4.1) |
+| `Uninarok.RoImport.Core` | `Editor/RoImport/Core/Skills/RoSkillInfo.cs`, `RoSkillClientTables.cs`, `RoSkillDataBuilder.cs`, `RoSkillDataResult.cs`, `RoSkillDataReport.cs`, `RoSkillDb.cs` (`SPCost` e tempos de conjuração, §4.10); novo `RoSkillTreeDb.cs` | leitura, cópia e listagem (§4.1) |
 | `Uninarok.RoImport.Editor` | `Editor/RoImport/Editor/Skills/RoSkillDataImporter.cs`, `RoImportSettings` / `RoImportOptions` (`SkillTreePath`) | grava os arrays novos |
 | `Uninarok.World` | `Scripts/World/Combat/OwnStatus.cs` | `SkillPoints` (§4.2) |
 | | `Scripts/World/Skills/OwnSkills.cs` | `ListReceived` |
@@ -97,6 +99,9 @@ Satisfaz FR-1 a FR-9. Nenhum assembly novo.
 | `Uninarok.World.UI` (+ `Uninarok.SpriteCatalog`, `Uninarok.Units`, `Unity.Addressables`, `Unity.ResourceManager`; `Uninarok.UI` já vem da SPEC-0018) | `Scripts/World/UI/SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs`, `SkillWindowBinder.cs`, `SkillIconCache.cs`, `PlayerPrefsSkillLevelStore.cs`, `PlayerPrefsSkillWindowModeStore.cs`, `SkillWindowPortrait.cs` (novos) | vista em grade e em lista, ligação, ícones, persistência, personagem (§4.5, §4.6, §4.8, §4.9) |
 | `Uninarok.World.UI` | `Scripts/World/UI/SkillWindowSkin.cs` (novo) | peças da janela de skills (§4.7, D4) |
 | `Uninarok.RoImport.Editor` (+ `Uninarok.World.UI`) | `Editor/RoImport/Editor/Ui/RoSkillWindowSkinImporter.cs` (novo) | gera `SkillWindowSkin.asset` (§4.7) |
+| `Uninarok.SkillData` | `Scripts/SkillData/SkillDescriptionAsset.cs`, `SkillDescriptions.cs` (novos) | descrições (§4.10) |
+| `Uninarok.RoImport.Core` / `.Editor` | `RoSkillClientTables.cs` (`ReadDescriptions`), `RoSkillDataImporter.cs` | lê `skilldescript.lub` e grava `Data/Skills/SkillDescriptions.asset` (§4.10) |
+| `Uninarok.World.UI` | `Scripts/World/UI/SkillDescriptionWindow.cs` (novo) | janela de descrição, usada também pela SPEC-0020 (§4.10) |
 | Assets | `UI/SkillWindow.uss` (novo); `Data/UI/SkillWindowSkin.asset` (gerado); `Data/Skills/SkillCatalog.asset` (reimportado, §7) | |
 | Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin` |
 | Cena | `Bootstrap`: `SkillWindowBinder` no objeto do `UiWorldBinder` | |
@@ -135,7 +140,7 @@ public sealed class SkillDatabase
 // Uninarok.RoImport.Core.Skills
 public sealed class RoSkillInfo { public bool SeparateLevels; public (int Skill, int Level)[] Needs; public int[] SpAmount; /* + MaxLv, Names */ }
 public sealed class RoSkillClientTables { public IReadOnlyDictionary<int, int[]> TreeSlotsByJob; }   // paralelo a TreeByJob
-public sealed class RoServerSkill { public int[] SpCost { get; } }       // skill_db.conf; vazio sem SPCost
+public sealed class RoServerSkill { public int[] SpCost { get; } public int[] CastTime, FixedCastTime, AfterCastActDelay, CoolDown; }   // skill_db.conf; vazio sem o campo (§4.10)
 public sealed class RoSkillTreeDb                                          // skill_tree.conf, só para a listagem
 {
     public static bool TryRead(string text, out RoSkillTreeDb db, out string reason);
@@ -342,7 +347,7 @@ flowchart TB
   - Célula vazia: só o fundo (quadrado arredondado).
 - **Rodapé:** sem pendentes, `Pontos de habilidade: N`; com pendentes, `Pontos de habilidade: restantes(pendentes) / total`, os pendentes em vermelho (captura 3). Aplicar e Resetar à direita, `SetEnabled` por `CanApply` e por pendentes sem `Applying`. No canto inferior esquerdo, um `Image` com a `RenderTexture` do personagem (§4.8), sem interação (`PickingMode.Ignore`).
 - **Textos fixos** como nas capturas: título "Habilidades", "Pontos de habilidade", "Aplicar", "Resetar". Nomes de skill por `SkillDatabase.DisplayName(id, SkillLanguage.PtBr)` (as capturas usam os nomes pt-BR).
-- **Eventos** (iguais na grade e na lista): todo `ClickEvent` na célula ou linha → `model.Click`; com `clickCount == 2`, também `model.Use` (§4.3, duplo clique); setas → `model.Step` (ignoram a célula); `PointerEnterEvent`/`PointerLeaveEvent` → `model.Hover`; botões → `Apply`, `ResetPending`.
+- **Eventos** (iguais na grade e na lista): todo `ClickEvent` na célula ou linha → `model.Click`; com `clickCount == 2`, também `model.Use` (§4.3, duplo clique); setas → `model.Step` (ignoram a célula); `PointerEnterEvent`/`PointerLeaveEvent` → `model.Hover`; botões → `Apply`, `ResetPending`; botão direito → janela de descrição (§4.10), sem `model.Click`.
 - **Tooltip** (D17): um só `Label` por janela, numa camada acima da grade, com `PickingMode.Ignore`; no hover recebe o nome completo e fica junto do cursor; some no `PointerLeave`.
 - Textos só no `Refresh`; números de 0 a 999 de uma tabela de strings feita uma vez.
 - `SkillIconCache`: `SpriteCatalog.LoadAsync(SpriteCatalogCategory.SkillIcons)` na primeira abertura; por skill, `TryGetSkillIcon` + `LoadStill`, guardado por id. Falha: um `LogWarning` e células sem ícone.
@@ -362,7 +367,9 @@ public sealed class SkillWindowBinder : MonoBehaviour
     public StyleSheet Style;          // SkillWindow.uss
     public SkillWindowSkin SkillSkin; // Data/UI/SkillWindowSkin.asset (§4.7)
     public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // proposta do §4.5, em fração da tela
+    public SkillDescriptionAsset Descriptions;                          // Data/Skills/SkillDescriptions.asset (§4.10)
     public void Toggle();
+    public void ShowDescription(int skillId, UiWindow owner);          // FR-10; também chamado pela SPEC-0020
 }
 ```
 
@@ -392,7 +399,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 
 | Peça | Origem | O que se viu nas folhas | Uso |
 |---|---|---|---|
-| Moldura: título, rodapé, fechar, minimizar | base (PLAN-0018 §4.5: `titlebar_*`, `btnbar_*`, `sys_close_*`, `sys_mini_*`) | `sys_mini_off`/`_on` 11 × 11, botão redondo azul; `titlebar_*` 12 × 17 em degradê azul | da `UiWindow`, sem peça aqui (P22) |
+| Moldura: título, rodapé, fechar, minimizar | base (PLAN-0018 §4.5: `titlebar_*`, `btnbar_*`, `sys_close_*`, `sys_mini_*`) | `sys_mini_off`/`_on` 11 × 11, botão redondo azul; `titlebar_*` 12 × 17 em degradê azul | da `UiWindow`, sem peça aqui (D29) |
 | Célula vazia | `basic_interface/no_skill` | 24 × 24, quadrado tracejado cinza sobre fundo transparente, como nas capturas da grade | fundo da célula, sempre (a célula com skill desenha o ícone por cima) |
 | Setas de nível | `basic_interface/arw_left`, `arw_right`, `arw_right_on` | 11 × 11, triângulos azuis; `arw_right_on` mais escuro | `◄` = `arw_left`; `►` = `arw_right`, com ponteiro em cima `arw_right_on` |
 | Seta esquerda com ponteiro em cima | `arw_right_on` espelhada | `arw_left_on` **não existe** | USS `scale: -1 1` sobre `ArrowRightOn` |
@@ -430,7 +437,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 
 - As letras das abas são `Label`s com `\n` entre os caracteres ("1\na", "2\na", "E\nt\nc").
 - **Peça ausente** na conversão: a peça fica nula, um `LogWarning` por peça, uma vez (a mesma regra da base), e o elemento usa só o estilo desenhado: setas como texto `◄`/`►`, `Lv UP` como texto num quadro, botões como quadro com o `Label`, rolagem com o `Scroller` padrão.
-- **Onde ficam as peças (D4):** num `SkillWindowSkin` próprio, não na `UiSkin` da base: a base não conhece peças de uma janela. Gerado por `RoSkillWindowSkinImporter` (`Editor/RoImport/Editor/Ui/`), menu `Uninarok/RO Import/Skill window skin`, com a mesma conversão (`RoImportContext.Texture`) e a mesma regra de peça nula da base; listado em `docs/editor-tools.md` no mesmo commit. Nada muda no PLAN-0018. O botão de texto em três partes é genérico e outras janelas vão querer: P23.
+- **Onde ficam as peças (D4):** num `SkillWindowSkin` próprio, não na `UiSkin` da base: a base não conhece peças de uma janela. Gerado por `RoSkillWindowSkinImporter` (`Editor/RoImport/Editor/Ui/`), menu `Uninarok/RO Import/Skill window skin`, com a mesma conversão (`RoImportContext.Texture`) e a mesma regra de peça nula da base; listado em `docs/editor-tools.md` no mesmo commit. Nada muda no PLAN-0018. O botão de texto em três partes é genérico e outras janelas vão querer: quando outra precisar, o PLAN-0018 passa a tê-lo na `UiSkin` (D30).
 
 ### 4.8 Personagem da janela: `SkillWindowPortrait` (FR-8)
 
@@ -492,9 +499,54 @@ public sealed class SkillRowView : VisualElement   // uma linha; pool por aba, c
 - **Tamanho e posição ao alternar:** o tamanho muda (420 × 310 ↔ cerca de 238 × 300); o canto superior esquerdo fica no mesmo lugar (a captura da lista abre onde a grade estava). A posição lembrada pela base continua uma só por janela.
 - Alocação: as linhas são refeitas só quando `RowCount` muda; textos só no `Refresh`, com a tabela de números da grade.
 
+### 4.10 Janela de descrição e informação de conjuração (FR-10)
+
+```csharp
+// Uninarok.SkillData (gerado pelo Import Skill Data; nunca editado à mão)
+public sealed class SkillDescriptionAsset : ScriptableObject
+{
+    public int[] SkillIds;              // crescente
+    public int[] FirstLine, LineCount;  // paralelos a SkillIds, em Lines
+    public string[] Lines;              // linhas do arquivo sem o título, já em rich text do UI Toolkit
+}
+public sealed class SkillDescriptions
+{
+    public SkillDescriptions(SkillDescriptionAsset asset);   // nulo: tudo vazio
+    public ArraySegment<string> LinesOf(int skillId);        // vazio sem dado
+}
+
+// Uninarok.SkillData, acréscimo ao §4.1 (valores do servidor, ms, por nível)
+[Serializable] public struct SkillCastTime { public int Fixed, Variable, AfterCast, Cooldown; }
+// SkillRecord: public int FirstCast, CastCount;   SkillCatalogAsset: public SkillCastTime[] CastTimes;
+// SkillDatabase: public ArraySegment<SkillCastTime> CastTimesOf(int skillId);   // vazio sem dado
+
+// Uninarok.World.UI
+public sealed class SkillDescriptionWindow
+{
+    public const string WindowId = "skill.description", CastWindowId = "skill.cast";
+    public SkillDescriptionWindow(UiRoot root, StyleSheet style, SkillDescriptions texts, SkillDatabase db, Func<int, string> names);
+    public void Show(int skillId, UiWindow owner);   // abre ou troca o conteúdo; owner nulo: não fecha com ninguém
+    public void Close();                             // fecha também a de conjuração
+}
+```
+
+- **Descrição: dados** (formato conferido pelo responsável em 2026-12-09 com o GRF). `RoSkillClientTables.ReadDescriptions` lê `luafiles514/lua files/skillinfoz/skilldescript.lub` (1426 entradas; o de `datainfo` é outro, mais antigo, e não é lido) por `RoLubReader` + `RoLuaReader`, com `SKID` importado, no encoding dos textos pt-BR do cliente (o de `skillinfolist*`). Global `SKILL_DESCRIPT = { [SKID.X] = { "Título", "linha", … } }`:
+  - A 1ª linha é o título e não é guardada (a janela usa `DisplayName`). As outras são linhas prontas: "Nível máximo", "Pré-requisitos", "Tipo", "Descrição:", o texto e a tabela por nível ("Nível l Teleporte l Custo de SP", "[Nv 1]: … l …").
+  - `^RRGGBB` vira `<color=#RRGGBB>`; `^000000` fecha a cor (preto é a cor do texto); cor aberta no fim da linha é fechada ali. `<` literal é escapado.
+  - Nas linhas de tabela (começam com `Nível l ` ou `[Nv `), o separador ` l ` vira ` | `, como o cliente mostra.
+  - Entrada que não é tabela de strings: `log.Undecodable`, sem descrição.
+- **Asset próprio** (`Data/Skills/SkillDescriptions.asset`, gravado pelo mesmo menu do catálogo), fora do `SkillCatalog.asset`: o texto é grande e só a interface o usa. O `SkillWindowBinder` tem o campo `Descriptions` (referência direta).
+- **Conjuração: dados.** O cliente não tem esses tempos. Vêm do `db/re/skill_db.conf` do Hercules, lido na importação pelo `RoSkillDb` (que já lê o `SPCost`, §4.1) e gravados no catálogo; o runtime continua sem ler dbs do servidor (D9, D33). Campos, cada um `LvN` ou valor único, ausente = 0: `CastTime`, `FixedCastTime`, `AfterCastActDelay`, `CoolDown`. Regra Renewal do Hercules (`RENEWAL_CAST` ligado; `skill.cpp` 17620-17635), aplicada na importação: `FixedCastTime` 0 ou ausente → fixa = 20% de `CastTime` e variável = 80%; negativo → fixa 0 e variável = `CastTime`; senão fixa = `FixedCastTime` e variável = `CastTime`. Uma linha por nível até `MaxLevel` do db. Skill fora do db: sem dado. Valores base, sem DEX nem bônus. Conferido: Aumentar Agilidade (`CastTime` 800, `FixedCastTime` 200, `AfterCastActDelay` 1000, sem `CoolDown`) dá fixa 0.2s, variável 0.8s, pós 1s, recarga 0s. A captura 18 mostra pós 0.4s: vale o valor do servidor (responsável, 2026-12-09).
+- **Janela de descrição.** Uma `UiWindow` da base (arrasto pelo título ligado, `Esc` e X), uma instância só, criada na primeira abertura e registrada no `Root.Windows`. Título: `DisplayName(id, PtBr)`. Conteúdo: `ScrollView` vertical com um `Label` por linha (`enableRichText`, quebra de linha), em pool. Largura fixa e altura até um máximo, com rolagem (medidas: P7). Sem linhas: só o título. Botão de relógio na barra de título, à direita: abre a janela de conjuração; desabilitado (`SetEnabled(false)`) quando `CastTimesOf` está vazio.
+- **Janela "Informação de Conjuração"** (captura 18). Outra `UiWindow` da base, uma instância só, arrastável, `Esc` e X. Conteúdo: o nome da skill e uma tabela com uma linha por nível: `Nv. N | fixa / variável | pós / recarga`, cabeçalho "Nv. | Conjuração (Fixa, Variável) | Espera (Pós, Recarga)". Segundos com até duas casas, ponto decimal e `s` (`0.2s`, `0s`). Trocar a skill na janela de descrição atualiza esta, se aberta. Fecha quando a janela de descrição fecha.
+- **Fecha junto com o dono.** `Show` guarda o dono; no evento `Closed` da base, se a janela fechada é o dono, `Close()`. A janela de skills é o dono só quando o clique direito vem dela; aberta pela barra (SPEC-0020), o dono é nulo.
+- **Clique direito** (grade e lista): `PointerDownEvent` com `button == 1` na célula ou linha com skill → `ShowDescription(id, window)` do binder. Célula vazia: nada. Não conta como clique (FR-3) nem inicia arrasto.
+- O `SkillWindowBinder` cria e guarda a janela e expõe `ShowDescription(int skillId, UiWindow owner)`; a SPEC-0020 chama o mesmo método (as mesmas janelas nas duas telas).
+- Alocação ao abrir e ao trocar de skill: aceita (ação do jogador).
+
 ## 5. Threading e ciclo de vida
 
-Satisfaz FR-1 a FR-9 e o critério de alocação da spec §5.
+Satisfaz FR-1 a FR-10 e o critério de alocação da spec §5.
 
 - Tudo na thread principal; callbacks do Addressables já chegam nela.
 - Personagem da janela: o `UnitView` da cópia nasce na primeira abertura e vive com o binder (desativado com a janela fechada); câmera e `RenderTexture` nascem a cada abertura e são destruídas no fechamento. O passo da cópia roda no `LateUpdate` do binder (970), depois do `UnitSystem` e do mundo.
@@ -504,7 +556,7 @@ Satisfaz FR-1 a FR-9 e o critério de alocação da spec §5.
 
 ## 6. Plano de testes
 
-Satisfaz FR-1 a FR-9. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC-0015, store em memória, relógio manual). `NeedsData` = dados do cliente, dbs do Hercules ou assets gerados, ignorados com mensagem quando ausentes.
+Satisfaz FR-1 a FR-10. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC-0015, store em memória, relógio manual). `NeedsData` = dados do cliente, dbs do Hercules ou assets gerados, ignorados com mensagem quando ausentes.
 
 **Test-first:** `SkillWindowModelTests`, `SkillPendingTests`, `OwnStatusSkillPointTests`, `SkillDatabaseTests` (pré-requisitos, SP e slots) e os casos novos de `RoSkillClientTablesTests`.
 
@@ -512,7 +564,8 @@ Satisfaz FR-1 a FR-9. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC-
 |---|---|---|---|
 | `RoSkillClientTablesTests` (ampliado): `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` certos, ausentes, de tipo errado, par incompleto; só a lista base; `TreeSlotsByJob` paralelo | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
 | `RoSkillDataBuilderTests` (ampliado): campos e arrays novos copiados; job sem slots → -1; skill só do servidor sem SP | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
-| `RoSkillDbTests` (ampliado): `SPCost` por nível e valor único; seção de divergências de SP | EditMode | FR-9 | não |
+| `RoSkillDbTests` (ampliado): `SPCost`, `CastTime`, `FixedCastTime`, `AfterCastActDelay` e `CoolDown` por nível e valor único; seção de divergências de SP | EditMode | FR-9, FR-10 | não |
+| `RoSkillDataBuilderTests` (conjuração): regra 20/80 com fixa 0, fixa negativa, fixa explícita; skill fora do db sem dado | EditMode | FR-10 | não |
 | `RoSkillTreeDbTests`: pré-requisitos e `MaxLevel` por job; listagem de divergências | EditMode | FR-6 | não |
 | `SkillDatabaseTests` (ampliado): `PrerequisitesOf`, `SpCost` dentro e fora dos limites, `SlotsOf`, asset sem os arrays novos | EditMode | FR-1, FR-6, FR-9 | não |
 | `RoSkillLubMappingTests` (ampliado): 723/1558 `bSeperateLv`; 909 com `_NeedSkillList`; 1547 com `SpAmount`, nenhum menor que `MaxLv`; AL_DECAGI ← AL_INCAGI 1, AL_CURE ← AL_HEAL 2, WZ_METEOR ← MG_THUNDERSTORM 1 e WZ_SIGHTRASHER 2; slot máximo 66; slots do §1 | EditMode | FR-1, FR-4, FR-6, FR-9 | sim |
@@ -530,6 +583,11 @@ Satisfaz FR-1 a FR-9. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC-
 | `SkillWindowPlayTests`: `Alt+S` abre e fecha, `S` sozinho não, ignorado com `HotkeysAllowed` falso; `CloseAll` da base fecha e descarta os pendentes (evento `Closed`); abas visíveis e aba inicial; nome com reticências; clique soma, Aplicar envia um pedido, Resetar desabilitado sem pendentes; rodapé `0(1) / 1`; tooltip no hover; fechar com pendentes não envia nada e reabre sem eles | PlayMode | FR-1 a FR-7 | não |
 | `SkillWindowListPlayTests`: `MinimizeClicked` troca para a lista e de novo para a grade; canto superior esquerdo no lugar; modo lembrado ao reabrir; linha de Curar com `◄ Nv : 5 / 5 ►` e `Sp : 25`; `Lv UP` só nas `Raisable` e soma um pendente; hover marca as linhas dos pré-requisitos; sem personagem na lista; passiva com `Passiva`; barra de rolagem; pendentes e rodapé iguais entre os modos | PlayMode | FR-6, FR-8, FR-9 | não |
 | `SkillWindowPortraitPlayTests` (com `UnitLoader` sobre assets de teste): abrir cria câmera e `RenderTexture` na camada `UiPortrait`, fechar destrói; a cópia toca `Sit` e não está no `UnitSystem`; `Doridori` alterna a cabeça a cada 150 ms por 2 s e volta reta; o `UnitView` do mapa e o modelo não mudam e nenhum pacote sai | PlayMode | FR-8 | não |
+| `RoSkillClientTablesTests` (descrições): título descartado, linhas copiadas na ordem; `^RRGGBB`…`^000000` vira `<color>`…`</color>`; ` l ` vira ` | ` só nas linhas de tabela; `<` escapado; entrada de tipo errado listada | EditMode | FR-10 | não |
+| `SkillDescriptionsTests`: `LinesOf` com e sem dado; asset nulo; `SkillDatabase.CastTimesOf` com e sem dado | EditMode | FR-10 | não |
+| `RoSkillLubMappingTests` (descrições): 1426 entradas; `AL_TELEPORT` com as linhas da captura 17, acentos certos | EditMode | FR-10 | sim |
+| `SkillDataReferenceTests` (conjuração): Aumentar Agilidade nível 1 = 200, 800, 1000, 0 | EditMode | FR-10 | sim |
+| `SkillDescriptionPlayTests`: clique direito abre com o título; outro clique troca o conteúdo; `Esc` e X fecham; fechar a janela de skills fecha a de descrição; aberta com dono nulo não fecha com ela; clique direito não soma pendente; relógio abre a de conjuração com uma linha por nível (`0.2s`); relógio desabilitado sem dado; fechar a de descrição fecha a de conjuração | PlayMode | FR-10 | não |
 | `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, 0 B por frame | PlayMode | spec §5 | não |
 
 O visual e o roteiro no Hercules local (spec §5) são confirmados pelo responsável. Rodar só os testes da tarefa.
@@ -540,11 +598,11 @@ O visual e o roteiro no Hercules local (spec §5) são confirmados pelo respons�
 
 Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 
-- **Catálogo:** depois das tarefas do importador, o responsável roda `Tools/Ragnarok/Skills/Import Skill Data` (dados do cliente, `skill_tree.conf` e `skill_db.conf`) e o `SkillCatalog.asset` regerado vai num commit próprio, com as seções "Pré-requisitos cliente × servidor" e "SP cliente × servidor" da listagem anexadas à tarefa. Antes disso, as skills ficam em células seguidas (slot -1), sem setas, sem pré-requisitos e, na lista, com o SP do servidor só no nível aprendido.
+- **Catálogo:** depois das tarefas do importador, a tarefa de reimportação roda `Tools/Ragnarok/Skills/Import Skill Data` pelo Unity-MCP (dados do cliente e dbs do Hercules, presentes no disco) e o `SkillCatalog.asset` e o `SkillDescriptions.asset` regerados vão num commit próprio, com as seções "Pré-requisitos cliente × servidor" e "SP cliente × servidor" da listagem anexadas à tarefa. Antes disso, as skills ficam em células seguidas (slot -1), sem setas, sem pré-requisitos e, na lista, com o SP do servidor só no nível aprendido.
 - **Skin:** a tarefa roda `Uninarok/RO Import/Skill window skin` (precisa dos dados do cliente) e o `SkillWindowSkin.asset` gerado vai no commit dela. A `UiSkin` da base não muda.
 - **Documentos no mesmo commit do código:**
   - `PARAMETER_CHANGE.md`: variável 12 (pontos de skill), lida pela SPEC-0019, enviada como em H2.
-  - `original-client-skill-data.md` §5b: `bSeperateLv` (723/1558), `MaxLv`, `_NeedSkillList` (909/1558; o nome real do campo, com `_`), `SpAmount` (1547/1558) e o slot da árvore passam a ser guardados; o servidor tem pré-requisitos por job e SP por nível, e é só conferido na listagem.
+  - `original-client-skill-data.md` §5b: `bSeperateLv` (723/1558), `MaxLv`, `_NeedSkillList` (909/1558; o nome real do campo, com `_`), `SpAmount` (1547/1558), o slot da árvore e as descrições de `skilldescript.lub` (formato do §4.10) e os tempos de conjuração do `skill_db.conf` passam a ser guardados; o servidor tem pré-requisitos por job e SP por nível, e é só conferido na listagem.
   - O PLAN-0014 §4.3 tem a anotação desta mudança (2026-12-09).
 - `WorldBootstrap.SkillDb` público, `WorldSession.CharacterId`, `OwnSkills.ListReceived`: só acréscimos.
 - **Ordem das tarefas:** as tarefas desta spec começam depois das da SPEC-0018 implementadas e dos dois ajustes de visibilidade abaixo (SPEC-0009 e SPEC-0010).
@@ -584,15 +642,18 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | D26 | Recusa no Aplicar para e mantém o que resta; pontos do servidor abaixo do pendente limpam tudo; setas sempre visíveis (responsável, 2026-12-09, P11-P13 aceitas) | Limpar tudo na recusa: perde a ordem montada pelo jogador |
 | D27 | Minimizar pelo `ShowMinimize`/`MinimizeClicked` da base; o modo lista é da janela de skills (PLAN-0018 D7) | Botão próprio sobre o título da base: depende do layout interno da `UiWindow` |
 | D28 | Grade e lista: personagem só na grade; hover e `Lv UP` iguais aos da grade; modo lembrado em `PlayerPrefs` (responsável, 2026-12-09) | Modo sempre na grade ao abrir: o jogador repetiria a troca a cada abertura |
-| D29 | Título e rodapé da base (`titlebar_*`, `btnbar_*`), sem peças de barra próprias (P22) | `skill_upbar_*`/`skill_botbar_*`: as capturas mostram a barra comum, e a `UiWindow` não troca as peças por janela |
+| D29 | Título e rodapé da base (`titlebar_*`, `btnbar_*`), sem peças de barra próprias (D29) | `skill_upbar_*`/`skill_botbar_*`: as capturas mostram a barra comum, e a `UiWindow` não troca as peças por janela |
+| D30 | O botão de texto em três partes (`btn_out/over/press/disable_*`) fica no `SkillWindowSkin`; quando outra janela precisar, o PLAN-0018 o recebe na `UiSkin` | Já na `UiSkin`: a base ganharia peças que só esta janela usa |
+| D31 | Janela de descrição em `World.UI`, dona do `SkillWindowBinder` e reaproveitada pela SPEC-0020; a casca é a `UiWindow` da base | Componente na base `Uninarok.UI`: o conteúdo é de skill (catálogo, nomes); a base não muda |
+| D32 | Descrições num asset próprio, convertidas para rich text na importação | No `SkillCatalog.asset`: o runtime de skills carregaria texto que só a interface usa; converter `^RRGGBB` em runtime: aloca a cada abertura e repete o trabalho |
+| D33 | Tempos de conjuração do `skill_db.conf` do Hercules, gravados no catálogo na importação com a regra Renewal de fixa/variável (responsável, 2026-12-09: o cliente não os tem) | Ler o db em runtime: o cliente não tem o servidor; calcular com DEX e bônus: fora do pedido |
 
 **Pendentes do responsável:**
 
 | # | Pergunta | Proposta |
 |---|---|---|
+| P7 | Janelas de descrição e de conjuração (capturas 17 e 18): medidas, fonte, cores, posição do relógio | conferir no jogo e ajustar só `SkillWindow.uss` |
 | P6 | O que as capturas não fixam (aceito: conferir no jogo): tamanho e cor das fontes, cores e transparência dos fundos azul e vermelho, aparência das abas desenhadas, ângulo e enquadramento do personagem, medidas da lista (fator 1,33 estimado; rodapé de cerca de 19 na lista contra 25 na grade) e o `btn_out_*` como estado normal dos botões (não estava nas folhas) | conferir no jogo contra as capturas e ajustar só `SkillWindow.uss` e as medidas |
-| P23 | O botão de texto em três partes (`btn_out/over/press/disable_*`) é genérico; outras janelas vão querer | fica no `SkillWindowSkin` agora; quando outra janela precisar, propor ao PLAN-0018 movê-lo para a `UiSkin` (não bloqueia esta spec) |
-| P22 | Título e rodapé da janela de skills são os da base? Nas capturas 11 e 12, a barra de título é a comum (título à esquerda, minimizar e fechar à direita) e o rodapé é branco, com o texto dos pontos e os botões | manter os da base (D29), sem `skill_upbar_*`/`skill_botbar_*` |
 
 ## 9. Riscos
 
@@ -623,3 +684,4 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | FR-7 | 4.4, 4.5, 6 |
 | FR-8 | 1, 2, 3, 4.4, 4.5, 4.6, 4.8, 5, 6, 7, 8 (D20-D22), 9 |
 | FR-9 | 1 (H9), 2, 3, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.9, 6, 7, 8 (D10, D23, D27-D29) |
+| FR-10 | 1, 3, 4.1, 4.10, 6, 7, 8 (D31-D33) |

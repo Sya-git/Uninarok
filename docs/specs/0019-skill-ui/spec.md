@@ -23,7 +23,6 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 - Comportamento e aparência das janelas: SPEC-0018.
 - Regras de uso, alcance, delay e recusa: SPEC-0015.
 - Barra de atalhos: SPEC-0020.
-- Descrições das skills (o tooltip mostra só o nome completo).
 - Reiniciar a distribuição de pontos no servidor: o Resetar só descarta pedidos ainda não aplicados.
 
 ## 4. Requisitos
@@ -41,6 +40,7 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 | FR-7 | S | Se um pré-requisito ainda não adquirido está em outra aba, o título dessa aba também fica vermelho durante o hover. | Sobre uma skill de 2ª classe que precisa de uma da 1ª, a aba 1 fica vermelha. |
 | FR-8 | S | No canto inferior esquerdo da janela aparece o personagem atual, sentado, com a aparência que ele tem no jogo. A cada vez que o mouse passa para outra skill, esse personagem faz o giro de cabeça de `/doridori`. Só o personagem da janela se mexe: o do mapa não muda e nenhum pacote é enviado. | Ao passar o mouse de Curar para Teleporte, a cabeça do personagem da janela gira; o personagem no mapa não se move. |
 | FR-9 | M | O botão de minimizar da barra de título alterna a janela entre a grade e uma lista; apertar de novo volta à grade. A lista é uma coluna rolável, uma skill por linha: ícone, nome (cinza se não aprendida), nível (`Nv :9`) e `Passiva` nas passivas, ou o SP do nível escolhido (`Sp : 25`) nas ativas aprendidas. A skill que pode subir tem um botão `Lv UP`; a que permite escolher nível tem as setas (`Nv : 5 / 5`). Rodapé, Aplicar, Resetar, pontos pendentes, hover e duplo clique valem como na grade. | Em Curar aprendida no 5, a lista mostra `Nv : 5 / 5` com setas e `Sp : 25`. Minimizar de novo volta à grade. |
+| FR-10 | M | Clique com o botão direito numa skill (grade ou lista) abre a janela de descrição dela: título com o nome da skill e o texto de descrição dos dados do cliente (nível máximo, pré-requisitos, tipo, descrição e a tabela por nível). Há uma janela de descrição só: outro clique direito troca o conteúdo. Ela é arrastável e fecha com `Esc` e pelo X; aberta pela janela de skills, fecha junto com ela. Um botão de relógio na janela abre a janela "Informação de Conjuração": o nome da skill e, por nível, a conjuração fixa e variável e a espera pós-conjuração e recarga, em segundos, do banco de skills do servidor. Ela é arrastável, fecha com `Esc`, pelo X e junto com a de descrição. Sem esses dados, o botão fica desabilitado. Skill sem descrição mostra só o nome. | Clique direito em Teleporte mostra "Nível máximo: 2", "Pré-requisitos: Revelação 1", "Tipo: Ativa", a descrição e as linhas `[Nv 1]` e `[Nv 2]` com o SP. Fechar a janela de skills fecha a de descrição. O relógio em Aumentar Agilidade mostra 10 níveis com fixa 0.2s, variável 0.8s e recarga 0s. |
 
 ## 5. Critérios de sucesso
 
@@ -54,7 +54,7 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 - Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
 - A interface não envia nem recebe pacotes: mostra o estado do jogo e repassa os pedidos do jogador.
 - Na troca de mapa o servidor não reenvia os pontos de skill (`clif.cpp`, `connect_new`).
-- Os dados de skills do cliente dão a escolha de nível (`bSeperateLv`), o espaço de cada skill (`skilltreeview.lub`), os pré-requisitos (`_NeedSkillList`) e o SP por nível (`SpAmount`). O catálogo da SPEC-0014 ainda não guarda nenhum dos quatro; esta spec os acrescenta.
+- Os dados de skills do cliente dão a escolha de nível (`bSeperateLv`), o espaço de cada skill (`skilltreeview.lub`), os pré-requisitos (`_NeedSkillList`) e o SP por nível (`SpAmount`). O texto de descrição de cada skill vem de `skilldescript.lub`. Os tempos de conjuração não estão no cliente: vêm do `db/re/skill_db.conf` do Hercules, gravados no catálogo na importação. O catálogo da SPEC-0014 ainda não guarda nenhum dos cinco; esta spec os acrescenta.
 - As ferramentas dev da SPEC-0015 continuam como estão.
 
 ## 7. Perguntas em aberto
