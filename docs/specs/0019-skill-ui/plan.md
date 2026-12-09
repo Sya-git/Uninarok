@@ -1,0 +1,625 @@
+# PLAN-0019: Janela de skills
+
+| Implements | [spec.md](spec.md) | Status | Draft | Audience | Arquitetos, devs seniores, IA |
+|---|---|---|---|---|---|
+
+Base: janelas, skin, input e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md) (usados sem redefinir); `OwnSkills`, `OwnSkillUse` do [PLAN-0015](../0015-skills/plan.md) §4.2, §4.3; catálogo do [PLAN-0014](../0014-skill-data/plan.md) §4.1-§4.3 (anotado no §4.3); ícones do [PLAN-0008](../0008-sprite-catalog/plan.md). Normativos: [PARAMETER_CHANGE.md](../0001-networking-core/Packets/In/MapServer/PARAMETER_CHANGE.md), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md). Referência visual: as capturas do cliente original enviadas pelo responsável em 2026-12-09 (acólito com 0 pontos; noviço com 1 ponto; clique pendente em Diminuir Agilidade; hover com pré-requisitos; a janela inteira numa tela 2K, medida no §4.5). Personagem da janela (FR-8): `UnitView`, `UnitSystem` e `UnitPreviewStage` do [PLAN-0009](../0009-unit-display/plan.md); `WorldPresenter` e `EntityLookMapping` do [PLAN-0010](../0010-world-session/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
+
+## 1. Restrições e premissas
+
+Base para FR-1 a FR-9.
+
+- UI Toolkit em runtime sobre a base da SPEC-0018 (`UiWindow`, `UiWindowManager`, `UiSkin`, `UiWorldBinder.HotkeysAllowed`). Nenhuma biblioteca nova.
+- A interface não envia pacotes: pede ao jogo (`OwnSkillUse.Learn`, `OwnSkillUse.Choose`) e lê o modelo (`OwnSkills`, `OwnStatus`, catálogo). Os níveis pendentes (FR-3) são estado do modelo da janela, sem pacote até o Aplicar.
+- Unity API só na thread principal.
+- **O que já existe no código** (conferido em 2026-12-09):
+
+| Necessidade | Existe? | Onde |
+|---|---|---|
+| Lista de skills do servidor (nível, `Upgradable`, `inf`) | sim | `OwnSkills`, `OwnSkill` (`World/Skills/`) |
+| Pedir um nível (`0x0112`) | sim | `OwnSkillUse.Learn(int)`; só envia com `Upgradable` na lista local |
+| Usar num nível | sim | `OwnSkillUse.Choose(int skillId, int level = 0)`; 0 = aprendido |
+| Pontos de skill | não | `OwnStatus` ignora a variável 12; `CharInfo.SkillPoint` é lido e não usado |
+| `bSeperateLv`, `MaxLv`, `_NeedSkillList`, `SpAmount` no catálogo | não | `RoSkillClientTables.ReadInfoList` lê `MaxLv` mas só `SkillName` chega ao `SkillRecord` |
+| SP por nível em runtime | só o do aprendido | `OwnSkill.Sp` (do servidor, nível aprendido; 0 nas de nível 0) |
+| Janelas, skin, minimizar, fechar ao sair | PLAN-0018 (a implementar antes) | `UiRoot.Windows`, `UiRoot.Skin` (depois do `Awake`); `UiWindowManager.CloseAll()` e o evento `Closed` (X, `Esc`, `Close`, `CloseAll`); `UiWindow.ShowMinimize` e `MinimizeClicked`; `Clamp` também quando a janela muda de tamanho; o `UiWorldBinder` chama `CloseAll` ao sair do jogo |
+| Slot da árvore | não | `RoSkillClientTables.ReadTree` ordena por slot e descarta o número |
+| Saber que a lista do servidor chegou | não | `OwnSkills` não distingue "vazia" de "ainda não recebida" |
+| Personagem atual na sessão | não | `SessionContext.CharacterId` existe; `WorldSession` não o expõe |
+| Catálogo em `World.UI` | não | `WorldBootstrap.SkillDb` é `internal` |
+| Desenhar um personagem com câmera própria | só editor | `UnitPreviewStage` (`Units/Editor`): `UnitView` fora do `UnitSystem`, passo por `UnitSystem.StepOne` com a rotação da sua câmera. `StepOne` e `Unregister` são `internal` |
+| Aparência do personagem próprio | sim | `Entity.Look` no modelo; `EntityLookMapping.ToUnitLook` (público, `World.View`) |
+| Carregador de unidades do mundo | interno | `WorldPresenter._loader` (privado); material em `WorldBootstrap.UnitMaterial` |
+| Sentado | sim | `PcAnimation.Sit`; o presenter toca `Sit` para `EntityState.Sitting` |
+| Cabeça para os lados | sim | `UnitView.HeadFacing`, válido em `Idle` e `Sit` (`UnitAnimations.IsHeadFrame`) |
+| `/doridori` | dois | `OwnCharacter.Doridori()` envia `CHANGE_DIRECTION` e muda o modelo: **não serve**. `EntitySandbox.Doridori` (dev) só muda a vista: cabeça esquerda e direita a cada 150 ms por 2 s, depois reta; mas toca `Idle` antes |
+
+- **Fatos do Hercules** (`Hercules-2026.09`; servidor em Renewal, `src/config/renewal.h` 50; dbs em `db/re/`):
+
+| # | Fato | Onde |
+|---|---|---|
+| H1 | Pontos de skill vão em `0x00B0` com `VarId` 12 (`SP_SKILLPOINT`) | `map.h` 522, `clif.cpp` 3630 |
+| H2 | Pontos e lista `0x010F` vêm no `connect_new` (não na troca de mapa no mesmo servidor); os pontos também na subida de nível de job, no `pc_skillup` e em `@skpoint` | `clif.cpp` 11405-11414, `pc.cpp` 6813, 7354, `atcommand.cpp` 3428 |
+| H3 | `0x0112` vai direto a `pc_skillup`, sem intervalo mínimo. Cada pedido sobe **um** nível, se há ponto, a skill está na árvore liberada (`id` ≠ 0), é permanente e está abaixo do máximo do job. Na ordem: `0x010E` (nível e `upFlag` da skill), `0x00B0` var 12, depois `0x010F` com a lista inteira | `clif.cpp` 13397-13400, `pc.cpp` 7338-7358 |
+| H4 | Após cada subida, `pc_check_skilltree` libera na hora as skills cujos pré-requisitos passaram a valer: um pedido seguinte já as encontra. Pedidos em sequência funcionam no servidor se vierem na ordem certa | `pc.cpp` 7351, 1851-1918 |
+| H5 | Recusa de `0x0112` não tem pacote de resposta: no máximo uma mensagem de chat (`skillup_limit`: pontos de novice ou de 1ª classe por gastar). O cliente só percebe pela falta de `0x010E` | `pc.cpp` 7359-7370 |
+| H6 | O servidor também exige nível de job por skill e bloqueia skills de quest e de casamento por pontos | `pc.cpp` 1895-1911 |
+| H7 | `0x010F` traz skills de nível 0 já liberadas e as de carta ou item (`upFlag` 0) | `clif.cpp` 5594-5651 |
+| H8 | Pré-requisitos do servidor ficam em `db/re/skill_tree.conf`, **por job**: AL_DECAGI ← AL_INCAGI 1, AL_CURE ← AL_HEAL 2, AL_INCAGI ← AL_HEAL 3, WZ_METEOR ← WZ_SIGHTRASHER 2 e MG_THUNDERSTORM 1 (iguais ao cliente); mas no Crusader AL_CURE ← CR_TRUST 5 | `skill_tree.conf` 167-191, 385-389, 652-659 |
+| H9 | `SPCost` por nível em `db/re/skill_db.conf`: MG_FIREBOLT 12..30, AL_HEAL 13..40, SM_BASH 8×5 e 15×5, MG_SOULSTRIKE 18, 14, 24, 20, 30, 26, 36, 32, 42, 38, AL_WARP 35, 32, 29, 26 nos níveis 1-4 (o db lista 10 níveis com `MaxLevel` 4): iguais ao `SpAmount` do cliente | `skill_db.conf` 321-348, 655-698, 962-1027, 1299-1341, 1359-1394 |
+
+- **Dados do cliente** (conferidos no Unity com os leitores do importador): `bSeperateLv` booleano nas 1558 entradas de `SKILL_INFO_LIST` (723 true); `_NeedSkillList` em 909 entradas, lista de pares `{skill, nível}`; `SpAmount` em 1547 entradas, nenhuma com menos valores que `MaxLv`; slots de `SKILL_TREEVIEW_FOR_JOB` até 66. Slots lidos: novice 0, 7, 14; swordman 1-6, 8, 10-13; wizard 0-6, 8-11, 15, 17, 22; wizard_h 7, 12, 13, 19, 20, 24.
+
+## 2. Arquitetura
+
+Satisfaz FR-1 a FR-9.
+
+```mermaid
+flowchart LR
+    Lub["skillinfolist.lub, skilltreeview.lub"] --> Imp["importador SPEC-0014"] --> Cat["SkillCatalog.asset<br/>SeparateLevels, MaxLevel, Prerequisites,<br/>SpAmounts, SkillSlotsByJob"]
+    Tree["skill_tree.conf, skill_db.conf"] -. "só listagem" .-> Imp
+    Pkt["0x00B0 var 12, 0x010F, 0x010E"] --> Sess["WorldSession<br/>OwnStatus.SkillPoints, OwnSkills, CharacterId"]
+    Cat --> Model["SkillWindowModel<br/>abas, células, pendentes, hover<br/>(Uninarok.World, puro)"]
+    Sess --> Model
+    Store["ISkillLevelStore (PlayerPrefs)"] <--> Model
+    Model --> View["SkillWindowView<br/>abas verticais + grade 7 colunas ou lista"]
+    Binder["SkillWindowBinder<br/>Alt+S, sync, ícones, fechar"] --> Model
+    Binder --> View
+    Binder --> Base["UiWindowManager, UiSkin,<br/>UiWorldBinder.HotkeysAllowed"]
+    Binder --> Portrait["SkillWindowPortrait<br/>UnitView + câmera → RenderTexture"]
+    Portrait --> View
+    View -- "clique, Lv UP, setas, duplo clique, hover, Aplicar, Resetar, minimizar" --> Model
+    Model -- "Learn, Choose" --> Use["OwnSkillUse"] --> Out["0x0112, 0x0438, 0x0366"]
+```
+
+- O modelo da janela é C# puro em `Uninarok.World`: abas, células, pendentes, hover e nível escolhido, testável sem cena nem UI.
+- A vista só desenha o modelo e repassa eventos. Grade e lista (FR-9) são duas vistas do **mesmo** modelo: pendentes, hover, pré-requisitos, nível escolhido e duplo clique não mudam com o modo. `Uninarok.UI` continua sem conhecer o mundo (PLAN-0018 D4).
+- Por frame, com a janela aberta: `SkillWindowModel.Sync` compara inteiros e avança o Aplicar; só quando algo muda a vista redesenha.
+
+## 3. Assemblies e arquivos
+
+Satisfaz FR-1 a FR-9. Nenhum assembly novo.
+
+| Assembly | Arquivo | Mudança |
+|---|---|---|
+| `Uninarok.SkillData` | `Scripts/SkillData/SkillRecords.cs`, `SkillCatalogAsset.cs`, `SkillDatabase.cs` | campos e consultas do §4.1 |
+| `Uninarok.RoImport.Core` | `Editor/RoImport/Core/Skills/RoSkillInfo.cs`, `RoSkillClientTables.cs`, `RoSkillDataBuilder.cs`, `RoSkillDataResult.cs`, `RoSkillDataReport.cs`, `RoSkillDb.cs` (`SPCost`); novo `RoSkillTreeDb.cs` | leitura, cópia e listagem (§4.1) |
+| `Uninarok.RoImport.Editor` | `Editor/RoImport/Editor/Skills/RoSkillDataImporter.cs`, `RoImportSettings` / `RoImportOptions` (`SkillTreePath`) | grava os arrays novos |
+| `Uninarok.World` | `Scripts/World/Combat/OwnStatus.cs` | `SkillPoints` (§4.2) |
+| | `Scripts/World/Skills/OwnSkills.cs` | `ListReceived` |
+| | `Scripts/World/WorldSession.cs` | `CharacterId` |
+| | `Scripts/World/Skills/SkillWindowModel.cs`, `SkillTabs.cs`, `SkillPending.cs`, `ISkillLevelStore.cs` (novos) | modelo da janela (§4.3, §4.4) |
+| `Uninarok.World.View` | `Scripts/World/View/WorldBootstrap.cs` | `SkillDb` passa a `public` (só leitura) |
+| | `Scripts/World/View/WorldInputActions.inputactions` | ação `World/SkillWindow`, editada pelo Unity |
+| | `Scripts/World/View/WorldPresenter.cs` (código da SPEC-0010) | `public UnitLoader Loader` (só leitura; pré-requisito de tarefa, §4.8) |
+| `Uninarok.Units` (código da SPEC-0009) | `Scripts/Units/View/UnitSystem.cs` | `StepOne` e `Unregister` públicos (pré-requisito de tarefa, §4.8) |
+| Projeto | `ProjectSettings/TagManager.asset` | camada `UiPortrait` (§4.8), criada pelo Unity |
+| `Uninarok.World.UI` (+ `Uninarok.SpriteCatalog`, `Uninarok.Units`, `Unity.Addressables`, `Unity.ResourceManager`; `Uninarok.UI` já vem da SPEC-0018) | `Scripts/World/UI/SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs`, `SkillWindowBinder.cs`, `SkillIconCache.cs`, `PlayerPrefsSkillLevelStore.cs`, `PlayerPrefsSkillWindowModeStore.cs`, `SkillWindowPortrait.cs` (novos) | vista em grade e em lista, ligação, ícones, persistência, personagem (§4.5, §4.6, §4.8, §4.9) |
+| `Uninarok.World.UI` | `Scripts/World/UI/SkillWindowSkin.cs` (novo) | peças da janela de skills (§4.7, D4) |
+| `Uninarok.RoImport.Editor` (+ `Uninarok.World.UI`) | `Editor/RoImport/Editor/Ui/RoSkillWindowSkinImporter.cs` (novo) | gera `SkillWindowSkin.asset` (§4.7) |
+| Assets | `UI/SkillWindow.uss` (novo); `Data/UI/SkillWindowSkin.asset` (gerado); `Data/Skills/SkillCatalog.asset` (reimportado, §7) | |
+| Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin` |
+| Cena | `Bootstrap`: `SkillWindowBinder` no objeto do `UiWorldBinder` | |
+| Testes | `Tests/EditMode/SkillData/`, `Tests/EditMode/RoImport/Skills/`, `Tests/EditMode/World/`, `Tests/EditMode/World/Skills/`, `Tests/PlayMode/World/UI/` | §6 |
+| Documentos | `PARAMETER_CHANGE.md`, `original-client-skill-data.md` | no mesmo commit do código (§7) |
+
+O código dev da SPEC-0015 (`SkillDevRows`, `SkillDevWindow`, `/skill`, `/skills`) não muda (spec §6).
+
+## 4. Contratos
+
+### 4.1 Catálogo: escolha de nível, máximo, pré-requisitos, SP, slot (FR-1, FR-3, FR-4, FR-6, FR-9)
+
+```csharp
+// Uninarok.SkillData (campos novos no fim; os atuais não mudam)
+[Serializable] public struct SkillPrerequisite { public int SkillId; public byte Level; }
+[Serializable] public struct SkillRecord
+{
+    public bool SeparateLevels;            // bSeperateLv; false se ausente ou skill só do servidor
+    public byte MaxLevel;                  // MaxLv da lista base; 0 = sem dado
+    public int FirstNeed, NeedCount;       // _NeedSkillList em SkillCatalogAsset.Prerequisites
+    public int FirstSp, SpCount;           // SpAmount em SkillCatalogAsset.SpAmounts; SpCount 0 = sem dado
+}
+public sealed class SkillCatalogAsset : ScriptableObject
+{
+    public SkillPrerequisite[] Prerequisites;   // plano, por registro, na ordem do arquivo
+    public int[] SpAmounts;                     // SP por nível, nível 1 em FirstSp
+    public int[] SkillSlotsByJob;               // paralelo a SkillIdsByJob: linha * 7 + coluna
+}
+public sealed class SkillDatabase
+{
+    public ArraySegment<SkillPrerequisite> PrerequisitesOf(int skillId);   // vazio sem dado
+    public int SpCost(int skillId, int level);                             // -1: sem dado ou nível fora de 1..SpCount
+    public ArraySegment<int> SlotsOf(in JobRecord record);                 // paralelo a SkillsOf; -1 = sem slot
+}
+
+// Uninarok.RoImport.Core.Skills
+public sealed class RoSkillInfo { public bool SeparateLevels; public (int Skill, int Level)[] Needs; public int[] SpAmount; /* + MaxLv, Names */ }
+public sealed class RoSkillClientTables { public IReadOnlyDictionary<int, int[]> TreeSlotsByJob; }   // paralelo a TreeByJob
+public sealed class RoServerSkill { public int[] SpCost { get; } }       // skill_db.conf; vazio sem SPCost
+public sealed class RoSkillTreeDb                                          // skill_tree.conf, só para a listagem
+{
+    public static bool TryRead(string text, out RoSkillTreeDb db, out string reason);
+    public IReadOnlyList<RoServerTreeSkill> Skills;                        // job, skill, MaxLevel, (skill, nível)[]
+}
+```
+
+- **Formato:** arrays planos indexados pelo registro, como `SkillIdsByJob`; consultas sem alocar. `SpCost(id, nível)` serve também a quem precisar do SP por nível depois (a SPEC-0020 decide por conta própria). Asset antigo: campos vazios → sem setas, sem pré-requisitos, sem SP do catálogo, máximo desconhecido (§4.4), slots -1; nada lança. `SkillSlotsByJob` nulo ou de outro tamanho conta como todo -1 (os testes que montam catálogo à mão continuam valendo).
+- **Leitura** (`ReadInfoList`, só a lista base; o parâmetro `readMaxLv` passa a `readBase`): `bSeperateLv` `RoLuaBoolean` → copiado; `_NeedSkillList` tabela de pares `{SKID, nível}` → copiada na ordem; `SpAmount` tabela de inteiros ≥ 0 → copiada inteira; `MaxLv` já lido passa ao registro. Tipo errado ou par incompleto → aquele valor vazio e `log.Undecodable(file, chave, motivo)`. Skill do par fora de `SKID`: o importador já não decodifica referências desconhecidas; o par sai e é listado. Ausente → vazio, sem aviso. A tarefa do leitor confere também se o arquivo tem pré-requisitos por job (um campo diferente de `_NeedSkillList`); se tiver, para e leva ao responsável.
+- **Fonte do SP: o cliente** (`SpAmount`, spec §6). O servidor é só conferência: `RoSkillDb` lê `SPCost` (`LvN` ou valor único) e a listagem ganha a seção "SP cliente × servidor", com cada skill e nível que diverge (até o menor dos dois tamanhos). As amostras de H9 batem.
+- **Slot** (`ReadTree`): a lista já ordenada guarda o número em `TreeSlotsByJob`; o builder copia para `SkillSlotsByJob`; job sem slots na entrada → -1.
+- **Fonte dos pré-requisitos e do máximo: o cliente** (spec FR-6 e §6). O servidor é só conferência: `RoSkillTreeDb` lê `skill_tree.conf` (caminho em `RoImportSettings.SkillTreePath`, padrão `../Hercules-2026.09/db/re/skill_tree.conf`; regex por linha como `RoSkillDb`; ausente → `SourceMissing` e seção vazia) e a listagem ganha a seção "Pré-requisitos cliente × servidor" para os jobs cobertos: pré-requisito ou nível diferente, e `MaxLv` diferente do `MaxLevel` do job. Divergência já conhecida: Crusader AL_CURE (H8).
+- Nenhum dos campos é autorável por CSV (fonte Data).
+
+### 4.2 Pontos de skill (FR-2, FR-3)
+
+```csharp
+// Uninarok.World, OwnStatus
+internal const ushort VarSkillPoint = 12;   // H1
+public int SkillPoints;                     // o que o servidor disse; nunca calculado
+```
+
+- `From(in CharInfo c)` põe `SkillPoints = c.SkillPoint`; `SetParameter` trata a variável 12 (muda `Version` só se mudou); `Reset` zera. Sobrevive à troca de mapa (H2).
+
+### 4.3 Abas e células (FR-1, FR-4, FR-5)
+
+```csharp
+// Uninarok.World
+public enum SkillTab : byte { First, Second, Etc }
+
+public struct SkillCell
+{
+    public int SkillId;          // 0 = célula vazia
+    public int Learned;          // 0: não aprendida ou fora da lista do servidor
+    public int Chosen;           // 1..Learned; 0 se não aprendida
+    public int Pending;          // níveis pendentes (FR-3)
+    public int NeedLevel;        // nível exigido mostrado no hover (FR-6); 0 = nenhum
+    public int Sp;               // SP do nível escolhido, só para a lista (FR-9); -1 = vazio
+    public SkillCellLook Look;   // Plain, Blue, Red
+    public SkillTarget Target;   // Passive se fora da lista
+    public bool Raisable;        // condição do azul (§4.4), sem o hover: botão Lv UP da lista
+    public bool SeparateLevels;
+}
+public enum SkillCellLook : byte { Plain, Blue, Red }
+
+public sealed class SkillWindowModel
+{
+    public const int Columns = 7;
+    public SkillWindowModel(ISkillLevelStore store, int capacity = 128);
+    public bool HasTab(SkillTab tab);                   // §abaixo
+    public SkillTab CurrentClassTab { get; }            // aba aberta ao abrir
+    public bool TabMissing(SkillTab tab);               // FR-7: título em vermelho
+    public int CellCount(SkillTab tab);                 // linhas * 7
+    public ref readonly SkillCell Cell(SkillTab tab, int index);
+    public int RowCount(SkillTab tab);                  // modo lista (FR-9): só células com skill
+    public int RowCell(SkillTab tab, int row);          // índice da célula daquela linha
+    public int SkillPoints { get; }                     // do servidor
+    public int Remaining { get; }                       // SkillPoints - pendentes (FR-3)
+    public int PendingTotal { get; }
+    public bool Applying { get; }
+    public int Version { get; }                         // muda com qualquer coisa que a vista mostra
+
+    public bool Sync(WorldSession session, SkillDatabase db, uint now);   // por frame; true se mudou
+    public bool CanStep(SkillTab tab, int i, int delta);
+    public void Step(SkillTab tab, int i, int delta);   // nível escolhido (FR-4)
+    public void Click(SkillTab tab, int i);             // pendente (FR-3, §4.4)
+    public bool CanApply { get; }                       // PendingTotal > 0 e não Applying
+    public void Apply();
+    public void ResetPending();                         // Resetar, e ao fechar a janela (FR-3)
+    public void Hover(SkillTab tab, int i);             // i = -1: o mouse saiu (FR-6, FR-7)
+    public int HoverChanges { get; }                    // sobe a cada troca para outra skill (FR-8)
+    public SkillUseResult Use(SkillTab tab, int i);     // FR-5
+    public void Clear();
+}
+
+// Uninarok.World, acréscimos
+public sealed class OwnSkills { public bool ListReceived { get; } }   // true no primeiro SKILL_LIST; false no Reset
+public sealed class WorldSession
+{
+    public int CharacterId { get; }   // SessionContext.CharacterId; 0 fora do jogo
+}
+```
+
+- **Cadeia e abas.** A cadeia vai do job próprio (`Entity.Look.Job`) até a raiz por `Parent` (guarda de 16). Profundidade 0 e 1 → aba `First`; 2 ou mais → aba `Second`. Cada skill da árvore vai na célula `SlotsOf` da sua aba.
+- **Abas visíveis:** `First` e `Etc` sempre; `Second` só quando a cadeia tem um job de profundidade 2 ou mais (o noviço da captura só tem "1a" e "Etc"). **Aba que abre:** a da classe atual (`CurrentClassTab`: profundidade do job próprio 0-1 → `First`, senão `Second`), a cada abertura.
+- **Validação nos 39 jobs cobertos** (pais lidos no `SkillCatalog.asset` gerado, 2026-12-09):
+
+| Jobs | Cadeia | Aba `First` | Aba `Second` |
+|---|---|---|---|
+| Novice | 0 | novice | não aparece |
+| 6 primeiras classes, Super Novice, Gunslinger, Ninja, Taekwon | job ← novice | novice + job | não aparece |
+| 13 segundas classes (Bard e Dancer ← Archer) | job ← 1ª ← novice | novice + 1ª | 2ª |
+| 13 transcendidas `_H` (ex.: Knight_H ← Knight) | `_H` ← 2ª ← 1ª ← novice | novice + 1ª | 2ª + `_H` |
+| Star Gladiator, Soul Linker | job ← Taekwon ← novice | novice + Taekwon | job |
+
+  A estrutura vale para os 39. Não verificado aqui, e coberto pelo teste `NeedsData` de colisão (§6): Super Novice (49 skills), Gunslinger, Ninja e Taekwon contra os slots 0, 7 e 14 do novice; os pares 2ª + `_H` além de Wizard. Jobs fora da lista coberta (3ª classe em diante) também caem na aba `Second` e podem colidir com a 2ª.
+- **Colisão** (dois ids no mesmo slot da mesma aba): o job mais raso fica com a célula; o outro vai para a primeira célula livre depois do maior slot da aba, com um `LogWarning` por par (job, slot). Slot -1 (catálogo antigo) segue a mesma regra, com um aviso por job. Id repetido em dois jobs da cadeia: vale o do job mais raso.
+- **Aba `Etc`.** Skills de `OwnSkills` cujo id não está na árvore de nenhum job da cadeia (cartas, itens, `WE_CALLPARTNER`, skills só do servidor). Ordem: id crescente, em células seguidas. Não recebem pendentes (H7: não permanentes).
+- **Linhas** de cada aba: `max(slot) / 7 + 1`, no mínimo 6 (as visíveis na captura).
+- **Ordem da lista** (FR-9; captura da lista): por aba, job do mais raso ao mais fundo e, dentro do job, slot crescente (noviço 0, 7, 14, depois acólito 1, 2, 3, 5, 6, 8, 9…); na `Etc`, a mesma ordem das células. Só células com skill; os índices são os das células, então todas as ações valem igual nos dois modos.
+- **SP da linha** (FR-9): `Learned == 0` → vazio. Senão `db.SpCost(id, Chosen)`; sem dado no catálogo, `OwnSkill.Sp` quando `Chosen == Learned`, senão vazio. Muda com a seta (Curar escolhida no 5 → 25).
+- **Quando refaz:** `Sync` compara catálogo, job, `OwnSkills.Version`, `CharacterId` e pontos. Sem personagem próprio (carregando mapa), mantém o último job. Catálogo nulo ou job fora dele: abas da árvore vazias, a `Etc` com toda a lista, um `LogWarning` por job.
+- **Nível escolhido (FR-4).** Só em skills com `SeparateLevels`; as outras usam sempre o aprendido.
+  - Guardado por personagem (`Dictionary<int, int>`, skill → nível). Sem entrada, `Chosen = Learned` e acompanha o aprendido. Uma seta cria ou muda a entrada; voltar até o aprendido apaga a entrada.
+  - Carga quando `CharacterId` muda para ≠ 0 (`store.Load`).
+  - **Limite ao entrar:** roda quando `OwnSkills.ListReceived` fica true (o `0x010F` do `connect_new`, H2) e a cada mudança da lista: entrada maior que o aprendido → vira o aprendido; skill fora da lista ou com nível 0 → entrada apagada. Antes de `ListReceived`, nada é limitado. Se mudou, `store.Save`.
+  - Aprendido sobe depois: a entrada fica.
+  - `Step` salva na hora.
+- **Usar (FR-5):** `Learned == 0` → `NotLearned`; `Passive` → `Passive`; nada chamado. Senão `OwnSkillUse.Choose(id, SeparateLevels ? Chosen : 0)`. O resultado não é mostrado.
+- **Duplo clique** (FR-5, como no cliente original): cada clique do par chama `Click` (FR-3: soma um pendente se há pontos) e o segundo também chama `Use`. O `+1` do primeiro clique **não** é desfeito: um duplo clique numa skill azul com 2 pontos deixa `+2` e usa a skill.
+
+### 4.4 Pendentes, pré-requisitos e hover (FR-3, FR-5, FR-6, FR-7, FR-8, FR-9)
+
+Os pré-requisitos mostrados e usados no clique são os do cliente (`_NeedSkillList`), mesmo quando o servidor exige outros para o job (H8): o servidor recusa e o Aplicar para (decisão do responsável, 2026-12-09).
+
+Estado no modelo, sem pacote: `pending[skill]` (níveis), uma fila `order` com um id por nível na ordem em que foi somado, `Remaining = SkillPoints - PendingTotal`.
+
+- **Nível efetivo** de uma skill: aprendido + pendentes. **Máximo**: `SkillRecord.MaxLevel`; sem dado, só o primeiro nível acima do aprendido e só com `Upgradable` do servidor.
+- **Azul** (FR-3): `Raisable` = `Upgradable` do servidor, `Remaining > 0` e efetivo abaixo do máximo; a célula é azul com `Raisable` e sem vermelho do hover. Com 0 pontos ou tudo gasto em pendentes, nada fica azul. Na lista, `Raisable` mostra o botão `Lv UP` (FR-9).
+- **Clique** numa célula das abas `First` ou `Second` (não na `Etc`):
+  1. Monta, sem alocar, a lista do que falta: para cada pré-requisito `(p, n)` com efetivo de `p` abaixo de `n`, primeiro o que falta para `p` (recursivo, guarda de 16), depois os níveis de `p` até `n`; por fim um nível da própria skill.
+  2. Cada nível somado precisa estar abaixo do máximo e a skill na árvore da cadeia; senão nada muda.
+  3. Se o total cabe em `Remaining`, soma tudo em `pending` e na fila, nessa ordem (pré-requisito antes da skill); senão nada muda.
+  - A regra é a mesma para azul e cinza: uma skill cinza com pré-requisitos satisfeitos recebe só o seu `+1` (captura 3).
+- **Aplicar** (habilitado com `CanApply`): `Applying = true`; a fila é enviada **um pedido por vez**, cada um por `OwnSkillUse.Learn(id)`:
+  - Envia a cabeça quando ela está `Upgradable` na lista local (a dependente só fica assim depois do `0x010F` que segue a subida do pré-requisito, H3, H4) e anota o nível esperado (aprendido + 1).
+  - Quando o aprendido chega ao esperado: tira um da fila e de `pending`, e segue.
+  - Fila vazia → `Applying = false`.
+  - Sem progresso em `ApplyReplyMs` (2000 ms; valor de engenharia, constante do modelo) desde o último envio ou progresso: o servidor recusou (H5). O Aplicar para, os pendentes que sobraram ficam (com a fila na mesma ordem) e Aplicar e Resetar voltam a ficar habilitados.
+  - Um pedido em voo por vez porque `Learn` exige `Upgradable` local e o segundo nível da mesma skill depende do `0x010E` do primeiro. O servidor aceitaria rajadas na ordem certa (H3, H4), mas não é preciso.
+- **Resetar** (habilitado com pendentes e sem `Applying`): limpa `pending` e a fila; nada é enviado.
+- **Fechar a janela** (`Esc`, X, `Alt+S` ou saída do jogo) descarta os pendentes como o Resetar, sem enviar nada. Com `Applying`, o Aplicar para: o pedido já em voo segue no servidor e sua resposta só atualiza a lista; o resto da fila some.
+- **Mudanças de fora**, sem `Applying`:
+  - Pontos do servidor menores que `PendingTotal` (por exemplo, gastos por outro meio): limpa todos os pendentes.
+  - Lista mudou: se algum pendente deixou de caber (efetivo acima do máximo, pré-requisito na fila deixou de existir), limpa todos.
+  - Job ou personagem (`CharacterId`) mudou: limpa todos. Sair do jogo fecha a janela (`CloseAll` da base), e o fechamento já limpa.
+  - Com `Applying`, as mudanças da lista e dos pontos são as respostas esperadas e não limpam nada.
+- **Hover** (FR-6, FR-7, FR-8): `Hover(tab, i)` guarda a skill sob o mouse; `Hover(_, -1)` limpa.
+  - Se a skill tem pré-requisitos: ela e **todos** os seus pré-requisitos, cumpridos ou não, recursivamente (Diminuir Agilidade → Aumentar Agilidade 1 → Curar 3), ficam `Red`, no lugar do azul, com `NeedLevel` = nível exigido (na própria skill, 0). Um pré-requisito exigido em dois níveis pela cadeia mostra o maior.
+  - `TabMissing` de uma aba visível fica true só se ela tem um pré-requisito **ainda não adquirido** (aprendido abaixo do exigido; pendentes não contam).
+  - O nome completo vai no tooltip (§4.5).
+  - `HoverChanges` sobe quando o mouse passa de uma skill para **outra** skill (célula vazia não conta, voltar à mesma não conta): dispara o `/doridori` do personagem da janela (§4.8).
+
+### 4.5 Vista: `SkillWindowView`, `SkillCellView`, ícones, persistência (FR-1 a FR-8)
+
+```csharp
+// Uninarok.World.UI
+public sealed class SkillWindowView
+{
+    public const string WindowId = "skills";
+    public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names);
+    public UiWindow Window { get; }
+    public void Bind(SkillWindowModel model);
+    public void Refresh();                 // Version do modelo ou dos ícones mudou
+    public void ShowTab(SkillTab tab);
+    public SkillWindowMode Mode { get; set; }   // Grid ou List (FR-9, §4.9)
+    public Image PortraitImage { get; }    // onde o personagem é mostrado (FR-8); só na grade
+}
+public enum SkillWindowMode : byte { Grid, List }
+
+public sealed class SkillIconCache : IDisposable
+{
+    public int Version { get; }
+    public bool TryGet(int skillId, out Sprite icon);   // pede a carga na primeira vez
+    public void Dispose();
+}
+
+public sealed class PlayerPrefsSkillLevelStore : ISkillLevelStore { }   // chave Uninarok.Skills.ChosenLevel.<characterId>, valor "19:3;28:5"
+```
+
+**Layout.** Medido na captura 2K (cerca de 2000 px de largura, a janela no tamanho de 1080p, porque a UI original não escala). Valores em pixels de referência 1080p; a escala da SPEC-0018 (FR-5) multiplica a partir deles. Margem de ±2 px pela compressão da imagem; as distâncias são entre centros quando o texto diz "centro".
+
+| Peça | Medida |
+|---|---|
+| Janela | 420 × 310 |
+| Título | 15 de altura; "Habilidades" à esquerda; fechar à direita |
+| Abas verticais | fora da borda esquerda, 15 de largura; "1a" com cerca de 30 de altura, "Etc" com cerca de 37, 5 entre elas, a primeira começando 12 abaixo do topo da janela |
+| Grade | 7 colunas com passo de 53; 6 linhas visíveis com passo de 43,5; centro da 1ª coluna a 54 da borda esquerda, da 7ª a 49 da direita; centro do ícone da 1ª linha a 43 do topo da janela |
+| Célula | ícone 24 × 24 no centro; nome com centro 16 acima do centro do ícone; nível com centro 15 abaixo; fundo da célula vazia cerca de 20 × 20 no centro do ícone |
+| Rodapé | 25 de altura, começa 285 abaixo do topo; texto dos pontos a partir de 48 da borda esquerda, centrado na altura |
+| Aplicar, Resetar | 42 × 15 e 46 × 15, 5 entre eles, 10 da borda direita, centrados na altura do rodapé |
+| Personagem (FR-8) | área de cerca de 32 × 55, de 6 a 38 da borda esquerda, pés 14 acima da borda inferior: invade a última linha da grade e o rodapé |
+| Posição inicial (proposta) | canto superior esquerdo a 25% da largura e 32% da altura da tela, como no cliente original |
+
+```mermaid
+flowchart TB
+    subgraph W["UiWindow 'Habilidades' 420 x 310"]
+        direction TB
+        G["grade 7 x 6 visíveis, passo 53 x 43,5, rolagem vertical"]
+        F["rodapé 25: personagem · 'Pontos de habilidade: N' · Aplicar · Resetar"]
+    end
+    T["abas verticais 15 de largura: 1a, 2a, Etc"] --- W
+```
+
+- **Abas:** `TabView` do UI Toolkit com cabeçalho vertical por USS (`flex-direction: column`), à esquerda da janela; rótulos "1a", "2a", "Etc" escritos na vertical como na captura. Aba sem conteúdo segue `HasTab`. Título vermelho com `TabMissing`.
+- **Grade:** um `ScrollView` vertical por aba com `CellCount` células de tamanho fixo (`flex-wrap`). Elementos em pool por aba, refeitos só quando o número de células muda.
+- **Célula** (`SkillCellView`), de cima para baixo:
+  - nome (`Label`, uma linha, `text-overflow: ellipsis`, `overflow: hidden`, `white-space: nowrap`);
+  - fundo do ícone conforme `Look` (azul, vermelho ou nenhum) e o ícone (`Image`), em cinza quando `Learned == 0` (D16);
+  - `+N` em vermelho à direita do ícone quando `Pending > 0`;
+  - o número `NeedLevel` junto do ícone quando > 0 (hover, captura 4);
+  - abaixo: sem `SeparateLevels`, o aprendido em negrito (vazio se 0); com `SeparateLevels` e aprendido > 0, `◄ escolhido / aprendido ►`, com o escolhido em rosa quando menor que o aprendido. As setas ficam visíveis também com pendentes (decisão do responsável).
+  - Sem SP na grade.
+  - Célula vazia: só o fundo (quadrado arredondado).
+- **Rodapé:** sem pendentes, `Pontos de habilidade: N`; com pendentes, `Pontos de habilidade: restantes(pendentes) / total`, os pendentes em vermelho (captura 3). Aplicar e Resetar à direita, `SetEnabled` por `CanApply` e por pendentes sem `Applying`. No canto inferior esquerdo, um `Image` com a `RenderTexture` do personagem (§4.8), sem interação (`PickingMode.Ignore`).
+- **Textos fixos** como nas capturas: título "Habilidades", "Pontos de habilidade", "Aplicar", "Resetar". Nomes de skill por `SkillDatabase.DisplayName(id, SkillLanguage.PtBr)` (as capturas usam os nomes pt-BR).
+- **Eventos** (iguais na grade e na lista): todo `ClickEvent` na célula ou linha → `model.Click`; com `clickCount == 2`, também `model.Use` (§4.3, duplo clique); setas → `model.Step` (ignoram a célula); `PointerEnterEvent`/`PointerLeaveEvent` → `model.Hover`; botões → `Apply`, `ResetPending`.
+- **Tooltip** (D17): um só `Label` por janela, numa camada acima da grade, com `PickingMode.Ignore`; no hover recebe o nome completo e fica junto do cursor; some no `PointerLeave`.
+- Textos só no `Refresh`; números de 0 a 999 de uma tabela de strings feita uma vez.
+- `SkillIconCache`: `SpriteCatalog.LoadAsync(SpriteCatalogCategory.SkillIcons)` na primeira abertura; por skill, `TryGetSkillIcon` + `LoadStill`, guardado por id. Falha: um `LogWarning` e células sem ícone.
+- **Persistência:** a base da SPEC-0018 só guarda `Vector2` (`IWindowPositionStore`); o nível escolhido tem store próprio no mesmo padrão (`PlayerPrefs`, prefixo `Uninarok.`). Valor ilegível: ignorado com um `LogWarning`. O modo grade/lista é lembrado neste computador, como a posição (decisão do responsável): `PlayerPrefsSkillWindowModeStore`, chave `Uninarok.UI.SkillWindow.Mode`, gravada a cada troca; sem valor, grade.
+
+### 4.6 Ligação: `SkillWindowBinder`, `Alt+S`, minimizar e fechamento (FR-1, FR-2, FR-3, FR-9)
+
+```csharp
+// Uninarok.World.UI
+[DefaultExecutionOrder(970)]
+public sealed class SkillWindowBinder : MonoBehaviour
+{
+    public WorldBootstrap World;
+    public UiWorldBinder Ui;          // HotkeysAllowed (PLAN-0018 §4.4)
+    public UiRoot Root;               // Windows e Skin (PLAN-0018 §4.1), lidos na primeira abertura
+    public OwnInput Input;            // Actions: WorldInputActions
+    public StyleSheet Style;          // SkillWindow.uss
+    public SkillWindowSkin SkillSkin; // Data/UI/SkillWindowSkin.asset (§4.7)
+    public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // proposta do §4.5, em fração da tela
+    public void Toggle();
+}
+```
+
+- Ação `World/SkillWindow`, `Button`, composto `OneModifier` (`<Keyboard>/alt` + `<Keyboard>/s`), lida só aqui e só com `Ui.HotkeysAllowed`.
+- `Toggle`: `IsOpen ? Root.Windows.Close : Root.Windows.Open`; ao abrir, `view.ShowTab(model.CurrentClassTab)` e o modo lembrado. Na primeira abertura (nunca no `Awake` do binder: `Windows` e `Skin` só valem depois do `Awake` do `UiRoot`) a janela é criada com `Root.Skin`, recebe `ShowMinimize = true`, é registrada (`Add(window, DefaultPositionRatio × tamanho do painel)`) e o binder assina `Root.Windows.Closed`; depois vale a posição lembrada pela base.
+- **Fechar** por qualquer caminho (X, `Esc`, `Alt+S`, e o `CloseAll` que o `UiWorldBinder` chama ao sair do jogo) chega pelo evento `Closed` da base: com a janela de skills, o binder chama `model.ResetPending()` (FR-3: fechar descarta os pendentes) e `portrait.Close()`.
+- `LateUpdate`: com a janela aberta, ou com `Applying`, ou quando `CharacterId`/`ListReceived` mudam (para carregar e limitar o nível escolhido), `model.Sync(World.Session, World.SkillDb, Clock.Now)`; se mudou, ou se `icons.Version` mudou, `view.Refresh()`. Com a janela aberta, também `portrait.Tick(Time.unscaledDeltaTime)`, `portrait.SetLook(...)` quando a aparência do personagem próprio muda e `portrait.Doridori()` quando `model.HoverChanges` sobe.
+- Abrir a janela chama `portrait.Open(view.PortraitImage)` (só no modo grade). `OnDestroy`: desassina `Closed`, `icons.Dispose()`, `portrait.Dispose()`.
+- **Minimizar** (FR-9): `MinimizeClicked` da `UiWindow` alterna `view.Mode` e grava o modo; a base não minimiza nada, o modo lista é da janela de skills. Grade → lista fecha o personagem (`portrait.Close()`); lista → grade o reabre. O canto superior esquerdo fica no lugar; o tamanho muda com o conteúdo e a base reaplica o `Clamp` (PLAN-0018 §4.1).
+
+### 4.7 Peças de skin novas (FR-1, FR-3, FR-4, FR-6, FR-9)
+
+Regra do responsável (2026-12-09): **só imagens do cliente onde existirem**; o que o cliente não tem é desenhado com cor, quadro e texto do UI Toolkit (`SkillWindow.uss`), imitando as capturas. A divisão foi decidida olhando duas folhas de contato dos `.bmp` (ampliadas 3x, magenta = transparente), montadas pelo coordenador em 2026-12-09.
+
+```csharp
+// Uninarok.World.UI (gerado; nunca editado à mão)
+public sealed class SkillWindowSkin : ScriptableObject
+{
+    public Sprite EmptyCell;                                   // no_skill
+    public Sprite ArrowLeft, ArrowRight, ArrowRightOn;         // arw_*; o "esquerda em cima" é ArrowRightOn espelhada
+    public Sprite LevelUp, LevelUpOver, LevelUpPressed;        // skill_up_a/b/c
+    public Sprite ScrollUp, ScrollTrack, ScrollDown;           // scroll0up/mid/down
+    public Sprite ThumbTop, ThumbMid, ThumbBottom;             // scroll0bar_up/mid/down
+    public Sprite[] ButtonNormal, ButtonOver, ButtonPressed, ButtonDisabled;   // 3 partes cada: left, mid, right
+}
+```
+
+| Peça | Origem | O que se viu nas folhas | Uso |
+|---|---|---|---|
+| Moldura: título, rodapé, fechar, minimizar | base (PLAN-0018 §4.5: `titlebar_*`, `btnbar_*`, `sys_close_*`, `sys_mini_*`) | `sys_mini_off`/`_on` 11 × 11, botão redondo azul; `titlebar_*` 12 × 17 em degradê azul | da `UiWindow`, sem peça aqui (P22) |
+| Célula vazia | `basic_interface/no_skill` | 24 × 24, quadrado tracejado cinza sobre fundo transparente, como nas capturas da grade | fundo da célula, sempre (a célula com skill desenha o ícone por cima) |
+| Setas de nível | `basic_interface/arw_left`, `arw_right`, `arw_right_on` | 11 × 11, triângulos azuis; `arw_right_on` mais escuro | `◄` = `arw_left`; `►` = `arw_right`, com ponteiro em cima `arw_right_on` |
+| Seta esquerda com ponteiro em cima | `arw_right_on` espelhada | `arw_left_on` **não existe** | USS `scale: -1 1` sobre `ArrowRightOn` |
+| `Lv UP` da lista | `basic_interface/skill_up_a`, `_b`, `_c` | 24 × 24, botão com seta de gráfico e o texto "Lv UP" na imagem; `_b` e `_c` com fundo mais azul. O roBrowser classic (`SkillList.html`) usa as mesmas três para subir | normal, ponteiro em cima, pressionado |
+| Barra de rolagem da lista | `scroll0up`, `scroll0mid`, `scroll0down` (13 × 13) e `scroll0bar_up`, `_mid`, `_down` (13 × 4), na **raiz** de `유저인터페이스/` | setas e polegar azuis, trilho cinza claro: é a barra da captura da lista. As `dialscr_*` (`basic_interface/`) são pretas e menores, e a variante `_pink` tem outra cor: não usadas | estilo do `Scroller` do `ScrollView` da lista |
+| Aplicar, Resetar | `basic_interface/btn_out_*` (normal), `btn_over_*`, `btn_press_*`, `btn_disable_*`; `left`, `mid`, `right` | `btn_over_mid`, `btn_press_mid`, `btn_disable_mid` 6 × 20 nas folhas (degradê azul claro, azul, cinza). `btn_out_left/mid/right` **existe** na pasta, mas não estava nas folhas: o nome indica o estado normal, não verificado a olho | três partes, o meio estica; o texto "Aplicar"/"Resetar" é o nosso `Label` |
+| Fundo azul e vermelho da célula | **desenhado** | `lv_up_on`/`_off` (43 × 43) são um ícone grande "up"; `itemwin_mid_pink` é uma mancha rosa difusa; `skill1`-`3` são botões "habilidade": nenhum é o fundo das capturas | quadro arredondado de cor sólida semitransparente atrás do ícone |
+| Abas verticais "1a", "2a", "Etc" | **desenhado** | `tab_*` (21 de altura) são abas horizontais; `skill1`-`3` (54 × 18) são botões com "habilidade" escrito | quadro simples com as letras empilhadas, título em vermelho no FR-7 |
+| Nível exigido no hover, `+N` | **desenhado** (texto) | sem imagem | `Label`s |
+
+- **Não usados**, vistos nas folhas: `btn_apply*` e `btn_reset*` da raiz (42 × 20) trazem "ok" e "Cancelar" desenhados; `reset-a/b/c` (119 × 60) trazem "Reset"; `btn_skill_*` trazem "habil"; `skill_upbar_*`, `skill_botbar_*`, `basewin_mini*`, `itemwin_mid*`, `gzered_mid`, `lv_up_*`, `tab_*`, `wnd_mini_*`, `sys_base_*`, `dialscr_*`, `arw_up`/`arw_down`.
+- **Cores desenhadas** (medidas a olho nas capturas do noviço e do hover; ajuste fino em P6). Referência, não valor final: o roBrowser classic usa `#739cee` (ativa), `#73d5ee` (passiva) e `#b5b5b5` (desabilitada) na seleção de linha.
+
+```css
+/* SkillWindow.uss: o que é desenhado */
+.skill-cell__back        { width: 28px; height: 28px; border-radius: 4px; }
+.skill-cell--blue  .skill-cell__back { background-color: rgba(115, 156, 238, 0.55); }
+.skill-cell--red   .skill-cell__back { background-color: rgba(232, 96, 96, 0.60); }
+.skill-cell__icon--unlearned { /* cinza: D16 */ }
+.skill-cell__name        { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
+.skill-cell__level       { font-size: 9px; -unity-font-style: bold; }
+.skill-cell__chosen--lower { color: rgb(255, 64, 160); }          /* rosa: escolhido < aprendido */
+.skill-cell__pending, .skill-row__pending { color: rgb(255, 0, 0); font-size: 9px; }   /* "+1" */
+.skill-cell__need        { color: rgb(0, 0, 0); font-size: 8px; }  /* nível exigido no hover */
+.skill-arrow--left-on    { scale: -1 1; }                           /* arw_right_on espelhada */
+.skill-tab               { width: 15px; border-width: 1px; border-color: rgb(140, 140, 140); background-color: rgb(255, 255, 255);
+                           border-top-left-radius: 3px; border-bottom-left-radius: 3px; -unity-text-align: middle-center; font-size: 9px; }
+.skill-tab--selected     { background-color: rgb(255, 255, 255); border-right-width: 0; }
+.skill-tab--missing      { color: rgb(255, 0, 0); }                 /* FR-7 */
+.skill-row__name--unlearned { color: rgb(150, 150, 150); }
+.skill-footer__pending   { color: rgb(255, 0, 0); }
+.skill-button            { height: 15px; flex-direction: row; }     /* três partes + Label */
+.skill-tooltip           { background-color: rgba(60, 60, 60, 0.9); color: rgb(255, 255, 255); font-size: 9px; padding: 1px 3px; }
+```
+
+- As letras das abas são `Label`s com `\n` entre os caracteres ("1\na", "2\na", "E\nt\nc").
+- **Peça ausente** na conversão: a peça fica nula, um `LogWarning` por peça, uma vez (a mesma regra da base), e o elemento usa só o estilo desenhado: setas como texto `◄`/`►`, `Lv UP` como texto num quadro, botões como quadro com o `Label`, rolagem com o `Scroller` padrão.
+- **Onde ficam as peças (D4):** num `SkillWindowSkin` próprio, não na `UiSkin` da base: a base não conhece peças de uma janela. Gerado por `RoSkillWindowSkinImporter` (`Editor/RoImport/Editor/Ui/`), menu `Uninarok/RO Import/Skill window skin`, com a mesma conversão (`RoImportContext.Texture`) e a mesma regra de peça nula da base; listado em `docs/editor-tools.md` no mesmo commit. Nada muda no PLAN-0018. O botão de texto em três partes é genérico e outras janelas vão querer: P23.
+
+### 4.8 Personagem da janela: `SkillWindowPortrait` (FR-8)
+
+```csharp
+// Uninarok.World.UI
+public sealed class SkillWindowPortrait : IDisposable
+{
+    public SkillWindowPortrait(UnitLoader loader, Material unitMaterial, int layer);
+    public void Open(Image target);         // cria câmera e RenderTexture; o UnitView é criado uma vez e reaproveitado
+    public void Close();                    // libera câmera e RenderTexture; desativa o UnitView
+    public void SetLook(in UnitLook look);  // aparência do personagem próprio
+    public void Doridori();                 // recomeça o giro de cabeça
+    public void Tick(float seconds);
+    public void Dispose();
+}
+```
+
+- **Como desenha.** Uma segunda instância de `UnitView` (SPEC-0009), longe do mapa (raiz em `y = -10000`), na camada `UiPortrait`, filmada por uma `Camera` própria que grava numa `RenderTexture`; o `Image` do rodapé mostra a textura. É o mesmo arranjo do `UnitPreviewStage` do editor (câmera de 15°, unidade fora do `UnitSystem`, passo por `StepOne` com a rotação dessa câmera), em runtime.
+  - `UnitView.Create(loader, material, raiz)` com a camada posta na raiz antes do primeiro `SetLook`: as peças herdam a camada (`EnsureRoot`, `EnsureActor` copiam `gameObject.layer`).
+  - Logo após criar: `UnitSystem.Unregister(view)`, `ShadowEnabled = false`, `Facing = South`, `Play(PcAnimation.Sit)`.
+  - A câmera: `cullingMask` só `UiPortrait`, fundo transparente, rotação fixa (pitch e distância do `UnitPreviewStage`; ajuste fino na conferência visual). A câmera do mapa exclui `UiPortrait` (camada e posição garantem que a cópia nunca aparece no mundo).
+  - `RenderTexture` do tamanho da área (32 × 55 de referência) vezes a escala do painel, refeita quando a escala muda.
+- **Aparência e sentado.** `EntityLookMapping.ToUnitLook(Player, entity.Look)` do personagem próprio; o binder compara a aparência a cada frame com a janela aberta (comparação de struct, sem alocar) e chama `SetLook` quando muda. Sempre `Sit`, qualquer que seja o estado no mapa (FR-8 pede sentado). Aparência invisível (`EntityLookMapping.IsInvisible`) ou sem personagem: a área fica vazia.
+- **`/doridori` só na vista.** `OwnCharacter.Doridori()` não é usado: envia `CHANGE_DIRECTION` e muda o modelo. O portrait faz o que `EntitySandbox.Doridori` faz na vista, sem corrotina e sem trocar para `Idle` (o `Sit` aceita `HeadFacing`, `UnitAnimations.IsHeadFrame`): por 2 s, `HeadFacing` alterna esquerda e direita a cada 150 ms, a começar pela esquerda; depois `Straight`. Um novo `Doridori()` recomeça a contagem. Tudo por `Tick`, com dois `float`.
+- **Passo.** `Tick` chama `UnitSystem.StepOne(view, seconds, rotaçãoDaCâmera)`; o personagem do mapa não é tocado.
+- **Custo.** Câmera e `RenderTexture` existem só com a janela aberta. Com a janela parada, a câmera desenha um quadro pequeno por frame e nada aloca: `StepOne` e `Compose` não alocam (PLAN-0009), e o `Sit` sem giro não recompõe.
+- **Fora do jogo ou antes dos assets** (`WorldPresenter` ainda sem carregador): a área fica vazia e o portrait é criado no próximo `Open`.
+- **Pré-requisitos de tarefa** (aceitos pelo responsável em 2026-12-09; os planos 0009 e 0010 não mudam agora): `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009) e `WorldPresenter.Loader` público (SPEC-0010), só visibilidade, feitos antes das tarefas desta spec (§7).
+
+### 4.9 Modo lista (FR-9)
+
+```csharp
+// Uninarok.World.UI
+public sealed class SkillRowView : VisualElement   // uma linha; pool por aba, como as células
+{
+    public void Bind(SkillWindowModel model, SkillTab tab, int cell);
+}
+```
+
+- A mesma `UiWindow` e as mesmas abas; o conteúdo da aba troca a grade por um `ScrollView` vertical com barra de rolagem visível e uma `SkillRowView` por `RowCount(tab)`. Rodapé, Aplicar, Resetar e o texto dos pontos pendentes são os mesmos elementos da grade. O personagem (FR-8) aparece só na grade (decisão do responsável; a captura da lista não o mostra).
+- **Linha** (captura da lista):
+  - ícone à esquerda (em cinza quando `Learned == 0`), com o mesmo fundo `Look` da grade: o hover marca a linha e as dos pré-requisitos em vermelho, com o nível exigido, como na grade (decisão do responsável);
+  - botão `Lv UP` à direita do ícone quando `Raisable`; o clique faz o mesmo que o clique da grade, `model.Click` (soma um pendente; decisão do responsável); `+N` em vermelho quando `Pending > 0`;
+  - 1ª linha de texto: nome inteiro, preto se aprendida, cinza se não;
+  - 2ª linha, só com `Learned > 0`: à esquerda `Nv :N` ou, com `SeparateLevels`, `◄ Nv : escolhido / aprendido ►`; à direita `Passiva` (`Target == Passive`) ou `Sp : N` (`Cell.Sp`, do nível escolhido).
+- **Medidas** na captura da lista, convertidas para pixels de referência 1080p pelo fator 1,33 que a altura do título (20 → 15) e a largura das abas (20 → 15) dão contra a captura 2K. Margem de ±3 px pela estimativa do fator.
+
+| Peça | Medida (1080p) |
+|---|---|
+| Janela | cerca de 238 × 300 (a grade tem 420 × 310) |
+| Título, abas | iguais aos da grade (15 de altura; abas de 15 de largura) |
+| Linha | passo de 23,5; cerca de 10 linhas visíveis; centro do ícone da 1ª linha a 35 do topo da janela |
+| Ícone | 24 × 24, centro a 30 da borda esquerda |
+| `Lv UP` | cerca de 17 × 17, centro a 53 da borda esquerda |
+| Texto | nome e `Nv` a partir de 70 da borda esquerda; `Sp`/`Passiva` a partir de 171 |
+| Barra de rolagem | cerca de 8 de largura, junto da borda direita, com setas em cima e embaixo |
+| Rodapé | cerca de 19 de altura; texto dos pontos a 5 da borda esquerda; Aplicar 41 × 14 e Resetar 42 × 14 à direita |
+
+- **Tamanho e posição ao alternar:** o tamanho muda (420 × 310 ↔ cerca de 238 × 300); o canto superior esquerdo fica no mesmo lugar (a captura da lista abre onde a grade estava). A posição lembrada pela base continua uma só por janela.
+- Alocação: as linhas são refeitas só quando `RowCount` muda; textos só no `Refresh`, com a tabela de números da grade.
+
+## 5. Threading e ciclo de vida
+
+Satisfaz FR-1 a FR-9 e o critério de alocação da spec §5.
+
+- Tudo na thread principal; callbacks do Addressables já chegam nela.
+- Personagem da janela: o `UnitView` da cópia nasce na primeira abertura e vive com o binder (desativado com a janela fechada); câmera e `RenderTexture` nascem a cada abertura e são destruídas no fechamento. O passo da cópia roda no `LateUpdate` do binder (970), depois do `UnitSystem` e do mundo.
+- O modelo e a janela vivem com o `SkillWindowBinder` (cena `Bootstrap`). Novo personagem: `CharacterId` muda, nível escolhido recarregado, pendentes limpos, `OwnSkills.Reset` zera `ListReceived`.
+- Janela aberta e parada: `Sync` compara inteiros e retorna; a vista não faz nada. Zero alocação por frame. O cálculo de pendentes e do hover usa buffers do construtor.
+- Alocações aceitas: criação da janela, reconstrução das células, primeiro ícone de cada skill, carga e gravação do nível escolhido (entrada e cliques), câmera e `RenderTexture` ao abrir, troca de aparência do personagem.
+
+## 6. Plano de testes
+
+Satisfaz FR-1 a FR-9. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC-0015, store em memória, relógio manual). `NeedsData` = dados do cliente, dbs do Hercules ou assets gerados, ignorados com mensagem quando ausentes.
+
+**Test-first:** `SkillWindowModelTests`, `SkillPendingTests`, `OwnStatusSkillPointTests`, `SkillDatabaseTests` (pré-requisitos, SP e slots) e os casos novos de `RoSkillClientTablesTests`.
+
+| Teste | Tipo | Cobre | Dados |
+|---|---|---|---|
+| `RoSkillClientTablesTests` (ampliado): `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` certos, ausentes, de tipo errado, par incompleto; só a lista base; `TreeSlotsByJob` paralelo | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
+| `RoSkillDataBuilderTests` (ampliado): campos e arrays novos copiados; job sem slots → -1; skill só do servidor sem SP | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
+| `RoSkillDbTests` (ampliado): `SPCost` por nível e valor único; seção de divergências de SP | EditMode | FR-9 | não |
+| `RoSkillTreeDbTests`: pré-requisitos e `MaxLevel` por job; listagem de divergências | EditMode | FR-6 | não |
+| `SkillDatabaseTests` (ampliado): `PrerequisitesOf`, `SpCost` dentro e fora dos limites, `SlotsOf`, asset sem os arrays novos | EditMode | FR-1, FR-6, FR-9 | não |
+| `RoSkillLubMappingTests` (ampliado): 723/1558 `bSeperateLv`; 909 com `_NeedSkillList`; 1547 com `SpAmount`, nenhum menor que `MaxLv`; AL_DECAGI ← AL_INCAGI 1, AL_CURE ← AL_HEAL 2, WZ_METEOR ← MG_THUNDERSTORM 1 e WZ_SIGHTRASHER 2; slot máximo 66; slots do §1 | EditMode | FR-1, FR-4, FR-6, FR-9 | sim |
+| `SkillDataReferenceTests` (ampliado): setas de Fire Bolt sim, Endure e Warp não; `SpCost` das amostras de H9 (Curar 5 = 25); **sem colisão de slot** nas abas de cada um dos 39 jobs cobertos (regra do §4.3) | EditMode | FR-1, FR-4, FR-9 | sim |
+| `OwnStatusSkillPointTests`: `CharInfo`; `0x00B0` var 12; troca de mapa; `Reset` | EditMode | FR-2 | não |
+| `WorldSessionTests` (ampliado): `CharacterId`; `ListReceived` | EditMode | FR-1, FR-4 | não |
+| `SkillWindowModelTests` (abas): swordsman na aba 1 nos slots; knight com aba 2; noviço sem aba 2; aba da classe atual; Teleport de carta na `Etc` em ordem de id; colisão; catálogo nulo | EditMode | FR-1 | não |
+| `SkillWindowModelTests` (escolha e uso): setas, limites, persistência por personagem, limite ao entrar só após `ListReceived`, aprendido sobe e o escolhido fica; Endure usada na hora; Fire Bolt no 3 arma com `ArmedLevel` 3; passiva e não aprendida não enviam; duplo clique numa skill azul com 2 pontos deixa `+2` e usa a skill | EditMode | FR-4, FR-5 | não |
+| `SkillWindowModelTests` (lista): ordem das linhas (noviço 0, 7, 14, depois acólito por slot); `RowCell` aponta a mesma célula; SP do nível escolhido (Curar 5 → 25, seta para 4 → SP do 4); `Raisable` igual ao azul; passiva sem SP | EditMode | FR-9 | não |
+| `SkillPendingTests`: com 0 pontos nada azul; com 1 ponto, clique em Diminuir Agilidade dá `+1`, `Remaining` 0, nada enviado; Resetar remove sem enviar; fechar a janela também; clique em skill cinza soma pré-requisitos antes dela, só se os pontos bastam; máximo respeitado; `Etc` sem pendentes | EditMode | FR-3 | não |
+| `SkillPendingTests` (Aplicar): um `UPGRADE_SKILL` por nível, um em voo por vez, pré-requisito antes da dependente, avança com `SKILL_LEVEL_UP` + `SKILL_LIST`; sem resposta em `ApplyReplyMs` para e mantém o resto, botões habilitados; pontos abaixo do pendente limpam; fechar durante o Aplicar não envia mais nada | EditMode | FR-3 | não |
+| `SkillPendingTests` (hover): sobre Diminuir Agilidade, ela, Aumentar Agilidade (1) e Curar (3) vermelhas, também com os pré-requisitos já cumpridos; aba marcada só por pré-requisito não adquirido em outra aba; o mouse sai e volta o azul; `HoverChanges` sobe só ao trocar para outra skill | EditMode | FR-6, FR-7, FR-8 | não |
+| `PlayerPrefsSkillLevelStoreTests`: ida e volta; personagens separados; valor ilegível | EditMode | FR-4 | não |
+| `RoSkillWindowSkinImporterTests` (imagens sintéticas): cada peça da tabela preenchida; peça ausente fica nula com um aviso; nenhuma textura magenta | EditMode | FR-1, FR-4, FR-9 | não |
+| `SkillWindowPlayTests`: `Alt+S` abre e fecha, `S` sozinho não, ignorado com `HotkeysAllowed` falso; `CloseAll` da base fecha e descarta os pendentes (evento `Closed`); abas visíveis e aba inicial; nome com reticências; clique soma, Aplicar envia um pedido, Resetar desabilitado sem pendentes; rodapé `0(1) / 1`; tooltip no hover; fechar com pendentes não envia nada e reabre sem eles | PlayMode | FR-1 a FR-7 | não |
+| `SkillWindowListPlayTests`: `MinimizeClicked` troca para a lista e de novo para a grade; canto superior esquerdo no lugar; modo lembrado ao reabrir; linha de Curar com `◄ Nv : 5 / 5 ►` e `Sp : 25`; `Lv UP` só nas `Raisable` e soma um pendente; hover marca as linhas dos pré-requisitos; sem personagem na lista; passiva com `Passiva`; barra de rolagem; pendentes e rodapé iguais entre os modos | PlayMode | FR-6, FR-8, FR-9 | não |
+| `SkillWindowPortraitPlayTests` (com `UnitLoader` sobre assets de teste): abrir cria câmera e `RenderTexture` na camada `UiPortrait`, fechar destrói; a cópia toca `Sit` e não está no `UnitSystem`; `Doridori` alterna a cabeça a cada 150 ms por 2 s e volta reta; o `UnitView` do mapa e o modelo não mudam e nenhum pacote sai | PlayMode | FR-8 | não |
+| `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, 0 B por frame | PlayMode | spec §5 | não |
+
+O visual e o roteiro no Hercules local (spec §5) são confirmados pelo responsável. Rodar só os testes da tarefa.
+
+**Draw calls:** com a janela aberta (grade e lista), o responsável conta os draw calls na Frame Debugger. Esperado: as peças do `SkillWindowSkin` (todas com menos de 64 px de lado) e os ícones de 24 × 24 no atlas dinâmico do `PanelSettings` (PLAN-0018 §4.5, D9), sem chamada por peça. Os draw calls que ficam de propósito são o texto, a `RenderTexture` do personagem e as quebras de lote da máscara da lista rolável. Se as peças não entrarem no atlas, o fallback é um `SpriteAtlas` v2 com as peças da skin e os ícones (PLAN-0018 D9).
+
+## 7. Migração e compatibilidade
+
+Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
+
+- **Catálogo:** depois das tarefas do importador, o responsável roda `Tools/Ragnarok/Skills/Import Skill Data` (dados do cliente, `skill_tree.conf` e `skill_db.conf`) e o `SkillCatalog.asset` regerado vai num commit próprio, com as seções "Pré-requisitos cliente × servidor" e "SP cliente × servidor" da listagem anexadas à tarefa. Antes disso, as skills ficam em células seguidas (slot -1), sem setas, sem pré-requisitos e, na lista, com o SP do servidor só no nível aprendido.
+- **Skin:** a tarefa roda `Uninarok/RO Import/Skill window skin` (precisa dos dados do cliente) e o `SkillWindowSkin.asset` gerado vai no commit dela. A `UiSkin` da base não muda.
+- **Documentos no mesmo commit do código:**
+  - `PARAMETER_CHANGE.md`: variável 12 (pontos de skill), lida pela SPEC-0019, enviada como em H2.
+  - `original-client-skill-data.md` §5b: `bSeperateLv` (723/1558), `MaxLv`, `_NeedSkillList` (909/1558; o nome real do campo, com `_`), `SpAmount` (1547/1558) e o slot da árvore passam a ser guardados; o servidor tem pré-requisitos por job e SP por nível, e é só conferido na listagem.
+  - O PLAN-0014 §4.3 tem a anotação desta mudança (2026-12-09).
+- `WorldBootstrap.SkillDb` público, `WorldSession.CharacterId`, `OwnSkills.ListReceived`: só acréscimos.
+- **Ordem das tarefas:** as tarefas desta spec começam depois das da SPEC-0018 implementadas e dos dois ajustes de visibilidade abaixo (SPEC-0009 e SPEC-0010).
+- **Pré-requisitos de tarefa em código de outras specs** (aceitos pelo responsável, só visibilidade; os planos delas não mudam agora): `UnitSystem.StepOne` e `UnitSystem.Unregister` de `internal` a `public` (SPEC-0009); `WorldPresenter.Loader` público (SPEC-0010).
+- **Camada `UiPortrait`** nova no `TagManager`; a câmera do mapa (`RoCamera`) passa a excluí-la do `cullingMask`.
+- A janela dev (`/skills`) continua em build dev.
+
+## 8. Decisões
+
+| # | Escolha | Rejeitado e por quê |
+|---|---|---|
+| D1 | `SkillRecord.SeparateLevels` (bool) | Um bit em `SkillFlags`: é o último livre do `byte` e as flags são autoráveis por CSV |
+| D2 | Modelo novo em `Uninarok.World`, código dev intocado | Mover `SkillDevRows`: mexe nas ferramentas dev, que a spec manda manter |
+| D3 | `TabView` (cabeçalho vertical por USS) e `ScrollView` do UI Toolkit, células em pool | `ListView`: é lista, não grade com espaços fixos; abas próprias: o ecossistema atende |
+| D4 | `SkillWindowSkin` próprio, com importador e menu próprios, a mesma conversão e a mesma regra de peça nula da base; só imagens do cliente, o resto desenhado em USS (responsável, 2026-12-09) | Peças na `UiSkin` da base: a base passaria a conhecer peças de uma janela e o PLAN-0018 mudaria; tudo desenhado: o responsável pediu as imagens do cliente onde existem |
+| D5 | Pontos em `OwnStatus` (variável 12 + `CharInfo`) | Contar no cliente: a spec proíbe |
+| D6 | `Alt+S` como ação `OneModifier` | Ler o teclado direto: fugiria da regra única de `HotkeysAllowed` |
+| D7 | Pendentes como estado do modelo da janela | Em `OwnSkills`: é estado de interface, não do jogo, e morre com a janela de outro personagem |
+| D8 | Aplicar um pedido por vez, avançando com a resposta | Rajada: `Learn` exige `Upgradable` local e um segundo nível da mesma skill depende do `0x010E`; um método sem essa checagem mudaria a SPEC-0015 |
+| D9 | Pré-requisitos, máximo e SP do cliente; `skill_tree.conf` e `SPCost` só na listagem. Pré-requisito do servidor diferente para o job (Crusader AL_CURE): mostra-se o do cliente e o servidor recusa (responsável, 2026-12-09) | Servidor como fonte: o runtime não lê dbs do servidor e a spec (FR-6, §6) nomeia os dados do cliente |
+| D10 | Slots, pré-requisitos e SP por nível em arrays planos paralelos, com `SpCost(id, nível)` | Trocar `SkillIdsByJob` por pares ou arrays por registro: quebra `SkillsOf` e serializa um array por skill |
+| D11 | Aba pela profundidade na cadeia `Parent` (0-1 → aba 1, 2+ → aba 2) | Tabela autorada de jobs por aba: duplica o que a cadeia diz para os 39 cobertos |
+| D12 | `Etc` = lista do servidor menos a árvore da cadeia, por id | Marcar por `upFlag` ou origem: o pacote não diz a origem (H7) |
+| D13 | Nível escolhido: entrada só depois da seta; limitado quando a lista chega e quando muda; mantido quando o aprendido sobe | "Volta ao aprendido": removido por decisão do responsável |
+| D14 | Store próprio do nível escolhido em `PlayerPrefs`, por `CharacterId` | `IWindowPositionStore`: só guarda `Vector2` |
+| D15 | Sem evento novo de saída do jogo: a janela fecha pelo `CloseAll` da base, o evento `Closed` descarta os pendentes e fecha o personagem, e a troca de personagem chega ao modelo por `CharacterId` (recarrega o nível escolhido) e `OwnSkills.Reset` (lista) | `WorldSession.Left` para limpar o modelo: repetiria o que o fechamento e o `CharacterId` já fazem; ler `NetworkFlow` no binder: dependência de rede na UI |
+| D16 | Ícone cinza por material de UI do UI Toolkit (Shader Graph UI, a conferir no Unity 6.7 na tarefa); sem ele, cópia em tons de cinza do sprite feita uma vez por ícone | Só `tintColor`: escurece mas não tira a cor, diferente das capturas |
+| D17 | Tooltip próprio (um `Label` reaproveitado) | `VisualElement.tooltip`: o UI Toolkit só o mostra em painéis de editor, não em runtime |
+| D18 | Nomes em pt-BR (`SkillLanguage.PtBr`) | `EnUs` (padrão de `DisplayName`, usado nos rótulos da SPEC-0015): as capturas mostram pt-BR |
+| D19 | A janela de skills (vista, binder, personagem) mora em `Uninarok.World.UI`, ao lado do `UiWorldBinder`. A base `Uninarok.UI` não pode conhecer o mundo (PLAN-0018 D4), e esta janela lê `OwnSkills`, `OwnStatus`, `OwnSkillUse`, o catálogo e o personagem. Da base ela só usa `UiWindow`, `UiWindowManager`, `UiSkin` e `HotkeysAllowed`; o único pedido aberto ao PLAN-0018 é **como expor `UiWindowManager` e `UiSkin`** | Em `Uninarok.UI`: a base passaria a depender do mundo, e toda janela futura o herdaria |
+| D20 | Personagem por uma cópia de `UnitView` com câmera própria numa `RenderTexture`, mostrada num `Image` do UI Toolkit | Compor as peças do sprite como `VisualElement`s: reimplementaria a composição da SPEC-0009; filmar o personagem do mapa: herda pose, cabeça e estado dele, e a spec pede que ele não mude |
+| D21 | `/doridori` da janela só na cópia, pelo `Tick` (2 s, 150 ms), mantendo `Sit` | `OwnCharacter.Doridori()`: envia `CHANGE_DIRECTION` e mexe no personagem do mapa; corrotina do `EntitySandbox`: aloca e toca `Idle`, tirando o personagem do sentado |
+| D22 | Camada `UiPortrait` e posição longe do mapa | Só a posição: um ajuste de câmera poderia mostrar a cópia; só a camada: depende de toda câmera excluí-la |
+| D23 | Grade e lista são duas vistas do mesmo modelo; a lista indexa as mesmas células (`RowCell`) | Um modelo por modo: pendentes, hover e nível escolhido teriam de ser sincronizados entre os dois |
+| D24 | Duplo clique soma pelos dois cliques e usa a skill, como o cliente original (responsável, 2026-12-09) | Desfazer o `+1` do primeiro clique: diferente do original |
+| D25 | Fechar a janela descarta os pendentes; com Aplicar em curso, nada mais é enviado (responsável, 2026-12-09) | Manter pendentes até sair do jogo |
+| D26 | Recusa no Aplicar para e mantém o que resta; pontos do servidor abaixo do pendente limpam tudo; setas sempre visíveis (responsável, 2026-12-09, P11-P13 aceitas) | Limpar tudo na recusa: perde a ordem montada pelo jogador |
+| D27 | Minimizar pelo `ShowMinimize`/`MinimizeClicked` da base; o modo lista é da janela de skills (PLAN-0018 D7) | Botão próprio sobre o título da base: depende do layout interno da `UiWindow` |
+| D28 | Grade e lista: personagem só na grade; hover e `Lv UP` iguais aos da grade; modo lembrado em `PlayerPrefs` (responsável, 2026-12-09) | Modo sempre na grade ao abrir: o jogador repetiria a troca a cada abertura |
+| D29 | Título e rodapé da base (`titlebar_*`, `btnbar_*`), sem peças de barra próprias (P22) | `skill_upbar_*`/`skill_botbar_*`: as capturas mostram a barra comum, e a `UiWindow` não troca as peças por janela |
+
+**Pendentes do responsável:**
+
+| # | Pergunta | Proposta |
+|---|---|---|
+| P6 | O que as capturas não fixam (aceito: conferir no jogo): tamanho e cor das fontes, cores e transparência dos fundos azul e vermelho, aparência das abas desenhadas, ângulo e enquadramento do personagem, medidas da lista (fator 1,33 estimado; rodapé de cerca de 19 na lista contra 25 na grade) e o `btn_out_*` como estado normal dos botões (não estava nas folhas) | conferir no jogo contra as capturas e ajustar só `SkillWindow.uss` e as medidas |
+| P23 | O botão de texto em três partes (`btn_out/over/press/disable_*`) é genérico; outras janelas vão querer | fica no `SkillWindowSkin` agora; quando outra janela precisar, propor ao PLAN-0018 movê-lo para a `UiSkin` (não bloqueia esta spec) |
+| P22 | Título e rodapé da janela de skills são os da base? Nas capturas 11 e 12, a barra de título é a comum (título à esquerda, minimizar e fechar à direita) e o rodapé é branco, com o texto dos pontos e os botões | manter os da base (D29), sem `skill_upbar_*`/`skill_botbar_*` |
+
+## 9. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| A SPEC-0018 ainda não está implementada; nomes reais podem diferir do plano | As tarefas desta spec começam depois das dela; diferença de assinatura é anotada aqui antes |
+| Regras do servidor que o cliente não conhece (nível de job, `skillup_limit`, skills de quest, pré-requisitos por job) | O Aplicar para sem resposta e mantém o resto (D26); a listagem mostra as divergências de pré-requisito |
+| Colisão de slots em Super Novice, Gunslinger, Ninja, Taekwon ou pares 2ª + `_H` | Teste `NeedsData` dos 39 jobs; regra de colisão do §4.3 |
+| Ícone cinza sem material de UI no Unity 6.7 | Conferir no início da tarefa; a cópia em cinza exige textura legível dos ícones (SPEC-0008) |
+| Mesmo `CharacterId` em dois servidores divide o nível escolhido | A sessão não guarda o servidor; aceito |
+| `Alt+S` e o `S` da barra 2 da SPEC-0020 | A 0020 já exclui `Alt`; o teste de `S` sozinho fica aqui |
+| Catálogo não reimportado | Sem slots, setas nem pré-requisitos, sem erro; os testes `NeedsData` acusam |
+| A cópia do personagem precisa de `UnitSystem.StepOne`/`Unregister` públicos (SPEC-0009) e do carregador do presenter (SPEC-0010) | Aceito pelo responsável como pré-requisito de tarefa (§4.8, §7); só visibilidade |
+| Luz do mapa sobre a cópia (material `sprite_unit` iluminado em tempo real) ou cópia sem luz fora do mapa | Conferir no início da tarefa; se a cor diferir do personagem do mapa, a câmera da cópia ganha luz própria na camada `UiPortrait` |
+| Peças e ícones fora do atlas dinâmico (um draw call por textura) | Medir na Frame Debugger (§6); fallback: `SpriteAtlas` v2 (PLAN-0018 D9) |
+| Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 32 × 55 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
+
+## 10. Rastreabilidade
+
+| FR | Seções |
+|---|---|
+| FR-1 | 1, 2, 3, 4.1, 4.3, 4.5, 4.6, 4.7, 6, 7, 8 (D3, D10-D12, D15-D19) |
+| FR-2 | 1 (H1, H2), 4.2, 4.5, 5, 6, 7 |
+| FR-3 | 1 (H3-H6), 4.1, 4.2, 4.4, 4.5, 4.6, 4.7, 6, 8 (D7, D8, D25, D26) |
+| FR-4 | 1, 4.1, 4.3, 4.5, 4.7, 5, 6, 7, 8 (D1, D13, D14, D26) |
+| FR-5 | 4.3, 4.5, 5, 6, 8 (D24) |
+| FR-6 | 1 (H8), 4.1, 4.4, 4.5, 4.7, 6, 7, 8 (D9, D17) |
+| FR-7 | 4.4, 4.5, 6 |
+| FR-8 | 1, 2, 3, 4.4, 4.5, 4.6, 4.8, 5, 6, 7, 8 (D20-D22), 9 |
+| FR-9 | 1 (H9), 2, 3, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.9, 6, 7, 8 (D10, D23, D27-D29) |

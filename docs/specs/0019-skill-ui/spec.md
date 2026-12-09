@@ -23,7 +23,8 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 - Comportamento e aparência das janelas: SPEC-0018.
 - Regras de uso, alcance, delay e recusa: SPEC-0015.
 - Barra de atalhos: SPEC-0020.
-- Árvore de pré-requisitos, descrições e tooltips de skills.
+- Descrições das skills (o tooltip mostra só o nome completo).
+- Reiniciar a distribuição de pontos no servidor: o Resetar só descarta pedidos ainda não aplicados.
 
 ## 4. Requisitos
 
@@ -31,11 +32,15 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 
 | ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | `Alt+S` abre e fecha a janela de skills. Ela lista as skills do job e dos jobs anteriores: ícone, nome, nível aprendido (vazio se 0) e SP. | Um swordsman vê as skills de novice e de swordsman. |
+| FR-1 | M | `Alt+S` abre e fecha a janela de skills; sair do jogo a fecha. Ela tem uma grade de 7 colunas, com abas como no cliente original: a aba 1 traz as skills de novice e da 1ª classe; a aba 2, as das classes seguintes (2ª e transcendida); a aba "Etc", as skills que o servidor envia e não estão na árvore do job (por exemplo, dadas por carta). Cada skill ocupa o espaço que o cliente original lhe dá. O espaço mostra o nome acima (cortado na largura do espaço), o ícone e o nível aprendido abaixo (vazio se 0). Skill não aprendida tem o ícone em cinza. | Um swordsman vê, na aba 1, as skills de novice e de swordsman nos espaços do cliente. Teleport de uma carta aparece em "Etc". |
 | FR-2 | M | A janela mostra os pontos de skill que o servidor envia, sem calculá-los. Lista e pontos se atualizam sem reabrir. | Após aprender, o valor é igual ao de `@stats`. |
-| FR-3 | M | O botão `+` fica habilitado na skill que pode subir, enquanto há pontos. Um clique pede ao servidor um nível (`0x0112`). O nível só muda com a resposta. | Com 0 pontos nenhum `+` está habilitado. Um clique em Bash gera um só pedido. |
-| FR-4 | M | Algumas skills permitem escolher um nível menor que o aprendido, conforme os dados do cliente. Nelas, a janela tem setas para escolher de 1 ao aprendido, começando no aprendido. As outras usam sempre o aprendido, sem setas. | Fire Bolt tem as setas. Endure e Warp Portal não. |
-| FR-5 | M | Duplo clique numa skill ativa aprendida a usa no nível escolhido, como na SPEC-0015. Passivas não têm uso. | Endure é usada na hora. Fire Bolt com nível 3 escolhido arma o cursor e lança o 3. |
+| FR-3 | M | Enquanto há pontos, a skill que pode subir tem o fundo em azul. Clicar nela soma um nível pendente (`+1` em vermelho ao lado da skill) e gasta um ponto do rodapé, que passa a mostrar os pontos restantes, os pendentes em vermelho e o total (`0(1) / 1`). Clicar numa skill cinza (com pré-requisito faltando) soma os níveis pendentes que faltam nos pré-requisitos e nela, desde que os pontos bastem. O botão Aplicar pede ao servidor cada nível pendente (`0x0112`); o botão Resetar descarta os pendentes. Os dois ficam desabilitados sem pendentes. O nível só muda com a resposta do servidor. Fechar a janela (Esc ou X) descarta os pendentes. | Com 0 pontos nenhuma skill fica azul. Com 1 ponto, clicar em Diminuir Agilidade mostra `+1`; Aplicar gera um só pedido; Resetar o remove sem enviar nada. |
+| FR-4 | M | Algumas skills permitem escolher um nível menor que o aprendido, conforme os dados do cliente. Nelas, a janela tem setas para escolher de 1 ao aprendido, começando no aprendido. As outras usam sempre o aprendido, sem setas. O nível escolhido é lembrado entre sessões, por personagem; ao entrar no jogo, é limitado ao nível que o servidor diz estar aprendido. | Fire Bolt tem as setas. Endure e Warp Portal não. Com Fire Bolt aprendida no 5 e escolhida no 3, ao reentrar ela continua no 3; se o servidor diz 2, fica no 2. |
+| FR-5 | M | Duplo clique numa skill ativa aprendida a usa no nível escolhido, como na SPEC-0015. Passivas não têm uso. Os cliques do duplo clique também valem como no FR-3 (tenta subir a skill se há pontos): é o comportamento do cliente original, mantido por ora. | Endure é usada na hora. Fire Bolt com nível 3 escolhido arma o cursor e lança o 3. |
+| FR-6 | M | Com o mouse sobre uma skill, aparece o nome completo. Se ela tem pré-requisitos, a skill e cada pré-requisito (cumprido ou não) ficam em vermelho, com o nível necessário ao lado, no lugar do azul, até o mouse sair. Os pré-requisitos vêm dos dados do cliente. | Sobre Diminuir Agilidade, ela, Aumentar Agilidade e Curar ficam vermelhas, cada pré-requisito com o nível necessário. |
+| FR-7 | S | Se um pré-requisito ainda não adquirido está em outra aba, o título dessa aba também fica vermelho durante o hover. | Sobre uma skill de 2ª classe que precisa de uma da 1ª, a aba 1 fica vermelha. |
+| FR-8 | S | No canto inferior esquerdo da janela aparece o personagem atual, sentado, com a aparência que ele tem no jogo. A cada vez que o mouse passa para outra skill, esse personagem faz o giro de cabeça de `/doridori`. Só o personagem da janela se mexe: o do mapa não muda e nenhum pacote é enviado. | Ao passar o mouse de Curar para Teleporte, a cabeça do personagem da janela gira; o personagem no mapa não se move. |
+| FR-9 | M | O botão de minimizar da barra de título alterna a janela entre a grade e uma lista; apertar de novo volta à grade. A lista é uma coluna rolável, uma skill por linha: ícone, nome (cinza se não aprendida), nível (`Nv :9`) e `Passiva` nas passivas, ou o SP do nível escolhido (`Sp : 25`) nas ativas aprendidas. A skill que pode subir tem um botão `Lv UP`; a que permite escolher nível tem as setas (`Nv : 5 / 5`). Rodapé, Aplicar, Resetar, pontos pendentes, hover e duplo clique valem como na grade. | Em Curar aprendida no 5, a lista mostra `Nv : 5 / 5` com setas e `Sp : 25`. Minimizar de novo volta à grade. |
 
 ## 5. Critérios de sucesso
 
@@ -49,7 +54,7 @@ Em build de release ninguém aprende nem usa uma skill: só as ferramentas dev d
 - Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
 - A interface não envia nem recebe pacotes: mostra o estado do jogo e repassa os pedidos do jogador.
 - Na troca de mapa o servidor não reenvia os pontos de skill (`clif.cpp`, `connect_new`).
-- A escolha de nível vem do campo `bSeperateLv` dos dados de skills do cliente, que o catálogo da SPEC-0014 ainda não guarda; esta spec o acrescenta.
+- Os dados de skills do cliente dão a escolha de nível (`bSeperateLv`), o espaço de cada skill (`skilltreeview.lub`), os pré-requisitos (`_NeedSkillList`) e o SP por nível (`SpAmount`). O catálogo da SPEC-0014 ainda não guarda nenhum dos quatro; esta spec os acrescenta.
 - As ferramentas dev da SPEC-0015 continuam como estão.
 
 ## 7. Perguntas em aberto
