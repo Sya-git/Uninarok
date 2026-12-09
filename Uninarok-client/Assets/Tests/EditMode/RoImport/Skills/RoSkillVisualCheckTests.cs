@@ -96,6 +96,8 @@ skill_db: (
                     new SkillEffectRef { Role = SkillEffectRole.Hit, Level = 5, EffectId = 1 },
                 },
             };
+            // Sem efeito por golpe, para que os outros testes vejam só os papéis.
+            data.PerBlow = new PerBlowRule { DefaultEffect = -1 };
             Cover(data, 4, 3);
             Cover(data, 1, 4);
             return data;
@@ -159,6 +161,32 @@ skill_db: (
             Assert.AreEqual("sem efeito", rows[Heal].Effects, "sem linha");
             Assert.AreEqual("não conferida", rows[Bash].Result);
             Assert.AreEqual("", rows[Bash].Note);
+        }
+
+        [Test]
+        public void Rows_ShowThePerBlowEffect_UnlessTheRuleCancelsIt() // spec §5 (PLAN-0014 4.11)
+        {
+            RoSkillDataResult data = Data();
+            data.PerBlow = new PerBlowRule { DefaultEffect = 16, ExceptSkills = new[] { Provoke }, ExceptEffects = new[] { -1 } };
+
+            var rows = RoSkillVisualCheck.Rows(data, Server()).ToDictionary(r => r.Id);
+
+            Assert.AreEqual("Caster 15; Hit 0, 1; PorGolpe 16", rows[Bash].Effects);
+            Assert.AreEqual("sem efeito", rows[Provoke].Effects, "a exceção anula");
+            Assert.AreEqual("sem efeito", rows[Heal].Effects, "sem linha a skill responde Missing e nada toca");
+
+            data.PerBlow.ExceptSkills = new[] { Bash };
+            data.PerBlow.ExceptEffects = new[] { 82 };
+            rows = RoSkillVisualCheck.Rows(data, Server()).ToDictionary(r => r.Id);
+
+            Assert.AreEqual("Caster 15; Hit 0, 1; PorGolpe 82", rows[Bash].Effects, "a exceção troca o id");
+            Assert.AreEqual("sem efeito; PorGolpe 16", rows[Provoke].Effects);
+        }
+
+        [Test]
+        public void Merge_TheHeaderSaysThePerBlowEffectNeedsDamage() // spec §5 (PLAN-0014 4.11)
+        {
+            StringAssert.Contains("`PorGolpe` só toca se a skill causar dano", Merge(Rows()).Text);
         }
 
         [Test]

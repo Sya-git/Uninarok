@@ -305,7 +305,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.2** [core] A seção de famílias da listagem inclui o id usado cujas partes são todas `Sound` (plano §4.9), testes primeiro em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
   *Done when:* o teste de id só com som passa e a importação lista esses ids.
 
-- [ ] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
+- [x] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
   *Done when:* os testes passam; a linha de Bash (id 5) mostra `PorGolpe 16`; a de Cold Bolt (id 14) não mostra; as colunas `Resultado` e `Observação` não mudam.
 
 ---

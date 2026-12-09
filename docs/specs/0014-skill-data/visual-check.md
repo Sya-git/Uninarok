@@ -2,6 +2,8 @@
 
 Compare cada skill em jogo com o GIF da página dela no browiki e preencha `Resultado` e `Observação`. Só essas duas colunas são editadas à mão; as outras são refeitas pelo comando `Tools/Ragnarok/Skills/Update Visual Check List`. Uma barra vertical na observação se escreve `\|`.
 
+Em `Efeitos`, `PorGolpe <id>` é o efeito por golpe que a regra dá à skill; o `PorGolpe` só toca se a skill causar dano.
+
 Valores aceitos em `Resultado`:
 
 - `não conferida`: ainda não comparada
@@ -12,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 366
-- aprovada: 0
-- reprovada: 0
+- não conferida: 359
+- aprovada: 6
+- reprovada: 1
 - sem GIF: 0
 - fora do escopo: 0
 
@@ -22,13 +24,13 @@ Contagens (skills na lista: 366):
 
 | Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação |
 |---|---|---|---|---|---|---|---|
-| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309 | aprovada | O efeito 309 desenha o brilho azulado fraco que pulsa no conjurador (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
-| 143 | NV_TRICKDEAD | Play Dead | Fingir de Morto | JT_NOVICE | sem efeito | reprovada | No GIF o personagem cai; o cliente não trata o estado (WorldSession.OnStatusChange só trata o delay). |
-| 5 | SM_BASH | Bash | Golpe Fulminante | JT_SUPERNOVICE | Casting 16; Hit 0, 1 | aprovada | O clarão vem do efeito por golpe (16) e os golpes (0, 1) conferem. Conferido no preview e no código, não em jogo. |
-| 6 | SM_PROVOKE | Provoke | Provocar | JT_SUPERNOVICE | Target 67; Casting 16; Hit 0; Success 67 | aprovada | Efeito 67 confere. Conferido no preview do editor, não em jogo. |
-| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49, 17 | aprovada | O efeito 17 desenha a cúpula de fogo que cresce e gira em volta do conjurador e os dois anéis no chão (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
-| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11 | aprovada | O efeito 11 desenha o ideograma no círculo verde, que encolhe, e os raios que fecham nele (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
-| 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito | não conferida |  |
+| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309; PorGolpe 16 | aprovada | O efeito 309 desenha o brilho azulado fraco que pulsa no conjurador (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 143 | NV_TRICKDEAD | Play Dead | Fingir de Morto | JT_NOVICE | sem efeito; PorGolpe 16 | reprovada | No GIF o personagem cai; o cliente não trata o estado (WorldSession.OnStatusChange só trata o delay). |
+| 5 | SM_BASH | Bash | Golpe Fulminante | JT_SUPERNOVICE | Casting 16; Hit 0, 1; PorGolpe 16 | aprovada | O clarão vem do efeito por golpe (16) e os golpes (0, 1) conferem. Conferido no preview e no código, não em jogo. |
+| 6 | SM_PROVOKE | Provoke | Provocar | JT_SUPERNOVICE | Target 67; Casting 16; Hit 0; Success 67; PorGolpe 16 | aprovada | Efeito 67 confere. Conferido no preview do editor, não em jogo. |
+| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49, 17; PorGolpe 16 | aprovada | O efeito 17 desenha a cúpula de fogo que cresce e gira em volta do conjurador e os dois anéis no chão (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11; PorGolpe 16 | aprovada | O efeito 11 desenha o ideograma no círculo verde, que encolhe, e os raios que fecham nele (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | não conferida |  |
 | 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | não conferida |  |
 | 12 | MG_SAFETYWALL | Safety Wall | Escudo Mágico | JT_SUPERNOVICE | sem efeito | não conferida |  |
 | 13 | MG_SOULSTRIKE | Soul Strike | Espíritos Anciões | JT_SUPERNOVICE | ToTarget 15; Hit 0, 1 | não conferida |  |
@@ -40,43 +42,43 @@ Contagens (skills na lista: 366):
 | 19 | MG_FIREBOLT | Fire Bolt | Lanças de Fogo | JT_SUPERNOVICE | Target 31; Hit 49 | não conferida |  |
 | 20 | MG_LIGHTNINGBOLT | Lightning Bolt | Relâmpago | JT_SUPERNOVICE | Target 29; Hit 52 | não conferida |  |
 | 21 | MG_THUNDERSTORM | Thunder Storm | Tempestade de Raios | JT_SUPERNOVICE | Target 30; Ground 30; Hit 0 | não conferida |  |
-| 24 | AL_RUWACH | Ruwach | Revelação | JT_SUPERNOVICE | Hit 1 | não conferida |  |
-| 25 | AL_PNEUMA | Pneuma | Escudo Sagrado | JT_SUPERNOVICE | Ground 141; Hit 0 | não conferida |  |
-| 26 | AL_TELEPORT | Teleport | Teleporte | JT_SUPERNOVICE | sem efeito | não conferida |  |
+| 24 | AL_RUWACH | Ruwach | Revelação | JT_SUPERNOVICE | Hit 1; PorGolpe 12 | não conferida |  |
+| 25 | AL_PNEUMA | Pneuma | Escudo Sagrado | JT_SUPERNOVICE | Ground 141; Hit 0; PorGolpe 12 | não conferida |  |
+| 26 | AL_TELEPORT | Teleport | Teleporte | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | não conferida |  |
 | 27 | AL_WARP | Warp Portal | Portal | JT_SUPERNOVICE | sem efeito | não conferida |  |
 | 28 | AL_HEAL | Heal | Curar | JT_SUPERNOVICE | Target 312; Hit 320 | não conferida |  |
 | 29 | AL_INCAGI | Increase Agility | Aumentar Agilidade | JT_SUPERNOVICE | Target 37; Hit 0, 1 | não conferida |  |
 | 30 | AL_DECAGI | Decrease Agility | Diminuir Agilidade | JT_SUPERNOVICE | Target 38; Hit 0 | não conferida |  |
-| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0 | não conferida |  |
+| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | não conferida |  |
 | 32 | AL_CRUCIS | Signum Crucis | Signum Crucis | JT_SUPERNOVICE | Caster 40; Target 40; Hit 0 | não conferida |  |
 | 33 | AL_ANGELUS | Angelus | Angelus | JT_SUPERNOVICE | Caster 41; Target 41; Hit 0 | não conferida |  |
 | 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1 | não conferida |  |
-| 35 | AL_CURE | Cure | Medicar | JT_SUPERNOVICE | Target 66; Hit 0 | não conferida |  |
-| 40 | MC_IDENTIFY | Item Appraisal | Identificar Item | JT_SUPERNOVICE | sem efeito | não conferida |  |
-| 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito | não conferida |  |
-| 42 | MC_MAMMONITE | Mammonite | Mammonita | JT_SUPERNOVICE | Target 10; Casting 16; Hit 0 | não conferida |  |
-| 45 | AC_CONCENTRATION | Improve Concentration | Concentrar | JT_SUPERNOVICE | Caster 153; Casting 43; Hit 0; Success 153 | não conferida |  |
-| 50 | TF_STEAL | Steal | Furto | JT_SUPERNOVICE | Target 18; Casting 16; Hit 0; Success 18 | não conferida |  |
+| 35 | AL_CURE | Cure | Medicar | JT_SUPERNOVICE | Target 66; Hit 0; PorGolpe 12 | não conferida |  |
+| 40 | MC_IDENTIFY | Item Appraisal | Identificar Item | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
+| 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
+| 42 | MC_MAMMONITE | Mammonite | Mammonita | JT_SUPERNOVICE | Target 10; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
+| 45 | AC_CONCENTRATION | Improve Concentration | Concentrar | JT_SUPERNOVICE | Caster 153; Casting 43; Hit 0; Success 153; PorGolpe 43 | não conferida |  |
+| 50 | TF_STEAL | Steal | Furto | JT_SUPERNOVICE | Target 18; Casting 16; Hit 0; Success 18; PorGolpe 16 | não conferida |  |
 | 51 | TF_HIDING | Hiding | Esconderijo | JT_SUPERNOVICE | sem efeito | não conferida |  |
-| 52 | TF_POISON | Envenom | Envenenar | JT_SUPERNOVICE | Casting 16; Hit 20 | não conferida |  |
-| 53 | TF_DETOXIFY | Detoxify | Desintoxicar | JT_SUPERNOVICE | Target 21; Casting 16; Hit 0 | não conferida |  |
-| 146 | SM_AUTOBERSERK | Berserk | Instinto de Sobrevivência | JT_SWORDMAN | sem efeito | aprovada | Sem efeito visual no GIF e no cliente. |
+| 52 | TF_POISON | Envenom | Envenenar | JT_SUPERNOVICE | Casting 16; Hit 20; PorGolpe 16 | não conferida |  |
+| 53 | TF_DETOXIFY | Detoxify | Desintoxicar | JT_SUPERNOVICE | Target 21; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
+| 146 | SM_AUTOBERSERK | Berserk | Instinto de Sobrevivência | JT_SWORDMAN | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente. |
 | 157 | MG_ENERGYCOAT | Energy Coat | Proteção Arcana | JT_MAGICIAN | Caster 169; Hit 0; Success 169 | não conferida |  |
-| 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Caster 16; Casting 16; Hit 0, 1 | não conferida |  |
+| 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Caster 16; Casting 16; Hit 0, 1; PorGolpe 16 | não conferida |  |
 | 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida |  |
-| 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito | não conferida |  |
-| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Caster 16; Hit 0 | não conferida |  |
+| 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | não conferida |  |
+| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Caster 16; Hit 0; PorGolpe 16 | não conferida |  |
 | 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | não conferida |  |
 | 153 | MC_CARTREVOLUTION | Cart Revolution | Cavalo-de-Pau | JT_MERCHANT | Caster 170; Casting 170; Hit 170 | não conferida |  |
-| 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito | não conferida |  |
-| 155 | MC_LOUD | Crazy Uproar | Grito de Guerra | JT_MERCHANT | Caster 311; Target 311; Hit 0 | não conferida |  |
-| 2544 | MC_CARTDECORATE | Cart Decoration | Decorar Carrinho | JT_MERCHANT | sem efeito | não conferida |  |
+| 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |
+| 155 | MC_LOUD | Crazy Uproar | Grito de Guerra | JT_MERCHANT | Caster 311; Target 311; Hit 0; PorGolpe 16 | não conferida |  |
+| 2544 | MC_CARTDECORATE | Cart Decoration | Decorar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |
 | 149 | TF_SPRINKLESAND | Sand Attack | Chutar Areia | JT_THIEF | Target 310; Casting 16; Hit 0 | não conferida |  |
-| 150 | TF_BACKSLIDING | Back Slide | Recuar | JT_THIEF | sem efeito | não conferida |  |
+| 150 | TF_BACKSLIDING | Back Slide | Recuar | JT_THIEF | sem efeito; PorGolpe 16 | não conferida |  |
 | 151 | TF_PICKSTONE | Find Stone | Procurar Pedras | JT_THIEF | sem efeito | não conferida |  |
 | 152 | TF_THROWSTONE | Stone Fling | Arremessar Pedra | JT_THIEF | Caster 308; Hit 0; BeforeHit 308 | não conferida |  |
 | 56 | KN_PIERCE | Pierce | Perfurar | JT_KNIGHT | Caster 148; Hit 147 | não conferida |  |
-| 57 | KN_BRANDISHSPEAR | Brandish Spear | Brandir Lança | JT_KNIGHT | Caster 144; Target 70; Casting 144 | não conferida |  |
+| 57 | KN_BRANDISHSPEAR | Brandish Spear | Brandir Lança | JT_KNIGHT | Caster 144; Target 70; Casting 144; PorGolpe 144 | não conferida |  |
 | 58 | KN_SPEARSTAB | Spear Stab | Estocada | JT_KNIGHT | Caster 150 | não conferida |  |
 | 59 | KN_SPEARBOOMERANG | Spear Boomerang | Lança Bumerangue | JT_KNIGHT | Caster 151; Hit 80 | não conferida |  |
 | 60 | KN_TWOHANDQUICKEN | Two Hand Quicken | Rapidez com Duas Mãos | JT_KNIGHT | Caster 130; Target 130; Hit 0 | não conferida |  |
@@ -84,36 +86,36 @@ Contagens (skills na lista: 366):
 | 62 | KN_BOWLINGBASH | Bowling Bash | Impacto de Tyr | JT_KNIGHT | Caster 149; Hit 1 | não conferida |  |
 | 495 | KN_ONEHAND | One Handed Quicken | Rapidez com Uma Mão | JT_KNIGHT | Caster 130; Target 130 | não conferida |  |
 | 1001 | KN_CHARGEATK | Charge Attack | Avanço Ofensivo | JT_KNIGHT | sem efeito | não conferida |  |
-| 54 | ALL_RESURRECTION | Resurrection | Ressuscitar | JT_PRIEST | Target 77, 140; Hit 152 | não conferida |  |
-| 66 | PR_IMPOSITIO | Impositio Manus | Impositio Manus | JT_PRIEST | Target 84; Hit 0 | não conferida |  |
-| 67 | PR_SUFFRAGIUM | Suffragium | Suffragium | JT_PRIEST | Target 88; Hit 0 | não conferida |  |
-| 68 | PR_ASPERSIO | Aspersio | Aspersio | JT_PRIEST | Target 86; Hit 0 | não conferida |  |
-| 69 | PR_BENEDICTIO | B.S Sacramenti  | B.S Sacramenti | JT_PRIEST | Target 91; Ground 91; Hit 0 | não conferida |  |
-| 70 | PR_SANCTUARY | Sanctuary | Santuário | JT_PRIEST | Target 83; Ground 319; Hit 0 | não conferida |  |
-| 71 | PR_SLOWPOISON | Slow Poison | Retardar Veneno | JT_PRIEST | Target 136; Hit 0 | não conferida |  |
-| 72 | PR_STRECOVERY | Status Recovery | Graça Divina | JT_PRIEST | Target 78; Hit 0 | não conferida |  |
-| 73 | PR_KYRIE | Kyrie Eleison | Kyrie Eleison | JT_PRIEST | Caster 112; Target 112; Hit 0 | não conferida |  |
-| 74 | PR_MAGNIFICAT | Magnificat | Magnificat | JT_PRIEST | Caster 76; Target 76; Hit 0 | não conferida |  |
-| 75 | PR_GLORIA | Gloria | Glória | JT_PRIEST | Caster 75; Target 75; Hit 0 | não conferida |  |
-| 76 | PR_LEXDIVINA | Lex Divina | Lex Divina | JT_PRIEST | Target 87; Hit 0 | não conferida |  |
+| 54 | ALL_RESURRECTION | Resurrection | Ressuscitar | JT_PRIEST | Target 77, 140; Hit 152; PorGolpe 12 | não conferida |  |
+| 66 | PR_IMPOSITIO | Impositio Manus | Impositio Manus | JT_PRIEST | Target 84; Hit 0; PorGolpe 12 | não conferida |  |
+| 67 | PR_SUFFRAGIUM | Suffragium | Suffragium | JT_PRIEST | Target 88; Hit 0; PorGolpe 12 | não conferida |  |
+| 68 | PR_ASPERSIO | Aspersio | Aspersio | JT_PRIEST | Target 86; Hit 0; PorGolpe 12 | não conferida |  |
+| 69 | PR_BENEDICTIO | B.S Sacramenti  | B.S Sacramenti | JT_PRIEST | Target 91; Ground 91; Hit 0; PorGolpe 12 | não conferida |  |
+| 70 | PR_SANCTUARY | Sanctuary | Santuário | JT_PRIEST | Target 83; Ground 319; Hit 0; PorGolpe 12 | não conferida |  |
+| 71 | PR_SLOWPOISON | Slow Poison | Retardar Veneno | JT_PRIEST | Target 136; Hit 0; PorGolpe 12 | não conferida |  |
+| 72 | PR_STRECOVERY | Status Recovery | Graça Divina | JT_PRIEST | Target 78; Hit 0; PorGolpe 12 | não conferida |  |
+| 73 | PR_KYRIE | Kyrie Eleison | Kyrie Eleison | JT_PRIEST | Caster 112; Target 112; Hit 0; PorGolpe 12 | não conferida |  |
+| 74 | PR_MAGNIFICAT | Magnificat | Magnificat | JT_PRIEST | Caster 76; Target 76; Hit 0; PorGolpe 12 | não conferida |  |
+| 75 | PR_GLORIA | Gloria | Glória | JT_PRIEST | Caster 75; Target 75; Hit 0; PorGolpe 12 | não conferida |  |
+| 76 | PR_LEXDIVINA | Lex Divina | Lex Divina | JT_PRIEST | Target 87; Hit 0; PorGolpe 12 | não conferida |  |
 | 77 | PR_TURNUNDEAD | Turn Undead | Esconjurar | JT_PRIEST | Caster 82; Hit 152 | não conferida |  |
-| 78 | PR_LEXAETERNA | Lex Aeterna | Lex Aeterna | JT_PRIEST | Target 85; Hit 0 | não conferida |  |
-| 79 | PR_MAGNUS | Magnus Exorcismus | Magnus Exorcismus | JT_PRIEST | Target 113; Ground 318; Hit 152 | não conferida |  |
-| 1014 | PR_REDEMPTIO | Redemptio | Martírio | JT_PRIEST | sem efeito | não conferida |  |
-| 80 | WZ_FIREPILLAR | Fire Pillar | Coluna de Fogo | JT_WIZARD | Target 96; Ground 138; Hit 97 | não conferida |  |
-| 81 | WZ_SIGHTRASHER | Sightrasher | Supernova | JT_WIZARD | Caster 62; Target 62; Hit 49 | não conferida |  |
-| 83 | WZ_METEOR | Meteor Storm | Chuva de Meteoros | JT_WIZARD | Target 92; Ground 92; Hit 49 | não conferida |  |
-| 84 | WZ_JUPITEL | Jupitel Thunder | Trovão de Júpiter | JT_WIZARD | ToTarget 93; Hit 0, 94 | não conferida |  |
-| 85 | WZ_VERMILION | Lord of Vermilion | Ira de Thor | JT_WIZARD | Target 90; Ground 90; Hit 52 | não conferida |  |
+| 78 | PR_LEXAETERNA | Lex Aeterna | Lex Aeterna | JT_PRIEST | Target 85; Hit 0; PorGolpe 12 | não conferida |  |
+| 79 | PR_MAGNUS | Magnus Exorcismus | Magnus Exorcismus | JT_PRIEST | Target 113; Ground 318; Hit 152; PorGolpe 12 | não conferida |  |
+| 1014 | PR_REDEMPTIO | Redemptio | Martírio | JT_PRIEST | sem efeito; PorGolpe 16 | não conferida |  |
+| 80 | WZ_FIREPILLAR | Fire Pillar | Coluna de Fogo | JT_WIZARD | Target 96; Ground 138; Hit 97; PorGolpe 12 | não conferida |  |
+| 81 | WZ_SIGHTRASHER | Sightrasher | Supernova | JT_WIZARD | Caster 62; Target 62; Hit 49; PorGolpe 12 | não conferida |  |
+| 83 | WZ_METEOR | Meteor Storm | Chuva de Meteoros | JT_WIZARD | Target 92; Ground 92; Hit 49; PorGolpe 12 | não conferida |  |
+| 84 | WZ_JUPITEL | Jupitel Thunder | Trovão de Júpiter | JT_WIZARD | ToTarget 93; Hit 0, 94; PorGolpe 12 | não conferida |  |
+| 85 | WZ_VERMILION | Lord of Vermilion | Ira de Thor | JT_WIZARD | Target 90; Ground 90; Hit 52; PorGolpe 12 | não conferida |  |
 | 86 | WZ_WATERBALL | Waterball | Esfera d'Água | JT_WIZARD | Caster 117; Hit 117; BeforeHit 116 | não conferida |  |
-| 87 | WZ_ICEWALL | Ice Wall | Barreira de Gelo | JT_WIZARD | Ground 74; Hit 0 | não conferida |  |
-| 88 | WZ_FROSTNOVA | Frost Nova | Congelar | JT_WIZARD | Caster 28; Target 28; Hit 51 | não conferida |  |
-| 89 | WZ_STORMGUST | Storm Gust | Nevasca | JT_WIZARD | Ground 89; Hit 51 | não conferida |  |
-| 90 | WZ_EARTHSPIKE | Earth Spike | Coluna de Pedra | JT_WIZARD | Target 79; Hit 147 | não conferida |  |
-| 91 | WZ_HEAVENDRIVE | Heaven's Drive | Fúria da Terra | JT_WIZARD | Target 142; Ground 142; Hit 147 | não conferida |  |
-| 92 | WZ_QUAGMIRE | Quagmire | Pântano dos Mortos | JT_WIZARD | Ground 95; Hit 0 | não conferida |  |
+| 87 | WZ_ICEWALL | Ice Wall | Barreira de Gelo | JT_WIZARD | Ground 74; Hit 0; PorGolpe 12 | não conferida |  |
+| 88 | WZ_FROSTNOVA | Frost Nova | Congelar | JT_WIZARD | Caster 28; Target 28; Hit 51; PorGolpe 12 | não conferida |  |
+| 89 | WZ_STORMGUST | Storm Gust | Nevasca | JT_WIZARD | Ground 89; Hit 51; PorGolpe 12 | não conferida |  |
+| 90 | WZ_EARTHSPIKE | Earth Spike | Coluna de Pedra | JT_WIZARD | Target 79; Hit 147; PorGolpe 12 | não conferida |  |
+| 91 | WZ_HEAVENDRIVE | Heaven's Drive | Fúria da Terra | JT_WIZARD | Target 142; Ground 142; Hit 147; PorGolpe 12 | não conferida |  |
+| 92 | WZ_QUAGMIRE | Quagmire | Pântano dos Mortos | JT_WIZARD | Ground 95; Hit 0; PorGolpe 12 | não conferida |  |
 | 93 | WZ_ESTIMATION | Sense | Sentido Sobrenatural | JT_WIZARD | sem efeito | não conferida |  |
-| 1006 | WZ_SIGHTBLASTER | Sight Blaster | Explosão Protetora | JT_WIZARD | Target 601 | não conferida |  |
+| 1006 | WZ_SIGHTBLASTER | Sight Blaster | Explosão Protetora | JT_WIZARD | Target 601; PorGolpe 12 | não conferida |  |
 | 108 | BS_REPAIRWEAPON | Repair Weapon | Consertar Armas | JT_BLACKSMITH | Target 101; Hit 0 | não conferida |  |
 | 110 | BS_HAMMERFALL | Hammerfall | Martelo de Thor | JT_BLACKSMITH | Target 102; Ground 102; Casting 16; Hit 0 | não conferida |  |
 | 111 | BS_ADRENALINE | Adrenaline Rush | Adrenalina Pura | JT_BLACKSMITH | Caster 98; Target 98; Ground 98; Casting 16; Hit 0 | não conferida |  |
@@ -122,20 +124,20 @@ Contagens (skills na lista: 366):
 | 114 | BS_MAXIMIZE | Maximize Power | Amplificar Poder | JT_BLACKSMITH | Caster 104; Target 104; Casting 16; Hit 0 | não conferida |  |
 | 459 | BS_ADRENALINE2 | Advanced Adrenaline Rush | Adrenalina Concentrada | JT_BLACKSMITH | sem efeito | não conferida |  |
 | 1013 | BS_GREED | Greed | Ganância | JT_BLACKSMITH | sem efeito | não conferida |  |
-| 115 | HT_SKIDTRAP | Skid Trap | Armadilha Escorregadia | JT_HUNTER | Target 69; Ground 69; Casting 16; Hit 0 | não conferida |  |
-| 116 | HT_LANDMINE | Land Mine | Armadilha Atordoante | JT_HUNTER | sem efeito | não conferida |  |
-| 117 | HT_ANKLESNARE | Anklesnare | Instalar Armadilha | JT_HUNTER | sem efeito | não conferida |  |
-| 118 | HT_SHOCKWAVE | Shockwave Trap | Armadilha Extenuante | JT_HUNTER | Target 145; Casting 16; Hit 146 | não conferida |  |
-| 119 | HT_SANDMAN | Sandman | Armadilha Sonífera | JT_HUNTER | Casting 16; Hit 139 | não conferida |  |
-| 120 | HT_FLASHER | Flasher | Armadilha Luminosa | JT_HUNTER | Casting 16; Hit 99 | não conferida |  |
-| 121 | HT_FREEZINGTRAP | Freezing Trap | Armadilha Congelante | JT_HUNTER | Casting 16; Hit 108 | não conferida |  |
-| 122 | HT_BLASTMINE | Blast Mine | Instalar Mina | JT_HUNTER | Casting 16; Hit 106 | não conferida |  |
-| 123 | HT_CLAYMORETRAP | Claymore Trap | Armadilha Explosiva | JT_HUNTER | Casting 16; Hit 107 | não conferida |  |
-| 125 | HT_TALKIEBOX | Talkie Box | Mensagem Secreta | JT_HUNTER | sem efeito | não conferida |  |
+| 115 | HT_SKIDTRAP | Skid Trap | Armadilha Escorregadia | JT_HUNTER | Target 69; Ground 69; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
+| 116 | HT_LANDMINE | Land Mine | Armadilha Atordoante | JT_HUNTER | sem efeito; PorGolpe 16 | não conferida |  |
+| 117 | HT_ANKLESNARE | Anklesnare | Instalar Armadilha | JT_HUNTER | sem efeito; PorGolpe 16 | não conferida |  |
+| 118 | HT_SHOCKWAVE | Shockwave Trap | Armadilha Extenuante | JT_HUNTER | Target 145; Casting 16; Hit 146; PorGolpe 16 | não conferida |  |
+| 119 | HT_SANDMAN | Sandman | Armadilha Sonífera | JT_HUNTER | Casting 16; Hit 139; PorGolpe 16 | não conferida |  |
+| 120 | HT_FLASHER | Flasher | Armadilha Luminosa | JT_HUNTER | Casting 16; Hit 99; PorGolpe 16 | não conferida |  |
+| 121 | HT_FREEZINGTRAP | Freezing Trap | Armadilha Congelante | JT_HUNTER | Casting 16; Hit 108; PorGolpe 16 | não conferida |  |
+| 122 | HT_BLASTMINE | Blast Mine | Instalar Mina | JT_HUNTER | Casting 16; Hit 106; PorGolpe 16 | não conferida |  |
+| 123 | HT_CLAYMORETRAP | Claymore Trap | Armadilha Explosiva | JT_HUNTER | Casting 16; Hit 107; PorGolpe 16 | não conferida |  |
+| 125 | HT_TALKIEBOX | Talkie Box | Mensagem Secreta | JT_HUNTER | sem efeito; PorGolpe 16 | não conferida |  |
 | 129 | HT_BLITZBEAT | Blitz Beat | Ataque Aéreo | JT_HUNTER | Target 115; Casting 16; Hit 115 | não conferida |  |
 | 130 | HT_DETECTING | Detect | Alerta | JT_HUNTER | Target 119; Ground 119; Casting 16; Hit 0 | não conferida |  |
-| 499 | HT_POWER | Beast Charge | Ataque da Fera | JT_HUNTER | sem efeito | não conferida |  |
-| 1009 | HT_PHANTASMIC | Phantasmic Arrow | Flecha Ilusória | JT_HUNTER | Casting 16; Hit 1 | não conferida |  |
+| 499 | HT_POWER | Beast Charge | Ataque da Fera | JT_HUNTER | sem efeito; PorGolpe 16 | não conferida |  |
+| 1009 | HT_PHANTASMIC | Phantasmic Arrow | Flecha Ilusória | JT_HUNTER | Casting 16; Hit 1; PorGolpe 16 | não conferida |  |
 | 135 | AS_CLOAKING | Cloaking | Furtividade | JT_ASSASSIN | Target 120; Casting 16; Hit 0 | não conferida |  |
 | 136 | AS_SONICBLOW | Sonic Blow | Lâminas Destruidoras | JT_ASSASSIN | Caster 121; Target 143; Hit 122 | não conferida |  |
 | 137 | AS_GRIMTOOTH | Grimtooth | Tocaia | JT_ASSASSIN | Caster 123; Casting 16; Hit 132; Release 123 | não conferida |  |
@@ -149,62 +151,62 @@ Contagens (skills na lista: 366):
 | 251 | CR_SHIELDBOOMERANG | Shield Boomerang | Escudo Bumerangue | JT_CRUSADER | Caster 249; Target 249; Hit 0 | não conferida |  |
 | 252 | CR_REFLECTSHIELD | Shield Reflect | Escudo Refletor | JT_CRUSADER | Caster 252; Target 252; Hit 0 | não conferida |  |
 | 253 | CR_HOLYCROSS | Holy Cross | Crux Divinum | JT_CRUSADER | Target 245; Hit 0 | não conferida |  |
-| 254 | CR_GRANDCROSS | Grand Cross | Crux Magnum | JT_CRUSADER | Caster 226; Target 226; Hit 0 | não conferida |  |
-| 255 | CR_DEVOTION | Sacrifice | Redenção | JT_CRUSADER | Caster 251; Target 251; Hit 0 | não conferida |  |
-| 256 | CR_PROVIDENCE | Resistant Souls | Divina Providência | JT_CRUSADER | Target 248; Hit 0 | não conferida |  |
+| 254 | CR_GRANDCROSS | Grand Cross | Crux Magnum | JT_CRUSADER | Caster 226; Target 226; Hit 0; PorGolpe 16 | não conferida |  |
+| 255 | CR_DEVOTION | Sacrifice | Redenção | JT_CRUSADER | Caster 251; Target 251; Hit 0; PorGolpe 16 | não conferida |  |
+| 256 | CR_PROVIDENCE | Resistant Souls | Divina Providência | JT_CRUSADER | Target 248; Hit 0; PorGolpe 16 | não conferida |  |
 | 257 | CR_DEFENDER | Defending Aura | Aura Sagrada | JT_CRUSADER | Caster 222; Target 222; Hit 0 | não conferida |  |
 | 258 | CR_SPEARQUICKEN | Spear Quicken | Rapidez com Lança | JT_CRUSADER | Caster 250; Target 250; Hit 0 | não conferida |  |
-| 1002 | CR_SHRINK | Shrink | Submissão | JT_CRUSADER | Caster 599; Target 599 | não conferida |  |
-| 261 | MO_CALLSPIRITS | Summon Spirit Sphere | Invocar Esfera Espiritual | JT_MONK | sem efeito | não conferida |  |
-| 262 | MO_ABSORBSPIRITS | Spiritual Sphere Absorption | Absorver Esferas Espirituais | JT_MONK | Caster 253; Hit 0; Success 253 | não conferida |  |
+| 1002 | CR_SHRINK | Shrink | Submissão | JT_CRUSADER | Caster 599; Target 599; PorGolpe 16 | não conferida |  |
+| 261 | MO_CALLSPIRITS | Summon Spirit Sphere | Invocar Esfera Espiritual | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
+| 262 | MO_ABSORBSPIRITS | Spiritual Sphere Absorption | Absorver Esferas Espirituais | JT_MONK | Caster 253; Hit 0; Success 253; PorGolpe 16 | não conferida |  |
 | 264 | MO_BODYRELOCATION | Snap | Passo Etéreo | JT_MONK | Target 166; Hit 0 | não conferida |  |
 | 266 | MO_INVESTIGATE | Occult Impaction | Impacto Psíquico | JT_MONK | Caster 264, 267; Target 267; Hit 0 | não conferida |  |
 | 267 | MO_FINGEROFFENSIVE | Throw Spirit Sphere | Disparo de Esferas Espirituais | JT_MONK | Caster 265; Target 265; Hit 1 | não conferida |  |
 | 268 | MO_STEELBODY | Mental Strength | Corpo Fechado | JT_MONK | Caster 261; Target 254; Hit 0 | não conferida |  |
-| 269 | MO_BLADESTOP | Root | Dilema | JT_MONK | sem efeito | não conferida |  |
-| 270 | MO_EXPLOSIONSPIRITS | Fury | Fúria Interior | JT_MONK | Caster 261; Casting 12; Hit 0 | não conferida |  |
+| 269 | MO_BLADESTOP | Root | Dilema | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
+| 270 | MO_EXPLOSIONSPIRITS | Fury | Fúria Interior | JT_MONK | Caster 261; Casting 12; Hit 0; PorGolpe 16 | não conferida |  |
 | 271 | MO_EXTREMITYFIST | Guillotine Fist | Punho Supremo de Asura | JT_MONK | Target 328, 510; Casting 12; Hit 266 | não conferida |  |
 | 272 | MO_CHAINCOMBO | Raging Quadruple Blow | Combo Quádruplo | JT_MONK | Caster 263; Target 262, 273; Hit 0 | não conferida |  |
 | 273 | MO_COMBOFINISH | Raging Thrust | O Último Dragão | JT_MONK | Target 330; Hit 0 | não conferida |  |
-| 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito | não conferida |  |
+| 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
 | 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514 | não conferida |  |
-| 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito | não conferida |  |
-| 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; Success 244 | não conferida |  |
-| 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Target 234; Hit 0; Success 234 | não conferida |  |
-| 279 | SA_AUTOSPELL | Hindsight | Desejo Arcano | JT_SAGE | sem efeito | não conferida |  |
-| 280 | SA_FLAMELAUNCHER | Endow Blaze | Encantar com Chama | JT_SAGE | Target 255; Hit 0; Success 255 | não conferida |  |
-| 281 | SA_FROSTWEAPON | Endow Tsunami | Encantar com Geada | JT_SAGE | Target 256; Hit 0; Success 256 | não conferida |  |
-| 282 | SA_LIGHTNINGLOADER | Endow Tornado | Encantar com Ventania | JT_SAGE | Target 257; Hit 0; Success 257 | não conferida |  |
-| 283 | SA_SEISMICWEAPON | Endow Quake | Encantar com Terremoto | JT_SAGE | Target 258; Hit 0; Success 258 | não conferida |  |
-| 285 | SA_VOLCANO | Volcano | Vulcão | JT_SAGE | Caster 225; Ground 239; Hit 0 | não conferida |  |
-| 286 | SA_DELUGE | Deluge | Dilúvio | JT_SAGE | Caster 236; Ground 240; Hit 0 | não conferida |  |
-| 287 | SA_VIOLENTGALE | Whirlwind | Furacão | JT_SAGE | Caster 237; Ground 241; Hit 0 | não conferida |  |
-| 288 | SA_LANDPROTECTOR | Land Protector | Proteger Terreno | JT_SAGE | Caster 238; Ground 242; Hit 0 | não conferida |  |
-| 289 | SA_DISPELL | Dispell | Desencantar | JT_SAGE | Target 235; Hit 0; Success 235 | não conferida |  |
-| 290 | SA_ABRACADABRA | Hocus-pocus | Abracadabra | JT_SAGE | sem efeito | não conferida |  |
-| 1007 | SA_CREATECON | Create Elemental Converter | Criar Conversor Elemental | JT_SAGE | sem efeito | não conferida |  |
-| 1008 | SA_ELEMENTWATER | Elemental Change - Water | Mudança Elemental - Água | JT_SAGE | Target 256; Casting 54 | não conferida |  |
-| 1017 | SA_ELEMENTGROUND | Elemental Change - Ground | Mudança Elemental - Terra | JT_SAGE | Target 258; Casting 56 | não conferida |  |
-| 1018 | SA_ELEMENTFIRE | Elemental Change - Fire | Mudança Elemental - Fogo | JT_SAGE | Target 255; Casting 55 | não conferida |  |
-| 1019 | SA_ELEMENTWIND | Elemental Change - Wind | Mudança Elemental - Vento | JT_SAGE | Target 257; Casting 57 | não conferida |  |
-| 211 | RG_STEALCOIN | Mug | Afanar | JT_ROGUE | Target 274; Hit 0; Success 268, 274 | não conferida |  |
+| 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
+| 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; Success 244; PorGolpe 16 | não conferida |  |
+| 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Target 234; Hit 0; Success 234; PorGolpe 16 | não conferida |  |
+| 279 | SA_AUTOSPELL | Hindsight | Desejo Arcano | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
+| 280 | SA_FLAMELAUNCHER | Endow Blaze | Encantar com Chama | JT_SAGE | Target 255; Hit 0; Success 255; PorGolpe 16 | não conferida |  |
+| 281 | SA_FROSTWEAPON | Endow Tsunami | Encantar com Geada | JT_SAGE | Target 256; Hit 0; Success 256; PorGolpe 16 | não conferida |  |
+| 282 | SA_LIGHTNINGLOADER | Endow Tornado | Encantar com Ventania | JT_SAGE | Target 257; Hit 0; Success 257; PorGolpe 16 | não conferida |  |
+| 283 | SA_SEISMICWEAPON | Endow Quake | Encantar com Terremoto | JT_SAGE | Target 258; Hit 0; Success 258; PorGolpe 16 | não conferida |  |
+| 285 | SA_VOLCANO | Volcano | Vulcão | JT_SAGE | Caster 225; Ground 239; Hit 0; PorGolpe 16 | não conferida |  |
+| 286 | SA_DELUGE | Deluge | Dilúvio | JT_SAGE | Caster 236; Ground 240; Hit 0; PorGolpe 16 | não conferida |  |
+| 287 | SA_VIOLENTGALE | Whirlwind | Furacão | JT_SAGE | Caster 237; Ground 241; Hit 0; PorGolpe 16 | não conferida |  |
+| 288 | SA_LANDPROTECTOR | Land Protector | Proteger Terreno | JT_SAGE | Caster 238; Ground 242; Hit 0; PorGolpe 16 | não conferida |  |
+| 289 | SA_DISPELL | Dispell | Desencantar | JT_SAGE | Target 235; Hit 0; Success 235; PorGolpe 16 | não conferida |  |
+| 290 | SA_ABRACADABRA | Hocus-pocus | Abracadabra | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
+| 1007 | SA_CREATECON | Create Elemental Converter | Criar Conversor Elemental | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
+| 1008 | SA_ELEMENTWATER | Elemental Change - Water | Mudança Elemental - Água | JT_SAGE | Target 256; Casting 54; PorGolpe 16 | não conferida |  |
+| 1017 | SA_ELEMENTGROUND | Elemental Change - Ground | Mudança Elemental - Terra | JT_SAGE | Target 258; Casting 56; PorGolpe 16 | não conferida |  |
+| 1018 | SA_ELEMENTFIRE | Elemental Change - Fire | Mudança Elemental - Fogo | JT_SAGE | Target 255; Casting 55; PorGolpe 16 | não conferida |  |
+| 1019 | SA_ELEMENTWIND | Elemental Change - Wind | Mudança Elemental - Vento | JT_SAGE | Target 257; Casting 57; PorGolpe 16 | não conferida |  |
+| 211 | RG_STEALCOIN | Mug | Afanar | JT_ROGUE | Target 274; Hit 0; Success 268, 274; PorGolpe 16 | não conferida |  |
 | 212 | RG_BACKSTAP | Back Stab | Apunhalar | JT_ROGUE | Caster 275; Hit 275 | não conferida |  |
 | 214 | RG_RAID | Sightless Mind | Ataque Surpresa | JT_ROGUE | Caster 276; Hit 0 | não conferida |  |
-| 215 | RG_STRIPWEAPON | Divest Weapon | Remover Arma | JT_ROGUE | Target 269; Hit 0; Success 269 | não conferida |  |
-| 216 | RG_STRIPSHIELD | Divest Shield | Remover Escudo | JT_ROGUE | Target 270; Hit 0; Success 270 | não conferida |  |
-| 217 | RG_STRIPARMOR | Divest Armor | Remover Armadura | JT_ROGUE | Target 271; Hit 0; Success 271 | não conferida |  |
-| 218 | RG_STRIPHELM | Divest Helm | Remover Capacete | JT_ROGUE | Target 272; Hit 0; Success 272 | não conferida |  |
+| 215 | RG_STRIPWEAPON | Divest Weapon | Remover Arma | JT_ROGUE | Target 269; Hit 0; Success 269; PorGolpe 16 | não conferida |  |
+| 216 | RG_STRIPSHIELD | Divest Shield | Remover Escudo | JT_ROGUE | Target 270; Hit 0; Success 270; PorGolpe 16 | não conferida |  |
+| 217 | RG_STRIPARMOR | Divest Armor | Remover Armadura | JT_ROGUE | Target 271; Hit 0; Success 271; PorGolpe 16 | não conferida |  |
+| 218 | RG_STRIPHELM | Divest Helm | Remover Capacete | JT_ROGUE | Target 272; Hit 0; Success 272; PorGolpe 16 | não conferida |  |
 | 219 | RG_INTIMIDATE | Snatch | Rapto | JT_ROGUE | Caster 227; Target 227; Hit 0 | não conferida |  |
-| 220 | RG_GRAFFITI | Scribble | Graffiti | JT_ROGUE | sem efeito | não conferida |  |
-| 221 | RG_FLAGGRAFFITI | Piece | Pichar | JT_ROGUE | sem efeito | não conferida |  |
-| 222 | RG_CLEANER | Remover | Faxina | JT_ROGUE | sem efeito | não conferida |  |
+| 220 | RG_GRAFFITI | Scribble | Graffiti | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
+| 221 | RG_FLAGGRAFFITI | Piece | Pichar | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
+| 222 | RG_CLEANER | Remover | Faxina | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
 | 1005 | RG_CLOSECONFINE | Close Confine | Confinamento | JT_ROGUE | Target 602; Ground 604 | não conferida |  |
-| 228 | AM_PHARMACY | Prepare Potion | Preparar Poção | JT_ALCHEMIST | sem efeito | não conferida |  |
+| 228 | AM_PHARMACY | Prepare Potion | Preparar Poção | JT_ALCHEMIST | sem efeito; PorGolpe 16 | não conferida |  |
 | 229 | AM_DEMONSTRATION | Bomb | Fogo Grego | JT_ALCHEMIST | Ground 302; Hit 0 | não conferida |  |
 | 230 | AM_ACIDTERROR | Acid Terror | Terror Ácido | JT_ALCHEMIST | Caster 298; Hit 0; BeforeHit 298 | não conferida |  |
 | 231 | AM_POTIONPITCHER | Aid Potion | Arremessar Poção | JT_ALCHEMIST | Target 299; Hit 0 | não conferida |  |
 | 232 | AM_CANNIBALIZE | Summon Flora | Criar Monstro Planta | JT_ALCHEMIST | sem efeito | não conferida |  |
-| 233 | AM_SPHEREMINE | Summon Marine Sphere | Criar Esfera Marinha | JT_ALCHEMIST | sem efeito | não conferida |  |
+| 233 | AM_SPHEREMINE | Summon Marine Sphere | Criar Esfera Marinha | JT_ALCHEMIST | sem efeito; PorGolpe 16 | não conferida |  |
 | 234 | AM_CP_WEAPON | Alchemical Weapon | Revestir Arma | JT_ALCHEMIST | Target 300; Hit 0 | não conferida |  |
 | 235 | AM_CP_SHIELD | Synthesized Shield | Revestir Escudo | JT_ALCHEMIST | Target 300; Hit 0 | não conferida |  |
 | 236 | AM_CP_ARMOR | Synthetic Armor | Revestir Armadura | JT_ALCHEMIST | Target 300; Hit 0 | não conferida |  |
@@ -213,11 +215,11 @@ Contagens (skills na lista: 366):
 | 244 | AM_REST | Vaporize | Vaporizar | JT_ALCHEMIST | sem efeito | não conferida |  |
 | 247 | AM_RESURRECTHOMUN | Homunculus Resurrection | Ressuscitar Homunculus | JT_ALCHEMIST | sem efeito | não conferida |  |
 | 446 | AM_BERSERKPITCHER | Aid Berserk Potion | Arremessar Poção da Fúria Selvagem | JT_ALCHEMIST | Target 220; BeforeHit 541 | não conferida |  |
-| 496 | AM_TWILIGHT1 | Spiritual Potion Creation 1 | Criação Espiritual de Poções I | JT_ALCHEMIST | Target 497; Casting 573 | não conferida |  |
-| 497 | AM_TWILIGHT2 | Spiritual Potion Creation 2 | Criação Espiritual de Poções II | JT_ALCHEMIST | Target 498; Casting 574 | não conferida |  |
-| 498 | AM_TWILIGHT3 | Spiritual Potion Creation 3 | Criação Espiritual de Poções III | JT_ALCHEMIST | Target 499; Casting 575 | não conferida |  |
+| 496 | AM_TWILIGHT1 | Spiritual Potion Creation 1 | Criação Espiritual de Poções I | JT_ALCHEMIST | Target 497; Casting 573; PorGolpe 16 | não conferida |  |
+| 497 | AM_TWILIGHT2 | Spiritual Potion Creation 2 | Criação Espiritual de Poções II | JT_ALCHEMIST | Target 498; Casting 574; PorGolpe 16 | não conferida |  |
+| 498 | AM_TWILIGHT3 | Spiritual Potion Creation 3 | Criação Espiritual de Poções III | JT_ALCHEMIST | Target 499; Casting 575; PorGolpe 16 | não conferida |  |
 | 304 | BD_ADAPTATION | Amp | Aquecimento | JT_BARD | sem efeito | não conferida |  |
-| 305 | BD_ENCORE | Encore | Bis | JT_BARD | sem efeito | não conferida |  |
+| 305 | BD_ENCORE | Encore | Bis | JT_BARD | sem efeito; PorGolpe 16 | não conferida |  |
 | 306 | BD_LULLABY | Lullaby | Cantiga de Ninar | JT_BARD | Caster 845; Target 278; Casting 58; Hit 0 | não conferida |  |
 | 307 | BD_RICHMANKIM | Mental Sensing | Banquete de Njord | JT_BARD | Caster 842; Target 279; Hit 0 | não conferida |  |
 | 308 | BD_ETERNALCHAOS | Down Tempo | Ritmo Caótico | JT_BARD | Caster 844; Target 280; Casting 58; Hit 0 | não conferida |  |
@@ -228,68 +230,68 @@ Contagens (skills na lista: 366):
 | 313 | BD_SIEGFRIED | Acoustic Rhythm | Ode a Siegfried | JT_BARD | Caster 842; Target 285; Hit 0 | não conferida |  |
 | 316 | BA_MUSICALSTRIKE | Melody Strike | Flecha Melódica | JT_BARD | sem efeito | não conferida |  |
 | 317 | BA_DISSONANCE | Unchained Serenade | Dissonância | JT_BARD | sem efeito | não conferida |  |
-| 318 | BA_FROSTJOKER | Unbarring Octave | Piada Infame | JT_BARD | Caster 295; Casting 295; Hit 0 | não conferida |  |
+| 318 | BA_FROSTJOKER | Unbarring Octave | Piada Infame | JT_BARD | Caster 295; Casting 295; Hit 0; PorGolpe 16 | não conferida |  |
 | 319 | BA_WHISTLE | Perfect Tablature | Assovio | JT_BARD | Caster 844; Target 286; Casting 441; Hit 0 | não conferida |  |
 | 320 | BA_ASSASSINCROSS | Impressive Riff | Crepúsculo Sangrento | JT_BARD | Caster 840; Target 287; Casting 441; Hit 0 | não conferida |  |
 | 321 | BA_POEMBRAGI | Magic Strings | Poema de Bragi | JT_BARD | Caster 843; Target 288; Casting 441; Hit 0 | não conferida |  |
 | 322 | BA_APPLEIDUN | Song of Lutie | Maçãs de Idun | JT_BARD | Caster 841; Target 289; Casting 441; Hit 0 | não conferida |  |
-| 1010 | BA_PANGVOICE | Pang Voice | Voz Dolorosa | JT_BARD | Caster 606; Casting 58; Success 606 | não conferida |  |
+| 1010 | BA_PANGVOICE | Pang Voice | Voz Dolorosa | JT_BARD | Caster 606; Casting 58; Success 606; PorGolpe 16 | não conferida |  |
 | 324 | DC_THROWARROW | Slinging Arrow | Estilingue | JT_DANCER | sem efeito | não conferida |  |
 | 325 | DC_UGLYDANCE | Hip Shaker | Dança do Ventre | JT_DANCER | sem efeito | não conferida |  |
-| 326 | DC_SCREAM | Dazzler | Escândalo | JT_DANCER | Caster 296; Casting 296; Hit 0 | não conferida |  |
+| 326 | DC_SCREAM | Dazzler | Escândalo | JT_DANCER | Caster 296; Casting 296; Hit 0; PorGolpe 16 | não conferida |  |
 | 327 | DC_HUMMING | Focus Ballet | Sibilo | JT_DANCER | Caster 844; Target 291; Casting 342; Hit 0 | não conferida |  |
 | 328 | DC_DONTFORGETME | Slow Grace | Não Me Abandones | JT_DANCER | Caster 844; Target 292; Casting 342; Hit 0 | não conferida |  |
 | 329 | DC_FORTUNEKISS | Lady Luck | Beijo da Sorte | JT_DANCER | Caster 840; Target 293; Casting 342; Hit 0 | não conferida |  |
 | 330 | DC_SERVICEFORYOU | Gypsy's Kiss | Dança Cigana | JT_DANCER | Caster 840; Target 294; Casting 342; Hit 0 | não conferida |  |
 | 1011 | DC_WINKCHARM | Charming Wink | Piscadela | JT_DANCER | Caster 607; Success 607 | não conferida |  |
-| 355 | LK_AURABLADE | Aura Blade | Lâmina de Aura | JT_KNIGHT_H | Caster 367; Target 367; Hit 0 | não conferida |  |
+| 355 | LK_AURABLADE | Aura Blade | Lâmina de Aura | JT_KNIGHT_H | Caster 367; Target 367; Hit 0; PorGolpe 16 | não conferida |  |
 | 356 | LK_PARRYING | Parry | Aparar Golpe | JT_KNIGHT_H | Target 336; Hit 0 | não conferida |  |
-| 357 | LK_CONCENTRATION | Spear Dynamo | Dedicação | JT_KNIGHT_H | Caster 369; Target 369; Hit 0 | não conferida |  |
-| 358 | LK_TENSIONRELAX | Relax | Relaxar | JT_KNIGHT_H | sem efeito | não conferida |  |
-| 359 | LK_BERSERK | Frenzy | Frenesi | JT_KNIGHT_H | Caster 368; Target 368; Hit 0 | não conferida |  |
+| 357 | LK_CONCENTRATION | Spear Dynamo | Dedicação | JT_KNIGHT_H | Caster 369; Target 369; Hit 0; PorGolpe 16 | não conferida |  |
+| 358 | LK_TENSIONRELAX | Relax | Relaxar | JT_KNIGHT_H | sem efeito; PorGolpe 16 | não conferida |  |
+| 359 | LK_BERSERK | Frenzy | Frenesi | JT_KNIGHT_H | Caster 368; Target 368; Hit 0; PorGolpe 16 | não conferida |  |
 | 397 | LK_SPIRALPIERCE | Clashing Spiral | Perfurar em Espiral | JT_KNIGHT_H | Target 339; Casting 502 | não conferida |  |
 | 398 | LK_HEADCRUSH | Traumatic Blow | Golpe Traumático | JT_KNIGHT_H | Caster 399; Casting 399; Hit 0 | não conferida |  |
 | 399 | LK_JOINTBEAT | Vital Strike | Ataque Vital | JT_KNIGHT_H | Caster 400; Casting 400; Hit 0 | não conferida |  |
-| 361 | HP_ASSUMPTIO | Assumptio | Assumptio | JT_PRIEST_H | Target 440; Casting 58; Hit 0 | não conferida |  |
-| 362 | HP_BASILICA | Basilica | Basílica | JT_PRIEST_H | Ground 374; Casting 58; Hit 0 | não conferida |  |
+| 361 | HP_ASSUMPTIO | Assumptio | Assumptio | JT_PRIEST_H | Target 440; Casting 58; Hit 0; PorGolpe 16 | não conferida |  |
+| 362 | HP_BASILICA | Basilica | Basílica | JT_PRIEST_H | Ground 374; Casting 58; Hit 0; PorGolpe 16 | não conferida |  |
 | 365 | HW_MAGICCRASHER | Stave Crasher | Esmagamento Mágico | JT_WIZARD_H | Target 380; Hit 0 | não conferida |  |
-| 366 | HW_MAGICPOWER | Mystical Amplification | Amplificação Mística | JT_WIZARD_H | Casting 16; Hit 0 | não conferida |  |
-| 400 | HW_NAPALMVULCAN | Napalm Vulcan | Vulcão Napalm | JT_WIZARD_H | Target 401; Hit 0 | não conferida |  |
-| 483 | HW_GANBANTEIN | Ganbantein | Ganbantein | JT_WIZARD_H | Target 223; Ground 224; Casting 58; Hit 0 | não conferida |  |
+| 366 | HW_MAGICPOWER | Mystical Amplification | Amplificação Mística | JT_WIZARD_H | Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
+| 400 | HW_NAPALMVULCAN | Napalm Vulcan | Vulcão Napalm | JT_WIZARD_H | Target 401; Hit 0; PorGolpe 12 | não conferida |  |
+| 483 | HW_GANBANTEIN | Ganbantein | Ganbantein | JT_WIZARD_H | Target 223; Ground 224; Casting 58; Hit 0; PorGolpe 12 | não conferida |  |
 | 484 | HW_GRAVITATION | Gravitational Field | Campo Gravitacional | JT_WIZARD_H | sem efeito | não conferida |  |
 | 384 | WS_MELTDOWN | Shattering Strike | Golpe Estilhaçante | JT_BLACKSMITH_H | Caster 390; Target 390; Hit 0 | não conferida |  |
 | 387 | WS_CARTBOOST | Cart Boost | Impulso no Carrinho | JT_BLACKSMITH_H | Caster 391; Target 391; Hit 0 | não conferida |  |
-| 477 | WS_WEAPONREFINE | Upgrade Weapon | Aprimorar Armamento | JT_BLACKSMITH_H | sem efeito | não conferida |  |
+| 477 | WS_WEAPONREFINE | Upgrade Weapon | Aprimorar Armamento | JT_BLACKSMITH_H | sem efeito; PorGolpe 16 | não conferida |  |
 | 485 | WS_CARTTERMINATION | High Speed Cart Ram | Choque de Carrinho | JT_BLACKSMITH_H | Target 518; Hit 0 | não conferida |  |
 | 486 | WS_OVERTHRUSTMAX | Maximum Power-Thrust | Força Violentíssima | JT_BLACKSMITH_H | Caster 128; Target 128; Casting 16; Hit 0 | não conferida |  |
 | 380 | SN_SIGHT | Falcon Eyes | Visão Real | JT_HUNTER_H | Caster 386; Target 386; Hit 0 | não conferida |  |
 | 381 | SN_FALCONASSAULT | Falcon Assault | Assalto do Falcão | JT_HUNTER_H | Target 387; Hit 0 | não conferida |  |
 | 382 | SN_SHARPSHOOTING | Focused Arrow Strike | Tiro Preciso | JT_HUNTER_H | Caster 388; Casting 58; Hit 388 | não conferida |  |
 | 383 | SN_WINDWALK | Wind Walker | Caminho do Vento | JT_HUNTER_H | Caster 389; Target 389; Casting 58; Hit 0 | não conferida |  |
-| 378 | ASC_EDP | Enchant Deadly Poison | Encantar com Veneno Mortal | JT_ASSASSIN_H | Caster 493; Target 493; Hit 0 | não conferida |  |
+| 378 | ASC_EDP | Enchant Deadly Poison | Encantar com Veneno Mortal | JT_ASSASSIN_H | Caster 493; Target 493; Hit 0; PorGolpe 16 | não conferida |  |
 | 379 | ASC_BREAKER | Soul Destroyer | Destruidor de Almas | JT_ASSASSIN_H | Caster 361; Casting 59; Hit 0; BeforeHit 361 | não conferida |  |
 | 406 | ASC_METEORASSAULT | Meteor Assault | Impacto Meteoro | JT_ASSASSIN_H | Caster 409; Casting 59; Hit 0 | não conferida |  |
-| 407 | ASC_CDP | Create Deadly Poison | Criar Veneno Mortal | JT_ASSASSIN_H | sem efeito | não conferida |  |
+| 407 | ASC_CDP | Create Deadly Poison | Criar Veneno Mortal | JT_ASSASSIN_H | sem efeito; PorGolpe 16 | não conferida |  |
 | 367 | PA_PRESSURE | Gloria Domini | Gloria Domini | JT_CRUSADER_H | Target 365; Casting 58; Hit 0; BeforeHit 365 | não conferida |  |
 | 368 | PA_SACRIFICE | Martyr's Reckoning | Sacrifício do Mártir | JT_CRUSADER_H | Caster 366; Target 366; Hit 0 | não conferida |  |
-| 369 | PA_GOSPEL | Battle Chant | Canto de Batalha | JT_CRUSADER_H | Target 370; Hit 0 | não conferida |  |
+| 369 | PA_GOSPEL | Battle Chant | Canto de Batalha | JT_CRUSADER_H | Target 370; Hit 0; PorGolpe 16 | não conferida |  |
 | 480 | PA_SHIELDCHAIN | Rapid Smiting | Choque Rápido | JT_CRUSADER_H | sem efeito | não conferida |  |
 | 370 | CH_PALMSTRIKE | Raging Palm Strike | Golpe da Palma em Fúria | JT_MONK_H | Hit 376 | não conferida |  |
 | 371 | CH_TIGERFIST | Glacier Fist | Punho do Tigre | JT_MONK_H | Caster 263; Target 377; Hit 0 | não conferida |  |
 | 372 | CH_CHAINCRUSH | Chain Crush Combo | Combo Esmagador | JT_MONK_H | Target 512; Hit 0 | não conferida |  |
-| 401 | CH_SOULCOLLECT | Zen | Zen | JT_MONK_H | Casting 402, 12; Hit 0 | não conferida |  |
+| 401 | CH_SOULCOLLECT | Zen | Zen | JT_MONK_H | Casting 402, 12; Hit 0; PorGolpe 16 | não conferida |  |
 | 373 | PF_HPCONVERSION | Indulge | Indulgir | JT_SAGE_H | Caster 378; Target 383; Hit 0; Success 379 | não conferida |  |
 | 374 | PF_SOULCHANGE | Soul Exhale | Exalar Alma | JT_SAGE_H | Caster 384, 385; Target 384; Hit 0; Success 385 | não conferida |  |
 | 375 | PF_SOULBURN | Soul Siphon | Sifão de Alma | JT_SAGE_H | Target 406; Hit 0 | não conferida |  |
 | 402 | PF_MINDBREAKER | Mind Breaker | Enlouquecedor | JT_SAGE_H | Target 403; Hit 0; Success 403 | não conferida |  |
 | 403 | PF_MEMORIZE | Foresight | Presciência | JT_SAGE_H | Caster 505; Target 505; Hit 0 | não conferida |  |
-| 404 | PF_FOGWALL | Blinding Mist | Bruma Ofuscante | JT_SAGE_H | sem efeito | não conferida |  |
-| 405 | PF_SPIDERWEB | Fiber Lock | Prisão de Teia | JT_SAGE_H | Ground 404; Hit 0 | não conferida |  |
-| 482 | PF_DOUBLECASTING | Double Bolt | Lanças Duplas | JT_SAGE_H | Target 521; Hit 0 | não conferida |  |
+| 404 | PF_FOGWALL | Blinding Mist | Bruma Ofuscante | JT_SAGE_H | sem efeito; PorGolpe 16 | não conferida |  |
+| 405 | PF_SPIDERWEB | Fiber Lock | Prisão de Teia | JT_SAGE_H | Ground 404; Hit 0; PorGolpe 16 | não conferida |  |
+| 482 | PF_DOUBLECASTING | Double Bolt | Lanças Duplas | JT_SAGE_H | Target 521; Hit 0; PorGolpe 16 | não conferida |  |
 | 389 | ST_CHASEWALK | Stealth | Espreitar | JT_ROGUE_H | Casting 501; Hit 0 | não conferida |  |
-| 390 | ST_REJECTSWORD | Counter Instinct | Instinto de Defesa | JT_ROGUE_H | Caster 392; Target 392; Hit 0 | não conferida |  |
-| 475 | ST_PRESERVE | Preserve | Preservar | JT_ROGUE_H | Caster 496; Target 496; Casting 59; Hit 0 | não conferida |  |
-| 476 | ST_FULLSTRIP | Full Divestment | Remoção Total | JT_ROGUE_H | Target 495; Hit 0; Success 495 | não conferida |  |
+| 390 | ST_REJECTSWORD | Counter Instinct | Instinto de Defesa | JT_ROGUE_H | Caster 392; Target 392; Hit 0; PorGolpe 16 | não conferida |  |
+| 475 | ST_PRESERVE | Preserve | Preservar | JT_ROGUE_H | Caster 496; Target 496; Casting 59; Hit 0; PorGolpe 16 | não conferida |  |
+| 476 | ST_FULLSTRIP | Full Divestment | Remoção Total | JT_ROGUE_H | Target 495; Hit 0; Success 495; PorGolpe 16 | não conferida |  |
 | 478 | CR_SLIMPITCHER | Aid Condensed Potion | Arremessar Poção Compacta | JT_ALCHEMIST_H | sem efeito | não conferida |  |
 | 479 | CR_FULLPROTECTION | Full Chemical Protection | Proteção Química Total | JT_ALCHEMIST_H | Target 300, 500; Hit 0 | não conferida |  |
 | 490 | CR_ACIDDEMONSTRATION | Acid Bomb | Bomba Ácida | JT_ALCHEMIST_H | Target 537; Hit 0 | não conferida |  |
@@ -298,7 +300,7 @@ Contagens (skills na lista: 366):
 | 396 | CG_MARIONETTE | Marionette Control | Controle de Marionete | JT_BARD_H | Caster 395; Target 395; Hit 396 | não conferida |  |
 | 488 | CG_HERMODE | Hermode's Rod | Bastão de Hermod | JT_BARD_H | Ground 517; Hit 0 | não conferida |  |
 | 489 | CG_TAROTCARD | Tarot Card of Fate | Destino nas Cartas | JT_BARD_H | Target 500; Casting 58; Hit 0; Success 500 | não conferida |  |
-| 5068 | CG_SPECIALSINGER | Skilled Special Singer | Vocação Musical | JT_BARD_H | sem efeito | não conferida |  |
+| 5068 | CG_SPECIALSINGER | Skilled Special Singer | Vocação Musical | JT_BARD_H | sem efeito; PorGolpe 16 | não conferida |  |
 | 411 | TK_RUN | Sprint | Corrida | JT_TAEKWON | Caster 442; Target 443; Ground 442; Casting 441 | não conferida |  |
 | 412 | TK_READYSTORM | Tornado Stance | Postura do Tornado | JT_TAEKWON | sem efeito | não conferida |  |
 | 413 | TK_STORMKICK | Tornado Kick | Chute do Tornado | JT_TAEKWON | Caster 435; Target 435 | não conferida |  |
@@ -355,7 +357,7 @@ Contagens (skills na lista: 366):
 | 504 | GS_MADNESSCANCEL | Last Stand | Resistência Final | JT_GUNSLINGER | Caster 625; Target 625; Casting 441 | não conferida |  |
 | 505 | GS_ADJUSTMENT | Gunslinger's Panic | Pânico do Justiceiro | JT_GUNSLINGER | Caster 626; Target 626; Casting 441 | não conferida |  |
 | 506 | GS_INCREASING | Increase Accuracy | Aumentar Precisão | JT_GUNSLINGER | Caster 456; Target 456 | não conferida |  |
-| 507 | GS_MAGICALBULLET | Magical Bullet | Bala Mágica | JT_GUNSLINGER | Target 644 | não conferida |  |
+| 507 | GS_MAGICALBULLET | Magical Bullet | Bala Mágica | JT_GUNSLINGER | Target 644; PorGolpe 16 | não conferida |  |
 | 508 | GS_CRACKER | Cracker | Tiro Bombinha | JT_GUNSLINGER | sem efeito | não conferida |  |
 | 512 | GS_TRACKING | Tracking | Rastrear o Alvo | JT_GUNSLINGER | Target 646; Casting 441; Hit 647 | não conferida |  |
 | 513 | GS_DISARM | Disarm | Desarmar | JT_GUNSLINGER | Target 627; Casting 441 | não conferida |  |
