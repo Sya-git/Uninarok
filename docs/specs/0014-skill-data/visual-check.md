@@ -24,12 +24,12 @@ Contagens (skills na lista: 366):
 
 | Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação |
 |---|---|---|---|---|---|---|---|
-| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309; PorGolpe 16 | aprovada | O efeito 309 desenha o brilho azulado fraco que pulsa no conjurador (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 142 | NV_FIRSTAID | First Aid | Primeiros Socorros | JT_NOVICE | Caster 309; Hit 0; Success 309; PorGolpe 16 | reprovada | O visual confere, mas em jogo o 309 toca duas vezes juntas (papéis Caster e Success). |
 | 143 | NV_TRICKDEAD | Play Dead | Fingir de Morto | JT_NOVICE | sem efeito; PorGolpe 16 | reprovada | No GIF o personagem cai; o cliente não trata o estado (WorldSession.OnStatusChange só trata o delay). |
 | 5 | SM_BASH | Bash | Golpe Fulminante | JT_SUPERNOVICE | Casting 16; Hit 0, 1; PorGolpe 16 | aprovada | O clarão vem do efeito por golpe (16) e os golpes (0, 1) conferem. Conferido no preview e no código, não em jogo. |
 | 6 | SM_PROVOKE | Provoke | Provocar | JT_SUPERNOVICE | Target 67; Casting 16; Hit 0; Success 67; PorGolpe 16 | aprovada | Efeito 67 confere. Conferido no preview do editor, não em jogo. |
 | 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49, 17; PorGolpe 16 | aprovada | O efeito 17 desenha a cúpula de fogo que cresce e gira em volta do conjurador e os dois anéis no chão (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
-| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11; PorGolpe 16 | aprovada | O efeito 11 desenha o ideograma no círculo verde, que encolhe, e os raios que fecham nele (família layered_parts), como no GIF. Conferido no preview do editor contra quadros do GIF, não em jogo. |
+| 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; Success 11; PorGolpe 16 | reprovada | O visual confere, mas em jogo o 11 toca duas vezes juntas (papéis Caster e Success). |
 | 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | não conferida |  |
 | 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | não conferida |  |
 | 12 | MG_SAFETYWALL | Safety Wall | Escudo Mágico | JT_SUPERNOVICE | sem efeito | não conferida |  |
@@ -57,17 +57,17 @@ Contagens (skills na lista: 366):
 | 40 | MC_IDENTIFY | Item Appraisal | Identificar Item | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
 | 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
 | 42 | MC_MAMMONITE | Mammonite | Mammonita | JT_SUPERNOVICE | Target 10; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
-| 45 | AC_CONCENTRATION | Improve Concentration | Concentrar | JT_SUPERNOVICE | Caster 153; Casting 43; Hit 0; Success 153; PorGolpe 43 | não conferida |  |
+| 45 | AC_CONCENTRATION | Improve Concentration | Concentrar | JT_SUPERNOVICE | Caster 153; Casting 43; Hit 0; Success 153; PorGolpe 43 | reprovada | O visual confere, mas em jogo o 153 toca duas vezes juntas (papéis Caster e Success). |
 | 50 | TF_STEAL | Steal | Furto | JT_SUPERNOVICE | Target 18; Casting 16; Hit 0; Success 18; PorGolpe 16 | não conferida |  |
 | 51 | TF_HIDING | Hiding | Esconderijo | JT_SUPERNOVICE | sem efeito | não conferida |  |
 | 52 | TF_POISON | Envenom | Envenenar | JT_SUPERNOVICE | Casting 16; Hit 20; PorGolpe 16 | não conferida |  |
 | 53 | TF_DETOXIFY | Detoxify | Desintoxicar | JT_SUPERNOVICE | Target 21; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
 | 146 | SM_AUTOBERSERK | Berserk | Instinto de Sobrevivência | JT_SWORDMAN | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente. |
 | 157 | MG_ENERGYCOAT | Energy Coat | Proteção Arcana | JT_MAGICIAN | Caster 169; Hit 0; Success 169 | não conferida |  |
-| 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Caster 16; Casting 16; Hit 0, 1; PorGolpe 16 | não conferida |  |
-| 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida |  |
-| 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | não conferida |  |
-| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Caster 16; Hit 0; PorGolpe 16 | não conferida |  |
+| 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Caster 16; Casting 16; Hit 0, 1; PorGolpe 16 | reprovada | O clarão 16 toca duas vezes juntas (linha Caster e efeito por golpe); no GIF aparece uma vez. |
+| 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida | Os clarões de golpe (0, 1) parecem conferir; falta ver em jogo as flechas em voo. |
+| 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente (a janela de escolha do item não é desta lista). |
+| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Caster 16; Hit 0; PorGolpe 16 | reprovada | O GIF tem o clarão no início do cast e no golpe; o cliente não mostra o do cast e toca dois juntos no golpe. |
 | 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | não conferida |  |
 | 153 | MC_CARTREVOLUTION | Cart Revolution | Cavalo-de-Pau | JT_MERCHANT | Caster 170; Casting 170; Hit 170 | não conferida |  |
 | 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |
