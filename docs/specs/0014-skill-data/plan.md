@@ -504,12 +504,16 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 | Auras de cast | 12, 54-59 | código (`effects.rs` `Banded`, "The turning bands (54–57, 59)") | **esta spec**: entradas `.proc` da família `rising_bands`; se os parâmetros do PLAN-0012 não expressarem os arcos abertos de 315° e a coluna, a tarefa estende `RisingBandsParams` (só acréscimo de campos) com revisão do PLAN-0012 §4.14 no mesmo commit (D20) |
 | Efeito em volta do conjurador (Bash) | 16 | código (`prims/burst.rs`: disco e 20 raios; também 82, 121, 215) | **esta spec**: família `burst`; substitui as três partes cylinder autoradas de 16 em `effects/success.csv` |
 | Música no executante | 843 (+ aura de cast 441, `wav` 288) | `used 321 caster 843`, `cast 321 441`; o cone é código (`prims/songs.rs`, `Cone`; `effects.rs` perto da linha 3164) | **esta spec**: família `performer_cones` (cones de bolhas), com 841 a 845 como entradas da mesma família (outras músicas e danças). O servidor é renewal: `BA_POEMBRAGI` não cria unidade de chão |
-| Em volta do conjurador (Magnum Break) | 17 | já autorado (`effects/success.csv`) | nada a fazer |
+| Em volta do conjurador (Magnum Break) | 17 | código (`prims/first.rs`: dois anéis no chão e cúpula que gira) | **esta spec**: família `layered_parts` (abaixo); substitui as duas linhas cylinder autoradas de 17 em `effects/success.csv` |
 | Flecha do ataque básico | — | SPEC-0011 | nada a fazer |
 
 **Verificação em jogo do FR-10 (Mage)**: Frost Diver 27 (linha de espinhos do conjurador ao alvo) e 28 (espinhos no alvo), código em `effects.rs` (`frost_diver`), viram a família `spike_line` dentro do conjunto de verificação (§5 da spec); 0 e 51 já têm linhas autoradas (quads).
 
 **Demais famílias.** Depois do conjunto e da `spike_line`, a seção de famílias da listagem (§4.5) dá os ids pendentes agrupados; cada família entra numa tarefa própria (código, parâmetros, entradas `.proc`, CSVs `families/` e `procedural-<family>.csv`, caso no `EffectProcedureTests`), na ordem do número de ids usados pela tabela de skills que ela resolve. Os candidatos vêm dos módulos `src/fx/prims/*.rs` do rustnarok (um módulo pode ter mais de uma família por comportamento; o nome é do comportamento, nunca da skill). Ids que o rustnarok não desenha ficam "sem fonte" na listagem, sem tarefa.
+
+**Família `layered_parts`** (revisão 2026-12-09, FR-10). Efeitos que o rustnarok monta em código a partir de poucas partes elementares (`prims/first.rs`): ids 11 (Endure), 17 (Magnum Break), 18 (Steal), 21 (Detoxify), 38 (Decrease AGI) e 309 (First Aid). Uma família só, com um tipo de parâmetro que lista as partes (PLAN-0012 §4.14), e uma entrada `.proc` por id; nada é específico de skill. Hoje 11, 18, 21, 38 e 309 só têm som e o 17 é uma aproximação. Cada linha de `procedural-layered_parts.csv` declara o som do id.
+
+**Id sem desenho** (FR-10, FR-8). A seção de famílias da listagem (§4.5) passa a incluir o id usado cujas partes são todas `Sound`, com a mesma classificação dos ids sem entrada (pendente de família, ou "sem fonte" quando o rustnarok também não o desenha).
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
@@ -553,7 +557,7 @@ namespace Uninarok.RoImport.Editor.Skills
 
 ### 4.11 Lista de conferência visual: `RoSkillVisualCheck`
 
-Satisfaz o critério "Conferência visual pelo owner" do spec §5 (apoia FR-10, FR-11; usa FR-2, FR-5).
+Satisfaz o critério "Conferência visual" do spec §5 (apoia FR-10, FR-11; usa FR-2, FR-5).
 
 ```csharp
 namespace Uninarok.RoImport.Core.Skills
@@ -574,7 +578,7 @@ namespace Uninarok.RoImport.Editor.Skills
 
 - **Quais skills:** a união das listas dos jobs cobertos (tabela de jobs, FR-2), cada skill uma vez, filtrada por **ativa**. As `NPC_*` não entram (o §5 diz "dos jobs cobertos").
 - **Ativa** (D25): o bloco `SkillType` do `skill_db.conf` tem `Enemy`, `Place`, `Self` ou `Friend` verdadeiro; sem o bloco, ou só `Passive`, é passiva (a própria documentação do db dá `Passive` como padrão). `RoServerSkill` ganha `bool Active` como último parâmetro opcional do construtor, lido como o bloco `SkillInfo`. Uma skill coberta que não está no db é incluída e citada no console (não some em silêncio). Ver o problema de redação do spec §6 no §9.
-- **Formato** (`docs/specs/0014-skill-data/visual-check.md`): cabeçalho com instruções, valores aceitos e contagens por resultado; uma tabela `Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação`, ordenada pelo primeiro job coberto que lista a skill (ordem de `covered-jobs/`) e depois por id. `Efeitos` = ids por papel (`Caster 15; Hit 0, 1`) ou `sem efeito`, para o owner apontar o id reprovado. O pt-BR ajuda a achar a página no browiki; nenhum link é inventado e nenhum GIF é copiado.
+- **Formato** (`docs/specs/0014-skill-data/visual-check.md`): cabeçalho com instruções, valores aceitos e contagens por resultado; uma tabela `Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação`, ordenada pelo primeiro job coberto que lista a skill (ordem de `covered-jobs/`) e depois por id. `Efeitos` = ids por papel (`Caster 15; Hit 0, 1`) ou `sem efeito`, mais `PorGolpe <id>` quando a regra por golpe (`PerBlowRule`) não anula a skill, para apontar o id reprovado sem esquecer o que toca por golpe. O `PorGolpe` só toca se a skill causar dano; o cabeçalho do arquivo diz isso. O pt-BR ajuda a achar a página no browiki; nenhum link é inventado e nenhum GIF é copiado.
 - **Resultados:** `não conferida` (inicial), `aprovada`, `reprovada`, `sem GIF`, `fora do escopo`. `Observação` diz o que difere ou o motivo (e, com parte do visual fora do escopo, qual parte). `reprovada` ou `fora do escopo` sem observação é listado.
 - **Preservação** (`Merge`): a chave é o id; `Resultado` e `Observação` são copiados como escritos e as demais colunas são refeitas. Linha anotada cuja skill saiu do conjunto vai para a seção "Fora da lista atual" (e volta se a skill voltar). Linha de tabela malformada, id repetido ou resultado desconhecido: `Ok` falso, as linhas são citadas no console e **o arquivo não é escrito**, para nunca perder anotação. `|` dentro da observação se escreve `\|`. Mesma entrada → mesmo texto.
 - **Fechamento:** o comando imprime as contagens e cada skill não `aprovada` com seu resultado e observação (`NotApproved`). O fechamento da spec roda o comando; havendo qualquer não aprovada, **para e pergunta ao owner** com essa lista. Registrar no BACKLOG não as aceita. Nenhum teste da suíte falha por causa de resultados pendentes (D26).
@@ -670,6 +674,7 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D10 | Viewer e listagem só de editor; nenhum comando in-game | Um comando em build de dev (sem arquivos do client em um build, não poderia listar problemas de decodificação) |
 | D11 | Só `skillinfoz/` e `skilleffectinfo/` são lidos | A cópia antiga `newskillinfo/` (desatualizada) |
 | D13 (2026-12-03, correção) | O db tem 16 skills com `Guild: true` dentro de `SkillInfo`, não 18: um `grep -c "Guild: true"` dá 18 porque conta a linha 63 (a documentação do campo, `Guild: true/false`) e a linha 40860 (`//		Guild: true`, comentada). O leitor, que ignora comentários e só lê dentro de `SkillInfo`, está certo; o número do plano e o teste `Fr2_ThePlanCounts_HoldForTheDb` foram corrigidos para 16 | Manter 18 e fazer o leitor contar comentários e documentação |
+| D33 (owner, 2026-12-09) | Efeitos compostos de partes elementares em código viram uma família `layered_parts` com a lista de partes nos parâmetros; id só com som conta como sem desenho | Uma família por id (seis códigos quase iguais); aproximar com quad e cylinder (foi o que reprovou o 17) |
 
 **Revisão 2026-12-07 (revisão da spec: FR-10 reescrito para porte por família, FR-11 novo, conjunto de verificação no §5).** Seções editadas: cabeçalho, §1, §2, §3, §4.1, §4.4, §4.5, §4.6, §4.8 (nova), §4.9 (nova), §5, §6, §7, D2, §9, §10. Aprovado pelo owner em 2026-12-07 com: Bragi pelo cone no executante (843), Frost Diver no conjunto, linhas autoradas de 25, 89, 92 e 113 removidas, aura de cast por elemento mantida. O visual de status das músicas (877) vai para o BACKLOG.
 
@@ -699,6 +704,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D30 (owner, 2026-12-07) | `effectId` só vai para `Target` quando a skill não tem linha `struck`, `used` nem `ground`, como o rustnarok (`events.rs` só lê o `effectId` no dano sem `struck`, no uso sem `used` e na skill de chão sem `ground`). Ajusta o D28: a Jupitel não precisa de `Target` none | Importar sempre que `Target` estiver livre e anular skill a skill com `Target` none (o efeito tocaria duas vezes onde ninguém anulasse) |
 | D31 (owner, 2026-12-07) | A linha autorada `WZ_JUPITEL,BeforeHit,,94` é apagada; o 94 toca só pelo `Hit` importado | Manter a autorada (o 94 tocaria em `BeforeHit` e em `Hit`); `Hit` autorado repetindo o importado |
 | D32 (owner, 2026-12-07) | Por ora o segundo efeito de uma linha `hit` toca em todos os golpes (no rustnarok, só no primeiro); se ficar ruim na conferência visual (§4.11), corrige-se depois | Pedir à SPEC-0015 um efeito só no primeiro golpe e mudar `SkillEffectRef` agora |
+
+**Revisão 2026-12-09 (conferência visual de aprendiz e espadachim: FR-10 e §5).** Seções editadas: §4.9, §4.11, §8 (D33).
 
 ## 9. Riscos
 

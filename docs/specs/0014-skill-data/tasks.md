@@ -295,6 +295,21 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 
 ---
 
+## Fase 13: Correções da primeira conferência visual (FR-10, spec §5)
+
+> Antes de T12.8, que continua aberta até todas as skills estarem aprovadas.
+
+- [ ] **T13.1** [core] Família `layered_parts` (PLAN-0012 §4.14, plano §4.9, D33), testes primeiro e implementação no mesmo commit: tipo de parâmetro, código em `Uninarok.Effects`, entradas `.proc` de 11, 17, 18, 21, 38 e 309 com os valores de `prims/first.rs`, CSVs `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som de cada id, e remoção das duas linhas de 17 em `effects/success.csv`. Reimportar. (FR-10)
+  *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam para a família; os seis ids tocam no preview sem placeholder; 11, 17 e 309 conferem com os GIFs de Vigor, Impacto Explosivo e Primeiros Socorros e as três linhas do `visual-check.md` são atualizadas.
+
+- [ ] **T13.2** [core] A seção de famílias da listagem inclui o id usado cujas partes são todas `Sound` (plano §4.9), testes primeiro em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
+  *Done when:* o teste de id só com som passa e a importação lista esses ids.
+
+- [ ] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
+  *Done when:* os testes passam; a linha de Bash (id 5) mostra `PorGolpe 16`; a de Cold Bolt (id 14) não mostra; as colunas `Resultado` e `Observação` não mudam.
+
+---
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -306,12 +321,12 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
-| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
+| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3 |
 
 FRs sem cobertura: nenhum.
 

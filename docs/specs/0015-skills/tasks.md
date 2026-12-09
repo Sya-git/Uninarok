@@ -149,6 +149,13 @@
 
 ---
 
+## Fase 9: Pose de Fingir de Morto (FR-4)
+
+- [ ] **T9.1** [core] Testes primeiro e implementação no mesmo commit (plan §4.4, D28): pacote `0x0196` com a referência de pacotes atualizada, ícone 29 de qualquer unidade em `STATUS_CHANGE` e `0x0196`, pose de morto sem ganchos de morte e volta a de pé. (FR-4)
+  *Done when:* os testes cobrem ligar e desligar na própria unidade e em outra, unidade que entrou na visão como morta e voltou, e nenhum som ou efeito de morte; em um servidor local o personagem deita e levanta, e a linha `NV_TRICKDEAD` do `visual-check.md` é atualizada.
+
+---
+
 ## Aceitação pelo responsável (não são tarefas)
 
 - Conferir no servidor `display_status_timers`, `display_skill_fail`, `skill_add_range` e `@showdelay` e registrar com a evidência (plan §1, Fase 0). `@skpoint` exige conta GM (R14).

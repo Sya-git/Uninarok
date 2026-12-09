@@ -126,7 +126,7 @@ Também: `Assets/Settings/World/SkillSettings.asset`, `Assets/UI/SkillLabels.uss
 | in | `0x0120` | `SKILL_UNIT_REMOVE` | 6 | sim | novo | `id u32` |
 | in | `0x0110` | `SKILL_REFUSED` | 14 | | novo | S11 |
 | in | `0x043D` | `SKILL_COOLDOWN` | 8 | | novo | S12 |
-| in | `0x0983` | `STATUS_CHANGE` | 29 | | novo | `index u16, AID u32, state u8, Total, Left, val1..3 i32`; só índice 46 próprio (D10) |
+| in | `0x0983` | `STATUS_CHANGE` | 29 | | novo | `index u16, AID u32, state u8, Total, Left, val1..3 i32`; índice 46 próprio (D10); índice 29 de qualquer unidade (D28) |
 | in | `0x08D2` | `UNIT_SNAP` | 10 | | novo | S13 |
 | out | `0x0438` / `0x0366` | `USE_SKILL_TO_ID` / `_TO_POS` | 10 | | existe | `level, skill u16, target u32` / `level, skill, x, y u16` |
 | out | `0x0112` | `UPGRADE_SKILL` | 4 | | novo | `skill u16` (`OwnSkillUse.Learn`) |
@@ -193,6 +193,7 @@ public sealed class SkillTimeline {
 - **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso. `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
 - **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, §4.5). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`. Revisão FR-16: cada papel recebe as duas pontas e os golpes do resultado, e um `SKILL_DAMAGE` cujos papéis por golpe usam golpes é retido e alinhado (§4.11).
+- **Fingir de Morto** (FR-4, D28): ícone de estado 29 (`EFST_TRICKDEAD`), de qualquer unidade. Liga por `0x0983` (ou `0x0196` com estado 1, sem `display_status_timers`); desliga por `0x0196` com estado 0, pacote que passa a ser tratado. A pose é a de morto, sem os ganchos de morte; desligar põe a unidade de pé, inclusive a que entrou na visão como morta (byte de estado 1 do pacote de entrada).
 - **Fast move** (S13): com `FastMove`, o próximo `UNIT_SNAP`/`UNIT_SLIDE` do lançador em `FastMoveWindowMs` vira `WorldModel.Glide`; knock-back segue salto.
 - **Ganchos** (FR-13): síncronos, em ordem, sem alocação; listener que lança é registrado e os outros rodam. Pendentes e rótulos em arrays fixos; cheio → descarta o mais antigo, um aviso por sessão.
 
@@ -417,6 +418,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D25 | (Revisão 2026-12-07, FR-16) Golpes retidos dentro da `CombatTimeline` (`HoldSkillBlow`/`ReleaseSkillBlow`), contando para segurar a morte | Guardar o `Blow` só na `SkillTimeline` e chamar `AddSkillBlow` depois | O pacote de morte chega logo após o dano; sem um golpe pendente a morte apareceria antes da chegada do objeto (PLAN-0011 FR-9) |
 | D26 | (Owner, 2026-12-08, FR-16) Em `HitTimes`, um golpe sem tempo próprio recebe `into[i] = 0`; a `SkillTimeline` aplica "anterior + `MultiHitGapMs`" | A `SkillMoments` preencher o momento, recebendo o intervalo do multi-hit | A regra fica num só lugar e as assinaturas não mudam |
 | D27 | (Owner, 2026-12-08, FR-10/FR-16) Num resultado retido, as partes de `ToTarget` sem `UsesHits` (projétil STR, som de lançamento) começam no pacote, com o tempo do servidor | Começá-las junto dos números, no `Release` (visual e som atrasados); descartá-las | O lançamento sai na hora, como numa skill comum; a chegada pode não coincidir com a dos objetos, o mesmo tipo de diferença que o R18 aceita |
+| D28 | (Owner, 2026-12-09, FR-4) Do `STATUS_CHANGE` o cliente passa a tratar também o ícone 29 (Fingir de Morto), só para a pose; nenhum outro visual de status | Sistema geral de visuais de status (fora de escopo); usar o byte de estado do pacote de entrada (não cobre quem já está à vista) |
 
 ## 9. Riscos
 
@@ -441,7 +443,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-1 | 1 (S1, S2), 4.1, 4.2, 4.9, 6.1, 6.2 |
 | FR-2 | 1 (S3, S4), 4.1, 4.3, 4.8, 6.1, D4, D5, D10, R9 |
 | FR-3 | 1 (S15), 3, 4.1, 4.3, 4.10, 6.1, D18, D19, R14 |
-| FR-4 | 4.4, 4.5, 6.1, D12 |
+| FR-4 | 4.4, 4.5, 6.1, D12, D28 |
 | FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8 |
 | FR-6 | 1 (S6), 4.1, 4.2, 4.4, 6.1 |
 | FR-7 | 1 (S14), 4.3, 4.8, 6.1, D12 |
