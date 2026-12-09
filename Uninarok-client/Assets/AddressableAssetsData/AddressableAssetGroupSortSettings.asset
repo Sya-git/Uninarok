@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dea69d41f90c6ea4fa55c27c1d60c145, type: 3}
+  m_Name: AddressableAssetGroupSortSettings
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.GroupSchemas.AddressableAssetGroupSortSettings
+  sortOrder:
+  - abd752fe12636324fa4b24bffff4d399
+  - 0ad1e9a1c4b9b6d42a745533c38c6e86
+  - 9f3b9f91f6f36c9468b55fd2f7f73e74
+  - 814b213692a40174ca9bb005241dedf3
+  - 7b32a01b9dfa51646a93143c1a545f64
+  - c60b4ba90b4393044afc077ec042ec66
+  - 98f65696d44a7344194e01e6ce22aedf
+  - faca01e4203906a4bade848ee9194a21
+  - c2f12178e8d727547a2450ad54f0f1d0
+  - 4118e941b38d8bf46990d7929506d765
+  - 92612d0d0bdeb5c4180bc8263441c4e7
+  - 2192c0fb12fff2d45ad4c11c126aa0db
+  - 21ab97606ab31fd4989b8221fe6ab1e0
+  - 1d5c4e0e16c4632408e72d69eec4f81d
+  - 467e564a60485844a97bb3a7c61bcff9
+  - 47564f8f02a530340bd67ffcb6dd506e
+  - 1bfc52b56ec15f14e9262768b3da0cbd
+  - 12cac2395925a1646987797976425c61
+  - 3fb674736f002c04f84be4f234217dc0
+  - a6bab7bef90cb1f4f9b910f3ff60ed4c
+  - bde272cd96c891c43a4a0592fbcbd8c9
+  - be5f4fee6e50fb94db2c8c373284e8d9
+  - c96cd73ccb5c0df46b23c41b0cdb942e
+  - 7d0e8a6d93b091d44ac091794eda2244
+  - 78362a7f8d638944c8cbc045cdd55652
+  - 08433bca055713840b8199c5a043a8ad
+  - e36a0927d5b125241a898bcb56573957
+  - f2c26435d9a3e474996229a4316a15d4
+  - bf986281111eae045b60059ecbdd6bc7
+  - 81be343d5003eef45b33206605fc7130
+  - a74b5156ba115b54d977a53fc5e212b0
