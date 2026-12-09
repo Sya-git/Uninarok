@@ -9,12 +9,10 @@ using Uninarok.Audio.Testing;
 
 namespace Uninarok.Audio.Tests
 {
-    // SPEC-0013 FR-1, FR-11: the Addressables groups and entries of the audio content (plan 4.4, D4). The settings are a
-    // throwaway asset, never the project's.
+    // SPEC-0013 FR-1, FR-11: the Addressables groups and entries of the audio content (plan 4.4, D4). The settings are
+    // throwaway (memory only), never the project's.
     public sealed class SoundAddressablesTests
     {
-        const string SettingsFolder = "Assets/__soundaatests";
-
         AddressableAssetSettings _settings;
         string _wav;
         string _cue;
@@ -26,14 +24,16 @@ namespace Uninarok.Audio.Tests
             AssetDatabase.ImportAsset(_wav);
             _cue = _wav + ".asset";
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<SoundCue>(), _cue);
-            if (!AssetDatabase.IsValidFolder(SettingsFolder)) AssetDatabase.CreateFolder("Assets", "__soundaatests");
-            _settings = AddressableAssetSettings.Create(SettingsFolder + "/aa", "TestAddressables", false, true);
+            // Settings só em memória (isPersisted false): grupos e schemas não viram assets. Um grupo salvo em disco
+            // dispara o pós-processador do Addressables, que o junta aos settings do projeto quando o nome não existe
+            // lá (caso do "other") e deixa uma referência morta em m_GroupAssets depois que o asset é apagado.
+            _settings = AddressableAssetSettings.Create("Assets/__soundaatests", "TestAddressables", false, false);
         }
 
         [TearDown]
         public void TearDown()
         {
-            if (AssetDatabase.IsValidFolder(SettingsFolder)) AssetDatabase.DeleteAsset(SettingsFolder);
+            Object.DestroyImmediate(_settings);
             WavFixture.DeleteAll();
         }
 
