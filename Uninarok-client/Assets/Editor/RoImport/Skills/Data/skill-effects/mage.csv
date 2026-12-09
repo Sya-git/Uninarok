@@ -35,7 +35,7 @@ MG_LIGHTNINGBOLT,Target,,29,Lead,1,played as each damage packet arrives
 MG_LIGHTNINGBOLT,Hit,,52,Lead,1,wind hit on each hit
 MG_THUNDERSTORM,Ground,,30,Lead,1,one entry for every skill level (the table's by-level list has one file)
 MG_THUNDERSTORM,Hit,,0,Lead,1,standard hit flash per hit
-MG_ENERGYCOAT,Success,,169,Lead,1,on the caster
+MG_ENERGYCOAT,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 169 on the caster
 WZ_FIREPILLAR,Target,,96,Lead,1,
 WZ_FIREPILLAR,Ground,,138,Lead,1,
 WZ_FIREPILLAR,Hit,,97,Lead,1,
@@ -63,7 +63,7 @@ WZ_ESTIMATION,none,,,Lead,1,the table lists it with an empty entry
 WZ_SIGHTBLASTER,Target,,601,Lead,1,
 SA_ADVANCEDBOOK,none,,,Lead,1,passive
 SA_CASTCANCEL,none,,,Lead,1,the table lists it with an empty entry
-SA_MAGICROD,Success,,244,Lead,1,
+SA_MAGICROD,Success,,none,Lead,1,none because the imported Caster row already plays 244 on the caster
 SA_SPELLBREAKER,Success,,234,Lead,1,
 SA_FREECAST,none,,,Lead,1,the table has no entry
 SA_AUTOSPELL,none,,,Lead,1,the table lists it with an empty entry

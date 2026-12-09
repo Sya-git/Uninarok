@@ -308,7 +308,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
   *Done when:* os testes passam; a linha de Bash (id 5) mostra `PorGolpe 16`; a de Cold Bolt (id 14) não mostra; as colunas `Resultado` e `Observação` não mudam.
 
-- [ ] **T13.4** [quick] Tirar os efeitos em dobro achados na segunda conferência (plano §4.9, "Efeito repetido"): `none` autorado no papel que repete o importado em `SM_ENDURE`, `AC_CONCENTRATION`, `MG_ENERGYCOAT` e `SA_MAGICROD` (`Success`) e em `AC_DOUBLE` e `AC_CHARGEARROW` (`Caster`); `AC_CHARGEARROW` ganha `Casting` 16. Reimportar e regenerar a lista. `NV_FIRSTAID` fica de fora (o owner confere). (FR-5)
+- [x] **T13.4** [quick] Tirar os efeitos em dobro achados na segunda conferência (plano §4.9, "Efeito repetido"): `none` autorado no papel que repete o importado em `SM_ENDURE`, `AC_CONCENTRATION`, `MG_ENERGYCOAT` e `SA_MAGICROD` (`Success`) e em `AC_DOUBLE` e `AC_CHARGEARROW` (`Caster`); `AC_CHARGEARROW` ganha `Casting` 16. Reimportar e regenerar a lista. `NV_FIRSTAID` fica de fora (o owner confere). (FR-5)
   *Done when:* na lista, nenhuma das seis skills tem o mesmo id duas vezes no mesmo momento, `AC_CHARGEARROW` mostra `Casting 16`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
 
 ---

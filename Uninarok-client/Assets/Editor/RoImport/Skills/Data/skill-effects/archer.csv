@@ -7,14 +7,15 @@
 Skill,Role,Level,Effect,Source,ToCheck,Note
 AC_OWL,none,,,Lead,1,passive
 AC_VULTURE,none,,,Lead,1,passive
-AC_CONCENTRATION,Success,,153,Lead,1,on the caster
-AC_DOUBLE,Caster,,16,Lead,1,played as each damage packet arrives; the table also plays the string-keyed ef_arrow_projectile on the target per packet (no id)
+AC_CONCENTRATION,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 153 on the caster
+AC_DOUBLE,Caster,,none,Lead,1,the table plays 16 on the caster per damage packet; none because the per-hit effect already plays 16; the table also plays the string-keyed ef_arrow_projectile on the target per packet (no id)
 AC_DOUBLE,Hit,,0,Lead,1,standard hit flash on each hit
 AC_DOUBLE,Hit,,1,Lead,1,EF_HIT2 with the first hit of each damage packet only
 AC_SHOWER,Hit,,0,Lead,1,standard hit flash on each hit; the table also plays the string-keyed ef_arrow_shower_target on the target per damage packet and ef_arrow_projectile on release (no ids)
 AC_SHOWER,Hit,,1,Lead,1,EF_HIT2 on each hit
 AC_MAKINGARROW,none,,,Lead,1,the table lists it with an empty entry
-AC_CHARGEARROW,Caster,,16,Lead,1,played as each damage packet arrives; hides the cast aura (flags/archer.csv)
+AC_CHARGEARROW,Casting,,16,Lead,1,the flash at the begin of the cast (visual check); hides the cast aura (flags/archer.csv)
+AC_CHARGEARROW,Caster,,none,Lead,1,the table plays 16 on the caster per damage packet; none because the per-hit effect already plays 16
 AC_CHARGEARROW,Hit,,0,Lead,1,standard hit flash on each hit
 HT_SKIDTRAP,Target,,69,Lead,1,
 HT_LANDMINE,none,,,Lead,1,the table gives only the string-keyed target effect ef_ht_landmine (no id)
