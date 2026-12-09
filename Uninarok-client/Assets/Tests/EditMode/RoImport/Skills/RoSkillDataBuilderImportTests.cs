@@ -683,6 +683,28 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void Families_AUsedIdWithOnlySoundParts_IsClassifiedLikeAnIdWithoutEntry() // FR-8, FR-10 (PLAN-0014 4.9)
+        {
+            // 11, 40 e 41 só têm som (importado); 43 só tem som (autorado); 42 tem desenho e som.
+            RoEffectsTxt source = Source(
+                "wav\t11\teffect\\ef_endure\t0", "wav\t40\teffect\\a\t0", "wav\t41\teffect\\b\t0",
+                "str\t42\tc\t-\t0", "wav\t42\teffect\\c\t0");
+
+            var r = Families(source, f => f == "burst",
+                Effects("SM_BASH,Target,,11,Lead,1,"), Effects("SM_BASH,Hit,,40,Lead,1,"), Effects("SM_BASH,Casting,,41,Lead,1,"),
+                Effects("SM_BASH,Caster,,42,Lead,1,"), Effects("SM_BASH,Success,,43,Lead,1,"),
+                ("effects", "43,,0,Sound,,effect/x.wav,,,,,,,,,,Lead,1,"),
+                Family("11,layered_parts,,Lead,1,"), Family("41,burst,,Lead,1,"));
+
+            CollectionAssert.AreEqual(new[]
+            {
+                "registered without entry, burst (1): 41 (missing effects/procedural-burst.csv row)",
+                "pending layered_parts (1): 11",
+                "no source (2): 40, 43",
+            }, FamilyLines(r));
+        }
+
+        [Test]
         public void Families_OverlappingRowsOfDifferentFamilies_TheFirstWinsAndTheOverlapIsListed() // FR-10
         {
             var r = Families(null, null, Effects("SM_BASH,Target,,16,Lead,1,"),

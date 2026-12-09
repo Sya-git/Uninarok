@@ -1276,17 +1276,20 @@ namespace Uninarok.RoImport.Core.Skills
                 ids.Add(id);
             }
 
+            // Um id cujas partes são todas Sound não tem desenho: entra como um id sem entrada (PLAN-0014 4.9).
+            var soundOnly = new HashSet<int>(_result.Effects.Where(IsSoundOnly).Select(e => e.Id));
             foreach (int id in used)
             {
-                if (id < 0 || _entryIds.Contains(id)) continue;
+                if (id < 0 || (_entryIds.Contains(id) && !soundOnly.Contains(id))) continue;
                 string family = FamilyOf(id);
                 if (family == null) noSource.Add(id);
                 else Add(missing, family, id);
             }
-            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte.
+            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte; o id usado só com
+            // som já saiu acima como pendente.
             foreach (EffectEntry entry in _result.Effects)
             {
-                if (entry.Source != DataSource.Imported) continue;
+                if (entry.Source != DataSource.Imported || (soundOnly.Contains(entry.Id) && used.Contains(entry.Id))) continue;
                 string family = FamilyOf(entry.Id);
                 if (family != null && !IsRegistered(family)) Add(inUse, family, entry.Id);
             }
@@ -1301,6 +1304,15 @@ namespace Uninarok.RoImport.Core.Skills
                     _report.AddProblem(SectionFamilies, "imported in use, pending " + family + " " + IdList(imported));
             }
             if (noSource.Count > 0) _report.AddProblem(SectionFamilies, "no source " + IdList(noSource));
+        }
+
+        // Uma entrada sem partes não conta: ela já sai em "ids usados sem partes".
+        bool IsSoundOnly(EffectEntry entry)
+        {
+            if (entry.PartCount <= 0) return false;
+            for (int i = entry.FirstPart; i < entry.FirstPart + entry.PartCount; i++)
+                if (_result.EffectParts[i].Kind != EffectPartKind.Sound) return false;
+            return true;
         }
 
         // A primeira linha de families/ que contém o id vence; null quando nenhuma o contém.

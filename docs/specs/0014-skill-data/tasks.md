@@ -302,7 +302,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.1** [core] Família `layered_parts` (PLAN-0012 §4.14, plano §4.9, D33), testes primeiro e implementação no mesmo commit: tipo de parâmetro, código em `Uninarok.Effects`, entradas `.proc` de 11, 17, 18, 21, 38 e 309 com os valores de `prims/first.rs`, CSVs `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som de cada id, e remoção das duas linhas de 17 em `effects/success.csv`. Reimportar. (FR-10)
   *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam para a família; os seis ids tocam no preview sem placeholder; 11, 17 e 309 conferem com os GIFs de Vigor, Impacto Explosivo e Primeiros Socorros e as três linhas do `visual-check.md` são atualizadas.
 
-- [ ] **T13.2** [core] A seção de famílias da listagem inclui o id usado cujas partes são todas `Sound` (plano §4.9), testes primeiro em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
+- [x] **T13.2** [core] A seção de famílias da listagem inclui o id usado cujas partes são todas `Sound` (plano §4.9), testes primeiro em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
   *Done when:* o teste de id só com som passa e a importação lista esses ids.
 
 - [ ] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
