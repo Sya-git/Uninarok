@@ -1,0 +1,229 @@
+# PLAN-0018: Base de janelas
+
+| | |
+|---|---|
+| **Implements** | [spec.md](spec.md) |
+| **Status** | Approved |
+| **Audience** | Architects, senior devs, AI |
+
+## 1. Restrições e premissas
+
+- UI Toolkit em runtime, com um só `PanelSettings` (`Assets/UI/GamePanelSettings.asset`), já usado por `RestartPromptView` e `SkillLabelsView`.
+- Unity API só na main thread. Nenhuma biblioteca nova.
+- Imagens convertidas pelo `RoTextureConverter`, que já trata `texture/유저인터페이스/` como Sprite com filtro Point.
+- As imagens estão extraídas nos dados do cliente do responsável (conferido em 2026-12-08).
+
+## 2. Arquitetura
+
+Satisfaz FR-1 a FR-8.
+
+```mermaid
+flowchart LR
+    Settings[UiSettings] --> Root[UiRoot]
+    Skin[UiSkin] --> Window[UiWindow]
+    Root --> Manager[UiWindowManager]
+    Manager --> Window
+    Manager --> Store[IWindowPositionStore]
+    Root --> Drag[UiIconDrag]
+    Binder[UiWorldBinder] --> Root
+    Binder --> Input[OwnInput e RoCameraInput]
+    Binder --> Prompt[RestartPromptView]
+```
+
+`Uninarok.UI` não conhece o mundo. Só o `UiWorldBinder` liga a base ao jogo.
+
+## 3. Assemblies e arquivos
+
+| Caminho (sob `Assets/`) | Conteúdo |
+|---|---|
+| `Scripts/UI/Uninarok.UI.asmdef` (novo, refs `Unity.InputSystem`) | `UiRoot`, `UiSettings`, `UiScale`, `UiWindow`, `UiWindowManager`, `WindowPositionStore`, `UiEscapeStack`, `UiIconDrag`, `UiSkin` |
+| `UI/Window.uss` | estilo simples (fallback) e layout da janela |
+| `Data/UI/UiSettings.asset`, `Data/UI/UiSkin.asset` | configuração e skin gerada |
+| `Scripts/World/UI/UiWorldBinder.cs` | ligação com o jogo; o asmdef ganha `Uninarok.UI` e `Uninarok.CameraRig` |
+| `Scripts/World/Dev/UiSampleDevTools.cs` | janela de exemplo; o asmdef ganha `Uninarok.UI` |
+| `Editor/RoImport/Editor/Ui/RoUiSkinImporter.cs` | gera `UiSkin.asset`; o asmdef ganha `Uninarok.UI` |
+| `Tests/EditMode/UI/`, `Tests/PlayMode/UI/` | testes |
+
+## 4. Contratos
+
+### 4.1 Janelas (FR-1)
+
+```csharp
+public sealed class UiWindow : VisualElement
+{
+    public UiWindow(string id, string title, UiSkin skin);
+    public string Id { get; }
+    public VisualElement Content { get; }
+    public bool IsOpen { get; }
+}
+
+public sealed class UiWindowManager
+{
+    public void Add(UiWindow window, Vector2 defaultPosition);
+    public void Open(UiWindow window);   // traz para a frente
+    public void Close(UiWindow window);
+    public bool CloseFront();            // false: nenhuma aberta
+    internal static Vector2 Clamp(Vector2 position, Vector2 size, Vector2 area);
+}
+```
+
+- A ordem na tela é a ordem dos filhos (`VisualElement.BringToFront`).
+- Um `PointerDownEvent` em qualquer ponto da janela (fase de trickle down) a traz para a frente.
+- O arrasto pelo título usa um `PointerManipulator` com captura do ponteiro.
+- `Clamp` mantém a janela inteira na área; se ela for maior que a área, alinha no canto superior esquerdo. É aplicado ao abrir, ao arrastar e quando a área muda (`GeometryChangedEvent`).
+- Um `Id` repetido lança `ArgumentException`.
+
+### 4.2 Posição (FR-2)
+
+```csharp
+public interface IWindowPositionStore
+{
+    bool TryLoad(string id, out Vector2 position);
+    void Save(string id, Vector2 position);
+}
+```
+
+A implementação usa `PlayerPrefs` (chave `Uninarok.UI.Window.<id>`), em unidades de painel. Salva ao soltar o arrasto, não durante.
+
+### 4.3 Escala (FR-5)
+
+```csharp
+public static class UiScale
+{
+    // max(1, alturaDaTela / referência) * multiplicador
+    public static float For(int screenHeight, int referenceHeight, float multiplier);
+}
+```
+
+- `UiSettings`: `ReferenceHeight = 1080`, `Multiplier = 1`.
+- O `PanelSettings` fica em `ConstantPixelSize`; o `UiRoot` grava `PanelSettings.scale` quando a altura da tela ou o multiplicador muda. Grava numa cópia em runtime, atribuída aos `UIDocument`s, para não alterar o asset no editor.
+- `SkillLabelsView` já usa `RuntimePanelUtils.ScreenToPanel` e não muda.
+
+### 4.4 Input e `Esc` (FR-3, FR-6)
+
+```csharp
+public sealed class UiEscapeStack
+{
+    public void Register(int priority, Func<bool> handler); // menor roda antes; true consome
+    public bool Dispatch();
+}
+```
+
+- Só o `UiWorldBinder` lê a ação `World/Menu`. Um `Esc` faz uma coisa só, nesta ordem:
+
+| Prioridade | Ação |
+|---|---|
+| 0 | cancela a skill armada (`OwnInput.TryCancelArmedSkill`) |
+| 10 | fecha a janela da frente |
+| 20 | abre ou fecha o aviso de morte (`RestartPromptView.TryEscape`) |
+
+- `OwnInput` e `RestartPromptView` deixam de ler `Menu`.
+- O `Esc` é ignorado fora do jogo, com `OwnInput.InputEnabled == false` (linha de comando dev) ou com um campo de texto focado. Essa regra fica num só lugar (`UiWorldBinder.HotkeysAllowed`), público para outros atalhos.
+- **Ponteiro:** elementos que bloqueiam o mundo têm a classe `ui-blocks-world` (janelas e aviso de morte). `UiRoot.IsOverUi(Vector2 screen)` converte para coordenadas de painel, faz `panel.Pick` e procura a classe nos ancestrais.
+- O `UiWorldBinder` atribui `OwnInput.Blocked` e `RoCameraInput.Blocked`.
+- `OwnInput` passa a ignorar também o botão direito (cancelar skill) quando o ponteiro está bloqueado.
+- Um arrasto que começa na interface não vira andar nem giro de câmera, mesmo saindo dela.
+
+### 4.5 Aparência (FR-4)
+
+- `UiSkin` (ScriptableObject): um `Sprite` por peça, sem 9-slice. Origens em `texture/유저인터페이스/basic_interface/` (`.bmp`):
+
+| Peça | Origem | Uso |
+|---|---|---|
+| título | `titlebar_left`, `titlebar_mid`, `titlebar_right` | o meio estica na largura |
+| rodapé | `btnbar_left`, `btnbar_mid`, `btnbar_right` | o meio estica na largura |
+| fechar | `sys_close_off`, `sys_close_on` | normal e ponteiro em cima |
+| slot | `itemwin_mid` | fundo de um slot |
+| botão | `btn_close`, `btn_close_a`, `btn_close_b` | normal, em cima, pressionado; o texto vem na imagem |
+
+- O corpo da janela é branco, por `Window.uss`.
+- Menu `Uninarok/RO Import/UI skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
+- Conversão `Failed` deixa a peça **nula** (nunca a textura magenta). A janela usa então o estilo de `Window.uss`, e o `UiRoot` registra um `LogWarning` por peça, uma vez.
+
+### 4.6 Arrasto de ícone (FR-7)
+
+```csharp
+public interface IUiDropTarget
+{
+    bool Accepts(object payload);
+    void Drop(object payload);
+}
+
+public sealed class UiIconDrag
+{
+    public void MakeDraggable(VisualElement source, Func<(Sprite icon, object payload)> begin,
+                              Action<object> droppedOutside = null);
+}
+```
+
+- Um único elemento "fantasma", reaproveitado, numa camada acima das janelas, com `PickingMode.Ignore`.
+- Começa após 4 px de movimento, para não engolir cliques.
+- Ao soltar, procura o `IUiDropTarget` (em `userData`) subindo a partir do `panel.Pick`. Destino que recusa: nada acontece. Fora de qualquer elemento bloqueante: `droppedOutside`.
+
+### 4.7 Janela de exemplo (FR-8, dev only)
+
+- `UiSampleDevTools` registra `/uisample` na `DevCommandLine`: abre ou fecha duas janelas de exemplo, uma com ícones (peças da skin) e outra com slots, um deles recusando.
+- Fica em `Uninarok.World.Dev`, que já tem `defineConstraints` `UNITY_EDITOR || DEVELOPMENT_BUILD`.
+- Listado em `docs/devtools-commands.md` no mesmo commit.
+
+## 5. Threading e ciclo de vida
+
+- Tudo na main thread.
+- O `UiRoot` é um objeto da cena `Bootstrap`, com seu `UIDocument`. Sua ordem de ordenação fica acima dos rótulos de skill.
+- Sem trabalho por frame além de comparar a altura da tela e ler o `Esc`. Nada disso aloca.
+
+## 6. Plano de testes
+
+Nenhum precisa de servidor nem dos dados do cliente. Test-first: `UiScale`, `Clamp`, `UiEscapeStack`.
+
+| Teste | Tipo | FR |
+|---|---|---|
+| `UiScaleTests` (720, 1080, 1440, 2160, multiplicador) | EditMode | 5 |
+| `UiWindowManagerTests` (clamp, frente, `CloseFront`, id repetido) | EditMode | 1, 3 |
+| `WindowPositionStoreTests` | EditMode | 2 |
+| `UiEscapeStackTests` | EditMode | 3 |
+| `RoUiSkinImporterTests` (imagens sintéticas; peça ausente fica nula) | EditMode | 4 |
+| `UiWindowPlayTests` (arrastar, clicar, fechar) | PlayMode | 1 |
+| `UiWorldBinderPlayTests` (ponteiro bloqueado; `Esc` por prioridade e ignorado ao digitar) | PlayMode | 3, 6 |
+| `UiIconDragPlayTests` (aceita, recusa, fora) | PlayMode | 7 |
+| `UiZeroAllocationPlayTests` | PlayMode | critério de sucesso |
+
+FR-8 e o visual são confirmados pelo responsável no jogo.
+
+## 7. Migração e compatibilidade
+
+- Os testes de `OwnInput` e de `RestartPromptView` que usam `Esc` passam a chamar os novos métodos.
+- A escala passa a valer também para o aviso de morte e os rótulos de skill: acima de 1080p eles ficam maiores que hoje.
+- A janela dev de skills (uGUI) não muda.
+
+## 8. Decisões
+
+| # | Escolha | Rejeitado e por quê |
+|---|---|---|
+| D1 | `PanelSettings.scale` calculado em código | `Scale With Screen Size`: não permite o mínimo de 100% |
+| D2 | Janela própria sobre `VisualElement` | O UI Toolkit não tem janela de runtime (`EditorWindow` é só de editor) |
+| D3 | Arrasto próprio com captura de ponteiro | `DragAndDrop` é de editor; o arrasto de `ListView` não cobre slots |
+| D4 | Assembly `Uninarok.UI` sem dependência do mundo | Colocar em `World.UI`: janelas futuras herdariam o mundo inteiro |
+| D5 | Skin gerada em ScriptableObject | Caminhos de imagem no USS: uma imagem ausente quebraria sem aviso útil |
+| D6 | Um só leitor do `Esc`, com prioridades | Cada tela lendo a ação: um `Esc` faria várias coisas |
+
+## 9. Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Dados do cliente sem alguma imagem | A peça fica nula e a janela usa o estilo simples |
+| Pixels irregulares em escalas quebradas | Avaliar na janela de exemplo; arredondar a escala é uma mudança só em `UiScale`, com revisão do FR-5 |
+| Ordem do `Esc` diferente do esperado | Tabela da 4.4, a confirmar na aprovação deste plano |
+
+## 10. Rastreabilidade
+
+| FR | Seções |
+|---|---|
+| FR-1 | 4.1 |
+| FR-2 | 4.2 |
+| FR-3 | 4.1, 4.4 |
+| FR-4 | 4.5 |
+| FR-5 | 4.3 |
+| FR-6 | 4.4 |
+| FR-7 | 4.6 |
+| FR-8 | 4.7 |
