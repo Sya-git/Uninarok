@@ -337,7 +337,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Uninarok.Networking::Uninarok.Networking.Dev.DevAutoLogin
   serverIndex: 0
-  characterSlot: 0
+  characterSlot: 3
   maxLoginAttempts: 1
   completeMapLoadWithoutWorld: 0
   characterName: DevHero
