@@ -191,6 +191,7 @@ public sealed class SkillTimeline {
     public void Advance(uint now); public void Clear(); }
 ```
 - **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso. `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
+- **Um uso, dois pacotes** (FR-10, D30): o `Used` de um `SKILL_NO_DAMAGE` e o de um `SKILL_DAMAGE` do mesmo lançador e skill, a menos de `UsedMergeMs` (`SkillSettings`, padrão 200) um do outro, são o mesmo uso: o segundo não toca `Caster` nem anuncia `Used`. Entre pacotes do mesmo tipo continua valendo a chave pelo tick.
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
 - **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, §4.5). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`. Revisão FR-16: cada papel recebe as duas pontas e os golpes do resultado, e um `SKILL_DAMAGE` cujos papéis por golpe usam golpes é retido e alinhado (§4.11).
 - **Fingir de Morto** (FR-4, D28): ícone de estado 29 (`EFST_TRICKDEAD`), de qualquer unidade. Liga por `0x0983` (ou `0x0196` com estado 1, sem `display_status_timers`); desliga por `0x0196` com estado 0, pacote que passa a ser tratado. A pose é a de morto, sem os ganchos de morte; desligar põe a unidade de pé, inclusive a que entrou na visão como morta (byte de estado 1 do pacote de entrada). Enquanto finge, o próprio personagem pode usar só `NV_TRICKDEAD` (para levantar); morto de verdade, nenhuma skill.
@@ -223,7 +224,7 @@ public sealed class SkillMoments {
     public void EndGroup(int group); public void Advance(uint now); public void Clear(); }
 public sealed class SkillEffectPlayer : ISkillEffects, IDisposable { public SkillEffectPlayer(Transform root, ISkillStage stage, int carriers = 256); public void Advance(uint now); /* + ISkillEffects */ }
 ```
-- **Papéis** (FR-10), filtrados por nível: `Casting` no início do cast (grupo, loop); `Caster` no uso; `ToTarget` como `Travel` chegando no primeiro acerto; `BeforeHit` `BeforeHitLeadMs` antes de cada acerto; `Target`/`Hit` em cada acerto; `Ground` na célula; `Release` no fim normal; `Success` no `0x09CB`; `PerBlow` em cada `0x01DE`. `Missing` → nada e uma linha info por id.
+- **Papéis** (FR-10), filtrados por nível: `Casting` no início do cast (grupo; sem laço forçado, D29); `Caster` no uso; `ToTarget` como `Travel` chegando no primeiro acerto; `BeforeHit` `BeforeHitLeadMs` antes de cada acerto; `Target`/`Hit` em cada acerto; `Ground` na célula; `Release` no fim normal; `Success` no `0x09CB`; `PerBlow` em cada `0x01DE`. `Missing` → nada e uma linha info por id.
 - **Partes**: `DelayMs`, `Duplicates` × `DuplicateIntervalMs`, `Loop` até o grupo ou `DurationMs`, `Attached`. **Som** na primeira cópia com `Cue`: `PlayOn` se fixada, senão `PlayAt`, categoria `EffectsCategory`; cada início é um pedido (dedupe é da SPEC-0013); `EndGroup` não para sons.
 - **Unidades de chão** (FR-11): visível → grupo com `GroundUnitEffect(type)` em loop; sem efeito → quad de `SkillUnitMarkers` (`QuadMesh`); remoção ou ocultação → `EndGroup`.
 - **Player**: só API da SPEC-0012 (`Play`, `PlayOn`, `Stop`); travel e fixação com altura por carriers em pool (D6). Escala/direção só com `SetPose` (R7); senão uma linha info por id. `PresenterSkillStage` lê `WorldPresenter.ViewOf` e `MapData.CellCenter`.
@@ -419,6 +420,8 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D26 | (Owner, 2026-12-08, FR-16) Em `HitTimes`, um golpe sem tempo próprio recebe `into[i] = 0`; a `SkillTimeline` aplica "anterior + `MultiHitGapMs`" | A `SkillMoments` preencher o momento, recebendo o intervalo do multi-hit | A regra fica num só lugar e as assinaturas não mudam |
 | D27 | (Owner, 2026-12-08, FR-10/FR-16) Num resultado retido, as partes de `ToTarget` sem `UsesHits` (projétil STR, som de lançamento) começam no pacote, com o tempo do servidor | Começá-las junto dos números, no `Release` (visual e som atrasados); descartá-las | O lançamento sai na hora, como numa skill comum; a chegada pode não coincidir com a dos objetos, o mesmo tipo de diferença que o R18 aceita |
 | D28 | (Owner, 2026-12-09, FR-4) Do `STATUS_CHANGE` o cliente passa a tratar também o ícone 29 (Fingir de Morto), só para a pose; nenhum outro visual de status | Sistema geral de visuais de status (fora de escopo); usar o byte de estado do pacote de entrada (não cobre quem já está à vista) |
+| D29 | (Revisão 2026-12-09, FR-5) Refs `Casting` tocam sem laço forçado; aura, lock-on e marcador continuam em laço, e parte marcada `Loop` dura até o fim do cast | Manter o laço (repete o clarão de um tiro de Disparo Violento); um papel novo só para isso |
+| D30 | (Revisão 2026-12-09, FR-10) Juntar o uso por janela só entre tipos de pacote diferentes | Tirar o tick da chave (engoliria usos rápidos repetidos); não anunciar `Used` no sem-dano (skills só de suporte ficariam sem efeito) |
 
 ## 9. Riscos
 
@@ -444,12 +447,12 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-2 | 1 (S3, S4), 4.1, 4.3, 4.8, 6.1, D4, D5, D10, R9 |
 | FR-3 | 1 (S15), 3, 4.1, 4.3, 4.10, 6.1, D18, D19, R14 |
 | FR-4 | 4.4, 4.5, 6.1, D12, D28 |
-| FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8 |
+| FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8, D29 |
 | FR-6 | 1 (S6), 4.1, 4.2, 4.4, 6.1 |
 | FR-7 | 1 (S14), 4.3, 4.8, 6.1, D12 |
 | FR-8 | 1 (S7, S8, S13), 4.1, 4.4, 4.5, 4.11 (números retidos), 6.1, D5, D16, D24, D25, R3 |
 | FR-9 | 1 (S11, S12), 4.1, 4.2, 4.3, 4.8, 6.1, D10, D17 |
-| FR-10 | 2, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, R7, R13 |
+| FR-10 | 2, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, R7, R13 |
 | FR-11 | 1 (S10), 4.1, 4.2, 4.6, 6.1, 6.2, D13 |
 | FR-12 | 4.7, 4.9, 6.1, D15 |
 | FR-13 | 2, 4.4, 4.9, 4.11 (ganchos `Hit` nos momentos alinhados), 6.1 |

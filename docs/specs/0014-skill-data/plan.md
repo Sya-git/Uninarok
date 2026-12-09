@@ -515,7 +515,9 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 **Id sem desenho** (FR-10, FR-8). A seção de famílias da listagem (§4.5) passa a incluir o id usado cujas partes são todas `Sound`, com a mesma classificação dos ids sem entrada (pendente de família, ou "sem fonte" quando o rustnarok também não o desenha).
 
-**Efeito repetido** (revisão 2026-12-09, FR-5). Uma skill não pode tocar o mesmo id duas vezes na mesma unidade e no mesmo momento. Os casos: skill em si mesmo com o id importado em `Caster` e autorado em `Success`, e `Caster` autorado igual ao efeito por golpe. A correção é só de dados: `none` autorado no papel que repete (D28). Skills cujo `Success` cai em outra unidade ficam como estão.
+**Efeito repetido** (revisão 2026-12-09, FR-5). Uma skill não pode tocar o mesmo id duas vezes na mesma unidade e no mesmo momento. Os casos: skill em si mesmo com o id importado em `Caster` e autorado em `Success`, e `Caster` autorado igual ao efeito por golpe. A correção é só de dados: `none` autorado no papel que repete (D28). Skills cujo `Success` cai em outra unidade ficam como estão. Vale também para o chão: o papel `Ground` não repete o efeito da unidade que o servidor põe na mesma célula (Fire Wall, 25). E um papel por golpe não repete no alvo o efeito que já toca no conjurador sem que a referência o faça (Impacto Explosivo, 17); skill cujo GIF não mostra o clarão por golpe ganha exceção em `globals/`.
+
+**Lock-on e marcador de célula** (revisão 2026-12-09, FR-10). Os ids globais 60 (`EF_LOCKON`) e 513 (`EF_GROUNDSAMPLE`) não têm entrada, e todo cast com alvo fica sem o anel. São quadrados com `magic_target.tga` deitados no chão: o 60 segue o alvo, gira e pulsa; o 513 fica na célula. Entram na família `layered_parts` com um tipo de parte novo, `GroundDecal` (meia largura, giro por tick, cor por idade; PLAN-0012 §4.14). O tamanho do marcador por skill e nível, como o rustnarok faz, fica fora.
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
