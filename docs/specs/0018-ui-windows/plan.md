@@ -36,7 +36,7 @@ flowchart LR
 
 | Caminho (sob `Assets/`) | Conteúdo |
 |---|---|
-| `Scripts/UI/Uninarok.UI.asmdef` (novo, refs `Unity.InputSystem`) | `UiRoot`, `UiSettings`, `UiScale`, `UiWindow`, `UiWindowManager`, `WindowPositionStore`, `UiEscapeStack`, `UiIconDrag`, `UiSkin` |
+| `Scripts/UI/Uninarok.UI.asmdef` (novo, refs `Unity.InputSystem`) | `UiRoot`, `UiSettings`, `UiScale`, `UiWindow`, `UiWindowManager`, `UiDragMover`, `WindowPositionStore`, `UiEscapeStack`, `UiIconDrag`, `UiSkin` |
 | `UI/Window.uss` | estilo simples (fallback) e layout da janela |
 | `Data/UI/UiSettings.asset`, `Data/UI/UiSkin.asset` | configuração e skin gerada |
 | `Scripts/World/UI/UiWorldBinder.cs` | ligação com o jogo; o asmdef ganha `Uninarok.UI` e `Uninarok.CameraRig` |
@@ -57,6 +57,13 @@ public sealed class UiWindow : VisualElement
     public bool IsOpen { get; }
     public bool ShowMinimize { get; set; }   // padrão false
     public event Action MinimizeClicked;     // a base não minimiza nada
+    public bool Draggable { get; set; }      // arrasto pelo título; padrão true
+}
+
+public sealed class UiDragMover : PointerManipulator   // move um elemento e lembra a posição
+{
+    public UiDragMover(VisualElement moved, string positionId, IWindowPositionStore store, Vector2 defaultPosition);
+    public bool Enabled { get; set; }        // padrão true
 }
 
 public sealed class UiWindowManager
@@ -74,17 +81,23 @@ public sealed class UiRoot : MonoBehaviour
 {
     public UiWindowManager Windows { get; }  // criado no Awake
     public UiSkin Skin { get; }
+    public UiIconDrag Drag { get; }          // o único arrasto de ícone
+    public VisualElement HudLayer { get; }   // abaixo das janelas, acima dos rótulos de skill
+    public VisualElement Overlay { get; }    // acima das janelas: fantasma do arrasto e tooltips; PickingMode.Ignore
+    public IWindowPositionStore Positions { get; }
     public bool IsOverUi(Vector2 screen);
 }
 ```
 
+- Camadas no painel, de baixo para cima: `HudLayer` (blocos sem título, como barras, que não entram no `Esc`), janelas, `Overlay`.
 - A ordem na tela é a ordem dos filhos (`VisualElement.BringToFront`).
 - Um `PointerDownEvent` em qualquer ponto da janela (fase de trickle down) a traz para a frente.
-- O arrasto pelo título usa um `PointerManipulator` com captura do ponteiro.
+- O arrasto pelo título é um `UiDragMover` com captura do ponteiro. `Draggable = false` desliga o arrasto (`Enabled = false`); a janela continua presa na tela.
+- `UiDragMover` serve a qualquer elemento posicionado em `HudLayer` ou nas janelas: captura o ponteiro, aplica `Clamp` ao arrastar, quando a área muda e quando o elemento muda de tamanho, e salva em `IWindowPositionStore` ao soltar. Começa com a posição guardada ou, sem ela, com `defaultPosition`. Só começa por um `PointerDown` no próprio elemento alvo do manipulador (filhos que tratam o evento, como botões e slots, não movem o bloco).
 - `Clamp` mantém a janela inteira na área; se ela for maior que a área, alinha no canto superior esquerdo. É aplicado ao abrir, ao arrastar, quando a área muda e quando o tamanho da própria janela muda (`GeometryChangedEvent` da área e da janela), só se o resultado diferir da posição atual. Não salva a posição.
 - Um `Id` repetido lança `ArgumentException`.
 - O botão de minimizar fica à esquerda do X, oculto por padrão. O clique dispara `MinimizeClicked`, não inicia o arrasto e não muda a janela. O modo minimizado é da janela (a de skills troca de conteúdo; a de atributos deixa só o título); um ajudante comum entra com a spec da primeira janela que precisar dele.
-- `Windows` e `Skin` do `UiRoot` valem depois do `Awake`: quem os usa não os lê no próprio `Awake`.
+- `Windows`, `Skin`, `Drag`, `HudLayer`, `Overlay` e `Positions` do `UiRoot` valem depois do `Awake`: quem os usa não os lê no próprio `Awake`.
 
 ### 4.2 Posição (FR-2)
 
@@ -131,7 +144,7 @@ public sealed class UiEscapeStack
 | 20 | abre ou fecha o aviso de morte (`RestartPromptView.TryEscape`) |
 
 - `OwnInput` e `RestartPromptView` deixam de ler `Menu`.
-- O `Esc` é ignorado fora do jogo, com `OwnInput.InputEnabled == false` (linha de comando dev) ou com um campo de texto focado. Essa regra fica num só lugar (`UiWorldBinder.HotkeysAllowed`), público para outros atalhos.
+- O `Esc` é ignorado fora do jogo, com `OwnInput.InputEnabled == false` (linha de comando dev) ou com um campo de texto focado. Essa regra fica num só lugar (`UiWorldBinder.HotkeysAllowed`), público para outros atalhos. A parte "dentro do jogo" também é pública (`UiWorldBinder.InGame`), para telas que só aparecem em jogo (barra de atalhos).
 - Ao sair do jogo, com o mesmo sinal de `HotkeysAllowed`, o `UiWorldBinder` chama `UiWindowManager.CloseAll()`. A base não conhece o mundo.
 - **Ponteiro:** elementos que bloqueiam o mundo têm a classe `ui-blocks-world` (janelas e aviso de morte). `UiRoot.IsOverUi(Vector2 screen)` converte para coordenadas de painel, faz `panel.Pick` e procura a classe nos ancestrais.
 - O `UiWorldBinder` atribui `OwnInput.Blocked` e `RoCameraInput.Blocked`.
@@ -172,9 +185,11 @@ public sealed class UiIconDrag
 }
 ```
 
-- Um único elemento "fantasma", reaproveitado, numa camada acima das janelas, com `PickingMode.Ignore`.
-- Começa após 4 px de movimento, para não engolir cliques.
-- Ao soltar, procura o `IUiDropTarget` (em `userData`) subindo a partir do `panel.Pick`. Destino que recusa: nada acontece. Fora de qualquer elemento bloqueante: `droppedOutside`.
+- Origem é opt-in: só arrasta o elemento passado a `MakeDraggable` (itens, equipamentos, skills). A base não torna nada arrastável sozinha.
+- Um único elemento "fantasma", reaproveitado, no `Overlay`, com `PickingMode.Ignore`.
+- Começa após 4 px de movimento, para não engolir cliques. Nesse momento chama `begin`; um payload nulo cancela o arrasto (célula vazia, por exemplo) e o gesto segue como clique comum.
+- Ao soltar, procura o `IUiDropTarget` (em `userData`) subindo a partir do `panel.Pick`. Destino que recusa: nada acontece. Fora de qualquer elemento bloqueante: `droppedOutside`. Sobre outra janela que não é destino: nada.
+- O `ClickEvent` do `PointerUp` que encerra um arrasto é cancelado na origem (`StopImmediatePropagation` na fase de trickle down do painel): soltar não clica.
 
 ### 4.7 Janela de exemplo (FR-8, dev only)
 
@@ -199,9 +214,10 @@ Nenhum precisa de servidor nem dos dados do cliente. Test-first: `UiScale`, `Cla
 | `WindowPositionStoreTests` | EditMode | 2 |
 | `UiEscapeStackTests` | EditMode | 3 |
 | `RoUiSkinImporterTests` (imagens sintéticas; peça ausente fica nula) | EditMode | 4 |
-| `UiWindowPlayTests` (arrastar, clicar, fechar; minimizar oculto por padrão, o clique dispara o evento sem arrastar nem mudar a janela; janela que cresce é reposicionada) | PlayMode | 1 |
+| `UiWindowPlayTests` (arrastar, clicar, fechar; minimizar oculto por padrão, o clique dispara o evento sem arrastar nem mudar a janela; janela que cresce é reposicionada; `Draggable = false` não move) | PlayMode | 1 |
+| `UiDragMoverPlayTests` (bloco na `HudLayer` movido, preso na tela, posição lembrada; clamp quando cresce; botão filho não move) | PlayMode | 1, 2 |
 | `UiWorldBinderPlayTests` (ponteiro bloqueado; `Esc` por prioridade e ignorado ao digitar; sair do jogo fecha todas) | PlayMode | 1, 3, 6 |
-| `UiIconDragPlayTests` (aceita, recusa, fora) | PlayMode | 7 |
+| `UiIconDragPlayTests` (aceita, recusa, fora, sobre outra janela; `begin` nulo não arrasta; nenhum `ClickEvent` na origem ao soltar) | PlayMode | 7 |
 | `UiZeroAllocationPlayTests` | PlayMode | critério de sucesso |
 
 FR-8 e o visual são confirmados pelo responsável no jogo.
@@ -227,6 +243,9 @@ FR-8 e o visual são confirmados pelo responsável no jogo.
 | D7 | Minimizar só como botão e evento na barra de título | Modo minimizado único na base: cada janela minimiza diferente (skills: lista menor; atributos: só o título) |
 | D9 | Atlas dinâmico do UI Toolkit, já ativo no `GamePanelSettings` | Empacotador próprio no importador: código próprio onde o ecossistema atende. `SpriteAtlas` v2 fica de fallback: a documentação do Unity diz que o UI Toolkit aceita os dois, mas só a medição (§6) confirma o ganho neste projeto |
 | D8 | Fechar ao sair do jogo pelo `UiWorldBinder`, com `CloseAll` | Cada janela assinar a sessão: regra repetida, e uma janela esquecida ficaria presa na seleção de personagem, com o `Esc` desligado |
+| D10 | `UiDragMover` público, usado pelo título e por blocos sem título (barra de atalhos, SPEC-0020) | Cada tela com seu arrasto e seu clamp: regra repetida |
+| D11 | `HudLayer` e `Overlay` no `UiRoot` | Cada tela criar sua camada: ordem entre telas indefinida |
+| D12 | Arrasto de ícone opt-in por elemento, payload nulo cancela, clique após arrasto cancelado | Cancelar o clique em cada tela: toda origem teria de saber do arrasto |
 
 ## 9. Riscos
 

@@ -25,16 +25,16 @@
 - [ ] **T1.2** [core] Implementar `UiScale` e `UiEscapeStack`. Plan §4.3, §4.4. (FR-3, FR-5)
   *Done when:* `UiScaleTests` e `UiEscapeStackTests` passam sem `[Ignore]`.
 
-- [ ] **T1.3** [core] Implementar `UiWindow`, `UiWindowManager` e `Window.uss`: arrastar, trazer para a frente, fechar, `CloseAll` e `Closed`, botão de minimizar opcional com evento, e clamp (inclusive quando a janela muda de tamanho). Plan §4.1. (FR-1, FR-3)
-  *Done when:* `UiWindowManagerTests` e `UiWindowPlayTests` passam.
+- [ ] **T1.3** [core] Implementar `UiWindow`, `UiWindowManager`, `UiDragMover` e `Window.uss`: arrastar pelo título com `UiDragMover` (desligável por `Draggable`), trazer para a frente, fechar, `CloseAll` e `Closed`, botão de minimizar opcional com evento, e clamp (inclusive quando a janela ou o bloco muda de tamanho). Plan §4.1. (FR-1, FR-3)
+  *Done when:* `UiWindowManagerTests` e `UiWindowPlayTests` passam (com `Draggable = false` sem mover).
 
-- [ ] **T1.4** [core] Salvar e restaurar a posição das janelas. Plan §4.2. (FR-2)
+- [ ] **T1.4** [core] Salvar e restaurar a posição das janelas e dos blocos movidos por `UiDragMover`. Plan §4.1, §4.2. (FR-2)
   *Done when:* `WindowPositionStoreTests` passa.
 
 ## Phase 2: Raiz, escala e aparência
 
-- [ ] **T2.1** [core] Criar `UiSettings`, `UiRoot` (escala em cópia do `PanelSettings`, camada de janelas, `IsOverUi`, expõe `Windows` e `Skin`) e colocá-lo na cena `Bootstrap`. Plan §4.3, §4.4, §5. (FR-5, FR-6)
-  *Done when:* teste PlayMode mostra a escala de `UiScale` aplicada e `IsOverUi` verdadeiro só sobre uma janela; `GamePanelSettings.asset` não muda ao sair do play.
+- [ ] **T2.1** [core] Criar `UiSettings`, `UiRoot` (escala em cópia do `PanelSettings`, camadas `HudLayer`, janelas e `Overlay`, `IsOverUi`, expõe `Windows`, `Skin`, `Drag`, `HudLayer`, `Overlay` e `Positions`) e colocá-lo na cena `Bootstrap`; escrever `UiDragMoverPlayTests` com um bloco na `HudLayer`. Plan §4.1, §4.3, §4.4, §5. (FR-1, FR-2, FR-5, FR-6)
+  *Done when:* teste PlayMode mostra a escala de `UiScale` aplicada, `IsOverUi` verdadeiro só sobre uma janela ou um bloco `ui-blocks-world` e as camadas na ordem do plano; `UiDragMoverPlayTests` passa; `GamePanelSettings.asset` não muda ao sair do play.
 
 - [ ] **T2.2** [core] Criar `UiSkin` e aplicá-la à `UiWindow`, com o estilo simples e um aviso por peça ausente, inclusive o botão de minimizar. Plan §4.5. (FR-4)
   *Done when:* teste mostra que uma skin vazia gera uma janela utilizável e um `LogWarning` por peça, uma vez.
@@ -47,13 +47,13 @@
 - [ ] **T3.1** [core] Criar `UiWorldBinder` com o bloqueio de ponteiro para `OwnInput` e `RoCameraInput`; `OwnInput` ignora o botão direito bloqueado; marcar o aviso de morte com `ui-blocks-world`. Plan §4.4. (FR-6)
   *Done when:* `UiWorldBinderPlayTests` do ponteiro e os testes existentes de `OwnInput` e `RoCameraInput` passam.
 
-- [ ] **T3.2** [core] Passar a leitura do `Esc` para o `UiWorldBinder`, com `TryCancelArmedSkill`, fechar janela e `TryEscape`; ajustar os testes antigos; ao sair do jogo, fechar todas as janelas (`CloseAll`). Plan §4.4, §7. (FR-1, FR-3, FR-6)
+- [ ] **T3.2** [core] Passar a leitura do `Esc` para o `UiWorldBinder`, com `TryCancelArmedSkill`, fechar janela e `TryEscape`; ajustar os testes antigos; ao sair do jogo, fechar todas as janelas (`CloseAll`); expor `HotkeysAllowed` e `InGame`. Plan §4.4, §7. (FR-1, FR-3, FR-6)
   *Done when:* testes mostram a ordem de prioridade, o `Esc` ignorado ao digitar e que voltar à seleção de personagem fecha todas; testes de `OwnInput` e `RestartPromptView` passam.
 
 ## Phase 4: Arrasto e exemplo
 
-- [ ] **T4.1** [core] Implementar `IUiDropTarget` e `UiIconDrag`. Plan §4.6. (FR-7)
-  *Done when:* `UiIconDragPlayTests` passa (aceita, recusa, fora, clique sem arrasto).
+- [ ] **T4.1** [core] Implementar `IUiDropTarget` e `UiIconDrag` (fantasma no `Overlay`, origem opt-in, `begin` nulo cancela, clique após arrasto cancelado). Plan §4.6. (FR-7)
+  *Done when:* `UiIconDragPlayTests` passa (aceita, recusa, fora, sobre outra janela, clique sem arrasto, `begin` nulo sem arrasto, nenhum `ClickEvent` na origem ao soltar).
 
 - [ ] **T4.2** [core] Criar a janela de exemplo `/uisample` (uma das janelas com o botão de minimizar) e listá-la em `docs/devtools-commands.md`. Plan §4.7. (FR-8)
   *Done when:* teste mostra o comando abrindo e fechando as duas janelas, e o código está só em `Uninarok.World.Dev`.

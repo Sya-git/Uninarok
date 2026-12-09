@@ -29,13 +29,13 @@ O jogo não tem uma base de janelas. Sem ela, cada tela resolveria sozinha arras
 
 | ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Uma janela tem barra de título e botão de fechar, e pode mostrar um botão de minimizar, cujo efeito é definido por ela. É arrastada pelo título e nunca sai da tela, nem quando muda de tamanho. Um clique a traz para a frente. Sair do jogo fecha todas. | Arrastar além da borda para na borda. Clicar numa janela coberta a mostra por cima. Voltar à seleção de personagem não deixa janela aberta. |
+| FR-1 | M | Uma janela tem barra de título e botão de fechar, e pode mostrar um botão de minimizar, cujo efeito é definido por ela. É arrastada pelo título, a menos que ela desligue isso, e nunca sai da tela, nem quando muda de tamanho. Um clique a traz para a frente. Sair do jogo fecha todas. | Arrastar além da borda para na borda. Uma janela com o arrasto desligado não se move pelo título. Clicar numa janela coberta a mostra por cima. Voltar à seleção de personagem não deixa janela aberta. |
 | FR-2 | S | A posição de cada janela é lembrada neste computador. | Mover, fechar o jogo e voltar mostra a janela no mesmo lugar. |
 | FR-3 | M | `Esc` fecha a janela da frente, uma por vez. | Com duas janelas abertas, cada `Esc` fecha uma. |
 | FR-4 | M | Janelas, botões e slots usam as imagens do cliente original, importadas dos dados do cliente. Imagem ausente vira um quadro simples, com um aviso. | Uma janela tem título e botões do cliente original. Sem uma imagem, ela continua utilizável. |
 | FR-5 | M | A interface escala junto com a altura da tela (100% em 1080p), sem distorcer, com um mínimo de 100%. Uma configuração do projeto multiplica essa escala (padrão 1). | Em 4K tudo tem o dobro do tamanho de 1080p, e os cliques acertam. Em 720p fica em 100%. Em ultrawide nada estica. |
 | FR-6 | M | Clique, arrasto e rolagem sobre a interface não chegam ao mundo nem à câmera. Atalhos de interface só valem dentro do jogo e nunca enquanto se digita. | Clicar numa janela não anda nem gira a câmera. `Esc` na linha de comando dev não fecha janelas. |
-| FR-7 | M | Um ícone pode ser arrastado de um lugar da interface a outro e segue o cursor. O destino aceita ou recusa. | Soltar num destino que recusa não muda nada. |
+| FR-7 | M | Um ícone pode ser arrastado de um lugar da interface a outro e segue o cursor. Só arrasta o que a tela marca como arrastável (por exemplo itens e skills). O destino aceita ou recusa. Soltar depois de arrastar não conta como clique. | Soltar num destino que recusa não muda nada. Um elemento não marcado não arrasta. Soltar um ícone sobre a própria origem não a clica. |
 | FR-8 | M | Uma janela de exemplo, com ícones arrastáveis, abre por um comando dev, só no editor e em builds de desenvolvimento (ausente do release). O comando é listado em `docs/devtools-commands.md`. | O comando abre a janela. O build de release não o tem. |
 
 ## 5. Critérios de sucesso
