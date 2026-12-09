@@ -515,6 +515,8 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 **Id sem desenho** (FR-10, FR-8). A seção de famílias da listagem (§4.5) passa a incluir o id usado cujas partes são todas `Sound`, com a mesma classificação dos ids sem entrada (pendente de família, ou "sem fonte" quando o rustnarok também não o desenha).
 
+**Efeito repetido** (revisão 2026-12-09, FR-5). Uma skill não pode tocar o mesmo id duas vezes na mesma unidade e no mesmo momento. Os casos: skill em si mesmo com o id importado em `Caster` e autorado em `Success`, e `Caster` autorado igual ao efeito por golpe. A correção é só de dados: `none` autorado no papel que repete (D28). Skills cujo `Success` cai em outra unidade ficam como estão.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.

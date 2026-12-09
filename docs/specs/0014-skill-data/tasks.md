@@ -308,6 +308,9 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
   *Done when:* os testes passam; a linha de Bash (id 5) mostra `PorGolpe 16`; a de Cold Bolt (id 14) não mostra; as colunas `Resultado` e `Observação` não mudam.
 
+- [ ] **T13.4** [quick] Tirar os efeitos em dobro achados na segunda conferência (plano §4.9, "Efeito repetido"): `none` autorado no papel que repete o importado em `SM_ENDURE`, `AC_CONCENTRATION`, `MG_ENERGYCOAT` e `SA_MAGICROD` (`Success`) e em `AC_DOUBLE` e `AC_CHARGEARROW` (`Caster`); `AC_CHARGEARROW` ganha `Casting` 16. Reimportar e regenerar a lista. `NV_FIRSTAID` fica de fora (o owner confere). (FR-5)
+  *Done when:* na lista, nenhuma das seis skills tem o mesmo id duas vezes no mesmo momento, `AC_CHARGEARROW` mostra `Casting 16`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -318,7 +321,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
 | FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
