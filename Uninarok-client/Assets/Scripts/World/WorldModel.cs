@@ -255,6 +255,30 @@ namespace Uninarok.World
             SetState(ref e, state);
         }
 
+        /// <summary>
+        /// Fingir de Morto (SPEC-0015 FR-4, PLAN-0015 D28): ligado, a unidade fica na pose de morto sem os ganchos de morte (nem
+        /// <see cref="Vanished"/>, nem remoção, nem alvos limpos dos outros); desligado, uma unidade deitada fica de pé, inclusive a
+        /// que entrou na visão como morta. Um id desconhecido é ignorado.
+        /// </summary>
+        internal void Feign(uint id, bool on)
+        {
+            if (!_slots.TryGetValue(id, out int slot)) return;
+            ref var e = ref _entities[slot];
+            if (!on)
+            {
+                if (e.State == EntityState.Dead) SetState(ref e, EntityState.Standing);
+                return;
+            }
+            EndWalk(ref e);
+            SetState(ref e, EntityState.Dead);
+            if (!e.Feigning || e.TargetId != 0)
+            {
+                e.Feigning = true;
+                e.TargetId = 0; // o servidor para o ataque de quem finge
+                e.Version++;
+            }
+        }
+
         /// <summary>A walk speed in ms per straight cell; it counts from the next step, as on the server.</summary>
         public void SetSpeed(uint id, short speed)
         {

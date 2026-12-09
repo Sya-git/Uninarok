@@ -26,6 +26,9 @@ namespace Uninarok.World
     /// </summary>
     public sealed class OwnSkillUse
     {
+        // NV_TRICKDEAD: quem finge de morto só pode usá-la, para se levantar (SPEC-0015 FR-4; o servidor recusa as outras).
+        const int TrickDeadSkill = 143;
+
         readonly WorldSession _session;
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
@@ -98,7 +101,7 @@ namespace Uninarok.World
         /// </summary>
         public SkillUseResult Choose(int skillId, int level = 0)
         {
-            var result = CheckOwn(out _, out _);
+            var result = CheckOwn(out _, out _, skillId);
             if (result != SkillUseResult.Sent) return result;
             if (!_session.Skills.TryGet(skillId, out var s) || s.Level <= 0) return SkillUseResult.NotLearned;
             if (s.Target == SkillTarget.Passive) return SkillUseResult.Passive;
@@ -243,11 +246,11 @@ namespace Uninarok.World
             if (_state == SkillUseState.Requested || _state == SkillUseState.Approaching) Idle();
         }
 
-        SkillUseResult CheckOwn(out WorldModel model, out int own)
+        SkillUseResult CheckOwn(out WorldModel model, out int own, int skillId = 0)
         {
             if (!_session.Own.TryGet(out model, out own)) return SkillUseResult.NotInGame;
             var state = model[own].State;
-            if (state == EntityState.Dead) return SkillUseResult.Dead;
+            if (state == EntityState.Dead && !(model[own].Feigning && skillId == TrickDeadSkill)) return SkillUseResult.Dead;
             if (state == EntityState.Sitting) return SkillUseResult.Sitting;
             return SkillUseResult.Sent;
         }

@@ -107,7 +107,7 @@ namespace Uninarok.Networking.Tests
                 PacketIds.SKILL_LIST, PacketIds.SKILL_ADD, PacketIds.SKILL_UPDATE, PacketIds.SKILL_LEVEL_UP, PacketIds.SKILL_REMOVE,
                 PacketIds.SKILL_CAST, PacketIds.SKILL_CAST_CANCEL, PacketIds.SKILL_DAMAGE, PacketIds.SKILL_NO_DAMAGE,
                 PacketIds.SKILL_GROUND, PacketIds.SKILL_UNIT_ENTRY, PacketIds.SKILL_UNIT_REMOVE, PacketIds.SKILL_REFUSED,
-                PacketIds.SKILL_COOLDOWN, PacketIds.STATUS_CHANGE, PacketIds.UNIT_SNAP,
+                PacketIds.SKILL_COOLDOWN, PacketIds.STATUS_CHANGE, PacketIds.UNIT_SNAP, PacketIds.STATUS_CHANGE_END,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);
