@@ -84,6 +84,14 @@ namespace Uninarok.Audio.Tests
                             settings.RemoveAssetEntry(guid);
                     }
                 }
+
+                // As entradas foram gravadas em disco na criação, então a remoção também é. Só os grupos de áudio, para
+                // não salvar o que mais estiver sujo no projeto.
+                foreach (string name in new[] { SoundAddressables.ClipGroup, SoundAddressables.DataGroup })
+                {
+                    var group = settings.FindGroup(name);
+                    if (group != null) AssetDatabase.SaveAssetIfDirty(group);
+                }
             }
 
             WavFixture.DeleteAll();

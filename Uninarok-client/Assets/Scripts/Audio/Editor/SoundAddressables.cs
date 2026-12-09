@@ -61,7 +61,8 @@ namespace Uninarok.Audio.Editor
         static int AddMissing(AddressableAssetSettings settings, AddressableAssetGroup group, string path)
         {
             if (string.IsNullOrEmpty(path)) return 0;
-            string guid = AssetDatabase.AssetPathToGUID(path);
+            // Sem a opção, um asset recém-apagado ainda devolve o GUID e ganharia uma entrada morta.
+            string guid = AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets);
             if (string.IsNullOrEmpty(guid)) return 0;
             if (settings.FindAssetEntry(guid) != null) return 0;
             var entry = settings.CreateOrMoveEntry(guid, group, false, false);
