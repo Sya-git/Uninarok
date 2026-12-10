@@ -305,8 +305,8 @@ public static class RoMaterialFactory
 
 - A chave é `(texture, surface, twoSided)`, então 1000 modelos que usam uma textura chegam a um único asset de material (FR-9). O caminho é `Art/_materials/<caminho canônico da textura sem extensão>__<suffix>.mat`.
 - A superfície é **derivada da análise da textura** (`SurfaceFor`), nunca do modelo. O modelo contribui apenas com o flag `twoSided` a partir de suas faces. `Blend` existe para texturas com alpha parcial real (TGA ou PNG); a lista de modos de superfície da spec nomeia opaco, cutout e dupla face, e `Blend` é a terceira superfície que o URP Lit precisa para essas texturas (D11, marcada para aprovação).
-- Shader: `Universal Render Pipeline/Lit`, encontrado uma vez por `Shader.Find`; se estiver ausente, a factory retorna um resultado `Failed` com um issue `ShaderMissing`.
-- A configuração de propriedades é explícita, em um único método, para não depender do inspector de materiais. Para todos os materiais: `_BaseMap` = a textura, `_BaseColor` = branco, `_Metallic` = 0, `_Smoothness` = 0, keywords `_SPECULARHIGHLIGHTS_OFF` e `_ENVIRONMENTREFLECTIONS_OFF` ligadas. Então:
+- Shader: `Uninarok/RoLit` (PLAN-0006 §4.4, D21: o URP Simple Lit com a soma da luz limitada a 1, como no cliente; antes, `Universal Render Pipeline/Lit`), encontrado por `Shader.Find`; se estiver ausente, a factory retorna um resultado `Failed` com um issue `ShaderMissing`. Mudou nas regras 2 do material.
+- A configuração de propriedades é explícita, em um único método, para não depender do inspector de materiais. Para todos os materiais: `_BaseMap` = a textura, `_BaseColor` = branco, `_Smoothness` = 0, `_SpecularHighlights` = 0, sem as keywords de especular `_SPECGLOSSMAP` e `_SPECULAR_COLOR`. Então:
 
 | Modo | `_Surface` | `_AlphaClip` | `_Cutoff` | Blend | `_ZWrite` | Queue | Keywords |
 |---|---|---|---|---|---|---|---|
@@ -314,7 +314,7 @@ public static class RoMaterialFactory
 | Cutout | 0 | 1 | 0.5 | One/Zero | 1 | 2450 | `_ALPHATEST_ON` |
 | Blend | 1 | 0 | n/a | SrcAlpha/OneMinusSrcAlpha | 0 | 3000 | `_SURFACE_TYPE_TRANSPARENT` |
 
-  Dupla face define `_Cull` = 0 (o URP Lit inverte a normal da face traseira para a iluminação quando o culling está desligado), caso contrário `_Cull` = 2.
+  Dupla face define `_Cull` = 0 (a face traseira usa a normal da face da frente na iluminação; nem o URP nem o `Uninarok/RoLit` a invertem), caso contrário `_Cull` = 2.
 
   Também definidos por `Setup`, porque o URP 17.7 os escreve ao salvar e um material sem eles seria reescrito a cada execução (encontrado na T5.3):
 

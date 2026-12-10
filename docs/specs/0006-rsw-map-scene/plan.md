@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [spec.md](spec.md) (SPEC-0006) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 | **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
 > Este arquivo define o **como**. Os IDs de requisito (`FR-n`) remetem a `spec.md`. As regras compartilhadas (caminhos, unidades e eixos, texturas, materiais, writer, ledger, resultados, lote, a camada aditiva) vêm do [PLAN-0002](../0002-ro-import-foundation/plan.md). Os prefabs de modelo vêm do [PLAN-0003](../0003-rsm-models/plan.md), o terreno e `RoMapSpace` do [PLAN-0004](../0004-gnd-ground/plan.md), o asset de dados do mapa, `MapRoot` e o assembly de runtime `Uninarok.Map` do [PLAN-0005](../0005-gat-map-data/plan.md). Mapas e modelos de referência: [`../0003-rsm-models/reference-models.md`](../0003-rsm-models/reference-models.md).
@@ -62,6 +62,7 @@ Satisfaz FR-1, FR-5, FR-11.
 | `Assets/Editor/RoImport/Core/Rsw/` | `RoRsw`, tipos `RoRswObject`, `RoRswRules`, `RoRswPlacement`, `RoRswLighting` | Core |
 | `Assets/Editor/RoImport/Editor/Map/` | `RoMapConverter`, `RoMapSceneBuilder`, `RoMapOutputPaths`, `RoMapOpener`, `RoMapGizmos` | `Uninarok.RoImport.Editor` |
 | `Assets/Tests/EditMode/RoImport/Rsw/` | testes; mapas sintéticos construídos em código | `Uninarok.RoImport.Tests` |
+| `Assets/Shaders/Map/RoLit.shader` | `Uninarok/RoLit`, o shader dos materiais do terreno e dos modelos (§4.4, D21) | (shader) |
 
 Saídas (por `RoOutputPaths.Scene`, PLAN-0002 §4.5), para uma origem `<name>.rsw` na raiz de dados (T0.1, D16):
 
@@ -188,6 +189,11 @@ public static class RoRswLighting
 
 - A cena recebe iluminação ambiente em modo de cor plana (`RenderSettings.ambientMode = Flat`, `ambientLight`) e **uma** luz direcional em tempo real chamada `Sun` com sombras suaves, porque a iluminação é em tempo real (decisão do owner sobre a OQ-2 da SPEC-0004). As duas cores são as do RSW, tomadas como armazenadas (floats de 0 a 1, sem fator): `ambientLight = (AmbientR, G, B)`, `Sun.color = (DiffuseR, G, B)`, `Sun.intensity = 1`, `Sun.shadowStrength = 1 - opacity` (a opacidade é o `Light.Intensity` do GRF). O owner comparou prontera com essa regra (T0.3).
 - A direção do sol é construída a partir de longitude e latitude (graus) no espaço Ragnarok e convertida com `RoSpace`; a latitude é medida a partir do zênite. O vetor em direção à luz no espaço Ragnarok é `(-cos lon · sin lat, -cos lat, sin lon · sin lat)`; `Sun.forward` é o menos de seu `RoSpace.Direction`. Em prontera (45, 45) o sol vem do noroeste, 45° acima. Verificado com o owner (T0.3).
+- **Limite da luz (D21).** O cliente soma `ambiente + max(0, N·L) · difusa` por canal e limita a 1; o URP Lit não limita (no chão plano de prontera a soma é 1,26). Os materiais do terreno e dos modelos (PLAN-0002 §4.6) usam o shader `Uninarok/RoLit`, que reaproveita o URP e só limita a soma:
+  - entrada, vértice, `InputData` e os passes `ShadowCaster`, `DepthOnly` e `DepthNormals` são os do URP Simple Lit (includes e `UsePass`), com as mesmas propriedades;
+  - o passe `UniversalForward` chama a função de luz do URP (`UniversalFragmentBlinnPhong`) com albedo branco e sem especular, o que dá a soma de ambiente, sol (com a sombra em tempo real) e luzes adicionais; a cor é `albedo · min(1, soma)`, depois a neblina do URP.
+  - A luz é por pixel e não por vértice como no cliente; em faces planas dá o mesmo.
+- **O que o ecossistema oferece e por que não basta** (regra do CLAUDE.md): o URP Lit e o Simple Lit somam a luz sem limite e não têm ponto de extensão para isso (o Lit ainda multiplica o albedo por 0,96, a refletância dielétrica); o Shader Graph com alvo Lit faz a luz depois do grafo, então não a limita; o Shader Graph Unlit com uma função própria teria de refazer à mão as keywords e a amostragem de sombra, mais código que o shader acima e com outras propriedades de material; calibrar a cor do sol por mapa (experimento da T9.1) acerta só o chão plano e escurece faces pouco iluminadas, e o owner não o escolheu.
 - O FR-8 é um Should; se a T0.3 não conseguir estabelecer a regra, a etapa de iluminação é deixada de fora e a cena recebe a iluminação padrão do Unity com uma nota registrada, sem bloquear os outros requisitos.
 
 ### 4.5 Valores do mapa inteiro: preenchendo `MapData.settings`
@@ -257,6 +263,7 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 |---|---|---|
 | `RoRswPlacementTests` | 3 | um modelo no centro do mapa, em um canto e no canto de um mapa não quadrado; uma rotação em torno de cada eixo (ordem e sinais da tabela de regras fixados); escala espelhada em um e três eixos (sinal do determinante, a instância não fica do avesso); posições relativas ao centro iguais a `RoMapSpace.FromRswRo`; mapas não quadrados não são trocados |
 | `RoRswLightingTests` | 8 | cores de ambiente e sol, intensidade da sombra, rotação do sol para uma tabela de valores de longitude e latitude |
+| `RoLitShaderTests` | 8 | `Uninarok/RoLit` compila sem mensagens; um quad renderizado com soma abaixo de 1 dá `albedo · soma`, com soma acima de 1 dá o albedo; os passes de sombra e profundidade existem |
 | `RoMapSceneTests` | 1, 2, 5, 6, 9 | um mapa sintético converte em uma cena com `Map_<name>`, `Ground`, os quatro grupos com contagens e `Sun`; cada objeto de modelo é uma instância de prefab do prefab do modelo (mudar o material do prefab o muda em toda instância); nomes e ordem das instâncias são a ordem do arquivo; luzes, sons e efeitos são marcadores com seus parâmetros; flags estáticas são definidas no terreno e nas instâncias e não em instâncias animadas, marcadores e grupos |
 | `RoMapMissingModelTests` | 10 | um modelo ausente gera um aviso nomeando modelo e mapa, o objeto é um placeholder com o nome e a transformação da instância, o mapa converte e suas outras instâncias não são afetadas |
 | `RoMapSettingsTests` | 7 | os settings são iguais ao RSW (nível da água, valores de iluminação, tamanho); RSW ausente converte sem settings |
@@ -310,6 +317,8 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | D19 | Decisão do owner (2026-11-19): sem iluminação baked; o FR-6 é static batching mais o sol e as sombras em tempo real | Baking de lightmap do Unity (precisa de um segundo conjunto de UV sem sobreposição; gerá-lo divide vértices nas costuras e dá as bordas de iluminação duras que o owner rejeita) |
 | D20 | (revisão 2026-12-10, espaço de cor) Com o projeto em Gamma (`docs/color-space.md`), ambiente e sol continuam as cores do RSW como armazenadas: o Unity as soma em gama, como o cliente. Ajuste só se a comparação de antes e depois afastar o mapa do original, e ele vai em `RoRswLighting`, com reconversão das cenas | Compensar no código a mudança de Linear para Gamma (as cores do RSW já são valores de gama) |
 
+| D21 | Decisão do owner (2026-12-10): a luz do terreno e dos modelos é limitada a 1 por canal, como no cliente, por um shader próprio pequeno (`Uninarok/RoLit`) que reaproveita o URP Simple Lit e a função de luz do URP; os materiais existentes são refeitos pelo importador (regras do material 2, reconversão forçada de modelos e terrenos). Substitui o ajuste em `RoRswLighting` previsto na D20 | Manter o URP Lit (chão claro demais em prontera e izlude); calibrar o sol por mapa (só acerta o chão plano); cópia do URP Lit inteiro (centenas de linhas para mudar uma); Shader Graph (não limita, §4.4) |
+
 Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime.
 
 ## 9. Riscos
@@ -335,7 +344,7 @@ Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos
 | FR-5 | 4.6, 6 | `RoMapNamesTests`, `RoMapSceneTests.TheScene_HasTheMapRoot_WithItsChildrenInOrder` |
 | FR-6 | 4.6, 6 | `RoMapSceneTests.StaticFlags_…`; T8.3 (739/739 renderers com static batching em Play Mode; sol e sombras em tempo real; sem bake, D19) |
 | FR-7 | 4.5, 6 | `RoMapSettingsTests`; T7.2 (três assets de dados do mapa com settings) |
-| FR-8 | 4.4, 6, D20 | `RoRswLightingTests`, `RoMapSceneTests.TheSunAndAmbient_FollowTheRswLight`; comparação do owner T0.3, T8.1; antes e depois de Gamma, T9.1 |
+| FR-8 | 4.4, 6, D20, D21 | `RoRswLightingTests`, `RoMapSceneTests.TheSunAndAmbient_FollowTheRswLight`, `RoLitShaderTests`, `RoMaterialTests`; comparação do owner T0.3, T8.1; antes e depois de Gamma, T9.1; antes e depois do limite, T10.4 |
 | FR-9 | 4.6, 6 | `MapMarkerTests`, `RoMapSceneTests.LightsSoundsAndEffects_AreMarkersWithTheirParameters` |
 | FR-10 | 4.2, 4.6, 6 | `RoMapMissingModelTests`, `RoMapBatchTests` (um aviso por execução) |
 | FR-11 | 4.6, 4.7, 6 | `RoMapIdempotencyTests`, `RoMapAdditiveTests`, `RoMapBatchTests.OpenMap_…`; verificação do owner T8.4 |

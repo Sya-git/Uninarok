@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
@@ -147,7 +147,18 @@
 
 - [ ] **T9.1** [core] Depois da T21.1 da TASKS-0012: comparar os mapas antes e depois (mesma câmera); ajustar `RoRswLighting` só se o mapa se afastar do original, reconvertendo as cenas; uma escolha de gosto vai ao owner. (FR-8)
   *Done when:* as comparações existem e o resultado (sem ajuste, ou o ajuste e seus testes) está na nota da tarefa.
-  *Status (2026-12-10):* comparações feitas, sem ajuste commitado; a escolha fica com o owner. Mesma câmera em Linear e em Gamma (prontera, prt_fild08, iz_int; vista geral, de perto e de um modelo; luminância média). prt_fild08 (106 → 114) e iz_int (10 → 10) ficam próximos; as sombras do mapa clareiam um pouco, porque em Linear o ambiente 0,3 valia 0,07 e em Gamma vale 0,3, como no cliente. prontera clareia demais (185 → 214): o cliente limita a luz a 1 por canal, `min(1, ambiente + d·sol)` (a referência do rustnarok, `props.rs` `lit`, e o pipeline fixo do D3D), e o URP Lit não limita; no chão plano a soma dá 1,26 em prontera e 1,23 em izlude (int_land e prt_fild08 1,01; iz_int 0,39). Um experimento sem commit, o sol calibrado por mapa para que o chão plano receba exatamente 1 (prontera (0,64; 0,71; 0,71)), volta a 187; paredes viradas para o sol ainda passam de 1 e faces pouco iluminadas ficam mais escuras que no cliente. Opções para o owner: manter as cores do RSW (chão claro demais em prontera e izlude); calibrar o sol no `RoRswLighting` e reconverter as cenas; ou um Lit próprio que limite a soma (código de shader, a avaliar contra o ecossistema).
+  *Status (2026-12-10):* comparações feitas, sem ajuste commitado; a escolha fica com o owner. Mesma câmera em Linear e em Gamma (prontera, prt_fild08, iz_int; vista geral, de perto e de um modelo; luminância média). prt_fild08 (106 → 114) e iz_int (10 → 10) ficam próximos; as sombras do mapa clareiam um pouco, porque em Linear o ambiente 0,3 valia 0,07 e em Gamma vale 0,3, como no cliente. prontera clareia demais (185 → 214): o cliente limita a luz a 1 por canal, `min(1, ambiente + d·sol)` (a referência do rustnarok, `props.rs` `lit`, e o pipeline fixo do D3D), e o URP Lit não limita; no chão plano a soma dá 1,26 em prontera e 1,23 em izlude (int_land e prt_fild08 1,01; iz_int 0,39). Um experimento sem commit, o sol calibrado por mapa para que o chão plano receba exatamente 1 (prontera (0,64; 0,71; 0,71)), volta a 187; paredes viradas para o sol ainda passam de 1 e faces pouco iluminadas ficam mais escuras que no cliente. Opções para o owner: manter as cores do RSW (chão claro demais em prontera e izlude); calibrar o sol no `RoRswLighting` e reconverter as cenas; ou um Lit próprio que limite a soma (código de shader, a avaliar contra o ecossistema). O owner escolheu o Lit próprio (2026-12-10): fase 10, D21.
+
+## Fase 10: Luz limitada como no cliente (FR-8; plano §4.4, D21)
+
+- [ ] **T10.1** [core] Testes primeiro: `RoLitShaderTests` (compila sem mensagens; um quad com soma de ambiente e sol abaixo de 1 dá `albedo · soma`, acima de 1 dá o albedo; passes `ShadowCaster`, `DepthOnly` e `DepthNormals` presentes) com `[Ignore("pending T10.2")]`; `RoMaterialTests` passa a esperar `Uninarok/RoLit` sem especular, com `[Ignore("pending T10.3")]` nesse teste. (FR-8)
+  *Done when:* os testes compilam e os ignorados aparecem como ignorados.
+- [ ] **T10.2** [core] O shader `Uninarok/RoLit` em `Assets/Shaders/Map/RoLit.shader` (§4.4): Simple Lit do URP reaproveitado, só o passe de frente próprio. Tira o `Ignore` dos testes do shader. (FR-8)
+  *Done when:* `RoLitShaderTests` passam.
+- [ ] **T10.3** [core] `RoMaterialFactory` usa `Uninarok/RoLit`, regras 2, `Setup` sem as propriedades só do Lit (PLAN-0002 §4.6); tira o `Ignore` de `RoMaterialTests`. Os materiais existentes são refeitos pelo importador: reconversão forçada de todos os modelos e terrenos, materiais gerados commitados. (FR-8)
+  *Done when:* `RoMaterialTests`, `RoPlaceholdersTests` e `RoGndWriterTests` passam; todo material em `Art/Imported/_materials` de terreno e modelo usa `Uninarok/RoLit`.
+- [ ] **T10.4** [core] Antes (Gamma com URP Lit) e depois, mesma câmera, em prontera, izlude, prt_fild08 e iz_int, com a luminância média do chão; a linha de iluminação em `docs/color-space.md`; FR-8 `Implementado`; spec, plano e tarefas `Implemented`. (FR-8)
+  *Done when:* as comparações e os números estão na nota da tarefa e em `docs/color-space.md`.
 
 ## Verificação de cobertura (FR → tarefas)
 
@@ -160,7 +171,7 @@
 | FR-5 | T5.1, T5.2, T5.3, T7.1 |
 | FR-6 | T5.1, T5.3, T8.3 |
 | FR-7 | T0.1, T0.2, T2.1, T2.2 |
-| FR-8 | T0.3, T3.1, T3.2, T8.3 |
+| FR-8 | T0.3, T3.1, T3.2, T8.3, T9.1, T10.1, T10.2, T10.3, T10.4 |
 | FR-9 | T4.1, T5.1, T5.3 |
 | FR-10 | T4.1, T5.1, T5.3 |
 | FR-11 | T5.1, T5.2, T5.3, T5.4, T8.4 |
