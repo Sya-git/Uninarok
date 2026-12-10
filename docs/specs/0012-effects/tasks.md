@@ -469,7 +469,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
   *Done when:* as onze observações citam esta tarefa, a lista está regenerada e o item do BACKLOG saiu ou diz o que falta.
 ## Fase 19: Ordem de desenho e altura do STR (FR-3; plano D64, D65)
 
-- [ ] **T19.1** [core] Testes primeiro (D64): `EffectSettings.AfterEntitiesQueue` (3100); `EffectMaterials.Get` usa 3100 + `zIndex` limitado a ±50 (antes 3000) e a `BeforeEntitiesQueue` com `renderBeforeEntities`; a parte `GroundDecal` de `layered_parts` pede material com `renderBeforeEntities`. Um teste de render no palco de preview: uma unidade entre a câmera e um STR é coberta por ele; o lock-on fica sob a unidade. (FR-3)
+- [x] **T19.1** [core] Testes primeiro (D64): `EffectSettings.AfterEntitiesQueue` (3100); `EffectMaterials.Get` usa 3100 + `zIndex` limitado a ±50 (antes 3000) e a `BeforeEntitiesQueue` com `renderBeforeEntities`; a parte `GroundDecal` de `layered_parts` pede material com `renderBeforeEntities`. Um teste de render no palco de preview: uma unidade entre a câmera e um STR é coberta por ele; o lock-on fica sob a unidade. (FR-3)
   *Done when:* `EffectMaterialsTests`, o teste de ordem e `EffectAllocationTests` (0 B) passam; o `Editor.log` não tem aviso novo.
 
 - [ ] **T19.2** [core] Testes primeiro (D65): `VerticalBaseCells` −0,7 no asset de settings; `StrPartTests` e os testes de amostragem passam com o valor novo (cantos sobem 0,6 célula); `ConservativeRadius` cobre o valor negativo. (FR-3)

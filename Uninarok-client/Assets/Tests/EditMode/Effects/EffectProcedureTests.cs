@@ -1959,6 +1959,16 @@ namespace Uninarok.Effects.Tests
         }
 
         [Test]
+        public void LayeredParts_GroundDecalDrawsBeforeTheUnits_D64()
+        {
+            // O lock-on e o marcador de célula ficam no chão: as unidades em cima deles os cobrem.
+            BindLayered(600, false, 1, Decal(Color.white, Color.white, 0f));
+            Draw(0);
+            var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreEqual(settings.BeforeEntitiesQueue, shared[0].renderQueue);
+        }
+
+        [Test]
         public void LayeredParts_GroundDecalFollowsTheAnchorWhenAsked_FR10()
         {
             BindLayered(600, true, 1, Decal(Color.white, Color.white, 0f));

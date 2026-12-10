@@ -20,6 +20,7 @@ namespace Uninarok.Effects
         [Tooltip("Sinal de ruído do Cinemachine (asset nosso, a partir do preset \"6D Shake\"), só posição. A força é a amplitude dele (D55): pico de cerca de 0,1 unidade (pista do rustnarok, ~1,0 unidade RO). A verificar.")] public NoiseSettings ShakeSignal;
         [Tooltip("Pista do rustnarok: canal do tremor de câmera (1). A verificar.")] public int ShakeChannel = 1;
         [Tooltip("Pista do rustnarok: fila de renderBeforeEntities dos efeitos (2990). A verificar.")] public int BeforeEntitiesQueue = 2990;
+        [Tooltip("Fila base dos efeitos, depois das unidades (Uninarok/RoSprite, 3000): o efeito fica na frente delas (PLAN-0012 D64; roBrowserLegacy MapRenderer, rustnarok world.rs). Mais o zIndex limitado a ±50.")] public int AfterEntitiesQueue = 3100;
         [Tooltip("Pista do rustnarok: teto de cópias de uma linha (999); duplicate=-1 usa os golpes do contexto (D46). A verificar.")] public int MaxRowCopies = 999;
     }
 }

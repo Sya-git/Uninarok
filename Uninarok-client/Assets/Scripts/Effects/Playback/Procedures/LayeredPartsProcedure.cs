@@ -47,7 +47,9 @@ namespace Uninarok.Effects
                 var facing = (part.Kind == LayeredPartKind.Billboard && !part.Screen) || part.Kind == LayeredPartKind.Particles
                     ? EffectFacing.Camera : EffectFacing.Ground;
                 if (quads > int.MaxValue
-                    || layout.Batch(part.Texture, data.SrcBlend, Dst(part, data), facing, (int)quads, part.Overlay) < 0)
+                    // O decalque de chão (lock-on, marcador de célula) fica sob as unidades (PLAN-0012 D64).
+                    || layout.Batch(part.Texture, data.SrcBlend, Dst(part, data), facing, (int)quads, part.Overlay, 0,
+                                    part.Kind == LayeredPartKind.GroundDecal, false) < 0)
                 {
                     problem = "cannot draw part " + i;
                     return false;
