@@ -443,7 +443,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(r.SkillEffectRows.Any(x => x.SkillId == Other));
             Assert.AreEqual("cast aura SM_PROVOKE: effects.txt line 2 gives none, HideCastAura is clear", r.Report.Conflicts.Single());
 
-            var hidden = Relations(source, ("flags", "SM_PROVOKE,,,1,,,,,Lead,1,"));
+            var hidden = Relations(source, ("flags", "SM_PROVOKE,,,1,,,,,,Lead,1,"));
             CollectionAssert.IsEmpty(hidden.Report.Conflicts);
         }
 
@@ -508,6 +508,21 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEqual(new[] { "ToTarget:93", "Hit:0", "Hit:94" }, Refs(r));
             Assert.AreEqual("skill effects SM_BASH Caster: authored none (skill-effects/t0.csv:3), imported [93] (effects.txt line 1)",
                 r.Report.Conflicts.Single());
+        }
+
+        [Test]
+        public void Relations_FirstHitAndInterrupted_ComeOnlyFromAuthoredRows() // FR-5, D44, D45
+        {
+            // A importação mapeia as duas colunas do hit para Hit; os papéis novos só vêm de linhas autoradas.
+            var imported = Relations(Source("hit\t5\t0\t147", "struck\t6\tcaster\t131", "skill\t6\teffectId\t131"));
+            Assert.IsFalse(imported.SkillEffectRefs.Any(x => x.Role == SkillEffectRole.FirstHit || x.Role == SkillEffectRole.Interrupted));
+            CollectionAssert.AreEqual(new[] { "Hit:0", "Hit:147" }, Refs(imported));
+
+            var r = Relations(Source("hit\t5\t0\t147"),
+                Effects("SM_BASH,Hit,,none,Lead,1,"), Effects("SM_BASH,FirstHit,,0,Lead,1,"),
+                Effects("SM_PROVOKE,Interrupted,,131,Lead,1,"));
+            CollectionAssert.AreEqual(new[] { "FirstHit:0" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { "Interrupted:131" }, Refs(r, Other));
         }
 
         [Test]

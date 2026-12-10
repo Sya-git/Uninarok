@@ -164,6 +164,18 @@ skill_db: (
         }
 
         [Test]
+        public void Rows_WriteTheNewRolesInPortuguese() // SPEC-0014 FR-5 (D44, D45)
+        {
+            RoSkillDataResult data = Data();
+            data.SkillEffectRefs[0].Role = SkillEffectRole.FirstHit;
+            data.SkillEffectRefs[1].Role = SkillEffectRole.Interrupted;
+
+            var rows = RoSkillVisualCheck.Rows(data, Server()).ToDictionary(r => r.Id);
+
+            Assert.AreEqual("Hit 1; PrimeiroGolpe 0; Interrompido 15", rows[Bash].Effects);
+        }
+
+        [Test]
         public void Rows_ShowThePerBlowEffect_UnlessTheRuleCancelsIt() // spec §5 (PLAN-0014 4.11)
         {
             RoSkillDataResult data = Data();

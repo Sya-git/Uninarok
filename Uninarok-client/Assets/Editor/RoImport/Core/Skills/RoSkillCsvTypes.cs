@@ -195,6 +195,8 @@ namespace Uninarok.RoImport.Core.Skills
         public bool? FreeCastNormal { get; internal set; }
         public bool? FreeCastReduced { get; internal set; }
         public bool? HealAmount { get; internal set; }
+        /// <summary>SPEC-0014 FR-2, D47: o nome sai no uso, não no começo do cast.</summary>
+        public bool? NameOnUse { get; internal set; }
     }
 
     /// <summary><c>actor-states/</c>: an <c>ST_*</c> actor state mapped to a SkillAction.</summary>

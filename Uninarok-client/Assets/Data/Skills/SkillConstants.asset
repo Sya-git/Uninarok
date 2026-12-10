@@ -97,3 +97,10 @@ MonoBehaviour:
       rgba: 0
     Source: 2
     ToCheck: 1
+  - Key: 12
+    Number: 400
+    Colour:
+      serializedVersion: 2
+      rgba: 0
+    Source: 1
+    ToCheck: 0

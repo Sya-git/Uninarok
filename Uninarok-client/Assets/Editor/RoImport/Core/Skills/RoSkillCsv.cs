@@ -25,7 +25,7 @@ namespace Uninarok.RoImport.Core.Skills
         public const string FamiliesFolder = "families";
 
         public static readonly string[] CoveredJobsHeader = { "Job", "Source", "ToCheck", "Note" };
-        public static readonly string[] FlagsHeader = { "Skill", "HideName", "HideCastBar", "HideCastAura", "Guild", "FreeCastNormal", "FreeCastReduced", "HealAmount", "Source", "ToCheck", "Note" };
+        public static readonly string[] FlagsHeader = { "Skill", "HideName", "HideCastBar", "HideCastAura", "Guild", "FreeCastNormal", "FreeCastReduced", "HealAmount", "NameOnUse", "Source", "ToCheck", "Note" };
         public static readonly string[] ActorStatesHeader = { "State", "Action", "Source", "ToCheck", "Note" };
         public static readonly string[] MotionsHeader = { "Skill", "Caster", "Cast", "CastFrozen", "Use", "SliceFirst", "SliceCount", "FastMove", "Source", "ToCheck", "Note" };
         public static readonly string[] EffectsHeader = { "Effect", "Name", "Part", "Kind", "Asset", "Wav", "DelayMs", "DurationMs", "Loop", "Duplicates", "IntervalMs", "Attached", "Height", "Scale", "Direction", "Source", "ToCheck", "Note" };
@@ -56,6 +56,7 @@ namespace Uninarok.RoImport.Core.Skills
                 FreeCastNormal = r.Bool(5),
                 FreeCastReduced = r.Bool(6),
                 HealAmount = r.Bool(7),
+                NameOnUse = r.Bool(8),
             }, row => row.Skill == null ? null : row.Skill.Text);
         }
 

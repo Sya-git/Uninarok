@@ -419,6 +419,14 @@ namespace Uninarok.RoImport.Tests
                 Assert.AreEqual(DataSource.Lead, Db.Constant(key).Source, key.ToString());
         }
 
+        // FR-7 (D45): a postura do Contra-Ataque fica armada 400 ms por nível, a duração do SC_AUTOCOUNTER no Hercules.
+        [Test]
+        public void Fr7_AutoCounterMsPerLevel_Is400_FromTheServer()
+        {
+            Assert.AreEqual(400f, Db.Constant(SkillConstantKey.AutoCounterMsPerLevel).Number);
+            Assert.AreEqual(DataSource.Server, Db.Constant(SkillConstantKey.AutoCounterMsPerLevel).Source);
+        }
+
         // ---- helpers ----
 
         RoSkillDataResult Data => _ref.Data;

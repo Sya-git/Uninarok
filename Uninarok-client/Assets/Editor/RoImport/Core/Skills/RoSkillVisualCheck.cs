@@ -106,11 +106,22 @@ namespace Uninarok.RoImport.Core.Skills
             var roles = data.SkillEffectRefs.Skip(row.FirstRef).Take(row.RefCount)
                 .GroupBy(r => r.Role)
                 .OrderBy(g => g.Key)
-                .Select(g => g.Key + " " + string.Join(", ", g.Select(r => r.EffectId >= 0 ? Num(r.EffectId) : r.Given).Distinct()))
+                .Select(g => RoleName(g.Key) + " " + string.Join(", ", g.Select(r => r.EffectId >= 0 ? Num(r.EffectId) : r.Given).Distinct()))
                 .ToArray();
             string effects = row.NoEffect || roles.Length == 0 ? NoEffects : string.Join("; ", roles);
             int perBlow = PerBlowEffect(data.PerBlow, row.SkillId);
             return perBlow >= 0 ? effects + "; " + PerBlow + " " + Num(perBlow) : effects;
+        }
+
+        // Os papéis novos (SPEC-0014 D44, D45) saem em português na lista; os outros, pelo nome do enum, como sempre.
+        static string RoleName(SkillEffectRole role)
+        {
+            switch (role)
+            {
+                case SkillEffectRole.FirstHit: return "PrimeiroGolpe";
+                case SkillEffectRole.Interrupted: return "Interrompido";
+                default: return role.ToString();
+            }
         }
 
         static int PerBlowEffect(PerBlowRule rule, int skillId)
