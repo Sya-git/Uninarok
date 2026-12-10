@@ -91,7 +91,7 @@ MonoBehaviour:
   - 'Parts[0].Births: first 0, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
   - 'Parts[0].LifeTicks: 150, source rustnarok 5f860af, a verificar'
   - 'Parts[0].Alpha: step 3.3, max 100, rise 31, fall from 120, fall step 3.333333, source rustnarok 5f860af, a verificar'
-  - "Parts[0].Decal: half 5 x 5, lift 0.2, turn 0, source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 meia largura 10)"
+  - "Parts[0].Decal: half 5 x 5, lift 0.2, turn 0, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 meia largura 10)"
   - 'Parts[0].Colors: #20B0E8FF to #20B0E8FF every 0 ticks, additive false, source rustnarok 5f860af, a verificar'
   - 'Parts[1].Kind: Billboard, source rustnarok 5f860af, a verificar'
   - "Parts[1].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
@@ -99,41 +99,41 @@ MonoBehaviour:
   - 'Parts[1].LifeTicks: 150, source rustnarok 5f860af, a verificar'
   - 'Parts[1].Alpha: step 200, max 200, rise 1, fall from 130, fall step 10, source rustnarok 5f860af, a verificar'
   - 'Parts[1].FrameMs: 30, source rustnarok 5f860af, a verificar'
-  - "Parts[1].Sprite: lift 20, scale 1 (tamanho natural), source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - "Parts[1].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
   - 'Parts[2].Kind: Billboard, source rustnarok 5f860af, a verificar'
   - "Parts[2].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
   - 'Parts[2].Births: first 3, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
   - 'Parts[2].LifeTicks: 150, source rustnarok 5f860af, a verificar'
   - 'Parts[2].Alpha: step 182, max 182, rise 1, fall from 127, fall step 9.1, source rustnarok 5f860af, a verificar'
   - 'Parts[2].FrameMs: 30, source rustnarok 5f860af, a verificar'
-  - "Parts[2].Sprite: lift 20, scale 1 (tamanho natural), source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - "Parts[2].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
   - 'Parts[3].Kind: Billboard, source rustnarok 5f860af, a verificar'
   - "Parts[3].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
   - 'Parts[3].Births: first 6, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
   - 'Parts[3].LifeTicks: 150, source rustnarok 5f860af, a verificar'
   - 'Parts[3].Alpha: step 164, max 164, rise 1, fall from 124, fall step 8.2, source rustnarok 5f860af, a verificar'
   - 'Parts[3].FrameMs: 30, source rustnarok 5f860af, a verificar'
-  - "Parts[3].Sprite: lift 20, scale 1 (tamanho natural), source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - "Parts[3].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
   - 'Parts[4].Kind: Billboard, source rustnarok 5f860af, a verificar'
   - "Parts[4].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
   - 'Parts[4].Births: first 9, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
   - 'Parts[4].LifeTicks: 150, source rustnarok 5f860af, a verificar'
   - 'Parts[4].Alpha: step 146, max 146, rise 1, fall from 121, fall step 7.3, source rustnarok 5f860af, a verificar'
   - 'Parts[4].FrameMs: 30, source rustnarok 5f860af, a verificar'
-  - "Parts[4].Sprite: lift 20, scale 1 (tamanho natural), source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - "Parts[4].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
   - 'Parts[5].Kind: Particles, source rustnarok 5f860af, a verificar'
   - 'Parts[5].SpriteName: particle6, source rustnarok 5f860af, a verificar'
   - 'Parts[5].Births: first 0, every 4, last 148, count 1, source rustnarok 5f860af, a verificar'
   - 'Parts[5].LifeTicks: 80, source rustnarok 5f860af, a verificar'
   - 'Parts[5].Alpha: step 255, max 255, rise 1, fall from 80, fall step 0, source rustnarok 5f860af, a verificar'
   - 'Parts[5].PulseTicks: 20, source rustnarok 5f860af, a verificar'
-  - "Parts[5].Motion: lift 4.9, around -0.2, run 0.2, rise 0.1, scale 0.45, source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 o tamanho natural)"
+  - "Parts[5].Motion: lift 4.9, around -0.2, run 0.2, rise 0.1, scale 0.45, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 o tamanho natural)"
   - "Partes: B\xEAn\xE7\xE3o (effects.rs Blessing, BLESSING_*): brilho alpha_down.tga #20B0E8 deitado 0,2 acima dos p\xE9s, meia largura 5 (GIF), sem teste de profundidade, alpha sobe 3,3 por tick at\xE9 100 e some nos \xFAltimos 30 ticks; quatro anjos (sprite\\\uC774\uD329\uD2B8\\\uCD95\uBCF5, a\xE7\xE3o 0, quadros de 30 ms desde o lan\xE7amento) 20 acima dos p\xE9s (GIF), lan\xE7ados a cada 3 ticks com alpha 200, 182, 164 e 146, sumindo nos \xFAltimos 20 ticks; uma fa\xEDsca (particle6, primeiro quadro, 0,45 do tamanho natural pelo GIF) a cada 4 ticks, vida 80, que se afasta 0,2 por tick e sobe de 5 a 0,1 por tick, alpha |sen(180\xB0 \xD7 idade / 20)|, source rustnarok 5f860af, a verificar"
   - "Fa\xEDscas: Lift 4,9 e Around \u22120,2 porque a parte Particles anda um passo j\xE1 no nascimento; a refer\xEAncia mede a idade a partir de 0, source rustnarok 5f860af, a verificar"
   - "Envolt\xF3rias: a subida do brilho come\xE7a um tick adiantada (Step \xD7 (idade + 1)); o resto confere tick a tick com a refer\xEAncia, source rustnarok 5f860af, a verificar"
   - 'Unidades: RO (RoUnitsPerCell) no mundo, source rustnarok 5f860af, a verificar'
   - "SrcBlend/DstBlend: 5 / 6, partes sem soma como na refer\xEAncia, source rustnarok 5f860af, a verificar"
-  - "Escala pelo GIF (owner, 2026-12-09): no GIF, com o personagem de 73 px dos p\xE9s ao topo do cabelo, os anjos ficam de 0,84 a 1,27 dessa altura acima dos p\xE9s (mediana 1,10), o brilho tem cerca de 0,9 dessa altura de largura e o miolo de uma fa\xEDsca cerca de 0,1; o preview com a novi\xE7a de refer\xEAncia (c\xE2mera de jogo, 50\xB0) mede o mesmo com estes valores, source GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar"
+  - "Escala pelo GIF (owner, 2026-12-09): no GIF, com o personagem de 73 px dos p\xE9s ao topo do cabelo, os anjos ficam de 0,84 a 1,27 dessa altura acima dos p\xE9s (mediana 1,10), o brilho tem cerca de 0,9 dessa altura de largura e o miolo de uma fa\xEDsca cerca de 0,1; o preview com a novi\xE7a de refer\xEAncia (c\xE2mera de jogo, 50\xB0) mede o mesmo com estes valores, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar"
   Row:
     Space: 0
     AttachedEntity: 0

@@ -90,10 +90,10 @@ MonoBehaviour:
   - 'Parts[0].LifeTicks: 82, source rustnarok 5f860af, a verificar'
   - 'Parts[0].Alpha: step 255, max 255, rise 1, fall from 82, fall step 0, source rustnarok 5f860af, a verificar'
   - 'Parts[0].FrameMs: 32, source rustnarok 5f860af, a verificar'
-  - "Parts[0].Sprite: lift 20, scale 1 (tamanho natural), source GIF browiki Aqua Benedicta, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok tamb\xE9m d\xE1 20)"
+  - "Parts[0].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki Aqua Benedicta, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok tamb\xE9m d\xE1 20)"
   - "Partes: Aqua Benedicta (prims/first.rs HOLY_WATER, holy_waters): a garrafa, sprite\\\uC774\uD329\uD2B8\\\uC131\uC218\uB728\uAE30 (a\xE7\xE3o 0, 42 quadros: brilhos que se juntam numa bola de luz e a garrafa), um quadro a cada dois ticks, em branco, 20 acima dos p\xE9s, at\xE9 a idade 82 de um efeito de 100 ticks, source rustnarok 5f860af, a verificar"
   - "Quadros: a refer\xEAncia mostra os quadros 1 a 41 (o 0 nunca); aqui a parte mostra de 0 a 40, um quadro adiantado: o 0 \xE9 o primeiro brilho com alpha 25 e o 41 repete o 40 (a garrafa), source rustnarok 5f860af, a verificar"
-  - "Escala pelo GIF (owner, 2026-12-09): no GIF, com o personagem de 70 px dos p\xE9s ao topo do cabelo, a bola de luz fica a 1,1 dessa altura acima dos p\xE9s, o fundo da garrafa a 1,0 e a garrafa tem 0,3 de largura; o preview com um novi\xE7o de refer\xEAncia (c\xE2mera de jogo, 50\xB0) mede o mesmo com Lift 20 e o tamanho natural, source GIF browiki Aqua Benedicta, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar"
+  - "Escala pelo GIF (owner, 2026-12-09): no GIF, com o personagem de 70 px dos p\xE9s ao topo do cabelo, a bola de luz fica a 1,1 dessa altura acima dos p\xE9s, o fundo da garrafa a 1,0 e a garrafa tem 0,3 de largura; o preview com um novi\xE7o de refer\xEAncia (c\xE2mera de jogo, 50\xB0) mede o mesmo com Lift 20 e o tamanho natural, source rustnarok 5f860af e GIF browiki Aqua Benedicta, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar"
   - 'Unidades: RO (RoUnitsPerCell) no mundo, source rustnarok 5f860af, a verificar'
   - "SrcBlend/DstBlend: 5 / 6, sem soma como na refer\xEAncia, source rustnarok 5f860af, a verificar"
   Row:
