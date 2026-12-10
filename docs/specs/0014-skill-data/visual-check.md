@@ -15,8 +15,8 @@ Valores aceitos em `Resultado`:
 Contagens (skills na lista: 366):
 
 - não conferida: 313
-- aprovada: 49
-- reprovada: 2
+- aprovada: 50
+- reprovada: 1
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -65,7 +65,7 @@ Contagens (skills na lista: 366):
 | 146 | SM_AUTOBERSERK | Berserk | Instinto de Sobrevivência | JT_SWORDMAN | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente. |
 | 157 | MG_ENERGYCOAT | Energy Coat | Proteção Arcana | JT_MAGICIAN | Caster 169; Hit 0 | aprovada | A aura de cast (12) e o 169 tocam uma vez cada (T13.4); conferem com o GIF. Fica fora o tom roxo do personagem, visual de status. |
 | 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Casting 16; Hit 0, 1; PorGolpe 16 | aprovada | Sem cast, o Casting 16 não toca. No pacote o 16 por golpe (clarão de raios brancos) toca no arqueiro, e os golpes 0 e 1 tocam no alvo duas vezes, a 200 ms, com os números, como no GIF. O GIF não mostra flecha em voo, e o cliente também não desenha. Conferido no preview e no código, não em jogo. |
-| 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | ToTarget 100002; Ground 100001; Hit 0, 1 | reprovada | Sem clarão no conjurador, os golpes 0 e 1 em cada alvo conferem, e a unidade 0x86 não mostra mais o quadrado laranja (D38). Difere: no GIF um feixe de flechas sai do arco e cai no alvo e nas células em volta; o cliente ainda não desenha flecha. A T17.4 (ids 100001 e 100002) parou: o sprite skel_archer_arrow não está no catálogo de sprites de efeito, que só tem sprite/이팩트, e a família projectile não o acha. Reconferida após a Fase 17 (T17.7) contra gifs/AC_SHOWER.gif; conferido no preview e no código, não em jogo. |
+| 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | ToTarget 100002; Ground 100001; Hit 0, 1 | aprovada | Sem clarão no conjurador, os golpes 0 e 1 em cada alvo conferem, e a unidade 0x86 não mostra quadrado (D38). As flechas (T17.4, ids 100001 e 100002, sprite skel_archer_arrow do catálogo de efeitos, PLAN-0008 D25): nada nos primeiros 432 ms, depois um feixe paralelo de flechas sai do arqueiro na altura do arco e voa reto até o alvo e as células em volta, apontando o voo (ação por direção), como no GIF (as flechas aparecem cerca de 400 ms depois do uso e o golpe sai com a chegada); oito flechas pela célula e nove por alvo atingido. O momento do golpe em jogo depende do attackMt do pacote (no preview o golpe saiu antes da chegada). Reconferida na T17.7 contra gifs/AC_SHOWER.gif; conferido no preview e no código, não em jogo. |
 | 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente (a janela de escolha do item não é desta lista). |
 | 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | aprovada | O clarão 16 toca uma vez no início do cast (0015 T10.2, sem laço) e de novo no golpe (PorGolpe), e o lock-on (60) fica em laço no alvo durante o cast: confere com o GIF. Conferido no preview e no código, não em jogo. |
 | 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Hit 0, 152 | aprovada | Aura sagrada (58) e lock-on (60) durante o cast; com dano, o 152 (estrela, cruz e anel) toca uma vez no alvo pelo Hit, junto do Hit 0, como no GIF (sem Target desde a T14.2). Conferido no preview e no código, não em jogo. |
