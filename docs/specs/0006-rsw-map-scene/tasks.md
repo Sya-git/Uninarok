@@ -147,6 +147,7 @@
 
 - [ ] **T9.1** [core] Depois da T21.1 da TASKS-0012: comparar os mapas antes e depois (mesma câmera); ajustar `RoRswLighting` só se o mapa se afastar do original, reconvertendo as cenas; uma escolha de gosto vai ao owner. (FR-8)
   *Done when:* as comparações existem e o resultado (sem ajuste, ou o ajuste e seus testes) está na nota da tarefa.
+  *Status (2026-12-10):* comparações feitas, sem ajuste commitado; a escolha fica com o owner. Mesma câmera em Linear e em Gamma (prontera, prt_fild08, iz_int; vista geral, de perto e de um modelo; luminância média). prt_fild08 (106 → 114) e iz_int (10 → 10) ficam próximos; as sombras do mapa clareiam um pouco, porque em Linear o ambiente 0,3 valia 0,07 e em Gamma vale 0,3, como no cliente. prontera clareia demais (185 → 214): o cliente limita a luz a 1 por canal, `min(1, ambiente + d·sol)` (a referência do rustnarok, `props.rs` `lit`, e o pipeline fixo do D3D), e o URP Lit não limita; no chão plano a soma dá 1,26 em prontera e 1,23 em izlude (int_land e prt_fild08 1,01; iz_int 0,39). Um experimento sem commit, o sol calibrado por mapa para que o chão plano receba exatamente 1 (prontera (0,64; 0,71; 0,71)), volta a 187; paredes viradas para o sol ainda passam de 1 e faces pouco iluminadas ficam mais escuras que no cliente. Opções para o owner: manter as cores do RSW (chão claro demais em prontera e izlude); calibrar o sol no `RoRswLighting` e reconverter as cenas; ou um Lit próprio que limite a soma (código de shader, a avaliar contra o ecossistema).
 
 ## Verificação de cobertura (FR → tarefas)
 
