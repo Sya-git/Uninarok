@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Uninarok.SkillData;
 using static Uninarok.World.Tests.EffectDbBuilder;
@@ -163,6 +164,71 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual(before, t.Fx.Started.Count, "nenhum efeito a mais");
             CollectionAssert.AreEqual(new[] { SkillEventKind.CastStart, SkillEventKind.CastCancel }, t.Kinds());
+        }
+    }
+
+    // SPEC-0015 FR-5 e FR-8 (PLAN-0015 4.4, D38, D39): o nome só no uso e a contagem de golpes negativa.
+    public class SkillTimelineNameOnUseAndCountTests : SkillTimelineCastBase
+    {
+        static SkillSpec BrandishSpear => new SkillSpec(57, "KN_BRANDISHSPEAR", 0x01, 10, flags: SkillFlags.NameOnUse);
+
+        [Test]
+        public void SkillTimeline_NameOnUse_NoNameOnTheCast_TheNameOnTheUse()
+        {
+            var t = Start(Builder().Extra(BrandishSpear), BrandishSpear);
+            t.Cast(BrandishSpear, Poring, 350);
+            Assert.AreEqual(0, t.Timeline.Labels.Length, "sem nome no começo do cast");
+            Assert.IsTrue(CastOf(t.Own).Active, "o cast segue (sem barra é a flag HideCastBar, não esta)");
+
+            t.Run(352);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(BrandishSpear, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(1, t.Timeline.Labels.Length, "o nome no uso");
+            Assert.AreEqual((t.Own, "KN_BRANDISHSPEAR !!"), (t.Timeline.Labels[0].UnitId, t.Timeline.Labels[0].Text));
+        }
+
+        [Test]
+        public void SkillTimeline_NameOnUse_ASkillWithoutTheFlag_StillShowsTheNameOnTheCastOnly()
+        {
+            var t = Start(Builder(), FireBolt);
+            t.Cast(FireBolt, Poring, 350);
+            Assert.AreEqual(1, t.Timeline.Labels.Length);
+            t.Run(352);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(FireBolt, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(1, t.Timeline.Labels.Length, "o uso não repete o nome do cast (D31)");
+        }
+
+        void Run(SkillTimelineRig t, int ms)
+        {
+            for (int i = 0; i < ms; i += FrameMs)
+            {
+                t.Run(FrameMs);
+                t.World.Session.Timeline.Advance(t.Now);
+            }
+        }
+
+        static List<int> Values(SkillTimelineRig t, uint target)
+        {
+            var values = new List<int>();
+            foreach (var n in t.World.Session.Timeline.Numbers) if (n.TargetId == target) values.Add(n.Value);
+            values.Sort();
+            return values;
+        }
+
+        [Test]
+        public void SkillTimeline_NegativeCount_GivesThatManyHits_WithTheSameNumbersAsThePositive()
+        {
+            var t = Start(Builder().Extra(BrandishSpear), BrandishSpear);
+            t.Monster(Poring + 1, 151, 201);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(BrandishSpear, t.Own, Poring, t.Now + 1, count: -3, damage: 4525, action: 8), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(BrandishSpear, t.Own, Poring + 1, t.Now + 1, count: 3, damage: 4525, action: 8), t.Now);
+            Run(t, 1200);
+
+            var hits = t.Events.FindAll(e => e.Kind == SkillEventKind.Hit);
+            Assert.AreEqual(3, hits.FindAll(e => e.TargetId == Poring).Count, "-3 são três golpes");
+            Assert.AreEqual(3, hits.FindAll(e => e.TargetId == Poring + 1).Count);
+            var negative = Values(t, Poring);
+            Assert.That(negative.Count, Is.GreaterThanOrEqualTo(3), "três números");
+            CollectionAssert.AreEqual(Values(t, Poring + 1), negative, "a mesma divisão do número que a contagem 3");
         }
     }
 }

@@ -194,7 +194,7 @@ Depende da T19.1 da SPEC-0014 (`FirstHit`, `Interrupted`, `NameOnUse`, `AutoCoun
 - [x] **T14.1** [core] Testes primeiro (plan §4.4 e §4.6, revisão 2026-12-10, Cavaleiro; D36, D37): papel `FirstHit` no acerto 0 de cada resultado, pelo caminho do `Hit` (alinhamento do §4.11 incluído); postura do Auto Counter armada por slot desde o `SKILL_CAST` até `AutoCounterMsPerLevel` × nível do `0x09CB` (antes dele, `AutoCounterStanceMs`); `OnCancel` com a postura armada e sem cast toca o `Interrupted` da skill da postura no lançador e desarma; com cast em curso, o `Interrupted` da skill do cast. (FR-10)
   *Done when:* os testes mostram um resultado de 3 golpes tocando `FirstHit` uma vez e `Hit` três vezes; um `0x01B9` 1,5 s depois de uma postura de nível 5 tocando o `Interrupted` uma vez, e nenhum depois de desarmada ou passado o tempo; um cast cancelado sem linha `Interrupted` sem efeito; o teste de alocação zero passa.
 
-- [ ] **T14.2** [quick] Testes primeiro (plan §4.4, D38, D39): skill com `NameOnUse` não mostra o nome no cast e mostra no uso; `SKILL_DAMAGE` com `Count` -3 dá três golpes, com a mesma divisão do número que o `Count` 3. (FR-5, FR-8)
+- [x] **T14.2** [quick] Testes primeiro (plan §4.4, D38, D39): skill com `NameOnUse` não mostra o nome no cast e mostra no uso; `SKILL_DAMAGE` com `Count` -3 dá três golpes, com a mesma divisão do número que o `Count` 3. (FR-5, FR-8)
   *Done when:* os testes de timeline passam; a Brandir Lança mostra o nome só no uso e três números por alvo.
 
 ---

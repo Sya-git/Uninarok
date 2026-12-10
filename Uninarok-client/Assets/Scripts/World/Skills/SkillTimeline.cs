@@ -274,7 +274,9 @@ namespace Uninarok.World
             _casts.Begin(slot, c);
             c.Generation = _casts.Of(slot).Generation;
             _cast[slot] = c;
-            _castNamed[slot] = new CastNamed { CasterId = p.SourceId, SkillId = skillId, Ends = c.Ends, Set = true };
+            // NameOnUse (D38): o nome sai no uso, não aqui; sem a marca, o uso o mostra.
+            bool nameOnUse = (flags & SkillFlags.NameOnUse) != 0;
+            _castNamed[slot] = nameOnUse ? default : new CastNamed { CasterId = p.SourceId, SkillId = skillId, Ends = c.Ends, Set = true };
             Track(slot, c.Generation, c.Ends, now);
 
             if (_db != null && _combat != null)
@@ -287,7 +289,7 @@ namespace Uninarok.World
             StartCastEffects(slot, in c, flags, now);
 
             bool isPlayer = _model[slot].Kind == EntityKind.Player;
-            if (isPlayer && (flags & SkillFlags.HideName) == 0) AddNameLabel(p.SourceId, skillId, now);
+            if (isPlayer && (flags & (SkillFlags.HideName | SkillFlags.NameOnUse)) == 0) AddNameLabel(p.SourceId, skillId, now);
         }
 
         void TurnToTarget(uint casterId, int slot, uint targetId, int x, int y)
@@ -580,7 +582,8 @@ namespace Uninarok.World
                 StartUseMotion(p.SourceId, m, now, p.AttackMt);
                 return;
             }
-            int hits = Mathf.Clamp(p.Count, 1, MaxHitsPerPacket);
+            // Contagem negativa (D39): o servidor só mostra os golpes, sem multiplicar o dano; vale o valor absoluto.
+            int hits = Mathf.Clamp(Math.Abs((int)p.Count), 1, MaxHitsPerPacket);
             BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, damage: true, (short)hits);
 
             // O golpe da skill é um golpe da SPEC-0011: número e dano no momento do acerto, multi-hit, miss e endure (D5).

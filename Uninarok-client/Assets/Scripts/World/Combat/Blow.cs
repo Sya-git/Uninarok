@@ -62,10 +62,11 @@ namespace Uninarok.World
         /// The blow of a skill packet (SPEC-0015 FR-8, S7): the same kinds as <see cref="From"/> by its action (Hercules sends the
         /// skill type 6 as 8), <c>Count</c> blows, no second hand. A negative damage is a heal (SPEC-0015 D16).
         /// </summary>
+        // Uma contagem negativa só mostra os golpes (SPEC-0015 FR-8, D39): vale o valor absoluto, com a mesma divisão do número.
         public static Blow FromSkill(in SKILL_DAMAGE p, uint now)
         {
             var kind = Classify(p.Action, out bool endured);
-            return new Blow(p.SourceId, p.TargetId, now, p.AttackMt, p.AttackedMt, p.Damage, 0, (short)Math.Max(1, (int)p.Count),
+            return new Blow(p.SourceId, p.TargetId, now, p.AttackMt, p.AttackedMt, p.Damage, 0, (short)Math.Max(1, Math.Abs((int)p.Count)),
                             kind, endured, p.Action);
         }
 
