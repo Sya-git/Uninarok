@@ -33,6 +33,8 @@ namespace Uninarok.World
         // Quantos usos recentes se lembram para anunciar um só Used por lançador e startTime; quantas esperas de pulo rápido.
         const int UsedMemory = 16, ArmedMax = 8, MaxHitsPerPacket = 64, FallbackBeforeHitMs = 200;
         const int MaxHeldResults = 256, FallbackHitAlignWaitMs = 1000, FallbackMultiHitGapMs = 200, FallbackUsedMergeMs = 200;
+        // O dano do pacote de abertura que o servidor manda antes de algumas skills de área (FR-8, D32).
+        const int OpeningDamage = -30000;
         // Um uso anunciado: a chave pelo tick vale entre pacotes do mesmo tipo; At (o momento de chegada) junta um SKILL_DAMAGE e um
         // SKILL_NO_DAMAGE do mesmo uso (FR-10, D30). Paired: já juntou com o outro tipo e não junta de novo.
         struct UsedKey
@@ -540,6 +542,13 @@ namespace Uninarok.World
             if (_model == null) return;
             var m = MotionOf(p.SourceId, p.SkillId);
             int level = p.Level;
+            if (p.Damage == OpeningDamage)
+            {
+                // A abertura (D32): anuncia o uso e faz o movimento; não é golpe, nem número, nem Hit, nem efeito de acerto.
+                BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, damage: true);
+                StartUseMotion(p.SourceId, m, now, p.AttackMt);
+                return;
+            }
             int hits = Mathf.Clamp(p.Count, 1, MaxHitsPerPacket);
             BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, damage: true, (short)hits);
 

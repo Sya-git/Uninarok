@@ -540,6 +540,77 @@ namespace Uninarok.World.Tests
         }
     }
 
+    // FR-8, D32: o pacote de abertura (dano -30000) que o servidor manda antes de algumas skills de área não é um golpe.
+    public class SkillTimelineOpeningTests : SkillTimelineCastBase
+    {
+        const int Opening = -30000;
+        static readonly SkillSpec CartRevolution = new SkillSpec(153, "MC_CARTREVOLUTION", 0x01, 1, range: 1);
+
+        SkillTimelineRig CartWithEffects()
+        {
+            var b = Builder().Extra(CartRevolution)
+                .Effect(1, Part("caster.str")).Effect(2, Part("travel.str")).Effect(3, Part("before.str"))
+                .Effect(4, Part("target.str")).Effect(5, Part("hit.str")).Effect(6, Part("blow.str"))
+                .Skill(CartRevolution.Id, R(SkillEffectRole.Caster, 1), R(SkillEffectRole.ToTarget, 2), R(SkillEffectRole.BeforeHit, 3),
+                       R(SkillEffectRole.Target, 4), R(SkillEffectRole.Hit, 5))
+                .PerBlow(6);
+            var t = Start(b, CartRevolution);
+            t.Monster(Poring + 1, 151, 201);
+            return t;
+        }
+
+        void Run(SkillTimelineRig t, int ms)
+        {
+            for (int i = 0; i < ms; i += FrameMs)
+            {
+                t.Run(FrameMs);
+                t.World.Session.Timeline.Advance(t.Now);
+            }
+        }
+
+        static int NumberCount(SkillTimelineRig t) => t.World.Session.Timeline.Numbers.Length;
+
+        static int HitEffects(SkillTimelineRig t) =>
+            t.Fx.Of("travel.str").Count + t.Fx.Of("before.str").Count + t.Fx.Of("target.str").Count + t.Fx.Of("hit.str").Count;
+
+        [Test]
+        public void SkillTimeline_Opening_AnnouncesTheUseAndTheMotion_WithoutABlow()
+        {
+            var t = CartWithEffects();
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(CartRevolution, t.Own, Poring, t.Now + 50000, damage: Opening), t.Now);
+            Assert.AreEqual(MotionKind.SkillUse, CombatMotion(t.Own).Kind, "o lançador faz o movimento de uso");
+            Run(t, 800);
+
+            CollectionAssert.AreEqual(new[] { SkillEventKind.Used }, t.Kinds(), "um Used e nenhum Hit");
+            Assert.AreEqual(1, t.Fx.Of("caster.str").Count);
+            Assert.AreEqual(0, HitEffects(t), "nenhum efeito de acerto");
+            Assert.AreEqual(0, t.Fx.Of("blow.str").Count, "nenhum efeito por golpe");
+            Assert.AreEqual(0, NumberCount(t), "nenhum número (nem 30000)");
+            Assert.AreNotEqual(MotionKind.Hurt, CombatMotion(Poring).Kind, "o alvo não se machuca");
+        }
+
+        [Test]
+        public void SkillTimeline_Opening_TheNextDamagePacketIsANormalBlow()
+        {
+            var t = CartWithEffects();
+            uint tick = t.Now + 50000;
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(CartRevolution, t.Own, Poring, tick, damage: Opening), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(CartRevolution, t.Own, Poring, tick, damage: 120), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(CartRevolution, t.Own, Poring + 1, tick, damage: 80), t.Now);
+            Run(t, 800);
+
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count, "a abertura e os golpes são um uso");
+            Assert.AreEqual(1, t.Fx.Of("caster.str").Count);
+            Assert.AreEqual(2, t.Events.FindAll(e => e.Kind == SkillEventKind.Hit).Count, "um Hit por golpe de verdade");
+            Assert.AreEqual(2, t.Fx.Of("target.str").Count, "o efeito de acerto uma vez em cada alvo, sem repetir no primeiro");
+            Assert.AreEqual(2, t.Fx.Of("hit.str").Count);
+            Assert.AreEqual(2, t.Fx.Of("blow.str").Count, "um efeito por golpe de verdade");
+            var values = new List<int>();
+            foreach (var n in t.World.Session.Timeline.Numbers) values.Add(n.Value);
+            CollectionAssert.AreEquivalent(new[] { 120, 80 }, values);
+        }
+    }
+
     // O fio da sessão (PLAN-0015 4.9): os pacotes chegam pelo cliente de rede falso e vão à linha do tempo da sessão.
     public class SkillTimelineSessionTests
     {
