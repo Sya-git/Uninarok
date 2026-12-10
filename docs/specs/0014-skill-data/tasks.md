@@ -344,7 +344,7 @@ Depende da Fase 11 da SPEC-0015.
 - [x] **T15.1** [core] Cavalo-de-Pau (plano §4.9): efeito 170 com o str mais a cúpula e o anel amarelo na família `layered_parts`, testes primeiro, na escala do GIF. (FR-10)
   *Done when:* os testes da família passam e o preview confere com o GIF.
 
-- [ ] **T15.2** [quick] Reconferir as 7 skills `MC_` contra os GIFs, depois da T15.1 e da Fase 11 da SPEC-0015, e regenerar a lista.
+- [x] **T15.2** [quick] Reconferir as 7 skills `MC_` contra os GIFs, depois da T15.1 e da Fase 11 da SPEC-0015, e regenerar a lista.
   *Done when:* as linhas `MC_` do `visual-check.md` estão atualizadas; a troca do desenho do carrinho fica anotada como fora do escopo.
 
 ---
