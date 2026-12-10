@@ -743,7 +743,8 @@ namespace Uninarok.World
         }
 
         /// <summary>
-        /// Uma unidade de chão chega, é atualizada ou sai (FR-11): visível com efeito do tipo toca o efeito em laço na célula; sem efeito
+        /// Uma unidade de chão chega, é atualizada ou sai (FR-11): visível com efeito do tipo toca o efeito no modo de unidade na célula
+        /// (D34: a parte com duração recomeça, a `Once` toca uma vez, as outras em laço); sem efeito
         /// fica o marcador da vista; escondida ou removida termina o efeito. Anuncia <c>UnitAppeared</c> uma vez e <c>UnitRemoved</c>.
         /// </summary>
         internal void OnUnit(int index, bool appeared, in SkillUnit u, uint now)
@@ -757,7 +758,7 @@ namespace Uninarok.World
                 if (effect >= 0)
                 {
                     group = _moments.BeginGroup();
-                    if (group >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Cell, fromId: u.CreatorId, x: u.X, y: u.Y), now, group, true);
+                    if (group >= 0) _moments.StartEffect(effect, new SkillPlace(SkillPlaceKind.Cell, fromId: u.CreatorId, x: u.X, y: u.Y), now, group, unit: true);
                 }
                 _unitGroup[u.Id] = group;
                 if (!known)
