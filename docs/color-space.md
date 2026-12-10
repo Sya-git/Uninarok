@@ -33,4 +33,12 @@ Mudar `Project Settings > Player > Color Space` para `Linear` e desfazer o commi
 
 ## O que foi feito
 
-Preenchido ao fim da troca.
+2026-12-10, na branch `fix/0014-visual-check`:
+
+- **Troca** (TASKS-0012 T21.1, PLAN-0012 D68): `m_ActiveColorSpace` 0; o Unity desliga junto `m_LightsUseLinearIntensity`. Nenhuma textura reimportou e nenhum shader ou código convertia cor; as texturas mantêm a flag sRGB (sem efeito em Gamma, certa se voltar a Linear). Os testes de render dão o mesmo que em Linear.
+- **Sombra das unidades** (TASKS-0009 T12.1, PLAN-0009 D41): alfa 0x80, o valor do ACT; o 0,69 era a compensação de Linear.
+- **Borda quadrada dos brilhos** (TASKS-0012 T21.2, PLAN-0012 D69): só apareceu na Brandir Lança; cinco texturas BMP com o gradiente aceso na borda ganham borda esmaecida pelo importador (lista `EdgeFade` em `effect-textures.json`).
+- **Reconferência** (TASKS-0014 T22.1): nove skills do Cavaleiro e seis das primeiras classes; brilho e alfa dos efeitos agora como nos GIFs. As diferenças que sobraram não são do espaço de cor e estão no BACKLOG.
+- **Iluminação dos mapas** (TASKS-0006 T9.1, PLAN-0006 D20): sem ajuste. prt_fild08 e iz_int ficam próximos e as sombras do mapa clareiam, como no cliente. prontera e izlude clareiam demais: o cliente limita a luz a 1 por canal e o URP Lit não limita (no chão plano a soma é 1,26 e 1,23). A escolha (manter, calibrar o sol por mapa ou um Lit que limite a soma) está com o owner.
+
+Ficou pior com Gamma: o chão de prontera e izlude (acima); HDR e pós-processo, se usados um dia, ficam menos corretos.
