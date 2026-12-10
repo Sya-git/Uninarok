@@ -272,10 +272,11 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        public void Fr5_MagnumBreak_HitIs49()
+        public void Fr5_MagnumBreak_HasNoHitEffect()
         {
+            // PLAN-0014 D35: o GIF mostra o alvo limpo; o Hit autorado none tira o 49 (que o effects.txt traria de volta).
             var refs = EffectRefs("SM_MAGNUM");
-            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EqualTo(new[] { 49 }), Describe(refs));
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit), Is.Empty, Describe(refs));
         }
 
         [Test]

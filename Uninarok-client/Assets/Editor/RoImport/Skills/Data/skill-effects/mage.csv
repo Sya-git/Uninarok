@@ -20,7 +20,6 @@ MG_COLDBOLT,Target,,26,Lead,1,played as each damage packet arrives: one ice bolt
 MG_COLDBOLT,Hit,,51,Lead,1,cold hit on each hit
 MG_FROSTDIVER,ToTarget,,27,Lead,1,the ice spikes along the line to the target; played as the damage packet arrives
 MG_FROSTDIVER,Caster,,none,Lead,1,no effect on the caster; the travel is the ToTarget row
-MG_FROSTDIVER,Hit,,51,Lead,1,cold hit
 MG_FROSTDIVER,Hit,,28,Lead,1,ice spikes bursting from the target
 MG_STONECURSE,Success,,23,Lead,1,on the target; the table also plays the string-keyed sound stonecurse_sound (no id)
 MG_FIREBALL,ToTarget,,24,Lead,1,the four fireballs thrown at the target; played as each damage packet arrives
@@ -35,6 +34,7 @@ MG_LIGHTNINGBOLT,Target,,29,Lead,1,played as each damage packet arrives
 MG_LIGHTNINGBOLT,Hit,,52,Lead,1,wind hit on each hit
 MG_THUNDERSTORM,Ground,,30,Lead,1,one entry for every skill level (the table's by-level list has one file)
 MG_THUNDERSTORM,Hit,,0,Lead,1,standard hit flash per hit
+MG_THUNDERSTORM,Target,,none,Lead,1,no bolt per hit: the storm of the Ground row is one as in the GIF (PLAN-0014 D36); without this row struck 21 target 30 plays on each hit
 MG_ENERGYCOAT,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 169 on the caster
 WZ_FIREPILLAR,Target,,96,Lead,1,
 WZ_FIREPILLAR,Ground,,138,Lead,1,
