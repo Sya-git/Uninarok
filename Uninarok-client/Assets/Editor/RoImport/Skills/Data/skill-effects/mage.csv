@@ -27,7 +27,7 @@ MG_FIREBALL,ToTarget,,24,Lead,1,the four fireballs thrown at the target; played 
 MG_FIREBALL,Caster,,none,Lead,1,no effect on the caster; the throw is the ToTarget row
 MG_FIREBALL,Hit,,49,Lead,1,fire hit; once when the damage lands
 MG_FIREBALL,Hit,,1,Lead,1,EF_HIT2; once when the damage lands
-MG_FIREWALL,Ground,,25,Lead,1,
+MG_FIREWALL,Ground,,none,Lead,1,none because the fire wall ground unit (unit 127) already plays 25 on the same cell
 MG_FIREWALL,Hit,,49,Lead,1,fire hit
 MG_FIREBOLT,Target,,31,Lead,1,played as each damage packet arrives: one fire bolt per hit
 MG_FIREBOLT,Hit,,49,Lead,1,fire hit on each hit

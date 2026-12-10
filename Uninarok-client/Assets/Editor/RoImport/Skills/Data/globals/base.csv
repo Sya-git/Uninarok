@@ -20,6 +20,7 @@ perblow-damagetype,14,,Lead,1,
 perblow-except,MG_COLDBOLT,none,Lead,1,bolts have no by-blow effect
 perblow-except,MG_FIREBOLT,none,Lead,1,bolts have no by-blow effect
 perblow-except,MG_LIGHTNINGBOLT,none,Lead,1,bolts have no by-blow effect
+perblow-except,SM_MAGNUM,none,Lead,1,the reference shows no by-blow flash; 17 already plays on the caster
 perblow-except,11-21,none,Lead,1,no by-blow effect
 perblow-except,27,none,Lead,1,no by-blow effect
 perblow-except,29-30,none,Lead,1,no by-blow effect

@@ -311,7 +311,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.4** [quick] Tirar os efeitos em dobro achados na segunda conferência (plano §4.9, "Efeito repetido"): `none` autorado no papel que repete o importado em `SM_ENDURE`, `AC_CONCENTRATION`, `MG_ENERGYCOAT` e `SA_MAGICROD` (`Success`) e em `AC_DOUBLE` e `AC_CHARGEARROW` (`Caster`); `AC_CHARGEARROW` ganha `Casting` 16. Reimportar e regenerar a lista. `NV_FIRSTAID` fica de fora (o owner confere). (FR-5)
   *Done when:* na lista, nenhuma das seis skills tem o mesmo id duas vezes no mesmo momento, `AC_CHARGEARROW` mostra `Casting 16`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
 
-- [ ] **T13.5** [quick] Dados reprovados na conferência com o mago (plano §4.9, "Efeito repetido"): `MG_FIREWALL` `Ground` = `none`; apagar a linha `SM_MAGNUM,Hit,,17`; `perblow-except` `SM_MAGNUM` = `none` em `globals/`. Reimportar e regenerar a lista. (FR-5)
+- [x] **T13.5** [quick] Dados reprovados na conferência com o mago (plano §4.9, "Efeito repetido"): `MG_FIREWALL` `Ground` = `none`; apagar a linha `SM_MAGNUM,Hit,,17`; `perblow-except` `SM_MAGNUM` = `none` em `globals/`. Reimportar e regenerar a lista. (FR-5)
   *Done when:* na lista, Fire Wall não tem `Ground 25`, Impacto Explosivo mostra `Hit 49` sem 17 e sem `PorGolpe`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
 
 - [ ] **T13.6** [core] Efeitos 60 e 513 (plano §4.9, "Lock-on e marcador de célula"; PLAN-0012 §4.14), testes primeiro: parte `GroundDecal`, entradas `.proc`, linhas em `families/` e `effects/`, textura `magic_target.tga` importada. (FR-10)

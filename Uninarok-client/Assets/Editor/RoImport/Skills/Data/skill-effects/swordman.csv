@@ -12,7 +12,6 @@ SM_BASH,Hit,,1,Lead,1,EF_HIT2 on each hit
 SM_PROVOKE,Success,,67,Lead,1,on the target
 SM_MAGNUM,Caster,,17,Lead,1,on the caster
 SM_MAGNUM,Hit,,49,Lead,1,fire hit on each target
-SM_MAGNUM,Hit,,17,Lead,1,on each target
 SM_ENDURE,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 11 on the caster
 SM_MOVINGRECOVERY,none,,,Lead,1,passive
 SM_FATALBLOW,none,,,Lead,1,passive
