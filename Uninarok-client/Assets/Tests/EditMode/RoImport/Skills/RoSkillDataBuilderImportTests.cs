@@ -468,8 +468,9 @@ namespace Uninarok.RoImport.Tests
             var r = Relations(Source("unit\t126\t25", "unit\t127\t26\tonce", "unit\t128\t27", "unit\t129\t-1"),
                 Global("unit,126,500,Lead,1,"), Global("unit,128,none,Lead,1,"));
 
-            CollectionAssert.AreEqual(new[] { 126, 127 }, r.GroundUnits.Select(u => u.UnitType).ToArray());
-            CollectionAssert.AreEqual(new[] { 500, 26 }, r.GroundUnits.Select(u => u.EffectId).ToArray());
+            // PLAN-0014 D38: o `none` autorado fica guardado com o efeito -1 (tipo sem desenho).
+            CollectionAssert.AreEqual(new[] { 126, 127, 128 }, r.GroundUnits.Select(u => u.UnitType).ToArray());
+            CollectionAssert.AreEqual(new[] { 500, 26, -1 }, r.GroundUnits.Select(u => u.EffectId).ToArray());
             CollectionAssert.AreEqual(new[]
             {
                 "ground unit 126: authored 500 (globals/t0.csv:2), imported 25 (effects.txt line 1)",
