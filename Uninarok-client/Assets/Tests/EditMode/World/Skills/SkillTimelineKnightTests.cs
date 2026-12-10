@@ -68,6 +68,67 @@ namespace Uninarok.World.Tests
         }
     }
 
+    // SPEC-0015 FR-10 (PLAN-0015 D40, SPEC-0014 D50): o Struck toca no alvo quando o pacote de dano chega, uma vez por resultado.
+    public class SkillTimelineStruckTests : SkillTimelineCastBase
+    {
+        SkillTimelineRig BashWithStruck(bool firstUsesHits = false)
+        {
+            var t = Start(Builder()
+                .Effect(1, Part("hit.str")).Effect(2, Part("first.str", kind: firstUsesHits ? EffectPartKind.Procedural : EffectPartKind.Str))
+                .Effect(3, Part("struck.str"))
+                .Skill(Bash.Id, R(SkillEffectRole.Hit, 1), R(SkillEffectRole.FirstHit, 2), R(SkillEffectRole.Struck, 3)), Bash);
+            if (firstUsesHits)
+            {
+                t.Fx.HitAssets.Add("first.str");
+                t.Fx.Arrivals["first.str"] = new[] { 0.1f, 0.3f, 0.5f };
+            }
+            return t;
+        }
+
+        [Test]
+        public void SkillTimeline_Struck_AThreeHitResult_PlaysOnceAtThePacket_FirstHitAtHit0()
+        {
+            var t = BashWithStruck();
+            uint packet = t.Now;
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, count: 3, attackMt: 400), t.Now);
+            t.Run(1500);
+
+            var struck = t.Fx.Of("struck.str");
+            var first = t.Fx.Of("first.str");
+            Assert.AreEqual(1, struck.Count, "uma vez por resultado");
+            Assert.LessOrEqual(struck[0].At - packet, 16u, "no pacote (até um frame do rig), sem esperar o acerto");
+            Assert.AreEqual(Poring, struck[0].Place.UnitId, "no alvo");
+            Assert.AreEqual(t.Own, struck[0].Place.FromId);
+            Assert.AreEqual(1, first.Count);
+            Assert.GreaterOrEqual(first[0].At - struck[0].At, 400u - 16u, "o FirstHit continua no acerto 0, attackMt depois");
+        }
+
+        [Test]
+        public void SkillTimeline_Struck_AHeldResult_StillPlaysOnceAtThePacket()
+        {
+            var t = BashWithStruck(firstUsesHits: true);
+            uint packet = t.Now;
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, count: 3), t.Now);
+            t.Run(1500);
+
+            var struck = t.Fx.Of("struck.str");
+            Assert.AreEqual(1, struck.Count, "retido: uma vez, no pacote");
+            Assert.LessOrEqual(struck[0].At - packet, 16u);
+        }
+
+        [Test]
+        public void SkillTimeline_Struck_TwoResults_OneEach()
+        {
+            var t = BashWithStruck();
+            t.Monster(Poring + 1, 151, 201);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now, count: 2), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring + 1, t.Now, count: 2), t.Now);
+            t.Run(1500);
+
+            Assert.AreEqual(2, t.Fx.Of("struck.str").Count);
+        }
+    }
+
     public class SkillTimelineInterruptedTests : SkillTimelineCastBase
     {
         SkillTimelineRig Knight(EffectDbBuilder extra = null)

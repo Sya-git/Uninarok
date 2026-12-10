@@ -612,6 +612,10 @@ namespace Uninarok.World
                 };
             }
 
+            // Golpe recebido (PLAN-0015 D40): no alvo, no pacote, uma vez por resultado, sem esperar o acerto nem o alinhamento.
+            StartRoles(p.SkillId, level, SkillEffectRole.Struck,
+                       new SkillPlace(SkillPlaceKind.Unit, unitId: p.TargetId, fromId: p.SourceId, hits: (short)hits), now);
+
             var target = new SkillPlace(SkillPlaceKind.Unit, unitId: p.TargetId, fromId: p.SourceId, hits: (short)hits, align: align);
             StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
                        new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,

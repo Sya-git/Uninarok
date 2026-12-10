@@ -201,7 +201,7 @@ Depende da T19.1 da SPEC-0014 (`FirstHit`, `Interrupted`, `NameOnUse`, `AutoCoun
 
 Depende da T20.1 da SPEC-0014 (`Struck`).
 
-- [ ] **T15.1** [core] Testes primeiro (D40): `OnDamage` toca o `Struck` da skill no alvo no momento do pacote, uma vez por resultado, com ou sem resultado retido; nada no acerto. (FR-10)
+- [x] **T15.1** [core] Testes primeiro (D40): `OnDamage` toca o `Struck` da skill no alvo no momento do pacote, uma vez por resultado, com ou sem resultado retido; nada no acerto. (FR-10)
   *Done when:* os testes de timeline mostram um resultado de 3 golpes tocando `Struck` uma vez no pacote e `FirstHit` uma vez no acerto 0; o teste de alocação zero passa.
 
 ---
