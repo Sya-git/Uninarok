@@ -176,6 +176,17 @@ skill_db: (
         }
 
         [Test]
+        public void Rows_WriteStruckInPortuguese() // SPEC-0014 FR-5 (D50)
+        {
+            RoSkillDataResult data = Data();
+            data.SkillEffectRefs[0].Role = SkillEffectRole.Struck;
+
+            var rows = RoSkillVisualCheck.Rows(data, Server()).ToDictionary(r => r.Id);
+
+            StringAssert.Contains("GolpeRecebido 0", rows[Bash].Effects);
+        }
+
+        [Test]
         public void Rows_ShowThePerBlowEffect_UnlessTheRuleCancelsIt() // spec §5 (PLAN-0014 4.11)
         {
             RoSkillDataResult data = Data();

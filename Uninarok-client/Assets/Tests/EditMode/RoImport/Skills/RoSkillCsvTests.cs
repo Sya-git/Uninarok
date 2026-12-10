@@ -264,6 +264,21 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void SkillEffects_Struck_IsARole_AndTakesNone() // FR-5, D50
+        {
+            var src = new MemSource().Add("skill-effects", "a.csv", H(RoSkillCsv.SkillEffectsHeader),
+                "KN_BRANDISHSPEAR,Struck,,70,Lead,1",
+                "KN_BRANDISHSPEAR,struck,,none,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadSkillEffects(src, issues);
+
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            CollectionAssert.AreEqual(new[] { SkillEffectRole.Struck, SkillEffectRole.Struck }, rows.Select(r => r.Role).ToArray());
+            Assert.AreEqual(70, rows[0].Effect.Number);
+            Assert.IsTrue(rows[1].Effect.IsNone);
+        }
+
+        [Test]
         public void Flags_NameOnUse_IsItsOwnColumn() // FR-2, D47
         {
             var src = new MemSource().Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader),

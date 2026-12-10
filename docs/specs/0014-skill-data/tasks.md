@@ -418,7 +418,7 @@ As sete reprovadas do commit `53145bff8` (plano §4.9, "Cavaleiro"; D44 a D49). 
 
 Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D65; PLAN-0015 D40). Ordem: T20.1, T20.2, depois a T15.1 da SPEC-0015 e a Fase 19 da SPEC-0012, e a T20.3 por último.
 
-- [ ] **T20.1** [core] Testes primeiro (D50): `SkillEffectRole.Struck` no fim do enum, aceito no `Role` de `skill-effects/` e nunca gerado pela importação; a lista do visual-check o escreve `GolpeRecebido`. (FR-5)
+- [x] **T20.1** [core] Testes primeiro (D50): `SkillEffectRole.Struck` no fim do enum, aceito no `Role` de `skill-effects/` e nunca gerado pela importação; a lista do visual-check o escreve `GolpeRecebido`. (FR-5)
   *Done when:* os testes `RoSkill*` cobrem a leitura do papel e que a importação não o produz; os assets não mudam de valor ao reimportar.
 
 - [ ] **T20.2** [core] Dados (D50 a D53), depois da T20.1: `_authored/hit_spark/100003.proc` (o 0 com `ring_yellow.tga`), linhas em `effects/procedural-hit_spark.csv` e `families/hit_spark.csv`; em `skill-effects/swordman.csv`, `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`, `KN_BRANDISHSPEAR` `Struck 70` no lugar do `FirstHit 70`, `KN_CHARGEATK` só `Hit 1`; no `80.proc`, sem `HitOnArrival` e `RiseCells` 1,4. Reimportar e commitar o gerado. (FR-4, FR-5)

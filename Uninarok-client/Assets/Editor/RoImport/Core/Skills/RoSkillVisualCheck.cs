@@ -113,13 +113,14 @@ namespace Uninarok.RoImport.Core.Skills
             return perBlow >= 0 ? effects + "; " + PerBlow + " " + Num(perBlow) : effects;
         }
 
-        // Os papéis novos (SPEC-0014 D44, D45) saem em português na lista; os outros, pelo nome do enum, como sempre.
+        // Os papéis novos (SPEC-0014 D44, D45, D50) saem em português na lista; os outros, pelo nome do enum, como sempre.
         static string RoleName(SkillEffectRole role)
         {
             switch (role)
             {
                 case SkillEffectRole.FirstHit: return "PrimeiroGolpe";
                 case SkillEffectRole.Interrupted: return "Interrompido";
+                case SkillEffectRole.Struck: return "GolpeRecebido";
                 default: return role.ToString();
             }
         }

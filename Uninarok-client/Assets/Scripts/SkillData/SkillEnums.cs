@@ -14,8 +14,9 @@ namespace Uninarok.SkillData
     public enum EffectPartKind : byte { Str, Sprite, Quad, Cylinder, Model, Procedural, Part, Ring, Spr, Shake, Sound }
     public enum EffectDirection : byte { None, CasterFacing, TowardTarget }
 
-    // FirstHit e Interrupted (SPEC-0014 D44, D45) ficam no fim: os assets guardam o valor numérico.
-    public enum SkillEffectRole : byte { Caster, Target, ToTarget, Ground, Casting, Hit, BeforeHit, Release, Success, FirstHit, Interrupted }
+    // FirstHit e Interrupted (SPEC-0014 D44, D45) e Struck (D50: no alvo, quando o pacote de dano chega) ficam no fim: os
+    // assets guardam o valor numérico.
+    public enum SkillEffectRole : byte { Caster, Target, ToTarget, Ground, Casting, Hit, BeforeHit, Release, Success, FirstHit, Interrupted, Struck }
 
     public enum SkillConstantKey : byte { CastBarWidth, CastBarHeight, CastBarBorder, CastBarFill, CastBarBack, CastBarBorderColour, CastBarOverHead, SkillNameSeconds, BeforeHitLeadMs, UseHoldMinMs, AutoCounterStanceMs, TargetCursorAction, AutoCounterMsPerLevel }
 

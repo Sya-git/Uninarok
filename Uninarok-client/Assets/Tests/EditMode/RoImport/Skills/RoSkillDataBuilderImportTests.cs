@@ -515,7 +515,8 @@ namespace Uninarok.RoImport.Tests
         {
             // A importação mapeia as duas colunas do hit para Hit; os papéis novos só vêm de linhas autoradas.
             var imported = Relations(Source("hit\t5\t0\t147", "struck\t6\tcaster\t131", "skill\t6\teffectId\t131"));
-            Assert.IsFalse(imported.SkillEffectRefs.Any(x => x.Role == SkillEffectRole.FirstHit || x.Role == SkillEffectRole.Interrupted));
+            Assert.IsFalse(imported.SkillEffectRefs.Any(x => x.Role == SkillEffectRole.FirstHit || x.Role == SkillEffectRole.Interrupted
+                                                             || x.Role == SkillEffectRole.Struck), "D50: Struck só de linha autorada");
             CollectionAssert.AreEqual(new[] { "Hit:0", "Hit:147" }, Refs(imported));
 
             var r = Relations(Source("hit\t5\t0\t147"),
