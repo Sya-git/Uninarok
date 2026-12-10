@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 333
-- aprovada: 30
-- reprovada: 1
+- não conferida: 325
+- aprovada: 32
+- reprovada: 7
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -58,10 +58,10 @@ Contagens (skills na lista: 366):
 | 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | aprovada | O GIF só mostra a janela de montar a loja (interface), sem efeito e sem nome sobre o personagem. O servidor não manda pacote de uso (só abre a janela), então nada toca e o nome do uso sem cast (0015 T11.1) também não sai. Conferido no código, não em jogo. |
 | 42 | MC_MAMMONITE | Mammonite | Mammonita | JT_SUPERNOVICE | Target 10; Casting 16; Hit 0; Success 10; PorGolpe 16 | aprovada | Sem cast; no pacote de dano o clarão 16 (PorGolpe) toca uma vez no mercador e, no acerto, o 10 (anão com o saco, anel e moedas) no alvo, com o Hit 0 e o número, como no GIF. Depois da 0015 T11.1 o "Mammonita !!" sai sobre o mercador no uso, uma vez, como no GIF. Conferido no preview e no código, não em jogo. |
 | 45 | AC_CONCENTRATION | Improve Concentration | Concentrar | JT_SUPERNOVICE | Caster 153; Casting 43; Hit 0; PorGolpe 43 | aprovada | Depois da T13.4 o 153 toca uma vez (Caster, no 0x09CB); confere com o GIF. Conferido no preview e no código, não em jogo. |
-| 50 | TF_STEAL | Steal | Furto | JT_SUPERNOVICE | Casting 16; Hit 0; Success 18; PorGolpe 16 | não conferida |  |
-| 51 | TF_HIDING | Hiding | Esconderijo | JT_SUPERNOVICE | sem efeito | não conferida |  |
-| 52 | TF_POISON | Envenom | Envenenar | JT_SUPERNOVICE | Casting 16; Hit 20; PorGolpe 16 | não conferida |  |
-| 53 | TF_DETOXIFY | Detoxify | Desintoxicar | JT_SUPERNOVICE | Target 21; Casting 16; Hit 0; Success 21; PorGolpe 16 | não conferida |  |
+| 50 | TF_STEAL | Steal | Furto | JT_SUPERNOVICE | Casting 16; Hit 0; Success 18; PorGolpe 16 | aprovada | Sem cast; o sucesso chega sem dano (0x09CB): o Success 18 (estrelas douradas que se espalham e somem) toca uma vez no alvo e o "Furto !!" sai no uso, como no GIF. Casting, Hit e PorGolpe não tocam. Conferido no preview e no código, não em jogo. |
+| 51 | TF_HIDING | Hiding | Esconderijo | JT_SUPERNOVICE | sem efeito | reprovada | No GIF, ao se esconder, um clarão de raios brancos (como o 16) toca onde o gatuno estava, sem nome; no cliente a skill não tem efeito e o uso sem dano (0x09CB) não toca nada. O personagem sumir (só a sombra) é estado (efeitos por status, BACKLOG), fora do escopo; o cliente ainda não o mostra. Conferido no código, não em jogo. |
+| 52 | TF_POISON | Envenom | Envenenar | JT_SUPERNOVICE | Casting 16; Hit 20; PorGolpe 16 | reprovada | Sem cast; no pacote de dano o clarão 16 (PorGolpe) toca no gatuno, como no GIF. No acerto o GIF mostra raios coloridos (amarelo e lilás, como o 1) no alvo, com o número; o cliente toca só o Hit 20 (brilhos rosados que sobem), que o GIF não mostra. O tom roxo do envenenado é estado (BACKLOG), fora do escopo. Conferido no preview e no código, não em jogo. |
+| 53 | TF_DETOXIFY | Detoxify | Desintoxicar | JT_SUPERNOVICE | Target 21; Casting 16; Hit 0; Success 21; PorGolpe 16 | aprovada | Sem cast; sem dano (0x09CB): o Success 21 (brilhos ciano que sobem) toca uma vez no alvo e o "Desintoxicar !!" sai no uso, como no GIF. O fim do tom do veneno no alvo é estado (BACKLOG), fora do escopo. Conferido no preview e no código, não em jogo. |
 | 146 | SM_AUTOBERSERK | Berserk | Instinto de Sobrevivência | JT_SWORDMAN | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente. |
 | 157 | MG_ENERGYCOAT | Energy Coat | Proteção Arcana | JT_MAGICIAN | Caster 169; Hit 0 | aprovada | A aura de cast (12) e o 169 tocam uma vez cada (T13.4); conferem com o GIF. Fica fora o tom roxo do personagem, visual de status. |
 | 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Casting 16; Hit 0, 1; PorGolpe 16 | não conferida | Depois da T13.4 o clarão 16 toca uma vez (por golpe) e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
@@ -73,10 +73,10 @@ Contagens (skills na lista: 366):
 | 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | aprovada | Sem efeito, como no GIF (0x09CB sem Success), e a janela de carrinhos é interface. Depois da 0015 T11.1 o "Personalizar Carrinho !!" sai no uso, como no GIF. Fora do escopo: a troca do desenho do carrinho, que o cliente ainda não desenha (BACKLOG). Conferido no código, não em jogo. |
 | 155 | MC_LOUD | Crazy Uproar | Grito de Guerra | JT_MERCHANT | Caster 311; Target 311; Hit 0; PorGolpe 16 | aprovada | No cast tocam a aura e o "Grito de Guerra !!", que não se repete no uso (0015 T11.1); o servidor manda um 0x09CB por membro do grupo, com ele mesmo de lançador, e o 311 (dois bonecos com megafone e anel branco) toca uma vez em cada um, pelo Caster, como no GIF. Conferido no preview e no código, não em jogo. |
 | 2544 | MC_CARTDECORATE | Cart Decoration | Decorar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | aprovada | Sem efeito, como no GIF (0x09CB sem Success), e a janela de carrinhos é interface. Depois da 0015 T11.1 o "Decorar Carrinho !!" sai no uso, como no GIF. Fora do escopo: a troca do desenho do carrinho, que o cliente ainda não desenha (BACKLOG). Conferido no código, não em jogo. |
-| 149 | TF_SPRINKLESAND | Sand Attack | Chutar Areia | JT_THIEF | Target 310; Casting 16; Hit 0 | não conferida |  |
-| 150 | TF_BACKSLIDING | Back Slide | Recuar | JT_THIEF | sem efeito; PorGolpe 16 | não conferida |  |
-| 151 | TF_PICKSTONE | Find Stone | Procurar Pedras | JT_THIEF | sem efeito | não conferida |  |
-| 152 | TF_THROWSTONE | Stone Fling | Arremessar Pedra | JT_THIEF | Caster 308; Hit 0; BeforeHit 308 | não conferida |  |
+| 149 | TF_SPRINKLESAND | Sand Attack | Chutar Areia | JT_THIEF | Target 310; Casting 16; Hit 0 | reprovada | No GIF a areia dourada se espalha e sobe no alvo depois do golpe; o 310 (Target) não está na tabela de efeitos, então só tocam o Hit 0, o número e o "Chutar Areia !!". Sem cast e sem PorGolpe, como no GIF. Conferido no código, não em jogo. |
+| 150 | TF_BACKSLIDING | Back Slide | Recuar | JT_THIEF | sem efeito; PorGolpe 16 | reprovada | Sem efeito e com o "Recuar !!" no uso, como no GIF. Mas o recuo chega como ZC_HIGHJUMP depois do 0x09CB e, sem FastMove na linha de movimento, vira pulo imediato; no GIF o gatuno desliza para trás em cerca de 0,4 s. Conferido no código, não em jogo. |
+| 151 | TF_PICKSTONE | Find Stone | Procurar Pedras | JT_THIEF | sem efeito | reprovada | O nome no cast e a barra (0,5 s fixo), sem aura e sem efeito, conferem com o GIF. Difere a pose: no GIF o gatuno se abaixa no começo do cast e fica de pé durante a barra; no cliente o cast usa a pose de cast e o PickUp só vem no uso. Conferido no código, não em jogo. |
+| 152 | TF_THROWSTONE | Stone Fling | Arremessar Pedra | JT_THIEF | Caster 308; Hit 0; BeforeHit 308 | reprovada | No GIF a pedra voa do gatuno ao alvo antes do golpe; o 308 (Caster e BeforeHit) não está na tabela de efeitos, então só tocam o Hit 0, o número e o "Arremessar Pedra !!". Sem cast e sem PorGolpe, como no GIF. Conferido no código, não em jogo. |
 | 56 | KN_PIERCE | Pierce | Perfurar | JT_KNIGHT | Caster 148; Hit 147 | não conferida |  |
 | 57 | KN_BRANDISHSPEAR | Brandish Spear | Brandir Lança | JT_KNIGHT | Caster 144; Target 70; Casting 144; PorGolpe 144 | não conferida |  |
 | 58 | KN_SPEARSTAB | Spear Stab | Estocada | JT_KNIGHT | Caster 150 | não conferida |  |
