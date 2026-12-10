@@ -222,6 +222,7 @@ namespace Uninarok.Effects.Editor
         {
             preview.BeginPreview(rect, GUIStyle.none);
             PlaceCamera();
+            UpdateSortingGroups();
             preview.camera.Render();
             return preview.EndPreview();
         }
@@ -234,10 +235,15 @@ namespace Uninarok.Effects.Editor
             cam.targetTexture = target;
             cam.aspect = (float)target.width / target.height;
             PlaceCamera();
+            UpdateSortingGroups();
             cam.Render();
             cam.ResetAspect();
             cam.targetTexture = previous;
         }
+
+        // O palco não roda o laço do jogo, que recalcula os SortingGroup das unidades; sem isso cada camada ordena pela própria
+        // ordem (a cabeça, 64 e 65) antes da fila e passa na frente dos efeitos (PLAN-0012 D67).
+        static void UpdateSortingGroups() => UnityEngine.Rendering.SortingGroup.UpdateAllSortingGroups();
 
         public void Dispose()
         {
