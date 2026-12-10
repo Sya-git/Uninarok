@@ -5,7 +5,7 @@
 # The six passives with no table entry (PR_MACEMASTERY MO_IRONHAND MO_SPIRITSRECOVERY MO_DODGE HP_MEDITATIO HP_MANARECHARGE) have no SkillType in the Hercules db. Sounds and assets live in effects/acolyte.csv.
 Skill,Role,Level,Effect,Source,ToCheck,Note
 AL_RUWACH,Hit,,1,Lead,1,EF_HIT2 on each hit; the table comment says the state effect is not in this table
-AL_PNEUMA,Ground,,141,Lead,1,
+AL_PNEUMA,Ground,,none,Lead,1,the ground unit 133 already plays 141 on the same cell (PLAN-0014 4.9)
 AL_TELEPORT,none,,,Lead,1,the table lists it with an empty entry (comment: not here)
 AL_WARP,none,,,Lead,1,the table lists it with an empty entry (comment: not here); the warp portal ground unit lives in globals
 AL_INCAGI,Target,,37,Lead,1,
@@ -14,7 +14,7 @@ AL_HOLYWATER,Target,,39,Lead,1,
 AL_CRUCIS,Target,,40,Lead,1,
 AL_ANGELUS,Target,,41,Lead,1,
 AL_BLESSING,Target,,42,Lead,1,
-AL_HOLYLIGHT,Target,,152,Lead,1,
+AL_HOLYLIGHT,Target,,none,Lead,1,the imported Hit already plays 152 on the target (PLAN-0014 4.9)
 ALL_RESURRECTION,Target,,77,Lead,1,
 ALL_RESURRECTION,Target,,140,Lead,1,the table plays both ids; 140 is a sound only part
 PR_MACEMASTERY,none,,,Lead,1,passive; the table has no entry

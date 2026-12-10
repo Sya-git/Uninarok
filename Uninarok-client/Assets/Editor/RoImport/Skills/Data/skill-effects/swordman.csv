@@ -37,6 +37,7 @@ AL_DP,none,,,Lead,1,passive
 AL_DEMONBANE,none,,,Lead,1,passive
 AL_HEAL,Target,,312,Lead,1,
 AL_HEAL,Hit,,320,Lead,1,offensive heal on an undead target
+AL_HEAL,Success,,312,Lead,1,use without damage; always the green 312 whatever the amount (owner 2026-12-09)
 CR_TRUST,none,,,Lead,1,passive
 CR_AUTOGUARD,Target,,336,Lead,1,
 CR_SHIELDCHARGE,Target,,246,Lead,1,
