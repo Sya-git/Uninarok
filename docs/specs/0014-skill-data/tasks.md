@@ -360,6 +360,31 @@ Depende da Fase 12 da SPEC-0015.
 - [x] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.
   *Done when:* as linhas `TF_` do `visual-check.md` estão atualizadas.
 
+## Fase 17: Pendentes das primeiras classes (FR-4, FR-5, FR-10)
+
+As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (plano §4.9, "Pendentes das primeiras classes"; D35 a D42). Ordem: T17.1, depois a Fase 13 da SPEC-0015, depois T17.2 a T17.6 (independentes entre si, salvo o indicado), por fim T17.7. Cada task reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [ ] **T17.1** [core] Testes primeiro (D38, D39, D40): `EffectPart.Once` no fim do struct e `Loop` = `once` aceito em `effects/`; `GroundUnits` guarda o `unit` autorado `none` e `SkillDatabase.GroundUnitHidden(type)`; ids de efeito a partir de 100000 aceitos, com um teste que falha se algum colidir com o `effectid.lub`. Dado: `unit,134,none` em `globals/base.csv` (`UNT_DUMMYSKILL`). (FR-4, FR-5)
+  *Done when:* os testes `RoSkillCsvTests`, `RoSkillDataBuilderTests` e os de `SkillDatabase` passam; o Skill Data Viewer mostra o tipo 134 sem desenho; `GroundUnitEffect(134)` continua -1.
+
+- [ ] **T17.2** [quick] Dados (D35 a D37): em `skill-effects/swordman.csv`, `SM_MAGNUM,Hit,,49` vira `SM_MAGNUM,Hit,,none`; em `skill-effects/mage.csv`, apagar `MG_FROSTDIVER,Hit,,51` e acrescentar `MG_THUNDERSTORM,Target,,none`; em `SkillDataReferenceTests`, `Fr5_MagnumBreak_HitIs49` vira `Fr5_MagnumBreak_HasNoHitEffect` (o arquivo não é UTF-8: editar sem mudar a codificação). Antes de mexer, conferir no GIF do Impacto Explosivo que a explosão no conjurador é a cúpula 17, não o 49; se o GIF mostrar o 49 no conjurador, parar e perguntar ao owner. (FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam; na lista, Impacto Explosivo mostra `Caster 17; Casting 16` sem `Hit`, Rajada Congelante `ToTarget 27; Hit 28` e Tempestade de Raios `Ground 30; Hit 0`.
+
+- [ ] **T17.3** [core] Família `projectile` (PLAN-0012 §4.14, revisão 2026-12-10; D59, D60), testes primeiro: `IEffectProcedure.UsesHitsOf(EffectAsset)` no lugar de `UsesHits` (as outras famílias respondem o valor de hoje) e a versão de regras do índice sobe; em `ProjectileParams`, `HitOnArrival`, `AroundCells`, `AimAnchor`, `PointRiseCells`, `WaitTicks` e `ActionByDirection`; `fire_ball.proc` liga `HitOnArrival`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
+  *Done when:* `EffectProcedureTests` cobre o tempo de chegada com e sem `HitOnArrival`, os pontos em volta, a espera e a ação por direção; `EffectCatalogIndexTests` dá o 24 usando golpes e o 308 não; os testes de `SkillTimeline` de resultado retido passam.
+
+- [ ] **T17.4** [core] Flechas da Chuva de Flechas (D40, D41), depois da T17.1 e da T17.3, testes primeiro: entradas `_authored/projectile/100001.proc` (célula: oito células em volta) e `100002.proc` (alvo: a âncora e as oito em volta) com o sprite `skel_archer_arrow`, na escala do GIF; linhas em `effects/procedural-projectile.csv` (nome do client na `Note`) e em `families/projectile.csv`; `AC_SHOWER` ganha `Ground` 100001 e `ToTarget` 100002 em `skill-effects/archer.csv`, com a nota atualizada. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para as duas entradas; no preview, com duas unidades, as flechas saem do conjurador e chegam ao alvo e às células em volta; a lista mostra os dois ids na Chuva de Flechas.
+
+- [ ] **T17.5** [core] Escudo Mágico (D39), depois da T17.1, testes primeiro: entrada `rising_bands/315.proc` com as três paredes rosa da referência (`effects.rs`, `Banded` 315), na escala do GIF; o que `RisingBandsParams` não expressar entra só por campos novos, com o PLAN-0012 §4.14 no mesmo commit (D20); linha autorada do 315 em `effects/procedural-rising_bands.csv`: o STR `safetywall` com `Loop` = `once` e o som `ef_glasswall`, e a parte `Procedural`; o 315 em `families/rising_bands.csv`. (FR-4, FR-10)
+  *Done when:* os testes da família e `ProcedureAssetTests` passam; no preview a espiral sobe uma vez e as paredes ficam, como no GIF.
+
+- [ ] **T17.6** [core] Portal (D42), testes primeiro: cilindro autorado `_authored/warp_portal/column.cylinder` (construtor de efeitos autorados da SPEC-0012; `ring_blue`, raio do anel de dentro, altura e alpha medidos no GIF); linha autorada do 317 com os anéis 0 e 3 pelos assets `_imported/317/0.ring` e `3.ring`, os sons `ef_readyportal` e `ef_portal`, e a coluna com atraso de cerca de 300 ms. Se o CSV não aceitar parte `Ring` autorada apontando para um asset importado, parar e perguntar. (FR-10)
+  *Done when:* `ProcedureAssetTests` (ou o teste de entradas autoradas) passa para o cilindro; no preview o 317 mostra os dois anéis e a coluna clara da largura do anel de dentro, como no GIF.
+
+- [ ] **T17.7** [quick] Reconferir contra os GIFs, depois das T17.1 a T17.6 e da Fase 13 da SPEC-0015, as nove skills: `SM_MAGNUM`, `MG_SAFETYWALL`, `MG_FROSTDIVER`, `MG_FIREBALL`, `MG_FIREWALL`, `MG_THUNDERSTORM`, `AL_PNEUMA`, `AL_WARP`, `AC_SHOWER`; conferir também que Arremessar Pedra, Lanças de Gelo e Relâmpago continuam como aprovadas. Regenerar a lista. Sem acesso aos GIFs, parar e avisar o owner. (FR-10, spec §5)
+  *Done when:* cada uma das nove linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere, nenhuma `não conferida`; a linha de `NV_FIRSTAID` não muda.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -369,16 +394,16 @@ Depende da Fase 12 da SPEC-0015.
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7 |
 
 FRs sem cobertura: nenhum.
 

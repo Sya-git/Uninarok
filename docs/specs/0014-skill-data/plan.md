@@ -535,6 +535,24 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 - **Esconderijo:** `Success` 16 (o clarão do GIF; o rustnarok não toca, vale o GIF).
 - **Recuar:** `FastMove` = 1, para o recuo deslizar (PLAN-0015 §4.4).
 
+**Pendentes das primeiras classes** (revisão 2026-12-10, FR-4, FR-5, FR-10; D35 a D42). As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (o owner trata). Onde o GIF e o rustnarok divergem, vale o GIF (D35). Causas conferidas no código:
+
+| Skill | Causa | Correção |
+|---|---|---|
+| Impacto Explosivo | a linha autorada `SM_MAGNUM,Hit,,49`; apagá-la traria de volta o `hit 7 49 -1` importado | `SM_MAGNUM,Hit,,none`; o `Caster` 17 fica. O teste de referência passa a exigir nenhum `Hit` |
+| Escudo Mágico | a unidade 126 toca o 315 (STR `safetywall`, que a fonte marca `once`) em laço; as paredes são código (`effects.rs`, `Banded` 315: três paredes rosa, altura 34/37/40 RO, raio 3,6/3,3/3,0, `alpha_down` `#FF59B6` aditivo, até a unidade sair) | linha autorada do 315: o STR com `Loop` = `once` e o som `ef_glasswall`, mais a entrada `rising_bands/315.proc` (`Wall`, como o 320, três passadas); o que `RisingBandsParams` não expressar (topo que ondula sem esmaecer) entra só por campos novos (D20). Escala pelo GIF |
+| Rajada Congelante | a linha autorada `MG_FROSTDIVER,Hit,,51`: o 51 é o quad `coldhit/ice.quad`, bloco comentado na referência | apagar só essa linha; o `Hit` 28 autorado continua e segura o papel. O 51 não muda (D37) |
+| Bolas de Fogo | `projectile` não dá tempo de chegada (`UsesHits` falso), e o golpe sai no `attackMT` | `fire_ball.proc` ganha `HitOnArrival` (PLAN-0012 §4.14, revisão 2026-12-10): o 24 passa a usar golpes, o resultado é retido (PLAN-0015 §4.11) e o 49, o 1 e o número saem na chegada da última bola. O 308 não muda |
+| Barreira de Fogo | `SkillMoments` encerra o laço da unidade no `DurationMs` (640 ms do `length 25 40`) | comportamento (SPEC-0015 FR-11, PLAN-0015 D34); nenhum dado |
+| Tempestade de Raios | `Target` 30 do `struck 21 target 30`, tocado em cada golpe de cada alvo; e o quadrado da 0x86 | `MG_THUNDERSTORM,Target,,none` (D36): fica a tempestade do `Ground` 30, uma, como no GIF; 0x86 sem desenho (abaixo) |
+| Escudo Sagrado | as oito células 0x86 viram o quadrado laranja | 0x86 sem desenho (abaixo) |
+| Portal | as partes 1 e 2 importadas do 317 (cilindros de raio 0,6 e 0,8, `alphaMax` 0,3, `fade` em 25 s) ficam quase apagadas | linha autorada do 317 (D42): os anéis 0 e 3 pelos assets importados (`_imported/317/0.ring`, `3.ring`) com os dois sons, e a coluna num cilindro autorado `_authored/warp_portal/column.cylinder` (`ring_blue`, raio do anel de dentro, altura, alpha e atraso de cerca de 300 ms medidos no GIF) |
+| Chuva de Flechas | as flechas são código no rustnarok (`arrows.rs`, `game.rs` `arrow_shower`) e os nomes `ef_arrow_projectile`/`ef_arrow_shower_target` não têm id; e o quadrado da 0x86 | ids autorados (D40): 100001 na célula (papel `Ground`: oito flechas às células em volta) e 100002 no alvo (papel `ToTarget`: uma flecha ao alvo e oito às células em volta), entradas da família `projectile` com os campos novos de pontos em volta, espera e ação por direção (D41; sprite `data\sprite\몬스터\skel_archer_arrow`, espera 432 ms, passos de 24 ms, sobe 10/20 RO); 0x86 sem desenho. `AC_DOUBLE` não muda (a flecha dele é da SPEC-0011) |
+
+- **Tipo sem desenho** (FR-5, D38): `globals/` ganha `unit,134,none` (`UNT_DUMMYSKILL`, 0x86, "These show no effect on the client" no `skill.h` do Hercules). `GroundUnits` passa a guardar o `none` (`EffectId` -1) em vez de descartá-lo, e `SkillDatabase` ganha `bool GroundUnitHidden(int unitType)`; `GroundUnitEffect` continua -1 para os dois casos. Muda o FR-11 da SPEC-0015 (marcador só para tipo sem linha).
+- **Parte uma vez** (FR-4, D39): a coluna `Loop` de `effects/` aceita `once`; `EffectPart` ganha `bool Once` no fim (os assets serializam por nome, nada existente muda). O `str … once` importado continua só listado.
+- **Ids autorados** (FR-4, D40): ids a partir de 100000 em `effects/`, com o nome do client na `Note`; um teste garante que nenhum colide com o `effectid.lub`.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -728,6 +746,19 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 
 **Revisão 2026-12-09 (conferência visual de aprendiz e espadachim: FR-10 e §5).** Seções editadas: §4.9, §4.11, §8 (D33).
 
+**Revisão 2026-12-10 (pendentes das primeiras classes: FR-4, FR-5, FR-10).** Seções editadas: §4.9, §8 (D35 a D42), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D35 (owner, 2026-12-10) | Onde o GIF e o rustnarok divergem, vale o GIF. Impacto Explosivo perde o golpe 49 (`Hit` none); o 17 no conjurador fica | Manter o 49 como a referência (o GIF mostra o alvo limpo) |
+| D36 | Tempestade de Raios: `Target` none autorado; o papel `Target` continua tocando em cada golpe | O `Target` vindo de `struck` tocar uma vez por pacote, como o rustnarok (`events.rs`): mudaria o Relâmpago, aprovado com um raio por golpe (passaria a um por pacote), e mais de 30 skills ainda não conferidas; Lanças de Fogo e de Gelo (usam golpes), Chutar Areia e Curar (um golpe) não mudariam |
+| D37 | Rajada Congelante deixa de tocar o 51; o 51 continua o quad | O 51 só com som, como a referência: mudaria Lanças de Gelo, aprovada com ele, e Congelar e Nevasca |
+| D38 | O tipo sem desenho é dado (`unit,134,none`), e `GroundUnits` guarda o `none` | 0x86 fixo no código; tirar o marcador de todo tipo sem efeito (esconderia os tipos ainda sem linha, que o marcador mostra) |
+| D39 | Parte "uma vez" por `Loop` = `once` e `EffectPart.Once`; o `once` importado segue listado | Coluna nova em todo `effects/*.csv`; importar o `once` (na fonte, só o 315 o usa numa unidade, e ele passa a ser autorado) |
+| D40 | Efeito que o client só nomeia por texto recebe id autorado a partir de 100000 | Nome como chave (os papéis guardam número); um id livre do client (colidiria com um id futuro do `effectid.lub`) |
+| D41 | As flechas da Chuva de Flechas são entradas da família `projectile`, estendida só por campos (pontos em volta da âncora, espera, ação por direção) | Família nova (mesmo comportamento: objeto que voa da outra ponta a um ponto); código por skill (o FR-10 proíbe) |
+| D42 | Portal: a coluna é um cilindro autorado (tipo da SPEC-0012) e os anéis 0 e 3 reusam os assets importados | Subir o `alphaMax` dos assets `_imported` (gerados; a importação os reescreve); a coluna na família `rising_bands` (é um cilindro parado) |
+
 ## 9. Riscos
 
 | Risco | Mitigação |
@@ -755,13 +786,13 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
 | FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7, D9, D12 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
-| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18 |
-| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32 |
+| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40 |
+| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
 | FR-7 | 4.1, 4.2, 4.4, 4.7, 6 |
 | FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |
 | FR-9 | 3, 4.6, 5, 6, D10 |
-| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27 |
+| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42 |
 | FR-11 | 1, 2, 3, 4.1, 4.4, 4.5, 4.6, 4.8, 4.9, 5, 6, 7, 9, D2, D14 a D19, D21, D22, D27 a D32 |
 | FR-12 | 1, 2, 3, 4.9, 4.10, 5, 6, 7, 9, D23, D24 |
 | spec §5 (conferência visual) | 2, 3, 4.11, 5, 6, 7, 9, D25, D26 |

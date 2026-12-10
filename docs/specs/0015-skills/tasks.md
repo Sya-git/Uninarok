@@ -177,6 +177,16 @@
 - [x] **T12.1** [core] Testes primeiro (plan §4.4, D33): linha com `CastFrozen` falso toca a ação de cast uma vez e segura o último frame; as linhas atuais (verdadeiro) seguem no frame 0; dados de `TF_PICKSTONE` em `motions/thief.csv`: `Cast` = `PickUp`, `CastFrozen` = 0, `Use` = `None`; reimportar. (FR-4)
   *Done when:* os testes passam e nenhuma outra skill com ação de cast fica com `CastFrozen` falso.
 
+## Fase 13: Pendentes das primeiras classes (FR-11)
+
+Depende da T17.1 da SPEC-0014 (`EffectPart.Once`, `GroundUnitHidden`). A Fire Ball (FR-16) não pede código aqui: vem da T17.3 da SPEC-0014.
+
+- [ ] **T13.1** [core] Testes primeiro (plan §4.6, revisão 2026-12-10, D34): modo de unidade em `SkillMoments` e em `SkillTimeline.OnUnit`; `UnitRestartLeadMs` = 128 em `SkillSettings` e no asset. (FR-11)
+  *Done when:* os testes mostram uma parte de 640 ms recomeçando a cada 512 ms até o `EndGroup`, uma parte `Once` tocando uma vez, uma parte sem duração em laço e o `EndGroup` parando as cópias em curso; o teste de alocação zero passa; a Fire Wall (25) fica acesa até a unidade sair.
+
+- [ ] **T13.2** [quick] Testes primeiro (plan §4.6, D35): `SkillUnitMarkers` e `OnUnit` não desenham o tipo com `GroundUnitHidden`; o tipo sem linha segue com o marcador. (FR-11)
+  *Done when:* os testes passam; Escudo Sagrado, Tempestade de Raios e Chuva de Flechas não mostram quadrado laranja.
+
 ---
 
 ## Aceitação pelo responsável (não são tarefas)
@@ -187,4 +197,4 @@
 - Executar os critérios de sucesso da spec §5 em um servidor local, com screenshots de movimento, barra, efeito e som em `evidence/`, e a captura do profiler de FR-15.
 - (FR-16, plan §6.1 manual) Em um servidor local: Fire Bolt nível 5 com 5 lanças, cada número saindo quando a lança chega, e as lanças acompanhando o alvo que anda; Fire Ball saindo do conjurador e explodindo no alvo; Soul Strike com uma alma por golpe; Meteor Storm com um meteoro em cada célula que o servidor avisa. Evidência em `evidence/`.
 - (FR-16, R17) Medir no jogo o atraso entre o início do efeito e a chegada dos números, e ajustar `HitAlignWaitMs` em `SkillSettings.asset` se necessário.
-- (FR-16, R18) Fire Ball chega pelo tempo do próprio efeito, não pelo `attackMT`: a explosão pode não coincidir com a chegada. Aceito pelo FR-16; o responsável decide se abre questão de spec.
+- (FR-16, R18, resolvido em 2026-12-10) Confirmar no jogo que a explosão e o número da Fire Ball saem na chegada das bolas (T17.3 da SPEC-0014).

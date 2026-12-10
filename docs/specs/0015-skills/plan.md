@@ -229,6 +229,7 @@ public sealed class SkillEffectPlayer : ISkillEffects, IDisposable { public Skil
 - **Papéis** (FR-10), filtrados por nível: `Casting` no início do cast (grupo; sem laço forçado, D29); `Caster` no uso; `ToTarget` como `Travel` chegando no primeiro acerto; `BeforeHit` `BeforeHitLeadMs` antes de cada acerto; `Target`/`Hit` em cada acerto; `Ground` na célula; `Release` no fim normal; `Success` no `0x09CB`; `PerBlow` em cada `0x01DE`. `Missing` → nada e uma linha info por id.
 - **Partes**: `DelayMs`, `Duplicates` × `DuplicateIntervalMs`, `Loop` até o grupo ou `DurationMs`, `Attached`. **Som** na primeira cópia com `Cue`: `PlayOn` se fixada, senão `PlayAt`, categoria `EffectsCategory`; cada início é um pedido (dedupe é da SPEC-0013); `EndGroup` não para sons.
 - **Unidades de chão** (FR-11): visível → grupo com `GroundUnitEffect(type)` em loop; sem efeito → quad de `SkillUnitMarkers` (`QuadMesh`); remoção ou ocultação → `EndGroup`.
+  - **Revisão 2026-12-10 (FR-11, D34, D35):** o efeito do tipo começa no modo de unidade (`StartEffect` com `group` e um modo de unidade, no lugar do `loop` forçado): parte com `DurationMs` > 0 toca uma vez e recomeça a cada `DurationMs − UnitRestartLeadMs` (no mínimo um tick), cada cópia acabando no seu `DurationMs`; parte `Once` (SPEC-0014 D39) toca uma vez, sem laço nem recomeço; as demais em laço. `EndGroup` para tudo, cópias em curso incluídas. Tipo com `GroundUnitHidden` (SPEC-0014 D38): nada, nem marcador; o marcador fica para o tipo sem linha.
 - **Player**: só API da SPEC-0012 (`Play`, `PlayOn`, `Stop`); travel e fixação com altura por carriers em pool (D6). Escala/direção só com `SetPose` (R7); senão uma linha info por id. `PresenterSkillStage` lê `WorldPresenter.ViewOf` e `MapData.CellCenter`.
 - Arrays fixos com listas livres; cheio → descarta o mais novo, um aviso; nada de `List`, closures ou strings em `Advance` (FR-15).
 - **Revisão 2026-12-07 (FR-16):** `SkillPlace` passa a carregar as duas pontas e os golpes, `ISkillEffects` ganha `UsesHits` e `TryGetHitTime`, `SkillMoments.StartEffect` ganha um filtro de partes e o registro de alinhamento, e o `SkillEffectPlayer` ganha o modo contexto para partes que se posicionam pelos próprios dados. Contratos no §4.11; o resto desta seção não muda.
@@ -250,7 +251,7 @@ public sealed class SkillPreloads { public SkillPreloads(ISoundCentre centre, in
 
 ### 4.9 Sessão e configurações (satisfaz FR-1, FR-13, FR-15)
 
-- `WorldSession` ganha `Skills`, `Casts`, `SkillUnits`, `SkillUse`, `SkillTimeline`, `Preloads`, o evento `SkillEvent` e `UseSkills(SkillSettings settings, SkillDatabase db, ISoundCentre sounds, int slots = 2048)`. `SkillSettings : ScriptableObject`: `ApproachRepeatMs` 200, `ReplyWatchMs` 600, `ReplyRetries` 2, `FastMoveWindowMs` 1000, `LabelPool` 32, `CastBars` 64, `EffectsCategory`, `UnitPlaceholderColour`; FR-16: `HitAlignWaitMs` 1000 (prazo para o efeito dar os momentos de chegada, §4.11; valor de engenharia, não por skill).
+- `WorldSession` ganha `Skills`, `Casts`, `SkillUnits`, `SkillUse`, `SkillTimeline`, `Preloads`, o evento `SkillEvent` e `UseSkills(SkillSettings settings, SkillDatabase db, ISoundCentre sounds, int slots = 2048)`. `SkillSettings : ScriptableObject`: `ApproachRepeatMs` 200, `ReplyWatchMs` 600, `ReplyRetries` 2, `FastMoveWindowMs` 1000, `LabelPool` 32, `CastBars` 64, `EffectsCategory`, `UnitPlaceholderColour`, `UnitRestartLeadMs` 128 (revisão 2026-12-10: 8 ticks da referência, D34); FR-16: `HitAlignWaitMs` 1000 (prazo para o efeito dar os momentos de chegada, §4.11; valor de engenharia, não por skill).
 - Handlers como PLAN-0010 §4.6. `EndMap` → `SkillUse.Cancel`, `Casts.Clear`, `SkillUnits.Clear`, `SkillTimeline.Clear`, `Preloads.OnMapEnded`; `BeginMap` → `SkillTimeline.Use`, `Preloads.OnMapBegun`. `UNIT_SLIDE`/`UNIT_SNAP` consultam `OnPositionJump`; `UNIT_VANISH` termina o cast.
 - `WorldBootstrap`: campo `SkillSettings Skills`; `SkillDatabase.LoadAsync()`; falha → `LogError` e só modelo. Marcador de profiler `World.Skills`.
 
@@ -427,6 +428,8 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D31 | (Revisão 2026-12-09, FR-5) O nome da skill sem tempo de cast sai no uso | Sair no pacote de cast com tempo 0: Identificar Item e Comércio passariam a mostrar nome |
 | D32 | (Revisão 2026-12-09, FR-8) Reconhecer a abertura pelo dano -30000 | Lista de skills no cliente: o servidor decide quem usa a abertura |
 | D33 | (Revisão 2026-12-10, FR-4) Usar o `CastFrozen` que a tabela de motion já guarda | Regra por skill no código; tocar a pose no uso (o GIF se abaixa no começo) |
+| D34 | (Revisão 2026-12-10, FR-11) Na unidade de chão, a duração de uma parte é o período de recomeço (menos `UnitRestartLeadMs`), como o `length` do rustnarok ("on a ground unit it starts again 8 ticks before that") | Laço nativo da parte (o STR da Fire Wall tem keys além do `length` e tocaria o que a referência corta); ignorar a duração |
+| D35 | (Revisão 2026-12-10, FR-11) O tipo sem desenho vem do dado (`GroundUnitHidden`, SPEC-0014 D38) | 0x86 fixo no código; tirar o marcador de todo tipo sem efeito |
 
 ## 9. Riscos
 
@@ -442,7 +445,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | R15 | (resolvido, 2026-12-07) `duplicate=-1` é uma cópia por golpe (PLAN-0012 D46): a Soul Strike declara `UsesHits` | — |
 | R16 | (FR-16) Os tipos de parte por dados e `Sound` entram em `EffectPartKind` só com a implementação do PLAN-0014. Uma parte `Sound` tem asset vazio e tocaria o placeholder | A tarefa do modo contexto depende dos tipos; `SkillMoments.StartCopy` não chama o efeito para uma parte `Sound` (só o cue), coberto por teste |
 | R17 | (FR-16) Relógio do efeito (tempo do Unity) e relógio do servidor divergem; asset que demora a carregar atrasa os números até `HitAlignWaitMs` | Conversão uma vez por resultado, alinhada ao início real; prazo curto com volta à temporização da SPEC-0011; medir no jogo e ajustar `HitAlignWaitMs` |
-| R18 | (FR-16) Um efeito com trajeto próprio que não usa golpes (Fire Ball) chega pelo seu tempo, não pelo `attackMT`: a explosão do papel `Target` e o número saem no momento do servidor, que pode não coincidir com a chegada | Aceitável pelo FR-16 (só pede "sai do conjurador e explode no alvo"); alinhar exigiria `UsesHits` na família `projectile` (PLAN-0012) — reportado como questão de spec |
+| R18 | **Resolvido** (2026-12-10): a Fire Ball dá a chegada como momento do golpe (`HitOnArrival`, PLAN-0012 D59), e o resultado é retido como os demais que usam golpes | — |
 
 ## 10. Rastreabilidade
 
@@ -458,7 +461,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-8 | 1 (S7, S8, S13), 4.1, 4.4, 4.5, 4.11 (números retidos), 6.1, D5, D16, D24, D25, R3 |
 | FR-9 | 1 (S11, S12), 4.1, 4.2, 4.3, 4.8, 6.1, D10, D17 |
 | FR-10 | 2, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, R7, R13 |
-| FR-11 | 1 (S10), 4.1, 4.2, 4.6, 6.1, 6.2, D13 |
+| FR-11 | 1 (S10), 4.1, 4.2, 4.6, 6.1, 6.2, D13, D34, D35 |
 | FR-12 | 4.7, 4.9, 6.1, D15 |
 | FR-13 | 2, 4.4, 4.9, 4.11 (ganchos `Hit` nos momentos alinhados), 6.1 |
 | FR-14 | 3, 4.10, 6.1 |
