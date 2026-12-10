@@ -15,7 +15,7 @@ MonoBehaviour:
   Shader: {fileID: 4800000, guid: 6374181f31e0b9a4fb0cc283cbb054e6, type: 3}
   PixelsPerCell: 35
   Pivot: {x: 320, y: 320}
-  VerticalBaseCells: 0.5
+  VerticalBaseCells: -0.7
   AngleUnitsPerTurn: 1024
   DepthBias: 0.5
   PlaceholderTexture: {fileID: 2800000, guid: ef08abda014ed894dab52a96c96b8292, type: 3}

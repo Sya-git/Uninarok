@@ -45,6 +45,16 @@ namespace Uninarok.Effects.Tests
             Assert.IsNotNull(real.Shader);
         }
 
+        [Test]
+        public void SettingsAsset_StrCentreSitsAboveTheFeet_D65()
+        {
+            // O centro do quadro do STR (320, 320) fica 0,7 célula acima dos pés da âncora (os GIFs do Cavaleiro); o
+            // roBrowserLegacy o punha meia célula abaixo.
+            var real = AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            Assert.AreEqual(-0.7f, real.VerticalBaseCells, 1e-6f);
+            Assert.AreEqual(-0.7f, settings.VerticalBaseCells, 1e-6f, "o padrão do código é o mesmo");
+        }
+
         // T8.10 (FR-7, plan D39): the floor remaps the alpha as (a - f) / (1 - f), clamped; 0 is neutral.
         [Test]
         public void RemapAlpha_FloorRemapsAndZeroIsNeutral_FR7()

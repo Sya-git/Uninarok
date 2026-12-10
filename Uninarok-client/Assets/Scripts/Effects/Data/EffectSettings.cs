@@ -8,7 +8,7 @@ namespace Uninarok.Effects
         public Shader Shader;                       // Uninarok/RoEffect, set in T5.1
         [Tooltip("Lead (roBrowserLegacy): 35 STR pixels per cell, the same ratio as sprites (70 PPU, 1 cell = 0.5 u). Doubtful until the owner check.")] public float PixelsPerCell = 35f;
         [Tooltip("Lead (roBrowserLegacy): canvas 640 wide, art centre (320, 320) on the effect position.")] public Vector2 Pivot = new Vector2(320, 320);
-        [Tooltip("Lead (roBrowserLegacy): the art centre sits half a cell lower than the effect position.")] public float VerticalBaseCells = 0.5f;
+        [Tooltip("Células que o centro do quadro do STR (320, 320) fica abaixo da âncora; negativo, acima. −0,7 (PLAN-0012 D65): medido nos GIFs do Cavaleiro (a explosão da Estocada no peito, o 144 nos pés); o roBrowserLegacy usava 0,5 abaixo.")] public float VerticalBaseCells = -0.7f;
         [Tooltip("Lead (roBrowserLegacy), checked in T0.1 (str-reference.md): 1024 angle units per turn.")] public float AngleUnitsPerTurn = 1024f;
         [Tooltip("Lead: clip-space depth bias toward the camera, as Uninarok/RoSprite (PLAN-0009 D7).")] public float DepthBias = 0.5f;
         public Texture2D PlaceholderTexture;        // set in T5.2
