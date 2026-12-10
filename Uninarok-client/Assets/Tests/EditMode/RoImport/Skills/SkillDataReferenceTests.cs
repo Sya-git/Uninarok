@@ -222,10 +222,10 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        public void Fr5_MagnumBreak_HitsAre49And17()
+        public void Fr5_MagnumBreak_HitIs49()
         {
             var refs = EffectRefs("SM_MAGNUM");
-            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EquivalentTo(new[] { 49, 17 }), Describe(refs));
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EqualTo(new[] { 49 }), Describe(refs));
         }
 
         [Test]

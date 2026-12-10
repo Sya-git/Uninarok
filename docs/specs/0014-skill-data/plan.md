@@ -300,7 +300,7 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 | `actor-states/` | `State,Action,Source,ToCheck,Note` | `ST_*` → `SkillAction`; um estado sem linha é listado |
 | `motions/` | `Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note` | `Caster` = `player|doram|monster|all`; uma linha de skill `default` por tipo de conjurador dá os padrões do FR-3 |
 | `effects/` | `Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note` | uma linha por parte, `Part` = ordem; um STR pode aparecer sob vários ids; uma parte quad, cylinder ou procedural nomeia uma entrada autorada da SPEC-0012 (`texture/effect/_authored/<effect>/<part>.<kind>`), feita com o construtor de efeitos autorados da SPEC-0012 como as do warp portal (PLAN-0012 §4.7) na mesma task da linha |
-| `skill-effects/` | `Skill,Role,Level,Effect,Source,ToCheck,Note` | `Role` também `none` (sem efeito explícito); várias linhas por papel são permitidas (Magnum Break hit 49 e 17) |
+| `skill-effects/` | `Skill,Role,Level,Effect,Source,ToCheck,Note` | `Role` também `none` (sem efeito explícito); várias linhas por papel são permitidas (Bash hit 0 e 1) |
 | `globals/` | `Kind,Key,Effect,Source,ToCheck,Note` | `Kind` = `unit` (chave = tipo de unidade de chão), `aura` (chave = elemento), `lockon`, `cellmarker`, `perblow`, `perblow-except` (chave = skill, o efeito pode ser `none`), `perblow-damagetype` (chave = tipo) |
 | `refusals/` | `Cause,HerculesName,MsiKey,Source,ToCheck,Note` | causas de `enum useskill_fail_cause` em `src/map/clif.h` do Hercules |
 | `constants/` | `Key,Value,Unit,Source,ToCheck,Note` | `Key` = nome de `SkillConstantKey`; cores `#rrggbbaa` |
