@@ -339,7 +339,7 @@ namespace Uninarok.RoImport.Tests
                 "struck\t6\ttarget\t-1"));
 
             CollectionAssert.AreEqual(
-                new[] { "Hit:1", "Hit:2", "Caster:3", "Target:4", "Caster:7", "Target:8", "Ground:9", "Caster:10", "Success:11" }, Refs(r));
+                new[] { "Hit:1", "Hit:2", "Caster:3", "Target:4", "Caster:7", "Success:8", "Ground:9", "Caster:10", "Success:11" }, Refs(r));
             CollectionAssert.AreEqual(new[] { "Hit:13" }, Refs(r, Other));
             SkillEffectRow row = r.SkillEffectRows.First();
             Assert.AreEqual(DataSource.Imported, row.Source);
@@ -359,9 +359,9 @@ namespace Uninarok.RoImport.Tests
                 "skill\t5\teffectId\t8",
                 "skill\t5\tbeforeHitEffectId\t9"));
 
-            // beforeHitEffectId é específico: entra antes do fallback.
+            // beforeHitEffectId é específico: entra antes do fallback; o effectId vai para Target e Success (D34).
             CollectionAssert.AreEqual(
-                new[] { "BeforeHit:9", "Hit:1", "Casting:2", "Caster:3", "Target:4", "Ground:7", "Target:8" }, Refs(r));
+                new[] { "BeforeHit:9", "Hit:1", "Casting:2", "Caster:3", "Target:4", "Success:4", "Ground:7", "Target:8", "Success:8" }, Refs(r));
         }
 
         [Test]
@@ -375,7 +375,7 @@ namespace Uninarok.RoImport.Tests
                 "skill\t5\teffectId\t4",
                 "skill\t5\tgroundEffectId\t7"));
 
-            CollectionAssert.AreEqual(new[] { "Caster:20", "Target:21", "Ground:22" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { "Caster:20", "Success:21", "Ground:22" }, Refs(r));
         }
 
         [Test]
@@ -388,6 +388,38 @@ namespace Uninarok.RoImport.Tests
                 "skill\t5\tbeginCastEffectId\t16"));
 
             CollectionAssert.AreEqual(new[] { "Casting:16" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_UsedTargetGoesToSuccess_StruckTargetStaysTarget() // FR-5, FR-11, D34
+        {
+            var r = Relations(Source("used\t5\ttarget\t8", "struck\t6\ttarget\t4"));
+
+            CollectionAssert.AreEqual(new[] { "Success:8" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { "Target:4" }, Refs(r, Other));
+        }
+
+        [Test]
+        public void Relations_EffectIdWithoutStruckUsedOrGround_GoesToTargetAndSuccess() // FR-5, FR-11, D34
+        {
+            var r = Relations(Source("hit\t5\t0\t-1", "skill\t5\teffectId\t42"));
+
+            CollectionAssert.AreEqual(new[] { "Hit:0", "Target:42", "Success:42" }, Refs(r));
+        }
+
+        [Test]
+        public void Relations_AnAuthoredRoleStillWinsOverTheEffectIdBySkillAndRole() // FR-11, D15, D28, D34
+        {
+            var success = Relations(Source("skill\t5\teffectId\t42"), Effects("SM_BASH,Success,,312,Lead,1,"));
+            CollectionAssert.AreEqual(new[] { "Success:312", "Target:42" }, Refs(success));
+            Assert.AreEqual("skill effects SM_BASH Success: authored [312] (skill-effects/t0.csv:2), imported [42] (effects.txt line 1)",
+                success.Report.Conflicts.Single());
+
+            var none = Relations(Source("skill\t5\teffectId\t42"), Effects("SM_BASH,Target,,none,Lead,1,"));
+            CollectionAssert.AreEqual(new[] { "Success:42" }, Refs(none));
+
+            var used = Relations(Source("used\t5\ttarget\t8"), Effects("SM_BASH,Success,,none,Lead,1,"));
+            CollectionAssert.IsEmpty(Refs(used));
         }
 
         [TestCase("struck\t5\tcaster\t93", "Caster:93")]
@@ -451,7 +483,7 @@ namespace Uninarok.RoImport.Tests
         {
             var r = Relations(Source("hit\t5\t1\t-1", "used\t5\ttarget\t4"), Effects("SM_BASH,Hit,,49,Lead,1,"));
 
-            CollectionAssert.AreEqual(new[] { "Hit:49", "Target:4" }, Refs(r));
+            CollectionAssert.AreEqual(new[] { "Hit:49", "Success:4" }, Refs(r));
             Assert.AreEqual(DataSource.Lead, r.SkillEffectRows.Single().Source);
             Assert.AreEqual("skill effects SM_BASH Hit: authored [49] (skill-effects/t0.csv:2), imported [1] (effects.txt line 1)",
                 r.Report.Conflicts.Single());
@@ -502,7 +534,7 @@ namespace Uninarok.RoImport.Tests
         public void Relations_TheImportedRoleWinsOverTheClientRow_ByRole() // D15
         {
             var decoded = new RoSkillEffectInfo { SkillId = Skill, IdName = "SM_BASH", Target = new[] { "EF_X" }, Ground = new[] { "EF_Y" } };
-            var r = Relations(Source("used\t5\ttarget\t4"), decoded);
+            var r = Relations(Source("struck\t5\ttarget\t4"), decoded);   // `used … target` é Success (D34)
 
             CollectionAssert.AreEqual(new[] { "Ground:-1", "Target:4" }, Refs(r));
             Assert.AreEqual("skill effects SM_BASH Target: imported [4] (effects.txt line 1), client [?EF_X]", r.Report.Conflicts.Single());

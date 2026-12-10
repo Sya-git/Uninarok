@@ -978,8 +978,8 @@ namespace Uninarok.RoImport.Core.Skills
                         case RoEffectsTxtRole.StruckCaster:
                         case RoEffectsTxtRole.UsedCaster:
                         case RoEffectsTxtRole.GroundCaster: Give(SkillEffectRole.Caster, r); break;
-                        case RoEffectsTxtRole.StruckTarget:
-                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.StruckTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Success, r); break;   // D34
                         case RoEffectsTxtRole.GroundCell: Give(SkillEffectRole.Ground, r); break;
                         case RoEffectsTxtRole.Cast:
                             if (r.EffectId < 0) ListHiddenCastAura(r);
@@ -1016,6 +1016,8 @@ namespace Uninarok.RoImport.Core.Skills
                             continue;
                     }
                     if (!given.Contains(role)) Add(role, r);
+                    // O effectId toca no alvo com dano (Target) e sem dano (Success); nunca os dois no mesmo pacote (D34).
+                    if (role == SkillEffectRole.Target && !given.Contains(SkillEffectRole.Success)) Add(SkillEffectRole.Success, r);
                 }
 
                 if (refs.Count > 0) result[skill.Key] = refs;
