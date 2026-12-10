@@ -303,6 +303,71 @@ namespace Uninarok.Effects.Tests
             AssertWriteAllocatesNothing(33);
         }
 
+        // A pedra do Arremessar Pedra (308; rustnarok prims/throw.rs, STONE_FLING): sem sprite, um quadrado de textura voltado
+        // à câmera que gira por passo e sobe num arco acima da reta (SPEC-0014 FR-10, PLAN-0014 4.9 "Ladrão").
+        static readonly byte[] StoneAlphas = { 55, 80, 105, 255 };
+
+        void BindStone()
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            anchorBirth = otherBirth + new Vector3(2f * EffectUnits.GatCell, 0f, 0f);    // duas células a +x
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            var looks = new Color[4];
+            for (int i = 0; i < looks.Length; i++) looks[i] = new Color32(255, 255, 255, StoneAlphas[i]);
+            Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
+            {
+                SpriteName = "", Texture = 0, LaunchTicks = new[] { 0, 1, 2, 3 }, FlightTicks = 8, RiseCells = 1.6f, Scale = 0.75f,
+                Looks = looks, HopCells = 2f, SpinPerTick = 45f,
+            }, 6, 1, 1);
+        }
+
+        List<Quad> Stone(List<Quad> quads, int index) => quads.FindAll(q => q.Texture == asset.Textures[0] && q.Color.a == StoneAlphas[index]);
+
+        [Test]
+        public void Projectile_TextureFliesInAnArcFromOtherBirthToAnchorBirth_FR10()
+        {
+            BindStone();
+            var rise = new Vector3(0f, 1.6f * EffectUnits.GatCell, 0f);
+            var start = Draw(0);
+            Assert.AreEqual(1, start.Count, "só o primeiro no tick 0");
+            Assert.AreEqual(asset.Textures[0], start[0].Texture, "a textura, sem sprite");
+            AssertNear(otherBirth + rise, start[0].Pivot, 1e-4f, "sai de OtherBirth");
+            Assert.AreEqual(2f * 0.75f * Ro, Vector3.Distance(start[0].P0, start[0].P1), 1e-4f, "lado = 2 × Scale em unidades RO");
+            // No meio do voo (passo 4 de 8) o arco é a altura toda; na chegada volta à reta (até 2° de desvio do rumo, D53).
+            float skew = 2f * 2f * EffectUnits.GatCell * Mathf.Sin(1f * Mathf.Deg2Rad) + 1e-3f;
+            var middle = Stone(Draw(4), 0)[0];
+            AssertNear(Vector3.Lerp(otherBirth, anchorBirth, 0.5f) + rise + Vector3.up * (2f * EffectUnits.GatCell), middle.Pivot, skew, "topo do arco");
+            Assert.AreEqual(otherBirth.y + rise.y + 2f * EffectUnits.GatCell, middle.Pivot.y, 1e-4f, "altura do topo");
+            AssertNear(anchorBirth + rise, Stone(Draw(8), 0)[0].Pivot, skew, "chega a AnchorBirth");
+            Assert.IsEmpty(Stone(Draw(9), 0), "depois de chegar");
+            Assert.AreEqual(4, Draw(3).Count, "os quatro lançados");
+            Assert.AreEqual(1, Stone(Draw(11), 3).Count, "o último lançado chega no tick 11");
+            Assert.IsEmpty(Draw(12));
+        }
+
+        [Test]
+        public void Projectile_TextureSpinsPerStep_FR10()
+        {
+            BindStone();
+            float Turn(int tick)
+            {
+                var q = Stone(Draw(tick), 0)[0];
+                var top = q.P1 - q.P0;
+                return Mathf.Atan2(top.y, top.x) * Mathf.Rad2Deg;
+            }
+            Assert.AreEqual(45f, Mathf.Abs(Mathf.DeltaAngle(Turn(0), Turn(1))), 0.01f, "45° por passo");
+            Assert.AreEqual(90f, Mathf.Abs(Mathf.DeltaAngle(Turn(0), Turn(2))), 0.01f);
+        }
+
+        [Test]
+        public void Projectile_TextureSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindStone();
+            AssertSameFrameWritesTheSame(3);
+            AssertWriteAllocatesNothing(3);
+        }
+
         // ---- fall_per_hit (Fire Bolt, 31) ----
 
         const int ArrowTextures = 6, RingTextureIndex = 6, LandedTicks = 70 - 45;   // LifeTicks − LandedAge
@@ -1595,6 +1660,60 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(8, drawn.Count, "nascidos em 0, 5 … 35");
             Assert.AreEqual(8.775f, (drawn[0].Pivot.y - anchorBirth.y) / Ro, 1e-3f);
             Assert.AreEqual(2f, Flat(drawn[0].Pivot, anchorBirth) / Ro, 1e-3f, "não corre");
+        }
+
+        // Chutar Areia (310; first.rs SPRINKLE_SAND): partículas sem sprite, quadrados de textura voltados à câmera que nascem
+        // em 10 ticks, sobem, derivam e giram; alpha +15 por tick até 135 e −3 por tick depois (sparkle_alpha).
+        static LayeredPart Sand()
+        {
+            var sand = Part(LayeredPartKind.Particles, 0, 53, Envelope(15f, 135f, 9, 8, 3f));
+            sand.FirstTick = 2;
+            sand.EveryTicks = 1;
+            sand.LastTick = 11;
+            sand.Count = 8;
+            sand.Color = new Color32(0xFA, 0xFA, 0x96, 0xFF);
+            sand.Additive = true;
+            sand.Around = Fixed(0f);
+            sand.Tilt = Fixed(0f);
+            sand.Run = Fixed(0.05f);
+            sand.Rise = Fixed(0.3f);
+            sand.Scale = Fixed(0.25f);
+            sand.SpinPerTick = -5f;
+            return sand;
+        }
+
+        [Test]
+        public void LayeredParts_TextureParticlesRiseDriftAndFadeLikeTheSand_FR10()
+        {
+            BindLayered(300, false, 1, Sand());
+            Assert.IsEmpty(Draw(1), "nada antes do tick 2");
+            var first = Draw(2);
+            Assert.AreEqual(8, first.Count, "oito nascem no tick 2");
+            Assert.IsTrue(first.TrueForAll(q => q.Texture == asset.Textures[0]), "a textura da parte, sem sprite");
+            Assert.AreEqual(new Color32(0xFA, 0xFA, 0x96, 15), first[0].Color);
+            Assert.AreEqual(2f * 0.25f * Ro, Vector3.Distance(first[0].P0, first[0].P1), 1e-4f, "lado = 2 × Scale em unidades RO");
+
+            // Os nascidos no tick 2, no tick 20: idade 18, 19 passos; alpha 135 − 3 × 10; altura 0,3 × 19; deriva 0,05 × 19.
+            var drawn = Draw(20);
+            Assert.AreEqual(80, drawn.Count, "todos nascidos");
+            var oldest = drawn.FindAll(q => q.Color.a == 105);
+            Assert.AreEqual(8, oldest.Count);
+            foreach (var q in oldest)
+            {
+                Assert.AreEqual(5.7f, (q.Pivot.y - anchorBirth.y) / Ro, 1e-3f, "altura");
+                Assert.AreEqual(0.95f, Flat(q.Pivot, anchorBirth) / Ro, 1e-3f, "deriva");
+            }
+            Assert.AreEqual(3, Draw(54).Find(q => Mathf.Abs((q.Pivot.y - anchorBirth.y) / Ro - 15.9f) < 1e-3f).Color.a, "idade 52: alpha 3");
+            Assert.AreEqual(72, Draw(55).Count, "os do tick 2 já se foram");
+            Assert.IsEmpty(Draw(64));
+        }
+
+        [Test]
+        public void LayeredParts_TextureParticlesSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(300, false, 1, Sand());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
         }
 
         // First Aid (309): um brilho voltado à câmera, 12 acima, que oscila de tamanho.

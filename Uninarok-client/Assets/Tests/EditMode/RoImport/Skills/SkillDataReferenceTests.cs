@@ -242,6 +242,26 @@ namespace Uninarok.RoImport.Tests
             Assert.That(parts[1].Wav, Is.Null.Or.Empty, "one sound only");
         }
 
+        // PLAN-0014 4.9 "Ladrao" (FR-5, FR-10): the sand (310) and the stone (308) are authored rows drawn in code; Stone Fling
+        // plays the 308 in one role only, the one that carries it from the caster to the target.
+        [Test]
+        public void Fr10_SandAndStone_AreTheirProceduralParts_AndStoneFlingHasOneStoneRole()
+        {
+            Assert.IsTrue(Db.TryGetEffect(310, out EffectEntry sand), "id 310");
+            EffectPart[] sandParts = Db.Parts(sand).ToArray();
+            Assert.AreEqual(1, sandParts.Length);
+            Assert.AreEqual(EffectPartKind.Procedural, sandParts[0].Kind);
+            Assert.That(sandParts[0].Asset, Does.EndWith("texture/effect/_authored/layered_parts/310.proc"));
+            Assert.IsTrue(Db.TryGetEffect(308, out EffectEntry stone), "id 308");
+            EffectPart[] stoneParts = Db.Parts(stone).ToArray();
+            Assert.AreEqual(1, stoneParts.Length);
+            Assert.AreEqual(EffectPartKind.Procedural, stoneParts[0].Kind);
+            Assert.That(stoneParts[0].Asset, Does.EndWith("texture/effect/_authored/projectile/308.proc"));
+
+            var refs = EffectRefs("TF_THROWSTONE");
+            Assert.That(refs.Where(r => r.EffectId == 308).Select(r => r.Role), Is.EqualTo(new[] { SkillEffectRole.BeforeHit }), Describe(refs));
+        }
+
         // ---- FR-5: skill to effect ----
 
         [Test]

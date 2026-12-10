@@ -13,7 +13,8 @@ TF_DETOXIFY,Target,,21,Lead,1,
 TF_SPRINKLESAND,Target,,310,Lead,1,the effect id has no entry in the table (commented out there)
 TF_BACKSLIDING,none,,,Lead,1,the table lists it with an empty entry
 TF_PICKSTONE,none,,,Lead,1,the table only hides the cast aura (flags/thief.csv)
-TF_THROWSTONE,BeforeHit,,308,Lead,1,
+TF_THROWSTONE,BeforeHit,,308,Lead,1,the stone flies from the caster to the target before the hit (the 308 is drawn in code: effects/procedural-projectile.csv)
+TF_THROWSTONE,Caster,,none,Lead,1,one role only for the stone (the imported struck caster 308 would play it again)
 AS_RIGHT,none,,,Lead,1,passive; the table has no entry
 AS_LEFT,none,,,Lead,1,passive; the table has no entry
 AS_KATAR,none,,,Lead,1,passive; the table has no entry

@@ -354,7 +354,7 @@ Depende da Fase 12 da SPEC-0015.
 - [x] **T16.1** [quick] Dados (plano §4.9, "Ladrão"): `TF_HIDING` `Success` = 16; `TF_BACKSLIDING` com `FastMove` = 1; `TF_POISON` com o acerto escolhido pelo GIF; reimportar. (FR-5)
   *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e o `SkillData` mostra os três valores.
 
-- [ ] **T16.2** [core] Efeitos 310 (areia) e 308 (pedra) desenhados em código, testes primeiro, na escala do GIF; `TF_THROWSTONE` com um papel só para o 308. (FR-5, FR-10)
+- [x] **T16.2** [core] Efeitos 310 (areia) e 308 (pedra) desenhados em código, testes primeiro, na escala do GIF; `TF_THROWSTONE` com um papel só para o 308. (FR-5, FR-10)
   *Done when:* os testes da família passam; o preview mostra a areia e a pedra indo do lançador ao alvo, conferidos com os GIFs.
 
 - [ ] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.

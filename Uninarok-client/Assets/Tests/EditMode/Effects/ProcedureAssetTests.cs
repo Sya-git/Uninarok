@@ -37,6 +37,7 @@ namespace Uninarok.Effects.Tests
         const string Heal1144 = "texture/effect/_authored/rising_bands/1144.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
+        const string Stone308 = "texture/effect/_authored/projectile/308.proc";
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -88,6 +89,7 @@ namespace Uninarok.Effects.Tests
             }),
             (39, new[] { LayeredPartKind.Billboard }),
             (170, new[] { LayeredPartKind.GroundRing, LayeredPartKind.Dome }),
+            (310, new[] { LayeredPartKind.Particles }),
         };
 
         static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
@@ -132,6 +134,8 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(42), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(39), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(170), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(310), "layered_parts", typeof(LayeredPartsParams)),
+            (Stone308, "projectile", typeof(ProjectileParams)),
         };
 
         static EffectAsset Load(string key)
@@ -202,6 +206,8 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(42), "texture/effect/alpha_down.tga");
             AssertTextures(LayeredKey(39));
             AssertTextures(LayeredKey(170), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
+            AssertTextures(LayeredKey(310), "texture/effect/thunder_center.bmp");
+            AssertTextures(Stone308, "texture/유저인터페이스/item/돌.bmp");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -248,6 +254,32 @@ namespace Uninarok.Effects.Tests
             }
             AssertLine(a, "NearCells", Text(p.NearCells));
             AssertLine(a, "TurnToBearing", Text(p.TurnToBearing));
+        }
+
+        // A pedra do Arremessar Pedra (308; prims/throw.rs STONE_FLING): sem sprite, o ícone 돌.bmp voando da outra ponta à
+        // âncora, num arco, girando; a pedra e três cópias mais fracas à frente dela (SPEC-0014 FR-10, PLAN-0014 4.9 "Ladrão").
+        [Test]
+        public void Doubtful_StoneListsItsReferenceValues_FR10()
+        {
+            var a = Load(Stone308);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.IsEmpty(p.SpriteName, "textura, sem sprite");
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, p.LaunchTicks, "as cópias um passo à frente uma da outra");
+            CollectionAssert.AreEqual(new byte[] { 55, 80, 105, 255 }, p.Looks.Select(c => ((Color32)c).a).ToArray(), "alphas da throw.rs");
+            Assert.AreEqual((9, 1.6f, 0.75f, 2f, 45f), (p.FlightTicks, p.RiseCells, p.Scale, p.HopCells, p.SpinPerTick));
+            Assert.AreEqual((0f, false), (p.NearCells, p.TurnToBearing));
+            AssertLine(a, "Texture", Text(p.Texture));
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "Scale", Text(p.Scale));
+            for (int i = 0; i < p.Looks.Length; i++)
+            {
+                Color32 c = p.Looks[i];
+                AssertLine(a, "Looks[" + i + "]", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+            }
+            AssertLine(a, "HopCells", Text(p.HopCells));
+            AssertLine(a, "SpinPerTick", Text(p.SpinPerTick));
         }
 
         [Test]
@@ -504,8 +536,10 @@ namespace Uninarok.Effects.Tests
                     var e = part.Alpha;
                     AssertLine(a, name + "Alpha", "step " + Text(e.Step) + ", max " + Text(e.Max) + ", rise " + Text(e.RiseTicks)
                         + ", fall from " + Text(e.FallFrom) + ", fall step " + Text(e.FallStep));
-                    if (part.Kind == LayeredPartKind.Particles || !string.IsNullOrEmpty(part.SpriteName))
+                    if (!string.IsNullOrEmpty(part.SpriteName))
                         AssertLine(a, name + "SpriteName", part.SpriteName);
+                    else if (part.Kind == LayeredPartKind.Particles)
+                        AssertLine(a, name + "Texture", Text(part.Texture));   // partículas de textura (a areia, 310)
                     if (part.FrameMs > 0f) AssertLine(a, name + "FrameMs", Text(part.FrameMs));
                     if (part.PulseTicks > 0f) AssertLine(a, name + "PulseTicks", Text(part.PulseTicks));
                     if (part.Kind == LayeredPartKind.GroundDecal)
@@ -776,8 +810,9 @@ namespace Uninarok.Effects.Tests
                 var own = new List<Texture>();                        // o que as partes podem desenhar
                 foreach (var part in p.Parts)
                 {
-                    // Partes de sprite: as partículas e o billboard com SpriteName (os anjos da Bênção, 42).
-                    if (part.Kind == LayeredPartKind.Particles || !string.IsNullOrEmpty(part.SpriteName))
+                    // Partes de sprite: as partículas e o billboard com SpriteName (os anjos da Bênção, 42); partículas sem
+                    // SpriteName são de textura (a areia, 310).
+                    if (!string.IsNullOrEmpty(part.SpriteName))
                     {
                         var pages = SpritePages(part.SpriteName);
                         Assert.IsTrue(drawn.Any(pages.Contains), entry.Id + " parte de sprite " + part.SpriteName);
@@ -806,6 +841,44 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.45f, p.Parts[5].Scale.Min, 1e-5f, "escala das faíscas");
             Assert.AreEqual(0.45f, p.Parts[5].Scale.Max, 1e-5f, "escala das faíscas");
             Assert.AreEqual(150, p.LengthTicks, "ritmo do rustnarok");
+        }
+
+        // Chutar Areia (310; first.rs SPRINKLE_SAND): 80 grãos de thunder_center.bmp em tom de areia, somados, que nascem nos
+        // ticks 2 a 11, sobem e derivam por 53 ticks onde o alvo estava, num efeito de 300 ticks. Tamanho e espalhamento
+        // conferidos no GIF do browiki em proporção ao personagem: os do rustnarok (meia diagonal 0,1 a 0,55 vira meia largura).
+        [Test]
+        public void LayeredParts_SprinkleSandSpecksAsTheReference_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(310)).Authored.Params;
+            Assert.AreEqual(300, p.LengthTicks);
+            Assert.IsFalse(p.FollowsAnchor, "fica onde nasceu");
+            var sand = p.Parts[0];
+            Assert.IsEmpty(sand.SpriteName, "partículas de textura");
+            Assert.AreEqual((2, 1, 11, 8, 53), (sand.FirstTick, sand.EveryTicks, sand.LastTick, sand.Count, sand.LifeTicks), "nascimentos e vida");
+            Assert.AreEqual((15f, 135f, 9, 8, 3f), (sand.Alpha.Step, sand.Alpha.Max, sand.Alpha.RiseTicks, sand.Alpha.FallFrom, sand.Alpha.FallStep), "sparkle_alpha");
+            Assert.AreEqual(new Color32(0xFA, 0xFA, 0x96, 0xFF), (Color32)sand.Color);
+            Assert.IsTrue(sand.Additive);
+            Assert.AreEqual((0f, 4f), (sand.Around.Min, sand.Around.Max), "até 4 dos pés");
+            Assert.AreEqual((0f, 0.09f), (sand.Run.Min, sand.Run.Max), "deriva por tick");
+            Assert.AreEqual((0.2f, 0.59f), (sand.Rise.Min, sand.Rise.Max), "subida por tick");
+            Assert.AreEqual(0.1f / Mathf.Sqrt(2f), sand.Scale.Min, 1e-5f, "meia largura");
+            Assert.AreEqual(0.55f / Mathf.Sqrt(2f), sand.Scale.Max, 1e-5f, "meia largura");
+            Assert.AreEqual(-5f, sand.SpinPerTick);
+        }
+
+        [Test]
+        public void Stone_DrawsItsTextureAlongTheFlight_FR10()
+        {
+            Bind(Stone308, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            foreach (int tick in new[] { 0, 3, p.FlightTicks / 2, p.FlightTicks })
+            {
+                var drawn = Draw(tick);
+                Assert.IsNotEmpty(drawn, "tick " + tick);
+                Assert.IsTrue(drawn.All(t => t == asset.Textures[p.Texture]), "só a pedra no tick " + tick);
+            }
+            Assert.AreEqual(4, Draw(3).Count, "a pedra e as três cópias");
+            Assert.IsEmpty(Draw(p.LaunchTicks.Max() + p.FlightTicks + 1), "depois da chegada da última");
         }
 
         // Aqua Benedicta (39; first.rs HOLY_WATER): a garrafa, um sprite de 42 quadros acima dos pés, um quadro a cada dois

@@ -9,9 +9,9 @@ namespace Uninarok.Effects
     /// vida e envoltória de alpha. Comportamento da referência (rustnarok, src/fx/prims/first.rs), puro no tick: o que a
     /// referência acumula passo a passo (a corrida e o quique das partículas) é refeito por um laço limitado à vida da parte.
     /// Os eixos da referência têm z invertido em relação ao Unity (o rumo 0 da referência aponta para −z). Um lote por parte
-    /// de textura, na ordem da lista; depois as partes de sprite (a <see cref="LayeredPartKind.Particles"/>, no máximo uma, e
-    /// os <see cref="LayeredPartKind.Billboard"/> com <c>SpriteName</c>: os anjos da Bênção, effects.rs `BLESSING_*`), na ordem
-    /// da lista, cada uma com suas páginas.
+    /// de textura, na ordem da lista (as <see cref="LayeredPartKind.Particles"/> sem <c>SpriteName</c> entre elas); depois as
+    /// partes de sprite (a <see cref="LayeredPartKind.Particles"/>, no máximo uma, e os <see cref="LayeredPartKind.Billboard"/>
+    /// com <c>SpriteName</c>: os anjos da Bênção, effects.rs `BLESSING_*`), na ordem da lista, cada uma com suas páginas.
     /// </summary>
     internal sealed class LayeredPartsProcedure : IEffectProcedure
     {
@@ -44,7 +44,8 @@ namespace Uninarok.Effects
                 }
                 if (IsSprite(part)) continue;
                 long quads = (long)Objects(part) * QuadsPerObject(part);
-                var facing = part.Kind == LayeredPartKind.Billboard && !part.Screen ? EffectFacing.Camera : EffectFacing.Ground;
+                var facing = (part.Kind == LayeredPartKind.Billboard && !part.Screen) || part.Kind == LayeredPartKind.Particles
+                    ? EffectFacing.Camera : EffectFacing.Ground;
                 if (quads > int.MaxValue
                     || layout.Batch(part.Texture, data.SrcBlend, Dst(part, data), facing, (int)quads, part.Overlay) < 0)
                 {
@@ -117,9 +118,10 @@ namespace Uninarok.Effects
 
         static int Births(in LayeredPart part) => part.EveryTicks > 0 ? (part.LastTick - part.FirstTick) / part.EveryTicks + 1 : 1;
 
-        /// <summary>A parte desenha quadros de sprite: as partículas e o billboard com <c>SpriteName</c>.</summary>
+        /// <summary>A parte desenha quadros de sprite: as partículas e o billboard com <c>SpriteName</c> (partículas sem
+        /// <c>SpriteName</c> são quadrados de textura, a areia do Chutar Areia, 310).</summary>
         static bool IsSprite(in LayeredPart part)
-            => part.Kind == LayeredPartKind.Particles || (part.Kind == LayeredPartKind.Billboard && !string.IsNullOrEmpty(part.SpriteName));
+            => (part.Kind == LayeredPartKind.Particles || part.Kind == LayeredPartKind.Billboard) && !string.IsNullOrEmpty(part.SpriteName);
 
         /// <summary>Multiplicador de alpha do pulso na idade <paramref name="age"/>: |sen(180° × a / PulseTicks)|, ou 1.</summary>
         internal static float PulseAt(in LayeredPart part, int age)
@@ -430,7 +432,13 @@ namespace Uninarok.Effects
 
             float scale = Draw(seed, channel + ScaleChannel, part.Scale);
             if (part.ShrinkTicks > 0f) scale *= 1f - steps / part.ShrinkTicks;
-            draw.Sprite(batch, 0, spriteFrame, sp.World(x, y, z), scale, part.SpinPerTick * steps, color);
+            if (IsSprite(part)) draw.Sprite(batch, 0, spriteFrame, sp.World(x, y, z), scale, part.SpinPerTick * steps, color);
+            else
+            {
+                // Sem sprite (first.rs SPRINKLE_SAND): quadrado de textura de meia largura `scale` em unidades RO.
+                float side = 2f * scale * sp.Ro;
+                draw.Billboard(batch, sp.World(x, y, z), new Vector2(side, side), part.SpinPerTick * steps, color);
+            }
         }
     }
 }

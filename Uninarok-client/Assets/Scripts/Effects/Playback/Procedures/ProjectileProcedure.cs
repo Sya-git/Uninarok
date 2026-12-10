@@ -6,7 +6,8 @@ namespace Uninarok.Effects
     /// Família <c>projectile</c> (SPEC-0012 FR-13, plano 4.14, D52, D53): um sprite por tick de lançamento, de onde a outra
     /// ponta estava até onde a âncora estava, um passo por tick. Comportamento da referência (rustnarok, Fire Ball): o voo
     /// segue o grau inteiro anterior ao do rumo (até 2° de desvio) e é horizontal, na altura de <c>OtherBirth</c> mais
-    /// <c>RiseCells</c>, qualquer que seja a altura da âncora. Um lote só, o 0, do sprite.
+    /// <c>RiseCells</c>, qualquer que seja a altura da âncora. Um lote só, o 0, do sprite ou, sem sprite, da textura (a pedra
+    /// do Arremessar Pedra, 308, prims/throw.rs: quadrado voltado à câmera que gira por passo e sobe num arco).
     /// </summary>
     internal sealed class ProjectileProcedure : IEffectProcedure
     {
@@ -22,7 +23,15 @@ namespace Uninarok.Effects
                 return false;
             }
             if (p.Looks == null || p.Looks.Length < p.LaunchTicks.Length) { problem = "has fewer looks than launches"; return false; }
-            if (!layout.HasSpriteAction(p.SpriteName, p.Action)
+            if (IsTexture(p))
+            {
+                if (layout.Batch(p.Texture, data.SrcBlend, data.DstBlend, EffectFacing.Camera, p.LaunchTicks.Length) < 0)
+                {
+                    problem = "cannot draw texture " + p.Texture;
+                    return false;
+                }
+            }
+            else if (!layout.HasSpriteAction(p.SpriteName, p.Action)
                 || layout.SpriteBatch(p.SpriteName, data.SrcBlend, data.DstBlend, p.LaunchTicks.Length) < 0)
             {
                 problem = "cannot draw action " + p.Action + " of sprite '" + p.SpriteName + "'";
@@ -53,6 +62,9 @@ namespace Uninarok.Effects
             // O giro na tela é o rumo de bússola (0 = +z) menos o da câmera, no sentido horário.
             float angle = p.TurnToBearing ? frame.View.YawDegrees - Mathf.Atan2(across.x, across.z) * Mathf.Rad2Deg : 0f;
             float near = p.NearCells * EffectUnits.GatCell;
+            bool texture = IsTexture(p);
+            float side = 2f * p.Scale * EffectUnits.GatCell / frame.Settings.RoUnitsPerCell;
+            float hop = p.HopCells * EffectUnits.GatCell;
 
             for (int i = 0; i < p.LaunchTicks.Length; i++)
             {
@@ -62,9 +74,16 @@ namespace Uninarok.Effects
                 // Depois de chegar perto da mira não volta: o teste para no ponto de maior aproximação.
                 if (near > 0f && moves > 0 && (across - direction * Mathf.Min(travelled, closest)).sqrMagnitude <= near * near)
                     continue;
-                draw.Sprite(0, p.Action, moves, from + direction * travelled, p.Scale, angle, p.Looks[i]);
+                var at = from + direction * travelled;
+                if (hop != 0f) at.y += hop * Mathf.Sin(Mathf.PI * moves / p.FlightTicks);     // throw.rs: hop × sen(180° × t)
+                float turn = angle + p.SpinPerTick * (moves + 1);                              // throw.rs: o primeiro passo já gira
+                if (texture) draw.Billboard(0, at, new Vector2(side, side), turn, p.Looks[i]);
+                else draw.Sprite(0, p.Action, moves, at, p.Scale, turn, p.Looks[i]);
             }
         }
+
+        /// <summary>Sem <c>SpriteName</c>, um quadrado de textura (a pedra do Arremessar Pedra, 308).</summary>
+        static bool IsTexture(ProjectileParams p) => string.IsNullOrEmpty(p.SpriteName);
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 

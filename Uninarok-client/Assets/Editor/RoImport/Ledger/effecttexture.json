@@ -168227,6 +168227,15 @@
                 "Assets/Art/Imported/effect/texture/effect/회전카운터9.tga.png"
             ],
             "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/item/돌.bmp",
+            "SourceHash": "83f45dd2d9514a241df325a1732bf33fef6fdcb0efe5550a2eab869012936f59",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/유저인터페이스/item/돌.bmp.png"
+            ],
+            "Dependencies": []
         }
     ]
 }

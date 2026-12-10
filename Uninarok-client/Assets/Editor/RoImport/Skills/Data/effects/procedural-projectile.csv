@@ -1,2 +1,3 @@
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
 24,,0,Procedural,texture/effect/_authored/fire_ball/fire_ball.proc,effect/ef_fireball.wav,0,,,1,,,,,,Lead,1,
+308,,0,Procedural,texture/effect/_authored/projectile/308.proc,,0,,,1,,0,,,,Lead,1,Stone Fling: the stone thrown in code (effects.rs STONE_FLING and prims/throw.rs); effects.txt has no wav line for 308

@@ -10,3 +10,4 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 42,,0,Procedural,texture/effect/_authored/layered_parts/42.proc,effect/ef_blessing.wav,0,,,1,,1,,,,Lead,1,Blessing: angels glow and sparkles made in code (effects.rs BLESSING_*)
 39,,0,Procedural,texture/effect/_authored/layered_parts/39.proc,effect/ef_aqua.wav,0,,,1,,1,,,,Lead,1,Aqua Benedicta: the bottle sprite made in code (first.rs HOLY_WATER)
 170,,1,Procedural,texture/effect/_authored/layered_parts/170.proc,,0,,,1,,0,,,,Lead,1,Cart Revolution: the dome and the yellow ring made in code (first.rs CART_REVOLUTION); part 0 is the str of effects/merchant.csv
+310,,0,Procedural,texture/effect/_authored/layered_parts/310.proc,,0,,,1,,0,,,,Lead,1,Sand Attack: the sand specks made in code (first.rs SPRINKLE_SAND); effects.txt has no wav line for 310

@@ -15,6 +15,11 @@ namespace Uninarok.Effects
         public Color[] Looks;                     // cor e alpha por objeto
         public float NearCells;                   // some perto da mira; <= 0 desliga
         public bool TurnToBearing;
+        // Sem SpriteName (a pedra do Arremessar Pedra, 308; prims/throw.rs): um quadrado de asset.Textures[Texture] voltado à
+        // câmera, de meia largura Scale em unidades RO, no lugar do quadro de sprite.
+        public int Texture;
+        public float HopCells;                    // arco: HopCells × sen(180° × passo / FlightTicks) acima da reta (0: reto)
+        public float SpinPerTick;                 // giro somado por passo, em graus (0: sem giro)
     }
 
     // Família `fall_per_hit` (plano 4.14, D52, D53): um objeto por golpe caindo nos pés da âncora, anel e faíscas.
@@ -119,15 +124,16 @@ namespace Uninarok.Effects
     }
 
     // Billboard: quadrado voltado à câmera; com SpriteName, um quadro de sprite no lugar do quadrado (Blessing, 42). Streaks: riscos com ângulo, tamanho e distância sorteados. GroundRing: anel
-    // deitado no chão. Dome: esfera de linhas e colunas que gira. Particles: sprites que andam, sobem e quicam.
+    // deitado no chão. Dome: esfera de linhas e colunas que gira. Particles: sprites que andam, sobem e quicam; sem SpriteName,
+    // quadrados de Texture voltados à câmera, de meia largura Scale em unidades RO (a areia do Chutar Areia, 310).
     // GroundDecal: quadrado texturizado deitado no chão, que gira e muda de cor com a idade (lock-on e marcador de célula).
     public enum LayeredPartKind : byte { Billboard, Streaks, GroundRing, Dome, Particles, GroundDecal }
 
     [Serializable] public struct LayeredPart
     {
         public LayeredPartKind Kind;
-        public int Texture;                       // índice em asset.Textures (todas menos Particles)
-        public string SpriteName;                 // Particles; Billboard de sprite (no mundo, não Screen)
+        public int Texture;                       // índice em asset.Textures (todas menos as de sprite)
+        public string SpriteName;                 // Particles (vazio: de textura); Billboard de sprite (no mundo, não Screen)
         public float FrameMs;                     // sprite: a ação 0 troca de quadro a cada FrameMs desde o nascimento
                                                   // (0: só o primeiro quadro)
         public float PulseTicks;                  // alpha × |sen(180° × a / PulseTicks)|, a = idade (0: sem pulso)
