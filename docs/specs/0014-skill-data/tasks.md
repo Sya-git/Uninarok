@@ -424,7 +424,7 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 - [x] **T20.2** [core] Dados (D50 a D53), depois da T20.1: `_authored/hit_spark/100003.proc` (o 0 com `ring_yellow.tga`), linhas em `effects/procedural-hit_spark.csv` e `families/hit_spark.csv`; em `skill-effects/swordman.csv`, `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`, `KN_BRANDISHSPEAR` `Struck 70` no lugar do `FirstHit 70`, `KN_CHARGEATK` só `Hit 1`; no `80.proc`, sem `HitOnArrival` e `RiseCells` 1,4. Reimportar e commitar o gerado. (FR-4, FR-5)
   *Done when:* `ProcedureAssetTests` passa para o 100003 e o 80; `SkillDataReferenceTests` cobre as linhas; o `Editor.log` não tem aviso novo.
 
-- [ ] **T20.3** [quick] Refazer as sete comparações do Cavaleiro (Brandir Lança com o cavaleiro montado, como o GIF) e conferir ordem, altura, tempo, alfa, cor e montaria; atualizar o `visual-check.md` e regenerar a lista; rerenderizar uma amostra das aprovadas das primeiras classes afetadas pela ordem e pela altura. (FR-10, spec §5)
+- [x] **T20.3** [quick] Refazer as sete comparações do Cavaleiro (Brandir Lança com o cavaleiro montado, como o GIF) e conferir ordem, altura, tempo, alfa, cor e montaria; atualizar o `visual-check.md` e regenerar a lista; rerenderizar uma amostra das aprovadas das primeiras classes afetadas pela ordem e pela altura. (FR-10, spec §5)
   *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere, e a amostra está anotada.
 
 ---
