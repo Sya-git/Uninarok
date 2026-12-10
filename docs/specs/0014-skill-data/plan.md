@@ -592,6 +592,19 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 Só da skill: Congelar tem `Caster 28` e `Success 28`, que o GIF não mostra (`none` nos dois); os riscos brancos que se abrem do conjurador são procurados na referência. No golpe de Júpiter, conferir o 94 contra o estouro azul e branco do GIF. O anel dos Meteoros e a neve da Nevasca são rejulgados depois das correções gerais.
 
+**Caçador** (revisão 2026-12-10, quinta; FR-4, FR-5, FR-10; D59 a D63). As treze reprovadas do commit `47d4aab42`. Vale o GIF (D35). Causas conferidas no código, no Hercules e no rustnarok:
+
+| Causa | Skills | Correção |
+|---|---|---|
+| A armadilha não tem modelo; o client põe o marcador quadrado | as 10 armadilhas | modelo por tipo de unidade (D59): rustnarok `effects.txt`, linhas `rsm` (143 `트랩03_3`, 144 `트랩02`, 145 `트랩01`, 147 `트랩03`, 148 `트랩03_6`, 149 `트랩03_4`, 150 `트랩03_5`, 151 `트랩03_2`, 152 `트랩04`, 153 `트랩05`, todos em `외부소품`) |
+| O disparo chega como troca de aparência da unidade (`skill_unit_onplace_timer`, `clif->changetraplook`) e o client ignora | Atordoante, Sonífera, Luminosa, Mina, Explosiva, Congelante, Instalar Armadilha | a unidade muda de tipo; indo para 0x8C, toca o efeito de disparo do tipo antigo na célula (D60): linhas `trap` do rustnarok (143→106, 149→139, 150→99, 151→108, 152→107). A Atordoante vai para 0x88 (136), que já tem o efeito 97 |
+| A explosão sai no monstro; no GIF sai da armadilha | Mina, Explosiva, Congelante | `Hit none` nas armadilhas com linha de disparo: o efeito toca uma vez, pela troca (D60) |
+| Aura de cast e estouro 16 que o GIF não mostra | Atordoante, Mina, Explosiva, Ataque Aéreo | `HideCastAura` e `Casting none` (D61) |
+| Efeito fora da tabela (a referência desenha em código) | Ataque Aéreo 115, Alerta 119, Luminosa 99 | portar para `layered_parts` (`prims/blitz.rs`, `prims/first.rs` `DETECTING` e `FLASHER_FX`) (D62) |
+| Falta o risco de golpe | Ataque da Fera | `HT_POWER,Hit,,1` |
+
+Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos) por `FirstHit 115` (D54). A placa da Armadilha Escorregadia (69) sai uns 15 px mais alta que no GIF: causa não encontrada, rejulgada na reconferência. A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) e o falcão ficam fora (D63).
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -825,6 +838,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D56 | O 51 deixa de ser o quad de gelo (revê a D37, que só o tirou da Rajada Congelante) | Manter o quad e tirar o `Hit 51` das duas skills (o GIF mostra estilhaços) |
 | D57 | A largura do marcador vem de uma linha `castarea` em `globals/` (chave = skill, `Effect` = largura em células = 2 × raio + 3, raio do nível 10 de `ground_areas.txt` do rustnarok); sem linha, a de hoje. O `SKILL_CAST` não traz o nível | Ler o `skill_db` do Hercules em tempo de execução; um valor por nível |
 | D58 | Visual de estado fica fora: chamas do Sight, esfera da Explosão Protetora (601), gelo do estado Congelado (BACKLOG) | Tratar nesta fase |
+| D59 | Modelo da armadilha: tabela nova `unit-models/` (`Unit,Model,Source,ToCheck,Note`), o builder guarda a referência ao prefab que o importador de modelos já gera, e a vista instancia com pool. Tipo com modelo não tem marcador. O modelo fica até a unidade sair; a animação do prefab fica no primeiro quadro e toca uma vez quando a armadilha dispara | Desenhar o RSM pelo `EffectKind.Model`; Addressables por caminho em tempo de execução |
+| D60 | A troca de aparência (`UNIT_LOOK_CHANGE`) de uma unidade de skill muda o tipo no modelo; indo para 0x8C toca o efeito de `trap` (linha `globals/`, chave = tipo antigo) na célula; indo para outro tipo, toca o efeito do tipo novo. As armadilhas de dano perdem o `Hit` | Manter o `Hit` no alvo (as que não causam dano nunca tocariam) |
+| D61 | Armadilhas e Ataque Aéreo não mostram aura nem estouro no cast (o rustnarok toca o 16 no cast; o GIF não) | Seguir o rustnarok (D35 manda o GIF) |
+| D62 | 115, 99 e 119 entram em `layered_parts`; só campos novos quando faltar | Famílias novas |
+| D63 | Mensagem da caixa e falcão vão para o BACKLOG (chat/interface e visual de opção) | Tratar nesta fase |
 
 ## 9. Riscos
 

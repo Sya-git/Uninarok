@@ -461,6 +461,21 @@ As doze reprovadas do commit `7b9f0a0e0` (plano §4.9, "Bruxo"; D54 a D58). Come
 - [ ] **T23.8** [quick] Reconferir as doze contra os GIFs, regenerar a lista e conferir que Lanças de Gelo e as aprovadas com aura de terra ou vento continuam iguais. (FR-10, spec §5)
   *Done when:* cada uma das doze linhas está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 24: Caçador (FR-4, FR-5, FR-10; SPEC-0015 FR-10, FR-11)
+
+As treze reprovadas do commit `47d4aab42` (plano §4.9, "Caçador"; D59 a D63). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T24.1 primeiro; T24.2 antes da T24.3; T24.4 independente; T24.5 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T24.1** [quick] Dados: em `flags/archer.csv`, `HideCastAura` em `HT_LANDMINE`, `HT_BLASTMINE`, `HT_CLAYMORETRAP` e `HT_BLITZBEAT`; em `skill-effects/archer.csv`, `Casting none` nas armadilhas e no `HT_BLITZBEAT`, `HT_POWER,Hit,,1`, e no Ataque Aéreo `Target none`, `Hit none`, `FirstHit 115`. (FR-5; D54, D61)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e a lista mostra os papéis.
+- [ ] **T24.2** [core] Modelos das armadilhas (D59), testes primeiro: importar os modelos de `외부소품` que faltam (só `트랩01` está importado), tabela `unit-models/`, `SkillDatabase.GroundUnitModel(type)`, vista que instancia e devolve ao pool, sem marcador para esses tipos. (FR-5; SPEC-0015 FR-11)
+  *Done when:* os testes de importação, de `SkillDatabase` e da vista passam; no preview cada armadilha aparece na célula, do tamanho do GIF, e some com a unidade.
+- [ ] **T24.3** [core] Disparo (D60), testes primeiro: `UNIT_LOOK_CHANGE` de uma unidade de skill muda o tipo; `globals` `trap` com as cinco linhas; efeito na célula; animação do modelo; `Hit none` em `HT_BLASTMINE`, `HT_CLAYMORETRAP`, `HT_FREEZINGTRAP`, `HT_SANDMAN` e `HT_FLASHER`. Conferir contra o GIF o que a Atordoante mostra (97) e como a Instalar Armadilha se fecha; se não bater, parar e perguntar. (SPEC-0015 FR-10, FR-11)
+  *Done when:* os testes de `SkillUnits` e `SkillTimeline` passam; no preview cada disparo sai da armadilha, uma vez.
+- [ ] **T24.4** [core] Efeitos 115, 99 e 119 em `layered_parts` (D62), testes primeiro, na escala dos GIFs e com os sons do `effects.txt`. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview aparecem os riscos e o anel do Ataque Aéreo, o clarão da Luminosa e o anel de nuvens do Alerta.
+- [ ] **T24.5** [quick] Reconferir as treze contra os GIFs (com a placa da Armadilha Escorregadia) e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada uma das treze linhas está `aprovada` ou `reprovada` com o que difere.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -474,7 +489,7 @@ As doze reprovadas do commit `7b9f0a0e0` (plano §4.9, "Bruxo"; D54 a D58). Come
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |

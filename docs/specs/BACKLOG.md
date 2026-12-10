@@ -116,3 +116,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0015, T22.1) Contra-Ataque: no uso (0x09CB) o client toca o golpe do uso; no GIF a cavaleira fica na postura até o contra-ataque.
 - (SPEC-0012, T22.1) Curar: a coluna do 312 dura mais que no GIF (no GIF some até +1400 ms; a nossa ainda está inteira).
 - (SPEC-0009/0010, conferência do Cavaleiro, segunda) Montaria: o client desenha o cavaleiro montado pelo job 13 (`JOB_KNIGHT2`), mas nada lê o bit de opção de montaria (0x20, `OPTION_RIDING`) que o servidor manda com o job 7; um cavaleiro montado aparece a pé no jogo.
+- (SPEC-0014, conferência do Caçador) O falcão do Caçador não é desenhado (visual de opção do personagem, como o carrinho); no Ataque Aéreo e no Alerta o GIF o mostra voando.
+- (SPEC-0014, conferência do Caçador) A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) não é mostrada sobre a caixa.
