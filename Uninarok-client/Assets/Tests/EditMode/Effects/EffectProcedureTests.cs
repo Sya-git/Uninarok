@@ -2154,5 +2154,227 @@ namespace Uninarok.Effects.Tests
             AssertSameFrameWritesTheSame(20);
             AssertWriteAllocatesNothing(20);
         }
+
+        // ---- hit_spark (golpe padrão, 0, e escuro, 180; rustnarok effects.rs HitSpark; PLAN-0012 §4.14, D61, D62) ----
+
+        const int HitTicks = 50, HitRingTicks = 10;
+        const float HitHeightRo = 10f, HitInnerRo = 5f, HitOuterRo = 10f, HitFunnelRo = 3.5f;
+
+        HitSparkParams HitParams(Color sparkColor) => new HitSparkParams
+        {
+            LengthTicks = HitTicks, RingTexture = 0, RingTicks = HitRingTicks, RingHeightRo = HitHeightRo,
+            RingInnerRo = HitInnerRo, RingOuterRo = HitOuterRo, RingFunnelRo = HitFunnelRo, RingSides = 10,
+            SparkSprite = "particle1", SparkColor = sparkColor, SparkScale = new EffectRange { Min = 0.6f, Max = 1.6f },
+        };
+
+        // O alvo (âncora) e quem golpeia (outra ponta) ao nascer; as pontas de agora não contam (o golpe fica onde nasceu).
+        void BindHit(float headingDegrees, bool withOther = true, Color? sparkColor = null)
+        {
+            anchorBirth = new Vector3(1f, 2f, 1f);
+            float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
+            otherBirth = withOther ? anchorBirth + new Vector3(Mathf.Sin(rad), 0.7f, Mathf.Cos(rad)) * Distance : anchorBirth;
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            Bind(new HitSparkProcedure(), "hit_spark", HitParams(sparkColor ?? Color.white), 6, 1, 1);
+        }
+
+        Vector3 HitWay()
+        {
+            var d = otherBirth - anchorBirth;
+            d.y = 0f;
+            return d.sqrMagnitude > 1e-8f ? d.normalized : Vector3.back;
+        }
+
+        // A referência: o anel anda 0,7 − 0,035 k no passo k, com um passo dado antes de ser desenhado (ring_travel).
+        static float HitRingTravel(int tick)
+        {
+            float sum = 0f;
+            for (int k = 1; k <= Mathf.Min(tick, HitRingTicks - 1) + 1; k++) sum += 0.7f - 0.035f * k;
+            return sum;
+        }
+
+        // A referência reescrita como simulação por tick (Spark::path): a posição, em RO a partir dos pés, no tick desenhado.
+        static Vector3 HitSparkPlace(in HitSparkProcedure.Spark s, int tick)
+        {
+            var heading = new Vector3(Mathf.Sin(s.Yaw), Mathf.Cos(s.Yaw) * Mathf.Sin(s.Pitch), Mathf.Cos(s.Yaw) * Mathf.Cos(s.Pitch));
+            var place = heading * s.Out + Vector3.up * s.Height;
+            if (!s.Back)
+            {
+                float n = tick + 1;
+                return place + heading * (s.Speed * (n - n * (n + 1f) / (4f * s.Life)));
+            }
+            float up = s.Rise;
+            for (int step = 1; step <= tick + 1; step++)
+            {
+                float speed = s.Speed * (1f - 0.5f * step / s.Life);
+                up -= 2f * s.Rise / s.Life;
+                place += new Vector3(Mathf.Sin(s.Yaw) * speed, up, Mathf.Cos(s.Yaw) * speed);
+                if (up < 0f && place.y < 0f) up /= -1.5f;
+            }
+            return place;
+        }
+
+        List<Quad> HitRing(int tick) => With(Draw(tick), asset.Textures[0]);
+
+        [Test]
+        public void HitSpark_LastsFiftyTicksWithoutHits_FR13()
+        {
+            BindHit(30f);
+            Assert.AreEqual(HitTicks * settings.ProcedureTickSeconds, lengthSeconds, 1e-5f);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+        }
+
+        [TestCase(0f)]
+        [TestCase(90f)]
+        [TestCase(225f)]
+        public void HitSpark_RingStandsAcrossTheWayAndFliesFromTheTargetTowardTheOtherEnd_FR13(float heading)
+        {
+            BindHit(heading);
+            var way = HitWay();
+            foreach (int tick in new[] { 0, 3, 8 })              // no tick 9 o alpha já é 0
+            {
+                var ring = HitRing(tick);
+                Assert.AreEqual(10, ring.Count, "dez lados no tick " + tick);
+                var middle = anchorBirth + way * (HitRingTravel(tick) * Ro) + Vector3.up * (HitHeightRo * Ro);
+                foreach (var q in ring)
+                {
+                    foreach (var (inner, outer) in new[] { (q.P0, q.P1), (q.P3, q.P2) })
+                    {
+                        Assert.AreEqual(0f, Vector3.Dot(inner - middle, way), 1e-4f, "o de dentro no plano em pé, no tick " + tick);
+                        Assert.AreEqual(HitInnerRo * Ro, Vector3.Distance(inner, middle), 1e-4f, "raio de dentro");
+                        Assert.AreEqual(HitFunnelRo * Ro, Vector3.Dot(outer - middle, way), 1e-4f, "a borda de fora adiante no rumo");
+                        Assert.AreEqual(HitOuterRo * Ro, Vector3.Distance(outer - way * (HitFunnelRo * Ro), middle), 1e-4f, "raio de fora");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void HitSpark_WithoutTheOtherEndTheRingFliesSouth_FR13()
+        {
+            BindHit(0f, withOther: false);
+            var ring = HitRing(5);
+            var middle = Vector3.zero;
+            foreach (var q in ring) middle += q.P0;
+            middle /= ring.Count;
+            AssertNear(anchorBirth + Vector3.back * (HitRingTravel(5) * Ro) + Vector3.up * (HitHeightRo * Ro), middle, 1e-4f, "para o sul");
+        }
+
+        [Test]
+        public void HitSpark_RingHoldsItsAlphaThenFadesAndIsGoneOnTickTen_FR13()
+        {
+            BindHit(45f);
+            foreach (var (tick, alpha) in new[] { (0, 254), (4, 254), (5, 203), (6, 152), (7, 101), (8, 50) })
+                Assert.IsTrue(HitRing(tick).TrueForAll(q => q.Color.a == alpha && q.Color.r == 255), "alpha no tick " + tick);
+            Assert.IsEmpty(HitRing(9), "alpha 0 no tick 9");
+            Assert.IsEmpty(HitRing(10));
+        }
+
+        [Test]
+        public void HitSpark_SparksAreDrawnInTheReferenceRanges_FR13()
+        {
+            var p = HitParams(Color.white);
+            var way = new Vector2(0.6f, -0.8f);
+            float toward = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
+            for (uint seed = 1; seed <= 200; seed++)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    var s = HitSparkProcedure.SparkOf(p, seed, i, way);
+                    bool back = i >= 2;
+                    Assert.AreEqual(back, s.Back);
+                    float off = Mathf.DeltaAngle(toward, s.Yaw * Mathf.Rad2Deg);
+                    if (back) Assert.IsTrue(Mathf.Abs(off) >= 140f - 1e-3f, "atrás: 140° a 220° do rumo, " + off);
+                    else Assert.IsTrue(Mathf.Abs(off) <= 40f + 1e-3f, "à frente: até 40° do rumo, " + off);
+                    Assert.That(s.Pitch * Mathf.Rad2Deg, Is.InRange(-50f, 50f));
+                    Assert.That(s.Out, Is.InRange(4f, 7f));
+                    Assert.That(s.Speed, Is.InRange(0.6f, 1.5f));
+                    Assert.That(s.Life, Is.InRange(6, 30));
+                    Assert.That(s.Scale, Is.InRange(0.6f, 1.6f));
+                    Assert.AreEqual(HitHeightRo, s.Height, "sai da altura do anel");
+                    if (back) Assert.That(s.Rise, Is.InRange(0.3f, 1.2f));
+                    else Assert.AreEqual(0f, s.Rise);
+                }
+            }
+        }
+
+        [Test]
+        public void HitSpark_FrontSparksFlyAndBackSparksHopAndBounceAsTheReference_FR13()
+        {
+            var front = new HitSparkProcedure.Spark { Yaw = 0.4f, Pitch = -0.6f, Out = 5f, Speed = 1.2f, Life = 20, Scale = 1f, Height = HitHeightRo };
+            var back = new HitSparkProcedure.Spark
+            {
+                Yaw = 3.3f, Pitch = 0.87f, Out = 7f, Speed = 1f, Life = 10, Rise = 1.2f, Scale = 1f, Back = true, Height = HitHeightRo,
+            };
+            bool bounced = false;
+            for (int tick = 0; tick < 20; tick++)          // além da vida (10), para cair abaixo do chão (sai a 4,7 RO)
+            {
+                if (tick < 20) AssertNear(HitSparkPlace(front, tick), HitSparkProcedure.PlaceOf(front, tick), 1e-4f, "frente, tick " + tick);
+                var at = HitSparkProcedure.PlaceOf(back, tick);
+                AssertNear(HitSparkPlace(back, tick), at, 1e-4f, "atrás, tick " + tick);
+                if (tick > 0 && at.y < 0f && HitSparkProcedure.PlaceOf(back, tick + 1).y > at.y) bounced = true;
+            }
+            Assert.IsTrue(bounced, "a faísca de trás quica no chão dos pés");
+        }
+
+        [Test]
+        public void HitSpark_EachSparkHasATrailOfThreeFainterSmallerCopies_FR13()
+        {
+            BindHit(120f);
+            var way = HitWay();
+            var flat = new Vector2(way.x, way.z);
+            const int tick = 4;
+            var drawn = With(Draw(tick), spritePage);
+            int alive = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                var s = HitSparkProcedure.SparkOf((HitSparkParams)asset.Authored.Params, Seed, i, flat);
+                if (tick >= s.Life) continue;
+                alive++;
+                float alpha = 254f * (1f - (tick + 1f) / s.Life);
+                float headWidth = -1f;
+                for (int copy = 0; copy < 3; copy++)
+                {
+                    var pivot = anchorBirth + HitSparkPlace(s, tick - copy) * Ro;
+                    int at = drawn.FindIndex(q => Vector3.Distance(q.Pivot, pivot) < 1e-3f);
+                    Assert.GreaterOrEqual(at, 0, "faísca " + i + ", cópia " + copy);
+                    var q = drawn[at];
+                    Assert.AreEqual(alpha * (3 - copy) / 3f, q.Color.a, 1f, "alpha da cópia " + copy);
+                    float width = Vector3.Distance(q.P0, q.P1);
+                    if (copy == 0) headWidth = width;
+                    else Assert.AreEqual((6 - copy) / 6f, width / headWidth, 1e-3f, "escala da cópia " + copy);
+                }
+            }
+            Assert.AreEqual(alive * 3, drawn.Count, "três cópias por faísca viva");
+        }
+
+        [Test]
+        public void HitSpark_CopiesBeforeTheFirstTickAreAtTheFeetAndSparksEndWithTheirLife_FR13()
+        {
+            BindHit(200f);
+            var sprites0 = With(Draw(0), spritePage);
+            Assert.AreEqual(12, sprites0.Count, "quatro faíscas e duas cópias de cada nos pés");
+            Assert.AreEqual(8, sprites0.FindAll(q => Vector3.Distance(q.Pivot, anchorBirth) < 1e-4f).Count);
+            Assert.IsEmpty(With(Draw(30), spritePage), "nenhuma faísca vive 30 ticks");
+        }
+
+        [Test]
+        public void HitSpark_SparksTakeTheEntryColour_FR13()
+        {
+            BindHit(10f, sparkColor: new Color32(20, 20, 20, 255));
+            var sparks = With(Draw(2), spritePage);
+            Assert.IsNotEmpty(sparks);
+            Assert.IsTrue(sparks.TrueForAll(q => q.Color.r == 20 && q.Color.g == 20 && q.Color.b == 20), "quase pretas (EF_HITDARK)");
+            Assert.IsTrue(HitRing(2).TrueForAll(q => q.Color.r == 255), "o anel não muda");
+        }
+
+        [Test]
+        public void HitSpark_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindHit(75f);
+            AssertSameFrameWritesTheSame(5);
+            AssertWriteAllocatesNothing(5);
+        }
     }
 }

@@ -389,7 +389,7 @@ As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (plano §4.9, "Pen
 
 O golpe 0 (`EF_HIT1`) desenhado como no client, e o escuro (180) (plano §4.9, "Golpe padrão"; D43; PLAN-0012 §4.14, D61, D62). Ordem: T18.1, T18.2, T18.3. A T18.2 reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
 
-- [ ] **T18.1** [core] Família `hit_spark` (PLAN-0012 §4.14, revisão 2026-12-10, segunda; D61, D62), testes primeiro: `HitSparkParams` em `EffectProcedureParams.cs`, `HitSparkProcedure` e o registro em `EffectProcedures`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
+- [x] **T18.1** [core] Família `hit_spark` (PLAN-0012 §4.14, revisão 2026-12-10, segunda; D61, D62), testes primeiro: `HitSparkParams` em `EffectProcedureParams.cs`, `HitSparkProcedure` e o registro em `EffectProcedures`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
   *Done when:* `EffectProcedureTests` cobre o rumo para a outra ponta e o sul sem ela, o anel (passo, alpha, funil, some no tick 10), as faíscas (frente e trás, quique, alpha, rastro de três, cor), a mesma imagem para a mesma moldura, 0 B por escrita, `UsesHitsOf` falso e 50 ticks de duração; o `Editor.log` não tem aviso novo.
 
 - [ ] **T18.2** [core] Entradas e dados (D43), depois da T18.1, testes primeiro: `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`, faíscas brancas e `#141414`, valores em `Doubtful`, escala pelo GIF da Chuva de Flechas); `effects/procedural-hit_spark.csv` com o 0 e o 180; sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; `families/hit_spark.csv` com os dois; a nota do `NPC_DARKNESSATTACK` em `skill-effects/npc-1.csv`. (FR-4, FR-10)

@@ -184,6 +184,23 @@ namespace Uninarok.Effects
     // Max − FallStep × (a − FallFrom). Truncado ao inteiro.
     [Serializable] public struct LayeredAlpha { public float Step, Max, FallStep; public int RiseTicks, FallFrom; }
 
+    // Família `hit_spark` (plano 4.14, revisão 2026-12-10, segunda; D61, D62): o golpe padrão do client (EF_HIT1, 0) e o
+    // escuro (EF_HITDARK, 180), feitos em código (rustnarok effects.rs, HitSpark). Um anel em pé que voa dos pés do alvo no
+    // rumo da outra ponta e quatro faíscas de sprite com rastro. Comprimentos em unidades RO.
+    [Serializable] public sealed class HitSparkParams : EffectProcedureParams
+    {
+        public int LengthTicks;                   // duração do efeito
+        public int RingTexture;                   // índice em asset.Textures
+        public int RingTicks;                     // o anel some neste tick
+        public float RingHeightRo;                // centro do anel e saída das faíscas, acima dos pés
+        public float RingInnerRo, RingOuterRo;    // raios do anel
+        public float RingFunnelRo;                // a borda de fora fica tanto adiante no rumo (funil raso)
+        public int RingSides;
+        public string SparkSprite;                // vazio: sem faíscas
+        public Color SparkColor;                  // rgb das faíscas; o alpha vem da vida
+        public EffectRange SparkScale;            // fator do tamanho natural, sorteado por faísca
+    }
+
     // Família `rising_bands` (plano 4.14, D52): faixas em volta da âncora e brilhos que sobem; também as auras de cast
     // (SPEC-0014 FR-10), com os movimentos Turning e Blooming.
     [Serializable] public sealed class RisingBandsParams : EffectProcedureParams
