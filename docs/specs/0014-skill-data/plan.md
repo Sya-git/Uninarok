@@ -553,6 +553,13 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 - **Parte uma vez** (FR-4, D39): a coluna `Loop` de `effects/` aceita `once`; `EffectPart` ganha `bool Once` no fim (os assets serializam por nome, nada existente muda). O `str … once` importado continua só listado.
 - **Ids autorados** (FR-4, D40): ids a partir de 100000 em `effects/`, com o nome do client na `Note`; um teste garante que nenhum colide com o `effectid.lub`.
 
+**Golpe padrão** (revisão 2026-12-10, segunda; FR-4, FR-10; D43). O owner apontou na Chuva de Flechas que o golpe 0 (`EF_HIT1`) aparece como um quadrado difuso: a linha autorada `0,,0,Quad,…/_authored/hit1/flash.quad` de `effects/success.csv` é uma aproximação. O client o desenha em código (rustnarok `effects.rs`, `HitSpark`): um anel (`texture\effect\ring_blue.tga`) que voa do alvo e quatro faíscas (`sprite\이팩트\particle1`) com rastro, 50 ticks de 16 ms. No GIF da Chuva de Flechas (quadro 20) é o anel branco grosso sob o número.
+- **Família**: `hit_spark` da SPEC-0012 (PLAN-0012 §4.14, D61, D62). Nenhuma das oito famílias atende só com campos (D43).
+- **Dados**: entradas `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`; faíscas brancas no 0 e `#141414` no 180), escala pelo GIF quando a da referência sair fora; linhas do 0 e do 180 em `effects/procedural-hit_spark.csv`, sem som (o `effects.txt` não tem `wav` para eles); sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; os dois ids em `families/hit_spark.csv`.
+- **EF_HITDARK (180)**: entra porque `NPC_DARKNESSATTACK` já o usa em `Hit` (`skill-effects/npc-1.csv`), hoje sem linha no FR-4.
+- **Quem toca o 0**: só o papel `Hit` de skills com dano. Primeiras classes e noviço: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE` (as outras com `Hit 0` não causam dano).
+- **Ataque básico** (SPEC-0011): não toca efeito de golpe. A referência toca o 0 em todo golpe com dano (`main.rs`, `attack_sparks`; mais o 1 no crítico). Fica como está, no item do BACKLOG "Efeitos da SPEC-0011 que sobraram".
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -759,6 +766,12 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D41 | As flechas da Chuva de Flechas são entradas da família `projectile`, estendida só por campos (pontos em volta da âncora, espera, ação por direção) | Família nova (mesmo comportamento: objeto que voa da outra ponta a um ponto); código por skill (o FR-10 proíbe) |
 | D42 | Portal: a coluna é um cilindro autorado (tipo da SPEC-0012) e os anéis 0 e 3 reusam os assets importados | Subir o `alphaMax` dos assets `_imported` (gerados; a importação os reescreve); a coluna na família `rising_bands` (é um cilindro parado) |
 
+**Revisão 2026-12-10, segunda (golpe padrão: FR-4, FR-10).** Seções editadas: §4.9, §8 (D43), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo na direção do conjurador | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
+
 ## 9. Riscos
 
 | Risco | Mitigação |
@@ -786,13 +799,13 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
 | FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7, D9, D12 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
-| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40 |
+| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40, D43 |
 | FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
 | FR-7 | 4.1, 4.2, 4.4, 4.7, 6 |
 | FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |
 | FR-9 | 3, 4.6, 5, 6, D10 |
-| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42 |
+| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42, D43 |
 | FR-11 | 1, 2, 3, 4.1, 4.4, 4.5, 4.6, 4.8, 4.9, 5, 6, 7, 9, D2, D14 a D19, D21, D22, D27 a D32 |
 | FR-12 | 1, 2, 3, 4.9, 4.10, 5, 6, 7, 9, D23, D24 |
 | spec §5 (conferência visual) | 2, 3, 4.11, 5, 6, 7, 9, D25, D26 |

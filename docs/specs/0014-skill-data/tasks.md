@@ -385,6 +385,19 @@ As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (plano §4.9, "Pen
 - [x] **T17.7** [quick] Reconferir contra os GIFs, depois das T17.1 a T17.6 e da Fase 13 da SPEC-0015, as nove skills: `SM_MAGNUM`, `MG_SAFETYWALL`, `MG_FROSTDIVER`, `MG_FIREBALL`, `MG_FIREWALL`, `MG_THUNDERSTORM`, `AL_PNEUMA`, `AL_WARP`, `AC_SHOWER`; conferir também que Arremessar Pedra, Lanças de Gelo e Relâmpago continuam como aprovadas. Regenerar a lista. Sem acesso aos GIFs, parar e avisar o owner. (FR-10, spec §5)
   *Done when:* cada uma das nove linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere, nenhuma `não conferida`; a linha de `NV_FIRSTAID` não muda.
 
+## Fase 18: Golpe padrão (FR-4, FR-10)
+
+O golpe 0 (`EF_HIT1`) desenhado como no client, e o escuro (180) (plano §4.9, "Golpe padrão"; D43; PLAN-0012 §4.14, D61, D62). Ordem: T18.1, T18.2, T18.3. A T18.2 reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [ ] **T18.1** [core] Família `hit_spark` (PLAN-0012 §4.14, revisão 2026-12-10, segunda; D61, D62), testes primeiro: `HitSparkParams` em `EffectProcedureParams.cs`, `HitSparkProcedure` e o registro em `EffectProcedures`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
+  *Done when:* `EffectProcedureTests` cobre o rumo para a outra ponta e o sul sem ela, o anel (passo, alpha, funil, some no tick 10), as faíscas (frente e trás, quique, alpha, rastro de três, cor), a mesma imagem para a mesma moldura, 0 B por escrita, `UsesHitsOf` falso e 50 ticks de duração; o `Editor.log` não tem aviso novo.
+
+- [ ] **T18.2** [core] Entradas e dados (D43), depois da T18.1, testes primeiro: `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`, faíscas brancas e `#141414`, valores em `Doubtful`, escala pelo GIF da Chuva de Flechas); `effects/procedural-hit_spark.csv` com o 0 e o 180; sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; `families/hit_spark.csv` com os dois; a nota do `NPC_DARKNESSATTACK` em `skill-effects/npc-1.csv`. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para as duas entradas; os testes `RoSkill*` e `SkillDataReferenceTests` passam; a listagem não mostra o 180 sem linha; no preview o 0 mostra o anel e as faíscas.
+
+- [ ] **T18.3** [quick] Reconferir contra os GIFs, depois da T18.2, as skills das primeiras classes e do noviço que tocam o 0 com dano: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE`. Uma aprovada que não bater volta a `reprovada` com o motivo. Regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada uma das onze linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -394,16 +407,16 @@ As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (plano §4.9, "Pen
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2 |
 | FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3 |
 
 FRs sem cobertura: nenhum.
 
