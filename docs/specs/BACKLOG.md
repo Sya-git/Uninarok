@@ -108,3 +108,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência visual) Visual de estado do Sight / Chama Reveladora (`MG_SIGHT`): a chama que gira em volta do personagem enquanto o estado dura (no GIF do browiki) não é desenhada; precisa de efeitos por status, como o visual das músicas e danças acima.
 - `SkillTimeline.PerBlowEffect` não lê `PerBlowRule.DamageTypes` (`perblow-damagetype` em `globals/base.csv` é importado e ignorado).
 - `SM_BASH` e `AC_DOUBLE` têm `Casting 16` duas vezes (importado e autorado somados); hoje invisível porque o cast é zero.
+- (SPEC-0014, conferência visual) O cliente não desenha carrinho: a troca de aparência de `MC_CHANGECART` e `MC_CARTDECORATE` não aparece.

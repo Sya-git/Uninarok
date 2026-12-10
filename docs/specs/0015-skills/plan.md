@@ -190,7 +190,8 @@ public sealed class SkillTimeline {
     internal void OnRefused(in SKILL_REFUSED p, uint now); internal bool OnPositionJump(uint id, int x, int y, uint now);
     public void Advance(uint now); public void Clear(); }
 ```
-- **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso. `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
+- **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso (D31: em `BeginUse` quando o uso é anunciado e em `OnGround`; não repete o de um cast com tempo da mesma skill). `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
+- **Pacote de abertura** (FR-8, D32): `SKILL_DAMAGE` com `Damage == -30000` faz só `BeginUse` e o movimento: sem golpe no combate, sem número, sem `Hit`, sem `ToTarget`/`BeforeHit`/`Target`/`Hit` e sem efeito por golpe.
 - **Um uso, dois pacotes** (FR-10, D30): o `Used` de um `SKILL_NO_DAMAGE` e o de um `SKILL_DAMAGE` do mesmo lançador e skill, a menos de `UsedMergeMs` (`SkillSettings`, padrão 200) um do outro, são o mesmo uso: o segundo não toca `Caster` nem anuncia `Used`. Entre pacotes do mesmo tipo continua valendo a chave pelo tick.
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
 - **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, §4.5). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`. Revisão FR-16: cada papel recebe as duas pontas e os golpes do resultado, e um `SKILL_DAMAGE` cujos papéis por golpe usam golpes é retido e alinhado (§4.11).
@@ -422,6 +423,8 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D28 | (Owner, 2026-12-09, FR-4) Do `STATUS_CHANGE` o cliente passa a tratar também o ícone 29 (Fingir de Morto), só para a pose; nenhum outro visual de status | Sistema geral de visuais de status (fora de escopo); usar o byte de estado do pacote de entrada (não cobre quem já está à vista) |
 | D29 | (Revisão 2026-12-09, FR-5) Refs `Casting` tocam sem laço forçado; aura, lock-on e marcador continuam em laço, e parte marcada `Loop` dura até o fim do cast | Manter o laço (repete o clarão de um tiro de Disparo Violento); um papel novo só para isso |
 | D30 | (Revisão 2026-12-09, FR-10) Juntar o uso por janela só entre tipos de pacote diferentes | Tirar o tick da chave (engoliria usos rápidos repetidos); não anunciar `Used` no sem-dano (skills só de suporte ficariam sem efeito) |
+| D31 | (Revisão 2026-12-09, FR-5) O nome da skill sem tempo de cast sai no uso | Sair no pacote de cast com tempo 0: Identificar Item e Comércio passariam a mostrar nome |
+| D32 | (Revisão 2026-12-09, FR-8) Reconhecer a abertura pelo dano -30000 | Lista de skills no cliente: o servidor decide quem usa a abertura |
 
 ## 9. Riscos
 

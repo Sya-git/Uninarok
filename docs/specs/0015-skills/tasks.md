@@ -164,6 +164,14 @@
 - [x] **T10.2** [core] Testes primeiro (plan §4.6, D29): refs `Casting` sem laço forçado; aura, lock-on e marcador em laço; parte `Loop` termina no fim do cast. Conferir que cada id usado em `Casting` que precisa durar o cast tem a parte marcada `Loop`. (FR-5)
   *Done when:* os testes passam; o clarão de Disparo Violento toca uma vez no cast; a lista de ids de `Casting` conferidos vai no relatório.
 
+## Fase 11: Correções da conferência do Mercador (FR-5, FR-8)
+
+- [ ] **T11.1** [core] Testes primeiro (plan §4.4, D31): skill sem tempo de cast mostra o rótulo no uso, uma vez (dano, sem dano e chão); com tempo de cast não repete; `HideName` e monstros não mostram. (FR-5)
+  *Done when:* os testes de timeline passam, inclusive o de alocação zero.
+
+- [ ] **T11.2** [core] Testes primeiro (plan §4.4, D32): pacote com `Damage == -30000` anuncia o uso e o movimento, sem golpe, número, `Hit` nem efeitos de acerto; o pacote de dano seguinte funciona normal. (FR-8)
+  *Done when:* os testes de timeline passam.
+
 ---
 
 ## Aceitação pelo responsável (não são tarefas)

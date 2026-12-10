@@ -526,6 +526,8 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 **Cura** (revisão 2026-12-09). A referência escolhe o efeito pela quantidade curada (7, 312, 313, 325). Aqui o uso sem dano toca **sempre** o 312 (verde), autorado, qualquer que seja a quantidade (owner, 2026-12-09).
 
+**Cavalo-de-Pau** (revisão 2026-12-09, FR-10). O `cartrevolution.str` do 170 só tem os raios e o anel vermelho; o rustnarok desenha em código (`prims/first.rs`, `CART_REVOLUTION`) a cúpula e o anel amarelo. O 170 ganha uma linha autorada com as duas partes: o str existente e uma entrada `layered_parts`, na escala do GIF.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
