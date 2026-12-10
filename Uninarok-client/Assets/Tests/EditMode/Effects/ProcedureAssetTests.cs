@@ -786,6 +786,20 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        // Bênção (42): a escala vem do GIF do browiki, medida em proporção ao personagem (decisão do owner, 2026-12-09):
+        // anjos à altura da cabeça, brilho de duas células de lado, faíscas bem menores que um anjo; os ritmos são os do
+        // rustnarok.
+        [Test]
+        public void LayeredParts_BlessingScaleFollowsTheGif_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(42)).Authored.Params;
+            Assert.AreEqual(new Vector2(5f, 5f), p.Parts[0].Half, "meia largura do brilho");
+            for (int i = 1; i <= 4; i++) Assert.AreEqual(20f, p.Parts[i].Lift, "altura do anjo " + i);
+            Assert.AreEqual(0.45f, p.Parts[5].Scale.Min, 1e-5f, "escala das faíscas");
+            Assert.AreEqual(0.45f, p.Parts[5].Scale.Max, 1e-5f, "escala das faíscas");
+            Assert.AreEqual(150, p.LengthTicks, "ritmo do rustnarok");
+        }
+
         // O lock-on (60) segue o alvo em laço; o marcador de célula (513) fica onde nasceu (SPEC-0014 FR-10).
         [TestCase(60, true)]
         [TestCase(513, false)]

@@ -15,8 +15,8 @@ Valores aceitos em `Resultado`:
 Contagens (skills na lista: 366):
 
 - não conferida: 340
-- aprovada: 21
-- reprovada: 3
+- aprovada: 22
+- reprovada: 2
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -52,7 +52,7 @@ Contagens (skills na lista: 366):
 | 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | reprovada | A aura confere e o 39 toca uma vez, pelo Caster (sem dano; o Target não toca), mas o 39 só tem o som: faltam o brilho e a garrafa do GIF. O rustnarok desenha o 39 em código (prims/first.rs, HOLY_WATER): falta a entrada dele na família layered_parts. Conferido no preview e no código, não em jogo. |
 | 32 | AL_CRUCIS | Signum Crucis | Signum Crucis | JT_SUPERNOVICE | Caster 40; Target 40; Hit 0 | aprovada | A aura e a cruz 40 conferem; o servidor manda um 0x09CB só para o noviço (os inimigos da área não recebem pacote) e o 40 toca uma vez, pelo Caster. Conferido no preview e no código, não em jogo. |
 | 33 | AL_ANGELUS | Angelus | Angelus | JT_SUPERNOVICE | Caster 41; Target 41; Hit 0 | aprovada | A aura e o 41 (sino, anéis e penas) conferem com o GIF; o servidor manda um 0x09CB por membro do grupo, com ele mesmo de lançador, e o Caster 41 toca uma vez em cada um. Conferido no preview e no código, não em jogo. |
-| 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1; Success 42 | reprovada | O uso chega sem dano (0x09CB) e toca o Success 42 no alvo, uma vez (Target e Hit só com dano). No preview o 42 tem os quatro anjos animados, o brilho ciano deitado e as faíscas do GIF, mas fora de escala: os anjos ficam 5 células acima dos pés (no GIF, à altura da cabeça), o brilho tem 4 células de lado (no GIF, cerca de 1,5) e as faíscas têm metade do tamanho de um anjo (no GIF, bem menores). Valores do rustnarok (Lift 25, meia largura 10, tamanho natural). Conferido no preview e no código, não em jogo. |
+| 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1; Success 42 | aprovada | O uso chega sem dano (0x09CB) e toca o Success 42 no alvo, uma vez (Target e Hit só com dano). Depois da T14.4, com a escala medida no GIF em proporção ao personagem: os anjos animados ficam de 0,9 a 1,3 da altura do boneco acima dos pés, à altura da cabeça como no GIF (Lift 20), o brilho ciano deitado tem duas células de lado (cerca de 0,9 da altura do boneco, como no GIF) e as faíscas têm 0,45 do tamanho natural, bem menores que um anjo. Fica uma diferença de ritmo, mantido o do rustnarok: as faíscas se afastam até umas três células, no GIF ficam perto do corpo. Conferido no preview, com uma noviça de referência, e no código, não em jogo. |
 | 35 | AL_CURE | Cure | Medicar | JT_SUPERNOVICE | Target 66; Hit 0; Success 66; PorGolpe 12 | aprovada | Sem dano: o Success 66 (figura, bolha e brilhos verdes) toca uma vez no alvo, como no GIF; no GIF a figura sai dourada porque soma sobre a grama. Conferido no preview e no código, não em jogo. |
 | 40 | MC_IDENTIFY | Item Appraisal | Identificar Item | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
 | 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
