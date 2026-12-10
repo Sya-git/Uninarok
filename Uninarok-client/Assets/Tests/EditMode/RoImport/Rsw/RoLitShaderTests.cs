@@ -9,7 +9,6 @@ namespace Uninarok.RoImport.Tests
     // TASKS-0006 T10.1 (FR-8, plano 4.4, D21): o shader Uninarok/RoLit limita a luz como o cliente,
     // cor = albedo · min(1, ambiente + max(0, N·L) · sol) por canal. Um quad virado para o sol (N·L = 1) é renderizado por uma
     // câmera ortográfica numa textura 4 × 4 e lido de volta. Ambiente plano e sol definidos no teste; sem sombra nem neblina.
-    [Ignore("pending T10.2")]
     public class RoLitShaderTests
     {
         const string ShaderName = "Uninarok/RoLit";
@@ -27,10 +26,15 @@ namespace Uninarok.RoImport.Tests
         SphericalHarmonicsL2 _ambientProbe;
         Light _previousSun;
         bool _fog;
+        readonly List<Light> _silenced = new List<Light>();
 
         [SetUp]
         public void SetUp()
         {
+            // A cena do teste pode ter outras luzes (a cena padrão tem uma direcional); elas somariam como luzes adicionais.
+            foreach (var other in Object.FindObjectsByType<Light>())
+                if (other.enabled) { other.enabled = false; _silenced.Add(other); }
+
             _ambientMode = RenderSettings.ambientMode;
             _ambientLight = RenderSettings.ambientLight;
             _ambientProbe = RenderSettings.ambientProbe;
@@ -84,6 +88,9 @@ namespace Uninarok.RoImport.Tests
             RenderSettings.ambientProbe = _ambientProbe;
             RenderSettings.sun = _previousSun;
             RenderSettings.fog = _fog;
+            foreach (var other in _silenced)
+                if (other != null) other.enabled = true;
+            _silenced.Clear();
         }
 
         T Own<T>(T o) where T : Object
