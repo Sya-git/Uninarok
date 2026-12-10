@@ -108,3 +108,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência visual) Visual de estado do Sight / Chama Reveladora (`MG_SIGHT`): a chama que gira em volta do personagem enquanto o estado dura (no GIF do browiki) não é desenhada; precisa de efeitos por status, como o visual das músicas e danças acima.
 - `SkillTimeline.PerBlowEffect` não lê `PerBlowRule.DamageTypes` (`perblow-damagetype` em `globals/base.csv` é importado e ignorado).
 - `SM_BASH` e `AC_DOUBLE` têm `Casting 16` duas vezes (importado e autorado somados); hoje invisível porque o cast é zero.
+- (SPEC-0014 T13.5) `SkillDataReferenceTests.Fr5_MagnumBreak_HitsAre49And17` falha: espera `Hit 49, 17`, mas desde a T13.5 Magnum Break tem só `Hit 49` (a cúpula 17 é o papel Caster); o teste não acompanhou os dados.

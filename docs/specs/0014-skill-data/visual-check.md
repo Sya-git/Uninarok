@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 350
-- aprovada: 12
-- reprovada: 3
+- não conferida: 351
+- aprovada: 13
+- reprovada: 1
 - sem GIF: 0
 - fora do escopo: 1
 
@@ -28,7 +28,7 @@ Contagens (skills na lista: 366):
 | 143 | NV_TRICKDEAD | Play Dead | Fingir de Morto | JT_NOVICE | sem efeito; PorGolpe 16 | não conferida | A pose de Fingir de Morto (pelo status, 75a965c5c) só se confere em jogo; no GIF o personagem cai, sem efeito. |
 | 5 | SM_BASH | Bash | Golpe Fulminante | JT_SUPERNOVICE | Casting 16; Hit 0, 1; PorGolpe 16 | aprovada | Cast instantâneo; o clarão 16 por golpe toca uma vez e os golpes 0 e 1 conferem com o GIF. Conferido no preview e no código, não em jogo. |
 | 6 | SM_PROVOKE | Provoke | Provocar | JT_SUPERNOVICE | Target 67; Casting 16; Hit 0; Success 67; PorGolpe 16 | aprovada | Sem dano: só o Success 67 no alvo, uma vez; confere com o GIF. Conferido no preview e no código, não em jogo. |
-| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49 | reprovada | A cúpula 17 confere, mas o clarão 16 por golpe (raios brancos que sobram depois da cúpula) não aparece no GIF; e, pelo código, o Caster 17 toca duas vezes (no pacote de dano e no 0x09CB em si mesmo). |
+| 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49 | não conferida | A cúpula 17 toca uma vez por uso, com e sem alvos (0015 T10.1; pelos testes), e o clarão 16 por golpe saiu (T13.5): confere com o GIF, que mostra uma só cúpula. Fica o Hit 49 no alvo, que o GIF não mostra (a cúpula cobre o alvo no acerto); só se confere em jogo. Sem cast em renewal: o Casting 16 não toca. |
 | 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; PorGolpe 16 | aprovada | Depois da T13.4 o 11 toca uma vez (Caster, no 0x09CB); confere com o GIF. Conferido no preview e no código, não em jogo. |
 | 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | fora do escopo | A chama que gira em volta do mago é visual do estado Sight (efeitos por status, BACKLOG); a skill em si não tem efeito, como no cliente. |
 | 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | aprovada | A aura de cast e os golpes 0 e 1 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
@@ -67,7 +67,7 @@ Contagens (skills na lista: 366):
 | 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Casting 16; Hit 0, 1; PorGolpe 16 | não conferida | Depois da T13.4 o clarão 16 toca uma vez (por golpe) e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
 | 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida | Sem clarão no conjurador, como no GIF, e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
 | 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente (a janela de escolha do item não é desta lista). |
-| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | reprovada | O 16 do golpe toca uma vez (T13.4), e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF (preview). Fica o Casting 16 em laço durante todo o cast (no GIF toca uma vez no início; 0015 T10.2). |
+| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | aprovada | O clarão 16 toca uma vez no início do cast (0015 T10.2, sem laço) e de novo no golpe (PorGolpe), e o lock-on (60) fica em laço no alvo durante o cast: confere com o GIF. Conferido no preview e no código, não em jogo. |
 | 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | não conferida |  |
 | 153 | MC_CARTREVOLUTION | Cart Revolution | Cavalo-de-Pau | JT_MERCHANT | Caster 170; Casting 170; Hit 170 | não conferida |  |
 | 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |

@@ -279,9 +279,11 @@ namespace Uninarok.World
             if (_db == null) return;
             int group = _moments.BeginGroup();
             if (group < 0) return; // sem grupo, um laço não teria quem o terminasse
+            // Aura, lock-on e marcador ficam em laço até o fim do cast, qualquer que seja a parte.
             _group[slot] = group;
             var caster = new SkillPlace(SkillPlaceKind.Unit, unitId: c.CasterId, fromId: c.TargetId); // no chão o alvo é 0
-            StartRoles(c.SkillId, 0, SkillEffectRole.Casting, caster, now, group, true);
+            // Sem laço forçado (D29): cada parte toca uma vez, salvo a marcada Loop, que dura até o fim do cast (o grupo).
+            StartRoles(c.SkillId, 0, SkillEffectRole.Casting, caster, now, group);
             if ((flags & SkillFlags.HideCastAura) == 0)
             {
                 int aura = _db.CastAura(c.Element);

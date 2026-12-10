@@ -4516,7 +4516,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5049,7 +5049,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5062,7 +5062,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5075,7 +5075,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5088,7 +5088,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5101,7 +5101,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -5114,7 +5114,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
@@ -8780,7 +8780,7 @@ MonoBehaviour:
     Cue: {fileID: 11400000, guid: cea1512be5fe29244934eeb65f975b2b, type: 2}
     DelayMs: 0
     DurationMs: 0
-    Loop: 0
+    Loop: 1
     Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
