@@ -554,7 +554,7 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 - **Ids autorados** (FR-4, D40): ids a partir de 100000 em `effects/`, com o nome do client na `Note`; um teste garante que nenhum colide com o `effectid.lub`.
 
 **Golpe padrão** (revisão 2026-12-10, segunda; FR-4, FR-10; D43). O owner apontou na Chuva de Flechas que o golpe 0 (`EF_HIT1`) aparece como um quadrado difuso: a linha autorada `0,,0,Quad,…/_authored/hit1/flash.quad` de `effects/success.csv` é uma aproximação. O client o desenha em código (rustnarok `effects.rs`, `HitSpark`): um anel (`texture\effect\ring_blue.tga`) que voa do alvo e quatro faíscas (`sprite\이팩트\particle1`) com rastro, 50 ticks de 16 ms. No GIF da Chuva de Flechas (quadro 20) é o anel branco grosso sob o número.
-- **Família**: `hit_spark` da SPEC-0012 (PLAN-0012 §4.14, D61, D62). Nenhuma das oito famílias atende só com campos (D43).
+- **Família**: `hit_spark` da SPEC-0012 (PLAN-0012 §4.14, D62, D63). Nenhuma das oito famílias atende só com campos (D43).
 - **Dados**: entradas `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`; faíscas brancas no 0 e `#141414` no 180), escala pelo GIF quando a da referência sair fora; linhas do 0 e do 180 em `effects/procedural-hit_spark.csv`, sem som (o `effects.txt` não tem `wav` para eles); sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; os dois ids em `families/hit_spark.csv`.
 - **EF_HITDARK (180)**: entra porque `NPC_DARKNESSATTACK` já o usa em `Hit` (`skill-effects/npc-1.csv`), hoje sem linha no FR-4.
 - **Quem toca o 0**: só o papel `Hit` de skills com dano. Primeiras classes e noviço: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE` (as outras com `Hit 0` não causam dano).
@@ -788,7 +788,7 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 
 | # | Decisão | Rejeitado |
 |---|---|---|
-| D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo na direção do conjurador | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
+| D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo para onde o alvo está virado (PLAN-0012 D63) | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
 
 **Revisão 2026-12-10, terceira (Cavaleiro: FR-2, FR-5, FR-7, FR-10).** Seções editadas: §4.9, §8 (D44 a D49), §10.
 

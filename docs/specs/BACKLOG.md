@@ -110,3 +110,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - `SM_BASH` e `AC_DOUBLE` têm `Casting 16` duas vezes (importado e autorado somados); hoje invisível porque o cast é zero.
 - (SPEC-0014, conferência visual) O cliente não desenha carrinho: a troca de aparência de `MC_CHANGECART` e `MC_CARTDECORATE` não aparece.
 - (SPEC-0014 T16.1) `RoSkillCsv`: uma linha autorada com uma vírgula a mais (dentro da nota) é pulada com só um aviso no relatório e a importação segue sem ela; o `SkillData()` não falha nem avisa no console.
+- (SPEC-0014 D49 / SPEC-0011) Golpe padrão por arma: o original mostra o golpe 0 em todo golpe de arma com dano (ataque básico e skills de arma); o client só o toca nas skills que o têm nos dados.
