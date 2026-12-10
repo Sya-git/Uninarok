@@ -86,7 +86,7 @@ MonoBehaviour:
   - 'Action: 0 (frame 0 only, balls.rs), source rustnarok 5f860af, a verificar'
   - 'LaunchTicks: 0, 4, 8, 12 (SPEAR_TICKS), source rustnarok 5f860af, a verificar'
   - 'FlightTicks: 15 (SPEAR_LIFE), source rustnarok 5f860af, a verificar'
-  - 'RiseCells: 3 cells (15 RO, SPEAR_RISE, como no 24), source rustnarok 5f860af, a verificar'
+  - 'RiseCells: 1.4 cells (PLAN-0014 D53: o meio do pilar onde a lança aparece no GIF, quadros 13 a 17; o rustnarok usa 15 RO), source rustnarok 5f860af mudado pelo GIF, a verificar'
   - "Scale: 1 (sem escala na refer\xEAncia; a lan\xE7a sai com cerca de 0,9 da altura do cavaleiro, como no GIF), source rustnarok 5f860af, a verificar"
   - 'Looks[0]: (255, 255, 255) alpha 254, source rustnarok 5f860af, a verificar'
   - 'Looks[1]: (255, 255, 255) alpha 180, source rustnarok 5f860af, a verificar'
@@ -95,7 +95,7 @@ MonoBehaviour:
   - 'NearCells: 0.6 cells (some a 3 unidades da mira, FIRE_BALL_NEAR), source rustnarok 5f860af, a verificar'
   - 'TurnToBearing: true (spear_turn), source rustnarok 5f860af, a verificar'
   - 'SrcBlend/DstBlend: 5 / 6, source rustnarok 5f860af, a verificar'
-  - "HitOnArrival: true (PLAN-0014 D46, PLAN-0012 D59: o golpe sai na chegada da \xFAltima lan\xE7a), source rustnarok 5f860af, a verificar"
+  - "HitOnArrival: false (PLAN-0014 D53: no GIF o n\xFAmero sai com o uso, quadro 13), source rustnarok 5f860af mudado pelo GIF, a verificar"
   Row:
     Space: 0
     AttachedEntity: 0
@@ -243,7 +243,7 @@ MonoBehaviour:
         Action: 0
         LaunchTicks: 0000000004000000080000000c000000i
         FlightTicks: 15
-        RiseCells: 3
+        RiseCells: 1.4
         Scale: 1
         Looks:
         - {r: 1, g: 1, b: 1, a: 0.99607843}
@@ -255,7 +255,7 @@ MonoBehaviour:
         Texture: 0
         HopCells: 0
         SpinPerTick: 0
-        HitOnArrival: 1
+        HitOnArrival: 0
         AroundCells: []
         AimAnchor: 0
         PointRiseCells: 0

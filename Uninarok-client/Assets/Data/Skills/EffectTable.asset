@@ -4201,6 +4201,12 @@ MonoBehaviour:
     PartCount: 1
     Source: 2
     ToCheck: 1
+  - Id: 100003
+    Name: 
+    FirstPart: 951
+    PartCount: 1
+    Source: 2
+    ToCheck: 1
   Parts:
   - Kind: 5
     Asset: texture/effect/_authored/hit_spark/0.proc
@@ -17504,6 +17510,20 @@ MonoBehaviour:
     Once: 0
   - Kind: 5
     Asset: texture/effect/_authored/projectile/100002.proc
+    Wav: 
+    Cue: {fileID: 0}
+    DelayMs: 0
+    DurationMs: 0
+    Loop: 0
+    Duplicates: 1
+    DuplicateIntervalMs: 0
+    Attached: 0
+    HeightOffset: 0
+    Scale: 1
+    Direction: 0
+    Once: 0
+  - Kind: 5
+    Asset: texture/effect/_authored/hit_spark/100003.proc
     Wav: 
     Cue: {fileID: 0}
     DelayMs: 0

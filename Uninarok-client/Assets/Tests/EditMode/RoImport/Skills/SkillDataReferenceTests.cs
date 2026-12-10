@@ -382,21 +382,22 @@ namespace Uninarok.RoImport.Tests
         static int[] Ids(SkillEffectRef[] refs, SkillEffectRole role) => refs.Where(r => r.Role == role).Select(r => r.EffectId).ToArray();
 
         [Test]
-        public void Fr5_Pierce_NoHitOnEveryBlow_AndTheDefaultHitOnTheFirst()
+        public void Fr5_Pierce_NoHitOnEveryBlow_AndTheGoldHitOnTheFirst()
         {
             var refs = EffectRefs("KN_PIERCE");
             Assert.That(Ids(refs, SkillEffectRole.Hit), Is.Empty, Describe(refs));
-            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 0 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 100003 }), Describe(refs) + " (D51: anel dourado)");
             Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 148 }), Describe(refs));
         }
 
         [Test]
-        public void Fr5_BrandishSpear_144OnlyOnUse_70OnTheFirstBlow_NoPerBlow_NameOnUse()
+        public void Fr5_BrandishSpear_144OnlyOnUse_70WhenStruck_NoPerBlow_NameOnUse()
         {
             var refs = EffectRefs("KN_BRANDISHSPEAR");
             Assert.That(Ids(refs, SkillEffectRole.Casting), Is.Empty, Describe(refs));
             Assert.That(Ids(refs, SkillEffectRole.Target), Is.Empty, Describe(refs));
-            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 70 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Struck), Is.EqualTo(new[] { 70 }), Describe(refs) + " (D50: no pacote)");
             Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 144 }), Describe(refs));
 
             int id = _ref.SkillId("KN_BRANDISHSPEAR");
@@ -425,10 +426,10 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        public void Fr5_SpearStab_HasTheDefaultHit()
+        public void Fr5_SpearStab_HasTheGoldHit()
         {
             var refs = EffectRefs("KN_SPEARSTAB");
-            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 0 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 100003 }), Describe(refs) + " (D51: anel dourado)");
             Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 150 }), Describe(refs));
         }
 
@@ -457,10 +458,10 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        public void Fr3_Fr5_ChargeAttack_UsesAttack_AndHits0And1()
+        public void Fr3_Fr5_ChargeAttack_UsesAttack_AndHit1Only()
         {
             var refs = EffectRefs("KN_CHARGEATK");
-            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 0, 1 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 1 }), Describe(refs) + " (D52: sem o golpe 0)");
             Assert.That(Ids(refs, SkillEffectRole.Casting), Is.Empty, Describe(refs));
             Assert.AreEqual(SkillAction.Attack, Db.Motion(_ref.SkillId("KN_CHARGEATK"), CasterKind.Player).Use);
         }

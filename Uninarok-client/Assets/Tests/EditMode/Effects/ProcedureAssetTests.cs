@@ -48,6 +48,7 @@ namespace Uninarok.Effects.Tests
         // O golpe padrão (0) e o escuro (180) (SPEC-0014 D43; PLAN-0012 D61, D62; rustnarok effects.rs HitSpark).
         const string Hit0 = "texture/effect/_authored/hit_spark/0.proc";
         const string Hit180 = "texture/effect/_authored/hit_spark/180.proc";
+        const string HitGold = "texture/effect/_authored/hit_spark/100003.proc";   // anel dourado (SPEC-0014 D51)
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -152,6 +153,7 @@ namespace Uninarok.Effects.Tests
             (Spear80, "projectile", typeof(ProjectileParams)),
             (Hit0, "hit_spark", typeof(HitSparkParams)),
             (Hit180, "hit_spark", typeof(HitSparkParams)),
+            (HitGold, "hit_spark", typeof(HitSparkParams)),
         };
 
         static EffectAsset Load(string key)
@@ -230,6 +232,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(Spear80);
             AssertTextures(Hit0, "texture/effect/ring_blue.tga");
             AssertTextures(Hit180, "texture/effect/ring_blue.tga");
+            AssertTextures(HitGold, "texture/effect/ring_yellow.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -441,8 +444,8 @@ namespace Uninarok.Effects.Tests
         }
 
         // Lança Bumerangue (80; SPEC-0014 D46, PLAN-0012 D59): quatro lanças do sprite 창 nos ticks 0, 4, 8 e 12, cada uma voando
-        // 15 ticks a 15 RO (3 células) do chão, alpha 254, 180, 130 e 80, virada para o voo, sumindo a 3 unidades da mira; o
-        // golpe chega com a última (HitOnArrival).
+        // 15 ticks, alpha 254, 180, 130 e 80, virada para o voo, sumindo a 3 unidades da mira. Revisão D53: 1,4 célula do chão
+        // (meio do pilar no GIF, não os 15 RO do rustnarok) e sem HitOnArrival (o número sai com o uso no GIF).
         [Test]
         public void Spear80_HasTheReferenceValues_AndUsesHits_FR10()
         {
@@ -452,12 +455,12 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0, p.Action);
             CollectionAssert.AreEqual(new[] { 0, 4, 8, 12 }, p.LaunchTicks);
             Assert.AreEqual(15, p.FlightTicks);
-            Assert.AreEqual(3f, p.RiseCells, 1e-5f, "15 RO, como no 24");
+            Assert.AreEqual(1.4f, p.RiseCells, 1e-5f, "meio do pilar no GIF (D53)");
             CollectionAssert.AreEqual(new byte[] { 254, 180, 130, 80 }, p.Looks.Select(c => ((Color32)c).a).ToArray());
             Assert.IsTrue(p.Looks.All(c => ((Color32)c).r == 255 && ((Color32)c).g == 255 && ((Color32)c).b == 255), "brancas");
             Assert.AreEqual(0.6f, p.NearCells, 1e-5f, "3 unidades");
             Assert.IsTrue(p.TurnToBearing);
-            Assert.IsTrue(p.HitOnArrival);
+            Assert.IsFalse(p.HitOnArrival, "D53: o número não espera as lanças");
             Assert.AreEqual((0, 0f, 0f, 0), (p.WaitTicks, p.HopCells, p.SpinPerTick, p.AroundCells?.Length ?? 0));
             Assert.IsFalse(p.ActionByDirection);
             AssertLine(a, "SpriteName", p.SpriteName);
@@ -474,7 +477,7 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, "HitOnArrival", Text(p.HitOnArrival));
 
             var index = Index();
-            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, Spear80)], "o golpe espera as lanças");
+            Assert.IsFalse(index.UsesHits[Array.IndexOf(index.Keys, Spear80)], "o golpe não espera as lanças (D53)");
         }
 
         [Test]
@@ -1009,6 +1012,7 @@ namespace Uninarok.Effects.Tests
         // 10 ticks; quatro faíscas de particle1, brancas no 0 e #141414 no 180 (EF_HITDARK). A escala das faíscas é a da referência.
         [TestCase(Hit0, 255)]
         [TestCase(Hit180, 20)]
+        [TestCase(HitGold, 255)]
         public void Hits_HaveTheReferenceValues_FR10(string key, int grey)
         {
             var a = Load(key);
@@ -1034,6 +1038,7 @@ namespace Uninarok.Effects.Tests
 
         [TestCase(Hit0)]
         [TestCase(Hit180)]
+        [TestCase(HitGold)]
         public void Hits_DrawTheRingAndTheSparkSprite_FR10(string key)
         {
             Bind(key, 1);
