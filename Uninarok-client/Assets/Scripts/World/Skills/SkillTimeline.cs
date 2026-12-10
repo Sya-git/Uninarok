@@ -68,6 +68,14 @@ namespace Uninarok.World
             public bool Set;
         }
 
+        // A postura armada do Auto Counter (FR-10, D37): do SKILL_CAST até Until; o 0x01B9 nesse tempo é o contra-ataque.
+        struct Stance
+        {
+            public uint CasterId, Starts, Until;
+            public int SkillId, Level;
+            public bool Set;
+        }
+
         struct PendingEnd
         {
             public int Slot, Generation;
@@ -80,6 +88,7 @@ namespace Uninarok.World
         readonly SkillCast[] _cast;
         readonly int[] _group;
         readonly CastNamed[] _castNamed;
+        readonly Stance[] _stance;
         readonly PendingEnd[] _pending;
         readonly OverheadLabel[] _labels;
         readonly HashSet<int> _missingRows = new HashSet<int>();
@@ -112,6 +121,7 @@ namespace Uninarok.World
             _group = new int[_slots];
             for (int i = 0; i < _group.Length; i++) _group[i] = -1;
             _castNamed = new CastNamed[_slots];
+            _stance = new Stance[_slots];
             _pending = new PendingEnd[Mathf.Max(1, pending)];
             _labels = new OverheadLabel[settings != null ? Mathf.Max(1, settings.LabelPool) : 32];
             _hits = new SkillEvent[Mathf.Max(1, pending)];
@@ -202,6 +212,9 @@ namespace Uninarok.World
             }
         }
 
+        // Quanto a postura fica armada por nível (SPEC-0014 FR-7, D37); 0 sem a constante.
+        int AutoCounterMsPerLevel => _db != null ? Mathf.Max(0, (int)_db.Constant(SkillConstantKey.AutoCounterMsPerLevel).Number) : 0;
+
         bool IsAutoCounter(int skillId) => _db != null && _db.TryGetSkill(skillId, out var r) && r.IdName == AutoCounterIdName;
 
         /// <summary>
@@ -242,6 +255,8 @@ namespace Uninarok.World
             {
                 // A postura de Auto Counter: o uso mantido pelo tempo da SPEC-0014, sem barra, sem aura (FR-5).
                 _combat?.StartSkillUse(slot, MotionOf(p.SourceId, skillId), now, 0, AutoCounterMs);
+                // Armada até o nível chegar no 0x09CB; antes dele, pelo tempo da postura (D37).
+                _stance[slot] = new Stance { CasterId = p.SourceId, SkillId = skillId, Starts = now, Until = unchecked(now + (uint)AutoCounterMs), Set = true };
                 return;
             }
             if (castMs <= 0) return;
@@ -316,10 +331,26 @@ namespace Uninarok.World
 
         // ---- fim (FR-6) ----
 
+        /// <summary>
+        /// O <c>0x01B9</c> (FR-6, FR-10; D37): com cast em curso, toca o <c>Interrupted</c> da skill do cast e o termina; sem cast e
+        /// com a postura do Auto Counter armada, é o contra-ataque: toca o <c>Interrupted</c> da skill da postura e a desarma.
+        /// </summary>
         internal void OnCancel(uint id, uint now)
         {
             if (_model == null || !_model.TryGetSlot(id, out int slot) || slot >= _slots) return;
-            EndCast(slot, now, cancelled: true, ownLog: true);
+            var onCaster = new SkillPlace(SkillPlaceKind.Unit, unitId: id);
+            if (_cast[slot].Generation != 0)
+            {
+                StartRoles(_cast[slot].SkillId, _cast[slot].Level, SkillEffectRole.Interrupted, onCaster, now);
+                EndCast(slot, now, cancelled: true, ownLog: true);
+                return;
+            }
+            ref var stance = ref _stance[slot];
+            if (!stance.Set || stance.CasterId != id) return;
+            bool armed = (int)(now - stance.Until) <= 0;
+            int skillId = stance.SkillId, level = stance.Level;
+            stance = default;
+            if (armed) StartRoles(skillId, level, SkillEffectRole.Interrupted, onCaster, now);
         }
 
         /// <summary>
@@ -588,7 +619,7 @@ namespace Uninarok.World
                 StartRoles(p.SkillId, level, SkillEffectRole.ToTarget,
                            new SkillPlace(SkillPlaceKind.Travel, unitId: p.TargetId, fromId: p.SourceId, launches: now, arrives: first,
                                           hits: (short)hits), now, filter: SkillPartFilter.NoHits);
-                StartHitRoles(p.SkillId, level, target, first, now, filter);
+                StartHitRoles(p.SkillId, level, target, first, now, filter, firstHit: true);
             }
             else
             {
@@ -596,7 +627,7 @@ namespace Uninarok.World
                 for (int i = 0; i < hits; i++)
                 {
                     uint at = unchecked(first + (uint)(i * gap));
-                    StartHitRoles(p.SkillId, level, target, at, now, filter);
+                    StartHitRoles(p.SkillId, level, target, at, now, filter, firstHit: i == 0);
                     AddHit(new SkillEvent(SkillEventKind.Hit, at, p.SourceId, p.TargetId, 0, p.SkillId, level, motionMs: p.AttackMt,
                                           damage: p.Damage, hits: (short)hits, hitIndex: (short)i));
                 }
@@ -608,19 +639,21 @@ namespace Uninarok.World
 
         int HitAlignWaitMs => _settings != null ? Mathf.Max(0, _settings.HitAlignWaitMs) : FallbackHitAlignWaitMs;
 
-        // Os papéis de um acerto no momento "at": BeforeHit com a antecedência (nunca antes de agora), Target e Hit.
-        void StartHitRoles(int skillId, int level, in SkillPlace place, uint at, uint now, SkillPartFilter filter)
+        // Os papéis de um acerto no momento "at": BeforeHit com a antecedência (nunca antes de agora), Target e Hit; no acerto 0
+        // do resultado, também FirstHit (D36).
+        void StartHitRoles(int skillId, int level, in SkillPlace place, uint at, uint now, SkillPartFilter filter, bool firstHit)
         {
             uint before = unchecked(at - (uint)BeforeHitLeadMs);
             if ((int)(before - now) < 0) before = now;
             StartRoles(skillId, level, SkillEffectRole.BeforeHit, place, before, filter: filter);
             StartRoles(skillId, level, SkillEffectRole.Target, place, at, filter: filter);
             StartRoles(skillId, level, SkillEffectRole.Hit, place, at, filter: filter);
+            if (firstHit) StartRoles(skillId, level, SkillEffectRole.FirstHit, place, at, filter: filter);
         }
 
         // ---- resultados retidos (FR-16, D24) ----
 
-        // Algum papel do resultado (ToTarget, BeforeHit, Target, Hit) tem uma parte que usa golpes.
+        // Algum papel do resultado (ToTarget, BeforeHit, Target, Hit, FirstHit) tem uma parte que usa golpes.
         bool RolesUseHits(int skillId, int level)
         {
             if (_db == null) return false;
@@ -632,7 +665,7 @@ namespace Uninarok.World
                 var r = refs.Array[refs.Offset + i];
                 if (r.Level != 0 && r.Level != level) continue;
                 if (r.Role != SkillEffectRole.ToTarget && r.Role != SkillEffectRole.BeforeHit && r.Role != SkillEffectRole.Target
-                    && r.Role != SkillEffectRole.Hit) continue;
+                    && r.Role != SkillEffectRole.Hit && r.Role != SkillEffectRole.FirstHit) continue;
                 if (_moments.UsesHits(r.EffectId)) return true;
             }
             return false;
@@ -685,7 +718,7 @@ namespace Uninarok.World
             var target = new SkillPlace(SkillPlaceKind.Unit, unitId: h.TargetId, fromId: h.CasterId, hits: (short)h.Hits);
             for (int i = 0; i < moments.Length; i++)
             {
-                StartHitRoles(h.SkillId, h.Level, target, moments[i], now, SkillPartFilter.NoHits);
+                StartHitRoles(h.SkillId, h.Level, target, moments[i], now, SkillPartFilter.NoHits, firstHit: i == 0);
                 AddHit(new SkillEvent(SkillEventKind.Hit, moments[i], h.CasterId, h.TargetId, 0, h.SkillId, h.Level, motionMs: h.AttackMt,
                                       damage: h.Damage, hits: (short)h.Hits, hitIndex: (short)i));
             }
@@ -722,10 +755,22 @@ namespace Uninarok.World
             int level = p.Level;
             BeginUse(p.SourceId, p.TargetId, p.SkillId, level, now, now, 0, m.Use, damage: false);
             StartUseMotion(p.SourceId, m, now, 0);
+            ArmStanceLevel(p.SourceId, p.SkillId, level);
             uint on = p.TargetId != 0 ? p.TargetId : p.SourceId;
             StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on, fromId: p.SourceId), now);
             if (_db != null && _db.TryGetSkill(p.SkillId, out var record) && (record.Flags & SkillFlags.HealAmount) != 0)
                 _combat?.AddHeal(on, level, now);
+        }
+
+        // O 0x09CB da postura traz o nível: armada AutoCounterMsPerLevel × nível desde o SKILL_CAST (D37).
+        void ArmStanceLevel(uint casterId, int skillId, int level)
+        {
+            if (!_model.TryGetSlot(casterId, out int slot) || slot >= _slots) return;
+            ref var stance = ref _stance[slot];
+            if (!stance.Set || stance.CasterId != casterId || stance.SkillId != skillId) return;
+            stance.Level = level;
+            int ms = AutoCounterMsPerLevel * Mathf.Max(0, level);
+            if (ms > 0) stance.Until = unchecked(stance.Starts + (uint)ms);
         }
 
         internal void OnGround(in SKILL_GROUND p, uint now)
@@ -876,6 +921,7 @@ namespace Uninarok.World
             _moments.Clear();
             Array.Clear(_cast, 0, _cast.Length);
             Array.Clear(_castNamed, 0, _castNamed.Length);
+            Array.Clear(_stance, 0, _stance.Length);
             for (int i = 0; i < _group.Length; i++) _group[i] = -1;
             _pendingCount = 0;
             Array.Clear(_labels, 0, _labelCount);

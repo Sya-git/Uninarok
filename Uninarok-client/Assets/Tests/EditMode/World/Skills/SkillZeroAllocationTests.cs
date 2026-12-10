@@ -98,6 +98,7 @@ namespace Uninarok.World.Tests
                 new RoleRef(SkillEffectRole.Casting, 1), new RoleRef(SkillEffectRole.Release, 2), new RoleRef(SkillEffectRole.ToTarget, 3),
                 new RoleRef(SkillEffectRole.BeforeHit, 4), new RoleRef(SkillEffectRole.Target, 5), new RoleRef(SkillEffectRole.Hit, 6),
                 new RoleRef(SkillEffectRole.Caster, 7),
+                new RoleRef(SkillEffectRole.FirstHit, 6),   // D36: o acerto 0 de cada resultado toca também o FirstHit
             };
             // travel.str continua no mesmo papel: mede também as partes comuns de ToTarget de um resultado retido (D27).
             if (held) roles.Add(new RoleRef(SkillEffectRole.ToTarget, 11));
