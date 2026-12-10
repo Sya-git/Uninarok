@@ -83,6 +83,30 @@ namespace Uninarok.World.PlayTests
             yield return null;
         }
 
+        // A direção de rede conta de norte no sentido anti-horário, 45° por passo; no chão, x leste e y = z norte (PLAN-0012 D63).
+        [UnityTest, Category("NeedsData"), Ignore("pending T18.2")]
+        public IEnumerator EachNetworkDirection_GivesTheWayTheUnitFaces_D63()
+        {
+            var entities = new PresenterEffectEntities(_presenter);
+            float h = Mathf.Sqrt(0.5f);
+            var ways = new[]
+            {
+                new Vector2(0f, 1f), new Vector2(-h, h), new Vector2(-1f, 0f), new Vector2(-h, -h),
+                new Vector2(0f, -1f), new Vector2(h, -h), new Vector2(1f, 0f), new Vector2(h, h),
+            };
+            for (int d = 0; d < 8; d++)
+            {
+                _model.Upsert(7, EntityKind.Monster, new EntityLook { Job = 1002 }, 200, 10, 20, (UninarokDirection)d,
+                    HeadDirection.Straight, EntityState.Standing);
+                _presenter.Sync(_model);
+                Assert.IsTrue(entities.TryGetFacing(7, out var way), "direção " + d);
+                Assert.Less(Vector2.Distance(ways[d], way), 1e-4f, $"direção {d}: esperado {ways[d]}, veio {way}");
+            }
+            Assert.IsFalse(entities.TryGetFacing(8, out var none), "um id que não existe");
+            Assert.AreEqual(Vector2.zero, none);
+            yield return null;
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator AnAbsentId_OrAUnitThatLeft_GivesFalse()
         {

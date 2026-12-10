@@ -9,7 +9,7 @@ namespace Uninarok.World.View
     /// que <see cref="WorldPresenter.ViewOf"/> mostra para o id de servidor. Uma unidade que não é mostrada responde false.
     /// Só lê e não aloca. Thread principal.
     /// </summary>
-    public sealed class PresenterEffectEntities : IEffectEntities
+    public sealed class PresenterEffectEntities : IEffectEntities, IEffectFacings
     {
         readonly WorldPresenter _presenter;
 
@@ -26,5 +26,8 @@ namespace Uninarok.World.View
             feet = view.transform.position;
             return true;
         }
+
+        /// <summary>Para onde a unidade está virada (<see cref="Uninarok.Units.UnitView.Facing"/>), no chão (D63).</summary>
+        public bool TryGetFacing(uint id, out Vector2 way) => throw new NotImplementedException("pending T18.2");
     }
 }

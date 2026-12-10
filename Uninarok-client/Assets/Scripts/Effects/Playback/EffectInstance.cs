@@ -83,6 +83,8 @@ namespace Uninarok.Effects
         public Vector3 AnchorNow, OtherNow;
         /// <summary>Posições do tick em que a instância se vinculou (D29).</summary>
         public Vector3 AnchorBirth, OtherBirth;
+        /// <summary>Para onde a âncora entidade estava virada no vínculo (unitária); zero = desconhecida (D63).</summary>
+        public Vector2 AnchorFacing;
         /// <summary>A ponta falhou uma vez: mantém a última posição conhecida e não volta a seguir.</summary>
         public bool AnchorLost, OtherLost;
         /// <summary>A ponta já teve posição; sem isso ela usa a da outra, e sem nenhuma a instância termina.</summary>

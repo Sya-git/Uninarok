@@ -40,6 +40,7 @@ namespace Uninarok.Effects.Tests
         int hits;
         float lengthSeconds;
         Vector3 anchorNow, anchorBirth, otherNow, otherBirth;
+        Vector2 anchorFacing;
         float yaw;
 
         [SetUp]
@@ -114,6 +115,7 @@ namespace Uninarok.Effects.Tests
             };
 
             anchorNow = anchorBirth = otherNow = otherBirth = Vector3.zero;
+            anchorFacing = Vector2.zero;
             yaw = 0f;
         }
 
@@ -160,7 +162,7 @@ namespace Uninarok.Effects.Tests
                 Right = rotation * Vector3.right, Up = rotation * Vector3.up, Forward = rotation * Vector3.forward, YawDegrees = yaw,
             };
             return new EffectProcedureFrame(asset, asset.Authored.Params, (tick + 0.5f) * settings.ProcedureTickSeconds, lengthSeconds,
-                cycle, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings);
+                cycle, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings, anchorFacing);
         }
 
         void Write(in EffectProcedureFrame frame)
@@ -2155,7 +2157,7 @@ namespace Uninarok.Effects.Tests
             AssertWriteAllocatesNothing(20);
         }
 
-        // ---- hit_spark (golpe padrão, 0, e escuro, 180; rustnarok effects.rs HitSpark; PLAN-0012 §4.14, D61, D62) ----
+        // ---- hit_spark (golpe padrão, 0, e escuro, 180; rustnarok effects.rs HitSpark; PLAN-0012 §4.14, D62, D63) ----
 
         const int HitTicks = 50, HitRingTicks = 10;
         const float HitHeightRo = 10f, HitInnerRo = 5f, HitOuterRo = 10f, HitFunnelRo = 3.5f;
@@ -2167,23 +2169,21 @@ namespace Uninarok.Effects.Tests
             SparkSprite = "particle1", SparkColor = sparkColor, SparkScale = new EffectRange { Min = 0.6f, Max = 1.6f },
         };
 
-        // O alvo (âncora) e quem golpeia (outra ponta) ao nascer; as pontas de agora não contam (o golpe fica onde nasceu).
-        void BindHit(float headingDegrees, bool withOther = true, Color? sparkColor = null)
+        // O alvo (âncora) virado para `headingDegrees` ao nascer (D63) e quem golpeia (outra ponta) 90° ao lado, para provar que
+        // a outra ponta não conta; as pontas de agora também não (o golpe fica onde nasceu).
+        void BindHit(float headingDegrees, bool withFacing = true, Color? sparkColor = null)
         {
             anchorBirth = new Vector3(1f, 2f, 1f);
             float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
-            otherBirth = withOther ? anchorBirth + new Vector3(Mathf.Sin(rad), 0.7f, Mathf.Cos(rad)) * Distance : anchorBirth;
+            anchorFacing = withFacing ? new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) : Vector2.zero;
+            float side = rad + 0.5f * Mathf.PI;
+            otherBirth = anchorBirth + new Vector3(Mathf.Sin(side), 0.7f, Mathf.Cos(side)) * Distance;
             anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
             otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
             Bind(new HitSparkProcedure(), "hit_spark", HitParams(sparkColor ?? Color.white), 6, 1, 1);
         }
 
-        Vector3 HitWay()
-        {
-            var d = otherBirth - anchorBirth;
-            d.y = 0f;
-            return d.sqrMagnitude > 1e-8f ? d.normalized : Vector3.back;
-        }
+        Vector3 HitWay() => anchorFacing.sqrMagnitude > 1e-8f ? new Vector3(anchorFacing.x, 0f, anchorFacing.y) : Vector3.back;
 
         // A referência: o anel anda 0,7 − 0,035 k no passo k, com um passo dado antes de ser desenhado (ring_travel).
         static float HitRingTravel(int tick)
@@ -2228,7 +2228,8 @@ namespace Uninarok.Effects.Tests
         [TestCase(0f)]
         [TestCase(90f)]
         [TestCase(225f)]
-        public void HitSpark_RingStandsAcrossTheWayAndFliesFromTheTargetTowardTheOtherEnd_FR13(float heading)
+        [Ignore("pending T18.2")]
+        public void HitSpark_RingStandsAcrossTheWayAndFliesFromTheTargetTheWayItFaces_FR13(float heading)
         {
             BindHit(heading);
             var way = HitWay();
@@ -2250,10 +2251,10 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test]
-        public void HitSpark_WithoutTheOtherEndTheRingFliesSouth_FR13()
+        [Test, Ignore("pending T18.2")]
+        public void HitSpark_WithoutAFacingTheRingFliesSouth_FR13()
         {
-            BindHit(0f, withOther: false);
+            BindHit(0f, withFacing: false);                  // quem golpeia fica a leste: não conta
             var ring = HitRing(5);
             var middle = Vector3.zero;
             foreach (var q in ring) middle += q.P0;
@@ -2318,7 +2319,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(bounced, "a faísca de trás quica no chão dos pés");
         }
 
-        [Test]
+        [Test, Ignore("pending T18.2")]
         public void HitSpark_EachSparkHasATrailOfThreeFainterSmallerCopies_FR13()
         {
             BindHit(120f);

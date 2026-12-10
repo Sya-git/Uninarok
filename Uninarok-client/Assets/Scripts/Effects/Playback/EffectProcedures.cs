@@ -37,11 +37,14 @@ namespace Uninarok.Effects
         public readonly bool AnchorLost, OtherLost;
         public readonly EffectView View;
         public readonly EffectSettings Settings;
+        /// <summary>Para onde a âncora estava virada ao nascer (unitária, x leste, y = z norte); zero = desconhecida (D63).</summary>
+        public readonly Vector2 AnchorFacing;
 
         internal EffectProcedureFrame(EffectAsset asset, EffectProcedureParams parameters, float age, float length, int cycle,
             int hits, int tick, uint seed, in Vector3 anchorNow, in Vector3 anchorBirth, in Vector3 otherNow, in Vector3 otherBirth,
-            bool anchorLost, bool otherLost, in EffectView view, EffectSettings settings)
+            bool anchorLost, bool otherLost, in EffectView view, EffectSettings settings, Vector2 anchorFacing = default)
         {
+            AnchorFacing = anchorFacing;
             Asset = asset;
             Params = parameters;
             Age = age;
