@@ -320,6 +320,17 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.7** [quick] Aceitação revisada da FR-5 (owner, 2026-12-09): Magnum Break tem só o golpe 49; ajustar o teste de referência. (FR-5)
   *Done when:* `SkillDataReferenceTests` passa inteiro.
 
+## Fase 14: Correções da conferência do Noviço (FR-5, FR-10, FR-11)
+
+- [ ] **T14.1** [core] Testes primeiro em `RoSkillDataBuilderImportTests` (plano §4.8, D34): `used … target` vira `Success`; `effectId` sem `struck`/`used`/`ground` vira `Target` e `Success`; autorado continua vencendo por (skill, papel). Reimportar. (FR-11)
+  *Done when:* os testes de `Uninarok.RoImport.Tests.RoSkill*` e `SkillDataReferenceTests` passam; o relatório lista as skills cujos papéis mudaram e confere que nenhuma já aprovada passou a tocar em dobro ou deixou de tocar.
+
+- [ ] **T14.2** [quick] Dados (plano §4.9): `AL_PNEUMA` `Ground` = `none`; `AL_HOLYLIGHT` `Target` = `none`; `AL_HEAL` `Success` = 312; linha no BACKLOG para o efeito de cura por quantidade. Reimportar e regenerar a lista. (FR-5)
+  *Done when:* na lista, Escudo Sagrado não tem `Ground 141`, Luz Divina não tem `Target 152` e Curar mostra `Success 312`; os testes `RoSkill*` e `SkillDataReferenceTests` passam.
+
+- [ ] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)
+  *Done when:* os testes da família passam; o 42 toca no preview com anjos, brilho e faíscas, conferido contra o GIF; as linhas do Noviço no `visual-check.md` estão atualizadas.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -330,13 +341,13 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
 | FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6 |
-| FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3 |
+| FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3 |
 

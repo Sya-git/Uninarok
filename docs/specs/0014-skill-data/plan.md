@@ -457,11 +457,12 @@ namespace Uninarok.RoImport.Editor.Skills
 | Linha da fonte | Destino |
 |---|---|
 | `hit <skill> <e1> <e2>` | refs `Hit` e1, e2 (as duas, na ordem; as duas tocam em todo golpe, D32) |
-| `struck <skill> caster\|target <e>`, `used …` | refs `Caster` / `Target` |
+| `struck <skill> caster\|target <e>`, `used <skill> caster <e>` | refs `Caster` / `Target` |
+| `used <skill> target <e>` | ref `Success` (D34) |
 | `ground <skill> ground\|caster <e>` | refs `Ground` / `Caster` |
 | `skill <skill> beforeHitEffectId <e>` | ref `BeforeHit`, **só quando a skill não tem linha `hit`** (mesmo com `-1`), como o rustnarok no dano de skill (`events.rs`) e como o `hitEffectId` (D29) |
 | `skill <skill> successEffectId <e>` | ref `Success` |
-| `skill <skill> hitEffectId / beginCastEffectId / effectIdOnCaster / effectId / groundEffectId <e>` | `Hit` / `Casting` / `Caster` / `Target` / `Ground`, **só quando** as linhas específicas acima não dão aquele papel para a skill (o cabeçalho: "skills not listed fall back to the skill lines"); para o `hitEffectId` a condição é a skill não ter linha `hit` (D29); o `effectId` só vai para `Target` quando a skill também não tem nenhuma linha `struck`, `used` ou `ground`, de qualquer lado (D30); a ordem exata de fallback é fixada no teste a partir de `effects.rs` (`table.skills`), e um `when` desconhecido é listado |
+| `skill <skill> hitEffectId / beginCastEffectId / effectIdOnCaster / effectId / groundEffectId <e>` | `Hit` / `Casting` / `Caster` / `Target` / `Ground`, **só quando** as linhas específicas acima não dão aquele papel para a skill (o cabeçalho: "skills not listed fall back to the skill lines"); para o `hitEffectId` a condição é a skill não ter linha `hit` (D29); o `effectId` só vai para `Target` quando a skill também não tem nenhuma linha `struck`, `used` ou `ground`, de qualquer lado (D30); o `effectId` que vai para `Target` vai também para `Success` (D34); a ordem exata de fallback é fixada no teste a partir de `effects.rs` (`table.skills`), e um `when` desconhecido é listado |
 | `cast <skill> <e>` | `12` → nenhuma ref (vale a aura por elemento de `CastAuraByElement`); outro id → ref `Casting`; `-1` → nenhuma ref, e uma divergência listada se a flag `HideCastAura` da skill estiver limpa (a flag é FR-2, autorada; não é escrita pela importação) |
 | `caster <skill> <e>` | exceção do padrão por golpe (`PerBlowRule.ExceptSkills`/`ExceptEffects`; `-1` → `none`; `16` = o padrão, nenhuma exceção); as faixas autoradas de `globals/` vencem por skill |
 | `unit <tipo> <e> [once]` | `GroundUnits` (tipo → efeito); `once` listado; as linhas `unit` autoradas vencem por tipo |
@@ -518,6 +519,10 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 **Efeito repetido** (revisão 2026-12-09, FR-5). Uma skill não pode tocar o mesmo id duas vezes na mesma unidade e no mesmo momento. Os casos: skill em si mesmo com o id importado em `Caster` e autorado em `Success`, e `Caster` autorado igual ao efeito por golpe. A correção é só de dados: `none` autorado no papel que repete (D28). Skills cujo `Success` cai em outra unidade ficam como estão. Vale também para o chão: o papel `Ground` não repete o efeito da unidade que o servidor põe na mesma célula (Fire Wall, 25). E um papel por golpe não repete no alvo o efeito que já toca no conjurador sem que a referência o faça (Impacto Explosivo, 17); skill cujo GIF não mostra o clarão por golpe ganha exceção em `globals/`.
 
 **Lock-on e marcador de célula** (revisão 2026-12-09, FR-10). Os ids globais 60 (`EF_LOCKON`) e 513 (`EF_GROUNDSAMPLE`) não têm entrada, e todo cast com alvo fica sem o anel. São quadrados deitados no chão: o 60 segue o alvo, gira e alterna a cor, com `lockon128.tga` (anel com um quadrado, desenhado duas vezes em giros opostos, o que forma a estrela dos GIFs; escolha do owner em 2026-12-09, porque `magic_target.tga` é o círculo de runas do cast no chão); o 513 fica na célula, gira e pulsa, com `magic_target.tga`. Entram na família `layered_parts` com um tipo de parte novo, `GroundDecal` (meia largura, giro por tick, cor por idade; PLAN-0012 §4.14). O tamanho do marcador por skill e nível, como o rustnarok faz, fica fora.
+
+**Bênção** (revisão 2026-12-09, FR-10). O 42 só tem som: o rustnarok desenha em código (`effects.rs`, `BLESSING_*`) quatro anjos (`sprite\이팩트\축복`), um brilho (`alpha_down.tga`) e faíscas (`particle6`). Entra como entrada da família `layered_parts`; se a parte `Billboard` não animar sprite, o tipo é estendido (PLAN-0012 §4.14).
+
+**Cura** (revisão 2026-12-09). A referência escolhe o efeito pela quantidade curada (7, 312, 313, 325). Aqui o uso sem dano toca o 312, autorado; escolher por quantidade fica no BACKLOG.
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
@@ -679,6 +684,7 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D11 | Só `skillinfoz/` e `skilleffectinfo/` são lidos | A cópia antiga `newskillinfo/` (desatualizada) |
 | D13 (2026-12-03, correção) | O db tem 16 skills com `Guild: true` dentro de `SkillInfo`, não 18: um `grep -c "Guild: true"` dá 18 porque conta a linha 63 (a documentação do campo, `Guild: true/false`) e a linha 40860 (`//		Guild: true`, comentada). O leitor, que ignora comentários e só lê dentro de `SkillInfo`, está certo; o número do plano e o teste `Fr2_ThePlanCounts_HoldForTheDb` foram corrigidos para 16 | Manter 18 e fazer o leitor contar comentários e documentação |
 | D33 (owner, 2026-12-09) | Efeitos compostos de partes elementares em código viram uma família `layered_parts` com a lista de partes nos parâmetros; id só com som conta como sem desenho | Uma família por id (seis códigos quase iguais); aproximar com quad e cylinder (foi o que reprovou o 17) |
+| D34 (owner, 2026-12-09) | `used … target` importa como `Success`; o `effectId` sem `struck`/`used`/`ground` vai para `Target` e `Success` (um toca com dano, o outro sem; nunca os dois no mesmo pacote) | Autorar `Success` skill por skill (o problema volta a cada classe); o cliente tocar `Target` no pacote sem dano (Provocar e Petrificar tocariam em dobro) |
 
 **Revisão 2026-12-07 (revisão da spec: FR-10 reescrito para porte por família, FR-11 novo, conjunto de verificação no §5).** Seções editadas: cabeçalho, §1, §2, §3, §4.1, §4.4, §4.5, §4.6, §4.8 (nova), §4.9 (nova), §5, §6, §7, D2, §9, §10. Aprovado pelo owner em 2026-12-07 com: Bragi pelo cone no executante (843), Frost Diver no conjunto, linhas autoradas de 25, 89, 92 e 113 removidas, aura de cast por elemento mantida. O visual de status das músicas (877) vai para o BACKLOG.
 
