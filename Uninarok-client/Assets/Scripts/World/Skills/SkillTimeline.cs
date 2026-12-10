@@ -754,6 +754,7 @@ namespace Uninarok.World
             if (appeared && u.Visible)
             {
                 int group = -1;
+                // O tipo sem desenho (GroundUnitHidden, D35) dá -1: nada toca, e o marcador da vista também o pula.
                 int effect = _db != null ? _db.GroundUnitEffect(u.UnitType) : -1;
                 if (effect >= 0)
                 {

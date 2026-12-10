@@ -184,7 +184,7 @@ Depende da T17.1 da SPEC-0014 (`EffectPart.Once`, `GroundUnitHidden`). A Fire Ba
 - [x] **T13.1** [core] Testes primeiro (plan §4.6, revisão 2026-12-10, D34): modo de unidade em `SkillMoments` e em `SkillTimeline.OnUnit`; `UnitRestartLeadMs` = 128 em `SkillSettings` e no asset. (FR-11)
   *Done when:* os testes mostram uma parte de 640 ms recomeçando a cada 512 ms até o `EndGroup`, uma parte `Once` tocando uma vez, uma parte sem duração em laço e o `EndGroup` parando as cópias em curso; o teste de alocação zero passa; a Fire Wall (25) fica acesa até a unidade sair.
 
-- [ ] **T13.2** [quick] Testes primeiro (plan §4.6, D35): `SkillUnitMarkers` e `OnUnit` não desenham o tipo com `GroundUnitHidden`; o tipo sem linha segue com o marcador. (FR-11)
+- [x] **T13.2** [quick] Testes primeiro (plan §4.6, D35): `SkillUnitMarkers` e `OnUnit` não desenham o tipo com `GroundUnitHidden`; o tipo sem linha segue com o marcador. (FR-11)
   *Done when:* os testes passam; Escudo Sagrado, Tempestade de Raios e Chuva de Flechas não mostram quadrado laranja.
 
 ---
