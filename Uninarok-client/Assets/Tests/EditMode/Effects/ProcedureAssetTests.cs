@@ -87,6 +87,7 @@ namespace Uninarok.Effects.Tests
                 LayeredPartKind.Billboard, LayeredPartKind.Particles,
             }),
             (39, new[] { LayeredPartKind.Billboard }),
+            (170, new[] { LayeredPartKind.GroundRing, LayeredPartKind.Dome }),
         };
 
         static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
@@ -130,6 +131,7 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(513), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(42), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(39), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(170), "layered_parts", typeof(LayeredPartsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -199,6 +201,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(513), "texture/effect/magic_target.tga");
             AssertTextures(LayeredKey(42), "texture/effect/alpha_down.tga");
             AssertTextures(LayeredKey(39));
+            AssertTextures(LayeredKey(170), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -766,8 +769,10 @@ namespace Uninarok.Effects.Tests
                 TearDown();
                 Bind(LayeredKey(entry.Id), 1);
                 var p = (LayeredPartsParams)asset.Authored.Params;
-                var drawn = Draw(5);
-                Assert.IsNotEmpty(drawn, entry.Id + " no tick 5");
+                // No tick 5, ou no primeiro nascimento quando nada nasce antes dele (o Cavalo-de-Pau, 170, começa no tick 7).
+                int tick = Math.Max(5, p.Parts.Min(part => part.FirstTick));
+                var drawn = Draw(tick);
+                Assert.IsNotEmpty(drawn, entry.Id + " no tick " + tick);
                 var own = new List<Texture>();                        // o que as partes podem desenhar
                 foreach (var part in p.Parts)
                 {
@@ -817,6 +822,42 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(32f, bottle.FrameMs, 1e-5f, "dois ticks de 16 ms por quadro");
             Assert.AreEqual(20f, bottle.Lift, "altura pelo GIF");
             Assert.AreEqual(1f, bottle.Scale.Min, 1e-5f, "tamanho natural");
+        }
+
+        // Cavalo-de-Pau (170; first.rs CART_REVOLUTION): um anel amarelo por cima da cena e uma cúpula nos ticks 7 e 20, cada
+        // um por 20 ticks, num efeito de 50 ticks que fica onde nasceu; os ritmos são os do rustnarok (plano 4.9).
+        [Test]
+        public void LayeredParts_CartRevolutionRingAndDomeAtTicks7And20_FR10()
+        {
+            Bind(LayeredKey(170), 1);
+            var p = (LayeredPartsParams)asset.Authored.Params;
+            Assert.AreEqual(50, p.LengthTicks);
+            Assert.IsFalse(p.FollowsAnchor, "fica onde nasceu");
+            foreach (var part in p.Parts)
+            {
+                Assert.AreEqual((7, 13, 20, 1, 20), (part.FirstTick, part.EveryTicks, part.LastTick, part.Count, part.LifeTicks), part.Kind + " nascimentos");
+            }
+            var ring = p.Parts[0];
+            Assert.IsTrue(ring.Overlay, "o anel sem teste de profundidade (top_meshes)");
+            Assert.AreEqual((12f, 60f, 5, 4, 4f), (ring.Alpha.Step, ring.Alpha.Max, ring.Alpha.RiseTicks, ring.Alpha.FallFrom, ring.Alpha.FallStep), "cart_ring_alpha");
+            Assert.AreEqual(10, ring.Segments);
+            var dome = p.Parts[1];
+            Assert.IsFalse(dome.Overlay);
+            Assert.AreEqual(240f / 7f, dome.Alpha.Step, 1e-4f, "cart_dome_alpha");
+            Assert.AreEqual((171f, 5, 4), (dome.Alpha.Max, dome.Alpha.RiseTicks, dome.Alpha.FallFrom));
+            Assert.AreEqual(171f / 15f, dome.Alpha.FallStep, 1e-4f, "cart_dome_alpha: o que falta em 15 ticks");
+            Assert.AreEqual((5, 10, 3f), (dome.Rows, dome.Segments, dome.TurnPerTick));
+            // Escala pelo GIF do browiki, em proporção à altura do personagem: os raios do rustnarok × 0,9.
+            Assert.AreEqual(1.35f * 0.9f, dome.RadiusSpeed, 1e-4f, "cúpula");
+            Assert.AreEqual(-0.016875f * 0.9f, dome.RadiusCurve, 1e-6f, "cúpula");
+            Assert.AreEqual(1.75f * 0.9f, ring.RadiusSpeed, 1e-4f, "anel");
+            Assert.AreEqual(-0.021875f * 0.9f, ring.RadiusCurve, 1e-6f, "anel");
+            Assert.AreEqual(5f * 0.9f, ring.MaxWidth, 1e-4f, "anel");
+
+            Assert.IsEmpty(Draw(6), "nada antes do tick 7");
+            foreach (int tick in new[] { 7, 26, 27, 38 }) Assert.IsNotEmpty(Draw(tick), "tick " + tick);
+            Assert.IsEmpty(Draw(39), "na última idade (19) o alpha das duas partes chega a 0");
+            Assert.IsEmpty(Draw(40), "o segundo já acabou");
         }
 
         // O lock-on (60) segue o alvo em laço; o marcador de célula (513) fica onde nasceu (SPEC-0014 FR-10).

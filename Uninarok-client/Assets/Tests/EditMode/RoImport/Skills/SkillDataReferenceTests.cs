@@ -212,6 +212,21 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(Db.TryGetEffect("EF_NO_SUCH_EFFECT", out _), "unknown name");
         }
 
+        // PLAN-0014 4.9 "Cavalo-de-Pau" (FR-10): the authored 170 keeps the str with its old sound and adds the layered_parts part.
+        [Test]
+        public void Fr10_CartRevolution170_IsTheStrPlusTheLayeredPart()
+        {
+            Assert.IsTrue(Db.TryGetEffect(170, out EffectEntry entry), "id 170");
+            EffectPart[] parts = Db.Parts(entry).ToArray();
+            Assert.AreEqual(2, parts.Length, "the str and the procedural part");
+            Assert.AreEqual(EffectPartKind.Str, parts[0].Kind);
+            Assert.That(parts[0].Asset, Does.EndWith("texture/effect/cartrevolution.str"));
+            Assert.That(parts[0].Wav, Does.EndWith("effect/ef_magnumbreak.wav"), "the sound of before");
+            Assert.AreEqual(EffectPartKind.Procedural, parts[1].Kind);
+            Assert.That(parts[1].Asset, Does.EndWith("texture/effect/_authored/layered_parts/170.proc"));
+            Assert.That(parts[1].Wav, Is.Null.Or.Empty, "one sound only");
+        }
+
         // ---- FR-5: skill to effect ----
 
         [Test]

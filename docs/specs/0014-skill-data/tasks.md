@@ -341,7 +341,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 
 Depende da Fase 11 da SPEC-0015.
 
-- [ ] **T15.1** [core] Cavalo-de-Pau (plano §4.9): efeito 170 com o str mais a cúpula e o anel amarelo na família `layered_parts`, testes primeiro, na escala do GIF. (FR-10)
+- [x] **T15.1** [core] Cavalo-de-Pau (plano §4.9): efeito 170 com o str mais a cúpula e o anel amarelo na família `layered_parts`, testes primeiro, na escala do GIF. (FR-10)
   *Done when:* os testes da família passam e o preview confere com o GIF.
 
 - [ ] **T15.2** [quick] Reconferir as 7 skills `MC_` contra os GIFs, depois da T15.1 e da Fase 11 da SPEC-0015, e regenerar a lista.

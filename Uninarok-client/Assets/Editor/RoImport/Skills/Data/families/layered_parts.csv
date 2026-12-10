@@ -9,3 +9,4 @@ Effect,Family,Reference,Source,ToCheck,Note
 513,layered_parts,src/fx/cast_square.rs,Lead,1,cell marker: GroundDecal
 42,layered_parts,src/fx/effects.rs,Lead,1,Blessing: GroundDecal glow + animated sprite Billboards + pulsing Particles
 39,layered_parts,src/fx/prims/first.rs,Lead,1,Aqua Benedicta: the bottle sprite (HOLY_WATER) as an animated sprite Billboard
+170,layered_parts,src/fx/prims/first.rs,Lead,1,Cart Revolution: GroundRing + Dome next to the authored str (part 0 in effects/merchant.csv)
