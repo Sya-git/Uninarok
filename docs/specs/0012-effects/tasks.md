@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Branch: `feature/0012-effects`, mesclada na main com `--no-ff` quando a spec estiver pronta.
@@ -456,6 +456,17 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 
 - [x] **T17.6** [core] Família `arc_per_hit` (`ArcPerHitParams`, plano §4.14, D58), registrada em `EffectProcedures`, com testes primeiro; entrada autorada `texture/effect/_authored/soul_strike/soul_strike.proc` e índice reconstruído. (FR-13, FR-9)
   *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam com casos da família (lançamento por golpe, partida no conjurador e chegada no alvo, leque, rastro, `HitTick`, mais de 7 golpes, sem alocação), e o índice marca `UsesHits` para `soul_strike.proc`.
+
+## Fase 18: Rumo do golpe padrão pela direção do alvo (FR-13; plano §4.12, §4.14, D63)
+
+- [ ] **T18.1** [core] Test-first: declarar `IEffectFacings` (plano §4.12), `EffectInstance.AnchorFacing`, o parâmetro `anchorFacing` (padrão zero) no fim do construtor da moldura e `PresenterEffectEntities.TryGetFacing` como stub. Casos novos com `[Ignore("pending T18.2")]`: em `EffectContextTests`, uma âncora entidade grava a direção do tick do vínculo e não muda depois; sem `IEffectFacings`, numa ponta célula ou ponto, ou sem resposta, fica zero. Em `EffectProcedureTests`, o anel e as faíscas do `hit_spark` seguem `AnchorFacing` e ignoram a outra ponta (substituem os casos do rumo para a outra ponta); sem direção, o sul. Em `PresenterEffectEntitiesTests`, as oito direções de rede dão os vetores unitários (norte +z, oeste −x, leste +x) e um id ausente dá false. (FR-13)
+  *Done when:* tudo compila, os casos novos estão ignorados e os demais dessas classes passam.
+
+- [ ] **T18.2** [core] Implementar: o runtime grava `AnchorFacing` no vínculo (só para âncora entidade com `IEffectFacings`), `AuthoredPart` o passa à moldura, `HitSparkProcedure` o usa como rumo (zero → sul) e `PresenterEffectEntities` implementa `IEffectFacings` pela `UnitView.Facing`; remover os Ignores. (FR-13, FR-9)
+  *Done when:* `EffectContextTests`, `EffectProcedureTests`, `PresenterEffectEntitiesTests` e `EffectAllocationTests` passam, este com 0 B.
+
+- [ ] **T18.3** [core] Reconferir as onze skills de primeira classe que tocam o golpe 0 (as da T18.3 da TASKS-0014): renders com o alvo virado em direções diferentes, lado a lado com os GIFs; atualizar as observações em `docs/specs/0014-skill-data/visual-check.md` (as que não baterem voltam para reprovada), regenerar a lista pelo menu e tirar ou ajustar o item do BACKLOG. (FR-13)
+  *Done when:* as onze observações citam esta tarefa, a lista está regenerada e o item do BACKLOG saiu ou diz o que falta.
 
 ## Acceptance by the owner (not tasks)
 
