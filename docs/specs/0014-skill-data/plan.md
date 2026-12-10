@@ -603,7 +603,7 @@ Só da skill: Congelar tem `Caster 28` e `Success 28`, que o GIF não mostra (`n
 | Efeito fora da tabela (a referência desenha em código) | Ataque Aéreo 115, Alerta 119, Luminosa 99 | portar para `layered_parts` (`prims/blitz.rs`, `prims/first.rs` `DETECTING` e `FLASHER_FX`) (D62) |
 | Falta o risco de golpe | Ataque da Fera | `HT_POWER,Hit,,1` |
 
-Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos) por `FirstHit 115` (D54). A placa da Armadilha Escorregadia (69) sai uns 15 px mais alta que no GIF: causa não encontrada, rejulgada na reconferência. A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) e o falcão ficam fora (D63).
+Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos) por `FirstHit 115` (D54). A placa da Armadilha Escorregadia (69) confere: a diferença de altura anotada antes era da câmera do render. A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) e o falcão ficam fora (D63).
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
