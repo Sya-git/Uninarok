@@ -172,13 +172,14 @@ namespace Uninarok.Effects
             {
                 float turn = (side + 1) / (float)p.RingSides * 2f * Mathf.PI;
                 var to = across * Mathf.Cos(turn) + Vector3.up * Mathf.Sin(turn);
-                // u sobe 0,25 por lado e recomeça a cada quatro; v de 1 (dentro) a 0 (fora).
+                // u sobe 0,25 por lado e recomeça a cada quatro; v de 0 (dentro, o lado cheio da textura) a 1 (fora). A
+                // referência conta v do topo da imagem (1 dentro); no Unity o 0 é a base.
                 float u0 = side % 4 * 0.25f, u1 = u0 + 0.25f;
                 var quad = new EffectWorldQuad
                 {
                     P0 = middle + from * inner, P1 = middle + from * outer + funnel,
                     P2 = middle + to * outer + funnel, P3 = middle + to * inner,
-                    Uv0 = new Vector2(u0, 1f), Uv1 = new Vector2(u0, 0f), Uv2 = new Vector2(u1, 0f), Uv3 = new Vector2(u1, 1f),
+                    Uv0 = new Vector2(u0, 0f), Uv1 = new Vector2(u0, 1f), Uv2 = new Vector2(u1, 1f), Uv3 = new Vector2(u1, 0f),
                     Color = color,
                 };
                 draw.WorldQuad(0, quad);

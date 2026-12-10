@@ -20,6 +20,7 @@ namespace Uninarok.Effects.Tests
 
         struct Quad
         {
+            public Vector2 Uv0, Uv1;                       // das pontas P0 e P1
             public Texture Texture;
             public Vector3 P0, P1, P2, P3, Pivot;
             public Color32 Color;
@@ -192,6 +193,7 @@ namespace Uninarok.Effects.Tests
                         P0 = vertices[v].Position, P1 = vertices[v + 1].Position,
                         P2 = vertices[v + 2].Position, P3 = vertices[v + 3].Position,
                         Pivot = vertices[v].Pivot, Color = vertices[v].Color,
+                        Uv0 = vertices[v].Uv, Uv1 = vertices[v + 1].Uv,
                     };
                     if (q.Color.a == 0 || (q.P0 == q.P1 && q.P1 == q.P2 && q.P2 == q.P3)) continue;
                     result.Add(q);
@@ -2247,6 +2249,18 @@ namespace Uninarok.Effects.Tests
                         Assert.AreEqual(HitOuterRo * Ro, Vector3.Distance(outer - way * (HitFunnelRo * Ro), middle), 1e-4f, "raio de fora");
                     }
                 }
+            }
+        }
+
+        [Test]
+        public void HitSpark_TheDenseSideOfTheTextureIsTheInnerEdge_FR13()
+        {
+            // ring_blue.tga é cheio embaixo; no Unity v = 0 é a base da imagem (a referência conta v do topo).
+            BindHit(0f);
+            foreach (var q in HitRing(0))
+            {
+                Assert.AreEqual(0f, q.Uv0.y, 1e-4f, "dentro");
+                Assert.AreEqual(1f, q.Uv1.y, 1e-4f, "fora");
             }
         }
 
