@@ -550,6 +550,8 @@ namespace Uninarok.World
             _used[_usedNext] = new UsedKey { CasterId = casterId, SkillId = skillId, Tick = tick, At = now, Set = true, Damage = damage, Paired = merged };
             _usedNext = (_usedNext + 1) % UsedMemory;
             if (merged) return false;
+            // Um uso sem cast não chega com SKILL_CAST: o lançador se vira para o alvo aqui, como no cast (PLAN-0015 D41).
+            if (_model.TryGetSlot(casterId, out int slot)) TurnToTarget(casterId, slot, targetId, 0, 0);
             Raise(new SkillEvent(SkillEventKind.Used, now, casterId, targetId, 0, skillId, level, motionMs: motionMs, motionUsed: motionUsed));
             StartRoles(skillId, level, SkillEffectRole.Caster, OnCaster(casterId, targetId, hits), now);
             AddUseNameLabel(casterId, skillId, now);

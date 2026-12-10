@@ -206,7 +206,7 @@ Depende da T20.1 da SPEC-0014 (`Struck`).
 
 ## Fase 16: Lançador virado para o alvo no uso (FR-4)
 
-- [ ] **T16.1** [core] Testes primeiro (D41): o primeiro anúncio de um uso (`SKILL_DAMAGE` ou `0x09CB`, sem cast antes) vira o lançador para o alvo; em si mesmo não vira; o segundo pacote do mesmo uso não vira de novo. (FR-4)
+- [x] **T16.1** [core] Testes primeiro (D41): o primeiro anúncio de um uso (`SKILL_DAMAGE` ou `0x09CB`, sem cast antes) vira o lançador para o alvo; em si mesmo não vira; o segundo pacote do mesmo uso não vira de novo. (FR-4)
   *Done when:* os testes de timeline passam; o teste de alocação zero passa.
 
 ---

@@ -262,6 +262,39 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
         }
 
+        // PLAN-0015 D41: um uso sem cast (Perfurar, Estocada) também vira o lançador para o alvo, como o rustnarok no SkillUsed.
+        [Test]
+        public void SkillTimeline_UseWithoutCast_Damage_TurnsTheCasterToTheTarget()
+        {
+            var t = Start(Builder(), Bash);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.West, HeadDirection.Straight);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now); // alvo a leste
+            Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
+        }
+
+        [Test]
+        public void SkillTimeline_UseWithoutCast_NoDamage_TurnsToAnotherUnit_NotToItself()
+        {
+            var t = Start(Builder(), Heal);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.West, HeadDirection.Straight);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(Heal, t.Own, t.Own), t.Now);
+            Assert.AreEqual(UninarokDirection.West, t.World.Rig.Get(t.Own).Facing, "em si mesmo não vira");
+            t.Run(1000);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(Heal, t.Own, Poring), t.Now);
+            Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
+        }
+
+        [Test]
+        public void SkillTimeline_UseWithoutCast_TheSecondPacketOfTheSameUse_DoesNotTurnAgain()
+        {
+            var t = Start(Builder(), Bash);
+            var p = SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now);
+            t.Timeline.OnDamage(p, t.Now);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.South, HeadDirection.Straight);
+            t.Timeline.OnDamage(p, t.Now);   // mesmo tick: o mesmo uso, já anunciado
+            Assert.AreEqual(UninarokDirection.South, t.World.Rig.Get(t.Own).Facing);
+        }
+
         [Test]
         public void SkillTimeline_Cast_OnTheGround_TurnsToTheCell()
         {
