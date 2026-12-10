@@ -331,6 +331,12 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)
   *Done when:* os testes da família passam; o 42 toca no preview com anjos, brilho e faíscas, conferido contra o GIF; as linhas do Noviço no `visual-check.md` estão atualizadas.
 
+- [ ] **T14.4** [core] Bênção: escala pelo GIF (plano §4.9, "Bênção"; decisão do owner, 2026-12-09): medir no GIF do browiki, em proporção à altura do personagem, a altura dos anjos, o lado do brilho e o tamanho das faíscas, e ajustar na entrada `42.proc` o `Lift` dos anjos, a meia largura do brilho e a escala das faíscas, com a fonte em `Doubtful`; os ritmos ficam os do rustnarok. (FR-10)
+  *Done when:* os testes da família passam; no preview, ao lado de um personagem de referência, os anjos ficam à altura da cabeça, o brilho tem cerca de 1,5 célula de lado e as faíscas são bem menores que um anjo, como no GIF; a linha 34 do `visual-check.md` está atualizada.
+
+- [ ] **T14.5** [core] Aqua Benedicta: desenho do 39 (plano §4.9, "Aqua Benedicta"): entrada `39.proc` da família `layered_parts` com a garrafa (`sprite\이팩트\성수뜨기`) portada de `prims/first.rs` (`HOLY_WATER`), escala pelo GIF; linhas em `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som existente do 39; caso em `ProcedureAssetTests`. Reimportar. (FR-10)
+  *Done when:* os testes da família passam; o 39 toca no preview com a garrafa, conferido contra o GIF; a listagem não aponta o 39 como só som; a linha 31 do `visual-check.md` está atualizada.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -346,7 +352,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3 |
