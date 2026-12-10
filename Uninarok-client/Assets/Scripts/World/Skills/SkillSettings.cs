@@ -37,5 +37,9 @@ namespace Uninarok.World
         [Header("Golpes alinhados (FR-16, 4.11)")]
         [Tooltip("Prazo, em ms, para o efeito dar os momentos de chegada dos golpes retidos; passado, volta à temporização do servidor.")]
         [Min(0)] public int HitAlignWaitMs = 1000;
+
+        [Header("Um uso, dois pacotes (FR-10, 4.4)")]
+        [Tooltip("Um SKILL_NO_DAMAGE e um SKILL_DAMAGE do mesmo lançador e skill a menos de tanto, em ms, um do outro são o mesmo uso.")]
+        [Min(0)] public int UsedMergeMs = 200;
     }
 }

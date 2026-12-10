@@ -104,6 +104,112 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count, "o mesmo startTime é um uso; outro é outro uso");
         }
 
+        // ---- um uso, dois pacotes (FR-10, D30) ----
+
+        const uint ServerClockOffset = 50000;
+
+        // Magnum Break com a cúpula no papel Caster: o servidor manda um SKILL_DAMAGE por alvo e um SKILL_NO_DAMAGE para o mesmo uso.
+        SkillTimelineRig MagnumWithDome()
+        {
+            var b = Builder().Effect(1, Part("dome.str")).Skill(MagnumBreak.Id, R(SkillEffectRole.Caster, 1));
+            var t = Start(b, MagnumBreak);
+            for (uint i = 1; i <= 3; i++) t.Monster(Poring + i, 150 + (int)i, 201);
+            return t;
+        }
+
+        int UsedCount(SkillTimelineRig t) => t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count;
+
+        [Test]
+        public void SkillTimeline_OneUse_DamageThenNoDamage_OneCasterAndOneUsed()
+        {
+            var t = MagnumWithDome();
+            uint tick = t.Now + ServerClockOffset; // o startTime é do relógio do servidor, não o momento de chegada
+            for (uint i = 1; i <= 3; i++) t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + i, tick), t.Now);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            Run(t, 600);
+
+            Assert.AreEqual(1, t.Fx.Of("dome.str").Count, "a cúpula uma vez por uso");
+            Assert.AreEqual(1, UsedCount(t), "um Used por uso");
+            Assert.AreEqual(3, t.Events.FindAll(e => e.Kind == SkillEventKind.Hit).Count, "os acertos continuam um por alvo");
+        }
+
+        [Test]
+        public void SkillTimeline_OneUse_NoDamageThenDamage_OneCasterAndOneUsed()
+        {
+            var t = MagnumWithDome();
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            t.Run(32); // o segundo pacote chega dentro de UsedMergeMs
+            uint tick = t.Now + ServerClockOffset;
+            for (uint i = 1; i <= 3; i++) t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + i, tick), t.Now);
+            Run(t, 600);
+
+            Assert.AreEqual(1, t.Fx.Of("dome.str").Count, "a cúpula uma vez por uso");
+            Assert.AreEqual(1, UsedCount(t), "um Used por uso");
+        }
+
+        [Test]
+        public void SkillTimeline_OneUse_NoTarget_OnlyNoDamage_StillOneCaster()
+        {
+            var t = MagnumWithDome();
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            Run(t, 600);
+
+            Assert.AreEqual(1, t.Fx.Of("dome.str").Count, "sem alvos a cúpula ainda toca");
+            Assert.AreEqual(1, UsedCount(t));
+        }
+
+        [Test]
+        public void SkillTimeline_OneUse_PacketsFartherThanTheWindow_AreTwoUses()
+        {
+            var t = MagnumWithDome();
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            t.Run(t.World.Settings.UsedMergeMs + 100);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + 1, t.Now), t.Now);
+            t.Run(32);
+
+            Assert.AreEqual(2, t.Fx.Of("dome.str").Count);
+            Assert.AreEqual(2, UsedCount(t));
+        }
+
+        [Test]
+        public void SkillTimeline_TwoUses_SamePacketKind_StayTwo()
+        {
+            var t = MagnumWithDome();
+            // Dois sem dano seguidos, dentro da janela: a chave pelo tick (aqui, o momento de chegada) os separa.
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            t.Run(32);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            Assert.AreEqual(2, UsedCount(t), "dois SKILL_NO_DAMAGE são dois usos");
+
+            // Dois com dano de startTime diferente, no mesmo quadro.
+            t.Run(t.World.Settings.UsedMergeMs + 100);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + 1, t.Now), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + 1, t.Now + 1), t.Now);
+            Assert.AreEqual(4, UsedCount(t), "dois SKILL_DAMAGE de startTime diferente são dois usos");
+            t.Run(32);
+            Assert.AreEqual(4, t.Fx.Of("dome.str").Count);
+        }
+
+        [Test]
+        public void SkillTimeline_OneUse_AThirdPacketOfTheOtherKind_IsANewUse()
+        {
+            var t = MagnumWithDome();
+            // Um par já juntado não junta de novo: um segundo sem dano na janela é outro uso.
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + 1, t.Now), t.Now);
+            t.Run(32);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now);
+            Assert.AreEqual(2, UsedCount(t));
+        }
+
+        [Test]
+        public void SkillSettings_UsedMergeMs_DefaultsTo200()
+        {
+            var s = ScriptableObject.CreateInstance<SkillSettings>();
+            try { Assert.AreEqual(200, s.UsedMergeMs); }
+            finally { Object.DestroyImmediate(s); }
+        }
+
         [Test]
         public void SkillTimeline_Blow_Miss_ShowsMissOverTheCaster_NoHurt()
         {

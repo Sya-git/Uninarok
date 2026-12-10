@@ -21,3 +21,4 @@ MonoBehaviour:
   EffectsCategory: {fileID: 11400000, guid: ba5f567a101be424fbc08bc19e0152bf, type: 2}
   UnitPlaceholderColour: {r: 1, g: 0.5, b: 0.1, a: 0.5}
   HitAlignWaitMs: 1000
+  UsedMergeMs: 200

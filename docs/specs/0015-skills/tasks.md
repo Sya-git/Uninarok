@@ -158,7 +158,7 @@
 
 ## Fase 10: Correções da conferência visual (FR-5, FR-10)
 
-- [ ] **T10.1** [core] Testes primeiro (plan §4.4, D30): um uso que chega como dano e sem dano toca `Caster` e anuncia `Used` uma vez, nas duas ordens; dois usos seguidos pelo mesmo tipo de pacote continuam dois; `UsedMergeMs` em `SkillSettings` e no asset. (FR-10)
+- [x] **T10.1** [core] Testes primeiro (plan §4.4, D30): um uso que chega como dano e sem dano toca `Caster` e anuncia `Used` uma vez, nas duas ordens; dois usos seguidos pelo mesmo tipo de pacote continuam dois; `UsedMergeMs` em `SkillSettings` e no asset. (FR-10)
   *Done when:* os testes passam; Magnum Break com e sem alvo toca a cúpula uma vez.
 
 - [ ] **T10.2** [core] Testes primeiro (plan §4.6, D29): refs `Casting` sem laço forçado; aura, lock-on e marcador em laço; parte `Loop` termina no fim do cast. Conferir que cada id usado em `Casting` que precisa durar o cast tem a parte marcada `Loop`. (FR-5)

@@ -32,13 +32,15 @@ namespace Uninarok.World
 
         // Quantos usos recentes se lembram para anunciar um só Used por lançador e startTime; quantas esperas de pulo rápido.
         const int UsedMemory = 16, ArmedMax = 8, MaxHitsPerPacket = 64, FallbackBeforeHitMs = 200;
-        const int MaxHeldResults = 256, FallbackHitAlignWaitMs = 1000, FallbackMultiHitGapMs = 200;
+        const int MaxHeldResults = 256, FallbackHitAlignWaitMs = 1000, FallbackMultiHitGapMs = 200, FallbackUsedMergeMs = 200;
 
+        // Um uso anunciado: a chave pelo tick vale entre pacotes do mesmo tipo; At (o momento de chegada) junta um SKILL_DAMAGE e um
+        // SKILL_NO_DAMAGE do mesmo uso (FR-10, D30). Paired: já juntou com o outro tipo e não junta de novo.
         struct UsedKey
         {
-            public uint CasterId, Tick;
+            public uint CasterId, Tick, At;
             public int SkillId;
-            public bool Set;
+            public bool Set, Damage, Paired;
         }
 
         // Um lançador de skill de pulo rápido: o próximo UNIT_SNAP/UNIT_SLIDE dele até Until vira deslize de Ms.
@@ -455,23 +457,36 @@ namespace Uninarok.World
 
         /// <summary>
         /// O começo de todo uso: o cast do lançador acaba (<c>CastEnd</c> antes de <c>Used</c>, FR-6) e, na primeira vez por lançador,
-        /// skill e <paramref name="tick"/>, anuncia <c>Used</c> e toca o papel <c>Caster</c>. Falso se já fora anunciado.
+        /// skill e <paramref name="tick"/>, anuncia <c>Used</c> e toca o papel <c>Caster</c>. Falso se já fora anunciado: o mesmo tipo de
+        /// pacote com o mesmo tick, ou o outro tipo (<paramref name="damage"/>) a menos de <c>UsedMergeMs</c> (um uso, dois pacotes, D30).
         /// </summary>
         bool BeginUse(uint casterId, uint targetId, int skillId, int level, uint tick, uint now, int motionMs, SkillAction motionUsed,
-                      short hits = 1)
+                      bool damage, short hits = 1)
         {
             EndCastById(casterId, now, cancelled: false);
+            int pair = -1;
             for (int i = 0; i < UsedMemory; i++)
             {
                 ref readonly var k = ref _used[i];
-                if (k.Set && k.CasterId == casterId && k.SkillId == skillId && k.Tick == tick) return false;
+                if (!k.Set || k.CasterId != casterId || k.SkillId != skillId) continue;
+                if (k.Damage == damage)
+                {
+                    if (k.Tick == tick) return false;
+                }
+                else if (pair < 0 && !k.Paired && Math.Abs((int)(now - k.At)) <= UsedMergeMs) pair = i;
             }
-            _used[_usedNext] = new UsedKey { CasterId = casterId, SkillId = skillId, Tick = tick, Set = true };
+            bool merged = pair >= 0;
+            if (merged) _used[pair].Paired = true;
+            // O pacote juntado também fica lembrado, para que os outros do mesmo tipo e tick (um por alvo) sigam a chave pelo tick.
+            _used[_usedNext] = new UsedKey { CasterId = casterId, SkillId = skillId, Tick = tick, At = now, Set = true, Damage = damage, Paired = merged };
             _usedNext = (_usedNext + 1) % UsedMemory;
+            if (merged) return false;
             Raise(new SkillEvent(SkillEventKind.Used, now, casterId, targetId, 0, skillId, level, motionMs: motionMs, motionUsed: motionUsed));
             StartRoles(skillId, level, SkillEffectRole.Caster, OnCaster(casterId, targetId, hits), now);
             return true;
         }
+
+        int UsedMergeMs => _settings != null ? Mathf.Max(0, _settings.UsedMergeMs) : FallbackUsedMergeMs;
 
         // Um efeito no conjurador (FR-16): a outra ponta é o alvo do pacote; em si mesmo, nenhuma.
         static SkillPlace OnCaster(uint casterId, uint targetId, short hits) =>
@@ -491,7 +506,7 @@ namespace Uninarok.World
             var m = MotionOf(p.SourceId, p.SkillId);
             int level = p.Level;
             int hits = Mathf.Clamp(p.Count, 1, MaxHitsPerPacket);
-            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, (short)hits);
+            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, p.Tick, now, p.AttackMt, m.Use, damage: true, (short)hits);
 
             // O golpe da skill é um golpe da SPEC-0011: número e dano no momento do acerto, multi-hit, miss e endure (D5).
             var blow = Blow.FromSkill(p, now);
@@ -661,7 +676,7 @@ namespace Uninarok.World
             if (_model == null || p.Result != 1) return;
             var m = MotionOf(p.SourceId, p.SkillId);
             int level = p.Level;
-            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, now, now, 0, m.Use);
+            BeginUse(p.SourceId, p.TargetId, p.SkillId, level, now, now, 0, m.Use, damage: false);
             StartUseMotion(p.SourceId, m, now, 0);
             uint on = p.TargetId != 0 ? p.TargetId : p.SourceId;
             StartRoles(p.SkillId, level, SkillEffectRole.Success, new SkillPlace(SkillPlaceKind.Unit, unitId: on, fromId: p.SourceId), now);
