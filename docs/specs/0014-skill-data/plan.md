@@ -791,6 +791,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 |---|---|---|
 | D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo para onde o alvo está virado (PLAN-0012 D63) | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
 
+**Revisão 2026-12-10, quarta (Cavaleiro, segunda: FR-4, FR-5).** Seções editadas: §8 (D50 a D53), §10; tarefas da Fase 20. O código do momento do `Struck` é da SPEC-0015 (PLAN-0015 D40).
+
 **Revisão 2026-12-10, terceira (Cavaleiro: FR-2, FR-5, FR-7, FR-10).** Seções editadas: §4.9, §8 (D44 a D49), §10.
 
 | # | Decisão | Rejeitado |
@@ -801,6 +803,10 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D47 | Flag `NameOnUse` em `flags/` | Derivar de `HideCastBar` (só coincide hoje nas duas skills); lista de ids no código, como o rustnarok |
 | D48 | Sai a linha autorada do 149; o STR vem da importação, sem som | Manter `_enemy_hit_normal1` (vem do roBrowserLegacy; o `effects.txt` o dá só ao 150) |
 | D49 | O golpe 0 entra só nas skills cujo GIF o mostra; a regra geral de golpe por arma fica fora | `Hit 0` em toda skill de arma (a Lança Bumerangue não o mostra; o ataque básico também não toca, BACKLOG da SPEC-0011) |
+| D50 | (revisão 2026-12-10, quarta, conferência do Cavaleiro, segunda) Papel novo `Struck` (golpe recebido) no fim do enum: toca no alvo quando o pacote de dano chega, uma vez por resultado, sem esperar o `attackMT`. É o `struck` do rustnarok (`events.rs`: `play_effect_hits(..., Instant::now(), ...)` no pacote). A Brandir Lança troca `FirstHit 70` por `Struck 70`: no GIF o 70 começa com o uso (o nosso, 570 ms depois, no número: o quadro +900 nosso era o +330 do GIF). A importação continua sem gerá-lo | Tocar todo `FirstHit` no pacote (o anel do Perfurar sai com o número no GIF); atrasar o 70 por dado (o `attackMT` varia) |
+| D51 | Anel dourado do golpe: entrada autorada `100003` (id D40) da família `hit_spark`, cópia do 0 com `ring_yellow.tga` (textura do GRF; sobre o chão claro dá a chama dourada de miolo branco dos GIFs). `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`. Fonte: GIFs (Perfurar quadros 24 a 28, Estocada 30 e 31); Golpe Fulminante, Mammonita e Impacto de Tyr mostram o anel azul-branco. Nenhuma referência dá a regra (o rustnarok usa sempre `ring_blue`; o roBrowserLegacy escolhe por arma só o som): a regra geral por arma (lança?) fica no BACKLOG | Pintar o anel do 0 (mudaria as aprovadas); regra por tipo de arma sem fonte |
+| D52 | `KN_CHARGEATK` perde o `Hit 0`: o crescente dos quadros 24 a 28 é o rastro da espada antes do acerto; fica o `Hit 1` | Manter (o GIF não mostra o anel no acerto) |
+| D53 | O 80 da Lança Bumerangue perde o `HitOnArrival` (no GIF o número sai com o uso, quadro 13, não depois da última lança) e sobe `RiseCells` 1,4 (0,7 u, meio do pilar, onde a lança aparece nos quadros 13 a 17) em vez de 3 (15 RO do rustnarok, acima da cabeça) | Manter a referência (o GIF a desmente); família nova para a lança que desce |
 
 ## 9. Riscos
 
@@ -829,8 +835,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
 | FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.9, 6, D7, D9, D12, D47 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
-| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40, D43 |
-| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38, D44, D45, D48, D49 |
+| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40, D43, D51, D53 |
+| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38, D44, D45, D48, D49, D50 a D52 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
 | FR-7 | 4.1, 4.2, 4.4, 4.7, 4.9, 6, D45 |
 | FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |

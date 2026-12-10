@@ -197,6 +197,13 @@ Depende da T19.1 da SPEC-0014 (`FirstHit`, `Interrupted`, `NameOnUse`, `AutoCoun
 - [x] **T14.2** [quick] Testes primeiro (plan §4.4, D38, D39): skill com `NameOnUse` não mostra o nome no cast e mostra no uso; `SKILL_DAMAGE` com `Count` -3 dá três golpes, com a mesma divisão do número que o `Count` 3. (FR-5, FR-8)
   *Done when:* os testes de timeline passam; a Brandir Lança mostra o nome só no uso e três números por alvo.
 
+## Fase 15: Golpe recebido (FR-10)
+
+Depende da T20.1 da SPEC-0014 (`Struck`).
+
+- [ ] **T15.1** [core] Testes primeiro (D40): `OnDamage` toca o `Struck` da skill no alvo no momento do pacote, uma vez por resultado, com ou sem resultado retido; nada no acerto. (FR-10)
+  *Done when:* os testes de timeline mostram um resultado de 3 golpes tocando `Struck` uma vez no pacote e `FirstHit` uma vez no acerto 0; o teste de alocação zero passa.
+
 ---
 
 ## Aceitação pelo responsável (não são tarefas)

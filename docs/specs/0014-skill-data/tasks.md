@@ -414,6 +414,19 @@ As sete reprovadas do commit `53145bff8` (plano §4.9, "Cavaleiro"; D44 a D49). 
 - [x] **T19.4** [quick] Reconferir contra os GIFs, depois das T19.2 e T19.3 e da Fase 14 da SPEC-0015, as sete: `KN_PIERCE`, `KN_BRANDISHSPEAR`, `KN_SPEARSTAB`, `KN_SPEARBOOMERANG`, `KN_AUTOCOUNTER`, `KN_BOWLINGBASH`, `KN_CHARGEATK`; conferir também que `KN_TWOHANDQUICKEN` e `KN_ONEHAND` continuam aprovadas. Regenerar a lista. O que depende de decisão do owner (a barra do Contra-Ataque) fica anotado, não reprova de novo. (FR-10, spec §5)
   *Done when:* cada uma das sete linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 20: Cavaleiro, segunda conferência (FR-4, FR-5, FR-10)
+
+Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D65; PLAN-0015 D40). Ordem: T20.1, T20.2, depois a T15.1 da SPEC-0015 e a Fase 19 da SPEC-0012, e a T20.3 por último.
+
+- [ ] **T20.1** [core] Testes primeiro (D50): `SkillEffectRole.Struck` no fim do enum, aceito no `Role` de `skill-effects/` e nunca gerado pela importação; a lista do visual-check o escreve `GolpeRecebido`. (FR-5)
+  *Done when:* os testes `RoSkill*` cobrem a leitura do papel e que a importação não o produz; os assets não mudam de valor ao reimportar.
+
+- [ ] **T20.2** [core] Dados (D50 a D53), depois da T20.1: `_authored/hit_spark/100003.proc` (o 0 com `ring_yellow.tga`), linhas em `effects/procedural-hit_spark.csv` e `families/hit_spark.csv`; em `skill-effects/swordman.csv`, `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`, `KN_BRANDISHSPEAR` `Struck 70` no lugar do `FirstHit 70`, `KN_CHARGEATK` só `Hit 1`; no `80.proc`, sem `HitOnArrival` e `RiseCells` 1,4. Reimportar e commitar o gerado. (FR-4, FR-5)
+  *Done when:* `ProcedureAssetTests` passa para o 100003 e o 80; `SkillDataReferenceTests` cobre as linhas; o `Editor.log` não tem aviso novo.
+
+- [ ] **T20.3** [quick] Refazer as sete comparações do Cavaleiro (Brandir Lança com o cavaleiro montado, como o GIF) e conferir ordem, altura, tempo, alfa, cor e montaria; atualizar o `visual-check.md` e regenerar a lista; rerenderizar uma amostra das aprovadas das primeiras classes afetadas pela ordem e pela altura. (FR-10, spec §5)
+  *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere, e a amostra está anotada.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -423,16 +436,16 @@ As sete reprovadas do commit `53145bff8` (plano §4.9, "Cavaleiro"; D44 a D49). 
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3 |
 
 FRs sem cobertura: nenhum.
 

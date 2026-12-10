@@ -435,6 +435,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D37 | (Revisão 2026-12-10, Cavaleiro, FR-10) O contra-ataque é o `0x01B9` com a postura armada; a janela é a duração do `SC_AUTOCOUNTER` (400 ms × nível, SPEC-0014 FR-7) | Janela de `AutoCounterStanceMs` (1 s perde o contra-ataque no nível 3 ou mais); ler o ícone de estado (visual de status, fora de escopo); detectar pelo ataque normal seguinte do cavaleiro (não traz id de skill) |
 | D38 | (Revisão 2026-12-10, Cavaleiro, FR-5) Nome no uso pela flag `NameOnUse` (SPEC-0014 D47) | Tirar o nome de todo cast sem barra |
 | D39 | (Revisão 2026-12-10, Cavaleiro, FR-8) Contagem negativa vale o seu valor absoluto em golpes, com a mesma divisão do número que a positiva: o Hercules manda o dano total sem multiplicar ("negative values just show number of hits", `skill_db.conf`) | Um golpe (hoje; o GIF mostra três números); repetir o dano cheio em cada número (somaria três vezes o dano que o alvo perde) |
+| D40 | (Revisão 2026-12-10, Cavaleiro, segunda, FR-10) `Struck` (SPEC-0014 D50) toca no `OnDamage`, no momento do pacote, no alvo, uma vez por resultado (com contagem -3, um); resultado retido também (é parte que não usa golpes, filtro `NoHits` no pacote) | No acerto 0 como o `FirstHit` (é o atraso de 570 ms da Brandir Lança) |
 
 ## 9. Riscos
 
@@ -465,7 +466,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-7 | 1 (S14), 4.3, 4.8, 6.1, D12 |
 | FR-8 | 1 (S7, S8, S13), 4.1, 4.4, 4.5, 4.11 (números retidos), 6.1, D5, D16, D24, D25, D39, R3 |
 | FR-9 | 1 (S11, S12), 4.1, 4.2, 4.3, 4.8, 6.1, D10, D17 |
-| FR-10 | 2, 4.4, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, D36, D37, R7, R13 |
+| FR-10 | 2, 4.4, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, D36, D37, D40, R7, R13 |
 | FR-11 | 1 (S10), 4.1, 4.2, 4.6, 6.1, 6.2, D13, D34, D35 |
 | FR-12 | 4.7, 4.9, 6.1, D15 |
 | FR-13 | 2, 4.4, 4.9, 4.11 (ganchos `Hit` nos momentos alinhados), 6.1 |
