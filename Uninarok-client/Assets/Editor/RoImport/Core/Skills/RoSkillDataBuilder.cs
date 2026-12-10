@@ -575,6 +575,7 @@ namespace Uninarok.RoImport.Core.Skills
                 HeightOffset = row.Height ?? 0f,
                 Scale = row.Scale ?? 1f,
                 Direction = row.Direction ?? EffectDirection.None,
+                Once = row.Once,
             };
         }
 
@@ -729,7 +730,7 @@ namespace Uninarok.RoImport.Core.Skills
             return a.Kind == b.Kind && a.Asset == b.Asset && SoundKey.Comparer.Equals(a.Wav, b.Wav) && a.DelayMs == b.DelayMs &&
                    a.DurationMs == b.DurationMs && a.Loop == b.Loop && Math.Max((byte)1, a.Duplicates) == Math.Max((byte)1, b.Duplicates) &&
                    a.DuplicateIntervalMs == b.DuplicateIntervalMs && a.Attached == b.Attached && a.HeightOffset == b.HeightOffset &&
-                   a.Scale == b.Scale && a.Direction == b.Direction;
+                   a.Scale == b.Scale && a.Direction == b.Direction && a.Once == b.Once;
         }
 
         static string Describe(IEnumerable<EffectPart> parts)
@@ -1173,6 +1174,7 @@ namespace Uninarok.RoImport.Core.Skills
             var exceptions = new SortedDictionary<int, int>();
             var damageTypes = new SortedSet<int>();
             var unitAt = new Dictionary<int, string>();
+            var hiddenUnits = new HashSet<int>();
             var exceptionAt = new Dictionary<int, string>();
             int[] aura = _result.CastAuraByElement;
 
@@ -1187,6 +1189,7 @@ namespace Uninarok.RoImport.Core.Skills
                         {
                             units[row.KeyNumber] = effect;
                             unitAt[row.KeyNumber] = Where("globals", row);
+                            if (row.Effect != null && row.Effect.IsNone) hiddenUnits.Add(row.KeyNumber);
                         }
                         break;
                     }
@@ -1232,8 +1235,8 @@ namespace Uninarok.RoImport.Core.Skills
                 ApplyImportedUnits(units, unitAt);
             }
 
-            // Um `unit` autorado `none` só ocupa o tipo.
-            _result.GroundUnits = units.Where(kv => kv.Value >= 0).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
+            // Um `unit` autorado `none` é o tipo sem desenho (D38): fica com o efeito -1. Um nome sem id não entra.
+            _result.GroundUnits = units.Where(kv => kv.Value >= 0 || hiddenUnits.Contains(kv.Key)).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
             _result.PerBlow.ExceptSkills = exceptions.Keys.ToArray();
             _result.PerBlow.ExceptEffects = exceptions.Values.ToArray();
             _result.PerBlow.DamageTypes = damageTypes.Select(t => (byte)t).ToArray();

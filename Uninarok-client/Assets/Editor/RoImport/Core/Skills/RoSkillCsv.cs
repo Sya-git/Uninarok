@@ -96,6 +96,8 @@ namespace Uninarok.RoImport.Core.Skills
                 RoEffectRef effect = r.Effect(0, true, false);
                 int? part = r.Int(2, true);
                 EffectPartKind? kind = r.EnumCell<EffectPartKind>(3, true);
+                // Loop aceita 1, 0 ou `once` (D39): uma vez numa unidade de chão, sem laço nem recomeço.
+                bool once = string.Equals(r.Text(8), "once", StringComparison.OrdinalIgnoreCase);
                 return new RoEffectPartRow
                 {
                     Effect = effect,
@@ -106,7 +108,8 @@ namespace Uninarok.RoImport.Core.Skills
                     Wav = r.Text(5),
                     DelayMs = r.Int(6, false),
                     DurationMs = r.Int(7, false),
-                    Loop = r.Bool(8),
+                    Loop = once ? false : r.Bool(8, "expected 1, 0 or once"),
+                    Once = once,
                     Duplicates = r.Byte(9),
                     IntervalMs = r.Int(10, false),
                     Attached = r.Bool(11),
@@ -377,13 +380,13 @@ namespace Uninarok.RoImport.Core.Skills
                 return _cells[col];
             }
 
-            public bool? Bool(int col)
+            public bool? Bool(int col, string expected = "expected 1 or 0")
             {
                 string s = _cells[col];
                 if (s.Length == 0) return null;
                 if (s == "1" || string.Equals(s, "true", StringComparison.OrdinalIgnoreCase)) return true;
                 if (s == "0" || string.Equals(s, "false", StringComparison.OrdinalIgnoreCase)) return false;
-                Fail(col, "expected 1 or 0");
+                Fail(col, expected);
                 return null;
             }
 

@@ -21217,6 +21217,8 @@ MonoBehaviour:
     EffectId: 318
   - UnitType: 133
     EffectId: 141
+  - UnitType: 134
+    EffectId: -1
   - UnitType: 135
     EffectId: 138
   - UnitType: 136

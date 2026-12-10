@@ -241,6 +241,7 @@ unit,129,316,Lead,1,UNT_PRE_WARPPORTAL
 unit,131,319,Lead,1,UNT_SANCTUARY
 unit,132,318,Lead,1,UNT_MAGNUS
 unit,133,141,Lead,1,UNT_PNEUMA
+unit,134,none,Server,0,UNT_DUMMYSKILL 0x86: no drawing and no marker (Hercules skill.h: These show no effect on the client; PLAN-0014 D38)
 unit,135,138,Lead,1,UNT_FIREPILLAR_WAITING
 unit,141,74,Lead,1,UNT_ICEWALL
 unit,142,95,Lead,1,UNT_QUAGMIRE

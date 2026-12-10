@@ -1062,6 +1062,50 @@ skill_db: (
             StringAssert.Contains("effect 999", noEntry[0]);
         }
 
+        // FR-5, plan 4.9 (D38): an authored `unit` none is kept as a type without drawing; an unresolved name is not.
+        [Test]
+        public void Globals_UnitNone_IsKeptAsHidden_AndAnUnresolvedNameIsNot()
+        {
+            var csv = WithEffects(BaseCsv()).Add("globals", RoSkillCsv.GlobalsHeader,
+                "unit,134,none,Lead,1",
+                "unit,129,500,Lead,1",
+                "unit,131,EF_NOPE,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.IsTrue(r.GroundUnits.Any(u => u.UnitType == 134 && u.EffectId == -1), "none is stored with effect -1");
+            Assert.IsFalse(r.GroundUnits.Any(u => u.UnitType == 131), "a name without an id is no unit entry");
+            Assert.AreEqual(-1, db.GroundUnitEffect(134));
+            Assert.IsTrue(db.GroundUnitHidden(134));
+            Assert.IsFalse(db.GroundUnitHidden(129), "a type with an effect draws it");
+            Assert.IsFalse(db.GroundUnitHidden(131));
+            Assert.IsFalse(db.GroundUnitHidden(999), "a type without a row keeps the marker");
+        }
+
+        // FR-4, plan 4.9 (D39, D40): Loop once reaches the part; an authored id from 100000 is an ordinary entry.
+        [Test]
+        public void Effects_LoopOnce_ReachesThePart_AndAnIdFrom100000_IsAnEntry()
+        {
+            var csv = WithEffects(BaseCsv())
+                .Add("effects", RoSkillCsv.EffectsHeader,
+                    Part("315", "", 0, "Str", "a/315.str", loop: "once"),
+                    Part("100001", "", 0, "Str", "a/100001.str"))
+                .Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,Ground,,100001,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.IsTrue(db.TryGetEffect(315, out var wall));
+            var part = db.Parts(wall).ToArray()[0];
+            Assert.IsTrue(part.Once);
+            Assert.IsFalse(part.Loop);
+            Assert.IsTrue(db.TryGetEffect(100001, out _));
+            db.GetSkillEffects(Bash, out var row);
+            Assert.AreEqual(100001, db.Refs(row).ToArray()[0].EffectId);
+            Assert.IsEmpty(r.Report.Problems("skill effect ids without an effect entry"));
+        }
+
         // ---- coverage (FR-5, FR-8, D7) ----
 
         [Test]

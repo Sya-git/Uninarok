@@ -363,6 +363,25 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(-1, db.GroundUnitEffect(0x82));
         }
 
+        // SPEC-0014 FR-5, plan 4.9 (D38): an entry with effect -1 is a type without drawing; GroundUnitEffect stays -1.
+        [Test]
+        public void GroundUnitHidden_IsTrueOnlyForATypeStoredWithoutEffect()
+        {
+            var db = Build(skillEffects: Make<SkillEffectAsset>(s =>
+            {
+                s.Rows = new SkillEffectRow[0]; s.Refs = new SkillEffectRef[0];
+                s.GroundUnits = new[]
+                {
+                    new GroundUnitEffect { UnitType = 0x81, EffectId = 55 },
+                    new GroundUnitEffect { UnitType = 0x86, EffectId = -1 },
+                };
+            }));
+            Assert.IsTrue(db.GroundUnitHidden(0x86));
+            Assert.AreEqual(-1, db.GroundUnitEffect(0x86));
+            Assert.IsFalse(db.GroundUnitHidden(0x81));
+            Assert.IsFalse(db.GroundUnitHidden(0x82), "a type without a row is not hidden");
+        }
+
         [Test]
         public void SimpleReads_CastAuraLockOnCellMarkerPerBlow()
         {

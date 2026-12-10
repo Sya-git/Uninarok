@@ -31,6 +31,7 @@ namespace Uninarok.SkillData
         public string Wav; public SoundCue Cue; public int DelayMs;          // SoundCue from Uninarok.Audio; null when none
         public int DurationMs; public bool Loop; public byte Duplicates; public int DuplicateIntervalMs;
         public bool Attached; public float HeightOffset, Scale; public EffectDirection Direction;
+        public bool Once;                                                    // SPEC-0014 D39: toca uma vez numa unidade de chao, sem laco nem recomeco
     }
 
     [Serializable] public struct EffectEntry { public int Id; public string Name; public int FirstPart, PartCount; public DataSource Source; public bool ToCheck; }

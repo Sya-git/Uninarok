@@ -172,6 +172,9 @@ namespace Uninarok.SkillData
         // -1 when the unit type has no effect.
         public int GroundUnitEffect(int unitType) => _groundUnit.TryGetValue(unitType, out int id) ? id : -1;
 
+        // SPEC-0014 D38: o tipo autorado `none` nao tem desenho (nem marcador); um tipo sem linha nao e oculto.
+        public bool GroundUnitHidden(int unitType) => _groundUnit.TryGetValue(unitType, out int id) && id < 0;
+
         // Effect id for the element; -1 outside the table.
         public int CastAura(int element)
         {

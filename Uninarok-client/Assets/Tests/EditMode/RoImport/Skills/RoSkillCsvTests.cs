@@ -359,6 +359,28 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNull(b.Scale);
         }
 
+        // SPEC-0014 FR-4, plano 4.9 (D39): a coluna Loop aceita `once` (parte que toca uma vez numa unidade de chão).
+        [Test]
+        public void Effects_LoopOnce_IsAccepted_AndOtherWordsFail()
+        {
+            var src = new MemSource().Add("effects", "e.csv", H(RoSkillCsv.EffectsHeader),
+                "315,,0,Str,texture/effect/safetywall.str,ef_glasswall.wav,,,once,,,,,,,Lead,1",
+                "315,,1,Procedural,texture/effect/x.proc,,,,ONCE,,,,,,,Lead,1",
+                "316,,0,Str,texture/effect/a.str,,,,1,,,,,,,Lead,1",
+                "317,,0,Str,texture/effect/a.str,,,,twice,,,,,,,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadEffects(src, issues);
+
+            Assert.AreEqual(3, rows.Count);
+            Assert.IsTrue(rows[0].Once);
+            Assert.AreEqual(false, rows[0].Loop, "once is not a loop");
+            Assert.IsTrue(rows[1].Once, "the word is case-insensitive");
+            Assert.IsFalse(rows[2].Once);
+            Assert.AreEqual(true, rows[2].Loop);
+            Assert.AreEqual(1, issues.Count, string.Join("; ", issues));
+            StringAssert.Contains("once", issues[0].Message, "the message names the accepted word");
+        }
+
         // SPEC-0014 FR-11, plan 4.1 (D14): Kind Ring e aceito; Source Imported so vem da importacao.
         [Test]
         public void Effects_KindRing_Accepted_SourceImported_Refused()

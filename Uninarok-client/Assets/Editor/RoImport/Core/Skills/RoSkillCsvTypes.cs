@@ -229,6 +229,8 @@ namespace Uninarok.RoImport.Core.Skills
         public int? DelayMs { get; internal set; }
         public int? DurationMs { get; internal set; }
         public bool? Loop { get; internal set; }
+        /// <summary>Loop = <c>once</c> (D39): a parte toca uma vez numa unidade de chão; Loop fica falso.</summary>
+        public bool Once { get; internal set; }
         public byte? Duplicates { get; internal set; }
         public int? IntervalMs { get; internal set; }
         public bool? Attached { get; internal set; }
