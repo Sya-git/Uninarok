@@ -1,3 +1,5 @@
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
 24,,0,Procedural,texture/effect/_authored/fire_ball/fire_ball.proc,effect/ef_fireball.wav,0,,,1,,,,,,Lead,1,
 308,,0,Procedural,texture/effect/_authored/projectile/308.proc,,0,,,1,,0,,,,Lead,1,Stone Fling: the stone thrown in code (effects.rs STONE_FLING and prims/throw.rs); effects.txt has no wav line for 308
+100001,,0,Procedural,texture/effect/_authored/projectile/100001.proc,,0,,,1,,0,,,,Lead,1,client ef_arrow_projectile (Arrow Shower on the cell; no id in the client: authored id D40): eight arrows from the archer to the cells round the cell (arrows.rs; game.rs arrow_shower)
+100002,,0,Procedural,texture/effect/_authored/projectile/100002.proc,,0,,,1,,0,,,,Lead,1,client ef_arrow_shower_target (Arrow Shower on each target hit; no id in the client: authored id D40): an arrow at the target then eight at the cells round it (arrows.rs; game.rs arrow_shower)

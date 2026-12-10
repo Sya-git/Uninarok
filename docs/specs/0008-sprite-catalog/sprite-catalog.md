@@ -207,6 +207,7 @@ Uma paleta substitui a tabela de 256 cores de um SPR indexado; o índice 0 é tr
 - Efeitos de sprite simples: `emotion.spr` (98 ações, uma por emote, sem direções: índice da ação = id `ET_*`, **Confirmed**: o emote 0 é o "!" de `ET_SURPRISE` no visualizador de referência, T7.5), carrinhos (`손수레1..8`, `마도카트`, …), falcão e lobo (`매`, `windhawk_wolf`), status (`status-sleep`, `status-stun`), números de dano (`숫자`, `newnumber*`), armadilhas, firewall, `shield`, e assim por diante.
 - As contagens de ações variam (1, 8, 5, 16, 98 …); muitos usam frames true-colour e várias camadas.
 - Os efeitos de skill ficam em sua maioria em arquivos STR (`data/texture/effect`), fora de escopo.
+- Fora de `이팩트/`, a categoria de efeitos tem só os extras da lista do planejador (PLAN-0008 D25): `npc/skel_archer_arrow` (8 ações, uma por direção; igual a `몬스터/skel_archer_arrow`), a flecha da Chuva de Flechas.
 
 ## 4. Consequências para a importação (insumo para o plano)
 

@@ -4183,6 +4183,18 @@ MonoBehaviour:
     PartCount: 1
     Source: 4
     ToCheck: 1
+  - Id: 100001
+    Name: 
+    FirstPart: 947
+    PartCount: 1
+    Source: 2
+    ToCheck: 1
+  - Id: 100002
+    Name: 
+    FirstPart: 948
+    PartCount: 1
+    Source: 2
+    ToCheck: 1
   Parts:
   - Kind: 2
     Asset: texture/effect/_authored/hit1/flash.quad
@@ -17432,6 +17444,34 @@ MonoBehaviour:
     Asset: 
     Wav: effect\EF_IncAgility
     Cue: {fileID: 11400000, guid: 5760cb8808877ef4ea8327c5a6950db6, type: 2}
+    DelayMs: 0
+    DurationMs: 0
+    Loop: 0
+    Duplicates: 1
+    DuplicateIntervalMs: 0
+    Attached: 0
+    HeightOffset: 0
+    Scale: 1
+    Direction: 0
+    Once: 0
+  - Kind: 5
+    Asset: texture/effect/_authored/projectile/100001.proc
+    Wav: 
+    Cue: {fileID: 0}
+    DelayMs: 0
+    DurationMs: 0
+    Loop: 0
+    Duplicates: 1
+    DuplicateIntervalMs: 0
+    Attached: 0
+    HeightOffset: 0
+    Scale: 1
+    Direction: 0
+    Once: 0
+  - Kind: 5
+    Asset: texture/effect/_authored/projectile/100002.proc
+    Wav: 
+    Cue: {fileID: 0}
     DelayMs: 0
     DurationMs: 0
     Loop: 0

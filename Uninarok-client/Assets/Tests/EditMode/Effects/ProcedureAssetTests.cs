@@ -39,6 +39,10 @@ namespace Uninarok.Effects.Tests
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
         const string Stone308 = "texture/effect/_authored/projectile/308.proc";
         const string SafetyWall315 = "texture/effect/_authored/rising_bands/315.proc";
+        // As flechas da Chuva de Flechas (SPEC-0014 D40, D41; rustnarok arrows.rs): 100001 na célula, 100002 no alvo.
+        const string ArrowsCell = "texture/effect/_authored/projectile/100001.proc";
+        const string ArrowsTarget = "texture/effect/_authored/projectile/100002.proc";
+        const string ArrowSprite = "skel_archer_arrow";
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -138,6 +142,8 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(310), "layered_parts", typeof(LayeredPartsParams)),
             (Stone308, "projectile", typeof(ProjectileParams)),
             (SafetyWall315, "rising_bands", typeof(RisingBandsParams)),
+            (ArrowsCell, "projectile", typeof(ProjectileParams)),
+            (ArrowsTarget, "projectile", typeof(ProjectileParams)),
         };
 
         static EffectAsset Load(string key)
@@ -211,6 +217,8 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(310), "texture/effect/thunder_center.bmp");
             AssertTextures(Stone308, "texture/유저인터페이스/item/돌.bmp");
             AssertTextures(SafetyWall315, "texture/effect/alpha_down.tga");
+            AssertTextures(ArrowsCell);
+            AssertTextures(ArrowsTarget);
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -284,6 +292,43 @@ namespace Uninarok.Effects.Tests
             }
             AssertLine(a, "HopCells", Text(p.HopCells));
             AssertLine(a, "SpinPerTick", Text(p.SpinPerTick));
+        }
+
+        // As flechas da Chuva de Flechas (SPEC-0014 D40, D41; rustnarok arrows.rs e game.rs arrow_shower): o sprite da flecha
+        // com uma ação por direção, todas saem juntas depois de 432 ms (27 ticks), voam reto em 8 passos de 24 ms (12 ticks),
+        // de 10 RO acima dos pés do arqueiro a 20 RO acima de cada ponto: as oito células em volta (100001, a célula) e, antes
+        // delas, o alvo (100002). O golpe não espera as flechas (o Hit da skill é o do pacote).
+        [TestCase(ArrowsCell, false)]
+        [TestCase(ArrowsTarget, true)]
+        public void Arrows_HaveTheReferenceValues_FR10(string key, bool aimAnchor)
+        {
+            var a = Load(key);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.AreEqual(ArrowSprite, p.SpriteName);
+            CollectionAssert.AreEqual(new[] { 0 }, p.LaunchTicks);
+            Assert.AreEqual((27, 12, 2f, 4f), (p.WaitTicks, p.FlightTicks, p.RiseCells, p.PointRiseCells));
+            CollectionAssert.AreEqual(new[]
+            {
+                new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
+                new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
+            }, p.AroundCells, "a ordem de game.rs arrow_shower");
+            Assert.AreEqual(aimAnchor, p.AimAnchor);
+            Assert.IsTrue(p.ActionByDirection, "uma ação por direção do voo");
+            Assert.IsFalse(p.TurnToBearing, "a ação já aponta o voo");
+            Assert.IsFalse(p.HitOnArrival);
+            Assert.AreEqual((0f, 0f, 0f), (p.NearCells, p.HopCells, p.SpinPerTick));
+            AssertLine(a, "SpriteName", p.SpriteName);
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "WaitTicks", Text(p.WaitTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "PointRiseCells", Text(p.PointRiseCells));
+            AssertLine(a, "AroundCells", string.Join(" ", p.AroundCells.Select(c => "(" + c.x + ", " + c.y + ")")));
+            AssertLine(a, "AimAnchor", Text(p.AimAnchor));
+            AssertLine(a, "ActionByDirection", Text(p.ActionByDirection));
+            AssertLine(a, "Scale", Text(p.Scale));
+            Color32 look = p.Looks[0];
+            AssertLine(a, "Looks[0]", "(" + look.r + ", " + look.g + ", " + look.b + ") alpha " + look.a);
         }
 
         [Test]
@@ -674,16 +719,16 @@ namespace Uninarok.Effects.Tests
         }
 
         /// <summary>
-        /// As páginas do sprite de efeito real. Uma animação importada vem de <c>sprite/이팩트</c>; um sprite parado (D54) é uma
+        /// As páginas do sprite de efeito real. Uma animação importada vem de <c>sprite/이팩트</c> (ou da pasta de um sprite extra, PLAN-0008 D25, em <paramref name="folder"/>); um sprite parado (D54) é uma
         /// animação em memória, e a folha importada (guardada por hash, sem a pasta de origem) leva o nome do sprite.
         /// </summary>
-        Texture[] SpritePages(string name)
+        Texture[] SpritePages(string name, string folder = "/이팩트/")
         {
             var sprites = stage.Runtime.SpriteAnimations;
             Assert.IsTrue(sprites.TryGet(name, out var animation, out string problem), problem);
             string path = AssetDatabase.GetAssetPath(animation);
             if (path.Length > 0)
-                StringAssert.Contains("/이팩트/", path, name);
+                StringAssert.Contains(folder, path, name);
             else
                 StringAssert.Contains("/" + name + "_", AssetDatabase.GetAssetPath(animation.Sprites[0]), name);
             return sprites.QuadsOf(animation).Pages.Cast<Texture>().ToArray();
@@ -879,6 +924,25 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.1f / Mathf.Sqrt(2f), sand.Scale.Min, 1e-5f, "meia largura");
             Assert.AreEqual(0.55f / Mathf.Sqrt(2f), sand.Scale.Max, 1e-5f, "meia largura");
             Assert.AreEqual(-5f, sand.SpinPerTick);
+        }
+
+        // As flechas desenham o sprite real do catálogo de efeitos (PLAN-0008 D25: skel_archer_arrow, o asset de sprite/npc):
+        // nada na espera, todas no mesmo tick depois dela, nada depois da chegada.
+        [TestCase(ArrowsCell, 8)]
+        [TestCase(ArrowsTarget, 9)]
+        public void Arrows_DrawTheArrowSpriteAfterTheWait_FR10(string key, int arrows)
+        {
+            Bind(key, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName, "/npc/");
+            Assert.IsEmpty(Draw(p.WaitTicks - 1), "espera");
+            foreach (int tick in new[] { p.WaitTicks, p.WaitTicks + p.FlightTicks / 2, p.WaitTicks + p.FlightTicks })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(arrows, drawn.Count, "flechas no tick " + tick);
+                Assert.IsTrue(drawn.All(pages.Contains), "só páginas da flecha no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(p.WaitTicks + p.FlightTicks + 1), "depois da chegada");
         }
 
         [Test]

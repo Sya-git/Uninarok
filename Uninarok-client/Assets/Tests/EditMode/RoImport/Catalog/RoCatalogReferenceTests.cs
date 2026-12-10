@@ -87,6 +87,16 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(catalog.TryGetEffect("손수레1", out var cart) && !cart.IsEmpty, Is.True, "cart 1");
         }
 
+        // PLAN-0008 D25 (revisão 2026-12-10): a flecha da Chuva de Flechas é um efeito pelo nome, e é o asset que a SPEC-0011
+        // já usa (Art/Imported/sprite/npc), sem uma segunda conversão em 몬스터/.
+        [Test, Category(CatalogTestFiles.Category)]
+        public void TheArrowOfArrowShower_IsAnEffectByName_AndTheAssetAlreadyConverted()
+        {
+            Assert.That(Catalog().TryGetEffect("skel_archer_arrow", out var arrow) && !arrow.IsEmpty, Is.True);
+            Assert.That(PathOf(arrow.Animation), Is.EqualTo(Art + "sprite/npc/skel_archer_arrow.asset"));
+            Assert.That(System.IO.File.Exists(Art + "sprite/몬스터/skel_archer_arrow.asset"), Is.False, "sem duplicar o asset convertido");
+        }
+
         [Test, Category(CatalogTestFiles.Category)]
         public void Item2220_ForAMaleKnight_IsTheHatOnItsOwn()
         {

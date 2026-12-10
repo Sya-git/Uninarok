@@ -262,6 +262,29 @@ namespace Uninarok.RoImport.Tests
             Assert.That(refs.Where(r => r.EffectId == 308).Select(r => r.Role), Is.EqualTo(new[] { SkillEffectRole.BeforeHit }), Describe(refs));
         }
 
+        // PLAN-0014 D40, D41 (T17.4): as flechas da Chuva de Flechas são ids autorados da família projectile; 100001 na célula
+        // e 100002 em cada alvo. AC_DOUBLE não as ganha (a flecha dele é da SPEC-0011).
+        [Test]
+        public void Fr4_Fr5_ArrowShower_ArrowsAreAuthoredIdsOnTheCellAndTheTarget()
+        {
+            foreach (var (id, key) in new[] { (100001, "100001.proc"), (100002, "100002.proc") })
+            {
+                Assert.IsTrue(Db.TryGetEffect(id, out EffectEntry entry), "id " + id);
+                EffectPart[] parts = Db.Parts(entry).ToArray();
+                Assert.AreEqual(1, parts.Length, "id " + id);
+                Assert.AreEqual(EffectPartKind.Procedural, parts[0].Kind);
+                Assert.That(parts[0].Asset, Does.EndWith("texture/effect/_authored/projectile/" + key));
+            }
+
+            var refs = EffectRefs("AC_SHOWER");
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Ground).Select(r => r.EffectId), Is.EqualTo(new[] { 100001 }), Describe(refs));
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.ToTarget).Select(r => r.EffectId), Is.EqualTo(new[] { 100002 }), Describe(refs));
+            Assert.That(refs.Where(r => r.Role == SkillEffectRole.Hit).Select(r => r.EffectId), Is.EqualTo(new[] { 0, 1 }), Describe(refs));
+
+            var dbl = EffectRefs("AC_DOUBLE");
+            Assert.That(dbl.Where(r => r.EffectId >= 100000), Is.Empty, Describe(dbl));
+        }
+
         // ---- FR-5: skill to effect ----
 
         [Test]

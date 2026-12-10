@@ -10543,7 +10543,7 @@
         },
         {
             "Source": "catalog/effects/_index",
-            "SourceHash": "ba5cb7a58b7620abb9e45e1af314b3474d5572ae62596aa92bbc70f117be98a9",
+            "SourceHash": "9c9956d8fe5c7378223f8752883078aee360a1156ceee25cacdafc7a26189486",
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/catalog/effects/_index.asset"
@@ -12083,6 +12083,22 @@
                 {
                     "Source": "sprite/이팩트/silent_brz.spr",
                     "Hash": "c2ee82f2d0bfc9a29007aa98654c719323410746ba85f65de1f31f1cc8260da7"
+                }
+            ]
+        },
+        {
+            "Source": "catalog/effects/skel_archer_arrow",
+            "SourceHash": "ad6f55bedfeaec4f10393bc0a128a79cd681237318f678b95444459848fa9426",
+            "Rules": 1,
+            "Outputs": [],
+            "Dependencies": [
+                {
+                    "Source": "sprite/npc/skel_archer_arrow.act",
+                    "Hash": "b47a538e6c148b1483c7a39e8c742d289b0f416ecb74ba32303421f657633312"
+                },
+                {
+                    "Source": "sprite/npc/skel_archer_arrow.spr",
+                    "Hash": "e6accc0d4a0d2798009d7c55b785771e52d59608447a0bf9fe620e752d0882b9"
                 }
             ]
         },
