@@ -1585,6 +1585,18 @@ MonoBehaviour:
       Origin: 0
       Source: 2
       ToCheck: 1
+  - SkillId: 1001
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
   - SkillId: 1004
     Caster: 0
     Motion:

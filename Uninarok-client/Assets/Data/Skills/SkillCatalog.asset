@@ -637,7 +637,7 @@ MonoBehaviour:
     - Blandir Lanza
     - 
     HasIcon: 0
-    Flags: 6
+    Flags: 134
     HideSource: 2
     HideToCheck: 1
   - Id: 58
@@ -692,7 +692,7 @@ MonoBehaviour:
     - Golpe Expansivo
     - 
     HasIcon: 0
-    Flags: 6
+    Flags: 134
     HideSource: 2
     HideToCheck: 1
   - Id: 63

@@ -803,7 +803,7 @@ MonoBehaviour:
     Name: 
     FirstPart: 163
     PartCount: 1
-    Source: 2
+    Source: 4
     ToCheck: 1
   - Id: 150
     Name: 
@@ -6486,12 +6486,12 @@ MonoBehaviour:
     Once: 0
   - Kind: 0
     Asset: texture/effect/bowling.str
-    Wav: _enemy_hit_normal1.wav
-    Cue: {fileID: 11400000, guid: eb2d6243a934cd943a82d73d37b9dc68, type: 2}
+    Wav: 
+    Cue: {fileID: 0}
     DelayMs: 0
     DurationMs: 0
     Loop: 0
-    Duplicates: 0
+    Duplicates: 1
     DuplicateIntervalMs: 0
     Attached: 1
     HeightOffset: 0

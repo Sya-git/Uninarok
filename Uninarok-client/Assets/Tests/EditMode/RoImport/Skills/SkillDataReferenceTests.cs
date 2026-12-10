@@ -377,6 +377,83 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(SkillEffectAnswer.Missing, Db.GetSkillEffects(skill, out _));
         }
 
+        // ---- PLAN-0014 4.9 "Cavaleiro" (FR-2, FR-3, FR-4, FR-5; D44 a D48) ----
+
+        static int[] Ids(SkillEffectRef[] refs, SkillEffectRole role) => refs.Where(r => r.Role == role).Select(r => r.EffectId).ToArray();
+
+        [Test]
+        public void Fr5_Pierce_NoHitOnEveryBlow_AndTheDefaultHitOnTheFirst()
+        {
+            var refs = EffectRefs("KN_PIERCE");
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 0 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 148 }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_BrandishSpear_144OnlyOnUse_70OnTheFirstBlow_NoPerBlow_NameOnUse()
+        {
+            var refs = EffectRefs("KN_BRANDISHSPEAR");
+            Assert.That(Ids(refs, SkillEffectRole.Casting), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Target), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 70 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 144 }), Describe(refs));
+
+            int id = _ref.SkillId("KN_BRANDISHSPEAR");
+            int at = System.Array.IndexOf(Data.PerBlow.ExceptSkills, id);
+            Assert.That(at, Is.GreaterThanOrEqualTo(0), "Brandir Lança é exceção do por golpe");
+            Assert.AreEqual(-1, Data.PerBlow.ExceptEffects[at], "sem efeito por golpe");
+            Assert.IsTrue(_ref.Skill("KN_BRANDISHSPEAR").Flags.HasFlag(SkillFlags.NameOnUse));
+        }
+
+        [Test]
+        public void Fr5_SpearStab_HasTheDefaultHit()
+        {
+            var refs = EffectRefs("KN_SPEARSTAB");
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 0 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 150 }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_AutoCounter_131OnlyWhenInterrupted()
+        {
+            var refs = EffectRefs("KN_AUTOCOUNTER");
+            Assert.That(refs.Select(r => r.Role + "=" + r.EffectId), Is.EqualTo(new[] { "Interrupted=131" }), Describe(refs));
+        }
+
+        [Test]
+        public void Fr5_BowlingBash_TheDefaultHitOnTheFirstBlow_NameOnUse_And149WithoutSound()
+        {
+            var refs = EffectRefs("KN_BOWLINGBASH");
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.FirstHit), Is.EqualTo(new[] { 0 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 149 }), Describe(refs));
+            Assert.IsTrue(_ref.Skill("KN_BOWLINGBASH").Flags.HasFlag(SkillFlags.NameOnUse));
+
+            // D48: sem a linha autorada, o 149 vem da importação (bowling.str), sem som.
+            Assert.IsTrue(Db.TryGetEffect(149, out EffectEntry entry), "id 149");
+            Assert.AreEqual(DataSource.Imported, entry.Source);
+            EffectPart[] parts = Db.Parts(entry).ToArray();
+            Assert.That(parts.Any(p => p.Kind == EffectPartKind.Str && p.Asset.EndsWith("texture/effect/bowling.str")), Is.True);
+            Assert.That(parts.All(p => p.Cue == null && string.IsNullOrEmpty(p.Wav)), Is.True, "nenhum som");
+        }
+
+        [Test]
+        public void Fr3_Fr5_ChargeAttack_UsesAttack_AndHits0And1()
+        {
+            var refs = EffectRefs("KN_CHARGEATK");
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.EqualTo(new[] { 0, 1 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Casting), Is.Empty, Describe(refs));
+            Assert.AreEqual(SkillAction.Attack, Db.Motion(_ref.SkillId("KN_CHARGEATK"), CasterKind.Player).Use);
+        }
+
+        [Test]
+        public void Fr2_OnlyBrandishSpearAndBowlingBash_HaveNameOnUse()
+        {
+            var named = _ref.Data.Skills.Where(s => s.Flags.HasFlag(SkillFlags.NameOnUse)).Select(s => s.IdName).OrderBy(n => n).ToArray();
+            Assert.That(named, Is.EqualTo(new[] { "KN_BOWLINGBASH", "KN_BRANDISHSPEAR" }));
+        }
+
         // ---- FR-6: refusals ----
 
         [Test]
