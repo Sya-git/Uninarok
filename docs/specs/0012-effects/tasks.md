@@ -485,8 +485,9 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 
 ## Fase 21: Espaço de cor Gamma (FR-3; plano D68, D69)
 
-- [ ] **T21.1** [core] Capturar antes, em Linear, mapas (um externo, um interno), um modelo, unidades, overlay de combate, UI e os efeitos do Cavaleiro; trocar `Color Space` para `Gamma` e corrigir o que dependia de Linear (comentários e testes que fixam valores; a sombra é a T12.1 da TASKS-0009). (FR-3)
+- [x] **T21.1** [core] Capturar antes, em Linear, mapas (um externo, um interno), um modelo, unidades, overlay de combate, UI e os efeitos do Cavaleiro; trocar `Color Space` para `Gamma` e corrigir o que dependia de Linear (comentários e testes que fixam valores; a sombra é a T12.1 da TASKS-0009). (FR-3)
   *Done when:* `ProjectSettings` em Gamma; `EffectPreviewStageTests`, `EffectMaterialsTests` e os testes de PlayMode de ordem de desenho passam; as capturas de antes e depois existem com a mesma câmera.
+  *Status:* concluída: `m_ActiveColorSpace` 0; o Unity também desliga `m_LightsUseLinearIntensity` (Gamma). Nenhuma textura reimportou, nenhum shader nem código convertia cor; o comentário do `RoEffect` e dois itens do BACKLOG saíram. Testes em Gamma iguais aos de Linear: `EffectPreviewStageTests` 20/20, `EffectMaterialsTests` 17/17 (depois de um domain reload: o shader reimportado deixou um wrapper velho no `EffectSettings` carregado), `SpritePaletteTests`, `UnitPreviewStageTests`, `OwnInputTests`, `RoRswLightingTests` e os de PlayMode `EffectOverUnits`, `UnitDepth`, `UnitGround`, `GroundItemDepth`; `EffectPreviewControllerTests` com as duas falhas que já existiam em Linear (a pasta do warp tem 4 assets). Capturas fora do repositório (`compare-gamma/before`, `after`).
 
 - [ ] **T21.2** [core] Bordas (D69): nas skills reconferidas, achar os brilhos com borda quadrada e limpá-los (`AlphaFloor` na entrada autoral; na textura de STR, pelo importador); reimportar e commitar o gerado. (FR-3)
   *Done when:* nenhuma borda quadrada nos renders das skills conferidas; os testes da entrada ou do importador tocado passam.
