@@ -436,9 +436,9 @@ MonoBehaviour:
   - SkillId: 151
     Caster: 0
     Motion:
-      Cast: 1
-      CastFrozen: 1
-      Use: 6
+      Cast: 6
+      CastFrozen: 0
+      Use: 0
       SliceFirst: 0
       SliceCount: 0
       FastMove: 0

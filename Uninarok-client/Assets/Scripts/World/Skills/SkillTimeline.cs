@@ -265,7 +265,7 @@ namespace Uninarok.World
             if (_db != null && _combat != null)
             {
                 var m = MotionOf(p.SourceId, skillId);
-                _combat.StartCast(slot, m.Cast, now, castMs);
+                _combat.StartCast(slot, m.Cast, now, castMs, m.CastFrozen); // D33: falso toca a ação uma vez e segura o último frame
             }
 
             Raise(new SkillEvent(SkillEventKind.CastStart, now, p.SourceId, p.TargetId, 0, skillId, 0, castMs, c.Element, x: c.X, y: c.Y));

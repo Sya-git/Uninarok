@@ -412,6 +412,27 @@ namespace Uninarok.World.PlayTests
             UnityEngine.Object.Destroy(settings);
         }
 
+        // SPEC-0015 FR-4 (PLAN-0015 4.4, D33): a cast the row does not freeze plays its action once and holds the last frame.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator WorldPresenter_CastNotFrozen_PlaysOnceAndHoldsTheLastFrame()
+        {
+            Novice(2, 12, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(2);
+            var timeline = Combat(out var settings);
+            var novice = _presenter.ViewOf(2);
+            Assert.IsTrue(_model.TryGetSlot(2, out int slot));
+
+            timeline.StartCast(slot, SkillAction.PickUp, 1000, 1500, frozen: false);
+            At(timeline, 1000);
+            Assert.AreEqual((int)PcAnimation.PickUp, novice.AnimationNumber, "the cast action");
+            Assert.IsFalse(novice.Clock.Frozen, "not frozen at frame 0");
+            Assert.AreEqual((Uninarok.Units.PlayMode.OnceHold, 0), (novice.PlayMode, novice.Clock.FitMs), "once, at its own speed, held");
+            At(timeline, 2400);
+            Assert.AreEqual((int)PcAnimation.PickUp, novice.AnimationNumber, "still casting");
+            UnityEngine.Object.Destroy(settings);
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator WorldPresenter_DeathAfterHurt()
         {

@@ -168,6 +168,21 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(MotionOrigin.ClientState, motion.Origin, "origin");
         }
 
+        // SPEC-0015 FR-4 (PLAN-0015 4.4, D33): Procurar Pedras se abaixa no cast (PickUp sem congelar) e nao repete a pose no uso;
+        // nenhuma outra linha com acao de cast deixa de congelar.
+        [Test]
+        public void Fr3_FindStone_CastsPickUpNotFrozen_AndIsTheOnlyUnfrozenCast()
+        {
+            SkillMotion stone = Db.Motion(_ref.SkillId("TF_PICKSTONE"), CasterKind.Player);
+            Assert.AreEqual((SkillAction.PickUp, false, SkillAction.None), (stone.Cast, stone.CastFrozen, stone.Use));
+
+            var unfrozen = _ref.Data.MotionRows.Where(r => r.Motion.Cast != SkillAction.None && !r.Motion.CastFrozen)
+                .Select(r => r.SkillId + "/" + r.Caster).ToList();
+            Assert.AreEqual(new[] { _ref.SkillId("TF_PICKSTONE") + "/" + CasterKind.Player }, unfrozen);
+            foreach (SkillMotion d in _ref.Data.MotionDefaults)
+                Assert.IsTrue(d.Cast == SkillAction.None || d.CastFrozen, "linha padrao com acao de cast fica congelada");
+        }
+
         // ---- FR-4: effects ----
 
         [Test]

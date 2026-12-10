@@ -275,9 +275,11 @@ namespace Uninarok.World.View
                     _inMotion[slot] = true;
                     break;
                 case MotionKind.Cast:
-                    // SPEC-0015 FR-4: the cast action stays at its frame 0 for the whole cast.
+                    // SPEC-0015 FR-4: the cast action stays at its frame 0 for the whole cast; a row that does not freeze it (D33)
+                    // plays it once at its own speed and holds the last frame.
                     view.Speed = 1f;
-                    view.PlayFrozen(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0);
+                    if (m.Frozen) view.PlayFrozen(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0);
+                    else view.PlayFor(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0, PlayMode.OnceHold);
                     _inMotion[slot] = true;
                     break;
                 case MotionKind.SkillUse:

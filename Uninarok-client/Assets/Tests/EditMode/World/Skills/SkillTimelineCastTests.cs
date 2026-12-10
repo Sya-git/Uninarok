@@ -205,6 +205,22 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(MotionKind.Cast, CombatMotion(t.Own).Kind);
             Assert.IsTrue(CastOf(t.Own).Active);
         }
+
+        // PLAN-0015 4.4 (D33): o CastFrozen da linha chega ao combate; Procurar Pedras se abaixa uma vez, Fire Bolt fica no frame 0.
+        [Test]
+        public void SkillTimeline_Motion_RowNotFrozen_PlaysTheCastActionOnce_FrozenRowsStayAtFrameZero()
+        {
+            var t = Start(Builder().Motion(FireBolt.Id, CasterKind.Player, Row(SkillAction.PickUp, SkillAction.None, frozen: false)), FireBolt);
+            t.Cast(FireBolt, Poring, 500);
+            var m = CombatMotion(t.Own);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.PickUp, 500, false), (m.Kind, m.Action, m.DurationMs, m.Frozen));
+            _t.Dispose();
+
+            var f = Start(Builder(), FireBolt);
+            f.Cast(FireBolt, Poring, 700);
+            var frozen = CombatMotion(f.Own);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.Skill, true), (frozen.Kind, frozen.Action, frozen.Frozen), "a linha padrão segue congelada");
+        }
     }
 
     // ---- FR-5: o cast ----

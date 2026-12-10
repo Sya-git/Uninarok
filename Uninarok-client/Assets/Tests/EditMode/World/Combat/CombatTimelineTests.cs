@@ -100,6 +100,22 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(MotionKind.None, KindOf(_p), "the cast time is over");
         }
 
+        // SPEC-0015 FR-4 (PLAN-0015 4.4, D33): a row that does not freeze the cast plays the action once and holds its last frame.
+        [Test]
+        public void CombatTimeline_StartCast_NotFrozen_CarriesTheFlag_ForTheWholeCast()
+        {
+            _timeline.StartCast(_p, SkillAction.PickUp, T, 500, frozen: false);
+            _timeline.StartCast(_q, SkillAction.Skill, T, 500);
+            At(T);
+            var p = _timeline.MotionOf(_p);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.PickUp, 500, false), (p.Kind, p.Action, p.DurationMs, p.Frozen), "tocada uma vez, sem congelar");
+            Assert.IsTrue(_timeline.MotionOf(_q).Frozen, "as linhas atuais seguem congeladas no frame 0");
+            At(T + 499);
+            Assert.AreEqual(MotionKind.Cast, KindOf(_p));
+            At(T + 500);
+            Assert.AreEqual(MotionKind.None, KindOf(_p), "o tempo de cast acabou");
+        }
+
         [Test]
         public void CombatTimeline_StartCast_NoTimeOrNoAction_ShowsNothing()
         {
