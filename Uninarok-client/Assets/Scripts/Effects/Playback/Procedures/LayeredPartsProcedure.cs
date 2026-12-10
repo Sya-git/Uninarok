@@ -8,8 +8,10 @@ namespace Uninarok.Effects
     /// gira e muda de cor: lock-on e marcador de célula, fx/cast_square.rs), cada uma com seus nascimentos,
     /// vida e envoltória de alpha. Comportamento da referência (rustnarok, src/fx/prims/first.rs), puro no tick: o que a
     /// referência acumula passo a passo (a corrida e o quique das partículas) é refeito por um laço limitado à vida da parte.
-    /// Os eixos da referência têm z invertido em relação ao Unity (o rumo 0 da referência aponta para −z). Um lote por parte,
-    /// na ordem da lista; a parte <see cref="LayeredPartKind.Particles"/> (no máximo uma) vem por último, com suas páginas.
+    /// Os eixos da referência têm z invertido em relação ao Unity (o rumo 0 da referência aponta para −z). Um lote por parte
+    /// de textura, na ordem da lista; depois as partes de sprite (a <see cref="LayeredPartKind.Particles"/>, no máximo uma, e
+    /// os <see cref="LayeredPartKind.Billboard"/> com <c>SpriteName</c>: os anjos da Bênção, effects.rs `BLESSING_*`), na ordem
+    /// da lista, cada uma com suas páginas.
     /// </summary>
     internal sealed class LayeredPartsProcedure : IEffectProcedure
     {
@@ -20,6 +22,7 @@ namespace Uninarok.Effects
         const int PartChannels = 1 << 14, ChannelsPerObject = 8;
         const int YawChannel = 0, WidthChannel = 1, LengthChannel = 2, DistanceChannel = 3, SpinChannel = 4, PhaseChannel = 5;
         const int AroundChannel = 1, TiltChannel = 2, RunChannel = 3, RiseChannel = 4, ScaleChannel = 5;
+        const int SpriteScaleChannel = 6;
 
         public bool Layout(EffectAsset asset, int hits, ref EffectLayoutBuilder layout, out float lengthSeconds, out string problem)
         {
@@ -38,8 +41,8 @@ namespace Uninarok.Effects
                 {
                     if (particles >= 0) { problem = "has more than one particle part"; return false; }
                     particles = i;
-                    continue;
                 }
+                if (IsSprite(part)) continue;
                 long quads = (long)Objects(part) * QuadsPerObject(part);
                 var facing = part.Kind == LayeredPartKind.Billboard && !part.Screen ? EffectFacing.Camera : EffectFacing.Ground;
                 if (quads > int.MaxValue
@@ -49,13 +52,14 @@ namespace Uninarok.Effects
                     return false;
                 }
             }
-            if (particles >= 0)
+            for (int i = 0; i < p.Parts.Length; i++)
             {
-                var part = p.Parts[particles];
+                var part = p.Parts[i];
+                if (!IsSprite(part)) continue;
                 if (string.IsNullOrEmpty(part.SpriteName) || !layout.HasSpriteAction(part.SpriteName, 0)
                     || layout.SpriteBatch(part.SpriteName, data.SrcBlend, Dst(part, data), Objects(part)) < 0)
                 {
-                    problem = "cannot draw the particles of sprite '" + part.SpriteName + "'";
+                    problem = "cannot draw part " + i + " of sprite '" + part.SpriteName + "'";
                     return false;
                 }
             }
@@ -75,17 +79,23 @@ namespace Uninarok.Effects
             float pixel = EffectUnits.GatCell / frame.Settings.PixelsPerCell;
             var sp = new Space(anchor, frame.View.Right * pixel, frame.View.Up * pixel, ro);
 
+            float tickMs = frame.Settings.ProcedureTickSeconds * 1000f;
             int spriteBatch = 0;
             for (int i = 0; i < p.Parts.Length; i++)
-                if (p.Parts[i].Kind != LayeredPartKind.Particles) spriteBatch++;
+                if (!IsSprite(p.Parts[i])) spriteBatch++;
 
             int batch = 0;
             for (int i = 0; i < p.Parts.Length; i++)
             {
                 var part = p.Parts[i];
-                bool sprite = part.Kind == LayeredPartKind.Particles;
-                WritePart(p, part, sprite ? spriteBatch : batch, i, tick, frame.Seed, sp, ref draw);
-                if (!sprite) batch++;
+                if (IsSprite(part))
+                {
+                    WritePart(p, part, spriteBatch, i, tick, tickMs, frame.Seed, sp, ref draw);
+                    spriteBatch += draw.SpritePages(spriteBatch);   // as partes de sprite seguem umas às outras, página a página
+                    continue;
+                }
+                WritePart(p, part, batch, i, tick, tickMs, frame.Seed, sp, ref draw);
+                batch++;
             }
         }
 
@@ -107,13 +117,27 @@ namespace Uninarok.Effects
 
         static int Births(in LayeredPart part) => part.EveryTicks > 0 ? (part.LastTick - part.FirstTick) / part.EveryTicks + 1 : 1;
 
+        /// <summary>A parte desenha quadros de sprite: as partículas e o billboard com <c>SpriteName</c>.</summary>
+        static bool IsSprite(in LayeredPart part)
+            => part.Kind == LayeredPartKind.Particles || (part.Kind == LayeredPartKind.Billboard && !string.IsNullOrEmpty(part.SpriteName));
+
+        /// <summary>Multiplicador de alpha do pulso na idade <paramref name="age"/>: |sen(180° × a / PulseTicks)|, ou 1.</summary>
+        internal static float PulseAt(in LayeredPart part, int age)
+            => part.PulseTicks > 0f ? Mathf.Abs(Mathf.Sin(Mathf.PI * age / part.PulseTicks)) : 1f;
+
+        /// <summary>O quadro da ação 0 na idade <paramref name="age"/>: troca a cada FrameMs desde o nascimento (o módulo
+        /// pelo número de quadros fica com quem escreve).</summary>
+        static int FrameAt(in LayeredPart part, int age, float tickMs)
+            => part.FrameMs > 0f ? (int)(age * tickMs / part.FrameMs) : 0;
+
         static bool IsValid(in LayeredPart part)
         {
             if (part.LifeTicks < 1 || part.Count < 1 || part.EveryTicks < 0 || part.FirstTick < 0) return false;
+            if (part.FrameMs < 0f || part.PulseTicks < 0f) return false;
             if (part.EveryTicks > 0 && part.LastTick < part.FirstTick) return false;
             switch (part.Kind)
             {
-                case LayeredPartKind.Billboard: return true;
+                case LayeredPartKind.Billboard: return !(part.Screen && IsSprite(part));
                 case LayeredPartKind.Streaks: return part.Screen || part.Crossed;
                 case LayeredPartKind.GroundRing: return part.Segments >= 3;
                 case LayeredPartKind.Dome: return part.Segments >= 3 && part.Rows >= 1;
@@ -159,8 +183,8 @@ namespace Uninarok.Effects
             public Vector3 Screen(float x, float yDown) => Anchor + Right * x - Up * yDown;
         }
 
-        static void WritePart(LayeredPartsParams p, in LayeredPart part, int batch, int index, int tick, uint seed, in Space sp,
-            ref EffectDrawSpan draw)
+        static void WritePart(LayeredPartsParams p, in LayeredPart part, int batch, int index, int tick, float tickMs, uint seed,
+            in Space sp, ref EffectDrawSpan draw)
         {
             int births = Births(part);
             for (int b = 0; b < births; b++)
@@ -169,20 +193,24 @@ namespace Uninarok.Effects
                 int age = tick - born;
                 if (age < 0) break;
                 if (age >= Mathf.Min(part.LifeTicks, p.LengthTicks - born - 1)) continue;
-                int alpha = AlphaAt(part.Alpha, age);
-                if (alpha <= 0) continue;
-                var color = new Color(part.Color.r, part.Color.g, part.Color.b, alpha / 255f);
+                float alpha = AlphaAt(part.Alpha, age) / 255f * PulseAt(part, age);
+                if (alpha <= 0f) continue;
+                var color = new Color(part.Color.r, part.Color.g, part.Color.b, alpha);
+                int spriteFrame = FrameAt(part, age, tickMs);
 
                 for (int c = 0; c < part.Count; c++)
                 {
                     int channel = index * PartChannels + (b * part.Count + c) * ChannelsPerObject;
                     switch (part.Kind)
                     {
-                        case LayeredPartKind.Billboard: WriteBillboard(part, batch, channel, age, seed, color, sp, ref draw); break;
+                        case LayeredPartKind.Billboard:
+                            if (IsSprite(part)) WriteSpriteBillboard(part, batch, channel, age, spriteFrame, seed, color, sp, ref draw);
+                            else WriteBillboard(part, batch, channel, age, seed, color, sp, ref draw);
+                            break;
                         case LayeredPartKind.Streaks: WriteStreak(part, batch, channel, age, seed, color, sp, ref draw); break;
                         case LayeredPartKind.GroundRing: WriteRing(part, batch, age, color, sp, ref draw); break;
                         case LayeredPartKind.Dome: WriteDome(part, batch, age, color, sp, ref draw); break;
-                        case LayeredPartKind.Particles: WriteParticle(part, batch, channel, age, seed, color, sp, ref draw); break;
+                        case LayeredPartKind.Particles: WriteParticle(part, batch, channel, age, spriteFrame, seed, color, sp, ref draw); break;
                         case LayeredPartKind.GroundDecal: WriteDecal(part, batch, age, alpha, sp, ref draw); break;
                     }
                 }
@@ -192,6 +220,17 @@ namespace Uninarok.Effects
         static float Draw(uint seed, int channel, in EffectRange range) => EffectRandom.Range(seed, channel, range.Min, range.Max);
 
         static float Turn(uint seed, int channel) => EffectRandom.Range(seed, channel, 0f, 360f);
+
+        // O quadro de sprite no lugar do quadrado (os anjos da Bênção, effects.rs `BLESSING_*`): voltado à câmera, Lift acima
+        // dos pés, no tamanho natural vezes Scale.
+        static void WriteSpriteBillboard(in LayeredPart part, int batch, int channel, int age, int spriteFrame, uint seed,
+            in Color color, in Space sp, ref EffectDrawSpan draw)
+        {
+            int n = age + 1;
+            float spin = part.RandomSpin ? Turn(seed, channel + SpinChannel) : 0f;
+            float scale = Draw(seed, channel + SpriteScaleChannel, part.Scale);
+            draw.Sprite(batch, 0, spriteFrame, sp.World(0f, Curve(part.Lift, part.LiftSpeed, part.LiftCurve, n), 0f), scale, spin, color);
+        }
 
         // O quadrado: no mundo, um billboard em pé sobre a âncora; na tela, chapado a partir dos pés (first.rs `square`).
         static void WriteBillboard(in LayeredPart part, int batch, int channel, int age, uint seed, in Color color, in Space sp,
@@ -333,13 +372,13 @@ namespace Uninarok.Effects
         // O decalque no chão (lock-on e marcador de célula; rustnarok fx/cast_square.rs): um quadrado deitado Lift acima dos
         // pés, girando TurnPerTick por tick no rumo do Dome; a cor vai de Color a ColorB pela meia onda max(0, sen) de período
         // ColorTicks, e o alpha dela multiplica a envoltória. Os cantos seguem a ordem do anel; v 0 no lado −z da referência.
-        static void WriteDecal(in LayeredPart part, int batch, int age, int alpha, in Space sp, ref EffectDrawSpan draw)
+        static void WriteDecal(in LayeredPart part, int batch, int age, float alpha, in Space sp, ref EffectDrawSpan draw)
         {
             int n = age + 1;
             var color = part.Color;
             if (part.ColorTicks > 0f)
                 color = Color.Lerp(part.Color, part.ColorB, Mathf.Max(0f, Mathf.Sin(2f * Mathf.PI * n / part.ColorTicks)));
-            color.a *= alpha / 255f;
+            color.a *= alpha;
             float rad = part.TurnPerTick * n * Mathf.Deg2Rad, cos = Mathf.Cos(rad), sin = Mathf.Sin(rad);
             float hx = part.Half.x, hz = part.Half.y;
             var quad = new EffectWorldQuad
@@ -367,8 +406,8 @@ namespace Uninarok.Effects
 
         // Uma partícula (first.rs: as fagulhas do Steal e os brilhos do Detoxify): sai a uma distância e inclinação
         // sorteadas, corre pelo rumo e sobe, as duas velocidades perdendo por tick; descendo abaixo dos pés, quica.
-        static void WriteParticle(in LayeredPart part, int batch, int channel, int age, uint seed, in Color color, in Space sp,
-            ref EffectDrawSpan draw)
+        static void WriteParticle(in LayeredPart part, int batch, int channel, int age, int spriteFrame, uint seed, in Color color,
+            in Space sp, ref EffectDrawSpan draw)
         {
             float yaw = Turn(seed, channel + YawChannel) * Mathf.Deg2Rad;
             float around = Draw(seed, channel + AroundChannel, part.Around);
@@ -391,7 +430,7 @@ namespace Uninarok.Effects
 
             float scale = Draw(seed, channel + ScaleChannel, part.Scale);
             if (part.ShrinkTicks > 0f) scale *= 1f - steps / part.ShrinkTicks;
-            draw.Sprite(batch, 0, 0, sp.World(x, y, z), scale, part.SpinPerTick * steps, color);
+            draw.Sprite(batch, 0, spriteFrame, sp.World(x, y, z), scale, part.SpinPerTick * steps, color);
         }
     }
 }

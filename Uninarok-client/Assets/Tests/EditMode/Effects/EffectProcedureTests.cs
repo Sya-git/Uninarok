@@ -31,7 +31,7 @@ namespace Uninarok.Effects.Tests
         EffectSettings settings;
         EffectMaterials materials;
         EffectSpriteAnimations sprites;
-        Texture2D spritePage;
+        Texture2D spritePage, angelPage;
         readonly List<UnityEngine.Object> created = new List<UnityEngine.Object>();
 
         // a moldura corrente: cada teste ajusta o que precisa
@@ -69,7 +69,28 @@ namespace Uninarok.Effects.Tests
                 new SpriteAnimation.LayerData { Slot = 0, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) },
             };
             animation.MaxLayers = 1;
-            sprites = new EffectSpriteAnimations { Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation : null };
+            // "angel": três quadros de larguras 1, 2 e 3 pixels (4 por unidade) numa página própria, para ver o quadro desenhado.
+            angelPage = Track(new Texture2D(8, 4));
+            var angel = Track(ScriptableObject.CreateInstance<SpriteAnimation>());
+            angel.Sprites = new Sprite[3];
+            angel.Frames = new SpriteAnimation.FrameData[3];
+            angel.Layers = new SpriteAnimation.LayerData[3];
+            for (int i = 0; i < 3; i++)
+            {
+                angel.Sprites[i] = Track(Sprite.Create(angelPage, new Rect(0f, 0f, i + 1, 4f), new Vector2(0.5f, 0.5f), 4f, 0,
+                    SpriteMeshType.FullRect));
+                angel.Frames[i] = new SpriteAnimation.FrameData { FirstLayer = i, LayerCount = 1, EventId = -1 };
+                angel.Layers[i] = new SpriteAnimation.LayerData { Slot = (short)i, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) };
+            }
+            angel.PixelsPerUnit = 4f;
+            angel.FileActionCount = 1;
+            angel.ActionMap = new short[] { 0 };
+            angel.Actions = new[] { new SpriteAnimation.ActionData { FirstFrame = 0, FrameCount = 3, FrameMs = 100f } };
+            angel.MaxLayers = 1;
+            sprites = new EffectSpriteAnimations
+            {
+                Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation : name == "angel" ? angel : null,
+            };
 
             anchorNow = anchorBirth = otherNow = otherBirth = Vector3.zero;
             yaw = 0f;
@@ -1758,6 +1779,124 @@ namespace Uninarok.Effects.Tests
             var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
             Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem));
             StringAssert.Contains("particle", problem);
+        }
+
+        // Blessing (42; effects.rs BLESSING_*): anjos que são quadros de sprite animados a partir do nascimento, faíscas que
+        // pulsam e se afastam subindo, e o brilho deitado nos pés.
+        static LayeredPart Angel(int born, float alpha)
+        {
+            var angel = Part(LayeredPartKind.Billboard, 0, 150, Envelope(alpha, alpha, 1, 130 - born, alpha / 20f));
+            angel.SpriteName = "angel";
+            angel.FrameMs = 30f;
+            angel.FirstTick = born;
+            angel.Lift = 25f;
+            angel.Scale = Fixed(1f);
+            return angel;
+        }
+
+        static LayeredPart BlessingSparkles()
+        {
+            var sparkles = Part(LayeredPartKind.Particles, 0, 80, Envelope(255f, 255f, 1, 80, 0f));
+            sparkles.SpriteName = "particle1";
+            sparkles.EveryTicks = 4;
+            sparkles.LastTick = 148;
+            sparkles.Lift = 4.9f;
+            sparkles.Around = Fixed(-0.2f);
+            sparkles.Tilt = Fixed(0f);
+            sparkles.Run = Fixed(0.2f);
+            sparkles.Rise = Fixed(0.1f);
+            sparkles.Scale = Fixed(1f);
+            sparkles.PulseTicks = 20f;
+            return sparkles;
+        }
+
+        [Test]
+        public void LayeredParts_SpriteBillboardAnimatesFromItsBirth_FR10()
+        {
+            BindLayered(150, true, 0, Angel(3, 200f));
+            Assert.IsEmpty(Draw(2), "ainda não nasceu");
+            // Quadro ⌊idade × 16 / 30⌋ módulo 3: 0 na idade 0, 1 na idade 2 (32 ms), 2 na idade 4 (64 ms), 0 na idade 6 (96 ms).
+            foreach (var (tick, width) in new[] { (3, 1), (5, 2), (7, 3), (9, 1) })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(1, drawn.Count, "um anjo no tick " + tick);
+                var q = drawn[0];
+                Assert.AreEqual(angelPage, q.Texture);
+                AssertNear(anchorNow + Vector3.up * (25f * Ro), q.Pivot, 1e-4f, "25 acima dos pés de agora, tick " + tick);
+                Assert.AreEqual(width / 4f, Vector3.Distance(q.P0, q.P1), 1e-4f, "quadro no tick " + tick);
+            }
+            // Alpha 200 até o tick 130, depois some nos últimos 20 ticks do efeito: 190 em 131, 20 em 148; 149 já não desenha.
+            foreach (var (tick, alpha) in new[] { (3, 200), (130, 200), (131, 190), (148, 20) })
+                Assert.AreEqual(alpha, Draw(tick)[0].Color.a, "alpha no tick " + tick);
+            Assert.IsEmpty(Draw(149));
+        }
+
+        [Test]
+        public void LayeredParts_PulseScalesTheAlphaAndSparklesDriftOutAndUp_FR10()
+        {
+            BindLayered(150, true, 0, BlessingSparkles());
+            // |sen(180° × a / 20)|: 0 na idade 0 (não desenha), 255 em 10, 180 em 5; deriva 0,2 a e altura 5 + 0,1 a.
+            Assert.IsEmpty(Draw(0));
+            var first = Draw(10);
+            Assert.AreEqual(3, first.Count, "nascidas em 0, 4 e 8");
+            var oldest = first.Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 2f) < 1e-3f);
+            Assert.AreEqual(255, oldest.Color.a, "pico do pulso na idade 10");
+            Assert.AreEqual(6f, (oldest.Pivot.y - anchorNow.y) / Ro, 1e-3f, "altura 5 + 0,1 × 10");
+            var five = Draw(5).Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 1f) < 1e-3f);
+            Assert.AreEqual(180, five.Color.a, 1, "sen 45° na idade 5");
+            var thirty = Draw(30).Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 6f) < 1e-3f);
+            Assert.AreEqual(8f, (thirty.Pivot.y - anchorNow.y) / Ro, 1e-3f, "altura na idade 30");
+            Assert.IsFalse(Draw(20).Exists(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 4f) < 1e-3f), "pulso zero na idade 20");
+        }
+
+        [Test]
+        public void LayeredParts_SpritePartsDrawEachInItsOwnBatches_FR10()
+        {
+            var glow = Part(LayeredPartKind.GroundDecal, 0, 150, Envelope(3.3f, 100f, 31, 120, 10f / 3f));
+            glow.Half = new Vector2(10f, 10f);
+            glow.Lift = 0.2f;
+            glow.Overlay = true;
+            glow.Color = new Color32(0x20, 0xB0, 0xE8, 0xFF);
+            BindLayered(150, true, 1, glow, Angel(0, 200f), Angel(3, 182f), Angel(6, 164f), Angel(9, 146f), BlessingSparkles());
+
+            var drawn = Draw(12);
+            Assert.AreEqual(1, With(drawn, asset.Textures[0]).Count, "o brilho");
+            Assert.AreEqual(new Color32(0x20, 0xB0, 0xE8, 42), With(drawn, asset.Textures[0])[0].Color, "sobe 3,3 por tick: 42 na idade 12");
+            var angels = With(drawn, angelPage);
+            Assert.AreEqual(4, angels.Count, "quatro anjos");
+            CollectionAssert.AreEquivalent(new byte[] { 200, 182, 164, 146 }, angels.ConvertAll(q => q.Color.a));
+            Assert.AreEqual(3, With(drawn, spritePage).Count, "faíscas de idade 12, 8 e 4 (a de idade 0 tem pulso zero)");
+        }
+
+        [Test]
+        public void LayeredParts_SpriteBillboardOnTheScreenOrWithAnUnknownSpriteIsALayoutProblem_FR10()
+        {
+            foreach (var (name, screen) in new[] { ("angel", true), ("nothing", false) })
+            {
+                var angel = Angel(0, 200f);
+                angel.SpriteName = name;
+                angel.Screen = screen;
+                asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+                asset.Kind = EffectKind.Procedural;
+                asset.Authored = new AuthoredData
+                {
+                    Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                    Params = new LayeredPartsParams { LengthTicks = 150, Parts = new[] { angel } },
+                };
+                asset.Textures = new Texture2D[0];
+                writer.BeginLayout();
+                var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+                Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem), name);
+                Assert.IsNotNull(problem, name);
+            }
+        }
+
+        [Test]
+        public void LayeredParts_BlessingSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(150, true, 0, Angel(0, 200f), Angel(3, 182f), BlessingSparkles());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
         }
 
         [Test]

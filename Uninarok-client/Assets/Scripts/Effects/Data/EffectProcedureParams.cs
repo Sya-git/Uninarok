@@ -118,7 +118,7 @@ namespace Uninarok.Effects
         public LayeredPart[] Parts;               // no máximo uma parte Particles
     }
 
-    // Billboard: quadrado voltado à câmera. Streaks: riscos com ângulo, tamanho e distância sorteados. GroundRing: anel
+    // Billboard: quadrado voltado à câmera; com SpriteName, um quadro de sprite no lugar do quadrado (Blessing, 42). Streaks: riscos com ângulo, tamanho e distância sorteados. GroundRing: anel
     // deitado no chão. Dome: esfera de linhas e colunas que gira. Particles: sprites que andam, sobem e quicam.
     // GroundDecal: quadrado texturizado deitado no chão, que gira e muda de cor com a idade (lock-on e marcador de célula).
     public enum LayeredPartKind : byte { Billboard, Streaks, GroundRing, Dome, Particles, GroundDecal }
@@ -127,7 +127,10 @@ namespace Uninarok.Effects
     {
         public LayeredPartKind Kind;
         public int Texture;                       // índice em asset.Textures (todas menos Particles)
-        public string SpriteName;                 // só Particles
+        public string SpriteName;                 // Particles; Billboard de sprite (no mundo, não Screen)
+        public float FrameMs;                     // sprite: a ação 0 troca de quadro a cada FrameMs desde o nascimento
+                                                  // (0: só o primeiro quadro)
+        public float PulseTicks;                  // alpha × |sen(180° × a / PulseTicks)|, a = idade (0: sem pulso)
         public int FirstTick, EveryTicks, LastTick, Count;       // nascimentos em FirstTick + k × EveryTicks até LastTick
                                                                  // (EveryTicks 0: um só), Count objetos em cada um
         public int LifeTicks;
@@ -137,7 +140,7 @@ namespace Uninarok.Effects
         public bool Overlay;                      // sem teste de profundidade, por cima da cena
         public bool Screen;                       // Billboard e Streaks: chapado na tela a partir dos pés, em pixels
         public float Lift, LiftSpeed, LiftCurve;  // altura sobre os pés
-        // Billboard
+        // Billboard (o de sprite usa só Lift, RandomSpin e Scale, o fator do tamanho natural)
         public Vector2 Half;                      // meia largura e meia altura
         public float HalfSpeed, HalfCurve;        // somados às duas metades
         public int HalfTicks;                     // a idade da curva para em HalfTicks (0: não para)

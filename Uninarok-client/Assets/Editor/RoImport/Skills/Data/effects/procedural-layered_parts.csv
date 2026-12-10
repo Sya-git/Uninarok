@@ -7,3 +7,4 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 309,,0,Procedural,texture/effect/_authored/layered_parts/309.proc,_heal_effect.wav,0,,,1,,0,,,,Lead,1,
 60,,0,Procedural,texture/effect/_authored/layered_parts/60.proc,,0,,,1,,1,,,,Lead,1,lock-on; effects.txt has no line for 60 so no sound
 513,,0,Procedural,texture/effect/_authored/layered_parts/513.proc,,0,,,1,,0,,,,Lead,1,cell marker; effects.txt has no line for 513 so no sound
+42,,0,Procedural,texture/effect/_authored/layered_parts/42.proc,effect/ef_blessing.wav,0,,,1,,1,,,,Lead,1,Blessing: angels glow and sparkles made in code (effects.rs BLESSING_*)

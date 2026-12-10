@@ -328,7 +328,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T14.2** [quick] Dados (plano §4.9): `AL_PNEUMA` `Ground` = `none`; `AL_HOLYLIGHT` `Target` = `none`; `AL_HEAL` `Success` = 312, sempre verde (decisão do owner). Reimportar e regenerar a lista. (FR-5)
   *Done when:* na lista, Escudo Sagrado não tem `Ground 141`, Luz Divina não tem `Target 152` e Curar mostra `Success 312`; os testes `RoSkill*` e `SkillDataReferenceTests` passam.
 
-- [ ] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)
+- [x] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)
   *Done when:* os testes da família passam; o 42 toca no preview com anjos, brilho e faíscas, conferido contra o GIF; as linhas do Noviço no `visual-check.md` estão atualizadas.
 
 ---

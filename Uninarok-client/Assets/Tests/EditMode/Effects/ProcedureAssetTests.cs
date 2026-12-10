@@ -81,6 +81,11 @@ namespace Uninarok.Effects.Tests
             (309, new[] { LayeredPartKind.Billboard }),
             (60, new[] { LayeredPartKind.GroundDecal, LayeredPartKind.GroundDecal }),
             (513, new[] { LayeredPartKind.GroundDecal }),
+            (42, new[]
+            {
+                LayeredPartKind.GroundDecal, LayeredPartKind.Billboard, LayeredPartKind.Billboard, LayeredPartKind.Billboard,
+                LayeredPartKind.Billboard, LayeredPartKind.Particles,
+            }),
         };
 
         static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
@@ -122,6 +127,7 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(309), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(60), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(513), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(42), "layered_parts", typeof(LayeredPartsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -189,6 +195,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(309), "texture/effect/pikapika2.bmp");
             AssertTextures(LayeredKey(60), "texture/effect/lockon128.tga");
             AssertTextures(LayeredKey(513), "texture/effect/magic_target.tga");
+            AssertTextures(LayeredKey(42), "texture/effect/alpha_down.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -491,7 +498,10 @@ namespace Uninarok.Effects.Tests
                     var e = part.Alpha;
                     AssertLine(a, name + "Alpha", "step " + Text(e.Step) + ", max " + Text(e.Max) + ", rise " + Text(e.RiseTicks)
                         + ", fall from " + Text(e.FallFrom) + ", fall step " + Text(e.FallStep));
-                    if (part.Kind == LayeredPartKind.Particles) AssertLine(a, name + "SpriteName", part.SpriteName);
+                    if (part.Kind == LayeredPartKind.Particles || !string.IsNullOrEmpty(part.SpriteName))
+                        AssertLine(a, name + "SpriteName", part.SpriteName);
+                    if (part.FrameMs > 0f) AssertLine(a, name + "FrameMs", Text(part.FrameMs));
+                    if (part.PulseTicks > 0f) AssertLine(a, name + "PulseTicks", Text(part.PulseTicks));
                     if (part.Kind == LayeredPartKind.GroundDecal)
                     {
                         AssertLine(a, name + "Decal", "half " + Text(part.Half.x) + " x " + Text(part.Half.y) + ", lift "
@@ -755,13 +765,23 @@ namespace Uninarok.Effects.Tests
                 var p = (LayeredPartsParams)asset.Authored.Params;
                 var drawn = Draw(5);
                 Assert.IsNotEmpty(drawn, entry.Id + " no tick 5");
+                var own = new List<Texture>();                        // o que as partes podem desenhar
                 foreach (var part in p.Parts)
                 {
-                    if (part.Kind == LayeredPartKind.Particles)
-                        Assert.IsTrue(drawn.All(SpritePages(part.SpriteName).Contains), entry.Id + " só páginas do sprite");
+                    // Partes de sprite: as partículas e o billboard com SpriteName (os anjos da Bênção, 42).
+                    if (part.Kind == LayeredPartKind.Particles || !string.IsNullOrEmpty(part.SpriteName))
+                    {
+                        var pages = SpritePages(part.SpriteName);
+                        Assert.IsTrue(drawn.Any(pages.Contains), entry.Id + " parte de sprite " + part.SpriteName);
+                        own.AddRange(pages);
+                    }
                     else
+                    {
                         Assert.IsTrue(drawn.Contains(asset.Textures[part.Texture]), entry.Id + " parte " + part.Kind);
+                        own.Add(asset.Textures[part.Texture]);
+                    }
                 }
+                Assert.IsTrue(drawn.All(own.Contains), entry.Id + " só texturas e páginas das partes");
                 Assert.IsEmpty(Draw(p.LengthTicks), entry.Id + " depois da duração");
             }
         }
