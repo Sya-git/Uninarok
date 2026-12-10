@@ -440,6 +440,27 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
   *Done when:* cada skill rerenderizada tem a comparação e a observação citando esta tarefa; as não conferidas estão listadas na nota da tarefa.
   *Status:* concluída para 15 skills, renderizadas em Linear e em Gamma no mesmo palco e comparadas com o GIF (`compare-gamma/compare-<IdName>.png`, fora do repositório). Aprovadas: `KN_PIERCE`, `KN_SPEARBOOMERANG`, `KN_TWOHANDQUICKEN`, `KN_ONEHAND`, `KN_CHARGEATK`, `SM_BASH`, `SM_MAGNUM`, `MC_MAMMONITE`, `AC_DOUBLE`, `TF_STEAL`. Reprovadas (diferenças que não são do espaço de cor, no BACKLOG): `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH` (ciclo do lock-on 60), `KN_SPEARSTAB` (fim do 150), `KN_AUTOCOUNTER` (golpe no uso), `AL_HEAL` (duração do 312). Três alinhamentos da T21.1 estavam errados e foram refeitos pelo nome no GIF: Contra-Ataque (uso no quadro 6), Impacto de Tyr (26) e Avanço Ofensivo (15). Não reconferidas em Gamma (aprovadas antes, com efeito): `SM_PROVOKE`, `SM_ENDURE`, `MG_NAPALMBEAT`, `MG_SAFETYWALL`, `MG_SOULSTRIKE`, `MG_COLDBOLT`, `MG_FROSTDIVER`, `MG_STONECURSE`, `MG_FIREBALL`, `MG_FIREWALL`, `MG_FIREBOLT`, `MG_LIGHTNINGBOLT`, `MG_THUNDERSTORM`, `AL_PNEUMA`, `AL_WARP`, `AL_INCAGI`, `AL_DECAGI`, `AL_HOLYWATER`, `AL_CRUCIS`, `AL_ANGELUS`, `AL_BLESSING`, `AL_CURE`, `AL_HOLYLIGHT`, `AC_CONCENTRATION`, `AC_SHOWER`, `AC_CHARGEARROW`, `TF_DETOXIFY`, `TF_HIDING`, `TF_POISON`, `TF_SPRINKLESAND`, `TF_THROWSTONE`, `MG_ENERGYCOAT`, `MC_CARTREVOLUTION`, `MC_LOUD` (Lanças de Gelo, Bênção e Luz Divina foram renderizadas, sem comparação).
 
+## Fase 23: Bruxo (FR-4, FR-5, FR-10)
+
+As doze reprovadas do commit `7b9f0a0e0` (plano §4.9, "Bruxo"; D54 a D58). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar de mexer em shaders. T23.1 primeiro; T23.2 a T23.7 independentes; T23.8 por fim. Cada task de dados ou de asset reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [ ] **T23.1** [quick] Dados (D54): em `skill-effects/mage.csv`, `Target` = `none` em `WZ_FIREPILLAR`, `WZ_SIGHTRASHER`, `WZ_METEOR`, `WZ_VERMILION`, `WZ_EARTHSPIKE` e `WZ_HEAVENDRIVE`; `FirstHit` 79 em `WZ_EARTHSPIKE`; `WZ_FIREPILLAR` com `Hit none` e `FirstHit` 96 e 97; `WZ_FROSTNOVA` com `Caster none` e `Success none`. Em `globals/base.csv`, `aura,2` = 56, `aura,4` = 57 e o 1006 do `perblow-except` vira `none`. Apagar as linhas repetidas do `mage.csv` que contrariem. (FR-4, FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e a lista mostra os papéis acima.
+- [ ] **T23.2** [core] Pedra e gelo na família `spike_line` (D55), testes primeiro: entradas 74 (três espinhos por célula, que ficam com a unidade), 79 (um no centro e seis em volta) e 142 (campo de 25 que sobe e afunda), de `prims/stone.rs` (`ice_wall`, `earth_spike`, `heavens_drive`), em `effects/` e `families/`, na escala dos GIFs; o 74 e o 142 mantêm som e tremor. (FR-4, FR-10)
+  *Done when:* os testes da família e `ProcedureAssetTests` passam; no preview as três skills mostram os espinhos do GIF.
+- [ ] **T23.3** [core] Supernova e Coluna de Fogo (D55), testes primeiro: 62 em `layered_parts` (`prims/sight.rs`: 64 sprites em quatro ondas e o anel amarelo) e 138 em `rising_bands` (funis de `prims/walls.rs`), este também na unidade 0x87; o 62 mantém o som. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview as bolas de fogo se abrem do conjurador e a coluna fina fica com a armadilha.
+- [ ] **T23.4** [core] Esfera d'Água (D55): 117 em `projectile` (`prims/waterball.rs`, sprite `Waterball`, uma por pacote); `WZ_WATERBALL` com `Caster none`, `ToTarget 117`, `Hit` pelo estouro branco do GIF (o 0, se for o anel) e `BeforeHit 116` mantido só se o GIF o mostrar. (FR-4, FR-10)
+  *Done when:* no preview saem gotas brancas que chegam ao alvo, uma por golpe, com o estouro.
+- [ ] **T23.5** [core] O 51 (D56) e o golpe de Júpiter: entrada procedural do 51 com os estilhaços e a fumaça da referência no lugar de `_authored/coldhit/ice.quad`; conferir o 94 e o `Hit 0` de `WZ_JUPITEL` contra o GIF e trocar o que desenha o arco branco. (FR-4, FR-10)
+  *Done when:* no preview Congelar, Nevasca e Júpiter não mostram quadrado nem arco; Lanças de Gelo continua como aprovada.
+- [ ] **T23.6** [core] O 12: comparar o `12.proc` no golpe e no cast com `bloom` (`effects.rs`) e com os GIFs de Júpiter, Supernova, Congelar e Coluna de Pedra; acertar alpha e duração. Se a causa não estiver nos parâmetros, parar e perguntar. Os riscos brancos de Congelar: se a referência os desenha, portar; se não, registrar. (FR-10)
+  *Done when:* o conjurador fica visível dentro do clarão e a aura de cast de uma skill aprovada continua igual.
+- [ ] **T23.7** [core] Marcador de célula pela área (D57), testes primeiro: linhas `castarea` em `globals/base.csv` para as skills de chão com área de `ground_areas.txt`, `SkillDatabase.CastAreaCells(skill)` e a escala no marcador em `SkillTimeline.StartCastEffects`. (SPEC-0015 FR-5; FR-10)
+  *Done when:* os testes de `SkillDatabase` e `SkillTimeline` passam; no preview o quadrado da Nevasca é maior que o da Barreira de Gelo, como nos GIFs.
+- [ ] **T23.8** [quick] Reconferir as doze contra os GIFs, regenerar a lista e conferir que Lanças de Gelo e as aprovadas com aura de terra ou vento continuam iguais. (FR-10, spec §5)
+  *Done when:* cada uma das doze linhas está `aprovada` ou `reprovada` com o que difere.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -453,7 +474,7 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |

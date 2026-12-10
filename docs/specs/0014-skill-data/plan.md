@@ -579,6 +579,19 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 - **Brandir Lança, números**: a contagem -3 é comportamento (SPEC-0015 FR-8), nenhum dado.
 - **SPEC-0012**: o 80 não muda o contrato de `projectile`; a lista de entradas do PLAN-0012 §4.14 (e o D59, `HitOnArrival` ligado) ganha o 80.
 
+**Bruxo** (revisão 2026-12-10, quarta; FR-4, FR-5, FR-10; D54 a D58). As doze reprovadas do commit `7b9f0a0e0`. Vale o GIF (D35). Seis causas são gerais e voltam em outras classes.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| O `Target` toca em cada golpe | Ira de Thor, Meteoros, Fúria da Terra, Coluna de Pedra, Coluna de Fogo, Supernova | só dados (D54): `Target none` nas seis; o efeito fica no `Ground` (Ira de Thor 90, Meteoros 92, Fúria da Terra 142, que o Hercules manda com a posição) ou passa a `FirstHit` (Coluna de Pedra 79; Coluna de Fogo 96 e 97, com `Hit none`); a Supernova já tem `Caster 62` |
+| Auras de terra e vento trocadas | as de terra e vento | `globals`: `aura,2` = 56 e `aura,4` = 57 (rustnarok `main.rs`, `CAST_AURAS`) |
+| Golpe 12 cobre o conjurador | Júpiter, Supernova, Congelar, Coluna de Pedra | comparar o `12.proc` com o `bloom` da referência (`effects.rs`) e com os GIFs, e acertar alpha e duração; Explosão Protetora: o GIF não mostra nada, `perblow-except,1006,none` |
+| Efeito sem desenho (só som, tremor ou fora da tabela) | Barreira de Gelo 74, Coluna de Pedra 79, Fúria da Terra 142, Supernova 62, Esfera d'Água 117, Coluna de Fogo 138 | portar da referência para as famílias que existem (D55) |
+| O 51 é um quadrado branco | Congelar, Nevasca | o 51 passa a procedural: estilhaços e fumaça da referência (`effects.rs`, `COLD_HIT`) (D56) |
+| Marcador de célula de tamanho fixo | skills de chão em área | largura pela área da skill (D57) |
+
+Só da skill: Congelar tem `Caster 28` e `Success 28`, que o GIF não mostra (`none` nos dois); os riscos brancos que se abrem do conjurador são procurados na referência. No golpe de Júpiter, conferir o 94 contra o estouro azul e branco do GIF. O anel dos Meteoros e a neve da Nevasca são rejulgados depois das correções gerais.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -807,6 +820,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D51 | Anel dourado do golpe: entrada autorada `100003` (id D40) da família `hit_spark`, cópia do 0 com `ring_yellow.tga` (textura do GRF; sobre o chão claro dá a chama dourada de miolo branco dos GIFs). `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`. Fonte: GIFs (Perfurar quadros 24 a 28, Estocada 30 e 31); Golpe Fulminante, Mammonita e Impacto de Tyr mostram o anel azul-branco. Nenhuma referência dá a regra (o rustnarok usa sempre `ring_blue`; o roBrowserLegacy escolhe por arma só o som): a regra geral por arma (lança?) fica no BACKLOG | Pintar o anel do 0 (mudaria as aprovadas); regra por tipo de arma sem fonte |
 | D52 | `KN_CHARGEATK` perde o `Hit 0`: o crescente dos quadros 24 a 28 é o rastro da espada antes do acerto; fica o `Hit 1` | Manter (o GIF não mostra o anel no acerto) |
 | D53 | O 80 da Lança Bumerangue perde o `HitOnArrival` (no GIF o número sai com o uso, quadro 13, não depois da última lança) e sobe `RiseCells` 1,4 (0,7 u, meio do pilar, onde a lança aparece nos quadros 13 a 17) em vez de 3 (15 RO do rustnarok, acima da cabeça) | Manter a referência (o GIF a desmente); família nova para a lança que desce |
+| D54 | `Target` que se repete por golpe se resolve por dado: `none`, com o efeito em `Ground` ou `FirstHit` | Fazer o `Target` tocar uma vez por pacote no código (as flechas das skills Bolt contam com um por golpe) |
+| D55 | Efeitos de código do Bruxo entram nas famílias existentes: 74, 79 e 142 em `spike_line`; 62 em `layered_parts`; 117 em `projectile`; 138 em `rising_bands`. Só campos novos quando faltar | Famílias novas; STR ou quad aproximado |
+| D56 | O 51 deixa de ser o quad de gelo (revê a D37, que só o tirou da Rajada Congelante) | Manter o quad e tirar o `Hit 51` das duas skills (o GIF mostra estilhaços) |
+| D57 | A largura do marcador vem de uma linha `castarea` em `globals/` (chave = skill, `Effect` = largura em células = 2 × raio + 3, raio do nível 10 de `ground_areas.txt` do rustnarok); sem linha, a de hoje. O `SKILL_CAST` não traz o nível | Ler o `skill_db` do Hercules em tempo de execução; um valor por nível |
+| D58 | Visual de estado fica fora: chamas do Sight, esfera da Explosão Protetora (601), gelo do estado Congelado (BACKLOG) | Tratar nesta fase |
 
 ## 9. Riscos
 
