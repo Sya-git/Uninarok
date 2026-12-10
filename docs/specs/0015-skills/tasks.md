@@ -166,7 +166,7 @@
 
 ## Fase 11: Correções da conferência do Mercador (FR-5, FR-8)
 
-- [ ] **T11.1** [core] Testes primeiro (plan §4.4, D31): skill sem tempo de cast mostra o rótulo no uso, uma vez (dano, sem dano e chão); com tempo de cast não repete; `HideName` e monstros não mostram. (FR-5)
+- [x] **T11.1** [core] Testes primeiro (plan §4.4, D31): skill sem tempo de cast mostra o rótulo no uso, uma vez (dano, sem dano e chão); com tempo de cast não repete; `HideName` e monstros não mostram. (FR-5)
   *Done when:* os testes de timeline passam, inclusive o de alocação zero.
 
 - [ ] **T11.2** [core] Testes primeiro (plan §4.4, D32): pacote com `Damage == -30000` anuncia o uso e o movimento, sem golpe, número, `Hit` nem efeitos de acerto; o pacote de dano seguinte funciona normal. (FR-8)

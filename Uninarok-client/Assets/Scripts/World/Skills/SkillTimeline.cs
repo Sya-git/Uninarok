@@ -33,7 +33,6 @@ namespace Uninarok.World
         // Quantos usos recentes se lembram para anunciar um só Used por lançador e startTime; quantas esperas de pulo rápido.
         const int UsedMemory = 16, ArmedMax = 8, MaxHitsPerPacket = 64, FallbackBeforeHitMs = 200;
         const int MaxHeldResults = 256, FallbackHitAlignWaitMs = 1000, FallbackMultiHitGapMs = 200, FallbackUsedMergeMs = 200;
-
         // Um uso anunciado: a chave pelo tick vale entre pacotes do mesmo tipo; At (o momento de chegada) junta um SKILL_DAMAGE e um
         // SKILL_NO_DAMAGE do mesmo uso (FR-10, D30). Paired: já juntou com o outro tipo e não junta de novo.
         struct UsedKey
@@ -59,6 +58,14 @@ namespace Uninarok.World
             public int SkillId, Level, Hits, AttackMt, Damage;
         }
 
+        // O último cast com tempo do slot (FR-5, D31): o uso da mesma skill logo depois não mostra o nome de novo.
+        struct CastNamed
+        {
+            public uint CasterId, Ends;
+            public int SkillId;
+            public bool Set;
+        }
+
         struct PendingEnd
         {
             public int Slot, Generation;
@@ -70,6 +77,7 @@ namespace Uninarok.World
         readonly SkillMoments _moments;
         readonly SkillCast[] _cast;
         readonly int[] _group;
+        readonly CastNamed[] _castNamed;
         readonly PendingEnd[] _pending;
         readonly OverheadLabel[] _labels;
         readonly HashSet<int> _missingRows = new HashSet<int>();
@@ -101,6 +109,7 @@ namespace Uninarok.World
             _cast = new SkillCast[_slots];
             _group = new int[_slots];
             for (int i = 0; i < _group.Length; i++) _group[i] = -1;
+            _castNamed = new CastNamed[_slots];
             _pending = new PendingEnd[Mathf.Max(1, pending)];
             _labels = new OverheadLabel[settings != null ? Mathf.Max(1, settings.LabelPool) : 32];
             _hits = new SkillEvent[Mathf.Max(1, pending)];
@@ -248,6 +257,7 @@ namespace Uninarok.World
             _casts.Begin(slot, c);
             c.Generation = _casts.Of(slot).Generation;
             _cast[slot] = c;
+            _castNamed[slot] = new CastNamed { CasterId = p.SourceId, SkillId = skillId, Ends = c.Ends, Set = true };
             Track(slot, c.Generation, c.Ends, now);
 
             if (_db != null && _combat != null)
@@ -323,7 +333,11 @@ namespace Uninarok.World
             _group[slot] = -1;
             if (group >= 0) _moments.EndGroup(group);
             if (_casts != null && _casts.Of(slot).Generation == c.Generation) _casts.End(slot);
-            if (cancelled) _combat?.StartSkillUse(slot, default, now, 0, 0); // sem ação de uso: a pose de cast acaba
+            if (cancelled)
+            {
+                _combat?.StartSkillUse(slot, default, now, 0, 0); // sem ação de uso: a pose de cast acaba
+                _castNamed[slot] = default; // o uso seguinte, se vier, mostra o nome (D31)
+            }
 
             Raise(new SkillEvent(cancelled ? SkillEventKind.CastCancel : SkillEventKind.CastEnd, now, c.CasterId, c.TargetId, 0, c.SkillId,
                                  c.Level, c.CastMs, c.Element, x: c.X, y: c.Y));
@@ -434,6 +448,24 @@ namespace Uninarok.World
             AddLabel(unitId, text, now, NameLabelMs);
         }
 
+        /// <summary>
+        /// O nome da skill no uso (FR-5, D31): só de jogadores, sem <c>HideName</c>, e não quando um cast com tempo da mesma skill
+        /// acabou há pouco (o nome já saiu no cast). Quem chama garante uma vez por uso.
+        /// </summary>
+        void AddUseNameLabel(uint casterId, int skillId, uint now)
+        {
+            if (_model == null || !_model.TryGetSlot(casterId, out int slot) || _model[slot].Kind != EntityKind.Player) return;
+            if (slot < _slots)
+            {
+                ref var named = ref _castNamed[slot];
+                bool fromCast = named.Set && named.CasterId == casterId && named.SkillId == skillId && (int)(now - named.Ends) <= NameLabelMs;
+                if (named.Set && named.CasterId == casterId && named.SkillId == skillId) named = default;
+                if (fromCast) return;
+            }
+            if (_db != null && _db.TryGetSkill(skillId, out var record) && (record.Flags & SkillFlags.HideName) != 0) return;
+            AddNameLabel(casterId, skillId, now);
+        }
+
         /// <summary>Um texto sobre a unidade por <paramref name="ms"/>; cheio, o mais antigo sai (um aviso por sessão).</summary>
         internal void AddLabel(uint unitId, string text, uint now, int ms)
         {
@@ -485,6 +517,7 @@ namespace Uninarok.World
             if (merged) return false;
             Raise(new SkillEvent(SkillEventKind.Used, now, casterId, targetId, 0, skillId, level, motionMs: motionMs, motionUsed: motionUsed));
             StartRoles(skillId, level, SkillEffectRole.Caster, OnCaster(casterId, targetId, hits), now);
+            AddUseNameLabel(casterId, skillId, now);
             return true;
         }
 
@@ -694,6 +727,7 @@ namespace Uninarok.World
             // Só GroundUsed (e CastEnd antes): uma skill de chão não tem Used (FR-13).
             EndCastById(p.SourceId, now, cancelled: false);
             Raise(new SkillEvent(SkillEventKind.GroundUsed, now, p.SourceId, 0, 0, p.SkillId, level, x: p.X, y: p.Y, motionUsed: m.Use));
+            AddUseNameLabel(p.SourceId, p.SkillId, now);
             StartUseMotion(p.SourceId, m, now, 0);
             StartRoles(p.SkillId, level, SkillEffectRole.Caster, OnCaster(p.SourceId, 0, 1), now);
             StartRoles(p.SkillId, level, SkillEffectRole.Ground, new SkillPlace(SkillPlaceKind.Cell, fromId: p.SourceId, x: p.X, y: p.Y), now);
@@ -830,6 +864,7 @@ namespace Uninarok.World
         {
             _moments.Clear();
             Array.Clear(_cast, 0, _cast.Length);
+            Array.Clear(_castNamed, 0, _castNamed.Length);
             for (int i = 0; i < _group.Length; i++) _group[i] = -1;
             _pendingCount = 0;
             Array.Clear(_labels, 0, _labelCount);

@@ -421,6 +421,125 @@ namespace Uninarok.World.Tests
         }
     }
 
+    // FR-5, D31: a skill sem tempo de cast mostra o nome no uso, uma vez; a com tempo de cast já o mostrou no cast e não repete.
+    public class SkillTimelineUseNameTests : SkillTimelineCastBase
+    {
+        static List<string> Texts(SkillTimelineRig t)
+        {
+            var list = new List<string>();
+            foreach (var l in t.Timeline.Labels) list.Add(l.Text);
+            return list;
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_DamageWithoutCast_ShowsTheNameOnce()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(1, t.Timeline.Labels.Length);
+            Assert.AreEqual((t.Own, "SM_BASH !!"), (t.Timeline.Labels[0].UnitId, t.Timeline.Labels[0].Text));
+            Assert.AreEqual(3000, t.Timeline.Labels[0].Ends - t.Timeline.Labels[0].Starts, "SkillNameSeconds da SPEC-0014");
+            t.Run(500);
+            Assert.AreEqual(1, t.Timeline.Labels.Length, "o golpe não mostra o nome de novo");
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_NoDamageWithoutCast_ShowsTheNameOnce()
+        {
+            var t = Start(Builder(), IncreaseAgi);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, t.Own, Poring), t.Now);
+            CollectionAssert.AreEqual(new[] { "AL_INCAGI !!" }, Texts(t));
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_GroundWithoutCast_ShowsTheNameOnce()
+        {
+            var t = Start(Builder(), FireWall);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(FireWall, t.Own, 155, 205, t.Now), t.Now);
+            CollectionAssert.AreEqual(new[] { "MG_FIREWALL !!" }, Texts(t));
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_AreaSkill_OnePacketPerTarget_ShowsOneName()
+        {
+            var t = Start(Builder(), MagnumBreak);
+            uint tick = t.Now + 50000;
+            for (uint i = 1; i <= 3; i++)
+            {
+                t.Monster(Poring + i, 150 + (int)i, 201);
+                t.Timeline.OnDamage(SkillTimelineRig.Damage(MagnumBreak, t.Own, Poring + i, tick), t.Now);
+            }
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(MagnumBreak, t.Own, t.Own), t.Now); // o mesmo uso em outro pacote (D30)
+            CollectionAssert.AreEqual(new[] { "SM_MAGNUM !!" }, Texts(t));
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_TwoUses_ShowTwoNames()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            t.Run(1000);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(2, t.Timeline.Labels.Length);
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_CastWithTimeThenUse_DoesNotRepeat()
+        {
+            var t = Start(Builder(), FireBolt);
+            t.Cast(FireBolt, Poring, 2000);
+            t.Run(100);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(FireBolt, t.Own, Poring, t.Now), t.Now);
+            CollectionAssert.AreEqual(new[] { "MG_FIREBOLT !!" }, Texts(t), "o nome do cast, uma vez");
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_CastEndsByTimeThenUseArrives_DoesNotRepeat()
+        {
+            var t = Start(Builder(), FireBolt, FireWall);
+            t.Cast(FireBolt, Poring, 500);
+            t.Run(600); // o cast acaba pelo tempo antes de o pacote de uso chegar
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(FireBolt, t.Own, Poring, t.Now), t.Now);
+            Assert.AreEqual(1, t.Timeline.Labels.Length);
+
+            t.Cast(FireWall, 0, 500, x: 155, y: 205);
+            t.Run(600);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(FireWall, t.Own, 155, 205, t.Now), t.Now);
+            CollectionAssert.AreEqual(new[] { "MG_FIREBOLT !!", "MG_FIREWALL !!" }, Texts(t), "o chão também não repete");
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_CancelledCastThenAnotherUse_ShowsTheName()
+        {
+            var t = Start(Builder(), FireBolt);
+            t.Cast(FireBolt, Poring, 2000);
+            t.Run(100);
+            t.Timeline.OnCancel(t.Own, t.Now);
+            t.Run(100);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(FireBolt, t.Own, Poring, t.Now), t.Now);
+            CollectionAssert.AreEqual(new[] { "MG_FIREBOLT !!", "MG_FIREBOLT !!" }, Texts(t), "o cast cancelado não vale pelo uso seguinte");
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_HiddenNameSkill_ShowsNoName()
+        {
+            var t = Start(Builder(), Hiding);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(Hiding, t.Own, t.Own), t.Now);
+            Assert.AreEqual(1, t.Events.FindAll(e => e.Kind == SkillEventKind.Used).Count);
+            Assert.AreEqual(0, t.Timeline.Labels.Length);
+        }
+
+        [Test]
+        public void SkillTimeline_UseName_Monster_ShowsNoName()
+        {
+            var t = Start(Builder(), Bash);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, Poring, t.Own, t.Now), t.Now);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(IncreaseAgi, Poring, Poring), t.Now);
+            t.Timeline.OnGround(SkillTimelineRig.Ground(FireWall, Poring, 155, 205, t.Now), t.Now);
+            Assert.AreEqual(0, t.Timeline.Labels.Length, "monstro não mostra nome");
+        }
+    }
+
     // O fio da sessão (PLAN-0015 4.9): os pacotes chegam pelo cliente de rede falso e vão à linha do tempo da sessão.
     public class SkillTimelineSessionTests
     {
