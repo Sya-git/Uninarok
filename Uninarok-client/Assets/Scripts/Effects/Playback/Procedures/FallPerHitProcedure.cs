@@ -95,7 +95,7 @@ namespace Uninarok.Effects
             return BornAt(p, hit) + ArrowOf(p, hit, seed).Lands;
         }
 
-        public bool UsesHits => true;
+        public bool UsesHitsOf(EffectAsset asset) => true;
 
         static int ObjectCount(FallPerHitParams p, int hits) => Mathf.Clamp(hits, 1, p.MaxObjects);
 

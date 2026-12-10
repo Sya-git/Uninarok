@@ -20,6 +20,13 @@ namespace Uninarok.Effects
         public int Texture;
         public float HopCells;                    // arco: HopCells × sen(180° × passo / FlightTicks) acima da reta (0: reto)
         public float SpinPerTick;                 // giro somado por passo, em graus (0: sem giro)
+        // Revisão 2026-12-10 (PLAN-0012 D59, D60; só acréscimo de campos):
+        public bool HitOnArrival;                 // todo golpe chega com o último lançamento (a Fire Ball, 24); falso: sem golpes
+        public Vector2Int[] AroundCells;          // offsets de célula em volta da âncora; vazio: um voo por lançamento à âncora
+        public bool AimAnchor;                    // com AroundCells, um voo à âncora antes dos das células
+        public float PointRiseCells;              // altura na chegada aos pontos (com AroundCells)
+        public int WaitTicks;                     // espera antes do voo
+        public bool ActionByDirection;            // ação do sprite = Action + direção do voo vista pela câmera (8 setores, como as unidades)
     }
 
     // Família `fall_per_hit` (plano 4.14, D52, D53): um objeto por golpe caindo nos pés da âncora, anel e faíscas.

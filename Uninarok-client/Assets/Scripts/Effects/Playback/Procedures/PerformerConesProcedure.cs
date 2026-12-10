@@ -70,7 +70,7 @@ namespace Uninarok.Effects
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => false;
+        public bool UsesHitsOf(EffectAsset asset) => false;
 
         // Cada cone é uma volta de quads com a base no chão; o topo se deita para fora e ondula ao longo da volta.
         static void WriteCones(PerformerConesParams p, int age, int batch, in Vector3 feet, float ro, in Color color,

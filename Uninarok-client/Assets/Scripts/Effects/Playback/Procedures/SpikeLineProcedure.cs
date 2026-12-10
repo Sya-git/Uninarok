@@ -72,7 +72,7 @@ namespace Uninarok.Effects
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => false;
+        public bool UsesHitsOf(EffectAsset asset) => false;
 
         // `age` conta os passos da referência: 1 no tick em que o espinho nasce.
         static void WriteSpike(SpikeLineParams p, uint seed, int index, int age, in Vector3 at, float ro, ref EffectDrawSpan draw)

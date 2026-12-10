@@ -254,6 +254,7 @@ namespace Uninarok.Effects.Tests
             }
             AssertLine(a, "NearCells", Text(p.NearCells));
             AssertLine(a, "TurnToBearing", Text(p.TurnToBearing));
+            AssertLine(a, "HitOnArrival", Text(p.HitOnArrival));
         }
 
         // A pedra do Arremessar Pedra (308; prims/throw.rs STONE_FLING): sem sprite, o ícone 돌.bmp voando da outra ponta à
@@ -367,6 +368,17 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, name + "Spread", Text(s.Spread));
             AssertLine(a, name + "Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
             AssertLine(a, name + "Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
+        }
+
+        // Revisão 2026-12-10 (D59): a Fire Ball dá o golpe na chegada; a pedra do 308 não muda.
+        [Test]
+        public void FireBall_UsesHitsInTheIndex_AndTheStoneDoesNot_FR13()
+        {
+            Assert.IsTrue(((ProjectileParams)Load(FireBall).Authored.Params).HitOnArrival);
+            Assert.IsFalse(((ProjectileParams)Load(Stone308).Authored.Params).HitOnArrival);
+            var index = Index();
+            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, FireBall)]);
+            Assert.IsFalse(index.UsesHits[Array.IndexOf(index.Keys, Stone308)]);
         }
 
         [Test]

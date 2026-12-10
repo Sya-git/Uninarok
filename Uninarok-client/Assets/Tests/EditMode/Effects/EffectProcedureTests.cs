@@ -31,7 +31,7 @@ namespace Uninarok.Effects.Tests
         EffectSettings settings;
         EffectMaterials materials;
         EffectSpriteAnimations sprites;
-        Texture2D spritePage, angelPage;
+        Texture2D spritePage, angelPage, arrowPage;
         readonly List<UnityEngine.Object> created = new List<UnityEngine.Object>();
 
         // a moldura corrente: cada teste ajusta o que precisa
@@ -87,9 +87,30 @@ namespace Uninarok.Effects.Tests
             angel.ActionMap = new short[] { 0 };
             angel.Actions = new[] { new SpriteAnimation.ActionData { FirstFrame = 0, FrameCount = 3, FrameMs = 100f } };
             angel.MaxLayers = 1;
+            // "arrow": oito ações de um quadro, a ação a com a + 1 pixels de largura (ver a ação desenhada pela largura).
+            arrowPage = Track(new Texture2D(8, 4));
+            var arrow = Track(ScriptableObject.CreateInstance<SpriteAnimation>());
+            arrow.Sprites = new Sprite[8];
+            arrow.Frames = new SpriteAnimation.FrameData[8];
+            arrow.Layers = new SpriteAnimation.LayerData[8];
+            arrow.Actions = new SpriteAnimation.ActionData[8];
+            arrow.ActionMap = new short[8];
+            for (int i = 0; i < 8; i++)
+            {
+                arrow.Sprites[i] = Track(Sprite.Create(arrowPage, new Rect(0f, 0f, i + 1, 4f), new Vector2(0.5f, 0.5f), 4f, 0,
+                    SpriteMeshType.FullRect));
+                arrow.Frames[i] = new SpriteAnimation.FrameData { FirstLayer = i, LayerCount = 1, EventId = -1 };
+                arrow.Layers[i] = new SpriteAnimation.LayerData { Slot = (short)i, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) };
+                arrow.Actions[i] = new SpriteAnimation.ActionData { FirstFrame = i, FrameCount = 1, FrameMs = 100f };
+                arrow.ActionMap[i] = (short)i;
+            }
+            arrow.PixelsPerUnit = 4f;
+            arrow.FileActionCount = 8;
+            arrow.MaxLayers = 1;
             sprites = new EffectSpriteAnimations
             {
-                Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation : name == "angel" ? angel : null,
+                Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation
+                    : name == "angel" ? angel : name == "arrow" ? arrow : null,
             };
 
             anchorNow = anchorBirth = otherNow = otherBirth = Vector3.zero;
@@ -215,7 +236,7 @@ namespace Uninarok.Effects.Tests
         static readonly int[] Launches = { 20, 24, 28, 32 };
         static readonly byte[] LookAlphas = { 254, 180, 130, 80 };
 
-        void BindProjectile(float headingDegrees, float nearCells = 0f)
+        void BindProjectile(float headingDegrees, float nearCells = 0f, bool hitOnArrival = false)
         {
             otherBirth = new Vector3(1f, 2f, 1f);
             float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
@@ -228,7 +249,7 @@ namespace Uninarok.Effects.Tests
             Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
             {
                 SpriteName = "fireball", Action = 0, LaunchTicks = (int[])Launches.Clone(), FlightTicks = 20, RiseCells = 3f,
-                Scale = 1.3f, Looks = looks, NearCells = nearCells, TurnToBearing = true,
+                Scale = 1.3f, Looks = looks, NearCells = nearCells, TurnToBearing = true, HitOnArrival = hitOnArrival,
             }, 6, 0, 1);
         }
 
@@ -264,7 +285,7 @@ namespace Uninarok.Effects.Tests
             }
             Assert.AreEqual(3, Draw(41).Count, "o primeiro já chegou");
             Assert.IsEmpty(Draw(53));
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.Less(procedure.HitTick(asset, 0, Seed), 0);
         }
 
@@ -301,6 +322,106 @@ namespace Uninarok.Effects.Tests
             BindProjectile(37.5f);
             AssertSameFrameWritesTheSame(33);
             AssertWriteAllocatesNothing(33);
+        }
+
+        // Revisão 2026-12-10 (D59): com HitOnArrival, todo golpe chega com o último lançamento (a Fire Ball dá o golpe ao chegar).
+        [Test]
+        public void Projectile_HitOnArrival_EveryHitIsTheLastArrival_FR13()
+        {
+            BindProjectile(37.5f, hitOnArrival: true);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
+            for (int hit = 0; hit < 3; hit++) Assert.AreEqual(32 + 20, procedure.HitTick(asset, hit, Seed), "golpe " + hit);
+
+            BindProjectile(37.5f);
+            Assert.IsFalse(procedure.UsesHitsOf(asset), "sem HitOnArrival, como hoje");
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+        }
+
+        // Revisão 2026-12-10 (D60): as flechas da Chuva de Flechas (rustnarok arrows.rs): esperam, voam reto da outra ponta
+        // (RiseCells acima) a cada ponto (PointRiseCells acima), a âncora e as células em volta, e a ação segue o rumo.
+        static readonly Vector2Int[] Around =
+        {
+            new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
+            new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
+        };
+        const int ArrowWait = 27, ArrowFlight = 12;
+
+        void BindArrows(bool aimAnchor, Vector2Int[] around, Vector3 anchor, bool byDirection = true, bool hitOnArrival = false)
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            anchorBirth = anchor;
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
+            {
+                SpriteName = "arrow", Action = 0, LaunchTicks = new[] { 0 }, FlightTicks = ArrowFlight, RiseCells = 2f, Scale = 1f,
+                Looks = new[] { Color.white }, AroundCells = around, AimAnchor = aimAnchor, PointRiseCells = 4f,
+                WaitTicks = ArrowWait, ActionByDirection = byDirection, HitOnArrival = hitOnArrival,
+            }, 6, 0, 1);
+        }
+
+        [Test]
+        public void Projectile_Points_WaitThenFlyToTheAnchorAndEachCellAround_FR10()
+        {
+            var anchor = new Vector3(4f, 2.5f, 6f);
+            BindArrows(true, Around, anchor);
+            var rise = Vector3.up * (2f * EffectUnits.GatCell);
+            var pointRise = Vector3.up * (4f * EffectUnits.GatCell);
+            var targets = new List<Vector3> { anchor + pointRise };
+            foreach (var c in Around) targets.Add(anchor + new Vector3(c.x, 0f, c.y) * EffectUnits.GatCell + pointRise);
+
+            Assert.IsEmpty(Draw(ArrowWait - 1), "espera antes do voo");
+            var start = Draw(ArrowWait);
+            Assert.AreEqual(9, start.Count, "a âncora e as oito células, todas no mesmo tick");
+            foreach (var q in start) AssertNear(otherBirth + rise, q.Pivot, 1e-4f, "saem da outra ponta");
+
+            var middle = Draw(ArrowWait + ArrowFlight / 2);
+            Assert.AreEqual(9, middle.Count);
+            foreach (var target in targets)
+                Assert.IsTrue(middle.Exists(q => Vector3.Distance(q.Pivot, Vector3.Lerp(otherBirth + rise, target, 0.5f)) < 1e-3f), "meio do voo a " + target);
+
+            var arrival = Draw(ArrowWait + ArrowFlight);
+            foreach (var target in targets)
+                Assert.IsTrue(arrival.Exists(q => Vector3.Distance(q.Pivot, target) < 1e-3f), "chega a " + target);
+            Assert.IsEmpty(Draw(ArrowWait + ArrowFlight + 1));
+            Assert.GreaterOrEqual(lengthSeconds, (ArrowWait + ArrowFlight + 1) * settings.ProcedureTickSeconds - 1e-4f);
+        }
+
+        [Test]
+        public void Projectile_Points_WithoutAimAnchor_OnlyTheCellsAround_AndHitOnArrivalCountsTheWait_FR10()
+        {
+            BindArrows(false, Around, new Vector3(4f, 2f, 6f), hitOnArrival: true);
+            Assert.AreEqual(8, Draw(ArrowWait + 2).Count);
+            Assert.AreEqual(ArrowWait + ArrowFlight, procedure.HitTick(asset, 0, Seed), "a chegada conta a espera");
+        }
+
+        // A ação mostrada segue a regra das unidades (UnitFacing): 0 de frente para a câmera, depois no sentido horário.
+        int ShownAction(Vector3 towards, float viewYaw)
+        {
+            BindArrows(true, new Vector2Int[0], otherBirth + towards);
+            yaw = viewYaw;
+            var q = Draw(ArrowWait + 1);
+            Assert.AreEqual(1, q.Count);
+            return Mathf.RoundToInt(Vector3.Distance(q[0].P0, q[0].P1) * 4f) - 1;   // largura em pixels − 1 = ação
+        }
+
+        [Test]
+        public void Projectile_ActionByDirection_FollowsTheFlightAsTheCameraSeesIt_FR10()
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            Assert.AreEqual(0, ShownAction(new Vector3(0f, 0f, -3f), 0f), "para o sul, de frente");
+            Assert.AreEqual(4, ShownAction(new Vector3(0f, 0f, 3f), 0f), "para o norte, de costas");
+            Assert.AreEqual(6, ShownAction(new Vector3(3f, 0f, 0f), 0f), "para o leste");
+            Assert.AreEqual(2, ShownAction(new Vector3(-3f, 0f, 0f), 0f), "para o oeste");
+            Assert.AreEqual(4, ShownAction(new Vector3(3f, 0f, 0f), 90f), "leste com a câmera olhando para o leste");
+        }
+
+        [Test]
+        public void Projectile_PointsSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindArrows(true, Around, new Vector3(4f, 2f, 6f));
+            AssertSameFrameWritesTheSame(ArrowWait + 3);
+            AssertWriteAllocatesNothing(ArrowWait + 3);
         }
 
         // A pedra do Arremessar Pedra (308; rustnarok prims/throw.rs, STONE_FLING): sem sprite, um quadrado de textura voltado
@@ -401,7 +522,7 @@ namespace Uninarok.Effects.Tests
         public void FallPerHit_OneCrossedArrowPerHit_FR13()
         {
             BindFall(1);
-            Assert.IsTrue(procedure.UsesHits);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
             Assert.AreEqual(160 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             Assert.IsEmpty(Arrows(Draw(11)));
             var first = Arrows(Draw(12));
@@ -593,7 +714,7 @@ namespace Uninarok.Effects.Tests
                 Array.Copy(asset.Textures, expected, used);
                 CollectionAssert.AreEquivalent(expected, bound);
                 Assert.AreEqual(100 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
-                Assert.IsFalse(procedure.UsesHits);
+                Assert.IsFalse(procedure.UsesHitsOf(asset));
                 Assert.Less(procedure.HitTick(asset, 0, Seed), 0);
             }
         }
@@ -975,7 +1096,7 @@ namespace Uninarok.Effects.Tests
         public void ArcPerHit_LaunchesOneObjectPerHit_FR13()
         {
             BindArc(3);
-            Assert.IsTrue(procedure.UsesHits);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
             Assert.AreEqual((ArcFirst + 2 * ArcEvery + ArcFlight) * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             Assert.IsEmpty(Draw(ArcFirst - 1));
             for (int hit = 0; hit < 3; hit++)
@@ -1141,7 +1262,7 @@ namespace Uninarok.Effects.Tests
         public void Burst_DrawsTheDiscAndTwentyRaysWhileTheyLive_FR10()
         {
             BindBurst();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(BurstLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             for (int tick = 0; tick < BurstLife - 1; tick++)
@@ -1260,7 +1381,7 @@ namespace Uninarok.Effects.Tests
         public void PerformerCones_DrawFourConesInTwoLayersWithTheReferenceAlpha_FR10()
         {
             BindCones();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(ConeLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
 
@@ -1343,7 +1464,7 @@ namespace Uninarok.Effects.Tests
         public void SpikeLine_LaysOneSpikeATickFromTheOtherEndToTheAnchor_FR10()
         {
             BindLine();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(150 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
 
@@ -1487,7 +1608,7 @@ namespace Uninarok.Effects.Tests
         public void LayeredParts_ScreenCrestShrinksAndFadesAsTheReference_FR10()
         {
             BindLayered(80, true, 2, EndureParts());
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(80 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
 

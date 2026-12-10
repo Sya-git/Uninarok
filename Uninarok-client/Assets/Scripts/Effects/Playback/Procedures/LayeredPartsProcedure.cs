@@ -102,7 +102,7 @@ namespace Uninarok.Effects
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => false;
+        public bool UsesHitsOf(EffectAsset asset) => false;
 
         /// <summary>Alpha (0 a 255, inteiro) da envoltória na idade <paramref name="age"/> (0 no nascimento).</summary>
         internal static int AlphaAt(in LayeredAlpha e, int age)

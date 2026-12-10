@@ -20,8 +20,8 @@ namespace Uninarok.Effects
         /// <c>ProcedureTickSeconds</c> das suas configurações (D53).</summary>
         int HitTick(EffectAsset asset, int hit, uint seed);
 
-        /// <summary>Um objeto por golpe (lido pelo índice, D47).</summary>
-        bool UsesHits { get; }
+        /// <summary>Um objeto por golpe para este asset (lido pelo índice, D47; por asset desde a revisão 2026-12-10, D59).</summary>
+        bool UsesHitsOf(EffectAsset asset);
     }
 
     /// <summary>A moldura de um tick: tudo o que um procedural pode ler (plano 4.14).</summary>

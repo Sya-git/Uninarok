@@ -27,7 +27,7 @@ namespace Uninarok.RoImport.Editor.Effects
     public sealed class RoEffectCatalogIndexConverter : IRoConverter
     {
         /// <summary>Raised when what the index holds changes.</summary>
-        public const int RulesVersion = 2;
+        public const int RulesVersion = 3;   // 3: UsesHits por asset (PLAN-0012 D59)
 
         const string ImportedKeyPrefix = "texture/effect/_imported/";
 
@@ -117,7 +117,7 @@ namespace Uninarok.RoImport.Editor.Effects
             switch (asset.Kind)
             {
                 case EffectKind.Procedural:
-                    return asset.Authored != null && EffectProcedures.TryGet(asset.Authored.Procedure, out var procedure) && procedure.UsesHits;
+                    return asset.Authored != null && EffectProcedures.TryGet(asset.Authored.Procedure, out var procedure) && procedure.UsesHitsOf(asset);
                 case EffectKind.Part:
                 case EffectKind.Ring:
                 case EffectKind.Spr:

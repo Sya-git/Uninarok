@@ -103,7 +103,7 @@ namespace Uninarok.Effects
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => false;
+        public bool UsesHitsOf(EffectAsset asset) => false;
 
         static bool IsFirstOfTexture(RisingBand[] bands, int index)
         {

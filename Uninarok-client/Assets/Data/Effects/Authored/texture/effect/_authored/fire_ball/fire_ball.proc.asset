@@ -95,6 +95,7 @@ MonoBehaviour:
   - 'NearCells: 0.6 cells (sumico a 2 passos da mira), source rustnarok 5f860af, a verificar'
   - 'TurnToBearing: true, source rustnarok 5f860af, a verificar'
   - 'SrcBlend/DstBlend: 5 / 6, source rustnarok 5f860af, a verificar'
+  - 'HitOnArrival: true (PLAN-0012 D59: o golpe sai na chegada da ultima bola, como no GIF), source rustnarok 5f860af, a verificar'
   Row:
     Space: 0
     AttachedEntity: 0
@@ -251,3 +252,12 @@ MonoBehaviour:
         - {r: 0.9647059, g: 0.78039217, b: 0.29803923, a: 0.3137255}
         NearCells: 0.6
         TurnToBearing: 1
+        Texture: 0
+        HopCells: 0
+        SpinPerTick: 0
+        HitOnArrival: 1
+        AroundCells: []
+        AimAnchor: 0
+        PointRiseCells: 0
+        WaitTicks: 0
+        ActionByDirection: 0
