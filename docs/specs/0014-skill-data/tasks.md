@@ -325,7 +325,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [ ] **T14.1** [core] Testes primeiro em `RoSkillDataBuilderImportTests` (plano §4.8, D34): `used … target` vira `Success`; `effectId` sem `struck`/`used`/`ground` vira `Target` e `Success`; autorado continua vencendo por (skill, papel). Reimportar. (FR-11)
   *Done when:* os testes de `Uninarok.RoImport.Tests.RoSkill*` e `SkillDataReferenceTests` passam; o relatório lista as skills cujos papéis mudaram e confere que nenhuma já aprovada passou a tocar em dobro ou deixou de tocar.
 
-- [ ] **T14.2** [quick] Dados (plano §4.9): `AL_PNEUMA` `Ground` = `none`; `AL_HOLYLIGHT` `Target` = `none`; `AL_HEAL` `Success` = 312; linha no BACKLOG para o efeito de cura por quantidade. Reimportar e regenerar a lista. (FR-5)
+- [ ] **T14.2** [quick] Dados (plano §4.9): `AL_PNEUMA` `Ground` = `none`; `AL_HOLYLIGHT` `Target` = `none`; `AL_HEAL` `Success` = 312, sempre verde (decisão do owner). Reimportar e regenerar a lista. (FR-5)
   *Done when:* na lista, Escudo Sagrado não tem `Ground 141`, Luz Divina não tem `Target 152` e Curar mostra `Success 312`; os testes `RoSkill*` e `SkillDataReferenceTests` passam.
 
 - [ ] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)

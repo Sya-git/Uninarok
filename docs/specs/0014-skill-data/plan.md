@@ -522,7 +522,7 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 **Bênção** (revisão 2026-12-09, FR-10). O 42 só tem som: o rustnarok desenha em código (`effects.rs`, `BLESSING_*`) quatro anjos (`sprite\이팩트\축복`), um brilho (`alpha_down.tga`) e faíscas (`particle6`). Entra como entrada da família `layered_parts`; se a parte `Billboard` não animar sprite, o tipo é estendido (PLAN-0012 §4.14).
 
-**Cura** (revisão 2026-12-09). A referência escolhe o efeito pela quantidade curada (7, 312, 313, 325). Aqui o uso sem dano toca o 312, autorado; escolher por quantidade fica no BACKLOG.
+**Cura** (revisão 2026-12-09). A referência escolhe o efeito pela quantidade curada (7, 312, 313, 325). Aqui o uso sem dano toca **sempre** o 312 (verde), autorado, qualquer que seja a quantidade (owner, 2026-12-09).
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
