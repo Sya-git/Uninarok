@@ -157,8 +157,9 @@
 - [x] **T10.2** [core] O shader `Uninarok/RoLit` em `Assets/Shaders/Map/RoLit.shader` (§4.4): Simple Lit do URP reaproveitado, só o passe de frente próprio. Tira o `Ignore` dos testes do shader. (FR-8)
   *Done when:* `RoLitShaderTests` passam.
   *Resultado (2026-12-10):* `RoLitShaderTests` 7/7: compila sem mensagens; passes de sombra e profundidade presentes (UsePass do Simple Lit); 0,3 + 0,5 dá 204 sobre branco; 0,55 + 0,8 dá o albedo 128 (o URP Lit daria cerca de 173); o limite é por canal. O teste desliga as outras luzes da cena (a direcional da cena padrão somava como luz adicional).
-- [ ] **T10.3** [core] `RoMaterialFactory` usa `Uninarok/RoLit`, regras 2, `Setup` sem as propriedades só do Lit (PLAN-0002 §4.6); tira o `Ignore` de `RoMaterialTests`. Os materiais existentes são refeitos pelo importador: reconversão forçada de todos os modelos e terrenos, materiais gerados commitados. (FR-8)
+- [x] **T10.3** [core] `RoMaterialFactory` usa `Uninarok/RoLit`, regras 2, `Setup` sem as propriedades só do Lit (PLAN-0002 §4.6); tira o `Ignore` de `RoMaterialTests`. Os materiais existentes são refeitos pelo importador: reconversão forçada de todos os modelos e terrenos, materiais gerados commitados. (FR-8)
   *Done when:* `RoMaterialTests`, `RoPlaceholdersTests` e `RoGndWriterTests` passam; todo material em `Art/Imported/_materials` de terreno e modelo usa `Uninarok/RoLit`.
+  *Resultado (2026-12-10):* `RoMaterialTests` 20/20, `RoPlaceholdersTests` 7/7, `RoGndWriterTests` 13/13. Reconversão forçada pelo importador (`RoImport.Run` com `Force`): 5 terrenos em 11 s e 151 modelos em 68 s, 0 falhas. Os 414 materiais de terreno e modelo usam `Uninarok/RoLit` (o único outro em `_materials` é `sprite_default`, do `RoSprite`); prefabs, malhas e cenas não mudaram de conteúdo.
 - [ ] **T10.4** [core] Antes (Gamma com URP Lit) e depois, mesma câmera, em prontera, izlude, prt_fild08 e iz_int, com a luminância média do chão; a linha de iluminação em `docs/color-space.md`; FR-8 `Implementado`; spec, plano e tarefas `Implemented`. (FR-8)
   *Done when:* as comparações e os números estão na nota da tarefa e em `docs/color-space.md`.
 

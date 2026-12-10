@@ -107,7 +107,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // PLAN-0006 D21: o shader Uninarok/RoLit (Simple Lit do URP com a luz limitada a 1, como no cliente), sem especular.
-        [Test, Ignore("pending T10.3")]
+        [Test]
         public void EveryMaterial_IsRoLit_WithTheTextureAndNoSpecular([Values] RoSurface surface)
         {
             var m = Get(Context(), Key(surface));
