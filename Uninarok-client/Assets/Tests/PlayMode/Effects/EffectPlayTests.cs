@@ -155,8 +155,9 @@ namespace Uninarok.Effects.PlayTests
             return inst.GetWriter();
         }
 
-        // pixels (y down) to object-space units, by hand from plan 4.5: x / (35 / 0.5), y flipped, lowered 0.5 x 0.5
-        static Vector3 Units(float px, float py) => new Vector3(px * 0.5f / 35f, -py * 0.5f / 35f - 0.25f, 0f);
+        // pixels (y down) to object-space units, by hand from plan 4.5: x / (35 / 0.5), y flipped, lowered VerticalBaseCells x 0.5
+        // (−0,7 desde a PLAN-0012 D65: o centro do quadro fica 0,35 u acima da âncora)
+        static Vector3 Units(float px, float py) => new Vector3(px * 0.5f / 35f, -py * 0.5f / 35f + 0.35f, 0f);
 
         // ---- STR drawing (FR-2, FR-3) ----
 
@@ -602,6 +603,19 @@ namespace Uninarok.Effects.PlayTests
             var cyl = runtime.Play(Ref(Cylinder05s), Vector3.zero);
             runtime.Seek(cyl, 0.25f);
             Assert.That(runtime.FrameOf(cyl), Is.EqualTo(15f).Within(1e-3f), "authored: Age × AuthoredFrameRate");
+        }
+
+        [Test]
+        public void StrSpeed_ScalesTheFrameAndTheLengthOfAnStr_D66()
+        {
+            // PLAN-0012 D66: o quadro do STR é idade × fps × StrSpeed; um STR de 10 quadros a 10 fps dura 1 / 1,25 = 0,8 s.
+            settings.StrSpeed = 1.25f;
+            var h = runtime.Play(Ref(Str1s), Vector3.zero);
+            Assert.That(runtime.InstanceOf(h).Length, Is.EqualTo(0.8f).Within(1e-4f));
+            runtime.Seek(h, 0.4f);
+            Assert.That(runtime.FrameOf(h), Is.EqualTo(5f).Within(1e-4f));
+            var cyl = runtime.Play(Ref(Cylinder05s), Vector3.zero);
+            Assert.That(runtime.InstanceOf(cyl).Length, Is.EqualTo(0.5f).Within(1e-4f), "entradas autorais não mudam");
         }
 
         [Test]

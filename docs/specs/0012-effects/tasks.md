@@ -477,7 +477,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 
 ## Fase 20: Velocidade do STR e sorting groups no preview (FR-3; plano D66, D67)
 
-- [ ] **T20.1** [core] Testes primeiro (D66): `EffectSettings.StrSpeed` (1,25 no código e no asset); o quadro do STR é idade × fps × `StrSpeed` e a duração de um STR que não está em laço é a contagem de quadros / (fps × `StrSpeed`). (FR-3)
+- [x] **T20.1** [core] Testes primeiro (D66): `EffectSettings.StrSpeed` (1,25 no código e no asset); o quadro do STR é idade × fps × `StrSpeed` e a duração de um STR que não está em laço é a contagem de quadros / (fps × `StrSpeed`). (FR-3)
   *Done when:* os testes de STR (sampler, play e preview) passam com o fator; o estouro do Perfurar aparece até +150 ms no render.
 
 - [ ] **T20.2** [core] Testes primeiro (D67): `EffectPreviewStage.Render` chama `SortingGroup.UpdateAllSortingGroups()` antes de desenhar; um teste de PlayMode desenha uma camada de ordem 65 dentro de um `SortingGroup` sob um efeito na fila 3100 e confere que o efeito fica por cima. (FR-3)

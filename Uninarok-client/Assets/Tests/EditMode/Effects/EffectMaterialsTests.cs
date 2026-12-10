@@ -55,6 +55,15 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(-0.7f, settings.VerticalBaseCells, 1e-6f, "o padrão do código é o mesmo");
         }
 
+        [Test]
+        public void SettingsAsset_StrPlaysFasterThanItsHeader_D66()
+        {
+            // Medido nos GIFs do Cavaleiro (PLAN-0012 D66); o padrão do código é neutro (a taxa do arquivo).
+            var real = AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            Assert.AreEqual(1.25f, real.StrSpeed, 1e-6f);
+            Assert.AreEqual(1f, settings.StrSpeed, 1e-6f);
+        }
+
         // T8.10 (FR-7, plan D39): the floor remaps the alpha as (a - f) / (1 - f), clamped; 0 is neutral.
         [Test]
         public void RemapAlpha_FloorRemapsAndZeroIsNeutral_FR7()

@@ -11,6 +11,7 @@ namespace Uninarok.Effects
         [Tooltip("Células que o centro do quadro do STR (320, 320) fica abaixo da âncora; negativo, acima. −0,7 (PLAN-0012 D65): medido nos GIFs do Cavaleiro (a explosão da Estocada no peito, o 144 nos pés); o roBrowserLegacy usava 0,5 abaixo.")] public float VerticalBaseCells = -0.7f;
         [Tooltip("Lead (roBrowserLegacy), checked in T0.1 (str-reference.md): 1024 angle units per turn.")] public float AngleUnitsPerTurn = 1024f;
         [Tooltip("Lead: clip-space depth bias toward the camera, as Uninarok/RoSprite (PLAN-0009 D7).")] public float DepthBias = 0.5f;
+        [Tooltip("Fator da taxa dos STRs sobre o fps do cabeçalho (PLAN-0012 D66): 1,25 medido nos GIFs do Cavaleiro (o original toca cerca de 75 quadros por segundo de um arquivo de 60). 1 toca a taxa do arquivo.")] public float StrSpeed = 1f;
         public Texture2D PlaceholderTexture;        // set in T5.2
         [Tooltip("Lead: seconds a placeholder part plays (plan 4.6).")] public float PlaceholderSeconds = 1f;
         [Tooltip("Lead: client tick 1/60 s. Frame step and frame number for authored entries (FR-11).")] public float AuthoredFrameRate = 60f;
