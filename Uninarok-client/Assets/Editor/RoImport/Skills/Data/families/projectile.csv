@@ -3,3 +3,4 @@ Effect,Family,Reference,Source,ToCheck,Note
 308,projectile,src/fx/prims/throw.rs,Lead,1,Stone Fling: texture projectile with hop and spin
 100001,projectile,src/fx/arrows.rs,Lead,1,Arrow Shower on the cell: arrows at the eight cells round it (AroundCells; D41)
 100002,projectile,src/fx/arrows.rs,Lead,1,Arrow Shower on a target: an arrow at it and at the eight cells round it (AimAnchor; D41)
+80,projectile,src/fx/prims/balls.rs,Lead,1,Spear Boomerang: four spears at ticks 0 4 8 12 flying 15 ticks (spear_boomerang; D46)

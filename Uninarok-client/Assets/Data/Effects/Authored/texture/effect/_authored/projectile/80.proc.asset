@@ -1,0 +1,263 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: 80.proc
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/projectile/80.proc
+  Kind: 5
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames: []
+  Textures: []
+  Authored:
+    Facing: 0
+    Texture: -1
+    SrcBlend: 5
+    DstBlend: 6
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 1
+    Alpha:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 35
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: 0, y: 0, z: 0}
+    StartMax: {x: 0, y: 0, z: 0}
+    EndMin: {x: 0, y: 0, z: 0}
+    EndMax: {x: 0, y: 0, z: 0}
+    Motion:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: projectile
+    Params:
+      rid: 3320686967181803638
+  Length: 0
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - "SpriteName: \uCC3D (sprite/\uC774\uD329\uD2B8/\uCC3D.act; balls.rs SPEAR_SPRITE), source rustnarok 5f860af, a verificar"
+  - 'Action: 0 (frame 0 only, balls.rs), source rustnarok 5f860af, a verificar'
+  - 'LaunchTicks: 0, 4, 8, 12 (SPEAR_TICKS), source rustnarok 5f860af, a verificar'
+  - 'FlightTicks: 15 (SPEAR_LIFE), source rustnarok 5f860af, a verificar'
+  - 'RiseCells: 3 cells (15 RO, SPEAR_RISE, como no 24), source rustnarok 5f860af, a verificar'
+  - "Scale: 1 (sem escala na refer\xEAncia; a lan\xE7a sai com cerca de 0,9 da altura do cavaleiro, como no GIF), source rustnarok 5f860af, a verificar"
+  - 'Looks[0]: (255, 255, 255) alpha 254, source rustnarok 5f860af, a verificar'
+  - 'Looks[1]: (255, 255, 255) alpha 180, source rustnarok 5f860af, a verificar'
+  - 'Looks[2]: (255, 255, 255) alpha 130, source rustnarok 5f860af, a verificar'
+  - 'Looks[3]: (255, 255, 255) alpha 80, source rustnarok 5f860af, a verificar'
+  - 'NearCells: 0.6 cells (some a 3 unidades da mira, FIRE_BALL_NEAR), source rustnarok 5f860af, a verificar'
+  - 'TurnToBearing: true (spear_turn), source rustnarok 5f860af, a verificar'
+  - 'SrcBlend/DstBlend: 5 / 6, source rustnarok 5f860af, a verificar'
+  - "HitOnArrival: true (PLAN-0014 D46, PLAN-0012 D59: o golpe sai na chegada da \xFAltima lan\xE7a), source rustnarok 5f860af, a verificar"
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3320686967181803638
+      type: {class: ProjectileParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
+      data:
+        SpriteName: "\uCC3D"
+        Action: 0
+        LaunchTicks: 0000000004000000080000000c000000i
+        FlightTicks: 15
+        RiseCells: 3
+        Scale: 1
+        Looks:
+        - {r: 1, g: 1, b: 1, a: 0.99607843}
+        - {r: 1, g: 1, b: 1, a: 0.7058824}
+        - {r: 1, g: 1, b: 1, a: 0.50980395}
+        - {r: 1, g: 1, b: 1, a: 0.3137255}
+        NearCells: 0.6
+        TurnToBearing: 1
+        Texture: 0
+        HopCells: 0
+        SpinPerTick: 0
+        HitOnArrival: 1
+        AroundCells: []
+        AimAnchor: 0
+        PointRiseCells: 0
+        WaitTicks: 0
+        ActionByDirection: 0

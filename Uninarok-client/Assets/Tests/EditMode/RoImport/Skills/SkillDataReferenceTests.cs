@@ -406,6 +406,24 @@ namespace Uninarok.RoImport.Tests
             Assert.IsTrue(_ref.Skill("KN_BRANDISHSPEAR").Flags.HasFlag(SkillFlags.NameOnUse));
         }
 
+        // D46: as lanças são o 80 da família projectile, no ToTarget; nenhum Hit (o GIF não mostra nada no alvo).
+        [Test]
+        public void Fr4_Fr5_SpearBoomerang_SpearsAre80ToTarget_AndNoHit()
+        {
+            var refs = EffectRefs("KN_SPEARBOOMERANG");
+            Assert.That(Ids(refs, SkillEffectRole.ToTarget), Is.EqualTo(new[] { 80 }), Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Hit), Is.Empty, Describe(refs));
+            Assert.That(Ids(refs, SkillEffectRole.Caster), Is.EqualTo(new[] { 151 }), Describe(refs));
+
+            Assert.IsTrue(Db.TryGetEffect(80, out EffectEntry entry), "id 80");
+            EffectPart[] parts = Db.Parts(entry).ToArray();
+            Assert.AreEqual(EffectPartKind.Procedural, parts[0].Kind);
+            Assert.That(parts[0].Asset, Does.EndWith("texture/effect/_authored/projectile/80.proc"));
+            Assert.That(parts.Skip(1).Select(x => x.Kind + " " + x.DelayMs),
+                Is.EqualTo(new[] { "Sound 0", "Sound 64", "Sound 128", "Sound 192" }));
+            Assert.That(parts.Skip(1).All(x => x.Wav.EndsWith("ef_fireball.wav")), Is.True);
+        }
+
         [Test]
         public void Fr5_SpearStab_HasTheDefaultHit()
         {

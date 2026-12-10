@@ -26,8 +26,9 @@ KN_BRANDISHSPEAR,Casting,,none,Lead,1,the GIF shows the 144 only on use; without
 KN_BRANDISHSPEAR,Caster,,144,Lead,1,
 KN_SPEARSTAB,Caster,,150,Lead,1,
 KN_SPEARSTAB,Hit,,0,Lead,1,the GIF shows the default hit ring on each target (PLAN-0014 D49)
-KN_SPEARBOOMERANG,Caster,,151,Lead,1,BeforeHit is the string-keyed effect ef_spear_projectile (no id)
-KN_SPEARBOOMERANG,Hit,,80,Lead,1,
+KN_SPEARBOOMERANG,Caster,,151,Lead,1,the table names the spear as the string-keyed ef_spear_projectile (no id); the spears are effect 80 (ToTarget)
+KN_SPEARBOOMERANG,ToTarget,,80,Lead,1,the four spears fly from the knight to the target and the number comes with them (PLAN-0014 D46)
+KN_SPEARBOOMERANG,Hit,,none,Lead,1,the GIF shows nothing on the target; without this row effects.txt hitEffectId 80 plays the spears again per hit
 KN_TWOHANDQUICKEN,Target,,130,Lead,1,
 KN_AUTOCOUNTER,Interrupted,,131,Lead,1,the counter arrives as the 0x01B9 of the knight while the stance is armed: the GIF shows 131 then (PLAN-0014 D45); hides the cast aura (flags/swordman.csv)
 KN_AUTOCOUNTER,Success,,none,Lead,1,without this row effects.txt effectId 131 plays at the stance start (0x09CB); the GIF shows it only on the counter (D45)

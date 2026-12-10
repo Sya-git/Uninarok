@@ -3,3 +3,8 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 308,,0,Procedural,texture/effect/_authored/projectile/308.proc,,0,,,1,,0,,,,Lead,1,Stone Fling: the stone thrown in code (effects.rs STONE_FLING and prims/throw.rs); effects.txt has no wav line for 308
 100001,,0,Procedural,texture/effect/_authored/projectile/100001.proc,,0,,,1,,0,,,,Lead,1,client ef_arrow_projectile (Arrow Shower on the cell; no id in the client: authored id D40): eight arrows from the archer to the cells round the cell (arrows.rs; game.rs arrow_shower)
 100002,,0,Procedural,texture/effect/_authored/projectile/100002.proc,,0,,,1,,0,,,,Lead,1,client ef_arrow_shower_target (Arrow Shower on each target hit; no id in the client: authored id D40): an arrow at the target then eight at the cells round it (arrows.rs; game.rs arrow_shower)
+80,,0,Procedural,texture/effect/_authored/projectile/80.proc,,0,,,1,,0,,,,Lead,1,Spear Boomerang: four spears of the sprite 창 from the knight to the target drawn in code (prims/balls.rs spear_boomerang; D46)
+80,,1,Sound,,effect/ef_fireball.wav,0,,,1,,0,,,,Lead,1,one sound with each spear (effects.txt wav 80 at 0 ms)
+80,,2,Sound,,effect/ef_fireball.wav,64,,,1,,0,,,,Lead,1,effects.txt wav 80 at 64 ms
+80,,3,Sound,,effect/ef_fireball.wav,128,,,1,,0,,,,Lead,1,effects.txt wav 80 at 128 ms
+80,,4,Sound,,effect/ef_fireball.wav,192,,,1,,0,,,,Lead,1,effects.txt wav 80 at 192 ms

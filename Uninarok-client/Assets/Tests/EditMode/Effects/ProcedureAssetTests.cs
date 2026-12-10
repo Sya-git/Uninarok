@@ -43,6 +43,8 @@ namespace Uninarok.Effects.Tests
         const string ArrowsCell = "texture/effect/_authored/projectile/100001.proc";
         const string ArrowsTarget = "texture/effect/_authored/projectile/100002.proc";
         const string ArrowSprite = "skel_archer_arrow";
+        // As quatro lanças da Lança Bumerangue (SPEC-0014 D46; rustnarok prims/balls.rs spear_boomerang).
+        const string Spear80 = "texture/effect/_authored/projectile/80.proc";
         // O golpe padrão (0) e o escuro (180) (SPEC-0014 D43; PLAN-0012 D61, D62; rustnarok effects.rs HitSpark).
         const string Hit0 = "texture/effect/_authored/hit_spark/0.proc";
         const string Hit180 = "texture/effect/_authored/hit_spark/180.proc";
@@ -147,6 +149,7 @@ namespace Uninarok.Effects.Tests
             (SafetyWall315, "rising_bands", typeof(RisingBandsParams)),
             (ArrowsCell, "projectile", typeof(ProjectileParams)),
             (ArrowsTarget, "projectile", typeof(ProjectileParams)),
+            (Spear80, "projectile", typeof(ProjectileParams)),
             (Hit0, "hit_spark", typeof(HitSparkParams)),
             (Hit180, "hit_spark", typeof(HitSparkParams)),
         };
@@ -224,6 +227,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(SafetyWall315, "texture/effect/alpha_down.tga");
             AssertTextures(ArrowsCell);
             AssertTextures(ArrowsTarget);
+            AssertTextures(Spear80);
             AssertTextures(Hit0, "texture/effect/ring_blue.tga");
             AssertTextures(Hit180, "texture/effect/ring_blue.tga");
         }
@@ -434,6 +438,55 @@ namespace Uninarok.Effects.Tests
             var index = Index();
             Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, FireBall)]);
             Assert.IsFalse(index.UsesHits[Array.IndexOf(index.Keys, Stone308)]);
+        }
+
+        // Lança Bumerangue (80; SPEC-0014 D46, PLAN-0012 D59): quatro lanças do sprite 창 nos ticks 0, 4, 8 e 12, cada uma voando
+        // 15 ticks a 15 RO (3 células) do chão, alpha 254, 180, 130 e 80, virada para o voo, sumindo a 3 unidades da mira; o
+        // golpe chega com a última (HitOnArrival).
+        [Test]
+        public void Spear80_HasTheReferenceValues_AndUsesHits_FR10()
+        {
+            var a = Load(Spear80);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.AreEqual("\ucc3d", p.SpriteName);
+            Assert.AreEqual(0, p.Action);
+            CollectionAssert.AreEqual(new[] { 0, 4, 8, 12 }, p.LaunchTicks);
+            Assert.AreEqual(15, p.FlightTicks);
+            Assert.AreEqual(3f, p.RiseCells, 1e-5f, "15 RO, como no 24");
+            CollectionAssert.AreEqual(new byte[] { 254, 180, 130, 80 }, p.Looks.Select(c => ((Color32)c).a).ToArray());
+            Assert.IsTrue(p.Looks.All(c => ((Color32)c).r == 255 && ((Color32)c).g == 255 && ((Color32)c).b == 255), "brancas");
+            Assert.AreEqual(0.6f, p.NearCells, 1e-5f, "3 unidades");
+            Assert.IsTrue(p.TurnToBearing);
+            Assert.IsTrue(p.HitOnArrival);
+            Assert.AreEqual((0, 0f, 0f, 0), (p.WaitTicks, p.HopCells, p.SpinPerTick, p.AroundCells?.Length ?? 0));
+            Assert.IsFalse(p.ActionByDirection);
+            AssertLine(a, "SpriteName", p.SpriteName);
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "Scale", Text(p.Scale));
+            for (int i = 0; i < p.Looks.Length; i++)
+            {
+                Color32 c = p.Looks[i];
+                AssertLine(a, "Looks[" + i + "]", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+            }
+            AssertLine(a, "NearCells", Text(p.NearCells));
+            AssertLine(a, "HitOnArrival", Text(p.HitOnArrival));
+
+            var index = Index();
+            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, Spear80)], "o golpe espera as lanças");
+        }
+
+        [Test]
+        public void Spear80_DrawsFourSpearsOfItsRealSprite_FR10()
+        {
+            Bind(Spear80, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName);
+            var drawn = Draw(13);
+            Assert.AreEqual(4, drawn.Count, "as quatro lanças no ar no tick 13");
+            Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite");
+            Assert.IsEmpty(Draw(p.LaunchTicks.Max() + p.FlightTicks + 1), "depois da chegada da última");
         }
 
         [Test]
