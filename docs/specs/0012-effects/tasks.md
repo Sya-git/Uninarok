@@ -483,6 +483,14 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T20.2** [core] Testes primeiro (D67): `EffectPreviewStage.Render` chama `SortingGroup.UpdateAllSortingGroups()` antes de desenhar; um teste de PlayMode desenha uma camada de ordem 65 dentro de um `SortingGroup` sob um efeito na fila 3100 e confere que o efeito fica por cima. (FR-3)
   *Done when:* o teste de PlayMode passa; o render do preview mostra a cabeça atrás da explosão da Estocada.
 
+## Fase 21: Espaço de cor Gamma (FR-3; plano D68, D69)
+
+- [ ] **T21.1** [core] Capturar antes, em Linear, mapas (um externo, um interno), um modelo, unidades, overlay de combate, UI e os efeitos do Cavaleiro; trocar `Color Space` para `Gamma` e corrigir o que dependia de Linear (comentários e testes que fixam valores; a sombra é a T12.1 da TASKS-0009). (FR-3)
+  *Done when:* `ProjectSettings` em Gamma; `EffectPreviewStageTests`, `EffectMaterialsTests` e os testes de PlayMode de ordem de desenho passam; as capturas de antes e depois existem com a mesma câmera.
+
+- [ ] **T21.2** [core] Bordas (D69): nas skills reconferidas, achar os brilhos com borda quadrada e limpá-los (`AlphaFloor` na entrada autoral; na textura de STR, pelo importador); reimportar e commitar o gerado. (FR-3)
+  *Done when:* nenhuma borda quadrada nos renders das skills conferidas; os testes da entrada ou do importador tocado passam.
+
 ## Acceptance by the owner (not tasks)
 
 - Não são tarefas e não bloqueiam nenhuma fase. Dependem do importador da SPEC-0014 (FR-11 dela), que gera os assets `_imported/<id>/` dos ids citados; só depois dele o owner os confirma a olho, sem salvar imagem.

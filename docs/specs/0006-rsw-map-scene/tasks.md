@@ -143,6 +143,11 @@
 
 ---
 
+## Fase 9: Espaço de cor Gamma (FR-8; plano D20)
+
+- [ ] **T9.1** [core] Depois da T21.1 da TASKS-0012: comparar os mapas antes e depois (mesma câmera); ajustar `RoRswLighting` só se o mapa se afastar do original, reconvertendo as cenas; uma escolha de gosto vai ao owner. (FR-8)
+  *Done when:* as comparações existem e o resultado (sem ajuste, ou o ajuste e seus testes) está na nota da tarefa.
+
 ## Verificação de cobertura (FR → tarefas)
 
 | FR | Tarefas |

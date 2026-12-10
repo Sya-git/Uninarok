@@ -434,6 +434,11 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 
 ---
 
+## Fase 22: Reconferência em Gamma (FR-10)
+
+- [ ] **T22.1** [quick] Depois das Fases 21 da TASKS-0012 e 12 da TASKS-0009: refazer as comparações do Cavaleiro (as nove) e de uma amostra das aprovadas das classes 1 com efeito, em `compare-gamma`, conferindo ordem, cabeça, altura, velocidade, alfa, cor, direção, ação pela arma e montaria; atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada skill rerenderizada tem a comparação e a observação citando esta tarefa; as não conferidas estão listadas na nota da tarefa.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |

@@ -308,6 +308,7 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | D17 | T5.3 (2026-11-18): a velocidade de animação de uma instância é um campo de um pequeno componente de runtime, `MapModelAnimation`, aplicado em `OnEnable` | Definir `Animator.speed` na instância (não serializado: perdido quando a cena é salva); um animator controller por velocidade (um por valor de velocidade, mais assets) |
 | D18 | T5.3 (2026-11-18): sem flags estáticas de occluder ou occludee | Defini-las (obsoletas no Unity 6.7, que avisa em tempo de compilação e aponta para o GPU occlusion culling, que não precisa de flag por objeto) |
 | D19 | Decisão do owner (2026-11-19): sem iluminação baked; o FR-6 é static batching mais o sol e as sombras em tempo real | Baking de lightmap do Unity (precisa de um segundo conjunto de UV sem sobreposição; gerá-lo divide vértices nas costuras e dá as bordas de iluminação duras que o owner rejeita) |
+| D20 | (revisão 2026-12-10, espaço de cor) Com o projeto em Gamma (`docs/color-space.md`), ambiente e sol continuam as cores do RSW como armazenadas: o Unity as soma em gama, como o cliente. Ajuste só se a comparação de antes e depois afastar o mapa do original, e ele vai em `RoRswLighting`, com reconversão das cenas | Compensar no código a mudança de Linear para Gamma (as cores do RSW já são valores de gama) |
 
 Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime.
 
@@ -334,7 +335,7 @@ Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos
 | FR-5 | 4.6, 6 | `RoMapNamesTests`, `RoMapSceneTests.TheScene_HasTheMapRoot_WithItsChildrenInOrder` |
 | FR-6 | 4.6, 6 | `RoMapSceneTests.StaticFlags_…`; T8.3 (739/739 renderers com static batching em Play Mode; sol e sombras em tempo real; sem bake, D19) |
 | FR-7 | 4.5, 6 | `RoMapSettingsTests`; T7.2 (três assets de dados do mapa com settings) |
-| FR-8 | 4.4, 6 | `RoRswLightingTests`, `RoMapSceneTests.TheSunAndAmbient_FollowTheRswLight`; comparação do owner T0.3, T8.1 |
+| FR-8 | 4.4, 6, D20 | `RoRswLightingTests`, `RoMapSceneTests.TheSunAndAmbient_FollowTheRswLight`; comparação do owner T0.3, T8.1; antes e depois de Gamma, T9.1 |
 | FR-9 | 4.6, 6 | `MapMarkerTests`, `RoMapSceneTests.LightsSoundsAndEffects_AreMarkersWithTheirParameters` |
 | FR-10 | 4.2, 4.6, 6 | `RoMapMissingModelTests`, `RoMapBatchTests` (um aviso por execução) |
 | FR-11 | 4.6, 4.7, 6 | `RoMapIdempotencyTests`, `RoMapAdditiveTests`, `RoMapBatchTests.OpenMap_…`; verificação do owner T8.4 |
