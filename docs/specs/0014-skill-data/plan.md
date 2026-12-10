@@ -560,6 +560,24 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 - **Quem toca o 0**: só o papel `Hit` de skills com dano. Primeiras classes e noviço: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE` (as outras com `Hit 0` não causam dano).
 - **Ataque básico** (SPEC-0011): não toca efeito de golpe. A referência toca o 0 em todo golpe com dano (`main.rs`, `attack_sparks`; mais o 1 no crítico). Fica como está, no item do BACKLOG "Efeitos da SPEC-0011 que sobraram".
 
+**Cavaleiro** (revisão 2026-12-10, terceira; FR-2, FR-5, FR-7, FR-10; D44 a D49). As sete reprovadas do commit `53145bff8`. Vale o GIF (D35). Causas conferidas no código, no `effects.txt` e no Hercules:
+
+| Skill | Causa | Correção |
+|---|---|---|
+| Perfurar | linha `Hit 147` (Lead); o GIF mostra só o anel do 0, e só no primeiro dos 1 a 3 golpes | `Hit none`, `FirstHit 0` (D44) |
+| Brandir Lança | o `cast 57 144` importado vira `Casting` (toca no começo do cast); o `caster 57 144` vira exceção do por golpe (mais um 144 por alvo); o nome sai no cast | `Casting none`; `perblow-except,KN_BRANDISHSPEAR,none` em `globals/`; `Target none` e `FirstHit 70` (com a contagem -3 da SPEC-0015 FR-8, o `Target` tocaria três clarões; o GIF mostra um); `NameOnUse` (D47) |
+| Estocada | sem `Hit`; o GIF mostra o anel do 0 em cada alvo | `Hit 0` |
+| Lança Bumerangue | o 80 só tem som: as lanças são código (`balls.rs` `spear_boomerang`) | entrada `_authored/projectile/80.proc` da família `projectile`, só campos existentes: sprite `data\sprite\이팩트\창` (no catálogo), `LaunchTicks` 0/4/8/12, voo de 15 ticks, sobe 15 RO, alpha 254/180/130/80, some a 3 unidades da mira, `HitOnArrival`; linha do 80 com a parte procedural e quatro partes `Sound` `ef_fireball` a 0, 64, 128 e 192 ms (os `wav 80`); `ToTarget 80` e `Hit none` (D46) |
+| Contra-Ataque | linha `none`; o 131 é do contra-ataque, que chega como `0x01B9` do cavaleiro e um ataque normal (`battle.cpp`, `clif->skillcastcancel`) | `Interrupted 131` (D45); constante `AutoCounterMsPerLevel` = 400 (Server) |
+| Impacto de Tyr | linha `Hit 1` (Lead) vence o `hit 62 0 73` (o 73 não tem desenho); a linha autorada do 149 traz `_enemy_hit_normal1`, que o `effects.txt` só dá ao 150; o nome sai no cast | `Hit none`, `FirstHit 0`; sai a linha do 149 de `effects/swordman.csv` (a importação traz o STR sem som, D48); `NameOnUse` |
+| Avanço Ofensivo | linha `none` e uso `Skill`; a referência põe o 1001 na lista `ATTACK` | `Hit 0` e `Hit 1` no lugar do `none`; `motions/swordman.csv`: uso `Attack` |
+
+- **Papéis novos** (FR-5, D44, D45): `SkillEffectRole` ganha `FirstHit` e `Interrupted` no fim do enum (os assets guardam o valor). Só linhas autoradas os usam; a importação não os gera (D44).
+- **Flag** (FR-2, D47): `SkillFlags.NameOnUse` e a coluna `NameOnUse` em `flags/*.csv`, ligada em `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH` (rustnarok `overhead.rs`, `CALLED_ON_LANDING`).
+- **Golpe por arma** (D49): o crescente branco entra como `Hit 0` (ou `FirstHit 0`) só nas skills cujo GIF o mostra. A regra geral do client (golpe por tipo de arma em toda skill de arma) **não é coberta** por esta spec.
+- **Brandir Lança, números**: a contagem -3 é comportamento (SPEC-0015 FR-8), nenhum dado.
+- **SPEC-0012**: o 80 não muda o contrato de `projectile`; a lista de entradas do PLAN-0012 §4.14 (e o D59, `HitOnArrival` ligado) ganha o 80.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -772,6 +790,17 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 |---|---|---|
 | D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo na direção do conjurador | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
 
+**Revisão 2026-12-10, terceira (Cavaleiro: FR-2, FR-5, FR-7, FR-10).** Seções editadas: §4.9, §8 (D44 a D49), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D44 | Papel novo `FirstHit`: toca só no primeiro golpe de cada resultado de dano (Perfurar e Impacto de Tyr mostram um anel para 2 ou 3 golpes; Brandir Lança, um clarão). É o que a segunda coluna do `hit` do rustnarok faz ("the second only with the first hit"). A importação continua mapeando as duas colunas para `Hit` | Coluna nova em toda linha de `skill-effects/`; manter `Hit` (um anel por golpe; a Rajada de Flechas, aprovada, mostra um por golpe, então depende da skill); mapear agora a segunda coluna do `hit` para `FirstHit` (muda 23 linhas importadas, a maioria não conferida) |
+| D45 | Papel novo `Interrupted` para o 131 do Contra-Ataque: o gatilho é o `0x01B9` que o Hercules manda só no contra-ataque (os outros cancelamentos exigem cast em curso) | `Release` no cancelamento (é o fim normal do cast, FR-10 da SPEC-0015); `Success` (o `0x09CB` chega 100 ms depois do uso, 500 ms antes do contra-ataque do GIF); papel no golpe do contra-ataque (chega como ataque normal, sem id de skill); código por skill no handler, como o roBrowserLegacy (o FR-10 proíbe) |
+| D46 | As lanças da Lança Bumerangue são a entrada 80 da família `projectile`, só com campos existentes, no papel `ToTarget` (como a Fire Ball) | Id autorado (D40) para `ef_spear_projectile`: o rustnarok desenha as lanças no próprio 80; manter no papel `Hit` (as lanças sairiam com o número, não antes); família nova |
+| D47 | Flag `NameOnUse` em `flags/` | Derivar de `HideCastBar` (só coincide hoje nas duas skills); lista de ids no código, como o rustnarok |
+| D48 | Sai a linha autorada do 149; o STR vem da importação, sem som | Manter `_enemy_hit_normal1` (vem do roBrowserLegacy; o `effects.txt` o dá só ao 150) |
+| D49 | O golpe 0 entra só nas skills cujo GIF o mostra; a regra geral de golpe por arma fica fora | `Hit 0` em toda skill de arma (a Lança Bumerangue não o mostra; o ataque básico também não toca, BACKLOG da SPEC-0011) |
+
 ## 9. Riscos
 
 | Risco | Mitigação |
@@ -797,15 +826,15 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR | Seções do plano |
 |---|---|
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
-| FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7, D9, D12 |
+| FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.9, 6, D7, D9, D12, D47 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
 | FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40, D43 |
-| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38 |
+| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38, D44, D45, D48, D49 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
-| FR-7 | 4.1, 4.2, 4.4, 4.7, 6 |
+| FR-7 | 4.1, 4.2, 4.4, 4.7, 4.9, 6, D45 |
 | FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |
 | FR-9 | 3, 4.6, 5, 6, D10 |
-| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42, D43 |
+| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42, D43, D46, D49 |
 | FR-11 | 1, 2, 3, 4.1, 4.4, 4.5, 4.6, 4.8, 4.9, 5, 6, 7, 9, D2, D14 a D19, D21, D22, D27 a D32 |
 | FR-12 | 1, 2, 3, 4.9, 4.10, 5, 6, 7, 9, D23, D24 |
 | spec §5 (conferência visual) | 2, 3, 4.11, 5, 6, 7, 9, D25, D26 |

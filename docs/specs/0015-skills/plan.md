@@ -191,6 +191,7 @@ public sealed class SkillTimeline {
     public void Advance(uint now); public void Clear(); }
 ```
 - **Cast** (FR-4, FR-5): virar; com tempo, `SkillCasts.Begin` e `CombatTimeline.StartCast` (jogadores/doram). Num grupo de `SkillMoments`: refs `Casting`, `CastAura(element)` salvo `HideCastAura`, `LockOnEffect` ou `CellMarkerEffect`. Rótulo `"<nome> !!"` só de jogadores sem `HideName`; sem tempo de cast, no pacote de uso (D31: em `BeginUse` quando o uso é anunciado e em `OnGround`; não repete o de um cast com tempo da mesma skill). `KN_AUTOCOUNTER` mantém o uso por `AutoCounterStanceMs` (D12).
+- **Revisão 2026-12-10, Cavaleiro (FR-5, FR-8, FR-10; D36 a D39):** skill com `NameOnUse` (SPEC-0014 D47) não põe o rótulo no cast nem marca `_castNamed`, e o uso mostra o nome. A postura do Auto Counter fica **armada** por slot desde o `SKILL_CAST` até `AutoCounterMsPerLevel` × nível (o nível vem do `0x09CB` que chega 100 ms depois; antes dele, `AutoCounterStanceMs`); `OnCancel` sem cast em curso e com a postura armada toca o papel `Interrupted` da skill da postura no lançador e desarma; com cast em curso, toca o `Interrupted` da skill do cast (nenhuma linha o usa hoje) e segue como antes. `SKILL_DAMAGE` com `Count` negativo usa o valor absoluto como número de golpes (hoje o `Clamp` o reduz a 1).
 - **Pacote de abertura** (FR-8, D32): `SKILL_DAMAGE` com `Damage == -30000` faz só `BeginUse` e o movimento: sem golpe no combate, sem número, sem `Hit`, sem `ToTarget`/`BeforeHit`/`Target`/`Hit` e sem efeito por golpe.
 - **Um uso, dois pacotes** (FR-10, D30): o `Used` de um `SKILL_NO_DAMAGE` e o de um `SKILL_DAMAGE` do mesmo lançador e skill, a menos de `UsedMergeMs` (`SkillSettings`, padrão 200) um do outro, são o mesmo uso: o segundo não toca `Caster` nem anuncia `Used`. Entre pacotes do mesmo tipo continua valendo a chave pelo tick.
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
@@ -226,7 +227,7 @@ public sealed class SkillMoments {
     public void EndGroup(int group); public void Advance(uint now); public void Clear(); }
 public sealed class SkillEffectPlayer : ISkillEffects, IDisposable { public SkillEffectPlayer(Transform root, ISkillStage stage, int carriers = 256); public void Advance(uint now); /* + ISkillEffects */ }
 ```
-- **Papéis** (FR-10), filtrados por nível: `Casting` no início do cast (grupo; sem laço forçado, D29); `Caster` no uso; `ToTarget` como `Travel` chegando no primeiro acerto; `BeforeHit` `BeforeHitLeadMs` antes de cada acerto; `Target`/`Hit` em cada acerto; `Ground` na célula; `Release` no fim normal; `Success` no `0x09CB`; `PerBlow` em cada `0x01DE`. `Missing` → nada e uma linha info por id.
+- **Papéis** (FR-10), filtrados por nível: `Casting` no início do cast (grupo; sem laço forçado, D29); `Caster` no uso; `ToTarget` como `Travel` chegando no primeiro acerto; `BeforeHit` `BeforeHitLeadMs` antes de cada acerto; `Target`/`Hit` em cada acerto; `FirstHit` só no acerto 0 de cada resultado (revisão 2026-12-10, D36; mesmo lugar e pontas do `Hit`); `Ground` na célula; `Release` no fim normal; `Success` no `0x09CB`; `Interrupted` no lançador, no `0x01B9` (§4.4, D37); `PerBlow` em cada `0x01DE`. `Missing` → nada e uma linha info por id.
 - **Partes**: `DelayMs`, `Duplicates` × `DuplicateIntervalMs`, `Loop` até o grupo ou `DurationMs`, `Attached`. **Som** na primeira cópia com `Cue`: `PlayOn` se fixada, senão `PlayAt`, categoria `EffectsCategory`; cada início é um pedido (dedupe é da SPEC-0013); `EndGroup` não para sons.
 - **Unidades de chão** (FR-11): visível → grupo com `GroundUnitEffect(type)` em loop; sem efeito → quad de `SkillUnitMarkers` (`QuadMesh`); remoção ou ocultação → `EndGroup`.
   - **Revisão 2026-12-10 (FR-11, D34, D35):** o efeito do tipo começa no modo de unidade (`StartEffect` com `group` e um modo de unidade, no lugar do `loop` forçado): parte com `DurationMs` > 0 toca uma vez e recomeça a cada `DurationMs − UnitRestartLeadMs` (no mínimo um tick), cada cópia acabando no seu `DurationMs`; parte `Once` (SPEC-0014 D39) toca uma vez, sem laço nem recomeço; as demais em laço. `EndGroup` para tudo, cópias em curso incluídas. Tipo com `GroundUnitHidden` (SPEC-0014 D38): nada, nem marcador; o marcador fica para o tipo sem linha.
@@ -430,6 +431,10 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D33 | (Revisão 2026-12-10, FR-4) Usar o `CastFrozen` que a tabela de motion já guarda | Regra por skill no código; tocar a pose no uso (o GIF se abaixa no começo) |
 | D34 | (Revisão 2026-12-10, FR-11) Na unidade de chão, a duração de uma parte é o período de recomeço (menos `UnitRestartLeadMs`), como o `length` do rustnarok ("on a ground unit it starts again 8 ticks before that") | Laço nativo da parte (o STR da Fire Wall tem keys além do `length` e tocaria o que a referência corta); ignorar a duração |
 | D35 | (Revisão 2026-12-10, FR-11) O tipo sem desenho vem do dado (`GroundUnitHidden`, SPEC-0014 D38) | 0x86 fixo no código; tirar o marcador de todo tipo sem efeito |
+| D36 | (Revisão 2026-12-10, Cavaleiro, FR-10) `FirstHit` é um papel tocado no acerto 0, com o mesmo caminho do `Hit` (alinhamento do §4.11 incluído) | Filtro "primeiro golpe" por parte do efeito (o mesmo efeito toca em todo golpe em outras skills) |
+| D37 | (Revisão 2026-12-10, Cavaleiro, FR-10) O contra-ataque é o `0x01B9` com a postura armada; a janela é a duração do `SC_AUTOCOUNTER` (400 ms × nível, SPEC-0014 FR-7) | Janela de `AutoCounterStanceMs` (1 s perde o contra-ataque no nível 3 ou mais); ler o ícone de estado (visual de status, fora de escopo); detectar pelo ataque normal seguinte do cavaleiro (não traz id de skill) |
+| D38 | (Revisão 2026-12-10, Cavaleiro, FR-5) Nome no uso pela flag `NameOnUse` (SPEC-0014 D47) | Tirar o nome de todo cast sem barra |
+| D39 | (Revisão 2026-12-10, Cavaleiro, FR-8) Contagem negativa vale o seu valor absoluto em golpes, com a mesma divisão do número que a positiva: o Hercules manda o dano total sem multiplicar ("negative values just show number of hits", `skill_db.conf`) | Um golpe (hoje; o GIF mostra três números); repetir o dano cheio em cada número (somaria três vezes o dano que o alvo perde) |
 
 ## 9. Riscos
 
@@ -455,12 +460,12 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-2 | 1 (S3, S4), 4.1, 4.3, 4.8, 6.1, D4, D5, D10, R9 |
 | FR-3 | 1 (S15), 3, 4.1, 4.3, 4.10, 6.1, D18, D19, R14 |
 | FR-4 | 4.4, 4.5, 6.1, D12, D28 |
-| FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8, D29 |
+| FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8, D29, D38 |
 | FR-6 | 1 (S6), 4.1, 4.2, 4.4, 6.1 |
 | FR-7 | 1 (S14), 4.3, 4.8, 6.1, D12 |
-| FR-8 | 1 (S7, S8, S13), 4.1, 4.4, 4.5, 4.11 (números retidos), 6.1, D5, D16, D24, D25, R3 |
+| FR-8 | 1 (S7, S8, S13), 4.1, 4.4, 4.5, 4.11 (números retidos), 6.1, D5, D16, D24, D25, D39, R3 |
 | FR-9 | 1 (S11, S12), 4.1, 4.2, 4.3, 4.8, 6.1, D10, D17 |
-| FR-10 | 2, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, R7, R13 |
+| FR-10 | 2, 4.4, 4.6, 4.11 (pontas por papel, filtro de partes), 6.1, D6, D7, D23, D30, D36, D37, R7, R13 |
 | FR-11 | 1 (S10), 4.1, 4.2, 4.6, 6.1, 6.2, D13, D34, D35 |
 | FR-12 | 4.7, 4.9, 6.1, D15 |
 | FR-13 | 2, 4.4, 4.9, 4.11 (ganchos `Hit` nos momentos alinhados), 6.1 |

@@ -398,6 +398,22 @@ O golpe 0 (`EF_HIT1`) desenhado como no client, e o escuro (180) (plano §4.9, "
 - [x] **T18.3** [quick] Reconferir contra os GIFs, depois da T18.2, as skills das primeiras classes e do noviço que tocam o 0 com dano: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE`. Uma aprovada que não bater volta a `reprovada` com o motivo. Regenerar a lista. (FR-10, spec §5)
   *Done when:* cada uma das onze linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 19: Cavaleiro (FR-2, FR-5, FR-7, FR-10)
+
+As sete reprovadas do commit `53145bff8` (plano §4.9, "Cavaleiro"; D44 a D49). Ordem: T19.1, depois T19.2 e T19.3 (independentes), e a T19.4 depois delas e da Fase 14 da SPEC-0015. T19.2 e T19.3 reimportam (`Import Skill Data`) e commitam o gerado com a regra da T9.19.
+
+- [ ] **T19.1** [core] Contrato de dados (D44, D45, D47), testes primeiro: `SkillEffectRole` ganha `FirstHit` e `Interrupted` no fim do enum, aceitos no `Role` de `skill-effects/` (com `none` por papel) e nunca gerados pela importação; `SkillFlags.NameOnUse` e a coluna `NameOnUse` em todos os `flags/*.csv`; `SkillConstantKey.AutoCounterMsPerLevel` = 400 (Server) em `constants/`; a lista do visual-check escreve os papéis novos (`PrimeiroGolpe`, `Interrompido`). (FR-2, FR-5, FR-7)
+  *Done when:* os testes `RoSkill*` cobrem a leitura dos dois papéis, da flag e da constante, e que a importação não produz os papéis novos; os assets existentes não mudam de valor ao reimportar; o `Editor.log` não tem aviso novo.
+
+- [ ] **T19.2** [core] Lança Bumerangue (D46), depois da T19.1, testes primeiro: `_authored/projectile/80.proc` (sprite `data\sprite\이팩트\창`, `LaunchTicks` 0/4/8/12, `FlightTicks` 15, sobe 15 RO convertidos como no 24, `Looks` com alpha 254/180/130/80, some a 3 unidades, `HitOnArrival`; escala pelo GIF se a da referência sair fora, valores em `Doubtful`); linha do 80 em `effects/procedural-projectile.csv` (parte 0 procedural; partes 1 a 4 `Sound` `effect/ef_fireball.wav` a 0, 64, 128 e 192 ms); `80` em `families/projectile.csv`; `KN_SPEARBOOMERANG`: `ToTarget 80` e `Hit none` no lugar do `Hit 80`. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para o 80; `SkillDataReferenceTests` exige `ToTarget 80` e nenhum `Hit` na Lança Bumerangue; no preview saem quatro lanças do conjurador até o alvo, o número com a chegada.
+
+- [ ] **T19.3** [quick] Dados das outras seis (plano §4.9, tabela "Cavaleiro"), depois da T19.1: em `skill-effects/swordman.csv`, `KN_PIERCE` `Hit none` e `FirstHit 0`; `KN_BRANDISHSPEAR` `Casting none`, `Target none` e `FirstHit 70` (o `Caster 144` fica); `KN_SPEARSTAB` `Hit 0`; `KN_AUTOCOUNTER` `Interrupted 131` no lugar do `none`; `KN_BOWLINGBASH` `Hit none` e `FirstHit 0`; `KN_CHARGEATK` `Hit 0` e `Hit 1` no lugar do `none`. Em `globals/base.csv`, `perblow-except,KN_BRANDISHSPEAR,none`. `NameOnUse` em `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH`. Em `motions/swordman.csv`, `KN_CHARGEATK` com uso `Attack`. Sai a linha do 149 de `effects/swordman.csv`. Notas com o motivo em cada linha. (FR-2, FR-3, FR-4, FR-5)
+  *Done when:* `SkillDataReferenceTests` cobre cada linha acima (e o 149 sem cue); a listagem não mostra conflito novo além dos esperados (autorado vence importado, listado); o `Editor.log` não tem aviso novo.
+
+- [ ] **T19.4** [quick] Reconferir contra os GIFs, depois das T19.2 e T19.3 e da Fase 14 da SPEC-0015, as sete: `KN_PIERCE`, `KN_BRANDISHSPEAR`, `KN_SPEARSTAB`, `KN_SPEARBOOMERANG`, `KN_AUTOCOUNTER`, `KN_BOWLINGBASH`, `KN_CHARGEATK`; conferir também que `KN_TWOHANDQUICKEN` e `KN_ONEHAND` continuam aprovadas. Regenerar a lista. O que depende de decisão do owner (a barra do Contra-Ataque) fica anotado, não reprova de novo. (FR-10, spec §5)
+  *Done when:* cada uma das sete linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -405,18 +421,18 @@ O golpe 0 (`EF_HIT1`) desenhado como no client, e o escuro (180) (plano §4.9, "
 | FR | Tasks |
 |---|---|
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
-| FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
-| FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4 |
+| FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
+| FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
-| FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
+| FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4 |
 
 FRs sem cobertura: nenhum.
 
