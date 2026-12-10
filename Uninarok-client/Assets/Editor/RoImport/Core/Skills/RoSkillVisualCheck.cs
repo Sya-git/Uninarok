@@ -258,7 +258,7 @@ namespace Uninarok.RoImport.Core.Skills
         {
             var text = new StringBuilder();
             text.Append("# Conferência visual das skills (SPEC-0014)\n\n");
-            text.Append("Compare cada skill em jogo com o GIF da página dela no browiki e preencha `Resultado` e `Observação`. ");
+            text.Append("Compare cada skill em jogo com o GIF dela na cópia local, `gifs/<IdName>.gif` (vindo do browiki; a origem de cada um está em `gifs/index.csv`), e preencha `Resultado` e `Observação`. ");
             text.Append("Só essas duas colunas são editadas à mão; as outras são refeitas pelo comando ");
             text.Append("`Tools/Ragnarok/Skills/Update Visual Check List`. Uma barra vertical na observação se escreve `\\|`.\n\n");
             text.Append("Em `Efeitos`, `").Append(PerBlow).Append(" <id>` é o efeito por golpe que a regra dá à skill; o `")
