@@ -314,7 +314,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T13.5** [quick] Dados reprovados na conferência com o mago (plano §4.9, "Efeito repetido"): `MG_FIREWALL` `Ground` = `none`; apagar a linha `SM_MAGNUM,Hit,,17`; `perblow-except` `SM_MAGNUM` = `none` em `globals/`. Reimportar e regenerar a lista. (FR-5)
   *Done when:* na lista, Fire Wall não tem `Ground 25`, Impacto Explosivo mostra `Hit 49` sem 17 e sem `PorGolpe`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
 
-- [ ] **T13.6** [core] Efeitos 60 e 513 (plano §4.9, "Lock-on e marcador de célula"; PLAN-0012 §4.14), testes primeiro: parte `GroundDecal`, entradas `.proc`, linhas em `families/` e `effects/`, textura `magic_target.tga` importada. (FR-10)
+- [x] **T13.6** [core] Efeitos 60 e 513 (plano §4.9, "Lock-on e marcador de célula"; PLAN-0012 §4.14), testes primeiro: parte `GroundDecal`, entradas `.proc`, linhas em `families/` e `effects/`, textura `magic_target.tga` importada. (FR-10)
   *Done when:* os testes da família passam; os dois ids tocam no preview, o 60 em laço seguindo o alvo; a listagem não aponta mais `effect 60` nem `effect 513`; as linhas do mago e de Disparo Violento no `visual-check.md` são conferidas de novo.
 
 ---

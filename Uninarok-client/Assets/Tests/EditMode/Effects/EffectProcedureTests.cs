@@ -1653,6 +1653,96 @@ namespace Uninarok.Effects.Tests
             AssertNear(blade[0].Center, blade[1].Center, 1e-5f, "as duas faixas se cruzam");
         }
 
+        // Lock-on (60) e marcador de célula (513): um quadrado deitado nos pés, que gira e muda de cor com a idade.
+        static LayeredPart Decal(Color from, Color to, float colorTicks)
+        {
+            var decal = Part(LayeredPartKind.GroundDecal, 0, 600, Envelope(255f, 255f, 1, 600, 0f));
+            decal.Half = new Vector2(7.5f, 7.5f);
+            decal.Lift = 0.2f;
+            decal.TurnPerTick = 9.6f;
+            decal.Color = from;
+            decal.ColorB = to;
+            decal.ColorTicks = colorTicks;
+            return decal;
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalLiesOnTheFeetAndTurnsPerTick_FR10()
+        {
+            BindLayered(600, false, 1, Decal(Color.white, Color.white, 0f));
+            foreach (int tick in new[] { 0, 4, 300, 598 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(1, drawn.Count, "um quadrado no tick " + tick);
+                var q = drawn[0];
+                Assert.AreEqual(asset.Textures[0], q.Texture);
+                AssertNear(anchorBirth + Vector3.up * (0.2f * Ro), q.Center, 1e-4f, "0,2 acima dos pés de quando nasceu, tick " + tick);
+                foreach (var p in Corners(q))
+                {
+                    Assert.AreEqual(anchorBirth.y + 0.2f * Ro, p.y, 1e-5f, "deitado no tick " + tick);
+                    Assert.AreEqual(7.5f * Mathf.Sqrt(2f), Flat(p, anchorBirth) / Ro, 1e-3f, "meia diagonal no tick " + tick);
+                }
+                Assert.AreEqual(15f, Vector3.Distance(q.P0, q.P1) / Ro, 1e-3f, "lado de 15 no tick " + tick);
+            }
+            // O canto P1 (−h, h) da referência gira 9,6(a + 1)°: rumo −45° + 9,6° em a = 0 e −45° + 48° em 4 (+x de −z).
+            foreach (var (tick, bearing) in new[] { (0, -45f + 9.6f), (4, -45f + 48f) })
+            {
+                var d = Draw(tick)[0].P1 - anchorBirth;
+                Assert.AreEqual(bearing, Mathf.Atan2(d.x, -d.z) * Mathf.Rad2Deg, 0.01f, "giro no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(599), "o fim do efeito corta a vida");
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalFollowsTheAnchorWhenAsked_FR10()
+        {
+            BindLayered(600, true, 1, Decal(Color.white, Color.white, 0f));
+            AssertNear(anchorNow + Vector3.up * (0.2f * Ro), Draw(10)[0].Center, 1e-4f, "segue a âncora de agora");
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalChangesColourWithAge_FR10()
+        {
+            // Período de 40 ticks: n = 10 é o pico (ColorB), n = 30 e n = 40 ficam em Color; o alpha da cor multiplica a envoltória.
+            BindLayered(600, false, 1, Decal(new Color32(255, 255, 255, 128), new Color32(255, 255, 255, 168), 40f));
+            foreach (var (n, alpha) in new[] { (10, 168), (20, 128), (30, 128), (40, 128) })
+                Assert.AreEqual(alpha, Draw(n - 1)[0].Color.a, "alpha em n = " + n);
+
+            BindLayered(600, false, 1, Decal(new Color(0f, 1f, 1f), new Color(1f, 0f, 0f), 40f));
+            Assert.AreEqual(new Color32(255, 0, 0, 255), Draw(9)[0].Color, "vermelho no pico");
+            Assert.AreEqual(new Color32(0, 255, 255, 255), Draw(29)[0].Color, "ciano na meia onda de baixo");
+            var mid = Draw(4)[0].Color;                       // n = 5: sen 45°
+            Assert.AreEqual(0.7071f * 255f, mid.r, 1f);
+            Assert.AreEqual(0.2929f * 255f, mid.g, 1f);
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalWithoutSizeIsALayoutProblem_FR10()
+        {
+            var flat = Decal(Color.white, Color.white, 0f);
+            flat.Half = new Vector2(7.5f, 0f);
+            asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Procedural;
+            asset.Authored = new AuthoredData
+            {
+                Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                Params = new LayeredPartsParams { LengthTicks = 600, Parts = new[] { flat } },
+            };
+            asset.Textures = new[] { Track(new Texture2D(2, 2)) };
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+            Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem));
+            StringAssert.Contains("invalid part 0", problem);
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(600, true, 1, Decal(new Color(0f, 1f, 1f), new Color(1f, 0f, 0f), 37.5f));
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
         [Test]
         public void LayeredParts_MoreThanOneParticlePartIsALayoutProblem_FR10()
         {

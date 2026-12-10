@@ -120,7 +120,8 @@ namespace Uninarok.Effects
 
     // Billboard: quadrado voltado à câmera. Streaks: riscos com ângulo, tamanho e distância sorteados. GroundRing: anel
     // deitado no chão. Dome: esfera de linhas e colunas que gira. Particles: sprites que andam, sobem e quicam.
-    public enum LayeredPartKind : byte { Billboard, Streaks, GroundRing, Dome, Particles }
+    // GroundDecal: quadrado texturizado deitado no chão, que gira e muda de cor com a idade (lock-on e marcador de célula).
+    public enum LayeredPartKind : byte { Billboard, Streaks, GroundRing, Dome, Particles, GroundDecal }
 
     [Serializable] public struct LayeredPart
     {
@@ -156,6 +157,11 @@ namespace Uninarok.Effects
         public float Bounce;                      // descendo abaixo dos pés, a subida vira −subida / Bounce (0: não quica)
         public float ShrinkTicks;                 // escala × (1 − n / ShrinkTicks) (0: não encolhe)
         public float SpinPerTick;                 // graus
+        // GroundDecal: Half são as meias larguras (x e z), Lift a altura sobre os pés e TurnPerTick o giro (graus por tick,
+        // no rumo do Dome). A cor vai de Color a ColorB por max(0, sen(360° × n / ColorTicks)) (ColorTicks 0: só Color); só
+        // nesta parte o alpha da cor conta, multiplicando a envoltória.
+        public Color ColorB;
+        public float ColorTicks;
     }
 
     // Alpha 0..255 na idade a (0 no nascimento): Step × (a + 1) até Max enquanto a < RiseTicks; Max até FallFrom; depois

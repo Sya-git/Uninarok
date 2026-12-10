@@ -2,7 +2,7 @@
     "entries": [
         {
             "Source": "effect/_index",
-            "SourceHash": "d9a86cdcad76cbdc991255434187f3f7bf02e4e6e724ef24929e65343f5fe21c",
+            "SourceHash": "3e4c8f16cdc5bf26d603308bae691bb06a5d6c63b1022ec46c80d65788c4d298",
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/effect/_index.asset"

@@ -63694,6 +63694,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/lockon128.tga",
+            "SourceHash": "75cabc90f742ab32db307c5f18957cc1c81a966e7eb797839ffa56781572a308",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/lockon128.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/lord_blast.bmp",
             "SourceHash": "03095ecb251f574592da2e68f78f3448f6e335011aaebdaf109bfb6ef220ae54",
             "Rules": 1,
@@ -64167,6 +64176,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/magic_ring_a_s.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/magic_target.tga",
+            "SourceHash": "587d71570d22e7edd65e4e369f2e62d09b36e47b8c362710dfd8cdaccb56780a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/magic_target.tga.png"
             ],
             "Dependencies": []
         },

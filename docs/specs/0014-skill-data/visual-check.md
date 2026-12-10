@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 346
-- aprovada: 7
-- reprovada: 12
+- não conferida: 350
+- aprovada: 12
+- reprovada: 3
 - sem GIF: 0
 - fora do escopo: 1
 
@@ -31,17 +31,17 @@ Contagens (skills na lista: 366):
 | 7 | SM_MAGNUM | Magnum Break | Impacto Explosivo | JT_SUPERNOVICE | Caster 17; Casting 16; Hit 49 | reprovada | A cúpula 17 confere, mas o clarão 16 por golpe (raios brancos que sobram depois da cúpula) não aparece no GIF; e, pelo código, o Caster 17 toca duas vezes (no pacote de dano e no 0x09CB em si mesmo). |
 | 8 | SM_ENDURE | Endure | Vigor | JT_SUPERNOVICE | Caster 11; Casting 16; Hit 0; PorGolpe 16 | aprovada | Depois da T13.4 o 11 toca uma vez (Caster, no 0x09CB); confere com o GIF. Conferido no preview e no código, não em jogo. |
 | 10 | MG_SIGHT | Sight | Chama Reveladora | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | fora do escopo | A chama que gira em volta do mago é visual do estado Sight (efeitos por status, BACKLOG); a skill em si não tem efeito, como no cliente. |
-| 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | reprovada | A aura de cast e os golpes 0 e 1 conferem, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos; no GIF o círculo aparece no alvo durante o cast. |
-| 12 | MG_SAFETYWALL | Safety Wall | Escudo Mágico | JT_SUPERNOVICE | sem efeito | não conferida | O 315 da unidade de chão parece a coluna rosa do GIF no preview; a unidade depende do servidor. O marcador de célula do cast (513) não tem entrada na tabela. |
-| 13 | MG_SOULSTRIKE | Soul Strike | Espíritos Anciões | JT_SUPERNOVICE | ToTarget 15; Hit 0, 1 | reprovada | A aura confere, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. A viagem das almas (ToTarget 15) só se confere em jogo. |
-| 14 | MG_COLDBOLT | Cold Bolt | Lanças de Gelo | JT_SUPERNOVICE | Target 26; Hit 51 | reprovada | A queda das lanças (26) e o 51 parecem conferir, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. O dono viu erro no sprite das lanças em jogo (BACKLOG). |
-| 15 | MG_FROSTDIVER | Frost Driver | Rajada Congelante | JT_SUPERNOVICE | ToTarget 27; Hit 51, 28 | reprovada | O 28 confere, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. A linha de espinhos do conjurador ao alvo (27) só se confere em jogo. |
-| 16 | MG_STONECURSE | Stone Curse | Petrificar | JT_SUPERNOVICE | Target 23; Hit 0; Success 23 | reprovada | O 23 (pedras e brilho) confere, uma vez pelo Success, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. |
-| 17 | MG_FIREBALL | Fire Ball | Bolas de Fogo | JT_SUPERNOVICE | ToTarget 24; Hit 49, 1 | reprovada | Os golpes 49 e 1 conferem, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. A bola de fogo em voo (24) não aparece no preview sem alvo; só em jogo. |
-| 18 | MG_FIREWALL | Fire Wall | Barreira de Fogo | JT_SUPERNOVICE | Hit 49 | reprovada | O 25 confere com as chamas do GIF, mas toca duas vezes na célula central: papel Ground e unidade de chão 127 (Fire Wall) do mesmo id. |
-| 19 | MG_FIREBOLT | Fire Bolt | Lanças de Fogo | JT_SUPERNOVICE | Target 31; Hit 49 | reprovada | As lanças 31 e o 49 conferem, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. |
-| 20 | MG_LIGHTNINGBOLT | Lightning Bolt | Relâmpago | JT_SUPERNOVICE | Target 29; Hit 52 | reprovada | O raio 29 e o 52 conferem, mas o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. |
-| 21 | MG_THUNDERSTORM | Thunder Storm | Tempestade de Raios | JT_SUPERNOVICE | Target 30; Ground 30; Hit 0 | não conferida | O 30 confere no preview; em jogo ele toca no centro (Ground) e de novo em cada alvo a cada golpe (Target 30), o que só se julga em jogo. |
+| 11 | MG_NAPALMBEAT | Napalm Beat | Ataque Espiritual | JT_SUPERNOVICE | Hit 0, 1 | aprovada | A aura de cast e os golpes 0 e 1 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
+| 12 | MG_SAFETYWALL | Safety Wall | Escudo Mágico | JT_SUPERNOVICE | sem efeito | não conferida | O 315 da unidade de chão parece a coluna rosa do GIF no preview; a unidade depende do servidor e só se confere em jogo. O marcador de célula (513) agora toca na célula durante o cast: o círculo de runas que gira, como o quadrado claro do cast no GIF de Tempestade de Raios. |
+| 13 | MG_SOULSTRIKE | Soul Strike | Espíritos Anciões | JT_SUPERNOVICE | ToTarget 15; Hit 0, 1 | não conferida | A aura confere, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF (preview). A viagem das almas (ToTarget 15) só se confere em jogo. |
+| 14 | MG_COLDBOLT | Cold Bolt | Lanças de Gelo | JT_SUPERNOVICE | Target 26; Hit 51 | aprovada | A queda das lanças (26) e o 51 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. Fica fora o erro no sprite das lanças que o dono viu em jogo (BACKLOG). |
+| 15 | MG_FROSTDIVER | Frost Driver | Rajada Congelante | JT_SUPERNOVICE | ToTarget 27; Hit 51, 28 | não conferida | O 28 confere, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF (preview). A linha de espinhos do conjurador ao alvo (27) só se confere em jogo. |
+| 16 | MG_STONECURSE | Stone Curse | Petrificar | JT_SUPERNOVICE | Target 23; Hit 0; Success 23 | aprovada | O 23 (pedras e brilho) confere, uma vez pelo Success, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
+| 17 | MG_FIREBALL | Fire Ball | Bolas de Fogo | JT_SUPERNOVICE | ToTarget 24; Hit 49, 1 | não conferida | Os golpes 49 e 1 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF (preview). A bola de fogo em voo (24) só se confere em jogo. |
+| 18 | MG_FIREWALL | Fire Wall | Barreira de Fogo | JT_SUPERNOVICE | Hit 49 | não conferida | Sem o papel Ground (T13.5), o 25 toca uma vez, pela unidade de chão 127 (Fire Wall) que o servidor cria, e isso só se confere em jogo; no preview o 25 confere com as chamas do GIF. Durante o cast toca o marcador de célula 513. |
+| 19 | MG_FIREBOLT | Fire Bolt | Lanças de Fogo | JT_SUPERNOVICE | Target 31; Hit 49 | aprovada | As lanças 31 e o 49 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
+| 20 | MG_LIGHTNINGBOLT | Lightning Bolt | Relâmpago | JT_SUPERNOVICE | Target 29; Hit 52 | aprovada | O raio 29 e o 52 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
+| 21 | MG_THUNDERSTORM | Thunder Storm | Tempestade de Raios | JT_SUPERNOVICE | Target 30; Ground 30; Hit 0 | não conferida | O 30 confere no preview; em jogo ele toca no centro (Ground) e de novo em cada alvo a cada golpe (Target 30), o que só se julga em jogo. O marcador de célula 513 agora toca na célula durante o cast e parece o círculo claro do GIF, que é maior (o tamanho por skill e nível fica fora, plano §4.9). |
 | 24 | AL_RUWACH | Ruwach | Revelação | JT_SUPERNOVICE | Hit 1; PorGolpe 12 | não conferida |  |
 | 25 | AL_PNEUMA | Pneuma | Escudo Sagrado | JT_SUPERNOVICE | Ground 141; Hit 0; PorGolpe 12 | não conferida |  |
 | 26 | AL_TELEPORT | Teleport | Teleporte | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | não conferida |  |
@@ -67,7 +67,7 @@ Contagens (skills na lista: 366):
 | 46 | AC_DOUBLE | Double Strafe | Rajada de Flechas | JT_ARCHER | Casting 16; Hit 0, 1; PorGolpe 16 | não conferida | Depois da T13.4 o clarão 16 toca uma vez (por golpe) e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
 | 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida | Sem clarão no conjurador, como no GIF, e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
 | 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente (a janela de escolha do item não é desta lista). |
-| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | reprovada | O 16 do golpe toca uma vez (T13.4), mas o Casting 16 fica em laço durante todo o cast (no GIF toca uma vez no início) e o lock-on (efeito 60) não toca: não tem entrada na tabela de efeitos. |
+| 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | reprovada | O 16 do golpe toca uma vez (T13.4), e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF (preview). Fica o Casting 16 em laço durante todo o cast (no GIF toca uma vez no início; 0015 T10.2). |
 | 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | não conferida |  |
 | 153 | MC_CARTREVOLUTION | Cart Revolution | Cavalo-de-Pau | JT_MERCHANT | Caster 170; Casting 170; Hit 170 | não conferida |  |
 | 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |

@@ -79,6 +79,8 @@ namespace Uninarok.Effects.Tests
             (21, new[] { LayeredPartKind.Particles }),
             (38, new[] { LayeredPartKind.Billboard, LayeredPartKind.Streaks }),
             (309, new[] { LayeredPartKind.Billboard }),
+            (60, new[] { LayeredPartKind.GroundDecal, LayeredPartKind.GroundDecal }),
+            (513, new[] { LayeredPartKind.GroundDecal }),
         };
 
         static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
@@ -118,6 +120,8 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(21), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(38), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(309), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(60), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(513), "layered_parts", typeof(LayeredPartsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -183,6 +187,8 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(21));
             AssertTextures(LayeredKey(38), "texture/effect/slow.bmp", "texture/effect/ac_center2.tga");
             AssertTextures(LayeredKey(309), "texture/effect/pikapika2.bmp");
+            AssertTextures(LayeredKey(60), "texture/effect/lockon128.tga");
+            AssertTextures(LayeredKey(513), "texture/effect/magic_target.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -486,9 +492,18 @@ namespace Uninarok.Effects.Tests
                     AssertLine(a, name + "Alpha", "step " + Text(e.Step) + ", max " + Text(e.Max) + ", rise " + Text(e.RiseTicks)
                         + ", fall from " + Text(e.FallFrom) + ", fall step " + Text(e.FallStep));
                     if (part.Kind == LayeredPartKind.Particles) AssertLine(a, name + "SpriteName", part.SpriteName);
+                    if (part.Kind == LayeredPartKind.GroundDecal)
+                    {
+                        AssertLine(a, name + "Decal", "half " + Text(part.Half.x) + " x " + Text(part.Half.y) + ", lift "
+                            + Text(part.Lift) + ", turn " + Text(part.TurnPerTick));
+                        AssertLine(a, name + "Colors", HexA(part.Color) + " to " + HexA(part.ColorB) + " every "
+                            + Text(part.ColorTicks) + " ticks, additive " + Text(part.Additive));
+                    }
                 }
             }
         }
+
+        static string HexA(Color32 c) => "#" + c.r.ToString("X2") + c.g.ToString("X2") + c.b.ToString("X2") + c.a.ToString("X2");
 
         static string Text(object value)
         {
@@ -748,6 +763,28 @@ namespace Uninarok.Effects.Tests
                         Assert.IsTrue(drawn.Contains(asset.Textures[part.Texture]), entry.Id + " parte " + part.Kind);
                 }
                 Assert.IsEmpty(Draw(p.LengthTicks), entry.Id + " depois da duração");
+            }
+        }
+
+        // O lock-on (60) segue o alvo em laço; o marcador de célula (513) fica onde nasceu (SPEC-0014 FR-10).
+        [TestCase(60, true)]
+        [TestCase(513, false)]
+        public void LayeredParts_LockOnFollowsAndCellMarkerStays_FR10(int id, bool follows)
+        {
+            Bind(LayeredKey(id), 1);
+            var p = (LayeredPartsParams)asset.Authored.Params;
+            Assert.AreEqual(follows, p.FollowsAnchor, id + " segue a âncora");
+            foreach (int tick in new[] { 0, p.LengthTicks / 2, p.LengthTicks - 2 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(p.Parts.Length, drawn.Count, id + " um quadrado por parte no tick " + tick);
+                Assert.IsTrue(drawn.All(t => t == asset.Textures[0]), id + " textura no tick " + tick);
+            }
+            // O laço emenda: no fim da volta o giro e a cor de cada parte estão onde começaram.
+            foreach (var decal in p.Parts)
+            {
+                Assert.AreEqual(0f, Mathf.Repeat(decal.TurnPerTick * p.LengthTicks, 360f), 1e-3f, id + " giro inteiro na volta");
+                Assert.AreEqual(0f, Mathf.Repeat(p.LengthTicks, decal.ColorTicks), 1e-3f, id + " cor inteira na volta");
             }
         }
 

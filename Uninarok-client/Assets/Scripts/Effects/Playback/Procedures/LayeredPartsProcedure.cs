@@ -4,7 +4,8 @@ namespace Uninarok.Effects
 {
     /// <summary>
     /// Família <c>layered_parts</c> (SPEC-0014 FR-10, D33; PLAN-0012 4.14): um efeito montado de poucas partes elementares
-    /// (quadrado voltado à câmera, riscos, anel no chão, cúpula que gira, partículas de sprite), cada uma com seus nascimentos,
+    /// (quadrado voltado à câmera, riscos, anel no chão, cúpula que gira, partículas de sprite, decalque deitado no chão que
+    /// gira e muda de cor: lock-on e marcador de célula, fx/cast_square.rs), cada uma com seus nascimentos,
     /// vida e envoltória de alpha. Comportamento da referência (rustnarok, src/fx/prims/first.rs), puro no tick: o que a
     /// referência acumula passo a passo (a corrida e o quique das partículas) é refeito por um laço limitado à vida da parte.
     /// Os eixos da referência têm z invertido em relação ao Unity (o rumo 0 da referência aponta para −z). Um lote por parte,
@@ -117,6 +118,7 @@ namespace Uninarok.Effects
                 case LayeredPartKind.GroundRing: return part.Segments >= 3;
                 case LayeredPartKind.Dome: return part.Segments >= 3 && part.Rows >= 1;
                 case LayeredPartKind.Particles: return true;
+                case LayeredPartKind.GroundDecal: return part.Half.x > 0f && part.Half.y > 0f && part.ColorTicks >= 0f;
                 default: return false;
             }
         }
@@ -181,6 +183,7 @@ namespace Uninarok.Effects
                         case LayeredPartKind.GroundRing: WriteRing(part, batch, age, color, sp, ref draw); break;
                         case LayeredPartKind.Dome: WriteDome(part, batch, age, color, sp, ref draw); break;
                         case LayeredPartKind.Particles: WriteParticle(part, batch, channel, age, seed, color, sp, ref draw); break;
+                        case LayeredPartKind.GroundDecal: WriteDecal(part, batch, age, alpha, sp, ref draw); break;
                     }
                 }
             }
@@ -326,6 +329,32 @@ namespace Uninarok.Effects
                 }
             }
         }
+
+        // O decalque no chão (lock-on e marcador de célula; rustnarok fx/cast_square.rs): um quadrado deitado Lift acima dos
+        // pés, girando TurnPerTick por tick no rumo do Dome; a cor vai de Color a ColorB pela meia onda max(0, sen) de período
+        // ColorTicks, e o alpha dela multiplica a envoltória. Os cantos seguem a ordem do anel; v 0 no lado −z da referência.
+        static void WriteDecal(in LayeredPart part, int batch, int age, int alpha, in Space sp, ref EffectDrawSpan draw)
+        {
+            int n = age + 1;
+            var color = part.Color;
+            if (part.ColorTicks > 0f)
+                color = Color.Lerp(part.Color, part.ColorB, Mathf.Max(0f, Mathf.Sin(2f * Mathf.PI * n / part.ColorTicks)));
+            color.a *= alpha / 255f;
+            float rad = part.TurnPerTick * n * Mathf.Deg2Rad, cos = Mathf.Cos(rad), sin = Mathf.Sin(rad);
+            float hx = part.Half.x, hz = part.Half.y;
+            var quad = new EffectWorldQuad
+            {
+                P0 = DecalPoint(sp, part.Lift, -hx, -hz, cos, sin), P1 = DecalPoint(sp, part.Lift, -hx, hz, cos, sin),
+                P2 = DecalPoint(sp, part.Lift, hx, hz, cos, sin), P3 = DecalPoint(sp, part.Lift, hx, -hz, cos, sin),
+                Uv0 = new Vector2(0f, 0f), Uv1 = new Vector2(0f, 1f), Uv2 = new Vector2(1f, 1f), Uv3 = new Vector2(1f, 0f),
+                Color = color,
+            };
+            draw.WorldQuad(batch, quad);
+        }
+
+        // (x, z) da referência girado no rumo do Dome: (0, 1) vai a (sen θ, cos θ).
+        static Vector3 DecalPoint(in Space sp, float lift, float x, float z, float cos, float sin)
+            => sp.World(x * cos + z * sin, lift, z * cos - x * sin);
 
         static Vector3 DomePoint(in Space sp, float radius, float theta, float phi)
         {

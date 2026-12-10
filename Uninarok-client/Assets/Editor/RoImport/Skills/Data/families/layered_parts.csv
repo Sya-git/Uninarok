@@ -5,3 +5,5 @@ Effect,Family,Reference,Source,ToCheck,Note
 21,layered_parts,src/fx/prims/first.rs,Lead,1,
 38,layered_parts,src/fx/prims/first.rs,Lead,1,
 309,layered_parts,src/fx/prims/first.rs,Lead,1,
+60,layered_parts,src/fx/cast_square.rs,Lead,1,lock-on: GroundDecal; the rustnarok has no lock-on, the look comes from the browiki GIFs
+513,layered_parts,src/fx/cast_square.rs,Lead,1,cell marker: GroundDecal
