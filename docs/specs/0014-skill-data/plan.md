@@ -528,6 +528,13 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 
 **Cavalo-de-Pau** (revisão 2026-12-09, FR-10). O `cartrevolution.str` do 170 só tem os raios e o anel vermelho; o rustnarok desenha em código (`prims/first.rs`, `CART_REVOLUTION`) a cúpula e o anel amarelo. O 170 ganha uma linha autorada com as duas partes: o str existente e uma entrada `layered_parts`, na escala do GIF.
 
+**Ladrão** (revisão 2026-12-10, FR-5, FR-10).
+- **308 e 310** não têm entrada na tabela de efeitos. Entram como linhas autoradas desenhadas em código: a areia (310) na família `layered_parts` (`prims/first.rs`, `SPRINKLE_SAND`); a pedra (308) voando do lançador ao alvo (`effects.rs`, `STONE_FLING`, `prims::throw`).
+- **Arremessar Pedra:** o 308 está hoje em `Caster` (importado) e `BeforeHit` (autorado); fica um papel só, o que leva a pedra até o alvo, e o outro vira `none`.
+- **Envenenar:** o `Hit 20` autorado esconde o acerto importado; escolher entre os efeitos 0, 1 e 20 pelo GIF.
+- **Esconderijo:** `Success` 16 (o clarão do GIF; o rustnarok não toca, vale o GIF).
+- **Recuar:** `FastMove` = 1, para o recuo deslizar (PLAN-0015 §4.4).
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.

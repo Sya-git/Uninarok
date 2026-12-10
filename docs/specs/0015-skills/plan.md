@@ -196,6 +196,7 @@ public sealed class SkillTimeline {
 - **Fim** (FR-6): em `Ends`, no uso (`CastEnd` antes de `Used`) ou no cancelamento; `EndGroup`; `Release` só em fim normal; cancelamento próprio → uma linha info.
 - **Uso** (FR-4, FR-8): movimento de `SkillDatabase.Motion(skill, casterKind)`. `SKILL_DAMAGE` → `Blow.FromSkill` → `AddSkillBlow` (D5); um `Used` por lançador e `startTime`, um `Hit` por alvo. `SKILL_NO_DAMAGE` resultado 1 → movimento, `Used`, papel `Success`, e número verde só com a flag de cura (D16, §4.5). `SKILL_GROUND` → movimento, `GroundUsed`, papel `Ground`. Revisão FR-16: cada papel recebe as duas pontas e os golpes do resultado, e um `SKILL_DAMAGE` cujos papéis por golpe usam golpes é retido e alinhado (§4.11).
 - **Fingir de Morto** (FR-4, D28): ícone de estado 29 (`EFST_TRICKDEAD`), de qualquer unidade. Liga por `0x0983` (ou `0x0196` com estado 1, sem `display_status_timers`); desliga por `0x0196` com estado 0, pacote que passa a ser tratado. A pose é a de morto, sem os ganchos de morte; desligar põe a unidade de pé, inclusive a que entrou na visão como morta (byte de estado 1 do pacote de entrada). Enquanto finge, o próprio personagem pode usar só `NV_TRICKDEAD` (para levantar); morto de verdade, nenhuma skill.
+- **Cast não congelado** (FR-4, D33): `CombatTimeline.StartCast` recebe o `CastFrozen` da linha; falso toca a ação uma vez e segura o último frame, em vez de `PlayFrozen` no frame 0.
 - **Fast move** (S13): com `FastMove`, o próximo `UNIT_SNAP`/`UNIT_SLIDE` do lançador em `FastMoveWindowMs` vira `WorldModel.Glide`; knock-back segue salto.
 - **Ganchos** (FR-13): síncronos, em ordem, sem alocação; listener que lança é registrado e os outros rodam. Pendentes e rótulos em arrays fixos; cheio → descarta o mais antigo, um aviso por sessão.
 
@@ -425,6 +426,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D30 | (Revisão 2026-12-09, FR-10) Juntar o uso por janela só entre tipos de pacote diferentes | Tirar o tick da chave (engoliria usos rápidos repetidos); não anunciar `Used` no sem-dano (skills só de suporte ficariam sem efeito) |
 | D31 | (Revisão 2026-12-09, FR-5) O nome da skill sem tempo de cast sai no uso | Sair no pacote de cast com tempo 0: Identificar Item e Comércio passariam a mostrar nome |
 | D32 | (Revisão 2026-12-09, FR-8) Reconhecer a abertura pelo dano -30000 | Lista de skills no cliente: o servidor decide quem usa a abertura |
+| D33 | (Revisão 2026-12-10, FR-4) Usar o `CastFrozen` que a tabela de motion já guarda | Regra por skill no código; tocar a pose no uso (o GIF se abaixa no começo) |
 
 ## 9. Riscos
 

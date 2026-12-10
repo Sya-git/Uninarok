@@ -172,6 +172,11 @@
 - [x] **T11.2** [core] Testes primeiro (plan §4.4, D32): pacote com `Damage == -30000` anuncia o uso e o movimento, sem golpe, número, `Hit` nem efeitos de acerto; o pacote de dano seguinte funciona normal. (FR-8)
   *Done when:* os testes de timeline passam.
 
+## Fase 12: Correções da conferência do Ladrão (FR-4)
+
+- [ ] **T12.1** [core] Testes primeiro (plan §4.4, D33): linha com `CastFrozen` falso toca a ação de cast uma vez e segura o último frame; as linhas atuais (verdadeiro) seguem no frame 0; dados de `TF_PICKSTONE` em `motions/thief.csv`: `Cast` = `PickUp`, `CastFrozen` = 0, `Use` = `None`; reimportar. (FR-4)
+  *Done when:* os testes passam e nenhuma outra skill com ação de cast fica com `CastFrozen` falso.
+
 ---
 
 ## Aceitação pelo responsável (não são tarefas)

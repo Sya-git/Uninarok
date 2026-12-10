@@ -347,6 +347,19 @@ Depende da Fase 11 da SPEC-0015.
 - [x] **T15.2** [quick] Reconferir as 7 skills `MC_` contra os GIFs, depois da T15.1 e da Fase 11 da SPEC-0015, e regenerar a lista.
   *Done when:* as linhas `MC_` do `visual-check.md` estão atualizadas; a troca do desenho do carrinho fica anotada como fora do escopo.
 
+## Fase 16: Correções da conferência do Ladrão (FR-5, FR-10)
+
+Depende da Fase 12 da SPEC-0015.
+
+- [ ] **T16.1** [quick] Dados (plano §4.9, "Ladrão"): `TF_HIDING` `Success` = 16; `TF_BACKSLIDING` com `FastMove` = 1; `TF_POISON` com o acerto escolhido pelo GIF; reimportar. (FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e o `SkillData` mostra os três valores.
+
+- [ ] **T16.2** [core] Efeitos 310 (areia) e 308 (pedra) desenhados em código, testes primeiro, na escala do GIF; `TF_THROWSTONE` com um papel só para o 308. (FR-5, FR-10)
+  *Done when:* os testes da família passam; o preview mostra a areia e a pedra indo do lançador ao alvo, conferidos com os GIFs.
+
+- [ ] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.
+  *Done when:* as linhas `TF_` do `visual-check.md` estão atualizadas.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -357,12 +370,12 @@ Depende da Fase 11 da SPEC-0015.
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
 | FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3 |
