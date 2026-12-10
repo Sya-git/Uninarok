@@ -151,8 +151,9 @@
 
 ## Fase 10: Luz limitada como no cliente (FR-8; plano §4.4, D21)
 
-- [ ] **T10.1** [core] Testes primeiro: `RoLitShaderTests` (compila sem mensagens; um quad com soma de ambiente e sol abaixo de 1 dá `albedo · soma`, acima de 1 dá o albedo; passes `ShadowCaster`, `DepthOnly` e `DepthNormals` presentes) com `[Ignore("pending T10.2")]`; `RoMaterialTests` passa a esperar `Uninarok/RoLit` sem especular, com `[Ignore("pending T10.3")]` nesse teste. (FR-8)
+- [x] **T10.1** [core] Testes primeiro: `RoLitShaderTests` (compila sem mensagens; um quad com soma de ambiente e sol abaixo de 1 dá `albedo · soma`, acima de 1 dá o albedo; passes `ShadowCaster`, `DepthOnly` e `DepthNormals` presentes) com `[Ignore("pending T10.2")]`; `RoMaterialTests` passa a esperar `Uninarok/RoLit` sem especular, com `[Ignore("pending T10.3")]` nesse teste. (FR-8)
   *Done when:* os testes compilam e os ignorados aparecem como ignorados.
+  *Resultado (2026-12-10):* `RoLitShaderTests` (7 casos, ignorados até a T10.2) e `RoMaterialTests.EveryMaterial_IsRoLit_WithTheTextureAndNoSpecular` (ignorado até a T10.3) compilam sem aviso.
 - [ ] **T10.2** [core] O shader `Uninarok/RoLit` em `Assets/Shaders/Map/RoLit.shader` (§4.4): Simple Lit do URP reaproveitado, só o passe de frente próprio. Tira o `Ignore` dos testes do shader. (FR-8)
   *Done when:* `RoLitShaderTests` passam.
 - [ ] **T10.3** [core] `RoMaterialFactory` usa `Uninarok/RoLit`, regras 2, `Setup` sem as propriedades só do Lit (PLAN-0002 §4.6); tira o `Ignore` de `RoMaterialTests`. Os materiais existentes são refeitos pelo importador: reconversão forçada de todos os modelos e terrenos, materiais gerados commitados. (FR-8)
