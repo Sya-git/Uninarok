@@ -429,7 +429,7 @@ MonoBehaviour:
       Use: 0
       SliceFirst: 0
       SliceCount: 0
-      FastMove: 0
+      FastMove: 1
       Origin: 0
       Source: 2
       ToCheck: 1
