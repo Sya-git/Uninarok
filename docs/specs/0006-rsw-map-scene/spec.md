@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing |
+| **Status** | Implemented |
 | **Criado em** | 2026-11-16 |
 | **Owner** | _(preencher)_ |
 | **Plano** | [plan.md](plan.md) |
@@ -37,7 +37,7 @@ Prioridade: **M** = deve (must), **S** = deveria (should).
 | FR-5 | M | Implementado | As instâncias são organizadas em grupos por categoria (modelos, luzes, sons, efeitos) para que a cena seja fácil de ler. | A hierarquia mostra grupos com contagens. |
 | FR-6 | M | Implementado | As instâncias e o terreno são configurados para static batching, e o mapa é iluminado em tempo real (sem iluminação baked; decisão do owner, 2026-11-19). | O static batching funciona no mapa sem nenhuma mudança do usuário, e a luz e as sombras em tempo real funcionam. |
 | FR-7 | M | Implementado | Os valores do mapa inteiro (tamanho, nível da água, valores de iluminação) são armazenados no asset de dados do mapa. | Os valores de um mapa de referência são iguais aos da fonte. |
-| FR-8 | S | Implementando | Os valores de iluminação do mapa criam luzes de cena correspondentes (ambiente e direcional principal). A luz que chega ao terreno e aos modelos é limitada como no cliente original: `min(1, ambiente + difusa · sol)` por canal, com as sombras em tempo real reduzindo só a parte do sol (decisão do owner, 2026-12-10). | A iluminação de um mapa de referência se assemelha à do cliente de referência. No chão plano de prontera e izlude, onde a soma passa de 1, o chão mostra a cor da textura, sem clarear além dela. |
+| FR-8 | S | Implementado | Os valores de iluminação do mapa criam luzes de cena correspondentes (ambiente e direcional principal). A luz que chega ao terreno e aos modelos é limitada como no cliente original: `min(1, ambiente + difusa · sol)` por canal, com as sombras em tempo real reduzindo só a parte do sol (decisão do owner, 2026-12-10). | A iluminação de um mapa de referência se assemelha à do cliente de referência. No chão plano de prontera e izlude, onde a soma passa de 1, o chão mostra a cor da textura, sem clarear além dela. |
 | FR-9 | S | Implementado | Luzes, fontes de som e emissores de efeito do mapa viram objetos placeholder nomeados que guardam seus parâmetros. | Um mapa com tochas lista um objeto de luz por tocha, com sua cor e alcance. |
 | FR-10 | M | Implementado | Um modelo ausente gera um único aviso nomeando o modelo e o mapa, e o mapa ainda converte. | Um mapa que referencia um modelo ausente converte e o aviso aparece uma vez. |
 | FR-11 | M | Implementado | Reconverter um mapa regenera a cena gerada sem quebrar os vínculos para ela, e as mudanças personalizadas mantidas em uma cena aditiva separada sobrevivem (decidido). | Um objeto personalizado em uma cena aditiva permanece após a reconversão. |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Comece apenas quando as fases 0 a 6 do TASKS-0002, as fases 0 a 6 do TASKS-0003, as fases 0 a 5 do TASKS-0004 e as fases 0 a 4 do TASKS-0005 estiverem concluídas (fundação, prefabs de modelo, terreno e `RoMapSpace`, dados do mapa e `MapRoot`). As tarefas aqui usam esses contratos como escritos em seus planos.
@@ -145,7 +145,7 @@
 
 ## Fase 9: Espaço de cor Gamma (FR-8; plano D20)
 
-- [ ] **T9.1** [core] Depois da T21.1 da TASKS-0012: comparar os mapas antes e depois (mesma câmera); ajustar `RoRswLighting` só se o mapa se afastar do original, reconvertendo as cenas; uma escolha de gosto vai ao owner. (FR-8)
+- [x] **T9.1** [core] Depois da T21.1 da TASKS-0012: comparar os mapas antes e depois (mesma câmera); ajustar `RoRswLighting` só se o mapa se afastar do original, reconvertendo as cenas; uma escolha de gosto vai ao owner. (FR-8)
   *Done when:* as comparações existem e o resultado (sem ajuste, ou o ajuste e seus testes) está na nota da tarefa.
   *Status (2026-12-10):* comparações feitas, sem ajuste commitado; a escolha fica com o owner. Mesma câmera em Linear e em Gamma (prontera, prt_fild08, iz_int; vista geral, de perto e de um modelo; luminância média). prt_fild08 (106 → 114) e iz_int (10 → 10) ficam próximos; as sombras do mapa clareiam um pouco, porque em Linear o ambiente 0,3 valia 0,07 e em Gamma vale 0,3, como no cliente. prontera clareia demais (185 → 214): o cliente limita a luz a 1 por canal, `min(1, ambiente + d·sol)` (a referência do rustnarok, `props.rs` `lit`, e o pipeline fixo do D3D), e o URP Lit não limita; no chão plano a soma dá 1,26 em prontera e 1,23 em izlude (int_land e prt_fild08 1,01; iz_int 0,39). Um experimento sem commit, o sol calibrado por mapa para que o chão plano receba exatamente 1 (prontera (0,64; 0,71; 0,71)), volta a 187; paredes viradas para o sol ainda passam de 1 e faces pouco iluminadas ficam mais escuras que no cliente. Opções para o owner: manter as cores do RSW (chão claro demais em prontera e izlude); calibrar o sol no `RoRswLighting` e reconverter as cenas; ou um Lit próprio que limite a soma (código de shader, a avaliar contra o ecossistema). O owner escolheu o Lit próprio (2026-12-10): fase 10, D21.
 
@@ -160,8 +160,9 @@
 - [x] **T10.3** [core] `RoMaterialFactory` usa `Uninarok/RoLit`, regras 2, `Setup` sem as propriedades só do Lit (PLAN-0002 §4.6); tira o `Ignore` de `RoMaterialTests`. Os materiais existentes são refeitos pelo importador: reconversão forçada de todos os modelos e terrenos, materiais gerados commitados. (FR-8)
   *Done when:* `RoMaterialTests`, `RoPlaceholdersTests` e `RoGndWriterTests` passam; todo material em `Art/Imported/_materials` de terreno e modelo usa `Uninarok/RoLit`.
   *Resultado (2026-12-10):* `RoMaterialTests` 20/20, `RoPlaceholdersTests` 7/7, `RoGndWriterTests` 13/13. Reconversão forçada pelo importador (`RoImport.Run` com `Force`): 5 terrenos em 11 s e 151 modelos em 68 s, 0 falhas. Os 414 materiais de terreno e modelo usam `Uninarok/RoLit` (o único outro em `_materials` é `sprite_default`, do `RoSprite`); prefabs, malhas e cenas não mudaram de conteúdo.
-- [ ] **T10.4** [core] Antes (Gamma com URP Lit) e depois, mesma câmera, em prontera, izlude, prt_fild08 e iz_int, com a luminância média do chão; a linha de iluminação em `docs/color-space.md`; FR-8 `Implementado`; spec, plano e tarefas `Implemented`. (FR-8)
+- [x] **T10.4** [core] Antes (Gamma com URP Lit) e depois, mesma câmera, em prontera, izlude, prt_fild08 e iz_int, com a luminância média do chão; a linha de iluminação em `docs/color-space.md`; FR-8 `Implementado`; spec, plano e tarefas `Implemented`. (FR-8)
   *Done when:* as comparações e os números estão na nota da tarefa e em `docs/color-space.md`.
+  *Resultado (2026-12-10):* renders do editor com câmera fixa (inclinação 50°, FOV 30, para o norte; vista geral, de perto e só o chão com os modelos desligados), antes com URP Lit e depois com `Uninarok/RoLit`. Luminância média do chão só, antes → depois (textura pura, luz = 1): prontera 237,6 → 212,8 (212,8); izlude 213,6 → 189,0 (189,0); prt_fild08 120,9 → 122,8 (124,9); iz_int 36,3 → 36,2. Em prontera e izlude o chão é agora a cor da textura, como no cliente; prt_fild08 e iz_int quase não mudam (soma perto de 1 ou abaixo; o URP Lit ainda multiplicava por 0,96). Ainda difere: as sombras dos modelos no chão claro de prontera e izlude ficam fracas (na sombra a soma é cerca de 0,9), porque no cliente a sombra do chão vem do lightmap do GND, que o projeto não usa (memória do owner e FR-6); a luz é por pixel e não por vértice. Não comparado com o cliente original lado a lado; as capturas ficam com o owner.
 
 ## Verificação de cobertura (FR → tarefas)
 
