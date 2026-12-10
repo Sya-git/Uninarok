@@ -14,11 +14,11 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 351
-- aprovada: 13
-- reprovada: 1
+- não conferida: 339
+- aprovada: 17
+- reprovada: 8
 - sem GIF: 0
-- fora do escopo: 1
+- fora do escopo: 2
 
 ## Lista
 
@@ -42,18 +42,18 @@ Contagens (skills na lista: 366):
 | 19 | MG_FIREBOLT | Fire Bolt | Lanças de Fogo | JT_SUPERNOVICE | Target 31; Hit 49 | aprovada | As lanças 31 e o 49 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
 | 20 | MG_LIGHTNINGBOLT | Lightning Bolt | Relâmpago | JT_SUPERNOVICE | Target 29; Hit 52 | aprovada | O raio 29 e o 52 conferem, e o lock-on (60) toca em laço no alvo durante o cast e o segue: anel com estrela que gira e alterna ciano e vermelho, como no GIF. Conferido no preview e no código, não em jogo. |
 | 21 | MG_THUNDERSTORM | Thunder Storm | Tempestade de Raios | JT_SUPERNOVICE | Target 30; Ground 30; Hit 0 | não conferida | O 30 confere no preview; em jogo ele toca no centro (Ground) e de novo em cada alvo a cada golpe (Target 30), o que só se julga em jogo. O marcador de célula 513 agora toca na célula durante o cast e parece o círculo claro do GIF, que é maior (o tamanho por skill e nível fica fora, plano §4.9). |
-| 24 | AL_RUWACH | Ruwach | Revelação | JT_SUPERNOVICE | Hit 1; PorGolpe 12 | não conferida |  |
-| 25 | AL_PNEUMA | Pneuma | Escudo Sagrado | JT_SUPERNOVICE | Ground 141; Hit 0; PorGolpe 12 | não conferida |  |
-| 26 | AL_TELEPORT | Teleport | Teleporte | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | não conferida |  |
-| 27 | AL_WARP | Warp Portal | Portal | JT_SUPERNOVICE | sem efeito | não conferida |  |
-| 28 | AL_HEAL | Heal | Curar | JT_SUPERNOVICE | Target 312; Hit 320 | não conferida |  |
-| 29 | AL_INCAGI | Increase Agility | Aumentar Agilidade | JT_SUPERNOVICE | Target 37; Hit 0, 1 | não conferida |  |
-| 30 | AL_DECAGI | Decrease Agility | Diminuir Agilidade | JT_SUPERNOVICE | Target 38; Hit 0 | não conferida |  |
-| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | não conferida |  |
-| 32 | AL_CRUCIS | Signum Crucis | Signum Crucis | JT_SUPERNOVICE | Caster 40; Target 40; Hit 0 | não conferida |  |
-| 33 | AL_ANGELUS | Angelus | Angelus | JT_SUPERNOVICE | Caster 41; Target 41; Hit 0 | não conferida |  |
-| 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1 | não conferida |  |
-| 35 | AL_CURE | Cure | Medicar | JT_SUPERNOVICE | Target 66; Hit 0; PorGolpe 12 | não conferida |  |
+| 24 | AL_RUWACH | Ruwach | Revelação | JT_SUPERNOVICE | Hit 1; PorGolpe 12 | fora do escopo | A esfera azul que gira em volta do noviço é visual do estado Ruwach (efeitos por status, BACKLOG); o uso chega sem dano (0x09CB) e não toca efeito, como no GIF. O Hit 1 e o PorGolpe 12 só tocam quando o estado revela alguém (pacote de dano), o que só se confere em jogo. Conferido no código. |
+| 25 | AL_PNEUMA | Pneuma | Escudo Sagrado | JT_SUPERNOVICE | Ground 141; Hit 0; PorGolpe 12 | reprovada | O 141 confere com o GIF no preview, mas em jogo toca duas vezes na mesma célula: pelo papel Ground (0x0117) e em laço pela unidade de chão 133 (Pneuma). Como em Barreira de Fogo, o Ground deveria ser none. Conferido no preview e no código, não em jogo. |
+| 26 | AL_TELEPORT | Teleport | Teleporte | JT_SUPERNOVICE | sem efeito; PorGolpe 12 | aprovada | Sem cast e sem efeito, como no GIF (que só mostra o menu de mapas, interface); o uso chega sem dano e o PorGolpe 12 não toca. Conferido no código, não em jogo. |
+| 27 | AL_WARP | Warp Portal | Portal | JT_SUPERNOVICE | sem efeito | não conferida | Durante o cast tocam a aura e o marcador de célula 513, como no GIF. O anel (316) e a coluna azul (317) vêm das unidades de chão 129 e 128 que o servidor cria; no preview parecem os do GIF, mas só se conferem em jogo. |
+| 28 | AL_HEAL | Heal | Curar | JT_SUPERNOVICE | Target 312; Hit 320 | reprovada | Cura normal (o GIF): o uso chega sem dano (0x09CB) e só mostra o número; o Target 312 (a coluna verde, que confere no preview) só toca no pacote de dano, então a coluna não aparece. Em morto-vivo (dano) tocam Target 312 e Hit 320, uma vez cada, sem PorGolpe; esse caso não tem GIF. Conferido no preview e no código, não em jogo. |
+| 29 | AL_INCAGI | Increase Agility | Aumentar Agilidade | JT_SUPERNOVICE | Target 37; Hit 0, 1 | reprovada | A aura confere, mas o 37 (AGI UP! e traços, no preview) é papel Target, que só toca no pacote de dano; o uso chega sem dano (0x09CB) e o 37 não aparece no alvo (só no caso raro de alvo com estado morto-vivo). Conferido no preview e no código, não em jogo. |
+| 30 | AL_DECAGI | Decrease Agility | Diminuir Agilidade | JT_SUPERNOVICE | Target 38; Hit 0 | reprovada | A aura e o lock-on (60) no alvo durante o cast conferem, mas o 38 (SLOW e traços, que confere no preview) é papel Target e o uso chega sem dano (0x09CB): não aparece no alvo. Conferido no preview e no código, não em jogo. |
+| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | aprovada | A aura confere e o 39 toca uma vez, pelo Caster (0x09CB sem dano; o Target não toca nesse pacote). Fica fora o brilho do 39, que é parte de sprite e só tem o som (efeitos sem entrada, BACKLOG). Conferido no preview e no código, não em jogo. |
+| 32 | AL_CRUCIS | Signum Crucis | Signum Crucis | JT_SUPERNOVICE | Caster 40; Target 40; Hit 0 | aprovada | A aura e a cruz 40 conferem; o 40 toca uma vez, pelo Caster (0x09CB no próprio noviço; o Target não toca nesse pacote). Conferido no preview e no código, não em jogo. |
+| 33 | AL_ANGELUS | Angelus | Angelus | JT_SUPERNOVICE | Caster 41; Target 41; Hit 0 | aprovada | A aura e o 41 (sino, anéis e penas) conferem; o servidor manda um 0x09CB por membro do grupo, com ele mesmo de lançador, e o Caster 41 toca uma vez em cada um. Conferido no preview e no código, não em jogo. |
+| 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1 | reprovada | Os anjos do GIF não aparecem: o 42 é papel Target, que só toca no pacote de dano, e o uso chega sem dano (0x09CB); além disso o 42 só tem o som (a parte de sprite está nos efeitos sem entrada, BACKLOG). Conferido no código, não em jogo. |
+| 35 | AL_CURE | Cure | Medicar | JT_SUPERNOVICE | Target 66; Hit 0; PorGolpe 12 | reprovada | O 66 (bolha e brilhos verdes) confere no preview, mas é papel Target, que só toca no pacote de dano; o uso chega sem dano (0x09CB) e o 66 não aparece. Conferido no preview e no código, não em jogo. |
 | 40 | MC_IDENTIFY | Item Appraisal | Identificar Item | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
 | 41 | MC_VENDING | Vending | Comércio | JT_SUPERNOVICE | sem efeito; PorGolpe 16 | não conferida |  |
 | 42 | MC_MAMMONITE | Mammonite | Mammonita | JT_SUPERNOVICE | Target 10; Casting 16; Hit 0; PorGolpe 16 | não conferida |  |
@@ -68,7 +68,7 @@ Contagens (skills na lista: 366):
 | 47 | AC_SHOWER | Arrow Shower | Chuva de Flechas | JT_ARCHER | Hit 0, 1 | não conferida | Sem clarão no conjurador, como no GIF, e os golpes 0 e 1 conferem; falta ver em jogo as flechas em voo. |
 | 147 | AC_MAKINGARROW | Arrow Crafting | Fabricar Flechas | JT_ARCHER | sem efeito; PorGolpe 16 | aprovada | Sem efeito visual no GIF e no cliente (a janela de escolha do item não é desta lista). |
 | 148 | AC_CHARGEARROW | Arrow Repel | Disparo Violento | JT_ARCHER | Casting 16; Hit 0; PorGolpe 16 | aprovada | O clarão 16 toca uma vez no início do cast (0015 T10.2, sem laço) e de novo no golpe (PorGolpe), e o lock-on (60) fica em laço no alvo durante o cast: confere com o GIF. Conferido no preview e no código, não em jogo. |
-| 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | não conferida |  |
+| 156 | AL_HOLYLIGHT | Holy Light | Luz Divina | JT_ACOLYTE | Target 152; Hit 0, 152 | reprovada | A aura sagrada (58) e o lock-on (60) no alvo durante o cast conferem, e o 152 confere no preview, mas em cada golpe o 152 toca duas vezes no alvo (papéis Target e Hit), além do Hit 0; o GIF mostra um só. Conferido no preview e no código, não em jogo. |
 | 153 | MC_CARTREVOLUTION | Cart Revolution | Cavalo-de-Pau | JT_MERCHANT | Caster 170; Casting 170; Hit 170 | não conferida |  |
 | 154 | MC_CHANGECART | Change Cart | Personalizar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | não conferida |  |
 | 155 | MC_LOUD | Crazy Uproar | Grito de Guerra | JT_MERCHANT | Caster 311; Target 311; Hit 0; PorGolpe 16 | não conferida |  |
