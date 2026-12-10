@@ -250,7 +250,12 @@ namespace Uninarok.World.View
                 return;
             }
             ref readonly var m = ref timeline.MotionOf(slot);
-            if (m.Version == _motionVersions[slot]) return;
+            if (m.Version == _motionVersions[slot])
+            {
+                // SPEC-0015 FR-4 (D33): no cast não congelado, a ação toca uma vez e o lançador fica de pé pelo resto do cast.
+                if (m.Kind == MotionKind.Cast && !m.Frozen && view.AnimationFinished) view.Play(PcAnimation.Idle);
+                return;
+            }
             _motionVersions[slot] = m.Version;
             switch (m.Kind)
             {

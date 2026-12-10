@@ -414,7 +414,7 @@ namespace Uninarok.World.PlayTests
 
         // SPEC-0015 FR-4 (PLAN-0015 4.4, D33): a cast the row does not freeze plays its action once and holds the last frame.
         [UnityTest, Category("NeedsData")]
-        public IEnumerator WorldPresenter_CastNotFrozen_PlaysOnceAndHoldsTheLastFrame()
+        public IEnumerator WorldPresenter_CastNotFrozen_PlaysOnceThenStands()
         {
             Novice(2, 12, 20);
             _presenter.Sync(_model);
@@ -428,8 +428,9 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual((int)PcAnimation.PickUp, novice.AnimationNumber, "the cast action");
             Assert.IsFalse(novice.Clock.Frozen, "not frozen at frame 0");
             Assert.AreEqual((Uninarok.Units.PlayMode.OnceHold, 0), (novice.PlayMode, novice.Clock.FitMs), "once, at its own speed, held");
+            yield return new UnityEngine.WaitForSeconds(0.6f); // o PickUp dura cerca de 0,3 s
             At(timeline, 2400);
-            Assert.AreEqual((int)PcAnimation.PickUp, novice.AnimationNumber, "still casting");
+            Assert.AreEqual((int)PcAnimation.Idle, novice.AnimationNumber, "stands for the rest of the cast");
             UnityEngine.Object.Destroy(settings);
         }
 

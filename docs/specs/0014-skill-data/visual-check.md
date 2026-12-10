@@ -15,8 +15,8 @@ Valores aceitos em `Resultado`:
 Contagens (skills na lista: 366):
 
 - não conferida: 325
-- aprovada: 37
-- reprovada: 2
+- aprovada: 38
+- reprovada: 1
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -75,7 +75,7 @@ Contagens (skills na lista: 366):
 | 2544 | MC_CARTDECORATE | Cart Decoration | Decorar Carrinho | JT_MERCHANT | sem efeito; PorGolpe 16 | aprovada | Sem efeito, como no GIF (0x09CB sem Success), e a janela de carrinhos é interface. Depois da 0015 T11.1 o "Decorar Carrinho !!" sai no uso, como no GIF. Fora do escopo: a troca do desenho do carrinho, que o cliente ainda não desenha (BACKLOG). Conferido no código, não em jogo. |
 | 149 | TF_SPRINKLESAND | Sand Attack | Chutar Areia | JT_THIEF | Target 310; Casting 16; Hit 0 | aprovada | Reconferida após a T16.2: no acerto o Target 310 espalha 80 grãos de areia que sobem e somem em cerca de 1 s onde o alvo estava, com o Hit 0, o número e o "Chutar Areia !!", como no GIF; tamanho e espalhamento em proporção ao personagem conferem, o tom fica um pouco mais claro que o dourado do GIF. Sem cast e sem PorGolpe. Conferido no preview e no código, não em jogo. |
 | 150 | TF_BACKSLIDING | Back Slide | Recuar | JT_THIEF | sem efeito; PorGolpe 16 | aprovada | Reconferida após a T16.1: sem efeito e com o "Recuar !!" no uso, como no GIF. Com FastMove na linha de movimento, o ZC_HIGHJUMP que chega depois do 0x09CB vira deslize de cerca de 0,4 s para trás, como no GIF. Conferido no código, não em jogo. |
-| 151 | TF_PICKSTONE | Find Stone | Procurar Pedras | JT_THIEF | sem efeito | reprovada | Reconferida após a Fase 12 da SPEC-0015: o nome no cast e a barra (0,5 s), sem aura e sem efeito, conferem, e o uso não repete a pose. Difere o fim da pose: no GIF o PickUp toca uma vez (três quadros, cerca de 0,3 s) e o gatuno fica de pé no resto da barra; no cliente o último quadro do PickUp, ainda curvado, fica até o fim do cast. Conferido no código e nos quadros do ACT, não em jogo. |
+| 151 | TF_PICKSTONE | Find Stone | Procurar Pedras | JT_THIEF | sem efeito | aprovada | Cast com nome e barra, sem aura e sem efeito; o gatuno se abaixa uma vez no começo e fica de pé pelo resto do cast, como no GIF. Conferido no código e por teste, não em jogo. |
 | 152 | TF_THROWSTONE | Stone Fling | Arremessar Pedra | JT_THIEF | Hit 0; BeforeHit 308 | aprovada | Reconferida após a T16.2: a pedra (308, no BeforeHit) sai do gatuno e voa ao alvo num arco, girando, cerca de 0,2 s antes do golpe, e some na chegada; depois o Hit 0, o número e o "Arremessar Pedra !!", como no GIF. A pedra pequena (cerca de um décimo da altura do personagem) confere. Sem cast e sem PorGolpe. Conferido no preview e no código, não em jogo. |
 | 56 | KN_PIERCE | Pierce | Perfurar | JT_KNIGHT | Caster 148; Hit 147 | não conferida |  |
 | 57 | KN_BRANDISHSPEAR | Brandish Spear | Brandir Lança | JT_KNIGHT | Caster 144; Target 70; Casting 144; PorGolpe 144 | não conferida |  |

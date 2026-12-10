@@ -105,6 +105,8 @@ namespace Uninarok.Units
         public PlayMode PlayMode => _clock.Mode;
         /// <summary>The body's frame shown, −1 when nothing is.</summary>
         public int Frame => _shownFrame;
+        /// <summary>Uma animação tocada uma vez chegou ao último frame.</summary>
+        public bool AnimationFinished => _clock.Finished;
         /// <summary>The action direction shown, −1 when nothing is.</summary>
         public int ShownDirection => _shownDirection;
         /// <summary>True when the asked look is loaded and shown.</summary>
