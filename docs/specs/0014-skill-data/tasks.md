@@ -427,6 +427,11 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 - [x] **T20.3** [quick] Refazer as sete comparações do Cavaleiro (Brandir Lança com o cavaleiro montado, como o GIF) e conferir ordem, altura, tempo, alfa, cor e montaria; atualizar o `visual-check.md` e regenerar a lista; rerenderizar uma amostra das aprovadas das primeiras classes afetadas pela ordem e pela altura. (FR-10, spec §5)
   *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere, e a amostra está anotada.
 
+## Fase 21: Cavaleiro, terceira conferência (FR-10)
+
+- [ ] **T21.1** [quick] Depois das Fases 20 da SPEC-0012 e 16 da SPEC-0015: refazer as sete comparações em `compare-kn3` com arma (lança nos cavaleiros dos GIFs de lança, espada nas cavaleiras) e a ação de ataque pela regra do jogo (`AttackMotions`), e conferir cada uma contra todos os pontos do owner (ordem, cabeça, altura, tempo, alfa, cor, montaria, ação, direção); atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere.
+
 ---
 
 ## Verificação de cobertura dos FRs
@@ -442,10 +447,10 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |
 
 FRs sem cobertura: nenhum.
 

@@ -436,6 +436,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | D38 | (Revisão 2026-12-10, Cavaleiro, FR-5) Nome no uso pela flag `NameOnUse` (SPEC-0014 D47) | Tirar o nome de todo cast sem barra |
 | D39 | (Revisão 2026-12-10, Cavaleiro, FR-8) Contagem negativa vale o seu valor absoluto em golpes, com a mesma divisão do número que a positiva: o Hercules manda o dano total sem multiplicar ("negative values just show number of hits", `skill_db.conf`) | Um golpe (hoje; o GIF mostra três números); repetir o dano cheio em cada número (somaria três vezes o dano que o alvo perde) |
 | D40 | (Revisão 2026-12-10, Cavaleiro, segunda, FR-10) `Struck` (SPEC-0014 D50) toca no `OnDamage`, no momento do pacote, no alvo, uma vez por resultado (com contagem -3, um); resultado retido também (é parte que não usa golpes, filtro `NoHits` no pacote) | No acerto 0 como o `FirstHit` (é o atraso de 570 ms da Brandir Lança) |
+| D41 | (Revisão 2026-12-10, Cavaleiro, terceira, FR-4) O primeiro anúncio de um uso (`BeginUse`, com dano ou sem) vira o lançador para o alvo, como o `OnCast`; o rustnarok faz o mesmo no `SkillUsed` (`caster.face(cell)`). Causa: Perfurar e Estocada não têm cast, então o lançador ficava virado para onde estava | Virar só no golpe de combate (a SPEC-0011 não vira o atacante); virar em todo pacote (um uso em área viraria para cada alvo) |
 
 ## 9. Riscos
 
@@ -460,7 +461,7 @@ Sem fixtures gravadas (dono, 2026-12-06): os pacotes são conferidos no código 
 | FR-1 | 1 (S1, S2), 4.1, 4.2, 4.9, 6.1, 6.2 |
 | FR-2 | 1 (S3, S4), 4.1, 4.3, 4.8, 6.1, D4, D5, D10, R9 |
 | FR-3 | 1 (S15), 3, 4.1, 4.3, 4.10, 6.1, D18, D19, R14 |
-| FR-4 | 4.4, 4.5, 6.1, D12, D28 |
+| FR-4 | 4.4, 4.5, 6.1, D12, D28, D41 |
 | FR-5 | 1 (S5), 4.1, 4.2, 4.4, 4.6, 4.8, 6.1, D8, D29, D38 |
 | FR-6 | 1 (S6), 4.1, 4.2, 4.4, 6.1 |
 | FR-7 | 1 (S14), 4.3, 4.8, 6.1, D12 |
