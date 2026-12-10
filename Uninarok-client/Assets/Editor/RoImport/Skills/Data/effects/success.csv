@@ -3,7 +3,6 @@
 # Reused from earlier batches, no row repeated: 25 (firewall) and 49 (firehit1). Kept as written there.
 # Not authored: 1 (EF_HIT2: 2D lens parts with a circle pattern) and 31 (EF_FIREARROW: one function part). 11 and 17 are layered_parts procedurals (effects/procedural-layered_parts.csv).
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
-0,,0,Quad,texture/effect/_authored/hit1/flash.quad,,,300,,4,0,0,,,,Lead,1,standard hit flash (a 3D part of the table)
 37,,0,Quad,texture/effect/_authored/incagility/streak.quad,,500,1000,,7,,1,,,,Lead,1,the table's delayLate 500
 37,,1,Quad,texture/effect/_authored/incagility/streak.quad,,400,1000,,3,,1,,,,Lead,1,the table's delayOffset 400; alpha 0.75 there (the entry holds 1)
 37,,2,Quad,texture/effect/_authored/incagility/streak.quad,,,1000,,10,,1,,,,Lead,1,

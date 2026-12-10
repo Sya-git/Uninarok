@@ -1,0 +1,3 @@
+Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
+0,,0,Procedural,texture/effect/_authored/hit_spark/0.proc,,0,,,1,,0,,,,Lead,1,EF_HIT1 made in code (rustnarok effects.rs HitSpark): a ring flying off the target toward the other end and four sparks with trails; effects.txt has no wav for 0 (PLAN-0014 D43)
+180,,0,Procedural,texture/effect/_authored/hit_spark/180.proc,,0,,,1,,0,,,,Lead,1,EF_HITDARK: EF_HIT1 with near-black sparks (effects.rs play_hit_dark); effects.txt has no wav for 180 (PLAN-0014 D43)

@@ -43,6 +43,9 @@ namespace Uninarok.Effects.Tests
         const string ArrowsCell = "texture/effect/_authored/projectile/100001.proc";
         const string ArrowsTarget = "texture/effect/_authored/projectile/100002.proc";
         const string ArrowSprite = "skel_archer_arrow";
+        // O golpe padrão (0) e o escuro (180) (SPEC-0014 D43; PLAN-0012 D61, D62; rustnarok effects.rs HitSpark).
+        const string Hit0 = "texture/effect/_authored/hit_spark/0.proc";
+        const string Hit180 = "texture/effect/_authored/hit_spark/180.proc";
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -144,6 +147,8 @@ namespace Uninarok.Effects.Tests
             (SafetyWall315, "rising_bands", typeof(RisingBandsParams)),
             (ArrowsCell, "projectile", typeof(ProjectileParams)),
             (ArrowsTarget, "projectile", typeof(ProjectileParams)),
+            (Hit0, "hit_spark", typeof(HitSparkParams)),
+            (Hit180, "hit_spark", typeof(HitSparkParams)),
         };
 
         static EffectAsset Load(string key)
@@ -219,6 +224,8 @@ namespace Uninarok.Effects.Tests
             AssertTextures(SafetyWall315, "texture/effect/alpha_down.tga");
             AssertTextures(ArrowsCell);
             AssertTextures(ArrowsTarget);
+            AssertTextures(Hit0, "texture/effect/ring_blue.tga");
+            AssertTextures(Hit180, "texture/effect/ring_blue.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -943,6 +950,48 @@ namespace Uninarok.Effects.Tests
                 Assert.IsTrue(drawn.All(pages.Contains), "só páginas da flecha no tick " + tick);
             }
             Assert.IsEmpty(Draw(p.WaitTicks + p.FlightTicks + 1), "depois da chegada");
+        }
+
+        // O golpe padrão (effects.rs HitSpark): 50 ticks, anel de 10 lados de ring_blue a 10 RO, raios 5 e 10, funil 3,5, por
+        // 10 ticks; quatro faíscas de particle1, brancas no 0 e #141414 no 180 (EF_HITDARK). A escala das faíscas é a da referência.
+        [TestCase(Hit0, 255)]
+        [TestCase(Hit180, 20)]
+        public void Hits_HaveTheReferenceValues_FR10(string key, int grey)
+        {
+            var a = Load(key);
+            var p = (HitSparkParams)a.Authored.Params;
+            Assert.AreEqual((50, 0, 10, 10), (p.LengthTicks, p.RingTexture, p.RingTicks, p.RingSides));
+            Assert.AreEqual((10f, 5f, 10f, 3.5f), (p.RingHeightRo, p.RingInnerRo, p.RingOuterRo, p.RingFunnelRo));
+            Assert.AreEqual("particle1", p.SparkSprite);
+            Color32 colour = p.SparkColor;
+            Assert.AreEqual((grey, grey, grey), ((int)colour.r, (int)colour.g, (int)colour.b));
+            Assert.AreEqual((0.6f, 1.6f), (p.SparkScale.Min, p.SparkScale.Max));
+            Assert.AreEqual((5, 6), ((int)a.Authored.SrcBlend, (int)a.Authored.DstBlend), "misturado, não somado (effects.rs: additive false)");
+            AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+            AssertLine(a, "RingTicks", Text(p.RingTicks));
+            AssertLine(a, "RingHeightRo", Text(p.RingHeightRo));
+            AssertLine(a, "RingInnerRo", Text(p.RingInnerRo));
+            AssertLine(a, "RingOuterRo", Text(p.RingOuterRo));
+            AssertLine(a, "RingFunnelRo", Text(p.RingFunnelRo));
+            AssertLine(a, "RingSides", Text(p.RingSides));
+            AssertLine(a, "SparkSprite", p.SparkSprite);
+            AssertLine(a, "SparkColor", "(" + colour.r + ", " + colour.g + ", " + colour.b + ")");
+            AssertLine(a, "SparkScale", Text(p.SparkScale));
+        }
+
+        [TestCase(Hit0)]
+        [TestCase(Hit180)]
+        public void Hits_DrawTheRingAndTheSparkSprite_FR10(string key)
+        {
+            Bind(key, 1);
+            var ring = asset.Textures[0];
+            var pages = SpritePages("particle1");
+            var first = Draw(0);
+            Assert.AreEqual(10, first.Count(t => t == ring), "dez lados do anel");
+            Assert.IsTrue(first.Any(pages.Contains), "as faíscas");
+            Assert.IsTrue(first.All(t => t == ring || pages.Contains(t)), "só o anel e as faíscas");
+            Assert.IsFalse(Draw(10).Contains(ring), "o anel some no tick 10");
+            Assert.IsEmpty(Draw(30), "nenhuma faísca vive 30 ticks");
         }
 
         [Test]
