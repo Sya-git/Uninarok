@@ -334,7 +334,7 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 - [x] **T14.4** [core] Bênção: escala pelo GIF (plano §4.9, "Bênção"; decisão do owner, 2026-12-09): medir no GIF do browiki, em proporção à altura do personagem, a altura dos anjos, o lado do brilho e o tamanho das faíscas, e ajustar na entrada `42.proc` o `Lift` dos anjos, a meia largura do brilho e a escala das faíscas, com a fonte em `Doubtful`; os ritmos ficam os do rustnarok. (FR-10)
   *Done when:* os testes da família passam; no preview, ao lado de um personagem de referência, os anjos ficam à altura da cabeça, o brilho tem cerca de 1,5 célula de lado e as faíscas são bem menores que um anjo, como no GIF; a linha 34 do `visual-check.md` está atualizada.
 
-- [ ] **T14.5** [core] Aqua Benedicta: desenho do 39 (plano §4.9, "Aqua Benedicta"): entrada `39.proc` da família `layered_parts` com a garrafa (`sprite\이팩트\성수뜨기`) portada de `prims/first.rs` (`HOLY_WATER`), escala pelo GIF; linhas em `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som existente do 39; caso em `ProcedureAssetTests`. Reimportar. (FR-10)
+- [x] **T14.5** [core] Aqua Benedicta: desenho do 39 (plano §4.9, "Aqua Benedicta"): entrada `39.proc` da família `layered_parts` com a garrafa (`sprite\이팩트\성수뜨기`) portada de `prims/first.rs` (`HOLY_WATER`), escala pelo GIF; linhas em `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som existente do 39; caso em `ProcedureAssetTests`. Reimportar. (FR-10)
   *Done when:* os testes da família passam; o 39 toca no preview com a garrafa, conferido contra o GIF; a listagem não aponta o 39 como só som; a linha 31 do `visual-check.md` está atualizada.
 
 ---

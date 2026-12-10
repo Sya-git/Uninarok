@@ -15,8 +15,8 @@ Valores aceitos em `Resultado`:
 Contagens (skills na lista: 366):
 
 - não conferida: 340
-- aprovada: 22
-- reprovada: 2
+- aprovada: 23
+- reprovada: 1
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -49,7 +49,7 @@ Contagens (skills na lista: 366):
 | 28 | AL_HEAL | Heal | Curar | JT_SUPERNOVICE | Target 312; Hit 320; Success 312 | aprovada | Sem dano (0x09CB): o Success 312 (coluna verde que sobe) toca uma vez no alvo, com o número da cura, como no GIF; sempre o 312 (decisão do owner). Em morto-vivo (dano) tocam Target 312 e Hit 320, caso sem GIF. Conferido no preview e no código, não em jogo. |
 | 29 | AL_INCAGI | Increase Agility | Aumentar Agilidade | JT_SUPERNOVICE | Target 37; Hit 0, 1; Success 37 | aprovada | Aura do cast; sem dano, o Success 37 (AGI UP! e traços) toca uma vez no alvo, como no GIF (em si mesmo, sem lock-on). Conferido no preview e no código, não em jogo. |
 | 30 | AL_DECAGI | Decrease Agility | Diminuir Agilidade | JT_SUPERNOVICE | Target 38; Hit 0; Success 38 | aprovada | Aura e lock-on (60) no alvo durante o cast; sem dano, o Success 38 (SLOW e traços que caem) toca uma vez no alvo, como no GIF. Conferido no preview e no código, não em jogo. |
-| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | reprovada | A aura confere e o 39 toca uma vez, pelo Caster (sem dano; o Target não toca), mas o 39 só tem o som: faltam o brilho e a garrafa do GIF. O rustnarok desenha o 39 em código (prims/first.rs, HOLY_WATER): falta a entrada dele na família layered_parts. Conferido no preview e no código, não em jogo. |
+| 31 | AL_HOLYWATER | Aqua Benedicta | Aqua Benedicta | JT_SUPERNOVICE | Caster 39; Target 39; Hit 0; PorGolpe 12 | aprovada | A aura confere e o 39 toca uma vez, pelo Caster (sem dano; o Target não toca). Depois da T14.5 o 39 desenha o sprite da garrafa (prims/first.rs, HOLY_WATER, na família layered_parts), com o som ef_aqua: os brilhos que se espalham em volta do noviço, se juntam numa bola de luz na cabeça e viram a garrafa acima dela, como no GIF; a bola fica a 1,1 da altura do boneco acima dos pés e a garrafa logo acima da cabeça, com 0,3 dessa altura de largura, como no GIF. Conferido no preview, com um noviço de referência, e no código, não em jogo. |
 | 32 | AL_CRUCIS | Signum Crucis | Signum Crucis | JT_SUPERNOVICE | Caster 40; Target 40; Hit 0 | aprovada | A aura e a cruz 40 conferem; o servidor manda um 0x09CB só para o noviço (os inimigos da área não recebem pacote) e o 40 toca uma vez, pelo Caster. Conferido no preview e no código, não em jogo. |
 | 33 | AL_ANGELUS | Angelus | Angelus | JT_SUPERNOVICE | Caster 41; Target 41; Hit 0 | aprovada | A aura e o 41 (sino, anéis e penas) conferem com o GIF; o servidor manda um 0x09CB por membro do grupo, com ele mesmo de lançador, e o Caster 41 toca uma vez em cada um. Conferido no preview e no código, não em jogo. |
 | 34 | AL_BLESSING | Blessing | Bênção | JT_SUPERNOVICE | Target 42; Hit 0, 1; Success 42 | aprovada | O uso chega sem dano (0x09CB) e toca o Success 42 no alvo, uma vez (Target e Hit só com dano). Depois da T14.4, com a escala medida no GIF em proporção ao personagem: os anjos animados ficam de 0,9 a 1,3 da altura do boneco acima dos pés, à altura da cabeça como no GIF (Lift 20), o brilho ciano deitado tem duas células de lado (cerca de 0,9 da altura do boneco, como no GIF) e as faíscas têm 0,45 do tamanho natural, bem menores que um anjo. Fica uma diferença de ritmo, mantido o do rustnarok: as faíscas se afastam até umas três células, no GIF ficam perto do corpo. Conferido no preview, com uma noviça de referência, e no código, não em jogo. |

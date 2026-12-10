@@ -108,3 +108,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência visual) Visual de estado do Sight / Chama Reveladora (`MG_SIGHT`): a chama que gira em volta do personagem enquanto o estado dura (no GIF do browiki) não é desenhada; precisa de efeitos por status, como o visual das músicas e danças acima.
 - `SkillTimeline.PerBlowEffect` não lê `PerBlowRule.DamageTypes` (`perblow-damagetype` em `globals/base.csv` é importado e ignorado).
 - `SM_BASH` e `AC_DOUBLE` têm `Casting 16` duas vezes (importado e autorado somados); hoje invisível porque o cast é zero.
+- `Assets/Editor/RoImport/Skills/Data/families/layered_parts.csv` linha 8 (id 60): a nota tem vírgula, a importação pula a linha ("expected 5 or 6 cells, found 7") e o 60 fica sem família registrada.

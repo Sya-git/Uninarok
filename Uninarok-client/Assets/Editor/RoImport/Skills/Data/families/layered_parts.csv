@@ -8,3 +8,4 @@ Effect,Family,Reference,Source,ToCheck,Note
 60,layered_parts,src/fx/cast_square.rs,Lead,1,lock-on: GroundDecal; the rustnarok has no lock-on, the look comes from the browiki GIFs
 513,layered_parts,src/fx/cast_square.rs,Lead,1,cell marker: GroundDecal
 42,layered_parts,src/fx/effects.rs,Lead,1,Blessing: GroundDecal glow + animated sprite Billboards + pulsing Particles
+39,layered_parts,src/fx/prims/first.rs,Lead,1,Aqua Benedicta: the bottle sprite (HOLY_WATER) as an animated sprite Billboard

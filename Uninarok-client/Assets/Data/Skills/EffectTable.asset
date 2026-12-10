@@ -233,7 +233,7 @@ MonoBehaviour:
     Name: 
     FirstPart: 56
     PartCount: 1
-    Source: 4
+    Source: 2
     ToCheck: 1
   - Id: 40
     Name: 
@@ -4900,16 +4900,16 @@ MonoBehaviour:
     HeightOffset: 0
     Scale: 1
     Direction: 0
-  - Kind: 10
-    Asset: 
-    Wav: effect\ef_aqua
+  - Kind: 5
+    Asset: texture/effect/_authored/layered_parts/39.proc
+    Wav: effect/ef_aqua.wav
     Cue: {fileID: 11400000, guid: 76b5aca840b947d4db030a499d1dc558, type: 2}
     DelayMs: 0
     DurationMs: 0
     Loop: 0
     Duplicates: 1
     DuplicateIntervalMs: 0
-    Attached: 0
+    Attached: 1
     HeightOffset: 0
     Scale: 1
     Direction: 0

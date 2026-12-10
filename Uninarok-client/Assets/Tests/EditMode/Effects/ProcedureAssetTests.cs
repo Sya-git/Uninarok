@@ -86,6 +86,7 @@ namespace Uninarok.Effects.Tests
                 LayeredPartKind.GroundDecal, LayeredPartKind.Billboard, LayeredPartKind.Billboard, LayeredPartKind.Billboard,
                 LayeredPartKind.Billboard, LayeredPartKind.Particles,
             }),
+            (39, new[] { LayeredPartKind.Billboard }),
         };
 
         static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
@@ -128,6 +129,7 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(60), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(513), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(42), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(39), "layered_parts", typeof(LayeredPartsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -196,6 +198,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(60), "texture/effect/lockon128.tga");
             AssertTextures(LayeredKey(513), "texture/effect/magic_target.tga");
             AssertTextures(LayeredKey(42), "texture/effect/alpha_down.tga");
+            AssertTextures(LayeredKey(39));
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -798,6 +801,22 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.45f, p.Parts[5].Scale.Min, 1e-5f, "escala das faíscas");
             Assert.AreEqual(0.45f, p.Parts[5].Scale.Max, 1e-5f, "escala das faíscas");
             Assert.AreEqual(150, p.LengthTicks, "ritmo do rustnarok");
+        }
+
+        // Aqua Benedicta (39; first.rs HOLY_WATER): a garrafa, um sprite de 42 quadros acima dos pés, um quadro a cada dois
+        // ticks, até a idade 82 de um efeito de 100 ticks; altura pelo GIF (decisão do owner, 2026-12-09).
+        [Test]
+        public void LayeredParts_HolyWaterBottleIsOneAnimatedSprite_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(39)).Authored.Params;
+            Assert.AreEqual(100, p.LengthTicks);
+            Assert.IsTrue(p.FollowsAnchor, "segue a unidade");
+            var bottle = p.Parts[0];
+            Assert.AreEqual("성수뜨기", bottle.SpriteName);
+            Assert.AreEqual(82, bottle.LifeTicks);
+            Assert.AreEqual(32f, bottle.FrameMs, 1e-5f, "dois ticks de 16 ms por quadro");
+            Assert.AreEqual(20f, bottle.Lift, "altura pelo GIF");
+            Assert.AreEqual(1f, bottle.Scale.Min, 1e-5f, "tamanho natural");
         }
 
         // O lock-on (60) segue o alvo em laço; o marcador de célula (513) fica onde nasceu (SPEC-0014 FR-10).
