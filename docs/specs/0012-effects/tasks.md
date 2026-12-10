@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Branch: `feature/0012-effects`, mesclada na main com `--no-ff` quando a spec estiver pronta.
@@ -465,7 +465,7 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T18.2** [core] Implementar: o runtime grava `AnchorFacing` no vínculo (só para âncora entidade com `IEffectFacings`), `AuthoredPart` o passa à moldura, `HitSparkProcedure` o usa como rumo (zero → sul) e `PresenterEffectEntities` implementa `IEffectFacings` pela `UnitView.Facing`; remover os Ignores. (FR-13, FR-9)
   *Done when:* `EffectContextTests`, `EffectProcedureTests`, `PresenterEffectEntitiesTests` e `EffectAllocationTests` passam, este com 0 B.
 
-- [ ] **T18.3** [core] Reconferir as onze skills de primeira classe que tocam o golpe 0 (as da T18.3 da TASKS-0014): renders com o alvo virado em direções diferentes, lado a lado com os GIFs; atualizar as observações em `docs/specs/0014-skill-data/visual-check.md` (as que não baterem voltam para reprovada), regenerar a lista pelo menu e tirar ou ajustar o item do BACKLOG. (FR-13)
+- [x] **T18.3** [core] Reconferir as onze skills de primeira classe que tocam o golpe 0 (as da T18.3 da TASKS-0014): renders com o alvo virado em direções diferentes, lado a lado com os GIFs; atualizar as observações em `docs/specs/0014-skill-data/visual-check.md` (as que não baterem voltam para reprovada), regenerar a lista pelo menu e tirar ou ajustar o item do BACKLOG. (FR-13)
   *Done when:* as onze observações citam esta tarefa, a lista está regenerada e o item do BACKLOG saiu ou diz o que falta.
 
 ## Acceptance by the owner (not tasks)
