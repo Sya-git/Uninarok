@@ -429,7 +429,7 @@ Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D
 
 ## Fase 21: Cavaleiro, terceira conferência (FR-10)
 
-- [ ] **T21.1** [quick] Depois das Fases 20 da SPEC-0012 e 16 da SPEC-0015: refazer as sete comparações em `compare-kn3` com arma (lança nos cavaleiros dos GIFs de lança, espada nas cavaleiras) e a ação de ataque pela regra do jogo (`AttackMotions`), e conferir cada uma contra todos os pontos do owner (ordem, cabeça, altura, tempo, alfa, cor, montaria, ação, direção); atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
+- [x] **T21.1** [quick] Depois das Fases 20 da SPEC-0012 e 16 da SPEC-0015: refazer as sete comparações em `compare-kn3` com arma (lança nos cavaleiros dos GIFs de lança, espada nas cavaleiras) e a ação de ataque pela regra do jogo (`AttackMotions`), e conferir cada uma contra todos os pontos do owner (ordem, cabeça, altura, tempo, alfa, cor, montaria, ação, direção); atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
   *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere.
 
 ---
