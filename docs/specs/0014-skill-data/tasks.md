@@ -357,7 +357,7 @@ Depende da Fase 12 da SPEC-0015.
 - [x] **T16.2** [core] Efeitos 310 (areia) e 308 (pedra) desenhados em código, testes primeiro, na escala do GIF; `TF_THROWSTONE` com um papel só para o 308. (FR-5, FR-10)
   *Done when:* os testes da família passam; o preview mostra a areia e a pedra indo do lançador ao alvo, conferidos com os GIFs.
 
-- [ ] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.
+- [x] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.
   *Done when:* as linhas `TF_` do `visual-check.md` estão atualizadas.
 
 ---
