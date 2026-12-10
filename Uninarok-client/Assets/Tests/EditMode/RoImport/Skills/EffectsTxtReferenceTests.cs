@@ -118,7 +118,6 @@ namespace Uninarok.RoImport.Tests
         [TestCase(93)]
         [TestCase(94)]
         [TestCase(113)]
-        [TestCase(317)]
         public void Fr11_TheEntry_IsImported_AndItsKeysAreInTheIndex(int id)
         {
             Assert.IsFalse(_ref.Authored.Effects.Any(r => r.Effect != null && r.Effect.IsNumber && r.Effect.Number == id),
@@ -130,6 +129,23 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNotEmpty(drawn, "o id " + id + " não tem parte desenhada");
             foreach (EffectPart part in drawn)
                 Assert.IsTrue(_indexKeys.Contains(part.Asset), "chave fora do índice: " + part.Asset);
+        }
+
+        // PLAN-0014 D42 (revisão 2026-12-10): o 317 sai da lista acima; é autorado com os anéis 0 e 3 importados e a coluna.
+        [Test]
+        public void Fr10_WarpPortal317_IsAuthored_WithTheImportedRings0And3AndTheColumn()
+        {
+            Assert.IsTrue(Db.TryGetEffect(317, out EffectEntry entry));
+            Assert.AreEqual(DataSource.Lead, entry.Source);
+            EffectPart[] parts = Db.Parts(entry).ToArray();
+            CollectionAssert.AreEqual(new[]
+            {
+                "texture/effect/_imported/317/0.ring", "texture/effect/_imported/317/3.ring",
+                "texture/effect/_authored/warp_portal/column.cylinder",
+            }, parts.Select(p => p.Asset).ToArray());
+            CollectionAssert.AreEqual(new[] { "effect/ef_readyportal.wav", "effect/ef_portal.wav", "" }, parts.Select(p => p.Wav).ToArray());
+            Assert.AreEqual(300, parts[2].DelayMs, "a coluna cerca de 300 ms depois dos anéis");
+            foreach (EffectPart part in parts) Assert.IsTrue(_indexKeys.Contains(part.Asset), "chave fora do índice: " + part.Asset);
         }
 
         [Test]

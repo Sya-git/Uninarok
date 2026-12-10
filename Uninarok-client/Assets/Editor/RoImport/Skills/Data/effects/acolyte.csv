@@ -23,3 +23,6 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 152,,0,Str,texture/effect/holyhit.str,,,,,,,1,,,,Lead,1,
 273,,0,Str,texture/effect/연환.str,effect/mon_연환.wav,,,,,,1,,,,Lead,1,Korean STR and wave name (decoded from the CP949 bytes in the table)
 440,,0,Str,texture/effect/asum.str,effect/아숨프티오.wav,,,,,,1,,,,Lead,1,Korean wave name (decoded from the CP949 bytes in the table)
+317,,0,Ring,texture/effect/_imported/317/0.ring,effect/ef_readyportal.wav,,,,,,,,,,Lead,1,Warp Portal: the turning ring_blue rings of effects.txt 317 (imported asset) (PLAN-0014 D42)
+317,,1,Ring,texture/effect/_imported/317/3.ring,effect/ef_portal.wav,,,,,,,,,,Lead,1,Warp Portal: the alpha1 inner ring of effects.txt 317 (imported asset)
+317,,2,Cylinder,texture/effect/_authored/warp_portal/column.cylinder,,300,,,,,,,,,Lead,1,Warp Portal: the light column measured on the GIF (inner ring radius) about 300 ms after the rings; replaces the near-invisible imported columns 1 and 2
