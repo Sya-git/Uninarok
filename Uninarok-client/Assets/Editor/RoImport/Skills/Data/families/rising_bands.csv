@@ -9,6 +9,7 @@ Effect,Family,Reference,Source,ToCheck,Note
 253,rising_bands,src/fx/world_fx/heal.rs,Lead,1,
 312,rising_bands,src/fx/world_fx/heal.rs,Lead,1,
 313,rising_bands,src/fx/world_fx/heal.rs,Lead,1,
+315,rising_bands,src/fx/effects.rs,Lead,1,Safety Wall: three nested pink walls (Banded 315)
 320,rising_bands,src/fx/world_fx/heal.rs,Lead,1,
 325,rising_bands,src/fx/world_fx/heal.rs,Lead,1,
 441,rising_bands,src/fx/effects.rs,Lead,1,

@@ -9,6 +9,8 @@ Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,At
 253,,0,Procedural,texture/effect/_authored/rising_bands/253.proc,effect/흡기.wav,0,,,1,,1,,,,Lead,1,
 312,,0,Procedural,texture/effect/_authored/heal/heal_312.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 313,,0,Procedural,texture/effect/_authored/rising_bands/313.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
+315,,0,Str,texture/effect/safetywall.str,effect/ef_glasswall.wav,0,,once,1,,,,,,Lead,1,Safety Wall: the spiral rises once (effects.txt str 315 safetywall once) and the sound with it
+315,,1,Procedural,texture/effect/_authored/rising_bands/315.proc,,0,,,1,,,,,,Lead,1,Safety Wall: three pink walls made in code (effects.rs Banded 315) that stand until the unit goes
 320,,0,Procedural,texture/effect/_authored/heal/heal_320.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 325,,0,Procedural,texture/effect/_authored/rising_bands/325.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 441,,0,Procedural,texture/effect/_authored/rising_bands/441.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)

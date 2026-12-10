@@ -38,6 +38,7 @@ namespace Uninarok.Effects.Tests
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
         const string Stone308 = "texture/effect/_authored/projectile/308.proc";
+        const string SafetyWall315 = "texture/effect/_authored/rising_bands/315.proc";
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -136,6 +137,7 @@ namespace Uninarok.Effects.Tests
             (LayeredKey(170), "layered_parts", typeof(LayeredPartsParams)),
             (LayeredKey(310), "layered_parts", typeof(LayeredPartsParams)),
             (Stone308, "projectile", typeof(ProjectileParams)),
+            (SafetyWall315, "rising_bands", typeof(RisingBandsParams)),
         };
 
         static EffectAsset Load(string key)
@@ -208,6 +210,7 @@ namespace Uninarok.Effects.Tests
             AssertTextures(LayeredKey(170), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
             AssertTextures(LayeredKey(310), "texture/effect/thunder_center.bmp");
             AssertTextures(Stone308, "texture/유저인터페이스/item/돌.bmp");
+            AssertTextures(SafetyWall315, "texture/effect/alpha_down.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -322,7 +325,7 @@ namespace Uninarok.Effects.Tests
         [Test]
         public void Doubtful_HealsListTheirReferenceValues_FR13()
         {
-            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144 })
+            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144, SafetyWall315 })
             {
                 var a = Load(key);
                 var p = (RisingBandsParams)a.Authored.Params;
@@ -967,6 +970,34 @@ namespace Uninarok.Effects.Tests
             }
         }
 
+        // Escudo Mágico (315; rustnarok effects.rs, Banded 315): três paredes rosa aninhadas (altura 34, 37, 40 RO; raio 3,6,
+        // 3,3, 3,0), alpha_down #FF59B6 somado, de topo ondulante, que ficam até a unidade sair (SPEC-0014 D39, PLAN-0014 4.9).
+        [Test]
+        public void SafetyWall_ThreePinkWallsThatStay_FR10()
+        {
+            var a = Load(SafetyWall315);
+            var p = (RisingBandsParams)a.Authored.Params;
+            Assert.AreEqual(2, a.Authored.DstBlend, "somado");
+            Assert.AreEqual(3, p.Bands.Length);
+            Assert.AreEqual(0, p.Sparkles.Count, "sem brilhos");
+            var heights = new[] { 34f, 37f, 40f };
+            var radii = new[] { 3.6f, 3.3f, 3.0f };
+            for (int i = 0; i < 3; i++)
+            {
+                var band = p.Bands[i];
+                Assert.AreEqual(RisingBandMotion.Wall, band.Motion);
+                Assert.AreEqual((Color32)new Color32(0xFF, 0x59, 0xB6, 0xFF), (Color32)band.Color, "cor " + i);
+                Assert.AreEqual(1, band.Passes.Length);
+                Assert.AreEqual((heights[i], radii[i], 0f, 90f, 4 - i), (band.Passes[0].Height, band.Passes[0].Radius,
+                    band.Passes[0].HeightRandom, band.Passes[0].LeanDegrees, band.Passes[0].WaveSpeed), "parede " + i);
+                Assert.Greater(band.FadeAge, 3000, "fica acesa por quase um minuto");
+            }
+            Assert.Greater(p.LengthTicks, p.Bands[0].FadeAge + 37, "a volta dura até a última parede apagar");
+
+            Bind(SafetyWall315, 1);
+            Assert.IsTrue(Draw(3000).Contains(asset.Textures[0]), "as paredes ainda estão de pé no tick 3000");
+        }
+
         [TestCase(Heal312)]
         [TestCase(Heal320)]
         [TestCase(Heal253)]
@@ -974,6 +1005,7 @@ namespace Uninarok.Effects.Tests
         [TestCase(Heal325)]
         [TestCase(Heal1143)]
         [TestCase(Heal1144)]
+        [TestCase(SafetyWall315)]
         public void Heal_DrawsBandsSparklesAndFlash_FR13(string key)
         {
             Bind(key, 1);
