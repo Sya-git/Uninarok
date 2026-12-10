@@ -197,6 +197,7 @@ namespace Uninarok.Effects
             inst.OtherEnd = context.Other.IsSet ? context.Other : context.Anchor;
             inst.Hits = context.Hits > 1 ? context.Hits : 1;
             inst.AnchorNow = inst.OtherNow = inst.AnchorBirth = inst.OtherBirth = Vector3.zero;
+            inst.AnchorFacing = Vector2.zero;
             inst.AnchorLost = inst.OtherLost = false;
             inst.AnchorKnown = inst.OtherKnown = false;
             inst.Place = PlaceOf(inst.AnchorEnd.Kind);
@@ -279,10 +280,20 @@ namespace Uninarok.Effects
             }
         }
 
-        static void CaptureBirth(EffectInstance inst)
+        void CaptureBirth(EffectInstance inst)
         {
             inst.AnchorBirth = inst.AnchorNow;
             inst.OtherBirth = inst.OtherNow;
+            inst.AnchorFacing = FacingOf(inst.AnchorEnd);
+        }
+
+        /// <summary>Para onde a âncora entidade está virada, unitária; zero sem <see cref="IEffectFacings"/> ou sem resposta
+        /// (D63). Só no vínculo; a checagem de tipo não aloca.</summary>
+        Vector2 FacingOf(in EffectEnd anchor)
+        {
+            if (anchor.Kind != EffectEndKind.Entity || !(Entities is IEffectFacings facings)) return Vector2.zero;
+            if (!facings.TryGetFacing(anchor.EntityId, out var way) || way.sqrMagnitude < 1e-8f) return Vector2.zero;
+            return way.normalized;
         }
 
         void EndWithoutPosition(EffectInstance inst)

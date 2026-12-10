@@ -283,7 +283,7 @@ namespace Uninarok.Effects.Tests
         static void AssertWay(Vector2 expected, Vector2 actual) =>
             Assert.Less(Vector2.Distance(expected, actual), 1e-4f, $"esperado {expected}, veio {actual}");
 
-        [Test, Ignore("pending T18.2")]
+        [Test]
         public void FR13_AnchorFacing_IsTheEntityFacingOfTheBindTick_D63()
         {
             var entities = new FacingEntities();
@@ -305,7 +305,7 @@ namespace Uninarok.Effects.Tests
             AssertWay(new Vector2(0f, -1f), inst.AnchorFacing);
         }
 
-        [Test, Ignore("pending T18.2")]
+        [Test]
         public void FR13_AnchorFacing_IsZeroWithoutAnAnswer_D63()
         {
             _entities.Feet[1] = new Vector3(1f, 0f, 0f);             // Entities sem IEffectFacings

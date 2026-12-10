@@ -84,7 +84,7 @@ namespace Uninarok.World.PlayTests
         }
 
         // A direção de rede conta de norte no sentido anti-horário, 45° por passo; no chão, x leste e y = z norte (PLAN-0012 D63).
-        [UnityTest, Category("NeedsData"), Ignore("pending T18.2")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator EachNetworkDirection_GivesTheWayTheUnitFaces_D63()
         {
             var entities = new PresenterEffectEntities(_presenter);

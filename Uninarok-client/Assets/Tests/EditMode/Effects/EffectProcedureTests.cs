@@ -2228,7 +2228,6 @@ namespace Uninarok.Effects.Tests
         [TestCase(0f)]
         [TestCase(90f)]
         [TestCase(225f)]
-        [Ignore("pending T18.2")]
         public void HitSpark_RingStandsAcrossTheWayAndFliesFromTheTargetTheWayItFaces_FR13(float heading)
         {
             BindHit(heading);
@@ -2251,7 +2250,7 @@ namespace Uninarok.Effects.Tests
             }
         }
 
-        [Test, Ignore("pending T18.2")]
+        [Test]
         public void HitSpark_WithoutAFacingTheRingFliesSouth_FR13()
         {
             BindHit(0f, withFacing: false);                  // quem golpeia fica a leste: não conta
@@ -2319,7 +2318,7 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(bounced, "a faísca de trás quica no chão dos pés");
         }
 
-        [Test, Ignore("pending T18.2")]
+        [Test]
         public void HitSpark_EachSparkHasATrailOfThreeFainterSmallerCopies_FR13()
         {
             BindHit(120f);

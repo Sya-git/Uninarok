@@ -3,9 +3,10 @@ using UnityEngine;
 namespace Uninarok.Effects
 {
     /// <summary>
-    /// Família <c>hit_spark</c> (SPEC-0012 FR-13, plano 4.14, revisão 2026-12-10, segunda; D61, D62): o golpe padrão do client
-    /// (EF_HIT1, 0) e o escuro (EF_HITDARK, 180), que a referência faz em código (rustnarok <c>effects.rs</c>, <c>HitSpark</c>).
-    /// Um anel em pé, atravessado no rumo, que voa dos pés do alvo na direção da outra ponta, e quatro faíscas de sprite com
+    /// Família <c>hit_spark</c> (SPEC-0012 FR-13, plano 4.14, revisões 2026-12-10, segunda e terceira; D62, D63): o golpe padrão
+    /// do client (EF_HIT1, 0) e o escuro (EF_HITDARK, 180), que a referência faz em código (rustnarok <c>effects.rs</c>,
+    /// <c>HitSpark</c>). Um anel em pé, atravessado no rumo, que voa dos pés do alvo na direção para onde o alvo está virado (a
+    /// outra ponta não conta), e quatro faíscas de sprite com
     /// rastro, duas à frente e duas atrás que pulam e quicam. Tudo fica onde estavam os pés do alvo ao nascer. Forma fechada
     /// sobre o tick, salvo o pulo das faíscas de trás, refeito por um laço de até a vida delas (≤ 30 ticks). Lotes: o do anel e
     /// o das faíscas.
@@ -69,7 +70,7 @@ namespace Uninarok.Effects
         {
             if (!(frame.Params is HitSparkParams p)) return;
             float ro = EffectUnits.GatCell / frame.Settings.RoUnitsPerCell;
-            var way = WayOf(frame.AnchorBirth, frame.OtherBirth);
+            var way = WayOf(frame.AnchorFacing);
             var feet = frame.AnchorBirth;
             int tick = frame.Tick;
 
@@ -96,12 +97,9 @@ namespace Uninarok.Effects
 
         public bool UsesHitsOf(EffectAsset asset) => false;
 
-        /// <summary>O rumo no chão (x leste, y = z norte): dos pés do alvo para a outra ponta; sem ela, o sul (D61).</summary>
-        internal static Vector2 WayOf(in Vector3 anchor, in Vector3 other)
-        {
-            var way = new Vector2(other.x - anchor.x, other.z - anchor.z);
-            return way.sqrMagnitude > 1e-8f ? way.normalized : new Vector2(0f, -1f);
-        }
+        /// <summary>O rumo no chão (x leste, y = z norte): para onde o alvo estava virado ao nascer (effects.rs, <c>drift</c>);
+        /// desconhecido, o sul, a direção 0 da referência (D63).</summary>
+        internal static Vector2 WayOf(Vector2 facing) => facing.sqrMagnitude > 1e-8f ? facing.normalized : new Vector2(0f, -1f);
 
         /// <summary>A faísca <paramref name="index"/> da semente, para um anel que voa em <paramref name="way"/> (effects.rs, sparks).</summary>
         internal static Spark SparkOf(HitSparkParams p, uint seed, int index, Vector2 way)

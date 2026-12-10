@@ -143,7 +143,7 @@ namespace Uninarok.Effects
             int tick = Mathf.FloorToInt(instance.Age / settings.ProcedureTickSeconds);
             var frame = new EffectProcedureFrame(asset, asset.Authored.Params, instance.Age, instance.Length, instance.Cycle,
                 instance.Hits, tick, instance.Seed, instance.AnchorNow, instance.AnchorBirth, instance.OtherNow, instance.OtherBirth,
-                instance.AnchorLost, instance.OtherLost, runtime.View, settings);
+                instance.AnchorLost, instance.OtherLost, runtime.View, settings, instance.AnchorFacing);
             var draw = new EffectDrawSpan(writer, instance.Object.transform.worldToLocalMatrix);
             procedure.Write(frame, ref draw);
             draw.End();
