@@ -77,7 +77,7 @@ Um exemplo de cada tipo. "Dados": vem da importação do FR-11. "Procedural": de
 - Partes de efeito dos tipos quad, cilindro ou procedural precisam de assets de efeito autorados da SPEC-0012 (seu construtor de efeitos autorados); são dados autorados junto com as linhas de efeito, e um ausente é listado (FR-8).
 - O skill db do Hercules (renewal) é lido só para as flags do FR-2 e para saber se a skill é ativa (lista da conferência visual do §5); em tempo de execução os pacotes do servidor mandam.
 - roBrowserLegacy (GPL v3) é um lead apenas para fatos; nada é copiado. Seus nomes de wav e tempos são autoria dele, então os nossos são marcados "a verificar". Em caso de dúvida sobre um dado importado ou extraído do rustnarok-client, serve de referência cruzada, sob a mesma regra.
-- Os GIFs do browiki são uma referência visual externa, consultada por quem faz a conferência do §5; não são copiados para o repositório. A conferência em jogo depende da SPEC-0015.
+- Os GIFs do browiki são uma referência visual externa, consultada por quem faz a conferência do §5; uma cópia local de referência fica em [`gifs/`](gifs/README.md) (Git LFS) e não vai para o client. A conferência em jogo depende da SPEC-0015.
 - rustnarok-client (MIT / Apache-2.0) é a fonte da importação do FR-11 e a referência dos procedurais. É uma reimplementação, não o client original: seus valores são marcados "a verificar" e o owner confirma o visual. Ele não cobre tudo: dos 245 ids de efeito que a nossa tabela de skills ainda não desenha (medido em 2026-12-07, commit `5f860af`), 37 têm linha de desenho no `effects.txt`; os demais são código ou não são desenhados.
 
 ## 7. Questões em aberto
