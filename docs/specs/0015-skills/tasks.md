@@ -151,8 +151,9 @@
 
 ## Fase 9: Pose de Fingir de Morto (FR-4)
 
-- [ ] **T9.1** [core] Testes primeiro e implementação no mesmo commit (plan §4.4, D28): pacote `0x0196` com a referência de pacotes atualizada, ícone 29 de qualquer unidade em `STATUS_CHANGE` e `0x0196`, pose de morto sem ganchos de morte e volta a de pé. (FR-4)
+- [x] **T9.1** [core] Testes primeiro e implementação no mesmo commit (plan §4.4, D28): pacote `0x0196` com a referência de pacotes atualizada, ícone 29 de qualquer unidade em `STATUS_CHANGE` e `0x0196`, pose de morto sem ganchos de morte e volta a de pé. (FR-4)
   *Done when:* os testes cobrem ligar e desligar na própria unidade e em outra, unidade que entrou na visão como morta e voltou, e nenhum som ou efeito de morte; em um servidor local o personagem deita e levanta, e a linha `NV_TRICKDEAD` do `visual-check.md` é atualizada.
+  *Conferido em 2026-12-11:* `TrickDeadTests` passam; no servidor local o personagem próprio deitou e levantou. A visão de outro jogador fica na aceitação pelo responsável.
 
 ---
 
@@ -208,6 +209,16 @@ Depende da T20.1 da SPEC-0014 (`Struck`).
 
 - [x] **T16.1** [core] Testes primeiro (D41): o primeiro anúncio de um uso (`SKILL_DAMAGE` ou `0x09CB`, sem cast antes) vira o lançador para o alvo; em si mesmo não vira; o segundo pacote do mesmo uso não vira de novo. (FR-4)
   *Done when:* os testes de timeline passam; o teste de alocação zero passa.
+
+---
+
+## Pendências na SPEC-0014 (não são tarefas desta spec)
+
+FR-5, FR-10 e FR-11 seguem **Implementando** porque parte do texto deles é entregue por tarefas abertas em [tasks.md da SPEC-0014](../0014-skill-data/tasks.md):
+
+- FR-5: marcador de célula com a largura da área da skill (T23.7).
+- FR-10: pacote de dano com nível -2 sem o efeito *target* (T27.3).
+- FR-11: modelo das armadilhas e disparo pela troca de aparência da unidade (T24.2, T24.3).
 
 ---
 
