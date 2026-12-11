@@ -3,8 +3,9 @@ using UnityEngine.UIElements;
 
 namespace Uninarok.UI
 {
-    // SPEC-0018 FR-1; PLAN-0018 4.1. Janela com barra de título, botão de fechar e botão de minimizar opcional. Aparece e
-    // some só pelo UiWindowManager. O estilo vem de Assets/UI/Window.uss, posto num ancestral.
+    // SPEC-0018 FR-1, FR-4; PLAN-0018 4.1, 4.5. Janela com barra de título, botão de fechar, botão de minimizar opcional
+    // e rodapé. Aparece e some só pelo UiWindowManager. O estilo vem de Assets/UI/Window.uss, posto num ancestral; as
+    // imagens, da UiSkin (que pode ser nula ou incompleta).
     public sealed class UiWindow : VisualElement
     {
         readonly VisualElement _titleBar;
@@ -30,12 +31,27 @@ namespace Uninarok.UI
             _minimize = TitleButton("window-minimize", "_", () => MinimizeClicked?.Invoke());
             _minimize.style.display = DisplayStyle.None;
             _titleBar.Add(_minimize);
-            _titleBar.Add(TitleButton("window-close", "X", () => CloseRequested?.Invoke(this)));
+            Button close = TitleButton("window-close", "X", () => CloseRequested?.Invoke(this));
+            _titleBar.Add(close);
             hierarchy.Add(_titleBar);
 
             Content = new VisualElement { name = "window-content" };
             Content.AddToClassList("ui-window__content");
             hierarchy.Add(Content);
+
+            var footer = new VisualElement { name = "window-footer" };
+            footer.AddToClassList("ui-window__footer");
+            hierarchy.Add(footer);
+
+            if (skin != null)
+            {
+                UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", skin.TitleLeft, skin.TitleMid, skin.TitleRight);
+                UiSkin.ApplyStrip(footer, "ui-window__footer--skinned", skin.FooterLeft, skin.FooterMid,
+                    skin.FooterRight);
+                UiSkin.ApplyStates(close, "ui-window__button--skinned", skin.CloseNormal, skin.CloseHover, null);
+                UiSkin.ApplyStates(_minimize, "ui-window__button--skinned", skin.MinimizeNormal, skin.MinimizeHover,
+                    null);
+            }
 
             style.display = DisplayStyle.None;
             // Um clique em qualquer ponto, mesmo num filho que consome o evento, traz para a frente.
