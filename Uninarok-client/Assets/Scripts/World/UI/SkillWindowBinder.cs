@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Uninarok.SkillData;
+using Uninarok.Units;
 using Uninarok.UI;
 using Uninarok.World.View;
 
@@ -16,6 +17,7 @@ namespace Uninarok.World.UI
     public sealed class SkillWindowBinder : MonoBehaviour
     {
         const string ActionName = "World/SkillWindow";
+        const string PortraitLayer = "UiPortrait";
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;          // HotkeysAllowed (PLAN-0018 4.4)
@@ -35,6 +37,7 @@ namespace Uninarok.World.UI
         Func<bool> _testHotkeys;
         ISkillLevelStore _testStore;
         bool _testSources;
+        SkillWindowPortrait _testPortrait;
 
         InputAction _action;
         UiWindowManager _subscribedTo;
@@ -43,6 +46,12 @@ namespace Uninarok.World.UI
         SkillIconCache _icons;
         int _syncedCharacter;
         bool _syncedReceived;
+        SkillWindowPortrait _portrait;   // FR-8; criado quando há carregador de unidades (depois dos assets)
+        bool _portraitOpen;
+        UnitLook _portraitLook;
+        bool _portraitHasLook;
+        int _hoverChangesSeen;
+        bool _layerWarned;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
         SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
@@ -67,6 +76,9 @@ namespace Uninarok.World.UI
             _testHotkeys = hotkeys;
             _testStore = store;
         }
+
+        // Só para os testes: o portrait pronto (com o carregador do teste), no lugar do que o jogo cria com o WorldPresenter.
+        internal void UsePortrait(SkillWindowPortrait portrait) => _testPortrait = portrait;
 
         internal SkillWindowModel Model => _model;
         internal SkillWindowView View => _view;
@@ -101,7 +113,9 @@ namespace Uninarok.World.UI
             _view.Refresh();
             _view.ShowTab(_model.CurrentClassTab);
             windows.Open(_view.Window);
-            // T4.6: portrait.Open(view.PortraitImage), só no modo grade.
+            _hoverChangesSeen = _model.HoverChanges;
+            _portraitOpen = false;
+            UpdatePortrait();   // T4.7: só no modo grade
         }
 
         void CreateWindow(UiWindowManager windows)
@@ -139,7 +153,7 @@ namespace Uninarok.World.UI
             _model.ResetPending();
             _model.ClearHover();
             _view.Refresh();
-            // T4.6: portrait.Close().
+            ClosePortrait();
         }
 
         void LateUpdate()
@@ -158,14 +172,85 @@ namespace Uninarok.World.UI
                 _syncedReceived = received;
                 _model.Sync(session, db, clock.Now);
             }
-            if (IsOpen) _view.Refresh();
+            if (IsOpen)
+            {
+                _view.Refresh();
+                UpdatePortrait();
+            }
+        }
+
+        // O portrait nasce quando há carregador (WorldPresenter já com assets); antes disso a área fica vazia e o próximo Open tenta de novo.
+        SkillWindowPortrait Portrait()
+        {
+            if (_testPortrait != null) return _testPortrait;
+            if (_portrait != null) return _portrait;
+            UnitLoader loader = World != null && World.Presenter != null ? World.Presenter.Loader : null;
+            if (loader == null) return null;
+            int layer = LayerMask.NameToLayer(PortraitLayer);
+            if (layer < 0)
+            {
+                if (!_layerWarned) Debug.LogWarning("SkillWindowBinder: a camada '" + PortraitLayer + "' não existe; a janela fica sem o personagem.");
+                _layerWarned = true;
+                return null;
+            }
+            _portrait = new SkillWindowPortrait(loader, World.UnitMaterial, layer);
+            return _portrait;
+        }
+
+        // A aparência do personagem próprio; falso sem personagem ou com aparência invisível (a área fica vazia).
+        bool TryOwnLook(out UnitLook look)
+        {
+            look = default;
+            WorldModel model = Session != null ? Session.Model : null;
+            if (model == null || model.OwnId == 0 || !model.TryGetSlot(model.OwnId, out int slot)) return false;
+            ref readonly Entity entity = ref model[slot];
+            if (EntityLookMapping.IsInvisible(in entity.Look)) return false;
+            look = EntityLookMapping.ToUnitLook(EntityKind.Player, in entity.Look);
+            return true;
+        }
+
+        // FR-8, com a janela aberta: abre o portrait, troca a aparência quando muda, vira a cabeça quando o mouse passa a OUTRA skill e anda a cópia.
+        void UpdatePortrait()
+        {
+            int hover = _model.HoverChanges;
+            bool turn = hover != _hoverChangesSeen;
+            _hoverChangesSeen = hover;
+
+            SkillWindowPortrait portrait = Portrait();
+            if (portrait == null) return;
+            if (!TryOwnLook(out UnitLook look))
+            {
+                ClosePortrait();
+                return;
+            }
+            if (!_portraitOpen)
+            {
+                portrait.Open(_view.PortraitImage);
+                _portraitOpen = true;
+                _portraitHasLook = false;
+            }
+            if (!_portraitHasLook || look != _portraitLook)
+            {
+                portrait.SetLook(in look);
+                _portraitLook = look;
+                _portraitHasLook = true;
+            }
+            if (turn) portrait.Doridori();
+            portrait.Tick(Time.unscaledDeltaTime);
+        }
+
+        void ClosePortrait()
+        {
+            if (!_portraitOpen) return;
+            _portraitOpen = false;
+            (_testPortrait ?? _portrait)?.Close();
         }
 
         void OnDestroy()
         {
             if (_subscribedTo != null) _subscribedTo.Closed -= OnClosed;
             _icons?.Dispose();
-            // T4.6: portrait.Dispose().
+            _portrait?.Dispose();
         }
     }
 }

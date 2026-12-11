@@ -150,7 +150,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.5** [core] Criar `SkillWindowBinder` na cena `Bootstrap`: ação `World/SkillWindow` em `WorldInputActions.inputactions`, `Toggle`, `Closed` chamando `ResetPending` e `portrait.Close()`, `LateUpdate` com `Sync` e `Refresh`, `OnDestroy`. Plan §4.6, D6, D15. (FR-1, FR-3)
   *Done when:* `SkillWindowPlayTests` passa sem `[Ignore]` (`Alt+S` abre e fecha, `S` sozinho não, `HotkeysAllowed` falso ignora, `CloseAll` descarta pendentes, fechar com pendentes não envia nada).
 
-- [ ] **T4.6** [core] Criar `SkillWindowPortrait` (cópia de `UnitView` na camada `UiPortrait`, câmera e `RenderTexture` por abertura, `Sit`, `Doridori` por `Tick`, `SetLook`) e ligá-lo ao binder. Plan §4.8, D20-D22. (FR-8)
+- [x] **T4.6** [core] Criar `SkillWindowPortrait` (cópia de `UnitView` na camada `UiPortrait`, câmera e `RenderTexture` por abertura, `Sit`, `Doridori` por `Tick`, `SetLook`) e ligá-lo ao binder. Plan §4.8, D20-D22. (FR-8)
   *Done when:* `SkillWindowPortraitPlayTests` passa: câmera criada e destruída, `Sit`, `Doridori` alterna a cabeça a cada 150 ms por 2 s, e o `UnitView` do mapa e o modelo não mudam.
 
 - [ ] **T4.7** [core] Modo lista: `SkillRowView`, `ScrollView` com barra visível, `ShowMinimize` e `MinimizeClicked` alternando o modo e gravando-o, canto superior esquerdo no lugar, personagem só na grade. Plan §4.5, §4.6, §4.9, D27, D28. (FR-9)

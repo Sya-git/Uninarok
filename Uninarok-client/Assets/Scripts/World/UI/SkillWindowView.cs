@@ -56,6 +56,11 @@ namespace Uninarok.World.UI
             AddPool(SkillTab.Etc, "E\nt\nc");
             _tabs.activeTabChanged += OnActiveTabChanged;
 
+            // FR-8: o personagem sentado no canto inferior esquerdo; quem o desenha é o SkillWindowPortrait (PLAN-0019 4.8).
+            PortraitImage = new Image { name = "skill-portrait", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill };
+            PortraitImage.AddToClassList("skill-portrait");
+            Window.Content.Add(PortraitImage);
+
             _tooltip = new Label { name = "skill-tooltip", pickingMode = PickingMode.Ignore };
             _tooltip.AddToClassList("skill-tooltip");
             Window.Content.Add(_tooltip);
@@ -87,6 +92,9 @@ namespace Uninarok.World.UI
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 32 × 55, embaixo à esquerda).</summary>
+        public Image PortraitImage { get; }
 
         /// <summary>FR-6: o botão direito sobre uma skill (a janela de descrição é da T4.9).</summary>
         public event Action<int> SkillRightClicked;

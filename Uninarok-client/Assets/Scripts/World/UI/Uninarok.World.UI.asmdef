@@ -9,6 +9,8 @@
         "Uninarok.CameraRig",
         "Unity.InputSystem",
         "Uninarok.SpriteCatalog",
+        "Uninarok.Units",
+        "Uninarok.Networking",
         "Unity.Addressables",
         "Unity.ResourceManager"
     ],

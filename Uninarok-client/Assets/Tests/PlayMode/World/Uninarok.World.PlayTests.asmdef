@@ -27,7 +27,10 @@
         "Uninarok.UI",
         "Uninarok.SkillData",
         "Unity.InputSystem.TestFramework",
-        "Unity.Addressables.Editor"
+        "Unity.Addressables.Editor",
+        "Uninarok.Units.Editor",
+        "Uninarok.RoImport.Core",
+        "Uninarok.RoImport.Editor"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

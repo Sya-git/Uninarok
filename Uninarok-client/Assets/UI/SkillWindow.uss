@@ -202,6 +202,15 @@
     scale: -1 1;
 }
 
+/* Personagem sentado (FR-8): área de 32 x 55 embaixo à esquerda; a imagem é a RenderTexture do SkillWindowPortrait. */
+.skill-portrait {
+    position: absolute;
+    left: 6px;
+    bottom: 0;
+    width: 32px;
+    height: 55px;
+}
+
 /* Rodapé (dentro do rodapé da base) */
 .skill-footer {
     position: absolute;
