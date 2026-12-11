@@ -16,6 +16,7 @@ namespace Uninarok.Audio.Testing
         readonly ISoundClock _clock;
         readonly Dictionary<SoundCue, Entry> _loaded = new Dictionary<SoundCue, Entry>();
         readonly Dictionary<SoundCue, double> _delays = new Dictionary<SoundCue, double>();
+        readonly Dictionary<SoundCue, double> _seconds = new Dictionary<SoundCue, double>();
         readonly Dictionary<SoundCue, int> _loadCounts = new Dictionary<SoundCue, int>();
         readonly Dictionary<SoundCue, int> _unloadCounts = new Dictionary<SoundCue, int>();
 
@@ -26,6 +27,9 @@ namespace Uninarok.Audio.Testing
 
         public void SetDelay(SoundCue cue, double seconds) => _delays[cue] = seconds;
 
+        // Duração dos clipes criados no próximo Load (padrão: 64 amostras, 8 ms).
+        public void SetClipSeconds(SoundCue cue, double seconds) => _seconds[cue] = seconds;
+
         public int LoadCount(SoundCue cue) => _loadCounts.TryGetValue(cue, out var n) ? n : 0;
 
         public int UnloadCount(SoundCue cue) => _unloadCounts.TryGetValue(cue, out var n) ? n : 0;
@@ -35,8 +39,9 @@ namespace Uninarok.Audio.Testing
             if (_loaded.ContainsKey(cue)) return;   // like the real loader: a held cue is not loaded twice
             int count = cue.Clips != null && cue.Clips.Length > 0 ? cue.Clips.Length : 1;
             var clips = new AudioClip[count];
+            int samples = _seconds.TryGetValue(cue, out var seconds) ? (int)(seconds * 8000) : 64;
             for (int i = 0; i < count; i++)
-                clips[i] = AudioClip.Create(cue.name + "#" + i, 64, 1, 8000, false);
+                clips[i] = AudioClip.Create(cue.name + "#" + i, samples, 1, 8000, false);
             _loaded[cue] = new Entry { StartedAt = _clock.NowSeconds, Clips = clips };
             _loadCounts[cue] = LoadCount(cue) + 1;
         }

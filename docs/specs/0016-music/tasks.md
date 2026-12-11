@@ -44,7 +44,7 @@
 
 ## Fase 3: Som ambiente
 
-- [ ] **T3.1** [core] Implementar `AmbientSource`, `IAmbientPlayer`, `AmbientPlayer` e `SoundCentre.TryGetClip`, com o falso de teste e `AmbientPlayerTests` (plano §4.4, §6, D10). (FR-7, FR-8)
+- [x] **T3.1** [core] Implementar `AmbientSource`, `IAmbientPlayer`, `AmbientPlayer` e `SoundCentre.TryGetClip`, com o falso de teste e `AmbientPlayerTests` (plano §4.4, §6, D10). (FR-7, FR-8)
   *Done when:* `AmbientPlayerTests` passa.
 
 - [ ] **T3.2** [core] Ligar o ambiente ao `SoundSystem` (`Ambient` nunca nulo, tick depois do centro, descarte no `Shutdown`) e ampliar `SoundMixerRoutingTests` com a parte do ambiente (plano §2, §4.1). (FR-5, FR-8)
