@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 244
-- aprovada: 73
-- reprovada: 47
+- não conferida: 233
+- aprovada: 74
+- reprovada: 57
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -146,17 +146,17 @@ Contagens (skills na lista: 366):
 | 140 | AS_VENOMDUST | Venom Dust | Névoa Tóxica | JT_ASSASSIN | Target 124; Ground 171; Casting 16; Hit 0 | reprovada | Não desenha nada: faltam as partículas rosas em cada célula (171, sem dado) e a nuvem branca e laranja do uso (o 124, venomdust.str, está no alvo e o pacote de chão não o toca). Nome confere. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 141 | AS_SPLASHER | Venom Splasher | Explosão Tóxica | JT_ASSASSIN | Target 129; Casting 59; Hit 0; Success 125 | reprovada | Faltam as partículas rosas no alvo depois do uso (125, sem dado). O estouro roxo no alvo (129) toca na explosão e o GIF não mostra: o Hercules manda nível -2, que pede sem animação. Círculo de cast, número e nome conferem; a aura segue o servidor (owner). A cor roxa do alvo é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 1004 | AS_VENOMKNIFE | Venom Knife | Faca Envenenada | JT_ASSASSIN | Caster 600; BeforeHit 600 | reprovada | Falta a faca voando até o alvo (600, sem dado). Pose, número, tempo e nome conferem. A cor roxa do alvo é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
-| 249 | CR_AUTOGUARD | Guard | Bloqueio | JT_CRUSADER | Target 336; Hit 0; Success 336 | não conferida |  |
-| 250 | CR_SHIELDCHARGE | Smite | Punição Divina | JT_CRUSADER | Target 246; Hit 0 | não conferida |  |
-| 251 | CR_SHIELDBOOMERANG | Shield Boomerang | Escudo Bumerangue | JT_CRUSADER | Caster 249; Target 249; Hit 0 | não conferida |  |
-| 252 | CR_REFLECTSHIELD | Shield Reflect | Escudo Refletor | JT_CRUSADER | Caster 252; Target 252; Hit 0 | não conferida |  |
-| 253 | CR_HOLYCROSS | Holy Cross | Crux Divinum | JT_CRUSADER | Target 245; Hit 0 | não conferida |  |
-| 254 | CR_GRANDCROSS | Grand Cross | Crux Magnum | JT_CRUSADER | Caster 226; Target 226; Hit 0; PorGolpe 16 | não conferida |  |
-| 255 | CR_DEVOTION | Sacrifice | Redenção | JT_CRUSADER | Caster 251; Target 251; Hit 0; PorGolpe 16 | não conferida |  |
-| 256 | CR_PROVIDENCE | Resistant Souls | Divina Providência | JT_CRUSADER | Target 248; Hit 0; Success 248; PorGolpe 16 | não conferida |  |
-| 257 | CR_DEFENDER | Defending Aura | Aura Sagrada | JT_CRUSADER | Caster 222; Target 222; Hit 0 | não conferida |  |
-| 258 | CR_SPEARQUICKEN | Spear Quicken | Rapidez com Lança | JT_CRUSADER | Caster 250; Target 250; Hit 0 | não conferida |  |
-| 1002 | CR_SHRINK | Shrink | Submissão | JT_CRUSADER | Caster 599; Target 599; PorGolpe 16 | não conferida |  |
+| 249 | CR_AUTOGUARD | Guard | Bloqueio | JT_CRUSADER | Target 336; Hit 0; Success 336 | reprovada | A esfera de placas verde-claras em volta do cruzado (de +40 a +500 ms no GIF) não aparece: o 336 não tem dado. Nome certo. |
+| 250 | CR_SHIELDCHARGE | Smite | Punição Divina | JT_CRUSADER | Target 246; Hit 0 | reprovada | O str 246 toca no alvo, mas o escudo e o estouro final ficam bem acima dele, perto do topo do quadro; no GIF o escudo sai na altura do corpo e segue o alvo empurrado. Nome e número certos; o empurrão não entra no preview. |
+| 251 | CR_SHIELDBOOMERANG | Shield Boomerang | Escudo Bumerangue | JT_CRUSADER | Caster 249; Target 249; Hit 0 | reprovada | O escudo que voa até o alvo e volta não é desenhado (o BeforeHit da tabela é um efeito sem id); só aparece o brilho do golpe. Conjurador de frente para o alvo, nome e número certos. |
+| 252 | CR_REFLECTSHIELD | Shield Reflect | Escudo Refletor | JT_CRUSADER | Caster 252; Target 252; Hit 0 | reprovada | O cilindro de luz amarelada em volta do cruzado (uns 2,5 s no GIF) não aparece: o 252 não tem dado. |
+| 253 | CR_HOLYCROSS | Holy Cross | Crux Divinum | JT_CRUSADER | Target 245; Hit 0 | reprovada | A cruz de luz tem a forma e a altura do GIF, mas começa junto do primeiro número (no GIF a linha aparece com o nome, uns 450 ms antes) e toca uma vez por golpe (2); no GIF toca uma vez. |
+| 254 | CR_GRANDCROSS | Grand Cross | Crux Magnum | JT_CRUSADER | Caster 226; Target 226; Hit 0; PorGolpe 16 | reprovada | A cruz de luz que cobre a área (226) não tem dado e não aparece; no lugar, o estouro 16 por golpe aparece em cada alvo e no conjurador. A aura do cast confere. |
+| 255 | CR_DEVOTION | Sacrifice | Redenção | JT_CRUSADER | Caster 251; Target 251; Hit 0; PorGolpe 16 | reprovada | Aura, círculo de cast e str 251 tocam, mas a figura fica mais alta que no GIF, quase fora do quadro. A linha azul que liga os dois vem de outro pacote (visual de estado, fora do escopo). |
+| 256 | CR_PROVIDENCE | Resistant Souls | Divina Providência | JT_CRUSADER | Target 248; Hit 0; Success 248; PorGolpe 16 | reprovada | O anjo e os brilhos do str 248 conferem; falta a coluna de luz branca sobre o alvo (de +80 a +900 ms no GIF), que não está no providence.str. Origem não achada. |
+| 257 | CR_DEFENDER | Defending Aura | Aura Sagrada | JT_CRUSADER | Caster 222; Target 222; Hit 0 | reprovada | O cilindro branco em volta do cruzado (uns 2,7 s no GIF) não aparece: o 222 não tem dado. |
+| 258 | CR_SPEARQUICKEN | Spear Quicken | Rapidez com Lança | JT_CRUSADER | Caster 250; Target 250; Hit 0 | aprovada | Esfera e raios do str 250 como no GIF; o pico vem uns 90 ms depois e a esfera é um pouco menor. O corpo dourado é visual de status, fora desta conferência. |
+| 1002 | CR_SHRINK | Shrink | Submissão | JT_CRUSADER | Caster 599; Target 599; PorGolpe 16 | reprovada | Os clarões amarelo e branco no corpo (de +40 a +190 ms no GIF) não aparecem: o 599 não tem dado. |
 | 261 | MO_CALLSPIRITS | Summon Spirit Sphere | Invocar Esfera Espiritual | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
 | 262 | MO_ABSORBSPIRITS | Spiritual Sphere Absorption | Absorver Esferas Espirituais | JT_MONK | Caster 253; Hit 0; Success 253; PorGolpe 16 | não conferida |  |
 | 264 | MO_BODYRELOCATION | Snap | Passo Etéreo | JT_MONK | Target 166; Hit 0; Success 166 | não conferida |  |
