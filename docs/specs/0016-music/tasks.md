@@ -36,7 +36,7 @@
 - [x] **T2.1** [core] Implementar `IMusicPlayer`, `IMusicClipLoader` e `MusicPlayer`, com os falsos de teste, `MusicPlayerTests` e `MusicControlTests` (plano §4.3, §5, §6). (FR-1, FR-2, FR-3, FR-4, FR-6)
   *Done when:* `MusicPlayerTests` e `MusicControlTests` passam.
 
-- [ ] **T2.2** [core] Implementar `AddressablesMusicClipLoader` (plano §4.3). (FR-1)
+- [x] **T2.2** [core] Implementar `AddressablesMusicClipLoader` (plano §4.3). (FR-1)
   *Done when:* o projeto compila sem erros. O carregamento real é testado em T6.2.
 
 - [ ] **T2.3** [core] Ligar a música ao `SoundSystem`: campos novos de `SoundSettings` (plano §4.1, inclusive os do ambiente), categoria `Music`, `SoundSystem.Music` nunca nulo, tick no `SoundCentreDriver.LateUpdate` e descarte no `Shutdown`. Volume do jogador pelo mixer e da faixa na fonte (plano §4.1, D11). (FR-2, FR-5, FR-6)
