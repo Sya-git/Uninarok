@@ -135,7 +135,7 @@ Pré-requisitos cliente × servidor (107)
 
 ## Phase 4: Vista, personagem e ligação
 
-- [ ] **T4.1** [core] Criar `SkillWindowSkin` e `RoSkillWindowSkinImporter` (menu `Uninarok/RO Import/Skill window skin`, mesma conversão e regra de peça nula da base) e listar o menu em `docs/editor-tools.md` no mesmo commit. Plan §4.7, D4. (FR-1, FR-4, FR-9)
+- [x] **T4.1** [core] Criar `SkillWindowSkin` e `RoSkillWindowSkinImporter` (menu `Uninarok/RO Import/Skill window skin`, mesma conversão e regra de peça nula da base) e listar o menu em `docs/editor-tools.md` no mesmo commit. Plan §4.7, D4. (FR-1, FR-4, FR-9)
   *Done when:* `RoSkillWindowSkinImporterTests` passa (peça ausente fica nula com um aviso; nenhuma textura magenta) e o menu está em `docs/editor-tools.md`.
 
 - [ ] **T4.2** [quick] Gerar `Data/UI/SkillWindowSkin.asset` pelo menu da T4.1, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §7. (FR-1, FR-9)

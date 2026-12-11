@@ -62,6 +62,12 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 |---|---|
 | `Import UI Skin` | Converte as imagens de janela de `texture/유저인터페이스/basic_interface/` e grava `Assets/Data/UI/UiSkin.asset`. Peça ausente fica vazia. |
 
+## Importação do cliente (`Uninarok > RO Import`)
+
+| Menu | O que faz |
+|---|---|
+| `Skill window skin` | Converte as imagens da janela de skills (`no_skill`, setas, `skill_up_*`, botões `btn_*` e a barra de rolagem `scroll0*` da raiz de `texture/유저인터페이스/`) e grava `Assets/Data/UI/SkillWindowSkin.asset`. Peça ausente fica nula, com um aviso. |
+
 ## Pré-visualização
 
 | Menu | O que faz |
