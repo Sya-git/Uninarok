@@ -21,12 +21,14 @@ namespace Uninarok.RoImport.Editor.Ui
         // Peça -> arquivo de origem (.bmp) em SourceFolder.
         static readonly (string File, Action<UiSkin, Sprite> Set)[] Pieces =
         {
-            ("titlebar_left", (skin, sprite) => skin.TitleLeft = sprite),
-            ("titlebar_mid", (skin, sprite) => skin.TitleMid = sprite),
-            ("titlebar_right", (skin, sprite) => skin.TitleRight = sprite),
-            ("btnbar_left", (skin, sprite) => skin.FooterLeft = sprite),
-            ("btnbar_mid", (skin, sprite) => skin.FooterMid = sprite),
-            ("btnbar_right", (skin, sprite) => skin.FooterRight = sprite),
+            ("skill_upbar_left", (skin, sprite) => skin.TitleLeft = sprite),
+            ("skill_upbar_mid", (skin, sprite) => skin.TitleMid = sprite),
+            ("skill_upbar_right", (skin, sprite) => skin.TitleRight = sprite),
+            ("skill_botbar_left", (skin, sprite) => skin.FooterLeft = sprite),
+            ("skill_botbar_mid", (skin, sprite) => skin.FooterMid = sprite),
+            ("skill_botbar_right", (skin, sprite) => skin.FooterRight = sprite),
+            ("sys_base_off", (skin, sprite) => skin.TitleIconNormal = sprite),
+            ("sys_base_on", (skin, sprite) => skin.TitleIconHover = sprite),
             ("sys_close_off", (skin, sprite) => skin.CloseNormal = sprite),
             ("sys_close_on", (skin, sprite) => skin.CloseHover = sprite),
             ("sys_mini_off", (skin, sprite) => skin.MinimizeNormal = sprite),

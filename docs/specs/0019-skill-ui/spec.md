@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Implementing |
 | **Emenda** | 2026-12-11, revisão visual do responsável: pendente de aprovação |
 | **Created** | 2026-12-06 |
 | **Owner** | Jhonnatan |

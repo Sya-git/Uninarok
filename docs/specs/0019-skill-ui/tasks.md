@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Draft |
+| **Status** | Implementing |
 | **Emenda** | 2026-12-11 pendente de aprovação (Fase 6) |
 
 **How to use this file**
@@ -173,7 +173,7 @@ Pré-requisitos cliente × servidor (107)
 
 Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsável (`C:\Users\catdo\AppData\Local\Temp\claude\d9c463d6049f2734\db7775bc-3f3b-4c2d-90d8-de191da1ebc2\images\`: `2.png` lista de referência, `3.png` grade de referência, `1.png` a nossa antes da emenda). Cada tarefa lê só o seu FR (spec §4) e as seções do plano citadas.
 
-- [ ] **T6.1** [core] Moldura moderna na skin base: trocar na tabela de peças do `RoUiSkinImporter` (`Editor/RoImport/Editor/Ui/`) `titlebar_*` e `btnbar_*` por `skill_upbar_left/mid/right` e `skill_botbar_left/mid/right`; criar o slot `TitleIcon` em `UiSkin` (`sys_base_off`, `sys_base_on`); `UiWindow` põe o ícone à esquerda do título; `Window.uss` remove a borda azul de 1 px (`rgb(90, 110, 150)`, linhas ~7-8) e ajusta `.ui-window__title` para 20 px e `.ui-window__footer` para 32 px; atualizar `RoUiSkinImporterTests` (caso `Pieces`) e os testes da `UiSkin`. `docs/editor-tools.md` e o PLAN-0018 §4.5 já foram emendados. Plan §4.7 (moldura da base), D35; PLAN-0018 §4.5. (FR-1, FR-9)
+- [x] **T6.1** [core] Moldura moderna na skin base: trocar na tabela de peças do `RoUiSkinImporter` (`Editor/RoImport/Editor/Ui/`) `titlebar_*` e `btnbar_*` por `skill_upbar_left/mid/right` e `skill_botbar_left/mid/right`; criar o slot `TitleIcon` em `UiSkin` (`sys_base_off`, `sys_base_on`); `UiWindow` põe o ícone à esquerda do título; `Window.uss` remove a borda azul de 1 px (`rgb(90, 110, 150)`, linhas ~7-8) e ajusta `.ui-window__title` para 20 px e `.ui-window__footer` para 32 px; atualizar `RoUiSkinImporterTests` (caso `Pieces`) e os testes da `UiSkin`. `docs/editor-tools.md` e o PLAN-0018 §4.5 já foram emendados. Plan §4.7 (moldura da base), D35; PLAN-0018 §4.5. (FR-1, FR-9)
   *Done when:* `RoUiSkinImporterTests` e os testes de `UiSkin`/`UiWindow` passam; o importador não cita mais `titlebar_*` nem `btnbar_*`; o projeto compila sem warnings novos.
 
 - [ ] **T6.2** [quick] Regerar `Data/UI/UiSkin.asset` pelo menu `Tools/Ragnarok/UI/Import UI Skin`, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §4.7, §7. (FR-1, FR-9)

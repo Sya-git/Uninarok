@@ -4,18 +4,21 @@
     flex-shrink: 0;
     min-width: 160px;
     background-color: rgb(255, 255, 255);
-    border-width: 1px;
-    border-color: rgb(90, 110, 150);
 }
 
 .ui-window__title {
     flex-direction: row;
     align-items: center;
-    height: 17px;
+    height: 20px;
     padding: 0 2px 0 6px;
     background-color: rgb(205, 220, 245);
     border-bottom-width: 1px;
     border-bottom-color: rgb(90, 110, 150);
+}
+
+.ui-window__icon {
+    flex-shrink: 0;
+    margin: 0 4px 0 0;
 }
 
 .ui-window__title-text {
@@ -54,7 +57,7 @@
 
 .ui-window__footer {
     flex-shrink: 0;
-    height: 17px;
+    height: 32px;
     background-color: rgb(235, 235, 235);
     border-top-width: 1px;
     border-top-color: rgb(90, 110, 150);

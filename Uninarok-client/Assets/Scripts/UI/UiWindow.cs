@@ -27,6 +27,9 @@ namespace Uninarok.UI
             var label = new Label(title) { name = "window-title", pickingMode = PickingMode.Ignore };
             label.AddToClassList("ui-window__title-text");
             _titleBar.Add(label);
+            var icon = new VisualElement { name = "window-icon" };
+            icon.AddToClassList("ui-window__icon");
+            _titleBar.Insert(0, icon);
 
             _minimize = TitleButton("window-minimize", "_", () => MinimizeClicked?.Invoke());
             _minimize.style.display = DisplayStyle.None;
@@ -45,6 +48,8 @@ namespace Uninarok.UI
 
             if (skin != null)
             {
+                // Sem a imagem do ícone, o elemento fica vazio e sem tamanho.
+                UiSkin.ApplyStates(icon, "ui-window__icon--skinned", skin.TitleIconNormal, skin.TitleIconHover, null);
                 UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", skin.TitleLeft, skin.TitleMid, skin.TitleRight);
                 UiSkin.ApplyStrip(footer, "ui-window__footer--skinned", skin.FooterLeft, skin.FooterMid,
                     skin.FooterRight);

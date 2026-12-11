@@ -19,7 +19,8 @@ namespace Uninarok.UI.PlayTests
 
         static readonly string[] Pieces =
         {
-            "titlebar_left", "titlebar_mid", "titlebar_right", "btnbar_left", "btnbar_mid", "btnbar_right",
+            "skill_upbar_left", "skill_upbar_mid", "skill_upbar_right", "skill_botbar_left", "skill_botbar_mid",
+            "skill_botbar_right", "sys_base_off", "sys_base_on",
             "sys_close_off", "sys_close_on", "sys_mini_off", "sys_mini_on", "itemwin_mid", "btn_close", "btn_close_a",
             "btn_close_b"
         };
@@ -140,7 +141,7 @@ namespace Uninarok.UI.PlayTests
 
             VisualElement title = window.Q("window-title-bar");
             VisualElement close = window.Q("window-close");
-            Assert.AreEqual(17f, title.layout.height, Tolerance);
+            Assert.AreEqual(20f, title.layout.height, Tolerance);
             Assert.Greater(title.resolvedStyle.backgroundColor.a, 0f, "título simples");
             Assert.Greater(window.Q("window-footer").layout.height, 0f);
             Assert.Greater(close.layout.width, 0f);
@@ -174,12 +175,14 @@ namespace Uninarok.UI.PlayTests
         {
             NewRoot(skin =>
             {
-                skin.TitleLeft = NewSprite(12, 17);
-                skin.TitleMid = NewSprite(4, 17);
-                skin.TitleRight = NewSprite(6, 17);
-                skin.FooterLeft = NewSprite(8, 21);
-                skin.FooterMid = NewSprite(4, 21);
-                skin.FooterRight = NewSprite(8, 21);
+                skin.TitleLeft = NewSprite(12, 20);
+                skin.TitleMid = NewSprite(5, 20);
+                skin.TitleRight = NewSprite(12, 20);
+                skin.FooterLeft = NewSprite(12, 32);
+                skin.FooterMid = NewSprite(5, 32);
+                skin.FooterRight = NewSprite(12, 32);
+                skin.TitleIconNormal = NewSprite(11, 11);
+                skin.TitleIconHover = NewSprite(11, 11);
                 skin.CloseNormal = NewSprite(11, 11);
                 skin.CloseHover = NewSprite(11, 11);
                 skin.MinimizeNormal = NewSprite(11, 11);
@@ -204,11 +207,11 @@ namespace Uninarok.UI.PlayTests
             Assert.AreSame(_skin.TitleLeft, Image(title.Q("piece-left")));
             Assert.AreSame(_skin.TitleMid, Image(title.Q("piece-mid")));
             Assert.AreSame(_skin.TitleRight, Image(title.Q("piece-right")));
-            Assert.AreEqual(title.layout.width - 18f, title.Q("piece-mid").layout.width, Tolerance, "o meio estica");
+            Assert.AreEqual(title.layout.width - 24f, title.Q("piece-mid").layout.width, Tolerance, "o meio estica");
             VisualElement footer = window.Q("window-footer");
-            Assert.AreEqual(21f, footer.layout.height, Tolerance);
+            Assert.AreEqual(32f, footer.layout.height, Tolerance);
             Assert.AreSame(_skin.FooterMid, Image(footer.Q("piece-mid")));
-            Assert.AreEqual(footer.layout.width - 16f, footer.Q("piece-mid").layout.width, Tolerance);
+            Assert.AreEqual(footer.layout.width - 24f, footer.Q("piece-mid").layout.width, Tolerance);
             Assert.AreSame(_skin.Slot, Image(slot));
             Assert.AreEqual(34f, slot.layout.width, Tolerance);
 

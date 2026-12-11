@@ -68,7 +68,7 @@ namespace Uninarok.World.UI
             _tooltip.AddToClassList("skill-tooltip");
             Window.Content.Add(_tooltip);
 
-            // O rodapé é o da base (a imagem btnbar); os controles ficam por cima dela.
+            // O rodapé é o da base (a imagem skill_botbar); os controles ficam por cima dela.
             VisualElement footer = Window.Q("window-footer");
             var bar = new VisualElement { name = "skill-footer" };
             bar.AddToClassList("skill-footer");
