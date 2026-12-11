@@ -120,3 +120,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0009/0010, conferência do Cavaleiro, segunda) Montaria: o client desenha o cavaleiro montado pelo job 13 (`JOB_KNIGHT2`), mas nada lê o bit de opção de montaria (0x20, `OPTION_RIDING`) que o servidor manda com o job 7; um cavaleiro montado aparece a pé no jogo.
 - (SPEC-0014, conferência do Caçador) O falcão do Caçador não é desenhado (visual de opção do personagem, como o carrinho); no Ataque Aéreo e no Alerta o GIF o mostra voando.
 - (SPEC-0014, conferência do Caçador) A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) não é mostrada sobre a caixa.
+- (SPEC-0016, T1.4) `mp3nametable.txt` linha 809 (`moc_ruins.rsw#bgm\52.mp3#`, uma só barra invertida) é rejeitada pelo `RoMp3NameTable`; `moc_ruins` fica sem música.

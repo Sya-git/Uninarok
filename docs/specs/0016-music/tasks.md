@@ -28,7 +28,7 @@
 - [x] **T1.3** [core] Implementar `RoMusicConverter` e o menu `Tools/Ragnarok/Audio/Convert Music` (plano §4.2, D9). Não executar ainda. Em `docs/editor-tools.md`, tirar o `(planejado)` da linha do menu no mesmo commit. (FR-1)
   *Done when:* o projeto compila sem erros e o menu aparece em `Tools/Ragnarok/Audio` e está descrito em `docs/editor-tools.md`.
 
-- [ ] **T1.4** [core] Executar o menu Convert Music e commitar, em um só commit, os `.meta` dos mp3, o grupo `audio-bgm` e `MusicTable.asset` (plano §7). (FR-1)
+- [x] **T1.4** [core] Executar o menu Convert Music e commitar, em um só commit, os `.meta` dos mp3, o grupo `audio-bgm` e `MusicTable.asset` (plano §7). (FR-1)
   *Done when:* uma segunda execução não altera nada e o commit tem só os `.meta` dos mp3, o grupo e a tabela.
 
 ## Fase 2: Música
