@@ -10,23 +10,30 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.CameraRig;
 using Uninarok.Map;
+using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets;
+using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
 using Uninarok.World.UI;
 using Uninarok.World.View;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0018 FR-6 (PLAN-0018 4.4): com o ponteiro sobre a interface, o mouse não chega ao personagem nem à câmera. Os
+    // SPEC-0018 FR-1, FR-3, FR-6 (PLAN-0018 4.4): com o ponteiro sobre a interface, o mouse não chega ao personagem nem à
+    // câmera; o Esc faz uma coisa por vez, e sair do jogo fecha as janelas. Os
     // componentes rodam pelo próprio Update, com dispositivos simulados; clicar no mesmo ponto sem a janela é o controle.
     public class UiWorldBinderPlayTests : InputTestFixture
     {
         const string WindowId = "test.uiworldbinder.window";
         const string WindowKey = "Uninarok.UI.Window." + WindowId;
+        const string SecondId = WindowId + ".second";
+        const string SecondKey = WindowKey + ".second";
 
         readonly List<Object> _created = new List<Object>();
         WorldBootstrapPlayTests.Rig _rig;
         Mouse _mouse;
+        Keyboard _keyboard;
+        RestartPromptView _promptView;
         OwnInput _input;
         RoCamera _camera;
         RoCameraInput _cameraInput;
@@ -39,7 +46,9 @@ namespace Uninarok.World.PlayTests
         {
             base.Setup();
             PlayerPrefs.DeleteKey(WindowKey);
+            PlayerPrefs.DeleteKey(SecondKey);
             _mouse = InputSystem.AddDevice<Mouse>();
+            _keyboard = InputSystem.AddDevice<Keyboard>();
             _rig = new WorldBootstrapPlayTests.Rig();
 
             var cameraSettings = Track(ScriptableObject.CreateInstance<RoCameraSettings>());
@@ -56,6 +65,8 @@ namespace Uninarok.World.PlayTests
 
             _prompt = NewDocument("Restart Prompt", 0);
             _prompt.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/RestartPrompt.uxml");
+            _promptView = _prompt.gameObject.AddComponent<RestartPromptView>();
+            _promptView.World = _rig.World;
 
             var document = NewDocument("UI Root", 2);
             _root = document.gameObject.AddComponent<UiRoot>();
@@ -83,6 +94,7 @@ namespace Uninarok.World.PlayTests
                 if (asset != null) Object.Destroy(asset);
             _created.Clear();
             PlayerPrefs.DeleteKey(WindowKey);
+            PlayerPrefs.DeleteKey(SecondKey);
         }
 
         T Track<T>(T created) where T : Object
@@ -111,6 +123,8 @@ namespace Uninarok.World.PlayTests
             _binder.Root = _root;
             _binder.Input = _input;
             _binder.CameraInput = _cameraInput;
+            _binder.World = _rig.World;
+            _binder.Prompt = _promptView;
             go.SetActive(true);
         }
 
@@ -193,6 +207,31 @@ namespace Uninarok.World.PlayTests
 
         int Walks => _rig.Client.SentCount(PacketIds.REQUEST_MOVE);
 
+        IEnumerator Esc()
+        {
+            Press(_keyboard.escapeKey);
+            yield return null;
+            Release(_keyboard.escapeKey);
+            yield return Frames();
+        }
+
+        UiWindow OpenSecondWindow()
+        {
+            var window = new UiWindow(SecondId, "w2", _root.Skin);
+            _root.Windows.Add(window, new Vector2(10f, 10f));
+            _root.Windows.Open(window);
+            return window;
+        }
+
+        SkillUseState ArmFireWall()
+        {
+            const int fireWall = 18;
+            _rig.World.Session.UseSkills(Track(ScriptableObject.CreateInstance<SkillSettings>()), null, null);
+            _rig.Client.Deliver(OwnInputArmedPlayTests.FireWallList());
+            Assert.AreEqual(SkillUseResult.Armed, _rig.World.Session.SkillUse.Choose(fireWall));
+            return _rig.World.Session.SkillUse.State;
+        }
+
         [UnityTest]
         public IEnumerator UiWorldBinder_LeftClickOnWindow_DoesNotWalk()
         {
@@ -249,11 +288,8 @@ namespace Uninarok.World.PlayTests
         public IEnumerator UiWorldBinder_RightButtonOnWindow_DoesNotCancelTheArmedSkill()
         {
             yield return InGameWithWindow();
-            const int fireWall = 18;
-            _rig.World.Session.UseSkills(Track(ScriptableObject.CreateInstance<SkillSettings>()), null, null);
-            _rig.Client.Deliver(OwnInputArmedPlayTests.FireWallList());
+            ArmFireWall();
             var skill = _rig.World.Session.SkillUse;
-            Assert.AreEqual(SkillUseResult.Armed, skill.Choose(fireWall));
 
             yield return Click(_mouse.rightButton, OnWindow);
             Assert.AreEqual(SkillUseState.Armed, skill.State, "clique na janela");
@@ -290,6 +326,96 @@ namespace Uninarok.World.PlayTests
             element.style.display = DisplayStyle.None;
             yield return Frames();
             Assert.IsFalse(_input.Blocked(box), "aviso fechado");
+        }
+
+        [UnityTest]
+        public IEnumerator UiWorldBinder_Escape_DisarmsThenClosesFrontWindowsThenTogglesDeathPrompt()
+        {
+            _prompt.gameObject.SetActive(true);
+            yield return InGameWithWindow();
+            var second = OpenSecondWindow();
+            ArmFireWall();
+
+            yield return Esc();
+            Assert.AreEqual(SkillUseState.Idle, _rig.World.Session.SkillUse.State, "primeiro a skill");
+            Assert.IsTrue(_window.IsOpen && second.IsOpen, "as janelas ficam");
+            yield return Esc();
+            Assert.IsTrue(_window.IsOpen && !second.IsOpen, "fecha a da frente");
+            yield return Esc();
+            Assert.IsFalse(_window.IsOpen, "uma por vez");
+
+            _rig.Client.Deliver(new UNIT_VANISH(new byte[] { (byte)_rig.OwnId, (byte)(_rig.OwnId >> 8), (byte)(_rig.OwnId >> 16), (byte)(_rig.OwnId >> 24), 1 }));
+            yield return Frames();
+            Assert.IsTrue(_promptView.Shown, "morto: o aviso aparece");
+            _root.Windows.Open(_window);
+
+            yield return Esc();
+            Assert.IsFalse(_window.IsOpen, "a janela fecha antes do aviso");
+            Assert.IsTrue(_promptView.Shown);
+            yield return Esc();
+            Assert.IsFalse(_promptView.Shown, "depois o aviso");
+            yield return Esc();
+            Assert.IsTrue(_promptView.Shown, "e o Esc o reabre");
+        }
+
+        [UnityTest]
+        public IEnumerator UiWorldBinder_Escape_IsIgnoredOutOfGameAndWhileTyping()
+        {
+            Bind();
+            yield return Frames();
+            var early = OpenSecondWindow();
+            yield return Esc();
+            Assert.IsFalse(_binder.InGame);
+            Assert.IsFalse(_binder.HotkeysAllowed);
+            Assert.IsTrue(early.IsOpen, "fora do jogo");
+
+            LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
+            _rig.Enter("nowhere.gat");
+            yield return _rig.WaitInGame();
+            yield return Frames();
+            Assert.IsTrue(_binder.InGame);
+            Assert.IsTrue(_binder.HotkeysAllowed);
+            // Os estados de login e seleção antes do mapa também são "fora do mundo" e fecham as janelas.
+            _root.Windows.Open(early);
+
+            _input.InputEnabled = false; // a linha de comando dev está com o teclado
+            yield return Esc();
+            Assert.IsFalse(_binder.HotkeysAllowed);
+            Assert.IsTrue(early.IsOpen, "linha de comando");
+            _input.InputEnabled = true;
+
+            var field = new TextField();
+            early.Content.Add(field);
+            yield return Frames();
+            field.Focus();
+            yield return Frames();
+            Assert.IsFalse(_binder.HotkeysAllowed, "campo focado");
+            yield return Esc();
+            Assert.IsTrue(early.IsOpen, "digitando");
+
+            field.Blur();
+            yield return Frames();
+            yield return Esc();
+            Assert.IsFalse(early.IsOpen, "sem foco o Esc fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator UiWorldBinder_LeavingToCharacterSelection_ClosesEveryWindow_ButAMapChangeDoesNot()
+        {
+            yield return InGameWithWindow();
+            var second = OpenSecondWindow();
+
+            LogAssert.Expect(LogType.Warning, new Regex("elsewhere.*no converted scene"));
+            _rig.ChangeMap("elsewhere.gat", 10, 10);
+            yield return _rig.WaitInGame();
+            yield return Frames();
+            Assert.IsTrue(_binder.InGame);
+            Assert.IsTrue(_window.IsOpen && second.IsOpen, "trocar de mapa não é sair");
+
+            _rig.World.OnStateChanged(FlowState.CharSelection);
+            yield return Frames();
+            Assert.IsFalse(_binder.InGame);
+            Assert.IsFalse(_window.IsOpen || second.IsOpen, "FR-1: nada fica aberto");
         }
 
         [UnityTest]

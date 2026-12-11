@@ -14,7 +14,8 @@ namespace Uninarok.World.View
     /// when held for <c>HoldAttackMs</c>), a press on an item picks it up; over a player, an NPC or an item the ground rules
     /// stay; while the own character is dead nothing is sent.
     /// SPEC-0015 FR-2, FR-7 (PLAN-0015 4.8): with a unit or ground skill armed the left button uses it (<c>UseOnUnit</c>,
-    /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc, cancels it.
+    /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc (read by the
+    /// <c>UiWorldBinder</c>, which calls <see cref="TryCancelArmedSkill"/>), cancels it.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OwnInput : MonoBehaviour
@@ -28,7 +29,7 @@ namespace Uninarok.World.View
         public InputActionAsset Actions;
 
         InputActionMap _actions;
-        InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel, _menu;
+        InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel;
         Vector2 _cancelFrom;
         bool _cancelBlocked;
         CellPicker _picker;
@@ -103,7 +104,6 @@ namespace Uninarok.World.View
             _position = _actions.FindAction("Position", true);
             _attackModifier = _actions.FindAction("AttackModifier", true);
             _skillCancel = _actions.FindAction("SkillCancel", true);
-            _menu = _actions.FindAction("Menu", false);
             _actions.Enable();
         }
 
@@ -219,7 +219,16 @@ namespace Uninarok.World.View
             else Mark(false, false, x, y, monster);
         }
 
-        // An armed skill owns the mouse: the press uses it, the other button or Esc drops it; nothing walks, turns or attacks. A use
+        // SPEC-0018 FR-3: o Esc desarma a skill; false quando não há nenhuma armada.
+        public bool TryCancelArmedSkill()
+        {
+            var skill = SkillUse?.Invoke();
+            if (skill == null || skill.State != SkillUseState.Armed) return false;
+            skill.Cancel();
+            return true;
+        }
+
+        // An armed skill owns the mouse: the press uses it, the other button drops it; nothing walks, turns or attacks. A use
         // the rules refuse (a cast or delay on the ground, a wrong target) leaves it armed and changes nothing.
         void StepArmed(OwnSkillUse skill, bool over, int x, int y, uint unit, bool walkable, bool monster)
         {
@@ -229,7 +238,6 @@ namespace Uninarok.World.View
             // SPEC-0018 FR-6: o botão direito sobre a interface, ao apertar ou ao soltar, não desarma.
             if (_skillCancel.WasReleasedThisFrame() && !_cancelBlocked && !IsBlocked(pointer)
                 && (pointer - _cancelFrom).sqrMagnitude <= ClickSlopPx * ClickSlopPx) cancel = true;
-            if (_menu != null && _menu.WasPressedThisFrame()) cancel = true;
 
             switch (RouteArmed(skill.ArmedTarget, _walk.WasPressedThisFrame(), cancel, over, unit))
             {

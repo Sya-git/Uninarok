@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Uninarok.World.View;
 
@@ -9,20 +8,17 @@ namespace Uninarok.World.UI
     /// <summary>
     /// The death prompt on the screen (SPEC-0011 FR-8; PLAN-0011 4.11, D8): a UI Toolkit window (<c>RestartPrompt.uxml</c>) with
     /// two buttons, "return to save point" and close, shown while <see cref="RestartPrompt.IsOpen"/>. Esc toggles it while dead,
-    /// except while something else has the keyboard (the dev command line). In every build.
+    /// through <see cref="TryEscape"/> (the <c>UiWorldBinder</c> reads the key). In every build.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UIDocument))]
     public sealed class RestartPromptView : MonoBehaviour
     {
         public WorldBootstrap World;
-        /// <summary>Its <c>WorldInputActions</c> give Esc (<c>World/Menu</c>); while its input is off Esc is ignored.</summary>
-        public OwnInput Input;
 
         UIDocument _document;
         VisualElement _window;
         Button _savePoint, _close;
-        InputAction _menu;
         bool _shown;
 
         internal Func<RestartPrompt> Prompt { get; set; }
@@ -44,7 +40,6 @@ namespace Uninarok.World.UI
             _close = root?.Q<Button>("close");
             if (_savePoint != null) _savePoint.clicked += OnSavePoint;
             if (_close != null) _close.clicked += OnClose;
-            _menu = Input != null && Input.Actions != null ? Input.Actions.FindAction("World/Menu") : null;
             _shown = true;
             Show(false);
         }
@@ -59,10 +54,19 @@ namespace Uninarok.World.UI
 
         void OnClose() => Prompt?.Invoke()?.Close();
 
+        // SPEC-0018 FR-3: o Esc abre ou fecha o aviso; false quando nada mudou (vivo, ou esperando a resposta).
+        public bool TryEscape()
+        {
+            var prompt = Prompt?.Invoke();
+            if (prompt == null) return false;
+            bool wasOpen = prompt.IsOpen;
+            prompt.ToggleByEscape();
+            return prompt.IsOpen != wasOpen;
+        }
+
         void Update()
         {
             var prompt = Prompt?.Invoke();
-            if (prompt != null && _menu != null && _menu.WasPressedThisFrame() && (Input == null || Input.InputEnabled)) prompt.ToggleByEscape();
             Show(prompt != null && prompt.IsOpen);
         }
 

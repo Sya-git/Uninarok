@@ -47,7 +47,7 @@
 - [x] **T3.1** [core] Criar `UiWorldBinder` com o bloqueio de ponteiro para `OwnInput` e `RoCameraInput`; `OwnInput` ignora o botão direito bloqueado; marcar o aviso de morte com `ui-blocks-world`; colocar o `UiWorldBinder` na cena `Bootstrap`, ligado às suas referências. Plan §4.4, §5. (FR-6)
   *Done when:* `UiWorldBinderPlayTests` do ponteiro e os testes existentes de `OwnInput` e `RoCameraInput` passam.
 
-- [ ] **T3.2** [core] Passar a leitura do `Esc` para o `UiWorldBinder`, com `TryCancelArmedSkill`, fechar janela e `TryEscape`; ajustar os testes antigos; ao sair do jogo, fechar todas as janelas (`CloseAll`); expor `HotkeysAllowed` e `InGame`. Plan §4.4, §7. (FR-1, FR-3, FR-6)
+- [x] **T3.2** [core] Passar a leitura do `Esc` para o `UiWorldBinder`, com `TryCancelArmedSkill`, fechar janela e `TryEscape`; ajustar os testes antigos; ao sair do jogo, fechar todas as janelas (`CloseAll`); expor `HotkeysAllowed` e `InGame`. Plan §4.4, §7. (FR-1, FR-3, FR-6)
   *Done when:* testes mostram a ordem de prioridade, o `Esc` ignorado ao digitar e que voltar à seleção de personagem fecha todas; testes de `OwnInput` e `RestartPromptView` passam.
 
 ## Phase 4: Arrasto e exemplo

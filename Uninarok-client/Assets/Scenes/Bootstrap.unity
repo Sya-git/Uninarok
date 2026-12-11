@@ -259,6 +259,8 @@ MonoBehaviour:
   Root: {fileID: 1246033312}
   Input: {fileID: 1746140162}
   CameraInput: {fileID: 1493915941}
+  World: {fileID: 1746140161}
+  Prompt: {fileID: 1789916484}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -560,7 +562,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.RestartPromptView
   World: {fileID: 1746140161}
-  Input: {fileID: 1746140162}
 --- !u!114 &1789916485
 MonoBehaviour:
   m_ObjectHideFlags: 0
