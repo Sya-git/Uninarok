@@ -33,7 +33,7 @@
 - [x] **T1.2** [core] Adicionar a `SkillRecord`, a `SkillCatalogAsset` e às consultas de `SkillDatabase` (`PrerequisitesOf`, `SpCost`, `SlotsOf`, `CastTimesOf`) os campos e a leitura do §4.1 e do §4.10 (`SkillCastTime`, `CastTimes`); asset antigo, com campos vazios, não lança. Plan §4.1, §4.10. (FR-1, FR-6, FR-9, FR-10)
   *Done when:* `SkillDatabaseTests` passa sem `[Ignore]`.
 
-- [ ] **T1.3** [core] Ler `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` em `ReadInfoList` (parâmetro `readBase`), com `log.Undecodable` para tipo errado ou par incompleto, e `TreeSlotsByJob` em `ReadTree`. Se o arquivo tiver outro campo de pré-requisito por job, parar e reportar, sem implementar. Plan §4.1. (FR-1, FR-4, FR-6, FR-9)
+- [x] **T1.3** [core] Ler `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` em `ReadInfoList` (parâmetro `readBase`), com `log.Undecodable` para tipo errado ou par incompleto, e `TreeSlotsByJob` em `ReadTree`. Se o arquivo tiver outro campo de pré-requisito por job, parar e reportar, sem implementar. Plan §4.1. (FR-1, FR-4, FR-6, FR-9)
   *Done when:* `RoSkillClientTablesTests` passa sem `[Ignore]`.
 
 - [ ] **T1.4** [core] `RoSkillDataBuilder` copia os campos e arrays novos para `SkillCatalogAsset`; job sem slot na entrada fica com -1; skill só do servidor fica sem SP; tempos de conjuração do db com a regra Renewal de fixa/variável; skill fora do db sem tempos. Plan §4.1, §4.10, §3. (FR-1, FR-6, FR-9, FR-10)

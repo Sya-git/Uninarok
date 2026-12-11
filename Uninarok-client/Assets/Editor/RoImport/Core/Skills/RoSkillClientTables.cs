@@ -28,7 +28,7 @@ namespace Uninarok.RoImport.Core.Skills
         public IReadOnlyDictionary<int, int> JobParent = new Dictionary<int, int>();
         public IReadOnlyDictionary<int, int[]> TreeByJob = new Dictionary<int, int[]>();
 
-        /// <summary>Slot (linha * 7 + coluna) de cada skill de <see cref="TreeByJob"/>, paralelo a ele (SPEC-0019 4.1). Stub da T1.1: lido na T1.3.</summary>
+        /// <summary>Slot (linha * 7 + coluna) de cada skill de <see cref="TreeByJob"/>, paralelo a ele (SPEC-0019 4.1), na mesma ordem.</summary>
         public IReadOnlyDictionary<int, int[]> TreeSlotsByJob = new Dictionary<int, int[]>();
 
         /// <summary>Linhas de descrição por skill, sem o título, já em rich text (SPEC-0019 4.10). Stub da T1.1: lido na T1.8 (ReadDescriptions).</summary>
@@ -195,6 +195,7 @@ namespace Uninarok.RoImport.Core.Skills
 
             var jobNames = ReverseNames(JobIds);
             var trees = new Dictionary<int, int[]>();
+            var treeSlots = new Dictionary<int, int[]>();
             foreach (var job in outer.Indexed.OrderBy(kv => kv.Key))
             {
                 string key = NameOrId(jobNames, job.Key);
@@ -208,8 +209,10 @@ namespace Uninarok.RoImport.Core.Skills
                 foreach (var slot in slots.Indexed) AddSlot(list, slot.Key, slot.Value, file, key, log);
                 list.Sort((a, b) => a.Key.CompareTo(b.Key));
                 trees[(int)job.Key] = list.Select(s => (int)s.Value).ToArray();
+                treeSlots[(int)job.Key] = list.Select(s => (int)s.Key).ToArray();
             }
             TreeByJob = trees;
+            TreeSlotsByJob = treeSlots;
             log.Decoded(file, trees.Count);
         }
 
@@ -234,7 +237,7 @@ namespace Uninarok.RoImport.Core.Skills
             Info = info;
         }
 
-        void ReadInfoList(IRoSource data, string file, string global, SkillLanguage language, bool readMaxLv,
+        void ReadInfoList(IRoSource data, string file, string global, SkillLanguage language, bool readBase,
                           Dictionary<int, RoSkillInfo> info, Dictionary<int, string> skillNames, RoSkillDecodeLog log)
         {
             string lua = Guarded(() => ReadLua(data, InfoFolder, file, RoLubEncoding.Cp1252, log), file, log);
@@ -265,11 +268,95 @@ namespace Uninarok.RoImport.Core.Skills
                 if (!info.TryGetValue(id, out var skill)) info[id] = skill = new RoSkillInfo();
                 if (fields.TryGet("SkillName", out var name) && name.TryGetString(out string text))
                     skill.Names[(int)language] = text;
-                if (readMaxLv && fields.TryGet("MaxLv", out var max) && max.TryGetInteger(out long level) && level >= 0 && level <= int.MaxValue)
-                    skill.MaxLv = (int)level;
+                if (readBase)
+                {
+                    if (fields.TryGet("MaxLv", out var max) && max.TryGetInteger(out long level) && level >= 0 && level <= int.MaxValue)
+                        skill.MaxLv = (int)level;
+                    ReadBaseFields(fields, skill, file, key, log);
+                }
                 count++;
             }
             log.Decoded(file, count);
+        }
+
+        // SPEC-0019 4.1: só a lista base tem estes campos. Tipo errado ou par incompleto deixa aquele valor vazio e vai para a listagem;
+        // campo ausente é vazio, sem aviso.
+        static void ReadBaseFields(RoLuaTable fields, RoSkillInfo skill, string file, string key, RoSkillDecodeLog log)
+        {
+            if (fields.TryGet("bSeperateLv", out var separate))
+            {
+                if (separate is RoLuaBoolean flag) skill.SeparateLevels = flag.Value;
+                else log.Undecodable(file, key, "bSeperateLv is not a boolean");
+            }
+
+            if (fields.TryGet("_NeedSkillList", out var needs))
+            {
+                var read = ReadNeeds(needs, out string reason, out string dropped);
+                if (read != null) skill.Needs = read;
+                if (reason != null) log.Undecodable(file, key, reason);
+                if (dropped != null) log.Undecodable(file, key, dropped);
+            }
+
+            if (fields.TryGet("SpAmount", out var sp))
+            {
+                var read = ReadSpAmount(sp);
+                if (read != null) skill.SpAmount = read;
+                else log.Undecodable(file, key, "SpAmount is not a table of integers >= 0");
+            }
+        }
+
+        // {{SKID, nível}, ...} na ordem do arquivo. Valor que não é tabela de pares completos: null (valor vazio) e o motivo.
+        // Par cuja skill o importador não conhece (nil em Lua, um furo na posição 1) sai sozinho e é listado em `dropped`.
+        static (int Skill, int Level)[] ReadNeeds(RoLuaValue value, out string reason, out string dropped)
+        {
+            reason = null;
+            dropped = null;
+            if (!(value is RoLuaTable table))
+            {
+                reason = "_NeedSkillList is not a table";
+                return null;
+            }
+
+            var pairs = new List<KeyValuePair<long, RoLuaValue>>();
+            for (int i = 0; i < table.Items.Count; i++) pairs.Add(new KeyValuePair<long, RoLuaValue>(i + 1, table.Items[i]));
+            foreach (var kv in table.Indexed) pairs.Add(kv);
+            pairs.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+            var result = new List<(int Skill, int Level)>();
+            foreach (var pair in pairs)
+            {
+                if (!(pair.Value is RoLuaTable p) || !p.TryGet(2, out var levelValue) || !levelValue.TryGetInteger(out long level)
+                    || level < 0 || level > int.MaxValue)
+                {
+                    reason = "_NeedSkillList has an incomplete pair (position " + pair.Key + ")";
+                    return null;
+                }
+                if (!p.TryGet(1, out var skillValue))
+                {
+                    dropped = "_NeedSkillList has a pair with a skill that is not in skillid.lub (position " + pair.Key + ")";
+                    continue;
+                }
+                if (!skillValue.TryGetInteger(out long skillId) || skillId < int.MinValue || skillId > int.MaxValue)
+                {
+                    reason = "_NeedSkillList has a pair whose skill is not an id (position " + pair.Key + ")";
+                    return null;
+                }
+                result.Add(((int)skillId, (int)level));
+            }
+            return result.ToArray();
+        }
+
+        // Tabela de inteiros >= 0, na ordem; qualquer outra coisa: null.
+        static int[] ReadSpAmount(RoLuaValue value)
+        {
+            if (!(value is RoLuaTable table) || table.Indexed.Count > 0 || table.Fields.Count > 0) return null;
+            var result = new int[table.Items.Count];
+            for (int i = 0; i < result.Length; i++)
+            {
+                if (!table.Items[i].TryGetInteger(out long sp) || sp < 0 || sp > int.MaxValue) return null;
+                result[i] = (int)sp;
+            }
+            return result;
         }
 
         static string Guarded(Func<string> read, string file, RoSkillDecodeLog log)

@@ -338,9 +338,7 @@ namespace Uninarok.RoImport.Tests
 
         // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9): campos novos da lista base e slots da árvore ----
 
-        const string SeparateLevelsPending = "T1.3: leitura de bSeperateLv, _NeedSkillList, SpAmount, MaxLv e dos slots (RoSkillClientTables)";
-
-        [Test, Ignore(SeparateLevelsPending)]
+        [Test]
         public void SkillInfoList_Reads_SeparateLevels_Needs_SpAmount_And_MaxLv_Of_The_Base_List()
         {
             AddSkillId();
@@ -367,7 +365,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(0, log.UndecodableEntries.Count, "ausente não gera aviso: " + string.Join("; ", log.UndecodableEntries));
         }
 
-        [Test, Ignore(SeparateLevelsPending)]
+        [Test]
         public void SkillInfoList_WrongTypes_Leave_That_Value_Empty_And_List_It_The_Rest_Is_Kept()
         {
             AddSkillId();
@@ -390,7 +388,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
         }
 
-        [Test, Ignore(SeparateLevelsPending)]
+        [Test]
         public void SkillInfoList_A_Need_With_An_Unknown_Skill_Drops_The_Pair_And_Lists_It()
         {
             AddSkillId();
@@ -403,7 +401,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
         }
 
-        [Test, Ignore(SeparateLevelsPending)]
+        [Test]
         public void The_Language_Lists_Do_Not_Fill_The_New_Fields_Only_The_Base_List_Does()
         {
             AddSkillId();
@@ -419,7 +417,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual("Basic Skill", t.Info[1].Names[(int)SkillLanguage.EnUs]);
         }
 
-        [Test, Ignore(SeparateLevelsPending)]
+        [Test]
         public void SkillTreeView_Keeps_The_Slot_Numbers_In_TreeSlotsByJob_Parallel_To_TreeByJob()
         {
             AddSkillId();
