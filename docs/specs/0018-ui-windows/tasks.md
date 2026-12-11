@@ -58,7 +58,7 @@
 - [x] **T4.2** [core] Criar a janela de exemplo `/uisample` (uma das janelas com o botão de minimizar) e listá-la em `docs/devtools-commands.md`. Plan §4.7. (FR-8)
   *Done when:* teste mostra o comando abrindo e fechando as duas janelas, e o código está só em `Uninarok.World.Dev`.
 
-- [ ] **T4.3** [core] Escrever `UiZeroAllocationPlayTests`. Plan §5, §6. (FR-1, FR-5)
+- [x] **T4.3** [core] Escrever `UiZeroAllocationPlayTests`. Plan §5, §6. (FR-1, FR-5)
   *Done when:* o teste passa com 0 B por frame com janelas abertas e paradas.
 
 ## Acceptance by the owner (not tasks)

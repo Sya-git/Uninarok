@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
@@ -7,6 +8,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.UIElements;
 using Uninarok.CameraRig;
 using Uninarok.Map;
@@ -416,6 +418,37 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
             Assert.IsFalse(_binder.InGame);
             Assert.IsFalse(_window.IsOpen || second.IsOpen, "FR-1: nada fica aberto");
+        }
+
+        // Critério de sucesso da SPEC-0018 (PLAN-0018 5): o trabalho por frame do binder (mapa pronto e Esc) e a consulta do
+        // ponteiro que ele liga ao jogo não alocam com janelas abertas e paradas.
+        [UnityTest]
+        public IEnumerator UiWorldBinder_PerFrameWork_WithOpenWindows_AllocatesNothing()
+        {
+            yield return InGameWithWindow();
+            OpenSecondWindow();
+            yield return Frames(30);
+
+            var update = (System.Action)System.Delegate.CreateDelegate(typeof(System.Action), _binder,
+                typeof(UiWorldBinder).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic));
+            System.Func<Vector2, bool> blocked = _input.Blocked;
+            Vector2 onWindow = OnWindow, onWorld = OnWorld;
+            update();
+            Assert.IsTrue(blocked(onWindow));
+            Assert.IsFalse(blocked(onWorld));
+            TestDelegate frames = () =>
+            {
+                for (int i = 0; i < 300; i++)
+                {
+                    update();
+                    blocked(onWindow);
+                    blocked(onWorld);
+                }
+            };
+
+            // Controle: a medição enxerga uma alocação.
+            Assert.That(() => { System.GC.KeepAlive(new byte[64]); }, UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory());
+            Assert.That(frames, UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory());
         }
 
         [UnityTest]
