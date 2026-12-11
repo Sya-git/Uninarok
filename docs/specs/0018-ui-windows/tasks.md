@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **How to use this file**
 - Branch: `feature/0018-ui-windows`.
@@ -14,7 +14,7 @@
 
 ## Phase 0: Prepare
 
-- [ ] **T0.1** [quick] Criar o assembly `Uninarok.UI` e os assemblies de teste EditMode e PlayMode de UI. Plan §3. (FR-1)
+- [x] **T0.1** [quick] Criar o assembly `Uninarok.UI` e os assemblies de teste EditMode e PlayMode de UI. Plan §3. (FR-1)
   *Done when:* os três `.asmdef` existem e o projeto compila sem novos warnings.
 
 ## Phase 1: Janelas

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Audience** | Architects, senior devs, AI |
 
 ## 1. Restrições e premissas
