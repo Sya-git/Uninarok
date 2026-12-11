@@ -667,6 +667,14 @@ As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de at
 | 254 e 514 sem dado nem referência; riscos do efeito 1 longos; 328 com ideogramas no meio da tela e sem a luz no monge | Corpo Fechado, Punhos Intensos, Disparo de Esferas, Punho de Asura | investigar; sem origem, parar e perguntar (D87) |
 | Depois do quadro de uma perna só, o GIF mostra um bote que o dado (`Skill` parado no quadro 4) não descreve | Impacto Psíquico, Disparo de Esferas | conferir no `UnitView` o que o dado produz e comparar quadro a quadro antes de mudar (D88) |
 
+**Sábio** (revisão 2026-12-11, décima primeira; FR-4, FR-5, FR-10; D89, D90). As dez reprovadas do commit `1d51cf1ba`. Vale o GIF (D35). Fatos conferidos nos renders, no log, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 225 e 236 a 242 sem dado: o chão e o conjurador não desenham nada. O rustnarok desenha em código (`prims/sage.rs`): no conjurador, quatro fitas em meia-lua que giram, abrem e somem em 110 ticks; em cada célula, um anel que abre em ciclo de 65 ticks (239 a 241) ou um quadrado deitado, aditivo, que respira (242) | Vulcão, Dilúvio, Furacão, Proteger Terreno | portar os valores para famílias existentes: anéis e fitas em `rising_bands`, quadrado em `layered_parts`; a parte de célula dura enquanto a unidade existe (D89) |
+| Duas auras no cast: o papel `Casting` já é uma aura (54 a 57) e o `StartCastEffects` toca também a do elemento. O rustnarok toca uma só (`cast_aura`) | as quatro Mudanças Elementais; fora da classe, toda skill com `Casting` 12 ou 54 a 59 (Ninja, Fúria Interior, Punho de Asura, `CH_SOULCOLLECT`) | `HideCastAura` nos `flags` dessas skills, só dado (D90) |
+| Aura de terra e vento trocada | Encantar com Ventania e com Terremoto, Furacão | já planejada na T23.1 |
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -930,6 +938,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D86 | O GIF vale sobre as alturas do rustnarok no 253 | Manter os 60 de altura |
 | D87 | Investigar antes de dar dado ao 254 e ao 514 | Efeito substituto |
 | D88 | Pose só muda depois de comparar no `UnitView` do client, não no palco de teste | Trocar já para `Attack` |
+| D89 | Áreas do Sábio portadas do rustnarok para famílias existentes; sem família que sirva, parar e perguntar | STR substituto; família nova sem consultar o owner |
+| D90 | Skill cujo papel `Casting` já é aura recebe `HideCastAura` (fica só a do `Casting`) | `Casting none` (a aura passaria a depender do elemento no servidor); lista de ids de aura no código do `SkillTimeline` |
 
 ## 9. Riscos
 
