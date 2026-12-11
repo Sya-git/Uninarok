@@ -26,6 +26,7 @@ namespace Uninarok.World
         int _chainCount;
         SkillDatabase _db;
         OwnSkills _skills;
+        readonly SkillPending _pending;
         int _points;                    // pontos restantes que o azul considera (FR-3)
         Dictionary<int, int> _chosen;   // skill -> nível escolhido do jogador (FR-4); só vale em skills com SeparateLevels
 
@@ -36,8 +37,9 @@ namespace Uninarok.World
         readonly List<(int Tab, int Id, int Depth)> _deferred = new List<(int, int, int)>();
         readonly List<(int Job, int Slot)> _warned = new List<(int, int)>();
 
-        public SkillTabs(int capacity)
+        public SkillTabs(int capacity, SkillPending pending)
         {
+            _pending = pending;
             capacity = Math.Max(capacity, 1);
             for (int t = 0; t < TabCount; t++)
             {
@@ -219,14 +221,35 @@ namespace Uninarok.World
                 Put((int)SkillTab.Etc, i, _etcIds[i], db, skills, 0);
         }
 
-        // O azul sem o hover (4.4): Upgradable do servidor, pontos sobrando e efetivo (aprendido + pendentes) abaixo do máximo.
-        // Sem dado de máximo, só o primeiro nível acima do aprendido. Os pendentes entram na T3.5 (hoje 0).
+        /// <summary>A skill está na árvore da cadeia (abas <c>First</c> e <c>Second</c>), não só na <c>Etc</c>.</summary>
+        public bool InTree(int id) => _treeIds.Contains(id);
+
+        // O azul sem o hover (4.4): Upgradable do servidor, pontos sobrando (já sem os pendentes) e efetivo (aprendido + pendentes) abaixo do máximo.
         bool IsRaisable(int id, in OwnSkill own)
         {
             if (!own.Upgradable || _points <= 0) return false;
-            int effective = Math.Max(own.Level, 0);
-            if (_db != null && _db.TryGetSkill(id, out var rec) && rec.MaxLevel > 0) return effective < rec.MaxLevel;
-            return effective < own.Level + 1;
+            return _pending.WithinMax(id, Math.Max(own.Level, 0) + _pending.Of(id) + 1);
+        }
+
+        // Pendentes, Raisable e o azul de uma célula das abas da árvore (a Etc nunca recebe).
+        void Decorate(ref SkillCell cell)
+        {
+            cell.Pending = _pending.Of(cell.SkillId);
+            cell.Raisable = _skills.TryGet(cell.SkillId, out var own) && IsRaisable(cell.SkillId, own);
+            cell.Look = cell.Raisable ? SkillCellLook.Blue : SkillCellLook.Plain;
+        }
+
+        /// <summary>Os pendentes ou os pontos mudaram: atualiza <c>Pending</c>, <c>Raisable</c> e o azul das células, sem refazer as abas.</summary>
+        public void RefreshPending(int points)
+        {
+            _points = points;
+            for (int t = 0; t < TabCount; t++)
+            {
+                if (t == (int)SkillTab.Etc) continue;
+                var cells = _cells[t];
+                for (int i = 0; i < cells.Length; i++)
+                    if (cells[i].SkillId != 0) Decorate(ref cells[i]);
+            }
         }
 
         bool IsFree(int tab, int index) => index >= _cells[tab].Length || _cells[tab][index].SkillId == 0;
@@ -259,7 +282,7 @@ namespace Uninarok.World
             {
                 cell.Target = own.Target;
             }
-            if (tab != (int)SkillTab.Etc && skills.TryGet(id, out own)) cell.Raisable = IsRaisable(id, own);
+            if (tab != (int)SkillTab.Etc) Decorate(ref cell);
             if (index + 1 > _used[tab]) _used[tab] = index + 1;
         }
     }

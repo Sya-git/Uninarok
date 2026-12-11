@@ -38,6 +38,7 @@ namespace Uninarok.World
         static readonly SkillCell EmptyCell = default;
 
         readonly SkillTabs _tabs;
+        readonly SkillPending _pending = new SkillPending();
         readonly ISkillLevelStore _store;
         readonly Dictionary<int, int> _levels = new Dictionary<int, int>(64);   // nível escolhido por skill (FR-4), do personagem carregado
         readonly List<int> _scratch = new List<int>(16);                        // ids a limpar ou limitar, fora da enumeração
@@ -52,7 +53,7 @@ namespace Uninarok.World
         public SkillWindowModel(ISkillLevelStore store, int capacity = 128)
         {
             _store = store;
-            _tabs = new SkillTabs(capacity);
+            _tabs = new SkillTabs(capacity, _pending);
         }
 
         public bool HasTab(SkillTab tab) => _tabs.HasTab(tab);
@@ -70,7 +71,7 @@ namespace Uninarok.World
         public int RowCell(SkillTab tab, int row) => _tabs.RowCell(tab, row);
         public int SkillPoints { get; private set; }
         public int Remaining => SkillPoints - PendingTotal;
-        public int PendingTotal => 0;
+        public int PendingTotal => _pending.Total;
         public bool Applying => false;
         public int Version { get; private set; }
 
@@ -88,6 +89,9 @@ namespace Uninarok.World
             if (_built && ReferenceEquals(db, _builtDb) && _job == _builtJob && listVersion == _builtListVersion
                 && character == _builtCharacter && points == _builtPoints && received == _builtListReceived)
                 return false;
+
+            _pending.Bind(db, session.Skills, _tabs);
+            ClearPendingOnExternalChange(db, listVersion, character, points);
 
             if (character != 0 && character != _loadedCharacter)
             {
@@ -133,10 +137,44 @@ namespace Uninarok.World
             Version++;
         }
 
-        public void Click(SkillTab tab, int i) { }
+        /// <summary>
+        /// FR-3: soma um nível pendente na skill da célula, com os pré-requisitos antes dela; nada muda se não cabe nos pontos
+        /// ou nos máximos. A <c>Etc</c> não recebe. Nada vai ao servidor antes do Aplicar.
+        /// </summary>
+        public void Click(SkillTab tab, int i)
+        {
+            if (!_built || tab == SkillTab.Etc || !_tabs.InRange(tab, i)) return;
+            int id = _tabs.At(tab, i).SkillId;
+            if (id == 0 || !_pending.TryRaise(id, Remaining)) return;
+            RefreshPending();
+        }
+
+        void RefreshPending()
+        {
+            _tabs.RefreshPending(Remaining);
+            Version++;
+        }
         public bool CanApply => false;
         public void Apply() { }
-        public void ResetPending() { }
+
+        /// <summary>FR-3: Resetar e fechar a janela descartam os pendentes, sem enviar nada.</summary>
+        public void ResetPending()
+        {
+            if (_pending.Total == 0) return;
+            _pending.Clear();
+            RefreshPending();
+        }
+
+        // Mudanças de fora (4.4): job, personagem ou catálogo novos, pontos abaixo do pendente ou lista em que algo não cabe mais
+        // limpam tudo. Com Aplicar em curso (T3.6) as mudanças da lista e dos pontos são as respostas esperadas.
+        void ClearPendingOnExternalChange(SkillDatabase db, int listVersion, int character, int points)
+        {
+            if (_pending.Total == 0) return;
+            bool changed = !_built || _job != _builtJob || character != _builtCharacter || !ReferenceEquals(db, _builtDb);
+            if (!changed && !Applying)
+                changed = points < _pending.Total || (listVersion != _builtListVersion && !_pending.StillFits());
+            if (changed) _pending.Clear();
+        }
         public void Hover(SkillTab tab, int i) { }
         public int HoverChanges => 0;
 

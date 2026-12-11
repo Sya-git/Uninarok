@@ -23,7 +23,7 @@ namespace Uninarok.World.Tests
 
         // ---- pendentes (T3.5, FR-3) ----
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void WithZeroPoints_NothingIsBlue()
         {
             using var r = Open(Acolyte, 0, L(Heal, 3, up: true), L(IncreaseAgi, 1, up: true));
@@ -37,7 +37,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, m.SkillPoints);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void BlueLook_FollowsRaisable_AndGoesAwayWhenPointsAreSpentInPending()
         {
             using var r = Open(Acolyte, 1, L(Heal, 5, up: true), L(IncreaseAgi, 0));
@@ -52,7 +52,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(m.Cell(SkillTab.First, Heal_(m)).Raisable);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void OnePoint_ClickOnDecreaseAgi_GivesPlusOne_RemainingZero_AndSendsNothing()
         {
             using var r = Open(Acolyte, 1, L(Heal, 3, up: true), L(IncreaseAgi, 1, up: true), L(DecreaseAgi, 0, up: true));
@@ -69,7 +69,7 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(SkillCellLook.Blue, m.Cell(SkillTab.First, Heal_(m)).Look, "sem pontos sobrando nada fica azul");
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void ResetPending_RemovesPending_WithoutSending()
         {
             using var r = Open(Acolyte, 1, L(Heal, 3, up: true), L(IncreaseAgi, 1, up: true), L(DecreaseAgi, 0, up: true));
@@ -85,7 +85,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, r.Rig.Client.Sent.Count);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void ClosingTheWindow_DiscardsPending_AndSendsNothing()
         {
             // Fechar (X, Esc, Alt+S, CloseAll) chega ao modelo como ResetPending (4.4, D25).
@@ -102,7 +102,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, r.Rig.Client.Sent.Count);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void ClickOnAGraySkill_AddsPrerequisitesBeforeIt_OnlyWhenThePointsSuffice()
         {
             // Curar 3 aprendida; Aumentar Agilidade em 0 (liberada) e Diminuir Agilidade nem listada pelo servidor.
@@ -124,7 +124,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, m2.Remaining);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void ClickOnAGraySkillWithMetPrerequisites_AddsOnlyItsOwnPlusOne()
         {
             // Captura 3: skill cinza com pré-requisitos já cumpridos recebe só o seu +1.
@@ -138,7 +138,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, m.Remaining);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void Click_RespectsTheMaximumLevel()
         {
             using var r = Open(Swordman, 3, L(Endure, 10, up: true), L(Cure, 1, up: true));
@@ -152,7 +152,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(m.Cell(SkillTab.First, endure).Raisable);
         }
 
-        [Test, Ignore("T3.5: pendentes")]
+        [Test]
         public void Etc_NeverGetsPending()
         {
             using var r = Open(Swordman, 2, Sword, L(Teleport, 1, up: true));
@@ -239,7 +239,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, m.PendingTotal, "Resetar também");
         }
 
-        [Test, Ignore("T3.5: limpeza por mudança de fora (pontos)")]
+        [Test]
         public void ServerPointsBelowPending_ClearAllPending()
         {
             using var r = Open(Acolyte, 2, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));

@@ -258,7 +258,7 @@ namespace Uninarok.World.Tests
         }
 
         // Duplo clique (D24): cada clique soma pendente e o segundo também usa; o +1 do primeiro não é desfeito.
-        [Test, Ignore("T3.5: pendentes (o Use é da T3.3)")]
+        [Test]
         public void DoubleClick_OnABlueSkillWithTwoPoints_LeavesPlusTwo_AndUsesTheSkill()
         {
             using var r = Open(Swordman, 2, L(Endure, 3, up: true));

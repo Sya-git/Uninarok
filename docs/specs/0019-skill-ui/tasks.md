@@ -124,7 +124,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T3.4** [core] Implementar o modo lista no modelo: `RowCount`, `RowCell`, SP do nível escolhido, `Raisable` e passiva sem SP. Plan §4.3. (FR-9)
   *Done when:* os casos de lista de `SkillWindowModelTests` passam sem `[Ignore]`.
 
-- [ ] **T3.5** [core] Implementar pendentes: `Click` com pré-requisitos na ordem, `Remaining`, azul, `ResetPending`, e a limpeza por mudança de fora (pontos, lista, job ou personagem). Plan §4.4. (FR-3)
+- [x] **T3.5** [core] Implementar pendentes: `Click` com pré-requisitos na ordem, `Remaining`, azul, `ResetPending`, e a limpeza por mudança de fora (pontos, lista, job ou personagem). Plan §4.4. (FR-3)
   *Done when:* os casos de pendentes de `SkillPendingTests` passam sem `[Ignore]`.
 
 - [ ] **T3.6** [critical] Implementar o Aplicar: fila enviada um pedido por vez com `OwnSkillUse.Learn`, avanço por `SKILL_LEVEL_UP` e `SKILL_LIST`, para sem resposta em `ApplyReplyMs` mantendo a fila, e fechar durante o Aplicar sem enviar mais nada. Plan §4.4, D8, D25, D26. (FR-3)
