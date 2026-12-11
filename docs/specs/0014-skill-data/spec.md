@@ -110,3 +110,4 @@ Nenhuma.
 | 2026-12-10 | Conferência do Templário (10 reprovadas): efeitos 222, 226, 249, 252, 336 e os tubos do 248; Crux Divinum uma vez no pacote; Crux Magnum só no conjurador; altura do 246 e do 251; tinta de corpo a decidir (PLAN-0014 D77 a D82). | FR-4, FR-5, FR-10 |
 | 2026-12-10 | Conferência do Monge (9 reprovadas): ação de ataque nos Punhos Intensos; efeitos de combo uma vez por pacote; efeitos 261, 264, 265, 267 e tremor do 330; cortinas do 253; origens a investigar (PLAN-0014 D83 a D88). | FR-4, FR-5, FR-10 |
 | 2026-12-11 | Conferência do Sábio (10 reprovadas): áreas de chão e fitas do conjurador (225, 236 a 242); uma aura só no cast quando o papel `Casting` já é aura (PLAN-0014 D89 e D90). | FR-4, FR-5, FR-10 |
+| 2026-12-11 | Conferência do Arruaceiro (6 reprovadas): efeitos 274, 275 e 276; ataque no Confinamento; tinta de corpo do 602; texto do Graffiti sob proposta; poses e anel a conferir no client (PLAN-0014 D91 a D95). | FR-4, FR-5, FR-10 |

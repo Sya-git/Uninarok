@@ -675,6 +675,19 @@ As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de at
 | Duas auras no cast: o papel `Casting` já é uma aura (54 a 57) e o `StartCastEffects` toca também a do elemento. O rustnarok toca uma só (`cast_aura`) | as quatro Mudanças Elementais; fora da classe, toda skill com `Casting` 12 ou 54 a 59 (Ninja, Fúria Interior, Punho de Asura, `CH_SOULCOLLECT`) | `HideCastAura` nos `flags` dessas skills, só dado (D90) |
 | Aura de terra e vento trocada | Encantar com Ventania e com Terremoto, Furacão | já planejada na T23.1 |
 
+**Arruaceiro** (revisão 2026-12-11, décima segunda; FR-4, FR-5, FR-10; D91 a D95). As seis reprovadas do commit `81d3e0f01`. Vale o GIF (D35). Fatos conferidos nos renders, nos GIFs quadro a quadro, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 274, 275 e 276 sem desenho (274 e 275 só com som, 276 sem linha). O rustnarok desenha em código: 120 moedas `#FAFA9B` (`prims/shards.rs`), 80 faíscas `#8282FA` e 80 riscos `#41B8F0` com `lens2.tga` (`prims/monk.rs`). Cada um tem atraso próprio de 0,3 a 0,65 s, o mesmo do GIF | Afanar, Apunhalar, Ataque Surpresa | portar para famílias existentes (D91) |
+| 602 é o alvo piscando em vermelho e tremendo, e o client não tem tinta de corpo | Confinamento | entra na mesma proposta do 599 (T28.6). As mãos de sombra (604) são visual de estado (EFST 200 e 201): `docs/specs/BACKLOG.md` (D92) |
+| `RG_CLOSECONFINE` sem linha em `motions`: cai na pose de cast. O GIF mostra o ataque com adaga | Confinamento | linha `Use = Attack` (D93) |
+| O texto do chão vem do pacote da unidade, e o client não o desenha; não há referência no rustnarok | Graffiti | levantar o pacote e a fonte, propor ao owner antes de código (D94) |
+| Pose ou instante da ação diferem do GIF: agachado no Graffiti; ataque 0,45 s depois dos números no Ataque Surpresa | Graffiti, Ataque Surpresa | comparar no `UnitView` antes de mudar (D95) |
+| O anel do golpe 0 sai de perfil quando o alvo está a leste; no GIF aparece aberto, de frente | Rapto | causa geral (PLAN-0012 D63): levar ao owner com as imagens, sem mudar aqui (D95) |
+
+Os estilhaços do 227 não entram: no GIF eles não aparecem antes do teletransporte (D91).
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -940,6 +953,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D88 | Pose só muda depois de comparar no `UnitView` do client, não no palco de teste | Trocar já para `Attack` |
 | D89 | Áreas do Sábio portadas do rustnarok para famílias existentes; sem família que sirva, parar e perguntar | STR substituto; família nova sem consultar o owner |
 | D90 | Skill cujo papel `Casting` já é aura recebe `HideCastAura` (fica só a do `Casting`) | `Casting none` (a aura passaria a depender do elemento no servidor); lista de ids de aura no código do `SkillTimeline` |
+| D91 | Portar 274, 275 e 276 do rustnarok para famílias existentes; sem família que sirva, parar e perguntar. O 227 fica sem desenho | STR substituto; portar o 227, que o GIF não mostra |
+| D92 | O 602 usa a tinta de corpo do D82; o 604 é visual de estado, do BACKLOG | tocar o 604 no uso, sem o estado que o encerra |
+| D93 | `RG_CLOSECONFINE` com `Attack` em `motions` | manter a pose `Skill` |
+| D94 | Texto do Graffiti: proposta ao owner antes de código | desenhar um texto fixo ou uma textura no lugar |
+| D95 | Pose e anel só mudam depois de comparar no client e, o anel, falar com o owner | ajustar o anel só para o Rapto |
 
 ## 9. Riscos
 

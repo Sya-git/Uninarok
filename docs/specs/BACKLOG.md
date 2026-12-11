@@ -106,6 +106,7 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014 T13.1) `Assets/Data/Effects/Authored/texture/effect/_authored/magnumbreak/ring.cylinder.asset`: sem nenhuma linha que o use depois que o efeito 17 virou `layered_parts`.
 - (SPEC-0014, conferência visual) Visual de estado do Sight / Chama Reveladora (`MG_SIGHT`): a chama que gira em volta do personagem enquanto o estado dura (no GIF do browiki) não é desenhada; precisa de efeitos por status, como o visual das músicas e danças acima.
 - (SPEC-0014, conferência visual) Visuais de estado do Ferreiro e do Sacerdote: cor no personagem (Adrenalina Concentrada, Força Violenta), estrelas de atordoamento (Martelo de Thor) e balão de silêncio (Lex Divina).
+- (SPEC-0014, conferência do Arruaceiro) Visual de estado do Confinamento (`RG_CLOSECONFINE`): as mãos de sombra (efeito 604, EFST 200 e 201) nos dois personagens enquanto o estado dura não são desenhadas; o sprite já está na tabela de efeitos.
 - `SkillTimeline.PerBlowEffect` não lê `PerBlowRule.DamageTypes` (`perblow-damagetype` em `globals/base.csv` é importado e ignorado).
 - `SM_BASH` e `AC_DOUBLE` têm `Casting 16` duas vezes (importado e autorado somados); hoje invisível porque o cast é zero.
 - (SPEC-0014, conferência visual) O cliente não desenha carrinho: a troca de aparência de `MC_CHANGECART` e `MC_CARTDECORATE` não aparece.
