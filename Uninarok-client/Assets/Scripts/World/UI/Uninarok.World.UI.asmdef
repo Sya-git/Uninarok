@@ -5,6 +5,8 @@
         "Uninarok.World",
         "Uninarok.World.View",
         "Uninarok.SkillData",
+        "Uninarok.UI",
+        "Uninarok.CameraRig",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

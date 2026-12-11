@@ -201,6 +201,7 @@ public sealed class UiIconDrag
 
 - Tudo na main thread.
 - O `UiRoot` é um objeto da cena `Bootstrap`, com seu `UIDocument`. Sua ordem de ordenação fica acima dos rótulos de skill.
+- O `UiWorldBinder` também vive na cena `Bootstrap`, no mesmo objeto do `UiRoot`, ligado a ele, ao `OwnInput` e ao `RoCameraInput`.
 - Sem trabalho por frame além de comparar a altura da tela e ler o `Esc`. Nada disso aloca.
 
 ## 6. Plano de testes

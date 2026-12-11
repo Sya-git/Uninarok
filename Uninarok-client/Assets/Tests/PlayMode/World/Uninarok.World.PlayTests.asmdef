@@ -24,6 +24,7 @@
         "Uninarok.Audio.Testing",
         "Uninarok.Audio.World",
         "Uninarok.World.UI",
+        "Uninarok.UI",
         "Uninarok.SkillData",
         "Unity.InputSystem.TestFramework",
         "Unity.Addressables.Editor"
