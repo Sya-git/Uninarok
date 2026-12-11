@@ -1,0 +1,129 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Uninarok.UI
+{
+    // SPEC-0018 FR-1, FR-2, FR-5, FR-6; PLAN-0018 4.1, 4.3, 4.4 e 5. Raiz da interface: escala, camadas e janelas.
+    // A ordem de execução fica depois do UIDocument (-100), para o rootVisualElement existir no Awake, e antes das telas
+    // (0 em diante), para elas já montarem a árvore no painel da cópia.
+    [DefaultExecutionOrder(-90)]
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(UIDocument))]
+    public sealed class UiRoot : MonoBehaviour
+    {
+        const string BlocksWorldClass = "ui-blocks-world";
+
+        [SerializeField] internal UiSettings settings;
+        [SerializeField] internal UiSkin skin;
+        // Assets/UI/Window.uss: o UiWindow não o carrega sozinho.
+        [SerializeField] internal StyleSheet windowStyles;
+
+        PanelSettings _panelSettings;
+        int _screenHeight;
+        int _referenceHeight;
+        float _multiplier;
+
+        public UiWindowManager Windows { get; private set; }
+        public UiSkin Skin => skin;
+        public UiIconDrag Drag { get; private set; }
+
+        // Blocos sem título: abaixo das janelas, acima dos rótulos de skill.
+        public VisualElement HudLayer { get; private set; }
+
+        // Acima das janelas: fantasma do arrasto e tooltips.
+        public VisualElement Overlay { get; private set; }
+
+        public IWindowPositionStore Positions { get; private set; }
+
+        // screen: pixels de tela com a origem embaixo à esquerda, como no Input System.
+        public bool IsOverUi(Vector2 screen)
+        {
+            IPanel panel = HudLayer?.panel;
+            if (panel == null) return false;
+
+            Vector2 at = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y));
+            for (VisualElement element = panel.Pick(at); element != null; element = element.parent)
+            {
+                if (element.ClassListContains(BlocksWorldClass)) return true;
+            }
+
+            return false;
+        }
+
+        void Awake()
+        {
+            var document = GetComponent<UIDocument>();
+            _panelSettings = MoveDocumentsToRuntimeCopy(document.panelSettings);
+            ApplyScale();
+
+            // A raiz não pode pegar o ponteiro: ela cobre a tela por cima dos outros documentos.
+            VisualElement root = document.rootVisualElement;
+            Stretch(root);
+            if (windowStyles != null) root.styleSheets.Add(windowStyles);
+
+            HudLayer = AddLayer(root, "hud-layer");
+            VisualElement windowLayer = AddLayer(root, "window-layer");
+            Overlay = AddLayer(root, "overlay");
+
+            Positions = new WindowPositionStore();
+            Windows = new UiWindowManager(windowLayer, Positions);
+            Drag = new UiIconDrag();
+        }
+
+        void Update() => ApplyScale();
+
+        void OnDestroy()
+        {
+            if (_panelSettings != null) Destroy(_panelSettings);
+        }
+
+        // Os documentos do mesmo PanelSettings passam juntos para a cópia, para ficarem num painel só; o asset não muda.
+        static PanelSettings MoveDocumentsToRuntimeCopy(PanelSettings source)
+        {
+            PanelSettings copy = Instantiate(source);
+            copy.name = source.name + " (runtime)";
+            foreach (UIDocument document in FindObjectsByType<UIDocument>(FindObjectsInactive.Include))
+            {
+                // Um documento filho segue o painel do pai.
+                if (document.parentUI == null && document.panelSettings == source) document.panelSettings = copy;
+            }
+
+            return copy;
+        }
+
+        // Só grava quando a altura da tela ou a configuração muda.
+        void ApplyScale()
+        {
+            int screenHeight = Screen.height;
+            if (screenHeight == _screenHeight && settings.ReferenceHeight == _referenceHeight &&
+                settings.Multiplier == _multiplier)
+            {
+                return;
+            }
+
+            _screenHeight = screenHeight;
+            _referenceHeight = settings.ReferenceHeight;
+            _multiplier = settings.Multiplier;
+            _panelSettings.scale = UiScale.For(_screenHeight, _referenceHeight, _multiplier);
+        }
+
+        static VisualElement AddLayer(VisualElement root, string layerName)
+        {
+            var layer = new VisualElement { name = layerName };
+            Stretch(layer);
+            root.Add(layer);
+            return layer;
+        }
+
+        // Cobre o pai inteiro sem pegar o ponteiro.
+        static void Stretch(VisualElement element)
+        {
+            element.pickingMode = PickingMode.Ignore;
+            element.style.position = Position.Absolute;
+            element.style.left = 0f;
+            element.style.top = 0f;
+            element.style.right = 0f;
+            element.style.bottom = 0f;
+        }
+    }
+}

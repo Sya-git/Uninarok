@@ -33,7 +33,7 @@
 
 ## Phase 2: Raiz, escala e aparência
 
-- [ ] **T2.1** [core] Criar `UiSettings`, `UiRoot` (escala em cópia do `PanelSettings`, camadas `HudLayer`, janelas e `Overlay`, `IsOverUi`, expõe `Windows`, `Skin`, `Drag`, `HudLayer`, `Overlay` e `Positions`) e colocá-lo na cena `Bootstrap`; escrever `UiDragMoverPlayTests` com um bloco na `HudLayer`. Plan §4.1, §4.3, §4.4, §5. (FR-1, FR-2, FR-5, FR-6)
+- [x] **T2.1** [core] Criar `UiSettings`, `UiRoot` (escala em cópia do `PanelSettings`, camadas `HudLayer`, janelas e `Overlay`, `IsOverUi`, expõe `Windows`, `Skin`, `Drag`, `HudLayer`, `Overlay` e `Positions`) e colocá-lo na cena `Bootstrap`; escrever `UiDragMoverPlayTests` com um bloco na `HudLayer`. Plan §4.1, §4.3, §4.4, §5. (FR-1, FR-2, FR-5, FR-6)
   *Done when:* teste PlayMode mostra a escala de `UiScale` aplicada, `IsOverUi` verdadeiro só sobre uma janela ou um bloco `ui-blocks-world` e as camadas na ordem do plano; `UiDragMoverPlayTests` passa; `GamePanelSettings.asset` não muda ao sair do play.
 
 - [ ] **T2.2** [core] Criar `UiSkin` e aplicá-la à `UiWindow`, com o estilo simples e um aviso por peça ausente, inclusive o botão de minimizar. Plan §4.5. (FR-4)
