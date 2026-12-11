@@ -164,8 +164,9 @@ Pré-requisitos cliente × servidor (107)
 
 ## Phase 5: Verificação
 
-- [ ] **T5.1** [quick] Rodar os grupos de teste desta spec (`Tests/*/SkillData`, `RoImport/Skills`, `World`, `World/Skills`, `World/UI`) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
+- [x] **T5.1** [quick] Rodar os grupos de teste desta spec (`Tests/*/SkillData`, `RoImport/Skills`, `World`, `World/Skills`, `World/UI`) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
   *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
+  *Resultado (2026-12-11):* 36 classes EditMode e 7 PlayMode, uma a uma, todas verdes e sem testes ignorados (ex.: SkillDatabaseTests 30, RoSkillDataBuilderTests 75, SkillDataReferenceTests 47, SkillWindowModelTests 23, SkillPendingTests 20; PlayMode SkillWindowPlayTests 9, ListPlayTests 10, PortraitPlayTests 4, AllocationPlayTests 2, SkillDescriptionPlayTests 14). Um UAL0010 novo em `SkillWindowKit.cs` foi corrigido com `[NoAutoStaticsCleanup]`; os warnings que restam no log são de arquivos que esta spec não tocou (SkillDevTests, SkillTestKit, SkillTimelineUseTests, SoundLoadDriverTests).
 
 ## Acceptance by the owner (not tasks)
 

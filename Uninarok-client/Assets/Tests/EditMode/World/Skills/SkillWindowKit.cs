@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Uninarok.Networking.Data;
 using Uninarok.SkillData;
@@ -32,6 +33,7 @@ namespace Uninarok.World.Tests
     /// O catálogo pequeno e as sessões das janelas de skills (SPEC-0019, PLAN-0019 6): montado à mão a partir do 4.1, sem dados do cliente.
     /// Jobs: Novice 0, Swordman 1, Acolyte 4, Knight 7 (← Swordman), Wizard 9; SP e pré-requisitos como no cliente.
     /// </summary>
+    [NoAutoStaticsCleanup] // definições somente leitura, nada a reiniciar
     internal static class SkillWindowKit
     {
         public const int Novice = 0, Swordman = 1, Acolyte = 4, Knight = 7, Wizard = 9;
