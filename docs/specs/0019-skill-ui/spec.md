@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing |
+| **Status** | Implemented |
 | **Created** | 2026-12-06 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (janelas, aparência, input), [SPEC-0015](../0015-skills/spec.md) (lista de skills, uso), [SPEC-0014](../0014-skill-data/spec.md) (catálogo), [SPEC-0010](../0010-world-session/spec.md) (sessão, cursor), [SPEC-0008](../0008-sprite-catalog/spec.md) (ícones), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |

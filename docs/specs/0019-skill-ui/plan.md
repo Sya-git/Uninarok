@@ -1,6 +1,6 @@
 # PLAN-0019: Janela de skills
 
-| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, skin, input e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md) (usados sem redefinir); `OwnSkills`, `OwnSkillUse` do [PLAN-0015](../0015-skills/plan.md) §4.2, §4.3; catálogo do [PLAN-0014](../0014-skill-data/plan.md) §4.1-§4.3 (anotado no §4.3); ícones do [PLAN-0008](../0008-sprite-catalog/plan.md). Normativos: [PARAMETER_CHANGE.md](../0001-networking-core/Packets/In/MapServer/PARAMETER_CHANGE.md), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md). Referência visual: as capturas do cliente original enviadas pelo responsável em 2026-12-09 (acólito com 0 pontos; noviço com 1 ponto; clique pendente em Diminuir Agilidade; hover com pré-requisitos; a janela inteira numa tela 2K, medida no §4.5). Personagem da janela (FR-8): `UnitView`, `UnitSystem` e `UnitPreviewStage` do [PLAN-0009](../0009-unit-display/plan.md); `WorldPresenter` e `EntityLookMapping` do [PLAN-0010](../0010-world-session/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -532,7 +532,7 @@ public sealed class SkillDescriptionWindow
 
 - **Descrição: dados** (formato conferido pelo responsável em 2026-12-09 com o GRF). `RoSkillClientTables.ReadDescriptions` lê `luafiles514/lua files/skillinfoz/skilldescript.lub` (1426 entradas; o de `datainfo` é outro, mais antigo, e não é lido) por `RoLubReader` + `RoLuaReader`, com `SKID` importado, no encoding dos textos pt-BR do cliente (o de `skillinfolist*`). Global `SKILL_DESCRIPT = { [SKID.X] = { "Título", "linha", … } }`:
   - A 1ª linha é o título e não é guardada (a janela usa `DisplayName`). As outras são linhas prontas: "Nível máximo", "Pré-requisitos", "Tipo", "Descrição:", o texto e a tabela por nível ("Nível l Teleporte l Custo de SP", "[Nv 1]: … l …").
-  - `^RRGGBB` vira `<color=#RRGGBB>`; `^000000` fecha a cor (preto é a cor do texto); cor aberta no fim da linha é fechada ali. `<` literal é escapado.
+  - `^RRGGBB` vira `<color=#RRGGBB>`; `^000000` fecha a cor (preto é a cor do texto); cor aberta no fim da linha é fechada ali. `<` literal é escapado (`&lt;`); o UI Toolkit não decodifica entidades, então a janela de descrição troca `&lt;` por `<noparse><</noparse>` ao abrir (T4.9).
   - Nas linhas de tabela (começam com `Nível l ` ou `[Nv `), o separador ` l ` vira ` | `, como o cliente mostra.
   - Entrada que não é tabela de strings: `log.Undecodable`, sem descrição.
 - **Asset próprio** (`Data/Skills/SkillDescriptions.asset`, gravado pelo mesmo menu do catálogo), fora do `SkillCatalog.asset`: o texto é grande e só a interface o usa. O `SkillWindowBinder` tem o campo `Descriptions` (referência direta).
