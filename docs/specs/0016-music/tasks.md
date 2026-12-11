@@ -33,7 +33,7 @@
 
 ## Fase 2: Música
 
-- [ ] **T2.1** [core] Implementar `IMusicPlayer`, `IMusicClipLoader` e `MusicPlayer`, com os falsos de teste, `MusicPlayerTests` e `MusicControlTests` (plano §4.3, §5, §6). (FR-1, FR-2, FR-3, FR-4, FR-6)
+- [x] **T2.1** [core] Implementar `IMusicPlayer`, `IMusicClipLoader` e `MusicPlayer`, com os falsos de teste, `MusicPlayerTests` e `MusicControlTests` (plano §4.3, §5, §6). (FR-1, FR-2, FR-3, FR-4, FR-6)
   *Done when:* `MusicPlayerTests` e `MusicControlTests` passam.
 
 - [ ] **T2.2** [core] Implementar `AddressablesMusicClipLoader` (plano §4.3). (FR-1)

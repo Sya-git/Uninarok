@@ -121,3 +121,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência do Caçador) O falcão do Caçador não é desenhado (visual de opção do personagem, como o carrinho); no Ataque Aéreo e no Alerta o GIF o mostra voando.
 - (SPEC-0014, conferência do Caçador) A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) não é mostrada sobre a caixa.
 - (SPEC-0016, T1.4) `mp3nametable.txt` linha 809 (`moc_ruins.rsw#bgm\52.mp3#`, uma só barra invertida) é rejeitada pelo `RoMp3NameTable`; `moc_ruins` fica sem música.
+- `Uninarok-client/Assets/Tests/EditMode/Audio/SoundBootTests.cs` (linhas 47 e 62): aviso CS0618 de `FindFirstObjectByType` obsoleto a cada compilação; visto na SPEC-0016 T2.1.
