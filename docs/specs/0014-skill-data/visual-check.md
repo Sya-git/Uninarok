@@ -14,11 +14,11 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 233
-- aprovada: 74
-- reprovada: 57
+- não conferida: 220
+- aprovada: 77
+- reprovada: 66
 - sem GIF: 0
-- fora do escopo: 2
+- fora do escopo: 3
 
 ## Lista
 
@@ -157,19 +157,19 @@ Contagens (skills na lista: 366):
 | 257 | CR_DEFENDER | Defending Aura | Aura Sagrada | JT_CRUSADER | Caster 222; Target 222; Hit 0 | reprovada | O cilindro branco em volta do cruzado (uns 2,7 s no GIF) não aparece: o 222 não tem dado. |
 | 258 | CR_SPEARQUICKEN | Spear Quicken | Rapidez com Lança | JT_CRUSADER | Caster 250; Target 250; Hit 0 | aprovada | Esfera e raios do str 250 como no GIF; o pico vem uns 90 ms depois e a esfera é um pouco menor. O corpo dourado é visual de status, fora desta conferência. |
 | 1002 | CR_SHRINK | Shrink | Submissão | JT_CRUSADER | Caster 599; Target 599; PorGolpe 16 | reprovada | Os clarões amarelo e branco no corpo (de +40 a +190 ms no GIF) não aparecem: o 599 não tem dado. |
-| 261 | MO_CALLSPIRITS | Summon Spirit Sphere | Invocar Esfera Espiritual | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
-| 262 | MO_ABSORBSPIRITS | Spiritual Sphere Absorption | Absorver Esferas Espirituais | JT_MONK | Caster 253; Hit 0; Success 253; PorGolpe 16 | não conferida |  |
-| 264 | MO_BODYRELOCATION | Snap | Passo Etéreo | JT_MONK | Target 166; Hit 0; Success 166 | não conferida |  |
-| 266 | MO_INVESTIGATE | Occult Impaction | Impacto Psíquico | JT_MONK | Caster 264, 267; Target 267; Hit 0 | não conferida |  |
-| 267 | MO_FINGEROFFENSIVE | Throw Spirit Sphere | Disparo de Esferas Espirituais | JT_MONK | Caster 265; Target 265; Hit 1 | não conferida |  |
-| 268 | MO_STEELBODY | Mental Strength | Corpo Fechado | JT_MONK | Caster 261; Target 254; Hit 0 | não conferida |  |
-| 269 | MO_BLADESTOP | Root | Dilema | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
-| 270 | MO_EXPLOSIONSPIRITS | Fury | Fúria Interior | JT_MONK | Caster 261; Casting 12; Hit 0; PorGolpe 16 | não conferida |  |
-| 271 | MO_EXTREMITYFIST | Guillotine Fist | Punho Supremo de Asura | JT_MONK | Target 328, 510; Casting 12; Hit 266 | não conferida |  |
-| 272 | MO_CHAINCOMBO | Raging Quadruple Blow | Combo Quádruplo | JT_MONK | Caster 263; Target 262, 273; Hit 0 | não conferida |  |
-| 273 | MO_COMBOFINISH | Raging Thrust | O Último Dragão | JT_MONK | Target 330; Hit 0 | não conferida |  |
-| 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito; PorGolpe 16 | não conferida |  |
-| 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514; Success 514 | não conferida |  |
+| 261 | MO_CALLSPIRITS | Summon Spirit Sphere | Invocar Esfera Espiritual | JT_MONK | sem efeito; PorGolpe 16 | aprovada | Aura de cast e nome como no GIF; nada mais toca no uso. A aura some no fim do cast e no GIF esmaece por uns 300 ms. A esfera é visual de estado, fora desta conferência. |
+| 262 | MO_ABSORBSPIRITS | Spiritual Sphere Absorption | Absorver Esferas Espirituais | JT_MONK | Caster 253; Hit 0; Success 253; PorGolpe 16 | reprovada | As cortinas azuladas do 253 têm a cor do GIF (conferida sobre fundo verde), mas sobem muito mais (passam do topo do quadro; no GIF vão até pouco acima da cabeça), são mais densas e duram um pouco mais. O número de SP é do combate. |
+| 264 | MO_BODYRELOCATION | Snap | Passo Etéreo | JT_MONK | Target 166; Hit 0; Success 166 | fora do escopo | O servidor só envia o movimento instantâneo, sem pacote de skill; o rastro do GIF é visual de movimento. |
+| 266 | MO_INVESTIGATE | Occult Impaction | Impacto Psíquico | JT_MONK | Caster 264, 267; Target 267; Hit 0 | reprovada | Só aparecem a aura de cast e o brilho do golpe: faltam o clarão amarelo que sai depois do cast e o clarão no alvo (264 e 267, sem dado). |
+| 267 | MO_FINGEROFFENSIVE | Throw Spirit Sphere | Disparo de Esferas Espirituais | JT_MONK | Caster 265; Target 265; Hit 1 | reprovada | A esfera lançada até o alvo (265) não tem dado e não aparece. Os riscos do golpe (efeito 1) são bem mais longos que no GIF. Número de golpes certo. |
+| 268 | MO_STEELBODY | Mental Strength | Corpo Fechado | JT_MONK | Caster 261; Target 254; Hit 0 | reprovada | Depois do cast não aparece nada: faltam o clarão, o anel no chão, os raios azuis (261 e 254, sem dado) e o tremor. |
+| 269 | MO_BLADESTOP | Root | Dilema | JT_MONK | sem efeito; PorGolpe 16 | aprovada | Só o nome, como no GIF. O escurecimento dos dois é visual de status, fora desta conferência. |
+| 270 | MO_EXPLOSIONSPIRITS | Fury | Fúria Interior | JT_MONK | Caster 261; Casting 12; Hit 0; PorGolpe 16 | reprovada | Não aparece nada no uso: faltam o clarão, o anel no chão e os raios (261, sem dado) e o tremor. O tom avermelhado do boneco é visual de status. |
+| 271 | MO_EXTREMITYFIST | Guillotine Fist | Punho Supremo de Asura | JT_MONK | Target 328, 510; Casting 12; Hit 266 | reprovada | O 328 toca (escurecimento e ideogramas), mas os ideogramas ficam grandes e no meio da tela (no GIF, no canto superior esquerdo), faltam os raios escuros e a luz forte em volta do monge, que no GIF dura até o fim. |
+| 272 | MO_CHAINCOMBO | Raging Quadruple Blow | Combo Quádruplo | JT_MONK | Caster 263; Target 262, 273; Hit 0 | reprovada | Os efeitos do alvo (262 e 273) repetem a cada um dos 6 golpes e cobrem o quadro com riscos verticais e estrelas; o redemoinho claro do GIF não aparece. |
+| 273 | MO_COMBOFINISH | Raging Thrust | O Último Dragão | JT_MONK | Target 330; Hit 0 | reprovada | O efeito próprio (330) não tem dado: faltam os feixes coloridos, os arcos amarelos e o tremor. Só se veem as sobras do Combo Quádruplo. |
+| 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito; PorGolpe 16 | aprovada | Aura de cast, círculo no alvo e nome como no GIF. A esfera que passa para o alvo é visual de estado, fora desta conferência. |
+| 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514; Success 514 | reprovada | Não toca nenhum efeito: faltam o brilho do golpe e o estouro alaranjado sobre o alvo (514, sem dado). Nome e número certos. |
 | 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
 | 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; PorGolpe 16 | não conferida |  |
 | 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Hit 0; Success 234; PorGolpe 16 | não conferida |  |
