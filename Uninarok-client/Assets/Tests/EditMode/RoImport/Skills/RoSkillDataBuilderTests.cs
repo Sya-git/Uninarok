@@ -1428,8 +1428,7 @@ enum cashshop_error {
 
         // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9): campos novos do catálogo ----
 
-        const string CopyPending = "T1.4: o builder copia os campos e arrays novos (RoSkillDataBuilder)";
-        const string CastPending = "T1.4: o builder grava os tempos de conjuração (RoSkillDataBuilder)";
+        const string CastPending = "T1.5: o builder já grava os tempos; faltam os campos de nível que o RoSkillDb lê (CastTime, FixedCastTime, ...)";
 
         // Bash: níveis separados, máximo 10, pré-requisito Basic 3, SP por nível; Basic: sem nada disso.
         static RoSkillClientTables ClientWithNewFields()
@@ -1447,7 +1446,7 @@ enum cashshop_error {
             return c;
         }
 
-        [Test, Ignore(CopyPending)]
+        [Test]
         public void Catalog_CopiesSeparateLevels_MaxLevel_Needs_And_SpFromTheClient()
         {
             var r = Build(ClientWithNewFields(), BaseCsv());
@@ -1468,7 +1467,7 @@ enum cashshop_error {
             Assert.AreEqual(0, basic.SpCount);
         }
 
-        [Test, Ignore(CopyPending)]
+        [Test]
         public void Catalog_NewFieldsReadBackThroughTheFacade()
         {
             var db = ToDb(Build(ClientWithNewFields(), BaseCsv()));
@@ -1483,7 +1482,7 @@ enum cashshop_error {
             Assert.AreEqual(-1, db.SpCost(Bash, 4), "fora de 1..SpCount");
         }
 
-        [Test, Ignore(CopyPending)]
+        [Test]
         public void Catalog_AServerOnlySkill_HasNoSpNoNeedsAndNoMaxLevel()
         {
             var r = Build(ClientWithNewFields(), BaseCsv());
@@ -1496,7 +1495,7 @@ enum cashshop_error {
             Assert.AreEqual(-1, ToDb(r).SpCost(ServerOnly, 1));
         }
 
-        [Test, Ignore(CopyPending)]
+        [Test]
         public void Jobs_SlotsAreCopiedParallelToSkillIdsByJob_AndAJobWithoutSlotsIsMinusOne()
         {
             var client = Client();
@@ -1632,7 +1631,7 @@ skill_db: (
 )
 ";
 
-        [Test, Ignore("T1.4: seção \"SP cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        [Test, Ignore("T1.5: seção \"SP cliente × servidor\" da listagem; depende do SPCost lido pelo RoSkillDb")]
         public void SpSection_ListsOnlyTheSkillsAndLevelsWhereClientAndServerDiffer()
         {
             Assert.IsTrue(RoSkillDb.TryRead(SpDb, out var server, out var reason), reason);
@@ -1647,7 +1646,7 @@ skill_db: (
             StringAssert.Contains("9", listed[0], "o valor do cliente no nível 2");
         }
 
-        [Test, Ignore("T1.4: seção \"SP cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        [Test, Ignore("T1.5: seção \"SP cliente × servidor\" da listagem; depende do SPCost lido pelo RoSkillDb")]
         public void SpSection_WithoutServerSpOrWithoutClientSp_ListsNothing()
         {
             var r = Build(ClientWithNewFields(), BaseCsv());   // o Server() de teste não tem SPCost
@@ -1681,7 +1680,7 @@ Swordsman: {
             return c;
         }
 
-        [Test, Ignore("T1.4: seção \"Pré-requisitos cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        [Test, Ignore("T1.6: seção \"Pré-requisitos cliente × servidor\" da listagem; depende do RoSkillTreeDb")]
         public void NeedSection_ListsADifferentNeedLevelAndADifferentMaxLevel()
         {
             Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);
@@ -1693,7 +1692,7 @@ Swordsman: {
             Assert.IsTrue(listed.All(p => p.Contains("TF_HIDING")), string.Join("; ", listed));
         }
 
-        [Test, Ignore("T1.4: seção \"Pré-requisitos cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        [Test, Ignore("T1.6: seção \"Pré-requisitos cliente × servidor\" da listagem; depende do RoSkillTreeDb")]
         public void NeedSection_IsEmptyWhenClientAndServerAgree_AndWithoutTheTreeDb()
         {
             Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);

@@ -191,7 +191,71 @@ namespace Uninarok.RoImport.Core.Skills
 
             _sortedIds = _records.Keys.OrderBy(i => i).ToList();
             ApplyFlagRows();
+            CopyClientFields(serverById);
             _result.Skills = _sortedIds.Select(i => _records[i]).ToArray();
+        }
+
+        // SPEC-0019 4.1 e 4.10: níveis separados, máximo, pré-requisitos e SP vêm do cliente; os tempos de conjuração, do db do
+        // servidor. Skill sem dado do cliente (por exemplo só do servidor) fica sem máximo, sem pré-requisitos e sem SP.
+        void CopyClientFields(Dictionary<int, RoServerSkill> serverById)
+        {
+            var needs = new List<SkillPrerequisite>();
+            var sp = new List<int>();
+            var casts = new List<SkillCastTime>();
+            foreach (int id in _sortedIds)
+            {
+                SkillRecord r = _records[id];
+                if (_client.Info.TryGetValue(id, out var info) && info != null)
+                {
+                    r.SeparateLevels = info.SeparateLevels;
+                    r.MaxLevel = (byte)Math.Max(0, Math.Min(byte.MaxValue, info.MaxLv));
+                    r.FirstNeed = needs.Count;
+                    if (info.Needs != null)
+                        foreach (var need in info.Needs)
+                            needs.Add(new SkillPrerequisite { SkillId = need.Skill, Level = (byte)Math.Max(0, Math.Min(byte.MaxValue, need.Level)) });
+                    r.NeedCount = needs.Count - r.FirstNeed;
+                    r.FirstSp = sp.Count;
+                    if (info.SpAmount != null) sp.AddRange(info.SpAmount);
+                    r.SpCount = sp.Count - r.FirstSp;
+                }
+                else
+                {
+                    r.FirstNeed = needs.Count;
+                    r.FirstSp = sp.Count;
+                }
+
+                r.FirstCast = casts.Count;
+                if (serverById.TryGetValue(id, out var sv)) AddCastTimes(sv, casts);
+                r.CastCount = casts.Count - r.FirstCast;
+                _records[id] = r;
+            }
+            _result.Prerequisites = needs.ToArray();
+            _result.SpAmounts = sp.ToArray();
+            _result.CastTimes = casts.ToArray();
+        }
+
+        // Uma linha por nível; os campos do db já vêm expandidos por nível (vazio sem o campo). Regra Renewal (skill.cpp, RENEWAL_CAST):
+        // FixedCastTime 0 ou ausente -> fixa 20% e variável 80% do CastTime; negativo -> fixa 0 e variável = CastTime; senão os dois valem.
+        static void AddCastTimes(RoServerSkill sv, List<SkillCastTime> casts)
+        {
+            int levels = Math.Max(Math.Max(Len(sv.CastTime), Len(sv.FixedCastTime)), Math.Max(Len(sv.AfterCastActDelay), Len(sv.CoolDown)));
+            for (int i = 0; i < levels; i++)
+            {
+                int cast = LevelValue(sv.CastTime, i);
+                int fixedRaw = LevelValue(sv.FixedCastTime, i);
+                var c = new SkillCastTime { AfterCast = LevelValue(sv.AfterCastActDelay, i), Cooldown = LevelValue(sv.CoolDown, i) };
+                if (fixedRaw == 0) { c.Fixed = cast * 20 / 100; c.Variable = cast - c.Fixed; }
+                else if (fixedRaw < 0) { c.Fixed = 0; c.Variable = cast; }
+                else { c.Fixed = fixedRaw; c.Variable = cast; }
+                casts.Add(c);
+            }
+        }
+
+        static int Len(int[] values) { return values == null ? 0 : values.Length; }
+
+        static int LevelValue(int[] values, int level)
+        {
+            return values == null || level >= values.Length ? 0 : values[level];
         }
 
         SkillRecord NewRecord(int id, string idName, RoServerSkill server)
@@ -284,6 +348,7 @@ namespace Uninarok.RoImport.Core.Skills
             var covered = new HashSet<int>();
             var jobs = new List<JobRecord>();
             var skillIds = new List<int>();
+            var slots = new List<int>();
             foreach (int id in names.Keys.OrderBy(i => i))
             {
                 bool hasList = _client.TreeByJob.TryGetValue(id, out int[] list);
@@ -293,6 +358,10 @@ namespace Uninarok.RoImport.Core.Skills
                 if (hasList)
                 {
                     skillIds.AddRange(list);
+                    // Paralelo a SkillIdsByJob; job sem slots na entrada (ou de outro tamanho) fica com -1 (SPEC-0019 4.1).
+                    bool hasSlots = _client.TreeSlotsByJob != null && _client.TreeSlotsByJob.TryGetValue(id, out int[] jobSlots) && jobSlots.Length == list.Length;
+                    int[] slotsOfJob = hasSlots ? _client.TreeSlotsByJob[id] : null;
+                    for (int i = 0; i < list.Length; i++) slots.Add(slotsOfJob != null ? slotsOfJob[i] : -1);
                     job.SkillCount = list.Length;
                 }
                 jobs.Add(job);
@@ -316,6 +385,7 @@ namespace Uninarok.RoImport.Core.Skills
             }
             _result.Jobs = jobs.ToArray();
             _result.SkillIdsByJob = skillIds.ToArray();
+            _result.SkillSlotsByJob = slots.ToArray();
         }
 
         // ---- motions (FR-3, D6) ---------------------------------------------------------------------------------------
