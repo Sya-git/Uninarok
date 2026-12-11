@@ -48,6 +48,9 @@ namespace Uninarok.World
         bool _built;
         SkillDatabase _builtDb;
         int _job = -1;                  // o último job visto: sem personagem próprio (carregando mapa) mantém este
+        int _applyExpected;             // nível esperado da cabeça já pedida (0 = nenhum pedido em voo)
+        uint _applyStamp;               // relógio do último envio ou progresso do Aplicar
+        uint _now;                      // o relógio do último Sync
         int _builtJob = -1, _builtListVersion, _builtCharacter, _builtPoints;
 
         public SkillWindowModel(ISkillLevelStore store, int capacity = 128)
@@ -72,7 +75,7 @@ namespace Uninarok.World
         public int SkillPoints { get; private set; }
         public int Remaining => SkillPoints - PendingTotal;
         public int PendingTotal => _pending.Total;
-        public bool Applying => false;
+        public bool Applying { get; private set; }
         public int Version { get; private set; }
 
         /// <summary>
@@ -83,10 +86,12 @@ namespace Uninarok.World
         {
             if (session.Own.TryGet(out var model, out int slot)) _job = model[slot].Look.Job;
             _session = session;
+            _now = now;
+            bool applyMoved = Applying && StepApply();
             int listVersion = session.Skills.Version, character = session.CharacterId, points = session.Status.SkillPoints;
             bool received = session.Skills.ListReceived;
 
-            if (_built && ReferenceEquals(db, _builtDb) && _job == _builtJob && listVersion == _builtListVersion
+            if (!applyMoved && _built && ReferenceEquals(db, _builtDb) && _job == _builtJob && listVersion == _builtListVersion
                 && character == _builtCharacter && points == _builtPoints && received == _builtListReceived)
                 return false;
 
@@ -154,13 +159,66 @@ namespace Uninarok.World
             _tabs.RefreshPending(Remaining);
             Version++;
         }
-        public bool CanApply => false;
-        public void Apply() { }
+        public bool CanApply => _pending.Total > 0 && !Applying;
+
+        /// <summary>
+        /// FR-3: começa a enviar a fila, um <c>UPGRADE_SKILL</c> por vez (<c>OwnSkillUse.Learn</c>). Avança no <see cref="Sync"/>
+        /// com a resposta do servidor; sem progresso em <see cref="ApplyReplyMs"/> para e mantém o resto (D8, D26).
+        /// </summary>
+        public void Apply()
+        {
+            if (!CanApply || _session == null) return;
+            Applying = true;
+            _applyExpected = 0;
+            _applyStamp = _now;
+            StepApply();
+            RefreshPending();
+        }
+
+        // Um passo do Aplicar, por frame (4.4): confirma a cabeça quando o aprendido chegou ao esperado, envia a próxima quando
+        // está liberada na lista local e para sem progresso em ApplyReplyMs. Devolve true se algo que a vista mostra mudou.
+        bool StepApply()
+        {
+            bool moved = false;
+            for (int guard = 0; guard < 4096 && Applying; guard++)
+            {
+                int head = _pending.Head;
+                if (head == 0) { EndApply(); return true; }
+                if (_applyExpected != 0)
+                {
+                    if (_pending.LearnedOf(head) < _applyExpected) break;   // ainda sem resposta
+                    _pending.PopHead();
+                    _applyExpected = 0;
+                    _applyStamp = _now;
+                    moved = true;
+                    continue;
+                }
+                int expected = _pending.LearnedOf(head) + 1;
+                if (!_session.SkillUse.Learn(head)) break;                  // ainda não liberada (espera o 0x010F) ou fora do jogo
+                _applyExpected = expected;
+                _applyStamp = _now;
+                break;
+            }
+            if (Applying && _now - _applyStamp >= ApplyReplyMs)             // o servidor recusou (H5): a fila fica
+            {
+                EndApply();
+                return true;
+            }
+            return moved;
+        }
+
+        void EndApply()
+        {
+            Applying = false;
+            _applyExpected = 0;
+        }
 
         /// <summary>FR-3: Resetar e fechar a janela descartam os pendentes, sem enviar nada.</summary>
         public void ResetPending()
         {
-            if (_pending.Total == 0) return;
+            bool wasApplying = Applying;
+            EndApply();   // fechar durante o Aplicar: nada mais é enviado; a resposta em voo só atualiza a lista (D25)
+            if (_pending.Total == 0) { if (wasApplying) Version++; return; }
             _pending.Clear();
             RefreshPending();
         }

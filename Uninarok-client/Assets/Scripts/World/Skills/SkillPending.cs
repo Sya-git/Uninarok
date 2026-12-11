@@ -38,6 +38,21 @@ namespace Uninarok.World
             _order.Clear();
         }
 
+        /// <summary>A cabeça da fila (o próximo nível a pedir ao servidor); 0 se vazia.</summary>
+        public int Head => _order.Count > 0 ? _order[0] : 0;
+
+        /// <summary>O servidor confirmou o nível da cabeça: sai da fila e de <c>pending</c>.</summary>
+        public void PopHead()
+        {
+            if (_order.Count == 0) return;
+            int id = _order[0];
+            _order.RemoveAt(0);
+            int n = Of(id) - 1;
+            if (n > 0) _pending[id] = n; else _pending.Remove(id);
+        }
+
+        public int LearnedOf(int id) => Learned(id);
+
         int Learned(int id) => _skills != null && _skills.TryGet(id, out var own) ? System.Math.Max(own.Level, 0) : 0;
 
         /// <summary>

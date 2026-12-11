@@ -174,7 +174,7 @@ namespace Uninarok.World.Tests
             return m;
         }
 
-        [Test, Ignore("T3.6: Aplicar")]
+        [Test]
         public void Apply_SendsOneRequestPerLevel_OneInFlight_PrerequisiteFirst()
         {
             using var r = Open(Acolyte, 2, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));
@@ -193,7 +193,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(m.CanApply, "Aplicar fica desabilitado em curso");
         }
 
-        [Test, Ignore("T3.6: Aplicar")]
+        [Test]
         public void Apply_AdvancesWithLevelUpAndSkillList_UntilTheQueueIsEmpty()
         {
             using var r = Open(Acolyte, 2, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));
@@ -219,7 +219,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, r.Count(PacketIds.UPGRADE_SKILL), "nenhum pedido a mais depois do da dependente");
         }
 
-        [Test, Ignore("T3.6: Aplicar")]
+        [Test]
         public void Apply_WithoutReplyInApplyReplyMs_Stops_KeepsTheRest_AndEnablesTheButtons()
         {
             using var r = Open(Acolyte, 2, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));
@@ -253,7 +253,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, m.Remaining);
         }
 
-        [Test, Ignore("T3.6: Aplicar")]
+        [Test]
         public void ClosingDuringApply_SendsNothingMore_AndTheInFlightReplyOnlyUpdatesTheList()
         {
             using var r = Open(Acolyte, 2, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));
