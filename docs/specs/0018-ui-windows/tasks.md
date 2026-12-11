@@ -55,7 +55,7 @@
 - [x] **T4.1** [core] Implementar `IUiDropTarget` e `UiIconDrag` (fantasma no `Overlay`, origem opt-in, `begin` nulo cancela, clique após arrasto cancelado). Plan §4.6. (FR-7)
   *Done when:* `UiIconDragPlayTests` passa (aceita, recusa, fora, sobre outra janela, clique sem arrasto, `begin` nulo sem arrasto, nenhum `ClickEvent` na origem ao soltar).
 
-- [ ] **T4.2** [core] Criar a janela de exemplo `/uisample` (uma das janelas com o botão de minimizar) e listá-la em `docs/devtools-commands.md`. Plan §4.7. (FR-8)
+- [x] **T4.2** [core] Criar a janela de exemplo `/uisample` (uma das janelas com o botão de minimizar) e listá-la em `docs/devtools-commands.md`. Plan §4.7. (FR-8)
   *Done when:* teste mostra o comando abrindo e fechando as duas janelas, e o código está só em `Uninarok.World.Dev`.
 
 - [ ] **T4.3** [core] Escrever `UiZeroAllocationPlayTests`. Plan §5, §6. (FR-1, FR-5)
