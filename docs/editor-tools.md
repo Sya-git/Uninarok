@@ -54,7 +54,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 |---|---|
 | `Sync Sounds` | Cria as cues dos wavs novos e registra-as no Addressables. |
 | `Report` | Faz o sync e imprime o relatório de importação de som. |
-| `Convert Music` (planejado, SPEC-0016) | Lê `mp3nametable.txt`, importa os mp3 de `Assets/Audio/BGM` em Streaming, registra-os no grupo `audio-bgm` e grava o `MusicTable`. Mantém o volume ajustado por faixa; rodar de novo sem mudanças não altera nada. |
+| `Convert Music` | Lê `mp3nametable.txt`, importa os mp3 de `Assets/Audio/BGM` em Streaming, registra-os no grupo `audio-bgm` e grava o `MusicTable`. Mantém o volume ajustado por faixa; rodar de novo sem mudanças não altera nada. |
 
 ## Pré-visualização
 

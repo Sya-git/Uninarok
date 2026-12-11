@@ -122,3 +122,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência do Caçador) A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) não é mostrada sobre a caixa.
 - (SPEC-0014, conferência do Alquimista) O resultado de uma fabricação (frasco que sobe e estoura em anel: `ZC_ACK_REQMAKINGITEM` e o efeito de sucesso do servidor) não é desenhado; nenhuma spec cobre fabricação.
 - (SPEC-0014, conferência do Bardo e da Odalisca) A fala de Piada Congelante e de Escândalo é uma mensagem de chat que o client sorteia e envia (`ba_frostjoke.txt`, `dc_scream.txt`); nenhuma spec cobre chat.
+- `Uninarok-client/Assets/Tests/EditMode/Audio/SoundBootTests.cs` (linhas 47 e 62): aviso CS0618 de `FindFirstObjectByType` obsoleto a cada compilação; visto na SPEC-0016 T2.1.
+- `Uninarok-client/Assets/Scripts/Audio/Centre/SoundSystem.cs` (linhas 14 e 21): avisos UAL0012/UAL0011 (`AutoStaticsCleanup` exige classe `partial`; `s_game` sem inicializador) e CS8785 do gerador; código anterior à T5.1, visto nela.

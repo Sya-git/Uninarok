@@ -50,7 +50,7 @@ namespace Uninarok.World.Dev
             Points = points;
         }
 
-        static readonly string[] Targets = { "master", "effects", "units", "ui" };
+        static readonly string[] Targets = { "master", "effects", "units", "ui", "music", "ambient" };
 
         /// <summary>Parses the arguments of the command <paramref name="verb"/> (sound, volume, soundrange, soundfalloff, soundblend; no slash).</summary>
         public static bool TryParse(string verb, string args, out SoundCommand cmd, out string error)
@@ -126,7 +126,7 @@ namespace Uninarok.World.Dev
             var target = parts[0].ToLowerInvariant();
             if (Array.IndexOf(Targets, target) < 0)
             {
-                error = "unknown category '" + parts[0] + "' (master, effects, units, ui)";
+                error = "unknown category '" + parts[0] + "' (master, effects, units, ui, music, ambient)";
                 return false;
             }
 

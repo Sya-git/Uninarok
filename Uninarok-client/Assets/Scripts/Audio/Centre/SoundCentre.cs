@@ -322,6 +322,14 @@ namespace Uninarok.Audio
         public Awaitable WaitAsync(PreloadHandle handle) => _table.WaitAsync(handle);
         public void Release(PreloadHandle handle) => _table.Release(handle);
 
+        // SPEC-0016 plano 4.4: o primeiro clipe de uma cue carregada, para quem toca na própria fonte (ambiente).
+        // Não carrega nada: a cue precisa de um preload.
+        internal bool TryGetClip(SoundCue cue, out AudioClip clip)
+        {
+            clip = !_disposed && _table.State(cue) == SoundLoadState.Ready ? _loader.Clip(cue, 0) : null;
+            return clip != null;
+        }
+
         // Stops every voice, drops what is buffered or parked, releases every preload and on-demand entry (so the
         // loader releases every handle) and destroys the pooled sources. Later calls are ignored.
         public void Dispose()
