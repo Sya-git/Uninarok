@@ -28,7 +28,7 @@
 - [x] **T1.3** [core] Implementar `UiWindow`, `UiWindowManager`, `UiDragMover` e `Window.uss`: arrastar pelo título com `UiDragMover` (desligável por `Draggable`), trazer para a frente, fechar, `CloseAll` e `Closed`, botão de minimizar opcional com evento, e clamp (inclusive quando a janela ou o bloco muda de tamanho). Plan §4.1. (FR-1, FR-3)
   *Done when:* `UiWindowManagerTests` e `UiWindowPlayTests` passam (com `Draggable = false` sem mover).
 
-- [ ] **T1.4** [core] Salvar e restaurar a posição das janelas e dos blocos movidos por `UiDragMover`. Plan §4.1, §4.2. (FR-2)
+- [x] **T1.4** [core] Salvar e restaurar a posição das janelas e dos blocos movidos por `UiDragMover`. Plan §4.1, §4.2. (FR-2)
   *Done when:* `WindowPositionStoreTests` passa.
 
 ## Phase 2: Raiz, escala e aparência
