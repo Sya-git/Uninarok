@@ -26,6 +26,7 @@ namespace Uninarok.World.UI
         public StyleSheet Style;          // SkillWindow.uss
         public SkillWindowSkin SkillSkin; // Data/UI/SkillWindowSkin.asset
         public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // em fração da tela
+        public SkillDescriptionAsset Descriptions;   // Data/Skills/SkillDescriptions.asset (PLAN-0019 4.10)
 
         // Fontes dos testes: no jogo vêm de World, Root, Ui e Input.
         WorldSession _testSession;
@@ -48,6 +49,7 @@ namespace Uninarok.World.UI
         SkillIconCache _icons;
         int _syncedCharacter;
         bool _syncedReceived;
+        SkillDescriptionWindow _description;   // FR-10; criada na primeira abertura
         SkillWindowPortrait _portrait;   // FR-8; criado quando há carregador de unidades (depois dos assets)
         bool _portraitOpen;
         UnitLook _portraitLook;
@@ -86,6 +88,7 @@ namespace Uninarok.World.UI
         // Só para os testes: o portrait pronto (com o carregador do teste), no lugar do que o jogo cria com o WorldPresenter.
         internal void UsePortrait(SkillWindowPortrait portrait) => _testPortrait = portrait;
 
+        internal SkillDescriptionWindow DescriptionWindow => _description;
         internal SkillWindowModel Model => _model;
         internal SkillWindowView View => _view;
 
@@ -136,6 +139,7 @@ namespace Uninarok.World.UI
 
             _view.Window.ShowMinimize = true;   // FR-9: o minimizar da base alterna grade e lista
             _view.Window.MinimizeClicked += OnMinimize;
+            _view.SkillRightClicked += OnSkillRightClicked;   // FR-10: o botão direito abre a descrição, sem somar pendente
 
             Vector2 size = PanelSize();
             windows.Add(_view.Window, new Vector2(DefaultPositionRatio.x * size.x, DefaultPositionRatio.y * size.y));
@@ -153,6 +157,27 @@ namespace Uninarok.World.UI
             _modeStore?.Save(mode);
             if (mode == SkillWindowMode.List) ClosePortrait();
             else if (IsOpen) UpdatePortrait();
+        }
+
+        void OnSkillRightClicked(int skillId) => ShowDescription(skillId, _view.Window);
+
+        /// <summary>
+        /// FR-10: abre a janela de descrição da skill, ou troca o conteúdo se já está aberta. <paramref name="owner"/> é a janela que a
+        /// pediu (fecha junto com ela); nulo, como na barra de atalhos (SPEC-0020), não fecha com ninguém. Sem catálogo ou gerenciador, nada.
+        /// </summary>
+        public void ShowDescription(int skillId, UiWindow owner)
+        {
+            UiWindowManager windows = Windows;
+            if (windows == null || Db == null) return;
+            if (_description == null)
+            {
+                Vector2 size = PanelSize();
+                Vector2 at = new Vector2(DefaultPositionRatio.x * size.x + 430f, DefaultPositionRatio.y * size.y);
+                UiSkin skin = _testSources ? _testSkin : Root.Skin;
+                _description = new SkillDescriptionWindow(windows, skin, Style, new SkillDescriptions(Descriptions), Db, NameOf,
+                    at, at + new Vector2(20f, 40f));
+            }
+            _description.Show(skillId, owner);
         }
 
         // O tamanho do painel em pixels de painel; antes de o painel existir, o da tela.
@@ -272,6 +297,7 @@ namespace Uninarok.World.UI
         void OnDestroy()
         {
             if (_subscribedTo != null) _subscribedTo.Closed -= OnClosed;
+            _description?.Dispose();
             _icons?.Dispose();
             _portrait?.Dispose();
         }

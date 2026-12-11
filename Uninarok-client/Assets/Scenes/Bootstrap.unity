@@ -281,6 +281,7 @@ MonoBehaviour:
   Style: {fileID: 7433441132597879392, guid: 457611774371a0145b57255d197e17f1, type: 3}
   SkillSkin: {fileID: 11400000, guid: 708d1a00963999149a0e7f89aa4a5ac1, type: 2}
   DefaultPositionRatio: {x: 0.25, y: 0.32}
+  Descriptions: {fileID: 11400000, guid: 4ff6b7ac3edc85546951a9f2184bced3, type: 2}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0
