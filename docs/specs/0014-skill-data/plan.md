@@ -605,6 +605,30 @@ Só da skill: Congelar tem `Caster 28` e `Success 28`, que o GIF não mostra (`n
 
 Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos) por `FirstHit 115` (D54). A placa da Armadilha Escorregadia (69) confere: a diferença de altura anotada antes era da câmera do render. A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) e o falcão ficam fora (D63).
 
+**Sacerdote** (revisão 2026-12-10, sexta; FR-4, FR-5, FR-10; D64 a D68). As nove reprovadas do commit `039a8c1e2`. Vale o GIF (D35). O Lex Aeterna foi rejulgado: com fundo verde as cores conferem (o avermelhado era do fundo cinza do render) e sobra só o tempo.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| A figura do começo é o 83, ligado só ao golpe | Santuário | `Ground 83` e `Target none` (D64) |
+| O `Target 113` toca em cada golpe (40 vezes) | Magnus | `Target none` e `Ground 113`, como o rustnarok toca na célula (D64) |
+| Caixas de luz sem dado (319 e 318) | Santuário, Magnus | portar `prims/ground.rs`: Magnus `ring_red.tga`, branca, aditiva, alpha 30, 50 de altura, meia-largura 5; Santuário `alpha_down.tga`, `#EBFFEB`, alpha 120, 16 de altura, 2,5. Duram enquanto a unidade (D65) |
+| Efeito de código sem desenho | Esconjurar (82) | portar `prims/burst.rs`, `turn_undead` (disco que fecha, cinco raios, anel no chão) para a família `burst` (D65) |
+| Sombra escura no chão sem origem conhecida | Lex Divina, Esconjurar | investigar; sem dado nem código de referência, parar e perguntar |
+| Tempo e camadas do STR | Aspersio (anel branco, brilhos do fim), Lex Aeterna (anel e espadas 200 ms antes) | investigar o STR do GRF contra o importado; o fator 1,25 (D66 do PLAN-0012) fica, a 1,0 os dois pioram. Sem causa no client, a diferença é registrada na lista (D66) |
+| Aura de cast difere do GIF | Kyrie, Magnificat, Santuário | `HideCastAura` e `Casting` com a aura do GIF: 58 (branca) em Kyrie e Magnificat, 12 (amarela) no Santuário (D67, pendente do owner) |
+| Efeito que o GIF não mostra | Retardar Veneno | `Target none` e `Success none` (D68, pendente do owner) |
+
+**Ferreiro** (revisão 2026-12-10, sétima; FR-4, FR-5, FR-10; D69 a D71). As quatro reprovadas do commit `233a39387`. A observação "a referência também não desenha" estava errada: o rustnarok desenha o 98 e o 128 em código.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 98 é só som na tabela | Adrenalina Pura | portar `prims/burst.rs` `ADRENALINE` (20 raios, 80 ticks, giro constante a partir do tick 40) e `prims/first.rs` `ADRENALINE_RUSH` (quatro brilhos girando) como partes do 98 (D69) |
+| Linha `none` (STR citado sem id) | Adrenalina Concentrada | `Target 98`, o mesmo desenho: o GIF é igual (D69) |
+| 128 é só som na tabela | Força Violenta | portar o anel de `burst.rs` `over_thrust` (o mesmo do Sonic Blow) (D70) |
+| A linha autorada descarta o tremor importado (`_imported/102/0.shake`) | Martelo de Thor (e Ira de Thor, 90) | a linha autorada troca as partes visuais e mantém as partes `Shake` importadas do mesmo id (D71) |
+
+As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de atordoamento ficam fora (visual de estado).
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -843,6 +867,14 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D61 | Armadilhas e Ataque Aéreo não mostram aura nem estouro no cast (o rustnarok toca o 16 no cast; o GIF não) | Seguir o rustnarok (D35 manda o GIF) |
 | D62 | 115, 99 e 119 entram em `layered_parts`; só campos novos quando faltar | Famílias novas |
 | D63 | Mensagem da caixa e falcão vão para o BACKLOG (chat/interface e visual de opção) | Tratar nesta fase |
+| D64 | Skill de chão toca o STR na célula (`Ground`), não em cada acerto: 83 no Santuário, 113 no Magnus | Manter no `Target` e limitar a repetição no código |
+| D65 | Caixas 318 e 319 e o estouro 82 entram nas famílias existentes; campos novos só quando faltarem | Famílias novas; quad aproximado |
+| D66 | O fator de velocidade dos STRs continua 1,25 | 1,0 para as skills do Sacerdote (testado: atrasa o Aspersio e o Lex Aeterna) |
+| D67 | Vale o GIF na aura de cast: dado por skill (pendente do owner) | Elemento que o servidor manda |
+| D68 | Retardar Veneno sem efeito, como no GIF (pendente do owner) | Manter o 136, como a referência em código |
+| D69 | O desenho da Adrenalina é do efeito 98 e serve às duas skills | STR `ef_bs_adrenaline2`, citado sem id e não importado |
+| D70 | O 128 ganha o anel; o som fica como está | Efeito novo fora da tabela |
+| D71 | Linha autorada mantém o `Shake` importado do mesmo id (regra geral) | Autorar uma linha `Shake` por efeito |
 
 ## 9. Riscos
 

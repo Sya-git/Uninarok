@@ -476,6 +476,34 @@ As treze reprovadas do commit `47d4aab42` (plano §4.9, "Caçador"; D59 a D63). 
 - [ ] **T24.5** [quick] Reconferir as treze contra os GIFs (com a placa da Armadilha Escorregadia) e regenerar a lista. (FR-10, spec §5)
   *Done when:* cada uma das treze linhas está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 25: Sacerdote (FR-4, FR-5, FR-10)
+
+As nove reprovadas do commit `039a8c1e2` (plano §4.9, "Sacerdote"; D64 a D68). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T25.1 a T25.4 independentes; T25.5 por fim. T25.1 só começa com D67 e D68 respondidas. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T25.1** [quick] Dados: `PR_SANCTUARY` com `Ground 83` (mantendo `Ground 319`) e `Target none`; `PR_MAGNUS` com `Target none` e `Ground 113` (mantendo `Ground 318`); `HideCastAura` e `Casting` 58 em `PR_KYRIE` e `PR_MAGNIFICAT` e 12 em `PR_SANCTUARY`; `PR_SLOWPOISON` com `Target none` e `Success none`. (FR-5; D64, D67, D68)
+  *Done when:* os testes `RoSkill*` passam; no preview a aura do `Casting` dura o cast e some no cancelamento (se não, parar e perguntar).
+- [ ] **T25.2** [core] Caixas 318 e 319 e estouro 82 (D65), testes primeiro, com os valores do rustnarok. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview as caixas ficam em cada célula enquanto a unidade existe e o 82 mostra raios e anel.
+- [ ] **T25.3** [core] Achar a origem da sombra no chão da Lex Divina e do Esconjurar. (FR-10)
+  *Done when:* a sombra está portada, ou o owner decidiu o que fazer com a diferença.
+- [ ] **T25.4** [core] Conferir o `aspersio.str` e o `lexaeterna.str` do GRF contra os importados (camadas, quadros, tempo) e achar a origem dos brilhos do Aspersio. (FR-4, FR-10)
+  *Done when:* cada diferença está corrigida ou registrada na lista com a causa.
+- [ ] **T25.5** [quick] Reconferir as nove contra os GIFs, com fundo da cor do chão do GIF, e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 26: Ferreiro (FR-4, FR-5, FR-10)
+
+As quatro reprovadas do commit `233a39387` (plano §4.9, "Ferreiro"; D69 a D71). Mesma espera da Fase 25. T26.1 a T26.3 independentes; T26.4 por fim.
+
+- [ ] **T26.1** [core] 98 com raios e brilhos (D69), testes primeiro; `BS_ADRENALINE2` com `Target 98`. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` e `RoSkill*` passam; no preview as duas Adrenalinas mostram o do GIF.
+- [ ] **T26.2** [core] 128 com o anel (D70), testes primeiro. (FR-4, FR-10)
+  *Done when:* os testes passam; no preview o anel abre do conjurador como no GIF.
+- [ ] **T26.3** [core] Linha autorada mantém o `Shake` importado (D71), testes primeiro. (FR-4, FR-5)
+  *Done when:* os testes de `RoSkill*` passam e os ids 90 e 102 têm a parte `Shake` na tabela.
+- [ ] **T26.4** [quick] Reconferir as quatro e regenerar a lista; o `Resultado` do Martelo de Thor considera o tremor pelo indicador do preview. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -483,13 +511,13 @@ As treze reprovadas do commit `47d4aab42` (plano §4.9, "Caçador"; D59 a D63). 
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |
