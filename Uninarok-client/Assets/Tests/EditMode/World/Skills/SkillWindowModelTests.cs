@@ -19,7 +19,7 @@ namespace Uninarok.World.Tests
 
         // ---- abas (T3.2, FR-1, FR-7) ----
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void Swordman_FirstTab_HoldsNoviceAndSwordmanSkillsInTheirSlots()
         {
             using var r = Open(Swordman, 0, Sword, Bash, Endure);
@@ -37,7 +37,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(10, m.Cell(SkillTab.First, 1).Learned);
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void Knight_HasSecondTab_WithItsOwnSkills_AndFirstKeepsTheFirstClass()
         {
             using var r = Open(Knight, 0, Sword, Bash, L(TwoHandQuicken, 1));
@@ -49,7 +49,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(-1, IndexOf(m, SkillTab.First, TwoHandQuicken.Id));
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void Novice_HasNoSecondTab_ButHasFirstAndEtc()
         {
             using var r = Open(Novice, 0, Basic);
@@ -60,7 +60,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(m.HasTab(SkillTab.Etc));
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void CurrentClassTab_IsTheJobsDepth_FirstForNoviceAndFirstClass_SecondBeyond()
         {
             using (var r = Open(Novice, 0, Basic))
@@ -71,7 +71,7 @@ namespace Uninarok.World.Tests
                 Assert.AreEqual(SkillTab.Second, Synced(r, _db).CurrentClassTab);
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void CardSkill_GoesToEtc_InIdOrder_AndNotToTheTree()
         {
             using var r = Open(Swordman, 0, Sword, Teleport, FirstAid);
@@ -84,7 +84,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, m.Cell(SkillTab.Etc, 0).Learned);
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void Etc_ListsServerSkillsOutsideTheTree_ByIncreasingId_InConsecutiveCells()
         {
             using var r = Open(Swordman, 0, Sword, L(FreeCast, 5), Teleport);
@@ -95,10 +95,13 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, m.Cell(SkillTab.Etc, 2).SkillId);
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void SlotCollision_ShallowJobKeepsTheCell_TheOtherGoesAfterTheLastSlot_WithOneWarning()
         {
             var db = SkillWindowKit.Db(collide: true);   // a SM_SWORD do swordman cai no slot 0 do noviço
+            // O Rig loga a transição do fluxo de rede (Info) ao montar a sessão; NoUnexpectedReceived conta tudo desde o início.
+            for (int i = 0; i < 8; i++)
+                LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(@"\[Net\] Flow \w+ -> \w+"));
             using var r = Open(Swordman, 0, Sword, Bash, Endure);
             LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("."));
 
@@ -111,7 +114,7 @@ namespace Uninarok.World.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
-        [Test, Ignore("T3.2: abas e células")]
+        [Test]
         public void NullCatalog_TreeTabsAreEmpty_EtcHoldsTheWholeList_WithAWarning()
         {
             using var r = Open(Swordman, 0, Sword, Bash);
