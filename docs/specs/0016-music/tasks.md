@@ -65,7 +65,7 @@
 - [x] **T6.1** [core] Escrever `MusicAmbientAllocationTests` (PlayMode): zero alocação por frame com música e ambiente tocando (plano §5, §6). (FR-1, FR-7; critério de §5 da spec)
   *Done when:* o teste passa.
 
-- [ ] **T6.2** [core] Escrever `MusicLoaderPlayTests` (PlayMode, plano §6). Depende de T1.4. (FR-1)
+- [x] **T6.2** [core] Escrever `MusicLoaderPlayTests` (PlayMode, plano §6). Depende de T1.4. (FR-1)
   *Done when:* o teste carrega e libera uma faixa de `Audio/BGM` pelo Addressables.
 
 ---
