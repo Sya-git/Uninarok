@@ -19,7 +19,8 @@ namespace Uninarok.SkillData
         readonly SkillMessageAsset _messages;
         readonly SkillConstantsAsset _constants;
 
-        readonly Dictionary<int, int> _skillIndex = new Dictionary<int, int>();
+        readonly int[] _slots;
+        readonly Dictionary<int, int> _skillIndex =new Dictionary<int, int>();
         readonly Dictionary<int, int> _jobIndex = new Dictionary<int, int>();
         readonly Dictionary<long, int> _motionIndex = new Dictionary<long, int>();
         readonly Dictionary<int, int> _effectRowIndex = new Dictionary<int, int>();
@@ -51,6 +52,15 @@ namespace Uninarok.SkillData
             for (int i = 0; i < s.GroundUnits.Length; i++) _groundUnit[s.GroundUnits[i].UnitType] = s.GroundUnits[i].EffectId;
             for (int i = 0; i < g.Messages.Length; i++) _refusalIndex[g.Messages[i].Cause] = i;
             for (int i = 0; i < k.Constants.Length; i++) _constantIndex[k.Constants[i].Key] = i;
+
+            // Slots paralelos a SkillIdsByJob; nulo ou de outro tamanho conta como todo -1 (asset antigo).
+            int ids = c.SkillIdsByJob?.Length ?? 0;
+            if (c.SkillSlotsByJob != null && c.SkillSlotsByJob.Length == ids) _slots = c.SkillSlotsByJob;
+            else
+            {
+                _slots = new int[ids];
+                for (int i = 0; i < ids; i++) _slots[i] = -1;
+            }
         }
 
         static long MotionKey(int skillId, CasterKind caster) => ((long)skillId << 8) | (byte)caster;
@@ -135,14 +145,48 @@ namespace Uninarok.SkillData
         public ArraySegment<int> SkillsOf(in JobRecord record) =>
             new ArraySegment<int>(_catalog.SkillIdsByJob, record.FirstSkill, record.SkillCount);
 
-        // SPEC-0019 plano 4.1 e 4.10. Stubs da T1.1: o corpo vem na T1.2 (e CastTimesOf na T1.8).
-        public ArraySegment<SkillPrerequisite> PrerequisitesOf(int skillId) => throw new NotImplementedException("T1.2");
+        // SPEC-0019 plano 4.1 e 4.10. Asset antigo (arrays nulos ou curtos): respostas vazias, nada lança.
+        // Pré-requisitos do registro, na ordem do arquivo; vazio sem dado.
+        public ArraySegment<SkillPrerequisite> PrerequisitesOf(int skillId)
+        {
+            if (_catalog.Prerequisites != null && _skillIndex.TryGetValue(skillId, out int i))
+            {
+                ref readonly SkillRecord r = ref _catalog.Skills[i];
+                if (Fits(r.FirstNeed, r.NeedCount, _catalog.Prerequisites.Length))
+                    return new ArraySegment<SkillPrerequisite>(_catalog.Prerequisites, r.FirstNeed, r.NeedCount);
+            }
+            return default;
+        }
 
-        public int SpCost(int skillId, int level) => throw new NotImplementedException("T1.2");
+        // SP do nível (1..SpCount); -1 sem dado ou nível fora da faixa.
+        public int SpCost(int skillId, int level)
+        {
+            if (_catalog.SpAmounts != null && _skillIndex.TryGetValue(skillId, out int i))
+            {
+                ref readonly SkillRecord r = ref _catalog.Skills[i];
+                if (level >= 1 && level <= r.SpCount && Fits(r.FirstSp, r.SpCount, _catalog.SpAmounts.Length))
+                    return _catalog.SpAmounts[r.FirstSp + level - 1];
+            }
+            return -1;
+        }
 
-        public ArraySegment<int> SlotsOf(in JobRecord record) => throw new NotImplementedException("T1.2");
+        // Paralelo a SkillsOf; -1 = sem slot.
+        public ArraySegment<int> SlotsOf(in JobRecord record) =>
+            new ArraySegment<int>(_slots, record.FirstSkill, record.SkillCount);
 
-        public ArraySegment<SkillCastTime> CastTimesOf(int skillId) => throw new NotImplementedException("T1.8");
+        // Tempos do servidor por nível (nível 1 primeiro); vazio sem dado.
+        public ArraySegment<SkillCastTime> CastTimesOf(int skillId)
+        {
+            if (_catalog.CastTimes != null && _skillIndex.TryGetValue(skillId, out int i))
+            {
+                ref readonly SkillRecord r = ref _catalog.Skills[i];
+                if (Fits(r.FirstCast, r.CastCount, _catalog.CastTimes.Length))
+                    return new ArraySegment<SkillCastTime>(_catalog.CastTimes, r.FirstCast, r.CastCount);
+            }
+            return default;
+        }
+
+        static bool Fits(int first, int count, int length) => count > 0 && first >= 0 && first + count <= length;
 
         // The own (skill, caster) row if there is one, else the caster-kind default. Never fails.
         public SkillMotion Motion(int skillId, CasterKind caster)

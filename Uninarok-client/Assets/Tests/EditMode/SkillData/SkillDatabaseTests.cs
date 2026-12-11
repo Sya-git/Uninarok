@@ -396,8 +396,6 @@ namespace Uninarok.SkillData.Tests
 
         // ---- SPEC-0019 (FR-1, FR-6, FR-9): pré-requisitos, SP e slots do catálogo (plano 4.1) ----
 
-        const string Pending = "T1.2: PrerequisitesOf, SpCost e SlotsOf (SkillDatabase)";
-
         static SkillDatabase WithNewFields() => Build(catalog: Make<SkillCatalogAsset>(c =>
         {
             c.Skills = new[]
@@ -422,7 +420,7 @@ namespace Uninarok.SkillData.Tests
             };
         }));
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void PrerequisitesOf_ReturnsTheRecordsOwnPairsInOrder_AndEmptyWithoutData()
         {
             var db = WithNewFields();
@@ -436,7 +434,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(0, db.PrerequisitesOf(999).Count, "id desconhecido");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SpCost_IsTheLevelsValue_AndMinusOneOutsideOneToSpCountOrWithoutData()
         {
             var db = WithNewFields();
@@ -449,7 +447,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(-1, db.SpCost(999, 1), "id desconhecido");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SlotsOf_IsParallelToSkillsOf_AndMinusOneMeansNoSlot()
         {
             var db = WithNewFields();
@@ -461,7 +459,7 @@ namespace Uninarok.SkillData.Tests
             CollectionAssert.AreEqual(new[] { 3, -1 }, db.SlotsOf(swordman).ToArray());
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void OldAsset_WithoutTheNewArrays_AnswersEmptyAndNeverThrows()
         {
             // O catalogo antigo nao tem os arrays novos (nulos); SkillSlotsByJob de outro tamanho conta como todo -1.

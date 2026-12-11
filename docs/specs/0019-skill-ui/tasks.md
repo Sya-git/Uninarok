@@ -30,7 +30,7 @@
 - [x] **T1.1** [core] Escrever os testes antes do código, com `[Ignore]` apontando a tarefa que os implementa: casos novos de `RoSkillClientTablesTests` (também os de descrição), `RoSkillDataBuilderTests`, `RoSkillDbTests`, `RoSkillTreeDbTests`, `SkillDatabaseTests`, `SkillDescriptionsTests`, `RoSkillLubMappingTests` e `SkillDataReferenceTests`. Plan §6. (FR-1, FR-4, FR-6, FR-9, FR-10)
   *Done when:* o projeto compila e os casos novos aparecem como ignorados.
 
-- [ ] **T1.2** [core] Adicionar a `SkillRecord`, a `SkillCatalogAsset` e às consultas de `SkillDatabase` (`PrerequisitesOf`, `SpCost`, `SlotsOf`, `CastTimesOf`) os campos e a leitura do §4.1 e do §4.10 (`SkillCastTime`, `CastTimes`); asset antigo, com campos vazios, não lança. Plan §4.1, §4.10. (FR-1, FR-6, FR-9, FR-10)
+- [x] **T1.2** [core] Adicionar a `SkillRecord`, a `SkillCatalogAsset` e às consultas de `SkillDatabase` (`PrerequisitesOf`, `SpCost`, `SlotsOf`, `CastTimesOf`) os campos e a leitura do §4.1 e do §4.10 (`SkillCastTime`, `CastTimes`); asset antigo, com campos vazios, não lança. Plan §4.1, §4.10. (FR-1, FR-6, FR-9, FR-10)
   *Done when:* `SkillDatabaseTests` passa sem `[Ignore]`.
 
 - [ ] **T1.3** [core] Ler `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` em `ReadInfoList` (parâmetro `readBase`), com `log.Undecodable` para tipo errado ou par incompleto, e `TreeSlotsByJob` em `ReadTree`. Se o arquivo tiver outro campo de pré-requisito por job, parar e reportar, sem implementar. Plan §4.1. (FR-1, FR-4, FR-6, FR-9)
