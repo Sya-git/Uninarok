@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 220
-- aprovada: 77
-- reprovada: 66
+- não conferida: 201
+- aprovada: 86
+- reprovada: 76
 - sem GIF: 0
 - fora do escopo: 3
 
@@ -170,25 +170,25 @@ Contagens (skills na lista: 366):
 | 273 | MO_COMBOFINISH | Raging Thrust | O Último Dragão | JT_MONK | Target 330; Hit 0 | reprovada | O efeito próprio (330) não tem dado: faltam os feixes coloridos, os arcos amarelos e o tremor. Só se veem as sobras do Combo Quádruplo. |
 | 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito; PorGolpe 16 | aprovada | Aura de cast, círculo no alvo e nome como no GIF. A esfera que passa para o alvo é visual de estado, fora desta conferência. |
 | 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514; Success 514 | reprovada | O monge faz a pose de cast; no GIF dá o golpe com a soqueira (falta a linha em motions). Não toca nenhum efeito: faltam o brilho do golpe e o estouro alaranjado sobre o alvo (514, sem dado). Nome e número certos. |
-| 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
-| 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; PorGolpe 16 | não conferida |  |
-| 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Hit 0; Success 234; PorGolpe 16 | não conferida |  |
-| 279 | SA_AUTOSPELL | Hindsight | Desejo Arcano | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
-| 280 | SA_FLAMELAUNCHER | Endow Blaze | Encantar com Chama | JT_SAGE | Hit 0; Success 255; PorGolpe 16 | não conferida |  |
-| 281 | SA_FROSTWEAPON | Endow Tsunami | Encantar com Geada | JT_SAGE | Hit 0; Success 256; PorGolpe 16 | não conferida |  |
-| 282 | SA_LIGHTNINGLOADER | Endow Tornado | Encantar com Ventania | JT_SAGE | Hit 0; Success 257; PorGolpe 16 | não conferida |  |
-| 283 | SA_SEISMICWEAPON | Endow Quake | Encantar com Terremoto | JT_SAGE | Hit 0; Success 258; PorGolpe 16 | não conferida |  |
-| 285 | SA_VOLCANO | Volcano | Vulcão | JT_SAGE | Caster 225; Ground 239; Hit 0; PorGolpe 16 | não conferida |  |
-| 286 | SA_DELUGE | Deluge | Dilúvio | JT_SAGE | Caster 236; Ground 240; Hit 0; PorGolpe 16 | não conferida |  |
-| 287 | SA_VIOLENTGALE | Whirlwind | Furacão | JT_SAGE | Caster 237; Ground 241; Hit 0; PorGolpe 16 | não conferida |  |
-| 288 | SA_LANDPROTECTOR | Land Protector | Proteger Terreno | JT_SAGE | Caster 238; Ground 242; Hit 0; PorGolpe 16 | não conferida |  |
-| 289 | SA_DISPELL | Dispell | Desencantar | JT_SAGE | Hit 0; Success 235; PorGolpe 16 | não conferida |  |
-| 290 | SA_ABRACADABRA | Hocus-pocus | Abracadabra | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
-| 1007 | SA_CREATECON | Create Elemental Converter | Criar Conversor Elemental | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
-| 1008 | SA_ELEMENTWATER | Elemental Change - Water | Mudança Elemental - Água | JT_SAGE | Target 256; Casting 54; Success 256; PorGolpe 16 | não conferida |  |
-| 1017 | SA_ELEMENTGROUND | Elemental Change - Ground | Mudança Elemental - Terra | JT_SAGE | Target 258; Casting 56; Success 258; PorGolpe 16 | não conferida |  |
-| 1018 | SA_ELEMENTFIRE | Elemental Change - Fire | Mudança Elemental - Fogo | JT_SAGE | Target 255; Casting 55; Success 255; PorGolpe 16 | não conferida |  |
-| 1019 | SA_ELEMENTWIND | Elemental Change - Wind | Mudança Elemental - Vento | JT_SAGE | Target 257; Casting 57; Success 257; PorGolpe 16 | não conferida |  |
+| 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito; PorGolpe 16 | aprovada | A aura e o círculo da magia cancelada somem na hora, como no GIF. O nome da skill sai pelo código (o preview mantém o anterior e a pose). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; PorGolpe 16 | aprovada | O 244 (esfera e brilho) e o nome conferem. O arco no chão e a chama que o GIF mostra depois são da magia absorvida: o 244 acaba em 0,7 s. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Hit 0; Success 234; PorGolpe 16 | aprovada | Aura de cast, nome e estouro no alvo (234) conferem. Números de HP e SP não simulados. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 279 | SA_AUTOSPELL | Hindsight | Desejo Arcano | JT_SAGE | sem efeito; PorGolpe 16 | aprovada | Aura de cast e nome conferem. A lista de magias é interface. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 280 | SA_FLAMELAUNCHER | Endow Blaze | Encantar com Chama | JT_SAGE | Hit 0; Success 255; PorGolpe 16 | aprovada | Aura, círculo no alvo, risco, clarão e faíscas do 255 conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 281 | SA_FROSTWEAPON | Endow Tsunami | Encantar com Geada | JT_SAGE | Hit 0; Success 256; PorGolpe 16 | aprovada | Aura, círculo no alvo e cristal do 256 conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 282 | SA_LIGHTNINGLOADER | Endow Tornado | Encantar com Ventania | JT_SAGE | Hit 0; Success 257; PorGolpe 16 | reprovada | O 257 no alvo confere. A aura de cast sai verde e no GIF é amarela (troca de terra e vento, já planejada na T23.1). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 283 | SA_SEISMICWEAPON | Endow Quake | Encantar com Terremoto | JT_SAGE | Hit 0; Success 258; PorGolpe 16 | reprovada | O 258 no alvo confere. A aura de cast sai amarela e no GIF é verde (troca de terra e vento, já planejada na T23.1). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 285 | SA_VOLCANO | Volcano | Vulcão | JT_SAGE | Caster 225; Ground 239; Hit 0; PorGolpe 16 | reprovada | A área não desenha nada: o cast (aura e marcador) e o nome conferem, mas faltam o 239 a 242 do chão e o 225 do conjurador (sem dado; a referência desenha em código, prims/sage.rs). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 286 | SA_DELUGE | Deluge | Dilúvio | JT_SAGE | Caster 236; Ground 240; Hit 0; PorGolpe 16 | reprovada | A área não desenha nada: o cast (aura e marcador) e o nome conferem, mas faltam o 239 a 242 do chão e o 236 do conjurador (sem dado; a referência desenha em código, prims/sage.rs). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 287 | SA_VIOLENTGALE | Whirlwind | Furacão | JT_SAGE | Caster 237; Ground 241; Hit 0; PorGolpe 16 | reprovada | A área não desenha nada: o cast (aura e marcador) e o nome conferem, mas faltam o 239 a 242 do chão e o 237 do conjurador (sem dado; a referência desenha em código, prims/sage.rs). A aura de cast sai verde e no GIF é amarela (troca de terra e vento, já planejada na T23.1). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 288 | SA_LANDPROTECTOR | Land Protector | Proteger Terreno | JT_SAGE | Caster 238; Ground 242; Hit 0; PorGolpe 16 | reprovada | A área não desenha nada: o cast (aura e marcador) e o nome conferem, mas faltam o 239 a 242 do chão e o 238 do conjurador (sem dado; a referência desenha em código, prims/sage.rs). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 289 | SA_DISPELL | Dispell | Desencantar | JT_SAGE | Hit 0; Success 235; PorGolpe 16 | aprovada | Aura, nome, glifos e esfera do 235 conferem (verde-azulada sobre fundo verde). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 290 | SA_ABRACADABRA | Hocus-pocus | Abracadabra | JT_SAGE | sem efeito; PorGolpe 16 | aprovada | Só o nome e a pose, como no GIF. A skill sorteada é outra. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1007 | SA_CREATECON | Create Elemental Converter | Criar Conversor Elemental | JT_SAGE | sem efeito; PorGolpe 16 | aprovada | Só o nome e a pose, como no GIF. A lista é interface. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1008 | SA_ELEMENTWATER | Elemental Change - Water | Mudança Elemental - Água | JT_SAGE | Target 256; Casting 54; Success 256; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. No GIF é mais fraca. Nome, barra, travamento no alvo e estouro no alvo conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1017 | SA_ELEMENTGROUND | Elemental Change - Ground | Mudança Elemental - Terra | JT_SAGE | Target 258; Casting 56; Success 258; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Com a troca de terra e vento (T23.1) as duas ficam iguais, mas seguem em dobro. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1018 | SA_ELEMENTFIRE | Elemental Change - Fire | Mudança Elemental - Fogo | JT_SAGE | Target 255; Casting 55; Success 255; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1019 | SA_ELEMENTWIND | Elemental Change - Wind | Mudança Elemental - Vento | JT_SAGE | Target 257; Casting 57; Success 257; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Com a troca de terra e vento (T23.1) as duas ficam iguais, mas seguem em dobro. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 211 | RG_STEALCOIN | Mug | Afanar | JT_ROGUE | Hit 0; Success 268, 274; PorGolpe 16 | não conferida |  |
 | 212 | RG_BACKSTAP | Back Stab | Apunhalar | JT_ROGUE | Caster 275; Hit 275 | não conferida |  |
 | 214 | RG_RAID | Sightless Mind | Ataque Surpresa | JT_ROGUE | Caster 276; Hit 0 | não conferida |  |
