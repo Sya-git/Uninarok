@@ -688,6 +688,41 @@ As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de at
 
 Os estilhaços do 227 não entram: no GIF eles não aparecem antes do teletransporte (D91).
 
+**Aura de cast por skill** (revisão 2026-12-11, décima terceira; FR-5, FR-10; D96). Causa geral, vista no Alquimista, no Bardo e na Odalisca: o client toca a aura do elemento em quase todo cast, e o rustnarok escolhe a aura por skill (`Table::cast_aura` e a coluna `cast` do `effects.txt`).
+
+| O `cast` da skill na referência | O que o client faz | Exemplos |
+|---|---|---|
+| 12 (aura do elemento) ou sem divergência no GIF | fica como está; a cor segue o elemento do servidor (D68) | a maioria |
+| um efeito próprio (16, 58, 342, 441) | `HideCastAura` e papel `Casting` com esse efeito | 233 (16), 306, 308, 311 e 1010 (58), 317 e 319 a 322 (441), 247, 325 e 327 a 330 (342) |
+| nenhum | `HideCastAura` | 229, 1011 |
+
+O 342 não tem desenho: entra em `rising_bands`, como o 58 e o 441. As classes já conferidas são levantadas pela mesma regra, e só mudam onde o GIF confirma.
+
+**Alquimista** (revisão 2026-12-11, décima terceira; FR-4, FR-5, FR-10; D96 a D99, D104). As vinte reprovadas do commit `8a118e575`. Vale o GIF (D35).
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Frascos arremessados sem dado (298, 299 e os da Demonstração Ácida e do Arremesso de Poção Menor); o 541 está no *antes do golpe*, que não toca sem dano | Terror Ácido, Arremessar Poção, Poção de Fúria, Arremesso de Poção Menor, Demonstração Ácida | partes em `projectile`; o 541 passa para *sucesso* (D97) |
+| 300 só com som; o que vem depois do 220 e o estouro roxo da Demonstração Ácida sem desenho | Revestimentos, Proteção Total, Poção de Fúria, Demonstração Ácida | portar para famílias existentes (D98) |
+| Nuvens de ícones 573 a 575 sem desenho (a referência desenha 320 ícones em código) | Alquimia do Entardecer 1 a 3 | família existente que sirva; sem ela, parar e perguntar (D98) |
+| Alvo tingido (500 e o vermelho da Poção de Fúria) | Proteção Total, Poção de Fúria | capacidade de tinta de corpo (D82, D99) |
+| `CR_SLIMPITCHER` sem linha em `motions` | Arremesso de Poção Menor | linha `Use = Attack` |
+| Chama cerca de 1,2x maior que no GIF | Demonstração | medir no palco antes de mudar (D104) |
+| Aura de cast onde o GIF mostra outra coisa | Demonstração, Esfera Marinha, Ressuscitar Homúnculo | D96 |
+
+**Bardo e Odalisca** (revisão 2026-12-11, décima terceira; FR-4, FR-5, FR-10; D96, D99 a D104). As reprovadas dos commits `c2ce3580d` (16) e `8849562d4` (8). Vale o GIF (D35). Fatos conferidos nos renders, no `effects.txt`, no rustnarok e no Hercules.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Aura do elemento junto da aura própria, ou no lugar dela | as canções, as danças, os conjuntos do Bardo e a Piscadela | D96 |
+| 840 sem desenho; `BA_DISSONANCE` e `DC_UGLYDANCE` sem o 843 no conjurador | Crepúsculo Sangrento, Beijo da Sorte, Dança Cigana, Dissonância, Dança do Ventre | linha do 840 em `performer_cones` e `Caster 843`, só dado (D100) |
+| Sem efeito por golpe: falta o arco e as faíscas no alvo | Flecha Melódica, Estilingue | `Hit 0` (D101) |
+| 606, 607 e 848 sem desenho; o rustnarok desenha em código (`prims/monk.rs`, `prims/songs.rs`) | Voz Dolorosa, Piscadela, Aquecimento | portar para famílias existentes; o piscar do 848 entra no D82 (D102) |
+| Brilho colorido no corpo depois dos cones (279, 281, 282, 284 a 289, 291, 293 e 294), que a referência em código não desenha | canções, danças e conjuntos | medir no GIF e propor ao owner antes de código (D103) |
+| Pose: a Odalisca fica agachada no Escândalo; o instrumento erguido dura mais no GIF | Escândalo, Dissonância, Crepúsculo Sangrento | comparar no `UnitView` antes de mudar (D104) |
+
+A fala de Piada Congelante e de Escândalo é chat (`docs/specs/BACKLOG.md`). Os riscos, o piscar e o texto SLOW sobre o inimigo são visual de estado, fora do escopo.
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -958,6 +993,15 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D93 | `RG_CLOSECONFINE` com `Attack` em `motions` | manter a pose `Skill` |
 | D94 | Texto do Graffiti: proposta ao owner antes de código | desenhar um texto fixo ou uma textura no lugar |
 | D95 | Pose e anel só mudam depois de comparar no client e, o anel, falar com o owner | ajustar o anel só para o Rapto |
+| D96 | A aura de cast segue o `cast` do rustnarok por skill, só em dado (`HideCastAura` e `Casting`); 12 continua sendo a aura do elemento do servidor (D68) | Tabela de aura no código; cor da aura pelo GIF |
+| D97 | Frascos arremessados em `projectile`; o 541 no papel *sucesso* | Fazer o *antes do golpe* tocar sem dano |
+| D98 | 300, o resto do 220 e as nuvens 573 a 575 portados para famílias existentes; sem família que sirva, parar e perguntar | STR substituto |
+| D99 | 500, o vermelho da Poção de Fúria e o piscar do 848 entram na tinta de corpo do D82 | Sprite colorido por cima |
+| D100 | 840 em `performer_cones` e 843 nas duas skills que não o têm, só dado | Família nova |
+| D101 | `Hit 0` em `BA_MUSICALSTRIKE` e `DC_THROWARROW` | Golpe padrão automático para toda skill com dano |
+| D102 | 606, 607 e 848 portados do rustnarok para famílias existentes | STR substituto |
+| D103 | Brilho depois dos cones: proposta ao owner antes de código | Imitar com um sprite sem decidir a capacidade |
+| D104 | Pose e escala só mudam depois de medir no palco ou comparar no `UnitView` | Ajustar o dado direto pela imagem |
 
 ## 9. Riscos
 
