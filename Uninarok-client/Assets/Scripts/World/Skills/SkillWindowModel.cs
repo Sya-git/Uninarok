@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Uninarok.SkillData;
 
 namespace Uninarok.World
@@ -26,7 +28,7 @@ namespace Uninarok.World
     /// <summary>
     /// O modelo da janela de skills: abas, células, nível escolhido, pendentes, Aplicar e hover (SPEC-0019 FR-1 a FR-9; PLAN-0019 4.3, 4.4).
     /// C# puro, sem UI: a vista só desenha o que ele diz. Thread principal; nada se aloca por frame.
-    /// A T3.2 implementa abas e células (<see cref="SkillTabs"/>); o resto ainda devolve o valor padrão e as T3.3 a T3.7 o implementam.
+    /// A T3.2 implementa abas e células (<see cref="SkillTabs"/>), a T3.3 o nível escolhido e o uso; o resto ainda devolve o valor padrão e as T3.4 a T3.7 o implementam.
     /// </summary>
     public sealed class SkillWindowModel
     {
@@ -36,6 +38,12 @@ namespace Uninarok.World
         static readonly SkillCell EmptyCell = default;
 
         readonly SkillTabs _tabs;
+        readonly ISkillLevelStore _store;
+        readonly Dictionary<int, int> _levels = new Dictionary<int, int>(64);   // nível escolhido por skill (FR-4), do personagem carregado
+        readonly List<int> _scratch = new List<int>(16);                        // ids a limpar ou limitar, fora da enumeração
+        WorldSession _session;
+        int _loadedCharacter;
+        bool _builtListReceived;
         bool _built;
         SkillDatabase _builtDb;
         int _job = -1;                  // o último job visto: sem personagem próprio (carregando mapa) mantém este
@@ -43,6 +51,7 @@ namespace Uninarok.World
 
         public SkillWindowModel(ISkillLevelStore store, int capacity = 128)
         {
+            _store = store;
             _tabs = new SkillTabs(capacity);
         }
 
@@ -72,11 +81,21 @@ namespace Uninarok.World
         public bool Sync(WorldSession session, SkillDatabase db, uint now)
         {
             if (session.Own.TryGet(out var model, out int slot)) _job = model[slot].Look.Job;
+            _session = session;
             int listVersion = session.Skills.Version, character = session.CharacterId, points = session.Status.SkillPoints;
+            bool received = session.Skills.ListReceived;
 
             if (_built && ReferenceEquals(db, _builtDb) && _job == _builtJob && listVersion == _builtListVersion
-                && character == _builtCharacter && points == _builtPoints)
+                && character == _builtCharacter && points == _builtPoints && received == _builtListReceived)
                 return false;
+
+            if (character != 0 && character != _loadedCharacter)
+            {
+                _loadedCharacter = character;
+                _store?.Load(character, _levels);
+            }
+            if (received) ClampLevels(session.Skills);
+            _builtListReceived = received;
 
             _built = true;
             _builtDb = db;
@@ -85,20 +104,72 @@ namespace Uninarok.World
             _builtCharacter = character;
             _builtPoints = points;
             SkillPoints = points;
-            _tabs.Build(db, _job, session.Skills);
+            _tabs.Build(db, _job, session.Skills, _levels);
             Version++;
             return true;
         }
 
-        public bool CanStep(SkillTab tab, int i, int delta) => false;
-        public void Step(SkillTab tab, int i, int delta) { }
+        /// <summary>FR-4: há para onde mover o nível escolhido (só com níveis separados, entre 1 e o aprendido).</summary>
+        public bool CanStep(SkillTab tab, int i, int delta)
+        {
+            if (!_tabs.InRange(tab, i)) return false;
+            ref readonly var c = ref _tabs.At(tab, i);
+            return c.SkillId != 0 && c.SeparateLevels && c.Learned > 0 && Math.Clamp(c.Chosen + delta, 1, c.Learned) != c.Chosen;
+        }
+
+        /// <summary>
+        /// FR-4: move o nível escolhido (limitado a 1..aprendido) e grava na hora. Voltar até o aprendido apaga a entrada,
+        /// e a skill volta a acompanhar o aprendido.
+        /// </summary>
+        public void Step(SkillTab tab, int i, int delta)
+        {
+            if (!CanStep(tab, i, delta)) return;
+            ref var c = ref _tabs.At(tab, i);
+            c.Chosen = Math.Clamp(c.Chosen + delta, 1, c.Learned);
+            if (c.Chosen == c.Learned) _levels.Remove(c.SkillId);
+            else _levels[c.SkillId] = c.Chosen;
+            if (_loadedCharacter != 0) _store?.Save(_loadedCharacter, _levels);
+            Version++;
+        }
+
         public void Click(SkillTab tab, int i) { }
         public bool CanApply => false;
         public void Apply() { }
         public void ResetPending() { }
         public void Hover(SkillTab tab, int i) { }
         public int HoverChanges => 0;
-        public SkillUseResult Use(SkillTab tab, int i) => SkillUseResult.NoData;
+
+        /// <summary>
+        /// FR-5: usa a skill da célula no nível escolhido (<c>Choose</c> do uso próprio; 0 = o aprendido nas skills sem níveis
+        /// separados). Não aprendida e passiva não chamam nada. O resultado não é mostrado.
+        /// </summary>
+        public SkillUseResult Use(SkillTab tab, int i)
+        {
+            if (_session == null || !_tabs.InRange(tab, i)) return SkillUseResult.NoData;
+            ref readonly var c = ref _tabs.At(tab, i);
+            if (c.SkillId == 0) return SkillUseResult.NoData;
+            if (c.Learned == 0) return SkillUseResult.NotLearned;
+            if (c.Target == SkillTarget.Passive) return SkillUseResult.Passive;
+            return _session.SkillUse.Choose(c.SkillId, c.SeparateLevels ? c.Chosen : 0);
+        }
+
+        // Limite ao entrar e a cada mudança da lista (FR-4): entrada maior que o aprendido vira o aprendido; skill fora da lista
+        // ou com nível 0, entrada apagada. Só depois do primeiro SKILL_LIST. Mudou: grava.
+        void ClampLevels(OwnSkills skills)
+        {
+            if (_levels.Count == 0) return;
+            _scratch.Clear();
+            foreach (var kv in _levels)
+                if (!skills.TryGet(kv.Key, out var own) || own.Level <= 0 || kv.Value > own.Level) _scratch.Add(kv.Key);
+            if (_scratch.Count == 0) return;
+            for (int k = 0; k < _scratch.Count; k++)
+            {
+                int id = _scratch[k];
+                if (skills.TryGet(id, out var own) && own.Level > 0) _levels[id] = own.Level;
+                else _levels.Remove(id);
+            }
+            if (_loadedCharacter != 0) _store?.Save(_loadedCharacter, _levels);
+        }
         public void Clear() { }
     }
 }

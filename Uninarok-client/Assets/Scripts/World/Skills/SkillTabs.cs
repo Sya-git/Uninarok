@@ -21,6 +21,7 @@ namespace Uninarok.World
         readonly int[] _used = new int[TabCount];   // maior índice de célula ocupado + 1 (sem as de colisão)
         readonly int[] _chain = new int[MaxChain];
         int _chainCount;
+        Dictionary<int, int> _chosen;   // skill -> nível escolhido do jogador (FR-4); só vale em skills com SeparateLevels
 
         // Skills da árvore já tratadas (colocadas ou adiadas), para o id repetido e para a Etc.
         readonly List<int> _treeIds;
@@ -56,8 +57,9 @@ namespace Uninarok.World
         public ref SkillCell At(SkillTab tab, int index) => ref _cells[(int)tab][index];
 
         /// <summary>Refaz as três abas. <paramref name="db"/> nulo ou job fora do catálogo: árvore vazia e a <c>Etc</c> com a lista toda.</summary>
-        public void Build(SkillDatabase db, int job, OwnSkills skills)
+        public void Build(SkillDatabase db, int job, OwnSkills skills, Dictionary<int, int> chosen)
         {
+            _chosen = chosen;
             for (int t = 0; t < TabCount; t++)
             {
                 Array.Clear(_cells[t], 0, _cells[t].Length);
@@ -188,7 +190,9 @@ namespace Uninarok.World
             if (skills.TryGet(id, out var own) && own.Level > 0)
             {
                 cell.Learned = own.Level;
-                cell.Chosen = own.Level;   // sem entrada do jogador acompanha o aprendido (T3.3 cuida das entradas)
+                cell.Chosen = own.Level;   // sem entrada do jogador acompanha o aprendido
+                if (cell.SeparateLevels && _chosen != null && _chosen.TryGetValue(id, out int level) && level >= 1 && level < own.Level)
+                    cell.Chosen = level;
                 cell.Target = own.Target;
             }
             else if (skills.TryGet(id, out own))

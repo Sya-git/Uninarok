@@ -129,7 +129,7 @@ namespace Uninarok.World.Tests
 
         // ---- escolha de nível e uso (T3.3, FR-4, FR-5) ----
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void Step_MovesChosenBetweenOneAndLearned_OnlyWithSeparateLevels()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5), L(IncreaseAgi, 3));
@@ -150,7 +150,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(3, m.Cell(SkillTab.First, agi).Chosen);
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void Step_SavesAtOnce_AndGoingBackToLearnedDropsTheEntry()
         {
             var store = new InMemorySkillLevelStore();
@@ -167,7 +167,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(store.Data[CharacterId].ContainsKey(Heal.Id), "voltar até o aprendido apaga a entrada");
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void ChosenLevel_IsLoadedPerCharacter_AndOthersAreUntouched()
         {
             var store = new InMemorySkillLevelStore();
@@ -180,7 +180,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(4, store.Data[999][Heal.Id]);
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void ChosenLevel_IsClamped_OnlyAfterListReceived_AndSavedIfItChanged()
         {
             var store = new InMemorySkillLevelStore();
@@ -204,7 +204,7 @@ namespace Uninarok.World.Tests
             Object.DestroyImmediate(settings);
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void LearnedRising_KeepsTheChosenEntry()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5));
@@ -219,7 +219,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(6, m.Cell(SkillTab.First, heal).Learned);
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void Use_Endure_IsSentAtOnce_AtTheChosenLevel()
         {
             using var r = Open(Swordman, 0, Endure);
@@ -233,7 +233,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(UseOnIdBytes(8, Endure.Id, r.Own), r.Rig.Client.Sent[0].Bytes, "nível escolhido 8 de 10");
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void Use_FireBolt_ChosenAtLevel3_ArmsLevel3()
         {
             using var r = Open(Wizard, 0, L(FireBolt, 10));
@@ -245,7 +245,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(3, r.Session.SkillUse.ArmedLevel);
         }
 
-        [Test, Ignore("T3.3: nível escolhido e Use")]
+        [Test]
         public void Use_PassiveAndNotLearned_SendNothing()
         {
             using var r = Open(Swordman, 0, Sword, Bash);

@@ -118,7 +118,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T3.2** [core] Implementar abas e células: cadeia por `Parent`, abas visíveis e `CurrentClassTab`, slots com colisão e `LogWarning`, aba `Etc`, linhas. Plan §4.3. (FR-1, FR-7)
   *Done when:* os casos de abas de `SkillWindowModelTests` passam sem `[Ignore]`.
 
-- [ ] **T3.3** [core] Implementar nível escolhido (`Step`, `CanStep`, store por `CharacterId`, limite ao `ListReceived`) e `Use` (`Choose` com o nível escolhido; passiva e não aprendida não enviam). Plan §4.3, §4.4. (FR-4, FR-5)
+- [x] **T3.3** [core] Implementar nível escolhido (`Step`, `CanStep`, store por `CharacterId`, limite ao `ListReceived`) e `Use` (`Choose` com o nível escolhido; passiva e não aprendida não enviam). Plan §4.3, §4.4. (FR-4, FR-5)
   *Done when:* os casos de escolha e uso de `SkillWindowModelTests` passam sem `[Ignore]`.
 
 - [ ] **T3.4** [core] Implementar o modo lista no modelo: `RowCount`, `RowCell`, SP do nível escolhido, `Raisable` e passiva sem SP. Plan §4.3. (FR-9)
