@@ -85,13 +85,23 @@ namespace Uninarok.UI
         {
             PanelSettings copy = Instantiate(source);
             copy.name = source.name + " (runtime)";
-            foreach (UIDocument document in FindObjectsByType<UIDocument>(FindObjectsInactive.Include))
+            UIDocument[] documents = FindObjectsByType<UIDocument>(FindObjectsInactive.Include);
+            // A engine usa a posição do documento na lista do painel como posição dele na árvore. Um documento sem raiz
+            // (desligado) entra na lista e não na árvore: movido antes dos outros, ele os deslocaria e a ordem de
+            // ordenação sairia errada. Por isso vão primeiro os que têm raiz.
+            MoveDocuments(documents, source, copy, true);
+            MoveDocuments(documents, source, copy, false);
+            return copy;
+        }
+
+        static void MoveDocuments(UIDocument[] documents, PanelSettings source, PanelSettings copy, bool withRoot)
+        {
+            foreach (UIDocument document in documents)
             {
                 // Um documento filho segue o painel do pai.
-                if (document.parentUI == null && document.panelSettings == source) document.panelSettings = copy;
+                if (document.parentUI != null || document.panelSettings != source) continue;
+                if ((document.rootVisualElement != null) == withRoot) document.panelSettings = copy;
             }
-
-            return copy;
         }
 
         // Só grava quando a altura da tela ou a configuração muda.

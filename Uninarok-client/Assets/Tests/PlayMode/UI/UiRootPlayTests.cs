@@ -127,6 +127,10 @@ namespace Uninarok.UI.PlayTests
             yield return Frames();
 
             Assert.AreSame(_root.HudLayer.panel, _disabled.rootVisualElement.panel);
+            VisualElement tree = _root.HudLayer.panel.visualTree;
+            int below = tree.IndexOf(_below.rootVisualElement);
+            Assert.Less(tree.IndexOf(_disabled.rootVisualElement), below, "ordem 0 abaixo da 1");
+            Assert.Less(below, tree.IndexOf(_document.rootVisualElement), "ordem 1 abaixo da 2");
         }
 
         [UnityTest]
