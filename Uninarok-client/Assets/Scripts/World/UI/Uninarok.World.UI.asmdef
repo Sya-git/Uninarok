@@ -7,7 +7,10 @@
         "Uninarok.SkillData",
         "Uninarok.UI",
         "Uninarok.CameraRig",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Uninarok.SpriteCatalog",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

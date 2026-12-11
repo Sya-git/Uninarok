@@ -141,7 +141,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.2** [quick] Gerar `Data/UI/SkillWindowSkin.asset` pelo menu da T4.1, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §7. (FR-1, FR-9)
   *Done when:* o asset existe e todas as peças da tabela do §4.7 não nulas estão preenchidas.
 
-- [ ] **T4.3** [core] Criar `SkillIconCache`, `PlayerPrefsSkillLevelStore` (chave `Uninarok.Skills.ChosenLevel.<characterId>`) e `PlayerPrefsSkillWindowModeStore` (chave `Uninarok.UI.SkillWindow.Mode`). Plan §4.5, §4.9. (FR-4, FR-9)
+- [x] **T4.3** [core] Criar `SkillIconCache`, `PlayerPrefsSkillLevelStore` (chave `Uninarok.Skills.ChosenLevel.<characterId>`) e `PlayerPrefsSkillWindowModeStore` (chave `Uninarok.UI.SkillWindow.Mode`). Plan §4.5, §4.9. (FR-4, FR-9)
   *Done when:* `PlayerPrefsSkillLevelStoreTests` passa (ida e volta, personagens separados, valor ilegível ignorado com `LogWarning`) e o modo sem valor vira grade.
 
 - [ ] **T4.4** [core] Criar `SkillWindowView` na grade: `SkillWindow.uss`, abas verticais, grade em pool por aba, célula, rodapé, tooltip com um `Label`, textos fixos. Plan §4.5. (FR-1, FR-2, FR-3, FR-6, FR-7)
