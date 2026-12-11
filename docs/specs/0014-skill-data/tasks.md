@@ -538,6 +538,23 @@ As dez reprovadas do commit `78fa040c2` (plano §4.9, "Templário"; D77 a D82). 
 - [ ] **T28.7** [quick] Reconferir as dez contra os GIFs e regenerar a lista. (FR-10, spec §5)
   *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 29: Monge (FR-4, FR-5, FR-10)
+
+As nove reprovadas do commit `e4452a017` (plano §4.9, "Monge"; D83 a D88). Mesma espera da Fase 25. T29.1 a T29.5 independentes; T29.6 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T29.1** [quick] Dados: `MO_BALKYOUNG` com `Attack` em `motions` e `Hit 0`; `MO_CHAINCOMBO` com `Target none`, `Caster none` e `Struck 262, 263, 273`; `MO_COMBOFINISH` com `Target none` e `Struck 263, 330`. (FR-4, FR-5; D83, D84)
+  *Done when:* os testes `RoSkill*` passam; no preview o monge dá o golpe com a soqueira e os efeitos do combo tocam uma vez.
+- [ ] **T29.2** [core] 261, 264, 265, 267 e o tremor do 330, testes primeiro, com os valores do rustnarok. (FR-4, FR-10; D85)
+  *Done when:* `ProcedureAssetTests` passa e cada um aparece no preview, ou o owner decidiu o que fazer sem família que sirva.
+- [ ] **T29.3** [core] Altura, alfa e duração do 253 pelo GIF. (FR-10; D86)
+  *Done when:* as cortinas conferem sobre fundo verde.
+- [ ] **T29.4** [core] Origem do 254, do 514, do tamanho dos riscos do efeito 1 e das posições e da luz do 328. (FR-4, FR-10; D87)
+  *Done when:* cada um está corrigido, ou o owner decidiu o que fazer.
+- [ ] **T29.5** [core] Poses do Impacto Psíquico e do Disparo de Esferas no `UnitView` do client contra os GIFs. (FR-5, FR-10; D88)
+  *Done when:* as poses conferem, ou a diferença está descrita e levada ao owner.
+- [ ] **T29.6** [quick] Reconferir as nove contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -545,13 +562,13 @@ As dez reprovadas do commit `78fa040c2` (plano §4.9, "Templário"; D77 a D82). 
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3, T27.2, T27.4, T28.2 a T28.4 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3, T27.1, T28.1 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3, T27.2, T27.4, T28.2 a T28.4, T29.1, T29.2, T29.4 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3, T27.1, T28.1, T29.1, T29.5 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4, T27.2 a T27.5, T28.2 a T28.7 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4, T27.2 a T27.5, T28.2 a T28.7, T29.2 a T29.6 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |

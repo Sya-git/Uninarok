@@ -169,7 +169,7 @@ Contagens (skills na lista: 366):
 | 272 | MO_CHAINCOMBO | Raging Quadruple Blow | Combo Quádruplo | JT_MONK | Caster 263; Target 262, 273; Hit 0 | reprovada | Os efeitos do alvo (262 e 273) repetem a cada um dos 6 golpes e cobrem o quadro com riscos verticais e estrelas; o redemoinho claro do GIF não aparece. |
 | 273 | MO_COMBOFINISH | Raging Thrust | O Último Dragão | JT_MONK | Target 330; Hit 0 | reprovada | O efeito próprio (330) não tem dado: faltam os feixes coloridos, os arcos amarelos e o tremor. Só se veem as sobras do Combo Quádruplo. |
 | 1015 | MO_KITRANSLATION | Spiritual Bestowment | Concessão Espiritual | JT_MONK | sem efeito; PorGolpe 16 | aprovada | Aura de cast, círculo no alvo e nome como no GIF. A esfera que passa para o alvo é visual de estado, fora desta conferência. |
-| 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514; Success 514 | reprovada | Não toca nenhum efeito: faltam o brilho do golpe e o estouro alaranjado sobre o alvo (514, sem dado). Nome e número certos. |
+| 1016 | MO_BALKYOUNG | Excruciating Palm | Punhos Intensos | JT_MONK | Target 514; Success 514 | reprovada | O monge faz a pose de cast; no GIF dá o golpe com a soqueira (falta a linha em motions). Não toca nenhum efeito: faltam o brilho do golpe e o estouro alaranjado sobre o alvo (514, sem dado). Nome e número certos. |
 | 275 | SA_CASTCANCEL | Cast Cancel | Cancelar magia | JT_SAGE | sem efeito; PorGolpe 16 | não conferida |  |
 | 276 | SA_MAGICROD | Magic Rod | Espelho Mágico | JT_SAGE | Caster 244; Hit 0; PorGolpe 16 | não conferida |  |
 | 277 | SA_SPELLBREAKER | Spell Breaker | Desconcentrar | JT_SAGE | Hit 0; Success 234; PorGolpe 16 | não conferida |  |

@@ -108,3 +108,4 @@ Nenhuma.
 | 2026-12-10 | Conferência do Ferreiro (4 reprovadas): efeitos 98 e 128; linha autorada mantém o tremor importado (PLAN-0014 D69 a D71). | FR-4, FR-5, FR-10 |
 | 2026-12-10 | Conferência do Mercenário (6 reprovadas): efeito do Sonic Blow uma vez no pacote; Névoa Tóxica na célula; efeitos 121, 123, 125, 171 e 600; nível -2 sem efeito no alvo (PLAN-0014 D72 a D76). | FR-4, FR-5, FR-10 |
 | 2026-12-10 | Conferência do Templário (10 reprovadas): efeitos 222, 226, 249, 252, 336 e os tubos do 248; Crux Divinum uma vez no pacote; Crux Magnum só no conjurador; altura do 246 e do 251; tinta de corpo a decidir (PLAN-0014 D77 a D82). | FR-4, FR-5, FR-10 |
+| 2026-12-10 | Conferência do Monge (9 reprovadas): ação de ataque nos Punhos Intensos; efeitos de combo uma vez por pacote; efeitos 261, 264, 265, 267 e tremor do 330; cortinas do 253; origens a investigar (PLAN-0014 D83 a D88). | FR-4, FR-5, FR-10 |

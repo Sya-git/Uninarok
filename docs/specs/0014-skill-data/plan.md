@@ -656,6 +656,17 @@ As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de at
 | 246 e 251 saem mais altos que no GIF | Punição Divina, Redenção | medir antes no palco calibrado; se a causa for a leitura ou o desenho do str, é geral: parar e perguntar (D81) |
 | 599 é um clarão no corpo do boneco, e o client não tem tinta de corpo | Submissão | desenhar a capacidade e levar ao owner antes de implementar; serve também ao tom vermelho do Sonic Blow (T27.4) (D82) |
 
+**Monge** (revisão 2026-12-10, décima; FR-4, FR-5, FR-10; D83 a D88). As nove reprovadas do commit `e4452a017`. Vale o GIF (D35). Fatos conferidos no log do render, nos GIFs quadro a quadro, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| `MO_BALKYOUNG` sem linha em `motions`: cai no padrão `Skill` (pose de cast). O GIF mostra o ataque com soqueira (igual ao `Attack3`, que é o número do ataque da soqueira) | Punhos Intensos | linha `Use = Attack`; falta também o `Hit 0` (D83) |
+| 262, 273 e 330 no `Target` repetem por golpe; o 263 está no conjurador | Combo Quádruplo, O Último Dragão | no pacote (`Struck`), como o rustnarok: `struck 272 target 262, 263, 273` e `struck 273 target 263, 330` (D84) |
+| 261, 264, 265, 267 e 330 sem dado | Corpo Fechado, Fúria Interior, Impacto Psíquico, Disparo de Esferas, O Último Dragão | portar do rustnarok: fitas do 261, faíscas do 264, risco do 267, esfera do 265 (em `projectile`) e o tremor do 330 (D85) |
+| As cortinas do 253 sobem, adensam e duram mais que no GIF | Absorver Esferas | ajustar altura, alfa e duração pelo GIF (D86) |
+| 254 e 514 sem dado nem referência; riscos do efeito 1 longos; 328 com ideogramas no meio da tela e sem a luz no monge | Corpo Fechado, Punhos Intensos, Disparo de Esferas, Punho de Asura | investigar; sem origem, parar e perguntar (D87) |
+| Depois do quadro de uma perna só, o GIF mostra um bote que o dado (`Skill` parado no quadro 4) não descreve | Impacto Psíquico, Disparo de Esferas | conferir no `UnitView` o que o dado produz e comparar quadro a quadro antes de mudar (D88) |
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -913,6 +924,12 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D80 | Crux Magnum: a cruz uma vez, no conjurador; o 16 por golpe fica | Tirar também o 16 sem ver diferença no GIF, onde a luz o cobre |
 | D81 | Medir a altura dos str antes de corrigir | Deslocar o 246 e o 251 à mão |
 | D82 | Tinta de corpo é uma capacidade única, decidida com o owner | Imitar o clarão com um sprite por cima |
+| D83 | Punhos Intensos usa a ação de ataque da arma; o GIF vale sobre a tabela, que não tem a skill | Fixar `Attack3` (erra com outra arma) |
+| D84 | Efeitos de combo uma vez por pacote | Limitar no código a repetição por golpe |
+| D85 | Partes em famílias existentes; sem família que sirva, parar e perguntar | STR substituto |
+| D86 | O GIF vale sobre as alturas do rustnarok no 253 | Manter os 60 de altura |
+| D87 | Investigar antes de dar dado ao 254 e ao 514 | Efeito substituto |
+| D88 | Pose só muda depois de comparar no `UnitView` do client, não no palco de teste | Trocar já para `Attack` |
 
 ## 9. Riscos
 
