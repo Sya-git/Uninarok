@@ -147,7 +147,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.4** [core] Criar `SkillWindowView` na grade: `SkillWindow.uss`, abas verticais, grade em pool por aba, célula, rodapé, tooltip com um `Label`, textos fixos. Plan §4.5. (FR-1, FR-2, FR-3, FR-6, FR-7)
   *Done when:* os casos de nome com reticências, rodapé `0(1) / 1` e tooltip de `SkillWindowPlayTests` passam; os de `Alt+S` ficam `[Ignore]` até a T4.5.
 
-- [ ] **T4.5** [core] Criar `SkillWindowBinder` na cena `Bootstrap`: ação `World/SkillWindow` em `WorldInputActions.inputactions`, `Toggle`, `Closed` chamando `ResetPending` e `portrait.Close()`, `LateUpdate` com `Sync` e `Refresh`, `OnDestroy`. Plan §4.6, D6, D15. (FR-1, FR-3)
+- [x] **T4.5** [core] Criar `SkillWindowBinder` na cena `Bootstrap`: ação `World/SkillWindow` em `WorldInputActions.inputactions`, `Toggle`, `Closed` chamando `ResetPending` e `portrait.Close()`, `LateUpdate` com `Sync` e `Refresh`, `OnDestroy`. Plan §4.6, D6, D15. (FR-1, FR-3)
   *Done when:* `SkillWindowPlayTests` passa sem `[Ignore]` (`Alt+S` abre e fecha, `S` sozinho não, `HotkeysAllowed` falso ignora, `CloseAll` descarta pendentes, fechar com pendentes não envia nada).
 
 - [ ] **T4.6** [core] Criar `SkillWindowPortrait` (cópia de `UnitView` na camada `UiPortrait`, câmera e `RenderTexture` por abertura, `Sit`, `Doridori` por `Tick`, `SetLook`) e ligá-lo ao binder. Plan §4.8, D20-D22. (FR-8)

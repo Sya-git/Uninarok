@@ -361,5 +361,21 @@ namespace Uninarok.World.Tests
             m.Hover(SkillTab.First, -1);
             Assert.AreEqual(n + 1, m.HoverChanges, "célula vazia e sair não contam");
         }
+
+        [Test]
+        public void ClearHover_ForgetsTheLastSkill_SoTheFirstHoverAfterReopeningDoesNotCount()
+        {
+            using var r = Open(Acolyte, 0, L(Heal, 3), L(IncreaseAgi, 1));
+            var m = Synced(r, _db);
+            int heal = Heal_(m), inc = Inc(m);
+
+            m.Hover(SkillTab.First, heal);
+            int n = m.HoverChanges;
+            m.ClearHover();
+            m.Hover(SkillTab.First, inc);
+            Assert.AreEqual(n, m.HoverChanges, "depois de fechar e reabrir, a primeira skill não veio de outra");
+            m.Hover(SkillTab.First, heal);
+            Assert.AreEqual(n + 1, m.HoverChanges, "a próxima já conta");
+        }
     }
 }

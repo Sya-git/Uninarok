@@ -11,7 +11,8 @@
                 { "name": "Position", "type": "Value", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a14", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
                 { "name": "AttackModifier", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a15", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
                 { "name": "SkillCancel", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a17", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
-                { "name": "Menu", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a16", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+                { "name": "Menu", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a16", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "SkillWindow", "type": "Button", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a18", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
             ],
             "bindings": [
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a27", "path": "<Mouse>/rightButton", "interactions": "", "processors": "", "groups": "", "action": "SkillCancel", "isComposite": false, "isPartOfComposite": false },
@@ -20,7 +21,10 @@
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a23", "path": "<Keyboard>/insert", "interactions": "", "processors": "", "groups": "", "action": "Sit", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a24", "path": "<Mouse>/position", "interactions": "", "processors": "", "groups": "", "action": "Position", "isComposite": false, "isPartOfComposite": false },
                 { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a25", "path": "<Keyboard>/ctrl", "interactions": "", "processors": "", "groups": "", "action": "AttackModifier", "isComposite": false, "isPartOfComposite": false },
-                { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a26", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "Menu", "isComposite": false, "isPartOfComposite": false }
+                { "name": "", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a26", "path": "<Keyboard>/escape", "interactions": "", "processors": "", "groups": "", "action": "Menu", "isComposite": false, "isPartOfComposite": false },
+                { "name": "Alt+S", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a28", "path": "OneModifier", "interactions": "", "processors": "", "groups": "", "action": "SkillWindow", "isComposite": true, "isPartOfComposite": false },
+                { "name": "modifier", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a29", "path": "<Keyboard>/alt", "interactions": "", "processors": "", "groups": "", "action": "SkillWindow", "isComposite": false, "isPartOfComposite": true },
+                { "name": "binding", "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1a2a", "path": "<Keyboard>/s", "interactions": "", "processors": "", "groups": "", "action": "SkillWindow", "isComposite": false, "isPartOfComposite": true }
             ]
         }
     ],

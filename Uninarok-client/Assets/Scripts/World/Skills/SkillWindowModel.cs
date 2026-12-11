@@ -256,6 +256,13 @@ namespace Uninarok.World
             Version++;
         }
 
+        /// <summary>Esquece o hover e a última skill vista (a janela fechou): o primeiro hover depois de reabrir não conta como troca.</summary>
+        public void ClearHover()
+        {
+            Hover(SkillTab.First, -1);
+            _lastHovered = 0;
+        }
+
         /// <summary>FR-8: sobe a cada troca do mouse para outra skill (a vista dispara o doridori do retrato).</summary>
         public int HoverChanges { get; private set; }
 

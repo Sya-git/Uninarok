@@ -49,6 +49,8 @@ namespace Uninarok.World.PlayTests
         VisualElement _layer;
         UiWindowManager _manager;
         Mouse _mouse;
+        Keyboard _keyboard;
+        bool _hotkeysAllowed = true;
         FakeNetworkClient _client;
         FakeClock _local;
         NetworkFlow _flow;
@@ -65,6 +67,7 @@ namespace Uninarok.World.PlayTests
         {
             base.Setup();
             _mouse = InputSystem.AddDevice<Mouse>();
+            _keyboard = InputSystem.AddDevice<Keyboard>();
             _go = new GameObject("Skill Window UI");
             _go.SetActive(false);
             var document = _go.AddComponent<UIDocument>();
@@ -177,6 +180,24 @@ namespace Uninarok.World.PlayTests
         // Um acólito com 1 ponto: Curar 10, Aumentar Agilidade 1 e Diminuir Agilidade pronta para subir (a captura do noviço do PLAN-0019).
         void OpenWindow(int points = 1, Func<int, string> names = null)
         {
+            BuildSession(points);
+            _model = new SkillWindowModel(new MemoryLevelStore());
+            _model.Sync(_session, _db, _clock.Now);
+
+            var skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
+            var skillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
+            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            names ??= id => id == DecAgi ? LongName : "Skill " + id;
+            _view = new SkillWindowView(skin, skillSkin, style, null, names);
+            _view.Bind(_model);
+            _manager.Add(_view.Window, new Vector2(40f, 20f));
+            _manager.Open(_view.Window);
+            _view.ShowTab(_model.CurrentClassTab);
+        }
+
+        // A sessão simulada, sem janela: o SkillWindowBinder monta a dele.
+        void BuildSession(int points)
+        {
             _client = new FakeNetworkClient();
             _local = new FakeClock { NowMs = 1_000 };
             _flow = new NetworkFlow(_client, _local, new NetworkSettings(), new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
@@ -202,19 +223,6 @@ namespace Uninarok.World.PlayTests
             _session.UseSkills(_skillSettings, _db, new FakeSoundCentre());
             _client.Deliver(List((Basic, 9, false), (Heal, 10, false), (IncAgi, 1, false), (DecAgi, 0, true)));
             _client.ClearRecords();
-
-            _model = new SkillWindowModel(new MemoryLevelStore());
-            _model.Sync(_session, _db, _clock.Now);
-
-            var skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
-            var skillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
-            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
-            names ??= id => id == DecAgi ? LongName : "Skill " + id;
-            _view = new SkillWindowView(skin, skillSkin, style, null, names);
-            _view.Bind(_model);
-            _manager.Add(_view.Window, new Vector2(40f, 20f));
-            _manager.Open(_view.Window);
-            _view.ShowTab(_model.CurrentClassTab);
         }
 
         sealed class OpenGrid : IWalkGrid
@@ -372,13 +380,107 @@ namespace Uninarok.World.PlayTests
 
         // ---- da T4.5: o binder e o Alt+S ----
 
-        [Test, Ignore("T4.5: Alt+S abre e fecha, S sozinho não, e é ignorado com HotkeysAllowed falso (SkillWindowBinder).")]
-        public void AltS_OpensAndCloses_SAloneDoesNot_AndIsIgnoredWhenHotkeysAreNotAllowed() { }
+        SkillWindowBinder MakeBinder()
+        {
+            var actions = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
+            _created.Add(actions);
+            actions.FindActionMap("World").Enable();
+            BuildSession(points: 1);
 
-        [Test, Ignore("T4.5: o CloseAll da base fecha a janela e descarta os pendentes pelo evento Closed (SkillWindowBinder).")]
-        public void CloseAll_ClosesTheWindow_AndDropsPending() { }
+            var go = new GameObject("Skill Window Binder");
+            _created.Add(go);
+            go.SetActive(false);
+            var binder = go.AddComponent<SkillWindowBinder>();
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
+            binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),
+                actions.FindAction("World/SkillWindow"), () => _hotkeysAllowed, new MemoryLevelStore());
+            go.SetActive(true);
+            return binder;
+        }
 
-        [Test, Ignore("T4.5: fechar com pendentes não envia nada e reabre sem eles (SkillWindowBinder).")]
-        public void CloseWithPending_SendsNothing_AndReopensWithoutThem() { }
+        // Aperta Alt+S (ou só a tecla pedida) por um quadro e solta.
+        IEnumerator Chord(bool alt)
+        {
+            if (alt) Press(_keyboard.leftAltKey);
+            Press(_keyboard.sKey);
+            yield return null;
+            Release(_keyboard.sKey);
+            if (alt) Release(_keyboard.leftAltKey);
+            yield return Frames(2);
+        }
+
+        static int IndexIn(SkillWindowModel model, int skillId)
+        {
+            for (int i = 0; i < model.CellCount(SkillTab.First); i++)
+                if (model.Cell(SkillTab.First, i).SkillId == skillId) return i;
+            return -1;
+        }
+
+        [UnityTest]
+        public IEnumerator AltS_OpensAndCloses_SAloneDoesNot_AndIsIgnoredWhenHotkeysAreNotAllowed()
+        {
+            var binder = MakeBinder();
+            yield return Frames();
+
+            yield return Chord(alt: false);
+            Assert.IsFalse(binder.IsOpen, "S sozinho não abre (FR-1)");
+
+            _hotkeysAllowed = false;
+            yield return Chord(alt: true);
+            Assert.IsFalse(binder.IsOpen, "com HotkeysAllowed falso o Alt+S é ignorado");
+
+            _hotkeysAllowed = true;
+            yield return Chord(alt: true);
+            Assert.IsTrue(binder.IsOpen, "Alt+S abre");
+            Assert.IsTrue(binder.View.Window.IsOpen);
+            Assert.AreEqual(binder.Model.CurrentClassTab, binder.View.ActiveTab, "abre na aba da classe");
+            Assert.AreEqual("1", binder.View.PointsText, "o Refresh do binder já desenhou os pontos");
+
+            yield return Chord(alt: true);
+            Assert.IsFalse(binder.IsOpen, "Alt+S fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator CloseAll_ClosesTheWindow_AndDropsPending()
+        {
+            var binder = MakeBinder();
+            binder.Toggle();
+            yield return Frames();
+            Assert.IsTrue(binder.IsOpen);
+
+            binder.Model.Click(SkillTab.First, IndexIn(binder.Model, DecAgi));
+            yield return Frames();
+            Assert.AreEqual(1, binder.Model.PendingTotal);
+            Assert.AreEqual("0(1) / 1", binder.View.PointsText, "o LateUpdate redesenha o pendente");
+
+            _manager.CloseAll();
+            yield return Frames();
+
+            Assert.IsFalse(binder.IsOpen, "o CloseAll fecha a janela");
+            Assert.AreEqual(0, binder.Model.PendingTotal, "FR-3: fechar descarta os pendentes");
+            Assert.AreEqual(0, _client.SentCount(0x0112), "nada vai ao servidor");
+        }
+
+        [UnityTest]
+        public IEnumerator CloseWithPending_SendsNothing_AndReopensWithoutThem()
+        {
+            var binder = MakeBinder();
+            yield return Chord(alt: true);
+            Assert.IsTrue(binder.IsOpen);
+            binder.Model.Click(SkillTab.First, IndexIn(binder.Model, DecAgi));
+            Assert.AreEqual(1, binder.Model.PendingTotal);
+
+            yield return Chord(alt: true);
+            Assert.IsFalse(binder.IsOpen);
+            Assert.AreEqual(0, _client.SentCount(0x0112), "fechar com pendentes não envia nada");
+            Assert.AreEqual(0, binder.Model.PendingTotal);
+
+            yield return Chord(alt: true);
+            Assert.IsTrue(binder.IsOpen, "reabre");
+            Assert.AreEqual(0, binder.Model.PendingTotal, "sem pendentes");
+            Assert.AreEqual("1", binder.View.PointsText);
+            Assert.AreEqual(string.Empty, binder.View.CellAt(SkillTab.First, IndexIn(binder.Model, DecAgi)).PendingLabel.text);
+        }
     }
 }
