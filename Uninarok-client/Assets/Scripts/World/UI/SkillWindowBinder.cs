@@ -179,7 +179,7 @@ namespace Uninarok.World.UI
             ClosePortrait();
         }
 
-        void LateUpdate()
+        internal void LateUpdate()
         {
             if (_model == null) return;
             WorldSession session = Session;

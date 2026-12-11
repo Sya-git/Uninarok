@@ -156,7 +156,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.7** [core] Modo lista: `SkillRowView`, `ScrollView` com barra visível, `ShowMinimize` e `MinimizeClicked` alternando o modo e gravando-o, canto superior esquerdo no lugar, personagem só na grade. Plan §4.5, §4.6, §4.9, D27, D28. (FR-9)
   *Done when:* `SkillWindowListPlayTests` passa (linha de Curar com `◄ Nv : 5 / 5 ►` e `Sp : 25`, `Lv UP` só nas `Raisable`, modo lembrado ao reabrir).
 
-- [ ] **T4.8** [core] Escrever e passar `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, sem alocação por frame. Plan §5, §6. (FR-1, FR-8, FR-9)
+- [x] **T4.8** [core] Escrever e passar `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, sem alocação por frame. Plan §5, §6. (FR-1, FR-8, FR-9)
   *Done when:* o teste passa com 0 B por frame nos dois modos.
 
 - [ ] **T4.9** [core] Criar `SkillDescriptionWindow`, com o botão de relógio e a janela "Informação de Conjuração", e ligá-la ao `SkillWindowBinder` (`Descriptions`, `ShowDescription`, clique direito na célula e na linha, fechar com o dono pelo evento `Closed`). Plan §4.5, §4.6, §4.10, D31, D33. (FR-10)
