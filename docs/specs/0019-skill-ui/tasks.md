@@ -144,7 +144,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.3** [core] Criar `SkillIconCache`, `PlayerPrefsSkillLevelStore` (chave `Uninarok.Skills.ChosenLevel.<characterId>`) e `PlayerPrefsSkillWindowModeStore` (chave `Uninarok.UI.SkillWindow.Mode`). Plan §4.5, §4.9. (FR-4, FR-9)
   *Done when:* `PlayerPrefsSkillLevelStoreTests` passa (ida e volta, personagens separados, valor ilegível ignorado com `LogWarning`) e o modo sem valor vira grade.
 
-- [ ] **T4.4** [core] Criar `SkillWindowView` na grade: `SkillWindow.uss`, abas verticais, grade em pool por aba, célula, rodapé, tooltip com um `Label`, textos fixos. Plan §4.5. (FR-1, FR-2, FR-3, FR-6, FR-7)
+- [x] **T4.4** [core] Criar `SkillWindowView` na grade: `SkillWindow.uss`, abas verticais, grade em pool por aba, célula, rodapé, tooltip com um `Label`, textos fixos. Plan §4.5. (FR-1, FR-2, FR-3, FR-6, FR-7)
   *Done when:* os casos de nome com reticências, rodapé `0(1) / 1` e tooltip de `SkillWindowPlayTests` passam; os de `Alt+S` ficam `[Ignore]` até a T4.5.
 
 - [ ] **T4.5** [core] Criar `SkillWindowBinder` na cena `Bootstrap`: ação `World/SkillWindow` em `WorldInputActions.inputactions`, `Toggle`, `Closed` chamando `ResetPending` e `portrait.Close()`, `LateUpdate` com `Sync` e `Refresh`, `OnDestroy`. Plan §4.6, D6, D15. (FR-1, FR-3)

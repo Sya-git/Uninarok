@@ -1,0 +1,293 @@
+/* SPEC-0019 FR-1 a FR-7 (PLAN-0019 4.5, 4.7): janela de skills em grade. Medidas em pixels de referência 1080p; cores a olho (P6). */
+.skill-window {
+    width: 420px;
+}
+
+.skill-window .ui-window__content {
+    height: 268px;
+    overflow: visible;
+}
+
+/* Abas verticais, fora da borda esquerda da janela. */
+.skill-tabs {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.skill-tabs .unity-tab-view__header-container {
+    position: absolute;
+    left: -16px;
+    top: -6px;
+    width: 15px;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.skill-tabs .unity-tab-view__content-container {
+    flex-grow: 1;
+}
+
+.skill-tab {
+    width: 15px;
+    min-height: 30px;
+    margin: 0 0 5px 0;
+    padding: 3px 0;
+    border-width: 1px;
+    border-right-width: 1px;
+    border-color: rgb(140, 140, 140);
+    background-color: rgb(225, 225, 225);
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.skill-tab .unity-tab__header-underline {
+    display: none;
+}
+
+.skill-tab .unity-tab__header-label {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.skill-tab--selected {
+    background-color: rgb(255, 255, 255);
+    border-right-width: 0;
+}
+
+.skill-tab--missing .unity-tab__header-label {
+    color: rgb(255, 0, 0);
+}
+
+/* Grade */
+.skill-grid {
+    flex-grow: 1;
+}
+
+.skill-grid .unity-scroll-view__content-container {
+    width: 371px;
+    margin-left: 28px;
+    margin-top: 4px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.skill-cell {
+    width: 53px;
+    height: 43.5px;
+    flex-shrink: 0;
+}
+
+.skill-cell__name {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 53px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-center;
+}
+
+.skill-cell__back {
+    position: absolute;
+    left: 12.5px;
+    top: 7.75px;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.skill-cell--blue .skill-cell__back {
+    background-color: rgba(115, 156, 238, 0.55);
+}
+
+.skill-cell--red .skill-cell__back {
+    background-color: rgba(232, 96, 96, 0.60);
+}
+
+.skill-cell__empty {
+    position: absolute;
+    left: 14.5px;
+    top: 9.75px;
+    width: 24px;
+    height: 24px;
+}
+
+.skill-cell__icon {
+    position: absolute;
+    left: 14.5px;
+    top: 9.75px;
+    width: 24px;
+    height: 24px;
+}
+
+/* D16: cinza. Sem o material de UI, o ícone escurece e perde força (ver o relatório da T4.4). */
+.skill-cell__icon--unlearned {
+    -unity-background-image-tint-color: rgb(120, 120, 120);
+    opacity: 0.55;
+}
+
+.skill-cell__pending {
+    position: absolute;
+    left: 38px;
+    top: 22px;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 0, 0);
+    font-size: 9px;
+}
+
+.skill-cell__need {
+    position: absolute;
+    left: 38px;
+    top: 8px;
+    margin: 0;
+    padding: 0;
+    color: rgb(0, 0, 0);
+    font-size: 8px;
+}
+
+.skill-cell__levels {
+    position: absolute;
+    left: 0;
+    top: 31px;
+    width: 53px;
+    height: 11px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.skill-cell__level {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-font-style: bold;
+}
+
+.skill-cell__chosen--lower {
+    color: rgb(255, 64, 160);
+}
+
+.skill-arrow {
+    width: 11px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+    color: rgb(40, 80, 200);
+    -unity-text-align: middle-center;
+}
+
+.skill-arrow--disabled {
+    opacity: 0.35;
+}
+
+.skill-arrow--left-on {
+    scale: -1 1;
+}
+
+/* Rodapé (dentro do rodapé da base) */
+.skill-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-footer__points {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 48px;
+    flex-grow: 1;
+}
+
+.skill-footer__text {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-footer__pending {
+    color: rgb(255, 0, 0);
+}
+
+.skill-footer__buttons {
+    flex-direction: row;
+    margin-right: 10px;
+}
+
+.skill-button {
+    height: 15px;
+    flex-direction: row;
+    margin-left: 5px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(205, 220, 245);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.skill-button--skinned {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.skill-button--apply {
+    width: 42px;
+}
+
+.skill-button--reset {
+    width: 46px;
+}
+
+.skill-button__piece {
+    height: 15px;
+}
+
+.skill-button__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.skill-button--disabled .skill-button__label {
+    color: rgb(130, 130, 130);
+}
+
+.skill-tooltip {
+    position: absolute;
+    display: none;
+    margin: 0;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 9px;
+    padding: 1px 3px;
+    white-space: nowrap;
+}
