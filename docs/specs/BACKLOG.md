@@ -132,3 +132,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0019, T4.5) O tooltip da janela de skills pode continuar visível ao reabrir, se o `PointerLeave` não chegou antes de fechar.
 - (SPEC-0019, T4.6) O `SkillWindowBinder` não tem teste que o dirija: a troca de aparência (`SetLook`) e o `HoverChanges` chamando `Doridori` só têm cobertura indireta pelos testes do portrait e da janela.
 - (SPEC-0019, T3.2) `SlotCollision_ShallowJobKeepsTheCell_...` espera 8 linhas `Flow X -> Y` do Rig antes do `Open`; o número muda se o `NetworkFlow` ganhar ou perder um estado.
+- (SPEC-0019, revisão 2026-12-11) No editor do Unity, Alt+S abre o menu Services (aceleradora da barra de menu do Windows, tratada antes do Input System); em build funciona. Ignorado por decisão do responsável; se voltar a incomodar: outra tecla ou testar com a Game View focada (muda FR-1 e D6).

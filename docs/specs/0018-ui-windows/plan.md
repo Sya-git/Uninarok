@@ -157,8 +157,9 @@ public sealed class UiEscapeStack
 
 | Peça | Origem | Uso |
 |---|---|---|
-| título | `titlebar_left`, `titlebar_mid`, `titlebar_right` | o meio estica na largura |
-| rodapé | `btnbar_left`, `btnbar_mid`, `btnbar_right` | o meio estica na largura |
+| título | `skill_upbar_left` (12 × 20), `skill_upbar_mid` (5 × 20), `skill_upbar_right` (12 × 20) | o meio estica na largura; altura 20 |
+| ícone do título | `sys_base_off`, `sys_base_on` (11 × 11), slot `TitleIcon` | à esquerda da barra de título; normal e ponteiro em cima |
+| rodapé | `skill_botbar_left`, `skill_botbar_mid`, `skill_botbar_right` (12 × 32; meio 5 × 32) | o meio estica na largura; altura 32 |
 | fechar | `sys_close_off`, `sys_close_on` | normal e ponteiro em cima |
 | minimizar | `sys_mini_off`, `sys_mini_on` | normal e ponteiro em cima; a confirmar na `/uisample` |
 | slot | `itemwin_mid` | fundo de um slot |
@@ -166,6 +167,7 @@ public sealed class UiEscapeStack
 
 - **Draw calls:** cada peça é um Sprite separado (sem atlas no importador). Todas têm menos de 64 px de lado e não são comprimidas; por isso entram no atlas dinâmico do `PanelSettings`, que já está ativo (`GamePanelSettings.asset`: `m_MaxSubTextureSize` 64). Sem atlas próprio. Medição: §6.
 - O corpo da janela é branco, por `Window.uss`.
+- **Emenda 2026-12-11 (SPEC-0019, revisão visual):** as peças modernas `skill_upbar_*`, `skill_botbar_*` e `TitleIcon` (`sys_base_*`) substituem `titlebar_*` (12 × 17) e `btnbar_*` (21 × 21) na skin base; todas as janelas as recebem (decisão base-wide; o responsável pode restringi-la à janela de skills). `Window.uss` perde a borda azul de 1 px; título 20 px e rodapé 32 px. Magenta é a chave transparente. Ver PLAN-0019 D35.
 - Menu `Tools/Ragnarok/UI/Import UI Skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
 - Conversão `Failed` deixa a peça **nula** (nunca a textura magenta). A janela usa então o estilo de `Window.uss`, e o `UiRoot` registra um `LogWarning` por peça, uma vez.
 

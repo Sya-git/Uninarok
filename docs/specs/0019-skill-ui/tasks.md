@@ -3,7 +3,8 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Draft |
+| **Emenda** | 2026-12-11 pendente de aprovação (Fase 6) |
 
 **How to use this file**
 - Ramo: `feature/0019-skill-ui`, a partir de `main` depois do merge de `feature/0018-ui-windows`.
@@ -168,8 +169,34 @@ Pré-requisitos cliente × servidor (107)
   *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
   *Resultado (2026-12-11):* 36 classes EditMode e 7 PlayMode, uma a uma, todas verdes e sem testes ignorados (ex.: SkillDatabaseTests 30, RoSkillDataBuilderTests 75, SkillDataReferenceTests 47, SkillWindowModelTests 23, SkillPendingTests 20; PlayMode SkillWindowPlayTests 9, ListPlayTests 10, PortraitPlayTests 4, AllocationPlayTests 2, SkillDescriptionPlayTests 14). Um UAL0010 novo em `SkillWindowKit.cs` foi corrigido com `[NoAutoStaticsCleanup]`; os warnings que restam no log são de arquivos que esta spec não tocou (SkillDevTests, SkillTestKit, SkillTimelineUseTests, SoundLoadDriverTests).
 
+## Phase 6: Emenda da revisão visual (2026-12-11)
+
+Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsável (`C:\Users\catdo\AppData\Local\Temp\claude\d9c463d6049f2734\db7775bc-3f3b-4c2d-90d8-de191da1ebc2\images\`: `2.png` lista de referência, `3.png` grade de referência, `1.png` a nossa antes da emenda). Cada tarefa lê só o seu FR (spec §4) e as seções do plano citadas.
+
+- [ ] **T6.1** [core] Moldura moderna na skin base: trocar na tabela de peças do `RoUiSkinImporter` (`Editor/RoImport/Editor/Ui/`) `titlebar_*` e `btnbar_*` por `skill_upbar_left/mid/right` e `skill_botbar_left/mid/right`; criar o slot `TitleIcon` em `UiSkin` (`sys_base_off`, `sys_base_on`); `UiWindow` põe o ícone à esquerda do título; `Window.uss` remove a borda azul de 1 px (`rgb(90, 110, 150)`, linhas ~7-8) e ajusta `.ui-window__title` para 20 px e `.ui-window__footer` para 32 px; atualizar `RoUiSkinImporterTests` (caso `Pieces`) e os testes da `UiSkin`. `docs/editor-tools.md` e o PLAN-0018 §4.5 já foram emendados. Plan §4.7 (moldura da base), D35; PLAN-0018 §4.5. (FR-1, FR-9)
+  *Done when:* `RoUiSkinImporterTests` e os testes de `UiSkin`/`UiWindow` passam; o importador não cita mais `titlebar_*` nem `btnbar_*`; o projeto compila sem warnings novos.
+
+- [ ] **T6.2** [quick] Regerar `Data/UI/UiSkin.asset` pelo menu `Tools/Ragnarok/UI/Import UI Skin`, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §4.7, §7. (FR-1, FR-9)
+  *Done when:* todas as peças não nulas da tabela do importador estão preenchidas, incluindo `TitleIcon`, e nenhuma textura é magenta.
+
+- [ ] **T6.3** [core] Medidas, fontes e textos da janela de skills: medir em `3.png` e `2.png` o que o plano marca com "medir" e anotar os números no plano §4.5 e §4.9; ajustar `SkillWindow.uss`, `SkillWindowView`, `SkillCellView` e `SkillRowView`: larguras das janelas (grade 561, lista 332 × 405), passo das células (cerca de 80) e das linhas (cerca de 30), `font-size` de nome e nível (grade 10-11 px, lista 11-12 px), nível sem negrito em `rgb(85, 85, 85)` e rosa `rgb(255, 60, 128)` só em `.skill-cell__chosen--lower`, rodapé de 32 px com `Pontos de Habilidade: N`, Aplicar e Resetar de cerca de 58 × 18, colunas `Nv : 3 / 3` e `Sp : 65` com vão, barra de rolagem fina e clara desenhada em USS. Plan §4.5, §4.9, D39, D40. (FR-1, FR-9)
+  *Done when:* `SkillWindowPlayTests` e `SkillWindowListPlayTests` seguem passando e há asserções novas nas medidas (título 20, rodapé 32, larguras 561 e 332, texto do rodapé, botões, nível sem negrito).
+
+- [ ] **T6.4** [core] Personagem 1:1: `SkillWindowPortrait` com câmera ortográfica (`orthographicSize = (AreaHeight / 2) / 70`), `AreaWidth = 56` e `AreaHeight = 80`, `LookHeight` refeito para os pés ficarem perto da base da área; `.skill-portrait` com o mesmo `width`/`height`; atualizar as constantes de `SkillWindowPortraitPlayTests`. Plan §4.8, D36. (FR-8)
+  *Done when:* `SkillWindowPortraitPlayTests` passa, com a caixa do personagem renderizado de cerca de 49 × 70 px, a 6 px da borda esquerda; `SkillWindowAllocationPlayTests` segue com 0 B por frame.
+
+- [ ] **T6.5** [core] `SkillIconCache`: quando o registro não tem `Still` e tem animação, carregar a animação e usar `Animation.Sprites[0]` como ícone, guardando o handle e liberando-o no `Dispose`; criar o teste. Plan §4.5, D37. (FR-1)
+  *Done when:* o teste novo (`SkillIconCachePlayTests`, ou EditMode se o `SpriteCatalog` de teste permitir) mostra que um registro só com animação, como o de Habilidades Básicas (skill 1), devolve um ícone; o com `Still` não muda; `Dispose` libera o handle; `SkillWindowAllocationPlayTests` segue passando.
+
+- [ ] **T6.6** [quick] Comparação visual: abrir o editor, abrir a janela em grade e em lista (sessão de teste ou real), capturar as telas (ferramentas de captura do Unity-MCP) e montar imagens lado a lado com as capturas de referência (`3.png` grade, `2.png` lista), mostrando moldura, fontes, personagem e o ícone de Habilidades Básicas; enviar ao responsável. Plan §4.5, §4.8, §4.9. (FR-1, FR-8, FR-9)
+  *Done when:* existem as imagens de comparação da grade e da lista e foram enviadas ao responsável, que confirma ou aponta ajustes.
+
+- [ ] **T6.7** [quick] Rodar os grupos de teste desta spec classe a classe (como na T5.1) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
+  *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
+
 ## Acceptance by the owner (not tasks)
 
+- Emenda 2026-12-11: a comparação visual (moldura, fontes, tamanho do personagem, ícone de Habilidades Básicas) ao lado das capturas de referência é a aceitação; só o responsável marca os FRs 1, 8 e 9 como Concluído. `Alt+S` no editor do Unity abre o menu Services: limitação conhecida, ignorada por decisão do responsável (BACKLOG; em build funciona).
 - Visual no jogo contra as capturas: fontes, cores dos fundos azul e vermelho, abas desenhadas, enquadramento do personagem, medidas da lista e aparência dos botões (plan §8, P6).
 - Draw calls com a janela aberta, na grade e na lista, na Frame Debugger (plan §6).
 - Roteiro num Hercules local em build de release: um novice sobe de nível, aprende skills pela janela e as usa (spec §5).
