@@ -718,10 +718,23 @@ O 342 não tem desenho: entra em `rising_bands`, como o 58 e o 441. As classes j
 | 840 sem desenho; `BA_DISSONANCE` e `DC_UGLYDANCE` sem o 843 no conjurador | Crepúsculo Sangrento, Beijo da Sorte, Dança Cigana, Dissonância, Dança do Ventre | linha do 840 em `performer_cones` e `Caster 843`, só dado (D100) |
 | Sem efeito por golpe: falta o arco e as faíscas no alvo | Flecha Melódica, Estilingue | `Hit 0` (D101) |
 | 606, 607 e 848 sem desenho; o rustnarok desenha em código (`prims/monk.rs`, `prims/songs.rs`) | Voz Dolorosa, Piscadela, Aquecimento | portar para famílias existentes; o piscar do 848 entra no D82 (D102) |
-| Brilho colorido no corpo depois dos cones (279, 281, 282, 284 a 289, 291, 293 e 294), que a referência em código não desenha | canções, danças e conjuntos | medir no GIF e propor ao owner antes de código (D103) |
-| Pose: a Odalisca fica agachada no Escândalo; o instrumento erguido dura mais no GIF | Escândalo, Dissonância, Crepúsculo Sangrento | comparar no `UnitView` antes de mudar (D104) |
+| Brilho colorido no corpo depois dos cones (279, 281, 282, 284 a 289, 291, 293 e 294), que a referência em código não desenha | canções, danças e conjuntos | tinta de corpo, com os valores medidos no GIF (D103) |
+| Pose: a Odalisca fica agachada no Escândalo; o instrumento erguido dura mais no GIF | Escândalo, Dissonância, Crepúsculo Sangrento | seguir o GIF (D105 a D107) |
 
 A fala de Piada Congelante e de Escândalo é chat (`docs/specs/BACKLOG.md`). Os riscos, o piscar e o texto SLOW sobre o inimigo são visual de estado, fora do escopo.
+
+**Animação do conjurador** (revisão 2026-12-11, décima quarta; FR-4, FR-5, FR-10; D105 a D107). O owner decidiu: seguir o GIF. O palco de preview foi corrigido para repetir o client (fatia, prontidão e motion de cast) e as poses das classes 2 já conferidas foram comparadas de novo.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Depois do uso, o client corta a ação em `max(ataque, 400 ms)` e põe o personagem em prontidão; no GIF a ação toca inteira e volta à pose parada | todas as skills de jogador | D105 |
+| O GIF segura o último quadro | canções, danças, conjuntos, `CR_ACIDDEMONSTRATION`, `CR_SLIMPITCHER` | D106 |
+| Não há animação no GIF | `CR_AUTOGUARD`, `CR_REFLECTSHIELD`, `CR_DEFENDER`, `CR_SPEARQUICKEN`, `CR_SHRINK`, `BD_ADAPTATION` | `Use` `None` (D107) |
+| O GIF mostra o cast e volta à pose parada, sem a ação de uso | `CR_DEVOTION`, `CR_PROVIDENCE` | `Use` `None` (D107) |
+| O GIF segura o primeiro quadro | `BD_ENCORE`, `BA_FROSTJOKER`, `DC_SCREAM`, `BA_PANGVOICE` | fatia de um quadro (D107) |
+| O GIF não tem pose de cast | `DC_WINKCHARM`, `BA_PANGVOICE` | `Cast` `None` (D107) |
+
+As skills de 1ª classe e as classes ainda não conferidas não foram olhadas nesta passada; a pose entra na conferência de cada uma.
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
@@ -1000,8 +1013,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D100 | 840 em `performer_cones` e 843 nas duas skills que não o têm, só dado | Família nova |
 | D101 | `Hit 0` em `BA_MUSICALSTRIKE` e `DC_THROWARROW` | Golpe padrão automático para toda skill com dano |
 | D102 | 606, 607 e 848 portados do rustnarok para famílias existentes | STR substituto |
-| D103 | Brilho depois dos cones: proposta ao owner antes de código | Imitar com um sprite sem decidir a capacidade |
-| D104 | Pose e escala só mudam depois de medir no palco ou comparar no `UnitView` | Ajustar o dado direto pela imagem |
+| D103 | O brilho depois dos cones é desenhado como no GIF, pela tinta de corpo do D82 (owner, 2026-12-11: seguir o GIF), com cor, instante e duração medidos nele | Imitar com um sprite; deixar sem brilho |
+| D104 | Escala só muda depois de medir no palco ou comparar no `UnitView`; a animação segue o GIF (D105 a D107) | Ajustar o dado direto pela imagem |
+| D105 | Depois do uso de uma skill, a ação toca até o fim e o jogador volta à pose parada, não à prontidão. Muda o FR-4 da SPEC-0015, emendado junto com o código | Manter a prontidão (D11) também depois de skill |
+| D106 | Coluna nova em `motions`: tempo que o último quadro fica; sem limite nas canções, danças e conjuntos (até andar ou outra ação), medido no GIF nos arremessos | Prender a pose ao estado da apresentação no servidor |
+| D107 | Animação por skill é só dado em `motions` (`Cast`, `Use`, fatia), tirada do GIF; a tabela de referência serve de apoio | Pose padrão por job no código |
 
 ## 9. Riscos
 
