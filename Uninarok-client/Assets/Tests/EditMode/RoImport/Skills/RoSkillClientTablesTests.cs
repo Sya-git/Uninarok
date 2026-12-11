@@ -335,5 +335,181 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNotNull(t);
             Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillid.lub|")));
         }
+
+        // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9): campos novos da lista base e slots da árvore ----
+
+        const string SeparateLevelsPending = "T1.3: leitura de bSeperateLv, _NeedSkillList, SpAmount, MaxLv e dos slots (RoSkillClientTables)";
+
+        [Test, Ignore(SeparateLevelsPending)]
+        public void SkillInfoList_Reads_SeparateLevels_Needs_SpAmount_And_MaxLv_Of_The_Base_List()
+        {
+            AddSkillId();
+            Add(Info + "skillinfolist.lub",
+                "SKILL_INFO_LIST = {\n" +
+                "  [SKID.NV_BASIC] = { \"NV_BASIC\", SkillName = \"Basico\", MaxLv = 3, SpAmount = { 1, 2, 3 }, bSeperateLv = true,\n" +
+                "    _NeedSkillList = { { SKID.SM_BASH, 3 }, { SKID.NV_FIRSTAID, 1 } } },\n" +
+                "  [SKID.SM_BASH] = { \"SM_BASH\", SkillName = \"Golpe\", MaxLv = 10 },\n}");
+
+            var t = Load(out var log);
+
+            var basic = t.Info[1];
+            Assert.IsTrue(basic.SeparateLevels);
+            Assert.AreEqual(3, basic.MaxLv);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, basic.SpAmount);
+            Assert.AreEqual(2, basic.Needs.Length);
+            Assert.AreEqual((5, 3), basic.Needs[0], "na ordem do arquivo");
+            Assert.AreEqual((6, 1), basic.Needs[1]);
+
+            var bash = t.Info[5];
+            Assert.IsFalse(bash.SeparateLevels, "ausente: falso");
+            Assert.AreEqual(0, bash.Needs.Length);
+            Assert.AreEqual(0, bash.SpAmount.Length);
+            Assert.AreEqual(0, log.UndecodableEntries.Count, "ausente não gera aviso: " + string.Join("; ", log.UndecodableEntries));
+        }
+
+        [Test, Ignore(SeparateLevelsPending)]
+        public void SkillInfoList_WrongTypes_Leave_That_Value_Empty_And_List_It_The_Rest_Is_Kept()
+        {
+            AddSkillId();
+            Add(Info + "skillinfolist.lub",
+                "SKILL_INFO_LIST = {\n" +
+                "  [SKID.NV_BASIC] = { SkillName = \"Basico\", MaxLv = 9, bSeperateLv = 1, _NeedSkillList = 5, SpAmount = { 1, \"a\" } },\n" +
+                "  [SKID.SM_BASH] = { SkillName = \"Golpe\", MaxLv = 10, _NeedSkillList = { { SKID.NV_BASIC } }, SpAmount = { 4, 5 } },\n}");
+
+            var t = Load(out var log);
+
+            var basic = t.Info[1];
+            Assert.AreEqual(9, basic.MaxLv, "o resto da entrada fica");
+            Assert.IsFalse(basic.SeparateLevels);
+            Assert.AreEqual(0, basic.Needs.Length);
+            Assert.AreEqual(0, basic.SpAmount.Length);
+            var bash = t.Info[5];
+            Assert.AreEqual(0, bash.Needs.Length, "par incompleto: o valor fica vazio");
+            CollectionAssert.AreEqual(new[] { 4, 5 }, bash.SpAmount);
+            Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|NV_BASIC|")), string.Join("; ", log.UndecodableEntries));
+            Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
+        }
+
+        [Test, Ignore(SeparateLevelsPending)]
+        public void SkillInfoList_A_Need_With_An_Unknown_Skill_Drops_The_Pair_And_Lists_It()
+        {
+            AddSkillId();
+            Add(Info + "skillinfolist.lub",
+                "SKILL_INFO_LIST = { [SKID.SM_BASH] = { SkillName = \"Golpe\", MaxLv = 10, _NeedSkillList = { { SKID.NV_BASIC, 2 }, { SKID.NO_SUCH_SKILL, 1 } } } }");
+
+            var t = Load(out var log);
+
+            Assert.AreEqual(new[] { (1, 2) }, t.Info[5].Needs);
+            Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
+        }
+
+        [Test, Ignore(SeparateLevelsPending)]
+        public void The_Language_Lists_Do_Not_Fill_The_New_Fields_Only_The_Base_List_Does()
+        {
+            AddSkillId();
+            Add(Info + "skillinfolist.lub", "SKILL_INFO_LIST = { [SKID.NV_BASIC] = { SkillName = \"Basico\", MaxLv = 9 } }");
+            Add(Info + "skillinfolist_enus.lub",
+                "SkillInfoList_string = { [SKID.NV_BASIC] = { SkillName = \"Basic Skill\", bSeperateLv = true, SpAmount = { 7 }, _NeedSkillList = { { SKID.SM_BASH, 1 } } } }");
+
+            var t = Load(out _);
+
+            Assert.IsFalse(t.Info[1].SeparateLevels);
+            Assert.AreEqual(0, t.Info[1].SpAmount.Length);
+            Assert.AreEqual(0, t.Info[1].Needs.Length);
+            Assert.AreEqual("Basic Skill", t.Info[1].Names[(int)SkillLanguage.EnUs]);
+        }
+
+        [Test, Ignore(SeparateLevelsPending)]
+        public void SkillTreeView_Keeps_The_Slot_Numbers_In_TreeSlotsByJob_Parallel_To_TreeByJob()
+        {
+            AddSkillId();
+            Add(Info + "jobinheritlist.lub",
+                "JOBID = { JT_NOVICE = 0, JT_SWORDMAN = 1 }\nJOB_INHERIT_LIST = { [JOBID.JT_SWORDMAN] = JOBID.JT_NOVICE }");
+            Add(Info + "skilltreeview.lub",
+                "SKILL_TREEVIEW_FOR_JOB = {\n" +
+                "  [JOBID.JT_NOVICE] = { [7] = SKID.NV_FIRSTAID, [0] = SKID.NV_BASIC },\n" +
+                "  [JOBID.JT_SWORDMAN] = { [14] = SKID.SM_BASH },\n}");
+
+            var t = Load(out _);
+
+            Assert.AreEqual(new[] { 1, 6 }, t.TreeByJob[0]);
+            Assert.AreEqual(new[] { 0, 7 }, t.TreeSlotsByJob[0], "ordenados como TreeByJob");
+            Assert.AreEqual(new[] { 14 }, t.TreeSlotsByJob[1]);
+            Assert.AreEqual(t.TreeByJob.Count, t.TreeSlotsByJob.Count);
+        }
+
+        // ---- SPEC-0019 FR-10: skilldescript.lub ----
+
+        const string DescriptionsPending = "T1.8: leitura de skilldescript.lub (RoSkillClientTables.ReadDescriptions)";
+
+        void AddDescriptions(string entries) =>
+            Add(Info + "skilldescript.lub", "SKILL_DESCRIPT = {\n" + entries + "\n}");
+
+        [Test, Ignore(DescriptionsPending)]
+        public void Descriptions_Drop_The_Title_And_Keep_The_Lines_In_Order()
+        {
+            AddSkillId();
+            AddDescriptions("  [SKID.NV_BASIC] = { \"Titulo\", \"Nivel maximo : 9\", \"Descricao:\", \"texto\" },\n  [SKID.SM_BASH] = { \"Golpe\" },");
+
+            var t = Load(out var log);
+
+            CollectionAssert.AreEqual(new[] { "Nivel maximo : 9", "Descricao:", "texto" }, t.Descriptions[1]);
+            Assert.AreEqual(0, t.Descriptions[5].Length, "só o título: nenhuma linha");
+            Assert.AreEqual(2, log.DecodedCount("skilldescript.lub"));
+        }
+
+        [Test, Ignore(DescriptionsPending)]
+        public void Descriptions_Turn_Caret_Colors_Into_Color_Tags_And_Close_The_Open_One_At_The_End_Of_The_Line()
+        {
+            AddSkillId();
+            AddDescriptions("  [SKID.NV_BASIC] = { \"T\", \"^FF0000Vermelho^000000 normal\", \"^0000FFazul sem fechar\", \"sem cor\" },");
+
+            var t = Load(out _);
+
+            Assert.AreEqual("<color=#FF0000>Vermelho</color> normal", t.Descriptions[1][0]);
+            Assert.AreEqual("<color=#0000FF>azul sem fechar</color>", t.Descriptions[1][1], "cor aberta no fim é fechada ali");
+            Assert.AreEqual("sem cor", t.Descriptions[1][2]);
+        }
+
+        [Test, Ignore(DescriptionsPending)]
+        public void Descriptions_Turn_The_Separator_Into_A_Bar_Only_On_Table_Lines()
+        {
+            AddSkillId();
+            Add(Info + "skilldescript.lub", Join(
+                "SKILL_DESCRIPT = { [SKID.NV_BASIC] = { \"T\", \"N", new byte[] { 0xED }, "vel l Teleporte l Custo de SP\", \"[Nv 1]: Teleporte l 10\", \"texto com l no meio\" } }"));
+
+            var t = Load(out _);
+
+            Assert.AreEqual("Nível | Teleporte | Custo de SP", t.Descriptions[1][0]);
+            Assert.AreEqual("[Nv 1]: Teleporte | 10", t.Descriptions[1][1]);
+            Assert.AreEqual("texto com l no meio", t.Descriptions[1][2], "linha que não é de tabela fica como está");
+        }
+
+        [Test, Ignore(DescriptionsPending)]
+        public void Descriptions_Escape_A_Literal_Less_Than_Sign()
+        {
+            AddSkillId();
+            AddDescriptions("  [SKID.NV_BASIC] = { \"T\", \"se a < b e ^FF0000c<d^000000\" },");
+
+            var t = Load(out _);
+
+            string line = t.Descriptions[1][0];
+            string withoutColorTags = System.Text.RegularExpressions.Regex.Replace(line, "</?color(=#[0-9A-Fa-f]{6})?>", "");
+            Assert.IsFalse(withoutColorTags.Contains("<"), "nenhum '<' cru além das tags de cor: " + line);
+            StringAssert.Contains("<color=#FF0000>", line);
+        }
+
+        [Test, Ignore(DescriptionsPending)]
+        public void Descriptions_An_Entry_That_Is_Not_A_String_Table_Is_Listed_And_Has_No_Description()
+        {
+            AddSkillId();
+            AddDescriptions("  [SKID.NV_BASIC] = 5,\n  [SKID.SM_BASH] = { \"Golpe\", \"linha\" },");
+
+            var t = Load(out var log);
+
+            Assert.IsFalse(t.Descriptions.ContainsKey(1));
+            CollectionAssert.AreEqual(new[] { "linha" }, t.Descriptions[5]);
+            Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skilldescript.lub|NV_BASIC|")), string.Join("; ", log.UndecodableEntries));
+        }
     }
 }

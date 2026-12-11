@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -391,6 +392,100 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(88, db.CellMarkerEffect);
             Assert.AreEqual(5, db.PerBlow.DefaultEffect);
             Assert.AreEqual(new[] { 3 }, db.PerBlow.ExceptSkills);
+        }
+
+        // ---- SPEC-0019 (FR-1, FR-6, FR-9): pré-requisitos, SP e slots do catálogo (plano 4.1) ----
+
+        const string Pending = "T1.2: PrerequisitesOf, SpCost e SlotsOf (SkillDatabase)";
+
+        static SkillDatabase WithNewFields() => Build(catalog: Make<SkillCatalogAsset>(c =>
+        {
+            c.Skills = new[]
+            {
+                new SkillRecord { Id = 10, IdName = "A", Names = new string[4], FirstNeed = 1, NeedCount = 2, FirstSp = 1, SpCount = 3 },
+                new SkillRecord { Id = 20, IdName = "B", Names = new string[4] },
+                new SkillRecord { Id = 30, IdName = "C", Names = new string[4], FirstNeed = 0, NeedCount = 1 },
+            };
+            c.Prerequisites = new[]
+            {
+                new SkillPrerequisite { SkillId = 30, Level = 9 },
+                new SkillPrerequisite { SkillId = 20, Level = 1 },
+                new SkillPrerequisite { SkillId = 30, Level = 5 },
+            };
+            c.SpAmounts = new[] { 99, 10, 20, 30 };
+            c.SkillIdsByJob = new[] { 1, 2, 3, 10, 20 };
+            c.SkillSlotsByJob = new[] { 0, 7, 14, 3, -1 };
+            c.Jobs = new[]
+            {
+                new JobRecord { Job = 0, Name = "Novice", Parent = -1, FirstSkill = 0, SkillCount = 3 },
+                new JobRecord { Job = 1, Name = "Swordman", Parent = 0, FirstSkill = 3, SkillCount = 2 },
+            };
+        }));
+
+        [Test, Ignore(Pending)]
+        public void PrerequisitesOf_ReturnsTheRecordsOwnPairsInOrder_AndEmptyWithoutData()
+        {
+            var db = WithNewFields();
+
+            var needs = db.PrerequisitesOf(10);
+            Assert.AreEqual(2, needs.Count);
+            Assert.AreEqual(20, needs.Array[needs.Offset].SkillId);
+            Assert.AreEqual(1, needs.Array[needs.Offset].Level);
+            Assert.AreEqual(5, needs.Array[needs.Offset + 1].Level);
+            Assert.AreEqual(0, db.PrerequisitesOf(20).Count, "NeedCount 0");
+            Assert.AreEqual(0, db.PrerequisitesOf(999).Count, "id desconhecido");
+        }
+
+        [Test, Ignore(Pending)]
+        public void SpCost_IsTheLevelsValue_AndMinusOneOutsideOneToSpCountOrWithoutData()
+        {
+            var db = WithNewFields();
+
+            Assert.AreEqual(10, db.SpCost(10, 1));
+            Assert.AreEqual(30, db.SpCost(10, 3));
+            Assert.AreEqual(-1, db.SpCost(10, 0), "abaixo do limite");
+            Assert.AreEqual(-1, db.SpCost(10, 4), "acima do limite");
+            Assert.AreEqual(-1, db.SpCost(20, 1), "SpCount 0");
+            Assert.AreEqual(-1, db.SpCost(999, 1), "id desconhecido");
+        }
+
+        [Test, Ignore(Pending)]
+        public void SlotsOf_IsParallelToSkillsOf_AndMinusOneMeansNoSlot()
+        {
+            var db = WithNewFields();
+
+            Assert.IsTrue(db.TryGetJob(0, out var novice));
+            CollectionAssert.AreEqual(new[] { 0, 7, 14 }, db.SlotsOf(novice).ToArray());
+            Assert.IsTrue(db.TryGetJob(1, out var swordman));
+            Assert.AreEqual(db.SkillsOf(swordman).Count, db.SlotsOf(swordman).Count);
+            CollectionAssert.AreEqual(new[] { 3, -1 }, db.SlotsOf(swordman).ToArray());
+        }
+
+        [Test, Ignore(Pending)]
+        public void OldAsset_WithoutTheNewArrays_AnswersEmptyAndNeverThrows()
+        {
+            // O catalogo antigo nao tem os arrays novos (nulos); SkillSlotsByJob de outro tamanho conta como todo -1.
+            var old = Build(catalog: Make<SkillCatalogAsset>(c =>
+            {
+                c.Skills = new[] { new SkillRecord { Id = 10, IdName = "A", Names = new string[4], NeedCount = 2, SpCount = 3 } };
+                c.SkillIdsByJob = new[] { 10, 20 };
+                c.Jobs = new[] { new JobRecord { Job = 1, Name = "Swordman", Parent = -1, FirstSkill = 0, SkillCount = 2 } };
+            }));
+            var wrongSize = Build(catalog: Make<SkillCatalogAsset>(c =>
+            {
+                c.Skills = new SkillRecord[0];
+                c.SkillIdsByJob = new[] { 10, 20 };
+                c.SkillSlotsByJob = new[] { 4 };
+                c.Jobs = new[] { new JobRecord { Job = 1, Name = "Swordman", Parent = -1, FirstSkill = 0, SkillCount = 2 } };
+            }));
+
+            Assert.DoesNotThrow(() => old.PrerequisitesOf(10));
+            Assert.AreEqual(0, old.PrerequisitesOf(10).Count);
+            Assert.AreEqual(-1, old.SpCost(10, 1));
+            Assert.IsTrue(old.TryGetJob(1, out var job));
+            CollectionAssert.AreEqual(new[] { -1, -1 }, old.SlotsOf(job).ToArray());
+            Assert.IsTrue(wrongSize.TryGetJob(1, out var other));
+            CollectionAssert.AreEqual(new[] { -1, -1 }, wrongSize.SlotsOf(other).ToArray());
         }
     }
 }

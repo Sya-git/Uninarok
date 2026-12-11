@@ -118,10 +118,10 @@ skill_db: (
 
         static RoSkillDataResult Build(RoSkillClientTables client, MemSource csv, IReadOnlyList<RoMessageRow> messages = null,
                                        IReadOnlyList<RoUseSkillFailCause> causes = null, RoSkillDb server = null,
-                                       ISoundLookup sounds = null, Func<string, bool> exists = null)
+                                       ISoundLookup sounds = null, Func<string, bool> exists = null, RoSkillTreeDb tree = null)
         {
             var authored = RoSkillAuthored.Load(csv);
-            return RoSkillDataBuilder.Build(client, messages, server ?? Server(), authored, sounds, exists, causes);
+            return RoSkillDataBuilder.Build(client, messages, server ?? Server(), authored, sounds, exists, causes, tree: tree);
         }
 
         SkillDatabase ToDb(RoSkillDataResult r)
@@ -133,6 +133,7 @@ skill_db: (
                 return o;
             }
             var c = Make<SkillCatalogAsset>(); c.Skills = r.Skills; c.Jobs = r.Jobs; c.SkillIdsByJob = r.SkillIdsByJob;
+            c.Prerequisites = r.Prerequisites; c.SpAmounts = r.SpAmounts; c.SkillSlotsByJob = r.SkillSlotsByJob; c.CastTimes = r.CastTimes;
             var m = Make<SkillMotionAsset>(); m.Rows = r.MotionRows; m.Defaults = r.MotionDefaults;
             var e = Make<EffectTableAsset>(); e.Entries = r.Effects; e.Parts = r.EffectParts; e.Names = r.EffectNames;
             var s = Make<SkillEffectAsset>(); s.Rows = r.SkillEffectRows; s.Refs = r.SkillEffectRefs; s.GroundUnits = r.GroundUnits;
@@ -1423,6 +1424,285 @@ enum cashshop_error {
             Assert.IsTrue(missingAll.Provenance.PartHasNoAsset(1));
             Assert.IsFalse(presentAll.Provenance.PartHasNoAsset(0));
             Assert.IsFalse(presentAll.Provenance.PartHasNoAsset(1));
+        }
+
+        // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9): campos novos do catálogo ----
+
+        const string CopyPending = "T1.4: o builder copia os campos e arrays novos (RoSkillDataBuilder)";
+        const string CastPending = "T1.4: o builder grava os tempos de conjuração (RoSkillDataBuilder)";
+
+        // Bash: níveis separados, máximo 10, pré-requisito Basic 3, SP por nível; Basic: sem nada disso.
+        static RoSkillClientTables ClientWithNewFields()
+        {
+            var c = Client();
+            c.Info = new Dictionary<int, RoSkillInfo>
+            {
+                [Bash] = new RoSkillInfo
+                {
+                    MaxLv = 10, Names = new[] { "Bash", "Golpe", "Golpe fuerte", "" }, SeparateLevels = true,
+                    Needs = new[] { (Basic, 3), (Hiding, 1) }, SpAmount = new[] { 8, 9, 10 },
+                },
+                [Basic] = new RoSkillInfo { MaxLv = 9, Names = new[] { "Basic Skill", "Habilidades Basicas", "", "" } },
+            };
+            return c;
+        }
+
+        [Test, Ignore(CopyPending)]
+        public void Catalog_CopiesSeparateLevels_MaxLevel_Needs_And_SpFromTheClient()
+        {
+            var r = Build(ClientWithNewFields(), BaseCsv());
+
+            var bash = Skill(r, Bash);
+            Assert.IsTrue(bash.SeparateLevels);
+            Assert.AreEqual(10, bash.MaxLevel);
+            Assert.AreEqual(2, bash.NeedCount);
+            Assert.AreEqual(new SkillPrerequisite { SkillId = Basic, Level = 3 }, r.Prerequisites[bash.FirstNeed]);
+            Assert.AreEqual(new SkillPrerequisite { SkillId = Hiding, Level = 1 }, r.Prerequisites[bash.FirstNeed + 1]);
+            Assert.AreEqual(3, bash.SpCount);
+            CollectionAssert.AreEqual(new[] { 8, 9, 10 }, r.SpAmounts.Skip(bash.FirstSp).Take(bash.SpCount).ToArray());
+
+            var basic = Skill(r, Basic);
+            Assert.IsFalse(basic.SeparateLevels);
+            Assert.AreEqual(9, basic.MaxLevel);
+            Assert.AreEqual(0, basic.NeedCount);
+            Assert.AreEqual(0, basic.SpCount);
+        }
+
+        [Test, Ignore(CopyPending)]
+        public void Catalog_NewFieldsReadBackThroughTheFacade()
+        {
+            var db = ToDb(Build(ClientWithNewFields(), BaseCsv()));
+
+            var needs = db.PrerequisitesOf(Bash);
+            Assert.AreEqual(2, needs.Count);
+            Assert.AreEqual(Basic, needs.Array[needs.Offset].SkillId);
+            Assert.AreEqual(3, needs.Array[needs.Offset].Level);
+            Assert.AreEqual(0, db.PrerequisitesOf(Basic).Count);
+            Assert.AreEqual(8, db.SpCost(Bash, 1));
+            Assert.AreEqual(10, db.SpCost(Bash, 3));
+            Assert.AreEqual(-1, db.SpCost(Bash, 4), "fora de 1..SpCount");
+        }
+
+        [Test, Ignore(CopyPending)]
+        public void Catalog_AServerOnlySkill_HasNoSpNoNeedsAndNoMaxLevel()
+        {
+            var r = Build(ClientWithNewFields(), BaseCsv());
+
+            var only = Skill(r, ServerOnly);
+            Assert.IsFalse(only.SeparateLevels);
+            Assert.AreEqual(0, only.MaxLevel);
+            Assert.AreEqual(0, only.NeedCount);
+            Assert.AreEqual(0, only.SpCount, "o SP do servidor é só conferência: a skill sem dado do cliente fica sem SP");
+            Assert.AreEqual(-1, ToDb(r).SpCost(ServerOnly, 1));
+        }
+
+        [Test, Ignore(CopyPending)]
+        public void Jobs_SlotsAreCopiedParallelToSkillIdsByJob_AndAJobWithoutSlotsIsMinusOne()
+        {
+            var client = Client();
+            client.TreeSlotsByJob = new Dictionary<int, int[]> { [0] = new[] { 0 }, [1] = new[] { 0, 7 } };   // o job 7 (Knight) não tem slots
+
+            var r = Build(client, BaseCsv());
+
+            Assert.AreEqual(r.SkillIdsByJob.Length, r.SkillSlotsByJob.Length, "paralelo a SkillIdsByJob");
+            var db = ToDb(r);
+            Assert.IsTrue(db.TryGetJob(1, out var swordman));
+            CollectionAssert.AreEqual(new[] { 0, 7 }, db.SlotsOf(swordman).ToArray());
+            Assert.IsTrue(db.TryGetJob(7, out var knight));
+            CollectionAssert.AreEqual(new[] { -1 }, db.SlotsOf(knight).ToArray());
+        }
+
+        // ---- SPEC-0019 FR-10: tempos de conjuração do skill_db.conf, regra Renewal 20/80 ----
+
+        const string CastDb = @"
+skill_db: (
+{
+	Id: 5
+	Name: ""SM_BASH""
+	MaxLevel: 2
+	CastTime: 1000
+}, {
+	Id: 2000
+	Name: ""LG_EXEEDBREAK""
+	MaxLevel: 2
+	CastTime: {
+		Lv1: 500
+		Lv2: 1000
+	}
+	FixedCastTime: 0
+}, {
+	Id: 2052
+	Name: ""GD_EMERGENCYCALL""
+	MaxLevel: 2
+	CastTime: 1000
+	FixedCastTime: -1
+}, {
+	Id: 3000
+	Name: ""KO_JYUMONJIKIRI""
+	MaxLevel: 2
+	CastTime: 800
+	FixedCastTime: 200
+	AfterCastActDelay: 1000
+	CoolDown: 3000
+}, {
+	Id: 4000
+	Name: ""SV_ONLY""
+	MaxLevel: 2
+}
+)
+";
+
+        static SkillCastTime[] Casts(RoSkillDataResult r, SkillRecord s) => r.CastTimes.Skip(s.FirstCast).Take(s.CastCount).ToArray();
+
+        [Test, Ignore(CastPending)]
+        public void Cast_FixedZeroOrAbsent_IsTwentyPercentFixedAndEightyVariable()
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
+            var r = Build(Client(), BaseCsv(), server: server);
+
+            // Bash: FixedCastTime ausente; Exceed Break: FixedCastTime 0 explícito, CastTime por nível.
+            CollectionAssert.AreEqual(
+                new[] { new SkillCastTime { Fixed = 200, Variable = 800 }, new SkillCastTime { Fixed = 200, Variable = 800 } },
+                Casts(r, Skill(r, Bash)));
+            CollectionAssert.AreEqual(
+                new[] { new SkillCastTime { Fixed = 100, Variable = 400 }, new SkillCastTime { Fixed = 200, Variable = 800 } },
+                Casts(r, Skill(r, ExceedBreak)));
+        }
+
+        [Test, Ignore(CastPending)]
+        public void Cast_NegativeFixed_IsZeroFixedAndTheWholeCastTimeVariable()
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
+            var r = Build(Client(), BaseCsv(), server: server);
+
+            CollectionAssert.AreEqual(
+                new[] { new SkillCastTime { Fixed = 0, Variable = 1000 }, new SkillCastTime { Fixed = 0, Variable = 1000 } },
+                Casts(r, Skill(r, EmergencyCall)));
+        }
+
+        [Test, Ignore(CastPending)]
+        public void Cast_ExplicitFixed_KeepsItAndAddsAfterCastAndCooldown()
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
+            var r = Build(Client(), BaseCsv(), server: server);
+
+            var expected = new SkillCastTime { Fixed = 200, Variable = 800, AfterCast = 1000, Cooldown = 3000 };
+            CollectionAssert.AreEqual(new[] { expected, expected }, Casts(r, Skill(r, Jyumonji)));
+        }
+
+        [Test, Ignore(CastPending)]
+        public void Cast_ASkillOutsideTheDbOrWithoutTheFields_HasNoData()
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
+            var r = Build(Client(), BaseCsv(), server: server);
+            var db = ToDb(r);
+
+            Assert.AreEqual(0, Skill(r, Hiding).CastCount, "fora do db");
+            Assert.AreEqual(0, Skill(r, ServerOnly).CastCount, "no db, sem os campos");
+            Assert.AreEqual(0, db.CastTimesOf(Hiding).Count);
+            Assert.AreEqual(2, db.CastTimesOf(Bash).Count);
+        }
+
+        // ---- SPEC-0019 §4.1: seções de conferência cliente × servidor da listagem ----
+
+        const string SpSection = "SP cliente × servidor";
+        const string NeedSection = "Pré-requisitos cliente × servidor";
+
+        const string SpDb = @"
+skill_db: (
+{
+	Id: 5
+	Name: ""SM_BASH""
+	MaxLevel: 3
+	Requirements: {
+		SPCost: {
+			Lv1: 8
+			Lv2: 12
+			Lv3: 10
+		}
+	}
+}, {
+	Id: 1
+	Name: ""NV_BASIC""
+	MaxLevel: 2
+	Requirements: {
+		SPCost: 0
+	}
+}
+)
+";
+
+        [Test, Ignore("T1.4: seção \"SP cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        public void SpSection_ListsOnlyTheSkillsAndLevelsWhereClientAndServerDiffer()
+        {
+            Assert.IsTrue(RoSkillDb.TryRead(SpDb, out var server, out var reason), reason);
+            var client = ClientWithNewFields();   // Bash: 8, 9, 10; Basic: sem SpAmount
+
+            var r = Build(client, BaseCsv(), server: server);
+
+            var listed = r.Report.Problems(SpSection);
+            Assert.AreEqual(1, listed.Count, string.Join("; ", listed));
+            StringAssert.Contains("SM_BASH", listed[0]);
+            StringAssert.Contains("12", listed[0], "o valor do servidor no nível 2");
+            StringAssert.Contains("9", listed[0], "o valor do cliente no nível 2");
+        }
+
+        [Test, Ignore("T1.4: seção \"SP cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        public void SpSection_WithoutServerSpOrWithoutClientSp_ListsNothing()
+        {
+            var r = Build(ClientWithNewFields(), BaseCsv());   // o Server() de teste não tem SPCost
+
+            Assert.AreEqual(0, r.Report.Problems(SpSection).Count);
+        }
+
+        const string TreeConf = @"
+Swordsman: {
+	inherit: ( ""Novice"" );
+
+	skills: {
+		SM_BASH: 10
+		TF_HIDING: {
+			MaxLevel: 10
+			SM_BASH: 5
+		}
+	}
+}
+";
+
+        // O job do cliente é JT_SWORDMAN (id 1) com Bash e Hiding; Hiding diverge no pré-requisito (3 contra 5) e no máximo (9 contra 10).
+        static RoSkillClientTables ClientForTreeCheck(int hidingNeedLevel, int hidingMax)
+        {
+            var c = Client();
+            c.Info = new Dictionary<int, RoSkillInfo>
+            {
+                [Bash] = new RoSkillInfo { MaxLv = 10, Names = new[] { "Bash", "", "", "" } },
+                [Hiding] = new RoSkillInfo { MaxLv = hidingMax, Names = new[] { "Hiding", "", "", "" }, Needs = new[] { (Bash, hidingNeedLevel) } },
+            };
+            return c;
+        }
+
+        [Test, Ignore("T1.4: seção \"Pré-requisitos cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        public void NeedSection_ListsADifferentNeedLevelAndADifferentMaxLevel()
+        {
+            Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);
+
+            var r = Build(ClientForTreeCheck(hidingNeedLevel: 3, hidingMax: 9), BaseCsv(), tree: tree);
+
+            var listed = r.Report.Problems(NeedSection);
+            Assert.AreEqual(2, listed.Count, string.Join("; ", listed));
+            Assert.IsTrue(listed.All(p => p.Contains("TF_HIDING")), string.Join("; ", listed));
+        }
+
+        [Test, Ignore("T1.4: seção \"Pré-requisitos cliente × servidor\" da listagem (RoSkillDataBuilder)")]
+        public void NeedSection_IsEmptyWhenClientAndServerAgree_AndWithoutTheTreeDb()
+        {
+            Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);
+
+            var agree = Build(ClientForTreeCheck(hidingNeedLevel: 5, hidingMax: 10), BaseCsv(), tree: tree);
+            var without = Build(ClientForTreeCheck(hidingNeedLevel: 3, hidingMax: 9), BaseCsv());
+
+            Assert.AreEqual(0, agree.Report.Problems(NeedSection).Count);
+            Assert.AreEqual(0, without.Report.Problems(NeedSection).Count, "sem o skill_tree.conf: seção vazia, sem erro");
         }
     }
 }

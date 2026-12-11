@@ -145,5 +145,62 @@ namespace Uninarok.RoImport.Tests
             int lines = File.ReadLines(path).Count(l => l.Trim().Length > 0);
             Assert.That(lines, Is.EqualTo(4386), "non-empty lines of " + RoMsgStringTable.FileName);
         }
+
+        // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9, FR-10): campos novos da lista base, slots e descrições ----
+
+        const string FieldsPending = "T1.7: bSeperateLv, _NeedSkillList, SpAmount e slots sobre os dados reais";
+
+        // Pré-requisitos do cliente, por nome, de uma skill (o id vem do skillid.lub).
+        string[] NeedsOf(string skill) =>
+            _tables.Info[_tables.Skid.Ids[skill]].Needs.Select(n => _tables.Skid.Ids.First(kv => kv.Value == n.Skill).Key + " " + n.Level).ToArray();
+
+        [Test, Ignore(FieldsPending)]
+        public void SeparateLevels_Is_Set_On_723_Of_The_1558_Base_Entries()
+        {
+            Assert.That(_tables.Info.Values.Count(i => i.SeparateLevels), Is.EqualTo(723), "bSeperateLv verdadeiro na lista base");
+            Assert.That(_tables.Info[_tables.Skid.Ids["MG_FIREBOLT"]].SeparateLevels, Is.True, "Fire Bolt escolhe o nível");
+            Assert.That(_tables.Info[_tables.Skid.Ids["SM_ENDURE"]].SeparateLevels, Is.False, "Endure não");
+            Assert.That(_tables.Info[_tables.Skid.Ids["AL_WARP"]].SeparateLevels, Is.False, "Warp Portal não");
+        }
+
+        [Test, Ignore(FieldsPending)]
+        public void NeedSkillList_Is_Read_For_909_Entries_With_The_Known_Prerequisites()
+        {
+            Assert.That(_tables.Info.Values.Count(i => i.Needs.Length > 0), Is.EqualTo(909), "entradas com _NeedSkillList");
+            CollectionAssert.AreEqual(new[] { "AL_INCAGI 1" }, NeedsOf("AL_DECAGI"));
+            CollectionAssert.AreEqual(new[] { "AL_HEAL 2" }, NeedsOf("AL_CURE"));
+            CollectionAssert.AreEquivalent(new[] { "MG_THUNDERSTORM 1", "WZ_SIGHTRASHER 2" }, NeedsOf("WZ_METEOR"));
+        }
+
+        [Test, Ignore(FieldsPending)]
+        public void SpAmount_Is_Read_For_1547_Entries_And_Never_Shorter_Than_MaxLv()
+        {
+            var withSp = _tables.Info.Values.Where(i => i.SpAmount.Length > 0).ToList();
+            Assert.That(withSp.Count, Is.EqualTo(1547), "entradas com SpAmount");
+            Assert.That(withSp.Where(i => i.SpAmount.Length < i.MaxLv).Count(), Is.EqualTo(0), "SpAmount menor que MaxLv");
+        }
+
+        [Test, Ignore(FieldsPending)]
+        public void TreeSlots_Are_Parallel_To_TreeByJob_And_The_Highest_Slot_Is_66()
+        {
+            Assert.That(_tables.TreeSlotsByJob.Count, Is.EqualTo(_tables.TreeByJob.Count));
+            foreach (var job in _tables.TreeByJob)
+                Assert.That(_tables.TreeSlotsByJob[job.Key].Length, Is.EqualTo(job.Value.Length), "job " + job.Key);
+            Assert.That(_tables.TreeSlotsByJob.Values.SelectMany(s => s).Max(), Is.EqualTo(66), "slot máximo (linha * 7 + coluna)");
+        }
+
+        [Test, Ignore("T1.8: skilldescript.lub sobre os dados reais")]
+        public void Descriptions_Have_1426_Entries_And_Teleport_Has_The_Lines_Of_The_Capture()
+        {
+            Assert.That(_tables.Descriptions.Count, Is.EqualTo(1426), "entradas de skilldescript.lub");
+
+            string text = System.Text.RegularExpressions.Regex.Replace(
+                string.Join("\n", _tables.Descriptions[_tables.Skid.Ids["AL_TELEPORT"]]), "</?color(=#[0-9A-Fa-f]{6})?>", "");
+            Assert.That(text, Does.Contain("Nível máximo"));
+            Assert.That(text, Does.Contain("Pré-requisitos"));
+            Assert.That(text, Does.Contain("Tipo"));
+            Assert.That(text, Does.Contain("[Nv 1]"));
+            Assert.That(text, Does.Contain("[Nv 2]"));
+        }
     }
 }

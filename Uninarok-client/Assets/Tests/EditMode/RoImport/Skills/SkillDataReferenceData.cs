@@ -54,6 +54,8 @@ namespace Uninarok.RoImport.Tests
         {
             var catalog = New<SkillCatalogAsset>();
             catalog.Skills = r.Skills; catalog.Jobs = r.Jobs; catalog.SkillIdsByJob = r.SkillIdsByJob;
+            catalog.Prerequisites = r.Prerequisites; catalog.SpAmounts = r.SpAmounts;
+            catalog.SkillSlotsByJob = r.SkillSlotsByJob; catalog.CastTimes = r.CastTimes;
 
             var motions = New<SkillMotionAsset>();
             motions.Rows = r.MotionRows; motions.Defaults = r.MotionDefaults;

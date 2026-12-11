@@ -547,5 +547,66 @@ namespace Uninarok.RoImport.Tests
         }
 
         RoSkillDb _server;
+
+        // ---- SPEC-0019 (FR-1, FR-4, FR-9, FR-10): os dados reais do catalogo ----
+
+        const string Pending = "T1.9: valores de referencia sobre os dados importados (skill data reimportada)";
+
+        [Test, Ignore(Pending)]
+        public void Fr4_FireBolt_ChoosesItsLevel_EndureAndWarpPortalDoNot()
+        {
+            Assert.IsTrue(_ref.Skill("MG_FIREBOLT").SeparateLevels, "Fire Bolt tem as setas");
+            Assert.IsFalse(_ref.Skill("SM_ENDURE").SeparateLevels, "Endure nao");
+            Assert.IsFalse(_ref.Skill("AL_WARP").SeparateLevels, "Warp Portal nao");
+        }
+
+        [Test, Ignore(Pending)]
+        public void Fr9_SpCost_OfTheH9Samples_FromTheClient()
+        {
+            Assert.AreEqual(25, Db.SpCost(_ref.SkillId("AL_HEAL"), 5), "Curar nivel 5");
+            Assert.AreEqual(-1, Db.SpCost(_ref.SkillId("AL_HEAL"), 0), "fora dos limites");
+        }
+
+        // Aba pela profundidade na cadeia Parent (plano 4.3, D11): 0-1 na aba 1, 2 ou mais na aba 2.
+        [Test, Ignore(Pending)]
+        public void Fr1_NoSlotCollision_InTheTabsOfEveryCoveredJob()
+        {
+            foreach (RoCoveredJobRow covered in _ref.Authored.CoveredJobs)
+            {
+                var usedSlots = new HashSet<(int Tab, int Slot)>();
+                int depth = Depth(_ref.Job(covered.Job).Job), job = _ref.Job(covered.Job).Job;
+                for (int guard = 0; guard < 16 && Db.TryGetJob(job, out JobRecord record); guard++)
+                {
+                    int tab = depth >= 2 ? 2 : 1;
+                    var skills = Db.SkillsOf(record);
+                    var slots = Db.SlotsOf(record);
+                    for (int i = 0; i < skills.Count; i++)
+                    {
+                        int slot = slots.Array[slots.Offset + i];
+                        if (slot < 0) continue;
+                        Assert.IsTrue(usedSlots.Add((tab, slot)),
+                            covered.Job + ": slot " + slot + " da aba " + tab + " repetido (job " + record.Name + ")");
+                    }
+                    job = record.Parent;
+                    depth--;
+                }
+            }
+        }
+
+        int Depth(int job)
+        {
+            int depth = 0;
+            while (Db.TryGetJob(job, out JobRecord record) && record.Parent >= 0 && depth < 16) { depth++; job = record.Parent; }
+            return depth;
+        }
+
+        [Test, Ignore(Pending)]
+        public void Fr10_IncreaseAgi_Level1_CastTimes_AreTheServersFixedVariableAfterCastAndCooldown()
+        {
+            var casts = Db.CastTimesOf(_ref.SkillId("AL_INCAGI"));
+            Assert.That(casts.Count, Is.EqualTo(10), "um por nivel");
+            var first = casts.Array[casts.Offset];
+            Assert.AreEqual((200, 800, 1000, 0), (first.Fixed, first.Variable, first.AfterCast, first.Cooldown));
+        }
     }
 }

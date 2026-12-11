@@ -28,6 +28,13 @@ namespace Uninarok.RoImport.Core.Skills
         public bool FreeCastReduced { get; }
         /// <summary>Ativa (PLAN-0014 D25): o SkillType tem Enemy, Place, Self ou Friend verdadeiro.</summary>
         public bool Active { get; }
+
+        // SPEC-0019 4.1 e 4.10: valores por nível do skill_db.conf; vazio sem o campo. Stub da T1.1: lidos na T1.5.
+        public int[] SpCost { get; internal set; } = Array.Empty<int>();
+        public int[] CastTime { get; internal set; } = Array.Empty<int>();
+        public int[] FixedCastTime { get; internal set; } = Array.Empty<int>();
+        public int[] AfterCastActDelay { get; internal set; } = Array.Empty<int>();
+        public int[] CoolDown { get; internal set; } = Array.Empty<int>();
     }
 
     /// <summary>

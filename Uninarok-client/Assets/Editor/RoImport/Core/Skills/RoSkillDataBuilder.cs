@@ -106,7 +106,8 @@ namespace Uninarok.RoImport.Core.Skills
                                               IReadOnlyList<RoUseSkillFailCause> causes = null,
                                               RoEffectsTxt imported = null,
                                               RoHerculesUnitTypes units = null,
-                                              Func<string, bool> familyExists = null)
+                                              Func<string, bool> familyExists = null,
+                                              RoSkillTreeDb tree = null)
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));

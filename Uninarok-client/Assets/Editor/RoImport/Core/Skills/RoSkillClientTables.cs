@@ -27,6 +27,12 @@ namespace Uninarok.RoImport.Core.Skills
         public IReadOnlyDictionary<string, int> JobIds = new Dictionary<string, int>();
         public IReadOnlyDictionary<int, int> JobParent = new Dictionary<int, int>();
         public IReadOnlyDictionary<int, int[]> TreeByJob = new Dictionary<int, int[]>();
+
+        /// <summary>Slot (linha * 7 + coluna) de cada skill de <see cref="TreeByJob"/>, paralelo a ele (SPEC-0019 4.1). Stub da T1.1: lido na T1.3.</summary>
+        public IReadOnlyDictionary<int, int[]> TreeSlotsByJob = new Dictionary<int, int[]>();
+
+        /// <summary>Linhas de descrição por skill, sem o título, já em rich text (SPEC-0019 4.10). Stub da T1.1: lido na T1.8 (ReadDescriptions).</summary>
+        public IReadOnlyDictionary<int, string[]> Descriptions = new Dictionary<int, string[]>();
         public IReadOnlyDictionary<string, int> ActorStates = new Dictionary<string, int>();
         public IReadOnlyDictionary<string, int> EffectIds = new Dictionary<string, int>();
         public IReadOnlyList<RoSkillEffectInfo> EffectList = Array.Empty<RoSkillEffectInfo>();

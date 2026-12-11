@@ -15,6 +15,11 @@ namespace Uninarok.RoImport.Core.Skills
         public SkillRecord[] Skills = Array.Empty<SkillRecord>();
         public JobRecord[] Jobs = Array.Empty<JobRecord>();
         public int[] SkillIdsByJob = Array.Empty<int>();
+        // SPEC-0019 4.1 e 4.10 (stub da T1.1: preenchidos pelo builder na T1.4).
+        public SkillPrerequisite[] Prerequisites = Array.Empty<SkillPrerequisite>();
+        public int[] SpAmounts = Array.Empty<int>();
+        public int[] SkillSlotsByJob = Array.Empty<int>();
+        public SkillCastTime[] CastTimes = Array.Empty<SkillCastTime>();
 
         // SkillMotions.asset: only explicit rows (authored or client state); the caster defaults are apart, indexed by CasterKind.
         public SkillMotionRow[] MotionRows = Array.Empty<SkillMotionRow>();

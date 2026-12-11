@@ -135,6 +135,15 @@ namespace Uninarok.SkillData
         public ArraySegment<int> SkillsOf(in JobRecord record) =>
             new ArraySegment<int>(_catalog.SkillIdsByJob, record.FirstSkill, record.SkillCount);
 
+        // SPEC-0019 plano 4.1 e 4.10. Stubs da T1.1: o corpo vem na T1.2 (e CastTimesOf na T1.8).
+        public ArraySegment<SkillPrerequisite> PrerequisitesOf(int skillId) => throw new NotImplementedException("T1.2");
+
+        public int SpCost(int skillId, int level) => throw new NotImplementedException("T1.2");
+
+        public ArraySegment<int> SlotsOf(in JobRecord record) => throw new NotImplementedException("T1.2");
+
+        public ArraySegment<SkillCastTime> CastTimesOf(int skillId) => throw new NotImplementedException("T1.8");
+
         // The own (skill, caster) row if there is one, else the caster-kind default. Never fails.
         public SkillMotion Motion(int skillId, CasterKind caster)
         {
