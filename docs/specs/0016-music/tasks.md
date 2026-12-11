@@ -22,7 +22,7 @@
 - [x] **T1.1** [core] Implementar `RoMp3NameTable.Parse` com `RoMp3NameTableTests` e `RoMp3NameTableDataTests` (plano §4.2, §6, D6). (FR-1)
   *Done when:* os testes passam, os de dados com o `mp3nametable.txt` local (prontera → `210.mp3`, prt_fild08 → `12.mp3`).
 
-- [ ] **T1.2** [core] Implementar `MusicTrack` e `MusicTable` com `TryForMap` e `TryResolve` (plano §4.2), e escrever `MusicTableTests`. (FR-1, FR-9)
+- [x] **T1.2** [core] Implementar `MusicTrack` e `MusicTable` com `TryForMap` e `TryResolve` (plano §4.2), e escrever `MusicTableTests`. (FR-1, FR-9)
   *Done when:* `MusicTableTests` passa (mapa, nome, número, sem diferenciar maiúsculas).
 
 - [ ] **T1.3** [core] Implementar `RoMusicConverter` e o menu `Tools/Ragnarok/Audio/Convert Music` (plano §4.2, D9). Não executar ainda. Em `docs/editor-tools.md`, tirar o `(planejado)` da linha do menu no mesmo commit. (FR-1)
