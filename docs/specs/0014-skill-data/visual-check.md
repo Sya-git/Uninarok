@@ -14,11 +14,11 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 189
-- aprovada: 90
-- reprovada: 82
+- não conferida: 169
+- aprovada: 93
+- reprovada: 98
 - sem GIF: 2
-- fora do escopo: 3
+- fora do escopo: 4
 
 ## Lista
 
@@ -201,23 +201,23 @@ Contagens (skills na lista: 366):
 | 221 | RG_FLAGGRAFFITI | Piece | Pichar | JT_ROGUE | sem efeito; PorGolpe 16 | sem GIF | O Hercules não implementa a skill (sem caso em skill.cpp); nada a conferir. |
 | 222 | RG_CLEANER | Remover | Faxina | JT_ROGUE | sem efeito; PorGolpe 16 | sem GIF | O Hercules manda o uso sem dano e apaga as pinturas; a lista diz sem efeito. |
 | 1005 | RG_CLOSECONFINE | Close Confine | Confinamento | JT_ROGUE | Target 602; Ground 604; Success 602 | reprovada | Só o nome aparece. Faltam o alvo piscar em vermelho e tremer (602, só o som no dado). As mãos de sombra nos dois (604) são visual de estado (EFST 200 e 201, BACKLOG), fora do escopo. A pose também difere: no GIF é um ataque com a adaga; a nossa é a de cast (falta a linha em motions). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
-| 228 | AM_PHARMACY | Prepare Potion | Preparar Poção | JT_ALCHEMIST | sem efeito; PorGolpe 16 | não conferida |  |
-| 229 | AM_DEMONSTRATION | Bomb | Fogo Grego | JT_ALCHEMIST | Ground 302; Hit 0 | não conferida |  |
-| 230 | AM_ACIDTERROR | Acid Terror | Terror Ácido | JT_ALCHEMIST | Caster 298; Hit 0; BeforeHit 298 | não conferida |  |
-| 231 | AM_POTIONPITCHER | Aid Potion | Arremessar Poção | JT_ALCHEMIST | Target 299; Hit 0 | não conferida |  |
-| 232 | AM_CANNIBALIZE | Summon Flora | Criar Monstro Planta | JT_ALCHEMIST | sem efeito | não conferida |  |
-| 233 | AM_SPHEREMINE | Summon Marine Sphere | Criar Esfera Marinha | JT_ALCHEMIST | sem efeito; PorGolpe 16 | não conferida |  |
-| 234 | AM_CP_WEAPON | Alchemical Weapon | Revestir Arma | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | não conferida |  |
-| 235 | AM_CP_SHIELD | Synthesized Shield | Revestir Escudo | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | não conferida |  |
-| 236 | AM_CP_ARMOR | Synthetic Armor | Revestir Armadura | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | não conferida |  |
-| 237 | AM_CP_HELM | Biochemical Helm | Revestir Capacete | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | não conferida |  |
-| 243 | AM_CALLHOMUN | Call Homunculus | Despertar Homunculus | JT_ALCHEMIST | sem efeito | não conferida |  |
-| 244 | AM_REST | Vaporize | Vaporizar | JT_ALCHEMIST | sem efeito | não conferida |  |
-| 247 | AM_RESURRECTHOMUN | Homunculus Resurrection | Ressuscitar Homunculus | JT_ALCHEMIST | sem efeito | não conferida |  |
-| 446 | AM_BERSERKPITCHER | Aid Berserk Potion | Arremessar Poção da Fúria Selvagem | JT_ALCHEMIST | Target 220; BeforeHit 541; Success 220 | não conferida |  |
-| 496 | AM_TWILIGHT1 | Spiritual Potion Creation 1 | Criação Espiritual de Poções I | JT_ALCHEMIST | Target 497; Casting 573; PorGolpe 16 | não conferida |  |
-| 497 | AM_TWILIGHT2 | Spiritual Potion Creation 2 | Criação Espiritual de Poções II | JT_ALCHEMIST | Target 498; Casting 574; PorGolpe 16 | não conferida |  |
-| 498 | AM_TWILIGHT3 | Spiritual Potion Creation 3 | Criação Espiritual de Poções III | JT_ALCHEMIST | Target 499; Casting 575; PorGolpe 16 | não conferida |  |
+| 228 | AM_PHARMACY | Prepare Potion | Preparar Poção | JT_ALCHEMIST | sem efeito; PorGolpe 16 | fora do escopo | Nome e pose conferem. O frasco que sobe e estoura em anel é o resultado da fabricação (pacote de produção e efeito de sucesso do servidor, não a skill); nenhuma spec cobre fabricação. Anotado no BACKLOG. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 229 | AM_DEMONSTRATION | Bomb | Fogo Grego | JT_ALCHEMIST | Ground 302; Hit 0 | reprovada | Fogo no chão, arremesso, clarão do golpe e número conferem. Difere: durante o cast tocamos a aura de fogo, e no GIF não há aura nenhuma. A chama também sai cerca de 1,2x maior que a do GIF. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 230 | AM_ACIDTERROR | Acid Terror | Terror Ácido | JT_ALCHEMIST | Caster 298; Hit 0; BeforeHit 298 | reprovada | Falta o frasco arremessado até o alvo: o 298 tem só o som no dado, e a referência o desenha em código. Nome, barra, aura, arremesso e os cinco números conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 231 | AM_POTIONPITCHER | Aid Potion | Arremessar Poção | JT_ALCHEMIST | Target 299; Hit 0 | reprovada | Falta a poção arremessada até o alvo (299, sem dado). Nome, arremesso, número da cura e coluna verde conferem; a duração da coluna é a mesma diferença do AL_HEAL (linha 28). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 232 | AM_CANNIBALIZE | Summon Flora | Criar Monstro Planta | JT_ALCHEMIST | sem efeito | aprovada | Nome, barra, marcador no chão, arremesso e agachamento conferem. A aura do cast segue o elemento do servidor (amarela; no GIF é verde com folhas; owner: vale o servidor). A planta é uma unidade do servidor, não parte da skill. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 233 | AM_SPHEREMINE | Summon Marine Sphere | Criar Esfera Marinha | JT_ALCHEMIST | sem efeito; PorGolpe 16 | reprovada | No GIF o cast mostra o clarão de raios brancos (o 16), sem aura; o nosso toca a aura amarela. A esfera é uma unidade do servidor. Nome, barra e marcador conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 234 | AM_CP_WEAPON | Alchemical Weapon | Revestir Arma | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | reprovada | Nome, barra, aura, círculo no alvo e pose conferem. Faltam os riscos de luz azul que descem sobre o alvo no acerto: o 300 tem só o som no dado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 235 | AM_CP_SHIELD | Synthesized Shield | Revestir Escudo | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | reprovada | Nome, barra, aura, círculo no alvo e pose conferem. Faltam os riscos de luz azul que descem sobre o alvo no acerto: o 300 tem só o som no dado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 236 | AM_CP_ARMOR | Synthetic Armor | Revestir Armadura | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | reprovada | Nome, barra, aura, círculo no alvo e pose conferem. Faltam os riscos de luz azul que descem sobre o alvo no acerto: o 300 tem só o som no dado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 237 | AM_CP_HELM | Biochemical Helm | Revestir Capacete | JT_ALCHEMIST | Target 300; Hit 0; Success 300 | reprovada | Nome, barra, aura, círculo no alvo e pose conferem. Faltam os riscos de luz azul que descem sobre o alvo no acerto: o 300 tem só o som no dado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 243 | AM_CALLHOMUN | Call Homunculus | Despertar Homunculus | JT_ALCHEMIST | sem efeito | aprovada | Nome e pose conferem; a skill não tem efeito. O homúnculo que aparece é uma unidade do servidor. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 244 | AM_REST | Vaporize | Vaporizar | JT_ALCHEMIST | sem efeito | aprovada | Nome e pose conferem; a skill não tem efeito. O homúnculo sumindo é a saída da unidade pelo servidor. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 247 | AM_RESURRECTHOMUN | Homunculus Resurrection | Ressuscitar Homunculus | JT_ALCHEMIST | sem efeito | reprovada | A aura do cast é rosa no GIF (a referência usa o efeito 342 nesta skill); a nossa é a amarela do elemento neutro. Nome, barra e pose conferem. O homúnculo é uma unidade do servidor. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 446 | AM_BERSERKPITCHER | Aid Berserk Potion | Arremessar Poção da Fúria Selvagem | JT_ALCHEMIST | Target 220; BeforeHit 541; Success 220 | reprovada | A estrela e as faíscas do 220 conferem. Faltam o que vem depois: o estouro rosa, a coluna e os riscos vermelhos, e o alvo tingido de vermelho. A poção arremessada (541) está no papel BeforeHit, que não toca num uso sem dano, e também não tem dado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 496 | AM_TWILIGHT1 | Spiritual Potion Creation 1 | Criação Espiritual de Poções I | JT_ALCHEMIST | Target 497; Casting 573; PorGolpe 16 | reprovada | No GIF, penas brancas giram em volta do Alquimista durante o cast e não há aura. No nosso não aparece nada disso (o 573 não tem desenho) e toca a aura de cast. Nome, barra e duração conferem. A lista de fabricação é interface (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 497 | AM_TWILIGHT2 | Spiritual Potion Creation 2 | Criação Espiritual de Poções II | JT_ALCHEMIST | Target 498; Casting 574; PorGolpe 16 | reprovada | No GIF, tubos de ensaio giram em volta do Alquimista durante o cast e não há aura. No nosso não aparece nada disso (o 574 não tem desenho) e toca a aura de cast. Nome, barra e duração conferem. A lista de fabricação é interface (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 498 | AM_TWILIGHT3 | Spiritual Potion Creation 3 | Criação Espiritual de Poções III | JT_ALCHEMIST | Target 499; Casting 575; PorGolpe 16 | reprovada | No GIF, frascos e garrafas giram em volta do Alquimista durante o cast e não há aura. No nosso não aparece nada disso (o 575 não tem desenho) e toca a aura de cast. Nome, barra e duração conferem. A lista de fabricação é interface (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 304 | BD_ADAPTATION | Amp | Aquecimento | JT_BARD | sem efeito | não conferida |  |
 | 305 | BD_ENCORE | Encore | Bis | JT_BARD | sem efeito; PorGolpe 16 | não conferida |  |
 | 306 | BD_LULLABY | Lullaby | Cantiga de Ninar | JT_BARD | Caster 845; Target 278; Casting 58; Hit 0 | não conferida |  |
@@ -292,9 +292,9 @@ Contagens (skills na lista: 366):
 | 390 | ST_REJECTSWORD | Counter Instinct | Instinto de Defesa | JT_ROGUE_H | Caster 392; Target 392; Hit 0; PorGolpe 16 | não conferida |  |
 | 475 | ST_PRESERVE | Preserve | Preservar | JT_ROGUE_H | Caster 496; Target 496; Casting 59; Hit 0; PorGolpe 16 | não conferida |  |
 | 476 | ST_FULLSTRIP | Full Divestment | Remoção Total | JT_ROGUE_H | Hit 0; Success 495; PorGolpe 16 | não conferida |  |
-| 478 | CR_SLIMPITCHER | Aid Condensed Potion | Arremessar Poção Compacta | JT_ALCHEMIST_H | sem efeito | não conferida |  |
-| 479 | CR_FULLPROTECTION | Full Chemical Protection | Proteção Química Total | JT_ALCHEMIST_H | Target 300, 500; Hit 0; Success 300 | não conferida |  |
-| 490 | CR_ACIDDEMONSTRATION | Acid Bomb | Bomba Ácida | JT_ALCHEMIST_H | Target 537; Hit 0; Success 537 | não conferida |  |
+| 478 | CR_SLIMPITCHER | Aid Condensed Potion | Arremessar Poção Compacta | JT_ALCHEMIST_H | sem efeito | reprovada | Falta a poção arremessada que cai na área. A pose difere: no GIF é o arremesso, que termina agachado; a nossa é a de cast com o braço estendido (falta a linha em motions). Nome, barra, aura e colunas de cura conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 479 | CR_FULLPROTECTION | Full Chemical Protection | Proteção Química Total | JT_ALCHEMIST_H | Target 300, 500; Hit 0; Success 300 | reprovada | Faltam os riscos de luz azul (300, só o som), o contorno branco e o alvo piscando em azul e roxo (500, sem dado). Nome, barra, aura, círculo no alvo e pose conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 490 | CR_ACIDDEMONSTRATION | Acid Bomb | Bomba Ácida | JT_ALCHEMIST_H | Target 537; Hit 0; Success 537 | reprovada | Faltam as duas garrafas arremessadas durante o cast e o estouro roxo no alvo. Nome, barra, aura, ataque e os dez números conferem. O tremor de tela (537) não aparece em render e não foi conferido. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 394 | CG_ARROWVULCAN | Arrow Vulcan | Vulcão de Flechas | JT_BARD_H | Caster 393; Target 393; Casting 58; Hit 0 | não conferida |  |
 | 395 | CG_MOONLIT | Sheltering Bliss | Bênção Protetora | JT_BARD_H | Caster 394; Target 394; Hit 0 | não conferida |  |
 | 396 | CG_MARIONETTE | Marionette Control | Controle de Marionete | JT_BARD_H | Caster 395; Target 395; Hit 396; Success 396 | não conferida |  |
