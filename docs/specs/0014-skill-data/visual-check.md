@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 151
+- não conferida: 143
 - aprovada: 94
-- reprovada: 114
+- reprovada: 122
 - sem GIF: 2
 - fora do escopo: 5
 
@@ -236,14 +236,14 @@ Contagens (skills na lista: 366):
 | 321 | BA_POEMBRAGI | Magic Strings | Poema de Bragi | JT_BARD | Caster 843; Target 288; Casting 441; Hit 0 | reprovada | Nome, barra e cones brancos conferem. Durante o cast, a aura de elemento (amarela) toca junto com a azul (441); no GIF só há a azul. Falta o brilho branco fraco no corpo depois dos cones (o 288 tem só o som no dado). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 322 | BA_APPLEIDUN | Song of Lutie | Maçãs de Idun | JT_BARD | Caster 841; Target 289; Casting 441; Hit 0 | reprovada | Nome, barra e cones verdes conferem. Durante o cast, a aura de elemento (amarela) toca junto com a azul (441); no GIF só há a azul. Falta o brilho verde no corpo depois dos cones (o 289 tem só o som no dado). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 1010 | BA_PANGVOICE | Pang Voice | Voz Dolorosa | JT_BARD | Caster 606; Casting 58; Success 606; PorGolpe 16 | reprovada | Nome, barra e círculo no alvo conferem. Faltam os anéis que viajam até o alvo (606, só o som). Durante o cast, a aura de elemento (amarela) toca junto com a branca (58); no GIF só há a branca. A placa no monstro é o visual do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
-| 324 | DC_THROWARROW | Slinging Arrow | Estilingue | JT_DANCER | sem efeito | não conferida |  |
-| 325 | DC_UGLYDANCE | Hip Shaker | Dança do Ventre | JT_DANCER | sem efeito | não conferida |  |
-| 326 | DC_SCREAM | Dazzler | Escândalo | JT_DANCER | Caster 296; Casting 296; Hit 0; PorGolpe 16 | não conferida |  |
-| 327 | DC_HUMMING | Focus Ballet | Sibilo | JT_DANCER | Caster 844; Target 291; Casting 342; Hit 0 | não conferida |  |
-| 328 | DC_DONTFORGETME | Slow Grace | Não Me Abandones | JT_DANCER | Caster 844; Target 292; Casting 342; Hit 0 | não conferida |  |
-| 329 | DC_FORTUNEKISS | Lady Luck | Beijo da Sorte | JT_DANCER | Caster 840; Target 293; Casting 342; Hit 0 | não conferida |  |
-| 330 | DC_SERVICEFORYOU | Gypsy's Kiss | Dança Cigana | JT_DANCER | Caster 840; Target 294; Casting 342; Hit 0 | não conferida |  |
-| 1011 | DC_WINKCHARM | Charming Wink | Piscadela | JT_DANCER | Caster 607; Success 607 | não conferida |  |
+| 324 | DC_THROWARROW | Slinging Arrow | Estilingue | JT_DANCER | sem efeito | reprovada | Nome, barra, círculo no alvo, pose de ataque com o chicote e os dois números conferem. Falta o golpe no alvo (arco branco e faíscas): a linha não tem efeito por golpe. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 325 | DC_UGLYDANCE | Hip Shaker | Dança do Ventre | JT_DANCER | sem efeito | reprovada | Nome e barra conferem. A aura do cast é rosa no GIF (342, só o som no dado); a nossa é a amarela do elemento. Faltam os cones brancos (843 no conjurador). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 326 | DC_SCREAM | Dazzler | Escândalo | JT_DANCER | Caster 296; Casting 296; Hit 0; PorGolpe 16 | reprovada | Nome escondido confere. A pose difere: no GIF ela fica cerca de 1 s agachada (a pose de cast) e só depois levanta; a nossa fica em pé. A fala no balão é uma mensagem de chat que o client envia (fora do escopo: nenhuma spec cobre chat; anotado no BACKLOG). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 327 | DC_HUMMING | Focus Ballet | Sibilo | JT_DANCER | Caster 844; Target 291; Casting 342; Hit 0 | reprovada | Nome, barra, pose e cones rosa conferem. A aura do cast é rosa no GIF (342, só o som no dado); a nossa é a amarela do elemento. Falta o brilho azul arroxeado no corpo depois dos cones (o 291 tem só o som no dado). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 328 | DC_DONTFORGETME | Slow Grace | Não Me Abandones | JT_DANCER | Caster 844; Target 292; Casting 342; Hit 0 | reprovada | Nome, barra, pose e cones rosa conferem. A aura do cast é rosa no GIF (342, só o som no dado); a nossa é a amarela do elemento. O texto SLOW e os riscos no inimigo são o visual do estado (efeitos por status, fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 329 | DC_FORTUNEKISS | Lady Luck | Beijo da Sorte | JT_DANCER | Caster 840; Target 293; Casting 342; Hit 0 | reprovada | Nome, barra e pose conferem. Faltam os cones vermelhos (o 840 não tem desenho no dado). A aura do cast é rosa no GIF (342); a nossa é a amarela. Falta o brilho vermelho no corpo depois dos cones (o 293 tem só o som no dado). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 330 | DC_SERVICEFORYOU | Gypsy's Kiss | Dança Cigana | JT_DANCER | Caster 840; Target 294; Casting 342; Hit 0 | reprovada | Nome, barra e pose conferem. Faltam os cones vermelhos (o 840 não tem desenho no dado). A aura do cast é rosa no GIF (342); a nossa é a amarela. Falta o brilho roxo no corpo depois dos cones (o 294 tem só o som no dado). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1011 | DC_WINKCHARM | Charming Wink | Piscadela | JT_DANCER | Caster 607; Success 607 | reprovada | Nome, barra e círculo no alvo conferem. No GIF não há aura de cast, e nós tocamos a do elemento. Faltam os corações que voam até o alvo e o coração sobre a cabeça (607, só o som). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 355 | LK_AURABLADE | Aura Blade | Lâmina de Aura | JT_KNIGHT_H | Caster 367; Target 367; Hit 0; PorGolpe 16 | não conferida |  |
 | 356 | LK_PARRYING | Parry | Aparar Golpe | JT_KNIGHT_H | Target 336; Hit 0; Success 336 | não conferida |  |
 | 357 | LK_CONCENTRATION | Spear Dynamo | Dedicação | JT_KNIGHT_H | Caster 369; Target 369; Hit 0; PorGolpe 16 | não conferida |  |
