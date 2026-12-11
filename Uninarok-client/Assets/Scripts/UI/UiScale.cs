@@ -1,4 +1,4 @@
-using System;
+using UnityEngine;
 
 namespace Uninarok.UI
 {
@@ -8,7 +8,7 @@ namespace Uninarok.UI
         // max(1, alturaDaTela / referência) * multiplicador
         public static float For(int screenHeight, int referenceHeight, float multiplier)
         {
-            throw new NotImplementedException("T1.2");
+            return Mathf.Max(1f, (float)screenHeight / referenceHeight) * multiplier;
         }
     }
 }

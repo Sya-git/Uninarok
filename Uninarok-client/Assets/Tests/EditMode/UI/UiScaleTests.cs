@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0018 FR-5; PLAN-0018 4.3 e 6. Escala = max(1, altura / referência) * multiplicador.
-    [Ignore("T1.2")]
     public class UiScaleTests
     {
         const int Reference = 1080;

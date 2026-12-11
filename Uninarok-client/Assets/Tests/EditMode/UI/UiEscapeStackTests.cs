@@ -4,7 +4,6 @@ using NUnit.Framework;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0018 FR-3; PLAN-0018 4.4 e 6. Menor prioridade roda antes; true consome.
-    [Ignore("T1.2")]
     public class UiEscapeStackTests
     {
         // Sem handlers, ninguém consome.

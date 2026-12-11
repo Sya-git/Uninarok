@@ -22,7 +22,7 @@
 - [x] **T1.1** [quick] Escrever `UiScaleTests`, `UiEscapeStackTests` e os testes de `Clamp`, com stubs das assinaturas e `[Ignore]`. Plan §4.1, §4.3, §4.4, §6. (FR-1, FR-3, FR-5)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
-- [ ] **T1.2** [core] Implementar `UiScale` e `UiEscapeStack`. Plan §4.3, §4.4. (FR-3, FR-5)
+- [x] **T1.2** [core] Implementar `UiScale` e `UiEscapeStack`. Plan §4.3, §4.4. (FR-3, FR-5)
   *Done when:* `UiScaleTests` e `UiEscapeStackTests` passam sem `[Ignore]`.
 
 - [ ] **T1.3** [core] Implementar `UiWindow`, `UiWindowManager`, `UiDragMover` e `Window.uss`: arrastar pelo título com `UiDragMover` (desligável por `Draggable`), trazer para a frente, fechar, `CloseAll` e `Closed`, botão de minimizar opcional com evento, e clamp (inclusive quando a janela ou o bloco muda de tamanho). Plan §4.1. (FR-1, FR-3)
