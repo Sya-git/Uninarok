@@ -14,9 +14,9 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 252
-- aprovada: 71
-- reprovada: 41
+- não conferida: 244
+- aprovada: 73
+- reprovada: 47
 - sem GIF: 0
 - fora do escopo: 2
 
@@ -138,14 +138,14 @@ Contagens (skills na lista: 366):
 | 130 | HT_DETECTING | Detect | Alerta | JT_HUNTER | Target 119; Ground 119; Casting 16; Hit 0 | reprovada | O 119 não está na tabela de efeitos: falta o anel de nuvens brancas que se abre da célula. O falcão não é desenhado (visual de opção, fora do escopo); o personagem revelado é do estado. Nome confere. Conferido em renders (palco de preview, simulação da SkillTimeline com os pacotes do Hercules, fundo de grade escuro; o GIF tem chão claro) e no código, não em jogo. |
 | 499 | HT_POWER | Beast Charge | Ataque da Fera | JT_HUNTER | sem efeito; PorGolpe 16 | reprovada | O clarão no conjurador (golpe 16) confere. Faltam os riscos no alvo a cada golpe, que o GIF mostra (os do 1, como na Flecha Ilusória): a linha não tem `Hit`. Os 2 golpes e os números conferem. Conferido em renders (palco de preview, simulação da SkillTimeline com os pacotes do Hercules, fundo de grade escuro; o GIF tem chão claro) e no código, não em jogo. |
 | 1009 | HT_PHANTASMIC | Phantasmic Arrow | Flecha Ilusória | JT_HUNTER | Casting 16; Hit 1; PorGolpe 16 | aprovada | Clarão no conjurador, riscos no alvo, nome, pose de ataque com arco e número conferem. Diferença pequena: os riscos têm um tom mais roxo. O recuo do alvo é movimento do servidor e não foi simulado. Conferido em renders (palco de preview, simulação da SkillTimeline com os pacotes do Hercules, fundo de grade escuro; o GIF tem chão claro) e no código, não em jogo. |
-| 135 | AS_CLOAKING | Cloaking | Furtividade | JT_ASSASSIN | Target 120; Casting 16; Hit 0; Success 120 | não conferida |  |
-| 136 | AS_SONICBLOW | Sonic Blow | Lâminas Destruidoras | JT_ASSASSIN | Caster 121; Target 143; Hit 122 | não conferida |  |
-| 137 | AS_GRIMTOOTH | Grimtooth | Tocaia | JT_ASSASSIN | Caster 123; Casting 16; Hit 132; Release 123 | não conferida |  |
-| 138 | AS_ENCHANTPOISON | Enchant Poison | Envenenar Arma | JT_ASSASSIN | Target 20; Casting 16; Hit 0; Success 125 | não conferida |  |
-| 139 | AS_POISONREACT | Poison React | Refletir Veneno | JT_ASSASSIN | Target 126; Casting 16; Hit 127; Success 126 | não conferida |  |
-| 140 | AS_VENOMDUST | Venom Dust | Névoa Tóxica | JT_ASSASSIN | Target 124; Ground 171; Casting 16; Hit 0 | não conferida |  |
-| 141 | AS_SPLASHER | Venom Splasher | Explosão Tóxica | JT_ASSASSIN | Target 129; Casting 59; Hit 0; Success 125 | não conferida |  |
-| 1004 | AS_VENOMKNIFE | Venom Knife | Faca Envenenada | JT_ASSASSIN | Caster 600; BeforeHit 600 | não conferida |  |
+| 135 | AS_CLOAKING | Cloaking | Furtividade | JT_ASSASSIN | Target 120; Casting 16; Hit 0; Success 120 | aprovada | Sem efeito visível nos dois e sem nome. O sumiço do personagem é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 136 | AS_SONICBLOW | Sonic Blow | Lâminas Destruidoras | JT_ASSASSIN | Caster 121; Target 143; Hit 122 | reprovada | O 143 toca em cada golpe (6 vezes, até uns 2 s) e começa junto do primeiro número; no GIF toca uma vez, junto do pacote. Falta o anel branco (121, sem dado) e o tom vermelho no personagem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 137 | AS_GRIMTOOTH | Grimtooth | Tocaia | JT_ASSASSIN | Caster 123; Casting 16; Hit 132; Release 123 | reprovada | Falta tudo: os espinhos que correm do conjurador até o alvo (123) e o clarão e o risco no golpe (132), ambos sem dado. Nome e número conferem. O conjurador escondido é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 138 | AS_ENCHANTPOISON | Enchant Poison | Envenenar Arma | JT_ASSASSIN | Target 20; Casting 16; Hit 0; Success 125 | reprovada | Falta o efeito: no GIF partículas rosas em volta do personagem por mais de 2 s; o 125 não tem dado. Nome e pose conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 139 | AS_POISONREACT | Poison React | Refletir Veneno | JT_ASSASSIN | Target 126; Casting 16; Hit 127; Success 126 | aprovada | Clarão, anel com cruz, cor, tamanho e nome conferem. O nosso sai uns 100 ms depois (o GIF tem poucos quadros). O contra-ataque (127) não aparece no GIF. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 140 | AS_VENOMDUST | Venom Dust | Névoa Tóxica | JT_ASSASSIN | Target 124; Ground 171; Casting 16; Hit 0 | reprovada | Não desenha nada: faltam as partículas rosas em cada célula (171, sem dado) e a nuvem branca e laranja do uso (o 124, venomdust.str, está no alvo e o pacote de chão não o toca). Nome confere. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 141 | AS_SPLASHER | Venom Splasher | Explosão Tóxica | JT_ASSASSIN | Target 129; Casting 59; Hit 0; Success 125 | reprovada | Faltam as partículas rosas no alvo depois do uso (125, sem dado). O estouro roxo no alvo (129) toca na explosão e o GIF não mostra: o Hercules manda nível -2, que pede sem animação. Círculo de cast, número e nome conferem; a aura segue o servidor (owner). A cor roxa do alvo é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 1004 | AS_VENOMKNIFE | Venom Knife | Faca Envenenada | JT_ASSASSIN | Caster 600; BeforeHit 600 | reprovada | Falta a faca voando até o alvo (600, sem dado). Pose, número, tempo e nome conferem. A cor roxa do alvo é do estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 249 | CR_AUTOGUARD | Guard | Bloqueio | JT_CRUSADER | Target 336; Hit 0; Success 336 | não conferida |  |
 | 250 | CR_SHIELDCHARGE | Smite | Punição Divina | JT_CRUSADER | Target 246; Hit 0 | não conferida |  |
 | 251 | CR_SHIELDBOOMERANG | Shield Boomerang | Escudo Bumerangue | JT_CRUSADER | Caster 249; Target 249; Hit 0 | não conferida |  |
