@@ -56,6 +56,12 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | `Report` | Faz o sync e imprime o relatório de importação de som. |
 | `Convert Music` | Lê `mp3nametable.txt`, importa os mp3 de `Assets/Audio/BGM` em Streaming, registra-os no grupo `audio-bgm` e grava o `MusicTable`. Mantém o volume ajustado por faixa; rodar de novo sem mudanças não altera nada. |
 
+## Interface (`Tools > Ragnarok > UI`)
+
+| Menu | O que faz |
+|---|---|
+| `Import UI Skin` | Converte as imagens de janela de `texture/유저인터페이스/basic_interface/` e grava `Assets/Data/UI/UiSkin.asset`. Peça ausente fica vazia. |
+
 ## Pré-visualização
 
 | Menu | O que faz |

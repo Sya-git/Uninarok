@@ -166,7 +166,7 @@ public sealed class UiEscapeStack
 
 - **Draw calls:** cada peça é um Sprite separado (sem atlas no importador). Todas têm menos de 64 px de lado e não são comprimidas; por isso entram no atlas dinâmico do `PanelSettings`, que já está ativo (`GamePanelSettings.asset`: `m_MaxSubTextureSize` 64). Sem atlas próprio. Medição: §6.
 - O corpo da janela é branco, por `Window.uss`.
-- Menu `Uninarok/RO Import/UI skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
+- Menu `Tools/Ragnarok/UI/Import UI Skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
 - Conversão `Failed` deixa a peça **nula** (nunca a textura magenta). A janela usa então o estilo de `Window.uss`, e o `UiRoot` registra um `LogWarning` por peça, uma vez.
 
 ### 4.6 Arrasto de ícone (FR-7)

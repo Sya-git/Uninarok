@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41feeb66a672b434183f1ac026633b37, type: 3}
+  m_Name: UiSkin
+  m_EditorClassIdentifier: Uninarok.UI::Uninarok.UI.UiSkin
+  TitleLeft: {fileID: 21300000, guid: 1a01fd909d76b8d42a0f77b2c8a56b2a, type: 3}
+  TitleMid: {fileID: 21300000, guid: da0a98e41327aca46b40dd7b6cfd028a, type: 3}
+  TitleRight: {fileID: 21300000, guid: 3f987518c8c3d6748a33d5ed37ed6132, type: 3}
+  FooterLeft: {fileID: 21300000, guid: 999e24fec5e72344e9dc505336434fa2, type: 3}
+  FooterMid: {fileID: 21300000, guid: 763a9615e8af0284689d75c11e7ae94f, type: 3}
+  FooterRight: {fileID: 21300000, guid: b20ba86fcb323a14a9f1cb1b76eefdc6, type: 3}
+  CloseNormal: {fileID: 21300000, guid: 1b7ce37d10694f149a481cca13f86db2, type: 3}
+  CloseHover: {fileID: 21300000, guid: d96fc935373f2304e8038776e483d3b5, type: 3}
+  MinimizeNormal: {fileID: 21300000, guid: 6fa444df6b11c32408352c0b0e139782, type: 3}
+  MinimizeHover: {fileID: 21300000, guid: 99c741458505d3d40a08fb4df521b200, type: 3}
+  Slot: {fileID: 21300000, guid: c9d003818d30b0642a09b787041cb1d2, type: 3}
+  ButtonNormal: {fileID: 21300000, guid: 3716083e8e1090b4cb12bd95908dff85, type: 3}
+  ButtonHover: {fileID: 21300000, guid: 287eb69470363b5498c4cfb6e2f851b9, type: 3}
+  ButtonPressed: {fileID: 21300000, guid: 07a683589230ec946b4896c925d75ee2, type: 3}

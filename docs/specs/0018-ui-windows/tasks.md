@@ -39,7 +39,7 @@
 - [x] **T2.2** [core] Criar `UiSkin` e aplicá-la à `UiWindow`, com o estilo simples e um aviso por peça ausente, inclusive o botão de minimizar. Plan §4.5. (FR-4)
   *Done when:* teste mostra que uma skin vazia gera uma janela utilizável e um `LogWarning` por peça, uma vez.
 
-- [ ] **T2.3** [core] Criar o menu `Uninarok/RO Import/UI skin`, gerar `UiSkin.asset`, ligá-lo ao `UiRoot` e listar o menu em `docs/editor-tools.md`. Plan §4.5. (FR-4)
+- [x] **T2.3** [core] Criar o menu `Tools/Ragnarok/UI/Import UI Skin`, gerar `UiSkin.asset`, ligá-lo ao `UiRoot` e listar o menu em `docs/editor-tools.md`. Plan §4.5. (FR-4)
   *Done when:* `RoUiSkinImporterTests` passa e `Data/UI/UiSkin.asset` tem todas as peças da tabela preenchidas.
 
 ## Phase 3: Input do jogo

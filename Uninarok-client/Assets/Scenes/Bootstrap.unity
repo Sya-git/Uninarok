@@ -202,7 +202,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Uninarok.UI::Uninarok.UI.UiRoot
   settings: {fileID: 11400000, guid: 6bd27d7d69fb5d942bd46218b846b12c, type: 2}
-  skin: {fileID: 0}
+  skin: {fileID: 11400000, guid: 15c459c3073810e44b1497072b833d93, type: 2}
   windowStyles: {fileID: 7433441132597879392, guid: 4853f89f72e70e94aa918c33a3c27889, type: 3}
 --- !u!114 &1246033313
 MonoBehaviour:
