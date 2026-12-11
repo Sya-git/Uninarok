@@ -6,11 +6,9 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0019 FR-2 (PLAN-0019 4.2, 6): os pontos de skill do OwnStatus vêm do servidor, nunca são calculados.
-    // Escritos antes do código (T2.1); o [Ignore] sai na T2.2.
+    // Escritos antes do código (T2.1).
     public class OwnStatusSkillPointTests
     {
-        const string Pending = "T2.2: OwnStatus.SkillPoints ainda não tem comportamento";
-
         static byte[] CharacterWithSkillPoints(short skillPoints)
         {
             var c = new CharInfo
@@ -24,14 +22,14 @@ namespace Uninarok.World.Tests
             return buf;
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillPoints_FromCharInfo()
         {
             using var rig = new Rig().ToInGame(CharacterWithSkillPoints(9));
             Assert.AreEqual(9, rig.Session.Status.SkillPoints);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillPoints_FromParameterChange_Var12()
         {
             using var rig = new Rig().ToInGame(CharacterWithSkillPoints(9));
@@ -46,7 +44,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(version, s.Version, "o mesmo valor não muda nada");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillPoints_KeptAcrossMaps()
         {
             using var rig = new Rig().ToInGame(CharacterWithSkillPoints(9));
@@ -55,7 +53,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(7, rig.Session.Status.SkillPoints);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void SkillPoints_ZeroedByReset()
         {
             using var rig = new Rig().ToInGame(CharacterWithSkillPoints(9));

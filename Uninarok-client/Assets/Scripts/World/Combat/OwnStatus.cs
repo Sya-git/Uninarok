@@ -33,6 +33,7 @@ namespace Uninarok.World
             MaxSp = c.MaxSp;
             BaseLevel = c.BaseLevel;
             JobLevel = c.JobLevel;
+            SkillPoints = c.SkillPoint;
             BaseExp = unchecked((long)c.BaseExp);
             JobExp = unchecked((long)c.JobExp);
         }
@@ -48,6 +49,7 @@ namespace Uninarok.World
                 case VarMaxSp: return Set(ref MaxSp, value);
                 case VarBaseLevel: return Set(ref BaseLevel, value);
                 case VarJobLevel: return Set(ref JobLevel, value);
+                case VarSkillPoint: return Set(ref SkillPoints, value);
                 default: return false;
             }
         }
@@ -71,7 +73,7 @@ namespace Uninarok.World
         internal void Reset()
         {
             Hp = MaxHp = Sp = MaxSp = BaseExp = JobExp = NextBaseExp = NextJobExp = 0;
-            BaseLevel = JobLevel = 0;
+            BaseLevel = JobLevel = SkillPoints = 0;
             AttackRange = 1;
             Version++;
         }

@@ -13,12 +13,12 @@
 
 **Uso no Hercules:** Enviado por `clif_updatestatus` quando um valor de estado do próprio personagem muda.
 
-**Descrição:** Um valor de estado do próprio personagem. A SPEC-0010 lê `VarId` 0 (velocidade de caminhada); a SPEC-0011 acrescenta 5, 6, 7, 8, 11 e 55. Enquanto o personagem está morto, `5` (HP) traz o HP que ele terá após um restart (`display_fake_hp_when_dead`), não 0: a morte nunca é deduzida dele.
+**Descrição:** Um valor de estado do próprio personagem. A SPEC-0010 lê `VarId` 0 (velocidade de caminhada); a SPEC-0011 acrescenta 5, 6, 7, 8, 11 e 55; a SPEC-0019 acrescenta 12 (pontos de skill). Enquanto o personagem está morto, `5` (HP) traz o HP que ele terá após um restart (`display_fake_hp_when_dead`), não 0: a morte nunca é deduzida dele.
 
 | Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|
 | PacketId | `ushort` | 2 bytes | Cabeçalho, `0x00B0`. |
-| VarId | `ushort` | 2 bytes | Qual valor (`enum status_point_types`): `0` velocidade de caminhada (ms por célula), `5` HP, `6` HP máximo, `7` SP, `8` SP máximo, `11` nível base, `55` nível de job. Os demais são ignorados. EXP e zeny usam `LONG_PARAMETER_CHANGE` (`0x0ACB`). |
+| VarId | `ushort` | 2 bytes | Qual valor (`enum status_point_types`): `0` velocidade de caminhada (ms por célula), `5` HP, `6` HP máximo, `7` SP, `8` SP máximo, `11` nível base, `12` pontos de skill (`SKILL_POINT`, lidos pela SPEC-0019 em `OwnStatus.SkillPoints`; o servidor reenvia a cada mudança, o cliente nunca calcula), `55` nível de job. Os demais são ignorados. EXP e zeny usam `LONG_PARAMETER_CHANGE` (`0x0ACB`). |
 | Value | `int` | 4 bytes | Novo valor. |
 
 **Leitura:** leia os campos em ordem; termina com `Remaining == 0`.

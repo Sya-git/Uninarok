@@ -104,7 +104,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T2.1** [core] Escrever `OwnStatusSkillPointTests` antes do código, com `[Ignore]`. Plan §6. (FR-2)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
-- [ ] **T2.2** [core] `OwnStatus` ganha `SkillPoints` (variável 12, `CharInfo.SkillPoint`, `Reset`) e `PARAMETER_CHANGE.md` é atualizado no mesmo commit. Plan §4.2, §7. (FR-2)
+- [x] **T2.2** [core] `OwnStatus` ganha `SkillPoints` (variável 12, `CharInfo.SkillPoint`, `Reset`) e `PARAMETER_CHANGE.md` é atualizado no mesmo commit. Plan §4.2, §7. (FR-2)
   *Done when:* `OwnStatusSkillPointTests` passa sem `[Ignore]`, e `PARAMETER_CHANGE.md` documenta a variável 12.
 
 - [ ] **T2.3** [quick] Acrescentar `WorldSession.CharacterId`, `OwnSkills.ListReceived` e tornar `WorldBootstrap.SkillDb` público (só leitura). Plan §3, §4.3, §7. (FR-1, FR-4)
