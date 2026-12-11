@@ -264,7 +264,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNotNull(t.Skid);
             Assert.AreEqual(0, t.Skid.Ids.Count);
             Assert.AreEqual(0, t.TreeByJob.Count);
-            Assert.AreEqual(10, log.MissingFiles.Count);
+            Assert.AreEqual(11, log.MissingFiles.Count);
             Assert.DoesNotThrow(() => RoSkillClientTables.Load(null, null));
         }
 
@@ -451,12 +451,10 @@ namespace Uninarok.RoImport.Tests
 
         // ---- SPEC-0019 FR-10: skilldescript.lub ----
 
-        const string DescriptionsPending = "T1.8: leitura de skilldescript.lub (RoSkillClientTables.ReadDescriptions)";
-
         void AddDescriptions(string entries) =>
             Add(Info + "skilldescript.lub", "SKILL_DESCRIPT = {\n" + entries + "\n}");
 
-        [Test, Ignore(DescriptionsPending)]
+        [Test]
         public void Descriptions_Drop_The_Title_And_Keep_The_Lines_In_Order()
         {
             AddSkillId();
@@ -469,7 +467,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(2, log.DecodedCount("skilldescript.lub"));
         }
 
-        [Test, Ignore(DescriptionsPending)]
+        [Test]
         public void Descriptions_Turn_Caret_Colors_Into_Color_Tags_And_Close_The_Open_One_At_The_End_Of_The_Line()
         {
             AddSkillId();
@@ -482,7 +480,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual("sem cor", t.Descriptions[1][2]);
         }
 
-        [Test, Ignore(DescriptionsPending)]
+        [Test]
         public void Descriptions_Turn_The_Separator_Into_A_Bar_Only_On_Table_Lines()
         {
             AddSkillId();
@@ -496,7 +494,7 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual("texto com l no meio", t.Descriptions[1][2], "linha que não é de tabela fica como está");
         }
 
-        [Test, Ignore(DescriptionsPending)]
+        [Test]
         public void Descriptions_Escape_A_Literal_Less_Than_Sign()
         {
             AddSkillId();
@@ -510,7 +508,7 @@ namespace Uninarok.RoImport.Tests
             StringAssert.Contains("<color=#FF0000>", line);
         }
 
-        [Test, Ignore(DescriptionsPending)]
+        [Test]
         public void Descriptions_An_Entry_That_Is_Not_A_String_Table_Is_Listed_And_Has_No_Description()
         {
             AddSkillId();

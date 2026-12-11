@@ -31,7 +31,7 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>Slot (linha * 7 + coluna) de cada skill de <see cref="TreeByJob"/>, paralelo a ele (SPEC-0019 4.1), na mesma ordem.</summary>
         public IReadOnlyDictionary<int, int[]> TreeSlotsByJob = new Dictionary<int, int[]>();
 
-        /// <summary>Linhas de descrição por skill, sem o título, já em rich text (SPEC-0019 4.10). Stub da T1.1: lido na T1.8 (ReadDescriptions).</summary>
+        /// <summary>Linhas de descrição por skill, sem o título, já em rich text (SPEC-0019 4.10). Lido de skilldescript.lub (ReadDescriptions).</summary>
         public IReadOnlyDictionary<int, string[]> Descriptions = new Dictionary<int, string[]>();
         public IReadOnlyDictionary<string, int> ActorStates = new Dictionary<string, int>();
         public IReadOnlyDictionary<string, int> EffectIds = new Dictionary<string, int>();
@@ -56,6 +56,7 @@ namespace Uninarok.RoImport.Core.Skills
             Guard(log, "jobinheritlist.lub", () => t.ReadJobs(data, log));
             Guard(log, "skilltreeview.lub", () => t.ReadTree(data, log));
             Guard(log, "skillinfolist.lub", () => t.ReadInfo(data, log));
+            Guard(log, "skilldescript.lub", () => t.ReadDescriptions(data, log));
             Guard(log, "actorstate.lub", () => t.ActorStates = ReadConstants(data, EffectFolder, "actorstate.lub", "ACTOR_STATE", log));
             Guard(log, "effectid.lub", () => t.EffectIds = ReadConstants(data, EffectFolder, "effectid.lub", "EFID", log));
             Guard(log, "skilleffectinfolist.lub", () => t.ReadEffectList(data, log));
@@ -363,6 +364,96 @@ namespace Uninarok.RoImport.Core.Skills
                 result[i] = (int)sp;
             }
             return result;
+        }
+
+        // SPEC-0019 4.10: skilldescript.lub, global SKILL_DESCRIPT = { [SKID.X] = { "Título", "linha", ... } }. O título é descartado;
+        // as linhas viram rich text do UI Toolkit. Entrada que não é tabela de strings é listada e fica sem descrição.
+        void ReadDescriptions(IRoSource data, RoSkillDecodeLog log)
+        {
+            const string file = "skilldescript.lub";
+            string lua = ReadLua(data, InfoFolder, file, RoLubEncoding.Cp1252, log);
+            if (lua == null) return;
+            var chunk = Parse(lua, file, Imports(("SKID", NumberTable(Skid.Ids))), log);
+            if (chunk == null) return;
+            var list = Global(chunk, "SKILL_DESCRIPT", file, log);
+            if (list == null) return;
+
+            var skillNames = ReverseNames(Skid.Ids);
+            var result = new Dictionary<int, string[]>();
+            foreach (var entry in list.Indexed.OrderBy(kv => kv.Key))
+            {
+                string key = NameOrId(skillNames, entry.Key);
+                if (entry.Key < int.MinValue || entry.Key > int.MaxValue || !(entry.Value is RoLuaTable table) || table.Indexed.Count > 0 || table.Fields.Count > 0)
+                {
+                    log.Undecodable(file, key, "the skill's entry is not a table of strings");
+                    continue;
+                }
+                var lines = new List<string>();
+                bool ok = true;
+                for (int i = 0; i < table.Items.Count && ok; i++)
+                {
+                    if (table.Items[i].TryGetString(out string text))
+                    {
+                        // A primeira linha é o título (a janela usa o nome da skill).
+                        if (i > 0) lines.Add(ToRichText(text));
+                    }
+                    else
+                    {
+                        ok = false;
+                    }
+                }
+                if (!ok)
+                {
+                    log.Undecodable(file, key, "the skill's entry is not a table of strings");
+                    continue;
+                }
+                result[(int)entry.Key] = lines.ToArray();
+            }
+            Descriptions = result;
+            log.Decoded(file, result.Count);
+        }
+
+        // ^RRGGBB abre <color>; ^000000 (a cor do texto) fecha; cor aberta no fim da linha é fechada ali; '<' literal vira &lt;;
+        // nas linhas de tabela ("Nível l ", "[Nv ") o separador " l " vira " | ".
+        static string ToRichText(string line)
+        {
+            if (line.StartsWith("Nível l ", StringComparison.Ordinal) || line.StartsWith("[Nv ", StringComparison.Ordinal))
+                line = line.Replace(" l ", " | ");
+            var sb = new StringBuilder(line.Length + 16);
+            bool open = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (c == '^' && IsHex6(line, i + 1))
+                {
+                    if (open) { sb.Append("</color>"); open = false; }
+                    string hex = line.Substring(i + 1, 6);
+                    if (hex != "000000")
+                    {
+                        sb.Append("<color=#").Append(hex.ToUpperInvariant()).Append('>');
+                        open = true;
+                    }
+                    i += 6;
+                }
+                else if (c == '<')
+                {
+                    sb.Append("&lt;");
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            if (open) sb.Append("</color>");
+            return sb.ToString();
+        }
+
+        static bool IsHex6(string s, int start)
+        {
+            if (start + 6 > s.Length) return false;
+            for (int i = start; i < start + 6; i++)
+                if (!Uri.IsHexDigit(s[i])) return false;
+            return true;
         }
 
         static string Guarded(Func<string> read, string file, RoSkillDecodeLog log)

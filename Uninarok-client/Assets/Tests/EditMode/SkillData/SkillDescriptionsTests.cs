@@ -6,8 +6,6 @@ namespace Uninarok.SkillData.Tests
     // SPEC-0019 FR-10, plano 4.10: as linhas de descrição e os tempos de conjuração por nível, sobre assets montados à mão.
     public sealed class SkillDescriptionsTests
     {
-        const string Pending = "T1.8: SkillDescriptions e SkillDatabase.CastTimesOf";
-
         static SkillDescriptionAsset Asset() => ScriptableObject.CreateInstance<SkillDescriptionAsset>().With(a =>
         {
             a.SkillIds = new[] { 5, 28, 54 };
@@ -16,7 +14,7 @@ namespace Uninarok.SkillData.Tests
             a.Lines = new[] { "b1", "b2", "t1", "t2", "t3" };
         });
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void LinesOf_Returns_The_Skills_Own_Lines_In_Order()
         {
             var texts = new SkillDescriptions(Asset());
@@ -30,7 +28,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual("t3", teleport.Array[teleport.Offset + 2]);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void LinesOf_Without_Data_Is_Empty_For_An_Unknown_Skill_And_For_A_Skill_With_No_Lines()
         {
             var texts = new SkillDescriptions(Asset());
@@ -39,7 +37,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(0, texts.LinesOf(28).Count, "só o título no arquivo: nenhuma linha");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void A_Null_Asset_Means_Everything_Is_Empty()
         {
             var texts = new SkillDescriptions(null);
@@ -66,7 +64,7 @@ namespace Uninarok.SkillData.Tests
             return SkillDatabase.Create(catalog, motion, effects, skillEffects, messages, constants);
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void CastTimesOf_Returns_One_Row_Per_Level_And_Empty_Without_Data()
         {
             var db = DbWith(
@@ -90,7 +88,7 @@ namespace Uninarok.SkillData.Tests
             Assert.AreEqual(0, db.CastTimesOf(999).Count, "skill fora do catálogo");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void CastTimesOf_On_An_Old_Asset_Without_The_Array_Is_Empty_And_Does_Not_Throw()
         {
             var db = DbWith(new[] { new SkillRecord { Id = 5, IdName = "SM_BASH", Names = new string[4] } }, null);

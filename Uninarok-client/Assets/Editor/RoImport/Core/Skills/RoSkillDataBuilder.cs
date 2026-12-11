@@ -125,6 +125,7 @@ namespace Uninarok.RoImport.Core.Skills
             foreach (RoSkillCsvIssue issue in _authored.Issues) _report.AddProblem(SectionAuthored, issue.ToString());
 
             BuildCatalog();
+            BuildDescriptions();
             BuildJobs();
             ListNeedDifferences();
             BuildMotions();
@@ -158,6 +159,26 @@ namespace Uninarok.RoImport.Core.Skills
             _report.ConstantCount = _result.Constants.Length;
             _report.EffectCount = _result.Effects.Length;
             _report.SkillEffectRowCount = _result.SkillEffectRows.Length;
+        }
+
+        // SPEC-0019 4.10: as descrições do cliente, em arrays paralelos por id crescente (o asset SkillDescriptions).
+        void BuildDescriptions()
+        {
+            var ids = new List<int>();
+            var first = new List<int>();
+            var count = new List<int>();
+            var lines = new List<string>();
+            foreach (var kv in _client.Descriptions.OrderBy(k => k.Key))
+            {
+                ids.Add(kv.Key);
+                first.Add(lines.Count);
+                count.Add(kv.Value.Length);
+                lines.AddRange(kv.Value);
+            }
+            _result.DescriptionSkillIds = ids.ToArray();
+            _result.DescriptionFirstLine = first.ToArray();
+            _result.DescriptionLineCount = count.ToArray();
+            _result.DescriptionLines = lines.ToArray();
         }
 
         // ---- catalog and flags (FR-2) -------------------------------------------------------------------------------

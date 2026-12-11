@@ -7,7 +7,7 @@ using Uninarok.SkillData;
 namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
-    /// The content of the six generated assets as plain arrays (PLAN-0014 4.5) plus the listing.
+    /// The content of the generated assets as plain arrays (PLAN-0014 4.5) plus the listing.
     /// </summary>
     public sealed class RoSkillDataResult
     {
@@ -20,6 +20,12 @@ namespace Uninarok.RoImport.Core.Skills
         public int[] SpAmounts = Array.Empty<int>();
         public int[] SkillSlotsByJob = Array.Empty<int>();
         public SkillCastTime[] CastTimes = Array.Empty<SkillCastTime>();
+
+        // SkillDescriptions.asset (SPEC-0019 4.10): as linhas de cada skill, em ordem crescente de id.
+        public int[] DescriptionSkillIds = Array.Empty<int>();
+        public int[] DescriptionFirstLine = Array.Empty<int>();
+        public int[] DescriptionLineCount = Array.Empty<int>();
+        public string[] DescriptionLines = Array.Empty<string>();
 
         // SkillMotions.asset: only explicit rows (authored or client state); the caster defaults are apart, indexed by CasterKind.
         public SkillMotionRow[] MotionRows = Array.Empty<SkillMotionRow>();

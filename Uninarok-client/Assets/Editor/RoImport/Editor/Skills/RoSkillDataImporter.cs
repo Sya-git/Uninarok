@@ -283,6 +283,12 @@ namespace Uninarok.RoImport.Editor.Skills
             catalog.SkillSlotsByJob = r.SkillSlotsByJob; catalog.CastTimes = r.CastTimes;
             Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillCatalog"), catalog));
 
+            // O texto das descrições é grande e só a interface o usa: asset próprio, fora do catálogo (SPEC-0019 4.10).
+            var descriptions = ScriptableObject.CreateInstance<SkillDescriptionAsset>();
+            descriptions.SkillIds = r.DescriptionSkillIds; descriptions.FirstLine = r.DescriptionFirstLine;
+            descriptions.LineCount = r.DescriptionLineCount; descriptions.Lines = r.DescriptionLines;
+            Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillDescriptions"), descriptions));
+
             var motions = ScriptableObject.CreateInstance<SkillMotionAsset>();
             motions.Rows = r.MotionRows; motions.Defaults = r.MotionDefaults;
             Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillMotions"), motions));

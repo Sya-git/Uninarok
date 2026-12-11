@@ -187,7 +187,7 @@ namespace Uninarok.RoImport.Tests
             Assert.That(_tables.TreeSlotsByJob.Values.SelectMany(s => s).Max(), Is.EqualTo(66), "slot máximo (linha * 7 + coluna)");
         }
 
-        [Test, Ignore("T1.8: skilldescript.lub sobre os dados reais")]
+        [Test]
         public void Descriptions_Have_1426_Entries_And_Teleport_Has_The_Lines_Of_The_Capture()
         {
             Assert.That(_tables.Descriptions.Count, Is.EqualTo(1426), "entradas de skilldescript.lub");
