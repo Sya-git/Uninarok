@@ -372,7 +372,7 @@ namespace Uninarok.RoImport.Tests
             Add(Info + "skillinfolist.lub",
                 "SKILL_INFO_LIST = {\n" +
                 "  [SKID.NV_BASIC] = { SkillName = \"Basico\", MaxLv = 9, bSeperateLv = 1, _NeedSkillList = 5, SpAmount = { 1, \"a\" } },\n" +
-                "  [SKID.SM_BASH] = { SkillName = \"Golpe\", MaxLv = 10, _NeedSkillList = { { SKID.NV_BASIC } }, SpAmount = { 4, 5 } },\n}");
+                "  [SKID.SM_BASH] = { SkillName = \"Golpe\", MaxLv = 10, _NeedSkillList = { { SKID.NV_BASIC, 1 }, 7 }, SpAmount = { 4, 5 } },\n}");
 
             var t = Load(out var log);
 
@@ -382,10 +382,23 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(0, basic.Needs.Length);
             Assert.AreEqual(0, basic.SpAmount.Length);
             var bash = t.Info[5];
-            Assert.AreEqual(0, bash.Needs.Length, "par incompleto: o valor fica vazio");
+            Assert.AreEqual(0, bash.Needs.Length, "par que não é tabela: o valor fica vazio");
             CollectionAssert.AreEqual(new[] { 4, 5 }, bash.SpAmount);
             Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|NV_BASIC|")), string.Join("; ", log.UndecodableEntries));
             Assert.IsTrue(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
+        }
+
+        [Test]
+        public void SkillInfoList_A_Need_Pair_Without_Level_Is_Level_1_Keeps_The_Others_And_Is_Not_Listed()
+        {
+            AddSkillId();
+            Add(Info + "skillinfolist.lub",
+                "SKILL_INFO_LIST = { [SKID.SM_BASH] = { SkillName = \"Golpe\", MaxLv = 10, _NeedSkillList = { { SKID.NV_BASIC }, { SKID.NV_FIRSTAID, 3 } } } }");
+
+            var t = Load(out var log);
+
+            Assert.AreEqual(new[] { (1, 1), (6, 3) }, t.Info[5].Needs);
+            Assert.IsFalse(log.UndecodableEntries.Any(e => e.StartsWith("skillinfolist.lub|SM_BASH|")), string.Join("; ", log.UndecodableEntries));
         }
 
         [Test]

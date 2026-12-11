@@ -278,6 +278,9 @@ namespace Uninarok.RoImport.Editor.Skills
 
             var catalog = ScriptableObject.CreateInstance<SkillCatalogAsset>();
             catalog.Skills = r.Skills; catalog.Jobs = r.Jobs; catalog.SkillIdsByJob = r.SkillIdsByJob;
+            // SPEC-0019: pré-requisitos, SP por nível, slot da árvore e tempos de conjuração; os campos por registro já vão em r.Skills.
+            catalog.Prerequisites = r.Prerequisites; catalog.SpAmounts = r.SpAmounts;
+            catalog.SkillSlotsByJob = r.SkillSlotsByJob; catalog.CastTimes = r.CastTimes;
             Count(outcome, writer.UpsertObject(AssetPath(roots, "SkillCatalog"), catalog));
 
             var motions = ScriptableObject.CreateInstance<SkillMotionAsset>();

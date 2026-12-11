@@ -148,13 +148,11 @@ namespace Uninarok.RoImport.Tests
 
         // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9, FR-10): campos novos da lista base, slots e descrições ----
 
-        const string FieldsPending = "T1.7: bSeperateLv, _NeedSkillList, SpAmount e slots sobre os dados reais";
-
         // Pré-requisitos do cliente, por nome, de uma skill (o id vem do skillid.lub).
         string[] NeedsOf(string skill) =>
             _tables.Info[_tables.Skid.Ids[skill]].Needs.Select(n => _tables.Skid.Ids.First(kv => kv.Value == n.Skill).Key + " " + n.Level).ToArray();
 
-        [Test, Ignore(FieldsPending)]
+        [Test]
         public void SeparateLevels_Is_Set_On_723_Of_The_1558_Base_Entries()
         {
             Assert.That(_tables.Info.Values.Count(i => i.SeparateLevels), Is.EqualTo(723), "bSeperateLv verdadeiro na lista base");
@@ -163,7 +161,7 @@ namespace Uninarok.RoImport.Tests
             Assert.That(_tables.Info[_tables.Skid.Ids["AL_WARP"]].SeparateLevels, Is.False, "Warp Portal não");
         }
 
-        [Test, Ignore(FieldsPending)]
+        [Test]
         public void NeedSkillList_Is_Read_For_909_Entries_With_The_Known_Prerequisites()
         {
             Assert.That(_tables.Info.Values.Count(i => i.Needs.Length > 0), Is.EqualTo(909), "entradas com _NeedSkillList");
@@ -172,7 +170,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEquivalent(new[] { "MG_THUNDERSTORM 1", "WZ_SIGHTRASHER 2" }, NeedsOf("WZ_METEOR"));
         }
 
-        [Test, Ignore(FieldsPending)]
+        [Test]
         public void SpAmount_Is_Read_For_1547_Entries_And_Never_Shorter_Than_MaxLv()
         {
             var withSp = _tables.Info.Values.Where(i => i.SpAmount.Length > 0).ToList();
@@ -180,7 +178,7 @@ namespace Uninarok.RoImport.Tests
             Assert.That(withSp.Where(i => i.SpAmount.Length < i.MaxLv).Count(), Is.EqualTo(0), "SpAmount menor que MaxLv");
         }
 
-        [Test, Ignore(FieldsPending)]
+        [Test]
         public void TreeSlots_Are_Parallel_To_TreeByJob_And_The_Highest_Slot_Is_66()
         {
             Assert.That(_tables.TreeSlotsByJob.Count, Is.EqualTo(_tables.TreeByJob.Count));

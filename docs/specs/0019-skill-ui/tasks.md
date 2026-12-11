@@ -45,7 +45,7 @@
 - [x] **T1.6** [core] Criar `RoSkillTreeDb` (`skill_tree.conf`, caminho em `RoImportSettings.SkillTreePath`, ausente gera `SourceMissing`) e a seção "Pré-requisitos cliente × servidor" com a diferença de `MaxLv`. Plan §4.1. (FR-6)
   *Done when:* `RoSkillTreeDbTests` passa sem `[Ignore]`.
 
-- [ ] **T1.7** [core] `RoSkillDataImporter` grava os arrays novos; `docs/original-client-skill-data.md` §5b é atualizado no mesmo commit. Plan §4.1, §7. (FR-1, FR-4, FR-6, FR-9)
+- [x] **T1.7** [core] `RoSkillDataImporter` grava os arrays novos; `docs/original-client-skill-data.md` §5b é atualizado no mesmo commit. Plan §4.1, §7. (FR-1, FR-4, FR-6, FR-9)
   *Done when:* `RoSkillLubMappingTests` passa com os dados do cliente, ou é ignorado com mensagem se eles faltarem; §5b cita `bSeperateLv`, `MaxLv`, `_NeedSkillList`, `SpAmount` e o slot.
 
 - [ ] **T1.8** [core] Descrições: `SkillDescriptionAsset`, `SkillDescriptions`, `RoSkillClientTables.ReadDescriptions` (`luafiles514/lua files/skillinfoz/skilldescript.lub`, global `SKILL_DESCRIPT`) e gravação de `Data/Skills/SkillDescriptions.asset` pelo `RoSkillDataImporter`; `original-client-skill-data.md` §5b ganha o formato de `skilldescript.lub` no mesmo commit. Formato e regras no plano: título descartado, cores, ` l ` → ` | ` nas linhas de tabela. Ler só pelo `RoLubReader`/`RoLuaReader`, nunca bytes à mão. Plan §4.10. (FR-10)

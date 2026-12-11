@@ -279,7 +279,7 @@ namespace Uninarok.RoImport.Core.Skills
             log.Decoded(file, count);
         }
 
-        // SPEC-0019 4.1: só a lista base tem estes campos. Tipo errado ou par incompleto deixa aquele valor vazio e vai para a listagem;
+        // SPEC-0019 4.1: só a lista base tem estes campos. Tipo errado deixa aquele valor vazio e vai para a listagem;
         // campo ausente é vazio, sem aviso.
         static void ReadBaseFields(RoLuaTable fields, RoSkillInfo skill, string file, string key, RoSkillDecodeLog log)
         {
@@ -305,7 +305,7 @@ namespace Uninarok.RoImport.Core.Skills
             }
         }
 
-        // {{SKID, nível}, ...} na ordem do arquivo. Valor que não é tabela de pares completos: null (valor vazio) e o motivo.
+        // {{SKID, nível}, ...} na ordem do arquivo; par sem nível = nível 1. Valor que não é tabela de pares-tabela: null (valor vazio) e o motivo.
         // Par cuja skill o importador não conhece (nil em Lua, um furo na posição 1) sai sozinho e é listado em `dropped`.
         static (int Skill, int Level)[] ReadNeeds(RoLuaValue value, out string reason, out string dropped)
         {
@@ -325,10 +325,16 @@ namespace Uninarok.RoImport.Core.Skills
             var result = new List<(int Skill, int Level)>();
             foreach (var pair in pairs)
             {
-                if (!(pair.Value is RoLuaTable p) || !p.TryGet(2, out var levelValue) || !levelValue.TryGetInteger(out long level)
-                    || level < 0 || level > int.MaxValue)
+                if (!(pair.Value is RoLuaTable p))
                 {
-                    reason = "_NeedSkillList has an incomplete pair (position " + pair.Key + ")";
+                    reason = "_NeedSkillList has a pair that is not a table (position " + pair.Key + ")";
+                    return null;
+                }
+                // Par sem nível ({ SKID.X }) é dado real do cliente (HT_SPRINGTRAP, WS_CARTBOOST) e vale nível 1.
+                long level = 1;
+                if (p.TryGet(2, out var levelValue) && (!levelValue.TryGetInteger(out level) || level < 0 || level > int.MaxValue))
+                {
+                    reason = "_NeedSkillList has a pair with a level that is not an integer (position " + pair.Key + ")";
                     return null;
                 }
                 if (!p.TryGet(1, out var skillValue))
