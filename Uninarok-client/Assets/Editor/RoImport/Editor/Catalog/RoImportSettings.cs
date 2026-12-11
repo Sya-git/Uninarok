@@ -53,6 +53,23 @@ namespace Uninarok.RoImport.Editor.Catalog
             }
         }
 
+        /// <summary>O <c>skill_tree.conf</c> do servidor, relativo ao projeto Unity (SPEC-0019 FR-6, PLAN-0019 4.1).</summary>
+        public const string DefaultSkillTreePath = "../Hercules-2026.09/db/re/skill_tree.conf";
+
+        [SerializeField] string skillTreePath = DefaultSkillTreePath;
+
+        /// <summary>O skill_tree.conf do servidor, só para a listagem de conferência de pré-requisitos; relativo ao projeto ou absoluto.</summary>
+        public string SkillTreePath
+        {
+            get => string.IsNullOrWhiteSpace(skillTreePath) ? DefaultSkillTreePath : skillTreePath;
+            set
+            {
+                if (skillTreePath == value) return;
+                skillTreePath = value;
+                Save(true);
+            }
+        }
+
         /// <summary>O <c>effects.txt</c> da cópia local do rustnarok-client, fora do git (SPEC-0014 FR-11, PLAN-0014 §1 e §3), relativo ao projeto Unity.</summary>
         public const string DefaultEffectsTxtPath = "../Tools/refs/rustnarok-client/src/fx/effects.txt";
 

@@ -100,6 +100,7 @@ namespace Uninarok.RoImport.Core.Skills
         internal const string SectionImport = "effects.txt import";
         internal const string SectionFamilies = "effect families";
         internal const string SectionSp = "SP cliente × servidor";
+        internal const string SectionNeeds = "Pré-requisitos cliente × servidor";
 
         /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
         static readonly string[] SectionOrder =
@@ -109,7 +110,7 @@ namespace Uninarok.RoImport.Core.Skills
             SectionEffectDuplicates, SectionEffectNames, SectionEffectPaths, SectionWavs,
             SectionActorStates, SectionConflicts, SectionImport,
             SectionCatalog, SectionJobs, SectionMotions, SectionRefusals, SectionConstants, SectionSkillEffects, SectionGlobals,
-            SectionSp,
+            SectionSp, SectionNeeds,
             SectionAuthored,
         };
 

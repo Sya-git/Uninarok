@@ -1679,7 +1679,7 @@ Swordsman: {
             return c;
         }
 
-        [Test, Ignore("T1.6: seção \"Pré-requisitos cliente × servidor\" da listagem; depende do RoSkillTreeDb")]
+        [Test]
         public void NeedSection_ListsADifferentNeedLevelAndADifferentMaxLevel()
         {
             Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);
@@ -1691,7 +1691,7 @@ Swordsman: {
             Assert.IsTrue(listed.All(p => p.Contains("TF_HIDING")), string.Join("; ", listed));
         }
 
-        [Test, Ignore("T1.6: seção \"Pré-requisitos cliente × servidor\" da listagem; depende do RoSkillTreeDb")]
+        [Test]
         public void NeedSection_IsEmptyWhenClientAndServerAgree_AndWithoutTheTreeDb()
         {
             Assert.IsTrue(RoSkillTreeDb.TryRead(TreeConf, out var tree, out var reason), reason);

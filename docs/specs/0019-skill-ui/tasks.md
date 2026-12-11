@@ -36,13 +36,13 @@
 - [x] **T1.3** [core] Ler `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` em `ReadInfoList` (parâmetro `readBase`), com `log.Undecodable` para tipo errado ou par incompleto, e `TreeSlotsByJob` em `ReadTree`. Se o arquivo tiver outro campo de pré-requisito por job, parar e reportar, sem implementar. Plan §4.1. (FR-1, FR-4, FR-6, FR-9)
   *Done when:* `RoSkillClientTablesTests` passa sem `[Ignore]`.
 
-- [ ] **T1.4** [core] `RoSkillDataBuilder` copia os campos e arrays novos para `SkillCatalogAsset`; job sem slot na entrada fica com -1; skill só do servidor fica sem SP; tempos de conjuração do db com a regra Renewal de fixa/variável; skill fora do db sem tempos. Plan §4.1, §4.10, §3. (FR-1, FR-6, FR-9, FR-10)
+- [x] **T1.4** [core] `RoSkillDataBuilder` copia os campos e arrays novos para `SkillCatalogAsset`; job sem slot na entrada fica com -1; skill só do servidor fica sem SP; tempos de conjuração do db com a regra Renewal de fixa/variável; skill fora do db sem tempos. Plan §4.1, §4.10, §3. (FR-1, FR-6, FR-9, FR-10)
   *Done when:* `RoSkillDataBuilderTests` passa sem `[Ignore]`.
 
 - [x] **T1.5** [core] `RoSkillDb` lê `SPCost`, `CastTime`, `FixedCastTime`, `AfterCastActDelay` e `CoolDown` (`LvN` ou valor único) e a listagem ganha a seção "SP cliente × servidor". Plan §4.1, §4.10. (FR-9, FR-10)
   *Done when:* `RoSkillDbTests` passa sem `[Ignore]`.
 
-- [ ] **T1.6** [core] Criar `RoSkillTreeDb` (`skill_tree.conf`, caminho em `RoImportSettings.SkillTreePath`, ausente gera `SourceMissing`) e a seção "Pré-requisitos cliente × servidor" com a diferença de `MaxLv`. Plan §4.1. (FR-6)
+- [x] **T1.6** [core] Criar `RoSkillTreeDb` (`skill_tree.conf`, caminho em `RoImportSettings.SkillTreePath`, ausente gera `SourceMissing`) e a seção "Pré-requisitos cliente × servidor" com a diferença de `MaxLv`. Plan §4.1. (FR-6)
   *Done when:* `RoSkillTreeDbTests` passa sem `[Ignore]`.
 
 - [ ] **T1.7** [core] `RoSkillDataImporter` grava os arrays novos; `docs/original-client-skill-data.md` §5b é atualizado no mesmo commit. Plan §4.1, §7. (FR-1, FR-4, FR-6, FR-9)

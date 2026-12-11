@@ -95,6 +95,13 @@ namespace Uninarok.RoImport.Editor.Skills
             }
             IReadOnlyList<RoUseSkillFailCause> causes = ReadCauses(dbPath);
 
+            // 2a. O skill_tree.conf só alimenta a seção "Pré-requisitos cliente × servidor"; ausente, a seção fica vazia.
+            if (!RoSkillTreeDb.TryReadFile(SkillTreePathFor(options), out RoSkillTreeDb tree, out string treeReason))
+            {
+                tree = null;
+                Debug.LogWarning(Tag + RoIssueCode.SourceMissing + ": the server skill tree is not available (" + treeReason + "); the prerequisite check is skipped");
+            }
+
             string authoredRoot = options.SkillAuthoredFolder ?? Path.Combine(ProjectRoot, RoSkillAuthored.DefaultRelativeRoot);
             var authored = RoSkillAuthored.LoadFromDisk(authoredRoot);
 
@@ -123,7 +130,7 @@ namespace Uninarok.RoImport.Editor.Skills
 
             // 4. Build, add the decode summary, print, write what changed.
             var result = RoSkillDataBuilder.Build(client, messages, server, authored, sounds, effectKeyExists, causes,
-                                                  imported, units, name => EffectProcedures.TryGet(name, out _));
+                                                  imported, units, name => EffectProcedures.TryGet(name, out _), tree);
             result.Report.AddDecodeLog(decodeLog);
             result.Report.ImportSource = effectsTxt;
             result.Report.ImportMissingTextures = rows?.MissingTextures;
@@ -148,6 +155,13 @@ namespace Uninarok.RoImport.Editor.Skills
         internal static string SkillDbPathFor(RoImportOptions options)
         {
             string path = !string.IsNullOrWhiteSpace(options?.SkillDbPath) ? options.SkillDbPath : RoImportSettings.instance.SkillDbPath;
+            return Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(Directory.GetCurrentDirectory(), path));
+        }
+
+        /// <summary>O caminho do skill_tree.conf desta execução como caminho completo: a sobrescrita, se dada, senão a configuração.</summary>
+        internal static string SkillTreePathFor(RoImportOptions options)
+        {
+            string path = !string.IsNullOrWhiteSpace(options?.SkillTreePath) ? options.SkillTreePath : RoImportSettings.instance.SkillTreePath;
             return Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(Directory.GetCurrentDirectory(), path));
         }
 

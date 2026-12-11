@@ -48,6 +48,9 @@ namespace Uninarok.RoImport.Editor.Pipeline
         /// <summary>The server's skill_db.conf of this run (PLAN-0014 D9); null: the project setting (<see cref="Catalog.RoImportSettings.SkillDbPath"/>).</summary>
         public string SkillDbPath;
 
+        /// <summary>O <c>skill_tree.conf</c> do servidor desta execução (SPEC-0019 FR-6); null: a configuração do projeto (<see cref="Catalog.RoImportSettings.SkillTreePath"/>).</summary>
+        public string SkillTreePath;
+
         /// <summary>O <c>effects.txt</c> do rustnarok-client desta execução (SPEC-0014 FR-11); null: a configuração do projeto (<see cref="Catalog.RoImportSettings.EffectsTxtPath"/>).</summary>
         public string EffectsTxtPath;
 
