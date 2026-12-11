@@ -112,7 +112,7 @@ Pré-requisitos cliente × servidor (107)
 
 ## Phase 3: Modelo da janela (Uninarok.World, puro)
 
-- [ ] **T3.1** [core] Criar os tipos e assinaturas do §4.3 e do §4.4 (`SkillTab`, `SkillCell`, `SkillCellLook`, `SkillWindowModel`, `ISkillLevelStore`, `SkillTabs`, `SkillPending`) com corpo vazio, e escrever `SkillWindowModelTests` e `SkillPendingTests` com `[Ignore]` por tarefa. Plan §4.3, §4.4, §6. (FR-1 a FR-9)
+- [x] **T3.1** [core] Criar os tipos e assinaturas do §4.3 e do §4.4 (`SkillTab`, `SkillCell`, `SkillCellLook`, `SkillWindowModel`, `ISkillLevelStore`, `SkillTabs`, `SkillPending`) com corpo vazio, e escrever `SkillWindowModelTests` e `SkillPendingTests` com `[Ignore]` por tarefa. Plan §4.3, §4.4, §6. (FR-1 a FR-9)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
 - [ ] **T3.2** [core] Implementar abas e células: cadeia por `Parent`, abas visíveis e `CurrentClassTab`, slots com colisão e `LogWarning`, aba `Etc`, linhas. Plan §4.3. (FR-1, FR-7)
