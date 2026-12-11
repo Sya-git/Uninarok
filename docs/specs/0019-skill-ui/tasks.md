@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Draft |
+| **Status** | Implementing |
 
 **How to use this file**
 - Ramo: `feature/0019-skill-ui`, a partir de `main` depois do merge de `feature/0018-ui-windows`.
@@ -16,7 +16,7 @@
 
 ## Phase 0: Pré-requisitos de visibilidade
 
-- [ ] **T0.1** [quick] Tornar `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009). Plan §4.8, §7. (FR-8)
+- [x] **T0.1** [quick] Tornar `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009). Plan §4.8, §7. (FR-8)
   *Done when:* os dois são `public` e o projeto compila sem novos warnings.
 
 - [ ] **T0.2** [quick] Tornar `WorldPresenter.Loader` público e somente leitura (SPEC-0010). Plan §4.8, §7. (FR-8)

@@ -49,7 +49,7 @@ namespace Uninarok.Units
         /// <summary>One tick per frame: only the current driver runs it, whatever other driver is alive.</summary>
         internal static bool IsDriver(UnitSystemDriver driver) => s_driver == driver;
 
-        internal static void Unregister(UnitView view)
+        public static void Unregister(UnitView view)
         {
             int i = view.SystemIndex;
             if (i < 0 || i >= s_count || s_views[i] != view) return;
@@ -89,7 +89,7 @@ namespace Uninarok.Units
         }
 
         /// <summary>Steps one unit alone (the composer window, PLAN-0009 4.9): the same code path as the game.</summary>
-        internal static void StepOne(UnitView view, float deltaSeconds, Quaternion cameraRotation, bool rotationChanged = true)
+        public static void StepOne(UnitView view, float deltaSeconds, Quaternion cameraRotation, bool rotationChanged = true)
         {
             float yaw = YawOf(cameraRotation);
             view.Step(deltaSeconds * 1000f, UnitFacing.CameraSector(yaw), cameraRotation, yaw, rotationChanged);
