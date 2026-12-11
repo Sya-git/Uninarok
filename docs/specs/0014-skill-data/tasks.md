@@ -519,6 +519,25 @@ As seis reprovadas do commit `31adabe70` (plano §4.9, "Mercenário"; D72 a D76)
 - [ ] **T27.5** [quick] Reconferir as seis contra os GIFs e regenerar a lista. (FR-10, spec §5)
   *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
 
+## Fase 28: Templário (FR-4, FR-5, FR-10)
+
+As dez reprovadas do commit `78fa040c2` (plano §4.9, "Templário"; D77 a D82). Mesma espera da Fase 25. T28.1 depois da T28.4; T28.2 a T28.6 independentes; T28.7 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T28.1** [quick] Dados: `CR_HOLYCROSS` com `Target none` e `Struck 245`; `CR_GRANDCROSS` e `CR_SHIELDBOOMERANG` com `Target none`, mantendo o `Caster`. (FR-5; D78 a D80)
+  *Done when:* os testes `RoSkill*` passam; no preview o 245 toca uma vez, no pacote, o 226 só no conjurador e sai um escudo só.
+- [ ] **T28.2** [core] Muros do 222 e do 252 e tubos do 248, testes primeiro, com os valores do rustnarok; o str do 248 continua. (FR-4, FR-10; D77)
+  *Done when:* `ProcedureAssetTests` passa; no preview aparecem os cilindros preto e amarelo e a coluna de luz com o anjo.
+- [ ] **T28.3** [core] Cruz do 226 e esfera do 336. (FR-4, FR-10; D77)
+  *Done when:* os dois aparecem como no GIF, ou o owner decidiu o que fazer sem família que sirva.
+- [ ] **T28.4** [core] Escudo do 249 em `projectile`, com ida, volta e cópias. (FR-4, FR-10; D79)
+  *Done when:* os testes da família passam e no preview o escudo vai ao alvo e volta.
+- [ ] **T28.5** [core] Altura do 246 e do 251 contra os GIFs, num palco com a câmera conferida pela altura do boneco. (FR-10; D81)
+  *Done when:* a altura confere, ou a causa está descrita e levada ao owner.
+- [ ] **T28.6** [core] Tinta de corpo para o 599 (e o tom do Sonic Blow, T27.4): proposta ao owner antes de código. (FR-10; D82)
+  *Done when:* o owner decidiu; se aprovada, os clarões aparecem no preview.
+- [ ] **T28.7** [quick] Reconferir as dez contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
@@ -526,13 +545,13 @@ As seis reprovadas do commit `31adabe70` (plano §4.9, "Mercenário"; D72 a D76)
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
 | FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
 | FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3, T27.2, T27.4 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3, T27.1 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3, T27.2, T27.4, T28.2 a T28.4 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3, T27.1, T28.1 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
 | FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
 | FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4, T27.2 a T27.5 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4, T27.2 a T27.5, T28.2 a T28.7 |
 | FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
 | spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |

@@ -643,6 +643,19 @@ As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de at
 | O pacote de dano com nível -2 toca o efeito do alvo | Explosão Tóxica | com nível -2 o papel `Target` da skill não começa (SPEC-0015 FR-10); o número continua (D76) |
 | 122, 132 (risco e clarão do golpe) e o tom vermelho no conjurador, sem código de referência | Lâminas Destruidoras, Tocaia | investigar; sem dado nem referência, parar e perguntar |
 
+**Templário** (revisão 2026-12-10, nona; FR-4, FR-5, FR-10; D77 a D82). As dez reprovadas do commit `78fa040c2`. Vale o GIF (D35). Fatos conferidos no log do render, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 222, 252 e 336 sem dado | Aura Sagrada, Escudo Refletor, Bloqueio | portar os quatro muros de `prims/walls.rs` (preto no 222, amarelo no 252) e a esfera de `prims/guard.rs` (336) (D77) |
+| Os tubos de luz do 248 são feitos em código, fora do `providence.str` | Divina Providência | portar os tubos de `prims/walls.rs`, mantendo o str na mesma fileira de dados (D77) |
+| 226 sem dado | Crux Magnum | portar a cruz de `prims/walls.rs` (quatro arcos e as barras), onde o conjurador estava (D77, D80) |
+| O 245 está no `Target`: toca por golpe e só no acerto | Crux Divinum | `Target none` e `Struck 245` (D78) |
+| O escudo do 249 não existe; o `BeforeHit` da tabela não tem id | Escudo Bumerangue | portar `prims/boomerang.rs` (`shield_boomerang.bmp`, ida, volta e três cópias) para `projectile`, só no `Caster 249`; `Target none` (D79) |
+| `Target 226` toca a cruz em cada alvo | Crux Magnum | `Target none`, como o rustnarok (`struck 254 caster 226`) (D80) |
+| 246 e 251 saem mais altos que no GIF | Punição Divina, Redenção | medir antes no palco calibrado; se a causa for a leitura ou o desenho do str, é geral: parar e perguntar (D81) |
+| 599 é um clarão no corpo do boneco, e o client não tem tinta de corpo | Submissão | desenhar a capacidade e levar ao owner antes de implementar; serve também ao tom vermelho do Sonic Blow (T27.4) (D82) |
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -894,6 +907,12 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D74 | O 125 vira partes em família existente, para as duas skills que já o citam | STR substituto |
 | D75 | Espinhos em `spike_line`, faca em `projectile` | Famílias novas |
 | D76 | Nível -2 no pacote de dano quer dizer sem animação no alvo (comentário do Hercules em `skill.cpp`) | `perblow` ou exceção por skill: o mesmo nível vale para outras skills em área |
+| D77 | Efeitos feitos em código pelo rustnarok viram partes em famílias existentes; se nenhuma servir, parar e perguntar | STR substituto |
+| D78 | Crux Divinum: 245 no pacote (`Struck`), como o 143 (D72) | Limitar no código a repetição por golpe |
+| D79 | Bumerangue: um voo só, saindo do conjurador | `Caster` e `Target` juntos (dois escudos) |
+| D80 | Crux Magnum: a cruz uma vez, no conjurador; o 16 por golpe fica | Tirar também o 16 sem ver diferença no GIF, onde a luz o cobre |
+| D81 | Medir a altura dos str antes de corrigir | Deslocar o 246 e o 251 à mão |
+| D82 | Tinta de corpo é uma capacidade única, decidida com o owner | Imitar o clarão com um sprite por cima |
 
 ## 9. Riscos
 

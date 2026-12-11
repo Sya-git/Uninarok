@@ -107,3 +107,4 @@ Nenhuma.
 | 2026-12-10 | Conferência do Sacerdote (6 reprovadas): STR de skill de chão na célula; caixas 318 e 319 e estouro 82; aura de cast pelo elemento do servidor e Retardar Veneno com o 136, apesar do GIF (PLAN-0014 D64 a D68). | FR-4, FR-5, FR-10 |
 | 2026-12-10 | Conferência do Ferreiro (4 reprovadas): efeitos 98 e 128; linha autorada mantém o tremor importado (PLAN-0014 D69 a D71). | FR-4, FR-5, FR-10 |
 | 2026-12-10 | Conferência do Mercenário (6 reprovadas): efeito do Sonic Blow uma vez no pacote; Névoa Tóxica na célula; efeitos 121, 123, 125, 171 e 600; nível -2 sem efeito no alvo (PLAN-0014 D72 a D76). | FR-4, FR-5, FR-10 |
+| 2026-12-10 | Conferência do Templário (10 reprovadas): efeitos 222, 226, 249, 252, 336 e os tubos do 248; Crux Divinum uma vez no pacote; Crux Magnum só no conjurador; altura do 246 e do 251; tinta de corpo a decidir (PLAN-0014 D77 a D82). | FR-4, FR-5, FR-10 |
