@@ -629,6 +629,20 @@ Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos)
 
 As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de atordoamento ficam fora (visual de estado).
 
+**Mercenário** (revisão 2026-12-10, oitava; FR-4, FR-5, FR-10; D72 a D76). As seis reprovadas do commit `31adabe70`. Vale o GIF (D35). Fatos conferidos no log do render, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| O 143 está no `Target` e toca em cada um dos 8 golpes | Lâminas Destruidoras | `Target none` e `Struck 143`: uma vez, no pacote (D72) |
+| 121 sem dado | Lâminas Destruidoras | o anel do `burst.rs` do Sonic Blow, o mesmo da T26.2 (D72) |
+| `Target 124` não toca em skill de chão; `Ground 171` repete o efeito da unidade | Névoa Tóxica | `Target none` e `Ground 124`, como o rustnarok (D73) |
+| 171 sem dado | Névoa Tóxica | portar os sopros violeta de `prims/walls.rs` (sprite `particle3`), um a cada 5 ticks, enquanto a unidade existe (D73) |
+| 125 sem dado | Envenenar Arma, Explosão Tóxica | portar `prims/first.rs` `ENCHANT_POISON`: um brilho a cada 5 ticks até o tick 245, vida 40, 250 ticks (D74) |
+| 123 sem dado | Tocaia | portar o trem de espinhos de `prims/stone.rs` (um a cada 3 ticks, 6 unidades, 250 ticks) para `spike_line` (D75) |
+| 600 sem dado; `Caster 600` e `BeforeHit 600` lançariam duas facas | Faca Envenenada | portar o arremesso de `prims/throw.rs` (`베넘나이프.bmp`) para `projectile`; `BeforeHit none` (D75) |
+| O pacote de dano com nível -2 toca o efeito do alvo | Explosão Tóxica | com nível -2 o papel `Target` da skill não começa (SPEC-0015 FR-10); o número continua (D76) |
+| 122, 132 (risco e clarão do golpe) e o tom vermelho no conjurador, sem código de referência | Lâminas Destruidoras, Tocaia | investigar; sem dado nem referência, parar e perguntar |
+
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
 Satisfaz FR-12 (apoia FR-10). Ferramenta de editor, offline.
@@ -875,6 +889,11 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D69 | O desenho da Adrenalina é do efeito 98 e serve às duas skills | STR `ef_bs_adrenaline2`, citado sem id e não importado |
 | D70 | O 128 ganha o anel; o som fica como está | Efeito novo fora da tabela |
 | D71 | Linha autorada mantém o `Shake` importado do mesmo id (regra geral) | Autorar uma linha `Shake` por efeito |
+| D72 | Sonic Blow: 143 no pacote (`Struck`), anel no 121 | Limitar no código a repetição por golpe |
+| D73 | Névoa Tóxica: 124 na célula do uso; 171 só na unidade | Manter 171 nos dois |
+| D74 | O 125 vira partes em família existente, para as duas skills que já o citam | STR substituto |
+| D75 | Espinhos em `spike_line`, faca em `projectile` | Famílias novas |
+| D76 | Nível -2 no pacote de dano quer dizer sem animação no alvo (comentário do Hercules em `skill.cpp`) | `perblow` ou exceção por skill: o mesmo nível vale para outras skills em área |
 
 ## 9. Riscos
 
