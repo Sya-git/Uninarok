@@ -615,8 +615,8 @@ Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos)
 | Efeito de código sem desenho | Esconjurar (82) | portar `prims/burst.rs`, `turn_undead` (disco que fecha, cinco raios, anel no chão) para a família `burst` (D65) |
 | Sombra escura no chão sem origem conhecida | Lex Divina, Esconjurar | investigar; sem dado nem código de referência, parar e perguntar |
 | Tempo e camadas do STR | Aspersio (anel branco, brilhos do fim), Lex Aeterna (anel e espadas 200 ms antes) | investigar o STR do GRF contra o importado; o fator 1,25 (D66 do PLAN-0012) fica, a 1,0 os dois pioram. Sem causa no client, a diferença é registrada na lista (D66) |
-| Aura de cast difere do GIF | Kyrie, Magnificat, Santuário | `HideCastAura` e `Casting` com a aura do GIF: 58 (branca) em Kyrie e Magnificat, 12 (amarela) no Santuário (D67, pendente do owner) |
-| Efeito que o GIF não mostra | Retardar Veneno | `Target none` e `Success none` (D68, pendente do owner) |
+| Aura de cast difere do GIF | Kyrie, Magnificat, Santuário | nada: vale o elemento que o servidor manda (D67); a aura deixa de contar como defeito |
+| Efeito que o GIF não mostra | Retardar Veneno | nada: o 136 fica (D68) |
 
 **Ferreiro** (revisão 2026-12-10, sétima; FR-4, FR-5, FR-10; D69 a D71). As quatro reprovadas do commit `233a39387`. A observação "a referência também não desenha" estava errada: o rustnarok desenha o 98 e o 128 em código.
 
@@ -870,8 +870,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D64 | Skill de chão toca o STR na célula (`Ground`), não em cada acerto: 83 no Santuário, 113 no Magnus | Manter no `Target` e limitar a repetição no código |
 | D65 | Caixas 318 e 319 e o estouro 82 entram nas famílias existentes; campos novos só quando faltarem | Famílias novas; quad aproximado |
 | D66 | O fator de velocidade dos STRs continua 1,25 | 1,0 para as skills do Sacerdote (testado: atrasa o Aspersio e o Lex Aeterna) |
-| D67 | Vale o GIF na aura de cast: dado por skill (pendente do owner) | Elemento que o servidor manda |
-| D68 | Retardar Veneno sem efeito, como no GIF (pendente do owner) | Manter o 136, como a referência em código |
+| D67 | A aura de cast segue o elemento que o servidor manda, mesmo diferente do GIF (owner, 2026-12-10) | Fixar por skill a aura do GIF |
+| D68 | Retardar Veneno mantém o 136, como a referência em código (owner, 2026-12-10) | Sem efeito, como no GIF |
 | D69 | O desenho da Adrenalina é do efeito 98 e serve às duas skills | STR `ef_bs_adrenaline2`, citado sem id e não importado |
 | D70 | O 128 ganha o anel; o som fica como está | Efeito novo fora da tabela |
 | D71 | Linha autorada mantém o `Shake` importado do mesmo id (regra geral) | Autorar uma linha `Shake` por efeito |

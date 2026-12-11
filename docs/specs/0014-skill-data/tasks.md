@@ -478,17 +478,17 @@ As treze reprovadas do commit `47d4aab42` (plano §4.9, "Caçador"; D59 a D63). 
 
 ## Fase 25: Sacerdote (FR-4, FR-5, FR-10)
 
-As nove reprovadas do commit `039a8c1e2` (plano §4.9, "Sacerdote"; D64 a D68). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T25.1 a T25.4 independentes; T25.5 por fim. T25.1 só começa com D67 e D68 respondidas. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+As reprovadas do commit `039a8c1e2` (seis, depois de D67 e D68) (plano §4.9, "Sacerdote"; D64 a D68). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T25.1 a T25.4 independentes; T25.5 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
 
-- [ ] **T25.1** [quick] Dados: `PR_SANCTUARY` com `Ground 83` (mantendo `Ground 319`) e `Target none`; `PR_MAGNUS` com `Target none` e `Ground 113` (mantendo `Ground 318`); `HideCastAura` e `Casting` 58 em `PR_KYRIE` e `PR_MAGNIFICAT` e 12 em `PR_SANCTUARY`; `PR_SLOWPOISON` com `Target none` e `Success none`. (FR-5; D64, D67, D68)
-  *Done when:* os testes `RoSkill*` passam; no preview a aura do `Casting` dura o cast e some no cancelamento (se não, parar e perguntar).
+- [ ] **T25.1** [quick] Dados: `PR_SANCTUARY` com `Ground 83` (mantendo `Ground 319`) e `Target none`; `PR_MAGNUS` com `Target none` e `Ground 113` (mantendo `Ground 318`). (FR-5; D64)
+  *Done when:* os testes `RoSkill*` passam; no preview o 83 e o 113 tocam uma vez, na célula.
 - [ ] **T25.2** [core] Caixas 318 e 319 e estouro 82 (D65), testes primeiro, com os valores do rustnarok. (FR-4, FR-10)
   *Done when:* `ProcedureAssetTests` passa; no preview as caixas ficam em cada célula enquanto a unidade existe e o 82 mostra raios e anel.
 - [ ] **T25.3** [core] Achar a origem da sombra no chão da Lex Divina e do Esconjurar. (FR-10)
   *Done when:* a sombra está portada, ou o owner decidiu o que fazer com a diferença.
 - [ ] **T25.4** [core] Conferir o `aspersio.str` e o `lexaeterna.str` do GRF contra os importados (camadas, quadros, tempo) e achar a origem dos brilhos do Aspersio. (FR-4, FR-10)
   *Done when:* cada diferença está corrigida ou registrada na lista com a causa.
-- [ ] **T25.5** [quick] Reconferir as nove contra os GIFs, com fundo da cor do chão do GIF, e regenerar a lista. (FR-10, spec §5)
+- [ ] **T25.5** [quick] Reconferir as seis contra os GIFs, com fundo da cor do chão do GIF, e regenerar a lista. (FR-10, spec §5)
   *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
 
 ## Fase 26: Ferreiro (FR-4, FR-5, FR-10)
