@@ -121,3 +121,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0014, conferência do Caçador) O falcão do Caçador não é desenhado (visual de opção do personagem, como o carrinho); no Ataque Aéreo e no Alerta o GIF o mostra voando.
 - (SPEC-0014, conferência do Caçador) A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) não é mostrada sobre a caixa.
 - (SPEC-0014, conferência do Alquimista) O resultado de uma fabricação (frasco que sobe e estoura em anel: `ZC_ACK_REQMAKINGITEM` e o efeito de sucesso do servidor) não é desenhado; nenhuma spec cobre fabricação.
+- (SPEC-0014, conferência do Bardo e da Odalisca) A fala de Piada Congelante e de Escândalo é uma mensagem de chat que o client sorteia e envia (`ba_frostjoke.txt`, `dc_scream.txt`); nenhuma spec cobre chat.
