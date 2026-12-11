@@ -25,6 +25,8 @@ MonoBehaviour:
     Volume: 1
   - Category: {fileID: 11400000, guid: 87352e2f15fd5144fae8a4d798c0c2a5, type: 2}
     Volume: 1
+  - Category: {fileID: 11400000, guid: 5bca25042cc9904468a5e9b547c1fb7d, type: 2}
+    Volume: 1
   FolderRule:
   - Folder: effect
     Category: {fileID: 11400000, guid: ba5f567a101be424fbc08bc19e0152bf, type: 2}

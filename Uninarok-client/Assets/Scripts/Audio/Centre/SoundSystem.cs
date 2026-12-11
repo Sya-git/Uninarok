@@ -23,6 +23,8 @@ namespace Uninarok.Audio
         static GameObject s_root;
         static IMusicPlayer s_music;           // o player do jogo ou o vazio; nulo até o boot (SPEC-0016)
         static MusicPlayer s_gameMusic;
+        static IAmbientPlayer s_ambient;       // o player do jogo ou o vazio; nulo até o boot (SPEC-0016)
+        static AmbientPlayer s_gameAmbient;
 
         // Never null: an empty centre (resolves nothing, plays nothing) until boot completes or when it found no settings.
         public static ISoundCentre Centre => s_centre ??= new EmptyCentre();
@@ -31,6 +33,9 @@ namespace Uninarok.Audio
 
         // SPEC-0016 plano 4.5. Nunca nulo: um player vazio até o boot ou quando falta tabela ou categoria de música.
         public static IMusicPlayer Music => s_music ??= new EmptyMusicPlayer();
+
+        // SPEC-0016 plano 4.5. Nunca nulo: um player vazio até o boot ou quando falta categoria ou prefab de ambiente.
+        public static IAmbientPlayer Ambient => s_ambient ??= new EmptyAmbientPlayer();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void BootFromAddressables() => Boot(LoadSettings());
@@ -89,6 +94,7 @@ namespace Uninarok.Audio
             s_centre = s_game;
             s_driver.Centre = s_game;
             BootMusic(settings);
+            BootAmbient(settings);
             if (settings.AlwaysPreload != null && settings.AlwaysPreload.Length > 0)
                 s_game.Preload(settings.AlwaysPreload, PreloadScope.Session);   // asynchronous; never released
         }
@@ -127,10 +133,44 @@ namespace Uninarok.Audio
             music?.Dispose();
         }
 
+        // SPEC-0016 plano 4.1: sem categoria ou prefab, um aviso e o ambiente fica vazio; os demais sons seguem.
+        static void BootAmbient(SoundSettings settings)
+        {
+            if (settings.AmbientCategory == null || settings.SourceAmbient == null)
+            {
+                Debug.LogWarning("[Audio] SoundSettings has no AmbientCategory or SourceAmbient; ambient is off");
+                return;
+            }
+
+            try
+            {
+                s_gameAmbient = new AmbientPlayer(settings.AmbientCategory, settings.SourceAmbient, s_game,
+                    new UnscaledClock(), s_root.transform, new System.Random(), settings.AmbientStartDelayMax);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Audio] could not build the ambient player: " + e.Message + "; ambient is off");
+                return;
+            }
+
+            s_ambient = s_gameAmbient;
+            s_driver.Ambient = s_gameAmbient;
+        }
+
+        // Devolve as fontes e solta o preload do ambiente; precisa vir antes do descarte do centro.
+        static void DisposeAmbient()
+        {
+            var ambient = s_gameAmbient;
+            s_gameAmbient = null;
+            s_ambient = null;
+            ambient?.Dispose();
+        }
+
         // Disposes the players and the centre and destroys the root. Safe to call twice.
         internal static void Shutdown()
         {
             DisposeMusic();
+            DisposeAmbient();
             var game = s_game;
             var root = s_root;
             s_game = null;
@@ -149,6 +189,7 @@ namespace Uninarok.Audio
         {
             if (!ReferenceEquals(driver, s_driver)) return;
             DisposeMusic();
+            DisposeAmbient();
             var game = s_game;
             s_game = null;
             s_centre = null;
@@ -174,6 +215,14 @@ namespace Uninarok.Audio
             public void EnterMap(string mapName) { }
             public void LeaveMap() { }
             public void CloseSession() { }
+        }
+
+        // Não toca nada (SPEC-0016 plano 4.5).
+        sealed class EmptyAmbientPlayer : IAmbientPlayer
+        {
+            public float Volume { get => 0f; set { } }
+            public void Begin(IReadOnlyList<AmbientSource> sources) { }
+            public void End() { }
         }
 
         // Plays nothing, resolves nothing, logs nothing (plan 4.6 boot).

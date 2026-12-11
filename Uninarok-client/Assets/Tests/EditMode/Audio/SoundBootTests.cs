@@ -85,6 +85,38 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
+        public void EmptySoundSystem_HasANonNullAmbient_FR8()
+        {
+            SoundSystem.Shutdown();
+
+            Assert.IsNotNull(SoundSystem.Ambient);
+            SoundSystem.Ambient.Begin(new AmbientSource[0]);
+            SoundSystem.Ambient.End();
+        }
+
+        [Test]
+        public void Boot_WithAmbientWiring_BuildsThePlayer_TickedByTheDriver_AndShutdownDropsIt_FR8()
+        {
+            using (var kit = new MusicPlayerKit())
+            {
+                var settings = kit.Sound.Settings;
+                settings.AmbientCategory = kit.Category;
+                settings.SourceAmbient = settings.Source3D;
+
+                SoundSystem.Boot(settings);
+
+                var ambient = SoundSystem.Ambient as AmbientPlayer;
+                Assert.IsNotNull(ambient);
+                Assert.AreSame(ambient, Object.FindAnyObjectByType<SoundCentreDriver>().Ambient);
+
+                SoundSystem.Shutdown();
+
+                Assert.IsNotNull(SoundSystem.Ambient);
+                Assert.AreNotSame(ambient, SoundSystem.Ambient);
+            }
+        }
+
+        [Test]
         public void Boot_WithSettings_BuildsRootListenerAndDriver()
         {
             using (var kit = new SoundCentreKit())
