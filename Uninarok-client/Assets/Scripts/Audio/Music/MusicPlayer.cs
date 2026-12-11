@@ -35,7 +35,7 @@ namespace Uninarok.Audio
         bool _disposed;
 
         public MusicPlayer(MusicTable table, SoundCategory category, AudioSource sourcePrefab, SoundCentre centre,
-            IMusicClipLoader loader, ISoundClock clock, Transform root, float fadeSeconds = 1f,
+            IMusicClipLoader loader, ISoundClock clock, Transform root, float fadeSeconds = 0.5f,
             bool muteWhenUnfocused = false, Func<bool> isFocused = null)
         {
             _table = table != null ? table : throw new ArgumentNullException(nameof(table));

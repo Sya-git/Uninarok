@@ -16,6 +16,7 @@ namespace Uninarok.RoImport.Tests
     {
         [TestCase("prontera", "210.mp3")]
         [TestCase("prt_fild08", "12.mp3")]
+        [TestCase("moc_ruins", "52.mp3")]
         public void Real_Table_Gives_The_Track_Of_The_Map(string map, string file)
         {
             string path = Path.Combine(CatalogTestFiles.DataRoot, "mp3nametable.txt");

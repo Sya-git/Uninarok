@@ -68,6 +68,14 @@
 - [x] **T6.2** [core] Escrever `MusicLoaderPlayTests` (PlayMode, plano §6). Depende de T1.4. (FR-1)
   *Done when:* o teste carrega e libera uma faixa de `Audio/BGM` pelo Addressables.
 
+## Fase 7: Ajustes do dono (2026-12-11)
+
+- [x] **T7.1** [core] `RoMp3NameTable` aceita uma ou duas barras e ignora blocos `/* */`; regenerar `MusicTable.asset`. (FR-1)
+  *Done when:* os testes do leitor passam, moc_ruins aponta para `52.mp3` e 1@xm_d não está na tabela.
+
+- [x] **T7.2** [quick] Fade padrão de 0,5 s em `SoundSettings` e no asset. (FR-2)
+  *Done when:* o asset tem `MusicFadeSeconds: 0.5` e os testes do tocador passam.
+
 ---
 
 ## Acceptance by the owner (not tasks)

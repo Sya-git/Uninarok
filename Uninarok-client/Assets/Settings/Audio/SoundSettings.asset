@@ -98,7 +98,7 @@ MonoBehaviour:
   MusicTable: {fileID: 11400000, guid: 992f1d306f2d21f40bb4e3e2e4ce78a2, type: 2}
   MusicCategory: {fileID: 11400000, guid: 87352e2f15fd5144fae8a4d798c0c2a5, type: 2}
   AmbientCategory: {fileID: 11400000, guid: 5bca25042cc9904468a5e9b547c1fb7d, type: 2}
-  MusicFadeSeconds: 1
+  MusicFadeSeconds: 0.5
   MuteMusicUnfocused: 0
   AmbientStartDelayMax: 4
   SourceAmbient: {fileID: 7982074944597260798, guid: e7a2022eed1caf24f9baa22fd025fd67, type: 3}

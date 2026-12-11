@@ -33,6 +33,29 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
+        public void Single_Backslash_Is_Accepted()
+        {
+            var bad = new List<string>();
+
+            var rows = RoMp3NameTable.Parse(@"moc_ruins.rsw#bgm\52.mp3#", bad);
+
+            CollectionAssert.AreEqual(new[] { ("moc_ruins", "52.mp3") }, rows);
+            Assert.IsEmpty(bad);
+        }
+
+        [Test]
+        public void Block_Comments_Are_Ignored()
+        {
+            var bad = new List<string>();
+            string text = "/*\r\n" + @"1@xm_d.rsw#bgm\\997.mp3#" + "\r\n*/\r\n/* x */\r\n" + @"payon.rsw#bgm\\14.mp3#";
+
+            var rows = RoMp3NameTable.Parse(text, bad);
+
+            CollectionAssert.AreEqual(new[] { ("payon", "14.mp3") }, rows);
+            Assert.IsEmpty(bad);
+        }
+
+        [Test]
         public void Repeated_Map_Keeps_The_Last_Line_Ignoring_Case()
         {
             string text = @"prontera.rsw#bgm\\08.mp3#" + "\n" + @"payon.rsw#bgm\\14.mp3#" + "\n" + @"PRONTERA.rsw#bgm\\210.mp3#";
@@ -42,9 +65,8 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEqual(new[] { ("PRONTERA", "210.mp3"), ("payon", "14.mp3") }, rows);
         }
 
-        [TestCase("/*")]
         [TestCase("prontera.rsw")]
-        [TestCase(@"moc_ruins.rsw#bgm\52.mp3#")] // uma barra só
+        [TestCase(@"prontera.rsw#bgm210.mp3#")] // sem barra
         [TestCase(@"prontera.rsw#bgm\\210.mp3")] // sem o '#' final
         [TestCase(@"prontera.rsw#bgm\\210.wav#")]
         [TestCase(@".rsw#bgm\\210.mp3#")]

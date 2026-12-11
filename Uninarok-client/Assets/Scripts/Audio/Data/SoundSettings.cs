@@ -26,7 +26,7 @@ namespace Uninarok.Audio
         // Música e ambiente (SPEC-0016). Sem tabela, categoria ou prefab, o player correspondente fica vazio.
         public MusicTable MusicTable;
         public SoundCategory MusicCategory, AmbientCategory;
-        [Min(0f)] public float MusicFadeSeconds = 1f;      // 0 = sem fade
+        [Min(0f)] public float MusicFadeSeconds = 0.5f;      // 0 = sem fade
         public bool MuteMusicUnfocused;                    // desligado
         [Min(0f)] public float AmbientStartDelayMax = 4f;  // atraso inicial sorteado por fonte; 0 = juntas
         public AudioSource SourceAmbient;
