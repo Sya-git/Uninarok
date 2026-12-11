@@ -8,10 +8,10 @@ namespace Uninarok.Audio.Editor
 {
     // SPEC-0013 FR-1, FR-11, plan 4.4 and D4: the Addressables layout of the audio content. Wavs go to "audio" (one bundle each, so
     // a cue unloads its clips), cues, catalog and settings go to "audio-data". Only what is missing is created; existing
-    // groups and entries are never changed.
+    // groups and entries are never changed. Os mp3 de música vão para "audio-bgm" (SPEC-0016 FR-1, plano 3 e 4.2).
     public static class SoundAddressables
     {
-        public const string ClipGroup = "audio", DataGroup = "audio-data";
+        public const string ClipGroup = "audio", DataGroup = "audio-data", MusicGroup = "audio-bgm";
 
         static readonly string[] DataFolders = { "Assets/Settings/Audio", "Assets/Data/Audio" };
 
@@ -32,12 +32,30 @@ namespace Uninarok.Audio.Editor
             foreach (string folder in DataFolders)
                 changes += AddMissing(settings, data, folder);
 
-            if (changes > 0)
-            {
-                settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
-                AssetDatabase.SaveAssets();
-            }
+            Save(settings, changes);
             return changes;
+        }
+
+        // Grupo local com um bundle por mp3, para cada faixa carregar e descarregar sozinha. Devolve o número de mudanças.
+        public static int EnsureMusic(AddressableAssetSettings settings, IEnumerable<string> mp3Paths)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            int changes = 0;
+            var music = FindOrCreateGroup(settings, MusicGroup, true, ref changes);
+
+            if (mp3Paths != null)
+                foreach (string path in mp3Paths)
+                    changes += AddMissing(settings, music, path);
+
+            Save(settings, changes);
+            return changes;
+        }
+
+        static void Save(AddressableAssetSettings settings, int changes)
+        {
+            if (changes == 0) return;
+            settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
+            AssetDatabase.SaveAssets();
         }
 
         static AddressableAssetGroup FindOrCreateGroup(AddressableAssetSettings settings, string name, bool packSeparately, ref int changes)
