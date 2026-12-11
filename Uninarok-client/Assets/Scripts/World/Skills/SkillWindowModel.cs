@@ -66,8 +66,8 @@ namespace Uninarok.World
             return ref _tabs.At(tab, index);
         }
 
-        public int RowCount(SkillTab tab) => 0;
-        public int RowCell(SkillTab tab, int row) => -1;
+        public int RowCount(SkillTab tab) => _tabs.RowCount(tab);
+        public int RowCell(SkillTab tab, int row) => _tabs.RowCell(tab, row);
         public int SkillPoints { get; private set; }
         public int Remaining => SkillPoints - PendingTotal;
         public int PendingTotal => 0;
@@ -104,7 +104,7 @@ namespace Uninarok.World
             _builtCharacter = character;
             _builtPoints = points;
             SkillPoints = points;
-            _tabs.Build(db, _job, session.Skills, _levels);
+            _tabs.Build(db, _job, session.Skills, _levels, Remaining);
             Version++;
             return true;
         }
@@ -126,6 +126,7 @@ namespace Uninarok.World
             if (!CanStep(tab, i, delta)) return;
             ref var c = ref _tabs.At(tab, i);
             c.Chosen = Math.Clamp(c.Chosen + delta, 1, c.Learned);
+            _tabs.RefreshSp(ref c);
             if (c.Chosen == c.Learned) _levels.Remove(c.SkillId);
             else _levels[c.SkillId] = c.Chosen;
             if (_loadedCharacter != 0) _store?.Save(_loadedCharacter, _levels);

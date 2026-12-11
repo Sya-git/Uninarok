@@ -279,7 +279,7 @@ namespace Uninarok.World.Tests
 
         // ---- lista (T3.4, FR-9) ----
 
-        [Test, Ignore("T3.4: modo lista")]
+        [Test]
         public void Rows_FollowNoviceThenAcolyteBySlot_OnlyCellsWithASkill()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5), L(IncreaseAgi, 1), L(Cure, 1));
@@ -292,7 +292,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { Basic.Id, FirstAid.Id, 143, Heal.Id, IncreaseAgi.Id, DecreaseAgi.Id, Cure.Id }, ids);
         }
 
-        [Test, Ignore("T3.4: modo lista")]
+        [Test]
         public void RowCell_PointsToTheSameCellAsTheGrid()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5));
@@ -304,7 +304,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(IndexOf(m, SkillTab.First, Heal.Id), cell);
         }
 
-        [Test, Ignore("T3.4: modo lista")]
+        [Test]
         public void Sp_IsTheChosenLevelsCost_AndFollowsTheArrow()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5));
@@ -316,7 +316,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(22, m.Cell(SkillTab.First, heal).Sp, "seta para 4 = SP do 4");
         }
 
-        [Test, Ignore("T3.4: modo lista")]
+        [Test]
         public void Sp_IsEmptyForUnlearned_AndFallsBackToTheServersSpWithoutCatalogData()
         {
             using var r = Open(Swordman, 0, Sword, FirstAid);
@@ -328,7 +328,7 @@ namespace Uninarok.World.Tests
         }
 
         // Raisable é a condição do azul sem o hover (4.4): Upgradable, pontos e efetivo abaixo do máximo. O fundo azul é da T3.5.
-        [Test, Ignore("T3.4: modo lista (Raisable)")]
+        [Test]
         public void Raisable_NeedsPointsAndUpgradable_AndEffectiveBelowTheMaximum()
         {
             using var r = Open(Acolyte, 1, L(Heal, 5, up: true), L(IncreaseAgi, 0));
@@ -339,7 +339,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(m.Cell(SkillTab.First, agi).Raisable, "o servidor não liberou");
         }
 
-        [Test, Ignore("T3.4: modo lista")]
+        [Test]
         public void PassiveSkill_HasTargetPassive_SoTheListShowsPassivaInsteadOfSp()
         {
             using var r = Open(Swordman, 0, Sword);

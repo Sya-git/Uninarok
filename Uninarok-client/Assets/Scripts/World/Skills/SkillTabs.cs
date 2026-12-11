@@ -17,17 +17,23 @@ namespace Uninarok.World
         const int TabCount = 3;
 
         readonly SkillCell[][] _cells = new SkillCell[TabCount][];
+        readonly int[][] _key = new int[TabCount][];    // ordem da lista por célula: profundidade do job << 20 | índice (FR-9)
+        readonly int[][] _rows = new int[TabCount][];   // índices das células com skill, na ordem da lista
+        readonly int[] _rowCount = new int[TabCount];
         readonly int[] _count = new int[TabCount];
         readonly int[] _used = new int[TabCount];   // maior índice de célula ocupado + 1 (sem as de colisão)
         readonly int[] _chain = new int[MaxChain];
         int _chainCount;
+        SkillDatabase _db;
+        OwnSkills _skills;
+        int _points;                    // pontos restantes que o azul considera (FR-3)
         Dictionary<int, int> _chosen;   // skill -> nível escolhido do jogador (FR-4); só vale em skills com SeparateLevels
 
         // Skills da árvore já tratadas (colocadas ou adiadas), para o id repetido e para a Etc.
         readonly List<int> _treeIds;
         readonly List<int> _etcIds;
         // Colisões adiadas: aba, skill; e os pares (job, slot) já avisados.
-        readonly List<(int Tab, int Id)> _deferred = new List<(int, int)>();
+        readonly List<(int Tab, int Id, int Depth)> _deferred = new List<(int, int, int)>();
         readonly List<(int Job, int Slot)> _warned = new List<(int, int)>();
 
         public SkillTabs(int capacity)
@@ -36,6 +42,8 @@ namespace Uninarok.World
             for (int t = 0; t < TabCount; t++)
             {
                 _cells[t] = new SkillCell[Math.Max(capacity, MinRows * SkillWindowModel.Columns)];
+                _key[t] = new int[_cells[t].Length];
+                _rows[t] = new int[_cells[t].Length];
                 _count[t] = MinRows * SkillWindowModel.Columns;
             }
             _treeIds = new List<int>(capacity);
@@ -54,15 +62,35 @@ namespace Uninarok.World
 
         public bool InRange(SkillTab tab, int index) => index >= 0 && index < CellCount(tab);
 
+        public int RowCount(SkillTab tab) => HasTab(tab) ? _rowCount[(int)tab] : 0;
+
+        public int RowCell(SkillTab tab, int row) => row >= 0 && row < RowCount(tab) ? _rows[(int)tab][row] : -1;
+
+        /// <summary>
+        /// FR-9: o SP do nível escolhido. Não aprendida: -1. Sem dado no catálogo, o SP do servidor se o escolhido é o aprendido.
+        /// </summary>
+        public void RefreshSp(ref SkillCell c)
+        {
+            c.Sp = -1;
+            if (c.Learned <= 0) return;
+            int sp = _db != null ? _db.SpCost(c.SkillId, c.Chosen) : -1;
+            if (sp < 0 && c.Chosen == c.Learned && _skills != null && _skills.TryGet(c.SkillId, out var own)) sp = own.Sp;
+            c.Sp = sp;
+        }
+
         public ref SkillCell At(SkillTab tab, int index) => ref _cells[(int)tab][index];
 
         /// <summary>Refaz as três abas. <paramref name="db"/> nulo ou job fora do catálogo: árvore vazia e a <c>Etc</c> com a lista toda.</summary>
-        public void Build(SkillDatabase db, int job, OwnSkills skills, Dictionary<int, int> chosen)
+        public void Build(SkillDatabase db, int job, OwnSkills skills, Dictionary<int, int> chosen, int points)
         {
             _chosen = chosen;
+            _db = db;
+            _skills = skills;
+            _points = points;
             for (int t = 0; t < TabCount; t++)
             {
                 Array.Clear(_cells[t], 0, _cells[t].Length);
+                Array.Clear(_key[t], 0, _key[t].Length);
                 _used[t] = 0;
             }
             _treeIds.Clear();
@@ -82,7 +110,26 @@ namespace Uninarok.World
             {
                 int rows = Math.Max(MinRows, (_used[t] + SkillWindowModel.Columns - 1) / SkillWindowModel.Columns);
                 _count[t] = rows * SkillWindowModel.Columns;
+                BuildRows(t);
             }
+        }
+
+        // Células com skill por chave crescente (inserção: poucas dezenas, só quando algo muda).
+        void BuildRows(int t)
+        {
+            if (_rows[t].Length < _cells[t].Length) _rows[t] = new int[_cells[t].Length];
+            int n = 0;
+            var rows = _rows[t];
+            var cells = _cells[t];
+            var keys = _key[t];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                if (cells[i].SkillId == 0) continue;
+                int at = n++;
+                while (at > 0 && keys[rows[at - 1]] > keys[i]) { rows[at] = rows[at - 1]; at--; }
+                rows[at] = i;
+            }
+            _rowCount[t] = n;
         }
 
         // Da raiz ao job próprio; job < 0 (sem personagem) ou fora do catálogo: cadeia vazia.
@@ -124,7 +171,7 @@ namespace Uninarok.World
                     int slot = slots.Array[slots.Offset + k];
                     if (slot >= 0 && IsFree(tab, slot))
                     {
-                        Put(tab, slot, id, db, skills);
+                        Put(tab, slot, id, db, skills, depth);
                         continue;
                     }
                     if (slot < 0)
@@ -138,7 +185,7 @@ namespace Uninarok.World
                         _warned.Add((_chain[depth], slot));
                         Debug.LogWarning($"[SkillWindow] job {_chain[depth]} skill {id} collides on slot {slot}; it goes after the last slot");
                     }
-                    _deferred.Add((tab, id));
+                    _deferred.Add((tab, id, depth));
                 }
             }
         }
@@ -151,8 +198,8 @@ namespace Uninarok.World
             for (int t = 0; t < TabCount; t++) next[t] = _used[t];
             for (int i = 0; i < _deferred.Count; i++)
             {
-                var (tab, id) = _deferred[i];
-                Put(tab, next[tab]++, id, db, skills);
+                var (tab, id, depth) = _deferred[i];
+                Put(tab, next[tab]++, id, db, skills, depth);
             }
         }
 
@@ -169,18 +216,30 @@ namespace Uninarok.World
                 _etcIds[at] = id;
             }
             for (int i = 0; i < _etcIds.Count; i++)
-                Put((int)SkillTab.Etc, i, _etcIds[i], db, skills);
+                Put((int)SkillTab.Etc, i, _etcIds[i], db, skills, 0);
+        }
+
+        // O azul sem o hover (4.4): Upgradable do servidor, pontos sobrando e efetivo (aprendido + pendentes) abaixo do máximo.
+        // Sem dado de máximo, só o primeiro nível acima do aprendido. Os pendentes entram na T3.5 (hoje 0).
+        bool IsRaisable(int id, in OwnSkill own)
+        {
+            if (!own.Upgradable || _points <= 0) return false;
+            int effective = Math.Max(own.Level, 0);
+            if (_db != null && _db.TryGetSkill(id, out var rec) && rec.MaxLevel > 0) return effective < rec.MaxLevel;
+            return effective < own.Level + 1;
         }
 
         bool IsFree(int tab, int index) => index >= _cells[tab].Length || _cells[tab][index].SkillId == 0;
 
-        void Put(int tab, int index, int id, SkillDatabase db, OwnSkills skills)
+        void Put(int tab, int index, int id, SkillDatabase db, OwnSkills skills, int depth)
         {
             if (index >= _cells[tab].Length)
             {
                 int rows = index / SkillWindowModel.Columns + 1;
                 Array.Resize(ref _cells[tab], rows * SkillWindowModel.Columns);
+                Array.Resize(ref _key[tab], rows * SkillWindowModel.Columns);
             }
+            _key[tab][index] = depth << 20 | index;
             ref var cell = ref _cells[tab][index];
             cell = default;
             cell.SkillId = id;
@@ -194,11 +253,13 @@ namespace Uninarok.World
                 if (cell.SeparateLevels && _chosen != null && _chosen.TryGetValue(id, out int level) && level >= 1 && level < own.Level)
                     cell.Chosen = level;
                 cell.Target = own.Target;
+                RefreshSp(ref cell);
             }
             else if (skills.TryGet(id, out own))
             {
                 cell.Target = own.Target;
             }
+            if (tab != (int)SkillTab.Etc && skills.TryGet(id, out own)) cell.Raisable = IsRaisable(id, own);
             if (index + 1 > _used[tab]) _used[tab] = index + 1;
         }
     }

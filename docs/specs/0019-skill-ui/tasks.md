@@ -121,7 +121,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T3.3** [core] Implementar nível escolhido (`Step`, `CanStep`, store por `CharacterId`, limite ao `ListReceived`) e `Use` (`Choose` com o nível escolhido; passiva e não aprendida não enviam). Plan §4.3, §4.4. (FR-4, FR-5)
   *Done when:* os casos de escolha e uso de `SkillWindowModelTests` passam sem `[Ignore]`.
 
-- [ ] **T3.4** [core] Implementar o modo lista no modelo: `RowCount`, `RowCell`, SP do nível escolhido, `Raisable` e passiva sem SP. Plan §4.3. (FR-9)
+- [x] **T3.4** [core] Implementar o modo lista no modelo: `RowCount`, `RowCell`, SP do nível escolhido, `Raisable` e passiva sem SP. Plan §4.3. (FR-9)
   *Done when:* os casos de lista de `SkillWindowModelTests` passam sem `[Ignore]`.
 
 - [ ] **T3.5** [core] Implementar pendentes: `Click` com pré-requisitos na ordem, `Remaining`, azul, `ResetPending`, e a limpeza por mudança de fora (pontos, lista, job ou personagem). Plan §4.4. (FR-3)
