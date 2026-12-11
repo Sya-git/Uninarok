@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - `AddressableAssetSettings.asset` e `AssetGroups/audio.asset` têm alterações locais do dono: elas ficam como estão e fora de todo commit. Em T1.4, só a entrada do grupo `audio-bgm` entra no commit de `AddressableAssetSettings.asset`. T6.2 depende de T1.4.
@@ -14,7 +14,7 @@
 
 ## Fase 0: Preparar
 
-- [ ] **T0.1** [quick] Criar os mixers `Music` e `Ambient` (expostos `MusicVolume` e `AmbientVolume`, saída no Master), as categorias `Music` e `Ambient` (`Id` `music` e `ambient`) e o prefab `SoundSourceAmbient`, conforme plano §3 e §4.4. (FR-5, FR-8)
+- [x] **T0.1** [quick] Criar os mixers `Music` e `Ambient` (expostos `MusicVolume` e `AmbientVolume`, saída no Master), as categorias `Music` e `Ambient` (`Id` `music` e `ambient`) e o prefab `SoundSourceAmbient`, conforme plano §3 e §4.4. (FR-5, FR-8)
   *Done when:* os quatro assets existem nos caminhos do plano §3; os mixers saem no Master; o prefab tem rolloff Linear, `minDistance` 0, doppler 0, prioridade 200, sem `loop` e curva de spatial blend de 0 a 1 até o alcance.
 
 ## Fase 1: Tabela e conversor

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-11-30 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0006](../0006-rsw-map-scene/spec.md) (fontes de som no mapa), [SPEC-0010](../0010-world-session/spec.md) (entrada, troca de mapa, desconexão, comandos dev), [SPEC-0013](../0013-audio/spec.md) (reprodução de som e volume master) |

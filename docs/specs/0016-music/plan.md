@@ -1,6 +1,6 @@
 # PLAN-0016: Música e som ambiente
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: centro de áudio do [PLAN-0013](../0013-audio/plan.md), `WorldBootstrap` do [PLAN-0010](../0010-world-session/plan.md), `MapSoundMarker` do [PLAN-0006](../0006-rsw-map-scene/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
