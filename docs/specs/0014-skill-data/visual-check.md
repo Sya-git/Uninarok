@@ -14,10 +14,10 @@ Valores aceitos em `Resultado`:
 
 Contagens (skills na lista: 366):
 
-- não conferida: 201
-- aprovada: 86
-- reprovada: 76
-- sem GIF: 0
+- não conferida: 189
+- aprovada: 90
+- reprovada: 82
+- sem GIF: 2
 - fora do escopo: 3
 
 ## Lista
@@ -189,18 +189,18 @@ Contagens (skills na lista: 366):
 | 1017 | SA_ELEMENTGROUND | Elemental Change - Ground | Mudança Elemental - Terra | JT_SAGE | Target 258; Casting 56; Success 258; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Com a troca de terra e vento (T23.1) as duas ficam iguais, mas seguem em dobro. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 1018 | SA_ELEMENTFIRE | Elemental Change - Fire | Mudança Elemental - Fogo | JT_SAGE | Target 255; Casting 55; Success 255; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 1019 | SA_ELEMENTWIND | Elemental Change - Wind | Mudança Elemental - Vento | JT_SAGE | Target 257; Casting 57; Success 257; PorGolpe 16 | reprovada | A aura de cast toca em dobro: o papel Casting e a aura do elemento. Com a troca de terra e vento (T23.1) as duas ficam iguais, mas seguem em dobro. Nome, barra, travamento no alvo e estouro no alvo conferem com o Encantar. O GIF desta skill é cópia do da Água. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
-| 211 | RG_STEALCOIN | Mug | Afanar | JT_ROGUE | Hit 0; Success 268, 274; PorGolpe 16 | não conferida |  |
-| 212 | RG_BACKSTAP | Back Stab | Apunhalar | JT_ROGUE | Caster 275; Hit 275 | não conferida |  |
-| 214 | RG_RAID | Sightless Mind | Ataque Surpresa | JT_ROGUE | Caster 276; Hit 0 | não conferida |  |
-| 215 | RG_STRIPWEAPON | Divest Weapon | Remover Arma | JT_ROGUE | Hit 0; Success 269; PorGolpe 16 | não conferida |  |
-| 216 | RG_STRIPSHIELD | Divest Shield | Remover Escudo | JT_ROGUE | Hit 0; Success 270; PorGolpe 16 | não conferida |  |
-| 217 | RG_STRIPARMOR | Divest Armor | Remover Armadura | JT_ROGUE | Hit 0; Success 271; PorGolpe 16 | não conferida |  |
-| 218 | RG_STRIPHELM | Divest Helm | Remover Capacete | JT_ROGUE | Hit 0; Success 272; PorGolpe 16 | não conferida |  |
-| 219 | RG_INTIMIDATE | Snatch | Rapto | JT_ROGUE | Caster 227; Target 227; Hit 0 | não conferida |  |
-| 220 | RG_GRAFFITI | Scribble | Graffiti | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
-| 221 | RG_FLAGGRAFFITI | Piece | Pichar | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
-| 222 | RG_CLEANER | Remover | Faxina | JT_ROGUE | sem efeito; PorGolpe 16 | não conferida |  |
-| 1005 | RG_CLOSECONFINE | Close Confine | Confinamento | JT_ROGUE | Target 602; Ground 604; Success 602 | não conferida |  |
+| 211 | RG_STEALCOIN | Mug | Afanar | JT_ROGUE | Hit 0; Success 268, 274; PorGolpe 16 | reprovada | Falta a chuva de moedas (274): o dado tem só o som, e a referência a desenha em código. O saco do 268, o nome e a pose conferem. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 212 | RG_BACKSTAP | Back Stab | Apunhalar | JT_ROGUE | Caster 275; Hit 275 | reprovada | Faltam as faíscas do golpe (275): o dado tem só o som, e a referência desenha 80 faíscas em código. Nome, mudança para trás do alvo, virada para o alvo, ataque com adaga e os dois números conferem; o arco da adaga sai cerca de 0,1 s antes do que no GIF. O total amarelo do dano não foi simulado. Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 214 | RG_RAID | Sightless Mind | Ataque Surpresa | JT_ROGUE | Caster 276; Hit 0 | reprovada | Falta o estouro de raios em volta do Arruaceiro (276): não há dado, e a referência o desenha em código. No GIF o ataque e o estouro vêm 0,45 s depois dos números; o nosso ataca na hora. Nome, ataque e números conferem. Sair do Esconderijo e as estrelas de atordoamento são estado (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 215 | RG_STRIPWEAPON | Divest Weapon | Remover Arma | JT_ROGUE | Hit 0; Success 269; PorGolpe 16 | aprovada | Nome, barra, círculo no alvo, pose e o ícone do arma subindo no alvo conferem. A aura do cast segue o elemento do servidor (neutro, amarela e forte, cobre os dois); no GIF são raios brancos (owner: vale o servidor). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 216 | RG_STRIPSHIELD | Divest Shield | Remover Escudo | JT_ROGUE | Hit 0; Success 270; PorGolpe 16 | aprovada | Nome, barra, círculo no alvo, pose e o ícone do escudo subindo no alvo conferem. A aura do cast segue o elemento do servidor (neutro, amarela e forte, cobre os dois); no GIF são raios brancos (owner: vale o servidor). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 217 | RG_STRIPARMOR | Divest Armor | Remover Armadura | JT_ROGUE | Hit 0; Success 271; PorGolpe 16 | aprovada | Nome, barra, círculo no alvo, pose e o ícone do armadura subindo no alvo conferem. A aura do cast segue o elemento do servidor (neutro, amarela e forte, cobre os dois); no GIF são raios brancos (owner: vale o servidor). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 218 | RG_STRIPHELM | Divest Helm | Remover Capacete | JT_ROGUE | Hit 0; Success 272; PorGolpe 16 | aprovada | Nome, barra, círculo no alvo, pose e o ícone do capacete subindo no alvo conferem. A aura do cast segue o elemento do servidor (neutro, amarela e forte, cobre os dois); no GIF são raios brancos (owner: vale o servidor). O capacete sumir do alvo é troca de aparência (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 219 | RG_INTIMIDATE | Snatch | Rapto | JT_ROGUE | Caster 227; Target 227; Hit 0 | reprovada | Faltam os estilhaços do 227: o dado tem só os dois sons, e a referência os desenha em código. O anel do golpe (0) aparece de perfil, como uma lâmina em pé; no GIF o clarão é redondo. Nome, ataque e número conferem. A coluna rosa e a tela escurecendo são o teletransporte (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 220 | RG_GRAFFITI | Scribble | Graffiti | JT_ROGUE | sem efeito; PorGolpe 16 | reprovada | O texto pintado no chão não aparece: a unidade 0xB0 não tem desenho (o client põe o marcador quadrado liso, pelo código; o preview não o desenha). A pose difere: no GIF o Arruaceiro se agacha e se inclina; o nosso fica em pé com o braço estendido. Nome confere. A janela para digitar é interface (fora do escopo). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
+| 221 | RG_FLAGGRAFFITI | Piece | Pichar | JT_ROGUE | sem efeito; PorGolpe 16 | sem GIF | O Hercules não implementa a skill (sem caso em skill.cpp); nada a conferir. |
+| 222 | RG_CLEANER | Remover | Faxina | JT_ROGUE | sem efeito; PorGolpe 16 | sem GIF | O Hercules manda o uso sem dano e apaga as pinturas; a lista diz sem efeito. |
+| 1005 | RG_CLOSECONFINE | Close Confine | Confinamento | JT_ROGUE | Target 602; Ground 604; Success 602 | reprovada | Só o nome aparece. Faltam o alvo piscar em vermelho e tremer (602, só o som no dado) e as mãos de sombra nos dois (604: o sprite existe, mas está no papel de chão e a skill não cria unidade). A pose também difere: no GIF é um ataque com a adaga; a nossa é a de cast (falta a linha em motions). Conferido em renders (palco de preview, pacotes do Hercules simulados, fundo de grade) e no código, não em jogo. |
 | 228 | AM_PHARMACY | Prepare Potion | Preparar Poção | JT_ALCHEMIST | sem efeito; PorGolpe 16 | não conferida |  |
 | 229 | AM_DEMONSTRATION | Bomb | Fogo Grego | JT_ALCHEMIST | Ground 302; Hit 0 | não conferida |  |
 | 230 | AM_ACIDTERROR | Acid Terror | Terror Ácido | JT_ALCHEMIST | Caster 298; Hit 0; BeforeHit 298 | não conferida |  |
