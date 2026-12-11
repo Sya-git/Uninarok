@@ -64,8 +64,8 @@ namespace Uninarok.World.View
         public ServerClock Clock { get; private set; }
         public WorldSession Session { get; private set; }
         public WorldPresenter Presenter => _presenter;
-        /// <summary>O catálogo de skills carregado; nulo até carregar (ferramentas de dev).</summary>
-        internal SkillDatabase SkillDb => _skillDb;
+        /// <summary>O catálogo de skills carregado; nulo até carregar (ferramentas de dev). Só leitura (SPEC-0019 FR-1).</summary>
+        public SkillDatabase SkillDb => _skillDb;
         /// <summary>The map shown; null while none is.</summary>
         public MapData Map => _map;
         public string MapName { get; internal set; }

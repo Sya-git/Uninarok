@@ -163,6 +163,9 @@ namespace Uninarok.World
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
         public OwnSkills Skills { get; } = new OwnSkills(null);
 
+        /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
+        public int CharacterId => _flow.Context.CharacterId;
+
         /// <summary>Os casts em andamento do mapa (SPEC-0015 FR-5).</summary>
         public SkillCasts Casts { get; private set; } = new SkillCasts();
 

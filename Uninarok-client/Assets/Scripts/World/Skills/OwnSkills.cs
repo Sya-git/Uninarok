@@ -28,6 +28,9 @@ namespace Uninarok.World
 
         public int Count => _count;
 
+        /// <summary>Verdadeiro desde o primeiro SKILL_LIST (o do <c>connect_new</c>, H2); falso depois de <c>Reset</c> (SPEC-0019 FR-4).</summary>
+        public bool ListReceived { get; private set; }
+
         /// <summary>Muda a cada edição da lista, nunca por delays.</summary>
         public int Version { get; private set; }
 
@@ -77,6 +80,7 @@ namespace Uninarok.World
             var entries = p.Skills;
             int n = entries?.Length ?? 0;
             _count = 0;
+            ListReceived = true;
             if (n > _items.Length) _items = new OwnSkill[Math.Max(n, _items.Length * 2)];
             for (int i = 0; i < n; i++)
             {
@@ -144,6 +148,7 @@ namespace Uninarok.World
             _count = 0;
             _cooldowns = 0;
             DelayUntil = 0;
+            ListReceived = false;
             _warned.Clear();
             Refresh();
         }

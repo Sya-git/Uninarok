@@ -107,7 +107,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T2.2** [core] `OwnStatus` ganha `SkillPoints` (variável 12, `CharInfo.SkillPoint`, `Reset`) e `PARAMETER_CHANGE.md` é atualizado no mesmo commit. Plan §4.2, §7. (FR-2)
   *Done when:* `OwnStatusSkillPointTests` passa sem `[Ignore]`, e `PARAMETER_CHANGE.md` documenta a variável 12.
 
-- [ ] **T2.3** [quick] Acrescentar `WorldSession.CharacterId`, `OwnSkills.ListReceived` e tornar `WorldBootstrap.SkillDb` público (só leitura). Plan §3, §4.3, §7. (FR-1, FR-4)
+- [x] **T2.3** [quick] Acrescentar `WorldSession.CharacterId`, `OwnSkills.ListReceived` e tornar `WorldBootstrap.SkillDb` público (só leitura). Plan §3, §4.3, §7. (FR-1, FR-4)
   *Done when:* `WorldSessionTests` (ampliado) passa e `ListReceived` vira `false` no `Reset`.
 
 ## Phase 3: Modelo da janela (Uninarok.World, puro)
