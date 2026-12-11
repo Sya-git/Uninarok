@@ -10,7 +10,7 @@ namespace Uninarok.World.UI
     /// A janela de skills em grade (SPEC-0019 FR-1 a FR-7; PLAN-0019 4.5): abas verticais, grade de 7 colunas em pool por aba, rodapé
     /// com os pontos, Aplicar e Resetar, e um tooltip de um só <see cref="Label"/>. Só desenha o <see cref="SkillWindowModel"/> e repassa
     /// os eventos a ele. Thread principal. As células e os rótulos nascem uma vez; <see cref="Refresh"/> só escreve o que mudou.
-    /// Lista, personagem e minimizar são das tarefas seguintes (T4.5 a T4.8).
+    /// O modo lista (FR-9, <see cref="Mode"/>) usa as mesmas abas, rodapé e eventos, com <see cref="SkillRowView"/> no lugar das células.
     /// </summary>
     public sealed class SkillWindowView
     {
@@ -21,8 +21,10 @@ namespace Uninarok.World.UI
         sealed class TabPool
         {
             public Tab Tab;
-            public ScrollView Scroll;
+            public ScrollView Scroll;       // a grade
+            public ScrollView ListScroll;   // a lista (FR-9)
             public readonly List<SkillCellView> Cells = new List<SkillCellView>(64);
+            public readonly List<SkillRowView> Rows = new List<SkillRowView>(64);
         }
 
         readonly SkillWindowSkin _skin;
@@ -35,6 +37,7 @@ namespace Uninarok.World.UI
         readonly SkillButton _apply, _reset;
 
         SkillWindowModel _model;
+        SkillWindowMode _mode;
         int _shownVersion = -1, _shownIconVersion = -1;
         bool _tabsReady;
 
@@ -96,6 +99,21 @@ namespace Uninarok.World.UI
         /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 32 × 55, embaixo à esquerda).</summary>
         public Image PortraitImage { get; }
 
+        /// <summary>
+        /// FR-9: grade ou lista. A lista troca a grade pelo <see cref="ScrollView"/> de linhas, estreita a janela (o canto superior
+        /// esquerdo fica; a base reaplica o Clamp) e esconde o personagem. Pendentes, hover, rodapé e abas são os mesmos.
+        /// </summary>
+        public SkillWindowMode Mode
+        {
+            get => _mode;
+            set
+            {
+                if (_mode == value) return;
+                _mode = value;
+                ApplyMode();
+            }
+        }
+
         /// <summary>FR-6: o botão direito sobre uma skill (a janela de descrição é da T4.9).</summary>
         public event Action<int> SkillRightClicked;
 
@@ -112,8 +130,15 @@ namespace Uninarok.World.UI
         internal VisualElement TabHeader(SkillTab tab) => _pools[(int)tab].Tab.tabHeader;
         internal SkillCellView CellAt(SkillTab tab, int index) => _pools[(int)tab].Cells[index];
         internal int CellsIn(SkillTab tab) => _pools[(int)tab].Cells.Count;
+        internal SkillRowView RowAt(SkillTab tab, int index) => _pools[(int)tab].Rows[index];
+        internal int RowsIn(SkillTab tab) => _pools[(int)tab].Rows.Count;
+        internal ScrollView GridScroll(SkillTab tab) => _pools[(int)tab].Scroll;
+        internal ScrollView ListScroll(SkillTab tab) => _pools[(int)tab].ListScroll;
 
         // ---- números e textos, de tabelas feitas sob demanda (cada valor se aloca uma vez) ----
+
+        static readonly string[] Sps = new string[1000];
+        internal static string SpText(int n) => Cached(Sps, n, static v => "Sp : " + v);
 
         static readonly string[] Numbers = new string[1000];
         static readonly string[] Pluses = new string[1000];
@@ -149,8 +174,63 @@ namespace Uninarok.World.UI
             pool.Scroll.AddToClassList("skill-grid");
             pool.Scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             pool.Tab.Add(pool.Scroll);
+
+            // A lista (FR-9): rolagem vertical com a barra sempre visível, desenhada com as peças do cliente.
+            pool.ListScroll = new ScrollView(ScrollViewMode.Vertical) { name = "skill-list-" + tab };
+            pool.ListScroll.AddToClassList("skill-list");
+            pool.ListScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            pool.ListScroll.verticalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
+            pool.ListScroll.style.display = DisplayStyle.None;
+            StyleScroller(pool.ListScroll.verticalScroller);
+            pool.Tab.Add(pool.ListScroll);
+
             _tabs.Add(pool.Tab);
             _pools[(int)tab] = pool;
+        }
+
+        // Setas, trilho e polegar da barra com as imagens do cliente (scroll0*); peça ausente: o estilo padrão do Scroller.
+        void StyleScroller(Scroller scroller)
+        {
+            scroller.AddToClassList("skill-scroller");
+            if (_skin == null) return;
+            if (_skin.ScrollUp != null) scroller.lowButton.style.backgroundImage = new StyleBackground(_skin.ScrollUp);
+            if (_skin.ScrollDown != null) scroller.highButton.style.backgroundImage = new StyleBackground(_skin.ScrollDown);
+            VisualElement track = scroller.slider.Q("unity-tracker");
+            if (track != null && _skin.ScrollTrack != null) track.style.backgroundImage = new StyleBackground(_skin.ScrollTrack);
+            VisualElement thumb = scroller.slider.Q("unity-dragger");
+            if (thumb == null || _skin.ThumbMid == null) return;
+            thumb.style.backgroundImage = new StyleBackground(_skin.ThumbMid);
+            thumb.AddToClassList("skill-thumb");
+            if (_skin.ThumbTop != null) thumb.Add(ThumbEnd(_skin.ThumbTop, "skill-thumb__top"));
+            if (_skin.ThumbBottom != null) thumb.Add(ThumbEnd(_skin.ThumbBottom, "skill-thumb__bottom"));
+        }
+
+        static VisualElement ThumbEnd(Sprite sprite, string cls)
+        {
+            var end = new VisualElement { pickingMode = PickingMode.Ignore };
+            end.AddToClassList(cls);
+            end.style.backgroundImage = new StyleBackground(sprite);
+            return end;
+        }
+
+        // Escondido, ou o valor do USS (sem o inline).
+        static StyleEnum<DisplayStyle> HiddenOrDefault(bool hidden) =>
+            hidden ? new StyleEnum<DisplayStyle>(DisplayStyle.None) : new StyleEnum<DisplayStyle>(StyleKeyword.Null);
+
+        void ApplyMode()
+        {
+            bool list = _mode == SkillWindowMode.List;
+            Window.EnableInClassList("skill-window--list", list);
+            // O personagem só aparece na grade (decisão do responsável, PLAN-0019 D28).
+            PortraitImage.style.display = HiddenOrDefault(list);
+            _tooltip.style.display = DisplayStyle.None;
+            for (int i = 0; i < _pools.Length; i++)
+            {
+                _pools[i].Scroll.style.display = HiddenOrDefault(list);
+                _pools[i].ListScroll.style.display = list ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            _shownVersion = -1;   // redesenha no modo novo
+            Refresh();
         }
 
         public void Bind(SkillWindowModel model)
@@ -196,7 +276,8 @@ namespace Uninarok.World.UI
                 pool.Tab.tabHeader.style.display = has ? DisplayStyle.Flex : DisplayStyle.None;
                 pool.Tab.tabHeader.EnableInClassList("skill-tab--missing", has && _model.TabMissing(tab));
                 if (!has) continue;
-                BindTab(tab, pool);
+                if (_mode == SkillWindowMode.List) BindRows(tab, pool);
+                else BindTab(tab, pool);
             }
             if (_tabs.selectedTabIndex < 0 || !_model.HasTab((SkillTab)_tabs.selectedTabIndex)) ShowTab(SkillTab.First);
             else if (!_tabsReady) MarkSelected();
@@ -233,6 +314,33 @@ namespace Uninarok.World.UI
                 }
                 pool.Cells[i].Bind(in c, name, icon, _model.CanStep(tab, i, -1), _model.CanStep(tab, i, 1));
             }
+        }
+
+        // FR-9: uma linha por skill da aba (RowCount); o pool só muda quando o número de linhas muda.
+        void BindRows(SkillTab tab, TabPool pool)
+        {
+            int count = _model.RowCount(tab);
+            while (pool.Rows.Count < count)
+            {
+                var row = new SkillRowView(this, _skin, tab);
+                pool.Rows.Add(row);
+                pool.ListScroll.contentContainer.Add(row);
+            }
+            for (int i = pool.Rows.Count - 1; i >= count; i--)
+            {
+                pool.Rows[i].RemoveFromHierarchy();
+                pool.Rows.RemoveAt(i);
+            }
+            for (int i = 0; i < count; i++) pool.Rows[i].Bind(_model, tab, _model.RowCell(tab, i));
+        }
+
+        internal string NameOf(int skillId) => _names(skillId);
+
+        internal Sprite IconOf(int skillId)
+        {
+            Sprite icon = null;
+            _icons?.TryGet(skillId, out icon);
+            return icon;
         }
 
         // Sem pendentes: "Pontos de habilidade: N". Com pendentes: "restantes(pendentes) / total", os pendentes em vermelho (FR-3).
@@ -283,7 +391,7 @@ namespace Uninarok.World.UI
         {
             if (_model == null) return;
             _model.Hover(tab, index);
-            int id = CellAt(tab, index).SkillId;
+            int id = _model.Cell(tab, index).SkillId;   // do modelo: vale para a célula da grade e para a linha da lista
             if (id != 0)
             {
                 string name = _names(id);

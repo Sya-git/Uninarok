@@ -290,6 +290,210 @@
     color: rgb(130, 130, 130);
 }
 
+/* ---- Modo lista (FR-9; PLAN-0019 4.9). Medidas 1080p da captura da lista; o canto superior esquerdo da janela não muda. ---- */
+.skill-window--list {
+    width: 238px;
+}
+
+.skill-window--list .ui-window__content {
+    height: 261px;
+}
+
+.skill-window--list .skill-footer__points {
+    margin-left: 5px;
+}
+
+.skill-window--list .skill-button--apply {
+    width: 41px;
+}
+
+.skill-window--list .skill-button--reset {
+    width: 42px;
+}
+
+.skill-list {
+    flex-grow: 1;
+}
+
+.skill-list .unity-scroll-view__content-container {
+    margin-top: 8px;
+}
+
+/* Barra de rolagem: cerca de 8 de largura, junto da borda direita, com setas em cima e embaixo. */
+.skill-scroller.unity-scroller--vertical {
+    width: 8px;
+    background-color: rgb(225, 225, 225);
+    border-width: 0;
+}
+
+.skill-scroller .unity-scroller__low-button,
+.skill-scroller .unity-scroller__high-button {
+    width: 8px;
+    height: 8px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgb(120, 150, 215);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.skill-scroller .unity-base-slider__tracker {
+    background-color: rgb(225, 225, 225);
+    border-width: 0;
+}
+
+.skill-scroller .unity-base-slider__dragger {
+    width: 8px;
+    margin: 0;
+    border-width: 0;
+    background-color: rgb(120, 150, 215);
+}
+
+.skill-thumb__top {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 4px;
+}
+
+.skill-thumb__bottom {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    height: 4px;
+}
+
+.skill-row {
+    height: 23.5px;
+    flex-shrink: 0;
+}
+
+.skill-row__back {
+    position: absolute;
+    left: 16px;
+    top: -2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.skill-row--blue .skill-row__back {
+    background-color: rgba(115, 156, 238, 0.55);
+}
+
+.skill-row--red .skill-row__back {
+    background-color: rgba(232, 96, 96, 0.60);
+}
+
+.skill-row__icon {
+    position: absolute;
+    left: 18px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.skill-row__icon--unlearned {
+    -unity-background-image-tint-color: rgb(120, 120, 120);
+    opacity: 0.55;
+}
+
+.skill-row__need {
+    position: absolute;
+    left: 34px;
+    top: -3px;
+    margin: 0;
+    padding: 0;
+    color: rgb(0, 0, 0);
+    font-size: 8px;
+}
+
+.skill-row__pending {
+    position: absolute;
+    left: 34px;
+    top: 14px;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 0, 0);
+    font-size: 9px;
+}
+
+.skill-row__levelup {
+    position: absolute;
+    left: 44.5px;
+    top: 3.5px;
+    width: 17px;
+    height: 17px;
+}
+
+.skill-row__levelup--text {
+    background-color: rgb(205, 220, 245);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+    justify-content: center;
+    align-items: center;
+}
+
+.skill-row__levelup-label {
+    margin: 0;
+    padding: 0;
+    font-size: 6px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-row__name {
+    position: absolute;
+    left: 70px;
+    top: 0;
+    right: 4px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.skill-row__name--unlearned {
+    color: rgb(150, 150, 150);
+}
+
+.skill-row__levels {
+    position: absolute;
+    left: 70px;
+    top: 11px;
+    height: 11px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-row__level {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-row__chosen--lower {
+    color: rgb(255, 64, 160);
+}
+
+.skill-row__info {
+    position: absolute;
+    left: 171px;
+    top: 11px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+}
+
 .skill-tooltip {
     position: absolute;
     display: none;

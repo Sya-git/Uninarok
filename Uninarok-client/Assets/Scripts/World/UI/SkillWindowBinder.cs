@@ -38,8 +38,10 @@ namespace Uninarok.World.UI
         ISkillLevelStore _testStore;
         bool _testSources;
         SkillWindowPortrait _testPortrait;
+        bool _testModeStore;
 
         InputAction _action;
+        PlayerPrefsSkillWindowModeStore _modeStore;   // FR-9: o modo grade/lista lembrado
         UiWindowManager _subscribedTo;
         SkillWindowModel _model;
         SkillWindowView _view;
@@ -77,6 +79,10 @@ namespace Uninarok.World.UI
             _testStore = store;
         }
 
+        // Só para os testes: liga o PlayerPrefs do modo grade/lista (FR-9). Sem isto, com as fontes dos testes o modo não é lido nem gravado,
+        // para o valor do computador de quem roda os testes não entrar neles.
+        internal void UseModeStore() => _testModeStore = true;
+
         // Só para os testes: o portrait pronto (com o carregador do teste), no lugar do que o jogo cria com o WorldPresenter.
         internal void UsePortrait(SkillWindowPortrait portrait) => _testPortrait = portrait;
 
@@ -111,11 +117,12 @@ namespace Uninarok.World.UI
 
             _model.Sync(session, db, Clock.Now);
             _view.Refresh();
+            if (_modeStore != null) _view.Mode = _modeStore.Load();   // FR-9: reabre no modo lembrado
             _view.ShowTab(_model.CurrentClassTab);
             windows.Open(_view.Window);
             _hoverChangesSeen = _model.HoverChanges;
             _portraitOpen = false;
-            UpdatePortrait();   // T4.7: só no modo grade
+            if (_view.Mode == SkillWindowMode.Grid) UpdatePortrait();   // o personagem só aparece na grade (FR-9, D28)
         }
 
         void CreateWindow(UiWindowManager windows)
@@ -125,11 +132,27 @@ namespace Uninarok.World.UI
             UiSkin skin = _testSources ? _testSkin : Root.Skin;
             _view = new SkillWindowView(skin, SkillSkin, Style, _icons, NameOf);
             _view.Bind(_model);
+            if (!_testSources || _testModeStore) _modeStore = new PlayerPrefsSkillWindowModeStore();
+
+            _view.Window.ShowMinimize = true;   // FR-9: o minimizar da base alterna grade e lista
+            _view.Window.MinimizeClicked += OnMinimize;
 
             Vector2 size = PanelSize();
             windows.Add(_view.Window, new Vector2(DefaultPositionRatio.x * size.x, DefaultPositionRatio.y * size.y));
             windows.Closed += OnClosed;
             _subscribedTo = windows;
+        }
+
+        // FR-9: alterna grade e lista e grava o modo. O canto superior esquerdo fica no lugar (a base reaplica o Clamp com o tamanho novo);
+        // pendentes e hover são do modelo e não mudam. O personagem fecha na lista e reabre na grade.
+        void OnMinimize()
+        {
+            if (_view == null) return;
+            SkillWindowMode mode = _view.Mode == SkillWindowMode.Grid ? SkillWindowMode.List : SkillWindowMode.Grid;
+            _view.Mode = mode;
+            _modeStore?.Save(mode);
+            if (mode == SkillWindowMode.List) ClosePortrait();
+            else if (IsOpen) UpdatePortrait();
         }
 
         // O tamanho do painel em pixels de painel; antes de o painel existir, o da tela.
@@ -175,7 +198,7 @@ namespace Uninarok.World.UI
             if (IsOpen)
             {
                 _view.Refresh();
-                UpdatePortrait();
+                if (_view.Mode == SkillWindowMode.Grid) UpdatePortrait();
             }
         }
 

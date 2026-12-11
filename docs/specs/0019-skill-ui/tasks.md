@@ -153,7 +153,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T4.6** [core] Criar `SkillWindowPortrait` (cópia de `UnitView` na camada `UiPortrait`, câmera e `RenderTexture` por abertura, `Sit`, `Doridori` por `Tick`, `SetLook`) e ligá-lo ao binder. Plan §4.8, D20-D22. (FR-8)
   *Done when:* `SkillWindowPortraitPlayTests` passa: câmera criada e destruída, `Sit`, `Doridori` alterna a cabeça a cada 150 ms por 2 s, e o `UnitView` do mapa e o modelo não mudam.
 
-- [ ] **T4.7** [core] Modo lista: `SkillRowView`, `ScrollView` com barra visível, `ShowMinimize` e `MinimizeClicked` alternando o modo e gravando-o, canto superior esquerdo no lugar, personagem só na grade. Plan §4.5, §4.6, §4.9, D27, D28. (FR-9)
+- [x] **T4.7** [core] Modo lista: `SkillRowView`, `ScrollView` com barra visível, `ShowMinimize` e `MinimizeClicked` alternando o modo e gravando-o, canto superior esquerdo no lugar, personagem só na grade. Plan §4.5, §4.6, §4.9, D27, D28. (FR-9)
   *Done when:* `SkillWindowListPlayTests` passa (linha de Curar com `◄ Nv : 5 / 5 ►` e `Sp : 25`, `Lv UP` só nas `Raisable`, modo lembrado ao reabrir).
 
 - [ ] **T4.8** [core] Escrever e passar `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, sem alocação por frame. Plan §5, §6. (FR-1, FR-8, FR-9)
