@@ -4,7 +4,7 @@ using UnityEngine.Audio;
 
 namespace Uninarok.Audio
 {
-    // SPEC-0013 FR-5, FR-6, FR-7, FR-11, FR-12, plan 4.1.
+    // SPEC-0013 FR-5, FR-6, FR-7, FR-11, FR-12, plan 4.1; SPEC-0016 FR-2, FR-5, FR-6, plano 4.1.
     [CreateAssetMenu(menuName = "Uninarok/Audio/Sound Settings")]
     public sealed class SoundSettings : ScriptableObject
     {
@@ -23,6 +23,13 @@ namespace Uninarok.Audio
         // Engine wiring (not rules): source prefabs and pool warm-up sizes.
         public AudioSource Source3D, SourceUi;
         public int Warm3D = 64, WarmUi = 8;
+        // Música e ambiente (SPEC-0016). Sem tabela, categoria ou prefab, o player correspondente fica vazio.
+        public MusicTable MusicTable;
+        public SoundCategory MusicCategory, AmbientCategory;
+        [Min(0f)] public float MusicFadeSeconds = 1f;      // 0 = sem fade
+        public bool MuteMusicUnfocused;                    // desligado
+        [Min(0f)] public float AmbientStartDelayMax = 4f;  // atraso inicial sorteado por fonte; 0 = juntas
+        public AudioSource SourceAmbient;
 
         public event Action Changed;                      // raised by OnValidate (editor); the centre rebuilds
 

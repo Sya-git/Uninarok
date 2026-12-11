@@ -3,12 +3,15 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
+using Uninarok.Audio.Testing;
 
 namespace Uninarok.Audio.Tests
 {
     // SPEC-0013 FR-5, FR-10, plan 4.7. The shipped assets (Assets/Settings/Audio): every category's output
     // mixer exposes its volume parameter and routes into Master.mixer's Master group, Master.mixer exposes
     // MasterVolume, and a source the centre starts with the real settings routes to its category's Output.
+    // SPEC-0016 FR-5, plano 4.1, D11: a música sai pelo mixer da categoria; o volume do jogador vai só para o mixer
+    // e o da faixa para a fonte.
     public sealed class SoundMixerRoutingTests
     {
         const string SettingsPath = "Assets/Settings/Audio/SoundSettings.asset";
@@ -74,6 +77,64 @@ namespace Uninarok.Audio.Tests
             var settings = LoadSettings();
             Assert.IsTrue(Exposed(settings.MasterMixer).Contains(settings.MasterVolumeParameter));
             Assert.AreEqual("MasterVolume", settings.MasterVolumeParameter);
+        }
+
+        [Test]
+        public void ShippedSettings_WireTheMusic_WithTheCategoryAtVolumeOne_FR5()
+        {
+            var settings = LoadSettings();
+            Assert.IsNotNull(settings.MusicTable, "MusicTable");
+            Assert.IsNotNull(settings.MusicCategory, "MusicCategory");
+            Assert.AreEqual("music", settings.MusicCategory.Id);
+            Assert.AreEqual("MusicVolume", settings.MusicCategory.VolumeParameter);
+            int index = System.Array.FindIndex(settings.Categories, c => c.Category == settings.MusicCategory);
+            Assert.GreaterOrEqual(index, 0, "music is not in Categories");
+            Assert.AreEqual(1f, settings.Categories[index].Volume);
+        }
+
+        [Test]
+        public void MusicPlayerVolume_WritesOnlyTheMixerParameter_AndLeavesTheSource_FR5()
+        {
+            var settings = LoadSettings();
+            using (var kit = new SoundCentreKit())
+            using (var centre = new SoundCentre(settings, kit.Loader, kit.Mixers, kit.Clock, kit.RootObject.transform, 1))
+            using (var music = new MusicPlayer(settings.MusicTable, settings.MusicCategory, settings.SourceUi, centre,
+                new FakeMusicClipLoader(kit.Clock), kit.Clock, kit.RootObject.transform))
+            {
+                Assert.IsTrue(music.PlayTrack(settings.MusicTable.Tracks[0].File));
+                for (int i = 0; i < 40; i++)
+                {
+                    kit.Clock.NowSeconds += 0.05;
+                    music.Tick();
+                }
+
+                Assert.AreSame(settings.MusicCategory.Output, music.Source.outputAudioMixerGroup);
+                float sourceVolume = music.Source.volume;
+                Assert.AreEqual(settings.MusicTable.Tracks[0].Volume, sourceVolume, 0.0001f);
+                kit.Mixers.Sets.Clear();
+
+                music.Volume = 0.5f;
+                music.Tick();
+
+                Assert.AreEqual(1, kit.Mixers.Sets.Count);
+                Assert.AreSame(settings.MusicCategory.Output.audioMixer, kit.Mixers.Sets[0].mixer);
+                Assert.AreEqual("MusicVolume", kit.Mixers.Sets[0].parameter);
+                Assert.AreEqual(SoundMixerLevel.ToDecibels(0.5f), kit.Mixers.Sets[0].decibels, 0.0001f);
+                Assert.AreEqual(0.5f, music.Volume);
+                Assert.AreEqual(sourceVolume, music.Source.volume);
+            }
+        }
+
+        [Test]
+        public void MusicTrackVolume_GoesToTheSource_FR5()
+        {
+            using (var kit = new MusicPlayerKit())
+            {
+                kit.Start();
+                kit.Settle("prontera");
+
+                Assert.AreEqual(0.8f, kit.SourceVolume, 0.0001f);
+            }
         }
 
         [Test]

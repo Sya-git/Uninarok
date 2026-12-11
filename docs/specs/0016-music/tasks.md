@@ -39,7 +39,7 @@
 - [x] **T2.2** [core] Implementar `AddressablesMusicClipLoader` (plano §4.3). (FR-1)
   *Done when:* o projeto compila sem erros. O carregamento real é testado em T6.2.
 
-- [ ] **T2.3** [core] Ligar a música ao `SoundSystem`: campos novos de `SoundSettings` (plano §4.1, inclusive os do ambiente), categoria `Music`, `SoundSystem.Music` nunca nulo, tick no `SoundCentreDriver.LateUpdate` e descarte no `Shutdown`. Volume do jogador pelo mixer e da faixa na fonte (plano §4.1, D11). (FR-2, FR-5, FR-6)
+- [x] **T2.3** [core] Ligar a música ao `SoundSystem`: campos novos de `SoundSettings` (plano §4.1, inclusive os do ambiente), categoria `Music`, `SoundSystem.Music` nunca nulo, tick no `SoundCentreDriver.LateUpdate` e descarte no `Shutdown`. Volume do jogador pelo mixer e da faixa na fonte (plano §4.1, D11). (FR-2, FR-5, FR-6)
   *Done when:* a parte de música de `SoundMixerRoutingTests` passa e o `SoundSystem` vazio tem `Music` não nulo.
 
 ## Fase 3: Som ambiente

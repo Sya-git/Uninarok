@@ -36,6 +36,55 @@ namespace Uninarok.Audio.Tests
         }
 
         [Test]
+        public void EmptySoundSystem_HasANonNullMusic_FR2()
+        {
+            SoundSystem.Shutdown();
+
+            Assert.IsNotNull(SoundSystem.Music);
+            Assert.IsNull(SoundSystem.Music.CurrentTrack);
+            Assert.IsFalse(SoundSystem.Music.PlayTrack("1"));
+            SoundSystem.Music.EnterMap("prontera");
+            SoundSystem.Music.CloseSession();
+        }
+
+        [Test]
+        public void Boot_WithoutMusicWiring_WarnsAndKeepsTheOtherSounds()
+        {
+            using (var kit = new SoundCentreKit())
+            {
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Audio\].*music is off"));
+
+                SoundSystem.Boot(kit.Settings);
+
+                Assert.IsNotNull(SoundSystem.Game);
+                Assert.IsNotNull(SoundSystem.Music);
+                Assert.IsNotInstanceOf<MusicPlayer>(SoundSystem.Music);
+            }
+        }
+
+        [Test]
+        public void Boot_WithMusicWiring_BuildsThePlayer_TickedByTheDriver_AndShutdownDropsIt_FR2()
+        {
+            using (var kit = new MusicPlayerKit())
+            {
+                var settings = kit.Sound.Settings;
+                settings.MusicTable = kit.Table;
+                settings.MusicCategory = kit.Category;
+
+                SoundSystem.Boot(settings);
+
+                var music = SoundSystem.Music as MusicPlayer;
+                Assert.IsNotNull(music);
+                Assert.AreSame(music, Object.FindAnyObjectByType<SoundCentreDriver>().Music);
+
+                SoundSystem.Shutdown();
+
+                Assert.IsNotNull(SoundSystem.Music);
+                Assert.AreNotSame(music, SoundSystem.Music);
+            }
+        }
+
+        [Test]
         public void Boot_WithSettings_BuildsRootListenerAndDriver()
         {
             using (var kit = new SoundCentreKit())
