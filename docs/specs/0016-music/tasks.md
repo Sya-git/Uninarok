@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - `AddressableAssetSettings.asset` e `AssetGroups/audio.asset` têm alterações locais do dono: elas ficam como estão e fora de todo commit. Em T1.4, só a entrada do grupo `audio-bgm` entra no commit de `AddressableAssetSettings.asset`. T6.2 depende de T1.4.
