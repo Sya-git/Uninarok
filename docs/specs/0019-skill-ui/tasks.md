@@ -101,7 +101,7 @@ Pré-requisitos cliente × servidor (107)
 
 ## Phase 2: Pontos de skill e sessão
 
-- [ ] **T2.1** [core] Escrever `OwnStatusSkillPointTests` antes do código, com `[Ignore]`. Plan §6. (FR-2)
+- [x] **T2.1** [core] Escrever `OwnStatusSkillPointTests` antes do código, com `[Ignore]`. Plan §6. (FR-2)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
 - [ ] **T2.2** [core] `OwnStatus` ganha `SkillPoints` (variável 12, `CharInfo.SkillPoint`, `Reset`) e `PARAMETER_CHANGE.md` é atualizado no mesmo commit. Plan §4.2, §7. (FR-2)
