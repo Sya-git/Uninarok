@@ -18,7 +18,7 @@ namespace Uninarok.Effects.Tests
 
         static readonly string[] WarpKeys =
         {
-            Warp + "sparkle.quad", Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder",
+            Warp + "sparkle.quad", Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder", Warp + "column.cylinder",
         };
         const string TrapKey = "model/외부소품/트랩01.rsm";
 
@@ -87,6 +87,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(new[] { "texture/effect/pok1.tga" }, Load(Warp + "sparkle.quad").TextureNames);
             Assert.AreEqual(new[] { "texture/effect/ring_blue.tga" }, Load(Warp + "ring_outer.cylinder").TextureNames);
             Assert.AreEqual(new[] { "texture/effect/ring_blue.tga" }, Load(Warp + "ring_inner.cylinder").TextureNames);
+            Assert.AreEqual(new[] { "texture/effect/ring_blue.tga" }, Load(Warp + "column.cylinder").TextureNames);
             Assert.IsFalse(Load(Warp + "sparkle.quad").TextureNames.Any(n => n.EndsWith("pok1.bmp")));
         }
 
@@ -108,7 +109,7 @@ namespace Uninarok.Effects.Tests
         [Test]
         public void Cylinders_HaveAtLeast3Sides_AndCurvesCoverZeroToOne()
         {
-            foreach (var key in new[] { Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder" })
+            foreach (var key in new[] { Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder", Warp + "column.cylinder" })
             {
                 var d = Load(key).Authored;
                 Assert.GreaterOrEqual(d.Sides, 3, key);
@@ -116,6 +117,24 @@ namespace Uninarok.Effects.Tests
                 Assert.IsTrue(CoversZeroToOne(d.RadiusScale), key + " RadiusScale");
                 Assert.IsTrue(CoversZeroToOne(d.HeightScale), key + " HeightScale");
             }
+        }
+
+        // SPEC-0014 FR-10, PLAN-0014 D42: a coluna do Portal (317), um cilindro reto da largura do anel de dentro (raio 0,7 célula),
+        // claro (alpha 0,5) e alto, que sobe em cerca de 0,4 s e fica; medido no GIF.
+        [Test]
+        public void WarpColumn_IsAStraightBrightColumnAsWideAsTheInnerRing()
+        {
+            var a = Load(Warp + "column.cylinder");
+            var d = a.Authored;
+            Assert.AreEqual(EffectKind.Cylinder, a.Kind);
+            Assert.AreEqual((0.7f, 0.7f), (d.BottomRadius, d.TopRadius), "reta, do raio do anel de dentro");
+            Assert.GreaterOrEqual(d.Height, 7f, "passa do alto do quadro do GIF");
+            Assert.AreEqual(0.5f, d.MaxAlpha, 1e-6f);
+            Assert.GreaterOrEqual(a.Length, 25f, "fica pelo portal inteiro");
+            Assert.AreEqual(0f, d.HeightScale.Evaluate(0f), 1e-4f, "começa no chão");
+            Assert.AreEqual(1f, d.HeightScale.Evaluate(0.5f / a.Length), 1e-4f, "de pé em meio segundo");
+            Assert.AreEqual(1f, d.Alpha.Evaluate(0.5f), 1e-4f, "não apaga");
+            foreach (var line in a.Doubtful) StringAssert.Contains("source rustnarok", line);
         }
 
         [Test]
@@ -143,7 +162,7 @@ namespace Uninarok.Effects.Tests
 
             foreach (var f in quadFields)
                 Assert.IsTrue(HasLine(Load(Warp + "sparkle.quad"), f), "sparkle.quad Doubtful lacks " + f);
-            foreach (var key in new[] { Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder" })
+            foreach (var key in new[] { Warp + "ring_outer.cylinder", Warp + "ring_inner.cylinder", Warp + "column.cylinder" })
                 foreach (var f in cylFields)
                     Assert.IsTrue(HasLine(Load(key), f), key + " Doubtful lacks " + f);
             Assert.IsTrue(HasLine(Load(TrapKey), "Length"), "trap Doubtful lacks Length");

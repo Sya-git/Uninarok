@@ -20,6 +20,8 @@ perblow-damagetype,14,,Lead,1,
 perblow-except,MG_COLDBOLT,none,Lead,1,bolts have no by-blow effect
 perblow-except,MG_FIREBOLT,none,Lead,1,bolts have no by-blow effect
 perblow-except,MG_LIGHTNINGBOLT,none,Lead,1,bolts have no by-blow effect
+perblow-except,SM_MAGNUM,none,Lead,1,the reference shows no by-blow flash; 17 already plays on the caster
+perblow-except,KN_BRANDISHSPEAR,none,Lead,1,the GIF shows the 144 once on the caster (Caster row); effects.txt caster 57 144 would play it again per target (PLAN-0014 4.9)
 perblow-except,11-21,none,Lead,1,no by-blow effect
 perblow-except,27,none,Lead,1,no by-blow effect
 perblow-except,29-30,none,Lead,1,no by-blow effect
@@ -240,6 +242,7 @@ unit,129,316,Lead,1,UNT_PRE_WARPPORTAL
 unit,131,319,Lead,1,UNT_SANCTUARY
 unit,132,318,Lead,1,UNT_MAGNUS
 unit,133,141,Lead,1,UNT_PNEUMA
+unit,134,none,Server,0,UNT_DUMMYSKILL 0x86: no drawing and no marker (Hercules skill.h: These show no effect on the client; PLAN-0014 D38)
 unit,135,138,Lead,1,UNT_FIREPILLAR_WAITING
 unit,141,74,Lead,1,UNT_ICEWALL
 unit,142,95,Lead,1,UNT_QUAGMIRE

@@ -156,5 +156,32 @@ namespace Uninarok.RoImport.Tests.Effects
             Assert.AreEqual(RoStatus.Updated, Convert(second, Bmp).Status);
             Assert.AreEqual(RoStatus.Skipped, Convert(second, Tga).Status);
         }
+
+        // TASKS-0012 T21.2 (PLAN-0012 D69): a borda esmaecida zera a borda, fica no userData sem estragar a chave, e ligá-la
+        // converte de novo só a textura listada.
+        [Test]
+        public void EdgeFade_ZeroesTheBorder_IsInTheUserdata_AndConvertsOnlyTheListedTexture()
+        {
+            var source = Source();
+            var first = Context(source, Rules(RoEffectKey.Pink, RoEffectKey.None));
+            Convert(first, Bmp);
+            Convert(first, Tga);
+            first.SaveLedgers();
+            Assert.AreEqual(string.Empty, RoEffectTextureConverter.FadeOf(Output(Bmp)));
+
+            var faded = Rules(RoEffectKey.Pink, RoEffectKey.None);
+            faded.EdgeFades = new[] { (RoPath.Parse(Bmp), 0.125f) };
+            var second = Context(source, faded);
+            Assert.AreEqual(RoStatus.Updated, Convert(second, Bmp).Status);
+            Assert.AreEqual(RoStatus.Skipped, Convert(second, Tga).Status);
+            Assert.AreEqual("0.125", RoEffectTextureConverter.FadeOf(Output(Bmp)));
+            Assert.AreEqual(RoEffectKey.Pink, RoEffectTextureConverter.KeyOf(Output(Bmp)), "a chave continua legível");
+            Assert.IsTrue(new RoPngCodec().TryDecode(File.ReadAllBytes(RoImportTestRoot.FullPath(Output(Bmp))), out var pixels));
+            Assert.AreEqual(0, pixels.GetPixel(1, 0).a, "a borda some (sem a faixa, 255)");
+            second.SaveLedgers();
+
+            var third = Context(source, faded);
+            Assert.AreEqual(RoStatus.Skipped, Convert(third, Bmp).Status, "mesma faixa: nada muda");
+        }
     }
 }

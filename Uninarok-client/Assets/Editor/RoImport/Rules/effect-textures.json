@@ -3,5 +3,12 @@
     "DefaultWithAlpha": "None",
     "PinkTolerance": 0,
     "BlackTolerance": 8,
-    "Overrides": []
+    "Overrides": [],
+    "EdgeFade": [
+        { "Path": "texture/effect/ring_b.bmp", "Band": 0.125 },
+        { "Path": "texture/effect/invenom_ring.bmp", "Band": 0.125 },
+        { "Path": "texture/effect/fire_smoke_c.bmp", "Band": 0.125 },
+        { "Path": "texture/effect/fire_smoke_d.bmp", "Band": 0.125 },
+        { "Path": "texture/effect/freeze_ice_part.bmp", "Band": 0.125 }
+    ]
 }

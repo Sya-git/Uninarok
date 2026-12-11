@@ -68,10 +68,15 @@ namespace Uninarok.World.View
         internal SkillDatabase SkillDb => _skillDb;
         /// <summary>The map shown; null while none is.</summary>
         public MapData Map => _map;
-        public string MapName { get; private set; }
+        public string MapName { get; internal set; }
+        /// <summary>Verdadeiro depois do carregamento do mapa, com ou sem cena (SPEC-0016 plano 4.5).</summary>
+        public bool MapReady => _mapReady;
 
         /// <summary>The map is loaded and the world begins, or ends (null data: no map, or one that can not be shown).</summary>
         public event Action<MapData> MapChanged;
+
+        /// <summary>O fluxo saiu do mundo: fim da sessão no mapa, não uma troca de mapa (SPEC-0016 FR-2, plano 4.5).</summary>
+        public event Action WorldLeft;
 
         void Start()
         {
@@ -262,13 +267,19 @@ namespace Uninarok.World.View
                 if (result == MapSceneLoader.Result.MissingScene) Debug.LogWarning($"[World] map '{MapName}' has no converted scene, or it is not registered (Tools/Ragnarok/Register Map Scenes): it is tracked but not shown");
                 else if (result == MapSceneLoader.Result.Failed) Debug.LogWarning($"[World] the scene of map '{MapName}' could not be loaded: it is tracked but not shown");
 
-                _map = result == MapSceneLoader.Result.Loaded ? root.Data : null;
-                Session.BeginMap(_map);
-                _mapReady = true;
-                if (_map != null && _presenter != null) ShowMap();
-                MapChanged?.Invoke(_map);
+                CompleteMap(result == MapSceneLoader.Result.Loaded ? root.Data : null);
                 _flow.MapLoaded();
             });
+        }
+
+        // Fim do carregamento; mapa nulo: sem cena para mostrar.
+        internal void CompleteMap(MapData map)
+        {
+            _map = map;
+            Session?.BeginMap(_map);
+            _mapReady = true;
+            if (_map != null && _presenter != null) ShowMap();
+            MapChanged?.Invoke(_map);
         }
 
         // The own character is on the screen before the first frame of the map (FR-12).
@@ -301,14 +312,16 @@ namespace Uninarok.World.View
             MapChanged?.Invoke(null);
         }
 
-        void OnStateChanged(FlowState state)
+        internal void OnStateChanged(FlowState state)
         {
             if (state == FlowState.LoadingMap || state == FlowState.InGame) return;
             LeaveMap();
             if (state != FlowState.ConnectingToMap) _presenter?.ForgetOwn();
             _loads++;
             // Between two map servers the scene stays: the new one may ask for the same.
-            if (state != FlowState.ConnectingToMap) _scenes.Unload();
+            if (state == FlowState.ConnectingToMap) return;
+            _scenes?.Unload();
+            WorldLeft?.Invoke();
         }
 
         // ---- the frame ----

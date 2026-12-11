@@ -16,7 +16,8 @@
 // the client). EffectMaterials sets 0.5 for pairs whose source factor is not SrcAlpha (for example One / Zero), where the
 // converted texture's RGB under a keyed texel would otherwise draw (plan D37); 0 keeps every texel.
 // _AlphaFloor: the texture alpha is remapped to saturate((a - f) / (1 - f)) before the cutoff and the blend, so a glow's long
-// low-alpha tail that the texture clips at its edge vanishes smoothly instead of showing a square in linear blending (plan D39).
+// low-alpha tail that the texture clips at its edge vanishes smoothly instead of showing a square (plan D39, D69). The project
+// is Gamma (plan D68), so the fixed-function blend mixes in gamma space, as the original client.
 // 0 leaves the alpha as it is.
 Shader "Uninarok/RoEffect"
 {

@@ -154,6 +154,14 @@ namespace Uninarok.Effects
             Encapsulate(center, quads.Reach * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
         }
 
+        /// <summary>Quantas submalhas (páginas de atlas) o lote de sprite <paramref name="batch"/> ocupa; o próximo lote vem
+        /// logo depois delas.</summary>
+        internal int SpritePages(int batch)
+        {
+            var quads = writer.SpriteOf(batch);
+            return quads != null ? quads.Pages.Length : 1;
+        }
+
         /// <summary>Bounds do que foi escrito no frame, no espaço do objeto; false quando nada foi escrito.</summary>
         internal bool TryGetBounds(out Bounds bounds)
         {

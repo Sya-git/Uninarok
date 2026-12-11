@@ -224,6 +224,7 @@ namespace Uninarok.RoImport.Core.Skills
                     r.Flags = Set(r.Flags, SkillFlags.FreeCastNormal, row.FreeCastNormal);
                     r.Flags = Set(r.Flags, SkillFlags.FreeCastReduced, row.FreeCastReduced);
                     r.Flags = Set(r.Flags, SkillFlags.HealAmount, row.HealAmount);
+                    r.Flags = Set(r.Flags, SkillFlags.NameOnUse, row.NameOnUse);
                     if (row.HideName.HasValue || row.HideCastBar.HasValue || row.HideCastAura.HasValue)
                     {
                         r.HideSource = row.Source;
@@ -575,6 +576,7 @@ namespace Uninarok.RoImport.Core.Skills
                 HeightOffset = row.Height ?? 0f,
                 Scale = row.Scale ?? 1f,
                 Direction = row.Direction ?? EffectDirection.None,
+                Once = row.Once,
             };
         }
 
@@ -729,7 +731,7 @@ namespace Uninarok.RoImport.Core.Skills
             return a.Kind == b.Kind && a.Asset == b.Asset && SoundKey.Comparer.Equals(a.Wav, b.Wav) && a.DelayMs == b.DelayMs &&
                    a.DurationMs == b.DurationMs && a.Loop == b.Loop && Math.Max((byte)1, a.Duplicates) == Math.Max((byte)1, b.Duplicates) &&
                    a.DuplicateIntervalMs == b.DuplicateIntervalMs && a.Attached == b.Attached && a.HeightOffset == b.HeightOffset &&
-                   a.Scale == b.Scale && a.Direction == b.Direction;
+                   a.Scale == b.Scale && a.Direction == b.Direction && a.Once == b.Once;
         }
 
         static string Describe(IEnumerable<EffectPart> parts)
@@ -978,8 +980,8 @@ namespace Uninarok.RoImport.Core.Skills
                         case RoEffectsTxtRole.StruckCaster:
                         case RoEffectsTxtRole.UsedCaster:
                         case RoEffectsTxtRole.GroundCaster: Give(SkillEffectRole.Caster, r); break;
-                        case RoEffectsTxtRole.StruckTarget:
-                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.StruckTarget: Give(SkillEffectRole.Target, r); break;
+                        case RoEffectsTxtRole.UsedTarget: Give(SkillEffectRole.Success, r); break;   // D34
                         case RoEffectsTxtRole.GroundCell: Give(SkillEffectRole.Ground, r); break;
                         case RoEffectsTxtRole.Cast:
                             if (r.EffectId < 0) ListHiddenCastAura(r);
@@ -1016,6 +1018,8 @@ namespace Uninarok.RoImport.Core.Skills
                             continue;
                     }
                     if (!given.Contains(role)) Add(role, r);
+                    // O effectId toca no alvo com dano (Target) e sem dano (Success); nunca os dois no mesmo pacote (D34).
+                    if (role == SkillEffectRole.Target && !given.Contains(SkillEffectRole.Success)) Add(SkillEffectRole.Success, r);
                 }
 
                 if (refs.Count > 0) result[skill.Key] = refs;
@@ -1171,6 +1175,7 @@ namespace Uninarok.RoImport.Core.Skills
             var exceptions = new SortedDictionary<int, int>();
             var damageTypes = new SortedSet<int>();
             var unitAt = new Dictionary<int, string>();
+            var hiddenUnits = new HashSet<int>();
             var exceptionAt = new Dictionary<int, string>();
             int[] aura = _result.CastAuraByElement;
 
@@ -1185,6 +1190,7 @@ namespace Uninarok.RoImport.Core.Skills
                         {
                             units[row.KeyNumber] = effect;
                             unitAt[row.KeyNumber] = Where("globals", row);
+                            if (row.Effect != null && row.Effect.IsNone) hiddenUnits.Add(row.KeyNumber);
                         }
                         break;
                     }
@@ -1230,8 +1236,8 @@ namespace Uninarok.RoImport.Core.Skills
                 ApplyImportedUnits(units, unitAt);
             }
 
-            // Um `unit` autorado `none` só ocupa o tipo.
-            _result.GroundUnits = units.Where(kv => kv.Value >= 0).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
+            // Um `unit` autorado `none` é o tipo sem desenho (D38): fica com o efeito -1. Um nome sem id não entra.
+            _result.GroundUnits = units.Where(kv => kv.Value >= 0 || hiddenUnits.Contains(kv.Key)).Select(kv => new GroundUnitEffect { UnitType = kv.Key, EffectId = kv.Value }).ToArray();
             _result.PerBlow.ExceptSkills = exceptions.Keys.ToArray();
             _result.PerBlow.ExceptEffects = exceptions.Values.ToArray();
             _result.PerBlow.DamageTypes = damageTypes.Select(t => (byte)t).ToArray();
@@ -1276,17 +1282,20 @@ namespace Uninarok.RoImport.Core.Skills
                 ids.Add(id);
             }
 
+            // Um id cujas partes são todas Sound não tem desenho: entra como um id sem entrada (PLAN-0014 4.9).
+            var soundOnly = new HashSet<int>(_result.Effects.Where(IsSoundOnly).Select(e => e.Id));
             foreach (int id in used)
             {
-                if (id < 0 || _entryIds.Contains(id)) continue;
+                if (id < 0 || (_entryIds.Contains(id) && !soundOnly.Contains(id))) continue;
                 string family = FamilyOf(id);
                 if (family == null) noSource.Add(id);
                 else Add(missing, family, id);
             }
-            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte.
+            // A entrada importada de um id de família ainda não registrada é a versão em uso até o porte; o id usado só com
+            // som já saiu acima como pendente.
             foreach (EffectEntry entry in _result.Effects)
             {
-                if (entry.Source != DataSource.Imported) continue;
+                if (entry.Source != DataSource.Imported || (soundOnly.Contains(entry.Id) && used.Contains(entry.Id))) continue;
                 string family = FamilyOf(entry.Id);
                 if (family != null && !IsRegistered(family)) Add(inUse, family, entry.Id);
             }
@@ -1301,6 +1310,15 @@ namespace Uninarok.RoImport.Core.Skills
                     _report.AddProblem(SectionFamilies, "imported in use, pending " + family + " " + IdList(imported));
             }
             if (noSource.Count > 0) _report.AddProblem(SectionFamilies, "no source " + IdList(noSource));
+        }
+
+        // Uma entrada sem partes não conta: ela já sai em "ids usados sem partes".
+        bool IsSoundOnly(EffectEntry entry)
+        {
+            if (entry.PartCount <= 0) return false;
+            for (int i = entry.FirstPart; i < entry.FirstPart + entry.PartCount; i++)
+                if (_result.EffectParts[i].Kind != EffectPartKind.Sound) return false;
+            return true;
         }
 
         // A primeira linha de families/ que contém o id vence; null quando nenhuma o contém.

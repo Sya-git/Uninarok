@@ -1,0 +1,4 @@
+Effect,Family,Reference,Source,ToCheck,Note
+0,hit_spark,src/fx/effects.rs,Lead,1,EF_HIT1: ring and four sparks (HitSpark)
+100003,hit_spark,src/fx/effects.rs,Lead,1,gold hit ring: EF_HIT1 with ring_yellow (PLAN-0014 D51)
+180,hit_spark,src/fx/effects.rs,Lead,1,EF_HITDARK: near-black sparks (play_hit_dark)

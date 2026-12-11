@@ -189,12 +189,15 @@ namespace Uninarok.RoImport.Tests.Effects
         {
             const string fireBolt = "texture/effect/_authored/fire_bolt/fire_bolt.proc";
             const string fireBall = "texture/effect/_authored/fire_ball/fire_ball.proc";
+            const string stone = "texture/effect/_authored/projectile/308.proc";
             const string perHit = "texture/effect/_imported/15/0.part";
             const string fixedCopies = "texture/effect/_imported/15/1.part";
             const string str = "texture/effect/firewall.str";
             Put(str);
             MakeProcedural(fireBolt, "fall_per_hit");
-            MakeProcedural(fireBall, "projectile");
+            // Revisão 2026-12-10 (D59): "usa golpes" é por asset; o 24 dá o golpe na chegada, o 308 não.
+            MakeProcedural(fireBall, "projectile", new ProjectileParams { HitOnArrival = true });
+            MakeProcedural(stone, "projectile", new ProjectileParams { HitOnArrival = false });
             MakeRow(perHit, -1);
             MakeRow(fixedCopies, 3);
             Make(Generated(str), str, EffectKind.Str);
@@ -203,19 +206,20 @@ namespace Uninarok.RoImport.Tests.Effects
 
             Assert.That(report.Failed, Is.EqualTo(0), report.Summarize());
             var index = Index();
-            Assert.That(index.Keys, Is.EqualTo(new[] { fireBall, fireBolt, perHit, fixedCopies, str }));
-            Assert.That(index.UsesHits, Is.EqualTo(new[] { false, true, true, false, false }));
+            Assert.That(index.Keys, Is.EqualTo(new[] { fireBall, fireBolt, stone, perHit, fixedCopies, str }));
+            Assert.That(index.UsesHits, Is.EqualTo(new[] { true, true, false, true, false, false }));
+            Assert.That(RoEffectCatalogIndexConverter.RulesVersion, Is.EqualTo(3), "o UsesHits por asset muda o que o índice guarda");
 
             var again = Run();
             Assert.That(again.Skipped, Is.EqualTo(1), again.Summarize());
             Assert.That(again.Created + again.Updated, Is.EqualTo(0));
         }
 
-        void MakeProcedural(string key, string procedure)
+        void MakeProcedural(string key, string procedure, EffectProcedureParams parameters = null)
         {
             var e = ScriptableObject.CreateInstance<EffectAsset>();
             e.Path = key; e.Kind = EffectKind.Procedural;
-            e.Authored = new AuthoredData { Procedure = procedure };
+            e.Authored = new AuthoredData { Procedure = procedure, Params = parameters };
             _writer.UpsertObject(Authored(key), e);
         }
 

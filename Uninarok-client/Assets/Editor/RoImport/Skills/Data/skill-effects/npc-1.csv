@@ -37,7 +37,7 @@ NPC_WINDATTACK,Hit,,52,Lead,1,effect 52 is authored by an earlier batch (windhit
 NPC_POISONATTACK,Hit,,53,Lead,1,effect 53 is an SPR (sprite) part: not authored (no asset key form for a sprite)
 NPC_HOLYATTACK,Hit,,152,Lead,1,effect 152 is authored by an earlier batch (holyhit.str): reused
 NPC_DARKNESSATTACK,Target,,184,Lead,1,the roBrowserLegacy effect table has no entry for 184 (commented out there)
-NPC_DARKNESSATTACK,Hit,,180,Lead,1,the roBrowserLegacy effect table has no entry for 180 (commented out there)
+NPC_DARKNESSATTACK,Hit,,180,Lead,1,EF_HITDARK: the hit_spark of 0 with near-black sparks (rustnarok effects.rs play_hit_dark; PLAN-0014 D43); the roBrowserLegacy effect table has no entry for 180
 NPC_TELEKINESISATTACK,Target,,198,Lead,1,the roBrowserLegacy effect table has no entry for 198 (commented out there)
 NPC_MAGICALATTACK,Hit,,182,Lead,1,
 NPC_METAMORPHOSIS,none,,,Lead,1,the table lists it with an empty entry

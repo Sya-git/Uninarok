@@ -149,6 +149,79 @@
 
 ---
 
+## Fase 9: Pose de Fingir de Morto (FR-4)
+
+- [x] **T9.1** [core] Testes primeiro e implementação no mesmo commit (plan §4.4, D28): pacote `0x0196` com a referência de pacotes atualizada, ícone 29 de qualquer unidade em `STATUS_CHANGE` e `0x0196`, pose de morto sem ganchos de morte e volta a de pé. (FR-4)
+  *Done when:* os testes cobrem ligar e desligar na própria unidade e em outra, unidade que entrou na visão como morta e voltou, e nenhum som ou efeito de morte; em um servidor local o personagem deita e levanta, e a linha `NV_TRICKDEAD` do `visual-check.md` é atualizada.
+  *Conferido em 2026-12-11:* `TrickDeadTests` passam; no servidor local o personagem próprio deitou e levantou. A visão de outro jogador fica na aceitação pelo responsável.
+
+---
+
+## Fase 10: Correções da conferência visual (FR-5, FR-10)
+
+- [x] **T10.1** [core] Testes primeiro (plan §4.4, D30): um uso que chega como dano e sem dano toca `Caster` e anuncia `Used` uma vez, nas duas ordens; dois usos seguidos pelo mesmo tipo de pacote continuam dois; `UsedMergeMs` em `SkillSettings` e no asset. (FR-10)
+  *Done when:* os testes passam; Magnum Break com e sem alvo toca a cúpula uma vez.
+
+- [x] **T10.2** [core] Testes primeiro (plan §4.6, D29): refs `Casting` sem laço forçado; aura, lock-on e marcador em laço; parte `Loop` termina no fim do cast. Conferir que cada id usado em `Casting` que precisa durar o cast tem a parte marcada `Loop`. (FR-5)
+  *Done when:* os testes passam; o clarão de Disparo Violento toca uma vez no cast; a lista de ids de `Casting` conferidos vai no relatório.
+
+## Fase 11: Correções da conferência do Mercador (FR-5, FR-8)
+
+- [x] **T11.1** [core] Testes primeiro (plan §4.4, D31): skill sem tempo de cast mostra o rótulo no uso, uma vez (dano, sem dano e chão); com tempo de cast não repete; `HideName` e monstros não mostram. (FR-5)
+  *Done when:* os testes de timeline passam, inclusive o de alocação zero.
+
+- [x] **T11.2** [core] Testes primeiro (plan §4.4, D32): pacote com `Damage == -30000` anuncia o uso e o movimento, sem golpe, número, `Hit` nem efeitos de acerto; o pacote de dano seguinte funciona normal. (FR-8)
+  *Done when:* os testes de timeline passam.
+
+## Fase 12: Correções da conferência do Ladrão (FR-4)
+
+- [x] **T12.1** [core] Testes primeiro (plan §4.4, D33): linha com `CastFrozen` falso toca a ação de cast uma vez e segura o último frame; as linhas atuais (verdadeiro) seguem no frame 0; dados de `TF_PICKSTONE` em `motions/thief.csv`: `Cast` = `PickUp`, `CastFrozen` = 0, `Use` = `None`; reimportar. (FR-4)
+  *Done when:* os testes passam e nenhuma outra skill com ação de cast fica com `CastFrozen` falso.
+
+## Fase 13: Pendentes das primeiras classes (FR-11)
+
+Depende da T17.1 da SPEC-0014 (`EffectPart.Once`, `GroundUnitHidden`). A Fire Ball (FR-16) não pede código aqui: vem da T17.3 da SPEC-0014.
+
+- [x] **T13.1** [core] Testes primeiro (plan §4.6, revisão 2026-12-10, D34): modo de unidade em `SkillMoments` e em `SkillTimeline.OnUnit`; `UnitRestartLeadMs` = 128 em `SkillSettings` e no asset. (FR-11)
+  *Done when:* os testes mostram uma parte de 640 ms recomeçando a cada 512 ms até o `EndGroup`, uma parte `Once` tocando uma vez, uma parte sem duração em laço e o `EndGroup` parando as cópias em curso; o teste de alocação zero passa; a Fire Wall (25) fica acesa até a unidade sair.
+
+- [x] **T13.2** [quick] Testes primeiro (plan §4.6, D35): `SkillUnitMarkers` e `OnUnit` não desenham o tipo com `GroundUnitHidden`; o tipo sem linha segue com o marcador. (FR-11)
+  *Done when:* os testes passam; Escudo Sagrado, Tempestade de Raios e Chuva de Flechas não mostram quadrado laranja.
+
+## Fase 14: Cavaleiro (FR-5, FR-8, FR-10)
+
+Depende da T19.1 da SPEC-0014 (`FirstHit`, `Interrupted`, `NameOnUse`, `AutoCounterMsPerLevel`). Os dados das skills vêm das T19.2 e T19.3 de lá.
+
+- [x] **T14.1** [core] Testes primeiro (plan §4.4 e §4.6, revisão 2026-12-10, Cavaleiro; D36, D37): papel `FirstHit` no acerto 0 de cada resultado, pelo caminho do `Hit` (alinhamento do §4.11 incluído); postura do Auto Counter armada por slot desde o `SKILL_CAST` até `AutoCounterMsPerLevel` × nível do `0x09CB` (antes dele, `AutoCounterStanceMs`); `OnCancel` com a postura armada e sem cast toca o `Interrupted` da skill da postura no lançador e desarma; com cast em curso, o `Interrupted` da skill do cast. (FR-10)
+  *Done when:* os testes mostram um resultado de 3 golpes tocando `FirstHit` uma vez e `Hit` três vezes; um `0x01B9` 1,5 s depois de uma postura de nível 5 tocando o `Interrupted` uma vez, e nenhum depois de desarmada ou passado o tempo; um cast cancelado sem linha `Interrupted` sem efeito; o teste de alocação zero passa.
+
+- [x] **T14.2** [quick] Testes primeiro (plan §4.4, D38, D39): skill com `NameOnUse` não mostra o nome no cast e mostra no uso; `SKILL_DAMAGE` com `Count` -3 dá três golpes, com a mesma divisão do número que o `Count` 3. (FR-5, FR-8)
+  *Done when:* os testes de timeline passam; a Brandir Lança mostra o nome só no uso e três números por alvo.
+
+## Fase 15: Golpe recebido (FR-10)
+
+Depende da T20.1 da SPEC-0014 (`Struck`).
+
+- [x] **T15.1** [core] Testes primeiro (D40): `OnDamage` toca o `Struck` da skill no alvo no momento do pacote, uma vez por resultado, com ou sem resultado retido; nada no acerto. (FR-10)
+  *Done when:* os testes de timeline mostram um resultado de 3 golpes tocando `Struck` uma vez no pacote e `FirstHit` uma vez no acerto 0; o teste de alocação zero passa.
+
+## Fase 16: Lançador virado para o alvo no uso (FR-4)
+
+- [x] **T16.1** [core] Testes primeiro (D41): o primeiro anúncio de um uso (`SKILL_DAMAGE` ou `0x09CB`, sem cast antes) vira o lançador para o alvo; em si mesmo não vira; o segundo pacote do mesmo uso não vira de novo. (FR-4)
+  *Done when:* os testes de timeline passam; o teste de alocação zero passa.
+
+---
+
+## Pendências na SPEC-0014 (não são tarefas desta spec)
+
+FR-5, FR-10 e FR-11 seguem **Implementando** porque parte do texto deles é entregue por tarefas abertas em [tasks.md da SPEC-0014](../0014-skill-data/tasks.md):
+
+- FR-5: marcador de célula com a largura da área da skill (T23.7).
+- FR-10: pacote de dano com nível -2 sem o efeito *target* (T27.3).
+- FR-11: modelo das armadilhas e disparo pela troca de aparência da unidade (T24.2, T24.3).
+
+---
+
 ## Aceitação pelo responsável (não são tarefas)
 
 - Conferir no servidor `display_status_timers`, `display_skill_fail`, `skill_add_range` e `@showdelay` e registrar com a evidência (plan §1, Fase 0). `@skpoint` exige conta GM (R14).
@@ -157,4 +230,4 @@
 - Executar os critérios de sucesso da spec §5 em um servidor local, com screenshots de movimento, barra, efeito e som em `evidence/`, e a captura do profiler de FR-15.
 - (FR-16, plan §6.1 manual) Em um servidor local: Fire Bolt nível 5 com 5 lanças, cada número saindo quando a lança chega, e as lanças acompanhando o alvo que anda; Fire Ball saindo do conjurador e explodindo no alvo; Soul Strike com uma alma por golpe; Meteor Storm com um meteoro em cada célula que o servidor avisa. Evidência em `evidence/`.
 - (FR-16, R17) Medir no jogo o atraso entre o início do efeito e a chegada dos números, e ajustar `HitAlignWaitMs` em `SkillSettings.asset` se necessário.
-- (FR-16, R18) Fire Ball chega pelo tempo do próprio efeito, não pelo `attackMT`: a explosão pode não coincidir com a chegada. Aceito pelo FR-16; o responsável decide se abre questão de spec.
+- (FR-16, R18, resolvido em 2026-12-10) Confirmar no jogo que a explosão e o número da Fire Ball saem na chegada das bolas (T17.3 da SPEC-0014).

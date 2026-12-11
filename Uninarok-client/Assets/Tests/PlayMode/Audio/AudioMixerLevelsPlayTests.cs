@@ -25,7 +25,7 @@ namespace Uninarok.Audio.PlayTests
             _levels = new AudioMixerLevels();
         }
 
-        // The four exposed parameters: MasterVolume on Master.mixer and one per category mixer.
+        // The six exposed parameters: MasterVolume on Master.mixer and one per category mixer.
         IEnumerable<(AudioMixer mixer, string parameter)> Parameters()
         {
             yield return (_settings.MasterMixer, _settings.MasterVolumeParameter);
@@ -34,7 +34,7 @@ namespace Uninarok.Audio.PlayTests
         }
 
         [Test]
-        public void Set_ReturnsTrueForTheFourExposedParameters_AndGetFloatReadsTheValueBack_FR5()
+        public void Set_ReturnsTrueForTheSixExposedParameters_AndGetFloatReadsTheValueBack_FR5()
         {
             int count = 0;
             float db = -3f;
@@ -46,7 +46,7 @@ namespace Uninarok.Audio.PlayTests
                 Assert.AreEqual(db, read, 0.0001f, parameter);
                 db -= 7f;
             }
-            Assert.AreEqual(4, count, "master plus three categories");
+            Assert.AreEqual(6, count, "master plus five categories");
         }
 
         [Test]

@@ -7,7 +7,7 @@ namespace Uninarok.Networking.Packets.In.Map
     /// <summary>
     /// Servidor de mapa para o cliente, 0x0983 (struct <c>packet_status_change</c>), 29 bytes. Um ícone de estado começa numa
     /// unidade, com a duração. O pacote decodifica o layout inteiro; o cliente só usa o ícone <see cref="PostDelayIcon"/> do
-    /// próprio personagem (SPEC-0015 FR-9, plan S12, D10).
+    /// próprio personagem (SPEC-0015 FR-9, plan S12, D10) e o ícone <see cref="TrickDeadIcon"/> de qualquer unidade (FR-4, D28).
     /// </summary>
     [InPacket(PacketIds.STATUS_CHANGE, Size)]
     public readonly struct STATUS_CHANGE
@@ -15,6 +15,8 @@ namespace Uninarok.Networking.Packets.In.Map
         public const int Size = 29;
         /// <summary>Ícone do delay pós-cast (<c>SI_POSTDELAY</c>).</summary>
         public const ushort PostDelayIcon = 46;
+        /// <summary>Ícone de Fingir de Morto (<c>SI_TRICKDEAD</c>, <c>EFST_TRICKDEAD</c>).</summary>
+        public const ushort TrickDeadIcon = 29;
 
         /// <summary>ID do ícone (<c>SI_*</c>; <c>int16</c> no Hercules).</summary>
         public readonly ushort Index;

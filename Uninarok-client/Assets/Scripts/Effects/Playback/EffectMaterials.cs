@@ -79,7 +79,8 @@ namespace Uninarok.Effects
         /// A null texture uses <see cref="EffectSettings.PlaceholderTexture"/>. <paramref name="blendKnown"/> is false when
         /// either code is outside 1..11 (the material then uses SrcAlpha / OneMinusSrcAlpha); the caller logs one warning per asset.
         /// <paramref name="overlay"/> (também <c>onTop</c>) desenha por cima da cena (ZTest Always). A fila é
-        /// 3000 + <paramref name="zIndex"/> limitado a −50..50; <paramref name="renderBeforeEntities"/> usa
+        /// <see cref="EffectSettings.AfterEntitiesQueue"/> (depois das unidades, D64) + <paramref name="zIndex"/> limitado a −50..50;
+        /// <paramref name="renderBeforeEntities"/> usa
         /// <see cref="EffectSettings.BeforeEntitiesQueue"/> e ignora o zIndex (FR-12).
         /// </summary>
         public Material Get(Texture2D texture, byte srcCode, byte dstCode, EffectFacing facing, bool repeatWrap, float alphaFloor, out bool blendKnown,
@@ -88,7 +89,7 @@ namespace Uninarok.Effects
             if (texture == null) texture = settings.PlaceholderTexture;
             int queue = renderBeforeEntities
                 ? settings.BeforeEntitiesQueue
-                : (int)RenderQueue.Transparent + Mathf.Clamp(zIndex, -MaxZIndex, MaxZIndex);
+                : settings.AfterEntitiesQueue + Mathf.Clamp(zIndex, -MaxZIndex, MaxZIndex);
             var key = new Key(texture != null ? texture.GetEntityId() : default, srcCode, dstCode, facing, repeatWrap, alphaFloor, overlay, queue);
             if (materials.TryGetValue(key, out var material) && material != null)
             {

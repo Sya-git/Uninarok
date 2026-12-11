@@ -1,8 +1,9 @@
-# constants/base.csv: the 12 SkillConstantKey values (PLAN-0014 4.4). Unknown rows are placeholders for the owner to adjust.
+# constants/base.csv: the 13 SkillConstantKey values (PLAN-0014 4.4). Unknown rows are placeholders for the owner to adjust.
 Key,Value,Unit,Source,ToCheck,Note
 BeforeHitLeadMs,200,ms,Lead,1,
 UseHoldMinMs,400,ms,Lead,1,
 AutoCounterStanceMs,1000,ms,Lead,1,
+AutoCounterMsPerLevel,400,ms per skill level,Server,0,how long the Auto Counter stance stays armed: SC_AUTOCOUNTER lasts SkillData1 = 400 x level (Hercules db/re/skill_db.conf KN_AUTOCOUNTER)
 TargetCursorAction,10,action number in sprite/cursors.act,Lead,1,
 CastBarWidth,60,screen px,Unknown,1,placeholder
 CastBarHeight,6,screen px,Unknown,1,placeholder

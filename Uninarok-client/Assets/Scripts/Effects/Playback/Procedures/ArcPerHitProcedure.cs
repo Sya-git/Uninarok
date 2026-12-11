@@ -88,7 +88,7 @@ namespace Uninarok.Effects
             return BornAt(p, hit) + p.FlightTicks;
         }
 
-        public bool UsesHits => true;
+        public bool UsesHitsOf(EffectAsset asset) => true;
 
         static int BornAt(ArcPerHitParams p, int hit) => p.FirstTick + p.EveryTicks * hit;
     }

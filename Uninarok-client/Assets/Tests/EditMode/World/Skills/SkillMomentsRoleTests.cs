@@ -254,6 +254,30 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
+        public void SkillMoments_Unit_FireWall_StaysLitUntilTheUnitLeaves()
+        {
+            // Revisão 2026-12-10 (D34): o 25 tem 640 ms (`length 25 40`); na unidade ele recomeça a cada 512 ms em vez de apagar.
+            const int FireWallType = 0x7F;
+            var b = new EffectDbBuilder().Effect(25, Part("firewall.str", duration: 640)).Ground(FireWallType, 25);
+            var t = Start(b, FireWall);
+            t.World.Rig.Client.Deliver(UnitEntry(5003, t.Own, 153, 200, FireWallType));
+            Assert.IsTrue(t.World.Session.SkillUnits.TryGet(5003, out int i));
+            t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
+            for (int step = 0; step < 300; step++)
+            {
+                t.Run(16);
+                if (step == 0) continue;
+                int lit = t.Fx.Of("firewall.str").FindAll(s => !t.Fx.Stopped.Contains(s.Token)).Count;
+                Assert.GreaterOrEqual(lit, 1, "aceso em " + (step * 16) + " ms");
+            }
+            Assert.Greater(t.Fx.Of("firewall.str").Count, 8, "recomeçou");
+
+            t.Timeline.OnUnit(i, false, t.World.Session.SkillUnits[i], t.Now);
+            t.Run(32);
+            Assert.AreEqual(0, t.Fx.Of("firewall.str").FindAll(s => !t.Fx.Stopped.Contains(s.Token)).Count, "a saída apaga tudo");
+        }
+
+        [Test]
         public void SkillMoments_Unit_Hidden_PlaysNoEffect()
         {
             const int FireWallType = 0x7F;
@@ -264,6 +288,42 @@ namespace Uninarok.World.Tests
             t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
             t.Run(100);
             Assert.AreEqual(0, t.Fx.Started.Count, "oculta: sem desenho");
+        }
+
+        // Revisão 2026-12-10 (D35, SPEC-0014 D38): o tipo autorado `none` (0x86, UNT_DUMMYSKILL) não tem desenho nem marcador;
+        // o tipo sem linha segue com o marcador.
+        [Test]
+        public void SkillUnit_HiddenType_NoEffectAndNoMarker_TypeWithoutRow_KeepsTheMarker()
+        {
+            const int Dummy = 0x86, NoRow = 0x99;
+            var db = new EffectDbBuilder().Effect(1, Part("x.str")).Ground(Dummy, -1).Build();
+            _t = new SkillTimelineRig(db, FireWall);
+            var t = _t;
+            var settings = ScriptableObject.CreateInstance<SkillSettings>();
+            var root = new GameObject("markers root");
+            var markers = new Uninarok.World.View.SkillUnitMarkers(root.transform, null, settings, t.Stage);
+            try
+            {
+                markers.Use(t.World.Session.SkillUnits, db);
+                t.World.Rig.Client.Deliver(UnitEntry(5010, t.Own, 153, 200, Dummy));
+                Assert.IsTrue(t.World.Session.SkillUnits.TryGet(5010, out int i));
+                t.Timeline.OnUnit(i, true, t.World.Session.SkillUnits[i], t.Now);
+                t.Run(100);
+                markers.Refresh();
+                Assert.AreEqual(0, t.Fx.Started.Count, "sem efeito");
+                Assert.AreEqual(0, markers.Count, "sem marcador");
+
+                t.World.Rig.Client.Deliver(UnitEntry(5011, t.Own, 154, 200, NoRow));
+                markers.Refresh();
+                Assert.AreEqual(1, markers.Count, "o tipo sem linha mostra o marcador");
+            }
+            finally
+            {
+                // Dispose usa Object.Destroy, que o modo de edição recusa: o mesh e o objeto saem à mão.
+                foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true)) Object.DestroyImmediate(filter.sharedMesh);
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(settings);
+            }
         }
 
         [Test]

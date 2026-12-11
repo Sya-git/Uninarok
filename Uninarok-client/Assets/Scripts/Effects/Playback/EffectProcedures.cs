@@ -20,8 +20,8 @@ namespace Uninarok.Effects
         /// <c>ProcedureTickSeconds</c> das suas configurações (D53).</summary>
         int HitTick(EffectAsset asset, int hit, uint seed);
 
-        /// <summary>Um objeto por golpe (lido pelo índice, D47).</summary>
-        bool UsesHits { get; }
+        /// <summary>Um objeto por golpe para este asset (lido pelo índice, D47; por asset desde a revisão 2026-12-10, D59).</summary>
+        bool UsesHitsOf(EffectAsset asset);
     }
 
     /// <summary>A moldura de um tick: tudo o que um procedural pode ler (plano 4.14).</summary>
@@ -37,11 +37,14 @@ namespace Uninarok.Effects
         public readonly bool AnchorLost, OtherLost;
         public readonly EffectView View;
         public readonly EffectSettings Settings;
+        /// <summary>Para onde a âncora estava virada ao nascer (unitária, x leste, y = z norte); zero = desconhecida (D63).</summary>
+        public readonly Vector2 AnchorFacing;
 
         internal EffectProcedureFrame(EffectAsset asset, EffectProcedureParams parameters, float age, float length, int cycle,
             int hits, int tick, uint seed, in Vector3 anchorNow, in Vector3 anchorBirth, in Vector3 otherNow, in Vector3 otherBirth,
-            bool anchorLost, bool otherLost, in EffectView view, EffectSettings settings)
+            bool anchorLost, bool otherLost, in EffectView view, EffectSettings settings, Vector2 anchorFacing = default)
         {
+            AnchorFacing = anchorFacing;
             Asset = asset;
             Params = parameters;
             Age = age;
@@ -63,7 +66,8 @@ namespace Uninarok.Effects
 
     /// <summary>
     /// O registro de procedurais por nome (plano 4.14): <c>projectile</c>, <c>fall_per_hit</c>, <c>rising_bands</c>,
-    /// <c>arc_per_hit</c>, <c>burst</c>, <c>performer_cones</c> e <c>spike_line</c>. Um nome fora daqui toca o placeholder com um aviso.
+    /// <c>arc_per_hit</c>, <c>burst</c>, <c>performer_cones</c>, <c>spike_line</c>,
+    /// <c>layered_parts</c> e <c>hit_spark</c>. Um nome fora daqui toca o placeholder com um aviso.
     /// </summary>
     [NoAutoStaticsCleanup] // instâncias sem estado, criadas uma vez: nada a limpar
     public static class EffectProcedures
@@ -75,6 +79,8 @@ namespace Uninarok.Effects
         static readonly IEffectProcedure Burst = new BurstProcedure();
         static readonly IEffectProcedure PerformerCones = new PerformerConesProcedure();
         static readonly IEffectProcedure SpikeLine = new SpikeLineProcedure();
+        static readonly IEffectProcedure LayeredParts = new LayeredPartsProcedure();
+        static readonly IEffectProcedure HitSpark = new HitSparkProcedure();
 
         public static bool TryGet(string name, out IEffectProcedure p)
         {
@@ -87,6 +93,8 @@ namespace Uninarok.Effects
                 case "burst": p = Burst; break;
                 case "performer_cones": p = PerformerCones; break;
                 case "spike_line": p = SpikeLine; break;
+                case "layered_parts": p = LayeredParts; break;
+                case "hit_spark": p = HitSpark; break;
                 default: p = null; break;
             }
             return p != null;

@@ -37,6 +37,18 @@ namespace Uninarok.Effects.Tests
         const string Heal1144 = "texture/effect/_authored/rising_bands/1144.proc";
         const string SoulStrike = "texture/effect/_authored/soul_strike/soul_strike.proc";
         const string Burst16 = "texture/effect/_authored/burst/16.proc";
+        const string Stone308 = "texture/effect/_authored/projectile/308.proc";
+        const string SafetyWall315 = "texture/effect/_authored/rising_bands/315.proc";
+        // As flechas da Chuva de Flechas (SPEC-0014 D40, D41; rustnarok arrows.rs): 100001 na célula, 100002 no alvo.
+        const string ArrowsCell = "texture/effect/_authored/projectile/100001.proc";
+        const string ArrowsTarget = "texture/effect/_authored/projectile/100002.proc";
+        const string ArrowSprite = "skel_archer_arrow";
+        // As quatro lanças da Lança Bumerangue (SPEC-0014 D46; rustnarok prims/balls.rs spear_boomerang).
+        const string Spear80 = "texture/effect/_authored/projectile/80.proc";
+        // O golpe padrão (0) e o escuro (180) (SPEC-0014 D43; PLAN-0012 D61, D62; rustnarok effects.rs HitSpark).
+        const string Hit0 = "texture/effect/_authored/hit_spark/0.proc";
+        const string Hit180 = "texture/effect/_authored/hit_spark/180.proc";
+        const string HitGold = "texture/effect/_authored/hit_spark/100003.proc";   // anel dourado (SPEC-0014 D51)
         const string Auras = "texture/effect/_authored/rising_bands/";
 
         // As auras de cast (SPEC-0014 FR-10): id, textura, volta em ticks, movimento e DstBlend (2 soma, 6 mistura).
@@ -70,6 +82,29 @@ namespace Uninarok.Effects.Tests
         const string SpikeLine27 = "texture/effect/_authored/spike_line/27.proc";
         const string SpikeLine28 = "texture/effect/_authored/spike_line/28.proc";
 
+        // Os efeitos de partes elementares de first.rs (SPEC-0014 FR-10, D33): id e partes, na ordem dos lotes.
+        static readonly (int Id, LayeredPartKind[] Kinds)[] LayeredEntries =
+        {
+            (11, new[] { LayeredPartKind.Billboard, LayeredPartKind.Streaks }),
+            (17, new[] { LayeredPartKind.GroundRing, LayeredPartKind.GroundRing, LayeredPartKind.Dome }),
+            (18, new[] { LayeredPartKind.Particles }),
+            (21, new[] { LayeredPartKind.Particles }),
+            (38, new[] { LayeredPartKind.Billboard, LayeredPartKind.Streaks }),
+            (309, new[] { LayeredPartKind.Billboard }),
+            (60, new[] { LayeredPartKind.GroundDecal, LayeredPartKind.GroundDecal }),
+            (513, new[] { LayeredPartKind.GroundDecal }),
+            (42, new[]
+            {
+                LayeredPartKind.GroundDecal, LayeredPartKind.Billboard, LayeredPartKind.Billboard, LayeredPartKind.Billboard,
+                LayeredPartKind.Billboard, LayeredPartKind.Particles,
+            }),
+            (39, new[] { LayeredPartKind.Billboard }),
+            (170, new[] { LayeredPartKind.GroundRing, LayeredPartKind.Dome }),
+            (310, new[] { LayeredPartKind.Particles }),
+        };
+
+        static string LayeredKey(int id) => "texture/effect/_authored/layered_parts/" + id + ".proc";
+
         static readonly (string Key, string Procedure, Type Params)[] Entries =
         {
             (FireBall, "projectile", typeof(ProjectileParams)),
@@ -99,6 +134,26 @@ namespace Uninarok.Effects.Tests
             (ConeKey(845), "performer_cones", typeof(PerformerConesParams)),
             (SpikeLine27, "spike_line", typeof(SpikeLineParams)),
             (SpikeLine28, "spike_line", typeof(SpikeLineParams)),
+            (LayeredKey(11), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(17), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(18), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(21), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(38), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(309), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(60), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(513), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(42), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(39), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(170), "layered_parts", typeof(LayeredPartsParams)),
+            (LayeredKey(310), "layered_parts", typeof(LayeredPartsParams)),
+            (Stone308, "projectile", typeof(ProjectileParams)),
+            (SafetyWall315, "rising_bands", typeof(RisingBandsParams)),
+            (ArrowsCell, "projectile", typeof(ProjectileParams)),
+            (ArrowsTarget, "projectile", typeof(ProjectileParams)),
+            (Spear80, "projectile", typeof(ProjectileParams)),
+            (Hit0, "hit_spark", typeof(HitSparkParams)),
+            (Hit180, "hit_spark", typeof(HitSparkParams)),
+            (HitGold, "hit_spark", typeof(HitSparkParams)),
         };
 
         static EffectAsset Load(string key)
@@ -158,6 +213,26 @@ namespace Uninarok.Effects.Tests
                 "texture/effect/pok3.tga");
             foreach (var key in new[] { Heal1143, Heal1144 })
                 AssertTextures(key, "texture/effect/alpha_down.tga", "texture/effect/pok1.tga", "texture/effect/pok3.tga");
+            AssertTextures(LayeredKey(11), "texture/effect/endure.tga", "texture/effect/alpha_down.tga");
+            AssertTextures(LayeredKey(17), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
+            AssertTextures(LayeredKey(18));
+            AssertTextures(LayeredKey(21));
+            AssertTextures(LayeredKey(38), "texture/effect/slow.bmp", "texture/effect/ac_center2.tga");
+            AssertTextures(LayeredKey(309), "texture/effect/pikapika2.bmp");
+            AssertTextures(LayeredKey(60), "texture/effect/lockon128.tga");
+            AssertTextures(LayeredKey(513), "texture/effect/magic_target.tga");
+            AssertTextures(LayeredKey(42), "texture/effect/alpha_down.tga");
+            AssertTextures(LayeredKey(39));
+            AssertTextures(LayeredKey(170), "texture/effect/ring_yellow.tga", "texture/effect/대폭발.tga");
+            AssertTextures(LayeredKey(310), "texture/effect/thunder_center.bmp");
+            AssertTextures(Stone308, "texture/유저인터페이스/item/돌.bmp");
+            AssertTextures(SafetyWall315, "texture/effect/alpha_down.tga");
+            AssertTextures(ArrowsCell);
+            AssertTextures(ArrowsTarget);
+            AssertTextures(Spear80);
+            AssertTextures(Hit0, "texture/effect/ring_blue.tga");
+            AssertTextures(Hit180, "texture/effect/ring_blue.tga");
+            AssertTextures(HitGold, "texture/effect/ring_yellow.tga");
         }
 
         static void AssertTextures(string key, params string[] names)
@@ -204,6 +279,70 @@ namespace Uninarok.Effects.Tests
             }
             AssertLine(a, "NearCells", Text(p.NearCells));
             AssertLine(a, "TurnToBearing", Text(p.TurnToBearing));
+            AssertLine(a, "HitOnArrival", Text(p.HitOnArrival));
+        }
+
+        // A pedra do Arremessar Pedra (308; prims/throw.rs STONE_FLING): sem sprite, o ícone 돌.bmp voando da outra ponta à
+        // âncora, num arco, girando; a pedra e três cópias mais fracas à frente dela (SPEC-0014 FR-10, PLAN-0014 4.9 "Ladrão").
+        [Test]
+        public void Doubtful_StoneListsItsReferenceValues_FR10()
+        {
+            var a = Load(Stone308);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.IsEmpty(p.SpriteName, "textura, sem sprite");
+            CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, p.LaunchTicks, "as cópias um passo à frente uma da outra");
+            CollectionAssert.AreEqual(new byte[] { 55, 80, 105, 255 }, p.Looks.Select(c => ((Color32)c).a).ToArray(), "alphas da throw.rs");
+            Assert.AreEqual((9, 1.6f, 0.75f, 2f, 45f), (p.FlightTicks, p.RiseCells, p.Scale, p.HopCells, p.SpinPerTick));
+            Assert.AreEqual((0f, false), (p.NearCells, p.TurnToBearing));
+            AssertLine(a, "Texture", Text(p.Texture));
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "Scale", Text(p.Scale));
+            for (int i = 0; i < p.Looks.Length; i++)
+            {
+                Color32 c = p.Looks[i];
+                AssertLine(a, "Looks[" + i + "]", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+            }
+            AssertLine(a, "HopCells", Text(p.HopCells));
+            AssertLine(a, "SpinPerTick", Text(p.SpinPerTick));
+        }
+
+        // As flechas da Chuva de Flechas (SPEC-0014 D40, D41; rustnarok arrows.rs e game.rs arrow_shower): o sprite da flecha
+        // com uma ação por direção, todas saem juntas depois de 432 ms (27 ticks), voam reto em 8 passos de 24 ms (12 ticks),
+        // de 10 RO acima dos pés do arqueiro a 20 RO acima de cada ponto: as oito células em volta (100001, a célula) e, antes
+        // delas, o alvo (100002). O golpe não espera as flechas (o Hit da skill é o do pacote).
+        [TestCase(ArrowsCell, false)]
+        [TestCase(ArrowsTarget, true)]
+        public void Arrows_HaveTheReferenceValues_FR10(string key, bool aimAnchor)
+        {
+            var a = Load(key);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.AreEqual(ArrowSprite, p.SpriteName);
+            CollectionAssert.AreEqual(new[] { 0 }, p.LaunchTicks);
+            Assert.AreEqual((27, 12, 2f, 4f), (p.WaitTicks, p.FlightTicks, p.RiseCells, p.PointRiseCells));
+            CollectionAssert.AreEqual(new[]
+            {
+                new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
+                new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
+            }, p.AroundCells, "a ordem de game.rs arrow_shower");
+            Assert.AreEqual(aimAnchor, p.AimAnchor);
+            Assert.IsTrue(p.ActionByDirection, "uma ação por direção do voo");
+            Assert.IsFalse(p.TurnToBearing, "a ação já aponta o voo");
+            Assert.IsFalse(p.HitOnArrival);
+            Assert.AreEqual((0f, 0f, 0f), (p.NearCells, p.HopCells, p.SpinPerTick));
+            AssertLine(a, "SpriteName", p.SpriteName);
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "WaitTicks", Text(p.WaitTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "PointRiseCells", Text(p.PointRiseCells));
+            AssertLine(a, "AroundCells", string.Join(" ", p.AroundCells.Select(c => "(" + c.x + ", " + c.y + ")")));
+            AssertLine(a, "AimAnchor", Text(p.AimAnchor));
+            AssertLine(a, "ActionByDirection", Text(p.ActionByDirection));
+            AssertLine(a, "Scale", Text(p.Scale));
+            Color32 look = p.Looks[0];
+            AssertLine(a, "Looks[0]", "(" + look.r + ", " + look.g + ", " + look.b + ") alpha " + look.a);
         }
 
         [Test]
@@ -245,7 +384,7 @@ namespace Uninarok.Effects.Tests
         [Test]
         public void Doubtful_HealsListTheirReferenceValues_FR13()
         {
-            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144 })
+            foreach (var key in new[] { Heal312, Heal320, Heal253, Heal313, Heal325, Heal1143, Heal1144, SafetyWall315 })
             {
                 var a = Load(key);
                 var p = (RisingBandsParams)a.Authored.Params;
@@ -291,6 +430,66 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, name + "Spread", Text(s.Spread));
             AssertLine(a, name + "Size", Text(s.Size) + ", SizeRandom " + Text(s.SizeRandom));
             AssertLine(a, name + "Rise", Text(s.Rise) + ", RiseRandom " + Text(s.RiseRandom));
+        }
+
+        // Revisão 2026-12-10 (D59): a Fire Ball dá o golpe na chegada; a pedra do 308 não muda.
+        [Test]
+        public void FireBall_UsesHitsInTheIndex_AndTheStoneDoesNot_FR13()
+        {
+            Assert.IsTrue(((ProjectileParams)Load(FireBall).Authored.Params).HitOnArrival);
+            Assert.IsFalse(((ProjectileParams)Load(Stone308).Authored.Params).HitOnArrival);
+            var index = Index();
+            Assert.IsTrue(index.UsesHits[Array.IndexOf(index.Keys, FireBall)]);
+            Assert.IsFalse(index.UsesHits[Array.IndexOf(index.Keys, Stone308)]);
+        }
+
+        // Lança Bumerangue (80; SPEC-0014 D46, PLAN-0012 D59): quatro lanças do sprite 창 nos ticks 0, 4, 8 e 12, cada uma voando
+        // 15 ticks, alpha 254, 180, 130 e 80, virada para o voo, sumindo a 3 unidades da mira. Revisão D53: 1,4 célula do chão
+        // (meio do pilar no GIF, não os 15 RO do rustnarok) e sem HitOnArrival (o número sai com o uso no GIF).
+        [Test]
+        public void Spear80_HasTheReferenceValues_AndUsesHits_FR10()
+        {
+            var a = Load(Spear80);
+            var p = (ProjectileParams)a.Authored.Params;
+            Assert.AreEqual("\ucc3d", p.SpriteName);
+            Assert.AreEqual(0, p.Action);
+            CollectionAssert.AreEqual(new[] { 0, 4, 8, 12 }, p.LaunchTicks);
+            Assert.AreEqual(15, p.FlightTicks);
+            Assert.AreEqual(1.4f, p.RiseCells, 1e-5f, "meio do pilar no GIF (D53)");
+            CollectionAssert.AreEqual(new byte[] { 254, 180, 130, 80 }, p.Looks.Select(c => ((Color32)c).a).ToArray());
+            Assert.IsTrue(p.Looks.All(c => ((Color32)c).r == 255 && ((Color32)c).g == 255 && ((Color32)c).b == 255), "brancas");
+            Assert.AreEqual(0.6f, p.NearCells, 1e-5f, "3 unidades");
+            Assert.IsTrue(p.TurnToBearing);
+            Assert.IsFalse(p.HitOnArrival, "D53: o número não espera as lanças");
+            Assert.AreEqual((0, 0f, 0f, 0), (p.WaitTicks, p.HopCells, p.SpinPerTick, p.AroundCells?.Length ?? 0));
+            Assert.IsFalse(p.ActionByDirection);
+            AssertLine(a, "SpriteName", p.SpriteName);
+            AssertLine(a, "LaunchTicks", string.Join(", ", p.LaunchTicks));
+            AssertLine(a, "FlightTicks", Text(p.FlightTicks));
+            AssertLine(a, "RiseCells", Text(p.RiseCells));
+            AssertLine(a, "Scale", Text(p.Scale));
+            for (int i = 0; i < p.Looks.Length; i++)
+            {
+                Color32 c = p.Looks[i];
+                AssertLine(a, "Looks[" + i + "]", "(" + c.r + ", " + c.g + ", " + c.b + ") alpha " + c.a);
+            }
+            AssertLine(a, "NearCells", Text(p.NearCells));
+            AssertLine(a, "HitOnArrival", Text(p.HitOnArrival));
+
+            var index = Index();
+            Assert.IsFalse(index.UsesHits[Array.IndexOf(index.Keys, Spear80)], "o golpe não espera as lanças (D53)");
+        }
+
+        [Test]
+        public void Spear80_DrawsFourSpearsOfItsRealSprite_FR10()
+        {
+            Bind(Spear80, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName);
+            var drawn = Draw(13);
+            Assert.AreEqual(4, drawn.Count, "as quatro lanças no ar no tick 13");
+            Assert.IsTrue(drawn.All(pages.Contains), "só páginas do sprite");
+            Assert.IsEmpty(Draw(p.LaunchTicks.Max() + p.FlightTicks + 1), "depois da chegada da última");
         }
 
         [Test]
@@ -439,6 +638,46 @@ namespace Uninarok.Effects.Tests
             AssertLine(a, "ReachRo", Text(p.ReachRo));
         }
 
+        [Test]
+        public void Doubtful_LayeredPartsListTheirReferenceValues_FR10()
+        {
+            foreach (var entry in LayeredEntries)
+            {
+                var a = Load(LayeredKey(entry.Id));
+                var p = (LayeredPartsParams)a.Authored.Params;
+                CollectionAssert.AreEqual(entry.Kinds, p.Parts.Select(part => part.Kind).ToArray(), entry.Id + " partes");
+                AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+                AssertLine(a, "FollowsAnchor", Text(p.FollowsAnchor));
+                for (int i = 0; i < p.Parts.Length; i++)
+                {
+                    var part = p.Parts[i];
+                    string name = "Parts[" + i + "].";
+                    AssertLine(a, name + "Kind", part.Kind.ToString());
+                    AssertLine(a, name + "LifeTicks", Text(part.LifeTicks));
+                    AssertLine(a, name + "Births", "first " + Text(part.FirstTick) + ", every " + Text(part.EveryTicks) + ", last "
+                        + Text(part.LastTick) + ", count " + Text(part.Count));
+                    var e = part.Alpha;
+                    AssertLine(a, name + "Alpha", "step " + Text(e.Step) + ", max " + Text(e.Max) + ", rise " + Text(e.RiseTicks)
+                        + ", fall from " + Text(e.FallFrom) + ", fall step " + Text(e.FallStep));
+                    if (!string.IsNullOrEmpty(part.SpriteName))
+                        AssertLine(a, name + "SpriteName", part.SpriteName);
+                    else if (part.Kind == LayeredPartKind.Particles)
+                        AssertLine(a, name + "Texture", Text(part.Texture));   // partículas de textura (a areia, 310)
+                    if (part.FrameMs > 0f) AssertLine(a, name + "FrameMs", Text(part.FrameMs));
+                    if (part.PulseTicks > 0f) AssertLine(a, name + "PulseTicks", Text(part.PulseTicks));
+                    if (part.Kind == LayeredPartKind.GroundDecal)
+                    {
+                        AssertLine(a, name + "Decal", "half " + Text(part.Half.x) + " x " + Text(part.Half.y) + ", lift "
+                            + Text(part.Lift) + ", turn " + Text(part.TurnPerTick));
+                        AssertLine(a, name + "Colors", HexA(part.Color) + " to " + HexA(part.ColorB) + " every "
+                            + Text(part.ColorTicks) + " ticks, additive " + Text(part.Additive));
+                    }
+                }
+            }
+        }
+
+        static string HexA(Color32 c) => "#" + c.r.ToString("X2") + c.g.ToString("X2") + c.b.ToString("X2") + c.a.ToString("X2");
+
         static string Text(object value)
         {
             switch (value)
@@ -543,16 +782,16 @@ namespace Uninarok.Effects.Tests
         }
 
         /// <summary>
-        /// As páginas do sprite de efeito real. Uma animação importada vem de <c>sprite/이팩트</c>; um sprite parado (D54) é uma
+        /// As páginas do sprite de efeito real. Uma animação importada vem de <c>sprite/이팩트</c> (ou da pasta de um sprite extra, PLAN-0008 D25, em <paramref name="folder"/>); um sprite parado (D54) é uma
         /// animação em memória, e a folha importada (guardada por hash, sem a pasta de origem) leva o nome do sprite.
         /// </summary>
-        Texture[] SpritePages(string name)
+        Texture[] SpritePages(string name, string folder = "/이팩트/")
         {
             var sprites = stage.Runtime.SpriteAnimations;
             Assert.IsTrue(sprites.TryGet(name, out var animation, out string problem), problem);
             string path = AssetDatabase.GetAssetPath(animation);
             if (path.Length > 0)
-                StringAssert.Contains("/이팩트/", path, name);
+                StringAssert.Contains(folder, path, name);
             else
                 StringAssert.Contains("/" + name + "_", AssetDatabase.GetAssetPath(animation.Sprites[0]), name);
             return sprites.QuadsOf(animation).Pages.Cast<Texture>().ToArray();
@@ -679,6 +918,257 @@ namespace Uninarok.Effects.Tests
             Assert.IsTrue(drawn.All(t => t == asset.Textures[0]));
         }
 
+        [Test]
+        public void LayeredParts_DrawEveryPartWithItsTextureOrRealSprite_FR10()
+        {
+            foreach (var entry in LayeredEntries)
+            {
+                TearDown();
+                Bind(LayeredKey(entry.Id), 1);
+                var p = (LayeredPartsParams)asset.Authored.Params;
+                // No tick 5, ou no primeiro nascimento quando nada nasce antes dele (o Cavalo-de-Pau, 170, começa no tick 7).
+                int tick = Math.Max(5, p.Parts.Min(part => part.FirstTick));
+                var drawn = Draw(tick);
+                Assert.IsNotEmpty(drawn, entry.Id + " no tick " + tick);
+                var own = new List<Texture>();                        // o que as partes podem desenhar
+                foreach (var part in p.Parts)
+                {
+                    // Partes de sprite: as partículas e o billboard com SpriteName (os anjos da Bênção, 42); partículas sem
+                    // SpriteName são de textura (a areia, 310).
+                    if (!string.IsNullOrEmpty(part.SpriteName))
+                    {
+                        var pages = SpritePages(part.SpriteName);
+                        Assert.IsTrue(drawn.Any(pages.Contains), entry.Id + " parte de sprite " + part.SpriteName);
+                        own.AddRange(pages);
+                    }
+                    else
+                    {
+                        Assert.IsTrue(drawn.Contains(asset.Textures[part.Texture]), entry.Id + " parte " + part.Kind);
+                        own.Add(asset.Textures[part.Texture]);
+                    }
+                }
+                Assert.IsTrue(drawn.All(own.Contains), entry.Id + " só texturas e páginas das partes");
+                Assert.IsEmpty(Draw(p.LengthTicks), entry.Id + " depois da duração");
+            }
+        }
+
+        // Bênção (42): a escala vem do GIF do browiki, medida em proporção ao personagem (decisão do owner, 2026-12-09):
+        // anjos à altura da cabeça, brilho de duas células de lado, faíscas bem menores que um anjo; os ritmos são os do
+        // rustnarok.
+        [Test]
+        public void LayeredParts_BlessingScaleFollowsTheGif_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(42)).Authored.Params;
+            Assert.AreEqual(new Vector2(5f, 5f), p.Parts[0].Half, "meia largura do brilho");
+            for (int i = 1; i <= 4; i++) Assert.AreEqual(20f, p.Parts[i].Lift, "altura do anjo " + i);
+            Assert.AreEqual(0.45f, p.Parts[5].Scale.Min, 1e-5f, "escala das faíscas");
+            Assert.AreEqual(0.45f, p.Parts[5].Scale.Max, 1e-5f, "escala das faíscas");
+            Assert.AreEqual(150, p.LengthTicks, "ritmo do rustnarok");
+        }
+
+        // Chutar Areia (310; first.rs SPRINKLE_SAND): 80 grãos de thunder_center.bmp em tom de areia, somados, que nascem nos
+        // ticks 2 a 11, sobem e derivam por 53 ticks onde o alvo estava, num efeito de 300 ticks. Tamanho e espalhamento
+        // conferidos no GIF do browiki em proporção ao personagem: os do rustnarok (meia diagonal 0,1 a 0,55 vira meia largura).
+        [Test]
+        public void LayeredParts_SprinkleSandSpecksAsTheReference_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(310)).Authored.Params;
+            Assert.AreEqual(300, p.LengthTicks);
+            Assert.IsFalse(p.FollowsAnchor, "fica onde nasceu");
+            var sand = p.Parts[0];
+            Assert.IsEmpty(sand.SpriteName, "partículas de textura");
+            Assert.AreEqual((2, 1, 11, 8, 53), (sand.FirstTick, sand.EveryTicks, sand.LastTick, sand.Count, sand.LifeTicks), "nascimentos e vida");
+            Assert.AreEqual((15f, 135f, 9, 8, 3f), (sand.Alpha.Step, sand.Alpha.Max, sand.Alpha.RiseTicks, sand.Alpha.FallFrom, sand.Alpha.FallStep), "sparkle_alpha");
+            Assert.AreEqual(new Color32(0xFA, 0xFA, 0x96, 0xFF), (Color32)sand.Color);
+            Assert.IsTrue(sand.Additive);
+            Assert.AreEqual((0f, 4f), (sand.Around.Min, sand.Around.Max), "até 4 dos pés");
+            Assert.AreEqual((0f, 0.09f), (sand.Run.Min, sand.Run.Max), "deriva por tick");
+            Assert.AreEqual((0.2f, 0.59f), (sand.Rise.Min, sand.Rise.Max), "subida por tick");
+            Assert.AreEqual(0.1f / Mathf.Sqrt(2f), sand.Scale.Min, 1e-5f, "meia largura");
+            Assert.AreEqual(0.55f / Mathf.Sqrt(2f), sand.Scale.Max, 1e-5f, "meia largura");
+            Assert.AreEqual(-5f, sand.SpinPerTick);
+        }
+
+        // As flechas desenham o sprite real do catálogo de efeitos (PLAN-0008 D25: skel_archer_arrow, o asset de sprite/npc):
+        // nada na espera, todas no mesmo tick depois dela, nada depois da chegada.
+        [TestCase(ArrowsCell, 8)]
+        [TestCase(ArrowsTarget, 9)]
+        public void Arrows_DrawTheArrowSpriteAfterTheWait_FR10(string key, int arrows)
+        {
+            Bind(key, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            var pages = SpritePages(p.SpriteName, "/npc/");
+            Assert.IsEmpty(Draw(p.WaitTicks - 1), "espera");
+            foreach (int tick in new[] { p.WaitTicks, p.WaitTicks + p.FlightTicks / 2, p.WaitTicks + p.FlightTicks })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(arrows, drawn.Count, "flechas no tick " + tick);
+                Assert.IsTrue(drawn.All(pages.Contains), "só páginas da flecha no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(p.WaitTicks + p.FlightTicks + 1), "depois da chegada");
+        }
+
+        // O golpe padrão (effects.rs HitSpark): 50 ticks, anel de 10 lados de ring_blue a 10 RO, raios 5 e 10, funil 3,5, por
+        // 10 ticks; quatro faíscas de particle1, brancas no 0 e #141414 no 180 (EF_HITDARK). A escala das faíscas é a da referência.
+        [TestCase(Hit0, 255)]
+        [TestCase(Hit180, 20)]
+        [TestCase(HitGold, 255)]
+        public void Hits_HaveTheReferenceValues_FR10(string key, int grey)
+        {
+            var a = Load(key);
+            var p = (HitSparkParams)a.Authored.Params;
+            Assert.AreEqual((50, 0, 10, 10), (p.LengthTicks, p.RingTexture, p.RingTicks, p.RingSides));
+            Assert.AreEqual((10f, 5f, 10f, 3.5f), (p.RingHeightRo, p.RingInnerRo, p.RingOuterRo, p.RingFunnelRo));
+            Assert.AreEqual("particle1", p.SparkSprite);
+            Color32 colour = p.SparkColor;
+            Assert.AreEqual((grey, grey, grey), ((int)colour.r, (int)colour.g, (int)colour.b));
+            Assert.AreEqual((0.6f, 1.6f), (p.SparkScale.Min, p.SparkScale.Max));
+            Assert.AreEqual((5, 6), ((int)a.Authored.SrcBlend, (int)a.Authored.DstBlend), "misturado, não somado (effects.rs: additive false)");
+            AssertLine(a, "LengthTicks", Text(p.LengthTicks));
+            AssertLine(a, "RingTicks", Text(p.RingTicks));
+            AssertLine(a, "RingHeightRo", Text(p.RingHeightRo));
+            AssertLine(a, "RingInnerRo", Text(p.RingInnerRo));
+            AssertLine(a, "RingOuterRo", Text(p.RingOuterRo));
+            AssertLine(a, "RingFunnelRo", Text(p.RingFunnelRo));
+            AssertLine(a, "RingSides", Text(p.RingSides));
+            AssertLine(a, "SparkSprite", p.SparkSprite);
+            AssertLine(a, "SparkColor", "(" + colour.r + ", " + colour.g + ", " + colour.b + ")");
+            AssertLine(a, "SparkScale", Text(p.SparkScale));
+        }
+
+        [TestCase(Hit0)]
+        [TestCase(Hit180)]
+        [TestCase(HitGold)]
+        public void Hits_DrawTheRingAndTheSparkSprite_FR10(string key)
+        {
+            Bind(key, 1);
+            var ring = asset.Textures[0];
+            var pages = SpritePages("particle1");
+            var first = Draw(0);
+            Assert.AreEqual(10, first.Count(t => t == ring), "dez lados do anel");
+            Assert.IsTrue(first.Any(pages.Contains), "as faíscas");
+            Assert.IsTrue(first.All(t => t == ring || pages.Contains(t)), "só o anel e as faíscas");
+            Assert.IsFalse(Draw(10).Contains(ring), "o anel some no tick 10");
+            Assert.IsEmpty(Draw(30), "nenhuma faísca vive 30 ticks");
+        }
+
+        [Test]
+        public void Stone_DrawsItsTextureAlongTheFlight_FR10()
+        {
+            Bind(Stone308, 1);
+            var p = (ProjectileParams)asset.Authored.Params;
+            foreach (int tick in new[] { 0, 3, p.FlightTicks / 2, p.FlightTicks })
+            {
+                var drawn = Draw(tick);
+                Assert.IsNotEmpty(drawn, "tick " + tick);
+                Assert.IsTrue(drawn.All(t => t == asset.Textures[p.Texture]), "só a pedra no tick " + tick);
+            }
+            Assert.AreEqual(4, Draw(3).Count, "a pedra e as três cópias");
+            Assert.IsEmpty(Draw(p.LaunchTicks.Max() + p.FlightTicks + 1), "depois da chegada da última");
+        }
+
+        // Aqua Benedicta (39; first.rs HOLY_WATER): a garrafa, um sprite de 42 quadros acima dos pés, um quadro a cada dois
+        // ticks, até a idade 82 de um efeito de 100 ticks; altura pelo GIF (decisão do owner, 2026-12-09).
+        [Test]
+        public void LayeredParts_HolyWaterBottleIsOneAnimatedSprite_FR10()
+        {
+            var p = (LayeredPartsParams)Load(LayeredKey(39)).Authored.Params;
+            Assert.AreEqual(100, p.LengthTicks);
+            Assert.IsTrue(p.FollowsAnchor, "segue a unidade");
+            var bottle = p.Parts[0];
+            Assert.AreEqual("성수뜨기", bottle.SpriteName);
+            Assert.AreEqual(82, bottle.LifeTicks);
+            Assert.AreEqual(32f, bottle.FrameMs, 1e-5f, "dois ticks de 16 ms por quadro");
+            Assert.AreEqual(20f, bottle.Lift, "altura pelo GIF");
+            Assert.AreEqual(1f, bottle.Scale.Min, 1e-5f, "tamanho natural");
+        }
+
+        // Cavalo-de-Pau (170; first.rs CART_REVOLUTION): um anel amarelo por cima da cena e uma cúpula nos ticks 7 e 20, cada
+        // um por 20 ticks, num efeito de 50 ticks que fica onde nasceu; os ritmos são os do rustnarok (plano 4.9).
+        [Test]
+        public void LayeredParts_CartRevolutionRingAndDomeAtTicks7And20_FR10()
+        {
+            Bind(LayeredKey(170), 1);
+            var p = (LayeredPartsParams)asset.Authored.Params;
+            Assert.AreEqual(50, p.LengthTicks);
+            Assert.IsFalse(p.FollowsAnchor, "fica onde nasceu");
+            foreach (var part in p.Parts)
+            {
+                Assert.AreEqual((7, 13, 20, 1, 20), (part.FirstTick, part.EveryTicks, part.LastTick, part.Count, part.LifeTicks), part.Kind + " nascimentos");
+            }
+            var ring = p.Parts[0];
+            Assert.IsTrue(ring.Overlay, "o anel sem teste de profundidade (top_meshes)");
+            Assert.AreEqual((12f, 60f, 5, 4, 4f), (ring.Alpha.Step, ring.Alpha.Max, ring.Alpha.RiseTicks, ring.Alpha.FallFrom, ring.Alpha.FallStep), "cart_ring_alpha");
+            Assert.AreEqual(10, ring.Segments);
+            var dome = p.Parts[1];
+            Assert.IsFalse(dome.Overlay);
+            Assert.AreEqual(240f / 7f, dome.Alpha.Step, 1e-4f, "cart_dome_alpha");
+            Assert.AreEqual((171f, 5, 4), (dome.Alpha.Max, dome.Alpha.RiseTicks, dome.Alpha.FallFrom));
+            Assert.AreEqual(171f / 15f, dome.Alpha.FallStep, 1e-4f, "cart_dome_alpha: o que falta em 15 ticks");
+            Assert.AreEqual((5, 10, 3f), (dome.Rows, dome.Segments, dome.TurnPerTick));
+            // Escala pelo GIF do browiki, em proporção à altura do personagem: os raios do rustnarok × 0,9.
+            Assert.AreEqual(1.35f * 0.9f, dome.RadiusSpeed, 1e-4f, "cúpula");
+            Assert.AreEqual(-0.016875f * 0.9f, dome.RadiusCurve, 1e-6f, "cúpula");
+            Assert.AreEqual(1.75f * 0.9f, ring.RadiusSpeed, 1e-4f, "anel");
+            Assert.AreEqual(-0.021875f * 0.9f, ring.RadiusCurve, 1e-6f, "anel");
+            Assert.AreEqual(5f * 0.9f, ring.MaxWidth, 1e-4f, "anel");
+
+            Assert.IsEmpty(Draw(6), "nada antes do tick 7");
+            foreach (int tick in new[] { 7, 26, 27, 38 }) Assert.IsNotEmpty(Draw(tick), "tick " + tick);
+            Assert.IsEmpty(Draw(39), "na última idade (19) o alpha das duas partes chega a 0");
+            Assert.IsEmpty(Draw(40), "o segundo já acabou");
+        }
+
+        // O lock-on (60) segue o alvo em laço; o marcador de célula (513) fica onde nasceu (SPEC-0014 FR-10).
+        [TestCase(60, true)]
+        [TestCase(513, false)]
+        public void LayeredParts_LockOnFollowsAndCellMarkerStays_FR10(int id, bool follows)
+        {
+            Bind(LayeredKey(id), 1);
+            var p = (LayeredPartsParams)asset.Authored.Params;
+            Assert.AreEqual(follows, p.FollowsAnchor, id + " segue a âncora");
+            foreach (int tick in new[] { 0, p.LengthTicks / 2, p.LengthTicks - 2 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(p.Parts.Length, drawn.Count, id + " um quadrado por parte no tick " + tick);
+                Assert.IsTrue(drawn.All(t => t == asset.Textures[0]), id + " textura no tick " + tick);
+            }
+            // O laço emenda: no fim da volta o giro e a cor de cada parte estão onde começaram.
+            foreach (var decal in p.Parts)
+            {
+                Assert.AreEqual(0f, Mathf.Repeat(decal.TurnPerTick * p.LengthTicks, 360f), 1e-3f, id + " giro inteiro na volta");
+                Assert.AreEqual(0f, Mathf.Repeat(p.LengthTicks, decal.ColorTicks), 1e-3f, id + " cor inteira na volta");
+            }
+        }
+
+        // Escudo Mágico (315; rustnarok effects.rs, Banded 315): três paredes rosa aninhadas (altura 34, 37, 40 RO; raio 3,6,
+        // 3,3, 3,0), alpha_down #FF59B6 somado, de topo ondulante, que ficam até a unidade sair (SPEC-0014 D39, PLAN-0014 4.9).
+        [Test]
+        public void SafetyWall_ThreePinkWallsThatStay_FR10()
+        {
+            var a = Load(SafetyWall315);
+            var p = (RisingBandsParams)a.Authored.Params;
+            Assert.AreEqual(2, a.Authored.DstBlend, "somado");
+            Assert.AreEqual(3, p.Bands.Length);
+            Assert.AreEqual(0, p.Sparkles.Count, "sem brilhos");
+            var heights = new[] { 34f, 37f, 40f };
+            var radii = new[] { 3.6f, 3.3f, 3.0f };
+            for (int i = 0; i < 3; i++)
+            {
+                var band = p.Bands[i];
+                Assert.AreEqual(RisingBandMotion.Wall, band.Motion);
+                Assert.AreEqual((Color32)new Color32(0xFF, 0x59, 0xB6, 0xFF), (Color32)band.Color, "cor " + i);
+                Assert.AreEqual(1, band.Passes.Length);
+                Assert.AreEqual((heights[i], radii[i], 0f, 90f, 4 - i), (band.Passes[0].Height, band.Passes[0].Radius,
+                    band.Passes[0].HeightRandom, band.Passes[0].LeanDegrees, band.Passes[0].WaveSpeed), "parede " + i);
+                Assert.Greater(band.FadeAge, 3000, "fica acesa por quase um minuto");
+            }
+            Assert.Greater(p.LengthTicks, p.Bands[0].FadeAge + 37, "a volta dura até a última parede apagar");
+
+            Bind(SafetyWall315, 1);
+            Assert.IsTrue(Draw(3000).Contains(asset.Textures[0]), "as paredes ainda estão de pé no tick 3000");
+        }
+
         [TestCase(Heal312)]
         [TestCase(Heal320)]
         [TestCase(Heal253)]
@@ -686,6 +1176,7 @@ namespace Uninarok.Effects.Tests
         [TestCase(Heal325)]
         [TestCase(Heal1143)]
         [TestCase(Heal1144)]
+        [TestCase(SafetyWall315)]
         public void Heal_DrawsBandsSparklesAndFlash_FR13(string key)
         {
             Bind(key, 1);

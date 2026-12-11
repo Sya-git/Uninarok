@@ -1,0 +1,702 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e14cb2f679a93a4499b65ae6c76dcc8, type: 3}
+  m_Name: 42.proc
+  m_EditorClassIdentifier: Uninarok.Effects::Uninarok.Effects.EffectAsset
+  Path: texture/effect/_authored/layered_parts/42.proc
+  Kind: 5
+  Fps: 0
+  FrameCount: 0
+  Layers: []
+  Keys: []
+  TextureNames:
+  - texture/effect/alpha_down.tga
+  Textures:
+  - {fileID: 2800000, guid: b9e319fccbdc75f40889fc4ca8ad7dd1, type: 3}
+  Authored:
+    Facing: 0
+    Texture: -1
+    SrcBlend: 5
+    DstBlend: 6
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    MaxAlpha: 1
+    Alpha:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AlphaFloor: 0
+    Rotation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    SizePixels: 35
+    SizeScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    StartMin: {x: 0, y: 0, z: 0}
+    StartMax: {x: 0, y: 0, z: 0}
+    EndMin: {x: 0, y: 0, z: 0}
+    EndMax: {x: 0, y: 0, z: 0}
+    Motion:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    BottomRadius: 0
+    TopRadius: 0
+    Height: 0
+    Sides: 20
+    RepeatU: 1
+    RadiusScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    HeightScale:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Procedure: layered_parts
+    Params:
+      rid: 3320686967181803614
+  Length: 0
+  SpriteName: 
+  SpriteAction: 0
+  Model: {fileID: 0}
+  Doubtful:
+  - 'LengthTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'FollowsAnchor: true, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Kind: GroundDecal, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Texture: 0 (texture/effect/alpha_down.tga), source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Births: first 0, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].LifeTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'Parts[0].Alpha: step 3.3, max 100, rise 31, fall from 120, fall step 3.333333, source rustnarok 5f860af, a verificar'
+  - "Parts[0].Decal: half 5 x 5, lift 0.2, turn 0, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 meia largura 10)"
+  - 'Parts[0].Colors: #20B0E8FF to #20B0E8FF every 0 ticks, additive false, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Kind: Billboard, source rustnarok 5f860af, a verificar'
+  - "Parts[1].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
+  - 'Parts[1].Births: first 0, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].LifeTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].Alpha: step 200, max 200, rise 1, fall from 130, fall step 10, source rustnarok 5f860af, a verificar'
+  - 'Parts[1].FrameMs: 30, source rustnarok 5f860af, a verificar'
+  - "Parts[1].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - 'Parts[2].Kind: Billboard, source rustnarok 5f860af, a verificar'
+  - "Parts[2].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
+  - 'Parts[2].Births: first 3, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[2].LifeTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'Parts[2].Alpha: step 182, max 182, rise 1, fall from 127, fall step 9.1, source rustnarok 5f860af, a verificar'
+  - 'Parts[2].FrameMs: 30, source rustnarok 5f860af, a verificar'
+  - "Parts[2].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - 'Parts[3].Kind: Billboard, source rustnarok 5f860af, a verificar'
+  - "Parts[3].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
+  - 'Parts[3].Births: first 6, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[3].LifeTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'Parts[3].Alpha: step 164, max 164, rise 1, fall from 124, fall step 8.2, source rustnarok 5f860af, a verificar'
+  - 'Parts[3].FrameMs: 30, source rustnarok 5f860af, a verificar'
+  - "Parts[3].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - 'Parts[4].Kind: Billboard, source rustnarok 5f860af, a verificar'
+  - "Parts[4].SpriteName: \uCD95\uBCF5, source rustnarok 5f860af, a verificar"
+  - 'Parts[4].Births: first 9, every 0, last 0, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[4].LifeTicks: 150, source rustnarok 5f860af, a verificar'
+  - 'Parts[4].Alpha: step 146, max 146, rise 1, fall from 121, fall step 7.3, source rustnarok 5f860af, a verificar'
+  - 'Parts[4].FrameMs: 30, source rustnarok 5f860af, a verificar'
+  - "Parts[4].Sprite: lift 20, scale 1 (tamanho natural), source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 25)"
+  - 'Parts[5].Kind: Particles, source rustnarok 5f860af, a verificar'
+  - 'Parts[5].SpriteName: particle6, source rustnarok 5f860af, a verificar'
+  - 'Parts[5].Births: first 0, every 4, last 148, count 1, source rustnarok 5f860af, a verificar'
+  - 'Parts[5].LifeTicks: 80, source rustnarok 5f860af, a verificar'
+  - 'Parts[5].Alpha: step 255, max 255, rise 1, fall from 80, fall step 0, source rustnarok 5f860af, a verificar'
+  - 'Parts[5].PulseTicks: 20, source rustnarok 5f860af, a verificar'
+  - "Parts[5].Motion: lift 4.9, around -0.2, run 0.2, rise 0.1, scale 0.45, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar (o rustnarok d\xE1 o tamanho natural)"
+  - "Partes: B\xEAn\xE7\xE3o (effects.rs Blessing, BLESSING_*): brilho alpha_down.tga #20B0E8 deitado 0,2 acima dos p\xE9s, meia largura 5 (GIF), sem teste de profundidade, alpha sobe 3,3 por tick at\xE9 100 e some nos \xFAltimos 30 ticks; quatro anjos (sprite\\\uC774\uD329\uD2B8\\\uCD95\uBCF5, a\xE7\xE3o 0, quadros de 30 ms desde o lan\xE7amento) 20 acima dos p\xE9s (GIF), lan\xE7ados a cada 3 ticks com alpha 200, 182, 164 e 146, sumindo nos \xFAltimos 20 ticks; uma fa\xEDsca (particle6, primeiro quadro, 0,45 do tamanho natural pelo GIF) a cada 4 ticks, vida 80, que se afasta 0,2 por tick e sobe de 5 a 0,1 por tick, alpha |sen(180\xB0 \xD7 idade / 20)|, source rustnarok 5f860af, a verificar"
+  - "Fa\xEDscas: Lift 4,9 e Around \u22120,2 porque a parte Particles anda um passo j\xE1 no nascimento; a refer\xEAncia mede a idade a partir de 0, source rustnarok 5f860af, a verificar"
+  - "Envolt\xF3rias: a subida do brilho come\xE7a um tick adiantada (Step \xD7 (idade + 1)); o resto confere tick a tick com a refer\xEAncia, source rustnarok 5f860af, a verificar"
+  - 'Unidades: RO (RoUnitsPerCell) no mundo, source rustnarok 5f860af, a verificar'
+  - "SrcBlend/DstBlend: 5 / 6, partes sem soma como na refer\xEAncia, source rustnarok 5f860af, a verificar"
+  - "Escala pelo GIF (owner, 2026-12-09): no GIF, com o personagem de 73 px dos p\xE9s ao topo do cabelo, os anjos ficam de 0,84 a 1,27 dessa altura acima dos p\xE9s (mediana 1,10), o brilho tem cerca de 0,9 dessa altura de largura e o miolo de uma fa\xEDsca cerca de 0,1; o preview com a novi\xE7a de refer\xEAncia (c\xE2mera de jogo, 50\xB0) mede o mesmo com estes valores, source rustnarok 5f860af e GIF browiki B\xEAn\xE7\xE3o, medido em propor\xE7\xE3o ao personagem (escala, owner 2026-12-09), a verificar"
+  Row:
+    Space: 0
+    AttachedEntity: 0
+    RotateToTarget: 0
+    Trajectory: 0
+    SidePattern: 0
+    Arc: 0
+    Retreat: 0
+    ZOffsetStart: 0
+    ZOffset: 0
+    Duplicate: 1
+    TimeBetweenDupli: 200
+    DelayStart: 0
+    DelayLate: 0
+    RepeatDelay: 0
+    Duration:
+      Min: 1000
+      Max: 1000
+    HasDuration: 0
+    Repeat: 0
+    PosX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    PosZ:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeX:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeY:
+      Start:
+        Min: 0
+        Max: 0
+      End:
+        Min: 0
+        Max: 0
+      OneDraw: 0
+      Smooth: 0
+    SizeDelta: 0
+    Angle:
+      Min: 0
+      Max: 0
+    Rotate: 0
+    ToAngle: 0
+    RotateWithCamera: 0
+    OrbitRadius: {x: 0, y: 0}
+    OrbitTurns: 1
+    OrbitPhase: 0
+    OrbitPhaseDelta: 0
+    OrbitClockwise: 0
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    AlphaMax: 1
+    AlphaMaxDelta: 0
+    FadeIn: 0
+    FadeOut: 0
+    Sparkling: 0
+    SparkNumber:
+      Min: 0
+      Max: 0
+    SrcBlend: 5
+    DstBlend: 6
+    Overlay: 0
+    ZIndex: 0
+    RenderBeforeEntities: 0
+    ShadowTexture: 0
+    FirstTexture: 0
+    TextureCount: 0
+    FrameDelay: 10
+    SpriteName: 
+    PlaySprite: 0
+    CirclePattern: 0
+    CircleInnerSize: 0
+    CircleOuterSize:
+      Min: 0
+      Max: 0
+    TopSize: 1
+    BottomSize: 1
+    Height: 1
+    Animation: 0
+    TotalSides: 20
+    ShownSides: 20
+    RepeatTextureX: 1
+    Tilt: {x: 0, y: 0, z: 0}
+    TiltRandom: {x: 0, y: 0, z: 0}
+    RingOffset: {x: 0, y: 0, z: 0}
+    Spin: 0
+    IsSpr: 0
+    Action: 0
+    SideAction: -1
+    FirstFrame: 0
+    FrameTicks: 0
+    FrameTicksRand: 0
+    Drawn: 0
+    FrameMs: 0
+    Scale: 1
+    YOffset: 0
+    SprAlpha: 1
+    SprDelay: 0
+    StopAtEnd: 0
+    Hold: 0
+    Restart: 0
+    Head: 0
+    Follows: 0
+    Parameters: []
+    Unhandled: []
+    SourceLine: 0
+    SourceRevision: 
+  Shake:
+    DelayMs: 0
+    DurationMs: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 3320686967181803614
+      type: {class: LayeredPartsParams, ns: Uninarok.Effects, asm: Uninarok.Effects}
+      data:
+        LengthTicks: 150
+        FollowsAnchor: 1
+        Parts:
+        - Kind: 5
+          Texture: 0
+          SpriteName: 
+          FrameMs: 0
+          PulseTicks: 0
+          FirstTick: 0
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 150
+          Alpha:
+            Step: 3.3
+            Max: 100
+            FallStep: 3.3333333
+            RiseTicks: 31
+            FallFrom: 120
+          Color: {r: 0.1254902, g: 0.6901961, b: 0.9098039, a: 1}
+          Additive: 0
+          Overlay: 1
+          Screen: 0
+          Lift: 0.2
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 5, y: 5}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 0
+            Max: 0
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0.1254902, g: 0.6901961, b: 0.9098039, a: 1}
+          ColorTicks: 0
+        - Kind: 0
+          Texture: 0
+          SpriteName: "\uCD95\uBCF5"
+          FrameMs: 30
+          PulseTicks: 0
+          FirstTick: 0
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 150
+          Alpha:
+            Step: 200
+            Max: 200
+            FallStep: 10
+            RiseTicks: 1
+            FallFrom: 130
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 20
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 1
+            Max: 1
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0, g: 0, b: 0, a: 0}
+          ColorTicks: 0
+        - Kind: 0
+          Texture: 0
+          SpriteName: "\uCD95\uBCF5"
+          FrameMs: 30
+          PulseTicks: 0
+          FirstTick: 3
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 150
+          Alpha:
+            Step: 182
+            Max: 182
+            FallStep: 9.1
+            RiseTicks: 1
+            FallFrom: 127
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 20
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 1
+            Max: 1
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0, g: 0, b: 0, a: 0}
+          ColorTicks: 0
+        - Kind: 0
+          Texture: 0
+          SpriteName: "\uCD95\uBCF5"
+          FrameMs: 30
+          PulseTicks: 0
+          FirstTick: 6
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 150
+          Alpha:
+            Step: 164
+            Max: 164
+            FallStep: 8.2
+            RiseTicks: 1
+            FallFrom: 124
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 20
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 1
+            Max: 1
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0, g: 0, b: 0, a: 0}
+          ColorTicks: 0
+        - Kind: 0
+          Texture: 0
+          SpriteName: "\uCD95\uBCF5"
+          FrameMs: 30
+          PulseTicks: 0
+          FirstTick: 9
+          EveryTicks: 0
+          LastTick: 0
+          Count: 1
+          LifeTicks: 150
+          Alpha:
+            Step: 146
+            Max: 146
+            FallStep: 7.3
+            RiseTicks: 1
+            FallFrom: 121
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 20
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: 0
+            Max: 0
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0
+            Max: 0
+          Rise:
+            Min: 0
+            Max: 0
+          Scale:
+            Min: 1
+            Max: 1
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0, g: 0, b: 0, a: 0}
+          ColorTicks: 0
+        - Kind: 4
+          Texture: 0
+          SpriteName: particle6
+          FrameMs: 0
+          PulseTicks: 20
+          FirstTick: 0
+          EveryTicks: 4
+          LastTick: 148
+          Count: 1
+          LifeTicks: 80
+          Alpha:
+            Step: 255
+            Max: 255
+            FallStep: 0
+            RiseTicks: 1
+            FallFrom: 80
+          Color: {r: 1, g: 1, b: 1, a: 1}
+          Additive: 0
+          Overlay: 0
+          Screen: 0
+          Lift: 4.9
+          LiftSpeed: 0
+          LiftCurve: 0
+          Half: {x: 0, y: 0}
+          HalfSpeed: 0
+          HalfCurve: 0
+          HalfTicks: 0
+          RandomSpin: 0
+          Wobble: 0
+          WobbleSpeed: 0
+          Width:
+            Min: 0
+            Max: 0
+          Length:
+            Min: 0
+            Max: 0
+          Distance:
+            Min: 0
+            Max: 0
+          DistanceSpeed: 0
+          DistanceCurve: 0
+          Crossed: 0
+          RadiusSpeed: 0
+          RadiusCurve: 0
+          MaxWidth: 0
+          Segments: 0
+          Rows: 0
+          TurnPerTick: 0
+          Around:
+            Min: -0.2
+            Max: -0.2
+          Tilt:
+            Min: 0
+            Max: 0
+          Run:
+            Min: 0.2
+            Max: 0.2
+          Rise:
+            Min: 0.1
+            Max: 0.1
+          Scale:
+            Min: 0.45
+            Max: 0.45
+          RunDragTicks: 0
+          RiseDragTicks: 0
+          Bounce: 0
+          ShrinkTicks: 0
+          SpinPerTick: 0
+          ColorB: {r: 0, g: 0, b: 0, a: 0}
+          ColorTicks: 0

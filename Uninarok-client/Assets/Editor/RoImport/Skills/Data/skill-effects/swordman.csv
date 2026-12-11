@@ -11,33 +11,43 @@ SM_BASH,Hit,,0,Lead,1,standard hit flash on each hit
 SM_BASH,Hit,,1,Lead,1,EF_HIT2 on each hit
 SM_PROVOKE,Success,,67,Lead,1,on the target
 SM_MAGNUM,Caster,,17,Lead,1,on the caster
-SM_MAGNUM,Hit,,49,Lead,1,fire hit on each target
-SM_MAGNUM,Hit,,17,Lead,1,on each target
-SM_ENDURE,Success,,11,Lead,1,on the caster
+SM_MAGNUM,Hit,,none,Lead,1,no hit effect: the GIF shows the target clean (PLAN-0014 D35); without this row effects.txt brings back hit 49
+SM_ENDURE,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 11 on the caster
 SM_MOVINGRECOVERY,none,,,Lead,1,passive
 SM_FATALBLOW,none,,,Lead,1,passive
 SM_AUTOBERSERK,none,,,Lead,1,the table lists it with an empty entry
 KN_SPEARMASTERY,none,,,Lead,1,passive
 KN_PIERCE,Caster,,148,Lead,1,
-KN_PIERCE,Hit,,147,Lead,1,
-KN_BRANDISHSPEAR,Target,,70,Lead,1,hides the cast bar and the cast aura (flags/swordman.csv)
+KN_PIERCE,Hit,,none,Lead,1,no hit effect on every blow: the GIF shows no earthhit 147 (PLAN-0014 D44); without this row effects.txt brings back hit 147
+KN_PIERCE,FirstHit,,100003,Lead,1,the GIF shows the hit ring only on the first of the 1 to 3 blows (PLAN-0014 D44) and gold (ring_yellow; D51)
+KN_BRANDISHSPEAR,Target,,none,Lead,1,with the hit count -3 the Target would play three flashes; the GIF shows one (PLAN-0014 4.9); hides the cast bar and the cast aura (flags/swordman.csv)
+KN_BRANDISHSPEAR,Struck,,70,Lead,1,one flash 70 per target when the damage packet comes: in the GIF it starts with the use and not with the first number (PLAN-0014 D50)
+KN_BRANDISHSPEAR,Casting,,none,Lead,1,the GIF shows the 144 only on use; without this row effects.txt cast 57 144 plays it at the start of the cast
 KN_BRANDISHSPEAR,Caster,,144,Lead,1,
 KN_SPEARSTAB,Caster,,150,Lead,1,
-KN_SPEARBOOMERANG,Caster,,151,Lead,1,BeforeHit is the string-keyed effect ef_spear_projectile (no id)
-KN_SPEARBOOMERANG,Hit,,80,Lead,1,
+KN_SPEARSTAB,Hit,,100003,Lead,1,the GIF shows the hit ring on each target (PLAN-0014 D49) and gold (ring_yellow; D51)
+KN_SPEARBOOMERANG,Caster,,151,Lead,1,the table names the spear as the string-keyed ef_spear_projectile (no id); the spears are effect 80 (ToTarget)
+KN_SPEARBOOMERANG,ToTarget,,80,Lead,1,the four spears fly from the knight to the target and the number comes with them (PLAN-0014 D46)
+KN_SPEARBOOMERANG,Hit,,none,Lead,1,the GIF shows nothing on the target; without this row effects.txt hitEffectId 80 plays the spears again per hit
 KN_TWOHANDQUICKEN,Target,,130,Lead,1,
-KN_AUTOCOUNTER,none,,,Lead,1,the table gives no effect; effect 131 is played by the roBrowserLegacy cast-cancel handler (the stance end); hides the cast aura (flags/swordman.csv)
+KN_AUTOCOUNTER,Interrupted,,131,Lead,1,the counter arrives as the 0x01B9 of the knight while the stance is armed: the GIF shows 131 then (PLAN-0014 D45); hides the cast aura (flags/swordman.csv)
+KN_AUTOCOUNTER,Success,,none,Lead,1,without this row effects.txt effectId 131 plays at the stance start (0x09CB); the GIF shows it only on the counter (D45)
+KN_AUTOCOUNTER,Target,,none,Lead,1,without this row effects.txt effectId 131 comes back on the target; the counter hit is a normal attack
+KN_AUTOCOUNTER,Hit,,none,Lead,1,without this row effects.txt hit 61 brings back the default hit; the counter hit is a normal attack
 KN_BOWLINGBASH,Caster,,149,Lead,1,hides the cast bar and the cast aura (flags/swordman.csv)
-KN_BOWLINGBASH,Hit,,1,Lead,1,
+KN_BOWLINGBASH,Hit,,none,Lead,1,the GIF shows neither hit 1 nor 73 on each blow; without this row effects.txt brings back hit 0 73 (PLAN-0014 4.9)
+KN_BOWLINGBASH,FirstHit,,0,Lead,1,the GIF shows the default hit ring once for the two blows (PLAN-0014 D44)
 KN_RIDING,none,,,Lead,1,state skill with no effect
 KN_CAVALIERMASTERY,none,,,Lead,1,passive
-KN_CHARGEATK,none,,,Lead,1,the table gives only string-keyed effects: Casting white_pulse and Hit enemy_hit_normal1 (no ids)
+KN_CHARGEATK,Hit,,1,Lead,1,the GIF shows the rays of hit 1 on the target (PLAN-0014 4.9)
+KN_CHARGEATK,Casting,,none,Lead,1,no cast in the GIF; without this row effects.txt cast 1001 58 comes back (the none row used to drop it)
 KN_ONEHAND,Target,,130,Lead,1,the table reuses the Two-Hand Quicken entry
 AL_CURE,Target,,66,Lead,1,
 AL_DP,none,,,Lead,1,passive
 AL_DEMONBANE,none,,,Lead,1,passive
 AL_HEAL,Target,,312,Lead,1,
 AL_HEAL,Hit,,320,Lead,1,offensive heal on an undead target
+AL_HEAL,Success,,312,Lead,1,use without damage; always the green 312 whatever the amount (owner 2026-12-09)
 CR_TRUST,none,,,Lead,1,passive
 CR_AUTOGUARD,Target,,336,Lead,1,
 CR_SHIELDCHARGE,Target,,246,Lead,1,

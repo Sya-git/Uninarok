@@ -1,3 +1,3 @@
 # flags/base.csv: the one server-fixed flag row (PLAN-0014 4.4). LG_EXEEDBREAK is hard-coded in Hercules (unit.cpp 1236-1242 1879 2040; skill.cpp 6446 12088).
-Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note
-LG_EXEEDBREAK,,,,,,1,,Server,0,
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,NameOnUse,Source,ToCheck,Note
+LG_EXEEDBREAK,,,,,,1,,,Server,0,

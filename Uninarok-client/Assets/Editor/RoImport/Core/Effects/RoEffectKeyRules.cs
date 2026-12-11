@@ -39,10 +39,22 @@ namespace Uninarok.RoImport.Core.Effects
         public RoKeySet KeySetFor(RoPath texture, bool sourceHadAlpha) =>
             new RoKeySet(For(texture, sourceHadAlpha), PinkTolerance, BlackTolerance);
 
+        /// <summary>Por textura: a faixa da borda esmaecida, em fração do lado menor (<see cref="RoEdgeFade"/>; PLAN-0012 D69).</summary>
+        public (RoPath Path, float Band)[] EdgeFades;
+
+        /// <summary>A faixa de borda esmaecida de uma textura; 0 quando ela não está na lista.</summary>
+        public float EdgeFadeFor(RoPath texture)
+        {
+            if (EdgeFades != null)
+                foreach (var e in EdgeFades)
+                    if (e.Path == texture) return e.Band;
+            return 0f;
+        }
+
         /// <summary>
         /// Reads rules from JSON text (the shape of <c>effect-textures.json</c>): key names as strings, tolerances as numbers,
-        /// <c>Overrides</c> as a list of <c>{Path, Key}</c>. A missing field keeps its default; an unknown key name or an
-        /// invalid path throws <see cref="FormatException"/>.
+        /// <c>Overrides</c> as a list of <c>{Path, Key}</c>, <c>EdgeFade</c> as a list of <c>{Path, Band}</c>. A missing field keeps
+        /// its default; an unknown key name, an invalid path or a band outside (0, 0.5] throws <see cref="FormatException"/>.
         /// </summary>
         public static RoEffectKeyRules FromJson(string json)
         {
@@ -64,6 +76,17 @@ namespace Uninarok.RoImport.Core.Effects
                 if (!RoPath.TryParse(model.Overrides[i].Path, out RoPath path))
                     throw new FormatException("effect key rules: invalid override path '" + model.Overrides[i].Path + "'");
                 rules.Overrides[i] = (path, ParseKey(model.Overrides[i].Key, "Overrides[" + i + "].Key"));
+            }
+            int m = model.EdgeFade?.Length ?? 0;
+            rules.EdgeFades = new (RoPath, float)[m];
+            for (int i = 0; i < m; i++)
+            {
+                var e = model.EdgeFade[i];
+                if (!RoPath.TryParse(e.Path, out RoPath path))
+                    throw new FormatException("effect key rules: invalid edge fade path '" + e.Path + "'");
+                if (!(e.Band > 0f) || e.Band > RoEdgeFade.MaxBand)
+                    throw new FormatException("effect key rules: EdgeFade[" + i + "].Band out of range (0, " + RoEdgeFade.MaxBand + "]");
+                rules.EdgeFades[i] = (path, e.Band);
             }
             return rules;
         }
@@ -89,6 +112,14 @@ namespace Uninarok.RoImport.Core.Effects
             public int PinkTolerance = 10;
             public int BlackTolerance;
             public OverrideModel[] Overrides;
+            public EdgeFadeModel[] EdgeFade;
+        }
+
+        [Serializable]
+        class EdgeFadeModel
+        {
+            public string Path;
+            public float Band;
         }
 
         [Serializable]

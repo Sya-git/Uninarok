@@ -28,21 +28,21 @@ Um mapa é o terreno (GND), a caminhabilidade (GAT) e uma lista de objetos posic
 
 Prioridade: **M** = deve (must), **S** = deveria (should).
 
-| ID | Pri | Requisito | Aceitação (observável) |
-|---|---|---|---|
-| FR-1 | M | Converter um mapa pelo nome produz uma cena contendo o terreno (SPEC-0004), todos os modelos posicionados e um vínculo com o asset de dados do mapa (SPEC-0005). | Abrir a cena gerada mostra um mapa completo, e o asset de dados do mapa é alcançável a partir dela. |
-| FR-2 | M | Cada modelo posicionado é uma instância do modelo convertido (SPEC-0003), não uma cópia, de modo que editar o modelo atualiza todas as instâncias. As instâncias mantêm o nome dado no arquivo do mapa. | Mudar o material de um modelo muda todas as suas instâncias. |
-| FR-3 | M | Posição, rotação e escala de cada instância coincidem com o cliente original, incluindo posições relativas ao centro do mapa, qualquer rotação e escala espelhada (negativa). | No mapa de referência, capturas de tela de câmeras fixas coincidem com o visualizador de referência. Os modelos do conjunto de referência não mostram deslocamento, inclinação nem espelhamento. |
-| FR-4 | M | As instâncias ficam sobre o terreno como no original: uma amostra de pelo menos 20 modelos no mapa de referência toca o terreno dentro de uma tolerância pequena, e nenhum está enterrado ou flutuando além do que o original mostra. | A verificação passa na amostra. |
-| FR-5 | M | As instâncias são organizadas em grupos por categoria (modelos, luzes, sons, efeitos) para que a cena seja fácil de ler. | A hierarquia mostra grupos com contagens. |
-| FR-6 | M | As instâncias e o terreno são configurados para static batching, e o mapa é iluminado em tempo real (sem iluminação baked; decisão do owner, 2026-11-19). | O static batching funciona no mapa sem nenhuma mudança do usuário, e a luz e as sombras em tempo real funcionam. |
-| FR-7 | M | Os valores do mapa inteiro (tamanho, nível da água, valores de iluminação) são armazenados no asset de dados do mapa. | Os valores de um mapa de referência são iguais aos da fonte. |
-| FR-8 | S | Os valores de iluminação do mapa criam luzes de cena correspondentes (ambiente e direcional principal). | A iluminação de um mapa de referência se assemelha à do cliente de referência. |
-| FR-9 | S | Luzes, fontes de som e emissores de efeito do mapa viram objetos placeholder nomeados que guardam seus parâmetros. | Um mapa com tochas lista um objeto de luz por tocha, com sua cor e alcance. |
-| FR-10 | M | Um modelo ausente gera um único aviso nomeando o modelo e o mapa, e o mapa ainda converte. | Um mapa que referencia um modelo ausente converte e o aviso aparece uma vez. |
-| FR-11 | M | Reconverter um mapa regenera a cena gerada sem quebrar os vínculos para ela, e as mudanças personalizadas mantidas em uma cena aditiva separada sobrevivem (decidido). | Um objeto personalizado em uma cena aditiva permanece após a reconversão. |
-| FR-12 | M | Todo mapa da pasta de origem converte em lote (SPEC-0002 FR-10). | O lote termina com uma lista completa de resultados. |
-| FR-13 | S | Selecionar o objeto do mapa mostra seus limites e os eixos do mapa como gizmos. | Os gizmos mostram o retângulo do mapa e a origem. |
+| ID | Pri | Status | Requisito | Aceitação (observável) |
+|---|---|---|---|---|
+| FR-1 | M | Implementado | Converter um mapa pelo nome produz uma cena contendo o terreno (SPEC-0004), todos os modelos posicionados e um vínculo com o asset de dados do mapa (SPEC-0005). | Abrir a cena gerada mostra um mapa completo, e o asset de dados do mapa é alcançável a partir dela. |
+| FR-2 | M | Implementado | Cada modelo posicionado é uma instância do modelo convertido (SPEC-0003), não uma cópia, de modo que editar o modelo atualiza todas as instâncias. As instâncias mantêm o nome dado no arquivo do mapa. | Mudar o material de um modelo muda todas as suas instâncias. |
+| FR-3 | M | Implementado | Posição, rotação e escala de cada instância coincidem com o cliente original, incluindo posições relativas ao centro do mapa, qualquer rotação e escala espelhada (negativa). | No mapa de referência, capturas de tela de câmeras fixas coincidem com o visualizador de referência. Os modelos do conjunto de referência não mostram deslocamento, inclinação nem espelhamento. |
+| FR-4 | M | Implementado | As instâncias ficam sobre o terreno como no original: uma amostra de pelo menos 20 modelos no mapa de referência toca o terreno dentro de uma tolerância pequena, e nenhum está enterrado ou flutuando além do que o original mostra. | A verificação passa na amostra. |
+| FR-5 | M | Implementado | As instâncias são organizadas em grupos por categoria (modelos, luzes, sons, efeitos) para que a cena seja fácil de ler. | A hierarquia mostra grupos com contagens. |
+| FR-6 | M | Implementado | As instâncias e o terreno são configurados para static batching, e o mapa é iluminado em tempo real (sem iluminação baked; decisão do owner, 2026-11-19). | O static batching funciona no mapa sem nenhuma mudança do usuário, e a luz e as sombras em tempo real funcionam. |
+| FR-7 | M | Implementado | Os valores do mapa inteiro (tamanho, nível da água, valores de iluminação) são armazenados no asset de dados do mapa. | Os valores de um mapa de referência são iguais aos da fonte. |
+| FR-8 | S | Implementado | Os valores de iluminação do mapa criam luzes de cena correspondentes (ambiente e direcional principal). A luz que chega ao terreno e aos modelos é limitada como no cliente original: `min(1, ambiente + difusa · sol)` por canal, com as sombras em tempo real reduzindo só a parte do sol (decisão do owner, 2026-12-10). | A iluminação de um mapa de referência se assemelha à do cliente de referência. No chão plano de prontera e izlude, onde a soma passa de 1, o chão mostra a cor da textura, sem clarear além dela. |
+| FR-9 | S | Implementado | Luzes, fontes de som e emissores de efeito do mapa viram objetos placeholder nomeados que guardam seus parâmetros. | Um mapa com tochas lista um objeto de luz por tocha, com sua cor e alcance. |
+| FR-10 | M | Implementado | Um modelo ausente gera um único aviso nomeando o modelo e o mapa, e o mapa ainda converte. | Um mapa que referencia um modelo ausente converte e o aviso aparece uma vez. |
+| FR-11 | M | Implementado | Reconverter um mapa regenera a cena gerada sem quebrar os vínculos para ela, e as mudanças personalizadas mantidas em uma cena aditiva separada sobrevivem (decidido). | Um objeto personalizado em uma cena aditiva permanece após a reconversão. |
+| FR-12 | M | Implementado | Todo mapa da pasta de origem converte em lote (SPEC-0002 FR-10). | O lote termina com uma lista completa de resultados. |
+| FR-13 | S | Implementado | Selecionar o objeto do mapa mostra seus limites e os eixos do mapa como gizmos. | Os gizmos mostram o retângulo do mapa e a origem. |
 
 ## 5. Critérios de sucesso
 

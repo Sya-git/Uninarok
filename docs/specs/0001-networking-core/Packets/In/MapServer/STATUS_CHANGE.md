@@ -27,4 +27,4 @@
 | val2 | `int` | 4 bytes | Valor de estado 2. |
 | val3 | `int` | 4 bytes | Valor de estado 3. |
 
-**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. O fim de um estado vem como `0x0196`, não como este pacote. O cliente usa só o ícone 46 (`SI_POSTDELAY`, delay pós-cast) do próprio personagem (SPEC-0015 FR-9, PLAN-0015 D10).
+**Leitura:** leia os campos em ordem; termina com `Remaining == 0`. O fim de um estado vem como [`0x0196`](STATUS_CHANGE_END.md), não como este pacote. O cliente usa só o ícone 46 (`SI_POSTDELAY`, delay pós-cast) do próprio personagem (SPEC-0015 FR-9, PLAN-0015 D10) e o ícone 29 (`SI_TRICKDEAD`, Fingir de Morto) de qualquer unidade, só para a pose (FR-4, D28).

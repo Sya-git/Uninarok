@@ -60,7 +60,7 @@ namespace Uninarok.RoImport.Tests
         public void EveryTable_HasItsFixedHeader()
         {
             // The header is part of the format (plan 4.4): a changed column name must not be read as data.
-            Assert.AreEqual("Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note", H(RoSkillCsv.FlagsHeader));
+            Assert.AreEqual("Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,NameOnUse,Source,ToCheck,Note", H(RoSkillCsv.FlagsHeader));
             Assert.AreEqual("Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note", H(RoSkillCsv.MotionsHeader));
             Assert.AreEqual("Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note", H(RoSkillCsv.EffectsHeader));
             Assert.AreEqual("Skill,Role,Level,Effect,Source,ToCheck,Note", H(RoSkillCsv.SkillEffectsHeader));
@@ -163,9 +163,9 @@ namespace Uninarok.RoImport.Tests
         public void Skill_AsIdName_Number_Or_Range()
         {
             var src = new MemSource().Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader),
-                "SM_BASH,1,,,,,,,Data,0",
-                "134,,0,,,,,,Lead,1,n",
-                "5401-5507,,,1,,,,,Data,0");
+                "SM_BASH,1,,,,,,,,Data,0",
+                "134,,0,,,,,,,Lead,1,n",
+                "5401-5507,,,1,,,,,,Data,0");
             var issues = NewIssues();
             var rows = RoSkillCsv.ReadFlags(src, issues);
 
@@ -193,12 +193,12 @@ namespace Uninarok.RoImport.Tests
         public void Skill_Malformed_IsListedWithFileAndLine()
         {
             var src = new MemSource().Add("flags", "f.csv", H(RoSkillCsv.FlagsHeader),
-                "5507-5401,1,,,,,,,Data,0",    // line 2: descending range
-                "SM BASH,1,,,,,,,Data,0",      // line 3: a space
-                "12-,1,,,,,,,Data,0",          // line 4: open range
-                ",1,,,,,,,Data,0",             // line 5: no skill
-                "SM_BASH,2,,,,,,,Data,0",      // line 6: bool must be 1|0
-                "SM_BASH,1,,,,,,,Data,0");     // line 7: fine
+                "5507-5401,1,,,,,,,,Data,0",    // line 2: descending range
+                "SM BASH,1,,,,,,,,Data,0",      // line 3: a space
+                "12-,1,,,,,,,,Data,0",          // line 4: open range
+                ",1,,,,,,,,Data,0",             // line 5: no skill
+                "SM_BASH,2,,,,,,,,Data,0",      // line 6: bool must be 1|0
+                "SM_BASH,1,,,,,,,,Data,0");     // line 7: fine
             var issues = NewIssues();
             var rows = RoSkillCsv.ReadFlags(src, issues);
 
@@ -242,6 +242,58 @@ namespace Uninarok.RoImport.Tests
 
             Assert.IsTrue(rows[5].Skill.IsNumber);
             Assert.AreEqual(SkillEffectRole.ToTarget, rows[5].Role);
+        }
+
+        [Test]
+        public void SkillEffects_FirstHitAndInterrupted_AreRoles_AndTakeNonePerRole() // FR-5, D44, D45
+        {
+            var src = new MemSource().Add("skill-effects", "a.csv", H(RoSkillCsv.SkillEffectsHeader),
+                "KN_PIERCE,FirstHit,,0,Lead,1",
+                "KN_AUTOCOUNTER,interrupted,,131,Lead,1",
+                "KN_PIERCE,FirstHit,,none,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadSkillEffects(src, issues);
+
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            CollectionAssert.AreEqual(new[] { SkillEffectRole.FirstHit, SkillEffectRole.Interrupted, SkillEffectRole.FirstHit },
+                rows.Select(r => r.Role).ToArray());
+            Assert.AreEqual(0, rows[0].Effect.Number);
+            Assert.AreEqual(131, rows[1].Effect.Number);
+            Assert.IsTrue(rows[2].Effect.IsNone, "none por papel");
+            Assert.IsFalse(rows[2].NoEffect, "none por papel não é a skill sem efeito");
+        }
+
+        [Test]
+        public void SkillEffects_Struck_IsARole_AndTakesNone() // FR-5, D50
+        {
+            var src = new MemSource().Add("skill-effects", "a.csv", H(RoSkillCsv.SkillEffectsHeader),
+                "KN_BRANDISHSPEAR,Struck,,70,Lead,1",
+                "KN_BRANDISHSPEAR,struck,,none,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadSkillEffects(src, issues);
+
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            CollectionAssert.AreEqual(new[] { SkillEffectRole.Struck, SkillEffectRole.Struck }, rows.Select(r => r.Role).ToArray());
+            Assert.AreEqual(70, rows[0].Effect.Number);
+            Assert.IsTrue(rows[1].Effect.IsNone);
+        }
+
+        [Test]
+        public void Flags_NameOnUse_IsItsOwnColumn() // FR-2, D47
+        {
+            var src = new MemSource().Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader),
+                "KN_BRANDISHSPEAR,,1,1,,,,,1,Lead,1",
+                "SM_BASH,,,,,,,,0,Lead,1",
+                "SM_MAGNUM,1,,,,,,,,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadFlags(src, issues);
+
+            Assert.AreEqual(0, issues.Count, string.Join("; ", issues));
+            Assert.AreEqual(true, rows[0].NameOnUse);
+            Assert.AreEqual(true, rows[0].HideCastBar);
+            Assert.IsNull(rows[0].HealAmount);
+            Assert.AreEqual(false, rows[1].NameOnUse);
+            Assert.IsNull(rows[2].NameOnUse, "vazio = não dado");
         }
 
         [Test]
@@ -357,6 +409,28 @@ namespace Uninarok.RoImport.Tests
             Assert.IsNull(b.DelayMs);
             Assert.IsNull(b.Direction);
             Assert.IsNull(b.Scale);
+        }
+
+        // SPEC-0014 FR-4, plano 4.9 (D39): a coluna Loop aceita `once` (parte que toca uma vez numa unidade de chão).
+        [Test]
+        public void Effects_LoopOnce_IsAccepted_AndOtherWordsFail()
+        {
+            var src = new MemSource().Add("effects", "e.csv", H(RoSkillCsv.EffectsHeader),
+                "315,,0,Str,texture/effect/safetywall.str,ef_glasswall.wav,,,once,,,,,,,Lead,1",
+                "315,,1,Procedural,texture/effect/x.proc,,,,ONCE,,,,,,,Lead,1",
+                "316,,0,Str,texture/effect/a.str,,,,1,,,,,,,Lead,1",
+                "317,,0,Str,texture/effect/a.str,,,,twice,,,,,,,Lead,1");
+            var issues = NewIssues();
+            var rows = RoSkillCsv.ReadEffects(src, issues);
+
+            Assert.AreEqual(3, rows.Count);
+            Assert.IsTrue(rows[0].Once);
+            Assert.AreEqual(false, rows[0].Loop, "once is not a loop");
+            Assert.IsTrue(rows[1].Once, "the word is case-insensitive");
+            Assert.IsFalse(rows[2].Once);
+            Assert.AreEqual(true, rows[2].Loop);
+            Assert.AreEqual(1, issues.Count, string.Join("; ", issues));
+            StringAssert.Contains("once", issues[0].Message, "the message names the accepted word");
         }
 
         // SPEC-0014 FR-11, plan 4.1 (D14): Kind Ring e aceito; Source Imported so vem da importacao.
@@ -580,8 +654,8 @@ namespace Uninarok.RoImport.Tests
         public void DuplicateKey_PerTableKeys()
         {
             var src = new MemSource()
-                .Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,1,,,,,,,Data,0")
-                .Add("flags", "b.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,,1,,,,,,Data,0", "SM_MAGNUM,1,,,,,,,Data,0")
+                .Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,1,,,,,,,,Data,0")
+                .Add("flags", "b.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,,1,,,,,,,Data,0", "SM_MAGNUM,1,,,,,,,,Data,0")
                 .Add("motions", "a.csv", H(RoSkillCsv.MotionsHeader), "SM_BASH,player,Skill,,,,,,Lead,1")
                 .Add("motions", "b.csv", H(RoSkillCsv.MotionsHeader), "SM_BASH,doram,Skill,,,,,,Lead,1", "SM_BASH,player,Attack,,,,,,Lead,1")
                 .Add("effects", "a.csv", H(RoSkillCsv.EffectsHeader), "16,,0,Str,,,,,,,,,,,,Lead,1")
@@ -618,7 +692,7 @@ namespace Uninarok.RoImport.Tests
         [Test]
         public void MissingFolderOrFile_IsAnEmptyTable_NoIssue()
         {
-            var src = new MemSource().Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,1,,,,,,,Data,0")
+            var src = new MemSource().Add("flags", "a.csv", H(RoSkillCsv.FlagsHeader), "SM_BASH,1,,,,,,,,Data,0")
                                      .Add("globals", "empty.csv");
             var authored = RoSkillAuthored.Load(src);
 
@@ -669,7 +743,7 @@ namespace Uninarok.RoImport.Tests
                 File.WriteAllText(Path.Combine(jobs, "b-late.csv"), H(RoSkillCsv.CoveredJobsHeader) + "\nJT_DUP,Lead,1,late\nJT_B,Data,0\n");
                 File.WriteAllText(Path.Combine(jobs, "a-early.csv"), "﻿# first batch\n" + H(RoSkillCsv.CoveredJobsHeader) + "\r\nJT_DUP,Data,1,early\r\n");
                 File.WriteAllText(Path.Combine(jobs, "notes.txt"), "JT_NOT_A_CSV");
-                File.WriteAllText(Path.Combine(flags, "x.csv"), H(RoSkillCsv.FlagsHeader) + "\n5401-5507,,,1,,,,,Data,0\n");
+                File.WriteAllText(Path.Combine(flags, "x.csv"), H(RoSkillCsv.FlagsHeader) + "\n5401-5507,,,1,,,,,,Data,0\n");
                 // constants/ and every other folder do not exist.
 
                 var authored = RoSkillAuthored.LoadFromDisk(root);

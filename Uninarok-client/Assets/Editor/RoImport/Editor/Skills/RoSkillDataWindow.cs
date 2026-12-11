@@ -320,6 +320,17 @@ namespace Uninarok.RoImport.Editor.Skills
                     ToCheck = r.ToCheck, Id = r.SkillId, Kind = Kind.Skill, Key = r.SkillId,
                 });
             }
+            // Unidades de chao (FR-5, D38): o tipo autorado `none` aparece sem desenho.
+            foreach (GroundUnitEffect u in _data.GroundUnits)
+            {
+                string effect = u.EffectId >= 0 ? "effect " + N(u.EffectId) : "none (no drawing)";
+                rows.Add(new Row
+                {
+                    Text = "unit " + N(u.UnitType) + "  " + effect,
+                    Search = ("unit " + N(u.UnitType) + " " + effect).ToLowerInvariant(), Id = u.UnitType,
+                    Kind = u.EffectId >= 0 ? Kind.Effect : Kind.None, Key = u.EffectId,
+                });
+            }
         }
 
         void MessageRows(List<Row> rows)
@@ -458,7 +469,8 @@ namespace Uninarok.RoImport.Editor.Skills
                 string asset = string.IsNullOrEmpty(part.Asset) ? "(no path)" : part.Asset;
                 string assetState = _data.Provenance.PartHasNoAsset(idx) ? "asset missing" : "asset present";
                 string cue = string.IsNullOrEmpty(part.Wav) ? "no wav" : part.Wav + (part.Cue != null ? ": cue" : ": no cue");
-                sb.Append(indent).Append(part.Kind).Append(' ').Append(asset).Append("  [").Append(assetState).Append("]  ").Append(cue).Append('\n');
+                sb.Append(indent).Append(part.Kind).Append(' ').Append(asset).Append("  [").Append(assetState).Append("]  ").Append(cue)
+                  .Append(part.Once ? "  once" : "").Append('\n');
             }
         }
     }

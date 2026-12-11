@@ -1,7 +1,7 @@
 # flags/thief.csv: hide flags of the thief batch (PLAN-0014 4.4). Lead: hideCastBar and hideCastAura of the roBrowserLegacy skill-effect table; HideName from its list of skills whose name is not shown when used (the hiding skills).
-Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note
-TF_HIDING,1,,,,,,,Lead,1,hiding skill
-AS_CLOAKING,1,,,,,,,Lead,1,hiding skill
-ST_CHASEWALK,1,,,,,,,Lead,1,hiding skill
-TF_PICKSTONE,,,1,,,,,Lead,1,
-ASC_METEORASSAULT,,,1,,,,,Lead,1,
+Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,NameOnUse,Source,ToCheck,Note
+TF_HIDING,1,,,,,,,,Lead,1,hiding skill
+AS_CLOAKING,1,,,,,,,,Lead,1,hiding skill
+ST_CHASEWALK,1,,,,,,,,Lead,1,hiding skill
+TF_PICKSTONE,,,1,,,,,,Lead,1,
+ASC_METEORASSAULT,,,1,,,,,,Lead,1,

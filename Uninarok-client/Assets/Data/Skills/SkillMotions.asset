@@ -429,16 +429,16 @@ MonoBehaviour:
       Use: 0
       SliceFirst: 0
       SliceCount: 0
-      FastMove: 0
+      FastMove: 1
       Origin: 0
       Source: 2
       ToCheck: 1
   - SkillId: 151
     Caster: 0
     Motion:
-      Cast: 1
-      CastFrozen: 1
-      Use: 6
+      Cast: 6
+      CastFrozen: 0
+      Use: 0
       SliceFirst: 0
       SliceCount: 0
       FastMove: 0
@@ -1574,6 +1574,18 @@ MonoBehaviour:
       Source: 2
       ToCheck: 1
   - SkillId: 544
+    Caster: 0
+    Motion:
+      Cast: 1
+      CastFrozen: 1
+      Use: 2
+      SliceFirst: 0
+      SliceCount: 0
+      FastMove: 0
+      Origin: 0
+      Source: 2
+      ToCheck: 1
+  - SkillId: 1001
     Caster: 0
     Motion:
       Cast: 1

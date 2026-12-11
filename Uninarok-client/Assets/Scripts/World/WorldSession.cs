@@ -63,6 +63,7 @@ namespace Uninarok.World
         readonly PacketHandler<SKILL_LEVEL_UP> _onSkillLevelUp;
         readonly PacketHandler<SKILL_REMOVE> _onSkillRemove;
         readonly PacketHandler<STATUS_CHANGE> _onStatusChange;
+        readonly PacketHandler<STATUS_CHANGE_END> _onStatusChangeEnd;
         readonly PacketHandler<SKILL_COOLDOWN> _onSkillCooldown;
         readonly PacketHandler<SKILL_UNIT_ENTRY> _onSkillUnitEntry;
         readonly PacketHandler<SKILL_UNIT_REMOVE> _onSkillUnitRemove;
@@ -111,6 +112,7 @@ namespace Uninarok.World
             _onSkillLevelUp = OnSkillLevelUp;
             _onSkillRemove = OnSkillRemove;
             _onStatusChange = OnStatusChange;
+            _onStatusChangeEnd = OnStatusChangeEnd;
             _onSkillCooldown = OnSkillCooldown;
             _onSkillUnitEntry = OnSkillUnitEntry;
             _onSkillUnitRemove = OnSkillUnitRemove;
@@ -399,6 +401,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onSkillLevelUp);
             _subscriptions.Add(_onSkillRemove);
             _subscriptions.Add(_onStatusChange);
+            _subscriptions.Add(_onStatusChangeEnd);
             _subscriptions.Add(_onSkillCooldown);
             _subscriptions.Add(_onSkillUnitEntry);
             _subscriptions.Add(_onSkillUnitRemove);
@@ -594,11 +597,23 @@ namespace Uninarok.World
             Preloads?.OnSkillsChanged(Skills);
         }
 
-        // D10: do ícone de estado só o delay pós-cast (46) do próprio personagem; Left zero (ou fim) o limpa.
+        // D10: do ícone de estado o delay pós-cast (46) do próprio personagem; Left zero (ou fim) o limpa.
+        // D28: e Fingir de Morto (29) de qualquer unidade, só a pose.
         void OnStatusChange(in STATUS_CHANGE p)
         {
+            if (p.Index == STATUS_CHANGE.TrickDeadIcon)
+            {
+                Model?.Feign(p.UnitId, p.State != 0);
+                return;
+            }
             if (p.Index != STATUS_CHANGE.PostDelayIcon || p.UnitId != _flow.Context.AccountId) return;
             Skills.SetDelay(p.State == 0 || p.Left == 0 ? 0 : unchecked(_clock.Now + p.Left));
+        }
+
+        // D28: o fim de um estado (e o início sem display_status_timers); só Fingir de Morto (29) é tratado.
+        void OnStatusChangeEnd(in STATUS_CHANGE_END p)
+        {
+            if (p.Index == STATUS_CHANGE.TrickDeadIcon) Model?.Feign(p.UnitId, p.State != 0);
         }
 
         void OnSkillCooldown(in SKILL_COOLDOWN p) => Skills.SetCooldown(p.SkillId, unchecked(_clock.Now + p.DelayMs));

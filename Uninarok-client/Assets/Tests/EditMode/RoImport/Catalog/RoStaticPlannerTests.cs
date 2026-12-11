@@ -114,6 +114,27 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(plan.Gaps.Single(g => g.Code == RoIssueCode.CatalogOrphanAct).Item, Is.EqualTo("sprite/이팩트/emotion_index.act"));
         }
 
+        // PLAN-0008 D25 (revisão 2026-12-10, FR-6): os sprites extras da lista explícita entram em Effects pelo seu stem, com o par
+        // da pasta em que a SPEC-0007 já os converte; um extra sem arquivo é uma lacuna, não um registro.
+        [Test]
+        public void ExtraSprites_AreEffectsByStem_FromTheirOwnFolder()
+        {
+            var extra = RoEffectPlanner.ExtraSprites.Single(e => e.Key == "skel_archer_arrow");
+            Assert.That(extra.Folder, Is.EqualTo("npc"), "a cópia já convertida (Art/Imported/sprite/npc), sem duplicar o asset");
+
+            var files = Pairs("sprite/이팩트/cart", "sprite/npc/skel_archer_arrow", "sprite/npc/other_npc");
+            var plan = Plan(new RoEffectPlanner(), RoCatalogTables.Create(emotes: Emotes("ET_SURPRISE = 0")), files);
+
+            Assert.That(plan.Records.Select(r => r.Key), Is.EquivalentTo(new[] { "cart", "skel_archer_arrow" }), "só a lista, não a pasta");
+            var arrow = plan.Records.Single(r => r.Key == "skel_archer_arrow").Pairs.Single();
+            Assert.That(arrow.Act.Canonical, Is.EqualTo("sprite/npc/skel_archer_arrow.act"));
+            Assert.That(arrow.Spr.Canonical, Is.EqualTo("sprite/npc/skel_archer_arrow.spr"));
+
+            var missing = Plan(new RoEffectPlanner(), RoCatalogTables.Create(emotes: Emotes("ET_SURPRISE = 0")), Pairs("sprite/이팩트/emotion"));
+            Assert.That(missing.Records.Any(r => r.Key == "skel_archer_arrow"), Is.False);
+            Assert.That(missing.Gaps.Single(g => g.Code == RoIssueCode.CatalogNameWithoutFile).Item, Is.EqualTo("sprite/npc/skel_archer_arrow.spr"));
+        }
+
         [Test]
         public void TheEmoteSet_CarriesTheEmoteIds()
         {
@@ -125,7 +146,7 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(set.Value(RoEffectPlanner.EmoteValuePrefix + "ET_QUESTION"), Is.EqualTo("1"));
 
             var missing = Plan(new RoEffectPlanner(), emotes, Pairs("sprite/이팩트/cart"));
-            Assert.That(missing.Gaps.Single(g => g.Code == RoIssueCode.CatalogNameWithoutFile).Item, Does.Contain("emotion"));
+            Assert.That(missing.Gaps.Single(g => g.Code == RoIssueCode.CatalogNameWithoutFile && g.Item.StartsWith("sprite/이팩트/")).Item, Does.Contain("emotion"));
         }
 
         // TASKS-0008 T4.12 (FR-2, FR-3, FR-9; PLAN-0008 4.3.10): every palette, keyed by its stem.
@@ -162,7 +183,9 @@ namespace Uninarok.RoImport.Tests.Catalog
             var plan = PlanData(new RoEffectPlanner(), tables, data);
 
             Assert.That(report.Issues, Is.Empty);
-            Assert.That(plan.Records.Count, Is.EqualTo(224), "225 sprites less bluemsg, an SPR without ACT (D22)");
+            Assert.That(plan.Records.Count, Is.EqualTo(225), "225 sprites less bluemsg, an SPR without ACT (D22), plus skel_archer_arrow (D25)");
+            Assert.That(plan.Records.Single(r => r.Key == "skel_archer_arrow").Pairs.Single().Spr.Canonical, Is.EqualTo("sprite/npc/skel_archer_arrow.spr"));
+            Assert.That(plan.Gaps.Count(g => g.Code == RoIssueCode.CatalogNameWithoutFile), Is.EqualTo(0), "every extra sprite has its files");
             Assert.That(plan.Gaps.Count(g => g.Code == RoIssueCode.CatalogOrphanSpr), Is.EqualTo(1));
             Assert.That(plan.Records.Single(r => r.Key == RoEffectPlanner.EmoteSet).Values.Count(v => v.Name.StartsWith(RoEffectPlanner.EmoteValuePrefix)), Is.EqualTo(88));
             Assert.That(plan.Records.Any(r => r.Key == "손수레") && plan.Records.Any(r => r.Key == "매"), Is.True, "the cart and the falcon by name");

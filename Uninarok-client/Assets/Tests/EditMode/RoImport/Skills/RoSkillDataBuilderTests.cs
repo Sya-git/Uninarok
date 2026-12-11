@@ -188,7 +188,7 @@ skill_db: (
         public void Flags_GuildAndFreeCastFromTheDb_HideFromAuthoredRows_WithSource()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1");
+                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.Guild, Skill(r, EmergencyCall).Flags);
@@ -205,8 +205,8 @@ skill_db: (
         {
             var csv = BaseCsv()
                 .Add("flags", RoSkillCsv.FlagsHeader,
-                    "LG_EXEEDBREAK,,,,,,1,,Server,0",
-                    "GD_EMERGENCYCALL,,1,,,,,,Lead,1");
+                    "LG_EXEEDBREAK,,,,,,1,,,Server,0",
+                    "GD_EMERGENCYCALL,,1,,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.FreeCastReduced, Skill(r, ExceedBreak).Flags);
@@ -217,7 +217,7 @@ skill_db: (
         [Test]
         public void Flags_HealAmountCell_SetsTheFlagOnly_AndLeavesTheHideSourceAlone()
         {
-            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,,,,,,,1,Server,0");
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,,,,,,,1,,Server,0");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.HealAmount, Skill(r, Bash).Flags);
@@ -225,12 +225,23 @@ skill_db: (
         }
 
         [Test]
+        public void Flags_NameOnUseCell_SetsTheFlagOnly_AndLeavesTheHideSourceAlone() // FR-2, D47
+        {
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,,,,,,,,1,Lead,1", "TF_HIDING,1,,,,,,,0,Lead,1");
+            var r = Build(Client(), csv);
+
+            Assert.AreEqual(SkillFlags.NameOnUse, Skill(r, Bash).Flags);
+            Assert.AreEqual(DataSource.Data, Skill(r, Bash).HideSource, "no hide cell given: the hide source is untouched");
+            Assert.AreEqual(SkillFlags.HideName, Skill(r, Hiding).Flags, "0 clears it");
+        }
+
+        [Test]
         public void Flags_AuthoredFalseClearsTheDbFlag_AndARangeCoversTheCatalogIdsInIt()
         {
             var csv = BaseCsv()
                 .Add("flags", RoSkillCsv.FlagsHeader,
-                    "GD_EMERGENCYCALL,,,,0,,,,Lead,1",
-                    "1-6,,,1,,,,,Lead,0");
+                    "GD_EMERGENCYCALL,,,,0,,,,,Lead,1",
+                    "1-6,,,1,,,,,,Lead,0");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(SkillFlags.None, Skill(r, EmergencyCall).Flags);
@@ -242,7 +253,7 @@ skill_db: (
         [Test]
         public void Flags_ASkillNotInTheCatalog_IsListedAndSkipped()
         {
-            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "NO_SUCH_SKILL,1,,,,,,,Lead,1");
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "NO_SUCH_SKILL,1,,,,,,,,Lead,1");
             var r = Build(Client(), csv);
 
             Assert.AreEqual(1, r.Report.Problems("authored rows").Count);
@@ -533,7 +544,7 @@ skill_db: (
                 "CastBarWidth,60,px,Unknown,1", "CastBarHeight,6,px,Unknown,1", "CastBarBorder,1,px,Unknown,1",
                 "CastBarFill,#40C040FF,colour,Unknown,1", "CastBarBack,#202020C0,colour,Unknown,1", "CastBarBorderColour,#000000FF,colour,Unknown,1",
                 "CastBarOverHead,16,px,Unknown,1", "SkillNameSeconds,3,s,Unknown,1", "BeforeHitLeadMs,200,ms,Lead,1",
-                "UseHoldMinMs,400,ms,Lead,1", "AutoCounterStanceMs,1000,ms,Lead,1", "TargetCursorAction,10,action,Lead,0",
+                "UseHoldMinMs,400,ms,Lead,1", "AutoCounterStanceMs,1000,ms,Lead,1", "TargetCursorAction,10,action,Lead,0", "AutoCounterMsPerLevel,400,ms,Server,0",
             };
         }
 
@@ -545,7 +556,7 @@ skill_db: (
             var r = Build(Client(), csv);
             var db = ToDb(r);
 
-            Assert.AreEqual(12, r.Constants.Length);
+            Assert.AreEqual(13, r.Constants.Length);
             Assert.AreEqual(0, r.Report.Problems("constants").Count);
             Assert.AreEqual(200f, db.Constant(SkillConstantKey.BeforeHitLeadMs).Number);
             Assert.AreEqual(DataSource.Lead, db.Constant(SkillConstantKey.BeforeHitLeadMs).Source);
@@ -554,6 +565,9 @@ skill_db: (
             Assert.IsFalse(db.Constant(SkillConstantKey.TargetCursorAction).ToCheck);
             Assert.AreEqual(new Color32(0x40, 0xC0, 0x40, 0xFF), db.Constant(SkillConstantKey.CastBarFill).Colour);
             Assert.AreEqual(new Color32(0x20, 0x20, 0x20, 0xC0), db.Constant(SkillConstantKey.CastBarBack).Colour);
+            // SPEC-0014 FR-7 (D45): a postura do Contra-Ataque fica armada 400 ms por nível (Server).
+            Assert.AreEqual(400f, db.Constant(SkillConstantKey.AutoCounterMsPerLevel).Number);
+            Assert.AreEqual(DataSource.Server, db.Constant(SkillConstantKey.AutoCounterMsPerLevel).Source);
         }
 
         [Test]
@@ -563,7 +577,7 @@ skill_db: (
 
             var r = Build(Client(), csv);
 
-            Assert.AreEqual(11, r.Constants.Length);
+            Assert.AreEqual(12, r.Constants.Length);
             CollectionAssert.AreEqual(new[] { "no constant row for UseHoldMinMs" }, r.Report.Problems("constants").ToArray());
         }
 
@@ -1062,6 +1076,50 @@ skill_db: (
             StringAssert.Contains("effect 999", noEntry[0]);
         }
 
+        // FR-5, plan 4.9 (D38): an authored `unit` none is kept as a type without drawing; an unresolved name is not.
+        [Test]
+        public void Globals_UnitNone_IsKeptAsHidden_AndAnUnresolvedNameIsNot()
+        {
+            var csv = WithEffects(BaseCsv()).Add("globals", RoSkillCsv.GlobalsHeader,
+                "unit,134,none,Lead,1",
+                "unit,129,500,Lead,1",
+                "unit,131,EF_NOPE,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.IsTrue(r.GroundUnits.Any(u => u.UnitType == 134 && u.EffectId == -1), "none is stored with effect -1");
+            Assert.IsFalse(r.GroundUnits.Any(u => u.UnitType == 131), "a name without an id is no unit entry");
+            Assert.AreEqual(-1, db.GroundUnitEffect(134));
+            Assert.IsTrue(db.GroundUnitHidden(134));
+            Assert.IsFalse(db.GroundUnitHidden(129), "a type with an effect draws it");
+            Assert.IsFalse(db.GroundUnitHidden(131));
+            Assert.IsFalse(db.GroundUnitHidden(999), "a type without a row keeps the marker");
+        }
+
+        // FR-4, plan 4.9 (D39, D40): Loop once reaches the part; an authored id from 100000 is an ordinary entry.
+        [Test]
+        public void Effects_LoopOnce_ReachesThePart_AndAnIdFrom100000_IsAnEntry()
+        {
+            var csv = WithEffects(BaseCsv())
+                .Add("effects", RoSkillCsv.EffectsHeader,
+                    Part("315", "", 0, "Str", "a/315.str", loop: "once"),
+                    Part("100001", "", 0, "Str", "a/100001.str"))
+                .Add("skill-effects", RoSkillCsv.SkillEffectsHeader, "SM_BASH,Ground,,100001,Lead,1");
+
+            var r = Build(ClientWithEffects(), csv);
+            var db = ToDb(r);
+
+            Assert.IsTrue(db.TryGetEffect(315, out var wall));
+            var part = db.Parts(wall).ToArray()[0];
+            Assert.IsTrue(part.Once);
+            Assert.IsFalse(part.Loop);
+            Assert.IsTrue(db.TryGetEffect(100001, out _));
+            db.GetSkillEffects(Bash, out var row);
+            Assert.AreEqual(100001, db.Refs(row).ToArray()[0].EffectId);
+            Assert.IsEmpty(r.Report.Problems("skill effect ids without an effect entry"));
+        }
+
         // ---- coverage (FR-5, FR-8, D7) ----
 
         [Test]
@@ -1137,7 +1195,7 @@ skill_db: (
         public void Report_AuthoredFileIssuesAreProblems_EachItemOnce_AndCountsMatch()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,maybe,,,,,,,Lead,1")
+                .Add("flags", RoSkillCsv.FlagsHeader, "SM_BASH,maybe,,,,,,,,Lead,1")
                 .Add("constants", RoSkillCsv.ConstantsHeader, AllConstants());
 
             var r = Build(Client(), csv, Messages(), Causes());
@@ -1147,14 +1205,14 @@ skill_db: (
             Assert.AreEqual(r.Jobs.Length, r.Report.JobCount);
             Assert.AreEqual(r.MotionRows.Length, r.Report.MotionRowCount);
             Assert.AreEqual(r.Messages.Length, r.Report.MessageCount);
-            Assert.AreEqual(12, r.Report.ConstantCount);
+            Assert.AreEqual(13, r.Report.ConstantCount);
         }
 
         [Test]
         public void Report_ToCheckRows_CountsMotionsMessagesConstantsAndHideFlagsMarkedToCheck()
         {
             var csv = BaseCsv()
-                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1")
+                .Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,,Lead,1")
                 .Add("constants", RoSkillCsv.ConstantsHeader, AllConstants())
                 .Add("refusals", RoSkillCsv.RefusalsHeader, "MONEY,USESKILL_FAIL_MONEY,MSI_SKILL_FAIL_MONEY,Lead,1");
 
@@ -1164,7 +1222,7 @@ skill_db: (
                 + 3                                                                // the three default motions (Lead, 1)
                 + 4                                                                // client-state rows take the actor-state row's ToCheck (1)
                 + 1                                                                // the authored refusal
-                + 11;                                                              // constants but TargetCursorAction
+                + 11;                                                              // constants but TargetCursorAction and AutoCounterMsPerLevel
             Assert.AreEqual(expected, r.Report.ToCheckRows);
         }
 
@@ -1327,7 +1385,7 @@ enum cashshop_error {
         [Test]
         public void Provenance_AFlagRowHasItsLine_ASkillWithoutAuthoredRowsHasNone()
         {
-            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,Lead,1");
+            var csv = BaseCsv().Add("flags", RoSkillCsv.FlagsHeader, "TF_HIDING,1,,,,,,,,Lead,1");
 
             var r = Build(Client(), csv);
 

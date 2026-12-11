@@ -45,6 +45,25 @@ namespace Uninarok.Effects.Tests
             Assert.IsNotNull(real.Shader);
         }
 
+        [Test]
+        public void SettingsAsset_StrCentreSitsAboveTheFeet_D65()
+        {
+            // O centro do quadro do STR (320, 320) fica 0,7 célula acima dos pés da âncora (os GIFs do Cavaleiro); o
+            // roBrowserLegacy o punha meia célula abaixo.
+            var real = AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            Assert.AreEqual(-0.7f, real.VerticalBaseCells, 1e-6f);
+            Assert.AreEqual(-0.7f, settings.VerticalBaseCells, 1e-6f, "o padrão do código é o mesmo");
+        }
+
+        [Test]
+        public void SettingsAsset_StrPlaysFasterThanItsHeader_D66()
+        {
+            // Medido nos GIFs do Cavaleiro (PLAN-0012 D66); o padrão do código é neutro (a taxa do arquivo).
+            var real = AssetDatabase.LoadAssetAtPath<EffectSettings>(SettingsPath);
+            Assert.AreEqual(1.25f, real.StrSpeed, 1e-6f);
+            Assert.AreEqual(1f, settings.StrSpeed, 1e-6f);
+        }
+
         // T8.10 (FR-7, plan D39): the floor remaps the alpha as (a - f) / (1 - f), clamped; 0 is neutral.
         [Test]
         public void RemapAlpha_FloorRemapsAndZeroIsNeutral_FR7()
@@ -100,7 +119,7 @@ namespace Uninarok.Effects.Tests
             var onTop = Get(overlay: true);
             Assert.AreNotSame(normal, onTop);
             Assert.AreSame(onTop, Get(overlay: true), "mesma chave, mesma instância");
-            Assert.AreSame(normal, materials.Get(texA, 5, 6, EffectFacing.Camera, false), "padrão é LEqual na fila 3000");
+            Assert.AreSame(normal, materials.Get(texA, 5, 6, EffectFacing.Camera, false), "padrão é LEqual na fila 3100 (D64)");
             Assert.AreEqual((float)CompareFunction.LessEqual, normal.GetFloat("_ZTest"));
             Assert.AreEqual((float)CompareFunction.Always, onTop.GetFloat("_ZTest"));
             Assert.AreEqual(2, materials.Count);
@@ -113,11 +132,24 @@ namespace Uninarok.Effects.Tests
             var above = Get(zIndex: 3);
             Assert.AreNotSame(normal, above);
             Assert.AreSame(above, Get(zIndex: 3), "mesma chave, mesma instância");
-            Assert.AreEqual(3000, normal.renderQueue);
-            Assert.AreEqual(3003, above.renderQueue);
-            Assert.AreEqual(3050, Get(zIndex: 999).renderQueue);
-            Assert.AreEqual(2950, Get(zIndex: -999).renderQueue);
+            Assert.AreEqual(3100, normal.renderQueue, "depois das unidades (D64)");
+            Assert.AreEqual(3103, above.renderQueue);
+            Assert.AreEqual(3150, Get(zIndex: 999).renderQueue);
+            Assert.AreEqual(3050, Get(zIndex: -999).renderQueue);
             Assert.AreSame(Get(zIndex: 50), Get(zIndex: 999), "a chave usa a fila, não o zIndex bruto");
+        }
+
+        [Test]
+        public void Queues_EffectsAfterTheUnitSprites_BeforeEntitiesUnderThem_D64()
+        {
+            // As unidades desenham com Uninarok/RoSprite, na fila do shader; nenhum dos dois escreve profundidade, então só a fila
+            // decide quem fica na frente.
+            var sprite = Shader.Find("Uninarok/RoSprite");
+            Assert.IsNotNull(sprite);
+            int units = sprite.renderQueue;
+            Assert.Greater(Get(zIndex: -999).renderQueue, units, "todo efeito, mesmo com zIndex mínimo, depois das unidades");
+            Assert.Less(Get(beforeEntities: true).renderQueue, units, "renderBeforeEntities antes das unidades");
+            Assert.Less(Get(zIndex: 999).renderQueue, (int)RenderQueue.Transparent + 200, "abaixo do Overlay (Transparent+200)");
         }
 
         [Test]
@@ -167,7 +199,7 @@ namespace Uninarok.Effects.Tests
             Assert.AreEqual(0.75f, m.GetFloat("_DepthBias"));
             Assert.IsTrue(m.IsKeywordEnabled("_FACING_CAMERA"));
             Assert.IsTrue(m.IsKeywordEnabled("_UV_REPEAT"));
-            Assert.AreEqual((int)RenderQueue.Transparent, m.renderQueue);
+            Assert.AreEqual(settings.AfterEntitiesQueue, m.renderQueue);
 
             var g = materials.Get(texA, 2, 4, EffectFacing.Ground, false);
             Assert.IsFalse(g.IsKeywordEnabled("_FACING_CAMERA"));

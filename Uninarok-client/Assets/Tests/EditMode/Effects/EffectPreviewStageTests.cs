@@ -46,6 +46,57 @@ namespace Uninarok.Effects.Tests
             Assert.That(loaded, Is.Null, "unknown GUID reports null");
         }
 
+        // PLAN-0012 D67: o palco não roda o laço do jogo; sem recalcular os SortingGroup, a camada de ordem 65 de uma unidade (a
+        // cabeça) passava na frente de um efeito. Duas camadas num grupo e um quad de efeito na fila 3100, mais longe da câmera.
+        [Test]
+        public void Render_AHighOrderLayerOfAUnit_StaysUnderAnEffect_D67()
+        {
+            var catalog = CatalogOf(out _);
+            stage = new EffectPreviewStage(catalog);
+            stage.Background = EffectPreviewStage.BackgroundKind.Dark;
+            stage.Yaw = 0f; stage.Pitch = 0f; stage.Target = Vector3.zero; stage.Distance = 10f;
+            var scene = stage.Camera.scene;
+            var white = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            var px = new Color32[16];
+            for (int i = 0; i < px.Length; i++) px[i] = new Color32(255, 255, 255, 255);
+            white.SetPixels32(px); white.Apply();
+            var spriteMat = new Material(Shader.Find("Uninarok/RoSprite"));
+            var unit = new GameObject("Unit") { hideFlags = HideFlags.HideAndDontSave };
+            var effect = new GameObject("Effect") { hideFlags = HideFlags.HideAndDontSave };
+            var mesh = new Mesh();
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(unit, scene);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(effect, scene);
+                unit.AddComponent<UnityEngine.Rendering.SortingGroup>();
+                var head = new GameObject("Head") { hideFlags = HideFlags.HideAndDontSave };
+                head.transform.SetParent(unit.transform, false);
+                var r = head.AddComponent<SpriteRenderer>();
+                r.sprite = Sprite.Create(white, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 2f);
+                r.sharedMaterial = spriteMat; r.color = Color.red; r.sortingOrder = 65;
+                effect.transform.position = new Vector3(0f, 0f, 1f);   // atrás da unidade, vista do sul
+                Color32 blue = new Color32(0, 0, 255, 255);
+                mesh.vertices = new[] { new Vector3(-2, -2, 0), new Vector3(2, -2, 0), new Vector3(2, 2, 0), new Vector3(-2, 2, 0) };
+                mesh.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+                mesh.colors32 = new[] { blue, blue, blue, blue };
+                mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+                effect.AddComponent<MeshFilter>().sharedMesh = mesh;
+                effect.AddComponent<MeshRenderer>().sharedMaterial = stage.Runtime.Materials.Get(white, 5, 6, EffectFacing.Ground, false);
+
+                var png = new Texture2D(2, 2);
+                png.LoadImage(EffectEvidence.CapturePng(stage, 32, 32));
+                Color32 c = png.GetPixel(16, 16);
+                Object.DestroyImmediate(png);
+                Assert.That(c.b, Is.GreaterThan(200), $"o efeito por cima da camada de ordem 65 (cor {c})");
+                Assert.That(c.r, Is.LessThan(50), $"a camada da unidade embaixo (cor {c})");
+            }
+            finally
+            {
+                Object.DestroyImmediate(unit); Object.DestroyImmediate(effect); Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(spriteMat); Object.DestroyImmediate(white);
+            }
+        }
+
         [Test]
         public void PlayInStage_ActiveCountOne_FR11()
         {

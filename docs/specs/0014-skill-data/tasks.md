@@ -295,23 +295,361 @@ Toda linha: `Source` Lead e `ToCheck` 1, a menos que o fato venha do db ou dos a
 
 ---
 
+## Fase 13: Correções da primeira conferência visual (FR-10, spec §5)
+
+> Antes de T12.8, que continua aberta até todas as skills estarem aprovadas.
+
+- [x] **T13.1** [core] Família `layered_parts` (PLAN-0012 §4.14, plano §4.9, D33), testes primeiro e implementação no mesmo commit: tipo de parâmetro, código em `Uninarok.Effects`, entradas `.proc` de 11, 17, 18, 21, 38 e 309 com os valores de `prims/first.rs`, CSVs `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som de cada id, e remoção das duas linhas de 17 em `effects/success.csv`. Reimportar. (FR-10)
+  *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam para a família; os seis ids tocam no preview sem placeholder; 11, 17 e 309 conferem com os GIFs de Vigor, Impacto Explosivo e Primeiros Socorros e as três linhas do `visual-check.md` são atualizadas.
+
+- [x] **T13.2** [core] A seção de famílias da listagem inclui o id usado cujas partes são todas `Sound` (plano §4.9), testes primeiro em `RoSkillDataBuilderImportTests`. (FR-8, FR-10)
+  *Done when:* o teste de id só com som passa e a importação lista esses ids.
+
+- [x] **T13.3** [quick] A coluna `Efeitos` do `visual-check.md` mostra `PorGolpe <id>` quando a regra por golpe não anula a skill, e o cabeçalho diz que só toca com dano (plano §4.11); teste em `RoSkillVisualCheckTests`; regenerar o arquivo. (spec §5)
+  *Done when:* os testes passam; a linha de Bash (id 5) mostra `PorGolpe 16`; a de Cold Bolt (id 14) não mostra; as colunas `Resultado` e `Observação` não mudam.
+
+- [x] **T13.4** [quick] Tirar os efeitos em dobro achados na segunda conferência (plano §4.9, "Efeito repetido"): `none` autorado no papel que repete o importado em `SM_ENDURE`, `AC_CONCENTRATION`, `MG_ENERGYCOAT` e `SA_MAGICROD` (`Success`) e em `AC_DOUBLE` e `AC_CHARGEARROW` (`Caster`); `AC_CHARGEARROW` ganha `Casting` 16. Reimportar e regenerar a lista. `NV_FIRSTAID` fica de fora (o owner confere). (FR-5)
+  *Done when:* na lista, nenhuma das seis skills tem o mesmo id duas vezes no mesmo momento, `AC_CHARGEARROW` mostra `Casting 16`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
+
+- [x] **T13.5** [quick] Dados reprovados na conferência com o mago (plano §4.9, "Efeito repetido"): `MG_FIREWALL` `Ground` = `none`; apagar a linha `SM_MAGNUM,Hit,,17`; `perblow-except` `SM_MAGNUM` = `none` em `globals/`. Reimportar e regenerar a lista. (FR-5)
+  *Done when:* na lista, Fire Wall não tem `Ground 25`, Impacto Explosivo mostra `Hit 49` sem 17 e sem `PorGolpe`, e os testes de `Uninarok.RoImport.Tests.RoSkill*` passam.
+
+- [x] **T13.6** [core] Efeitos 60 e 513 (plano §4.9, "Lock-on e marcador de célula"; PLAN-0012 §4.14), testes primeiro: parte `GroundDecal`, entradas `.proc`, linhas em `families/` e `effects/`, textura `magic_target.tga` importada. (FR-10)
+  *Done when:* os testes da família passam; os dois ids tocam no preview, o 60 em laço seguindo o alvo; a listagem não aponta mais `effect 60` nem `effect 513`; as linhas do mago e de Disparo Violento no `visual-check.md` são conferidas de novo.
+
+- [x] **T13.7** [quick] Aceitação revisada da FR-5 (owner, 2026-12-09): Magnum Break tem só o golpe 49; ajustar o teste de referência. (FR-5)
+  *Done when:* `SkillDataReferenceTests` passa inteiro.
+
+## Fase 14: Correções da conferência do Noviço (FR-5, FR-10, FR-11)
+
+- [x] **T14.1** [core] Testes primeiro em `RoSkillDataBuilderImportTests` (plano §4.8, D34): `used … target` vira `Success`; `effectId` sem `struck`/`used`/`ground` vira `Target` e `Success`; autorado continua vencendo por (skill, papel). Reimportar. (FR-11)
+  *Done when:* os testes de `Uninarok.RoImport.Tests.RoSkill*` e `SkillDataReferenceTests` passam; o relatório lista as skills cujos papéis mudaram e confere que nenhuma já aprovada passou a tocar em dobro ou deixou de tocar.
+
+- [x] **T14.2** [quick] Dados (plano §4.9): `AL_PNEUMA` `Ground` = `none`; `AL_HOLYLIGHT` `Target` = `none`; `AL_HEAL` `Success` = 312, sempre verde (decisão do owner). Reimportar e regenerar a lista. (FR-5)
+  *Done when:* na lista, Escudo Sagrado não tem `Ground 141`, Luz Divina não tem `Target 152` e Curar mostra `Success 312`; os testes `RoSkill*` e `SkillDataReferenceTests` passam.
+
+- [x] **T14.3** [core] Bênção: entrada do 42 (plano §4.9, "Bênção"), testes primeiro, CSVs e texturas; conferir de novo as skills do Noviço na lista. (FR-10)
+  *Done when:* os testes da família passam; o 42 toca no preview com anjos, brilho e faíscas, conferido contra o GIF; as linhas do Noviço no `visual-check.md` estão atualizadas.
+
+- [x] **T14.4** [core] Bênção: escala pelo GIF (plano §4.9, "Bênção"; decisão do owner, 2026-12-09): medir no GIF do browiki, em proporção à altura do personagem, a altura dos anjos, o lado do brilho e o tamanho das faíscas, e ajustar na entrada `42.proc` o `Lift` dos anjos, a meia largura do brilho e a escala das faíscas, com a fonte em `Doubtful`; os ritmos ficam os do rustnarok. (FR-10)
+  *Done when:* os testes da família passam; no preview, ao lado de um personagem de referência, os anjos ficam à altura da cabeça, o brilho tem cerca de 1,5 célula de lado e as faíscas são bem menores que um anjo, como no GIF; a linha 34 do `visual-check.md` está atualizada.
+
+- [x] **T14.5** [core] Aqua Benedicta: desenho do 39 (plano §4.9, "Aqua Benedicta"): entrada `39.proc` da família `layered_parts` com a garrafa (`sprite\이팩트\성수뜨기`) portada de `prims/first.rs` (`HOLY_WATER`), escala pelo GIF; linhas em `families/layered_parts.csv` e `effects/procedural-layered_parts.csv` com o som existente do 39; caso em `ProcedureAssetTests`. Reimportar. (FR-10)
+  *Done when:* os testes da família passam; o 39 toca no preview com a garrafa, conferido contra o GIF; a listagem não aponta o 39 como só som; a linha 31 do `visual-check.md` está atualizada.
+
+## Fase 15: Correções da conferência do Mercador (FR-10)
+
+Depende da Fase 11 da SPEC-0015.
+
+- [x] **T15.1** [core] Cavalo-de-Pau (plano §4.9): efeito 170 com o str mais a cúpula e o anel amarelo na família `layered_parts`, testes primeiro, na escala do GIF. (FR-10)
+  *Done when:* os testes da família passam e o preview confere com o GIF.
+
+- [x] **T15.2** [quick] Reconferir as 7 skills `MC_` contra os GIFs, depois da T15.1 e da Fase 11 da SPEC-0015, e regenerar a lista.
+  *Done when:* as linhas `MC_` do `visual-check.md` estão atualizadas; a troca do desenho do carrinho fica anotada como fora do escopo.
+
+## Fase 16: Correções da conferência do Ladrão (FR-5, FR-10)
+
+Depende da Fase 12 da SPEC-0015.
+
+- [x] **T16.1** [quick] Dados (plano §4.9, "Ladrão"): `TF_HIDING` `Success` = 16; `TF_BACKSLIDING` com `FastMove` = 1; `TF_POISON` com o acerto escolhido pelo GIF; reimportar. (FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e o `SkillData` mostra os três valores.
+
+- [x] **T16.2** [core] Efeitos 310 (areia) e 308 (pedra) desenhados em código, testes primeiro, na escala do GIF; `TF_THROWSTONE` com um papel só para o 308. (FR-5, FR-10)
+  *Done when:* os testes da família passam; o preview mostra a areia e a pedra indo do lançador ao alvo, conferidos com os GIFs.
+
+- [x] **T16.3** [quick] Reconferir as 8 skills `TF_` contra os GIFs, depois das T16.1, T16.2 e da Fase 12 da SPEC-0015, e regenerar a lista.
+  *Done when:* as linhas `TF_` do `visual-check.md` estão atualizadas.
+
+## Fase 17: Pendentes das primeiras classes (FR-4, FR-5, FR-10)
+
+As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (plano §4.9, "Pendentes das primeiras classes"; D35 a D42). Ordem: T17.1, depois a Fase 13 da SPEC-0015, depois T17.2 a T17.6 (independentes entre si, salvo o indicado), por fim T17.7. Cada task reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [x] **T17.1** [core] Testes primeiro (D38, D39, D40): `EffectPart.Once` no fim do struct e `Loop` = `once` aceito em `effects/`; `GroundUnits` guarda o `unit` autorado `none` e `SkillDatabase.GroundUnitHidden(type)`; ids de efeito a partir de 100000 aceitos, com um teste que falha se algum colidir com o `effectid.lub`. Dado: `unit,134,none` em `globals/base.csv` (`UNT_DUMMYSKILL`). (FR-4, FR-5)
+  *Done when:* os testes `RoSkillCsvTests`, `RoSkillDataBuilderTests` e os de `SkillDatabase` passam; o Skill Data Viewer mostra o tipo 134 sem desenho; `GroundUnitEffect(134)` continua -1.
+
+- [x] **T17.2** [quick] Dados (D35 a D37): em `skill-effects/swordman.csv`, `SM_MAGNUM,Hit,,49` vira `SM_MAGNUM,Hit,,none`; em `skill-effects/mage.csv`, apagar `MG_FROSTDIVER,Hit,,51` e acrescentar `MG_THUNDERSTORM,Target,,none`; em `SkillDataReferenceTests`, `Fr5_MagnumBreak_HitIs49` vira `Fr5_MagnumBreak_HasNoHitEffect` (o arquivo não é UTF-8: editar sem mudar a codificação). Antes de mexer, conferir no GIF do Impacto Explosivo que a explosão no conjurador é a cúpula 17, não o 49; se o GIF mostrar o 49 no conjurador, parar e perguntar ao owner. (FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam; na lista, Impacto Explosivo mostra `Caster 17; Casting 16` sem `Hit`, Rajada Congelante `ToTarget 27; Hit 28` e Tempestade de Raios `Ground 30; Hit 0`.
+
+- [x] **T17.3** [core] Família `projectile` (PLAN-0012 §4.14, revisão 2026-12-10; D59, D60), testes primeiro: `IEffectProcedure.UsesHitsOf(EffectAsset)` no lugar de `UsesHits` (as outras famílias respondem o valor de hoje) e a versão de regras do índice sobe; em `ProjectileParams`, `HitOnArrival`, `AroundCells`, `AimAnchor`, `PointRiseCells`, `WaitTicks` e `ActionByDirection`; `fire_ball.proc` liga `HitOnArrival`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
+  *Done when:* `EffectProcedureTests` cobre o tempo de chegada com e sem `HitOnArrival`, os pontos em volta, a espera e a ação por direção; `EffectCatalogIndexTests` dá o 24 usando golpes e o 308 não; os testes de `SkillTimeline` de resultado retido passam.
+
+- [x] **T17.4** [core] Flechas da Chuva de Flechas (D40, D41), depois da T17.1 e da T17.3, testes primeiro: entradas `_authored/projectile/100001.proc` (célula: oito células em volta) e `100002.proc` (alvo: a âncora e as oito em volta) com o sprite `skel_archer_arrow`, na escala do GIF; linhas em `effects/procedural-projectile.csv` (nome do client na `Note`) e em `families/projectile.csv`; `AC_SHOWER` ganha `Ground` 100001 e `ToTarget` 100002 em `skill-effects/archer.csv`, com a nota atualizada. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para as duas entradas; no preview, com duas unidades, as flechas saem do conjurador e chegam ao alvo e às células em volta; a lista mostra os dois ids na Chuva de Flechas.
+
+- [x] **T17.5** [core] Escudo Mágico (D39), depois da T17.1, testes primeiro: entrada `rising_bands/315.proc` com as três paredes rosa da referência (`effects.rs`, `Banded` 315), na escala do GIF; o que `RisingBandsParams` não expressar entra só por campos novos, com o PLAN-0012 §4.14 no mesmo commit (D20); linha autorada do 315 em `effects/procedural-rising_bands.csv`: o STR `safetywall` com `Loop` = `once` e o som `ef_glasswall`, e a parte `Procedural`; o 315 em `families/rising_bands.csv`. (FR-4, FR-10)
+  *Done when:* os testes da família e `ProcedureAssetTests` passam; no preview a espiral sobe uma vez e as paredes ficam, como no GIF.
+
+- [x] **T17.6** [core] Portal (D42), testes primeiro: cilindro autorado `_authored/warp_portal/column.cylinder` (construtor de efeitos autorados da SPEC-0012; `ring_blue`, raio do anel de dentro, altura e alpha medidos no GIF); linha autorada do 317 com os anéis 0 e 3 pelos assets `_imported/317/0.ring` e `3.ring`, os sons `ef_readyportal` e `ef_portal`, e a coluna com atraso de cerca de 300 ms. Se o CSV não aceitar parte `Ring` autorada apontando para um asset importado, parar e perguntar. (FR-10)
+  *Done when:* `ProcedureAssetTests` (ou o teste de entradas autoradas) passa para o cilindro; no preview o 317 mostra os dois anéis e a coluna clara da largura do anel de dentro, como no GIF.
+
+- [x] **T17.7** [quick] Reconferir contra os GIFs, depois das T17.1 a T17.6 e da Fase 13 da SPEC-0015, as nove skills: `SM_MAGNUM`, `MG_SAFETYWALL`, `MG_FROSTDIVER`, `MG_FIREBALL`, `MG_FIREWALL`, `MG_THUNDERSTORM`, `AL_PNEUMA`, `AL_WARP`, `AC_SHOWER`; conferir também que Arremessar Pedra, Lanças de Gelo e Relâmpago continuam como aprovadas. Regenerar a lista. Sem acesso aos GIFs, parar e avisar o owner. (FR-10, spec §5)
+  *Done when:* cada uma das nove linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere, nenhuma `não conferida`; a linha de `NV_FIRSTAID` não muda.
+
+## Fase 18: Golpe padrão (FR-4, FR-10)
+
+O golpe 0 (`EF_HIT1`) desenhado como no client, e o escuro (180) (plano §4.9, "Golpe padrão"; D43; PLAN-0012 §4.14, D61, D62). Ordem: T18.1, T18.2, T18.3. A T18.2 reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [x] **T18.1** [core] Família `hit_spark` (PLAN-0012 §4.14, revisão 2026-12-10, segunda; D61, D62), testes primeiro: `HitSparkParams` em `EffectProcedureParams.cs`, `HitSparkProcedure` e o registro em `EffectProcedures`. PLAN-0012 já descreve o contrato; se faltar algo, parar e perguntar. (FR-10)
+  *Done when:* `EffectProcedureTests` cobre o rumo para a outra ponta e o sul sem ela, o anel (passo, alpha, funil, some no tick 10), as faíscas (frente e trás, quique, alpha, rastro de três, cor), a mesma imagem para a mesma moldura, 0 B por escrita, `UsesHitsOf` falso e 50 ticks de duração; o `Editor.log` não tem aviso novo.
+
+- [x] **T18.2** [core] Entradas e dados (D43), depois da T18.1, testes primeiro: `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`, faíscas brancas e `#141414`, valores em `Doubtful`, escala pelo GIF da Chuva de Flechas); `effects/procedural-hit_spark.csv` com o 0 e o 180; sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; `families/hit_spark.csv` com os dois; a nota do `NPC_DARKNESSATTACK` em `skill-effects/npc-1.csv`. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para as duas entradas; os testes `RoSkill*` e `SkillDataReferenceTests` passam; a listagem não mostra o 180 sem linha; no preview o 0 mostra o anel e as faíscas.
+
+- [x] **T18.3** [quick] Reconferir contra os GIFs, depois da T18.2, as skills das primeiras classes e do noviço que tocam o 0 com dano: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE`. Uma aprovada que não bater volta a `reprovada` com o motivo. Regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada uma das onze linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 19: Cavaleiro (FR-2, FR-5, FR-7, FR-10)
+
+As sete reprovadas do commit `53145bff8` (plano §4.9, "Cavaleiro"; D44 a D49). Ordem: T19.1, depois T19.2 e T19.3 (independentes), e a T19.4 depois delas e da Fase 14 da SPEC-0015. T19.2 e T19.3 reimportam (`Import Skill Data`) e commitam o gerado com a regra da T9.19.
+
+- [x] **T19.1** [core] Contrato de dados (D44, D45, D47), testes primeiro: `SkillEffectRole` ganha `FirstHit` e `Interrupted` no fim do enum, aceitos no `Role` de `skill-effects/` (com `none` por papel) e nunca gerados pela importação; `SkillFlags.NameOnUse` e a coluna `NameOnUse` em todos os `flags/*.csv`; `SkillConstantKey.AutoCounterMsPerLevel` = 400 (Server) em `constants/`; a lista do visual-check escreve os papéis novos (`PrimeiroGolpe`, `Interrompido`). (FR-2, FR-5, FR-7)
+  *Done when:* os testes `RoSkill*` cobrem a leitura dos dois papéis, da flag e da constante, e que a importação não produz os papéis novos; os assets existentes não mudam de valor ao reimportar; o `Editor.log` não tem aviso novo.
+
+- [x] **T19.2** [core] Lança Bumerangue (D46), depois da T19.1, testes primeiro: `_authored/projectile/80.proc` (sprite `data\sprite\이팩트\창`, `LaunchTicks` 0/4/8/12, `FlightTicks` 15, sobe 15 RO convertidos como no 24, `Looks` com alpha 254/180/130/80, some a 3 unidades, `HitOnArrival`; escala pelo GIF se a da referência sair fora, valores em `Doubtful`); linha do 80 em `effects/procedural-projectile.csv` (parte 0 procedural; partes 1 a 4 `Sound` `effect/ef_fireball.wav` a 0, 64, 128 e 192 ms); `80` em `families/projectile.csv`; `KN_SPEARBOOMERANG`: `ToTarget 80` e `Hit none` no lugar do `Hit 80`. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` passa para o 80; `SkillDataReferenceTests` exige `ToTarget 80` e nenhum `Hit` na Lança Bumerangue; no preview saem quatro lanças do conjurador até o alvo, o número com a chegada.
+
+- [x] **T19.3** [quick] Dados das outras seis (plano §4.9, tabela "Cavaleiro"), depois da T19.1: em `skill-effects/swordman.csv`, `KN_PIERCE` `Hit none` e `FirstHit 0`; `KN_BRANDISHSPEAR` `Casting none`, `Target none` e `FirstHit 70` (o `Caster 144` fica); `KN_SPEARSTAB` `Hit 0`; `KN_AUTOCOUNTER` `Interrupted 131` no lugar do `none`; `KN_BOWLINGBASH` `Hit none` e `FirstHit 0`; `KN_CHARGEATK` `Hit 0` e `Hit 1` no lugar do `none`. Em `globals/base.csv`, `perblow-except,KN_BRANDISHSPEAR,none`. `NameOnUse` em `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH`. Em `motions/swordman.csv`, `KN_CHARGEATK` com uso `Attack`. Sai a linha do 149 de `effects/swordman.csv`. Notas com o motivo em cada linha. (FR-2, FR-3, FR-4, FR-5)
+  *Done when:* `SkillDataReferenceTests` cobre cada linha acima (e o 149 sem cue); a listagem não mostra conflito novo além dos esperados (autorado vence importado, listado); o `Editor.log` não tem aviso novo.
+
+- [x] **T19.4** [quick] Reconferir contra os GIFs, depois das T19.2 e T19.3 e da Fase 14 da SPEC-0015, as sete: `KN_PIERCE`, `KN_BRANDISHSPEAR`, `KN_SPEARSTAB`, `KN_SPEARBOOMERANG`, `KN_AUTOCOUNTER`, `KN_BOWLINGBASH`, `KN_CHARGEATK`; conferir também que `KN_TWOHANDQUICKEN` e `KN_ONEHAND` continuam aprovadas. Regenerar a lista. O que depende de decisão do owner (a barra do Contra-Ataque) fica anotado, não reprova de novo. (FR-10, spec §5)
+  *Done when:* cada uma das sete linhas do `visual-check.md` está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 20: Cavaleiro, segunda conferência (FR-4, FR-5, FR-10)
+
+Pedido do owner sobre as comparações do Cavaleiro (D50 a D53; PLAN-0012 D64, D65; PLAN-0015 D40). Ordem: T20.1, T20.2, depois a T15.1 da SPEC-0015 e a Fase 19 da SPEC-0012, e a T20.3 por último.
+
+- [x] **T20.1** [core] Testes primeiro (D50): `SkillEffectRole.Struck` no fim do enum, aceito no `Role` de `skill-effects/` e nunca gerado pela importação; a lista do visual-check o escreve `GolpeRecebido`. (FR-5)
+  *Done when:* os testes `RoSkill*` cobrem a leitura do papel e que a importação não o produz; os assets não mudam de valor ao reimportar.
+
+- [x] **T20.2** [core] Dados (D50 a D53), depois da T20.1: `_authored/hit_spark/100003.proc` (o 0 com `ring_yellow.tga`), linhas em `effects/procedural-hit_spark.csv` e `families/hit_spark.csv`; em `skill-effects/swordman.csv`, `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`, `KN_BRANDISHSPEAR` `Struck 70` no lugar do `FirstHit 70`, `KN_CHARGEATK` só `Hit 1`; no `80.proc`, sem `HitOnArrival` e `RiseCells` 1,4. Reimportar e commitar o gerado. (FR-4, FR-5)
+  *Done when:* `ProcedureAssetTests` passa para o 100003 e o 80; `SkillDataReferenceTests` cobre as linhas; o `Editor.log` não tem aviso novo.
+
+- [x] **T20.3** [quick] Refazer as sete comparações do Cavaleiro (Brandir Lança com o cavaleiro montado, como o GIF) e conferir ordem, altura, tempo, alfa, cor e montaria; atualizar o `visual-check.md` e regenerar a lista; rerenderizar uma amostra das aprovadas das primeiras classes afetadas pela ordem e pela altura. (FR-10, spec §5)
+  *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere, e a amostra está anotada.
+
+## Fase 21: Cavaleiro, terceira conferência (FR-10)
+
+- [x] **T21.1** [quick] Depois das Fases 20 da SPEC-0012 e 16 da SPEC-0015: refazer as sete comparações em `compare-kn3` com arma (lança nos cavaleiros dos GIFs de lança, espada nas cavaleiras) e a ação de ataque pela regra do jogo (`AttackMotions`), e conferir cada uma contra todos os pontos do owner (ordem, cabeça, altura, tempo, alfa, cor, montaria, ação, direção); atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as sete linhas estão `aprovada` ou `reprovada` com o que difere.
+
+---
+
+## Fase 22: Reconferência em Gamma (FR-10)
+
+- [x] **T22.1** [quick] Depois das Fases 21 da TASKS-0012 e 12 da TASKS-0009: refazer as comparações do Cavaleiro (as nove) e de uma amostra das aprovadas das classes 1 com efeito, em `compare-gamma`, conferindo ordem, cabeça, altura, velocidade, alfa, cor, direção, ação pela arma e montaria; atualizar o `visual-check.md` e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada skill rerenderizada tem a comparação e a observação citando esta tarefa; as não conferidas estão listadas na nota da tarefa.
+  *Status:* concluída para 15 skills, renderizadas em Linear e em Gamma no mesmo palco e comparadas com o GIF (`compare-gamma/compare-<IdName>.png`, fora do repositório). Aprovadas: `KN_PIERCE`, `KN_SPEARBOOMERANG`, `KN_TWOHANDQUICKEN`, `KN_ONEHAND`, `KN_CHARGEATK`, `SM_BASH`, `SM_MAGNUM`, `MC_MAMMONITE`, `AC_DOUBLE`, `TF_STEAL`. Reprovadas (diferenças que não são do espaço de cor, no BACKLOG): `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH` (ciclo do lock-on 60), `KN_SPEARSTAB` (fim do 150), `KN_AUTOCOUNTER` (golpe no uso), `AL_HEAL` (duração do 312). Três alinhamentos da T21.1 estavam errados e foram refeitos pelo nome no GIF: Contra-Ataque (uso no quadro 6), Impacto de Tyr (26) e Avanço Ofensivo (15). Não reconferidas em Gamma (aprovadas antes, com efeito): `SM_PROVOKE`, `SM_ENDURE`, `MG_NAPALMBEAT`, `MG_SAFETYWALL`, `MG_SOULSTRIKE`, `MG_COLDBOLT`, `MG_FROSTDIVER`, `MG_STONECURSE`, `MG_FIREBALL`, `MG_FIREWALL`, `MG_FIREBOLT`, `MG_LIGHTNINGBOLT`, `MG_THUNDERSTORM`, `AL_PNEUMA`, `AL_WARP`, `AL_INCAGI`, `AL_DECAGI`, `AL_HOLYWATER`, `AL_CRUCIS`, `AL_ANGELUS`, `AL_BLESSING`, `AL_CURE`, `AL_HOLYLIGHT`, `AC_CONCENTRATION`, `AC_SHOWER`, `AC_CHARGEARROW`, `TF_DETOXIFY`, `TF_HIDING`, `TF_POISON`, `TF_SPRINKLESAND`, `TF_THROWSTONE`, `MG_ENERGYCOAT`, `MC_CARTREVOLUTION`, `MC_LOUD` (Lanças de Gelo, Bênção e Luz Divina foram renderizadas, sem comparação).
+
+## Fase 23: Bruxo (FR-4, FR-5, FR-10)
+
+As doze reprovadas do commit `7b9f0a0e0` (plano §4.9, "Bruxo"; D54 a D58). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar de mexer em shaders. T23.1 primeiro; T23.2 a T23.7 independentes; T23.8 por fim. Cada task de dados ou de asset reimporta (`Import Skill Data`) e commita o gerado com a regra da T9.19.
+
+- [ ] **T23.1** [quick] Dados (D54): em `skill-effects/mage.csv`, `Target` = `none` em `WZ_FIREPILLAR`, `WZ_SIGHTRASHER`, `WZ_METEOR`, `WZ_VERMILION`, `WZ_EARTHSPIKE` e `WZ_HEAVENDRIVE`; `FirstHit` 79 em `WZ_EARTHSPIKE`; `WZ_FIREPILLAR` com `Hit none` e `FirstHit` 96 e 97; `WZ_FROSTNOVA` com `Caster none` e `Success none`. Em `globals/base.csv`, `aura,2` = 56, `aura,4` = 57 e o 1006 do `perblow-except` vira `none`. Apagar as linhas repetidas do `mage.csv` que contrariem. (FR-4, FR-5)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e a lista mostra os papéis acima.
+- [ ] **T23.2** [core] Pedra e gelo na família `spike_line` (D55), testes primeiro: entradas 74 (três espinhos por célula, que ficam com a unidade), 79 (um no centro e seis em volta) e 142 (campo de 25 que sobe e afunda), de `prims/stone.rs` (`ice_wall`, `earth_spike`, `heavens_drive`), em `effects/` e `families/`, na escala dos GIFs; o 74 e o 142 mantêm som e tremor. (FR-4, FR-10)
+  *Done when:* os testes da família e `ProcedureAssetTests` passam; no preview as três skills mostram os espinhos do GIF.
+- [ ] **T23.3** [core] Supernova e Coluna de Fogo (D55), testes primeiro: 62 em `layered_parts` (`prims/sight.rs`: 64 sprites em quatro ondas e o anel amarelo) e 138 em `rising_bands` (funis de `prims/walls.rs`), este também na unidade 0x87; o 62 mantém o som. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview as bolas de fogo se abrem do conjurador e a coluna fina fica com a armadilha.
+- [ ] **T23.4** [core] Esfera d'Água (D55): 117 em `projectile` (`prims/waterball.rs`, sprite `Waterball`, uma por pacote); `WZ_WATERBALL` com `Caster none`, `ToTarget 117`, `Hit` pelo estouro branco do GIF (o 0, se for o anel) e `BeforeHit 116` mantido só se o GIF o mostrar. (FR-4, FR-10)
+  *Done when:* no preview saem gotas brancas que chegam ao alvo, uma por golpe, com o estouro.
+- [ ] **T23.5** [core] O 51 (D56) e o golpe de Júpiter: entrada procedural do 51 com os estilhaços e a fumaça da referência no lugar de `_authored/coldhit/ice.quad`; conferir o 94 e o `Hit 0` de `WZ_JUPITEL` contra o GIF e trocar o que desenha o arco branco. (FR-4, FR-10)
+  *Done when:* no preview Congelar, Nevasca e Júpiter não mostram quadrado nem arco; Lanças de Gelo continua como aprovada.
+- [ ] **T23.6** [core] O 12: comparar o `12.proc` no golpe e no cast com `bloom` (`effects.rs`) e com os GIFs de Júpiter, Supernova, Congelar e Coluna de Pedra; acertar alpha e duração. Se a causa não estiver nos parâmetros, parar e perguntar. Os riscos brancos de Congelar: se a referência os desenha, portar; se não, registrar. (FR-10)
+  *Done when:* o conjurador fica visível dentro do clarão e a aura de cast de uma skill aprovada continua igual.
+- [ ] **T23.7** [core] Marcador de célula pela área (D57), testes primeiro: linhas `castarea` em `globals/base.csv` para as skills de chão com área de `ground_areas.txt`, `SkillDatabase.CastAreaCells(skill)` e a escala no marcador em `SkillTimeline.StartCastEffects`. (SPEC-0015 FR-5; FR-10)
+  *Done when:* os testes de `SkillDatabase` e `SkillTimeline` passam; no preview o quadrado da Nevasca é maior que o da Barreira de Gelo, como nos GIFs.
+- [ ] **T23.8** [quick] Reconferir as doze contra os GIFs, regenerar a lista e conferir que Lanças de Gelo e as aprovadas com aura de terra ou vento continuam iguais. (FR-10, spec §5)
+  *Done when:* cada uma das doze linhas está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 24: Caçador (FR-4, FR-5, FR-10; SPEC-0015 FR-10, FR-11)
+
+As treze reprovadas do commit `47d4aab42` (plano §4.9, "Caçador"; D59 a D63). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T24.1 primeiro; T24.2 antes da T24.3; T24.4 independente; T24.5 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T24.1** [quick] Dados: em `flags/archer.csv`, `HideCastAura` em `HT_LANDMINE`, `HT_BLASTMINE`, `HT_CLAYMORETRAP` e `HT_BLITZBEAT`; em `skill-effects/archer.csv`, `Casting none` nas armadilhas e no `HT_BLITZBEAT`, `HT_POWER,Hit,,1`, e no Ataque Aéreo `Target none`, `Hit none`, `FirstHit 115`. (FR-5; D54, D61)
+  *Done when:* os testes `RoSkill*` e `SkillDataReferenceTests` passam e a lista mostra os papéis.
+- [ ] **T24.2** [core] Modelos das armadilhas (D59), testes primeiro: importar os modelos de `외부소품` que faltam (só `트랩01` está importado), tabela `unit-models/`, `SkillDatabase.GroundUnitModel(type)`, vista que instancia e devolve ao pool, sem marcador para esses tipos. (FR-5; SPEC-0015 FR-11)
+  *Done when:* os testes de importação, de `SkillDatabase` e da vista passam; no preview cada armadilha aparece na célula, do tamanho do GIF, e some com a unidade.
+- [ ] **T24.3** [core] Disparo (D60), testes primeiro: `UNIT_LOOK_CHANGE` de uma unidade de skill muda o tipo; `globals` `trap` com as cinco linhas; efeito na célula; animação do modelo; `Hit none` em `HT_BLASTMINE`, `HT_CLAYMORETRAP`, `HT_FREEZINGTRAP`, `HT_SANDMAN` e `HT_FLASHER`. Conferir contra o GIF o que a Atordoante mostra (97) e como a Instalar Armadilha se fecha; se não bater, parar e perguntar. (SPEC-0015 FR-10, FR-11)
+  *Done when:* os testes de `SkillUnits` e `SkillTimeline` passam; no preview cada disparo sai da armadilha, uma vez.
+- [ ] **T24.4** [core] Efeitos 115, 99 e 119 em `layered_parts` (D62), testes primeiro, na escala dos GIFs e com os sons do `effects.txt`. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview aparecem os riscos e o anel do Ataque Aéreo, o clarão da Luminosa e o anel de nuvens do Alerta.
+- [ ] **T24.5** [quick] Reconferir as treze contra os GIFs (com a placa da Armadilha Escorregadia) e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada uma das treze linhas está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 25: Sacerdote (FR-4, FR-5, FR-10)
+
+As reprovadas do commit `039a8c1e2` (seis, depois de D67 e D68) (plano §4.9, "Sacerdote"; D64 a D68). Começa só depois que a sessão da luz dos mapas (SPEC-0006) terminar. T25.1 a T25.4 independentes; T25.5 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T25.1** [quick] Dados: `PR_SANCTUARY` com `Ground 83` (mantendo `Ground 319`) e `Target none`; `PR_MAGNUS` com `Target none` e `Ground 113` (mantendo `Ground 318`). (FR-5; D64)
+  *Done when:* os testes `RoSkill*` passam; no preview o 83 e o 113 tocam uma vez, na célula.
+- [ ] **T25.2** [core] Caixas 318 e 319 e estouro 82 (D65), testes primeiro, com os valores do rustnarok. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview as caixas ficam em cada célula enquanto a unidade existe e o 82 mostra raios e anel.
+- [ ] **T25.3** [core] Achar a origem da sombra no chão da Lex Divina e do Esconjurar. (FR-10)
+  *Done when:* a sombra está portada, ou o owner decidiu o que fazer com a diferença.
+- [ ] **T25.4** [core] Conferir o `aspersio.str` e o `lexaeterna.str` do GRF contra os importados (camadas, quadros, tempo) e achar a origem dos brilhos do Aspersio. (FR-4, FR-10)
+  *Done when:* cada diferença está corrigida ou registrada na lista com a causa.
+- [ ] **T25.5** [quick] Reconferir as seis contra os GIFs, com fundo da cor do chão do GIF, e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 26: Ferreiro (FR-4, FR-5, FR-10)
+
+As quatro reprovadas do commit `233a39387` (plano §4.9, "Ferreiro"; D69 a D71). Mesma espera da Fase 25. T26.1 a T26.3 independentes; T26.4 por fim.
+
+- [ ] **T26.1** [core] 98 com raios e brilhos (D69), testes primeiro; `BS_ADRENALINE2` com `Target 98`. (FR-4, FR-5, FR-10)
+  *Done when:* `ProcedureAssetTests` e `RoSkill*` passam; no preview as duas Adrenalinas mostram o do GIF.
+- [ ] **T26.2** [core] 128 com o anel (D70), testes primeiro. (FR-4, FR-10)
+  *Done when:* os testes passam; no preview o anel abre do conjurador como no GIF.
+- [ ] **T26.3** [core] Linha autorada mantém o `Shake` importado (D71), testes primeiro. (FR-4, FR-5)
+  *Done when:* os testes de `RoSkill*` passam e os ids 90 e 102 têm a parte `Shake` na tabela.
+- [ ] **T26.4** [quick] Reconferir as quatro e regenerar a lista; o `Resultado` do Martelo de Thor considera o tremor pelo indicador do preview. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 27: Mercenário (FR-4, FR-5, FR-10; SPEC-0015 FR-10)
+
+As seis reprovadas do commit `31adabe70` (plano §4.9, "Mercenário"; D72 a D76). Mesma espera da Fase 25. T27.1 depois da T27.2 e da T26.2; T27.2 a T27.4 independentes; T27.5 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T27.1** [quick] Dados: `AS_SONICBLOW` com `Target none` e `Struck 143`; `AS_VENOMDUST` com `Target none` e `Ground 124` no lugar de `Ground 171`; `AS_VENOMKNIFE` com `Caster 600` e `BeforeHit none`. (FR-5; D72, D73, D75)
+  *Done when:* os testes `RoSkill*` passam; no preview o 143 toca uma vez e sai uma faca só.
+- [ ] **T27.2** [core] 171, 125, 123 e 600 nas famílias existentes (D73 a D75), testes primeiro, com os valores do rustnarok; o 121 usa o anel da T26.2. (FR-4, FR-10)
+  *Done when:* `ProcedureAssetTests` passa; no preview aparecem os sopros, os brilhos, o trem de espinhos na direção do alvo e a faca.
+- [ ] **T27.3** [core] Pacote de dano com nível -2 sem o papel `Target` (D76), testes primeiro; conferir como o parser entrega o nível negativo. (SPEC-0015 FR-10)
+  *Done when:* os testes de `SkillTimeline` passam: nível -2 mostra o número sem o 129; nível -1 mostra os dois.
+- [ ] **T27.4** [core] Achar a origem do 122, do 132 e do tom vermelho do Sonic Blow. (FR-4, FR-10)
+  *Done when:* estão portados, ou o owner decidiu o que fazer com a diferença.
+- [ ] **T27.5** [quick] Reconferir as seis contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 28: Templário (FR-4, FR-5, FR-10)
+
+As dez reprovadas do commit `78fa040c2` (plano §4.9, "Templário"; D77 a D82). Mesma espera da Fase 25. T28.1 depois da T28.4; T28.2 a T28.6 independentes; T28.7 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T28.1** [quick] Dados: `CR_HOLYCROSS` com `Target none` e `Struck 245`; `CR_GRANDCROSS` e `CR_SHIELDBOOMERANG` com `Target none`, mantendo o `Caster`. (FR-5; D78 a D80)
+  *Done when:* os testes `RoSkill*` passam; no preview o 245 toca uma vez, no pacote, o 226 só no conjurador e sai um escudo só.
+- [ ] **T28.2** [core] Muros do 222 e do 252 e tubos do 248, testes primeiro, com os valores do rustnarok; o str do 248 continua. (FR-4, FR-10; D77)
+  *Done when:* `ProcedureAssetTests` passa; no preview aparecem os cilindros preto e amarelo e a coluna de luz com o anjo.
+- [ ] **T28.3** [core] Cruz do 226 e esfera do 336. (FR-4, FR-10; D77)
+  *Done when:* os dois aparecem como no GIF, ou o owner decidiu o que fazer sem família que sirva.
+- [ ] **T28.4** [core] Escudo do 249 em `projectile`, com ida, volta e cópias. (FR-4, FR-10; D79)
+  *Done when:* os testes da família passam e no preview o escudo vai ao alvo e volta.
+- [ ] **T28.5** [core] Altura do 246 e do 251 contra os GIFs, num palco com a câmera conferida pela altura do boneco. (FR-10; D81)
+  *Done when:* a altura confere, ou a causa está descrita e levada ao owner.
+- [ ] **T28.6** [core] Tinta de corpo para o 599, o piscar e o tremor do 602 (D92) e o tom do Sonic Blow (T27.4): proposta ao owner antes de código. (FR-10; D82)
+  *Done when:* o owner decidiu; se aprovada, os clarões aparecem no preview.
+- [ ] **T28.7** [quick] Reconferir as dez contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 29: Monge (FR-4, FR-5, FR-10)
+
+As nove reprovadas do commit `e4452a017` (plano §4.9, "Monge"; D83 a D88). Mesma espera da Fase 25. T29.1 a T29.5 independentes; T29.6 por fim. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T29.1** [quick] Dados: `MO_BALKYOUNG` com `Attack` em `motions` e `Hit 0`; `MO_CHAINCOMBO` com `Target none`, `Caster none` e `Struck 262, 263, 273`; `MO_COMBOFINISH` com `Target none` e `Struck 263, 330`. (FR-4, FR-5; D83, D84)
+  *Done when:* os testes `RoSkill*` passam; no preview o monge dá o golpe com a soqueira e os efeitos do combo tocam uma vez.
+- [ ] **T29.2** [core] 261, 264, 265, 267 e o tremor do 330, testes primeiro, com os valores do rustnarok. (FR-4, FR-10; D85)
+  *Done when:* `ProcedureAssetTests` passa e cada um aparece no preview, ou o owner decidiu o que fazer sem família que sirva.
+- [ ] **T29.3** [core] Altura, alfa e duração do 253 pelo GIF. (FR-10; D86)
+  *Done when:* as cortinas conferem sobre fundo verde.
+- [ ] **T29.4** [core] Origem do 254, do 514, do tamanho dos riscos do efeito 1 e das posições e da luz do 328. (FR-4, FR-10; D87)
+  *Done when:* cada um está corrigido, ou o owner decidiu o que fazer.
+- [ ] **T29.5** [core] Poses do Impacto Psíquico e do Disparo de Esferas no `UnitView` do client contra os GIFs. (FR-5, FR-10; D88)
+  *Done when:* as poses conferem, ou a diferença está descrita e levada ao owner.
+- [ ] **T29.6** [quick] Reconferir as nove contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* cada linha está `aprovada` ou `reprovada` com o que difere.
+
+## Fase 30: Sábio (FR-4, FR-5, FR-10)
+
+As dez reprovadas do commit `1d51cf1ba` (plano §4.9, "Sábio"; D89 e D90). Mesma espera da Fase 25. T30.1 a T30.3 independentes; T30.4 por fim, depois da T23.1. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T30.1** [quick] Dados: `HideCastAura` nos `flags` de `SA_ELEMENTWATER`, `SA_ELEMENTGROUND`, `SA_ELEMENTFIRE`, `SA_ELEMENTWIND` e de toda outra skill cujo papel `Casting` é 12 ou 54 a 59, sem apagar as marcas que a skill já tenha. (FR-5; D90)
+  *Done when:* no cast de cada uma toca uma aura só, a do papel `Casting`.
+- [ ] **T30.2** [core] Anéis de célula 239, 240 e 241 e quadrado do 242, testes primeiro, com os valores de `prims/sage.rs`. (FR-4, FR-10; D89)
+  *Done when:* cada célula da unidade mostra o desenho enquanto a unidade existe e some com ela, conferido no palco contra o GIF.
+- [ ] **T30.3** [core] Fitas do 225, 236, 237 e 238 no conjurador, testes primeiro, com os valores de `prims/sage.rs`. (FR-4, FR-10; D89)
+  *Done when:* as quatro fitas abrem e somem no cast de cada área, com a textura de cada uma, conferidas contra o GIF.
+- [ ] **T30.4** [quick] Reconferir as dez do Sábio contra os GIFs, mais a Fúria Interior e o Punho de Asura (afetados pela T30.1), e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as linhas estão preenchidas e o owner recebeu as imagens.
+
+## Fase 31: Arruaceiro (FR-4, FR-5, FR-10)
+
+As seis reprovadas do commit `81d3e0f01` (plano §4.9, "Arruaceiro"; D91 a D95). Mesma espera da Fase 25. T31.1 a T31.4 independentes; T31.5 por fim, depois da T28.6. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T31.1** [quick] Dados: `RG_CLOSECONFINE` com `Attack` em `motions`. (FR-5; D93)
+  *Done when:* o uso toca o ataque com a arma equipada.
+- [ ] **T31.2** [core] Moedas do 274, faíscas do 275 e riscos do 276, testes primeiro, com os valores do rustnarok. (FR-4, FR-10; D91)
+  *Done when:* os três aparecem no palco, no instante e na cor do GIF.
+- [ ] **T31.3** [core] Texto do Graffiti: levantar o pacote da unidade e a fonte e propor ao owner. (FR-10; D94)
+  *Done when:* o owner decidiu como o texto é desenhado.
+- [ ] **T31.4** [core] Pose do Graffiti, instante do ataque do Ataque Surpresa e anel do golpe no Rapto, no `UnitView` do client contra os GIFs. (FR-5, FR-10; D95)
+  *Done when:* cada diferença tem a causa registrada, e o owner decidiu sobre o anel.
+- [ ] **T31.5** [quick] Reconferir as seis contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as linhas estão preenchidas e o owner recebeu as imagens.
+
+## Fase 32: Aura de cast por skill (FR-5, FR-10)
+
+Plano §4.9, "Aura de cast por skill" (D96). Mesma espera da Fase 25. Vem antes das Fases 33 e 34. Dados e assets: reimportar e commitar o gerado com a regra da T9.19.
+
+- [ ] **T32.1** [core] 342 em `rising_bands`, testes primeiro, com os valores do rustnarok. (FR-5, FR-10; D96)
+  *Done when:* a aura rosa aparece no palco.
+- [ ] **T32.2** [core] Levantar o `cast` do `effects.txt` das skills cobertas, comparar com os GIFs e aplicar `HideCastAura` e `Casting` onde confirma. (FR-5, FR-10; D96)
+  *Done when:* cada skill alterada toca no cast só a aura do GIF, e a lista das alteradas foi mostrada ao owner.
+
+## Fase 33: Alquimista (FR-4, FR-5, FR-10)
+
+As vinte reprovadas do commit `8a118e575` (plano §4.9, "Alquimista"; D97 a D99, D104). Mesma espera da Fase 25. T33.1 a T33.4 independentes; T33.5 por fim, depois da Fase 32. A tinta de corpo segue a T28.6.
+
+- [ ] **T33.1** [quick] Dados: `CR_SLIMPITCHER` com `Attack` em `motions`; o 541 no papel *sucesso*. (FR-5; D97)
+  *Done when:* o arremesso toca com a arma e o 541 toca num uso sem dano.
+- [ ] **T33.2** [core] Frascos arremessados (298, 299, 541, Arremesso de Poção Menor e Demonstração Ácida) em `projectile`, testes primeiro. (FR-4, FR-10; D97)
+  *Done when:* cada frasco voa no instante do GIF.
+- [ ] **T33.3** [core] 300, o resto do 220, o estouro roxo e as nuvens 573 a 575, testes primeiro. (FR-4, FR-10; D98)
+  *Done when:* cada um aparece no palco, ou o owner decidiu o que fazer sem família que sirva.
+- [ ] **T33.4** [core] Escala da chama da Demonstração, medida no palco. (FR-10; D104)
+  *Done when:* a altura confere com o GIF, ou a causa foi levada ao owner.
+- [ ] **T33.5** [quick] Reconferir as vinte contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as linhas estão preenchidas e o owner recebeu as imagens.
+
+## Fase 34: Bardo e Odalisca (FR-4, FR-5, FR-10)
+
+As reprovadas dos commits `c2ce3580d` e `8849562d4` (plano §4.9, "Bardo e Odalisca"; D100 a D104). Mesma espera da Fase 25. T34.1 a T34.4 independentes; T34.5 por fim, depois da Fase 32.
+
+- [ ] **T34.1** [quick] Dados: linha do 840 em `performer_cones`; `Caster 843` em `BA_DISSONANCE` e `DC_UGLYDANCE`; `Hit 0` em `BA_MUSICALSTRIKE` e `DC_THROWARROW`. (FR-4, FR-5; D100, D101)
+  *Done when:* os testes `RoSkill*` passam, e os cones e o golpe aparecem no palco.
+- [ ] **T34.2** [core] 606, 607 e os riscos do 848, testes primeiro, com os valores do rustnarok. (FR-4, FR-10; D102)
+  *Done when:* anéis, corações e riscos conferem com os GIFs.
+- [ ] **T34.3** [core] Brilho depois dos cones como no GIF: tinta de corpo do D82, com cor, instante e duração medidos nos GIFs. (FR-10; D103)
+  *Done when:* o brilho confere nas onze skills.
+- [ ] **T34.4** [quick] Substituída pela Fase 35.
+  *Done when:* nada a fazer.
+- [ ] **T34.5** [quick] Reconferir as reprovadas do Bardo e da Odalisca contra os GIFs e regenerar a lista. (FR-10, spec §5)
+  *Done when:* as linhas estão preenchidas e o owner recebeu as imagens.
+
+## Fase 35: Animação do conjurador (FR-4, FR-5, FR-10)
+
+Plano §4.9, "Animação do conjurador" (D105 a D107). Mesma espera da Fase 25. Vem antes da reconferência das Fases 25 a 34.
+
+- [ ] **T35.1** [core] **Antes do código, pesquisar skill por skill a pose em que o personagem fica depois do uso** (owner, 2026-12-11): varia de skill para skill. Heal, Increase AGI e Blessing voltam à pose parada; Kyrie Eleison, se bem lembrado, fica em pose de combate (a confirmar). Depois, testes primeiro: a ação toca inteira e o jogador termina na pose da skill; emendar o FR-4 da SPEC-0015 no mesmo commit. (FR-5; D105)
+  *Done when:* os testes de `CombatTimeline` passam e a ação não é cortada no palco.
+- [ ] **T35.2** [core] Coluna do tempo do último quadro em `motions` e no `SkillMotion`, testes primeiro; canções, danças, conjuntos e os dois arremessos. (FR-4, FR-5; D106)
+  *Done when:* a pose dura como no GIF e acaba ao andar ou agir.
+- [ ] **T35.3** [quick] Dados: `Cast`, `Use` e fatia das skills da tabela do plano. (FR-5; D107)
+  *Done when:* os testes `RoSkill*` passam e as poses conferem com os GIFs.
+
 ## Verificação de cobertura dos FRs
 
 | FR | Tasks |
 |---|---|
 | FR-1 | T0.3, T2.2, T2.5 a T2.7, T5.1 a T5.3, T8.1 |
-| FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1 |
-| FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1 |
-| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9 |
-| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10 |
+| FR-2 | T0.2, T1.1 a T1.3, T2.3, T2.4, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1, T7.3 a T7.14, T8.1, T12.1, T19.1, T19.3 |
+| FR-3 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.2, T7.1 a T7.14, T8.1, T19.3 |
+| FR-4 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.3, T7.3 a T7.14, T8.1, T9.3, T9.6, T9.10, T9.13, T9.14, T10.1 a T10.9, T17.1, T17.4, T17.5, T18.2, T19.2, T19.3, T20.2, T25.2, T25.4, T26.1 a T26.3, T27.2, T27.4, T28.2 a T28.4, T29.1, T29.2, T29.4, T30.2, T30.3, T31.2, T33.2, T33.3, T34.1, T34.2, T35.2 |
+| FR-5 | T1.1 a T1.3, T2.5, T2.6, T3.1, T3.2, T4.1, T4.3, T7.2 a T7.14, T8.1, T9.3, T9.7, T9.13, T9.15, T9.16, T10.10, T13.4, T13.5, T13.7, T14.2, T16.1, T16.2, T17.1, T17.2, T17.4, T19.1 a T19.3, T20.1, T20.2, T25.1, T26.1, T26.3, T27.1, T28.1, T29.1, T29.5, T30.1, T31.1, T31.4, T32.1, T32.2, T33.1, T34.1, T34.4, T35.1 a T35.3 |
 | FR-6 | T1.1 a T1.3, T2.1, T2.2, T4.1, T4.2, T7.1, T8.1 |
-| FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1 |
-| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12 |
+| FR-7 | T1.1 a T1.3, T3.1, T3.2, T4.1, T4.2, T4.3, T7.1, T8.1, T19.1 |
+| FR-8 | T3.1, T3.2, T4.1 a T4.4, T5.1, T5.2, T7.3 a T7.14, T8.1, T8.2, T9.9, T9.11, T9.12, T13.2 |
 | FR-9 | T0.1, T0.2, T2.3, T2.7, T4.1, T5.1, T5.3, T5.4, T6.1, T8.2, T12.7 |
-| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8 |
-| FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8 |
+| FR-10 | T9.8, T9.9, T10.1 a T10.11, T11.1, T12.5, T12.6, T12.8, T13.1, T13.2, T13.6, T14.3, T14.4, T14.5, T15.1, T16.2, T17.3 a T17.7, T18.1 a T18.3, T19.2, T19.4, T20.3, T21.1, T23.1 a T23.8, T24.1 a T24.5, T25.2 a T25.5, T26.1, T26.2, T26.4, T27.2 a T27.5, T28.2 a T28.7, T29.2 a T29.6, T30.2 a T30.4, T31.2 a T31.5, T32.1, T32.2, T33.2 a T33.5, T34.2 a T34.5, T35.1 a T35.3 |
+| FR-11 | T9.1 a T9.19, T10.1, T10.9, T10.10, T12.5, T12.6, T12.8, T14.1 |
 | FR-12 | T12.2, T12.3, T12.4, T12.7 |
-| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8 |
+| spec §5 (conferência visual, não é FR) | T12.1, T12.5 a T12.8, T13.3, T17.7, T18.3, T19.4, T20.3, T21.1 |
 
 FRs sem cobertura: nenhum.
 
@@ -328,4 +666,4 @@ Informativo. Isto não são tasks: sem ids, sem tags, sem checkboxes, e o `/sdd-
 - Verificação em jogo do FR-10 com o Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): aura no cast, efeito no conjurador, alvo ou célula, sem placeholder e sem "is not in the effect table" no log. Depende da SPEC-0015 FR-16.
 - Conferir no preview da SPEC-0012 as pastas `_imported/<id>/` e as entradas `.proc` do conjunto de verificação.
 - Confirmar o visual do cone de bolhas da música (843) e do Frost Diver (27, 28): são portados da referência e estão marcados "a verificar".
-- Conferência visual das skills ativas (spec §5): conferir cada linha de `docs/specs/0014-skill-data/visual-check.md` contra o GIF da página no browiki e preencher só as colunas `Resultado` e `Observação`. A verificação em jogo depende da SPEC-0015; a spec fecha só com todas aprovadas.
+- Conferência visual das skills ativas (spec §5): conferir cada linha de `docs/specs/0014-skill-data/visual-check.md` contra o GIF da cópia local `docs/specs/0014-skill-data/gifs/<IdName>.gif` (origem em `gifs/index.csv`) e preencher só as colunas `Resultado` e `Observação`. A verificação em jogo depende da SPEC-0015; a spec fecha só com todas aprovadas.

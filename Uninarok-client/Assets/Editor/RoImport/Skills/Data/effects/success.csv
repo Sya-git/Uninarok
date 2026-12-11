@@ -1,11 +1,8 @@
-# effects/success.csv: effect ids of the success batch (Magnum Break Fire Bolt Fire Wall Double Strafe Heal Increase AGI Endure and the warp portal) that have quad or cylinder parts (PLAN-0014 4.4; Lead, facts only; roBrowserLegacy effect table).
+# effects/success.csv: effect ids of the success batch (Fire Bolt Fire Wall Double Strafe Heal Increase AGI Endure and the warp portal) that have quad or cylinder parts (PLAN-0014 4.4; Lead, facts only; roBrowserLegacy effect table).
 # Parts are SPEC-0012 authored entries under texture/effect/_authored/ built in T7.3 (the warp portal ones were built by SPEC-0012 T6.4) with the values of the table as curves; every value is listed in the entry's Doubtful field.
 # Reused from earlier batches, no row repeated: 25 (firewall) and 49 (firehit1). Kept as written there.
-# Not authored: 1 (EF_HIT2: 2D lens parts with a circle pattern) 11 (EF_ENDURE: the table delegates to a script not in the lead copies) 31 (EF_FIREARROW: one function part) and the fire sphere of 17 (primitive sphere; SPEC-0012 has no kind for it).
+# Not authored: 1 (EF_HIT2: 2D lens parts with a circle pattern) and 31 (EF_FIREARROW: one function part). 11 and 17 are layered_parts procedurals (effects/procedural-layered_parts.csv).
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
-0,,0,Quad,texture/effect/_authored/hit1/flash.quad,,,300,,4,0,0,,,,Lead,1,standard hit flash (a 3D part of the table)
-17,,0,Cylinder,texture/effect/_authored/magnumbreak/ring.cylinder,effect/ef_magnumbreak.wav,,500,,,,0,,,,Lead,1,the table's yellow ring primitive approximated as a flat cylinder
-17,,1,Cylinder,texture/effect/_authored/magnumbreak/ring.cylinder,,,500,,,,0,,,,Lead,1,the table's third part (a second yellow ring); its middle part (fire sphere primitive) is not authored
 37,,0,Quad,texture/effect/_authored/incagility/streak.quad,,500,1000,,7,,1,,,,Lead,1,the table's delayLate 500
 37,,1,Quad,texture/effect/_authored/incagility/streak.quad,,400,1000,,3,,1,,,,Lead,1,the table's delayOffset 400; alpha 0.75 there (the entry holds 1)
 37,,2,Quad,texture/effect/_authored/incagility/streak.quad,,,1000,,10,,1,,,,Lead,1,

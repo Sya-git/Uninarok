@@ -10,6 +10,14 @@ namespace Uninarok.Effects
         bool TryGetPosition(uint id, out Vector3 feet);
     }
 
+    /// <summary>Opcional, no mesmo objeto de <see cref="EffectRuntime.Entities"/>: a direção no chão (x leste, y = z norte,
+    /// unitária) para onde a entidade está virada; false = não informa. Lida uma vez, no vínculo da instância. Thread
+    /// principal (SPEC-0012 FR-13, plano 4.12, D63).</summary>
+    public interface IEffectFacings
+    {
+        bool TryGetFacing(uint id, out Vector2 way);
+    }
+
     public enum EffectEndKind : byte { None, Entity, Transform, Cell, Point }
 
     /// <summary>Uma ponta de um efeito: a âncora ou a outra (SPEC-0012 FR-13, plano 4.12).</summary>

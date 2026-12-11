@@ -6,7 +6,7 @@ namespace Uninarok.World.View
 {
     /// <summary>
     /// Os marcadores das unidades de chão sem efeito no catálogo (SPEC-0015 FR-11; PLAN-0015 D8): um quad plano por unidade visível
-    /// cujo tipo não tem efeito, na cor <c>UnitPlaceholderColour</c>, num <see cref="QuadMesh"/> de capacidade fixa. Desenho (escolha de
+    /// cujo tipo não tem linha (o tipo `none`, <c>GroundUnitHidden</c>, não tem marcador: D35), na cor <c>UnitPlaceholderColour</c>, num <see cref="QuadMesh"/> de capacidade fixa. Desenho (escolha de
     /// projeto): <see cref="Refresh"/> lê <see cref="SkillUnits"/> e refaz o mesmo mesh a cada chamada (poucas centenas de quads no
     /// máximo), sem depender de eventos do timeline, que só anuncia a unidade. Sem alocação depois do construtor. Thread principal.
     /// </summary>
@@ -57,6 +57,7 @@ namespace Uninarok.World.View
                     ref readonly var u = ref _units[i];
                     if (!u.Visible) continue;
                     if (_db != null && _db.GroundUnitEffect(u.UnitType) >= 0) continue; // tem efeito: ele desenha
+                    if (_db != null && _db.GroundUnitHidden(u.UnitType)) continue;     // tipo sem desenho (D35): nem marcador
                     var c = _stage.Cell(u.X, u.Y);
                     c.y += Lift;
                     var a = new Vector3(c.x - half, c.y, c.z - half);

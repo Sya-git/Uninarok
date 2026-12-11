@@ -129,10 +129,23 @@ namespace Uninarok.RoImport.Core.Catalog.Planning
     /// <summary>
     /// Effects (SPEC-0008 FR-6, FR-10; PLAN-0008 4.3.9, OQ-5): one record per sprite in <c>이팩트/</c> by its name relative
     /// to the folder; <c>emotion</c> also carries the emote ids (action = <c>ET_*</c> id).
+    /// <para>Revisão 2026-12-10 (PLAN-0008 D25): mais os sprites de <see cref="ExtraSprites"/>, de fora de <c>이팩트/</c>, cada
+    /// um pelo seu stem e com o par da pasta em que a SPEC-0007 já o converte (nenhum asset convertido de novo).</para>
     /// </summary>
     public sealed class RoEffectPlanner : IRoCatalogPlanner
     {
         public const string Folder = "이팩트";
+
+        /// <summary>
+        /// Os sprites de outras pastas que os efeitos desenham pelo nome (PLAN-0008 D25), uma lista explícita, nunca uma pasta
+        /// inteira: chave = stem, pasta sob <c>sprite/</c>. A flecha da Chuva de Flechas (SPEC-0014 D40) é a mesma em
+        /// <c>몬스터/</c> e <c>npc/</c> (bytes iguais); vale a de <c>npc/</c>, que a SPEC-0011 já converteu.
+        /// </summary>
+        public static (string Key, string Folder)[] ExtraSprites => new[]
+        {
+            ("skel_archer_arrow", "npc"),
+        };
+
         public const string EmoteSet = "emotion";
         /// <summary>The value name prefix of an emote id on the emote set record (<c>emote:ET_SURPRISE</c> = 0).</summary>
         public const string EmoteValuePrefix = "emote:";
@@ -179,6 +192,29 @@ namespace Uninarok.RoImport.Core.Catalog.Planning
 
             if (!emoteSet)
                 plan.Gap(RoIssueCode.CatalogNameWithoutFile, Category, RoFileNames.Spr(Folder, EmoteSet).Canonical, "the emote set has no sprite");
+
+            PlanExtras(ctx, plan, files);
+        }
+
+        // Os extras da lista (D25): um registro com o par da sua pasta; sem os dois arquivos, uma lacuna. Um stem que já é de
+        // 이팩트/ fica com o de 이팩트/ (o nome é a chave) e o extra vira lacuna.
+        void PlanExtras(RoCatalogContext ctx, RoCatalogPlan.Builder plan, RoCatalogContext.FileSet effects)
+        {
+            foreach (var (key, folder) in ExtraSprites)
+            {
+                var act = RoFileNames.Act(folder, key);
+                var spr = RoFileNames.Spr(folder, key);
+                if (effects.Contains(RoFileNames.Spr(Folder, key)))
+                {
+                    plan.Gap(RoIssueCode.CatalogStrayFile, Category, spr.Canonical, $"the extra effect sprite {key} has the name of a sprite in {Folder}/");
+                    continue;
+                }
+                var files = ctx.Files(RoFileNames.SpriteFolder(folder));
+                if (files.Contains(act) && files.Contains(spr))
+                    plan.Add(Category, key, new[] { new RoCatalogPair(act, spr, Role) }, new[] { RoCatalogValue.Of("name", key) });
+                else
+                    plan.Gap(RoIssueCode.CatalogNameWithoutFile, Category, spr.Canonical, $"the extra effect sprite {key} has no ACT/SPR pair in {folder}/");
+            }
         }
     }
 

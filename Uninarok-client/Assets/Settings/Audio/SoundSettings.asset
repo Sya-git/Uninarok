@@ -23,6 +23,10 @@ MonoBehaviour:
     Volume: 1
   - Category: {fileID: 11400000, guid: f9b1561c65e86fe458827a1373a33fd6, type: 2}
     Volume: 1
+  - Category: {fileID: 11400000, guid: 87352e2f15fd5144fae8a4d798c0c2a5, type: 2}
+    Volume: 1
+  - Category: {fileID: 11400000, guid: 5bca25042cc9904468a5e9b547c1fb7d, type: 2}
+    Volume: 1
   FolderRule:
   - Folder: effect
     Category: {fileID: 11400000, guid: ba5f567a101be424fbc08bc19e0152bf, type: 2}
@@ -91,3 +95,10 @@ MonoBehaviour:
   SourceUi: {fileID: 9117359181167699759, guid: 9eccdc6674abe3d438679c0578720d0e, type: 3}
   Warm3D: 64
   WarmUi: 8
+  MusicTable: {fileID: 11400000, guid: 992f1d306f2d21f40bb4e3e2e4ce78a2, type: 2}
+  MusicCategory: {fileID: 11400000, guid: 87352e2f15fd5144fae8a4d798c0c2a5, type: 2}
+  AmbientCategory: {fileID: 11400000, guid: 5bca25042cc9904468a5e9b547c1fb7d, type: 2}
+  MusicFadeSeconds: 0.5
+  MuteMusicUnfocused: 0
+  AmbientStartDelayMax: 4
+  SourceAmbient: {fileID: 7982074944597260798, guid: e7a2022eed1caf24f9baa22fd025fd67, type: 3}

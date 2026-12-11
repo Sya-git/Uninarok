@@ -1,6 +1,6 @@
 # PLAN-0016: Música e som ambiente
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: centro de áudio do [PLAN-0013](../0013-audio/plan.md), `WorldBootstrap` do [PLAN-0010](../0010-world-session/plan.md), `MapSoundMarker` do [PLAN-0006](../0006-rsw-map-scene/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -87,7 +87,7 @@ Campos novos em `SoundSettings`:
 ```csharp
 public MusicTable MusicTable;
 public SoundCategory MusicCategory, AmbientCategory;
-[Min(0f)] public float MusicFadeSeconds = 1f;   // 0 = sem fade
+[Min(0f)] public float MusicFadeSeconds = 0.5f;   // 0 = sem fade
 public bool MuteMusicUnfocused;                 // desligado
 [Min(0f)] public float AmbientStartDelayMax = 4f; // atraso inicial sorteado por fonte; 0 = juntas
 public AudioSource SourceAmbient;
@@ -135,7 +135,7 @@ public sealed class MusicTable : ScriptableObject
 }
 ```
 
-- Linha válida: `mapa.rsw#bgm\\N.mp3#`. Linhas `//` e vazias são ignoradas. Mapa repetido: vale o último. Linha ruim: aviso.
+- Linha válida: `mapa.rsw#bgm\\N.mp3#`, com uma ou duas barras. Linhas `//`, vazias e o bloco de uma linha que começa com `/*` até a que contém `*/` são ignorados. Mapa repetido: vale o último. Linha ruim: aviso.
 - Buscas sem diferenciar maiúsculas.
 - Menu `Tools/Ragnarok/Audio/Convert Music`. Ele lê a tabela pelo `IRoSource` (texto; D6), ajusta a importação dos mp3, garante o grupo `audio-bgm` e grava `MusicTable.asset` (descrito em [editor-tools.md](../../editor-tools.md)), mantendo o `Volume` de cada faixa já existente (o único campo ajustado à mão). É idempotente.
 - Importação dos mp3: `Streaming`, Vorbis 0,7, `preloadAudioData` desligado, `loadInBackground` ligado, estéreo mantido.

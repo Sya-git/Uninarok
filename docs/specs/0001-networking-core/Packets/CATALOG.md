@@ -34,8 +34,8 @@
 | `0x0162` | ZC_GUILD_SKILLINFO | -1 | variável (layout sem tamanho automático) | PacketLength, skillPoint, ... |  |
 | `0x0166` | ZC_POSITION_ID_NAME_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ..., positionID, posName[NAME_LENGTH] |  |
 | `0x0191` | ZC_TALKBOX_CHATCONTENTS | 27 | tamanho não calculado automaticamente | aid, message[TALKBOX_MESSAGE_SIZE] |  |
-| `0x0196` | sc_notick | 9 | tamanho verificado | index, AID, state |  |
-| `0x0196` | status_change_end | 9 | tamanho verificado | index, AID, state |  |
+| `0x0196` | sc_notick | 9 | tamanho verificado | index, AID, state | [STATUS_CHANGE_END](In/MapServer/STATUS_CHANGE_END.md) |
+| `0x0196` | status_change_end | 9 | tamanho verificado | index, AID, state | [STATUS_CHANGE_END](In/MapServer/STATUS_CHANGE_END.md) |
 | `0x019E` | ZC_START_CAPTURE | 2 | tamanho verificado |  |  |
 | `0x01A0` | ZC_TRYCAPTURE_MONSTER | 3 | tamanho verificado | result |  |
 | `0x01A2` | ZC_PROPERTY_PET | 37 | tamanho verificado | szName[NAME_LENGTH], bModified, nLevel, nFullness, nRelationship, ITID, job |  |

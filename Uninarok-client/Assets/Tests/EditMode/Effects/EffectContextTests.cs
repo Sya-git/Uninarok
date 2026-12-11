@@ -38,6 +38,14 @@ namespace Uninarok.Effects.Tests
             public bool TryGetPosition(uint id, out Vector3 feet) => Feet.TryGetValue(id, out feet);
         }
 
+        sealed class FacingEntities : IEffectEntities, IEffectFacings
+        {
+            public readonly Dictionary<uint, Vector3> Feet = new Dictionary<uint, Vector3>();
+            public readonly Dictionary<uint, Vector2> Ways = new Dictionary<uint, Vector2>();
+            public bool TryGetPosition(uint id, out Vector3 feet) => Feet.TryGetValue(id, out feet);
+            public bool TryGetFacing(uint id, out Vector2 way) => Ways.TryGetValue(id, out way);
+        }
+
         readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
         FakeSource _source;
         FakeEntities _entities;
@@ -270,6 +278,51 @@ namespace Uninarok.Effects.Tests
             AssertAt(otherAtBind, inst.OtherBirth);
             AssertAt(new Vector3(7f, 0f, 7f), inst.AnchorNow);
             AssertAt(new Vector3(8f, 0f, 8f), inst.OtherNow);
+        }
+
+        static void AssertWay(Vector2 expected, Vector2 actual) =>
+            Assert.Less(Vector2.Distance(expected, actual), 1e-4f, $"esperado {expected}, veio {actual}");
+
+        [Test]
+        public void FR13_AnchorFacing_IsTheEntityFacingOfTheBindTick_D63()
+        {
+            var entities = new FacingEntities();
+            _runtime.Entities = entities;
+            _source.Defer = true;
+            entities.Feet[1] = new Vector3(1f, 0f, 0f);
+            entities.Feet[2] = new Vector3(2f, 0f, 0f);
+            entities.Ways[1] = new Vector2(1f, 0f);
+            entities.Ways[2] = new Vector2(0f, 1f);                   // a outra ponta não conta
+            var handle = Play(new EffectContext(EffectEnd.Entity(1), EffectEnd.Entity(2)));
+            TickAndGet(handle);                                      // ainda carregando
+
+            entities.Ways[1] = new Vector2(0f, -2f);                 // virou antes do vínculo; vem unitária
+            _source.Complete();
+            TickAndGet(handle);                                      // tick do vínculo
+
+            entities.Ways[1] = new Vector2(-1f, 0f);                 // virou depois: não muda
+            var inst = TickAndGet(handle);
+            AssertWay(new Vector2(0f, -1f), inst.AnchorFacing);
+        }
+
+        [Test]
+        public void FR13_AnchorFacing_IsZeroWithoutAnAnswer_D63()
+        {
+            _entities.Feet[1] = new Vector3(1f, 0f, 0f);             // Entities sem IEffectFacings
+            AssertWay(Vector2.zero, TickAndGet(Play(new EffectContext(EffectEnd.Entity(1)))).AnchorFacing);
+
+            var entities = new FacingEntities();
+            _runtime.Entities = entities;
+            entities.Feet[1] = new Vector3(1f, 0f, 0f);               // sem direção para o id 1
+            entities.Feet[2] = new Vector3(2f, 0f, 0f);
+            entities.Ways[2] = new Vector2(1f, 0f);
+            AssertWay(Vector2.zero, TickAndGet(Play(new EffectContext(EffectEnd.Entity(1), EffectEnd.Entity(2)))).AnchorFacing);
+
+            entities.Ways[1] = Vector2.zero;                         // resposta sem direção
+            AssertWay(Vector2.zero, TickAndGet(Play(new EffectContext(EffectEnd.Entity(1)))).AnchorFacing);
+
+            // Ponta ponto com a outra ponta virada: só a âncora entidade tem direção.
+            AssertWay(Vector2.zero, TickAndGet(Play(new EffectContext(EffectEnd.At(Vector3.one), EffectEnd.Entity(2)))).AnchorFacing);
         }
 
         [Test]

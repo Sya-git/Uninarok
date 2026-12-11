@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implemented |
 | **Created** | 2026-11-30 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0006](../0006-rsw-map-scene/spec.md) (fontes de som no mapa), [SPEC-0010](../0010-world-session/spec.md) (entrada, troca de mapa, desconexão, comandos dev), [SPEC-0013](../0013-audio/spec.md) (reprodução de som e volume master) |
@@ -32,8 +32,8 @@ O mundo não tem música de fundo nem som ambiente. As faixas já estão no proj
 
 | ID | Pri | Requisito | Aceitação (observável) |
 |---|---|---|---|
-| FR-1 | M | Cada mapa toca em loop a faixa indicada pela tabela mapa→música do cliente (`data/mp3nametable.txt`). As faixas são os mp3 de `Assets/Audio/BGM`, carregados só quando necessários. Mapa sem faixa fica em silêncio, com um aviso. | prontera toca `210.mp3` e prt_fild08 toca `12.mp3`, em loop. Ao iniciar o cliente, nenhuma faixa está carregada. |
-| FR-2 | M | Na troca de mapa, a música sai em fade out durante o carregamento. Com o mapa carregado, a nova faixa entra em fade in. Cada fade dura 1 s por padrão (configurável). Não há crossfade. Ao desconectar, a música sai em fade out e para. Um teleporte no mesmo mapa não faz fade. | Num warp, as duas faixas nunca soam juntas. Mudar a duração muda o fade. |
+| FR-1 | M | Cada mapa toca em loop a faixa indicada pela tabela mapa→música do cliente (`data/mp3nametable.txt`). As faixas são os mp3 de `Assets/Audio/BGM`, carregados só quando necessários. Mapa sem faixa fica em silêncio, com um aviso. Na tabela, o caminho vale com uma ou duas barras, e o que está entre `/*` e `*/` é ignorado. | prontera toca `210.mp3` e prt_fild08 toca `12.mp3`, em loop. Ao iniciar o cliente, nenhuma faixa está carregada. moc_ruins toca `52.mp3` e 1@xm_d fica em silêncio. |
+| FR-2 | M | Na troca de mapa, a música sai em fade out durante o carregamento. Com o mapa carregado, a nova faixa entra em fade in. Cada fade dura 0,5 s por padrão (configurável). Não há crossfade. Ao desconectar, a música sai em fade out e para. Um teleporte no mesmo mapa não faz fade. | Num warp, as duas faixas nunca soam juntas. Mudar a duração muda o fade. |
 | FR-3 | M | Se o próximo mapa usa a mesma faixa, há o mesmo fade out e fade in. A faixa não reinicia nem pausa: continua tocando em silêncio. | Após o warp, a faixa volta em um ponto mais adiante, não do início. |
 | FR-4 | M | A música pode tocar fora de um mapa (para a tela de login) e oferece controles de play e stop para uma interface futura. Depois de um stop, a música fica parada, mesmo trocando de mapa, até um play, que toca do início a faixa do mapa atual. | Sem mapa carregado, uma faixa pedida toca. Após stop, um warp continua em silêncio; play toca a faixa do mapa atual desde o início. |
 | FR-5 | M | O volume da música é master × categoria música. | Master 0,5 e música 0,5 dão 0,25. Música 0 não afeta os outros sons. |
@@ -67,3 +67,4 @@ Nenhuma em aberto.
 | Date | Change | FRs affected |
 |---|---|---|
 | 2026-12-08 | Atraso aleatório no início de cada fonte; teleporte no mesmo mapa sem fade. | FR-2, FR-7 |
+| 2026-12-11 | Tabela aceita uma barra no caminho e ignora blocos `/* */`; fade padrão de 1 s para 0,5 s (dono). | FR-1, FR-2 |

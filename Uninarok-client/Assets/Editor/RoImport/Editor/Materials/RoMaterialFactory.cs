@@ -12,7 +12,8 @@ using Uninarok.RoImport.Editor.Pipeline;
 namespace Uninarok.RoImport.Editor.Materials
 {
     /// <summary>
-    /// Shared, lit URP materials (plan 4.6, D10, D11; SPEC-0002 FR-9). One material per <see cref="RoMaterialKey"/>, at
+    /// Shared, lit materials (plan 4.6, D10, D11; SPEC-0002 FR-9). Shader <c>Uninarok/RoLit</c>: o Simple Lit do URP com a
+    /// luz somada por canal e limitada a 1, como no cliente original (PLAN-0006 4.4, D21; SPEC-0006 FR-8). One material per <see cref="RoMaterialKey"/>, at
     /// <c>Art/_materials/&lt;texture&gt;__&lt;suffix&gt;.mat</c>, written in place through the writer and recorded in the
     /// <c>material</c> ledger. A ground key's material uses the ground's Clamp texture and is never given to a model
     /// (PLAN-0004 D17). Every property is set explicitly in <see cref="Setup"/>, independent of the material inspector.
@@ -20,10 +21,10 @@ namespace Uninarok.RoImport.Editor.Materials
     public static class RoMaterialFactory
     {
         public const string Category = "material";
-        public const string ShaderName = "Universal Render Pipeline/Lit";
+        public const string ShaderName = "Uninarok/RoLit";
 
         /// <summary>Rules version of the material setup; bump it when <see cref="Setup"/> changes (plan 4.8).</summary>
-        public const int Rules = 1;
+        public const int Rules = 2;   // 2: shader Uninarok/RoLit (PLAN-0006 D21)
 
         public static RoSurface SurfaceFor(RoTextureAlpha alpha)
         {
@@ -99,12 +100,8 @@ namespace Uninarok.RoImport.Editor.Materials
             m.SetTexture("_MainTex", texture);           // URP keeps the legacy names in sync on save
             m.SetColor("_BaseColor", Color.white);
             m.SetColor("_Color", Color.white);
-            m.SetFloat("_Metallic", 0f);
             m.SetFloat("_Smoothness", 0f);
-            m.SetFloat("_SpecularHighlights", 0f);
-            m.SetFloat("_EnvironmentReflections", 0f);
-            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            m.SetFloat("_SpecularHighlights", 0f);       // sem especular: _SPECGLOSSMAP e _SPECULAR_COLOR ficam desligadas
             m.SetFloat("_Cull", (float)(twoSided ? CullMode.Off : CullMode.Back));
             m.doubleSidedGI = twoSided;                  // URP sets it from _Cull on save
             m.SetFloat("_AlphaToMask", surface == RoSurface.Cutout ? 1f : 0f);   // URP enables it with alpha clipping

@@ -67,6 +67,12 @@ namespace Uninarok.World
             public uint Due;
             public int Group;
             public bool Loop;
+            /// <summary>Modo de unidade (D34): a cópia fica em <c>Active</c> até a sua duração ou o <see cref="EndGroup"/>.</summary>
+            public bool Track;
+            /// <summary>Diferente de 0: o período de recomeço do modo de unidade, em ms; <c>CycleDue</c> é o início do ciclo atual.</summary>
+            public uint Period, CycleDue;
+            /// <summary>O ciclo já recomeçou ao menos uma vez: o som não se repete.</summary>
+            public bool Restarted;
             public byte Copy, Copies;
             /// <summary>O alinhamento que a parte ainda pode registrar; 0 depois de <see cref="Forget"/>.</summary>
             public int Align;
@@ -90,6 +96,8 @@ namespace Uninarok.World
         }
 
         const int HitRecords = 512;
+        // Um tick da referência (16 ms): o período de recomeço mínimo do modo de unidade (D34).
+        const int MinRestartMs = 16;
         const int GroupSlotBits = 16, GroupSlotMask = (1 << GroupSlotBits) - 1, GroupGenMask = 0x7FFF;
 
         readonly SkillSettings _settings;
@@ -160,8 +168,14 @@ namespace Uninarok.World
         }
 
         /// <summary>Pede o efeito para o momento <paramref name="startsAt"/> (relógio do servidor), com todas as suas partes.</summary>
+        /// <remarks>
+        /// <paramref name="unit"/> é o modo de unidade de chão (FR-11, D34), no lugar de <paramref name="loop"/>: a parte com
+        /// <c>DurationMs</c> toca uma vez e recomeça a cada <c>DurationMs − UnitRestartLeadMs</c> (no mínimo um tick), cada cópia
+        /// acabando na sua duração; a parte <c>Once</c> toca uma vez, sem recomeço; as demais em laço. O <see cref="EndGroup"/> para
+        /// tudo, cópias em curso incluídas.
+        /// </remarks>
         public void StartEffect(int effectId, in SkillPlace place, uint startsAt, int group = -1, bool loop = false,
-                                SkillPartFilter filter = SkillPartFilter.All)
+                                SkillPartFilter filter = SkillPartFilter.All, bool unit = false)
         {
             if (_db == null || _effects == null) return;
             if (group >= 0 && !IsAlive(group)) return; // o grupo já acabou
@@ -186,8 +200,19 @@ namespace Uninarok.World
                 }
                 // Laço só quando quem chama pede, ou a parte é laço e alguém o termina (grupo ou duração).
                 bool looping = loop || (part.Loop && (group >= 0 || part.DurationMs > 0));
+                uint period = 0;
+                if (unit)
+                {
+                    looping = !part.Once && part.DurationMs <= 0;
+                    if (!part.Once && part.DurationMs > 0)
+                        period = (uint)Mathf.Max(MinRestartMs, part.DurationMs - (_settings != null ? _settings.UnitRestartLeadMs : 0));
+                }
                 ref var p = ref _pending[_pendingCount++];
                 p.Due = startsAt + (uint)Mathf.Max(0, part.DelayMs);
+                p.CycleDue = p.Due;
+                p.Period = period;
+                p.Track = unit;
+                p.Restarted = false;
                 p.Group = group;
                 p.Loop = looping;
                 p.Copy = 0;
@@ -315,6 +340,16 @@ namespace Uninarok.World
                     StartCopy(ref p, now);
                     p.Copy++;
                     if (p.Copy < p.Copies) p.Due += (uint)Mathf.Max(1, p.Part.DuplicateIntervalMs);
+                    else if (p.Period > 0)
+                    {
+                        // Recomeço do modo de unidade (D34): um ciclo por Advance; atrasado demais, o ciclo perdido é pulado.
+                        p.CycleDue += p.Period;
+                        if (Reached(now, p.CycleDue + p.Period)) p.CycleDue = now;
+                        p.Due = p.CycleDue;
+                        p.Copy = 0;
+                        p.Restarted = true;
+                        break;
+                    }
                     else more = false;
                 }
                 if (more)
@@ -329,15 +364,16 @@ namespace Uninarok.World
         void StartCopy(ref Pending p, uint now)
         {
             bool sound = p.Part.Kind == EffectPartKind.Sound; // só o cue: o efeito nunca é pedido (R16)
-            if (!sound && p.Loop && _activeCount == _active.Length)
+            bool tracked = p.Loop || p.Track;
+            if (!sound && tracked && _activeCount == _active.Length)
             {
                 if (!_activeWarned) { _activeWarned = true; Debug.LogWarning("[Skills] the active looping effects are full; the newest is dropped"); }
                 return;
             }
             int token = sound ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
             if (p.Copy == 0 && p.Align != 0 && PartUsesHits(in p.Part)) Record(in p, token, now);
-            if (p.Copy == 0 && p.Part.Cue != null && _sounds != null) PlaySound(in p);
-            if (p.Loop && token >= 0)
+            if (p.Copy == 0 && !p.Restarted && p.Part.Cue != null && _sounds != null) PlaySound(in p);
+            if (tracked && token >= 0)
             {
                 ref var a = ref _active[_activeCount++];
                 a.Token = token;

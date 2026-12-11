@@ -43147,6 +43147,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/endure.tga",
+            "SourceHash": "9bb3cbec2fc6c429698abd9973b861378ac5c3bb7b2035ffd5d813306b61b903",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/endure.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/enervation_01.bmp",
             "SourceHash": "6d758cc0a30539a9eed1a91e11650598daf52939fe761aee0e1bbb876e8158e1",
             "Rules": 1,
@@ -63685,6 +63694,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/lockon128.tga",
+            "SourceHash": "75cabc90f742ab32db307c5f18957cc1c81a966e7eb797839ffa56781572a308",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/lockon128.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/lord_blast.bmp",
             "SourceHash": "03095ecb251f574592da2e68f78f3448f6e335011aaebdaf109bfb6ef220ae54",
             "Rules": 1,
@@ -64158,6 +64176,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/magic_ring_a_s.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/magic_target.tga",
+            "SourceHash": "587d71570d22e7edd65e4e369f2e62d09b36e47b8c362710dfd8cdaccb56780a",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/magic_target.tga.png"
             ],
             "Dependencies": []
         },
@@ -120115,6 +120142,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/pikapika2.bmp",
+            "SourceHash": "71fc345383efef393740527e37c6524650a2279d99e28779003a50340dd0ae59",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/pikapika2.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/pistor_o_p.bmp",
             "SourceHash": "752d6acbf6bfb4807cc554717144c16829c8f79a08e9ebd3c7a812fbb7be0717",
             "Rules": 1,
@@ -142962,6 +142998,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/slash_b_.bmp.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/effect/slow.bmp",
+            "SourceHash": "1fc9fe6300b41bc710c11f67039ac6e2154b04ef677ee1959953d8189a795eb2",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/slow.bmp.png"
             ],
             "Dependencies": []
         },
@@ -168004,6 +168049,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/effect/대폭발.tga",
+            "SourceHash": "cdc674faac5b5d73cbd9f63719fce204f18dd8ab7c40408154dffc116492cb76",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/effect/대폭발.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/effect/번개1.bmp",
             "SourceHash": "3f8f615e3033bc655bae2028aa758d3ba9cbebed4ec91ddf65f0cb18f7416f81",
             "Rules": 1,
@@ -168171,6 +168225,15 @@
             "Rules": 1,
             "Outputs": [
                 "Assets/Art/Imported/effect/texture/effect/회전카운터9.tga.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/item/돌.bmp",
+            "SourceHash": "83f45dd2d9514a241df325a1732bf33fef6fdcb0efe5550a2eab869012936f59",
+            "Rules": 1,
+            "Outputs": [
+                "Assets/Art/Imported/effect/texture/유저인터페이스/item/돌.bmp.png"
             ],
             "Dependencies": []
         }

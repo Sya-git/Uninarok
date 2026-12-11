@@ -150,6 +150,116 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, r.Fx.Of("later.str").Count);
         }
 
+        // ---- modo de unidade de chão (FR-11, PLAN-0015 4.6 revisão 2026-12-10, D34) ----
+
+        static EffectPart Once(EffectPart part) { part.Once = true; return part; }
+
+        [Test]
+        public void SkillMoments_UnitMode_PartWithDuration_RestartsEvery512Ms_UntilEndGroup()
+        {
+            // 640 ms do `length` menos UnitRestartLeadMs (128): uma cópia nova a cada 512 ms, cada uma acabando nos seus 640 ms.
+            var r = Start(new EffectDbBuilder().Effect(1, Part("fw.str", duration: 640)));
+            uint t0 = r.Now;
+            int group = r.Moments.BeginGroup();
+            r.Moments.StartEffect(1, OnCell(5, 5), t0, group, unit: true);
+            r.Step(16);
+            Assert.AreEqual(1, r.Fx.Started.Count);
+            Assert.IsFalse(r.Fx.Started[0].Loop, "cada cópia toca uma vez");
+            r.Step(512 - 32);
+            Assert.AreEqual(1, r.Fx.Started.Count, "antes de 512 ms");
+            r.Step(16);
+            Assert.AreEqual(2, r.Fx.Started.Count, "recomeça em 512 ms");
+            Assert.AreEqual(t0 + 512, r.Fx.Started[1].At);
+            Assert.AreEqual(0, r.Fx.Stopped.Count, "as duas cópias se sobrepõem");
+            r.Step(656 - 512);
+            CollectionAssert.AreEqual(new[] { r.Fx.Started[0].Token }, r.Fx.Stopped, "a primeira acaba nos seus 640 ms");
+            r.Step(1024 - 656);
+            Assert.AreEqual(3, r.Fx.Started.Count);
+            Assert.AreEqual(t0 + 1024, r.Fx.Started[2].At);
+
+            r.Moments.EndGroup(group);
+            CollectionAssert.AreEquivalent(new[] { r.Fx.Started[0].Token, r.Fx.Started[1].Token, r.Fx.Started[2].Token }, r.Fx.Stopped,
+                "o EndGroup para as cópias em curso");
+            r.Step(3000);
+            Assert.AreEqual(3, r.Fx.Started.Count, "nada recomeça depois do EndGroup");
+        }
+
+        [Test]
+        public void SkillMoments_UnitMode_OncePart_PlaysOnce_AndEndGroupStopsIt()
+        {
+            var r = Start(new EffectDbBuilder().Effect(1, Once(Part("wall.str", duration: 640))));
+            int group = r.Moments.BeginGroup();
+            r.Moments.StartEffect(1, OnCell(5, 5), r.Now, group, unit: true);
+            r.Step(400);
+            Assert.AreEqual(1, r.Fx.Started.Count);
+            Assert.IsFalse(r.Fx.Started[0].Loop);
+            r.Moments.EndGroup(group);
+            CollectionAssert.AreEqual(new[] { r.Fx.Started[0].Token }, r.Fx.Stopped, "a cópia em curso para");
+
+            r.Dispose();
+            var again = Start(new EffectDbBuilder().Effect(1, Once(Part("wall.str"))));
+            int g2 = again.Moments.BeginGroup();
+            again.Moments.StartEffect(1, OnCell(5, 5), again.Now, g2, unit: true);
+            again.Step(5000);
+            Assert.AreEqual(1, again.Fx.Started.Count, "uma vez, sem laço nem recomeço");
+            Assert.IsFalse(again.Fx.Started[0].Loop);
+            Assert.AreEqual(0, again.Fx.Stopped.Count);
+            again.Moments.EndGroup(g2);
+            Assert.AreEqual(1, again.Fx.Stopped.Count);
+        }
+
+        [Test]
+        public void SkillMoments_UnitMode_PartWithoutDuration_Loops()
+        {
+            var r = Start(new EffectDbBuilder().Effect(1, Part("pneuma.str")));
+            int group = r.Moments.BeginGroup();
+            r.Moments.StartEffect(1, OnCell(5, 5), r.Now, group, unit: true);
+            r.Step(3000);
+            Assert.AreEqual(1, r.Fx.Started.Count);
+            Assert.IsTrue(r.Fx.Started[0].Loop, "sem duração: laço até o EndGroup");
+            r.Moments.EndGroup(group);
+            CollectionAssert.AreEqual(new[] { r.Fx.Started[0].Token }, r.Fx.Stopped);
+        }
+
+        [Test]
+        public void SkillMoments_UnitMode_Restart_PlaysTheSoundOnlyOnTheFirstStart()
+        {
+            var cue = MomentsRig.Cue("fw");
+            var r = Start(new EffectDbBuilder().Effect(1, Part("fw.str", cue: cue, duration: 640)));
+            int group = r.Moments.BeginGroup();
+            r.Moments.StartEffect(1, OnCell(5, 5), r.Now, group, unit: true);
+            r.Step(1600);
+            Assert.AreEqual(4, r.Fx.Started.Count);
+            Assert.AreEqual(1, r.Plays().Count, "o recomeço não repete o som");
+        }
+
+        sealed class CountingFx : ISkillEffects
+        {
+            public int Starts, Next = 1;
+            public int Start(string asset, in SkillPlace place, in EffectPart part, bool loop) { Starts++; return Next++; }
+            public void Stop(int token) { }
+            public bool UsesHits(string asset) => false;
+            public bool TryGetHitTime(int token, int hit, out float seconds) { seconds = 0f; return false; }
+        }
+
+        [Test]
+        public void SkillMoments_UnitMode_Restarts_AllocateNothing()
+        {
+            const int Units = 200;
+            var db = new EffectDbBuilder().Effect(1, Part("fw.str", duration: 640), Part("loop.str")).Build();
+            var r = _r = new MomentsRig(db);
+            var counting = new CountingFx();
+            r.Moments.Use(db, counting, r.Stage, r.Sound, r.Category);
+            for (int i = 0; i < Units; i++)
+                r.Moments.StartEffect(1, OnCell(i, i), r.Now, r.Moments.BeginGroup(), unit: true);
+            for (int f = 0; f < 60; f++) { r.Now += FrameMs; r.Moments.Advance(r.Now); }
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int f = 0; f < 300; f++) { r.Now += FrameMs; r.Moments.Advance(r.Now); }
+            long used = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.Greater(counting.Starts, Units * 2, "as unidades recomeçaram durante a medida");
+            Assert.AreEqual(0, used, "bytes alocados em 300 quadros");
+        }
+
         // ---- som ----
 
         [Test]

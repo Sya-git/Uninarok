@@ -250,7 +250,12 @@ namespace Uninarok.World.View
                 return;
             }
             ref readonly var m = ref timeline.MotionOf(slot);
-            if (m.Version == _motionVersions[slot]) return;
+            if (m.Version == _motionVersions[slot])
+            {
+                // SPEC-0015 FR-4 (D33): no cast não congelado, a ação toca uma vez e o lançador fica de pé pelo resto do cast.
+                if (m.Kind == MotionKind.Cast && !m.Frozen && view.AnimationFinished) view.Play(PcAnimation.Idle);
+                return;
+            }
             _motionVersions[slot] = m.Version;
             switch (m.Kind)
             {
@@ -275,9 +280,11 @@ namespace Uninarok.World.View
                     _inMotion[slot] = true;
                     break;
                 case MotionKind.Cast:
-                    // SPEC-0015 FR-4: the cast action stays at its frame 0 for the whole cast.
+                    // SPEC-0015 FR-4: the cast action stays at its frame 0 for the whole cast; a row that does not freeze it (D33)
+                    // plays it once at its own speed and holds the last frame.
                     view.Speed = 1f;
-                    view.PlayFrozen(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0);
+                    if (m.Frozen) view.PlayFrozen(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0);
+                    else view.PlayFor(ActionOf(m.Action, m.AttackNumber, e.Kind == EntityKind.Player), 0, PlayMode.OnceHold);
                     _inMotion[slot] = true;
                     break;
                 case MotionKind.SkillUse:

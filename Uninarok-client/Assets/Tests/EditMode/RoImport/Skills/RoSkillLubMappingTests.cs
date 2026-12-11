@@ -114,6 +114,21 @@ namespace Uninarok.RoImport.Tests
             Assert.That(row.TargetWaveFileName, Is.EqualTo("effect\\T_전기.wav"), "KO_SETSUDAN targetWaveFileName");
         }
 
+        // SPEC-0014 FR-4, plano 4.9 (D40): os ids autorados a partir de 100000 ficam fora do effectid.lub.
+        public const int FirstAuthoredEffectId = 100000;
+
+        [Test]
+        public void AuthoredEffectIdsFrom100000_DoNotCollideWithEffectIdLub()
+        {
+            var clientIds = new HashSet<int>(_tables.EffectIds.Values);
+            string root = Path.Combine(Directory.GetCurrentDirectory(), RoSkillAuthored.DefaultRelativeRoot);
+            RoSkillAuthored authored = RoSkillAuthored.LoadFromDisk(root);
+            var colliding = authored.Effects
+                .Where(r => r.Effect != null && r.Effect.IsNumber && r.Effect.Number >= FirstAuthoredEffectId && clientIds.Contains(r.Effect.Number))
+                .Select(r => r.Effect.Number).Distinct().ToList();
+            Assert.That(colliding, Is.Empty, "authored ids that effectid.lub also names");
+        }
+
         [Test]
         public void MessageCsv_Has4386Lines_And115KeptKeys()
         {

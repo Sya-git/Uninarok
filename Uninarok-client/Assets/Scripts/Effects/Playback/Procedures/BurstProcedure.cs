@@ -73,7 +73,7 @@ namespace Uninarok.Effects
 
         public int HitTick(EffectAsset asset, int hit, uint seed) => -1;
 
-        public bool UsesHits => false;
+        public bool UsesHitsOf(EffectAsset asset) => false;
 
         internal static Ray RayOf(BurstParams p, uint seed, int index)
         {

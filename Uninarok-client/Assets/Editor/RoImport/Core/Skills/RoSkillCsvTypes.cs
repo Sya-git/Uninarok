@@ -195,6 +195,8 @@ namespace Uninarok.RoImport.Core.Skills
         public bool? FreeCastNormal { get; internal set; }
         public bool? FreeCastReduced { get; internal set; }
         public bool? HealAmount { get; internal set; }
+        /// <summary>SPEC-0014 FR-2, D47: o nome sai no uso, não no começo do cast.</summary>
+        public bool? NameOnUse { get; internal set; }
     }
 
     /// <summary><c>actor-states/</c>: an <c>ST_*</c> actor state mapped to a SkillAction.</summary>
@@ -229,6 +231,8 @@ namespace Uninarok.RoImport.Core.Skills
         public int? DelayMs { get; internal set; }
         public int? DurationMs { get; internal set; }
         public bool? Loop { get; internal set; }
+        /// <summary>Loop = <c>once</c> (D39): a parte toca uma vez numa unidade de chão; Loop fica falso.</summary>
+        public bool Once { get; internal set; }
         public byte? Duplicates { get; internal set; }
         public int? IntervalMs { get; internal set; }
         public bool? Attached { get; internal set; }

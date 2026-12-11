@@ -34,6 +34,11 @@ namespace Uninarok.World
         public byte SliceFirst, SliceCount;
         /// <summary>How long the action plays, in ms, before it is held (0: at its own speed). <see cref="DurationMs"/> is how long the motion lasts.</summary>
         public int PlayMs;
+        /// <summary>
+        /// A <see cref="MotionKind.Cast"/> held at frame 0 (true) or played once with its last frame held (false; the row's
+        /// <c>CastFrozen</c>, SPEC-0015 FR-4, PLAN-0015 D33).
+        /// </summary>
+        public bool Frozen;
     }
 
     public enum NumberKind : byte
@@ -311,16 +316,18 @@ namespace Uninarok.World
         }
 
         /// <summary>
-        /// A skill's cast starts (SPEC-0015 FR-4): the action frozen at frame 0 for <paramref name="castMs"/>. Only players: monsters
+        /// A skill's cast starts (SPEC-0015 FR-4): the action frozen at frame 0 for <paramref name="castMs"/>, or, when the row does
+        /// not freeze the cast (<paramref name="frozen"/> false, D33), played once with its last frame held. Only players: monsters
         /// keep no cast pose. Nothing without a cast time or an action.
         /// </summary>
-        public void StartCast(int slot, SkillAction a, uint starts, int castMs)
+        public void StartCast(int slot, SkillAction a, uint starts, int castMs, bool frozen = true)
         {
             var model = _model;
             if (model == null || a == SkillAction.None || castMs <= 0 || slot < 0 || slot >= _motions.Length) return;
             ref readonly var e = ref model[slot];
             if (e.Id == 0 || e.Kind != EntityKind.Player || e.State == EntityState.Dead) return;
             Start(model, slot, MotionKind.Cast, starts, castMs, 0, a, 0, 0, 0);
+            _motions[slot].Frozen = frozen;
         }
 
         /// <summary>

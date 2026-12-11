@@ -39,13 +39,14 @@ namespace Uninarok.World.Tests
         public static readonly SkillSpec LandMine = new SkillSpec(116, "HT_LANDMINE", 0x22, 5, sp: 10, range: 3);
         public static readonly SkillSpec FreeCast = new SkillSpec(331, "SA_FREECAST", 0, 5, sp: 0, range: 0);
         public static readonly SkillSpec MagnumBreak = new SkillSpec(7, "SM_MAGNUM", 0x04, 10, sp: 30, range: 0);
+        public static readonly SkillSpec TrickDead = new SkillSpec(143, "NV_TRICKDEAD", 0x04, 1, sp: 5, range: 0);
         // flags de free-cast do catálogo (SPEC-0014): uma skill de classe e uma de guild.
         public static readonly SkillSpec FreeCastFlagged = new SkillSpec(40, "XX_FREECASTNORMAL", 0x01, 5, flags: SkillFlags.FreeCastNormal);
         public static readonly SkillSpec GuildSkill = new SkillSpec(10005, "GD_GUILDSKILL", 0x04, 1, flags: SkillFlags.Guild);
 
         public static readonly SkillSpec[] Catalog =
         {
-            Bash, FireBolt, FireWall, Endure, IncreaseAgi, Heal, Sword, LandMine, FreeCast, MagnumBreak, FreeCastFlagged, GuildSkill,
+            Bash, FireBolt, FireWall, Endure, IncreaseAgi, Heal, Sword, LandMine, FreeCast, MagnumBreak, FreeCastFlagged, GuildSkill, TrickDead,
         };
 
         public const uint MonsterA = 0x068EB5EC, PlayerB = 2000003;
@@ -119,6 +120,13 @@ namespace Uninarok.World.Tests
 
         public static STATUS_CHANGE PostDelay(uint unit, uint leftMs) =>
             new STATUS_CHANGE(Hex(Le16(46) + Le(unit) + "01" + Le(leftMs) + Le(leftMs) + Le(0u) + Le(0u) + Le(0u)));
+
+        /// <summary>Fingir de Morto (ícone 29, FR-4) começa por <c>0x0983</c>, como com <c>display_status_timers</c>.</summary>
+        public static STATUS_CHANGE TrickDeadOn(uint unit) =>
+            new STATUS_CHANGE(Hex(Le16(29) + Le(unit) + "01" + Le(9999u) + Le(9999u) + Le(1u) + Le(0u) + Le(0u)));
+
+        /// <summary>O ícone 29 por <c>0x0196</c>: estado 0 é o fim, 1 o início sem <c>display_status_timers</c>.</summary>
+        public static STATUS_CHANGE_END TrickDeadState(uint unit, bool on) => new STATUS_CHANGE_END(Hex(Le16(29) + Le(unit) + (on ? "01" : "00")));
 
         public static SKILL_UNIT_ENTRY UnitEntry(uint id, uint creator, int x, int y, int type, int radius = 3, bool visible = true, int level = 5) =>
             new SKILL_UNIT_ENTRY(Hex(Le(id) + Le(creator) + Le16(x) + Le16(y) + Le((uint)type) + $"{radius:X2}" + (visible ? "01" : "00") + $"{level:X2}"));

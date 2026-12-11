@@ -1,16 +1,18 @@
 Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note
-12,,0,Procedural,texture/effect/_authored/rising_bands/12.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-54,,0,Procedural,texture/effect/_authored/rising_bands/54.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-55,,0,Procedural,texture/effect/_authored/rising_bands/55.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-56,,0,Procedural,texture/effect/_authored/rising_bands/56.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-57,,0,Procedural,texture/effect/_authored/rising_bands/57.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-58,,0,Procedural,texture/effect/_authored/rising_bands/58.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
-59,,0,Procedural,texture/effect/_authored/rising_bands/59.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+12,,0,Procedural,texture/effect/_authored/rising_bands/12.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+54,,0,Procedural,texture/effect/_authored/rising_bands/54.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+55,,0,Procedural,texture/effect/_authored/rising_bands/55.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+56,,0,Procedural,texture/effect/_authored/rising_bands/56.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+57,,0,Procedural,texture/effect/_authored/rising_bands/57.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+58,,0,Procedural,texture/effect/_authored/rising_bands/58.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
+59,,0,Procedural,texture/effect/_authored/rising_bands/59.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
 253,,0,Procedural,texture/effect/_authored/rising_bands/253.proc,effect/흡기.wav,0,,,1,,1,,,,Lead,1,
 312,,0,Procedural,texture/effect/_authored/heal/heal_312.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 313,,0,Procedural,texture/effect/_authored/rising_bands/313.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
+315,,0,Str,texture/effect/safetywall.str,effect/ef_glasswall.wav,0,,once,1,,,,,,Lead,1,Safety Wall: the spiral rises once (effects.txt str 315 safetywall once) and the sound with it
+315,,1,Procedural,texture/effect/_authored/rising_bands/315.proc,,0,,,1,,,,,,Lead,1,Safety Wall: three pink walls made in code (effects.rs Banded 315) that stand until the unit goes
 320,,0,Procedural,texture/effect/_authored/heal/heal_320.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
 325,,0,Procedural,texture/effect/_authored/rising_bands/325.proc,_heal_effect.wav,0,,,1,,1,,,,Lead,1,
-441,,0,Procedural,texture/effect/_authored/rising_bands/441.proc,effect/ef_beginspell.wav,0,,,1,,1,,,,Lead,1,
+441,,0,Procedural,texture/effect/_authored/rising_bands/441.proc,effect/ef_beginspell.wav,0,,1,1,,1,,,,Lead,1,aura de cast: no papel Casting dura até o fim do cast (SPEC-0015 FR-5)
 1143,,0,Procedural,texture/effect/_authored/rising_bands/1143.proc,,0,,,1,,1,,,,Lead,1,
 1144,,0,Procedural,texture/effect/_authored/rising_bands/1144.proc,,0,,,1,,1,,,,Lead,1,

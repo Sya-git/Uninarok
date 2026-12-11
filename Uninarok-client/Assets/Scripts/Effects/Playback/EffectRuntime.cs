@@ -197,6 +197,7 @@ namespace Uninarok.Effects
             inst.OtherEnd = context.Other.IsSet ? context.Other : context.Anchor;
             inst.Hits = context.Hits > 1 ? context.Hits : 1;
             inst.AnchorNow = inst.OtherNow = inst.AnchorBirth = inst.OtherBirth = Vector3.zero;
+            inst.AnchorFacing = Vector2.zero;
             inst.AnchorLost = inst.OtherLost = false;
             inst.AnchorKnown = inst.OtherKnown = false;
             inst.Place = PlaceOf(inst.AnchorEnd.Kind);
@@ -279,10 +280,20 @@ namespace Uninarok.Effects
             }
         }
 
-        static void CaptureBirth(EffectInstance inst)
+        void CaptureBirth(EffectInstance inst)
         {
             inst.AnchorBirth = inst.AnchorNow;
             inst.OtherBirth = inst.OtherNow;
+            inst.AnchorFacing = FacingOf(inst.AnchorEnd);
+        }
+
+        /// <summary>Para onde a âncora entidade está virada, unitária; zero sem <see cref="IEffectFacings"/> ou sem resposta
+        /// (D63). Só no vínculo; a checagem de tipo não aloca.</summary>
+        Vector2 FacingOf(in EffectEnd anchor)
+        {
+            if (anchor.Kind != EffectEndKind.Entity || !(Entities is IEffectFacings facings)) return Vector2.zero;
+            if (!facings.TryGetFacing(anchor.EntityId, out var way) || way.sqrMagnitude < 1e-8f) return Vector2.zero;
+            return way.normalized;
         }
 
         void EndWithoutPosition(EffectInstance inst)
@@ -337,7 +348,7 @@ namespace Uninarok.Effects
             inst.Part = part;
             inst.Length = LengthOf(asset, partLength, settings);
             inst.FrameRate = asset != null && asset.Kind == EffectKind.Str && asset.Fps > 0f && !float.IsInfinity(asset.Fps)
-                ? asset.Fps
+                ? asset.Fps * StrSpeedOf(settings)
                 : settings.AuthoredFrameRate;
             inst.State = EffectInstanceState.Playing;
             Normalize(inst);
@@ -405,6 +416,9 @@ namespace Uninarok.Effects
         /// Model <c>Length</c>; Sprite without a part, Procedural, a failed load or any invalid length → PlaceholderSeconds
         /// (itself → 1 s if invalid).
         /// </summary>
+        /// <summary>O fator da taxa dos STRs (D66); um valor inválido vale 1.</summary>
+        internal static float StrSpeedOf(EffectSettings settings) => settings != null && Positive(settings.StrSpeed) ? settings.StrSpeed : 1f;
+
         internal static float LengthOf(EffectAsset asset, float partLength, EffectSettings settings)
         {
             if (Positive(partLength)) return partLength;
@@ -413,7 +427,7 @@ namespace Uninarok.Effects
             {
                 switch (asset.Kind)
                 {
-                    case EffectKind.Str: length = EffectSampler.Length(asset); break;
+                    case EffectKind.Str: length = EffectSampler.Length(asset) / StrSpeedOf(settings); break;
                     case EffectKind.Quad:
                     case EffectKind.Cylinder:
                     case EffectKind.Model: length = asset.Length; break;

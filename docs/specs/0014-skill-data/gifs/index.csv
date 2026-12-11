@@ -1,0 +1,367 @@
+Id,Skill,Pagina,Arquivo,Url,Bytes,Situacao
+142,NV_FIRSTAID,Primeiros Socorros,Arquivo:Primeiros Socorros.gif,https://media.browiki.org/f/fd/Primeiros_Socorros.gif,123270,nome
+143,NV_TRICKDEAD,Fingir de Morto,Arquivo:Fingir de Morto.gif,https://media.browiki.org/6/6e/Fingir_de_Morto.gif,45971,nome
+5,SM_BASH,Golpe Fulminante,Arquivo:Golpe Fulminante.gif,https://media.browiki.org/5/55/Golpe_Fulminante.gif,290194,nome
+6,SM_PROVOKE,Provocar,Arquivo:Provocar.gif,https://media.browiki.org/2/26/Provocar.gif,276256,nome
+7,SM_MAGNUM,Impacto Explosivo,Arquivo:Impacto Explosivo.gif,https://media.browiki.org/4/43/Impacto_Explosivo.gif,250695,nome
+8,SM_ENDURE,Vigor,Arquivo:Vigor.gif,https://media.browiki.org/a/a8/Vigor.gif,239883,nome
+10,MG_SIGHT,Chama Reveladora,Arquivo:Chama Reveladora.gif,https://media.browiki.org/6/66/Chama_Reveladora.gif,303091,nome
+11,MG_NAPALMBEAT,Ataque Espiritual,Arquivo:Ataque Espiritual.gif,https://media.browiki.org/b/b9/Ataque_Espiritual.gif,779504,nome
+12,MG_SAFETYWALL,Escudo Mágico,Arquivo:Escudo Mágico.gif,https://media.browiki.org/c/cb/Escudo_M%C3%A1gico.gif,330907,nome
+13,MG_SOULSTRIKE,Espíritos Anciões,Arquivo:Espíritos Anciões.gif,https://media.browiki.org/b/bf/Esp%C3%ADritos_Anci%C3%B5es.gif,1307253,nome
+14,MG_COLDBOLT,Lanças de Gelo,Arquivo:Lanças de Gelo.gif,https://media.browiki.org/3/30/Lan%C3%A7as_de_Gelo.gif,1692991,nome
+15,MG_FROSTDIVER,Rajada Congelante,Arquivo:Rajada Congelante.gif,https://media.browiki.org/a/a3/Rajada_Congelante.gif,273583,nome
+16,MG_STONECURSE,Petrificar,Arquivo:Petrificar.gif,https://media.browiki.org/0/0c/Petrificar.gif,434135,nome
+17,MG_FIREBALL,Bolas de Fogo,Arquivo:Bolas de Fogo.gif,https://media.browiki.org/4/42/Bolas_de_Fogo.gif,418341,nome
+18,MG_FIREWALL,Barreira de Fogo,Arquivo:Barreira de Fogo.gif,https://media.browiki.org/1/17/Barreira_de_Fogo.gif,281406,nome
+19,MG_FIREBOLT,Lanças de Fogo,Arquivo:Lanças de Fogo.gif,https://media.browiki.org/1/13/Lan%C3%A7as_de_Fogo.gif,2107580,nome
+20,MG_LIGHTNINGBOLT,Relâmpago,Arquivo:Relâmpago.gif,https://media.browiki.org/d/d6/Rel%C3%A2mpago.gif,1923020,nome
+21,MG_THUNDERSTORM,Tempestade de Raios,Arquivo:Tempestade de Raios.gif,https://media.browiki.org/7/76/Tempestade_de_Raios.gif,2353898,nome
+24,AL_RUWACH,Revelação,Arquivo:Revelação.gif,https://media.browiki.org/d/da/Revela%C3%A7%C3%A3o.gif,1000155,nome
+25,AL_PNEUMA,Escudo Sagrado,Arquivo:Escudo Sagrado.gif,https://media.browiki.org/c/c5/Escudo_Sagrado.gif,598789,nome
+26,AL_TELEPORT,Teleporte,Arquivo:Teleporte.gif,https://media.browiki.org/c/c4/Teleporte.gif,71153,nome
+27,AL_WARP,Portal,Arquivo:Portal.gif,https://media.browiki.org/3/3b/Portal.gif,1822229,nome
+28,AL_HEAL,Curar,Arquivo:Curar.gif,https://media.browiki.org/b/b1/Curar.gif,204702,nome
+29,AL_INCAGI,Aumentar Agilidade,Arquivo:Aumentar Agilidade.gif,https://media.browiki.org/8/8b/Aumentar_Agilidade.gif,585744,nome
+30,AL_DECAGI,Diminuir Agilidade,Arquivo:Diminuir Agilidade.gif,https://media.browiki.org/0/04/Diminuir_Agilidade.gif,618752,nome
+31,AL_HOLYWATER,Aqua Benedicta,Arquivo:Aqua Benedicta.gif,https://media.browiki.org/e/ee/Aqua_Benedicta.gif,542128,nome
+32,AL_CRUCIS,Signum Crucis,Arquivo:Signum Crucis.gif,https://media.browiki.org/1/1b/Signum_Crucis.gif,847733,nome
+33,AL_ANGELUS,Angelus,Arquivo:Angelus.gif,https://media.browiki.org/b/b4/Angelus.gif,966723,nome
+34,AL_BLESSING,Bênção,Arquivo:Bênção.gif,https://media.browiki.org/d/d1/B%C3%AAn%C3%A7%C3%A3o.gif,575567,nome
+35,AL_CURE,Medicar,Arquivo:Medicar.gif,https://media.browiki.org/e/e1/Medicar.gif,556547,nome
+40,MC_IDENTIFY,Identificar Item,Arquivo:Identificar Item.gif,https://media.browiki.org/9/90/Identificar_Item.gif,160420,nome
+41,MC_VENDING,Comércio,Arquivo:Comércio.gif,https://media.browiki.org/3/32/Com%C3%A9rcio.gif,68837,nome
+42,MC_MAMMONITE,Mammonita,Arquivo:Mammonita.gif,https://media.browiki.org/a/a2/Mammonita.gif,276699,nome
+45,AC_CONCENTRATION,Concentrar,Arquivo:Concentrar.gif,https://media.browiki.org/5/5e/Concentrar.gif,191733,nome
+50,TF_STEAL,Furto,Arquivo:Furto.gif,https://media.browiki.org/2/2a/Furto.gif,107616,nome
+51,TF_HIDING,Esconderijo,Arquivo:Esconderijo.gif,https://media.browiki.org/0/0c/Esconderijo.gif,166328,nome
+52,TF_POISON,Envenenar,Arquivo:Envenenar.gif,https://media.browiki.org/1/16/Envenenar.gif,209582,nome
+53,TF_DETOXIFY,Desintoxicar,Arquivo:Desintoxicar.gif,https://media.browiki.org/1/17/Desintoxicar.gif,285352,nome
+146,SM_AUTOBERSERK,Instinto de Sobrevivência,Arquivo:Instinto de Sobrevivência.gif,https://media.browiki.org/c/c1/Instinto_de_Sobreviv%C3%AAncia.gif,69084,nome
+157,MG_ENERGYCOAT,Proteção Arcana,Arquivo:Proteção Arcana.gif,https://media.browiki.org/8/8f/Prote%C3%A7%C3%A3o_Arcana.gif,1290481,nome
+46,AC_DOUBLE,Rajada de Flechas,Arquivo:Rajada de Flechas.gif,https://media.browiki.org/e/e7/Rajada_de_Flechas.gif,660019,nome
+47,AC_SHOWER,Chuva de Flechas,Arquivo:Chuva de Flechas.gif,https://media.browiki.org/5/58/Chuva_de_Flechas.gif,263644,nome
+147,AC_MAKINGARROW,Fabricar Flechas,Arquivo:Fabricar Flechas.gif,https://media.browiki.org/2/28/Fabricar_Flechas.gif,74550,nome
+148,AC_CHARGEARROW,Disparo Violento,Arquivo:Disparo Violento.gif,https://media.browiki.org/9/92/Disparo_Violento.gif,385728,nome
+156,AL_HOLYLIGHT,Luz Divina,Arquivo:Luz Divina.gif,https://media.browiki.org/8/81/Luz_Divina.gif,596388,nome
+153,MC_CARTREVOLUTION,Cavalo-de-Pau,Arquivo:Cavalo-de-Pau.gif,https://media.browiki.org/7/7a/Cavalo-de-Pau.gif,314005,nome
+154,MC_CHANGECART,Personalizar Carrinho,Arquivo:Personalizar Carrinho.gif,https://media.browiki.org/1/15/Personalizar_Carrinho.gif,90385,nome
+155,MC_LOUD,Grito de Guerra,Arquivo:Grito de Guerra.gif,https://media.browiki.org/e/e1/Grito_de_Guerra.gif,427461,nome
+2544,MC_CARTDECORATE,Decorar Carrinho,Arquivo:Decorar Carrinho.gif,https://media.browiki.org/6/6a/Decorar_Carrinho.gif,144664,nome
+149,TF_SPRINKLESAND,Chutar Areia,Arquivo:Chutar Areia.gif,https://media.browiki.org/4/46/Chutar_Areia.gif,101457,nome
+150,TF_BACKSLIDING,Recuar,Arquivo:Recuar.gif,https://media.browiki.org/4/4d/Recuar.gif,560335,nome
+151,TF_PICKSTONE,Procurar Pedras,Arquivo:Procurar Pedras.gif,https://media.browiki.org/e/eb/Procurar_Pedras.gif,58476,nome
+152,TF_THROWSTONE,Arremessar Pedra,Arquivo:Arremessar Pedra.gif,https://media.browiki.org/b/b7/Arremessar_Pedra.gif,81459,nome
+56,KN_PIERCE,Perfurar,Arquivo:Perfurar.gif,https://media.browiki.org/5/5f/Perfurar.gif,633381,nome
+57,KN_BRANDISHSPEAR,Brandir Lança,Arquivo:Brandir Lança.gif,https://media.browiki.org/7/77/Brandir_Lan%C3%A7a.gif,947933,nome
+58,KN_SPEARSTAB,Estocada,Arquivo:Estocada.gif,https://media.browiki.org/1/14/Estocada.gif,497834,nome
+59,KN_SPEARBOOMERANG,Lança Bumerangue,Arquivo:Lança Bumerangue.gif,https://media.browiki.org/9/96/Lan%C3%A7a_Bumerangue.gif,227505,nome
+60,KN_TWOHANDQUICKEN,Rapidez com Duas Mãos,Arquivo:Rapidez com Duas Mãos.gif,https://media.browiki.org/5/5a/Rapidez_com_Duas_M%C3%A3os.gif,259523,nome
+61,KN_AUTOCOUNTER,Contra-Ataque,Arquivo:Contra-Ataque.gif,https://media.browiki.org/e/e2/Contra-Ataque.gif,329134,nome
+62,KN_BOWLINGBASH,Impacto de Tyr,Arquivo:Impacto de Tyr.gif,https://media.browiki.org/5/5a/Impacto_de_Tyr.gif,539742,nome
+495,KN_ONEHAND,Rapidez com Uma Mão,Arquivo:Rapidez com Uma Mão.gif,https://media.browiki.org/9/9e/Rapidez_com_Uma_M%C3%A3o.gif,131439,nome
+1001,KN_CHARGEATK,Avanço Ofensivo,Arquivo:Avanço Ofensivo.gif,https://media.browiki.org/1/10/Avan%C3%A7o_Ofensivo.gif,1381633,nome
+54,ALL_RESURRECTION,Ressuscitar,Arquivo:Ressuscitar.gif,https://media.browiki.org/e/e1/Ressuscitar.gif,303016,nome
+66,PR_IMPOSITIO,Impositio Manus,Arquivo:Impositio Manus.gif,https://media.browiki.org/1/14/Impositio_Manus.gif,896403,nome
+67,PR_SUFFRAGIUM,Suffragium,Arquivo:Suffragium.gif,https://media.browiki.org/5/53/Suffragium.gif,865516,nome
+68,PR_ASPERSIO,Aspersio,Arquivo:Aspersio.gif,https://media.browiki.org/c/cc/Aspersio.gif,374733,nome
+69,PR_BENEDICTIO,Benedictio Sanctissimi Sacramenti,Arquivo:Benedictio Sanctissimi Sacramenti.gif,https://media.browiki.org/8/80/Benedictio_Sanctissimi_Sacramenti.gif,681213,nome
+70,PR_SANCTUARY,Santuário,Arquivo:Santuário.gif,https://media.browiki.org/1/1b/Santu%C3%A1rio.gif,779460,nome
+71,PR_SLOWPOISON,Retardar Veneno,Arquivo:Retardar Veneno.gif,https://media.browiki.org/6/6a/Retardar_Veneno.gif,70673,nome
+72,PR_STRECOVERY,Graça Divina,Arquivo:Graça Divina.gif,https://media.browiki.org/7/75/Gra%C3%A7a_Divina.gif,268974,nome
+73,PR_KYRIE,Kyrie Eleison,Arquivo:Kyrie Eleison.gif,https://media.browiki.org/f/f6/Kyrie_Eleison.gif,563988,nome
+74,PR_MAGNIFICAT,Magnificat,Arquivo:Magnificat.gif,https://media.browiki.org/f/ff/Magnificat.gif,366154,nome
+75,PR_GLORIA,Glória,Arquivo:Glória.gif,https://media.browiki.org/6/6b/Gl%C3%B3ria.gif,108972,nome
+76,PR_LEXDIVINA,Lex Divina,Arquivo:Lex Divina.gif,https://media.browiki.org/8/81/Lex_Divina.gif,223499,nome
+77,PR_TURNUNDEAD,Esconjurar,Arquivo:Esconjurar.gif,https://media.browiki.org/6/6a/Esconjurar.gif,409059,nome
+78,PR_LEXAETERNA,Lex Aeterna,Arquivo:Lex Aeterna.gif,https://media.browiki.org/e/eb/Lex_Aeterna.gif,224451,nome
+79,PR_MAGNUS,Magnus Exorcismus,Arquivo:Magnus Exorcismus.gif,https://media.browiki.org/7/7a/Magnus_Exorcismus.gif,2638014,nome
+1014,PR_REDEMPTIO,Martírio,Arquivo:Martírio.gif,https://media.browiki.org/d/d3/Mart%C3%ADrio.gif,852880,nome
+80,WZ_FIREPILLAR,Coluna de Fogo,Arquivo:Coluna de Fogo.gif,https://media.browiki.org/f/fe/Coluna_de_Fogo.gif,1693841,nome
+81,WZ_SIGHTRASHER,Supernova,Arquivo:Supernova.gif,https://media.browiki.org/b/b9/Supernova.gif,852817,nome
+83,WZ_METEOR,Chuva de Meteoros,Arquivo:Chuva de Meteoros.gif,https://media.browiki.org/1/18/Chuva_de_Meteoros.gif,6471134,nome
+84,WZ_JUPITEL,Trovão de Júpiter,Arquivo:Trovão de Júpiter.gif,https://media.browiki.org/8/89/Trov%C3%A3o_de_J%C3%BApiter.gif,2617316,nome
+85,WZ_VERMILION,Ira de Thor,Arquivo:Ira de Thor.gif,https://media.browiki.org/5/5c/Ira_de_Thor.gif,4249143,nome
+86,WZ_WATERBALL,Esfera d'Água,Arquivo:Esfera d'Água.gif,https://media.browiki.org/2/20/Esfera_d%27%C3%81gua.gif,1208978,nome
+87,WZ_ICEWALL,Barreira de Gelo,Arquivo:Barreira de Gelo.gif,https://media.browiki.org/a/a6/Barreira_de_Gelo.gif,237943,nome
+88,WZ_FROSTNOVA,Congelar,Arquivo:Congelar.gif,https://media.browiki.org/9/91/Congelar.gif,575603,nome
+89,WZ_STORMGUST,Nevasca,Arquivo:Nevasca.gif,https://media.browiki.org/3/3f/Nevasca.gif,2481527,nome
+90,WZ_EARTHSPIKE,Coluna de Pedra,Arquivo:Coluna de Pedra.gif,https://media.browiki.org/f/ff/Coluna_de_Pedra.gif,1745829,nome
+91,WZ_HEAVENDRIVE,Fúria da Terra,Arquivo:Fúria da Terra.gif,https://media.browiki.org/d/de/F%C3%BAria_da_Terra.gif,1703363,nome
+92,WZ_QUAGMIRE,Pântano dos Mortos,Arquivo:Pântano dos Mortos.gif,https://media.browiki.org/9/9a/P%C3%A2ntano_dos_Mortos.gif,975194,nome
+93,WZ_ESTIMATION,Sentido Sobrenatural,Arquivo:Sentido Sobrenatural.gif,https://media.browiki.org/a/a7/Sentido_Sobrenatural.gif,99484,nome
+1006,WZ_SIGHTBLASTER,Explosão Protetora,Arquivo:Explosão Protetora.gif,https://media.browiki.org/e/e9/Explos%C3%A3o_Protetora.gif,2681046,nome
+108,BS_REPAIRWEAPON,Consertar Armas,Arquivo:Consertar Armas.gif,https://media.browiki.org/2/29/Consertar_Armas.gif,896615,nome
+110,BS_HAMMERFALL,Martelo de Thor,Arquivo:Martelo de Thor.gif,https://media.browiki.org/7/73/Martelo_de_Thor.gif,430943,nome
+111,BS_ADRENALINE,Adrenalina Pura,Arquivo:Adrenalina Pura.gif,https://media.browiki.org/0/04/Adrenalina_Pura.gif,335340,nome
+112,BS_WEAPONPERFECT,Manejo Perfeito,Arquivo:Manejo Perfeito.gif,https://media.browiki.org/8/80/Manejo_Perfeito.gif,294981,nome
+113,BS_OVERTHRUST,Força Violenta,Arquivo:Força Violenta.gif,https://media.browiki.org/b/b2/For%C3%A7a_Violenta.gif,196916,nome
+114,BS_MAXIMIZE,Amplificar Poder,Arquivo:Amplificar Poder.gif,https://media.browiki.org/a/ab/Amplificar_Poder.gif,714661,nome
+459,BS_ADRENALINE2,Adrenalina Concentrada,Arquivo:Adrenalina Concentrada.gif,https://media.browiki.org/2/27/Adrenalina_Concentrada.gif,318694,nome
+1013,BS_GREED,Ganância,Arquivo:Ganância.gif,https://media.browiki.org/0/07/Gan%C3%A2ncia.gif,60661,nome
+115,HT_SKIDTRAP,Armadilha Escorregadia,Arquivo:Armadilha Escorregadia.gif,https://media.browiki.org/4/41/Armadilha_Escorregadia.gif,147341,nome
+116,HT_LANDMINE,Armadilha Atordoante,Arquivo:Armadilha Atordoante.gif,https://media.browiki.org/5/5f/Armadilha_Atordoante.gif,386929,nome
+117,HT_ANKLESNARE,Instalar Armadilha,Arquivo:Instalar Armadilha.gif,https://media.browiki.org/6/60/Instalar_Armadilha.gif,117855,nome
+118,HT_SHOCKWAVE,Armadilha Extenuante,Arquivo:Armadilha Extenuante.gif,https://media.browiki.org/2/28/Armadilha_Extenuante.gif,126827,nome
+119,HT_SANDMAN,Armadilha Sonífera,Arquivo:Armadilha Sonífera.gif,https://media.browiki.org/d/d3/Armadilha_Son%C3%ADfera.gif,300621,nome
+120,HT_FLASHER,Armadilha Luminosa,Arquivo:Armadilha Luminosa.gif,https://media.browiki.org/2/20/Armadilha_Luminosa.gif,237794,nome
+121,HT_FREEZINGTRAP,Armadilha Congelante,Arquivo:Armadilha Congelante.gif,https://media.browiki.org/0/09/Armadilha_Congelante.gif,614805,nome
+122,HT_BLASTMINE,Instalar Mina,Arquivo:Instalar Mina.gif,https://media.browiki.org/4/42/Instalar_Mina.gif,1157342,nome
+123,HT_CLAYMORETRAP,Armadilha Explosiva,Arquivo:Armadilha Explosiva.gif,https://media.browiki.org/7/7f/Armadilha_Explosiva.gif,665388,nome
+125,HT_TALKIEBOX,Mensagem Secreta,Arquivo:Mensagem Secreta.gif,https://media.browiki.org/9/9e/Mensagem_Secreta.gif,2720102,nome
+129,HT_BLITZBEAT,Ataque Aéreo,Arquivo:Ataque Aéreo.gif,https://media.browiki.org/f/f2/Ataque_A%C3%A9reo.gif,1208412,nome
+130,HT_DETECTING,Alerta,Arquivo:Alerta.gif,https://media.browiki.org/a/a6/Alerta.gif,319289,nome
+499,HT_POWER,Ataque da Fera,Arquivo:Ataque da Fera.gif,https://media.browiki.org/5/5d/Ataque_da_Fera.gif,484854,nome
+1009,HT_PHANTASMIC,Flecha Ilusória,Arquivo:Flecha Ilusória.gif,https://media.browiki.org/3/30/Flecha_Ilus%C3%B3ria.gif,582198,nome
+135,AS_CLOAKING,Furtividade,Arquivo:Furtividade.gif,https://media.browiki.org/7/7c/Furtividade.gif,643209,nome
+136,AS_SONICBLOW,Lâminas Destruidoras,Arquivo:Lâminas Destruidoras.gif,https://media.browiki.org/2/24/L%C3%A2minas_Destruidoras.gif,1457236,nome
+137,AS_GRIMTOOTH,Tocaia,Arquivo:Tocaia.gif,https://media.browiki.org/9/96/Tocaia.gif,220070,nome
+138,AS_ENCHANTPOISON,Envenenar Arma,Arquivo:Envenenar Arma.gif,https://media.browiki.org/6/6d/Envenenar_Arma.gif,209829,nome
+139,AS_POISONREACT,Refletir Veneno,Arquivo:Refletir Veneno.gif,https://media.browiki.org/c/c5/Refletir_Veneno.gif,160084,nome
+140,AS_VENOMDUST,Névoa Tóxica,Arquivo:Névoa Tóxica.gif,https://media.browiki.org/8/8f/N%C3%A9voa_T%C3%B3xica.gif,228500,nome
+141,AS_SPLASHER,Explosão Tóxica,Arquivo:Explosão Tóxica.gif,https://media.browiki.org/d/d8/Explos%C3%A3o_T%C3%B3xica.gif,1074315,nome
+1004,AS_VENOMKNIFE,Faca Envenenada,Arquivo:Faca Envenenada.gif,https://media.browiki.org/a/a0/Faca_Envenenada.gif,1885423,nome
+249,CR_AUTOGUARD,Bloqueio,Arquivo:Bloqueio.gif,https://media.browiki.org/c/cb/Bloqueio.gif,217635,nome
+250,CR_SHIELDCHARGE,Punição Divina,Arquivo:Punição Divina.gif,https://media.browiki.org/b/ba/Puni%C3%A7%C3%A3o_Divina.gif,201248,nome
+251,CR_SHIELDBOOMERANG,Escudo Bumerangue,Arquivo:Escudo Bumerangue.gif,https://media.browiki.org/5/5f/Escudo_Bumerangue.gif,231007,nome
+252,CR_REFLECTSHIELD,Escudo Refletor,Arquivo:Escudo Refletor.gif,https://media.browiki.org/b/bf/Escudo_Refletor.gif,1373241,nome
+253,CR_HOLYCROSS,Crux Divinum,Arquivo:Crux Divinum.gif,https://media.browiki.org/e/ee/Crux_Divinum.gif,411988,nome
+254,CR_GRANDCROSS,Crux Magnum,Arquivo:Crux Magnum.gif,https://media.browiki.org/9/99/Crux_Magnum.gif,1399869,nome
+255,CR_DEVOTION,Redenção,Arquivo:Redenção.gif,https://media.browiki.org/4/4e/Reden%C3%A7%C3%A3o.gif,666770,nome
+256,CR_PROVIDENCE,Divina Providência,Arquivo:Divina Providência.gif,https://media.browiki.org/4/4c/Divina_Provid%C3%AAncia.gif,1102888,nome
+257,CR_DEFENDER,Aura Sagrada,Arquivo:Aura Sagrada.gif,https://media.browiki.org/3/36/Aura_Sagrada.gif,1308883,nome
+258,CR_SPEARQUICKEN,Rapidez com Lança,Arquivo:Rapidez com Lança.gif,https://media.browiki.org/e/ec/Rapidez_com_Lan%C3%A7a.gif,279464,nome
+1002,CR_SHRINK,Submissão,Arquivo:Submissão.gif,https://media.browiki.org/1/1e/Submiss%C3%A3o.gif,93618,nome
+261,MO_CALLSPIRITS,Invocar Esfera Espiritual,Arquivo:Invocar Esfera Espiritual.gif,https://media.browiki.org/9/91/Invocar_Esfera_Espiritual.gif,684796,nome
+262,MO_ABSORBSPIRITS,Absorver Esferas Espirituais,Arquivo:Absorver Esferas Espirituais.gif,https://media.browiki.org/8/85/Absorver_Esferas_Espirituais.gif,1011181,nome
+264,MO_BODYRELOCATION,Passo Etéreo,Arquivo:Passo Etéreo.gif,https://media.browiki.org/8/82/Passo_Et%C3%A9reo.gif,1529417,nome
+266,MO_INVESTIGATE,Impacto Psíquico,Arquivo:Impacto Psíquico.gif,https://media.browiki.org/c/cc/Impacto_Ps%C3%ADquico.gif,687075,nome
+267,MO_FINGEROFFENSIVE,Disparo de Esferas Espirituais,Arquivo:Disparo de Esferas Espirituais.gif,https://media.browiki.org/9/94/Disparo_de_Esferas_Espirituais.gif,1219479,nome
+268,MO_STEELBODY,Corpo Fechado,Arquivo:Corpo Fechado.gif,https://media.browiki.org/0/08/Corpo_Fechado.gif,3176796,nome
+269,MO_BLADESTOP,Dilema,Arquivo:Dilema.gif,https://media.browiki.org/9/95/Dilema.gif,70443,nome
+270,MO_EXPLOSIONSPIRITS,Fúria Interior,Arquivo:Fúria Interior.gif,https://media.browiki.org/0/08/F%C3%BAria_Interior.gif,1846915,nome
+271,MO_EXTREMITYFIST,Punho Supremo de Asura,Arquivo:Punho Supremo de Asura.gif,https://media.browiki.org/4/48/Punho_Supremo_de_Asura.gif,3217108,nome
+272,MO_CHAINCOMBO,Combo Quádruplo,Arquivo:Combo Quádruplo.gif,https://media.browiki.org/f/f9/Combo_Qu%C3%A1druplo.gif,1392108,nome
+273,MO_COMBOFINISH,O Último Dragão,Arquivo:O Último Dragão.gif,https://media.browiki.org/2/28/O_%C3%9Altimo_Drag%C3%A3o.gif,1797112,nome
+1015,MO_KITRANSLATION,Concessão Espiritual,Arquivo:Concessão Espiritual.gif,https://media.browiki.org/9/9b/Concess%C3%A3o_Espiritual.gif,356554,nome
+1016,MO_BALKYOUNG,Punhos Intensos,Arquivo:Punhos Intensos.gif,https://media.browiki.org/8/80/Punhos_Intensos.gif,243687,nome
+275,SA_CASTCANCEL,Cancelar Magia,Arquivo:Cancelar Magia.gif,https://media.browiki.org/4/46/Cancelar_Magia.gif,245494,nome
+276,SA_MAGICROD,Espelho Mágico,Arquivo:Espelho Mágico.gif,https://media.browiki.org/e/e2/Espelho_M%C3%A1gico.gif,467427,nome
+277,SA_SPELLBREAKER,Desconcentrar,Arquivo:Desconcentrar.gif,https://media.browiki.org/4/46/Desconcentrar.gif,471417,nome
+279,SA_AUTOSPELL,Desejo Arcano,Arquivo:Desejo Arcano.gif,https://media.browiki.org/6/6d/Desejo_Arcano.gif,646724,nome
+280,SA_FLAMELAUNCHER,Encantar com Chama,Arquivo:Encantar com Chama.gif,https://media.browiki.org/1/13/Encantar_com_Chama.gif,796105,nome
+281,SA_FROSTWEAPON,Encantar com Geada,Arquivo:Encantar com Geada.gif,https://media.browiki.org/0/04/Encantar_com_Geada.gif,727984,nome
+282,SA_LIGHTNINGLOADER,Encantar com Ventania,Arquivo:Encantar com Ventania.gif,https://media.browiki.org/c/c5/Encantar_com_Ventania.gif,727658,nome
+283,SA_SEISMICWEAPON,Encantar com Terremoto,Arquivo:Encantar com Terremoto.gif,https://media.browiki.org/7/79/Encantar_com_Terremoto.gif,664281,nome
+285,SA_VOLCANO,Vulcão,Arquivo:Vulcão.gif,https://media.browiki.org/9/98/Vulc%C3%A3o.gif,2344249,nome
+286,SA_DELUGE,Dilúvio,Arquivo:Dilúvio.gif,https://media.browiki.org/b/b1/Dil%C3%BAvio.gif,2439763,nome
+287,SA_VIOLENTGALE,Furacão,Arquivo:Furacão.gif,https://media.browiki.org/6/65/Furac%C3%A3o.gif,2376192,nome
+288,SA_LANDPROTECTOR,Proteger Terreno,Arquivo:Proteger Terreno.gif,https://media.browiki.org/9/9b/Proteger_Terreno.gif,2361643,nome
+289,SA_DISPELL,Desencantar,Arquivo:Desencantar.gif,https://media.browiki.org/b/b3/Desencantar.gif,330984,nome
+290,SA_ABRACADABRA,Abracadabra,Arquivo:Abracadabra.gif,https://media.browiki.org/9/91/Abracadabra.gif,82979,nome
+1007,SA_CREATECON,Criar Conversor Elemental,Arquivo:Criar Conversor Elemental.gif,https://media.browiki.org/8/8d/Criar_Conversor_Elemental.gif,141229,nome
+1008,SA_ELEMENTWATER,Mudança Elemental,Arquivo:Mudança Elemental.gif,https://media.browiki.org/d/d7/Mudan%C3%A7a_Elemental.gif,465033,página comum às 4 mudanças
+1017,SA_ELEMENTGROUND,Mudança Elemental,Arquivo:Mudança Elemental.gif,https://media.browiki.org/d/d7/Mudan%C3%A7a_Elemental.gif,465033,página comum às 4 mudanças
+1018,SA_ELEMENTFIRE,Mudança Elemental,Arquivo:Mudança Elemental.gif,https://media.browiki.org/d/d7/Mudan%C3%A7a_Elemental.gif,465033,página comum às 4 mudanças
+1019,SA_ELEMENTWIND,Mudança Elemental,Arquivo:Mudança Elemental.gif,https://media.browiki.org/d/d7/Mudan%C3%A7a_Elemental.gif,465033,página comum às 4 mudanças
+211,RG_STEALCOIN,Afanar,Arquivo:Afanar.gif,https://media.browiki.org/2/21/Afanar.gif,145810,nome
+212,RG_BACKSTAP,Apunhalar,Arquivo:Apunhalar.gif,https://media.browiki.org/d/d0/Apunhalar.gif,1667574,nome
+214,RG_RAID,Ataque Surpresa,Arquivo:Ataque Surpresa.gif,https://media.browiki.org/7/71/Ataque_Surpresa.gif,471331,nome
+215,RG_STRIPWEAPON,Remover Arma,Arquivo:Remover Arma.gif,https://media.browiki.org/a/af/Remover_Arma.gif,233746,nome
+216,RG_STRIPSHIELD,Remover Escudo,Arquivo:Remover Escudo.gif,https://media.browiki.org/8/84/Remover_Escudo.gif,269303,nome
+217,RG_STRIPARMOR,Remover Armadura,Arquivo:Remover Armadura.gif,https://media.browiki.org/b/bb/Remover_Armadura.gif,270736,nome
+218,RG_STRIPHELM,Remover Capacete,Arquivo:Remover Capacete.gif,https://media.browiki.org/8/84/Remover_Capacete.gif,269175,nome
+219,RG_INTIMIDATE,Rapto,Arquivo:Rapto.gif,https://media.browiki.org/0/03/Rapto.gif,439251,nome
+220,RG_GRAFFITI,Graffiti,Arquivo:Graffiti.gif,https://media.browiki.org/0/00/Graffiti.gif,147383,nome
+221,RG_FLAGGRAFFITI,Pichar,,,0,arquivo citado na página mas não existe no wiki
+222,RG_CLEANER,Faxina,,,0,arquivo citado na página mas não existe no wiki
+1005,RG_CLOSECONFINE,Confinamento,Arquivo:Confinamento.gif,https://media.browiki.org/b/be/Confinamento.gif,1391734,nome
+228,AM_PHARMACY,Preparar Poção,Arquivo:Preparar Poção.gif,https://media.browiki.org/5/58/Preparar_Po%C3%A7%C3%A3o.gif,224485,nome
+229,AM_DEMONSTRATION,Fogo Grego,Arquivo:Fogo Grego.gif,https://media.browiki.org/f/ff/Fogo_Grego.gif,521421,nome
+230,AM_ACIDTERROR,Terror Ácido,Arquivo:Terror Ácido.gif,https://media.browiki.org/c/c4/Terror_%C3%81cido.gif,1080111,nome
+231,AM_POTIONPITCHER,Arremessar Poção,Arquivo:Arremessar Poção.gif,https://media.browiki.org/c/ce/Arremessar_Po%C3%A7%C3%A3o.gif,475639,nome
+232,AM_CANNIBALIZE,Criar Monstro Planta,Arquivo:Criar Monstro Planta.gif,https://media.browiki.org/9/96/Criar_Monstro_Planta.gif,268106,nome
+233,AM_SPHEREMINE,Criar Esfera Marinha,Arquivo:Criar Esfera Marinha.gif,https://media.browiki.org/2/24/Criar_Esfera_Marinha.gif,269391,nome
+234,AM_CP_WEAPON,Revestir Arma,Arquivo:Revestir Arma.gif,https://media.browiki.org/d/d6/Revestir_Arma.gif,597477,nome
+235,AM_CP_SHIELD,Revestir Escudo,Arquivo:Revestir Escudo.gif,https://media.browiki.org/8/8e/Revestir_Escudo.gif,572295,nome
+236,AM_CP_ARMOR,Revestir Armadura,Arquivo:Revestir Armadura.gif,https://media.browiki.org/5/54/Revestir_Armadura.gif,577401,nome
+237,AM_CP_HELM,Revestir Capacete,Arquivo:Revestir Capacete.gif,https://media.browiki.org/5/55/Revestir_Capacete.gif,572618,nome
+243,AM_CALLHOMUN,Despertar Homunculus,Arquivo:Despertar Homunculus.gif,https://media.browiki.org/5/54/Despertar_Homunculus.gif,126429,nome
+244,AM_REST,Vaporizar,Arquivo:Vaporizar.gif,https://media.browiki.org/0/04/Vaporizar.gif,81030,nome
+247,AM_RESURRECTHOMUN,Ressuscitar Homunculus,Arquivo:Ressuscitar Homunculus.gif,https://media.browiki.org/7/74/Ressuscitar_Homunculus.gif,408383,nome
+446,AM_BERSERKPITCHER,Arremessar Poção da Fúria Selvagem,Arquivo:Arremessar Poção da Fúria Selvagem.gif,https://media.browiki.org/3/35/Arremessar_Po%C3%A7%C3%A3o_da_F%C3%BAria_Selvagem.gif,552506,nome
+496,AM_TWILIGHT1,Criação Espiritual de Poções I,Arquivo:Criação Espiritual de Poções I.gif,https://media.browiki.org/4/46/Cria%C3%A7%C3%A3o_Espiritual_de_Po%C3%A7%C3%B5es_I.gif,239008,nome
+497,AM_TWILIGHT2,Criação Espiritual de Poções II,Arquivo:Criação Espiritual de Poções II.gif,https://media.browiki.org/6/69/Cria%C3%A7%C3%A3o_Espiritual_de_Po%C3%A7%C3%B5es_II.gif,256967,nome
+498,AM_TWILIGHT3,Criação Espiritual de Poções III,Arquivo:Criação Espiritual de Poções III.gif,https://media.browiki.org/8/81/Cria%C3%A7%C3%A3o_Espiritual_de_Po%C3%A7%C3%B5es_III.gif,272329,nome
+304,BD_ADAPTATION,Aquecimento,Arquivo:Aquecimento.gif,https://media.browiki.org/c/c2/Aquecimento.gif,230172,nome
+305,BD_ENCORE,Bis,Arquivo:Bis.gif,https://media.browiki.org/9/92/Bis.gif,57952,nome
+306,BD_LULLABY,Cantiga de Ninar,Arquivo:Cantiga de Ninar.gif,https://media.browiki.org/f/f0/Cantiga_de_Ninar.gif,1205733,nome
+307,BD_RICHMANKIM,Banquete de Njord,Arquivo:Banquete de Njord.gif,https://media.browiki.org/2/2b/Banquete_de_Njord.gif,1598593,nome
+308,BD_ETERNALCHAOS,Ritmo Caótico,Arquivo:Ritmo Caótico.gif,https://media.browiki.org/7/75/Ritmo_Ca%C3%B3tico.gif,1124171,nome
+309,BD_DRUMBATTLEFIELD,Rufar dos Tambores,Arquivo:Rufar dos Tambores.gif,https://media.browiki.org/3/3d/Rufar_dos_Tambores.gif,1346653,nome
+310,BD_RINGNIBELUNGEN,Anel dos Nibelungos,Arquivo:Anel dos Nibelungos.gif,https://media.browiki.org/6/6d/Anel_dos_Nibelungos.gif,1387138,nome
+311,BD_ROKISWEIL,Lamento de Loki,Arquivo:Lamento de Loki.gif,https://media.browiki.org/b/bb/Lamento_de_Loki.gif,1714460,nome
+312,BD_INTOABYSS,Canção Preciosa,Arquivo:Canção Preciosa.gif,https://media.browiki.org/4/4d/Can%C3%A7%C3%A3o_Preciosa.gif,1646309,nome
+313,BD_SIEGFRIED,Ode a Siegfried,Arquivo:Ode a Siegfried.gif,https://media.browiki.org/2/2a/Ode_a_Siegfried.gif,1534227,nome
+316,BA_MUSICALSTRIKE,Flecha Melódica,Arquivo:Flecha Melódica.gif,https://media.browiki.org/0/0a/Flecha_Mel%C3%B3dica.gif,508493,nome
+317,BA_DISSONANCE,Dissonância,Arquivo:Dissonância.gif,https://media.browiki.org/5/51/Disson%C3%A2ncia.gif,948723,nome
+318,BA_FROSTJOKER,Piada Infame,Arquivo:Piada Infame.gif,https://media.browiki.org/1/16/Piada_Infame.gif,83500,nome
+319,BA_WHISTLE,Assovio,Arquivo:Assovio.gif,https://media.browiki.org/a/a5/Assovio.gif,1189212,nome
+320,BA_ASSASSINCROSS,Crepúsculo Sangrento,Arquivo:Crepúsculo Sangrento.gif,https://media.browiki.org/a/a8/Crep%C3%BAsculo_Sangrento.gif,1321795,nome
+321,BA_POEMBRAGI,Poema de Bragi,Arquivo:Poema de Bragi.gif,https://media.browiki.org/7/7f/Poema_de_Bragi.gif,1213778,nome
+322,BA_APPLEIDUN,Maçãs de Idun,Arquivo:Maçãs de Idun.gif,https://media.browiki.org/0/0f/Ma%C3%A7%C3%A3s_de_Idun.gif,1259127,nome
+1010,BA_PANGVOICE,Voz Dolorosa,Arquivo:Voz Dolorosa.gif,https://media.browiki.org/9/91/Voz_Dolorosa.gif,281423,nome
+324,DC_THROWARROW,Estilingue,Arquivo:Estilingue.gif,https://media.browiki.org/b/b2/Estilingue.gif,438941,nome
+325,DC_UGLYDANCE,Dança do Ventre,Arquivo:Dança do Ventre.gif,https://media.browiki.org/0/01/Dan%C3%A7a_do_Ventre.gif,900589,nome
+326,DC_SCREAM,Escândalo,Arquivo:Escândalo.gif,https://media.browiki.org/2/25/Esc%C3%A2ndalo.gif,52783,nome
+327,DC_HUMMING,Sibilo,Arquivo:Sibilo.gif,https://media.browiki.org/6/62/Sibilo.gif,940052,nome
+328,DC_DONTFORGETME,Não me Abandones,Arquivo:Não me Abandones.gif,https://media.browiki.org/c/cc/N%C3%A3o_me_Abandones.gif,947737,nome
+329,DC_FORTUNEKISS,Beijo da Sorte,Arquivo:Beijo da Sorte.gif,https://media.browiki.org/7/7f/Beijo_da_Sorte.gif,994652,nome
+330,DC_SERVICEFORYOU,Dança Cigana,Arquivo:Dança Cigana.gif,https://media.browiki.org/b/b5/Dan%C3%A7a_Cigana.gif,1007759,nome
+1011,DC_WINKCHARM,Piscadela,Arquivo:Piscadela.gif,https://media.browiki.org/1/18/Piscadela.gif,538625,nome
+355,LK_AURABLADE,Lâmina de Aura,Arquivo:Lâmina de Aura.gif,https://media.browiki.org/4/49/L%C3%A2mina_de_Aura.gif,147297,nome
+356,LK_PARRYING,Aparar Golpe,Arquivo:Aparar Golpe.gif,https://media.browiki.org/f/f4/Aparar_Golpe.gif,70020,nome
+357,LK_CONCENTRATION,Dedicação,Arquivo:Dedicação.gif,https://media.browiki.org/b/b4/Dedica%C3%A7%C3%A3o.gif,125992,nome
+358,LK_TENSIONRELAX,Relaxar,Arquivo:Relaxar.gif,https://media.browiki.org/a/a3/Relaxar.gif,83957,nome
+359,LK_BERSERK,Frenesi,Arquivo:Frenesi.gif,https://media.browiki.org/2/2a/Frenesi.gif,344311,nome
+397,LK_SPIRALPIERCE,Perfurar em Espiral,Arquivo:Perfurar em Espiral.gif,https://media.browiki.org/d/d3/Perfurar_em_Espiral.gif,754903,nome
+398,LK_HEADCRUSH,Golpe Traumático,Arquivo:Golpe Traumático.gif,https://media.browiki.org/8/85/Golpe_Traum%C3%A1tico.gif,299809,nome
+399,LK_JOINTBEAT,Ataque Vital,Arquivo:Ataque Vital.gif,https://media.browiki.org/b/b5/Ataque_Vital.gif,300987,nome
+361,HP_ASSUMPTIO,Assumptio,Arquivo:Assumptio.gif,https://media.browiki.org/f/fd/Assumptio.gif,616464,nome
+362,HP_BASILICA,Basílica,Arquivo:Basílica.gif,https://media.browiki.org/b/b9/Bas%C3%ADlica.gif,676183,nome
+365,HW_MAGICCRASHER,Esmagamento Mágico,Arquivo:Esmagamento Mágico.gif,https://media.browiki.org/e/e8/Esmagamento_M%C3%A1gico.gif,1031635,nome
+366,HW_MAGICPOWER,Amplificação Mística,Arquivo:Amplificação Mística.gif,https://media.browiki.org/7/78/Amplifica%C3%A7%C3%A3o_M%C3%ADstica.gif,692079,nome
+400,HW_NAPALMVULCAN,Vulcão Napalm,Arquivo:Vulcão Napalm.gif,https://media.browiki.org/9/9b/Vulc%C3%A3o_Napalm.gif,1170200,nome
+483,HW_GANBANTEIN,Ganbantein,Arquivo:Ganbantein.gif,https://media.browiki.org/d/d6/Ganbantein.gif,984650,nome
+484,HW_GRAVITATION,Campo Gravitacional,Arquivo:Campo Gravitacional.gif,https://media.browiki.org/d/d4/Campo_Gravitacional.gif,2801298,nome
+384,WS_MELTDOWN,Golpe Estilhaçante,Arquivo:Golpe Estilhaçante.gif,https://media.browiki.org/0/06/Golpe_Estilha%C3%A7ante.gif,621179,nome
+387,WS_CARTBOOST,Impulso no Carrinho,Arquivo:Impulso no Carrinho.gif,https://media.browiki.org/2/22/Impulso_no_Carrinho.gif,505440,nome
+477,WS_WEAPONREFINE,Aprimorar Armamento,Arquivo:Aprimorar Armamento.gif,https://media.browiki.org/8/80/Aprimorar_Armamento.gif,385668,nome
+485,WS_CARTTERMINATION,Choque de Carrinho,,,0,página não encontrada
+486,WS_OVERTHRUSTMAX,Força Violentíssima,Arquivo:Força Violentíssima.gif,https://media.browiki.org/e/e3/For%C3%A7a_Violent%C3%ADssima.gif,303027,nome
+380,SN_SIGHT,Visão Real,Arquivo:Visão Real.gif,https://media.browiki.org/b/b0/Vis%C3%A3o_Real.gif,245726,nome
+381,SN_FALCONASSAULT,Assalto do Falcão,Arquivo:Assalto do Falcão.gif,https://media.browiki.org/7/79/Assalto_do_Falc%C3%A3o.gif,1387974,nome
+382,SN_SHARPSHOOTING,Tiro Preciso,Arquivo:Tiro Preciso.gif,https://media.browiki.org/6/69/Tiro_Preciso.gif,723567,nome
+383,SN_WINDWALK,Caminho do Vento,Arquivo:Caminho do Vento.gif,https://media.browiki.org/2/24/Caminho_do_Vento.gif,576877,nome
+378,ASC_EDP,Encantar com Veneno Mortal,Arquivo:Encantar com Veneno Mortal.gif,https://media.browiki.org/7/70/Encantar_com_Veneno_Mortal.gif,157862,nome
+379,ASC_BREAKER,Destruidor de Almas,Arquivo:Destruidor de Almas.gif,https://media.browiki.org/6/62/Destruidor_de_Almas.gif,433591,nome
+406,ASC_METEORASSAULT,Impacto Meteoro,Arquivo:Impacto Meteoro.gif,https://media.browiki.org/1/16/Impacto_Meteoro.gif,567662,nome
+407,ASC_CDP,Criar Veneno Mortal,Arquivo:Criar Veneno Mortal.gif,https://media.browiki.org/0/0a/Criar_Veneno_Mortal.gif,131042,nome
+367,PA_PRESSURE,Gloria Domini,Arquivo:Gloria Domini.gif,https://media.browiki.org/6/67/Gloria_Domini.gif,1447852,nome
+368,PA_SACRIFICE,Sacrifício do Mártir,Arquivo:Sacrifício do Mártir.gif,https://media.browiki.org/f/fc/Sacrif%C3%ADcio_do_M%C3%A1rtir.gif,329487,nome
+369,PA_GOSPEL,Canto de Batalha,Arquivo:Canto de Batalha.gif,https://media.browiki.org/9/9c/Canto_de_Batalha.gif,192577,nome
+480,PA_SHIELDCHAIN,Choque Rápido,Arquivo:Choque Rápido.gif,https://media.browiki.org/7/72/Choque_R%C3%A1pido.gif,848359,nome
+370,CH_PALMSTRIKE,Golpe da Palma em Fúria,Arquivo:Golpe da Palma em Fúria.gif,https://media.browiki.org/a/a4/Golpe_da_Palma_em_F%C3%BAria.gif,1215041,nome
+371,CH_TIGERFIST,Punho do Tigre,Arquivo:Punho do Tigre.gif,https://media.browiki.org/0/05/Punho_do_Tigre.gif,2813102,nome
+372,CH_CHAINCRUSH,Combo Esmagador,Arquivo:Combo Esmagador.gif,https://media.browiki.org/3/39/Combo_Esmagador.gif,4335830,nome
+401,CH_SOULCOLLECT,Zen,Arquivo:Zen.gif,https://media.browiki.org/d/d6/Zen.gif,673733,nome
+373,PF_HPCONVERSION,Indulgir,Arquivo:Indulgir.gif,https://media.browiki.org/3/3f/Indulgir.gif,496071,nome
+374,PF_SOULCHANGE,Exalar Alma,Arquivo:Exalar Alma.gif,https://media.browiki.org/2/2a/Exalar_Alma.gif,687892,nome
+375,PF_SOULBURN,Sifão de Alma,Arquivo:Sifão de Alma.gif,https://media.browiki.org/2/27/Sif%C3%A3o_de_Alma.gif,428848,nome
+402,PF_MINDBREAKER,Enlouquecedor,Arquivo:Enlouquecedor.gif,https://media.browiki.org/0/00/Enlouquecedor.gif,151923,nome
+403,PF_MEMORIZE,Presciência,Arquivo:Presciência.gif,https://media.browiki.org/6/60/Presci%C3%AAncia.gif,1198945,nome
+404,PF_FOGWALL,Bruma Ofuscante,Arquivo:Bruma Ofuscante.gif,https://media.browiki.org/1/1c/Bruma_Ofuscante.gif,357182,nome
+405,PF_SPIDERWEB,Prisão de Teia,Arquivo:Prisão de Teia.gif,https://media.browiki.org/b/bd/Pris%C3%A3o_de_Teia.gif,107582,nome
+482,PF_DOUBLECASTING,Lanças Duplas,Arquivo:Lanças Duplas.gif,https://media.browiki.org/d/d4/Lan%C3%A7as_Duplas.gif,496191,nome
+389,ST_CHASEWALK,Espreitar,Arquivo:Espreitar.gif,https://media.browiki.org/b/b8/Espreitar.gif,746573,nome
+390,ST_REJECTSWORD,Instinto de Defesa,Arquivo:Instinto de Defesa.gif,https://media.browiki.org/d/dc/Instinto_de_Defesa.gif,306205,nome
+475,ST_PRESERVE,Preservar,Arquivo:Preservar.gif,https://media.browiki.org/2/21/Preservar.gif,150460,nome
+476,ST_FULLSTRIP,Remoção Total,Arquivo:Remoção Total.gif,https://media.browiki.org/f/fd/Remo%C3%A7%C3%A3o_Total.gif,155114,nome
+478,CR_SLIMPITCHER,Arremessar Poção Compacta,Arquivo:Arremessar Poção Compacta.gif,https://media.browiki.org/4/4a/Arremessar_Po%C3%A7%C3%A3o_Compacta.gif,474334,nome
+479,CR_FULLPROTECTION,Proteção Química Total,Arquivo:Proteção Química Total.gif,https://media.browiki.org/b/b7/Prote%C3%A7%C3%A3o_Qu%C3%ADmica_Total.gif,356998,nome
+490,CR_ACIDDEMONSTRATION,Bomba Ácida,Arquivo:Bomba Ácida.gif,https://media.browiki.org/e/e9/Bomba_%C3%81cida.gif,1985526,nome
+394,CG_ARROWVULCAN,Vulcão de Flechas,Arquivo:Vulcão de Flechas.gif,https://media.browiki.org/2/23/Vulc%C3%A3o_de_Flechas.gif,1282325,nome
+395,CG_MOONLIT,Bênção Protetora,Arquivo:Bênção Protetora.gif,https://media.browiki.org/8/8d/B%C3%AAn%C3%A7%C3%A3o_Protetora.gif,391725,nome
+396,CG_MARIONETTE,Controle de Marionete,Arquivo:Controle de Marionete.gif,https://media.browiki.org/6/61/Controle_de_Marionete.gif,177275,nome
+488,CG_HERMODE,Bastão de Hermod,Arquivo:Bastão de Hermod.gif,https://media.browiki.org/b/bc/Bast%C3%A3o_de_Hermod.gif,456920,nome
+489,CG_TAROTCARD,Destino nas Cartas,Arquivo:Destino nas Cartas.gif,https://media.browiki.org/6/6b/Destino_nas_Cartas.gif,289460,nome
+5068,CG_SPECIALSINGER,Vocação Musical,Arquivo:Vocação Musical.gif,https://media.browiki.org/8/8c/Voca%C3%A7%C3%A3o_Musical.gif,244675,nome
+411,TK_RUN,Corrida,Arquivo:Corrida.gif,https://media.browiki.org/1/1a/Corrida.gif,720677,nome
+412,TK_READYSTORM,Postura do Tornado,Arquivo:Postura do Tornado.gif,https://media.browiki.org/5/5c/Postura_do_Tornado.gif,62737,nome
+413,TK_STORMKICK,Chute do Tornado,Arquivo:Chute do Tornado.gif,https://media.browiki.org/b/b1/Chute_do_Tornado.gif,1494932,nome
+414,TK_READYDOWN,Postura da Patada Voadora,Arquivo:Postura da Patada Voadora.gif,https://media.browiki.org/d/d5/Postura_da_Patada_Voadora.gif,69155,nome
+415,TK_DOWNKICK,Patada Voadora,Arquivo:Patada Voadora.gif,https://media.browiki.org/6/6e/Patada_Voadora.gif,826133,nome
+416,TK_READYTURN,Postura da Rasteira,Arquivo:Postura da Rasteira.gif,https://media.browiki.org/7/71/Postura_da_Rasteira.gif,70196,nome
+417,TK_TURNKICK,Rasteira,Arquivo:Rasteira.gif,https://media.browiki.org/a/ab/Rasteira.gif,954178,nome
+418,TK_READYCOUNTER,Postura do Contrachute,Arquivo:Postura do Contrachute.gif,https://media.browiki.org/b/b6/Postura_do_Contrachute.gif,65668,nome
+419,TK_COUNTER,Contrachute,Arquivo:Contrachute.gif,https://media.browiki.org/4/4e/Contrachute.gif,612618,nome
+420,TK_DODGE,Cambalhota,Arquivo:Cambalhota.gif,https://media.browiki.org/8/8a/Cambalhota.gif,58482,nome
+421,TK_JUMPKICK,Chute Aéreo,Arquivo:Chute Aéreo.gif,https://media.browiki.org/c/c8/Chute_A%C3%A9reo.gif,1270272,nome
+425,TK_SEVENWIND,Brisa Leve,Arquivo:Brisa Leve.gif,https://media.browiki.org/2/2e/Brisa_Leve.gif,532211,nome
+426,TK_HIGHJUMP,Salto,Arquivo:Salto.gif,https://media.browiki.org/7/7b/Salto.gif,731484,nome
+493,TK_MISSION,Missão Taekwon,Arquivo:Missão Taekwon.gif,https://media.browiki.org/d/d8/Miss%C3%A3o_Taekwon.gif,761750,nome
+427,SG_FEEL,"Percepção Solar, Lunar e Estelar","Arquivo:Percepção Solar, Lunar e Estelar.gif",https://media.browiki.org/9/9e/Percep%C3%A7%C3%A3o_Solar%2C_Lunar_e_Estelar.gif,907504,nome
+428,SG_SUN_WARM,Calor Solar,Arquivo:Calor Solar.gif,https://media.browiki.org/5/5a/Calor_Solar.gif,471983,nome
+429,SG_MOON_WARM,Calor Lunar,Arquivo:Calor Lunar.gif,https://media.browiki.org/a/aa/Calor_Lunar.gif,284711,nome
+430,SG_STAR_WARM,Calor Estelar,Arquivo:Calor Estelar.gif,https://media.browiki.org/3/31/Calor_Estelar.gif,596681,nome
+431,SG_SUN_COMFORT,Proteção Solar,Arquivo:Proteção Solar.gif,https://media.browiki.org/1/13/Prote%C3%A7%C3%A3o_Solar.gif,824665,nome
+432,SG_MOON_COMFORT,Proteção Lunar,Arquivo:Proteção Lunar.gif,https://media.browiki.org/d/d2/Prote%C3%A7%C3%A3o_Lunar.gif,831920,nome
+433,SG_STAR_COMFORT,Proteção Estelar,Arquivo:Proteção Estelar.gif,https://media.browiki.org/c/c3/Prote%C3%A7%C3%A3o_Estelar.gif,798833,nome
+434,SG_HATE,"Oposição Solar, Lunar e Estelar","Arquivo:Oposição Solar, Lunar e Estelar.gif",https://media.browiki.org/2/27/Oposi%C3%A7%C3%A3o_Solar%2C_Lunar_e_Estelar.gif,604875,nome
+444,SG_FUSION,"União Solar, Lunar e Estelar","Arquivo:União Solar, Lunar e Estelar.gif",https://media.browiki.org/6/66/Uni%C3%A3o_Solar%2C_Lunar_e_Estelar.gif,923256,nome
+445,SL_ALCHEMIST,Espírito do Alquimista,Arquivo:Espírito do Alquimista.gif,https://media.browiki.org/c/c1/Esp%C3%ADrito_do_Alquimista.gif,732309,nome
+447,SL_MONK,Espírito do Monge,Arquivo:Espírito do Monge.gif,https://media.browiki.org/3/39/Esp%C3%ADrito_do_Monge.gif,707455,nome
+448,SL_STAR,Espírito do Mestre Taekwon,Arquivo:Espírito do Mestre Taekwon.gif,https://media.browiki.org/4/45/Esp%C3%ADrito_do_Mestre_Taekwon.gif,631083,nome
+449,SL_SAGE,Espírito do Sábio,Arquivo:Espírito do Sábio.gif,https://media.browiki.org/b/b6/Esp%C3%ADrito_do_S%C3%A1bio.gif,736223,nome
+450,SL_CRUSADER,Espírito do Templário,Arquivo:Espírito do Templário.gif,https://media.browiki.org/9/9f/Esp%C3%ADrito_do_Templ%C3%A1rio.gif,717876,nome
+451,SL_SUPERNOVICE,Espírito do Superaprendiz,Arquivo:Espírito do Superaprendiz.gif,https://media.browiki.org/0/08/Esp%C3%ADrito_do_Superaprendiz.gif,733433,nome
+452,SL_KNIGHT,Espírito do Cavaleiro,Arquivo:Espírito do Cavaleiro.gif,https://media.browiki.org/8/8d/Esp%C3%ADrito_do_Cavaleiro.gif,698907,nome
+453,SL_WIZARD,Espírito do Bruxo,Arquivo:Espírito do Bruxo.gif,https://media.browiki.org/6/6e/Esp%C3%ADrito_do_Bruxo.gif,728964,nome
+454,SL_PRIEST,Espírito do Sacerdote,Arquivo:Espírito do Sacerdote.gif,https://media.browiki.org/c/c2/Esp%C3%ADrito_do_Sacerdote.gif,697748,nome
+455,SL_BARDDANCER,Espírito dos Artistas,Arquivo:Espírito dos Artistas.gif,https://media.browiki.org/5/5f/Esp%C3%ADrito_dos_Artistas.gif,708033,nome
+456,SL_ROGUE,Espírito do Arruaceiro,Arquivo:Espírito do Arruaceiro.gif,https://media.browiki.org/0/09/Esp%C3%ADrito_do_Arruaceiro.gif,732465,nome
+457,SL_ASSASIN,Espírito do Mercenário,Arquivo:Espírito do Mercenário.gif,https://media.browiki.org/7/71/Esp%C3%ADrito_do_Mercen%C3%A1rio.gif,691127,nome
+458,SL_BLACKSMITH,Espírito do Ferreiro,Arquivo:Espírito do Ferreiro.gif,https://media.browiki.org/2/2a/Esp%C3%ADrito_do_Ferreiro.gif,697529,nome
+460,SL_HUNTER,Espírito do Caçador,Arquivo:Espírito do Caçador.gif,https://media.browiki.org/3/3a/Esp%C3%ADrito_do_Ca%C3%A7ador.gif,738300,nome
+461,SL_SOULLINKER,Espírito do Espiritualista,Arquivo:Espírito do Espiritualista.gif,https://media.browiki.org/7/74/Esp%C3%ADrito_do_Espiritualista.gif,715440,nome
+462,SL_KAIZEL,Kaizel,Arquivo:Kaizel.gif,https://media.browiki.org/b/b5/Kaizel.gif,646271,nome
+463,SL_KAAHI,Kaahi,Arquivo:Kaahi.gif,https://media.browiki.org/7/75/Kaahi.gif,161737,nome
+464,SL_KAUPE,Kaupe,Arquivo:Kaupe.gif,https://media.browiki.org/9/9c/Kaupe.gif,255234,nome
+465,SL_KAITE,Kaite,Arquivo:Kaite.gif,https://media.browiki.org/c/cd/Kaite.gif,416264,nome
+467,SL_STIN,Estin,Arquivo:Estin.gif,https://media.browiki.org/f/f6/Estin.gif,227531,nome
+468,SL_STUN,Estun,Arquivo:Estun.gif,https://media.browiki.org/6/6b/Estun.gif,296482,nome
+469,SL_SMA,Esma,Arquivo:Esma.gif,https://media.browiki.org/c/c3/Esma.gif,655509,nome
+470,SL_SWOO,Eswoo,Arquivo:Eswoo.gif,https://media.browiki.org/b/bf/Eswoo.gif,228513,nome
+471,SL_SKE,Eske,Arquivo:Eske.gif,https://media.browiki.org/2/22/Eske.gif,462208,nome
+472,SL_SKA,Eska,Arquivo:Eska.gif,https://media.browiki.org/b/bd/Eska.gif,615441,nome
+494,SL_HIGH,Espírito dos Transcendentais,Arquivo:Espírito dos Transcendentais.gif,https://media.browiki.org/7/77/Esp%C3%ADrito_dos_Transcendentais.gif,683934,nome
+500,GS_GLITTERING,Cara ou Coroa,Arquivo:Cara ou Coroa.gif,https://media.browiki.org/1/14/Cara_ou_Coroa.gif,1787024,nome
+501,GS_FLING,Atirar Moedas,Arquivo:Atirar Moedas.gif,https://media.browiki.org/d/d2/Atirar_Moedas.gif,190494,nome
+502,GS_TRIPLEACTION,Ataque Triplo,Arquivo:Ataque Triplo.gif,https://media.browiki.org/b/be/Ataque_Triplo.gif,462910,nome
+503,GS_BULLSEYE,Ataque Certeiro,Arquivo:Ataque Certeiro.gif,https://media.browiki.org/c/c8/Ataque_Certeiro.gif,738038,nome
+504,GS_MADNESSCANCEL,Resistência Final,Arquivo:Resistência Final.gif,https://media.browiki.org/c/c8/Resist%C3%AAncia_Final.gif,964326,nome
+505,GS_ADJUSTMENT,Pânico do Justiceiro,Arquivo:Pânico do Justiceiro.gif,https://media.browiki.org/4/45/P%C3%A2nico_do_Justiceiro.gif,1002471,nome
+506,GS_INCREASING,Aumentar Precisão,Arquivo:Aumentar Precisão.gif,https://media.browiki.org/9/97/Aumentar_Precis%C3%A3o.gif,857905,nome
+507,GS_MAGICALBULLET,Bala Mágica,Arquivo:Bala Mágica.gif,https://media.browiki.org/e/e7/Bala_M%C3%A1gica.gif,879480,nome
+508,GS_CRACKER,Tiro Bombinha,Arquivo:Tiro Bombinha.gif,https://media.browiki.org/e/e9/Tiro_Bombinha.gif,253845,nome
+512,GS_TRACKING,Rastrear o Alvo,Arquivo:Rastrear o Alvo.gif,https://media.browiki.org/6/64/Rastrear_o_Alvo.gif,769857,nome
+513,GS_DISARM,Desarmar,Arquivo:Desarmar.gif,https://media.browiki.org/a/ac/Desarmar.gif,633300,nome
+514,GS_PIERCINGSHOT,Ferir Alvo,Arquivo:Ferir Alvo.gif,https://media.browiki.org/e/e6/Ferir_Alvo.gif,752846,nome
+515,GS_RAPIDSHOWER,Rajada Certeira,Arquivo:Rajada Certeira.gif,https://media.browiki.org/0/08/Rajada_Certeira.gif,580474,nome
+516,GS_DESPERADO,Desperado,Arquivo:Desperado.gif,https://media.browiki.org/6/68/Desperado.gif,539764,nome
+517,GS_GATLINGFEVER,Ataque Gatling,Arquivo:Ataque Gatling.gif,https://media.browiki.org/d/d2/Ataque_Gatling.gif,1837891,nome
+518,GS_DUST,Controle de Multidão,Arquivo:Controle de Multidão.gif,https://media.browiki.org/5/56/Controle_de_Multid%C3%A3o.gif,277083,nome
+519,GS_FULLBUSTER,Ataque Total,Arquivo:Ataque Total.gif,https://media.browiki.org/e/e0/Ataque_Total.gif,538438,nome
+520,GS_SPREADATTACK,Disparo Espalhado,Arquivo:Disparo Espalhado.gif,https://media.browiki.org/7/70/Disparo_Espalhado.gif,344710,nome
+521,GS_GROUNDDRIFT,Mina do Justiceiro,Arquivo:Mina do Justiceiro.gif,https://media.browiki.org/e/e2/Mina_do_Justiceiro.gif,456232,nome
+523,NJ_SYURIKEN,Arremessar Shuriken,Arquivo:Arremessar Shuriken.gif,https://media.browiki.org/0/03/Arremessar_Shuriken.gif,152779,nome
+524,NJ_KUNAI,Arremessar Kunai,Arquivo:Arremessar Kunai.gif,https://media.browiki.org/e/e3/Arremessar_Kunai.gif,338197,nome
+525,NJ_HUUMA,Arremessar Huuma,Arquivo:Arremessar Huuma.gif,https://media.browiki.org/e/e3/Arremessar_Huuma.gif,2464583,nome
+526,NJ_ZENYNAGE,Chuva de Moedas,Arquivo:Chuva de Moedas.gif,https://media.browiki.org/0/08/Chuva_de_Moedas.gif,159944,nome
+527,NJ_TATAMIGAESHI,Virar Tatami,Arquivo:Virar Tatami.gif,https://media.browiki.org/3/39/Virar_Tatami.gif,326677,nome
+528,NJ_KASUMIKIRI,Corte da Névoa,Arquivo:Corte da Névoa.gif,https://media.browiki.org/8/82/Corte_da_N%C3%A9voa.gif,350957,nome
+529,NJ_SHADOWJUMP,Salto das Sombras,Arquivo:Salto das Sombras.gif,https://media.browiki.org/c/ce/Salto_das_Sombras.gif,1254656,nome
+530,NJ_KIRIKAGE,Corte das Sombras,Arquivo:Corte das Sombras.gif,https://media.browiki.org/e/e8/Corte_das_Sombras.gif,1644380,nome
+531,NJ_UTSUSEMI,Troca de Pele,Arquivo:Troca de Pele.gif,https://media.browiki.org/a/ae/Troca_de_Pele.gif,230240,nome
+532,NJ_BUNSINJYUTSU,Imagem Falsa,Arquivo:Imagem Falsa.gif,https://media.browiki.org/7/7d/Imagem_Falsa.gif,489713,nome
+534,NJ_KOUENKA,Pétalas Flamejantes,Arquivo:Pétalas Flamejantes.gif,https://media.browiki.org/9/9c/P%C3%A9talas_Flamejantes.gif,1001835,nome
+535,NJ_KAENSIN,Escudo de Chamas,Arquivo:Escudo de Chamas.gif,https://media.browiki.org/3/36/Escudo_de_Chamas.gif,900496,nome
+536,NJ_BAKUENRYU,Dragão Explosivo,Arquivo:Dragão Explosivo.gif,https://media.browiki.org/4/4f/Drag%C3%A3o_Explosivo.gif,1154608,nome
+537,NJ_HYOUSENSOU,Lança Congelante,Arquivo:Lança Congelante.gif,https://media.browiki.org/b/b9/Lan%C3%A7a_Congelante.gif,1763804,nome
+538,NJ_SUITON,Evasão Aquática,Arquivo:Evasão Aquática.gif,https://media.browiki.org/9/9b/Evas%C3%A3o_Aqu%C3%A1tica.gif,2696104,nome
+539,NJ_HYOUSYOURAKU,Grande Floco de Neve,Arquivo:Grande Floco de Neve.gif,https://media.browiki.org/3/32/Grande_Floco_de_Neve.gif,1578586,nome
+540,NJ_HUUJIN,Lâmina de Vento,Arquivo:Lâmina de Vento.gif,https://media.browiki.org/2/20/L%C3%A2mina_de_Vento.gif,1218997,nome
+541,NJ_RAIGEKISAI,Descarga Elétrica,Arquivo:Descarga Elétrica.gif,https://media.browiki.org/7/7d/Descarga_El%C3%A9trica.gif,2008829,nome
+542,NJ_KAMAITACHI,Brisa Cortante,Arquivo:Brisa Cortante.gif,https://media.browiki.org/5/56/Brisa_Cortante.gif,1053063,nome
+543,NJ_NEN,Aura Ninja,Arquivo:Aura Ninja.gif,https://media.browiki.org/1/16/Aura_Ninja.gif,372103,nome
+544,NJ_ISSEN,Ataque Mortal,Arquivo:Ataque Mortal.gif,https://media.browiki.org/9/9c/Ataque_Mortal.gif,1934161,nome

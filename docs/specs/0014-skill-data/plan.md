@@ -163,7 +163,7 @@ namespace Uninarok.SkillData
 {
     public enum DataSource : byte { Data, Server, Lead, Unknown }          // Unknown = placeholder (FR-7)
     public enum SkillLanguage : byte { EnUs, PtBr, EsEs, Ko }              // índice de todo array por idioma; EnUs primeiro (ordem de fallback)
-    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32, HealAmount = 64 }
+    [Flags] public enum SkillFlags : byte { None = 0, HideName = 1, HideCastBar = 2, HideCastAura = 4, Guild = 8, FreeCastNormal = 16, FreeCastReduced = 32, HealAmount = 64, NameOnUse = 128 }   // NameOnUse: D47
 
     [Serializable] public struct SkillRecord
     {
@@ -194,7 +194,7 @@ namespace Uninarok.SkillData
     }
     [Serializable] public struct EffectEntry { public int Id; public string Name; public int FirstPart, PartCount; public DataSource Source; public bool ToCheck; }
 
-    public enum SkillEffectRole : byte { Caster, Target, ToTarget, Ground, Casting, Hit, BeforeHit, Release, Success }
+    public enum SkillEffectRole : byte { Caster, Target, ToTarget, Ground, Casting, Hit, BeforeHit, Release, Success, FirstHit, Interrupted }   // FirstHit, Interrupted: D44, D45
     [Serializable] public struct SkillEffectRef { public SkillEffectRole Role; public byte Level; public int EffectId; public string Given; }  // Level 0 = todo nível; EffectId -1 = não resolvido, Given = o que foi escrito
     [Serializable] public struct SkillEffectRow
     {
@@ -206,7 +206,7 @@ namespace Uninarok.SkillData
 
     [Serializable] public struct SkillMessage { public int Cause; public string CauseName, Key; public string[] Texts; public DataSource Source; public bool ToCheck; }
 
-    public enum SkillConstantKey : byte { CastBarWidth, CastBarHeight, CastBarBorder, CastBarFill, CastBarBack, CastBarBorderColour, CastBarOverHead, SkillNameSeconds, BeforeHitLeadMs, UseHoldMinMs, AutoCounterStanceMs, TargetCursorAction }
+    public enum SkillConstantKey : byte { CastBarWidth, CastBarHeight, CastBarBorder, CastBarFill, CastBarBack, CastBarBorderColour, CastBarOverHead, SkillNameSeconds, BeforeHitLeadMs, UseHoldMinMs, AutoCounterStanceMs, TargetCursorAction, AutoCounterMsPerLevel }   // AutoCounterMsPerLevel: D45
     [Serializable] public struct SkillConstant { public SkillConstantKey Key; public float Number; public Color32 Colour; public DataSource Source; public bool ToCheck; }
 }
 ```
@@ -296,11 +296,11 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 | Pasta | Cabeçalho | Notas |
 |---|---|---|
 | `covered-jobs/` | `Job,Source,ToCheck,Note` | nomes `JT_*` cujas listas devem ser cobertas (§4.7); as 113 `NPC_*` que o db do servidor define são sempre cobertas |
-| `flags/` | `Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,Source,ToCheck,Note` | `Skill` pode ser um intervalo `5401-5507` (a regra da aura de cast da nota de referência); flags de servidor vazias = vêm do db; `LG_EXEEDBREAK,,,,,,1,,Server,0` é a única linha de servidor |
+| `flags/` | `Skill,HideName,HideCastBar,HideCastAura,Guild,FreeCastNormal,FreeCastReduced,HealAmount,NameOnUse,Source,ToCheck,Note` | `Skill` pode ser um intervalo `5401-5507` (a regra da aura de cast da nota de referência); flags de servidor vazias = vêm do db; `LG_EXEEDBREAK,,,,,,1,,Server,0` é a única linha de servidor |
 | `actor-states/` | `State,Action,Source,ToCheck,Note` | `ST_*` → `SkillAction`; um estado sem linha é listado |
 | `motions/` | `Skill,Caster,Cast,CastFrozen,Use,SliceFirst,SliceCount,FastMove,Source,ToCheck,Note` | `Caster` = `player|doram|monster|all`; uma linha de skill `default` por tipo de conjurador dá os padrões do FR-3 |
 | `effects/` | `Effect,Name,Part,Kind,Asset,Wav,DelayMs,DurationMs,Loop,Duplicates,IntervalMs,Attached,Height,Scale,Direction,Source,ToCheck,Note` | uma linha por parte, `Part` = ordem; um STR pode aparecer sob vários ids; uma parte quad, cylinder ou procedural nomeia uma entrada autorada da SPEC-0012 (`texture/effect/_authored/<effect>/<part>.<kind>`), feita com o construtor de efeitos autorados da SPEC-0012 como as do warp portal (PLAN-0012 §4.7) na mesma task da linha |
-| `skill-effects/` | `Skill,Role,Level,Effect,Source,ToCheck,Note` | `Role` também `none` (sem efeito explícito); várias linhas por papel são permitidas (Magnum Break hit 49 e 17) |
+| `skill-effects/` | `Skill,Role,Level,Effect,Source,ToCheck,Note` | `Role` também `none` (sem efeito explícito); várias linhas por papel são permitidas (Bash hit 0 e 1) |
 | `globals/` | `Kind,Key,Effect,Source,ToCheck,Note` | `Kind` = `unit` (chave = tipo de unidade de chão), `aura` (chave = elemento), `lockon`, `cellmarker`, `perblow`, `perblow-except` (chave = skill, o efeito pode ser `none`), `perblow-damagetype` (chave = tipo) |
 | `refusals/` | `Cause,HerculesName,MsiKey,Source,ToCheck,Note` | causas de `enum useskill_fail_cause` em `src/map/clif.h` do Hercules |
 | `constants/` | `Key,Value,Unit,Source,ToCheck,Note` | `Key` = nome de `SkillConstantKey`; cores `#rrggbbaa` |
@@ -313,6 +313,7 @@ Uma pasta por tabela em `Assets/Editor/RoImport/Skills/Data/`; todo `*.csv` nela
 | `BeforeHitLeadMs` | 200 | ms | Lead | 1 |
 | `UseHoldMinMs` | 400 | ms | Lead | 1 |
 | `AutoCounterStanceMs` | 1000 | ms | Lead | 1 |
+| `AutoCounterMsPerLevel` | 400 | ms por nível (duração do `SC_AUTOCOUNTER`) | Server | 0 |
 | `TargetCursorAction` | 10 | número da ação em `sprite/cursors.act` | Lead | 1 |
 | `CastBarWidth` | 60 | px de tela | Unknown (placeholder) | 1 |
 | `CastBarHeight` | 6 | px de tela | Unknown (placeholder) | 1 |
@@ -457,11 +458,12 @@ namespace Uninarok.RoImport.Editor.Skills
 | Linha da fonte | Destino |
 |---|---|
 | `hit <skill> <e1> <e2>` | refs `Hit` e1, e2 (as duas, na ordem; as duas tocam em todo golpe, D32) |
-| `struck <skill> caster\|target <e>`, `used …` | refs `Caster` / `Target` |
+| `struck <skill> caster\|target <e>`, `used <skill> caster <e>` | refs `Caster` / `Target` |
+| `used <skill> target <e>` | ref `Success` (D34) |
 | `ground <skill> ground\|caster <e>` | refs `Ground` / `Caster` |
 | `skill <skill> beforeHitEffectId <e>` | ref `BeforeHit`, **só quando a skill não tem linha `hit`** (mesmo com `-1`), como o rustnarok no dano de skill (`events.rs`) e como o `hitEffectId` (D29) |
 | `skill <skill> successEffectId <e>` | ref `Success` |
-| `skill <skill> hitEffectId / beginCastEffectId / effectIdOnCaster / effectId / groundEffectId <e>` | `Hit` / `Casting` / `Caster` / `Target` / `Ground`, **só quando** as linhas específicas acima não dão aquele papel para a skill (o cabeçalho: "skills not listed fall back to the skill lines"); para o `hitEffectId` a condição é a skill não ter linha `hit` (D29); o `effectId` só vai para `Target` quando a skill também não tem nenhuma linha `struck`, `used` ou `ground`, de qualquer lado (D30); a ordem exata de fallback é fixada no teste a partir de `effects.rs` (`table.skills`), e um `when` desconhecido é listado |
+| `skill <skill> hitEffectId / beginCastEffectId / effectIdOnCaster / effectId / groundEffectId <e>` | `Hit` / `Casting` / `Caster` / `Target` / `Ground`, **só quando** as linhas específicas acima não dão aquele papel para a skill (o cabeçalho: "skills not listed fall back to the skill lines"); para o `hitEffectId` a condição é a skill não ter linha `hit` (D29); o `effectId` só vai para `Target` quando a skill também não tem nenhuma linha `struck`, `used` ou `ground`, de qualquer lado (D30); o `effectId` que vai para `Target` vai também para `Success` (D34); a ordem exata de fallback é fixada no teste a partir de `effects.rs` (`table.skills`), e um `when` desconhecido é listado |
 | `cast <skill> <e>` | `12` → nenhuma ref (vale a aura por elemento de `CastAuraByElement`); outro id → ref `Casting`; `-1` → nenhuma ref, e uma divergência listada se a flag `HideCastAura` da skill estiver limpa (a flag é FR-2, autorada; não é escrita pela importação) |
 | `caster <skill> <e>` | exceção do padrão por golpe (`PerBlowRule.ExceptSkills`/`ExceptEffects`; `-1` → `none`; `16` = o padrão, nenhuma exceção); as faixas autoradas de `globals/` vencem por skill |
 | `unit <tipo> <e> [once]` | `GroundUnits` (tipo → efeito); `once` listado; as linhas `unit` autoradas vencem por tipo |
@@ -504,12 +506,235 @@ Efeitos que vão do alvo ao conjurador (drenos) ficam como estão. Outra skill c
 | Auras de cast | 12, 54-59 | código (`effects.rs` `Banded`, "The turning bands (54–57, 59)") | **esta spec**: entradas `.proc` da família `rising_bands`; se os parâmetros do PLAN-0012 não expressarem os arcos abertos de 315° e a coluna, a tarefa estende `RisingBandsParams` (só acréscimo de campos) com revisão do PLAN-0012 §4.14 no mesmo commit (D20) |
 | Efeito em volta do conjurador (Bash) | 16 | código (`prims/burst.rs`: disco e 20 raios; também 82, 121, 215) | **esta spec**: família `burst`; substitui as três partes cylinder autoradas de 16 em `effects/success.csv` |
 | Música no executante | 843 (+ aura de cast 441, `wav` 288) | `used 321 caster 843`, `cast 321 441`; o cone é código (`prims/songs.rs`, `Cone`; `effects.rs` perto da linha 3164) | **esta spec**: família `performer_cones` (cones de bolhas), com 841 a 845 como entradas da mesma família (outras músicas e danças). O servidor é renewal: `BA_POEMBRAGI` não cria unidade de chão |
-| Em volta do conjurador (Magnum Break) | 17 | já autorado (`effects/success.csv`) | nada a fazer |
+| Em volta do conjurador (Magnum Break) | 17 | código (`prims/first.rs`: dois anéis no chão e cúpula que gira) | **esta spec**: família `layered_parts` (abaixo); substitui as duas linhas cylinder autoradas de 17 em `effects/success.csv` |
 | Flecha do ataque básico | — | SPEC-0011 | nada a fazer |
 
 **Verificação em jogo do FR-10 (Mage)**: Frost Diver 27 (linha de espinhos do conjurador ao alvo) e 28 (espinhos no alvo), código em `effects.rs` (`frost_diver`), viram a família `spike_line` dentro do conjunto de verificação (§5 da spec); 0 e 51 já têm linhas autoradas (quads).
 
 **Demais famílias.** Depois do conjunto e da `spike_line`, a seção de famílias da listagem (§4.5) dá os ids pendentes agrupados; cada família entra numa tarefa própria (código, parâmetros, entradas `.proc`, CSVs `families/` e `procedural-<family>.csv`, caso no `EffectProcedureTests`), na ordem do número de ids usados pela tabela de skills que ela resolve. Os candidatos vêm dos módulos `src/fx/prims/*.rs` do rustnarok (um módulo pode ter mais de uma família por comportamento; o nome é do comportamento, nunca da skill). Ids que o rustnarok não desenha ficam "sem fonte" na listagem, sem tarefa.
+
+**Família `layered_parts`** (revisão 2026-12-09, FR-10). Efeitos que o rustnarok monta em código a partir de poucas partes elementares (`prims/first.rs`): ids 11 (Endure), 17 (Magnum Break), 18 (Steal), 21 (Detoxify), 38 (Decrease AGI) e 309 (First Aid). Uma família só, com um tipo de parâmetro que lista as partes (PLAN-0012 §4.14), e uma entrada `.proc` por id; nada é específico de skill. Hoje 11, 18, 21, 38 e 309 só têm som e o 17 é uma aproximação. Cada linha de `procedural-layered_parts.csv` declara o som do id.
+
+**Id sem desenho** (FR-10, FR-8). A seção de famílias da listagem (§4.5) passa a incluir o id usado cujas partes são todas `Sound`, com a mesma classificação dos ids sem entrada (pendente de família, ou "sem fonte" quando o rustnarok também não o desenha).
+
+**Efeito repetido** (revisão 2026-12-09, FR-5). Uma skill não pode tocar o mesmo id duas vezes na mesma unidade e no mesmo momento. Os casos: skill em si mesmo com o id importado em `Caster` e autorado em `Success`, e `Caster` autorado igual ao efeito por golpe. A correção é só de dados: `none` autorado no papel que repete (D28). Skills cujo `Success` cai em outra unidade ficam como estão. Vale também para o chão: o papel `Ground` não repete o efeito da unidade que o servidor põe na mesma célula (Fire Wall, 25). E um papel por golpe não repete no alvo o efeito que já toca no conjurador sem que a referência o faça (Impacto Explosivo, 17); skill cujo GIF não mostra o clarão por golpe ganha exceção em `globals/`.
+
+**Lock-on e marcador de célula** (revisão 2026-12-09, FR-10). Os ids globais 60 (`EF_LOCKON`) e 513 (`EF_GROUNDSAMPLE`) não têm entrada, e todo cast com alvo fica sem o anel. São quadrados deitados no chão: o 60 segue o alvo, gira e alterna a cor, com `lockon128.tga` (anel com um quadrado, desenhado duas vezes em giros opostos, o que forma a estrela dos GIFs; escolha do owner em 2026-12-09, porque `magic_target.tga` é o círculo de runas do cast no chão); o 513 fica na célula, gira e pulsa, com `magic_target.tga`. Entram na família `layered_parts` com um tipo de parte novo, `GroundDecal` (meia largura, giro por tick, cor por idade; PLAN-0012 §4.14). O tamanho do marcador por skill e nível, como o rustnarok faz, fica fora.
+
+**Bênção** (revisão 2026-12-09, FR-10). O 42 só tem som: o rustnarok desenha em código (`effects.rs`, `BLESSING_*`) quatro anjos (`sprite\이팩트\축복`), um brilho (`alpha_down.tga`) e faíscas (`particle6`). Entra como entrada da família `layered_parts`; se a parte `Billboard` não animar sprite, o tipo é estendido (PLAN-0012 §4.14). Os valores de escala (altura dos anjos, meia largura do brilho, tamanho das faíscas) vêm do GIF do browiki, medidos em proporção à altura do personagem, e não do rustnarok, cujos valores ficaram fora de escala no preview (decisão do owner, 2026-12-09); os ritmos (ticks, quadros, alpha, pulso) seguem o rustnarok.
+
+**Aqua Benedicta** (revisão 2026-12-09, FR-10). O 39 também só tem som: o rustnarok desenha em código (`prims/first.rs`, `HOLY_WATER`) a garrafa, um sprite (`sprite\이팩트\성수뜨기`) acima dos pés que troca de quadro a cada dois ticks. Entra como entrada da família `layered_parts`, como o 42, com a mesma regra de escala pelo GIF (decisão do owner, 2026-12-09).
+
+**Cura** (revisão 2026-12-09). A referência escolhe o efeito pela quantidade curada (7, 312, 313, 325). Aqui o uso sem dano toca **sempre** o 312 (verde), autorado, qualquer que seja a quantidade (owner, 2026-12-09).
+
+**Cavalo-de-Pau** (revisão 2026-12-09, FR-10). O `cartrevolution.str` do 170 só tem os raios e o anel vermelho; o rustnarok desenha em código (`prims/first.rs`, `CART_REVOLUTION`) a cúpula e o anel amarelo. O 170 ganha uma linha autorada com as duas partes: o str existente e uma entrada `layered_parts`, na escala do GIF.
+
+**Ladrão** (revisão 2026-12-10, FR-5, FR-10).
+- **308 e 310** não têm entrada na tabela de efeitos. Entram como linhas autoradas desenhadas em código: a areia (310) na família `layered_parts` (`prims/first.rs`, `SPRINKLE_SAND`); a pedra (308) voando do lançador ao alvo (`effects.rs`, `STONE_FLING`, `prims::throw`).
+- **Arremessar Pedra:** o 308 está hoje em `Caster` (importado) e `BeforeHit` (autorado); fica um papel só, o que leva a pedra até o alvo, e o outro vira `none`.
+- **Envenenar:** o `Hit 20` autorado esconde o acerto importado; escolher entre os efeitos 0, 1 e 20 pelo GIF.
+- **Esconderijo:** `Success` 16 (o clarão do GIF; o rustnarok não toca, vale o GIF).
+- **Recuar:** `FastMove` = 1, para o recuo deslizar (PLAN-0015 §4.4).
+
+**Pendentes das primeiras classes** (revisão 2026-12-10, FR-4, FR-5, FR-10; D35 a D42). As nove reprovadas do commit `173a9da2f`, menos `NV_FIRSTAID` (o owner trata). Onde o GIF e o rustnarok divergem, vale o GIF (D35). Causas conferidas no código:
+
+| Skill | Causa | Correção |
+|---|---|---|
+| Impacto Explosivo | a linha autorada `SM_MAGNUM,Hit,,49`; apagá-la traria de volta o `hit 7 49 -1` importado | `SM_MAGNUM,Hit,,none`; o `Caster` 17 fica. O teste de referência passa a exigir nenhum `Hit` |
+| Escudo Mágico | a unidade 126 toca o 315 (STR `safetywall`, que a fonte marca `once`) em laço; as paredes são código (`effects.rs`, `Banded` 315: três paredes rosa, altura 34/37/40 RO, raio 3,6/3,3/3,0, `alpha_down` `#FF59B6` aditivo, até a unidade sair) | linha autorada do 315: o STR com `Loop` = `once` e o som `ef_glasswall`, mais a entrada `rising_bands/315.proc` (`Wall`, como o 320, três passadas); o que `RisingBandsParams` não expressar (topo que ondula sem esmaecer) entra só por campos novos (D20). Escala pelo GIF |
+| Rajada Congelante | a linha autorada `MG_FROSTDIVER,Hit,,51`: o 51 é o quad `coldhit/ice.quad`, bloco comentado na referência | apagar só essa linha; o `Hit` 28 autorado continua e segura o papel. O 51 não muda (D37) |
+| Bolas de Fogo | `projectile` não dá tempo de chegada (`UsesHits` falso), e o golpe sai no `attackMT` | `fire_ball.proc` ganha `HitOnArrival` (PLAN-0012 §4.14, revisão 2026-12-10): o 24 passa a usar golpes, o resultado é retido (PLAN-0015 §4.11) e o 49, o 1 e o número saem na chegada da última bola. O 308 não muda |
+| Barreira de Fogo | `SkillMoments` encerra o laço da unidade no `DurationMs` (640 ms do `length 25 40`) | comportamento (SPEC-0015 FR-11, PLAN-0015 D34); nenhum dado |
+| Tempestade de Raios | `Target` 30 do `struck 21 target 30`, tocado em cada golpe de cada alvo; e o quadrado da 0x86 | `MG_THUNDERSTORM,Target,,none` (D36): fica a tempestade do `Ground` 30, uma, como no GIF; 0x86 sem desenho (abaixo) |
+| Escudo Sagrado | as oito células 0x86 viram o quadrado laranja | 0x86 sem desenho (abaixo) |
+| Portal | as partes 1 e 2 importadas do 317 (cilindros de raio 0,6 e 0,8, `alphaMax` 0,3, `fade` em 25 s) ficam quase apagadas | linha autorada do 317 (D42): os anéis 0 e 3 pelos assets importados (`_imported/317/0.ring`, `3.ring`) com os dois sons, e a coluna num cilindro autorado `_authored/warp_portal/column.cylinder` (`ring_blue`, raio do anel de dentro, altura, alpha e atraso de cerca de 300 ms medidos no GIF) |
+| Chuva de Flechas | as flechas são código no rustnarok (`arrows.rs`, `game.rs` `arrow_shower`) e os nomes `ef_arrow_projectile`/`ef_arrow_shower_target` não têm id; e o quadrado da 0x86 | ids autorados (D40): 100001 na célula (papel `Ground`: oito flechas às células em volta) e 100002 no alvo (papel `ToTarget`: uma flecha ao alvo e oito às células em volta), entradas da família `projectile` com os campos novos de pontos em volta, espera e ação por direção (D41; sprite `data\sprite\몬스터\skel_archer_arrow`, espera 432 ms, passos de 24 ms, sobe 10/20 RO); 0x86 sem desenho. `AC_DOUBLE` não muda (a flecha dele é da SPEC-0011) |
+
+- **Tipo sem desenho** (FR-5, D38): `globals/` ganha `unit,134,none` (`UNT_DUMMYSKILL`, 0x86, "These show no effect on the client" no `skill.h` do Hercules). `GroundUnits` passa a guardar o `none` (`EffectId` -1) em vez de descartá-lo, e `SkillDatabase` ganha `bool GroundUnitHidden(int unitType)`; `GroundUnitEffect` continua -1 para os dois casos. Muda o FR-11 da SPEC-0015 (marcador só para tipo sem linha).
+- **Parte uma vez** (FR-4, D39): a coluna `Loop` de `effects/` aceita `once`; `EffectPart` ganha `bool Once` no fim (os assets serializam por nome, nada existente muda). O `str … once` importado continua só listado.
+- **Ids autorados** (FR-4, D40): ids a partir de 100000 em `effects/`, com o nome do client na `Note`; um teste garante que nenhum colide com o `effectid.lub`.
+
+**Golpe padrão** (revisão 2026-12-10, segunda; FR-4, FR-10; D43). O owner apontou na Chuva de Flechas que o golpe 0 (`EF_HIT1`) aparece como um quadrado difuso: a linha autorada `0,,0,Quad,…/_authored/hit1/flash.quad` de `effects/success.csv` é uma aproximação. O client o desenha em código (rustnarok `effects.rs`, `HitSpark`): um anel (`texture\effect\ring_blue.tga`) que voa do alvo e quatro faíscas (`sprite\이팩트\particle1`) com rastro, 50 ticks de 16 ms. No GIF da Chuva de Flechas (quadro 20) é o anel branco grosso sob o número.
+- **Família**: `hit_spark` da SPEC-0012 (PLAN-0012 §4.14, D62, D63). Nenhuma das oito famílias atende só com campos (D43).
+- **Dados**: entradas `_authored/hit_spark/0.proc` e `180.proc` (`ring_blue.tga`, `particle1`; faíscas brancas no 0 e `#141414` no 180), escala pelo GIF quando a da referência sair fora; linhas do 0 e do 180 em `effects/procedural-hit_spark.csv`, sem som (o `effects.txt` não tem `wav` para eles); sai a linha do 0 de `success.csv` e o asset `_authored/hit1/flash.quad`; os dois ids em `families/hit_spark.csv`.
+- **EF_HITDARK (180)**: entra porque `NPC_DARKNESSATTACK` já o usa em `Hit` (`skill-effects/npc-1.csv`), hoje sem linha no FR-4.
+- **Quem toca o 0**: só o papel `Hit` de skills com dano. Primeiras classes e noviço: `SM_BASH`, `MG_NAPALMBEAT`, `MG_SOULSTRIKE`, `MG_THUNDERSTORM`, `MC_MAMMONITE`, `AC_DOUBLE`, `AC_SHOWER`, `AC_CHARGEARROW`, `AL_HOLYLIGHT`, `TF_SPRINKLESAND`, `TF_THROWSTONE` (as outras com `Hit 0` não causam dano).
+- **Ataque básico** (SPEC-0011): não toca efeito de golpe. A referência toca o 0 em todo golpe com dano (`main.rs`, `attack_sparks`; mais o 1 no crítico). Fica como está, no item do BACKLOG "Efeitos da SPEC-0011 que sobraram".
+
+**Cavaleiro** (revisão 2026-12-10, terceira; FR-2, FR-5, FR-7, FR-10; D44 a D49). As sete reprovadas do commit `53145bff8`. Vale o GIF (D35). Causas conferidas no código, no `effects.txt` e no Hercules:
+
+| Skill | Causa | Correção |
+|---|---|---|
+| Perfurar | linha `Hit 147` (Lead); o GIF mostra só o anel do 0, e só no primeiro dos 1 a 3 golpes | `Hit none`, `FirstHit 0` (D44) |
+| Brandir Lança | o `cast 57 144` importado vira `Casting` (toca no começo do cast); o `caster 57 144` vira exceção do por golpe (mais um 144 por alvo); o nome sai no cast | `Casting none`; `perblow-except,KN_BRANDISHSPEAR,none` em `globals/`; `Target none` e `FirstHit 70` (com a contagem -3 da SPEC-0015 FR-8, o `Target` tocaria três clarões; o GIF mostra um); `NameOnUse` (D47) |
+| Estocada | sem `Hit`; o GIF mostra o anel do 0 em cada alvo | `Hit 0` |
+| Lança Bumerangue | o 80 só tem som: as lanças são código (`balls.rs` `spear_boomerang`) | entrada `_authored/projectile/80.proc` da família `projectile`, só campos existentes: sprite `data\sprite\이팩트\창` (no catálogo), `LaunchTicks` 0/4/8/12, voo de 15 ticks, sobe 15 RO, alpha 254/180/130/80, some a 3 unidades da mira, `HitOnArrival`; linha do 80 com a parte procedural e quatro partes `Sound` `ef_fireball` a 0, 64, 128 e 192 ms (os `wav 80`); `ToTarget 80` e `Hit none` (D46) |
+| Contra-Ataque | linha `none`; o 131 é do contra-ataque, que chega como `0x01B9` do cavaleiro e um ataque normal (`battle.cpp`, `clif->skillcastcancel`) | `Interrupted 131` (D45); constante `AutoCounterMsPerLevel` = 400 (Server) |
+| Impacto de Tyr | linha `Hit 1` (Lead) vence o `hit 62 0 73` (o 73 não tem desenho); a linha autorada do 149 traz `_enemy_hit_normal1`, que o `effects.txt` só dá ao 150; o nome sai no cast | `Hit none`, `FirstHit 0`; sai a linha do 149 de `effects/swordman.csv` (a importação traz o STR sem som, D48); `NameOnUse` |
+| Avanço Ofensivo | linha `none` e uso `Skill`; a referência põe o 1001 na lista `ATTACK` | `Hit 0` e `Hit 1` no lugar do `none`; `motions/swordman.csv`: uso `Attack` |
+
+- **Papéis novos** (FR-5, D44, D45): `SkillEffectRole` ganha `FirstHit` e `Interrupted` no fim do enum (os assets guardam o valor). Só linhas autoradas os usam; a importação não os gera (D44).
+- **Flag** (FR-2, D47): `SkillFlags.NameOnUse` e a coluna `NameOnUse` em `flags/*.csv`, ligada em `KN_BRANDISHSPEAR` e `KN_BOWLINGBASH` (rustnarok `overhead.rs`, `CALLED_ON_LANDING`).
+- **Golpe por arma** (D49): o crescente branco entra como `Hit 0` (ou `FirstHit 0`) só nas skills cujo GIF o mostra. A regra geral do client (golpe por tipo de arma em toda skill de arma) **não é coberta** por esta spec.
+- **Brandir Lança, números**: a contagem -3 é comportamento (SPEC-0015 FR-8), nenhum dado.
+- **SPEC-0012**: o 80 não muda o contrato de `projectile`; a lista de entradas do PLAN-0012 §4.14 (e o D59, `HitOnArrival` ligado) ganha o 80.
+
+**Bruxo** (revisão 2026-12-10, quarta; FR-4, FR-5, FR-10; D54 a D58). As doze reprovadas do commit `7b9f0a0e0`. Vale o GIF (D35). Seis causas são gerais e voltam em outras classes.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| O `Target` toca em cada golpe | Ira de Thor, Meteoros, Fúria da Terra, Coluna de Pedra, Coluna de Fogo, Supernova | só dados (D54): `Target none` nas seis; o efeito fica no `Ground` (Ira de Thor 90, Meteoros 92, Fúria da Terra 142, que o Hercules manda com a posição) ou passa a `FirstHit` (Coluna de Pedra 79; Coluna de Fogo 96 e 97, com `Hit none`); a Supernova já tem `Caster 62` |
+| Auras de terra e vento trocadas | as de terra e vento | `globals`: `aura,2` = 56 e `aura,4` = 57 (rustnarok `main.rs`, `CAST_AURAS`) |
+| Golpe 12 cobre o conjurador | Júpiter, Supernova, Congelar, Coluna de Pedra | comparar o `12.proc` com o `bloom` da referência (`effects.rs`) e com os GIFs, e acertar alpha e duração; Explosão Protetora: o GIF não mostra nada, `perblow-except,1006,none` |
+| Efeito sem desenho (só som, tremor ou fora da tabela) | Barreira de Gelo 74, Coluna de Pedra 79, Fúria da Terra 142, Supernova 62, Esfera d'Água 117, Coluna de Fogo 138 | portar da referência para as famílias que existem (D55) |
+| O 51 é um quadrado branco | Congelar, Nevasca | o 51 passa a procedural: estilhaços e fumaça da referência (`effects.rs`, `COLD_HIT`) (D56) |
+| Marcador de célula de tamanho fixo | skills de chão em área | largura pela área da skill (D57) |
+
+Só da skill: Congelar tem `Caster 28` e `Success 28`, que o GIF não mostra (`none` nos dois); os riscos brancos que se abrem do conjurador são procurados na referência. No golpe de Júpiter, conferir o 94 contra o estouro azul e branco do GIF. O anel dos Meteoros e a neve da Nevasca são rejulgados depois das correções gerais.
+
+**Caçador** (revisão 2026-12-10, quinta; FR-4, FR-5, FR-10; D59 a D63). As treze reprovadas do commit `47d4aab42`. Vale o GIF (D35). Causas conferidas no código, no Hercules e no rustnarok:
+
+| Causa | Skills | Correção |
+|---|---|---|
+| A armadilha não tem modelo; o client põe o marcador quadrado | as 10 armadilhas | modelo por tipo de unidade (D59): rustnarok `effects.txt`, linhas `rsm` (143 `트랩03_3`, 144 `트랩02`, 145 `트랩01`, 147 `트랩03`, 148 `트랩03_6`, 149 `트랩03_4`, 150 `트랩03_5`, 151 `트랩03_2`, 152 `트랩04`, 153 `트랩05`, todos em `외부소품`) |
+| O disparo chega como troca de aparência da unidade (`skill_unit_onplace_timer`, `clif->changetraplook`) e o client ignora | Atordoante, Sonífera, Luminosa, Mina, Explosiva, Congelante, Instalar Armadilha | a unidade muda de tipo; indo para 0x8C, toca o efeito de disparo do tipo antigo na célula (D60): linhas `trap` do rustnarok (143→106, 149→139, 150→99, 151→108, 152→107). A Atordoante vai para 0x88 (136), que já tem o efeito 97 |
+| A explosão sai no monstro; no GIF sai da armadilha | Mina, Explosiva, Congelante | `Hit none` nas armadilhas com linha de disparo: o efeito toca uma vez, pela troca (D60) |
+| Aura de cast e estouro 16 que o GIF não mostra | Atordoante, Mina, Explosiva, Ataque Aéreo | `HideCastAura` e `Casting none` (D61) |
+| Efeito fora da tabela (a referência desenha em código) | Ataque Aéreo 115, Alerta 119, Luminosa 99 | portar para `layered_parts` (`prims/blitz.rs`, `prims/first.rs` `DETECTING` e `FLASHER_FX`) (D62) |
+| Falta o risco de golpe | Ataque da Fera | `HT_POWER,Hit,,1` |
+
+Também: o Ataque Aéreo troca `Target 115` e `Hit 115` (50 inícios em 5 alvos) por `FirstHit 115` (D54). A placa da Armadilha Escorregadia (69) confere: a diferença de altura anotada antes era da câmera do render. A mensagem da Mensagem Secreta (`ZC_TALKBOX_CHATCONTENTS`) e o falcão ficam fora (D63).
+
+**Sacerdote** (revisão 2026-12-10, sexta; FR-4, FR-5, FR-10; D64 a D68). As nove reprovadas do commit `039a8c1e2`. Vale o GIF (D35). O Lex Aeterna foi rejulgado: com fundo verde as cores conferem (o avermelhado era do fundo cinza do render) e sobra só o tempo.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| A figura do começo é o 83, ligado só ao golpe | Santuário | `Ground 83` e `Target none` (D64) |
+| O `Target 113` toca em cada golpe (40 vezes) | Magnus | `Target none` e `Ground 113`, como o rustnarok toca na célula (D64) |
+| Caixas de luz sem dado (319 e 318) | Santuário, Magnus | portar `prims/ground.rs`: Magnus `ring_red.tga`, branca, aditiva, alpha 30, 50 de altura, meia-largura 5; Santuário `alpha_down.tga`, `#EBFFEB`, alpha 120, 16 de altura, 2,5. Duram enquanto a unidade (D65) |
+| Efeito de código sem desenho | Esconjurar (82) | portar `prims/burst.rs`, `turn_undead` (disco que fecha, cinco raios, anel no chão) para a família `burst` (D65) |
+| Sombra escura no chão sem origem conhecida | Lex Divina, Esconjurar | investigar; sem dado nem código de referência, parar e perguntar |
+| Tempo e camadas do STR | Aspersio (anel branco, brilhos do fim), Lex Aeterna (anel e espadas 200 ms antes) | investigar o STR do GRF contra o importado; o fator 1,25 (D66 do PLAN-0012) fica, a 1,0 os dois pioram. Sem causa no client, a diferença é registrada na lista (D66) |
+| Aura de cast difere do GIF | Kyrie, Magnificat, Santuário | nada: vale o elemento que o servidor manda (D67); a aura deixa de contar como defeito |
+| Efeito que o GIF não mostra | Retardar Veneno | nada: o 136 fica (D68) |
+
+**Ferreiro** (revisão 2026-12-10, sétima; FR-4, FR-5, FR-10; D69 a D71). As quatro reprovadas do commit `233a39387`. A observação "a referência também não desenha" estava errada: o rustnarok desenha o 98 e o 128 em código.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 98 é só som na tabela | Adrenalina Pura | portar `prims/burst.rs` `ADRENALINE` (20 raios, 80 ticks, giro constante a partir do tick 40) e `prims/first.rs` `ADRENALINE_RUSH` (quatro brilhos girando) como partes do 98 (D69) |
+| Linha `none` (STR citado sem id) | Adrenalina Concentrada | `Target 98`, o mesmo desenho: o GIF é igual (D69) |
+| 128 é só som na tabela | Força Violenta | portar o anel de `burst.rs` `over_thrust` (o mesmo do Sonic Blow) (D70) |
+| A linha autorada descarta o tremor importado (`_imported/102/0.shake`) | Martelo de Thor (e Ira de Thor, 90) | a linha autorada troca as partes visuais e mantém as partes `Shake` importadas do mesmo id (D71) |
+
+As cores de estado (Adrenalina Concentrada, Força Violenta) e as estrelas de atordoamento ficam fora (visual de estado).
+
+**Mercenário** (revisão 2026-12-10, oitava; FR-4, FR-5, FR-10; D72 a D76). As seis reprovadas do commit `31adabe70`. Vale o GIF (D35). Fatos conferidos no log do render, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| O 143 está no `Target` e toca em cada um dos 8 golpes | Lâminas Destruidoras | `Target none` e `Struck 143`: uma vez, no pacote (D72) |
+| 121 sem dado | Lâminas Destruidoras | o anel do `burst.rs` do Sonic Blow, o mesmo da T26.2 (D72) |
+| `Target 124` não toca em skill de chão; `Ground 171` repete o efeito da unidade | Névoa Tóxica | `Target none` e `Ground 124`, como o rustnarok (D73) |
+| 171 sem dado | Névoa Tóxica | portar os sopros violeta de `prims/walls.rs` (sprite `particle3`), um a cada 5 ticks, enquanto a unidade existe (D73) |
+| 125 sem dado | Envenenar Arma, Explosão Tóxica | portar `prims/first.rs` `ENCHANT_POISON`: um brilho a cada 5 ticks até o tick 245, vida 40, 250 ticks (D74) |
+| 123 sem dado | Tocaia | portar o trem de espinhos de `prims/stone.rs` (um a cada 3 ticks, 6 unidades, 250 ticks) para `spike_line` (D75) |
+| 600 sem dado; `Caster 600` e `BeforeHit 600` lançariam duas facas | Faca Envenenada | portar o arremesso de `prims/throw.rs` (`베넘나이프.bmp`) para `projectile`; `BeforeHit none` (D75) |
+| O pacote de dano com nível -2 toca o efeito do alvo | Explosão Tóxica | com nível -2 o papel `Target` da skill não começa (SPEC-0015 FR-10); o número continua (D76) |
+| 122, 132 (risco e clarão do golpe) e o tom vermelho no conjurador, sem código de referência | Lâminas Destruidoras, Tocaia | investigar; sem dado nem referência, parar e perguntar |
+
+**Templário** (revisão 2026-12-10, nona; FR-4, FR-5, FR-10; D77 a D82). As dez reprovadas do commit `78fa040c2`. Vale o GIF (D35). Fatos conferidos no log do render, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 222, 252 e 336 sem dado | Aura Sagrada, Escudo Refletor, Bloqueio | portar os quatro muros de `prims/walls.rs` (preto no 222, amarelo no 252) e a esfera de `prims/guard.rs` (336) (D77) |
+| Os tubos de luz do 248 são feitos em código, fora do `providence.str` | Divina Providência | portar os tubos de `prims/walls.rs`, mantendo o str na mesma fileira de dados (D77) |
+| 226 sem dado | Crux Magnum | portar a cruz de `prims/walls.rs` (quatro arcos e as barras), onde o conjurador estava (D77, D80) |
+| O 245 está no `Target`: toca por golpe e só no acerto | Crux Divinum | `Target none` e `Struck 245` (D78) |
+| O escudo do 249 não existe; o `BeforeHit` da tabela não tem id | Escudo Bumerangue | portar `prims/boomerang.rs` (`shield_boomerang.bmp`, ida, volta e três cópias) para `projectile`, só no `Caster 249`; `Target none` (D79) |
+| `Target 226` toca a cruz em cada alvo | Crux Magnum | `Target none`, como o rustnarok (`struck 254 caster 226`) (D80) |
+| 246 e 251 saem mais altos que no GIF | Punição Divina, Redenção | medir antes no palco calibrado; se a causa for a leitura ou o desenho do str, é geral: parar e perguntar (D81) |
+| 599 é um clarão no corpo do boneco, e o client não tem tinta de corpo | Submissão | desenhar a capacidade e levar ao owner antes de implementar; serve também ao tom vermelho do Sonic Blow (T27.4) (D82) |
+
+**Monge** (revisão 2026-12-10, décima; FR-4, FR-5, FR-10; D83 a D88). As nove reprovadas do commit `e4452a017`. Vale o GIF (D35). Fatos conferidos no log do render, nos GIFs quadro a quadro, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| `MO_BALKYOUNG` sem linha em `motions`: cai no padrão `Skill` (pose de cast). O GIF mostra o ataque com soqueira (igual ao `Attack3`, que é o número do ataque da soqueira) | Punhos Intensos | linha `Use = Attack`; falta também o `Hit 0` (D83) |
+| 262, 273 e 330 no `Target` repetem por golpe; o 263 está no conjurador | Combo Quádruplo, O Último Dragão | no pacote (`Struck`), como o rustnarok: `struck 272 target 262, 263, 273` e `struck 273 target 263, 330` (D84) |
+| 261, 264, 265, 267 e 330 sem dado | Corpo Fechado, Fúria Interior, Impacto Psíquico, Disparo de Esferas, O Último Dragão | portar do rustnarok: fitas do 261, faíscas do 264, risco do 267, esfera do 265 (em `projectile`) e o tremor do 330 (D85) |
+| As cortinas do 253 sobem, adensam e duram mais que no GIF | Absorver Esferas | ajustar altura, alfa e duração pelo GIF (D86) |
+| 254 e 514 sem dado nem referência; riscos do efeito 1 longos; 328 com ideogramas no meio da tela e sem a luz no monge | Corpo Fechado, Punhos Intensos, Disparo de Esferas, Punho de Asura | investigar; sem origem, parar e perguntar (D87) |
+| Depois do quadro de uma perna só, o GIF mostra um bote que o dado (`Skill` parado no quadro 4) não descreve | Impacto Psíquico, Disparo de Esferas | conferir no `UnitView` o que o dado produz e comparar quadro a quadro antes de mudar (D88) |
+
+**Sábio** (revisão 2026-12-11, décima primeira; FR-4, FR-5, FR-10; D89, D90). As dez reprovadas do commit `1d51cf1ba`. Vale o GIF (D35). Fatos conferidos nos renders, no log, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 225 e 236 a 242 sem dado: o chão e o conjurador não desenham nada. O rustnarok desenha em código (`prims/sage.rs`): no conjurador, quatro fitas em meia-lua que giram, abrem e somem em 110 ticks; em cada célula, um anel que abre em ciclo de 65 ticks (239 a 241) ou um quadrado deitado, aditivo, que respira (242) | Vulcão, Dilúvio, Furacão, Proteger Terreno | portar os valores para famílias existentes: anéis e fitas em `rising_bands`, quadrado em `layered_parts`; a parte de célula dura enquanto a unidade existe (D89) |
+| Duas auras no cast: o papel `Casting` já é uma aura (54 a 57) e o `StartCastEffects` toca também a do elemento. O rustnarok toca uma só (`cast_aura`) | as quatro Mudanças Elementais; fora da classe, toda skill com `Casting` 12 ou 54 a 59 (Ninja, Fúria Interior, Punho de Asura, `CH_SOULCOLLECT`) | `HideCastAura` nos `flags` dessas skills, só dado (D90) |
+| Aura de terra e vento trocada | Encantar com Ventania e com Terremoto, Furacão | já planejada na T23.1 |
+
+**Arruaceiro** (revisão 2026-12-11, décima segunda; FR-4, FR-5, FR-10; D91 a D95). As seis reprovadas do commit `81d3e0f01`. Vale o GIF (D35). Fatos conferidos nos renders, nos GIFs quadro a quadro, no Hercules e no rustnarok.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| 274, 275 e 276 sem desenho (274 e 275 só com som, 276 sem linha). O rustnarok desenha em código: 120 moedas `#FAFA9B` (`prims/shards.rs`), 80 faíscas `#8282FA` e 80 riscos `#41B8F0` com `lens2.tga` (`prims/monk.rs`). Cada um tem atraso próprio de 0,3 a 0,65 s, o mesmo do GIF | Afanar, Apunhalar, Ataque Surpresa | portar para famílias existentes (D91) |
+| 602 é o alvo piscando em vermelho e tremendo, e o client não tem tinta de corpo | Confinamento | entra na mesma proposta do 599 (T28.6). As mãos de sombra (604) são visual de estado (EFST 200 e 201): `docs/specs/BACKLOG.md` (D92) |
+| `RG_CLOSECONFINE` sem linha em `motions`: cai na pose de cast. O GIF mostra o ataque com adaga | Confinamento | linha `Use = Attack` (D93) |
+| O texto do chão vem do pacote da unidade, e o client não o desenha; não há referência no rustnarok | Graffiti | levantar o pacote e a fonte, propor ao owner antes de código (D94) |
+| Pose ou instante da ação diferem do GIF: agachado no Graffiti; ataque 0,45 s depois dos números no Ataque Surpresa | Graffiti, Ataque Surpresa | comparar no `UnitView` antes de mudar (D95) |
+| O anel do golpe 0 sai de perfil quando o alvo está a leste; no GIF aparece aberto, de frente | Rapto | causa geral (PLAN-0012 D63): levar ao owner com as imagens, sem mudar aqui (D95) |
+
+Os estilhaços do 227 não entram: no GIF eles não aparecem antes do teletransporte (D91).
+
+**Aura de cast por skill** (revisão 2026-12-11, décima terceira; FR-5, FR-10; D96). Causa geral, vista no Alquimista, no Bardo e na Odalisca: o client toca a aura do elemento em quase todo cast, e o rustnarok escolhe a aura por skill (`Table::cast_aura` e a coluna `cast` do `effects.txt`).
+
+| O `cast` da skill na referência | O que o client faz | Exemplos |
+|---|---|---|
+| 12 (aura do elemento) ou sem divergência no GIF | fica como está; a cor segue o elemento do servidor (D68) | a maioria |
+| um efeito próprio (16, 58, 342, 441) | `HideCastAura` e papel `Casting` com esse efeito | 233 (16), 306, 308, 311 e 1010 (58), 317 e 319 a 322 (441), 247, 325 e 327 a 330 (342) |
+| nenhum | `HideCastAura` | 229, 1011 |
+
+O 342 não tem desenho: entra em `rising_bands`, como o 58 e o 441. As classes já conferidas são levantadas pela mesma regra, e só mudam onde o GIF confirma.
+
+**Alquimista** (revisão 2026-12-11, décima terceira; FR-4, FR-5, FR-10; D96 a D99, D104). As vinte reprovadas do commit `8a118e575`. Vale o GIF (D35).
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Frascos arremessados sem dado (298, 299 e os da Demonstração Ácida e do Arremesso de Poção Menor); o 541 está no *antes do golpe*, que não toca sem dano | Terror Ácido, Arremessar Poção, Poção de Fúria, Arremesso de Poção Menor, Demonstração Ácida | partes em `projectile`; o 541 passa para *sucesso* (D97) |
+| 300 só com som; o que vem depois do 220 e o estouro roxo da Demonstração Ácida sem desenho | Revestimentos, Proteção Total, Poção de Fúria, Demonstração Ácida | portar para famílias existentes (D98) |
+| Nuvens de ícones 573 a 575 sem desenho (a referência desenha 320 ícones em código) | Alquimia do Entardecer 1 a 3 | família existente que sirva; sem ela, parar e perguntar (D98) |
+| Alvo tingido (500 e o vermelho da Poção de Fúria) | Proteção Total, Poção de Fúria | capacidade de tinta de corpo (D82, D99) |
+| `CR_SLIMPITCHER` sem linha em `motions` | Arremesso de Poção Menor | linha `Use = Attack` |
+| Chama cerca de 1,2x maior que no GIF | Demonstração | medir no palco antes de mudar (D104) |
+| Aura de cast onde o GIF mostra outra coisa | Demonstração, Esfera Marinha, Ressuscitar Homúnculo | D96 |
+
+**Bardo e Odalisca** (revisão 2026-12-11, décima terceira; FR-4, FR-5, FR-10; D96, D99 a D104). As reprovadas dos commits `c2ce3580d` (16) e `8849562d4` (8). Vale o GIF (D35). Fatos conferidos nos renders, no `effects.txt`, no rustnarok e no Hercules.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Aura do elemento junto da aura própria, ou no lugar dela | as canções, as danças, os conjuntos do Bardo e a Piscadela | D96 |
+| 840 sem desenho; `BA_DISSONANCE` e `DC_UGLYDANCE` sem o 843 no conjurador | Crepúsculo Sangrento, Beijo da Sorte, Dança Cigana, Dissonância, Dança do Ventre | linha do 840 em `performer_cones` e `Caster 843`, só dado (D100) |
+| Sem efeito por golpe: falta o arco e as faíscas no alvo | Flecha Melódica, Estilingue | `Hit 0` (D101) |
+| 606, 607 e 848 sem desenho; o rustnarok desenha em código (`prims/monk.rs`, `prims/songs.rs`) | Voz Dolorosa, Piscadela, Aquecimento | portar para famílias existentes; o piscar do 848 entra no D82 (D102) |
+| Brilho colorido no corpo depois dos cones (279, 281, 282, 284 a 289, 291, 293 e 294), que a referência em código não desenha | canções, danças e conjuntos | tinta de corpo, com os valores medidos no GIF (D103) |
+| Pose: a Odalisca fica agachada no Escândalo; o instrumento erguido dura mais no GIF | Escândalo, Dissonância, Crepúsculo Sangrento | seguir o GIF (D105 a D107) |
+
+A fala de Piada Congelante e de Escândalo é chat (`docs/specs/BACKLOG.md`). Os riscos, o piscar e o texto SLOW sobre o inimigo são visual de estado, fora do escopo.
+
+**Animação do conjurador** (revisão 2026-12-11, décima quarta; FR-4, FR-5, FR-10; D105 a D107). O owner decidiu: seguir o GIF. O palco de preview foi corrigido para repetir o client (fatia, prontidão e motion de cast) e as poses das classes 2 já conferidas foram comparadas de novo.
+
+| Causa | Skills | Correção |
+|---|---|---|
+| Depois do uso, o client corta a ação em `max(ataque, 400 ms)` e põe o personagem em prontidão; no GIF a ação toca inteira e volta à pose parada | todas as skills de jogador | D105 |
+| O GIF segura o último quadro | canções, danças, conjuntos, `CR_ACIDDEMONSTRATION`, `CR_SLIMPITCHER` | D106 |
+| Não há animação no GIF | `CR_AUTOGUARD`, `CR_REFLECTSHIELD`, `CR_DEFENDER`, `CR_SPEARQUICKEN`, `CR_SHRINK`, `BD_ADAPTATION` | `Use` `None` (D107) |
+| O GIF mostra o cast e volta à pose parada, sem a ação de uso | `CR_DEVOTION`, `CR_PROVIDENCE` | `Use` `None` (D107) |
+| O GIF segura o primeiro quadro | `BD_ENCORE`, `BA_FROSTJOKER`, `DC_SCREAM`, `BA_PANGVOICE` | fatia de um quadro (D107) |
+| O GIF não tem pose de cast | `DC_WINKCHARM`, `BA_PANGVOICE` | `Cast` `None` (D107) |
+
+As skills de 1ª classe e as classes ainda não conferidas não foram olhadas nesta passada; a pose entra na conferência de cada uma.
 
 ### 4.10 Inventário de caminhos do rustnarok: `RoRustSource`, `RoRustPathInventory`
 
@@ -553,7 +778,7 @@ namespace Uninarok.RoImport.Editor.Skills
 
 ### 4.11 Lista de conferência visual: `RoSkillVisualCheck`
 
-Satisfaz o critério "Conferência visual pelo owner" do spec §5 (apoia FR-10, FR-11; usa FR-2, FR-5).
+Satisfaz o critério "Conferência visual" do spec §5 (apoia FR-10, FR-11; usa FR-2, FR-5).
 
 ```csharp
 namespace Uninarok.RoImport.Core.Skills
@@ -574,7 +799,7 @@ namespace Uninarok.RoImport.Editor.Skills
 
 - **Quais skills:** a união das listas dos jobs cobertos (tabela de jobs, FR-2), cada skill uma vez, filtrada por **ativa**. As `NPC_*` não entram (o §5 diz "dos jobs cobertos").
 - **Ativa** (D25): o bloco `SkillType` do `skill_db.conf` tem `Enemy`, `Place`, `Self` ou `Friend` verdadeiro; sem o bloco, ou só `Passive`, é passiva (a própria documentação do db dá `Passive` como padrão). `RoServerSkill` ganha `bool Active` como último parâmetro opcional do construtor, lido como o bloco `SkillInfo`. Uma skill coberta que não está no db é incluída e citada no console (não some em silêncio). Ver o problema de redação do spec §6 no §9.
-- **Formato** (`docs/specs/0014-skill-data/visual-check.md`): cabeçalho com instruções, valores aceitos e contagens por resultado; uma tabela `Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação`, ordenada pelo primeiro job coberto que lista a skill (ordem de `covered-jobs/`) e depois por id. `Efeitos` = ids por papel (`Caster 15; Hit 0, 1`) ou `sem efeito`, para o owner apontar o id reprovado. O pt-BR ajuda a achar a página no browiki; nenhum link é inventado e nenhum GIF é copiado.
+- **Formato** (`docs/specs/0014-skill-data/visual-check.md`): cabeçalho com instruções, valores aceitos e contagens por resultado; uma tabela `Id | IdName | Nome (en-US) | Nome (pt-BR) | Job | Efeitos | Resultado | Observação`, ordenada pelo primeiro job coberto que lista a skill (ordem de `covered-jobs/`) e depois por id. `Efeitos` = ids por papel (`Caster 15; Hit 0, 1`) ou `sem efeito`, mais `PorGolpe <id>` quando a regra por golpe (`PerBlowRule`) não anula a skill, para apontar o id reprovado sem esquecer o que toca por golpe. O `PorGolpe` só toca se a skill causar dano; o cabeçalho do arquivo diz isso. O pt-BR ajuda a achar a página no browiki; nenhum link é inventado. Os GIFs da conferência ficam na cópia local `docs/specs/0014-skill-data/gifs/<IdName>.gif` (origem em `gifs/index.csv`), consultada no lugar do site.
 - **Resultados:** `não conferida` (inicial), `aprovada`, `reprovada`, `sem GIF`, `fora do escopo`. `Observação` diz o que difere ou o motivo (e, com parte do visual fora do escopo, qual parte). `reprovada` ou `fora do escopo` sem observação é listado.
 - **Preservação** (`Merge`): a chave é o id; `Resultado` e `Observação` são copiados como escritos e as demais colunas são refeitas. Linha anotada cuja skill saiu do conjunto vai para a seção "Fora da lista atual" (e volta se a skill voltar). Linha de tabela malformada, id repetido ou resultado desconhecido: `Ok` falso, as linhas são citadas no console e **o arquivo não é escrito**, para nunca perder anotação. `|` dentro da observação se escreve `\|`. Mesma entrada → mesmo texto.
 - **Fechamento:** o comando imprime as contagens e cada skill não `aprovada` com seu resultado e observação (`NotApproved`). O fechamento da spec roda o comando; havendo qualquer não aprovada, **para e pergunta ao owner** com essa lista. Registrar no BACKLOG não as aceita. Nenhum teste da suíte falha por causa de resultados pendentes (D26).
@@ -636,7 +861,7 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 
 **Test-first** (revisão): `RoEffectsTxt.Parse`, `RoHerculesUnitTypes`, `RoEffectsTxtRevision`, as regras de importação do builder, `RoRustSource`, `RoRustPathInventory`, `RoSkillVisualCheck.Merge`, e cada família de procedural (o teste da família antes da classe, como no PLAN-0012).
 
-**Manual (dono):** no jogo, com o Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): aura no cast e efeito no conjurador, alvo ou célula, sem placeholder e sem "is not in the effect table" no log (FR-10); o conjunto de verificação no preview da SPEC-0012 (pastas `_imported/<id>/` e entradas `.proc`); a conferência de cada linha de `visual-check.md` contra os GIFs do browiki (§4.11; depende da SPEC-0015).
+**Manual (dono):** no jogo, com o Mage (Napalm Beat, Soul Strike, Cold Bolt, Frost Diver, Fire Ball, Fire Bolt): aura no cast e efeito no conjurador, alvo ou célula, sem placeholder e sem "is not in the effect table" no log (FR-10); o conjunto de verificação no preview da SPEC-0012 (pastas `_imported/<id>/` e entradas `.proc`); a conferência de cada linha de `visual-check.md` contra os GIFs da cópia local `gifs/<IdName>.gif` (§4.11; depende da SPEC-0015).
 
 ## 7. Migração e compatibilidade
 
@@ -670,6 +895,8 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D10 | Viewer e listagem só de editor; nenhum comando in-game | Um comando em build de dev (sem arquivos do client em um build, não poderia listar problemas de decodificação) |
 | D11 | Só `skillinfoz/` e `skilleffectinfo/` são lidos | A cópia antiga `newskillinfo/` (desatualizada) |
 | D13 (2026-12-03, correção) | O db tem 16 skills com `Guild: true` dentro de `SkillInfo`, não 18: um `grep -c "Guild: true"` dá 18 porque conta a linha 63 (a documentação do campo, `Guild: true/false`) e a linha 40860 (`//		Guild: true`, comentada). O leitor, que ignora comentários e só lê dentro de `SkillInfo`, está certo; o número do plano e o teste `Fr2_ThePlanCounts_HoldForTheDb` foram corrigidos para 16 | Manter 18 e fazer o leitor contar comentários e documentação |
+| D33 (owner, 2026-12-09) | Efeitos compostos de partes elementares em código viram uma família `layered_parts` com a lista de partes nos parâmetros; id só com som conta como sem desenho | Uma família por id (seis códigos quase iguais); aproximar com quad e cylinder (foi o que reprovou o 17) |
+| D34 (owner, 2026-12-09) | `used … target` importa como `Success`; o `effectId` sem `struck`/`used`/`ground` vai para `Target` e `Success` (um toca com dano, o outro sem; nunca os dois no mesmo pacote) | Autorar `Success` skill por skill (o problema volta a cada classe); o cliente tocar `Target` no pacote sem dano (Provocar e Petrificar tocariam em dobro) |
 
 **Revisão 2026-12-07 (revisão da spec: FR-10 reescrito para porte por família, FR-11 novo, conjunto de verificação no §5).** Seções editadas: cabeçalho, §1, §2, §3, §4.1, §4.4, §4.5, §4.6, §4.8 (nova), §4.9 (nova), §5, §6, §7, D2, §9, §10. Aprovado pelo owner em 2026-12-07 com: Bragi pelo cone no executante (843), Frost Diver no conjunto, linhas autoradas de 25, 89, 92 e 113 removidas, aura de cast por elemento mantida. O visual de status das músicas (877) vai para o BACKLOG.
 
@@ -700,6 +927,98 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D31 (owner, 2026-12-07) | A linha autorada `WZ_JUPITEL,BeforeHit,,94` é apagada; o 94 toca só pelo `Hit` importado | Manter a autorada (o 94 tocaria em `BeforeHit` e em `Hit`); `Hit` autorado repetindo o importado |
 | D32 (owner, 2026-12-07) | Por ora o segundo efeito de uma linha `hit` toca em todos os golpes (no rustnarok, só no primeiro); se ficar ruim na conferência visual (§4.11), corrige-se depois | Pedir à SPEC-0015 um efeito só no primeiro golpe e mudar `SkillEffectRef` agora |
 
+**Revisão 2026-12-09 (conferência visual de aprendiz e espadachim: FR-10 e §5).** Seções editadas: §4.9, §4.11, §8 (D33).
+
+**Revisão 2026-12-10 (pendentes das primeiras classes: FR-4, FR-5, FR-10).** Seções editadas: §4.9, §8 (D35 a D42), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D35 (owner, 2026-12-10) | Onde o GIF e o rustnarok divergem, vale o GIF. Impacto Explosivo perde o golpe 49 (`Hit` none); o 17 no conjurador fica | Manter o 49 como a referência (o GIF mostra o alvo limpo) |
+| D36 | Tempestade de Raios: `Target` none autorado; o papel `Target` continua tocando em cada golpe | O `Target` vindo de `struck` tocar uma vez por pacote, como o rustnarok (`events.rs`): mudaria o Relâmpago, aprovado com um raio por golpe (passaria a um por pacote), e mais de 30 skills ainda não conferidas; Lanças de Fogo e de Gelo (usam golpes), Chutar Areia e Curar (um golpe) não mudariam |
+| D37 | Rajada Congelante deixa de tocar o 51; o 51 continua o quad | O 51 só com som, como a referência: mudaria Lanças de Gelo, aprovada com ele, e Congelar e Nevasca |
+| D38 | O tipo sem desenho é dado (`unit,134,none`), e `GroundUnits` guarda o `none` | 0x86 fixo no código; tirar o marcador de todo tipo sem efeito (esconderia os tipos ainda sem linha, que o marcador mostra) |
+| D39 | Parte "uma vez" por `Loop` = `once` e `EffectPart.Once`; o `once` importado segue listado | Coluna nova em todo `effects/*.csv`; importar o `once` (na fonte, só o 315 o usa numa unidade, e ele passa a ser autorado) |
+| D40 | Efeito que o client só nomeia por texto recebe id autorado a partir de 100000 | Nome como chave (os papéis guardam número); um id livre do client (colidiria com um id futuro do `effectid.lub`) |
+| D41 | As flechas da Chuva de Flechas são entradas da família `projectile`, estendida só por campos (pontos em volta da âncora, espera, ação por direção) | Família nova (mesmo comportamento: objeto que voa da outra ponta a um ponto); código por skill (o FR-10 proíbe) |
+| D42 | Portal: a coluna é um cilindro autorado (tipo da SPEC-0012) e os anéis 0 e 3 reusam os assets importados | Subir o `alphaMax` dos assets `_imported` (gerados; a importação os reescreve); a coluna na família `rising_bands` (é um cilindro parado) |
+
+**Revisão 2026-12-10, segunda (golpe padrão: FR-4, FR-10).** Seções editadas: §4.9, §8 (D43), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D43 | O golpe padrão (0) e o escuro (180) são entradas da família nova `hit_spark` da SPEC-0012 (PLAN-0012 D61, D62), com o anel indo do alvo para onde o alvo está virado (PLAN-0012 D63) | Só campos numa família existente: nenhuma desenha um anel em pé que anda num rumo, nem faíscas com rastro sorteadas em volta desse rumo (`layered_parts` sorteia de 0 a 360°, `fall_per_hit` tem anel deitado); ajustar o quad autorado (continua um quadrado); deixar o 180 sem linha (`NPC_DARKNESSATTACK` já o usa) |
+
+**Revisão 2026-12-10, quarta (Cavaleiro, segunda: FR-4, FR-5).** Seções editadas: §8 (D50 a D53), §10; tarefas da Fase 20. O código do momento do `Struck` é da SPEC-0015 (PLAN-0015 D40).
+
+**Revisão 2026-12-10, terceira (Cavaleiro: FR-2, FR-5, FR-7, FR-10).** Seções editadas: §4.9, §8 (D44 a D49), §10.
+
+| # | Decisão | Rejeitado |
+|---|---|---|
+| D44 | Papel novo `FirstHit`: toca só no primeiro golpe de cada resultado de dano (Perfurar e Impacto de Tyr mostram um anel para 2 ou 3 golpes; Brandir Lança, um clarão). É o que a segunda coluna do `hit` do rustnarok faz ("the second only with the first hit"). A importação continua mapeando as duas colunas para `Hit` | Coluna nova em toda linha de `skill-effects/`; manter `Hit` (um anel por golpe; a Rajada de Flechas, aprovada, mostra um por golpe, então depende da skill); mapear agora a segunda coluna do `hit` para `FirstHit` (muda 23 linhas importadas, a maioria não conferida) |
+| D45 | Papel novo `Interrupted` para o 131 do Contra-Ataque: o gatilho é o `0x01B9` que o Hercules manda só no contra-ataque (os outros cancelamentos exigem cast em curso) | `Release` no cancelamento (é o fim normal do cast, FR-10 da SPEC-0015); `Success` (o `0x09CB` chega 100 ms depois do uso, 500 ms antes do contra-ataque do GIF); papel no golpe do contra-ataque (chega como ataque normal, sem id de skill); código por skill no handler, como o roBrowserLegacy (o FR-10 proíbe) |
+| D46 | As lanças da Lança Bumerangue são a entrada 80 da família `projectile`, só com campos existentes, no papel `ToTarget` (como a Fire Ball) | Id autorado (D40) para `ef_spear_projectile`: o rustnarok desenha as lanças no próprio 80; manter no papel `Hit` (as lanças sairiam com o número, não antes); família nova |
+| D47 | Flag `NameOnUse` em `flags/` | Derivar de `HideCastBar` (só coincide hoje nas duas skills); lista de ids no código, como o rustnarok |
+| D48 | Sai a linha autorada do 149; o STR vem da importação, sem som | Manter `_enemy_hit_normal1` (vem do roBrowserLegacy; o `effects.txt` o dá só ao 150) |
+| D49 | O golpe 0 entra só nas skills cujo GIF o mostra; a regra geral de golpe por arma fica fora | `Hit 0` em toda skill de arma (a Lança Bumerangue não o mostra; o ataque básico também não toca, BACKLOG da SPEC-0011) |
+| D50 | (revisão 2026-12-10, quarta, conferência do Cavaleiro, segunda) Papel novo `Struck` (golpe recebido) no fim do enum: toca no alvo quando o pacote de dano chega, uma vez por resultado, sem esperar o `attackMT`. É o `struck` do rustnarok (`events.rs`: `play_effect_hits(..., Instant::now(), ...)` no pacote). A Brandir Lança troca `FirstHit 70` por `Struck 70`: no GIF o 70 começa com o uso (o nosso, 570 ms depois, no número: o quadro +900 nosso era o +330 do GIF). A importação continua sem gerá-lo | Tocar todo `FirstHit` no pacote (o anel do Perfurar sai com o número no GIF); atrasar o 70 por dado (o `attackMT` varia) |
+| D51 | Anel dourado do golpe: entrada autorada `100003` (id D40) da família `hit_spark`, cópia do 0 com `ring_yellow.tga` (textura do GRF; sobre o chão claro dá a chama dourada de miolo branco dos GIFs). `KN_PIERCE` `FirstHit 100003`, `KN_SPEARSTAB` `Hit 100003`. Fonte: GIFs (Perfurar quadros 24 a 28, Estocada 30 e 31); Golpe Fulminante, Mammonita e Impacto de Tyr mostram o anel azul-branco. Nenhuma referência dá a regra (o rustnarok usa sempre `ring_blue`; o roBrowserLegacy escolhe por arma só o som): a regra geral por arma (lança?) fica no BACKLOG | Pintar o anel do 0 (mudaria as aprovadas); regra por tipo de arma sem fonte |
+| D52 | `KN_CHARGEATK` perde o `Hit 0`: o crescente dos quadros 24 a 28 é o rastro da espada antes do acerto; fica o `Hit 1` | Manter (o GIF não mostra o anel no acerto) |
+| D53 | O 80 da Lança Bumerangue perde o `HitOnArrival` (no GIF o número sai com o uso, quadro 13, não depois da última lança) e sobe `RiseCells` 1,4 (0,7 u, meio do pilar, onde a lança aparece nos quadros 13 a 17) em vez de 3 (15 RO do rustnarok, acima da cabeça) | Manter a referência (o GIF a desmente); família nova para a lança que desce |
+| D54 | `Target` que se repete por golpe se resolve por dado: `none`, com o efeito em `Ground` ou `FirstHit` | Fazer o `Target` tocar uma vez por pacote no código (as flechas das skills Bolt contam com um por golpe) |
+| D55 | Efeitos de código do Bruxo entram nas famílias existentes: 74, 79 e 142 em `spike_line`; 62 em `layered_parts`; 117 em `projectile`; 138 em `rising_bands`. Só campos novos quando faltar | Famílias novas; STR ou quad aproximado |
+| D56 | O 51 deixa de ser o quad de gelo (revê a D37, que só o tirou da Rajada Congelante) | Manter o quad e tirar o `Hit 51` das duas skills (o GIF mostra estilhaços) |
+| D57 | A largura do marcador vem de uma linha `castarea` em `globals/` (chave = skill, `Effect` = largura em células = 2 × raio + 3, raio do nível 10 de `ground_areas.txt` do rustnarok); sem linha, a de hoje. O `SKILL_CAST` não traz o nível | Ler o `skill_db` do Hercules em tempo de execução; um valor por nível |
+| D58 | Visual de estado fica fora: chamas do Sight, esfera da Explosão Protetora (601), gelo do estado Congelado (BACKLOG) | Tratar nesta fase |
+| D59 | Modelo da armadilha: tabela nova `unit-models/` (`Unit,Model,Source,ToCheck,Note`), o builder guarda a referência ao prefab que o importador de modelos já gera, e a vista instancia com pool. Tipo com modelo não tem marcador. O modelo fica até a unidade sair; a animação do prefab fica no primeiro quadro e toca uma vez quando a armadilha dispara | Desenhar o RSM pelo `EffectKind.Model`; Addressables por caminho em tempo de execução |
+| D60 | A troca de aparência (`UNIT_LOOK_CHANGE`) de uma unidade de skill muda o tipo no modelo; indo para 0x8C toca o efeito de `trap` (linha `globals/`, chave = tipo antigo) na célula; indo para outro tipo, toca o efeito do tipo novo. As armadilhas de dano perdem o `Hit` | Manter o `Hit` no alvo (as que não causam dano nunca tocariam) |
+| D61 | Armadilhas e Ataque Aéreo não mostram aura nem estouro no cast (o rustnarok toca o 16 no cast; o GIF não) | Seguir o rustnarok (D35 manda o GIF) |
+| D62 | 115, 99 e 119 entram em `layered_parts`; só campos novos quando faltar | Famílias novas |
+| D63 | Mensagem da caixa e falcão vão para o BACKLOG (chat/interface e visual de opção) | Tratar nesta fase |
+| D64 | Skill de chão toca o STR na célula (`Ground`), não em cada acerto: 83 no Santuário, 113 no Magnus | Manter no `Target` e limitar a repetição no código |
+| D65 | Caixas 318 e 319 e o estouro 82 entram nas famílias existentes; campos novos só quando faltarem | Famílias novas; quad aproximado |
+| D66 | O fator de velocidade dos STRs continua 1,25 | 1,0 para as skills do Sacerdote (testado: atrasa o Aspersio e o Lex Aeterna) |
+| D67 | A aura de cast segue o elemento que o servidor manda, mesmo diferente do GIF (owner, 2026-12-10) | Fixar por skill a aura do GIF |
+| D68 | Retardar Veneno mantém o 136, como a referência em código (owner, 2026-12-10) | Sem efeito, como no GIF |
+| D69 | O desenho da Adrenalina é do efeito 98 e serve às duas skills | STR `ef_bs_adrenaline2`, citado sem id e não importado |
+| D70 | O 128 ganha o anel; o som fica como está | Efeito novo fora da tabela |
+| D71 | Linha autorada mantém o `Shake` importado do mesmo id (regra geral) | Autorar uma linha `Shake` por efeito |
+| D72 | Sonic Blow: 143 no pacote (`Struck`), anel no 121 | Limitar no código a repetição por golpe |
+| D73 | Névoa Tóxica: 124 na célula do uso; 171 só na unidade | Manter 171 nos dois |
+| D74 | O 125 vira partes em família existente, para as duas skills que já o citam | STR substituto |
+| D75 | Espinhos em `spike_line`, faca em `projectile` | Famílias novas |
+| D76 | Nível -2 no pacote de dano quer dizer sem animação no alvo (comentário do Hercules em `skill.cpp`) | `perblow` ou exceção por skill: o mesmo nível vale para outras skills em área |
+| D77 | Efeitos feitos em código pelo rustnarok viram partes em famílias existentes; se nenhuma servir, parar e perguntar | STR substituto |
+| D78 | Crux Divinum: 245 no pacote (`Struck`), como o 143 (D72) | Limitar no código a repetição por golpe |
+| D79 | Bumerangue: um voo só, saindo do conjurador | `Caster` e `Target` juntos (dois escudos) |
+| D80 | Crux Magnum: a cruz uma vez, no conjurador; o 16 por golpe fica | Tirar também o 16 sem ver diferença no GIF, onde a luz o cobre |
+| D81 | Medir a altura dos str antes de corrigir | Deslocar o 246 e o 251 à mão |
+| D82 | Tinta de corpo é uma capacidade única, decidida com o owner | Imitar o clarão com um sprite por cima |
+| D83 | Punhos Intensos usa a ação de ataque da arma; o GIF vale sobre a tabela, que não tem a skill | Fixar `Attack3` (erra com outra arma) |
+| D84 | Efeitos de combo uma vez por pacote | Limitar no código a repetição por golpe |
+| D85 | Partes em famílias existentes; sem família que sirva, parar e perguntar | STR substituto |
+| D86 | O GIF vale sobre as alturas do rustnarok no 253 | Manter os 60 de altura |
+| D87 | Investigar antes de dar dado ao 254 e ao 514 | Efeito substituto |
+| D88 | Pose só muda depois de comparar no `UnitView` do client, não no palco de teste | Trocar já para `Attack` |
+| D89 | Áreas do Sábio portadas do rustnarok para famílias existentes; sem família que sirva, parar e perguntar | STR substituto; família nova sem consultar o owner |
+| D90 | Skill cujo papel `Casting` já é aura recebe `HideCastAura` (fica só a do `Casting`) | `Casting none` (a aura passaria a depender do elemento no servidor); lista de ids de aura no código do `SkillTimeline` |
+| D91 | Portar 274, 275 e 276 do rustnarok para famílias existentes; sem família que sirva, parar e perguntar. O 227 fica sem desenho | STR substituto; portar o 227, que o GIF não mostra |
+| D92 | O 602 usa a tinta de corpo do D82; o 604 é visual de estado, do BACKLOG | tocar o 604 no uso, sem o estado que o encerra |
+| D93 | `RG_CLOSECONFINE` com `Attack` em `motions` | manter a pose `Skill` |
+| D94 | Texto do Graffiti: proposta ao owner antes de código | desenhar um texto fixo ou uma textura no lugar |
+| D95 | Pose e anel só mudam depois de comparar no client e, o anel, falar com o owner | ajustar o anel só para o Rapto |
+| D96 | A aura de cast segue o `cast` do rustnarok por skill, só em dado (`HideCastAura` e `Casting`); 12 continua sendo a aura do elemento do servidor (D68) | Tabela de aura no código; cor da aura pelo GIF |
+| D97 | Frascos arremessados em `projectile`; o 541 no papel *sucesso* | Fazer o *antes do golpe* tocar sem dano |
+| D98 | 300, o resto do 220 e as nuvens 573 a 575 portados para famílias existentes; sem família que sirva, parar e perguntar | STR substituto |
+| D99 | 500, o vermelho da Poção de Fúria e o piscar do 848 entram na tinta de corpo do D82 | Sprite colorido por cima |
+| D100 | 840 em `performer_cones` e 843 nas duas skills que não o têm, só dado | Família nova |
+| D101 | `Hit 0` em `BA_MUSICALSTRIKE` e `DC_THROWARROW` | Golpe padrão automático para toda skill com dano |
+| D102 | 606, 607 e 848 portados do rustnarok para famílias existentes | STR substituto |
+| D103 | O brilho depois dos cones é desenhado como no GIF, pela tinta de corpo do D82 (owner, 2026-12-11: seguir o GIF), com cor, instante e duração medidos nele | Imitar com um sprite; deixar sem brilho |
+| D104 | Escala só muda depois de medir no palco ou comparar no `UnitView`; a animação segue o GIF (D105 a D107) | Ajustar o dado direto pela imagem |
+| D105 | Depois do uso de uma skill, a ação toca até o fim. A pose seguinte (parada ou prontidão) varia por skill e é pesquisada uma a uma antes do código (owner, 2026-12-11: Heal, Increase AGI e Blessing voltam à parada; Kyrie Eleison, a confirmar, fica em prontidão). Muda o FR-4 da SPEC-0015, emendado junto com o código | Uma só pose para todas as skills (sempre prontidão, D11, ou sempre parada) |
+| D106 | Coluna nova em `motions`: tempo que o último quadro fica; sem limite nas canções, danças e conjuntos (até andar ou outra ação), medido no GIF nos arremessos | Prender a pose ao estado da apresentação no servidor |
+| D107 | Animação por skill é só dado em `motions` (`Cast`, `Use`, fatia), tirada do GIF; a tabela de referência serve de apoio | Pose padrão por job no código |
+
 ## 9. Riscos
 
 | Risco | Mitigação |
@@ -725,15 +1044,15 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | FR | Seções do plano |
 |---|---|
 | FR-1 | 1, 2, 4.3, 4.6, 5, 6, D8, D11 |
-| FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 6, D7, D9, D12 |
+| FR-2 | 1, 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.9, 6, D7, D9, D12, D47 |
 | FR-3 | 4.1, 4.2, 4.4, 4.5, 4.7, 6, D6 |
-| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18 |
-| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32 |
+| FR-4 | 4.1, 4.2, 4.4, 4.5, 4.7, 4.8, 4.9, 6, D4, D5, D14, D15, D17, D18, D39, D40, D43, D51, D53 |
+| FR-5 | 4.1, 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9, 6, 7, D7, D15, D19, D28 a D32, D35 a D38, D44, D45, D48, D49, D50 a D52 |
 | FR-6 | 4.1, 4.2, 4.3, 4.4, 6, D8 |
-| FR-7 | 4.1, 4.2, 4.4, 4.7, 6 |
+| FR-7 | 4.1, 4.2, 4.4, 4.7, 4.9, 6, D45 |
 | FR-8 | 2, 4.4, 4.5, 4.6, 4.8, 4.9, 6, D2, D3, D7, D15 |
 | FR-9 | 3, 4.6, 5, 6, D10 |
-| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27 |
+| FR-10 | 1, 2, 3, 4.4, 4.5, 4.9, 4.10, 4.11, 5, 6, 7, 9, D20, D27, D35, D41, D42, D43, D46, D49 |
 | FR-11 | 1, 2, 3, 4.1, 4.4, 4.5, 4.6, 4.8, 4.9, 5, 6, 7, 9, D2, D14 a D19, D21, D22, D27 a D32 |
 | FR-12 | 1, 2, 3, 4.9, 4.10, 5, 6, 7, 9, D23, D24 |
 | spec §5 (conferência visual) | 2, 3, 4.11, 5, 6, 7, 9, D25, D26 |

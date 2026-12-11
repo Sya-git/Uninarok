@@ -295,3 +295,9 @@ Plan §4.12, §6 (tabela de revisões), D37 a D39, R17. Spec FR-18; FR-15 aponta
 - [x] **T11.6** [quick] (dono) Aceite do FR-18 em um checkout limpo: os quatro iniciais são listados e somente leitura; um preset de usuário mantém sua animação, modo de reprodução e facing, e volta após um domain reload e após uma reinicialização do editor; renomear mantém a aparência; excluí-lo continua removido após uma reinicialização; o preset com um headgear desconhecido mostra esse headgear como ausente com um aviso; `git status` está limpo após salvar um preset de usuário; um segundo checkout não lista nenhum. Também: `Uninarok.Units.Editor` é só editor (asmdef, como o T0.4) e nenhum tipo `UnitComposerPreset` está nos scripts de player. (FR-18)
   *Done when:* o dono verificou cada ponto acima. Não bloqueia fases posteriores.
   *Resultado (2026-11-23):* verificado e aceito pelo dono; nenhuma imagem guardada.
+
+## Fase 12: Espaço de cor Gamma (FR-11; plano D41)
+
+- [x] **T12.1** [quick] Depois da T21.1 da TASKS-0012: o alfa da sombra passa a 0x80 (`UnitShadow`), com um teste que o confere. (FR-11)
+  *Done when:* o teste da sombra passa; a sombra nas capturas de mapa fica como a do original.
+  *Status:* concluída: `UnitShadow.Tint` é (255, 255, 255, 0x80); `UnitShadowTests.UnitShadow_Tint_IsTheActAlpha0x80` (vermelho com 0.69, verde depois) e `UnitViewPlayTests.UnitShadow_ScalesOfTheAcceptance` passam; nas capturas de prontera, prt_fild08 e iz_int a sombra em Gamma fica como a de Linear com 0.69.

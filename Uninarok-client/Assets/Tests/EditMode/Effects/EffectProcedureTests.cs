@@ -20,6 +20,7 @@ namespace Uninarok.Effects.Tests
 
         struct Quad
         {
+            public Vector2 Uv0, Uv1;                       // das pontas P0 e P1
             public Texture Texture;
             public Vector3 P0, P1, P2, P3, Pivot;
             public Color32 Color;
@@ -31,7 +32,7 @@ namespace Uninarok.Effects.Tests
         EffectSettings settings;
         EffectMaterials materials;
         EffectSpriteAnimations sprites;
-        Texture2D spritePage;
+        Texture2D spritePage, angelPage, arrowPage;
         readonly List<UnityEngine.Object> created = new List<UnityEngine.Object>();
 
         // a moldura corrente: cada teste ajusta o que precisa
@@ -40,6 +41,7 @@ namespace Uninarok.Effects.Tests
         int hits;
         float lengthSeconds;
         Vector3 anchorNow, anchorBirth, otherNow, otherBirth;
+        Vector2 anchorFacing;
         float yaw;
 
         [SetUp]
@@ -69,9 +71,52 @@ namespace Uninarok.Effects.Tests
                 new SpriteAnimation.LayerData { Slot = 0, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) },
             };
             animation.MaxLayers = 1;
-            sprites = new EffectSpriteAnimations { Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation : null };
+            // "angel": três quadros de larguras 1, 2 e 3 pixels (4 por unidade) numa página própria, para ver o quadro desenhado.
+            angelPage = Track(new Texture2D(8, 4));
+            var angel = Track(ScriptableObject.CreateInstance<SpriteAnimation>());
+            angel.Sprites = new Sprite[3];
+            angel.Frames = new SpriteAnimation.FrameData[3];
+            angel.Layers = new SpriteAnimation.LayerData[3];
+            for (int i = 0; i < 3; i++)
+            {
+                angel.Sprites[i] = Track(Sprite.Create(angelPage, new Rect(0f, 0f, i + 1, 4f), new Vector2(0.5f, 0.5f), 4f, 0,
+                    SpriteMeshType.FullRect));
+                angel.Frames[i] = new SpriteAnimation.FrameData { FirstLayer = i, LayerCount = 1, EventId = -1 };
+                angel.Layers[i] = new SpriteAnimation.LayerData { Slot = (short)i, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) };
+            }
+            angel.PixelsPerUnit = 4f;
+            angel.FileActionCount = 1;
+            angel.ActionMap = new short[] { 0 };
+            angel.Actions = new[] { new SpriteAnimation.ActionData { FirstFrame = 0, FrameCount = 3, FrameMs = 100f } };
+            angel.MaxLayers = 1;
+            // "arrow": oito ações de um quadro, a ação a com a + 1 pixels de largura (ver a ação desenhada pela largura).
+            arrowPage = Track(new Texture2D(8, 4));
+            var arrow = Track(ScriptableObject.CreateInstance<SpriteAnimation>());
+            arrow.Sprites = new Sprite[8];
+            arrow.Frames = new SpriteAnimation.FrameData[8];
+            arrow.Layers = new SpriteAnimation.LayerData[8];
+            arrow.Actions = new SpriteAnimation.ActionData[8];
+            arrow.ActionMap = new short[8];
+            for (int i = 0; i < 8; i++)
+            {
+                arrow.Sprites[i] = Track(Sprite.Create(arrowPage, new Rect(0f, 0f, i + 1, 4f), new Vector2(0.5f, 0.5f), 4f, 0,
+                    SpriteMeshType.FullRect));
+                arrow.Frames[i] = new SpriteAnimation.FrameData { FirstLayer = i, LayerCount = 1, EventId = -1 };
+                arrow.Layers[i] = new SpriteAnimation.LayerData { Slot = (short)i, ScaleX = 1f, ScaleY = 1f, Tint = new Color32(255, 255, 255, 255) };
+                arrow.Actions[i] = new SpriteAnimation.ActionData { FirstFrame = i, FrameCount = 1, FrameMs = 100f };
+                arrow.ActionMap[i] = (short)i;
+            }
+            arrow.PixelsPerUnit = 4f;
+            arrow.FileActionCount = 8;
+            arrow.MaxLayers = 1;
+            sprites = new EffectSpriteAnimations
+            {
+                Resolver = name => name == "fireball" || name == "particle4" || name == "particle1" ? animation
+                    : name == "angel" ? angel : name == "arrow" ? arrow : null,
+            };
 
             anchorNow = anchorBirth = otherNow = otherBirth = Vector3.zero;
+            anchorFacing = Vector2.zero;
             yaw = 0f;
         }
 
@@ -118,7 +163,7 @@ namespace Uninarok.Effects.Tests
                 Right = rotation * Vector3.right, Up = rotation * Vector3.up, Forward = rotation * Vector3.forward, YawDegrees = yaw,
             };
             return new EffectProcedureFrame(asset, asset.Authored.Params, (tick + 0.5f) * settings.ProcedureTickSeconds, lengthSeconds,
-                cycle, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings);
+                cycle, hits, tick, Seed, anchorNow, anchorBirth, otherNow, otherBirth, false, false, view, settings, anchorFacing);
         }
 
         void Write(in EffectProcedureFrame frame)
@@ -148,6 +193,7 @@ namespace Uninarok.Effects.Tests
                         P0 = vertices[v].Position, P1 = vertices[v + 1].Position,
                         P2 = vertices[v + 2].Position, P3 = vertices[v + 3].Position,
                         Pivot = vertices[v].Pivot, Color = vertices[v].Color,
+                        Uv0 = vertices[v].Uv, Uv1 = vertices[v + 1].Uv,
                     };
                     if (q.Color.a == 0 || (q.P0 == q.P1 && q.P1 == q.P2 && q.P2 == q.P3)) continue;
                     result.Add(q);
@@ -194,7 +240,7 @@ namespace Uninarok.Effects.Tests
         static readonly int[] Launches = { 20, 24, 28, 32 };
         static readonly byte[] LookAlphas = { 254, 180, 130, 80 };
 
-        void BindProjectile(float headingDegrees, float nearCells = 0f)
+        void BindProjectile(float headingDegrees, float nearCells = 0f, bool hitOnArrival = false)
         {
             otherBirth = new Vector3(1f, 2f, 1f);
             float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
@@ -207,7 +253,7 @@ namespace Uninarok.Effects.Tests
             Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
             {
                 SpriteName = "fireball", Action = 0, LaunchTicks = (int[])Launches.Clone(), FlightTicks = 20, RiseCells = 3f,
-                Scale = 1.3f, Looks = looks, NearCells = nearCells, TurnToBearing = true,
+                Scale = 1.3f, Looks = looks, NearCells = nearCells, TurnToBearing = true, HitOnArrival = hitOnArrival,
             }, 6, 0, 1);
         }
 
@@ -243,7 +289,7 @@ namespace Uninarok.Effects.Tests
             }
             Assert.AreEqual(3, Draw(41).Count, "o primeiro já chegou");
             Assert.IsEmpty(Draw(53));
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.Less(procedure.HitTick(asset, 0, Seed), 0);
         }
 
@@ -282,6 +328,171 @@ namespace Uninarok.Effects.Tests
             AssertWriteAllocatesNothing(33);
         }
 
+        // Revisão 2026-12-10 (D59): com HitOnArrival, todo golpe chega com o último lançamento (a Fire Ball dá o golpe ao chegar).
+        [Test]
+        public void Projectile_HitOnArrival_EveryHitIsTheLastArrival_FR13()
+        {
+            BindProjectile(37.5f, hitOnArrival: true);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
+            for (int hit = 0; hit < 3; hit++) Assert.AreEqual(32 + 20, procedure.HitTick(asset, hit, Seed), "golpe " + hit);
+
+            BindProjectile(37.5f);
+            Assert.IsFalse(procedure.UsesHitsOf(asset), "sem HitOnArrival, como hoje");
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+        }
+
+        // Revisão 2026-12-10 (D60): as flechas da Chuva de Flechas (rustnarok arrows.rs): esperam, voam reto da outra ponta
+        // (RiseCells acima) a cada ponto (PointRiseCells acima), a âncora e as células em volta, e a ação segue o rumo.
+        static readonly Vector2Int[] Around =
+        {
+            new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
+            new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
+        };
+        const int ArrowWait = 27, ArrowFlight = 12;
+
+        void BindArrows(bool aimAnchor, Vector2Int[] around, Vector3 anchor, bool byDirection = true, bool hitOnArrival = false)
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            anchorBirth = anchor;
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
+            {
+                SpriteName = "arrow", Action = 0, LaunchTicks = new[] { 0 }, FlightTicks = ArrowFlight, RiseCells = 2f, Scale = 1f,
+                Looks = new[] { Color.white }, AroundCells = around, AimAnchor = aimAnchor, PointRiseCells = 4f,
+                WaitTicks = ArrowWait, ActionByDirection = byDirection, HitOnArrival = hitOnArrival,
+            }, 6, 0, 1);
+        }
+
+        [Test]
+        public void Projectile_Points_WaitThenFlyToTheAnchorAndEachCellAround_FR10()
+        {
+            var anchor = new Vector3(4f, 2.5f, 6f);
+            BindArrows(true, Around, anchor);
+            var rise = Vector3.up * (2f * EffectUnits.GatCell);
+            var pointRise = Vector3.up * (4f * EffectUnits.GatCell);
+            var targets = new List<Vector3> { anchor + pointRise };
+            foreach (var c in Around) targets.Add(anchor + new Vector3(c.x, 0f, c.y) * EffectUnits.GatCell + pointRise);
+
+            Assert.IsEmpty(Draw(ArrowWait - 1), "espera antes do voo");
+            var start = Draw(ArrowWait);
+            Assert.AreEqual(9, start.Count, "a âncora e as oito células, todas no mesmo tick");
+            foreach (var q in start) AssertNear(otherBirth + rise, q.Pivot, 1e-4f, "saem da outra ponta");
+
+            var middle = Draw(ArrowWait + ArrowFlight / 2);
+            Assert.AreEqual(9, middle.Count);
+            foreach (var target in targets)
+                Assert.IsTrue(middle.Exists(q => Vector3.Distance(q.Pivot, Vector3.Lerp(otherBirth + rise, target, 0.5f)) < 1e-3f), "meio do voo a " + target);
+
+            var arrival = Draw(ArrowWait + ArrowFlight);
+            foreach (var target in targets)
+                Assert.IsTrue(arrival.Exists(q => Vector3.Distance(q.Pivot, target) < 1e-3f), "chega a " + target);
+            Assert.IsEmpty(Draw(ArrowWait + ArrowFlight + 1));
+            Assert.GreaterOrEqual(lengthSeconds, (ArrowWait + ArrowFlight + 1) * settings.ProcedureTickSeconds - 1e-4f);
+        }
+
+        [Test]
+        public void Projectile_Points_WithoutAimAnchor_OnlyTheCellsAround_AndHitOnArrivalCountsTheWait_FR10()
+        {
+            BindArrows(false, Around, new Vector3(4f, 2f, 6f), hitOnArrival: true);
+            Assert.AreEqual(8, Draw(ArrowWait + 2).Count);
+            Assert.AreEqual(ArrowWait + ArrowFlight, procedure.HitTick(asset, 0, Seed), "a chegada conta a espera");
+        }
+
+        // A ação mostrada segue a regra das unidades (UnitFacing): 0 de frente para a câmera, depois no sentido horário.
+        int ShownAction(Vector3 towards, float viewYaw)
+        {
+            BindArrows(true, new Vector2Int[0], otherBirth + towards);
+            yaw = viewYaw;
+            var q = Draw(ArrowWait + 1);
+            Assert.AreEqual(1, q.Count);
+            return Mathf.RoundToInt(Vector3.Distance(q[0].P0, q[0].P1) * 4f) - 1;   // largura em pixels − 1 = ação
+        }
+
+        [Test]
+        public void Projectile_ActionByDirection_FollowsTheFlightAsTheCameraSeesIt_FR10()
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            Assert.AreEqual(0, ShownAction(new Vector3(0f, 0f, -3f), 0f), "para o sul, de frente");
+            Assert.AreEqual(4, ShownAction(new Vector3(0f, 0f, 3f), 0f), "para o norte, de costas");
+            Assert.AreEqual(6, ShownAction(new Vector3(3f, 0f, 0f), 0f), "para o leste");
+            Assert.AreEqual(2, ShownAction(new Vector3(-3f, 0f, 0f), 0f), "para o oeste");
+            Assert.AreEqual(4, ShownAction(new Vector3(3f, 0f, 0f), 90f), "leste com a câmera olhando para o leste");
+        }
+
+        [Test]
+        public void Projectile_PointsSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindArrows(true, Around, new Vector3(4f, 2f, 6f));
+            AssertSameFrameWritesTheSame(ArrowWait + 3);
+            AssertWriteAllocatesNothing(ArrowWait + 3);
+        }
+
+        // A pedra do Arremessar Pedra (308; rustnarok prims/throw.rs, STONE_FLING): sem sprite, um quadrado de textura voltado
+        // à câmera que gira por passo e sobe num arco acima da reta (SPEC-0014 FR-10, PLAN-0014 4.9 "Ladrão").
+        static readonly byte[] StoneAlphas = { 55, 80, 105, 255 };
+
+        void BindStone()
+        {
+            otherBirth = new Vector3(1f, 2f, 1f);
+            anchorBirth = otherBirth + new Vector3(2f * EffectUnits.GatCell, 0f, 0f);    // duas células a +x
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            var looks = new Color[4];
+            for (int i = 0; i < looks.Length; i++) looks[i] = new Color32(255, 255, 255, StoneAlphas[i]);
+            Bind(new ProjectileProcedure(), "projectile", new ProjectileParams
+            {
+                SpriteName = "", Texture = 0, LaunchTicks = new[] { 0, 1, 2, 3 }, FlightTicks = 8, RiseCells = 1.6f, Scale = 0.75f,
+                Looks = looks, HopCells = 2f, SpinPerTick = 45f,
+            }, 6, 1, 1);
+        }
+
+        List<Quad> Stone(List<Quad> quads, int index) => quads.FindAll(q => q.Texture == asset.Textures[0] && q.Color.a == StoneAlphas[index]);
+
+        [Test]
+        public void Projectile_TextureFliesInAnArcFromOtherBirthToAnchorBirth_FR10()
+        {
+            BindStone();
+            var rise = new Vector3(0f, 1.6f * EffectUnits.GatCell, 0f);
+            var start = Draw(0);
+            Assert.AreEqual(1, start.Count, "só o primeiro no tick 0");
+            Assert.AreEqual(asset.Textures[0], start[0].Texture, "a textura, sem sprite");
+            AssertNear(otherBirth + rise, start[0].Pivot, 1e-4f, "sai de OtherBirth");
+            Assert.AreEqual(2f * 0.75f * Ro, Vector3.Distance(start[0].P0, start[0].P1), 1e-4f, "lado = 2 × Scale em unidades RO");
+            // No meio do voo (passo 4 de 8) o arco é a altura toda; na chegada volta à reta (até 2° de desvio do rumo, D53).
+            float skew = 2f * 2f * EffectUnits.GatCell * Mathf.Sin(1f * Mathf.Deg2Rad) + 1e-3f;
+            var middle = Stone(Draw(4), 0)[0];
+            AssertNear(Vector3.Lerp(otherBirth, anchorBirth, 0.5f) + rise + Vector3.up * (2f * EffectUnits.GatCell), middle.Pivot, skew, "topo do arco");
+            Assert.AreEqual(otherBirth.y + rise.y + 2f * EffectUnits.GatCell, middle.Pivot.y, 1e-4f, "altura do topo");
+            AssertNear(anchorBirth + rise, Stone(Draw(8), 0)[0].Pivot, skew, "chega a AnchorBirth");
+            Assert.IsEmpty(Stone(Draw(9), 0), "depois de chegar");
+            Assert.AreEqual(4, Draw(3).Count, "os quatro lançados");
+            Assert.AreEqual(1, Stone(Draw(11), 3).Count, "o último lançado chega no tick 11");
+            Assert.IsEmpty(Draw(12));
+        }
+
+        [Test]
+        public void Projectile_TextureSpinsPerStep_FR10()
+        {
+            BindStone();
+            float Turn(int tick)
+            {
+                var q = Stone(Draw(tick), 0)[0];
+                var top = q.P1 - q.P0;
+                return Mathf.Atan2(top.y, top.x) * Mathf.Rad2Deg;
+            }
+            Assert.AreEqual(45f, Mathf.Abs(Mathf.DeltaAngle(Turn(0), Turn(1))), 0.01f, "45° por passo");
+            Assert.AreEqual(90f, Mathf.Abs(Mathf.DeltaAngle(Turn(0), Turn(2))), 0.01f);
+        }
+
+        [Test]
+        public void Projectile_TextureSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindStone();
+            AssertSameFrameWritesTheSame(3);
+            AssertWriteAllocatesNothing(3);
+        }
+
         // ---- fall_per_hit (Fire Bolt, 31) ----
 
         const int ArrowTextures = 6, RingTextureIndex = 6, LandedTicks = 70 - 45;   // LifeTicks − LandedAge
@@ -315,7 +526,7 @@ namespace Uninarok.Effects.Tests
         public void FallPerHit_OneCrossedArrowPerHit_FR13()
         {
             BindFall(1);
-            Assert.IsTrue(procedure.UsesHits);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
             Assert.AreEqual(160 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             Assert.IsEmpty(Arrows(Draw(11)));
             var first = Arrows(Draw(12));
@@ -507,7 +718,7 @@ namespace Uninarok.Effects.Tests
                 Array.Copy(asset.Textures, expected, used);
                 CollectionAssert.AreEquivalent(expected, bound);
                 Assert.AreEqual(100 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
-                Assert.IsFalse(procedure.UsesHits);
+                Assert.IsFalse(procedure.UsesHitsOf(asset));
                 Assert.Less(procedure.HitTick(asset, 0, Seed), 0);
             }
         }
@@ -889,7 +1100,7 @@ namespace Uninarok.Effects.Tests
         public void ArcPerHit_LaunchesOneObjectPerHit_FR13()
         {
             BindArc(3);
-            Assert.IsTrue(procedure.UsesHits);
+            Assert.IsTrue(procedure.UsesHitsOf(asset));
             Assert.AreEqual((ArcFirst + 2 * ArcEvery + ArcFlight) * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             Assert.IsEmpty(Draw(ArcFirst - 1));
             for (int hit = 0; hit < 3; hit++)
@@ -1055,7 +1266,7 @@ namespace Uninarok.Effects.Tests
         public void Burst_DrawsTheDiscAndTwentyRaysWhileTheyLive_FR10()
         {
             BindBurst();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(BurstLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
             for (int tick = 0; tick < BurstLife - 1; tick++)
@@ -1174,7 +1385,7 @@ namespace Uninarok.Effects.Tests
         public void PerformerCones_DrawFourConesInTwoLayersWithTheReferenceAlpha_FR10()
         {
             BindCones();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(ConeLife * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
 
@@ -1257,7 +1468,7 @@ namespace Uninarok.Effects.Tests
         public void SpikeLine_LaysOneSpikeATickFromTheOtherEndToTheAnchor_FR10()
         {
             BindLine();
-            Assert.IsFalse(procedure.UsesHits);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
             Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
             Assert.AreEqual(150 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
 
@@ -1341,6 +1552,853 @@ namespace Uninarok.Effects.Tests
             BindLine();
             AssertSameFrameWritesTheSame(15);
             AssertWriteAllocatesNothing(15);
+        }
+
+        // ---- layered_parts (SPEC-0014 FR-10, D33: 11, 17, 18, 21, 38 e 309; valores e números dos testes de first.rs) ----
+
+        static LayeredAlpha Envelope(float step, float max, int riseTicks, int fallFrom, float fallStep)
+            => new LayeredAlpha { Step = step, Max = max, RiseTicks = riseTicks, FallFrom = fallFrom, FallStep = fallStep };
+
+        static LayeredPart Part(LayeredPartKind kind, int texture, int life, LayeredAlpha alpha) => new LayeredPart
+        {
+            Kind = kind, Texture = texture, Count = 1, LifeTicks = life, Alpha = alpha, Color = Color.white,
+        };
+
+        void BindLayered(int length, bool follows, int textures, params LayeredPart[] parts)
+        {
+            anchorNow = new Vector3(1f, 2f, 3f);
+            anchorBirth = new Vector3(-4f, 0.5f, 1f);
+            otherNow = otherBirth = new Vector3(9f, 0f, 9f);
+            Bind(new LayeredPartsProcedure(), "layered_parts",
+                new LayeredPartsParams { LengthTicks = length, FollowsAnchor = follows, Parts = parts }, 6, textures, 1);
+        }
+
+        float Pixel => EffectUnits.GatCell / settings.PixelsPerCell;
+
+        // Um ponto em pixels de tela a partir da âncora, com y para cima.
+        Vector2 OnScreen(Vector3 point, Vector3 anchor)
+        {
+            var view = Frame(0).View;
+            var d = point - anchor;
+            return new Vector2(Vector3.Dot(d, view.Right), Vector3.Dot(d, view.Up)) / Pixel;
+        }
+
+        static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+        // Endure (11): a crista e os riscos chapados na tela, seguindo a âncora.
+        static LayeredPart[] EndureParts()
+        {
+            var crest = Part(LayeredPartKind.Billboard, 0, 80, Envelope(12.7f, 254f, 20, 53, 254f / 26f));
+            crest.Overlay = crest.Screen = true;
+            crest.Lift = 20f;
+            crest.Half = new Vector2(150f, 150f);
+            crest.HalfSpeed = -5f;
+            crest.HalfCurve = 1f / 18f;
+            crest.HalfTicks = 45;
+            var streaks = Part(LayeredPartKind.Streaks, 1, 40, Envelope(12.7f, 254f, 20, 26, 19.54f));
+            streaks.EveryTicks = 1;
+            streaks.LastTick = 40;
+            streaks.Overlay = streaks.Screen = true;
+            streaks.Lift = 20f;
+            streaks.Width = Fixed(1f);
+            streaks.Length = Fixed(40f);
+            streaks.Distance = Fixed(100f);
+            streaks.DistanceSpeed = -4f;
+            streaks.DistanceCurve = 0.05f;
+            return new[] { crest, streaks };
+        }
+
+        [Test]
+        public void LayeredParts_ScreenCrestShrinksAndFadesAsTheReference_FR10()
+        {
+            BindLayered(80, true, 2, EndureParts());
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+            Assert.AreEqual(80 * settings.ProcedureTickSeconds, lengthSeconds, 1e-4f);
+
+            // Meia largura 145,11, 140,33 e 40 a partir de a = 44; alpha 12, 254 de 19 a 53, 244 em 54, 9 em 78; 79 desenhos.
+            foreach (var (tick, half, alpha) in new[] { (0, 145.11f, 12), (1, 140.33f, 25), (19, 73.33f, 254), (44, 40f, 254),
+                         (45, 40f, 254), (53, 40f, 254), (54, 40f, 244), (78, 40f, 9) })
+            {
+                var crest = With(Draw(tick), asset.Textures[0]);
+                Assert.AreEqual(1, crest.Count, "tick " + tick);
+                var q = crest[0];
+                Assert.AreEqual(half, OnScreen(q.P1, q.P0).x / 2f, 0.01f, "meia largura no tick " + tick);
+                Assert.AreEqual(half, OnScreen(q.P0, q.P3).y / 2f, 0.01f, "meia altura no tick " + tick);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+                var center = OnScreen(q.Center, anchorNow);
+                Assert.AreEqual(0f, center.x, 1e-3f);
+                Assert.AreEqual(20f, center.y, 1e-3f, "20 pixels acima dos pés de agora");
+            }
+            Assert.IsEmpty(With(Draw(79), asset.Textures[0]), "o fim do efeito corta a vida");
+        }
+
+        [Test]
+        public void LayeredParts_ScreenStreaksCloseInRadiallyAsTheReference_FR10()
+        {
+            BindLayered(80, true, 2, EndureParts());
+            foreach (int tick in new[] { 0, 10, 20 })
+                Assert.AreEqual(tick + 1, With(Draw(tick), asset.Textures[1]).Count, "um risco por tick, tick " + tick);
+
+            // O risco nascido em 0: raio d − 4n + 0,05 n(n + 1) com d = 100; alpha 254 em 19 e 26, 234 em 27.
+            foreach (var (tick, radius, alpha) in new[] { (0, 96.1f, 12), (19, 41f, 254), (26, 29.8f, 254), (27, 28.6f, 234) })
+            {
+                var q = With(Draw(tick), asset.Textures[1])[0];
+                var center = OnScreen(q.Center, anchorNow) - new Vector2(0f, 20f);
+                Assert.AreEqual(radius, center.magnitude, 0.01f, "raio no tick " + tick);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+                // o comprimento é radial, com o topo (v 1) para fora
+                var along = OnScreen((q.P0 + q.P1) * 0.5f, anchorNow) - OnScreen((q.P2 + q.P3) * 0.5f, anchorNow);
+                Assert.AreEqual(80f, along.magnitude, 0.01f, "comprimento no tick " + tick);
+                Assert.AreEqual(1f, Vector2.Dot(along.normalized, center.normalized), 1e-3f, "radial no tick " + tick);
+            }
+        }
+
+        // Magnum Break (17): dois anéis por cima da cena e a cúpula que gira, onde a âncora nasceu.
+        static LayeredPart[] MagnumParts()
+        {
+            var alpha = Envelope(16.93f, 254f, 15, 14, 16.93f);
+            var ring = Part(LayeredPartKind.GroundRing, 0, 30, alpha);
+            ring.Overlay = true;
+            ring.RadiusSpeed = 1.75f;
+            ring.RadiusCurve = -0.0145833f;
+            ring.MaxWidth = 12f;
+            ring.Segments = 10;
+            var dome = Part(LayeredPartKind.Dome, 1, 30, alpha);
+            dome.RadiusSpeed = 1.15f;
+            dome.RadiusCurve = -0.0095833f;
+            dome.Rows = 5;
+            dome.Segments = 10;
+            dome.TurnPerTick = 3f;
+            return new[] { ring, ring, dome };
+        }
+
+        [Test]
+        public void LayeredParts_GroundRingsGrowAsTheReference_FR10()
+        {
+            BindLayered(30, false, 2, MagnumParts());
+            foreach (var (tick, alpha) in new[] { (0, 16), (14, 253), (15, 237), (28, 16) })
+            {
+                var quads = Draw(tick);
+                Assert.AreEqual(20, With(quads, asset.Textures[0]).Count, "dois anéis de 10 setores no tick " + tick);
+                Assert.AreEqual(50, With(quads, asset.Textures[1]).Count, "5 × 10 células no tick " + tick);
+                Assert.IsTrue(quads.TrueForAll(q => q.Color.a == alpha), "alpha no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(29), "29 desenhos");
+
+            // R 1,721 em a = 0, 11,433 em 6, 25,29 em 16, 38,06 em 28; disco até 6, 12 de largura a partir de 7.
+            foreach (var (tick, outer) in new[] { (0, 1.721f), (6, 11.433f), (16, 25.29f), (28, 38.06f) })
+            {
+                var ring = With(Draw(tick), asset.Textures[0]);
+                Assert.AreEqual(outer, Flat(ring[0].P2, anchorBirth) / Ro, 0.01f, "raio de fora no tick " + tick);
+                Assert.AreEqual(anchorBirth.y, ring[0].P2.y, 1e-5f, "deitado nos pés de quando nasceu");
+            }
+            Assert.Less(Flat(With(Draw(6), asset.Textures[0])[0].P0, anchorBirth), 1e-3f);
+            var seven = With(Draw(7), asset.Textures[0])[0];
+            Assert.AreEqual(Flat(seven.P3, anchorBirth) / Ro - 12f, Flat(seven.P0, anchorBirth) / Ro, 0.01f);
+        }
+
+        [Test]
+        public void LayeredParts_DomeGrowsAndTurnsAsTheReference_FR10()
+        {
+            BindLayered(30, false, 2, MagnumParts());
+            // Raio 1,131 em a = 0 e 25,01 em 28; o polo de baixo é um furo de 1°.
+            foreach (var (tick, radius) in new[] { (0, 1.131f), (28, 25.01f) })
+            {
+                var dome = With(Draw(tick), asset.Textures[1]);
+                float widest = 0f, lowest = float.MaxValue;
+                foreach (var q in dome)
+                    foreach (var p in Corners(q))
+                    {
+                        widest = Mathf.Max(widest, Vector3.Distance(p, anchorBirth) / Ro);
+                        lowest = Mathf.Min(lowest, (p.y - anchorBirth.y) / Ro);
+                    }
+                Assert.AreEqual(radius, widest, 0.01f, "raio no tick " + tick);
+                Assert.AreEqual(-radius * Mathf.Sin(89f * Mathf.Deg2Rad), lowest, 0.01f, "polo no tick " + tick);
+            }
+            // Gira 3(a + 1)°: o primeiro ponto da segunda linha a 3° em a = 0 e 30° em 9 (rumo da referência: +x de −z).
+            foreach (var (tick, yaw) in new[] { (0, 3f), (9, 30f) })
+            {
+                var p = With(Draw(tick), asset.Textures[1])[10].P0 - anchorBirth;
+                Assert.AreEqual(yaw, Mathf.Atan2(p.x, -p.z) * Mathf.Rad2Deg, 0.01f, "giro no tick " + tick);
+            }
+        }
+
+        // Steal (18): fagulhas que correm, sobem, caem e quicam; os valores fixos são os de rand = 0 da referência, sem a
+        // inclinação (o raio no chão fica d + corrida, seja qual for o rumo sorteado).
+        static LayeredPart Sparks()
+        {
+            var sparks = Part(LayeredPartKind.Particles, 0, 50, Envelope(0f, 254f, 0, 33, 15.875f));
+            sparks.SpriteName = "particle1";
+            sparks.Count = 10;
+            sparks.Lift = 10f;
+            sparks.Around = Fixed(4f);
+            sparks.Tilt = Fixed(0f);
+            sparks.Run = Fixed(0.5f);
+            sparks.Rise = Fixed(0.6f);
+            sparks.Scale = Fixed(1f);
+            sparks.RunDragTicks = 100f;
+            sparks.RiseDragTicks = 25f;
+            sparks.Bounce = 1.5f;
+            sparks.ShrinkTicks = 50f;
+            return sparks;
+        }
+
+        [Test]
+        public void LayeredParts_ParticlesRunRiseAndFadeAsTheReference_FR10()
+        {
+            BindLayered(50, false, 0, Sparks());
+            Assert.AreEqual(10, Draw(0).Count);
+            // n = 25: subida 0,6 n (1 − (n + 1)/50) = 7,2 sobre a altura 10; corrida 0,5 (n − n(n + 1)/200) = 10,875 além de 4.
+            foreach (var q in Draw(24))
+            {
+                Assert.AreEqual(17.2f, (q.Pivot.y - anchorBirth.y) / Ro, 1e-3f, "altura");
+                Assert.AreEqual(14.875f, Flat(q.Pivot, anchorBirth) / Ro, 1e-3f, "corrida");
+            }
+            foreach (var (tick, alpha) in new[] { (33, 254), (34, 238), (48, 15) })
+                Assert.IsTrue(Draw(tick).TrueForAll(q => q.Color.a == alpha), "alpha no tick " + tick);
+            Assert.IsEmpty(Draw(49), "vida cortada pelo fim do efeito");
+        }
+
+        [Test]
+        public void LayeredParts_ParticlesBounceOffTheFeetAndRiseByTheirDrag_FR10()
+        {
+            var bounce = Sparks();
+            bounce.Lift = 0.5f;
+            bounce.Rise = Fixed(-1f);
+            bounce.RiseDragTicks = 0f;
+            BindLayered(50, false, 0, bounce);
+            Assert.AreEqual(-0.5f, (Draw(0)[0].Pivot.y - anchorBirth.y) / Ro, 1e-4f, "desce abaixo dos pés");
+            Assert.AreEqual(-0.5f + 1f / 1.5f, (Draw(1)[0].Pivot.y - anchorBirth.y) / Ro, 1e-4f, "quica com 1/1,5 da velocidade");
+
+            // Detoxify (21): subida v0 (n − n(n + 1)/160) com v0 0,3: 8,775 em n = 39; a cada 5 ticks.
+            var rise = Part(LayeredPartKind.Particles, 0, 40, Envelope(25.4f, 254f, 10, 31, 31.75f));
+            rise.SpriteName = "particle1";
+            rise.EveryTicks = 5;
+            rise.LastTick = 60;
+            rise.Around = Fixed(2f);
+            rise.Rise = Fixed(0.3f);
+            rise.RiseDragTicks = 80f;
+            rise.Scale = Fixed(0.4f);
+            BindLayered(100, false, 0, rise);
+            var drawn = Draw(38);
+            Assert.AreEqual(8, drawn.Count, "nascidos em 0, 5 … 35");
+            Assert.AreEqual(8.775f, (drawn[0].Pivot.y - anchorBirth.y) / Ro, 1e-3f);
+            Assert.AreEqual(2f, Flat(drawn[0].Pivot, anchorBirth) / Ro, 1e-3f, "não corre");
+        }
+
+        // Chutar Areia (310; first.rs SPRINKLE_SAND): partículas sem sprite, quadrados de textura voltados à câmera que nascem
+        // em 10 ticks, sobem, derivam e giram; alpha +15 por tick até 135 e −3 por tick depois (sparkle_alpha).
+        static LayeredPart Sand()
+        {
+            var sand = Part(LayeredPartKind.Particles, 0, 53, Envelope(15f, 135f, 9, 8, 3f));
+            sand.FirstTick = 2;
+            sand.EveryTicks = 1;
+            sand.LastTick = 11;
+            sand.Count = 8;
+            sand.Color = new Color32(0xFA, 0xFA, 0x96, 0xFF);
+            sand.Additive = true;
+            sand.Around = Fixed(0f);
+            sand.Tilt = Fixed(0f);
+            sand.Run = Fixed(0.05f);
+            sand.Rise = Fixed(0.3f);
+            sand.Scale = Fixed(0.25f);
+            sand.SpinPerTick = -5f;
+            return sand;
+        }
+
+        [Test]
+        public void LayeredParts_TextureParticlesRiseDriftAndFadeLikeTheSand_FR10()
+        {
+            BindLayered(300, false, 1, Sand());
+            Assert.IsEmpty(Draw(1), "nada antes do tick 2");
+            var first = Draw(2);
+            Assert.AreEqual(8, first.Count, "oito nascem no tick 2");
+            Assert.IsTrue(first.TrueForAll(q => q.Texture == asset.Textures[0]), "a textura da parte, sem sprite");
+            Assert.AreEqual(new Color32(0xFA, 0xFA, 0x96, 15), first[0].Color);
+            Assert.AreEqual(2f * 0.25f * Ro, Vector3.Distance(first[0].P0, first[0].P1), 1e-4f, "lado = 2 × Scale em unidades RO");
+
+            // Os nascidos no tick 2, no tick 20: idade 18, 19 passos; alpha 135 − 3 × 10; altura 0,3 × 19; deriva 0,05 × 19.
+            var drawn = Draw(20);
+            Assert.AreEqual(80, drawn.Count, "todos nascidos");
+            var oldest = drawn.FindAll(q => q.Color.a == 105);
+            Assert.AreEqual(8, oldest.Count);
+            foreach (var q in oldest)
+            {
+                Assert.AreEqual(5.7f, (q.Pivot.y - anchorBirth.y) / Ro, 1e-3f, "altura");
+                Assert.AreEqual(0.95f, Flat(q.Pivot, anchorBirth) / Ro, 1e-3f, "deriva");
+            }
+            Assert.AreEqual(3, Draw(54).Find(q => Mathf.Abs((q.Pivot.y - anchorBirth.y) / Ro - 15.9f) < 1e-3f).Color.a, "idade 52: alpha 3");
+            Assert.AreEqual(72, Draw(55).Count, "os do tick 2 já se foram");
+            Assert.IsEmpty(Draw(64));
+        }
+
+        [Test]
+        public void LayeredParts_TextureParticlesSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(300, false, 1, Sand());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
+        // First Aid (309): um brilho voltado à câmera, 12 acima, que oscila de tamanho.
+        [Test]
+        public void LayeredParts_WorldBillboardGlowsAsTheReference_FR10()
+        {
+            var glow = Part(LayeredPartKind.Billboard, 0, 299, Envelope(4f, 80f, 20, 99, 1f));
+            glow.Color = new Color32(0x96, 0x96, 0xFA, 0xFF);
+            glow.Additive = true;
+            glow.Lift = 12f;
+            glow.Half = new Vector2(10f, 10f) / Mathf.Sqrt(2f);
+            glow.RandomSpin = true;
+            glow.Wobble = 0.05f;
+            glow.WobbleSpeed = 3f;
+            BindLayered(299, false, 1, glow);
+
+            var q = Draw(0)[0];
+            AssertNear(anchorBirth + Vector3.up * (12f * Ro), q.Pivot, 1e-4f, "12 acima dos pés de quando nasceu");
+            Assert.That(Vector3.Distance(q.P0, q.P2) * 0.5f / Ro, Is.InRange(9.5f - 1e-3f, 10.5f + 1e-3f), "meia diagonal 10 ± 0,5");
+            Assert.AreEqual(new Color32(0x96, 0x96, 0xFA, 4), q.Color);
+            // alpha 4 por tick até 80 em n = 20, 80 até 100, 79 em 101, 1 em 179, 0 em 180: 179 desenhos visíveis
+            foreach (var (n, alpha) in new[] { (20, 80), (100, 80), (101, 79), (179, 1) })
+                Assert.AreEqual(alpha, Draw(n - 1)[0].Color.a, "n = " + n);
+            int visible = 0;
+            for (int tick = 0; tick < 299; tick++) visible += Draw(tick).Count;
+            Assert.AreEqual(179, visible);
+        }
+
+        // Decrease AGI (38): a placa que desce na tela e as faixas cruzadas que caem.
+        static LayeredPart[] DecreaseAgiParts()
+        {
+            var sign = Part(LayeredPartKind.Billboard, 0, 100, Envelope(13.33f, 200f, 14, 84, 13.33f));
+            sign.Overlay = sign.Screen = true;
+            sign.Lift = 80f;
+            sign.LiftSpeed = -1f;
+            sign.LiftCurve = 0.005f;
+            sign.Half = new Vector2(40f, 10f);
+            var blades = Part(LayeredPartKind.Streaks, 1, 50, Envelope(10f, 200f, 20, 29, 10f));
+            blades.Crossed = true;
+            blades.EveryTicks = 2;
+            blades.LastTick = 50;
+            blades.Lift = 20f;
+            blades.LiftCurve = -0.0075f;
+            blades.Width = Fixed(0.18f);
+            blades.Length = Fixed(3f);
+            blades.Distance = Fixed(2f);
+            return new[] { sign, blades };
+        }
+
+        [Test]
+        public void LayeredParts_SinkingSignAndFallingCrossedBlades_FR10()
+        {
+            BindLayered(100, true, 2, DecreaseAgiParts());
+            // A placa: 79,01 acima em a = 0, 30,5 em 98; 80 × 20 pixels; alpha 13, 200, 200, 13.
+            foreach (var (tick, alpha) in new[] { (0, 13), (14, 200), (84, 200), (98, 13) })
+            {
+                var q = With(Draw(tick), asset.Textures[0])[0];
+                float expected = 80f - (tick + 1) + 0.005f * (tick + 1) * (tick + 2);
+                Assert.AreEqual(expected, OnScreen(q.Center, anchorNow).y, 0.01f, "altura no tick " + tick);
+                if (tick == 0) Assert.AreEqual(79.01f, expected, 1e-3f);
+                if (tick == 98) Assert.AreEqual(30.5f, expected, 1e-3f);
+                Assert.AreEqual(80f, OnScreen(q.P1, q.P0).x, 0.01f);
+                Assert.AreEqual(20f, OnScreen(q.P0, q.P3).y, 0.01f);
+                Assert.AreEqual(alpha, q.Color.a, "alpha no tick " + tick);
+            }
+            Assert.IsEmpty(With(Draw(99), asset.Textures[0]));
+
+            Assert.AreEqual(2, With(Draw(0), asset.Textures[1]).Count, "duas faixas por risco");
+            Assert.AreEqual(4, With(Draw(2), asset.Textures[1]).Count);
+            // O risco nascido em 0 cai 0,0075 n(n + 1): topo 20 + 3 − 19,125 em n = 50; a 2 do centro; alpha 10 em 48.
+            var blade = With(Draw(48), asset.Textures[1]);
+            float top = Mathf.Max(blade[0].P0.y, blade[0].P1.y) - anchorNow.y;
+            Assert.AreEqual(20f + 3f - 0.0075f * 49f * 50f, top / Ro, 1e-3f);
+            Assert.AreEqual(2f, Flat(blade[0].Center, anchorNow) / Ro, 1e-3f);
+            Assert.AreEqual(10, blade[0].Color.a);
+            Assert.AreEqual(0.36f, Vector3.Distance(blade[0].P0, blade[0].P1) / Ro, 1e-4f, "largura 2 × 0,18");
+            AssertNear(blade[0].Center, blade[1].Center, 1e-5f, "as duas faixas se cruzam");
+        }
+
+        // Lock-on (60) e marcador de célula (513): um quadrado deitado nos pés, que gira e muda de cor com a idade.
+        static LayeredPart Decal(Color from, Color to, float colorTicks)
+        {
+            var decal = Part(LayeredPartKind.GroundDecal, 0, 600, Envelope(255f, 255f, 1, 600, 0f));
+            decal.Half = new Vector2(7.5f, 7.5f);
+            decal.Lift = 0.2f;
+            decal.TurnPerTick = 9.6f;
+            decal.Color = from;
+            decal.ColorB = to;
+            decal.ColorTicks = colorTicks;
+            return decal;
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalLiesOnTheFeetAndTurnsPerTick_FR10()
+        {
+            BindLayered(600, false, 1, Decal(Color.white, Color.white, 0f));
+            foreach (int tick in new[] { 0, 4, 300, 598 })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(1, drawn.Count, "um quadrado no tick " + tick);
+                var q = drawn[0];
+                Assert.AreEqual(asset.Textures[0], q.Texture);
+                AssertNear(anchorBirth + Vector3.up * (0.2f * Ro), q.Center, 1e-4f, "0,2 acima dos pés de quando nasceu, tick " + tick);
+                foreach (var p in Corners(q))
+                {
+                    Assert.AreEqual(anchorBirth.y + 0.2f * Ro, p.y, 1e-5f, "deitado no tick " + tick);
+                    Assert.AreEqual(7.5f * Mathf.Sqrt(2f), Flat(p, anchorBirth) / Ro, 1e-3f, "meia diagonal no tick " + tick);
+                }
+                Assert.AreEqual(15f, Vector3.Distance(q.P0, q.P1) / Ro, 1e-3f, "lado de 15 no tick " + tick);
+            }
+            // O canto P1 (−h, h) da referência gira 9,6(a + 1)°: rumo −45° + 9,6° em a = 0 e −45° + 48° em 4 (+x de −z).
+            foreach (var (tick, bearing) in new[] { (0, -45f + 9.6f), (4, -45f + 48f) })
+            {
+                var d = Draw(tick)[0].P1 - anchorBirth;
+                Assert.AreEqual(bearing, Mathf.Atan2(d.x, -d.z) * Mathf.Rad2Deg, 0.01f, "giro no tick " + tick);
+            }
+            Assert.IsEmpty(Draw(599), "o fim do efeito corta a vida");
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalDrawsBeforeTheUnits_D64()
+        {
+            // O lock-on e o marcador de célula ficam no chão: as unidades em cima deles os cobrem.
+            BindLayered(600, false, 1, Decal(Color.white, Color.white, 0f));
+            Draw(0);
+            var shared = go.GetComponent<MeshRenderer>().sharedMaterials;
+            Assert.AreEqual(settings.BeforeEntitiesQueue, shared[0].renderQueue);
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalFollowsTheAnchorWhenAsked_FR10()
+        {
+            BindLayered(600, true, 1, Decal(Color.white, Color.white, 0f));
+            AssertNear(anchorNow + Vector3.up * (0.2f * Ro), Draw(10)[0].Center, 1e-4f, "segue a âncora de agora");
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalChangesColourWithAge_FR10()
+        {
+            // Período de 40 ticks: n = 10 é o pico (ColorB), n = 30 e n = 40 ficam em Color; o alpha da cor multiplica a envoltória.
+            BindLayered(600, false, 1, Decal(new Color32(255, 255, 255, 128), new Color32(255, 255, 255, 168), 40f));
+            foreach (var (n, alpha) in new[] { (10, 168), (20, 128), (30, 128), (40, 128) })
+                Assert.AreEqual(alpha, Draw(n - 1)[0].Color.a, "alpha em n = " + n);
+
+            BindLayered(600, false, 1, Decal(new Color(0f, 1f, 1f), new Color(1f, 0f, 0f), 40f));
+            Assert.AreEqual(new Color32(255, 0, 0, 255), Draw(9)[0].Color, "vermelho no pico");
+            Assert.AreEqual(new Color32(0, 255, 255, 255), Draw(29)[0].Color, "ciano na meia onda de baixo");
+            var mid = Draw(4)[0].Color;                       // n = 5: sen 45°
+            Assert.AreEqual(0.7071f * 255f, mid.r, 1f);
+            Assert.AreEqual(0.2929f * 255f, mid.g, 1f);
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalWithoutSizeIsALayoutProblem_FR10()
+        {
+            var flat = Decal(Color.white, Color.white, 0f);
+            flat.Half = new Vector2(7.5f, 0f);
+            asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Procedural;
+            asset.Authored = new AuthoredData
+            {
+                Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                Params = new LayeredPartsParams { LengthTicks = 600, Parts = new[] { flat } },
+            };
+            asset.Textures = new[] { Track(new Texture2D(2, 2)) };
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+            Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem));
+            StringAssert.Contains("invalid part 0", problem);
+        }
+
+        [Test]
+        public void LayeredParts_GroundDecalSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(600, true, 1, Decal(new Color(0f, 1f, 1f), new Color(1f, 0f, 0f), 37.5f));
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
+        [Test]
+        public void LayeredParts_MoreThanOneParticlePartIsALayoutProblem_FR10()
+        {
+            asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+            asset.Kind = EffectKind.Procedural;
+            asset.Authored = new AuthoredData
+            {
+                Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                Params = new LayeredPartsParams { LengthTicks = 50, Parts = new[] { Sparks(), Sparks() } },
+            };
+            asset.Textures = new Texture2D[0];
+            writer.BeginLayout();
+            var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+            Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem));
+            StringAssert.Contains("particle", problem);
+        }
+
+        // Blessing (42; effects.rs BLESSING_*): anjos que são quadros de sprite animados a partir do nascimento, faíscas que
+        // pulsam e se afastam subindo, e o brilho deitado nos pés.
+        static LayeredPart Angel(int born, float alpha)
+        {
+            var angel = Part(LayeredPartKind.Billboard, 0, 150, Envelope(alpha, alpha, 1, 130 - born, alpha / 20f));
+            angel.SpriteName = "angel";
+            angel.FrameMs = 30f;
+            angel.FirstTick = born;
+            angel.Lift = 25f;
+            angel.Scale = Fixed(1f);
+            return angel;
+        }
+
+        static LayeredPart BlessingSparkles()
+        {
+            var sparkles = Part(LayeredPartKind.Particles, 0, 80, Envelope(255f, 255f, 1, 80, 0f));
+            sparkles.SpriteName = "particle1";
+            sparkles.EveryTicks = 4;
+            sparkles.LastTick = 148;
+            sparkles.Lift = 4.9f;
+            sparkles.Around = Fixed(-0.2f);
+            sparkles.Tilt = Fixed(0f);
+            sparkles.Run = Fixed(0.2f);
+            sparkles.Rise = Fixed(0.1f);
+            sparkles.Scale = Fixed(1f);
+            sparkles.PulseTicks = 20f;
+            return sparkles;
+        }
+
+        [Test]
+        public void LayeredParts_SpriteBillboardAnimatesFromItsBirth_FR10()
+        {
+            BindLayered(150, true, 0, Angel(3, 200f));
+            Assert.IsEmpty(Draw(2), "ainda não nasceu");
+            // Quadro ⌊idade × 16 / 30⌋ módulo 3: 0 na idade 0, 1 na idade 2 (32 ms), 2 na idade 4 (64 ms), 0 na idade 6 (96 ms).
+            foreach (var (tick, width) in new[] { (3, 1), (5, 2), (7, 3), (9, 1) })
+            {
+                var drawn = Draw(tick);
+                Assert.AreEqual(1, drawn.Count, "um anjo no tick " + tick);
+                var q = drawn[0];
+                Assert.AreEqual(angelPage, q.Texture);
+                AssertNear(anchorNow + Vector3.up * (25f * Ro), q.Pivot, 1e-4f, "25 acima dos pés de agora, tick " + tick);
+                Assert.AreEqual(width / 4f, Vector3.Distance(q.P0, q.P1), 1e-4f, "quadro no tick " + tick);
+            }
+            // Alpha 200 até o tick 130, depois some nos últimos 20 ticks do efeito: 190 em 131, 20 em 148; 149 já não desenha.
+            foreach (var (tick, alpha) in new[] { (3, 200), (130, 200), (131, 190), (148, 20) })
+                Assert.AreEqual(alpha, Draw(tick)[0].Color.a, "alpha no tick " + tick);
+            Assert.IsEmpty(Draw(149));
+        }
+
+        [Test]
+        public void LayeredParts_PulseScalesTheAlphaAndSparklesDriftOutAndUp_FR10()
+        {
+            BindLayered(150, true, 0, BlessingSparkles());
+            // |sen(180° × a / 20)|: 0 na idade 0 (não desenha), 255 em 10, 180 em 5; deriva 0,2 a e altura 5 + 0,1 a.
+            Assert.IsEmpty(Draw(0));
+            var first = Draw(10);
+            Assert.AreEqual(3, first.Count, "nascidas em 0, 4 e 8");
+            var oldest = first.Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 2f) < 1e-3f);
+            Assert.AreEqual(255, oldest.Color.a, "pico do pulso na idade 10");
+            Assert.AreEqual(6f, (oldest.Pivot.y - anchorNow.y) / Ro, 1e-3f, "altura 5 + 0,1 × 10");
+            var five = Draw(5).Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 1f) < 1e-3f);
+            Assert.AreEqual(180, five.Color.a, 1, "sen 45° na idade 5");
+            var thirty = Draw(30).Find(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 6f) < 1e-3f);
+            Assert.AreEqual(8f, (thirty.Pivot.y - anchorNow.y) / Ro, 1e-3f, "altura na idade 30");
+            Assert.IsFalse(Draw(20).Exists(q => Mathf.Abs(Flat(q.Pivot, anchorNow) / Ro - 4f) < 1e-3f), "pulso zero na idade 20");
+        }
+
+        [Test]
+        public void LayeredParts_SpritePartsDrawEachInItsOwnBatches_FR10()
+        {
+            var glow = Part(LayeredPartKind.GroundDecal, 0, 150, Envelope(3.3f, 100f, 31, 120, 10f / 3f));
+            glow.Half = new Vector2(10f, 10f);
+            glow.Lift = 0.2f;
+            glow.Overlay = true;
+            glow.Color = new Color32(0x20, 0xB0, 0xE8, 0xFF);
+            BindLayered(150, true, 1, glow, Angel(0, 200f), Angel(3, 182f), Angel(6, 164f), Angel(9, 146f), BlessingSparkles());
+
+            var drawn = Draw(12);
+            Assert.AreEqual(1, With(drawn, asset.Textures[0]).Count, "o brilho");
+            Assert.AreEqual(new Color32(0x20, 0xB0, 0xE8, 42), With(drawn, asset.Textures[0])[0].Color, "sobe 3,3 por tick: 42 na idade 12");
+            var angels = With(drawn, angelPage);
+            Assert.AreEqual(4, angels.Count, "quatro anjos");
+            CollectionAssert.AreEquivalent(new byte[] { 200, 182, 164, 146 }, angels.ConvertAll(q => q.Color.a));
+            Assert.AreEqual(3, With(drawn, spritePage).Count, "faíscas de idade 12, 8 e 4 (a de idade 0 tem pulso zero)");
+        }
+
+        [Test]
+        public void LayeredParts_SpriteBillboardOnTheScreenOrWithAnUnknownSpriteIsALayoutProblem_FR10()
+        {
+            foreach (var (name, screen) in new[] { ("angel", true), ("nothing", false) })
+            {
+                var angel = Angel(0, 200f);
+                angel.SpriteName = name;
+                angel.Screen = screen;
+                asset = Track(ScriptableObject.CreateInstance<EffectAsset>());
+                asset.Kind = EffectKind.Procedural;
+                asset.Authored = new AuthoredData
+                {
+                    Procedure = "layered_parts", SrcBlend = 5, DstBlend = 6,
+                    Params = new LayeredPartsParams { LengthTicks = 150, Parts = new[] { angel } },
+                };
+                asset.Textures = new Texture2D[0];
+                writer.BeginLayout();
+                var layout = new EffectLayoutBuilder(writer, materials, asset, sprites);
+                Assert.IsFalse(new LayeredPartsProcedure().Layout(asset, 1, ref layout, out _, out string problem), name);
+                Assert.IsNotNull(problem, name);
+            }
+        }
+
+        [Test]
+        public void LayeredParts_BlessingSameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindLayered(150, true, 0, Angel(0, 200f), Angel(3, 182f), BlessingSparkles());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
+        [Test]
+        public void LayeredParts_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            var parts = new List<LayeredPart>(EndureParts());
+            foreach (var part in MagnumParts())
+            {
+                var moved = part;
+                moved.Texture += 2;
+                parts.Add(moved);
+            }
+            parts.Add(Sparks());
+            BindLayered(80, true, 4, parts.ToArray());
+            AssertSameFrameWritesTheSame(20);
+            AssertWriteAllocatesNothing(20);
+        }
+
+        // ---- hit_spark (golpe padrão, 0, e escuro, 180; rustnarok effects.rs HitSpark; PLAN-0012 §4.14, D62, D63) ----
+
+        const int HitTicks = 50, HitRingTicks = 10;
+        const float HitHeightRo = 10f, HitInnerRo = 5f, HitOuterRo = 10f, HitFunnelRo = 3.5f;
+
+        HitSparkParams HitParams(Color sparkColor) => new HitSparkParams
+        {
+            LengthTicks = HitTicks, RingTexture = 0, RingTicks = HitRingTicks, RingHeightRo = HitHeightRo,
+            RingInnerRo = HitInnerRo, RingOuterRo = HitOuterRo, RingFunnelRo = HitFunnelRo, RingSides = 10,
+            SparkSprite = "particle1", SparkColor = sparkColor, SparkScale = new EffectRange { Min = 0.6f, Max = 1.6f },
+        };
+
+        // O alvo (âncora) virado para `headingDegrees` ao nascer (D63) e quem golpeia (outra ponta) 90° ao lado, para provar que
+        // a outra ponta não conta; as pontas de agora também não (o golpe fica onde nasceu).
+        void BindHit(float headingDegrees, bool withFacing = true, Color? sparkColor = null)
+        {
+            anchorBirth = new Vector3(1f, 2f, 1f);
+            float rad = headingDegrees * Mathf.Deg2Rad;               // rumo de bússola: 0 = +z, 90 = +x
+            anchorFacing = withFacing ? new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) : Vector2.zero;
+            float side = rad + 0.5f * Mathf.PI;
+            otherBirth = anchorBirth + new Vector3(Mathf.Sin(side), 0.7f, Mathf.Cos(side)) * Distance;
+            anchorNow = anchorBirth + new Vector3(3f, 0f, -2f);
+            otherNow = otherBirth + new Vector3(-2f, 0f, 3f);
+            Bind(new HitSparkProcedure(), "hit_spark", HitParams(sparkColor ?? Color.white), 6, 1, 1);
+        }
+
+        Vector3 HitWay() => anchorFacing.sqrMagnitude > 1e-8f ? new Vector3(anchorFacing.x, 0f, anchorFacing.y) : Vector3.back;
+
+        // A referência: o anel anda 0,7 − 0,035 k no passo k, com um passo dado antes de ser desenhado (ring_travel).
+        static float HitRingTravel(int tick)
+        {
+            float sum = 0f;
+            for (int k = 1; k <= Mathf.Min(tick, HitRingTicks - 1) + 1; k++) sum += 0.7f - 0.035f * k;
+            return sum;
+        }
+
+        // A referência reescrita como simulação por tick (Spark::path): a posição, em RO a partir dos pés, no tick desenhado.
+        static Vector3 HitSparkPlace(in HitSparkProcedure.Spark s, int tick)
+        {
+            var heading = new Vector3(Mathf.Sin(s.Yaw), Mathf.Cos(s.Yaw) * Mathf.Sin(s.Pitch), Mathf.Cos(s.Yaw) * Mathf.Cos(s.Pitch));
+            var place = heading * s.Out + Vector3.up * s.Height;
+            if (!s.Back)
+            {
+                float n = tick + 1;
+                return place + heading * (s.Speed * (n - n * (n + 1f) / (4f * s.Life)));
+            }
+            float up = s.Rise;
+            for (int step = 1; step <= tick + 1; step++)
+            {
+                float speed = s.Speed * (1f - 0.5f * step / s.Life);
+                up -= 2f * s.Rise / s.Life;
+                place += new Vector3(Mathf.Sin(s.Yaw) * speed, up, Mathf.Cos(s.Yaw) * speed);
+                if (up < 0f && place.y < 0f) up /= -1.5f;
+            }
+            return place;
+        }
+
+        List<Quad> HitRing(int tick) => With(Draw(tick), asset.Textures[0]);
+
+        [Test]
+        public void HitSpark_LastsFiftyTicksWithoutHits_FR13()
+        {
+            BindHit(30f);
+            Assert.AreEqual(HitTicks * settings.ProcedureTickSeconds, lengthSeconds, 1e-5f);
+            Assert.IsFalse(procedure.UsesHitsOf(asset));
+            Assert.AreEqual(-1, procedure.HitTick(asset, 0, Seed));
+        }
+
+        [TestCase(0f)]
+        [TestCase(90f)]
+        [TestCase(225f)]
+        public void HitSpark_RingStandsAcrossTheWayAndFliesFromTheTargetTheWayItFaces_FR13(float heading)
+        {
+            BindHit(heading);
+            var way = HitWay();
+            foreach (int tick in new[] { 0, 3, 8 })              // no tick 9 o alpha já é 0
+            {
+                var ring = HitRing(tick);
+                Assert.AreEqual(10, ring.Count, "dez lados no tick " + tick);
+                var middle = anchorBirth + way * (HitRingTravel(tick) * Ro) + Vector3.up * (HitHeightRo * Ro);
+                foreach (var q in ring)
+                {
+                    foreach (var (inner, outer) in new[] { (q.P0, q.P1), (q.P3, q.P2) })
+                    {
+                        Assert.AreEqual(0f, Vector3.Dot(inner - middle, way), 1e-4f, "o de dentro no plano em pé, no tick " + tick);
+                        Assert.AreEqual(HitInnerRo * Ro, Vector3.Distance(inner, middle), 1e-4f, "raio de dentro");
+                        Assert.AreEqual(HitFunnelRo * Ro, Vector3.Dot(outer - middle, way), 1e-4f, "a borda de fora adiante no rumo");
+                        Assert.AreEqual(HitOuterRo * Ro, Vector3.Distance(outer - way * (HitFunnelRo * Ro), middle), 1e-4f, "raio de fora");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void HitSpark_TheDenseSideOfTheTextureIsTheInnerEdge_FR13()
+        {
+            // ring_blue.tga é cheio embaixo; no Unity v = 0 é a base da imagem (a referência conta v do topo).
+            BindHit(0f);
+            foreach (var q in HitRing(0))
+            {
+                Assert.AreEqual(0f, q.Uv0.y, 1e-4f, "dentro");
+                Assert.AreEqual(1f, q.Uv1.y, 1e-4f, "fora");
+            }
+        }
+
+        [Test]
+        public void HitSpark_WithoutAFacingTheRingFliesSouth_FR13()
+        {
+            BindHit(0f, withFacing: false);                  // quem golpeia fica a leste: não conta
+            var ring = HitRing(5);
+            var middle = Vector3.zero;
+            foreach (var q in ring) middle += q.P0;
+            middle /= ring.Count;
+            AssertNear(anchorBirth + Vector3.back * (HitRingTravel(5) * Ro) + Vector3.up * (HitHeightRo * Ro), middle, 1e-4f, "para o sul");
+        }
+
+        [Test]
+        public void HitSpark_RingHoldsItsAlphaThenFadesAndIsGoneOnTickTen_FR13()
+        {
+            BindHit(45f);
+            foreach (var (tick, alpha) in new[] { (0, 254), (4, 254), (5, 203), (6, 152), (7, 101), (8, 50) })
+                Assert.IsTrue(HitRing(tick).TrueForAll(q => q.Color.a == alpha && q.Color.r == 255), "alpha no tick " + tick);
+            Assert.IsEmpty(HitRing(9), "alpha 0 no tick 9");
+            Assert.IsEmpty(HitRing(10));
+        }
+
+        [Test]
+        public void HitSpark_SparksAreDrawnInTheReferenceRanges_FR13()
+        {
+            var p = HitParams(Color.white);
+            var way = new Vector2(0.6f, -0.8f);
+            float toward = Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg;
+            for (uint seed = 1; seed <= 200; seed++)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    var s = HitSparkProcedure.SparkOf(p, seed, i, way);
+                    bool back = i >= 2;
+                    Assert.AreEqual(back, s.Back);
+                    float off = Mathf.DeltaAngle(toward, s.Yaw * Mathf.Rad2Deg);
+                    if (back) Assert.IsTrue(Mathf.Abs(off) >= 140f - 1e-3f, "atrás: 140° a 220° do rumo, " + off);
+                    else Assert.IsTrue(Mathf.Abs(off) <= 40f + 1e-3f, "à frente: até 40° do rumo, " + off);
+                    Assert.That(s.Pitch * Mathf.Rad2Deg, Is.InRange(-50f, 50f));
+                    Assert.That(s.Out, Is.InRange(4f, 7f));
+                    Assert.That(s.Speed, Is.InRange(0.6f, 1.5f));
+                    Assert.That(s.Life, Is.InRange(6, 30));
+                    Assert.That(s.Scale, Is.InRange(0.6f, 1.6f));
+                    Assert.AreEqual(HitHeightRo, s.Height, "sai da altura do anel");
+                    if (back) Assert.That(s.Rise, Is.InRange(0.3f, 1.2f));
+                    else Assert.AreEqual(0f, s.Rise);
+                }
+            }
+        }
+
+        [Test]
+        public void HitSpark_FrontSparksFlyAndBackSparksHopAndBounceAsTheReference_FR13()
+        {
+            var front = new HitSparkProcedure.Spark { Yaw = 0.4f, Pitch = -0.6f, Out = 5f, Speed = 1.2f, Life = 20, Scale = 1f, Height = HitHeightRo };
+            var back = new HitSparkProcedure.Spark
+            {
+                Yaw = 3.3f, Pitch = 0.87f, Out = 7f, Speed = 1f, Life = 10, Rise = 1.2f, Scale = 1f, Back = true, Height = HitHeightRo,
+            };
+            bool bounced = false;
+            for (int tick = 0; tick < 20; tick++)          // além da vida (10), para cair abaixo do chão (sai a 4,7 RO)
+            {
+                if (tick < 20) AssertNear(HitSparkPlace(front, tick), HitSparkProcedure.PlaceOf(front, tick), 1e-4f, "frente, tick " + tick);
+                var at = HitSparkProcedure.PlaceOf(back, tick);
+                AssertNear(HitSparkPlace(back, tick), at, 1e-4f, "atrás, tick " + tick);
+                if (tick > 0 && at.y < 0f && HitSparkProcedure.PlaceOf(back, tick + 1).y > at.y) bounced = true;
+            }
+            Assert.IsTrue(bounced, "a faísca de trás quica no chão dos pés");
+        }
+
+        [Test]
+        public void HitSpark_EachSparkHasATrailOfThreeFainterSmallerCopies_FR13()
+        {
+            BindHit(120f);
+            var way = HitWay();
+            var flat = new Vector2(way.x, way.z);
+            const int tick = 4;
+            var drawn = With(Draw(tick), spritePage);
+            int alive = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                var s = HitSparkProcedure.SparkOf((HitSparkParams)asset.Authored.Params, Seed, i, flat);
+                if (tick >= s.Life) continue;
+                alive++;
+                float alpha = 254f * (1f - (tick + 1f) / s.Life);
+                float headWidth = -1f;
+                for (int copy = 0; copy < 3; copy++)
+                {
+                    var pivot = anchorBirth + HitSparkPlace(s, tick - copy) * Ro;
+                    int at = drawn.FindIndex(q => Vector3.Distance(q.Pivot, pivot) < 1e-3f);
+                    Assert.GreaterOrEqual(at, 0, "faísca " + i + ", cópia " + copy);
+                    var q = drawn[at];
+                    Assert.AreEqual(alpha * (3 - copy) / 3f, q.Color.a, 1f, "alpha da cópia " + copy);
+                    float width = Vector3.Distance(q.P0, q.P1);
+                    if (copy == 0) headWidth = width;
+                    else Assert.AreEqual((6 - copy) / 6f, width / headWidth, 1e-3f, "escala da cópia " + copy);
+                }
+            }
+            Assert.AreEqual(alive * 3, drawn.Count, "três cópias por faísca viva");
+        }
+
+        [Test]
+        public void HitSpark_CopiesBeforeTheFirstTickAreAtTheFeetAndSparksEndWithTheirLife_FR13()
+        {
+            BindHit(200f);
+            var sprites0 = With(Draw(0), spritePage);
+            Assert.AreEqual(12, sprites0.Count, "quatro faíscas e duas cópias de cada nos pés");
+            Assert.AreEqual(8, sprites0.FindAll(q => Vector3.Distance(q.Pivot, anchorBirth) < 1e-4f).Count);
+            Assert.IsEmpty(With(Draw(30), spritePage), "nenhuma faísca vive 30 ticks");
+        }
+
+        [Test]
+        public void HitSpark_SparksTakeTheEntryColour_FR13()
+        {
+            BindHit(10f, sparkColor: new Color32(20, 20, 20, 255));
+            var sparks = With(Draw(2), spritePage);
+            Assert.IsNotEmpty(sparks);
+            Assert.IsTrue(sparks.TrueForAll(q => q.Color.r == 20 && q.Color.g == 20 && q.Color.b == 20), "quase pretas (EF_HITDARK)");
+            Assert.IsTrue(HitRing(2).TrueForAll(q => q.Color.r == 255), "o anel não muda");
+        }
+
+        [Test]
+        public void HitSpark_SameFrameWritesTheSameWithoutAllocating_FR9()
+        {
+            BindHit(75f);
+            AssertSameFrameWritesTheSame(5);
+            AssertWriteAllocatesNothing(5);
         }
     }
 }

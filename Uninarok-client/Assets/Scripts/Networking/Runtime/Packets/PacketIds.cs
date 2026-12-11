@@ -56,6 +56,7 @@ namespace Uninarok.Networking.Packets
         public const ushort ATTACK_RANGE = 0x013A;                   // in
         public const ushort ACTION_FAILURE = 0x013B;                 // in
         public const ushort RESURRECTION = 0x0148;                   // in
+        public const ushort STATUS_CHANGE_END = 0x0196;              // in
         public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
         public const ushort UNIT_LOOK_CHANGE = 0x01D7;               // in
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in

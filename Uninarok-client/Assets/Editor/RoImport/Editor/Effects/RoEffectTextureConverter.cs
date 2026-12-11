@@ -29,14 +29,31 @@ namespace Uninarok.RoImport.Editor.Effects
         /// <summary>The <c>userData</c> prefix of the key.</summary>
         public const string KeyUserData = ";key=";
 
+        /// <summary>O prefixo do <c>userData</c> da faixa de borda esmaecida (D69); ausente quando a textura não tem.</summary>
+        public const string FadeUserData = ";fade=";
+
         /// <summary>The key recorded on a converted effect texture, or null if it has none.</summary>
         public static RoEffectKey? KeyOf(string projectPath)
         {
+            string value = UserDataValue(projectPath, KeyUserData);
+            if (value == null) return null;
+            return Enum.TryParse(value, out RoEffectKey key) ? key : (RoEffectKey?)null;
+        }
+
+        /// <summary>A faixa de borda esmaecida gravada numa textura convertida, como texto ("" quando não tem; D69).</summary>
+        public static string FadeOf(string projectPath) => UserDataValue(projectPath, FadeUserData) ?? string.Empty;
+
+        static string FadeText(float band) => band > 0f ? band.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+
+        static string UserDataValue(string projectPath, string prefix)
+        {
             string data = AssetImporter.GetAtPath(projectPath)?.userData;
             if (data == null) return null;
-            int at = data.IndexOf(KeyUserData, StringComparison.Ordinal);
+            int at = data.IndexOf(prefix, StringComparison.Ordinal);
             if (at < 0) return null;
-            return Enum.TryParse(data.Substring(at + KeyUserData.Length), out RoEffectKey key) ? key : (RoEffectKey?)null;
+            at += prefix.Length;
+            int end = data.IndexOf(';', at);
+            return end < 0 ? data.Substring(at) : data.Substring(at, end - at);
         }
 
         internal static RoResult<Texture2D> ConvertTexture(RoImportContext ctx, RoPath path, string referrer, out string hash)
@@ -86,7 +103,8 @@ namespace Uninarok.RoImport.Editor.Effects
                             return Placeholder(ctx, RoIssueCode.CorruptFile, item, referrer, reason);
                         matches = stored.Value == rules.For(path, image.SourceHadAlpha);
                     }
-                    if (matches) return RoResult<Texture2D>.Skipped(current);
+                    // A faixa de borda esmaecida também vem das regras (D69): mudou, converte de novo só esta textura.
+                    if (matches && FadeOf(output) == FadeText(rules.EdgeFadeFor(path))) return RoResult<Texture2D>.Skipped(current);
                 }
             }
 
@@ -100,8 +118,10 @@ namespace Uninarok.RoImport.Editor.Effects
             var keys = rules.KeySetFor(path, image.SourceHadAlpha);
             var alpha = RoColorKey.Apply(image, keys);
             RoColorKey.BleedTransparentColor(image);
+            float fade = rules.EdgeFadeFor(path);
+            if (fade > 0f) RoEdgeFade.Apply(image, fade);
 
-            var status = ctx.Writer.WriteBytes(output, ctx.Png.Encode(image), importer => Configure(importer, alpha, keys.Key));
+            var status = ctx.Writer.WriteBytes(output, ctx.Png.Encode(image), importer => Configure(importer, alpha, keys.Key, fade));
             ledger.Record(new RoLedgerEntry { Source = item, SourceHash = hash, Rules = Rules, Outputs = new[] { output } }, ctx.Report);
 
             return new RoResult<Texture2D>(status, ctx.Writer.Load<Texture2D>(output));
@@ -115,7 +135,7 @@ namespace Uninarok.RoImport.Editor.Effects
         }
 
         /// <summary>Import settings of an effect texture (plan 4.3): Default type, sRGB, alpha is transparency, mipmaps, bilinear, clamp, compressed, size kept.</summary>
-        internal static void Configure(AssetImporter importer, RoTextureAlpha alpha, RoEffectKey key)
+        internal static void Configure(AssetImporter importer, RoTextureAlpha alpha, RoEffectKey key, float fade = 0f)
         {
             var t = (TextureImporter)importer;
             t.textureType = TextureImporterType.Default;
@@ -130,7 +150,7 @@ namespace Uninarok.RoImport.Editor.Effects
             t.wrapMode = TextureWrapMode.Clamp;
             t.filterMode = FilterMode.Bilinear;
             t.textureCompression = TextureImporterCompression.Compressed;
-            t.userData = RoTextureConverter.AlphaUserData + alpha + KeyUserData + key;
+            t.userData = RoTextureConverter.AlphaUserData + alpha + KeyUserData + key + (fade > 0f ? FadeUserData + FadeText(fade) : string.Empty);
         }
     }
 }

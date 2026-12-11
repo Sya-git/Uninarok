@@ -14,10 +14,10 @@ namespace Uninarok.Units
         /// <summary>Above the ground, so the two do not fight for depth.</summary>
         const float Lift = 0.02f;
         /// <summary>
-        /// The ACT gives the sprite alpha 0x80, which the client blends in gamma space; over mid-bright ground that looks as 0.69
-        /// does in our linear space (PLAN-0009 D27). The static sprite carries no tint.
+        /// O ACT dá ao sprite alfa 0x80, e o cliente mistura em gama; o projeto é Gamma, então vale o mesmo valor (PLAN-0009 D41,
+        /// que substitui a compensação de 0.69 da D27). O sprite estático não tem tinta.
         /// </summary>
-        static Color Tint => new Color(1f, 1f, 1f, 0.69f);
+        static Color Tint => new Color32(255, 255, 255, 0x80);
 
         readonly SpriteRenderer _renderer;
         readonly Transform _transform;

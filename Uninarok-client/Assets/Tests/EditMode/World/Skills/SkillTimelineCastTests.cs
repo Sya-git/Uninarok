@@ -205,6 +205,22 @@ namespace Uninarok.World.Tests
             Assert.AreNotEqual(MotionKind.Cast, CombatMotion(t.Own).Kind);
             Assert.IsTrue(CastOf(t.Own).Active);
         }
+
+        // PLAN-0015 4.4 (D33): o CastFrozen da linha chega ao combate; Procurar Pedras se abaixa uma vez, Fire Bolt fica no frame 0.
+        [Test]
+        public void SkillTimeline_Motion_RowNotFrozen_PlaysTheCastActionOnce_FrozenRowsStayAtFrameZero()
+        {
+            var t = Start(Builder().Motion(FireBolt.Id, CasterKind.Player, Row(SkillAction.PickUp, SkillAction.None, frozen: false)), FireBolt);
+            t.Cast(FireBolt, Poring, 500);
+            var m = CombatMotion(t.Own);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.PickUp, 500, false), (m.Kind, m.Action, m.DurationMs, m.Frozen));
+            _t.Dispose();
+
+            var f = Start(Builder(), FireBolt);
+            f.Cast(FireBolt, Poring, 700);
+            var frozen = CombatMotion(f.Own);
+            Assert.AreEqual((MotionKind.Cast, SkillAction.Skill, true), (frozen.Kind, frozen.Action, frozen.Frozen), "a linha padrão segue congelada");
+        }
     }
 
     // ---- FR-5: o cast ----
@@ -244,6 +260,39 @@ namespace Uninarok.World.Tests
             var t = Start(Builder(), FireBolt);
             t.Cast(FireBolt, Poring, 700); // alvo a leste: (152, 200) visto de (150, 200)
             Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
+        }
+
+        // PLAN-0015 D41: um uso sem cast (Perfurar, Estocada) também vira o lançador para o alvo, como o rustnarok no SkillUsed.
+        [Test]
+        public void SkillTimeline_UseWithoutCast_Damage_TurnsTheCasterToTheTarget()
+        {
+            var t = Start(Builder(), Bash);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.West, HeadDirection.Straight);
+            t.Timeline.OnDamage(SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now), t.Now); // alvo a leste
+            Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
+        }
+
+        [Test]
+        public void SkillTimeline_UseWithoutCast_NoDamage_TurnsToAnotherUnit_NotToItself()
+        {
+            var t = Start(Builder(), Heal);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.West, HeadDirection.Straight);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(Heal, t.Own, t.Own), t.Now);
+            Assert.AreEqual(UninarokDirection.West, t.World.Rig.Get(t.Own).Facing, "em si mesmo não vira");
+            t.Run(1000);
+            t.Timeline.OnNoDamage(SkillTimelineRig.NoDamage(Heal, t.Own, Poring), t.Now);
+            Assert.AreEqual(UninarokDirection.East, t.World.Rig.Get(t.Own).Facing);
+        }
+
+        [Test]
+        public void SkillTimeline_UseWithoutCast_TheSecondPacketOfTheSameUse_DoesNotTurnAgain()
+        {
+            var t = Start(Builder(), Bash);
+            var p = SkillTimelineRig.Damage(Bash, t.Own, Poring, t.Now);
+            t.Timeline.OnDamage(p, t.Now);
+            t.World.Rig.Model.Turn(t.Own, UninarokDirection.South, HeadDirection.Straight);
+            t.Timeline.OnDamage(p, t.Now);   // mesmo tick: o mesmo uso, já anunciado
+            Assert.AreEqual(UninarokDirection.South, t.World.Rig.Get(t.Own).Facing);
         }
 
         [Test]
@@ -309,6 +358,62 @@ namespace Uninarok.World.Tests
             t.Run(2 * FrameMs);
             Assert.AreEqual(1, t.Fx.Of("any.str").Count);
             Assert.AreEqual(0, t.Fx.Of("lv5.str").Count);
+        }
+
+        // ---- o papel casting sem laço forçado (FR-5, D29) ----
+
+        [Test]
+        public void SkillTimeline_Cast_CastingRole_PartWithoutLoop_PlaysOnce_NotForcedIntoALoop()
+        {
+            // O clarão do início de Disparo Violento: uma parte sem laço toca uma vez, mesmo num cast longo.
+            var t = Start(Builder().Effect(1, Part("flash.str")).Skill(FireBolt.Id, R(SkillEffectRole.Casting, 1)), FireBolt);
+            t.Cast(FireBolt, Poring, 1500);
+            t.Run(1600);
+            var started = t.Fx.Of("flash.str");
+            Assert.AreEqual(1, started.Count, "uma vez no cast");
+            Assert.IsFalse(started[0].Loop, "a referência casting não força laço");
+            Assert.IsFalse(t.Fx.Stopped.Contains(started[0].Token), "um efeito de uma vez não é parado: termina sozinho");
+        }
+
+        [Test]
+        public void SkillTimeline_Cast_CastingRole_LoopPart_LastsUntilTheCastEnds()
+        {
+            var t = Start(Builder().Effect(1, Part("flash.str"), Part("hold.str", loop: true)).Skill(FireBolt.Id, R(SkillEffectRole.Casting, 1)),
+                          FireBolt);
+            t.Cast(FireBolt, Poring, 700);
+            t.Run(2 * FrameMs);
+            var hold = t.Fx.Of("hold.str");
+            Assert.AreEqual(1, hold.Count);
+            Assert.IsTrue(hold[0].Loop, "a parte marcada Loop segue em laço");
+            Assert.IsFalse(t.Fx.Of("flash.str")[0].Loop, "a outra parte do mesmo efeito não");
+            Assert.IsFalse(t.Fx.Stopped.Contains(hold[0].Token), "ainda no cast");
+
+            t.Run(800);
+            Assert.IsTrue(t.Fx.Stopped.Contains(hold[0].Token), "o laço termina no fim do cast");
+        }
+
+        [Test]
+        public void SkillTimeline_Cast_AuraLockOnAndCellMarker_StayInLoop_UntilTheCastEnds()
+        {
+            // Partes sem laço: aura, lock-on e marcador continuam em laço forçado pelo cast todo.
+            var t = Start(Builder().Effect(1, Part("aura.str")).Effect(2, Part("lockon.str")).Effect(3, Part("cell.str"))
+                .Aura(3, 1).LockOn(2).CellMarker(3), FireBolt, FireWall);
+            t.Cast(FireBolt, Poring, 700, element: 3);
+            t.Run(2 * FrameMs);
+            var aura = t.Fx.Of("aura.str");
+            var lockOn = t.Fx.Of("lockon.str");
+            Assert.AreEqual((1, 1), (aura.Count, lockOn.Count));
+            Assert.IsTrue(aura[0].Loop && lockOn[0].Loop);
+            t.Run(800);
+            Assert.IsTrue(t.Fx.Stopped.Contains(aura[0].Token) && t.Fx.Stopped.Contains(lockOn[0].Token), "terminam no fim do cast");
+
+            t.Cast(FireWall, 0, 700, x: 155, y: 205);
+            t.Run(2 * FrameMs);
+            var cell = t.Fx.Of("cell.str");
+            Assert.AreEqual(1, cell.Count);
+            Assert.IsTrue(cell[0].Loop);
+            t.Run(800);
+            Assert.IsTrue(t.Fx.Stopped.Contains(cell[0].Token));
         }
 
         [Test]

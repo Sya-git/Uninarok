@@ -2,19 +2,22 @@
 # Facts re-expressed from the roBrowserLegacy skill-effect table (Lead); a skill the table does not list, or lists with an empty entry, is `none`.
 # Roles: effectId = Target; effectIdOnCaster = Caster; groundEffectId = Ground; hitEffectId = Hit; beforeHitEffectId = BeforeHit; releaseEffectId = Release; beginCastEffectId = Casting; successEffectId = Success on the target.
 # damageEffectIdOnCaster and damageEffectIdOnTarget (played as each damage packet arrives) have no role of their own: they are Caster and Target rows with that said in the Note.
-# firstHitEffectId is a Hit row with "first hit" in the Note. The table names a few effects by a string key instead of a number (ef_ht_landmine ef_anklesnare ef_arrow_projectile ef_arrow_shower_target 496_beforecast and the ground keys 277_ground to 294_ground 394_ground and 517_music): they have no id, so they get no row and are named in the Note of their skill.
+# firstHitEffectId is a Hit row with "first hit" in the Note. The table names a few effects by a string key instead of a number (ef_ht_landmine ef_anklesnare ef_arrow_projectile ef_arrow_shower_target 496_beforecast and the ground keys 277_ground to 294_ground 394_ground and 517_music): they have no id, so they get no row and are named in the Note of their skill; ef_arrow_projectile and ef_arrow_shower_target of AC_SHOWER have the authored ids 100001 and 100002 (PLAN-0014 D40).
 # Sounds and assets live in effects/archer.csv.
 Skill,Role,Level,Effect,Source,ToCheck,Note
 AC_OWL,none,,,Lead,1,passive
 AC_VULTURE,none,,,Lead,1,passive
-AC_CONCENTRATION,Success,,153,Lead,1,on the caster
-AC_DOUBLE,Caster,,16,Lead,1,played as each damage packet arrives; the table also plays the string-keyed ef_arrow_projectile on the target per packet (no id)
+AC_CONCENTRATION,Success,,none,Lead,1,on the caster; none because the imported Caster row already plays 153 on the caster
+AC_DOUBLE,Caster,,none,Lead,1,the table plays 16 on the caster per damage packet; none because the per-hit effect already plays 16; the table also plays the string-keyed ef_arrow_projectile on the target per packet (no id)
 AC_DOUBLE,Hit,,0,Lead,1,standard hit flash on each hit
 AC_DOUBLE,Hit,,1,Lead,1,EF_HIT2 with the first hit of each damage packet only
-AC_SHOWER,Hit,,0,Lead,1,standard hit flash on each hit; the table also plays the string-keyed ef_arrow_shower_target on the target per damage packet and ef_arrow_projectile on release (no ids)
+AC_SHOWER,Ground,,100001,Lead,1,the table's string-keyed ef_arrow_projectile on release: authored id 100001 (PLAN-0014 D40); the arrows at the cells round the cell
+AC_SHOWER,ToTarget,,100002,Lead,1,the table's string-keyed ef_arrow_shower_target on the target per damage packet: authored id 100002 (PLAN-0014 D40); the arrows at the target and the cells round it
+AC_SHOWER,Hit,,0,Lead,1,standard hit flash on each hit
 AC_SHOWER,Hit,,1,Lead,1,EF_HIT2 on each hit
 AC_MAKINGARROW,none,,,Lead,1,the table lists it with an empty entry
-AC_CHARGEARROW,Caster,,16,Lead,1,played as each damage packet arrives; hides the cast aura (flags/archer.csv)
+AC_CHARGEARROW,Casting,,16,Lead,1,the flash at the begin of the cast (visual check); hides the cast aura (flags/archer.csv)
+AC_CHARGEARROW,Caster,,none,Lead,1,the table plays 16 on the caster per damage packet; none because the per-hit effect already plays 16
 AC_CHARGEARROW,Hit,,0,Lead,1,standard hit flash on each hit
 HT_SKIDTRAP,Target,,69,Lead,1,
 HT_LANDMINE,none,,,Lead,1,the table gives only the string-keyed target effect ef_ht_landmine (no id)

@@ -457,6 +457,42 @@ Ordem entre specs: esta fase e as seguintes (11 a 17) são o passo (1) da SPEC-0
 - [x] **T17.6** [core] Família `arc_per_hit` (`ArcPerHitParams`, plano §4.14, D58), registrada em `EffectProcedures`, com testes primeiro; entrada autorada `texture/effect/_authored/soul_strike/soul_strike.proc` e índice reconstruído. (FR-13, FR-9)
   *Done when:* `EffectProcedureTests` e `ProcedureAssetTests` passam com casos da família (lançamento por golpe, partida no conjurador e chegada no alvo, leque, rastro, `HitTick`, mais de 7 golpes, sem alocação), e o índice marca `UsesHits` para `soul_strike.proc`.
 
+## Fase 18: Rumo do golpe padrão pela direção do alvo (FR-13; plano §4.12, §4.14, D63)
+
+- [x] **T18.1** [core] Test-first: declarar `IEffectFacings` (plano §4.12), `EffectInstance.AnchorFacing`, o parâmetro `anchorFacing` (padrão zero) no fim do construtor da moldura e `PresenterEffectEntities.TryGetFacing` como stub. Casos novos com `[Ignore("pending T18.2")]`: em `EffectContextTests`, uma âncora entidade grava a direção do tick do vínculo e não muda depois; sem `IEffectFacings`, numa ponta célula ou ponto, ou sem resposta, fica zero. Em `EffectProcedureTests`, o anel e as faíscas do `hit_spark` seguem `AnchorFacing` e ignoram a outra ponta (substituem os casos do rumo para a outra ponta); sem direção, o sul. Em `PresenterEffectEntitiesTests`, as oito direções de rede dão os vetores unitários (norte +z, oeste −x, leste +x) e um id ausente dá false. (FR-13)
+  *Done when:* tudo compila, os casos novos estão ignorados e os demais dessas classes passam.
+
+- [x] **T18.2** [core] Implementar: o runtime grava `AnchorFacing` no vínculo (só para âncora entidade com `IEffectFacings`), `AuthoredPart` o passa à moldura, `HitSparkProcedure` o usa como rumo (zero → sul) e `PresenterEffectEntities` implementa `IEffectFacings` pela `UnitView.Facing`; remover os Ignores. (FR-13, FR-9)
+  *Done when:* `EffectContextTests`, `EffectProcedureTests`, `PresenterEffectEntitiesTests` e `EffectAllocationTests` passam, este com 0 B.
+
+- [x] **T18.3** [core] Reconferir as onze skills de primeira classe que tocam o golpe 0 (as da T18.3 da TASKS-0014): renders com o alvo virado em direções diferentes, lado a lado com os GIFs; atualizar as observações em `docs/specs/0014-skill-data/visual-check.md` (as que não baterem voltam para reprovada), regenerar a lista pelo menu e tirar ou ajustar o item do BACKLOG. (FR-13)
+  *Done when:* as onze observações citam esta tarefa, a lista está regenerada e o item do BACKLOG saiu ou diz o que falta.
+## Fase 19: Ordem de desenho e altura do STR (FR-3; plano D64, D65)
+
+- [x] **T19.1** [core] Testes primeiro (D64): `EffectSettings.AfterEntitiesQueue` (3100); `EffectMaterials.Get` usa 3100 + `zIndex` limitado a ±50 (antes 3000) e a `BeforeEntitiesQueue` com `renderBeforeEntities`; a parte `GroundDecal` de `layered_parts` pede material com `renderBeforeEntities`. Um teste de render no palco de preview: uma unidade entre a câmera e um STR é coberta por ele; o lock-on fica sob a unidade. (FR-3)
+  *Done when:* `EffectMaterialsTests`, o teste de ordem e `EffectAllocationTests` (0 B) passam; o `Editor.log` não tem aviso novo.
+
+- [x] **T19.2** [core] Testes primeiro (D65): `VerticalBaseCells` −0,7 no asset de settings; `StrPartTests` e os testes de amostragem passam com o valor novo (cantos sobem 0,6 célula); `ConservativeRadius` cobre o valor negativo. (FR-3)
+  *Done when:* os testes de STR passam e o render da Estocada mostra a explosão no peito.
+
+## Fase 20: Velocidade do STR e sorting groups no preview (FR-3; plano D66, D67)
+
+- [x] **T20.1** [core] Testes primeiro (D66): `EffectSettings.StrSpeed` (1,25 no código e no asset); o quadro do STR é idade × fps × `StrSpeed` e a duração de um STR que não está em laço é a contagem de quadros / (fps × `StrSpeed`). (FR-3)
+  *Done when:* os testes de STR (sampler, play e preview) passam com o fator; o estouro do Perfurar aparece até +150 ms no render.
+
+- [x] **T20.2** [core] Testes primeiro (D67): `EffectPreviewStage.Render` chama `SortingGroup.UpdateAllSortingGroups()` antes de desenhar; um teste de PlayMode desenha uma camada de ordem 65 dentro de um `SortingGroup` sob um efeito na fila 3100 e confere que o efeito fica por cima. (FR-3)
+  *Done when:* o teste de PlayMode passa; o render do preview mostra a cabeça atrás da explosão da Estocada.
+
+## Fase 21: Espaço de cor Gamma (FR-3; plano D68, D69)
+
+- [x] **T21.1** [core] Capturar antes, em Linear, mapas (um externo, um interno), um modelo, unidades, overlay de combate, UI e os efeitos do Cavaleiro; trocar `Color Space` para `Gamma` e corrigir o que dependia de Linear (comentários e testes que fixam valores; a sombra é a T12.1 da TASKS-0009). (FR-3)
+  *Done when:* `ProjectSettings` em Gamma; `EffectPreviewStageTests`, `EffectMaterialsTests` e os testes de PlayMode de ordem de desenho passam; as capturas de antes e depois existem com a mesma câmera.
+  *Status:* concluída: `m_ActiveColorSpace` 0; o Unity também desliga `m_LightsUseLinearIntensity` (Gamma). Nenhuma textura reimportou, nenhum shader nem código convertia cor; o comentário do `RoEffect` e dois itens do BACKLOG saíram. Testes em Gamma iguais aos de Linear: `EffectPreviewStageTests` 20/20, `EffectMaterialsTests` 17/17 (depois de um domain reload: o shader reimportado deixou um wrapper velho no `EffectSettings` carregado), `SpritePaletteTests`, `UnitPreviewStageTests`, `OwnInputTests`, `RoRswLightingTests` e os de PlayMode `EffectOverUnits`, `UnitDepth`, `UnitGround`, `GroundItemDepth`; `EffectPreviewControllerTests` com as duas falhas que já existiam em Linear (a pasta do warp tem 4 assets). Capturas fora do repositório (`compare-gamma/before`, `after`).
+
+- [x] **T21.2** [core] Bordas (D69): nas skills reconferidas, achar os brilhos com borda quadrada e limpá-los (`AlphaFloor` na entrada autoral; na textura de STR, pelo importador); reimportar e commitar o gerado. (FR-3)
+  *Done when:* nenhuma borda quadrada nos renders das skills conferidas; os testes da entrada ou do importador tocado passam.
+  *Status:* concluída: só a Brandir Lança mostrou borda (em +240 e +330 ms, um degrau reto à direita e no alto; existia também em Linear, mais fraco). O GIF mostra borda redonda e suave. Causa: texturas BMP cujo gradiente chega aceso à borda (`ring_b` até 83 níveis em 275 de 508 texels da borda; `invenom_ring`, `fire_smoke_c`, `fire_smoke_d`, `freeze_ice_part`). Correção pelo importador (plano §4.3, D69): lista `EdgeFade` em `effect-textures.json`, `RoEdgeFade`, banda no `userData`; as cinco texturas reconvertidas (só PNG e `.meta` mudaram). `lens_b` fica fora (traço, reto de propósito). `RoEffectEdgeFadeTests` 3/3, `RoEffectTextureConverterTests` 6/6, `RoEffectColorKeyTests` 18/18, `EffectPreviewStageTests` 20/20.
+
 ## Acceptance by the owner (not tasks)
 
 - Não são tarefas e não bloqueiam nenhuma fase. Dependem do importador da SPEC-0014 (FR-11 dela), que gera os assets `_imported/<id>/` dos ids citados; só depois dele o owner os confirma a olho, sem salvar imagem.

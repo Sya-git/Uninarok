@@ -186,6 +186,17 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
+        public void STATUS_CHANGE_END_Decodes_AndRejectsWrongLengths()
+        {
+            // FR-4, D28: ícone 29 (Fingir de Morto) termina em 2000000
+            var p = new STATUS_CHANGE_END(Hex("1D00" + "80841E00" + "00"));
+            Assert.AreEqual((29, 2000000u, 0), ((int)p.Index, p.UnitId, (int)p.State));
+            Assert.AreEqual(1, new STATUS_CHANGE_END(Hex("1D00" + "80841E00" + "01")).State);
+            Assert.Throws<PacketFormatException>(() => new STATUS_CHANGE_END(new byte[6]));
+            Assert.Throws<PacketFormatException>(() => new STATUS_CHANGE_END(new byte[8]));
+        }
+
+        [Test]
         public void UNIT_SNAP_Decodes_AndRejectsWrongLengths()
         {
             var p = new UNIT_SNAP(Hex("80841E00" + "9600" + "C800"));
@@ -231,6 +242,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual((0x0110, 14), ((int)PacketIds.SKILL_REFUSED, SKILL_REFUSED.Size));
             Assert.AreEqual((0x043D, 8), ((int)PacketIds.SKILL_COOLDOWN, SKILL_COOLDOWN.Size));
             Assert.AreEqual((0x0983, 29), ((int)PacketIds.STATUS_CHANGE, STATUS_CHANGE.Size));
+            Assert.AreEqual((0x0196, 9), ((int)PacketIds.STATUS_CHANGE_END, STATUS_CHANGE_END.Size));
             Assert.AreEqual((0x08D2, 10), ((int)PacketIds.UNIT_SNAP, UNIT_SNAP.Size));
             Assert.AreEqual((0x0438, 0x0366), ((int)PacketIds.USE_SKILL_TO_ID, (int)PacketIds.USE_SKILL_TO_POS));
         }

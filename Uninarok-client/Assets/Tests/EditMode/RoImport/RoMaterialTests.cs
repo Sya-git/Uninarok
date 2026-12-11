@@ -106,18 +106,19 @@ namespace Uninarok.RoImport.Tests
             Assert.AreEqual(old, File.GetLastWriteTimeUtc(file), "URP's save-time tags and passes are set by the factory (plan 4.6)");
         }
 
+        // PLAN-0006 D21: o shader Uninarok/RoLit (Simple Lit do URP com a luz limitada a 1, como no cliente), sem especular.
         [Test]
-        public void EveryMaterial_IsLitUrp_WithTheTextureAndNoSpecular([Values] RoSurface surface)
+        public void EveryMaterial_IsRoLit_WithTheTextureAndNoSpecular([Values] RoSurface surface)
         {
             var m = Get(Context(), Key(surface));
 
-            Assert.AreEqual("Universal Render Pipeline/Lit", m.shader.name);
+            Assert.AreEqual("Uninarok/RoLit", m.shader.name);
             Assert.IsTrue(m.GetTexture("_BaseMap") == AssetDatabase.LoadAssetAtPath<Texture2D>(RoOutputPaths.Texture(_roots, RoPath.Parse(Texture))));
             Assert.AreEqual(Color.white, m.GetColor("_BaseColor"));
-            Assert.AreEqual(0f, m.GetFloat("_Metallic"));
             Assert.AreEqual(0f, m.GetFloat("_Smoothness"));
-            Assert.IsTrue(m.IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"));
-            Assert.IsTrue(m.IsKeywordEnabled("_ENVIRONMENTREFLECTIONS_OFF"));
+            Assert.AreEqual(0f, m.GetFloat("_SpecularHighlights"));
+            Assert.IsFalse(m.IsKeywordEnabled("_SPECGLOSSMAP"));
+            Assert.IsFalse(m.IsKeywordEnabled("_SPECULAR_COLOR"));
         }
 
         // Plan 4.6 table: _Surface, _AlphaClip, _Cutoff, blend factors, _ZWrite, queue, keywords.

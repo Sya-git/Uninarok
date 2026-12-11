@@ -36,7 +36,7 @@ namespace Uninarok.RoImport.Core.Skills
     {
         const string NotChecked = "não conferida", Approved = "aprovada", Rejected = "reprovada", NoGif = "sem GIF",
                      OutOfScope = "fora do escopo";
-        const string NoEffects = "sem efeito";
+        const string NoEffects = "sem efeito", PerBlow = "PorGolpe";
         const string ListTitle = "## Lista", OutTitle = "## Fora da lista atual";
         const int Columns = 8;
 
@@ -99,15 +99,39 @@ namespace Uninarok.RoImport.Core.Skills
             return rows;
         }
 
-        // Os ids por papel, na ordem dos papéis; um nome sem id aparece como foi escrito.
+        // Os ids por papel, na ordem dos papéis; um nome sem id aparece como foi escrito. Depois, o efeito por golpe que a
+        // regra dá à skill, como a timeline o escolhe (a exceção da skill vence o padrão; -1 = nada).
         static string EffectsOf(RoSkillDataResult data, SkillEffectRow row)
         {
             var roles = data.SkillEffectRefs.Skip(row.FirstRef).Take(row.RefCount)
                 .GroupBy(r => r.Role)
                 .OrderBy(g => g.Key)
-                .Select(g => g.Key + " " + string.Join(", ", g.Select(r => r.EffectId >= 0 ? Num(r.EffectId) : r.Given).Distinct()))
+                .Select(g => RoleName(g.Key) + " " + string.Join(", ", g.Select(r => r.EffectId >= 0 ? Num(r.EffectId) : r.Given).Distinct()))
                 .ToArray();
-            return row.NoEffect || roles.Length == 0 ? NoEffects : string.Join("; ", roles);
+            string effects = row.NoEffect || roles.Length == 0 ? NoEffects : string.Join("; ", roles);
+            int perBlow = PerBlowEffect(data.PerBlow, row.SkillId);
+            return perBlow >= 0 ? effects + "; " + PerBlow + " " + Num(perBlow) : effects;
+        }
+
+        // Os papéis novos (SPEC-0014 D44, D45, D50) saem em português na lista; os outros, pelo nome do enum, como sempre.
+        static string RoleName(SkillEffectRole role)
+        {
+            switch (role)
+            {
+                case SkillEffectRole.FirstHit: return "PrimeiroGolpe";
+                case SkillEffectRole.Interrupted: return "Interrompido";
+                case SkillEffectRole.Struck: return "GolpeRecebido";
+                default: return role.ToString();
+            }
+        }
+
+        static int PerBlowEffect(PerBlowRule rule, int skillId)
+        {
+            if (rule.ExceptSkills != null)
+                for (int i = 0; i < rule.ExceptSkills.Length; i++)
+                    if (rule.ExceptSkills[i] == skillId)
+                        return rule.ExceptEffects != null && i < rule.ExceptEffects.Length ? rule.ExceptEffects[i] : -1;
+            return rule.DefaultEffect;
         }
 
         /// <summary>
@@ -246,9 +270,11 @@ namespace Uninarok.RoImport.Core.Skills
         {
             var text = new StringBuilder();
             text.Append("# Conferência visual das skills (SPEC-0014)\n\n");
-            text.Append("Compare cada skill em jogo com o GIF da página dela no browiki e preencha `Resultado` e `Observação`. ");
+            text.Append("Compare cada skill em jogo com o GIF dela na cópia local, `gifs/<IdName>.gif` (vindo do browiki; a origem de cada um está em `gifs/index.csv`), e preencha `Resultado` e `Observação`. ");
             text.Append("Só essas duas colunas são editadas à mão; as outras são refeitas pelo comando ");
             text.Append("`Tools/Ragnarok/Skills/Update Visual Check List`. Uma barra vertical na observação se escreve `\\|`.\n\n");
+            text.Append("Em `Efeitos`, `").Append(PerBlow).Append(" <id>` é o efeito por golpe que a regra dá à skill; o `")
+                .Append(PerBlow).Append("` só toca se a skill causar dano.\n\n");
             text.Append("Valores aceitos em `Resultado`:\n\n");
             text.Append("- `").Append(NotChecked).Append("`: ainda não comparada\n");
             text.Append("- `").Append(Approved).Append("`: o visual confere\n");
