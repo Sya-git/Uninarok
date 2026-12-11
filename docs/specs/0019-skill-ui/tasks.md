@@ -22,7 +22,7 @@
 - [x] **T0.2** [quick] Tornar `WorldPresenter.Loader` público e somente leitura (SPEC-0010). Plan §4.8, §7. (FR-8)
   *Done when:* a propriedade `Loader` existe, é pública, sem setter, e o projeto compila.
 
-- [ ] **T0.3** [quick] Criar a camada `UiPortrait` no `TagManager` e excluí-la do `cullingMask` da câmera do mapa (`RoCamera`). Plan §4.8, §7. (FR-8)
+- [x] **T0.3** [quick] Criar a camada `UiPortrait` no `TagManager` e excluí-la do `cullingMask` da câmera do mapa (`RoCamera`). Plan §4.8, §7. (FR-8)
   *Done when:* `ProjectSettings/TagManager.asset` tem a camada `UiPortrait` e o `cullingMask` da `RoCamera` não a inclui.
 
 ## Phase 1: Dados do cliente e catálogo

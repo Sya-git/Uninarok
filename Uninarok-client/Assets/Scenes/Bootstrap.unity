@@ -285,6 +285,10 @@ PrefabInstance:
       propertyPath: orthographic size
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
+      propertyPath: m_CullingMask.m_Bits
+      value: 4294967039
+      objectReference: {fileID: 0}
     - target: {fileID: 1151774573695607686, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
       propertyPath: m_LocalPosition.y
       value: 30.641777
