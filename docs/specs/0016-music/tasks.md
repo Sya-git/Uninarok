@@ -52,7 +52,7 @@
 
 ## Fase 4: Ligação com o mundo
 
-- [ ] **T4.1** [core] Expor `MapReady` e `WorldLeft` em `WorldBootstrap` e implementar as ações de `WorldSoundBinding` (plano §4.5). Ampliar `WorldSoundBindingTests`. (FR-2, FR-3, FR-4, FR-7)
+- [x] **T4.1** [core] Expor `MapReady` e `WorldLeft` em `WorldBootstrap` e implementar as ações de `WorldSoundBinding` (plano §4.5). Ampliar `WorldSoundBindingTests`. (FR-2, FR-3, FR-4, FR-7)
   *Done when:* `WorldSoundBindingTests` passa nos casos de entrada, saída, mapa sem cena e `WorldLeft`.
 
 ## Fase 5: Comandos dev
