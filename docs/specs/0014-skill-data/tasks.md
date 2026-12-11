@@ -626,7 +626,7 @@ As reprovadas dos commits `c2ce3580d` e `8849562d4` (plano §4.9, "Bardo e Odali
 
 Plano §4.9, "Animação do conjurador" (D105 a D107). Mesma espera da Fase 25. Vem antes da reconferência das Fases 25 a 34.
 
-- [ ] **T35.1** [core] Depois do uso, a ação toca inteira e o jogador volta à pose parada, testes primeiro; emendar o FR-4 da SPEC-0015 no mesmo commit. (FR-5; D105)
+- [ ] **T35.1** [core] **Antes do código, pesquisar skill por skill a pose em que o personagem fica depois do uso** (owner, 2026-12-11): varia de skill para skill. Heal, Increase AGI e Blessing voltam à pose parada; Kyrie Eleison, se bem lembrado, fica em pose de combate (a confirmar). Depois, testes primeiro: a ação toca inteira e o jogador termina na pose da skill; emendar o FR-4 da SPEC-0015 no mesmo commit. (FR-5; D105)
   *Done when:* os testes de `CombatTimeline` passam e a ação não é cortada no palco.
 - [ ] **T35.2** [core] Coluna do tempo do último quadro em `motions` e no `SkillMotion`, testes primeiro; canções, danças, conjuntos e os dois arremessos. (FR-4, FR-5; D106)
   *Done when:* a pose dura como no GIF e acaba ao andar ou agir.

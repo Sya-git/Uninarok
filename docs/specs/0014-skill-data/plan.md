@@ -1015,7 +1015,7 @@ Manual: o dono revisa as linhas dos critérios de sucesso no viewer (spec §5).
 | D102 | 606, 607 e 848 portados do rustnarok para famílias existentes | STR substituto |
 | D103 | O brilho depois dos cones é desenhado como no GIF, pela tinta de corpo do D82 (owner, 2026-12-11: seguir o GIF), com cor, instante e duração medidos nele | Imitar com um sprite; deixar sem brilho |
 | D104 | Escala só muda depois de medir no palco ou comparar no `UnitView`; a animação segue o GIF (D105 a D107) | Ajustar o dado direto pela imagem |
-| D105 | Depois do uso de uma skill, a ação toca até o fim e o jogador volta à pose parada, não à prontidão. Muda o FR-4 da SPEC-0015, emendado junto com o código | Manter a prontidão (D11) também depois de skill |
+| D105 | Depois do uso de uma skill, a ação toca até o fim. A pose seguinte (parada ou prontidão) varia por skill e é pesquisada uma a uma antes do código (owner, 2026-12-11: Heal, Increase AGI e Blessing voltam à parada; Kyrie Eleison, a confirmar, fica em prontidão). Muda o FR-4 da SPEC-0015, emendado junto com o código | Uma só pose para todas as skills (sempre prontidão, D11, ou sempre parada) |
 | D106 | Coluna nova em `motions`: tempo que o último quadro fica; sem limite nas canções, danças e conjuntos (até andar ou outra ação), medido no GIF nos arremessos | Prender a pose ao estado da apresentação no servidor |
 | D107 | Animação por skill é só dado em `motions` (`Cast`, `Use`, fatia), tirada do GIF; a tabela de referência serve de apoio | Pose padrão por job no código |
 
