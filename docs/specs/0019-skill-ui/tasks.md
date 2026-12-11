@@ -130,7 +130,7 @@ Pré-requisitos cliente × servidor (107)
 - [x] **T3.6** [critical] Implementar o Aplicar: fila enviada um pedido por vez com `OwnSkillUse.Learn`, avanço por `SKILL_LEVEL_UP` e `SKILL_LIST`, para sem resposta em `ApplyReplyMs` mantendo a fila, e fechar durante o Aplicar sem enviar mais nada. Plan §4.4, D8, D25, D26. (FR-3)
   *Done when:* os casos de Aplicar de `SkillPendingTests` passam sem `[Ignore]`.
 
-- [ ] **T3.7** [core] Implementar o hover: cadeia de pré-requisitos em `Red` com `NeedLevel`, `TabMissing` só por pré-requisito não adquirido, `HoverChanges` ao trocar de skill. Plan §4.4. (FR-6, FR-7, FR-8)
+- [x] **T3.7** [core] Implementar o hover: cadeia de pré-requisitos em `Red` com `NeedLevel`, `TabMissing` só por pré-requisito não adquirido, `HoverChanges` ao trocar de skill. Plan §4.4. (FR-6, FR-7, FR-8)
   *Done when:* os casos de hover de `SkillPendingTests` passam sem `[Ignore]`.
 
 ## Phase 4: Vista, personagem e ligação

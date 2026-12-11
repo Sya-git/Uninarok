@@ -51,6 +51,8 @@ namespace Uninarok.World
         int _applyExpected;             // nível esperado da cabeça já pedida (0 = nenhum pedido em voo)
         uint _applyStamp;               // relógio do último envio ou progresso do Aplicar
         uint _now;                      // o relógio do último Sync
+        int _hoveredId;                 // a skill sob o mouse (0 = nenhuma)
+        int _lastHovered;               // a última skill sob o mouse, para o HoverChanges
         int _builtJob = -1, _builtListVersion, _builtCharacter, _builtPoints;
 
         public SkillWindowModel(ISkillLevelStore store, int capacity = 128)
@@ -61,7 +63,8 @@ namespace Uninarok.World
 
         public bool HasTab(SkillTab tab) => _tabs.HasTab(tab);
         public SkillTab CurrentClassTab => _tabs.CurrentClassTab;
-        public bool TabMissing(SkillTab tab) => false;
+        /// <summary>FR-7: a aba tem um pré-requisito ainda não adquirido da skill sob o mouse (o título fica vermelho).</summary>
+        public bool TabMissing(SkillTab tab) => _tabs.TabMissing(tab);
         public int CellCount(SkillTab tab) => _tabs.CellCount(tab);
 
         public ref readonly SkillCell Cell(SkillTab tab, int index)
@@ -233,8 +236,28 @@ namespace Uninarok.World
                 changed = points < _pending.Total || (listVersion != _builtListVersion && !_pending.StillFits());
             if (changed) _pending.Clear();
         }
-        public void Hover(SkillTab tab, int i) { }
-        public int HoverChanges => 0;
+
+        /// <summary>
+        /// FR-6, FR-7, FR-8: o mouse está sobre a célula <paramref name="i"/> da aba (-1 ou célula vazia: saiu). A skill e os pré-requisitos
+        /// ficam <c>Red</c> até sair. <see cref="HoverChanges"/> sobe quando o mouse passa de uma skill para outra: a primeira skill
+        /// sobre a qual o mouse pousa não conta (não veio de outra), célula vazia, sair e voltar à mesma também não.
+        /// </summary>
+        public void Hover(SkillTab tab, int i)
+        {
+            int id = _built && _tabs.InRange(tab, i) ? _tabs.At(tab, i).SkillId : 0;
+            if (id != 0)
+            {
+                if (_lastHovered != 0 && id != _lastHovered) HoverChanges++;
+                _lastHovered = id;
+            }
+            if (id == _hoveredId) return;
+            _hoveredId = id;
+            _tabs.SetHover(id, tab);
+            Version++;
+        }
+
+        /// <summary>FR-8: sobe a cada troca do mouse para outra skill (a vista dispara o doridori do retrato).</summary>
+        public int HoverChanges { get; private set; }
 
         /// <summary>
         /// FR-5: usa a skill da célula no nível escolhido (<c>Choose</c> do uso próprio; 0 = o aprendido nas skills sem níveis

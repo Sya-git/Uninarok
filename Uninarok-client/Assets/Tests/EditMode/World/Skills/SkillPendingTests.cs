@@ -276,7 +276,7 @@ namespace Uninarok.World.Tests
 
         // ---- hover (T3.7, FR-6, FR-7, FR-8) ----
 
-        [Test, Ignore("T3.7: hover")]
+        [Test]
         public void Hover_OnDecreaseAgi_PaintsItAndAllItsPrerequisitesRed_WithTheNeededLevel()
         {
             using var r = Open(Acolyte, 0, L(Heal, 3, up: true), L(IncreaseAgi, 0, up: true));
@@ -292,7 +292,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(3, m.Cell(SkillTab.First, Heal_(m)).NeedLevel, "Curar 3, recursivo");
         }
 
-        [Test, Ignore("T3.7: hover")]
+        [Test]
         public void Hover_PaintsPrerequisitesRed_EvenWhenAlreadyMet()
         {
             using var r = Open(Acolyte, 0, L(Heal, 5), L(IncreaseAgi, 2), L(DecreaseAgi, 0, up: true));
@@ -305,7 +305,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(3, m.Cell(SkillTab.First, Heal_(m)).NeedLevel);
         }
 
-        [Test, Ignore("T3.7: hover")]
+        [Test]
         public void Hover_Leaving_BringsTheBlueBack()
         {
             using var r = Open(Acolyte, 1, L(Heal, 5, up: true), L(IncreaseAgi, 0, up: true));
@@ -320,7 +320,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, m.Cell(SkillTab.First, Inc(m)).NeedLevel);
         }
 
-        [Test, Ignore("T3.7: hover")]
+        [Test]
         public void TabMissing_IsTrueOnlyForAPrerequisiteNotYetAcquired_InAnotherTab_AndPendingDoesNotCount()
         {
             // Skill da 2ª classe (aba 2) que pede uma da 1ª (aba 1): o título da aba 1 fica vermelho.
@@ -342,7 +342,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(m2.TabMissing(SkillTab.First), "adquirido: aba sem marca");
         }
 
-        [Test, Ignore("T3.7: hover")]
+        [Test]
         public void HoverChanges_RisesOnlyWhenTheMousePassesToAnotherSkill()
         {
             using var r = Open(Acolyte, 0, L(Heal, 3), L(IncreaseAgi, 1));

@@ -30,6 +30,13 @@ namespace Uninarok.World
         int _points;                    // pontos restantes que o azul considera (FR-3)
         Dictionary<int, int> _chosen;   // skill -> nível escolhido do jogador (FR-4); só vale em skills com SeparateLevels
 
+        const int HoverCapacity = 64;   // cadeia do hover: a skill e seus pré-requisitos, em buffers fixos
+        readonly int[] _hoverIds = new int[HoverCapacity];
+        readonly int[] _hoverNeed = new int[HoverCapacity];
+        readonly bool[] _missing = new bool[TabCount];
+        int _hoverCount, _hoverId;
+        SkillTab _hoverTab;
+
         // Skills da árvore já tratadas (colocadas ou adiadas), para o id repetido e para a Etc.
         readonly List<int> _treeIds;
         readonly List<int> _etcIds;
@@ -89,6 +96,7 @@ namespace Uninarok.World
             _db = db;
             _skills = skills;
             _points = points;
+            BuildHoverChain(_hoverId, _hoverTab);   // o hover sobrevive à refeita das abas
             for (int t = 0; t < TabCount; t++)
             {
                 Array.Clear(_cells[t], 0, _cells[t].Length);
@@ -114,6 +122,7 @@ namespace Uninarok.World
                 _count[t] = rows * SkillWindowModel.Columns;
                 BuildRows(t);
             }
+            RefreshMissing();
         }
 
         // Células com skill por chave crescente (inserção: poucas dezenas, só quando algo muda).
@@ -231,12 +240,19 @@ namespace Uninarok.World
             return _pending.WithinMax(id, Math.Max(own.Level, 0) + _pending.Of(id) + 1);
         }
 
-        // Pendentes, Raisable e o azul de uma célula das abas da árvore (a Etc nunca recebe).
+        // Pendentes, Raisable, o azul e o vermelho do hover de uma célula das abas da árvore (a Etc nunca recebe).
         void Decorate(ref SkillCell cell)
         {
             cell.Pending = _pending.Of(cell.SkillId);
             cell.Raisable = _skills.TryGet(cell.SkillId, out var own) && IsRaisable(cell.SkillId, own);
             cell.Look = cell.Raisable ? SkillCellLook.Blue : SkillCellLook.Plain;
+            cell.NeedLevel = 0;
+            int at = HoverIndexOf(cell.SkillId);
+            if (_hoverCount > 1 && at >= 0)   // só com pré-requisitos (FR-6): a cadeia toda, cumprida ou não, fica vermelha
+            {
+                cell.Look = SkillCellLook.Red;
+                cell.NeedLevel = _hoverNeed[at];
+            }
         }
 
         /// <summary>Os pendentes ou os pontos mudaram: atualiza <c>Pending</c>, <c>Raisable</c> e o azul das células, sem refazer as abas.</summary>
@@ -250,6 +266,84 @@ namespace Uninarok.World
                 for (int i = 0; i < cells.Length; i++)
                     if (cells[i].SkillId != 0) Decorate(ref cells[i]);
             }
+            RefreshMissing();
+        }
+
+        /// <summary>
+        /// Hover (FR-6, FR-7): guarda a skill sob o mouse (0 = nenhuma) e a aba dela, monta a cadeia de pré-requisitos e repinta.
+        /// </summary>
+        public void SetHover(int skillId, SkillTab tab)
+        {
+            _hoverTab = tab;
+            BuildHoverChain(skillId, tab);
+            RefreshPending(_points);
+        }
+
+        /// <summary>FR-7: a aba tem um pré-requisito da skill sob o mouse ainda não adquirido (pendentes não contam), fora da aba da própria skill.</summary>
+        public bool TabMissing(SkillTab tab) => HasTab(tab) && _missing[(int)tab];
+
+        // Cadeia do hover em buffers fixos: a skill (necessário 0) e, recursivamente, os pré-requisitos com o maior nível exigido.
+        void BuildHoverChain(int skillId, SkillTab tab)
+        {
+            _hoverCount = 0;
+            _hoverId = 0;
+            if (skillId == 0 || tab == SkillTab.Etc || _db == null) return;
+            _hoverId = skillId;
+            AddChain(skillId, 0, 0);
+        }
+
+        void AddChain(int id, int need, int depth)
+        {
+            int at = HoverIndexOf(id);
+            if (at >= 0)
+            {
+                if (need > _hoverNeed[at]) _hoverNeed[at] = need;
+                return;
+            }
+            if (_hoverCount >= HoverCapacity) return;
+            _hoverIds[_hoverCount] = id;
+            _hoverNeed[_hoverCount] = need;
+            _hoverCount++;
+            if (depth >= MaxChain) return;
+            var needs = _db.PrerequisitesOf(id);
+            for (int k = 0; k < needs.Count; k++)
+            {
+                var p = needs.Array[needs.Offset + k];
+                AddChain(p.SkillId, p.Level, depth + 1);
+            }
+        }
+
+        int HoverIndexOf(int id)
+        {
+            for (int k = 0; k < _hoverCount; k++)
+                if (_hoverIds[k] == id) return k;
+            return -1;
+        }
+
+        // Marca a aba de cada pré-requisito da cadeia com aprendido abaixo do exigido, menos a aba da skill sob o mouse.
+        void RefreshMissing()
+        {
+            for (int t = 0; t < TabCount; t++) _missing[t] = false;
+            if (_hoverCount <= 1 || _skills == null) return;
+            for (int k = 1; k < _hoverCount; k++)
+            {
+                int id = _hoverIds[k];
+                int learned = _skills.TryGet(id, out var own) ? Math.Max(own.Level, 0) : 0;
+                if (learned >= _hoverNeed[k]) continue;
+                for (int t = 0; t < (int)SkillTab.Etc; t++)
+                {
+                    if (t == (int)_hoverTab || !HasTab((SkillTab)t) || !HasSkill(t, id)) continue;
+                    _missing[t] = true;
+                }
+            }
+        }
+
+        bool HasSkill(int tab, int id)
+        {
+            var cells = _cells[tab];
+            for (int i = 0; i < cells.Length; i++)
+                if (cells[i].SkillId == id) return true;
+            return false;
         }
 
         bool IsFree(int tab, int index) => index >= _cells[tab].Length || _cells[tab][index].SkillId == 0;
