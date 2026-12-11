@@ -50,6 +50,9 @@ namespace Uninarok.World.View
         // The own character's view stays loaded between two maps, so the first frame of the new one shows it (FR-12, D24).
         UnitView _ownView, _keptOwn;
 
+        // SPEC-0019 (FR-8): leitura do carregador de unidades, somente leitura.
+        public UnitLoader Loader => _loader;
+
         public WorldPresenter(UnitLoader loader, Material unitMaterial, Transform root, WorldSettings settings)
         {
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));

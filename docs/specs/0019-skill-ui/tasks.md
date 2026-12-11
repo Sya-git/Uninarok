@@ -19,7 +19,7 @@
 - [x] **T0.1** [quick] Tornar `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009). Plan §4.8, §7. (FR-8)
   *Done when:* os dois são `public` e o projeto compila sem novos warnings.
 
-- [ ] **T0.2** [quick] Tornar `WorldPresenter.Loader` público e somente leitura (SPEC-0010). Plan §4.8, §7. (FR-8)
+- [x] **T0.2** [quick] Tornar `WorldPresenter.Loader` público e somente leitura (SPEC-0010). Plan §4.8, §7. (FR-8)
   *Done when:* a propriedade `Loader` existe, é pública, sem setter, e o projeto compila.
 
 - [ ] **T0.3** [quick] Criar a camada `UiPortrait` no `TagManager` e excluí-la do `cullingMask` da câmera do mapa (`RoCamera`). Plan §4.8, §7. (FR-8)
