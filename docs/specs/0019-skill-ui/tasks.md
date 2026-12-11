@@ -51,8 +51,53 @@
 - [x] **T1.8** [core] Descrições: `SkillDescriptionAsset`, `SkillDescriptions`, `RoSkillClientTables.ReadDescriptions` (`luafiles514/lua files/skillinfoz/skilldescript.lub`, global `SKILL_DESCRIPT`) e gravação de `Data/Skills/SkillDescriptions.asset` pelo `RoSkillDataImporter`; `original-client-skill-data.md` §5b ganha o formato de `skilldescript.lub` no mesmo commit. Formato e regras no plano: título descartado, cores, ` l ` → ` | ` nas linhas de tabela. Ler só pelo `RoLubReader`/`RoLuaReader`, nunca bytes à mão. Plan §4.10. (FR-10)
   *Done when:* os casos de descrição de `RoSkillClientTablesTests` e `SkillDescriptionsTests` passam sem `[Ignore]`, e o caso `AL_TELEPORT` de `RoSkillLubMappingTests` passa com os dados do cliente.
 
-- [ ] **T1.9** [quick] Reimportar `Data/Skills/SkillCatalog.asset` e `Data/Skills/SkillDescriptions.asset` pelo menu `Tools/Ragnarok/Skills/Import Skill Data`, rodado pelo Unity-MCP, com as seções de divergência anexadas à tarefa; os assets regerados vão num commit próprio. Plan §7. (FR-1, FR-4, FR-6, FR-9, FR-10)
+- [x] **T1.9** [quick] Reimportar `Data/Skills/SkillCatalog.asset` e `Data/Skills/SkillDescriptions.asset` pelo menu `Tools/Ragnarok/Skills/Import Skill Data`, rodado pelo Unity-MCP, com as seções de divergência anexadas à tarefa; os assets regerados vão num commit próprio. Plan §7. (FR-1, FR-4, FR-6, FR-9, FR-10)
   *Done when:* o catálogo tem `Prerequisites`, `SpAmounts` e `SkillSlotsByJob` preenchidos, o catálogo tem os tempos de conjuração, o asset de descrições tem `AL_TELEPORT`, e `SkillDataReferenceTests` passa (inclusive Aumentar Agilidade nível 1 = 200, 800, 1000, 0), sem colisão de slot nos 39 jobs cobertos.
+  - **Divergências cliente × servidor** (listagem do import de 2026-12-11; 780 linhas no total, 40 mostradas, 740 omitidas; texto integral no relatório da execução):
+
+```text
+SP cliente × servidor (671)
+  WZ_EARTHSPIKE nível 1: cliente 14, servidor 12
+  WZ_EARTHSPIKE nível 2: cliente 18, servidor 14
+  WZ_EARTHSPIKE nível 3: cliente 22, servidor 16
+  WZ_EARTHSPIKE nível 4: cliente 26, servidor 18
+  WZ_EARTHSPIKE nível 5: cliente 30, servidor 20
+  TF_PICKSTONE nível 1: cliente 2, servidor 3
+  AM_CP_HELM nível 1: cliente 20, servidor 25
+  AM_CP_HELM nível 2: cliente 20, servidor 25
+  AM_CP_HELM nível 3: cliente 20, servidor 25
+  AM_CP_HELM nível 4: cliente 20, servidor 25
+  AM_CP_HELM nível 5: cliente 20, servidor 25
+  CR_GRANDCROSS nível 7: cliente 78, servidor 79
+  SA_MONOCELL nível 1: cliente 0, servidor 1
+  SA_CLASSCHANGE nível 1: cliente 0, servidor 1
+  SA_SUMMONMONSTER nível 1: cliente 0, servidor 1
+  SA_REVERSEORCISH nível 1: cliente 0, servidor 1
+  SA_DEATH nível 1: cliente 0, servidor 1
+  SA_FORTUNE nível 1: cliente 0, servidor 1
+  SA_TAMINGMONSTER nível 1: cliente 0, servidor 1
+Pré-requisitos cliente × servidor (107)
+  Novice ALL_INCCARRY: MaxLv cliente 10, servidor 1
+  Merchant ALL_BUYING_STORE: MaxLv cliente 2, servidor 1
+  Merchant ALL_BUYING_STORE: pré-requisitos cliente [], servidor [MC_VENDING 1]
+  Priest MG_SAFETYWALL: pré-requisitos cliente [MG_NAPALMBEAT 7, MG_SOULSTRIKE 5], servidor [PR_ASPERSIO 4, PR_SANCTUARY 3]
+  Crusader AL_CURE: pré-requisitos cliente [AL_HEAL 2], servidor [CR_TRUST 5]
+  Crusader AL_DP: pré-requisitos cliente [], servidor [AL_CURE 1]
+  Crusader AL_HEAL: pré-requisitos cliente [], servidor [AL_DEMONBANE 5, CR_TRUST 10]
+  Sage WZ_EARTHSPIKE: pré-requisitos cliente [MG_STONECURSE 1], servidor [SA_SEISMICWEAPON 1]
+  Sage WZ_HEAVENDRIVE: pré-requisitos cliente [WZ_EARTHSPIKE 3], servidor [WZ_EARTHSPIKE 1]
+  Rogue AC_VULTURE: pré-requisitos cliente [AC_OWL 3], servidor []
+  Rogue AC_DOUBLE: pré-requisitos cliente [], servidor [AC_VULTURE 10]
+  Rogue HT_REMOVETRAP: pré-requisitos cliente [HT_LANDMINE 1], servidor [AC_DOUBLE 5]
+  Bard BD_LULLABY: pré-requisitos cliente [], servidor [BA_WHISTLE 10]
+  Bard BD_DRUMBATTLEFIELD: pré-requisitos cliente [], servidor [BA_APPLEIDUN 10]
+  Bard BD_ROKISWEIL: pré-requisitos cliente [], servidor [BA_ASSASSINCROSS 10]
+  Bard BD_SIEGFRIED: pré-requisitos cliente [], servidor [BA_POEMBRAGI 10]
+  Dancer BD_LULLABY: pré-requisitos cliente [], servidor [DC_HUMMING 10]
+  Dancer BD_DRUMBATTLEFIELD: pré-requisitos cliente [], servidor [DC_SERVICEFORYOU 10]
+  Dancer BD_ROKISWEIL: pré-requisitos cliente [], servidor [DC_DONTFORGETME 10]
+```
+
 
 ## Phase 2: Pontos de skill e sessão
 

@@ -550,9 +550,8 @@ namespace Uninarok.RoImport.Tests
 
         // ---- SPEC-0019 (FR-1, FR-4, FR-9, FR-10): os dados reais do catalogo ----
 
-        const string Pending = "T1.9: valores de referencia sobre os dados importados (skill data reimportada)";
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Fr4_FireBolt_ChoosesItsLevel_EndureAndWarpPortalDoNot()
         {
             Assert.IsTrue(_ref.Skill("MG_FIREBOLT").SeparateLevels, "Fire Bolt tem as setas");
@@ -560,7 +559,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(_ref.Skill("AL_WARP").SeparateLevels, "Warp Portal nao");
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Fr9_SpCost_OfTheH9Samples_FromTheClient()
         {
             Assert.AreEqual(25, Db.SpCost(_ref.SkillId("AL_HEAL"), 5), "Curar nivel 5");
@@ -568,7 +567,7 @@ namespace Uninarok.RoImport.Tests
         }
 
         // Aba pela profundidade na cadeia Parent (plano 4.3, D11): 0-1 na aba 1, 2 ou mais na aba 2.
-        [Test, Ignore(Pending)]
+        [Test]
         public void Fr1_NoSlotCollision_InTheTabsOfEveryCoveredJob()
         {
             foreach (RoCoveredJobRow covered in _ref.Authored.CoveredJobs)
@@ -600,7 +599,7 @@ namespace Uninarok.RoImport.Tests
             return depth;
         }
 
-        [Test, Ignore(Pending)]
+        [Test]
         public void Fr10_IncreaseAgi_Level1_CastTimes_AreTheServersFixedVariableAfterCastAndCooldown()
         {
             var casts = Db.CastTimesOf(_ref.SkillId("AL_INCAGI"));
