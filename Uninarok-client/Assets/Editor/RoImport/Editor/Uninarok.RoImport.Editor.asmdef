@@ -15,7 +15,8 @@
         "Uninarok.Effects",
         "Uninarok.SkillData",
         "Uninarok.Audio",
-        "Uninarok.Audio.Editor"
+        "Uninarok.Audio.Editor",
+        "Uninarok.UI"
     ],
     "includePlatforms": [
         "Editor"

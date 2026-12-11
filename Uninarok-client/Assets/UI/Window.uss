@@ -1,0 +1,130 @@
+/* SPEC-0018 FR-1 (PLAN-0018 4.1, 4.5): layout da janela e estilo simples, usado quando falta alguma imagem da skin. */
+.ui-window {
+    position: absolute;
+    flex-shrink: 0;
+    min-width: 160px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.ui-window__title {
+    flex-direction: row;
+    align-items: center;
+    height: 17px;
+    padding: 0 2px 0 6px;
+    background-color: rgb(205, 220, 245);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(90, 110, 150);
+}
+
+.ui-window__title-text {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+}
+
+.ui-window__button {
+    width: 13px;
+    height: 13px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 0 0 2px;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.ui-window__button:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+.ui-window__content {
+    flex-shrink: 0;
+    background-color: rgb(255, 255, 255);
+}
+
+.ui-window__footer {
+    flex-shrink: 0;
+    height: 17px;
+    background-color: rgb(235, 235, 235);
+    border-top-width: 1px;
+    border-top-color: rgb(90, 110, 150);
+}
+
+/* Com as imagens da UiSkin (FR-4), o estilo simples sai. */
+.ui-window__piece {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.ui-window__title--skinned,
+.ui-window__footer--skinned {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.ui-window__button--skinned,
+.ui-window__button--skinned:hover {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    color: rgba(0, 0, 0, 0);
+}
+
+/* Slot e botão (UiSkin.ApplySlot e UiSkin.ApplyButton), com o quadro simples de quando falta a imagem. */
+.ui-slot {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background-color: rgb(240, 240, 240);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+}
+
+.ui-slot--skinned {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.ui-button {
+    flex-shrink: 0;
+    min-width: 42px;
+    height: 20px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.ui-button:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+.ui-button:active {
+    background-color: rgb(215, 215, 215);
+}
+
+.ui-button--skinned,
+.ui-button--skinned:hover,
+.ui-button--skinned:active {
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    color: rgba(0, 0, 0, 0);
+}

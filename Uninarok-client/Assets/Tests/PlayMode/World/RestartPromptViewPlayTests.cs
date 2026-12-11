@@ -9,39 +9,30 @@ using UnityEngine.UIElements;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.World.UI;
-using Uninarok.World.View;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0011 FR-8 (PLAN-0011 4.11, §9): the prompt's window, its two buttons and Esc through simulated devices. It also checks
+    // SPEC-0011 FR-8 (PLAN-0011 4.11, §9): the prompt's window, its two buttons (through a simulated mouse) and Esc (TryEscape). It also checks
     // that UI Toolkit gets the Input System's mouse without an EventSystem in the scene.
     public class RestartPromptViewPlayTests : InputTestFixture
     {
         WorldBootstrapPlayTests.Rig _rig;
         GameObject _go;
-        InputActionAsset _actions;
         RestartPromptView _view;
         Mouse _mouse;
-        Keyboard _keyboard;
 
         public override void Setup()
         {
             base.Setup();
             _mouse = InputSystem.AddDevice<Mouse>();
-            _keyboard = InputSystem.AddDevice<Keyboard>();
             _rig = new WorldBootstrapPlayTests.Rig();
             _go = new GameObject("Restart Prompt");
             _go.SetActive(false);
             var document = _go.AddComponent<UIDocument>();
             document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/RestartPrompt.uxml");
-            _actions = Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
-            var input = _go.AddComponent<OwnInput>();
-            input.World = _rig.World;
-            input.Actions = _actions;
             _view = _go.AddComponent<RestartPromptView>();
             _view.World = _rig.World;
-            _view.Input = input;
             _go.SetActive(true);
         }
 
@@ -51,7 +42,6 @@ namespace Uninarok.World.PlayTests
             Object.Destroy(_go);
             _rig.Dispose();
             yield return null;
-            Object.Destroy(_actions);
         }
 
         IEnumerator Frames(int n = 3)
@@ -80,6 +70,7 @@ namespace Uninarok.World.PlayTests
             _rig.Enter("nowhere.gat");
             yield return _rig.WaitInGame();
             yield return Frames();
+            Assert.IsFalse(_view.TryEscape(), "alive: Esc is not consumed");
             Assert.IsFalse(_view.Shown, "alive: hidden");
             Assert.AreEqual(DisplayStyle.None, _view.Window.resolvedStyle.display);
 
@@ -98,29 +89,15 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_view.Shown, "the mouse closes it");
             Assert.IsFalse(_rig.World.Session.Restart.IsOpen);
 
-            Press(_keyboard.escapeKey);
-            yield return null;
-            Release(_keyboard.escapeKey);
+            Assert.IsTrue(_view.TryEscape(), "dead: Esc is consumed");
             yield return Frames();
             Assert.IsTrue(_view.Shown, "Esc opens it again");
 
-            Press(_keyboard.escapeKey);
-            yield return null;
-            Release(_keyboard.escapeKey);
+            Assert.IsTrue(_view.TryEscape());
             yield return Frames();
             Assert.IsFalse(_view.Shown, "and closes it");
-            Press(_keyboard.escapeKey);
-            yield return null;
-            Release(_keyboard.escapeKey);
+            Assert.IsTrue(_view.TryEscape());
             yield return Frames();
-
-            _view.Input.InputEnabled = false; // the dev command line has the keyboard
-            Press(_keyboard.escapeKey);
-            yield return null;
-            Release(_keyboard.escapeKey);
-            yield return Frames();
-            Assert.IsTrue(_view.Shown, "Esc is ignored while the keyboard is taken");
-            _view.Input.InputEnabled = true;
 
             Assert.AreEqual(0, _rig.Client.SentCount(PacketIds.RESTART));
             yield return Click(_view.SavePoint);

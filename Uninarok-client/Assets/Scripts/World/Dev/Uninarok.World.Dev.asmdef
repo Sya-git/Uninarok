@@ -9,6 +9,7 @@
         "Uninarok.Effects",
         "Uninarok.Audio",
         "Uninarok.SpriteCatalog",
+        "Uninarok.UI",
         "Unity.Addressables",
         "Unity.ResourceManager",
         "Uninarok.Units",

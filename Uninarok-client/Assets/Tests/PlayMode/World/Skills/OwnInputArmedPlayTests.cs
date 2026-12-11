@@ -19,7 +19,7 @@ namespace Uninarok.World.PlayTests
         const int FireWall = 18, Level = 5;
 
         // Sem cena o mundo não conhece o mapa: um chão aberto dá o alcance de tiro que o uso pede.
-        sealed class OpenGrid : IWalkGrid
+        internal sealed class OpenGrid : IWalkGrid
         {
             public int Width => 400;
             public int Height => 400;
@@ -33,14 +33,12 @@ namespace Uninarok.World.PlayTests
         OwnInput _input;
         SkillSettings _settings;
         Mouse _mouse;
-        Keyboard _keyboard;
         double _now = 100.0;
 
         public override void Setup()
         {
             base.Setup();
             _mouse = InputSystem.AddDevice<Mouse>();
-            _keyboard = InputSystem.AddDevice<Keyboard>();
             _rig = new WorldBootstrapPlayTests.Rig();
             _go = new GameObject("Input");
             _go.SetActive(false); // sem Update: o teste dá cada quadro por Step
@@ -71,7 +69,7 @@ namespace Uninarok.World.PlayTests
         }
 
         // Um SKILL_LIST com Fire Wall nível 5: inf de chão, 40 SP, alcance 9, nome vazio.
-        static SKILL_LIST FireWallList()
+        internal static SKILL_LIST FireWallList()
         {
             var b = new StringBuilder();
             b.Append(Le16(FireWall)).Append("02000000").Append(Le16(Level)).Append(Le16(40)).Append(Le16(9)).Append('0', 48).Append("00");
@@ -153,9 +151,11 @@ namespace Uninarok.World.PlayTests
             Frame();
             Assert.AreEqual(SkillUseState.Armed, State, "o direito com arrasto não desarma");
 
-            Press(_keyboard.escapeKey);
+            // O Esc chega por TryCancelArmedSkill (SPEC-0018: quem lê a tecla é o UiWorldBinder).
+            Assert.IsTrue(_input.TryCancelArmedSkill());
             Frame();
             Assert.AreEqual((SkillUseState.Idle, 0), (State, _rig.Client.Sent.Count), "Esc desarma sem enviar");
+            Assert.IsFalse(_input.TryCancelArmedSkill(), "nada armado: o Esc segue adiante");
         }
     }
 }

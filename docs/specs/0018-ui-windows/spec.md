@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implemented |
 | **Created** | 2026-12-08 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0010](../0010-world-session/spec.md) (sessão, input, cursor), [SPEC-0002](../0002-ro-import-foundation/spec.md) (importação de imagens) |

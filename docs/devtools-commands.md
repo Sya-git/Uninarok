@@ -12,7 +12,7 @@ Pressione **Enter** no jogo para abri-la (a entrada do personagem próprio fica 
 
 | Prefixo | Significado |
 |---|---|
-| `/name args` | Um comando de cliente: um comando de jogo (seção 1.2) ou um comando de dev (seções 1.3 a 1.6). |
+| `/name args` | Um comando de cliente: um comando de jogo (seção 1.2) ou um comando de dev (seções 1.3 a 1.8). |
 | `@name args` | Um comando de servidor Hercules, também uma funcionalidade do jogo; a linha é enviada como mensagem de chat (SPEC-0010 FR-20). Exige um personagem em jogo. Ainda não documentado comando a comando: vale a lista do próprio servidor. |
 | `#name args` | Igual a `@`, para os comandos `#` do servidor. |
 
@@ -76,6 +76,14 @@ Apenas dev. Os comandos agem sobre as skills que o servidor deu ao personagem (a
 |---|---|---|
 | `/skill <id ou nome> [nível]` | Escolhe a skill como se fosse pela barra: de unidade ou de chão, fica armada (clique no alvo); de si mesmo, o pedido sai na hora. A chave é o id, o `IdName` com ou sem prefixo (`SM_BASH`, `BASH`) ou o nome sem espaços (`magnumbreak`), sem diferenciar maiúsculas, e só entre as skills aprendidas. Nível ausente ou `0`: o aprendido; maior que o aprendido é recusado (`level 11 above learned 10`). Nome ambíguo lista os `IdName` possíveis; desconhecido diz `unknown skill`. | implemented (0015) |
 | `/skills` | Abre ou fecha a janela de skills (uGUI): as do job do personagem e as dos jobs-pai, com ícone, nome, nível aprendido, SP, alcance e tipo. `Learn` (ativo só quando o servidor deixa subir a skill) envia `@skpoint 1` e depois `UPGRADE_SKILL`; `-`/`+` escolhem o nível (1 até o aprendido) e `Use` o usa, com o resultado na linha. As linhas são refeitas quando a lista de skills ou o job muda. | implemented (0015) |
+
+### 1.8 Interface (SPEC-0018)
+
+Apenas dev.
+
+| Comando | Faz | Status |
+|---|---|---|
+| `/uisample` | Abre (ou, com as duas abertas, fecha) duas janelas de exemplo: uma com ícones arrastáveis (peças da skin), botão de minimizar (só visual) e lista com rolagem; outra com um slot que aceita (borda verde), um que recusa (borda vermelha) e o botão da skin, que a fecha. O resultado de cada soltura aparece na janela e no log. Imprime `uisample open` ou `uisample closed`. | implemented (0018) |
 
 ## 2. Teclas de debug
 

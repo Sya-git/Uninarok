@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implemented |
 | **Audience** | Architects, senior devs, AI |
 
 ## 1. Restrições e premissas
@@ -166,7 +166,7 @@ public sealed class UiEscapeStack
 
 - **Draw calls:** cada peça é um Sprite separado (sem atlas no importador). Todas têm menos de 64 px de lado e não são comprimidas; por isso entram no atlas dinâmico do `PanelSettings`, que já está ativo (`GamePanelSettings.asset`: `m_MaxSubTextureSize` 64). Sem atlas próprio. Medição: §6.
 - O corpo da janela é branco, por `Window.uss`.
-- Menu `Uninarok/RO Import/UI skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
+- Menu `Tools/Ragnarok/UI/Import UI Skin`: uma tabela peça → caminho de origem, no importador, converte cada imagem pelo `RoImportContext.Texture` e grava `UiSkin.asset`. Listado em `docs/editor-tools.md`.
 - Conversão `Failed` deixa a peça **nula** (nunca a textura magenta). A janela usa então o estilo de `Window.uss`, e o `UiRoot` registra um `LogWarning` por peça, uma vez.
 
 ### 4.6 Arrasto de ícone (FR-7)
@@ -201,6 +201,7 @@ public sealed class UiIconDrag
 
 - Tudo na main thread.
 - O `UiRoot` é um objeto da cena `Bootstrap`, com seu `UIDocument`. Sua ordem de ordenação fica acima dos rótulos de skill.
+- O `UiWorldBinder` também vive na cena `Bootstrap`, no mesmo objeto do `UiRoot`, ligado a ele, ao `OwnInput` e ao `RoCameraInput`.
 - Sem trabalho por frame além de comparar a altura da tela e ler o `Esc`. Nada disso aloca.
 
 ## 6. Plano de testes
