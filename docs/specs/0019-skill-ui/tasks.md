@@ -39,7 +39,7 @@
 - [ ] **T1.4** [core] `RoSkillDataBuilder` copia os campos e arrays novos para `SkillCatalogAsset`; job sem slot na entrada fica com -1; skill só do servidor fica sem SP; tempos de conjuração do db com a regra Renewal de fixa/variável; skill fora do db sem tempos. Plan §4.1, §4.10, §3. (FR-1, FR-6, FR-9, FR-10)
   *Done when:* `RoSkillDataBuilderTests` passa sem `[Ignore]`.
 
-- [ ] **T1.5** [core] `RoSkillDb` lê `SPCost`, `CastTime`, `FixedCastTime`, `AfterCastActDelay` e `CoolDown` (`LvN` ou valor único) e a listagem ganha a seção "SP cliente × servidor". Plan §4.1, §4.10. (FR-9, FR-10)
+- [x] **T1.5** [core] `RoSkillDb` lê `SPCost`, `CastTime`, `FixedCastTime`, `AfterCastActDelay` e `CoolDown` (`LvN` ou valor único) e a listagem ganha a seção "SP cliente × servidor". Plan §4.1, §4.10. (FR-9, FR-10)
   *Done when:* `RoSkillDbTests` passa sem `[Ignore]`.
 
 - [ ] **T1.6** [core] Criar `RoSkillTreeDb` (`skill_tree.conf`, caminho em `RoImportSettings.SkillTreePath`, ausente gera `SourceMissing`) e a seção "Pré-requisitos cliente × servidor" com a diferença de `MaxLv`. Plan §4.1. (FR-6)

@@ -199,8 +199,6 @@ skill_db: (
 
         // ---- SPEC-0019 (FR-9, FR-10): SPCost e tempos de conjuração por nível ----
 
-        const string LevelFieldsPending = "T1.5: leitura de SPCost, CastTime, FixedCastTime, AfterCastActDelay e CoolDown (RoSkillDb)";
-
         // Id 29 como no Hercules (SkillData1 com LvN não pode ser lido como SP); id 30 com CastTime por nível e SPCost único;
         // id 31 sem nenhum dos campos.
         const string LevelFragment = @"
@@ -246,7 +244,7 @@ skill_db: (
 )
 ";
 
-        [Test, Ignore(LevelFieldsPending)]
+        [Test]
         public void SpCost_Is_Read_Per_Level_And_As_A_Single_Value_Repeated_For_Every_Level()
         {
             var db = Read(LevelFragment);
@@ -256,7 +254,7 @@ skill_db: (
             Assert.AreEqual(0, Skill(db, 31).SpCost.Length, "sem o campo: vazio");
         }
 
-        [Test, Ignore(LevelFieldsPending)]
+        [Test]
         public void CastTimes_Are_Read_Per_Level_Or_As_A_Single_Value_And_Empty_Without_The_Field()
         {
             var db = Read(LevelFragment);
@@ -277,7 +275,7 @@ skill_db: (
             Assert.AreEqual(0, none.AfterCastActDelay.Length);
         }
 
-        [Test, Ignore(LevelFieldsPending)]
+        [Test]
         public void Level_Fields_Do_Not_Disturb_The_Flags_Or_The_Active_Reading()
         {
             var db = Read(Fragment);

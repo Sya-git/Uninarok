@@ -1428,7 +1428,6 @@ enum cashshop_error {
 
         // ---- SPEC-0019 (FR-1, FR-4, FR-6, FR-9): campos novos do catálogo ----
 
-        const string CastPending = "T1.5: o builder já grava os tempos; faltam os campos de nível que o RoSkillDb lê (CastTime, FixedCastTime, ...)";
 
         // Bash: níveis separados, máximo 10, pré-requisito Basic 3, SP por nível; Basic: sem nada disso.
         static RoSkillClientTables ClientWithNewFields()
@@ -1553,7 +1552,7 @@ skill_db: (
 
         static SkillCastTime[] Casts(RoSkillDataResult r, SkillRecord s) => r.CastTimes.Skip(s.FirstCast).Take(s.CastCount).ToArray();
 
-        [Test, Ignore(CastPending)]
+        [Test]
         public void Cast_FixedZeroOrAbsent_IsTwentyPercentFixedAndEightyVariable()
         {
             Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
@@ -1568,7 +1567,7 @@ skill_db: (
                 Casts(r, Skill(r, ExceedBreak)));
         }
 
-        [Test, Ignore(CastPending)]
+        [Test]
         public void Cast_NegativeFixed_IsZeroFixedAndTheWholeCastTimeVariable()
         {
             Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
@@ -1579,7 +1578,7 @@ skill_db: (
                 Casts(r, Skill(r, EmergencyCall)));
         }
 
-        [Test, Ignore(CastPending)]
+        [Test]
         public void Cast_ExplicitFixed_KeepsItAndAddsAfterCastAndCooldown()
         {
             Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
@@ -1589,7 +1588,7 @@ skill_db: (
             CollectionAssert.AreEqual(new[] { expected, expected }, Casts(r, Skill(r, Jyumonji)));
         }
 
-        [Test, Ignore(CastPending)]
+        [Test]
         public void Cast_ASkillOutsideTheDbOrWithoutTheFields_HasNoData()
         {
             Assert.IsTrue(RoSkillDb.TryRead(CastDb, out var server, out var reason), reason);
@@ -1631,7 +1630,7 @@ skill_db: (
 )
 ";
 
-        [Test, Ignore("T1.5: seção \"SP cliente × servidor\" da listagem; depende do SPCost lido pelo RoSkillDb")]
+        [Test]
         public void SpSection_ListsOnlyTheSkillsAndLevelsWhereClientAndServerDiffer()
         {
             Assert.IsTrue(RoSkillDb.TryRead(SpDb, out var server, out var reason), reason);
@@ -1646,7 +1645,7 @@ skill_db: (
             StringAssert.Contains("9", listed[0], "o valor do cliente no nível 2");
         }
 
-        [Test, Ignore("T1.5: seção \"SP cliente × servidor\" da listagem; depende do SPCost lido pelo RoSkillDb")]
+        [Test]
         public void SpSection_WithoutServerSpOrWithoutClientSp_ListsNothing()
         {
             var r = Build(ClientWithNewFields(), BaseCsv());   // o Server() de teste não tem SPCost

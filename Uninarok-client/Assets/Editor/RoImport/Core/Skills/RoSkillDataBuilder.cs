@@ -36,6 +36,7 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionSkillEffects = RoSkillDataReport.SectionSkillEffects;
         const string SectionGlobals = RoSkillDataReport.SectionGlobals;
         const string SectionCoverage = RoSkillDataReport.SectionCoverage;
+        const string SectionSp = RoSkillDataReport.SectionSp;
 
         // `length` é dado em ticks do rustnarok.
         const int MsPerTick = 16;
@@ -225,7 +226,11 @@ namespace Uninarok.RoImport.Core.Skills
                 }
 
                 r.FirstCast = casts.Count;
-                if (serverById.TryGetValue(id, out var sv)) AddCastTimes(sv, casts);
+                if (serverById.TryGetValue(id, out var sv))
+                {
+                    AddCastTimes(sv, casts);
+                    ListSpDifferences(id, sv);
+                }
                 r.CastCount = casts.Count - r.FirstCast;
                 _records[id] = r;
             }
@@ -249,6 +254,17 @@ namespace Uninarok.RoImport.Core.Skills
                 else { c.Fixed = fixedRaw; c.Variable = cast; }
                 casts.Add(c);
             }
+        }
+
+        // Conferência do SP (plan 4.1): a fonte é o cliente; cada nível em que o servidor diverge é listado, até o menor dos dois
+        // tamanhos. Sem SP de um dos lados, nada a comparar.
+        void ListSpDifferences(int id, RoServerSkill sv)
+        {
+            if (!_client.Info.TryGetValue(id, out var info) || info == null || info.SpAmount == null || sv.SpCost == null) return;
+            int levels = Math.Min(info.SpAmount.Length, sv.SpCost.Length);
+            for (int i = 0; i < levels; i++)
+                if (info.SpAmount[i] != sv.SpCost[i])
+                    _report.AddProblem(SectionSp, NameOf(id) + " nível " + Num(i + 1) + ": cliente " + Num(info.SpAmount[i]) + ", servidor " + Num(sv.SpCost[i]));
         }
 
         static int Len(int[] values) { return values == null ? 0 : values.Length; }
