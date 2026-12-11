@@ -67,7 +67,7 @@ namespace Uninarok.UI
 
             Positions = new WindowPositionStore();
             Windows = new UiWindowManager(windowLayer, Positions);
-            Drag = new UiIconDrag();
+            Drag = new UiIconDrag(Overlay);
 
             // FR-4: aqui, e não em cada janela, para o aviso sair uma vez por peça.
             UiSkin.WarnMissing(skin);
