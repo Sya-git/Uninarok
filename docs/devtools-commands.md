@@ -51,13 +51,13 @@ Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apen
 
 ### 1.6 Som (SPEC-0013 e SPEC-0016)
 
-Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer barra, com ou sem `.wav`). `<category>` é `effects`, `units`, `ui` (e `music` quando a SPEC-0016 for implementada) ou `master` onde indicado. As mudanças de configuração feitas aqui duram a sessão; o asset de configurações de som nunca é escrito.
+Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer barra, com ou sem `.wav`). `<category>` é `effects`, `units`, `ui`, `music`, `ambient` ou `master` onde indicado. As mudanças de configuração feitas aqui duram a sessão; o asset de configurações de som nunca é escrito.
 
 | Comando | Faz | Status |
 |---|---|---|
 | `/sound <name>` | Toca esse som no personagem próprio. Os nomes podem estar entre aspas. Imprime `playing <key> (priority n)`, ou o motivo de não tocar (som desconhecido, sem personagem). | implemented (0013) |
 | `/sound <name> <x> <y>` | Toca-o em uma célula; recusado sem mapa ou com uma célula fora do mapa. | implemented (0013) |
-| `/volume <category\|master> <0..1>` | Define o volume desse mixer. `0` é mudo. Imprime o novo valor. | implemented (0013); `music` adicionado pela 0016 |
+| `/volume <category\|master> <0..1>` | Define o volume desse mixer. `0` é mudo. Imprime o novo valor. | implemented (0013); `music` e `ambient` pela 0016 |
 | `/soundrange <both-ears> <full-pan> <silent>` | Define as três distâncias espaciais, em células. Exige both-ears < full-pan ≤ silent, senão é recusado com o motivo. | implemented (0013) |
 | `/soundrange reset` | Volta às distâncias, ao decaimento e ao formato de mistura das configurações. | implemented (0013) |
 | `/soundfalloff linear\|<x:y> <x:y> …` | Decaimento do volume com a distância (x, y de 0 a 1; pelo menos dois pontos, x crescente). Os sons em reprodução o seguem na hora. | implemented (0013) |
@@ -65,8 +65,8 @@ Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer
 | `/soundpreload <name> …` | Pede um preload dessas cues e mantém seu handle (escopo de sessão). Um nome desconhecido recusa a linha inteira. | implemented (0013) |
 | `/soundrelease` | Libera os preloads abertos com `/soundpreload`. | implemented (0013) |
 | `/soundload on\|off` | Carga sintética: 300 fontes em movimento e 64 requisições por frame; `off` a remove. | implemented (0013) |
-| `/music <name or number>` | Toca essa faixa de música (um número é o número do mp3). | planned (0016) |
-| `/music stop` | Para a música. | planned (0016) |
+| `/music <name or number>` | Toca essa faixa de música, dentro ou fora de mapa (um número é o número do mp3; `.mp3` é opcional). Imprime `playing <file>`, ou `unknown track: x`; sem música configurada, `music is off`. | implemented (0016) |
+| `/music stop` | Para a música na hora; ela continua parada nas trocas de mapa. Imprime `music stopped`. | implemented (0016) |
 
 ### 1.7 Skills (SPEC-0015)
 

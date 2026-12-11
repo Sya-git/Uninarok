@@ -31,6 +31,9 @@ namespace Uninarok.Audio
 
         internal static SoundCentre Game => s_game;
 
+        // Tabela do player de música do jogo; nula quando a música está desligada (SPEC-0016 FR-9).
+        internal static MusicTable MusicTable => s_gameMusic?.Table;
+
         // SPEC-0016 plano 4.5. Nunca nulo: um player vazio até o boot ou quando falta tabela ou categoria de música.
         public static IMusicPlayer Music => s_music ??= new EmptyMusicPlayer();
 

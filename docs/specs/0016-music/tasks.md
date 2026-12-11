@@ -57,7 +57,7 @@
 
 ## Fase 5: Comandos dev
 
-- [ ] **T5.1** [core] Criar `MusicDevCommands` (`/music <nome ou número>`, `/music stop`), incluir `music` e `ambient` em `SoundCommand` e atualizar `docs/devtools-commands.md` no mesmo commit (plano §4.6, §7). Ajustar o teste de categorias de `/volume`. (FR-9)
+- [x] **T5.1** [core] Criar `MusicDevCommands` (`/music <nome ou número>`, `/music stop`), incluir `music` e `ambient` em `SoundCommand` e atualizar `docs/devtools-commands.md` no mesmo commit (plano §4.6, §7). Ajustar o teste de categorias de `/volume`. (FR-9)
   *Done when:* `MusicDevCommandTests` e `SoundCommandTests` passam e `docs/devtools-commands.md` lista `/music` e o alvo `music`/`ambient` de `/volume`.
 
 ## Fase 6: Fechamento

@@ -25,7 +25,7 @@ namespace Uninarok.World.Tests
             public readonly Dictionary<string, float> Volumes = new Dictionary<string, float>();
             public bool TrySetVolume(string target, float volume)
             {
-                if (target == "music") return false;
+                if (target == "ambient") return false;   // backend sem a categoria
                 Volumes[target] = volume;
                 return true;
             }
@@ -102,7 +102,10 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("volume units is 0", _commands.Run("volume", "units 0"));
             Assert.AreEqual(0f, _b.Volumes["units"]);
             Assert.AreEqual("volume master is 0.5", _commands.Run("volume", "MASTER 0.5"));
-            StringAssert.Contains("unknown category 'music'", _commands.Run("volume", "music 1"));
+            Assert.AreEqual("volume music is 0.25", _commands.Run("volume", "Music 0.25"));
+            Assert.AreEqual(0.25f, _b.Volumes["music"]);
+            Assert.AreEqual("no sound category 'ambient'", _commands.Run("volume", "ambient 1"));
+            StringAssert.Contains("unknown category 'voice'", _commands.Run("volume", "voice 1"));
             StringAssert.Contains("0 to 1", _commands.Run("volume", "ui 2"));
         }
 

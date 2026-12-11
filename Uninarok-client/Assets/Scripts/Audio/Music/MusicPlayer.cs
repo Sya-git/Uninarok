@@ -58,6 +58,7 @@ namespace Uninarok.Audio
         }
 
         internal AudioSource Source => _source;
+        internal MusicTable Table => _table;
         internal int StartCount { get; private set; }   // quantas vezes a fonte começou uma faixa do início
 
         public string CurrentTrack => _playing != None ? _table.Tracks[_playing].File : null;

@@ -62,6 +62,17 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0.5f, c.Value, 1e-6f);
         }
 
+        // SPEC-0016 FR-9: música e ambiente são alvos de /volume.
+        [TestCase("music")]
+        [TestCase("ambient")]
+        public void VolumeMusicAndAmbient(string target)
+        {
+            var c = Parse("volume", target.ToUpperInvariant() + " 0.3");
+            Assert.AreEqual(SoundCommandKind.Volume, c.Kind);
+            Assert.AreEqual(target, c.Target);
+            Assert.AreEqual(0.3f, c.Value, 1e-6f);
+        }
+
         [Test]
         public void VolumeBadValuesAreRefused()
         {
@@ -69,6 +80,7 @@ namespace Uninarok.World.Tests
             AssertRefused("volume", "units 1.5", "0");
             AssertRefused("volume", "units -0.1", "0");
             AssertRefused("volume", "units", "usage");
+            AssertRefused("volume", "nothing 0.5", "master, effects, units, ui, music, ambient");
             AssertRefused("volume", "nothing 0.5", "category");
         }
 
