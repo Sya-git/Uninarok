@@ -32,7 +32,13 @@ namespace Uninarok.RoImport.Core.Skills
             return TryRead(File.ReadAllText(path, Encoding.UTF8), log, out rows, out reason);
         }
 
-        public static bool TryRead(string text, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows, out string reason)
+        /// <summary>
+        /// Lê todas as linhas físicas, sem filtro de chave: o índice (base 0) da linha é o id de mensagem do servidor (FR-9).
+        /// </summary>
+        public static bool TryReadAll(string path, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows) =>
+            throw new NotImplementedException();
+
+        public static bool TryRead(string text,RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows, out string reason)
         {
             var result = new List<RoMessageRow>();
             rows = result;

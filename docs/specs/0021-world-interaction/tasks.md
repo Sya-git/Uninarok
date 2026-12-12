@@ -19,7 +19,7 @@
 - [x] **T0.1** [quick] Cria o assembly `Uninarok.ClientData` em `Scripts/ClientData/` (refs `Unity.Addressables` e `Unity.ResourceManager`) e a pasta de testes `Tests/EditMode/ClientData/`. Passa a referenciar `Uninarok.ClientData`: `Uninarok.World`, `Uninarok.World.UI`, `Uninarok.RoImport.Editor` e os asmdefs de teste correspondentes. (FR-9, FR-13, FR-14)
   *Done when:* o projeto compila e os asmdefs listados contêm a referência a `Uninarok.ClientData`.
 
-- [ ] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)
+- [x] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)
   *Done when:* o projeto compila e o teste aparece como ignorado no EditMode.
 
 - [ ] **T0.3** [core] Implementa `RoMsgStringTable.TryReadAll` (plano §4.1): toda linha física ocupa um índice, inclusive vazia ou indecodificável; o leitor atual continua igual. Remove o `Ignore` de T0.2. (FR-9)
