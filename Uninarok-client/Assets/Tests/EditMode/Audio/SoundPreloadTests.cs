@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Uninarok.Audio.Testing;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Uninarok.Audio.Tests
 {
@@ -473,6 +474,61 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0, kit.Active().Count);
             Assert.AreEqual(1, kit.Loader.LoadCount(always));     // never reloaded
             Assert.AreEqual(0, kit.Loader.UnloadCount(always));
+        }
+
+        // ---- tabela de sons de acerto (SPEC-0017 FR-4, plano 4.4) ----
+
+        [Test]
+        public void Boot_PreloadsWeaponHitCuesInSession_AndTheySurviveEndMapScope_FR4()
+        {
+            var kit = Kit();
+            var hits = ScriptableObject.CreateInstance<WeaponHitSounds>();
+            try
+            {
+                // Sem clipes: o carregador real dá a cue por pronta sem tocar no Addressables.
+                hits.Rows[1].Sound = kit.Cue("sword", clips: 0);
+                hits.BareSwing.Sound = kit.Cue("swing", clips: 0);
+                hits.NonPlayerSound = kit.Cue("nonplayer", clips: 0);
+                kit.Settings.WeaponHits = hits;
+
+                SoundSystem.Boot(kit.Settings);
+
+                Assert.AreSame(hits, SoundSystem.WeaponHits);
+                Assert.AreSame(kit.Units, SoundSystem.UnitsCategory);
+
+                SoundSystem.Game.Preload(new[] { kit.Cue("map", clips: 0) }, PreloadScope.Map);   // controle
+                SoundSystem.Game.EndMapScope();
+
+                var state = new SoundDebugState();
+                SoundSystem.Game.FillDebugState(state);
+                CollectionAssert.AreEquivalent(new[] { "sword", "swing", "nonplayer" },
+                    state.LoadedCues.ConvertAll(c => c.Name));
+                Assert.IsTrue(state.LoadedCues.TrueForAll(c => c.Always));
+            }
+            finally
+            {
+                SoundSystem.Shutdown();
+                UnityEngine.Object.DestroyImmediate(hits);
+            }
+        }
+
+        [Test]
+        public void EmptyCentre_HasNoWeaponHitsNorUnitsCategory_FR4()
+        {
+            SoundSystem.Shutdown();
+            Assert.IsNull(SoundSystem.WeaponHits);
+            Assert.IsNull(SoundSystem.UnitsCategory);
+
+            try
+            {
+                LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[Audio\] no SoundSettings"));
+                SoundSystem.Boot(null);
+
+                Assert.IsNull(SoundSystem.WeaponHits);
+                Assert.IsNull(SoundSystem.UnitsCategory);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { SoundSystem.Shutdown(); }
         }
 
         static void RunOnCompletion(Awaitable awaitable, Action action)

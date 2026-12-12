@@ -43,7 +43,7 @@
 
 ## Fase 4: Ligação com o mundo
 
-- [ ] **T4.1** [core] Adicionar `SoundSettings.WeaponHits`, `SoundSystem.WeaponHits` e `SoundSystem.UnitsCategory` (nulo com centro vazio, plano §4.4). `Boot` pede `WeaponHits.Cues()` em `PreloadScope.Session`. Ampliar `SoundPreloadTests`. (FR-4)
+- [x] **T4.1** [core] Adicionar `SoundSettings.WeaponHits`, `SoundSystem.WeaponHits` e `SoundSystem.UnitsCategory` (nulo com centro vazio, plano §4.4). `Boot` pede `WeaponHits.Cues()` em `PreloadScope.Session`. Ampliar `SoundPreloadTests`. (FR-4)
   *Done when:* `SoundPreloadTests` passa, incluindo as cues da tabela sobrevivendo a `EndMapScope`; com o centro vazio, `WeaponHits` é nulo sem erro.
 
 - [ ] **T4.2** [core] Implementar `UnitSounds` (plano §4.3), com `OnFrameEvent`, `Preload`, `ForgetPreloads`, `PlayHit` e `PlayBareSwing`. Escrever `UnitSoundsTests`. (FR-1, FR-3, FR-5, FR-6)
