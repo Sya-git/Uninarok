@@ -2,6 +2,7 @@
     "name": "Uninarok.World.UI",
     "rootNamespace": "Uninarok.World.UI",
     "references": [
+        "Uninarok.ClientData",
         "Uninarok.World",
         "Uninarok.World.View",
         "Uninarok.SkillData",

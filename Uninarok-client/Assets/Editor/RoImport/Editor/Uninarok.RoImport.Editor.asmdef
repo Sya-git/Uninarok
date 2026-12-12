@@ -2,6 +2,7 @@
     "name": "Uninarok.RoImport.Editor",
     "rootNamespace": "Uninarok.RoImport.Editor",
     "references": [
+        "Uninarok.ClientData",
         "Uninarok.RoImport.Core",
         "Uninarok.Map",
         "Unity.2D.Sprite.Editor",

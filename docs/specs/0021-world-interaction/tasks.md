@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **How to use this file**
 - Fase 0 é a tarefa base da ONDA-1 (§0). Ela é integrada sozinha na `main` antes das demais fases; a 0023 segue em paralelo depois dela. Cada tarefa da fase 0 deixa o projeto compilando.
@@ -16,7 +16,7 @@
 
 ## Fase 0: Tarefa base (ONDA-1 §0)
 
-- [ ] **T0.1** [quick] Cria o assembly `Uninarok.ClientData` em `Scripts/ClientData/` (refs `Unity.Addressables` e `Unity.ResourceManager`) e a pasta de testes `Tests/EditMode/ClientData/`. Passa a referenciar `Uninarok.ClientData`: `Uninarok.World`, `Uninarok.World.UI`, `Uninarok.RoImport.Editor` e os asmdefs de teste correspondentes. (FR-9, FR-13, FR-14)
+- [x] **T0.1** [quick] Cria o assembly `Uninarok.ClientData` em `Scripts/ClientData/` (refs `Unity.Addressables` e `Unity.ResourceManager`) e a pasta de testes `Tests/EditMode/ClientData/`. Passa a referenciar `Uninarok.ClientData`: `Uninarok.World`, `Uninarok.World.UI`, `Uninarok.RoImport.Editor` e os asmdefs de teste correspondentes. (FR-9, FR-13, FR-14)
   *Done when:* o projeto compila e os asmdefs listados contêm a referência a `Uninarok.ClientData`.
 
 - [ ] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)

@@ -1,6 +1,6 @@
 # PLAN-0021: Interação no mundo
 
-| Implements | [spec.md](spec.md) | Status | Approved (2026-12-12) | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Fronteiras com os planos 0022, 0023, 0026 e 0028: [ONDA-1](../ONDA-1.md), normativo. Pacotes: [INDEX](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
