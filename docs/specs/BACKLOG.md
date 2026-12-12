@@ -139,3 +139,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0020, T4.6) Arrastar a partir da janela de skills não esconde o tooltip da própria janela; não conferido se ele fica visível durante o arrasto.
 - (SPEC-0017, T4.3) `UnitView.Loaded` volta true antes da carga numa view reaproveitada com o mesmo visual: `Clear` não esquece `UnitParts.Look` (`Scripts/Units/View/UnitView.cs`).
 - (SPEC-0017, T4.3) `SoundAllocationTests.SoundLoad_300MovingTransforms..._FR9` falhou uma vez numa rodada do assembly PlayMode inteiro (4612200 > 4452600) e passou sozinho; instável.
+- (SPEC-0021, T0.4) `Tests/PlayMode/World/SoundListenerPlayTests.cs` e `Tests/EditMode/World/SoundLoadDriverTests.cs` (CS0618 `FindObjectsSortMode`) e `Tests/EditMode/World/Skills/{SkillDevTests,SkillTestKit,SkillTimelineUseTests}.cs` (UAL0010/UAL0013): avisos a cada recompilação.
