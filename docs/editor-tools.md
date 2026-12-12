@@ -55,6 +55,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | `Sync Sounds` | Cria as cues dos wavs novos e registra-as no Addressables. |
 | `Report` | Faz o sync e imprime o relatório de importação de som. |
 | `Convert Music` | Lê `mp3nametable.txt`, importa os mp3 de `Assets/Audio/BGM` em Streaming, registra-os no grupo `audio-bgm` e grava o `MusicTable`. Mantém o volume ajustado por faixa; rodar de novo sem mudanças não altera nada. |
+| `Import Weapon Hit Sounds` | Lê a tabela de sons de acerto de `weapontable.lub` e grava `Settings/Audio/WeaponHitSounds.asset` (tipos 0 a 30 e o soco de mão vazia, `attack_fist.wav`); cria `HitFist.asset` (mão nua, os quatro `_hit_fist`) se faltar e liga a tabela ao `SoundSettings` se o campo estiver vazio. Linha editada à mão é mantida; wav ausente vira aviso; rodar de novo sem mudanças não altera nada. |
 
 ## Interface (`Tools > Ragnarok > UI`)
 

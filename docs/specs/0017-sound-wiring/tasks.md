@@ -57,7 +57,7 @@
 
 ## Fase 5: Importador e dados
 
-- [ ] **T5.1** [core] Implementar `RoWeaponHitSoundImporter` e o menu `Tools/Ragnarok/Audio/Import Weapon Hit Sounds` (plano §3 e §4.4). O importador cria `HitFist.asset` e `WeaponHitSounds.asset` se faltarem, preenche `BareSwing` com `attack_fist.wav` e preenche `SoundSettings.WeaponHits` se estiver vazio. Wav ausente vira aviso e linha vazia; tipos acima de 30 são ignorados; tabela ilegível vira aviso sem mudar o asset. Linha do menu em `docs/editor-tools.md` no mesmo commit. (FR-4, FR-5, FR-6)
+- [x] **T5.1** [core] Implementar `RoWeaponHitSoundImporter` e o menu `Tools/Ragnarok/Audio/Import Weapon Hit Sounds` (plano §3 e §4.4). O importador cria `HitFist.asset` e `WeaponHitSounds.asset` se faltarem, preenche `BareSwing` com `attack_fist.wav` e preenche `SoundSettings.WeaponHits` se estiver vazio. Wav ausente vira aviso e linha vazia; tipos acima de 30 são ignorados; tabela ilegível vira aviso sem mudar o asset. Linha do menu em `docs/editor-tools.md` no mesmo commit. (FR-4, FR-5, FR-6)
   *Done when:* o projeto compila sem erros; o menu aparece em `Tools/Ragnarok/Audio`; `docs/editor-tools.md` descreve o menu. Esta tarefa não executa o menu; isso é T5.2.
 
 - [ ] **T5.2** [quick] Executar o menu `Import Weapon Hit Sounds` e commitar, em um só commit, `HitFist.asset`, `WeaponHitSounds.asset` com seus `.meta` e a referência em `SoundSettings`. Executado pelo Claude. (FR-4, FR-6)
