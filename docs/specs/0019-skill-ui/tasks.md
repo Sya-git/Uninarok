@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
-| **Emenda** | 2026-12-11 pendente de aprovação (Fase 6) |
+| **Status** | Implemented |
+| **Emenda** | 2026-12-11, aprovada pelo responsável (Fases 6 a 8) |
 
 **How to use this file**
 - Ramo: `feature/0019-skill-ui`, a partir de `main` depois do merge de `feature/0018-ui-windows`.
@@ -171,7 +171,7 @@ Pré-requisitos cliente × servidor (107)
 
 ## Phase 6: Emenda da revisão visual (2026-12-11)
 
-Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsável (`C:\Users\catdo\AppData\Local\Temp\claude\d9c463d6049f2734\db7775bc-3f3b-4c2d-90d8-de191da1ebc2\images\`: `2.png` lista de referência, `3.png` grade de referência, `1.png` a nossa antes da emenda). Cada tarefa lê só o seu FR (spec §4) e as seções do plano citadas.
+Emenda aprovada. Referência visual: as capturas 1:1 do responsável (`C:\Users\catdo\AppData\Local\Temp\claude\d9c463d6049f2734\db7775bc-3f3b-4c2d-90d8-de191da1ebc2\images\`: `2.png` lista de referência, `3.png` grade de referência, `1.png` a nossa antes da emenda). Cada tarefa lê só o seu FR (spec §4) e as seções do plano citadas.
 
 - [x] **T6.1** [core] Moldura moderna na skin base: trocar na tabela de peças do `RoUiSkinImporter` (`Editor/RoImport/Editor/Ui/`) `titlebar_*` e `btnbar_*` por `skill_upbar_left/mid/right` e `skill_botbar_left/mid/right`; criar o slot `TitleIcon` em `UiSkin` (`sys_base_off`, `sys_base_on`); `UiWindow` põe o ícone à esquerda do título; `Window.uss` remove a borda azul de 1 px (`rgb(90, 110, 150)`, linhas ~7-8) e ajusta `.ui-window__title` para 20 px e `.ui-window__footer` para 32 px; atualizar `RoUiSkinImporterTests` (caso `Pieces`) e os testes da `UiSkin`. `docs/editor-tools.md` e o PLAN-0018 §4.5 já foram emendados. Plan §4.7 (moldura da base), D35; PLAN-0018 §4.5. (FR-1, FR-9)
   *Done when:* `RoUiSkinImporterTests` e os testes de `UiSkin`/`UiWindow` passam; o importador não cita mais `titlebar_*` nem `btnbar_*`; o projeto compila sem warnings novos.
@@ -188,8 +188,9 @@ Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsá
 - [x] **T6.5** [core] `SkillIconCache`: quando o registro não tem `Still` e tem animação, carregar a animação e usar `Animation.Sprites[0]` como ícone, guardando o handle e liberando-o no `Dispose`; criar o teste. Plan §4.5, D37. (FR-1)
   *Done when:* o teste novo (`SkillIconCachePlayTests`, ou EditMode se o `SpriteCatalog` de teste permitir) mostra que um registro só com animação, como o de Habilidades Básicas (skill 1), devolve um ícone; o com `Still` não muda; `Dispose` libera o handle; `SkillWindowAllocationPlayTests` segue passando.
 
-- [ ] **T6.6** [quick] Comparação visual: abrir o editor, abrir a janela em grade e em lista (sessão de teste ou real), capturar as telas (ferramentas de captura do Unity-MCP) e montar imagens lado a lado com as capturas de referência (`3.png` grade, `2.png` lista), mostrando moldura, fontes, personagem e o ícone de Habilidades Básicas; enviar ao responsável. Plan §4.5, §4.8, §4.9. (FR-1, FR-8, FR-9)
+- [x] **T6.6** [quick] Comparação visual: abrir o editor, abrir a janela em grade e em lista (sessão de teste ou real), capturar as telas (ferramentas de captura do Unity-MCP) e montar imagens lado a lado com as capturas de referência (`3.png` grade, `2.png` lista), mostrando moldura, fontes, personagem e o ícone de Habilidades Básicas; enviar ao responsável. Plan §4.5, §4.8, §4.9. (FR-1, FR-8, FR-9)
   *Done when:* existem as imagens de comparação da grade e da lista e foram enviadas ao responsável, que confirma ou aponta ajustes.
+  *Resultado:* as capturas sintéticas do teste não serviram; o responsável comparou a janela no editor contra as referências em três revisões (Fases 6, 7 e 8) e aprovou em 2026-12-11.
 
 - [x] **T6.7** [quick] Rodar os grupos de teste desta spec classe a classe (como na T5.1) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
   *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
