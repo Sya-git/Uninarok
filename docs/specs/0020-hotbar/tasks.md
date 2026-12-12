@@ -48,7 +48,7 @@
 - [x] **T4.2** [quick] Gerar `Data/UI/HotbarSkin.asset` pelo menu da T4.1, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §7. (FR-3, FR-8, FR-9)
   *Done when:* o asset existe com todas as peças da tabela do §4.6 preenchidas.
 
-- [ ] **T4.3** [core] Criar `PlayerPrefsHotbarPrefs` (chaves `Uninarok.UI.Hotbar.*`). Plan §4.3. (FR-7, FR-8, FR-9)
+- [x] **T4.3** [core] Criar `PlayerPrefsHotbarPrefs` (chaves `Uninarok.UI.Hotbar.*`). Plan §4.3. (FR-7, FR-8, FR-9)
   *Done when:* `PlayerPrefsHotbarPrefsTests` passa.
 
 - [ ] **T4.4** [core] Criar `HotbarView`, `HotbarSlotView`, `HotbarTooltip` e `Hotbar.uss`: dois blocos na `HudLayer`, layout do §4.6, nível, véus de delay e cooldown, botão de versão, setas, X, `UiDragMover` por bloco, tooltip no `Overlay` e `SkillIconCache` próprio. Plan §4.6, §4.7, D4, D7, D11. (FR-2, FR-3, FR-8 a FR-12)
