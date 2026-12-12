@@ -189,12 +189,12 @@ namespace Uninarok.Audio.Tests
             for (int frame = 0; frame < 20; frame++)
                 RunFrame(buffer, unit);
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int frame = 0; frame < 200; frame++)
-                RunFrame(buffer, unit);
-            long after = GC.GetAllocatedBytesForCurrentThread();
-
-            Assert.AreEqual(0, after - before);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int frame = 0; frame < 200; frame++)
+                    RunFrame(buffer, unit);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
         private void RunFrame(SoundRequestBuffer buffer, Transform unit)

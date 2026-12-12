@@ -135,17 +135,17 @@ namespace Uninarok.Audio.Tests
             list.Clear(rows);
             rows.Clear();
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                list.Add(i, out evicted);
-                list.Contains(i);
-                if ((i & 7) == 0) list.Remove(i);
-            }
-            list.Clear(rows);
-            long after = GC.GetAllocatedBytesForCurrentThread();
-
-            Assert.AreEqual(0, after - before);
+                for (int i = 0; i < 1000; i++)
+                {
+                    list.Add(i, out evicted);
+                    list.Contains(i);
+                    if ((i & 7) == 0) list.Remove(i);
+                }
+                list.Clear(rows);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
     }
 }

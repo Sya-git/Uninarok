@@ -18,7 +18,10 @@ AudioMixerController:
   m_ExposedParameters:
   - guid: ff9de8f4d56680141a2b180ad5d83c44
     name: MasterVolume
-  m_AudioMixerGroupViews: []
+  m_AudioMixerGroupViews:
+  - guids:
+    - c107a9fe333926f4497afdc8bbca022e
+    name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002

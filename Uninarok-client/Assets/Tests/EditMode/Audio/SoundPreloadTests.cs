@@ -95,11 +95,12 @@ namespace Uninarok.Audio.Tests
             var h = table.Preload(Set(a), PreloadScope.Map);
             table.IsDone(h);   // warm-up
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
-                table.IsDone(h);
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 1000; i++)
+                    table.IsDone(h);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
         [Test]
