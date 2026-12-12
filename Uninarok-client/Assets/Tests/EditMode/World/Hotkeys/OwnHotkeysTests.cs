@@ -11,7 +11,6 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0020 FR-4, FR-6, FR-11 (PLAN-0020 4.2 e 6): os atalhos do personagem próprio.
-    [Ignore("pending T2.2")]
     public class OwnHotkeysTests
     {
         const int Bash = 5, Heal = 28, Potion = 501;

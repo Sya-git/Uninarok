@@ -74,6 +74,8 @@ namespace Uninarok.World
         readonly PacketHandler<SKILL_NO_DAMAGE> _onSkillNoDamage;
         readonly PacketHandler<SKILL_GROUND> _onSkillGround;
         readonly PacketHandler<SKILL_REFUSED> _onSkillRefused;
+        // SPEC-0020
+        readonly PacketHandler<HOTKEY_LIST> _onHotkeyList;
 
         public WorldSession(INetworkClient client, NetworkFlow flow, ServerClock clock, WorldSettings settings)
         {
@@ -123,6 +125,7 @@ namespace Uninarok.World
             _onSkillNoDamage = OnSkillNoDamage;
             _onSkillGround = OnSkillGround;
             _onSkillRefused = OnSkillRefused;
+            _onHotkeyList = OnHotkeyList;
             Own = new OwnCharacter(this, client, _flow);
             Combat = new OwnCombat(this, client, _flow);
             SkillUse = new OwnSkillUse(this, client, _flow);
@@ -169,6 +172,8 @@ namespace Uninarok.World
 
         /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
         public int CharacterId => _flow.Context.CharacterId;
+
+        internal bool InGame => _flow.State == FlowState.InGame;
 
         /// <summary>Os casts em andamento do mapa (SPEC-0015 FR-5).</summary>
         public SkillCasts Casts { get; private set; } = new SkillCasts();
@@ -372,6 +377,7 @@ namespace Uninarok.World
                     _statusKnown = false;
                     Status.Reset();
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
+                    Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
                 }
             }
         }
@@ -419,6 +425,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onSkillNoDamage);
             _subscriptions.Add(_onSkillGround);
             _subscriptions.Add(_onSkillRefused);
+            _subscriptions.Add(_onHotkeyList);
             _subscriptions.Add(_onStand);
             _subscriptions.Add(_onNew);
             _subscriptions.Add(_onMoveEntry);
@@ -678,6 +685,11 @@ namespace Uninarok.World
             SkillUse.OnRefused(p, now);
             SkillTimeline?.OnRefused(p, now);
         }
+
+        // ---- atalhos (SPEC-0020, PLAN-0020 4.2) ----
+        // Como a lista de skills: da sessão, chega antes de BeginMap e vale sem modelo.
+
+        void OnHotkeyList(in HOTKEY_LIST p) => Hotkeys.Replace(p);
 
         // ---- wire to model ----
 
