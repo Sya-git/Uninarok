@@ -108,6 +108,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.SKILL_CAST, PacketIds.SKILL_CAST_CANCEL, PacketIds.SKILL_DAMAGE, PacketIds.SKILL_NO_DAMAGE,
                 PacketIds.SKILL_GROUND, PacketIds.SKILL_UNIT_ENTRY, PacketIds.SKILL_UNIT_REMOVE, PacketIds.SKILL_REFUSED,
                 PacketIds.SKILL_COOLDOWN, PacketIds.STATUS_CHANGE, PacketIds.UNIT_SNAP, PacketIds.STATUS_CHANGE_END,
+                // SPEC-0020
+                PacketIds.HOTKEY_LIST,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

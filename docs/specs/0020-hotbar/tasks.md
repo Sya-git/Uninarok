@@ -18,7 +18,7 @@
 - [x] **T1.1** [quick] Escrever os casos de `PacketSizeTests`, `PacketDecodeTests.Hotkeys` e `OutgoingTests` do plano §6, com `[Ignore("pending T1.2")]`. (FR-6)
   *Done when:* o projeto compila e os casos aparecem como ignorados.
 
-- [ ] **T1.2** [critical] Criar `HotkeyEntry`, `HOTKEY_LIST` (`0x0B20`) e `HOTKEY_CHANGE` (`0x0B21`) com os ids em `PacketIds`; no mesmo commit, `HOTKEY_LIST.md`, `HOTKEY_CHANGE.md`, `docs/data/HotkeyEntry.md`, `INDEX.md` e `CATALOG.md`. Plan §4.1, §7. (FR-6)
+- [x] **T1.2** [critical] Criar `HotkeyEntry`, `HOTKEY_LIST` (`0x0B20`) e `HOTKEY_CHANGE` (`0x0B21`) com os ids em `PacketIds`; no mesmo commit, `HOTKEY_LIST.md`, `HOTKEY_CHANGE.md`, `docs/data/HotkeyEntry.md`, `INDEX.md` e `CATALOG.md`. Plan §4.1, §7. (FR-6)
   *Done when:* os casos da T1.1 passam sem `[Ignore]` e os três docs existem com status `implemented`.
 
 ## Phase 2: Atalhos do jogo

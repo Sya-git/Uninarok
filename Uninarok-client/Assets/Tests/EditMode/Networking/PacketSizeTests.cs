@@ -90,9 +90,8 @@ namespace Uninarok.Networking.Tests
                 Assert.IsTrue(typeof(IOutgoingPacket).IsAssignableFrom(p.Type), $"{p.Type.Name} must implement IOutgoingPacket");
         }
 
-        // SPEC-0020 FR-6: pacotes de barra de atalhos (plan 4.1, 6). Ignorado até a T1.2 criar os atributos e os tamanhos.
+        // SPEC-0020 FR-6: pacotes de barra de atalhos (plan 4.1, 6).
         [Test]
-        [Ignore("pending T1.2")]
         public void HotkeyPackets_DeclareTheirSizes()
         {
             Assert.AreEqual(271, HOTKEY_LIST.Size);

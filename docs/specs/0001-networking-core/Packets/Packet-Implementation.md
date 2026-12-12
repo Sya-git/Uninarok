@@ -83,7 +83,7 @@ Seguido da tabela de campos (nome, tipo no wire, tamanho, descrição) e de uma 
 
 ## Tipos de dados compartilhados
 
-Valores usados por mais de um pacote (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`) são documentados em `docs/data/` e ficam em `Assets/Scripts/Networking/Runtime/Data/` (`Uninarok.Networking.Data`). Os docs de pacote linkam para eles com o tipo do campo definido como o nome do tipo de dados. Nunca redefina um dentro de um pacote.
+Valores usados por mais de um pacote (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`) são documentados em `docs/data/` e ficam em `Assets/Scripts/Networking/Runtime/Data/` (`Uninarok.Networking.Data`). Os docs de pacote linkam para eles com o tipo do campo definido como o nome do tipo de dados. Nunca redefina um dentro de um pacote.
 
 ## Manutenção da documentação
 

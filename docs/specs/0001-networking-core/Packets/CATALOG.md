@@ -177,6 +177,8 @@
 
 Os pacotes que o Hercules monta à mão em `clif.cpp` (sem uma struct) não estão listados aqui, por exemplo `PLAYER_MOVE` (0x0087), `UNIT_VANISH` (0x0080), `UNIT_STOP_MOVE` (0x0088), `ITEM_DISAPPEAR` (0x00A1), `ACTION_FAILURE` (0x013B), `RESURRECTION` (0x0148), `EXP_GAIN` (0x0ACC) `LONG_PARAMETER_CHANGE` (0x0ACB, declarado com `DEFINE_PACKET_ID`) e, da SPEC-0015, `SKILL_LEVEL_UP` (0x010E), `SKILL_UNIT_REMOVE` (0x0120), `SKILL_CAST_CANCEL` (0x01B9), `SKILL_REMOVE` (0x0441) e `UNIT_SNAP` (0x08D2); os que o cliente precisa estão documentados individualmente e listados em [`INDEX.md`](INDEX.md). Encontre os demais com `WFIFOW(fd, 0) = 0x....` ou comentários `// ZC_...` em `clif.cpp`.
 
+Nota: `0x0B20` (`ZC_SHORTCUT_KEY_LIST`, 271 bytes) falta na tabela acima; está documentado em [HOTKEY_LIST](In/MapServer/HOTKEY_LIST.md).
+
 ## Cliente para servidor (servidor de mapa): 303 handlers
 
 Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a tabela de shuffle prevalece sobre registros mais antigos). `Offsets` são as posições dos campos que o Hercules lê (a partir de `packet()`); o primeiro campo fica em 2.
@@ -460,7 +462,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0B19` |  | pInventoryExpansionRejected |  | 2 |  |
 | `0x0B1C` |  | pPing |  | 2 |  |
 | `0x0B1E` |  | pGuildRequestEmblem2 |  | 14 |  |
-| `0x0B21` |  | pHotkey2 |  | 13 |  |
+| `0x0B21` |  | pHotkey2 |  | 13 | [HOTKEY_CHANGE](Out/MapServer/HOTKEY_CHANGE.md) |
 | `0x0B22` | CZ_SHORTCUTKEYBAR_ROTATE | pHotkeyRowShift2 |  | 5 |  |
 | `0x0B28` |  | pGuildCastleTeleportRequest |  | 3 |  |
 | `0x0B2C` |  | pGuildCastleInfoRequest |  | 3 |  |

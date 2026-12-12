@@ -141,9 +141,8 @@ namespace Uninarok.Networking.Tests
             Assert.That(() => { conn.Send(in packet); }, UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory());
         }
 
-        // SPEC-0020 FR-6 (plan 6): bytes de referência de HOTKEY_CHANGE. Ignorado até a T1.2.
+        // SPEC-0020 FR-6 (plan 6): bytes de referência de HOTKEY_CHANGE.
         [Test]
-        [Ignore("pending T1.2")]
         public void HOTKEY_CHANGE_WritesGoldenBytes()
         {
             var p = new HOTKEY_CHANGE(1, 37, new HotkeyEntry(HotkeyEntry.TypeSkill, 5, 3));

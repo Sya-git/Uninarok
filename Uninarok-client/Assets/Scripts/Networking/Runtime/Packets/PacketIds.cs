@@ -89,6 +89,8 @@ namespace Uninarok.Networking.Packets
         public const ushort ITEM_FALL_ENTRY = 0x0ADD;                // in
         public const ushort INVENTORY_LIST_NORMAL = 0x0B09;          // in
         public const ushort SKILL_CAST = 0x0B1A;                     // in
+        public const ushort HOTKEY_LIST = 0x0B20;                    // in
+        public const ushort HOTKEY_CHANGE = 0x0B21;                  // out
         public const ushort INVENTORY_LIST_EQUIP = 0x0B39;           // in
         public const ushort ITEM_PICKUP_ACK = 0x0B41;                // in
     }
