@@ -10,7 +10,19 @@ namespace Uninarok.SkillData
         public int Id; public string IdName; public string[] Names;        // Names[(int)SkillLanguage], "" when absent
         public bool HasIcon;
         public SkillFlags Flags; public DataSource HideSource; public bool HideToCheck;
+        // SPEC-0019 plano 4.1 e 4.10 (campos novos no fim). Stub da T1.1: preenchidos pelas tarefas do importador.
+        public bool SeparateLevels;            // bSeperateLv; false se ausente ou skill só do servidor
+        public byte MaxLevel;                  // MaxLv da lista base; 0 = sem dado
+        public int FirstNeed, NeedCount;       // _NeedSkillList em SkillCatalogAsset.Prerequisites
+        public int FirstSp, SpCount;           // SpAmount em SkillCatalogAsset.SpAmounts; SpCount 0 = sem dado
+        public int FirstCast, CastCount;       // SkillCatalogAsset.CastTimes, por nível; CastCount 0 = sem dado
     }
+
+    // SPEC-0019 plano 4.1: pré-requisito de uma skill (skill e nível necessário).
+    [Serializable] public struct SkillPrerequisite { public int SkillId; public byte Level; }
+
+    // SPEC-0019 plano 4.10: tempos do servidor, em ms, de um nível.
+    [Serializable] public struct SkillCastTime { public int Fixed, Variable, AfterCast, Cooldown; }
 
     // Parent -1 = none; skills index SkillIdsByJob.
     [Serializable] public struct JobRecord { public int Job; public string Name; public int Parent; public int FirstSkill, SkillCount; public bool Covered; }

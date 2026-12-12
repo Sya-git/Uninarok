@@ -17,6 +17,10 @@ namespace Uninarok.UI
         public Sprite FooterMid;
         public Sprite FooterRight;
 
+        // Ícone à esquerda do título: normal e ponteiro em cima.
+        public Sprite TitleIconNormal;
+        public Sprite TitleIconHover;
+
         // Botões da barra de título: normal e ponteiro em cima.
         public Sprite CloseNormal;
         public Sprite CloseHover;
@@ -106,12 +110,14 @@ namespace Uninarok.UI
         internal static void WarnMissing(UiSkin skin)
         {
             bool has = skin != null;
-            Warn(has ? skin.TitleLeft : null, "titlebar_left");
-            Warn(has ? skin.TitleMid : null, "titlebar_mid");
-            Warn(has ? skin.TitleRight : null, "titlebar_right");
-            Warn(has ? skin.FooterLeft : null, "btnbar_left");
-            Warn(has ? skin.FooterMid : null, "btnbar_mid");
-            Warn(has ? skin.FooterRight : null, "btnbar_right");
+            Warn(has ? skin.TitleLeft : null, "skill_upbar_left");
+            Warn(has ? skin.TitleMid : null, "skill_upbar_mid");
+            Warn(has ? skin.TitleRight : null, "skill_upbar_right");
+            Warn(has ? skin.FooterLeft : null, "skill_botbar_left");
+            Warn(has ? skin.FooterMid : null, "skill_botbar_mid");
+            Warn(has ? skin.FooterRight : null, "skill_botbar_right");
+            Warn(has ? skin.TitleIconNormal : null, "sys_base_off");
+            Warn(has ? skin.TitleIconHover : null, "sys_base_on");
             Warn(has ? skin.CloseNormal : null, "sys_close_off");
             Warn(has ? skin.CloseHover : null, "sys_close_on");
             Warn(has ? skin.MinimizeNormal : null, "sys_mini_off");

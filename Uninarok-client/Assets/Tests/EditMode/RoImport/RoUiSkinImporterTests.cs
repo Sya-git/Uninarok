@@ -24,8 +24,9 @@ namespace Uninarok.RoImport.Tests
         // Peça (campo do UiSkin) e arquivo de origem, pela tabela do plano.
         static readonly (string Field, string File)[] Table =
         {
-            ("TitleLeft", "titlebar_left"), ("TitleMid", "titlebar_mid"), ("TitleRight", "titlebar_right"),
-            ("FooterLeft", "btnbar_left"), ("FooterMid", "btnbar_mid"), ("FooterRight", "btnbar_right"),
+            ("TitleLeft", "skill_upbar_left"), ("TitleMid", "skill_upbar_mid"), ("TitleRight", "skill_upbar_right"),
+            ("FooterLeft", "skill_botbar_left"), ("FooterMid", "skill_botbar_mid"), ("FooterRight", "skill_botbar_right"),
+            ("TitleIconNormal", "sys_base_off"), ("TitleIconHover", "sys_base_on"),
             ("CloseNormal", "sys_close_off"), ("CloseHover", "sys_close_on"),
             ("MinimizeNormal", "sys_mini_off"), ("MinimizeHover", "sys_mini_on"),
             ("Slot", "itemwin_mid"),

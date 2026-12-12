@@ -141,6 +141,7 @@ skill_db: (
                     "SkillInfoList_string = { [SKID.NV_BASIC] = { SkillName = \"Basic " + lang + "\" }, [SKID.SM_BASH] = { SkillName = \"Bash " + lang + "\" } }");
             // No names: the pt-BR names stay the base list's (the _ptbr list wins only where it has a name).
             Client(Info + "skillinfolist_ptbr.lub", "SkillInfoList_string = { [SKID.NV_BASIC] = { }, [SKID.SM_BASH] = { } }");
+            Client(Info + "skilldescript.lub", "SKILL_DESCRIPT = { [SKID.NV_BASIC] = { \"Basic\", \"linha\" }, [SKID.SM_BASH] = { \"Bash\" } }");
             Client(Effect + "actorstate.lub", "ACTOR_STATE = { ST_STAND = 0, ST_ATTACK2 = 13 }");
             Client(Effect + "effectid.lub", "EFID = { EF_BEGINSPELL = 12, EF_BASH = 16 }");
             Client(Effect + "skilleffectinfolist.lub",
@@ -221,16 +222,16 @@ skill_db: (
         // ---- tests ----
 
         [Test]
-        public void Fr1_TheFirstRunWritesTheSixAssets_TheSecondRunWritesNothing()
+        public void Fr1_TheFirstRunWritesTheSevenAssets_TheSecondRunWritesNothing()
         {
             var first = Import();
-            Assert.AreEqual(6, first.Written);
+            Assert.AreEqual(7, first.Written);
             Assert.AreEqual(0, first.Unchanged);
 
             var second = Import();
 
             Assert.AreEqual(0, second.Written, "a second run changes nothing (FR-1)");
-            Assert.AreEqual(6, second.Unchanged);
+            Assert.AreEqual(7, second.Unchanged);
             Assert.AreEqual(first.ListingText, second.ListingText, "the listing is deterministic");
         }
 
@@ -254,7 +255,7 @@ skill_db: (
 
             var result = Import();
 
-            Assert.AreEqual(6, result.Written, "the run finished and wrote its assets");
+            Assert.AreEqual(7, result.Written, "the run finished and wrote its assets");
             var missing = result.Report.Problems("missing client files");
             Assert.AreEqual(1, missing.Count);
             StringAssert.Contains("effectid.lub", missing[0]);
@@ -348,7 +349,7 @@ skill_db: (
 
             var first = RoSkillDataImporter.Run(options);
 
-            Assert.AreEqual(6, first.Written);
+            Assert.AreEqual(7, first.Written);
             int at = Array.IndexOf(Index().Keys, LineKey);
             Assert.GreaterOrEqual(at, 0, "the line asset is indexed");
             Assert.IsFalse(Index().SourceMissing[at]);

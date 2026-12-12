@@ -1,9 +1,11 @@
 # PLAN-0019: Janela de skills
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, skin, input e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md) (usados sem redefinir); `OwnSkills`, `OwnSkillUse` do [PLAN-0015](../0015-skills/plan.md) §4.2, §4.3; catálogo do [PLAN-0014](../0014-skill-data/plan.md) §4.1-§4.3 (anotado no §4.3); ícones do [PLAN-0008](../0008-sprite-catalog/plan.md). Normativos: [PARAMETER_CHANGE.md](../0001-networking-core/Packets/In/MapServer/PARAMETER_CHANGE.md), [original-client-skill-data.md](../0014-skill-data/original-client-skill-data.md). Referência visual: as capturas do cliente original enviadas pelo responsável em 2026-12-09 (acólito com 0 pontos; noviço com 1 ponto; clique pendente em Diminuir Agilidade; hover com pré-requisitos; a janela inteira numa tela 2K, medida no §4.5). Personagem da janela (FR-8): `UnitView`, `UnitSystem` e `UnitPreviewStage` do [PLAN-0009](../0009-unit-display/plan.md); `WorldPresenter` e `EntityLookMapping` do [PLAN-0010](../0010-world-session/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
+
+**Emenda 2026-12-11 aprovada pelo responsável** (revisão visual do responsável, FR-1, FR-8, FR-9): moldura moderna na skin base, medidas e fontes re-baseadas nas capturas 1:1 do responsável (escala 1 do painel; 2.png lista, 3.png grade), personagem 1:1 com câmera ortográfica e ícone de skill só com animação. Seções: §4.5, §4.7, §4.8, §4.9, §3, §6, §8 (D35-D40, P8), §9, §10. As capturas são a referência das medidas; os números finais são confirmados pela conferência visual do responsável.
 
 ## 1. Restrições e premissas
 
@@ -103,7 +105,10 @@ Satisfaz FR-1 a FR-10. Nenhum assembly novo.
 | `Uninarok.RoImport.Core` / `.Editor` | `RoSkillClientTables.cs` (`ReadDescriptions`), `RoSkillDataImporter.cs` | lê `skilldescript.lub` e grava `Data/Skills/SkillDescriptions.asset` (§4.10) |
 | `Uninarok.World.UI` | `Scripts/World/UI/SkillDescriptionWindow.cs` (novo) | janela de descrição, usada também pela SPEC-0020 (§4.10) |
 | Assets | `UI/SkillWindow.uss` (novo); `Data/UI/SkillWindowSkin.asset` (gerado); `Data/Skills/SkillCatalog.asset` (reimportado, §7) | |
-| Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin` |
+| Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin`; peças novas do menu `Import UI Skin` (emenda) |
+| Emenda 2026-12-11 | `Editor/RoImport/Editor/Ui/RoUiSkinImporter.cs`, `Scripts/UI/UiSkin.cs`, `UiWindow` (título), `UI/Window.uss`, `Data/UI/UiSkin.asset` (regerado) | peças modernas e `TitleIcon` na skin base (§4.7, D35) |
+| | `Scripts/World/UI/SkillIconCache.cs` | primeiro quadro da animação quando não há `Still` (§4.5, D37) |
+| | `Scripts/World/UI/SkillWindowPortrait.cs`, `UI/SkillWindow.uss`, `SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs` | câmera ortográfica, área 56 × 96, medidas e fontes (§4.5, §4.8, §4.9, D36, D39, D40) |
 | Cena | `Bootstrap`: `SkillWindowBinder` no objeto do `UiWorldBinder` | |
 | Testes | `Tests/EditMode/SkillData/`, `Tests/EditMode/RoImport/Skills/`, `Tests/EditMode/World/`, `Tests/EditMode/World/Skills/`, `Tests/PlayMode/World/UI/` | §6 |
 | Documentos | `PARAMETER_CHANGE.md`, `original-client-skill-data.md` | no mesmo commit do código (§7) |
@@ -149,7 +154,7 @@ public sealed class RoSkillTreeDb                                          // sk
 ```
 
 - **Formato:** arrays planos indexados pelo registro, como `SkillIdsByJob`; consultas sem alocar. `SpCost(id, nível)` serve também a quem precisar do SP por nível depois (a SPEC-0020 decide por conta própria). Asset antigo: campos vazios → sem setas, sem pré-requisitos, sem SP do catálogo, máximo desconhecido (§4.4), slots -1; nada lança. `SkillSlotsByJob` nulo ou de outro tamanho conta como todo -1 (os testes que montam catálogo à mão continuam valendo).
-- **Leitura** (`ReadInfoList`, só a lista base; o parâmetro `readMaxLv` passa a `readBase`): `bSeperateLv` `RoLuaBoolean` → copiado; `_NeedSkillList` tabela de pares `{SKID, nível}` → copiada na ordem; `SpAmount` tabela de inteiros ≥ 0 → copiada inteira; `MaxLv` já lido passa ao registro. Tipo errado ou par incompleto → aquele valor vazio e `log.Undecodable(file, chave, motivo)`. Skill do par fora de `SKID`: o importador já não decodifica referências desconhecidas; o par sai e é listado. Ausente → vazio, sem aviso. A tarefa do leitor confere também se o arquivo tem pré-requisitos por job (um campo diferente de `_NeedSkillList`); se tiver, para e leva ao responsável.
+- **Leitura** (`ReadInfoList`, só a lista base; o parâmetro `readMaxLv` passa a `readBase`): `bSeperateLv` `RoLuaBoolean` → copiado; `_NeedSkillList` tabela de pares `{SKID, nível}` → copiada na ordem; `SpAmount` tabela de inteiros ≥ 0 → copiada inteira; `MaxLv` já lido passa ao registro. Tipo errado (valor ou par que não é tabela, skill que não é inteiro) → aquele valor vazio e `log.Undecodable(file, chave, motivo)`. Par sem nível (`{ SKID.X }`, como em HT_SPRINGTRAP e WS_CARTBOOST) vale nível 1, mantém os outros pares e não é listado (D34). Skill do par fora de `SKID`: o importador já não decodifica referências desconhecidas; o par sai e é listado. Ausente → vazio, sem aviso. A tarefa do leitor confere também se o arquivo tem pré-requisitos por job (um campo diferente de `_NeedSkillList`); se tiver, para e leva ao responsável.
 - **Fonte do SP: o cliente** (`SpAmount`, spec §6). O servidor é só conferência: `RoSkillDb` lê `SPCost` (`LvN` ou valor único) e a listagem ganha a seção "SP cliente × servidor", com cada skill e nível que diverge (até o menor dos dois tamanhos). As amostras de H9 batem.
 - **Slot** (`ReadTree`): a lista já ordenada guarda o número em `TreeSlotsByJob`; o builder copia para `SkillSlotsByJob`; job sem slots na entrada → -1.
 - **Fonte dos pré-requisitos e do máximo: o cliente** (spec FR-6 e §6). O servidor é só conferência: `RoSkillTreeDb` lê `skill_tree.conf` (caminho em `RoImportSettings.SkillTreePath`, padrão `../Hercules-2026.09/db/re/skill_tree.conf`; regex por linha como `RoSkillDb`; ausente → `SourceMissing` e seção vazia) e a listagem ganha a seção "Pré-requisitos cliente × servidor" para os jobs cobertos: pré-requisito ou nível diferente, e `MaxLv` diferente do `MaxLevel` do job. Divergência já conhecida: Crusader AL_CURE (H8).
@@ -211,7 +216,7 @@ public sealed class SkillWindowModel
     public void Apply();
     public void ResetPending();                         // Resetar, e ao fechar a janela (FR-3)
     public void Hover(SkillTab tab, int i);             // i = -1: o mouse saiu (FR-6, FR-7)
-    public int HoverChanges { get; }                    // sobe a cada troca para outra skill (FR-8)
+    public int HoverChanges { get; }                    // sobe a cada entrada de nenhuma skill para uma skill (FR-8); EndHoverFrame() fecha o quadro
     public SkillUseResult Use(SkillTab tab, int i);     // FR-5
     public void Clear();
 }
@@ -282,7 +287,7 @@ Estado no modelo, sem pacote: `pending[skill]` (níveis), uma fila `order` com u
   - Se a skill tem pré-requisitos: ela e **todos** os seus pré-requisitos, cumpridos ou não, recursivamente (Diminuir Agilidade → Aumentar Agilidade 1 → Curar 3), ficam `Red`, no lugar do azul, com `NeedLevel` = nível exigido (na própria skill, 0). Um pré-requisito exigido em dois níveis pela cadeia mostra o maior.
   - `TabMissing` de uma aba visível fica true só se ela tem um pré-requisito **ainda não adquirido** (aprendido abaixo do exigido; pendentes não contam).
   - O nome completo vai no tooltip (§4.5).
-  - `HoverChanges` sobe quando o mouse passa de uma skill para **outra** skill (célula vazia não conta, voltar à mesma não conta): dispara o `/doridori` do personagem da janela (§4.8).
+  - `HoverChanges` sobe quando o mouse entra numa skill vindo de **nenhuma** (de uma skill para a vizinha não conta: o sair e o entrar chegam no mesmo quadro; `EndHoverFrame()`, chamado ao fim do `LateUpdate` do binder, arma a próxima entrada só se o quadro terminou sem skill sob o mouse; repetições não contam): dispara o `/doridori` do personagem da janela (§4.8).
 
 ### 4.5 Vista: `SkillWindowView`, `SkillCellView`, ícones, persistência (FR-1 a FR-8)
 
@@ -311,28 +316,28 @@ public sealed class SkillIconCache : IDisposable
 public sealed class PlayerPrefsSkillLevelStore : ISkillLevelStore { }   // chave Uninarok.Skills.ChosenLevel.<characterId>, valor "19:3;28:5"
 ```
 
-**Layout.** Medido na captura 2K (cerca de 2000 px de largura, a janela no tamanho de 1080p, porque a UI original não escala). Valores em pixels de referência 1080p; a escala da SPEC-0018 (FR-5) multiplica a partir deles. Margem de ±2 px pela compressão da imagem; as distâncias são entre centros quando o texto diz "centro".
+**Layout (emendado em 2026-12-11).** A referência das medidas são as capturas 1:1 do responsável (escala 1 do painel, sem compressão): 3.png a grade, 2.png a lista. Elas substituem a estimativa antiga (captura 2K, pixels de referência 1080p, fator 1,33), que ficou cerca de 30% pequena. Valores em pixels de escala 1; a escala da SPEC-0018 (FR-5) multiplica a partir deles. Os números abaixo foram medidos por pixel nas capturas (T6.3) e são confirmados pela conferência visual do responsável (P6). **A captura inclui a faixa das abas (17 de largura, à esquerda) e uma margem (2 à direita, 2 em cima, 3 embaixo): o quadro da janela é 542 × 400 na grade (captura 561 × 405) e 312 × 400 na lista (captura 332 × 405).** Posições são em relação ao canto superior esquerdo do quadro.
 
 | Peça | Medida |
 |---|---|
-| Janela | 420 × 310 |
-| Título | 15 de altura; "Habilidades" à esquerda; fechar à direita |
-| Abas verticais | fora da borda esquerda, 15 de largura; "1a" com cerca de 30 de altura, "Etc" com cerca de 37, 5 entre elas, a primeira começando 12 abaixo do topo da janela |
-| Grade | 7 colunas com passo de 53; 6 linhas visíveis com passo de 43,5; centro da 1ª coluna a 54 da borda esquerda, da 7ª a 49 da direita; centro do ícone da 1ª linha a 43 do topo da janela |
-| Célula | ícone 24 × 24 no centro; nome com centro 16 acima do centro do ícone; nível com centro 15 abaixo; fundo da célula vazia cerca de 20 × 20 no centro do ícone |
-| Rodapé | 25 de altura, começa 285 abaixo do topo; texto dos pontos a partir de 48 da borda esquerda, centrado na altura |
-| Aplicar, Resetar | 42 × 15 e 46 × 15, 5 entre eles, 10 da borda direita, centrados na altura do rodapé |
-| Personagem (FR-8) | área de cerca de 32 × 55, de 6 a 38 da borda esquerda, pés 14 acima da borda inferior: invade a última linha da grade e o rodapé |
+| Janela | quadro de 542 × 400 (antes 420 × 320); a captura de 561 × 405 soma 17 de abas e a margem; 20 de título + 348 de conteúdo + 32 de rodapé |
+| Título | 20 de altura (`skill_upbar_mid`); ícone redondo azul à esquerda, "Habilidades", minimizar e fechar à direita |
+| Abas verticais | fora da borda esquerda, 17 de largura e 54 de altura cada (as bordas se dividem: passo de 53, sem vão), a primeira a 6 abaixo do topo da janela; rótulo de 10 px; a aba ativa é branca e sem a borda direita |
+| Grade | 7 colunas com passo de **68** (antes 53; o "cerca de 80" da estimativa era a largura da janela dividida por 7) e 6 linhas visíveis com passo de **56** (antes 43,5); a 1ª célula a 36 da borda esquerda e a 10 do topo do conteúdo (ícone da 1ª linha a 44 do topo do quadro) |
+| Célula (68 × 56) | ícone 24 × 24 centrado, a 14 do topo da célula; nome com o cume da maiúscula 11 acima do ícone, centrado, cortado em cerca de 48 de largura (`Kyrie El...`); nível com o cume dos dígitos 6 abaixo do ícone; fundo da célula vazia (`no_skill`) 24 × 24 no lugar do ícone. Maiúscula e dígitos de 7 px de altura: `font-size` 10. Nome cinza `rgb(123, 123, 123)` (medido, em todas as células); nível `rgb(99, 99, 99)` medido, mantido `rgb(85, 85, 85)` (D39) |
+| Rodapé | 32 de altura (`skill_botbar_mid`), colado na borda inferior; texto `Pontos de Habilidade: N` (preto, `font-size` 11) centrado na altura, começando a 63 da borda esquerda (depois do personagem); a captura da grade traz "habilidade" em minúsculo e a da lista em maiúsculo: vale a da lista (D39) |
+| Aplicar, Resetar | **55 × 20** e **60 × 20** (antes 42 × 15 e 46 × 15), vão de 4 entre eles, 13 da borda direita do quadro; centrados na altura do rodapé; texto cinza `rgb(107, 107, 107)` quando desabilitados, `font-size` 11 |
+| Personagem (FR-8) | área de 56 × 96 (antes 32 × 55), encostada à esquerda (o noviço olhando a sudeste mede ~56 de largura), pés a 13 acima da borda inferior (dentro do rodapé); o corpo ocupa cerca de 56 × 76: 1 pixel do sprite = 1 pixel da interface (§4.8) |
 | Posição inicial (proposta) | canto superior esquerdo a 25% da largura e 32% da altura da tela, como no cliente original |
 
 ```mermaid
 flowchart TB
-    subgraph W["UiWindow 'Habilidades' 420 x 310"]
+    subgraph W["UiWindow 'Habilidades' 542 x 400"]
         direction TB
-        G["grade 7 x 6 visíveis, passo 53 x 43,5, rolagem vertical"]
-        F["rodapé 25: personagem · 'Pontos de habilidade: N' · Aplicar · Resetar"]
+        G["grade 7 colunas, passo 68 x 56, rolagem vertical"]
+        F["rodapé 32: personagem · 'Pontos de Habilidade: N' · Aplicar · Resetar"]
     end
-    T["abas verticais 15 de largura: 1a, 2a, Etc"] --- W
+    T["abas verticais 17 x 54: 1a, 2a, Etc"] --- W
 ```
 
 - **Abas:** `TabView` do UI Toolkit com cabeçalho vertical por USS (`flex-direction: column`), à esquerda da janela; rótulos "1a", "2a", "Etc" escritos na vertical como na captura. Aba sem conteúdo segue `HasTab`. Título vermelho com `TabMissing`.
@@ -344,14 +349,18 @@ flowchart TB
   - o número `NeedLevel` junto do ícone quando > 0 (hover, captura 4);
   - abaixo: sem `SeparateLevels`, o aprendido em negrito (vazio se 0); com `SeparateLevels` e aprendido > 0, `◄ escolhido / aprendido ►`, com o escolhido em rosa quando menor que o aprendido. As setas ficam visíveis também com pendentes (decisão do responsável).
   - Sem SP na grade.
+  - **Fontes (emenda, D39):** nome e nível da grade com `font-size` 10 px (maiúscula de 7 px na captura); nível sem negrito, cinza escuro `rgb(85, 85, 85)`; só o escolhido menor que o aprendido em rosa `rgb(255, 60, 128)` (o negrito vale só em `.skill-cell__chosen--lower`). Nome e nível da lista com 11 px (maiúscula de 8 px). Rodapé e botões com 11 px. A família é a do projeto (P8).
   - Célula vazia: só o fundo (quadrado arredondado).
-- **Rodapé:** sem pendentes, `Pontos de habilidade: N`; com pendentes, `Pontos de habilidade: restantes(pendentes) / total`, os pendentes em vermelho (captura 3). Aplicar e Resetar à direita, `SetEnabled` por `CanApply` e por pendentes sem `Applying`. No canto inferior esquerdo, um `Image` com a `RenderTexture` do personagem (§4.8), sem interação (`PickingMode.Ignore`).
-- **Textos fixos** como nas capturas: título "Habilidades", "Pontos de habilidade", "Aplicar", "Resetar". Nomes de skill por `SkillDatabase.DisplayName(id, SkillLanguage.PtBr)` (as capturas usam os nomes pt-BR).
+- **Rodapé:** sem pendentes, `Pontos de Habilidade: N` (espaço depois dos dois-pontos, H maiúsculo); com pendentes, `Pontos de Habilidade: restantes(pendentes) / total`, os pendentes em vermelho (captura 3). Aplicar e Resetar à direita, `SetEnabled` por `CanApply` e por pendentes sem `Applying`. No canto inferior esquerdo, um `Image` com a `RenderTexture` do personagem (§4.8), sem interação (`PickingMode.Ignore`).
+- **Textos fixos** como nas capturas: título "Habilidades", "Pontos de Habilidade", "Aplicar", "Resetar". Nomes de skill por `SkillDatabase.DisplayName(id, SkillLanguage.PtBr)` (as capturas usam os nomes pt-BR).
 - **Eventos** (iguais na grade e na lista): todo `ClickEvent` na célula ou linha → `model.Click`; com `clickCount == 2`, também `model.Use` (§4.3, duplo clique); setas → `model.Step` (ignoram a célula); `PointerEnterEvent`/`PointerLeaveEvent` → `model.Hover`; botões → `Apply`, `ResetPending`; botão direito → janela de descrição (§4.10), sem `model.Click`.
 - **Tooltip** (D17): um só `Label` por janela, numa camada acima da grade, com `PickingMode.Ignore`; no hover recebe o nome completo e fica junto do cursor; some no `PointerLeave`.
 - Textos só no `Refresh`; números de 0 a 999 de uma tabela de strings feita uma vez.
 - `SkillIconCache`: `SpriteCatalog.LoadAsync(SpriteCatalogCategory.SkillIcons)` na primeira abertura; por skill, `TryGetSkillIcon` + `LoadStill`, guardado por id. Falha: um `LogWarning` e células sem ícone.
+  - **Emenda (FR-1, D37):** `RequestIcon` (`SkillIconCache.cs`, hoje pula o registro sem `Still`) passa a aceitar o registro só com animação: se `HasStill` é falso e `HasAnimation` é verdadeiro, carrega a animação e usa o primeiro quadro (`Animation.Sprites[0]`) como ícone. O handle da animação fica guardado e é liberado no `Dispose`. A carga acontece uma vez por skill, na primeira vez que o ícone é pedido; depois `TryGet` não aloca. Motivo: o importador (`RoCatalogEntryConverter`, `RoCatalogIndexWriter.SpriteOf`) grava `Animation` e não `Still` para ACT de várias camadas; são 5 dos 1293 registros de ícone de skill (skills 1, 2, 2048, 2050, 2054; `sprite/아이템/nv_basic` tem 2 camadas com o mesmo sprite), e a skill 1 é Habilidades Básicas. Rejeitado: mudar o importador para gravar `Still` (D37).
 - **Persistência:** a base da SPEC-0018 só guarda `Vector2` (`IWindowPositionStore`); o nível escolhido tem store próprio no mesmo padrão (`PlayerPrefs`, prefixo `Uninarok.`). Valor ilegível: ignorado com um `LogWarning`. O modo grade/lista é lembrado neste computador, como a posição (decisão do responsável): `PlayerPrefsSkillWindowModeStore`, chave `Uninarok.UI.SkillWindow.Mode`, gravada a cada troca; sem valor, grade.
+
+- **Emenda 2026-12-11 (2ª revisão visual):** (a) em modo com skin o fundo branco da raiz `.ui-window` fica transparente, senão aparece atrás dos cantos arredondados das peças `skill_upbar_*` e `skill_botbar_*`; (b) o corpo ganha, à esquerda e à direita, uma borda de 3 px cinza `rgb(194, 194, 194)` / branco / cinza desenhada em USS (o cliente não tem peça para ela), para a moldura ser arredondada e contínua nos quatro lados, na grade e na lista; (c) o contêiner dos cabeçalhos das abas passa do `TabView` para a janela (`left: -17px`, `top: 6px`), porque o `TabView` o corta fora da sua área; (d) a barra de rolagem da lista tem `overflow: hidden` e largura de 9 px também na trilha e no arrastador, para nada vazar além da borda; (e) o rodapé usa espaço não separável (`\u00A0`) depois dos dois pontos (`Pontos de Habilidade: N`). Dados: diagnóstico estático, confirmado pelo teste de cada tarefa.
 
 ### 4.6 Ligação: `SkillWindowBinder`, `Alt+S`, minimizar e fechamento (FR-1, FR-2, FR-3, FR-9)
 
@@ -399,7 +408,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 
 | Peça | Origem | O que se viu nas folhas | Uso |
 |---|---|---|---|
-| Moldura: título, rodapé, fechar, minimizar | base (PLAN-0018 §4.5: `titlebar_*`, `btnbar_*`, `sys_close_*`, `sys_mini_*`) | `sys_mini_off`/`_on` 11 × 11, botão redondo azul; `titlebar_*` 12 × 17 em degradê azul | da `UiWindow`, sem peça aqui (D29) |
+| Moldura: título, rodapé, ícone do título, fechar, minimizar | base (PLAN-0018 §4.5, emendado): `skill_upbar_left/mid/right` (12 × 20, meio 5 × 20), `skill_botbar_left/mid/right` (12 × 32, meio 5 × 32), `sys_base_off`/`_on` (11 × 11, `TitleIcon`), `sys_close_*`, `sys_mini_*` | as `titlebar_*` (12 × 17) e `btnbar_*` (21 × 21) saem da base; magenta é a chave transparente; `sys_mini_*` e `sys_close_*` já estavam certos | da `UiWindow`, sem peça aqui (D29, D35). Valem para todas as janelas da base (**decisão base-wide: o responsável pode restringir à janela de skills**) |
 | Célula vazia | `basic_interface/no_skill` | 24 × 24, quadrado tracejado cinza sobre fundo transparente, como nas capturas da grade | fundo da célula, sempre (a célula com skill desenha o ícone por cima) |
 | Setas de nível | `basic_interface/arw_left`, `arw_right`, `arw_right_on` | 11 × 11, triângulos azuis; `arw_right_on` mais escuro | `◄` = `arw_left`; `►` = `arw_right`, com ponteiro em cima `arw_right_on` |
 | Seta esquerda com ponteiro em cima | `arw_right_on` espelhada | `arw_left_on` **não existe** | USS `scale: -1 1` sobre `ArrowRightOn` |
@@ -410,7 +419,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 | Abas verticais "1a", "2a", "Etc" | **desenhado** | `tab_*` (21 de altura) são abas horizontais; `skill1`-`3` (54 × 18) são botões com "habilidade" escrito | quadro simples com as letras empilhadas, título em vermelho no FR-7 |
 | Nível exigido no hover, `+N` | **desenhado** (texto) | sem imagem | `Label`s |
 
-- **Não usados**, vistos nas folhas: `btn_apply*` e `btn_reset*` da raiz (42 × 20) trazem "ok" e "Cancelar" desenhados; `reset-a/b/c` (119 × 60) trazem "Reset"; `btn_skill_*` trazem "habil"; `skill_upbar_*`, `skill_botbar_*`, `basewin_mini*`, `itemwin_mid*`, `gzered_mid`, `lv_up_*`, `tab_*`, `wnd_mini_*`, `sys_base_*`, `dialscr_*`, `arw_up`/`arw_down`.
+- **Não usados**, vistos nas folhas: `btn_apply*` e `btn_reset*` da raiz (42 × 20) trazem "ok" e "Cancelar" desenhados; `reset-a/b/c` (119 × 60) trazem "Reset"; `btn_skill_*` trazem "habil"; `basewin_mini*`, `itemwin_mid*`, `gzered_mid`, `lv_up_*`, `tab_*`, `wnd_mini_*`, `dialscr_*`, `arw_up`/`arw_down`.
 - **Cores desenhadas** (medidas a olho nas capturas do noviço e do hover; ajuste fino em P6). Referência, não valor final: o roBrowser classic usa `#739cee` (ativa), `#73d5ee` (passiva) e `#b5b5b5` (desabilitada) na seleção de linha.
 
 ```css
@@ -419,9 +428,9 @@ public sealed class SkillWindowSkin : ScriptableObject
 .skill-cell--blue  .skill-cell__back { background-color: rgba(115, 156, 238, 0.55); }
 .skill-cell--red   .skill-cell__back { background-color: rgba(232, 96, 96, 0.60); }
 .skill-cell__icon--unlearned { /* cinza: D16 */ }
-.skill-cell__name        { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
-.skill-cell__level       { font-size: 9px; -unity-font-style: bold; }
-.skill-cell__chosen--lower { color: rgb(255, 64, 160); }          /* rosa: escolhido < aprendido */
+.skill-cell__name        { font-size: 10px; color: rgb(123, 123, 123); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
+.skill-cell__level       { font-size: 10px; color: rgb(85, 85, 85); }   /* sem negrito (emenda, D39) */
+.skill-cell__chosen--lower { color: rgb(255, 60, 128); -unity-font-style: bold; }          /* rosa: escolhido < aprendido */
 .skill-cell__pending, .skill-row__pending { color: rgb(255, 0, 0); font-size: 9px; }   /* "+1" */
 .skill-cell__need        { color: rgb(0, 0, 0); font-size: 8px; }  /* nível exigido no hover */
 .skill-arrow--left-on    { scale: -1 1; }                           /* arw_right_on espelhada */
@@ -436,6 +445,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 ```
 
 - As letras das abas são `Label`s com `\n` entre os caracteres ("1\na", "2\na", "E\nt\nc").
+- **Moldura da base (emenda, D35):** a `UiSkin` ganha o slot `TitleIcon` (`sys_base_off`/`sys_base_on`); a tabela de peças do `RoUiSkinImporter` troca `titlebar_*`/`btnbar_*` por `skill_upbar_*`/`skill_botbar_*`; a `UiWindow` põe o ícone no início da barra de título; `Window.uss` perde a borda azul de 1 px `rgb(90, 110, 150)` (linhas 7-8) e passa a `.ui-window__title` com 20 px e `.ui-window__footer` com 32 px. O `UiSkin.asset` é regerado pelo menu `Tools/Ragnarok/UI/Import UI Skin` (Unity-MCP). Nada mais da skin base muda.
 - **Peça ausente** na conversão: a peça fica nula, um `LogWarning` por peça, uma vez (a mesma regra da base), e o elemento usa só o estilo desenhado: setas como texto `◄`/`►`, `Lv UP` como texto num quadro, botões como quadro com o `Label`, rolagem com o `Scroller` padrão.
 - **Onde ficam as peças (D4):** num `SkillWindowSkin` próprio, não na `UiSkin` da base: a base não conhece peças de uma janela. Gerado por `RoSkillWindowSkinImporter` (`Editor/RoImport/Editor/Ui/`), menu `Uninarok/RO Import/Skill window skin`, com a mesma conversão (`RoImportContext.Texture`) e a mesma regra de peça nula da base; listado em `docs/editor-tools.md` no mesmo commit. Nada muda no PLAN-0018. O botão de texto em três partes é genérico e outras janelas vão querer: quando outra precisar, o PLAN-0018 passa a tê-lo na `UiSkin` (D30).
 
@@ -458,14 +468,16 @@ public sealed class SkillWindowPortrait : IDisposable
 - **Como desenha.** Uma segunda instância de `UnitView` (SPEC-0009), longe do mapa (raiz em `y = -10000`), na camada `UiPortrait`, filmada por uma `Camera` própria que grava numa `RenderTexture`; o `Image` do rodapé mostra a textura. É o mesmo arranjo do `UnitPreviewStage` do editor (câmera de 15°, unidade fora do `UnitSystem`, passo por `StepOne` com a rotação dessa câmera), em runtime.
   - `UnitView.Create(loader, material, raiz)` com a camada posta na raiz antes do primeiro `SetLook`: as peças herdam a camada (`EnsureRoot`, `EnsureActor` copiam `gameObject.layer`).
   - Logo após criar: `UnitSystem.Unregister(view)`, `ShadowEnabled = false`, `Facing = South`, `Play(PcAnimation.Sit)`.
-  - A câmera: `cullingMask` só `UiPortrait`, fundo transparente, rotação fixa (pitch e distância do `UnitPreviewStage`; ajuste fino na conferência visual). A câmera do mapa exclui `UiPortrait` (camada e posição garantem que a cópia nunca aparece no mundo).
-  - `RenderTexture` do tamanho da área (32 × 55 de referência) vezes a escala do painel, refeita quando a escala muda.
+  - A câmera (emendada, D36): `cullingMask` só `UiPortrait`, fundo transparente, rotação fixa (pitch 50 mantido), **ortográfica** com `orthographicSize = (AreaHeight / 2) / 70` unidades (os sprites têm 70 px por unidade do Unity), de modo que 1 pixel do sprite vira 1 pixel da interface. A versão anterior (perspectiva, FOV 15, distância 12, `LookHeight` 0,55 sobre 32 × 55) via 3,16 unidades = 221 px de sprite em 55 px de textura (0,25 px de textura por px de sprite) e o personagem saía com 15-17 px de altura. `LookHeight` é refeito para os pés ficarem perto da base da área. A câmera do mapa exclui `UiPortrait` (camada e posição garantem que a cópia nunca aparece no mundo).
+  - Constantes `AreaWidth = 56` e `AreaHeight = 80` (antes 32 × 55) em `SkillWindowPortrait`, iguais ao `width`/`height` de `.skill-portrait` no USS. A `RenderTexture` tem o tamanho da área vezes a escala do painel, refeita quando a escala muda; o `orthographicSize` não depende da escala. Alvo: o corpo sentado ocupa cerca de 49 × 70 px, a 6 px da borda esquerda, pés a 12-14 px acima da borda inferior da janela (dentro do rodapé de 32). Medido na captura 3 (Pillow): corpo de 49 × 71 px, borda esquerda a 7 px da moldura, pés 16 px acima da última linha da imagem. Renderizado (Novice sentado, textura 56 × 80): 46 × 67 px, a 6 px da borda esquerda da área, pés 13 px acima da base (`LookHeight` 0,223, `ShiftX` 0); a diferença de tamanho é do sprite (o da captura é de outra classe).
 - **Aparência e sentado.** `EntityLookMapping.ToUnitLook(Player, entity.Look)` do personagem próprio; o binder compara a aparência a cada frame com a janela aberta (comparação de struct, sem alocar) e chama `SetLook` quando muda. Sempre `Sit`, qualquer que seja o estado no mapa (FR-8 pede sentado). Aparência invisível (`EntityLookMapping.IsInvisible`) ou sem personagem: a área fica vazia.
 - **`/doridori` só na vista.** `OwnCharacter.Doridori()` não é usado: envia `CHANGE_DIRECTION` e muda o modelo. O portrait faz o que `EntitySandbox.Doridori` faz na vista, sem corrotina e sem trocar para `Idle` (o `Sit` aceita `HeadFacing`, `UnitAnimations.IsHeadFrame`): por 2 s, `HeadFacing` alterna esquerda e direita a cada 150 ms, a começar pela esquerda; depois `Straight`. Um novo `Doridori()` recomeça a contagem. Tudo por `Tick`, com dois `float`.
 - **Passo.** `Tick` chama `UnitSystem.StepOne(view, seconds, rotaçãoDaCâmera)`; o personagem do mapa não é tocado.
 - **Custo.** Câmera e `RenderTexture` existem só com a janela aberta. Com a janela parada, a câmera desenha um quadro pequeno por frame e nada aloca: `StepOne` e `Compose` não alocam (PLAN-0009), e o `Sit` sem giro não recompõe.
 - **Fora do jogo ou antes dos assets** (`WorldPresenter` ainda sem carregador): a área fica vazia e o portrait é criado no próximo `Open`.
 - **Pré-requisitos de tarefa** (aceitos pelo responsável em 2026-12-09; os planos 0009 e 0010 não mudam agora): `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009) e `WorldPresenter.Loader` público (SPEC-0010), só visibilidade, feitos antes das tarefas desta spec (§7).
+
+- **Emenda 2026-12-11 (3ª revisão visual, FR-8):** (a) o `/doridori` do portrait é um único ciclo (esquerda 150 ms, direita 150 ms, reta) e não os 2 s do sandbox; `DoridoriSeconds` passa a 0,3 s; (b) o `HoverChanges` conta só a entrada de nenhuma skill para uma skill (nunca de skill para skill nem repetições); a causa do giro sem parar que o responsável viu é medida na T8.1; (c) o corpo olha para `SouthEast` (sudeste na tela: baixo e à direita), conferido contra a captura 3.png; (d) a área do portrait sobe de 56 × 80 para 56 × 96 para a cabeça caber (cabelo e cobertura), com os pés na mesma altura, 13 px acima da base; `.skill-portrait` com o mesmo tamanho.
 
 ### 4.9 Modo lista (FR-9)
 
@@ -483,20 +495,20 @@ public sealed class SkillRowView : VisualElement   // uma linha; pool por aba, c
   - botão `Lv UP` à direita do ícone quando `Raisable`; o clique faz o mesmo que o clique da grade, `model.Click` (soma um pendente; decisão do responsável); `+N` em vermelho quando `Pending > 0`;
   - 1ª linha de texto: nome inteiro, preto se aprendida, cinza se não;
   - 2ª linha, só com `Learned > 0`: à esquerda `Nv :N` ou, com `SeparateLevels`, `◄ Nv : escolhido / aprendido ►`; à direita `Passiva` (`Target == Passive`) ou `Sp : N` (`Cell.Sp`, do nível escolhido).
-- **Medidas** na captura da lista, convertidas para pixels de referência 1080p pelo fator 1,33 que a altura do título (20 → 15) e a largura das abas (20 → 15) dão contra a captura 2K. Margem de ±3 px pela estimativa do fator.
+- **Medidas (emendadas em 2026-12-11)** na captura 1:1 da lista (2.png, escala 1 do painel), que substitui a conversão antiga pelo fator 1,33 (a janela saía cerca de 30% menor). Medidas por pixel na T6.3, em relação ao quadro da janela (a captura de 332 × 405 inclui a faixa das abas e a margem); o responsável confirma na conferência visual (P6).
 
 | Peça | Medida (1080p) |
 |---|---|
-| Janela | cerca de 238 × 300 (a grade tem 420 × 310) |
-| Título, abas | iguais aos da grade (15 de altura; abas de 15 de largura) |
-| Linha | passo de 23,5; cerca de 10 linhas visíveis; centro do ícone da 1ª linha a 35 do topo da janela |
-| Ícone | 24 × 24, centro a 30 da borda esquerda |
-| `Lv UP` | cerca de 17 × 17, centro a 53 da borda esquerda |
-| Texto | nome e `Nv` a partir de 70 da borda esquerda; `Sp`/`Passiva` a partir de 171 |
-| Barra de rolagem | cerca de 8 de largura, junto da borda direita, com setas em cima e embaixo |
-| Rodapé | cerca de 19 de altura; texto dos pontos a 5 da borda esquerda; Aplicar 41 × 14 e Resetar 42 × 14 à direita |
+| Janela | quadro de 312 × 400 (antes 238 × 300); a captura de 332 × 405 inclui as abas (17) e a margem; a grade tem 542 de largura |
+| Título, abas | iguais aos da grade (título de 20 de altura com ícone; abas de 17 × 54) |
+| Linha | passo de **32** (antes 23,5; o "cerca de 30" era estimativa); 10 linhas visíveis; o ícone da 1ª linha a 34 do topo do quadro (9 abaixo do topo da rolagem) |
+| Ícone | 24 × 24 (antes ocupava 21 de passo), a 26 da borda esquerda do quadro |
+| `Lv UP` | 24 × 24 (`skill_up_*`), a 10 à direita do ícone (a 60 da borda), na altura do ícone |
+| Texto | maiúscula de 8 px: `font-size` 11 (D39). Nome a 95 da borda, com o cume da maiúscula 4 abaixo do topo do ícone; 2ª linha 12 abaixo da primeira; `Nv : 3 / 3` a 95 e `Sp : 65` / `Passiva` a 195 (coluna própria, vão claro). Nome preto, cinza `rgb(123, 123, 123)` se não aprendida |
+| Barra de rolagem | 9 de largura (antes 13, com as peças `scroll0*`), a 4 da borda direita, de 5 abaixo do título até 5 acima do rodapé. Desenhada em USS no `Scroller` (D40): trilho `rgb(214, 222, 222)`, polegar e setas azul claro `rgb(123, 156, 222)` com borda `rgb(66, 107, 189)` (a captura tem polegar azul sobre trilho claro). As peças `Scroll*`/`Thumb*` do `SkillWindowSkin` deixam de ser usadas pela lista |
+| Rodapé | 32 de altura (como a grade); `Pontos de Habilidade: N` a 13 da borda; Aplicar (55 × 20) e Resetar (60 × 20) à direita |
 
-- **Tamanho e posição ao alternar:** o tamanho muda (420 × 310 ↔ cerca de 238 × 300); o canto superior esquerdo fica no mesmo lugar (a captura da lista abre onde a grade estava). A posição lembrada pela base continua uma só por janela.
+- **Tamanho e posição ao alternar:** o tamanho muda (561 × altura da grade ↔ 332 × 405); o canto superior esquerdo fica no mesmo lugar (a captura da lista abre onde a grade estava). A posição lembrada pela base continua uma só por janela.
 - Alocação: as linhas são refeitas só quando `RowCount` muda; textos só no `Refresh`, com a tabela de números da grade.
 
 ### 4.10 Janela de descrição e informação de conjuração (FR-10)
@@ -532,7 +544,7 @@ public sealed class SkillDescriptionWindow
 
 - **Descrição: dados** (formato conferido pelo responsável em 2026-12-09 com o GRF). `RoSkillClientTables.ReadDescriptions` lê `luafiles514/lua files/skillinfoz/skilldescript.lub` (1426 entradas; o de `datainfo` é outro, mais antigo, e não é lido) por `RoLubReader` + `RoLuaReader`, com `SKID` importado, no encoding dos textos pt-BR do cliente (o de `skillinfolist*`). Global `SKILL_DESCRIPT = { [SKID.X] = { "Título", "linha", … } }`:
   - A 1ª linha é o título e não é guardada (a janela usa `DisplayName`). As outras são linhas prontas: "Nível máximo", "Pré-requisitos", "Tipo", "Descrição:", o texto e a tabela por nível ("Nível l Teleporte l Custo de SP", "[Nv 1]: … l …").
-  - `^RRGGBB` vira `<color=#RRGGBB>`; `^000000` fecha a cor (preto é a cor do texto); cor aberta no fim da linha é fechada ali. `<` literal é escapado.
+  - `^RRGGBB` vira `<color=#RRGGBB>`; `^000000` fecha a cor (preto é a cor do texto); cor aberta no fim da linha é fechada ali. `<` literal é escapado (`&lt;`); o UI Toolkit não decodifica entidades, então a janela de descrição troca `&lt;` por `<noparse><</noparse>` ao abrir (T4.9).
   - Nas linhas de tabela (começam com `Nível l ` ou `[Nv `), o separador ` l ` vira ` | `, como o cliente mostra.
   - Entrada que não é tabela de strings: `log.Undecodable`, sem descrição.
 - **Asset próprio** (`Data/Skills/SkillDescriptions.asset`, gravado pelo mesmo menu do catálogo), fora do `SkillCatalog.asset`: o texto é grande e só a interface o usa. O `SkillWindowBinder` tem o campo `Descriptions` (referência direta).
@@ -562,7 +574,7 @@ Satisfaz FR-1 a FR-10. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC
 
 | Teste | Tipo | Cobre | Dados |
 |---|---|---|---|
-| `RoSkillClientTablesTests` (ampliado): `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` certos, ausentes, de tipo errado, par incompleto; só a lista base; `TreeSlotsByJob` paralelo | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
+| `RoSkillClientTablesTests` (ampliado): `bSeperateLv`, `_NeedSkillList`, `SpAmount` e `MaxLv` certos, ausentes, de tipo errado, par sem nível = nível 1; só a lista base; `TreeSlotsByJob` paralelo | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
 | `RoSkillDataBuilderTests` (ampliado): campos e arrays novos copiados; job sem slots → -1; skill só do servidor sem SP | EditMode | FR-1, FR-4, FR-6, FR-9 | não |
 | `RoSkillDbTests` (ampliado): `SPCost`, `CastTime`, `FixedCastTime`, `AfterCastActDelay` e `CoolDown` por nível e valor único; seção de divergências de SP | EditMode | FR-9, FR-10 | não |
 | `RoSkillDataBuilderTests` (conjuração): regra 20/80 com fixa 0, fixa negativa, fixa explícita; skill fora do db sem dado | EditMode | FR-10 | não |
@@ -577,20 +589,23 @@ Satisfaz FR-1 a FR-10. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC
 | `SkillWindowModelTests` (lista): ordem das linhas (noviço 0, 7, 14, depois acólito por slot); `RowCell` aponta a mesma célula; SP do nível escolhido (Curar 5 → 25, seta para 4 → SP do 4); `Raisable` igual ao azul; passiva sem SP | EditMode | FR-9 | não |
 | `SkillPendingTests`: com 0 pontos nada azul; com 1 ponto, clique em Diminuir Agilidade dá `+1`, `Remaining` 0, nada enviado; Resetar remove sem enviar; fechar a janela também; clique em skill cinza soma pré-requisitos antes dela, só se os pontos bastam; máximo respeitado; `Etc` sem pendentes | EditMode | FR-3 | não |
 | `SkillPendingTests` (Aplicar): um `UPGRADE_SKILL` por nível, um em voo por vez, pré-requisito antes da dependente, avança com `SKILL_LEVEL_UP` + `SKILL_LIST`; sem resposta em `ApplyReplyMs` para e mantém o resto, botões habilitados; pontos abaixo do pendente limpam; fechar durante o Aplicar não envia mais nada | EditMode | FR-3 | não |
-| `SkillPendingTests` (hover): sobre Diminuir Agilidade, ela, Aumentar Agilidade (1) e Curar (3) vermelhas, também com os pré-requisitos já cumpridos; aba marcada só por pré-requisito não adquirido em outra aba; o mouse sai e volta o azul; `HoverChanges` sobe só ao trocar para outra skill | EditMode | FR-6, FR-7, FR-8 | não |
+| `SkillPendingTests` (hover): sobre Diminuir Agilidade, ela, Aumentar Agilidade (1) e Curar (3) vermelhas, também com os pré-requisitos já cumpridos; aba marcada só por pré-requisito não adquirido em outra aba; o mouse sai e volta o azul; `HoverChanges` sobe só ao entrar numa skill vindo de nenhuma; de skill para skill, não | EditMode | FR-6, FR-7, FR-8 | não |
 | `PlayerPrefsSkillLevelStoreTests`: ida e volta; personagens separados; valor ilegível | EditMode | FR-4 | não |
 | `RoSkillWindowSkinImporterTests` (imagens sintéticas): cada peça da tabela preenchida; peça ausente fica nula com um aviso; nenhuma textura magenta | EditMode | FR-1, FR-4, FR-9 | não |
 | `SkillWindowPlayTests`: `Alt+S` abre e fecha, `S` sozinho não, ignorado com `HotkeysAllowed` falso; `CloseAll` da base fecha e descarta os pendentes (evento `Closed`); abas visíveis e aba inicial; nome com reticências; clique soma, Aplicar envia um pedido, Resetar desabilitado sem pendentes; rodapé `0(1) / 1`; tooltip no hover; fechar com pendentes não envia nada e reabre sem eles | PlayMode | FR-1 a FR-7 | não |
 | `SkillWindowListPlayTests`: `MinimizeClicked` troca para a lista e de novo para a grade; canto superior esquerdo no lugar; modo lembrado ao reabrir; linha de Curar com `◄ Nv : 5 / 5 ►` e `Sp : 25`; `Lv UP` só nas `Raisable` e soma um pendente; hover marca as linhas dos pré-requisitos; sem personagem na lista; passiva com `Passiva`; barra de rolagem; pendentes e rodapé iguais entre os modos | PlayMode | FR-6, FR-8, FR-9 | não |
-| `SkillWindowPortraitPlayTests` (com `UnitLoader` sobre assets de teste): abrir cria câmera e `RenderTexture` na camada `UiPortrait`, fechar destrói; a cópia toca `Sit` e não está no `UnitSystem`; `Doridori` alterna a cabeça a cada 150 ms por 2 s e volta reta; o `UnitView` do mapa e o modelo não mudam e nenhum pacote sai | PlayMode | FR-8 | não |
+| `SkillWindowPortraitPlayTests` (com `UnitLoader` sobre assets de teste): câmera ortográfica com `orthographicSize = (AreaHeight / 2) / 70` e textura de 56 × 80 vezes a escala; a caixa do personagem renderizado tem cerca de 49 × 70 px (emenda); abrir cria câmera e `RenderTexture` na camada `UiPortrait`, fechar destrói; a cópia toca `Sit` e não está no `UnitSystem`; `Doridori` alterna a cabeça a cada 150 ms por 2 s e volta reta; o `UnitView` do mapa e o modelo não mudam e nenhum pacote sai | PlayMode | FR-8 | não |
 | `RoSkillClientTablesTests` (descrições): título descartado, linhas copiadas na ordem; `^RRGGBB`…`^000000` vira `<color>`…`</color>`; ` l ` vira ` | ` só nas linhas de tabela; `<` escapado; entrada de tipo errado listada | EditMode | FR-10 | não |
 | `SkillDescriptionsTests`: `LinesOf` com e sem dado; asset nulo; `SkillDatabase.CastTimesOf` com e sem dado | EditMode | FR-10 | não |
 | `RoSkillLubMappingTests` (descrições): 1426 entradas; `AL_TELEPORT` com as linhas da captura 17, acentos certos | EditMode | FR-10 | sim |
 | `SkillDataReferenceTests` (conjuração): Aumentar Agilidade nível 1 = 200, 800, 1000, 0 | EditMode | FR-10 | sim |
 | `SkillDescriptionPlayTests`: clique direito abre com o título; outro clique troca o conteúdo; `Esc` e X fecham; fechar a janela de skills fecha a de descrição; aberta com dono nulo não fecha com ela; clique direito não soma pendente; relógio abre a de conjuração com uma linha por nível (`0.2s`); relógio desabilitado sem dado; fechar a de descrição fecha a de conjuração | PlayMode | FR-10 | não |
+| `SkillIconCachePlayTests` (novo, emenda): registro só com animação (como Habilidades Básicas) devolve o primeiro quadro; registro com `Still` continua usando o `Still`; `Dispose` libera o handle; segundo `TryGet` não aloca | PlayMode (ou EditMode, conforme o `SpriteCatalog` de teste permitir; o executor registra) | FR-1 | não |
+| `RoUiSkinImporterTests` ('Pieces', emenda) e testes da `UiSkin`: tabela com `skill_upbar_*`, `skill_botbar_*` e `TitleIcon` (`sys_base_*`); nenhum `titlebar_*`/`btnbar_*` | EditMode | FR-1 | não |
+| `SkillWindowPlayTests` / `SkillWindowListPlayTests` (emenda): alturas do título (20) e do rodapé (32), larguras das janelas (561 e 332), texto `Pontos de Habilidade: N`, botões de cerca de 58 × 18, nível sem negrito | PlayMode | FR-1, FR-9 | não |
 | `SkillWindowAllocationPlayTests`: janela aberta e parada, na grade com o personagem e na lista, 0 B por frame | PlayMode | spec §5 | não |
 
-O visual e o roteiro no Hercules local (spec §5) são confirmados pelo responsável. Rodar só os testes da tarefa.
+O visual (janela ao lado das capturas de referência) e o roteiro no Hercules local (spec §5) são confirmados pelo responsável. Rodar só os testes da tarefa.
 
 **Draw calls:** com a janela aberta (grade e lista), o responsável conta os draw calls na Frame Debugger. Esperado: as peças do `SkillWindowSkin` (todas com menos de 64 px de lado) e os ícones de 24 × 24 no atlas dinâmico do `PanelSettings` (PLAN-0018 §4.5, D9), sem chamada por peça. Os draw calls que ficam de propósito são o texto, a `RenderTexture` do personagem e as quebras de lote da máscara da lista rolável. Se as peças não entrarem no atlas, o fallback é um `SpriteAtlas` v2 com as peças da skin e os ícones (PLAN-0018 D9).
 
@@ -642,18 +657,26 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | D26 | Recusa no Aplicar para e mantém o que resta; pontos do servidor abaixo do pendente limpam tudo; setas sempre visíveis (responsável, 2026-12-09, P11-P13 aceitas) | Limpar tudo na recusa: perde a ordem montada pelo jogador |
 | D27 | Minimizar pelo `ShowMinimize`/`MinimizeClicked` da base; o modo lista é da janela de skills (PLAN-0018 D7) | Botão próprio sobre o título da base: depende do layout interno da `UiWindow` |
 | D28 | Grade e lista: personagem só na grade; hover e `Lv UP` iguais aos da grade; modo lembrado em `PlayerPrefs` (responsável, 2026-12-09) | Modo sempre na grade ao abrir: o jogador repetiria a troca a cada abertura |
-| D29 | Título e rodapé da base (`titlebar_*`, `btnbar_*`), sem peças de barra próprias (D29) | `skill_upbar_*`/`skill_botbar_*`: as capturas mostram a barra comum, e a `UiWindow` não troca as peças por janela |
+| D29 | Título e rodapé vêm da base, sem peças de barra próprias no `SkillWindowSkin` (quais peças: D35) | Peças de barra no `SkillWindowSkin`: a `UiWindow` não troca as peças por janela |
 | D30 | O botão de texto em três partes (`btn_out/over/press/disable_*`) fica no `SkillWindowSkin`; quando outra janela precisar, o PLAN-0018 o recebe na `UiSkin` | Já na `UiSkin`: a base ganharia peças que só esta janela usa |
 | D31 | Janela de descrição em `World.UI`, dona do `SkillWindowBinder` e reaproveitada pela SPEC-0020; a casca é a `UiWindow` da base | Componente na base `Uninarok.UI`: o conteúdo é de skill (catálogo, nomes); a base não muda |
 | D32 | Descrições num asset próprio, convertidas para rich text na importação | No `SkillCatalog.asset`: o runtime de skills carregaria texto que só a interface usa; converter `^RRGGBB` em runtime: aloca a cada abertura e repete o trabalho |
 | D33 | Tempos de conjuração do `skill_db.conf` do Hercules, gravados no catálogo na importação com a regra Renewal de fixa/variável (responsável, 2026-12-09: o cliente não os tem) | Ler o db em runtime: o cliente não tem o servidor; calcular com DEX e bônus: fora do pedido |
+| D34 | Par de `_NeedSkillList` sem nível = nível 1, mantendo os outros pares e sem listar como indecodificável. Evidência: HT_SPRINGTRAP `{ {HT_FALCON}, {HT_REMOVETRAP, 1} }` e WS_CARTBOOST `{ {MC_PUSHCART, 5}, {BS_HILTBINDING, 1}, {MC_CHANGECART}, ... }` no `skillinfolist.lub`; a wiki do iRO confirma nível 1 (Falconry Mastery 1, Remove Trap 1, Cart Revolution 1, Change Cart 1) (responsável, 2026-12-11) | Descartar o par: perde pré-requisito real; manter a lista vazia: perde os pré-requisitos dos outros pares e quebra a contagem de 909 |
+| D35 | **Emenda 2026-12-11.** A moldura moderna (`skill_upbar_*`, `skill_botbar_*`, `TitleIcon` = `sys_base_*`) substitui `titlebar_*`/`btnbar_*` na **skin base** (SPEC-0018): todas as janelas a recebem, nos dois modos. Decisão base-wide; o responsável pode restringi-la à janela de skills | Peças só no `SkillWindowSkin`: duas molduras no mesmo jogo e a `UiWindow` teria de trocar peças por janela; manter as antigas: o responsável as rejeitou na revisão visual |
+| D36 | **Emenda.** Personagem com câmera ortográfica (`orthographicSize = (AreaHeight / 2) / 70`), área 56 × 96, 1 pixel do sprite = 1 pixel da interface | Manter a perspectiva (FOV 15) e só aumentar a área: o fator de 0,25 px de textura por px de sprite continua e o tamanho depende da distância |
+| D37 | **Emenda.** `SkillIconCache` usa o primeiro quadro da animação quando o registro não tem `Still` (5 de 1293: skills 1, 2, 2048, 2050, 2054) | Mudar o importador para gravar `Still` em ACT de várias camadas (`RoCatalogEntryConverter`, `RoCatalogIndexWriter.SpriteOf`): mais pesado, reimporta o catálogo de sprites (SPEC-0008) e muda o contrato do catálogo por 5 registros |
+| D38 | **Emenda.** `Alt+S` abre o menu Services no editor do Unity (aceleradora da barra de menu do Windows, tratada antes do Input System, sem como consumir); só no editor, em build funciona. Ignorado por decisão do responsável (2026-12-11); FR-1 e D6 não mudam; fica no `BACKLOG.md` | Trocar a tecla ou exigir a Game View focada: muda FR-1 e D6, fora do pedido |
+| D39 | **Emenda.** Fontes: nome e nível da grade com 10-11 px, da lista com 11-12 px; nível sem negrito, cinza `rgb(85, 85, 85)`, só o escolhido menor que o aprendido em rosa. Família: a do projeto; a de referência é de pixel (Gulim/Tahoma) e a escolha fica com o responsável (P8) | Importar uma fonte nova agora: dependência e licença fora do pedido |
+| D40 | **Emenda.** As capturas 1:1 do responsável (escala 1 do painel) são a referência de todas as medidas do §4.5 e do §4.9; as medidas da captura 2K e o fator 1,33 saem | Manter as medidas antigas: a janela ficou cerca de 30% menor que a de referência |
 
 **Pendentes do responsável:**
 
 | # | Pergunta | Proposta |
 |---|---|---|
 | P7 | Janelas de descrição e de conjuração (capturas 17 e 18): medidas, fonte, cores, posição do relógio | conferir no jogo e ajustar só `SkillWindow.uss` |
-| P6 | O que as capturas não fixam (aceito: conferir no jogo): tamanho e cor das fontes, cores e transparência dos fundos azul e vermelho, aparência das abas desenhadas, ângulo e enquadramento do personagem, medidas da lista (fator 1,33 estimado; rodapé de cerca de 19 na lista contra 25 na grade) e o `btn_out_*` como estado normal dos botões (não estava nas folhas) | conferir no jogo contra as capturas e ajustar só `SkillWindow.uss` e as medidas |
+| P8 | Família da fonte: a de referência é de pixel (Gulim/Tahoma); a janela usa a do projeto | manter a do projeto e comparar no jogo; trocar só por pedido do responsável |
+| P6 | O que as capturas não fixam (aceito: conferir no jogo; emenda: as medidas agora vêm das capturas 1:1 e o responsável confirma): tamanho e cor das fontes, cores e transparência dos fundos azul e vermelho, aparência das abas desenhadas, ângulo e enquadramento do personagem, medidas da lista (fator 1,33 estimado; rodapé de cerca de 19 na lista contra 25 na grade) e o `btn_out_*` como estado normal dos botões (não estava nas folhas) | conferir no jogo contra as capturas e ajustar só `SkillWindow.uss` e as medidas |
 
 ## 9. Riscos
 
@@ -669,19 +692,23 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | A cópia do personagem precisa de `UnitSystem.StepOne`/`Unregister` públicos (SPEC-0009) e do carregador do presenter (SPEC-0010) | Aceito pelo responsável como pré-requisito de tarefa (§4.8, §7); só visibilidade |
 | Luz do mapa sobre a cópia (material `sprite_unit` iluminado em tempo real) ou cópia sem luz fora do mapa | Conferir no início da tarefa; se a cor diferir do personagem do mapa, a câmera da cópia ganha luz própria na camada `UiPortrait` |
 | Peças e ícones fora do atlas dinâmico (um draw call por textura) | Medir na Frame Debugger (§6); fallback: `SpriteAtlas` v2 (PLAN-0018 D9) |
-| Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 32 × 55 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
+| Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 56 × 96 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
+| Fonte de referência é de pixel (Gulim/Tahoma) e a do projeto não: o texto fica com outra largura e traço mesmo com o tamanho certo (emenda) | P8, D39; o responsável decide a família depois da conferência |
+| Os tamanhos de fonte são estimativas e as medidas vêm de pixels das capturas (emenda, T6.3) | Conferência visual do responsável contra as capturas; ajuste só em `SkillWindow.uss` (P6, D40) |
+| Moldura moderna na base muda todas as janelas (emenda) | D35 registra a decisão base-wide; testes de `UiWindow` e da skin; o responsável pode restringir |
+| Animação do ícone mantém um handle por skill só-animação até o `Dispose` (emenda) | São 5 registros; liberado no `Dispose` e coberto por teste |
 
 ## 10. Rastreabilidade
 
 | FR | Seções |
 |---|---|
-| FR-1 | 1, 2, 3, 4.1, 4.3, 4.5, 4.6, 4.7, 6, 7, 8 (D3, D10-D12, D15-D19) |
+| FR-1 | 1, 2, 3, 4.1, 4.3, 4.5, 4.6, 4.7, 6, 7, 8 (D3, D10-D12, D15-D19, D35, D37-D40), 9 |
 | FR-2 | 1 (H1, H2), 4.2, 4.5, 5, 6, 7 |
 | FR-3 | 1 (H3-H6), 4.1, 4.2, 4.4, 4.5, 4.6, 4.7, 6, 8 (D7, D8, D25, D26) |
 | FR-4 | 1, 4.1, 4.3, 4.5, 4.7, 5, 6, 7, 8 (D1, D13, D14, D26) |
 | FR-5 | 4.3, 4.5, 5, 6, 8 (D24) |
 | FR-6 | 1 (H8), 4.1, 4.4, 4.5, 4.7, 6, 7, 8 (D9, D17) |
 | FR-7 | 4.4, 4.5, 6 |
-| FR-8 | 1, 2, 3, 4.4, 4.5, 4.6, 4.8, 5, 6, 7, 8 (D20-D22), 9 |
-| FR-9 | 1 (H9), 2, 3, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.9, 6, 7, 8 (D10, D23, D27-D29) |
+| FR-8 | 1, 2, 3, 4.4, 4.5, 4.6, 4.8, 5, 6, 7, 8 (D20-D22, D36, D40), 9 |
+| FR-9 | 1 (H9), 2, 3, 4.1, 4.3, 4.4, 4.5, 4.6, 4.7, 4.9, 6, 7, 8 (D10, D23, D27-D29, D35, D39, D40), 9 |
 | FR-10 | 1, 3, 4.1, 4.10, 6, 7, 8 (D31-D33) |

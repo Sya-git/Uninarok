@@ -263,6 +263,27 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(_rig.Has(18));
         }
 
+        // ---- sessão: personagem e lista de skills (SPEC-0019 FR-1, FR-4) ----
+
+        [Test]
+        public void CharacterId_IsTheSessionCharacter_AndZeroBeforeTheGame()
+        {
+            Assert.AreEqual(0, _rig.Session.CharacterId, "antes do login não há personagem");
+            _rig.ToInGame();
+            Assert.AreEqual(140593, _rig.Session.CharacterId, "o do CharacterData selecionado");
+        }
+
+        [Test]
+        public void ListReceived_FalseUntilTheFirstSkillList_AndFalseAfterReset()
+        {
+            _rig.ToInGame();
+            Assert.IsFalse(_rig.Session.Skills.ListReceived, "nenhum 0x010F ainda");
+            _rig.Client.Deliver(SkillTestKit.List(new SkillSpec(5, "SM_BASH", 0x01, 1)));
+            Assert.IsTrue(_rig.Session.Skills.ListReceived, "o primeiro SKILL_LIST");
+            _rig.Session.Skills.Reset();
+            Assert.IsFalse(_rig.Session.Skills.ListReceived, "o personagem novo zera a lista");
+        }
+
         // ---- map change, entry, lifetime (FR-3, FR-9 of SPEC-0001, FR-15) ----
 
         [Test]

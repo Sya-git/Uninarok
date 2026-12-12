@@ -196,5 +196,92 @@ skill_db: (
             Assert.IsNull(db);
             Assert.IsNotEmpty(reason);
         }
+
+        // ---- SPEC-0019 (FR-9, FR-10): SPCost e tempos de conjuração por nível ----
+
+        // Id 29 como no Hercules (SkillData1 com LvN não pode ser lido como SP); id 30 com CastTime por nível e SPCost único;
+        // id 31 sem nenhum dos campos.
+        const string LevelFragment = @"
+skill_db: (
+{
+	Id: 29
+	Name: ""AL_INCAGI""
+	MaxLevel: 3
+	CastTime: 800
+	AfterCastActDelay: 1000
+	SkillData1: {
+		Lv1: 60000
+		Lv2: 80000
+		Lv3: 100000
+	}
+	FixedCastTime: 200
+	Requirements: {
+		HPCost: 15
+		SPCost: {
+			Lv1: 18
+			Lv2: 21
+			Lv3: 24
+		}
+	}
+}, {
+	Id: 30
+	Name: ""PER_LEVEL""
+	MaxLevel: 3
+	CastTime: {
+		Lv1: 100
+		Lv2: 200
+		Lv3: 300
+	}
+	CoolDown: 500
+	Requirements: {
+		SPCost: 30
+	}
+}, {
+	Id: 31
+	Name: ""NO_FIELDS""
+	MaxLevel: 2
+}
+)
+";
+
+        [Test]
+        public void SpCost_Is_Read_Per_Level_And_As_A_Single_Value_Repeated_For_Every_Level()
+        {
+            var db = Read(LevelFragment);
+
+            CollectionAssert.AreEqual(new[] { 18, 21, 24 }, Skill(db, 29).SpCost);
+            CollectionAssert.AreEqual(new[] { 30, 30, 30 }, Skill(db, 30).SpCost, "valor único vale para os MaxLevel níveis");
+            Assert.AreEqual(0, Skill(db, 31).SpCost.Length, "sem o campo: vazio");
+        }
+
+        [Test]
+        public void CastTimes_Are_Read_Per_Level_Or_As_A_Single_Value_And_Empty_Without_The_Field()
+        {
+            var db = Read(LevelFragment);
+
+            var increaseAgi = Skill(db, 29);
+            CollectionAssert.AreEqual(new[] { 800, 800, 800 }, increaseAgi.CastTime);
+            CollectionAssert.AreEqual(new[] { 200, 200, 200 }, increaseAgi.FixedCastTime);
+            CollectionAssert.AreEqual(new[] { 1000, 1000, 1000 }, increaseAgi.AfterCastActDelay);
+            Assert.AreEqual(0, increaseAgi.CoolDown.Length, "sem o campo: vazio");
+
+            var perLevel = Skill(db, 30);
+            CollectionAssert.AreEqual(new[] { 100, 200, 300 }, perLevel.CastTime);
+            CollectionAssert.AreEqual(new[] { 500, 500, 500 }, perLevel.CoolDown);
+            Assert.AreEqual(0, perLevel.FixedCastTime.Length);
+
+            var none = Skill(db, 31);
+            Assert.AreEqual(0, none.CastTime.Length);
+            Assert.AreEqual(0, none.AfterCastActDelay.Length);
+        }
+
+        [Test]
+        public void Level_Fields_Do_Not_Disturb_The_Flags_Or_The_Active_Reading()
+        {
+            var db = Read(Fragment);
+
+            Assert.IsTrue(Skill(db, 2).Guild);
+            Assert.AreEqual(0, Skill(db, 1).SpCost.Length, "a lista antiga não tem os campos: vazios, sem erro");
+        }
     }
 }

@@ -1,0 +1,596 @@
+/* SPEC-0019 FR-1 a FR-7 (PLAN-0019 4.5, 4.7): janela de skills em grade. Medidas em pixels de escala 1, tiradas das capturas 1:1 do
+   responsável (3.png a grade, 2.png a lista; plano 4.5 e 4.9). A janela é só o quadro: 542 x 400 na grade, 312 x 400 na lista;
+   a faixa das abas (17 à esquerda) e a margem das capturas ficam de fora. Cores a olho (P6). */
+.skill-window {
+    width: 542px;
+}
+
+.skill-window .ui-window__content {
+    height: 348px;
+    overflow: visible;
+}
+
+/* Bordas laterais do corpo: 3 px cinza, branco, cinza (a imagem do original não existe; é desenhada em código). */
+.skill-border {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: rgb(255, 255, 255);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-color: rgb(194, 194, 194);
+    border-right-color: rgb(194, 194, 194);
+}
+
+.skill-border--left {
+    left: 0;
+}
+
+.skill-border--right {
+    right: 0;
+}
+
+/* Abas verticais, fora da borda esquerda da janela. */
+.skill-tabs {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.skill-window .skill-tab-headers {
+    position: absolute;
+    left: -17px;
+    top: 6px;
+    width: 17px;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.skill-tabs .unity-tab-view__content-container {
+    flex-grow: 1;
+}
+
+.skill-tab {
+    width: 17px;
+    min-height: 54px;
+    margin: 0 0 -1px 0;
+    padding: 0;
+    border-width: 1px;
+    border-right-width: 1px;
+    border-color: rgb(140, 140, 140);
+    background-color: rgb(225, 225, 225);
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.skill-tab .unity-tab__header-underline {
+    display: none;
+}
+
+.skill-tab .unity-tab__header-label {
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.skill-tab--selected {
+    background-color: rgb(255, 255, 255);
+    border-right-width: 0;
+}
+
+.skill-tab--missing .unity-tab__header-label {
+    color: rgb(255, 0, 0);
+}
+
+/* Grade */
+.skill-grid {
+    flex-grow: 1;
+}
+
+.skill-grid .unity-scroll-view__content-container {
+    width: 476px;
+    margin-left: 36px;
+    margin-top: 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* Célula de 68 x 56: nome (cume 11 acima do ícone), ícone de 24 x 24 a 14 do topo, nível a 6 abaixo do ícone. */
+.skill-cell {
+    width: 68px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+.skill-cell__name {
+    position: absolute;
+    left: 10px;
+    top: 0;
+    width: 48px;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(123, 123, 123);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-center;
+}
+
+.skill-cell__back {
+    position: absolute;
+    left: 20px;
+    top: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.skill-cell--blue .skill-cell__back {
+    background-color: rgba(115, 156, 238, 0.55);
+}
+
+.skill-cell--red .skill-cell__back {
+    background-color: rgba(232, 96, 96, 0.60);
+}
+
+.skill-cell__empty {
+    position: absolute;
+    left: 22px;
+    top: 14px;
+    width: 24px;
+    height: 24px;
+}
+
+.skill-cell__icon {
+    position: absolute;
+    left: 22px;
+    top: 14px;
+    width: 24px;
+    height: 24px;
+}
+
+/* D16: cinza. Sem o material de UI, o ícone escurece e perde força (ver o relatório da T4.4). */
+.skill-cell__icon--unlearned {
+    -unity-background-image-tint-color: rgb(120, 120, 120);
+    opacity: 0.55;
+}
+
+.skill-cell__pending {
+    position: absolute;
+    left: 48px;
+    top: 28px;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 0, 0);
+    font-size: 9px;
+}
+
+.skill-cell__need {
+    position: absolute;
+    left: 48px;
+    top: 14px;
+    margin: 0;
+    padding: 0;
+    color: rgb(0, 0, 0);
+    font-size: 8px;
+}
+
+.skill-cell__levels {
+    position: absolute;
+    left: 0;
+    top: 40px;
+    width: 68px;
+    height: 13px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Nível sem negrito, cinza escuro (D39); só o escolhido menor que o aprendido é rosa e em negrito. */
+.skill-cell__level {
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(85, 85, 85);
+    -unity-font-style: normal;
+}
+
+.skill-cell__chosen--lower {
+    color: rgb(255, 60, 128);
+    -unity-font-style: bold;
+}
+
+.skill-arrow {
+    width: 11px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+    color: rgb(40, 80, 200);
+    -unity-text-align: middle-center;
+}
+
+.skill-arrow--disabled {
+    opacity: 0.35;
+}
+
+.skill-arrow--left-on {
+    scale: -1 1;
+}
+
+/* Personagem sentado (FR-8): área de 32 x 55 embaixo à esquerda; a imagem é a RenderTexture do SkillWindowPortrait. */
+.skill-portrait {
+    position: absolute;
+    left: 6px;
+    bottom: 0;
+    width: 56px;
+    height: 96px;
+}
+
+/* Rodapé (dentro do rodapé da base) */
+.skill-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-footer__points {
+    flex-direction: row;
+    align-items: center;
+    margin-left: 63px;
+    flex-grow: 1;
+}
+
+.skill-footer__text {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-footer__pending {
+    color: rgb(255, 0, 0);
+}
+
+.skill-footer__buttons {
+    flex-direction: row;
+    margin-right: 13px;
+}
+
+.skill-button {
+    height: 20px;
+    flex-direction: row;
+    margin-left: 4px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(205, 220, 245);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.skill-button--skinned {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.skill-button--apply {
+    width: 55px;
+}
+
+.skill-button--reset {
+    width: 60px;
+}
+
+.skill-button__piece {
+    height: 20px;
+}
+
+.skill-button__label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.skill-button--disabled .skill-button__label {
+    color: rgb(107, 107, 107);
+}
+
+/* ---- Modo lista (FR-9; PLAN-0019 4.9). Medidas de 2.png; o canto superior esquerdo da janela não muda. ---- */
+.skill-window--list {
+    width: 312px;
+}
+
+.skill-window--list .skill-footer__points {
+    margin-left: 13px;
+}
+
+.skill-list {
+    flex-grow: 1;
+    margin: 5px 4px 5px 0;
+}
+
+.skill-list .unity-scroll-view__content-container {
+    margin-top: 9px;
+}
+
+/* Barra de rolagem desenhada aqui (D40): 9 de largura, trilho cinza claro e polegar azul claro, junto da borda direita. */
+.skill-scroller.unity-scroller--vertical {
+    width: 9px;
+    min-width: 0;
+    overflow: hidden;
+    background-color: rgb(214, 222, 222);
+    border-width: 0;
+}
+
+/* O slider interno vem com 24 de largura: sem isto ele vaza para fora da janela. */
+.skill-scroller .unity-scroller__slider,
+.skill-scroller .unity-base-slider__input,
+.skill-scroller .unity-base-slider__drag-container,
+.skill-scroller .unity-base-slider__tracker {
+    width: 9px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.skill-scroller .unity-scroller__low-button,
+.skill-scroller .unity-scroller__high-button {
+    width: 9px;
+    height: 9px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgb(123, 156, 222);
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.skill-scroller .unity-base-slider__tracker {
+    background-color: rgb(214, 222, 222);
+    border-width: 0;
+}
+
+.skill-scroller .unity-base-slider__drag-container .unity-base-slider__dragger {
+    left: 0;
+    width: 9px;
+    min-width: 0;
+    margin: 0;
+    border-width: 1px;
+    border-color: rgb(66, 107, 189);
+    border-radius: 4px;
+    background-color: rgb(123, 156, 222);
+}
+
+/* Linha de passo 32: ícone de 24 x 24 a 26 da borda; Lv UP de 24 x 24 a 10 do ícone; nome a 95, Sp a 195. */
+.skill-row {
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.skill-row__back {
+    position: absolute;
+    left: 24px;
+    top: -2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.skill-row--blue .skill-row__back {
+    background-color: rgba(115, 156, 238, 0.55);
+}
+
+.skill-row--red .skill-row__back {
+    background-color: rgba(232, 96, 96, 0.60);
+}
+
+.skill-row__icon {
+    position: absolute;
+    left: 26px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.skill-row__icon--unlearned {
+    -unity-background-image-tint-color: rgb(120, 120, 120);
+    opacity: 0.55;
+}
+
+.skill-row__need {
+    position: absolute;
+    left: 42px;
+    top: -3px;
+    margin: 0;
+    padding: 0;
+    color: rgb(0, 0, 0);
+    font-size: 8px;
+}
+
+.skill-row__pending {
+    position: absolute;
+    left: 42px;
+    top: 14px;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 0, 0);
+    font-size: 9px;
+}
+
+.skill-row__levelup {
+    position: absolute;
+    left: 60px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+}
+
+.skill-row__levelup--text {
+    background-color: rgb(205, 220, 245);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+    justify-content: center;
+    align-items: center;
+}
+
+.skill-row__levelup-label {
+    margin: 0;
+    padding: 0;
+    font-size: 7px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-row__name {
+    position: absolute;
+    left: 95px;
+    top: 2px;
+    right: 4px;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.skill-row__name--unlearned {
+    color: rgb(123, 123, 123);
+}
+
+.skill-row__levels {
+    position: absolute;
+    left: 95px;
+    top: 14px;
+    height: 12px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.skill-row__level {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-row__chosen--lower {
+    color: rgb(255, 60, 128);
+}
+
+.skill-row__info {
+    position: absolute;
+    left: 195px;
+    top: 14px;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-tooltip {
+    position: absolute;
+    display: none;
+    margin: 0;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 9px;
+    padding: 1px 3px;
+    white-space: nowrap;
+}
+
+/* ---- Janela de descrição e Informação de Conjuração (FR-10; PLAN-0019 4.10). Medidas a olho (P7). ---- */
+.skill-desc {
+    width: 330px;
+}
+
+.skill-desc .ui-window__footer {
+    display: none;
+}
+
+.skill-desc__clock {
+    margin-right: 2px;
+}
+
+.skill-desc__scroll {
+    max-height: 300px;
+    margin: 4px 6px;
+}
+
+.skill-desc__line {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.skill-cast {
+    width: 320px;
+}
+
+.skill-cast .ui-window__footer {
+    display: none;
+}
+
+.skill-cast__name {
+    margin: 4px 6px 2px 6px;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-font-style: bold;
+}
+
+.skill-cast__row {
+    flex-direction: row;
+    margin: 0 6px;
+}
+
+.skill-cast__header {
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(90, 110, 150);
+}
+
+.skill-cast__cell {
+    margin: 0;
+    padding: 1px 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+}
+
+.skill-cast__cell--0 {
+    width: 36px;
+}
+
+.skill-cast__cell--1 {
+    width: 150px;
+}
+
+.skill-cast__cell--2 {
+    width: 120px;
+}

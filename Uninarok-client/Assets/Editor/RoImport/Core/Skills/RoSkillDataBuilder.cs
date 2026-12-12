@@ -36,6 +36,8 @@ namespace Uninarok.RoImport.Core.Skills
         const string SectionSkillEffects = RoSkillDataReport.SectionSkillEffects;
         const string SectionGlobals = RoSkillDataReport.SectionGlobals;
         const string SectionCoverage = RoSkillDataReport.SectionCoverage;
+        const string SectionSp = RoSkillDataReport.SectionSp;
+        const string SectionNeeds = RoSkillDataReport.SectionNeeds;
 
         // `length` é dado em ticks do rustnarok.
         const int MsPerTick = 16;
@@ -47,6 +49,7 @@ namespace Uninarok.RoImport.Core.Skills
         readonly RoSkillClientTables _client;
         readonly IReadOnlyList<RoMessageRow> _messages;
         readonly RoSkillDb _server;
+        readonly RoSkillTreeDb _tree;
         readonly RoSkillAuthored _authored;
         readonly IReadOnlyList<RoUseSkillFailCause> _causes;
         readonly ISoundLookup _sounds;
@@ -76,9 +79,10 @@ namespace Uninarok.RoImport.Core.Skills
         RoSkillDataBuilder(RoSkillClientTables client, IReadOnlyList<RoMessageRow> messages, RoSkillDb server,
                            RoSkillAuthored authored, IReadOnlyList<RoUseSkillFailCause> causes,
                            ISoundLookup sounds, Func<string, bool> effectKeyExists, RoEffectsTxt imported,
-                           RoHerculesUnitTypes units, Func<string, bool> familyExists)
+                           RoHerculesUnitTypes units, Func<string, bool> familyExists, RoSkillTreeDb tree)
         {
             _client = client;
+            _tree = tree;
             _messages = messages ?? Array.Empty<RoMessageRow>();
             _server = server;
             _authored = authored;
@@ -106,11 +110,12 @@ namespace Uninarok.RoImport.Core.Skills
                                               IReadOnlyList<RoUseSkillFailCause> causes = null,
                                               RoEffectsTxt imported = null,
                                               RoHerculesUnitTypes units = null,
-                                              Func<string, bool> familyExists = null)
+                                              Func<string, bool> familyExists = null,
+                                              RoSkillTreeDb tree = null)
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (authored == null) throw new ArgumentNullException(nameof(authored));
-            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported, units, familyExists);
+            var builder = new RoSkillDataBuilder(client, messages, server, authored, causes, sounds, effectKeyExists, imported, units, familyExists, tree);
             builder.Run();
             return builder._result;
         }
@@ -120,7 +125,9 @@ namespace Uninarok.RoImport.Core.Skills
             foreach (RoSkillCsvIssue issue in _authored.Issues) _report.AddProblem(SectionAuthored, issue.ToString());
 
             BuildCatalog();
+            BuildDescriptions();
             BuildJobs();
+            ListNeedDifferences();
             BuildMotions();
             BuildEffects();
             BuildSkillEffects();
@@ -152,6 +159,26 @@ namespace Uninarok.RoImport.Core.Skills
             _report.ConstantCount = _result.Constants.Length;
             _report.EffectCount = _result.Effects.Length;
             _report.SkillEffectRowCount = _result.SkillEffectRows.Length;
+        }
+
+        // SPEC-0019 4.10: as descrições do cliente, em arrays paralelos por id crescente (o asset SkillDescriptions).
+        void BuildDescriptions()
+        {
+            var ids = new List<int>();
+            var first = new List<int>();
+            var count = new List<int>();
+            var lines = new List<string>();
+            foreach (var kv in _client.Descriptions.OrderBy(k => k.Key))
+            {
+                ids.Add(kv.Key);
+                first.Add(lines.Count);
+                count.Add(kv.Value.Length);
+                lines.AddRange(kv.Value);
+            }
+            _result.DescriptionSkillIds = ids.ToArray();
+            _result.DescriptionFirstLine = first.ToArray();
+            _result.DescriptionLineCount = count.ToArray();
+            _result.DescriptionLines = lines.ToArray();
         }
 
         // ---- catalog and flags (FR-2) -------------------------------------------------------------------------------
@@ -190,7 +217,135 @@ namespace Uninarok.RoImport.Core.Skills
 
             _sortedIds = _records.Keys.OrderBy(i => i).ToList();
             ApplyFlagRows();
+            CopyClientFields(serverById);
             _result.Skills = _sortedIds.Select(i => _records[i]).ToArray();
+        }
+
+        // SPEC-0019 4.1 e 4.10: níveis separados, máximo, pré-requisitos e SP vêm do cliente; os tempos de conjuração, do db do
+        // servidor. Skill sem dado do cliente (por exemplo só do servidor) fica sem máximo, sem pré-requisitos e sem SP.
+        void CopyClientFields(Dictionary<int, RoServerSkill> serverById)
+        {
+            var needs = new List<SkillPrerequisite>();
+            var sp = new List<int>();
+            var casts = new List<SkillCastTime>();
+            foreach (int id in _sortedIds)
+            {
+                SkillRecord r = _records[id];
+                if (_client.Info.TryGetValue(id, out var info) && info != null)
+                {
+                    r.SeparateLevels = info.SeparateLevels;
+                    r.MaxLevel = (byte)Math.Max(0, Math.Min(byte.MaxValue, info.MaxLv));
+                    r.FirstNeed = needs.Count;
+                    if (info.Needs != null)
+                        foreach (var need in info.Needs)
+                            needs.Add(new SkillPrerequisite { SkillId = need.Skill, Level = (byte)Math.Max(0, Math.Min(byte.MaxValue, need.Level)) });
+                    r.NeedCount = needs.Count - r.FirstNeed;
+                    r.FirstSp = sp.Count;
+                    if (info.SpAmount != null) sp.AddRange(info.SpAmount);
+                    r.SpCount = sp.Count - r.FirstSp;
+                }
+                else
+                {
+                    r.FirstNeed = needs.Count;
+                    r.FirstSp = sp.Count;
+                }
+
+                r.FirstCast = casts.Count;
+                if (serverById.TryGetValue(id, out var sv))
+                {
+                    AddCastTimes(sv, casts);
+                    ListSpDifferences(id, sv);
+                }
+                r.CastCount = casts.Count - r.FirstCast;
+                _records[id] = r;
+            }
+            _result.Prerequisites = needs.ToArray();
+            _result.SpAmounts = sp.ToArray();
+            _result.CastTimes = casts.ToArray();
+        }
+
+        // Uma linha por nível; os campos do db já vêm expandidos por nível (vazio sem o campo). Regra Renewal (skill.cpp, RENEWAL_CAST):
+        // FixedCastTime 0 ou ausente -> fixa 20% e variável 80% do CastTime; negativo -> fixa 0 e variável = CastTime; senão os dois valem.
+        static void AddCastTimes(RoServerSkill sv, List<SkillCastTime> casts)
+        {
+            int levels = Math.Max(Math.Max(Len(sv.CastTime), Len(sv.FixedCastTime)), Math.Max(Len(sv.AfterCastActDelay), Len(sv.CoolDown)));
+            for (int i = 0; i < levels; i++)
+            {
+                int cast = LevelValue(sv.CastTime, i);
+                int fixedRaw = LevelValue(sv.FixedCastTime, i);
+                var c = new SkillCastTime { AfterCast = LevelValue(sv.AfterCastActDelay, i), Cooldown = LevelValue(sv.CoolDown, i) };
+                if (fixedRaw == 0) { c.Fixed = cast * 20 / 100; c.Variable = cast - c.Fixed; }
+                else if (fixedRaw < 0) { c.Fixed = 0; c.Variable = cast; }
+                else { c.Fixed = fixedRaw; c.Variable = cast; }
+                casts.Add(c);
+            }
+        }
+
+        // Conferência do SP (plan 4.1): a fonte é o cliente; cada nível em que o servidor diverge é listado, até o menor dos dois
+        // tamanhos. Sem SP de um dos lados, nada a comparar.
+        void ListSpDifferences(int id, RoServerSkill sv)
+        {
+            if (!_client.Info.TryGetValue(id, out var info) || info == null || info.SpAmount == null || sv.SpCost == null) return;
+            int levels = Math.Min(info.SpAmount.Length, sv.SpCost.Length);
+            for (int i = 0; i < levels; i++)
+                if (info.SpAmount[i] != sv.SpCost[i])
+                    _report.AddProblem(SectionSp, NameOf(id) + " nível " + Num(i + 1) + ": cliente " + Num(info.SpAmount[i]) + ", servidor " + Num(sv.SpCost[i]));
+        }
+
+        // Conferência dos pré-requisitos e do máximo (plan 4.1): a fonte é o cliente; para cada skill do skill_tree.conf de um job
+        // coberto (o nome do job do servidor casa com o JT_* do cliente, sem maiúsculas nem sublinhados) que o catálogo conhece,
+        // lista o MaxLv e os pré-requisitos que divergem. Sem o skill_tree.conf, nada a listar.
+        void ListNeedDifferences()
+        {
+            if (_tree == null) return;
+            var clientJobs = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var kv in _client.JobIds)
+                if (_client.TreeByJob.ContainsKey(kv.Value)) clientJobs.Add(JobKey(kv.Key));
+
+            foreach (RoServerTreeSkill s in _tree.Skills)
+            {
+                if (!clientJobs.Contains(JobKey(s.Job))) continue;
+                if (!_idByName.TryGetValue(s.Skill, out int id) || !_client.Info.TryGetValue(id, out var info) || info == null) continue;
+                string where = s.Job + " " + s.Skill + ": ";
+
+                if (info.MaxLv != s.MaxLevel)
+                    _report.AddProblem(SectionNeeds, where + "MaxLv cliente " + Num(info.MaxLv) + ", servidor " + Num(s.MaxLevel));
+
+                var server = new List<string>();
+                foreach (var need in s.Needs)
+                    server.Add(_idByName.TryGetValue(need.Skill, out int needId) ? Num(needId) + ":" + Num(need.Level) : need.Skill + ":" + Num(need.Level));
+                var client = new List<string>();
+                if (info.Needs != null)
+                    foreach (var need in info.Needs) client.Add(Num(need.Skill) + ":" + Num(need.Level));
+                server.Sort(StringComparer.Ordinal);
+                client.Sort(StringComparer.Ordinal);
+                if (!server.SequenceEqual(client))
+                    _report.AddProblem(SectionNeeds, where + "pré-requisitos cliente [" + DescribeNeeds(info.Needs) + "], servidor [" +
+                                                     string.Join(", ", s.Needs.Select(n => n.Skill + " " + Num(n.Level))) + "]");
+            }
+        }
+
+        string DescribeNeeds((int Skill, int Level)[] needs)
+        {
+            return needs == null ? "" : string.Join(", ", needs.Select(n => NameOf(n.Skill) + " " + Num(n.Level)));
+        }
+
+        // JT_SWORDMAN e Swordsman: só letras e dígitos, maiúsculas, sem o prefixo JT_.
+        static string JobKey(string job)
+        {
+            if (job.StartsWith("JT_", StringComparison.OrdinalIgnoreCase)) job = job.Substring(3);
+            var sb = new System.Text.StringBuilder(job.Length);
+            foreach (char c in job) if (char.IsLetterOrDigit(c)) sb.Append(char.ToUpperInvariant(c));
+            // Grafias que diferem: o servidor diz Swordsman e Novice_High, o cliente JT_SWORDMAN e JT_NOVICE_H.
+            string key = sb.ToString().Replace("SWORDSMAN", "SWORDMAN");
+            return key.EndsWith("HIGH", StringComparison.Ordinal) ? key.Substring(0, key.Length - 3) : key;
+        }
+
+        static int Len(int[] values) { return values == null ? 0 : values.Length; }
+
+        static int LevelValue(int[] values, int level)
+        {
+            return values == null || level >= values.Length ? 0 : values[level];
         }
 
         SkillRecord NewRecord(int id, string idName, RoServerSkill server)
@@ -283,6 +438,7 @@ namespace Uninarok.RoImport.Core.Skills
             var covered = new HashSet<int>();
             var jobs = new List<JobRecord>();
             var skillIds = new List<int>();
+            var slots = new List<int>();
             foreach (int id in names.Keys.OrderBy(i => i))
             {
                 bool hasList = _client.TreeByJob.TryGetValue(id, out int[] list);
@@ -292,6 +448,10 @@ namespace Uninarok.RoImport.Core.Skills
                 if (hasList)
                 {
                     skillIds.AddRange(list);
+                    // Paralelo a SkillIdsByJob; job sem slots na entrada (ou de outro tamanho) fica com -1 (SPEC-0019 4.1).
+                    bool hasSlots = _client.TreeSlotsByJob != null && _client.TreeSlotsByJob.TryGetValue(id, out int[] jobSlots) && jobSlots.Length == list.Length;
+                    int[] slotsOfJob = hasSlots ? _client.TreeSlotsByJob[id] : null;
+                    for (int i = 0; i < list.Length; i++) slots.Add(slotsOfJob != null ? slotsOfJob[i] : -1);
                     job.SkillCount = list.Length;
                 }
                 jobs.Add(job);
@@ -315,6 +475,7 @@ namespace Uninarok.RoImport.Core.Skills
             }
             _result.Jobs = jobs.ToArray();
             _result.SkillIdsByJob = skillIds.ToArray();
+            _result.SkillSlotsByJob = slots.ToArray();
         }
 
         // ---- motions (FR-3, D6) ---------------------------------------------------------------------------------------

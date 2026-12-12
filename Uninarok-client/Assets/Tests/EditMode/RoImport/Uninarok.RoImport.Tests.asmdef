@@ -18,7 +18,8 @@
         "Uninarok.SkillData",
         "Uninarok.Audio",
         "Uninarok.Audio.Testing",
-        "Uninarok.UI"
+        "Uninarok.UI",
+        "Uninarok.World.UI"
     ],
     "includePlatforms": [
         "Editor"

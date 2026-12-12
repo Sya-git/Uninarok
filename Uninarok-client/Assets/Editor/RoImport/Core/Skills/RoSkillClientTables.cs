@@ -27,6 +27,12 @@ namespace Uninarok.RoImport.Core.Skills
         public IReadOnlyDictionary<string, int> JobIds = new Dictionary<string, int>();
         public IReadOnlyDictionary<int, int> JobParent = new Dictionary<int, int>();
         public IReadOnlyDictionary<int, int[]> TreeByJob = new Dictionary<int, int[]>();
+
+        /// <summary>Slot (linha * 7 + coluna) de cada skill de <see cref="TreeByJob"/>, paralelo a ele (SPEC-0019 4.1), na mesma ordem.</summary>
+        public IReadOnlyDictionary<int, int[]> TreeSlotsByJob = new Dictionary<int, int[]>();
+
+        /// <summary>Linhas de descrição por skill, sem o título, já em rich text (SPEC-0019 4.10). Lido de skilldescript.lub (ReadDescriptions).</summary>
+        public IReadOnlyDictionary<int, string[]> Descriptions = new Dictionary<int, string[]>();
         public IReadOnlyDictionary<string, int> ActorStates = new Dictionary<string, int>();
         public IReadOnlyDictionary<string, int> EffectIds = new Dictionary<string, int>();
         public IReadOnlyList<RoSkillEffectInfo> EffectList = Array.Empty<RoSkillEffectInfo>();
@@ -50,6 +56,7 @@ namespace Uninarok.RoImport.Core.Skills
             Guard(log, "jobinheritlist.lub", () => t.ReadJobs(data, log));
             Guard(log, "skilltreeview.lub", () => t.ReadTree(data, log));
             Guard(log, "skillinfolist.lub", () => t.ReadInfo(data, log));
+            Guard(log, "skilldescript.lub", () => t.ReadDescriptions(data, log));
             Guard(log, "actorstate.lub", () => t.ActorStates = ReadConstants(data, EffectFolder, "actorstate.lub", "ACTOR_STATE", log));
             Guard(log, "effectid.lub", () => t.EffectIds = ReadConstants(data, EffectFolder, "effectid.lub", "EFID", log));
             Guard(log, "skilleffectinfolist.lub", () => t.ReadEffectList(data, log));
@@ -189,6 +196,7 @@ namespace Uninarok.RoImport.Core.Skills
 
             var jobNames = ReverseNames(JobIds);
             var trees = new Dictionary<int, int[]>();
+            var treeSlots = new Dictionary<int, int[]>();
             foreach (var job in outer.Indexed.OrderBy(kv => kv.Key))
             {
                 string key = NameOrId(jobNames, job.Key);
@@ -202,8 +210,10 @@ namespace Uninarok.RoImport.Core.Skills
                 foreach (var slot in slots.Indexed) AddSlot(list, slot.Key, slot.Value, file, key, log);
                 list.Sort((a, b) => a.Key.CompareTo(b.Key));
                 trees[(int)job.Key] = list.Select(s => (int)s.Value).ToArray();
+                treeSlots[(int)job.Key] = list.Select(s => (int)s.Key).ToArray();
             }
             TreeByJob = trees;
+            TreeSlotsByJob = treeSlots;
             log.Decoded(file, trees.Count);
         }
 
@@ -228,7 +238,7 @@ namespace Uninarok.RoImport.Core.Skills
             Info = info;
         }
 
-        void ReadInfoList(IRoSource data, string file, string global, SkillLanguage language, bool readMaxLv,
+        void ReadInfoList(IRoSource data, string file, string global, SkillLanguage language, bool readBase,
                           Dictionary<int, RoSkillInfo> info, Dictionary<int, string> skillNames, RoSkillDecodeLog log)
         {
             string lua = Guarded(() => ReadLua(data, InfoFolder, file, RoLubEncoding.Cp1252, log), file, log);
@@ -259,11 +269,191 @@ namespace Uninarok.RoImport.Core.Skills
                 if (!info.TryGetValue(id, out var skill)) info[id] = skill = new RoSkillInfo();
                 if (fields.TryGet("SkillName", out var name) && name.TryGetString(out string text))
                     skill.Names[(int)language] = text;
-                if (readMaxLv && fields.TryGet("MaxLv", out var max) && max.TryGetInteger(out long level) && level >= 0 && level <= int.MaxValue)
-                    skill.MaxLv = (int)level;
+                if (readBase)
+                {
+                    if (fields.TryGet("MaxLv", out var max) && max.TryGetInteger(out long level) && level >= 0 && level <= int.MaxValue)
+                        skill.MaxLv = (int)level;
+                    ReadBaseFields(fields, skill, file, key, log);
+                }
                 count++;
             }
             log.Decoded(file, count);
+        }
+
+        // SPEC-0019 4.1: só a lista base tem estes campos. Tipo errado deixa aquele valor vazio e vai para a listagem;
+        // campo ausente é vazio, sem aviso.
+        static void ReadBaseFields(RoLuaTable fields, RoSkillInfo skill, string file, string key, RoSkillDecodeLog log)
+        {
+            if (fields.TryGet("bSeperateLv", out var separate))
+            {
+                if (separate is RoLuaBoolean flag) skill.SeparateLevels = flag.Value;
+                else log.Undecodable(file, key, "bSeperateLv is not a boolean");
+            }
+
+            if (fields.TryGet("_NeedSkillList", out var needs))
+            {
+                var read = ReadNeeds(needs, out string reason, out string dropped);
+                if (read != null) skill.Needs = read;
+                if (reason != null) log.Undecodable(file, key, reason);
+                if (dropped != null) log.Undecodable(file, key, dropped);
+            }
+
+            if (fields.TryGet("SpAmount", out var sp))
+            {
+                var read = ReadSpAmount(sp);
+                if (read != null) skill.SpAmount = read;
+                else log.Undecodable(file, key, "SpAmount is not a table of integers >= 0");
+            }
+        }
+
+        // {{SKID, nível}, ...} na ordem do arquivo; par sem nível = nível 1. Valor que não é tabela de pares-tabela: null (valor vazio) e o motivo.
+        // Par cuja skill o importador não conhece (nil em Lua, um furo na posição 1) sai sozinho e é listado em `dropped`.
+        static (int Skill, int Level)[] ReadNeeds(RoLuaValue value, out string reason, out string dropped)
+        {
+            reason = null;
+            dropped = null;
+            if (!(value is RoLuaTable table))
+            {
+                reason = "_NeedSkillList is not a table";
+                return null;
+            }
+
+            var pairs = new List<KeyValuePair<long, RoLuaValue>>();
+            for (int i = 0; i < table.Items.Count; i++) pairs.Add(new KeyValuePair<long, RoLuaValue>(i + 1, table.Items[i]));
+            foreach (var kv in table.Indexed) pairs.Add(kv);
+            pairs.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+            var result = new List<(int Skill, int Level)>();
+            foreach (var pair in pairs)
+            {
+                if (!(pair.Value is RoLuaTable p))
+                {
+                    reason = "_NeedSkillList has a pair that is not a table (position " + pair.Key + ")";
+                    return null;
+                }
+                // Par sem nível ({ SKID.X }) é dado real do cliente (HT_SPRINGTRAP, WS_CARTBOOST) e vale nível 1.
+                long level = 1;
+                if (p.TryGet(2, out var levelValue) && (!levelValue.TryGetInteger(out level) || level < 0 || level > int.MaxValue))
+                {
+                    reason = "_NeedSkillList has a pair with a level that is not an integer (position " + pair.Key + ")";
+                    return null;
+                }
+                if (!p.TryGet(1, out var skillValue))
+                {
+                    dropped = "_NeedSkillList has a pair with a skill that is not in skillid.lub (position " + pair.Key + ")";
+                    continue;
+                }
+                if (!skillValue.TryGetInteger(out long skillId) || skillId < int.MinValue || skillId > int.MaxValue)
+                {
+                    reason = "_NeedSkillList has a pair whose skill is not an id (position " + pair.Key + ")";
+                    return null;
+                }
+                result.Add(((int)skillId, (int)level));
+            }
+            return result.ToArray();
+        }
+
+        // Tabela de inteiros >= 0, na ordem; qualquer outra coisa: null.
+        static int[] ReadSpAmount(RoLuaValue value)
+        {
+            if (!(value is RoLuaTable table) || table.Indexed.Count > 0 || table.Fields.Count > 0) return null;
+            var result = new int[table.Items.Count];
+            for (int i = 0; i < result.Length; i++)
+            {
+                if (!table.Items[i].TryGetInteger(out long sp) || sp < 0 || sp > int.MaxValue) return null;
+                result[i] = (int)sp;
+            }
+            return result;
+        }
+
+        // SPEC-0019 4.10: skilldescript.lub, global SKILL_DESCRIPT = { [SKID.X] = { "Título", "linha", ... } }. O título é descartado;
+        // as linhas viram rich text do UI Toolkit. Entrada que não é tabela de strings é listada e fica sem descrição.
+        void ReadDescriptions(IRoSource data, RoSkillDecodeLog log)
+        {
+            const string file = "skilldescript.lub";
+            string lua = ReadLua(data, InfoFolder, file, RoLubEncoding.Cp1252, log);
+            if (lua == null) return;
+            var chunk = Parse(lua, file, Imports(("SKID", NumberTable(Skid.Ids))), log);
+            if (chunk == null) return;
+            var list = Global(chunk, "SKILL_DESCRIPT", file, log);
+            if (list == null) return;
+
+            var skillNames = ReverseNames(Skid.Ids);
+            var result = new Dictionary<int, string[]>();
+            foreach (var entry in list.Indexed.OrderBy(kv => kv.Key))
+            {
+                string key = NameOrId(skillNames, entry.Key);
+                if (entry.Key < int.MinValue || entry.Key > int.MaxValue || !(entry.Value is RoLuaTable table) || table.Indexed.Count > 0 || table.Fields.Count > 0)
+                {
+                    log.Undecodable(file, key, "the skill's entry is not a table of strings");
+                    continue;
+                }
+                var lines = new List<string>();
+                bool ok = true;
+                for (int i = 0; i < table.Items.Count && ok; i++)
+                {
+                    if (table.Items[i].TryGetString(out string text))
+                    {
+                        // A primeira linha é o título (a janela usa o nome da skill).
+                        if (i > 0) lines.Add(ToRichText(text));
+                    }
+                    else
+                    {
+                        ok = false;
+                    }
+                }
+                if (!ok)
+                {
+                    log.Undecodable(file, key, "the skill's entry is not a table of strings");
+                    continue;
+                }
+                result[(int)entry.Key] = lines.ToArray();
+            }
+            Descriptions = result;
+            log.Decoded(file, result.Count);
+        }
+
+        // ^RRGGBB abre <color>; ^000000 (a cor do texto) fecha; cor aberta no fim da linha é fechada ali; '<' literal vira &lt;;
+        // nas linhas de tabela ("Nível l ", "[Nv ") o separador " l " vira " | ".
+        static string ToRichText(string line)
+        {
+            if (line.StartsWith("Nível l ", StringComparison.Ordinal) || line.StartsWith("[Nv ", StringComparison.Ordinal))
+                line = line.Replace(" l ", " | ");
+            var sb = new StringBuilder(line.Length + 16);
+            bool open = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (c == '^' && IsHex6(line, i + 1))
+                {
+                    if (open) { sb.Append("</color>"); open = false; }
+                    string hex = line.Substring(i + 1, 6);
+                    if (hex != "000000")
+                    {
+                        sb.Append("<color=#").Append(hex.ToUpperInvariant()).Append('>');
+                        open = true;
+                    }
+                    i += 6;
+                }
+                else if (c == '<')
+                {
+                    sb.Append("&lt;");
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            if (open) sb.Append("</color>");
+            return sb.ToString();
+        }
+
+        static bool IsHex6(string s, int start)
+        {
+            if (start + 6 > s.Length) return false;
+            for (int i = start; i < start + 6; i++)
+                if (!Uri.IsHexDigit(s[i])) return false;
+            return true;
         }
 
         static string Guarded(Func<string> read, string file, RoSkillDecodeLog log)

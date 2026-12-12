@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9c8fad9410bae04a9a3bc7724fc59a6, type: 3}
+  m_Name: SkillWindowSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.SkillWindowSkin
+  EmptyCell: {fileID: 21300000, guid: 84d1e32ae25e8c34b981cd57a16b0cc6, type: 3}
+  ArrowLeft: {fileID: 21300000, guid: bb1437d5b3ddd044fab60208c09d1bed, type: 3}
+  ArrowRight: {fileID: 21300000, guid: 4291c5be0c7efea4dadadd928e8c2b3e, type: 3}
+  ArrowRightOn: {fileID: 21300000, guid: 44f52dbe9f9c6744b889bc1e5af15921, type: 3}
+  LevelUp: {fileID: 21300000, guid: 956c9adef5186d548ae0e3db4e1f698f, type: 3}
+  LevelUpOver: {fileID: 21300000, guid: 145262d8254028f4bbbb2151567b5f02, type: 3}
+  LevelUpPressed: {fileID: 21300000, guid: 4521212e7c5f5c24db22f6b3d2c04f99, type: 3}
+  ScrollUp: {fileID: 21300000, guid: eca0ce069e708f045a9638c64ec59ec2, type: 3}
+  ScrollTrack: {fileID: 21300000, guid: 0617a6ab44b42344e944534699c15d2b, type: 3}
+  ScrollDown: {fileID: 21300000, guid: bfc31f9543556eb4588e07808be4a712, type: 3}
+  ThumbTop: {fileID: 21300000, guid: 630cb907d0dd3ff49bce7619f5534a06, type: 3}
+  ThumbMid: {fileID: 21300000, guid: b09c5f51619ba4045bd1af19bc5d8bc2, type: 3}
+  ThumbBottom: {fileID: 21300000, guid: 3054263373cbb1c49a9d5ad0e12a793c, type: 3}
+  ButtonNormal:
+  - {fileID: 21300000, guid: 5579f87437589854c9944105f35061a2, type: 3}
+  - {fileID: 21300000, guid: 963d774f85eea224a99d9c257620c9fe, type: 3}
+  - {fileID: 21300000, guid: e2a5503dc7e7285449a88df5f90bd906, type: 3}
+  ButtonOver:
+  - {fileID: 21300000, guid: d2c6246c308fb4549b237ac8e7fc50ab, type: 3}
+  - {fileID: 21300000, guid: d05dabc7188aebb408851715beefe93d, type: 3}
+  - {fileID: 21300000, guid: c5c4bec154cb97548bbcb114b042b7f8, type: 3}
+  ButtonPressed:
+  - {fileID: 21300000, guid: bf1b679531f7ee64eb3a7bae94ec3e06, type: 3}
+  - {fileID: 21300000, guid: efff80fcfd237bf4584d67e79925c45b, type: 3}
+  - {fileID: 21300000, guid: 10d74a8a370ab34468164088778213ae, type: 3}
+  ButtonDisabled:
+  - {fileID: 21300000, guid: d5bff7ba49c33ee4c81609208da09960, type: 3}
+  - {fileID: 21300000, guid: 000d5c0851706f843b8a69e2a104ad42, type: 3}
+  - {fileID: 21300000, guid: 46f193e7936a1064fa046ecc789ba9ad, type: 3}

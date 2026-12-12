@@ -28,6 +28,13 @@ namespace Uninarok.RoImport.Core.Skills
         public bool FreeCastReduced { get; }
         /// <summary>Ativa (PLAN-0014 D25): o SkillType tem Enemy, Place, Self ou Friend verdadeiro.</summary>
         public bool Active { get; }
+
+        // SPEC-0019 4.1 e 4.10: valores por nível do skill_db.conf (valor único repetido por MaxLevel); vazio sem o campo.
+        public int[] SpCost { get; internal set; } = Array.Empty<int>();
+        public int[] CastTime { get; internal set; } = Array.Empty<int>();
+        public int[] FixedCastTime { get; internal set; } = Array.Empty<int>();
+        public int[] AfterCastActDelay { get; internal set; } = Array.Empty<int>();
+        public int[] CoolDown { get; internal set; } = Array.Empty<int>();
     }
 
     /// <summary>
@@ -44,6 +51,11 @@ namespace Uninarok.RoImport.Core.Skills
         static readonly Regex FlagLine = new Regex(@"^\s*(Guild|FreeCastNormal|FreeCastReduced):\s*(true|false)\b", RegexOptions.Compiled);
         static readonly Regex TypeOpen = new Regex(@"^\s*SkillType:\s*\{", RegexOptions.Compiled);
         static readonly Regex ActiveTypeLine = new Regex(@"^\s*(Enemy|Place|Self|Friend):\s*true\b", RegexOptions.Compiled);
+
+        // SPEC-0019 4.1 e 4.10: campos por nível, `Campo: valor` (vale para todos os níveis) ou `Campo: { LvN: valor }`.
+        static readonly Regex MaxLevelLine = new Regex(@"^\s*MaxLevel:\s*(\d+)\s*$", RegexOptions.Compiled);
+        static readonly Regex LevelFieldLine = new Regex(@"^\s*(SPCost|CastTime|FixedCastTime|AfterCastActDelay|CoolDown):\s*(?:(-?\d+)\s*|(\{))\s*$", RegexOptions.Compiled);
+        static readonly Regex LevelValueLine = new Regex(@"^\s*Lv(\d+):\s*(-?\d+)\b", RegexOptions.Compiled);
 
         RoSkillDb(List<RoServerSkill> skills)
         {
@@ -80,9 +92,23 @@ namespace Uninarok.RoImport.Core.Skills
             int infoDepth = 0;
             bool active = false, inType = false;
 
+            int maxLevel = 0;
+            // Por campo: nível -> valor; a chave 0 é o valor único.
+            var levelValues = new Dictionary<string, SortedDictionary<int, int>>(StringComparer.Ordinal);
+            SortedDictionary<int, int> capture = null;
+
             void Flush()
             {
-                if (id >= 0) skills.Add(new RoServerSkill(id, name ?? string.Empty, guild, freeNormal, freeReduced, active));
+                if (id < 0) return;
+                var skill = new RoServerSkill(id, name ?? string.Empty, guild, freeNormal, freeReduced, active)
+                {
+                    SpCost = Expand(levelValues, "SPCost", maxLevel),
+                    CastTime = Expand(levelValues, "CastTime", maxLevel),
+                    FixedCastTime = Expand(levelValues, "FixedCastTime", maxLevel),
+                    AfterCastActDelay = Expand(levelValues, "AfterCastActDelay", maxLevel),
+                    CoolDown = Expand(levelValues, "CoolDown", maxLevel),
+                };
+                skills.Add(skill);
             }
 
             foreach (string line in Lines(text))
@@ -96,9 +122,22 @@ namespace Uninarok.RoImport.Core.Skills
                     guild = freeNormal = freeReduced = false;
                     infoDepth = 0;
                     active = inType = false;
+                    maxLevel = 0;
+                    levelValues.Clear();
+                    capture = null;
                     continue;
                 }
                 if (id < 0) continue;
+
+                if (capture != null)
+                {
+                    if ((m = LevelValueLine.Match(line)).Success
+                        && int.TryParse(m.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int lv) && lv > 0
+                        && int.TryParse(m.Groups[2].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int lvValue))
+                        capture[lv] = lvValue;
+                    if (line.IndexOf('}') >= 0) capture = null;
+                    continue;
+                }
 
                 if (infoDepth > 0)
                 {
@@ -133,6 +172,19 @@ namespace Uninarok.RoImport.Core.Skills
                     infoDepth = line.IndexOf('}') >= 0 ? 0 : 1;
                     continue;
                 }
+                if ((m = LevelFieldLine.Match(line)).Success)
+                {
+                    var values = new SortedDictionary<int, int>();
+                    levelValues[m.Groups[1].Value] = values;
+                    if (m.Groups[3].Success) capture = values;
+                    else if (int.TryParse(m.Groups[2].Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int single)) values[0] = single;
+                    continue;
+                }
+                if ((m = MaxLevelLine.Match(line)).Success)
+                {
+                    int.TryParse(m.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out maxLevel);
+                    continue;
+                }
                 if (name == null && (m = NameLine.Match(line)).Success) name = m.Groups[1].Value;
             }
             Flush();
@@ -145,6 +197,29 @@ namespace Uninarok.RoImport.Core.Skills
             db = new RoSkillDb(skills);
             reason = null;
             return true;
+        }
+
+        // O campo por nível: valor único repetido MaxLevel vezes (1 sem MaxLevel); por nível, até MaxLevel (ou o maior LvN), com o
+        // nível sem valor herdando o anterior. Vazio sem o campo.
+        static int[] Expand(Dictionary<string, SortedDictionary<int, int>> fields, string field, int maxLevel)
+        {
+            if (!fields.TryGetValue(field, out var values) || values.Count == 0) return Array.Empty<int>();
+            if (values.TryGetValue(0, out int single))
+            {
+                var all = new int[Math.Max(1, maxLevel)];
+                for (int i = 0; i < all.Length; i++) all[i] = single;
+                return all;
+            }
+            int top = maxLevel;
+            foreach (int level in values.Keys) if (level > top) top = level;
+            var result = new int[top];
+            int last = 0;
+            for (int i = 0; i < top; i++)
+            {
+                if (values.TryGetValue(i + 1, out int v)) last = v;
+                result[i] = last;
+            }
+            return result;
         }
 
         // The lines of the file outside comments and scripts (<" … ">), which may hold anything.

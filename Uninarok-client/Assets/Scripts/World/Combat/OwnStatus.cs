@@ -12,11 +12,13 @@ namespace Uninarok.World
     {
         // enum status_point_types (PARAMETER_CHANGE.md, LONG_PARAMETER_CHANGE.md)
         internal const ushort VarBaseExp = 1, VarJobExp = 2, VarHp = 5, VarMaxHp = 6, VarSp = 7, VarMaxSp = 8, VarBaseLevel = 11,
-                              VarNextBaseExp = 22, VarNextJobExp = 23, VarJobLevel = 55;
+                              VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarJobLevel = 55;
 
         public long Hp, MaxHp, Sp, MaxSp, BaseExp, JobExp, NextBaseExp, NextJobExp;
         /// <summary><see cref="AttackRange"/> is 1 until the server says.</summary>
         public int BaseLevel, JobLevel, AttackRange = 1;
+        /// <summary>Pontos de skill que o servidor disse (SPEC-0019 FR-2); nunca calculados no cliente.</summary>
+        public int SkillPoints;
 
         /// <summary>Changes when any value changes.</summary>
         public int Version { get; private set; }
@@ -31,6 +33,7 @@ namespace Uninarok.World
             MaxSp = c.MaxSp;
             BaseLevel = c.BaseLevel;
             JobLevel = c.JobLevel;
+            SkillPoints = c.SkillPoint;
             BaseExp = unchecked((long)c.BaseExp);
             JobExp = unchecked((long)c.JobExp);
         }
@@ -46,6 +49,7 @@ namespace Uninarok.World
                 case VarMaxSp: return Set(ref MaxSp, value);
                 case VarBaseLevel: return Set(ref BaseLevel, value);
                 case VarJobLevel: return Set(ref JobLevel, value);
+                case VarSkillPoint: return Set(ref SkillPoints, value);
                 default: return false;
             }
         }
@@ -69,7 +73,7 @@ namespace Uninarok.World
         internal void Reset()
         {
             Hp = MaxHp = Sp = MaxSp = BaseExp = JobExp = NextBaseExp = NextJobExp = 0;
-            BaseLevel = JobLevel = 0;
+            BaseLevel = JobLevel = SkillPoints = 0;
             AttackRange = 1;
             Version++;
         }

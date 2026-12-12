@@ -7,7 +7,7 @@ using Uninarok.SkillData;
 namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
-    /// The content of the six generated assets as plain arrays (PLAN-0014 4.5) plus the listing.
+    /// The content of the generated assets as plain arrays (PLAN-0014 4.5) plus the listing.
     /// </summary>
     public sealed class RoSkillDataResult
     {
@@ -15,6 +15,17 @@ namespace Uninarok.RoImport.Core.Skills
         public SkillRecord[] Skills = Array.Empty<SkillRecord>();
         public JobRecord[] Jobs = Array.Empty<JobRecord>();
         public int[] SkillIdsByJob = Array.Empty<int>();
+        // SPEC-0019 4.1 e 4.10 (stub da T1.1: preenchidos pelo builder na T1.4).
+        public SkillPrerequisite[] Prerequisites = Array.Empty<SkillPrerequisite>();
+        public int[] SpAmounts = Array.Empty<int>();
+        public int[] SkillSlotsByJob = Array.Empty<int>();
+        public SkillCastTime[] CastTimes = Array.Empty<SkillCastTime>();
+
+        // SkillDescriptions.asset (SPEC-0019 4.10): as linhas de cada skill, em ordem crescente de id.
+        public int[] DescriptionSkillIds = Array.Empty<int>();
+        public int[] DescriptionFirstLine = Array.Empty<int>();
+        public int[] DescriptionLineCount = Array.Empty<int>();
+        public string[] DescriptionLines = Array.Empty<string>();
 
         // SkillMotions.asset: only explicit rows (authored or client state); the caster defaults are apart, indexed by CasterKind.
         public SkillMotionRow[] MotionRows = Array.Empty<SkillMotionRow>();
@@ -94,6 +105,8 @@ namespace Uninarok.RoImport.Core.Skills
         internal const string SectionAuthored = "authored rows";
         internal const string SectionImport = "effects.txt import";
         internal const string SectionFamilies = "effect families";
+        internal const string SectionSp = "SP cliente × servidor";
+        internal const string SectionNeeds = "Pré-requisitos cliente × servidor";
 
         /// <summary>The fixed order of the sections of the listing (not a sort of their names).</summary>
         static readonly string[] SectionOrder =
@@ -103,6 +116,7 @@ namespace Uninarok.RoImport.Core.Skills
             SectionEffectDuplicates, SectionEffectNames, SectionEffectPaths, SectionWavs,
             SectionActorStates, SectionConflicts, SectionImport,
             SectionCatalog, SectionJobs, SectionMotions, SectionRefusals, SectionConstants, SectionSkillEffects, SectionGlobals,
+            SectionSp, SectionNeeds,
             SectionAuthored,
         };
 
