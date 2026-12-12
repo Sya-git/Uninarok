@@ -205,7 +205,7 @@ Emenda aprovada pelo responsável ao pedir a correção. Plan §4.5 (nota da 2ª
 - [x] **T7.2** [core] Abas laterais visíveis: reparentar o contêiner dos cabeçalhos do `TabView` para a janela (`SkillWindowView`) e ajustar `SkillWindow.uss` (`left: -17px`, `top: 6px`, o `top` de agora era relativo ao conteúdo); descobrir no teste qual ancestral cortava, se algum. Plan §4.5. (FR-1)
   *Done when:* teste novo mede em PlayMode que os cabeçalhos `1a`, `2a` e `Etc` têm `worldBound` fora da borda esquerda da janela (x = janela − 17), 17 px de largura, e nenhum ancestral com `overflow` `Hidden` os corta; troca de aba segue passando.
 
-- [ ] **T7.3** [core] Barra de rolagem da lista sem vazar: `SkillWindow.uss` com `overflow: hidden` e `width: 9px` no scroller, no slider, no drag-container e no tracker (`min-width: 0`, sem margem). Plan §4.9. (FR-9)
+- [x] **T7.3** [core] Barra de rolagem da lista sem vazar: `SkillWindow.uss` com `overflow: hidden` e `width: 9px` no scroller, no slider, no drag-container e no tracker (`min-width: 0`, sem margem). Plan §4.9. (FR-9)
   *Done when:* teste novo mede em PlayMode que o `worldBound` do scroller e dos seus filhos fica dentro da janela (xMax ≤ borda direita da janela − 4) em lista; `SkillWindowListPlayTests` segue passando.
 
 - [ ] **T7.4** [quick] Rodar as classes `SkillWindowPlayTests`, `SkillWindowListPlayTests`, `SkillWindowPortraitPlayTests`, `SkillWindowAllocationPlayTests`, `SkillDescriptionPlayTests`, `SkillIconCachePlayTests`, `UiSkinPlayTests`, `UiWindowPlayTests` e conferir no `Logs/Editor.log` que não há warnings novos. (FR-1, FR-9)

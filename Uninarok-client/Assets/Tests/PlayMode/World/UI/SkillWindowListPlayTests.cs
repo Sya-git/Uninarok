@@ -495,6 +495,31 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(new Color32(214, 222, 222, 255), (Color32)bar.resolvedStyle.backgroundColor, "trilho cinza claro");
         }
 
+        // FR-9 (2ª revisão, item d): nada da barra (slider, drag-container, tracker, dragger, botões) passa da borda direita da janela.
+        [UnityTest]
+        public IEnumerator List_ScrollBarAndItsChildren_StayInsideTheWindow()
+        {
+            yield return OpenAndShowList();
+            yield return Frames(3);
+
+            Scroller bar = _binder.View.ListScroll(SkillTab.First).verticalScroller;
+            float limit = _binder.View.Window.worldBound.xMax - 4f + 0.5f;
+            var report = new StringBuilder("janela xMax=" + _binder.View.Window.worldBound.xMax);
+            bool inside = true;
+            void Check(VisualElement e)
+            {
+                report.Append("\n  ").Append(e.GetType().Name).Append('.').Append(e.name).Append(" [").Append(string.Join(" ", e.GetClasses()))
+                    .Append("] xMax=").Append(e.worldBound.xMax).Append(" w=").Append(e.worldBound.width);
+                if (e.worldBound.xMax > limit) inside = false;
+            }
+            Check(bar);
+            foreach (VisualElement child in bar.Query<VisualElement>().Build()) Check(child);
+            Debug.Log(report.ToString());
+
+            Assert.AreEqual(9f, bar.worldBound.width, 0.5f, "a barra visível tem 9 de largura");
+            Assert.IsTrue(inside, "FR-9: a barra e seus filhos ficam dentro da janela (xMax <= borda - 4)\n" + report);
+        }
+
         // PLAN-0019 4.9 (emenda de 2026-12-11): as medidas da captura 1:1 da lista (2.png).
         [UnityTest]
         public IEnumerator List_FollowsTheMeasuresOfTheClientCapture()
