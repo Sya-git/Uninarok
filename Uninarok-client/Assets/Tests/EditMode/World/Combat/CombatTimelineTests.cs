@@ -715,6 +715,43 @@ namespace Uninarok.World.Tests
             foreach (var h in hits) Assert.AreEqual(WeaponHitSounds.None, h.Row);
         }
 
+        // ---- SPEC-0017 FR-6: golpe de mão vazia (PLAN-0017 4.6) ----
+
+        [Test]
+        public void CombatTimeline_BareSwing_PlayerWithoutWeapon_AlsoOnAMiss()
+        {
+            _timeline.Weapons = new FakeHands { Type = 0 };
+            Add(Hit(P, M, T, 10));
+            Add(Hit(Q, M, T, 0));
+            Assert.AreEqual((MotionKind.Attack, true), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "acerto");
+            Assert.AreEqual((MotionKind.Attack, true), (KindOf(_q), _timeline.MotionOf(_q).BareSwing), "miss");
+            At(T + 500);
+            Assert.AreEqual(MotionKind.Standby, KindOf(_p));
+            Assert.IsFalse(_timeline.MotionOf(_p).BareSwing, "só o movimento de ataque");
+
+            // Sem catálogo o jogador usa a linha 0, como no som de acerto.
+            _timeline.Weapons = null;
+            Add(Hit(P, M, T + 1000, 10));
+            Assert.IsTrue(_timeline.MotionOf(_p).BareSwing);
+        }
+
+        [Test]
+        public void CombatTimeline_BareSwing_NotWithAWeaponASkillOrAMonster()
+        {
+            var hands = new FakeHands { Type = 2 };
+            _timeline.Weapons = hands;
+            Add(Hit(P, M, T, 10));
+            Add(Hit(M, Q, T, 10));
+            Assert.AreEqual((MotionKind.Attack, false), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "com arma");
+            Assert.AreEqual((MotionKind.Attack, false), (KindOf(_m), _timeline.MotionOf(_m).BareSwing), "monstro");
+
+            hands.Type = 0;
+            _timeline.AddSkillBlow(Hit(P, M, T + 1000, 10), Use(SkillAction.Attack), 400);
+            Assert.AreEqual((MotionKind.SkillUse, false), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "skill");
+            _timeline.HoldSkillBlow(Hit(Q, M, T + 1000, 10), Use(SkillAction.Attack), 400, T + 5000);
+            Assert.AreEqual((MotionKind.SkillUse, false), (KindOf(_q), _timeline.MotionOf(_q).BareSwing), "skill retida");
+        }
+
         // ---- SPEC-0015 FR-8, FR-16: golpes de skill retidos (PLAN-0015 4.11) ----
 
         int HoldBlow(in Blow blow, uint deadline = T + 5000) => _timeline.HoldSkillBlow(blow, Use(SkillAction.Skill), 400, deadline);

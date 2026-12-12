@@ -38,7 +38,7 @@
 - [x] **T3.1** [core] Em `CombatTimeline`, `Add` guarda a linha de cada mão no `PendingHit`, `Show` dispara `HitShown` por número `Normal` ou `Critical` maior que zero, e golpes de skill guardam `None` (plano §4.5). Ampliar `CombatTimelineTests`. (FR-5)
   *Done when:* `CombatTimelineTests` passa nos casos: um som por número, no momento dele; duas mãos; não jogador; miss, lucky, zero, total e skill sem som.
 
-- [ ] **T3.2** [core] Em `CombatTimeline`, `UnitMotion` ganha `BareSwing`, ligado só em `Add` para jogador com tipo 0 nas duas mãos (plano §4.6). Ampliar `CombatTimelineTests`. (FR-6)
+- [x] **T3.2** [core] Em `CombatTimeline`, `UnitMotion` ganha `BareSwing`, ligado só em `Add` para jogador com tipo 0 nas duas mãos (plano §4.6). Ampliar `CombatTimelineTests`. (FR-6)
   *Done when:* `CombatTimelineTests` passa nos casos: jogador sem arma liga `BareSwing`, também no miss; com arma, skill ou monstro, não liga.
 
 ## Fase 4: Ligação com o mundo

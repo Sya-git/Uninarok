@@ -40,6 +40,11 @@ namespace Uninarok.World
         /// <c>CastFrozen</c>, SPEC-0015 FR-4, PLAN-0015 D33).
         /// </summary>
         public bool Frozen;
+        /// <summary>
+        /// Um <see cref="MotionKind.Attack"/> de jogador sem arma nas duas mãos, para o som do golpe de mão vazia
+        /// (SPEC-0017 FR-6; PLAN-0017 4.6).
+        /// </summary>
+        public bool BareSwing;
     }
 
     public enum NumberKind : byte
@@ -207,17 +212,21 @@ namespace Uninarok.World
             // D23: one both-hands type per blow, for the motion, the hit frame and the projectile.
             bool known = model.TryGetSlot(blow.AttackerId, out int attacker);
             int weapon = known ? WeaponTypeOf(model[attacker]) : 0;
+            int first = WeaponHitSounds.None, second = WeaponHitSounds.None;
+            if (known) HitRowsOf(model[attacker], out first, out second);
 
             if (blow.AttackerId != blow.TargetId && blow.AttackMs > 0 && known &&
                 attacker < _motions.Length && model[attacker].State != EntityState.Dead)
+            {
                 Start(model, attacker, MotionKind.Attack, blow.At, blow.AttackMs, AttackNumber(model[attacker], weapon));
+                // SPEC-0017 FR-6: a linha 0 nas duas mãos só existe em jogador sem arma, a mesma do som de acerto.
+                _motions[attacker].BareSwing = first == 0 && second == 0;
+            }
 
             // H11: an attack time of 0 or less is at once.
             uint hit = unchecked(blow.At + (uint)Math.Max(0, blow.AttackMs));
             // 4.7, D33: a player's number waits launch + FlightMs.
             if (AddProjectile(model, blow, weapon, out uint numberAt)) hit = numberAt;
-            int first = WeaponHitSounds.None, second = WeaponHitSounds.None;
-            if (known) HitRowsOf(model[attacker], out first, out second);
             AddNumbers(blow, hit, first, second);
         }
 
