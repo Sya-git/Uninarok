@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e6160e2a54eb54f868e55286b4caf0, type: 3}
+  m_Name: WeaponHitSounds
+  m_EditorClassIdentifier: Uninarok.Audio::Uninarok.Audio.WeaponHitSounds
+  Rows:
+  - Name: WEAPONTYPE_NONE
+    Sound: {fileID: 11400000, guid: e918001d34048b2439db69dbe642b156, type: 2}
+    Imported: {fileID: 11400000, guid: e918001d34048b2439db69dbe642b156, type: 2}
+  - Name: WEAPONTYPE_SHORTSWORD
+    Sound: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+    Imported: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+  - Name: WEAPONTYPE_SWORD
+    Sound: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+    Imported: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+  - Name: WEAPONTYPE_TWOHANDSWORD
+    Sound: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+    Imported: {fileID: 11400000, guid: bb142646fd19366438e517a657a97d72, type: 2}
+  - Name: WEAPONTYPE_SPEAR
+    Sound: {fileID: 11400000, guid: 049af8274fb9b6849b9311b210aa4c66, type: 2}
+    Imported: {fileID: 11400000, guid: 049af8274fb9b6849b9311b210aa4c66, type: 2}
+  - Name: WEAPONTYPE_TWOHANDSPEAR
+    Sound: {fileID: 11400000, guid: 049af8274fb9b6849b9311b210aa4c66, type: 2}
+    Imported: {fileID: 11400000, guid: 049af8274fb9b6849b9311b210aa4c66, type: 2}
+  - Name: WEAPONTYPE_AXE
+    Sound: {fileID: 11400000, guid: 9857d1c47c63e5c419d407b583ae7730, type: 2}
+    Imported: {fileID: 11400000, guid: 9857d1c47c63e5c419d407b583ae7730, type: 2}
+  - Name: WEAPONTYPE_TWOHANDAXE
+    Sound: {fileID: 11400000, guid: 9857d1c47c63e5c419d407b583ae7730, type: 2}
+    Imported: {fileID: 11400000, guid: 9857d1c47c63e5c419d407b583ae7730, type: 2}
+  - Name: WEAPONTYPE_MACE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_TWOHANDMACE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_ROD
+    Sound: {fileID: 11400000, guid: 85efd8fd7b1db3949a3ce2643b80944d, type: 2}
+    Imported: {fileID: 11400000, guid: 85efd8fd7b1db3949a3ce2643b80944d, type: 2}
+  - Name: WEAPONTYPE_BOW
+    Sound: {fileID: 11400000, guid: ae4ea13eac6c76642bf4afaacf731436, type: 2}
+    Imported: {fileID: 11400000, guid: ae4ea13eac6c76642bf4afaacf731436, type: 2}
+  - Name: WEAPONTYPE_KNUKLE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_INSTRUMENT
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_WHIP
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_BOOK
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_CATARRH
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WPCLASS_GUN_HANDGUN
+    Sound: {fileID: 11400000, guid: 4ff571dd3e28d5e4493cb2e9a9db0b99, type: 2}
+    Imported: {fileID: 11400000, guid: 4ff571dd3e28d5e4493cb2e9a9db0b99, type: 2}
+  - Name: WPCLASS_GUN_RIFLE
+    Sound: {fileID: 11400000, guid: 04894516f2d731746a256e7187f4b745, type: 2}
+    Imported: {fileID: 11400000, guid: 04894516f2d731746a256e7187f4b745, type: 2}
+  - Name: WPCLASS_GUN_GATLING
+    Sound: {fileID: 11400000, guid: 1a05378e8202930419604065df21919a, type: 2}
+    Imported: {fileID: 11400000, guid: 1a05378e8202930419604065df21919a, type: 2}
+  - Name: WPCLASS_GUN_SHOTGUN
+    Sound: {fileID: 11400000, guid: 92819dd4d12818243986a9c853f15ae4, type: 2}
+    Imported: {fileID: 11400000, guid: 92819dd4d12818243986a9c853f15ae4, type: 2}
+  - Name: WPCLASS_GUN_GRANADE
+    Sound: {fileID: 11400000, guid: 92be0706de938694aa906a4ef20b33b1, type: 2}
+    Imported: {fileID: 11400000, guid: 92be0706de938694aa906a4ef20b33b1, type: 2}
+  - Name: WPCLASS_SYURIKEN
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WPCLASS_TWOHANDROD
+    Sound: {fileID: 11400000, guid: 85efd8fd7b1db3949a3ce2643b80944d, type: 2}
+    Imported: {fileID: 11400000, guid: 85efd8fd7b1db3949a3ce2643b80944d, type: 2}
+  - Name: 
+    Sound: {fileID: 0}
+    Imported: {fileID: 0}
+  - Name: WEAPONTYPE_SHORTSWORD_SHORTSWORD
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_SWORD_SWORD
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_AXE_AXE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_SHORTSWORD_SWORD
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_SHORTSWORD_AXE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  - Name: WEAPONTYPE_SWORD_AXE
+    Sound: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+    Imported: {fileID: 11400000, guid: 0ebf9d462bd855d4eb9d9df1109e9461, type: 2}
+  NonPlayerSound: {fileID: 0}
+  BareSwing:
+    Name: 
+    Sound: {fileID: 11400000, guid: 7a8ec95bae87eab4ca7efc7fbe994e8b, type: 2}
+    Imported: {fileID: 11400000, guid: 7a8ec95bae87eab4ca7efc7fbe994e8b, type: 2}

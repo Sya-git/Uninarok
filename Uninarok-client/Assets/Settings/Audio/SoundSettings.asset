@@ -102,3 +102,4 @@ MonoBehaviour:
   MuteMusicUnfocused: 0
   AmbientStartDelayMax: 4
   SourceAmbient: {fileID: 7982074944597260798, guid: e7a2022eed1caf24f9baa22fd025fd67, type: 3}
+  WeaponHits: {fileID: 11400000, guid: c8c2c7ca538250e49a3a0c833a714ca8, type: 2}
