@@ -118,7 +118,6 @@ namespace Uninarok.RoImport.Tests
 
         // FR-9: o índice da linha é o id de mensagem do servidor, então nenhuma linha física pode ser pulada ou filtrada.
         [Test]
-        [Ignore("pending T0.3")]
         public void MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows()
         {
             var csv = string.Join("\r\n",

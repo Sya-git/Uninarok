@@ -7,7 +7,8 @@ namespace Uninarok.RoImport.Core.Skills
 {
     /// <summary>
     /// Reader for msgstringtable_ml.csv text (FR-6). Every cell, key included, is base64 of UTF-8.
-    /// Columns: 0 key, 1 Ko, 2 EnUs, 7 PtBr, 9 EsEs. Keeps only keys starting with MSI_USESKILL_FAIL or MSI_SKILL_FAIL.
+    /// Columns: 0 key, 1 Ko, 2 EnUs, 7 PtBr, 9 EsEs. TryRead keeps only keys starting with MSI_USESKILL_FAIL or MSI_SKILL_FAIL;
+    /// TryReadAll keeps every line.
     /// </summary>
     public static class RoMsgStringTable
     {
@@ -35,8 +36,35 @@ namespace Uninarok.RoImport.Core.Skills
         /// <summary>
         /// Lê todas as linhas físicas, sem filtro de chave: o índice (base 0) da linha é o id de mensagem do servidor (FR-9).
         /// </summary>
-        public static bool TryReadAll(string path, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows) =>
-            throw new NotImplementedException();
+        public static bool TryReadAll(string path, RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows)
+        {
+            var result = new List<RoMessageRow>();
+            rows = result;
+            if (!File.Exists(path))
+            {
+                log.Missing(path);
+                return false;
+            }
+
+            var lines = File.ReadAllText(path, Encoding.UTF8).Split('\n');
+            // A quebra no fim do arquivo não abre uma linha nova.
+            int count = lines[lines.Length - 1].Length == 0 ? lines.Length - 1 : lines.Length;
+            for (int id = 0; id < count; id++)
+            {
+                var cells = lines[id].TrimEnd('\r').Split(',');
+                // Linha vazia ou com chave indecodificável mantém o índice com uma entrada vazia.
+                if (!TryDecode(cells[0], out string key))
+                {
+                    log.Undecodable(FileName, cells[0], "column 0: invalid base64");
+                    key = "";
+                    cells = Array.Empty<string>();
+                }
+                result.Add(new RoMessageRow { Key = key, Texts = DecodeTexts(cells, key, log) });
+            }
+
+            log.Decoded(FileName, result.Count);
+            return result.Count > 0;
+        }
 
         public static bool TryRead(string text,RoSkillDecodeLog log, out IReadOnlyList<RoMessageRow> rows, out string reason)
         {
@@ -63,23 +91,28 @@ namespace Uninarok.RoImport.Core.Skills
                     !key.StartsWith("MSI_SKILL_FAIL", StringComparison.Ordinal))
                     continue;
 
-                var texts = new string[Columns.Length];
-                for (int i = 0; i < Columns.Length; i++)
-                {
-                    int col = Columns[i];
-                    string cell = col < cells.Length ? cells[col] : "";
-                    if (!TryDecode(cell, out texts[i]))
-                    {
-                        texts[i] = "";
-                        log.Undecodable(FileName, key, "column " + col + ": invalid base64");
-                    }
-                }
-                result.Add(new RoMessageRow { Key = key, Texts = texts });
+                result.Add(new RoMessageRow { Key = key, Texts = DecodeTexts(cells, key, log) });
             }
 
             log.Decoded(FileName, result.Count);
             reason = "";
             return true;
+        }
+
+        static string[] DecodeTexts(string[] cells, string key, RoSkillDecodeLog log)
+        {
+            var texts = new string[Columns.Length];
+            for (int i = 0; i < Columns.Length; i++)
+            {
+                int col = Columns[i];
+                string cell = col < cells.Length ? cells[col] : "";
+                if (!TryDecode(cell, out texts[i]))
+                {
+                    texts[i] = "";
+                    log.Undecodable(FileName, key, "column " + col + ": invalid base64");
+                }
+            }
+            return texts;
         }
 
         static bool TryDecode(string cell, out string value)

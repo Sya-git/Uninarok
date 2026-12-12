@@ -22,7 +22,7 @@
 - [x] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)
   *Done when:* o projeto compila e o teste aparece como ignorado no EditMode.
 
-- [ ] **T0.3** [core] Implementa `RoMsgStringTable.TryReadAll` (plano §4.1): toda linha física ocupa um índice, inclusive vazia ou indecodificável; o leitor atual continua igual. Remove o `Ignore` de T0.2. (FR-9)
+- [x] **T0.3** [core] Implementa `RoMsgStringTable.TryReadAll` (plano §4.1): toda linha física ocupa um índice, inclusive vazia ou indecodificável; o leitor atual continua igual. Remove o `Ignore` de T0.2. (FR-9)
   *Done when:* `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` passa e os testes EditMode existentes de `RoMsgStringTable` continuam verdes.
 
 - [ ] **T0.4** [core] TF: escreve `ClientMessageTable_TryGet_ByIdAndKey` e `ClientText_Format_PercentSD` (plano §6) com stubs de `ClientMessageTable` (`TryGet`, `TryGetByKey`) e `ClientText.Format` que lançam `NotImplementedException`. Testes com `[Ignore("pending T0.5")]` e `[Ignore("pending T0.6")]`. Os testes montam a tabela em memória. (FR-9, FR-14)
