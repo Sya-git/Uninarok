@@ -1,0 +1,67 @@
+# SPEC-0022: Conversa com NPCs
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **Created** | 2026-12-12 |
+| **Owner** | Jhonnatan |
+| **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (sessão, cursor, clique no mundo), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
+| **Reference** | [Packets](../0001-networking-core/Packets/INDEX.md) |
+| **Plan** | plan.md |
+| **Tasks** | tasks.md |
+
+## 1. Contexto
+
+NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, trocas de classe. O jogador clica no NPC, lê o texto em uma caixa, avança, escolhe opções em uma lista e digita valores quando pedido. Alguns NPCs mostram também uma ilustração.
+
+## 2. Objetivos
+
+1. O jogador conversa com qualquer NPC que use texto, opções e entrada de valores.
+2. O personagem nunca fica preso por um diálogo que o cliente não mostra.
+
+## 3. Fora de escopo
+
+- Lojas (SPEC-0024).
+- Marcas no minimapa, barra de progresso, música e sons pedidos pelo NPC.
+- Links de item e de navegação no texto (só o nome aparece).
+
+## 4. Requisitos
+
+**M** = deve, **S** = deveria. Status: Pendente, Implementando, Implementado, Concluído (só o responsável marca Concluído).
+
+| ID | Pri | Requisito | Aceitação (observável) | Status |
+|---|---|---|---|---|
+| FR-1 | M | Sobre um NPC o cursor é o de conversa. Clicar nele inicia a conversa, sem andar até ele. | Clicar na Kafra à vista abre a caixa com o texto dela. | Pendente |
+| FR-2 | M | A conversa que o servidor inicia sozinho (ao pisar numa área ou usar um item) abre do mesmo jeito. | Entrar na área de um NPC que fala ao toque abre a caixa. | Pendente |
+| FR-3 | M | A caixa de texto mostra as falas com as cores e os acentos enviados. As falas se acumulam, com rolagem, até o jogador avançar. | Um trecho colorido aparece na cor certa. | Pendente |
+| FR-4 | M | O botão de avançar pede a continuação e limpa o texto. O botão de fechar encerra a conversa. `Enter` e `Espaço` acionam o que estiver visível; `Esc` fecha quando há botão de fechar. | Uma fala de 3 páginas é lida só com `Enter`. | Pendente |
+| FR-5 | M | As opções aparecem em uma lista, com OK e Cancelar. Escolhe-se por duplo clique, OK ou `Enter`; as setas mudam a seleção; Cancelar e `Esc` desistem. | Escolher a segunda opção leva à resposta dela. | Pendente |
+| FR-6 | M | O NPC pode pedir um número ou um texto, digitado em uma caixa e confirmado por OK ou `Enter`. O número só aceita dígitos. Digitar não aciona atalhos. | Informar `100` num NPC que pede um número envia 100. | Pendente |
+| FR-7 | S | A ilustração enviada pelo NPC aparece na posição pedida (cantos inferiores, centro inferior ou centro) e some ao fim da conversa. | A Kafra aparece no canto inferior direito. | Pendente |
+| FR-8 | M | Durante a conversa o personagem não anda nem ataca. Clicar em outro NPC não faz nada. | Clicar no chão com a caixa aberta não move o personagem. | Pendente |
+| FR-9 | M | A conversa fecha quando o servidor manda, na troca de mapa e ao morrer. | Uma Kafra que teleporta não deixa caixa aberta no mapa novo. | Pendente |
+| FR-10 | M | As caixas são arrastáveis e têm a posição lembrada, sem barra de título nem X, como no original. | Mover a caixa e falar de novo a mostra no mesmo lugar. | Pendente |
+| FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0024), o pedido de abrir uma é encerrado e o personagem volta a agir. | Falar com um vendedor não deixa o personagem preso. | Pendente |
+
+## 5. Critérios de sucesso
+
+- Num Hercules local, em build de release: o jogador fala com uma Kafra, navega pelos menus, é teleportado, e conclui um diálogo com entrada de número.
+- O responsável confirma o visual comparando com o cliente original.
+- Os testes rodam sem servidor.
+- A caixa aberta e parada não gera lixo de memória por frame.
+
+## 6. Premissas e restrições
+
+- Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
+- O texto, as opções e as regras (distância, taxa, o que cada opção faz) são do script do servidor.
+- As imagens e ilustrações vêm dos dados do cliente.
+- FR-10 é uma exceção à SPEC-0018 FR-1 (barra de título e X).
+
+## 7. Perguntas em aberto
+
+Nenhuma em aberto.
+
+## 8. Revisões
+<!-- Only after the first approval. One row per revision; FR ids are never renumbered. -->
+| Date | Change | FRs affected |
+|---|---|---|
