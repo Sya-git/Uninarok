@@ -45,7 +45,7 @@
 - [x] **T4.1** [core] Criar `HotbarSkin` e `RoHotbarSkinImporter` (menu `Uninarok/RO Import/Hotbar skin`, tabela de peças do §4.6, regra de peça nula da base) e listar o menu em `docs/editor-tools.md` no mesmo commit. Plan §4.6, D8. (FR-3, FR-8, FR-9)
   *Done when:* `RoHotbarSkinImporterTests` passa e o menu está em `docs/editor-tools.md`.
 
-- [ ] **T4.2** [quick] Gerar `Data/UI/HotbarSkin.asset` pelo menu da T4.1, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §7. (FR-3, FR-8, FR-9)
+- [x] **T4.2** [quick] Gerar `Data/UI/HotbarSkin.asset` pelo menu da T4.1, rodado pelo Unity-MCP, e commitar o asset gerado. Plan §7. (FR-3, FR-8, FR-9)
   *Done when:* o asset existe com todas as peças da tabela do §4.6 preenchidas.
 
 - [ ] **T4.3** [core] Criar `PlayerPrefsHotbarPrefs` (chaves `Uninarok.UI.Hotbar.*`). Plan §4.3. (FR-7, FR-8, FR-9)
