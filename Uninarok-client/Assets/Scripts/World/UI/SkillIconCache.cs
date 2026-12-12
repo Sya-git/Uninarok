@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Uninarok.Catalog;
+using Uninarok.Sprites;
 
 namespace Uninarok.World.UI
 {
@@ -16,6 +17,8 @@ namespace Uninarok.World.UI
         readonly Dictionary<int, Sprite> _icons = new Dictionary<int, Sprite>(64);
         readonly HashSet<int> _requested = new HashSet<int>();
         readonly List<AsyncOperationHandle<Sprite>> _handles = new List<AsyncOperationHandle<Sprite>>(64);
+        // Registros só com animação (D37): o handle fica vivo porque o sprite usado como ícone pertence à animação.
+        readonly List<AsyncOperationHandle<SpriteAnimation>> _animationHandles = new List<AsyncOperationHandle<SpriteAnimation>>(4);
 
         AsyncOperationHandle<SpriteCatalog> _catalogLoad;
         SpriteCatalog _catalog;
@@ -53,23 +56,38 @@ namespace Uninarok.World.UI
 
         void RequestIcon(int skillId)
         {
-            if (!_catalog.TryGetSkillIcon(skillId, out var icon) || !icon.HasStill) return;
+            if (!_catalog.TryGetSkillIcon(skillId, out var icon)) return;
 
-            var handle = icon.LoadStill();
-            _handles.Add(handle);
-            handle.Completed += h =>
+            if (icon.HasStill)
             {
-                if (_disposed) return;
-                if (h.Status == AsyncOperationStatus.Succeeded && h.Result != null)
+                var handle = icon.LoadStill();
+                _handles.Add(handle);
+                handle.Completed += h =>
                 {
-                    _icons[skillId] = h.Result;
-                    Version++;
-                }
-                else
+                    if (_disposed) return;
+                    if (h.Status == AsyncOperationStatus.Succeeded && h.Result != null) SetIcon(skillId, h.Result);
+                    else Debug.LogWarning($"[SkillIcons] ícone da skill {skillId} não carregou: " + h.OperationException?.Message);
+                };
+            }
+            else if (icon.HasAnimation)
+            {
+                // D37: sem Still (ACT de várias camadas, ex.: Habilidades Básicas), o ícone é o primeiro sprite da animação.
+                var handle = icon.LoadAnimation();
+                _animationHandles.Add(handle);
+                handle.Completed += h =>
                 {
-                    Debug.LogWarning($"[SkillIcons] ícone da skill {skillId} não carregou: " + h.OperationException?.Message);
-                }
-            };
+                    if (_disposed) return;
+                    var sprites = h.Status == AsyncOperationStatus.Succeeded && h.Result != null ? h.Result.Sprites : null;
+                    if (sprites != null && sprites.Length > 0 && sprites[0] != null) SetIcon(skillId, sprites[0]);
+                    else Debug.LogWarning($"[SkillIcons] animação do ícone da skill {skillId} não carregou: " + h.OperationException?.Message);
+                };
+            }
+        }
+
+        void SetIcon(int skillId, Sprite sprite)
+        {
+            _icons[skillId] = sprite;
+            Version++;
         }
 
         public void Dispose()
@@ -80,6 +98,9 @@ namespace Uninarok.World.UI
             for (int i = 0; i < _handles.Count; i++)
                 if (_handles[i].IsValid()) Addressables.Release(_handles[i]);
             _handles.Clear();
+            for (int i = 0; i < _animationHandles.Count; i++)
+                if (_animationHandles[i].IsValid()) Addressables.Release(_animationHandles[i]);
+            _animationHandles.Clear();
             _icons.Clear();
             _requested.Clear();
 
