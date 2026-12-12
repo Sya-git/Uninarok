@@ -1,0 +1,157 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.UIElements;
+using Uninarok.SkillData;
+using Uninarok.UI;
+using Uninarok.World.View;
+
+namespace Uninarok.World.UI
+{
+    // SPEC-0020 FR-1, FR-2, FR-7, FR-10, FR-11, FR-13; PLAN-0020 4.8, D5, D6. Liga a barra de atalhos ao jogo (objeto da cena
+    // Bootstrap): as 36 teclas usam os slots, o F12 cicla a visibilidade e o LateUpdate mantém o modelo e a vista em dia. Fora do
+    // jogo os dois blocos ficam escondidos. A vista nasce no Start: HudLayer, Overlay e Positions só valem depois do Awake do
+    // UiRoot. Thread principal.
+    [DefaultExecutionOrder(975)]
+    [DisallowMultipleComponent]
+    public sealed class HotbarBinder : MonoBehaviour
+    {
+        const string SlotActionName = "World/HotbarSlot";
+        const string CycleActionName = "World/HotbarCycle";
+
+        public WorldBootstrap World;
+        public UiWorldBinder Ui;          // HotkeysAllowed, InGame (PLAN-0018 4.4)
+        public UiRoot Root;               // Drag, HudLayer, Overlay, Positions, Skin (depois do Awake)
+        public OwnInput Input;            // Actions: WorldInputActions
+        public StyleSheet Style;          // Hotbar.uss
+        public HotbarSkin Skin;           // Data/UI/HotbarSkin.asset
+        public SkillWindowBinder Skills;  // ShowDescription (FR-13)
+        public Vector2 BarsDefaultRatio = new Vector2(0.5f, 0.88f);   // centro horizontal e base, em fração da tela
+        public Vector2 ExtrasDefaultOffset = new Vector2(4f, 0f);     // à direita das barras, pixels de referência
+
+        // Fontes dos testes: no jogo vêm de World e Input.
+        WorldSession _testSession;
+        SkillDatabase _testDb;
+        ServerClock _testClock;
+        InputActionAsset _testActions;
+        IHotbarPrefs _testPrefs;
+        bool _testSources;
+
+        // Na ordem dos índices dos slots (os extras não têm tecla).
+        readonly KeyControl[] _keys = new KeyControl[OwnHotkeys.FirstExtra];
+        InputAction _cycle;
+        HotbarModel _model;
+        HotbarView _view;
+        SkillIconCache _icons;
+        bool _placed;
+
+        WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
+        ServerClock Clock => _testSources ? _testClock : World != null ? World.Clock : null;
+        bool InGame => Ui != null && Ui.InGame;
+        bool HotkeysAllowed => Ui != null && Ui.HotkeysAllowed;
+
+        // Só para os testes: troca as fontes do jogo (sessão, catálogo, relógio, ações e preferências) pelas dele. Chamar antes de
+        // ativar o componente; os ícones ficam de fora (não há catálogo de sprites no teste).
+        internal void UseSources(WorldSession session, SkillDatabase db, ServerClock clock, InputActionAsset actions,
+            IHotbarPrefs prefs)
+        {
+            _testSources = true;
+            _testSession = session;
+            _testDb = db;
+            _testClock = clock;
+            _testActions = actions;
+            _testPrefs = prefs;
+        }
+
+        internal HotbarModel Model => _model;
+        internal HotbarView View => _view;
+
+        void OnEnable()
+        {
+            InputActionAsset actions = _testSources ? _testActions : Input != null ? Input.Actions : null;
+            if (actions == null) return;
+            _cycle = actions.FindAction(CycleActionName);
+
+            // D5: as teclas são posições físicas; o índice do binding é o do slot.
+            InputAction slots = actions.FindAction(SlotActionName);
+            if (slots == null) return;
+            foreach (InputControl control in slots.controls)
+            {
+                int index = slots.GetBindingIndexForControl(control);
+                if ((uint)index < (uint)_keys.Length) _keys[index] = control as KeyControl;
+            }
+        }
+
+        void Start()
+        {
+            if (Root == null) return;
+            _model = new HotbarModel(_testSources ? _testPrefs : new PlayerPrefsHotbarPrefs());
+            if (!_testSources) _icons = new SkillIconCache();
+            _view = new HotbarView(Root, Skin, Style, _icons, NameOf);
+            _view.DescriptionRequested += OnDescriptionRequested;
+            _view.SetInGame(InGame);
+            _view.Bind(_model);
+        }
+
+        void Update()
+        {
+            if (_model == null || !HotkeysAllowed) return;
+            if (_cycle != null && _cycle.WasPressedThisFrame()) _model.Cycle();
+
+            // D6: com Alt ou Ctrl a tecla é de outro atalho (FR-1).
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed) return;
+            for (int i = 0; i < _keys.Length; i++)
+            {
+                KeyControl key = _keys[i];
+                if (key != null && key.wasPressedThisFrame) _model.Use(i);
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (_view == null) return;
+            _view.SetInGame(InGame);
+
+            WorldSession session = Session;
+            ServerClock clock = Clock;
+            if (session != null && clock != null) _model.Sync(session, Db, clock.Now);
+            // Só redesenha se a versão do modelo (F12, X, setas, slots, véus) ou a dos ícones mudou.
+            _view.Refresh();
+
+            if (!_placed) PlaceDefaults();
+        }
+
+        // FR-2, FR-11: as posições iniciais dependem do tamanho da área, que só existe depois do primeiro layout. A posição
+        // lembrada vale mais (o UiDragMover decide).
+        void PlaceDefaults()
+        {
+            Rect area = Root.HudLayer.layout;
+            if (!(area.width > 0f && area.height > 0f)) return;   // NaN antes do layout
+
+            Vector2 size = _view.BarsSize;
+            var bars = new Vector2(BarsDefaultRatio.x * area.width - size.x * 0.5f, BarsDefaultRatio.y * area.height - size.y);
+            _view.Place(bars, new Vector2(bars.x + size.x, bars.y) + ExtrasDefaultOffset);
+            _placed = true;
+        }
+
+        string NameOf(int skillId)
+        {
+            SkillDatabase db = Db;
+            return db != null ? db.DisplayName(skillId, SkillLanguage.PtBr) : string.Empty;
+        }
+
+        // Dono nulo: a descrição não fecha com a janela de skills (FR-13).
+        void OnDescriptionRequested(int skillId)
+        {
+            if (Skills != null) Skills.ShowDescription(skillId, null);
+        }
+
+        void OnDestroy()
+        {
+            if (_view != null) _view.DescriptionRequested -= OnDescriptionRequested;
+            _icons?.Dispose();
+        }
+    }
+}

@@ -97,6 +97,8 @@ Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla
 | F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
 | F11 | Efeitos: efeitos ativos com local, quantidade de partes e idade. | 0012 | implemented |
 
+F12 é do jogo, não de dev: cicla a visibilidade da barra de atalhos (SPEC-0020 FR-7). A próxima tecla de debug livre pula o F12 para outra.
+
 ## 3. Outros pontos de entrada de dev
 
 Não estão na linha de comando nem em uma tecla; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).

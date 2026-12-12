@@ -184,6 +184,7 @@ GameObject:
   - component: {fileID: 1246033312}
   - component: {fileID: 1246033315}
   - component: {fileID: 1246033316}
+  - component: {fileID: 1246033317}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -282,6 +283,27 @@ MonoBehaviour:
   SkillSkin: {fileID: 11400000, guid: 708d1a00963999149a0e7f89aa4a5ac1, type: 2}
   DefaultPositionRatio: {x: 0.25, y: 0.32}
   Descriptions: {fileID: 11400000, guid: 4ff6b7ac3edc85546951a9f2184bced3, type: 2}
+--- !u!114 &1246033317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246033311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded0e69b64a8ad941b2cdd37fdc44312, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.HotbarBinder
+  World: {fileID: 1746140161}
+  Ui: {fileID: 1246033315}
+  Root: {fileID: 1246033312}
+  Input: {fileID: 1746140162}
+  Style: {fileID: 7433441132597879392, guid: 86dacbd3f43feb144932ae6e25b2de10, type: 3}
+  Skin: {fileID: 11400000, guid: 17e6e21670ab62047ab725d4da4c5226, type: 2}
+  Skills: {fileID: 1246033316}
+  BarsDefaultRatio: {x: 0.5, y: 0.88}
+  ExtrasDefaultOffset: {x: 4, y: 0}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0

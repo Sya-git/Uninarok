@@ -15,6 +15,7 @@ namespace Uninarok.World.UI
     {
         public const string BarsId = "hotbar", ExtrasId = "hotbar.extra";   // posições na IWindowPositionStore
 
+        const float BarsWidth = 290f;   // o mesmo de Hotbar.uss
         const float FirstSlotX = 15f, SlotY = 4f, SlotStepX = 29f;
         const float BarStepY = 34f, LastBarHeight = 43f;
         const float FirstExtraX = 4f, SecondExtraX = 33f;
@@ -130,6 +131,11 @@ namespace Uninarok.World.UI
             ApplyVisibility();
         }
 
+        /// <summary>O tamanho do bloco das barras, também com ele escondido (sem layout), para a posição inicial.</summary>
+        internal Vector2 BarsSize => new Vector2(BarsWidth, HeightFor(_model != null ? _model.Rows : 1));
+
+        static float HeightFor(int rows) => BarStepY * (rows - 1) + LastBarHeight;
+
         // ---- para os testes ----
 
         internal HotbarSlotView SlotAt(int index) => _slots[index];
@@ -199,7 +205,7 @@ namespace Uninarok.World.UI
                 frame.EnableInClassList("hotbar-bar--plain", sprite == null);
                 frame.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground();
             }
-            Bars.style.height = BarStepY * (rows - 1) + LastBarHeight;
+            Bars.style.height = HeightFor(rows);
         }
 
         void ApplyTab(int tab)

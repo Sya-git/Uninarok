@@ -7,6 +7,7 @@ using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Audio.Testing;
@@ -22,11 +23,12 @@ using Uninarok.UI;
 using Uninarok.Units;
 using Uninarok.Units.Editor;
 using Uninarok.World.UI;
+using Uninarok.World.View;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0020 FR-1 a FR-3, FR-7 a FR-12 (PLAN-0020 4.6, 4.7, 6): a vista da barra de atalhos num UiRoot de verdade, com o
-    // mouse do Input System e a sessão simulada (sem servidor e sem ícones do cliente). As teclas e o HotbarBinder são da T4.5.
+    // SPEC-0020 FR-1 a FR-3, FR-7 a FR-12 (PLAN-0020 4.6 a 4.8, 6): a vista da barra de atalhos num UiRoot de verdade, com o
+    // mouse do Input System e a sessão simulada (sem servidor e sem ícones do cliente), e as teclas pelo HotbarBinder.
     public class HotbarPlayTests : InputTestFixture
     {
         sealed class MemoryPrefs : IHotbarPrefs
@@ -45,7 +47,7 @@ namespace Uninarok.World.PlayTests
         }
 
         const int Basic = 1, Bash = 5, FireBolt = 19, Heal = 28;
-        const int Q = OwnHotkeys.SlotsPerBar, Extra = OwnHotkeys.FirstExtra;
+        const int Q = OwnHotkeys.SlotsPerBar, S = 2 * OwnHotkeys.SlotsPerBar + 1, Extra = OwnHotkeys.FirstExtra;
         // As chaves do WindowPositionStore do UiRoot: o que o responsável tiver guardado volta no fim.
         static readonly string[] PositionKeys =
             { "Uninarok.UI.Window." + HotbarView.BarsId, "Uninarok.UI.Window." + HotbarView.ExtrasId };
@@ -57,6 +59,10 @@ namespace Uninarok.World.PlayTests
         GameObject _go;
         UiRoot _root;
         Mouse _mouse;
+        Keyboard _keyboard;
+        readonly List<GameObject> _objects = new List<GameObject>();   // os do binder
+        UiWorldBinder _ui;
+        HotbarBinder _binder;
         FakeNetworkClient _client;
         FakeClock _local;
         NetworkFlow _flow;
@@ -81,6 +87,8 @@ namespace Uninarok.World.PlayTests
             _prefs.Rows = 1;
             _prefs.Hidden = HotbarHidden.Shown;
             _mouse = InputSystem.AddDevice<Mouse>();
+            _model = null;
+            _view = null;
 
             _go = new GameObject("Hotbar UI");
             _go.SetActive(false);
@@ -97,6 +105,9 @@ namespace Uninarok.World.PlayTests
         [UnityTearDown]
         public IEnumerator TearDownHotbar()
         {
+            // Primeiro o binder, que lê a sessão a cada frame.
+            foreach (var go in _objects) UnityEngine.Object.Destroy(go);
+            _objects.Clear();
             UnityEngine.Object.Destroy(_go);
             yield return null;
             _session?.Dispose();
@@ -239,13 +250,13 @@ namespace Uninarok.World.PlayTests
 
         // ---- ponteiro e quadros ----
 
-        // O que o HotbarBinder fará por frame (PLAN-0020 4.8).
+        // O que o HotbarBinder faz por frame (PLAN-0020 4.8), para os testes só da vista.
         IEnumerator Frames(int n = 3)
         {
             for (int i = 0; i < n; i++)
             {
-                _model.Sync(_session, _db, _clock.Now);
-                _view.Refresh();
+                _model?.Sync(_session, _db, _clock.Now);
+                _view?.Refresh();
                 yield return null;
             }
         }
@@ -641,24 +652,208 @@ namespace Uninarok.World.PlayTests
             AssertInside(_view.Tooltip);
         }
 
-        // ---- teclas e binder (T4.5) ----
+        // ---- teclas e binder (PLAN-0020 4.8) ----
 
-        [Test, Ignore("pending T4.5")]
-        public void Keys_1_And_Q_UseTheirSlots_OncePerPress() { }
+        // O HotbarBinder de verdade, com um UiWorldBinder sem World: o InGame é posto à mão e o HotkeysAllowed é o dele.
+        void StartBinder(bool inGame = true, Action<HotbarBinder> configure = null)
+        {
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+            BuildSession();
+            // Bash no 1, Heal no Q, Fire Bolt no S (barra 2).
+            Deliver(0, (0, Skill(Bash, 10)), (Q, Skill(Heal, 7)), (S, Skill(FireBolt, 3)), (Extra, Skill(Bash, 10)));
 
-        [Test, Ignore("pending T4.5")]
-        public void Keys_WithAltOrCtrl_UseNothing() { }
+            _ui = TestObject("Ui Binder").AddComponent<UiWorldBinder>();
+            _ui.Root = _root;
+            _ui.gameObject.SetActive(true);
+            SetInGame(inGame);
 
-        [Test, Ignore("pending T4.5")]
-        public void Keys_WithHotkeysNotAllowed_UseNothing() { }
+            var actions = UnityEngine.Object.Instantiate(
+                AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
+            _created.Add(actions);
+            actions.FindActionMap("World").Enable();
 
-        [Test, Ignore("pending T4.5")]
-        public void F12_And_X_ChangeTheVisibilityOfBothBlocks() { }
+            _binder = TestObject("Hotbar Binder").AddComponent<HotbarBinder>();
+            _binder.Ui = _ui;
+            _binder.Root = _root;
+            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar.uss");
+            _binder.Skin = _skin;
+            _binder.UseSources(_session, _db, _clock, actions, _prefs);
+            configure?.Invoke(_binder);
+            _binder.gameObject.SetActive(true);
+        }
 
-        [Test, Ignore("pending T4.5")]
-        public void Binder_HidesTheBlocksOutOfGame() { }
+        GameObject TestObject(string name)
+        {
+            var go = new GameObject(name);
+            go.SetActive(false);
+            _objects.Add(go);
+            return go;
+        }
 
-        [Test, Ignore("pending T4.5")]
-        public void Binder_DefaultPositions_ComeFromItsFields() { }
+        // O setter é privado: no jogo quem liga é o mapa carregado e quem desliga é a saída do mundo.
+        void SetInGame(bool inGame) => typeof(UiWorldBinder).GetProperty(nameof(UiWorldBinder.InGame)).SetValue(_ui, inGame);
+
+        // No InputTestFixture só há um quadro de input quando o teste pede: sem isto a tecla seguiria "apertada neste quadro".
+        static IEnumerator InputFrames(int n = 3)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                InputSystem.Update();
+                yield return null;
+            }
+        }
+
+        // Aperta e solta a tecla (com o modificador, se houver), conferindo a skill armada no quadro do aperto. Um quadro entre
+        // um evento e outro: dois no mesmo quadro podem se sobrescrever, e a tecla ficaria presa.
+        IEnumerator Tap(ButtonControl key, int expectedSkill, ButtonControl modifier = null)
+        {
+            _session.SkillUse.Cancel();
+            if (modifier != null)
+            {
+                Press(modifier);
+                yield return InputFrames(1);
+            }
+            Press(key);
+            yield return null;
+            Assert.AreEqual(expectedSkill, _session.SkillUse.ArmedSkill,
+                (modifier != null ? modifier.name + "+" : string.Empty) + key.name);
+            yield return InputFrames(1);
+            Release(key);
+            yield return InputFrames(1);
+            if (modifier == null) yield break;
+            Release(modifier);
+            yield return InputFrames(1);
+        }
+
+        void AssertBlocks(bool visible, string when)
+        {
+            Assert.AreEqual(visible, Visible(_binder.View.Bars), "barras: " + when);
+            Assert.AreEqual(visible, Visible(_binder.View.Extras), "extra: " + when);
+        }
+
+        [UnityTest]
+        public IEnumerator Keys_1_And_Q_UseTheirSlots_OncePerPress()
+        {
+            StartBinder();
+            yield return InputFrames();
+
+            yield return Tap(_keyboard.digit1Key, Bash);
+            yield return Tap(_keyboard.qKey, Heal);   // a barra 1 não está visível (FR-1)
+            yield return Tap(_keyboard.digit2Key, 0);   // slot vazio
+
+            _session.SkillUse.Cancel();
+            Press(_keyboard.digit1Key);
+            yield return null;
+            Assert.AreEqual(Bash, _session.SkillUse.ArmedSkill);
+            _session.SkillUse.Cancel();
+            yield return InputFrames(5);
+            Assert.AreEqual(0, _session.SkillUse.ArmedSkill, "segurar não repete");
+        }
+
+        [UnityTest]
+        public IEnumerator Keys_WithAltOrCtrl_UseNothing()
+        {
+            StartBinder();
+            yield return InputFrames();
+
+            yield return Tap(_keyboard.sKey, 0, _keyboard.leftAltKey);
+            yield return Tap(_keyboard.sKey, 0, _keyboard.rightAltKey);
+            yield return Tap(_keyboard.digit1Key, 0, _keyboard.leftCtrlKey);
+            yield return Tap(_keyboard.digit1Key, 0, _keyboard.rightCtrlKey);
+            yield return Tap(_keyboard.sKey, FireBolt);   // sem modificador, o slot de S vale
+        }
+
+        [UnityTest]
+        public IEnumerator Keys_WithHotkeysNotAllowed_UseNothing()
+        {
+            StartBinder();
+            yield return InputFrames();
+
+            // Digitando num campo de texto.
+            var field = new TextField();
+            _root.HudLayer.Add(field);
+            field.Focus();
+            yield return InputFrames();
+            Assert.IsFalse(_ui.HotkeysAllowed, "o campo tem o foco");
+            yield return Tap(_keyboard.digit1Key, 0);
+            yield return Tap(_keyboard.f12Key, 0);
+            Assert.AreEqual(1, _binder.Model.Rows, "F12 digitando");
+            field.RemoveFromHierarchy();
+            yield return InputFrames();
+
+            // Com a linha de comando dev aberta o OwnInput fica desligado.
+            var input = TestObject("Own Input").AddComponent<OwnInput>();
+            input.InputEnabled = false;
+            _ui.Input = input;
+            yield return Tap(_keyboard.digit1Key, 0);
+            _ui.Input = null;
+
+            SetInGame(false);
+            yield return Tap(_keyboard.digit1Key, 0);
+            SetInGame(true);
+            yield return Tap(_keyboard.digit1Key, Bash);
+        }
+
+        [UnityTest]
+        public IEnumerator F12_And_X_ChangeTheVisibilityOfBothBlocks()
+        {
+            StartBinder();
+            yield return InputFrames();
+            AssertBlocks(true, "no começo");
+
+            for (int rows = 2; rows <= 4; rows++)
+            {
+                yield return Tap(_keyboard.f12Key, 0);
+                Assert.AreEqual(rows, _binder.Model.Rows);
+                Assert.AreEqual(34f * (rows - 1) + 43f, _binder.View.Bars.worldBound.height, 1f);
+            }
+            yield return Tap(_keyboard.f12Key, 0);
+            AssertBlocks(false, "o F12 depois das 4");
+            yield return Tap(_keyboard.digit1Key, Bash);   // as teclas valem escondidas (FR-1)
+
+            yield return Tap(_keyboard.f12Key, 0);
+            AssertBlocks(true, "o F12 seguinte");
+            Assert.AreEqual(1, _binder.Model.Rows);
+
+            yield return Click(_binder.View.CloseButton);
+            AssertBlocks(false, "o X");
+            yield return Tap(_keyboard.qKey, Heal);   // FR-10
+
+            yield return Tap(_keyboard.f12Key, 0);
+            AssertBlocks(true, "o F12 depois do X");
+        }
+
+        [UnityTest]
+        public IEnumerator Binder_HidesTheBlocksOutOfGame()
+        {
+            StartBinder(inGame: false);
+            yield return InputFrames();
+            AssertBlocks(false, "antes de entrar");
+
+            SetInGame(true);
+            yield return InputFrames();
+            AssertBlocks(true, "no jogo");
+            Assert.AreEqual("10", _binder.View.SlotAt(0).LevelLabel.text, "o Sync do binder");
+
+            SetInGame(false);
+            yield return InputFrames();
+            AssertBlocks(false, "depois de sair");
+        }
+
+        [UnityTest]
+        public IEnumerator Binder_DefaultPositions_ComeFromItsFields()
+        {
+            var ratio = new Vector2(0.4f, 0.5f);
+            var offset = new Vector2(10f, 20f);
+            StartBinder(configure: b => { b.BarsDefaultRatio = ratio; b.ExtrasDefaultOffset = offset; });
+            yield return InputFrames(5);
+
+            Rect area = _root.HudLayer.layout;
+            Rect bars = _binder.View.Bars.layout, extras = _binder.View.Extras.layout;
+            Assert.AreEqual(ratio.x * area.width, bars.center.x, 1f, "centro");
+            Assert.AreEqual(ratio.y * area.height, bars.yMax, 1f, "base");
+            Assert.AreEqual(bars.xMax + offset.x, extras.x, 1f);
+            Assert.AreEqual(bars.y + offset.y, extras.y, 1f);
+        }
     }
 }
