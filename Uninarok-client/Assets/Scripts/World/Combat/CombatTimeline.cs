@@ -92,6 +92,12 @@ namespace Uninarok.World
     public interface IWeaponTypes
     {
         int TypeOf(int job, int right, int left);
+
+        /// <summary>
+        /// O tipo de cada mão, para o som de acerto (SPEC-0017 FR-5; PLAN-0017 4.5): <paramref name="first"/> é o da arma
+        /// direita, ou o da esquerda, ou 0; <paramref name="second"/> é o da arma esquerda, ou <paramref name="first"/>.
+        /// </summary>
+        void HandTypesOf(int job, int right, int left, out int first, out int second);
     }
 
     /// <summary>The job and sex of the attack row a job uses (PLAN-0011 4.7, D20, D24): the family table of FR-15.</summary>

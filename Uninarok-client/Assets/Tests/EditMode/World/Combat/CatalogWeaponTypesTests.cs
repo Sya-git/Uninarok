@@ -68,6 +68,30 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, types.TypeOf(Assassin, 0, 1), "shield view id alone: bare hand");
         }
 
+        // SPEC-0017 FR-5 (PLAN-0017 4.5, D5): um tipo por mão; a mão sem arma usa o da outra.
+        [Test]
+        public void CatalogWeaponTypes_HandTypesOf_OnePerHand()
+        {
+            var types = TypesOrIgnore(out _);
+            (int job, int right, int left, int first, int second, string what)[] cases =
+            {
+                (Assassin, Knife, Sword, 1, 2, "faca e espada"), (Assassin, Sword, Knife, 2, 1, "espada e faca"),
+                (Swordsman, Knife, Sword, 1, 2, "duas armas fora da família do assassino"),
+                (Assassin, Knife, 0, 1, 1, "só a direita"), (Assassin, 0, Knife, 1, 1, "só a esquerda"),
+                (Assassin, Katar, 0, WeaponHands.Katar, WeaponHands.Katar, "katar"),
+                (Swordsman, Bow, 0, 11, 11, "arco"), (Swordsman, 11, 0, 11, 11, "view id do arco"),
+                (Swordsman, Sword, Guard, 2, 2, "arma e escudo (item)"), (Swordsman, Sword, 1, 2, 2, "arma e view id de escudo"),
+                (Swordsman, 0, Guard, 0, 0, "só o escudo"), (Swordsman, 0, 0, 0, 0, "mãos vazias"),
+                (Assassin, Unknown, Unknown, 0, 0, "desconhecidas"), (Swordsman, Unknown, Sword, 2, 2, "direita desconhecida"),
+                (Swordsman, Sword, Unknown, 2, 2, "esquerda desconhecida"),
+            };
+            foreach (var (job, right, left, first, second, what) in cases)
+            {
+                types.HandTypesOf(job, right, left, out int actualFirst, out int actualSecond);
+                Assert.AreEqual((first, second), (actualFirst, actualSecond), what);
+            }
+        }
+
         // FR-15 (4.7, D20, D24): the rows are JobFamilies', nothing added.
         [Test]
         public void CatalogWeaponTypes_RowJobOf_IsJobFamilies()

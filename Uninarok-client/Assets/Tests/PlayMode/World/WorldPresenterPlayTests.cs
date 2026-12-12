@@ -830,6 +830,7 @@ namespace Uninarok.World.PlayTests
         sealed class BowWeapons : IWeaponTypes
         {
             public int TypeOf(int job, int right, int left) => right;
+            public void HandTypesOf(int job, int right, int left, out int first, out int second) => first = second = right;
         }
 
         [TestCase(0, 1, 0, 2)] // job, sex, server style, head file

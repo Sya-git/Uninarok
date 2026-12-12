@@ -30,7 +30,7 @@
 - [x] **T2.2** [core] Implementar `RoWeaponHitTable.TryRead` (plano §4.4), com `RoWeaponHitTableTests` (texto Lua sintético) e `RoWeaponHitTableDataTests` (dados locais). (FR-4)
   *Done when:* os dois testes passam. Os de dados mostram que o arco resolve em `_hit_arrow.wav`, e que o catálogo de `SoundSettings` resolve todo wav da tabela, os quatro `_hit_fist` e `attack_fist.wav`.
 
-- [ ] **T2.3** [core] Adicionar `HandTypesOf` a `IWeaponTypes` e a `CatalogWeaponTypes` (plano §4.5). Os falsos de teste ganham o método no mesmo commit, para o projeto compilar. Ampliar `CatalogWeaponTypesTests`. (FR-5)
+- [x] **T2.3** [core] Adicionar `HandTypesOf` a `IWeaponTypes` e a `CatalogWeaponTypes` (plano §4.5). Os falsos de teste ganham o método no mesmo commit, para o projeto compilar. Ampliar `CatalogWeaponTypesTests`. (FR-5)
   *Done when:* `CatalogWeaponTypesTests` passa, incluindo o katar (mão sem arma usa o tipo da outra); o projeto compila com os falsos atualizados.
 
 ## Fase 3: Som de acerto no combate

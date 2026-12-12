@@ -384,6 +384,8 @@ namespace Uninarok.World.Tests
                 TypeCalls.Add((job, right, left));
                 return Type;
             }
+
+            public void HandTypesOf(int job, int right, int left, out int first, out int second) => first = second = Type;
         }
 
         // FR-15, FR-4: the server's job and both hands reach the type, the row job and row sex reach the number, and the same

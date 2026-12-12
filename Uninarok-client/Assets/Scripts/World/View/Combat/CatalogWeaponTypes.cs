@@ -40,6 +40,30 @@ namespace Uninarok.World.View
             return hands.WeaponType;
         }
 
+        /// <summary>
+        /// O tipo de cada mão, sem combinar as duas (SPEC-0017 FR-5; PLAN-0017 4.5, D5): escudo, valor desconhecido e mão
+        /// vazia não são arma, e a mão sem arma usa o tipo da outra (no katar, o segundo golpe é do katar).
+        /// </summary>
+        public void HandTypesOf(int job, int right, int left, out int first, out int second)
+        {
+            first = second = 0;
+            var tables = _source.Tables;
+            if (tables == null) return;
+            var rightHand = WeaponHands.Right(right, _source.Catalog, tables);
+            var leftHand = WeaponHands.Left(left, _source.Catalog, tables);
+            int rightType = WeaponTypeOf(rightHand);
+            int leftType = WeaponTypeOf(leftHand);
+            first = rightType != 0 ? rightType : leftType;
+            second = leftType != 0 ? leftType : first;
+        }
+
+        // 0: a mão não segura arma.
+        int WeaponTypeOf(in Hand hand)
+        {
+            if (IsUnknown(hand)) return Unknown(hand.Value);
+            return hand.Kind == HandKind.Weapon ? hand.WeaponType : 0;
+        }
+
         /// <summary>Both hands as one weapon type, by the rule display and combat share (SPEC-0009 FR-17).</summary>
         public HandsResult HandsOf(int job, int right, int left) => WeaponHands.Of(job, right, left, _source.Catalog, _source.Tables);
 
