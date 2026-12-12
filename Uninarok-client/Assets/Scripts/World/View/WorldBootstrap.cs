@@ -137,11 +137,18 @@ namespace Uninarok.World.View
             Clock = new ServerClock(clock);
             // Before this component listens: the session ends the old world first.
             Session = new WorldSession(client, flow, Clock, Settings);
-            if (Combat != null) Session.UseCombat(Combat);
+            if (Combat != null)
+            {
+                Session.UseCombat(Combat);
+                Session.Timeline.HitShown += OnHitShown;
+            }
             else Debug.LogWarning("[World] no combat settings: blows are not shown");
             _flow.MapLoadRequested += OnMapLoadRequested;
             _flow.StateChanged += OnStateChanged;
         }
+
+        // SPEC-0017 FR-5: o presenter só vem com o catálogo, por isso é lido na hora do número.
+        void OnHitShown(uint target, int hit) => _presenter?.Sounds?.PlayHit(_presenter.ViewOf(target), hit);
 
         // The session does not wait for the catalog (D12): the model runs, and is shown when both are there.
         void LoadAssets() => AddressablesUnitAssetSource.LoadAsync((source, reason) =>
@@ -244,6 +251,7 @@ namespace Uninarok.World.View
             _presenter = presenter;
             _effectEntities = presenter != null ? new PresenterEffectEntities(presenter) : null;
             if (presenter != null && presenter.Timeline == null) presenter.Timeline = Session?.Timeline;
+            if (presenter != null) presenter.Sounds = new UnitSounds(SoundSystem.Centre, SoundSystem.UnitsCategory, SoundSystem.WeaponHits);
             if (presenter != null && Combat != null && Session != null)
             {
                 if (_overlay == null) _overlay = gameObject.AddComponent<CombatOverlay>();

@@ -1,17 +1,24 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using Uninarok.Audio;
+using Uninarok.Audio.Testing;
+using Uninarok.Catalog;
 using Uninarok.Map;
+using Uninarok.Networking.Data;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
+using Uninarok.Units;
 using Uninarok.World.View;
 
 namespace Uninarok.World.PlayTests
@@ -27,13 +34,14 @@ namespace Uninarok.World.PlayTests
             public readonly WorldSettings Settings = ScriptableObject.CreateInstance<WorldSettings>();
             public readonly WorldBootstrap World;
 
-            public Rig()
+            public Rig(CombatSettings combat = null)
             {
                 Flow = new NetworkFlow(Client, Local, new NetworkSettings(), new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
                 var go = new GameObject("World");
                 go.SetActive(false);
                 World = go.AddComponent<WorldBootstrap>();
                 World.Settings = Settings;
+                World.Combat = combat;
                 World.Connect(Client, Flow, Local);
                 go.SetActive(true);
             }
@@ -118,6 +126,9 @@ namespace Uninarok.World.PlayTests
         }
 
         Rig _rig;
+        // Só o teste do som os usa; saem depois do mundo.
+        AddressablesUnitAssetSource _source;
+        readonly List<Object> _created = new List<Object>();
 
         [SetUp]
         public void SetUp() => _rig = new Rig();
@@ -127,6 +138,20 @@ namespace Uninarok.World.PlayTests
         {
             _rig.Dispose();
             for (int i = 0; i < 300 && SceneManager.sceneCount > 1; i++) yield return null;
+            if (_source != null)
+            {
+                yield return null;
+                _source.Dispose();
+                _source = null;
+            }
+            foreach (var o in _created) Object.Destroy(o);
+            _created.Clear();
+        }
+
+        T Keep<T>(T created) where T : Object
+        {
+            _created.Add(created);
+            return created;
         }
 
         [UnityTest]
@@ -149,6 +174,56 @@ namespace Uninarok.World.PlayTests
             for (int i = 0; i < 30; i++) yield return null;
             Application.logMessageReceived -= Count;
             Assert.AreEqual(1, warnings, "one warning, not one per frame");
+        }
+
+        // SPEC-0017 T4.3 (FR-5; PLAN-0017 4.5): o número de dano toca o som de acerto no alvo.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator ADamageNumber_PlaysTheHitSoundOnTheTarget()
+        {
+            if (AssetDatabase.LoadMainAssetAtPath(SpriteCatalogKeys.Index(SpriteCatalogCategory.Bodies)) == null)
+                Assert.Ignore("the catalog is not imported yet (Tools/Ragnarok/Import Catalog…)");
+            var combat = AssetDatabase.LoadAssetAtPath<CombatSettings>("Assets/Settings/World/CombatSettings.asset");
+            if (combat == null) Assert.Ignore("no combat settings");
+            bool done = false;
+            AddressablesUnitAssetSource.LoadAsync((s, e) =>
+            {
+                _source = s;
+                done = true;
+            }, SpriteCatalogCategory.GroundItems);
+            for (int i = 0; i < 1800 && !done; i++) yield return null;
+            Assert.IsNotNull(_source);
+
+            var map = Keep(WorldPresenterPlayTests.FlatMap());
+            var category = Keep(ScriptableObject.CreateInstance<SoundCategory>());
+            var cue = Keep(ScriptableObject.CreateInstance<SoundCue>());
+            var hits = Keep(ScriptableObject.CreateInstance<WeaponHitSounds>());
+            hits.Rows[0].Sound = cue; // a mão nua do novice
+            var centre = new FakeSoundCentre();
+            _rig.Dispose();
+            _rig = new Rig(combat);
+            var world = _rig.World;
+            world.Clock.Start(1_000, _rig.Local.NowMs); // sem entrada no servidor o relógio ficaria em 0
+            world.CompleteMap(map);
+            world.UseAssets(_source);
+            world.Presenter.Sounds = new UnitSounds(centre, category, hits);
+            var model = world.Session.Model;
+            model.Upsert(1, EntityKind.Monster, new EntityLook { Job = 1002 }, 200, 13, 20, UninarokDirection.West, HeadDirection.Straight, EntityState.Standing);
+            model.Upsert(2, EntityKind.Player, new EntityLook { Job = 0, HairStyle = 1, Sex = 1 }, 150, 12, 20, UninarokDirection.South, HeadDirection.Straight, EntityState.Standing);
+            yield return null;
+            var target = world.Presenter.ViewOf(1);
+            Assert.IsNotNull(target);
+
+            world.Session.Timeline.Add(new Blow(2, 1, world.Clock.Now, 500, 300, 10, 0, 1, BlowKind.Normal, false, 0));
+            yield return null;
+            Assert.IsFalse(centre.Calls.Exists(c => c.Cue == cue), "nada antes do número");
+            _rig.Local.NowMs += 600;
+            yield return null;
+            yield return null;
+            var played = centre.Calls.FindAll(c => c.Cue == cue);
+            Assert.AreEqual(1, played.Count);
+            Assert.AreEqual(SoundCallKind.PlayOn, played[0].Kind);
+            Assert.AreSame(target.transform, played[0].Unit);
+            Assert.AreSame(category, played[0].Category);
         }
 
         [UnityTest, Category("NeedsData")]

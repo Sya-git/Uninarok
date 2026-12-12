@@ -1,9 +1,12 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
+using Uninarok.Audio;
+using Uninarok.Audio.Testing;
 using Uninarok.Catalog;
 using Uninarok.Map;
 using Uninarok.Networking.Data;
@@ -24,7 +27,7 @@ namespace Uninarok.World.PlayTests
         GameObject _root;
 
         // A flat map: 100 x 100 cells of 0.5, everything walkable.
-        static MapData FlatMap()
+        internal static MapData FlatMap()
         {
             const int n = 100;
             var map = ScriptableObject.CreateInstance<MapData>();
@@ -78,8 +81,10 @@ namespace Uninarok.World.PlayTests
 
         IEnumerator Loaded(uint id)
         {
-            for (int i = 0; i < 600 && !(_presenter.ViewOf(id) != null && _presenter.ViewOf(id).Loaded); i++) yield return null;
-            Assert.IsTrue(_presenter.ViewOf(id).Loaded);
+            // O corpo também: uma view reaproveitada com o mesmo visual diz Loaded antes de a carga voltar.
+            bool Ready() => _presenter.ViewOf(id) is { Loaded: true } view && view.AnimationOf(PartSlot.Body) != null;
+            for (int i = 0; i < 600 && !Ready(); i++) yield return null;
+            Assert.IsTrue(Ready());
         }
 
         [UnityTest, Category("NeedsData")]
@@ -825,6 +830,137 @@ namespace Uninarok.World.PlayTests
             {
                 UnitSystem.Camera = null;
             }
+        }
+
+        // ---- SPEC-0017 T4.3 (FR-1, FR-3; PLAN-0017 4.3): os sons das unidades no presenter ----
+
+        // Registra no centro falso todos os wav que o poring nomeia; a unidade usada para ler os nomes sai antes dos sons.
+        IEnumerator PoringSounds(FakeSoundCentre centre, List<SoundCue> cues)
+        {
+            Poring(900, 10, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(900);
+            foreach (var name in _presenter.ViewOf(900).AnimationOf(PartSlot.Body).Events)
+            {
+                if (!name.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || centre.Names.ContainsKey(name)) continue;
+                var cue = ScriptableObject.CreateInstance<SoundCue>();
+                centre.Names[name] = cue;
+                cues.Add(cue);
+            }
+            CollectionAssert.IsNotEmpty(cues, "o poring nomeia sons");
+            _model.Vanish(900, VanishReason.OutOfSight, 0);
+            _presenter.Sync(_model);
+        }
+
+        static List<SoundCall> CallsOf(FakeSoundCentre centre, SoundCallKind kind) => centre.Calls.FindAll(c => c.Kind == kind);
+
+        static void Destroy(List<SoundCue> cues)
+        {
+            foreach (var cue in cues) UnityEngine.Object.Destroy(cue);
+        }
+
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator Sounds_PreloadOnAppear_AndForTheOwnViewAfterAMapChange()
+        {
+            var centre = new FakeSoundCentre();
+            var cues = new List<SoundCue>();
+            yield return PoringSounds(centre, cues);
+            _presenter.Sounds = new UnitSounds(centre, null, null);
+
+            _model.OwnId = 1;
+            Poring(1, 10, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(1);
+            var own = _presenter.ViewOf(1);
+            var preloads = CallsOf(centre, SoundCallKind.Preload);
+            Assert.AreEqual(1, preloads.Count, "ao aparecer");
+            Assert.AreEqual(PreloadScope.Map, preloads[0].Scope);
+            CollectionAssert.AreEquivalent(cues, preloads[0].Cues);
+
+            _model.Clear();
+            _presenter.ReleaseAll();
+            _presenter.Map = null;
+            centre.Clear();
+            var next = new WorldModel(new MapDataWalkGrid(_map), _settings);
+            next.Upsert(1, EntityKind.Monster, new EntityLook { Job = 1002 }, 200, 40, 41, UninarokDirection.West, HeadDirection.Straight, EntityState.Standing);
+            next.OwnId = 1;
+            _presenter.Map = _map;
+            _presenter.Sync(next);
+            Assert.AreSame(own, _presenter.ViewOf(1), "a view própria, sem recarregar");
+            preloads = CallsOf(centre, SoundCallKind.Preload);
+            Assert.AreEqual(1, preloads.Count, "de novo no mapa novo");
+            CollectionAssert.AreEquivalent(cues, preloads[0].Cues);
+            Destroy(cues);
+        }
+
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator Sounds_APreWarmedView_PlaysItsAnimationSounds()
+        {
+            var centre = new FakeSoundCentre();
+            var cues = new List<SoundCue>();
+            yield return PoringSounds(centre, cues);
+            _presenter.Sounds = new UnitSounds(centre, null, null); // depois de as 64 views nascerem
+            Poring(1, 10, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(1);
+            var view = _presenter.ViewOf(1);
+            centre.Clear();
+
+            _model.Vanish(1, VanishReason.Died, 0);
+            _presenter.Sync(_model);
+            for (int i = 0; i < 20; i++) UnitSystem.Tick(0.1f);
+            var played = CallsOf(centre, SoundCallKind.PlayOn);
+            CollectionAssert.IsNotEmpty(played, "a morte soa");
+            foreach (var call in played)
+            {
+                Assert.AreSame(view.transform, call.Unit);
+                CollectionAssert.Contains(cues, call.Cue);
+            }
+            Destroy(cues);
+        }
+
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator Sounds_ADeadUnitOnAReusedSlot_NeitherFallsNorSounds()
+        {
+            var centre = new FakeSoundCentre();
+            var cues = new List<SoundCue>();
+            yield return PoringSounds(centre, cues);
+            _presenter.Sounds = new UnitSounds(centre, null, null);
+            Poring(1, 13, 20);
+            Novice(2, 12, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(1);
+            yield return Loaded(2);
+            var timeline = Combat(out var settings);
+            Assert.IsTrue(_model.TryGetSlot(1, out int slot));
+
+            // O primeiro dono do slot leva um golpe: o movimento termina e a versão fica na timeline.
+            timeline.Add(Hit(2, 1, 1000));
+            At(timeline, 1000);
+            At(timeline, 1500);
+            At(timeline, 1800);
+            Assert.AreEqual(MotionKind.None, timeline.MotionOf(slot).Kind);
+            Assert.AreNotEqual(0, timeline.MotionOf(slot).Version);
+            _model.Vanish(1, VanishReason.OutOfSight, 0);
+            At(timeline, 1850);
+
+            _model.Upsert(3, EntityKind.Monster, new EntityLook { Job = 1002 }, 200, 13, 20, UninarokDirection.West, HeadDirection.Straight, EntityState.Dead);
+            Assert.IsTrue(_model.TryGetSlot(3, out int reused));
+            Assert.AreEqual(slot, reused, "o slot é reaproveitado");
+            centre.Clear();
+            At(timeline, 1900);
+            yield return Loaded(3);
+            var view = _presenter.ViewOf(3);
+            for (int i = 0; i < 20; i++)
+            {
+                At(timeline, (uint)(1916 + i * 16));
+                UnitSystem.Tick(0.1f);
+            }
+            Assert.AreEqual((int)MonsterAnimation.Die, view.AnimationNumber);
+            Assert.Greater(view.Frame, 0, "deitado, sem cair de novo");
+            Assert.IsFalse(centre.Calls.Exists(c => c.Kind == SoundCallKind.PlayOn && c.Unit == view.transform), "sem som");
+            UnityEngine.Object.Destroy(settings);
+            Destroy(cues);
         }
 
         sealed class BowWeapons : IWeaponTypes
