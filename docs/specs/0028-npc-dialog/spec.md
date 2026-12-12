@@ -1,4 +1,4 @@
-# SPEC-0022: Conversa com NPCs
+# SPEC-0028: Conversa com NPCs
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@ NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, t
 
 ## 3. Fora de escopo
 
-- Lojas (SPEC-0024).
+- Lojas (SPEC-0029).
 - Marcas no minimapa, barra de progresso, música e sons pedidos pelo NPC.
 - Links de item e de navegação no texto (só o nome aparece).
 
@@ -41,7 +41,7 @@ NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, t
 | FR-8 | M | Durante a conversa o personagem não anda nem ataca. Clicar em outro NPC não faz nada. | Clicar no chão com a caixa aberta não move o personagem. | Pendente |
 | FR-9 | M | A conversa fecha quando o servidor manda, na troca de mapa e ao morrer. | Uma Kafra que teleporta não deixa caixa aberta no mapa novo. | Pendente |
 | FR-10 | M | As caixas são arrastáveis e têm a posição lembrada, sem barra de título nem X, como no original. | Mover a caixa e falar de novo a mostra no mesmo lugar. | Pendente |
-| FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0024), o pedido de abrir uma é encerrado e o personagem volta a agir. | Falar com um vendedor não deixa o personagem preso. | Pendente |
+| FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0029), o pedido de abrir uma é encerrado e o personagem volta a agir. | Falar com um vendedor não deixa o personagem preso. | Pendente |
 
 ## 5. Critérios de sucesso
 
@@ -52,7 +52,7 @@ NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, t
 
 ## 6. Premissas e restrições
 
-- Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
+- Cliente Unity, `PACKETVER` 20220406, servidor Hercules ou rAthena (ver [RATHENA.md](../RATHENA.md)). Interface em UI Toolkit.
 - O texto, as opções e as regras (distância, taxa, o que cada opção faz) são do script do servidor.
 - As imagens e ilustrações vêm dos dados do cliente.
 - FR-10 é uma exceção à SPEC-0018 FR-1 (barra de título e X).

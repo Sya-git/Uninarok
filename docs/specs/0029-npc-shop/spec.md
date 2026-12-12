@@ -1,11 +1,11 @@
-# SPEC-0024: Loja de NPC (comprar e vender)
+# SPEC-0029: Loja de NPC (comprar e vender)
 
 | | |
 |---|---|
 | **Status** | Draft |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
-| **Depends on** | [SPEC-0022](../0022-npc-dialog/spec.md) (clique no NPC), [SPEC-0021](../0021-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
+| **Depends on** | [SPEC-0022](../0022-chat/spec.md) (mensagens), [SPEC-0028](../0028-npc-dialog/spec.md) (clique no NPC), [SPEC-0026](../0026-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
 | **Reference** | [Packets](../0001-networking-core/Packets/INDEX.md) |
 | **Plan** | plan.md |
 | **Tasks** | tasks.md |
@@ -37,10 +37,10 @@ A loja é onde o jogador troca zeny por itens com um NPC. Ele escolhe comprar ou
 | FR-5 | S | Na venda, uma opção dispensa a pergunta de quantidade e move a pilha inteira. `Alt`+botão direito faz o mesmo para um item. A opção é lembrada neste computador. | Com a opção ligada, arrastar 50 itens os move de uma vez. | Pendente |
 | FR-6 | M | Quando o preço tem desconto ou sobrepreço, mostra `preço → preço final`, e o total usa o final. | Um Mercador com Desconto vê os dois valores. | Pendente |
 | FR-7 | M | Os valores têm separador de milhar. A janela mostra o total e o zeny do jogador. A compra não aceita passar do zeny disponível. | Com 100z, não é possível pôr na lista mais do que 100z. | Pendente |
-| FR-8 | M | Confirmar envia a lista toda de uma vez e encerra a loja. Sucesso atualiza inventário e zeny. Falha (zeny, peso, espaço ou quantidade) mostra um aviso com o motivo, e nada muda. | Comprar acima do peso mostra o aviso de peso. | Pendente |
+| FR-8 | M | Confirmar envia a lista toda de uma vez e encerra a loja. Sucesso atualiza inventário e zeny. Falha (zeny, peso, espaço ou quantidade) mostra o motivo no chat, e nada muda. | Comprar acima do peso mostra a mensagem de peso no chat. | Pendente |
 | FR-9 | M | `Cancelar`, o X e o `Esc` encerram a loja, sem negociar. Ela também fecha na troca de mapa e ao morrer. | Após cancelar, o jogador fala de novo com o NPC. | Pendente |
 | FR-10 | M | Com a loja aberta o personagem não anda nem ataca. | Clicar no chão não move o personagem. | Pendente |
-| FR-11 | M | Tooltip e botão direito nos itens funcionam como no inventário (SPEC-0021 FR-8 e FR-9). | Botão direito numa faca da loja abre a descrição. | Pendente |
+| FR-11 | M | Tooltip e botão direito nos itens funcionam como no inventário (SPEC-0026 FR-8 e FR-9). | Botão direito numa faca da loja abre a descrição. | Pendente |
 | FR-12 | S | A altura das listas é ajustável, de 2 a 9 linhas, e é lembrada, como a posição das janelas. | Reabrir a loja mantém o tamanho. | Pendente |
 
 ## 5. Critérios de sucesso
@@ -52,9 +52,9 @@ A loja é onde o jogador troca zeny por itens com um NPC. Ele escolhe comprar ou
 
 ## 6. Premissas e restrições
 
-- Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
+- Cliente Unity, `PACKETVER` 20220406, servidor Hercules ou rAthena (ver [RATHENA.md](../RATHENA.md)). Interface em UI Toolkit.
 - Preços, desconto, sobrepreço e o que pode ser vendido vêm do servidor.
-- O zeny aparece na loja porque o projeto não tem outra janela que o mostre.
+- O zeny aparece também na loja, mesmo com a janela de informações básicas (SPEC-0025).
 - O comportamento das listas (FR-4, FR-5, FR-10, FR-12) vem do roBrowserLegacy; o responsável o confirma no jogo.
 
 ## 7. Perguntas em aberto

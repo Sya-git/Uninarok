@@ -1,4 +1,4 @@
-# SPEC-0021: Janela de inventário
+# SPEC-0026: Janela de inventário
 
 | | |
 |---|---|
@@ -23,15 +23,15 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 ## 3. Fora de escopo
 
 - Armazém, carrinho, troca, venda e compra, correio.
-- Janela de equipamento. Sem ela não há como desequipar, só trocar.
-- Colocar carta em equipamento.
-- Lista de itens para identificar (aberta pela lupa ou pela skill Identificar).
+- Janela de equipamento (SPEC-0027).
+- Colocar carta em equipamento (SPEC-0038).
+- Lista de itens para identificar (aberta pela lupa ou pela skill Identificar) (SPEC-0038).
 - Zeny.
-- Comparação com o item equipado.
+- Comparação com o item equipado (SPEC-0038).
 - Expandir o número de espaços (a janela só respeita o limite do servidor).
 - Ordenar, buscar e travar itens contra negociação.
 - Link de item no chat.
-- Prefixos e sufixos de carta no nome do item.
+- Prefixos e sufixos de carta no nome do item (SPEC-0038).
 
 ## 4. Requisitos
 
@@ -54,7 +54,7 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 | FR-13 | M | Arrastar um item para a aba `Fav` o favorita; arrastá-lo de `Fav` para outra aba o desfavorita e ele volta à aba do seu tipo. O favorito é guardado no servidor. | Após sair e entrar de novo, o item continua em `Fav`. | Pendente |
 | FR-14 | M | A aba, o tamanho e o estado minimizado são lembrados neste computador. | Reabrir o jogo mantém os três. | Pendente |
 | FR-15 | M | `Ctrl`+botão direito em um item não identificado o identifica, gastando uma lupa do inventário. Vale para qualquer classe e não usa a skill Identificar. Sem lupa, nada acontece. | Com 2 lupas, identificar uma arma a revela e deixa 1 lupa. Sem lupa, a arma continua não identificada. | Pendente |
-| FR-16 | M | Se o servidor pede para escolher um item em uma lista de identificação (fora de escopo), o cliente cancela o pedido, para o personagem não ficar preso. | Depois de usar a lupa por duplo clique, o personagem continua andando e a lupa não é gasta. | Pendente |
+| FR-16 | M | Se o servidor pede para escolher um item em uma lista de identificação, o cliente, até a SPEC-0038, cancela o pedido, para o personagem não ficar preso. | Depois de usar a lupa por duplo clique, o personagem continua andando e a lupa não é gasta. | Pendente |
 | FR-17 | M | O rodapé mostra o peso (`atual / máximo`) e os espaços usados (`n / limite`). O peso fica laranja a partir do limite de "pesado" informado pelo servidor e vermelho a partir de 90%. | Com o servidor em 70%, o peso fica laranja em 70% e vermelho em 90%. Mudar o limite no servidor muda o cliente sem novo build. | Pendente |
 | FR-18 | M | Arrastar um consumível, equipamento ou munição do inventário para um slot da barra de atalhos o guarda no servidor. O item continua no inventário. Os slots se trocam e esvaziam como os de skill. | Após reentrar no jogo, a poção continua no slot. | Pendente |
 | FR-19 | M | O slot com item mostra o ícone e o total que o jogador carrega. Sem nenhum, fica cinza com `0`, e volta ao normal ao receber outro. | Gastar a última poção deixa o slot cinza. | Pendente |
@@ -69,10 +69,10 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 
 ## 6. Premissas e restrições
 
-- Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
+- Cliente Unity, `PACKETVER` 20220406, servidor Hercules ou rAthena (ver [RATHENA.md](../RATHENA.md)). Interface em UI Toolkit.
 - O inventário pertence ao jogo; a janela o mostra e repassa os pedidos do jogador.
 - Os itens na barra (FR-18 a FR-20) substituem o fora de escopo da SPEC-0020 sobre itens (slot com item vazio).
-- O limite de "pesado" é configurado no servidor, por classe, e enviado ao cliente (`0x0ADE`). O Hercules local está em 50%.
+- O limite de "pesado" é configurado no servidor, por classe, e enviado ao cliente (`0x0ADE`). O valor padrão varia por servidor (50% no Hercules local, 70% no rAthena).
 - A identificação do FR-15 usa o pedido de um clique (`0x0A35`); a lupa é a `611` ou a lupa de novato.
 - O servidor permite até 200 espaços; o limite em uso vem dele (100 sem expansão).
 - Peso, alcance, mapas e itens que não podem ser largados ou usados são regras do servidor.

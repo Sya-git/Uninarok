@@ -1,11 +1,11 @@
-# SPEC-0023: Janela de armazém
+# SPEC-0030: Janela de armazém
 
 | | |
 |---|---|
 | **Status** | Draft |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
-| **Depends on** | [SPEC-0022](../0022-npc-dialog/spec.md) (conversa com a Kafra), [SPEC-0021](../0021-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
+| **Depends on** | [SPEC-0028](../0028-npc-dialog/spec.md) (conversa com a Kafra), [SPEC-0026](../0026-inventory-window/spec.md) (inventário, caixa de quantidade, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
 | **Reference** | [Packets](../0001-networking-core/Packets/INDEX.md) |
 | **Plan** | plan.md |
 | **Tasks** | tasks.md |
@@ -36,7 +36,7 @@ O armazém é o depósito de itens da conta, compartilhado entre os personagens.
 | FR-2 | M | O X, o botão de fechar e o `Esc` pedem ao servidor o fechamento; a janela fecha quando ele confirma. Ela também fecha quando o servidor fecha o armazém (troca de mapa, teleporte). | Após fechar, o personagem anda e o armazém pode ser reaberto. | Pendente |
 | FR-3 | M | Com o armazém aberto, o personagem não anda, não ataca, não pega nem larga itens. | Clicar no chão não move o personagem. | Pendente |
 | FR-4 | M | As abas são: `Item` (consumíveis), `Kafra` (itens de cash), `Armad.` (armaduras, equipamentos sombrios, ovos de pet), `Mão` (armas, acessórios de pet), `Muniç.`, `Carta` e `Etc.` (o resto). | Poção em `Item`, faca em `Mão`, flecha em `Muniç.`, carta em `Carta`. | Pendente |
-| FR-5 | M | Os itens aparecem em grade, com ícone e quantidade, na ordem do servidor. Tooltip e botão direito funcionam como no inventário (SPEC-0021 FR-8 e FR-9). | Botão direito numa arma guardada abre a descrição dela. | Pendente |
+| FR-5 | M | Os itens aparecem em grade, com ícone e quantidade, na ordem do servidor. Tooltip e botão direito funcionam como no inventário (SPEC-0026 FR-8 e FR-9). | Botão direito numa arma guardada abre a descrição dela. | Pendente |
 | FR-6 | M | O jogador redimensiona a janela só na altura, de 8 a 17 linhas. Itens que não cabem são vistos por rolagem. | Arrastar o canto muda o número de linhas; a largura não muda. | Pendente |
 | FR-7 | M | O rodapé mostra `itens guardados / limite`, com os números do servidor. | Guardar um item novo soma 1. Somar a uma pilha existente não muda o número. | Pendente |
 | FR-8 | M | Arrastar do inventário para o armazém guarda; do armazém para o inventário retira. Em pilha com mais de 1, a caixa de quantidade aparece, já com o total; cancelar não move nada. | Guardar 5 de 20 poções deixa 15 no inventário e 5 no armazém. | Pendente |
@@ -56,8 +56,8 @@ O armazém é o depósito de itens da conta, compartilhado entre os personagens.
 
 ## 6. Premissas e restrições
 
-- Cliente Unity, `PACKETVER` 20220406 (Hercules). Interface em UI Toolkit.
-- O limite padrão do Hercules é 600 itens.
+- Cliente Unity, `PACKETVER` 20220406, servidor Hercules ou rAthena (ver [RATHENA.md](../RATHENA.md)). Interface em UI Toolkit.
+- O limite e o nome do armazém vêm do servidor (padrão de 600 itens nos dois).
 - Quem abre o armazém é o servidor (NPC ou comando). O cliente não tem pedido próprio para abrir.
 - `@storage` é um comando do servidor. Quem pode usá-lo é definido por grupo em `conf/groups.conf`; o grupo de jogadores não o tem por padrão. A linha de comando que o envia é só de desenvolvimento.
 - O Hercules só entrega a lista ordenada por item se `client_sort_storage` estiver ligado; o local está desligado.
