@@ -208,8 +208,9 @@ Emenda aprovada pelo responsável ao pedir a correção. Plan §4.5 (nota da 2ª
 - [x] **T7.3** [core] Barra de rolagem da lista sem vazar: `SkillWindow.uss` com `overflow: hidden` e `width: 9px` no scroller, no slider, no drag-container e no tracker (`min-width: 0`, sem margem). Plan §4.9. (FR-9)
   *Done when:* teste novo mede em PlayMode que o `worldBound` do scroller e dos seus filhos fica dentro da janela (xMax ≤ borda direita da janela − 4) em lista; `SkillWindowListPlayTests` segue passando.
 
-- [ ] **T7.4** [quick] Rodar as classes `SkillWindowPlayTests`, `SkillWindowListPlayTests`, `SkillWindowPortraitPlayTests`, `SkillWindowAllocationPlayTests`, `SkillDescriptionPlayTests`, `SkillIconCachePlayTests`, `UiSkinPlayTests`, `UiWindowPlayTests` e conferir no `Logs/Editor.log` que não há warnings novos. (FR-1, FR-9)
+- [x] **T7.4** [quick] Rodar as classes `SkillWindowPlayTests`, `SkillWindowListPlayTests`, `SkillWindowPortraitPlayTests`, `SkillWindowAllocationPlayTests`, `SkillDescriptionPlayTests`, `SkillIconCachePlayTests`, `UiSkinPlayTests`, `UiWindowPlayTests` e conferir no `Logs/Editor.log` que não há warnings novos. (FR-1, FR-9)
   *Done when:* todas passam e o log não tem warning novo.
+  *Resultado:* PlayMode, 8/8 classes passando (SkillWindowPlayTests 13/13; SkillWindowListPlayTests 12/12; SkillWindowPortraitPlayTests 5/5; SkillWindowAllocationPlayTests 2/2; SkillDescriptionPlayTests 14/14; SkillIconCachePlayTests 3/3; UiSkinPlayTests 2/2; UiWindowPlayTests 8/8; 0 falhas, 0 ignorados). Log: nenhum warning nos arquivos alterados.
 
 ## Acceptance by the owner (not tasks)
 
