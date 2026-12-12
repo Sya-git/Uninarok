@@ -354,6 +354,42 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(54f, _view.TabHeader(SkillTab.First).worldBound.height, 0.5f, "e 54 de altura");
         }
 
+        // O corte (overflow hidden de um ancestral) aparece no worldClip interno; lido por reflexão, só no teste.
+        static Rect WorldClip(VisualElement e)
+        {
+            const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            return (Rect)typeof(VisualElement).GetProperty("worldClip", all).GetValue(e);
+        }
+
+        [UnityTest]
+        public IEnumerator TabHeaders_SitOutsideTheLeftEdge_AndNoAncestorClipsThem()
+        {
+            OpenWindow(points: 1);
+            yield return Frames();
+
+            Rect window = _view.Window.worldBound;
+            int measured = 0;
+            foreach (SkillTab tab in new[] { SkillTab.First, SkillTab.Second, SkillTab.Etc })
+            {
+                VisualElement header = _view.TabHeader(tab);
+                if (header.resolvedStyle.display == DisplayStyle.None) continue;   // a classe da fixture (Acolyte) não tem a aba 2a
+                measured++;
+                Rect box = header.worldBound;
+                Assert.AreEqual(window.xMin - 17f, box.xMin, 0.5f, $"aba {tab}: 17 px à esquerda da janela");
+                Assert.AreEqual(17f, box.width, 0.5f, $"aba {tab}: 17 de largura");
+                Assert.Less(box.xMax, window.xMin + 1.5f, $"aba {tab}: toda fora da borda esquerda");
+                for (VisualElement a = header; a != null; a = a.parent)
+                {
+                    Rect clip = WorldClip(a);
+                    Assert.IsTrue(clip.xMin <= box.xMin + 0.5f && clip.xMax >= box.xMax - 0.5f && clip.yMin <= box.yMin + 0.5f && clip.yMax >= box.yMax - 0.5f,
+                        $"aba {tab}: o clip de '{a.name}' ({a.GetType().Name}) {clip} corta a aba {box}");
+                }
+            }
+            Assert.GreaterOrEqual(measured, 2, "ao menos 1a e Etc visíveis");
+            Assert.AreEqual(window.yMin + 6f, _view.TabHeader(SkillTab.First).worldBound.yMin, 1f, "primeira aba 6 px abaixo do topo");
+            Assert.AreSame(_view.Window, _view.TabHeaders.parent, "contêiner dos cabeçalhos direto na janela");
+        }
+
         [UnityTest]
         public IEnumerator Cell_LevelText_IsNotBold_DarkGray_AndOnlyTheLowerChosenIsPinkAndBold()
         {

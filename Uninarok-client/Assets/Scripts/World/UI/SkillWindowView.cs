@@ -63,6 +63,10 @@ namespace Uninarok.World.UI
             AddPool(SkillTab.Second, "2\na");
             AddPool(SkillTab.Etc, "E\nt\nc");
             _tabs.activeTabChanged += OnActiveTabChanged;
+            // T7.2: os cabeçalhos ficam fora da borda esquerda; reparentados para a janela, saem da área do TabView (que cortava x < 0).
+            TabHeaders = _tabs.Q(className: "unity-tab-view__header-container");
+            TabHeaders.AddToClassList("skill-tab-headers");
+            Window.Add(TabHeaders);
 
             // FR-8: o personagem sentado no canto inferior esquerdo; quem o desenha é o SkillWindowPortrait (PLAN-0019 4.8).
             PortraitImage = new Image { name = "skill-portrait", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill };
@@ -100,6 +104,9 @@ namespace Uninarok.World.UI
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>O contêiner dos cabeçalhos das abas, filho direto da janela (T7.2).</summary>
+        internal VisualElement TabHeaders { get; }
 
         internal VisualElement LeftBorder { get; }
         internal VisualElement RightBorder { get; }

@@ -37,10 +37,10 @@
     flex-direction: row;
 }
 
-.skill-tabs .unity-tab-view__header-container {
+.skill-window .skill-tab-headers {
     position: absolute;
     left: -17px;
-    top: -14px;
+    top: 6px;
     width: 17px;
     flex-direction: column;
     background-color: rgba(0, 0, 0, 0);
