@@ -96,7 +96,7 @@ namespace Uninarok.World.UI
 
         public UiWindow Window { get; }
 
-        /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 32 × 55, embaixo à esquerda).</summary>
+        /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 56 × 80, embaixo à esquerda).</summary>
         public Image PortraitImage { get; }
 
         /// <summary>

@@ -212,8 +212,8 @@
     position: absolute;
     left: 6px;
     bottom: 0;
-    width: 32px;
-    height: 55px;
+    width: 56px;
+    height: 80px;
 }
 
 /* Rodapé (dentro do rodapé da base) */

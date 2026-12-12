@@ -16,14 +16,17 @@ namespace Uninarok.World.UI
     public sealed class SkillWindowPortrait : IDisposable
     {
         /// <summary>A área do portrait em pixels de referência (a textura é essa área vezes a escala do painel).</summary>
-        public const float AreaWidth = 32f, AreaHeight = 55f;
+        public const float AreaWidth = 56f, AreaHeight = 80f;
+        /// <summary>Pixels de sprite por unidade do Unity (<c>RoSpriteRules.PixelsPerUnit</c>).</summary>
+        public const float PixelsPerUnit = 70f;
         /// <summary>A posição da cópia no mundo: longe de qualquer mapa (D22).</summary>
         public const float FarY = -10000f;
         /// <summary>FR-8: o /doridori dura 2 s e vira a cabeça a cada 150 ms, a começar pela esquerda.</summary>
         public const float DoridoriSeconds = 2f, DoridoriStepSeconds = 0.15f;
 
-        // A câmera é a do UnitPreviewStage (15° de campo, mesma esfera de órbita); o ajuste fino é da conferência visual (P6).
-        const float FieldOfView = 15f, Pitch = 50f, Distance = 12f, LookHeight = 0.55f;
+        // Câmera ortográfica (D36): 1 pixel do sprite = 1 pixel da interface, qualquer que seja a escala do painel (a textura cresce com
+        // a escala; o tamanho ortográfico não). LookHeight põe os pés ~13 px acima da base da área; ShiftX (0) deixa o corpo a ~6 px da borda esquerda (medido no sprite sentado).
+        const float Pitch = 50f, Distance = 12f, LookHeight = 0.223f, ShiftX = 0f;
         static readonly Quaternion CameraRotation = Quaternion.Euler(Pitch, 0f, 0f);
 
         readonly UnitLoader _loader;
@@ -71,10 +74,10 @@ namespace Uninarok.World.UI
             var go = new GameObject("Skill Window Portrait Camera") { layer = _layer };
             go.transform.SetParent(_root.transform, false);
             go.transform.localRotation = CameraRotation;
-            go.transform.localPosition = new Vector3(0f, LookHeight, 0f) - go.transform.forward * Distance;
+            go.transform.localPosition = new Vector3(ShiftX, LookHeight, 0f) - go.transform.forward * Distance;
             _camera = go.AddComponent<Camera>();
-            _camera.orthographic = false;
-            _camera.fieldOfView = FieldOfView;
+            _camera.orthographic = true;
+            _camera.orthographicSize = AreaHeight * 0.5f / PixelsPerUnit;
             _camera.nearClipPlane = 0.5f;
             _camera.farClipPlane = 150f;
             _camera.clearFlags = CameraClearFlags.SolidColor;

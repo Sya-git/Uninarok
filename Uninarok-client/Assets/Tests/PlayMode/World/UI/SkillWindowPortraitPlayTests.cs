@@ -78,7 +78,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(new Color(0f, 0f, 0f, 0f), camera.backgroundColor, "fundo transparente");
             Assert.AreSame(texture, camera.targetTexture);
             Assert.AreSame(texture, _image.image, "o Image mostra a textura");
-            Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaWidth), texture.width, "a área 32 x 55, na escala 1 de um Image fora do painel");
+            Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaWidth), texture.width, "a área 56 x 80, na escala 1 de um Image fora do painel");
             Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaHeight), texture.height);
 
             _portrait.Close();
@@ -96,6 +96,48 @@ namespace Uninarok.World.PlayTests
             Assert.IsNotNull(_portrait.Camera);
             Assert.AreSame(copy, _portrait.View, "o UnitView é reaproveitado");
             Assert.IsTrue(copy.gameObject.activeSelf);
+        }
+
+        // FR-8 (D36): o corpo sentado sai em 1:1, cerca de 49 x 70 px (captura do cliente original: 49 x 71), a ~6 px da borda esquerda da área.
+        [UnityTest]
+        public IEnumerator RenderedBody_IsAbout49x70Pixels_AtAbout6PxFromTheLeftEdge()
+        {
+            _portrait.SetLook(Novice());
+            _portrait.Open(_image);
+            Assert.IsTrue(_portrait.Camera.orthographic, "câmera ortográfica");
+            Assert.AreEqual(SkillWindowPortrait.AreaHeight / 2f / 70f, _portrait.Camera.orthographicSize, 1e-5f, "1 px de sprite = 1 px da interface");
+            for (int i = 0; i < 120 && !_portrait.View.Loaded; i++) { _portrait.Tick(0.016f); yield return null; }
+            Assert.IsTrue(_portrait.View.Loaded, "a aparência carregou");
+            for (int i = 0; i < 5; i++) { _portrait.Tick(0.016f); yield return null; }
+            yield return new WaitForEndOfFrame();
+
+            RenderTexture rt = _portrait.Texture;
+            var previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            var readable = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
+            readable.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            readable.Apply();
+            RenderTexture.active = previous;
+
+            int minX = int.MaxValue, maxX = -1, minY = int.MaxValue, maxY = -1;
+            Color32[] pixels = readable.GetPixels32();
+            Object.Destroy(readable);
+            for (int y = 0; y < rt.height; y++)
+                for (int x = 0; x < rt.width; x++)
+                    if (pixels[y * rt.width + x].a > 8)
+                    {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+            Assert.GreaterOrEqual(maxX, 0, "algo foi desenhado");
+            int w = maxX - minX + 1, h = maxY - minY + 1;
+            Debug.Log("[Portrait bbox] x=" + minX + " w=" + w + " h=" + h + " feetAboveBottom=" + minY + " (textura " + rt.width + "x" + rt.height + ")");
+            Assert.AreEqual(49, w, 3, "largura do corpo");
+            Assert.AreEqual(70, h, 3, "altura do corpo");
+            Assert.AreEqual(6, minX, 3, "borda esquerda relativa à área");
+            Assert.That(minY, Is.InRange(8, 18), "pés perto da base da área");
         }
 
         [UnityTest]
