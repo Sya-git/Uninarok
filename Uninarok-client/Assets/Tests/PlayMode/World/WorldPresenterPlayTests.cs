@@ -963,6 +963,52 @@ namespace Uninarok.World.PlayTests
             Destroy(cues);
         }
 
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator Sounds_ABareSwing_PlaysOnceWhenTheAttackMotionStarts()
+        {
+            var centre = new FakeSoundCentre(); // sem nomes registrados: só o som do soco pode tocar
+            var hits = ScriptableObject.CreateInstance<WeaponHitSounds>();
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            hits.BareSwing.Sound = cue;
+            _presenter.Sounds = new UnitSounds(centre, null, hits);
+
+            Poring(1, 13, 20);
+            Novice(2, 12, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(1);
+            yield return Loaded(2);
+            var timeline = Combat(out var settings);
+            var novice = _presenter.ViewOf(2);
+            centre.Clear();
+
+            timeline.Add(Hit(2, 1, 1000));
+            At(timeline, 1000);
+            Assert.AreEqual((int)PcAnimation.Attack1, novice.AnimationNumber, "o movimento começou");
+            var played = CallsOf(centre, SoundCallKind.PlayOn);
+            Assert.AreEqual(1, played.Count, "ao iniciar o movimento");
+            Assert.AreSame(cue, played[0].Cue);
+            Assert.AreSame(novice.transform, played[0].Unit);
+
+            At(timeline, 1100);
+            At(timeline, 1500);
+            At(timeline, 1800);
+            Assert.AreEqual(1, CallsOf(centre, SoundCallKind.PlayOn).Count, "uma vez");
+
+            timeline.Add(Hit(1, 2, 2000)); // o golpe de um monstro não é soco
+            At(timeline, 2000);
+            Assert.AreEqual(MotionKind.Attack, timeline.MotionOf(SlotOf(1)).Kind);
+            Assert.AreEqual(1, CallsOf(centre, SoundCallKind.PlayOn).Count);
+            UnityEngine.Object.Destroy(settings);
+            UnityEngine.Object.Destroy(hits);
+            UnityEngine.Object.Destroy(cue);
+        }
+
+        int SlotOf(uint id)
+        {
+            Assert.IsTrue(_model.TryGetSlot(id, out int slot));
+            return slot;
+        }
+
         sealed class BowWeapons : IWeaponTypes
         {
             public int TypeOf(int job, int right, int left) => right;

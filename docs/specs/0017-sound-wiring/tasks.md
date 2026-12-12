@@ -52,7 +52,7 @@
 - [x] **T4.3** [core] Ligar `UnitSounds` ao `WorldPresenter` (campo `Sounds` opcional; `NewView` assina `FrameEvent` e `PartsLoaded` com métodos do presenter; `Show` chama `Preload` e não reanima um morto; `ReleaseAll` chama `ForgetPreloads`) e ao `WorldBootstrap` (`UsePresenter` cria `UnitSounds`; `Connect` assina `HitShown` logo após `UseCombat`) (plano §4.3, §4.5). Ampliar `WorldPresenterPlayTests` e `WorldBootstrapPlayTests`. (FR-1, FR-3, FR-5)
   *Done when:* `WorldPresenterPlayTests` passa: preload ao aparecer e na view própria após troca de mapa; view pré-criada soa; morto em slot reaproveitado não cai nem soa. `WorldBootstrapPlayTests` passa: um número de dano toca o som no alvo.
 
-- [ ] **T4.4** [core] Em `WorldPresenter`, chamar `Sounds.PlayBareSwing(view)` ao iniciar a animação de um `MotionKind.Attack` com `BareSwing` (plano §4.6). Ampliar `WorldPresenterPlayTests`. (FR-6)
+- [x] **T4.4** [core] Em `WorldPresenter`, chamar `Sounds.PlayBareSwing(view)` ao iniciar a animação de um `MotionKind.Attack` com `BareSwing` (plano §4.6). Ampliar `WorldPresenterPlayTests`. (FR-6)
   *Done when:* `WorldPresenterPlayTests` passa no caso do soco: toca ao iniciar o movimento, uma vez.
 
 ## Fase 5: Importador e dados

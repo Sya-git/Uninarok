@@ -278,6 +278,7 @@ namespace Uninarok.World.View
                     view.Speed = 1f;
                     view.PlayFor(m.AttackNumber == 3 ? PcAnimation.Attack3 : m.AttackNumber == 2 ? PcAnimation.Attack2 : PcAnimation.Attack1, m.DurationMs, PlayMode.OnceHold);
                     _inMotion[slot] = true;
+                    if (m.BareSwing) Sounds?.PlayBareSwing(view); // SPEC-0017 FR-6: no início do movimento, acertando ou errando
                     break;
                 case MotionKind.Hurt:
                     view.Speed = 1f;
