@@ -6,7 +6,7 @@ namespace Uninarok.Units.Tests
     // TASKS-0009 T3.2 (FR-5, FR-7, FR-8; PLAN-0009 4.4, D9, D19)
     public class UnitClockTests
     {
-        static SpriteAnimation.ActionData Action(int frames, float ms) => new SpriteAnimation.ActionData { FrameCount = frames, FrameMs = ms };
+        static SpriteAnimation.ActionData Action(int frames, float ms = 100f) => new SpriteAnimation.ActionData { FrameCount = frames, FrameMs = ms };
 
         static UnitClock Clock(PlayMode mode = PlayMode.Loop, int animation = (int)PcAnimation.Walk)
         {
@@ -204,6 +204,160 @@ namespace Uninarok.Units.Tests
             Assert.That(c.Advance(0f, body, -1, out _), Is.EqualTo(4));
             Assert.That(c.Advance(160f, body, -1, out _), Is.EqualTo(5), "300 ms over the 2 frames of the slice");
             Assert.That(c.Advance(200f, body, -1, out _), Is.EqualTo(5));
+        }
+
+        // TASKS-0017 T1.1 (SPEC-0017 FR-2; PLAN-0017 4.1): os quadros em que a animação entrou, um caso por linha da tabela.
+
+        // Os quadros atravessados pelo passo, do mais antigo ao atual.
+        static int[] Step(ref UnitClock c, float deltaMs, in SpriteAnimation.ActionData body, int head = -1)
+        {
+            c.Advance(deltaMs, body, head, out _);
+            var frames = new int[c.Entered];
+            for (int k = 0; k < frames.Length; k++) frames[frames.Length - 1 - k] = c.EnteredFrame(k);
+            return frames;
+        }
+
+        [Test]
+        public void UnitClock_Entered_FirstAdvanceAfterPlay_CountsTheFirstPosition()
+        {
+            var body = Action(8);
+            var c = Clock();
+            Assert.That(Step(ref c, 0f, body), Is.EqualTo(new[] { 0 }));
+            Assert.That(c.Started, Is.True);
+            Assert.That(Step(ref c, 50f, body), Is.Empty, "still on it");
+            Assert.That(c.Started, Is.False);
+
+            c.Play((int)PcAnimation.Walk, PlayMode.Loop);
+            Assert.That((c.Entered, c.Started), Is.EqualTo((0, false)), "nothing before the Advance");
+            Assert.That(Step(ref c, 250f, body), Is.EqualTo(new[] { 0, 1, 2 }), "the first one and those a long step went over");
+            Assert.That(c.Started, Is.True);
+        }
+
+        [Test]
+        public void UnitClock_Entered_Loop_OnePerFramePassed_WrapIncluded()
+        {
+            var body = Action(4);
+            var c = Clock();
+            var all = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < 24; i++) all.AddRange(Step(ref c, i == 0 ? 0f : 50f, body));
+            Assert.That(all, Is.EqualTo(new[] { 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 }), "three cycles");
+
+            Assert.That(Step(ref c, 250f, body), Is.EqualTo(new[] { 0, 1, 2 }), "skipped frames and the wrap");
+            Assert.That(Step(ref c, 1000f, body), Has.Length.EqualTo(4), "at most one cycle");
+
+            var one = Action(1);
+            c.Play((int)PcAnimation.Walk, PlayMode.Loop);
+            Assert.That(Step(ref c, 0f, one), Is.EqualTo(new[] { 0 }));
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.That(Step(ref c, 50f, one), Is.Empty);
+                Assert.That(Step(ref c, 50f, one), Is.EqualTo(new[] { 0 }), "a loop of one frame enters it again");
+            }
+        }
+
+        [TestCase(PlayMode.OnceHold)]
+        [TestCase(PlayMode.OnceEnd)]
+        public void UnitClock_Entered_Once_UpToTheLastFrame_ThenNone(PlayMode mode)
+        {
+            var body = Action(4);
+            var c = Clock(mode, (int)PcAnimation.Attack1);
+            Assert.That(Step(ref c, 0f, body), Is.EqualTo(new[] { 0 }));
+            Assert.That(Step(ref c, 150f, body), Is.EqualTo(new[] { 1 }));
+            Assert.That(Step(ref c, 1000f, body), Is.EqualTo(new[] { 2, 3 }), "no wrap");
+            for (int i = 0; i < 5; i++) Assert.That(Step(ref c, 100f, body), Is.Empty, "parked on the last frame");
+
+            c.Play((int)PcAnimation.Attack1, mode);
+            Step(ref c, 350f, body);
+            Assert.That(Step(ref c, 50f, body), Is.Empty, "the end of the last frame is not an entry");
+            Assert.That(c.Finished, Is.True);
+
+            c.Play((int)PcAnimation.Attack1, mode);
+            Step(ref c, 250f, body);
+            Assert.That(Step(ref c, 100f, Action(2)), Is.Empty, "turned to fewer frames");
+        }
+
+        [Test]
+        public void UnitClock_Entered_FitMs_ByTime_TurningIsNotAnEntry()
+        {
+            var body = Action(8, 77f);
+            var other = Action(6, 77f);
+            var c = Clock(PlayMode.OnceEnd, (int)PcAnimation.Attack1);
+            c.FitMs = 80;
+            Assert.That(Step(ref c, 0f, body), Is.EqualTo(new[] { 0 }));
+            Assert.That(Step(ref c, 45f, body), Is.EqualTo(new[] { 1, 2, 3, 4 }), "a fast attack keeps its skipped frames");
+            Assert.That(Step(ref c, 0f, other), Is.Empty, "turning");
+            Assert.That(Step(ref c, 0f, body), Is.Empty, "turning back");
+            Assert.That(Step(ref c, 100f, other), Is.EqualTo(new[] { 4, 5 }), "counted in the action shown");
+            Assert.That(Step(ref c, 100f, body), Is.Empty, "ended");
+
+            c.Play((int)PcAnimation.Walk, PlayMode.Loop);
+            c.FitMs = 400;
+            Assert.That(Step(ref c, 350f, Action(4)), Is.EqualTo(new[] { 0, 1, 2, 3 }));
+            Assert.That(Step(ref c, 100f, Action(4)), Is.EqualTo(new[] { 0 }), "the wrap");
+            Assert.That(Step(ref c, 400f, Action(4)), Is.EqualTo(new[] { 1, 2, 3, 0 }), "a whole cycle");
+            Assert.That(Step(ref c, 4000f, Action(4)), Has.Length.EqualTo(4), "at most one cycle");
+        }
+
+        [Test]
+        public void UnitClock_Entered_AfterSetFrame_IsZero()
+        {
+            var body = Action(4);
+            var c = Clock(PlayMode.OnceHold, (int)PcAnimation.Dead);
+            c.SetFrame(3);
+            Assert.That(Step(ref c, 0f, body), Is.Empty, "already dead when it appears");
+            Assert.That(c.Started, Is.False);
+            Assert.That(Step(ref c, 1000f, body), Is.Empty);
+
+            c.Play((int)PcAnimation.Walk, PlayMode.Loop);
+            Step(ref c, 0f, body);
+            c.SetFrame(2);
+            Assert.That(c.Entered, Is.EqualTo(0));
+            Assert.That(Step(ref c, 0f, body), Is.Empty);
+            Assert.That(Step(ref c, 100f, body), Is.EqualTo(new[] { 3 }), "time goes on from there");
+        }
+
+        [Test]
+        public void UnitClock_Entered_Slice_OnlyItsFrames()
+        {
+            var body = Action(8);
+            var c = Clock();
+            c.SliceFirst = 2;
+            c.SliceCount = 3;
+            Assert.That(Step(ref c, 0f, body), Is.EqualTo(new[] { 2 }));
+            Assert.That(Step(ref c, 300f, body), Is.EqualTo(new[] { 3, 4, 2 }));
+            Assert.That(Step(ref c, 1000f, body), Has.Length.EqualTo(3), "a cycle is the slice");
+
+            c.Play((int)PcAnimation.Attack1, PlayMode.OnceHold);
+            c.FitMs = 200;
+            c.SliceFirst = 4;
+            c.SliceCount = 2;
+            Assert.That(Step(ref c, 150f, body), Is.EqualTo(new[] { 4, 5 }));
+            Assert.That(Step(ref c, 1000f, body), Is.Empty);
+        }
+
+        [Test]
+        public void UnitClock_Freeze_KeepsTheEntry()
+        {
+            var body = Action(6);
+            var c = Clock(PlayMode.OnceHold, (int)PcAnimation.Cast);
+            c.Freeze(2);
+            Assert.That(c.Frozen, Is.True);
+            Assert.That(Step(ref c, 1000f, body), Is.EqualTo(new[] { 2 }));
+            Assert.That(c.Started, Is.True);
+            for (int i = 0; i < 5; i++) Assert.That(Step(ref c, 1000f, body), Is.Empty);
+        }
+
+        [Test]
+        public void UnitClock_Entered_HeadFrames_OnePerTick_ShowTheHeadFacing()
+        {
+            var body = Action(3);
+            var c = Clock(PlayMode.Loop, (int)PcAnimation.Idle);
+            int head = (int)HeadFacing.Left;
+            Assert.That(Step(ref c, 0f, body, head), Is.EqualTo(new[] { head }));
+            Assert.That(c.Started, Is.True);
+            Assert.That(Step(ref c, 200f, body, head), Is.EqualTo(new[] { head, head }));
+            Assert.That(c.Started, Is.False);
+            Assert.That(Step(ref c, 0f, body, (int)HeadFacing.Right), Is.Empty, "turning the head");
         }
     }
 

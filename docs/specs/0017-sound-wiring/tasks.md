@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - `AddressableAssetSettings.asset` e `AssetGroups/audio.asset` têm alterações locais do dono: ficam como estão e fora de todo commit. Nenhuma tarefa os toca.
@@ -16,7 +16,7 @@
 
 ## Fase 1: Quadros e eventos das unidades
 
-- [ ] **T1.1** [core] Implementar em `UnitClock` os quadros em que a animação entrou (`Entered`, `Started`, `EnteredFrame`, `Freeze`, plano §4.1) e ampliar `UnitClockTests`, com um caso por linha da tabela de §4.1. (FR-2)
+- [x] **T1.1** [core] Implementar em `UnitClock` os quadros em que a animação entrou (`Entered`, `Started`, `EnteredFrame`, `Freeze`, plano §4.1) e ampliar `UnitClockTests`, com um caso por linha da tabela de §4.1. (FR-2)
   *Done when:* `UnitClockTests` passa, com um caso para cada linha da tabela de §4.1, a da fatia incluída.
 
 - [ ] **T1.2** [core] Fazer `UnitView` emitir `FrameEvent` de todas as partes desenhadas, `PartsLoaded` e `AnimationOf` (plano §4.2), deixando de assinar `SpriteActor.FrameEvent`. `PlayFrozen` passa a usar `Freeze`. Escrever `UnitViewSoundEventTests`. (FR-1, FR-2, FR-3)

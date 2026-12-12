@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-11-30 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0007](../0007-spr-act-pal-sprites/spec.md) (animações), [SPEC-0008](../0008-sprite-catalog/spec.md) (importação de tabelas), [SPEC-0009](../0009-unit-display/spec.md) (unidades), [SPEC-0011](../0011-combat/spec.md) (golpes e números de dano), [SPEC-0013](../0013-audio/spec.md) (sons) |

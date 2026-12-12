@@ -1,6 +1,6 @@
 # PLAN-0017: Sons de unidades e de combate
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: centro de áudio do [PLAN-0013](../0013-audio/plan.md), `UnitView` do [PLAN-0009](../0009-unit-display/plan.md), `CombatTimeline` do [PLAN-0011](../0011-combat/plan.md), leitura de tabelas do [PLAN-0008](../0008-sprite-catalog/plan.md). Caminhos relativos a `Uninarok-client/Assets/`.
