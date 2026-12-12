@@ -68,7 +68,7 @@ namespace Uninarok.World.Tests
             if (shown) Assert.AreEqual(rows, _model.Rows, "Rows " + step);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void New_ShowsOnlyBar0_OnTab0()
         {
             _model = new HotbarModel(_prefs);
@@ -78,7 +78,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _warnings);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void FiveCycles_ReturnToTheStart()
         {
             _model = new HotbarModel(_prefs);
@@ -103,7 +103,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Close_ThenCycle_ReopensTheSameBars()
         {
             _prefs.Rows = 3;
@@ -122,7 +122,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(HotbarHidden.Shown, _prefs.Hidden);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void ThreeFewerFromFour_LeaveOne_AndCycleGoesOnFromThere()
         {
             _prefs.Rows = 4;
@@ -138,7 +138,7 @@ namespace Uninarok.World.Tests
             AssertBars(true, 2);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Arrows_StayBetweenOneAndFour()
         {
             _model = new HotbarModel(_prefs);
@@ -160,7 +160,7 @@ namespace Uninarok.World.Tests
             AssertBars(true, 1, "as setas nunca escondem todas");
         }
 
-        [TestCase(HotbarHidden.CycledOff), TestCase(HotbarHidden.ClosedByX), Ignore("pending T3.2")]
+        [TestCase(HotbarHidden.CycledOff), TestCase(HotbarHidden.ClosedByX)]
         public void Arrows_DoNothingWhileHidden(HotbarHidden hidden)
         {
             _prefs.Rows = 2;
@@ -176,7 +176,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, _prefs.Rows);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Prefs_AreRestored()
         {
             _prefs.Tab = 1;
@@ -192,7 +192,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _warnings);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void SelectTab_ChangesAndRemembersTheVersion()
         {
             _model = new HotbarModel(_prefs);
@@ -210,7 +210,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _prefs.Tab);
         }
 
-        [TestCase(-1, 1, 0), TestCase(2, 1, 0), TestCase(0, 0, 0), TestCase(0, 5, 0), TestCase(0, 1, 9), Ignore("pending T3.2")]
+        [TestCase(-1, 1, 0), TestCase(2, 1, 0), TestCase(0, 0, 0), TestCase(0, 5, 0), TestCase(0, 1, 9)]
         public void UnreadablePrefs_FallBackToTheDefault_WithOneWarning(int tab, int rows, int hidden)
         {
             _prefs.Tab = tab;

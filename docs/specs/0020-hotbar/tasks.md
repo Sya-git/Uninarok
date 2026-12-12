@@ -34,7 +34,7 @@
 - [x] **T3.1** [core] Criar `HotbarSlotLook`, `HotbarSlot`, `HotbarHidden`, `IHotbarPrefs` e `HotbarModel` com corpo vazio, e escrever `HotbarModelTests` com `[Ignore]` por tarefa. Plan §4.3, §4.4, §6. (FR-1, FR-3, FR-4, FR-5, FR-7 a FR-12)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
-- [ ] **T3.2** [core] Implementar versão, ciclo do F12, setas, X e gravação em `IHotbarPrefs`. Plan §4.3. (FR-7, FR-8, FR-9, FR-10)
+- [x] **T3.2** [core] Implementar versão, ciclo do F12, setas, X e gravação em `IHotbarPrefs`. Plan §4.3. (FR-7, FR-8, FR-9, FR-10)
   *Done when:* os casos de visibilidade de `HotbarModelTests` passam sem `[Ignore]`.
 
 - [ ] **T3.3** [core] Implementar slots: índice por tecla, `KeyLabel`, nível do slot, `Use`, `Accepts`, `Assign`, `Swap`, `Clear`, e no `Sync` os estados do §4.4 (`NotLearned`, `GlobalDelay`, `Cooldown`) e o SP do slot. Plan §4.3, §4.4, D3, D9, D10. (FR-1, FR-3, FR-4, FR-5, FR-11, FR-12)
