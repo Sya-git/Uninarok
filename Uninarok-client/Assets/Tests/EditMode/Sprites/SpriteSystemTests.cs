@@ -57,13 +57,14 @@ namespace Uninarok.Sprites.Tests
             foreach (var a in actors) a.FrameEvent += (actor, name) => events++;
             for (int i = 0; i < 5; i++) SpriteSystem.Tick(0.03f);   // warm up: first frames, renderers, events
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 60; i++) SpriteSystem.Tick(0.016f);
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 60; i++) SpriteSystem.Tick(0.016f);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "60 ticks of 1,000 actors");
 
             Assert.AreEqual(1000, SpriteSystem.Count);
             Assert.Greater(events, 0, "frames changed and fired events during the measure");
-            Assert.AreEqual(0, allocated, "bytes allocated by 60 ticks of 1,000 actors");
         }
 
         [Test]

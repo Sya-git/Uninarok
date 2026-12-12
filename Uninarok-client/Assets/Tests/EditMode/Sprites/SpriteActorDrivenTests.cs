@@ -163,14 +163,13 @@ namespace Uninarok.Sprites.Tests
             a.ShowFrame(0, 0, 0);
             a.ShowFrame(1, 0, 0);
             Run(a);
-            Assert.That(Run(a), Is.EqualTo(0));
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() => Run(a), new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
-        static long Run(SpriteActor a)
+        static void Run(SpriteActor a)
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 60; i++) a.ShowFrame(i / 20 % 2, i & 7, i);
-            return GC.GetAllocatedBytesForCurrentThread() - before;
         }
     }
 }

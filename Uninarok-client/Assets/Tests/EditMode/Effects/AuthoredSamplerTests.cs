@@ -283,17 +283,18 @@ namespace Uninarok.Effects.Tests
             var cyl = WarpOuter();
             AuthoredSampler.SampleQuad(quad, settings, 0.1f, 1u, out _);
             AuthoredSampler.SampleCylinder(cyl, settings, 0.1f, out _);
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
             float sum = 0f;
-            for (int i = 0; i < 10000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                float t = (i % 100) / 100f;
-                AuthoredSampler.SampleQuad(quad, settings, t, (uint)i, out var q);
-                AuthoredSampler.SampleCylinder(cyl, settings, t, out var c);
-                sum += q.Size + c.Height;
-            }
-            long after = System.GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before, "sum " + sum);
+                for (int i = 0; i < 10000; i++)
+                {
+                    float t = (i % 100) / 100f;
+                    AuthoredSampler.SampleQuad(quad, settings, t, (uint)i, out var q);
+                    AuthoredSampler.SampleCylinder(cyl, settings, t, out var c);
+                    sum += q.Size + c.Height;
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "sum " + sum);
         }
     }
 }

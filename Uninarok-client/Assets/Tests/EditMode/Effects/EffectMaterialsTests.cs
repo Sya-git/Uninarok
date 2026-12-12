@@ -168,13 +168,15 @@ namespace Uninarok.Effects.Tests
             materials.Get(texA, 5, 6, EffectFacing.Camera, true);
             materials.Get(texB, 2, 2, EffectFacing.Ground, false);
             for (int i = 0; i < 10; i++) materials.Get(texA, 5, 6, EffectFacing.Camera, true); // JIT warm-up
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                materials.Get(texA, 5, 6, EffectFacing.Camera, true);
-                materials.Get(texB, 2, 2, EffectFacing.Ground, false);
-            }
-            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
+                for (int i = 0; i < 1000; i++)
+                {
+                    materials.Get(texA, 5, 6, EffectFacing.Camera, true);
+                    materials.Get(texB, 2, 2, EffectFacing.Ground, false);
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
         [Test]

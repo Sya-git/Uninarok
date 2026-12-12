@@ -54,11 +54,12 @@ namespace Uninarok.Effects.Tests
         public void Range_AllocatesNothing()
         {
             EffectRandom.Range(1u, 0, 0f, 1f);
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
             float sum = 0f;
-            for (uint i = 0; i < 10000; i++) sum += EffectRandom.Range(i, 1, 0f, 1f);
-            long after = System.GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before, "sum " + sum);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (uint i = 0; i < 10000; i++) sum += EffectRandom.Range(i, 1, 0f, 1f);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "sum " + sum);
         }
     }
 }

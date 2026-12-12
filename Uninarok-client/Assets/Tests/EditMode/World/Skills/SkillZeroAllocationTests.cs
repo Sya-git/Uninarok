@@ -15,6 +15,10 @@ namespace Uninarok.World.Tests
     // A variante HeldResults (FR-16) é a mesma carga com os 50 monstros que golpeiam como 50 lançadores a mais, de resultado retido.
     public class SkillZeroAllocationTests
     {
+        // Conta alocações pelo marcador "GC.Alloc": GC.GetAllocatedBytesForCurrentThread devolve sempre 0 neste Unity.
+        static bool Allocates(Action action)
+            => new UnityEngine.TestTools.Constraints.AllocatingGCMemoryConstraint().ApplyTo(new TestDelegate(action)).IsSuccess;
+
         const int Units = 300, Casters = 50, Numbers = 100, WarmUpFrames = 300, MeasuredFrames = 600, FrameMs = 16;
         const uint FirstCaster = 3000, FirstMonster = 4000;
         // FR-16: o único asset que usa golpes e quadros sem pacotes novos para os retidos saírem (mais que o maior prazo).
@@ -123,6 +127,8 @@ namespace Uninarok.World.Tests
                 .Build();
 
             using var t = new SkillTimelineRig(db, fire);
+            // O rig grava cada evento numa List: sem folga, ela dobra de capacidade (e aloca) em quadros soltos da medida.
+            t.Events.Capacity = 1 << 16;
             var fx = new CountingEffects();
             var sound = new CountingSound();
             t.Timeline.Moments.Use(db, fx, t.Stage, sound, t.Category);
@@ -158,14 +164,12 @@ namespace Uninarok.World.Tests
             }
 
             int hitsSent = 0, blowNext = 0, peakNumbers = 0, minNumbers = int.MaxValue, castsActive = 0;
-            long total = 0, worst = 0;
+            int allocatingFrames = 0;
+            string allocatingList = "";
             bool started = false;
 
-            for (int f = 0; f < WarmUpFrames + MeasuredFrames; f++)
+            void Frame(int f)
             {
-                bool measure = f >= WarmUpFrames;
-                long before = measure ? GC.GetAllocatedBytesForCurrentThread() : 0;
-
                 t.World.Rig.Local.AdvanceMs(FrameMs);
                 uint now = t.Now;
                 model.Advance(now);
@@ -182,11 +186,15 @@ namespace Uninarok.World.Tests
                 t.Timeline.Advance(now);
                 session.Timeline.Advance(now);
                 _ = session.Casts.OwnCasting(now);
+            }
 
-                if (!measure) continue;
-                long used = GC.GetAllocatedBytesForCurrentThread() - before;
-                total += used;
-                worst = Math.Max(worst, used);
+            // Controle: a medição enxerga uma alocação.
+            Assert.IsTrue(Allocates(() => GC.KeepAlive(new byte[64])), "controle: a medição enxerga uma alocação");
+            for (int f = 0; f < WarmUpFrames + MeasuredFrames; f++)
+            {
+                if (f < WarmUpFrames) { Frame(f); continue; }
+                int frame = f;
+                if (Allocates(() => Frame(frame))) { allocatingFrames++; allocatingList += " " + (frame - WarmUpFrames); }
                 int n = session.Timeline.Numbers.Length;
                 peakNumbers = Math.Max(peakNumbers, n);
                 minNumbers = Math.Min(minNumbers, n);
@@ -195,14 +203,13 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(started);
 
             for (int i = 0; i < casts.Length; i++) if (session.Casts.Of(casts[i].Slot).Active) castsActive++;
-            Debug.Log($"[Skills] zero-allocation load: {total} B in {MeasuredFrames} frames (worst frame {worst} B); numbers {minNumbers}..{peakNumbers}; casting {castsActive}; effects {fx.Starts}/{fx.Stops}; sounds {sound.Plays}; events {_events}");
+            Debug.Log($"[Skills] zero-allocation load: {allocatingFrames} of {MeasuredFrames} frames allocated; numbers {minNumbers}..{peakNumbers}; casting {castsActive}; effects {fx.Starts}/{fx.Stops}; sounds {sound.Plays}; events {_events}");
 
             Assert.GreaterOrEqual(minNumbers, Numbers, $"100 numbers stay on screen through the measure ({minNumbers}..{peakNumbers})");
             Assert.GreaterOrEqual(castsActive, Casters - 5, "about 50 casts stay in progress");
             Assert.Greater(fx.Starts, 0, "effects were played");
             Assert.Greater(sound.Plays, 0, "sounds were played");
-            Assert.AreEqual(0, worst, "the worst frame of the skills update allocates nothing");
-            Assert.AreEqual(0, total, "600 frames of the skills update allocate nothing (FR-15)");
+            Assert.AreEqual(0, allocatingFrames, "frames of the skills update that allocate, out of 600 (FR-15); measured frames:" + allocatingList);
 
             // Sem pacotes novos, tudo o que ficou pendente ou retido sai.
             for (int f = 0; f < DrainFrames; f++)

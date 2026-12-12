@@ -162,32 +162,37 @@ namespace Uninarok.World.PlayTests
             for (uint i = 0; i < 100; i++) groundUnits.Upsert(UnitEntry(900 + i, 100 + (int)i, 100));
             _markers.Use(groundUnits, db);
 
-            long total = 0, worst = 0;
-            for (int f = 0; f < WarmUpFrames + MeasuredFrames; f++)
+            int allocatingFrames = 0;
+            void Frame()
             {
-                // The unit under the first label moves, so the label is repositioned each frame.
-                _heads[FirstCaster] = new Vector3(1f + (f % 7) * 0.1f, 2f, 1f);
-                bool measure = f >= WarmUpFrames;
-                long before = measure ? GC.GetAllocatedBytesForCurrentThread() : 0;
                 now += 16;
                 bars.Draw(camera);
                 view.Refresh();
                 _player.Advance(now);
                 _markers.Refresh();
-                if (!measure) continue;
-                long used = GC.GetAllocatedBytesForCurrentThread() - before;
-                total += used;
-                worst = Math.Max(worst, used);
             }
 
-            Debug.Log($"[Skills] zero-allocation view load: {total} B in {MeasuredFrames} frames (worst frame {worst} B); bars {bars.DrawnBars}, labels {view.Shown}, effects {_player.ActiveCount}, markers {_markers.Count}");
+            // Controle: a medição enxerga uma alocação.
+            Assert.IsTrue(Allocates(() => GC.KeepAlive(new byte[64])), "controle: a medição enxerga uma alocação");
+            for (int f = 0; f < WarmUpFrames + MeasuredFrames; f++)
+            {
+                // The unit under the first label moves, so the label is repositioned each frame.
+                _heads[FirstCaster] = new Vector3(1f + (f % 7) * 0.1f, 2f, 1f);
+                if (f < WarmUpFrames) Frame();
+                else if (Allocates(Frame)) allocatingFrames++;
+            }
+
+            Debug.Log($"[Skills] zero-allocation view load: {allocatingFrames} of {MeasuredFrames} frames allocated; bars {bars.DrawnBars}, labels {view.Shown}, effects {_player.ActiveCount}, markers {_markers.Count}");
             Assert.AreEqual(Casters, bars.DrawnBars);
             Assert.AreEqual(Labels, view.Shown);
             Assert.AreEqual(2 * Casters, _player.ActiveCount);
             Assert.AreEqual(100, _markers.Count);
-            Assert.AreEqual(0, worst, "the worst frame of the skills view update allocates nothing");
-            Assert.AreEqual(0, total, "600 frames of the skills view update allocate nothing (FR-15)");
+            Assert.AreEqual(0, allocatingFrames, "frames of the skills view update that allocate, out of 600 (FR-15)");
         }
+
+        // Conta alocações pelo marcador "GC.Alloc": GC.GetAllocatedBytesForCurrentThread devolve sempre 0 neste Unity.
+        static bool Allocates(Action action)
+            => new UnityEngine.TestTools.Constraints.AllocatingGCMemoryConstraint().ApplyTo(new TestDelegate(action)).IsSuccess;
 
         // The wire layout of SKILL_UNIT_ENTRY (19 bytes, little endian): id, creator, x, y, type, radius, visible, level.
         static SKILL_UNIT_ENTRY UnitEntry(uint id, int x, int y)

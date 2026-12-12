@@ -399,16 +399,18 @@ namespace Uninarok.Effects.Tests
             Assert.AreNotEqual(vb[0].Position, vb[2].Position);
             for (int i = 4; i < 12; i++) Assert.AreEqual(default(EffectVertex), vb[i], "vértice " + i);
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int f = 0; f < 100; f++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                var d = new EffectDrawSpan(writer, toObject);
-                d.Billboard(camera, Vector3.one, Vector2.one, f, Color.white);
-                d.WorldQuad(ground, world);
-                d.End();
-                writer.Upload();
-            }
-            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before, "B em 100 frames (FR-9)");
+                for (int f = 0; f < 100; f++)
+                {
+                    var d = new EffectDrawSpan(writer, toObject);
+                    d.Billboard(camera, Vector3.one, Vector2.one, f, Color.white);
+                    d.WorldQuad(ground, world);
+                    d.End();
+                    writer.Upload();
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "B em 100 frames (FR-9)");
             UnityEngine.Object.DestroyImmediate(asset);
         }
 
@@ -460,20 +462,22 @@ namespace Uninarok.Effects.Tests
 
             for (int f = 0; f < 210; f++) Frame(f);                       // warm-up, including a material swap
             int uploads = writer.MaterialUploads;
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int f = 0; f < 1000; f++) Frame(f);
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            Assert.AreEqual(0, allocated, "B over 1,000 frames");
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int f = 0; f < 1000; f++) Frame(f);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "B over 1,000 frames");
             Assert.Greater(writer.MaterialUploads, uploads, "the swaps happened inside the measured loop");
 
             // Rebinding layouts already seen allocates nothing either (pool reuse); the larger one is warmed up first.
             writer.BeginLayout(); writer.AddQuads(); writer.AddQuads(); writer.AddQuads(); writer.AddCylinder(21); writer.EndLayout(bounds);
-            before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 100; i++)
+            Assert.That(() =>
             {
-                writer.BeginLayout(); writer.AddQuads(); writer.AddQuads(); writer.AddQuads(); writer.AddCylinder(20 + (i & 1)); writer.EndLayout(bounds);
-            }
-            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before, "B over 100 binds");
+                for (int i = 0; i < 100; i++)
+                {
+                    writer.BeginLayout(); writer.AddQuads(); writer.AddQuads(); writer.AddQuads(); writer.AddCylinder(20 + (i & 1)); writer.EndLayout(bounds);
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "B over 100 binds");
         }
 
         [Test]

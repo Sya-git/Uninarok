@@ -120,18 +120,18 @@ namespace Uninarok.Units.PlayTests
             Assert.That(sum / frames, Is.LessThan(EntitySandboxStress.BudgetMs), "FR-14 budget, in the editor");
 
             // Garbage: ticks of our own, with nothing else of the frame inside.
-            long worst = 0;
+            Assert.That(Allocates(() => GC.KeepAlive(new byte[64])), Is.True, "controle: a medição enxerga uma alocação");
+            int allocatingTicks = 0;
             for (int i = 0; i < frames; i++)
             {
-                long before = GC.GetAllocatedBytesForCurrentThread();
-                UnitSystem.Tick(Time.deltaTime);
-                worst = Math.Max(worst, GC.GetAllocatedBytesForCurrentThread() - before);
+                float dt = Time.deltaTime;
+                if (Allocates(() => UnitSystem.Tick(dt))) allocatingTicks++;
                 yield return null;
             }
-            string line = $"300 units, editor, {SystemInfo.processorType}: tick mean {sum / frames:0.000} ms, max {max:0.000} ms, worst GC {worst} B";
+            string line = $"300 units, editor, {SystemInfo.processorType}: tick mean {sum / frames:0.000} ms, max {max:0.000} ms, {allocatingTicks} of {frames} ticks allocated";
             TestContext.WriteLine(line);
             Debug.Log("[FR-14] " + line);
-            Assert.That(worst, Is.EqualTo(0), line);
+            Assert.That(allocatingTicks, Is.EqualTo(0), line);
         }
 
         // Turning the camera recomposes all 300 units at once: still no garbage.
@@ -158,15 +158,19 @@ namespace Uninarok.Units.PlayTests
                 UnitSystem.Tick(0.1f);
                 yield return null;
             }
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            // O foreach sobre a lista só de leitura boxa um enumerador por passada: só o Tick entra na medida.
+            Assert.That(Allocates(() => GC.KeepAlive(new byte[64])), Is.True, "controle: a medição enxerga uma alocação");
+            int allocatingTicks = 0;
             for (int i = 0; i < 64; i++)
             {
                 foreach (var u in _sandbox.Units) u.Facing = (UninarokDirection)(i & 7);
-                UnitSystem.Tick(0.016f);
+                if (Allocates(() => UnitSystem.Tick(0.016f))) allocatingTicks++;
             }
-            long spent = GC.GetAllocatedBytesForCurrentThread() - before;
-            // The foreach over the read-only list boxes one enumerator per pass.
-            Assert.That(spent, Is.LessThan(64 * 64));
+            Assert.That(allocatingTicks, Is.EqualTo(0), "ticks que alocam, de 64, com a câmera girando");
         }
+
+        // Conta alocações pelo marcador "GC.Alloc": GC.GetAllocatedBytesForCurrentThread devolve sempre 0 neste Unity.
+        static bool Allocates(Action action)
+            => new UnityEngine.TestTools.Constraints.AllocatingGCMemoryConstraint().ApplyTo(new TestDelegate(action)).IsSuccess;
     }
 }

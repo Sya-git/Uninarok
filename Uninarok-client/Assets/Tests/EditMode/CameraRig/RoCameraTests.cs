@@ -192,13 +192,15 @@ namespace Uninarok.CameraRig.Tests
         public void RoCamera_Step_AllocatesNothing()
         {
             _camera.Step(0.01f);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 60; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                _camera.Turn(1f);
-                _camera.Step(0.01f);
-            }
-            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+                for (int i = 0; i < 60; i++)
+                {
+                    _camera.Turn(1f);
+                    _camera.Step(0.01f);
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
     }
 }

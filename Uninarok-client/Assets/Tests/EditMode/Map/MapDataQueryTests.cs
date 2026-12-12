@@ -217,11 +217,8 @@ namespace Uninarok.Map.Tests
             float sum = 0f;
             Run(); // warm up (JIT)
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            Run();
-            long after = GC.GetAllocatedBytesForCurrentThread();
-
-            Assert.AreEqual(0, after - before);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(Run, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
             Assert.AreNotEqual(float.NaN, sum);
 
             void Run()

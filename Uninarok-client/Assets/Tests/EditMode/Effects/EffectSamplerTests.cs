@@ -325,14 +325,15 @@ namespace Uninarok.Effects.Tests
             for (int i = 0; i < 100; i++)            // warm-up (JIT)
                 if (EffectSampler.Sample(a, settings, 0, i * 0.33f, ref cursor, out var w)) sum += w.Position.x;
             cursor = 0;
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 10000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                if ((i & 1023) == 0) cursor = 0;     // include seeks
-                if (EffectSampler.Sample(a, settings, 0, (i % 1300) * 0.025f, ref cursor, out var q)) sum += q.Position.x;
-            }
-            long after = System.GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0L, after - before, "bytes allocated by 10,000 samples");
+                for (int i = 0; i < 10000; i++)
+                {
+                    if ((i & 1023) == 0) cursor = 0;     // include seeks
+                    if (EffectSampler.Sample(a, settings, 0, (i % 1300) * 0.025f, ref cursor, out var q)) sum += q.Position.x;
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "10,000 samples");
             Assert.IsFalse(float.IsNaN(sum));
         }
     }

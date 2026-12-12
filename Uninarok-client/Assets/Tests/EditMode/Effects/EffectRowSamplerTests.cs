@@ -621,15 +621,16 @@ namespace Uninarok.Effects.Tests
             var other = Anchor + new Vector3(8f, 0f, 0f);
             EffectRowSampler.Sample(d, settings, 0, 0.1f, Seed, Anchor, other, view, out _);
             EffectRowSampler.Length(d, 1, Seed, settings);
-            long before = GC.GetAllocatedBytesForCurrentThread();
             float sum = 0f;
-            for (int i = 0; i < 10000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                EffectRowSampler.Sample(d, settings, i % 6, (i % 50) / 100f, (uint)i, Anchor, other, view, out var q);
-                sum += q.Size.x + EffectRowSampler.Length(d, 1, (uint)i, settings);
-            }
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before, "soma " + sum);
+                for (int i = 0; i < 10000; i++)
+                {
+                    EffectRowSampler.Sample(d, settings, i % 6, (i % 50) / 100f, (uint)i, Anchor, other, view, out var q);
+                    sum += q.Size.x + EffectRowSampler.Length(d, 1, (uint)i, settings);
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "soma " + sum);
         }
 
         // ----- ring -----
@@ -731,11 +732,12 @@ namespace Uninarok.Effects.Tests
                 Assert.AreEqual(forward[copy], Ring(d, 0.5f, copy), "cópia " + copy);
             }
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
             float sum = 0f;
-            for (int i = 0; i < 10000; i++) sum += Ring(d, (i % 100) / 100f, i % 3, (uint)i).Height;
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before, "soma " + sum);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 10000; i++) sum += Ring(d, (i % 100) / 100f, i % 3, (uint)i).Height;
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "soma " + sum);
         }
 
         // ----- spr -----

@@ -253,11 +253,12 @@ namespace Uninarok.World.Tests
             for (int i = 0; i < Units; i++)
                 r.Moments.StartEffect(1, OnCell(i, i), r.Now, r.Moments.BeginGroup(), unit: true);
             for (int f = 0; f < 60; f++) { r.Now += FrameMs; r.Moments.Advance(r.Now); }
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
-            for (int f = 0; f < 300; f++) { r.Now += FrameMs; r.Moments.Advance(r.Now); }
-            long used = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int f = 0; f < 300; f++) { r.Now += FrameMs; r.Moments.Advance(r.Now); }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "300 quadros");
             Assert.Greater(counting.Starts, Units * 2, "as unidades recomeçaram durante a medida");
-            Assert.AreEqual(0, used, "bytes alocados em 300 quadros");
         }
 
         // ---- som ----
@@ -368,10 +369,11 @@ namespace Uninarok.World.Tests
                 r.Moments.StartEffect(2, OnUnit(Caster + i), r.Now);
             }
             r.Step(64); // os laços começam aqui (a lista do efeito falso aloca)
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
-            r.Step(1600);
-            long after = System.GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before);
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                r.Step(1600);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
         [Test]

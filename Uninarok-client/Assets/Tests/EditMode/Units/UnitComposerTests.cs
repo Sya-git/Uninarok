@@ -262,14 +262,13 @@ namespace Uninarok.Units.Tests
         public void UnitComposer_Compose_AllocatesNothing()
         {
             Run();
-            Assert.That(Run(), Is.EqualTo(0));
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(Run, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
-        long Run()
+        void Run()
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 64; i++) UnitComposer.Compose(Full(i & 7), _tables, _into);
-            return GC.GetAllocatedBytesForCurrentThread() - before;
         }
     }
 }

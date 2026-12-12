@@ -226,9 +226,11 @@ namespace Uninarok.Effects.Tests
         {
             var frame = Frame(tick);
             Write(frame);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 100; i++) Write(frame);
-            Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before, "B em 100 escritas (FR-9)");
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 100; i++) Write(frame);
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()), "B em 100 escritas (FR-9)");
         }
 
         static void AssertNear(Vector3 expected, Vector3 actual, float tolerance, string message)

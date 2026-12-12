@@ -122,12 +122,12 @@ namespace Uninarok.Units.Tests
             _t.ShadowScales = new[] { 0f };
             _t.Priorities = new[] { new HeadgearPriority { ViewId = 5, Default = 143, FirstDirection = -1 } };
             Run();
-            Assert.That(Run(), Is.EqualTo(0));
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(Run, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
-        long Run()
+        void Run()
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 100; i++)
             {
                 _t.ShadowScaleOf(i);
@@ -139,7 +139,6 @@ namespace Uninarok.Units.Tests
                 _t.TryGetTint(i, out _);
                 _t.IsRobeTopLayer(i);
             }
-            return GC.GetAllocatedBytesForCurrentThread() - before;
         }
     }
 }

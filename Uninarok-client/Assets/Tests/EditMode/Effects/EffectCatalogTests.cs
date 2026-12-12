@@ -129,14 +129,15 @@ namespace Uninarok.Effects.Tests
             catalog.TryResolve(hit, out _);
             catalog.TryResolve(miss, out _);
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            Assert.That(() => System.GC.KeepAlive(new byte[64]), UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()); // controle: a medição enxerga uma alocação
+            Assert.That(() =>
             {
-                catalog.TryResolve(hit, out _);
-                catalog.TryResolve(miss, out _);
-            }
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            Assert.AreEqual(0, after - before);
+                for (int i = 0; i < 1000; i++)
+                {
+                    catalog.TryResolve(hit, out _);
+                    catalog.TryResolve(miss, out _);
+                }
+            }, new NUnit.Framework.Constraints.NotConstraint(UnityEngine.TestTools.Constraints.Is.AllocatingGCMemory()));
         }
 
         [Test]
