@@ -1,0 +1,178 @@
+/* SPEC-0020 FR-2, FR-3, FR-8 a FR-12 (PLAN-0020 4.6, 4.7): a barra de atalhos. Medidas em pixels de escala 1 (referência 1080p).
+   Cores, fonte e posição do nível e das setas a olho (P11). Só as posições que mudam com as barras ficam no código. */
+.hotbar {
+    position: absolute;
+    width: 290px;
+}
+
+.hotbar-bar {
+    position: absolute;
+    left: 0;
+    width: 290px;
+    height: 34px;
+}
+
+.hotbar-bar--last {
+    height: 43px;
+}
+
+/* Sem a imagem da moldura. */
+.hotbar-bar--plain {
+    background-color: rgb(235, 243, 255);
+    border-width: 1px;
+    border-color: rgb(194, 194, 194);
+}
+
+.hotbar-extra {
+    position: absolute;
+    width: 77px;
+    height: 34px;
+}
+
+.hotbar-extra--plain {
+    background-color: rgb(240, 240, 240);
+    border-width: 1px;
+    border-color: rgb(194, 194, 194);
+}
+
+/* ---- slot ---- */
+.hotbar-slot {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+}
+
+/* Sem a moldura, o quadro do slot precisa de desenho próprio. */
+.hotbar-bar--plain .hotbar-slot,
+.hotbar-extra--plain .hotbar-slot {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(210, 220, 235);
+}
+
+.hotbar-slot__icon,
+.hotbar-slot__delay,
+.hotbar-slot__cooldown {
+    position: absolute;
+    left: 0.5px;
+    top: 0.5px;
+    width: 24px;
+    height: 24px;
+}
+
+/* PLAN-0019 D16: cinza. */
+.hotbar-slot__icon--unlearned {
+    -unity-background-image-tint-color: rgb(120, 120, 120);
+    opacity: 0.55;
+}
+
+/* FR-3: delay global, cinza; cooldown, mais escuro. Os dois se somam. */
+.hotbar-slot__delay {
+    background-color: rgba(128, 128, 128, 0.55);
+}
+
+.hotbar-slot__cooldown {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.hotbar-slot__level {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+/* ---- botões ---- */
+.hotbar-button {
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+}
+
+.hotbar-button--plain {
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+    justify-content: center;
+    align-items: center;
+}
+
+.hotbar-button__text {
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+    color: rgb(40, 80, 200);
+    -unity-text-align: middle-center;
+}
+
+/* A imagem de desabilitado (btn_plus_disable) já vem apagada. */
+.hotbar-button:disabled {
+    opacity: 1;
+}
+
+.hotbar-button--plain:disabled {
+    opacity: 0.35;
+}
+
+.hotbar-version {
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 10px;
+    height: 26px;
+}
+
+.hotbar-version--plain {
+    background-color: rgb(235, 235, 235);
+}
+
+.hotbar-version__text {
+    height: 13px;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.hotbar-version__text--current {
+    color: rgb(255, 255, 255);
+    background-color: rgb(90, 130, 220);
+}
+
+.hotbar-close {
+    position: absolute;
+    left: 276px;
+    top: 2px;
+}
+
+/* A aba de 40 px embaixo à direita da última barra. A seta para baixo fica no lugar mesmo sem a outra. */
+.hotbar-arrows {
+    position: absolute;
+    left: 248px;
+    bottom: 0;
+    width: 40px;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding-right: 7px;
+}
+
+.hotbar-fewer {
+    margin-right: 4px;
+}
+
+/* ---- tooltip (FR-12) ---- */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
+}

@@ -51,7 +51,7 @@
 - [x] **T4.3** [core] Criar `PlayerPrefsHotbarPrefs` (chaves `Uninarok.UI.Hotbar.*`). Plan §4.3. (FR-7, FR-8, FR-9)
   *Done when:* `PlayerPrefsHotbarPrefsTests` passa.
 
-- [ ] **T4.4** [core] Criar `HotbarView`, `HotbarSlotView`, `HotbarTooltip` e `Hotbar.uss`: dois blocos na `HudLayer`, layout do §4.6, nível, véus de delay e cooldown, botão de versão, setas, X, `UiDragMover` por bloco, tooltip no `Overlay` e `SkillIconCache` próprio. Plan §4.6, §4.7, D4, D7, D11. (FR-2, FR-3, FR-8 a FR-12)
+- [x] **T4.4** [core] Criar `HotbarView`, `HotbarSlotView`, `HotbarTooltip` e `Hotbar.uss`: dois blocos na `HudLayer`, layout do §4.6, nível, véus de delay e cooldown, botão de versão, setas, X, `UiDragMover` por bloco, tooltip no `Overlay` e `SkillIconCache` próprio. Plan §4.6, §4.7, D4, D7, D11. (FR-2, FR-3, FR-8 a FR-12)
   *Done when:* os casos de vista de `HotbarPlayTests` passam (setas, versão, X, blocos movidos em separado, clamp, posição lembrada, `Esc` não fecha, véus somados, tooltip com atalho, nome e `Use Lv N (Sp.: X)`, só o atalho no vazio, nada no extra vazio); os de teclas ficam `[Ignore("pending T4.5")]`.
 
 - [ ] **T4.5** [core] Criar `HotbarBinder` na cena `Bootstrap`: ações `World/HotbarSlot` (36 bindings) e `World/HotbarCycle` (F12), `Alt`/`Ctrl` barrados, `HotkeysAllowed`, blocos escondidos fora do jogo (`InGame`), posições iniciais configuráveis, `Sync` e `Refresh`; nota de F12 em `docs/devtools-commands.md` §2 no mesmo commit. Plan §4.8, §7, D5, D6. (FR-1, FR-2, FR-7, FR-10, FR-11)
