@@ -195,6 +195,22 @@ Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsá
   *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
   *Resultado (2026-12-11):* 33 classes EditMode e 10 PlayMode, uma a uma, todas verdes e sem testes ignorados (ex.: SkillDatabaseTests 30, RoSkillDataBuilderTests 75, SkillDataReferenceTests 47, SkillWindowModelTests 23, SkillPendingTests 20; PlayMode SkillWindowPlayTests 11, SkillWindowListPlayTests 11, SkillWindowPortraitPlayTests 5, SkillWindowAllocationPlayTests 2, SkillDescriptionPlayTests 14). No log, os erros de compilação antigos de `SkillWindowBinder.cs`, `SkillWindowPlayTests.cs` e `SkillWindowPortrait.cs` são anteriores à última compilação limpa; nenhum warning novo em arquivo desta spec. Os warnings CS0618 de `SoundListenerPlayTests.cs` e `SoundLoadDriverTests.cs` são pré-existentes e não tocados por esta spec.
 
+## Phase 7: Emenda da 2ª revisão visual (2026-12-11)
+
+Emenda aprovada pelo responsável ao pedir a correção. Plan §4.5 (nota da 2ª revisão). Referência: `images\3.png` (grade) e `2.png` (lista) das capturas do responsável.
+
+- [ ] **T7.1** [core] Moldura arredondada e contínua: raiz `.ui-window` transparente quando a skin está aplicada (`Window.uss` / `UiWindow`); borda lateral de 3 px cinza `rgb(194, 194, 194)` / branco / cinza no corpo, à esquerda e à direita, desenhada em USS na grade e na lista (`SkillWindow.uss`, `SkillWindowView`; `pickingMode` Ignore, conteúdo com 3 px de folga); rodapé com `\u00A0` após os dois pontos. Plan §4.5. (FR-1, FR-9)
+  *Done when:* testes novos mostram a raiz transparente no modo com skin, as bordas laterais com 3 px e o texto `Pontos de Habilidade: N` com espaço no rótulo do rodapé; `UiSkinPlayTests`, `UiWindowPlayTests`, `SkillWindowPlayTests` e `SkillWindowListPlayTests` passam.
+
+- [ ] **T7.2** [core] Abas laterais visíveis: reparentar o contêiner dos cabeçalhos do `TabView` para a janela (`SkillWindowView`) e ajustar `SkillWindow.uss` (`left: -17px`, `top: 6px`, o `top` de agora era relativo ao conteúdo); descobrir no teste qual ancestral cortava, se algum. Plan §4.5. (FR-1)
+  *Done when:* teste novo mede em PlayMode que os cabeçalhos `1a`, `2a` e `Etc` têm `worldBound` fora da borda esquerda da janela (x = janela − 17), 17 px de largura, e nenhum ancestral com `overflow` `Hidden` os corta; troca de aba segue passando.
+
+- [ ] **T7.3** [core] Barra de rolagem da lista sem vazar: `SkillWindow.uss` com `overflow: hidden` e `width: 9px` no scroller, no slider, no drag-container e no tracker (`min-width: 0`, sem margem). Plan §4.9. (FR-9)
+  *Done when:* teste novo mede em PlayMode que o `worldBound` do scroller e dos seus filhos fica dentro da janela (xMax ≤ borda direita da janela − 4) em lista; `SkillWindowListPlayTests` segue passando.
+
+- [ ] **T7.4** [quick] Rodar as classes `SkillWindowPlayTests`, `SkillWindowListPlayTests`, `SkillWindowPortraitPlayTests`, `SkillWindowAllocationPlayTests`, `SkillDescriptionPlayTests`, `SkillIconCachePlayTests`, `UiSkinPlayTests`, `UiWindowPlayTests` e conferir no `Logs/Editor.log` que não há warnings novos. (FR-1, FR-9)
+  *Done when:* todas passam e o log não tem warning novo.
+
 ## Acceptance by the owner (not tasks)
 
 - Emenda 2026-12-11: a comparação visual (moldura, fontes, tamanho do personagem, ícone de Habilidades Básicas) ao lado das capturas de referência é a aceitação; só o responsável marca os FRs 1, 8 e 9 como Concluído. `Alt+S` no editor do Unity abre o menu Services: limitação conhecida, ignorada por decisão do responsável (BACKLOG; em build funciona).
