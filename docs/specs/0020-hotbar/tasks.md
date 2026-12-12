@@ -65,7 +65,7 @@
 
 ## Phase 5: Verificação
 
-- [ ] **T5.1** [quick] Rodar os grupos desta spec (`Tests/EditMode/Networking` filtrado por `Hotkey`, `World/Hotkeys`, `RoImport` filtrado por `Hotbar`, `PlayMode/World/UI` filtrado por `Hotbar`) e conferir no `Logs/Editor.log` que não há warning novo. Plan §6. (FR-1 a FR-13)
+- [x] **T5.1** [quick] Rodar os grupos desta spec (`Tests/EditMode/Networking` filtrado por `Hotkey`, `World/Hotkeys`, `RoImport` filtrado por `Hotbar`, `PlayMode/World/UI` filtrado por `Hotbar`) e conferir no `Logs/Editor.log` que não há warning novo. Plan §6. (FR-1 a FR-13)
   *Done when:* todos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
 
 ## Acceptance by the owner (not tasks)
