@@ -19,6 +19,8 @@ using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
 using Uninarok.SkillData;
 using Uninarok.UI;
+using Uninarok.Units;
+using Uninarok.Units.Editor;
 using Uninarok.World.UI;
 
 namespace Uninarok.World.PlayTests
@@ -489,12 +491,17 @@ namespace Uninarok.World.PlayTests
 
         // ---- da T4.5: o binder e o Alt+S ----
 
-        SkillWindowBinder MakeBinder()
+        SkillWindowBinder MakeBinder(SkillWindowPortrait portrait = null)
         {
             var actions = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
             _created.Add(actions);
             actions.FindActionMap("World").Enable();
             BuildSession(points: 1);
+            if (portrait != null)
+            {
+                var look = new EntityLook { Job = (short)PlayerJob.JOB_ACOLYTE, HairStyle = 2 };
+                _session.Model.Upsert(_session.Model.OwnId, EntityKind.Player, in look, 150, 10, 10, UninarokDirection.South, HeadDirection.Straight, EntityState.Standing);
+            }
 
             var go = new GameObject("Skill Window Binder");
             _created.Add(go);
@@ -504,6 +511,7 @@ namespace Uninarok.World.PlayTests
             binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),
                 actions.FindAction("World/SkillWindow"), () => _hotkeysAllowed, new MemoryLevelStore());
+            if (portrait != null) binder.UsePortrait(portrait);
             go.SetActive(true);
             return binder;
         }
@@ -590,6 +598,83 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, binder.Model.PendingTotal, "sem pendentes");
             Assert.AreEqual("1", binder.View.PointsText);
             Assert.AreEqual(string.Empty, binder.View.CellAt(SkillTab.First, IndexIn(binder.Model, DecAgi)).PendingLabel.text);
+        }
+
+        // Mede por tempo real (o binder anda o portrait com unscaledDeltaTime).
+        IEnumerator RealSeconds(float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        // FR-8 (emenda 2026-12-11): o /doridori do personagem é um só ciclo (esquerda, direita, reta) quando o mouse passa de nenhuma
+        // skill para uma skill; com o mouse parado na skill não há giro depois de 1 s; de skill para skill não gira.
+        [UnityTest]
+        [Category("NeedsData")]
+        public IEnumerator Portrait_TurnsOnceFromNoSkillToASkill_RestsStill_AndSkillToSkillDoesNotTurn()
+        {
+            AssetDatabaseUnitAssetSource source = AssetDatabaseUnitAssetSource.Create();
+            if (source == null || source.Tables == null) Assert.Ignore("o catálogo e as tabelas de composição não estão importados");
+            int layer = LayerMask.NameToLayer("UiPortrait");
+            Assert.GreaterOrEqual(layer, 0, "a camada UiPortrait");
+            var portrait = new SkillWindowPortrait(new UnitLoader(source), null, layer);
+            try
+            {
+                var binder = MakeBinder(portrait);
+                binder.Toggle();
+                yield return Frames();
+                for (int i = 0; i < 180 && !portrait.View.Loaded; i++) yield return null;
+                Assert.IsTrue(portrait.View.Loaded, "a aparência do personagem carregou");
+                yield return Frames();
+                Assert.AreEqual(0, portrait.DoridoriCalls, "abrir não gira");
+
+                SkillCellView heal = binder.View.CellAt(SkillTab.First, IndexIn(binder.Model, Heal));
+                int enters = 0, leaves = 0;
+                heal.RegisterCallback<PointerEnterEvent>(_ => enters++);
+                heal.RegisterCallback<PointerLeaveEvent>(_ => leaves++);
+
+                // Nenhuma skill -> Curar, e o mouse fica parado nela por 3 s.
+                int hover0 = binder.Model.HoverChanges;
+                yield return MoveTo(heal);
+                int turnsAfterMove = portrait.DoridoriCalls;
+                int notStraightLate = 0, frames = 0;
+                float start = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - start < 3f)
+                {
+                    if (Time.realtimeSinceStartup - start > 1f)
+                    {
+                        frames++;
+                        if (portrait.View.HeadFacing != HeadFacing.Straight) notStraightLate++;
+                    }
+                    yield return null;
+                }
+                Debug.Log("[Portrait hover] mouse parado 3 s: HoverChanges+" + (binder.Model.HoverChanges - hover0) + " Doridori()=" + portrait.DoridoriCalls
+                    + " enters=" + enters + " leaves=" + leaves + " quadros girando depois de 1 s=" + notStraightLate + "/" + frames);
+                Assert.AreEqual(1, binder.Model.HoverChanges - hover0, "nenhuma -> skill conta uma vez");
+                Assert.AreEqual(1, portrait.DoridoriCalls, "um só doridori, sem repetir com o mouse parado");
+                Assert.AreEqual(1, turnsAfterMove);
+                Assert.AreEqual(0, notStraightLate, "depois de 1 s a cabeça está reta");
+
+                // Skill -> outra skill: não gira.
+                int hover1 = binder.Model.HoverChanges;
+                Move(_mouse.position, ToScreen(binder.View.CellAt(SkillTab.First, IndexIn(binder.Model, IncAgi)).worldBound.center));   // direto, sem passar por fora de skill
+                yield return Frames();
+                yield return RealSeconds(0.5f);
+                Assert.AreEqual(hover1, binder.Model.HoverChanges, "de skill para skill não conta");
+                Assert.AreEqual(1, portrait.DoridoriCalls, "de skill para skill não gira");
+
+                // Sai da janela e volta a uma skill: gira de novo, uma vez.
+                Move(_mouse.position, ToScreen(new Vector2(880f, 680f)));
+                yield return Frames();
+                yield return MoveTo(heal);
+                yield return RealSeconds(1.5f);
+                Assert.AreEqual(2, portrait.DoridoriCalls, "de nenhuma para uma skill gira de novo, uma vez");
+                Assert.AreEqual(HeadFacing.Straight, portrait.View.HeadFacing);
+            }
+            finally
+            {
+                portrait.Dispose();
+            }
         }
     }
 }

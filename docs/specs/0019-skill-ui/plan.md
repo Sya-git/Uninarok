@@ -108,7 +108,7 @@ Satisfaz FR-1 a FR-10. Nenhum assembly novo.
 | Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin`; peças novas do menu `Import UI Skin` (emenda) |
 | Emenda 2026-12-11 | `Editor/RoImport/Editor/Ui/RoUiSkinImporter.cs`, `Scripts/UI/UiSkin.cs`, `UiWindow` (título), `UI/Window.uss`, `Data/UI/UiSkin.asset` (regerado) | peças modernas e `TitleIcon` na skin base (§4.7, D35) |
 | | `Scripts/World/UI/SkillIconCache.cs` | primeiro quadro da animação quando não há `Still` (§4.5, D37) |
-| | `Scripts/World/UI/SkillWindowPortrait.cs`, `UI/SkillWindow.uss`, `SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs` | câmera ortográfica, área 56 × 80, medidas e fontes (§4.5, §4.8, §4.9, D36, D39, D40) |
+| | `Scripts/World/UI/SkillWindowPortrait.cs`, `UI/SkillWindow.uss`, `SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs` | câmera ortográfica, área 56 × 96, medidas e fontes (§4.5, §4.8, §4.9, D36, D39, D40) |
 | Cena | `Bootstrap`: `SkillWindowBinder` no objeto do `UiWorldBinder` | |
 | Testes | `Tests/EditMode/SkillData/`, `Tests/EditMode/RoImport/Skills/`, `Tests/EditMode/World/`, `Tests/EditMode/World/Skills/`, `Tests/PlayMode/World/UI/` | §6 |
 | Documentos | `PARAMETER_CHANGE.md`, `original-client-skill-data.md` | no mesmo commit do código (§7) |
@@ -216,7 +216,7 @@ public sealed class SkillWindowModel
     public void Apply();
     public void ResetPending();                         // Resetar, e ao fechar a janela (FR-3)
     public void Hover(SkillTab tab, int i);             // i = -1: o mouse saiu (FR-6, FR-7)
-    public int HoverChanges { get; }                    // sobe a cada troca para outra skill (FR-8)
+    public int HoverChanges { get; }                    // sobe a cada entrada de nenhuma skill para uma skill (FR-8); EndHoverFrame() fecha o quadro
     public SkillUseResult Use(SkillTab tab, int i);     // FR-5
     public void Clear();
 }
@@ -287,7 +287,7 @@ Estado no modelo, sem pacote: `pending[skill]` (níveis), uma fila `order` com u
   - Se a skill tem pré-requisitos: ela e **todos** os seus pré-requisitos, cumpridos ou não, recursivamente (Diminuir Agilidade → Aumentar Agilidade 1 → Curar 3), ficam `Red`, no lugar do azul, com `NeedLevel` = nível exigido (na própria skill, 0). Um pré-requisito exigido em dois níveis pela cadeia mostra o maior.
   - `TabMissing` de uma aba visível fica true só se ela tem um pré-requisito **ainda não adquirido** (aprendido abaixo do exigido; pendentes não contam).
   - O nome completo vai no tooltip (§4.5).
-  - `HoverChanges` sobe quando o mouse passa de uma skill para **outra** skill (célula vazia não conta, voltar à mesma não conta): dispara o `/doridori` do personagem da janela (§4.8).
+  - `HoverChanges` sobe quando o mouse entra numa skill vindo de **nenhuma** (de uma skill para a vizinha não conta: o sair e o entrar chegam no mesmo quadro; `EndHoverFrame()`, chamado ao fim do `LateUpdate` do binder, arma a próxima entrada só se o quadro terminou sem skill sob o mouse; repetições não contam): dispara o `/doridori` do personagem da janela (§4.8).
 
 ### 4.5 Vista: `SkillWindowView`, `SkillCellView`, ícones, persistência (FR-1 a FR-8)
 
@@ -327,7 +327,7 @@ public sealed class PlayerPrefsSkillLevelStore : ISkillLevelStore { }   // chave
 | Célula (68 × 56) | ícone 24 × 24 centrado, a 14 do topo da célula; nome com o cume da maiúscula 11 acima do ícone, centrado, cortado em cerca de 48 de largura (`Kyrie El...`); nível com o cume dos dígitos 6 abaixo do ícone; fundo da célula vazia (`no_skill`) 24 × 24 no lugar do ícone. Maiúscula e dígitos de 7 px de altura: `font-size` 10. Nome cinza `rgb(123, 123, 123)` (medido, em todas as células); nível `rgb(99, 99, 99)` medido, mantido `rgb(85, 85, 85)` (D39) |
 | Rodapé | 32 de altura (`skill_botbar_mid`), colado na borda inferior; texto `Pontos de Habilidade: N` (preto, `font-size` 11) centrado na altura, começando a 63 da borda esquerda (depois do personagem); a captura da grade traz "habilidade" em minúsculo e a da lista em maiúsculo: vale a da lista (D39) |
 | Aplicar, Resetar | **55 × 20** e **60 × 20** (antes 42 × 15 e 46 × 15), vão de 4 entre eles, 13 da borda direita do quadro; centrados na altura do rodapé; texto cinza `rgb(107, 107, 107)` quando desabilitados, `font-size` 11 |
-| Personagem (FR-8) | área de 56 × 80 (antes 32 × 55), a 6 da borda esquerda, pés a 12-14 acima da borda inferior (dentro do rodapé); o corpo ocupa cerca de 49 × 70: 1 pixel do sprite = 1 pixel da interface (§4.8) |
+| Personagem (FR-8) | área de 56 × 96 (antes 32 × 55), encostada à esquerda (o noviço olhando a sudeste mede ~56 de largura), pés a 13 acima da borda inferior (dentro do rodapé); o corpo ocupa cerca de 56 × 76: 1 pixel do sprite = 1 pixel da interface (§4.8) |
 | Posição inicial (proposta) | canto superior esquerdo a 25% da largura e 32% da altura da tela, como no cliente original |
 
 ```mermaid
@@ -589,7 +589,7 @@ Satisfaz FR-1 a FR-10. Rodam sem servidor (`SkillTestKit`, cliente falso da SPEC
 | `SkillWindowModelTests` (lista): ordem das linhas (noviço 0, 7, 14, depois acólito por slot); `RowCell` aponta a mesma célula; SP do nível escolhido (Curar 5 → 25, seta para 4 → SP do 4); `Raisable` igual ao azul; passiva sem SP | EditMode | FR-9 | não |
 | `SkillPendingTests`: com 0 pontos nada azul; com 1 ponto, clique em Diminuir Agilidade dá `+1`, `Remaining` 0, nada enviado; Resetar remove sem enviar; fechar a janela também; clique em skill cinza soma pré-requisitos antes dela, só se os pontos bastam; máximo respeitado; `Etc` sem pendentes | EditMode | FR-3 | não |
 | `SkillPendingTests` (Aplicar): um `UPGRADE_SKILL` por nível, um em voo por vez, pré-requisito antes da dependente, avança com `SKILL_LEVEL_UP` + `SKILL_LIST`; sem resposta em `ApplyReplyMs` para e mantém o resto, botões habilitados; pontos abaixo do pendente limpam; fechar durante o Aplicar não envia mais nada | EditMode | FR-3 | não |
-| `SkillPendingTests` (hover): sobre Diminuir Agilidade, ela, Aumentar Agilidade (1) e Curar (3) vermelhas, também com os pré-requisitos já cumpridos; aba marcada só por pré-requisito não adquirido em outra aba; o mouse sai e volta o azul; `HoverChanges` sobe só ao trocar para outra skill | EditMode | FR-6, FR-7, FR-8 | não |
+| `SkillPendingTests` (hover): sobre Diminuir Agilidade, ela, Aumentar Agilidade (1) e Curar (3) vermelhas, também com os pré-requisitos já cumpridos; aba marcada só por pré-requisito não adquirido em outra aba; o mouse sai e volta o azul; `HoverChanges` sobe só ao entrar numa skill vindo de nenhuma; de skill para skill, não | EditMode | FR-6, FR-7, FR-8 | não |
 | `PlayerPrefsSkillLevelStoreTests`: ida e volta; personagens separados; valor ilegível | EditMode | FR-4 | não |
 | `RoSkillWindowSkinImporterTests` (imagens sintéticas): cada peça da tabela preenchida; peça ausente fica nula com um aviso; nenhuma textura magenta | EditMode | FR-1, FR-4, FR-9 | não |
 | `SkillWindowPlayTests`: `Alt+S` abre e fecha, `S` sozinho não, ignorado com `HotkeysAllowed` falso; `CloseAll` da base fecha e descarta os pendentes (evento `Closed`); abas visíveis e aba inicial; nome com reticências; clique soma, Aplicar envia um pedido, Resetar desabilitado sem pendentes; rodapé `0(1) / 1`; tooltip no hover; fechar com pendentes não envia nada e reabre sem eles | PlayMode | FR-1 a FR-7 | não |
@@ -664,7 +664,7 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | D33 | Tempos de conjuração do `skill_db.conf` do Hercules, gravados no catálogo na importação com a regra Renewal de fixa/variável (responsável, 2026-12-09: o cliente não os tem) | Ler o db em runtime: o cliente não tem o servidor; calcular com DEX e bônus: fora do pedido |
 | D34 | Par de `_NeedSkillList` sem nível = nível 1, mantendo os outros pares e sem listar como indecodificável. Evidência: HT_SPRINGTRAP `{ {HT_FALCON}, {HT_REMOVETRAP, 1} }` e WS_CARTBOOST `{ {MC_PUSHCART, 5}, {BS_HILTBINDING, 1}, {MC_CHANGECART}, ... }` no `skillinfolist.lub`; a wiki do iRO confirma nível 1 (Falconry Mastery 1, Remove Trap 1, Cart Revolution 1, Change Cart 1) (responsável, 2026-12-11) | Descartar o par: perde pré-requisito real; manter a lista vazia: perde os pré-requisitos dos outros pares e quebra a contagem de 909 |
 | D35 | **Emenda 2026-12-11.** A moldura moderna (`skill_upbar_*`, `skill_botbar_*`, `TitleIcon` = `sys_base_*`) substitui `titlebar_*`/`btnbar_*` na **skin base** (SPEC-0018): todas as janelas a recebem, nos dois modos. Decisão base-wide; o responsável pode restringi-la à janela de skills | Peças só no `SkillWindowSkin`: duas molduras no mesmo jogo e a `UiWindow` teria de trocar peças por janela; manter as antigas: o responsável as rejeitou na revisão visual |
-| D36 | **Emenda.** Personagem com câmera ortográfica (`orthographicSize = (AreaHeight / 2) / 70`), área 56 × 80, 1 pixel do sprite = 1 pixel da interface | Manter a perspectiva (FOV 15) e só aumentar a área: o fator de 0,25 px de textura por px de sprite continua e o tamanho depende da distância |
+| D36 | **Emenda.** Personagem com câmera ortográfica (`orthographicSize = (AreaHeight / 2) / 70`), área 56 × 96, 1 pixel do sprite = 1 pixel da interface | Manter a perspectiva (FOV 15) e só aumentar a área: o fator de 0,25 px de textura por px de sprite continua e o tamanho depende da distância |
 | D37 | **Emenda.** `SkillIconCache` usa o primeiro quadro da animação quando o registro não tem `Still` (5 de 1293: skills 1, 2, 2048, 2050, 2054) | Mudar o importador para gravar `Still` em ACT de várias camadas (`RoCatalogEntryConverter`, `RoCatalogIndexWriter.SpriteOf`): mais pesado, reimporta o catálogo de sprites (SPEC-0008) e muda o contrato do catálogo por 5 registros |
 | D38 | **Emenda.** `Alt+S` abre o menu Services no editor do Unity (aceleradora da barra de menu do Windows, tratada antes do Input System, sem como consumir); só no editor, em build funciona. Ignorado por decisão do responsável (2026-12-11); FR-1 e D6 não mudam; fica no `BACKLOG.md` | Trocar a tecla ou exigir a Game View focada: muda FR-1 e D6, fora do pedido |
 | D39 | **Emenda.** Fontes: nome e nível da grade com 10-11 px, da lista com 11-12 px; nível sem negrito, cinza `rgb(85, 85, 85)`, só o escolhido menor que o aprendido em rosa. Família: a do projeto; a de referência é de pixel (Gulim/Tahoma) e a escolha fica com o responsável (P8) | Importar uma fonte nova agora: dependência e licença fora do pedido |
@@ -692,7 +692,7 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | A cópia do personagem precisa de `UnitSystem.StepOne`/`Unregister` públicos (SPEC-0009) e do carregador do presenter (SPEC-0010) | Aceito pelo responsável como pré-requisito de tarefa (§4.8, §7); só visibilidade |
 | Luz do mapa sobre a cópia (material `sprite_unit` iluminado em tempo real) ou cópia sem luz fora do mapa | Conferir no início da tarefa; se a cor diferir do personagem do mapa, a câmera da cópia ganha luz própria na camada `UiPortrait` |
 | Peças e ícones fora do atlas dinâmico (um draw call por textura) | Medir na Frame Debugger (§6); fallback: `SpriteAtlas` v2 (PLAN-0018 D9) |
-| Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 56 × 80 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
+| Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 56 × 96 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
 | Fonte de referência é de pixel (Gulim/Tahoma) e a do projeto não: o texto fica com outra largura e traço mesmo com o tamanho certo (emenda) | P8, D39; o responsável decide a família depois da conferência |
 | Os tamanhos de fonte são estimativas e as medidas vêm de pixels das capturas (emenda, T6.3) | Conferência visual do responsável contra as capturas; ajuste só em `SkillWindow.uss` (P6, D40) |
 | Moldura moderna na base muda todas as janelas (emenda) | D35 registra a decisão base-wide; testes de `UiWindow` e da skin; o responsável pode restringir |

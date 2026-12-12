@@ -234,7 +234,7 @@
     left: 6px;
     bottom: 0;
     width: 56px;
-    height: 80px;
+    height: 96px;
 }
 
 /* Rodapé (dentro do rodapé da base) */

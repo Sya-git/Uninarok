@@ -16,17 +16,17 @@ namespace Uninarok.World.UI
     public sealed class SkillWindowPortrait : IDisposable
     {
         /// <summary>A área do portrait em pixels de referência (a textura é essa área vezes a escala do painel).</summary>
-        public const float AreaWidth = 56f, AreaHeight = 80f;
+        public const float AreaWidth = 56f, AreaHeight = 96f;
         /// <summary>Pixels de sprite por unidade do Unity (<c>RoSpriteRules.PixelsPerUnit</c>).</summary>
         public const float PixelsPerUnit = 70f;
         /// <summary>A posição da cópia no mundo: longe de qualquer mapa (D22).</summary>
         public const float FarY = -10000f;
-        /// <summary>FR-8: o /doridori dura 2 s e vira a cabeça a cada 150 ms, a começar pela esquerda.</summary>
-        public const float DoridoriSeconds = 2f, DoridoriStepSeconds = 0.15f;
+        /// <summary>FR-8: o /doridori é um ciclo único de 0,3 s: esquerda 150 ms, direita 150 ms, depois reta.</summary>
+        public const float DoridoriSeconds = 0.3f, DoridoriStepSeconds = 0.15f;
 
         // Câmera ortográfica (D36): 1 pixel do sprite = 1 pixel da interface, qualquer que seja a escala do painel (a textura cresce com
-        // a escala; o tamanho ortográfico não). LookHeight põe os pés ~13 px acima da base da área; ShiftX (0) deixa o corpo a ~6 px da borda esquerda (medido no sprite sentado).
-        const float Pitch = 50f, Distance = 12f, LookHeight = 0.223f, ShiftX = 0f;
+        // a escala; o tamanho ortográfico não). LookHeight põe os pés ~13 px acima da base da área; ShiftX (0,10 = 7 px) encosta à esquerda o corpo olhando a sudeste: sentado, o noviço mede ~56 px de largura (as pernas vão para a direita), a própria largura da área, e a ponta do pé fica no limite da direita.
+        const float Pitch = 50f, Distance = 12f, LookHeight = 0.440f, ShiftX = 0.10f;
         static readonly Quaternion CameraRotation = Quaternion.Euler(Pitch, 0f, 0f);
 
         readonly UnitLoader _loader;
@@ -118,7 +118,14 @@ namespace Uninarok.World.UI
         }
 
         /// <summary>Recomeça o giro de cabeça, só na cópia (D21).</summary>
-        public void Doridori() => _doridoriElapsed = 0f;
+        public void Doridori()
+        {
+            _doridoriElapsed = 0f;
+            DoridoriCalls++;
+        }
+
+        /// <summary>Quantas vezes o giro foi pedido (só para os testes medirem se ele se repete).</summary>
+        internal int DoridoriCalls { get; private set; }
 
         /// <summary>Anda a cópia e o giro de cabeça (tempo não escalado).</summary>
         public void Tick(float seconds)
@@ -139,7 +146,7 @@ namespace Uninarok.World.UI
             _view = null;
         }
 
-        // Esquerda nos 150 ms pares, direita nos ímpares, reta depois dos 2 s.
+        // Esquerda nos primeiros 150 ms, direita nos 150 ms seguintes, reta depois.
         static HeadFacing HeadFacingAt(float elapsed)
         {
             if (elapsed >= DoridoriSeconds) return HeadFacing.Straight;
@@ -156,7 +163,7 @@ namespace Uninarok.World.UI
             foreach (Transform t in _view.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = _layer;
             UnitSystem.Unregister(_view);
             _view.ShadowEnabled = false;
-            _view.Facing = UninarokDirection.South;
+            _view.Facing = UninarokDirection.SouthEast;   // baixo e à direita na tela (captura 3.png)
             _view.Play(PcAnimation.Sit);
         }
 

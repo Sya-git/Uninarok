@@ -224,6 +224,7 @@ namespace Uninarok.World.UI
             {
                 _view.Refresh();
                 if (_view.Mode == SkillWindowMode.Grid) UpdatePortrait();
+                _model.EndHoverFrame();
             }
         }
 
@@ -257,7 +258,7 @@ namespace Uninarok.World.UI
             return true;
         }
 
-        // FR-8, com a janela aberta: abre o portrait, troca a aparência quando muda, vira a cabeça quando o mouse passa a OUTRA skill e anda a cópia.
+        // FR-8, com a janela aberta: abre o portrait, troca a aparência quando muda, vira a cabeça (um ciclo) quando o mouse entra numa skill vindo de nenhuma e anda a cópia.
         void UpdatePortrait()
         {
             int hover = _model.HoverChanges;

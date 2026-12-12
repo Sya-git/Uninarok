@@ -78,7 +78,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(new Color(0f, 0f, 0f, 0f), camera.backgroundColor, "fundo transparente");
             Assert.AreSame(texture, camera.targetTexture);
             Assert.AreSame(texture, _image.image, "o Image mostra a textura");
-            Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaWidth), texture.width, "a área 56 x 80, na escala 1 de um Image fora do painel");
+            Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaWidth), texture.width, "a área 56 x 96, na escala 1 de um Image fora do painel");
             Assert.AreEqual(Mathf.CeilToInt(SkillWindowPortrait.AreaHeight), texture.height);
 
             _portrait.Close();
@@ -98,15 +98,20 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(copy.gameObject.activeSelf);
         }
 
-        // FR-8 (D36): o corpo sentado sai em 1:1, cerca de 49 x 70 px (captura do cliente original: 49 x 71), a ~6 px da borda esquerda da área.
-        [UnityTest]
-        public IEnumerator RenderedBody_IsAbout49x70Pixels_AtAbout6PxFromTheLeftEdge()
+        sealed class Box
         {
-            _portrait.SetLook(Novice());
+            public int MinX, MaxX, MinY, MaxY, Width, Height, TextureWidth, TextureHeight;
+        }
+
+        // Abre o portrait com o look, espera carregar, lê a RenderTexture, grava o PNG em Logs/PortraitRender e mede a caixa do que foi desenhado
+        // (y = 0 é a base da área).
+        IEnumerator Render(UnitLook look, string pngName, Box box)
+        {
+            _portrait.SetLook(look);
             _portrait.Open(_image);
             Assert.IsTrue(_portrait.Camera.orthographic, "câmera ortográfica");
             Assert.AreEqual(SkillWindowPortrait.AreaHeight / 2f / 70f, _portrait.Camera.orthographicSize, 1e-5f, "1 px de sprite = 1 px da interface");
-            for (int i = 0; i < 120 && !_portrait.View.Loaded; i++) { _portrait.Tick(0.016f); yield return null; }
+            for (int i = 0; i < 180 && !_portrait.View.Loaded; i++) { _portrait.Tick(0.016f); yield return null; }
             Assert.IsTrue(_portrait.View.Loaded, "a aparência carregou");
             for (int i = 0; i < 5; i++) { _portrait.Tick(0.016f); yield return null; }
             yield return new WaitForEndOfFrame();
@@ -118,6 +123,10 @@ namespace Uninarok.World.PlayTests
             readable.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
             readable.Apply();
             RenderTexture.active = previous;
+
+            string dir = System.IO.Path.Combine(Application.dataPath, "../Logs/PortraitRender");
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, pngName + ".png"), readable.EncodeToPNG());
 
             int minX = int.MaxValue, maxX = -1, minY = int.MaxValue, maxY = -1;
             Color32[] pixels = readable.GetPixels32();
@@ -132,13 +141,44 @@ namespace Uninarok.World.PlayTests
                         if (y > maxY) maxY = y;
                     }
             Assert.GreaterOrEqual(maxX, 0, "algo foi desenhado");
-            int w = maxX - minX + 1, h = maxY - minY + 1;
-            Debug.Log("[Portrait bbox] x=" + minX + " w=" + w + " h=" + h + " feetAboveBottom=" + minY + " (textura " + rt.width + "x" + rt.height + ")");
-            Assert.AreEqual(49, w, 3, "largura do corpo");
-            Assert.AreEqual(70, h, 3, "altura do corpo");
-            Assert.AreEqual(6, minX, 3, "borda esquerda relativa à área");
-            Assert.That(minY, Is.InRange(8, 18), "pés perto da base da área");
+            box.MinX = minX; box.MaxX = maxX; box.MinY = minY; box.MaxY = maxY;
+            box.Width = maxX - minX + 1; box.Height = maxY - minY + 1;
+            box.TextureWidth = rt.width; box.TextureHeight = rt.height;
+            Debug.Log("[Portrait bbox] " + pngName + " x=" + minX + " w=" + box.Width + " h=" + box.Height + " feetAboveBottom=" + minY
+                + " topClearance=" + (rt.height - 1 - maxY) + " (textura " + rt.width + "x" + rt.height + ")");
+            _portrait.Close();
         }
+
+        // FR-8 (D36): o corpo sentado, olhando a sudeste, sai em 1:1, cerca de 56 x 76 px (medido: tão largo quanto a área), os pés a 13 px da base.
+        [UnityTest]
+        public IEnumerator RenderedBody_IsAboutAsWideAsTheArea76Tall_FeetAbout13PxAboveTheBase()
+        {
+            var box = new Box();
+            yield return Render(Novice(), "novice", box);
+            Assert.GreaterOrEqual(box.Width, 50, "largura do corpo (as pernas vão para a direita)");
+            Assert.AreEqual(76, box.Height, 4, "altura do corpo");
+            Assert.AreEqual(13, box.MinY, 3, "pés a 13 px da base da área");
+            Assert.That(box.MinX, Is.InRange(0, 3), "encostado à esquerda da área");
+            Assert.GreaterOrEqual(SkillWindowPortrait.AreaHeight - 1 - box.MaxY, 2f, "folga em cima");
+        }
+
+        // FR-8 (emenda 2026-12-11): cabelo e cobertura de cabeça cabem na área, com folga de 2 px ou mais em cima. O homem com cobertura
+        // confere também os pés (13 px); o corpo feminino senta com a âncora ~11 px acima, por isso nele só vale a folga de cima.
+        [UnityTest]
+        public IEnumerator RenderedBody_WithHairAndHeadgear_DoesNotTouchTheTopOfTheArea()
+        {
+            var male = new UnitLook { Kind = UnitKind.Player, JobId = (int)PlayerJob.JOB_NOVICE, Sex = AccountSex.SEX_MALE, HairStyle = 1, HairColour = 3, HeadTop = HeadTopForTest };
+            var box = new Box();
+            yield return Render(male, "male_hair_headgear", box);
+            Assert.AreEqual(13, box.MinY, 3, "pés a 13 px da base da área");
+            Assert.GreaterOrEqual(SkillWindowPortrait.AreaHeight - 1 - box.MaxY, 2f, "a cabeça não toca a linha de cima (homem)");
+
+            var female = new UnitLook { Kind = UnitKind.Player, JobId = (int)PlayerJob.JOB_NOVICE, Sex = AccountSex.SEX_FEMALE, HairStyle = HairForTest, HairColour = 3, HeadTop = HeadTopForTest };
+            yield return Render(female, "female_hair_headgear", box);
+            Assert.GreaterOrEqual(SkillWindowPortrait.AreaHeight - 1 - box.MaxY, 2f, "a cabeça não toca a linha de cima (mulher)");
+        }
+
+        const int HairForTest = 2, HeadTopForTest = 16;
 
         [UnityTest]
         public IEnumerator Copy_PlaysSit_StaysFarFromTheMap_OnThePortraitLayer_AndIsNotInTheUnitSystem()
@@ -151,7 +191,7 @@ namespace Uninarok.World.PlayTests
 
             _portrait.Tick(0f);
             Assert.AreEqual((int)PcAnimation.Sit, copy.AnimationNumber, "sentado");
-            Assert.AreEqual(UninarokDirection.South, copy.Facing);
+            Assert.AreEqual(UninarokDirection.SouthEast, copy.Facing, "olha para baixo e à direita (FR-8)");
             Assert.IsFalse(copy.ShadowEnabled);
             Assert.AreEqual(SkillWindowPortrait.FarY, copy.transform.position.y, 0.001f, "longe do mapa");
             Assert.IsTrue(copy.Loaded, "a aparência carregou");
@@ -176,7 +216,7 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator Doridori_AlternatesTheHeadEvery150ms_ForTwoSeconds_ThenGoesStraight_KeepingSit()
+        public IEnumerator Doridori_IsOneCycle_Left150ms_Right150ms_ThenStraight_KeepingSit()
         {
             _portrait.SetLook(Novice());
             _portrait.Open(_image);
@@ -184,39 +224,27 @@ namespace Uninarok.World.PlayTests
             _portrait.Tick(0f);
             Assert.AreEqual(HeadFacing.Straight, copy.HeadFacing, "reta antes");
 
+            Assert.AreEqual(0.3f, SkillWindowPortrait.DoridoriSeconds, 1e-6f, "um ciclo único de 0,3 s");
             _portrait.Doridori();
-            // Pontos no meio de cada intervalo de 150 ms: 75, 225, 375 ... ms.
             _portrait.Tick(0.075f);
-            Assert.AreEqual(HeadFacing.Left, copy.HeadFacing, "começa pela esquerda");
-            float t = 0.075f;
-            int steps = 0;
-            var expected = HeadFacing.Left;
-            while (t + 0.15f < SkillWindowPortrait.DoridoriSeconds)
-            {
-                _portrait.Tick(0.15f);
-                t += 0.15f;
-                expected = expected == HeadFacing.Left ? HeadFacing.Right : HeadFacing.Left;
-                Assert.AreEqual(expected, copy.HeadFacing, "em " + t.ToString("F3") + " s");
-                Assert.AreEqual((int)PcAnimation.Sit, copy.AnimationNumber, "o giro não tira do Sit");
-                steps++;
-            }
-            Assert.AreEqual(12, steps, "13 posições da cabeça em 2 s, a primeira já vista");
-
-            _portrait.Tick(0.15f);   // passou dos 2 s
-            Assert.AreEqual(HeadFacing.Straight, copy.HeadFacing, "volta reta");
+            Assert.AreEqual(HeadFacing.Left, copy.HeadFacing, "começa pela esquerda (75 ms)");
+            Assert.AreEqual((int)PcAnimation.Sit, copy.AnimationNumber, "o giro não tira do Sit");
+            _portrait.Tick(0.15f);
+            Assert.AreEqual(HeadFacing.Right, copy.HeadFacing, "depois a direita (225 ms)");
+            _portrait.Tick(0.1f);
+            Assert.AreEqual(HeadFacing.Straight, copy.HeadFacing, "e volta reta (325 ms)");
             _portrait.Tick(1f);
             Assert.AreEqual(HeadFacing.Straight, copy.HeadFacing, "e fica");
             Assert.AreEqual((int)PcAnimation.Sit, copy.AnimationNumber);
 
-            // Um novo Doridori no meio do giro recomeça a contagem, pela esquerda.
+            // Um novo Doridori no meio do giro recomeça o ciclo, pela esquerda.
             _portrait.Doridori();
-            _portrait.Tick(0.375f);
+            _portrait.Tick(0.2f);
+            Assert.AreEqual(HeadFacing.Right, copy.HeadFacing);
             _portrait.Doridori();
             _portrait.Tick(0.01f);
             Assert.AreEqual(HeadFacing.Left, copy.HeadFacing, "recomeçou");
-            _portrait.Tick(1.9f);
-            Assert.AreEqual(HeadFacing.Left, copy.HeadFacing, "ainda dentro dos 2 s do recomeço (1,91 s)");
-            _portrait.Tick(0.2f);
+            _portrait.Tick(0.4f);
             Assert.AreEqual(HeadFacing.Straight, copy.HeadFacing);
             yield return null;
         }

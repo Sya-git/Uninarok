@@ -343,27 +343,39 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        public void HoverChanges_RisesOnlyWhenTheMousePassesToAnotherSkill()
+        public void HoverChanges_RisesOnlyWhenTheMouseEntersASkillFromNoSkill()
         {
             using var r = Open(Acolyte, 0, L(Heal, 3), L(IncreaseAgi, 1));
             var m = Synced(r, _db);
             int heal = Heal_(m), inc = Inc(m), empty = IndexOf(m, SkillTab.First, 0);
-
-            m.Hover(SkillTab.First, heal);
             int n = m.HoverChanges;
+
             m.Hover(SkillTab.First, heal);
-            Assert.AreEqual(n, m.HoverChanges, "voltar à mesma não conta");
+            Assert.AreEqual(n + 1, m.HoverChanges, "de nenhuma para uma skill conta");
+            m.Hover(SkillTab.First, heal);
+            Assert.AreEqual(n + 1, m.HoverChanges, "repetir a mesma não conta");
 
-            m.Hover(SkillTab.First, inc);
-            Assert.AreEqual(n + 1, m.HoverChanges, "outra skill");
-
-            m.Hover(SkillTab.First, empty);
+            // De uma skill para a vizinha: o sair e o entrar chegam no mesmo quadro, sem EndHoverFrame no meio.
             m.Hover(SkillTab.First, -1);
-            Assert.AreEqual(n + 1, m.HoverChanges, "célula vazia e sair não contam");
+            m.Hover(SkillTab.First, inc);
+            m.EndHoverFrame();
+            Assert.AreEqual(n + 1, m.HoverChanges, "de skill para skill não conta");
+
+            // Sai de toda skill (um quadro inteiro fora) e entra de novo: conta.
+            m.Hover(SkillTab.First, -1);
+            m.EndHoverFrame();
+            m.Hover(SkillTab.First, inc);
+            Assert.AreEqual(n + 2, m.HoverChanges, "depois de sair de toda skill, a entrada conta");
+
+            // Célula vazia entre duas skills é "nenhuma".
+            m.Hover(SkillTab.First, empty);
+            m.EndHoverFrame();
+            m.Hover(SkillTab.First, heal);
+            Assert.AreEqual(n + 3, m.HoverChanges, "passar por célula vazia e entrar numa skill conta");
         }
 
         [Test]
-        public void ClearHover_ForgetsTheLastSkill_SoTheFirstHoverAfterReopeningDoesNotCount()
+        public void ClearHover_ArmsTheNextEntry_SoTheFirstHoverAfterReopeningCounts()
         {
             using var r = Open(Acolyte, 0, L(Heal, 3), L(IncreaseAgi, 1));
             var m = Synced(r, _db);
@@ -373,9 +385,10 @@ namespace Uninarok.World.Tests
             int n = m.HoverChanges;
             m.ClearHover();
             m.Hover(SkillTab.First, inc);
-            Assert.AreEqual(n, m.HoverChanges, "depois de fechar e reabrir, a primeira skill não veio de outra");
+            Assert.AreEqual(n + 1, m.HoverChanges, "depois de fechar e reabrir, a primeira skill conta");
+            m.Hover(SkillTab.First, -1);
             m.Hover(SkillTab.First, heal);
-            Assert.AreEqual(n + 1, m.HoverChanges, "a próxima já conta");
+            Assert.AreEqual(n + 1, m.HoverChanges, "a vizinha no mesmo quadro não conta");
         }
     }
 }
