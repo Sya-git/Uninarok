@@ -16,7 +16,8 @@ namespace Uninarok.World.UI
         readonly Label _level;
         Sprite _shownSprite;
 
-        internal HotbarSlotView(int index, Action<int> clicked, Action<int, Vector2> entered, Action left)
+        internal HotbarSlotView(int index, Action<int> clicked, Action<int> rightPressed,
+            Action<int, Vector2> entered, Action left)
         {
             Index = index;
             name = "hotbar-slot-" + index;
@@ -31,7 +32,13 @@ namespace Uninarok.World.UI
             _cooldown.style.display = DisplayStyle.None;
 
             RegisterCallback<ClickEvent>(evt => { if (evt.button == 0) clicked(Index); });
-            RegisterCallback<PointerEnterEvent>(evt => entered(Index, evt.position));
+            RegisterCallback<PointerDownEvent>(evt => { if (evt.button == 1) rightPressed(Index); });
+            // Ponteiro capturado: há um arrasto em curso, sem tooltip (PLAN-0020 4.7). O pressedButtons do PointerEnter não serve: no
+            // arrasto ele chega zerado.
+            RegisterCallback<PointerEnterEvent>(evt =>
+            {
+                if (panel.GetCapturingElement(evt.pointerId) == null) entered(Index, evt.position);
+            });
             RegisterCallback<PointerLeaveEvent>(_ => left());
         }
 

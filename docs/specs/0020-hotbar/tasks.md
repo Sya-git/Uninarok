@@ -57,7 +57,7 @@
 - [x] **T4.5** [core] Criar `HotbarBinder` na cena `Bootstrap`: ações `World/HotbarSlot` (36 bindings) e `World/HotbarCycle` (F12), `Alt`/`Ctrl` barrados, `HotkeysAllowed`, blocos escondidos fora do jogo (`InGame`), posições iniciais configuráveis, `Sync` e `Refresh`; nota de F12 em `docs/devtools-commands.md` §2 no mesmo commit. Plan §4.8, §7, D5, D6. (FR-1, FR-2, FR-7, FR-10, FR-11)
   *Done when:* `HotbarPlayTests` passa sem `[Ignore]` (`1` e `Q` usam, segurar não repete, `Alt+S` e `Ctrl+1` não, digitando não, F12 e X, escondidos fora do jogo, posição inicial pelos campos do binder).
 
-- [ ] **T4.6** [core] Arrasto e botão direito: slots como destino e origem (troca, também com item, para fora, sobre outra janela nada, item preservado), células e linhas da janela de skills como origem com `SkillDragPayload`, e botão direito no slot abrindo a descrição por `SkillWindowBinder.ShowDescription`. Plan §4.5, §7, D12. (FR-4, FR-5, FR-6, FR-13)
+- [x] **T4.6** [core] Arrasto e botão direito: slots como destino e origem (troca, também com item, para fora, sobre outra janela nada, item preservado), células e linhas da janela de skills como origem com `SkillDragPayload`, e botão direito no slot abrindo a descrição por `SkillWindowBinder.ShowDescription`. Plan §4.5, §7, D12. (FR-4, FR-5, FR-6, FR-13)
   *Done when:* `HotbarDragPlayTests` passa e `SkillWindowPlayTests` e `SkillWindowListPlayTests` da SPEC-0019 continuam passando.
 
 - [ ] **T4.7** [core] Escrever e passar `HotbarAllocationPlayTests`. Plan §5, §6. (FR-1, FR-3, FR-8)

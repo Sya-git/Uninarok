@@ -133,7 +133,7 @@ namespace Uninarok.World.UI
             _model = new SkillWindowModel(_testSources ? _testStore : new PlayerPrefsSkillLevelStore());
             if (!_testSources) _icons = new SkillIconCache();
             UiSkin skin = _testSources ? _testSkin : Root.Skin;
-            _view = new SkillWindowView(skin, SkillSkin, Style, _icons, NameOf);
+            _view = new SkillWindowView(skin, SkillSkin, Style, _icons, NameOf, Root != null ? Root.Drag : null);
             _view.Bind(_model);
             if (!_testSources || _testModeStore) _modeStore = new PlayerPrefsSkillWindowModeStore();
 

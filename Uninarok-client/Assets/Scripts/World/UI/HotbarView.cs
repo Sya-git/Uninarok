@@ -51,13 +51,17 @@ namespace Uninarok.World.UI
             for (int b = 0; b < _frames.Length; b++) _frames[b] = Frame(b);
             for (int i = 0; i < OwnHotkeys.PerTab; i++)
             {
-                var slot = new HotbarSlotView(i, OnSlotClicked, OnSlotEntered, OnSlotLeft);
+                var slot = new HotbarSlotView(i, OnSlotClicked, OnSlotRightPressed, OnSlotEntered, OnSlotLeft);
                 bool extra = i >= OwnHotkeys.FirstExtra;
                 slot.style.left = extra ? (i == OwnHotkeys.FirstExtra ? FirstExtraX : SecondExtraX)
                     : FirstSlotX + i % OwnHotkeys.SlotsPerBar * SlotStepX;
                 slot.style.top = SlotY;
                 (extra ? Extras : _frames[i / OwnHotkeys.SlotsPerBar]).Add(slot);
                 _slots[i] = slot;
+                // FR-4: o slot é destino e origem do arrasto de ícone.
+                var drag = new SlotDrag(this, i);
+                slot.userData = drag;
+                root.Drag.MakeDraggable(slot, drag.Begin, drag.DroppedOutside);
             }
             Sprite extraFrame = _skin != null ? _skin.ExtraFrame : null;
             if (extraFrame != null) Extras.style.backgroundImage = new StyleBackground(extraFrame);
@@ -110,7 +114,7 @@ namespace Uninarok.World.UI
         /// <summary>Botão direito num slot com skill: o id da skill (FR-13).</summary>
         public event Action<int> DescriptionRequested;
 
-        // Quem dispara é o arrasto e o botão direito dos slots (PLAN-0020 4.5).
+        // Quem dispara é o botão direito dos slots (PLAN-0020 4.5).
         internal void RequestDescription(int skillId) => DescriptionRequested?.Invoke(skillId);
 
         /// <summary>
@@ -287,6 +291,14 @@ namespace Uninarok.World.UI
         // FR-1: o clique usa a skill, como a tecla.
         void OnSlotClicked(int index) => _model?.Use(index);
 
+        // FR-13: não esvazia o slot.
+        void OnSlotRightPressed(int index)
+        {
+            if (_model == null) return;
+            ref readonly HotbarSlot slot = ref _model.Slot(index);
+            if (slot.Look != HotbarSlotLook.Empty) RequestDescription(slot.SkillId);
+        }
+
         void OnSlotEntered(int index, Vector2 position)
         {
             if (_model == null) return;
@@ -320,6 +332,52 @@ namespace Uninarok.World.UI
         {
             _model?.More();
             Refresh();
+        }
+
+        /// <summary>
+        /// O arrasto de um slot (FR-4, FR-6; PLAN-0020 4.5): destino de uma skill da janela ou de outro slot, e origem quando
+        /// tem skill. O que muda é o modelo; a vista se refaz no Sync seguinte.
+        /// </summary>
+        sealed class SlotDrag : IUiDropTarget
+        {
+            readonly HotbarView _view;
+            readonly HotbarSlotPayload _payload;
+
+            public SlotDrag(HotbarView view, int index)
+            {
+                _view = view;
+                _payload = new HotbarSlotPayload { Index = index };
+            }
+
+            public (Sprite icon, object payload) Begin()
+            {
+                HotbarModel model = _view._model;
+                if (model == null) return default;
+                ref readonly HotbarSlot slot = ref model.Slot(_payload.Index);
+                if (slot.Look == HotbarSlotLook.Empty) return default;   // vazio ou com item
+
+                _view._tooltip.Hide();
+                Sprite icon = null;
+                _view._icons?.TryGet(slot.SkillId, out icon);
+                return (icon, _payload);
+            }
+
+            // Solto fora de toda a interface; sobre outra janela não chega aqui.
+            public void DroppedOutside(object payload) => _view._model?.Clear(_payload.Index);
+
+            public bool Accepts(object payload)
+            {
+                HotbarModel model = _view._model;
+                if (model == null) return false;
+                if (payload is SkillDragPayload skill) return model.Accepts(skill.SkillId);
+                return payload is HotbarSlotPayload other && other.Index != _payload.Index;
+            }
+
+            public void Drop(object payload)
+            {
+                if (payload is SkillDragPayload skill) _view._model.Assign(_payload.Index, skill.SkillId, skill.Level);
+                else if (payload is HotbarSlotPayload other) _view._model.Swap(other.Index, _payload.Index);
+            }
         }
 
         /// <summary>Botão de imagem por estado; sem a imagem normal, um quadro com o texto. As outras caem na anterior.</summary>
