@@ -5,6 +5,8 @@ using System.Reflection;
 using NUnit.Framework;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Transport;
+using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.Networking.Text;
 
 namespace Uninarok.Networking.Tests
@@ -86,6 +88,15 @@ namespace Uninarok.Networking.Tests
         {
             foreach (var p in AllPackets().Where(x => !x.Incoming))
                 Assert.IsTrue(typeof(IOutgoingPacket).IsAssignableFrom(p.Type), $"{p.Type.Name} must implement IOutgoingPacket");
+        }
+
+        // SPEC-0020 FR-6: pacotes de barra de atalhos (plan 4.1, 6). Ignorado até a T1.2 criar os atributos e os tamanhos.
+        [Test]
+        [Ignore("pending T1.2")]
+        public void HotkeyPackets_DeclareTheirSizes()
+        {
+            Assert.AreEqual(271, HOTKEY_LIST.Size);
+            Assert.AreEqual(13, HOTKEY_CHANGE.Size);
         }
     }
 }
