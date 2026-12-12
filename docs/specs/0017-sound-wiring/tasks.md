@@ -24,7 +24,7 @@
 
 ## Fase 2: Tabela de sons de acerto
 
-- [ ] **T2.1** [core] Implementar `WeaponHitSounds` (plano §4.4: `Rows`, `BareSwing`, `NonPlayerSound`, `Of`, `Cues`, `Import`, `ImportBareSwing`) e escrever `WeaponHitSoundsTests`. (FR-4, FR-6)
+- [x] **T2.1** [core] Implementar `WeaponHitSounds` (plano §4.4: `Rows`, `BareSwing`, `NonPlayerSound`, `Of`, `Cues`, `Import`, `ImportBareSwing`) e escrever `WeaponHitSoundsTests`. (FR-4, FR-6)
   *Done when:* `WeaponHitSoundsTests` passa: a reimportação mantém a edição; linha esvaziada à mão continua vazia; `Of` devolve null sem cue; `Cues` inclui `BareSwing` e `NonPlayerSound` e pula as vazias.
 
 - [ ] **T2.2** [core] Implementar `RoWeaponHitTable.TryRead` (plano §4.4), com `RoWeaponHitTableTests` (texto Lua sintético) e `RoWeaponHitTableDataTests` (dados locais). (FR-4)
