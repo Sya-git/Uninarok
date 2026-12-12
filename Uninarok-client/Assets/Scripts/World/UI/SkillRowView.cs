@@ -31,7 +31,9 @@ namespace Uninarok.World.UI
         readonly Label _slash;
         readonly Label _arrowRight;
         readonly Label _info;
+        readonly SkillDragPayload _dragPayload = new SkillDragPayload();
 
+        bool _pressedControl;
         SkillCell _shown;
         bool _hasShown;
         int _cell = -1;
@@ -80,7 +82,15 @@ namespace Uninarok.World.UI
             RegisterCallback<PointerEnterEvent>(OnEnter);
             RegisterCallback<PointerMoveEvent>(OnMove);
             RegisterCallback<PointerLeaveEvent>(OnLeave);
+
+            // SPEC-0020 FR-4: origem do arrasto para a barra. O aperto numa seta ou botão (único filho que pega o ponteiro)
+            // não arrasta a skill: segue como clique dele.
+            RegisterCallback<PointerDownEvent>(evt => _pressedControl = evt.target != this, TrickleDown.TrickleDown);
+            owner.Drag?.MakeDraggable(this, BeginDrag);
         }
+
+        (Sprite icon, object payload) BeginDrag() =>
+            _pressedControl ? default : SkillWindowView.DragOf(_dragPayload, in _shown, _shownSprite);
 
         // ---- para os testes ----
 

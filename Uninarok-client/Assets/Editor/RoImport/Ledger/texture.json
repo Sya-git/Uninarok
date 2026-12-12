@@ -1873,6 +1873,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/quickslot.bmp",
+            "SourceHash": "425c03fa89b0fcd78205b655736a90786d8429ee77ef87f247e0b274b6d2601a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/quickslot.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/skill_botbar_left.bmp",
             "SourceHash": "60770d821370d7ea9a05ff1c0c65252b217202fa6f5c945e847c22e038135570",
             "Rules": 2,
@@ -2085,6 +2094,105 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/scroll0up.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_minus_normal.bmp",
+            "SourceHash": "62f080024b25cbfa331f2a3ecd8366050d1276cc148fcb070502c83186bf08de",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_minus_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_minus_over.bmp",
+            "SourceHash": "cd2b7cf9b5371448cc6b4417aa43a70d6df4b32a96b6b07b3a65a7dee9c3b720",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_minus_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_minus_press.bmp",
+            "SourceHash": "f1c097563ae916afa0f84daa8b406202b82e7a666121d6549e30a9da1ddc2e90",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_minus_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_plus_disable.bmp",
+            "SourceHash": "d48a44a7ab18441a28743faf5a02f3e04a3659d11f977232a6f73e03de8b6386",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_plus_disable.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_plus_normal.bmp",
+            "SourceHash": "c57cbf1697e4e5cf1bcaa6e914b030ae98b0bb94221ef1d1bc5275d1d30eeb85",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_plus_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_plus_over.bmp",
+            "SourceHash": "fa2c40d6cfa8caabc772bcd2987284f432223bd8d7260a815666c435c20695b1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_plus_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/btn_plus_press.bmp",
+            "SourceHash": "938e61187c1e439a1a2025969126b5103ead1789b84658cdd270b106d9d7b696",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/btn_plus_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/shortcut_frame_item.bmp",
+            "SourceHash": "3dbc9d4211f1fb92324489777a6af87d643aa84fd6d6141c8e3425470e7346c8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/shortcut_frame_item.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut/shortcut_frame_item_2.bmp",
+            "SourceHash": "e386d96fac812f827c466e760eb6cad485e0d25a088218448728409705505c3b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut/shortcut_frame_item_2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut_1_bts.bmp",
+            "SourceHash": "2ba80aad4d59d273cc40d63490d389c1887e6678577a4b1b8f71989c6ab96d17",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut_1_bts.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/shortcut_2_bts.bmp",
+            "SourceHash": "d117a3bffb1506b2fc8a8fb2e47ae61ff1edc237a07405ef3646a3cd7e64eb5b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/shortcut_2_bts.png"
             ],
             "Dependencies": []
         },

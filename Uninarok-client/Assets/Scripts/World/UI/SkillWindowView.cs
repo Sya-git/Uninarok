@@ -36,13 +36,17 @@ namespace Uninarok.World.UI
         readonly Label _prefix, _remaining, _pendingText, _total;
         readonly SkillButton _apply, _reset;
 
+        readonly UiIconDrag _drag;
+
         SkillWindowModel _model;
         SkillWindowMode _mode;
         int _shownVersion = -1, _shownIconVersion = -1;
         bool _tabsReady;
 
-        public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names)
+        public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names,
+            UiIconDrag drag = null)
         {
+            _drag = drag;
             _skin = skillSkin;
             _icons = icons;
             _names = names ?? throw new ArgumentNullException(nameof(names));
@@ -104,6 +108,18 @@ namespace Uninarok.World.UI
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>O arrasto das células e linhas para a barra de atalhos (SPEC-0020 FR-4); nulo: nada arrasta.</summary>
+        internal UiIconDrag Drag => _drag;
+
+        // O begin de uma célula ou linha (PLAN-0020 4.5): sem skill ou sem ícone não há o que arrastar (PLAN-0018 4.6).
+        internal static (Sprite icon, object payload) DragOf(SkillDragPayload payload, in SkillCell cell, Sprite icon)
+        {
+            if (cell.SkillId == 0 || icon == null) return default;
+            payload.SkillId = cell.SkillId;
+            payload.Level = cell.SeparateLevels ? cell.Chosen : cell.Learned;
+            return (icon, payload);
+        }
 
         /// <summary>O contêiner dos cabeçalhos das abas, filho direto da janela (T7.2).</summary>
         internal VisualElement TabHeaders { get; }

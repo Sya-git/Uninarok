@@ -47,6 +47,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
 | Cliente para servidor de mapa | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | implemented | hot |
 | Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | documented | warm |
+| Cliente para servidor de mapa | `0x0B21` | [HOTKEY_CHANGE](Out/MapServer/HOTKEY_CHANGE.md) | 13 | implemented | warm |
 | Servidor de login para cliente | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
 | Servidor de login para cliente | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
 | Servidor de login para cliente | `0x01DC` | [HASH_CHALLENGE](In/LoginServer/HASH_CHALLENGE.md) | variável | documented | cold |
@@ -107,7 +108,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B09` | [INVENTORY_LIST_NORMAL](In/MapServer/INVENTORY_LIST_NORMAL.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B18` | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) | 4 | documented | cold |
 | Servidor de mapa para cliente | `0x0B1A` | [SKILL_CAST](In/MapServer/SKILL_CAST.md) | 29 | implemented | hot |
+| Servidor de mapa para cliente | `0x0B20` | [HOTKEY_LIST](In/MapServer/HOTKEY_LIST.md) | 271 | implemented | cold |
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-105 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`).
+107 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

@@ -1,6 +1,6 @@
 # PLAN-0020: Barra de atalhos
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, skin, input, `Esc`, arrasto de ícone, `UiDragMover` e as camadas `HudLayer` e `Overlay` do [PLAN-0018](../0018-ui-windows/plan.md) (§4.1, §4.6); janela de skills, `SkillIconCache`, `SeparateLevels`, `SpCost`, `ListReceived` e a janela de descrição (§4.10) do [PLAN-0019](../0019-skill-ui/plan.md); `OwnSkills` e `OwnSkillUse` do [PLAN-0015](../0015-skills/plan.md) §4.2, §4.3. Normativos: [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md) e os docs de pacote do §4.1. Caminhos relativos a `Uninarok-client/Assets/`.

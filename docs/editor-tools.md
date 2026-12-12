@@ -67,6 +67,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | Menu | O que faz |
 |---|---|
 | `Skill window skin` | Converte as imagens da janela de skills (`no_skill`, setas, `skill_up_*`, botões `btn_*` e a barra de rolagem `scroll0*` da raiz de `texture/유저인터페이스/`) e grava `Assets/Data/UI/SkillWindowSkin.asset`. Peça ausente fica nula, com um aviso. |
+| `Hotbar skin` | Converte as imagens da barra de atalhos (molduras e setas de `texture/유저인터페이스/shortcut/`, botão de versão `shortcut_1_bts`/`shortcut_2_bts` da raiz e `basic_interface/quickslot`) e grava `Assets/Data/UI/HotbarSkin.asset`. Peça ausente fica nula, com um aviso. |
 
 ## Pré-visualização
 

@@ -4,6 +4,8 @@ using System.Net.Sockets;
 using System.Threading;
 using NUnit.Framework;
 using Uninarok.Networking.Core.Transport;
+using Uninarok.Networking.Data;
+using Uninarok.Networking.Packets.Out.Map;
 using UnityEngine.TestTools.Constraints;
 
 namespace Uninarok.Networking.Tests
@@ -137,6 +139,25 @@ namespace Uninarok.Networking.Tests
             LoopbackServer.ReadExactly(peer, 20 * 8);
 
             Assert.That(() => { conn.Send(in packet); }, UnityEngine.TestTools.Constraints.Is.Not.AllocatingGCMemory());
+        }
+
+        // SPEC-0020 FR-6 (plan 6): bytes de referência de HOTKEY_CHANGE.
+        [Test]
+        public void HOTKEY_CHANGE_WritesGoldenBytes()
+        {
+            var p = new HOTKEY_CHANGE(1, 37, new HotkeyEntry(HotkeyEntry.TypeSkill, 5, 3));
+            var buf = new byte[p.WireSize];
+            p.Serialize(buf);
+            Assert.AreEqual(13, p.WireSize);
+            Assert.AreEqual(new byte[]
+            {
+                0x21, 0x0B,         // id 0x0B21
+                0x01, 0x00,         // tab 1
+                0x25, 0x00,         // index 37
+                0x01,               // tipo 1 (skill)
+                0x05, 0x00, 0x00, 0x00, // id 5
+                0x03, 0x00,         // nível 3
+            }, buf);
         }
 
         [Test]
