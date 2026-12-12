@@ -316,28 +316,28 @@ public sealed class SkillIconCache : IDisposable
 public sealed class PlayerPrefsSkillLevelStore : ISkillLevelStore { }   // chave Uninarok.Skills.ChosenLevel.<characterId>, valor "19:3;28:5"
 ```
 
-**Layout (emendado em 2026-12-11).** A referência das medidas são as capturas 1:1 do responsável (escala 1 do painel, sem compressão): 3.png a grade, 2.png a lista. Elas substituem a estimativa antiga (captura 2K, pixels de referência 1080p, fator 1,33), que ficou cerca de 30% pequena. Valores em pixels de escala 1; a escala da SPEC-0018 (FR-5) multiplica a partir deles. Onde a tabela diz "medir", a tarefa T6.3 mede na captura e anota o número aqui; os números finais são confirmados pela conferência visual do responsável (P6). As distâncias são entre centros quando o texto diz "centro".
+**Layout (emendado em 2026-12-11).** A referência das medidas são as capturas 1:1 do responsável (escala 1 do painel, sem compressão): 3.png a grade, 2.png a lista. Elas substituem a estimativa antiga (captura 2K, pixels de referência 1080p, fator 1,33), que ficou cerca de 30% pequena. Valores em pixels de escala 1; a escala da SPEC-0018 (FR-5) multiplica a partir deles. Os números abaixo foram medidos por pixel nas capturas (T6.3) e são confirmados pela conferência visual do responsável (P6). **A captura inclui a faixa das abas (17 de largura, à esquerda) e uma margem (2 à direita, 2 em cima, 3 embaixo): o quadro da janela é 542 × 400 na grade (captura 561 × 405) e 312 × 400 na lista (captura 332 × 405).** Posições são em relação ao canto superior esquerdo do quadro.
 
 | Peça | Medida |
 |---|---|
-| Janela | 561 de largura (antes 420) × altura medida em 3.png |
+| Janela | quadro de 542 × 400 (antes 420 × 320); a captura de 561 × 405 soma 17 de abas e a margem; 20 de título + 348 de conteúdo + 32 de rodapé |
 | Título | 20 de altura (`skill_upbar_mid`); ícone redondo azul à esquerda, "Habilidades", minimizar e fechar à direita |
-| Abas verticais | fora da borda esquerda, 15 de largura (medir em 3.png); "1a" com cerca de 30 de altura, "Etc" com cerca de 37, 5 entre elas, a primeira começando 12 abaixo do topo da janela |
-| Grade | 7 colunas com passo de cerca de 80 (antes 53); linhas visíveis e passo vertical: medir em 3.png (antes 6 de 43,5); margens e centro do ícone da 1ª linha: medir |
-| Célula | ícone 24 × 24 no centro; nome acima e nível abaixo do ícone (distâncias: medir em 3.png); fundo da célula vazia cerca de 20 × 20 no centro do ícone. Nome: cerca de 5,1 px por caractere, altura de maiúscula cerca de 7 px; nível: dígitos de 7 px de altura |
-| Rodapé | 32 de altura (`skill_botbar_mid`), colado na borda inferior; texto `Pontos de Habilidade: N` centrado na altura, a partir de cerca de 48 da borda esquerda (medir) |
-| Aplicar, Resetar | cerca de 58 × 18 cada (antes 42 × 15 e 46 × 15), vão e margem direita: medir; centrados na altura do rodapé |
+| Abas verticais | fora da borda esquerda, 17 de largura e 54 de altura cada (as bordas se dividem: passo de 53, sem vão), a primeira a 6 abaixo do topo da janela; rótulo de 10 px; a aba ativa é branca e sem a borda direita |
+| Grade | 7 colunas com passo de **68** (antes 53; o "cerca de 80" da estimativa era a largura da janela dividida por 7) e 6 linhas visíveis com passo de **56** (antes 43,5); a 1ª célula a 36 da borda esquerda e a 10 do topo do conteúdo (ícone da 1ª linha a 44 do topo do quadro) |
+| Célula (68 × 56) | ícone 24 × 24 centrado, a 14 do topo da célula; nome com o cume da maiúscula 11 acima do ícone, centrado, cortado em cerca de 48 de largura (`Kyrie El...`); nível com o cume dos dígitos 6 abaixo do ícone; fundo da célula vazia (`no_skill`) 24 × 24 no lugar do ícone. Maiúscula e dígitos de 7 px de altura: `font-size` 10. Nome cinza `rgb(123, 123, 123)` (medido, em todas as células); nível `rgb(99, 99, 99)` medido, mantido `rgb(85, 85, 85)` (D39) |
+| Rodapé | 32 de altura (`skill_botbar_mid`), colado na borda inferior; texto `Pontos de Habilidade: N` (preto, `font-size` 11) centrado na altura, começando a 63 da borda esquerda (depois do personagem); a captura da grade traz "habilidade" em minúsculo e a da lista em maiúsculo: vale a da lista (D39) |
+| Aplicar, Resetar | **55 × 20** e **60 × 20** (antes 42 × 15 e 46 × 15), vão de 4 entre eles, 13 da borda direita do quadro; centrados na altura do rodapé; texto cinza `rgb(107, 107, 107)` quando desabilitados, `font-size` 11 |
 | Personagem (FR-8) | área de 56 × 80 (antes 32 × 55), a 6 da borda esquerda, pés a 12-14 acima da borda inferior (dentro do rodapé); o corpo ocupa cerca de 49 × 70: 1 pixel do sprite = 1 pixel da interface (§4.8) |
 | Posição inicial (proposta) | canto superior esquerdo a 25% da largura e 32% da altura da tela, como no cliente original |
 
 ```mermaid
 flowchart TB
-    subgraph W["UiWindow 'Habilidades' 561 x (altura de 3.png)"]
+    subgraph W["UiWindow 'Habilidades' 542 x 400"]
         direction TB
-        G["grade 7 colunas, passo cerca de 80, rolagem vertical"]
+        G["grade 7 colunas, passo 68 x 56, rolagem vertical"]
         F["rodapé 32: personagem · 'Pontos de Habilidade: N' · Aplicar · Resetar"]
     end
-    T["abas verticais (largura: medir): 1a, 2a, Etc"] --- W
+    T["abas verticais 17 x 54: 1a, 2a, Etc"] --- W
 ```
 
 - **Abas:** `TabView` do UI Toolkit com cabeçalho vertical por USS (`flex-direction: column`), à esquerda da janela; rótulos "1a", "2a", "Etc" escritos na vertical como na captura. Aba sem conteúdo segue `HasTab`. Título vermelho com `TabMissing`.
@@ -349,7 +349,7 @@ flowchart TB
   - o número `NeedLevel` junto do ícone quando > 0 (hover, captura 4);
   - abaixo: sem `SeparateLevels`, o aprendido em negrito (vazio se 0); com `SeparateLevels` e aprendido > 0, `◄ escolhido / aprendido ►`, com o escolhido em rosa quando menor que o aprendido. As setas ficam visíveis também com pendentes (decisão do responsável).
   - Sem SP na grade.
-  - **Fontes (emenda, D39):** nome e nível da grade com `font-size` de 10-11 px; nível sem negrito, cinza escuro `rgb(85, 85, 85)`; só o escolhido menor que o aprendido em rosa `rgb(255, 60, 128)` (o negrito vale só em `.skill-cell__chosen--lower`). Nome e nível da lista com 11-12 px. São estimativas a partir das medidas da captura (§4.5, tabela); a família é a do projeto (P8).
+  - **Fontes (emenda, D39):** nome e nível da grade com `font-size` 10 px (maiúscula de 7 px na captura); nível sem negrito, cinza escuro `rgb(85, 85, 85)`; só o escolhido menor que o aprendido em rosa `rgb(255, 60, 128)` (o negrito vale só em `.skill-cell__chosen--lower`). Nome e nível da lista com 11 px (maiúscula de 8 px). Rodapé e botões com 11 px. A família é a do projeto (P8).
   - Célula vazia: só o fundo (quadrado arredondado).
 - **Rodapé:** sem pendentes, `Pontos de Habilidade: N` (espaço depois dos dois-pontos, H maiúsculo); com pendentes, `Pontos de Habilidade: restantes(pendentes) / total`, os pendentes em vermelho (captura 3). Aplicar e Resetar à direita, `SetEnabled` por `CanApply` e por pendentes sem `Applying`. No canto inferior esquerdo, um `Image` com a `RenderTexture` do personagem (§4.8), sem interação (`PickingMode.Ignore`).
 - **Textos fixos** como nas capturas: título "Habilidades", "Pontos de Habilidade", "Aplicar", "Resetar". Nomes de skill por `SkillDatabase.DisplayName(id, SkillLanguage.PtBr)` (as capturas usam os nomes pt-BR).
@@ -426,7 +426,7 @@ public sealed class SkillWindowSkin : ScriptableObject
 .skill-cell--blue  .skill-cell__back { background-color: rgba(115, 156, 238, 0.55); }
 .skill-cell--red   .skill-cell__back { background-color: rgba(232, 96, 96, 0.60); }
 .skill-cell__icon--unlearned { /* cinza: D16 */ }
-.skill-cell__name        { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
+.skill-cell__name        { font-size: 10px; color: rgb(123, 123, 123); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; }
 .skill-cell__level       { font-size: 10px; color: rgb(85, 85, 85); }   /* sem negrito (emenda, D39) */
 .skill-cell__chosen--lower { color: rgb(255, 60, 128); -unity-font-style: bold; }          /* rosa: escolhido < aprendido */
 .skill-cell__pending, .skill-row__pending { color: rgb(255, 0, 0); font-size: 9px; }   /* "+1" */
@@ -491,18 +491,18 @@ public sealed class SkillRowView : VisualElement   // uma linha; pool por aba, c
   - botão `Lv UP` à direita do ícone quando `Raisable`; o clique faz o mesmo que o clique da grade, `model.Click` (soma um pendente; decisão do responsável); `+N` em vermelho quando `Pending > 0`;
   - 1ª linha de texto: nome inteiro, preto se aprendida, cinza se não;
   - 2ª linha, só com `Learned > 0`: à esquerda `Nv :N` ou, com `SeparateLevels`, `◄ Nv : escolhido / aprendido ►`; à direita `Passiva` (`Target == Passive`) ou `Sp : N` (`Cell.Sp`, do nível escolhido).
-- **Medidas (emendadas em 2026-12-11)** na captura 1:1 da lista (2.png, escala 1 do painel), que substitui a conversão antiga pelo fator 1,33 (a janela saía cerca de 30% menor). A tarefa T6.3 mede o que a tabela marca com "medir"; o responsável confirma na conferência visual (P6).
+- **Medidas (emendadas em 2026-12-11)** na captura 1:1 da lista (2.png, escala 1 do painel), que substitui a conversão antiga pelo fator 1,33 (a janela saía cerca de 30% menor). Medidas por pixel na T6.3, em relação ao quadro da janela (a captura de 332 × 405 inclui a faixa das abas e a margem); o responsável confirma na conferência visual (P6).
 
 | Peça | Medida (1080p) |
 |---|---|
-| Janela | 332 × 405 (antes 238 × 300; a grade tem 561 de largura) |
-| Título, abas | iguais aos da grade (título de 20 de altura com ícone; abas: medir) |
-| Linha | passo de cerca de 30 (antes 23,5); linhas visíveis e centro do ícone da 1ª linha: medir |
-| Ícone | 24 × 24 (antes ocupava 21 de passo), centro: medir |
-| `Lv UP` | tamanho e centro: medir |
-| Texto | nome cerca de 6,1 px por caractere, maiúscula de cerca de 8 px (`font-size` 11-12 px, D39); `Nv : 3 / 3` e `Sp : 65` em duas colunas com vão claro entre elas (posições: medir) |
-| Barra de rolagem | fina e clara, junto da borda direita (antes: bloco azul-escuro de 13 px, com as peças `scroll0*`). Desenhada em USS no `Scroller` (trilho cinza claro, polegar cinza); largura: medir em 2.png. As peças `Scroll*`/`Thumb*` do `SkillWindowSkin` deixam de ser usadas pela lista |
-| Rodapé | 32 de altura (como a grade); `Pontos de Habilidade: N`; Aplicar e Resetar de cerca de 58 × 18 à direita |
+| Janela | quadro de 312 × 400 (antes 238 × 300); a captura de 332 × 405 inclui as abas (17) e a margem; a grade tem 542 de largura |
+| Título, abas | iguais aos da grade (título de 20 de altura com ícone; abas de 17 × 54) |
+| Linha | passo de **32** (antes 23,5; o "cerca de 30" era estimativa); 10 linhas visíveis; o ícone da 1ª linha a 34 do topo do quadro (9 abaixo do topo da rolagem) |
+| Ícone | 24 × 24 (antes ocupava 21 de passo), a 26 da borda esquerda do quadro |
+| `Lv UP` | 24 × 24 (`skill_up_*`), a 10 à direita do ícone (a 60 da borda), na altura do ícone |
+| Texto | maiúscula de 8 px: `font-size` 11 (D39). Nome a 95 da borda, com o cume da maiúscula 4 abaixo do topo do ícone; 2ª linha 12 abaixo da primeira; `Nv : 3 / 3` a 95 e `Sp : 65` / `Passiva` a 195 (coluna própria, vão claro). Nome preto, cinza `rgb(123, 123, 123)` se não aprendida |
+| Barra de rolagem | 9 de largura (antes 13, com as peças `scroll0*`), a 4 da borda direita, de 5 abaixo do título até 5 acima do rodapé. Desenhada em USS no `Scroller` (D40): trilho `rgb(214, 222, 222)`, polegar e setas azul claro `rgb(123, 156, 222)` com borda `rgb(66, 107, 189)` (a captura tem polegar azul sobre trilho claro). As peças `Scroll*`/`Thumb*` do `SkillWindowSkin` deixam de ser usadas pela lista |
+| Rodapé | 32 de altura (como a grade); `Pontos de Habilidade: N` a 13 da borda; Aplicar (55 × 20) e Resetar (60 × 20) à direita |
 
 - **Tamanho e posição ao alternar:** o tamanho muda (561 × altura da grade ↔ 332 × 405); o canto superior esquerdo fica no mesmo lugar (a captura da lista abre onde a grade estava). A posição lembrada pela base continua uma só por janela.
 - Alocação: as linhas são refeitas só quando `RowCount` muda; textos só no `Refresh`, com a tabela de números da grade.
@@ -690,7 +690,7 @@ Satisfaz FR-1 a FR-4, FR-6, FR-8, FR-9.
 | Peças e ícones fora do atlas dinâmico (um draw call por textura) | Medir na Frame Debugger (§6); fallback: `SpriteAtlas` v2 (PLAN-0018 D9) |
 | Câmera extra no URP custa um passe por frame com a janela aberta | Textura pequena (cerca de 56 × 80 × escala); se pesar no profiler, desenhar só quando a cópia recompõe |
 | Fonte de referência é de pixel (Gulim/Tahoma) e a do projeto não: o texto fica com outra largura e traço mesmo com o tamanho certo (emenda) | P8, D39; o responsável decide a família depois da conferência |
-| Os tamanhos de fonte e as medidas "medir" são estimativas de capturas (emenda) | Conferência visual do responsável contra as capturas; ajuste só em `SkillWindow.uss` (P6, D40) |
+| Os tamanhos de fonte são estimativas e as medidas vêm de pixels das capturas (emenda, T6.3) | Conferência visual do responsável contra as capturas; ajuste só em `SkillWindow.uss` (P6, D40) |
 | Moldura moderna na base muda todas as janelas (emenda) | D35 registra a decisão base-wide; testes de `UiWindow` e da skin; o responsável pode restringir |
 | Animação do ícone mantém um handle por skill só-animação até o `Dispose` (emenda) | São 5 registros; liberado no `Dispose` e coberto por teste |
 

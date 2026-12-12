@@ -323,7 +323,8 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(DisplayStyle.Flex, _binder.View.GridScroll(SkillTab.First).resolvedStyle.display);
             Assert.AreEqual(DisplayStyle.None, _binder.View.ListScroll(SkillTab.First).resolvedStyle.display);
             Rect grid = window.worldBound;
-            Assert.AreEqual(420f, grid.width, 1f, "grade 420 de largura");
+            Assert.AreEqual(542f, grid.width, 1f, "grade 542 de largura (o quadro da captura de 561)");
+            Assert.AreEqual(400f, grid.height, 1f, "400 de altura");
 
             yield return Click(MinimizeButton);
             yield return Frames();
@@ -332,7 +333,8 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(DisplayStyle.None, _binder.View.GridScroll(SkillTab.First).resolvedStyle.display, "a grade some");
             Assert.AreEqual(DisplayStyle.Flex, _binder.View.ListScroll(SkillTab.First).resolvedStyle.display, "a lista aparece");
             Rect list = window.worldBound;
-            Assert.AreEqual(238f, list.width, 1f, "lista cerca de 238 de largura");
+            Assert.AreEqual(312f, list.width, 1f, "lista de 312 de largura (o quadro da captura de 332)");
+            Assert.AreEqual(400f, list.height, 1f, "400 de altura, como a grade");
             Assert.AreEqual(grid.x, list.x, 0.5f, "o canto superior esquerdo fica no lugar (x)");
             Assert.AreEqual(grid.y, list.y, 0.5f, "o canto superior esquerdo fica no lugar (y)");
             Assert.IsTrue(window.IsOpen);
@@ -341,7 +343,7 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
 
             Assert.AreEqual(SkillWindowMode.Grid, _binder.View.Mode, "apertar de novo volta à grade");
-            Assert.AreEqual(420f, window.worldBound.width, 1f);
+            Assert.AreEqual(542f, window.worldBound.width, 1f);
             Assert.AreEqual(grid.x, window.worldBound.x, 0.5f);
             Assert.AreEqual(grid.y, window.worldBound.y, 0.5f);
         }
@@ -475,7 +477,7 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator List_HasAVisibleScrollBar_WithTheClientPieces()
+        public IEnumerator List_HasAVisibleScrollBar_DrawnInUss()
         {
             yield return OpenAndShowList();
 
@@ -485,13 +487,42 @@ namespace Uninarok.World.PlayTests
             Scroller bar = scroll.verticalScroller;
             Assert.AreEqual(DisplayStyle.Flex, bar.resolvedStyle.display);
             Assert.Greater(bar.layout.height, 40f, "a barra tem altura");
-            Assert.AreEqual(8f, bar.layout.width, 1.5f, "cerca de 8 de largura");
+            Assert.AreEqual(9f, bar.layout.width, 1f, "9 de largura (2.png)");
             Assert.AreEqual(bar.worldBound.xMax, scroll.worldBound.xMax, 1.5f, "junto da borda direita");
+            Assert.AreEqual(4f, _binder.View.Window.worldBound.xMax - scroll.worldBound.xMax, 1f, "a 4 da borda da janela");
+            Assert.AreEqual(StyleKeyword.Null, bar.lowButton.style.backgroundImage.keyword, "sem peça do cliente: o USS desenha");
+            Assert.IsTrue(bar.ClassListContains("skill-scroller"));
+            Assert.AreEqual(new Color32(214, 222, 222, 255), (Color32)bar.resolvedStyle.backgroundColor, "trilho cinza claro");
+        }
 
-            var skin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
-            Assert.IsNotNull(skin.ScrollUp);
-            Assert.AreSame(skin.ScrollUp, bar.lowButton.style.backgroundImage.value.sprite, "seta de cima do cliente");
-            Assert.AreSame(skin.ScrollDown, bar.highButton.style.backgroundImage.value.sprite, "seta de baixo do cliente");
+        // PLAN-0019 4.9 (emenda de 2026-12-11): as medidas da captura 1:1 da lista (2.png).
+        [UnityTest]
+        public IEnumerator List_FollowsTheMeasuresOfTheClientCapture()
+        {
+            yield return OpenAndShowList();
+
+            Assert.AreEqual(20f, _binder.View.Window.Q("window-title-bar").worldBound.height, 0.5f, "título de 20");
+            Assert.AreEqual(32f, _binder.View.Window.Q("window-footer").worldBound.height, 0.5f, "rodapé de 32");
+            Assert.AreEqual(55f, _binder.View.ApplyButton.worldBound.width, 0.5f, "Aplicar 55 x 20");
+            Assert.AreEqual(60f, _binder.View.ResetButton.worldBound.width, 0.5f, "Resetar 60 x 20");
+
+            SkillRowView first = _binder.View.RowAt(SkillTab.First, 0), second = _binder.View.RowAt(SkillTab.First, 1);
+            Assert.AreEqual(32f, second.worldBound.y - first.worldBound.y, 0.5f, "passo de 32 entre linhas");
+            // Sem cache de ícones os dois ficam escondidos: mostra-os para medir o que o USS lhes dá.
+            first.Icon.style.display = DisplayStyle.Flex;
+            first.LevelUp.style.display = DisplayStyle.Flex;
+            yield return Frames();
+            Assert.AreEqual(24f, first.Icon.layout.width, 0.5f, "ícone 24 x 24");
+            Assert.AreEqual(24f, first.Icon.layout.height, 0.5f);
+            Assert.AreEqual(26f, first.Icon.worldBound.x - _binder.View.Window.worldBound.x, 0.5f, "ícone a 26 da borda");
+            Assert.AreEqual(24f, first.LevelUp.layout.width, 0.5f, "Lv UP 24 x 24");
+            Assert.AreEqual(24f, first.LevelUp.layout.height, 0.5f);
+            Assert.AreEqual(60f, first.LevelUp.layout.x, 0.5f, "Lv UP a 10 do ícone");
+            first.Icon.style.display = DisplayStyle.None;
+            first.LevelUp.style.display = DisplayStyle.None;
+            Assert.AreEqual(95f, first.NameLabel.layout.x, 0.5f, "nome a 95");
+            Assert.AreEqual(11f, first.NameLabel.resolvedStyle.fontSize, 0.1f, "11 px na lista");
+            Assert.AreEqual(195f, first.InfoLabel.layout.x, 0.5f, "coluna do Sp a 195, com vão claro");
         }
 
         [UnityTest]
@@ -509,7 +540,7 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
 
             Assert.AreEqual("0(1) / 1", _binder.View.PointsText, "o rodapé não muda com o modo");
-            Assert.AreEqual("Pontos de habilidade: ", _binder.View.PointsLabel);
+            Assert.AreEqual("Pontos de Habilidade: ", _binder.View.PointsLabel);
             Assert.AreEqual(1, _binder.Model.PendingTotal);
             Assert.AreEqual("+1", Row(DecAgi).PendingLabel.text, "o +N está na linha");
             Assert.IsTrue(_binder.View.ApplyEnabled);

@@ -76,7 +76,7 @@ namespace Uninarok.World.UI
 
             var points = new VisualElement { name = "skill-points", pickingMode = PickingMode.Ignore };
             points.AddToClassList("skill-footer__points");
-            _prefix = Text(points, "skill-points-prefix", "Pontos de habilidade: ");
+            _prefix = Text(points, "skill-points-prefix", "Pontos de Habilidade: ");
             _remaining = Text(points, "skill-points-remaining", string.Empty);
             _pendingText = Text(points, "skill-points-pending", string.Empty);
             _pendingText.AddToClassList("skill-footer__pending");
@@ -175,7 +175,7 @@ namespace Uninarok.World.UI
             pool.Scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             pool.Tab.Add(pool.Scroll);
 
-            // A lista (FR-9): rolagem vertical com a barra sempre visível, desenhada com as peças do cliente.
+            // A lista (FR-9): rolagem vertical com a barra sempre visível, desenhada em USS.
             pool.ListScroll = new ScrollView(ScrollViewMode.Vertical) { name = "skill-list-" + tab };
             pool.ListScroll.AddToClassList("skill-list");
             pool.ListScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -188,30 +188,8 @@ namespace Uninarok.World.UI
             _pools[(int)tab] = pool;
         }
 
-        // Setas, trilho e polegar da barra com as imagens do cliente (scroll0*); peça ausente: o estilo padrão do Scroller.
-        void StyleScroller(Scroller scroller)
-        {
-            scroller.AddToClassList("skill-scroller");
-            if (_skin == null) return;
-            if (_skin.ScrollUp != null) scroller.lowButton.style.backgroundImage = new StyleBackground(_skin.ScrollUp);
-            if (_skin.ScrollDown != null) scroller.highButton.style.backgroundImage = new StyleBackground(_skin.ScrollDown);
-            VisualElement track = scroller.slider.Q("unity-tracker");
-            if (track != null && _skin.ScrollTrack != null) track.style.backgroundImage = new StyleBackground(_skin.ScrollTrack);
-            VisualElement thumb = scroller.slider.Q("unity-dragger");
-            if (thumb == null || _skin.ThumbMid == null) return;
-            thumb.style.backgroundImage = new StyleBackground(_skin.ThumbMid);
-            thumb.AddToClassList("skill-thumb");
-            if (_skin.ThumbTop != null) thumb.Add(ThumbEnd(_skin.ThumbTop, "skill-thumb__top"));
-            if (_skin.ThumbBottom != null) thumb.Add(ThumbEnd(_skin.ThumbBottom, "skill-thumb__bottom"));
-        }
-
-        static VisualElement ThumbEnd(Sprite sprite, string cls)
-        {
-            var end = new VisualElement { pickingMode = PickingMode.Ignore };
-            end.AddToClassList(cls);
-            end.style.backgroundImage = new StyleBackground(sprite);
-            return end;
-        }
+        // A barra da lista é desenhada em USS (D40, SkillWindow.uss): trilho cinza claro e polegar azul claro; sem as peças scroll0*.
+        static void StyleScroller(Scroller scroller) => scroller.AddToClassList("skill-scroller");
 
         // Escondido, ou o valor do USS (sem o inline).
         static StyleEnum<DisplayStyle> HiddenOrDefault(bool hidden) =>
@@ -343,7 +321,7 @@ namespace Uninarok.World.UI
             return icon;
         }
 
-        // Sem pendentes: "Pontos de habilidade: N". Com pendentes: "restantes(pendentes) / total", os pendentes em vermelho (FR-3).
+        // Sem pendentes: "Pontos de Habilidade: N". Com pendentes: "restantes(pendentes) / total", os pendentes em vermelho (FR-3).
         void BindFooter()
         {
             int pending = _model.PendingTotal;

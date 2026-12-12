@@ -299,10 +299,60 @@ namespace Uninarok.World.PlayTests
 
             Label name = Cell(DecAgi).NameLabel;
             Assert.AreEqual(LongName, name.text);
-            Assert.LessOrEqual(name.layout.width, 53.5f, "do tamanho da célula (53)");
+            Assert.LessOrEqual(name.layout.width, 48.5f, "do tamanho do nome na célula (48 de 68)");
             Vector2 text = name.MeasureTextSize(name.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
             Assert.Greater(text.x, name.layout.width, "o texto é mais largo que o espaço: o USS o corta com reticências");
             Assert.AreEqual(Overflow.Hidden, name.resolvedStyle.overflow);
+        }
+
+        // PLAN-0019 4.5 (emenda de 2026-12-11): as medidas da captura 1:1 da grade (3.png).
+        [UnityTest]
+        public IEnumerator Window_FollowsTheMeasuresOfTheClientCapture()
+        {
+            OpenWindow(points: 1);
+            yield return Frames();
+
+            Rect window = _view.Window.worldBound;
+            Assert.AreEqual(542f, window.width, 1f, "grade: quadro de 542 (a captura de 561 inclui as abas e a margem)");
+            Assert.AreEqual(400f, window.height, 1f, "20 de título + 348 de conteúdo + 32 de rodapé");
+            Assert.AreEqual(20f, _view.Window.Q("window-title-bar").worldBound.height, 0.5f, "título de 20");
+            Assert.AreEqual(32f, _view.Window.Q("window-footer").worldBound.height, 0.5f, "rodapé de 32");
+
+            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel, "H maiúsculo, espaço depois dos dois-pontos");
+            Assert.AreEqual(55f, _view.ApplyButton.worldBound.width, 0.5f, "Aplicar 55 x 20");
+            Assert.AreEqual(20f, _view.ApplyButton.worldBound.height, 0.5f);
+            Assert.AreEqual(60f, _view.ResetButton.worldBound.width, 0.5f, "Resetar 60 x 20");
+            Assert.AreEqual(4f, _view.ResetButton.worldBound.xMin - _view.ApplyButton.worldBound.xMax, 0.5f, "vão de 4");
+            Assert.AreEqual(13f, window.xMax - _view.ResetButton.worldBound.xMax, 0.5f, "13 da borda direita");
+
+            Assert.AreEqual(68f, _view.CellAt(SkillTab.First, 1).worldBound.x - _view.CellAt(SkillTab.First, 0).worldBound.x, 0.5f, "passo de 68 entre colunas");
+            Assert.AreEqual(56f, _view.CellAt(SkillTab.First, SkillWindowModel.Columns).worldBound.y - _view.CellAt(SkillTab.First, 0).worldBound.y, 0.5f, "passo de 56 entre linhas");
+            Assert.AreEqual(17f, _view.TabHeader(SkillTab.First).worldBound.width, 0.5f, "abas de 17 de largura");
+            Assert.AreEqual(54f, _view.TabHeader(SkillTab.First).worldBound.height, 0.5f, "e 54 de altura");
+        }
+
+        [UnityTest]
+        public IEnumerator Cell_LevelText_IsNotBold_DarkGray_AndOnlyTheLowerChosenIsPinkAndBold()
+        {
+            OpenWindow(points: 1);
+            yield return Frames();
+
+            SkillCellView cell = Cell(Heal);
+            Label learned = cell.LearnedLabel;
+            Assert.AreEqual("10", learned.text);
+            Assert.AreEqual(FontStyle.Normal, learned.resolvedStyle.unityFontStyleAndWeight, "nível sem negrito (D39)");
+            Assert.AreEqual(new Color32(85, 85, 85, 255), (Color32)learned.resolvedStyle.color, "cinza escuro");
+            Assert.AreEqual(10f, learned.resolvedStyle.fontSize, 0.1f, "10 px na grade");
+            Assert.AreEqual(10f, cell.NameLabel.resolvedStyle.fontSize, 0.1f);
+
+            var probe = new Label("1");
+            probe.AddToClassList("skill-cell__level");
+            probe.AddToClassList("skill-cell__chosen--lower");
+            cell.Add(probe);
+            yield return Frames();
+            Assert.AreEqual(new Color32(255, 60, 128, 255), (Color32)probe.resolvedStyle.color, "rosa só no escolhido menor");
+            Assert.AreEqual(FontStyle.Bold, probe.resolvedStyle.unityFontStyleAndWeight, "o negrito vale só aí");
+            probe.RemoveFromHierarchy();
         }
 
         [UnityTest]
@@ -311,7 +361,7 @@ namespace Uninarok.World.PlayTests
             OpenWindow(points: 1);
             yield return Frames();
 
-            Assert.AreEqual("Pontos de habilidade: ", _view.PointsLabel);
+            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel);
             Assert.AreEqual("1", _view.PointsText);
             Assert.IsFalse(_view.ApplyEnabled, "Aplicar desabilitado sem pendentes");
             Assert.IsFalse(_view.ResetEnabled, "Resetar desabilitado sem pendentes");
