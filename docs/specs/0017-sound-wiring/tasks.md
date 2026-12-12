@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - `AddressableAssetSettings.asset` e `AssetGroups/audio.asset` têm alterações locais do dono: ficam como estão e fora de todo commit. Nenhuma tarefa os toca.
