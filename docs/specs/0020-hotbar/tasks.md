@@ -60,7 +60,7 @@
 - [x] **T4.6** [core] Arrasto e botão direito: slots como destino e origem (troca, também com item, para fora, sobre outra janela nada, item preservado), células e linhas da janela de skills como origem com `SkillDragPayload`, e botão direito no slot abrindo a descrição por `SkillWindowBinder.ShowDescription`. Plan §4.5, §7, D12. (FR-4, FR-5, FR-6, FR-13)
   *Done when:* `HotbarDragPlayTests` passa e `SkillWindowPlayTests` e `SkillWindowListPlayTests` da SPEC-0019 continuam passando.
 
-- [ ] **T4.7** [core] Escrever e passar `HotbarAllocationPlayTests`. Plan §5, §6. (FR-1, FR-3, FR-8)
+- [x] **T4.7** [core] Escrever e passar `HotbarAllocationPlayTests`. Plan §5, §6. (FR-1, FR-3, FR-8)
   *Done when:* o teste passa com 0 B por frame com 4 barras cheias e visíveis, nas duas versões.
 
 ## Phase 5: Verificação
