@@ -143,6 +143,7 @@ namespace Uninarok.UI.PlayTests
             VisualElement close = window.Q("window-close");
             Assert.AreEqual(20f, title.layout.height, Tolerance);
             Assert.Greater(title.resolvedStyle.backgroundColor.a, 0f, "título simples");
+            Assert.Greater(window.resolvedStyle.backgroundColor.a, 0f, "sem a skin, a raiz mantém o branco (T7.1)");
             Assert.Greater(window.Q("window-footer").layout.height, 0f);
             Assert.Greater(close.layout.width, 0f);
             Assert.Greater(close.resolvedStyle.color.a, 0f, "o X aparece");
@@ -193,6 +194,7 @@ namespace Uninarok.UI.PlayTests
                 skin.ButtonPressed = NewSprite(42, 20);
             });
             UiWindow window = NewWindow(WindowId, new Vector2(40f, 40f));
+            Assert.IsTrue(window.ClassListContains("ui-window--skinned"), "T7.1: com título e rodapé em imagens, a raiz fica transparente");
             var slot = new VisualElement();
             var button = new Button { text = "Fechar" };
             UiSkin.ApplySlot(slot, _root.Skin);

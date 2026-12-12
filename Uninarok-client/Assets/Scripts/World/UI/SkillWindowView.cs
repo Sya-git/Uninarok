@@ -53,6 +53,11 @@ namespace Uninarok.World.UI
 
             _tabs = new TabView { name = "skill-tabs" };
             _tabs.AddToClassList("skill-tabs");
+            // Bordas laterais de 3 px (cinza, branco, cinza) do corpo, que o cliente original desenha em código; ficam sob o conteúdo.
+            LeftBorder = SideBorder("skill-border-left", "skill-border--left");
+            RightBorder = SideBorder("skill-border-right", "skill-border--right");
+            Window.Content.Add(LeftBorder);
+            Window.Content.Add(RightBorder);
             Window.Content.Add(_tabs);
             AddPool(SkillTab.First, "1\na");
             AddPool(SkillTab.Second, "2\na");
@@ -76,7 +81,7 @@ namespace Uninarok.World.UI
 
             var points = new VisualElement { name = "skill-points", pickingMode = PickingMode.Ignore };
             points.AddToClassList("skill-footer__points");
-            _prefix = Text(points, "skill-points-prefix", "Pontos de Habilidade: ");
+            _prefix = Text(points, "skill-points-prefix", "Pontos de Habilidade: ");   // o espaço rígido: o UI Toolkit descarta o espaço final de um Label
             _remaining = Text(points, "skill-points-remaining", string.Empty);
             _pendingText = Text(points, "skill-points-pending", string.Empty);
             _pendingText.AddToClassList("skill-footer__pending");
@@ -95,6 +100,17 @@ namespace Uninarok.World.UI
         }
 
         public UiWindow Window { get; }
+
+        internal VisualElement LeftBorder { get; }
+        internal VisualElement RightBorder { get; }
+
+        static VisualElement SideBorder(string borderName, string sideClass)
+        {
+            var border = new VisualElement { name = borderName, pickingMode = PickingMode.Ignore };
+            border.AddToClassList("skill-border");
+            border.AddToClassList(sideClass);
+            return border;
+        }
 
         /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 56 × 80, embaixo à esquerda).</summary>
         public Image PortraitImage { get; }

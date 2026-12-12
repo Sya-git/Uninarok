@@ -306,6 +306,29 @@ namespace Uninarok.World.PlayTests
         }
 
         // PLAN-0019 4.5 (emenda de 2026-12-11): as medidas da captura 1:1 da grade (3.png).
+        // T7.1 (2ª revisão visual): moldura contínua. Raiz transparente com a skin; bordas laterais de 3 px cinza/branco/cinza no corpo.
+        [UnityTest]
+        public IEnumerator Window_WithSkin_HasTransparentRootAndThreePixelSideBorders()
+        {
+            OpenWindow(points: 1);
+            yield return Frames();
+
+            Assert.IsTrue(_view.Window.ClassListContains("ui-window--skinned"));
+            Assert.AreEqual(0f, _view.Window.resolvedStyle.backgroundColor.a, 0.001f, "raiz transparente: os cantos das pontas não mostram branco");
+
+            foreach (VisualElement border in new[] { _view.LeftBorder, _view.RightBorder })
+            {
+                Assert.AreEqual(3f, border.worldBound.width, 0.5f, "borda lateral de 3 px");
+                Assert.AreEqual(PickingMode.Ignore, border.pickingMode);
+                Assert.AreEqual(194f / 255f, border.resolvedStyle.borderLeftColor.r, 0.01f, "cinza rgb(194)");
+                Assert.AreEqual(1f, border.resolvedStyle.backgroundColor.r, 0.01f, "branco no meio");
+            }
+            Rect content = _view.Window.Content.worldBound;
+            Assert.AreEqual(content.xMin, _view.LeftBorder.worldBound.xMin, 0.5f);
+            Assert.AreEqual(content.xMax, _view.RightBorder.worldBound.xMax, 0.5f);
+            Assert.AreEqual(content.height, _view.LeftBorder.worldBound.height, 0.5f, "a altura toda do corpo");
+        }
+
         [UnityTest]
         public IEnumerator Window_FollowsTheMeasuresOfTheClientCapture()
         {
@@ -318,7 +341,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(20f, _view.Window.Q("window-title-bar").worldBound.height, 0.5f, "título de 20");
             Assert.AreEqual(32f, _view.Window.Q("window-footer").worldBound.height, 0.5f, "rodapé de 32");
 
-            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel, "H maiúsculo, espaço depois dos dois-pontos");
+            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel, "H maiúsculo, espaço rígido depois dos dois-pontos (T7.1)");
             Assert.AreEqual(55f, _view.ApplyButton.worldBound.width, 0.5f, "Aplicar 55 x 20");
             Assert.AreEqual(20f, _view.ApplyButton.worldBound.height, 0.5f);
             Assert.AreEqual(60f, _view.ResetButton.worldBound.width, 0.5f, "Resetar 60 x 20");
@@ -361,7 +384,7 @@ namespace Uninarok.World.PlayTests
             OpenWindow(points: 1);
             yield return Frames();
 
-            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel);
+            Assert.AreEqual("Pontos de Habilidade: ", _view.PointsLabel);
             Assert.AreEqual("1", _view.PointsText);
             Assert.IsFalse(_view.ApplyEnabled, "Aplicar desabilitado sem pendentes");
             Assert.IsFalse(_view.ResetEnabled, "Resetar desabilitado sem pendentes");

@@ -540,7 +540,7 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
 
             Assert.AreEqual("0(1) / 1", _binder.View.PointsText, "o rodapé não muda com o modo");
-            Assert.AreEqual("Pontos de Habilidade: ", _binder.View.PointsLabel);
+            Assert.AreEqual("Pontos de Habilidade: ", _binder.View.PointsLabel);
             Assert.AreEqual(1, _binder.Model.PendingTotal);
             Assert.AreEqual("+1", Row(DecAgi).PendingLabel.text, "o +N está na linha");
             Assert.IsTrue(_binder.View.ApplyEnabled);

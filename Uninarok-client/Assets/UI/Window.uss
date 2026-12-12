@@ -6,6 +6,11 @@
     background-color: rgb(255, 255, 255);
 }
 
+/* Com a skin aplicada, a raiz é transparente: os cantos arredondados das imagens do título e do rodapé ficam vazados. */
+.ui-window--skinned {
+    background-color: rgba(0, 0, 0, 0);
+}
+
 .ui-window__title {
     flex-direction: row;
     align-items: center;

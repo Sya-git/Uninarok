@@ -56,6 +56,9 @@ namespace Uninarok.UI
                 UiSkin.ApplyStates(close, "ui-window__button--skinned", skin.CloseNormal, skin.CloseHover, null);
                 UiSkin.ApplyStates(_minimize, "ui-window__button--skinned", skin.MinimizeNormal, skin.MinimizeHover,
                     null);
+                // Com título e rodapé em imagens, os cantos transparentes das pontas não podem mostrar o quadrado branco da raiz.
+                if (_titleBar.ClassListContains("ui-window__title--skinned") && footer.ClassListContains("ui-window__footer--skinned"))
+                    AddToClassList("ui-window--skinned");
             }
 
             style.display = DisplayStyle.None;

@@ -199,7 +199,7 @@ Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsá
 
 Emenda aprovada pelo responsável ao pedir a correção. Plan §4.5 (nota da 2ª revisão). Referência: `images\3.png` (grade) e `2.png` (lista) das capturas do responsável.
 
-- [ ] **T7.1** [core] Moldura arredondada e contínua: raiz `.ui-window` transparente quando a skin está aplicada (`Window.uss` / `UiWindow`); borda lateral de 3 px cinza `rgb(194, 194, 194)` / branco / cinza no corpo, à esquerda e à direita, desenhada em USS na grade e na lista (`SkillWindow.uss`, `SkillWindowView`; `pickingMode` Ignore, conteúdo com 3 px de folga); rodapé com `\u00A0` após os dois pontos. Plan §4.5. (FR-1, FR-9)
+- [x] **T7.1** [core] Moldura arredondada e contínua: raiz `.ui-window` transparente quando a skin está aplicada (`Window.uss` / `UiWindow`); borda lateral de 3 px cinza `rgb(194, 194, 194)` / branco / cinza no corpo, à esquerda e à direita, desenhada em USS na grade e na lista (`SkillWindow.uss`, `SkillWindowView`; `pickingMode` Ignore, conteúdo com 3 px de folga); rodapé com `\u00A0` após os dois pontos. Plan §4.5. (FR-1, FR-9)
   *Done when:* testes novos mostram a raiz transparente no modo com skin, as bordas laterais com 3 px e o texto `Pontos de Habilidade: N` com espaço no rótulo do rodapé; `UiSkinPlayTests`, `UiWindowPlayTests`, `SkillWindowPlayTests` e `SkillWindowListPlayTests` passam.
 
 - [ ] **T7.2** [core] Abas laterais visíveis: reparentar o contêiner dos cabeçalhos do `TabView` para a janela (`SkillWindowView`) e ajustar `SkillWindow.uss` (`left: -17px`, `top: 6px`, o `top` de agora era relativo ao conteúdo); descobrir no teste qual ancestral cortava, se algum. Plan §4.5. (FR-1)

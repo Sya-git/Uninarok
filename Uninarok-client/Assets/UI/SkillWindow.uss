@@ -10,6 +10,27 @@
     overflow: visible;
 }
 
+/* Bordas laterais do corpo: 3 px cinza, branco, cinza (a imagem do original não existe; é desenhada em código). */
+.skill-border {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: rgb(255, 255, 255);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-color: rgb(194, 194, 194);
+    border-right-color: rgb(194, 194, 194);
+}
+
+.skill-border--left {
+    left: 0;
+}
+
+.skill-border--right {
+    right: 0;
+}
+
 /* Abas verticais, fora da borda esquerda da janela. */
 .skill-tabs {
     flex-grow: 1;
