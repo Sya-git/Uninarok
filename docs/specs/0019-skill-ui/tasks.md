@@ -191,8 +191,9 @@ Emenda pendente de aprovação. Referência visual: as capturas 1:1 do responsá
 - [ ] **T6.6** [quick] Comparação visual: abrir o editor, abrir a janela em grade e em lista (sessão de teste ou real), capturar as telas (ferramentas de captura do Unity-MCP) e montar imagens lado a lado com as capturas de referência (`3.png` grade, `2.png` lista), mostrando moldura, fontes, personagem e o ícone de Habilidades Básicas; enviar ao responsável. Plan §4.5, §4.8, §4.9. (FR-1, FR-8, FR-9)
   *Done when:* existem as imagens de comparação da grade e da lista e foram enviadas ao responsável, que confirma ou aponta ajustes.
 
-- [ ] **T6.7** [quick] Rodar os grupos de teste desta spec classe a classe (como na T5.1) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
+- [x] **T6.7** [quick] Rodar os grupos de teste desta spec classe a classe (como na T5.1) e conferir no `Logs/Editor.log` que não há warnings novos. Plan §6. (FR-1 a FR-10)
   *Done when:* todos os grupos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
+  *Resultado (2026-12-11):* 33 classes EditMode e 10 PlayMode, uma a uma, todas verdes e sem testes ignorados (ex.: SkillDatabaseTests 30, RoSkillDataBuilderTests 75, SkillDataReferenceTests 47, SkillWindowModelTests 23, SkillPendingTests 20; PlayMode SkillWindowPlayTests 11, SkillWindowListPlayTests 11, SkillWindowPortraitPlayTests 5, SkillWindowAllocationPlayTests 2, SkillDescriptionPlayTests 14). No log, os erros de compilação antigos de `SkillWindowBinder.cs`, `SkillWindowPlayTests.cs` e `SkillWindowPortrait.cs` são anteriores à última compilação limpa; nenhum warning novo em arquivo desta spec. Os warnings CS0618 de `SoundListenerPlayTests.cs` e `SoundLoadDriverTests.cs` são pré-existentes e não tocados por esta spec.
 
 ## Acceptance by the owner (not tasks)
 
