@@ -316,7 +316,7 @@ namespace Uninarok.World.Tests
 
         // ---- slots ----
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Q_UsesBash_WithTheBarsHidden()
         {
             Open(Bash);
@@ -330,7 +330,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(10, _r.Session.SkillUse.ArmedLevel);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Tab1_UsesItsOwnSlot()
         {
             Open(Bash, Heal);
@@ -345,7 +345,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(Heal.Id, _r.Session.SkillUse.ArmedSkill);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void EmptyAndItemSlots_UseNothing()
         {
             Open(Bash);
@@ -359,7 +359,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _r.Rig.Client.Sent.Count);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void SeparateLevels_KeepTheStoredLevel_AfterTheSkillRises()
         {
             Open(L(FireBolt, 3));
@@ -373,7 +373,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(3, _r.Session.SkillUse.ArmedLevel);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void WithoutSeparateLevels_TheSlotFollowsTheLearnedLevel()
         {
             Open(L(Endure, 3));
@@ -390,7 +390,7 @@ namespace Uninarok.World.Tests
             AssertEntry(Skill(Endure, 3), 0, 0);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void StoredLevelAboveTheLearned_UsesTheLearned_AndIsNotRewritten()
         {
             Open(L(FireBolt, 5));
@@ -403,7 +403,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _r.Rig.Client.SentCount(PacketIds.HOTKEY_CHANGE));
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Accepts_OnlyLearnedActiveSkills()
         {
             Open(Bash, Sword, L(Heal, 0));
@@ -416,7 +416,7 @@ namespace Uninarok.World.Tests
         }
 
         // D3: o nível arrastado só nas skills com níveis separados; nas outras, o aprendido.
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Assign_StoresTheDraggedOrTheLearnedLevel()
         {
             Open(Bash, FireBolt);
@@ -433,7 +433,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(2, _r.Rig.Client.SentCount(PacketIds.HOTKEY_CHANGE));
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Assign_WritesToTheCurrentTab()
         {
             Open(Bash);
@@ -447,7 +447,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Hotkeys.Get(0, 2).IsEmpty);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void SwapAndClear_ActOnTheCurrentTab()
         {
             Open(Bash);
@@ -469,7 +469,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(1).Look);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ExtraSlots_HaveNoKey_ButHoldAndUseSkills()
         {
             Open(Bash);
@@ -483,7 +483,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void KeyLabel_FollowsTheFourKeyboardRows()
         {
             const string Keys = "123456789QWERTYUIOASDFGHJKLZXCVBNM,.";
@@ -506,7 +506,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((delay, cooldown), (s.GlobalDelay, s.Cooldown), $"véus do slot {index}");
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void GlobalDelay_VeilsEverySkillSlot_UntilItPasses()
         {
             OpenState();
@@ -530,7 +530,7 @@ namespace Uninarok.World.Tests
             AssertVeils(1, false, false);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Cooldown_VeilsOnlyItsSkill()
         {
             OpenState();
@@ -545,7 +545,7 @@ namespace Uninarok.World.Tests
             AssertVeils(0, false, false);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void CooldownLongerThanTheDelay_StaysAlone()
         {
             OpenState();
@@ -563,7 +563,7 @@ namespace Uninarok.World.Tests
             AssertVeils(0, false, false);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void RemovedSkill_IsNotLearned_WithoutLevelNorVeils()
         {
             OpenState();
@@ -579,7 +579,7 @@ namespace Uninarok.World.Tests
             AssertVeils(0, false, false);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void Sp_ComesFromTheCatalogue_ForTheSlotLevel()
         {
             Open(Bash, Heal);
@@ -589,7 +589,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(25, _model.Slot(1).Sp);
         }
 
-        [TestCase(10, 12), TestCase(3, -1), Ignore("pending T3.3")]
+        [TestCase(10, 12), TestCase(3, -1)]
         public void Sp_WithoutCatalogueData_IsTheServerOne_OnlyAtTheLearnedLevel(int stored, int sp)
         {
             Open(FireBolt);

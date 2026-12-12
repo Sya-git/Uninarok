@@ -1,3 +1,4 @@
+using Uninarok.Networking.Data;
 using Uninarok.SkillData;
 using UnityEngine;
 
@@ -6,11 +7,21 @@ namespace Uninarok.World
     /// <summary>
     /// O estado de interface da barra de atalhos (versão, barras visíveis, fechada) e o que cada slot mostra
     /// (SPEC-0020 FR-1, FR-3 a FR-5, FR-7 a FR-12; PLAN-0020 4.3, 4.4). C# puro, sem UI. Thread principal.
-    /// Cada mudança de versão ou de visibilidade grava em <see cref="IHotbarPrefs"/>. Slots e estado ainda vazios (T3.3).
+    /// Cada mudança de versão ou de visibilidade grava em <see cref="IHotbarPrefs"/>.
+    /// Os slots seguem a versão atual e são refeitos no <see cref="Sync"/>.
     /// </summary>
     public sealed class HotbarModel
     {
         const int MaxRows = 4;
+
+        // FR-1: as quatro fileiras do teclado, na ordem dos índices (barra * 9 + posição); os extras não têm tecla.
+        static readonly string[] KeyLabels =
+        {
+            "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            "Q", "W", "E", "R", "T", "Y", "U", "I", "O",
+            "A", "S", "D", "F", "G", "H", "J", "K", "L",
+            "Z", "X", "C", "V", "B", "N", "M", ",", ".",
+        };
 
         readonly HotbarSlot[] _slots = new HotbarSlot[OwnHotkeys.PerTab];
         readonly IHotbarPrefs _prefs;
@@ -18,6 +29,10 @@ namespace Uninarok.World
         int _rows;
         HotbarHidden _hidden;
         int _version;
+        // De onde os slots foram feitos (o último Sync).
+        WorldSession _session;
+        SkillDatabase _db;
+        int _builtTab, _builtHotkeys, _builtSkills;
 
         public HotbarModel(IHotbarPrefs prefs)
         {
@@ -108,24 +123,95 @@ namespace Uninarok.World
         public ref readonly HotbarSlot Slot(int index) => ref _slots[index];
 
         /// <summary>A tecla do slot (FR-1, FR-12); nulo nos extras.</summary>
-        public static string KeyLabel(int index) => null;
+        public static string KeyLabel(int index) => (uint)index < (uint)KeyLabels.Length ? KeyLabels[index] : null;
 
         /// <summary>Muda com tudo que a vista mostra.</summary>
         public int Version => _version;
 
-        /// <summary>Por frame; verdadeiro se mudou.</summary>
-        public bool Sync(WorldSession session, SkillDatabase db, uint now) => false;
+        /// <summary>Por frame; verdadeiro se os slots mudaram. Só compara inteiros e referências; nada aloca.</summary>
+        public bool Sync(WorldSession session, SkillDatabase db, uint now)
+        {
+            var skills = session.Skills;
+            bool changed = !ReferenceEquals(session, _session) || !ReferenceEquals(db, _db) || _tab != _builtTab
+                || session.Hotkeys.Version != _builtHotkeys || skills.Version != _builtSkills;
+            if (changed) Rebuild(session, db);
 
-        /// <summary>Clique ou tecla.</summary>
-        public SkillUseResult Use(int index) => SkillUseResult.NoData;
+            // Delay e cooldown não sobem versão nenhuma: os prazos são comparados com o agora a cada frame (FR-3).
+            bool delay = skills.DelayUntil != 0 && ServerClock.Diff(skills.DelayUntil, now) > 0;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                ref var slot = ref _slots[i];
+                bool ready = slot.Look == HotbarSlotLook.Ready;
+                bool globalDelay = ready && delay;
+                bool cooldown = ready && skills.TryGetCooldown(slot.SkillId, out uint until) && ServerClock.Diff(until, now) > 0;
+                if (slot.GlobalDelay == globalDelay && slot.Cooldown == cooldown) continue;
+                slot.GlobalDelay = globalDelay;
+                slot.Cooldown = cooldown;
+                changed = true;
+            }
+            if (changed) _version++;
+            return changed;
+        }
 
-        /// <summary>A skill pode ir para um slot (FR-4).</summary>
-        public bool Accepts(int skillId) => false;
+        // Os 38 slots da versão atual, sem os véus.
+        void Rebuild(WorldSession session, SkillDatabase db)
+        {
+            _session = session;
+            _db = db;
+            _builtTab = _tab;
+            _builtHotkeys = session.Hotkeys.Version;
+            _builtSkills = session.Skills.Version;
+            for (int i = 0; i < _slots.Length; i++) _slots[i] = Build(session.Hotkeys.Get(_tab, i));
+        }
 
-        public void Assign(int index, int skillId, int level) { }
+        HotbarSlot Build(in HotkeyEntry entry)
+        {
+            if (!entry.IsSkill) return new HotbarSlot { Look = HotbarSlotLook.Empty, Sp = -1 };
 
-        public void Swap(int a, int b) { }
+            int id = (int)entry.Id;
+            if (!_session.Skills.TryGet(id, out var own) || own.Level <= 0)
+                return new HotbarSlot { SkillId = id, Look = HotbarSlotLook.NotLearned, Sp = -1 };
 
-        public void Clear(int index) { }
+            int level = SlotLevel(entry, own.Level);
+            int sp = _db != null ? _db.SpCost(id, level) : -1;
+            if (sp < 0 && level == own.Level) sp = own.Sp;   // o servidor só dá o SP do nível aprendido
+            return new HotbarSlot { SkillId = id, Level = level, Look = HotbarSlotLook.Ready, Sp = sp };
+        }
+
+        // FR-5: o nível gravado só vale com níveis separados e até o aprendido; o gravado nunca é reescrito por isso.
+        int SlotLevel(in HotkeyEntry entry, int learned) =>
+            SeparateLevels((int)entry.Id) && entry.Count >= 1 && entry.Count <= learned ? entry.Count : learned;
+
+        bool SeparateLevels(int skillId) => _db != null && _db.TryGetSkill(skillId, out var rec) && rec.SeparateLevels;
+
+        /// <summary>Clique ou tecla (FR-1): lê a entrada atual, mesmo com as barras escondidas.</summary>
+        public SkillUseResult Use(int index)
+        {
+            if (_session == null) return SkillUseResult.NoData;
+            var entry = _session.Hotkeys.Get(_tab, index);
+            if (!entry.IsSkill) return SkillUseResult.NoData;
+
+            int id = (int)entry.Id;
+            int level = 0;   // o aprendido
+            if (SeparateLevels(id) && _session.Skills.TryGet(id, out var own)) level = SlotLevel(entry, own.Level);
+            return _session.SkillUse.Choose(id, level);
+        }
+
+        /// <summary>A skill pode ir para um slot: aprendida e ativa (FR-4).</summary>
+        public bool Accepts(int skillId) =>
+            _session != null && _session.Skills.TryGet(skillId, out var own) && own.Level > 0 && own.Target != SkillTarget.Passive;
+
+        /// <summary>Põe a skill no slot da versão atual; recusada por <see cref="Accepts"/>: nada muda.</summary>
+        public void Assign(int index, int skillId, int level)
+        {
+            if (!Accepts(skillId)) return;
+            // D3: sem níveis separados grava o aprendido, para o servidor e outros clientes não verem nível 0.
+            if (!SeparateLevels(skillId) && _session.Skills.TryGet(skillId, out var own)) level = own.Level;
+            _session.Hotkeys.SetSkill(_tab, index, skillId, level);
+        }
+
+        public void Swap(int a, int b) => _session?.Hotkeys.Swap(_tab, a, b);
+
+        public void Clear(int index) => _session?.Hotkeys.Clear(_tab, index);
     }
 }

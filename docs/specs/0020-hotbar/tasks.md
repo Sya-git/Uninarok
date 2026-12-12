@@ -37,7 +37,7 @@
 - [x] **T3.2** [core] Implementar versão, ciclo do F12, setas, X e gravação em `IHotbarPrefs`. Plan §4.3. (FR-7, FR-8, FR-9, FR-10)
   *Done when:* os casos de visibilidade de `HotbarModelTests` passam sem `[Ignore]`.
 
-- [ ] **T3.3** [core] Implementar slots: índice por tecla, `KeyLabel`, nível do slot, `Use`, `Accepts`, `Assign`, `Swap`, `Clear`, e no `Sync` os estados do §4.4 (`NotLearned`, `GlobalDelay`, `Cooldown`) e o SP do slot. Plan §4.3, §4.4, D3, D9, D10. (FR-1, FR-3, FR-4, FR-5, FR-11, FR-12)
+- [x] **T3.3** [core] Implementar slots: índice por tecla, `KeyLabel`, nível do slot, `Use`, `Accepts`, `Assign`, `Swap`, `Clear`, e no `Sync` os estados do §4.4 (`NotLearned`, `GlobalDelay`, `Cooldown`) e o SP do slot. Plan §4.3, §4.4, D3, D9, D10. (FR-1, FR-3, FR-4, FR-5, FR-11, FR-12)
   *Done when:* os casos de slots e de estado de `HotbarModelTests` passam sem `[Ignore]`.
 
 ## Phase 4: Vista e ligação
