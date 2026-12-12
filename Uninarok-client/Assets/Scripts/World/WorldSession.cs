@@ -127,6 +127,7 @@ namespace Uninarok.World
             Combat = new OwnCombat(this, client, _flow);
             SkillUse = new OwnSkillUse(this, client, _flow);
             Restart = new RestartPrompt(this, client, _flow);
+            Hotkeys = new OwnHotkeys(this, client);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -162,6 +163,9 @@ namespace Uninarok.World
 
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
         public OwnSkills Skills { get; } = new OwnSkills(null);
+
+        /// <summary>Os atalhos do personagem próprio, mantidos entre mapas (SPEC-0020 FR-6).</summary>
+        public OwnHotkeys Hotkeys { get; }
 
         /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
         public int CharacterId => _flow.Context.CharacterId;

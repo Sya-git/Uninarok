@@ -23,7 +23,7 @@
 
 ## Phase 2: Atalhos do jogo
 
-- [ ] **T2.1** [core] Criar `OwnHotkeys` com corpo vazio e escrever `OwnHotkeysTests` com `[Ignore("pending T2.2")]`. Plan §4.2, §6. (FR-4, FR-6, FR-11)
+- [x] **T2.1** [core] Criar `OwnHotkeys` com corpo vazio e escrever `OwnHotkeysTests` com `[Ignore("pending T2.2")]`. Plan §4.2, §6. (FR-4, FR-6, FR-11)
   *Done when:* o projeto compila e os testes aparecem como ignorados.
 
 - [ ] **T2.2** [core] Implementar `OwnHotkeys` e ligá-lo à `WorldSession` (assinatura de `HOTKEY_LIST`, `Reset` junto com `Skills.Reset`, propriedade `Hotkeys`). Plan §4.2. (FR-4, FR-6, FR-11)
