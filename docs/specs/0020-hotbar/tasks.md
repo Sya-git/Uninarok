@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Draft |
+| **Status** | Approved |
 
 **How to use this file**
 - Ramo: `feature/0020-hotbar`, a partir de `main` depois do merge de `feature/0019-skill-ui`.
