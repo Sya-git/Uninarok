@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using Uninarok.Audio;
 using Uninarok.Networking.Data;
 using Uninarok.SkillData;
 
@@ -384,6 +385,16 @@ namespace Uninarok.World.Tests
                 TypeCalls.Add((job, right, left));
                 return Type;
             }
+
+            /// <summary>O tipo de cada mão; null: <see cref="Type"/> nas duas.</summary>
+            public (int First, int Second)? Hands;
+            public readonly List<(int Job, int Right, int Left)> HandCalls = new List<(int, int, int)>();
+
+            public void HandTypesOf(int job, int right, int left, out int first, out int second)
+            {
+                HandCalls.Add((job, right, left));
+                (first, second) = Hands ?? (Type, Type);
+            }
         }
 
         // FR-15, FR-4: the server's job and both hands reach the type, the row job and row sex reach the number, and the same
@@ -598,6 +609,147 @@ namespace Uninarok.World.Tests
                     else Assert.AreEqual(-1, total, what + ": no total without parts");
                 }
             }
+        }
+
+        // ---- SPEC-0017 FR-5: som de acerto (PLAN-0017 4.5) ----
+
+        List<(uint Target, int Row)> ListenHits()
+        {
+            var hits = new List<(uint, int)>();
+            _timeline.HitShown += (target, row) => hits.Add((target, row));
+            return hits;
+        }
+
+        [Test]
+        public void CombatTimeline_HitShown_OncePerNumber_AtItsMoment_NotForTheTotal()
+        {
+            _timeline.Weapons = new FakeHands { Type = 2 };
+            var hits = ListenHits();
+            Add(Hit(P, M, T, 300, kind: BlowKind.MultiHit, hits: 2));
+            At(T + 499);
+            Assert.IsEmpty(hits, "nada antes do número");
+            At(T + 500);
+            Assert.AreEqual(new[] { (M, 2) }, hits, "um som pela primeira parte, nenhum pelo total");
+            At(T + 699);
+            Assert.AreEqual(1, hits.Count);
+            At(T + 700);
+            Assert.AreEqual(new[] { (M, 2), (M, 2) }, hits);
+            At(T + 5000);
+            Assert.AreEqual(2, hits.Count, "cada número soa uma vez");
+
+            Add(Hit(P, M, T + 6000, 30, kind: BlowKind.Critical));
+            At(T + 6500);
+            Assert.AreEqual((M, 2), hits[2], "o crítico também soa");
+            Assert.AreEqual(3, hits.Count);
+        }
+
+        [Test]
+        public void CombatTimeline_HitShown_TwoHands_EachItsRow_DecidedAtTheBlow()
+        {
+            var hands = new FakeHands { Hands = (2, 6) };
+            _timeline.Weapons = hands;
+            _model.Upsert(N, EntityKind.Player, new EntityLook { Job = 4013, Weapon = 111, Shield = 222 }, 150, 12, 10,
+                                  UninarokDirection.South, HeadDirection.Straight, EntityState.Standing);
+            var hits = ListenHits();
+            Add(Hit(N, M, T, 300, kind: BlowKind.MultiHit, hits: 2, left: 50));
+            Assert.AreEqual(new[] { (4013, 111, 222) }, hands.HandCalls, "o job do servidor e as duas mãos");
+            hands.Hands = (8, 9); // a troca de arma depois do golpe não muda o som dele
+            At(T + 600);
+            Assert.AreEqual(new[] { (M, 2), (M, 2) }, hits, "as partes são da primeira mão");
+            At(T + 849);
+            Assert.AreEqual(2, hits.Count);
+            At(T + 850);
+            Assert.AreEqual((M, 6), hits[2], "a segunda mão no momento do número dela");
+            Assert.AreEqual(3, hits.Count);
+        }
+
+        [Test]
+        public void CombatTimeline_HitShown_NonPlayerUnknownAndNoCatalog()
+        {
+            var hands = new FakeHands { Type = 2 };
+            _timeline.Weapons = hands;
+            var hits = ListenHits();
+            Add(Hit(M, P, T, 100, left: 40));
+            At(T + 850);
+            Assert.AreEqual(new[] { (P, WeaponHitSounds.NonPlayer), (P, WeaponHitSounds.NonPlayer) }, hits, "não jogador, nas duas mãos");
+            Assert.IsEmpty(hands.HandCalls);
+
+            hits.Clear();
+            Add(Hit(N, M, T + 1000, 100, left: 40)); // N não está no modelo
+            At(T + 1850);
+            Assert.AreEqual(new[] { (M, WeaponHitSounds.None), (M, WeaponHitSounds.None) }, hits, "atacante desconhecido");
+
+            hits.Clear();
+            _timeline.Weapons = null;
+            Add(Hit(P, M, T + 2000, 100, left: 40));
+            At(T + 2850);
+            Assert.AreEqual(new[] { (M, 0), (M, 0) }, hits, "sem catálogo, o jogador usa a linha 0");
+        }
+
+        [Test]
+        public void CombatTimeline_HitShown_NotForMissLuckyZeroOrHeal()
+        {
+            var hits = ListenHits();
+            Add(Hit(P, M, T, 0));
+            Add(Hit(M, P, T, 0, kind: BlowKind.LuckyDodge));
+            Add(Hit(P, M, T, 0, kind: BlowKind.MultiHit, hits: 3));
+            Add(Hit(P, M, T, -20));
+            _timeline.AddHeal(Q, 77, T + 500);
+            At(T + 500);
+            Assert.AreEqual(4, NumbersNow().Count, "os dois misses, o lucky e a cura aparecem");
+            Assert.IsEmpty(hits);
+        }
+
+        [Test]
+        public void CombatTimeline_HitShown_SkillBlowsHaveNoSound()
+        {
+            _timeline.Weapons = new FakeHands { Type = 2 };
+            var hits = ListenHits();
+            _timeline.AddSkillBlow(Hit(P, M, T, 50, left: 20), Use(SkillAction.Skill), 400);
+            int token = HoldBlow(Hit(P, M, T, 60));
+            _timeline.ReleaseSkillBlow(token, new uint[] { T + 600 });
+            HoldBlow(Hit(P, M, T, 70), deadline: T + 700);
+            At(T + 700);
+            At(T + 900);
+            Assert.AreEqual(4, hits.Count, "um por número, com a linha None");
+            foreach (var h in hits) Assert.AreEqual(WeaponHitSounds.None, h.Row);
+        }
+
+        // ---- SPEC-0017 FR-6: golpe de mão vazia (PLAN-0017 4.6) ----
+
+        [Test]
+        public void CombatTimeline_BareSwing_PlayerWithoutWeapon_AlsoOnAMiss()
+        {
+            _timeline.Weapons = new FakeHands { Type = 0 };
+            Add(Hit(P, M, T, 10));
+            Add(Hit(Q, M, T, 0));
+            Assert.AreEqual((MotionKind.Attack, true), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "acerto");
+            Assert.AreEqual((MotionKind.Attack, true), (KindOf(_q), _timeline.MotionOf(_q).BareSwing), "miss");
+            At(T + 500);
+            Assert.AreEqual(MotionKind.Standby, KindOf(_p));
+            Assert.IsFalse(_timeline.MotionOf(_p).BareSwing, "só o movimento de ataque");
+
+            // Sem catálogo o jogador usa a linha 0, como no som de acerto.
+            _timeline.Weapons = null;
+            Add(Hit(P, M, T + 1000, 10));
+            Assert.IsTrue(_timeline.MotionOf(_p).BareSwing);
+        }
+
+        [Test]
+        public void CombatTimeline_BareSwing_NotWithAWeaponASkillOrAMonster()
+        {
+            var hands = new FakeHands { Type = 2 };
+            _timeline.Weapons = hands;
+            Add(Hit(P, M, T, 10));
+            Add(Hit(M, Q, T, 10));
+            Assert.AreEqual((MotionKind.Attack, false), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "com arma");
+            Assert.AreEqual((MotionKind.Attack, false), (KindOf(_m), _timeline.MotionOf(_m).BareSwing), "monstro");
+
+            hands.Type = 0;
+            _timeline.AddSkillBlow(Hit(P, M, T + 1000, 10), Use(SkillAction.Attack), 400);
+            Assert.AreEqual((MotionKind.SkillUse, false), (KindOf(_p), _timeline.MotionOf(_p).BareSwing), "skill");
+            _timeline.HoldSkillBlow(Hit(Q, M, T + 1000, 10), Use(SkillAction.Attack), 400, T + 5000);
+            Assert.AreEqual((MotionKind.SkillUse, false), (KindOf(_q), _timeline.MotionOf(_q).BareSwing), "skill retida");
         }
 
         // ---- SPEC-0015 FR-8, FR-16: golpes de skill retidos (PLAN-0015 4.11) ----

@@ -40,6 +40,25 @@ namespace Uninarok.Audio
         // SPEC-0016 plano 4.5. Nunca nulo: um player vazio até o boot ou quando falta categoria ou prefab de ambiente.
         public static IAmbientPlayer Ambient => s_ambient ??= new EmptyAmbientPlayer();
 
+        // SPEC-0017 plano 4.4, D3: tabela e categoria vêm do SoundSettings; nulas com o centro vazio.
+        public static WeaponHitSounds WeaponHits
+        {
+            get
+            {
+                var hits = s_game?.Settings.WeaponHits;
+                return hits != null ? hits : null;   // referência não atribuída vira null de verdade
+            }
+        }
+
+        public static SoundCategory UnitsCategory
+        {
+            get
+            {
+                var category = s_game?.Settings.DefaultCategory;
+                return category != null ? category : null;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void BootFromAddressables() => Boot(LoadSettings());
 
@@ -100,6 +119,8 @@ namespace Uninarok.Audio
             BootAmbient(settings);
             if (settings.AlwaysPreload != null && settings.AlwaysPreload.Length > 0)
                 s_game.Preload(settings.AlwaysPreload, PreloadScope.Session);   // asynchronous; never released
+            if (settings.WeaponHits != null)
+                s_game.Preload(settings.WeaponHits.Cues(), PreloadScope.Session);   // SPEC-0017 FR-4
         }
 
         // SPEC-0016 plano 4.1: sem tabela ou categoria, um aviso e a música fica vazia; os demais sons seguem.

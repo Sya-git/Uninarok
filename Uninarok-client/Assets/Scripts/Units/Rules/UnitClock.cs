@@ -34,6 +34,20 @@ namespace Uninarok.Units
         int _ticks;         // whole frames since the animation started, wrapped (see Advance)
         bool _finished;
 
+        // Quadros em que a animação entrou (PLAN-0017 4.1): o que o último Advance atravessou.
+        bool _fresh;        // Play sem Advance: a posição inicial ainda não foi contada
+        bool _started;
+        int _entered;
+        int _cycleFirst, _cycleCount, _cycleHead;
+
+        /// <summary>
+        /// Posições atravessadas pelo último <see cref="Advance"/>, no máximo um ciclo da ação (ou da fatia). Vale 0 parado e logo
+        /// após <see cref="SetFrame"/> (SPEC-0017 FR-2).
+        /// </summary>
+        public int Entered => _entered;
+        /// <summary>O último <see cref="Advance"/> foi o primeiro após <see cref="Play"/> e conta a posição inicial.</summary>
+        public bool Started => _started;
+
         /// <summary>Frame times passed since the animation started; wraps at <see cref="TickWrap"/>.</summary>
         public int Ticks => _ticks;
         /// <summary>True once a play-once animation reached its end.</summary>
@@ -57,6 +71,9 @@ namespace Uninarok.Units
             _elapsedMs = 0f;
             _ticks = 0;
             _finished = false;
+            _fresh = true;
+            _started = false;
+            _entered = 0;
         }
 
         /// <summary>
@@ -75,45 +92,81 @@ namespace Uninarok.Units
                 first = SliceFirst;
                 count = System.Math.Min(SliceCount, count - first);
             }
-            if (Frozen) return headFrame >= 0 && count > 0 ? headFrame % count : first + FrameOf(count);
-            if (FitMs > 0 && count > 0) return AdvanceFit(deltaMs, count, headFrame, ref ended, first);
-            float frameMs = body.FrameMs * (Speed > 0f ? Speed : 1f);
-            if (frameMs < 0.001f) frameMs = 0.001f;
-
-            if (!_finished)
+            _cycleFirst = first;
+            _cycleCount = count;
+            _cycleHead = headFrame;
+            _started = _fresh;
+            _fresh = false;
+            int passed = 0;
+            if (!Frozen)
             {
-                _elapsedMs += deltaMs;
-                if (_elapsedMs >= frameMs)
-                {
-                    int passed = (int)(_elapsedMs / frameMs);
-                    _elapsedMs -= passed * frameMs;
-                    if (Mode == PlayMode.Loop || count <= 0) _ticks = Wrap(_ticks, passed, headFrame >= 0 ? TickWrap : LoopWrap(count));
-                    else
-                    {
-                        // Once: the last frame is shown for its own time, then the animation is over.
-                        _ticks += passed;
-                        if (_ticks >= count)
-                        {
-                            _ticks = count - 1;
-                            _elapsedMs = 0f;
-                            _finished = true;
-                            ended = Mode == PlayMode.OnceEnd;
-                        }
-                    }
-                }
+                if (FitMs > 0 && count > 0) passed = AdvanceFit(deltaMs, count, ref ended);
+                else passed = AdvanceFrames(deltaMs, body.FrameMs, count, headFrame, ref ended);
             }
+            _entered = count > 0 ? System.Math.Min(System.Math.Min(passed, count) + (_started ? 1 : 0), count) : 0;
 
             if (headFrame >= 0) return count > 0 ? headFrame % count : 0;
             return first + FrameOf(count);
         }
 
-        // FitMs: time into the animation, not frames, so a direction with another frame count shows the same point of it.
-        int AdvanceFit(float deltaMs, int count, int headFrame, ref bool ended, int first)
+        /// <summary>
+        /// Quadro do corpo da <paramref name="k"/>-ésima posição atravessada pelo último <see cref="Advance"/>, com 0 na atual e
+        /// <paramref name="k"/> menor que <see cref="Entered"/>. Já inclui <see cref="SliceFirst"/>.
+        /// </summary>
+        public int EnteredFrame(int k)
         {
+            int count = _cycleCount;
+            if (count <= 0) return 0;
+            if (_cycleHead >= 0) return _cycleHead % count;
+            int position = (FrameOf(count) - k) % count;
+            return _cycleFirst + (position < 0 ? position + count : position);
+        }
+
+        // Pelo tempo de quadro do arquivo; devolve quantas posições novas foram atravessadas.
+        int AdvanceFrames(float deltaMs, float bodyFrameMs, int count, int headFrame, ref bool ended)
+        {
+            float frameMs = bodyFrameMs * (Speed > 0f ? Speed : 1f);
+            if (frameMs < 0.001f) frameMs = 0.001f;
+
+            if (_finished) return 0;
+            _elapsedMs += deltaMs;
+            if (_elapsedMs < frameMs) return 0;
+            int passed = (int)(_elapsedMs / frameMs);
+            _elapsedMs -= passed * frameMs;
+            if (Mode == PlayMode.Loop || count <= 0)
+            {
+                _ticks = Wrap(_ticks, passed, headFrame >= 0 ? TickWrap : LoopWrap(count));
+                return passed;
+            }
+            // Once: the last frame is shown for its own time, then the animation is over.
+            // A direction with fewer frames may leave the ticks past its end: that is not an entry.
+            int before = System.Math.Min(_ticks, count - 1);
+            _ticks += passed;
+            if (_ticks >= count)
+            {
+                _ticks = count - 1;
+                _elapsedMs = 0f;
+                _finished = true;
+                ended = Mode == PlayMode.OnceEnd;
+            }
+            return _ticks - before;
+        }
+
+        // FitMs: time into the animation, not frames, so a direction with another frame count shows the same point of it.
+        // The position before the step is counted with this action's frame count too, so turning is not an entry.
+        int AdvanceFit(float deltaMs, int count, ref bool ended)
+        {
+            bool wasFinished = _finished;
+            int before = FitPosition(count);
+            int cycles = 0;
             if (!_finished)
             {
                 _fitMs += deltaMs;
-                if (Mode == PlayMode.Loop) _fitMs %= FitMs;
+                if (Mode == PlayMode.Loop)
+                {
+                    cycles = (int)(_fitMs / FitMs);
+                    _fitMs %= FitMs;
+                }
                 else if (_fitMs >= FitMs)
                 {
                     _fitMs = FitMs;
@@ -121,9 +174,13 @@ namespace Uninarok.Units
                     ended = Mode == PlayMode.OnceEnd;
                 }
             }
-            _ticks = _finished ? count - 1 : System.Math.Min(count - 1, (int)(_fitMs * count / FitMs));
-            return headFrame >= 0 ? headFrame % count : first + _ticks;
+            _ticks = _finished ? count - 1 : FitPosition(count);
+            if (wasFinished) return 0;
+            // More than one cycle is one cycle (and the product cannot overflow).
+            return cycles > 1 ? count : cycles * count + _ticks - before;
         }
+
+        int FitPosition(int count) => System.Math.Min(count - 1, (int)(_fitMs * count / FitMs));
 
         /// <summary>The frame of an action with <paramref name="count"/> frames, without advancing.</summary>
         public int FrameOf(int count)
@@ -133,8 +190,28 @@ namespace Uninarok.Units
             return _ticks < count ? _ticks : count - 1;
         }
 
-        /// <summary>Moves the clock to a frame of the current animation (tools: step and scrub).</summary>
+        /// <summary>
+        /// Moves the clock to a frame of the current animation (tools: step and scrub). O quadro posto assim não conta como entrada.
+        /// </summary>
         public void SetFrame(int frame)
+        {
+            MoveTo(frame);
+            _fresh = false;
+            _started = false;
+            _entered = 0;
+        }
+
+        /// <summary>
+        /// Congela em um quadro (pose de cast) sem anular a entrada: logo após <see cref="Play"/>, o primeiro <see cref="Advance"/>
+        /// ainda conta a pose (PLAN-0017 4.1).
+        /// </summary>
+        public void Freeze(int frame)
+        {
+            Frozen = true;
+            MoveTo(frame);
+        }
+
+        void MoveTo(int frame)
         {
             _ticks = frame < 0 ? 0 : frame;
             _elapsedMs = 0f;

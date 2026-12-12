@@ -30,6 +30,8 @@ namespace Uninarok.Audio
         public bool MuteMusicUnfocused;                    // desligado
         [Min(0f)] public float AmbientStartDelayMax = 4f;  // atraso inicial sorteado por fonte; 0 = juntas
         public AudioSource SourceAmbient;
+        // Sons de acerto por tipo de arma (SPEC-0017 FR-4, plano 4.4, D3). Sem a tabela, os acertos não soam.
+        public WeaponHitSounds WeaponHits;
 
         public event Action Changed;                      // raised by OnValidate (editor); the centre rebuilds
 

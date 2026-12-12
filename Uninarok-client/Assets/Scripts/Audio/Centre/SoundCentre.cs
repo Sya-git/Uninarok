@@ -96,6 +96,8 @@ namespace Uninarok.Audio
 
         public ISoundListenerSource Listener { get; set; }   // null: listener at the origin, yaw 0
 
+        internal SoundSettings Settings => _settings;
+
         // ---- volumes (FR-5, FR-12) ----
 
         public float MasterVolume => _master;

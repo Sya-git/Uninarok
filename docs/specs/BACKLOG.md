@@ -137,3 +137,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0019, T6.5) `SkillDevWindow.cs` (linha ~149) tem carregador próprio só de `Still`: os ícones só com animação (skills 1, 2, 2048, 2050, 2054) também não aparecem na janela de desenvolvimento.
 - (SPEC-0020, T4.5) `HotbarPlayTests`: `Tooltip_ShowsKeyName...`, `Tooltip_StaysInsideTheScreen` e `VersionButton_...` falharam uma vez e passaram nas execuções seguintes; causa não achada, possível intermitência.
 - (SPEC-0020, T4.6) Arrastar a partir da janela de skills não esconde o tooltip da própria janela; não conferido se ele fica visível durante o arrasto.
+- (SPEC-0017, T4.3) `UnitView.Loaded` volta true antes da carga numa view reaproveitada com o mesmo visual: `Clear` não esquece `UnitParts.Look` (`Scripts/Units/View/UnitView.cs`).
+- (SPEC-0017, T4.3) `SoundAllocationTests.SoundLoad_300MovingTransforms..._FR9` falhou uma vez numa rodada do assembly PlayMode inteiro (4612200 > 4452600) e passou sozinho; instável.

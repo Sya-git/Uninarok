@@ -19,6 +19,7 @@ namespace Uninarok.World.Tests
         sealed class SameTypes : IWeaponTypes
         {
             public int TypeOf(int job, int right, int left) => right;
+            public void HandTypesOf(int job, int right, int left, out int first, out int second) => first = second = right;
         }
 
         const uint T = 10_000;

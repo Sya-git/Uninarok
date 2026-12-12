@@ -1,4 +1,5 @@
 using System;
+using Uninarok.Audio;
 using Uninarok.Networking.Client;
 using Uninarok.SkillData;
 
@@ -39,6 +40,11 @@ namespace Uninarok.World
         /// <c>CastFrozen</c>, SPEC-0015 FR-4, PLAN-0015 D33).
         /// </summary>
         public bool Frozen;
+        /// <summary>
+        /// Um <see cref="MotionKind.Attack"/> de jogador sem arma nas duas mãos, para o som do golpe de mão vazia
+        /// (SPEC-0017 FR-6; PLAN-0017 4.6).
+        /// </summary>
+        public bool BareSwing;
     }
 
     public enum NumberKind : byte
@@ -92,6 +98,12 @@ namespace Uninarok.World
     public interface IWeaponTypes
     {
         int TypeOf(int job, int right, int left);
+
+        /// <summary>
+        /// O tipo de cada mão, para o som de acerto (SPEC-0017 FR-5; PLAN-0017 4.5): <paramref name="first"/> é o da arma
+        /// direita, ou o da esquerda, ou 0; <paramref name="second"/> é o da arma esquerda, ou <paramref name="first"/>.
+        /// </summary>
+        void HandTypesOf(int job, int right, int left, out int first, out int second);
     }
 
     /// <summary>The job and sex of the attack row a job uses (PLAN-0011 4.7, D20, D24): the family table of FR-15.</summary>
@@ -117,6 +129,8 @@ namespace Uninarok.World
             public NumberKind Kind;
             public bool Hurts;
             public int HurtMs;
+            // SPEC-0017 FR-5: a linha da tabela de sons de acerto da mão que deu o número.
+            public int Sound;
         }
 
         // Um golpe de skill que espera os momentos de chegada (SPEC-0015 FR-16, D25).
@@ -175,6 +189,13 @@ namespace Uninarok.World
         /// <summary>Until the catalog is loaded every job stands for itself.</summary>
         public IJobRows Jobs { get; set; }
 
+        /// <summary>
+        /// Um número de dano apareceu (SPEC-0017 FR-5; PLAN-0017 4.5): o alvo e a linha da tabela de sons de acerto
+        /// (<see cref="WeaponHitSounds.None"/>: silêncio). Só para <see cref="NumberKind.Normal"/> e
+        /// <see cref="NumberKind.Critical"/> maiores que 0.
+        /// </summary>
+        public event Action<uint, int> HitShown;
+
         /// <summary>The world whose units the blows are of; a new map's model forgets everything.</summary>
         public void Use(WorldModel model)
         {
@@ -191,16 +212,34 @@ namespace Uninarok.World
             // D23: one both-hands type per blow, for the motion, the hit frame and the projectile.
             bool known = model.TryGetSlot(blow.AttackerId, out int attacker);
             int weapon = known ? WeaponTypeOf(model[attacker]) : 0;
+            int first = WeaponHitSounds.None, second = WeaponHitSounds.None;
+            if (known) HitRowsOf(model[attacker], out first, out second);
 
             if (blow.AttackerId != blow.TargetId && blow.AttackMs > 0 && known &&
                 attacker < _motions.Length && model[attacker].State != EntityState.Dead)
+            {
                 Start(model, attacker, MotionKind.Attack, blow.At, blow.AttackMs, AttackNumber(model[attacker], weapon));
+                // SPEC-0017 FR-6: a linha 0 nas duas mãos só existe em jogador sem arma, a mesma do som de acerto.
+                _motions[attacker].BareSwing = first == 0 && second == 0;
+            }
 
             // H11: an attack time of 0 or less is at once.
             uint hit = unchecked(blow.At + (uint)Math.Max(0, blow.AttackMs));
             // 4.7, D33: a player's number waits launch + FlightMs.
             if (AddProjectile(model, blow, weapon, out uint numberAt)) hit = numberAt;
-            AddNumbers(blow, hit);
+            AddNumbers(blow, hit, first, second);
+        }
+
+        // SPEC-0017 FR-5 (PLAN-0017 4.5): a linha de cada mão, decidida no momento do golpe. Sem catálogo, o jogador usa a 0.
+        void HitRowsOf(in Entity e, out int first, out int second)
+        {
+            if (e.Kind != EntityKind.Player)
+            {
+                first = second = WeaponHitSounds.NonPlayer;
+                return;
+            }
+            first = second = 0;
+            Weapons?.HandTypesOf(e.Look.Job, e.Look.Weapon, e.Look.Shield, out first, out second);
         }
 
         // FR-14: one projectile per blow, also a multi-hit, between the shown positions (taken again at the launch).
@@ -260,8 +299,8 @@ namespace Uninarok.World
         }
 
         // FR-5, the table of 4.6. hitAt (SPEC-0015 FR-16): o momento da parte i de um multi-hit; hit é o da primeira, e uma parte
-        // sem momento dado segue a anterior pelo intervalo de sempre.
-        void AddNumbers(in Blow blow, uint hit, ReadOnlySpan<uint> hitAt = default)
+        // sem momento dado segue a anterior pelo intervalo de sempre. first, second (SPEC-0017 FR-5): a linha de som de cada mão.
+        void AddNumbers(in Blow blow, uint hit, int first, int second, ReadOnlySpan<uint> hitAt = default)
         {
             if (blow.Damage < 0) return; // heals are SPEC-0012's
             bool hurts = Hurts(blow);
@@ -275,7 +314,7 @@ namespace Uninarok.World
             {
                 var kind = blow.Kind == BlowKind.Critical ? NumberKind.Critical : NumberKind.Normal;
                 int hits = blow.Kind == BlowKind.MultiHit ? blow.Hits : 1;
-                if (hits <= 1 || blow.Damage < hits) Pend(hit, blow.TargetId, blow.Damage, kind, hurts, blow.HurtMs);
+                if (hits <= 1 || blow.Damage < hits) Pend(hit, blow.TargetId, blow.Damage, kind, hurts, blow.HurtMs, first);
                 else
                 {
                     totals = !TargetIsPlayer(blow.TargetId);
@@ -290,7 +329,7 @@ namespace Uninarok.World
                         else if (i > 0) at = unchecked(at + (uint)gap);
                         int value = i == hits - 1 ? blow.Damage - part * (hits - 1) : part;
                         sum += value;
-                        Pend(at, blow.TargetId, value, kind, hurts, blow.HurtMs);
+                        Pend(at, blow.TargetId, value, kind, hurts, blow.HurtMs, first);
                         if (totals) Pend(at, blow.TargetId, sum, NumberKind.Total, false, 0);
                     }
                 }
@@ -298,7 +337,7 @@ namespace Uninarok.World
             if (blow.LeftDamage > 0)
             {
                 uint at = unchecked(hit + (uint)Math.Max(0, _settings.LeftHandMs));
-                Pend(at, blow.TargetId, blow.LeftDamage, NumberKind.Normal, !blow.Endured && blow.HurtMs > 0, blow.HurtMs);
+                Pend(at, blow.TargetId, blow.LeftDamage, NumberKind.Normal, !blow.Endured && blow.HurtMs > 0, blow.HurtMs, second);
                 if (totals) Pend(at, blow.TargetId, (int)Math.Min(int.MaxValue, (long)sum + blow.LeftDamage), NumberKind.Total, false, 0);
             }
         }
@@ -371,7 +410,7 @@ namespace Uninarok.World
         void AddSkillNumbers(in Blow blow, uint hit, ReadOnlySpan<uint> hitAt = default)
         {
             if (blow.Damage < 0) AddHeal(blow.TargetId, blow.Damage == int.MinValue ? int.MaxValue : -blow.Damage, hit);
-            else AddNumbers(blow, hit, hitAt);
+            else AddNumbers(blow, hit, WeaponHitSounds.None, WeaponHitSounds.None, hitAt); // SPEC-0017 FR-5: skill não soa
         }
 
         /// <summary>
@@ -550,10 +589,10 @@ namespace Uninarok.World
 
         int LifeOf(NumberKind kind) => NumberMotion.LifeMs(kind, _settings);
 
-        void Pend(uint at, uint targetId, int value, NumberKind kind, bool hurts, int hurtMs)
+        void Pend(uint at, uint targetId, int value, NumberKind kind, bool hurts, int hurtMs, int sound = WeaponHitSounds.None)
         {
             if (_hitCount == _hits.Length) DropOldest(_hits, ref _hitCount, "pending hits");
-            _hits[_hitCount++] = new PendingHit { At = at, TargetId = targetId, Value = value, Kind = kind, Hurts = hurts, HurtMs = hurtMs };
+            _hits[_hitCount++] = new PendingHit { At = at, TargetId = targetId, Value = value, Kind = kind, Hurts = hurts, HurtMs = hurtMs, Sound = sound };
         }
 
         // The hit moment: the number where its unit (the target; for a miss the attacker, D31) is shown now, and the target's
@@ -568,6 +607,7 @@ namespace Uninarok.World
             {
                 Starts = hit.At, TargetId = hit.TargetId, Value = hit.Value, Kind = hit.Kind, OnPlayer = t.Kind == EntityKind.Player, X = t.PosX, Y = t.PosY,
             };
+            if ((hit.Kind == NumberKind.Normal || hit.Kind == NumberKind.Critical) && hit.Value > 0) HitShown?.Invoke(hit.TargetId, hit.Sound);
             if (target >= _motions.Length || hit.Kind == NumberKind.Miss || hit.Kind == NumberKind.Heal) return; // a miss is no hit on the unit it is over, a heal is no hit
             bool deathShown = t.State == EntityState.Dead && DeathShown(target, t);
             _lastHitAt[target] = hit.At;

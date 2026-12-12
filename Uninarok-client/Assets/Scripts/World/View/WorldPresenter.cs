@@ -73,6 +73,9 @@ namespace Uninarok.World.View
         /// <summary>The motions of the blows (SPEC-0011 FR-4, FR-9, FR-10); without one only the base animations play.</summary>
         public CombatTimeline Timeline { get; set; }
 
+        /// <summary>Os sons das unidades (SPEC-0017; PLAN-0017 4.3); sem eles nada soa nem é pedido.</summary>
+        public UnitSounds Sounds { get; set; }
+
         /// <summary>Units shown.</summary>
         public int ShownCount { get; private set; }
 
@@ -158,6 +161,7 @@ namespace Uninarok.World.View
                 if (_generations[i] != 0) Release(i);
             _limit = 0;
             _model = null;
+            Sounds?.ForgetPreloads(); // SPEC-0017 FR-3: o escopo do mapa acaba, o próximo pede de novo
         }
 
         public void Dispose()
@@ -192,6 +196,13 @@ namespace Uninarok.World.View
             _versions[slot] = e.Version;
             _animations[slot] = e.AnimationVersion;
             _motionVersions[slot] = 0;
+            // PLAN-0017 4.3: num slot reaproveitado a timeline guarda o movimento terminado da unidade anterior; tocá-lo de novo
+            // faria um morto cair outra vez, e soar.
+            if (Timeline != null)
+            {
+                ref readonly var m = ref Timeline.MotionOf(slot);
+                if (m.Kind == MotionKind.None) _motionVersions[slot] = m.Version;
+            }
             _inMotion[slot] = false;
             _deathHeld[slot] = false;
             ShownCount++;
@@ -200,6 +211,7 @@ namespace Uninarok.World.View
             Place(view, e);
             view.gameObject.SetActive(true);
             if (!EntityLookMapping.IsInvisible(e.Look)) view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
+            Sounds?.Preload(view); // SPEC-0017 FR-3: a view própria é mantida entre mapas e não recarrega
             Animate(view, e);
             // It died before it came into view: it lies, it does not fall.
             if (e.State == EntityState.Dead) view.SetFrame(int.MaxValue / 2);
@@ -266,6 +278,7 @@ namespace Uninarok.World.View
                     view.Speed = 1f;
                     view.PlayFor(m.AttackNumber == 3 ? PcAnimation.Attack3 : m.AttackNumber == 2 ? PcAnimation.Attack2 : PcAnimation.Attack1, m.DurationMs, PlayMode.OnceHold);
                     _inMotion[slot] = true;
+                    if (m.BareSwing) Sounds?.PlayBareSwing(view); // SPEC-0017 FR-6: no início do movimento, acertando ou errando
                     break;
                 case MotionKind.Hurt:
                     view.Speed = 1f;
@@ -401,8 +414,15 @@ namespace Uninarok.World.View
         {
             var view = UnitView.Create(_loader, _unitMaterial, _root);
             view.gameObject.SetActive(false);
+            view.FrameEvent += OnFrameEvent;
+            view.PartsLoaded += OnPartsLoaded;
             return view;
         }
+
+        // SPEC-0017: Sounds é lido na chamada, porque as views pré-criadas nascem antes dele.
+        void OnFrameEvent(UnitView view, string name) => Sounds?.OnFrameEvent(view, name);
+
+        void OnPartsLoaded(UnitView view) => Sounds?.Preload(view);
 
         UnitView Take()
         {
