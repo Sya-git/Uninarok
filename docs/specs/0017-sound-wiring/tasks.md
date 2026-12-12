@@ -46,7 +46,7 @@
 - [x] **T4.1** [core] Adicionar `SoundSettings.WeaponHits`, `SoundSystem.WeaponHits` e `SoundSystem.UnitsCategory` (nulo com centro vazio, plano §4.4). `Boot` pede `WeaponHits.Cues()` em `PreloadScope.Session`. Ampliar `SoundPreloadTests`. (FR-4)
   *Done when:* `SoundPreloadTests` passa, incluindo as cues da tabela sobrevivendo a `EndMapScope`; com o centro vazio, `WeaponHits` é nulo sem erro.
 
-- [ ] **T4.2** [core] Implementar `UnitSounds` (plano §4.3), com `OnFrameEvent`, `Preload`, `ForgetPreloads`, `PlayHit` e `PlayBareSwing`. Escrever `UnitSoundsTests`. (FR-1, FR-3, FR-5, FR-6)
+- [x] **T4.2** [core] Implementar `UnitSounds` (plano §4.3), com `OnFrameEvent`, `Preload`, `ForgetPreloads`, `PlayHit` e `PlayBareSwing`. Escrever `UnitSoundsTests`. (FR-1, FR-3, FR-5, FR-6)
   *Done when:* `UnitSoundsTests` passa: `atk` é ignorado; wav ausente fica em silêncio; a categoria é a das unidades; o preload ocorre uma vez por mapa; `PlayHit` com linha vazia, alvo nulo ou `hits` nulo fica em silêncio e o não jogador usa a sua linha; `PlayBareSwing` toca a cue `BareSwing`; zero alocação com um centro contador.
 
 - [ ] **T4.3** [core] Ligar `UnitSounds` ao `WorldPresenter` (campo `Sounds` opcional; `NewView` assina `FrameEvent` e `PartsLoaded` com métodos do presenter; `Show` chama `Preload` e não reanima um morto; `ReleaseAll` chama `ForgetPreloads`) e ao `WorldBootstrap` (`UsePresenter` cria `UnitSounds`; `Connect` assina `HitShown` logo após `UseCombat`) (plano §4.3, §4.5). Ampliar `WorldPresenterPlayTests` e `WorldBootstrapPlayTests`. (FR-1, FR-3, FR-5)
