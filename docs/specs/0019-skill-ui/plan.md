@@ -477,6 +477,8 @@ public sealed class SkillWindowPortrait : IDisposable
 - **Fora do jogo ou antes dos assets** (`WorldPresenter` ainda sem carregador): a área fica vazia e o portrait é criado no próximo `Open`.
 - **Pré-requisitos de tarefa** (aceitos pelo responsável em 2026-12-09; os planos 0009 e 0010 não mudam agora): `UnitSystem.StepOne` e `UnitSystem.Unregister` públicos (SPEC-0009) e `WorldPresenter.Loader` público (SPEC-0010), só visibilidade, feitos antes das tarefas desta spec (§7).
 
+- **Emenda 2026-12-11 (3ª revisão visual, FR-8):** (a) o `/doridori` do portrait é um único ciclo (esquerda 150 ms, direita 150 ms, reta) e não os 2 s do sandbox; `DoridoriSeconds` passa a 0,3 s; (b) o `HoverChanges` conta só a entrada de nenhuma skill para uma skill (nunca de skill para skill nem repetições); a causa do giro sem parar que o responsável viu é medida na T8.1; (c) o corpo olha para `SouthEast` (sudeste na tela: baixo e à direita), conferido contra a captura 3.png; (d) a área do portrait sobe de 56 × 80 para 56 × 96 para a cabeça caber (cabelo e cobertura), com os pés na mesma altura, 13 px acima da base; `.skill-portrait` com o mesmo tamanho.
+
 ### 4.9 Modo lista (FR-9)
 
 ```csharp

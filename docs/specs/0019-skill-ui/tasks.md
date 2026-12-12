@@ -212,6 +212,13 @@ Emenda aprovada pelo responsável ao pedir a correção. Plan §4.5 (nota da 2ª
   *Done when:* todas passam e o log não tem warning novo.
   *Resultado:* PlayMode, 8/8 classes passando (SkillWindowPlayTests 13/13; SkillWindowListPlayTests 12/12; SkillWindowPortraitPlayTests 5/5; SkillWindowAllocationPlayTests 2/2; SkillDescriptionPlayTests 14/14; SkillIconCachePlayTests 3/3; UiSkinPlayTests 2/2; UiWindowPlayTests 8/8; 0 falhas, 0 ignorados). Log: nenhum warning nos arquivos alterados.
 
+## Phase 8: Emenda da 3ª revisão visual, personagem (2026-12-11)
+
+Emenda a pedido do responsável ao ver o personagem cortado na cabeça e girando sem parar. Plan §4.8 (nota da 3ª revisão). Referência: captura 3.png (sentado olhando para baixo e à direita).
+
+- [ ] **T8.1** [core] Personagem da janela: (a) reproduzir em teste o giro sem parar com o mouse parado numa skill (contar `Doridori()` e `HoverChanges` em 3 s) e achar a causa (por exemplo a dica sob o mouse alternando enter e leave); (b) `HoverChanges` conta só a entrada de nenhuma skill para uma skill (`SkillWindowModel`); (c) `/doridori` do portrait vira um ciclo único de 0,3 s (`DoridoriSeconds`); (d) `_view.Facing = SouthEast` e conferir na imagem renderizada que olha para baixo e à direita; (e) `AreaHeight = 96` (`SkillWindowPortrait`, `.skill-portrait`), `LookHeight` refeito para os pés ficarem 13 px acima da base e testes de caixa atualizados. Plan §4.8. (FR-8)
+  *Done when:* teste novo mostra que passar o mouse de nenhuma skill para uma skill dá um ciclo de doridori (esquerda, direita, reta) e que com o mouse parado nela não há giro depois de 1 s; de skill para skill não gira; a caixa renderizada de um personagem com cabelo e cobertura de cabeça não toca a linha de cima da área (folga de 2 px ou mais) e os pés ficam a 13 ± 3 px da base; as classes `SkillWindowPortraitPlayTests`, `SkillWindowPlayTests`, `SkillWindowListPlayTests`, `SkillWindowAllocationPlayTests` e `SkillWindowModelTests` passam; o relatório traz a imagem renderizada do personagem.
+
 ## Acceptance by the owner (not tasks)
 
 - Emenda 2026-12-11: a comparação visual (moldura, fontes, tamanho do personagem, ícone de Habilidades Básicas) ao lado das capturas de referência é a aceitação; só o responsável marca os FRs 1, 8 e 9 como Concluído. `Alt+S` no editor do Unity abre o menu Services: limitação conhecida, ignorada por decisão do responsável (BACKLOG; em build funciona).
