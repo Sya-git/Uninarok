@@ -116,8 +116,16 @@ namespace Uninarok.Units
 
         /// <summary>A <see cref="PlayMode.OnceEnd"/> animation showed its last frame for its full time.</summary>
         public event Action<UnitView> AnimationEnded;
-        /// <summary>The body entered a frame with an event: <c>atk</c> or a sound name.</summary>
+        /// <summary>
+        /// Uma parte desenhada entrou num quadro com evento: <c>atk</c> ou o nome de um som. Sai pelo tempo da animação
+        /// (PLAN-0017 4.2; SPEC-0017 FR-1, FR-2): virar, mover a câmera ou trocar o visual não emite.
+        /// </summary>
         public event Action<UnitView, string> FrameEvent;
+        /// <summary>As partes do visual pedido foram aplicadas (SPEC-0017 FR-3).</summary>
+        public event Action<UnitView> PartsLoaded;
+
+        /// <summary>A animação carregada de uma parte; null quando a unidade não tem a parte.</summary>
+        public SpriteAnimation AnimationOf(PartSlot slot) => _parts[slot];
 
         /// <summary>A new unit under <paramref name="parent"/>; it shows nothing until <see cref="SetLook"/>.</summary>
         public static UnitView Create(UnitLoader loader, Material material, Transform parent = null, string name = "Unit")
@@ -149,6 +157,7 @@ namespace Uninarok.Units
             _loader?.Release(_parts);
             AnimationEnded = null;
             FrameEvent = null;
+            PartsLoaded = null;
         }
 
         // ---- look ----
@@ -227,6 +236,7 @@ namespace Uninarok.Units
             // The same animation in the new look's family, without restarting.
             _clock.Animation = Mapped();
             _animatedIdle = false;
+            PartsLoaded?.Invoke(this);
         }
 
         // ---- animation ----
@@ -260,8 +270,7 @@ namespace Uninarok.Units
         public void PlayFrozen(PcAnimation animation, int frame)
         {
             Play(true, (int)animation, PlayMode.OnceHold);
-            _clock.Frozen = true;
-            _clock.SetFrame(frame);
+            _clock.Freeze(frame);
         }
 
         void Play(bool player, int animation, PlayMode mode)
@@ -330,7 +339,39 @@ namespace Uninarok.Units
             bool shadow = ShadowEnabled && _shadow.Scale > 0f && !HidesShadow();
             if (_shadow.Visible != shadow) _shadow.Visible = shadow;
 
+            RaiseFrameEvents(direction, head);
+
             if (ended) AnimationEnded?.Invoke(this);
+        }
+
+        // Cada parte desenhada emite os eventos das posições que o relógio atravessou, da mais antiga à atual (PLAN-0017 4.2).
+        // Com quadros de cabeça (parado, sentado) só o headgear animado muda com o tempo: as outras partes emitem na entrada.
+        void RaiseFrameEvents(int direction, int head)
+        {
+            if (FrameEvent == null) return;
+            for (int k = _clock.Entered - 1; k >= 0; k--)
+            {
+                int bodyFrame = _clock.EnteredFrame(k);
+                int ticks = _clock.Ticks - k;
+                if (ticks < 0) ticks += UnitClock.TickWrap;
+                for (int i = 0; i < _placementCount; i++)
+                {
+                    var slot = _placements[i].Slot;
+                    if (IsPartHidden(slot)) continue;
+                    bool isBody = slot == PartSlot.Body;
+                    var data = _parts[slot];
+                    var policy = isBody ? SpriteMissingAction.Fallback : SpriteMissingAction.DrawNothing;
+                    if (ReferenceEquals(data, null) || !data.TryGetAction(_clock.Animation, direction, policy, out int unique)) continue;
+                    var action = data.Actions[unique];
+                    int count = action.FrameCount;
+                    if (count <= 0) continue;
+                    int partHead = isBody ? -1 : head;
+                    bool animated = partHead >= 0 && count > 3 && count % 3 == 0;
+                    if (head >= 0 && !animated && !(_clock.Started && k == 0)) continue;
+                    int id = data.Frames[action.FirstFrame + UnitClock.PartFrame(bodyFrame, count, partHead, ticks)].EventId;
+                    if (id >= 0 && id < data.Events.Length) FrameEvent?.Invoke(this, data.Events[id]);
+                }
+            }
         }
 
         // Sitting and dead players show no shadow (composition-reference.md 2.9).
@@ -533,12 +574,9 @@ namespace Uninarok.Units
             actor.Billboard = false;
             actor.Material = Material;
             go.SetActive(true);
-            if (slot == PartSlot.Body) actor.FrameEvent += OnBodyEvent;
             _actorTransforms[i] = go.transform;
             _actorPositions[i] = go.transform.localPosition;
             return _actors[i] = actor;
         }
-
-        void OnBodyEvent(SpriteActor _, string name) => FrameEvent?.Invoke(this, name);
     }
 }

@@ -19,7 +19,7 @@
 - [x] **T1.1** [core] Implementar em `UnitClock` os quadros em que a animação entrou (`Entered`, `Started`, `EnteredFrame`, `Freeze`, plano §4.1) e ampliar `UnitClockTests`, com um caso por linha da tabela de §4.1. (FR-2)
   *Done when:* `UnitClockTests` passa, com um caso para cada linha da tabela de §4.1, a da fatia incluída.
 
-- [ ] **T1.2** [core] Fazer `UnitView` emitir `FrameEvent` de todas as partes desenhadas, `PartsLoaded` e `AnimationOf` (plano §4.2), deixando de assinar `SpriteActor.FrameEvent`. `PlayFrozen` passa a usar `Freeze`. Escrever `UnitViewSoundEventTests`. (FR-1, FR-2, FR-3)
+- [x] **T1.2** [core] Fazer `UnitView` emitir `FrameEvent` de todas as partes desenhadas, `PartsLoaded` e `AnimationOf` (plano §4.2), deixando de assinar `SpriteActor.FrameEvent`. `PlayFrozen` passa a usar `Freeze`. Escrever `UnitViewSoundEventTests`. (FR-1, FR-2, FR-3)
   *Done when:* `UnitViewSoundEventTests` passa: cada parte emite; três ciclos dão três eventos; quadro pulado emite; virar a unidade e trocar o visual não repetem; ficar parado não emite.
 
 ## Fase 2: Tabela de sons de acerto
