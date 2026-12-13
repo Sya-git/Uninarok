@@ -36,7 +36,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- PINCODE_MAKESTATE (0x08BB, 8), FR-8 ----
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void PINCODE_MAKESTATE_Decodes_StateAndSeed()
         {
             var p = new PINCODE_MAKESTATE(new byte[] { 0x01, 0x00, 0x34, 0x12, 0x00, 0x00 });
@@ -48,7 +48,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- PINCODE_EDITSTATE (0x08BF, 8), FR-8 ----
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void PINCODE_EDITSTATE_Decodes_StateAndSeed()
         {
             var p = new PINCODE_EDITSTATE(new byte[] { 0x02, 0x00, 0x78, 0x56, 0x00, 0x00 });
@@ -60,7 +60,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- PINCODE_LOGINSTATE3 (0x0AE9, 13), FR-7 ----
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void PINCODE_LOGINSTATE3_Decodes()
         {
             var p = new PINCODE_LOGINSTATE3(new byte[] { 0x78, 0x56, 0x34, 0x12, 0x81, 0x84, 0x1E, 0x00, 0x08, 0x00, 0x01 });

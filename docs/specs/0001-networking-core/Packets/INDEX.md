@@ -9,7 +9,10 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de personagem para cliente | `0x006E` | [CHARACTER_CREATION_FAILED](In/CharacterServer/CHARACTER_CREATION_FAILED.md) | 3 | implemented | cold |
 | Servidor de personagem para cliente | `0x082D` | [CHARACTER_SLOTS_INFO](In/CharacterServer/CHARACTER_SLOTS_INFO.md) | variável | verified | cold |
 | Servidor de personagem para cliente | `0x08B9` | [PINCODE_LOGINSTATE](In/CharacterServer/PINCODE_LOGINSTATE.md) | 12 | verified | cold |
+| Servidor de personagem para cliente | `0x08BB` | [PINCODE_MAKESTATE](In/CharacterServer/PINCODE_MAKESTATE.md) | 8 | implemented | cold |
+| Servidor de personagem para cliente | `0x08BF` | [PINCODE_EDITSTATE](In/CharacterServer/PINCODE_EDITSTATE.md) | 8 | implemented | cold |
 | Servidor de personagem para cliente | `0x0AC5` | [MAP_ENTER_REQUEST_ACCEPTED](In/CharacterServer/MAP_ENTER_REQUEST_ACCEPTED.md) | 156 | verified | cold |
+| Servidor de personagem para cliente | `0x0AE9` | [PINCODE_LOGINSTATE3](In/CharacterServer/PINCODE_LOGINSTATE3.md) | 13 | implemented | cold |
 | Servidor de personagem para cliente | `0x0B6F` | [CHARACTER_CREATION_SUCCESS](In/CharacterServer/CHARACTER_CREATION_SUCCESS.md) | 177 | verified | cold |
 | Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
 | Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |

@@ -111,7 +111,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(size, HerculesPacketTable.Instance.GetLength(id), $"{typeof(T).Name} differs from the Hercules table");
         }
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void PinStatePackets_DeclareTheirSizes()
         {
             AssertDeclared<PINCODE_MAKESTATE>(0x08BB, 8);

@@ -29,7 +29,7 @@
 - [x] **T1.4** [core] Escrever `PacketSizeTests` e `PacketDecodeTests` com bytes dourados dos 17 pacotes da tabela §4.2 do plano e do slot de 1 byte do `CharInfo`. Declarar os structs como tipos vazios para compilar. Cada caso com `[Ignore("pending T1.5")]` … `[Ignore("pending T1.12")]`, conforme o grupo. (FR-4, FR-7, FR-8, FR-9, FR-12, FR-15, FR-16)
   *Done when:* a suíte compila; há casos para os 17 pacotes e para o slot de 1 byte; todos aparecem como Ignored.
 
-- [ ] **T1.5** [core] Implementar os pacotes de entrada do PIN: `0x08BB` PINCODE_MAKESTATE, `0x08BF` PINCODE_EDITSTATE, `0x0AE9` PINCODE_LOGINSTATE3. Remover o Ignore desses casos. (FR-7, FR-8)
+- [x] **T1.5** [core] Implementar os pacotes de entrada do PIN: `0x08BB` PINCODE_MAKESTATE, `0x08BF` PINCODE_EDITSTATE, `0x0AE9` PINCODE_LOGINSTATE3. Remover o Ignore desses casos. (FR-7, FR-8)
   *Done when:* os casos desses três pacotes passam; as três linhas estão no `INDEX.md` em ordem de ID.
 
 - [ ] **T1.6** [core] Implementar os pacotes de saída do PIN: `0x08B8` PINCODE_CHECK, `0x08BA` PINCODE_SETNEW, `0x08BE` PINCODE_CHANGE, `0x08C5` PINCODE_WINDOW_REQUEST. Remover o Ignore. (FR-7, FR-8)
