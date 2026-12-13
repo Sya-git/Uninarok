@@ -12,14 +12,18 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
         Spanish,
     }
 
-    /// <summary>The three fields of one item the catalog uses (PLAN-0008 4.2).</summary>
+    /// <summary>The fields of one item the catalog (PLAN-0008 4.2) and the item data (PLAN-0021 4.2) use.</summary>
     public readonly struct RoItemInfo
     {
-        public RoItemInfo(string identifiedResource, string unidentifiedResource, int classNum)
+        public RoItemInfo(string identifiedResource, string unidentifiedResource, int classNum,
+            string identifiedName = null, string unidentifiedName = null, int slotCount = 0)
         {
             IdentifiedResource = identifiedResource;
             UnidentifiedResource = unidentifiedResource;
             ClassNum = classNum;
+            IdentifiedName = identifiedName;
+            UnidentifiedName = unidentifiedName;
+            SlotCount = slotCount;
         }
 
         /// <summary><c>identifiedResourceName</c>: the sprite name of the identified item (<c>빨간포션</c>), or null.</summary>
@@ -28,6 +32,12 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
         public string UnidentifiedResource { get; }
         /// <summary><c>ClassNum</c>: the view id of a weapon, headgear, garment or shield, 0 when none (sprite-catalog.md §2.1).</summary>
         public int ClassNum { get; }
+        /// <summary><c>identifiedDisplayName</c>: o nome mostrado do item identificado, ou null.</summary>
+        public string IdentifiedName { get; }
+        /// <summary><c>unidentifiedDisplayName</c>, ou null.</summary>
+        public string UnidentifiedName { get; }
+        /// <summary><c>slotCount</c>: número de slots de carta, 0 quando não há.</summary>
+        public int SlotCount { get; }
     }
 
     /// <summary>

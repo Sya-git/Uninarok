@@ -48,7 +48,7 @@
 
 ## Fase 1: Dados de item e títulos
 
-- [ ] **T1.1** [core] TF: escreve `RoItemTable_ReadsNamesAndSlots` e `ItemDatabase_FullName_RefineSlotsUnidentified` (plano §6) com stubs de `RoItemTable` (nomes e `slotCount`), `ItemDatabase` (`Name`, `FullName`, `Icon`) e os parâmetros opcionais de `RoItemInfo`. Testes com `[Ignore("pending T1.2")]` e `[Ignore("pending T1.3")]`. (FR-9, FR-13)
+- [x] **T1.1** [core] TF: escreve `RoItemTable_ReadsNamesAndSlots` e `ItemDatabase_FullName_RefineSlotsUnidentified` (plano §6) com stubs de `RoItemTable` (nomes e `slotCount`), `ItemDatabase` (`Name`, `FullName`, `Icon`) e os parâmetros opcionais de `RoItemInfo`. Testes com `[Ignore("pending T1.2")]` e `[Ignore("pending T1.3")]`. (FR-9, FR-13)
   *Done when:* o projeto compila e os dois testes aparecem como ignorados.
 
 - [ ] **T1.2** [core] Faz `RoItemTable` manter `identifiedDisplayName`, `unidentifiedDisplayName` e `slotCount`; os parâmetros novos de `RoItemInfo` são opcionais, para os usos atuais não mudarem. Remove o `Ignore` de `RoItemTable_ReadsNamesAndSlots`. (FR-9)
