@@ -1,0 +1,22 @@
+/* SPEC-0021 FR-10 (PLAN-0021 4.7): nomes dos alvos, com contorno preto; posição e cor vêm do código. */
+.target-names {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.target-name {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    white-space: pre;
+    -unity-text-align: upper-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
