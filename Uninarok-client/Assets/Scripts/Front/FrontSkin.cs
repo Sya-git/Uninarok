@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 
 namespace Uninarok.Front
 {
@@ -155,5 +157,9 @@ namespace Uninarok.Front
         public Sprite[] HairColorOn = new Sprite[HairColors];
         public Sprite[] HairColorHover = new Sprite[HairColors];
         public Sprite[] HairColorPressed = new Sprite[HairColors];
+
+        // Imagens da tela de carregamento (FR-17), na ordem dos arquivos loading??.jpg. São grandes: só a referência
+        // Addressables fica aqui, a textura é carregada uma por vez e liberada ao esconder.
+        public AssetReferenceT<Texture2D>[] LoadingImages = Array.Empty<AssetReferenceT<Texture2D>>();
     }
 }

@@ -1,8 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using Uninarok.Front;
 using System.Text;
 using Uninarok.RoImport.Core.Paths;
@@ -12,7 +17,7 @@ using RoImportApi = Uninarok.RoImport.Editor.Pipeline.RoImport;   // o nome da c
 
 namespace Uninarok.RoImport.Editor.Ui
 {
-    // SPEC-0023 FR-1, FR-9, FR-13; PLAN-0023 4.7. Gera o FrontSkin no padrão do RoHotbarSkinImporter: uma peça cuja conversão falha
+    // SPEC-0023 FR-1, FR-9, FR-13, FR-17; PLAN-0023 4.7. Gera o FrontSkin no padrão do RoHotbarSkinImporter: uma peça cuja conversão falha
     // fica nula (um aviso por peça), nunca com a textura magenta.
     [NoAutoStaticsCleanup] // tabela somente leitura, nada a reiniciar
     public static class RoFrontSkinImporter
@@ -23,6 +28,10 @@ namespace Uninarok.RoImport.Editor.Ui
         public const string SelectFolder = UiFolder + "select_character_ver3/";
         public const string DeleteFolder = UiFolder + "select_character/";
         public const string CreationFolder = UiFolder + "make_character_ver2/";
+        public const string LoadingGroup = "front-loading";
+
+        // loading??.jpg direto na pasta da interface (o caminho relativo a UiFolder).
+        static readonly Regex LoadingFile = new Regex(@"^loading\d\d\.jpg$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         // Peça -> arquivo de origem (relativo a texture/; .bmp quando sem extensão) e destino no skin.
         static readonly (string File, Action<FrontSkin, Sprite> Set)[] Pieces = BuildPieces();
@@ -183,6 +192,7 @@ namespace Uninarok.RoImport.Editor.Ui
         {
             var sprites = new Sprite[Pieces.Length];
             var report = new RoReport();
+            var loading = new List<string>();   // caminhos no projeto
             using (var session = new RoImportApi.Session(options, report))
             {
                 for (int i = 0; i < Pieces.Length; i++)
@@ -195,6 +205,8 @@ namespace Uninarok.RoImport.Editor.Ui
                     if (sprites[i] == null)
                         Debug.LogWarning($"[FrontSkin] Peça ausente ou sem conversão: {path.Canonical}; fica nula.");
                 }
+
+                ConvertLoadingImages(session.Context, loading);
             }
 
             var skin = AssetDatabase.LoadAssetAtPath<FrontSkin>(assetPath);
@@ -203,6 +215,10 @@ namespace Uninarok.RoImport.Editor.Ui
                 skin = ScriptableObject.CreateInstance<FrontSkin>();
                 AssetDatabase.CreateAsset(skin, assetPath);
             }
+
+            // Outra pasta de saída (testes) só entra no Addressables quando as configurações são informadas.
+            if (loading.Count > 0 && (options?.Roots == null || options.CatalogAddressables != null))
+                EnsureLoadingEntries(options?.CatalogAddressables ?? AddressableAssetSettingsDefaultObject.GetSettings(true), loading);
 
             string before = EditorJsonUtility.ToJson(skin);
             Resize(ref skin.Background, FrontSkin.BackgroundRows * FrontSkin.BackgroundColumns);
@@ -225,11 +241,73 @@ namespace Uninarok.RoImport.Editor.Ui
                 else list.Append(' ').Append((int)sprites[i].rect.width).Append('x').Append((int)sprites[i].rect.height);
             }
 
+            skin.LoadingImages = new AssetReferenceT<Texture2D>[loading.Count];
+            list.Append("\nloading: ").Append(loading.Count).Append(" referências");
+            for (int i = 0; i < loading.Count; i++)
+            {
+                string guid = AssetDatabase.AssetPathToGUID(loading[i]);
+                skin.LoadingImages[i] = new AssetReferenceT<Texture2D>(guid);
+                list.Append('\n').Append(loading[i]).Append(' ').Append(guid);
+            }
+
             if (EditorJsonUtility.ToJson(skin) != before) EditorUtility.SetDirty(skin);
             AssetDatabase.SaveAssetIfDirty(skin);
 
             Debug.Log($"[FrontSkin] {filled} de {Pieces.Length} peças gravadas em {assetPath}.{list}");
             return skin;
+        }
+
+        // Imagem que falha fica fora da lista (com aviso), para o sorteio nunca cair em referência vazia.
+        static void ConvertLoadingImages(RoImportContext context, List<string> converted)
+        {
+            foreach (var path in context.Source.Enumerate(UiFolder.TrimEnd('/')))
+            {
+                if (!LoadingFile.IsMatch(path.Canonical.Substring(UiFolder.Length))) continue;
+                RoResult<Texture2D> result = context.Texture(path);
+                if (result.Status == RoStatus.Failed)
+                    Debug.LogWarning($"[FrontSkin] Imagem de loading sem conversão: {path.Canonical}; fica fora da lista.");
+                else
+                    converted.Add(AssetDatabase.GetAssetPath(result.Value));
+            }
+
+            if (converted.Count == 0)
+                Debug.LogWarning($"[FrontSkin] Nenhuma imagem loading??.jpg em {UiFolder}.");
+        }
+
+        // Um bundle por imagem, para liberar a imagem descarregar a textura. Endereço = caminho no projeto. Só muda o que falta.
+        static void EnsureLoadingEntries(AddressableAssetSettings settings, List<string> paths)
+        {
+            bool changed = false;
+            var group = settings.FindGroup(LoadingGroup);
+            if (group == null)
+            {
+                group = settings.CreateGroup(LoadingGroup, false, false, false, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+                var schema = group.GetSchema<BundledAssetGroupSchema>();
+                schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
+                schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
+                schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
+                changed = true;
+            }
+
+            foreach (string path in paths)
+            {
+                string guid = AssetDatabase.AssetPathToGUID(path);
+                var entry = settings.FindAssetEntry(guid);
+                if (entry == null || entry.parentGroup != group)
+                {
+                    entry = settings.CreateOrMoveEntry(guid, group, false, false);
+                    changed = true;
+                }
+                if (entry.address != path)
+                {
+                    entry.SetAddress(path, false);
+                    changed = true;
+                }
+            }
+
+            if (!changed) return;
+            settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
+            AssetDatabase.SaveAssets();
         }
 
         static void Resize(ref Sprite[] sprites, int length)

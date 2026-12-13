@@ -189,7 +189,7 @@
 
 ## Fase 5: Loading, login automático, ligação e conferência
 
-- [ ] **T5.1** [core] Estender `RoFrontSkinImporter` com as imagens de loading (`loading??.jpg`) como `AssetReferenceT<Texture2D>[]` Addressables. (FR-17)
+- [x] **T5.1** [core] Estender `RoFrontSkinImporter` com as imagens de loading (`loading??.jpg`) como `AssetReferenceT<Texture2D>[]` Addressables. (FR-17)
   *Done when:* o importador compila e a lista de referências aparece no log.
 
 - [ ] **T5.2** [quick] Executar o menu "Uninarok/RO Import/Front skin" e regenerar `Data/UI/FrontSkin.asset` com as imagens de loading. (FR-17)
