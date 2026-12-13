@@ -172,7 +172,7 @@
 
 ## Fase 6: Ligação
 
-- [ ] **T6.1** [quick] Cria `Settings/World/TargetUiSettings.asset` com os valores do plano §4.7 (cores e offsets **Lead** como escritos no plano). (FR-10)
+- [x] **T6.1** [quick] Cria `Settings/World/TargetUiSettings.asset` com os valores do plano §4.7 (cores e offsets **Lead** como escritos no plano). (FR-10)
   *Done when:* o asset existe com os valores do plano §4.7.
 
 - [ ] **T6.2** [quick] Em `Scenes/Bootstrap.unity`: adiciona o `TargetBinder` e as referências dele, o `TargetUiSettings.asset` e `OwnInput.CameraInput` (`RoCameraInput`). Nenhuma outra cena muda. (FR-1 a FR-16)
