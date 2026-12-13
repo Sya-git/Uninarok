@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
-| **Depends on** | [SPEC-0022](../0022-chat/spec.md) (chat e comandos), [SPEC-0021](../0021-world-interaction/spec.md) (nomes e alvo sob o mouse), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (unidades no mundo), [SPEC-0011](../0011-combat/spec.md) (barras de HP), [SPEC-0009](../0009-unit-display/spec.md) (câmera), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
+| **Depends on** | [SPEC-0015](../0015-skills/spec.md) (skill armada), [SPEC-0022](../0022-chat/spec.md) (chat e comandos), [SPEC-0021](../0021-world-interaction/spec.md) (nomes e alvo sob o mouse), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (unidades no mundo), [SPEC-0011](../0011-combat/spec.md) (barras de HP), [SPEC-0009](../0009-unit-display/spec.md) (câmera), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
 | **Reference** | [Packets](../0001-networking-core/Packets/INDEX.md) |
 | **Plan** | plan.md |
 | **Tasks** | tasks.md |
@@ -41,11 +41,14 @@ Uma só janela tem duas abas. Em `Grupo` o jogador monta um grupo de até 12, v�
 | FR-6 | M | O jogador sai do grupo. O líder expulsa e passa a liderança (botão direito na linha), com confirmação. | Após expulsar, o nome some das duas telas. | Pendente |
 | FR-7 | M | O líder muda a divisão de EXP (cada um ou igual) e de itens. Os demais só veem. Recusa do servidor mostra o motivo no chat. | Divisão igual com mais de 15 níveis de diferença é recusada. | Pendente |
 | FR-8 | M | A aba de amigos lista os nomes, destacando quem está online. O jogador remove um amigo, com confirmação. | Um amigo que sai do jogo perde o destaque. | Pendente |
-| FR-9 | M | Clique com o botão direito em outro jogador, sem arrastar, abre um menu: convidar para o grupo, adicionar aos amigos, conversar em 1:1 e bloquear (SPEC-0022). Arrastar continua girando a câmera. | Arrastar não abre o menu. | Pendente |
+| FR-9 | M | O menu do botão direito sobre um jogador no mapa (SPEC-0022 FR-36) ganha convidar para o grupo e adicionar aos amigos. | O menu mostra as quatro opções. | Pendente |
 | FR-10 | M | Um pedido de amizade abre uma caixa para aceitar ou recusar. | Recusar não muda nenhuma lista. | Pendente |
 | FR-11 | M | A aba, o tamanho e a posição são lembrados neste computador. | Reabrir o jogo mantém os três. | Pendente |
 | FR-12 | M | Os membros conversam no canal de grupo do chat, com cor própria e balão sobre quem fala. | Uma fala de grupo chega só aos membros. | Pendente |
 | FR-13 | M | Os comandos `/organize nome`, `/invite nome` e `/leave` criam, convidam e saem, como os botões. | `/leave` tira o jogador do grupo. | Pendente |
+| FR-14 | M | Nas listas de grupo e de amigos, duplo clique em um nome abre a conversa 1:1 (SPEC-0022), e o botão direito abre o menu da linha, que também a oferece. | Duplo clique em um amigo online abre a janela com o nome dele. | Pendente |
+| FR-15 | M | Um cadeado na janela trava as linhas: sem menu, sem conversa 1:1 e sem as ações do menu. A escolha é lembrada. | Com o cadeado fechado, duplo clique repetido num membro não abre conversa. | Pendente |
+| FR-16 | M | Com uma skill de alvo armada, clicar na linha de um membro online a usa nele, com o cadeado aberto ou fechado. | Um Acólito cura um membro clicando na linha, várias vezes seguidas. | Pendente |
 
 ## 5. Critérios de sucesso
 
