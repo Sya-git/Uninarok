@@ -438,6 +438,11 @@
     top: 298px;
 }
 
+/* FR-12: a troca de slot fica abaixo da exclusão, acima do botão de iniciar. */
+.front-chars__move {
+    top: 355px;
+}
+
 .front-chars__panel-button-caption {
     position: absolute;
     left: 0;

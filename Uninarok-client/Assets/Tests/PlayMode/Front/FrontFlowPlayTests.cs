@@ -27,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-15, FR-16, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -751,6 +751,96 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        // FR-12 (PLAN-0023 4.5, 4.9): o botão só existe com a permissão do servidor; o destino é confirmado antes do envio;
+        // a grade só muda com a lista nova, e a recusa mostra um aviso.
+        [UnityTest]
+        public IEnumerator MoveButtonOnlyWhenEnabled()
+        {
+            CharInfo movable = Character(701, 0, "Lina");
+            movable.SlotChangeEnabled = 1;
+            CharInfo pinned = Character(702, 1, "Beto");
+            yield return EnterSelectionBeforePin(movable, pinned);
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            var move = view.Q<Button>("move");
+            Assert.IsFalse(move.enabledSelf, "troca à espera do PIN");
+            _client.Deliver(PinPassed());
+            yield return Frames();
+            Assert.IsTrue(Shown(move), "com permissão");
+            Assert.IsTrue(move.enabledSelf);
+
+            Click(view.Q("slot-1"), 1);
+            yield return Frames();
+            Assert.IsFalse(Shown(move), "sem permissão");
+            Click(view.Q("slot-0"), 1);
+
+            // Desistir pelo mesmo botão devolve a seleção ao normal.
+            Press(move);
+            yield return Frames();
+            Assert.IsFalse(view.Q("start").enabledSelf, "iniciar durante a troca");
+            Assert.IsFalse(Shown(view.Q("delete")), "excluir durante a troca");
+            Press(move);
+            yield return Frames();
+            Assert.IsTrue(view.Q("start").enabledSelf);
+            Assert.IsTrue(Shown(view.Q("delete")));
+
+            // Um slot vazio é destino, não abre a criação; recusada a confirmação, nada é enviado.
+            int sent = _client.Sent.Count;
+            Press(move);
+            Click(view.Q("slot-4"), 1);
+            yield return Frames();
+            Assert.IsFalse(Shown(_root.ModalLayer[0].Q("front-creation")), "criação no destino");
+            Assert.AreEqual(1, Dialogs().Count, "confirmação");
+            Press(Dialogs()[0].Query<Button>().ToList()[1]);
+            yield return Frames();
+            Assert.AreEqual(sent, _client.Sent.Count, "sem confirmação");
+            CollectionAssert.IsEmpty(Dialogs());
+
+            // Recusa do servidor: um envio só, o aviso, e a grade como estava.
+            Click(view.Q("slot-0"), 1);
+            Press(move);
+            Click(view.Q("slot-1"), 1);
+            yield return Frames();
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.AreEqual(sent + 1, _client.Sent.Count);
+            AssertMovePacket(0, 1);
+            Click(view.Q("slot-0"), 1);
+            yield return Frames();
+            Assert.IsFalse(move.enabledSelf, "à espera da resposta");
+            Press(move);
+            yield return Frames();
+            Assert.AreEqual("Trocar slot", move.Q<Label>()?.text ?? move.text, "segundo pedido");
+            _client.Deliver(new CHARACTER_SLOT_MOVED(new byte[] { 1, 0, 0, 0 }));
+            yield return Frames();
+            AssertSingleNotice(FrontMessages.ForMove(1, _front.Messages));
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.AreEqual("Lina", view.Q("slot-0").Q<Label>("name").text);
+            Assert.AreEqual("Beto", view.Q("slot-1").Q<Label>("name").text);
+            Assert.IsTrue(move.enabledSelf);
+
+            // Aceita: a resposta vem antes da lista, e só a lista muda a grade.
+            Press(move);
+            Click(view.Q("slot-1"), 1);
+            yield return Frames();
+            Press(Dialogs()[0].Q<Button>());
+            _client.Deliver(new CHARACTER_SLOT_MOVED(new byte[4]));
+            yield return Frames();
+            CollectionAssert.IsEmpty(Dialogs());
+            Assert.AreEqual("Lina", view.Q("slot-0").Q<Label>("name").text, "antes da lista");
+
+            movable.Slot = 1;
+            pinned.Slot = 0;
+            _client.Deliver(CharacterPage(movable, pinned));
+            yield return Frames();
+            Assert.AreEqual("Beto", view.Q("slot-0").Q<Label>("name").text);
+            Assert.AreEqual("Lina", view.Q("slot-1").Q<Label>("name").text);
+            AssertSelected(view, 1, "1 / 2");
+            Assert.IsTrue(Shown(move), "a permissão acompanha o personagem");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
         // Digita na janela aberta e aperta o botão (0: OK; 1: Cancelar); o campo não fica com o texto.
         IEnumerator AnswerInput(string text, int button)
         {
@@ -893,6 +983,24 @@ namespace Uninarok.Front.PlayTests
             var writer = new PacketWriter(payload.AsSpan(23));
             foreach (CharInfo character in characters) character.Write(ref writer);
             return new CHARACTER_DATA(payload);
+        }
+
+        // Uma página da lista: só os registros.
+        static CHARACTER_PAGE_DATA CharacterPage(params CharInfo[] characters)
+        {
+            var payload = new byte[characters.Length * CharInfo.WireSize];
+            var writer = new PacketWriter(payload);
+            foreach (CharInfo character in characters) character.Write(ref writer);
+            return new CHARACTER_PAGE_DATA(payload);
+        }
+
+        // O último envio: ID e os slots de origem e destino.
+        void AssertMovePacket(ushort from, ushort to)
+        {
+            byte[] packet = _client.Sent[_client.Sent.Count - 1];
+            Assert.AreEqual(PacketIds.CHARACTER_SLOT_MOVE, BitConverter.ToUInt16(packet, 0));
+            Assert.AreEqual(from, BitConverter.ToUInt16(packet, 2), "origem");
+            Assert.AreEqual(to, BitConverter.ToUInt16(packet, 4), "destino");
         }
 
         static void AssertSelected(VisualElement view, int cell, string page)

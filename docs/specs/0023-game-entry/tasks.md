@@ -182,7 +182,7 @@
 - [x] **T4.11** [core] Implementar a exclusão definitiva com data: após o prazo, `Dialogs.Input` de 6 dígitos (`AAMMDD`), validado antes do envio, não retido (zerado após uso); recusa mostra o motivo e nada é excluído. (FR-3, FR-16)
   *Done when:* `FrontFlowPlayTests.BirthDateValidatedBeforeSend` passa.
 
-- [ ] **T4.12** [core] Implementar a troca de slot: o botão aparece só com `SlotChangeEnabled != 0`; clique no destino e confirmação chamam `MoveCharacter`; falha mostra aviso. (FR-12)
+- [x] **T4.12** [core] Implementar a troca de slot: o botão aparece só com `SlotChangeEnabled != 0`; clique no destino e confirmação chamam `MoveCharacter`; falha mostra aviso. (FR-12)
   *Done when:* `FrontFlowPlayTests.MoveButtonOnlyWhenEnabled` passa.
 
 ---

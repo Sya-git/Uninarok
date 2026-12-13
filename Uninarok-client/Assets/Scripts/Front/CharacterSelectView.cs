@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-9, FR-10, FR-11, FR-14, FR-15, FR-16; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
+    // SPEC-0023 FR-9, FR-10, FR-11, FR-12, FR-14, FR-15, FR-16; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
     // retratos, e o painel do selecionado. As posições são as do layout original, numa área de 997x626 centralizada. As imagens
     // vêm sem texto: rótulos e textos de botão são desenhados aqui. Peça nula: estilo simples.
     internal sealed class CharacterSelectView
@@ -48,6 +48,7 @@ namespace Uninarok.Front
         readonly Button _delete;
         readonly Button _cancelDelete;
         readonly Button _confirmDelete;
+        readonly Button _move;
 
         // FR-15: prazo da exclusão agendada por célula (nulo: sem agendamento) e os segundos já escritos. A base de tempo é a
         // do NetworkClient, em que os prazos da sessão são marcados.
@@ -145,6 +146,10 @@ namespace Uninarok.Front
             _confirmDelete = CreatePanelButton("confirm-delete", "Excluir de vez", AskBirthDate);
             _confirmDelete.AddToClassList("front-chars__confirm-delete");
             panel.Add(_confirmDelete);
+            // FR-12: liga o modo de troca; durante ele, o mesmo botão desiste.
+            _move = CreatePanelButton("move", "Trocar slot", ToggleSwap);
+            _move.AddToClassList("front-chars__move");
+            panel.Add(_move);
 
             _close = LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
                 skin != null ? skin.SelectionCloseNormal : null, skin != null ? skin.SelectionCloseHover : null,
@@ -225,10 +230,16 @@ namespace Uninarok.Front
             FrontPrefs.SaveLastCharacter(_flow.Context.AccountId, character.CharId);
         }
 
-        // Esc ou o X: pergunta antes de voltar ao login.
+        // Esc ou o X: sai do modo de troca; fora dele, pergunta antes de voltar ao login.
         internal void Cancel()
         {
             if (!AcceptsInput()) return;
+            if (_grid.IsSwapping)
+            {
+                EndSwap();
+                return;
+            }
+
             _dialogs.Confirm("Voltar à tela de login?", () =>
             {
                 if (_flow.State == FlowState.CharSelection) _flow.ReturnToLogin();
@@ -246,6 +257,49 @@ namespace Uninarok.Front
         // FR-15, FR-16: o servidor recusou agendar, cancelar ou concluir a exclusão.
         internal void ShowDeleteRefusal(CharacterRequest request, int result) =>
             _dialogs.Message(FrontMessages.ForDelete(request, result, _messages()));
+
+        // FR-12: o servidor recusou a troca; a grade não mudou.
+        internal void ShowMoveRefusal(int result) => _dialogs.Message(FrontMessages.ForMove(result, _messages()));
+
+        void ToggleSwap()
+        {
+            if (!AcceptsInput()) return;
+            if (_grid.IsSwapping) _grid.CancelSwap();
+            else if (_flow.Character.Pending != CharacterRequest.None || !_grid.BeginSwap()) return;
+            Draw();
+        }
+
+        void EndSwap()
+        {
+            _grid.CancelSwap();
+            Draw();
+        }
+
+        // O destino clicado. A própria origem desiste; um slot trancado não conta. A grade só muda quando a lista nova
+        // chega do servidor.
+        void AskMove(int destination)
+        {
+            int source = _grid.SwapSource;
+            if (destination == source)
+            {
+                EndSwap();
+                return;
+            }
+
+            if (!_grid.CanSwapWith(destination) || !_grid.TryGetCharacter(source, out CharInfo character)) return;
+
+            int charId = character.CharId;
+            string question = _grid.TryGetCharacter(destination, out CharInfo other)
+                ? "Trocar " + character.Name + " de lugar com " + other.Name + "?"
+                : "Mover " + character.Name + " para o slot escolhido?";
+            _dialogs.Confirm(question, () =>
+            {
+                // A lista pode ter mudado com a janela aberta: a origem precisa ainda ser o mesmo personagem.
+                if (_grid.TryGetCharacter(source, out CharInfo current) && current.CharId == charId)
+                    _flow.MoveCharacter((byte)source, (byte)destination);
+                EndSwap();
+            }, EndSwap);
+        }
 
         void AskDelete()
         {
@@ -310,7 +364,8 @@ namespace Uninarok.Front
 
         // FR-15: o agendado para exclusão não entra no jogo; continua podendo ser escolhido, para ver o tempo e cancelar.
         bool CanEnter(out CharInfo character) =>
-            TryGetSelected(out character) && !IsScheduled(character.CharId) && _flow.Character.PinGate == PinGate.Passed;
+            TryGetSelected(out character) && !_grid.IsSwapping && !IsScheduled(character.CharId)
+            && _flow.Character.PinGate == PinGate.Passed;
 
         void ChangePage(int delta)
         {
@@ -326,7 +381,8 @@ namespace Uninarok.Front
             _restoreCharId = 0;
             _grid.Select(_grid.Page * Slots + cell);
             Draw();
-            if (_grid.CanCreate) CreateRequested?.Invoke((byte)_grid.SelectedSlot);
+            if (_grid.IsSwapping) AskMove(_grid.SelectedSlot);
+            else if (_grid.CanCreate) CreateRequested?.Invoke((byte)_grid.SelectedSlot);
             else if (clickCount >= 2) Enter();
         }
 
@@ -340,7 +396,7 @@ namespace Uninarok.Front
 
             for (int cell = 0; cell < Slots; cell++) DrawSlot(cell);
             DrawPanel();
-            DrawDeleteButtons();
+            DrawPanelButtons();
 
             _page.text = (page + 1) + " / " + _grid.PageCount;
             bool unlocked = _flow.Character.PinGate == PinGate.Passed;
@@ -411,7 +467,7 @@ namespace Uninarok.Front
             _shownSeconds[cell] = seconds;
             _deleteTimes[cell].text = DeleteTimeText(seconds);
             // O prazo acabou com a tela aberta: a exclusão definitiva aparece.
-            if (seconds == 0) DrawDeleteButtons();
+            if (seconds == 0) DrawPanelButtons();
         }
 
         static string DeleteTimeText(long seconds)
@@ -423,9 +479,12 @@ namespace Uninarok.Front
             return $"Exclusão em {days}{left.Hours:00}:{left.Minutes:00}:{left.Seconds:00}";
         }
 
-        void DrawDeleteButtons()
+        void DrawPanelButtons()
         {
-            bool selected = TryGetSelected(out CharInfo character);
+            // Na troca, a seleção é o destino: só o botão de desistir fica.
+            bool swapping = _grid.IsSwapping;
+            CharInfo character = default;
+            bool selected = !swapping && TryGetSelected(out character);
             bool scheduled = selected && IsScheduled(character.CharId);
             _delete.style.display = selected && !scheduled ? DisplayStyle.Flex : DisplayStyle.None;
             _cancelDelete.style.display = scheduled ? DisplayStyle.Flex : DisplayStyle.None;
@@ -436,6 +495,18 @@ namespace Uninarok.Front
             _delete.SetEnabled(free);
             _cancelDelete.SetEnabled(free);
             _confirmDelete.SetEnabled(free);
+
+            // FR-12: sem a permissão do servidor, a opção não aparece.
+            _move.style.display = swapping || selected && _grid.CanSwap ? DisplayStyle.Flex : DisplayStyle.None;
+            _move.SetEnabled(free);
+            SetPanelButtonText(_move, swapping ? "Cancelar troca" : "Trocar slot");
+        }
+
+        static void SetPanelButtonText(Button button, string text)
+        {
+            Label caption = button.Q<Label>(className: "front-chars__panel-button-caption");
+            if (caption != null) caption.text = text;
+            else button.text = text;
         }
 
         // Botão em branco do painel, com o rótulo por cima (o texto de um botão com imagem não aparece).

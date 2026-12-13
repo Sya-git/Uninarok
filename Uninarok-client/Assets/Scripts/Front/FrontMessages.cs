@@ -83,6 +83,10 @@ namespace Uninarok.Front
             }
         }
 
+        // Resultado do 0x0B70; o servidor não diz o motivo e não há id conhecido na msgstringtable.
+        public static string ForMove(int result, ClientMessageTable table) =>
+            Text(table, NoId, "Não foi possível trocar o personagem de slot.");
+
         public static string ForPin(PinError error, ClientMessageTable table)
         {
             switch (error)
