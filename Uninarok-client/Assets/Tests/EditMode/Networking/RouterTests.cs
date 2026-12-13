@@ -57,7 +57,7 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void UnhandledId_ReturnsFalse_WithoutAnyError()
         {
-            Assert.IsFalse(_router.Route(0x0999, new byte[] { 1, 2, 3 }));
+            Assert.IsFalse(_router.Route(0x099B, new byte[] { 1, 2, 3 }));
             Assert.AreEqual(0, _decodeErrors.Count);
             Assert.AreEqual(0, _handlerErrors.Count);
         }
@@ -101,6 +101,9 @@ namespace Uninarok.Networking.Tests
                 PacketIds.INVENTORY_LIST_NORMAL, PacketIds.INVENTORY_LIST_EQUIP, PacketIds.ITEM_PICKUP_ACK, PacketIds.DROP_ITEM_ACK,
                 // SPEC-0026
                 PacketIds.INVENTORY_START, PacketIds.INVENTORY_END,
+                PacketIds.INVENTORY_EXPANSION_INFO, PacketIds.OVERWEIGHT_PERCENT_INFO, PacketIds.USE_ITEM_ACK, PacketIds.ITEM_DELETE,
+                PacketIds.ITEM_FAVORITE_ACK, PacketIds.EQUIP_ITEM_ACK, PacketIds.UNEQUIP_ITEM_ACK, PacketIds.IDENTIFY_ACK,
+                PacketIds.ITEM_SKILL, PacketIds.IDENTIFY_LIST,
                 PacketIds.OWN_MESSAGE,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,

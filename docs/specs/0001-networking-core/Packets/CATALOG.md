@@ -28,7 +28,7 @@
 | `0x0131` | ZC_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
 | `0x0139` | ZC_ATTACK_FAILURE_FOR_DISTANCE | 16 | tamanho verificado | targetAID, targetXPos, targetYPos, xPos, yPos, currentAttRange | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) |
 | `0x013A` | ZC_ATTACK_RANGE | 4 | tamanho verificado | currentAttRange | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) |
-| `0x0147` | ZC_AUTORUN_SKILL | 39 | tamanho verificado | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag |  |
+| `0x0147` | ZC_AUTORUN_SKILL | 39 | tamanho verificado | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag | [ITEM_SKILL](In/MapServer/ITEM_SKILL.md) |
 | `0x014C` | ZC_MYGUILD_BASIC_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ... |  |
 | `0x0160` | ZC_POSITION_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ..., positionID, right, ranking, payRate |  |
 | `0x0162` | ZC_GUILD_SKILLINFO | -1 | variável (layout sem tamanho automático) | PacketLength, skillPoint, ... |  |
@@ -79,7 +79,7 @@
 | `0x097B` | ZC_PERSONAL_INFOMATION | -1 | variável (layout sem tamanho automático) | packetType, length, total_exp, total_death, total_drop, ... |  |
 | `0x0983` | status_change | 29 | tamanho verificado | index, AID, state, Total, Left, val1, val2, val3 | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) |
 | `0x098A` | ZC_CLANINFO | -1 | variável (o Hercules envia 74) | PacketLength, ClanID, ClanName[NAME_LENGTH], MasterName[NAME_LENGTH], Map[MAP_NAME_LENGTH_EXT], AllyCount, ... |  |
-| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | tamanho verificado | index, wearLocation, wItemSpriteNumber, result |  |
+| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | tamanho verificado | index, wearLocation, wItemSpriteNumber, result | [EQUIP_ITEM_ACK](In/MapServer/EQUIP_ITEM_ACK.md) |
 | `0x099B` | maptypeproperty2 | 8 | tamanho não calculado automaticamente | type, ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ... |  |
 | `0x09A6` | banking_check | 12 | tamanho verificado | Money, Reason |  |
 | `0x09A8` | banking_deposit_ack | 16 | tamanho verificado | Reason, Money, Balance |  |

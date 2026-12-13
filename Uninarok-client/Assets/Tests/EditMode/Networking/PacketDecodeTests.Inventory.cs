@@ -167,7 +167,6 @@ namespace Uninarok.Networking.Tests
         // ---- limites do inventário (FR-17) ----
 
         [Test]
-        [Ignore("pending T1.3")]
         public void INVENTORY_EXPANSION_INFO_Decodes()
         {
             Assert.AreEqual(100, Member(Decode(0x0B18, Hex("6400")), "Expansion"));
@@ -175,7 +174,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void OVERWEIGHT_PERCENT_INFO_Decodes()
         {
             Assert.AreEqual(70u, Member(Decode(0x0ADE, Hex("46000000")), "Percent"));
@@ -185,7 +183,6 @@ namespace Uninarok.Networking.Tests
         // ---- uso, remoção, favorito e equipamento (FR-6, FR-10, FR-13) ----
 
         [Test]
-        [Ignore("pending T1.3")]
         public void USE_ITEM_ACK_Decodes()
         {
             // índice 5, item 501, conta 2000000, restam 19, sucesso
@@ -199,7 +196,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void ITEM_DELETE_Decodes()
         {
             var p = Decode(0x07FA, Hex("0100" + "0500" + "0200"));
@@ -210,7 +206,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void ITEM_FAVORITE_ACK_Decodes()
         {
             var p = Decode(0x0908, Hex("0500" + "01"));
@@ -220,7 +215,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void EQUIP_ITEM_ACK_Decodes()
         {
             // índice 4, local 0x200000, visual 12, resultado 0 (sucesso)
@@ -233,7 +227,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void UNEQUIP_ITEM_ACK_Decodes()
         {
             var p = Decode(0x099A, Hex("0400" + "00002000" + "01"));
@@ -246,7 +239,6 @@ namespace Uninarok.Networking.Tests
         // ---- identificação (FR-15, FR-16) ----
 
         [Test]
-        [Ignore("pending T1.3")]
         public void IDENTIFY_ACK_Decodes()
         {
             var p = Decode(0x0179, Hex("0400" + "00"));
@@ -260,7 +252,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void ITEM_SKILL_Decodes_IdTypeAndLevel()
         {
             // skill 40, tipo 4 (no próprio), nível 1; SP, alcance, nome e o byte final com lixo, para serem pulados
@@ -272,7 +263,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void IDENTIFY_LIST_Decodes_TheIndicesInOrder()
         {
             var p = Decode(0x0177, Hex("0700" + "0200" + "C900"));

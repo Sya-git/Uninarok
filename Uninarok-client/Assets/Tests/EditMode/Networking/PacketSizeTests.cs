@@ -184,7 +184,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x099A, 9)]
         [TestCase(0x0ADE, 6)]
         [TestCase(0x0B18, 4)]
-        [Ignore("pending T1.3")]
         public void InventoryResultPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
 
         [TestCase(0x0178, 4)]
