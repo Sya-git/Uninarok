@@ -161,7 +161,7 @@
 - [x] **T5.2** [core] Implementa `ItemGain` e `ITEM_PICKUP_ACK` lendo `Refine` (hoje pulado). `WorldSession.ItemAdded` dispara só para resultado de sucesso `0x0B41`. Atualiza `Packets/In/MapServer/ITEM_PICKUP_ACK.md` no mesmo commit. Remove o `Ignore`. (FR-13)
   *Done when:* `WorldSession_ItemAdded_OnSuccessOnly` passa e o doc de `ITEM_PICKUP_ACK` descreve `Refine` como lido.
 
-- [ ] **T5.3** [core] Implementa `PickupMessages.MessageId(byte result)` (plano §4.8: 1→53, 2→52, 4→220, 5→221, 6→53, 7→279, outro→53; **Lead** conferido contra os textos do CSV) e `OwnCombat.PickupRefused`, disparado em `OnPickupAnswer` depois da única repetição, sem mudar `PickupAnswered`. Remove o `Ignore`. (FR-14)
+- [x] **T5.3** [core] Implementa `PickupMessages.MessageId(byte result)` (plano §4.8: 1→53, 2→52, 4→220, 5→221, 6→53, 7→279, outro→53; **Lead** conferido contra os textos do CSV) e `OwnCombat.PickupRefused`, disparado em `OnPickupAnswer` depois da única repetição, sem mudar `PickupAnswered`. Remove o `Ignore`. (FR-14)
   *Done when:* `OwnCombat_PickupRefused_OnlyAfterRetry` passa e um teste de caso (na mesma classe de teste) confirma os sete mapeamentos da tabela.
 
 - [ ] **T5.4** [core] Cria `PickupNoticeView` na `HudLayer`, centro-alto, sem pegar ponteiro: ganho = ícone (`ItemIconCache`, atualiza quando a versão muda) + `FullName` + mensagem 696; recusa = só o texto da mensagem. Aviso novo substitui o atual e reinicia o tempo; some após `NoticeSeconds`. Escreve `PickupNotice_Replaces_AndExpires` (PlayMode). (FR-13, FR-14)

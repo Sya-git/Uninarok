@@ -112,10 +112,8 @@ namespace Uninarok.World
             _flow = flow ?? throw new ArgumentNullException(nameof(flow));
         }
 
-#pragma warning disable CS0067 // T5.3 passa a disparar o evento e remove este pragma
         /// <summary>A coleta pedida foi recusada de vez, depois da repetição: o resultado como veio (SPEC-0021 FR-14).</summary>
         public event Action<byte> PickupRefused;
-#pragma warning restore CS0067
 
         public CombatState State => _state;
 
@@ -301,6 +299,7 @@ namespace Uninarok.World
             }
             NetLog.Info($"pickup failed: ZC_ITEM_PICKUP_ACK result {result}");
             _item = 0;
+            PickupRefused?.Invoke((byte)result);
         }
 
         // ---- pickup ----

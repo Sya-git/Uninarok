@@ -620,7 +620,7 @@ namespace Uninarok.World.Tests
         }
 
         // SPEC-0021 FR-14: a recusa só é avisada quando o pedido é desistido, com o resultado como veio.
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void OwnCombat_PickupRefused_OnlyAfterRetry()
         {
             var refused = new List<byte>();
@@ -653,6 +653,20 @@ namespace Uninarok.World.Tests
             _rig.Client.Deliver(new ITEM_DISAPPEAR(Hex(Le(ItemC))));
             PickupAnswer(6);
             CollectionAssert.AreEqual(new byte[] { 6 }, refused, "sem item para repetir, a primeira falha já é a final");
+        }
+
+        // SPEC-0021 FR-14: o texto de cada motivo de recusa (PLAN-0021 4.8).
+        [TestCase((byte)1, 53)]
+        [TestCase((byte)2, 52)]
+        [TestCase((byte)4, 220)]
+        [TestCase((byte)5, 221)]
+        [TestCase((byte)6, 53)]
+        [TestCase((byte)7, 279)]
+        [TestCase((byte)3, 53)]
+        [TestCase((byte)255, 53)]
+        public void PickupMessages_MessageId_PerResult(byte result, int expected)
+        {
+            Assert.AreEqual(expected, PickupMessages.MessageId(result));
         }
     }
 }
