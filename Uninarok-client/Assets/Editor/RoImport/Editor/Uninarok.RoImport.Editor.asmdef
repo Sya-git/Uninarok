@@ -18,7 +18,8 @@
         "Uninarok.Audio",
         "Uninarok.Audio.Editor",
         "Uninarok.UI",
-        "Uninarok.World.UI"
+        "Uninarok.World.UI",
+        "Uninarok.Front"
     ],
     "includePlatforms": [
         "Editor"

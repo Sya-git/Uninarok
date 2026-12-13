@@ -118,7 +118,7 @@
 - [x] **T3.3** [core] Implementar `FrontScreens.For(FlowState, bool)`, `FrontMessages` (`ForFailure`, `ForCreation`, `ForDelete`, `ForPin`, com texto pt-BR fixo quando o id não está na tabela) e `FrontPrefs` (`Uninarok.Login.SaveId`, `Uninarok.Login.User`). Remover os Ignores de `FrontScreensTests`, `FrontMessagesTests` e `FrontPrefsTests`. (FR-2, FR-4, FR-18)
   *Done when:* esses três conjuntos passam.
 
-- [ ] **T3.4** [core] Implementar `RoFrontSkinImporter` no `Uninarok.RoImport.Editor` para as peças de login (fundo em mosaico `t_배경{1-3}-{1-4}` e `login_interface/`), menu "Uninarok/RO Import/Front skin" no padrão do `RoHotbarSkinImporter`, peça que falha fica nula com aviso. Acrescentar o menu em `docs/editor-tools.md` no mesmo commit. (FR-1)
+- [x] **T3.4** [core] Implementar `RoFrontSkinImporter` no `Uninarok.RoImport.Editor` para as peças de login (fundo em mosaico `t_배경{1-3}-{1-4}` e `login_interface/`), menu "Uninarok/RO Import/Front skin" no padrão do `RoHotbarSkinImporter`, peça que falha fica nula com aviso. Acrescentar o menu em `docs/editor-tools.md` no mesmo commit. (FR-1)
   *Done when:* o menu existe em `docs/editor-tools.md` e o importador compila.
 
 - [ ] **T3.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e gerar `Data/UI/FrontSkin.asset` com as peças de login. (FR-1)
