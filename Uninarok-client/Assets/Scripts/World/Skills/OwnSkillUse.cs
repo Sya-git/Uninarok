@@ -14,9 +14,9 @@ namespace Uninarok.World
 
     /// <summary>
     /// O que houve com um pedido de uso; só <see cref="Sent"/> enviou um pedido agora. <see cref="NoData"/>: nada armado para o
-    /// clique, ou a skill armada sumiu da lista.
+    /// clique, ou a skill armada sumiu da lista. <see cref="Locked"/>: personagem travado (SPEC-0028 FR-8).
     /// </summary>
-    public enum SkillUseResult : byte { Sent, Armed, Approaching, NotInGame, Dead, Sitting, Casting, Delay, NotLearned, LevelTooHigh, Passive, NotAllowedTarget, NoPath, NoData }
+    public enum SkillUseResult : byte { Sent, Armed, Approaching, NotInGame, Dead, Sitting, Casting, Delay, NotLearned, LevelTooHigh, Passive, NotAllowedTarget, NoPath, NoData, Locked }
 
     /// <summary>
     /// O uso de skills do personagem próprio (SPEC-0015 FR-2, FR-3, FR-7, FR-9; PLAN-0015 4.3): pede ao servidor só o que ele
@@ -249,6 +249,7 @@ namespace Uninarok.World
         SkillUseResult CheckOwn(out WorldModel model, out int own, int skillId = 0)
         {
             if (!_session.Own.TryGet(out model, out own)) return SkillUseResult.NotInGame;
+            if (_session.Own.Locked) return SkillUseResult.Locked; // SPEC-0028 FR-8
             var state = model[own].State;
             if (state == EntityState.Dead && !(model[own].Feigning && skillId == TrickDeadSkill)) return SkillUseResult.Dead;
             if (state == EntityState.Sitting) return SkillUseResult.Sitting;

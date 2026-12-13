@@ -82,7 +82,7 @@ Dona: **0026**. `OwnInventory` em `Uninarok.World`, exposto por `WorldSession.In
 | `0x0B41` `ITEM_PICKUP_ACK` | existe | 0021 acrescenta `Refine` e expõe `ItemAdded`; 0026 acrescenta os demais campos e assina no `OwnInventory` |
 | `WireText.ReadString(ReadOnlySpan<byte>)`, `WriteString(ref PacketWriter, int wireBytes, string)` | 0028 | `wireBytes` inclui o NUL; fora do 1252 vira `?`. A 0022 só consome |
 | `0x0090` `NPC_CLICK`, `0x00C4` (loja) | 0028 | a 0021 só levanta `NpcPressed`. `0x00C5` fica para a 0029: nada o envia antes |
-| `0x00F2`, `0x00F7` (armazém: fechar na hora) | 0028 | a 0030 substitui o fechamento automático |
+| `0x00F2`, `0x0193` (armazém: fechar na hora) | 0028 | a 0030 substitui o fechamento automático |
 | `0x0147`, `0x0177`, `0x0178`, `0x0179` (identificação) | 0026 | a 0038 não os trata |
 | `0x0368`, `0x0A30`, `0x0ADF` (nomes) | 0021 | `0x0369` não é criado: não há consumidor |
 | `0x0081` `LOGIN_SERVER_NOTICE` | 0023 | mesmo struct nos servidores de char e mapa |

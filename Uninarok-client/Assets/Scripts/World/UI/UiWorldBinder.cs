@@ -20,6 +20,7 @@ namespace Uninarok.World.UI
         public RestartPromptView Prompt;
 
         readonly UiEscapeStack _escape = new UiEscapeStack();
+        public UiEscapeStack Escape => _escape;
         InputAction _menu;
         Func<Vector2, bool> _inputBefore, _inputBlocked;
         Func<Vector2, bool> _cameraBefore, _cameraBlocked;

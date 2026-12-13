@@ -22,6 +22,8 @@ namespace Uninarok.World
         NotInGame,
         /// <summary>Cast próprio em andamento sem Free Cast: nada é enviado nem cancelado (SPEC-0015 FR-7).</summary>
         Casting,
+        /// <summary>Personagem travado (<see cref="ActionLock"/>): nada é enviado (SPEC-0028 FR-8).</summary>
+        Locked,
     }
 
     /// <summary>
@@ -35,6 +37,7 @@ namespace Uninarok.World
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         WalkPath _path;
+        ActionLock _locks;
 
         internal OwnCharacter(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -52,6 +55,26 @@ namespace Uninarok.World
             model = _session.Model;
             slot = -1;
             return model != null && _flow.State == FlowState.InGame && model.TryGetSlot(model.OwnId, out slot);
+        }
+
+        // ---- trava (SPEC-0028 FR-8) ----
+
+        /// <summary>Algum <see cref="ActionLock"/> está ligado.</summary>
+        public bool Locked => _locks != ActionLock.None;
+
+        /// <summary>
+        /// Liga ou desliga um motivo de trava. Ao passar de livre para travado, para o ataque pedido no servidor e esquece o
+        /// ataque, a coleta e a skill em andamento (PLAN-0028 4.3).
+        /// </summary>
+        public void SetLock(ActionLock value, bool on)
+        {
+            bool wasLocked = Locked;
+            _locks = on ? _locks | value : _locks & ~value;
+            if (wasLocked || !Locked) return;
+            var combat = _session.Combat;
+            if (combat.AttackRequested) _client.Send(new STOP_ATTACK());
+            combat.Cancel();
+            _session.SkillUse.Cancel();
         }
 
         // ---- walk (FR-9) ----
@@ -84,6 +107,7 @@ namespace Uninarok.World
         public WalkRequestResult CheckWalk(int x, int y)
         {
             if (!TryGet(out var model, out int slot)) return WalkRequestResult.NotInGame;
+            if (Locked) return WalkRequestResult.Locked;
             ref readonly var own = ref model[slot];
             if (own.State == EntityState.Dead) return WalkRequestResult.Dead;
             if (own.State == EntityState.Sitting) return WalkRequestResult.Sitting;

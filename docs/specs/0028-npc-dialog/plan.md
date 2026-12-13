@@ -1,6 +1,6 @@
 # PLAN-0028: Conversa com NPCs
 
-| Implements | [spec.md](spec.md) | Status | Approved (2026-12-12) | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Fronteiras com os outros planos: [ONDA-1](../ONDA-1.md) (normativo). Pacotes: [INDEX](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -38,7 +38,7 @@ Fronteiras com os outros planos: [ONDA-1](../ONDA-1.md) (normativo). Pacotes: [I
 | H6 | Clicar em NPC com script aberto responde "ocupado" | Com a conversa aberta, `0x0090` não é enviado |
 | H7 | Na morte, o servidor limpa o script sozinho | O cliente só fecha, sem enviar |
 | H8 | NPC de loja (`0x00C4`) não prende o personagem no servidor; `0x00C5` só serve para abrir a loja | Na loja, o FR-11 é só não mostrar nada e não travar |
-| H9 | Abrir o armazém envia as listas (`invType` 2) e sempre o `0x00F2`; com ele aberto o servidor recusa andar, até um `0x00F7` (`storage.cpp` 181-214, `clif.cpp` 4865, 14422) | Todo `0x00F2` é respondido com `0x00F7` (FR-11) |
+| H9 | Abrir o armazém envia as listas (`invType` 2) e sempre o `0x00F2`; com ele aberto o servidor recusa andar, até um `0x0193` (`storage.cpp` 181-214, `clif.cpp` 4865, 14422, `packets.h` 367) | Todo `0x00F2` é respondido com `0x0193` (FR-11) |
 | H10 | `progressbar` para o script, envia `0x02F0` (cor, segundos) e espera o `0x02F1`; resposta antes do prazo encerra o script; `0x02F2` cancela a barra (`script.cpp` 24896, `clif.cpp` 11817) | O cliente responde só depois do tempo (FR-12) |
 
 ## 2. Architecture
@@ -124,7 +124,7 @@ Satisfies FR-1 a FR-7, FR-9, FR-11, FR-12.
 | `0x01D5` (saída) | `NPC_TEXT_ANSWER` | var | `u16 len`, `u32 npc`, `string` com NUL (até 70 bytes mais o NUL, `CHATBOX_SIZE`) |
 | `0x08D6` | `NPC_DIALOG_CLEAR` | 6 | `u32 npc` |
 | `0x00F2` | `STORAGE_COUNT` | 6 | `u16 amount`, `u16 max` (nenhum usado aqui) |
-| `0x00F7` (saída) | `STORAGE_CLOSE_REQUEST` | 2 | nenhum |
+| `0x0193` (saída) | `STORAGE_CLOSE_REQUEST` | 2 | nenhum |
 | `0x02F0` | `PROGRESS_BAR` | 10 | `u32 color` (ignorada), `u32 seconds` |
 | `0x02F1` (saída) | `PROGRESS_DONE` | 2 | nenhum |
 | `0x02F2` | `PROGRESS_CANCEL` | 2 | nenhum |
@@ -182,10 +182,11 @@ Regras:
 - **`0x0142`/`0x01D4`:** `Prompt = Number`/`Text`.
 - **`0x01B3`:** `position == 255` ou nome vazio apaga a ilustração. Ela não abre nem trava nada sozinha.
 - **`0x00C4`:** `Close()`; nada é enviado (H8).
-- **`0x00F2`:** envia `0x00F7` na hora, sem olhar o conteúdo (FR-11, H9). As listas do armazém (`invType` 2) são ignoradas, e o `0x00F8` de resposta não é tratado. A 0030 remove este tratador.
+- **`0x00F2`:** envia `0x0193` na hora, sem olhar o conteúdo (FR-11, H9). As listas do armazém (`invType` 2) são ignoradas, e o `0x00F8` de resposta não é tratado. A 0030 remove este tratador.
 - **Barra de progresso (FR-12, H10):** `0x02F0` guarda a duração pendente; o primeiro `Tick` depois dele fixa o prazo (`now + seconds`, assim nunca responde antes); vencido o prazo, envia `0x02F1` uma vez, em `InGame` e com o próprio vivo (senão espera). `0x02F2` descarta. A pendência não é parte da conversa: não abre caixa, não liga a trava e sobrevive à troca de mapa (`Close` não a apaga, só `Reset`).
 - Cada ação do jogador exige o `Prompt` correspondente, envia e só então volta a `None`; assim um duplo `Enter` não envia duas vezes. `Send` falso: o pedido continua na tela.
 - A primeira transição para `IsOpen` liga `ActionLock.NpcDialog`; `Close()` desliga.
+- Se, depois de uma resposta, não houver caixa nem pedido (menu ou entrada sem fala antes), o modelo chama `Close()` e solta a trava; o próximo pacote de diálogo reabre a conversa (D18).
 
 Ligações no `WorldSession` (só linhas curtas): criar no construtor; `Register` no `Subscribe()`; `FlushPendingClose()` quando `OnStateChanged` recebe `InGame`; `Reset()` no ramo que sai do servidor de mapa; `Close()` em `EndMap()` (troca de mapa, FR-9) e em `OnVanish` quando o próprio personagem morre (FR-9, H7).
 
@@ -291,7 +292,7 @@ Todos rodam sem servidor. Test-first: pacotes, texto, modelo e trava.
 | `PacketDecodeTests.Npc` (Networking): decodificação dos 12 de entrada, bytes dos 8 de saída, acentos | FR-3 a FR-7, FR-11, FR-12 | não |
 | `RoColorTextTests` (UI): cores, `^` incompleto, escape de `<` | FR-3 | não |
 | `NpcTextMarkupTests` (World): cada tag, `<ITEML>` base62, tag quebrada | FR-3 | não |
-| `OwnNpcDialogTests` (World): acumular e avançar; fechar; menu com opções vazias; cancelar fecha; número e texto; `0x00B6` sem caixa (imediato e adiado); `0x00C4`; `0x00F2` envia `0x00F7`; barra de progresso (não responde antes, responde uma vez, `0x02F2` cancela, troca de mapa mantém, `Reset` descarta); troca de mapa e morte; `Talk` com conversa aberta | FR-1 a FR-9, FR-11, FR-12 | não |
+| `OwnNpcDialogTests` (World): acumular e avançar; fechar; menu com opções vazias; cancelar fecha; número e texto; `0x00B6` sem caixa (imediato e adiado); `0x00C4`; `0x00F2` envia `0x0193`; barra de progresso (não responde antes, responde uma vez, `0x02F2` cancela, troca de mapa mantém, `Reset` descarta); troca de mapa e morte; `Talk` com conversa aberta | FR-1 a FR-9, FR-11, FR-12 | não |
 | `ActionLockTests` (World): andar, atacar, pegar e skill recusados sem envio; `STOP_ATTACK` ao travar; destravar | FR-8 | não |
 | `NpcDialogViewTests` (World PlayMode): `Enter`/`Espaço`/`Esc`/setas, duplo clique, só dígitos, captura do teclado, posição lembrada, rich text com `<noparse>` | FR-3 a FR-6, FR-10 | não |
 | `RoNpcImporterTests` (RoImport): peças e uma ilustração | FR-4, FR-7 | **sim (GRF)** |
@@ -331,16 +332,18 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 | D10 | `WireText.ReadString`/`WriteString` | `FixedString` ou decodificar em cada pacote | Texto longo e variável; a conversão fica em um lugar só |
 | D11 | Ilustrações por Addressables, uma carregada | Referências no `NpcSkin` | Muitas e grandes; só uma na tela |
 | D12 | Modal aberto é lido de `UiDialogs.IsOpen`/`BlocksInput` (0023) | `ModalLayer.childCount` | A raiz do Front também é filha da `ModalLayer` (ONDA-1 §8) |
-| D13 | O `0x00F2` dispara o `0x00F7` | Fechar no `0x0B0B` de `invType` 2 | O `0x00F2` chega sempre na abertura e depois das listas (H9); as listas são do inventário (0026) |
+| D13 | O `0x00F2` dispara o `0x0193` | Fechar no `0x0B0B` de `invType` 2 | O `0x00F2` chega sempre na abertura e depois das listas (H9); as listas são do inventário (0026) |
 | D14 | A barra de progresso fica no `OwnNpcDialog`, com `Tick` chamado pelo binder | Coroutine no binder; classe própria; usar o relógio do servidor | Regra testável sem cena, no dono dos pacotes de NPC; o relógio do servidor pode saltar e responder cedo |
 | D15 | Fundo das caixas desenhado em USS | Usar `win_msgbox.bmp`, `basic_interface/dialog_*` ou `type_dialog_*` | Nenhum é identificável pelo nome como a caixa do NPC; o responsável confere o visual (spec §5) |
 | D16 | Endereço da ilustração sem extensão; `.bmp` vence o `.png` de mesmo nome | Extensão no endereço | Os scripts costumam mandar o nome sem extensão, e o `Context.Texture` já dá a mesma saída às duas (0002, D19) |
+| D17 | O armazém fecha com `0x0193` (2026-12-13, aprovado pelo responsável) | `0x00F7`, como o plano dizia | Em 20220406, Hercules (`packets.h` 367 e 641) e rAthena (`clif_packetdb.hpp` 503 e 1209) leem `0x00F7` como retirada de item, de 17 bytes |
+| D18 | Responder um pedido sem caixa encerra a conversa e solta a trava (2026-12-13, aprovado pelo responsável) | Manter a trava até o servidor mandar algo | Um script que termina sem `close` não envia mais nada, e o personagem ficaria preso sem nada na tela |
 
 ## 9. Risks
 
 | Risco | Efeito | Tratamento |
 |---|---|---|
-| Armazém da guild usa o mesmo `0x00F2`/`0x00F7` (não conferido no jogo) | Personagem preso se ele abrir sem o `0x00F2` | Conferir na verificação manual |
+| Armazém da guild usa o mesmo `0x00F2`/`0x0193` (não conferido no jogo) | Personagem preso se ele abrir sem o `0x00F2` | Conferir na verificação manual |
 | `0x02F1` enviado logo após a troca de mapa ou a morte pode ser ignorado | O servidor mantém o personagem ocupado até relogar | Só envia em `InGame` e vivo; raro (script com barra que teleporta) |
 | Script com `end` e a caixa aberta sem botão | Caixa e trava ficam até trocar de mapa (FR-4 não deixa o `Esc` fechar) | Raro nos scripts oficiais; reavaliar se aparecer |
 | Teleporte externo (GM, outro script) com o script esperando resposta | O servidor continua com o script; o personagem fica preso | Igual ao original; não tratado |

@@ -45,12 +45,19 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de login | `0x0ACF` | [LOGIN_OTP_REQUEST](Out/LoginServer/LOGIN_OTP_REQUEST.md) | 68 | documented | cold |
 | Cliente para servidor de login | `0x0AD0` | [OTP_CODE_SUBMISSION](Out/LoginServer/OTP_CODE_SUBMISSION.md) | 11 | documented | cold |
 | Cliente para servidor de mapa | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
-| Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | documented | cold |
+| Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x00B8` | [NPC_MENU_CHOICE](Out/MapServer/NPC_MENU_CHOICE.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x00B9` | [NPC_NEXT_REQUEST](Out/MapServer/NPC_NEXT_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
+| Cliente para servidor de mapa | `0x0143` | [NPC_NUMBER_ANSWER](Out/MapServer/NPC_NUMBER_ANSWER.md) | 10 | implemented | cold |
+| Cliente para servidor de mapa | `0x0146` | [NPC_CLOSE_REQUEST](Out/MapServer/NPC_CLOSE_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
+| Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x02F1` | [PROGRESS_DONE](Out/MapServer/PROGRESS_DONE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
 | Cliente para servidor de mapa | `0x0360` | [HEARTBEAT_REQUEST](Out/MapServer/HEARTBEAT_REQUEST.md) | 6 | verified | warm |
 | Cliente para servidor de mapa | `0x0361` | [CHANGE_DIRECTION](Out/MapServer/CHANGE_DIRECTION.md) | 5 | implemented | warm |
@@ -87,6 +94,12 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00A1` | [ITEM_DISAPPEAR](In/MapServer/ITEM_DISAPPEAR.md) | 6 | implemented | hot |
 | Servidor de mapa para cliente | `0x00AF` | [DROP_ITEM_ACK](In/MapServer/DROP_ITEM_ACK.md) | 6 | implemented | warm |
 | Servidor de mapa para cliente | `0x00B0` | [PARAMETER_CHANGE](In/MapServer/PARAMETER_CHANGE.md) | 8 | verified | warm |
+| Servidor de mapa para cliente | `0x00B4` | [NPC_DIALOG_TEXT](In/MapServer/NPC_DIALOG_TEXT.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00B5` | [NPC_DIALOG_NEXT](In/MapServer/NPC_DIALOG_NEXT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00B7` | [NPC_DIALOG_MENU](In/MapServer/NPC_DIALOG_MENU.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00F2` | [STORAGE_COUNT](In/MapServer/STORAGE_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0110` | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) | 14 | implemented | warm |
@@ -96,19 +109,25 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0139` | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) | 16 | implemented | warm |
 | Servidor de mapa para cliente | `0x013A` | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) | 4 | verified | cold |
 | Servidor de mapa para cliente | `0x013B` | [ACTION_FAILURE](In/MapServer/ACTION_FAILURE.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x0142` | [NPC_INPUT_NUMBER](In/MapServer/NPC_INPUT_NUMBER.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x0196` | [STATUS_CHANGE_END](In/MapServer/STATUS_CHANGE_END.md) | 9 | implemented | warm |
+| Servidor de mapa para cliente | `0x01B3` | [NPC_ILLUSTRATION](In/MapServer/NPC_ILLUSTRATION.md) | 67 | implemented | cold |
 | Servidor de mapa para cliente | `0x01B9` | [SKILL_CAST_CANCEL](In/MapServer/SKILL_CAST_CANCEL.md) | 6 | implemented | warm |
+| Servidor de mapa para cliente | `0x01D4` | [NPC_INPUT_TEXT](In/MapServer/NPC_INPUT_TEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
 | Servidor de mapa para cliente | `0x01DE` | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) | 33 | implemented | hot |
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
 | Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
 | Servidor de mapa para cliente | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
+| Servidor de mapa para cliente | `0x02F0` | [PROGRESS_BAR](In/MapServer/PROGRESS_BAR.md) | 10 | implemented | cold |
+| Servidor de mapa para cliente | `0x02F2` | [PROGRESS_CANCEL](In/MapServer/PROGRESS_CANCEL.md) | 2 | implemented | cold |
 | Servidor de mapa para cliente | `0x043D` | [SKILL_COOLDOWN](In/MapServer/SKILL_COOLDOWN.md) | 8 | implemented | warm |
 | Servidor de mapa para cliente | `0x0441` | [SKILL_REMOVE](In/MapServer/SKILL_REMOVE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x07E1` | [SKILL_UPDATE](In/MapServer/SKILL_UPDATE.md) | 15 | implemented | warm |
 | Servidor de mapa para cliente | `0x08C8` | [DAMAGE](In/MapServer/DAMAGE.md) | 34 | verified | hot |
 | Servidor de mapa para cliente | `0x08D2` | [UNIT_SNAP](In/MapServer/UNIT_SNAP.md) | 10 | implemented | warm |
+| Servidor de mapa para cliente | `0x08D6` | [NPC_DIALOG_CLEAR](In/MapServer/NPC_DIALOG_CLEAR.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x0977` | [UNIT_HP](In/MapServer/UNIT_HP.md) | 14 | documented | hot |
 | Servidor de mapa para cliente | `0x0983` | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) | 29 | implemented | warm |
 | Servidor de mapa para cliente | `0x09CA` | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) | variável | implemented | hot |
@@ -130,4 +149,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-125 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+137 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

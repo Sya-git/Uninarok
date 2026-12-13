@@ -149,6 +149,7 @@ namespace Uninarok.World
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
             Names = new UnitNames(this, client);
+            NpcDialog = new OwnNpcDialog(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -158,6 +159,9 @@ namespace Uninarok.World
 
         /// <summary>The world of the current map; null until <see cref="BeginMap"/> and after <see cref="EndMap"/>.</summary>
         public WorldModel Model { get; private set; }
+
+        /// <summary>A conversa com NPCs (SPEC-0028 FR-1).</summary>
+        public OwnNpcDialog NpcDialog { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -365,6 +369,8 @@ namespace Uninarok.World
             Names.Reset();
             var model = Model;
             if (model == null) return;
+            // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
+            NpcDialog.Close();
             if (model.TryGetSlot(model.OwnId, out int slot))
             {
                 _ownLook = model[slot].Look;
@@ -389,11 +395,16 @@ namespace Uninarok.World
 
         void OnStateChanged(FlowState state)
         {
-            if (state == FlowState.LoadingMap || state == FlowState.InGame) Subscribe();
+            if (state == FlowState.LoadingMap || state == FlowState.InGame)
+            {
+                Subscribe();
+                if (state == FlowState.InGame) NpcDialog.FlushPendingClose();
+            }
             else
             {
                 _subscriptions.Clear();
                 EndMap(); // left the map server, or moves to another one
+                NpcDialog.Reset(); // D7: o script e o fechamento adiado ficaram no servidor de mapa deixado
                 // Another character or login: nothing of the old one counts. A move to another map server keeps it.
                 if (state != FlowState.ConnectingToMap)
                 {
@@ -467,6 +478,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onItemGone);
             _subscriptions.Add(_onParameter);
             Names.Register(_subscriptions);
+            NpcDialog.Register(_subscriptions);
         }
 
         // ---- handlers ----
@@ -524,6 +536,7 @@ namespace Uninarok.World
             {
                 Combat.Cancel(); // SPEC-0011 FR-8
                 SkillUse.Cancel();
+                NpcDialog.Close(); // SPEC-0028 H7: o servidor limpa o script sozinho
             }
             Model.Vanish(p.UnitId, reason, _clock.Now);
         }

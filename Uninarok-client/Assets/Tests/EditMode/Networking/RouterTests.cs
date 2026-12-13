@@ -117,6 +117,10 @@ namespace Uninarok.Networking.Tests
                 PacketIds.REFUSE_LOGIN_R2,
                 PacketIds.CHARACTER_SLOT_MOVED,
                 PacketIds.CHARACTER_PAGE_DATA,
+                // SPEC-0028
+                PacketIds.NPC_DIALOG_TEXT, PacketIds.NPC_DIALOG_NEXT, PacketIds.NPC_DIALOG_CLOSE, PacketIds.NPC_DIALOG_MENU,
+                PacketIds.NPC_DIALOG_CLEAR, PacketIds.NPC_INPUT_NUMBER, PacketIds.NPC_INPUT_TEXT, PacketIds.NPC_SHOP_SELECT,
+                PacketIds.NPC_ILLUSTRATION, PacketIds.STORAGE_COUNT, PacketIds.PROGRESS_BAR, PacketIds.PROGRESS_CANCEL,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

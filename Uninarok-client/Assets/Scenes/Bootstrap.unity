@@ -236,6 +236,7 @@ GameObject:
   - component: {fileID: 1246033316}
   - component: {fileID: 1246033317}
   - component: {fileID: 1246033318}
+  - component: {fileID: 1246033319}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -372,6 +373,24 @@ MonoBehaviour:
   Root: {fileID: 1246033312}
   Settings: {fileID: 11400000, guid: 22f72c6cf27d3664d8c21c7933eec241, type: 2}
   Styles: {fileID: 7433441132597879392, guid: da056d62ad1486c4a8141fc0cb8e6fbc, type: 3}
+--- !u!114 &1246033319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246033311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ba246f0f549f6d44be73b39050f2487, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.NpcDialogBinder
+  World: {fileID: 1746140161}
+  Input: {fileID: 1746140162}
+  Root: {fileID: 1246033312}
+  Ui: {fileID: 1246033315}
+  Skin: {fileID: 11400000, guid: 4f3d71e6241fc68479569a5da9881419, type: 2}
+  Styles: {fileID: 7433441132597879392, guid: 5336f7360414204498f8646620d483a5, type: 3}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0

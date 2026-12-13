@@ -189,5 +189,78 @@ namespace Uninarok.Networking.Tests
             WireText.Write(ref w, 4, a); WireText.Write(ref w, 4, b); WireText.Write(ref w, 4, c);
             Assert.AreEqual(Bytes((byte)'o', (byte)'k', 0, 0, (byte)'o', (byte)'k', 0, 0, (byte)'o', (byte)'k', 0, 0), o);
         }
+
+        // Texto de tamanho variável (SPEC-0028 FR-3 e FR-6; plano 4.1).
+
+        [Test]
+        public void ReadString_StopsAtFirstNul()
+        {
+            Assert.AreEqual("Ab", WireText.ReadString(Bytes((byte)'A', (byte)'b', 0, (byte)'Z', 0)));
+            Assert.AreEqual("", WireText.ReadString(Bytes(0, (byte)'Z')));
+        }
+
+        [Test]
+        public void ReadString_WithoutNul_UsesAllBytes()
+        {
+            Assert.AreEqual("abc", WireText.ReadString(Bytes((byte)'a', (byte)'b', (byte)'c')));
+            Assert.AreEqual("", WireText.ReadString(ReadOnlySpan<byte>.Empty));
+        }
+
+        [Test]
+        public void ReadString_Accents_DecodeFromWindows1252()
+        {
+            // á ã ç é É õ e o euro (0x80, faixa alta da tabela).
+            byte[] wire = { 0xE1, 0xE3, 0xE7, 0xE9, 0xC9, 0xF5, 0x80, 0 };
+            Assert.AreEqual("áãçéÉõ€", WireText.ReadString(wire));
+        }
+
+        [Test]
+        public void ReadString_LongText_IsNotTruncated()
+        {
+            // Passa da capacidade do maior FixedString usado aqui (512 bytes).
+            byte[] wire = new byte[601];
+            for (int i = 0; i < 600; i++) wire[i] = 0xE9;
+            Assert.AreEqual(new string('é', 600), WireText.ReadString(wire));
+        }
+
+        [Test]
+        public void WriteString_WritesNulAndZeroFillsTheRest()
+        {
+            byte[] buf = { 9, 9, 9, 9, 9, 9, 9 };
+            var w = new PacketWriter(buf);
+            WireText.WriteString(ref w, 6, "Hi");
+            Assert.AreEqual(6, w.Position);
+            Assert.AreEqual(Bytes((byte)'H', (byte)'i', 0, 0, 0, 0, 9), buf);
+        }
+
+        [Test]
+        public void WriteString_TruncatesExcessKeepingTheNul()
+        {
+            byte[] buf = { 9, 9, 9, 9, 9 };
+            var w = new PacketWriter(buf);
+            WireText.WriteString(ref w, 4, "abcdef");
+            Assert.AreEqual(4, w.Position);
+            Assert.AreEqual(Bytes((byte)'a', (byte)'b', (byte)'c', 0, 9), buf);
+        }
+
+        [Test]
+        public void WriteString_Accents_EncodeAsOneByteEach()
+        {
+            // O corte conta bytes do fio (um por caractere), não bytes UTF-8.
+            byte[] buf = new byte[7];
+            var w = new PacketWriter(buf);
+            WireText.WriteString(ref w, 7, "ação€É");
+            Assert.AreEqual(Bytes((byte)'a', 0xE7, 0xE3, (byte)'o', 0x80, 0xC9, 0), buf);
+        }
+
+        [Test]
+        public void WriteString_UnmappableCharacter_BecomesQuestionMark()
+        {
+            // Um caractere CJK e um fora do BMP (par substituto): um '?' para cada um.
+            byte[] buf = new byte[5];
+            var w = new PacketWriter(buf);
+            WireText.WriteString(ref w, 5, "a中\U0001F600b");
+            Assert.AreEqual(Bytes((byte)'a', (byte)'?', (byte)'?', (byte)'b', 0), buf);
+        }
     }
 }
