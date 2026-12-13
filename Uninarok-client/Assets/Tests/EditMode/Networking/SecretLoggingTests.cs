@@ -17,7 +17,6 @@ namespace Uninarok.Networking.Tests
 {
     // SPEC-0023 FR-3: senha, PIN e data de nascimento não aparecem em log nem em dump de pacote,
     // e o conteúdo enviado ao servidor continua o mesmo.
-    [Ignore("pending T1.14")]
     public class SecretLoggingTests
     {
         private const string Password = "S3nh4Secreta!";
