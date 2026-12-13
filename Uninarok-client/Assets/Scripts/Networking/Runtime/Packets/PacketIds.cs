@@ -60,6 +60,10 @@ namespace Uninarok.Networking.Packets
         public const ushort DROP_ITEM_ACK = 0x00AF;                  // in
         public const ushort PARAMETER_CHANGE = 0x00B0;               // in
         public const ushort RESTART = 0x00B2;                        // out
+        public const ushort NPC_DIALOG_TEXT = 0x00B4;                // in
+        public const ushort NPC_DIALOG_NEXT = 0x00B5;                // in
+        public const ushort NPC_DIALOG_CLOSE = 0x00B6;               // in
+        public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
         public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
         public const ushort SKILL_LIST = 0x010F;                     // in
@@ -95,6 +99,7 @@ namespace Uninarok.Networking.Packets
         public const ushort SKILL_UPDATE = 0x07E1;                   // in
         public const ushort DAMAGE = 0x08C8;                         // in
         public const ushort UNIT_SNAP = 0x08D2;                      // in
+        public const ushort NPC_DIALOG_CLEAR = 0x08D6;               // in
         public const ushort STATUS_CHANGE = 0x0983;                  // in
         public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
         public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in

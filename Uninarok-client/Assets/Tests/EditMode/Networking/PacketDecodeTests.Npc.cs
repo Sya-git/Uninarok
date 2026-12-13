@@ -38,7 +38,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- diálogo, entrada (FR-3, FR-4, FR-5) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void NPC_DIALOG_TEXT_Decodes_AccentsAndColorCodes()
         {
             AssertIncoming<NPC_DIALOG_TEXT>(0x00B4, -1);
@@ -50,15 +50,15 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new NPC_DIALOG_TEXT(new byte[3]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void NPC_DIALOG_NEXT_Decodes() =>
             AssertOnlyNpcId<NPC_DIALOG_NEXT>(0x00B5, b => new NPC_DIALOG_NEXT(b).NpcId);
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void NPC_DIALOG_CLOSE_Decodes() =>
             AssertOnlyNpcId<NPC_DIALOG_CLOSE>(0x00B6, b => new NPC_DIALOG_CLOSE(b).NpcId);
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void NPC_DIALOG_MENU_Decodes_RawOptionsWithAccents()
         {
             AssertIncoming<NPC_DIALOG_MENU>(0x00B7, -1);
@@ -69,7 +69,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new NPC_DIALOG_MENU(new byte[3]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void NPC_DIALOG_CLEAR_Decodes() =>
             AssertOnlyNpcId<NPC_DIALOG_CLEAR>(0x08D6, b => new NPC_DIALOG_CLEAR(b).NpcId);
 
