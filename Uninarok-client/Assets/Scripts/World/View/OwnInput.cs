@@ -12,8 +12,9 @@ namespace Uninarok.World.View
     /// <c>World</c> action map: the left button walks, held it keeps asking, with shift it turns; Insert sits and stands. It only
     /// reads input, picks the cell and calls <see cref="OwnCharacter"/>. The camera has the right button and the wheel.
     /// SPEC-0011 FR-2, FR-8, FR-10 (PLAN-0011 4.10): a press on a monster attacks it (continuous with ctrl, <c>/noctrl</c>, or
-    /// when held for <c>HoldAttackMs</c>), a press on an item picks it up; over a player, an NPC or an item the ground rules
-    /// stay; while the own character is dead nothing is sent.
+    /// when held for <c>HoldAttackMs</c>), a press on an item picks it up; while the own character is dead nothing is sent.
+    /// SPEC-0021 FR-5, FR-16 (PLAN-0021 4.4): o aperto sobre um monstro, item ou NPC age no alvo e nunca anda; sobre jogador,
+    /// próprio personagem, companheiro, pet ou portal valem as regras do chão. O <see cref="HoverTarget"/> vale mesmo morto.
     /// SPEC-0015 FR-2, FR-7 (PLAN-0015 4.8): with a unit or ground skill armed the left button uses it (<c>UseOnUnit</c>,
     /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc (read by the
     /// <c>UiWorldBinder</c>, which calls <see cref="TryCancelArmedSkill"/>), cancels it.
@@ -31,10 +32,8 @@ namespace Uninarok.World.View
         /// <summary>A entrada da câmera, ligada na cena: o arrasto de rotação muda o cursor (SPEC-0021; PLAN-0021 4.5).</summary>
         public RoCameraInput CameraInput;
 
-#pragma warning disable CS0067 // T2.7 passa a disparar o evento e remove este pragma
         /// <summary>O botão apertado sobre um NPC, com o id dele (SPEC-0021 FR-16; PLAN-0021 4.4).</summary>
         public event Action<uint> NpcPressed;
-#pragma warning restore CS0067
 
         /// <summary>O alvo sob o ponteiro; 0: nenhum (PLAN-0021 4.4).</summary>
         public uint HoverTarget { get; private set; }
@@ -130,6 +129,7 @@ namespace Uninarok.World.View
             if (Cursor != null) Cursor.Map = map;
             _holding = false;
             _onMonster = false;
+            HoverTarget = 0;
         }
 
         void Update()
@@ -148,13 +148,20 @@ namespace Uninarok.World.View
             var position = _position.ReadValue<Vector2>();
             if (!camera.pixelRect.Contains(position) || IsBlocked(position)) return false;
             bool over = _picker.TryPick(camera.ScreenPointToRay(position), out x, out y);
-            // SPEC-0021: o próprio personagem ainda não é alvo aqui, e o modo é sempre o de andar.
             if (World != null && World.Session != null && World.Settings != null
-                && _units.TryPick(World.Presenter, World.Session.Model, camera, position, over ? x : -1, over ? y : -1, AimMode.Walk,
-                    World.Settings.UnitClickAreaPx, World.Settings.ItemClickAreaPx, out var target)
-                && target.Kind != TargetKind.Own)
+                && _units.TryPick(World.Presenter, World.Session.Model, camera, position, over ? x : -1, over ? y : -1,
+                    ModeOf(SkillUse?.Invoke(), World.Session.Skills), World.Settings.UnitClickAreaPx, World.Settings.ItemClickAreaPx,
+                    out var target))
                 unit = target.Id;
             return over;
+        }
+
+        /// <summary>Para que o ponteiro mira, conforme a skill armada (SPEC-0021 FR-4, FR-6; PLAN-0021 4.3).</summary>
+        internal static AimMode ModeOf(OwnSkillUse use, OwnSkills skills)
+        {
+            if (use == null || use.State != SkillUseState.Armed) return AimMode.Walk;
+            if (use.ArmedTarget == SkillTarget.Ground) return AimMode.GroundSkill;
+            return skills.TryGet(use.ArmedSkill, out var s) && s.IsSupport ? AimMode.Support : AimMode.Offensive;
         }
 
         /// <summary>
@@ -166,9 +173,13 @@ namespace Uninarok.World.View
             if (_actions == null || own == null || !InputEnabled || !own.TryGet(out var model, out _))
             {
                 _holding = _onMonster = false;
+                HoverTarget = 0;
                 Mark(false, false, x, y, false);
                 return;
             }
+            // Antes do bloqueio por morte: o alvo sob o ponteiro continua valendo para quem está morto (PLAN-0021 4.4).
+            var kind = KindAt(model, unit);
+            HoverTarget = kind != TargetKind.None ? unit : 0;
             // FR-8: while dead nothing is sent; the camera and the dev tools keep working.
             if (!own.CanAct)
             {
@@ -177,12 +188,7 @@ namespace Uninarok.World.View
                 return;
             }
 
-            bool monster = false, item = false;
-            if (unit != 0 && model.TryGetSlot(unit, out int slot))
-            {
-                monster = model[slot].Kind == EntityKind.Monster;
-                item = model[slot].IsItem;
-            }
+            bool monster = kind == TargetKind.Monster;
             var combat = Combat?.Invoke();
 
             if (_sit.WasPressedThisFrame()) own.ToggleSit();
@@ -199,15 +205,12 @@ namespace Uninarok.World.View
             if (_walk.WasPressedThisFrame())
             {
                 _holding = _onMonster = false;
-                if (over && _turnModifier.IsPressed()) own.TurnTowards(x, y);
-                else if (monster && combat != null)
+                // Com Shift só gira, nunca age no alvo; sem célula não há para onde girar.
+                if (_turnModifier.IsPressed())
                 {
-                    _onMonster = true;
-                    _pressedTarget = unit;
-                    _pressedAt = now;
-                    combat.Attack(unit, _attackModifier.IsPressed());
+                    if (over) own.TurnTowards(x, y);
                 }
-                else if (item && combat != null) combat.PickUp(unit);
+                else if (TargetRules.TakesPress(kind)) PressTarget(kind, unit, now, combat);
                 else if (over)
                 {
                     _holding = true;
@@ -230,6 +233,34 @@ namespace Uninarok.World.View
 
             if (over) Mark(true, model.Grid.IsPassable(x, y), x, y, monster);
             else Mark(false, false, x, y, monster);
+        }
+
+        static TargetKind KindAt(WorldModel model, uint unit)
+        {
+            if (unit == 0 || !model.TryGetSlot(unit, out int slot)) return TargetKind.None;
+            ref readonly var e = ref model[slot];
+            return TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsInvisible(e.Look));
+        }
+
+        // FR-16: o alvo é o do aperto; _holding fica falso, então segurar e mover o mouse não anda nem troca o alvo.
+        void PressTarget(TargetKind kind, uint unit, double now, OwnCombat combat)
+        {
+            switch (kind)
+            {
+                case TargetKind.Monster:
+                    if (combat == null) return;
+                    _onMonster = true;
+                    _pressedTarget = unit;
+                    _pressedAt = now;
+                    combat.Attack(unit, _attackModifier.IsPressed());
+                    break;
+                case TargetKind.Item:
+                    combat?.PickUp(unit);
+                    break;
+                case TargetKind.Npc:
+                    NpcPressed?.Invoke(unit);
+                    break;
+            }
         }
 
         // SPEC-0018 FR-3: o Esc desarma a skill; false quando não há nenhuma armada.

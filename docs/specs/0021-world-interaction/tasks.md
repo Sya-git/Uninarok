@@ -95,7 +95,7 @@
 - [x] **T2.6** [core] TF: escreve os testes EditMode de `OwnInput` `OwnInput_PressNpc_RaisesNpcPressed_NoWalk`, `_PressItem_HoldDrag_NoWalk`, `_PressMonster_Hold_SameTarget`, `_ShiftOverTarget_Turns` e `_PressPlayerOrPortal_Walks` (plano §6), com stubs de `NpcPressed`, `HoverTarget`, `CameraInput` e a nova ordem. `[Ignore("pending T2.7")]`. (FR-5, FR-6, FR-16)
   *Done when:* o projeto compila e os cinco testes aparecem como ignorados.
 
-- [ ] **T2.7** [core] Implementa a ordem de clique em `OwnInput` (plano §4.4): Shift gira; monstro → `combat.Attack` (mantém `_onMonster`, `_pressedTarget` e `HoldAttackMs`); item → `combat.PickUp`; NPC → `NpcPressed?.Invoke(id)`; demais → chão. Nos casos 2 a 4, `_holding` falso. Expõe `HoverTarget` e usa `TargetRules.KindOf`. Atualiza `OwnInputTests` e `WorldPresenterPlayTests` onde o comportamento antigo (clique em NPC anda, jogador esconde monstro) estava testado. Remove os `Ignore`. (FR-3, FR-4, FR-5, FR-6, FR-16)
+- [x] **T2.7** [core] Implementa a ordem de clique em `OwnInput` (plano §4.4): Shift gira; monstro → `combat.Attack` (mantém `_onMonster`, `_pressedTarget` e `HoldAttackMs`); item → `combat.PickUp`; NPC → `NpcPressed?.Invoke(id)`; demais → chão. Nos casos 2 a 4, `_holding` falso. Expõe `HoverTarget` e usa `TargetRules.KindOf`. Atualiza `OwnInputTests` e `WorldPresenterPlayTests` onde o comportamento antigo (clique em NPC anda, jogador esconde monstro) estava testado. Remove os `Ignore`. (FR-3, FR-4, FR-5, FR-6, FR-16)
   *Done when:* os cinco testes de T2.6 passam e `OwnInputTests` e `WorldPresenterPlayTests` passam com os novos comportamentos.
 
 ## Fase 3: Cursor

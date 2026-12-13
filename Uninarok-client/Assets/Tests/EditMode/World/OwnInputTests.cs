@@ -403,20 +403,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        public void OwnInput_PlayerOrNpc_WalksAsOverTheGround()
-        {
-            _rig.Client.Deliver(WorldSessionTests.Stand(PlayerId, 155, 200, type: 0, gid: 150001, job: 0));
-            _rig.Client.Deliver(WorldSessionTests.Stand(NpcId, 155, 201, type: 6, job: 100));
-            _unit = PlayerId;
-            Click();
-            Assert.AreEqual((0, 1), (Attacks, Moves), "a player");
-            _unit = NpcId;
-            _y = 201;
-            Click();
-            Assert.AreEqual((0, 2), (Attacks, Moves), "an NPC");
-        }
-
-        [Test]
         public void OwnInput_Item_PicksUp()
         {
             _rig.Model.AddItem(ItemA, 501, true, 151, 200, 6, 6, 1);
@@ -496,7 +482,7 @@ namespace Uninarok.World.Tests
 
         int PickUps => _rig.Client.SentCount(PacketIds.PICKUP_ITEM);
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void OwnInput_PressNpc_RaisesNpcPressed_NoWalk()
         {
             var pressed = NpcPresses();
@@ -516,7 +502,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((1, 0), (pressed.Count, Moves), "um pedido por aperto");
         }
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void OwnInput_PressItem_HoldDrag_NoWalk()
         {
             _rig.Model.AddItem(ItemA, 501, true, 151, 200, 6, 6, 1);
@@ -534,7 +520,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((1, 0), (PickUps, Moves));
         }
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void OwnInput_PressMonster_Hold_SameTarget()
         {
             Monster();
@@ -551,7 +537,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((MonsterA, true), (_rig.Session.Combat.TargetId, _rig.Session.Combat.Continuous), "o alvo é o do aperto");
         }
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void OwnInput_ShiftOverTarget_Turns()
         {
             var pressed = NpcPresses();
@@ -569,7 +555,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((0, 0, 0, 0), (Attacks, PickUps, pressed.Count, Moves));
         }
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void OwnInput_PressPlayerOrPortal_Walks()
         {
             var pressed = NpcPresses();
@@ -589,6 +575,48 @@ namespace Uninarok.World.Tests
             (_unit, _x, _y) = (PortalId, 155, 201);
             Click();
             Assert.AreEqual((3, 0, 0), (Moves, Attacks, pressed.Count), "portal");
+        }
+
+        // FR-5: o próprio personagem não bloqueia o clique, mas é alvo para o nome.
+        [Test]
+        public void OwnInput_PressOwn_WalksAndHovers()
+        {
+            _unit = OwnId;
+            Click();
+            Assert.AreEqual((1, OwnId), (Moves, _input.HoverTarget));
+        }
+
+        [Test]
+        public void OwnInput_Dead_KeepsHoverTarget()
+        {
+            Monster();
+            _rig.Client.Deliver(WorldSessionTests.VanishPacket(OwnId, 1));
+            _unit = MonsterA;
+            Frame();
+            Assert.AreEqual(MonsterA, _input.HoverTarget);
+            _input.InputEnabled = false;
+            Frame();
+            Assert.AreEqual(0u, _input.HoverTarget, "digitando não há alvo");
+        }
+
+        // FR-4, FR-6: o modo da mira segue a skill armada.
+        [Test]
+        public void OwnInput_ModeOf_FollowsTheArmedSkill()
+        {
+            const int Offensive = 5, Support = 28, Ground = 18;
+            const int InfAttack = 1, InfGround = 2, InfSupport = 16;
+            var skills = _rig.Session.Skills;
+            var use = _rig.Session.SkillUse;
+            skills.Upsert(new OwnSkill(Offensive, 1, 1, 9, InfAttack, false));
+            skills.Upsert(new OwnSkill(Support, 1, 1, 9, InfSupport, false));
+            skills.Upsert(new OwnSkill(Ground, 1, 1, 9, InfGround, false));
+            Assert.AreEqual(AimMode.Walk, OwnInput.ModeOf(use, skills), "nada armado");
+            foreach (var (id, mode) in new[] { (Offensive, AimMode.Offensive), (Support, AimMode.Support), (Ground, AimMode.GroundSkill) })
+            {
+                Assert.AreEqual(SkillUseResult.Armed, use.Choose(id));
+                Assert.AreEqual(mode, OwnInput.ModeOf(use, skills));
+                use.Cancel();
+            }
         }
     }
 }
