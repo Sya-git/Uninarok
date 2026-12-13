@@ -122,7 +122,7 @@
 - [x] **T5.5** [core] Criar `NpcInputView` (id `NpcDialog.Input`): `TextField` focado ao abrir, mais OK; número só com dígitos, até 10, limitado a `int.MaxValue`, vazio não envia; texto com `maxLength` 70. Segura `UiRoot.Keyboard.Capture()` enquanto aberta e solta no fim da conversa. (FR-6, FR-10)
   *Done when:* o projeto compila; dígitos e captura são cobertos por `NpcDialogViewTests`.
 
-- [ ] **T5.6** [core] Criar `NpcIllustrationView`: elemento no fundo da `HudLayer` (`SendToBack`), `PickingMode.Ignore`, sem arrasto. Posições: 0 inferior esquerdo, 1 inferior centro, 2 inferior direito, 3 e 4 centro; 255 esconde. (FR-7)
+- [x] **T5.6** [core] Criar `NpcIllustrationView`: elemento no fundo da `HudLayer` (`SendToBack`), `PickingMode.Ignore`, sem arrasto. Posições: 0 inferior esquerdo, 1 inferior centro, 2 inferior direito, 3 e 4 centro; 255 esconde. (FR-7)
   *Done when:* o projeto compila; as cinco posições são mapeadas e 255 esconde a imagem.
 
 - [ ] **T5.7** [core] Criar `NpcDialogBinder` (`Scripts/World/UI/Npc/`) com os campos da plano §4.6. `Input.NpcPressed` chama `NpcDialog.Talk`; assina `Changed` e atualiza as vistas, com o texto formatado por `NpcTextMarkup` e `RoColorText` só quando muda; `Update` chama `Tick(Time.realtimeSinceStartupAsDouble)`; carrega o `ItemDatabase` e o libera no `OnDestroy`; libera a ilustração em `WorldLeft`. Não edita `WorldBootstrap`. (FR-1, FR-2, FR-3, FR-12)

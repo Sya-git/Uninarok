@@ -185,6 +185,52 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator Illustration_FollowsThePosition_StaysAtTheBack_And255OrNoSpriteHides()
+        {
+            var texture = new Texture2D(40, 60);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, 40f, 60f), Vector2.zero);
+            var other = new VisualElement();
+            _layer.Add(other);
+            var view = new NpcIllustrationView(_layer);
+            VisualElement image = view.Image;
+            yield return Frames();
+            Assert.AreEqual(0, _layer.IndexOf(image), "no fundo da camada");
+            Assert.AreEqual(PickingMode.Ignore, image.pickingMode);
+            Assert.AreEqual(DisplayStyle.None, image.resolvedStyle.display, "sem imagem, escondida");
+
+            // Canto superior esquerdo esperado, como fração do espaço que sobra na camada.
+            var expected = new[]
+            {
+                new Vector2(0f, 1f), new Vector2(0.5f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            };
+            // De trás para a frente também, para uma posição não herdar os lados da anterior.
+            foreach (int position in new[] { 0, 1, 2, 3, 4, 2, 1, 0 })
+            {
+                view.Refresh(sprite, (byte)position);
+                yield return Frames();
+                Rect area = _layer.worldBound, bound = image.worldBound;
+                Assert.AreEqual(DisplayStyle.Flex, image.resolvedStyle.display);
+                Assert.AreEqual(40f, bound.width, 1f);
+                Assert.AreEqual(60f, bound.height, 1f);
+                Assert.AreEqual(area.x + (area.width - 40f) * expected[position].x, bound.x, 1f, "x da posição " + position);
+                Assert.AreEqual(area.y + (area.height - 60f) * expected[position].y, bound.y, 1f, "y da posição " + position);
+            }
+
+            view.Refresh(sprite, 255);
+            yield return Frames();
+            Assert.AreEqual(DisplayStyle.None, image.resolvedStyle.display, "255 esconde");
+
+            view.Refresh(sprite, 2);
+            view.Refresh(null, 2);
+            yield return Frames();
+            Assert.AreEqual(DisplayStyle.None, image.resolvedStyle.display, "sem sprite, esconde");
+
+            Object.Destroy(sprite);
+            Object.Destroy(texture);
+        }
+
+        [UnityTest]
         public IEnumerator Input_Number_TakesOnlyDigits_UpToTen_ClampedToInt_EmptyNotSent()
         {
             var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles);
