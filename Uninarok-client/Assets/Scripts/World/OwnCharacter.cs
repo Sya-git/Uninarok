@@ -175,6 +175,9 @@ namespace Uninarok.World
         public bool Bangbang() =>
             TryTurning(out var model, out int slot) && Turn(model, (UninarokDirection)(((int)model[slot].Facing + 7) & 7), HeadDirection.Straight);
 
+        /// <summary>SPEC-0021 FR-12: corpo na direção da célula, cabeça reta. Stub: a implementação é da T3.5.</summary>
+        public bool Face(int x, int y) => false;
+
         bool TryTurning(out WorldModel model, out int slot) =>
             TryGet(out model, out slot) && model[slot].State != EntityState.Dead && !model[slot].Walking;
 

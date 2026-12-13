@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using static Uninarok.World.Tests.WorldSessionTests;
@@ -85,6 +86,7 @@ namespace Uninarok.World.Tests
         static byte[] AttackBytes(uint id, byte action) => Hex("3704" + Le(id) + $"{action:X2}");
         static byte[] MoveBytes(int x, int y) => Hex("5F03" + Pos(x, y, 0));
         static byte[] PickUpBytes(uint id) => Hex("6203" + Le(id));
+        static byte[] TurnBytes(UninarokDirection body) => Hex("6103" + Le16((int)HeadDirection.Straight) + $"{(byte)body:X2}");
 
         int Count(ushort id) => _rig.Client.SentCount(id);
         byte[] Last => Sent[Sent.Count - 1].Bytes;
@@ -544,6 +546,34 @@ namespace Uninarok.World.Tests
             Run(50);
             Assert.AreEqual(PickUpBytes(ItemB), Last);
             Assert.AreEqual(CombatState.Idle, Combat.State);
+        }
+
+        // SPEC-0021 FR-12: o personagem vira para o item antes do pedido, tanto no imediato quanto no do fim da caminhada.
+        [Test]
+        [Ignore("pending T3.5")]
+        public void OwnCombat_SendPickUp_FacesItem()
+        {
+            Item(ItemA, 152, 200); // a leste; o personagem entra virado para o sul
+            Assert.IsTrue(Combat.PickUp(ItemA));
+            Assert.AreEqual(2, Sent.Count, "vira e depois pede");
+            Assert.AreEqual(TurnBytes(UninarokDirection.East), Sent[0].Bytes);
+            Assert.AreEqual(PickUpBytes(ItemA), Sent[1].Bytes);
+            Assert.AreEqual((UninarokDirection.East, HeadDirection.Straight), (_rig.Get(Own).Facing, _rig.Get(Own).Head));
+
+            _rig.Client.ClearRecords();
+            Assert.IsTrue(Combat.PickUp(ItemA));
+            Assert.AreEqual(1, Sent.Count, "já virado para o item: só o pedido");
+            Assert.AreEqual(PickUpBytes(ItemA), Sent[0].Bytes);
+
+            Item(ItemB, 160, 200);
+            Assert.IsTrue(Combat.PickUp(ItemB));
+            ServerWalks(158, 198); // chega andando para leste ou sudeste, com o item a nordeste
+            _rig.Client.ClearRecords();
+            for (int i = 0; i < 40 && _rig.Get(Own).Walking; i++) Run(50);
+            Run(50);
+            Assert.AreEqual(2, Sent.Count, "no fim da caminhada: vira e depois pede");
+            Assert.AreEqual(TurnBytes(UninarokDirection.NorthEast), Sent[0].Bytes);
+            Assert.AreEqual(PickUpBytes(ItemB), Sent[1].Bytes);
         }
 
         [Test]
