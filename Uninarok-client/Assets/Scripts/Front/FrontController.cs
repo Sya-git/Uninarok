@@ -26,10 +26,12 @@ namespace Uninarok.Front
         public FrontSkin Skin;
         // Material das unidades, para os retratos.
         public Material UnitMaterial;
+        public StyleSheet Style;          // Front.uss
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
         VisualElement _root;
+        LoginView _login;
         bool _dirty;
         bool _wasMapReady;
 
@@ -123,6 +125,8 @@ namespace Uninarok.Front
         {
             Current = screen;
             _root.style.display = screen == FrontScreen.None ? DisplayStyle.None : DisplayStyle.Flex;
+            _login.SetVisible(screen == FrontScreen.Login);
+            _login.SetBusy(_flow.State == FlowState.LoggingIn);
         }
 
         // Primeiro filho da ModalLayer: abaixo dos diálogos, e opaca, para esconder o que está atrás.
@@ -137,7 +141,14 @@ namespace Uninarok.Front
             _root.style.bottom = 0f;
             _root.style.backgroundColor = Color.black;
             _root.style.display = DisplayStyle.None;
+            if (Style != null) _root.styleSheets.Add(Style);
+            else Debug.LogWarning("[Front] sem Front.uss no FrontController; as telas ficam sem layout");
             Root.ModalLayer.Insert(0, _root);
+
+            _login = new LoginView(_flow, Root.Dialogs, Skin);
+            _root.Add(_login.Root);
+            TabPressed += () => { if (Current == FrontScreen.Login) _login.FocusNext(); };
+            SubmitPressed += () => { if (Current == FrontScreen.Login) _login.Submit(); };
         }
     }
 }

@@ -127,7 +127,7 @@
 - [x] **T3.6** [core] Implementar `FrontController` (`DefaultExecutionOrder(20)`): deriva a tela de `FrontScreens.For`; `StateChanged` só marca sujo e a troca de tela ocorre no `LateUpdate`; assina em `Start` e solta em `OnDestroy`; raiz do Front é o primeiro filho de `ModalLayer`, opaca; Tab, Enter e Esc só fora de `Loading`/`None` e ignorados com `Dialogs.BlocksInput`. Remover os Ignores de `FrontScreensTests` que dependem do controller. (FR-1, FR-18)
   *Done when:* `FrontScreensTests` passa.
 
-- [ ] **T3.7** [core] Implementar `LoginView` e a validação `LoginValidation` (estática em `LoginView`): usuário e senha entre 4 e 23 caracteres, aviso sem enviar; senha com `isPasswordField`, zerada logo após `StartLogin`; "Salvar ID" grava o usuário ao conectar e apaga a chave se desmarcado; aviso de espera em `LoggingIn`; "Sair" chama `Application.Quit`. Remover os Ignores de `LoginValidationTests` e de `FrontPrefsTests` relacionados. (FR-1, FR-2, FR-3)
+- [x] **T3.7** [core] Implementar `LoginView` e a validação `LoginValidation` (estática em `LoginView`): usuário e senha entre 4 e 23 caracteres, aviso sem enviar; senha com `isPasswordField`, zerada logo após `StartLogin`; "Salvar ID" grava o usuário ao conectar e apaga a chave se desmarcado; aviso de espera em `LoggingIn`; "Sair" chama `Application.Quit`. Remover os Ignores de `LoginValidationTests` e de `FrontPrefsTests` relacionados. (FR-1, FR-2, FR-3)
   *Done when:* `LoginValidationTests` e `FrontPrefsTests` passam; a senha não aparece em `PlayerPrefs` (asserção no teste de `FrontPrefs`).
 
 - [ ] **T3.8** [core] Criar `FakeNetworkClient` (dublê de teste, sem fixture de servidor) e `FrontFlowPlayTests.ScreensFollowFlowState` cobrindo as telas por `FlowState`. (FR-1, FR-6)

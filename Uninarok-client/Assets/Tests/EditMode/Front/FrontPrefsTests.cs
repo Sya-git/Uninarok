@@ -65,7 +65,7 @@ namespace Uninarok.Front.Tests
         }
 
         // A senha nunca chega às preferências: o que se grava é só o usuário.
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void SaveLogin_AfterValidLogin_DoesNotStoreThePassword()
         {
             const string user = "jogador";

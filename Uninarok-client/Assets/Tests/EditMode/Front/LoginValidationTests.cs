@@ -8,7 +8,6 @@ namespace Uninarok.Front.Tests
         const string Longest = "abcdefghijklmnopqrstuvw"; // 23
         const string TooLong = Longest + "x";
 
-        [Ignore("pending T3.7")]
         [TestCase("abcd", "1234")]
         [TestCase(Longest, Longest)]
         public void IsValid_WithinLimits_True(string user, string password)
@@ -16,7 +15,6 @@ namespace Uninarok.Front.Tests
             Assert.IsTrue(LoginView.LoginValidation.IsValid(user, password));
         }
 
-        [Ignore("pending T3.7")]
         [TestCase("abc", "1234")]
         [TestCase("abcd", "123")]
         [TestCase("", "1234")]

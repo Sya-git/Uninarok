@@ -1,0 +1,141 @@
+/* SPEC-0023 FR-1 (PLAN-0023 4.7, 4.8): telas de entrada. As posições são as das imagens do cliente original. */
+
+/* Fundo em mosaico: 4 colunas por 3 linhas, esticado na tela. */
+.front-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-background__tile {
+    position: absolute;
+    width: 25%;
+    height: 33.3333%;
+}
+
+/* Login (win_login, 280x120). */
+.front-login {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-login__window {
+    flex-shrink: 0;
+    width: 280px;
+    height: 120px;
+}
+
+.front-login__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-login__label {
+    position: absolute;
+    left: 6px;
+    width: 80px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-right;
+}
+
+.front-login__label--user {
+    top: 29px;
+}
+
+.front-login__label--password {
+    top: 61px;
+}
+
+.front-login__field {
+    position: absolute;
+    left: 91px;
+    width: 127px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.front-login__field--user {
+    top: 29px;
+}
+
+.front-login__field--password {
+    top: 61px;
+}
+
+/* A caixa do campo já está desenhada na janela. */
+.front-login__field > .unity-base-text-field__input {
+    min-width: 0;
+    margin: 0;
+    padding: 0 3px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    -unity-text-align: middle-left;
+    --unity-cursor-color: rgb(0, 0, 0);
+}
+
+.front-login__window--plain .front-login__field > .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: rgb(192, 192, 192);
+    background-color: rgb(242, 242, 242);
+}
+
+.front-login__save {
+    position: absolute;
+    left: 227px;
+    top: 33px;
+    width: 47px;
+    height: 10px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.front-login__save--plain {
+    left: 6px;
+    top: 98px;
+    width: auto;
+    height: 16px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.front-login__connect {
+    position: absolute;
+    left: 189px;
+    top: 96px;
+}
+
+.front-login__exit {
+    position: absolute;
+    left: 234px;
+    top: 96px;
+}
+
+.front-login__waiting {
+    margin: 8px 0 0 0;
+    padding: 2px 8px;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.6);
+}
