@@ -147,7 +147,7 @@
 - [x] **T4.10** [core] Cria `TargetUiSettings : ScriptableObject` (`World.UI`, campos e valores padrão do plano §4.7; cores **Lead** conferidas no jogo pelo dono, ver seção de aceitação), `TargetNamesView` (dois `Label`s na `WorldLayer`, `pickingMode = Ignore`, contorno preto em `UI/Target.uss`, `LateUpdate` com ordem 960) e o segundo alvo via `Combat.MarkedTarget(now)`. Texto recomposto só quando muda, guardado por id; `style.translate` só quando a posição muda; some fora da câmera ou de `pixelRect`. Escreve `TargetNamesView_KnownTargets_NoGcAlloc`, `_HidesOffScreen` e `_AttackTargetStays` (PlayMode). (FR-10, FR-11)
   *Done when:* os três testes passam.
 
-- [ ] **T4.11** [core] Cria `TargetBinder` (parte dos nomes; `WorldBootstrap` não muda): carrega `ClientMessageTable`, `ItemDatabase` e `ClientTitleTable`; cria a `TargetNamesView`; chama `Names.Request` quando o alvo muda; `MapChanged` e `WorldLeft` escondem os nomes; falha ao carregar um dado gera um `LogError` e o resto segue; `OnDestroy` libera os handles. (FR-7, FR-8, FR-9, FR-10, FR-11)
+- [x] **T4.11** [core] Cria `TargetBinder` (parte dos nomes; `WorldBootstrap` não muda): carrega `ClientMessageTable`, `ItemDatabase` e `ClientTitleTable`; cria a `TargetNamesView`; chama `Names.Request` quando o alvo muda; `MapChanged` e `WorldLeft` escondem os nomes; falha ao carregar um dado gera um `LogError` e o resto segue; `OnDestroy` libera os handles. (FR-7, FR-8, FR-9, FR-10, FR-11)
   *Done when:* em PlayMode, passar o mouse sobre um monstro sem servidor não gera exceção, e `OnDestroy` deixa zero handles Addressables abertos.
 
 ## Fase 5: Avisos de coleta
