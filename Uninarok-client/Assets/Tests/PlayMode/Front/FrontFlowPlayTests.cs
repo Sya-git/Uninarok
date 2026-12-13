@@ -27,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-15, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -592,6 +592,92 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        // FR-15 (PLAN-0023 4.5, 4.9): a exclusão pede confirmação, o slot mostra o tempo restante, o agendado não entra no
+        // jogo e o cancelamento devolve o personagem ao normal; a recusa mostra o motivo.
+        [UnityTest]
+        public IEnumerator DeleteCancelRestoresCharacter()
+        {
+            const int CharId = 501;
+            yield return EnterSelection(Character(CharId, 0, "Lina"));
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            VisualElement remove = view.Q("delete");
+            VisualElement cancel = view.Q("cancel-delete");
+            var time = view.Q("slot-0").Q<Label>("delete-time");
+            Assert.IsTrue(Shown(remove), "excluir com o personagem selecionado");
+            Assert.IsFalse(Shown(cancel), "nada agendado");
+            Assert.IsFalse(Shown(time), "slot sem tempo");
+
+            // Recusada a confirmação, nada é enviado.
+            int sent = _client.Sent.Count;
+            Press(remove);
+            yield return Frames();
+            Press(Dialogs()[0].Query<Button>().ToList()[1]);
+            yield return Frames();
+            Assert.AreEqual(sent, _client.Sent.Count, "sem confirmação");
+
+            // Recusa do servidor: o motivo aparece e nada fica agendado.
+            Press(remove);
+            yield return Frames();
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            AssertDeletePacket(PacketIds.CHARACTER_DELETE_RESERVE, CharId);
+            Assert.IsFalse(remove.enabledSelf, "excluir à espera da resposta");
+            _client.Deliver(DeleteReserved(CharId, 5, 0));
+            yield return Frames();
+            AssertSingleNotice(FrontMessages.ForDelete(CharacterRequest.Delete, 5, _front.Messages));
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.IsTrue(remove.enabledSelf);
+            Assert.IsFalse(Shown(time), "slot sem tempo depois da recusa");
+
+            // Agendada: 1 dia, 1 hora e 1 minuto, com folga para os segundos gastos pelo teste.
+            Press(remove);
+            yield return Frames();
+            Press(Dialogs()[0].Q<Button>());
+            _client.Deliver(DeleteReserved(CharId, 1, 90060 + 30));
+            yield return Frames();
+            Assert.IsTrue(Shown(time), "tempo no slot");
+            StringAssert.StartsWith("Exclusão em 1d 01:01:", time.text);
+            Assert.IsTrue(Shown(cancel), "cancelar no agendado");
+            Assert.IsFalse(Shown(remove), "excluir no agendado");
+            Assert.IsFalse(view.Q("start").enabledSelf, "iniciar com o agendado");
+            sent = _client.Sent.Count;
+            Click(view.Q("slot-0"), 2);
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            Assert.AreEqual(sent, _client.Sent.Count, "o agendado não entra no jogo");
+
+            string before = time.text;
+            yield return new WaitForSecondsRealtime(1.1f);
+            yield return Frames();
+            Assert.AreNotEqual(before, time.text, "o tempo anda");
+
+            // Cancelamento recusado: continua agendado.
+            Press(cancel);
+            yield return Frames();
+            AssertDeletePacket(PacketIds.CHARACTER_DELETE_CANCEL, CharId);
+            _client.Deliver(DeleteCancelled(CharId, 2));
+            yield return Frames();
+            AssertSingleNotice(FrontMessages.ForDelete(CharacterRequest.CancelDelete, 2, _front.Messages));
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.IsTrue(Shown(time), "continua agendado");
+
+            Press(cancel);
+            _client.Deliver(DeleteCancelled(CharId, 1));
+            yield return Frames();
+            Assert.IsFalse(Shown(time), "tempo depois do cancelamento");
+            Assert.IsFalse(Shown(cancel));
+            Assert.IsTrue(Shown(remove));
+            CollectionAssert.IsEmpty(Dialogs());
+            Assert.IsTrue(view.Q("start").enabledSelf, "iniciar depois do cancelamento");
+            Click(view.Q("slot-0"), 2);
+            yield return Frames();
+            AssertScreen(FlowState.SelectingCharacter, FrontScreen.Characters);
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
         // FR-9, FR-13 (PLAN-0023 4.9): uma câmera e uma textura para as 15 células; parada, a grade não aloca; o Dispose solta tudo.
         [UnityTest]
         public IEnumerator PortraitsDisposeReleasesTexture()
@@ -774,6 +860,31 @@ namespace Uninarok.Front.PlayTests
             Assert.AreEqual(id, BitConverter.ToUInt16(packet, 0));
             Assert.AreEqual(AccountId, BitConverter.ToInt32(packet, 2));
             Assert.AreEqual(positions, System.Text.Encoding.ASCII.GetString(packet, 6, packet.Length - 6));
+        }
+
+        // O último envio: ID do pacote e do personagem.
+        void AssertDeletePacket(ushort id, int charId)
+        {
+            byte[] packet = _client.Sent[_client.Sent.Count - 1];
+            Assert.AreEqual(id, BitConverter.ToUInt16(packet, 0));
+            Assert.AreEqual(charId, BitConverter.ToInt32(packet, 2));
+        }
+
+        static CHARACTER_DELETE_RESERVED DeleteReserved(int charId, int result, int seconds)
+        {
+            var payload = new byte[CHARACTER_DELETE_RESERVED.Size - 2];
+            BitConverter.GetBytes(charId).CopyTo(payload, 0);
+            BitConverter.GetBytes(result).CopyTo(payload, 4);
+            BitConverter.GetBytes(seconds).CopyTo(payload, 8);
+            return new CHARACTER_DELETE_RESERVED(payload);
+        }
+
+        static CHARACTER_DELETE_CANCELLED DeleteCancelled(int charId, int result)
+        {
+            var payload = new byte[CHARACTER_DELETE_CANCELLED.Size - 2];
+            BitConverter.GetBytes(charId).CopyTo(payload, 0);
+            BitConverter.GetBytes(result).CopyTo(payload, 4);
+            return new CHARACTER_DELETE_CANCELLED(payload);
         }
 
         // Um clique do mouse; o segundo de um duplo clique vem com clickCount 2.

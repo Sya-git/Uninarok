@@ -176,7 +176,7 @@
 - [x] **T4.9** [core] Implementar `CreationView`: cada escolha atualiza o `CharacterPortraits` de uma célula; setas de giro mudam o `UninarokDirection`; nome validado antes do envio; `0x006E` mostra `FrontMessages.ForCreation` e mantém as escolhas; sucesso volta à grade com o novo slot selecionado; cancelar volta à seleção. (FR-13, FR-14)
   *Done when:* `FrontFlowPlayTests.CreationRefusalKeepsChoices` passa.
 
-- [ ] **T4.10** [core] Implementar a exclusão agendada na seleção: confirmação, depois o tempo restante no slot (texto atualizado uma vez por segundo) e botão cancelar; personagem agendado não é selecionável nem entra no jogo; recusa mostra `FrontMessages.ForDelete`. (FR-15)
+- [x] **T4.10** [core] Implementar a exclusão agendada na seleção: confirmação, depois o tempo restante no slot (texto atualizado uma vez por segundo) e botão cancelar; personagem agendado não é selecionável nem entra no jogo; recusa mostra `FrontMessages.ForDelete`. (FR-15)
   *Done when:* `FrontFlowPlayTests.DeleteCancelRestoresCharacter` passa.
 
 - [ ] **T4.11** [core] Implementar a exclusão definitiva com data: após o prazo, `Dialogs.Input` de 6 dígitos (`AAMMDD`), validado antes do envio, não retido (zerado após uso); recusa mostra o motivo e nada é excluído. (FR-3, FR-16)

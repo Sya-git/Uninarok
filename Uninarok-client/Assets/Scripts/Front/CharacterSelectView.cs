@@ -1,5 +1,6 @@
 using System;
 using Uninarok.ClientData;
+using Uninarok.Networking.Client;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Managers;
@@ -12,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-9, FR-10, FR-11, FR-14; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
+    // SPEC-0023 FR-9, FR-10, FR-11, FR-14, FR-15; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
     // retratos, e o painel do selecionado. As posições são as do layout original, numa área de 997x626 centralizada. As imagens
     // vêm sem texto: rótulos e textos de botão são desenhados aqui. Peça nula: estilo simples.
     internal sealed class CharacterSelectView
@@ -43,6 +44,15 @@ namespace Uninarok.Front
         readonly Button _nextPage;
         readonly Button _start;
         readonly Button _close;
+        readonly Button _delete;
+        readonly Button _cancelDelete;
+
+        // FR-15: prazo da exclusão agendada por célula (nulo: sem agendamento) e os segundos já escritos. A base de tempo é a
+        // do NetworkClient, em que os prazos da sessão são marcados.
+        readonly IClock _clock = new UnityClock();
+        readonly Label[] _deleteTimes = new Label[Slots];
+        readonly long?[] _deadlines = new long?[Slots];
+        readonly long[] _shownSeconds = new long[Slots];
 
         CharacterGridModel _grid = new CharacterGridModel();
         AddressablesUnitAssetSource _source;
@@ -123,6 +133,13 @@ namespace Uninarok.Front
             }
             panel.Add(_start);
 
+            // FR-15: os dois no mesmo lugar, um de cada vez. As imagens próprias de exclusão do cliente trazem texto em
+            // coreano: usa-se o botão em branco do painel.
+            _delete = CreatePanelButton("delete", "Excluir", AskDelete);
+            panel.Add(_delete);
+            _cancelDelete = CreatePanelButton("cancel-delete", "Cancelar exclusão", CancelDelete);
+            panel.Add(_cancelDelete);
+
             _close = LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
                 skin != null ? skin.SelectionCloseNormal : null, skin != null ? skin.SelectionCloseHover : null,
                 skin != null ? skin.SelectionClosePressed : null);
@@ -161,7 +178,12 @@ namespace Uninarok.Front
             Draw();
         }
 
-        internal void Tick(float deltaTime) => _portraits?.Tick(deltaTime);
+        internal void Tick(float deltaTime)
+        {
+            _portraits?.Tick(deltaTime);
+            if (!_visible) return;
+            for (int cell = 0; cell < Slots; cell++) DrawDeleteTime(cell);
+        }
 
         // Coberta, a seleção não responde e fica sem os retratos: eles ocupam o mesmo lugar do mundo que o da criação, e um
         // apareceria na câmera do outro.
@@ -215,13 +237,42 @@ namespace Uninarok.Front
             _dialogs.Message(FrontMessages.ForFailure(failure, _messages()));
         }
 
+        // FR-15: o servidor recusou agendar ou cancelar a exclusão.
+        internal void ShowDeleteRefusal(CharacterRequest request, int result) =>
+            _dialogs.Message(FrontMessages.ForDelete(request, result, _messages()));
+
+        void AskDelete()
+        {
+            if (!AcceptsInput() || !TryGetSelected(out CharInfo character)) return;
+
+            int charId = character.CharId;
+            _dialogs.Confirm("Excluir o personagem " + character.Name + "?\nA exclusão é agendada e pode ser cancelada " +
+                "antes do fim do prazo.", () =>
+            {
+                if (_flow.DeleteCharacter(charId)) Draw();
+            });
+        }
+
+        void CancelDelete()
+        {
+            if (!AcceptsInput() || !TryGetSelected(out CharInfo character)) return;
+            if (_flow.CancelDelete(character.CharId)) Draw();
+        }
+
+        // O selecionado, se houver um num slot destrancado.
+        bool TryGetSelected(out CharInfo character) =>
+            _grid.TryGetCharacter(_grid.SelectedSlot, out character) && !_grid.IsLocked(_grid.SelectedSlot);
+
+        // Só para exibição e para as ações da tela: quem decide é o servidor.
+        bool IsScheduled(int charId) => _flow.Context.DeleteDeadlines.ContainsKey(charId);
+
         // Com o PIN por resolver (à espera do estado ou na janela dele) as ações ficam desligadas (FR-7).
         bool AcceptsInput() => _visible && !_covered && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput
             && _flow.Character.PinGate == PinGate.Passed;
 
+        // FR-15: o agendado para exclusão não entra no jogo; continua podendo ser escolhido, para ver o tempo e cancelar.
         bool CanEnter(out CharInfo character) =>
-            _grid.TryGetCharacter(_grid.SelectedSlot, out character) && !_grid.IsLocked(_grid.SelectedSlot)
-            && _flow.Character.PinGate == PinGate.Passed;
+            TryGetSelected(out character) && !IsScheduled(character.CharId) && _flow.Character.PinGate == PinGate.Passed;
 
         void ChangePage(int delta)
         {
@@ -251,6 +302,7 @@ namespace Uninarok.Front
 
             for (int cell = 0; cell < Slots; cell++) DrawSlot(cell);
             DrawPanel();
+            DrawDeleteButtons();
 
             _page.text = (page + 1) + " / " + _grid.PageCount;
             bool unlocked = _flow.Character.PinGate == PinGate.Passed;
@@ -290,6 +342,12 @@ namespace Uninarok.Front
             DrawFrame(cell);
             _names[cell].text = occupied ? character.Name.ToString() : string.Empty;
 
+            _deadlines[cell] = occupied && _flow.Context.DeleteDeadlines.TryGetValue(character.CharId, out long deadline)
+                ? deadline : (long?)null;
+            _shownSeconds[cell] = -1;
+            _deleteTimes[cell].style.display = _deadlines[cell].HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            DrawDeleteTime(cell);
+
             bool portrait = occupied && _portraits != null;
             _portraitImages[cell].style.display = portrait ? DisplayStyle.Flex : DisplayStyle.None;
             if (_portraits == null) return;
@@ -303,6 +361,56 @@ namespace Uninarok.Front
             EntityLook look = LookOf(in character);
             UnitLook unit = EntityLookMapping.ToUnitLook(EntityKind.Player, in look);
             _portraits.Set(cell, in unit, UninarokDirection.South);
+        }
+
+        // Chamado a cada frame: o texto (e a alocação dele) só muda quando o segundo muda.
+        void DrawDeleteTime(int cell)
+        {
+            if (!(_deadlines[cell] is long deadline)) return;
+
+            long seconds = Math.Max(0L, (deadline - _clock.NowMs + 999L) / 1000L);
+            if (seconds == _shownSeconds[cell]) return;
+            _shownSeconds[cell] = seconds;
+            _deleteTimes[cell].text = DeleteTimeText(seconds);
+        }
+
+        static string DeleteTimeText(long seconds)
+        {
+            if (seconds == 0) return "Prazo encerrado";
+
+            TimeSpan left = TimeSpan.FromSeconds(seconds);
+            string days = left.Days > 0 ? left.Days + "d " : string.Empty;
+            return $"Exclusão em {days}{left.Hours:00}:{left.Minutes:00}:{left.Seconds:00}";
+        }
+
+        void DrawDeleteButtons()
+        {
+            bool selected = TryGetSelected(out CharInfo character);
+            bool scheduled = selected && IsScheduled(character.CharId);
+            _delete.style.display = selected && !scheduled ? DisplayStyle.Flex : DisplayStyle.None;
+            _cancelDelete.style.display = scheduled ? DisplayStyle.Flex : DisplayStyle.None;
+
+            bool free = _flow.State == FlowState.CharSelection && _flow.Character.PinGate == PinGate.Passed
+                && _flow.Character.Pending == CharacterRequest.None;
+            _delete.SetEnabled(free);
+            _cancelDelete.SetEnabled(free);
+        }
+
+        // Botão em branco do painel, com o rótulo por cima (o texto de um botão com imagem não aparece).
+        Button CreatePanelButton(string name, string text, Action clicked)
+        {
+            bool skinned = _skin != null && _skin.PanelButtonNormal != null;
+            Button button = LoginView.CreateButton(name, "front-chars__panel-button", skinned ? string.Empty : text, clicked,
+                _skin != null ? _skin.PanelButtonNormal : null, _skin != null ? _skin.PanelButtonHover : null,
+                _skin != null ? _skin.PanelButtonPressed : null);
+            if (skinned)
+            {
+                var caption = new Label(text) { pickingMode = PickingMode.Ignore };
+                caption.AddToClassList("front-chars__panel-button-caption");
+                button.Add(caption);
+            }
+
+            return button;
         }
 
         // A moldura tem o tamanho da própria imagem, centrada na célula.
@@ -499,6 +607,12 @@ namespace Uninarok.Front
             name.AddToClassList("front-chars__name");
             slot.Add(name);
             _names[cell] = name;
+
+            var deleteTime = new Label { name = "delete-time", pickingMode = PickingMode.Ignore };
+            deleteTime.AddToClassList("front-chars__delete-time");
+            deleteTime.style.display = DisplayStyle.None;
+            slot.Add(deleteTime);
+            _deleteTimes[cell] = deleteTime;
 
             slot.RegisterCallback<PointerDownEvent>(evt =>
             {

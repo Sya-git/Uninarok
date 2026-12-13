@@ -105,6 +105,7 @@ namespace Uninarok.Front
             _flow.Character.MapEnterRefused += OnMapEnterRefused;
             _flow.Character.CreationSucceeded += OnCreationSucceeded;
             _flow.Character.CreationFailed += OnCreationFailed;
+            _flow.Character.RequestFinished += OnRequestFinished;
             MarkDirty();
         }
 
@@ -118,6 +119,7 @@ namespace Uninarok.Front
                 _flow.Character.MapEnterRefused -= OnMapEnterRefused;
                 _flow.Character.CreationSucceeded -= OnCreationSucceeded;
                 _flow.Character.CreationFailed -= OnCreationFailed;
+                _flow.Character.RequestFinished -= OnRequestFinished;
             }
 
             // Solta os retratos e os assets deles; a janela do PIN esquece o que foi digitado.
@@ -217,6 +219,14 @@ namespace Uninarok.Front
         }
 
         void OnCreationFailed(byte code) => _creation.ShowRefusal(code);
+
+        // FR-15: a recusa mostra o motivo; respondido o pedido, os botões voltam (MarkDirty). 1 é sucesso.
+        void OnRequestFinished(CharacterRequest request, int result)
+        {
+            if (result != 1 && (request == CharacterRequest.Delete || request == CharacterRequest.CancelDelete))
+                _characters.ShowDeleteRefusal(request, result);
+            MarkDirty();
+        }
 
         void MarkDirty() => _dirty = true;
 
