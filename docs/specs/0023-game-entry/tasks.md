@@ -149,7 +149,7 @@
 
 ## Fase 4: Seleção, retratos, PIN, criação, exclusão e troca
 
-- [ ] **T4.1** [core] Escrever `CharacterGridModelTests` e `CreationModelTests`, com `[Ignore("pending T4.2")]` e `[Ignore("pending T4.8")]`. Declarar os tipos vazios para compilar. (FR-9, FR-11, FR-13, FR-14)
+- [x] **T4.1** [core] Escrever `CharacterGridModelTests` e `CreationModelTests`, com `[Ignore("pending T4.2")]` e `[Ignore("pending T4.8")]`. Declarar os tipos vazios para compilar. (FR-9, FR-11, FR-13, FR-14)
   *Done when:* os testes compilam e estão Ignored.
 
 - [ ] **T4.2** [core] Implementar `CharacterGridModel` (puro): páginas de 15 (5 × 3), slot selecionado, slots trancados (índice maior ou igual a `CharSlots3`, excedentes travados), ocupado, modo de troca; setas atravessam páginas. Remover os Ignores. (FR-9, FR-11)
