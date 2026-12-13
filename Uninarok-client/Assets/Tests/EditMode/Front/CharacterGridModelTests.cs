@@ -6,7 +6,6 @@ using Uninarok.Networking.Flow;
 namespace Uninarok.Front.Tests
 {
     // SPEC-0023 FR-9, FR-11, FR-12, FR-13; PLAN-0023 4.5 e 4.9: grade de 5 x 3 por página, puro.
-    [Ignore("pending T4.2")]
     public class CharacterGridModelTests
     {
         static CharInfo Character(int charId, short slot, int slotChangeEnabled = 0)
