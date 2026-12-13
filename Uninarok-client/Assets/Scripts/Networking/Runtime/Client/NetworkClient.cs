@@ -45,6 +45,7 @@ namespace Uninarok.Networking.Client
 
         private string _loginHost;                              // endereço em vigor (SPEC-0023 FR-5)
         private ushort _loginPort;
+        private string _serverConfigName = "server.json";   // os testes de integração apontam para um arquivo ausente
 
         public static NetworkClient Instance { get; private set; }
 
@@ -148,7 +149,7 @@ namespace Uninarok.Networking.Client
             _loginHost = loginHost;
             _loginPort = (ushort)Mathf.Clamp(loginPort, 1, 65535);
 
-            string path = Path.Combine(Application.streamingAssetsPath, "server.json");
+            string path = Path.Combine(Application.streamingAssetsPath, _serverConfigName);
             if (!File.Exists(path)) return;
 
             string json;

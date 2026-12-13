@@ -23,7 +23,7 @@
 - [x] **T1.2** [core] Implementar `LoginServerConfig.TryParse` e a leitura de `server.json` em `NetworkClient.EnsureInitialized`, uma vez, antes de criar o `NetworkFlow`. Arquivo ausente usa `loginHost`/`loginPort`; inválido gera `LogWarning` e o mesmo fallback. Remover o Ignore de T1.1. (FR-5)
   *Done when:* `LoginServerConfigTests` passa; sem `server.json`, `LoginHost`/`LoginPort` devolvem o valor serializado.
 
-- [ ] **T1.3** [quick] Adicionar `StreamingAssets/server.json` com `{"host":"127.0.0.1","port":6900}`. (FR-5)
+- [x] **T1.3** [quick] Adicionar `StreamingAssets/server.json` com `{"host":"127.0.0.1","port":6900}`. (FR-5)
   *Done when:* o arquivo existe com esse conteúdo e `LoginServerConfig.TryParse` lê `127.0.0.1` e `6900`.
 
 - [ ] **T1.4** [core] Escrever `PacketSizeTests` e `PacketDecodeTests` com bytes dourados dos 17 pacotes da tabela §4.2 do plano e do slot de 1 byte do `CharInfo`. Declarar os structs como tipos vazios para compilar. Cada caso com `[Ignore("pending T1.5")]` … `[Ignore("pending T1.12")]`, conforme o grupo. (FR-4, FR-7, FR-8, FR-9, FR-12, FR-15, FR-16)

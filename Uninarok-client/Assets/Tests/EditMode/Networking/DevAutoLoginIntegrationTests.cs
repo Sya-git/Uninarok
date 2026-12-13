@@ -30,6 +30,7 @@ namespace Uninarok.Networking.Tests
             _client = _go.AddComponent<NetworkClient>();
             SetPrivate(_client, "loginHost", "127.0.0.1");
             SetPrivate(_client, "loginPort", (int)_server.Port);
+            SetPrivate(_client, "_serverConfigName", "server-ausente.json");
         }
 
         [TearDown]
