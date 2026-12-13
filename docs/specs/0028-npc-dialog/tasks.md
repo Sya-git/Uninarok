@@ -42,7 +42,7 @@
 - [x] **T1.8** [core] Implementar `NPC_NUMBER_ANSWER` (0x0143), `NPC_CLOSE_REQUEST` (0x0146) e `NPC_TEXT_ANSWER` (0x01D5: `u16 len`, `u32 npc`, string com NUL de até 70 bytes mais o NUL). Remover os `Ignore`. (FR-4, FR-6)
   *Done when:* os casos de bytes desses três passam, inclusive o de acento e o de corte em 70 bytes.
 
-- [ ] **T1.9** [quick] Implementar `STORAGE_CLOSE_REQUEST` (0x00F7, 2 bytes, sem campos) e `PROGRESS_DONE` (0x02F1, 2 bytes). Remover os `Ignore`. (FR-11, FR-12)
+- [ ] **T1.9** [quick] Implementar `STORAGE_CLOSE_REQUEST` (0x0193, 2 bytes, sem campos; plano D17) e `PROGRESS_DONE` (0x02F1, 2 bytes). Remover os `Ignore`. (FR-11, FR-12)
   *Done when:* os casos de bytes desses dois passam; docs e `INDEX.md` atualizados.
 
 ## Fase 2: Texto (plano P2)
@@ -70,13 +70,13 @@
 - [ ] **T3.4** [core] `OwnSkillUse.CheckOwn` devolve `SkillUseResult.Locked` (novo, no fim), cobrindo `Choose`, `UseOnUnit`, `UseOnCell` e `UseFromItem`. Na transição de livre para travado: envia `STOP_ATTACK` se há ataque pedido, `Combat.Cancel()` e `SkillUse.Cancel()` (plano §4.3). Remover os `Ignore` restantes. (FR-8)
   *Done when:* `ActionLockTests` passa por completo.
 
-- [ ] **T3.5** [core] Escrever `OwnNpcDialogTests` (plano §6): acumular e avançar; fechar; menu com opções vazias; cancelar fecha; número e texto; `0x00B6` sem caixa, imediato e adiado; `0x00C4`; `0x00F2` envia `0x00F7`; barra de progresso; troca de mapa e morte; `Talk` com conversa aberta. Cada caso com `Ignore` pendente de T3.6 a T3.9. (FR-1 a FR-9, FR-11, FR-12)
+- [ ] **T3.5** [core] Escrever `OwnNpcDialogTests` (plano §6): acumular e avançar; fechar; menu com opções vazias; cancelar fecha; número e texto; `0x00B6` sem caixa, imediato e adiado; `0x00C4`; `0x00F2` envia `0x0193`; barra de progresso; troca de mapa e morte; `Talk` com conversa aberta. Cada caso com `Ignore` pendente de T3.6 a T3.9. (FR-1 a FR-9, FR-11, FR-12)
   *Done when:* o arquivo existe com esses casos, ignorados, e o projeto compila.
 
 - [ ] **T3.6** [critical] Implementar `OwnNpcDialog` (`Scripts/World/Npc/OwnNpcDialog.cs`) com `NpcPrompt`, estado, `Changed`, `Register`, `Talk`, `Next`, `PressClose`, `Choose`, `CancelMenu`, `Close` e os tratadores `0x00B4`, `0x00B5`, `0x08D6`, `0x00B6` e `0x00B7`, conforme plano §4.2 e os fatos H3 a H6. Pontos de atenção: `Talk` não envia se `IsOpen`, `!CanAct` ou `Locked`; `0x00B6` sem caixa responde `0x0146` ou fica para `FlushPendingClose` fora de `InGame`; `Choose` envia índice mais 1; cada ação exige o `Prompt` e só volta a `None` depois do envio; `Send` falso mantém o pedido; a primeira abertura liga `ActionLock.NpcDialog` e `Close` desliga. Remover os `Ignore` correspondentes. (FR-1 a FR-5, FR-8)
   *Done when:* os casos de texto, menu, avanço, fechamento, `Talk` e `0x00B6` imediato e adiado de `OwnNpcDialogTests` passam.
 
-- [ ] **T3.7** [core] Em `OwnNpcDialog`: `0x0142` e `0x01D4` (`AnswerNumber` e `AnswerText`; vazio não envia), `0x01B3` (255 ou nome vazio apaga a ilustração), `0x00C4` (`Close()` sem envio) e `0x00F2` (envia `0x00F7` na hora, ignora as listas `invType` 2 e o `0x00F8`). Remover os `Ignore`. (FR-6, FR-7, FR-11)
+- [ ] **T3.7** [core] Em `OwnNpcDialog`: `0x0142` e `0x01D4` (`AnswerNumber` e `AnswerText`; vazio não envia), `0x01B3` (255 ou nome vazio apaga a ilustração), `0x00C4` (`Close()` sem envio) e `0x00F2` (envia `0x0193` na hora, ignora as listas `invType` 2 e o `0x00F8`). Remover os `Ignore`. (FR-6, FR-7, FR-11)
   *Done when:* os casos de número, texto, ilustração, loja e armazém de `OwnNpcDialogTests` passam.
 
 - [ ] **T3.8** [core] Em `OwnNpcDialog`: barra de progresso. `0x02F0` guarda a duração; o primeiro `Tick` fixa o prazo (`now + seconds`); vencido o prazo, envia `0x02F1` uma vez, só em `InGame` e com o personagem vivo; `0x02F2` descarta; `Close` não apaga a pendência e `Reset()` apaga. Remover os `Ignore`. (FR-12)
@@ -150,4 +150,4 @@
 - Num NPC de área e num vendedor: o personagem não fica preso (FR-8, FR-11).
 - Num script com `progressbar`: a conversa continua depois do tempo (FR-12).
 - Comparar o visual com o cliente original (critério §5).
-- Conferir no jogo se o armazém da guild usa o mesmo `0x00F2`/`0x00F7` (risco do plano §9).
+- Conferir no jogo se o armazém da guild usa o mesmo `0x00F2`/`0x0193` (risco do plano §9).
