@@ -66844,6 +66844,1122 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/make_character_ver2/bg_back2.tga",
+            "SourceHash": "e6e5b0a959e2fb260a4897d5d83fa62bde982686119d3897649745673e073ac4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bg_back2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bg_makebg.bmp",
+            "SourceHash": "e226fdac2925659b1fdff5f27b48b9827b2954a1e37e1cfa4b00f5c0248a21e1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bg_makebg.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_close_normal.bmp",
+            "SourceHash": "6d55609724ab20ca5e26d26fe02589d3c7dc94b10e44ddcbe8be03bc1feb9b9d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_close_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_close_over.bmp",
+            "SourceHash": "c4f73ba84ca8caa2fa098121458f65854b5d1919d8f5c73757291f5accf46825",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_close_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_close_press.bmp",
+            "SourceHash": "cfee30a7c199965c231e7a73c1fd0ce0daaa06062c136c1b4c437573cd79bd59",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_close_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_female_off.bmp",
+            "SourceHash": "66a3e51c1c4d2f85c45abe03d6d76c2421d3a9f36e760cad321859e98662f4fd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_female_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_female_on.bmp",
+            "SourceHash": "b289338336650d04b9fa3666f60c0f54a94da49997f84d848d9c97dc26f239ce",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_female_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_female_over.bmp",
+            "SourceHash": "47fb54156ac8a9f05f0e5dd1a62666a7d3f35b8d932e53b9aae55fcd1faf0dcc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_female_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_female_press.bmp",
+            "SourceHash": "d0beec4c3af9d5c4f6dc77356f431dab93d30594340fe5571f92aedb8f4b406f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_female_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_hairstyle_normal.bmp",
+            "SourceHash": "f8d435e0aa9d404e6280da94f7bf85bd192a2885c7b3f833d3141b5fe1a2f176",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_hairstyle_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_hairstyle_over.bmp",
+            "SourceHash": "c3ef143663401150a40f8d1b36e5721f897e69177582ec048803c94c1177f8a3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_hairstyle_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_hairstyle_press.bmp",
+            "SourceHash": "e649f9a6c54f33a578b8a24f0a3e2270597b1c69e931712c4022d459e5fb1737",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_hairstyle_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_hairstyle_select.bmp",
+            "SourceHash": "d1c7803f618c394c8e7e1f5a87df13802fffd16e5d8944e2562c84e610cd98ee",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_hairstyle_select.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_leftturn_normal.bmp",
+            "SourceHash": "e668e3c69e7bf285fb4073efc881d64af6e030d484bd15ec68a25493af77184f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_leftturn_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_leftturn_over.bmp",
+            "SourceHash": "5c4c53bb63ea2bd207059015a6f5a18cc26846ef3e3f72aaefd66be0ca49eac9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_leftturn_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_leftturn_press.bmp",
+            "SourceHash": "ddb86e60af27eda52066b49751927a7cfcea9a2c5671977431d116484f100755",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_leftturn_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_make_normal.bmp",
+            "SourceHash": "3068f1b2b8ebd0865e3ac4f2145217438ba3a500033237142582779fd8efae63",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_make_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_make_over.bmp",
+            "SourceHash": "70ab13cd13a9b8980aea4bff39fd6f8f0cb8ebf06eb03b267e5b557fc61e6274",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_make_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_make_press.bmp",
+            "SourceHash": "70ab13cd13a9b8980aea4bff39fd6f8f0cb8ebf06eb03b267e5b557fc61e6274",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_make_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_male_off.bmp",
+            "SourceHash": "81c819e758a536f491ac819ed2a24a68751dfc95b8859e0d5dada246d43180bf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_male_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_male_on.bmp",
+            "SourceHash": "d1f672120f9fa9ff5204f31e154225aad93c6f6bf74d1e124ff8878f7e82a9b1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_male_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_male_over.bmp",
+            "SourceHash": "fa90c0ce5e0ea8a2a35fb1ad4e88d4809ed22e412a138789866be92c8643741a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_male_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_male_press.bmp",
+            "SourceHash": "36abad814e54630ecbb348d06e31f6d4e5cdb6161f0d04a7d96bfae15e0ffdd0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_male_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_rightturn_normal.bmp",
+            "SourceHash": "f1f668e3058c01e9f43b74397c467f487427ea9a230b246d5bd1dd3d78c7e471",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_rightturn_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_rightturn_over.bmp",
+            "SourceHash": "4e1a15aacb155171af81f226aefc6632b9ab099ae0dca48ad7c00f9b01c1188f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_rightturn_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/bt_rightturn_press.bmp",
+            "SourceHash": "1abcd26c1918fdff21c6dcbd37067a2aa2fdca84dcda67f89c69b7e08894fb1d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/bt_rightturn_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color01_off.bmp",
+            "SourceHash": "758c185513d5a1adccf07719b852aa004dc98354b04ee1a02bc6086f92e1fce3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color01_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color01_on.bmp",
+            "SourceHash": "cce55806b6acec239ff1d71fae07f827b70e83ac5746ed0fb4d01056a96ac2d5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color01_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color01_over.bmp",
+            "SourceHash": "4c1926ba2e4026d15d6d89c566feac5ecc72ccc83cf74922f5393033785ce086",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color01_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color01_press.bmp",
+            "SourceHash": "2fb092d6595e6b698b71f8dd6a36700fc6b7867c7fdccabe680dd978414131fc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color01_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color02_off.bmp",
+            "SourceHash": "ee8d00a06116a89dcdb7c77c727c622e7a6b9f8817f0aed66b13a2c7f6c9ce22",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color02_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color02_on.bmp",
+            "SourceHash": "1784961e25300d5ff2ff2a6185a07532224758d4446c51faaedf2301cd30b5a5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color02_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color02_over.bmp",
+            "SourceHash": "69d6958e4fe62754a4b80ea9f174f85c33ab8dc51f7cdc169ef5d5739323506c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color02_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color02_press.bmp",
+            "SourceHash": "7801676b372786cf977552b5d0206ca2f985f05b96dec95642ad38a009cb882d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color02_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color03_off.bmp",
+            "SourceHash": "5079a7860e6c1cf5a5e85535ec7b153f51beb8a6fbbfa43daa925f039863ef39",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color03_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color03_on.bmp",
+            "SourceHash": "0bdd63110ee98bd2cf55d3785bc731cacad6eb6153cce13fa73d557befb7e059",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color03_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color03_over.bmp",
+            "SourceHash": "af65fc2303a07e5c5e23f8b5c1784a441178a3d579f2c23642911aa2e054755c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color03_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color03_press.bmp",
+            "SourceHash": "2f952c677342cc5283c452b07a971772c1713400667bfefe4feda5cd80af469b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color03_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color04_off.bmp",
+            "SourceHash": "d74d71ec5195b3504e53b8899382ff1acbf6c31ac8ab6efe1bfcfebe0726d82d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color04_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color04_on.bmp",
+            "SourceHash": "d86cacc2503896f5dec45d50e2661a272ced579341f3fdebf9a17341672fae4a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color04_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color04_over.bmp",
+            "SourceHash": "94fd762072c9fa4b600f07a326c956905ce24ee7b3287ea9d66275cfff8e5609",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color04_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color04_press.bmp",
+            "SourceHash": "1a128a69e4ca7a1419ac2636d1b26c4edc4ad9d33b98d365960eff8e7cc8db93",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color04_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color05_off.bmp",
+            "SourceHash": "0914b3bffcfd26e7378502235df66c6fb116d1b3c53118dac2036e3288dc4305",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color05_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color05_on.bmp",
+            "SourceHash": "b5c24981ea1371dfd7c9fe8b54a17f37127bff1ad6cd9a262bac6ee7d64b5122",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color05_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color05_over.bmp",
+            "SourceHash": "d37d33d5ca00e646fb42e3e588b4d0613477ffcfbfeb3a7f4389b8f8644606fa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color05_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color05_press.bmp",
+            "SourceHash": "07bcc3fa96a25dd5884ad59d1209a31d29e41422509c38735d2136b8dbdd4f3e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color05_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color06_off.bmp",
+            "SourceHash": "791983eca251f11cce6d11eac57178d1557ccac36ede396d5651614ce2c6b27d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color06_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color06_on.bmp",
+            "SourceHash": "c13bca10ea0b2c7c76891e28240c1e6b8e0b1a14a9ad108b1e610c428ae79924",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color06_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color06_over.bmp",
+            "SourceHash": "3e4122559d126574a30f9db82ba89d5682592b79549d024f6b9925e5950a3bf7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color06_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color06_press.bmp",
+            "SourceHash": "b918332fac26c806a0e33ddecbd98403c89480d9ffa2ae7e50d4901a55fc56c1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color06_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color07_off.bmp",
+            "SourceHash": "1f99a452829c7b14e75ec82fb263a5ed1da7859f80aea5b00153cc239216eb42",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color07_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color07_on.bmp",
+            "SourceHash": "0aff36aecb8446826a05d5e73ea5bf165b461c032934e1872c5da0fa9c41d457",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color07_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color07_over.bmp",
+            "SourceHash": "aab83ab5b785019d292816eaddc06502188906b2e31f924ff615f28343fb1e6f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color07_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color07_press.bmp",
+            "SourceHash": "22898c2794891e0876f528f0cd32ac1c9c50d4c15a0cc6b3e7c6da2f672512ec",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color07_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color08_off.bmp",
+            "SourceHash": "2fe37c48f39a291f08d0cb74efa779c9e1e14abab7a6996b4b7484f3cf59b129",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color08_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color08_on.bmp",
+            "SourceHash": "91f0274d1d16fbfe8b2eaff0677106907c9c5e7996489c208c7f4d256cb0dcbe",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color08_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color08_over.bmp",
+            "SourceHash": "ba31ba4609b3e85c188517ef9311d1f9cf8cfc9844d22f4f95e5bcebcf5b3a9a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color08_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color08_press.bmp",
+            "SourceHash": "b3f7f4da9ded209c4bd1bf267ac5a005030d0e86bf25c81aeb970487b4eb248b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color08_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color09_off.bmp",
+            "SourceHash": "b6cf3c0c529d56453ad41c98376ec4b352ff3017e2b1d3545dd8ea7e8e2d3e33",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color09_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color09_on.bmp",
+            "SourceHash": "1841e29b832175ea57e140ee167374222ac86da56c727050824114867df19f57",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color09_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color09_over.bmp",
+            "SourceHash": "7883acdd1390db6d4db5579a8a2b27f57332b5efe6015bddfcc3e95f177d057b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color09_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/color09_press.bmp",
+            "SourceHash": "7a8ececd1846f149dc63a40014a7a5c8462d8f8547b1408a4484362cba8555ac",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/color09_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_doram_off.bmp",
+            "SourceHash": "eb04d7a9e285c024aab0b0d9da986ed7b96add99cf612290d578aec4de10f398",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_doram_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_doram_on.bmp",
+            "SourceHash": "2ef4c2098bf9e87af8c378989eda6721fbe0d267aaa8d5b26bcb5063601a2c20",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_doram_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle01.bmp",
+            "SourceHash": "ba4597ec40d166dc5001869aa9588a726317ce0f6576ea9a506d8cf1b28f4e4d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle02.bmp",
+            "SourceHash": "405e23047c72bc2d1bdbb30e062050a50779e32c6cfe9454b716adcc73216e84",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle03.bmp",
+            "SourceHash": "d2f84146ae6fe0f7535945ea29e4146076c1518af98f455a41f73af739d4dc00",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle04.bmp",
+            "SourceHash": "7e07fd8fb0c9eca1477b13a2eccbecb7b279c74b6e3d0da2b680ef5cd6441190",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle04.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle05.bmp",
+            "SourceHash": "34804c61e4cff98c63f4704fd95361a269559a85affac0c238616ce3003f3f93",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle05.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle06.bmp",
+            "SourceHash": "7733a9d2225c84774b8174fd0224d35178372d740b4e0b766934bc55117451ef",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle06.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle07.bmp",
+            "SourceHash": "c77380fba002439347310e6d5b8732113c222fa74c34c23a8d606d5f20faf6e4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle07.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle08.bmp",
+            "SourceHash": "533532d5e27904af84c637e357787a99265ef83b09080b0881171ac77e9d241e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle08.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle09.bmp",
+            "SourceHash": "df0a5ef3a871c8ac4ffe698a15dd8fcaa76bb450cf1dd447ea5660c079ad476d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle09.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle10.bmp",
+            "SourceHash": "5f615a8fc2fc9e733c15ba2a6467e6cb9db2807585046769e8a56676e299bbf8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle10.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle11.bmp",
+            "SourceHash": "4d35a36f5303afb932a26af7e0bade19376dfb033c3fed0fc013d2dbcaa212b0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle11.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle12.bmp",
+            "SourceHash": "70d667f16aa68f1ba0487d10de31ae1d27a4987feab20b022546830e67abd3af",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle12.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle13.bmp",
+            "SourceHash": "29e9da99b51bf5d3474ed63f5efdb3804ffd4f0a7c4da15557ef0ddd80b7a235",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle13.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle14.bmp",
+            "SourceHash": "f650417fcef641175e5fafac714b9de2faa65137a3bd456dabef37d3a95ef55a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle14.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle15.bmp",
+            "SourceHash": "0fcb0729fcf16a3634a0bc353c38a80977f0e55881c4acf398636b90e33f075c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle15.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle16.bmp",
+            "SourceHash": "65b84533f25c899b622d5e0b112726fb8f13caf6fc4b4c4027c852a2e4d891de",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle16.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle17.bmp",
+            "SourceHash": "bd7f3622b522172d7ba1cf4a6adb6087355d0c3b38f6a1e26033c353c80b7c14",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle17.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle18.bmp",
+            "SourceHash": "95a1a4c8a86ddecd154e3a756807a194452e3a44efdfb0a8486a2f43823fa036",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle18.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle19.bmp",
+            "SourceHash": "ed48e3463bf7d5ace70ef3c93ace09e4cf5358a2020afa65e635345d5eb00fd2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle19.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle20.bmp",
+            "SourceHash": "072fae272d92cc07163bdbbd0c24c4169fe0894ccd61303a8c4b418f4235132e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle20.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle21.bmp",
+            "SourceHash": "0ac786d3d64a0d9fc681a66fb976e035e0772c2f58ac72e18957abb89cb59610",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle21.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle22.bmp",
+            "SourceHash": "136def146a4351a8f10ab4816183adb75727fdd930bcbe9b7636e3214078694a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle22.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle23.bmp",
+            "SourceHash": "c727f07f0ebe29088f4748d4c5527e05ee886bcdc6708d3da34f85080897e640",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle23.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy01.bmp",
+            "SourceHash": "00a2cea2716bbf7e146f28fa080183530b6fe9b2a0b23da259df3eccd0f8b4fa",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy02.bmp",
+            "SourceHash": "50122ffe6d81f9719f1cddb91ceedc8c4957c37a234c1d8d0ce18b329554ec34",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy03.bmp",
+            "SourceHash": "170b144dc3952fc7df2ca722ea6925382a37ffa50a4d2d3db163343cfa0e5754",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy04.bmp",
+            "SourceHash": "bbd77919e09d915e32bdd60175f0db72755d7d0add45a24af01d0fbe9ece8d6b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy04.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy05.bmp",
+            "SourceHash": "747fb359785f155f9e07f364f3c73bb206e5d996fd5fff76c66e992cb4d585e5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy05.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy06.bmp",
+            "SourceHash": "5c329e124514f5bb3d8938f208c5b552a74c0503f9da4dc5c3030f9e55710ab4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramboy06.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl01.bmp",
+            "SourceHash": "77428a38d3ebc0b8e61cab7422a50be4fb5ace3444e9a04892e6fdb592e25aae",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl02.bmp",
+            "SourceHash": "bf83ec48dedcb3d8bc38121bb3fe7d5f615dd270c125c8101076b5acf0e3734a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl03.bmp",
+            "SourceHash": "fbeeb68e6dd816bee3344a9434e8d24ba046ef553f030a5abd90e49476c7d050",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl04.bmp",
+            "SourceHash": "c5b2867591f11ddb4bc8abba009800207e423822d443d8f49de090028f950c3b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl04.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl05.bmp",
+            "SourceHash": "7cf1be6492ab94e9712eab5819ed8496eb19d75b22510663767f2424a1e6e2c2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl05.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl06.bmp",
+            "SourceHash": "a37f990350f37c4b464cfbf332759817a40e65d4650df21b24154321a43a7161",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_doramgirl06.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl01.bmp",
+            "SourceHash": "9e95265523ffca3b63462a8119be2bac40b5de6ba92f6c49156ab663b11e7ff4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl02.bmp",
+            "SourceHash": "84419002ad501bc1294ebe37040c68ae085e36b26e9fd5c48e687b376092e8ef",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl03.bmp",
+            "SourceHash": "e4b6a466c655e43d764db170b4e33d3f4d764113c167d3613890058c10204808",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl04.bmp",
+            "SourceHash": "e83444645e3663f6dec6513c2a7ab6eef691432ceab088be258e6c0b7417c2fb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl04.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl05.bmp",
+            "SourceHash": "5224dd4f5a4fed53b19c84db2085e26f94ad9339b62cd33783b7899ace94ee59",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl05.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl06.bmp",
+            "SourceHash": "674162c2d558f44cc27b8f025c60b438b52f39661679ab0eb37c769b23a3c01a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl06.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl07.bmp",
+            "SourceHash": "679d9620349df9309a0c769e7212a44a17d571433d95aa8b1343e7008231fb9a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl07.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl08.bmp",
+            "SourceHash": "d033a39240d11b0558a5961ac4ec6b6f1e58d668757065b743cfc28a6d2d1b79",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl08.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl09.bmp",
+            "SourceHash": "abe1270ff8bca40ac689a141f1477f1f4c5a95909d3265b2bc6837e37b6304ae",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl09.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl10.bmp",
+            "SourceHash": "052963cd0ca4a945f622b1dea3cfa87d34d47406dbbcf20236cfc3c6e1b850b9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl10.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl11.bmp",
+            "SourceHash": "3f75926d4f63a7b85878a2154412005a7b6604e99deba115c057aee2e33686ee",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl11.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl12.bmp",
+            "SourceHash": "2238700449a942b6b9d5adfc5d2e27478f7668db3bc64c7506eb905f4b05cf40",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl12.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl13.bmp",
+            "SourceHash": "accdfc5bfba218457702e600834da8a817e80022c8c14355d6985e89d2966320",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl13.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl14.bmp",
+            "SourceHash": "257f5edf236fd811bac19e86142cfe7c3448cf3235f590691a4ab5f8795eca91",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl14.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl15.bmp",
+            "SourceHash": "8497ba431137dc585eccf5f3fd3a477e16648a81de67ccc259ad9489661f114a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl15.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl16.bmp",
+            "SourceHash": "44fe311863d2b5d8c611b392fec46d799b24d84040d83e13e16847b49a6e231d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl16.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl17.bmp",
+            "SourceHash": "977b2369cdfaec2686ce31def378f6de10bef1eb4907a5bed698ae57fde122be",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl17.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl18.bmp",
+            "SourceHash": "c157efff9269a023679268569e1e2a2e9522784635d40212bc5dd546f6306977",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl18.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl19.bmp",
+            "SourceHash": "cf3e445c5eb60ae67d3ac5cc9c1bc7bb53766cbef5dff1dddce91f42871790db",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl19.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl20.bmp",
+            "SourceHash": "b69029679b5c02fd64480541a6f7fe3b26b0540c707193dfb328336114d7ad9e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl20.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl21.bmp",
+            "SourceHash": "ce42955ed8037d1a07db82a91064e482bc7c05d211c83f96a1e2f620c1c3eda7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl21.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl22.bmp",
+            "SourceHash": "81e1d22bd99b067d7027ec9668ed16c42b0654316eeeea96322e36b4ec1dd3b4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl22.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_hairstyle_girl23.bmp",
+            "SourceHash": "166263a8c09bb78df86ec5ef9fc1b5d2511335627551d8a309b769bdea1256ae",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_hairstyle_girl23.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_human_off.bmp",
+            "SourceHash": "c3a367272cf744d085644307107ffd0bcad2e8818f3f0bdf5766d3f730cc8862",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_human_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/make_character_ver2/img_human_on.bmp",
+            "SourceHash": "a9e5601606c9202469f33f61fca3bcd473e0f35c10c440c2aadcb837963bdceb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_human_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/scroll0bar_down.bmp",
             "SourceHash": "d0f5ba64bfca4c9f5c48c6f33b0571ccdd8772ab0271298ba7ad2dfac6189fba",
             "Rules": 2,
@@ -66894,6 +68010,357 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/scroll0up.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_cancel_out.bmp",
+            "SourceHash": "e6a43c6d0092dad5dee5bf93be001baf2a149487635377388ff7ce24d61ccbc9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_cancel_out.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_cancel_over.bmp",
+            "SourceHash": "adcd957a0ff0de88bd86196e2f8cc926131ee6d29ce6b9a677b673bd1c5dbabc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_cancel_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_cancel_press.bmp",
+            "SourceHash": "0c442e730be95ebed6332a014b9e0f57d0398bd7e3d36cbea06861a1faaa961f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_cancel_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_disable.bmp",
+            "SourceHash": "86ecb67591878d2bcbe74eeb928c6c9e4b5e12584d283585e9bdef7c7d3829d9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_disable.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_out.bmp",
+            "SourceHash": "3d8886b79299e92db60f6a32f26e4efc656bad2fcc0a7c7c566fa8da46695ce0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_out.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_over.bmp",
+            "SourceHash": "d4379603f00e6c18f0e35020c06c60522fdeefdd1ddbfe35fa6a8911b849eabc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_press.bmp",
+            "SourceHash": "3351a9bc1d40d7d4288e95219c0ec28c51e1749291e71322bb0c5905b721d6dc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_reserve_out.bmp",
+            "SourceHash": "6481ed4b20b6f0e496b52031f8b846886f01edcfcd03c3cf9880696dbfe6f95a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_reserve_out.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_reserve_over.bmp",
+            "SourceHash": "565d8082bba89858789724e8f7def19143f42ae5af6a06c9c42038038c574bf8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_reserve_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character/btn_delete_reserve_press.bmp",
+            "SourceHash": "909ebbd8fc2799d1e73910e9d31fe2e38748df8b0baba789292fd7bc794ecdf6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character/btn_delete_reserve_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bg_back1.tga",
+            "SourceHash": "6c6417d6e21647837b1181a847a3cb893db89a1c2403f950d4d46a83c32b1202",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bg_back1.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_close2_normal.bmp",
+            "SourceHash": "80cff0c178f0730860094834723ad5dcd3cfabc9bb0c962d2c1c6219b20007b1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_close2_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_close2_over.bmp",
+            "SourceHash": "e0d5de4797dd2e1abeb36c9e35da3831141bbde1889605f12da07311f9957f34",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_close2_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_close2_press.bmp",
+            "SourceHash": "0e43feb720e2a9e07642e3ac4028638ac8579580757a6a1c1125380eb5f463a5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_close2_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_gamestart_off.bmp",
+            "SourceHash": "469115853185365c04e25f607e97939c38ab9ed2a06836f3fc4529535d50ef33",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_gamestart_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_gamestart_on.bmp",
+            "SourceHash": "ba18caf9657d217b6ab0868bc11cdb0d1aa948f093e36c8509bc09cea542f05e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_gamestart_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_gamestart_over.bmp",
+            "SourceHash": "f64a3bd8d97ab3432f081368f97220e5d1502fba1d45485e81d8f5f2152de78a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_gamestart_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_gamestart_press.bmp",
+            "SourceHash": "4a171dd4a1f8293c0362559f68adc8c73e2c0cd27a5002da81d64a6015983d96",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_gamestart_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_info_normal.bmp",
+            "SourceHash": "ddb159fd4f566de2d1809df00f9bdffd75710f89d0149b330d6d31cd9eebafb1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_info_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_info_over.bmp",
+            "SourceHash": "bbb854b904c0f2bd46e1f1e4810d905bc31cb9c73979156cadc5dad5d4eb496d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_info_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_info_press.bmp",
+            "SourceHash": "183ec52e06ffff682be0e0f642447d2461ae6d390031a569451bdde75c3e381e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_info_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_left_off.bmp",
+            "SourceHash": "61c6af7ce171f575dbb8065f892db2f096247a5ba6c655f668823e4bf0ac5d58",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_left_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_left_on.bmp",
+            "SourceHash": "2b8547661ea9d5310606b66d7d985feaba60efd0f75c98926ce93810f5fe88e2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_left_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_left_over.bmp",
+            "SourceHash": "a845d40efae1e1640deaf42c335860209bf8e2291aef951d4c06aa5aa4388447",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_left_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_left_press.bmp",
+            "SourceHash": "a845d40efae1e1640deaf42c335860209bf8e2291aef951d4c06aa5aa4388447",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_left_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_right_off.bmp",
+            "SourceHash": "6bc34897aeac52ed5d7032c8a5b1b52a10539949e3958c00146bc1f7c2baf54f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_right_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_right_on.bmp",
+            "SourceHash": "1b3ac5e9431682a3221ddeb042977da738f22a473c1ebbf4e31c6650ca7732ea",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_right_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_right_over.bmp",
+            "SourceHash": "c1b0b1e4add4ecea5522871aa4e9a9cc69f35bef0107c5d2c0eb117941e582ec",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_right_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/bt_right_press.bmp",
+            "SourceHash": "c1b0b1e4add4ecea5522871aa4e9a9cc69f35bef0107c5d2c0eb117941e582ec",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/bt_right_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_info.bmp",
+            "SourceHash": "9a4272fb10b92ecbf1e20c84a61b111098a23ef9db55658489cb91bd7bb31371",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_info.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot2_normal.bmp",
+            "SourceHash": "fb9c5d38f4c75b56f8c426b78bf97d8e9d2840975ed681c98532f6e45cb8dddc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot2_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot2_over.bmp",
+            "SourceHash": "caddc4f7dfff5017f990854bb94a8384f6fe9cfd047bea710794ed90817f34b7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot2_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot2_press.bmp",
+            "SourceHash": "88426e0754f3cba1a4ad6ff8d0f6730ca8be2c18ff3ca85027217de25ed6cc4d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot2_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot2_select.bmp",
+            "SourceHash": "c99b76ac14fe60959aed9e29d232e3a8be9283d10b80aa633f76f3f6fb86b1fc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot2_select.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot_lock.bmp",
+            "SourceHash": "db7cdfdfde164bf8ee363279cdc7d26004d86e23e02179076fe5cedbb95684b7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot_lock.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot_normal.bmp",
+            "SourceHash": "c032b46f2e44c733ea1130b43d13c26e5b005fe50af3361f091591ae67da9cd3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot_over.bmp",
+            "SourceHash": "f9d5987e487a41af0980af02e9a5e4fca83dd4a58199a882065657c76f35b7be",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot_press.bmp",
+            "SourceHash": "d0c113cf3a7a10fdd9d87f53b3b66948dd7f7a1267ceb0bc146b88a40363ba13",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/select_character_ver3/img_slot_select.bmp",
+            "SourceHash": "9db76d333efe6e252f573277558cd3fba84bbdfd7384a4bac956712a5311485b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/select_character_ver3/img_slot_select.png"
             ],
             "Dependencies": []
         },

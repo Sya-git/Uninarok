@@ -161,7 +161,7 @@
 - [x] **T4.4** [core] Estender `RoFrontSkinImporter` com as peças de seleção (`select_character_ver3/`, `select_character/` para os botões de exclusão) e de criação (`make_character_ver2/`). Sem alterar `UiSkin` nem `RoUiSkinImporter`. (FR-9, FR-13)
   *Done when:* o importador compila e lista as novas peças no log.
 
-- [ ] **T4.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e regenerar `Data/UI/FrontSkin.asset` com as peças de seleção e criação. (FR-9, FR-13)
+- [x] **T4.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e regenerar `Data/UI/FrontSkin.asset` com as peças de seleção e criação. (FR-9, FR-13)
   *Done when:* o asset tem as referências de seleção e criação; peças nulas listadas no log.
 
 - [ ] **T4.6** [core] Implementar `CharacterSelectView`: grade (`CharacterGridModel`) e painel com mapa, classe, nível, EXP, HP, SP e os 6 atributos do selecionado; setas e clique selecionam; duplo clique, Enter ou iniciar chamam `SelectCharacter`; recusa mostra o motivo e fica na seleção; último personagem em `Uninarok.Front.LastCharacter.<accountId>` e reselecionado; Esc pede confirmação e chama `ReturnToLogin`. (FR-10, FR-11, FR-14)
