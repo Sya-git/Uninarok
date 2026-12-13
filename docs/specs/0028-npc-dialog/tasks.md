@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **How to use this file**
 - Pré-requisitos já entregues, não recriar: tarefa base, 0021 (`OwnInput.NpcPressed`, cursor, `ItemDatabase`) e 0023 (`UiRoot.Keyboard`, `UiDialogs`).
@@ -18,7 +18,7 @@
 
 ## Fase 1: Pacotes e texto de tamanho variável (plano P1)
 
-- [ ] **T1.1** [core] Escrever os testes de `WireText.ReadString` e `WriteString` (`WireTextTests`), com `[Ignore("pending T1.2")]`. Cobrir: leitura para no primeiro NUL; escrita com NUL e zeros no resto; corte do excesso; caractere fora do Windows-1252 vira `?`; acentos. (FR-3, FR-6)
+- [x] **T1.1** [core] Escrever os testes de `WireText.ReadString` e `WriteString` (`WireTextTests`), com `[Ignore("pending T1.2")]`. Cobrir: leitura para no primeiro NUL; escrita com NUL e zeros no resto; corte do excesso; caractere fora do Windows-1252 vira `?`; acentos. (FR-3, FR-6)
   *Done when:* `WireTextTests` existe com esses casos, todos ignorados, e o projeto compila.
 
 - [ ] **T1.2** [core] Implementar `WireText.ReadString` e `WriteString` em `Scripts/Networking/Runtime/Text/WireText.cs`; remover o `Ignore` de `WireTextTests`. (FR-3, FR-6)

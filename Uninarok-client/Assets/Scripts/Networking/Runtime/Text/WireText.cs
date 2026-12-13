@@ -1,3 +1,4 @@
+using System;
 using Unity.Collections;
 using Uninarok.Networking.Core.Wire;
 
@@ -39,6 +40,14 @@ namespace Uninarok.Networking.Text
 
         /// <summary>Like <see cref="Write(ref PacketWriter, int, in FixedString32Bytes)"/> but every non-ASCII character becomes '?' (for example character names).</summary>
         public static void WriteAscii(ref PacketWriter w, int wireBytes, in FixedString32Bytes value) => WriteCore(ref w, wireBytes, in value, true);
+
+        /// <summary>Lê um texto de tamanho variável, até o primeiro NUL (SPEC-0028, plano 4.1).</summary>
+        public static string ReadString(ReadOnlySpan<byte> bytes) => throw new NotImplementedException();
+
+        /// <summary>
+        /// Escreve um texto de tamanho variável em <paramref name="wireBytes"/> bytes, que incluem o NUL (SPEC-0028, plano 4.1).
+        /// </summary>
+        public static void WriteString(ref PacketWriter w, int wireBytes, string value) => throw new NotImplementedException();
 
         private static void ReadCore<T>(ref PacketReader r, int wireBytes, ref T value)
             where T : unmanaged, INativeList<byte>, IUTF8Bytes
