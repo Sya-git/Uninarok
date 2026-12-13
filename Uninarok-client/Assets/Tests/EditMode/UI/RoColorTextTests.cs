@@ -3,7 +3,6 @@ using NUnit.Framework;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0028 FR-3; PLAN-0028 4.4 e 6.
-    [Ignore("pending T2.2")]
     public class RoColorTextTests
     {
         private const string EscapedLt = "<noparse><</noparse>";
