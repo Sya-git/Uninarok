@@ -37,6 +37,7 @@ namespace Uninarok.World
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         WalkPath _path;
+        ActionLock _locks;
 
         internal OwnCharacter(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -59,10 +60,10 @@ namespace Uninarok.World
         // ---- trava (SPEC-0028 FR-8) ----
 
         /// <summary>Algum <see cref="ActionLock"/> está ligado.</summary>
-        public bool Locked => false; // T3.2
+        public bool Locked => _locks != ActionLock.None;
 
         /// <summary>Liga ou desliga um motivo de trava.</summary>
-        public void SetLock(ActionLock value, bool on) { } // T3.2
+        public void SetLock(ActionLock value, bool on) => _locks = on ? _locks | value : _locks & ~value;
 
         // ---- walk (FR-9) ----
 
@@ -94,6 +95,7 @@ namespace Uninarok.World
         public WalkRequestResult CheckWalk(int x, int y)
         {
             if (!TryGet(out var model, out int slot)) return WalkRequestResult.NotInGame;
+            if (Locked) return WalkRequestResult.Locked;
             ref readonly var own = ref model[slot];
             if (own.State == EntityState.Dead) return WalkRequestResult.Dead;
             if (own.State == EntityState.Sitting) return WalkRequestResult.Sitting;

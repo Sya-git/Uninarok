@@ -42,7 +42,7 @@ namespace Uninarok.World.Tests
 
         // ---- andar ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void ActionLock_Walk_Locked_SendsNothing()
         {
             Lock();
@@ -53,7 +53,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void ActionLock_Walk_Unlocked_SendsAgain()
         {
             Lock();
@@ -63,7 +63,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _r.Count(PacketIds.REQUEST_MOVE));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void ActionLock_Flags_LockedWhileAnyIsOn()
         {
             Assert.IsFalse(Own.Locked);
