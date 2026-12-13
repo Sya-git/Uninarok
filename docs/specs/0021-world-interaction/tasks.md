@@ -150,6 +150,9 @@
 - [x] **T4.11** [core] Cria `TargetBinder` (parte dos nomes; `WorldBootstrap` não muda): carrega `ClientMessageTable`, `ItemDatabase` e `ClientTitleTable`; cria a `TargetNamesView`; chama `Names.Request` quando o alvo muda; `MapChanged` e `WorldLeft` escondem os nomes; falha ao carregar um dado gera um `LogError` e o resto segue; `OnDestroy` libera os handles. (FR-7, FR-8, FR-9, FR-10, FR-11)
   *Done when:* em PlayMode, passar o mouse sobre um monstro sem servidor não gera exceção, e `OnDestroy` deixa zero handles Addressables abertos.
 
+- [x] **T4.12** [quick] Acrescenta `UNIT_NAME_ACK` e `UNIT_NAME_ACK_NPC` à lista esperada de `RouterTests.EveryIncomingPacketInScope_IsRouted`. (FR-7, FR-8)
+  *Done when:* os testes de `RouterTests` passam.
+
 ## Fase 5: Avisos de coleta
 
 - [x] **T5.1** [core] TF: escreve `WorldSession_ItemAdded_OnSuccessOnly` e `OwnCombat_PickupRefused_OnlyAfterRetry` (EditMode) com stubs de `ItemGain`, `WorldSession.ItemAdded`, `OwnCombat.PickupRefused` e `PickupMessages.MessageId`. `[Ignore("pending T5.2")]` e `[Ignore("pending T5.3")]`. (FR-13, FR-14)

@@ -110,6 +110,7 @@ namespace Uninarok.Networking.Tests
                 PacketIds.SKILL_COOLDOWN, PacketIds.STATUS_CHANGE, PacketIds.UNIT_SNAP, PacketIds.STATUS_CHANGE_END,
                 // SPEC-0020
                 PacketIds.HOTKEY_LIST,
+                PacketIds.UNIT_NAME_ACK, PacketIds.UNIT_NAME_ACK_NPC,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);
