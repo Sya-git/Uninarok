@@ -75,6 +75,13 @@ namespace Uninarok.Networking.Tests
             _char.OnConnected();
         }
 
+        // SPEC-0023 FR-7: a lista seguida do 0x08B9 com estado OK, como o servidor envia; libera os comandos da seleção.
+        private void PassPinGate()
+        {
+            _client.Deliver(CharacterData());
+            _client.Deliver(TestPackets.PinLoginState(0));
+        }
+
         // ---- opening request and the 4-byte echo (FR-3) ----
 
         [Test]
@@ -174,6 +181,7 @@ namespace Uninarok.Networking.Tests
             EnterAndConnect();
             _client.ClearRecords();
             _client.Status = ConnectionStatus.Connected;
+            PassPinGate();
             _char.RequestCreate(new CharacterDraft(new FixedString32Bytes("Hero"), 1, 3, 7, 4001, AccountSex.SEX_MALE));
 
             Assert.AreEqual(1, _client.SentCount(PacketIds.CREATE_CHARACTER));
@@ -217,6 +225,7 @@ namespace Uninarok.Networking.Tests
             EnterAndConnect();
             _client.ClearRecords();
             _client.Status = ConnectionStatus.Connected;
+            PassPinGate();
             _char.RequestSelect(2);
 
             Assert.AreEqual(2, _ctx.SelectedSlot);

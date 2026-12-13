@@ -69,6 +69,7 @@ namespace Uninarok.Networking.Tests
             ToConnectingToChar();
             _client.RaiseConnected(ConnectionRole.Character);
             _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
+            _client.Deliver(TestPackets.PinLoginState(0));     // SPEC-0023 FR-7: PIN OK libera os comandos da seleção
         }
 
         private void ToCreatingCharacter()

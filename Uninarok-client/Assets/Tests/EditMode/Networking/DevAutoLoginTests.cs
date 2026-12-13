@@ -64,6 +64,9 @@ namespace Uninarok.Networking.Tests
         private void CharServerReady(bool withCharacter)
         {
             _client.RaiseConnected(ConnectionRole.Character);
+            // SPEC-0023 FR-7: o driver seleciona assim que a lista chega; o PIN OK vai antes dela para o portão já estar aberto.
+            // Sem personagem, cada teste entrega o estado do PIN depois.
+            if (withCharacter) _client.Deliver(TestPackets.PinLoginState(0));
             if (withCharacter) _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
             else _client.Deliver(TestPackets.CharacterData());
         }

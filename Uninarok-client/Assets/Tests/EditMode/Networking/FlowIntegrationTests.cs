@@ -10,6 +10,7 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
+using Uninarok.Networking.Managers;
 using Uninarok.Networking.Packets;
 
 namespace Uninarok.Networking.Tests
@@ -166,7 +167,10 @@ namespace Uninarok.Networking.Tests
                 var echo = new byte[] { 0x81, 0x84, 0x1E, 0x00 };                                        // FR-3: raw bytes, not a packet
                 var meta = new byte[23]; meta[0] = 9; meta[1] = 9;
                 charPeer.Send(Concat(echo, Wire.Var(PacketIds.CHARACTER_DATA, Concat(meta, TestPackets.CharBytes(140593, "Poring", 0)))));
+                var pinOk = new byte[] { 0x01, 0x00, 0x00, 0x00, 0x81, 0x84, 0x1E, 0x00, 0x00, 0x00 };     // SPEC-0023 FR-7: seed, conta, estado OK
+                charPeer.Send(Wire.Fixed(PacketIds.PINCODE_LOGINSTATE, pinOk));
                 Assert.IsTrue(PumpUntilState(FlowState.CharSelection), "the echo bytes must not fault the stream");
+                Assert.IsTrue(PumpUntil(() => Flow.Character.PinState == PinState.Ok), "o 0x08B9 chega depois da lista");
                 Assert.AreEqual("Poring", Flow.Context.Characters[0].Name.ToString());
 
                 // 3. select the character: the server answers with the map endpoint

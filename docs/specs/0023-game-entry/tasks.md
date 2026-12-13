@@ -71,7 +71,7 @@
 - [x] **T1.18** [core] Criar `ReasonSource`, `ServerReason` e `FlowFailure.Reason`; ajustar as construções existentes de `FlowFailure`. `LOGIN_REFUSAL`, `REFUSE_LOGIN_3` e `REFUSE_LOGIN_R2` geram `ReasonSource.LoginRefusal` com o código. `NetworkFlow.Failure` passa a ser preenchido também em `Disconnected`. Remover os Ignores de T1.18 em `FlowTransitionTests` e atualizar `InGame_MapDisconnect_MovesToDisconnected_NotFailed`, que espera `Failure` nulo (plan §4.3). (FR-4, FR-18)
   *Done when:* os casos de motivo de recusa e de `Disconnected` passam; `ToString()` não é mais a única fonte do motivo.
 
-- [ ] **T1.19** [core] Ajustar os testes existentes de `NetworkFlow` e `CharacterManager` para injetar `0x08B9` com estado OK, antes do bloqueio do PIN. Sem mudança de produção. (FR-7)
+- [x] **T1.19** [core] Ajustar os testes existentes de `NetworkFlow` e `CharacterManager` para injetar `0x08B9` com estado OK, antes do bloqueio do PIN. Sem mudança de produção. (FR-7)
   *Done when:* as suítes `Networking.Tests` existentes passam sem alteração de resultado.
 
 - [ ] **T1.20** [core] Implementar em `CharacterManager`: `Pending`, `CharacterRequest`, `RequestFinished(pedido, result)`, `CharactersChanged`, upsert por `CharId` no `0x0B72` (nunca remove em página vazia), remoção só por `0x082A` com sucesso, prazo de exclusão (valor acima de 1.000.000.000 é timestamp absoluto, abaixo são segundos restantes) e `ReplySeconds` em `NetworkSettings`. Remover os Ignores de T1.20 em `CharacterRequestTests`. (FR-9, FR-12, FR-15, FR-16)
