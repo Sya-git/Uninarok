@@ -38,7 +38,7 @@ namespace Uninarok.Networking.Flow
 
             Context = new SessionContext();
             Login = new LoginManager(client, Context);
-            Character = new CharacterManager(client, Context, settings);
+            Character = new CharacterManager(client, Context, settings, clock);
             Zone = new ZoneManager(client, Context, clock, settings);
 
             _client.Connected += OnConnected;
@@ -95,19 +95,31 @@ namespace Uninarok.Networking.Flow
             _client.Connect(server.Host, server.Port, ConnectionRole.Character);
         }
 
-        public void CreateCharacter(in CharacterDraft draft)
+        public bool CreateCharacter(in CharacterDraft draft)
         {
-            if (State != FlowState.CharSelection) { Reject("CreateCharacter"); return; }
+            if (State != FlowState.CharSelection) { Reject("CreateCharacter"); return false; }
             BeginWaitingForReply(FlowState.CreatingCharacter);
             Character.RequestCreate(in draft);
+            return true;
         }
 
-        public void SelectCharacter(byte slot)
+        public bool SelectCharacter(byte slot)
         {
-            if (State != FlowState.CharSelection) { Reject("SelectCharacter"); return; }
+            if (State != FlowState.CharSelection) { Reject("SelectCharacter"); return false; }
             BeginWaitingForReply(FlowState.SelectingCharacter);
             Character.RequestSelect(slot);
+            return true;
         }
+
+        // SPEC-0023 plan 4.4 e 4.5: só a assinatura; a lógica vem nas tarefas T1.21, T1.22 e T1.23.
+        public bool SubmitPin(ReadOnlySpan<char> positions) => false;
+        public bool CreatePin(ReadOnlySpan<char> positions) => false;
+        public bool ChangePin(ReadOnlySpan<char> oldPositions, ReadOnlySpan<char> newPositions) => false;
+        public bool ReturnToLogin() => false;
+        public bool DeleteCharacter(int charId) => false;
+        public bool CancelDelete(int charId) => false;
+        public bool ConfirmDelete(int charId, ReadOnlySpan<char> birthDate) => false;
+        public bool MoveCharacter(byte fromSlot, byte toSlot) => false;
 
         /// <summary>The game finished loading the map scene. Valid in LoadingMap once the server accepted the entry.</summary>
         public void MapLoaded()

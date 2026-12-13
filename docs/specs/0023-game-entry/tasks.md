@@ -65,7 +65,7 @@
 - [x] **T1.16** [core] Implementar `PinScramble.Permutation(uint seed, Span<byte> table)` com o mesmo algoritmo de `pincode.cpp`. Remover o Ignore de T1.15. (FR-7)
   *Done when:* `PinScrambleTests` passa.
 
-- [ ] **T1.17** [core] Escrever `PinGateTests`, `FlowTransitionTests` e `CharacterRequestTests` conforme plano §6, com `[Ignore("pending T1.18")]`, `[Ignore("pending T1.20")]`, `[Ignore("pending T1.21")]`, `[Ignore("pending T1.22")]` ou `[Ignore("pending T1.23")]` por caso (casos de comando, `Pending` e tempo esgotado são da T1.23). (FR-4, FR-6, FR-7, FR-8, FR-9, FR-15, FR-16, FR-18)
+- [x] **T1.17** [core] Escrever `PinGateTests`, `FlowTransitionTests` e `CharacterRequestTests` conforme plano §6, com `[Ignore("pending T1.18")]`, `[Ignore("pending T1.20")]`, `[Ignore("pending T1.21")]`, `[Ignore("pending T1.22")]` ou `[Ignore("pending T1.23")]` por caso (casos de comando, `Pending` e tempo esgotado são da T1.23). (FR-4, FR-6, FR-7, FR-8, FR-9, FR-15, FR-16, FR-18)
   *Done when:* os três arquivos compilam; cada caso aparece Ignored com a tarefa correspondente.
 
 - [ ] **T1.18** [core] Criar `ReasonSource`, `ServerReason` e `FlowFailure.Reason`; ajustar as construções existentes de `FlowFailure`. `LOGIN_REFUSAL`, `REFUSE_LOGIN_3` e `REFUSE_LOGIN_R2` geram `ReasonSource.LoginRefusal` com o código. `NetworkFlow.Failure` passa a ser preenchido também em `Disconnected`. Remover os Ignores de T1.18 em `FlowTransitionTests` e atualizar `InGame_MapDisconnect_MovesToDisconnected_NotFailed`, que espera `Failure` nulo (plan §4.3). (FR-4, FR-18)

@@ -23,6 +23,9 @@ namespace Uninarok.Networking.Flow
         public int CharacterId;
         public byte SelectedSlot;
 
+        /// <summary>Prazo local de exclusão por <c>CharId</c>, em milissegundos do <c>IClock.NowMs</c> (SPEC-0023 plan 4.5).</summary>
+        public readonly Dictionary<int, long> DeleteDeadlines = new Dictionary<int, long>();
+
         // map server
         public MapEndpoint Map;
         public MapEntry Entry;

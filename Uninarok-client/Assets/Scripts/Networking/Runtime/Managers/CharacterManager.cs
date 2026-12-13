@@ -32,11 +32,14 @@ namespace Uninarok.Networking.Managers
         private bool _scheduleUnset;
         private long _nextPingAt;
 
-        public CharacterManager(INetworkClient client, SessionContext context, NetworkSettings settings)
+        /// <param name="unixNowSeconds">Relógio Unix usado para o prazo de exclusão; padrão: o do sistema (SPEC-0023 plan 4.5).</param>
+        public CharacterManager(INetworkClient client, SessionContext context, NetworkSettings settings, IClock clock,
+            Func<long> unixNowSeconds = null)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            if (clock == null) throw new ArgumentNullException(nameof(clock));
             _subscriptions = new Subscriptions(client);
             _onCharacterData = OnCharacterData;
             _onSlots = OnSlots;
@@ -57,6 +60,15 @@ namespace Uninarok.Networking.Managers
         public int LastMapEnterRefusal { get; private set; } = -1;
 
         public event Action<PinState> PinStateChanged;
+
+        // SPEC-0023 plan 4.4 e 4.5: só a assinatura; a lógica vem nas tarefas T1.20 e T1.21.
+        public PinGate PinGate { get; }
+        public uint PinSeed { get; }
+        public event Action<PinGate, PinError> PinGateChanged { add { } remove { } }
+        public CharacterRequest Pending { get; }
+        public event Action<CharacterRequest, int> RequestFinished { add { } remove { } }
+        public event Action CharactersChanged { add { } remove { } }
+
         /// <summary><c>Context.Characters</c> was filled from the server's list.</summary>
         public event Action CharactersReceived;
         /// <summary>A character was created and added to <c>Context.Characters</c>.</summary>

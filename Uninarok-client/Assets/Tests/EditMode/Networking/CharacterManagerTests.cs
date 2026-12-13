@@ -32,7 +32,7 @@ namespace Uninarok.Networking.Tests
             _client = new FakeNetworkClient();
             _ctx = new SessionContext { AccountId = 2000001, AuthCode = 0x11223344, UserLevel = 99, Sex = AccountSex.SEX_MALE };
             _settings = new NetworkSettings();
-            _char = new CharacterManager(_client, _ctx, _settings);
+            _char = new CharacterManager(_client, _ctx, _settings, new FakeClock());
             _charactersReceived = _creationSucceeded = _mapAssigned = 0;
             _creationFailures.Clear(); _mapRefusals.Clear(); _pinChanges.Clear();
             _char.CharactersReceived += () => _charactersReceived++;
@@ -385,9 +385,9 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void Constructor_RejectsNullArguments()
         {
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(null, _ctx, _settings));
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, null, _settings));
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, _ctx, null));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(null, _ctx, _settings, new FakeClock()));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, null, _settings, new FakeClock()));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, _ctx, null, new FakeClock()));
         }
     }
 }
