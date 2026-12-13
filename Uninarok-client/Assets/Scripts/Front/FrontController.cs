@@ -14,7 +14,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-1, FR-4, FR-18; PLAN-0023 4.8 e 5. Telas de entrada: a visível é derivada do estado do fluxo. A ordem de
+    // SPEC-0023 FR-1, FR-4, FR-18, FR-21; PLAN-0023 4.8 e 5. Telas de entrada: a visível é derivada do estado do fluxo. A ordem de
     // execução fica depois do UiRoot (-90), para a ModalLayer existir e o Enter já ter ido ao diálogo, e depois do
     // WorldBootstrap (10).
     [DefaultExecutionOrder(20)]
@@ -23,6 +23,7 @@ namespace Uninarok.Front
     {
         const string BlocksWorldClass = "ui-blocks-world";
         const string LoginTrack = "01";
+        const string ButtonSound = "버튼소리.wav";
 
         // Vazio: o da cena.
         public NetworkClient Client;
@@ -44,6 +45,8 @@ namespace Uninarok.Front
         bool _messagesLoaded;     // carga terminada: o handle é liberado no OnDestroy
         bool _failureNoticed;     // a falha atual já foi avisada
         bool _noticeOpen;         // o aviso está na tela, sem resposta
+        SoundCue _click;          // nulo: sem o som de botão
+        PreloadHandle _clickLoad;
 
         // Textos dos avisos; nulo até carregar (vale o texto fixo). Um teste traz a própria tabela, antes do Start.
         internal ClientMessageTable Messages { get; set; }
@@ -52,6 +55,9 @@ namespace Uninarok.Front
 
         // Um teste traz o próprio player, antes do Start; nulo: o do SoundSystem.
         internal IMusicPlayer Music { get; set; }
+
+        // Um teste traz o próprio centro, antes do Start; nulo: o do SoundSystem.
+        internal ISoundCentre Sounds { get; set; }
 
         // Teclas da tela visível: não disparam em Loading/None nem com diálogo.
         internal event Action TabPressed;
@@ -81,6 +87,7 @@ namespace Uninarok.Front
                 return;
             }
 
+            LoadClickSound();
             BuildRoot();
             if (Messages == null)
             {
@@ -102,7 +109,9 @@ namespace Uninarok.Front
                 _flow.Character.CharactersChanged -= MarkDirty;
             }
 
+            if (Root != null && Root.Dialogs != null) Root.Dialogs.ButtonClicked -= OnDialogButtonClicked;
             _root?.RemoveFromHierarchy();
+            if (_click != null) Sounds.Release(_clickLoad);
             if (_messagesLoaded) Addressables.Release(_messageLoad);
         }
 
@@ -211,6 +220,27 @@ namespace Uninarok.Front
             _servers.SetBusy(_flow.State == FlowState.ConnectingToChar);
         }
 
+        // FR-21: carregado já na entrada, para o primeiro clique não se perder esperando a carga.
+        void LoadClickSound()
+        {
+            Sounds ??= SoundSystem.Centre;
+            if (Sounds.TryResolve(ButtonSound, out _click))
+                _clickLoad = Sounds.Preload(new[] { _click }, PreloadScope.Session);
+            else
+                Debug.LogWarning("[Front] sem o som de botão '" + ButtonSound + "'; os botões ficam mudos");
+        }
+
+        void PlayClick()
+        {
+            if (_click != null) Sounds.PlayUi(_click);
+        }
+
+        // Só os diálogos de antes do mapa: sem tela do Front, o diálogo é do jogo.
+        void OnDialogButtonClicked()
+        {
+            if (Current != FrontScreen.None) PlayClick();
+        }
+
         // Primeiro filho da ModalLayer: abaixo dos diálogos, e opaca, para esconder o que está atrás.
         void BuildRoot()
         {
@@ -236,6 +266,10 @@ namespace Uninarok.Front
             _root.Add(_servers.Root);
             SubmitPressed += () => { if (Current == FrontScreen.ServerList) _servers.Submit(); };
             CancelPressed += () => { if (Current == FrontScreen.ServerList) _servers.Cancel(); };
+
+            // FR-21: depois de montadas as telas, para alcançar os botões de todas.
+            _root.Query<Button>().ForEach(button => button.clicked += PlayClick);
+            Root.Dialogs.ButtonClicked += OnDialogButtonClicked;
         }
     }
 }

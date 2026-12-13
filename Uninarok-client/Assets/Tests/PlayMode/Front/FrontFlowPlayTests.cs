@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.Collections;
+using Uninarok.Audio;
 using Uninarok.Audio.Testing;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
@@ -20,7 +21,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-4, FR-6, FR-18, FR-19; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-4, FR-6, FR-18, FR-19, FR-21; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -36,6 +37,8 @@ namespace Uninarok.Front.PlayTests
         FrontController _front;
         bool _mapReady;
         FakeMusicPlayer _music;
+        FakeSoundCentre _sounds;
+        SoundCue _click;
 
         [UnitySetUp]
         public IEnumerator SetUpFront()
@@ -67,6 +70,11 @@ namespace Uninarok.Front.PlayTests
             _front.Messages = messages;
             _music = new FakeMusicPlayer();
             _front.Music = _music;
+            _click = ScriptableObject.CreateInstance<SoundCue>();
+            _created.Add(_click);
+            _sounds = new FakeSoundCentre();
+            _sounds.Names["버튼소리.wav"] = _click;
+            _front.Sounds = _sounds;
             _front.Connect(_flow, () => _mapReady);
             frontObject.SetActive(true);
             yield return Frames();
@@ -259,6 +267,40 @@ namespace Uninarok.Front.PlayTests
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
+
+        [UnityTest]
+        public IEnumerator LoginButtonPlaysClickSound()
+        {
+            VisualElement front = _root.ModalLayer[0];
+            Assert.AreEqual(0, Clicks(), "antes de qualquer clique");
+
+            // Sem senha, o conectar só abre o aviso.
+            Press(front.Q("connect"));
+            yield return Frames();
+            Assert.AreEqual(1, Clicks(), "botão do login");
+
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.AreEqual(2, Clicks(), "botão do diálogo antes do mapa");
+
+            yield return LogInWithServers();
+            Press(front.Q("cancel"));
+            yield return Frames();
+            Assert.AreEqual(3, Clicks(), "botão da lista de servidores");
+
+            // No jogo, o diálogo não é do Front.
+            yield return EnterGame();
+            _root.Dialogs.Message("do jogo");
+            yield return Frames();
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.AreEqual(3, Clicks(), "diálogo no jogo");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // Toques do som de botão; o centro falso também registra o preload.
+        int Clicks() => _sounds.Calls.FindAll(call => call.Kind == SoundCallKind.PlayUi && call.Cue == _click).Count;
 
         List<VisualElement> Dialogs() => _root.ModalLayer.Query(className: "ui-dialog").ToList();
 

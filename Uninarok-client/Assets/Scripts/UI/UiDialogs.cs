@@ -26,6 +26,10 @@ namespace Uninarok.UI
             keyboard.Submit.Register(SubmitPriority, () => Answer(true));
         }
 
+        // SPEC-0023 FR-21: clique num botão de diálogo (não vale para Enter e Esc). Quem toca o som é quem assina: este
+        // assembly não referencia o de áudio.
+        public event Action ButtonClicked;
+
         public bool IsOpen => _open.Count > 0;
 
         // O fechamento vale até o fim do frame, para a tecla que fechou o diálogo não acionar outra coisa.
@@ -146,7 +150,11 @@ namespace Uninarok.UI
         // Sem skin: a imagem de btn_close traz o próprio texto.
         void AddButton(Dialog dialog, string text, bool accepted)
         {
-            var button = new Button(() => Answer(accepted)) { text = text, focusable = false };
+            var button = new Button(() =>
+            {
+                ButtonClicked?.Invoke();
+                Answer(accepted);
+            }) { text = text, focusable = false };
             UiSkin.ApplyButton(button, null);
             dialog.Buttons.Add(button);
         }
