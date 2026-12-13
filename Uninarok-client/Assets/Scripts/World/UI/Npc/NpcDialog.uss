@@ -64,6 +64,16 @@
     background-color: rgb(190, 210, 245);
 }
 
+.npc-input-box {
+    width: 280px;
+}
+
+.npc-input-box__field {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 12px;
+}
+
 .npc-button {
     flex-shrink: 0;
     margin-left: 4px;

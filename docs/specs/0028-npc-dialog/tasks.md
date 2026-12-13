@@ -119,7 +119,7 @@
 - [x] **T5.4** [core] Criar `NpcMenuView` (id `NpcDialog.Menu`): linhas em `ScrollView`, a primeira selecionada; clique seleciona; duplo clique ou OK escolhe; Cancelar; a seleção fica visível ao mover com as setas. (FR-5, FR-10)
   *Done when:* o projeto compila; duplo clique e setas são cobertos por `NpcDialogViewTests`.
 
-- [ ] **T5.5** [core] Criar `NpcInputView` (id `NpcDialog.Input`): `TextField` focado ao abrir, mais OK; número só com dígitos, até 10, limitado a `int.MaxValue`, vazio não envia; texto com `maxLength` 70. Segura `UiRoot.Keyboard.Capture()` enquanto aberta e solta no fim da conversa. (FR-6, FR-10)
+- [x] **T5.5** [core] Criar `NpcInputView` (id `NpcDialog.Input`): `TextField` focado ao abrir, mais OK; número só com dígitos, até 10, limitado a `int.MaxValue`, vazio não envia; texto com `maxLength` 70. Segura `UiRoot.Keyboard.Capture()` enquanto aberta e solta no fim da conversa. (FR-6, FR-10)
   *Done when:* o projeto compila; dígitos e captura são cobertos por `NpcDialogViewTests`.
 
 - [ ] **T5.6** [core] Criar `NpcIllustrationView`: elemento no fundo da `HudLayer` (`SendToBack`), `PickingMode.Ignore`, sem arrasto. Posições: 0 inferior esquerdo, 1 inferior centro, 2 inferior direito, 3 e 4 centro; 255 esconde. (FR-7)

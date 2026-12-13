@@ -10,7 +10,7 @@ using Uninarok.World.UI;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0028 FR-5, FR-10 (PLAN-0028 4.5 e 6): as vistas da conversa com NPCs, em um painel real.
+    // SPEC-0028 FR-5, FR-6, FR-10 (PLAN-0028 4.5 e 6): as vistas da conversa com NPCs, em um painel real.
     public class NpcDialogViewTests
     {
         sealed class Positions : IWindowPositionStore
@@ -80,6 +80,30 @@ namespace Uninarok.World.PlayTests
             }
             yield return Frames();
         }
+
+        // A tecla vai ao elemento focado, como na digitação.
+        static IEnumerator Type(VisualElement box, string text)
+        {
+            foreach (char c in text)
+            {
+                var focused = (VisualElement)box.focusController.focusedElement;
+                using (KeyDownEvent down = KeyDownEvent.GetPooled(c, KeyCode.None, EventModifiers.None))
+                {
+                    down.target = focused.Q<TextElement>() ?? focused;
+                    focused.SendEvent(down);
+                }
+                yield return null;
+            }
+            yield return Frames();
+        }
+
+        static bool HasFocus(TextField field)
+        {
+            var focused = field.panel.focusController.focusedElement as VisualElement;
+            return focused != null && (focused == field || field.Contains(focused));
+        }
+
+        static UiKeyboard Keyboard() => new UiKeyboard(() => Time.frameCount, () => false);
 
         static List<string> Options(int count)
         {
@@ -158,6 +182,105 @@ namespace Uninarok.World.PlayTests
                 Assert.AreEqual(i, menu.SelectedIndex);
                 AssertVisible(menu);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator Input_Number_TakesOnlyDigits_UpToTen_ClampedToInt_EmptyNotSent()
+        {
+            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles);
+            var numbers = new List<int>();
+            var texts = new List<string>();
+            input.NumberEntered += numbers.Add;
+            input.TextEntered += texts.Add;
+            input.Refresh(NpcPrompt.Number);
+            yield return Frames();
+
+            input.Confirm();
+            Assert.IsEmpty(numbers, "vazio não envia");
+
+            yield return Type(input.Box, "a1-0 b0.");
+            Assert.AreEqual("100", input.Field.value, "digitado, só entram os dígitos");
+
+            input.Refresh(NpcPrompt.Number);
+            Assert.AreEqual("100", input.Field.value, "o mesmo pedido mantém o digitado");
+
+            yield return Click(input.OkButton);
+            CollectionAssert.AreEqual(new[] { 100 }, numbers);
+
+            // Respondido, o pedido fecha; o seguinte abre a caixa de novo, focada.
+            input.Refresh(NpcPrompt.None);
+            input.Refresh(NpcPrompt.Number);
+            yield return Frames();
+            input.Field.value = "1x2y3";
+            yield return Frames();
+            Assert.AreEqual("123", input.Field.value, "colado, só ficam os dígitos");
+
+            input.Field.value = "";
+            yield return Frames();
+            yield return Type(input.Box, "999999999999");
+            Assert.AreEqual("9999999999", input.Field.value, "até 10 dígitos");
+            input.Confirm();
+            CollectionAssert.AreEqual(new[] { 100, int.MaxValue }, numbers);
+
+            input.Field.value = "abc";
+            yield return Frames();
+            input.Confirm();
+            Assert.AreEqual(2, numbers.Count, "só letras fica vazio e não envia");
+            Assert.IsEmpty(texts);
+        }
+
+        [UnityTest]
+        public IEnumerator Input_Text_AcceptsAnyCharacter_UpToSeventy_EmptyNotSent()
+        {
+            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles);
+            var texts = new List<string>();
+            input.TextEntered += texts.Add;
+            input.Refresh(NpcPrompt.Text);
+            yield return Frames();
+
+            input.Confirm();
+            Assert.IsEmpty(texts, "vazio não envia");
+
+            yield return Type(input.Box, "Olá 1!");
+            input.Confirm();
+            CollectionAssert.AreEqual(new[] { "Olá 1!" }, texts);
+
+            yield return Type(input.Box, new string('a', 80));
+            Assert.AreEqual(70, input.Field.value.Length);
+        }
+
+        [UnityTest]
+        public IEnumerator Input_HoldsTheKeyboardAndFocusWhileOpen_AndReleasesAtTheEnd()
+        {
+            UiKeyboard keyboard = Keyboard();
+            var input = new NpcInputView(_layer, new Positions(), keyboard, null, _styles);
+            yield return Frames();
+            Assert.IsFalse(keyboard.Captured, "fechada, não captura");
+            Assert.AreEqual(DisplayStyle.None, input.Box.resolvedStyle.display);
+
+            input.Refresh(NpcPrompt.Number);
+            yield return Frames();
+            Assert.IsTrue(keyboard.Captured);
+            Assert.IsTrue(HasFocus(input.Field), "o campo abre focado");
+
+            yield return Type(input.Box, "5");
+            input.Refresh(NpcPrompt.None);
+            yield return Frames();
+            Assert.IsFalse(keyboard.Captured, "o fim da conversa solta o teclado");
+            Assert.IsFalse(HasFocus(input.Field));
+            Assert.AreEqual(DisplayStyle.None, input.Box.resolvedStyle.display);
+
+            input.Refresh(NpcPrompt.Text);
+            yield return Frames();
+            Assert.IsTrue(keyboard.Captured);
+            Assert.IsTrue(HasFocus(input.Field), "reaberta, volta focada");
+            Assert.IsEmpty(input.Field.value, "reaberta, vem vazia");
+
+            // Uma captura só, mesmo passando de um pedido ao outro sem fechar.
+            input.Refresh(NpcPrompt.Number);
+            input.Refresh(NpcPrompt.Close);
+            yield return Frames();
+            Assert.IsFalse(keyboard.Captured);
         }
     }
 }
