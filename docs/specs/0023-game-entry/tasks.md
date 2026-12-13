@@ -93,7 +93,7 @@
 - [x] **T2.1** [core] Escrever `UiKeyboardTests` e `UiDialogsTests` (pilha de Enter por prioridade, captura, frame de liberação, Esc do diálogo, `CloseAll` sem callback), com `[Ignore("pending T2.2")]` e `[Ignore("pending T2.3")]`. Declarar os tipos vazios para compilar. (FR-11, FR-16, FR-18)
   *Done when:* os testes compilam e estão Ignored com o motivo indicado.
 
-- [ ] **T2.2** [core] Implementar `UiKeyboard` (`UiRoot.Keyboard`): `Capture()` (IDisposable), `Captured` (captura ativa, liberada neste frame, ou campo de texto focado) e `Submit` (`UiEscapeStack`). `UiRoot` lê Enter e Enter numérico e chama `Submit.Dispatch()`. Remover os Ignores de `UiKeyboardTests`. (FR-11, FR-16)
+- [x] **T2.2** [core] Implementar `UiKeyboard` (`UiRoot.Keyboard`): `Capture()` (IDisposable), `Captured` (captura ativa, liberada neste frame, ou campo de texto focado) e `Submit` (`UiEscapeStack`). `UiRoot` lê Enter e Enter numérico e chama `Submit.Dispatch()`. Remover os Ignores de `UiKeyboardTests`. (FR-11, FR-16)
   *Done when:* `UiKeyboardTests` passa.
 
 - [ ] **T2.3** [core] Implementar `UiDialogs` (`UiRoot.Dialogs`): `Message`, `Confirm`, `Input` (com senha e tamanho máximo), `IsOpen`, `BlocksInput`, `TryEscape`, `CloseAll`. Diálogos empilham em `ModalLayer`, só o do topo responde, cada um mantém uma `Capture()` e tem a classe `ui-blocks-world`; o campo é zerado ao fechar. Registrar `Submit` com prioridade 0. Remover os Ignores de `UiDialogsTests`. (FR-16, FR-18)

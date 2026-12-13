@@ -5,7 +5,6 @@ using NUnit.Framework;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0023 FR-11, FR-16; PLAN-0023 4.6 e 6. Captura do teclado, frame de liberação e pilha do Enter.
-    [Ignore("pending T2.2")]
     public class UiKeyboardTests
     {
         int _frame;

@@ -148,3 +148,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0021, fechamento) `SoundAllocationTests.SoundLoad_300MovingTransforms..._FR9` falhou 3 de 3 vezes rodando sozinho (ex.: 4045500 > 3619000), além de 1 vez no assembly inteiro. A branch da 0021 não altera código de áudio; não foi rodado sem as mudanças da 0021, então não está provado que a falha já existia.
 - (SPEC-0023, T1.4) `Scripts/Networking/Runtime/Packets/In/Character/CHARACTER_DATA.cs`: o comentário fala em registros de `CharInfo` de 155 bytes; são 175.
 - (SPEC-0023, T1.22) `Scripts/Networking/Runtime/Flow/NetworkFlow.cs`: em `CreatingCharacter` o `0x006C` (Hercules `char.cpp`, checagem de PIN na criação) é ignorado e o fluxo só cai por `ReplyTimeout`.
+- (SPEC-0023 T2.2) `Uninarok-client/Assets/Tests/PlayMode/UI/UiRootPlayTests.cs`: `UiRoot_IsOverUi_OnlyOverBlockingElements` falha porque espera a barra de título com 17 px e `Window.uss` define 20 px.
