@@ -69,6 +69,7 @@ namespace Uninarok.Networking.Tests
             ToConnectingToChar();
             _client.RaiseConnected(ConnectionRole.Character);
             _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
+            _client.Deliver(TestPackets.PinLoginState(0));     // SPEC-0023 FR-7: PIN OK libera os comandos da seleção
         }
 
         private void ToCreatingCharacter()
@@ -192,18 +193,20 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void EachRefusalPacket_FailsTheLogin()
         {
-            foreach (var deliver in new Action[]
+            // SPEC-0023 plan 4.3: o 0x0081 não é recusa de login; usa RemoteClosed e o que o distingue é Reason.Source.
+            foreach (var (deliver, code, source) in new (Action, FailureCode, ReasonSource)[]
             {
-                () => _client.Deliver(TestPackets.Refusal(6)),
-                () => _client.Deliver(TestPackets.RefuseLogin3(0x0105)),
-                () => _client.Deliver(TestPackets.ServerNotice(8)),
+                (() => _client.Deliver(TestPackets.Refusal(6)), FailureCode.LoginRefused, ReasonSource.LoginRefusal),
+                (() => _client.Deliver(TestPackets.RefuseLogin3(0x0105)), FailureCode.LoginRefused, ReasonSource.LoginRefusal),
+                (() => _client.Deliver(TestPackets.ServerNotice(8)), FailureCode.RemoteClosed, ReasonSource.ServerNotice),
             })
             {
                 SetUp();
                 ToLoginConnected();
                 deliver();
                 Assert.AreEqual(FlowState.Failed, _flow.State);
-                Assert.AreEqual(FailureCode.LoginRefused, _flow.Failure.Value.Code);
+                Assert.AreEqual(code, _flow.Failure.Value.Code);
+                Assert.AreEqual(source, _flow.Failure.Value.Reason.Source);
                 StringAssert.Contains("code", _flow.Failure.Value.Message);
                 _flow.Dispose();
             }
@@ -430,7 +433,7 @@ namespace Uninarok.Networking.Tests
             _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "server stopped"), ConnectionRole.Map);
 
             Assert.AreEqual(FlowState.Disconnected, _flow.State);
-            Assert.IsNull(_flow.Failure);
+            Assert.AreEqual(FailureCode.RemoteClosed, _flow.Failure.Value.Code, "a queda no jogo também tem motivo (SPEC-0023 FR-18)");
             Assert.AreEqual(0, _client.Dispatcher.HandlerCount<AUTHENTICATION_ACCEPTED>());
         }
 
@@ -993,6 +996,169 @@ namespace Uninarok.Networking.Tests
             LogAssert.Expect(LogType.Exception, new Regex("ui bug"));
             ToLoggingIn();
             Assert.AreEqual(FlowState.LoggingIn, _flow.State);
+        }
+
+        // ---- SPEC-0023 FR-4, FR-18: motivo estruturado (plan 4.3) ----
+
+        private void AssertReason(ReasonSource source, int code, string date = "")
+        {
+            Assert.IsNotNull(_flow.Failure);
+            var reason = _flow.Failure.Value.Reason;
+            Assert.AreEqual(source, reason.Source);
+            Assert.AreEqual(code, reason.Code);
+            Assert.AreEqual(date, reason.Date.ToString());
+        }
+
+        [Test]
+        public void LoginRefusal_CarriesTheReasonCode()
+        {
+            ToLoginConnected();
+            _client.Deliver(TestPackets.Refusal(1));
+
+            Assert.AreEqual(FlowState.Failed, _flow.State);
+            AssertReason(ReasonSource.LoginRefusal, 1);
+        }
+
+        [Test]
+        public void RefuseLogin3_CarriesTheReasonCode_AndTheBlockDate()
+        {
+            ToLoginConnected();
+            _client.Deliver(TestPackets.RefuseLogin3(6, "2027-01-01"));
+
+            Assert.AreEqual(FlowState.Failed, _flow.State);
+            AssertReason(ReasonSource.LoginRefusal, 6, "2027-01-01");
+        }
+
+        [Test]
+        public void RefuseLoginR2_FailsTheLogin_WithTheReason()
+        {
+            ToLoginConnected();
+            _client.Deliver(TestPackets.RefuseLoginR2(6, "2027-01-01"));
+
+            Assert.AreEqual(FlowState.Failed, _flow.State);
+            Assert.AreEqual(FailureCode.LoginRefused, _flow.Failure.Value.Code);
+            AssertReason(ReasonSource.LoginRefusal, 6, "2027-01-01");
+        }
+
+        [Test]
+        public void InGame_Disconnect_AlsoFillsTheFailure()
+        {
+            ToInGame();
+            _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "server stopped"), ConnectionRole.Map);
+
+            Assert.AreEqual(FlowState.Disconnected, _flow.State);
+            Assert.IsNotNull(_flow.Failure);
+            Assert.AreEqual(FailureCode.RemoteClosed, _flow.Failure.Value.Code);
+            AssertReason(ReasonSource.None, 0);
+        }
+
+        // ---- SPEC-0023 FR-18: 0x0081 em qualquer servidor encerra o fluxo na hora ----
+
+        private void AssertEndedByNotice(FlowState expected, int code)
+        {
+            Assert.AreEqual(expected, _flow.State);
+            Assert.IsNotNull(_flow.Failure);
+            Assert.AreEqual(FailureCode.RemoteClosed, _flow.Failure.Value.Code);
+            AssertReason(ReasonSource.ServerNotice, code);
+            Assert.AreEqual(0, _client.Dispatcher.HandlerCount<ACCEPT_LOGIN>(), "o manager ativo é deixado");
+            Assert.AreEqual(0, _client.Dispatcher.HandlerCount<CHARACTER_DATA>());
+            Assert.AreEqual(0, _client.Dispatcher.HandlerCount<AUTHENTICATION_ACCEPTED>());
+        }
+
+        [TestCase(FlowState.LoggingIn, ConnectionRole.Login, FlowState.Failed)]
+        [TestCase(FlowState.ConnectingToChar, ConnectionRole.Character, FlowState.Failed)]
+        [TestCase(FlowState.CharSelection, ConnectionRole.Character, FlowState.Failed)]
+        [TestCase(FlowState.CreatingCharacter, ConnectionRole.Character, FlowState.Failed)]
+        [TestCase(FlowState.SelectingCharacter, ConnectionRole.Character, FlowState.Failed)]
+        [TestCase(FlowState.LoadingMap, ConnectionRole.Map, FlowState.Failed)]
+        [TestCase(FlowState.InGame, ConnectionRole.Map, FlowState.Disconnected)]
+        public void ServerNotice_EndsTheFlowAtOnce(FlowState from, ConnectionRole role, FlowState expected)
+        {
+            DriveTo(from);
+            if (from == FlowState.LoggingIn || from == FlowState.ConnectingToChar) _client.RaiseConnected(role);
+            int disconnects = _client.DisconnectCalls;
+
+            _client.Deliver(TestPackets.ServerNotice(8));
+
+            AssertEndedByNotice(expected, 8);
+            Assert.AreEqual(disconnects + 1, _client.DisconnectCalls, "sem esperar o fechamento pelo servidor");
+
+            // O fechamento que vem depois não troca o motivo.
+            _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "late"), role);
+            Assert.AreEqual(expected, _flow.State);
+            AssertReason(ReasonSource.ServerNotice, 8);
+        }
+
+        // ---- SPEC-0023 FR-4: 0x006C antes da seleção ----
+
+        [Test]
+        public void CharacterRefused_WhileConnectingToChar_FailsTheFlow()
+        {
+            ToConnectingToChar();
+            _client.RaiseConnected(ConnectionRole.Character);
+            _client.Deliver(TestPackets.MapEnterRefused(0));
+
+            Assert.AreEqual(FlowState.Failed, _flow.State);
+            Assert.AreEqual(FailureCode.LoginRefused, _flow.Failure.Value.Code);
+            AssertReason(ReasonSource.CharacterRefusal, 0);
+            Assert.AreEqual(0, _client.Dispatcher.HandlerCount<CHARACTER_DATA>());
+        }
+
+        // ---- SPEC-0023 FR-6: voltar ao login ----
+
+        [Test]
+        public void ReturnToLogin_FromServerSelection_GoesToIdle_WithoutFailure()
+        {
+            ToServerSelection();
+
+            Assert.IsTrue(_flow.ReturnToLogin());
+
+            Assert.AreEqual(FlowState.Idle, _flow.State);
+            Assert.IsNull(_flow.Failure);
+            _flow.StartLogin("user", "pass");
+            Assert.AreEqual(FlowState.LoggingIn, _flow.State);
+        }
+
+        [Test]
+        public void ReturnToLogin_FromCharSelection_ClosesTheConnection()
+        {
+            ToCharSelection();
+            int disconnects = _client.DisconnectCalls;
+
+            Assert.IsTrue(_flow.ReturnToLogin());
+
+            Assert.AreEqual(FlowState.Idle, _flow.State);
+            Assert.IsNull(_flow.Failure);
+            Assert.AreEqual(disconnects + 1, _client.DisconnectCalls);
+            Assert.AreEqual(0, _client.Dispatcher.HandlerCount<CHARACTER_DATA>(), "o manager de personagem é deixado");
+
+            _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "late"), ConnectionRole.Character);
+            Assert.AreEqual(FlowState.Idle, _flow.State);
+            Assert.IsNull(_flow.Failure);
+
+            _client.ClearRecords();
+            _clock.AdvanceSeconds(100);
+            _flow.Tick();
+            Assert.AreEqual(0, _client.Sent.Count, "sem keepalive depois de sair");
+            Assert.AreEqual((0u, 0, 0), (_flow.Context.AccountId, _flow.Context.AuthCode, _flow.Context.Characters.Count), "a sessão anterior é descartada");
+        }
+
+        [TestCase(FlowState.LoggingIn)]
+        [TestCase(FlowState.ConnectingToChar)]
+        [TestCase(FlowState.CreatingCharacter)]
+        [TestCase(FlowState.SelectingCharacter)]
+        [TestCase(FlowState.ConnectingToMap)]
+        [TestCase(FlowState.LoadingMap)]
+        [TestCase(FlowState.InGame)]
+        public void ReturnToLogin_InAnotherState_ReturnsFalse_AndChangesNothing(FlowState state)
+        {
+            DriveTo(state);
+            int disconnects = _client.DisconnectCalls;
+
+            Assert.IsFalse(_flow.ReturnToLogin());
+
+            Assert.AreEqual(state, _flow.State);
+            Assert.AreEqual(disconnects, _client.DisconnectCalls);
         }
 
         [Test]

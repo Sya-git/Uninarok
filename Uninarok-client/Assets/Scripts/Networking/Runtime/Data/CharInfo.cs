@@ -77,7 +77,9 @@ namespace Uninarok.Networking.Data
             c.Int = r.ReadByte();
             c.Dex = r.ReadByte();
             c.Luk = r.ReadByte();
-            c.Slot = r.ReadInt16();
+            // FR-9/FR-12: o slot é 1 byte. O byte seguinte é ignorado: no rAthena ele é a cor do cabelo, no Hercules é zero.
+            c.Slot = r.ReadByte();
+            r.Skip(1);
             c.Rename = r.ReadUInt16();
             WireText.Read(ref r, MapNameWireBytes, ref c.MapName);
             c.DeleteName = r.ReadInt32();
@@ -126,7 +128,8 @@ namespace Uninarok.Networking.Data
             w.WriteByte(Int);
             w.WriteByte(Dex);
             w.WriteByte(Luk);
-            w.WriteInt16(Slot);
+            w.WriteByte((byte)Slot);
+            w.Skip(1);                  // byte ignorado na leitura, gravado como zero
             w.WriteUInt16(Rename);
             WireText.Write(ref w, MapNameWireBytes, in MapName);
             w.WriteInt32(DeleteName);

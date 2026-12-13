@@ -5,7 +5,10 @@ using System.Reflection;
 using NUnit.Framework;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Transport;
+using Uninarok.Networking.Packets.In.Character;
+using Uninarok.Networking.Packets.In.Login;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Packets.Out.Character;
 using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.Networking.Text;
 
@@ -97,5 +100,61 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(271, HOTKEY_LIST.Size);
             Assert.AreEqual(13, HOTKEY_CHANGE.Size);
         }
+
+        // SPEC-0023 (plan 4.2): o atributo e a constante Size são lidos por reflexão, pois os structs só os ganham na implementação.
+        private static void AssertDeclared<T>(ushort id, int size) where T : struct
+        {
+            var declared = AllPackets().Where(p => p.Type == typeof(T)).ToList();
+            Assert.AreEqual(1, declared.Count, $"{typeof(T).Name} must be registered with a single packet attribute");
+            Assert.AreEqual(id, declared[0].Id, $"{typeof(T).Name} ID");
+            Assert.AreEqual(size, declared[0].Size, $"{typeof(T).Name} size");
+            Assert.AreEqual(size, HerculesPacketTable.Instance.GetLength(id), $"{typeof(T).Name} differs from the Hercules table");
+        }
+
+        [Test]
+        public void PinStatePackets_DeclareTheirSizes()
+        {
+            AssertDeclared<PINCODE_MAKESTATE>(0x08BB, 8);
+            AssertDeclared<PINCODE_EDITSTATE>(0x08BF, 8);
+            AssertDeclared<PINCODE_LOGINSTATE3>(0x0AE9, 13);
+        }
+
+        [Test]
+        public void PinRequestPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<PINCODE_CHECK>(0x08B8, 10);
+            AssertDeclared<PINCODE_SETNEW>(0x08BA, 10);
+            AssertDeclared<PINCODE_CHANGE>(0x08BE, 14);
+            AssertDeclared<PINCODE_WINDOW_REQUEST>(0x08C5, 6);
+        }
+
+        [Test]
+        public void DeleteAnswerPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<CHARACTER_DELETE_RESERVED>(0x0828, 14);
+            AssertDeclared<CHARACTER_DELETE_ACCEPTED>(0x082A, 10);
+            AssertDeclared<CHARACTER_DELETE_CANCELLED>(0x082C, 10);
+        }
+
+        [Test]
+        public void DeleteRequestPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<CHARACTER_DELETE_RESERVE>(0x0827, 6);
+            AssertDeclared<CHARACTER_DELETE_ACCEPT>(0x0829, 12);
+            AssertDeclared<CHARACTER_DELETE_CANCEL>(0x082B, 6);
+        }
+
+        [Test]
+        public void RefuseLoginR2_DeclaresItsSize() => AssertDeclared<REFUSE_LOGIN_R2>(0x083E, 26);
+
+        [Test]
+        public void SlotMovePackets_DeclareTheirSizes()
+        {
+            AssertDeclared<CHARACTER_SLOT_MOVED>(0x0B70, -1);
+            AssertDeclared<CHARACTER_SLOT_MOVE>(0x08D4, 8);
+        }
+
+        [Test]
+        public void CharacterPageData_DeclaresItsSize() => AssertDeclared<CHARACTER_PAGE_DATA>(0x0B72, -1);
     }
 }

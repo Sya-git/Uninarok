@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: front-loading
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: front-loading
+  m_GUID: 795fd7c9c2b3d654082c3bca48e9ed18
+  m_SerializeEntries:
+  - m_GUID: 1a56693baa967264abaf88d287d60654
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading09.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 23836f617b8ba7f4480b23b594a61231
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading01.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7ef3d4668d4d03d4e8c45bf256f77bcf
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading00.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8305280311e66694ba0295fe02077012
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading06.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 915214b33f0d4b24dadfa8682a55f332
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading03.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 98ca6a074fbd2e44692dde4183c1ed18
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading04.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c6b2b2b1ec628834f874c8a3ecef6ca2
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading10.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d5c239cefa2789b49975891d5222085b
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading05.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d75c930cff652ba429659d0a8ae313df
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading07.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e10a482b736fa984b81b348bd7b4a5ad
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading02.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: eb319b2937226f44aa96ed2981706c2e
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/loading08.png"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d8bc4805746faf3439351e6c97f8018d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: dc3fc88e3b7ca0e4f8de302accb7b173, type: 2}
+    - {fileID: 11400000, guid: b040bfd2a8c5b9440addd6e24e77a4d2, type: 2}
+    m_SchemaDisplayOrder:
+    - front-loading_BundledAssetGroupSchema
+    - front-loading_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

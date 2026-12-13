@@ -71,6 +71,8 @@ namespace Uninarok.World.View
         public string MapName { get; internal set; }
         /// <summary>Verdadeiro depois do carregamento do mapa, com ou sem cena (SPEC-0016 plano 4.5).</summary>
         public bool MapReady => _mapReady;
+        /// <summary>Progresso (0..1) do carregamento do mapa; 1 com <see cref="MapReady"/>, com ou sem cena (SPEC-0023 FR-17).</summary>
+        public float MapLoadProgress => _mapReady ? 1f : _scenes?.Progress ?? 0f;
 
         /// <summary>The map is loaded and the world begins, or ends (null data: no map, or one that can not be shown).</summary>
         public event Action<MapData> MapChanged;

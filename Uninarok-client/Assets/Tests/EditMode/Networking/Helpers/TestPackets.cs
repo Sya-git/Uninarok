@@ -46,9 +46,9 @@ namespace Uninarok.Networking.Tests
             return AcceptLogin(ServerEntry(octets, port, "Uninarok"));
         }
 
-        public static byte[] CharBytes(int id, string name, short slot)
+        public static byte[] CharBytes(int id, string name, short slot, int deleteDate = 0)
         {
-            var c = new CharInfo { CharId = id, Name = new FixedString32Bytes(name), MapName = new FixedString32Bytes("prontera"), Slot = slot, Sex = AccountSex.SEX_MALE };
+            var c = new CharInfo { CharId = id, Name = new FixedString32Bytes(name), MapName = new FixedString32Bytes("prontera"), Slot = slot, DeleteName = deleteDate, Sex = AccountSex.SEX_MALE };
             var buf = new byte[CharInfo.WireSize];
             var w = new PacketWriter(buf);
             c.Write(ref w);
@@ -78,5 +78,31 @@ namespace Uninarok.Networking.Tests
         public static CHARACTER_CREATION_FAILED CreationFailed(byte code) => new CHARACTER_CREATION_FAILED(new[] { code });
         public static MAP_ENTER_REQUEST_REFUSED MapEnterRefused(byte code) => new MAP_ENTER_REQUEST_REFUSED(new[] { code });
         public static MAP_ENTRY_REFUSAL MapEntryRefusal(byte code) => new MAP_ENTRY_REFUSAL(new[] { code });
+
+        // ---- SPEC-0023: entrada no jogo (plan 4.2) ----
+
+        private static byte[] Int(int v) => BitConverter.GetBytes(v);
+        private static byte[] Word(short v) => BitConverter.GetBytes(v);
+
+        public static REFUSE_LOGIN_3 RefuseLogin3(int code, string blockDate) => new REFUSE_LOGIN_3(Wire.Concat(Int(code), Text(blockDate, 20)));
+        public static REFUSE_LOGIN_R2 RefuseLoginR2(int code, string blockDate) => new REFUSE_LOGIN_R2(Wire.Concat(Int(code), Text(blockDate, 20)));
+
+        public static PINCODE_LOGINSTATE PinLoginState(short state, int seed = 1)
+            => new PINCODE_LOGINSTATE(Wire.Concat(Int(seed), Int(2000001), Word(state)));
+        public static PINCODE_LOGINSTATE3 PinLoginState3(short state, int seed = 1, byte flag = 0)
+            => new PINCODE_LOGINSTATE3(Wire.Concat(Int(seed), Int(2000001), Word(state), new[] { flag }));
+        public static PINCODE_MAKESTATE PinMakeState(short state, int seed = 1)
+            => new PINCODE_MAKESTATE(Wire.Concat(Word(state), Int(seed)));
+        public static PINCODE_EDITSTATE PinEditState(short state, int seed = 1)
+            => new PINCODE_EDITSTATE(Wire.Concat(Word(state), Int(seed)));
+
+        public static CHARACTER_PAGE_DATA CharacterPage(params byte[][] records) => new CHARACTER_PAGE_DATA(Wire.Concat(records));
+        public static CHARACTER_DELETE_RESERVED DeleteReserved(int charId, int result, int seconds)
+            => new CHARACTER_DELETE_RESERVED(Wire.Concat(Int(charId), Int(result), Int(seconds)));
+        public static CHARACTER_DELETE_ACCEPTED DeleteAccepted(int charId, int result)
+            => new CHARACTER_DELETE_ACCEPTED(Wire.Concat(Int(charId), Int(result)));
+        public static CHARACTER_DELETE_CANCELLED DeleteCancelled(int charId, int result)
+            => new CHARACTER_DELETE_CANCELLED(Wire.Concat(Int(charId), Int(result)));
+        public static CHARACTER_SLOT_MOVED SlotMoved(short result) => new CHARACTER_SLOT_MOVED(Wire.Concat(Word(result), Word(0)));
     }
 }

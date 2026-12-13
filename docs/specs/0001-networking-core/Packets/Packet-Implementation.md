@@ -102,7 +102,7 @@ Todos os IDs e tamanhos nos docs foram conferidos contra a tabela de tamanhos do
 - `REQUEST_ENTER_MAP` tem 23 bytes com `Reserved` nos offsets 14 a 17.
 - `MAP_ENTRY_ACCEPTANCE` tem exatamente 6 bytes (cabeçalho mais ID); ler o ID deixa `Remaining == 0`.
 - `MAP_ENTER_REQUEST_REFUSED` tem 3 bytes.
-- As recusas de login vêm como `LOGIN_SERVER_NOTICE` (`0x0081`, 3 bytes), `LOGIN_REFUSAL` (`0x006A`, 23) ou `REFUSE_LOGIN_3` (`0x0B02`, 26); os três são tratados como recusas.
+- As recusas de login vêm como `LOGIN_SERVER_NOTICE` (`0x0081`, 3 bytes), `LOGIN_REFUSAL` (`0x006A`, 23), `REFUSE_LOGIN_3` (`0x0B02`, 26) ou `REFUSE_LOGIN_R2` (`0x083E`, 26, rAthena, mesmo layout do `0x0B02`). O `0x0081` também chega dos servidores de personagem e de mapa e encerra a sessão (`ReasonSource.ServerNotice`); os outros três são recusas de login.
 - `0x0368` é `REQUEST_UNIT_NAME`; seu payload é um ID de unidade, não uma versão de pacote.
 - `MAP_ENTER_REQUEST_ACCEPTED.Port` é `ushort`; `DnsHost` precisa de um tipo que comporte 127 caracteres (`FixedString512Bytes`).
 - `MAP_ENTRY_REFUSAL` (0x0074) e `CHARACTER_CREATION_FAILED` (0x006E) têm 3 bytes; `CREATE_CHARACTER.JobClass` tem 4 bytes (`char.cpp` o lê com `RFIFOL`); `ACCEPT_LOGIN` tem uma região reservada fixa de 128 bytes (`Skip(128)`).

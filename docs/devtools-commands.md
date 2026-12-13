@@ -6,7 +6,7 @@ A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo q
 
 ## 1. Linha de comando de dev
 
-Pressione **Enter** no jogo para abri-la (a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
+Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
 
 ### 1.1 Prefixos
 
@@ -105,7 +105,7 @@ Não estão na linha de comando nem em uma tecla; listados para serem encontrado
 
 | Ferramenta | Como é usada | Spec | Status |
 |---|---|---|---|
-| Auto-login de dev | Ao iniciar, faz login, escolhe um servidor e um personagem sem UI. As credenciais vêm das prefs do editor ou de um `dev-login.json` fora do repositório, nunca do repositório. | 0001 FR-15 | implemented |
+| Auto-login de dev | Ao iniciar, faz login, escolhe um servidor e um personagem sem mostrar as telas de entrada. As credenciais vêm das prefs do editor ou de um `dev-login.json` fora do repositório, nunca do repositório; sem elas, a tela de login aparece. Se o PIN precisar ser digitado, ou o login desistir, as telas assumem; depois de uma queda não há novo login automático. | 0001 FR-15, 0023 FR-20 | implemented |
 | Sonda de rede | O player iniciado com `-uninarok-probe <mode>` executa uma sonda de rede. | 0001 | implemented |
 | Sandbox de entidades | Uma cena que gera unidades em células do mapa com um painel (gerar, giros de cabeça e corpo, carga de estresse). | 0009 | implemented |
 

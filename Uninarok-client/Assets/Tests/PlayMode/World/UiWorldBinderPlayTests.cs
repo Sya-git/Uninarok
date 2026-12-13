@@ -420,6 +420,57 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_window.IsOpen || second.IsOpen, "FR-1: nada fica aberto");
         }
 
+        [UnityTest]
+        public IEnumerator UiWorldBinder_Escape_AnswersTheDialog_AndKeepsTheFrontWindow()
+        {
+            yield return InGameWithWindow();
+            int cancelled = 0;
+            _root.Dialogs.Confirm("?", () => Assert.Fail("o Esc não confirma"), () => cancelled++);
+            yield return Frames();
+            Assert.IsFalse(_binder.HotkeysAllowed, "o diálogo captura o teclado");
+
+            yield return Esc();
+            Assert.AreEqual(1, cancelled);
+            Assert.IsFalse(_root.Dialogs.IsOpen, "FR-11: o Esc fecha o diálogo");
+            Assert.IsTrue(_window.IsOpen, "a janela da frente fica");
+
+            // Com campo de texto focado e a linha de comando com o teclado, o diálogo ainda responde ao Esc.
+            _input.InputEnabled = false;
+            _root.Dialogs.Input("?", false, 8, _ => Assert.Fail("o Esc não confirma"), () => cancelled++);
+            yield return Frames();
+            yield return Esc();
+            Assert.AreEqual(2, cancelled);
+            Assert.IsTrue(_window.IsOpen);
+            _input.InputEnabled = true;
+
+            yield return Esc();
+            Assert.IsFalse(_window.IsOpen, "sem diálogo, o Esc volta à janela");
+        }
+
+        [UnityTest]
+        public IEnumerator UiWorldBinder_LeavingTheGame_ClosesDialogs_ButOutOfGameTheyStay()
+        {
+            Bind();
+            yield return Frames();
+            _root.Dialogs.Message("aviso do Front");
+            _rig.World.OnStateChanged(FlowState.CharSelection);
+            yield return Frames();
+            Assert.IsTrue(_root.Dialogs.IsOpen, "entre as telas do Front o aviso fica");
+            yield return Esc();
+            Assert.IsTrue(_root.Dialogs.IsOpen, "fora do jogo o binder não lê o Esc");
+            _root.Dialogs.CloseAll();
+
+            LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
+            _rig.Enter("nowhere.gat");
+            yield return _rig.WaitInGame();
+            yield return Frames();
+            _root.Dialogs.Message("aviso em jogo", () => Assert.Fail("fechado sem chamar o callback"));
+
+            _rig.World.OnStateChanged(FlowState.CharSelection);
+            yield return Frames();
+            Assert.IsFalse(_root.Dialogs.IsOpen, "FR-18: a sessão acabou");
+        }
+
         // Critério de sucesso da SPEC-0018 (PLAN-0018 5): o trabalho por frame do binder (mapa pronto e Esc) e a consulta do
         // ponteiro que ele liga ao jogo não alocam com janelas abertas e paradas.
         [UnityTest]

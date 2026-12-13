@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Uninarok.UI
@@ -26,6 +27,12 @@ namespace Uninarok.UI
         public UiWindowManager Windows { get; private set; }
         public UiSkin Skin => skin;
         public UiIconDrag Drag { get; private set; }
+
+        // SPEC-0023 FR-11, FR-16: teclado capturado e pilha do Enter.
+        public UiKeyboard Keyboard { get; private set; }
+
+        // SPEC-0023 FR-16, FR-18: diálogos modais, na ModalLayer.
+        public UiDialogs Dialogs { get; private set; }
 
         // Abaixo da HudLayer: nomes, balões e placas.
         public VisualElement WorldLayer { get; private set; }
@@ -77,16 +84,43 @@ namespace Uninarok.UI
             Positions = new WindowPositionStore();
             Windows = new UiWindowManager(windowLayer, Positions);
             Drag = new UiIconDrag(Overlay);
+            Keyboard = new UiKeyboard(() => Time.frameCount, IsTextFieldFocused);
+            Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount);
 
             // FR-4: aqui, e não em cada janela, para o aviso sair uma vez por peça.
             UiSkin.WarnMissing(skin);
         }
 
-        void Update() => ApplyScale();
+        void Update()
+        {
+            ApplyScale();
+            DispatchSubmit();
+        }
 
         void OnDestroy()
         {
             if (_panelSettings != null) Destroy(_panelSettings);
+        }
+
+        // SPEC-0023 FR-11, FR-16; PLAN-0023 4.6. Único leitor do Enter. Nome completo: Keyboard aqui é a propriedade.
+        void DispatchSubmit()
+        {
+            UnityEngine.InputSystem.Keyboard device = UnityEngine.InputSystem.Keyboard.current;
+            if (device == null) return;
+
+            if (device.enterKey.wasPressedThisFrame || device.numpadEnterKey.wasPressedThisFrame) Keyboard.Submit.Dispatch();
+        }
+
+        // O foco pode estar num filho do campo; a classe é a de todo campo de texto ou numérico.
+        bool IsTextFieldFocused()
+        {
+            IPanel panel = HudLayer?.panel;
+            for (var element = panel?.focusController?.focusedElement as VisualElement; element != null; element = element.parent)
+            {
+                if (element.ClassListContains(TextInputBaseField<string>.ussClassName)) return true;
+            }
+
+            return false;
         }
 
         // Os documentos do mesmo PanelSettings passam juntos para a cópia, para ficarem num painel só; o asset não muda.

@@ -23,6 +23,8 @@ namespace Uninarok.Networking.Dev
     /// Drives the flow for local testing (SPEC-0001 FR-15; plan 7.1): login, pick a server, create or pick a character,
     /// and, only where there is no world, finish the map load. Each action is issued once per state entry; a failed creation or a refused map entry is not
     /// retried in a loop; a failed login is retried only while attempts remain. Plain C# so it runs in tests with the real flow.
+    /// SPEC-0023 FR-20 (PLAN-0023 4.14): enquanto <see cref="Driving"/>, não há telas de entrada; quando ele passa a
+    /// <c>false</c>, o driver não age mais.
     /// </summary>
     public sealed class DevAutoLoginDriver : IDisposable
     {
@@ -37,6 +39,12 @@ namespace Uninarok.Networking.Dev
         private bool _started;
         private bool _disposed;
 
+        /// <summary>
+        /// <c>true</c> do início do login até chegar ao jogo, falhar (sem mais tentativas, queda ou desistência) ou o PIN
+        /// precisar ser digitado. Sem credenciais, nunca. Depois de <c>false</c> não volta a <c>true</c>: não há novo login.
+        /// </summary>
+        public bool Driving { get; private set; }
+
         public DevAutoLoginDriver(NetworkFlow flow, DevAutoLoginSettings settings, Func<DevCredentials?> credentials)
         {
             _flow = flow ?? throw new ArgumentNullException(nameof(flow));
@@ -44,7 +52,7 @@ namespace Uninarok.Networking.Dev
             _credentials = credentials ?? throw new ArgumentNullException(nameof(credentials));
 
             _flow.StateChanged += OnStateChanged;
-            _flow.Character.PinStateChanged += OnPinStateChanged;
+            _flow.Character.PinGateChanged += OnPinGateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
         }
 
@@ -60,8 +68,9 @@ namespace Uninarok.Networking.Dev
         {
             if (_disposed) return;
             _disposed = true;
+            Driving = false;
             _flow.StateChanged -= OnStateChanged;
-            _flow.Character.PinStateChanged -= OnPinStateChanged;
+            _flow.Character.PinGateChanged -= OnPinGateChanged;
             _flow.MapLoadRequested -= OnMapLoadRequested;
         }
 
@@ -70,6 +79,7 @@ namespace Uninarok.Networking.Dev
             DevCredentials? credentials = _credentials();
             if (credentials == null || !credentials.Value.IsValid)
             {
+                Driving = false;
                 NetLog.Warn("DevAutoLogin: no credentials set (EditorPrefs or " + DevCredentialsSource.FileName + "); doing nothing.");
                 return;
             }
@@ -78,22 +88,34 @@ namespace Uninarok.Networking.Dev
             _createTried = false;
             _selectTried = false;
             _actedFor = null;
+            // Antes do StartLogin: uma falha dentro dele já encontra o driver conduzindo.
+            Driving = _flow.State == FlowState.Idle;
             _flow.StartLogin(credentials.Value.User, credentials.Value.Password);
         }
 
         private void OnStateChanged(FlowState state)
         {
-            if (_disposed || !_started) return;
+            if (_disposed) return;
             _actedFor = null;                                           // a new state entry: one action is allowed again
+            if (!Driving) return;
 
             switch (state)
             {
                 case FlowState.ServerSelection:
-                    Act(state, () => _flow.SelectServer(_settings.ServerIndex));
+                    Act(state, () =>
+                    {
+                        _flow.SelectServer(_settings.ServerIndex);
+                        if (_flow.State == FlowState.ServerSelection) Driving = false;     // recusado; o fluxo já avisou
+                    });
                     break;
 
                 case FlowState.CharSelection:
                     DecideInCharSelection();
+                    break;
+
+                case FlowState.InGame:
+                case FlowState.Disconnected:
+                    Driving = false;                                    // FR-20: depois de uma queda, sem novo login
                     break;
 
                 case FlowState.Failed:
@@ -106,14 +128,15 @@ namespace Uninarok.Networking.Dev
                             BeginLogin();
                         });
                     }
+                    else Driving = false;
                     break;
             }
         }
 
-        private void OnPinStateChanged(PinState pin)
+        private void OnPinGateChanged(PinGate gate, PinError error)
         {
-            if (_disposed || !_started) return;
-            if (_flow.State == FlowState.CharSelection) DecideInCharSelection();   // the PIN may arrive after the character list
+            if (_disposed || !Driving) return;
+            if (_flow.State == FlowState.CharSelection) DecideInCharSelection();   // the gate opens after the character list
         }
 
         private void OnMapLoadRequested()
@@ -126,33 +149,32 @@ namespace Uninarok.Networking.Dev
         {
             if (_actedFor == FlowState.CharSelection) return;
 
+            PinGate gate = _flow.Character.PinGate;
+            if (gate == PinGate.Waiting) return;                         // o estado do PIN ainda não chegou
+            if (gate != PinGate.Passed)
+            {
+                GiveUp("PIN gate " + gate + " does not allow creating or selecting a character; the PIN has to be typed.");
+                return;
+            }
+
             if (_flow.Context.Characters.Count > 0)
             {
                 if (_selectTried)
                 {
-                    NetLog.Warn("DevAutoLogin: the character selection was refused; not trying again.");
-                    _actedFor = FlowState.CharSelection;
+                    GiveUp("the character selection was refused; not trying again.");
                     return;
                 }
                 _selectTried = true;
-                Act(FlowState.CharSelection, () => _flow.SelectCharacter(_settings.CharacterSlot));
+                Act(FlowState.CharSelection, () =>
+                {
+                    if (!_flow.SelectCharacter(_settings.CharacterSlot)) Driving = false;
+                });
                 return;
             }
-
-            // No character yet: create one, but only once the PIN state is known and allows it.
-            PinState pin = _flow.Character.PinState;
-            if (pin == PinState.Unknown) return;                         // wait for PINCODE_LOGINSTATE
 
             if (_createTried)
             {
-                NetLog.Warn("DevAutoLogin: character creation failed (code " + _flow.Character.LastCreationFailure + "); not trying again.");
-                _actedFor = FlowState.CharSelection;
-                return;
-            }
-            if (pin != PinState.Ok && pin != PinState.Unused)
-            {
-                NetLog.Warn("DevAutoLogin: PIN state " + pin + " does not allow creating a character; stopping.");
-                _actedFor = FlowState.CharSelection;
+                GiveUp("character creation failed (code " + _flow.Character.LastCreationFailure + "); not trying again.");
                 return;
             }
 
@@ -160,8 +182,15 @@ namespace Uninarok.Networking.Dev
             Act(FlowState.CharSelection, () =>
             {
                 CharacterDraft draft = _settings.Draft;
-                _flow.CreateCharacter(in draft);
+                if (!_flow.CreateCharacter(in draft)) Driving = false;
             });
+        }
+
+        // Desiste: daqui em diante as telas assumem.
+        private void GiveUp(string reason)
+        {
+            NetLog.Warn("DevAutoLogin: " + reason);
+            Driving = false;
         }
 
         // Marks the state entry as handled BEFORE acting: the action itself changes the state and may re-enter this class.

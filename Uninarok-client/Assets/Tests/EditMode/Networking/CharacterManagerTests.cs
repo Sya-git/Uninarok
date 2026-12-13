@@ -32,7 +32,7 @@ namespace Uninarok.Networking.Tests
             _client = new FakeNetworkClient();
             _ctx = new SessionContext { AccountId = 2000001, AuthCode = 0x11223344, UserLevel = 99, Sex = AccountSex.SEX_MALE };
             _settings = new NetworkSettings();
-            _char = new CharacterManager(_client, _ctx, _settings);
+            _char = new CharacterManager(_client, _ctx, _settings, new FakeClock());
             _charactersReceived = _creationSucceeded = _mapAssigned = 0;
             _creationFailures.Clear(); _mapRefusals.Clear(); _pinChanges.Clear();
             _char.CharactersReceived += () => _charactersReceived++;
@@ -73,6 +73,13 @@ namespace Uninarok.Networking.Tests
             _client.Connect("127.0.0.1", 6121, ConnectionRole.Character);
             _client.RaiseConnected();
             _char.OnConnected();
+        }
+
+        // SPEC-0023 FR-7: a lista seguida do 0x08B9 com estado OK, como o servidor envia; libera os comandos da seleção.
+        private void PassPinGate()
+        {
+            _client.Deliver(CharacterData());
+            _client.Deliver(TestPackets.PinLoginState(0));
         }
 
         // ---- opening request and the 4-byte echo (FR-3) ----
@@ -174,6 +181,7 @@ namespace Uninarok.Networking.Tests
             EnterAndConnect();
             _client.ClearRecords();
             _client.Status = ConnectionStatus.Connected;
+            PassPinGate();
             _char.RequestCreate(new CharacterDraft(new FixedString32Bytes("Hero"), 1, 3, 7, 4001, AccountSex.SEX_MALE));
 
             Assert.AreEqual(1, _client.SentCount(PacketIds.CREATE_CHARACTER));
@@ -217,6 +225,7 @@ namespace Uninarok.Networking.Tests
             EnterAndConnect();
             _client.ClearRecords();
             _client.Status = ConnectionStatus.Connected;
+            PassPinGate();
             _char.RequestSelect(2);
 
             Assert.AreEqual(2, _ctx.SelectedSlot);
@@ -385,9 +394,9 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void Constructor_RejectsNullArguments()
         {
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(null, _ctx, _settings));
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, null, _settings));
-            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, _ctx, null));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(null, _ctx, _settings, new FakeClock()));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, null, _settings, new FakeClock()));
+            Assert.Throws<ArgumentNullException>(() => new CharacterManager(_client, _ctx, null, new FakeClock()));
         }
     }
 }

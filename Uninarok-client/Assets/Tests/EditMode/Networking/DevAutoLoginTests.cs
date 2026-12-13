@@ -64,6 +64,9 @@ namespace Uninarok.Networking.Tests
         private void CharServerReady(bool withCharacter)
         {
             _client.RaiseConnected(ConnectionRole.Character);
+            // SPEC-0023 FR-7: o driver seleciona assim que a lista chega; o PIN OK vai antes dela para o portão já estar aberto.
+            // Sem personagem, cada teste entrega o estado do PIN depois.
+            if (withCharacter) _client.Deliver(TestPackets.PinLoginState(0));
             if (withCharacter) _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
             else _client.Deliver(TestPackets.CharacterData());
         }
@@ -230,6 +233,88 @@ namespace Uninarok.Networking.Tests
 
             Assert.AreEqual(FlowState.CharSelection, _flow.State);
             Assert.AreEqual(1, _client.SentCount(PacketIds.SELECT_CHARACTER));
+        }
+
+        // ---- portão de PIN e Driving (SPEC-0023 FR-20) ----
+
+        [Test]
+        public void WithCharacters_WaitsForThePinGate_ThenSelects()
+        {
+            Make(Settings());
+            _driver.Start();
+            LoginAccepted();
+            _client.RaiseConnected(ConnectionRole.Character);
+            _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
+
+            Assert.AreEqual(0, _client.SentCount(PacketIds.SELECT_CHARACTER), "gate still waiting");
+            Assert.IsTrue(_driver.Driving);
+            _client.Deliver(Pin(0));
+            Assert.AreEqual(1, _client.SentCount(PacketIds.SELECT_CHARACTER));
+            Assert.IsTrue(_driver.Driving);
+        }
+
+        [Test]
+        public void PinThatHasToBeTyped_StopsDriving_AndDoesNotSelectLater()
+        {
+            Make(Settings());
+            _driver.Start();
+            LoginAccepted();
+            _client.RaiseConnected(ConnectionRole.Character);
+            _client.Deliver(TestPackets.CharacterData(TestPackets.CharBytes(1, "One", 0)));
+
+            LogAssert.Expect(LogType.Warning, new Regex("PIN has to be typed"));
+            _client.Deliver(Pin(1));
+            Assert.IsFalse(_driver.Driving);
+            _client.Deliver(Pin(0));
+            Assert.AreEqual(0, _client.SentCount(PacketIds.SELECT_CHARACTER), "the screens took over");
+        }
+
+        [Test]
+        public void Driving_UntilInGame_AndNoNewLoginAfterADrop()
+        {
+            Make(Settings(attempts: 3));
+            Assert.IsFalse(_driver.Driving, "not started");
+            _driver.Start();
+            Assert.IsTrue(_driver.Driving);
+            LoginAccepted();
+            CharServerReady(withCharacter: true);
+            _client.Deliver(TestPackets.MapAccepted(1, "prontera", new byte[] { 10, 0, 0, 2 }, 6122));
+            _client.RaiseConnected(ConnectionRole.Map);
+            _client.Deliver(TestPackets.AuthenticationAccepted());
+            Assert.IsTrue(_driver.Driving, "still loading the map");
+            _flow.MapLoaded();
+            Assert.IsFalse(_driver.Driving);
+
+            _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "bye"), ConnectionRole.Map);
+            Assert.AreEqual(FlowState.Disconnected, _flow.State);
+            Assert.AreEqual(1, _client.SentCount(PacketIds.REQUEST_LOGIN));
+            Assert.AreEqual(3, _client.Connects.Count, "login, character and map only");
+        }
+
+        [Test]
+        public void Driving_EndsWithTheLastFailedAttempt()
+        {
+            Make(Settings(attempts: 2));
+            _driver.Start();
+            LogAssert.Expect(LogType.Warning, new Regex("flow failed"));
+            LogAssert.Expect(LogType.Warning, new Regex("flow failed"));
+
+            _client.RaiseConnected(ConnectionRole.Login);
+            _client.Deliver(TestPackets.Refusal(1));
+            Assert.IsTrue(_driver.Driving, "one attempt left");
+            _client.RaiseConnected(ConnectionRole.Login);
+            _client.Deliver(TestPackets.Refusal(1));
+            Assert.IsFalse(_driver.Driving);
+        }
+
+        [Test]
+        public void Driving_EndsWhenTheServerIndexDoesNotExist()
+        {
+            Make(Settings(serverIndex: 5));
+            _driver.Start();
+            LogAssert.Expect(LogType.Warning, new Regex("no such server"));
+            LoginAccepted();
+            Assert.IsFalse(_driver.Driving);
         }
 
         // ---- map ----

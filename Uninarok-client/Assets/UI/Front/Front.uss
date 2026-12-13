@@ -1,0 +1,732 @@
+/* SPEC-0023 FR-1 (PLAN-0023 4.7, 4.8): telas de entrada. As posições são as das imagens do cliente original. */
+
+/* Fundo em mosaico: 4 colunas por 3 linhas, esticado na tela. */
+.front-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-background__tile {
+    position: absolute;
+    width: 25%;
+    height: 33.3333%;
+}
+
+/* Login (win_login, 280x120). */
+.front-login {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-login__window {
+    flex-shrink: 0;
+    width: 280px;
+    height: 120px;
+}
+
+.front-login__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-login__label {
+    position: absolute;
+    left: 6px;
+    width: 80px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-right;
+}
+
+.front-login__label--user {
+    top: 29px;
+}
+
+.front-login__label--password {
+    top: 61px;
+}
+
+.front-login__field {
+    position: absolute;
+    left: 91px;
+    width: 127px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.front-login__field--user {
+    top: 29px;
+}
+
+.front-login__field--password {
+    top: 61px;
+}
+
+/* A caixa do campo já está desenhada na janela. */
+.front-login__field > .unity-base-text-field__input {
+    min-width: 0;
+    margin: 0;
+    padding: 0 3px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    -unity-text-align: middle-left;
+    --unity-cursor-color: rgb(0, 0, 0);
+}
+
+.front-login__window--plain .front-login__field > .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: rgb(192, 192, 192);
+    background-color: rgb(242, 242, 242);
+}
+
+.front-login__save {
+    position: absolute;
+    left: 227px;
+    top: 33px;
+    width: 47px;
+    height: 10px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.front-login__save--plain {
+    left: 6px;
+    top: 98px;
+    width: auto;
+    height: 16px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.front-login__connect {
+    position: absolute;
+    left: 189px;
+    top: 96px;
+}
+
+.front-login__exit {
+    position: absolute;
+    left: 234px;
+    top: 96px;
+}
+
+.front-login__waiting {
+    margin: 8px 0 0 0;
+    padding: 2px 8px;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Lista de servidores (win_service, 280x120): o título e o rodapé vêm desenhados na imagem. */
+.front-servers {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-servers__window {
+    flex-shrink: 0;
+    width: 280px;
+    height: 120px;
+}
+
+.front-servers__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-servers__title {
+    position: absolute;
+    left: 6px;
+    top: 1px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.front-servers__list {
+    position: absolute;
+    left: 3px;
+    top: 19px;
+    width: 274px;
+    height: 72px;
+}
+
+.front-servers__row {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.front-servers__name,
+.front-servers__new,
+.front-servers__status {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.front-servers__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.front-servers__new {
+    margin-right: 8px;
+    color: rgb(200, 80, 0);
+}
+
+.front-servers__status {
+    min-width: 70px;
+    -unity-text-align: middle-right;
+}
+
+/* Classes de lotação, nas cores do cliente original escurecidas para o fundo branco. */
+.front-servers__status--0 {
+    color: rgb(0, 130, 0);
+}
+
+.front-servers__status--1 {
+    color: rgb(150, 120, 0);
+}
+
+.front-servers__status--2 {
+    color: rgb(200, 0, 0);
+}
+
+.front-servers__status--3 {
+    color: rgb(130, 0, 150);
+}
+
+.front-servers__status--maintenance {
+    color: rgb(110, 110, 110);
+}
+
+.front-servers__list .unity-collection-view__item--selected {
+    background-color: rgb(182, 202, 236);
+}
+
+.front-servers__ok {
+    position: absolute;
+    left: 189px;
+    top: 96px;
+}
+
+.front-servers__cancel {
+    position: absolute;
+    left: 234px;
+    top: 96px;
+}
+
+.front-servers__waiting {
+    position: absolute;
+    left: 6px;
+    top: 98px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+/* Seleção (FR-9, FR-10): área de 997x626 centralizada, com a grade em (10,20) e o painel em (810,27). */
+.front-chars {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-chars__dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-chars__canvas {
+    flex-shrink: 0;
+    width: 997px;
+    height: 626px;
+}
+
+.front-chars__slot {
+    position: absolute;
+    width: 157px;
+    height: 195px;
+}
+
+.front-chars__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 157px;
+    height: 195px;
+}
+
+.front-chars__frame--plain {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-chars__slot--locked > .front-chars__frame--plain {
+    background-color: rgba(90, 90, 90, 0.8);
+}
+
+/* A moldura trancada não tem versão selecionada, nem a simples: o contorno marca a seleção. */
+.front-chars__slot--selected.front-chars__slot--locked,
+.front-chars__slot--selected > .front-chars__frame--plain {
+    border-width: 2px;
+    border-color: rgb(0, 200, 230);
+}
+
+.front-chars__portrait {
+    position: absolute;
+}
+
+.front-chars__name {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 167px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__panel {
+    position: absolute;
+    left: 810px;
+    top: 27px;
+    width: 173px;
+    height: 575px;
+}
+
+.front-chars__panel--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-chars__row {
+    position: absolute;
+    left: 8px;
+    width: 157px;
+    height: 16px;
+}
+
+.front-chars__label,
+.front-chars__value {
+    position: absolute;
+    top: 0;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__label {
+    left: 0;
+    width: 45px;
+}
+
+.front-chars__value {
+    left: 50px;
+    width: 107px;
+}
+
+.front-chars__previous {
+    position: absolute;
+    left: 22px;
+    top: 531px;
+}
+
+.front-chars__next {
+    position: absolute;
+    left: 126px;
+    top: 531px;
+}
+
+.front-chars__page {
+    position: absolute;
+    left: 45px;
+    top: 535px;
+    width: 79px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__start {
+    position: absolute;
+    left: 4px;
+    top: 385px;
+    margin: 0;
+}
+
+.front-chars__start-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(60, 70, 110);
+}
+
+/* Exclusão (FR-15): o botão do painel (131x24) e o tempo restante sobre o retrato. */
+.front-chars__panel-button {
+    position: absolute;
+    left: 21px;
+    top: 326px;
+    margin: 0;
+}
+
+/* FR-16: a exclusão definitiva fica logo acima do cancelar. */
+.front-chars__confirm-delete {
+    top: 298px;
+}
+
+/* FR-12: a troca de slot fica abaixo da exclusão, acima do botão de iniciar. */
+.front-chars__move {
+    top: 355px;
+}
+
+.front-chars__panel-button-caption {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__delete-time {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 149px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(150, 0, 0, 0.8);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__close {
+    position: absolute;
+    left: 966px;
+    top: 5px;
+}
+
+/* Criação (FR-13, FR-14): janela de 794x422 centralizada no fundo de 997x626. */
+.front-create {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-create__canvas {
+    flex-shrink: 0;
+    width: 997px;
+    height: 626px;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-create__window {
+    flex-shrink: 0;
+    width: 794px;
+    height: 422px;
+}
+
+.front-create__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-create__title {
+    position: absolute;
+    left: 45px;
+    top: 13px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.front-create__item {
+    position: absolute;
+    margin: 0;
+}
+
+.front-create__choice {
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-create__choice--plain {
+    width: 36px;
+    height: 22px;
+    border-width: 1px;
+    border-color: rgb(150, 150, 150);
+}
+
+.front-create__choice--plain.front-create__race {
+    width: 364px;
+    height: 166px;
+}
+
+.front-create__choice--plain.front-create__choice--selected {
+    border-width: 2px;
+    border-color: rgb(0, 200, 230);
+}
+
+.front-create__race-caption {
+    position: absolute;
+    left: 42px;
+    top: 19px;
+    width: 52px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(60, 70, 110);
+}
+
+.front-create__thumbnail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* A caixa do nome já está desenhada na janela. */
+.front-create__name {
+    position: absolute;
+    left: 423px;
+    top: 262px;
+    width: 153px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+}
+
+.front-create__name > .unity-base-text-field__input {
+    min-width: 0;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    -unity-text-align: middle-center;
+    --unity-cursor-color: rgb(0, 0, 0);
+}
+
+.front-create__window--plain > .front-create__name > .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: rgb(192, 192, 192);
+}
+
+.front-create__make-caption {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+/* PIN (FR-7, FR-8): janela sobre a seleção, com o teclado em duas linhas de cinco. */
+.front-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.front-pin__window {
+    flex-shrink: 0;
+    width: 260px;
+    padding: 8px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-pin__prompt,
+.front-pin__message {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* Altura de duas linhas: a janela não muda de tamanho quando o aviso aparece. */
+.front-pin__message {
+    height: 32px;
+    color: rgb(200, 0, 0);
+}
+
+.front-pin__line {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.front-pin__marker {
+    width: 14px;
+    height: 14px;
+    margin: 0 6px;
+    border-width: 1px;
+    border-radius: 7px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-pin__marker--filled {
+    background-color: rgb(40, 50, 90);
+}
+
+.front-pin__keypad {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.front-pin__key {
+    width: 40px;
+    height: 30px;
+    margin: 2px;
+    font-size: 16px;
+}
+
+.front-pin__action {
+    width: 76px;
+    height: 22px;
+    margin: 0 2px;
+    font-size: 12px;
+}
+
+/* Carregamento (FR-17): a imagem esticada na tela, como no cliente original, e a barra embaixo, ao centro. */
+.front-loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-loading__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-loading__bar {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 8%;
+    margin: 0;
+}
+
+.front-loading__bar .unity-progress-bar__background {
+    height: 14px;
+    min-height: 14px;
+    background-color: rgba(0, 0, 0, 0.7);
+    border-width: 1px;
+    border-color: rgb(255, 255, 255);
+}
+
+.front-loading__bar .unity-progress-bar__progress {
+    background-color: rgb(120, 170, 240);
+}

@@ -54,6 +54,7 @@ namespace Uninarok.World.Tests
                 Flow.SelectServer(0);
                 Client.RaiseConnected(ConnectionRole.Character);
                 Client.Deliver(TestPackets.CharacterData(character ?? TestPackets.CharBytes(140593, "One", 0)));
+                Client.Deliver(TestPackets.PinLoginState(0));
                 Flow.SelectCharacter(0);
                 Client.Deliver(TestPackets.MapAccepted(140593, "prontera.gat", new byte[] { 10, 0, 0, 2 }, 6122));
                 Client.RaiseConnected(ConnectionRole.Map);

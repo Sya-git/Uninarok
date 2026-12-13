@@ -7,13 +7,29 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de personagem para cliente | `0x006B` | [CHARACTER_DATA](In/CharacterServer/CHARACTER_DATA.md) | variável | verified | cold |
 | Servidor de personagem para cliente | `0x006C` | [MAP_ENTER_REQUEST_REFUSED](In/CharacterServer/MAP_ENTER_REQUEST_REFUSED.md) | 3 | implemented | cold |
 | Servidor de personagem para cliente | `0x006E` | [CHARACTER_CREATION_FAILED](In/CharacterServer/CHARACTER_CREATION_FAILED.md) | 3 | implemented | cold |
+| Servidor de personagem para cliente | `0x0828` | [CHARACTER_DELETE_RESERVED](In/CharacterServer/CHARACTER_DELETE_RESERVED.md) | 14 | implemented | cold |
+| Servidor de personagem para cliente | `0x082A` | [CHARACTER_DELETE_ACCEPTED](In/CharacterServer/CHARACTER_DELETE_ACCEPTED.md) | 10 | implemented | cold |
+| Servidor de personagem para cliente | `0x082C` | [CHARACTER_DELETE_CANCELLED](In/CharacterServer/CHARACTER_DELETE_CANCELLED.md) | 10 | implemented | cold |
 | Servidor de personagem para cliente | `0x082D` | [CHARACTER_SLOTS_INFO](In/CharacterServer/CHARACTER_SLOTS_INFO.md) | variável | verified | cold |
 | Servidor de personagem para cliente | `0x08B9` | [PINCODE_LOGINSTATE](In/CharacterServer/PINCODE_LOGINSTATE.md) | 12 | verified | cold |
+| Servidor de personagem para cliente | `0x08BB` | [PINCODE_MAKESTATE](In/CharacterServer/PINCODE_MAKESTATE.md) | 8 | implemented | cold |
+| Servidor de personagem para cliente | `0x08BF` | [PINCODE_EDITSTATE](In/CharacterServer/PINCODE_EDITSTATE.md) | 8 | implemented | cold |
 | Servidor de personagem para cliente | `0x0AC5` | [MAP_ENTER_REQUEST_ACCEPTED](In/CharacterServer/MAP_ENTER_REQUEST_ACCEPTED.md) | 156 | verified | cold |
+| Servidor de personagem para cliente | `0x0AE9` | [PINCODE_LOGINSTATE3](In/CharacterServer/PINCODE_LOGINSTATE3.md) | 13 | implemented | cold |
 | Servidor de personagem para cliente | `0x0B6F` | [CHARACTER_CREATION_SUCCESS](In/CharacterServer/CHARACTER_CREATION_SUCCESS.md) | 177 | verified | cold |
+| Servidor de personagem para cliente | `0x0B70` | [CHARACTER_SLOT_MOVED](In/CharacterServer/CHARACTER_SLOT_MOVED.md) | variável | implemented | cold |
+| Servidor de personagem para cliente | `0x0B72` | [CHARACTER_PAGE_DATA](In/CharacterServer/CHARACTER_PAGE_DATA.md) | variável | implemented | cold |
 | Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
 | Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
 | Cliente para servidor de personagem | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
+| Cliente para servidor de personagem | `0x0827` | [CHARACTER_DELETE_RESERVE](Out/CharacterServer/CHARACTER_DELETE_RESERVE.md) | 6 | implemented | cold |
+| Cliente para servidor de personagem | `0x0829` | [CHARACTER_DELETE_ACCEPT](Out/CharacterServer/CHARACTER_DELETE_ACCEPT.md) | 12 | implemented | cold |
+| Cliente para servidor de personagem | `0x082B` | [CHARACTER_DELETE_CANCEL](Out/CharacterServer/CHARACTER_DELETE_CANCEL.md) | 6 | implemented | cold |
+| Cliente para servidor de personagem | `0x08B8` | [PINCODE_CHECK](Out/CharacterServer/PINCODE_CHECK.md) | 10 | implemented | cold |
+| Cliente para servidor de personagem | `0x08BA` | [PINCODE_SETNEW](Out/CharacterServer/PINCODE_SETNEW.md) | 10 | implemented | cold |
+| Cliente para servidor de personagem | `0x08BE` | [PINCODE_CHANGE](Out/CharacterServer/PINCODE_CHANGE.md) | 14 | implemented | cold |
+| Cliente para servidor de personagem | `0x08C5` | [PINCODE_WINDOW_REQUEST](Out/CharacterServer/PINCODE_WINDOW_REQUEST.md) | 6 | implemented | cold |
+| Cliente para servidor de personagem | `0x08D4` | [CHARACTER_SLOT_MOVE](Out/CharacterServer/CHARACTER_SLOT_MOVE.md) | 8 | implemented | cold |
 | Cliente para servidor de personagem | `0x0A39` | [CREATE_CHARACTER](Out/CharacterServer/CREATE_CHARACTER.md) | 36 | implemented | cold |
 | Cliente para servidor de login | `0x0064` | [REQUEST_LOGIN](Out/LoginServer/REQUEST_LOGIN.md) | 55 | verified | cold |
 | Cliente para servidor de login | `0x01DB` | [HASH_CHALLENGE_REQUEST](Out/LoginServer/HASH_CHALLENGE_REQUEST.md) | 2 | documented | cold |
@@ -51,6 +67,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de login para cliente | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
 | Servidor de login para cliente | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
 | Servidor de login para cliente | `0x01DC` | [HASH_CHALLENGE](In/LoginServer/HASH_CHALLENGE.md) | variável | documented | cold |
+| Servidor de login para cliente | `0x083E` | [REFUSE_LOGIN_R2](In/LoginServer/REFUSE_LOGIN_R2.md) | 26 | implemented | cold |
 | Servidor de login para cliente | `0x09A2` | [MOBILE_OTP_REQUEST](In/LoginServer/MOBILE_OTP_REQUEST.md) | 6 | documented | cold |
 | Servidor de login para cliente | `0x0AC4` | [ACCEPT_LOGIN](In/LoginServer/ACCEPT_LOGIN.md) | variável | verified | cold |
 | Servidor de login para cliente | `0x0AE3` | [LOGIN_OTP_RESPONSE](In/LoginServer/LOGIN_OTP_RESPONSE.md) | variável | documented | cold |
@@ -113,4 +130,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-107 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+125 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

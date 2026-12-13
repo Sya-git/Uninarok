@@ -30,9 +30,16 @@ namespace Uninarok.World.View
         MapRoot _root;     // set once loaded
         int _request;
         bool _disposed;
+        AsyncOperationHandle<SceneInstance> _loading; // a cena do mapa do pedido atual, sem a aditiva
 
         /// <summary>The map whose scene is loaded; null while none is.</summary>
         public string LoadedMap => _root != null ? _map : null;
+
+        /// <summary>
+        /// Progresso (0..1) da cena do mapa em carga; 0 antes de a carga começar e 1 com o mapa carregado. A cena aditiva
+        /// não entra na conta, para o valor não voltar atrás (SPEC-0023 FR-17).
+        /// </summary>
+        public float Progress => _root != null ? 1f : _loading.IsValid() ? _loading.PercentComplete : 0f;
 
         /// <summary>
         /// Loads a map (its name, without suffix) and calls <paramref name="done"/> once, unless a newer request or
@@ -62,7 +69,7 @@ namespace Uninarok.World.View
                     done(Result.MissingScene, null);
                     return;
                 }
-                Scene(MapSceneKeys.Scene(mapName), request, scene =>
+                _loading = Scene(MapSceneKeys.Scene(mapName), request, scene =>
                 {
                     if (!scene.HasValue || !TryFindRoot(scene.Value, out var root))
                     {
@@ -97,6 +104,7 @@ namespace Uninarok.World.View
             _request++;
             _map = null;
             _root = null;
+            _loading = default;
             foreach (var handle in _scenes) UnloadScene(handle);
             _scenes.Clear();
         }
@@ -128,7 +136,7 @@ namespace Uninarok.World.View
         }
 
         // Loads one scene; the callback gets null when it failed. A superseded one is unloaded and calls nothing.
-        void Scene(string key, int request, Action<Scene?> done)
+        AsyncOperationHandle<SceneInstance> Scene(string key, int request, Action<Scene?> done)
         {
             var handle = Addressables.LoadSceneAsync(key, LoadSceneMode.Additive);
             handle.Completed += h =>
@@ -143,6 +151,7 @@ namespace Uninarok.World.View
                 else if (h.IsValid()) Addressables.Release(h);
                 done(ok ? h.Result.Scene : (Scene?)null);
             };
+            return handle;
         }
 
         static void UnloadScene(AsyncOperationHandle<SceneInstance> handle)

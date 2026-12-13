@@ -6,10 +6,14 @@ namespace Uninarok.Networking.Flow
         public readonly FailureCode Code;
         public readonly string Message;
 
-        public FlowFailure(FailureCode code, string message)
+        /// <summary>Motivo estruturado do servidor (SPEC-0023 plan 4.3).</summary>
+        public ServerReason Reason { get; }
+
+        public FlowFailure(FailureCode code, string message, in ServerReason reason = default)
         {
             Code = code;
             Message = message;
+            Reason = reason;
         }
 
         public override string ToString() => Message == null ? Code.ToString() : Code + ": " + Message;

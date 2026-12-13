@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -42,6 +43,10 @@ namespace Uninarok.Networking.Client
         private CaptureTee _capture;
 #endif
 
+        private string _loginHost;                              // endereço em vigor (SPEC-0023 FR-5)
+        private ushort _loginPort;
+        private string _serverConfigName = "server.json";   // os testes de integração apontam para um arquivo ausente
+
         public static NetworkClient Instance { get; private set; }
 
         private NetworkFlow _flow;
@@ -63,8 +68,26 @@ namespace Uninarok.Networking.Client
 
         /// <summary>Log every sent and received packet. Takes effect for the next connection (received) and at once (sent).</summary>
         public bool TracePackets { get => tracePackets; set => tracePackets = value; }
-        public string LoginHost => loginHost;
-        public ushort LoginPort => (ushort)Mathf.Clamp(loginPort, 1, 65535);
+
+        /// <summary>Host do servidor de login em vigor: o de <c>server.json</c> ou, sem ele, o serializado.</summary>
+        public string LoginHost
+        {
+            get
+            {
+                EnsureInitialized();
+                return _loginHost;
+            }
+        }
+
+        /// <summary>Porta do servidor de login em vigor: a de <c>server.json</c> ou, sem ele, a serializada.</summary>
+        public ushort LoginPort
+        {
+            get
+            {
+                EnsureInitialized();
+                return _loginPort;
+            }
+        }
 
         /// <summary>Most packets framed per <see cref="Pump"/> call (bounded work per frame, FR-5).</summary>
         internal int MaxPacketsPerFrame
@@ -115,8 +138,35 @@ namespace Uninarok.Networking.Client
             NetProfiling.Install();                             // socket threads show up in the Profiler (T8.1)
             _dispatcher = new PacketDispatcher(NetLog.HandlerError);
             _router = new GeneratedPacketRouter(_dispatcher, NetLog.DecodeError);
+            ResolveLoginServer();
             _flow = new NetworkFlow(this, new UnityClock(), settings,
-                                   new ServerEndpoint(loginHost, LoginPort, default, 0, 0, 0));
+                                   new ServerEndpoint(_loginHost, _loginPort, default, 0, 0, 0));
+        }
+
+        // server.json é lido só aqui: uma mudança vale no próximo início do jogo (SPEC-0023 FR-5).
+        private void ResolveLoginServer()
+        {
+            _loginHost = loginHost;
+            _loginPort = (ushort)Mathf.Clamp(loginPort, 1, 65535);
+
+            string path = Path.Combine(Application.streamingAssetsPath, _serverConfigName);
+            if (!File.Exists(path)) return;
+
+            string json;
+            try { json = File.ReadAllText(path); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                NetLog.Warn($"Could not read {path}: {e.Message}. Using {_loginHost}:{_loginPort}.");
+                return;
+            }
+
+            if (!LoginServerConfig.TryParse(json, out string host, out ushort port))
+            {
+                NetLog.Warn($"Invalid {path}. Using {_loginHost}:{_loginPort}.");
+                return;
+            }
+            _loginHost = host;
+            _loginPort = port;
         }
 
         // ---- INetworkClient ----

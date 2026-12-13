@@ -171,6 +171,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1245332128
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1245332130}
+  - component: {fileID: 1245332129}
+  m_Layer: 0
+  m_Name: Front
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1245332129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245332128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 321f2314b9328ea41bdc9d06a6e729b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.Front::Uninarok.Front.FrontController
+  Client: {fileID: 1746140160}
+  Root: {fileID: 1246033312}
+  World: {fileID: 1746140161}
+  Skin: {fileID: 11400000, guid: 1b789d94f44e0d94a8d44ad090c63c20, type: 2}
+  UnitMaterial: {fileID: 2100000, guid: 7564f1b793a26a9468149218c26c83af, type: 2}
+  Style: {fileID: 7433441132597879392, guid: a52b2cf75d99eb342a77f1ff6071ec6d, type: 3}
+--- !u!4 &1245332130
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245332128}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1246033311
 GameObject:
   m_ObjectHideFlags: 0
@@ -535,6 +585,8 @@ MonoBehaviour:
     MapLoadSeconds: 60
     MapKeepaliveSeconds: 10
     CharacterKeepaliveSeconds: 12
+    PinPushGraceSeconds: 1
+    PinReplySeconds: 3
 --- !u!114 &1746140161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -811,3 +863,4 @@ SceneRoots:
   - {fileID: 1789916486}
   - {fileID: 1829613359}
   - {fileID: 1246033314}
+  - {fileID: 1245332130}

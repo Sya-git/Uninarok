@@ -1,0 +1,266 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d48255e96fca8c348988a4fbcc744fed, type: 3}
+  m_Name: FrontSkin
+  m_EditorClassIdentifier: Uninarok.Front::Uninarok.Front.FrontSkin
+  Background:
+  - {fileID: 21300000, guid: a1ff233ee8954bc449b56cd34aa048e8, type: 3}
+  - {fileID: 21300000, guid: bf3e200cc8fe78a449e26d13ed184794, type: 3}
+  - {fileID: 21300000, guid: 094ade6035f06344186bcfd9765ab6e0, type: 3}
+  - {fileID: 21300000, guid: 9cc772ce8a37766408d55fb7d44ca356, type: 3}
+  - {fileID: 21300000, guid: ea0a5a512a7745845a2a050864c4db69, type: 3}
+  - {fileID: 21300000, guid: f1d9cbbc19126b34c9814f7def5fa495, type: 3}
+  - {fileID: 21300000, guid: 18deb5a3872158e48b629d7e9993d977, type: 3}
+  - {fileID: 21300000, guid: 9b9b33d942057004db2221336f420bc5, type: 3}
+  - {fileID: 21300000, guid: a3b5b9b1c633f6340b6a60b96c606d55, type: 3}
+  - {fileID: 21300000, guid: 5784eca5a282c4447a3ed1a21dea9e09, type: 3}
+  - {fileID: 21300000, guid: c19eda56b1dc45949b09c588a65e6c08, type: 3}
+  - {fileID: 21300000, guid: a226a175715b985489d7ab75c8db1bf8, type: 3}
+  LoginWindow: {fileID: 21300000, guid: 2498c6f2cf2d0f344865c41af72b9aba, type: 3}
+  SaveIdOff: {fileID: 21300000, guid: 40787a43aa8b42a47b9416bb4e665906, type: 3}
+  SaveIdOn: {fileID: 21300000, guid: a3a6b83ef15959d45ae4ed131f0a5534, type: 3}
+  ConnectNormal: {fileID: 21300000, guid: 122ce03244f71be45bfef1c43dd479d6, type: 3}
+  ConnectHover: {fileID: 21300000, guid: 9eeebb6c122c38f4caa8bdf91a967c7d, type: 3}
+  ConnectPressed: {fileID: 21300000, guid: 4e22ae7b067a2654f92f40977cb845cc, type: 3}
+  ExitNormal: {fileID: 21300000, guid: 1e731e947b6056a409b2c65e46b7ea1c, type: 3}
+  ExitHover: {fileID: 21300000, guid: 98aa16e9f521d8d4eb03293f32d8df9b, type: 3}
+  ExitPressed: {fileID: 21300000, guid: 7ffee19eff422b44088b3701cc0122dd, type: 3}
+  ServerWindow: {fileID: 21300000, guid: 442211defad0753408a65cc432c51247, type: 3}
+  ServerOk: {fileID: 21300000, guid: ccfde6874f32a1c4197f9ac2f093a4b4, type: 3}
+  ServerCancel: {fileID: 21300000, guid: bf2785af9d9c31d4580d195357f14978, type: 3}
+  SelectionDim: {fileID: 21300000, guid: bdacb70bb6bff3c44aac22c465851f77, type: 3}
+  SlotNormal: {fileID: 21300000, guid: d164c950706a7c549be99ea95832dea5, type: 3}
+  SlotHover: {fileID: 21300000, guid: 1c6b0d87d2b6c5f4e839e0735359a9c8, type: 3}
+  SlotPressed: {fileID: 21300000, guid: 8c3a835a7b0602647ba0148b759cb011, type: 3}
+  SlotSelected: {fileID: 21300000, guid: a7515adbd6dce40409c4395b96ba49df, type: 3}
+  EmptySlotNormal: {fileID: 21300000, guid: 880dc7544dceedb4ba7d522b4673835d, type: 3}
+  EmptySlotHover: {fileID: 21300000, guid: 9854d4b0b901df2458e1bd1bd158fff1, type: 3}
+  EmptySlotPressed: {fileID: 21300000, guid: e2e4f5d6bc256c74f8deb602cd04bdcd, type: 3}
+  EmptySlotSelected: {fileID: 21300000, guid: c137efcbe45c58d46a3d8aabf7745d74, type: 3}
+  LockedSlot: {fileID: 21300000, guid: 11fd1f4d735fa57489f750a081dfde1b, type: 3}
+  InfoPanel: {fileID: 21300000, guid: 11eae39659d4204458728ef3106282d7, type: 3}
+  PageLeftNormal: {fileID: 21300000, guid: ac6daba8a14c9ed4bb8e7e70cca9a3f0, type: 3}
+  PageLeftHover: {fileID: 21300000, guid: 9f63c01acf27132488ee7077f8281805, type: 3}
+  PageLeftPressed: {fileID: 21300000, guid: 9bbfe3f5122290b49adf69813c572c2d, type: 3}
+  PageLeftDisabled: {fileID: 21300000, guid: b1327d974560f5f4fbc6a8ce8b47900a, type: 3}
+  PageRightNormal: {fileID: 21300000, guid: 2f485ae2136201f49b077093f7f1d0a5, type: 3}
+  PageRightHover: {fileID: 21300000, guid: 8693549bbc8019e4eb44c018a20220ed, type: 3}
+  PageRightPressed: {fileID: 21300000, guid: e2b9e387d7d07de47b363ff292a85144, type: 3}
+  PageRightDisabled: {fileID: 21300000, guid: 6967d145eb9692546a785eabd9e131b5, type: 3}
+  StartNormal: {fileID: 21300000, guid: 38a093b4e14604e44a14d2ac8d99f1f1, type: 3}
+  StartHover: {fileID: 21300000, guid: 6aad19b0c3b6eb649b9afedd774478dc, type: 3}
+  StartPressed: {fileID: 21300000, guid: c3112acab0177a741a32c35e53545e78, type: 3}
+  StartDisabled: {fileID: 21300000, guid: 96a2081e51238e34ab90eed1e4a4d8eb, type: 3}
+  PanelButtonNormal: {fileID: 21300000, guid: b778eca0551ef784085c380f1b16dfca, type: 3}
+  PanelButtonHover: {fileID: 21300000, guid: 3ec7ace6df03dcd4e9ec0f85fa72c7dc, type: 3}
+  PanelButtonPressed: {fileID: 21300000, guid: 2c8071e42f709e441be52458b686bbf6, type: 3}
+  SelectionCloseNormal: {fileID: 21300000, guid: cfe9cd8e62ab62049ba4c93cf8bf32ad, type: 3}
+  SelectionCloseHover: {fileID: 21300000, guid: 835074f59cd31f448a3f36b043bd73ba, type: 3}
+  SelectionClosePressed: {fileID: 21300000, guid: 41f787e7fac128f408e1fdc2e4fc84fe, type: 3}
+  DeleteReserveNormal: {fileID: 21300000, guid: 5010672d0dda5d14698db63455f73c20, type: 3}
+  DeleteReserveHover: {fileID: 21300000, guid: e27fb7baff4bf3248818e82555477c4b, type: 3}
+  DeleteReservePressed: {fileID: 21300000, guid: 5f98946cda12b5a4da4cdc83b6ef842e, type: 3}
+  DeleteCancelNormal: {fileID: 21300000, guid: 149fb99c0303f6a42877b1baef959976, type: 3}
+  DeleteCancelHover: {fileID: 21300000, guid: 19f239a38e59c2d40bcbfa7cefed15d1, type: 3}
+  DeleteCancelPressed: {fileID: 21300000, guid: 52f59fa3bf7ba6e4e86136bbead6d25f, type: 3}
+  DeleteNormal: {fileID: 21300000, guid: 94976379e74966b4bb921fc704b75b78, type: 3}
+  DeleteHover: {fileID: 21300000, guid: a328c3f5b5e60ef4eb242a173c4f27cc, type: 3}
+  DeletePressed: {fileID: 21300000, guid: a766780066928414d953652186e9e76a, type: 3}
+  DeleteDisabled: {fileID: 21300000, guid: 1170d1a19395bd740a87e141ee8f57a5, type: 3}
+  CreationBackdrop: {fileID: 21300000, guid: 694cbb0e4336a154e82b7bdfc1aef5d1, type: 3}
+  CreationWindow: {fileID: 21300000, guid: 4a164a8384e2be7499ae74d10a6fd4fd, type: 3}
+  CreationCloseNormal: {fileID: 21300000, guid: b05a169881596704fa8c43d7c504468a, type: 3}
+  CreationCloseHover: {fileID: 21300000, guid: 47fd7f0fa914f2d4096f8f9aa27eb337, type: 3}
+  CreationClosePressed: {fileID: 21300000, guid: 9d1ae9fd5666151498fc418091b7c4f9, type: 3}
+  MakeNormal: {fileID: 21300000, guid: 589bb924ace796a4ca7c032466546f87, type: 3}
+  MakeHover: {fileID: 21300000, guid: baea71d4d46a7ef4486c51bca49a2306, type: 3}
+  MakePressed: {fileID: 21300000, guid: 0706367e2ee91e44fb5b15b88cc7cebf, type: 3}
+  HumanOff: {fileID: 21300000, guid: c5092ad23e7fe3848a163d2efc01d2c1, type: 3}
+  HumanOn: {fileID: 21300000, guid: a87dd6cf9d2ab8a459fb88058983e4ba, type: 3}
+  DoramOff: {fileID: 21300000, guid: c2a50d8f3ca0b0749b4369466c035deb, type: 3}
+  DoramOn: {fileID: 21300000, guid: 2b7f241d64e52fa43862e7d934d50d57, type: 3}
+  MaleOff: {fileID: 21300000, guid: 74d49de3e729e2f40a3f95607bd74391, type: 3}
+  MaleOn: {fileID: 21300000, guid: bc58fbcf64bb581449c05076e1c62989, type: 3}
+  MaleHover: {fileID: 21300000, guid: a2456930b113ba047982b5ba96c048eb, type: 3}
+  MalePressed: {fileID: 21300000, guid: 724b162132151d943a2a67c696afc425, type: 3}
+  FemaleOff: {fileID: 21300000, guid: cbe40ee1cd32d2f49a9656858b441290, type: 3}
+  FemaleOn: {fileID: 21300000, guid: f69c906044f0bce4cb624e06e1a8bbe3, type: 3}
+  FemaleHover: {fileID: 21300000, guid: 19c80d900d355354798c147a9df6f0b9, type: 3}
+  FemalePressed: {fileID: 21300000, guid: 277a9bb977ed35b4f98469e4a8768619, type: 3}
+  RotateLeftNormal: {fileID: 21300000, guid: 537c2642d54077046ac8435e5ee71ad2, type: 3}
+  RotateLeftHover: {fileID: 21300000, guid: 4a06eb9b0ee05a54d8b24c8f8938a7e6, type: 3}
+  RotateLeftPressed: {fileID: 21300000, guid: 5ceefc4f81c73974ebac644dc9cb4b8e, type: 3}
+  RotateRightNormal: {fileID: 21300000, guid: e9727dcf474f5f1428dde49342fc9b6f, type: 3}
+  RotateRightHover: {fileID: 21300000, guid: 073ee866572f1ea4a8f5f91ff8dfbe4f, type: 3}
+  RotateRightPressed: {fileID: 21300000, guid: b6d532a7efed5ff4e966b66fe59b6efd, type: 3}
+  HairStyleCellNormal: {fileID: 21300000, guid: f9d01023e4383274893e73314b9e5b1d, type: 3}
+  HairStyleCellHover: {fileID: 21300000, guid: 7d7b9f2693f7bfc4aa7acf7aa5d0b496, type: 3}
+  HairStyleCellPressed: {fileID: 21300000, guid: 759c87922c2e04147a0c38e77c9e5795, type: 3}
+  HairStyleCellSelected: {fileID: 21300000, guid: d457e132b3efaca47953fc8d15dad56b, type: 3}
+  MaleHairStyles:
+  - {fileID: 21300000, guid: c6ed6d79ccbd4dd4e937b674b7648ec7, type: 3}
+  - {fileID: 21300000, guid: 70faf471b8888d94d9284c8d86394f2d, type: 3}
+  - {fileID: 21300000, guid: 51e892200a301014eb79da698ea8aace, type: 3}
+  - {fileID: 21300000, guid: 9c63c3ab19022974bbb2988b0ab8c5bd, type: 3}
+  - {fileID: 21300000, guid: c6a186f069f7b794db05a9a29a500e48, type: 3}
+  - {fileID: 21300000, guid: e648c2980bbbf7441aef3a1fb6aad9a4, type: 3}
+  - {fileID: 21300000, guid: db6115c3238132c45aa898fbac68f4d9, type: 3}
+  - {fileID: 21300000, guid: 97dc0c98aa13f8541bbe98c790b91e29, type: 3}
+  - {fileID: 21300000, guid: 646a43a07d3ae8a4c950955bbb2ee786, type: 3}
+  - {fileID: 21300000, guid: 8a47bfcbdeb609b4f9332ff50a54845a, type: 3}
+  - {fileID: 21300000, guid: 43829b4907d36b84fa8e72cf6bc32de3, type: 3}
+  - {fileID: 21300000, guid: ef22b204979e58e418ddcd478cdeb250, type: 3}
+  - {fileID: 21300000, guid: 12c6c77941e12af45969be6f7e261fc7, type: 3}
+  - {fileID: 21300000, guid: e9389160340394a42aee1f8d0b6caed6, type: 3}
+  - {fileID: 21300000, guid: bb083cd7bd16b894d9a3630178b2f6b7, type: 3}
+  - {fileID: 21300000, guid: e646da43f99a42240be2955c76910298, type: 3}
+  - {fileID: 21300000, guid: 1e95293f96b7a2a47968102e0740d460, type: 3}
+  - {fileID: 21300000, guid: 25a1147e435118740b595c49500b83aa, type: 3}
+  - {fileID: 21300000, guid: 4787120f81555624c9b84afc1f0bddf1, type: 3}
+  - {fileID: 21300000, guid: 8f16a3d40d982414ba5d4fcdd850b51c, type: 3}
+  - {fileID: 21300000, guid: a1f2872065951bb4d94f9be9949300d5, type: 3}
+  - {fileID: 21300000, guid: 7979c9a3e2a6e9841b742da52176f111, type: 3}
+  - {fileID: 21300000, guid: 2af2aa06615f96c4a9de0db32d5cdfa6, type: 3}
+  FemaleHairStyles:
+  - {fileID: 21300000, guid: cc2f06463ec5eae469e42f57672914fc, type: 3}
+  - {fileID: 21300000, guid: 77907453b9cfb1747b920fb4b435f9e0, type: 3}
+  - {fileID: 21300000, guid: 269fb1ea04f0dba4293f459229a30e4c, type: 3}
+  - {fileID: 21300000, guid: 5fd58b2e401e75b469caa0f073876fe8, type: 3}
+  - {fileID: 21300000, guid: f7cb4d76bf4fc054ba99a9f842a05f9b, type: 3}
+  - {fileID: 21300000, guid: 9ddb6a41313ae3e418985633c3afa133, type: 3}
+  - {fileID: 21300000, guid: 826ce2532d7b53146bd2c32345f77f73, type: 3}
+  - {fileID: 21300000, guid: 6d2d60467830da1429e36e5505134a29, type: 3}
+  - {fileID: 21300000, guid: 9115008807f969f42a8902a0373be36e, type: 3}
+  - {fileID: 21300000, guid: 464b3df519b85d040bb71e3c10bde4c8, type: 3}
+  - {fileID: 21300000, guid: 468ebdbd4ff8aee4db9e16dae1f19d67, type: 3}
+  - {fileID: 21300000, guid: 45f3fa83c741bad4aaf84849c3626b37, type: 3}
+  - {fileID: 21300000, guid: 45bde9bb16338824ca40d06e9094dc0a, type: 3}
+  - {fileID: 21300000, guid: e7140f99c86cf1f408e45f5067e37e71, type: 3}
+  - {fileID: 21300000, guid: 2d9dbef8eb2b85a489dc4ac676b0aa86, type: 3}
+  - {fileID: 21300000, guid: a604e5a7b4dc098408976924985d0e0d, type: 3}
+  - {fileID: 21300000, guid: 5096c8c21099d4e4789d72e2ac3a70ca, type: 3}
+  - {fileID: 21300000, guid: 5bd7d02447553b74d8776f3855e7fd06, type: 3}
+  - {fileID: 21300000, guid: 84bc5d6660b1e894d80073a3535e9ca0, type: 3}
+  - {fileID: 21300000, guid: 027d06909090dee44ad6c32893f67dc5, type: 3}
+  - {fileID: 21300000, guid: 0ccdd5edfc3dbaf4380d46c94140b181, type: 3}
+  - {fileID: 21300000, guid: f7c49dea9c77b624db180b081505b857, type: 3}
+  - {fileID: 21300000, guid: fd820bdfdad175343823a7b375d00ae1, type: 3}
+  DoramMaleHairStyles:
+  - {fileID: 21300000, guid: 894eab4044abcf14f904ca043d424219, type: 3}
+  - {fileID: 21300000, guid: 3bdf768f345343d4ca5c6979d6948e03, type: 3}
+  - {fileID: 21300000, guid: c07538b04c29a6b4baff7f94a11cb0b1, type: 3}
+  - {fileID: 21300000, guid: 280f26486dce1a84495ca716da22b7db, type: 3}
+  - {fileID: 21300000, guid: 8f5afad10c54f4040b6d4b146ce90842, type: 3}
+  - {fileID: 21300000, guid: c2e666b3686bcb04692654fe3a4db65f, type: 3}
+  DoramFemaleHairStyles:
+  - {fileID: 21300000, guid: 47b87e36c7133c8469d28aed8a039472, type: 3}
+  - {fileID: 21300000, guid: ca18a004c09867e4880cfccb6d0fcedd, type: 3}
+  - {fileID: 21300000, guid: 00aa19f281a30524dbfa5c612456d605, type: 3}
+  - {fileID: 21300000, guid: 0b7bac5d8910b1e4dab4a91f1f85af77, type: 3}
+  - {fileID: 21300000, guid: 3e7ed9e20c6b1544892b41757c381157, type: 3}
+  - {fileID: 21300000, guid: 90a69f537fe58344697711c6eee56b8a, type: 3}
+  HairColorOff:
+  - {fileID: 21300000, guid: de50fb541b1c4b64687b4ed9bbdaf059, type: 3}
+  - {fileID: 21300000, guid: 228b80dda0b1efb469bdecf3f80d725a, type: 3}
+  - {fileID: 21300000, guid: 1a46e8be5b4fd414ea1b139652d750d8, type: 3}
+  - {fileID: 21300000, guid: 595916b5f3f976741a4d0bdcefe39494, type: 3}
+  - {fileID: 21300000, guid: fc60efe50c02f8d4f827c4688e7dd43f, type: 3}
+  - {fileID: 21300000, guid: 781405db959a67640969e24f3407edfd, type: 3}
+  - {fileID: 21300000, guid: e268b0cd6071c9a4fb5b4a6c704b88d1, type: 3}
+  - {fileID: 21300000, guid: 517d66feb5145fe49be0ce40840949cf, type: 3}
+  - {fileID: 21300000, guid: 074d1c92873c4be48bcdd7c41a150d16, type: 3}
+  HairColorOn:
+  - {fileID: 21300000, guid: cab0d142727813b47afbe2ce91940ddd, type: 3}
+  - {fileID: 21300000, guid: 733666f6ff173684396dd374f80d4c9b, type: 3}
+  - {fileID: 21300000, guid: 68e1ddb72f32637418e86d00b27d3d22, type: 3}
+  - {fileID: 21300000, guid: 452a71cfa4e032746b901f4ff198f2d7, type: 3}
+  - {fileID: 21300000, guid: adeb70fc17e139a418f5bae587c76dbc, type: 3}
+  - {fileID: 21300000, guid: 5c904c5831ab9a745bb064f9c0e65a9a, type: 3}
+  - {fileID: 21300000, guid: a45fccc86e3b5dd4bb5d04e456cd87d8, type: 3}
+  - {fileID: 21300000, guid: db13591f27351b54792332a57e8f3c04, type: 3}
+  - {fileID: 21300000, guid: 905f9590a2f56ae43939eeffe30510f8, type: 3}
+  HairColorHover:
+  - {fileID: 21300000, guid: a1d0efb6cb5829c468d3f03e7c313288, type: 3}
+  - {fileID: 21300000, guid: 6861747792056a143afc5dd4fd28699e, type: 3}
+  - {fileID: 21300000, guid: 172424c73623f504e8e37ec6da352df1, type: 3}
+  - {fileID: 21300000, guid: 2aade7c66cab5e94e909e09d618fd389, type: 3}
+  - {fileID: 21300000, guid: a5bf7f45e8a12a14abda2722bb2356b6, type: 3}
+  - {fileID: 21300000, guid: 639c0b1d5f76c2842b2bcb99d72b6f6f, type: 3}
+  - {fileID: 21300000, guid: 0d0efa128d6d7f44e8ed66649f758a47, type: 3}
+  - {fileID: 21300000, guid: 59a1e3e10f6b70f4a9011642535939e6, type: 3}
+  - {fileID: 21300000, guid: 36b8279733b8653498c19a79c1d133f3, type: 3}
+  HairColorPressed:
+  - {fileID: 21300000, guid: f7dc965a10d8f7740a0654828ae4257c, type: 3}
+  - {fileID: 21300000, guid: 82da2098e36dfd74da1cc8e6e0995ca1, type: 3}
+  - {fileID: 21300000, guid: 2eed687f6d6bb4e4ebcb3788a50c222e, type: 3}
+  - {fileID: 21300000, guid: c5d7ce6906e2a3e4e9d205468ac6f8c6, type: 3}
+  - {fileID: 21300000, guid: acc9c494c786d4a44b9c4f653fba5e21, type: 3}
+  - {fileID: 21300000, guid: e315a04191b51604bbfa106e395ad1ab, type: 3}
+  - {fileID: 21300000, guid: e5984ea2100ea634596b5ded16b83539, type: 3}
+  - {fileID: 21300000, guid: e6790d499859e1040b2c7c3833756c30, type: 3}
+  - {fileID: 21300000, guid: 467a9e6a07ded6442bf06ce16a0ed8f2, type: 3}
+  LoadingImages:
+  - m_AssetGUID: 7ef3d4668d4d03d4e8c45bf256f77bcf
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 23836f617b8ba7f4480b23b594a61231
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: e10a482b736fa984b81b348bd7b4a5ad
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 915214b33f0d4b24dadfa8682a55f332
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 98ca6a074fbd2e44692dde4183c1ed18
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d5c239cefa2789b49975891d5222085b
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8305280311e66694ba0295fe02077012
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d75c930cff652ba429659d0a8ae313df
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: eb319b2937226f44aa96ed2981706c2e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 1a56693baa967264abaf88d287d60654
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: c6b2b2b1ec628834f874c8a3ecef6ca2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

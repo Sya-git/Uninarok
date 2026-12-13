@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Uninarok.Map;
 using Uninarok.Networking.Client;
+using Uninarok.Networking.Flow;
+using Uninarok.UI;
 using Uninarok.World.View;
 
 namespace Uninarok.World.Dev
@@ -243,6 +245,8 @@ namespace Uninarok.World.Dev
             if (client == null) return;
             line.UseInventory(new DevInventory(client));
             line.UseMessages(new DevMessages(client, line.Show));
+            var ui = Object.FindAnyObjectByType<UiRoot>();
+            if (ui != null) line.UseSubmit(ui.Keyboard, () => client.Flow.State == FlowState.InGame);
         }
     }
 }

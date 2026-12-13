@@ -24,6 +24,7 @@ namespace Uninarok.Networking.Managers
         private readonly PacketHandler<ACCEPT_LOGIN> _onAccept;
         private readonly PacketHandler<LOGIN_REFUSAL> _onRefusal;
         private readonly PacketHandler<REFUSE_LOGIN_3> _onRefuse3;
+        private readonly PacketHandler<REFUSE_LOGIN_R2> _onRefuseR2;
         private readonly PacketHandler<LOGIN_SERVER_NOTICE> _onNotice;
 
         private string _user;
@@ -37,13 +38,14 @@ namespace Uninarok.Networking.Managers
             _onAccept = OnAccept;
             _onRefusal = OnRefusal;
             _onRefuse3 = OnRefuse3;
+            _onRefuseR2 = OnRefuseR2;
             _onNotice = OnNotice;
         }
 
         /// <summary>The login was accepted: the session holds the account values and the server list.</summary>
         public event Action Accepted;
 
-        /// <summary>The login was refused by LOGIN_REFUSAL, REFUSE_LOGIN_3 or LOGIN_SERVER_NOTICE.</summary>
+        /// <summary>O login foi recusado por LOGIN_REFUSAL, REFUSE_LOGIN_3, REFUSE_LOGIN_R2 ou LOGIN_SERVER_NOTICE.</summary>
         public event Action<LoginRefusal> Refused;
 
         /// <summary>Held until <see cref="OnConnected"/> sends <c>REQUEST_LOGIN</c>, then cleared. Cleared again by <see cref="Exit"/>.</summary>
@@ -58,6 +60,7 @@ namespace Uninarok.Networking.Managers
             _subscriptions.Add(_onAccept);
             _subscriptions.Add(_onRefusal);
             _subscriptions.Add(_onRefuse3);
+            _subscriptions.Add(_onRefuseR2);
             _subscriptions.Add(_onNotice);
         }
 
@@ -104,6 +107,10 @@ namespace Uninarok.Networking.Managers
             Refused?.Invoke(new LoginRefusal(LoginRefusalSource.Refusal, p.ErrorCode, in p.BlockDate));
 
         private void OnRefuse3(in REFUSE_LOGIN_3 p) =>
+            Refused?.Invoke(new LoginRefusal(LoginRefusalSource.Refuse3, p.ErrorCode, in p.BlockDate));
+
+        // Mesmo layout do 0x0B02, por isso a mesma origem (SPEC-0023 plan 4.2).
+        private void OnRefuseR2(in REFUSE_LOGIN_R2 p) =>
             Refused?.Invoke(new LoginRefusal(LoginRefusalSource.Refuse3, p.ErrorCode, in p.BlockDate));
 
         private void OnNotice(in LOGIN_SERVER_NOTICE p) =>

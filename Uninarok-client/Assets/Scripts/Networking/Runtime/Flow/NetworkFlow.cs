@@ -1,4 +1,5 @@
 using System;
+using Unity.Collections;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Managers;
@@ -38,7 +39,7 @@ namespace Uninarok.Networking.Flow
 
             Context = new SessionContext();
             Login = new LoginManager(client, Context);
-            Character = new CharacterManager(client, Context, settings);
+            Character = new CharacterManager(client, Context, settings, clock);
             Zone = new ZoneManager(client, Context, clock, settings);
 
             _client.Connected += OnConnected;
@@ -50,6 +51,8 @@ namespace Uninarok.Networking.Flow
             Character.CreationFailed += OnCreationFailed;
             Character.MapServerAssigned += OnMapServerAssigned;
             Character.MapEnterRefused += OnMapEnterRefused;
+            Character.ServerNotice += OnServerNotice;
+            Zone.ServerNotice += OnServerNotice;
             Zone.Authenticated += OnAuthenticated;
             Zone.EnterRefused += OnEnterRefused;
             Zone.MapChangeOrdered += OnMapChangeOrdered;
@@ -95,18 +98,99 @@ namespace Uninarok.Networking.Flow
             _client.Connect(server.Host, server.Port, ConnectionRole.Character);
         }
 
-        public void CreateCharacter(in CharacterDraft draft)
+        public bool CreateCharacter(in CharacterDraft draft)
         {
-            if (State != FlowState.CharSelection) { Reject("CreateCharacter"); return; }
+            if (!SelectionUnlocked("CreateCharacter")) return false;
             BeginWaitingForReply(FlowState.CreatingCharacter);
             Character.RequestCreate(in draft);
+            return true;
         }
 
-        public void SelectCharacter(byte slot)
+        public bool SelectCharacter(byte slot)
         {
-            if (State != FlowState.CharSelection) { Reject("SelectCharacter"); return; }
+            if (!SelectionUnlocked("SelectCharacter")) return false;
             BeginWaitingForReply(FlowState.SelectingCharacter);
             Character.RequestSelect(slot);
+            return true;
+        }
+
+        // SPEC-0023 FR-7, FR-8 (plan 4.4): cada comando vale só no seu passo do portão. São 4 posições de botão.
+        public bool SubmitPin(ReadOnlySpan<char> positions)
+        {
+            if (!AtPinStep("SubmitPin", PinGate.Enter) || !TryPinField("SubmitPin", positions, out FixedString32Bytes pin)) return false;
+            Character.RequestPinCheck(in pin);
+            return true;
+        }
+
+        public bool CreatePin(ReadOnlySpan<char> positions)
+        {
+            if (!AtPinStep("CreatePin", PinGate.Create) || !TryPinField("CreatePin", positions, out FixedString32Bytes pin)) return false;
+            Character.RequestPinCreate(in pin);
+            return true;
+        }
+
+        public bool ChangePin(ReadOnlySpan<char> oldPositions, ReadOnlySpan<char> newPositions)
+        {
+            if (!AtPinStep("ChangePin", PinGate.Change) || !TryPinField("ChangePin", oldPositions, out FixedString32Bytes oldPin)
+                || !TryPinField("ChangePin", newPositions, out FixedString32Bytes newPin)) return false;
+            Character.RequestPinChange(in oldPin, in newPin);
+            return true;
+        }
+
+        /// <summary>
+        /// SPEC-0023 FR-6 (plan 4.5): da lista de servidores ou da seleção de volta a <see cref="FlowState.Idle"/>, sem
+        /// <see cref="Failure"/>. Fecha a conexão e descarta a sessão, como o <see cref="Reset"/>.
+        /// </summary>
+        public bool ReturnToLogin()
+        {
+            if (State != FlowState.ServerSelection && State != FlowState.CharSelection) { Reject("ReturnToLogin"); return false; }
+            _client.Disconnect();                                   // silencioso; na lista de servidores não há conexão
+            DeactivateManager();
+            ClearDeadline();
+            Context.Reset();
+            Failure = null;
+            SetState(FlowState.Idle);
+            return true;
+        }
+
+        // SPEC-0023 FR-12, FR-15, FR-16 (plan 4.5): operações da seleção. Não criam estado de fluxo; o prazo de resposta vale
+        // enquanto Character.Pending != None.
+        public bool DeleteCharacter(int charId)
+        {
+            if (!SelectionUnlocked("DeleteCharacter")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestDelete(charId);
+            return true;
+        }
+
+        public bool CancelDelete(int charId)
+        {
+            if (!SelectionUnlocked("CancelDelete")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestCancelDelete(charId);
+            return true;
+        }
+
+        /// <param name="birthDate">Data de nascimento da conta, AAMMDD. É segredo: nunca vai para log (FR-3).</param>
+        public bool ConfirmDelete(int charId, ReadOnlySpan<char> birthDate)
+        {
+            if (!SelectionUnlocked("ConfirmDelete")) return false;
+            if (!TryDigits(birthDate, 6, out FixedString32Bytes date))
+            {
+                NetLog.Warn("ConfirmDelete ignored: 6-digit birth date expected");
+                return false;
+            }
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestConfirmDelete(charId, in date);
+            return true;
+        }
+
+        public bool MoveCharacter(byte fromSlot, byte toSlot)
+        {
+            if (!SelectionUnlocked("MoveCharacter")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestMove(fromSlot, toSlot);
+            return true;
         }
 
         /// <summary>The game finished loading the map scene. Valid in LoadingMap once the server accepted the entry.</summary>
@@ -131,6 +215,8 @@ namespace Uninarok.Networking.Flow
         public void Tick()
         {
             if (_disposed) return;
+            // Na seleção o único prazo é o do pedido pendente: respondido o pedido, o prazo acaba.
+            if (State == FlowState.CharSelection && Character.Pending == CharacterRequest.None) ClearDeadline();
             long now = _clock.NowMs;
             if (_hasDeadline && now >= _deadlineAt)
             {
@@ -154,6 +240,8 @@ namespace Uninarok.Networking.Flow
             Character.CreationFailed -= OnCreationFailed;
             Character.MapServerAssigned -= OnMapServerAssigned;
             Character.MapEnterRefused -= OnMapEnterRefused;
+            Character.ServerNotice -= OnServerNotice;
+            Zone.ServerNotice -= OnServerNotice;
             Zone.Authenticated -= OnAuthenticated;
             Zone.EnterRefused -= OnEnterRefused;
             Zone.MapChangeOrdered -= OnMapChangeOrdered;
@@ -189,26 +277,7 @@ namespace Uninarok.Networking.Flow
         private void OnDisconnected(ConnectionRole role, CloseInfo info)
         {
             if (_active == null || role != _activeRole) return;     // not the connection in use
-
-            switch (State)
-            {
-                case FlowState.LoggingIn:
-                case FlowState.ConnectingToChar:
-                case FlowState.CharSelection:
-                case FlowState.CreatingCharacter:
-                case FlowState.SelectingCharacter:
-                case FlowState.ConnectingToMap:
-                case FlowState.LoadingMap:
-                    DeactivateManager();
-                    ClearDeadline();
-                    Fail(CodeFor(info), info?.Message);
-                    break;
-
-                case FlowState.InGame:
-                    DeactivateManager();
-                    SetState(FlowState.Disconnected);
-                    break;
-            }
+            EndSession(CodeFor(info), info?.Message);
         }
 
         private static FailureCode CodeFor(CloseInfo info)
@@ -236,10 +305,22 @@ namespace Uninarok.Networking.Flow
         private void OnLoginRefused(LoginRefusal refusal)
         {
             if (State != FlowState.LoggingIn) return;
+            // O 0x0081 não é uma recusa de login: vale o mesmo caminho dos outros servidores (SPEC-0023 plan 4.3).
+            if (refusal.Source == LoginRefusalSource.ServerNotice) { OnServerNotice((byte)refusal.ErrorCode); return; }
+
             _client.Disconnect();
-            DeactivateManager();
-            ClearDeadline();
-            Fail(FailureCode.LoginRefused, refusal.ToString());     // no retry: the caller decides (FR-11)
+            var reason = new ServerReason(ReasonSource.LoginRefusal, refusal.ErrorCode, in refusal.BlockDate);
+            EndSession(FailureCode.LoginRefused, refusal.ToString(), in reason);     // no retry: the caller decides (FR-11)
+        }
+
+        // SPEC-0023 FR-18 (plan 4.3): o 0x0081 encerra o fluxo na hora, em qualquer servidor. A conexão é fechada aqui,
+        // então o fechamento que o servidor fizer depois é descartado e não troca o motivo.
+        private void OnServerNotice(byte code)
+        {
+            if (_active == null) return;
+            _client.Disconnect();
+            var reason = new ServerReason(ReasonSource.ServerNotice, code, default);
+            EndSession(FailureCode.RemoteClosed, "Server notice (code " + code + ")", in reason);
         }
 
         private void OnCharactersReceived()
@@ -260,9 +341,18 @@ namespace Uninarok.Networking.Flow
 
         private void OnMapEnterRefused(byte reason)
         {
-            if (State != FlowState.SelectingCharacter) return;
-            ClearDeadline();
-            SetState(FlowState.CharSelection);                      // the reason stays on Character.LastMapEnterRefusal
+            if (State == FlowState.SelectingCharacter)
+            {
+                ClearDeadline();
+                SetState(FlowState.CharSelection);                  // the reason stays on Character.LastMapEnterRefusal
+            }
+            else if (State == FlowState.ConnectingToChar)
+            {
+                // SPEC-0023 FR-4 (plan 4.3): antes da lista, o 0x006C recusa a sessão inteira.
+                _client.Disconnect();
+                var refusal = new ServerReason(ReasonSource.CharacterRefusal, reason, default);
+                EndSession(FailureCode.LoginRefused, "Character server refused the session (code " + reason + ")", in refusal);
+            }
         }
 
         private void OnMapServerAssigned()
@@ -321,6 +411,52 @@ namespace Uninarok.Networking.Flow
             Fail(FailureCode.MapRefused, "Map server refused the entry (code " + code + ")");
         }
 
+        // ---- portão de PIN ----
+
+        // SPEC-0023 FR-7: selecionar, criar, excluir e trocar de slot só na seleção e com o PIN resolvido.
+        // Uma operação por vez (plan 4.5): com um pedido pendente, nenhuma outra começa.
+        private bool SelectionUnlocked(string command)
+        {
+            if (State != FlowState.CharSelection) { Reject(command); return false; }
+            if (Character.PinGate != PinGate.Passed)
+            {
+                NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+                return false;
+            }
+            if (Character.Pending == CharacterRequest.None) return true;
+            NetLog.Warn(command + " ignored while " + Character.Pending + " is pending");
+            return false;
+        }
+
+        private bool AtPinStep(string command, PinGate step)
+        {
+            if (State != FlowState.CharSelection) { Reject(command); return false; }
+            if (Character.PinGate == step) return true;
+            NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+            return false;
+        }
+
+        // O conteúdo nunca vai para log (FR-3).
+        private static bool TryPinField(string command, ReadOnlySpan<char> positions, out FixedString32Bytes field)
+        {
+            bool valid = TryDigits(positions, 4, out field);
+            if (!valid) NetLog.Warn(command + " ignored: 4 button positions expected");
+            return valid;
+        }
+
+        private static bool TryDigits(ReadOnlySpan<char> text, int length, out FixedString32Bytes field)
+        {
+            field = default;
+            bool valid = text.Length == length;
+            for (int i = 0; valid && i < text.Length; i++)
+            {
+                char c = text[i];
+                valid = c >= '0' && c <= '9';
+                if (valid) field.Add((byte)c);
+            }
+            return valid;
+        }
+
         // ---- state, managers, deadlines ----
 
         private void BeginConnecting(FlowState waitingState)
@@ -362,9 +498,26 @@ namespace Uninarok.Networking.Flow
             Fail(code, message + " (" + State + ")");
         }
 
-        private void Fail(FailureCode code, string message)
+        // A sessão com o servidor atual acabou. No jogo vira Disconnected; antes disso, Failed. O manager é deixado antes da
+        // troca de estado, para quem escuta StateChanged já poder chamar Reset e um novo login.
+        private void EndSession(FailureCode code, string message, in ServerReason reason = default)
         {
-            Failure = new FlowFailure(code, message);
+            DeactivateManager();
+            ClearDeadline();
+            if (State != FlowState.InGame)
+            {
+                Fail(code, message, in reason);
+                return;
+            }
+            // A falha é preenchida antes da troca de estado, para quem escuta StateChanged (SPEC-0023 FR-18).
+            Failure = new FlowFailure(code, message, in reason);
+            NetLog.Warn("Flow disconnected in " + State + ": " + Failure.Value);
+            SetState(FlowState.Disconnected);
+        }
+
+        private void Fail(FailureCode code, string message, in ServerReason reason = default)
+        {
+            Failure = new FlowFailure(code, message, in reason);
             NetLog.Warn("Flow failed in " + State + ": " + Failure.Value);
             SetState(FlowState.Failed);
         }

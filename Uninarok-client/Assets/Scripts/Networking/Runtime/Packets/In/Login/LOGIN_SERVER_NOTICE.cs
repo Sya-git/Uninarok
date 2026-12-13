@@ -4,7 +4,7 @@ using Uninarok.Networking.Core.Wire;
 
 namespace Uninarok.Networking.Packets.In.Login
 {
-    /// <summary>Login server to client, 0x0081 (SC_NOTIFY_BAN), 3 bytes. A connection error or status; handled as a login refusal.</summary>
+    /// <summary>Qualquer servidor para o cliente, 0x0081 (SC_NOTIFY_BAN), 3 bytes. A sessão acabou, com o código do motivo (SPEC-0023 plan 4.3).</summary>
     [InPacket(PacketIds.LOGIN_SERVER_NOTICE, Size)]
     public readonly struct LOGIN_SERVER_NOTICE
     {

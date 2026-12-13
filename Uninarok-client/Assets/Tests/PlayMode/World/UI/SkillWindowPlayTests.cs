@@ -213,6 +213,7 @@ namespace Uninarok.World.PlayTests
             _flow.SelectServer(0);
             _client.RaiseConnected(ConnectionRole.Character);
             _client.Deliver(TestPackets.CharacterData(Character(Acolyte, points)));
+            _client.Deliver(TestPackets.PinLoginState(0));
             _flow.SelectCharacter(0);
             _client.Deliver(TestPackets.MapAccepted(140593, "prontera.gat", new byte[] { 10, 0, 0, 2 }, 6122));
             _client.RaiseConnected(ConnectionRole.Map);

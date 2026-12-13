@@ -1,0 +1,36 @@
+{
+    "name": "Uninarok.Front.PlayTests",
+    "rootNamespace": "Uninarok.Front.PlayTests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Uninarok.Front",
+        "Uninarok.Audio",
+        "Uninarok.Audio.Testing",
+        "Uninarok.ClientData",
+        "Uninarok.Networking",
+        "Uninarok.Networking.Core",
+        "Uninarok.SpriteCatalog",
+        "Uninarok.Units",
+        "Uninarok.UI",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
