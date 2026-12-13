@@ -161,7 +161,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- PIN, saída (FR-7, FR-8) ----
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PINCODE_CHECK_WritesGoldenBytes()
         {
             var p = new PINCODE_CHECK(2000001, new FixedString32Bytes("0123"));
@@ -169,7 +169,7 @@ namespace Uninarok.Networking.Tests
                 new byte[] { 0xB8, 0x08, 0x81, 0x84, 0x1E, 0x00, 0x30, 0x31, 0x32, 0x33 });
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PINCODE_SETNEW_WritesGoldenBytes()
         {
             var p = new PINCODE_SETNEW(2000001, new FixedString32Bytes("9876"));
@@ -177,7 +177,7 @@ namespace Uninarok.Networking.Tests
                 new byte[] { 0xBA, 0x08, 0x81, 0x84, 0x1E, 0x00, 0x39, 0x38, 0x37, 0x36 });
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PINCODE_CHANGE_WritesGoldenBytes()
         {
             var p = new PINCODE_CHANGE(2000001, new FixedString32Bytes("0123"), new FixedString32Bytes("4567"));
@@ -185,7 +185,7 @@ namespace Uninarok.Networking.Tests
                 new byte[] { 0xBE, 0x08, 0x81, 0x84, 0x1E, 0x00, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37 });
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PINCODE_WINDOW_REQUEST_WritesGoldenBytes()
         {
             var p = new PINCODE_WINDOW_REQUEST(2000001);

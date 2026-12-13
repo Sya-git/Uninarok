@@ -32,7 +32,7 @@
 - [x] **T1.5** [core] Implementar os pacotes de entrada do PIN: `0x08BB` PINCODE_MAKESTATE, `0x08BF` PINCODE_EDITSTATE, `0x0AE9` PINCODE_LOGINSTATE3. Remover o Ignore desses casos. (FR-7, FR-8)
   *Done when:* os casos desses três pacotes passam; as três linhas estão no `INDEX.md` em ordem de ID.
 
-- [ ] **T1.6** [core] Implementar os pacotes de saída do PIN: `0x08B8` PINCODE_CHECK, `0x08BA` PINCODE_SETNEW, `0x08BE` PINCODE_CHANGE, `0x08C5` PINCODE_WINDOW_REQUEST. Remover o Ignore. (FR-7, FR-8)
+- [x] **T1.6** [core] Implementar os pacotes de saída do PIN: `0x08B8` PINCODE_CHECK, `0x08BA` PINCODE_SETNEW, `0x08BE` PINCODE_CHANGE, `0x08C5` PINCODE_WINDOW_REQUEST. Remover o Ignore. (FR-7, FR-8)
   *Done when:* os casos desses quatro pacotes passam; as linhas estão no `INDEX.md` em ordem de ID.
 
 - [ ] **T1.7** [core] Implementar os pacotes de exclusão de entrada: `0x0828` CHARACTER_DELETE_RESERVED, `0x082A` CHARACTER_DELETE_ACCEPTED, `0x082C` CHARACTER_DELETE_CANCELLED. Remover o Ignore. (FR-15, FR-16)

@@ -17,6 +17,10 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
 | Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
 | Cliente para servidor de personagem | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
+| Cliente para servidor de personagem | `0x08B8` | [PINCODE_CHECK](Out/CharacterServer/PINCODE_CHECK.md) | 10 | implemented | cold |
+| Cliente para servidor de personagem | `0x08BA` | [PINCODE_SETNEW](Out/CharacterServer/PINCODE_SETNEW.md) | 10 | implemented | cold |
+| Cliente para servidor de personagem | `0x08BE` | [PINCODE_CHANGE](Out/CharacterServer/PINCODE_CHANGE.md) | 14 | implemented | cold |
+| Cliente para servidor de personagem | `0x08C5` | [PINCODE_WINDOW_REQUEST](Out/CharacterServer/PINCODE_WINDOW_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de personagem | `0x0A39` | [CREATE_CHARACTER](Out/CharacterServer/CREATE_CHARACTER.md) | 36 | implemented | cold |
 | Cliente para servidor de login | `0x0064` | [REQUEST_LOGIN](Out/LoginServer/REQUEST_LOGIN.md) | 55 | verified | cold |
 | Cliente para servidor de login | `0x01DB` | [HASH_CHALLENGE_REQUEST](Out/LoginServer/HASH_CHALLENGE_REQUEST.md) | 2 | documented | cold |

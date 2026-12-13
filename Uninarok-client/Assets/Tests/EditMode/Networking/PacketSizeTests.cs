@@ -119,7 +119,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<PINCODE_LOGINSTATE3>(0x0AE9, 13);
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PinRequestPackets_DeclareTheirSizes()
         {
             AssertDeclared<PINCODE_CHECK>(0x08B8, 10);

@@ -22,9 +22,13 @@ namespace Uninarok.Networking.Packets
         public const ushort CHARACTER_CREATION_FAILED = 0x006E;      // in
         public const ushort CHARACTER_SERVER_PING = 0x0187;          // out
         public const ushort CHARACTER_SLOTS_INFO = 0x082D;           // in
+        public const ushort PINCODE_CHECK = 0x08B8;                  // out
         public const ushort PINCODE_LOGINSTATE = 0x08B9;             // in
+        public const ushort PINCODE_SETNEW = 0x08BA;                 // out
         public const ushort PINCODE_MAKESTATE = 0x08BB;               // in
+        public const ushort PINCODE_CHANGE = 0x08BE;                 // out
         public const ushort PINCODE_EDITSTATE = 0x08BF;               // in
+        public const ushort PINCODE_WINDOW_REQUEST = 0x08C5;         // out
         public const ushort CREATE_CHARACTER = 0x0A39;               // out
         public const ushort MAP_ENTER_REQUEST_ACCEPTED = 0x0AC5;     // in
         public const ushort PINCODE_LOGINSTATE3 = 0x0AE9;             // in
