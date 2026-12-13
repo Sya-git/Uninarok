@@ -131,6 +131,7 @@ public readonly struct ServerReason
 - `0x0081` em qualquer servidor gera `ServerNotice` e encerra o fluxo na hora, sem esperar o fechamento.
 - `0x006C` durante `ConnectingToChar` hoje é ignorado; passa a falhar o fluxo com `CharacterRefusal`. Na seleção continua devolvendo à `CharSelection`.
 - Timeout e queda usam o `FailureCode` existente. Nenhuma repetição automática.
+- Não há `FailureCode` novo: `0x0081` usa `RemoteClosed` e `0x006C` em `ConnectingToChar` usa `LoginRefused`; o que distingue o motivo é `Reason.Source`.
 
 ### 4.4 Portão de PIN
 
@@ -187,7 +188,7 @@ public event Action CharactersChanged;
 
 - Uma operação por vez, sem novo `FlowState`; o fluxo aplica `ReplySeconds` enquanto `Pending != None` (estouro vira `ReplyTimeout`).
 - `0x0B72` atualiza por `CharId` e nunca remove (a página vazia final fica inofensiva). Remoção só por `0x082A` com sucesso.
-- Data de exclusão: valor acima de 1.000.000.000 é timestamp absoluto (lista do Hercules); abaixo, segundos restantes (`0x0828` e rAthena). `SessionContext` guarda o prazo local por `CharId`, só para exibição; quem decide é o servidor. Personagem agendado não é selecionável.
+- Data de exclusão: valor acima de 1.000.000.000 é timestamp absoluto (lista do Hercules); abaixo, segundos restantes (`0x0828` e rAthena). O prazo local fica em `SessionContext.DeleteDeadlines` (`Dictionary<int, long>`, chave `CharId`, em milissegundos do `IClock.NowMs`, limpo no `Reset()`), só para exibição; quem decide é o servidor. Para isso o `CharacterManager` passa a receber o `IClock` e um `Func<long> unixNowSeconds` opcional (padrão `DateTimeOffset.UtcNow`), usado para converter o timestamp absoluto; o `NetworkFlow` passa o relógio que já tem. Personagem agendado não é selecionável.
 - Slots: utilizáveis são os de índice menor que `CharSlots3`; o total exibido é o maior entre `CharSlots3` e `CharSlots + AvailableCharSlots`, em páginas de 15. Os excedentes aparecem travados.
 
 ### 4.6 Teclado e diálogos (`Uninarok.UI`)
@@ -397,6 +398,8 @@ Satisfies FR-3, FR-7, FR-20.
 | Esperar a `0x08B9` e só então perguntar com `0x08C5` | Perguntar sempre: o Hercules responde "criar PIN" mesmo com PIN existente |
 | Cancelar no PIN volta ao login (FR-7) | Janela sem saída: o jogador ficaria preso |
 | Operações da seleção com `Pending` no manager | Um `FlowState` por operação: afeta todos os consumidores do estado |
+| Prazo de exclusão em `SessionContext.DeleteDeadlines`, em tempo do `IClock` | Guardar o valor cru do servidor: a tela teria de saber qual dos dois formatos veio e quando chegou |
+| `FailureCode` existente para `0x0081` e `0x006C` | Código novo por motivo: `ReasonSource` já distingue |
 | Upsert por `CharId` no `0x0B72` | Substituir a lista: a página vazia final apagaria tudo |
 | Esc do diálogo na pilha do `UiWorldBinder` em jogo | Diálogo ler Esc sozinho: a mesma tecla fecharia também a janela da frente |
 | Retratos com `UnitView` e `RenderTexture` (padrão existente) | Compor sprites em `VisualElement`: reimplementaria camadas e âncoras; câmera por slot: 15 câmeras |

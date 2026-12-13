@@ -65,17 +65,17 @@
 - [x] **T1.16** [core] Implementar `PinScramble.Permutation(uint seed, Span<byte> table)` com o mesmo algoritmo de `pincode.cpp`. Remover o Ignore de T1.15. (FR-7)
   *Done when:* `PinScrambleTests` passa.
 
-- [ ] **T1.17** [core] Escrever `PinGateTests`, `FlowTransitionTests` e `CharacterRequestTests` conforme plano §6, com `[Ignore("pending T1.18")]`, `[Ignore("pending T1.20")]`, `[Ignore("pending T1.21")]` ou `[Ignore("pending T1.22")]` por caso. (FR-4, FR-6, FR-7, FR-8, FR-9, FR-15, FR-16, FR-18)
+- [ ] **T1.17** [core] Escrever `PinGateTests`, `FlowTransitionTests` e `CharacterRequestTests` conforme plano §6, com `[Ignore("pending T1.18")]`, `[Ignore("pending T1.20")]`, `[Ignore("pending T1.21")]`, `[Ignore("pending T1.22")]` ou `[Ignore("pending T1.23")]` por caso (casos de comando, `Pending` e tempo esgotado são da T1.23). (FR-4, FR-6, FR-7, FR-8, FR-9, FR-15, FR-16, FR-18)
   *Done when:* os três arquivos compilam; cada caso aparece Ignored com a tarefa correspondente.
 
-- [ ] **T1.18** [core] Criar `ReasonSource`, `ServerReason` e `FlowFailure.Reason`; ajustar as construções existentes de `FlowFailure`. `LOGIN_REFUSAL`, `REFUSE_LOGIN_3` e `REFUSE_LOGIN_R2` geram `ReasonSource.LoginRefusal` com o código. `NetworkFlow.Failure` passa a ser preenchido também em `Disconnected`. Remover os Ignores de T1.18 em `FlowTransitionTests`. (FR-4, FR-18)
+- [ ] **T1.18** [core] Criar `ReasonSource`, `ServerReason` e `FlowFailure.Reason`; ajustar as construções existentes de `FlowFailure`. `LOGIN_REFUSAL`, `REFUSE_LOGIN_3` e `REFUSE_LOGIN_R2` geram `ReasonSource.LoginRefusal` com o código. `NetworkFlow.Failure` passa a ser preenchido também em `Disconnected`. Remover os Ignores de T1.18 em `FlowTransitionTests` e atualizar `InGame_MapDisconnect_MovesToDisconnected_NotFailed`, que espera `Failure` nulo (plan §4.3). (FR-4, FR-18)
   *Done when:* os casos de motivo de recusa e de `Disconnected` passam; `ToString()` não é mais a única fonte do motivo.
 
 - [ ] **T1.19** [core] Ajustar os testes existentes de `NetworkFlow` e `CharacterManager` para injetar `0x08B9` com estado OK, antes do bloqueio do PIN. Sem mudança de produção. (FR-7)
   *Done when:* as suítes `Networking.Tests` existentes passam sem alteração de resultado.
 
-- [ ] **T1.20** [core] Implementar em `CharacterManager`: `Pending`, `CharacterRequest`, `RequestFinished(pedido, result)`, `CharactersChanged`, upsert por `CharId` no `0x0B72` (nunca remove em página vazia), remoção só por `0x082A` com sucesso, prazo de exclusão (valor acima de 1.000.000.000 é timestamp absoluto, abaixo são segundos restantes) e `ReplySeconds` em `NetworkSettings`. Remover os Ignores de `CharacterRequestTests`. (FR-9, FR-12, FR-15, FR-16)
-  *Done when:* `CharacterRequestTests` passa, incluindo timeout, upsert e interpretação da data.
+- [ ] **T1.20** [core] Implementar em `CharacterManager`: `Pending`, `CharacterRequest`, `RequestFinished(pedido, result)`, `CharactersChanged`, upsert por `CharId` no `0x0B72` (nunca remove em página vazia), remoção só por `0x082A` com sucesso, prazo de exclusão (valor acima de 1.000.000.000 é timestamp absoluto, abaixo são segundos restantes) e `ReplySeconds` em `NetworkSettings`. Remover os Ignores de T1.20 em `CharacterRequestTests`. (FR-9, FR-12, FR-15, FR-16)
+  *Done when:* os casos de T1.20 de `CharacterRequestTests` passam, incluindo upsert e interpretação da data.
 
 - [ ] **T1.21** [critical] Implementar o `PinGate` em `CharacterManager` conforme plano §4.4: estados `Waiting`, `Enter`, `Create`, `Change`, `Passed`; graça de `PinPushGraceSeconds` (1 s) antes de enviar `0x08C5`; `PinReplySeconds` (3 s) sem resposta vira `Passed`; `SubmitPin`, `CreatePin`, `ChangePin` em `NetworkFlow`; `SelectCharacter`, `CreateCharacter`, exclusão e troca de slot devolvem `false` enquanto `PinGate != Passed`. Acrescentar os dois prazos em `NetworkSettings`. Remover os Ignores de `PinGateTests`. (FR-3, FR-7, FR-8)
   *Done when:* `PinGateTests` passa (estados 0/1/2/3/5/7/8, graça, `0x08C5` só sem estado, sem resposta em 3 s, bloqueio de comandos).
