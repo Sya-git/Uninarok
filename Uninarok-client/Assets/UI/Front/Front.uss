@@ -259,3 +259,174 @@
     font-size: 12px;
     color: rgb(0, 0, 0);
 }
+
+/* Seleção (FR-9, FR-10): área de 997x626 centralizada, com a grade em (10,20) e o painel em (810,27). */
+.front-chars {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-chars__dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-chars__canvas {
+    flex-shrink: 0;
+    width: 997px;
+    height: 626px;
+}
+
+.front-chars__slot {
+    position: absolute;
+    width: 157px;
+    height: 195px;
+}
+
+.front-chars__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 157px;
+    height: 195px;
+}
+
+.front-chars__frame--plain {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-chars__slot--locked > .front-chars__frame--plain {
+    background-color: rgba(90, 90, 90, 0.8);
+}
+
+/* A moldura trancada não tem versão selecionada, nem a simples: o contorno marca a seleção. */
+.front-chars__slot--selected.front-chars__slot--locked,
+.front-chars__slot--selected > .front-chars__frame--plain {
+    border-width: 2px;
+    border-color: rgb(0, 200, 230);
+}
+
+.front-chars__portrait {
+    position: absolute;
+}
+
+.front-chars__name {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 167px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__panel {
+    position: absolute;
+    left: 810px;
+    top: 27px;
+    width: 173px;
+    height: 575px;
+}
+
+.front-chars__panel--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-chars__row {
+    position: absolute;
+    left: 8px;
+    width: 157px;
+    height: 16px;
+}
+
+.front-chars__label,
+.front-chars__value {
+    position: absolute;
+    top: 0;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__label {
+    left: 0;
+    width: 45px;
+}
+
+.front-chars__value {
+    left: 50px;
+    width: 107px;
+}
+
+.front-chars__previous {
+    position: absolute;
+    left: 22px;
+    top: 531px;
+}
+
+.front-chars__next {
+    position: absolute;
+    left: 126px;
+    top: 531px;
+}
+
+.front-chars__page {
+    position: absolute;
+    left: 45px;
+    top: 535px;
+    width: 79px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-chars__start {
+    position: absolute;
+    left: 4px;
+    top: 385px;
+    margin: 0;
+}
+
+.front-chars__start-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(60, 70, 110);
+}
+
+.front-chars__close {
+    position: absolute;
+    left: 966px;
+    top: 5px;
+}

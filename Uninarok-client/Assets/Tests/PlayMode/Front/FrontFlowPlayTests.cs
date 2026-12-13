@@ -7,6 +7,7 @@ using Uninarok.Audio;
 using Uninarok.Audio.Testing;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
+using Uninarok.Networking.Core.Wire;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Character;
@@ -24,7 +25,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-4, FR-6, FR-9, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-4, FR-6, FR-9, FR-10, FR-11, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -32,6 +33,7 @@ namespace Uninarok.Front.PlayTests
         // Ids 3 (conexão perdida) e 7 (senha errada) da msgstringtable.
         const string LostText = "conexão perdida (tabela)";
         const string WrongPasswordText = "senha errada (tabela)";
+        const string KnightText = "cavaleira (tabela)";   // id 881: Knight feminino
 
         readonly List<Object> _created = new List<Object>();
         FakeNetworkClient _client;
@@ -42,10 +44,15 @@ namespace Uninarok.Front.PlayTests
         FakeMusicPlayer _music;
         FakeSoundCentre _sounds;
         SoundCue _click;
+        int _savedLastCharacter;   // a preferência de quem roda os testes é devolvida
+
+        static string LastCharacterKey => "Uninarok.Front.LastCharacter." + AccountId;
 
         [UnitySetUp]
         public IEnumerator SetUpFront()
         {
+            _savedLastCharacter = PlayerPrefs.GetInt(LastCharacterKey, 0);
+            PlayerPrefs.DeleteKey(LastCharacterKey);
             _mapReady = false;
             _client = new FakeNetworkClient();
             _flow = new NetworkFlow(_client, new UnityClock(), new NetworkSettings(),
@@ -67,7 +74,8 @@ namespace Uninarok.Front.PlayTests
             _front.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Front/Front.uss");
             var messages = ScriptableObject.CreateInstance<ClientMessageTable>();
             _created.Add(messages);
-            messages.Texts = new string[8];
+            messages.Texts = new string[882];
+            messages.Texts[881] = KnightText;
             messages.Texts[3] = LostText;
             messages.Texts[7] = WrongPasswordText;
             _front.Messages = messages;
@@ -91,6 +99,8 @@ namespace Uninarok.Front.PlayTests
             _created.Clear();
             yield return null;
             _flow.Dispose();
+            if (_savedLastCharacter != 0) PlayerPrefs.SetInt(LastCharacterKey, _savedLastCharacter);
+            else PlayerPrefs.DeleteKey(LastCharacterKey);
         }
 
         [UnityTest]
@@ -302,6 +312,94 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        // FR-11: o último personagem escolhido volta selecionado, na página dele; a recusa de entrada fica na seleção.
+        [UnityTest]
+        public IEnumerator LastCharacterIsReselected()
+        {
+            CharInfo[] characters =
+            {
+                Character(101, 0, "Primeiro"), Character(102, 1, "Segundo"), Character(103, 17, "Terceiro"),
+            };
+            yield return EnterSelection(characters);
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            Assert.IsTrue(Shown(view), "seleção visível");
+            AssertSelected(view, 0, "1 / 2");
+            Assert.AreEqual("Primeiro", view.Q("slot-0").Q<Label>("name").text);
+
+            // Outra página: o slot 17 é a terceira célula dela. Duplo clique entra.
+            Press(view.Q("next-page"));
+            Click(view.Q("slot-2"), 1);
+            yield return Frames();
+            AssertSelected(view, 2, "2 / 2");
+            Click(view.Q("slot-2"), 2);
+            yield return Frames();
+            AssertScreen(FlowState.SelectingCharacter, FrontScreen.Characters);
+            Assert.AreEqual(17, _flow.Context.SelectedSlot);
+            Assert.AreEqual(103, PlayerPrefs.GetInt(LastCharacterKey));
+            Assert.IsFalse(view.Q("start").enabledSelf, "iniciar durante a entrada");
+
+            // Recusa: o motivo aparece e a seleção continua como estava.
+            _client.Deliver(new MAP_ENTER_REQUEST_REFUSED(new byte[] { 0 }));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            Assert.AreEqual(1, Dialogs().Count, "motivo da recusa");
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            CollectionAssert.IsEmpty(Dialogs());
+            AssertSelected(view, 2, "2 / 2");
+
+            // O X pergunta antes de voltar ao login.
+            Press(view.Q("close"));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            AssertScreen(FlowState.Idle, FrontScreen.Login);
+            Assert.IsFalse(Shown(view), "seleção escondida");
+
+            yield return EnterSelection(characters);
+            AssertSelected(view, 2, "2 / 2");
+            Assert.AreEqual("Terceiro", view.Q("slot-2").Q<Label>("name").text);
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-10: o painel mostra, do selecionado, o que o servidor mandou.
+        [UnityTest]
+        public IEnumerator PanelMatchesServerValues()
+        {
+            CharInfo first = Character(201, 0, "Lina");
+            first.Class = 7;
+            first.Sex = AccountSex.SEX_FEMALE;
+            first.BaseLevel = 99;
+            first.BaseExp = 5_000_000_000UL;
+            first.Hp = 12345; first.MaxHp = 20000; first.Sp = 321; first.MaxSp = 654;
+            first.Str = 11; first.Agi = 22; first.Vit = 33; first.Int = 44; first.Dex = 55; first.Luk = 66;
+            first.MapName = new FixedString32Bytes("prontera.gat");
+            CharInfo second = Character(202, 1, "Beto");
+            second.Class = 4218;
+            second.BaseLevel = 3;
+            second.MapName = new FixedString32Bytes("izlude.gat");
+
+            yield return EnterSelection(first, second);
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            AssertPanel(view, "prontera", KnightText, "99", "5000000000", "12345 / 20000", "321 / 654",
+                "11", "22", "33", "44", "55", "66");
+
+            // Selecionar outro troca o painel; classe sem texto na tabela mostra o nome do PlayerJob.
+            Click(view.Q("slot-1"), 1);
+            yield return Frames();
+            AssertPanel(view, "izlude", "SUMMONER", "3", "0", "0 / 0", "0 / 0", "0", "0", "0", "0", "0", "0");
+
+            // Slot vazio: painel em branco e nada para iniciar.
+            Click(view.Q("slot-5"), 1);
+            yield return Frames();
+            AssertPanel(view, "", "", "", "", "", "", "", "", "", "", "", "");
+            Assert.IsFalse(view.Q("start").enabledSelf, "iniciar num slot vazio");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
         // FR-9, FR-13 (PLAN-0023 4.9): uma câmera e uma textura para as 15 células; parada, a grade não aloca; o Dispose solta tudo.
         [UnityTest]
         public IEnumerator PortraitsDisposeReleasesTexture()
@@ -390,6 +488,79 @@ namespace Uninarok.Front.PlayTests
             return false;
         }
 
+        // Do login até a seleção, com 2 páginas de slots e o PIN resolvido.
+        IEnumerator EnterSelection(params CharInfo[] characters)
+        {
+            _flow.StartLogin("user", "pass");
+            _client.RaiseConnected();
+            _client.Deliver(AcceptLoginWithOneServer());
+            _flow.SelectServer(0);
+            _client.RaiseConnected();
+            _client.Deliver(SlotsInfo(30));
+            _client.Deliver(CharacterList(characters));
+            _client.Deliver(PinPassed());
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+        }
+
+        static CharInfo Character(int id, short slot, string name) =>
+            new CharInfo { CharId = id, Slot = slot, Name = new FixedString32Bytes(name) };
+
+        static CHARACTER_SLOTS_INFO SlotsInfo(byte slots)
+        {
+            var payload = new byte[25];
+            payload[0] = slots;
+            payload[3] = slots;
+            payload[4] = slots;
+            return new CHARACTER_SLOTS_INFO(payload);
+        }
+
+        // 23 bytes de cabeçalho e um registro por personagem.
+        static CHARACTER_DATA CharacterList(CharInfo[] characters)
+        {
+            var payload = new byte[23 + characters.Length * CharInfo.WireSize];
+            var writer = new PacketWriter(payload.AsSpan(23));
+            foreach (CharInfo character in characters) character.Write(ref writer);
+            return new CHARACTER_DATA(payload);
+        }
+
+        static void AssertSelected(VisualElement view, int cell, string page)
+        {
+            Assert.AreEqual(page, view.Q<Label>("page").text);
+            List<VisualElement> selected = view.Query(className: "front-chars__slot--selected").ToList();
+            Assert.AreEqual(1, selected.Count, "slots selecionados");
+            Assert.AreEqual("slot-" + cell, selected[0].name);
+        }
+
+        static void AssertPanel(VisualElement view, params string[] expected)
+        {
+            string[] rows = { "map", "job", "level", "exp", "hp", "sp", "str", "agi", "vit", "int", "dex", "luk" };
+            VisualElement panel = view.Q("panel");
+            for (int i = 0; i < rows.Length; i++)
+                Assert.AreEqual(expected[i], panel.Q("row-" + rows[i]).Q<Label>(rows[i]).text, rows[i]);
+        }
+
+        // Um clique do mouse; o segundo de um duplo clique vem com clickCount 2.
+        static void Click(VisualElement element, int clickCount)
+        {
+            var mouse = new Event
+            {
+                type = EventType.MouseDown, button = 0, clickCount = clickCount, mousePosition = element.worldBound.center,
+            };
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(mouse))
+            {
+                down.target = element;
+                element.SendEvent(down);
+            }
+
+            mouse.type = EventType.MouseUp;
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(mouse))
+            {
+                up.target = element;
+                element.SendEvent(up);
+            }
+        }
+
         // Toques do som de botão; o centro falso também registra o preload.
         int Clicks() => _sounds.Calls.FindAll(call => call.Kind == SoundCallKind.PlayUi && call.Cue == _click).Count;
 
@@ -472,26 +643,8 @@ namespace Uninarok.Front.PlayTests
         // Como no mouse: o primeiro clique seleciona a linha e o segundo a escolhe.
         static void DoubleClick(VisualElement element)
         {
-            for (int clickCount = 1; clickCount <= 2; clickCount++)
-            {
-                var mouse = new Event
-                {
-                    type = EventType.MouseDown, button = 0, clickCount = clickCount,
-                    mousePosition = element.worldBound.center,
-                };
-                using (PointerDownEvent down = PointerDownEvent.GetPooled(mouse))
-                {
-                    down.target = element;
-                    element.SendEvent(down);
-                }
-
-                mouse.type = EventType.MouseUp;
-                using (PointerUpEvent up = PointerUpEvent.GetPooled(mouse))
-                {
-                    up.target = element;
-                    element.SendEvent(up);
-                }
-            }
+            Click(element, 1);
+            Click(element, 2);
         }
 
         // A tela escolhida e o que está de fato visível na ModalLayer.

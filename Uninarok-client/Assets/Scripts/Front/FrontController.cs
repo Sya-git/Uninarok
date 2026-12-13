@@ -39,6 +39,7 @@ namespace Uninarok.Front
         VisualElement _root;
         LoginView _login;
         ServerListView _servers;
+        CharacterSelectView _characters;
         bool _dirty;
         bool _wasMapReady;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
@@ -63,6 +64,8 @@ namespace Uninarok.Front
         internal event Action TabPressed;
         internal event Action SubmitPressed;
         internal event Action CancelPressed;
+        // Setas: (colunas, linhas).
+        internal event Action<int, int> MovePressed;
 
         // Um teste traz o próprio fluxo, antes do Start.
         internal void Connect(NetworkFlow flow, Func<bool> mapReady)
@@ -97,6 +100,7 @@ namespace Uninarok.Front
             _flow.StateChanged += OnStateChanged;
             _flow.Character.PinGateChanged += OnPinGateChanged;
             _flow.Character.CharactersChanged += MarkDirty;
+            _flow.Character.MapEnterRefused += OnMapEnterRefused;
             MarkDirty();
         }
 
@@ -107,7 +111,11 @@ namespace Uninarok.Front
                 _flow.StateChanged -= OnStateChanged;
                 _flow.Character.PinGateChanged -= OnPinGateChanged;
                 _flow.Character.CharactersChanged -= MarkDirty;
+                _flow.Character.MapEnterRefused -= OnMapEnterRefused;
             }
+
+            // Solta os retratos e os assets deles.
+            _characters?.SetVisible(false);
 
             if (Root != null && Root.Dialogs != null) Root.Dialogs.ButtonClicked -= OnDialogButtonClicked;
             _root?.RemoveFromHierarchy();
@@ -124,13 +132,18 @@ namespace Uninarok.Front
             }
 
             _messagesLoaded = true;
-            if (load.Status == AsyncOperationStatus.Succeeded) Messages = load.Result;
+            if (load.Status == AsyncOperationStatus.Succeeded)
+            {
+                Messages = load.Result;
+                MarkDirty();   // os nomes de classe vêm da tabela
+            }
             else Debug.LogWarning("[Front] sem a tabela de mensagens do cliente; os avisos usam os textos fixos: " +
                 load.OperationException?.Message);
         }
 
         void Update()
         {
+            _characters.Tick(Time.unscaledDeltaTime);
             if (Current == FrontScreen.Loading || Current == FrontScreen.None) return;
 
             UnityEngine.InputSystem.Keyboard device = UnityEngine.InputSystem.Keyboard.current;
@@ -147,6 +160,10 @@ namespace Uninarok.Front
             if (device.tabKey.wasPressedThisFrame) TabPressed?.Invoke();
             if (device.enterKey.wasPressedThisFrame || device.numpadEnterKey.wasPressedThisFrame) SubmitPressed?.Invoke();
             if (escape) CancelPressed?.Invoke();
+
+            int columns = (device.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (device.leftArrowKey.wasPressedThisFrame ? 1 : 0);
+            int rows = (device.downArrowKey.wasPressedThisFrame ? 1 : 0) - (device.upArrowKey.wasPressedThisFrame ? 1 : 0);
+            if (columns != 0 || rows != 0) MovePressed?.Invoke(columns, rows);
         }
 
         void LateUpdate()
@@ -169,6 +186,12 @@ namespace Uninarok.Front
         }
 
         void OnPinGateChanged(PinGate gate, PinError error) => MarkDirty();
+
+        // FR-11: recusada a entrada, o fluxo já voltou à seleção. Antes da lista, ele falhou e o aviso de falha cuida.
+        void OnMapEnterRefused(byte code)
+        {
+            if (_flow.State == FlowState.CharSelection) _characters.ShowEnterRefusal(code);
+        }
 
         void MarkDirty() => _dirty = true;
 
@@ -218,6 +241,8 @@ namespace Uninarok.Front
             _login.SetBusy(_flow.State == FlowState.LoggingIn);
             _servers.SetVisible(screen == FrontScreen.ServerList);
             _servers.SetBusy(_flow.State == FlowState.ConnectingToChar);
+            _characters.SetVisible(screen == FrontScreen.Characters);
+            _characters.Refresh();
         }
 
         // FR-21: carregado já na entrada, para o primeiro clique não se perder esperando a carga.
@@ -266,6 +291,12 @@ namespace Uninarok.Front
             _root.Add(_servers.Root);
             SubmitPressed += () => { if (Current == FrontScreen.ServerList) _servers.Submit(); };
             CancelPressed += () => { if (Current == FrontScreen.ServerList) _servers.Cancel(); };
+
+            _characters = new CharacterSelectView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages);
+            _root.Add(_characters.Root);
+            SubmitPressed += () => { if (Current == FrontScreen.Characters) _characters.Enter(); };
+            CancelPressed += () => { if (Current == FrontScreen.Characters) _characters.Cancel(); };
+            MovePressed += (columns, rows) => { if (Current == FrontScreen.Characters) _characters.Move(columns, rows); };
 
             // FR-21: depois de montadas as telas, para alcançar os botões de todas.
             _root.Query<Button>().ForEach(button => button.clicked += PlayClick);
