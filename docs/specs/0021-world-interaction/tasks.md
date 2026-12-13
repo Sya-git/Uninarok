@@ -138,7 +138,7 @@
 - [x] **T4.7** [quick] Liga `UnitNames` em `WorldSession`: campo `Names`, `Register` em `Subscribe()` e `Reset()` dentro de `EndMap`. Nenhum tratador novo no `WorldSession`. (FR-7, FR-8)
   *Done when:* o projeto compila e as duas linhas estão nos lugares indicados.
 
-- [ ] **T4.8** [core] TF: escreve `TargetNameFormat_PlayerGuildPartyTitle`, `_HashSuffix`, `_MobHp` e `_Item` (EditMode), com stub de `TargetNameFormat`. `[Ignore("pending T4.9")]`. (FR-7, FR-8, FR-9)
+- [x] **T4.8** [core] TF: escreve `TargetNameFormat_PlayerGuildPartyTitle`, `_HashSuffix`, `_MobHp` e `_Item` (EditMode), com stub de `TargetNameFormat`. `[Ignore("pending T4.9")]`. (FR-7, FR-8, FR-9)
   *Done when:* o projeto compila e os quatro testes aparecem como ignorados.
 
 - [ ] **T4.9** [core] Implementa `TargetNameFormat` (puro, `World`, plano §4.7): jogador e próprio = `[Título] Nome (Grupo)` com `Guild [Cargo]` na segunda linha; NPC e monstro = nome cortado no `#`, segunda linha com `Party` ou, no guardião, `Guild [Castelo]`; item = mensagem 183 com `ItemDatabase.Name` e quantidade; portal, pet, companheiro e nome vazio = nada. Remove os `Ignore`. (FR-7, FR-8, FR-9)
