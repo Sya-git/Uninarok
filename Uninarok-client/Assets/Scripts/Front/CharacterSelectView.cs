@@ -42,6 +42,7 @@ namespace Uninarok.Front
         readonly Button _previousPage;
         readonly Button _nextPage;
         readonly Button _start;
+        readonly Button _close;
 
         CharacterGridModel _grid = new CharacterGridModel();
         AddressablesUnitAssetSource _source;
@@ -114,9 +115,10 @@ namespace Uninarok.Front
             }
             panel.Add(_start);
 
-            canvas.Add(LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
+            _close = LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
                 skin != null ? skin.SelectionCloseNormal : null, skin != null ? skin.SelectionCloseHover : null,
-                skin != null ? skin.SelectionClosePressed : null));
+                skin != null ? skin.SelectionClosePressed : null);
+            canvas.Add(_close);
         }
 
         // Ao aparecer, começa de novo e carrega os assets dos retratos; ao sumir, solta tudo.
@@ -187,7 +189,9 @@ namespace Uninarok.Front
             _dialogs.Message(FrontMessages.ForFailure(failure, _messages()));
         }
 
-        bool AcceptsInput() => _visible && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput;
+        // Com o PIN por resolver (à espera do estado ou na janela dele) as ações ficam desligadas (FR-7).
+        bool AcceptsInput() => _visible && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput
+            && _flow.Character.PinGate == PinGate.Passed;
 
         bool CanEnter(out CharInfo character) =>
             _grid.TryGetCharacter(_grid.SelectedSlot, out character) && !_grid.IsLocked(_grid.SelectedSlot)
@@ -222,9 +226,11 @@ namespace Uninarok.Front
             DrawPanel();
 
             _page.text = (page + 1) + " / " + _grid.PageCount;
-            SetPageButton(_previousPage, page > 0, _skin != null ? _skin.PageLeftNormal : null,
+            bool unlocked = _flow.Character.PinGate == PinGate.Passed;
+            _close.SetEnabled(unlocked);
+            SetPageButton(_previousPage, unlocked && page > 0, _skin != null ? _skin.PageLeftNormal : null,
                 _skin != null ? _skin.PageLeftDisabled : null);
-            SetPageButton(_nextPage, page < _grid.PageCount - 1, _skin != null ? _skin.PageRightNormal : null,
+            SetPageButton(_nextPage, unlocked && page < _grid.PageCount - 1, _skin != null ? _skin.PageRightNormal : null,
                 _skin != null ? _skin.PageRightDisabled : null);
 
             bool canEnter = _flow.State == FlowState.CharSelection && CanEnter(out _);

@@ -40,6 +40,7 @@ namespace Uninarok.Front
         LoginView _login;
         ServerListView _servers;
         CharacterSelectView _characters;
+        PinView _pin;
         bool _dirty;
         bool _wasMapReady;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
@@ -114,8 +115,9 @@ namespace Uninarok.Front
                 _flow.Character.MapEnterRefused -= OnMapEnterRefused;
             }
 
-            // Solta os retratos e os assets deles.
+            // Solta os retratos e os assets deles; a janela do PIN esquece o que foi digitado.
             _characters?.SetVisible(false);
+            _pin?.SetVisible(false);
 
             if (Root != null && Root.Dialogs != null) Root.Dialogs.ButtonClicked -= OnDialogButtonClicked;
             _root?.RemoveFromHierarchy();
@@ -185,7 +187,12 @@ namespace Uninarok.Front
             MarkDirty();
         }
 
-        void OnPinGateChanged(PinGate gate, PinError error) => MarkDirty();
+        // O aviso e a liberação do teclado valem na hora; abrir e fechar a janela espera o LateUpdate.
+        void OnPinGateChanged(PinGate gate, PinError error)
+        {
+            _pin.OnGateChanged(gate, error);
+            MarkDirty();
+        }
 
         // FR-11: recusada a entrada, o fluxo já voltou à seleção. Antes da lista, ele falhou e o aviso de falha cuida.
         void OnMapEnterRefused(byte code)
@@ -243,6 +250,7 @@ namespace Uninarok.Front
             _servers.SetBusy(_flow.State == FlowState.ConnectingToChar);
             _characters.SetVisible(screen == FrontScreen.Characters);
             _characters.Refresh();
+            _pin.SetVisible(screen == FrontScreen.Characters);
         }
 
         // FR-21: carregado já na entrada, para o primeiro clique não se perder esperando a carga.
@@ -297,6 +305,12 @@ namespace Uninarok.Front
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _characters.Enter(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _characters.Cancel(); };
             MovePressed += (columns, rows) => { if (Current == FrontScreen.Characters) _characters.Move(columns, rows); };
+
+            // FR-7: por cima da seleção, que não responde enquanto o PIN não é resolvido.
+            _pin = new PinView(_flow, Root.Dialogs, () => Messages);
+            _root.Add(_pin.Root);
+            SubmitPressed += () => { if (Current == FrontScreen.Characters) _pin.Confirm(); };
+            CancelPressed += () => { if (Current == FrontScreen.Characters) _pin.Cancel(); };
 
             // FR-21: depois de montadas as telas, para alcançar os botões de todas.
             _root.Query<Button>().ForEach(button => button.clicked += PlayClick);

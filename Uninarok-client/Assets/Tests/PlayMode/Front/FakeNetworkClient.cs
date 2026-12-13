@@ -6,8 +6,8 @@ using Uninarok.Networking.Core.Transport;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023; PLAN-0023 6. Conexão simulada dos testes das telas de entrada: não abre socket nem guarda o que foi
-    // enviado; o teste dispara a conexão e a queda e entrega os pacotes do servidor por um PacketDispatcher real. O dublê
+    // SPEC-0023; PLAN-0023 6. Conexão simulada dos testes das telas de entrada: não abre socket e guarda os bytes do
+    // que foi enviado; o teste dispara a conexão e a queda e entrega os pacotes do servidor por um PacketDispatcher real. O dublê
     // de Uninarok.Networking.Tests é de um assembly só de editor, que o assembly em modo de jogo não referencia.
     internal sealed class FakeNetworkClient : INetworkClient
     {
@@ -28,6 +28,9 @@ namespace Uninarok.Front.PlayTests
         // Quantas conexões foram pedidas.
         public int Connects { get; private set; }
 
+        // Cada pacote enviado, como iria para o fio.
+        public List<byte[]> Sent { get; } = new List<byte[]>();
+
         public event Action<ConnectionRole> Connected;
         public event Action<ConnectionRole, CloseInfo> Disconnected;
 
@@ -41,7 +44,14 @@ namespace Uninarok.Front.PlayTests
 
         public void Disconnect() => Status = ConnectionStatus.Idle;
 
-        public bool Send<T>(in T packet) where T : struct, IOutgoingPacket => Status == ConnectionStatus.Connected;
+        public bool Send<T>(in T packet) where T : struct, IOutgoingPacket
+        {
+            if (Status != ConnectionStatus.Connected) return false;
+            var bytes = new byte[packet.WireSize];
+            packet.Serialize(bytes);
+            Sent.Add(bytes);
+            return true;
+        }
 
         public void SkipNextBytes(int count) { }
 

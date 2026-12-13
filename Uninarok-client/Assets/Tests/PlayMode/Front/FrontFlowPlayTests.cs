@@ -10,6 +10,8 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Wire;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
+using Uninarok.Networking.Managers;
+using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Character;
 using Uninarok.Networking.Packets.In.Login;
 using Uninarok.Networking.Packets.In.Map;
@@ -25,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-4, FR-6, FR-9, FR-10, FR-11, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -400,6 +402,114 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        // FR-7: até o estado do PIN chegar a seleção fica sem ações; cancelar a janela volta ao login sem aviso de falha.
+        [UnityTest]
+        public IEnumerator PinCancelReturnsToLogin()
+        {
+            yield return EnterSelectionBeforePin(Character(301, 0, "Lina"));
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            VisualElement pin = _root.ModalLayer[0].Q("front-pin");
+            Assert.IsFalse(Shown(pin), "PIN à espera do estado");
+            Assert.IsFalse(view.Q("start").enabledSelf, "iniciar à espera");
+            Assert.IsFalse(view.Q("close").enabledSelf, "fechar à espera");
+            Assert.IsFalse(view.Q("next-page").enabledSelf, "página à espera");
+
+            _client.Deliver(PinPacket(1, 12345));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            Assert.IsTrue(Shown(pin), "janela do PIN");
+
+            Press(pin.Q("cancel"));
+            yield return Frames();
+            AssertScreen(FlowState.Idle, FrontScreen.Login);
+            Assert.IsNull(_flow.Failure);
+            CollectionAssert.IsEmpty(Dialogs());
+            Assert.IsFalse(Shown(pin), "janela do PIN depois de cancelar");
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-3, FR-7: vai a posição do botão, nunca o dígito; um envio por resposta; seed novo descarta o que foi digitado.
+        [UnityTest]
+        public IEnumerator PinSendsPositionsNotDigits()
+        {
+            yield return EnterSelectionBeforePin();
+            _client.Deliver(PinPacket(1, 12345));
+            yield return Frames();
+            VisualElement pin = _root.ModalLayer[0].Q("front-pin");
+            AssertKeypad(pin, 12345);
+            Assert.IsFalse(pin.Q("confirm").enabledSelf, "confirmar sem os 4");
+
+            string positions = TypeDigits(pin, "1234");
+            Assert.AreNotEqual("1234", positions, "o seed do teste embaralha os botões");
+            Assert.AreEqual(4, FilledMarkers(pin));
+            Press(pin.Q("erase"));
+            Assert.AreEqual(3, FilledMarkers(pin));
+            TypeDigits(pin, "4");
+            Press(pin.Q("confirm"));
+            AssertPinPacket(PacketIds.PINCODE_CHECK, positions);
+            Assert.AreEqual(0, FilledMarkers(pin), "marcadores depois do envio");
+
+            // Sem resposta, nada mais é digitado nem enviado.
+            int sent = _client.Sent.Count;
+            TypeDigits(pin, "1234");
+            Press(pin.Q("confirm"));
+            Assert.AreEqual(0, FilledMarkers(pin));
+            Assert.AreEqual(sent, _client.Sent.Count, "segundo envio");
+
+            // PIN errado: aviso, ordem nova e teclado liberado.
+            _client.Deliver(PinPacket(8, 999));
+            yield return Frames();
+            Assert.AreEqual(FrontMessages.ForPin(PinError.Wrong, _front.Messages), pin.Q<Label>("message").text);
+            AssertKeypad(pin, 999);
+            TypeDigits(pin, "56");
+            Assert.AreEqual(2, FilledMarkers(pin));
+
+            _client.Deliver(PinPacket(1, 4242));
+            yield return Frames();
+            AssertKeypad(pin, 4242);
+            Assert.AreEqual(0, FilledMarkers(pin), "digitado na ordem antiga");
+
+            _client.Deliver(PinPassed());
+            yield return Frames();
+            Assert.IsFalse(Shown(pin), "janela do PIN depois de aceito");
+            Assert.IsTrue(_root.ModalLayer[0].Q("front-characters").Q("close").enabledSelf, "seleção liberada");
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-8: a criação pede o PIN duas vezes e compara antes de enviar; a troca pede o antigo e o novo.
+        [UnityTest]
+        public IEnumerator PinCreateAndChangeAskTwice()
+        {
+            yield return EnterSelectionBeforePin();
+            _client.Deliver(PinPacket(2, 12345));
+            yield return Frames();
+            VisualElement pin = _root.ModalLayer[0].Q("front-pin");
+
+            int sent = _client.Sent.Count;
+            TypeDigits(pin, "1357");
+            Press(pin.Q("confirm"));
+            TypeDigits(pin, "1358");
+            Press(pin.Q("confirm"));
+            Assert.AreEqual(sent, _client.Sent.Count, "PINs diferentes não são enviados");
+            Assert.IsNotEmpty(pin.Q<Label>("message").text);
+
+            string positions = TypeDigits(pin, "1357");
+            Press(pin.Q("confirm"));
+            TypeDigits(pin, "1357");
+            Press(pin.Q("confirm"));
+            AssertPinPacket(PacketIds.PINCODE_SETNEW, positions);
+
+            _client.Deliver(PinPacket(3, 777));
+            yield return Frames();
+            AssertKeypad(pin, 777);
+            string oldPositions = TypeDigits(pin, "1357");
+            Press(pin.Q("confirm"));
+            string newPositions = TypeDigits(pin, "2468");
+            Press(pin.Q("confirm"));
+            AssertPinPacket(PacketIds.PINCODE_CHANGE, oldPositions + newPositions);
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
         // FR-9, FR-13 (PLAN-0023 4.9): uma câmera e uma textura para as 15 células; parada, a grade não aloca; o Dispose solta tudo.
         [UnityTest]
         public IEnumerator PortraitsDisposeReleasesTexture()
@@ -491,6 +601,14 @@ namespace Uninarok.Front.PlayTests
         // Do login até a seleção, com 2 páginas de slots e o PIN resolvido.
         IEnumerator EnterSelection(params CharInfo[] characters)
         {
+            yield return EnterSelectionBeforePin(characters);
+            _client.Deliver(PinPassed());
+            yield return Frames();
+        }
+
+        // A mesma entrada, ainda sem o estado do PIN.
+        IEnumerator EnterSelectionBeforePin(params CharInfo[] characters)
+        {
             _flow.StartLogin("user", "pass");
             _client.RaiseConnected();
             _client.Deliver(AcceptLoginWithOneServer());
@@ -498,7 +616,6 @@ namespace Uninarok.Front.PlayTests
             _client.RaiseConnected();
             _client.Deliver(SlotsInfo(30));
             _client.Deliver(CharacterList(characters));
-            _client.Deliver(PinPassed());
             yield return Frames();
             AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
         }
@@ -538,6 +655,43 @@ namespace Uninarok.Front.PlayTests
             VisualElement panel = view.Q("panel");
             for (int i = 0; i < rows.Length; i++)
                 Assert.AreEqual(expected[i], panel.Q("row-" + rows[i]).Q<Label>(rows[i]).text, rows[i]);
+        }
+
+        // O botão j mostra o dígito que o servidor põe na posição j.
+        static void AssertKeypad(VisualElement pin, uint seed)
+        {
+            var table = new byte[10];
+            PinScramble.Permutation(seed, table);
+            for (int i = 0; i < table.Length; i++)
+                Assert.AreEqual(table[i].ToString(), pin.Q<Button>("key-" + i).text, "botão " + i);
+        }
+
+        // Aperta os botões que mostram os dígitos e devolve as posições deles.
+        static string TypeDigits(VisualElement pin, string digits)
+        {
+            var positions = new char[digits.Length];
+            for (int i = 0; i < digits.Length; i++)
+                for (int j = 0; j < 10; j++)
+                {
+                    var key = pin.Q<Button>("key-" + j);
+                    if (key.text != digits[i].ToString()) continue;
+                    positions[i] = (char)('0' + j);
+                    Press(key);
+                    break;
+                }
+
+            return new string(positions);
+        }
+
+        static int FilledMarkers(VisualElement pin) => pin.Query(className: "front-pin__marker--filled").ToList().Count;
+
+        // O último envio: ID, conta e as posições em ASCII.
+        void AssertPinPacket(ushort id, string positions)
+        {
+            byte[] packet = _client.Sent[_client.Sent.Count - 1];
+            Assert.AreEqual(id, BitConverter.ToUInt16(packet, 0));
+            Assert.AreEqual(AccountId, BitConverter.ToInt32(packet, 2));
+            Assert.AreEqual(positions, System.Text.Encoding.ASCII.GetString(packet, 6, packet.Length - 6));
         }
 
         // Um clique do mouse; o segundo de um duplo clique vem com clickCount 2.
@@ -710,10 +864,15 @@ namespace Uninarok.Front.PlayTests
         static CHARACTER_DATA EmptyCharacterList() => new CHARACTER_DATA(new byte[23]);
 
         // Estado 0: PIN aceito, comandos da seleção liberados.
-        static PINCODE_LOGINSTATE PinPassed()
+        static PINCODE_LOGINSTATE PinPassed() => PinPacket(0, 0);
+
+        // Seed, conta e estado.
+        static PINCODE_LOGINSTATE PinPacket(short state, uint seed)
         {
             var payload = new byte[10];
+            BitConverter.GetBytes(seed).CopyTo(payload, 0);
             BitConverter.GetBytes(AccountId).CopyTo(payload, 4);
+            BitConverter.GetBytes(state).CopyTo(payload, 8);
             return new PINCODE_LOGINSTATE(payload);
         }
 

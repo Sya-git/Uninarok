@@ -430,3 +430,79 @@
     left: 966px;
     top: 5px;
 }
+
+/* PIN (FR-7, FR-8): janela sobre a seleção, com o teclado em duas linhas de cinco. */
+.front-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.front-pin__window {
+    flex-shrink: 0;
+    width: 260px;
+    padding: 8px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-pin__prompt,
+.front-pin__message {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+/* Altura de duas linhas: a janela não muda de tamanho quando o aviso aparece. */
+.front-pin__message {
+    height: 32px;
+    color: rgb(200, 0, 0);
+}
+
+.front-pin__line {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.front-pin__marker {
+    width: 14px;
+    height: 14px;
+    margin: 0 6px;
+    border-width: 1px;
+    border-radius: 7px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-pin__marker--filled {
+    background-color: rgb(40, 50, 90);
+}
+
+.front-pin__keypad {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.front-pin__key {
+    width: 40px;
+    height: 30px;
+    margin: 2px;
+    font-size: 16px;
+}
+
+.front-pin__action {
+    width: 76px;
+    height: 22px;
+    margin: 0 2px;
+    font-size: 12px;
+}
