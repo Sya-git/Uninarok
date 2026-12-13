@@ -185,6 +185,7 @@ GameObject:
   - component: {fileID: 1246033315}
   - component: {fileID: 1246033316}
   - component: {fileID: 1246033317}
+  - component: {fileID: 1246033318}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -304,6 +305,23 @@ MonoBehaviour:
   Skills: {fileID: 1246033316}
   BarsDefaultRatio: {x: 0.5, y: 0.88}
   ExtrasDefaultOffset: {x: 4, y: 0}
+--- !u!114 &1246033318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246033311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0887068b790c41f478c27f795450ad7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.TargetBinder
+  World: {fileID: 1746140161}
+  Input: {fileID: 1746140162}
+  Root: {fileID: 1246033312}
+  Settings: {fileID: 11400000, guid: 22f72c6cf27d3664d8c21c7933eec241, type: 2}
+  Styles: {fileID: 7433441132597879392, guid: da056d62ad1486c4a8141fc0cb8e6fbc, type: 3}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -551,6 +569,7 @@ MonoBehaviour:
   Cursor: {fileID: 1746140163}
   Mouse: {fileID: 1746140164}
   Actions: {fileID: -944628639613478452, guid: 7f707d7dbcb9f88408c8cab198029f8f, type: 3}
+  CameraInput: {fileID: 1493915941}
 --- !u!114 &1746140163
 MonoBehaviour:
   m_ObjectHideFlags: 0
