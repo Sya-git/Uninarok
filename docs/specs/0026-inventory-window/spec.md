@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved (2026-12-12) |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
-| **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0019](../0019-skill-ui/spec.md) (janela de descrição), [SPEC-0020](../0020-hotbar/spec.md) (barra de atalhos), [SPEC-0010](../0010-world-session/spec.md) (itens no chão, `/drop`), [SPEC-0008](../0008-sprite-catalog/spec.md) (tabela de itens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
+| **Depends on** | [SPEC-0021](../0021-world-interaction/spec.md) (dados de item), [SPEC-0023](../0023-game-entry/spec.md) (caixas de diálogo), [SPEC-0015](../0015-skills/spec.md) (uso da skill Identificar), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0019](../0019-skill-ui/spec.md) (janela de descrição), [SPEC-0020](../0020-hotbar/spec.md) (barra de atalhos), [SPEC-0010](../0010-world-session/spec.md) (itens no chão, `/drop`), [SPEC-0008](../0008-sprite-catalog/spec.md) (tabela de itens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
 | **Reference** | [Packets](../0001-networking-core/Packets/INDEX.md) |
 | **Plan** | plan.md |
 | **Tasks** | tasks.md |
@@ -25,7 +25,6 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 - Armazém, carrinho, troca, venda e compra, correio.
 - Janela de equipamento (SPEC-0027).
 - Colocar carta em equipamento (SPEC-0038).
-- Lista de itens para identificar (aberta pela lupa ou pela skill Identificar) (SPEC-0038).
 - Zeny.
 - Comparação com o item equipado (SPEC-0038).
 - Expandir o número de espaços (a janela só respeita o limite do servidor).
@@ -39,7 +38,7 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | `Alt+E` ou `Ctrl+E` abre e fecha a janela. Ela segue a SPEC-0018 (arrasto, X, `Esc`, posição lembrada) e usa as imagens do cliente original. | O atalho abre e fecha. Digitar na linha de comando dev não abre. | Pendente |
+| FR-1 | M | `Alt+E` ou `Ctrl+E` abre e fecha a janela. Ela segue a SPEC-0018 (arrasto, X, `Esc`, posição lembrada) e usa as imagens do cliente original. | O atalho abre e fecha. Digitar no campo do chat não abre. | Pendente |
 | FR-2 | M | O botão de minimizar deixa só o título; clicar de novo restaura. | Minimizada, a janela mostra só o título e volta ao mesmo tamanho e aba. | Pendente |
 | FR-3 | M | O jogador redimensiona pelo canto inferior direito, em passos de um slot: 6 a 9 colunas e 3 a 8 linhas. Itens que não cabem são vistos por rolagem. | Arrastar o canto muda o número de colunas e linhas. Com mais itens que slots, a roda do mouse rola a grade. | Pendente |
 | FR-4 | M | As abas são: `Item` (consumíveis), `Equip` (armas, armaduras, equipamentos sombrios, ovos e acessórios de pet), `Etc` (cartas, munição e o resto) e `Fav` (favoritos). Um favorito aparece só em `Fav`. Itens vestidos não aparecem, exceto a munição. | Poção em `Item`, faca em `Equip`, carta e flecha em `Etc`. Ao equipar a faca, ela sai da lista. | Pendente |
@@ -54,7 +53,7 @@ O inventário é a janela onde o jogador vê e administra o que carrega. Os iten
 | FR-13 | M | Arrastar um item para a aba `Fav` o favorita; arrastá-lo de `Fav` para outra aba o desfavorita e ele volta à aba do seu tipo. O favorito é guardado no servidor. | Após sair e entrar de novo, o item continua em `Fav`. | Pendente |
 | FR-14 | M | A aba, o tamanho e o estado minimizado são lembrados neste computador. | Reabrir o jogo mantém os três. | Pendente |
 | FR-15 | M | `Ctrl`+botão direito em um item não identificado o identifica, gastando uma lupa do inventário. Vale para qualquer classe e não usa a skill Identificar. Sem lupa, nada acontece. | Com 2 lupas, identificar uma arma a revela e deixa 1 lupa. Sem lupa, a arma continua não identificada. | Pendente |
-| FR-16 | M | Se o servidor pede para escolher um item em uma lista de identificação, o cliente, até a SPEC-0038, cancela o pedido, para o personagem não ficar preso. | Depois de usar a lupa por duplo clique, o personagem continua andando e a lupa não é gasta. | Pendente |
+| FR-16 | M | O duplo clique na lupa e a skill Identificar abrem a janela de identificação com os itens não identificados. Confirmar identifica o item escolhido; cancelar fecha e avisa o servidor. Quando a lupa e o SP são gastos é decisão do servidor. | Com 2 armas não identificadas, a janela mostra as duas; após confirmar, o item tem nome e ícone reais; após cancelar, o personagem continua andando. | Pendente |
 | FR-17 | M | O rodapé mostra o peso (`atual / máximo`) e os espaços usados (`n / limite`). O peso fica laranja a partir do limite de "pesado" informado pelo servidor e vermelho a partir de 90%. | Com o servidor em 70%, o peso fica laranja em 70% e vermelho em 90%. Mudar o limite no servidor muda o cliente sem novo build. | Pendente |
 | FR-18 | M | Arrastar um consumível, equipamento ou munição do inventário para um slot da barra de atalhos o guarda no servidor. O item continua no inventário. Os slots se trocam e esvaziam como os de skill. | Após reentrar no jogo, a poção continua no slot. | Pendente |
 | FR-19 | M | O slot com item mostra o ícone e o total que o jogador carrega. Sem nenhum, fica cinza com `0`, e volta ao normal ao receber outro. | Gastar a última poção deixa o slot cinza. | Pendente |
