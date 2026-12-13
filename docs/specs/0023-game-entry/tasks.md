@@ -26,7 +26,7 @@
 - [x] **T1.3** [quick] Adicionar `StreamingAssets/server.json` com `{"host":"127.0.0.1","port":6900}`. (FR-5)
   *Done when:* o arquivo existe com esse conteúdo e `LoginServerConfig.TryParse` lê `127.0.0.1` e `6900`.
 
-- [ ] **T1.4** [core] Escrever `PacketSizeTests` e `PacketDecodeTests` com bytes dourados dos 17 pacotes da tabela §4.2 do plano e do slot de 1 byte do `CharInfo`. Declarar os structs como tipos vazios para compilar. Cada caso com `[Ignore("pending T1.5")]` … `[Ignore("pending T1.12")]`, conforme o grupo. (FR-4, FR-7, FR-8, FR-9, FR-12, FR-15, FR-16)
+- [x] **T1.4** [core] Escrever `PacketSizeTests` e `PacketDecodeTests` com bytes dourados dos 17 pacotes da tabela §4.2 do plano e do slot de 1 byte do `CharInfo`. Declarar os structs como tipos vazios para compilar. Cada caso com `[Ignore("pending T1.5")]` … `[Ignore("pending T1.12")]`, conforme o grupo. (FR-4, FR-7, FR-8, FR-9, FR-12, FR-15, FR-16)
   *Done when:* a suíte compila; há casos para os 17 pacotes e para o slot de 1 byte; todos aparecem como Ignored.
 
 - [ ] **T1.5** [core] Implementar os pacotes de entrada do PIN: `0x08BB` PINCODE_MAKESTATE, `0x08BF` PINCODE_EDITSTATE, `0x0AE9` PINCODE_LOGINSTATE3. Remover o Ignore desses casos. (FR-7, FR-8)
