@@ -536,7 +536,7 @@ namespace Uninarok.World.Tests
 
         int BarAnswers => _rig.Client.SentCount(PacketIds.PROGRESS_DONE);
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_AnswersOnce_AndNotBeforeTheTime()
         {
             Bar(5);
@@ -550,7 +550,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount);
         }
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_TimeCountsFromTheFirstTick()
         {
             Bar(1);
@@ -560,7 +560,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, BarAnswers);
         }
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_Cancelled_IsNotAnswered()
         {
             Bar(5);
@@ -570,7 +570,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_SurvivesTheMapChange_AndWaitsForInGame()
         {
             Bar(5);
@@ -584,7 +584,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, BarAnswers);
         }
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_WaitsWhileDead()
         {
             Bar(5);
@@ -597,7 +597,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, BarAnswers);
         }
 
-        [Test, Ignore("pending T3.8")]
+        [Test]
         public void ProgressBar_Reset_DiscardsIt()
         {
             Bar(5);

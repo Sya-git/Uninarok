@@ -15,7 +15,8 @@ namespace Uninarok.World
     /// A conversa com um NPC (<c>WorldSession.NpcDialog</c>; SPEC-0028; PLAN-0028 4.2): guarda o texto cru e o que o servidor
     /// espera, envia as respostas e trava o personagem enquanto está aberta. O <c>NpcID</c> ecoado é o do último pacote da
     /// conversa. As ações só enviam em jogo: antes do <c>MAP_LOADED</c> o servidor ignora os pacotes (H4) e o pedido fica na
-    /// tela. Loja e armazém ainda sem janela são dispensados (FR-11). A barra de progresso entra na T3.8. Thread principal.
+    /// tela. Loja e armazém ainda sem janela são dispensados (FR-11). A barra de progresso não faz parte da conversa: só é
+    /// respondida pelo <see cref="Tick"/>, depois do tempo pedido (FR-12). Thread principal.
     /// </summary>
     public sealed class OwnNpcDialog
     {
@@ -37,6 +38,8 @@ namespace Uninarok.World
         readonly PacketHandler<NPC_ILLUSTRATION> _onIllustration;
         readonly PacketHandler<NPC_SHOP_SELECT> _onShop;
         readonly PacketHandler<STORAGE_COUNT> _onStorage;
+        readonly PacketHandler<PROGRESS_BAR> _onProgressBar;
+        readonly PacketHandler<PROGRESS_CANCEL> _onProgressCancel;
 
         string[] _options = Array.Empty<string>();
         uint _npcId;
@@ -44,6 +47,9 @@ namespace Uninarok.World
         bool _hasText;
         // 0x00B6 sem caixa recebido fora do jogo (D2): o NPC a responder ao entrar em InGame.
         uint? _pendingClose;
+        // Barra de progresso a responder: a duração pedida e o prazo, fixado no primeiro Tick (D14).
+        uint? _barSeconds;
+        double? _barDeadline;
 
         internal OwnNpcDialog(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -60,6 +66,8 @@ namespace Uninarok.World
             _onIllustration = OnIllustration;
             _onShop = OnShop;
             _onStorage = OnStorage;
+            _onProgressBar = OnProgressBar;
+            _onProgressCancel = OnProgressCancel;
         }
 
         public bool BoxOpen { get; private set; }
@@ -129,7 +137,17 @@ namespace Uninarok.World
             return true;
         }
 
-        public void Tick(double now) { } // T3.8
+        /// <summary>
+        /// Responde a barra de progresso vencida (FR-12, H10). O prazo conta do primeiro <c>Tick</c> depois do pedido, para
+        /// nunca responder antes; fora do jogo ou com o personagem morto, espera.
+        /// </summary>
+        /// <param name="now">Segundos, no relógio do chamador.</param>
+        public void Tick(double now)
+        {
+            if (!(_barSeconds is uint seconds)) return;
+            _barDeadline ??= now + seconds;
+            if (now >= _barDeadline && _session.Own.CanAct && Send(new PROGRESS_DONE())) ClearBar();
+        }
 
         internal void Register(Subscriptions subscriptions)
         {
@@ -143,9 +161,14 @@ namespace Uninarok.World
             subscriptions.Add(_onIllustration);
             subscriptions.Add(_onShop);
             subscriptions.Add(_onStorage);
+            subscriptions.Add(_onProgressBar);
+            subscriptions.Add(_onProgressCancel);
         }
 
-        /// <summary>Fim da conversa: solta a trava e limpa a caixa, o pedido e a ilustração. Não envia nada.</summary>
+        /// <summary>
+        /// Fim da conversa: solta a trava e limpa a caixa, o pedido e a ilustração. Não envia nada nem descarta a barra de
+        /// progresso, que sobrevive à troca de mapa.
+        /// </summary>
         internal void Close()
         {
             bool changed = IsOpen || Illustration != null;
@@ -158,10 +181,14 @@ namespace Uninarok.World
             if (changed) Changed?.Invoke();
         }
 
-        /// <summary><see cref="Close"/> e esquece o fechamento adiado: o script ficou no servidor de mapa deixado (D7).</summary>
+        /// <summary>
+        /// <see cref="Close"/> e esquece o fechamento adiado e a barra de progresso: o script ficou no servidor de mapa
+        /// deixado (D7).
+        /// </summary>
         internal void Reset()
         {
             _pendingClose = null;
+            ClearBar();
             Close();
         }
 
@@ -247,7 +274,21 @@ namespace Uninarok.World
         // recusaria andar (FR-11, H9, D17).
         void OnStorage(in STORAGE_COUNT p) => _client.Send(new STORAGE_CLOSE_REQUEST());
 
+        void OnProgressBar(in PROGRESS_BAR p)
+        {
+            _barSeconds = p.Seconds;
+            _barDeadline = null;
+        }
+
+        void OnProgressCancel(in PROGRESS_CANCEL p) => ClearBar();
+
         // ---- estado ----
+
+        void ClearBar()
+        {
+            _barSeconds = null;
+            _barDeadline = null;
+        }
 
         void Ask(uint npcId, NpcPrompt prompt)
         {
