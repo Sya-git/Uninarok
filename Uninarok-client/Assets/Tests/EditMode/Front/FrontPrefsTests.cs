@@ -34,14 +34,14 @@ namespace Uninarok.Front.Tests
             if (_hadUser) PlayerPrefs.SetString(UserKey, _previousUser);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void NothingSaved_IsUncheckedWithEmptyUser()
         {
             Assert.IsFalse(FrontPrefs.SaveId);
             Assert.AreEqual(string.Empty, FrontPrefs.User);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void SaveLogin_Checked_RemembersUser()
         {
             FrontPrefs.SaveLogin(true, "jogador");
@@ -52,7 +52,7 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual("jogador", PlayerPrefs.GetString(UserKey));
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void SaveLogin_Unchecked_DeletesUserKey()
         {
             FrontPrefs.SaveLogin(true, "jogador");

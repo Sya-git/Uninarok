@@ -115,7 +115,7 @@
 - [x] **T3.2** [core] Escrever `FrontScreensTests`, `FrontMessagesTests`, `FrontPrefsTests` e `LoginValidationTests`, com `[Ignore("pending T3.3")]` e `[Ignore("pending T3.7")]` por caso. Declarar os tipos vazios para compilar. (FR-1, FR-2, FR-4, FR-18)
   *Done when:* os testes compilam e estão Ignored.
 
-- [ ] **T3.3** [core] Implementar `FrontScreens.For(FlowState, bool)`, `FrontMessages` (`ForFailure`, `ForCreation`, `ForDelete`, `ForPin`, com texto pt-BR fixo quando o id não está na tabela) e `FrontPrefs` (`Uninarok.Login.SaveId`, `Uninarok.Login.User`). Remover os Ignores de `FrontScreensTests`, `FrontMessagesTests` e `FrontPrefsTests`. (FR-2, FR-4, FR-18)
+- [x] **T3.3** [core] Implementar `FrontScreens.For(FlowState, bool)`, `FrontMessages` (`ForFailure`, `ForCreation`, `ForDelete`, `ForPin`, com texto pt-BR fixo quando o id não está na tabela) e `FrontPrefs` (`Uninarok.Login.SaveId`, `Uninarok.Login.User`). Remover os Ignores de `FrontScreensTests`, `FrontMessagesTests` e `FrontPrefsTests`. (FR-2, FR-4, FR-18)
   *Done when:* esses três conjuntos passam.
 
 - [ ] **T3.4** [core] Implementar `RoFrontSkinImporter` no `Uninarok.RoImport.Editor` para as peças de login (fundo em mosaico `t_배경{1-3}-{1-4}` e `login_interface/`), menu "Uninarok/RO Import/Front skin" no padrão do `RoHotbarSkinImporter`, peça que falha fica nula com aviso. Acrescentar o menu em `docs/editor-tools.md` no mesmo commit. (FR-1)

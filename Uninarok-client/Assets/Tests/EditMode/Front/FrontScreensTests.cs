@@ -6,7 +6,6 @@ namespace Uninarok.Front.Tests
     // SPEC-0023 FR-1, FR-18; PLAN-0023 2 e 4.8: a tela visível é função pura do estado do fluxo.
     public class FrontScreensTests
     {
-        [Ignore("pending T3.3")]
         [TestCase(FlowState.Idle, FrontScreen.Login)]
         [TestCase(FlowState.LoggingIn, FrontScreen.Login)]
         [TestCase(FlowState.Failed, FrontScreen.Login)]
@@ -24,7 +23,6 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual(expected, FrontScreens.For(state, false));
         }
 
-        [Ignore("pending T3.3")]
         [TestCase(FlowState.InGame, FrontScreen.None)]
         [TestCase(FlowState.Idle, FrontScreen.Login)]
         [TestCase(FlowState.Disconnected, FrontScreen.Login)]

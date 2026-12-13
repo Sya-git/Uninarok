@@ -52,7 +52,6 @@ namespace Uninarok.Front.Tests
         static FlowFailure Login(int code, string date = "") =>
             Refused(ReasonSource.LoginRefusal, FailureCode.LoginRefused, code, date);
 
-        [Ignore("pending T3.3")]
         [TestCase(0, 3)]
         [TestCase(1, 4)]
         [TestCase(2, 5)]
@@ -70,7 +69,6 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual("msg-" + messageId, FrontMessages.ForFailure(Notice(code), _table));
         }
 
-        [Ignore("pending T3.3")]
         [TestCase(0, 6)]
         [TestCase(1, 7)]
         [TestCase(2, 8)]
@@ -84,7 +82,7 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual("msg-" + messageId, FrontMessages.ForFailure(Login(code), _table));
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ForFailure_BlockedUntilDate_ShowsTheDate()
         {
             string text = FrontMessages.ForFailure(Login(6, "2027-01-31 12:00:00"), _table);
@@ -92,7 +90,7 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual("msg-449 2027-01-31 12:00:00", text);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ForFailure_ConnectionFailures_UseConnectionMessages()
         {
             foreach (FailureCode code in new[] { FailureCode.ConnectFailed, FailureCode.ConnectTimeout })
@@ -103,7 +101,7 @@ namespace Uninarok.Front.Tests
             }
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ForFailure_DroppedConnection_UsesDropMessage()
         {
             string text = FrontMessages.ForFailure(new FlowFailure(FailureCode.RemoteClosed, null), _table);
@@ -112,7 +110,7 @@ namespace Uninarok.Front.Tests
         }
 
         // Id ausente na tabela: texto pt-BR fixo, nunca vazio.
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ForFailure_EmptyTable_HasFixedTextForEveryReason()
         {
             foreach (FailureCode code in (FailureCode[])System.Enum.GetValues(typeof(FailureCode)))
@@ -129,7 +127,7 @@ namespace Uninarok.Front.Tests
         }
 
         // Motivos diferentes mostram avisos diferentes, mesmo sem a tabela.
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ForFailure_EmptyTable_DistinguishesLoginReasons()
         {
             string unknownAccount = FrontMessages.ForFailure(Login(0), _emptyTable);
@@ -138,7 +136,6 @@ namespace Uninarok.Front.Tests
             Assert.AreNotEqual(unknownAccount, wrongPassword);
         }
 
-        [Ignore("pending T3.3")]
         [TestCase((byte)0x00, 10)]
         [TestCase((byte)0xFF, 11)]
         public void ForCreation_UsesClientMessage(byte code, int messageId)
@@ -146,7 +143,6 @@ namespace Uninarok.Front.Tests
             Assert.AreEqual("msg-" + messageId, FrontMessages.ForCreation(code, _table));
         }
 
-        [Ignore("pending T3.3")]
         [TestCase((byte)0x00)]
         [TestCase((byte)0x01)]
         [TestCase((byte)0x02)]
@@ -157,7 +153,6 @@ namespace Uninarok.Front.Tests
             Assert.IsNotEmpty(FrontMessages.ForCreation(code, _emptyTable));
         }
 
-        [Ignore("pending T3.3")]
         [TestCase(CharacterRequest.Delete)]
         [TestCase(CharacterRequest.CancelDelete)]
         [TestCase(CharacterRequest.ConfirmDelete)]
@@ -169,7 +164,6 @@ namespace Uninarok.Front.Tests
             }
         }
 
-        [Ignore("pending T3.3")]
         [TestCase(PinError.Wrong)]
         [TestCase(PinError.Weak)]
         [TestCase(PinError.Duplicated)]
