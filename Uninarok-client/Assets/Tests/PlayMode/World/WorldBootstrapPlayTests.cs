@@ -255,6 +255,23 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual((10, 11), (_rig.Own.CellX, _rig.Own.CellY));
         }
 
+        // SPEC-0023 FR-17 (PLAN-0023 4.12): o progresso que a tela de carregamento lê.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator MapLoadProgressReachesOneOnMapReady()
+        {
+            NeedsMap("prt_fild08");
+            Assert.AreEqual(0f, _rig.World.MapLoadProgress);
+            _rig.Enter("prt_fild08.gat");
+            Assert.Less(_rig.World.MapLoadProgress, 1f);
+            for (int i = 0; i < 1800 && !_rig.World.MapReady; i++)
+            {
+                Assert.That(_rig.World.MapLoadProgress, Is.InRange(0f, 1f));
+                yield return null;
+            }
+            Assert.IsTrue(_rig.World.MapReady);
+            Assert.AreEqual(1f, _rig.World.MapLoadProgress);
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator AMapChangeWhileLoading_EndsOnTheNewMap()
         {
