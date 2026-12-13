@@ -221,7 +221,7 @@ namespace Uninarok.World.Tests
             mouse.Step(10.0);
             mouse.Step(10.01);
             Assert.AreEqual(1, shown.Count, "only when the frame changes");
-            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.ForceSoftware), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "todo cursor é de software, no tamanho do cliente (SPEC-0021 FR-1)");
+            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.Auto), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "todo cursor é de hardware, de 32 x 32 (SPEC-0021 FR-1)");
             int opaque = 0;
             foreach (var p in shown[0].texture.GetPixels32()) if (p.a > 0) opaque++;
             Assert.Greater(opaque, 100);
@@ -231,7 +231,7 @@ namespace Uninarok.World.Tests
 
             mouse.Kind = MouseCursorKind.NoWalk;
             for (double t = 20.0; t < 22.2; t += 0.01) mouse.Step(t);
-            Assert.AreEqual((43, 43, new Vector2(13f, 6f), CursorMode.ForceSoftware), (shown[1].texture.width, shown[1].texture.height, shown[1].hotspot, shown[1].mode), "the arrow's tip stays where it was");
+            Assert.AreEqual((32, 32, new Vector2(10f, 4f), CursorMode.Auto), (shown[1].texture.width, shown[1].texture.height, shown[1].hotspot, shown[1].mode), "the arrow's tip stays where it was");
             int distinct = new System.Collections.Generic.HashSet<Texture2D>(shown.ConvertAll(s => s.texture)).Count;
             Assert.AreEqual(1 + 22, distinct, "22 frames in 2.2 s");
             mouse.Apply = (_, _, _) => { };

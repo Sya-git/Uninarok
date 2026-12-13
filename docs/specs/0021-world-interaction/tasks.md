@@ -194,6 +194,9 @@
 - [x] **T7.4** [quick] Área mínima de clique: 90 px para unidades e 50 px para itens. (FR-15)
   *Done when:* os testes de `UnitPicker` passam com os novos padrões.
 
+- [x] **T7.5** [core] `MouseCursor`: todo cursor de hardware, composto num quadro comum e reduzido a 32 x 32 (substitui o modo de software da T7.2). (FR-1)
+  *Done when:* `TheMouseCursor_PlaysTheClientsCursors` passa com 32 x 32, `CursorMode.Auto` e o hotspot reduzido.
+
 ## Acceptance by the owner (not tasks)
 
 - Cursores (poção, Kafra, poring, portal) e a numeração das ações de `cursors.act` batem com o cliente original.

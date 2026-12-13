@@ -233,7 +233,7 @@ Só o `OwnInput` escreve `Kind`, `OverUi` e `PlayOnce`; a skill segue em `ShowAc
 | 7 | botão esquerdo apertado | `Click` |
 | 8 | resto, inclusive jogador, próprio, pet e companheiro | `Default` |
 
-Todo cursor é de software (`CursorMode.ForceSoftware`), no tamanho dos frames do cliente: o de hardware é esticado para o tamanho do cursor do sistema e o `NoWalk` (43 x 43) não, o que fazia o ponteiro mudar de escala.
+Todo cursor é de hardware (`CursorMode.Auto`): o desenhado pelo jogo fica atrás do mouse. O limite é 32 px, então todos os frames são compostos num quadro comum, do lado do maior cursor de `cursors.act` (43, o `NoWalk`), e reduzidos a 32 x 32 pela média da área, com o hotspot na mesma proporção.
 
 `CellCursor`: aparece em célula andável quando o alvo não é `Monster`, `Item` nem `Npc`.
 
@@ -359,7 +359,7 @@ Atualizar `OwnInputTests` (cursor sobre jogador) e `WorldPresenterPlayTests`. Ne
 | D2 | Acerto pelo retângulo do desenho, como hoje | Acerto por pixel opaco: leitura de textura, não pedido pela spec; colliders: o projeto não usa física no clique |
 | D3 | Área mínima em `WorldSettings` | Asset novo para o `OwnInput`: exigiria mudar `WorldBootstrap`, da 0023 (ONDA-1 §9) |
 | D4 | Nomes em UI Toolkit na `WorldLayer` | Malha própria como o `CombatOverlay`: exigiria fonte e contorno próprios, o UITK já dá |
-| D5 | Cursor do sistema (`MouseCursor`, `Cursor.SetCursor`) com `PlayOnce`, sempre em modo de software | Cursor desenhado na UI: um frame atrás (PLAN-0010 D29) |
+| D5 | Cursor do sistema (`MouseCursor`, `Cursor.SetCursor`) com `PlayOnce`, sempre de hardware (D15) | Cursor desenhado na UI: um frame atrás (PLAN-0010 D29) |
 | D6 | Pedir o nome a cada vez que o alvo muda, com cache | Pedir uma vez só: dado velho se um envio do servidor se perder; pedir por frame: tráfego inútil |
 | D7 | `PickupRefused` no `OwnCombat` | Usar `PickupAnswered`: aviso duplicado na repetição e disparado por falhas que não são coleta |
 | D8 | Ícones como entrada de pasta Addressables | Atlas ou referência direta no asset: carregaria milhares de ícones de uma vez |
@@ -369,7 +369,7 @@ Atualizar `OwnInputTests` (cursor sobre jogador) e `WorldPresenterPlayTests`. Ne
 | D12 | Inventário cheio mostra o texto do cliente (mensagem 220), mesmo citando excesso de peso | Texto próprio: o dono decidiu manter o do cliente original |
 | D13 | A entrada do `UnitNames` guarda slot **e** `Generation`: a geração conta por slot, então uma unidade que volta em outro slot pode ter o mesmo número (sai do slot 1, outra o ocupa, volta num slot novo) e mostraria o nome antigo | Só a `Generation`, como o §4.6 dizia: falha no caso acima |
 | D14 | (2026-12-13) Contorno dos nomes por cópias do texto | `-unity-text-outline`: medido em jogo, o texto sai preto mesmo com 0,25 px; `text-shadow`: só um lado; fonte bitmap própria: asset e licença a mais |
-| D15 | (2026-12-13) Todo cursor de software | Cursor de hardware para os de até 32 px (D34 da 0010): o sistema o estica e a troca para o `NoWalk` muda o tamanho |
+| D15 | (2026-12-13) Todo cursor de hardware, reduzido na mesma proporção (quadro comum de 43 para 32 px) | Todo cursor de software: o ponteiro fica atrás do mouse (testado pelo responsável); só o `NoWalk` de software: salto e escala diferente; reduzir só o anel: o responsável preferiu a mesma proporção em tudo |
 
 Registrado no ONDA-1: a 0022 deriva a linha de recusa de `OwnCombat.PickupRefused` e de `PickupMessages` (D7); `Uninarok.ClientData` tem também `ClientText` (e `ClientTitleTable`, só desta spec); `0x0ADF` é desta spec e `0x0369` não é criado (D11).
 

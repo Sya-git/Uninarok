@@ -30,9 +30,9 @@ namespace Uninarok.World.View
     /// <summary>
     /// The client's animated mouse cursor (SPEC-0010 FR-11; PLAN-0010 4.11, D29): the frames of <c>sprite/cursors</c> become
     /// cursor textures once, the first time a kind is shown; the mouse gets another only when the frame changes. Layers keep
-    /// their offset, mirror and tint; the cursors shown have no scale or rotation. Todos são cursores de software, no tamanho
-    /// dos frames: o de hardware é esticado para o do sistema, e um frame maior que 32 px (o NoWalk) ficaria em outra escala
-    /// (SPEC-0021 FR-1; PLAN-0021 D15).
+    /// their offset, mirror and tint; the cursors shown have no scale or rotation. Todos são cursores de hardware (o desenhado
+    /// pelo jogo fica atrás do mouse), que têm 32 px: os frames são compostos num quadro do lado do maior cursor e reduzidos,
+    /// todos na mesma proporção (SPEC-0021 FR-1; PLAN-0021 D15).
     /// <para>Precedência (SPEC-0021 FR-2; PLAN-0021 4.5): <see cref="MouseCursorKind.Rotate"/>; sobre a interface
     /// (<see cref="OverUi"/>) o normal; a ação de <see cref="ShowAction"/>; a animação de <c>PlayOnce</c>; o
     /// <see cref="Kind"/>. Só o <see cref="OwnInput"/> escreve <see cref="Kind"/>, <see cref="OverUi"/> e <c>PlayOnce</c>.</para>
@@ -47,8 +47,10 @@ namespace Uninarok.World.View
             public float FrameMs;
         }
 
-        /// <summary>O lado mínimo da textura de um cursor.</summary>
-        const int MinSize = 32;
+        /// <summary>O lado de um cursor de hardware.</summary>
+        const int HardwareSize = 32;
+        /// <summary>Amostras por eixo e por pixel na redução.</summary>
+        const int Samples = 4;
 
         /// <summary>The converted <c>sprite/cursors.act</c>; null keeps the system's cursor.</summary>
         public SpriteAnimation Animation;
@@ -66,6 +68,8 @@ namespace Uninarok.World.View
         // The sheet's pixels, read once from the GPU: the importer keeps no CPU copy.
         Color32[] _sheet;
         int _sheetWidth;
+        // O lado do quadro comum (o do maior cursor); 0: ainda não medido.
+        int _canvas;
 
         internal Action<Texture2D, Vector2, CursorMode> Apply { get; set; } = Cursor.SetCursor;
 
@@ -136,7 +140,7 @@ namespace Uninarok.World.View
             var texture = frames.Textures[frame];
             if (ReferenceEquals(texture, _shown)) return;
             _shown = texture;
-            Apply(texture, frames.Hotspot, CursorMode.ForceSoftware);
+            Apply(texture, frames.Hotspot, CursorMode.Auto);
         }
 
         void OnDisable()
@@ -168,11 +172,37 @@ namespace Uninarok.World.View
             var data = Animation.Actions[unique];
 
             // One size and hotspot (the ACT's origin) for every frame, so the cursor does not jump.
-            RectInt bounds = default;
-            bool any = false;
+            if (!TryBounds(data.FirstFrame, data.FrameCount, out var bounds)) return built;
+            if (_canvas == 0) _canvas = Canvas();
+            float scale = (float)HardwareSize / _canvas;
+
+            built.Textures = new Texture2D[data.FrameCount];
+            var origin = new Vector2(Mathf.Clamp(-bounds.xMin, 0, bounds.width - 1), Mathf.Clamp(-bounds.yMin, 0, bounds.height - 1));
+            built.Hotspot = new Vector2(Mathf.Round(origin.x * scale), Mathf.Round(origin.y * scale));
+            built.FrameMs = data.FrameMs * DelayFactor(action);
+            bounds.width = bounds.height = _canvas;
             for (int f = 0; f < data.FrameCount; f++)
             {
+                var pixels = new Color32[bounds.width * bounds.height];
                 var frame = Animation.Frames[data.FirstFrame + f];
+                for (int l = 0; l < frame.LayerCount; l++)
+                    if (TryLayer(frame.FirstLayer + l, out var layer, out var at)) Draw(layer, at, bounds, pixels);
+                var texture = new Texture2D(HardwareSize, HardwareSize, TextureFormat.RGBA32, false) { name = $"cursor {action} {f}", hideFlags = HideFlags.DontSave };
+                texture.SetPixels32(Shrink(pixels, _canvas));
+                texture.Apply(false);
+                built.Textures[f] = texture;
+            }
+            return built;
+        }
+
+        // O retângulo que os frames ocupam, em pixels a partir da origem do ACT, y para baixo.
+        bool TryBounds(int first, int count, out RectInt bounds)
+        {
+            bounds = default;
+            bool any = false;
+            for (int f = 0; f < count; f++)
+            {
+                var frame = Animation.Frames[first + f];
                 for (int l = 0; l < frame.LayerCount; l++)
                 {
                     if (!TryLayer(frame.FirstLayer + l, out _, out var at)) continue;
@@ -181,24 +211,47 @@ namespace Uninarok.World.View
                     any = true;
                 }
             }
-            if (!any) return built;
+            return any;
+        }
 
-            built.Textures = new Texture2D[data.FrameCount];
-            built.Hotspot = new Vector2(Mathf.Clamp(-bounds.xMin, 0, bounds.width - 1), Mathf.Clamp(-bounds.yMin, 0, bounds.height - 1));
-            built.FrameMs = data.FrameMs * DelayFactor(action);
-            bounds.width = bounds.height = Mathf.Max(MinSize, bounds.width, bounds.height);
-            for (int f = 0; f < data.FrameCount; f++)
+        // O maior lado entre todas as ações: um só quadro, para todas saírem na mesma escala.
+        int Canvas()
+        {
+            int side = HardwareSize;
+            foreach (var action in Animation.Actions)
+                if (TryBounds(action.FirstFrame, action.FrameCount, out var bounds))
+                    side = Mathf.Max(side, bounds.width, bounds.height);
+            return side;
+        }
+
+        // Média da área, com a cor pesada pelo alfa: o transparente não escurece a borda.
+        static Color32[] Shrink(Color32[] from, int side)
+        {
+            if (side == HardwareSize) return from;
+            var into = new Color32[HardwareSize * HardwareSize];
+            float step = (float)side / HardwareSize;
+            for (int y = 0; y < HardwareSize; y++)
             {
-                var pixels = new Color32[bounds.width * bounds.height];
-                var frame = Animation.Frames[data.FirstFrame + f];
-                for (int l = 0; l < frame.LayerCount; l++)
-                    if (TryLayer(frame.FirstLayer + l, out var layer, out var at)) Draw(layer, at, bounds, pixels);
-                var texture = new Texture2D(bounds.width, bounds.height, TextureFormat.RGBA32, false) { name = $"cursor {action} {f}", hideFlags = HideFlags.DontSave };
-                texture.SetPixels32(pixels);
-                texture.Apply(false);
-                built.Textures[f] = texture;
+                // Linha 0 é a de baixo nas duas texturas; a redução conta de cima, onde os frames estão encostados.
+                for (int x = 0; x < HardwareSize; x++)
+                {
+                    int r = 0, g = 0, b = 0, a = 0;
+                    for (int j = 0; j < Samples; j++)
+                        for (int i = 0; i < Samples; i++)
+                        {
+                            int sx = (int)((x + (i + 0.5f) / Samples) * step), sy = (int)((y + (j + 0.5f) / Samples) * step);
+                            var c = from[(side - 1 - sy) * side + sx];
+                            r += c.r * c.a;
+                            g += c.g * c.a;
+                            b += c.b * c.a;
+                            a += c.a;
+                        }
+                    if (a == 0) continue;
+                    into[(HardwareSize - 1 - y) * HardwareSize + x] =
+                        new Color32((byte)(r / a), (byte)(g / a), (byte)(b / a), (byte)(a / (Samples * Samples)));
+                }
             }
-            return built;
+            return into;
         }
 
         // The client plays its default cursor at half the ACT's speed (roBrowserLegacy CursorManager, delayMult).
