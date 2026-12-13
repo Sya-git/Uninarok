@@ -129,7 +129,7 @@
 - [x] **T4.4** [core] Cria `UNIT_NAME_ACK_NPC` (in, `0x0ADF`, 58 bytes: `UnitId`, `GroupId` ignorado, `Name`, `Title` ignorado) e o doc novo `Packets/In/MapServer/UNIT_NAME_ACK_NPC.md`. Constante em `PacketIds` e linha em `INDEX.md` na posição do ID. Remove o `Ignore`. (FR-8)
   *Done when:* `UNIT_NAME_ACK_NPC_Parse` passa e o doc novo existe com o layout de 58 bytes.
 
-- [ ] **T4.5** [core] TF: escreve `UnitNames_Throttle_Push_Generation_Reset` (EditMode) com stub de `UnitNames` (`Register`, `Reset`, `Request`, `TryGet`, `UnitName`). `[Ignore("pending T4.6")]`. (FR-7, FR-8, FR-10)
+- [x] **T4.5** [core] TF: escreve `UnitNames_Throttle_Push_Generation_Reset` (EditMode) com stub de `UnitNames` (`Register`, `Reset`, `Request`, `TryGet`, `UnitName`). `[Ignore("pending T4.6")]`. (FR-7, FR-8, FR-10)
   *Done when:* o projeto compila e o teste aparece como ignorado.
 
 - [ ] **T4.6** [critical] Implementa `UnitNames` (`WorldSession.Names`, plano §4.6): `Register(Subscriptions)` com os tratadores de `UNIT_NAME_ACK` e `UNIT_NAME_ACK_NPC`; `Request(id)` com no máximo 1 pedido por segundo por id; respostas não pedidas atualizam o cache; `TryGet` só devolve dado se a `Generation` do slot ainda é a da entrada; `Reset()` zera tudo. Mantém o dado em cache enquanto espera a resposta; sem nome, sem repetir por frame. Remove o `Ignore`. (FR-7, FR-8, FR-10)
