@@ -72,7 +72,7 @@
 - [x] **T1.8** [quick] (owner) Escreve `TitleImport_ReadsTable` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-7)
   *Done when:* o teste passa com os arquivos do cliente presentes e um título conhecido é lido.
 
-- [ ] **T1.9** [core] Cria `ItemIconCache` (`World.UI`, molde de `SkillIconCache`): `ItemIconCache(ItemDatabase)`, `int Version`, `TryGet(itemId, identified, out Sprite)`, `IDisposable` que solta todos os handles carregados. (FR-13)
+- [x] **T1.9** [core] Cria `ItemIconCache` (`World.UI`, molde de `SkillIconCache`): `ItemIconCache(ItemDatabase)`, `int Version`, `TryGet(itemId, identified, out Sprite)`, `IDisposable` que solta todos os handles carregados. (FR-13)
   *Done when:* o projeto compila; `TryGet` devolve falso para item sem ícone; `Version` sobe quando um ícone chega. (O uso fica coberto por T5.4.)
 
 ## Fase 2: Alvo e clique
