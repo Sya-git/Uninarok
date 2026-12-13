@@ -170,7 +170,7 @@
 - [x] **T4.7** [core] Implementar `PinView` sobre a seleção para `Enter`, `Create` e `Change`: quatro cliques preenchem marcadores ocultos e enviam a posição `j` do botão (nunca o dígito); o buffer é zerado após o envio; há apagar, confirmar e cancelar (cancelar chama `ReturnToLogin`); `Waiting` mostra a seleção com ações desabilitadas; erro mostra `FrontMessages.ForPin`. (FR-3, FR-7, FR-8)
   *Done when:* `FrontFlowPlayTests.PinCancelReturnsToLogin` e `FrontFlowPlayTests.PinSendsPositionsNotDigits` passam.
 
-- [ ] **T4.8** [core] Implementar `CreationModel` (puro): raça (Humano `JOB_NOVICE` ou Doram `JOB_SUMMONER`), sexo, estilo (23 humanos e 6 Doram por sexo, id = número da imagem), cor (0..8), nome de 4 a 23 bytes, slot; monta `CharacterDraft` sem atributos. Remover os Ignores de `CreationModelTests`. (FR-13, FR-14)
+- [x] **T4.8** [core] Implementar `CreationModel` (puro): raça (Humano `JOB_NOVICE` ou Doram `JOB_SUMMONER`), sexo, estilo (23 humanos e 6 Doram por sexo, id = número da imagem), cor (0..8), nome de 4 a 23 bytes, slot; monta `CharacterDraft` sem atributos. Remover os Ignores de `CreationModelTests`. (FR-13, FR-14)
   *Done when:* `CreationModelTests` passa.
 
 - [ ] **T4.9** [core] Implementar `CreationView`: cada escolha atualiza o `CharacterPortraits` de uma célula; setas de giro mudam o `UninarokDirection`; nome validado antes do envio; `0x006E` mostra `FrontMessages.ForCreation` e mantém as escolhas; sucesso volta à grade com o novo slot selecionado; cancelar volta à seleção. (FR-13, FR-14)

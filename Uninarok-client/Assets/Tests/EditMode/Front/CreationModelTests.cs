@@ -5,7 +5,6 @@ using Uninarok.Networking.Flow;
 namespace Uninarok.Front.Tests
 {
     // SPEC-0023 FR-13, FR-14; PLAN-0023 4.11: escolhas da criação e o CharacterDraft, puro.
-    [Ignore("pending T4.8")]
     public class CreationModelTests
     {
         static CreationModel Named(string name)
