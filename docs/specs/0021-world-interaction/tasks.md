@@ -120,7 +120,7 @@
 - [x] **T4.1** [core] TF: escreve `REQUEST_UNIT_NAME_Serialize`, `UNIT_NAME_ACK_Parse` e `UNIT_NAME_ACK_NPC_Parse` (EditMode), com bytes montados do layout do plano §4.6, e stubs das structs. `[Ignore("pending T4.2")]`, `[Ignore("pending T4.3")]` e `[Ignore("pending T4.4")]`. (FR-7, FR-8)
   *Done when:* o projeto compila e os três testes aparecem como ignorados.
 
-- [ ] **T4.2** [quick] Cria `REQUEST_UNIT_NAME` (out, `0x0368`, 6 bytes, campo `UnitId`): arquivo próprio, constante em `PacketIds` e linha em `Packets/INDEX.md` na posição ordenada por ID. Remove o `Ignore` de `REQUEST_UNIT_NAME_Serialize`. (FR-8)
+- [x] **T4.2** [quick] Cria `REQUEST_UNIT_NAME` (out, `0x0368`, 6 bytes, campo `UnitId`): arquivo próprio, constante em `PacketIds` e linha em `Packets/INDEX.md` na posição ordenada por ID. Remove o `Ignore` de `REQUEST_UNIT_NAME_Serialize`. (FR-8)
   *Done when:* `REQUEST_UNIT_NAME_Serialize` passa e o `INDEX.md` tem a linha entre os IDs vizinhos.
 
 - [ ] **T4.3** [core] Cria `UNIT_NAME_ACK` (in, `0x0A30`, 106 bytes: `UnitId`, `Name`, `Party`, `Guild`, `Position` em `WireText` de 24 bytes, `TitleId`); `UnitId` negativo vira positivo. Corrige em `Packets/In/MapServer/UNIT_NAME_ACK.md` a frase que cita `0x0095` para não jogadores. Linha em `INDEX.md` na posição do ID. Remove o `Ignore`. (FR-7, FR-8)

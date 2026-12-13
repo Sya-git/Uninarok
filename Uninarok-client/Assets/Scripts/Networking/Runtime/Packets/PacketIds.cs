@@ -69,6 +69,7 @@ namespace Uninarok.Networking.Packets
         public const ushort PICKUP_ITEM = 0x0362;                    // out
         public const ushort DROP_ITEM = 0x0363;                      // out
         public const ushort USE_SKILL_TO_POS = 0x0366;               // out
+        public const ushort REQUEST_UNIT_NAME = 0x0368;              // out
         public const ushort REQUEST_ENTER_MAP = 0x0436;              // out
         public const ushort REQUEST_ACT = 0x0437;                    // out
         public const ushort USE_SKILL_TO_ID = 0x0438;                // out

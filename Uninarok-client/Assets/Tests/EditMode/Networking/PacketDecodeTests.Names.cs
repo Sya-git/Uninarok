@@ -10,7 +10,7 @@ namespace Uninarok.Networking.Tests
     {
         const int NameBytes = 24;
 
-        [Test, Ignore("pending T4.2")]
+        [Test]
         public void REQUEST_UNIT_NAME_Serialize()
         {
             var packet = new REQUEST_UNIT_NAME(0x01020304u);

@@ -41,7 +41,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0362` | [PICKUP_ITEM](Out/MapServer/PICKUP_ITEM.md) | 6 | implemented | warm |
 | Cliente para servidor de mapa | `0x0363` | [DROP_ITEM](Out/MapServer/DROP_ITEM.md) | 6 | implemented | warm |
 | Cliente para servidor de mapa | `0x0366` | [USE_SKILL_TO_POS](Out/MapServer/USE_SKILL_TO_POS.md) | 10 | implemented | warm |
-| Cliente para servidor de mapa | `0x0368` | [REQUEST_UNIT_NAME](Out/MapServer/REQUEST_UNIT_NAME.md) | 6 | documented | warm |
+| Cliente para servidor de mapa | `0x0368` | [REQUEST_UNIT_NAME](Out/MapServer/REQUEST_UNIT_NAME.md) | 6 | implemented | warm |
 | Cliente para servidor de mapa | `0x0369` | [REQUEST_UNIT_NAME_BY_ID](Out/MapServer/REQUEST_UNIT_NAME_BY_ID.md) | 6 | documented | warm |
 | Cliente para servidor de mapa | `0x0436` | [REQUEST_ENTER_MAP](Out/MapServer/REQUEST_ENTER_MAP.md) | 23 | verified | cold |
 | Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |

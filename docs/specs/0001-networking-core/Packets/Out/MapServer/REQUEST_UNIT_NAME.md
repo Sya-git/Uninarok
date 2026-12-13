@@ -6,7 +6,7 @@
 | **Nome do pacote no Hercules** | `CZ_REQNAME2` |
 | **ID do pacote** | `0x0368` |
 | **Tamanho declarado** | 6 bytes, incluindo o ID de pacote de 2 bytes |
-| **Status** | documented |
+| **Status** | implemented |
 | **Frequência** | warm |
 | **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pGetCharNameRequest` (offset 2) em 0x0368 em `packets_shuffle_main.h` |
 | **Aloca** | não |
