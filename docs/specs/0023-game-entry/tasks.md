@@ -158,7 +158,7 @@
 - [x] **T4.3** [core] Implementar `CharacterPortraits` (câmera ortográfica única para as 15 células, `RenderTexture`, camada `UiPortrait`, Y -20000), com `UnitLoader` próprio sobre `AddressablesUnitAssetSource`; `Set`, `Clear`, `Tick`; `Dispose` libera handles e `RenderTexture`; grade ociosa sem alocação por frame. (FR-9, FR-13)
   *Done when:* `FrontFlowPlayTests.PortraitsDisposeReleasesTexture` passa.
 
-- [ ] **T4.4** [core] Estender `RoFrontSkinImporter` com as peças de seleção (`select_character_ver3/`, `select_character/` para os botões de exclusão) e de criação (`make_character_ver2/`). Sem alterar `UiSkin` nem `RoUiSkinImporter`. (FR-9, FR-13)
+- [x] **T4.4** [core] Estender `RoFrontSkinImporter` com as peças de seleção (`select_character_ver3/`, `select_character/` para os botões de exclusão) e de criação (`make_character_ver2/`). Sem alterar `UiSkin` nem `RoUiSkinImporter`. (FR-9, FR-13)
   *Done when:* o importador compila e lista as novas peças no log.
 
 - [ ] **T4.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e regenerar `Data/UI/FrontSkin.asset` com as peças de seleção e criação. (FR-9, FR-13)
