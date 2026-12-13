@@ -91,6 +91,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00B5` | [NPC_DIALOG_NEXT](In/MapServer/NPC_DIALOG_NEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B7` | [NPC_DIALOG_MENU](In/MapServer/NPC_DIALOG_MENU.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0110` | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) | 14 | implemented | warm |
@@ -100,9 +101,12 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0139` | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) | 16 | implemented | warm |
 | Servidor de mapa para cliente | `0x013A` | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) | 4 | verified | cold |
 | Servidor de mapa para cliente | `0x013B` | [ACTION_FAILURE](In/MapServer/ACTION_FAILURE.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x0142` | [NPC_INPUT_NUMBER](In/MapServer/NPC_INPUT_NUMBER.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x0196` | [STATUS_CHANGE_END](In/MapServer/STATUS_CHANGE_END.md) | 9 | implemented | warm |
+| Servidor de mapa para cliente | `0x01B3` | [NPC_ILLUSTRATION](In/MapServer/NPC_ILLUSTRATION.md) | 67 | implemented | cold |
 | Servidor de mapa para cliente | `0x01B9` | [SKILL_CAST_CANCEL](In/MapServer/SKILL_CAST_CANCEL.md) | 6 | implemented | warm |
+| Servidor de mapa para cliente | `0x01D4` | [NPC_INPUT_TEXT](In/MapServer/NPC_INPUT_TEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
 | Servidor de mapa para cliente | `0x01DE` | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) | 33 | implemented | hot |
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
@@ -135,4 +139,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-130 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+134 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

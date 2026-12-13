@@ -64,6 +64,7 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_DIALOG_NEXT = 0x00B5;                // in
         public const ushort NPC_DIALOG_CLOSE = 0x00B6;               // in
         public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
+        public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
         public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
         public const ushort SKILL_LIST = 0x010F;                     // in
@@ -76,9 +77,12 @@ namespace Uninarok.Networking.Packets
         public const ushort ATTACK_TOO_FAR = 0x0139;                 // in
         public const ushort ATTACK_RANGE = 0x013A;                   // in
         public const ushort ACTION_FAILURE = 0x013B;                 // in
+        public const ushort NPC_INPUT_NUMBER = 0x0142;               // in
         public const ushort RESURRECTION = 0x0148;                   // in
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
+        public const ushort NPC_ILLUSTRATION = 0x01B3;               // in
         public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
+        public const ushort NPC_INPUT_TEXT = 0x01D4;                 // in
         public const ushort UNIT_LOOK_CHANGE = 0x01D7;               // in
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in

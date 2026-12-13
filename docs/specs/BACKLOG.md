@@ -158,3 +158,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0023 T4.11) `CharacterManager.ApplyDeleteDate` trata 0 como "sem agendamento": um `0x0828` de sucesso com 0 segundos restantes (servidor sem prazo de exclusão) não mostra o agendamento nem "Excluir de vez" até a lista ser relida.
 - (SPEC-0023 T4.10) `NetworkFlow.SelectCharacter` não recusa personagem com exclusão agendada; o bloqueio existe só na `CharacterSelectView`.
 - (SPEC-0023 T5.8) rAthena: se o push `PASSED` do PIN chegar com mais de 1 s de atraso, a resposta ao `0x08C5` pode ser 1 (pedir o PIN) e reabre a janela depois de liberada: o jogador digita o PIN outra vez.
+- (SPEC-0028 T1.5) `Tests/EditMode/Networking` (`PacketDecodeTests`, testes `*_AllocateNothing`): com `--filter PacketDecodeTests` um teste de alocação falha de forma intermitente (`CombatRequests_...` ou `OutgoingWorldPackets_...`), inclusive sem mudanças locais; sozinho, `CombatRequests_...` passa.

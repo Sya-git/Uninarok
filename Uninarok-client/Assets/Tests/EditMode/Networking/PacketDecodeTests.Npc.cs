@@ -75,19 +75,19 @@ namespace Uninarok.Networking.Tests
 
         // ---- pedidos de entrada, loja e ilustração (FR-6, FR-7, FR-11) ----
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void NPC_INPUT_NUMBER_Decodes() =>
             AssertOnlyNpcId<NPC_INPUT_NUMBER>(0x0142, b => new NPC_INPUT_NUMBER(b).NpcId);
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void NPC_INPUT_TEXT_Decodes() =>
             AssertOnlyNpcId<NPC_INPUT_TEXT>(0x01D4, b => new NPC_INPUT_TEXT(b).NpcId);
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void NPC_SHOP_SELECT_Decodes() =>
             AssertOnlyNpcId<NPC_SHOP_SELECT>(0x00C4, b => new NPC_SHOP_SELECT(b).NpcId);
 
-        [Test, Ignore("pending T1.5")]
+        [Test]
         public void NPC_ILLUSTRATION_Decodes_NameAndPosition()
         {
             AssertIncoming<NPC_ILLUSTRATION>(0x01B3, 67);
