@@ -1,7 +1,10 @@
 using System;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Managers;
@@ -10,7 +13,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-1, FR-18; PLAN-0023 4.8 e 5. Telas de entrada: a visível é derivada do estado do fluxo. A ordem de
+    // SPEC-0023 FR-1, FR-4, FR-18; PLAN-0023 4.8 e 5. Telas de entrada: a visível é derivada do estado do fluxo. A ordem de
     // execução fica depois do UiRoot (-90), para a ModalLayer existir e o Enter já ter ido ao diálogo, e depois do
     // WorldBootstrap (10).
     [DefaultExecutionOrder(20)]
@@ -35,6 +38,13 @@ namespace Uninarok.Front
         ServerListView _servers;
         bool _dirty;
         bool _wasMapReady;
+        AsyncOperationHandle<ClientMessageTable> _messageLoad;
+        bool _messagesLoaded;     // carga terminada: o handle é liberado no OnDestroy
+        bool _failureNoticed;     // a falha atual já foi avisada
+        bool _noticeOpen;         // o aviso está na tela, sem resposta
+
+        // Textos dos avisos; nulo até carregar (vale o texto fixo). Um teste traz a própria tabela, antes do Start.
+        internal ClientMessageTable Messages { get; set; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -67,6 +77,11 @@ namespace Uninarok.Front
             }
 
             BuildRoot();
+            if (Messages == null)
+            {
+                _messageLoad = ClientMessageTable.LoadAsync();
+                _messageLoad.Completed += OnMessagesLoaded;
+            }
             _flow.StateChanged += OnStateChanged;
             _flow.Character.PinGateChanged += OnPinGateChanged;
             _flow.Character.CharactersChanged += MarkDirty;
@@ -83,6 +98,21 @@ namespace Uninarok.Front
             }
 
             _root?.RemoveFromHierarchy();
+            if (_messagesLoaded) Addressables.Release(_messageLoad);
+        }
+
+        void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
+        {
+            if (this == null)
+            {
+                Addressables.Release(load);
+                return;
+            }
+
+            _messagesLoaded = true;
+            if (load.Status == AsyncOperationStatus.Succeeded) Messages = load.Result;
+            else Debug.LogWarning("[Front] sem a tabela de mensagens do cliente; os avisos usam os textos fixos: " +
+                load.OperationException?.Message);
         }
 
         void Update()
@@ -113,14 +143,52 @@ namespace Uninarok.Front
             _dirty = false;
             _wasMapReady = mapReady;
             Show(FrontScreens.For(_flow.State, mapReady));
+            UpdateFailureNotice();
         }
 
         // Só marca: a troca nunca acontece dentro do callback do fluxo.
-        void OnStateChanged(FlowState state) => MarkDirty();
+        void OnStateChanged(FlowState state)
+        {
+            // Fora da falha, a próxima é outra, mesmo que venha no mesmo frame.
+            if (!IsFailure(state)) _failureNoticed = false;
+            MarkDirty();
+        }
 
         void OnPinGateChanged(PinGate gate, PinError error) => MarkDirty();
 
         void MarkDirty() => _dirty = true;
+
+        static bool IsFailure(FlowState state) => state == FlowState.Failed || state == FlowState.Disconnected;
+
+        // FR-4, FR-18: um aviso por falha ou queda. Aberto aqui, no LateUpdate, depois do WorldLeft (disparado dentro do
+        // StateChanged), que fecha os diálogos do jogo: assim ele não leva o aviso junto.
+        void UpdateFailureNotice()
+        {
+            if (!IsFailure(_flow.State))
+            {
+                // O fluxo saiu da falha sem passar pelo aviso (Reset de outra origem): ele ficou velho.
+                if (!_noticeOpen) return;
+                _noticeOpen = false;
+                Root.Dialogs.CloseAll();
+                return;
+            }
+
+            if (_failureNoticed) return;
+            _failureNoticed = true;
+            _noticeOpen = true;
+            // Os diálogos abertos eram da sessão que acabou.
+            Root.Dialogs.CloseAll();
+            Root.Dialogs.Message(FrontMessages.ForFailure(_flow.Failure.GetValueOrDefault(), Messages), ConfirmFailure);
+        }
+
+        // Janelas, unidades, cena e sons já saíram pelo WorldLeft; aqui só a sessão. Nada é tentado de novo.
+        void ConfirmFailure()
+        {
+            _noticeOpen = false;
+            if (!IsFailure(_flow.State)) return;
+            _flow.Reset();
+            _login.FocusEmptyField();
+        }
 
         void Show(FrontScreen screen)
         {

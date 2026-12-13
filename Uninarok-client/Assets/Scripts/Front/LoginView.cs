@@ -170,7 +170,7 @@ namespace Uninarok.Front
             return background;
         }
 
-        void FocusEmptyField()
+        internal void FocusEmptyField()
         {
             if (!_visible || _dialogs.IsOpen) return;
             (string.IsNullOrEmpty(_user.value) ? _user : _password).Focus();

@@ -136,7 +136,7 @@
 - [x] **T3.9** [core] Implementar `ServerListView`: nome, novidade (`State`), manutenção (`Property == 1`), população (`UserCount` como classe 0..3; 4 = sem indicação); duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`. (FR-6)
   *Done when:* `FrontFlowPlayTests.ServerListShowsServers` passa, com servidores do `FakeNetworkClient`.
 
-- [ ] **T3.10** [core] Implementar o aviso de falha e queda: um único `Dialogs.Message` com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` e tela de login; janelas, unidades, cena e sons saem pelo caminho existente. Recusa de login volta ao login sem nova tentativa. (FR-4, FR-18)
+- [x] **T3.10** [core] Implementar o aviso de falha e queda: um único `Dialogs.Message` com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` e tela de login; janelas, unidades, cena e sons saem pelo caminho existente. Recusa de login volta ao login sem nova tentativa. (FR-4, FR-18)
   *Done when:* `FrontFlowPlayTests.FailureShowsOnceAndReturnsToLogin` passa.
 
 - [ ] **T3.11** [core] Fazer `FrontController` chamar `SoundSystem.Music.PlayTrack("01")` ao mostrar Login, ServerList ou Characters; a mesma faixa não reinicia. A chamada ocorre no `LateUpdate`, depois do `CloseSession` do `WorldSoundBinding`. (FR-19)

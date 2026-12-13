@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Front",
+        "Uninarok.ClientData",
         "Uninarok.Networking",
         "Uninarok.Networking.Core",
         "Uninarok.UI",

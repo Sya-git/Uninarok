@@ -25,12 +25,15 @@ namespace Uninarok.Front.PlayTests
         public ConnectionRole Role { get; private set; }
         // Porta do último Connect.
         public ushort Port { get; private set; }
+        // Quantas conexões foram pedidas.
+        public int Connects { get; private set; }
 
         public event Action<ConnectionRole> Connected;
         public event Action<ConnectionRole, CloseInfo> Disconnected;
 
         public void Connect(string host, ushort port, ConnectionRole role)
         {
+            Connects++;
             Role = role;
             Port = port;
             Status = ConnectionStatus.Connecting;
@@ -52,11 +55,11 @@ namespace Uninarok.Front.PlayTests
             Connected?.Invoke(Role);
         }
 
-        // A conexão atual cai.
+        // O servidor fecha a conexão atual.
         public void RaiseDisconnected()
         {
             Status = ConnectionStatus.Idle;
-            Disconnected?.Invoke(Role, default);
+            Disconnected?.Invoke(Role, new CloseInfo(CloseReason.RemoteClosed, null));
         }
 
         // Entrega um pacote do servidor, como o roteador faria.

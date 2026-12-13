@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.Collections;
+using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
@@ -18,11 +19,14 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-6; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-4, FR-6, FR-18; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
         const int AccountId = 2000001;
+        // Ids 3 (conexão perdida) e 7 (senha errada) da msgstringtable.
+        const string LostText = "conexão perdida (tabela)";
+        const string WrongPasswordText = "senha errada (tabela)";
 
         readonly List<Object> _created = new List<Object>();
         FakeNetworkClient _client;
@@ -53,6 +57,12 @@ namespace Uninarok.Front.PlayTests
             _front.Root = _root;
             _front.Skin = AssetDatabase.LoadAssetAtPath<FrontSkin>("Assets/Data/UI/FrontSkin.asset");
             _front.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Front/Front.uss");
+            var messages = ScriptableObject.CreateInstance<ClientMessageTable>();
+            _created.Add(messages);
+            messages.Texts = new string[8];
+            messages.Texts[3] = LostText;
+            messages.Texts[7] = WrongPasswordText;
+            _front.Messages = messages;
             _front.Connect(_flow, () => _mapReady);
             frontObject.SetActive(true);
             yield return Frames();
@@ -179,6 +189,78 @@ namespace Uninarok.Front.PlayTests
             Assert.AreEqual(6122, _client.Port);
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        [UnityTest]
+        public IEnumerator FailureShowsOnceAndReturnsToLogin()
+        {
+            // Recusa de login, com um diálogo da tentativa ainda aberto: sobra só o aviso.
+            _flow.StartLogin("user", "pass");
+            _client.RaiseConnected();
+            _root.Dialogs.Message("antigo");
+            var refusal = new byte[21];
+            refusal[0] = 1;
+            _client.Deliver(new LOGIN_REFUSAL(refusal));
+            yield return Frames(5);
+            AssertScreen(FlowState.Failed, FrontScreen.Login);
+            AssertSingleNotice(WrongPasswordText);
+
+            yield return Confirm();
+            Assert.AreEqual(1, _client.Connects, "nova tentativa de login");
+
+            // Queda no jogo. Como o WorldLeft, um ouvinte do fluxo fecha os diálogos na própria troca de estado.
+            yield return EnterGame();
+            _flow.StateChanged += state => { if (state == FlowState.Disconnected) _root.Dialogs.CloseAll(); };
+            _mapReady = false;
+            _client.RaiseDisconnected();
+            yield return Frames(5);
+            AssertScreen(FlowState.Disconnected, FrontScreen.Login);
+            AssertSingleNotice(LostText);
+
+            int connects = _client.Connects;
+            yield return Confirm();
+            Assert.AreEqual(connects, _client.Connects, "reconexão");
+            CollectionAssert.IsEmpty(_flow.Context.Servers, "sessão anterior");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        List<VisualElement> Dialogs() => _root.ModalLayer.Query(className: "ui-dialog").ToList();
+
+        void AssertSingleNotice(string text)
+        {
+            List<VisualElement> dialogs = Dialogs();
+            Assert.AreEqual(1, dialogs.Count, "avisos abertos");
+            Assert.AreEqual(text, dialogs[0].Q<Label>(className: "ui-dialog__text").text);
+        }
+
+        // O OK do aviso leva ao login, sem falha e sem diálogo.
+        IEnumerator Confirm()
+        {
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            AssertScreen(FlowState.Idle, FrontScreen.Login);
+            Assert.IsNull(_flow.Failure);
+            CollectionAssert.IsEmpty(Dialogs(), "diálogo depois da confirmação");
+        }
+
+        IEnumerator EnterGame()
+        {
+            _flow.StartLogin("user", "pass");
+            _client.RaiseConnected();
+            _client.Deliver(AcceptLoginWithOneServer());
+            _flow.SelectServer(0);
+            _client.RaiseConnected();
+            _client.Deliver(EmptyCharacterList());
+            _client.Deliver(PinPassed());
+            Assert.IsTrue(_flow.SelectCharacter(0));
+            _client.Deliver(MapAccepted());
+            _client.RaiseConnected();
+            _client.Deliver(AuthenticationAccepted());
+            _flow.MapLoaded();
+            _mapReady = true;
+            yield return Frames();
+            AssertScreen(FlowState.InGame, FrontScreen.None);
         }
 
         IEnumerator LogInWithServers()
