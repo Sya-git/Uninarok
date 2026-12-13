@@ -155,7 +155,7 @@
 - [x] **T5.1** [core] TF: escreve `WorldSession_ItemAdded_OnSuccessOnly` e `OwnCombat_PickupRefused_OnlyAfterRetry` (EditMode) com stubs de `ItemGain`, `WorldSession.ItemAdded`, `OwnCombat.PickupRefused` e `PickupMessages.MessageId`. `[Ignore("pending T5.2")]` e `[Ignore("pending T5.3")]`. (FR-13, FR-14)
   *Done when:* o projeto compila e os dois testes aparecem como ignorados.
 
-- [ ] **T5.2** [core] Implementa `ItemGain` e `ITEM_PICKUP_ACK` lendo `Refine` (hoje pulado). `WorldSession.ItemAdded` dispara só para resultado de sucesso `0x0B41`. Atualiza `Packets/In/MapServer/ITEM_PICKUP_ACK.md` no mesmo commit. Remove o `Ignore`. (FR-13)
+- [x] **T5.2** [core] Implementa `ItemGain` e `ITEM_PICKUP_ACK` lendo `Refine` (hoje pulado). `WorldSession.ItemAdded` dispara só para resultado de sucesso `0x0B41`. Atualiza `Packets/In/MapServer/ITEM_PICKUP_ACK.md` no mesmo commit. Remove o `Ignore`. (FR-13)
   *Done when:* `WorldSession_ItemAdded_OnSuccessOnly` passa e o doc de `ITEM_PICKUP_ACK` descreve `Refine` como lido.
 
 - [ ] **T5.3** [core] Implementa `PickupMessages.MessageId(byte result)` (plano §4.8: 1→53, 2→52, 4→220, 5→221, 6→53, 7→279, outro→53; **Lead** conferido contra os textos do CSV) e `OwnCombat.PickupRefused`, disparado em `OnPickupAnswer` depois da única repetição, sem mudar `PickupAnswered`. Remove o `Ignore`. (FR-14)

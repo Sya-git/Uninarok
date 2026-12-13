@@ -364,7 +364,10 @@ namespace Uninarok.Networking.Tests
             Hex("0400" + "0300" + "F5010000" + "01").CopyTo(payload, 0);
             payload[30] = 2;
             payload[31] = 6;
+            payload[66] = 7; // refino
+            payload[67] = 1; // grau
             var p = new ITEM_PICKUP_ACK(payload);
+            Assert.AreEqual(7, p.Refine);
             Assert.AreEqual((4, 3, 501u, true), ((int)p.InventoryIndex, (int)p.Amount, p.ItemId, p.Identified));
             Assert.AreEqual((2, 6), ((int)p.ItemType, (int)p.Result));
             Assert.Throws<PacketFormatException>(() => new ITEM_PICKUP_ACK(new byte[67]));

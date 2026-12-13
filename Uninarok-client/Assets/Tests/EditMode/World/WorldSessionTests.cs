@@ -143,7 +143,7 @@ namespace Uninarok.World.Tests
                                     $"{result:X2}" + new string('0', 68) + $"{refine:X2}" + "00"));
 
         // SPEC-0021 FR-13: só o sucesso avisa; o aviso é da sessão e não depende do modelo de mapa.
-        [Test, Ignore("pending T5.2")]
+        [Test]
         public void WorldSession_ItemAdded_OnSuccessOnly()
         {
             var gains = new List<ItemGain>();

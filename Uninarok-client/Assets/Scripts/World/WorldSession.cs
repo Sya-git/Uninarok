@@ -278,10 +278,8 @@ namespace Uninarok.World
         /// <summary>The server answered a pickup: item id and result as received, 0 is success (SPEC-0011 FR-11).</summary>
         public event Action<uint, byte> PickupAnswered;
 
-#pragma warning disable CS0067 // T5.2 passa a disparar o evento e remove este pragma
         /// <summary>Um item entrou no inventário: só na resposta de sucesso, mesmo sem modelo de mapa (SPEC-0021 FR-13).</summary>
         public event Action<ItemGain> ItemAdded;
-#pragma warning restore CS0067
 
         void Raise(in Blow blow) => BlowReceived?.Invoke(blow);
 
@@ -602,6 +600,7 @@ namespace Uninarok.World
         {
             Combat.OnPickupAnswer(p.Result, _clock.Now);
             PickupAnswered?.Invoke(p.ItemId, p.Result);
+            if (p.Result == 0) ItemAdded?.Invoke(new ItemGain(p.ItemId, p.Amount, p.Identified, p.Refine));
         }
 
         void OnResurrection(in RESURRECTION p) => Model?.SetState(p.UnitId, EntityState.Standing);

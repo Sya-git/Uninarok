@@ -144,3 +144,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0021, T1.3) `Scripts/World/View/WorldBootstrap.cs`: nunca libera o handle devolvido por `SkillDatabase.LoadAsync` (só chama `db.Release()`), então a operação encadeada retém uma referência a cada asset de skill.
 - (SPEC-0021, T1.4) `iteminfo_new.lub` tem 3085 itens (de 17482) com `identifiedDisplayName` e `unidentifiedDisplayName` vazios (ex.: 556, 15022): `ItemDatabase.Name`/`FullName` devolvem texto vazio para eles, não `#<id>`.
 - (SPEC-0021, T4.3) `Packets/In/Map/{UNIT_NEW_ENTRY,UNIT_STAND_ENTRY,UNIT_MOVE_ENTRY}.cs`: o nome de 24 bytes vai para `FixedString32Bytes` (29 bytes UTF-8); um nome de 23 caracteres com muitos acentos é cortado.
+- (SPEC-0021, T5.2) `Tests/EditMode/Networking/RouterTests.cs` (`EveryIncomingPacketInScope_IsRouted`): a lista esperada não tem `UNIT_NAME_ACK` (0x0A30) nem `UNIT_NAME_ACK_NPC` (0x0ADF), assinados desde a T4.6; o teste falha.
