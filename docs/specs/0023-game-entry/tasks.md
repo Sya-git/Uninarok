@@ -90,7 +90,7 @@
 
 ## Fase 2: Teclado, diálogos e linha de dev
 
-- [ ] **T2.1** [core] Escrever `UiKeyboardTests` e `UiDialogsTests` (pilha de Enter por prioridade, captura, frame de liberação, Esc do diálogo, `CloseAll` sem callback), com `[Ignore("pending T2.2")]` e `[Ignore("pending T2.3")]`. Declarar os tipos vazios para compilar. (FR-11, FR-16, FR-18)
+- [x] **T2.1** [core] Escrever `UiKeyboardTests` e `UiDialogsTests` (pilha de Enter por prioridade, captura, frame de liberação, Esc do diálogo, `CloseAll` sem callback), com `[Ignore("pending T2.2")]` e `[Ignore("pending T2.3")]`. Declarar os tipos vazios para compilar. (FR-11, FR-16, FR-18)
   *Done when:* os testes compilam e estão Ignored com o motivo indicado.
 
 - [ ] **T2.2** [core] Implementar `UiKeyboard` (`UiRoot.Keyboard`): `Capture()` (IDisposable), `Captured` (captura ativa, liberada neste frame, ou campo de texto focado) e `Submit` (`UiEscapeStack`). `UiRoot` lê Enter e Enter numérico e chama `Submit.Dispatch()`. Remover os Ignores de `UiKeyboardTests`. (FR-11, FR-16)
