@@ -10,7 +10,7 @@ namespace Uninarok.World.View
         Default = 0,
         /// <summary>Um NPC está sob o mouse (SPEC-0021 FR-1).</summary>
         Talk = 1,
-        /// <summary>O botão está apertado (SPEC-0021 FR-2).</summary>
+        /// <summary>A mão do cliente; nada a usa: o botão apertado não muda o cursor (SPEC-0021 FR-2).</summary>
         Click = 2,
         /// <summary>A câmera está girando (SPEC-0021 FR-2).</summary>
         Rotate = 4,

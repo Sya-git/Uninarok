@@ -315,11 +315,11 @@ namespace Uninarok.World.View
             Mouse.OverUi = overUi;
             if (CameraRotating?.Invoke() == true) Mouse.Kind = MouseCursorKind.Rotate;
             else if (overUi) Mouse.Kind = MouseCursorKind.Default;
-            else Mouse.Kind = CursorFor(over, walkable, kind, _walk != null && _walk.IsPressed());
+            else Mouse.Kind = CursorFor(over, walkable, kind);
         }
 
         // Jogador, próprio, companheiro e pet não têm cursor de alvo: valem as regras do chão.
-        static MouseCursorKind CursorFor(bool over, bool walkable, TargetKind kind, bool pressed)
+        static MouseCursorKind CursorFor(bool over, bool walkable, TargetKind kind)
         {
             switch (kind)
             {
@@ -328,8 +328,8 @@ namespace Uninarok.World.View
                 case TargetKind.Item: return MouseCursorKind.Pick;
                 case TargetKind.Portal: return MouseCursorKind.Door;
             }
-            if (over && !walkable) return MouseCursorKind.NoWalk;
-            return pressed ? MouseCursorKind.Click : MouseCursorKind.Default;
+            // Apertar o botão no chão não muda o cursor, como no cliente original.
+            return over && !walkable ? MouseCursorKind.NoWalk : MouseCursorKind.Default;
         }
 
         bool IsPointerOverUiOrOutside()

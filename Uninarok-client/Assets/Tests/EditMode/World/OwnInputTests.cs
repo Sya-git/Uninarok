@@ -696,20 +696,20 @@ namespace Uninarok.World.Tests
                 Assert.AreEqual((int)kind, mouse.ActiveAction, what);
             }
 
-            // 8, 7, 6, 5: resto, botão apertado, célula não andável, alvo.
+            // 7, 6, 5: resto (com ou sem o botão apertado), célula não andável, alvo.
             _unit = PlayerId;
-            Expect(MouseCursorKind.Default, "8: jogador");
+            Expect(MouseCursorKind.Default, "7: jogador");
             (_unit, _over) = (0u, false);
-            Expect(MouseCursorKind.Default, "8: sem célula");
+            Expect(MouseCursorKind.Default, "7: sem célula");
             _over = true;
             Press(_mouse.leftButton);
-            Expect(MouseCursorKind.Click, "7: apertado no chão");
+            Expect(MouseCursorKind.Default, "7: apertado no chão não muda o cursor");
             InputSystem.Update();
-            Expect(MouseCursorKind.Click, "7: segurando");
+            Expect(MouseCursorKind.Default, "7: segurando");
             _x = 156;
-            Expect(MouseCursorKind.NoWalk, "6 vence 7");
+            Expect(MouseCursorKind.NoWalk, "6: segurando sobre célula não andável");
             _unit = MonsterA;
-            Expect(MouseCursorKind.Attack, "5 vence 6 e 7");
+            Expect(MouseCursorKind.Attack, "5 vence 6");
             Release(_mouse.leftButton);
             InputSystem.Update();
             _x = 155;

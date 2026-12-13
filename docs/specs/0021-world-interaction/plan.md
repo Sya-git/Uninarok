@@ -230,8 +230,7 @@ Só o `OwnInput` escreve `Kind`, `OverUi` e `PlayOnce`; a skill segue em `ShowAc
 | 4 | `PlayOnce` em curso | `Pick` animado |
 | 5 | alvo | `Attack`, `Talk`, `Pick` (parado no quadro 0), `Door` |
 | 6 | célula não andável | `NoWalk` |
-| 7 | botão esquerdo apertado | `Click` |
-| 8 | resto, inclusive jogador, próprio, pet e companheiro | `Default` |
+| 7 | resto, com ou sem o botão apertado, inclusive jogador, próprio, pet e companheiro | `Default` |
 
 Todo cursor é de hardware (`CursorMode.Auto`): o desenhado pelo jogo fica atrás do mouse. O limite é 32 px, então todos os frames são compostos num quadro comum, do lado do maior cursor de `cursors.act` (43, o `NoWalk`), e reduzidos a 32 x 32 pela média da área, com o hotspot na mesma proporção.
 
