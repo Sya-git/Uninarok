@@ -139,7 +139,7 @@
 - [x] **T6.1** [quick] Ligar `NpcDialogBinder` em `Scenes/Bootstrap.unity` com `World`, `Input`, `Root`, `Ui`, `Skin` e `Styles` preenchidos. Pré-requisito: `main` integrada. (FR-1, FR-2)
   *Done when:* nenhum campo do binder está vazio no inspector, e `Logs/Editor.log` não tem erro de referência ausente ao abrir a cena.
 
-- [ ] **T6.2** [quick] Rodar só os testes da 0028 (`PacketDecodeTests.Npc`, `WireTextTests`, `RoColorTextTests`, `NpcTextMarkupTests`, `OwnNpcDialogTests`, `ActionLockTests`, `NpcDialogViewTests`) e conferir `Logs/Editor.log`. (FR-1 a FR-12)
+- [x] **T6.2** [quick] Rodar só os testes da 0028 (`PacketDecodeTests.Npc`, `WireTextTests`, `RoColorTextTests`, `NpcTextMarkupTests`, `OwnNpcDialogTests`, `ActionLockTests`, `NpcDialogViewTests`) e conferir `Logs/Editor.log`. (FR-1 a FR-12)
   *Done when:* todos passam, e não há warning novo em `Logs/Editor.log`.
 
 ---
