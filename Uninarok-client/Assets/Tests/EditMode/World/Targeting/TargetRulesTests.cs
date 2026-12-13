@@ -29,7 +29,7 @@ namespace Uninarok.World.Tests
             foreach (var r in rows) Assert.AreEqual(r.rank, TargetRules.Rank(r.kind, mode), $"{r.kind} em {mode}");
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_Order_MonsterItemNpc()
         {
             AssertRanks(AimMode.Walk,
@@ -62,7 +62,7 @@ namespace Uninarok.World.Tests
                 Assert.IsFalse(TargetRules.TakesPress(kind), kind.ToString());
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_DrawingBeatsCell_ThenDepth()
         {
             foreach (var kind in new[] { TargetKind.Monster, TargetKind.Item })
@@ -76,7 +76,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_DeadMonsterInvisible_NotTarget()
         {
             foreach (var kind in new[] { EntityKind.Monster, EntityKind.Pet, EntityKind.Homunculus, EntityKind.Mercenary, EntityKind.Elemental })
@@ -90,13 +90,13 @@ namespace Uninarok.World.Tests
                 AssertRanks(mode, (TargetKind.None, -1));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_DeadPlayer_Target()
         {
             Assert.AreEqual(TargetKind.Player, KindOf(Unit(EntityKind.Player, EntityState.Dead, job: 0)));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_Support_PlayersFirst()
         {
             AssertRanks(AimMode.Support,
@@ -110,7 +110,7 @@ namespace Uninarok.World.Tests
             AssertWins(At(TargetKind.Monster, depth: 20f), At(TargetKind.Pet, depth: 5f), AimMode.Support);
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_Offensive_NoItemsNpcs()
         {
             AssertRanks(AimMode.Offensive,
@@ -121,7 +121,7 @@ namespace Uninarok.World.Tests
             AssertWins(At(TargetKind.Player, depth: 20f), At(TargetKind.Own, depth: 5f), AimMode.Offensive);
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void TargetRules_GroundSkill_None()
         {
             foreach (TargetKind kind in System.Enum.GetValues(typeof(TargetKind)))
