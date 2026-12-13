@@ -75,6 +75,9 @@ namespace Uninarok.World
             _since = localReceivedMs;
         }
 
+        /// <summary>O relógio local monotônico em ms: para limites de tempo do cliente, que as correções do tick não podem esticar.</summary>
+        internal long LocalNowMs => _local.NowMs;
+
         /// <summary>a − b with the wrap of the server's tick (<c>DIFF_TICK</c>).</summary>
         public static int Diff(uint a, uint b) => unchecked((int)(a - b));
 

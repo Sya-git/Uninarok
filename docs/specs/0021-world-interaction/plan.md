@@ -259,7 +259,9 @@ public sealed class UnitNames {                              // WorldSession.Nam
 
 - `WorldSession` ganha só: criar, `Register` em `Subscribe()`, `Reset()` dentro de `EndMap` (cobre troca de mapa e saída).
 - Pede o nome toda vez que o alvo passa a ser a unidade (hover ou alvo de ataque) e mantém o dado em cache visível enquanto espera. Respostas não pedidas (envio do servidor) atualizam o cache. Sem resposta: sem nome, sem repetir por frame.
-- Entrada guarda a `Generation` do slot: unidade que saiu e voltou nunca mostra dado antigo.
+- Entrada guarda o **slot** e a `Generation` dele (D13): unidade que saiu e voltou nunca mostra dado antigo. Resposta de id que não está no modelo é descartada; `Request` de id fora do modelo ou fora de `InGame` não envia.
+- `Version` vem de um contador da instância, que `Reset()` não zera, e só muda quando o dado ou o par (slot, geração) muda. O limite de 1 s usa o relógio local (`ServerClock.LocalNowMs`), não o tick do servidor.
+- Ao chegar a 2 × a capacidade do modelo, o cache descarta as entradas de unidades que já saíram (memória limitada).
 
 ### 4.7 Nomes na tela (FR-7 a FR-11)
 
@@ -363,6 +365,7 @@ Atualizar `OwnInputTests` (cursor sobre jogador) e `WorldPresenterPlayTests`. Ne
 | D10 | GM por lista de ids de conta configurada | Deduzir do servidor: nenhum pacote de entrada ou de nome informa GM |
 | D11 | `0x0369` (`REQUEST_UNIT_NAME_BY_ID`) não é criado | Criar sem uso: nenhum FR precisa; continua sendo da 0021 se surgir consumidor |
 | D12 | Inventário cheio mostra o texto do cliente (mensagem 220), mesmo citando excesso de peso | Texto próprio: o dono decidiu manter o do cliente original |
+| D13 | A entrada do `UnitNames` guarda slot **e** `Generation`: a geração conta por slot, então uma unidade que volta em outro slot pode ter o mesmo número (sai do slot 1, outra o ocupa, volta num slot novo) e mostraria o nome antigo | Só a `Generation`, como o §4.6 dizia: falha no caso acima |
 
 Registrado no ONDA-1: a 0022 deriva a linha de recusa de `OwnCombat.PickupRefused` e de `PickupMessages` (D7); `Uninarok.ClientData` tem também `ClientText` (e `ClientTitleTable`, só desta spec); `0x0ADF` é desta spec e `0x0369` não é criado (D11).
 

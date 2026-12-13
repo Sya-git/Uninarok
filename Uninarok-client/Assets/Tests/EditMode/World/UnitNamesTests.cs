@@ -1,16 +1,18 @@
 using NUnit.Framework;
+using UnityEngine.TestTools.Constraints;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
 using static Uninarok.World.Tests.WorldSessionTests;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Uninarok.World.Tests
 {
     // SPEC-0021 FR-7, FR-8, FR-10 (PLAN-0021 4.6): o cache de nomes, com a conexão simulada e o relógio controlado.
     public class UnitNamesTests
     {
-        const uint Player = 2000001, Npc = 110000001, NotInView = 2000009;
+        const uint Player = 2000003, Npc = 110000001, NotInView = 2000009, Other = 2000002;
 
         Rig _rig;
         UnitNames _names;
@@ -27,7 +29,7 @@ namespace Uninarok.World.Tests
         [TearDown]
         public void TearDown() => _rig.Dispose();
 
-        [Test, Ignore("pending T4.6")]
+        [Test]
         public void UnitNames_Throttle_Push_Generation_Reset()
         {
             Appear(Player);
@@ -105,6 +107,101 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(_names.TryGet(Npc, out _));
             _names.Request(Player);
             Assert.AreEqual(6, Requests);
+        }
+
+        // Outro jogador: o próprio nunca sai da vista, e estes casos precisam que a unidade saia
+        // D13: a geração conta por slot; quem volta em outro slot pode ter o mesmo número
+        [Test]
+        public void UnitNames_ReturnInAnotherSlot_SameGeneration_NoOldName()
+        {
+            Appear(Other);
+            _rig.Client.Deliver(PlayerName(Other, "Alice", "Grupo A", "", "", 0));
+            Assert.IsTrue(_rig.Model.TryGetSlot(Other, out int before));
+            int generation = _rig.Model[before].Generation;
+
+            _rig.Client.Deliver(VanishPacket(Other, (byte)VanishReason.OutOfSight));
+            Appear(NotInView); // ocupa o slot que ficou livre
+            Appear(Other);
+            Assert.IsTrue(_rig.Model.TryGetSlot(Other, out int after));
+            Assert.AreNotEqual(before, after, "premise");
+            Assert.AreEqual(generation, _rig.Model[after].Generation, "premise");
+            Assert.IsFalse(_names.TryGet(Other, out _));
+        }
+
+        // FR-10: a vista recompõe o texto quando (id, versão) muda
+        [Test]
+        public void UnitNames_Version_ChangesOnlyWithData_NeverReused()
+        {
+            Appear(Other);
+            var answer = PlayerName(Other, "Alice", "Grupo A", "", "", 0);
+            _rig.Client.Deliver(answer);
+            Assert.IsTrue(_names.TryGet(Other, out var name));
+            int first = name.Version;
+            _rig.Client.Deliver(answer);
+            Assert.IsTrue(_names.TryGet(Other, out name));
+            Assert.AreEqual(first, name.Version, "the same answer again");
+
+            _rig.Client.Deliver(VanishPacket(Other, (byte)VanishReason.OutOfSight));
+            Appear(Other);
+            _rig.Client.Deliver(answer);
+            Assert.IsTrue(_names.TryGet(Other, out name));
+            int second = name.Version;
+            Assert.AreNotEqual(first, second, "another generation");
+
+            _names.Reset();
+            _rig.Client.Deliver(answer);
+            Assert.IsTrue(_names.TryGet(Other, out name));
+            Assert.AreNotEqual(first, name.Version);
+            Assert.AreNotEqual(second, name.Version);
+        }
+
+        [Test]
+        public void UnitNames_NotInViewOrNoMap_SendsAndKeepsNothing()
+        {
+            _names.Request(NotInView);
+            _names.Request(0);
+            _rig.Client.Deliver(PlayerName(NotInView, "Bob", "", "", "", 0));
+            Assert.AreEqual(0, Requests);
+            Assert.AreEqual(0, _names.CachedCount);
+
+            Appear(Player);
+            _rig.Session.EndMap();
+            _names.Request(Player);
+            _rig.Client.Deliver(PlayerName(Player, "Alice", "", "", "", 0));
+            Assert.AreEqual(0, Requests);
+            Assert.IsFalse(_names.TryGet(Player, out _));
+        }
+
+        // Um servidor que troca de ids sem parar não faz o cache crescer sem limite
+        [Test]
+        public void UnitNames_Cache_StaysBounded()
+        {
+            int limit = _rig.Model.Capacity * 2;
+            for (uint id = 3000000; id < 3000000 + limit + 10; id++)
+            {
+                Appear(id);
+                _rig.Client.Deliver(NpcName(id, "Poring"));
+                Assert.IsTrue(_names.TryGet(id, out _));
+                _rig.Client.Deliver(VanishPacket(id, (byte)VanishReason.OutOfSight));
+            }
+            Assert.LessOrEqual(_names.CachedCount, limit);
+        }
+
+        // Spec, critério de sucesso: nada de lixo por frame
+        [Test]
+        public void UnitNames_KnownId_NoGcAlloc()
+        {
+            Appear(Player);
+            _names.Request(Player);
+            _rig.Client.Deliver(PlayerName(Player, "Alice", "", "", "", 0));
+            TestDelegate frame = () =>
+            {
+                _names.Request(Player);
+                _names.TryGet(Player, out _);
+            };
+            frame(); // aquece o JIT
+            Assert.That(frame, Is.Not.AllocatingGCMemory());
+            Assert.AreEqual(1, Requests);
         }
 
         int Requests => _rig.Client.SentCount(PacketIds.REQUEST_UNIT_NAME);
