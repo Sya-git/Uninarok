@@ -27,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-15, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-15, FR-16, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -678,6 +678,92 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        // FR-16 (PLAN-0023 4.5, 4.9): vencido o prazo, a data de nascimento é pedida e validada antes do envio; a recusa mostra
+        // o motivo e nada é excluído; aceita, o slot fica vazio.
+        [UnityTest]
+        public IEnumerator BirthDateValidatedBeforeSend()
+        {
+            const int CharId = 601;
+            CharInfo character = Character(CharId, 0, "Lina");
+            character.DeleteName = 2;   // segundos restantes
+            yield return EnterSelection(character);
+            VisualElement view = _root.ModalLayer[0].Q("front-characters");
+            VisualElement confirm = view.Q("confirm-delete");
+            Assert.IsFalse(Shown(confirm), "antes do fim do prazo");
+
+            yield return new WaitForSecondsRealtime(2.1f);
+            yield return Frames();
+            Assert.IsTrue(Shown(confirm), "prazo vencido");
+            Assert.IsTrue(Shown(view.Q("cancel-delete")), "cancelar continua valendo");
+
+            // Fora do formato ou cancelada a janela, nada é enviado.
+            int sent = _client.Sent.Count;
+            foreach (string invalid in new[] { "", "90010", "90a101" })
+            {
+                Press(confirm);
+                yield return Frames();
+                yield return AnswerInput(invalid, 0);
+                Assert.AreEqual(1, Dialogs().Count, "aviso do formato: " + invalid);
+                Press(Dialogs()[0].Q<Button>());
+                yield return Frames();
+                CollectionAssert.IsEmpty(Dialogs());
+            }
+
+            Press(confirm);
+            yield return Frames();
+            yield return AnswerInput("900101", 1);
+            CollectionAssert.IsEmpty(Dialogs(), "janela cancelada");
+            Assert.AreEqual(sent, _client.Sent.Count, "nada enviado");
+
+            // Data recusada pelo servidor: um envio só, o motivo aparece e o personagem continua.
+            Press(confirm);
+            yield return Frames();
+            yield return AnswerInput("900101", 0);
+            Assert.AreEqual(sent + 1, _client.Sent.Count);
+            AssertDeletePacket(PacketIds.CHARACTER_DELETE_ACCEPT, CharId);
+            byte[] packet = _client.Sent[_client.Sent.Count - 1];
+            Assert.AreEqual("900101", System.Text.Encoding.ASCII.GetString(packet, 6, packet.Length - 6));
+            Assert.IsFalse(confirm.enabledSelf, "à espera da resposta");
+            Press(confirm);
+            yield return Frames();
+            CollectionAssert.IsEmpty(Dialogs(), "segundo pedido à espera da resposta");
+
+            _client.Deliver(DeleteAccepted(CharId, 5));
+            yield return Frames();
+            AssertSingleNotice(FrontMessages.ForDelete(CharacterRequest.ConfirmDelete, 5, _front.Messages));
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.AreEqual("Lina", view.Q("slot-0").Q<Label>("name").text, "nada é excluído");
+            Assert.IsTrue(confirm.enabledSelf);
+
+            // Data certa: o slot fica vazio.
+            Press(confirm);
+            yield return Frames();
+            yield return AnswerInput("900102", 0);
+            _client.Deliver(DeleteAccepted(CharId, 1));
+            yield return Frames();
+            CollectionAssert.IsEmpty(Dialogs());
+            Assert.AreEqual(string.Empty, view.Q("slot-0").Q<Label>("name").text);
+            Assert.IsFalse(Shown(confirm));
+            Assert.IsFalse(Shown(view.Q("cancel-delete")));
+            Assert.IsFalse(Shown(view.Q("delete")), "slot vazio");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // Digita na janela aberta e aperta o botão (0: OK; 1: Cancelar); o campo não fica com o texto.
+        IEnumerator AnswerInput(string text, int button)
+        {
+            Assert.AreEqual(1, Dialogs().Count, "janela da data");
+            var field = Dialogs()[0].Q<TextField>();
+            Assert.IsTrue(field.isPasswordField, "data mascarada");
+            Assert.AreEqual(6, field.maxLength);
+            field.value = text;
+            Press(Dialogs()[0].Query<Button>().ToList()[button]);
+            Assert.AreEqual(string.Empty, field.value, "campo zerado");
+            yield return Frames();
+        }
+
         // FR-9, FR-13 (PLAN-0023 4.9): uma câmera e uma textura para as 15 células; parada, a grade não aloca; o Dispose solta tudo.
         [UnityTest]
         public IEnumerator PortraitsDisposeReleasesTexture()
@@ -885,6 +971,14 @@ namespace Uninarok.Front.PlayTests
             BitConverter.GetBytes(charId).CopyTo(payload, 0);
             BitConverter.GetBytes(result).CopyTo(payload, 4);
             return new CHARACTER_DELETE_CANCELLED(payload);
+        }
+
+        static CHARACTER_DELETE_ACCEPTED DeleteAccepted(int charId, int result)
+        {
+            var payload = new byte[CHARACTER_DELETE_ACCEPTED.Size - 2];
+            BitConverter.GetBytes(charId).CopyTo(payload, 0);
+            BitConverter.GetBytes(result).CopyTo(payload, 4);
+            return new CHARACTER_DELETE_ACCEPTED(payload);
         }
 
         // Um clique do mouse; o segundo de um duplo clique vem com clickCount 2.

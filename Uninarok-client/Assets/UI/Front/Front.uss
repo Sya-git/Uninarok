@@ -433,6 +433,11 @@
     margin: 0;
 }
 
+/* FR-16: a exclusão definitiva fica logo acima do cancelar. */
+.front-chars__confirm-delete {
+    top: 298px;
+}
+
 .front-chars__panel-button-caption {
     position: absolute;
     left: 0;

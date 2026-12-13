@@ -220,10 +220,11 @@ namespace Uninarok.Front
 
         void OnCreationFailed(byte code) => _creation.ShowRefusal(code);
 
-        // FR-15: a recusa mostra o motivo; respondido o pedido, os botões voltam (MarkDirty). 1 é sucesso.
+        // FR-15, FR-16: a recusa mostra o motivo; respondido o pedido, os botões voltam (MarkDirty). 1 é sucesso.
         void OnRequestFinished(CharacterRequest request, int result)
         {
-            if (result != 1 && (request == CharacterRequest.Delete || request == CharacterRequest.CancelDelete))
+            if (result != 1 && (request == CharacterRequest.Delete || request == CharacterRequest.CancelDelete
+                || request == CharacterRequest.ConfirmDelete))
                 _characters.ShowDeleteRefusal(request, result);
             MarkDirty();
         }

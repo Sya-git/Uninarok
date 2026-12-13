@@ -179,7 +179,7 @@
 - [x] **T4.10** [core] Implementar a exclusão agendada na seleção: confirmação, depois o tempo restante no slot (texto atualizado uma vez por segundo) e botão cancelar; personagem agendado não é selecionável nem entra no jogo; recusa mostra `FrontMessages.ForDelete`. (FR-15)
   *Done when:* `FrontFlowPlayTests.DeleteCancelRestoresCharacter` passa.
 
-- [ ] **T4.11** [core] Implementar a exclusão definitiva com data: após o prazo, `Dialogs.Input` de 6 dígitos (`AAMMDD`), validado antes do envio, não retido (zerado após uso); recusa mostra o motivo e nada é excluído. (FR-3, FR-16)
+- [x] **T4.11** [core] Implementar a exclusão definitiva com data: após o prazo, `Dialogs.Input` de 6 dígitos (`AAMMDD`), validado antes do envio, não retido (zerado após uso); recusa mostra o motivo e nada é excluído. (FR-3, FR-16)
   *Done when:* `FrontFlowPlayTests.BirthDateValidatedBeforeSend` passa.
 
 - [ ] **T4.12** [core] Implementar a troca de slot: o botão aparece só com `SlotChangeEnabled != 0`; clique no destino e confirmação chamam `MoveCharacter`; falha mostra aviso. (FR-12)

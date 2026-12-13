@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-9, FR-10, FR-11, FR-14, FR-15; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
+    // SPEC-0023 FR-9, FR-10, FR-11, FR-14, FR-15, FR-16; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
     // retratos, e o painel do selecionado. As posições são as do layout original, numa área de 997x626 centralizada. As imagens
     // vêm sem texto: rótulos e textos de botão são desenhados aqui. Peça nula: estilo simples.
     internal sealed class CharacterSelectView
@@ -23,6 +23,7 @@ namespace Uninarok.Front
         const int Slots = CharacterGridModel.SlotsPerPage;
         const float GridLeft = 10f, GridTop = 20f, SlotWidth = 157f, SlotHeight = 195f;
         const float PortraitTop = 12f;   // põe os pés na sombra da moldura selecionada
+        const int BirthDateDigits = 6;   // AAMMDD
 
         // Linhas do painel, na ordem da imagem.
         static readonly string[] RowNames = { "map", "job", "level", "exp", "hp", "sp", "str", "agi", "vit", "int", "dex", "luk" };
@@ -46,6 +47,7 @@ namespace Uninarok.Front
         readonly Button _close;
         readonly Button _delete;
         readonly Button _cancelDelete;
+        readonly Button _confirmDelete;
 
         // FR-15: prazo da exclusão agendada por célula (nulo: sem agendamento) e os segundos já escritos. A base de tempo é a
         // do NetworkClient, em que os prazos da sessão são marcados.
@@ -139,6 +141,10 @@ namespace Uninarok.Front
             panel.Add(_delete);
             _cancelDelete = CreatePanelButton("cancel-delete", "Cancelar exclusão", CancelDelete);
             panel.Add(_cancelDelete);
+            // FR-16: só com o prazo vencido, acima do cancelar (que continua valendo).
+            _confirmDelete = CreatePanelButton("confirm-delete", "Excluir de vez", AskBirthDate);
+            _confirmDelete.AddToClassList("front-chars__confirm-delete");
+            panel.Add(_confirmDelete);
 
             _close = LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
                 skin != null ? skin.SelectionCloseNormal : null, skin != null ? skin.SelectionCloseHover : null,
@@ -237,7 +243,7 @@ namespace Uninarok.Front
             _dialogs.Message(FrontMessages.ForFailure(failure, _messages()));
         }
 
-        // FR-15: o servidor recusou agendar ou cancelar a exclusão.
+        // FR-15, FR-16: o servidor recusou agendar, cancelar ou concluir a exclusão.
         internal void ShowDeleteRefusal(CharacterRequest request, int result) =>
             _dialogs.Message(FrontMessages.ForDelete(request, result, _messages()));
 
@@ -259,12 +265,44 @@ namespace Uninarok.Front
             if (_flow.CancelDelete(character.CharId)) Draw();
         }
 
+        // FR-16: a janela é a confirmação final. A data é dado pessoal: campo mascarado (o diálogo o zera ao fechar), nada é
+        // guardado nem vai para log.
+        void AskBirthDate()
+        {
+            if (!AcceptsInput() || !TryGetSelected(out CharInfo character) || !IsExpired(character.CharId)) return;
+
+            int charId = character.CharId;
+            _dialogs.Input("Excluir " + character.Name + " em definitivo? Não pode ser desfeito.\n" +
+                "Digite a data de nascimento da conta (AAMMDD).", true, BirthDateDigits, birthDate =>
+            {
+                if (!IsBirthDate(birthDate))
+                {
+                    _dialogs.Message("A data de nascimento tem 6 dígitos: AAMMDD.");
+                    return;
+                }
+
+                if (_flow.ConfirmDelete(charId, birthDate)) Draw();
+            });
+        }
+
+        // Só o formato: uma conta sem data cadastrada responde a 000000, então mês e dia não são conferidos.
+        static bool IsBirthDate(string text)
+        {
+            if (text.Length != BirthDateDigits) return false;
+            foreach (char c in text)
+                if (c < '0' || c > '9') return false;
+            return true;
+        }
+
         // O selecionado, se houver um num slot destrancado.
         bool TryGetSelected(out CharInfo character) =>
             _grid.TryGetCharacter(_grid.SelectedSlot, out character) && !_grid.IsLocked(_grid.SelectedSlot);
 
         // Só para exibição e para as ações da tela: quem decide é o servidor.
         bool IsScheduled(int charId) => _flow.Context.DeleteDeadlines.ContainsKey(charId);
+
+        bool IsExpired(int charId) =>
+            _flow.Context.DeleteDeadlines.TryGetValue(charId, out long deadline) && deadline <= _clock.NowMs;
 
         // Com o PIN por resolver (à espera do estado ou na janela dele) as ações ficam desligadas (FR-7).
         bool AcceptsInput() => _visible && !_covered && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput
@@ -372,6 +410,8 @@ namespace Uninarok.Front
             if (seconds == _shownSeconds[cell]) return;
             _shownSeconds[cell] = seconds;
             _deleteTimes[cell].text = DeleteTimeText(seconds);
+            // O prazo acabou com a tela aberta: a exclusão definitiva aparece.
+            if (seconds == 0) DrawDeleteButtons();
         }
 
         static string DeleteTimeText(long seconds)
@@ -389,11 +429,13 @@ namespace Uninarok.Front
             bool scheduled = selected && IsScheduled(character.CharId);
             _delete.style.display = selected && !scheduled ? DisplayStyle.Flex : DisplayStyle.None;
             _cancelDelete.style.display = scheduled ? DisplayStyle.Flex : DisplayStyle.None;
+            _confirmDelete.style.display = scheduled && IsExpired(character.CharId) ? DisplayStyle.Flex : DisplayStyle.None;
 
             bool free = _flow.State == FlowState.CharSelection && _flow.Character.PinGate == PinGate.Passed
                 && _flow.Character.Pending == CharacterRequest.None;
             _delete.SetEnabled(free);
             _cancelDelete.SetEnabled(free);
+            _confirmDelete.SetEnabled(free);
         }
 
         // Botão em branco do painel, com o rótulo por cima (o texto de um botão com imagem não aparece).
