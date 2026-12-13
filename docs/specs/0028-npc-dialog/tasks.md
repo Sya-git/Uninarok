@@ -107,7 +107,7 @@
 
 ## Fase 5: Vistas, binder e teclado (plano P5)
 
-- [ ] **T5.1** [quick] Expor `public UiEscapeStack Escape => _escape;` em `Scripts/World/UI/UiWorldBinder.cs`. (FR-4)
+- [x] **T5.1** [quick] Expor `public UiEscapeStack Escape => _escape;` em `Scripts/World/UI/UiWorldBinder.cs`. (FR-4)
   *Done when:* a propriedade existe, o projeto compila e o comportamento do `Esc` atual não muda.
 
 - [ ] **T5.2** [quick] Acrescentar ao mapa `World` de `Scripts/World/View/WorldInputActions.inputactions` as ações `DialogSpace` (Espaço), `DialogUp` (seta para cima) e `DialogDown` (seta para baixo), sem renomear as existentes. (FR-4, FR-5)
