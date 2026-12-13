@@ -69,7 +69,7 @@
 - [x] **T1.7** [core] Cria `ClientTitleTable : ScriptableObject` (`TryGet(titleId, out title)`) e `RoClientTitleImporter` com o menu `Client titles`: lê `datainfo/titletable_ptbr.lub` pelo leitor Lua do RoImport e grava o asset em `Data/Client`. Forma das entradas (**Lead**) conferida no arquivo ao escrever o leitor. Lista o menu em `docs/editor-tools.md`. (FR-7)
   *Done when:* rodar o menu gera o asset e `TryGet` devolve falso para um id ausente.
 
-- [ ] **T1.8** [quick] (owner) Escreve `TitleImport_ReadsTable` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-7)
+- [x] **T1.8** [quick] (owner) Escreve `TitleImport_ReadsTable` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-7)
   *Done when:* o teste passa com os arquivos do cliente presentes e um título conhecido é lido.
 
 - [ ] **T1.9** [core] Cria `ItemIconCache` (`World.UI`, molde de `SkillIconCache`): `ItemIconCache(ItemDatabase)`, `int Version`, `TryGet(itemId, identified, out Sprite)`, `IDisposable` que solta todos os handles carregados. (FR-13)
