@@ -42,7 +42,7 @@
 - [x] **T1.8** [core] Implementar `NPC_NUMBER_ANSWER` (0x0143), `NPC_CLOSE_REQUEST` (0x0146) e `NPC_TEXT_ANSWER` (0x01D5: `u16 len`, `u32 npc`, string com NUL de até 70 bytes mais o NUL). Remover os `Ignore`. (FR-4, FR-6)
   *Done when:* os casos de bytes desses três passam, inclusive o de acento e o de corte em 70 bytes.
 
-- [ ] **T1.9** [quick] Implementar `STORAGE_CLOSE_REQUEST` (0x0193, 2 bytes, sem campos; plano D17) e `PROGRESS_DONE` (0x02F1, 2 bytes). Remover os `Ignore`. (FR-11, FR-12)
+- [x] **T1.9** [quick] Implementar `STORAGE_CLOSE_REQUEST` (0x0193, 2 bytes, sem campos; plano D17) e `PROGRESS_DONE` (0x02F1, 2 bytes). Remover os `Ignore`. (FR-11, FR-12)
   *Done when:* os casos de bytes desses dois passam; docs e `INDEX.md` atualizados.
 
 ## Fase 2: Texto (plano P2)

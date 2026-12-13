@@ -85,6 +85,7 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_NUMBER_ANSWER = 0x0143;              // out
         public const ushort NPC_CLOSE_REQUEST = 0x0146;              // out
         public const ushort RESURRECTION = 0x0148;                   // in
+        public const ushort STORAGE_CLOSE_REQUEST = 0x0193;          // out
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
         public const ushort NPC_ILLUSTRATION = 0x01B3;               // in
         public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
@@ -96,6 +97,7 @@ namespace Uninarok.Networking.Packets
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
         public const ushort PROGRESS_BAR = 0x02F0;                   // in
+        public const ushort PROGRESS_DONE = 0x02F1;                  // out
         public const ushort PROGRESS_CANCEL = 0x02F2;                // in
         public const ushort REQUEST_MOVE = 0x035F;                   // out
         public const ushort HEARTBEAT_REQUEST = 0x0360;              // out

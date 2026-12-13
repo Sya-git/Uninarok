@@ -195,14 +195,14 @@ namespace Uninarok.Networking.Tests
 
         // ---- saída: armazém e barra de progresso (FR-11, FR-12) ----
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void STORAGE_CLOSE_REQUEST_WritesTheHeaderOnly()
         {
             var p = new STORAGE_CLOSE_REQUEST();
-            AssertWrites(2, b => p.Serialize(b), p.WireSize, Hex("F700"));
+            AssertWrites(2, b => p.Serialize(b), p.WireSize, Hex("9301"));
         }
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void PROGRESS_DONE_WritesTheHeaderOnly()
         {
             var p = new PROGRESS_DONE();
