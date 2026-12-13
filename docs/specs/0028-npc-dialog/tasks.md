@@ -90,7 +90,7 @@
 - [x] **T4.1** [core] Criar `NpcSkin : ScriptableObject` (`Uninarok.World.UI`) e `RoNpcSkinImporter` (`Editor/RoImport/Editor/Ui/`) no molde do `RoHotbarSkinImporter`, com menu `Uninarok/RO Import/NPC dialog skin`. O skin tem só botões: `btn_next`, `btn_close`, `btn_ok` e `btn_cancel` de `texture/유저인터페이스/`, cada um com `_a` (hover) e `_b` (pressionado), 12 peças `.bmp` (plano §4.7). Não há peça de fundo (D15). Peça ausente vira nula, com um aviso. Atualizar `docs/editor-tools.md` no mesmo commit. (FR-4, FR-5)
   *Done when:* o menu aparece, o projeto compila, a tabela do importador tem as 12 peças e `docs/editor-tools.md` lista o menu.
 
-- [ ] **T4.2** [quick] (owner) Gerar `Data/UI/NpcSkin.asset` pelo menu, a partir do GRF. (FR-4)
+- [x] **T4.2** [quick] (owner) Gerar `Data/UI/NpcSkin.asset` pelo menu, a partir do GRF. (FR-4)
   *Done when:* o asset existe; cada peça ausente gera um aviso, e nenhum erro aparece no console.
 
 - [x] **T4.3** [core] Criar `RoNpcIllustrationImporter` (menu `Uninarok/RO Import/NPC illustrations`): converte os `.bmp` e `.png` de `texture/유저인터페이스/illust/` (ignora o resto, como `thumbs.db`) pelo `Context.Texture` (chave de cor) e registra no grupo Addressables `NpcIllustrations` com endereço `npc-illust/<nome em minúsculas, sem extensão>`; nome nas duas extensões gera só a entrada do `.bmp` (plano §4.7, D16). Atualizar `docs/editor-tools.md`. (FR-7)

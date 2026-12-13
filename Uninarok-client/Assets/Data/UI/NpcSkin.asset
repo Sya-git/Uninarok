@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c0ec19b1e23bb5439b80b0e243625d5, type: 3}
+  m_Name: NpcSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.NpcSkin
+  NextNormal: {fileID: 21300000, guid: 00bd677c29aa7a34f876c10b32ac4d5b, type: 3}
+  NextOver: {fileID: 21300000, guid: 1ee525b6fd256b24583d45cf8caa5c5b, type: 3}
+  NextPressed: {fileID: 21300000, guid: 6369e75e68ad4d94f926169bf5b26bdb, type: 3}
+  CloseNormal: {fileID: 21300000, guid: 012ca50fb92a9874a944e02d7fabb7ea, type: 3}
+  CloseOver: {fileID: 21300000, guid: bfa07dd3f0307a0438d802fb40583b93, type: 3}
+  ClosePressed: {fileID: 21300000, guid: 91fca2f518c2fad40a1c0eb3262d3aa8, type: 3}
+  OkNormal: {fileID: 21300000, guid: 5820bbc7e24798647adb25f38937cf4d, type: 3}
+  OkOver: {fileID: 21300000, guid: 6632502e637491c4ba44a47cf00f574f, type: 3}
+  OkPressed: {fileID: 21300000, guid: 38ea284bbe7a077428765406adb5e600, type: 3}
+  CancelNormal: {fileID: 21300000, guid: 5d622c4a2c2c189469ffac91e1fab804, type: 3}
+  CancelOver: {fileID: 21300000, guid: 46be91eb5b0312d468ad43e2162fa43c, type: 3}
+  CancelPressed: {fileID: 21300000, guid: d07142750c9c7154880134bdad731966, type: 3}

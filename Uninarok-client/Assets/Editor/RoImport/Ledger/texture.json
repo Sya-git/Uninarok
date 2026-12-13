@@ -2044,6 +2044,114 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/btn_cancel.bmp",
+            "SourceHash": "9f82eebe330637962a5460ef1e291477b3ec8ba5ecc03876939fa4ea7ad5997a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_cancel.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_cancel_a.bmp",
+            "SourceHash": "8339b52962ee836a8c243861ecf4fded7d9954aa2997a71397275d6f00bf0ddd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_cancel_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_cancel_b.bmp",
+            "SourceHash": "26b7fe6375072e83e0749424998454aebcfb4714752de93893ad598d94b29c89",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_cancel_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_close.bmp",
+            "SourceHash": "3e9a19b6a55fd808748c7d928c9289a2c9cd0760c5d0ba2862f4952a64361781",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_close.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_close_a.bmp",
+            "SourceHash": "9fa897dd08634fce193705e1d20aa12108d6e94f7182664ecb1caa6bc81c6f7f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_close_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_close_b.bmp",
+            "SourceHash": "976b44726a0416310cd6089e13da534cb4c8d6698d318713a6b48c8868d204ed",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_close_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_next.bmp",
+            "SourceHash": "84a5208a54164dd019863ffada626ce49240cab9b0a4c96521e79c4582271e61",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_next.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_next_a.bmp",
+            "SourceHash": "e10d2c28a50f76f36e2228f51d5157c5c43e0c182c59495aa5fe2ef65a36f3b3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_next_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_next_b.bmp",
+            "SourceHash": "8b1170cb0e0d83970afd21fa1b6605d645b7910f5dca1f769beaecde3d62397d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_next_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_ok.bmp",
+            "SourceHash": "1accf8b6b1f4781aff341dfa85261728239acf1f390a4be97353209f46a2900e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_ok.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_ok_a.bmp",
+            "SourceHash": "b7b236d497055ed131a7cabe3249de18e763b62c8d902d5639d8b015365c5977",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_ok_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_ok_b.bmp",
+            "SourceHash": "5b175e686ec23e432cd4b14917d9b2fb1952c3e6caebbb13239a166d15ca331b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_ok_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/item/10식안경.bmp",
             "SourceHash": "462bc4cbb21d1c3b75cc5529ef587b68ad1db59c4216e48de8fd4ea5d4ba4aaa",
             "Rules": 2,
