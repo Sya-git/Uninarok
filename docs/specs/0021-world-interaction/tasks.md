@@ -126,7 +126,7 @@
 - [x] **T4.3** [core] Cria `UNIT_NAME_ACK` (in, `0x0A30`, 106 bytes: `UnitId`, `Name`, `Party`, `Guild`, `Position` em `WireText` de 24 bytes, `TitleId`); `UnitId` negativo vira positivo. Corrige em `Packets/In/MapServer/UNIT_NAME_ACK.md` a frase que cita `0x0095` para não jogadores. Linha em `INDEX.md` na posição do ID. Remove o `Ignore`. (FR-7, FR-8)
   *Done when:* `UNIT_NAME_ACK_Parse` passa e o doc não cita mais `0x0095` para não jogadores.
 
-- [ ] **T4.4** [core] Cria `UNIT_NAME_ACK_NPC` (in, `0x0ADF`, 58 bytes: `UnitId`, `GroupId` ignorado, `Name`, `Title` ignorado) e o doc novo `Packets/In/MapServer/UNIT_NAME_ACK_NPC.md`. Constante em `PacketIds` e linha em `INDEX.md` na posição do ID. Remove o `Ignore`. (FR-8)
+- [x] **T4.4** [core] Cria `UNIT_NAME_ACK_NPC` (in, `0x0ADF`, 58 bytes: `UnitId`, `GroupId` ignorado, `Name`, `Title` ignorado) e o doc novo `Packets/In/MapServer/UNIT_NAME_ACK_NPC.md`. Constante em `PacketIds` e linha em `INDEX.md` na posição do ID. Remove o `Ignore`. (FR-8)
   *Done when:* `UNIT_NAME_ACK_NPC_Parse` passa e o doc novo existe com o layout de 58 bytes.
 
 - [ ] **T4.5** [core] TF: escreve `UnitNames_Throttle_Push_Generation_Reset` (EditMode) com stub de `UnitNames` (`Register`, `Reset`, `Request`, `TryGet`, `UnitName`). `[Ignore("pending T4.6")]`. (FR-7, FR-8, FR-10)

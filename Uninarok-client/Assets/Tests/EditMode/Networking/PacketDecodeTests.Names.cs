@@ -51,7 +51,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new UNIT_NAME_ACK(new byte[105]));
         }
 
-        [Test, Ignore("pending T4.4")]
+        [Test]
         public void UNIT_NAME_ACK_NPC_Parse()
         {
             // UnitId 110000001, GroupId e Title preenchidos para provar que o nome sai do deslocamento certo
@@ -69,6 +69,10 @@ namespace Uninarok.Networking.Tests
             // UnitId negativo vira positivo: -110000001
             Hex("7F8871F9").CopyTo(payload, 0);
             Assert.AreEqual(110000001u, new UNIT_NAME_ACK_NPC(payload).UnitId);
+
+            // Pior caso em UTF-8, como no pacote de jogador: o nome começa depois de gid e groupId
+            for (int i = 0; i < NameBytes - 1; i++) payload[8 + i] = 0x80;
+            Assert.AreEqual(new string('€', NameBytes - 1), new UNIT_NAME_ACK_NPC(payload).Name.ToString());
 
             Assert.Throws<PacketFormatException>(() => new UNIT_NAME_ACK_NPC(new byte[55]));
             Assert.Throws<PacketFormatException>(() => new UNIT_NAME_ACK_NPC(new byte[57]));

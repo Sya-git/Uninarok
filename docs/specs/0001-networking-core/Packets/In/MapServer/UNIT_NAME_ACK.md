@@ -11,7 +11,7 @@
 | **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; layout de `packets_struct.h` (`PACKET_ZC_ACK_REQNAMEALL`) |
 | **Aloca** | não |
 
-**Uso no Hercules:** Enviado por `clif_pcname_ack`. Unidades que não são jogadores são respondidas com `ZC_ACK_REQNAMEALL_NPC` (`0x0ADF`, 58 bytes).
+**Uso no Hercules:** Enviado por `clif_pcname_ack`. Unidades que não são jogadores são respondidas com [`ZC_ACK_REQNAMEALL_NPC`](UNIT_NAME_ACK_NPC.md) (`0x0ADF`, 58 bytes).
 
 **Descrição:** Resposta a `REQUEST_UNIT_NAME` para um jogador: nome mais os nomes do grupo, da guild e do cargo na guild.
 
