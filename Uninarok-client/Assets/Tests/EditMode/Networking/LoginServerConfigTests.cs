@@ -7,7 +7,6 @@ namespace Uninarok.Networking.Tests
     public class LoginServerConfigTests
     {
         [Test]
-        [Ignore("pending T1.2")]
         public void ValidJson_ReturnsHostAndPort()
         {
             bool ok = LoginServerConfig.TryParse("{\"host\":\"10.0.0.5\",\"port\":6901}", out string host, out ushort port);
@@ -19,7 +18,6 @@ namespace Uninarok.Networking.Tests
 
         // Arquivo ausente: não há conteúdo para ler, e quem chama usa o endereço serializado.
         [Test]
-        [Ignore("pending T1.2")]
         public void MissingFile_NoContent_ReturnsFalse()
         {
             Assert.IsFalse(LoginServerConfig.TryParse(null, out _, out _));
@@ -27,7 +25,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void InvalidJson_ReturnsFalseWithoutThrowing()
         {
             Assert.IsFalse(LoginServerConfig.TryParse("{\"host\":\"127.0.0.1\",", out _, out _));
@@ -35,7 +32,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void PortOutOfRange_ReturnsFalse()
         {
             foreach (int invalidPort in new[] { -1, 0, 65536, 72436 })

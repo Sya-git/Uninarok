@@ -20,7 +20,7 @@
 - [x] **T1.1** [core] Escrever `LoginServerConfigTests` (JSON válido, arquivo ausente, JSON inválido, porta fora de faixa) em `Networking.Tests`, com `[Ignore("pending T1.2")]`. (FR-5)
   *Done when:* os quatro casos compilam e aparecem como Ignored com o motivo "pending T1.2".
 
-- [ ] **T1.2** [core] Implementar `LoginServerConfig.TryParse` e a leitura de `server.json` em `NetworkClient.EnsureInitialized`, uma vez, antes de criar o `NetworkFlow`. Arquivo ausente usa `loginHost`/`loginPort`; inválido gera `LogWarning` e o mesmo fallback. Remover o Ignore de T1.1. (FR-5)
+- [x] **T1.2** [core] Implementar `LoginServerConfig.TryParse` e a leitura de `server.json` em `NetworkClient.EnsureInitialized`, uma vez, antes de criar o `NetworkFlow`. Arquivo ausente usa `loginHost`/`loginPort`; inválido gera `LogWarning` e o mesmo fallback. Remover o Ignore de T1.1. (FR-5)
   *Done when:* `LoginServerConfigTests` passa; sem `server.json`, `LoginHost`/`LoginPort` devolvem o valor serializado.
 
 - [ ] **T1.3** [quick] Adicionar `StreamingAssets/server.json` com `{"host":"127.0.0.1","port":6900}`. (FR-5)
