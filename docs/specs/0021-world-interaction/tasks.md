@@ -200,6 +200,9 @@
 - [x] **T7.6** [quick] Apertar o botão no chão não muda o cursor. (FR-2)
   *Done when:* `OwnInput_Cursor_RotateOverUiSkillPrecedence` passa.
 
+- [x] **T7.7** [quick] `UnitNameOffset` de 6 para 36 px, como na referência do cliente original. (FR-10)
+  *Done when:* os testes de `TargetNamesView` passam e uma captura em jogo mostra o nome afastado do desenho.
+
 ## Acceptance by the owner (not tasks)
 
 - Cursores (poção, Kafra, poring, portal) e a numeração das ações de `cursors.act` batem com o cliente original.

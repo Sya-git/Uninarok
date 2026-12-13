@@ -279,7 +279,7 @@ public sealed class UnitNames {                              // WorldSession.Nam
 [CreateAssetMenu] public sealed class TargetUiSettings : ScriptableObject {
     public Color Player, Monster, Npc, Item, Gm;   // branco, #ffc6c6, #94bdf7, branco, amarelo
     public int[] GmAccountIds;
-    public Vector2 UnitNameOffset, ItemNameOffset; // Lead: abaixo dos pés
+    public Vector2 UnitNameOffset, ItemNameOffset; // abaixo dos pés; unidades 36 px (medido no cliente original), itens 6 px (Lead)
     public float NoticeSeconds = 5f;
 }
 ```

@@ -21,7 +21,7 @@ namespace Uninarok.World.UI
         /// <summary>
         /// Do ponto dos pés ao topo do nome, em pixels de painel; x para a direita, y para baixo. O nome fica centrado em x.
         /// </summary>
-        public Vector2 UnitNameOffset = new Vector2(0f, 6f);
+        public Vector2 UnitNameOffset = new Vector2(0f, 36f);
         public Vector2 ItemNameOffset = new Vector2(0f, 6f);
 
         /// <summary>Quanto tempo o aviso de coleta fica na tela.</summary>
