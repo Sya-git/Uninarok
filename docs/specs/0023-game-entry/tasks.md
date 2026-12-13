@@ -50,7 +50,7 @@
 - [x] **T1.11** [core] Ler o slot do `CharInfo` como 1 byte mais 1 byte ignorado, mantendo 175 bytes. Atualizar `docs/data/CharInfo.md` no mesmo commit. Remover o Ignore do caso de slot. (FR-9, FR-12)
   *Done when:* o caso de slot de 1 byte passa; `docs/data/CharInfo.md` descreve os dois bytes.
 
-- [ ] **T1.12** [core] Implementar `0x0B72` CHARACTER_PAGE_DATA (tamanho variável: `len.W` e registros de personagem em `CharInfo`). Remover o Ignore. (FR-9, FR-15)
+- [x] **T1.12** [core] Implementar `0x0B72` CHARACTER_PAGE_DATA (tamanho variável: `len.W` e registros de personagem em `CharInfo`). Remover o Ignore. (FR-9, FR-15)
   *Done when:* o caso de `0x0B72` passa com uma página de dois registros e com página vazia.
 
 - [ ] **T1.13** [core] Escrever `SecretLoggingTests`: senha, PIN e data de nascimento não aparecem em log nem em dump de pacote, com `[Ignore("pending T1.14")]`. (FR-3)

@@ -122,7 +122,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_PAGE_DATA (0x0B72, variável), FR-9 e FR-15 ----
 
-        [Test, Ignore("pending T1.12")]
+        [Test]
         public void CHARACTER_PAGE_DATA_Decodes_TwoRecords()
         {
             var p = new CHARACTER_PAGE_DATA(Wire.Concat(CharInfoBytes(1, "One", 0), CharInfoBytes(2, "Two", 16)));
@@ -132,7 +132,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(16, p.Characters[1].Slot);
         }
 
-        [Test, Ignore("pending T1.12")]
+        [Test]
         public void CHARACTER_PAGE_DATA_DecodesAnEmptyPage_AndRejectsPartialRecords()
         {
             Assert.AreEqual(0, new CHARACTER_PAGE_DATA(ReadOnlySpan<byte>.Empty).Characters.Length);

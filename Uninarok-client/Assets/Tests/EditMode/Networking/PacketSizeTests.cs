@@ -154,7 +154,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<CHARACTER_SLOT_MOVE>(0x08D4, 8);
         }
 
-        [Test, Ignore("pending T1.12")]
+        [Test]
         public void CharacterPageData_DeclaresItsSize() => AssertDeclared<CHARACTER_PAGE_DATA>(0x0B72, -1);
     }
 }
