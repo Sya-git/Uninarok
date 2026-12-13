@@ -550,7 +550,6 @@ namespace Uninarok.World.Tests
 
         // SPEC-0021 FR-12: o personagem vira para o item antes do pedido, tanto no imediato quanto no do fim da caminhada.
         [Test]
-        [Ignore("pending T3.5")]
         public void OwnCombat_SendPickUp_FacesItem()
         {
             Item(ItemA, 152, 200); // a leste; o personagem entra virado para o sul

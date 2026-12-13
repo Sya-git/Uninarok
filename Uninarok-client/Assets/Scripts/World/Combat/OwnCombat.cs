@@ -309,6 +309,7 @@ namespace Uninarok.World
 
         bool SendPickUp()
         {
+            if (ItemThere(out var model, out int item)) _session.Own.Face(model[item].CellX, model[item].CellY); // SPEC-0021 FR-12
             if (!_client.Send(new PICKUP_ITEM(_item))) return false;
             _pickUpSent = true;
             return true;

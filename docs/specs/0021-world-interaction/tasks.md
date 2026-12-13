@@ -112,7 +112,7 @@
 - [x] **T3.4** [core] TF: escreve `OwnCombat_SendPickUp_FacesItem` (EditMode) com um stub de `OwnCharacter.Face(int x, int y)`. `[Ignore("pending T3.5")]`. (FR-12)
   *Done when:* o projeto compila e o teste aparece como ignorado.
 
-- [ ] **T3.5** [core] Implementa `OwnCharacter.Face(x, y)` (corpo na direção da célula, cabeça reta; só parado e vivo; envia `CHANGE_DIRECTION` existente só se a direção muda) e faz `OwnCombat.SendPickUp` chamá-lo antes de `PICKUP_ITEM`. Remove o `Ignore`. (FR-12)
+- [x] **T3.5** [core] Implementa `OwnCharacter.Face(x, y)` (corpo na direção da célula, cabeça reta; só parado e vivo; envia `CHANGE_DIRECTION` existente só se a direção muda) e faz `OwnCombat.SendPickUp` chamá-lo antes de `PICKUP_ITEM`. Remove o `Ignore`. (FR-12)
   *Done when:* `OwnCombat_SendPickUp_FacesItem` passa.
 
 ## Fase 4: Nomes

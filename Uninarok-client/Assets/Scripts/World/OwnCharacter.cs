@@ -175,8 +175,19 @@ namespace Uninarok.World
         public bool Bangbang() =>
             TryTurning(out var model, out int slot) && Turn(model, (UninarokDirection)(((int)model[slot].Facing + 7) & 7), HeadDirection.Straight);
 
-        /// <summary>SPEC-0021 FR-12: corpo na direção da célula, cabeça reta. Stub: a implementação é da T3.5.</summary>
-        public bool Face(int x, int y) => false;
+        /// <summary>
+        /// SPEC-0021 FR-12: corpo na direção da célula, cabeça reta. False quando nada é enviado: sem poder agir, andando, a
+        /// própria célula ou já virado assim.
+        /// </summary>
+        public bool Face(int x, int y)
+        {
+            if (!TryTurning(out var model, out int slot)) return false;
+            ref readonly var own = ref model[slot];
+            if (x == own.CellX && y == own.CellY) return false;
+            var body = (UninarokDirection)DirectionTo(own.CellX, own.CellY, x, y);
+            if (body == own.Facing && own.Head == HeadDirection.Straight) return false;
+            return Turn(model, body, HeadDirection.Straight);
+        }
 
         bool TryTurning(out WorldModel model, out int slot) =>
             TryGet(out model, out slot) && model[slot].State != EntityState.Dead && !model[slot].Walking;
