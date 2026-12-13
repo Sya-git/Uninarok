@@ -43,7 +43,8 @@ Os campos são serializados e lidos na ordem a seguir. Todos os campos inteiros 
 | Int | `byte` | 1 byte | Inteligência. |
 | Dex | `byte` | 1 byte | Destreza. |
 | Luk | `byte` | 1 byte | Sorte. |
-| Slot | `short` | 2 bytes | Valor do slot do personagem. |
+| Slot | `byte` | 1 byte | Slot do personagem. |
+| (ignorado) | `byte` | 1 byte | Não faz parte do slot: pulado na leitura e gravado como zero na escrita. |
 | Rename | `ushort` | 2 bytes | Valor de flag/contagem de renomeação. |
 | MapName | fixed byte string | 16 bytes | Nome do mapa do personagem. |
 | DeleteName | `int` | 4 bytes | Valor relacionado à exclusão; a semântica exata não é especificada neste tipo. |
@@ -53,5 +54,7 @@ Os campos são serializados e lidos na ordem a seguir. Todos os campos inteiros 
 | Sex | `byte` | 1 byte | Valor de sexo do personagem; veja [`AccountSex.md`](AccountSex.md) para os valores correspondentes do enum compartilhado. |
 
 **Size check:** As larguras dos campos somam 175 bytes. Este tipo não tem ID de pacote próprio; é embutido em pacotes como `CHARACTER_DATA` e `CHARACTER_CREATION_SUCCESS`.
+
+**Os dois bytes do slot:** o Hercules escreve o slot como um valor de 2 bytes (`WBUFW(buf,104)`, o segundo byte é zero). O rAthena, para `PACKETVER >= 20081217`, escreve `CharNum` em 1 byte e `hairColor` no byte seguinte (`CHARACTER_INFO`, `src/common/packets.hpp`). Ler só o primeiro byte funciona nos dois servidores.
 
 **Version dependence and correction (2026-11-17):** o tamanho deste registro depende de `PACKETVER` (`char_mmo_char_tobuf`, `src/char/char.cpp`). O layout de 155 bytes que este documento descreveu inicialmente tem `Hp`/`MaxHp` de 4 bytes e `Sp`/`MaxSp` de 2 bytes; é o layout de um servidor compilado para uma versão mais antiga. A partir de `PACKETVER_MAIN_NUM >= 20201007`, que inclui 20220406, o Hercules escreve os quatro como valores de 8 bytes, resultando em 175 bytes. Isso foi descoberto contra um servidor real compilado para 20220406 (a lista de personagens veio como registros de 175 bytes) e confirmado no código-fonte do Hercules: `MAX_CHAR_BUF` é 175.

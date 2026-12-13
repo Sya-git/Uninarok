@@ -141,7 +141,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- slot do CharInfo em 1 byte mais 1 ignorado, FR-9 e FR-12 ----
 
-        [Test, Ignore("pending T1.11")]
+        [Test]
         public void CharInfo_ReadsTheSlotFromOneByte_AndIgnoresTheNext()
         {
             const int SlotOffset = 138;

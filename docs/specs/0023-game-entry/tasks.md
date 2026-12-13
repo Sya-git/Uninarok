@@ -47,7 +47,7 @@
 - [x] **T1.10** [core] Implementar os pacotes de slot: `0x0B70` CHARACTER_SLOT_MOVED (entrada, tamanho variável) e `0x08D4` CHARACTER_SLOT_MOVE (saída, 8 bytes). Remover o Ignore. (FR-12)
   *Done when:* os casos desses dois pacotes passam; as linhas estão no `INDEX.md` em ordem de ID.
 
-- [ ] **T1.11** [core] Ler o slot do `CharInfo` como 1 byte mais 1 byte ignorado, mantendo 175 bytes. Atualizar `docs/data/CharInfo.md` no mesmo commit. Remover o Ignore do caso de slot. (FR-9, FR-12)
+- [x] **T1.11** [core] Ler o slot do `CharInfo` como 1 byte mais 1 byte ignorado, mantendo 175 bytes. Atualizar `docs/data/CharInfo.md` no mesmo commit. Remover o Ignore do caso de slot. (FR-9, FR-12)
   *Done when:* o caso de slot de 1 byte passa; `docs/data/CharInfo.md` descreve os dois bytes.
 
 - [ ] **T1.12** [core] Implementar `0x0B72` CHARACTER_PAGE_DATA (tamanho variável: `len.W` e registros de personagem em `CharInfo`). Remover o Ignore. (FR-9, FR-15)
