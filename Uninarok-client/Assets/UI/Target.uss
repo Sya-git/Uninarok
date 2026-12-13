@@ -20,3 +20,34 @@
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(0, 0, 0);
 }
+
+/* SPEC-0021 FR-13, FR-14 (PLAN-0021 4.8): aviso de coleta, no alto e centro da HUD. */
+.pickup-notice {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15%;
+    align-items: center;
+}
+
+.pickup-notice__box {
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.pickup-notice__icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+}
+
+.pickup-notice__text {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(255, 255, 255);
+}

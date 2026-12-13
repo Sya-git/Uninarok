@@ -164,7 +164,7 @@
 - [x] **T5.3** [core] Implementa `PickupMessages.MessageId(byte result)` (plano §4.8: 1→53, 2→52, 4→220, 5→221, 6→53, 7→279, outro→53; **Lead** conferido contra os textos do CSV) e `OwnCombat.PickupRefused`, disparado em `OnPickupAnswer` depois da única repetição, sem mudar `PickupAnswered`. Remove o `Ignore`. (FR-14)
   *Done when:* `OwnCombat_PickupRefused_OnlyAfterRetry` passa e um teste de caso (na mesma classe de teste) confirma os sete mapeamentos da tabela.
 
-- [ ] **T5.4** [core] Cria `PickupNoticeView` na `HudLayer`, centro-alto, sem pegar ponteiro: ganho = ícone (`ItemIconCache`, atualiza quando a versão muda) + `FullName` + mensagem 696; recusa = só o texto da mensagem. Aviso novo substitui o atual e reinicia o tempo; some após `NoticeSeconds`. Escreve `PickupNotice_Replaces_AndExpires` (PlayMode). (FR-13, FR-14)
+- [x] **T5.4** [core] Cria `PickupNoticeView` na `HudLayer`, centro-alto, sem pegar ponteiro: ganho = ícone (`ItemIconCache`, atualiza quando a versão muda) + `FullName` + mensagem 696; recusa = só o texto da mensagem. Aviso novo substitui o atual e reinicia o tempo; some após `NoticeSeconds`. Escreve `PickupNotice_Replaces_AndExpires` (PlayMode). (FR-13, FR-14)
   *Done when:* `PickupNotice_Replaces_AndExpires` passa.
 
 - [ ] **T5.5** [quick] `TargetBinder` assina `ItemAdded` e `PickupRefused` quando `World.Session` existe e os cancela em `OnDestroy`; `MapChanged` e `WorldLeft` escondem o aviso. (FR-13, FR-14)
