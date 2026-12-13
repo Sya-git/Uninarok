@@ -110,7 +110,7 @@
 - [x] **T5.1** [quick] Expor `public UiEscapeStack Escape => _escape;` em `Scripts/World/UI/UiWorldBinder.cs`. (FR-4)
   *Done when:* a propriedade existe, o projeto compila e o comportamento do `Esc` atual não muda.
 
-- [ ] **T5.2** [quick] Acrescentar ao mapa `World` de `Scripts/World/View/WorldInputActions.inputactions` as ações `DialogSpace` (Espaço), `DialogUp` (seta para cima) e `DialogDown` (seta para baixo), sem renomear as existentes. (FR-4, FR-5)
+- [x] **T5.2** [quick] Acrescentar ao mapa `World` de `Scripts/World/View/WorldInputActions.inputactions` as ações `DialogSpace` (Espaço), `DialogUp` (seta para cima) e `DialogDown` (seta para baixo), sem renomear as existentes. (FR-4, FR-5)
   *Done when:* as três ações estão no mapa `World` com esses bindings, e as ações existentes continuam.
 
 - [ ] **T5.3** [core] Criar `NpcTextBoxView` e `NpcDialog.uss` (fundo claro e borda das três caixas em USS, sem imagem, D15): bloco na `HudLayer` com `UiDragMover` (sem título nem X), classe `ui-blocks-world`, posição por `UiRoot.Positions` com id `NpcDialog.Text`. Dentro, `ScrollView` com `Label` em rich text, que rola ao fim quando chega fala; botão Avançar ou Fechar conforme `Prompt`. Botões e rolagens com `focusable = false`; rótulos com `PickingMode.Ignore`. (FR-3, FR-4, FR-10)
