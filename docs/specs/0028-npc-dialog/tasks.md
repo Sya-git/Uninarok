@@ -24,7 +24,7 @@
 - [x] **T1.2** [core] Implementar `WireText.ReadString` e `WriteString` em `Scripts/Networking/Runtime/Text/WireText.cs`; remover o `Ignore` de `WireTextTests`. (FR-3, FR-6)
   *Done when:* `WireTextTests` passa por completo.
 
-- [ ] **T1.3** [core] Escrever os testes de pacotes NPC em `PacketDecodeTests.Npc`, um caso por pacote, com `[Ignore("pending T1.x")]` conforme a fase que o implementa: decodificação dos 12 de entrada e bytes dos 8 de saída, com acentos em `0x00B4` e `0x00B7`. Campos conforme plano §4.1. (FR-1 a FR-7, FR-11, FR-12)
+- [x] **T1.3** [core] Escrever os testes de pacotes NPC em `PacketDecodeTests.Npc`, um caso por pacote, com `[Ignore("pending T1.x")]` conforme a fase que o implementa: decodificação dos 12 de entrada e bytes dos 8 de saída, com acentos em `0x00B4` e `0x00B7`. Campos conforme plano §4.1. (FR-1 a FR-7, FR-11, FR-12)
   *Done when:* `PacketDecodeTests.Npc` existe com um caso para cada pacote da §4.1, todos ignorados, e o projeto compila.
 
 - [ ] **T1.4** [core] Implementar os pacotes de diálogo `NPC_DIALOG_TEXT` (0x00B4), `NPC_DIALOG_NEXT` (0x00B5), `NPC_DIALOG_CLOSE` (0x00B6), `NPC_DIALOG_MENU` (0x00B7) e `NPC_DIALOG_CLEAR` (0x08D6): constantes em `PacketIds` na posição ordenada, classes em `Packets/In/Map/`, docs em `docs/specs/0001-networking-core/Packets/In/MapServer/` e linhas em `INDEX.md`. Remover os `Ignore` desses casos. (FR-3, FR-4, FR-5)
