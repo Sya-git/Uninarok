@@ -153,9 +153,9 @@ namespace Uninarok.World.PlayTests
         // ---- testes ----
 
         [UnityTest, Category("NeedsData")]
-        public IEnumerator UnitPicker_MinArea_60Unit_30Item()
+        public IEnumerator UnitPicker_MinArea_90Unit_50Item()
         {
-            Assert.AreEqual((60f, 30f), (_settings.UnitClickAreaPx, _settings.ItemClickAreaPx), "os padrões do FR-15");
+            Assert.AreEqual((90f, 50f), (_settings.UnitClickAreaPx, _settings.ItemClickAreaPx), "os padrões do FR-15");
             Poring(1, 20, 22);
             _model.AddItem(501, 501, true, 60, 22, 6, 6, 1);
             _presenter.Sync(_model);
@@ -174,16 +174,17 @@ namespace Uninarok.World.PlayTests
                 AssertHit(at + new Vector2(25f, 0f), 1, TargetKind.Monster, TargetHit.Drawing, "25 px ao lado do monstro");
                 AssertHit(at + new Vector2(0f, 25f), 1, TargetKind.Monster, TargetHit.Drawing, "25 px acima do monstro");
                 AssertHit(at - new Vector2(25f, 25f), 1, TargetKind.Monster, TargetHit.Drawing, "o canto da área do monstro");
-                AssertMiss(at + new Vector2(35f, 0f), "fora dos 60 px, ao lado");
-                AssertMiss(at + new Vector2(0f, 35f), "fora dos 60 px, acima");
+                AssertHit(at + new Vector2(40f, 0f), 1, TargetKind.Monster, TargetHit.Drawing, "40 px ao lado do monstro");
+                AssertMiss(at + new Vector2(50f, 0f), "fora dos 90 px, ao lado");
+                AssertMiss(at + new Vector2(0f, 50f), "fora dos 90 px, acima");
 
                 var item = ItemRect(501);
                 Assert.Less(Mathf.Max(item.width, item.height), 20f, "o desenho é menor que a área");
                 at = item.center;
-                AssertHit(at + new Vector2(12f, 0f), 501, TargetKind.Item, TargetHit.Drawing, "12 px ao lado do item");
-                AssertHit(at + new Vector2(0f, 12f), 501, TargetKind.Item, TargetHit.Drawing, "12 px acima do item");
-                AssertMiss(at + new Vector2(25f, 0f), "a 25 px do centro do item não o pega");
-                AssertMiss(at + new Vector2(0f, 25f), "nem acima");
+                AssertHit(at + new Vector2(20f, 0f), 501, TargetKind.Item, TargetHit.Drawing, "20 px ao lado do item");
+                AssertHit(at + new Vector2(0f, 20f), 501, TargetKind.Item, TargetHit.Drawing, "20 px acima do item");
+                AssertMiss(at + new Vector2(40f, 0f), "a 40 px do centro do item não o pega");
+                AssertMiss(at + new Vector2(0f, 40f), "nem acima");
             }
         }
 
@@ -269,8 +270,8 @@ namespace Uninarok.World.PlayTests
             Vector2 at = _camera.WorldToScreenPoint(view.transform.position);
             AssertHit(at, 3, TargetKind.Portal, TargetHit.Drawing, "na posição do portal");
             AssertHit(at + new Vector2(25f, 25f), 3, TargetKind.Portal, TargetHit.Drawing, "dentro da área mínima");
-            AssertMiss(at + new Vector2(35f, 0f), "fora da área, ao lado");
-            AssertMiss(at - new Vector2(0f, 35f), "fora da área, abaixo");
+            AssertMiss(at + new Vector2(50f, 0f), "fora da área, ao lado");
+            AssertMiss(at - new Vector2(0f, 50f), "fora da área, abaixo");
             AssertMiss(new Vector2(5f, 5f), "portal não é acertado pela célula", 20, 22);
         }
 

@@ -330,7 +330,7 @@ Rodar só os testes da tarefa. **TF** = test-first. **Dados** = precisa dos arqu
 | `RoItemTable_ReadsNamesAndSlots`, `ItemDatabase_FullName_RefineSlotsUnidentified` | EditMode | sim | não |
 | `ItemDataImport_RedPotion_NameAndIcon`, `TitleImport_ReadsTable` | EditMode | não | sim |
 | `TargetRules_Order_MonsterItemNpc`, `_DrawingBeatsCell_ThenDepth`, `_DeadMonsterInvisible_NotTarget`, `_DeadPlayer_Target`, `_Support_PlayersFirst`, `_Offensive_NoItemsNpcs`, `_GroundSkill_None` | EditMode | sim | não |
-| `UnitPicker_MinArea_60Unit_30Item`, `_CellHit_Monster`, `_PlayerDoesNotHideItem`, `_Portal_NoSprite`, `_300Units_AllocatesNothing` (substituem `NearestUnit_PlayerHidesMonster`) | PlayMode | sim | não |
+| `UnitPicker_MinArea_90Unit_50Item`, `_CellHit_Monster`, `_PlayerDoesNotHideItem`, `_Portal_NoSprite`, `_300Units_AllocatesNothing` (substituem `NearestUnit_PlayerHidesMonster`) | PlayMode | sim | não |
 | `OwnInput_PressNpc_RaisesNpcPressed_NoWalk`, `_PressItem_HoldDrag_NoWalk`, `_PressMonster_Hold_SameTarget`, `_ShiftOverTarget_Turns`, `_PressPlayerOrPortal_Walks` | EditMode | sim | não |
 | `OwnInput_CursorPerTarget`, `_Cursor_RotateOverUiSkillPrecedence` | EditMode | não | não |
 | `OwnCombat_SendPickUp_FacesItem`, `OwnCombat_PickupRefused_OnlyAfterRetry`, `WorldSession_ItemAdded_OnSuccessOnly` | EditMode | sim | não |
