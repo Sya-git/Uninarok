@@ -102,7 +102,7 @@
 - [x] **T4.5** [core] Criar `NpcIllustrationCache` (`Uninarok.World.UI`): carrega sob demanda pelo endereço (tira `.bmp` ou `.png` do nome recebido e passa a minúsculas), mantém um único handle, libera na troca de ilustração, em `Release()` (chamado em `WorldLeft` e no `OnDestroy` pelo binder). Resposta atrasada de nome que já não vale é liberada. Falha: um `LogWarning` por nome, sem imagem. (FR-7)
   *Done when:* o projeto compila; o comportamento de troca e liberação é coberto em `NpcDialogViewTests` (T5.9).
 
-- [ ] **T4.6** [core] (owner) Criar `RoNpcImporterTests` (`RoImport`): peças do skin e uma ilustração (`kafra_01`), lidas do GRF. (FR-4, FR-7)
+- [x] **T4.6** [core] (owner) Criar `RoNpcImporterTests` (`RoImport`): peças do skin e uma ilustração (`kafra_01`), lidas do GRF. (FR-4, FR-7)
   *Done when:* `RoNpcImporterTests` passa com o GRF disponível.
 
 ## Fase 5: Vistas, binder e teclado (plano P5)
