@@ -4,6 +4,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
+using Uninarok.Audio;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
@@ -21,6 +22,7 @@ namespace Uninarok.Front
     public sealed class FrontController : MonoBehaviour
     {
         const string BlocksWorldClass = "ui-blocks-world";
+        const string LoginTrack = "01";
 
         // Vazio: o da cena.
         public NetworkClient Client;
@@ -47,6 +49,9 @@ namespace Uninarok.Front
         internal ClientMessageTable Messages { get; set; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
+
+        // Um teste traz o próprio player, antes do Start; nulo: o do SoundSystem.
+        internal IMusicPlayer Music { get; set; }
 
         // Teclas da tela visível: não disparam em Loading/None nem com diálogo.
         internal event Action TabPressed;
@@ -190,8 +195,14 @@ namespace Uninarok.Front
             _login.FocusEmptyField();
         }
 
+        static bool PlaysLoginMusic(FrontScreen screen)
+            => screen == FrontScreen.Login || screen == FrontScreen.ServerList || screen == FrontScreen.Characters;
+
         void Show(FrontScreen screen)
         {
+            // FR-19, PLAN-0023 4.13: só ao vir de fora dessas telas. Vem do LateUpdate, depois do CloseSession que o
+            // WorldSoundBinding faz dentro do StateChanged.
+            if (PlaysLoginMusic(screen) && !PlaysLoginMusic(Current)) (Music ?? SoundSystem.Music).PlayTrack(LoginTrack);
             Current = screen;
             _root.style.display = screen == FrontScreen.None ? DisplayStyle.None : DisplayStyle.Flex;
             _login.SetVisible(screen == FrontScreen.Login);

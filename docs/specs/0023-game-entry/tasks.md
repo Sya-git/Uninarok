@@ -139,7 +139,7 @@
 - [x] **T3.10** [core] Implementar o aviso de falha e queda: um único `Dialogs.Message` com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` e tela de login; janelas, unidades, cena e sons saem pelo caminho existente. Recusa de login volta ao login sem nova tentativa. (FR-4, FR-18)
   *Done when:* `FrontFlowPlayTests.FailureShowsOnceAndReturnsToLogin` passa.
 
-- [ ] **T3.11** [core] Fazer `FrontController` chamar `SoundSystem.Music.PlayTrack("01")` ao mostrar Login, ServerList ou Characters; a mesma faixa não reinicia. A chamada ocorre no `LateUpdate`, depois do `CloseSession` do `WorldSoundBinding`. (FR-19)
+- [x] **T3.11** [core] Fazer `FrontController` chamar `SoundSystem.Music.PlayTrack("01")` ao mostrar Login, ServerList ou Characters; a mesma faixa não reinicia. A chamada ocorre no `LateUpdate`, depois do `CloseSession` do `WorldSoundBinding`. (FR-19)
   *Done when:* `FrontFlowPlayTests.MusicStartsOnceAcrossFrontScreens` passa (uma única chamada ao passar de Login para ServerList e Characters).
 
 - [ ] **T3.12** [core] Fazer os botões do `Uninarok.Front` e do `UiDialogs` tocarem `data/wav/버튼소리.wav` pelo sistema de som da SPEC-0013, o mesmo caminho que a 0022 usa. (FR-21)

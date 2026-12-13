@@ -5,6 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Front",
+        "Uninarok.Audio",
+        "Uninarok.Audio.Testing",
         "Uninarok.ClientData",
         "Uninarok.Networking",
         "Uninarok.Networking.Core",

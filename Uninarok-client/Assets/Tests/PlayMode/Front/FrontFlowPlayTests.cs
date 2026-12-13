@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Unity.Collections;
+using Uninarok.Audio.Testing;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Data;
@@ -19,7 +20,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-4, FR-6, FR-18; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-4, FR-6, FR-18, FR-19; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -34,6 +35,7 @@ namespace Uninarok.Front.PlayTests
         UiRoot _root;
         FrontController _front;
         bool _mapReady;
+        FakeMusicPlayer _music;
 
         [UnitySetUp]
         public IEnumerator SetUpFront()
@@ -63,6 +65,8 @@ namespace Uninarok.Front.PlayTests
             messages.Texts[3] = LostText;
             messages.Texts[7] = WrongPasswordText;
             _front.Messages = messages;
+            _music = new FakeMusicPlayer();
+            _front.Music = _music;
             _front.Connect(_flow, () => _mapReady);
             frontObject.SetActive(true);
             yield return Frames();
@@ -221,6 +225,37 @@ namespace Uninarok.Front.PlayTests
             yield return Confirm();
             Assert.AreEqual(connects, _client.Connects, "reconexão");
             CollectionAssert.IsEmpty(_flow.Context.Servers, "sessão anterior");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        [UnityTest]
+        public IEnumerator MusicStartsOnceAcrossFrontScreens()
+        {
+            yield return LogInWithServers();
+            AssertScreen(FlowState.ServerSelection, FrontScreen.ServerList);
+            _flow.SelectServer(0);
+            _client.RaiseConnected();
+            _client.Deliver(EmptyCharacterList());
+            _client.Deliver(PinPassed());
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            CollectionAssert.AreEqual(new[] { "PlayTrack 01" }, _music.Calls);
+
+            // Vindo do jogo, a música de login é pedida de novo.
+            Assert.IsTrue(_flow.SelectCharacter(0));
+            _client.Deliver(MapAccepted());
+            _client.RaiseConnected();
+            _client.Deliver(AuthenticationAccepted());
+            _flow.MapLoaded();
+            _mapReady = true;
+            yield return Frames();
+            AssertScreen(FlowState.InGame, FrontScreen.None);
+            _mapReady = false;
+            _client.RaiseDisconnected();
+            yield return Frames();
+            AssertScreen(FlowState.Disconnected, FrontScreen.Login);
+            CollectionAssert.AreEqual(new[] { "PlayTrack 01", "PlayTrack 01" }, _music.Calls);
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
