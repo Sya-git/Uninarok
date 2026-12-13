@@ -66736,6 +66736,105 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/loading00.jpg",
+            "SourceHash": "62e84c0c15af8f10a751ec226887efd003c393477dd26b856d3c87253c0196e8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading00.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading01.jpg",
+            "SourceHash": "466af854902c2aba5ed7b6b5057e8619d7b401d0a049c3a4abc58b2c36c23037",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading02.jpg",
+            "SourceHash": "e06ddf39ec87743a40d5329da244024cb75cba527654ee02d76a600164f0ac35",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading03.jpg",
+            "SourceHash": "0ab59e97a5435524ad225e09b816617710181861b0a24f7f3f4e5811e53ebc77",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading04.jpg",
+            "SourceHash": "62e84c0c15af8f10a751ec226887efd003c393477dd26b856d3c87253c0196e8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading04.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading05.jpg",
+            "SourceHash": "466af854902c2aba5ed7b6b5057e8619d7b401d0a049c3a4abc58b2c36c23037",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading05.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading06.jpg",
+            "SourceHash": "1270c560b5f84881c219157443e8719597d8065d5d266c40abb9f48e57855179",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading06.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading07.jpg",
+            "SourceHash": "cd82a540fa9c99c69cb20663c8768effd9d65c056247afaa565cb76f1f00b056",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading07.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading08.jpg",
+            "SourceHash": "70eb8d46e23969da8fd6dfbfbd3b08e7d43cbad3bc940952f8ad619c3cc0ba30",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading08.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading09.jpg",
+            "SourceHash": "3ff726f07b794f3c340005cd4d1afb1e51572d097c242c8fbe3fcc356469a1e3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading09.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/loading10.jpg",
+            "SourceHash": "ab568666831a9a796fc51cfcae34d4438e6bd4d13bec04e6438f55d680d90a48",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/loading10.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/login_interface/btn_cancel.bmp",
             "SourceHash": "9f82eebe330637962a5460ef1e291477b3ec8ba5ecc03876939fa4ea7ad5997a",
             "Rules": 2,

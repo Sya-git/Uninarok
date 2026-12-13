@@ -208,3 +208,59 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e5984ea2100ea634596b5ded16b83539, type: 3}
   - {fileID: 21300000, guid: e6790d499859e1040b2c7c3833756c30, type: 3}
   - {fileID: 21300000, guid: 467a9e6a07ded6442bf06ce16a0ed8f2, type: 3}
+  LoadingImages:
+  - m_AssetGUID: 7ef3d4668d4d03d4e8c45bf256f77bcf
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 23836f617b8ba7f4480b23b594a61231
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: e10a482b736fa984b81b348bd7b4a5ad
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 915214b33f0d4b24dadfa8682a55f332
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 98ca6a074fbd2e44692dde4183c1ed18
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d5c239cefa2789b49975891d5222085b
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8305280311e66694ba0295fe02077012
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d75c930cff652ba429659d0a8ae313df
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: eb319b2937226f44aa96ed2981706c2e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 1a56693baa967264abaf88d287d60654
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: c6b2b2b1ec628834f874c8a3ecef6ca2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
