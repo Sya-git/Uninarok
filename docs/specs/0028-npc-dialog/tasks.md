@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **How to use this file**
 - Pré-requisitos já entregues, não recriar: tarefa base, 0021 (`OwnInput.NpcPressed`, cursor, `ItemDatabase`) e 0023 (`UiRoot.Keyboard`, `UiDialogs`).

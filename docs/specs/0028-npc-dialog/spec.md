@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing |
+| **Status** | Implemented |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0021](../0021-world-interaction/spec.md) (clique e cursores), [SPEC-0023](../0023-game-entry/spec.md) (caixas de diálogo e teclado), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (sessão, cursor, clique no mundo), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
@@ -31,18 +31,18 @@ NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, t
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | Sobre um NPC o cursor é o de conversa. Clicar nele inicia a conversa, sem andar até ele. | Clicar na Kafra à vista abre a caixa com o texto dela. | Pendente |
-| FR-2 | M | A conversa que o servidor inicia sozinho (ao pisar numa área ou usar um item) abre do mesmo jeito. | Entrar na área de um NPC que fala ao toque abre a caixa. | Pendente |
-| FR-3 | M | A caixa de texto mostra as falas com as cores e os acentos enviados. As falas se acumulam, com rolagem, até o jogador avançar. | Um trecho colorido aparece na cor certa. | Pendente |
-| FR-4 | M | O botão de avançar pede a continuação e limpa o texto. O botão de fechar encerra a conversa. `Enter` e `Espaço` acionam o que estiver visível, mesmo com o chat sempre focado; `Esc` fecha quando há botão de fechar. | Uma fala de 3 páginas é lida só com `Enter`. | Pendente |
-| FR-5 | M | As opções aparecem em uma lista, com OK e Cancelar. Escolhe-se por duplo clique, OK ou `Enter`; as setas mudam a seleção; Cancelar e `Esc` desistem. | Escolher a segunda opção leva à resposta dela. | Pendente |
-| FR-6 | M | O NPC pode pedir um número ou um texto, digitado em uma caixa e confirmado por OK ou `Enter`. O número só aceita dígitos. Digitar não aciona atalhos. | Informar `100` num NPC que pede um número envia 100. | Pendente |
-| FR-7 | S | A ilustração enviada pelo NPC aparece na posição pedida (cantos inferiores, centro inferior ou centro) e some ao fim da conversa. | A Kafra aparece no canto inferior direito. | Pendente |
-| FR-8 | M | Durante a conversa o personagem não anda, não ataca, não pega item e não usa skill. Clicar em outro NPC não faz nada. | Clicar no chão com a caixa aberta não move o personagem. | Pendente |
-| FR-9 | M | A conversa fecha quando o servidor manda, na troca de mapa e ao morrer. | Uma Kafra que teleporta não deixa caixa aberta no mapa novo. | Pendente |
-| FR-10 | M | As caixas são arrastáveis e têm a posição lembrada, sem barra de título nem X, como no original. | Mover a caixa e falar de novo a mostra no mesmo lugar. | Pendente |
-| FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0029), o pedido de abrir uma é encerrado e o personagem volta a agir. O mesmo vale para o pedido de abrir o armazém, enquanto não houver a janela (SPEC-0030). | Falar com um vendedor, ou escolher o armazém na Kafra, não deixa o personagem preso. | Pendente |
-| FR-12 | M | Quando o script pede uma barra de progresso, o cliente espera o tempo pedido e responde, sem desenhar a barra. | Um script com barra de progresso continua depois do tempo, sem prender o personagem. | Pendente |
+| FR-1 | M | Sobre um NPC o cursor é o de conversa. Clicar nele inicia a conversa, sem andar até ele. | Clicar na Kafra à vista abre a caixa com o texto dela. | Implementado |
+| FR-2 | M | A conversa que o servidor inicia sozinho (ao pisar numa área ou usar um item) abre do mesmo jeito. | Entrar na área de um NPC que fala ao toque abre a caixa. | Implementado |
+| FR-3 | M | A caixa de texto mostra as falas com as cores e os acentos enviados. As falas se acumulam, com rolagem, até o jogador avançar. | Um trecho colorido aparece na cor certa. | Implementado |
+| FR-4 | M | O botão de avançar pede a continuação e limpa o texto. O botão de fechar encerra a conversa. `Enter` e `Espaço` acionam o que estiver visível, mesmo com o chat sempre focado; `Esc` fecha quando há botão de fechar. | Uma fala de 3 páginas é lida só com `Enter`. | Implementado |
+| FR-5 | M | As opções aparecem em uma lista, com OK e Cancelar. Escolhe-se por duplo clique, OK ou `Enter`; as setas mudam a seleção; Cancelar e `Esc` desistem. | Escolher a segunda opção leva à resposta dela. | Implementado |
+| FR-6 | M | O NPC pode pedir um número ou um texto, digitado em uma caixa e confirmado por OK ou `Enter`. O número só aceita dígitos. Digitar não aciona atalhos. | Informar `100` num NPC que pede um número envia 100. | Implementado |
+| FR-7 | S | A ilustração enviada pelo NPC aparece na posição pedida (cantos inferiores, centro inferior ou centro) e some ao fim da conversa. | A Kafra aparece no canto inferior direito. | Implementado |
+| FR-8 | M | Durante a conversa o personagem não anda, não ataca, não pega item e não usa skill. Clicar em outro NPC não faz nada. | Clicar no chão com a caixa aberta não move o personagem. | Implementado |
+| FR-9 | M | A conversa fecha quando o servidor manda, na troca de mapa e ao morrer. | Uma Kafra que teleporta não deixa caixa aberta no mapa novo. | Implementado |
+| FR-10 | M | As caixas são arrastáveis e têm a posição lembrada, sem barra de título nem X, como no original. | Mover a caixa e falar de novo a mostra no mesmo lugar. | Implementado |
+| FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0029), o pedido de abrir uma é encerrado e o personagem volta a agir. O mesmo vale para o pedido de abrir o armazém, enquanto não houver a janela (SPEC-0030). | Falar com um vendedor, ou escolher o armazém na Kafra, não deixa o personagem preso. | Implementado |
+| FR-12 | M | Quando o script pede uma barra de progresso, o cliente espera o tempo pedido e responde, sem desenhar a barra. | Um script com barra de progresso continua depois do tempo, sem prender o personagem. | Implementado |
 
 ## 5. Critérios de sucesso
 

@@ -163,3 +163,6 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0028 T4.1) `Tests/EditMode/Networking/WireTextTests.ReadAndWrite_AllocateNoManagedMemory` falhou em duas execuções seguidas de `--filter WireTextTests` (acusa alocação de GC), sem mudança local em `WireText` nem no teste.
 - (SPEC-0028 T5.4) `Tests/PlayMode/World/RestartPromptViewPlayTests.RestartPromptView_TwoButtons` falha com `unity test` em batch mode: o mouse simulado do Input System não chega ao UI Toolkit.
 - (SPEC-0028 T5.8) `UiWorldBinder`: com um campo de texto focado (o chat da 0022) o `Esc` não é lido (`HotkeysAllowed` falso), então não aciona o Fechar nem o Cancelar da conversa com NPCs; rever na 0022 (PLAN-0028 §7).
+- (SPEC-0028 fecho) `unity test` em batch mode: os testes PlayMode de arrasto, clique e carregamento de sprites falham em `World` (10 classes), `UI` e `Front`, com as mesmas contagens na `main`; `SkillWindowPortraitPlayTests` não termina (`WaitForEndOfFrame` não dispara em batch). No editor não foram repetidos.
+- (SPEC-0028 fecho) `TargetBinderPlayTests` em batch: `DestroyedBeforeTheLoadsEnd` falha sempre e `HoverWithoutServer` de forma intermitente, na `main` e na branch.
+- (SPEC-0028 fecho) Critério §5 "caixa aberta e parada não gera lixo por frame": conferido só por leitura do código, sem medição; falta um teste de alocação.
