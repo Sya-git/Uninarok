@@ -64,7 +64,7 @@
 - [x] **T3.2** [core] Criar `ActionLock` (`[Flags] byte`, `None`, `NpcDialog`, `ChatRoom`) em `Scripts/World/Npc/ActionLock.cs`; em `OwnCharacter`, `Locked` e `SetLock(ActionLock, bool)`; `CheckWalk` devolve `WalkRequestResult.Locked` (novo, no fim). Conferir os `switch` existentes. Remover os `Ignore` de andar. (FR-8)
   *Done when:* os casos de andar passam; `WalkRequestResult` tem `Locked` no fim.
 
-- [ ] **T3.3** [core] `OwnCombat.Attack` devolve `AttackResult.Locked` (novo, no fim) e `OwnCombat.PickUp` devolve `false` com a trava. Conferir os `switch` existentes. Remover os `Ignore` de atacar e pegar. (FR-8)
+- [x] **T3.3** [core] `OwnCombat.Attack` devolve `AttackResult.Locked` (novo, no fim) e `OwnCombat.PickUp` devolve `false` com a trava. Conferir os `switch` existentes. Remover os `Ignore` de atacar e pegar. (FR-8)
   *Done when:* os casos de atacar e pegar passam.
 
 - [ ] **T3.4** [core] `OwnSkillUse.CheckOwn` devolve `SkillUseResult.Locked` (novo, no fim), cobrindo `Choose`, `UseOnUnit`, `UseOnCell` e `UseFromItem`. Na transição de livre para travado: envia `STOP_ATTACK` se há ataque pedido, `Combat.Cancel()` e `SkillUse.Cancel()` (plano §4.3). Remover os `Ignore` restantes. (FR-8)

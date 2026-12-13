@@ -155,6 +155,7 @@ namespace Uninarok.World
         {
             continuous |= NoCtrl;
             if (_flow.State != FlowState.InGame || !_session.Own.TryGet(out var model, out int own)) return AttackResult.NotInGame;
+            if (_session.Own.Locked) return AttackResult.Locked; // SPEC-0028 FR-8
             if (model[own].State == EntityState.Dead) return AttackResult.Dead;
             if (model[own].State == EntityState.Sitting) return AttackResult.Sitting;
             if (!IsAttackable(model, id, out _)) return AttackResult.NotAttackable;
@@ -189,11 +190,12 @@ namespace Uninarok.World
 
         /// <summary>
         /// A click on an item on the ground (FR-10): within two cells and standing, it is asked for now; else the own character
-        /// walks to the first cell of the path within two cells and asks when the walk ends. False when nothing was asked for.
+        /// walks to the first cell of the path within two cells and asks when the walk ends. False when nothing was asked for,
+        /// also with the character locked (SPEC-0028 FR-8).
         /// </summary>
         public bool PickUp(uint itemId)
         {
-            if (!_session.Own.TryGet(out var model, out int own) || model[own].State != EntityState.Standing) return false;
+            if (!_session.Own.TryGet(out var model, out int own) || _session.Own.Locked || model[own].State != EntityState.Standing) return false;
             if (!model.TryGetSlot(itemId, out int item) || !model[item].IsItem) return false;
             Idle();
             _item = itemId;

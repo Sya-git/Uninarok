@@ -79,7 +79,7 @@ namespace Uninarok.World.Tests
 
         // ---- atacar e pegar ----
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ActionLock_Attack_Locked_SendsNothing()
         {
             _r.Monster(MonsterA, Near, 200);
@@ -92,7 +92,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ActionLock_Attack_Unlocked_SendsAgain()
         {
             _r.Monster(MonsterA, Near, 200);
@@ -102,8 +102,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _r.Count(PacketIds.REQUEST_ACT));
         }
 
-        [TestCase(Near, TestName = "ActionLock_PickUp_Locked_SendsNothing_InReach", IgnoreReason = "pending T3.3")]
-        [TestCase(160, TestName = "ActionLock_PickUp_Locked_SendsNothing_FarItem", IgnoreReason = "pending T3.3")]
+        [TestCase(Near, TestName = "ActionLock_PickUp_Locked_SendsNothing_InReach")]
+        [TestCase(160, TestName = "ActionLock_PickUp_Locked_SendsNothing_FarItem")]
         public void ActionLock_PickUp_Locked_SendsNothing(int x)
         {
             GroundItem(x);
@@ -114,7 +114,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void ActionLock_PickUp_Unlocked_SendsAgain()
         {
             GroundItem(Near);
