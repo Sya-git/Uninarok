@@ -135,6 +135,36 @@ namespace Uninarok.World.Tests
         [TearDown]
         public void TearDown() => _rig.Dispose();
 
+        // ---- itens ganhos ----
+
+        // 0x0B41: índice, quantidade, item, identificado, dano, cartas, local, tipo, resultado, validade a favorito e visual, refino, grau.
+        static ITEM_PICKUP_ACK PickupAck(uint itemId, int amount, bool identified, byte refine, byte result) =>
+            new ITEM_PICKUP_ACK(Hex(Le16(2) + Le16(amount) + Le(itemId) + (identified ? "01" : "00") + "00" + new string('0', 32) + "00000000" + "00" +
+                                    $"{result:X2}" + new string('0', 68) + $"{refine:X2}" + "00"));
+
+        // SPEC-0021 FR-13: só o sucesso avisa; o aviso é da sessão e não depende do modelo de mapa.
+        [Test, Ignore("pending T5.2")]
+        public void WorldSession_ItemAdded_OnSuccessOnly()
+        {
+            var gains = new List<ItemGain>();
+            _rig.ToLoadingMap();
+            _rig.Session.ItemAdded += gains.Add;
+
+            _rig.Client.Deliver(PickupAck(1201, 1, true, 7, 0));
+            Assert.AreEqual(1, gains.Count, "sem modelo de mapa");
+            Assert.AreEqual((1201u, 1, true, (byte)7), (gains[0].ItemId, gains[0].Amount, gains[0].Identified, gains[0].Refine));
+
+            _rig.Session.BeginMap(_rig.Grid);
+            _rig.Flow.MapLoaded();
+            _rig.Client.Deliver(PickupAck(501, 300, false, 0, 0));
+            Assert.AreEqual(2, gains.Count);
+            Assert.AreEqual((501u, 300, false, (byte)0), (gains[1].ItemId, gains[1].Amount, gains[1].Identified, gains[1].Refine));
+
+            foreach (byte result in new byte[] { 1, 2, 4, 5, 6, 7 })
+                _rig.Client.Deliver(PickupAck(501, 1, true, 0, result));
+            Assert.AreEqual(2, gains.Count, "as falhas não avisam ganho");
+        }
+
         // ---- one packet, one change ----
 
         [Test]

@@ -8,6 +8,23 @@ using Uninarok.Networking.Packets.In.Map;
 
 namespace Uninarok.World
 {
+    /// <summary>Um item que entrou no inventário (SPEC-0021 FR-13; PLAN-0021 4.8).</summary>
+    public readonly struct ItemGain
+    {
+        public readonly uint ItemId;
+        public readonly int Amount;
+        public readonly bool Identified;
+        public readonly byte Refine;
+
+        public ItemGain(uint itemId, int amount, bool identified, byte refine)
+        {
+            ItemId = itemId;
+            Amount = amount;
+            Identified = identified;
+            Refine = refine;
+        }
+    }
+
     /// <summary>
     /// Packets to the world model (SPEC-0010 FR-3 to FR-8, FR-15, FR-16; PLAN-0010 4.6): one handler per packet, each one model
     /// call. It owns the model of the current map and feeds the server clock. Handlers are subscribed while the flow is on a map
@@ -260,6 +277,11 @@ namespace Uninarok.World
 
         /// <summary>The server answered a pickup: item id and result as received, 0 is success (SPEC-0011 FR-11).</summary>
         public event Action<uint, byte> PickupAnswered;
+
+#pragma warning disable CS0067 // T5.2 passa a disparar o evento e remove este pragma
+        /// <summary>Um item entrou no inventário: só na resposta de sucesso, mesmo sem modelo de mapa (SPEC-0021 FR-13).</summary>
+        public event Action<ItemGain> ItemAdded;
+#pragma warning restore CS0067
 
         void Raise(in Blow blow) => BlowReceived?.Invoke(blow);
 

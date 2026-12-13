@@ -152,7 +152,7 @@
 
 ## Fase 5: Avisos de coleta
 
-- [ ] **T5.1** [core] TF: escreve `WorldSession_ItemAdded_OnSuccessOnly` e `OwnCombat_PickupRefused_OnlyAfterRetry` (EditMode) com stubs de `ItemGain`, `WorldSession.ItemAdded`, `OwnCombat.PickupRefused` e `PickupMessages.MessageId`. `[Ignore("pending T5.2")]` e `[Ignore("pending T5.3")]`. (FR-13, FR-14)
+- [x] **T5.1** [core] TF: escreve `WorldSession_ItemAdded_OnSuccessOnly` e `OwnCombat_PickupRefused_OnlyAfterRetry` (EditMode) com stubs de `ItemGain`, `WorldSession.ItemAdded`, `OwnCombat.PickupRefused` e `PickupMessages.MessageId`. `[Ignore("pending T5.2")]` e `[Ignore("pending T5.3")]`. (FR-13, FR-14)
   *Done when:* o projeto compila e os dois testes aparecem como ignorados.
 
 - [ ] **T5.2** [core] Implementa `ItemGain` e `ITEM_PICKUP_ACK` lendo `Refine` (hoje pulado). `WorldSession.ItemAdded` dispara só para resultado de sucesso `0x0B41`. Atualiza `Packets/In/MapServer/ITEM_PICKUP_ACK.md` no mesmo commit. Remove o `Ignore`. (FR-13)

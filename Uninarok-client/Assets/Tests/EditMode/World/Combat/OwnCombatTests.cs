@@ -618,5 +618,41 @@ namespace Uninarok.World.Tests
             Run(1000);
             Assert.AreEqual(1, _info.Count, "an answer with nothing asked for is not reported");
         }
+
+        // SPEC-0021 FR-14: a recusa só é avisada quando o pedido é desistido, com o resultado como veio.
+        [Test, Ignore("pending T5.3")]
+        public void OwnCombat_PickupRefused_OnlyAfterRetry()
+        {
+            var refused = new List<byte>();
+            Combat.PickupRefused += refused.Add;
+
+            Item(ItemA, 151, 200);
+            Combat.PickUp(ItemA);
+            PickupAnswer(6);
+            Assert.AreEqual(0, refused.Count, "a primeira falha é repetida sem aviso");
+            Run(450);
+            Assert.AreEqual(2, Count(PacketIds.PICKUP_ITEM));
+            Assert.AreEqual(0, refused.Count, "a repetição ainda não foi respondida");
+            PickupAnswer(2);
+            CollectionAssert.AreEqual(new byte[] { 2 }, refused, "o resultado da última resposta");
+            PickupAnswer(2);
+            Run(1000);
+            Assert.AreEqual(1, refused.Count, "resposta sem pedido próprio");
+
+            refused.Clear();
+            Item(ItemB, 149, 200);
+            Combat.PickUp(ItemB);
+            PickupAnswer(6);
+            Run(450);
+            PickupAnswer(0);
+            Run(1000);
+            Assert.AreEqual(0, refused.Count, "a repetição deu certo");
+
+            Item(ItemC, 150, 201);
+            Combat.PickUp(ItemC);
+            _rig.Client.Deliver(new ITEM_DISAPPEAR(Hex(Le(ItemC))));
+            PickupAnswer(6);
+            CollectionAssert.AreEqual(new byte[] { 6 }, refused, "sem item para repetir, a primeira falha já é a final");
+        }
     }
 }
