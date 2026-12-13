@@ -111,6 +111,8 @@ namespace Uninarok.Networking.Tests
                 // SPEC-0020
                 PacketIds.HOTKEY_LIST,
                 PacketIds.UNIT_NAME_ACK, PacketIds.UNIT_NAME_ACK_NPC,
+                // SPEC-0023
+                PacketIds.PINCODE_MAKESTATE, PacketIds.PINCODE_EDITSTATE, PacketIds.PINCODE_LOGINSTATE3,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);
