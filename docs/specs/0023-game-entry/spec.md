@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved (2026-12-12) |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0001](../0001-networking-core/spec.md) (conexão, fluxo, pacotes), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0006](../0006-rsw-map-scene/spec.md) (mapas), [SPEC-0009](../0009-unit-display/spec.md) (desenho do personagem), [SPEC-0010](../0010-world-session/spec.md) (entrada no mapa), [SPEC-0016](../0016-music/spec.md) (música), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input) |
@@ -39,7 +39,7 @@
 | FR-4 | M | Login recusado mostra a mensagem do cliente para o motivo (senha errada, conta inexistente, bloqueada até uma data, servidor cheio etc.) e volta ao login, sem nova tentativa automática. | Senha errada mostra o aviso e permite digitar de novo. | Pendente |
 | FR-5 | S | O endereço do servidor de login é configurável sem recompilar o jogo. | Trocar o endereço muda o servidor acessado. | Pendente |
 | FR-6 | M | A lista de servidores mostra o nome e a lotação ou estado de cada um. Escolhe-se por duplo clique ou `Enter`. Cancelar volta ao login. | A lista de um Hercules local mostra o servidor e leva aos personagens. | Pendente |
-| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Pendente |
+| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. Cancelar a janela volta ao login. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Pendente |
 | FR-8 | M | O servidor pode pedir a criação de um PIN (digitado duas vezes) ou a troca de um vencido (antigo e novo). PIN recusado por ser fraco mostra o motivo. | Uma conta sem PIN cria um e o usa no próximo login. | Pendente |
 | FR-9 | M | A seleção mostra os slots em uma grade de 5 × 3 por página, com setas de página. Cada personagem aparece com sua aparência e nome. O número de slots vem do servidor; slot que a conta não pode usar aparece trancado. | Uma conta com 9 slots mostra os demais trancados. | Pendente |
 | FR-10 | M | O painel mostra, do personagem selecionado: mapa, classe, nível, EXP, HP, SP e os 6 atributos. | Os valores são iguais aos do servidor. | Pendente |
@@ -53,6 +53,7 @@
 | FR-18 | M | Queda de conexão, expulsão, login duplicado, servidor fechado ou tempo esgotado, em qualquer tela ou no jogo, mostram um aviso com o motivo. Confirmar leva ao login, sem janelas, sons ou unidades da sessão anterior. | Fechar o servidor no meio do jogo mostra o aviso e depois o login. | Pendente |
 | FR-19 | M | Login, lista de servidores, PIN, seleção e criação tocam a música de login, sem reiniciar ao passar de uma tela a outra. Ao entrar no mapa ela dá lugar à música dele (SPEC-0016 FR-4). | A música de login toca desde a primeira tela e sai em fade na entrada. | Pendente |
 | FR-20 | S | O auto-login de desenvolvimento (SPEC-0001 FR-15), quando configurado, continua pulando as telas, só no editor e em builds de desenvolvimento (ausente do release). | Sem configuração, um build de desenvolvimento para na tela de login. | Pendente |
+| FR-21 | S | Os botões das telas antes do mapa tocam o som de botão do cliente original. | Clicar em um botão do login toca o som. | Pendente |
 
 ## 5. Critérios de sucesso
 
