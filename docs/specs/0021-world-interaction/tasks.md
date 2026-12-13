@@ -89,7 +89,7 @@
 - [x] **T2.4** [core] TF: escreve os testes PlayMode de `UnitPicker`: `UnitPicker_MinArea_60Unit_30Item`, `_CellHit_Monster`, `_PlayerDoesNotHideItem`, `_Portal_NoSprite` e `_300Units_AllocatesNothing` (substituem `NearestUnit_PlayerHidesMonster`), com stub de `UnitPicker.TryPick`. `[Ignore("pending T2.5")]`. (FR-3, FR-5, FR-15)
   *Done when:* o projeto compila e os cinco testes aparecem como ignorados.
 
-- [ ] **T2.5** [core] Reescreve `UnitPicker.TryPick` (plano §4.3): projeta o `PickRect` da vista em pixels de tela, expande até a área mínima de `WorldSettings`, acerto por célula só para monstro (`RoundToInt(PosX/PosY)`) e item (`CellX/CellY`), sem alocação por frame. Remove `CombatSettings.PickMinPx` (o valor salvo no asset é ignorado). Remove os `Ignore`. (FR-3, FR-5, FR-15)
+- [x] **T2.5** [core] Reescreve `UnitPicker.TryPick` (plano §4.3): projeta o `PickRect` da vista em pixels de tela, expande até a área mínima de `WorldSettings`, acerto por célula só para monstro (`RoundToInt(PosX/PosY)`) e item (`CellX/CellY`), sem alocação por frame. Remove `CombatSettings.PickMinPx` (o valor salvo no asset é ignorado). Remove os `Ignore`. (FR-3, FR-5, FR-15)
   *Done when:* os cinco testes de `UnitPicker` passam e `CombatSettings` não tem mais `PickMinPx`.
 
 - [ ] **T2.6** [core] TF: escreve os testes EditMode de `OwnInput` `OwnInput_PressNpc_RaisesNpcPressed_NoWalk`, `_PressItem_HoldDrag_NoWalk`, `_PressMonster_Hold_SameTarget`, `_ShiftOverTarget_Turns` e `_PressPlayerOrPortal_Walks` (plano §6), com stubs de `NpcPressed`, `HoverTarget`, `CameraInput` e a nova ordem. `[Ignore("pending T2.7")]`. (FR-5, FR-6, FR-16)

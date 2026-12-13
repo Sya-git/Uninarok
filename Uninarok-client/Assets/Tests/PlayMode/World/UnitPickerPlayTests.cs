@@ -152,7 +152,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- testes ----
 
-        [UnityTest, Category("NeedsData"), Ignore("pending T2.5")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator UnitPicker_MinArea_60Unit_30Item()
         {
             Assert.AreEqual((60f, 30f), (_settings.UnitClickAreaPx, _settings.ItemClickAreaPx), "os padrões do FR-15");
@@ -187,7 +187,7 @@ namespace Uninarok.World.PlayTests
             }
         }
 
-        [UnityTest, Category("NeedsData"), Ignore("pending T2.5")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator UnitPicker_CellHit_Monster()
         {
             Poring(1, 20, 22);
@@ -218,7 +218,7 @@ namespace Uninarok.World.PlayTests
             AssertMiss(away, "a célula do passo", 21, 22);
         }
 
-        [UnityTest, Category("NeedsData"), Ignore("pending T2.5")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator UnitPicker_PlayerDoesNotHideItem()
         {
             Novice(2, 20, 22);
@@ -255,7 +255,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual((1u, TargetKind.Monster), (best.Id, best.Kind), "o jogador na frente não esconde o monstro");
         }
 
-        [UnityTest, Category("NeedsData"), Ignore("pending T2.5")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator UnitPicker_Portal_NoSprite()
         {
             _model.Upsert(3, EntityKind.Npc, new EntityLook { Job = 45 }, 200, 20, 22, UninarokDirection.South, HeadDirection.Straight, EntityState.Standing);
@@ -274,7 +274,7 @@ namespace Uninarok.World.PlayTests
             AssertMiss(new Vector2(5f, 5f), "portal não é acertado pela célula", 20, 22);
         }
 
-        [UnityTest, Category("NeedsData"), Ignore("pending T2.5")]
+        [UnityTest, Category("NeedsData")]
         public IEnumerator UnitPicker_300Units_AllocatesNothing()
         {
             for (uint i = 0; i < 300; i++) Poring(100 + i, 5 + (int)(i % 30) * 3, 5 + (int)(i / 30) * 9);

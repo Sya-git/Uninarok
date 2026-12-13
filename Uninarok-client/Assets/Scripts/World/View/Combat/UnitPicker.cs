@@ -3,78 +3,82 @@ using UnityEngine;
 namespace Uninarok.World.View
 {
     /// <summary>
-    /// The unit or ground item under the pointer (SPEC-0011 FR-2, FR-10; PLAN-0011 4.10, D10, D19): for each shown view the ray
-    /// against its pivot's plane, which faces the camera, the point inside its <c>PickRect</c> (taken as at least
-    /// <see cref="MinPx"/> pixels wide and high); the hit nearest to the camera wins. The own character, dead units and invisible
-    /// looks never catch the pointer; other players and NPCs do, so a player in front of a monster hides it. Allocates nothing.
+    /// O alvo sob o ponteiro (SPEC-0021 FR-3, FR-4, FR-5, FR-15; PLAN-0021 4.3): mede cada unidade e item na tela e deixa a
+    /// ordem com o <see cref="TargetRules"/>. Não aloca.
     /// </summary>
     public sealed class UnitPicker
     {
-        /// <summary>The smallest size of a rectangle on the screen, in pixels (<c>CombatSettings.PickMinPx</c>).</summary>
-        public float MinPx { get; set; } = 24f;
-
-        /// <summary>The id of the nearest unit or item under <paramref name="pointer"/> (screen pixels); false when none.</summary>
-        public bool TryPick(WorldPresenter presenter, WorldModel model, Camera camera, Vector2 pointer, out uint id)
+        /// <summary>
+        /// O melhor alvo sob <paramref name="pointer"/> (pixels de tela). Acerta o retângulo do desenho, expandido em volta do
+        /// centro até <paramref name="unitMinPx"/> ou <paramref name="itemMinPx"/>; sem desenho, a área mínima na posição da
+        /// unidade. Monstro e item também são acertados pela célula (<paramref name="cellX"/>, <paramref name="cellY"/>; -1:
+        /// nenhuma). False quando não há alvo.
+        /// </summary>
+        public bool TryPick(WorldPresenter p, WorldModel model, Camera camera, Vector2 pointer, int cellX, int cellY, AimMode mode,
+            float unitMinPx, float itemMinPx, out TargetCandidate best)
         {
-            id = 0;
-            if (presenter == null || model == null || camera == null) return false;
-            var ray = camera.ScreenPointToRay(pointer);
-            var facing = camera.transform.rotation;
-            var inverse = Quaternion.Inverse(facing);
-            var forward = facing * Vector3.forward;
-            var eye = camera.transform.position;
-            // World units per pixel at a distance of 1 (perspective), or at any distance (orthographic).
-            float perPixel = camera.orthographic
-                ? 2f * camera.orthographicSize / Mathf.Max(1, camera.pixelHeight)
-                : 2f * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, camera.pixelHeight);
+            best = default;
+            if (p == null || model == null || camera == null) return false;
+            var view = camera.transform;
+            var right = view.right;
+            var up = view.up;
+            var forward = view.forward;
+            var eye = view.position;
 
-            float best = float.PositiveInfinity;
-            int limit = Mathf.Min(presenter.SlotLimit, model.SlotLimit);
+            int limit = Mathf.Min(p.SlotLimit, model.SlotLimit);
             for (int slot = 0; slot < limit; slot++)
             {
                 if (!model.IsUsed(slot)) continue;
                 ref readonly var e = ref model[slot];
+                var kind = TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsInvisible(e.Look));
+                if (TargetRules.Rank(kind, mode) < 0) continue;
+
                 Vector3 origin;
-                Rect rect;
+                Rect drawing;
                 if (e.IsItem)
                 {
-                    var item = presenter.ItemAt(slot);
-                    if (ReferenceEquals(item, null) || item == null || !item.Loaded) continue;
+                    var item = p.ItemAt(slot);
+                    if (ReferenceEquals(item, null) || item == null) continue;
                     origin = item.transform.position + Vector3.up * item.Height;
-                    rect = item.PickRect;
+                    drawing = item.PickRect;
                 }
                 else
                 {
-                    if (e.Id == model.OwnId || e.State == EntityState.Dead || EntityLookMapping.IsInvisible(e.Look)) continue;
-                    var view = presenter.UnitAt(slot);
-                    if (ReferenceEquals(view, null) || view == null || !view.gameObject.activeInHierarchy) continue;
-                    origin = view.transform.position;
-                    rect = view.PickRect;
+                    var unit = p.UnitAt(slot);
+                    if (ReferenceEquals(unit, null) || unit == null || !unit.gameObject.activeInHierarchy) continue;
+                    origin = unit.transform.position;
+                    drawing = unit.PickRect;
                 }
-                if (rect.width <= 0f || rect.height <= 0f) continue;
 
-                float denominator = Vector3.Dot(ray.direction, forward);
-                if (denominator <= 1e-6f) continue;
-                float t = Vector3.Dot(origin - ray.origin, forward) / denominator;
-                if (t <= 0f || t >= best) continue;
-                var local = inverse * (ray.origin + ray.direction * t - origin);
+                float depth = Vector3.Dot(origin - eye, forward);
+                if (depth <= 0f) continue; // atrás da câmera
 
-                float min = MinPx * perPixel * (camera.orthographic ? 1f : Mathf.Max(0f, Vector3.Dot(origin - eye, forward)));
-                if (rect.width < min) rect = new Rect(rect.center.x - min * 0.5f, rect.y, min, rect.height);
-                if (rect.height < min) rect = new Rect(rect.x, rect.center.y - min * 0.5f, rect.width, min);
-                if (!rect.Contains(new Vector2(local.x, local.y))) continue;
-                best = t;
-                id = e.Id;
+                var hit = TargetHit.None;
+                if (HitsDrawing(camera, pointer, origin, right, up, drawing, e.IsItem ? itemMinPx : unitMinPx)) hit = TargetHit.Drawing;
+                else if (kind == TargetKind.Monster && Mathf.RoundToInt(e.PosX) == cellX && Mathf.RoundToInt(e.PosY) == cellY) hit = TargetHit.Cell;
+                else if (kind == TargetKind.Item && e.CellX == cellX && e.CellY == cellY) hit = TargetHit.Cell;
+                if (hit == TargetHit.None) continue;
+
+                var candidate = new TargetCandidate(e.Id, kind, hit, depth);
+                if (TargetRules.Better(candidate, best, mode)) best = candidate;
             }
-            return id != 0;
+            return best.Id != 0;
         }
 
-        /// <summary>
-        /// O alvo sob o ponteiro (SPEC-0021 FR-3, FR-5, FR-15; PLAN-0021 4.3): <paramref name="cellX"/> e
-        /// <paramref name="cellY"/> são a célula sob o mouse, e as áreas mínimas são em pixels de tela.
-        /// </summary>
-        public bool TryPick(WorldPresenter p, WorldModel model, Camera camera, Vector2 pointer, int cellX, int cellY, AimMode mode,
-            float unitMinPx, float itemMinPx, out TargetCandidate best) =>
-            throw new System.NotImplementedException("T2.5");
+        // O retângulo está no plano do pivô, de frente para a câmera: os dois cantos opostos bastam para projetá-lo.
+        static bool HitsDrawing(Camera camera, Vector2 pointer, Vector3 origin, Vector3 right, Vector3 up, Rect drawing, float minPx)
+        {
+            Vector2 centre, size = Vector2.zero;
+            if (drawing.width > 0f && drawing.height > 0f)
+            {
+                Vector2 min = camera.WorldToScreenPoint(origin + right * drawing.xMin + up * drawing.yMin);
+                Vector2 max = camera.WorldToScreenPoint(origin + right * drawing.xMax + up * drawing.yMax);
+                centre = (min + max) * 0.5f;
+                size = max - min;
+            }
+            else centre = camera.WorldToScreenPoint(origin);
+            return Mathf.Abs(pointer.x - centre.x) <= Mathf.Max(size.x, minPx) * 0.5f
+                && Mathf.Abs(pointer.y - centre.y) <= Mathf.Max(size.y, minPx) * 0.5f;
+        }
     }
 }

@@ -136,12 +136,14 @@ namespace Uninarok.World.View
             if (camera == null) return false;
             var position = _position.ReadValue<Vector2>();
             if (!camera.pixelRect.Contains(position) || IsBlocked(position)) return false;
-            if (World != null && World.Session != null)
-            {
-                if (World.Combat != null) _units.MinPx = World.Combat.PickMinPx;
-                _units.TryPick(World.Presenter, World.Session.Model, camera, position, out unit);
-            }
-            return _picker.TryPick(camera.ScreenPointToRay(position), out x, out y);
+            bool over = _picker.TryPick(camera.ScreenPointToRay(position), out x, out y);
+            // SPEC-0021: o próprio personagem ainda não é alvo aqui, e o modo é sempre o de andar.
+            if (World != null && World.Session != null && World.Settings != null
+                && _units.TryPick(World.Presenter, World.Session.Model, camera, position, over ? x : -1, over ? y : -1, AimMode.Walk,
+                    World.Settings.UnitClickAreaPx, World.Settings.ItemClickAreaPx, out var target)
+                && target.Kind != TargetKind.Own)
+                unit = target.Id;
+            return over;
         }
 
         /// <summary>
