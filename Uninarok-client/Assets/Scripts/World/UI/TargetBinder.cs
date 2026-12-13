@@ -26,6 +26,10 @@ namespace Uninarok.World.UI
         public StyleSheet Styles;
 
         TargetNamesView _view;
+        PickupNoticeView _notice;
+        ItemIconCache _icons;
+        // Sessão à qual os avisos de coleta estão assinados: assina uma vez por sessão.
+        WorldSession _listened;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
         AsyncOperationHandle<ItemDatabase> _itemLoad;
         AsyncOperationHandle<ClientTitleTable> _titleLoad;
@@ -48,6 +52,8 @@ namespace Uninarok.World.UI
 
             _view = gameObject.AddComponent<TargetNamesView>();
             _view.Init(World, Input, Root.WorldLayer, Settings, Styles);
+            _notice = gameObject.AddComponent<PickupNoticeView>();
+            _notice.Init(Root.HudLayer, Settings, Styles);
             World.MapChanged += OnMapChanged;
             World.WorldLeft += OnWorldLeft;
 
@@ -64,6 +70,7 @@ namespace Uninarok.World.UI
         {
             var session = World.Session;
             if (session == null) return;
+            Listen(session);
             bool inMap = session.Model != null;
             uint hover = inMap && Input != null ? Input.HoverTarget : 0;
             uint marked = inMap ? session.Combat.MarkedTarget(World.Clock.Now) : 0;
@@ -77,6 +84,24 @@ namespace Uninarok.World.UI
                 _marked = marked;
                 RequestName(session, marked);
             }
+        }
+
+        // Os avisos de coleta: ganho do inventário e recusa de coleta. Assina só uma vez por sessão.
+        void Listen(WorldSession session)
+        {
+            if (_listened == session) return;
+            Unlisten();
+            _listened = session;
+            session.ItemAdded += _notice.ShowGain;
+            session.Combat.PickupRefused += _notice.ShowRefused;
+        }
+
+        void Unlisten()
+        {
+            if (_listened == null) return;
+            _listened.ItemAdded -= _notice.ShowGain;
+            _listened.Combat.PickupRefused -= _notice.ShowRefused;
+            _listened = null;
         }
 
         // O nome do item no chão vem dos dados do cliente: o servidor não é consultado.
@@ -94,19 +119,29 @@ namespace Uninarok.World.UI
         {
             _hover = _marked = 0;
             _view.Clear();
+            _notice.Clear();
         }
 
         void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
         {
             if (_destroyed) Release(ref _messageLoad);
-            else if (load.Status == AsyncOperationStatus.Succeeded) _view.SetMessages(load.Result);
+            else if (load.Status == AsyncOperationStatus.Succeeded)
+            {
+                _view.SetMessages(load.Result);
+                _notice.SetMessages(load.Result);
+            }
             else Debug.LogError("[World] no client messages, ground item names are not shown: " + load.OperationException?.Message);
         }
 
         void OnItemsLoaded(AsyncOperationHandle<ItemDatabase> load)
         {
             if (_destroyed) ReleaseItems();
-            else if (load.Status == AsyncOperationStatus.Succeeded) _view.SetItems(load.Result);
+            else if (load.Status == AsyncOperationStatus.Succeeded)
+            {
+                _view.SetItems(load.Result);
+                _icons = new ItemIconCache(load.Result);
+                _notice.SetItems(load.Result, _icons);
+            }
             else Debug.LogError("[World] no item data, ground item names are not shown: " + load.OperationException?.Message);
         }
 
@@ -125,12 +160,21 @@ namespace Uninarok.World.UI
                 World.MapChanged -= OnMapChanged;
                 World.WorldLeft -= OnWorldLeft;
             }
+            Unlisten();
             // Antes de soltar os dados que ela usa; desligar limpa os textos.
             if (_view != null)
             {
                 _view.enabled = false;
                 Destroy(_view);
             }
+            if (_notice != null)
+            {
+                _notice.enabled = false;
+                Destroy(_notice);
+            }
+            // Antes de soltar o banco de itens, que o cache de ícones usa.
+            _icons?.Dispose();
+            _icons = null;
             // O que ainda está carregando é solto pelo próprio Completed.
             if (!Pending(_messageLoad)) Release(ref _messageLoad);
             if (!Pending(_itemLoad)) ReleaseItems();
