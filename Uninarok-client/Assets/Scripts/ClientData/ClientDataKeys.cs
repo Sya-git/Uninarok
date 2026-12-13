@@ -6,5 +6,6 @@ namespace Uninarok.ClientData
         public const string Group = "client-data";
         public const string ClientMessages = "Assets/Data/Client/ClientMessages.asset";
         public const string ItemTable = "Assets/Data/Client/ItemTable.asset";
+        public const string ClientTitles = "Assets/Data/Client/ClientTitles.asset";
     }
 }

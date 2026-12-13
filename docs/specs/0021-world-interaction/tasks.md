@@ -66,7 +66,7 @@
 - [x] **T1.6** [quick] (owner) Escreve `ItemDataImport_RedPotion_NameAndIcon` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-9, FR-13)
   *Done when:* o teste passa com os arquivos do cliente presentes: o nome da poção vermelha e a referência de ícone não são vazios.
 
-- [ ] **T1.7** [core] Cria `ClientTitleTable : ScriptableObject` (`TryGet(titleId, out title)`) e `RoClientTitleImporter` com o menu `Client titles`: lê `datainfo/titletable_ptbr.lub` pelo leitor Lua do RoImport e grava o asset em `Data/Client`. Forma das entradas (**Lead**) conferida no arquivo ao escrever o leitor. Lista o menu em `docs/editor-tools.md`. (FR-7)
+- [x] **T1.7** [core] Cria `ClientTitleTable : ScriptableObject` (`TryGet(titleId, out title)`) e `RoClientTitleImporter` com o menu `Client titles`: lê `datainfo/titletable_ptbr.lub` pelo leitor Lua do RoImport e grava o asset em `Data/Client`. Forma das entradas (**Lead**) conferida no arquivo ao escrever o leitor. Lista o menu em `docs/editor-tools.md`. (FR-7)
   *Done when:* rodar o menu gera o asset e `TryGet` devolve falso para um id ausente.
 
 - [ ] **T1.8** [quick] (owner) Escreve `TitleImport_ReadsTable` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-7)
