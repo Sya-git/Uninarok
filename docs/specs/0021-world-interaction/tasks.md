@@ -57,7 +57,7 @@
 - [x] **T1.3** [core] Implementa `ItemTableAsset` (registros ordenados por id: `Name`, `UnidentifiedName`, `Slots`, `Icon`, `UnidentifiedIcon` como índices; `AssetReferenceSprite[] Icons` sem repetição) e `ItemDatabase` (`LoadAsync`, `Release`, `Name`, `FullName`, `Icon`). `FullName`: identificado = `+{refine} ` (se > 0) + nome + ` [{slots}]` (se > 0); não identificado = só o nome de não identificado; cartas ficam fora. Item desconhecido: `#<id>` e um `LogWarning` por id. Remove o `Ignore` de `ItemDatabase_FullName_RefineSlotsUnidentified`. (FR-9, FR-13)
   *Done when:* `ItemDatabase_FullName_RefineSlotsUnidentified` passa e um id desconhecido gera uma única `LogWarning` em duas chamadas seguidas.
 
-- [ ] **T1.4** [core] Cria `RoItemDataImporter` com o menu `Uninarok/RO Import/Item data`: lê o `iteminfo_new.lub` pelo `RoItemTable` e grava `ItemTableAsset` (`Icons` ainda sem referências, preenchidas em T1.5). Idempotente. Lista o menu em `docs/editor-tools.md`. (FR-9, FR-13)
+- [x] **T1.4** [core] Cria `RoItemDataImporter` com o menu `Uninarok/RO Import/Item data`: lê o `iteminfo_new.lub` pelo `RoItemTable` e grava `ItemTableAsset` (`Icons` ainda sem referências, preenchidas em T1.5). Idempotente. Lista o menu em `docs/editor-tools.md`. (FR-9, FR-13)
   *Done when:* rodar o menu duas vezes gera o mesmo asset e `docs/editor-tools.md` lista o menu.
 
 - [ ] **T1.5** [core] Ícones em lote: `RoImportContext.Texture` de `texture/유저인터페이스/item/<resourceName>.bmp` como sprite de UI, gravados numa pasta que é entrada de pasta do grupo `client-item-icons` (acrescentado em `RoClientDataAddressables`). Ícone ausente: referência nula e um resumo no relatório. Preenche `Icons` e os índices de `ItemTableAsset`. Sem arquivo RO lido à mão (só GRF). (FR-13)
