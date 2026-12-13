@@ -15,7 +15,7 @@ MonoBehaviour:
   Player: {r: 1, g: 1, b: 1, a: 1}
   Monster: {r: 1, g: 0.7764706, b: 0.7764706, a: 1}
   Npc: {r: 0.5803922, g: 0.7411765, b: 0.96862745, a: 1}
-  Item: {r: 1, g: 0.9372549, b: 0.5803922, a: 1}
+  Item: {r: 1, g: 1, b: 1, a: 1}
   Gm: {r: 1, g: 1, b: 0, a: 1}
   GmAccountIds: 
   UnitNameOffset: {x: 0, y: 6}

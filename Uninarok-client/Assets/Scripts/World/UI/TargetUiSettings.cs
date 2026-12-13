@@ -12,7 +12,7 @@ namespace Uninarok.World.UI
         public Color Player = Color.white;
         public Color Monster = new Color32(0xFF, 0xC6, 0xC6, 0xFF);
         public Color Npc = new Color32(0x94, 0xBD, 0xF7, 0xFF);
-        public Color Item = new Color32(0xFF, 0xEF, 0x94, 0xFF);
+        public Color Item = Color.white;
         public Color Gm = new Color32(0xFF, 0xFF, 0x00, 0xFF);
 
         /// <summary>Ids de conta mostrados com a cor de GM.</summary>

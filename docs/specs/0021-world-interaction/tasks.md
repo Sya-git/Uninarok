@@ -182,7 +182,7 @@
 
 ## Fase 7: Ajustes da conferência em jogo (2026-12-13)
 
-- [ ] **T7.1** [core] `TargetNamesView`: contorno por oito cópias pretas, âncora posicionada com largura medida no mesmo frame; item em branco. (FR-10)
+- [x] **T7.1** [core] `TargetNamesView`: contorno por oito cópias pretas, âncora posicionada com largura medida no mesmo frame; item em branco. (FR-10)
   *Done when:* os testes de `TargetNamesView` e `TargetBinder` passam, incluindo um que o nome não se move entre o primeiro e o segundo frame, e uma captura mostra a letra colorida com contorno.
 
 - [ ] **T7.2** [core] `MouseCursor`: todo cursor de software. (FR-1)

@@ -109,7 +109,7 @@ namespace Uninarok.World.PlayTests
 
         // O estilo nunca escrito também tem value Flex (o zero do enum): a comparação inclui a palavra-chave.
         static bool Visible(Label label) => label.style.display == DisplayStyle.Flex;
-        static float X(Label label) => label.style.translate.value.x.value;
+        static float X(Label label) => label.parent.style.translate.value.x.value;
 
         [UnityTest]
         public IEnumerator TargetNamesView_KnownTargets_NoGcAlloc()
@@ -213,6 +213,22 @@ namespace Uninarok.World.PlayTests
             _view.Refresh();
             _view.Clear();
             Assert.IsFalse(Visible(label), "troca de mapa");
+        }
+
+        [UnityTest]
+        public IEnumerator TargetNamesView_NewText_IsCentredAtOnce()
+        {
+            LoadData();
+            yield return null;
+            foreach (var target in new[] { Npc, Player, Monster })
+            {
+                _hover = target;
+                _view.Refresh();
+                float first = X(_view.HoverLabel);
+                yield return null;
+                _view.Refresh();
+                Assert.AreEqual(first, X(_view.HoverLabel), 1f, "o nome não desliza depois de aparecer");
+            }
         }
 
         [UnityTest]

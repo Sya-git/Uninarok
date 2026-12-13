@@ -39,10 +39,20 @@ namespace Uninarok.World.UI
             public string Text;
         }
 
-        // Um rótulo e o que já foi escrito nele, para não reescrever.
+        // O contorno: o texto em preto a 1 px para cada lado, atrás do rótulo colorido (PLAN-0021 D14).
+        static readonly Vector2Int[] Around =
+        {
+            new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
+            new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
+        };
+
+        // Um nome (âncora, contorno e rótulo) e o que já foi escrito nele, para não reescrever.
         sealed class Tag
         {
+            public VisualElement Anchor;
             public Label Label;
+            public readonly Label[] Outline = new Label[8];
+            public float Width;
             public string Text;
             public Color Color;
             public bool Coloured, Shown;
@@ -91,8 +101,8 @@ namespace Uninarok.World.UI
             _root = new VisualElement { name = "target-names", pickingMode = PickingMode.Ignore };
             _root.AddToClassList("target-names");
             if (styles != null) _root.styleSheets.Add(styles);
-            _hover.Label = NewLabel();
-            _attacked.Label = NewLabel();
+            Build(_hover);
+            Build(_attacked);
             layer.Add(_root);
         }
 
@@ -141,12 +151,26 @@ namespace Uninarok.World.UI
             Show(_attacked, model, camera, marked != hover ? marked : 0);
         }
 
-        Label NewLabel()
+        void Build(Tag tag)
+        {
+            tag.Anchor = new VisualElement { pickingMode = PickingMode.Ignore };
+            tag.Anchor.AddToClassList("target-name");
+            for (int i = 0; i < Around.Length; i++)
+            {
+                var copy = tag.Outline[i] = NewLabel(tag.Anchor, "target-name__outline");
+                copy.style.left = Around[i].x;
+                copy.style.top = Around[i].y;
+            }
+            tag.Label = NewLabel(tag.Anchor, "target-name__text"); // por último: fica por cima
+            _root.Add(tag.Anchor);
+        }
+
+        static Label NewLabel(VisualElement parent, string className)
         {
             // Sem rich text: o nome vem do servidor.
             var label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
-            label.AddToClassList("target-name");
-            _root.Add(label);
+            label.AddToClassList(className);
+            parent.Add(label);
             return label;
         }
 
@@ -177,7 +201,12 @@ namespace Uninarok.World.UI
             {
                 tag.Text = text;
                 label.text = text;
+                for (int i = 0; i < tag.Outline.Length; i++) tag.Outline[i].text = text;
+                tag.Width = 0f;
             }
+            // Medida já no quadro em que o texto muda: a do layout só chega no seguinte, e o nome deslizaria.
+            if (!(tag.Width > 0f))
+                tag.Width = label.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
             var colour = ColourOf(kind, id);
             if (!tag.Coloured || tag.Color != colour)
             {
@@ -188,21 +217,19 @@ namespace Uninarok.World.UI
 
             var offset = kind == TargetKind.Item ? _settings.ItemNameOffset : _settings.UnitNameOffset;
             var at = RuntimePanelUtils.ScreenToPanel(_root.panel, new Vector2(screen.x, Screen.height - screen.y));
-            // A largura é a do último layout: um texto novo se centra no quadro seguinte.
-            float width = label.resolvedStyle.width;
-            if (float.IsNaN(width)) width = 0f;
+            float width = tag.Width > 0f ? tag.Width : 0f;
             float x = Mathf.Round(at.x + offset.x - width * 0.5f), y = Mathf.Round(at.y + offset.y);
             if (x != tag.X || y != tag.Y)
             {
                 tag.X = x;
                 tag.Y = y;
-                label.style.translate = new Translate(x, y);
+                tag.Anchor.style.translate = new Translate(x, y);
             }
 
             if (!tag.Shown)
             {
                 tag.Shown = true;
-                label.style.display = DisplayStyle.Flex;
+                tag.Anchor.style.display = label.style.display = DisplayStyle.Flex;
             }
         }
 
@@ -210,7 +237,7 @@ namespace Uninarok.World.UI
         {
             if (!tag.Shown) return;
             tag.Shown = false;
-            tag.Label.style.display = DisplayStyle.None;
+            tag.Anchor.style.display = tag.Label.style.display = DisplayStyle.None;
         }
 
         // Nulo: nada a mostrar (sem nome ainda, sem os dados, ou um tipo sem nome).
