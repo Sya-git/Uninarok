@@ -7,6 +7,9 @@ using UnityEngine.UIElements;
 using Uninarok.Audio;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using Uninarok.Networking.Dev;
+#endif
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Managers;
 using Uninarok.UI;
@@ -46,6 +49,7 @@ namespace Uninarok.Front
         LoadingView _loading;
         bool _dirty;
         bool _wasMapReady;
+        bool _wasDevDriving;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
         bool _messagesLoaded;     // carga terminada: o handle é liberado no OnDestroy
         bool _failureNoticed;     // a falha atual já foi avisada
@@ -59,6 +63,11 @@ namespace Uninarok.Front
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
         internal LoadingView Loading => _loading;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // FR-20: o auto-login de dev em condução. Um teste traz o próprio; nulo no Start: o DevAutoLogin da cena.
+        internal Func<bool> DevDriving { get; set; }
+#endif
 
         // Um teste traz o próprio player, antes do Start; nulo: o do SoundSystem.
         internal IMusicPlayer Music { get; set; }
@@ -98,6 +107,14 @@ namespace Uninarok.Front
                 enabled = false;
                 return;
             }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DevDriving == null)
+            {
+                DevAutoLogin dev = FindAnyObjectByType<DevAutoLogin>();
+                if (dev != null) DevDriving = () => dev.Driving;
+            }
+#endif
 
             LoadClickSound();
             BuildRoot();
@@ -190,16 +207,28 @@ namespace Uninarok.Front
             // O mapa pode ficar pronto sem o estado do fluxo mudar.
             bool mapReady = _mapReady != null && _mapReady();
             bool wasLoading = Current == FrontScreen.Loading;
-            if (_dirty || mapReady != _wasMapReady)
+            bool devDriving = IsDevDriving();
+            if (_dirty || mapReady != _wasMapReady || devDriving != _wasDevDriving)
             {
                 _dirty = false;
                 _wasMapReady = mapReady;
-                Show(FrontScreens.For(_flow.State, mapReady));
+                _wasDevDriving = devDriving;
+                // FR-20: o auto-login de dev pula as telas.
+                Show(devDriving ? FrontScreen.None : FrontScreens.For(_flow.State, mapReady));
                 UpdateFailureNotice();
             }
 
             // FR-17: a barra anda a cada frame e fecha em 100% no frame em que a tela sai com o mapa pronto.
             if (Current == FrontScreen.Loading || (wasLoading && mapReady)) UpdateLoadingProgress(mapReady);
+        }
+
+        bool IsDevDriving()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return DevDriving != null && DevDriving();
+#else
+            return false;
+#endif
         }
 
         internal void UpdateLoadingProgress(bool mapReady)

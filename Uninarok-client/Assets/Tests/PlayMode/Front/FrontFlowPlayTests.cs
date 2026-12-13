@@ -9,6 +9,7 @@ using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Wire;
 using Uninarok.Networking.Data;
+using Uninarok.Networking.Dev;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Managers;
 using Uninarok.Networking.Packets;
@@ -29,7 +30,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -966,6 +967,49 @@ namespace Uninarok.Front.PlayTests
             yield return Frames();
             AssertScreen(FlowState.InGame, FrontScreen.None);
             Assert.IsFalse(_front.Loading.ImageLoad.IsValid());
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-20: sem credenciais, o auto-login de dev não conduz e a tela de login fica.
+        [UnityTest]
+        public IEnumerator DevDriverWithoutCredentialsShowsLogin()
+        {
+            using var driver = new DevAutoLoginDriver(_flow, new DevAutoLoginSettings { MaxLoginAttempts = 1 }, () => null);
+            _front.DevDriving = () => driver.Driving;
+            driver.Start();
+            yield return Frames();
+
+            Assert.IsFalse(driver.Driving);
+            AssertScreen(FlowState.Idle, FrontScreen.Login);
+            Assert.AreEqual(0, _client.Connects, "login sem credenciais");
+        }
+
+        // FR-20: configurado, pula as telas; quando o PIN precisa ser digitado, a seleção assume com a janela dele.
+        [UnityTest]
+        public IEnumerator DevDriverHidesScreensUntilPinNeedsTyping()
+        {
+            using var driver = new DevAutoLoginDriver(_flow, new DevAutoLoginSettings { MaxLoginAttempts = 1 },
+                () => new DevCredentials("user", "pass"));
+            _front.DevDriving = () => driver.Driving;
+            driver.Start();
+            yield return Frames();
+            AssertScreen(FlowState.LoggingIn, FrontScreen.None);
+
+            _client.RaiseConnected();
+            _client.Deliver(AcceptLoginWithOneServer());
+            yield return Frames();
+            AssertScreen(FlowState.ConnectingToChar, FrontScreen.None);
+
+            _client.RaiseConnected();
+            _client.Deliver(CharacterList(new[] { Character(801, 0, "Lina") }));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.None);
+
+            _client.Deliver(PinPacket(1, 12345));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            Assert.IsTrue(Shown(_root.ModalLayer[0].Q("front-pin")), "janela do PIN");
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }

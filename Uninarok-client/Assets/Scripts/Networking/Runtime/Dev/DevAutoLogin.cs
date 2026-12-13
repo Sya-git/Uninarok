@@ -40,6 +40,9 @@ namespace Uninarok.Networking.Dev
 
         private DevAutoLoginDriver _driver;
 
+        /// <summary>SPEC-0023 FR-20: o driver está conduzindo o login; ver <see cref="DevAutoLoginDriver.Driving"/>.</summary>
+        public bool Driving => _driver != null && _driver.Driving;
+
         private void Start()
         {
             NetworkClient client = NetworkClient.Instance != null ? NetworkClient.Instance : FindFirstObjectByType<NetworkClient>();
