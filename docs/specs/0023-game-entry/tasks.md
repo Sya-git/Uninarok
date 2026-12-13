@@ -59,7 +59,7 @@
 - [x] **T1.14** [core] Remover do log e do dump de pacote os campos secretos (login, `PINCODE_*`, `CHARACTER_DELETE_ACCEPT`), sem alterar o conteúdo enviado. Remover o Ignore de T1.13. (FR-3)
   *Done when:* `SecretLoggingTests` passa.
 
-- [ ] **T1.15** [core] Escrever `PinScrambleTests` com vetores derivados de `pincode.cpp` do Hercules (`Hercules-2026.09/src`), com `[Ignore("pending T1.16")]`. Declarar `PinScramble` vazio para compilar. (FR-7)
+- [x] **T1.15** [core] Escrever `PinScrambleTests` com vetores derivados de `pincode.cpp` do Hercules (`Hercules-2026.09/src`), com `[Ignore("pending T1.16")]`. Declarar `PinScramble` vazio para compilar. (FR-7)
   *Done when:* há pelo menos três vetores (seeds diferentes) e todos estão Ignored.
 
 - [ ] **T1.16** [core] Implementar `PinScramble.Permutation(uint seed, Span<byte> table)` com o mesmo algoritmo de `pincode.cpp`. Remover o Ignore de T1.15. (FR-7)
