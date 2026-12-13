@@ -8,6 +8,23 @@ using Uninarok.Networking.Packets.In.Map;
 
 namespace Uninarok.World
 {
+    /// <summary>Um item que entrou no inventário (SPEC-0021 FR-13; PLAN-0021 4.8).</summary>
+    public readonly struct ItemGain
+    {
+        public readonly uint ItemId;
+        public readonly int Amount;
+        public readonly bool Identified;
+        public readonly byte Refine;
+
+        public ItemGain(uint itemId, int amount, bool identified, byte refine)
+        {
+            ItemId = itemId;
+            Amount = amount;
+            Identified = identified;
+            Refine = refine;
+        }
+    }
+
     /// <summary>
     /// Packets to the world model (SPEC-0010 FR-3 to FR-8, FR-15, FR-16; PLAN-0010 4.6): one handler per packet, each one model
     /// call. It owns the model of the current map and feeds the server clock. Handlers are subscribed while the flow is on a map
@@ -131,6 +148,7 @@ namespace Uninarok.World
             SkillUse = new OwnSkillUse(this, client, _flow);
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
+            Names = new UnitNames(this, client);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -169,6 +187,9 @@ namespace Uninarok.World
 
         /// <summary>Os atalhos do personagem próprio, mantidos entre mapas (SPEC-0020 FR-6).</summary>
         public OwnHotkeys Hotkeys { get; }
+
+        /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
+        public UnitNames Names { get; }
 
         /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
         public int CharacterId => _flow.Context.CharacterId;
@@ -257,6 +278,9 @@ namespace Uninarok.World
         /// <summary>The server answered a pickup: item id and result as received, 0 is success (SPEC-0011 FR-11).</summary>
         public event Action<uint, byte> PickupAnswered;
 
+        /// <summary>Um item entrou no inventário: só na resposta de sucesso, mesmo sem modelo de mapa (SPEC-0021 FR-13).</summary>
+        public event Action<ItemGain> ItemAdded;
+
         void Raise(in Blow blow) => BlowReceived?.Invoke(blow);
 
         void RaiseExp(int varId, long amount) => ExpGained?.Invoke(varId, amount);
@@ -338,6 +362,7 @@ namespace Uninarok.World
             SkillTimeline?.Clear();
             SkillTimeline?.Use(null, SkillUnits, Casts, Timeline);
             Preloads?.OnMapEnded();
+            Names.Reset();
             var model = Model;
             if (model == null) return;
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -441,6 +466,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onItemFall);
             _subscriptions.Add(_onItemGone);
             _subscriptions.Add(_onParameter);
+            Names.Register(_subscriptions);
         }
 
         // ---- handlers ----
@@ -574,6 +600,7 @@ namespace Uninarok.World
         {
             Combat.OnPickupAnswer(p.Result, _clock.Now);
             PickupAnswered?.Invoke(p.ItemId, p.Result);
+            if (p.Result == 0) ItemAdded?.Invoke(new ItemGain(p.ItemId, p.Amount, p.Identified, p.Refine));
         }
 
         void OnResurrection(in RESURRECTION p) => Model?.SetState(p.UnitId, EntityState.Standing);

@@ -30,6 +30,30 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(t.TryGet(12345, out _), Is.False);
         }
 
+        // SPEC-0021 FR-9, FR-13 (plano §4.2): nomes mostrados e slotCount.
+        [Test]
+        public void RoItemTable_ReadsNamesAndSlots()
+        {
+            const string lua =
+                "tbl = {\n" +
+                "\t[1201] = {\n\t\tunidentifiedDisplayName = \"Adaga\",\n\t\tidentifiedDisplayName = \"Faca\",\n" +
+                "\t\tidentifiedDescriptionName = { \"a\", \"b\" },\n\t\tslotCount = 3,\n\t\tClassNum = 1\n\t},\n" +
+                "\t[501] = { identifiedDisplayName = \"Poção Vermelha\" }\n" +
+                "}";
+
+            Assert.That(RoItemTable.TryRead(lua, "iteminfo_new.lub", out var t, out string reason), Is.True, reason);
+            Assert.That(t.TryGet(1201, out var knife), Is.True);
+            Assert.That(knife.IdentifiedName, Is.EqualTo("Faca"));
+            Assert.That(knife.UnidentifiedName, Is.EqualTo("Adaga"));
+            Assert.That(knife.SlotCount, Is.EqualTo(3));
+            Assert.That(knife.ClassNum, Is.EqualTo(1));
+
+            Assert.That(t.TryGet(501, out var potion), Is.True);
+            Assert.That(potion.IdentifiedName, Is.EqualTo("Poção Vermelha"));
+            Assert.That(potion.UnidentifiedName, Is.Null);
+            Assert.That(potion.SlotCount, Is.Zero);
+        }
+
         [TestCase(RoItemTableLanguage.Portuguese, "iteminfo_new.lub")]
         [TestCase(RoItemTableLanguage.English, "english/iteminfo_new.lub")]
         [TestCase(RoItemTableLanguage.Spanish, "spanish/iteminfo_new.lub")]

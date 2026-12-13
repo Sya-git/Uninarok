@@ -121,7 +121,7 @@
 | `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
 | `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... |  |
 | `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
-| `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] |  |
+| `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) |
 | `0x0AE2` | ZC_UI_OPEN | 7 | tamanho verificado | UIType, data |  |
 | `0x0AE7` | ZC_ADVENTURER_AGENCY_JOIN_REQ | 38 | tamanho verificado | packetType, GRID, AID, groupName[NAME_LENGTH], level, job |  |
 | `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |

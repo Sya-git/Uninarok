@@ -149,8 +149,6 @@ namespace Uninarok.World
         [Header("Input and restart (4.10, 4.11)")]
         [Tooltip("A plain press on a monster still held after this attacks continuously, in ms.")]
         [Min(0)] public int HoldAttackMs = 300;
-        [Tooltip("A unit's pick rectangle is at least this wide and high, in screen pixels.")]
-        [Min(0)] public float PickMinPx = 24f;
         [Tooltip("After Return to save point, with neither a map change nor a resurrection within this, the prompt opens again, in ms.")]
         [Min(0)] public int RestartTimeoutMs = 3000;
     }

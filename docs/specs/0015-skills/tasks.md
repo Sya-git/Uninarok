@@ -212,6 +212,11 @@ Depende da T20.1 da SPEC-0014 (`Struck`).
 
 ---
 
+## Fase 17: Marcador ao mirar desligado (FR-2)
+
+- [x] **T17.1** [quick] `WorldSettings.AimGroundMarker` (desligado) decide se o `SkillCursor` recebe o `CellMarkerEffect`. (FR-2)
+  *Done when:* o projeto compila, os testes de `SkillCursor` passam e, em jogo, mirar uma skill de chão mostra só o cursor de alvo.
+
 ## Pendências na SPEC-0014 (não são tarefas desta spec)
 
 FR-5, FR-10 e FR-11 seguem **Implementando** porque parte do texto deles é entregue por tarefas abertas em [tasks.md da SPEC-0014](../0014-skill-data/tasks.md):

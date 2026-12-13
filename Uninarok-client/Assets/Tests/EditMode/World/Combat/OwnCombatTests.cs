@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using static Uninarok.World.Tests.WorldSessionTests;
@@ -85,6 +86,7 @@ namespace Uninarok.World.Tests
         static byte[] AttackBytes(uint id, byte action) => Hex("3704" + Le(id) + $"{action:X2}");
         static byte[] MoveBytes(int x, int y) => Hex("5F03" + Pos(x, y, 0));
         static byte[] PickUpBytes(uint id) => Hex("6203" + Le(id));
+        static byte[] TurnBytes(UninarokDirection body) => Hex("6103" + Le16((int)HeadDirection.Straight) + $"{(byte)body:X2}");
 
         int Count(ushort id) => _rig.Client.SentCount(id);
         byte[] Last => Sent[Sent.Count - 1].Bytes;
@@ -546,6 +548,33 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(CombatState.Idle, Combat.State);
         }
 
+        // SPEC-0021 FR-12: o personagem vira para o item antes do pedido, tanto no imediato quanto no do fim da caminhada.
+        [Test]
+        public void OwnCombat_SendPickUp_FacesItem()
+        {
+            Item(ItemA, 152, 200); // a leste; o personagem entra virado para o sul
+            Assert.IsTrue(Combat.PickUp(ItemA));
+            Assert.AreEqual(2, Sent.Count, "vira e depois pede");
+            Assert.AreEqual(TurnBytes(UninarokDirection.East), Sent[0].Bytes);
+            Assert.AreEqual(PickUpBytes(ItemA), Sent[1].Bytes);
+            Assert.AreEqual((UninarokDirection.East, HeadDirection.Straight), (_rig.Get(Own).Facing, _rig.Get(Own).Head));
+
+            _rig.Client.ClearRecords();
+            Assert.IsTrue(Combat.PickUp(ItemA));
+            Assert.AreEqual(1, Sent.Count, "já virado para o item: só o pedido");
+            Assert.AreEqual(PickUpBytes(ItemA), Sent[0].Bytes);
+
+            Item(ItemB, 160, 200);
+            Assert.IsTrue(Combat.PickUp(ItemB));
+            ServerWalks(158, 198); // chega andando para leste ou sudeste, com o item a nordeste
+            _rig.Client.ClearRecords();
+            for (int i = 0; i < 40 && _rig.Get(Own).Walking; i++) Run(50);
+            Run(50);
+            Assert.AreEqual(2, Sent.Count, "no fim da caminhada: vira e depois pede");
+            Assert.AreEqual(TurnBytes(UninarokDirection.NorthEast), Sent[0].Bytes);
+            Assert.AreEqual(PickUpBytes(ItemB), Sent[1].Bytes);
+        }
+
         [Test]
         public void OwnCombat_PickUp_FailureRetriedOnce()
         {
@@ -588,6 +617,56 @@ namespace Uninarok.World.Tests
             PickupAnswer(4);
             Run(1000);
             Assert.AreEqual(1, _info.Count, "an answer with nothing asked for is not reported");
+        }
+
+        // SPEC-0021 FR-14: a recusa só é avisada quando o pedido é desistido, com o resultado como veio.
+        [Test]
+        public void OwnCombat_PickupRefused_OnlyAfterRetry()
+        {
+            var refused = new List<byte>();
+            Combat.PickupRefused += refused.Add;
+
+            Item(ItemA, 151, 200);
+            Combat.PickUp(ItemA);
+            PickupAnswer(6);
+            Assert.AreEqual(0, refused.Count, "a primeira falha é repetida sem aviso");
+            Run(450);
+            Assert.AreEqual(2, Count(PacketIds.PICKUP_ITEM));
+            Assert.AreEqual(0, refused.Count, "a repetição ainda não foi respondida");
+            PickupAnswer(2);
+            CollectionAssert.AreEqual(new byte[] { 2 }, refused, "o resultado da última resposta");
+            PickupAnswer(2);
+            Run(1000);
+            Assert.AreEqual(1, refused.Count, "resposta sem pedido próprio");
+
+            refused.Clear();
+            Item(ItemB, 149, 200);
+            Combat.PickUp(ItemB);
+            PickupAnswer(6);
+            Run(450);
+            PickupAnswer(0);
+            Run(1000);
+            Assert.AreEqual(0, refused.Count, "a repetição deu certo");
+
+            Item(ItemC, 150, 201);
+            Combat.PickUp(ItemC);
+            _rig.Client.Deliver(new ITEM_DISAPPEAR(Hex(Le(ItemC))));
+            PickupAnswer(6);
+            CollectionAssert.AreEqual(new byte[] { 6 }, refused, "sem item para repetir, a primeira falha já é a final");
+        }
+
+        // SPEC-0021 FR-14: o texto de cada motivo de recusa (PLAN-0021 4.8).
+        [TestCase((byte)1, 53)]
+        [TestCase((byte)2, 52)]
+        [TestCase((byte)4, 220)]
+        [TestCase((byte)5, 221)]
+        [TestCase((byte)6, 53)]
+        [TestCase((byte)7, 279)]
+        [TestCase((byte)3, 53)]
+        [TestCase((byte)255, 53)]
+        public void PickupMessages_MessageId_PerResult(byte result, int expected)
+        {
+            Assert.AreEqual(expected, PickupMessages.MessageId(result));
         }
     }
 }

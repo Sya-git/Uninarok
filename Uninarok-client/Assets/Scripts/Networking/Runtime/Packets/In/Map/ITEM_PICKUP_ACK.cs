@@ -6,7 +6,7 @@ namespace Uninarok.Networking.Packets.In.Map
 {
     /// <summary>
     /// Map server to client, 0x0B41 (<c>PACKET_ZC_ITEM_PICKUP_ACK</c>), 70 bytes. An item came into the inventory (or could not).
-    /// What nothing uses yet (cards, options, refine) is skipped.
+    /// What nothing uses yet (cards, options, grade) is skipped.
     /// </summary>
     [InPacket(PacketIds.ITEM_PICKUP_ACK, Size)]
     public readonly struct ITEM_PICKUP_ACK
@@ -22,6 +22,8 @@ namespace Uninarok.Networking.Packets.In.Map
         public readonly byte ItemType;
         /// <summary>0 success, else the failure.</summary>
         public readonly byte Result;
+        /// <summary>Nível de refino do item.</summary>
+        public readonly byte Refine;
 
         public ITEM_PICKUP_ACK(ReadOnlySpan<byte> payload)
         {
@@ -33,7 +35,9 @@ namespace Uninarok.Networking.Packets.In.Map
             r.Skip(1 + 16 + 4); // damaged, cards, location
             ItemType = r.ReadByte();
             Result = r.ReadByte();
-            r.Skip(4 + 2 + 25 + 1 + 2 + 1 + 1); // expiry, bind, options, favourite, look, refine, grade
+            r.Skip(4 + 2 + 25 + 1 + 2); // expiry, bind, options, favourite, look
+            Refine = r.ReadByte();
+            r.Skip(1); // grade
             r.EnsureConsumed();
         }
     }

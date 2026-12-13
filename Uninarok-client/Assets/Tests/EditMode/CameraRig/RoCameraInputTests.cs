@@ -178,5 +178,25 @@ namespace Uninarok.CameraRig.Tests
             Frame();
             Assert.That(_camera.WantedDistance, Is.EqualTo(30f));
         }
+
+        // SPEC-0021 FR-2: Rotating só enquanto o arrasto direito iniciado fora da UI está em curso.
+        [Test]
+        public void Rotating_TrueOnlyWhileRightDragStartedOutsideUi()
+        {
+            _input.Blocked = p => p.x < 200f;
+            Assert.That(_input.Rotating, Is.False, "antes de qualquer arrasto");
+
+            PressRight(new Vector2(500, 250));
+            Assert.That(_input.Rotating, Is.True, "arrasto iniciado fora da UI");
+            Drag(new Vector2(20, 0));
+            Assert.That(_input.Rotating, Is.True, "arrasto em curso");
+            Release(_mouse.rightButton);
+            Frame();
+            Assert.That(_input.Rotating, Is.False, "soltou o botão");
+
+            PressRight(new Vector2(100, 250));
+            Drag(new Vector2(20, 0));
+            Assert.That(_input.Rotating, Is.False, "arrasto iniciado sobre a UI");
+        }
     }
 }

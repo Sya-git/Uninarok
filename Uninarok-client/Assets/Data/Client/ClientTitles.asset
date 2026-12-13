@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3193db11a8506b84b851f67009b78540, type: 3}
+  m_Name: ClientTitles
+  m_EditorClassIdentifier: Uninarok.ClientData::Uninarok.ClientData.ClientTitleTable
+  Ids: e8030000e9030000ea030000eb030000ec030000ed030000ee030000ef030000f0030000f1030000f2030000f3030000f4030000f5030000f6030000f7030000f8030000f9030000fa030000fb030000fc030000fd030000fe030000ff030000000400000104000002040000030400000404000005040000060400000704000008040000090400000a0400001504000016040000fb260000fc260000fd260000fe260000ff260000002700000127000002270000032700000427000005270000062700000727000008270000092700000a2700000b2700000c2700000d2700000e2700000f270000i
+  Titles:
+  - Jovem
+  - Especialista
+  - Mestre
+  - Profissional
+  - Expert
+  - Aventureiro
+  - Oficial
+  - "\xC1s"
+  - Potente
+  - Anormal
+  - Imortal
+  - Brilhante
+  - Sagaz
+  - "P\xE9-Quente"
+  - "Am\xE1vel"
+  - "F\xE3"
+  - 2x
+  - Cruel
+  - Viajante
+  - Sufocado
+  - Apostador
+  - Docente
+  - "C\xF4njuge"
+  - Persistente
+  - Experiente
+  - Poring
+  - Entomologista
+  - Amante de Bicho
+  - Contratante
+  - Weeb
+  - Twink
+  - "Vision\xE1rio"
+  - "Beb\xEA"
+  - "Respons\xE1vel"
+  - Nobre
+  - Ilusionista
+  - Maioral
+  - Influencer
+  - Lunar
+  - Talento de 2020
+  - Talento de 2019
+  - "F\xE3 de Feira"
+  - Genial
+  - Entusiasta
+  - Algazarra
+  - Barista 2019
+  - Cineasta
+  - Fashionista
+  - "Confi\xE1vel"
+  - "Tem\xEDvel"
+  - Talento de 2018
+  - Cosplayer
+  - "F\xE3 de Porings"
+  - Piadista
+  - Barista
+  - Titular
+  - Pirata
+  - Talento Nato

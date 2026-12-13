@@ -1,0 +1,63 @@
+using NUnit.Framework;
+using UnityEditor;
+using Uninarok.ClientData;
+using Uninarok.RoImport.Core.Catalog.Tables;
+using Uninarok.RoImport.Core.Formats;
+using Uninarok.RoImport.Tests.Catalog;
+
+namespace Uninarok.RoImport.Tests
+{
+    /// <summary>
+    /// SPEC-0021 FR-9 e FR-13, plano §4.2. Precisa dos arquivos do cliente (<c>NeedsData</c>): sem o <c>iteminfo_new.lub</c>
+    /// o teste é ignorado, nunca falha. Confere a poção vermelha (id 501) na tabela do cliente lida por <see cref="RoItemTable"/>
+    /// e no asset gerado pelo importador de itens. Não roda o importador: ele leva minutos e regrava os assets.
+    /// </summary>
+    public class ItemDataImportTests
+    {
+        // Poção vermelha (FR-9).
+        const int RedPotionId = 501;
+
+        [Test, Category(CatalogTestFiles.Category)]
+        public void ItemDataImport_RedPotion_NameAndIcon()
+        {
+            // A tabela do cliente sai do leitor do RoImport; sem os arquivos o CatalogTestFiles ignora o teste.
+            string lua = CatalogTestFiles.SystemLua(RoItemTable.FileName(RoItemTableLanguage.Portuguese), RoLubEncoding.Utf8);
+            Assert.That(RoItemTable.TryRead(lua, "iteminfo_new.lub", out var client, out string reason), Is.True, reason);
+            Assert.That(client.TryGet(RedPotionId, out var clientPotion), Is.True, "poção vermelha ausente na tabela do cliente");
+            Assert.That(clientPotion.IdentifiedName, Is.Not.Null.And.Not.Empty, "nome mostrado da poção no cliente");
+            Assert.That(clientPotion.IdentifiedResource, Is.Not.Null.And.Not.Empty, "recurso do ícone da poção no cliente");
+
+            // O asset gerado por RoItemDataImporter (menu Uninarok/RO Import/Item data) é o que o jogo carrega.
+            var table = AssetDatabase.LoadAssetAtPath<ItemTableAsset>(ClientDataKeys.ItemTable);
+            Assert.That(table, Is.Not.Null, "asset ausente; rode o menu Uninarok/RO Import/Item data");
+
+            ItemTableAsset.Record? potion = null;
+            foreach (var record in table.Records)
+            {
+                if (record.Id == RedPotionId)
+                {
+                    potion = record;
+                    break;
+                }
+            }
+            Assert.That(potion.HasValue, Is.True, "registro 501 ausente no asset");
+            var record501 = potion.Value;
+
+            // O nome vem do identifiedDisplayName do cliente (FR-9).
+            Assert.That(record501.Name, Is.Not.Null.And.Not.Empty, "nome da poção no asset");
+            Assert.That(record501.Name, Is.EqualTo(clientPotion.IdentifiedName));
+
+            // O ícone é um índice em Icons; -1 significa sem ícone (FR-13).
+            Assert.That(record501.Icon, Is.GreaterThanOrEqualTo(0), "referência de ícone da poção ausente");
+            Assert.That(record501.Icon, Is.LessThan(table.Icons.Length));
+            var icon = table.Icons[record501.Icon];
+            Assert.That(icon, Is.Not.Null);
+            Assert.That(icon.AssetGUID, Is.Not.Null.And.Not.Empty, "GUID do ícone da poção vazio");
+
+            // O GUID tem de resolver para um asset existente no projeto.
+            string path = AssetDatabase.GUIDToAssetPath(icon.AssetGUID);
+            Assert.That(path, Is.Not.Null.And.Not.Empty, "GUID do ícone não resolve para um asset");
+            Assert.That(AssetDatabase.LoadMainAssetAtPath(path), Is.Not.Null, "asset do ícone não existe: " + path);
+        }
+    }
+}

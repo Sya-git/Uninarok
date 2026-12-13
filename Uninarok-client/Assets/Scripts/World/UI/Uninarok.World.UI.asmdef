@@ -6,6 +6,7 @@
         "Uninarok.World",
         "Uninarok.World.View",
         "Uninarok.SkillData",
+        "Uninarok.Map",
         "Uninarok.UI",
         "Uninarok.CameraRig",
         "Unity.InputSystem",

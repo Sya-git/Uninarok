@@ -112,6 +112,9 @@ namespace Uninarok.World
             _flow = flow ?? throw new ArgumentNullException(nameof(flow));
         }
 
+        /// <summary>A coleta pedida foi recusada de vez, depois da repetição: o resultado como veio (SPEC-0021 FR-14).</summary>
+        public event Action<byte> PickupRefused;
+
         public CombatState State => _state;
 
         /// <summary>The monster attacked or approached; 0 while idle or fetching.</summary>
@@ -296,6 +299,7 @@ namespace Uninarok.World
             }
             NetLog.Info($"pickup failed: ZC_ITEM_PICKUP_ACK result {result}");
             _item = 0;
+            PickupRefused?.Invoke((byte)result);
         }
 
         // ---- pickup ----
@@ -309,6 +313,7 @@ namespace Uninarok.World
 
         bool SendPickUp()
         {
+            if (ItemThere(out var model, out int item)) _session.Own.Face(model[item].CellX, model[item].CellY); // SPEC-0021 FR-12
             if (!_client.Send(new PICKUP_ITEM(_item))) return false;
             _pickUpSent = true;
             return true;

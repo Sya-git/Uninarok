@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -220,7 +221,7 @@ namespace Uninarok.World.Tests
             mouse.Step(10.0);
             mouse.Step(10.01);
             Assert.AreEqual(1, shown.Count, "only when the frame changes");
-            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.Auto), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "Unity stretches another size to 32 x 32");
+            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.Auto), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "todo cursor é de hardware, de 32 x 32 (SPEC-0021 FR-1)");
             int opaque = 0;
             foreach (var p in shown[0].texture.GetPixels32()) if (p.a > 0) opaque++;
             Assert.Greater(opaque, 100);
@@ -230,7 +231,7 @@ namespace Uninarok.World.Tests
 
             mouse.Kind = MouseCursorKind.NoWalk;
             for (double t = 20.0; t < 22.2; t += 0.01) mouse.Step(t);
-            Assert.AreEqual((43, 43, new Vector2(13f, 6f), CursorMode.ForceSoftware), (shown[1].texture.width, shown[1].texture.height, shown[1].hotspot, shown[1].mode), "the arrow's tip stays where it was");
+            Assert.AreEqual((32, 32, new Vector2(10f, 4f), CursorMode.Auto), (shown[1].texture.width, shown[1].texture.height, shown[1].hotspot, shown[1].mode), "the arrow's tip stays where it was");
             int distinct = new System.Collections.Generic.HashSet<Texture2D>(shown.ConvertAll(s => s.texture)).Count;
             Assert.AreEqual(1 + 22, distinct, "22 frames in 2.2 s");
             mouse.Apply = (_, _, _) => { };
@@ -402,20 +403,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        public void OwnInput_PlayerOrNpc_WalksAsOverTheGround()
-        {
-            _rig.Client.Deliver(WorldSessionTests.Stand(PlayerId, 155, 200, type: 0, gid: 150001, job: 0));
-            _rig.Client.Deliver(WorldSessionTests.Stand(NpcId, 155, 201, type: 6, job: 100));
-            _unit = PlayerId;
-            Click();
-            Assert.AreEqual((0, 1), (Attacks, Moves), "a player");
-            _unit = NpcId;
-            _y = 201;
-            Click();
-            Assert.AreEqual((0, 2), (Attacks, Moves), "an NPC");
-        }
-
-        [Test]
         public void OwnInput_Item_PicksUp()
         {
             _rig.Model.AddItem(ItemA, 501, true, 151, 200, 6, 6, 1);
@@ -478,6 +465,326 @@ namespace Uninarok.World.Tests
             Frame();
             Assert.AreEqual((true, MouseCursorKind.Default), (cursor.Visible, mouse.Kind), "the ground");
             Object.DestroyImmediate(map);
+        }
+
+        // ---- SPEC-0021 T2.6 (FR-5, FR-6, FR-16; PLAN-0021 4.4): o aperto sobre cada tipo de alvo ----
+
+        const uint MonsterB = MonsterA + 1, PortalId = 110000124;
+
+        List<uint> NpcPresses()
+        {
+            var pressed = new List<uint>();
+            _input.NpcPressed += pressed.Add;
+            return pressed;
+        }
+
+        void Npc() => _rig.Client.Deliver(WorldSessionTests.Stand(NpcId, 155, 201, type: 6, job: 100));
+
+        int PickUps => _rig.Client.SentCount(PacketIds.PICKUP_ITEM);
+
+        [Test]
+        public void OwnInput_PressNpc_RaisesNpcPressed_NoWalk()
+        {
+            var pressed = NpcPresses();
+            Npc();
+            (_unit, _y) = (NpcId, 201);
+            Press(_mouse.leftButton);
+            Frame();
+            CollectionAssert.AreEqual(new[] { NpcId }, pressed);
+            Assert.AreEqual((0, NpcId), (Moves, _input.HoverTarget));
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame(0.6);
+            Assert.AreEqual((0, 0u), (Moves, _input.HoverTarget), "segurar e arrastar não anda");
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame(1);
+            Assert.AreEqual((1, 0), (pressed.Count, Moves), "um pedido por aperto");
+        }
+
+        [Test]
+        public void OwnInput_PressItem_HoldDrag_NoWalk()
+        {
+            _rig.Model.AddItem(ItemA, 501, true, 151, 200, 6, 6, 1);
+            (_unit, _x) = (ItemA, 151);
+            Press(_mouse.leftButton);
+            Frame();
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame(0.6);
+            _x = 157;
+            Frame(0.6);
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame(1);
+            Assert.AreEqual((1, 0), (PickUps, Moves));
+        }
+
+        [Test]
+        public void OwnInput_PressMonster_Hold_SameTarget()
+        {
+            Monster();
+            _rig.Client.Deliver(WorldSessionTests.Stand(MonsterB, 151, 201));
+            _unit = MonsterA;
+            Press(_mouse.leftButton);
+            Frame();
+            InputSystem.Update();
+            (_unit, _y) = (MonsterB, 201);
+            Frame(0.2);
+            _unit = 0;
+            Frame(0.11);
+            Assert.AreEqual((2, Continuous, 0), (Attacks, LastAttack, Moves));
+            Assert.AreEqual((MonsterA, true), (_rig.Session.Combat.TargetId, _rig.Session.Combat.Continuous), "o alvo é o do aperto");
+        }
+
+        [Test]
+        public void OwnInput_ShiftOverTarget_Turns()
+        {
+            var pressed = NpcPresses();
+            Monster();
+            _rig.Model.AddItem(ItemA, 501, true, 150, 201, 6, 6, 1);
+            Npc();
+            Press(_keyboard.leftShiftKey);
+            (_unit, _x, _y) = (MonsterA, 151, 200);
+            Click();
+            (_unit, _x, _y) = (ItemA, 150, 201);
+            Click();
+            (_unit, _x, _y) = (NpcId, 155, 201);
+            Click();
+            Assert.AreEqual(3, _rig.Client.SentCount(PacketIds.CHANGE_DIRECTION));
+            Assert.AreEqual((0, 0, 0, 0), (Attacks, PickUps, pressed.Count, Moves));
+        }
+
+        [Test]
+        public void OwnInput_PressPlayerOrPortal_Walks()
+        {
+            var pressed = NpcPresses();
+            _rig.Client.Deliver(WorldSessionTests.Stand(PlayerId, 155, 200, type: 0, gid: 150001, job: 0));
+            _rig.Client.Deliver(WorldSessionTests.Stand(PortalId, 155, 201, type: 6, job: 45));
+            _unit = PlayerId;
+            Press(_mouse.leftButton);
+            Frame();
+            Assert.AreEqual(1, Moves, "jogador");
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame();
+            Assert.AreEqual(2, Moves, "segurar segue como no chão");
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame();
+            (_unit, _x, _y) = (PortalId, 155, 201);
+            Click();
+            Assert.AreEqual((3, 0, 0), (Moves, Attacks, pressed.Count), "portal");
+        }
+
+        // FR-5: o próprio personagem não bloqueia o clique, mas é alvo para o nome.
+        [Test]
+        public void OwnInput_PressOwn_WalksAndHovers()
+        {
+            _unit = OwnId;
+            Click();
+            Assert.AreEqual((1, OwnId), (Moves, _input.HoverTarget));
+        }
+
+        [Test]
+        public void OwnInput_Dead_KeepsHoverTarget()
+        {
+            Monster();
+            _rig.Client.Deliver(WorldSessionTests.VanishPacket(OwnId, 1));
+            _unit = MonsterA;
+            Frame();
+            Assert.AreEqual(MonsterA, _input.HoverTarget);
+            _input.InputEnabled = false;
+            Frame();
+            Assert.AreEqual(0u, _input.HoverTarget, "digitando não há alvo");
+        }
+
+        // ---- SPEC-0021 T3.3 (FR-1, FR-2, FR-12; PLAN-0021 4.5): o cursor do mouse ----
+
+        const uint PetId = 2000100, HomunculusId = 2000101;
+
+        // Um mapa plano de células andáveis, menos a coluna x = 156, com os dois cursores ligados ao OwnInput.
+        (MouseCursor mouse, CellCursor cell, MapData map) Cursors()
+        {
+            const int n = 200;
+            var map = ScriptableObject.CreateInstance<MapData>();
+            map.Assign("flat", n, n * 2, 0.5f, Vector2.zero, 1f, false, new float[n * n * 2 * 4], new byte[n * n * 2], new byte[n * n * 2], new byte[n * n * 2]);
+            var cell = _go.AddComponent<CellCursor>();
+            cell.Map = map;
+            _input.Cursor = cell;
+            var mouse = _go.AddComponent<MouseCursor>();
+            _input.Mouse = mouse;
+            _rig.Grid.Wall = (x, y) => x == 156;
+            return (mouse, cell, map);
+        }
+
+        // Um alvo de cada tipo do modelo (jogador, NPC, portal, monstro, item, pet e companheiro).
+        void EveryTarget()
+        {
+            Monster();
+            Npc();
+            _rig.Model.AddItem(ItemA, 501, true, 150, 201, 6, 6, 1);
+            _rig.Client.Deliver(WorldSessionTests.Stand(PlayerId, 155, 201, type: 0, gid: 150001, job: 0));
+            _rig.Client.Deliver(WorldSessionTests.Stand(PortalId, 155, 202, type: 6, job: 45));
+            _rig.Client.Deliver(WorldSessionTests.Stand(PetId, 154, 201, type: 7, job: 1002));
+            _rig.Client.Deliver(WorldSessionTests.Stand(HomunculusId, 154, 202, type: 8, job: 6001));
+        }
+
+        [Test]
+        public void OwnInput_CursorPerTarget()
+        {
+            var (mouse, cell, map) = Cursors();
+            EveryTarget();
+            foreach (var (unit, cursor, marked, what) in new[]
+            {
+                (MonsterA, MouseCursorKind.Attack, false, "monstro"),
+                (NpcId, MouseCursorKind.Talk, false, "NPC"),
+                (ItemA, MouseCursorKind.Pick, false, "item"),
+                (PortalId, MouseCursorKind.Door, true, "portal"),
+                (PlayerId, MouseCursorKind.Default, true, "jogador"),
+                (OwnId, MouseCursorKind.Default, true, "próprio"),
+                (PetId, MouseCursorKind.Default, true, "pet"),
+                (HomunculusId, MouseCursorKind.Default, true, "companheiro"),
+                (0u, MouseCursorKind.Default, true, "chão"),
+            })
+            {
+                _unit = unit;
+                Frame();
+                Assert.AreEqual((cursor, (int)cursor, marked), (mouse.Kind, mouse.ActiveAction, cell.Visible), what);
+            }
+
+            // Numa célula não andável: o alvo mantém o cursor dele e não há marca.
+            _x = 156;
+            _unit = MonsterA;
+            Frame();
+            Assert.AreEqual((MouseCursorKind.Attack, false), (mouse.Kind, cell.Visible), "monstro em parede");
+            _unit = PlayerId;
+            Frame();
+            Assert.AreEqual((MouseCursorKind.NoWalk, false), (mouse.Kind, cell.Visible), "jogador em parede");
+
+            // FR-12: o aperto sobre o item toca o Pick, que segue depois de o ponteiro sair de cima.
+            (_unit, _x, _y) = (ItemA, 150, 201);
+            Click();
+            (_unit, _x, _y) = (0u, 155, 200);
+            Frame();
+            Assert.AreEqual((MouseCursorKind.Default, (int)MouseCursorKind.Pick), (mouse.Kind, mouse.ActiveAction), "PlayOnce");
+
+            // Morto, o cursor segue o alvo e a célula não é marcada.
+            _rig.Client.Deliver(WorldSessionTests.VanishPacket(OwnId, 1));
+            _unit = NpcId;
+            Frame();
+            Assert.AreEqual((MouseCursorKind.Talk, false), (mouse.Kind, cell.Visible), "morto");
+            Object.DestroyImmediate(map);
+        }
+
+        // A tabela de precedência do PLAN-0021 4.5, linha a linha.
+        [Test]
+        public void OwnInput_Cursor_RotateOverUiSkillPrecedence()
+        {
+            const int Skill = 5, TargetAction = 10;
+            var (mouse, cell, map) = Cursors();
+            bool rotating = false, overUi = false;
+            _input.CameraRotating = () => rotating;
+            _input.Blocked = _ => overUi;
+            _input.SkillUse = () => _rig.Session.SkillUse;
+            _input.SkillCursor = new SkillCursor(mouse, cell, null, null, TargetAction, -1);
+            EveryTarget();
+
+            void Expect(MouseCursorKind kind, string what)
+            {
+                Frame();
+                Assert.AreEqual((int)kind, mouse.ActiveAction, what);
+            }
+
+            // 7, 6, 5: resto (com ou sem o botão apertado), célula não andável, alvo.
+            _unit = PlayerId;
+            Expect(MouseCursorKind.Default, "7: jogador");
+            (_unit, _over) = (0u, false);
+            Expect(MouseCursorKind.Default, "7: sem célula");
+            _over = true;
+            Press(_mouse.leftButton);
+            Expect(MouseCursorKind.Default, "7: apertado no chão não muda o cursor");
+            InputSystem.Update();
+            Expect(MouseCursorKind.Default, "7: segurando");
+            _x = 156;
+            Expect(MouseCursorKind.NoWalk, "6: segurando sobre célula não andável");
+            _unit = MonsterA;
+            Expect(MouseCursorKind.Attack, "5 vence 6");
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            _x = 155;
+
+            // 4: o PlayOnce cobre o alvo e o chão.
+            (_unit, _x, _y) = (ItemA, 150, 201);
+            Click();
+            (_unit, _x, _y) = (MonsterA, 155, 200);
+            Expect(MouseCursorKind.Pick, "4 vence 5");
+
+            // 3: a skill armada cobre o PlayOnce.
+            _rig.Session.Skills.Upsert(new OwnSkill(Skill, 1, 1, 9, 1, false));
+            Assert.AreEqual(SkillUseResult.Armed, _rig.Session.SkillUse.Choose(Skill));
+            Frame();
+            Assert.AreEqual(TargetAction, mouse.ActiveAction, "3 vence 4 e 5");
+
+            // 2: sobre a interface ou fora da janela, o normal, mesmo com skill armada.
+            overUi = true;
+            (_unit, _over) = (0u, false);
+            Expect(MouseCursorKind.Default, "2: sobre a interface");
+            Assert.AreEqual((true, MouseCursorKind.Default), (mouse.OverUi, mouse.Kind));
+            overUi = false;
+            Frame();
+            Assert.AreEqual((false, TargetAction), (mouse.OverUi, mouse.ActiveAction), "saiu da interface");
+            Set(_mouse.position, new Vector2(-10f, -10f));
+            Expect(MouseCursorKind.Default, "2: fora da janela");
+            Assert.IsTrue(mouse.OverUi);
+
+            // 1: a rotação vence tudo, e acaba com o arrasto.
+            rotating = true;
+            Expect(MouseCursorKind.Rotate, "1: girando, fora da janela e com skill");
+            _rig.Session.SkillUse.Cancel();
+            Set(_mouse.position, new Vector2(10f, 10f));
+            (_unit, _over) = (MonsterA, true);
+            Expect(MouseCursorKind.Rotate, "1 vence o alvo");
+            rotating = false;
+            Expect(MouseCursorKind.Pick, "soltou: volta o que valia");
+
+            // Os frames que não enviam nada também decidem o cursor.
+            _input.InputEnabled = false;
+            (_unit, _over, overUi) = (0u, false, true);
+            Frame();
+            Assert.AreEqual((true, MouseCursorKind.Default), (mouse.OverUi, mouse.Kind), "digitando, sobre a interface");
+            (overUi, rotating) = (false, true);
+            Frame();
+            Assert.AreEqual((false, MouseCursorKind.Rotate), (mouse.OverUi, mouse.Kind), "digitando e girando");
+            rotating = false;
+            Frame();
+            Assert.AreEqual(MouseCursorKind.Default, mouse.Kind, "a rotação não fica");
+            _input.InputEnabled = true;
+            _rig.Client.Deliver(WorldSessionTests.VanishPacket(OwnId, 1));
+            overUi = true;
+            Frame();
+            Assert.AreEqual((true, MouseCursorKind.Default), (mouse.OverUi, mouse.Kind), "morto, sobre a interface");
+            Object.DestroyImmediate(map);
+        }
+
+        // FR-4, FR-6: o modo da mira segue a skill armada.
+        [Test]
+        public void OwnInput_ModeOf_FollowsTheArmedSkill()
+        {
+            const int Offensive = 5, Support = 28, Ground = 18;
+            const int InfAttack = 1, InfGround = 2, InfSupport = 16;
+            var skills = _rig.Session.Skills;
+            var use = _rig.Session.SkillUse;
+            skills.Upsert(new OwnSkill(Offensive, 1, 1, 9, InfAttack, false));
+            skills.Upsert(new OwnSkill(Support, 1, 1, 9, InfSupport, false));
+            skills.Upsert(new OwnSkill(Ground, 1, 1, 9, InfGround, false));
+            Assert.AreEqual(AimMode.Walk, OwnInput.ModeOf(use, skills), "nada armado");
+            foreach (var (id, mode) in new[] { (Offensive, AimMode.Offensive), (Support, AimMode.Support), (Ground, AimMode.GroundSkill) })
+            {
+                Assert.AreEqual(SkillUseResult.Armed, use.Choose(id));
+                Assert.AreEqual(mode, OwnInput.ModeOf(use, skills));
+                use.Cancel();
+            }
         }
     }
 }

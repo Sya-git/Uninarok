@@ -268,7 +268,8 @@ namespace Uninarok.World.View
             if (m.Version == _motionVersions[slot])
             {
                 // SPEC-0015 FR-4 (D33): no cast não congelado, a ação toca uma vez e o lançador fica de pé pelo resto do cast.
-                if (m.Kind == MotionKind.Cast && !m.Frozen && view.AnimationFinished) view.Play(PcAnimation.Idle);
+                // SPEC-0011 FR-10: o movimento de pegar não tem duração na linha do tempo; acaba com a animação.
+                if ((m.Kind == MotionKind.PickUp || (m.Kind == MotionKind.Cast && !m.Frozen)) && view.AnimationFinished) view.Play(PcAnimation.Idle);
                 return;
             }
             _motionVersions[slot] = m.Version;
