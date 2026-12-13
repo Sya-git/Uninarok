@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing |
+| **Status** | Implemented |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0001](../0001-networking-core/spec.md) (conexão, fluxo, pacotes), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0006](../0006-rsw-map-scene/spec.md) (mapas), [SPEC-0009](../0009-unit-display/spec.md) (desenho do personagem), [SPEC-0010](../0010-world-session/spec.md) (entrada no mapa), [SPEC-0016](../0016-music/spec.md) (música), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input) |
@@ -33,27 +33,27 @@
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | A tela de login mostra o fundo e a janela do cliente original, com `Usuário`, `Senha` (oculta), `Salvar ID`, conectar e sair. `Tab` troca de campo e `Enter` conecta. Usuário ou senha com menos de 4 caracteres mostram um aviso, sem enviar. | Um login válido por teclado leva à lista de servidores. | Pendente |
-| FR-2 | M | `Salvar ID` lembra só o usuário, neste computador. | Reabrir o jogo traz o usuário preenchido e a senha vazia. | Pendente |
-| FR-3 | M | A senha, o PIN e a data de nascimento nunca são gravados nem escritos em log. O campo da senha é limpo após cada tentativa. | Depois de um login, nenhum arquivo ou log do jogo contém a senha. | Pendente |
-| FR-4 | M | Login recusado mostra a mensagem do cliente para o motivo (senha errada, conta inexistente, bloqueada até uma data, servidor cheio etc.) e volta ao login, sem nova tentativa automática. | Senha errada mostra o aviso e permite digitar de novo. | Pendente |
-| FR-5 | S | O endereço do servidor de login é configurável sem recompilar o jogo. | Trocar o endereço muda o servidor acessado. | Pendente |
-| FR-6 | M | A lista de servidores mostra o nome e a lotação ou estado de cada um. Escolhe-se por duplo clique ou `Enter`. Cancelar volta ao login. | A lista de um Hercules local mostra o servidor e leva aos personagens. | Pendente |
-| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. Cancelar a janela volta ao login. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Pendente |
-| FR-8 | M | O servidor pode pedir a criação de um PIN (digitado duas vezes) ou a troca de um vencido (antigo e novo). PIN recusado por ser fraco mostra o motivo. | Uma conta sem PIN cria um e o usa no próximo login. | Pendente |
-| FR-9 | M | A seleção mostra os slots em uma grade de 5 × 3 por página, com setas de página. Cada personagem aparece com sua aparência e nome. O número de slots vem do servidor; slot que a conta não pode usar aparece trancado. | Uma conta com 9 slots mostra os demais trancados. | Pendente |
-| FR-10 | M | O painel mostra, do personagem selecionado: mapa, classe, nível, EXP, HP, SP e os 6 atributos. | Os valores são iguais aos do servidor. | Pendente |
-| FR-11 | M | Setas e clique selecionam. Duplo clique, `Enter` ou o botão de iniciar entram no jogo. O último personagem escolhido volta selecionado. `Esc` pergunta antes de voltar ao login. | Reabrir a seleção marca o mesmo personagem. | Pendente |
-| FR-12 | S | Um personagem com permissão de mudança de slot, dada pelo servidor, pode ser movido para um slot vazio ou trocado com outro, após confirmação. Falha mostra um aviso. | O personagem continua no slot novo após reentrar. Sem permissão, a opção não aparece. | Pendente |
-| FR-13 | M | Clicar num slot vazio abre a criação: raça (Humano ou Doram), sexo, estilo e cor do cabelo, com o personagem desenhado e girável. A criação oferece os estilos e cores das imagens do cliente original. | Cada escolha muda o desenho na hora. | Pendente |
-| FR-14 | M | A criação pede o nome (4 a 23 caracteres) e não distribui atributos: o personagem nasce com 1 em cada um, como Aprendiz (ou Invocador, se Doram). Recusa do servidor (nome em uso, símbolo proibido, slot inválido, criação negada) mostra o motivo e mantém as escolhas. Cancelar volta à seleção. | O personagem criado aparece no slot escolhido e entra no jogo. | Pendente |
-| FR-15 | M | Excluir agenda a exclusão, após confirmação. O slot mostra quanto falta e permite cancelar. Um personagem agendado não entra no jogo. Recusa (grupo, guild ou outro motivo) mostra o motivo. | Cancelar devolve o personagem ao normal. | Pendente |
-| FR-16 | M | Vencido o prazo, a exclusão definitiva pede a data de nascimento da conta (6 dígitos, `AAMMDD`). Data errada ou outra recusa mostra o motivo, e nada é excluído. | Com a data certa, o slot fica vazio. | Pendente |
-| FR-17 | M | Entrar no jogo e trocar de mapa mostram uma tela de carregamento do cliente original, escolhida ao acaso, com barra de progresso. Ela some com o mapa pronto. | Um warp mostra a tela e depois o mapa novo completo. | Pendente |
-| FR-18 | M | Queda de conexão, expulsão, login duplicado, servidor fechado ou tempo esgotado, em qualquer tela ou no jogo, mostram um aviso com o motivo. Confirmar leva ao login, sem janelas, sons ou unidades da sessão anterior. | Fechar o servidor no meio do jogo mostra o aviso e depois o login. | Pendente |
-| FR-19 | M | Login, lista de servidores, PIN, seleção e criação tocam a música de login, sem reiniciar ao passar de uma tela a outra. Ao entrar no mapa ela dá lugar à música dele (SPEC-0016 FR-4). | A música de login toca desde a primeira tela e sai em fade na entrada. | Pendente |
-| FR-20 | S | O auto-login de desenvolvimento (SPEC-0001 FR-15), quando configurado, continua pulando as telas, só no editor e em builds de desenvolvimento (ausente do release). | Sem configuração, um build de desenvolvimento para na tela de login. | Pendente |
-| FR-21 | S | Os botões das telas antes do mapa tocam o som de botão do cliente original. | Clicar em um botão do login toca o som. | Pendente |
+| FR-1 | M | A tela de login mostra o fundo e a janela do cliente original, com `Usuário`, `Senha` (oculta), `Salvar ID`, conectar e sair. `Tab` troca de campo e `Enter` conecta. Usuário ou senha com menos de 4 caracteres mostram um aviso, sem enviar. | Um login válido por teclado leva à lista de servidores. | Implementado |
+| FR-2 | M | `Salvar ID` lembra só o usuário, neste computador. | Reabrir o jogo traz o usuário preenchido e a senha vazia. | Implementado |
+| FR-3 | M | A senha, o PIN e a data de nascimento nunca são gravados nem escritos em log. O campo da senha é limpo após cada tentativa. | Depois de um login, nenhum arquivo ou log do jogo contém a senha. | Implementado |
+| FR-4 | M | Login recusado mostra a mensagem do cliente para o motivo (senha errada, conta inexistente, bloqueada até uma data, servidor cheio etc.) e volta ao login, sem nova tentativa automática. | Senha errada mostra o aviso e permite digitar de novo. | Implementado |
+| FR-5 | S | O endereço do servidor de login é configurável sem recompilar o jogo. | Trocar o endereço muda o servidor acessado. | Implementado |
+| FR-6 | M | A lista de servidores mostra o nome e a lotação ou estado de cada um. Escolhe-se por duplo clique ou `Enter`. Cancelar volta ao login. | A lista de um Hercules local mostra o servidor e leva aos personagens. | Implementado |
+| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. Cancelar a janela volta ao login. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Implementado |
+| FR-8 | M | O servidor pode pedir a criação de um PIN (digitado duas vezes) ou a troca de um vencido (antigo e novo). PIN recusado por ser fraco mostra o motivo. | Uma conta sem PIN cria um e o usa no próximo login. | Implementado |
+| FR-9 | M | A seleção mostra os slots em uma grade de 5 × 3 por página, com setas de página. Cada personagem aparece com sua aparência e nome. O número de slots vem do servidor; slot que a conta não pode usar aparece trancado. | Uma conta com 9 slots mostra os demais trancados. | Implementado |
+| FR-10 | M | O painel mostra, do personagem selecionado: mapa, classe, nível, EXP, HP, SP e os 6 atributos. | Os valores são iguais aos do servidor. | Implementado |
+| FR-11 | M | Setas e clique selecionam. Duplo clique, `Enter` ou o botão de iniciar entram no jogo. O último personagem escolhido volta selecionado. `Esc` pergunta antes de voltar ao login. | Reabrir a seleção marca o mesmo personagem. | Implementado |
+| FR-12 | S | Um personagem com permissão de mudança de slot, dada pelo servidor, pode ser movido para um slot vazio ou trocado com outro, após confirmação. Falha mostra um aviso. | O personagem continua no slot novo após reentrar. Sem permissão, a opção não aparece. | Implementado |
+| FR-13 | M | Clicar num slot vazio abre a criação: raça (Humano ou Doram), sexo, estilo e cor do cabelo, com o personagem desenhado e girável. A criação oferece os estilos e cores das imagens do cliente original. | Cada escolha muda o desenho na hora. | Implementado |
+| FR-14 | M | A criação pede o nome (4 a 23 caracteres) e não distribui atributos: o personagem nasce com 1 em cada um, como Aprendiz (ou Invocador, se Doram). Recusa do servidor (nome em uso, símbolo proibido, slot inválido, criação negada) mostra o motivo e mantém as escolhas. Cancelar volta à seleção. | O personagem criado aparece no slot escolhido e entra no jogo. | Implementado |
+| FR-15 | M | Excluir agenda a exclusão, após confirmação. O slot mostra quanto falta e permite cancelar. Um personagem agendado não entra no jogo. Recusa (grupo, guild ou outro motivo) mostra o motivo. | Cancelar devolve o personagem ao normal. | Implementado |
+| FR-16 | M | Vencido o prazo, a exclusão definitiva pede a data de nascimento da conta (6 dígitos, `AAMMDD`). Data errada ou outra recusa mostra o motivo, e nada é excluído. | Com a data certa, o slot fica vazio. | Implementado |
+| FR-17 | M | Entrar no jogo e trocar de mapa mostram uma tela de carregamento do cliente original, escolhida ao acaso, com barra de progresso. Ela some com o mapa pronto. | Um warp mostra a tela e depois o mapa novo completo. | Implementado |
+| FR-18 | M | Queda de conexão, expulsão, login duplicado, servidor fechado ou tempo esgotado, em qualquer tela ou no jogo, mostram um aviso com o motivo. Confirmar leva ao login, sem janelas, sons ou unidades da sessão anterior. | Fechar o servidor no meio do jogo mostra o aviso e depois o login. | Implementado |
+| FR-19 | M | Login, lista de servidores, PIN, seleção e criação tocam a música de login, sem reiniciar ao passar de uma tela a outra. Ao entrar no mapa ela dá lugar à música dele (SPEC-0016 FR-4). | A música de login toca desde a primeira tela e sai em fade na entrada. | Implementado |
+| FR-20 | S | O auto-login de desenvolvimento (SPEC-0001 FR-15), quando configurado, continua pulando as telas, só no editor e em builds de desenvolvimento (ausente do release). | Sem configuração, um build de desenvolvimento para na tela de login. | Implementado |
+| FR-21 | S | Os botões das telas antes do mapa tocam o som de botão do cliente original. | Clicar em um botão do login toca o som. | Implementado |
 
 ## 5. Critérios de sucesso
 

@@ -157,3 +157,6 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0023 T4.7) `RoFrontSkinImporter` não importa imagens do teclado de PIN (plano §4.7): a `PinView` usa os botões do UI Toolkit.
 - (SPEC-0023 T4.8) `CREATE_CHARACTER.cs` grava o nome com `WireText.WriteAscii` (não ASCII vira '?'), embora a codificação do fio seja Windows-1252 (SPEC-0001 §6): um nome acentuado chega ao servidor com '?' (o Hercules, com `name_option: 1` padrão, recusa; com `name_option: 0`, criaria o personagem com '?').
 - (SPEC-0023 T4.11) `CharacterManager.ApplyDeleteDate` trata 0 como "sem agendamento": um `0x0828` de sucesso com 0 segundos restantes (servidor sem prazo de exclusão) não mostra o agendamento nem "Excluir de vez" até a lista ser relida.
+- (SPEC-0023 T1.21) `plan.md` §4.4 não mapeia o estado de PIN 4 do rAthena (`PINCODE_NEW`, criar PIN): num servidor rAthena o FR-8 não é atendido. Proposta: tratar 4 como `Create`.
+- (SPEC-0023 T1.21) Um `0x08B9` do Hercules que chegue com mais de 1 s de atraso deixa a resposta ao `0x08C5` (sempre 2) trocar o passo do PIN de `Enter` para `Create`. Proposta: depois que um estado fixou o passo, um 2 ou 4 posterior não o troca, só atualiza o seed.
+- (SPEC-0023 T4.10) `NetworkFlow.SelectCharacter` não recusa personagem com exclusão agendada; o bloqueio existe só na `CharacterSelectView`.

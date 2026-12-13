@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Notas desta spec**
 - Tarefa base do ONDA-1 (primeira do TASKS-0021, `Uninarok.ClientData`, `ClientMessageTable`, `ClientText`, `UiRoot.WorldLayer`, `UiRoot.ModalLayer`) já entregue. Não é recriada aqui.
