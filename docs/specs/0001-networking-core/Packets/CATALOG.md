@@ -254,7 +254,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x016E` |  | pGuildChangeNotice | 2,6,66 | 186 |  |
 | `0x0170` |  | pGuildRequestAlliance | 2 | 14 |  |
 | `0x0172` |  | pGuildReplyAlliance | 2,6 | 10 |  |
-| `0x0178` |  | pItemIdentify | 2 | 4 |  |
+| `0x0178` |  | pItemIdentify | 2 | 4 | [IDENTIFY_SELECT](Out/MapServer/IDENTIFY_SELECT.md) |
 | `0x017A` |  | pUseCard | 2 | 4 |  |
 | `0x017C` |  | pInsertCard | 2,4 | 6 |  |
 | `0x017E` |  | pGuildMessage | 2,4 | -1 |  |
@@ -385,7 +385,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x08E7` |  | pPartyRecruitSearchReq | 2 | None |  |
 | `0x08E9` |  | pPartyRecruitDeleteReq | 2 | None |  |
 | `0x08EB` |  | pPartyRecruitUpdateReq | 2 | None |  |
-| `0x0907` |  | pMoveItem | 2,4 | 5 |  |
+| `0x0907` |  | pMoveItem | 2,4 | 5 | [MOVE_ITEM_FAVORITE](Out/MapServer/MOVE_ITEM_FAVORITE.md) |
 | `0x090A` |  | pBGQueueCheckState | 2 | 26 |  |
 | `0x0916` |  | pGuildInvite2 | 2 | 26 |  |
 | `0x096E` |  | ackmergeitems |  | -1 |  |
@@ -393,7 +393,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x097C` |  | pRanklist |  | 4 |  |
 | `0x0980` | CZ_SELECTCART | pSelectCart |  | 7 |  |
 | `0x098D` | CZ_CLAN_CHAT | pClanMessage | 2,4 | -1 |  |
-| `0x0998` |  | pEquipItem | 2,4 | 8 |  |
+| `0x0998` |  | pEquipItem | 2,4 | 8 | [EQUIP_ITEM](Out/MapServer/EQUIP_ITEM.md) |
 | `0x09A7` | CZ_REQ_BANKING_DEPOSIT | pBankDeposit | 2,4,6 | 10 |  |
 | `0x09A9` | CZ_REQ_BANKING_WITHDRAW | pBankWithdraw | 2,4,6 | 10 |  |
 | `0x09AB` | CZ_REQ_BANKING_CHECK | pBankCheck | 2,4 | 6 |  |
@@ -424,7 +424,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0A21` | CZ_RECV_ROULETTE_ITEM | pRouletteRecvItem | 2 | 3 |  |
 | `0x0A25` | CZ_REQ_ACH_REWARD | pAchievementGetReward | 2 | 6 |  |
 | `0x0A2E` | CZ_REQ_CHANGE_TITLE | pChangeTitle |  | 6 |  |
-| `0x0A35` |  | pOneClick_ItemIdentify | 2 | 4 |  |
+| `0x0A35` |  | pOneClick_ItemIdentify | 2 | 4 | [ONECLICK_IDENTIFY](Out/MapServer/ONECLICK_IDENTIFY.md) |
 | `0x0A46` |  | pReqStyleChange |  | 14 |  |
 | `0x0A48` |  | pStyleClose |  | 2 |  |
 | `0x0A49` |  | pPrivateAirshipRequest |  | 22 |  |

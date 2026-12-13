@@ -26,7 +26,7 @@
 - [x] **T1.3** [core] Pacotes de entrada de resultado: `0x0B18` (`short expansion`), `0x0ADE` (`uint percent`), `0x01C8` (`USE_ITEM_ACK`), `0x07FA` (`ITEM_DELETE`), `0x0908` (`ITEM_FAVORITE_ACK`), `0x0999` (`EQUIP_ITEM_ACK`), `0x099A` (`UNEQUIP_ITEM_ACK`), `0x0179` (`IDENTIFY_ACK`), `0x0147` (`ITEM_SKILL`, 39 bytes; lê `skillId`, `type` e `level`) e `0x0177` (`IDENTIFY_LIST`, tamanho variável). Docs e `INDEX.md`. (FR-6, FR-10, FR-15, FR-16, FR-17)
   *Done when:* os casos de T1.1 desses IDs passam; `0x0177` com N índices lê os N `ushort` na ordem; `0x0147` lê os três campos e pula o resto.
 
-- [ ] **T1.4** [core] Pacotes de saída: `0x0439` (`USE_ITEM`: `index`, `accountId`), `0x0178` (`IDENTIFY_SELECT`: `short index`), `0x0907` (`MOVE_ITEM_FAVORITE`: `index`, `byte type`), `0x0998` (`EQUIP_ITEM`: `index`, `uint location`) e `0x0A35` (`ONECLICK_IDENTIFY`: `index`). Docs e `INDEX.md`. (FR-10, FR-13, FR-15, FR-16)
+- [x] **T1.4** [core] Pacotes de saída: `0x0439` (`USE_ITEM`: `index`, `accountId`), `0x0178` (`IDENTIFY_SELECT`: `short index`), `0x0907` (`MOVE_ITEM_FAVORITE`: `index`, `byte type`), `0x0998` (`EQUIP_ITEM`: `index`, `uint location`) e `0x0A35` (`ONECLICK_IDENTIFY`: `index`). Docs e `INDEX.md`. (FR-10, FR-13, FR-15, FR-16)
   *Done when:* os casos de `OutgoingTests` desses IDs passam com os bytes do plano §4.1; `0x0178` com -1 escreve o índice -1.
 
 ---

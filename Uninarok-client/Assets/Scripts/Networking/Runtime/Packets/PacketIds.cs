@@ -87,6 +87,7 @@ namespace Uninarok.Networking.Packets
         public const ushort ITEM_SKILL = 0x0147;                     // in
         public const ushort RESURRECTION = 0x0148;                   // in
         public const ushort IDENTIFY_LIST = 0x0177;                  // in
+        public const ushort IDENTIFY_SELECT = 0x0178;                 // out
         public const ushort IDENTIFY_ACK = 0x0179;                   // in
         public const ushort STORAGE_CLOSE_REQUEST = 0x0193;          // out
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
@@ -113,6 +114,7 @@ namespace Uninarok.Networking.Packets
         public const ushort REQUEST_ENTER_MAP = 0x0436;              // out
         public const ushort REQUEST_ACT = 0x0437;                    // out
         public const ushort USE_SKILL_TO_ID = 0x0438;                // out
+        public const ushort USE_ITEM = 0x0439;                        // out
         public const ushort SKILL_COOLDOWN = 0x043D;                 // in
         public const ushort SKILL_REMOVE = 0x0441;                   // in
         public const ushort SKILL_UPDATE = 0x07E1;                   // in
@@ -120,8 +122,10 @@ namespace Uninarok.Networking.Packets
         public const ushort DAMAGE = 0x08C8;                         // in
         public const ushort UNIT_SNAP = 0x08D2;                      // in
         public const ushort NPC_DIALOG_CLEAR = 0x08D6;               // in
+        public const ushort MOVE_ITEM_FAVORITE = 0x0907;              // out
         public const ushort ITEM_FAVORITE_ACK = 0x0908;              // in
         public const ushort STATUS_CHANGE = 0x0983;                  // in
+        public const ushort EQUIP_ITEM = 0x0998;                      // out
         public const ushort EQUIP_ITEM_ACK = 0x0999;                 // in
         public const ushort UNEQUIP_ITEM_ACK = 0x099A;               // in
         public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
@@ -130,6 +134,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_NEW_ENTRY = 0x09FE;                 // in
         public const ushort UNIT_STAND_ENTRY = 0x09FF;               // in
         public const ushort UNIT_NAME_ACK = 0x0A30;                  // in
+        public const ushort ONECLICK_IDENTIFY = 0x0A35;               // out
         public const ushort MAP_SERVER_CHANGE = 0x0AC7;              // in
         public const ushort LONG_PARAMETER_CHANGE = 0x0ACB;          // in
         public const ushort EXP_GAIN = 0x0ACC;                       // in

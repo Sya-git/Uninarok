@@ -179,12 +179,10 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.4")]
         public void USE_ITEM_WritesGoldenBytes() // FR-10: índice 5, conta 2000000
             => Assert.AreEqual(new byte[] { 0x39, 0x04, 0x05, 0x00, 0x80, 0x84, 0x1E, 0x00 }, SerializedById(0x0439, 5, 2000000));
 
         [Test]
-        [Ignore("pending T1.4")]
         public void IDENTIFY_SELECT_WritesGoldenBytes() // FR-16: -1 cancela
         {
             Assert.AreEqual(new byte[] { 0x78, 0x01, 0x03, 0x00 }, SerializedById(0x0178, 3));
@@ -192,7 +190,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.4")]
         public void MOVE_ITEM_FAVORITE_WritesGoldenBytes() // FR-13: tipo 0 favorita, 1 volta ao normal
         {
             Assert.AreEqual(new byte[] { 0x07, 0x09, 0x05, 0x00, 0x00 }, SerializedById(0x0907, 5, 0));
@@ -200,12 +197,10 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.4")]
         public void EQUIP_ITEM_WritesGoldenBytes() // FR-10: índice 4, local 0x200000
             => Assert.AreEqual(new byte[] { 0x98, 0x09, 0x04, 0x00, 0x00, 0x00, 0x20, 0x00 }, SerializedById(0x0998, 4, 0x200000));
 
         [Test]
-        [Ignore("pending T1.4")]
         public void ONECLICK_IDENTIFY_WritesGoldenBytes() // FR-15
             => Assert.AreEqual(new byte[] { 0x35, 0x0A, 0x07, 0x00 }, SerializedById(0x0A35, 7));
 

@@ -54,6 +54,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
 | Cliente para servidor de mapa | `0x0143` | [NPC_NUMBER_ANSWER](Out/MapServer/NPC_NUMBER_ANSWER.md) | 10 | implemented | cold |
 | Cliente para servidor de mapa | `0x0146` | [NPC_CLOSE_REQUEST](Out/MapServer/NPC_CLOSE_REQUEST.md) | 6 | implemented | cold |
+| Cliente para servidor de mapa | `0x0178` | [IDENTIFY_SELECT](Out/MapServer/IDENTIFY_SELECT.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
@@ -69,7 +70,10 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0436` | [REQUEST_ENTER_MAP](Out/MapServer/REQUEST_ENTER_MAP.md) | 23 | verified | cold |
 | Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
 | Cliente para servidor de mapa | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | implemented | hot |
-| Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | documented | warm |
+| Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | implemented | warm |
+| Cliente para servidor de mapa | `0x0907` | [MOVE_ITEM_FAVORITE](Out/MapServer/MOVE_ITEM_FAVORITE.md) | 5 | implemented | cold |
+| Cliente para servidor de mapa | `0x0998` | [EQUIP_ITEM](Out/MapServer/EQUIP_ITEM.md) | 8 | implemented | warm |
+| Cliente para servidor de mapa | `0x0A35` | [ONECLICK_IDENTIFY](Out/MapServer/ONECLICK_IDENTIFY.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0B21` | [HOTKEY_CHANGE](Out/MapServer/HOTKEY_CHANGE.md) | 13 | implemented | warm |
 | Servidor de login para cliente | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
 | Servidor de login para cliente | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
@@ -160,4 +164,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-155 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
+159 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
