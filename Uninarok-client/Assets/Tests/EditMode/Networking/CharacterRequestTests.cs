@@ -116,7 +116,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- lista paginada (FR-9) ----
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void CharacterPage_UpsertsByCharId()
         {
             UseManager();
@@ -128,7 +128,7 @@ namespace Uninarok.Networking.Tests
             Assert.Greater(_changed, 0);
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void EmptyCharacterPage_RemovesNothing()
         {
             UseManager();
@@ -140,7 +140,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- respostas de exclusão e troca (FR-12, FR-15, FR-16) ----
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void DeleteAccepted_WithSuccess_RemovesTheCharacter_AndItsDeadline()
         {
             UseManager();
@@ -159,7 +159,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(4)]
         [TestCase(5)]
-        [Ignore("pending T1.20")]
         public void DeleteAccepted_WithFailure_KeepsTheCharacter(int result)
         {
             UseManager();
@@ -170,7 +169,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { (CharacterRequest.ConfirmDelete, result) }, _finished);
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void PageSentBeforeTheDeleteAck_LeavesTheCharacterDeleted()
         {
             // O Hercules manda a página (sem o excluído) antes do 0x082A de sucesso.
@@ -182,7 +181,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { 1 }, CharIds());
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void DeleteReserved_WithSuccess_SetsTheDeadline_FromTheRemainingSeconds()
         {
             UseManager();
@@ -193,7 +192,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { (CharacterRequest.Delete, 1) }, _finished);
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void DeleteReserved_WithFailure_SetsNoDeadline()
         {
             UseManager();
@@ -207,7 +206,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(1, false)]
         [TestCase(2, true)]
-        [Ignore("pending T1.20")]
         public void DeleteCancelled_ClearsTheDeadline_OnlyOnSuccess(int result, bool kept)
         {
             UseManager();
@@ -223,7 +221,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase((short)0)]
         [TestCase((short)1)]
-        [Ignore("pending T1.20")]
         public void SlotMoved_ReportsTheResult(short result)
         {
             UseManager();
@@ -237,7 +234,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase((int)UnixNow + 3600, 3_600_000L)]     // timestamp absoluto (Hercules)
         [TestCase(600, 600_000L)]                       // segundos restantes (rAthena)
-        [Ignore("pending T1.20")]
         public void ListDeleteDate_BecomesALocalDeadline(int deleteDate, long remainingMs)
         {
             UseManager();
@@ -247,7 +243,7 @@ namespace Uninarok.Networking.Tests
             Assert.IsFalse(_ctx.DeleteDeadlines.ContainsKey(1), "sem data, sem prazo");
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void ListDeleteDate_InThePast_IsAnExpiredDeadline()
         {
             UseManager();
@@ -256,7 +252,7 @@ namespace Uninarok.Networking.Tests
             Assert.LessOrEqual(_ctx.DeleteDeadlines[2], _clock.NowMs);
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void PageDeleteDate_BecomesALocalDeadline()
         {
             UseManager();
@@ -265,7 +261,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(ClockStart + 60_000L, _ctx.DeleteDeadlines[2]);
         }
 
-        [Test, Ignore("pending T1.20")]
+        [Test]
         public void ContextReset_ForgetsTheDeadlines()
         {
             UseManager();

@@ -39,6 +39,7 @@ namespace Uninarok.Networking.Flow
             Sex = default;
             Servers.Clear();
             Characters.Clear();
+            DeleteDeadlines.Clear();
             Slots = default;
             CharacterId = 0;
             SelectedSlot = 0;

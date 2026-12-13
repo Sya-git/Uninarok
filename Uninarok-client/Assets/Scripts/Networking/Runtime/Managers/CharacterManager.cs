@@ -1,6 +1,7 @@
 using System;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Dispatch;
+using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Character;
 using Uninarok.Networking.Packets.Out.Character;
@@ -14,7 +15,12 @@ namespace Uninarok.Networking.Managers
     /// </summary>
     public sealed class CharacterManager : IServerManager
     {
+        // SPEC-0023 plan 4.5: data de exclusão acima disto é timestamp Unix; abaixo, segundos restantes.
+        private const int AbsoluteDateThreshold = 1_000_000_000;
+
         private readonly INetworkClient _client;
+        private readonly IClock _clock;
+        private readonly Func<long> _unixNowSeconds;
         private readonly SessionContext _context;
         private readonly NetworkSettings _settings;
         private readonly Subscriptions _subscriptions;
@@ -26,6 +32,11 @@ namespace Uninarok.Networking.Managers
         private readonly PacketHandler<CHARACTER_CREATION_FAILED> _onCreationFailed;
         private readonly PacketHandler<MAP_ENTER_REQUEST_ACCEPTED> _onMapAccepted;
         private readonly PacketHandler<MAP_ENTER_REQUEST_REFUSED> _onMapRefused;
+        private readonly PacketHandler<CHARACTER_PAGE_DATA> _onPage;
+        private readonly PacketHandler<CHARACTER_DELETE_RESERVED> _onDeleteReserved;
+        private readonly PacketHandler<CHARACTER_DELETE_ACCEPTED> _onDeleteAccepted;
+        private readonly PacketHandler<CHARACTER_DELETE_CANCELLED> _onDeleteCancelled;
+        private readonly PacketHandler<CHARACTER_SLOT_MOVED> _onSlotMoved;
 
         // Keepalive: runs from OnConnected until Exit. The first Tick after OnConnected schedules the first ping.
         private bool _keepaliveActive;
@@ -39,7 +50,8 @@ namespace Uninarok.Networking.Managers
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            if (clock == null) throw new ArgumentNullException(nameof(clock));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _unixNowSeconds = unixNowSeconds ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             _subscriptions = new Subscriptions(client);
             _onCharacterData = OnCharacterData;
             _onSlots = OnSlots;
@@ -48,6 +60,11 @@ namespace Uninarok.Networking.Managers
             _onCreationFailed = OnCreationFailed;
             _onMapAccepted = OnMapAccepted;
             _onMapRefused = OnMapRefused;
+            _onPage = OnPage;
+            _onDeleteReserved = OnDeleteReserved;
+            _onDeleteAccepted = OnDeleteAccepted;
+            _onDeleteCancelled = OnDeleteCancelled;
+            _onSlotMoved = OnSlotMoved;
         }
 
         /// <summary><see cref="Managers.PinState.Unknown"/> on <see cref="Enter"/> and until the server reports it: never a default zero.</summary>
@@ -61,13 +78,19 @@ namespace Uninarok.Networking.Managers
 
         public event Action<PinState> PinStateChanged;
 
-        // SPEC-0023 plan 4.4 e 4.5: só a assinatura; a lógica vem nas tarefas T1.20 e T1.21.
+        // SPEC-0023 plan 4.4: só a assinatura; a lógica vem na tarefa T1.21.
         public PinGate PinGate { get; }
         public uint PinSeed { get; }
         public event Action<PinGate, PinError> PinGateChanged { add { } remove { } }
-        public CharacterRequest Pending { get; }
-        public event Action<CharacterRequest, int> RequestFinished { add { } remove { } }
-        public event Action CharactersChanged { add { } remove { } }
+
+        /// <summary>Operação da seleção que espera resposta; <see cref="CharacterRequest.None"/> se não há (FR-12, FR-15, FR-16).</summary>
+        public CharacterRequest Pending { get; private set; }
+
+        /// <summary>Chegou a resposta de uma operação: o pedido (deduzido do pacote) e o <c>result</c> do servidor.</summary>
+        public event Action<CharacterRequest, int> RequestFinished;
+
+        /// <summary><c>Context.Characters</c> ou <c>Context.DeleteDeadlines</c> mudou.</summary>
+        public event Action CharactersChanged;
 
         /// <summary><c>Context.Characters</c> was filled from the server's list.</summary>
         public event Action CharactersReceived;
@@ -84,6 +107,7 @@ namespace Uninarok.Networking.Managers
             PinState = PinState.Unknown;
             LastCreationFailure = -1;
             LastMapEnterRefusal = -1;
+            Pending = CharacterRequest.None;
             _keepaliveActive = false;
 
             _subscriptions.Add(_onCharacterData);
@@ -93,11 +117,17 @@ namespace Uninarok.Networking.Managers
             _subscriptions.Add(_onCreationFailed);
             _subscriptions.Add(_onMapAccepted);
             _subscriptions.Add(_onMapRefused);
+            _subscriptions.Add(_onPage);
+            _subscriptions.Add(_onDeleteReserved);
+            _subscriptions.Add(_onDeleteAccepted);
+            _subscriptions.Add(_onDeleteCancelled);
+            _subscriptions.Add(_onSlotMoved);
         }
 
         public void Exit()
         {
             _subscriptions.Clear();
+            Pending = CharacterRequest.None;
             _keepaliveActive = false;
         }
 
@@ -153,8 +183,55 @@ namespace Uninarok.Networking.Managers
         {
             _context.Characters.Clear();
             _context.Characters.AddRange(p.Characters);
+            _context.DeleteDeadlines.Clear();
+            foreach (CharInfo c in p.Characters) ApplyDeleteDate(c.CharId, c.DeleteName);
             CharactersReceived?.Invoke();
+            CharactersChanged?.Invoke();
         }
+
+        // FR-9: a página só acrescenta ou atualiza por CharId; quem remove é o 0x082A. Página vazia não muda nada.
+        private void OnPage(in CHARACTER_PAGE_DATA p)
+        {
+            if (p.Characters.Length == 0) return;
+            foreach (CharInfo c in p.Characters)
+            {
+                int index = IndexOf(c.CharId);
+                if (index < 0) _context.Characters.Add(c);
+                else _context.Characters[index] = c;
+                ApplyDeleteDate(c.CharId, c.DeleteName);
+            }
+            CharactersChanged?.Invoke();
+        }
+
+        private void OnDeleteReserved(in CHARACTER_DELETE_RESERVED p)
+        {
+            // Na falha o Hercules manda lixo no campo de segundos: só vale em caso de sucesso.
+            bool success = p.Result == 1;
+            if (success) ApplyDeleteDate(p.CharId, p.Seconds);
+            Finish(CharacterRequest.Delete, p.Result, success);
+        }
+
+        private void OnDeleteAccepted(in CHARACTER_DELETE_ACCEPTED p)
+        {
+            bool success = p.Result == 1;
+            if (success)
+            {
+                int index = IndexOf(p.CharId);
+                if (index >= 0) _context.Characters.RemoveAt(index);
+                _context.DeleteDeadlines.Remove(p.CharId);
+            }
+            Finish(CharacterRequest.ConfirmDelete, p.Result, success);
+        }
+
+        private void OnDeleteCancelled(in CHARACTER_DELETE_CANCELLED p)
+        {
+            bool success = p.Result == 1;
+            if (success) _context.DeleteDeadlines.Remove(p.CharId);
+            Finish(CharacterRequest.CancelDelete, p.Result, success);
+        }
+
+        // A lista nova, quando houver, vem em pacote próprio.
+        private void OnSlotMoved(in CHARACTER_SLOT_MOVED p) => Finish(CharacterRequest.Move, p.Result, false);
 
         private void OnSlots(in CHARACTER_SLOTS_INFO p)
         {
@@ -171,6 +248,7 @@ namespace Uninarok.Networking.Managers
         {
             _context.Characters.Add(p.Character);
             CreationSucceeded?.Invoke();
+            CharactersChanged?.Invoke();
         }
 
         private void OnCreationFailed(in CHARACTER_CREATION_FAILED p)
@@ -190,6 +268,35 @@ namespace Uninarok.Networking.Managers
         {
             LastMapEnterRefusal = p.ErrorCode;
             MapEnterRefused?.Invoke(p.ErrorCode);
+        }
+
+        // ---- apoio ----
+
+        // Encerra o pedido pendente (se for este) antes de avisar, para quem escuta já poder pedir outro.
+        private void Finish(CharacterRequest request, int result, bool changed)
+        {
+            if (Pending == request) Pending = CharacterRequest.None;
+            if (changed) CharactersChanged?.Invoke();
+            RequestFinished?.Invoke(request, result);
+        }
+
+        // Prazo só para exibição (quem decide é o servidor). Zero: sem exclusão agendada. Valor já vencido vira prazo no passado.
+        private void ApplyDeleteDate(int charId, int date)
+        {
+            if (date == 0)
+            {
+                _context.DeleteDeadlines.Remove(charId);
+                return;
+            }
+            long remaining = date > AbsoluteDateThreshold ? date - _unixNowSeconds() : date;
+            _context.DeleteDeadlines[charId] = _clock.NowMs + remaining * 1000L;
+        }
+
+        private int IndexOf(int charId)
+        {
+            for (int i = 0; i < _context.Characters.Count; i++)
+                if (_context.Characters[i].CharId == charId) return i;
+            return -1;
         }
     }
 }
