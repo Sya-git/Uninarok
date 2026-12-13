@@ -6,7 +6,7 @@ A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo q
 
 ## 1. Linha de comando de dev
 
-Pressione **Enter** no jogo para abri-la (a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
+Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
 
 ### 1.1 Prefixos
 

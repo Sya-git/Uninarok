@@ -102,7 +102,7 @@
 - [x] **T2.4** [core] Ajustar `UiWorldBinder`: registrar `_escape.Register(5, Dialogs.TryEscape)`; despachar Esc também com diálogo aberto e `HotkeysAllowed` falso; `HotkeysAllowed` falso com `Keyboard.Captured`; `OnWorldLeft` chama `Dialogs.CloseAll()` só quando `InGame` era verdadeiro. (FR-11, FR-18)
   *Done when:* os testes existentes de `World.UI` passam e um caso novo mostra que Esc fecha o diálogo sem fechar a janela da frente.
 
-- [ ] **T2.5** [core] Fazer `DevCommandLine` abrir pelo `Submit` com prioridade 30: não consome (devolve `false`) se já está aberta, se o fluxo não está em `InGame` ou com `Keyboard.Captured`; ignora o Enter do `OnGUI` no frame em que abriu. Remover a abertura pelo `OnGUI`. (FR-1, FR-20)
+- [x] **T2.5** [core] Fazer `DevCommandLine` abrir pelo `Submit` com prioridade 30: não consome (devolve `false`) se já está aberta, se o fluxo não está em `InGame` ou com `Keyboard.Captured`; ignora o Enter do `OnGUI` no frame em que abriu. Remover a abertura pelo `OnGUI`. (FR-1, FR-20)
   *Done when:* os testes existentes de `World.Dev` passam; `OnGUI` não abre mais a linha (busca no arquivo sem ocorrência).
 
 ---

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Uninarok.UI;
 using Uninarok.World.View;
 
 namespace Uninarok.World.Dev
@@ -26,8 +27,20 @@ namespace Uninarok.World.Dev
         string _message;
         float _messageUntil;
         bool _focus;
+        int _openedFrame = -1;
+        int _closedFrame = -1;
 
         public bool IsOpen { get; private set; }
+
+        // SPEC-0023 FR-1, FR-20; PLAN-0023 4.6. Abre pelo Enter da pilha Submit, na última prioridade.
+        internal void UseSubmit(UiKeyboard keyboard, Func<bool> inGame) => keyboard.Submit.Register(30, () =>
+        {
+            // O Enter que fechou a linha no OnGUI pode ser lido pelo UiRoot no mesmo frame: não reabre.
+            if (this == null || !isActiveAndEnabled || IsOpen || Time.frameCount == _closedFrame) return false;
+            if (!inGame() || keyboard.Captured) return false;
+            Open();
+            return true;
+        });
 
         internal void Use(WorldBootstrap world, OwnInput input)
         {
@@ -131,6 +144,7 @@ namespace Uninarok.World.Dev
         internal void Open()
         {
             IsOpen = true;
+            _openedFrame = Time.frameCount;
             _focus = true;
             _text = string.Empty;
             if (_input != null) _input.InputEnabled = false;
@@ -139,6 +153,7 @@ namespace Uninarok.World.Dev
         internal void Close()
         {
             IsOpen = false;
+            _closedFrame = Time.frameCount;
             if (_input != null) _input.InputEnabled = true;
         }
 
@@ -165,19 +180,15 @@ namespace Uninarok.World.Dev
             bool enter = e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.character == '\n');
             if (!IsOpen)
             {
-                if (enter && e.keyCode != KeyCode.None)
-                {
-                    Open();
-                    e.Use();
-                }
-                else if (_message != null && Time.unscaledTime < _messageUntil)
+                if (_message != null && Time.unscaledTime < _messageUntil)
                     GUI.Label(new Rect(10f, Screen.height - 52f, Screen.width - 20f, 22f), _message);
                 return;
             }
 
             if (enter)
             {
-                if (e.keyCode != KeyCode.None) Submit();
+                // O Enter que abriu a linha pelo Submit ainda chega aqui: no mesmo frame ele não executa.
+                if (e.keyCode != KeyCode.None && Time.frameCount != _openedFrame) Submit();
                 e.Use();
                 return;
             }
