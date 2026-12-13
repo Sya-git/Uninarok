@@ -204,7 +204,7 @@
 - [x] **T5.5** [core] Implementar `DevAutoLoginDriver` sob `#if UNITY_EDITOR || DEVELOPMENT_BUILD`: `Driving` é `true` com credenciais configuradas até `InGame`, falha ou PIN exigindo digitação; espera `PinGate.Passed` (migra do `PinState`); enquanto `Driving`, o `FrontController` não mostra telas; depois de queda não relogа; sem credenciais, a tela de login aparece. Atualizar `docs/devtools-commands.md` no mesmo commit. (FR-20)
   *Done when:* `FrontFlowPlayTests.DevDriverWithoutCredentialsShowsLogin` passa; `DevAutoLoginDriver` aparece só dentro do guard (busca no arquivo).
 
-- [ ] **T5.6** [core] Montar em `Bootstrap.unity` o `FrontController`, o `FrontSkin` e a ligação com `UiRoot.Dialogs` e `UiRoot.Keyboard`, com a `main` já integrada à branch. (FR-1, FR-18)
+- [x] **T5.6** [core] Montar em `Bootstrap.unity` o `FrontController`, o `FrontSkin` e a ligação com `UiRoot.Dialogs` e `UiRoot.Keyboard`, com a `main` já integrada à branch. (FR-1, FR-18)
   *Done when:* ao entrar em Play no editor, sem credenciais, a tela de login aparece; `Logs/Editor.log` não tem erro novo nem warning novo.
 
 - [ ] **T5.7** [quick] Rodar as suítes desta spec (`Networking.Tests`, `UI.Tests`, `Front.Tests`, `Front.PlayTests`) e buscar `pending T` nos testes. (todos)
