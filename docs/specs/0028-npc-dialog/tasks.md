@@ -116,7 +116,7 @@
 - [x] **T5.3** [core] Criar `NpcTextBoxView` e `NpcDialog.uss` (fundo claro e borda das três caixas em USS, sem imagem, D15): bloco na `HudLayer` com `UiDragMover` (sem título nem X), classe `ui-blocks-world`, posição por `UiRoot.Positions` com id `NpcDialog.Text`. Dentro, `ScrollView` com `Label` em rich text, que rola ao fim quando chega fala; botão Avançar ou Fechar conforme `Prompt`. Botões e rolagens com `focusable = false`; rótulos com `PickingMode.Ignore`. (FR-3, FR-4, FR-10)
   *Done when:* o projeto compila; rolagem e botão conforme `Prompt` são cobertos por `NpcDialogViewTests` (T5.9).
 
-- [ ] **T5.4** [core] Criar `NpcMenuView` (id `NpcDialog.Menu`): linhas em `ScrollView`, a primeira selecionada; clique seleciona; duplo clique ou OK escolhe; Cancelar; a seleção fica visível ao mover com as setas. (FR-5, FR-10)
+- [x] **T5.4** [core] Criar `NpcMenuView` (id `NpcDialog.Menu`): linhas em `ScrollView`, a primeira selecionada; clique seleciona; duplo clique ou OK escolhe; Cancelar; a seleção fica visível ao mover com as setas. (FR-5, FR-10)
   *Done when:* o projeto compila; duplo clique e setas são cobertos por `NpcDialogViewTests`.
 
 - [ ] **T5.5** [core] Criar `NpcInputView` (id `NpcDialog.Input`): `TextField` focado ao abrir, mais OK; número só com dígitos, até 10, limitado a `int.MaxValue`, vazio não envia; texto com `maxLength` 70. Segura `UiRoot.Keyboard.Capture()` enquanto aberta e solta no fim da conversa. (FR-6, FR-10)
