@@ -8,7 +8,6 @@ namespace Uninarok.World.Tests
         const string ItemTemplate = "%s : %d un"; // mensagem 183
 
         [Test]
-        [Ignore("pending T4.9")]
         public void TargetNameFormat_PlayerGuildPartyTitle()
         {
             var full = Name("Alice", party: "Grupo A", guild: "Guilda B", position: "Cargo C");
@@ -25,7 +24,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T4.9")]
         public void TargetNameFormat_HashSuffix()
         {
             Assert.AreEqual("Kafra", TargetNameFormat.Unit(TargetKind.Npc, Name("Kafra#prt"), null));
@@ -47,7 +45,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T4.9")]
         public void TargetNameFormat_MobHp()
         {
             Assert.AreEqual("Poring", TargetNameFormat.Unit(TargetKind.Monster, Name("Poring"), null));
@@ -62,7 +59,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T4.9")]
         public void TargetNameFormat_Item()
         {
             Assert.AreEqual("Poção Vermelha : 3 un", TargetNameFormat.Item(ItemTemplate, "Poção Vermelha", 3));

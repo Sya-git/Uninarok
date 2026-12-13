@@ -141,7 +141,7 @@
 - [x] **T4.8** [core] TF: escreve `TargetNameFormat_PlayerGuildPartyTitle`, `_HashSuffix`, `_MobHp` e `_Item` (EditMode), com stub de `TargetNameFormat`. `[Ignore("pending T4.9")]`. (FR-7, FR-8, FR-9)
   *Done when:* o projeto compila e os quatro testes aparecem como ignorados.
 
-- [ ] **T4.9** [core] Implementa `TargetNameFormat` (puro, `World`, plano §4.7): jogador e próprio = `[Título] Nome (Grupo)` com `Guild [Cargo]` na segunda linha; NPC e monstro = nome cortado no `#`, segunda linha com `Party` ou, no guardião, `Guild [Castelo]`; item = mensagem 183 com `ItemDatabase.Name` e quantidade; portal, pet, companheiro e nome vazio = nada. Remove os `Ignore`. (FR-7, FR-8, FR-9)
+- [x] **T4.9** [core] Implementa `TargetNameFormat` (puro, `World`, plano §4.7): jogador e próprio = `[Título] Nome (Grupo)` com `Guild [Cargo]` na segunda linha; NPC e monstro = nome cortado no `#`, segunda linha com `Party` ou, no guardião, `Guild [Castelo]`; item = mensagem 183 com `ItemDatabase.Name` e quantidade; portal, pet, companheiro e nome vazio = nada. Remove os `Ignore`. (FR-7, FR-8, FR-9)
   *Done when:* os quatro testes de T4.8 passam.
 
 - [ ] **T4.10** [core] Cria `TargetUiSettings : ScriptableObject` (`World.UI`, campos e valores padrão do plano §4.7; cores **Lead** conferidas no jogo pelo dono, ver seção de aceitação), `TargetNamesView` (dois `Label`s na `WorldLayer`, `pickingMode = Ignore`, contorno preto em `UI/Target.uss`, `LateUpdate` com ordem 960) e o segundo alvo via `Combat.MarkedTarget(now)`. Texto recomposto só quando muda, guardado por id; `style.translate` só quando a posição muda; some fora da câmera ou de `pixelRect`. Escreve `TargetNamesView_KnownTargets_NoGcAlloc`, `_HidesOffScreen` e `_AttackTargetStays` (PlayMode). (FR-10, FR-11)
