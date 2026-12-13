@@ -32,7 +32,7 @@ namespace Uninarok.ClientData.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(table);
 
-        [Test, Ignore("pending T1.3")]
+        [Test]
         public void ItemDatabase_FullName_RefineSlotsUnidentified()
         {
             var items = new ItemDatabase(table);

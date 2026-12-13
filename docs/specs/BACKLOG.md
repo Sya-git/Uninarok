@@ -141,3 +141,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0017, T4.3) `SoundAllocationTests.SoundLoad_300MovingTransforms..._FR9` falhou uma vez numa rodada do assembly PlayMode inteiro (4612200 > 4452600) e passou sozinho; instável.
 - (SPEC-0021, T0.10) `Tests/PlayMode/UI/UiRootPlayTests.cs` (`UiRoot_IsOverUi_OnlyOverBlockingElements`): espera barra de título de 17 px, mas a moldura da SPEC-0019 usa 20 px; o teste falha.
 - (SPEC-0021, T0.4) `Tests/PlayMode/World/SoundListenerPlayTests.cs` e `Tests/EditMode/World/SoundLoadDriverTests.cs` (CS0618 `FindObjectsSortMode`) e `Tests/EditMode/World/Skills/{SkillDevTests,SkillTestKit,SkillTimelineUseTests}.cs` (UAL0010/UAL0013): avisos a cada recompilação.
+- (SPEC-0021, T1.3) `Scripts/World/View/WorldBootstrap.cs`: nunca libera o handle devolvido por `SkillDatabase.LoadAsync` (só chama `db.Release()`), então a operação encadeada retém uma referência a cada asset de skill.
