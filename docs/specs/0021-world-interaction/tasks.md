@@ -60,7 +60,7 @@
 - [x] **T1.4** [core] Cria `RoItemDataImporter` com o menu `Uninarok/RO Import/Item data`: lê o `iteminfo_new.lub` pelo `RoItemTable` e grava `ItemTableAsset` (`Icons` ainda sem referências, preenchidas em T1.5). Idempotente. Lista o menu em `docs/editor-tools.md`. (FR-9, FR-13)
   *Done when:* rodar o menu duas vezes gera o mesmo asset e `docs/editor-tools.md` lista o menu.
 
-- [ ] **T1.5** [core] Ícones em lote: `RoImportContext.Texture` de `texture/유저인터페이스/item/<resourceName>.bmp` como sprite de UI, gravados numa pasta que é entrada de pasta do grupo `client-item-icons` (acrescentado em `RoClientDataAddressables`). Ícone ausente: referência nula e um resumo no relatório. Preenche `Icons` e os índices de `ItemTableAsset`. Sem arquivo RO lido à mão (só GRF). (FR-13)
+- [x] **T1.5** [core] Ícones em lote: `RoImportContext.Texture` de `texture/유저인터페이스/item/<resourceName>.bmp` como sprite de UI, gravados numa pasta que é entrada de pasta do grupo `client-item-icons` (acrescentado em `RoClientDataAddressables`). Ícone ausente: referência nula e um resumo no relatório. Preenche `Icons` e os índices de `ItemTableAsset`. Sem arquivo RO lido à mão (só GRF). (FR-13)
   *Done when:* o relatório do menu `Item data` lista os ícones ausentes e um item conhecido (poção vermelha) tem referência de ícone não nula.
 
 - [ ] **T1.6** [quick] (owner) Escreve `ItemDataImport_RedPotion_NameAndIcon` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-9, FR-13)

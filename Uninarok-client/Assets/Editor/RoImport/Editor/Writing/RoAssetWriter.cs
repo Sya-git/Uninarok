@@ -155,7 +155,19 @@ namespace Uninarok.RoImport.Editor.Writing
             AssetDatabase.StopAssetEditing();
             var deferred = _deferredConfigure.ToArray();
             _deferredConfigure.Clear();
-            foreach (var (path, configure) in deferred) Configure(path, configure);
+            if (deferred.Length > 0)
+            {
+                // The reimports of the settings run together too, not one refresh per file (PLAN-0021 risk 1).
+                AssetDatabase.StartAssetEditing();
+                try
+                {
+                    foreach (var (path, configure) in deferred) Configure(path, configure);
+                }
+                finally
+                {
+                    AssetDatabase.StopAssetEditing();
+                }
+            }
             AssetDatabase.SaveAssets();
         }
 
