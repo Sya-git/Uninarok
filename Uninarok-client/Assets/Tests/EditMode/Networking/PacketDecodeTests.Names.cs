@@ -18,7 +18,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Hex("6803" + "04030201"), Serialized(packet));
         }
 
-        [Test, Ignore("pending T4.3")]
+        [Test]
         public void UNIT_NAME_ACK_Parse()
         {
             // UnitId 2000001, quatro textos de 24 bytes, TitleId 1005
@@ -42,6 +42,10 @@ namespace Uninarok.Networking.Tests
             // UnitId negativo (disfarce próprio) vira positivo: -2000001
             Hex("7F7BE1FF").CopyTo(payload, 0);
             Assert.AreEqual(2000001u, new UNIT_NAME_ACK(payload).UnitId);
+
+            // Pior caso em UTF-8: 23 caracteres de 3 bytes (0x80 = euro) não podem ser cortados
+            for (int i = 0; i < NameBytes - 1; i++) payload[4 + i] = 0x80;
+            Assert.AreEqual(new string('\u20AC', NameBytes - 1), new UNIT_NAME_ACK(payload).Name.ToString());
 
             Assert.Throws<PacketFormatException>(() => new UNIT_NAME_ACK(new byte[103]));
             Assert.Throws<PacketFormatException>(() => new UNIT_NAME_ACK(new byte[105]));

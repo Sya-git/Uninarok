@@ -84,6 +84,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_MOVE_ENTRY = 0x09FD;                // in
         public const ushort UNIT_NEW_ENTRY = 0x09FE;                 // in
         public const ushort UNIT_STAND_ENTRY = 0x09FF;               // in
+        public const ushort UNIT_NAME_ACK = 0x0A30;                  // in
         public const ushort MAP_SERVER_CHANGE = 0x0AC7;              // in
         public const ushort LONG_PARAMETER_CHANGE = 0x0ACB;          // in
         public const ushort EXP_GAIN = 0x0ACC;                       // in
