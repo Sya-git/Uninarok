@@ -31,7 +31,7 @@ namespace Uninarok.RoImport.Tests.Catalog
         }
 
         // SPEC-0021 FR-9, FR-13 (plano §4.2): nomes mostrados e slotCount.
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void RoItemTable_ReadsNamesAndSlots()
         {
             const string lua =

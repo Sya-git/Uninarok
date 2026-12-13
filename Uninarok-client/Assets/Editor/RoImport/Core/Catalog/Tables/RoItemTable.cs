@@ -43,13 +43,18 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
     /// <summary>
     /// The client's item table (<c>System/iteminfo_new.lub</c> and its <c>english/</c>, <c>spanish/</c> copies; global
     /// <c>tbl</c>, T0.3), reduced while parsing to <c>identifiedResourceName</c>, <c>unidentifiedResourceName</c> and
-    /// <c>ClassNum</c> (<see cref="RoLuaOptions.SkipField"/>; FR-4, FR-5, FR-12). Resource names are shared between items.
+    /// <c>ClassNum</c> (<see cref="RoLuaOptions.SkipField"/>; FR-4, FR-5, FR-12), mais <c>identifiedDisplayName</c>,
+    /// <c>unidentifiedDisplayName</c> e <c>slotCount</c> (SPEC-0021 FR-9; PLAN-0021 4.2). As strings repetidas são
+    /// compartilhadas entre itens.
     /// </summary>
     public sealed class RoItemTable
     {
         const string Identified = "identifiedResourceName";
         const string Unidentified = "unidentifiedResourceName";
         const string ClassNumField = "ClassNum";
+        const string IdentifiedDisplay = "identifiedDisplayName";
+        const string UnidentifiedDisplay = "unidentifiedDisplayName";
+        const string SlotCountField = "slotCount";
 
         readonly int[] _ids;
         readonly RoItemInfo[] _items;
@@ -87,7 +92,7 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
         public static bool TryRead(string lua, string file, out RoItemTable table, out string reason)
         {
             table = null;
-            var options = new RoLuaOptions { SkipField = name => name != Identified && name != Unidentified && name != ClassNumField };
+            var options = new RoLuaOptions { SkipField = name => !IsKept(name) };
             if (!RoLuaTables.TryRead(lua, file, options, null, out var chunk, out reason)) return false;
             if (!RoLuaTables.TryTable(chunk, "tbl", file, out var tbl, out reason)) return false;
 
@@ -105,12 +110,19 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
                     reason = $"{file}: item {ids[i]} is not a table";
                     return false;
                 }
-                int classNum = item.TryGet(ClassNumField, out var c) && c.TryGetInteger(out long n) ? (int)n : 0;
-                items[i] = new RoItemInfo(Shared(item, Identified, names), Shared(item, Unidentified, names), classNum);
+                items[i] = new RoItemInfo(Shared(item, Identified, names), Shared(item, Unidentified, names), Integer(item, ClassNumField),
+                    Shared(item, IdentifiedDisplay, names), Shared(item, UnidentifiedDisplay, names), Integer(item, SlotCountField));
             }
             table = new RoItemTable(ids.ToArray(), items);
             return true;
         }
+
+        static bool IsKept(string field) =>
+            field == Identified || field == Unidentified || field == ClassNumField
+            || field == IdentifiedDisplay || field == UnidentifiedDisplay || field == SlotCountField;
+
+        static int Integer(RoLuaTable item, string field) =>
+            item.TryGet(field, out var v) && v.TryGetInteger(out long n) ? (int)n : 0;
 
         static string Shared(RoLuaTable item, string field, Dictionary<string, string> names)
         {
