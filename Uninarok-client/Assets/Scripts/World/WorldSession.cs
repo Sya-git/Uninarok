@@ -149,6 +149,7 @@ namespace Uninarok.World
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
             Names = new UnitNames(this, client);
+            NpcDialog = new OwnNpcDialog(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -158,6 +159,9 @@ namespace Uninarok.World
 
         /// <summary>The world of the current map; null until <see cref="BeginMap"/> and after <see cref="EndMap"/>.</summary>
         public WorldModel Model { get; private set; }
+
+        /// <summary>A conversa com NPCs (SPEC-0028 FR-1).</summary>
+        public OwnNpcDialog NpcDialog { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -467,6 +471,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onItemGone);
             _subscriptions.Add(_onParameter);
             Names.Register(_subscriptions);
+            NpcDialog.Register(_subscriptions);
         }
 
         // ---- handlers ----
