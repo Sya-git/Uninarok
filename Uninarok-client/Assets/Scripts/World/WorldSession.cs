@@ -369,6 +369,8 @@ namespace Uninarok.World
             Names.Reset();
             var model = Model;
             if (model == null) return;
+            // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
+            NpcDialog.Close();
             if (model.TryGetSlot(model.OwnId, out int slot))
             {
                 _ownLook = model[slot].Look;
@@ -393,11 +395,16 @@ namespace Uninarok.World
 
         void OnStateChanged(FlowState state)
         {
-            if (state == FlowState.LoadingMap || state == FlowState.InGame) Subscribe();
+            if (state == FlowState.LoadingMap || state == FlowState.InGame)
+            {
+                Subscribe();
+                if (state == FlowState.InGame) NpcDialog.FlushPendingClose();
+            }
             else
             {
                 _subscriptions.Clear();
                 EndMap(); // left the map server, or moves to another one
+                NpcDialog.Reset(); // D7: o script e o fechamento adiado ficaram no servidor de mapa deixado
                 // Another character or login: nothing of the old one counts. A move to another map server keeps it.
                 if (state != FlowState.ConnectingToMap)
                 {
@@ -529,6 +536,7 @@ namespace Uninarok.World
             {
                 Combat.Cancel(); // SPEC-0011 FR-8
                 SkillUse.Cancel();
+                NpcDialog.Close(); // SPEC-0028 H7: o servidor limpa o script sozinho
             }
             Model.Vanish(p.UnitId, reason, _clock.Now);
         }

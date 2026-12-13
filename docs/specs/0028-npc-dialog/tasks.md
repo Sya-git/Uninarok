@@ -82,7 +82,7 @@
 - [x] **T3.8** [core] Em `OwnNpcDialog`: barra de progresso. `0x02F0` guarda a duração; o primeiro `Tick` fixa o prazo (`now + seconds`); vencido o prazo, envia `0x02F1` uma vez, só em `InGame` e com o personagem vivo; `0x02F2` descarta; `Close` não apaga a pendência e `Reset()` apaga. Remover os `Ignore`. (FR-12)
   *Done when:* os casos de barra de `OwnNpcDialogTests` passam: não responde antes do prazo, responde uma vez, `0x02F2` cancela, troca de mapa mantém, `Reset` descarta.
 
-- [ ] **T3.9** [core] Ligações no `WorldSession`, só linhas curtas: criar `NpcDialog` no construtor; `Register` em `Subscribe()`; `FlushPendingClose()` quando `OnStateChanged` recebe `InGame`; `Reset()` em todo estado fora do servidor de mapa, inclusive `ConnectingToMap`; `Close()` em `EndMap()` e em `OnVanish` quando o próprio personagem morre. Remover os `Ignore` restantes de troca de mapa e morte. (FR-9)
+- [x] **T3.9** [core] Ligações no `WorldSession`, só linhas curtas: criar `NpcDialog` no construtor; `Register` em `Subscribe()`; `FlushPendingClose()` quando `OnStateChanged` recebe `InGame`; `Reset()` em todo estado fora do servidor de mapa, inclusive `ConnectingToMap`; `Close()` em `EndMap()` e em `OnVanish` quando o próprio personagem morre. Remover os `Ignore` restantes de troca de mapa e morte. (FR-9)
   *Done when:* `OwnNpcDialogTests` passa por completo, e o `WorldSession` ganhou só essas linhas, sem tratadores.
 
 ## Fase 4: Importadores e ilustrações (plano P4)

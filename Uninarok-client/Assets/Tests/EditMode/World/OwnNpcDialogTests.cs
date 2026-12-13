@@ -609,7 +609,7 @@ namespace Uninarok.World.Tests
 
         // ---- troca de mapa, morte e desconexão (FR-9, H4, H7): as ligações do WorldSession ----
 
-        [Test, Ignore("pending T3.9")]
+        [Test]
         public void MapChange_ClosesTheDialog_WithoutSending()
         {
             Say("Vou te levar.");
@@ -621,7 +621,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.SentCount(PacketIds.NPC_CLOSE_REQUEST));
         }
 
-        [Test, Ignore("pending T3.9")]
+        [Test]
         public void Warp_ThenClose_IsAnsweredWhenInGame()
         {
             Say("Vou te levar.");
@@ -633,7 +633,19 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T3.9")]
+        // `warp; mes;`: a fala chega com o mapa carregando e o BeginMap (que chama EndMap) não a apaga (H4).
+        [Test]
+        public void Warp_ThenText_SurvivesTheNewMap()
+        {
+            Warp();
+            Say("Chegamos.");
+            FinishLoading();
+            Assert.IsTrue(Dialog.BoxOpen);
+            Assert.AreEqual("Chegamos.", Dialog.Text);
+            Assert.IsTrue(Own.Locked);
+        }
+
+        [Test]
         public void OwnDeath_ClosesTheDialog_WithoutSending()
         {
             Menu("Sim:Não");
@@ -643,7 +655,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.9")]
+        [Test]
         public void OtherUnitDeath_KeepsTheDialog()
         {
             _rig.Client.Deliver(Stand(OtherNpc, 151, 200));
@@ -653,7 +665,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Own.Locked);
         }
 
-        [Test, Ignore("pending T3.9")]
+        [Test]
         public void Disconnect_ClosesTheDialog()
         {
             Say("Olá");
@@ -661,7 +673,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T3.9")]
+        [Test]
         public void MapServerChange_DiscardsTheDeferredClose()
         {
             Warp();
