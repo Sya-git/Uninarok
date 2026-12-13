@@ -2,7 +2,6 @@
 name: sdd-spec
 description: Create a spec, plan and tasks for a new Uninarok feature with the SDD agents. Usage /sdd-spec [NNNN] <description>; /sdd-spec NNNN resumes a spec at its next missing stage; /sdd-spec NNNN --revise <change> modifies an existing spec and propagates it to plan and tasks.
 argument-hint: "[NNNN] <feature description> | NNNN --revise <change>"
-disable-model-invocation: true
 ---
 
 Arguments: `$ARGUMENTS`

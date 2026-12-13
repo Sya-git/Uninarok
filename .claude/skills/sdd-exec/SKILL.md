@@ -2,7 +2,6 @@
 name: sdd-exec
 description: Execute Uninarok SDD tasks, delegating each to the executor agent its tag asks for. Usage /sdd-exec, /sdd-exec NNNN, /sdd-exec NNNN P0X, /sdd-exec NNNN Tn.m.
 argument-hint: "[NNNN] [P0X | Tn.m]"
-disable-model-invocation: true
 ---
 
 Arguments: `$ARGUMENTS`
