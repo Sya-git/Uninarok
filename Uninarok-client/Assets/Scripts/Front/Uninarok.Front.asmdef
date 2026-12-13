@@ -1,0 +1,28 @@
+{
+    "name": "Uninarok.Front",
+    "rootNamespace": "Uninarok.Front",
+    "references": [
+        "Uninarok.Networking",
+        "Uninarok.UI",
+        "Uninarok.ClientData",
+        "Uninarok.Units",
+        "Uninarok.SpriteCatalog",
+        "Uninarok.Sprites",
+        "Uninarok.World",
+        "Uninarok.World.View",
+        "Uninarok.Audio",
+        "Unity.InputSystem",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

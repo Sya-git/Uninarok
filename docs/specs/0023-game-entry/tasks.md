@@ -109,7 +109,7 @@
 
 ## Fase 3: Assembly Front, importador, login, servidores, avisos, música e som
 
-- [ ] **T3.1** [quick] Criar o assembly `Uninarok.Front` (runtime) com as referências do plano §3, as pastas `Scripts/Front/` e `UI/Front/`, e os asmdefs de teste `Front.Tests` (`Tests/EditMode/Front/`) e `Front.PlayTests` (`Tests/PlayMode/Front/`). (FR-1)
+- [x] **T3.1** [quick] Criar o assembly `Uninarok.Front` (runtime) com as referências do plano §3, as pastas `Scripts/Front/` e `UI/Front/`, e os asmdefs de teste `Front.Tests` (`Tests/EditMode/Front/`) e `Front.PlayTests` (`Tests/PlayMode/Front/`). (FR-1)
   *Done when:* o Unity compila o assembly vazio e os dois asmdefs de teste aparecem no Test Runner.
 
 - [ ] **T3.2** [core] Escrever `FrontScreensTests`, `FrontMessagesTests`, `FrontPrefsTests` e `LoginValidationTests`, com `[Ignore("pending T3.3")]` e `[Ignore("pending T3.7")]` por caso. Declarar os tipos vazios para compilar. (FR-1, FR-2, FR-4, FR-18)
