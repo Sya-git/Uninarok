@@ -78,11 +78,11 @@ namespace Uninarok.Front
             RefreshSaveId();
             window.Add(_save);
 
-            _connect = CreateButton("connect", "Conectar", Submit,
+            _connect = CreateButton("connect", "front-login__connect", "Conectar", Submit,
                 hasSkin ? skin.ConnectNormal : null, hasSkin ? skin.ConnectHover : null, hasSkin ? skin.ConnectPressed : null);
             window.Add(_connect);
 
-            window.Add(CreateButton("exit", "Sair", Application.Quit,
+            window.Add(CreateButton("exit", "front-login__exit", "Sair", Application.Quit,
                 hasSkin ? skin.ExitNormal : null, hasSkin ? skin.ExitHover : null, hasSkin ? skin.ExitPressed : null));
 
             _waiting = new Label("Conectando...") { name = "waiting" };
@@ -208,11 +208,11 @@ namespace Uninarok.Front
 
         // Sem foco: o Enter chega só pelo SubmitPressed, e não também como clique do botão focado. Com imagem, o texto
         // vem nela; sem imagem, o botão simples do UiSkin.
-        static Button CreateButton(string name, string text, System.Action clicked, Sprite normal, Sprite hover,
-            Sprite pressed)
+        internal static Button CreateButton(string name, string className, string text, System.Action clicked,
+            Sprite normal, Sprite hover, Sprite pressed)
         {
             var button = new Button(clicked) { name = name, text = text, focusable = false };
-            button.AddToClassList("front-login__" + name);
+            button.AddToClassList(className);
             UiSkin.ApplyButton(button, null);
             if (normal == null) return button;
 

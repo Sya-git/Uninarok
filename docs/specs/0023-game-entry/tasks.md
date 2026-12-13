@@ -133,7 +133,7 @@
 - [x] **T3.8** [core] Criar `FakeNetworkClient` (dublê de teste, sem fixture de servidor) e `FrontFlowPlayTests.ScreensFollowFlowState` cobrindo as telas por `FlowState`. (FR-1, FR-6)
   *Done when:* `FrontFlowPlayTests.ScreensFollowFlowState` passa.
 
-- [ ] **T3.9** [core] Implementar `ServerListView`: nome, novidade (`State`), manutenção (`Property == 1`), população (`UserCount` como classe 0..3; 4 = sem indicação); duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`. (FR-6)
+- [x] **T3.9** [core] Implementar `ServerListView`: nome, novidade (`State`), manutenção (`Property == 1`), população (`UserCount` como classe 0..3; 4 = sem indicação); duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`. (FR-6)
   *Done when:* `FrontFlowPlayTests.ServerListShowsServers` passa, com servidores do `FakeNetworkClient`.
 
 - [ ] **T3.10** [core] Implementar o aviso de falha e queda: um único `Dialogs.Message` com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` e tela de login; janelas, unidades, cena e sons saem pelo caminho existente. Recusa de login volta ao login sem nova tentativa. (FR-4, FR-18)

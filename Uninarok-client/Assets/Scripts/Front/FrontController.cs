@@ -32,6 +32,7 @@ namespace Uninarok.Front
         Func<bool> _mapReady;
         VisualElement _root;
         LoginView _login;
+        ServerListView _servers;
         bool _dirty;
         bool _wasMapReady;
 
@@ -127,6 +128,8 @@ namespace Uninarok.Front
             _root.style.display = screen == FrontScreen.None ? DisplayStyle.None : DisplayStyle.Flex;
             _login.SetVisible(screen == FrontScreen.Login);
             _login.SetBusy(_flow.State == FlowState.LoggingIn);
+            _servers.SetVisible(screen == FrontScreen.ServerList);
+            _servers.SetBusy(_flow.State == FlowState.ConnectingToChar);
         }
 
         // Primeiro filho da ModalLayer: abaixo dos diálogos, e opaca, para esconder o que está atrás.
@@ -149,6 +152,11 @@ namespace Uninarok.Front
             _root.Add(_login.Root);
             TabPressed += () => { if (Current == FrontScreen.Login) _login.FocusNext(); };
             SubmitPressed += () => { if (Current == FrontScreen.Login) _login.Submit(); };
+
+            _servers = new ServerListView(_flow, Root.Dialogs, Skin);
+            _root.Add(_servers.Root);
+            SubmitPressed += () => { if (Current == FrontScreen.ServerList) _servers.Submit(); };
+            CancelPressed += () => { if (Current == FrontScreen.ServerList) _servers.Cancel(); };
         }
     }
 }

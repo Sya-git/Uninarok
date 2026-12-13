@@ -139,3 +139,123 @@
     color: rgb(255, 255, 255);
     background-color: rgba(0, 0, 0, 0.6);
 }
+
+/* Lista de servidores (win_service, 280x120): o título e o rodapé vêm desenhados na imagem. */
+.front-servers {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-servers__window {
+    flex-shrink: 0;
+    width: 280px;
+    height: 120px;
+}
+
+.front-servers__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-servers__title {
+    position: absolute;
+    left: 6px;
+    top: 1px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.front-servers__list {
+    position: absolute;
+    left: 3px;
+    top: 19px;
+    width: 274px;
+    height: 72px;
+}
+
+.front-servers__row {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.front-servers__name,
+.front-servers__new,
+.front-servers__status {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.front-servers__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.front-servers__new {
+    margin-right: 8px;
+    color: rgb(200, 80, 0);
+}
+
+.front-servers__status {
+    min-width: 70px;
+    -unity-text-align: middle-right;
+}
+
+/* Classes de lotação, nas cores do cliente original escurecidas para o fundo branco. */
+.front-servers__status--0 {
+    color: rgb(0, 130, 0);
+}
+
+.front-servers__status--1 {
+    color: rgb(150, 120, 0);
+}
+
+.front-servers__status--2 {
+    color: rgb(200, 0, 0);
+}
+
+.front-servers__status--3 {
+    color: rgb(130, 0, 150);
+}
+
+.front-servers__status--maintenance {
+    color: rgb(110, 110, 110);
+}
+
+.front-servers__list .unity-collection-view__item--selected {
+    background-color: rgb(182, 202, 236);
+}
+
+.front-servers__ok {
+    position: absolute;
+    left: 189px;
+    top: 96px;
+}
+
+.front-servers__cancel {
+    position: absolute;
+    left: 234px;
+    top: 96px;
+}
+
+.front-servers__waiting {
+    position: absolute;
+    left: 6px;
+    top: 98px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}

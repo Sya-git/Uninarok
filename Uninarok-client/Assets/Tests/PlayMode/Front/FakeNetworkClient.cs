@@ -23,6 +23,8 @@ namespace Uninarok.Front.PlayTests
 
         public ConnectionStatus Status { get; private set; } = ConnectionStatus.Idle;
         public ConnectionRole Role { get; private set; }
+        // Porta do último Connect.
+        public ushort Port { get; private set; }
 
         public event Action<ConnectionRole> Connected;
         public event Action<ConnectionRole, CloseInfo> Disconnected;
@@ -30,6 +32,7 @@ namespace Uninarok.Front.PlayTests
         public void Connect(string host, ushort port, ConnectionRole role)
         {
             Role = role;
+            Port = port;
             Status = ConnectionStatus.Connecting;
         }
 

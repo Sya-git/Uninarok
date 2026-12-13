@@ -135,6 +135,115 @@ namespace Uninarok.Front.PlayTests
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 
+        [UnityTest]
+        public IEnumerator ServerListShowsServers()
+        {
+            yield return LogInWithServers();
+            AssertScreen(FlowState.ServerSelection, FrontScreen.ServerList);
+
+            VisualElement view = _root.ModalLayer[0].Q("front-servers");
+            Assert.IsTrue(Shown(view), "lista de servidores visível");
+            AssertRow(view, "Midgard", string.Empty, "Tranquilo");
+            AssertRow(view, "Asgard", "Novo", "Lotado");
+            // A manutenção toma o lugar da lotação; a classe 4 não indica nada.
+            AssertRow(view, "Alfheim", string.Empty, "Manutenção");
+            AssertRow(view, "Vanaheim", string.Empty, string.Empty);
+
+            // Cancelar volta ao login sem aviso de falha.
+            Press(view.Q("cancel"));
+            yield return Frames();
+            AssertScreen(FlowState.Idle, FrontScreen.Login);
+            Assert.IsFalse(Shown(view), "lista de servidores escondida");
+            Assert.IsNull(_flow.Failure);
+
+            // Enter com a lista focada escolhe o servidor selecionado.
+            yield return LogInWithServers();
+            var list = view.Q<ListView>("servers");
+            Assert.AreEqual(0, list.selectedIndex);
+            list.selectedIndex = 2;
+            Press(list.Q<ScrollView>().contentContainer);
+            yield return Frames();
+            AssertScreen(FlowState.ConnectingToChar, FrontScreen.ServerList);
+            Assert.AreEqual(6123, _client.Port);
+            Assert.IsFalse(view.Q("ok").enabledSelf, "OK durante a conexão");
+            Assert.IsFalse(view.Q("cancel").enabledSelf, "cancelar durante a conexão");
+
+            // Duplo clique escolhe o servidor clicado.
+            _client.RaiseDisconnected();
+            yield return Frames();
+            _flow.Reset();
+            yield return LogInWithServers();
+            DoubleClick(Row(view, "Asgard"));
+            yield return Frames();
+            AssertScreen(FlowState.ConnectingToChar, FrontScreen.ServerList);
+            Assert.AreEqual(6122, _client.Port);
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        IEnumerator LogInWithServers()
+        {
+            _flow.StartLogin("user", "pass");
+            _client.RaiseConnected();
+            _client.Deliver(AcceptLogin(
+                Server("Midgard", 6121, userCount: 0, state: 0, property: 0),
+                Server("Asgard", 6122, userCount: 3, state: 1, property: 0),
+                Server("Alfheim", 6123, userCount: 1, state: 0, property: 1),
+                Server("Vanaheim", 6124, userCount: 4, state: 0, property: 0)));
+            // A lista precisa de um layout para criar as linhas.
+            yield return Frames(5);
+        }
+
+        static VisualElement Row(VisualElement view, string name)
+        {
+            VisualElement row = view.Query(className: "front-servers__row").ToList()
+                .Find(candidate => candidate.Q<Label>("name").text == name);
+            Assert.IsNotNull(row, "linha de " + name);
+            return row;
+        }
+
+        static void AssertRow(VisualElement view, string name, string novelty, string status)
+        {
+            VisualElement row = Row(view, name);
+            Assert.AreEqual(novelty, row.Q<Label>("new").text, name);
+            Assert.AreEqual(status, row.Q<Label>("status").text, name);
+        }
+
+        // A ativação por teclado (Enter) que os controles do UI Toolkit recebem.
+        static void Press(VisualElement element)
+        {
+            using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = element;
+                element.SendEvent(submit);
+            }
+        }
+
+        // Como no mouse: o primeiro clique seleciona a linha e o segundo a escolhe.
+        static void DoubleClick(VisualElement element)
+        {
+            for (int clickCount = 1; clickCount <= 2; clickCount++)
+            {
+                var mouse = new Event
+                {
+                    type = EventType.MouseDown, button = 0, clickCount = clickCount,
+                    mousePosition = element.worldBound.center,
+                };
+                using (PointerDownEvent down = PointerDownEvent.GetPooled(mouse))
+                {
+                    down.target = element;
+                    element.SendEvent(down);
+                }
+
+                mouse.type = EventType.MouseUp;
+                using (PointerUpEvent up = PointerUpEvent.GetPooled(mouse))
+                {
+                    up.target = element;
+                    element.SendEvent(up);
+                }
+            }
+        }
+
         // A tela escolhida e o que está de fato visível na ModalLayer.
         void AssertScreen(FlowState state, FrontScreen screen)
         {
@@ -168,15 +277,30 @@ namespace Uninarok.Front.PlayTests
             for (int i = 0; i < n; i++) yield return null;
         }
 
-        // Um servidor, 127.0.0.1:6121, depois dos 60 bytes fixos.
-        static ACCEPT_LOGIN AcceptLoginWithOneServer()
+        static ACCEPT_LOGIN AcceptLoginWithOneServer() => AcceptLogin(Server("Midgard", 6121, 0, 0, 0));
+
+        // Os servidores vêm depois dos 60 bytes fixos.
+        static ACCEPT_LOGIN AcceptLogin(params byte[][] servers)
         {
             const int FixedBytes = 60;
-            var payload = new byte[FixedBytes + ServerEndpoint.WireSize];
+            var payload = new byte[FixedBytes + servers.Length * ServerEndpoint.WireSize];
             BitConverter.GetBytes(AccountId).CopyTo(payload, 4);
-            new byte[] { 127, 0, 0, 1 }.CopyTo(payload, FixedBytes);
-            BitConverter.GetBytes((ushort)6121).CopyTo(payload, FixedBytes + 4);
+            for (int i = 0; i < servers.Length; i++)
+                servers[i].CopyTo(payload, FixedBytes + i * ServerEndpoint.WireSize);
             return new ACCEPT_LOGIN(payload);
+        }
+
+        // Uma entrada: IP, porta, nome (20 bytes), lotação, novidade e tipo; o resto é zero.
+        static byte[] Server(string name, ushort port, ushort userCount, ushort state, ushort property)
+        {
+            var entry = new byte[ServerEndpoint.WireSize];
+            new byte[] { 127, 0, 0, 1 }.CopyTo(entry, 0);
+            BitConverter.GetBytes(port).CopyTo(entry, 4);
+            System.Text.Encoding.ASCII.GetBytes(name).CopyTo(entry, 6);
+            BitConverter.GetBytes(userCount).CopyTo(entry, 26);
+            BitConverter.GetBytes(state).CopyTo(entry, 28);
+            BitConverter.GetBytes(property).CopyTo(entry, 30);
+            return entry;
         }
 
         // Só o cabeçalho, sem personagens.
