@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (interface, input), [SPEC-0015](../0015-skills/spec.md) (cursor de alvo de skill), [SPEC-0011](../0011-combat/spec.md) (ataque, pegar item), [SPEC-0010](../0010-world-session/spec.md) (unidades, itens no chão, clique, cursor), [SPEC-0009](../0009-unit-display/spec.md) (unidades na tela, câmera), [SPEC-0008](../0008-sprite-catalog/spec.md) (tabela de itens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
@@ -37,7 +37,7 @@ Antes de clicar, o jogador precisa saber o que está sob o mouse e o que o cliqu
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | O cursor usa as animações do cliente original e muda pelo que está sob o mouse: chão (normal), célula não andável (SPEC-0010 FR-11), monstro (ataque), NPC (conversa), item no chão (pegar), portal (porta). Jogadores, o próprio personagem, pets e companheiros mantêm o normal. | Passar por uma poção, a Kafra, um poring e um portal de prontera mostra quatro cursores diferentes. | Implementado |
+| FR-1 | M | O cursor usa as animações do cliente original e muda pelo que está sob o mouse: chão (normal), célula não andável (SPEC-0010 FR-11), monstro (ataque), NPC (conversa), item no chão (pegar), portal (porta). Jogadores, o próprio personagem, pets e companheiros mantêm o normal. Todos os cursores são desenhados do mesmo modo e no tamanho do cliente: trocar de um para outro não muda a escala nem faz o ponteiro saltar. | Passar por uma poção, a Kafra, um poring e um portal de prontera mostra quatro cursores diferentes. | Implementando |
 | FR-2 | M | O cursor também reage às ações: animação de clique ao apertar o botão e cursor de rotação ao girar a câmera. Com uma skill armada vale o cursor de alvo (SPEC-0015). Sobre a interface é o normal. | Arrastar com o botão direito mostra o cursor de rotação; sobre uma janela, o de pegar não aparece. | Implementado |
 | FR-3 | M | Um alvo é acertado pelo desenho dele, ou pela área mínima do FR-15 quando o desenho é menor. Monstros e itens também são sempre acertados pela célula que ocupam. | Clicar na célula de um poring, ao lado da área dele, o ataca em vez de andar até ela. | Implementado |
 | FR-4 | M | Com alvos sobrepostos vale a ordem: monstro, item, NPC, depois os demais. Entre dois do mesmo tipo, o acerto no desenho ou na área mínima vence o acerto só pela célula; no empate, o que está mais perto da câmera. O cursor e o nome são sempre os do alvo que o clique pegaria. | Com um poring sobre uma Jellopy, o cursor é o de ataque; morto o poring, vira o de pegar. | Implementado |
@@ -46,12 +46,12 @@ Antes de clicar, o jogador precisa saber o que está sob o mouse e o que o cliqu
 | FR-7 | M | Passar o mouse sobre um jogador, o próprio incluído, mostra o nome junto a ele. O que o servidor informar aparece assim: `Nome (Grupo)` na primeira linha, `Guild [Cargo]` na segunda e o título entre colchetes antes do nome. | Um membro de guild e grupo mostra as duas linhas; um novato sem nada mostra só o nome. | Implementado |
 | FR-8 | M | NPCs e monstros mostram o nome que o servidor informa, com nível e HP quando ele os envia. O trecho depois de `#` fica oculto. Portais não têm nome. | Um poring mostra `Poring`; um NPC com nome `Kafra#prt` mostra só `Kafra`. | Implementado |
 | FR-9 | M | Um item no chão mostra nome e quantidade, no formato do cliente original (`Nome : N un`). Item não identificado mostra o nome de não identificado. | Três poções largadas mostram `Poção Vermelha : 3 un`. | Implementado |
-| FR-10 | M | Os nomes usam as cores do cliente original por tipo (jogador, monstro, NPC, item, GM), com contorno. Somem quando o mouse sai ou o alvo deixa a tela, acompanham quem anda e não mostram dado antigo quando o servidor o atualiza. | O nome segue um NPC ambulante; após sair do grupo, o nome não mostra mais o grupo. | Implementado |
+| FR-10 | M | Os nomes usam as cores do cliente original por tipo (jogador e item em branco, monstro em rosa claro, NPC em azul claro, GM em amarelo), com contorno preto de 1 px em volta da letra, sem cobrir o preenchimento. O nome aparece já na posição final, sem deslizar. Somem quando o mouse sai ou o alvo deixa a tela, acompanham quem anda e não mostram dado antigo quando o servidor o atualiza. | O nome segue um NPC ambulante; após sair do grupo, o nome não mostra mais o grupo. | Implementando |
 | FR-11 | S | O nome do monstro que o personagem está atacando continua visível mesmo sem o mouse sobre ele. | Durante um ataque contínuo o nome permanece até o alvo morrer. | Implementado |
 | FR-12 | M | Ao clicar num item, o cursor de pegar toca a animação de clique e o personagem se vira para o item. A caminhada e o movimento de pegar são os da SPEC-0011 FR-10. | Clicar numa poção ao lado vira o personagem para ela antes do movimento de pegar. | Implementado |
 | FR-13 | M | Cada item que entra no inventário mostra, no alto e ao centro, o aviso do cliente original: ícone, nome e ` - N obtido.`. Dura alguns segundos; um item novo substitui o anterior. | Pegar 2 Jellopys mostra o ícone e `Jellopy - 2 obtido.`, que some sozinho. | Implementado |
 | FR-14 | M | Quando o servidor recusa a coleta, o jogador vê o motivo com o texto do cliente original (peso, inventário cheio, limite do item, item de outro). O item continua no chão. | Tentar pegar com excesso de peso mostra o aviso de peso. | Implementado |
-| FR-15 | M | Todo alvo clicável tem uma área mínima de clique, centrada no desenho e medida em pixels de tela, sem acompanhar o zoom: 60 x 60 para monstros, NPCs e demais unidades; 30 x 30 para itens no chão. O valor é uma configuração do projeto. | Com um Familiar ou um mini poring de desenho menor que a área, clicar a 25 px do centro dele o ataca; clicar a 25 px do centro de um item, fora da célula e do desenho dele, não o pega. | Implementado |
+| FR-15 | M | Todo alvo clicável tem uma área mínima de clique, centrada no desenho e medida em pixels de tela, sem acompanhar o zoom: 90 x 90 para monstros, NPCs e demais unidades; 50 x 50 para itens no chão. O valor é uma configuração do projeto. | Com um Familiar ou um mini poring de desenho menor que a área, clicar a 40 px do centro dele o ataca; clicar a 40 px do centro de um item, fora da célula e do desenho dele, não o pega. | Implementando |
 | FR-16 | M | Sem skill armada, apertar o botão sobre um monstro, item ou NPC age nele e nunca anda para a célula sob o mouse: num monstro, pede o ataque; num item, a coleta; num NPC, a conversa (SPEC-0028). O alvo é o do aperto: segurar o botão e mover o mouse, ou o alvo se mexer, não o troca. Shift + clique continua girando (SPEC-0010 FR-13). | Clicar num poring que pula e segurar, arrastando o mouse para fora, ataca o mesmo poring e não anda. | Implementado |
 
 ## 5. Critérios de sucesso
@@ -79,3 +79,4 @@ Nenhuma em aberto.
 <!-- Only after the first approval. One row per revision; FR ids are never renumbered. -->
 | Date | Change | FRs affected |
 |---|---|---|
+| 2026-12-13 | Conferência do responsável em jogo: nomes saíam pretos (o contorno cobria a letra) e deslizavam ao aparecer; cursores mudavam de tamanho; área mínima pequena demais; nome de item passa a branco. | FR-1, FR-10, FR-15 |

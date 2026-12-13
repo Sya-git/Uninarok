@@ -1,6 +1,6 @@
 # PLAN-0021: Interação no mundo
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Fronteiras com os planos 0022, 0023, 0026 e 0028: [ONDA-1](../ONDA-1.md), normativo. Pacotes: [INDEX](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -188,7 +188,7 @@ public bool UnitPicker.TryPick(WorldPresenter p, WorldModel model, Camera camera
 - `Better`: rank; empate: `Drawing` vence `Cell`; empate: menor profundidade (mais perto da câmera).
 - Desenho: `PickRect` da vista projetado para pixels de tela (`WorldToScreenPoint` dos cantos no plano da câmera), expandido em volta do centro até `unitMinPx` ou `itemMinPx`. Sem desenho (portal sem sprite, ainda carregando): retângulo mínimo centrado na posição da unidade projetada.
 - Acerto por célula: só monstro e item. Monstro usa a célula mostrada (`RoundToInt(PosX/PosY)`), item usa `CellX/CellY`.
-- `WorldSettings` ganha `UnitClickAreaPx = 60` e `ItemClickAreaPx = 30` (pixels de tela, sem zoom). `CombatSettings.PickMinPx` sai.
+- `WorldSettings` ganha `UnitClickAreaPx = 90` e `ItemClickAreaPx = 50` (pixels de tela, sem zoom). `CombatSettings.PickMinPx` sai.
 - Sem alocação por frame.
 
 ### 4.4 Clique (FR-5, FR-12, FR-16)
@@ -233,6 +233,8 @@ Só o `OwnInput` escreve `Kind`, `OverUi` e `PlayOnce`; a skill segue em `ShowAc
 | 7 | botão esquerdo apertado | `Click` |
 | 8 | resto, inclusive jogador, próprio, pet e companheiro | `Default` |
 
+Todo cursor é de software (`CursorMode.ForceSoftware`), no tamanho dos frames do cliente: o de hardware é esticado para o tamanho do cursor do sistema e o `NoWalk` (43 x 43) não, o que fazia o ponteiro mudar de escala.
+
 `CellCursor`: aparece em célula andável quando o alvo não é `Monster`, `Item` nem `Npc`.
 
 **Virar para o item (FR-12):** `OwnCharacter.Face(int x, int y)` (novo): corpo na direção da célula, cabeça reta; só parado e vivo, envia `CHANGE_DIRECTION` se a direção muda. `OwnCombat.SendPickUp` o chama antes do `PICKUP_ITEM`, o que cobre o pedido imediato e o feito no fim da caminhada.
@@ -276,14 +278,14 @@ public sealed class UnitNames {                              // WorldSession.Nam
 
 ```csharp
 [CreateAssetMenu] public sealed class TargetUiSettings : ScriptableObject {
-    public Color Player, Monster, Npc, Item, Gm;   // Lead: branco, #ffc6c6, #94bdf7, #ffef94, amarelo
+    public Color Player, Monster, Npc, Item, Gm;   // branco, #ffc6c6, #94bdf7, branco, amarelo
     public int[] GmAccountIds;
     public Vector2 UnitNameOffset, ItemNameOffset; // Lead: abaixo dos pés
     public float NoticeSeconds = 5f;
 }
 ```
 
-- `TargetNamesView`: dois `Label`s fixos na `WorldLayer` (hover e alvo atacado), `pickingMode = Ignore`, contorno preto por USS. `LateUpdate` com ordem 960, como o `SkillLabelsView`.
+- `TargetNamesView`: dois `Label`s fixos na `WorldLayer` (hover e alvo atacado), `pickingMode = Ignore`. Contorno: oito cópias pretas do texto deslocadas 1 px atrás do rótulo colorido (o `-unity-text-outline` do UI Toolkit cobre o preenchimento a 12 px). Os nove rótulos ficam numa âncora posicionada; a largura vem de `MeasureTextSize` no mesmo frame em que o texto muda, para o nome não aparecer descentrado. `LateUpdate` com ordem 960, como o `SkillLabelsView`.
 - FR-11: o segundo é `Combat.MarkedTarget(now)`; some com o alvo morto e não duplica o hover.
 - Some quando o alvo deixa de ser o hover, a vista some, o ponto fica atrás da câmera ou fora de `pixelRect`.
 - O texto é composto só quando mudam (id, versão do nome ou quantidade, chegada dos dados) e guardado por id; `style.translate` só quando a posição muda. Sem lixo por frame.
@@ -357,7 +359,7 @@ Atualizar `OwnInputTests` (cursor sobre jogador) e `WorldPresenterPlayTests`. Ne
 | D2 | Acerto pelo retângulo do desenho, como hoje | Acerto por pixel opaco: leitura de textura, não pedido pela spec; colliders: o projeto não usa física no clique |
 | D3 | Área mínima em `WorldSettings` | Asset novo para o `OwnInput`: exigiria mudar `WorldBootstrap`, da 0023 (ONDA-1 §9) |
 | D4 | Nomes em UI Toolkit na `WorldLayer` | Malha própria como o `CombatOverlay`: exigiria fonte e contorno próprios, o UITK já dá |
-| D5 | Cursor de hardware atual (`MouseCursor`) com `PlayOnce` | Cursor desenhado na UI: um frame atrás (PLAN-0010 D29) |
+| D5 | Cursor do sistema (`MouseCursor`, `Cursor.SetCursor`) com `PlayOnce`, sempre em modo de software | Cursor desenhado na UI: um frame atrás (PLAN-0010 D29) |
 | D6 | Pedir o nome a cada vez que o alvo muda, com cache | Pedir uma vez só: dado velho se um envio do servidor se perder; pedir por frame: tráfego inútil |
 | D7 | `PickupRefused` no `OwnCombat` | Usar `PickupAnswered`: aviso duplicado na repetição e disparado por falhas que não são coleta |
 | D8 | Ícones como entrada de pasta Addressables | Atlas ou referência direta no asset: carregaria milhares de ícones de uma vez |
@@ -366,6 +368,8 @@ Atualizar `OwnInputTests` (cursor sobre jogador) e `WorldPresenterPlayTests`. Ne
 | D11 | `0x0369` (`REQUEST_UNIT_NAME_BY_ID`) não é criado | Criar sem uso: nenhum FR precisa; continua sendo da 0021 se surgir consumidor |
 | D12 | Inventário cheio mostra o texto do cliente (mensagem 220), mesmo citando excesso de peso | Texto próprio: o dono decidiu manter o do cliente original |
 | D13 | A entrada do `UnitNames` guarda slot **e** `Generation`: a geração conta por slot, então uma unidade que volta em outro slot pode ter o mesmo número (sai do slot 1, outra o ocupa, volta num slot novo) e mostraria o nome antigo | Só a `Generation`, como o §4.6 dizia: falha no caso acima |
+| D14 | (2026-12-13) Contorno dos nomes por cópias do texto | `-unity-text-outline`: medido em jogo, o texto sai preto mesmo com 0,25 px; `text-shadow`: só um lado; fonte bitmap própria: asset e licença a mais |
+| D15 | (2026-12-13) Todo cursor de software | Cursor de hardware para os de até 32 px (D34 da 0010): o sistema o estica e a troca para o `NoWalk` muda o tamanho |
 
 Registrado no ONDA-1: a 0022 deriva a linha de recusa de `OwnCombat.PickupRefused` e de `PickupMessages` (D7); `Uninarok.ClientData` tem também `ClientText` (e `ClientTitleTable`, só desta spec); `0x0ADF` é desta spec e `0x0369` não é criado (D11).
 

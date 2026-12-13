@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 
 **How to use this file**
 - Fase 0 é a tarefa base da ONDA-1 (§0). Ela é integrada sozinha na `main` antes das demais fases; a 0023 segue em paralelo depois dela. Cada tarefa da fase 0 deixa o projeto compilando.
@@ -179,6 +179,20 @@
   *Done when:* a cena abre sem referência faltando e `Logs/Editor.log` não ganha warning novo.
 
 ---
+
+## Fase 7: Ajustes da conferência em jogo (2026-12-13)
+
+- [ ] **T7.1** [core] `TargetNamesView`: contorno por oito cópias pretas, âncora posicionada com largura medida no mesmo frame; item em branco. (FR-10)
+  *Done when:* os testes de `TargetNamesView` e `TargetBinder` passam, incluindo um que o nome não se move entre o primeiro e o segundo frame, e uma captura mostra a letra colorida com contorno.
+
+- [ ] **T7.2** [core] `MouseCursor`: todo cursor de software. (FR-1)
+  *Done when:* `TheMouseCursor_PlaysTheClientsCursors` passa com o modo de software.
+
+- [ ] **T7.3** [core] `WorldPresenter`: depois do movimento de pegar, o personagem volta ao parado. (SPEC-0011 FR-10)
+  *Done when:* um teste PlayMode pega um item e vê a animação voltar a `Idle`.
+
+- [ ] **T7.4** [quick] Área mínima de clique: 90 px para unidades e 50 px para itens. (FR-15)
+  *Done when:* os testes de `UnitPicker` passam com os novos padrões.
 
 ## Acceptance by the owner (not tasks)
 
