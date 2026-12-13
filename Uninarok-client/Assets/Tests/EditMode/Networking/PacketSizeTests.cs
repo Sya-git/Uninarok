@@ -168,12 +168,10 @@ namespace Uninarok.Networking.Tests
 
         // 0x013C não tem struct: a janela o ignora, e só o tamanho da tabela importa (FR-4).
         [Test]
-        [Ignore("pending T1.2")]
         public void EquipArrow_IsFourBytesInTheTable() => Assert.AreEqual(4, HerculesPacketTable.Instance.GetLength(0x013C));
 
         [TestCase(0x0B08, -1)]
         [TestCase(0x0B0B, 4)]
-        [Ignore("pending T1.2")]
         public void InventoryListBoundaryPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
 
         [TestCase(0x0147, 39)]

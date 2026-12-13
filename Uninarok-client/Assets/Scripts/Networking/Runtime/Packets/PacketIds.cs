@@ -127,7 +127,9 @@ namespace Uninarok.Networking.Packets
         public const ushort EXP_GAIN = 0x0ACC;                       // in
         public const ushort ITEM_FALL_ENTRY = 0x0ADD;                // in
         public const ushort UNIT_NAME_ACK_NPC = 0x0ADF;              // in
+        public const ushort INVENTORY_START = 0x0B08;                // in
         public const ushort INVENTORY_LIST_NORMAL = 0x0B09;          // in
+        public const ushort INVENTORY_END = 0x0B0B;                  // in
         public const ushort SKILL_CAST = 0x0B1A;                     // in
         public const ushort HOTKEY_LIST = 0x0B20;                    // in
         public const ushort HOTKEY_CHANGE = 0x0B21;                  // out

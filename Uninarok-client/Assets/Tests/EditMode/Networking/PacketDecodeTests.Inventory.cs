@@ -77,7 +77,6 @@ namespace Uninarok.Networking.Tests
             index + "F5010000" + "00" + "1400" + location + FourCards + "00000000" + flags;
 
         [Test]
-        [Ignore("pending T1.2")]
         public void INVENTORY_LIST_NORMAL_Decodes_LocationCardsAndFlags()
         {
             var p = Decode(0x0B09, Hex("00" + NormalRecord("0200", "00800000", "01") + NormalRecord("0300", "00000000", "02")));
@@ -99,7 +98,6 @@ namespace Uninarok.Networking.Tests
             + "00" + new string('0', 50) + refine + "00" + flags;
 
         [Test]
-        [Ignore("pending T1.2")]
         public void INVENTORY_LIST_EQUIP_Decodes_CardsRefineAndFlags()
         {
             var p = Decode(0x0B39, Hex("00" + EquipRecord("0300", "07", "01") + EquipRecord("0400", "00", "02") + EquipRecord("0500", "00", "04")));
@@ -107,9 +105,9 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(3, Member(identified, "Index"));
             Assert.AreEqual(7, Member(identified, "Refine"));
             CollectionAssert.AreEqual(FourCardIds, CardsOf(identified));
-            Assert.AreEqual((true, false, false), (Member(identified, "Identified"), Member(identified, "Damaged"), Member(identified, "Favorite")), "bit 0");
-            Assert.AreEqual((false, true, false), (Member(damaged, "Identified"), Member(damaged, "Damaged"), Member(damaged, "Favorite")), "bit 1");
-            Assert.AreEqual((false, false, true), (Member(favorite, "Identified"), Member(favorite, "Damaged"), Member(favorite, "Favorite")), "bit 2");
+            Assert.AreEqual((true, false, false), ((bool)Member(identified, "Identified"), (bool)Member(identified, "Damaged"), (bool)Member(identified, "Favorite")), "bit 0");
+            Assert.AreEqual((false, true, false), ((bool)Member(damaged, "Identified"), (bool)Member(damaged, "Damaged"), (bool)Member(damaged, "Favorite")), "bit 1");
+            Assert.AreEqual((false, false, true), ((bool)Member(favorite, "Identified"), (bool)Member(favorite, "Damaged"), (bool)Member(favorite, "Favorite")), "bit 2");
         }
 
         // Payload de 0x0B41: índice, quantidade, item, identificado, danificado (9), cartas (10), local (26) e favorito (63).
@@ -125,7 +123,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void ITEM_PICKUP_ACK_Decodes_DamagedCardsLocationAndFavorite()
         {
             var p = Decode(0x0B41, Pickup(1, FourCards, "02000000", 1));
@@ -135,7 +132,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(true, Member(p, "Favorite"));
 
             var plain = Decode(0x0B41, Pickup(0, FourCards, "00000000", 0));
-            Assert.AreEqual((false, false), (Member(plain, "Damaged"), Member(plain, "Favorite")));
+            Assert.AreEqual((false, false), ((bool)Member(plain, "Damaged"), (bool)Member(plain, "Favorite")));
         }
 
         // Os 16 bits baixos da primeira carta marcam item forjado, criado ou de pet.
@@ -144,7 +141,6 @@ namespace Uninarok.Networking.Tests
         [TestCase("00FF0000", true)]
         [TestCase("FF000100", true)]
         [TestCase("A10F0000", false)]
-        [Ignore("pending T1.2")]
         public void ItemCards_Special_FollowsTheFirstCard(string card0, bool special)
         {
             var p = Decode(0x0B41, Pickup(0, card0 + new string('0', 24), "00000000", 0));
@@ -152,7 +148,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void INVENTORY_START_Decodes_TheTypeAndSkipsTheName()
         {
             Assert.AreEqual(0, Member(Decode(0x0B08, Hex("00" + "496E76656E746F727900")), "InvType"));
@@ -161,7 +156,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void INVENTORY_END_Decodes_TypeAndFlag()
         {
             var p = Decode(0x0B0B, Hex("01" + "02"));

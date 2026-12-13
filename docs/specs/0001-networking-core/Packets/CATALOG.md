@@ -127,8 +127,8 @@
 | `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |
 | `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | tamanho verificado | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |
 | `0x0AFB` | ZC_AUTOSPELLLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
-| `0x0B08` | ZC_INVENTORY_START | -1 | variável (layout sem tamanho automático) | packetType, packetLength, invType, ... |  |
-| `0x0B0B` | ZC_INVENTORY_END | 4 | tamanho verificado | packetType, invType, flag |  |
+| `0x0B08` | ZC_INVENTORY_START | -1 | variável (layout sem tamanho automático) | packetType, packetLength, invType, ... | [INVENTORY_START](In/MapServer/INVENTORY_START.md) |
+| `0x0B0B` | ZC_INVENTORY_END | 4 | tamanho verificado | packetType, invType, flag | [INVENTORY_END](In/MapServer/INVENTORY_END.md) |
 | `0x0B15` | ZC_ACK_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE | 7 | tamanho verificado | packetType, result, itemId |  |
 | `0x0B17` | ZC_ACK_EXTEND_BODYITEM_SIZE | 3 | tamanho verificado | packetType, result |  |
 | `0x0B18` | ZC_EXTEND_BODYITEM_SIZE | 4 | tamanho verificado | packetType, expansionSize | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) |

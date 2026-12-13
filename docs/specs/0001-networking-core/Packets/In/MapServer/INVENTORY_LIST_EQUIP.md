@@ -21,3 +21,5 @@
 | PacketLength | `ushort` | 2 bytes | Comprimento total. |
 | ListType | `byte` | 1 byte | Como em INVENTORY_LIST_NORMAL. |
 | Items | record[] | 68 bytes cada | `ushort` índice (mais 2), `uint` ID do item, `byte` tipo, `uint` local onde pode ser equipado, `uint` local onde está equipado (0: não equipado), `uint[4]` cartas, `int` expiração, `ushort` vínculo ao equipar, `ushort` sprite de visualização, `byte` quantidade de opções, 5 opções de 5 bytes, `byte` refino, `byte` grade, `byte` flags (1 identificado, 2 danificado, 4 favorito). |
+
+**Leitura:** são lidos índice, ID, tipo, locais (`Location`, `WornAt`), cartas ([`ItemCards`](../../../../../data/ItemCards.md)), `Refine` e os flags (`Identified`, `Damaged`, `Favorite`). Expiração, vínculo, sprite, opções e grade são pulados.

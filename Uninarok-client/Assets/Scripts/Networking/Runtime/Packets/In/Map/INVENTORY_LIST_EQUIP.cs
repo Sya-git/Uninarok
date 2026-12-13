@@ -1,6 +1,7 @@
 using System;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Data;
 
 namespace Uninarok.Networking.Packets.In.Map
 {
@@ -22,6 +23,9 @@ namespace Uninarok.Networking.Packets.In.Map
             public readonly byte ItemType;
             /// <summary>Where it can be worn, and is (0: not worn).</summary>
             public readonly uint Location, WornAt;
+            public readonly ItemCards Cards;
+            public readonly byte Refine;
+            public readonly bool Identified, Damaged, Favorite;
 
             internal Item(ref PacketReader r)
             {
@@ -30,7 +34,14 @@ namespace Uninarok.Networking.Packets.In.Map
                 ItemType = r.ReadByte();
                 Location = r.ReadUInt32();
                 WornAt = r.ReadUInt32();
-                r.Skip(16 + 4 + 2 + 2 + 1 + 25 + 1 + 1 + 1); // cards, expiry, bind, look, options, refine, grade, flags
+                Cards = new ItemCards(ref r);
+                r.Skip(4 + 2 + 2 + 1 + 25); // expiry, bind, look, option count, options
+                Refine = r.ReadByte();
+                r.Skip(1); // grade
+                byte flags = r.ReadByte();
+                Identified = (flags & 1) != 0;
+                Damaged = (flags & 2) != 0;
+                Favorite = (flags & 4) != 0;
             }
         }
 

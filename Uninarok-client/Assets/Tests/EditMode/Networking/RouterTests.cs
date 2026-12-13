@@ -99,6 +99,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.ITEM_ENTRY, PacketIds.ITEM_FALL_ENTRY, PacketIds.ITEM_DISAPPEAR,
                 PacketIds.MAP_CHANGE, PacketIds.MAP_SERVER_CHANGE,
                 PacketIds.INVENTORY_LIST_NORMAL, PacketIds.INVENTORY_LIST_EQUIP, PacketIds.ITEM_PICKUP_ACK, PacketIds.DROP_ITEM_ACK,
+                // SPEC-0026
+                PacketIds.INVENTORY_START, PacketIds.INVENTORY_END,
                 PacketIds.OWN_MESSAGE,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
