@@ -96,7 +96,7 @@
 - [x] **T4.3** [core] Criar `RoNpcIllustrationImporter` (menu `Uninarok/RO Import/NPC illustrations`): converte os `.bmp` e `.png` de `texture/유저인터페이스/illust/` (ignora o resto, como `thumbs.db`) pelo `Context.Texture` (chave de cor) e registra no grupo Addressables `NpcIllustrations` com endereço `npc-illust/<nome em minúsculas, sem extensão>`; nome nas duas extensões gera só a entrada do `.bmp` (plano §4.7, D16). Atualizar `docs/editor-tools.md`. (FR-7)
   *Done when:* o menu aparece, o projeto compila e `docs/editor-tools.md` lista o menu.
 
-- [ ] **T4.4** [quick] (owner) Rodar o importador de ilustrações. (FR-7)
+- [x] **T4.4** [quick] (owner) Rodar o importador de ilustrações. (FR-7)
   *Done when:* o grupo `NpcIllustrations` tem entradas com endereço `npc-illust/...`, sem erro no console.
 
 - [x] **T4.5** [core] Criar `NpcIllustrationCache` (`Uninarok.World.UI`): carrega sob demanda pelo endereço (tira `.bmp` ou `.png` do nome recebido e passa a minúsculas), mantém um único handle, libera na troca de ilustração, em `Release()` (chamado em `WorldLeft` e no `OnDestroy` pelo binder). Resposta atrasada de nome que já não vale é liberada. Falha: um `LogWarning` por nome, sem imagem. (FR-7)
