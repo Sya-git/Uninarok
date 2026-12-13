@@ -39,7 +39,7 @@
 - [x] **T1.7** [core] Implementar os pacotes de saída `NPC_CLICK` (0x0090; o doc já existe, conferir se bate com a §4.1), `NPC_MENU_CHOICE` (0x00B8, `choice` de 1 a 254, 255 cancela) e `NPC_NEXT_REQUEST` (0x00B9). Remover os `Ignore`. (FR-1, FR-4, FR-5)
   *Done when:* os casos de bytes desses três passam; docs de saída e `INDEX.md` atualizados no mesmo commit.
 
-- [ ] **T1.8** [core] Implementar `NPC_NUMBER_ANSWER` (0x0143), `NPC_CLOSE_REQUEST` (0x0146) e `NPC_TEXT_ANSWER` (0x01D5: `u16 len`, `u32 npc`, string com NUL de até 70 bytes mais o NUL). Remover os `Ignore`. (FR-4, FR-6)
+- [x] **T1.8** [core] Implementar `NPC_NUMBER_ANSWER` (0x0143), `NPC_CLOSE_REQUEST` (0x0146) e `NPC_TEXT_ANSWER` (0x01D5: `u16 len`, `u32 npc`, string com NUL de até 70 bytes mais o NUL). Remover os `Ignore`. (FR-4, FR-6)
   *Done when:* os casos de bytes desses três passam, inclusive o de acento e o de corte em 70 bytes.
 
 - [ ] **T1.9** [quick] Implementar `STORAGE_CLOSE_REQUEST` (0x00F7, 2 bytes, sem campos) e `PROGRESS_DONE` (0x02F1, 2 bytes). Remover os `Ignore`. (FR-11, FR-12)

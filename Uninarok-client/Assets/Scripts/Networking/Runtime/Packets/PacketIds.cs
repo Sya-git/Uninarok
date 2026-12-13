@@ -82,11 +82,14 @@ namespace Uninarok.Networking.Packets
         public const ushort ATTACK_RANGE = 0x013A;                   // in
         public const ushort ACTION_FAILURE = 0x013B;                 // in
         public const ushort NPC_INPUT_NUMBER = 0x0142;               // in
+        public const ushort NPC_NUMBER_ANSWER = 0x0143;              // out
+        public const ushort NPC_CLOSE_REQUEST = 0x0146;              // out
         public const ushort RESURRECTION = 0x0148;                   // in
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
         public const ushort NPC_ILLUSTRATION = 0x01B3;               // in
         public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
         public const ushort NPC_INPUT_TEXT = 0x01D4;                 // in
+        public const ushort NPC_TEXT_ANSWER = 0x01D5;                // out
         public const ushort UNIT_LOOK_CHANGE = 0x01D7;               // in
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in

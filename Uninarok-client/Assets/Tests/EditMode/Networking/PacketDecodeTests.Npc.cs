@@ -162,21 +162,21 @@ namespace Uninarok.Networking.Tests
 
         // ---- saída: respostas e fechamento (FR-4, FR-6) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void NPC_NUMBER_ANSWER_WritesGoldenBytes()
         {
             var p = new NPC_NUMBER_ANSWER(Npc, 100);
             AssertWrites(10, b => p.Serialize(b), p.WireSize, Hex("4301" + NpcHex + "64000000"));
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void NPC_CLOSE_REQUEST_WritesGoldenBytes()
         {
             var p = new NPC_CLOSE_REQUEST(Npc);
             AssertWrites(6, b => p.Serialize(b), p.WireSize, Hex("4601" + NpcHex));
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void NPC_TEXT_ANSWER_WritesAccentsAndNul()
         {
             // ID, tamanho total (13), NpcID, "ação" em Windows-1252 e NUL.
@@ -184,7 +184,7 @@ namespace Uninarok.Networking.Tests
             AssertWrites(13, b => p.Serialize(b), p.WireSize, Hex("D501" + "0D00" + NpcHex + "61E7E36F" + "00"));
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void NPC_TEXT_ANSWER_CutsAt70BytesPlusNul()
         {
             // 69 'x', 'é' no 70º byte e o excesso cortado: 8 de cabeçalho e NpcID, 70 de texto e o NUL.
