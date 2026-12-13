@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
@@ -113,6 +114,37 @@ namespace Uninarok.RoImport.Tests
 
             Assert.IsTrue(ok);
             Assert.AreEqual(2, rows.Count);
+        }
+
+        // FR-9: o índice da linha é o id de mensagem do servidor, então nenhuma linha física pode ser pulada ou filtrada.
+        [Test]
+        public void MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows()
+        {
+            var csv = string.Join("\r\n",
+                Line("MSI_FIRST", en: "first", pt: "primeiro"),
+                "",
+                "!!not base64!!",
+                Line("MSI_SKILL_FAIL_X", en: "only english"),
+                "",
+                Line("MSI_LAST", pt: "último")) + "\r\n";
+            string path = Path.Combine(Path.GetTempPath(), "msgstringtable_" + Guid.NewGuid().ToString("N") + ".csv");
+            File.WriteAllText(path, csv, new UTF8Encoding(false));
+            try
+            {
+                bool ok = RoMsgStringTable.TryReadAll(path, new RoSkillDecodeLog(), out var rows);
+
+                Assert.IsTrue(ok);
+                CollectionAssert.AreEqual(new[] { "MSI_FIRST", "", "", "MSI_SKILL_FAIL_X", "", "MSI_LAST" },
+                    rows.Select(r => r.Key).ToArray());
+                CollectionAssert.AreEqual(new[] { "primeiro", "", "", "", "", "último" },
+                    rows.Select(r => r.Texts[(int)SkillLanguage.PtBr]).ToArray());
+                CollectionAssert.AreEqual(new[] { "first", "", "", "only english", "", "" },
+                    rows.Select(r => r.Texts[(int)SkillLanguage.EnUs]).ToArray());
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
     }
 }

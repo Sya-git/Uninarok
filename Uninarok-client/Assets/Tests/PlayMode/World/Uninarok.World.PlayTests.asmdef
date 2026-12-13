@@ -2,6 +2,7 @@
     "name": "Uninarok.World.PlayTests",
     "rootNamespace": "Uninarok.World.PlayTests",
     "references": [
+        "Uninarok.ClientData",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Networking.Tests",

@@ -2,6 +2,7 @@
     "name": "Uninarok.RoImport.Tests",
     "rootNamespace": "Uninarok.RoImport.Tests",
     "references": [
+        "Uninarok.ClientData",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.RoImport.Core",

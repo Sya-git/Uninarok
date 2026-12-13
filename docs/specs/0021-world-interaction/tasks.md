@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **How to use this file**
 - Fase 0 é a tarefa base da ONDA-1 (§0). Ela é integrada sozinha na `main` antes das demais fases; a 0023 segue em paralelo depois dela. Cada tarefa da fase 0 deixa o projeto compilando.
@@ -16,34 +16,34 @@
 
 ## Fase 0: Tarefa base (ONDA-1 §0)
 
-- [ ] **T0.1** [quick] Cria o assembly `Uninarok.ClientData` em `Scripts/ClientData/` (refs `Unity.Addressables` e `Unity.ResourceManager`) e a pasta de testes `Tests/EditMode/ClientData/`. Passa a referenciar `Uninarok.ClientData`: `Uninarok.World`, `Uninarok.World.UI`, `Uninarok.RoImport.Editor` e os asmdefs de teste correspondentes. (FR-9, FR-13, FR-14)
+- [x] **T0.1** [quick] Cria o assembly `Uninarok.ClientData` em `Scripts/ClientData/` (refs `Unity.Addressables` e `Unity.ResourceManager`) e a pasta de testes `Tests/EditMode/ClientData/`. Passa a referenciar `Uninarok.ClientData`: `Uninarok.World`, `Uninarok.World.UI`, `Uninarok.RoImport.Editor` e os asmdefs de teste correspondentes. (FR-9, FR-13, FR-14)
   *Done when:* o projeto compila e os asmdefs listados contêm a referência a `Uninarok.ClientData`.
 
-- [ ] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)
+- [x] **T0.2** [core] TF: escreve o teste `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` (plano §6) com um stub de `RoMsgStringTable.TryReadAll(path, log, out rows)` que lança `NotImplementedException`. Teste com `[Ignore("pending T0.3")]`. Conteúdo do teste: arquivo CSV temporário criado pelo próprio teste. (FR-9)
   *Done when:* o projeto compila e o teste aparece como ignorado no EditMode.
 
-- [ ] **T0.3** [core] Implementa `RoMsgStringTable.TryReadAll` (plano §4.1): toda linha física ocupa um índice, inclusive vazia ou indecodificável; o leitor atual continua igual. Remove o `Ignore` de T0.2. (FR-9)
+- [x] **T0.3** [core] Implementa `RoMsgStringTable.TryReadAll` (plano §4.1): toda linha física ocupa um índice, inclusive vazia ou indecodificável; o leitor atual continua igual. Remove o `Ignore` de T0.2. (FR-9)
   *Done when:* `MsgStringTable_ReadAll_IndexIsLine_KeepsEmptyRows` passa e os testes EditMode existentes de `RoMsgStringTable` continuam verdes.
 
-- [ ] **T0.4** [core] TF: escreve `ClientMessageTable_TryGet_ByIdAndKey` e `ClientText_Format_PercentSD` (plano §6) com stubs de `ClientMessageTable` (`TryGet`, `TryGetByKey`) e `ClientText.Format` que lançam `NotImplementedException`. Testes com `[Ignore("pending T0.5")]` e `[Ignore("pending T0.6")]`. Os testes montam a tabela em memória. (FR-9, FR-14)
+- [x] **T0.4** [core] TF: escreve `ClientMessageTable_TryGet_ByIdAndKey` e `ClientText_Format_PercentSD` (plano §6) com stubs de `ClientMessageTable` (`TryGet`, `TryGetByKey`) e `ClientText.Format` que lançam `NotImplementedException`. Testes com `[Ignore("pending T0.5")]` e `[Ignore("pending T0.6")]`. Os testes montam a tabela em memória. (FR-9, FR-14)
   *Done when:* o projeto compila e os dois testes aparecem como ignorados.
 
-- [ ] **T0.5** [core] Implementa `ClientText.Format(template, args)` (`%s` e `%d`, na ordem dos argumentos; plano §4.1). Remove o `Ignore` do teste `ClientText_Format_PercentSD`. (FR-14)
+- [x] **T0.5** [core] Implementa `ClientText.Format(template, args)` (`%s` e `%d`, na ordem dos argumentos; plano §4.1). Remove o `Ignore` do teste `ClientText_Format_PercentSD`. (FR-14)
   *Done when:* `ClientText_Format_PercentSD` passa.
 
-- [ ] **T0.6** [core] Implementa `ClientMessageTable : ScriptableObject` (`string[] Keys, Texts` indexados pelo id; dicionário de chaves montado na primeira busca; `TryGet` falso para id fora da faixa ou texto vazio; `TryGetByKey`; `static LoadAsync()` por Addressables com `Release` previsto). Remove o `Ignore` do teste `ClientMessageTable_TryGet_ByIdAndKey`. (FR-9, FR-13, FR-14)
+- [x] **T0.6** [core] Implementa `ClientMessageTable : ScriptableObject` (`string[] Keys, Texts` indexados pelo id; dicionário de chaves montado na primeira busca; `TryGet` falso para id fora da faixa ou texto vazio; `TryGetByKey`; `static LoadAsync()` por Addressables com `Release` previsto). Remove o `Ignore` do teste `ClientMessageTable_TryGet_ByIdAndKey`. (FR-9, FR-13, FR-14)
   *Done when:* `ClientMessageTable_TryGet_ByIdAndKey` passa e `LoadAsync` devolve handle que pode ser liberado sem erro.
 
-- [ ] **T0.7** [core] Cria `RoClientDataAddressables` (RoImport.Editor, `Editor/RoImport/Editor/ClientData/`): grupo Addressables `client-data` com a pasta `Data/Client`, idempotente. Fica nesta fase porque o importador de mensagens precisa do grupo; a fase 1 acrescenta a ele o grupo `client-item-icons`. (FR-9)
+- [x] **T0.7** [core] Cria `RoClientDataAddressables` (RoImport.Editor, `Editor/RoImport/Editor/ClientData/`): grupo Addressables `client-data` com a pasta `Data/Client`, idempotente. Fica nesta fase porque o importador de mensagens precisa do grupo; a fase 1 acrescenta a ele o grupo `client-item-icons`. (FR-9)
   *Done when:* executar a criação duas vezes deixa o grupo `client-data` com uma única entrada de pasta `Data/Client`, sem erro de Addressables.
 
-- [ ] **T0.8** [core] Cria `RoClientMessageImporter` com o menu `Uninarok/RO Import/Client messages`: lê `msgstringtable_ml.csv` com `System.IO` (mesma exceção do PLAN-0014 D8) via `TryReadAll`, usa a coluna 7 (pt) e cai na 2 (en) se vazio, grava `Data/Client/ClientMessages.asset`. Idempotente. Lista o menu em `docs/editor-tools.md` no mesmo commit. (FR-9, FR-13, FR-14)
+- [x] **T0.8** [core] Cria `RoClientMessageImporter` com o menu `Uninarok/RO Import/Client messages`: lê `msgstringtable_ml.csv` com `System.IO` (mesma exceção do PLAN-0014 D8) via `TryReadAll`, usa a coluna 7 (pt) e cai na 2 (en) se vazio, grava `Data/Client/ClientMessages.asset`. Idempotente. Lista o menu em `docs/editor-tools.md` no mesmo commit. (FR-9, FR-13, FR-14)
   *Done when:* rodar o menu duas vezes gera o mesmo `ClientMessages.asset` (sem diferença no arquivo) e `docs/editor-tools.md` lista o menu.
 
-- [ ] **T0.9** [quick] (owner) Escreve `ClientMessageImport_KnownIds_183_696` (plano §6) lendo os arquivos do cliente e o asset gerado por T0.8. Não bloqueia as fases seguintes. (FR-9, FR-13)
+- [x] **T0.9** [quick] (owner) Escreve `ClientMessageImport_KnownIds_183_696` (plano §6) lendo os arquivos do cliente e o asset gerado por T0.8. Não bloqueia as fases seguintes. (FR-9, FR-13)
   *Done when:* o teste passa com os arquivos do cliente presentes: id 183 vale `%s : %d un` e id 696 vale ` - %d obtido.`.
 
-- [ ] **T0.10** [quick] Adiciona `UiRoot.WorldLayer` (abaixo da `HudLayer`) e `UiRoot.ModalLayer` (acima das janelas, abaixo do `Overlay`), ambas com `Stretch`, na ordem final `WorldLayer`, `HudLayer`, janelas, `ModalLayer`, `Overlay`. Escreve `UiRoot_Layers_Order` (PlayMode) no mesmo commit. (FR-9, FR-13, FR-14)
+- [x] **T0.10** [quick] Adiciona `UiRoot.WorldLayer` (abaixo da `HudLayer`) e `UiRoot.ModalLayer` (acima das janelas, abaixo do `Overlay`), ambas com `Stretch`, na ordem final `WorldLayer`, `HudLayer`, janelas, `ModalLayer`, `Overlay`. Escreve `UiRoot_Layers_Order` (PlayMode) no mesmo commit. (FR-9, FR-13, FR-14)
   *Done when:* `UiRoot_Layers_Order` passa.
 
 ## Fase 1: Dados de item e títulos

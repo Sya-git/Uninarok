@@ -27,8 +27,14 @@ namespace Uninarok.UI
         public UiSkin Skin => skin;
         public UiIconDrag Drag { get; private set; }
 
+        // Abaixo da HudLayer: nomes, balões e placas.
+        public VisualElement WorldLayer { get; private set; }
+
         // Blocos sem título: abaixo das janelas, acima dos rótulos de skill.
         public VisualElement HudLayer { get; private set; }
+
+        // Acima das janelas, abaixo do Overlay.
+        public VisualElement ModalLayer { get; private set; }
 
         // Acima das janelas: fantasma do arrasto e tooltips.
         public VisualElement Overlay { get; private set; }
@@ -61,8 +67,11 @@ namespace Uninarok.UI
             Stretch(root);
             if (windowStyles != null) root.styleSheets.Add(windowStyles);
 
+            // Ordem final: world, hud, janelas, modal, overlay.
+            WorldLayer = AddLayer(root, "world-layer");
             HudLayer = AddLayer(root, "hud-layer");
             VisualElement windowLayer = AddLayer(root, "window-layer");
+            ModalLayer = AddLayer(root, "modal-layer");
             Overlay = AddLayer(root, "overlay");
 
             Positions = new WindowPositionStore();

@@ -69,6 +69,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 |---|---|
 | `Skill window skin` | Converte as imagens da janela de skills (`no_skill`, setas, `skill_up_*`, botões `btn_*` e a barra de rolagem `scroll0*` da raiz de `texture/유저인터페이스/`) e grava `Assets/Data/UI/SkillWindowSkin.asset`. Peça ausente fica nula, com um aviso. |
 | `Hotbar skin` | Converte as imagens da barra de atalhos (molduras e setas de `texture/유저인터페이스/shortcut/`, botão de versão `shortcut_1_bts`/`shortcut_2_bts` da raiz e `basic_interface/quickslot`) e grava `Assets/Data/UI/HotbarSkin.asset`. Peça ausente fica nula, com um aviso. |
+| `Client messages` | Lê `msgstringtable_ml.csv` e grava `Assets/Data/Client/ClientMessages.asset`: o texto de cada id de mensagem do servidor (pt; en quando o pt está vazio). Garante o grupo Addressables `client-data`. Rodar de novo sem mudanças não altera nada. |
 
 ## Pré-visualização
 

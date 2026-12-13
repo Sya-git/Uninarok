@@ -2,6 +2,7 @@
     "name": "Uninarok.World",
     "rootNamespace": "Uninarok.World",
     "references": [
+        "Uninarok.ClientData",
         "Uninarok.Networking",
         "Uninarok.Networking.Core",
         "Uninarok.Map",
