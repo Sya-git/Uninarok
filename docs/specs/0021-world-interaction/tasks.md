@@ -37,7 +37,7 @@
 - [x] **T0.7** [core] Cria `RoClientDataAddressables` (RoImport.Editor, `Editor/RoImport/Editor/ClientData/`): grupo Addressables `client-data` com a pasta `Data/Client`, idempotente. Fica nesta fase porque o importador de mensagens precisa do grupo; a fase 1 acrescenta a ele o grupo `client-item-icons`. (FR-9)
   *Done when:* executar a criação duas vezes deixa o grupo `client-data` com uma única entrada de pasta `Data/Client`, sem erro de Addressables.
 
-- [ ] **T0.8** [core] Cria `RoClientMessageImporter` com o menu `Uninarok/RO Import/Client messages`: lê `msgstringtable_ml.csv` com `System.IO` (mesma exceção do PLAN-0014 D8) via `TryReadAll`, usa a coluna 7 (pt) e cai na 2 (en) se vazio, grava `Data/Client/ClientMessages.asset`. Idempotente. Lista o menu em `docs/editor-tools.md` no mesmo commit. (FR-9, FR-13, FR-14)
+- [x] **T0.8** [core] Cria `RoClientMessageImporter` com o menu `Uninarok/RO Import/Client messages`: lê `msgstringtable_ml.csv` com `System.IO` (mesma exceção do PLAN-0014 D8) via `TryReadAll`, usa a coluna 7 (pt) e cai na 2 (en) se vazio, grava `Data/Client/ClientMessages.asset`. Idempotente. Lista o menu em `docs/editor-tools.md` no mesmo commit. (FR-9, FR-13, FR-14)
   *Done when:* rodar o menu duas vezes gera o mesmo `ClientMessages.asset` (sem diferença no arquivo) e `docs/editor-tools.md` lista o menu.
 
 - [ ] **T0.9** [quick] (owner) Escreve `ClientMessageImport_KnownIds_183_696` (plano §6) lendo os arquivos do cliente e o asset gerado por T0.8. Não bloqueia as fases seguintes. (FR-9, FR-13)
