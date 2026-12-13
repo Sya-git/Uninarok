@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0001](../0001-networking-core/spec.md) (conexão, fluxo, pacotes), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0006](../0006-rsw-map-scene/spec.md) (mapas), [SPEC-0009](../0009-unit-display/spec.md) (desenho do personagem), [SPEC-0010](../0010-world-session/spec.md) (entrada no mapa), [SPEC-0016](../0016-music/spec.md) (música), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input) |

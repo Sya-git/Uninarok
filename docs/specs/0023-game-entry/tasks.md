@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **Notas desta spec**
 - Tarefa base do ONDA-1 (primeira do TASKS-0021, `Uninarok.ClientData`, `ClientMessageTable`, `ClientText`, `UiRoot.WorldLayer`, `UiRoot.ModalLayer`) já entregue. Não é recriada aqui.
@@ -17,7 +17,7 @@
 
 ## Fase 1: Rede (config, pacotes, motivos, PIN, comandos)
 
-- [ ] **T1.1** [core] Escrever `LoginServerConfigTests` (JSON válido, arquivo ausente, JSON inválido, porta fora de faixa) em `Networking.Tests`, com `[Ignore("pending T1.2")]`. (FR-5)
+- [x] **T1.1** [core] Escrever `LoginServerConfigTests` (JSON válido, arquivo ausente, JSON inválido, porta fora de faixa) em `Networking.Tests`, com `[Ignore("pending T1.2")]`. (FR-5)
   *Done when:* os quatro casos compilam e aparecem como Ignored com o motivo "pending T1.2".
 
 - [ ] **T1.2** [core] Implementar `LoginServerConfig.TryParse` e a leitura de `server.json` em `NetworkClient.EnsureInitialized`, uma vez, antes de criar o `NetworkFlow`. Arquivo ausente usa `loginHost`/`loginPort`; inválido gera `LogWarning` e o mesmo fallback. Remover o Ignore de T1.1. (FR-5)

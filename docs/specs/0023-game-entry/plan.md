@@ -1,6 +1,6 @@
 # PLAN-0023: Entrada no jogo
 
-| Implements | spec.md | Status | Approved (2026-12-12) | Audience | Architects, senior devs, AI |
+| Implements | spec.md | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Normativos: [ONDA-1](../ONDA-1.md) (donos e contratos compartilhados), [RATHENA](../RATHENA.md), [índice de pacotes](../0001-networking-core/Packets/INDEX.md) e [regras de pacote](../0001-networking-core/Packets/Packet-Implementation.md).
