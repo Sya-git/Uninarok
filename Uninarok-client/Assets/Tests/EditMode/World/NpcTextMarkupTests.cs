@@ -4,7 +4,6 @@ using NUnit.Framework;
 namespace Uninarok.World.Tests
 {
     // SPEC-0028 FR-3; PLAN-0028 4.4 e 6. Formatos das tags: Hercules (npc/dev/test.txt, 20220406).
-    [Ignore("pending T2.3")]
     public class NpcTextMarkupTests
     {
         private readonly List<uint> _asked = new List<uint>();
