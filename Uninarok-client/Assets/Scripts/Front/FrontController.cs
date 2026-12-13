@@ -36,12 +36,14 @@ namespace Uninarok.Front
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
+        Func<float> _mapProgress;
         VisualElement _root;
         LoginView _login;
         ServerListView _servers;
         CharacterSelectView _characters;
         CreationView _creation;
         PinView _pin;
+        LoadingView _loading;
         bool _dirty;
         bool _wasMapReady;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
@@ -55,6 +57,8 @@ namespace Uninarok.Front
         internal ClientMessageTable Messages { get; set; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
+
+        internal LoadingView Loading => _loading;
 
         // Um teste traz o próprio player, antes do Start; nulo: o do SoundSystem.
         internal IMusicPlayer Music { get; set; }
@@ -70,10 +74,11 @@ namespace Uninarok.Front
         internal event Action<int, int> MovePressed;
 
         // Um teste traz o próprio fluxo, antes do Start.
-        internal void Connect(NetworkFlow flow, Func<bool> mapReady)
+        internal void Connect(NetworkFlow flow, Func<bool> mapReady, Func<float> mapProgress)
         {
             _flow = flow;
             _mapReady = mapReady;
+            _mapProgress = mapProgress;
         }
 
         void Start()
@@ -82,7 +87,9 @@ namespace Uninarok.Front
             {
                 NetworkClient client = Client != null ? Client
                     : NetworkClient.Instance != null ? NetworkClient.Instance : FindAnyObjectByType<NetworkClient>();
-                if (client != null) Connect(client.Flow, () => World != null && World.MapReady);
+                if (client != null)
+                    Connect(client.Flow, () => World != null && World.MapReady,
+                        () => World != null ? World.MapLoadProgress : 0f);
             }
 
             if (_flow == null || Root == null)
@@ -126,6 +133,7 @@ namespace Uninarok.Front
             _creation?.Close();
             _characters?.SetVisible(false);
             _pin?.SetVisible(false);
+            _loading?.SetVisible(false);   // solta a imagem
 
             if (Root != null && Root.Dialogs != null) Root.Dialogs.ButtonClicked -= OnDialogButtonClicked;
             _root?.RemoveFromHierarchy();
@@ -181,12 +189,21 @@ namespace Uninarok.Front
         {
             // O mapa pode ficar pronto sem o estado do fluxo mudar.
             bool mapReady = _mapReady != null && _mapReady();
-            if (!_dirty && mapReady == _wasMapReady) return;
-            _dirty = false;
-            _wasMapReady = mapReady;
-            Show(FrontScreens.For(_flow.State, mapReady));
-            UpdateFailureNotice();
+            bool wasLoading = Current == FrontScreen.Loading;
+            if (_dirty || mapReady != _wasMapReady)
+            {
+                _dirty = false;
+                _wasMapReady = mapReady;
+                Show(FrontScreens.For(_flow.State, mapReady));
+                UpdateFailureNotice();
+            }
+
+            // FR-17: a barra anda a cada frame e fecha em 100% no frame em que a tela sai com o mapa pronto.
+            if (Current == FrontScreen.Loading || (wasLoading && mapReady)) UpdateLoadingProgress(mapReady);
         }
+
+        internal void UpdateLoadingProgress(bool mapReady)
+            => _loading.SetProgress(_flow.State, mapReady, _mapProgress != null ? _mapProgress() : 0f);
 
         // Só marca: a troca nunca acontece dentro do callback do fluxo.
         void OnStateChanged(FlowState state)
@@ -288,6 +305,7 @@ namespace Uninarok.Front
             _characters.Refresh();
             _creation.Refresh();
             _pin.SetVisible(screen == FrontScreen.Characters);
+            _loading.SetVisible(screen == FrontScreen.Loading);
         }
 
         // FR-21: carregado já na entrada, para o primeiro clique não se perder esperando a carga.
@@ -360,6 +378,9 @@ namespace Uninarok.Front
             _root.Add(_pin.Root);
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _pin.Confirm(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _pin.Cancel(); };
+
+            _loading = new LoadingView(Skin);
+            _root.Add(_loading.Root);
 
             // FR-21: depois de montadas as telas, para alcançar os botões de todas.
             _root.Query<Button>().ForEach(button => button.clicked += PlayClick);

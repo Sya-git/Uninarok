@@ -19,6 +19,8 @@ using Uninarok.UI;
 using Uninarok.Units;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 using UnityEngine.UIElements;
@@ -27,7 +29,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -43,6 +45,7 @@ namespace Uninarok.Front.PlayTests
         UiRoot _root;
         FrontController _front;
         bool _mapReady;
+        float _mapProgress;
         FakeMusicPlayer _music;
         FakeSoundCentre _sounds;
         SoundCue _click;
@@ -56,6 +59,7 @@ namespace Uninarok.Front.PlayTests
             _savedLastCharacter = PlayerPrefs.GetInt(LastCharacterKey, 0);
             PlayerPrefs.DeleteKey(LastCharacterKey);
             _mapReady = false;
+            _mapProgress = 0f;
             _client = new FakeNetworkClient();
             _flow = new NetworkFlow(_client, new UnityClock(), new NetworkSettings(),
                 new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
@@ -88,7 +92,7 @@ namespace Uninarok.Front.PlayTests
             _sounds = new FakeSoundCentre();
             _sounds.Names["버튼소리.wav"] = _click;
             _front.Sounds = _sounds;
-            _front.Connect(_flow, () => _mapReady);
+            _front.Connect(_flow, () => _mapReady, () => _mapProgress);
             frontObject.SetActive(true);
             yield return Frames();
         }
@@ -839,6 +843,163 @@ namespace Uninarok.Front.PlayTests
             Assert.IsTrue(Shown(move), "a permissão acompanha o personagem");
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-17 (PLAN-0023 4.12): a barra segue a entrada no mapa; a imagem é uma só por carga e é solta quando a tela sai.
+        [UnityTest]
+        public IEnumerator LoadingBarProgresses()
+        {
+            LoadingView loading = _front.Loading;
+            VisualElement view = _root.ModalLayer[0].Q("front-loading");
+            var bar = view.Q<ProgressBar>("loading-progress");
+            VisualElement image = view.Q("loading-image");
+            Assert.IsFalse(Shown(view), "fora da entrada");
+            Assert.IsFalse(loading.ImageLoad.IsValid());
+
+            // Conectando, a barra fica em 0 mesmo com o progresso lendo 1 (a cena do servidor de mapa anterior).
+            _mapProgress = 1f;
+            yield return ConnectToMap();
+            Assert.IsTrue(Shown(view));
+            Assert.AreEqual(0f, bar.value);
+            AsyncOperationHandle<Texture2D> first = loading.ImageLoad;
+            yield return WaitImage(first);
+            Assert.AreEqual(AsyncOperationStatus.Succeeded, first.Status);
+            Assert.AreSame(first.Result, image.resolvedStyle.backgroundImage.texture);
+
+            // O progresso velho continua valendo 0; o da carga nova anda até 90%.
+            _client.RaiseConnected();
+            yield return Frames();
+            AssertScreen(FlowState.LoadingMap, FrontScreen.Loading);
+            Assert.AreEqual(0f, bar.value, "progresso da cena anterior");
+            _mapProgress = 0f;
+            yield return Frames();
+            Assert.AreEqual(0f, bar.value);
+            _mapProgress = 0.5f;
+            yield return Frames();
+            Assert.AreEqual(0.45f, bar.value, 1e-4f);
+
+            // Parada ou andando, a tela não aloca.
+            TestDelegate advance = () =>
+            {
+                _mapProgress = 0.6f;
+                _front.UpdateLoadingProgress(false);
+                _mapProgress = 0.7f;
+                _front.UpdateLoadingProgress(false);
+            };
+            advance();   // aquecimento: mede-se o regime, não o primeiro uso
+            Assert.That(advance, Is.Not.AllocatingGCMemory());
+
+            _mapProgress = 1f;
+            yield return Frames();
+            Assert.AreEqual(0.9f, bar.value, 1e-4f);
+            Assert.AreEqual(first, loading.ImageLoad, "a mesma imagem na mesma carga");
+
+            _client.Deliver(AuthenticationAccepted());
+            _flow.MapLoaded();
+            _mapReady = true;
+            yield return Frames();
+            AssertScreen(FlowState.InGame, FrontScreen.None);
+            Assert.AreEqual(1f, bar.value, "100% com o mapa pronto");
+            Assert.IsFalse(Shown(view));
+            Assert.IsFalse(loading.ImageLoad.IsValid());
+            Assert.IsFalse(first.IsValid(), "imagem solta");
+            Assert.IsNull(image.resolvedStyle.backgroundImage.texture);
+
+            // Troca de mapa em jogo: a tela volta, do começo, com outra carga da imagem.
+            _mapReady = false;
+            _mapProgress = 0f;
+            _client.Deliver(MapChange("izlude"));
+            yield return Frames();
+            AssertScreen(FlowState.LoadingMap, FrontScreen.Loading);
+            Assert.IsTrue(Shown(view));
+            Assert.AreEqual(0f, bar.value);
+            Assert.IsTrue(loading.ImageLoad.IsValid());
+
+            // A queda no meio da carga da imagem também a solta.
+            _client.RaiseDisconnected();
+            yield return Frames();
+            AssertScreen(FlowState.Failed, FrontScreen.Login);
+            Assert.IsFalse(Shown(view));
+            Assert.IsFalse(loading.ImageLoad.IsValid());
+
+            // Entrada e saída no mesmo instante, antes de a imagem chegar.
+            loading.SetVisible(true);
+            AsyncOperationHandle<Texture2D> quick = loading.ImageLoad;
+            loading.SetVisible(false);
+            Assert.IsFalse(loading.ImageLoad.IsValid());
+            yield return Frames(10);
+            Assert.IsNull(image.resolvedStyle.backgroundImage.texture, "carga abandonada");
+            Assert.IsFalse(quick.IsValid(), "handle abandonado");
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-17: sem a imagem, o fundo fica preto e a barra continua andando.
+        [UnityTest]
+        public IEnumerator LoadingFailureKeepsBar()
+        {
+            _front.Loading.Images = new[] { new AssetReferenceT<Texture2D>("0123456789abcdef0123456789abcdef") };
+            VisualElement view = _root.ModalLayer[0].Q("front-loading");
+            var bar = view.Q<ProgressBar>("loading-progress");
+
+            LogAssert.ignoreFailingMessages = true;   // o Addressables registra a chave inexistente como erro
+            yield return ConnectToMap();
+            AsyncOperationHandle<Texture2D> load = _front.Loading.ImageLoad;
+            yield return WaitImage(load);
+            LogAssert.ignoreFailingMessages = false;
+            Assert.AreEqual(AsyncOperationStatus.Failed, load.Status);
+
+            Assert.IsNull(view.Q("loading-image").resolvedStyle.backgroundImage.texture);
+            Assert.AreEqual(Color.black, _root.ModalLayer[0].resolvedStyle.backgroundColor);
+            Assert.IsTrue(Shown(view));
+            Assert.IsTrue(Shown(bar));
+            Assert.Greater(bar.worldBound.width, 0f, "barra desenhada");
+
+            _client.RaiseConnected();
+            _mapProgress = 0.5f;
+            yield return Frames();
+            Assert.AreEqual(0.45f, bar.value, 1e-4f);
+
+            _client.Deliver(AuthenticationAccepted());
+            _flow.MapLoaded();
+            _mapReady = true;
+            yield return Frames();
+            AssertScreen(FlowState.InGame, FrontScreen.None);
+            Assert.IsFalse(_front.Loading.ImageLoad.IsValid());
+
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // Do login até a conexão com o servidor de mapa, ainda sem resposta.
+        IEnumerator ConnectToMap()
+        {
+            _flow.StartLogin("user", "pass");
+            _client.RaiseConnected();
+            _client.Deliver(AcceptLoginWithOneServer());
+            _flow.SelectServer(0);
+            _client.RaiseConnected();
+            _client.Deliver(EmptyCharacterList());
+            _client.Deliver(PinPassed());
+            Assert.IsTrue(_flow.SelectCharacter(0));
+            _client.Deliver(MapAccepted());
+            yield return Frames();
+            AssertScreen(FlowState.ConnectingToMap, FrontScreen.Loading);
+        }
+
+        static IEnumerator WaitImage(AsyncOperationHandle<Texture2D> load)
+        {
+            Assert.IsTrue(load.IsValid(), "carga da imagem pedida");
+            for (int i = 0; i < 600 && !load.IsDone; i++) yield return null;
+            Assert.IsTrue(load.IsDone, "carga da imagem terminada");
+            yield return Frames();
+        }
+
+        // Nome do mapa (16 bytes) e a célula.
+        static MAP_CHANGE MapChange(string map)
+        {
+            var payload = new byte[20];
+            System.Text.Encoding.ASCII.GetBytes(map).CopyTo(payload, 0);
+            return new MAP_CHANGE(payload);
         }
 
         // Digita na janela aberta e aperta o botão (0: OK; 1: Cancelar); o campo não fica com o texto.

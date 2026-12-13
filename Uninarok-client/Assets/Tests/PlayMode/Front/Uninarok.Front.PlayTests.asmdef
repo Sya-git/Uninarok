@@ -13,6 +13,8 @@
         "Uninarok.SpriteCatalog",
         "Uninarok.Units",
         "Uninarok.UI",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "Unity.Collections",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework"

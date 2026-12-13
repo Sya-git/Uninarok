@@ -198,7 +198,7 @@
 - [x] **T5.3** [core] Implementar `MapSceneLoader.Progress` (`PercentComplete` da cena em carga) e `WorldBootstrap.MapLoadProgress`, sem mudar o fluxo de carga. (FR-17)
   *Done when:* `MapLoadProgressReachesOneOnMapReady` (PlayMode, criado nesta tarefa) passa.
 
-- [ ] **T5.4** [core] Implementar `LoadingView`: imagem sorteada na transição para `Loading` (não troca durante a mesma carga), carregada uma por vez e liberada ao esconder; barra em `ConnectingToMap` 0, `LoadingMap` até 90% por `MapLoadProgress`, 100% em `MapReady`, e some; falha de carga da imagem deixa fundo preto com a barra. (FR-17)
+- [x] **T5.4** [core] Implementar `LoadingView`: imagem sorteada na transição para `Loading` (não troca durante a mesma carga), carregada uma por vez e liberada ao esconder; barra em `ConnectingToMap` 0, `LoadingMap` até 90% por `MapLoadProgress`, 100% em `MapReady`, e some; falha de carga da imagem deixa fundo preto com a barra. (FR-17)
   *Done when:* `FrontFlowPlayTests.LoadingBarProgresses` e `FrontFlowPlayTests.LoadingFailureKeepsBar` passam.
 
 - [ ] **T5.5** [core] Implementar `DevAutoLoginDriver` sob `#if UNITY_EDITOR || DEVELOPMENT_BUILD`: `Driving` é `true` com credenciais configuradas até `InGame`, falha ou PIN exigindo digitação; espera `PinGate.Passed` (migra do `PinState`); enquanto `Driving`, o `FrontController` não mostra telas; depois de queda não relogа; sem credenciais, a tela de login aparece. Atualizar `docs/devtools-commands.md` no mesmo commit. (FR-20)

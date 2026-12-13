@@ -693,3 +693,40 @@
     margin: 0 2px;
     font-size: 12px;
 }
+
+/* Carregamento (FR-17): a imagem esticada na tela, como no cliente original, e a barra embaixo, ao centro. */
+.front-loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-loading__image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.front-loading__bar {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 8%;
+    margin: 0;
+}
+
+.front-loading__bar .unity-progress-bar__background {
+    height: 14px;
+    min-height: 14px;
+    background-color: rgba(0, 0, 0, 0.7);
+    border-width: 1px;
+    border-color: rgb(255, 255, 255);
+}
+
+.front-loading__bar .unity-progress-bar__progress {
+    background-color: rgb(120, 170, 240);
+}
