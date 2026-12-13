@@ -20,5 +20,11 @@ namespace Uninarok.Networking.Client
 
         /// <summary>Character-server keepalive interval (CHARACTER_SERVER_PING).</summary>
         public float CharacterKeepaliveSeconds = 12f;
+
+        /// <summary>Tempo, depois da lista de personagens, à espera do estado de PIN espontâneo (SPEC-0023 FR-7).</summary>
+        public float PinPushGraceSeconds = 1f;
+
+        /// <summary>Espera pela resposta ao 0x08C5; vencida, o servidor é tratado como sem PIN (SPEC-0023 FR-7).</summary>
+        public float PinReplySeconds = 3f;
     }
 }

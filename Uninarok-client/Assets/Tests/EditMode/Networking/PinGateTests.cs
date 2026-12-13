@@ -82,7 +82,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- estados (FR-7, FR-8) ----
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void BeforeTheServerSaysAnything_TheGateIsWaiting()
         {
             ToCharSelection();
@@ -95,7 +95,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)2, PinGate.Create)]
         [TestCase((short)3, PinGate.Change)]
         [TestCase((short)7, PinGate.Passed)]
-        [Ignore("pending T1.21")]
         public void LoginState_SetsTheGate(short state, PinGate expected)
         {
             ToCharSelection();
@@ -108,7 +107,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase((short)0, PinGate.Passed)]
         [TestCase((short)1, PinGate.Enter)]
-        [Ignore("pending T1.21")]
         public void LoginState3_SetsTheGate(short state, PinGate expected)
         {
             ToCharSelection();
@@ -119,7 +117,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { (expected, PinError.None) }, _changes);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void WrongPin_KeepsEnter_AndReportsWrong()
         {
             ToGate(1);
@@ -132,7 +130,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)1, PinGate.Enter)]
         [TestCase((short)2, PinGate.Create)]
         [TestCase((short)3, PinGate.Change)]
-        [Ignore("pending T1.21")]
         public void WeakPin_KeepsTheCurrentStep(short step, PinGate gate)
         {
             ToGate(step);
@@ -142,7 +139,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual((gate, PinError.Weak), _changes[_changes.Count - 1]);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void EveryStatePacket_UpdatesTheSeed()
         {
             ToCharSelection();
@@ -154,7 +151,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(333u, _flow.Character.PinSeed);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void PinCreated_ThenAsked_MovesToEnter()
         {
             ToGate(2);
@@ -169,7 +166,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)2, PinError.Weak)]
         [TestCase((short)3, PinError.PersonalNumber)]
         [TestCase((short)4, PinError.Failed)]
-        [Ignore("pending T1.21")]
         public void CreationRefused_KeepsCreate_AndReportsTheReason(short state, PinError error)
         {
             ToGate(2);
@@ -182,7 +178,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)1, PinError.Failed)]
         [TestCase((short)2, PinError.Weak)]
         [TestCase((short)3, PinError.PersonalNumber)]
-        [Ignore("pending T1.21")]
         public void ChangeRefused_KeepsChange_AndReportsTheReason(short state, PinError error)
         {
             ToGate(3);
@@ -194,7 +189,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- graça, 0x08C5 e falta de resposta (FR-7) ----
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void NoSpontaneousState_AsksOnce_AfterTheGrace()
         {
             ToCharSelection();
@@ -209,7 +204,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(1, Requests, "não repete");
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void StateWithinTheGrace_NeverAsks()
         {
             ToCharSelection();
@@ -221,7 +216,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(PinGate.Enter, Gate);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void StateBeforeTheList_NeverAsks()
         {
             ToCharServer();
@@ -233,7 +228,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(PinGate.Enter, Gate);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void NoReplyToTheRequest_Passes_After3Seconds()
         {
             ToCharSelection();
@@ -247,7 +242,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(FlowState.CharSelection, _flow.State, "a falta de resposta não é falha do fluxo");
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void ReplyToTheRequest_StopsItsDeadline()
         {
             ToCharSelection();
@@ -258,7 +253,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(PinGate.Enter, Gate);
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void LateState_AfterPassingByTimeout_ReopensThePin()
         {
             ToCharSelection();
@@ -269,9 +264,45 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(PinGate.Enter, Gate);
         }
 
+        [TestCase((short)5)]
+        [TestCase((short)6)]
+        [TestCase((short)-7)]
+        public void StateThatDefinesNoStep_NeverStrandsTheGate(short state)
+        {
+            ToGate(state);
+            Assert.AreEqual(PinGate.Waiting, Gate);
+
+            Advance(1.1);
+            Assert.AreEqual(1, Requests);
+            Advance(3.1);
+            Assert.AreEqual(PinGate.Passed, Gate);
+        }
+
+        [Test]
+        public void WrongOldPin_WhileChanging_KeepsChange()
+        {
+            ToGate(3);
+            _client.Deliver(TestPackets.PinLoginState(8));
+
+            Assert.AreEqual(PinGate.Change, Gate);
+            Assert.AreEqual((PinGate.Change, PinError.Wrong), _changes[_changes.Count - 1]);
+        }
+
         // ---- envio do PIN (FR-7, FR-8) ----
 
-        [Test, Ignore("pending T1.21")]
+        [TestCase("")]
+        [TestCase("123")]
+        [TestCase("01234")]
+        [TestCase("12a4")]
+        [TestCase("\u0661234")]
+        public void SubmitPin_RejectsAnythingButFourPositions(string positions)
+        {
+            ToGate(1);
+            Assert.IsFalse(_flow.SubmitPin(positions.AsSpan()));
+            Assert.AreEqual(0, _client.SentCount(PacketIds.PINCODE_CHECK));
+        }
+
+        [Test]
         public void SubmitPin_InEnter_SendsThePositions()
         {
             ToGate(1);
@@ -280,7 +311,7 @@ namespace Uninarok.Networking.Tests
                 LastSent(PacketIds.PINCODE_CHECK));
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void CreatePin_InCreate_SendsThePositions()
         {
             ToGate(2);
@@ -289,7 +320,7 @@ namespace Uninarok.Networking.Tests
                 LastSent(PacketIds.PINCODE_SETNEW));
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void ChangePin_InChange_SendsOldAndNewPositions()
         {
             ToGate(3);
@@ -304,7 +335,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)1, true, false, false)]
         [TestCase((short)2, false, true, false)]
         [TestCase((short)3, false, false, true)]
-        [Ignore("pending T1.21")]
         public void PinCommands_AreAcceptedOnlyInTheirStep(short state, bool submit, bool create, bool change)
         {
             ToCharSelection();
@@ -321,7 +351,7 @@ namespace Uninarok.Networking.Tests
             if (change) Assert.IsTrue(_flow.ChangePin("0123".AsSpan(), "4567".AsSpan()));
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void PinCommands_OutsideCharSelection_ReturnFalse()
         {
             Assert.IsFalse(_flow.SubmitPin("0123".AsSpan()));
@@ -339,7 +369,6 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)1)]
         [TestCase((short)2)]
         [TestCase((short)3)]
-        [Ignore("pending T1.21")]
         public void SelectAndCreate_AreBlocked_UntilThePinPasses(short state)
         {
             ToCharSelection();
@@ -354,7 +383,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(0, _client.SentCount(PacketIds.CREATE_CHARACTER));
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void SelectCharacter_IsAccepted_OnceThePinPasses()
         {
             ToGate(1);
@@ -364,7 +393,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(1, _client.SentCount(PacketIds.SELECT_CHARACTER));
         }
 
-        [Test, Ignore("pending T1.21")]
+        [Test]
         public void CreateCharacter_IsAccepted_OnceThePinPasses()
         {
             ToGate(0);

@@ -1,4 +1,5 @@
 using System;
+using Unity.Collections;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Managers;
@@ -97,7 +98,7 @@ namespace Uninarok.Networking.Flow
 
         public bool CreateCharacter(in CharacterDraft draft)
         {
-            if (State != FlowState.CharSelection) { Reject("CreateCharacter"); return false; }
+            if (!SelectionUnlocked("CreateCharacter")) return false;
             BeginWaitingForReply(FlowState.CreatingCharacter);
             Character.RequestCreate(in draft);
             return true;
@@ -105,16 +106,36 @@ namespace Uninarok.Networking.Flow
 
         public bool SelectCharacter(byte slot)
         {
-            if (State != FlowState.CharSelection) { Reject("SelectCharacter"); return false; }
+            if (!SelectionUnlocked("SelectCharacter")) return false;
             BeginWaitingForReply(FlowState.SelectingCharacter);
             Character.RequestSelect(slot);
             return true;
         }
 
-        // SPEC-0023 plan 4.4 e 4.5: só a assinatura; a lógica vem nas tarefas T1.21, T1.22 e T1.23.
-        public bool SubmitPin(ReadOnlySpan<char> positions) => false;
-        public bool CreatePin(ReadOnlySpan<char> positions) => false;
-        public bool ChangePin(ReadOnlySpan<char> oldPositions, ReadOnlySpan<char> newPositions) => false;
+        // SPEC-0023 FR-7, FR-8 (plan 4.4): cada comando vale só no seu passo do portão. São 4 posições de botão.
+        public bool SubmitPin(ReadOnlySpan<char> positions)
+        {
+            if (!AtPinStep("SubmitPin", PinGate.Enter) || !TryPinField("SubmitPin", positions, out FixedString32Bytes pin)) return false;
+            Character.RequestPinCheck(in pin);
+            return true;
+        }
+
+        public bool CreatePin(ReadOnlySpan<char> positions)
+        {
+            if (!AtPinStep("CreatePin", PinGate.Create) || !TryPinField("CreatePin", positions, out FixedString32Bytes pin)) return false;
+            Character.RequestPinCreate(in pin);
+            return true;
+        }
+
+        public bool ChangePin(ReadOnlySpan<char> oldPositions, ReadOnlySpan<char> newPositions)
+        {
+            if (!AtPinStep("ChangePin", PinGate.Change) || !TryPinField("ChangePin", oldPositions, out FixedString32Bytes oldPin)
+                || !TryPinField("ChangePin", newPositions, out FixedString32Bytes newPin)) return false;
+            Character.RequestPinChange(in oldPin, in newPin);
+            return true;
+        }
+
+        // SPEC-0023 plan 4.5: só a assinatura; a lógica vem nas tarefas T1.22 e T1.23.
         public bool ReturnToLogin() => false;
         public bool DeleteCharacter(int charId) => false;
         public bool CancelDelete(int charId) => false;
@@ -338,6 +359,40 @@ namespace Uninarok.Networking.Flow
             DeactivateManager();
             ClearDeadline();
             Fail(FailureCode.MapRefused, "Map server refused the entry (code " + code + ")");
+        }
+
+        // ---- portão de PIN ----
+
+        // SPEC-0023 FR-7: selecionar, criar, excluir e trocar de slot só na seleção e com o PIN resolvido.
+        private bool SelectionUnlocked(string command)
+        {
+            if (State != FlowState.CharSelection) { Reject(command); return false; }
+            if (Character.PinGate == PinGate.Passed) return true;
+            NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+            return false;
+        }
+
+        private bool AtPinStep(string command, PinGate step)
+        {
+            if (State != FlowState.CharSelection) { Reject(command); return false; }
+            if (Character.PinGate == step) return true;
+            NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+            return false;
+        }
+
+        // O conteúdo nunca vai para log (FR-3).
+        private static bool TryPinField(string command, ReadOnlySpan<char> positions, out FixedString32Bytes field)
+        {
+            field = default;
+            bool valid = positions.Length == 4;
+            for (int i = 0; valid && i < positions.Length; i++)
+            {
+                char c = positions[i];
+                valid = c >= '0' && c <= '9';
+                if (valid) field.Add((byte)c);
+            }
+            if (!valid) NetLog.Warn(command + " ignored: 4 button positions expected");
+            return valid;
         }
 
         // ---- state, managers, deadlines ----
