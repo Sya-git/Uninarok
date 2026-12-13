@@ -131,7 +131,7 @@
 - [x] **T5.8** [core] Teclado do `NpcDialogBinder`: `Enter` por `UiRoot.Keyboard.Submit` com prioridade 10 (Avançar, Fechar, OK do menu ou da entrada; consome enquanto a conversa está aberta); `DialogSpace` só faz Avançar ou Fechar; `DialogUp` e `DialogDown` movem a seleção sem dar a volta; `Esc` pela `UiWorldBinder.Escape` com prioridade 8 (Fechar se há o botão, senão Cancelar o menu, senão não consome). "Aceita teclas" = `IsOpen`, `!Root.Dialogs.BlocksInput` e `Input.InputEnabled`. Registro na pilha uma vez. (FR-4, FR-5, FR-6)
   *Done when:* o projeto compila; os casos de teclas de `NpcDialogViewTests` passam.
 
-- [ ] **T5.9** [core] Criar `NpcDialogViewTests` (PlayMode): `Enter`, `Espaço`, `Esc` e setas; duplo clique; só dígitos; captura do teclado solta ao fim; posição lembrada em `PlayerPrefs`; rich text com `<noparse>`; cache de ilustração libera o handle na troca. (FR-3 a FR-6, FR-10)
+- [x] **T5.9** [core] Criar `NpcDialogViewTests` (PlayMode): `Enter`, `Espaço`, `Esc` e setas; duplo clique; só dígitos; captura do teclado solta ao fim; posição lembrada em `PlayerPrefs`; rich text com `<noparse>`; cache de ilustração libera o handle na troca. (FR-3 a FR-6, FR-10)
   *Done when:* `NpcDialogViewTests` passa por completo.
 
 ## Fase 6: Ligação e verificação (plano P6)

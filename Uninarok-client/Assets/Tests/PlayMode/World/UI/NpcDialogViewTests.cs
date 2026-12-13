@@ -339,6 +339,186 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(keyboard.Captured);
         }
 
+        // Arrasta com o botão esquerdo, a partir de um ponto do próprio elemento (o fundo ou a borda). Como no Click, os
+        // eventos vão direto ao painel.
+        static IEnumerator Drag(VisualElement element, Vector2 from, Vector2 delta)
+        {
+            var mouse = new Event { type = EventType.MouseDown, button = 0, clickCount = 1, mousePosition = from };
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(mouse))
+            {
+                down.target = element;
+                element.SendEvent(down);
+            }
+
+            mouse.type = EventType.MouseDrag;
+            mouse.mousePosition = from + delta;
+            using (PointerMoveEvent move = PointerMoveEvent.GetPooled(mouse))
+            {
+                move.target = element;
+                element.SendEvent(move);
+            }
+
+            mouse.type = EventType.MouseUp;
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(mouse))
+            {
+                up.target = element;
+                element.SendEvent(up);
+            }
+            yield return Frames();
+        }
+
+        // FR-10: as três caixas arrastam pelo fundo e voltam onde ficaram, pelo PlayerPrefs.
+        [UnityTest]
+        public IEnumerator Boxes_AreDragged_AndRememberThePositionInPlayerPrefs()
+        {
+            var ids = new[] { NpcTextBoxView.PositionId, NpcMenuView.PositionId, NpcInputView.PositionId };
+            var previous = new string[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string key = "Uninarok.UI.Window." + ids[i];
+                previous[i] = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+                PlayerPrefs.DeleteKey(key);
+            }
+
+            try
+            {
+                VisualElement[] Open()
+                {
+                    var positions = new WindowPositionStore();
+                    var text = new NpcTextBoxView(_layer, positions, null, _styles);
+                    var menu = new NpcMenuView(_layer, positions, null, _styles);
+                    var input = new NpcInputView(_layer, positions, Keyboard(), null, _styles);
+                    return new[] { text.Box, menu.Box, input.Box };
+                }
+
+                VisualElement[] boxes = Open();
+                var saved = new Vector2[ids.Length];
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    // Uma de cada vez à vista, para uma não cobrir o ponto de arrasto da outra.
+                    foreach (VisualElement box in boxes) box.style.display = DisplayStyle.None;
+                    boxes[i].style.display = DisplayStyle.Flex;
+                    yield return Frames();
+
+                    Vector2 start = boxes[i].layout.position, grip = boxes[i].worldBound.min + new Vector2(3f, 3f);
+                    Assert.AreSame(boxes[i], boxes[i].panel.Pick(grip), "o fundo pega o ponteiro em " + ids[i]);
+                    yield return Drag(boxes[i], grip, new Vector2(60f + 10f * i, 50f));
+
+                    saved[i] = boxes[i].layout.position;
+                    Assert.AreEqual(start.x + 60f + 10f * i, saved[i].x, 1.5f, "x arrastado de " + ids[i]);
+                    Assert.AreEqual(start.y + 50f, saved[i].y, 1.5f, "y arrastado de " + ids[i]);
+                    Assert.IsTrue(PlayerPrefs.HasKey("Uninarok.UI.Window." + ids[i]), "salvo em " + ids[i]);
+                }
+
+                _layer.Clear();
+                boxes = Open();
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    boxes[i].style.display = DisplayStyle.Flex;
+                    yield return Frames();
+                    Assert.AreEqual(saved[i].x, boxes[i].layout.x, 1.5f, "x lembrado de " + ids[i]);
+                    Assert.AreEqual(saved[i].y, boxes[i].layout.y, 1.5f, "y lembrado de " + ids[i]);
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    string key = "Uninarok.UI.Window." + ids[i];
+                    if (previous[i] == null) PlayerPrefs.DeleteKey(key);
+                    else PlayerPrefs.SetString(key, previous[i]);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
+        // FR-3 (PLAN-0028 9): o TextCore não interpreta o '<' do servidor. Medido contra o mesmo texto sem rich text.
+        [UnityTest]
+        public IEnumerator TextBox_ServerTags_AreDrawnLiterally()
+        {
+            var view = new NpcTextBoxView(_layer, new Positions(), null, _styles);
+            view.Refresh(true, "", NpcPrompt.None);
+            var literal = new Label { enableRichText = false };
+            literal.AddToClassList("npc-text-box__text");
+            view.Scroll.Add(literal);
+            yield return Frames();
+
+            Vector2 Measure(Label label, string text) => label.MeasureTextSize(
+                text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+
+            foreach (string server in new[]
+            {
+                "<b>bold</b>", "<color=#FF0000>red</color>", "<size=40>big", "</noparse><size=40>big",
+                "<noparse><b>x", "a < b <<br>c",
+            })
+            {
+                Vector2 expected = Measure(literal, server);
+                Assert.Greater(expected.x, 0f, "o texto foi medido");
+                // Controle: sem o escape a marca é interpretada, e a medida muda.
+                Assert.AreNotEqual(expected, Measure(view.Text, server), "a medida não distingue " + server);
+
+                Vector2 drawn = Measure(view.Text, RoColorText.ToRichText(server));
+                Assert.AreEqual(expected.x, drawn.x, 1f, "largura de " + server);
+                Assert.AreEqual(expected.y, drawn.y, 1f, "altura de " + server);
+            }
+        }
+
+        // Cada carga pedida, para ver qual foi liberada e entregar o resultado depois.
+        sealed class Loads : INpcIllustrationSource
+        {
+            public sealed class Load : IDisposable
+            {
+                public string Address;
+                public Action<Sprite, string> Done;
+                public int Released;
+
+                public void Dispose() => Released++;
+            }
+
+            public readonly List<Load> All = new List<Load>();
+
+            IDisposable INpcIllustrationSource.Load(string address, Action<Sprite, string> done)
+            {
+                var load = new Load { Address = address, Done = done };
+                All.Add(load);
+                return load;
+            }
+        }
+
+        // FR-7 (PLAN-0028 4.7): um handle só, liberado na troca.
+        [Test]
+        public void IllustrationCache_ReleasesTheHandleWhenTheImageChanges()
+        {
+            var texture = new Texture2D(4, 4);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), Vector2.zero);
+            var loads = new Loads();
+            var cache = new NpcIllustrationCache(loads);
+
+            cache.Show("Kafra.bmp");
+            loads.All[0].Done(sprite, null);
+            cache.Show("kafra");
+            Assert.AreEqual(1, loads.All.Count, "o mesmo nome não recarrega");
+            Assert.AreEqual(0, loads.All[0].Released);
+
+            cache.Show("guide");
+            Assert.AreEqual(1, loads.All[0].Released, "a troca libera a anterior");
+            Assert.IsNull(cache.Sprite);
+
+            // Troca antes de a carga terminar: a imagem atrasada não vale.
+            cache.Show("sage");
+            Assert.AreEqual(1, loads.All[1].Released);
+            loads.All[1].Done(sprite, null);
+            Assert.IsNull(cache.Sprite, "resultado de um nome que já não vale");
+
+            cache.Show(null);
+            Assert.AreEqual(1, loads.All[2].Released);
+            cache.Release();
+            foreach (Loads.Load load in loads.All) Assert.AreEqual(1, load.Released, load.Address + " liberada uma vez");
+
+            Object.Destroy(sprite);
+            Object.Destroy(texture);
+        }
+
         const uint NpcId = 0x06000123;
 
         sealed class Illustrations : INpcIllustrationSource, IDisposable
