@@ -213,6 +213,9 @@
 - [x] **T5.8** [core] Correção pós-implementação do portão de PIN: o estado 4 do rAthena (`PINCODE_NEW`) vale como `Create`; depois que um estado fixou o passo, um 2 ou 4 posterior só atualiza o seed (plano §4.4). (FR-7, FR-8)
   *Done when:* os casos novos de `PinGateTests` (estado 4, 2/4 atrasado, nova sessão) passam com o restante de `Networking.Tests`.
 
+- [x] **T5.9** [core] Correção pós-implementação do aviso de `0x0081`: o código 8 usa o id 440 de `msgstringtable`, não o 441 (plano §4.8). (FR-18)
+  *Done when:* `FrontMessagesTests` passa com o id 440.
+
 ---
 
 ## Acceptance by the owner (not tasks)

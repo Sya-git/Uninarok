@@ -277,7 +277,7 @@ Códigos para mensagens (id de `msgstringtable`):
 
 | Origem | Mapa |
 |---|---|
-| `0x0081` (verificado em `clif.cpp`) | 0:3, 1:4, 2:5, 3:241, 4:264, 5:305, 8:441, 9:529, 10:530, 15:579, outro:3 |
+| `0x0081` (verificado em `clif.cpp`) | 0:3, 1:4, 2:5, 3:241, 4:264, 5:305, 8:440, 9:529, 10:530, 15:579, outro:3 |
 | Recusa de login (a conferir na tabela) | 0:6, 1:7, 2:8, 3:3, 4:266, 5:310, 6:449 (com a data), outro:9 |
 | Exclusão | resultados do servidor para `0x718..0x71e` (a conferir) |
 | Criação | `0x00`:10, `0xFF`:11; `0x01`, `0x02`, `0x03` a localizar |
@@ -398,6 +398,7 @@ Satisfies FR-3, FR-7, FR-20.
 | Tela derivada do `FlowState` no `FrontController` | Cena por tela (ONDA-1: cena única); pilha própria de telas (duplica o estado do fluxo) |
 | Esperar a `0x08B9` e só então perguntar com `0x08C5` | Perguntar sempre: o Hercules responde "criar PIN" mesmo com PIN existente |
 | `2`/`4` só definem o passo se nenhum estado o fixou antes (correção T5.8, FR-7, FR-8); `4` vale como `Create` (no Hercules o valor não é enviado) | Ignorar a resposta ao `0x08C5`: no rAthena ela é o estado verdadeiro. Aumentar a graça: só reduz a chance |
+| `0x0081` código 8 usa o id 440 da `msgstringtable` (correção T5.9, FR-18), conferido na tabela importada | 441, do plano original: nela é "Soltar Ave" |
 | Cancelar no PIN volta ao login (FR-7) | Janela sem saída: o jogador ficaria preso |
 | Operações da seleção com `Pending` no manager | Um `FlowState` por operação: afeta todos os consumidores do estado |
 | Prazo de exclusão em `SessionContext.DeleteDeadlines`, em tempo do `IClock` | Guardar o valor cru do servidor: a tela teria de saber qual dos dois formatos veio e quando chegou |

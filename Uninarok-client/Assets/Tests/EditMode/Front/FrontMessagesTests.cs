@@ -58,7 +58,7 @@ namespace Uninarok.Front.Tests
         [TestCase(3, 241)]
         [TestCase(4, 264)]
         [TestCase(5, 305)]
-        [TestCase(8, 441)]
+        [TestCase(8, 440)]
         [TestCase(9, 529)]
         [TestCase(10, 530)]
         [TestCase(15, 579)]

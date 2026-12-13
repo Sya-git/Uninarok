@@ -110,7 +110,7 @@ namespace Uninarok.Front
                 case 3: return Text(table, 241, "Desconectado por atraso na comunicação com o servidor.");
                 case 4: return Text(table, 264, "Servidor cheio.");
                 case 5: return Text(table, 305, "Você é menor de idade e não pode entrar neste servidor.");
-                case 8: return Text(table, 441, "O servidor ainda reconhece seu último login. Tente em alguns minutos.");
+                case 8: return Text(table, 440, "O servidor ainda reconhece seu último login. Tente em alguns minutos.");
                 case 9: return Text(table, 529, "Há conexões demais a partir deste endereço.");
                 case 10: return Text(table, 530, "O tempo de acesso da conta acabou.");
                 case 15: return Text(table, 579, "Você foi desconectado pela equipe do jogo.");
