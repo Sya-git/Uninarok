@@ -439,6 +439,28 @@ namespace Uninarok.World.PlayTests
             UnityEngine.Object.Destroy(settings);
         }
 
+        // SPEC-0011 FR-10: o movimento de pegar toca uma vez e o personagem volta ao parado; um segundo pegar toca de novo.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator WorldPresenter_PickUp_PlaysOnceThenStands()
+        {
+            Novice(2, 12, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(2);
+            var timeline = Combat(out var settings);
+            var novice = _presenter.ViewOf(2);
+
+            for (uint at = 1000; at <= 3000; at += 2000)
+            {
+                timeline.AddPickUp(2, 999, at);
+                At(timeline, at);
+                Assert.AreEqual((int)PcAnimation.PickUp, novice.AnimationNumber, "pegando");
+                yield return new UnityEngine.WaitForSeconds(0.6f); // o PickUp dura cerca de 0,3 s
+                At(timeline, at + 600);
+                Assert.AreEqual((int)PcAnimation.Idle, novice.AnimationNumber, "de volta ao parado");
+            }
+            UnityEngine.Object.Destroy(settings);
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator WorldPresenter_DeathAfterHurt()
         {

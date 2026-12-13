@@ -188,7 +188,7 @@
 - [x] **T7.2** [core] `MouseCursor`: todo cursor de software. (FR-1)
   *Done when:* `TheMouseCursor_PlaysTheClientsCursors` passa com o modo de software.
 
-- [ ] **T7.3** [core] `WorldPresenter`: depois do movimento de pegar, o personagem volta ao parado. (SPEC-0011 FR-10)
+- [x] **T7.3** [core] `WorldPresenter`: depois do movimento de pegar, o personagem volta ao parado. (SPEC-0011 FR-10)
   *Done when:* um teste PlayMode pega um item e vê a animação voltar a `Idle`.
 
 - [ ] **T7.4** [quick] Área mínima de clique: 90 px para unidades e 50 px para itens. (FR-15)
