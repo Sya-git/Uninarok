@@ -130,7 +130,7 @@
 - [x] **T3.7** [core] Implementar `LoginView` e a validação `LoginValidation` (estática em `LoginView`): usuário e senha entre 4 e 23 caracteres, aviso sem enviar; senha com `isPasswordField`, zerada logo após `StartLogin`; "Salvar ID" grava o usuário ao conectar e apaga a chave se desmarcado; aviso de espera em `LoggingIn`; "Sair" chama `Application.Quit`. Remover os Ignores de `LoginValidationTests` e de `FrontPrefsTests` relacionados. (FR-1, FR-2, FR-3)
   *Done when:* `LoginValidationTests` e `FrontPrefsTests` passam; a senha não aparece em `PlayerPrefs` (asserção no teste de `FrontPrefs`).
 
-- [ ] **T3.8** [core] Criar `FakeNetworkClient` (dublê de teste, sem fixture de servidor) e `FrontFlowPlayTests.ScreensFollowFlowState` cobrindo as telas por `FlowState`. (FR-1, FR-6)
+- [x] **T3.8** [core] Criar `FakeNetworkClient` (dublê de teste, sem fixture de servidor) e `FrontFlowPlayTests.ScreensFollowFlowState` cobrindo as telas por `FlowState`. (FR-1, FR-6)
   *Done when:* `FrontFlowPlayTests.ScreensFollowFlowState` passa.
 
 - [ ] **T3.9** [core] Implementar `ServerListView`: nome, novidade (`State`), manutenção (`Property == 1`), população (`UserCount` como classe 0..3; 4 = sem indicação); duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`. (FR-6)

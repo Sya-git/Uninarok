@@ -5,6 +5,10 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Front",
+        "Uninarok.Networking",
+        "Uninarok.Networking.Core",
+        "Uninarok.UI",
+        "Unity.Collections",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework"
     ],

@@ -5,3 +5,5 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Uninarok.UI.PlayTests")]
 // Os testes do UiWorldBinder montam o UiRoot (PLAN-0018 6).
 [assembly: InternalsVisibleTo("Uninarok.World.PlayTests")]
+// SPEC-0023: os testes das telas de entrada montam o UiRoot.
+[assembly: InternalsVisibleTo("Uninarok.Front.PlayTests")]
