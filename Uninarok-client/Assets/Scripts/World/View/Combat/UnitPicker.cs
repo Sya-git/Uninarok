@@ -68,5 +68,13 @@ namespace Uninarok.World.View
             }
             return id != 0;
         }
+
+        /// <summary>
+        /// O alvo sob o ponteiro (SPEC-0021 FR-3, FR-5, FR-15; PLAN-0021 4.3): <paramref name="cellX"/> e
+        /// <paramref name="cellY"/> são a célula sob o mouse, e as áreas mínimas são em pixels de tela.
+        /// </summary>
+        public bool TryPick(WorldPresenter p, WorldModel model, Camera camera, Vector2 pointer, int cellX, int cellY, AimMode mode,
+            float unitMinPx, float itemMinPx, out TargetCandidate best) =>
+            throw new System.NotImplementedException("T2.5");
     }
 }
