@@ -159,3 +159,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0023 T4.10) `NetworkFlow.SelectCharacter` não recusa personagem com exclusão agendada; o bloqueio existe só na `CharacterSelectView`.
 - (SPEC-0023 T5.8) rAthena: se o push `PASSED` do PIN chegar com mais de 1 s de atraso, a resposta ao `0x08C5` pode ser 1 (pedir o PIN) e reabre a janela depois de liberada: o jogador digita o PIN outra vez.
 - (SPEC-0028 T1.5) `Tests/EditMode/Networking` (`PacketDecodeTests`, testes `*_AllocateNothing`): com `--filter PacketDecodeTests` um teste de alocação falha de forma intermitente (`CombatRequests_...` ou `OutgoingWorldPackets_...`), inclusive sem mudanças locais; sozinho, `CombatRequests_...` passa.
+- (SPEC-0028 T3.6) `OwnNpcDialog`: o texto da caixa não tem limite; um servidor que mande falas sem `next` cresce a string sem parar (e o `Label` da T5.3 tem limite de vértices no UI Toolkit). Os scripts normais não chegam perto.

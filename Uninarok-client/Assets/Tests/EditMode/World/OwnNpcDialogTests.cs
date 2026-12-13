@@ -91,7 +91,7 @@ namespace Uninarok.World.Tests
 
         // ---- Talk (FR-1, FR-8) ----
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Talk_SendsTheClick_AndDoesNotLockBeforeTheAnswer()
         {
             Assert.IsTrue(Dialog.Talk(NpcId));
@@ -100,7 +100,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Own.Locked);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Talk_WithTheDialogOpen_SendsNothing()
         {
             Say("Olá");
@@ -108,7 +108,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Talk_Locked_SendsNothing()
         {
             Own.SetLock(ActionLock.ChatRoom, true);
@@ -116,7 +116,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Talk_Dead_SendsNothing()
         {
             Die(OwnId);
@@ -125,7 +125,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Talk_SendFails_ReturnsFalse()
         {
             _rig.Client.AcceptSends = false;
@@ -135,7 +135,7 @@ namespace Uninarok.World.Tests
 
         // ---- texto e avanço (FR-2, FR-3, FR-4) ----
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Text_OpensTheBoxAndLocks_WithoutTalk()
         {
             int changes = 0;
@@ -150,7 +150,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Text_Accumulates_OneLinePerMessage_KeptRaw()
         {
             Say("Olá, ^FF0000você^000000!");
@@ -158,7 +158,15 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("Olá, ^FF0000você^000000!\n<ITEM>Poção<INFO>501</INFO></ITEM>", Dialog.Text);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
+        public void Text_EmptyMessage_IsAnEmptyLine()
+        {
+            Say("");
+            Say("abaixo");
+            Assert.AreEqual("\nabaixo", Dialog.Text);
+        }
+
+        [Test]
         public void Text_HasNoCarriageReturn()
         {
             Say("um\r\ndois\rtrês");
@@ -167,7 +175,7 @@ namespace Uninarok.World.Tests
             StringAssert.EndsWith("três", Dialog.Text);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Next_AsksTheRest_AndClearsTheText_Once()
         {
             Say("Primeira");
@@ -186,7 +194,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("Segunda", Dialog.Text);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Next_SendFails_KeepsThePrompt()
         {
             Say("Primeira");
@@ -201,7 +209,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(NextRequest);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Actions_WithoutTheirPrompt_SendNothing()
         {
             Say("Olá");
@@ -215,7 +223,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Dialog.BoxOpen);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void ClearPacket_EmptiesTheText_AndKeepsTheBox()
         {
             Say("Olá");
@@ -227,7 +235,7 @@ namespace Uninarok.World.Tests
 
         // ---- fechar (FR-4, FR-9) ----
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Close_ShowsTheButton_AndPressingItEndsTheDialog_Once()
         {
             Say("Adeus");
@@ -246,7 +254,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Close_AfterNext_ShowsTheButtonOnTheEmptyBox()
         {
             Say("Olá");
@@ -257,7 +265,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(NpcPrompt.Close, Dialog.Prompt);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void PressClose_SendFails_KeepsTheDialog()
         {
             Say("Adeus");
@@ -270,7 +278,7 @@ namespace Uninarok.World.Tests
 
         // ---- 0x00B6 sem caixa (FR-9, H4) ----
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void CloseWithoutBox_InGame_IsAnsweredAtOnce()
         {
             CloseButton();
@@ -278,7 +286,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void CloseWithoutBox_WhileLoading_WaitsForTheFlush()
         {
             Warp();
@@ -294,7 +302,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(Hex(CloseRequest), _rig.Client.Sent.Last(s => s.Id == PacketIds.NPC_CLOSE_REQUEST).Bytes);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Reset_DiscardsTheDeferredClose()
         {
             Warp();
@@ -307,7 +315,7 @@ namespace Uninarok.World.Tests
 
         // ---- menu (FR-5, H3, H5) ----
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Menu_DropsEmptyOptions_AndSendsTheIndexOfTheShownList()
         {
             Say("Escolha");
@@ -327,7 +335,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Menu_WithoutText_OpensAndLocks()
         {
             Menu("Sim:Não");
@@ -338,7 +346,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(Choice(1));
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Menu_SendFails_KeepsThePrompt()
         {
             Menu("Sim:Não");
@@ -349,7 +357,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Own.Locked);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void CancelMenu_SendsCancel_AndClosesTheDialog()
         {
             Say("Escolha");
@@ -361,13 +369,53 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount);
         }
 
-        [Test, Ignore("pending T3.6")]
+        [Test]
         public void Menu_WithNoOption_IsCancelledAtOnce()
         {
             Say("Escolha");
             Menu("::");
             AssertOnlySent(Choice(255));
             AssertClosed();
+        }
+
+        [Test]
+        public void Menu_WithoutText_Answered_ClosesAndUnlocks_AndTheNextPacketReopens()
+        {
+            Menu("Sim:Não");
+            Assert.IsTrue(Dialog.Choose(0));
+            AssertClosed(); // D18: sem caixa nem pedido, a conversa acaba
+
+            Say("Feito.");
+            Assert.IsTrue(Dialog.BoxOpen);
+            Assert.IsTrue(Own.Locked);
+            Assert.AreEqual("Feito.", Dialog.Text);
+        }
+
+        [Test]
+        public void Menu_KeepsOnlyWhatTheChoiceByteReaches()
+        {
+            Menu(string.Join(":", Enumerable.Repeat("a", 300)));
+            Assert.AreEqual(254, Dialog.Options.Count);
+            Assert.IsFalse(Dialog.Choose(254), "255 é o cancelamento");
+            Assert.AreEqual(0, SentCount);
+            Assert.IsTrue(Dialog.Choose(253));
+            AssertOnlySent(Choice(254));
+        }
+
+        [Test]
+        public void Action_WhileLoading_SendsNothing_AndKeepsThePrompt()
+        {
+            Warp();
+            _rig.Client.ClearRecords();
+            Menu("Sim:Não");
+            Assert.IsFalse(Dialog.Choose(0), "antes do MAP_LOADED o servidor ignora (H4)");
+            Assert.IsFalse(Dialog.CancelMenu());
+            Assert.AreEqual(0, _rig.Client.SentCount(PacketIds.NPC_MENU_CHOICE));
+            Assert.AreEqual(NpcPrompt.Menu, Dialog.Prompt);
+
+            _rig.Flow.MapLoaded();
+            Assert.IsTrue(Dialog.Choose(0));
+            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.NPC_MENU_CHOICE));
         }
 
         // ---- número e texto (FR-6) ----
@@ -386,6 +434,14 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(NpcPrompt.None, Dialog.Prompt);
             Assert.IsFalse(Dialog.AnswerNumber(100));
             Assert.AreEqual(1, SentCount);
+        }
+
+        [Test, Ignore("pending T3.7")]
+        public void Number_WithoutText_Answered_ClosesAndUnlocks()
+        {
+            AskNumber();
+            Assert.IsTrue(Dialog.AnswerNumber(1));
+            AssertClosed(); // D18
         }
 
         [Test, Ignore("pending T3.7")]
