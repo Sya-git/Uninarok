@@ -74,7 +74,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_DELETE_RESERVED (0x0828, 14), FR-15 ----
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void CHARACTER_DELETE_RESERVED_Decodes()
         {
             var p = new CHARACTER_DELETE_RESERVED(new byte[] { 0xF1, 0x49, 0x02, 0x00, 0x01, 0x00, 0x00, 0x00, 0x80, 0x51, 0x01, 0x00 });
@@ -87,7 +87,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_DELETE_ACCEPTED (0x082A, 10), FR-16 ----
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void CHARACTER_DELETE_ACCEPTED_Decodes()
         {
             var p = new CHARACTER_DELETE_ACCEPTED(new byte[] { 0xF1, 0x49, 0x02, 0x00, 0x05, 0x00, 0x00, 0x00 });
@@ -99,7 +99,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_DELETE_CANCELLED (0x082C, 10), FR-15 ----
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void CHARACTER_DELETE_CANCELLED_Decodes()
         {
             var p = new CHARACTER_DELETE_CANCELLED(new byte[] { 0xF1, 0x49, 0x02, 0x00, 0x02, 0x00, 0x00, 0x00 });

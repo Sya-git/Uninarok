@@ -128,7 +128,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<PINCODE_WINDOW_REQUEST>(0x08C5, 6);
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void DeleteAnswerPackets_DeclareTheirSizes()
         {
             AssertDeclared<CHARACTER_DELETE_RESERVED>(0x0828, 14);

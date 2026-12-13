@@ -21,6 +21,9 @@ namespace Uninarok.Networking.Packets
         public const ushort CHARACTER_CREATION_SUCCESS = 0x0B6F;     // in (0x006D before PACKETVER_MAIN_NUM 20201007)
         public const ushort CHARACTER_CREATION_FAILED = 0x006E;      // in
         public const ushort CHARACTER_SERVER_PING = 0x0187;          // out
+        public const ushort CHARACTER_DELETE_RESERVED = 0x0828;      // in
+        public const ushort CHARACTER_DELETE_ACCEPTED = 0x082A;      // in
+        public const ushort CHARACTER_DELETE_CANCELLED = 0x082C;     // in
         public const ushort CHARACTER_SLOTS_INFO = 0x082D;           // in
         public const ushort PINCODE_CHECK = 0x08B8;                  // out
         public const ushort PINCODE_LOGINSTATE = 0x08B9;             // in

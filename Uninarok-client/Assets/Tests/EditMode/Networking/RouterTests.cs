@@ -113,6 +113,7 @@ namespace Uninarok.Networking.Tests
                 PacketIds.UNIT_NAME_ACK, PacketIds.UNIT_NAME_ACK_NPC,
                 // SPEC-0023
                 PacketIds.PINCODE_MAKESTATE, PacketIds.PINCODE_EDITSTATE, PacketIds.PINCODE_LOGINSTATE3,
+                PacketIds.CHARACTER_DELETE_RESERVED, PacketIds.CHARACTER_DELETE_ACCEPTED, PacketIds.CHARACTER_DELETE_CANCELLED,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);
