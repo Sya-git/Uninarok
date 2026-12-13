@@ -83,7 +83,7 @@
 - [x] **T2.2** [core] Implementa `TargetRules` puro: `KindOf` (monstro ou pet/companheiro morto = `None`; jogador morto continua; invisível = `None`; NPC job 45 = `Portal`; job 139 = `None`; homúnculo, mercenário e elemental = `Companion`), `Rank` (tabela do plano §4.3, menor ganha, -1 não é alvo), `Better` (rank; empate: `Drawing` vence `Cell`; empate: menor profundidade) e `TakesPress`. Sem alocação. Remove os `Ignore`. (FR-4, FR-5, FR-6)
   *Done when:* os sete testes de `TargetRules` passam.
 
-- [ ] **T2.3** [quick] Adiciona em `WorldSettings` `UnitClickAreaPx = 60` e `ItemClickAreaPx = 30` (pixels de tela). `CombatSettings.PickMinPx` ainda não sai aqui. (FR-15)
+- [x] **T2.3** [quick] Adiciona em `WorldSettings` `UnitClickAreaPx = 60` e `ItemClickAreaPx = 30` (pixels de tela). `CombatSettings.PickMinPx` ainda não sai aqui. (FR-15)
   *Done when:* o projeto compila e os dois campos têm os valores padrão do plano §4.3.
 
 - [ ] **T2.4** [core] TF: escreve os testes PlayMode de `UnitPicker`: `UnitPicker_MinArea_60Unit_30Item`, `_CellHit_Monster`, `_PlayerDoesNotHideItem`, `_Portal_NoSprite` e `_300Units_AllocatesNothing` (substituem `NearestUnit_PlayerHidesMonster`), com stub de `UnitPicker.TryPick`. `[Ignore("pending T2.5")]`. (FR-3, FR-5, FR-15)

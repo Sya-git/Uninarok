@@ -36,6 +36,10 @@ namespace Uninarok.World
         [Min(0f)] public float ItemShadowScale = 0.4f;
         [Tooltip("The walk speed (ms per cell) at which the walk animation plays at its own speed.")]
         [Min(1)] public int WalkAnimationSpeed = 150;
+        [Tooltip("Área mínima de clique de monstro, NPC e demais unidades, em pixels de tela; não acompanha o zoom (SPEC-0021 FR-15).")]
+        [Min(0f)] public float UnitClickAreaPx = 60f;
+        [Tooltip("Área mínima de clique de item no chão, em pixels de tela; não acompanha o zoom (SPEC-0021 FR-15).")]
+        [Min(0f)] public float ItemClickAreaPx = 30f;
 
         /// <summary>The limits of a walk request (PLAN-0010 4.4).</summary>
         public WalkRules WalkRules => new WalkRules(MaxWalkPath, MaxWalkPathObstructed);
