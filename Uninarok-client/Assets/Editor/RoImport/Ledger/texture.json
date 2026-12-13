@@ -66736,6 +66736,114 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/login_interface/btn_cancel.bmp",
+            "SourceHash": "9f82eebe330637962a5460ef1e291477b3ec8ba5ecc03876939fa4ea7ad5997a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_cancel.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_connect.bmp",
+            "SourceHash": "303c7848da745508a6f327e6bca9eda6ffef494effb15989a9389116e3ddce5c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_connect.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_connect_a.bmp",
+            "SourceHash": "885a1d6b22c0155ddf0db70f614e9c3a07825f2492d144da2be6b08283710a39",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_connect_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_connect_b.bmp",
+            "SourceHash": "68fbc1b14ba055dc2cb9ac6c1e0bc16bba34c729d4b69aeacc80eccaf1007b20",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_connect_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_exit.bmp",
+            "SourceHash": "0f30a05032d46b434549383a439c9f7810f3b24d693ed7d96654dd4d57935f73",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_exit.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_exit_a.bmp",
+            "SourceHash": "3b66105f7354aef9913a3caf735bb975362988dab69c1395476eeec65f242025",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_exit_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_exit_b.bmp",
+            "SourceHash": "e3e5e0878d3048c327db3bfab300c489de4c358574231a54f6e826dc239f1454",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_exit_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/btn_ok.bmp",
+            "SourceHash": "1accf8b6b1f4781aff341dfa85261728239acf1f390a4be97353209f46a2900e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/btn_ok.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/chk_saveoff.bmp",
+            "SourceHash": "8f708498789ccdfba891fea8e591f2728693e47411123f6bba60c282176bfa04",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/chk_saveoff.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/chk_saveon.bmp",
+            "SourceHash": "ca8c9859d71f1230381ee7101411be3447926e132be39c8a7bbabd39015c750e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/chk_saveon.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/win_login.bmp",
+            "SourceHash": "f6491453b5523b2dd32e927fc4528bb03ab2baa7c3aae56415ccc5a4bd7595fc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/win_login.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/login_interface/win_service.bmp",
+            "SourceHash": "128220ea949ba8bf11e5d54fd21528e3c69310dfb1e29c154b72185207c091ae",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/login_interface/win_service.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/scroll0bar_down.bmp",
             "SourceHash": "d0f5ba64bfca4c9f5c48c6f33b0571ccdd8772ab0271298ba7ad2dfac6189fba",
             "Rules": 2,
@@ -66885,6 +66993,114 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/shortcut_2_bts.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경1-1.bmp",
+            "SourceHash": "b7d4de81cb07e1eaa33d63080baa8b68d90f0f7924c12e421c76a7245cdbee6a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경1-1.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경1-2.bmp",
+            "SourceHash": "07aafdc9da6a87ec0b3b2b43a524a77969121543117c6c5830f52cf26e67b393",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경1-2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경1-3.bmp",
+            "SourceHash": "6fadc5a4fd88af2b929e2b174e11e26f9446df45ce87af9cd189bd6dfc0ca82c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경1-3.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경1-4.bmp",
+            "SourceHash": "e65ea05b1766ef8759e7d7874c23beaa401935731bfd483897000334224cc98d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경1-4.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경2-1.bmp",
+            "SourceHash": "481f65a932c38558acb9da16f3ac162e68567790601eadd8669f084b1064ce84",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경2-1.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경2-2.bmp",
+            "SourceHash": "eb3e1300e05afd6837c8b904928c39f5d3d60cbb792a613b53eaafe96bebfa99",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경2-2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경2-3.bmp",
+            "SourceHash": "d87890efeab4e828b306ce228751d718eeb575072e21981dd2addfe8a9f9dda4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경2-3.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경2-4.bmp",
+            "SourceHash": "f2dc9d6b21eb685e06f64af63f423224fb3aae75992ce46cc4f5b56a62901d73",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경2-4.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경3-1.bmp",
+            "SourceHash": "e2bf6fe1e26603813141f2110382547d65058d5197e0ee2a944190bf2b6fe0a0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경3-1.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경3-2.bmp",
+            "SourceHash": "b7c0981a5be0b88822983f77358cbb93d94eae3af478d4e2f9f74e0901bfc11a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경3-2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경3-3.bmp",
+            "SourceHash": "51cb0da2ee1b2c0519f7e60bb60c0ad1773dc2655b70f0ad932ff621fe7b6896",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경3-3.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/t_배경3-4.bmp",
+            "SourceHash": "b2e6d90d486454ae12138929ab172c31637d3fd54946b48f1affe693a02a1d7f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/t_배경3-4.png"
             ],
             "Dependencies": []
         },

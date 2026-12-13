@@ -121,7 +121,7 @@
 - [x] **T3.4** [core] Implementar `RoFrontSkinImporter` no `Uninarok.RoImport.Editor` para as peças de login (fundo em mosaico `t_배경{1-3}-{1-4}` e `login_interface/`), menu "Uninarok/RO Import/Front skin" no padrão do `RoHotbarSkinImporter`, peça que falha fica nula com aviso. Acrescentar o menu em `docs/editor-tools.md` no mesmo commit. (FR-1)
   *Done when:* o menu existe em `docs/editor-tools.md` e o importador compila.
 
-- [ ] **T3.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e gerar `Data/UI/FrontSkin.asset` com as peças de login. (FR-1)
+- [x] **T3.5** [quick] Executar o menu "Uninarok/RO Import/Front skin" e gerar `Data/UI/FrontSkin.asset` com as peças de login. (FR-1)
   *Done when:* o asset existe; o log do importador lista as peças nulas, se houver.
 
 - [ ] **T3.6** [core] Implementar `FrontController` (`DefaultExecutionOrder(20)`): deriva a tela de `FrontScreens.For`; `StateChanged` só marca sujo e a troca de tela ocorre no `LateUpdate`; assina em `Start` e solta em `OnDestroy`; raiz do Front é o primeiro filho de `ModalLayer`, opaca; Tab, Enter e Esc só fora de `Loading`/`None` e ignorados com `Dialogs.BlocksInput`. Remover os Ignores de `FrontScreensTests` que dependem do controller. (FR-1, FR-18)

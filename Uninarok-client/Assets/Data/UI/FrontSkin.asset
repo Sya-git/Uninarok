@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d48255e96fca8c348988a4fbcc744fed, type: 3}
+  m_Name: FrontSkin
+  m_EditorClassIdentifier: Uninarok.Front::Uninarok.Front.FrontSkin
+  Background:
+  - {fileID: 21300000, guid: a1ff233ee8954bc449b56cd34aa048e8, type: 3}
+  - {fileID: 21300000, guid: bf3e200cc8fe78a449e26d13ed184794, type: 3}
+  - {fileID: 21300000, guid: 094ade6035f06344186bcfd9765ab6e0, type: 3}
+  - {fileID: 21300000, guid: 9cc772ce8a37766408d55fb7d44ca356, type: 3}
+  - {fileID: 21300000, guid: ea0a5a512a7745845a2a050864c4db69, type: 3}
+  - {fileID: 21300000, guid: f1d9cbbc19126b34c9814f7def5fa495, type: 3}
+  - {fileID: 21300000, guid: 18deb5a3872158e48b629d7e9993d977, type: 3}
+  - {fileID: 21300000, guid: 9b9b33d942057004db2221336f420bc5, type: 3}
+  - {fileID: 21300000, guid: a3b5b9b1c633f6340b6a60b96c606d55, type: 3}
+  - {fileID: 21300000, guid: 5784eca5a282c4447a3ed1a21dea9e09, type: 3}
+  - {fileID: 21300000, guid: c19eda56b1dc45949b09c588a65e6c08, type: 3}
+  - {fileID: 21300000, guid: a226a175715b985489d7ab75c8db1bf8, type: 3}
+  LoginWindow: {fileID: 21300000, guid: 2498c6f2cf2d0f344865c41af72b9aba, type: 3}
+  SaveIdOff: {fileID: 21300000, guid: 40787a43aa8b42a47b9416bb4e665906, type: 3}
+  SaveIdOn: {fileID: 21300000, guid: a3a6b83ef15959d45ae4ed131f0a5534, type: 3}
+  ConnectNormal: {fileID: 21300000, guid: 122ce03244f71be45bfef1c43dd479d6, type: 3}
+  ConnectHover: {fileID: 21300000, guid: 9eeebb6c122c38f4caa8bdf91a967c7d, type: 3}
+  ConnectPressed: {fileID: 21300000, guid: 4e22ae7b067a2654f92f40977cb845cc, type: 3}
+  ExitNormal: {fileID: 21300000, guid: 1e731e947b6056a409b2c65e46b7ea1c, type: 3}
+  ExitHover: {fileID: 21300000, guid: 98aa16e9f521d8d4eb03293f32d8df9b, type: 3}
+  ExitPressed: {fileID: 21300000, guid: 7ffee19eff422b44088b3701cc0122dd, type: 3}
+  ServerWindow: {fileID: 21300000, guid: 442211defad0753408a65cc432c51247, type: 3}
+  ServerOk: {fileID: 21300000, guid: ccfde6874f32a1c4197f9ac2f093a4b4, type: 3}
+  ServerCancel: {fileID: 21300000, guid: bf2785af9d9c31d4580d195357f14978, type: 3}
