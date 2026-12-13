@@ -221,7 +221,7 @@ namespace Uninarok.World.Tests
             mouse.Step(10.0);
             mouse.Step(10.01);
             Assert.AreEqual(1, shown.Count, "only when the frame changes");
-            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.Auto), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "Unity stretches another size to 32 x 32");
+            Assert.AreEqual((32, 32, Vector2.zero, CursorMode.ForceSoftware), (shown[0].texture.width, shown[0].texture.height, shown[0].hotspot, shown[0].mode), "todo cursor é de software, no tamanho do cliente (SPEC-0021 FR-1)");
             int opaque = 0;
             foreach (var p in shown[0].texture.GetPixels32()) if (p.a > 0) opaque++;
             Assert.Greater(opaque, 100);

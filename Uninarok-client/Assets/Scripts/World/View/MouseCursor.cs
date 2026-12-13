@@ -30,8 +30,9 @@ namespace Uninarok.World.View
     /// <summary>
     /// The client's animated mouse cursor (SPEC-0010 FR-11; PLAN-0010 4.11, D29): the frames of <c>sprite/cursors</c> become
     /// cursor textures once, the first time a kind is shown; the mouse gets another only when the frame changes. Layers keep
-    /// their offset, mirror and tint; the cursors shown have no scale or rotation. Unity stretches any hardware cursor to the
-    /// system's size, so a cursor that fits is drawn on a square of that size, and a larger one is a software cursor (D34).
+    /// their offset, mirror and tint; the cursors shown have no scale or rotation. Todos são cursores de software, no tamanho
+    /// dos frames: o de hardware é esticado para o do sistema, e um frame maior que 32 px (o NoWalk) ficaria em outra escala
+    /// (SPEC-0021 FR-1; PLAN-0021 D15).
     /// <para>Precedência (SPEC-0021 FR-2; PLAN-0021 4.5): <see cref="MouseCursorKind.Rotate"/>; sobre a interface
     /// (<see cref="OverUi"/>) o normal; a ação de <see cref="ShowAction"/>; a animação de <c>PlayOnce</c>; o
     /// <see cref="Kind"/>. Só o <see cref="OwnInput"/> escreve <see cref="Kind"/>, <see cref="OverUi"/> e <c>PlayOnce</c>.</para>
@@ -44,11 +45,10 @@ namespace Uninarok.World.View
             public Texture2D[] Textures;
             public Vector2 Hotspot;
             public float FrameMs;
-            public CursorMode Mode;
         }
 
-        /// <summary>The size Windows gives a hardware cursor.</summary>
-        const int HardwareSize = 32;
+        /// <summary>O lado mínimo da textura de um cursor.</summary>
+        const int MinSize = 32;
 
         /// <summary>The converted <c>sprite/cursors.act</c>; null keeps the system's cursor.</summary>
         public SpriteAnimation Animation;
@@ -136,7 +136,7 @@ namespace Uninarok.World.View
             var texture = frames.Textures[frame];
             if (ReferenceEquals(texture, _shown)) return;
             _shown = texture;
-            Apply(texture, frames.Hotspot, frames.Mode);
+            Apply(texture, frames.Hotspot, CursorMode.ForceSoftware);
         }
 
         void OnDisable()
@@ -186,9 +186,7 @@ namespace Uninarok.World.View
             built.Textures = new Texture2D[data.FrameCount];
             built.Hotspot = new Vector2(Mathf.Clamp(-bounds.xMin, 0, bounds.width - 1), Mathf.Clamp(-bounds.yMin, 0, bounds.height - 1));
             built.FrameMs = data.FrameMs * DelayFactor(action);
-            bool fits = bounds.width <= HardwareSize && bounds.height <= HardwareSize;
-            built.Mode = fits ? CursorMode.Auto : CursorMode.ForceSoftware;
-            bounds.width = bounds.height = fits ? HardwareSize : Mathf.Max(bounds.width, bounds.height);
+            bounds.width = bounds.height = Mathf.Max(MinSize, bounds.width, bounds.height);
             for (int f = 0; f < data.FrameCount; f++)
             {
                 var pixels = new Color32[bounds.width * bounds.height];
