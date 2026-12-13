@@ -13,5 +13,12 @@ namespace Uninarok.Networking.Flow
 
         /// <summary>Só em bloqueio até uma data.</summary>
         public readonly FixedString64Bytes Date;
+
+        public ServerReason(ReasonSource source, int code, in FixedString64Bytes date = default)
+        {
+            Source = source;
+            Code = code;
+            Date = date;
+        }
     }
 }

@@ -430,7 +430,7 @@ namespace Uninarok.Networking.Tests
             _client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "server stopped"), ConnectionRole.Map);
 
             Assert.AreEqual(FlowState.Disconnected, _flow.State);
-            Assert.IsNull(_flow.Failure);
+            Assert.AreEqual(FailureCode.RemoteClosed, _flow.Failure.Value.Code, "a queda no jogo também tem motivo (SPEC-0023 FR-18)");
             Assert.AreEqual(0, _client.Dispatcher.HandlerCount<AUTHENTICATION_ACCEPTED>());
         }
 
@@ -1006,7 +1006,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(date, reason.Date.ToString());
         }
 
-        [Test, Ignore("pending T1.18")]
+        [Test]
         public void LoginRefusal_CarriesTheReasonCode()
         {
             ToLoginConnected();
@@ -1016,7 +1016,7 @@ namespace Uninarok.Networking.Tests
             AssertReason(ReasonSource.LoginRefusal, 1);
         }
 
-        [Test, Ignore("pending T1.18")]
+        [Test]
         public void RefuseLogin3_CarriesTheReasonCode_AndTheBlockDate()
         {
             ToLoginConnected();
@@ -1026,7 +1026,7 @@ namespace Uninarok.Networking.Tests
             AssertReason(ReasonSource.LoginRefusal, 6, "2027-01-01");
         }
 
-        [Test, Ignore("pending T1.18")]
+        [Test]
         public void RefuseLoginR2_FailsTheLogin_WithTheReason()
         {
             ToLoginConnected();
@@ -1037,7 +1037,7 @@ namespace Uninarok.Networking.Tests
             AssertReason(ReasonSource.LoginRefusal, 6, "2027-01-01");
         }
 
-        [Test, Ignore("pending T1.18")]
+        [Test]
         public void InGame_Disconnect_AlsoFillsTheFailure()
         {
             ToInGame();

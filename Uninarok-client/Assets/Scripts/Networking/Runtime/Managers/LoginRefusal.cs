@@ -2,18 +2,18 @@ using Unity.Collections;
 
 namespace Uninarok.Networking.Managers
 {
-    /// <summary>Which of the three packets refused the login (all three are handled as a refusal).</summary>
+    /// <summary>Qual pacote recusou o login (todos são tratados como recusa).</summary>
     public enum LoginRefusalSource
     {
         /// <summary>LOGIN_REFUSAL, 0x006A.</summary>
         Refusal,
-        /// <summary>REFUSE_LOGIN_3, 0x0B02.</summary>
+        /// <summary>REFUSE_LOGIN_3, 0x0B02, ou REFUSE_LOGIN_R2, 0x083E (mesmo layout).</summary>
         Refuse3,
         /// <summary>LOGIN_SERVER_NOTICE, 0x0081: a connection error or status.</summary>
         ServerNotice,
     }
 
-    /// <summary>A refused login, whichever of the three refusal packets carried it.</summary>
+    /// <summary>Um login recusado, qualquer que seja o pacote de recusa que o trouxe.</summary>
     public readonly struct LoginRefusal
     {
         public readonly LoginRefusalSource Source;

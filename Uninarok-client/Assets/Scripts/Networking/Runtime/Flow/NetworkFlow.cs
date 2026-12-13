@@ -218,6 +218,9 @@ namespace Uninarok.Networking.Flow
 
                 case FlowState.InGame:
                     DeactivateManager();
+                    // A falha é preenchida antes da troca de estado, para quem escuta StateChanged (SPEC-0023 FR-18).
+                    Failure = new FlowFailure(CodeFor(info), info?.Message);
+                    NetLog.Warn("Flow disconnected in " + State + ": " + Failure.Value);
                     SetState(FlowState.Disconnected);
                     break;
             }
@@ -251,7 +254,11 @@ namespace Uninarok.Networking.Flow
             _client.Disconnect();
             DeactivateManager();
             ClearDeadline();
-            Fail(FailureCode.LoginRefused, refusal.ToString());     // no retry: the caller decides (FR-11)
+            // O 0x0081 não é uma recusa de login: o motivo dele é ServerNotice (SPEC-0023 plan 4.3).
+            ServerReason reason = refusal.Source == LoginRefusalSource.ServerNotice
+                ? default
+                : new ServerReason(ReasonSource.LoginRefusal, refusal.ErrorCode, in refusal.BlockDate);
+            Fail(FailureCode.LoginRefused, refusal.ToString(), in reason);     // no retry: the caller decides (FR-11)
         }
 
         private void OnCharactersReceived()
@@ -374,9 +381,9 @@ namespace Uninarok.Networking.Flow
             Fail(code, message + " (" + State + ")");
         }
 
-        private void Fail(FailureCode code, string message)
+        private void Fail(FailureCode code, string message, in ServerReason reason = default)
         {
-            Failure = new FlowFailure(code, message);
+            Failure = new FlowFailure(code, message, in reason);
             NetLog.Warn("Flow failed in " + State + ": " + Failure.Value);
             SetState(FlowState.Failed);
         }

@@ -203,7 +203,7 @@ namespace Uninarok.Networking.Tests
                 LogAssert.Expect(LogType.Warning, new Regex("server closed"));
                 mapPeer.Close();
                 Assert.IsTrue(PumpUntilState(FlowState.Disconnected));
-                Assert.IsNull(Flow.Failure);
+                Assert.AreEqual(FailureCode.RemoteClosed, Flow.Failure.Value.Code, "a queda no jogo também tem motivo (SPEC-0023 FR-18)");
             }
         }
 

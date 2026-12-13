@@ -9,11 +9,11 @@ namespace Uninarok.Networking.Flow
         /// <summary>Motivo estruturado do servidor (SPEC-0023 plan 4.3).</summary>
         public ServerReason Reason { get; }
 
-        public FlowFailure(FailureCode code, string message)
+        public FlowFailure(FailureCode code, string message, in ServerReason reason = default)
         {
             Code = code;
             Message = message;
-            Reason = default;
+            Reason = reason;
         }
 
         public override string ToString() => Message == null ? Code.ToString() : Code + ": " + Message;
