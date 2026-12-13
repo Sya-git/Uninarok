@@ -5,6 +5,9 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.Front",
+        "Uninarok.Networking",
+        "Uninarok.ClientData",
+        "Unity.Collections",
         "Unity.InputSystem"
     ],
     "includePlatforms": [
