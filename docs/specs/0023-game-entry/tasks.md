@@ -99,7 +99,7 @@
 - [x] **T2.3** [core] Implementar `UiDialogs` (`UiRoot.Dialogs`): `Message`, `Confirm`, `Input` (com senha e tamanho máximo), `IsOpen`, `BlocksInput`, `TryEscape`, `CloseAll`. Diálogos empilham em `ModalLayer`, só o do topo responde, cada um mantém uma `Capture()` e tem a classe `ui-blocks-world`; o campo é zerado ao fechar. Registrar `Submit` com prioridade 0. Remover os Ignores de `UiDialogsTests`. (FR-16, FR-18)
   *Done when:* `UiDialogsTests` passa.
 
-- [ ] **T2.4** [core] Ajustar `UiWorldBinder`: registrar `_escape.Register(5, Dialogs.TryEscape)`; despachar Esc também com diálogo aberto e `HotkeysAllowed` falso; `HotkeysAllowed` falso com `Keyboard.Captured`; `OnWorldLeft` chama `Dialogs.CloseAll()` só quando `InGame` era verdadeiro. (FR-11, FR-18)
+- [x] **T2.4** [core] Ajustar `UiWorldBinder`: registrar `_escape.Register(5, Dialogs.TryEscape)`; despachar Esc também com diálogo aberto e `HotkeysAllowed` falso; `HotkeysAllowed` falso com `Keyboard.Captured`; `OnWorldLeft` chama `Dialogs.CloseAll()` só quando `InGame` era verdadeiro. (FR-11, FR-18)
   *Done when:* os testes existentes de `World.UI` passam e um caso novo mostra que Esc fecha o diálogo sem fechar a janela da frente.
 
 - [ ] **T2.5** [core] Fazer `DevCommandLine` abrir pelo `Submit` com prioridade 30: não consome (devolve `false`) se já está aberta, se o fluxo não está em `InGame` ou com `Keyboard.Captured`; ignora o Enter do `OnGUI` no frame em que abriu. Remover a abertura pelo `OnGUI`. (FR-1, FR-20)

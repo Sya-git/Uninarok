@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 using Uninarok.CameraRig;
 using Uninarok.UI;
 using Uninarok.World.View;
@@ -9,8 +8,8 @@ using Uninarok.World.View;
 namespace Uninarok.World.UI
 {
     // SPEC-0018 FR-1, FR-3, FR-6; PLAN-0018 4.4. Liga a interface ao jogo (objeto da cena Bootstrap): com o ponteiro sobre a
-    // interface, o personagem e a câmera não recebem o clique, o arrasto nem a roda. É o único leitor do Esc (World/Menu) e
-    // fecha todas as janelas ao sair do jogo.
+    // interface, o personagem e a câmera não recebem o clique, o arrasto nem a roda. Em jogo, é o único leitor do Esc
+    // (World/Menu); ao sair do jogo, fecha as janelas e os diálogos.
     [DisallowMultipleComponent]
     public sealed class UiWorldBinder : MonoBehaviour
     {
@@ -28,13 +27,20 @@ namespace Uninarok.World.UI
         // Do primeiro mapa carregado até sair do mundo; uma troca de mapa não conta como sair.
         public bool InGame { get; private set; }
 
-        // Se os atalhos da interface valem agora: dentro do jogo, sem a linha de comando dev e sem um campo de texto focado.
-        public bool HotkeysAllowed => InGame && (Input == null || Input.InputEnabled) && !IsTextFieldFocused();
+        // Se os atalhos da interface valem agora: dentro do jogo, sem a linha de comando dev e sem o teclado capturado
+        // (diálogo ou campo de texto focado; SPEC-0023 FR-11).
+        public bool HotkeysAllowed => InGame && (Input == null || Input.InputEnabled) && !KeyboardCaptured;
+
+        bool KeyboardCaptured => Root != null && Root.Keyboard != null && Root.Keyboard.Captured;
+
+        bool DialogOpen => Root != null && Root.Dialogs != null && Root.Dialogs.IsOpen;
 
         void Awake()
         {
             // Um Esc faz uma coisa só: a primeira que consumir.
             _escape.Register(0, () => Input != null && Input.TryCancelArmedSkill());
+            // SPEC-0023 FR-11, FR-18; PLAN-0023 4.6. O diálogo responde antes da janela da frente.
+            _escape.Register(5, () => Root != null && Root.Dialogs != null && Root.Dialogs.TryEscape());
             _escape.Register(10, () => Root != null && Root.Windows != null && Root.Windows.CloseFront());
             _escape.Register(20, () => Prompt != null && Prompt.TryEscape());
         }
@@ -66,7 +72,8 @@ namespace Uninarok.World.UI
         void Update()
         {
             EnterGame();
-            if (_menu != null && _menu.WasPressedThisFrame() && HotkeysAllowed) _escape.Dispatch();
+            // Um diálogo aberto captura o teclado, mas o Esc ainda o responde. Fora do jogo, quem lê o Esc é o Front.
+            if (_menu != null && _menu.WasPressedThisFrame() && (HotkeysAllowed || (InGame && DialogOpen))) _escape.Dispatch();
         }
 
         // Lido por frame: assinar MapChanged exigiria o assembly do mapa. Só liga; quem desliga é a saída do mundo.
@@ -77,20 +84,13 @@ namespace Uninarok.World.UI
 
         void OnWorldLeft()
         {
+            bool wasInGame = InGame;
             InGame = false;
-            if (Root != null) Root.Windows?.CloseAll();
-        }
+            if (Root == null) return;
 
-        // O foco pode estar num filho do campo; a classe é a de todo campo de texto ou numérico.
-        bool IsTextFieldFocused()
-        {
-            IPanel panel = Root != null ? Root.HudLayer?.panel : null;
-            for (var element = panel?.focusController?.focusedElement as VisualElement; element != null; element = element.parent)
-            {
-                if (element.ClassListContains(TextInputBaseField<string>.ussClassName)) return true;
-            }
-
-            return false;
+            Root.Windows?.CloseAll();
+            // WorldLeft dispara também entre as telas do Front: fora do jogo, os avisos delas ficam (SPEC-0023 FR-18).
+            if (wasInGame) Root.Dialogs?.CloseAll();
         }
 
         // Quem já bloqueava o mouse continua valendo. O delegate é criado uma vez: nada aloca por frame.
