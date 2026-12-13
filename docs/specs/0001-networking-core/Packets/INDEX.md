@@ -20,6 +20,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
 | Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
 | Cliente para servidor de personagem | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
+| Cliente para servidor de personagem | `0x0827` | [CHARACTER_DELETE_RESERVE](Out/CharacterServer/CHARACTER_DELETE_RESERVE.md) | 6 | implemented | cold |
+| Cliente para servidor de personagem | `0x0829` | [CHARACTER_DELETE_ACCEPT](Out/CharacterServer/CHARACTER_DELETE_ACCEPT.md) | 12 | implemented | cold |
+| Cliente para servidor de personagem | `0x082B` | [CHARACTER_DELETE_CANCEL](Out/CharacterServer/CHARACTER_DELETE_CANCEL.md) | 6 | implemented | cold |
 | Cliente para servidor de personagem | `0x08B8` | [PINCODE_CHECK](Out/CharacterServer/PINCODE_CHECK.md) | 10 | implemented | cold |
 | Cliente para servidor de personagem | `0x08BA` | [PINCODE_SETNEW](Out/CharacterServer/PINCODE_SETNEW.md) | 10 | implemented | cold |
 | Cliente para servidor de personagem | `0x08BE` | [PINCODE_CHANGE](Out/CharacterServer/PINCODE_CHANGE.md) | 14 | implemented | cold |
@@ -123,4 +126,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-118 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+121 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

@@ -194,14 +194,14 @@ namespace Uninarok.Networking.Tests
 
         // ---- exclusão, saída (FR-15, FR-16) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void CHARACTER_DELETE_RESERVE_WritesGoldenBytes()
         {
             var p = new CHARACTER_DELETE_RESERVE(150001);
             AssertWrites(6, b => p.Serialize(b), p.WireSize, new byte[] { 0x27, 0x08, 0xF1, 0x49, 0x02, 0x00 });
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void CHARACTER_DELETE_ACCEPT_WritesGoldenBytes()
         {
             var p = new CHARACTER_DELETE_ACCEPT(150001, new FixedString32Bytes("991231"));
@@ -209,7 +209,7 @@ namespace Uninarok.Networking.Tests
                 new byte[] { 0x29, 0x08, 0xF1, 0x49, 0x02, 0x00, 0x39, 0x39, 0x31, 0x32, 0x33, 0x31 });
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void CHARACTER_DELETE_CANCEL_WritesGoldenBytes()
         {
             var p = new CHARACTER_DELETE_CANCEL(150001);

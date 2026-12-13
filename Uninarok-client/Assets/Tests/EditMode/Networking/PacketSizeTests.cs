@@ -136,7 +136,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<CHARACTER_DELETE_CANCELLED>(0x082C, 10);
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void DeleteRequestPackets_DeclareTheirSizes()
         {
             AssertDeclared<CHARACTER_DELETE_RESERVE>(0x0827, 6);

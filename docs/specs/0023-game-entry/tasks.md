@@ -38,7 +38,7 @@
 - [x] **T1.7** [core] Implementar os pacotes de exclusão de entrada: `0x0828` CHARACTER_DELETE_RESERVED, `0x082A` CHARACTER_DELETE_ACCEPTED, `0x082C` CHARACTER_DELETE_CANCELLED. Remover o Ignore. (FR-15, FR-16)
   *Done when:* os casos desses três pacotes passam; as linhas estão no `INDEX.md` em ordem de ID.
 
-- [ ] **T1.8** [core] Implementar os pacotes de exclusão de saída: `0x0827` CHARACTER_DELETE_RESERVE, `0x0829` CHARACTER_DELETE_ACCEPT (com nascimento AAMMDD), `0x082B` CHARACTER_DELETE_CANCEL. Remover o Ignore. (FR-15, FR-16)
+- [x] **T1.8** [core] Implementar os pacotes de exclusão de saída: `0x0827` CHARACTER_DELETE_RESERVE, `0x0829` CHARACTER_DELETE_ACCEPT (com nascimento AAMMDD), `0x082B` CHARACTER_DELETE_CANCEL. Remover o Ignore. (FR-15, FR-16)
   *Done when:* os casos desses três pacotes passam; as linhas estão no `INDEX.md` em ordem de ID.
 
 - [ ] **T1.9** [core] Implementar `0x083E` REFUSE_LOGIN_R2, com o mesmo layout do `0x0B02` (26 bytes). Remover o Ignore. (FR-4)
