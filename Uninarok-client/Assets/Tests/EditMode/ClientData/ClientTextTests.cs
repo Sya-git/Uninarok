@@ -5,7 +5,7 @@ namespace Uninarok.ClientData.Tests
     // SPEC-0021 FR-14, plano §4.1.
     public sealed class ClientTextTests
     {
-        [Test, Ignore("pending T0.5")]
+        [Test]
         public void ClientText_Format_PercentSD()
         {
             Assert.AreEqual("Poção Vermelha : 3 un", ClientText.Format("%s : %d un", "Poção Vermelha", 3));

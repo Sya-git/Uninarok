@@ -28,7 +28,7 @@
 - [x] **T0.4** [core] TF: escreve `ClientMessageTable_TryGet_ByIdAndKey` e `ClientText_Format_PercentSD` (plano §6) com stubs de `ClientMessageTable` (`TryGet`, `TryGetByKey`) e `ClientText.Format` que lançam `NotImplementedException`. Testes com `[Ignore("pending T0.5")]` e `[Ignore("pending T0.6")]`. Os testes montam a tabela em memória. (FR-9, FR-14)
   *Done when:* o projeto compila e os dois testes aparecem como ignorados.
 
-- [ ] **T0.5** [core] Implementa `ClientText.Format(template, args)` (`%s` e `%d`, na ordem dos argumentos; plano §4.1). Remove o `Ignore` do teste `ClientText_Format_PercentSD`. (FR-14)
+- [x] **T0.5** [core] Implementa `ClientText.Format(template, args)` (`%s` e `%d`, na ordem dos argumentos; plano §4.1). Remove o `Ignore` do teste `ClientText_Format_PercentSD`. (FR-14)
   *Done when:* `ClientText_Format_PercentSD` passa.
 
 - [ ] **T0.6** [core] Implementa `ClientMessageTable : ScriptableObject` (`string[] Keys, Texts` indexados pelo id; dicionário de chaves montado na primeira busca; `TryGet` falso para id fora da faixa ou texto vazio; `TryGetByKey`; `static LoadAsync()` por Addressables com `Release` previsto). Remove o `Ignore` do teste `ClientMessageTable_TryGet_ByIdAndKey`. (FR-9, FR-13, FR-14)
