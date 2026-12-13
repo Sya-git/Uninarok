@@ -103,12 +103,13 @@ namespace Uninarok.Front
                 skin != null ? skin.PageRightPressed : null);
             panel.Add(_nextPage);
 
-            _start = LoginView.CreateButton("start", "front-chars__start", "Iniciar", Enter,
+            bool poring = skin != null && skin.StartNormal != null;
+            _start = LoginView.CreateButton("start", "front-chars__start", poring ? string.Empty : "Iniciar", Enter,
                 skin != null ? skin.StartNormal : null, skin != null ? skin.StartHover : null,
                 skin != null ? skin.StartPressed : null);
-            if (skin != null && skin.StartNormal != null)
+            if (poring)
             {
-                // O Poring não traz texto, e o do próprio botão fica invisível com imagem.
+                // O Poring não traz texto: o rótulo é a legenda embaixo dele, e o botão fica sem texto próprio.
                 var caption = new Label("Iniciar") { pickingMode = PickingMode.Ignore };
                 caption.AddToClassList("front-chars__start-caption");
                 _start.Add(caption);

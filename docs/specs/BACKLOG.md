@@ -155,5 +155,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0023 T4.6) `CharacterSelectView.JobNameId` repete em código a ligação classe -> id da `msgstringtable` (o cliente original a traz no executável); classes montadas em outros ids, Baby, 4ª classe e expandidas novas caem no nome do `PlayerJob`.
 - `Uninarok-client/Assets/Scripts/Networking/Runtime/Packets/In/Character/CHARACTER_DATA.cs`: o comentário XML fala em registros de 155 bytes; `CharInfo.WireSize` é 175.
 - (SPEC-0023 T4.7) `RoFrontSkinImporter` não importa imagens do teclado de PIN (plano §4.7): a `PinView` usa os botões do UI Toolkit.
-- (SPEC-0023 T4.7) `CharacterSelectView`, botão iniciar com a skin: o texto do próprio botão aparece sobre o Poring, além da legenda desenhada embaixo (visto desabilitado, em render fora da tela).
 - (SPEC-0023 T4.8) `CREATE_CHARACTER.cs` grava o nome com `WireText.WriteAscii` (não ASCII vira '?'), embora a codificação do fio seja Windows-1252 (SPEC-0001 §6): um nome acentuado chega ao servidor com '?' (o Hercules, com `name_option: 1` padrão, recusa; com `name_option: 0`, criaria o personagem com '?').
