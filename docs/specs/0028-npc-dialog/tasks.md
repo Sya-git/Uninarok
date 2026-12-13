@@ -47,7 +47,7 @@
 
 ## Fase 2: Texto (plano P2)
 
-- [ ] **T2.1** [core] Escrever os testes `RoColorTextTests` (cores, `^` incompleto fica literal, `<` escapado com `<noparse>`) e `NpcTextMarkupTests` (cada tag, `<ITEML>` em base62 com nome por `Func`, tag malformada fica como texto), com `Ignore` pendente de T2.2 e T2.3. (FR-3)
+- [x] **T2.1** [core] Escrever os testes `RoColorTextTests` (cores, `^` incompleto fica literal, `<` escapado com `<noparse>`) e `NpcTextMarkupTests` (cada tag, `<ITEML>` em base62 com nome por `Func`, tag malformada fica como texto), com `Ignore` pendente de T2.2 e T2.3. (FR-3)
   *Done when:* os dois arquivos existem com esses casos, ignorados, e o projeto compila.
 
 - [ ] **T2.2** [core] Implementar `RoColorText.ToRichText` em `Scripts/UI/RoColorText.cs` (`Uninarok.UI`), com `^000000` como preto literal; remover o `Ignore` de `RoColorTextTests`. (FR-3)
