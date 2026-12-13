@@ -63,7 +63,7 @@
 - [x] **T1.5** [core] Ícones em lote: `RoImportContext.Texture` de `texture/유저인터페이스/item/<resourceName>.bmp` como sprite de UI, gravados numa pasta que é entrada de pasta do grupo `client-item-icons` (acrescentado em `RoClientDataAddressables`). Ícone ausente: referência nula e um resumo no relatório. Preenche `Icons` e os índices de `ItemTableAsset`. Sem arquivo RO lido à mão (só GRF). (FR-13)
   *Done when:* o relatório do menu `Item data` lista os ícones ausentes e um item conhecido (poção vermelha) tem referência de ícone não nula.
 
-- [ ] **T1.6** [quick] (owner) Escreve `ItemDataImport_RedPotion_NameAndIcon` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-9, FR-13)
+- [x] **T1.6** [quick] (owner) Escreve `ItemDataImport_RedPotion_NameAndIcon` lendo os arquivos do cliente. Não bloqueia as fases seguintes. (FR-9, FR-13)
   *Done when:* o teste passa com os arquivos do cliente presentes: o nome da poção vermelha e a referência de ícone não são vazios.
 
 - [ ] **T1.7** [core] Cria `ClientTitleTable : ScriptableObject` (`TryGet(titleId, out title)`) e `RoClientTitleImporter` com o menu `Client titles`: lê `datainfo/titletable_ptbr.lub` pelo leitor Lua do RoImport e grava o asset em `Data/Client`. Forma das entradas (**Lead**) conferida no arquivo ao escrever o leitor. Lista o menu em `docs/editor-tools.md`. (FR-7)
