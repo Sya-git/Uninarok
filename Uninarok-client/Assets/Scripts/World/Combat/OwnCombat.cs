@@ -31,6 +31,8 @@ namespace Uninarok.World
         NotAttackable,
         /// <summary>No cell to attack from can be walked to.</summary>
         NoPath,
+        /// <summary>Personagem travado (<see cref="ActionLock"/>): nada é enviado (SPEC-0028 FR-8).</summary>
+        Locked,
     }
 
     /// <summary>

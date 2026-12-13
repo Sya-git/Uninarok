@@ -58,7 +58,7 @@
 
 ## Fase 3: Trava e modelo da conversa (plano P3)
 
-- [ ] **T3.1** [core] Escrever `ActionLockTests`: andar, atacar, pegar e usar skill recusados sem envio; `STOP_ATTACK` ao travar; destravar volta a permitir. Casos com `[Ignore("pending T3.2")]`, `T3.3` ou `T3.4`, conforme o ponto. (FR-8)
+- [x] **T3.1** [core] Escrever `ActionLockTests`: andar, atacar, pegar e usar skill recusados sem envio; `STOP_ATTACK` ao travar; destravar volta a permitir. Casos com `[Ignore("pending T3.2")]`, `T3.3` ou `T3.4`, conforme o ponto. (FR-8)
   *Done when:* o arquivo existe com esses casos, ignorados, e o projeto compila.
 
 - [ ] **T3.2** [core] Criar `ActionLock` (`[Flags] byte`, `None`, `NpcDialog`, `ChatRoom`) em `Scripts/World/Npc/ActionLock.cs`; em `OwnCharacter`, `Locked` e `SetLock(ActionLock, bool)`; `CheckWalk` devolve `WalkRequestResult.Locked` (novo, no fim). Conferir os `switch` existentes. Remover os `Ignore` de andar. (FR-8)

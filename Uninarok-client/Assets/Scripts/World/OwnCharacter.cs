@@ -22,6 +22,8 @@ namespace Uninarok.World
         NotInGame,
         /// <summary>Cast próprio em andamento sem Free Cast: nada é enviado nem cancelado (SPEC-0015 FR-7).</summary>
         Casting,
+        /// <summary>Personagem travado (<see cref="ActionLock"/>): nada é enviado (SPEC-0028 FR-8).</summary>
+        Locked,
     }
 
     /// <summary>
@@ -53,6 +55,14 @@ namespace Uninarok.World
             slot = -1;
             return model != null && _flow.State == FlowState.InGame && model.TryGetSlot(model.OwnId, out slot);
         }
+
+        // ---- trava (SPEC-0028 FR-8) ----
+
+        /// <summary>Algum <see cref="ActionLock"/> está ligado.</summary>
+        public bool Locked => false; // T3.2
+
+        /// <summary>Liga ou desliga um motivo de trava.</summary>
+        public void SetLock(ActionLock value, bool on) { } // T3.2
 
         // ---- walk (FR-9) ----
 
