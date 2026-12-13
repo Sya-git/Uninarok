@@ -15,7 +15,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(40000u, new byte[] { 6, 0, 2, 4, 9, 1, 8, 5, 3, 7 })]
         [TestCase(65534u, new byte[] { 5, 0, 9, 1, 7, 3, 4, 2, 6, 8 })]
         [TestCase(0xFFFFFFFFu, new byte[] { 5, 0, 2, 1, 7, 3, 4, 6, 9, 8 })]
-        [Ignore("pending T1.16")]
         public void Permutation_SegueOAlgoritmoDoServidor(uint seed, byte[] expected)
         {
             // Lixo no buffer: a permutação não pode depender do conteúdo anterior.
