@@ -64,6 +64,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de login para cliente | `0x006A` | [LOGIN_REFUSAL](In/LoginServer/LOGIN_REFUSAL.md) | 23 | implemented | cold |
 | Servidor de login para cliente | `0x0081` | [LOGIN_SERVER_NOTICE](In/LoginServer/LOGIN_SERVER_NOTICE.md) | 3 | verified | cold |
 | Servidor de login para cliente | `0x01DC` | [HASH_CHALLENGE](In/LoginServer/HASH_CHALLENGE.md) | variável | documented | cold |
+| Servidor de login para cliente | `0x083E` | [REFUSE_LOGIN_R2](In/LoginServer/REFUSE_LOGIN_R2.md) | 26 | implemented | cold |
 | Servidor de login para cliente | `0x09A2` | [MOBILE_OTP_REQUEST](In/LoginServer/MOBILE_OTP_REQUEST.md) | 6 | documented | cold |
 | Servidor de login para cliente | `0x0AC4` | [ACCEPT_LOGIN](In/LoginServer/ACCEPT_LOGIN.md) | variável | verified | cold |
 | Servidor de login para cliente | `0x0AE3` | [LOGIN_OTP_RESPONSE](In/LoginServer/LOGIN_OTP_RESPONSE.md) | variável | documented | cold |
@@ -126,4 +127,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-121 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+122 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

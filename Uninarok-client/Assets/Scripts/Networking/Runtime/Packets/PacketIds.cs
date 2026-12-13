@@ -10,6 +10,7 @@ namespace Uninarok.Networking.Packets
         public const ushort REQUEST_LOGIN = 0x0064;                  // out
         public const ushort LOGIN_REFUSAL = 0x006A;                  // in
         public const ushort LOGIN_SERVER_NOTICE = 0x0081;            // in
+        public const ushort REFUSE_LOGIN_R2 = 0x083E;                // in (rAthena)
         public const ushort ACCEPT_LOGIN = 0x0AC4;                   // in
         public const ushort REFUSE_LOGIN_3 = 0x0B02;                 // in
 

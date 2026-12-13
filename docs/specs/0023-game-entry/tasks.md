@@ -41,7 +41,7 @@
 - [x] **T1.8** [core] Implementar os pacotes de exclusão de saída: `0x0827` CHARACTER_DELETE_RESERVE, `0x0829` CHARACTER_DELETE_ACCEPT (com nascimento AAMMDD), `0x082B` CHARACTER_DELETE_CANCEL. Remover o Ignore. (FR-15, FR-16)
   *Done when:* os casos desses três pacotes passam; as linhas estão no `INDEX.md` em ordem de ID.
 
-- [ ] **T1.9** [core] Implementar `0x083E` REFUSE_LOGIN_R2, com o mesmo layout do `0x0B02` (26 bytes). Remover o Ignore. (FR-4)
+- [x] **T1.9** [core] Implementar `0x083E` REFUSE_LOGIN_R2, com o mesmo layout do `0x0B02` (26 bytes). Remover o Ignore. (FR-4)
   *Done when:* o caso de `0x083E` passa; a linha está no `INDEX.md` em ordem de ID.
 
 - [ ] **T1.10** [core] Implementar os pacotes de slot: `0x0B70` CHARACTER_SLOT_MOVED (entrada, tamanho variável) e `0x08D4` CHARACTER_SLOT_MOVE (saída, 8 bytes). Remover o Ignore. (FR-12)

@@ -144,7 +144,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<CHARACTER_DELETE_CANCEL>(0x082B, 6);
         }
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void RefuseLoginR2_DeclaresItsSize() => AssertDeclared<REFUSE_LOGIN_R2>(0x083E, 26);
 
         [Test, Ignore("pending T1.10")]

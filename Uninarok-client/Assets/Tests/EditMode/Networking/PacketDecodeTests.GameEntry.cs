@@ -23,7 +23,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- REFUSE_LOGIN_R2 (0x083E, 26), FR-4 ----
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void REFUSE_LOGIN_R2_Decodes_ErrorCodeAndBlockDate()
         {
             var payload = Wire.Concat(new byte[] { 0x05, 0x01, 0x00, 0x00 }, Text("2027-01-01", 20));
