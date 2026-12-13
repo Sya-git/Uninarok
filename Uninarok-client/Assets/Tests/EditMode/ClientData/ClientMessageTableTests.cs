@@ -31,7 +31,7 @@ namespace Uninarok.ClientData.Tests
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(table);
 
-        [Test, Ignore("pending T0.6")]
+        [Test]
         public void ClientMessageTable_TryGet_ByIdAndKey()
         {
             Assert.IsTrue(table.TryGet(183, out string text));

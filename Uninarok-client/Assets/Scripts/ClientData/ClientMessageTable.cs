@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Uninarok.ClientData
 {
@@ -10,8 +13,38 @@ namespace Uninarok.ClientData
         public string[] Keys;
         public string[] Texts;
 
-        public bool TryGet(int id, out string text) => throw new NotImplementedException();
+        // Montado na primeira busca por chave.
+        Dictionary<string, int> _idsByKey;
 
-        public bool TryGetByKey(string key, out string text) => throw new NotImplementedException();
+        // Quem chama libera o handle com Addressables.Release, inclusive quando a carga falha.
+        public static AsyncOperationHandle<ClientMessageTable> LoadAsync() =>
+            Addressables.LoadAssetAsync<ClientMessageTable>(ClientDataKeys.ClientMessages);
+
+        public bool TryGet(int id, out string text)
+        {
+            text = null;
+            if (id < 0 || id >= Texts.Length || string.IsNullOrEmpty(Texts[id])) return false;
+            text = Texts[id];
+            return true;
+        }
+
+        public bool TryGetByKey(string key, out string text)
+        {
+            text = null;
+            if (string.IsNullOrEmpty(key)) return false;
+            _idsByKey ??= BuildIdsByKey();
+            return _idsByKey.TryGetValue(key, out int id) && TryGet(id, out text);
+        }
+
+        Dictionary<string, int> BuildIdsByKey()
+        {
+            var ids = new Dictionary<string, int>(Keys.Length, StringComparer.Ordinal);
+            for (int id = 0; id < Keys.Length; id++)
+            {
+                // Ids sem mensagem têm chave vazia, repetida na tabela.
+                if (!string.IsNullOrEmpty(Keys[id])) ids.TryAdd(Keys[id], id);
+            }
+            return ids;
+        }
     }
 }
