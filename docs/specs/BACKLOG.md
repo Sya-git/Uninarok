@@ -162,3 +162,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0028 T3.6) `OwnNpcDialog`: o texto da caixa não tem limite; um servidor que mande falas sem `next` cresce a string sem parar (e o `Label` da T5.3 tem limite de vértices no UI Toolkit). Os scripts normais não chegam perto.
 - (SPEC-0028 T4.1) `Tests/EditMode/Networking/WireTextTests.ReadAndWrite_AllocateNoManagedMemory` falhou em duas execuções seguidas de `--filter WireTextTests` (acusa alocação de GC), sem mudança local em `WireText` nem no teste.
 - (SPEC-0028 T5.4) `Tests/PlayMode/World/RestartPromptViewPlayTests.RestartPromptView_TwoButtons` falha com `unity test` em batch mode: o mouse simulado do Input System não chega ao UI Toolkit.
+- (SPEC-0028 T5.8) `UiWorldBinder`: com um campo de texto focado (o chat da 0022) o `Esc` não é lido (`HotkeysAllowed` falso), então não aciona o Fechar nem o Cancelar da conversa com NPCs; rever na 0022 (PLAN-0028 §7).

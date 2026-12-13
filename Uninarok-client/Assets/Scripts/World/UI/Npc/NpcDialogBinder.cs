@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.InputSystem;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -10,13 +11,18 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0028 FR-1, FR-2, FR-3, FR-5, FR-6, FR-7, FR-9, FR-12; PLAN-0028 4.6 e 5. Liga a conversa com NPCs à tela
+    // SPEC-0028 FR-1 a FR-7, FR-9, FR-12; PLAN-0028 4.6 e 5. Liga a conversa com NPCs à tela
     // (objeto da cena Bootstrap): o clique no NPC vai ao modelo, o Changed do modelo atualiza as vistas e as ações delas
-    // voltam ao modelo. O texto e as opções são formatados só quando mudam. As vistas nascem no Start: HudLayer, Keyboard e
-    // Positions só valem depois do Awake do UiRoot. Thread principal.
+    // voltam ao modelo, assim como o teclado (Enter, Espaço, setas e Esc; FR-4 a FR-6). O texto e as opções são formatados
+    // só quando mudam. As vistas nascem no Start: HudLayer, Keyboard e Positions só valem depois do Awake do UiRoot. Thread
+    // principal.
     [DisallowMultipleComponent]
     public sealed class NpcDialogBinder : MonoBehaviour
     {
+        // PLAN-0028 4.6: no Enter, depois dos diálogos (0); no Esc, depois deles (5) e antes das janelas (10).
+        const int SubmitPriority = 10;
+        const int EscapePriority = 8;
+
         public WorldBootstrap World;
         public OwnInput Input;
         public UiRoot Root;
@@ -30,6 +36,7 @@ namespace Uninarok.World.UI
         NpcInputView _input;
         NpcIllustrationView _illustrationView;
         NpcIllustrationCache _illustrations;
+        InputAction _space, _up, _down;
         // Sessão à qual o Changed está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
         AsyncOperationHandle<ItemDatabase> _itemLoad;
@@ -78,6 +85,18 @@ namespace Uninarok.World.UI
             if (Input != null) Input.NpcPressed += OnNpcPressed;
             World.WorldLeft += OnWorldLeft;
 
+            // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
+            Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);
+            if (Ui != null) Ui.Escape.Register(EscapePriority, OnEscape);
+            // Quem liga o mapa World, com estas ações, é o OwnInput.
+            InputActionAsset actions = Input != null ? Input.Actions : null;
+            if (actions != null)
+            {
+                _space = actions.FindAction("World/DialogSpace");
+                _up = actions.FindAction("World/DialogUp");
+                _down = actions.FindAction("World/DialogDown");
+            }
+
             _itemName = ItemName;
             _itemLoad = ItemDatabase.LoadAsync();
             _itemLoad.Completed += OnItemsLoaded;
@@ -89,6 +108,7 @@ namespace Uninarok.World.UI
             if (session != _listened) Listen(session);
             // FR-12: a barra de progresso é respondida pelo modelo, no relógio real.
             Dialog?.Tick(Time.realtimeSinceStartupAsDouble);
+            ReadKeys();
         }
 
         void Listen(WorldSession session)
@@ -158,6 +178,57 @@ namespace Uninarok.World.UI
         void OnNumber(int value) => Dialog?.AnswerNumber(value);
 
         void OnText(string value) => Dialog?.AnswerText(value);
+
+        // ---- teclado ----
+
+        // Sem conversa, com um diálogo modal (ou fechado neste frame) ou com a linha de dev aberta, as teclas são de outro.
+        bool AcceptsKeys => Dialog is { IsOpen: true } && !Root.Dialogs.BlocksInput && (Input == null || Input.InputEnabled);
+
+        void ReadKeys()
+        {
+            // O Espaço só aciona o Avançar ou o Fechar: no menu e na entrada não faz nada.
+            if (Pressed(_space)) PressTextButton();
+            if (Pressed(_up)) _menu.MoveSelection(-1);
+            if (Pressed(_down)) _menu.MoveSelection(1);
+        }
+
+        bool Pressed(InputAction action) => action != null && action.WasPressedThisFrame() && AcceptsKeys;
+
+        void PressTextButton()
+        {
+            switch (Dialog.Prompt)
+            {
+                case NpcPrompt.Next: Dialog.Next(); break;
+                case NpcPrompt.Close: Dialog.PressClose(); break;
+            }
+        }
+
+        // FR-4: o Enter é da conversa aberta, mesmo sem nada a acionar (à espera do servidor).
+        bool OnSubmit()
+        {
+            if (!AcceptsKeys) return false;
+
+            switch (Dialog.Prompt)
+            {
+                case NpcPrompt.Menu: _menu.Confirm(); break;
+                case NpcPrompt.Number:
+                case NpcPrompt.Text: _input.Confirm(); break;
+                default: PressTextButton(); break;
+            }
+            return true;
+        }
+
+        bool OnEscape()
+        {
+            if (!AcceptsKeys) return false;
+
+            switch (Dialog.Prompt)
+            {
+                case NpcPrompt.Close: Dialog.PressClose(); return true;
+                case NpcPrompt.Menu: Dialog.CancelMenu(); return true;
+                default: return false;
+            }
+        }
 
         // ---- ciclo de vida ----
 

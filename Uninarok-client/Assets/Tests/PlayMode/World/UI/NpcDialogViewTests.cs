@@ -7,6 +7,8 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Networking.Packets.In.Map;
@@ -19,7 +21,7 @@ namespace Uninarok.World.PlayTests
 {
     // SPEC-0028 FR-1 a FR-7, FR-10, FR-12 (PLAN-0028 4.5, 4.6 e 6): as vistas e o binder da conversa com NPCs, em um painel
     // real e sem servidor.
-    public class NpcDialogViewTests
+    public class NpcDialogViewTests : InputTestFixture
     {
         sealed class Positions : IWindowPositionStore
         {
@@ -36,9 +38,9 @@ namespace Uninarok.World.PlayTests
         VisualElement _layer;
         StyleSheet _styles;
 
-        [SetUp]
-        public void Setup()
+        public override void Setup()
         {
+            base.Setup(); // dispositivos simulados, para as teclas
             _go = new GameObject("Npc Dialog Views");
             _go.SetActive(false);
             var document = _go.AddComponent<UIDocument>();
@@ -505,6 +507,229 @@ namespace Uninarok.World.PlayTests
                 Object.Destroy(illustrations.Sprite);
                 Object.Destroy(texture);
                 Object.Destroy(settings);
+            }
+        }
+
+        // Aperta e solta a tecla, com quadros entre um evento e outro.
+        IEnumerator Tap(ButtonControl key)
+        {
+            Press(key);
+            yield return null;
+            Release(key);
+            yield return Frames();
+        }
+
+        // O Enter como o UI Toolkit o entrega ao campo focado.
+        static IEnumerator ReturnOnFocused(VisualElement box)
+        {
+            var focused = (VisualElement)box.focusController.focusedElement;
+            using (KeyDownEvent down = KeyDownEvent.GetPooled('\n', KeyCode.Return, EventModifiers.None))
+            {
+                down.target = focused.Q<TextElement>() ?? focused;
+                focused.SendEvent(down);
+            }
+            using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = focused;
+                focused.SendEvent(submit);
+            }
+            yield return Frames();
+        }
+
+        // FR-4 a FR-6 (PLAN-0028 4.6): as teclas, com o UiRoot, o UiWorldBinder e o OwnInput de verdade.
+        [UnityTest]
+        public IEnumerator Binder_Keys_EnterSpaceArrowsAndEscape()
+        {
+            Keyboard keys = InputSystem.AddDevice<Keyboard>();
+            var rig = new WorldBootstrapPlayTests.Rig();
+            var uiObject = new GameObject("UI Root");
+            var inputObject = new GameObject("Own Input");
+            var uiBinderObject = new GameObject("Ui World Binder");
+            var binderObject = new GameObject("Npc Dialog Binder");
+            var settings = ScriptableObject.CreateInstance<UiSettings>();
+            InputActionAsset actions = Object.Instantiate(AssetDatabase.LoadAssetAtPath<InputActionAsset>(
+                "Assets/Scripts/World/View/WorldInputActions.inputactions"));
+            try
+            {
+                uiObject.SetActive(false);
+                uiObject.AddComponent<UIDocument>().panelSettings =
+                    AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+                var root = uiObject.AddComponent<UiRoot>();
+                root.settings = settings;
+                uiObject.SetActive(true);
+
+                inputObject.SetActive(false);
+                var input = inputObject.AddComponent<OwnInput>();
+                input.Actions = actions;
+                inputObject.SetActive(true);
+
+                uiBinderObject.SetActive(false);
+                var ui = uiBinderObject.AddComponent<UiWorldBinder>();
+                ui.Root = root;
+                ui.Input = input;
+                ui.World = rig.World;
+                uiBinderObject.SetActive(true);
+
+                LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
+                rig.Enter("nowhere.gat");
+                yield return rig.WaitInGame();
+
+                binderObject.SetActive(false);
+                var binder = binderObject.AddComponent<NpcDialogBinder>();
+                binder.World = rig.World;
+                binder.Input = input;
+                binder.Root = root;
+                binder.Ui = ui;
+                binder.Styles = _styles;
+                binder.UseIllustrations(new NpcIllustrationCache(new Illustrations()));
+                binderObject.SetActive(true);
+                yield return Frames();
+
+                // Quem vem depois do NPC na pilha (o chat) só recebe o Enter que a conversa não consome.
+                int passed = 0;
+                root.Keyboard.Submit.Register(20, () =>
+                {
+                    passed++;
+                    return true;
+                });
+                var window = new UiWindow("test.npcdialog.window", "w", root.Skin);
+                root.Windows.Add(window, new Vector2(10f, 10f));
+
+                void Sent(int id, string what)
+                {
+                    Assert.AreEqual(1, rig.Client.Sent.Count, what);
+                    Assert.AreEqual(id, BitConverter.ToUInt16(rig.Client.Sent[0].Bytes, 0), what);
+                    rig.Client.ClearRecords();
+                }
+                void NothingSent(string what) => Assert.IsEmpty(rig.Client.Sent, what);
+                rig.Client.ClearRecords();
+
+                yield return Tap(keys.enterKey);
+                Assert.AreEqual(1, passed, "sem conversa o Enter passa");
+
+                // Três falas só com o Enter e o Espaço.
+                rig.Client.Deliver(new NPC_DIALOG_TEXT(Payload(NpcId, "a")));
+                rig.Client.Deliver(new NPC_DIALOG_NEXT(Payload(NpcId)));
+                yield return Frames();
+                root.Windows.Open(window);
+                yield return Tap(keys.escapeKey);
+                NothingSent("o Esc não avança");
+                Assert.IsFalse(window.IsOpen, "sem Fechar nem menu, o Esc passa à janela");
+
+                yield return Tap(keys.enterKey);
+                Sent(0x00B9, "Enter avança");
+                yield return Tap(keys.enterKey);
+                NothingSent("à espera do servidor");
+                Assert.AreEqual(1, passed, "o Enter é consumido à espera do servidor");
+
+                rig.Client.Deliver(new NPC_DIALOG_NEXT(Payload(NpcId)));
+                yield return Frames();
+                yield return Tap(keys.spaceKey);
+                Sent(0x00B9, "Espaço avança");
+
+                // Diálogo modal e linha de dev: as teclas não são da conversa.
+                rig.Client.Deliver(new NPC_DIALOG_NEXT(Payload(NpcId)));
+                yield return Frames();
+                root.Dialogs.Message("aviso");
+                yield return Frames();
+                yield return Tap(keys.spaceKey);
+                yield return Tap(keys.enterKey);
+                Assert.IsFalse(root.Dialogs.IsOpen, "o Enter foi do diálogo");
+                NothingSent("com diálogo modal");
+                input.InputEnabled = false;
+                yield return Tap(keys.spaceKey);
+                yield return Tap(keys.enterKey);
+                NothingSent("com a linha de dev");
+                Assert.AreEqual(2, passed);
+                input.InputEnabled = true;
+                yield return Tap(keys.numpadEnterKey);
+                Sent(0x00B9, "Enter do teclado numérico");
+
+                // Menu: setas sem dar a volta, Espaço não escolhe, Enter escolhe, Esc cancela.
+                rig.Client.Deliver(new NPC_DIALOG_MENU(Payload(NpcId, "A:B:C")));
+                yield return Frames();
+                yield return Tap(keys.upArrowKey);
+                Assert.AreEqual(0, binder.Menu.SelectedIndex, "não dá a volta");
+                for (int i = 0; i < 3; i++) yield return Tap(keys.downArrowKey);
+                Assert.AreEqual(2, binder.Menu.SelectedIndex, "não dá a volta");
+                yield return Tap(keys.upArrowKey);
+                Assert.AreEqual(1, binder.Menu.SelectedIndex);
+                yield return Tap(keys.spaceKey);
+                NothingSent("Espaço não escolhe");
+                yield return Tap(keys.enterKey);
+                Assert.AreEqual(2, rig.Client.Sent[0].Bytes[6], "a segunda opção");
+                Sent(0x00B8, "Enter do menu");
+
+                rig.Client.Deliver(new NPC_DIALOG_MENU(Payload(NpcId, "A")));
+                yield return Frames();
+                root.Windows.Open(window);
+                yield return Tap(keys.escapeKey);
+                Assert.AreEqual(255, rig.Client.Sent[0].Bytes[6]);
+                Sent(0x00B8, "Esc cancela o menu");
+                Assert.IsTrue(window.IsOpen, "o Esc foi da conversa");
+
+                // Entrada de texto focada: o Enter chega mesmo assim, e o Espaço é só texto.
+                rig.Client.Deliver(new NPC_INPUT_TEXT(Payload(NpcId)));
+                yield return Frames();
+                Assert.IsTrue(HasFocus(binder.InputBox.Field));
+                yield return Tap(keys.enterKey);
+                yield return ReturnOnFocused(binder.InputBox.Box);
+                NothingSent("vazio não envia");
+                yield return Type(binder.InputBox.Box, "a");
+                Assert.AreEqual("a", binder.InputBox.Field.value, "o Enter de antes não travou a digitação");
+                yield return Tap(keys.spaceKey);
+                Assert.AreEqual("a", binder.InputBox.Field.value, "a tecla Espaço não mexe no campo");
+                NothingSent("Espaço não age na entrada");
+                yield return Type(binder.InputBox.Box, " b");
+                Assert.AreEqual("a b", binder.InputBox.Field.value, "nada do que se digita é interceptado");
+                NothingSent("Espaço não age na entrada");
+                // O mesmo Enter chega também ao campo, pelo UI Toolkit: o valor não muda antes do envio.
+                yield return ReturnOnFocused(binder.InputBox.Box);
+                Assert.AreEqual("a b", binder.InputBox.Field.value);
+                NothingSent("só o Submit confirma");
+                yield return Tap(keys.enterKey);
+                Assert.AreEqual("a b", Encoding.ASCII.GetString(rig.Client.Sent[0].Bytes, 8, 3));
+                Sent(0x01D5, "Enter confirma o texto");
+
+                // Entrada de número.
+                rig.Client.Deliver(new NPC_INPUT_NUMBER(Payload(NpcId)));
+                yield return Frames();
+                yield return Type(binder.InputBox.Box, "100");
+                yield return Tap(keys.enterKey);
+                Assert.AreEqual(100, BitConverter.ToInt32(rig.Client.Sent[0].Bytes, 6));
+                Sent(0x0143, "Enter confirma o número");
+
+                // Fechar: Esc, Enter e Espaço.
+                foreach (ButtonControl key in new ButtonControl[] { keys.escapeKey, keys.enterKey, keys.spaceKey })
+                {
+                    rig.Client.Deliver(new NPC_DIALOG_TEXT(Payload(NpcId, "bye")));
+                    rig.Client.Deliver(new NPC_DIALOG_CLOSE(Payload(NpcId)));
+                    yield return Frames();
+                    yield return Tap(key);
+                    Sent(0x0146, "Fechar com " + key.name);
+                    Assert.IsTrue(window.IsOpen);
+                }
+
+                yield return Tap(keys.escapeKey);
+                Assert.IsFalse(window.IsOpen, "sem conversa, o Esc é da janela");
+
+                // As pilhas não têm remoção: destruído, o binder deixa passar.
+                Object.Destroy(binderObject);
+                yield return Frames();
+                int before = passed;
+                yield return Tap(keys.enterKey);
+                Assert.AreEqual(before + 1, passed);
+            }
+            finally
+            {
+                Object.Destroy(binderObject);
+                Object.Destroy(uiBinderObject);
+                Object.Destroy(inputObject);
+                Object.Destroy(uiObject);
+                rig.Dispose();
+                Object.Destroy(actions);
+                Object.Destroy(settings);
+                PlayerPrefs.DeleteKey("Uninarok.UI.Window.test.npcdialog.window");
             }
         }
     }
