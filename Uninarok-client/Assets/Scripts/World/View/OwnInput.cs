@@ -15,6 +15,9 @@ namespace Uninarok.World.View
     /// when held for <c>HoldAttackMs</c>), a press on an item picks it up; while the own character is dead nothing is sent.
     /// SPEC-0021 FR-5, FR-16 (PLAN-0021 4.4): o aperto sobre um monstro, item ou NPC age no alvo e nunca anda; sobre jogador,
     /// próprio personagem, companheiro, pet ou portal valem as regras do chão. O <see cref="HoverTarget"/> vale mesmo morto.
+    /// SPEC-0021 FR-1, FR-2 (PLAN-0021 4.5): é o único que escreve <c>Kind</c>, <c>OverUi</c> e <c>PlayOnce</c> do
+    /// <see cref="MouseCursor"/>, a cada frame: rotação da câmera, interface ou fora da janela, alvo, célula não andável, botão
+    /// apertado; a skill armada vem do <see cref="SkillCursor"/> e a precedência entre as duas é a do <see cref="MouseCursor"/>.
     /// SPEC-0015 FR-2, FR-7 (PLAN-0015 4.8): with a unit or ground skill armed the left button uses it (<c>UseOnUnit</c>,
     /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc (read by the
     /// <c>UiWorldBinder</c>, which calls <see cref="TryCancelArmedSkill"/>), cancels it.
@@ -63,6 +66,7 @@ namespace Uninarok.World.View
         internal Func<OwnCharacter> Own { get; set; }
         internal Func<OwnCombat> Combat { get; set; }
         internal Func<OwnSkillUse> SkillUse { get; set; }
+        internal Func<bool> CameraRotating { get; set; }
 
         /// <summary>The cursor of an armed skill (SPEC-0015 FR-2); null: none.</summary>
         public SkillCursor SkillCursor { get; set; }
@@ -106,6 +110,7 @@ namespace Uninarok.World.View
             Own ??= () => World != null && World.Session != null ? World.Session.Own : null;
             Combat ??= () => World != null && World.Session != null ? World.Session.Combat : null;
             SkillUse ??= () => World != null && World.Session != null ? World.Session.SkillUse : null;
+            CameraRotating ??= () => CameraInput != null && CameraInput.Rotating;
             _actions = Actions != null ? Actions.FindActionMap(MapName) : null;
             if (_actions == null) return;
             _walk = _actions.FindAction("Walk", true);
@@ -143,7 +148,7 @@ namespace Uninarok.World.View
             x = y = -1;
             unit = 0;
             if (_actions == null || _picker == null || !InputEnabled) return false;
-            var camera = UnitSystem.Camera != null ? UnitSystem.Camera : Camera.main;
+            var camera = ViewCamera();
             if (camera == null) return false;
             var position = _position.ReadValue<Vector2>();
             if (!camera.pixelRect.Contains(position) || IsBlocked(position)) return false;
@@ -155,6 +160,8 @@ namespace Uninarok.World.View
                 unit = target.Id;
             return over;
         }
+
+        static Camera ViewCamera() => UnitSystem.Camera != null ? UnitSystem.Camera : Camera.main;
 
         /// <summary>Para que o ponteiro mira, conforme a skill armada (SPEC-0021 FR-4, FR-6; PLAN-0021 4.3).</summary>
         internal static AimMode ModeOf(OwnSkillUse use, OwnSkills skills)
@@ -174,7 +181,8 @@ namespace Uninarok.World.View
             {
                 _holding = _onMonster = false;
                 HoverTarget = 0;
-                Mark(false, false, x, y, false);
+                ShowMouse(false, false, TargetKind.None);
+                Mark(false, false, x, y, TargetKind.None);
                 return;
             }
             // Antes do bloqueio por morte: o alvo sob o ponteiro continua valendo para quem está morto (PLAN-0021 4.4).
@@ -184,11 +192,12 @@ namespace Uninarok.World.View
             if (!own.CanAct)
             {
                 _holding = _onMonster = false;
-                Mark(false, false, x, y, false);
+                // O cursor continua mostrando o que está sob o ponteiro; a célula não é marcada (PLAN-0021 4.4).
+                ShowMouse(over, over && model.Grid.IsPassable(x, y), kind);
+                Mark(false, false, x, y, TargetKind.None);
                 return;
             }
 
-            bool monster = kind == TargetKind.Monster;
             var combat = Combat?.Invoke();
 
             if (_sit.WasPressedThisFrame()) own.ToggleSit();
@@ -197,7 +206,7 @@ namespace Uninarok.World.View
             if (skill != null && skill.State == SkillUseState.Armed)
             {
                 _holding = _onMonster = false;
-                StepArmed(skill, over, x, y, unit, model.Grid.IsPassable(x, y), monster);
+                StepArmed(skill, over, x, y, unit, model.Grid.IsPassable(x, y), kind);
                 return;
             }
             else if (_skillCancel.WasPressedThisFrame()) PressCancel(_position.ReadValue<Vector2>());
@@ -231,8 +240,9 @@ namespace Uninarok.World.View
             }
             else if (_holding && over && (x != _askedX || y != _askedY || (now - _askedAt) * 1000.0 >= RepeatMs) && !own.IsWalkingTo(x, y)) Ask(own, now, x, y);
 
-            if (over) Mark(true, model.Grid.IsPassable(x, y), x, y, monster);
-            else Mark(false, false, x, y, monster);
+            bool walkable = over && model.Grid.IsPassable(x, y);
+            ShowMouse(over, walkable, kind);
+            Mark(over, walkable, x, y, kind);
         }
 
         static TargetKind KindAt(WorldModel model, uint unit)
@@ -255,6 +265,7 @@ namespace Uninarok.World.View
                     combat.Attack(unit, _attackModifier.IsPressed());
                     break;
                 case TargetKind.Item:
+                    if (Mouse != null) Mouse.PlayOnce(MouseCursorKind.Pick); // FR-12
                     combat?.PickUp(unit);
                     break;
                 case TargetKind.Npc:
@@ -274,7 +285,7 @@ namespace Uninarok.World.View
 
         // An armed skill owns the mouse: the press uses it, the other button drops it; nothing walks, turns or attacks. A use
         // the rules refuse (a cast or delay on the ground, a wrong target) leaves it armed and changes nothing.
-        void StepArmed(OwnSkillUse skill, bool over, int x, int y, uint unit, bool walkable, bool monster)
+        void StepArmed(OwnSkillUse skill, bool over, int x, int y, uint unit, bool walkable, TargetKind kind)
         {
             bool cancel = false;
             var pointer = _position.ReadValue<Vector2>();
@@ -289,11 +300,46 @@ namespace Uninarok.World.View
                 case ArmedAction.UseCell: skill.UseOnCell(x, y); break;
                 case ArmedAction.Cancel: skill.Cancel(); break;
             }
-            if (over) Mark(true, walkable, x, y, monster);
-            else Mark(false, false, x, y, monster);
+            ShowMouse(over, over && walkable, kind);
+            Mark(over, over && walkable, x, y, kind);
         }
 
         bool IsBlocked(Vector2 pointer) => Blocked != null && Blocked(pointer);
+
+        // A cada frame, inclusive nos que não enviam nada (SPEC-0021 FR-1, FR-2; PLAN-0021 4.5). A skill armada e o PlayOnce em
+        // curso cobrem o Kind dentro do próprio MouseCursor.
+        void ShowMouse(bool over, bool walkable, TargetKind kind)
+        {
+            if (Mouse == null) return;
+            bool overUi = IsPointerOverUiOrOutside();
+            Mouse.OverUi = overUi;
+            if (CameraRotating?.Invoke() == true) Mouse.Kind = MouseCursorKind.Rotate;
+            else if (overUi) Mouse.Kind = MouseCursorKind.Default;
+            else Mouse.Kind = CursorFor(over, walkable, kind, _walk != null && _walk.IsPressed());
+        }
+
+        // Jogador, próprio, companheiro e pet não têm cursor de alvo: valem as regras do chão.
+        static MouseCursorKind CursorFor(bool over, bool walkable, TargetKind kind, bool pressed)
+        {
+            switch (kind)
+            {
+                case TargetKind.Monster: return MouseCursorKind.Attack;
+                case TargetKind.Npc: return MouseCursorKind.Talk;
+                case TargetKind.Item: return MouseCursorKind.Pick;
+                case TargetKind.Portal: return MouseCursorKind.Door;
+            }
+            if (over && !walkable) return MouseCursorKind.NoWalk;
+            return pressed ? MouseCursorKind.Click : MouseCursorKind.Default;
+        }
+
+        bool IsPointerOverUiOrOutside()
+        {
+            if (_actions == null) return false;
+            var pointer = _position.ReadValue<Vector2>();
+            var camera = ViewCamera();
+            var window = camera != null ? camera.pixelRect : new Rect(0f, 0f, Screen.width, Screen.height);
+            return !window.Contains(pointer) || IsBlocked(pointer);
+        }
 
         void PressCancel(Vector2 pointer)
         {
@@ -312,17 +358,14 @@ namespace Uninarok.World.View
             own.RequestWalk(x, y);
         }
 
-        // The cell when it is walkable, the forbidden cursor when it is not (FR-11); nothing when the mouse is over no cell.
-        // Over a monster: the attack cursor and no cell (SPEC-0011 FR-2).
-        void Mark(bool over, bool walkable, int x, int y, bool monster)
+        // PLAN-0021 4.5: a célula é marcada quando andável e o alvo não toma o aperto (monstro, item ou NPC).
+        void Mark(bool over, bool walkable, int x, int y, TargetKind kind)
         {
             if (Cursor != null)
             {
-                if (over && walkable && !monster) Cursor.Show(x, y);
+                if (over && walkable && !TargetRules.TakesPress(kind)) Cursor.Show(x, y);
                 else Cursor.Hide();
             }
-            if (Mouse != null)
-                Mouse.Kind = monster ? MouseCursorKind.Attack : over && !walkable ? MouseCursorKind.NoWalk : MouseCursorKind.Default;
             if (SkillCursor != null)
             {
                 var use = SkillUse?.Invoke();

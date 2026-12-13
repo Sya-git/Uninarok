@@ -106,7 +106,7 @@
 - [x] **T3.2** [quick] Adiciona `RoCameraInput.Rotating` (só leitura): verdadeiro durante o arrasto com o botão direito que não começou sobre a UI. (FR-2)
   *Done when:* o projeto compila e `Rotating` fica verdadeiro só durante o arrasto direito iniciado fora da UI.
 
-- [ ] **T3.3** [core] `OwnInput` escolhe o cursor pela precedência do plano §4.5 (rotação; UI ou fora da janela = `Default`, inclusive com skill armada; skill = `ShowAction`; `PlayOnce` em curso; alvo; não andável = `NoWalk`; botão apertado = `Click`; resto = `Default`). `CellCursor` só em célula andável com alvo que não é monstro, item nem NPC. Pegar item toca `PlayOnce(Pick)`. Escreve `OwnInput_CursorPerTarget` e `OwnInput_Cursor_RotateOverUiSkillPrecedence` (EditMode, sem `Ignore`). (FR-1, FR-2)
+- [x] **T3.3** [core] `OwnInput` escolhe o cursor pela precedência do plano §4.5 (rotação; UI ou fora da janela = `Default`, inclusive com skill armada; skill = `ShowAction`; `PlayOnce` em curso; alvo; não andável = `NoWalk`; botão apertado = `Click`; resto = `Default`). `CellCursor` só em célula andável com alvo que não é monstro, item nem NPC. Pegar item toca `PlayOnce(Pick)`. Escreve `OwnInput_CursorPerTarget` e `OwnInput_Cursor_RotateOverUiSkillPrecedence` (EditMode, sem `Ignore`). (FR-1, FR-2)
   *Done when:* os dois testes passam e a tabela de precedência do plano §4.5 é coberta por caso de teste.
 
 - [ ] **T3.4** [core] TF: escreve `OwnCombat_SendPickUp_FacesItem` (EditMode) com um stub de `OwnCharacter.Face(int x, int y)`. `[Ignore("pending T3.5")]`. (FR-12)
