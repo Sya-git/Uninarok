@@ -94,6 +94,7 @@ namespace Uninarok.Networking.Tests
         [TestCase((short)1, PinGate.Enter)]
         [TestCase((short)2, PinGate.Create)]
         [TestCase((short)3, PinGate.Change)]
+        [TestCase((short)4, PinGate.Create)]        // PINCODE_NEW do rAthena
         [TestCase((short)7, PinGate.Passed)]
         public void LoginState_SetsTheGate(short state, PinGate expected)
         {
@@ -286,6 +287,46 @@ namespace Uninarok.Networking.Tests
 
             Assert.AreEqual(PinGate.Change, Gate);
             Assert.AreEqual((PinGate.Change, PinError.Wrong), _changes[_changes.Count - 1]);
+        }
+
+        // ---- 2 e 4 depois do passo fixado (FR-7, FR-8) ----
+
+        [TestCase((short)1, PinGate.Enter, (short)2)]       // Hercules: 0x08B9 atrasado e depois a resposta ao 0x08C5
+        [TestCase((short)1, PinGate.Enter, (short)4)]
+        [TestCase((short)3, PinGate.Change, (short)2)]
+        [TestCase((short)0, PinGate.Passed, (short)2)]
+        public void LateCreateState_KeepsTheFixedStep_AndUpdatesTheSeed(short first, PinGate gate, short late)
+        {
+            ToCharSelection();
+            Advance(1.1);
+            _client.Deliver(TestPackets.PinLoginState(first, 111));
+            _client.Deliver(TestPackets.PinLoginState(late, 222));
+
+            Assert.AreEqual(gate, Gate);
+            Assert.AreEqual(222u, _flow.Character.PinSeed);
+            Assert.AreEqual((gate, PinError.None), _changes[_changes.Count - 1]);
+        }
+
+        [TestCase((short)2)]
+        [TestCase((short)4)]
+        public void LateCreateState_AfterPassingByTimeout_StillOpensCreate(short state)
+        {
+            ToCharSelection();
+            Advance(1.1);
+            Advance(3.1);
+            _client.Deliver(TestPackets.PinLoginState(state));
+
+            Assert.AreEqual(PinGate.Create, Gate);
+        }
+
+        [Test]
+        public void NewSession_FreesTheStep()
+        {
+            ToGate(1);
+            _flow.ReturnToLogin();
+            ToGate(2);
+
+            Assert.AreEqual(PinGate.Create, Gate);
         }
 
         // ---- envio do PIN (FR-7, FR-8) ----

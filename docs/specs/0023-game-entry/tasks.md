@@ -210,6 +210,9 @@
 - [x] **T5.7** [quick] Rodar as suítes desta spec (`Networking.Tests`, `UI.Tests`, `Front.Tests`, `Front.PlayTests`) e buscar `pending T` nos testes. (todos)
   *Done when:* as suítes passam; a busca não encontra nenhum Ignore pendente desta spec.
 
+- [x] **T5.8** [core] Correção pós-implementação do portão de PIN: o estado 4 do rAthena (`PINCODE_NEW`) vale como `Create`; depois que um estado fixou o passo, um 2 ou 4 posterior só atualiza o seed (plano §4.4). (FR-7, FR-8)
+  *Done when:* os casos novos de `PinGateTests` (estado 4, 2/4 atrasado, nova sessão) passam com o restante de `Networking.Tests`.
+
 ---
 
 ## Acceptance by the owner (not tasks)

@@ -39,7 +39,7 @@
 | FR-4 | M | Login recusado mostra a mensagem do cliente para o motivo (senha errada, conta inexistente, bloqueada até uma data, servidor cheio etc.) e volta ao login, sem nova tentativa automática. | Senha errada mostra o aviso e permite digitar de novo. | Implementado |
 | FR-5 | S | O endereço do servidor de login é configurável sem recompilar o jogo. | Trocar o endereço muda o servidor acessado. | Implementado |
 | FR-6 | M | A lista de servidores mostra o nome e a lotação ou estado de cada um. Escolhe-se por duplo clique ou `Enter`. Cancelar volta ao login. | A lista de um Hercules local mostra o servidor e leva aos personagens. | Implementado |
-| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. Cancelar a janela volta ao login. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Implementado |
+| FR-7 | M | Quando o servidor pede o PIN, uma janela o recebe por 4 cliques em botões numéricos, em ordem embaralhada. PIN errado mostra um aviso. Após 3 erros o jogador é desconectado. O cliente pergunta ao servidor o estado do PIN; sem PIN ativo, ou sem resposta, segue sem a janela. Cancelar a janela volta ao login. Uma resposta atrasada do servidor não troca o que a janela já pede. | Com o PIN ligado, os personagens só ficam utilizáveis após o PIN certo. | Implementado |
 | FR-8 | M | O servidor pode pedir a criação de um PIN (digitado duas vezes) ou a troca de um vencido (antigo e novo). PIN recusado por ser fraco mostra o motivo. | Uma conta sem PIN cria um e o usa no próximo login. | Implementado |
 | FR-9 | M | A seleção mostra os slots em uma grade de 5 × 3 por página, com setas de página. Cada personagem aparece com sua aparência e nome. O número de slots vem do servidor; slot que a conta não pode usar aparece trancado. | Uma conta com 9 slots mostra os demais trancados. | Implementado |
 | FR-10 | M | O painel mostra, do personagem selecionado: mapa, classe, nível, EXP, HP, SP e os 6 atributos. | Os valores são iguais aos do servidor. | Implementado |
@@ -79,3 +79,4 @@ Nenhuma em aberto.
 <!-- Only after the first approval. One row per revision; FR ids are never renumbered. -->
 | Date | Change | FRs affected |
 |---|---|---|
+| 2026-12-13 | Correção pós-implementação: o pedido de criação de PIN do rAthena é atendido, e uma resposta atrasada não troca o passo do PIN. | FR-7, FR-8 |

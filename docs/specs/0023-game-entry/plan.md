@@ -160,7 +160,8 @@ public static class PinScramble
 
 - O teclado mostra `table[j]` no botão `j`; o clique acrescenta o caractere `j` ao que será enviado. O cliente nunca guarda os dígitos do PIN. O buffer é zerado após o envio.
 - Toda `0x08B9`, `0x0AE9` e `0x08BF` atualiza o `PinSeed`; a ordem dos botões muda junto.
-- Estados de `0x08B9`/`0x0AE9`: `0`, `7` para `Passed`; `1` para `Enter`; `2` para `Create`; `3` para `Change`; `8` mantém `Enter` com `Wrong`; `5` mantém o passo atual com `Weak`.
+- Estados de `0x08B9`/`0x0AE9`: `0`, `7` para `Passed`; `1` para `Enter`; `2` e `4` (rAthena, `PINCODE_NEW`) para `Create`; `3` para `Change`; `8` mantém `Enter` com `Wrong`; `5` mantém o passo atual com `Weak`.
+- Depois que um estado do servidor fixou o passo, um `2` ou `4` posterior não o troca: só atualiza o seed. É o caso da `0x08B9` do Hercules com mais de 1 s de atraso, seguida da resposta "criar PIN" ao `0x08C5`. Uma nova sessão no servidor de personagens libera o passo; o `Passed` por falta de resposta não o fixa.
 - `0x08BB`/`0x08BF` com sucesso: o servidor manda `ASK` em seguida. Falha mostra o motivo e mantém o passo (na troca, o servidor volta a `ASK`).
 - Criação pede o PIN duas vezes e compara as posições antes de enviar. Troca pede antigo e novo.
 - Obtenção do estado: ao receber a lista, o cliente espera `PinPushGraceSeconds` (1 s) pela `0x08B9` espontânea (Hercules). Sem ela, envia `0x08C5` (rAthena). Sem resposta em `PinReplySeconds` (3 s), `Passed`. Os dois prazos ficam em `NetworkSettings`. Não se envia `0x08C5` quando o estado já chegou, porque o Hercules responde sempre "criar PIN".
@@ -396,6 +397,7 @@ Satisfies FR-3, FR-7, FR-20.
 | `StreamingAssets/server.json` (FR-5) | Argumento de linha de comando (exige editar atalho); `PlayerPrefs` (sem como editar); ScriptableObject (exige rebuild); `clientinfo.xml` do RO (não vai no build) |
 | Tela derivada do `FlowState` no `FrontController` | Cena por tela (ONDA-1: cena única); pilha própria de telas (duplica o estado do fluxo) |
 | Esperar a `0x08B9` e só então perguntar com `0x08C5` | Perguntar sempre: o Hercules responde "criar PIN" mesmo com PIN existente |
+| `2`/`4` só definem o passo se nenhum estado o fixou antes (correção T5.8, FR-7, FR-8); `4` vale como `Create` (no Hercules o valor não é enviado) | Ignorar a resposta ao `0x08C5`: no rAthena ela é o estado verdadeiro. Aumentar a graça: só reduz a chance |
 | Cancelar no PIN volta ao login (FR-7) | Janela sem saída: o jogador ficaria preso |
 | Operações da seleção com `Pending` no manager | Um `FlowState` por operação: afeta todos os consumidores do estado |
 | Prazo de exclusão em `SessionContext.DeleteDeadlines`, em tempo do `IClock` | Guardar o valor cru do servidor: a tela teria de saber qual dos dois formatos veio e quando chegou |
@@ -412,7 +414,7 @@ Satisfies FR-3, FR-7, FR-20.
 - Imagens do teclado de PIN e conjunto do fundo de login não confirmados.
 - Estilos de cabelo 13 a 23 usam o número do arquivo como id; validar contra os sprites do catálogo e o limite do servidor.
 - A faixa de login `01` é suposição da spec; depende de confirmação no cliente original.
-- A graça de 1 s pode ser curta em rede lenta com Hercules; a `0x08B9` tardia ainda é aplicada e reabre o PIN.
+- A graça de 1 s pode ser curta em rede lenta com Hercules; a `0x08B9` tardia ainda é aplicada e reabre o PIN, e a resposta ao `0x08C5` que vem depois não troca o passo.
 
 ## 10. Traceability
 

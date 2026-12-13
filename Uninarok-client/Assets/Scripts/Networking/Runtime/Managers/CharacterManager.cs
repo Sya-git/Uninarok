@@ -53,6 +53,7 @@ namespace Uninarok.Networking.Managers
         private enum PinWait : byte { None, Push, Reply }
         private PinWait _pinWait;
         private long _pinDeadlineAt;
+        private bool _pinStepFromServer;    // um estado do servidor já fixou o passo (o prazo vencido não fixa)
 
         /// <param name="unixNowSeconds">Relógio Unix usado para o prazo de exclusão; padrão: o do sistema (SPEC-0023 plan 4.5).</param>
         public CharacterManager(INetworkClient client, SessionContext context, NetworkSettings settings, IClock clock,
@@ -135,6 +136,7 @@ namespace Uninarok.Networking.Managers
             PinGate = PinGate.Waiting;
             PinSeed = 0;
             _pinWait = PinWait.None;
+            _pinStepFromServer = false;
             LastCreationFailure = -1;
             LastMapEnterRefusal = -1;
             Pending = CharacterRequest.None;
@@ -386,7 +388,11 @@ namespace Uninarok.Networking.Managers
                 case 0:
                 case 7: gate = PinGate.Passed; break;
                 case 1: gate = PinGate.Enter; break;
-                case 2: gate = PinGate.Create; break;
+                case 2:                                             // Hercules: "criar PIN", também a resposta fixa ao 0x08C5
+                case 4:                                             // rAthena: PINCODE_NEW, criar PIN
+                    // Um 0x08B9 atrasado já fixou o passo: a resposta ao 0x08C5 que vem depois só troca a seed.
+                    if (!_pinStepFromServer) gate = PinGate.Create;
+                    break;
                 case 3: gate = PinGate.Change; break;
                 case 5: error = PinError.Weak; definesStep = false; break;
                 case 8:
@@ -400,7 +406,11 @@ namespace Uninarok.Networking.Managers
                     break;
             }
 
-            if (definesStep) _pinWait = PinWait.None;
+            if (definesStep)
+            {
+                _pinWait = PinWait.None;
+                _pinStepFromServer = true;
+            }
             PinSeed = unchecked((uint)seed);
             PinState = (PinState)state;
             // O portão é atualizado antes do PinStateChanged: quem o escuta já pode pedir personagem.
