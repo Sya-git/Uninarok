@@ -22,10 +22,13 @@ namespace Uninarok.CameraRig
         InputAction _drag, _delta, _position, _zoom, _tiltModifier, _zoomModifier;
         double _lastPress = double.NegativeInfinity;
         Vector2 _lastPressAt;
-        bool _blockedDrag;
+        bool _blockedDrag, _rotating;
 
         /// <summary>When it returns true, presses and the wheel belong to something else (a panel under the pointer); a drag already going on goes on.</summary>
         public System.Func<Vector2, bool> Blocked { get; set; }
+
+        /// <summary>Arrasto direito em curso que não começou sobre a UI (SPEC-0021 FR-2); só leitura, o cursor usa para mostrar a rotação.</summary>
+        public bool Rotating => _rotating;
 
         void OnEnable() => Bind();
 
@@ -49,12 +52,14 @@ namespace Uninarok.CameraRig
         {
             _map?.Disable();
             _map = null;
+            _rotating = false;
         }
 
         void Update() => Step(Time.unscaledTimeAsDouble, new Vector2(Screen.width, Screen.height));
 
         internal void Step(double now, Vector2 screen)
         {
+            _rotating = false;
             if (_map == null || _camera == null || _camera.Settings == null || screen.x <= 0f || screen.y <= 0f) return;
             var s = _camera.Settings;
             var position = _position.ReadValue<Vector2>();
@@ -87,6 +92,7 @@ namespace Uninarok.CameraRig
                 else if (zoom) _camera.Zoom(-delta.y / screen.y * s.CtrlDragZoomPerScreenHeight);
                 else _camera.Turn(delta.x / screen.x * s.TurnDegreesPerScreenWidth);
             }
+            _rotating = _drag.IsPressed() && !_blockedDrag;
 
             float wheel = _zoom.ReadValue<float>();
             if (wheel != 0f && !blocked) _camera.Zoom(-Notches(wheel) * s.WheelStep);
