@@ -131,6 +131,7 @@ namespace Uninarok.World
             SkillUse = new OwnSkillUse(this, client, _flow);
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
+            Names = new UnitNames(this, client);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -169,6 +170,9 @@ namespace Uninarok.World
 
         /// <summary>Os atalhos do personagem próprio, mantidos entre mapas (SPEC-0020 FR-6).</summary>
         public OwnHotkeys Hotkeys { get; }
+
+        /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
+        public UnitNames Names { get; }
 
         /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
         public int CharacterId => _flow.Context.CharacterId;
@@ -338,6 +342,7 @@ namespace Uninarok.World
             SkillTimeline?.Clear();
             SkillTimeline?.Use(null, SkillUnits, Casts, Timeline);
             Preloads?.OnMapEnded();
+            Names.Reset();
             var model = Model;
             if (model == null) return;
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -441,6 +446,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onItemFall);
             _subscriptions.Add(_onItemGone);
             _subscriptions.Add(_onParameter);
+            Names.Register(_subscriptions);
         }
 
         // ---- handlers ----

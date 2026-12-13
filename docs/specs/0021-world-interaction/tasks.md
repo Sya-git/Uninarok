@@ -135,7 +135,7 @@
 - [x] **T4.6** [critical] Implementa `UnitNames` (`WorldSession.Names`, plano §4.6): `Register(Subscriptions)` com os tratadores de `UNIT_NAME_ACK` e `UNIT_NAME_ACK_NPC`; `Request(id)` com no máximo 1 pedido por segundo por id; respostas não pedidas atualizam o cache; `TryGet` só devolve dado se a `Generation` do slot ainda é a da entrada; `Reset()` zera tudo. Mantém o dado em cache enquanto espera a resposta; sem nome, sem repetir por frame. Remove o `Ignore`. (FR-7, FR-8, FR-10)
   *Done when:* `UnitNames_Throttle_Push_Generation_Reset` passa, incluindo o caso de unidade que sai e volta com outra geração.
 
-- [ ] **T4.7** [quick] Liga `UnitNames` em `WorldSession`: campo `Names`, `Register` em `Subscribe()` e `Reset()` dentro de `EndMap`. Nenhum tratador novo no `WorldSession`. (FR-7, FR-8)
+- [x] **T4.7** [quick] Liga `UnitNames` em `WorldSession`: campo `Names`, `Register` em `Subscribe()` e `Reset()` dentro de `EndMap`. Nenhum tratador novo no `WorldSession`. (FR-7, FR-8)
   *Done when:* o projeto compila e as duas linhas estão nos lugares indicados.
 
 - [ ] **T4.8** [core] TF: escreve `TargetNameFormat_PlayerGuildPartyTitle`, `_HashSuffix`, `_MobHp` e `_Item` (EditMode), com stub de `TargetNameFormat`. `[Ignore("pending T4.9")]`. (FR-7, FR-8, FR-9)
