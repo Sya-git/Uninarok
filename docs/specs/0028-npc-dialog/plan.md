@@ -186,6 +186,7 @@ Regras:
 - **Barra de progresso (FR-12, H10):** `0x02F0` guarda a duração pendente; o primeiro `Tick` depois dele fixa o prazo (`now + seconds`, assim nunca responde antes); vencido o prazo, envia `0x02F1` uma vez, em `InGame` e com o próprio vivo (senão espera). `0x02F2` descarta. A pendência não é parte da conversa: não abre caixa, não liga a trava e sobrevive à troca de mapa (`Close` não a apaga, só `Reset`).
 - Cada ação do jogador exige o `Prompt` correspondente, envia e só então volta a `None`; assim um duplo `Enter` não envia duas vezes. `Send` falso: o pedido continua na tela.
 - A primeira transição para `IsOpen` liga `ActionLock.NpcDialog`; `Close()` desliga.
+- Se, depois de uma resposta, não houver caixa nem pedido (menu ou entrada sem fala antes), o modelo chama `Close()` e solta a trava; o próximo pacote de diálogo reabre a conversa (D18).
 
 Ligações no `WorldSession` (só linhas curtas): criar no construtor; `Register` no `Subscribe()`; `FlushPendingClose()` quando `OnStateChanged` recebe `InGame`; `Reset()` no ramo que sai do servidor de mapa; `Close()` em `EndMap()` (troca de mapa, FR-9) e em `OnVanish` quando o próprio personagem morre (FR-9, H7).
 
@@ -336,6 +337,7 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 | D15 | Fundo das caixas desenhado em USS | Usar `win_msgbox.bmp`, `basic_interface/dialog_*` ou `type_dialog_*` | Nenhum é identificável pelo nome como a caixa do NPC; o responsável confere o visual (spec §5) |
 | D16 | Endereço da ilustração sem extensão; `.bmp` vence o `.png` de mesmo nome | Extensão no endereço | Os scripts costumam mandar o nome sem extensão, e o `Context.Texture` já dá a mesma saída às duas (0002, D19) |
 | D17 | O armazém fecha com `0x0193` (2026-12-13, aprovado pelo responsável) | `0x00F7`, como o plano dizia | Em 20220406, Hercules (`packets.h` 367 e 641) e rAthena (`clif_packetdb.hpp` 503 e 1209) leem `0x00F7` como retirada de item, de 17 bytes |
+| D18 | Responder um pedido sem caixa encerra a conversa e solta a trava (2026-12-13, aprovado pelo responsável) | Manter a trava até o servidor mandar algo | Um script que termina sem `close` não envia mais nada, e o personagem ficaria preso sem nada na tela |
 
 ## 9. Risks
 
