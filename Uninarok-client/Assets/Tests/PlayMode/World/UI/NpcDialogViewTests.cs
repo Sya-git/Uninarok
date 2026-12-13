@@ -1,16 +1,24 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
 using Uninarok.World.UI;
+using Uninarok.World.View;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0028 FR-5, FR-6, FR-10 (PLAN-0028 4.5 e 6): as vistas da conversa com NPCs, em um painel real.
+    // SPEC-0028 FR-1 a FR-7, FR-10, FR-12 (PLAN-0028 4.5, 4.6 e 6): as vistas e o binder da conversa com NPCs, em um painel
+    // real e sem servidor.
     public class NpcDialogViewTests
     {
         sealed class Positions : IWindowPositionStore
@@ -327,6 +335,177 @@ namespace Uninarok.World.PlayTests
             input.Refresh(NpcPrompt.Close);
             yield return Frames();
             Assert.IsFalse(keyboard.Captured);
+        }
+
+        const uint NpcId = 0x06000123;
+
+        sealed class Illustrations : INpcIllustrationSource, IDisposable
+        {
+            public Sprite Sprite;
+            public string Address;
+            public int Released;
+
+            public IDisposable Load(string address, Action<Sprite, string> done)
+            {
+                Address = address;
+                done(Sprite, null);
+                return this;
+            }
+
+            public void Dispose() => Released++;
+        }
+
+        static byte[] Payload(uint npc, string text = null)
+        {
+            var bytes = new List<byte>(BitConverter.GetBytes(npc));
+            if (text != null)
+            {
+                bytes.AddRange(Encoding.ASCII.GetBytes(text));
+                bytes.Add(0);
+            }
+            return bytes.ToArray();
+        }
+
+        // O clique no NPC é do OwnInput (coberto por OwnInputTests): aqui só o evento dele é levantado.
+        static void PressNpc(OwnInput input, uint npc)
+        {
+            FieldInfo pressed = typeof(OwnInput).GetField("NpcPressed", BindingFlags.Instance | BindingFlags.NonPublic);
+            ((Action<uint>)pressed.GetValue(input))?.Invoke(npc);
+        }
+
+        static bool Shown(VisualElement element) => element.resolvedStyle.display == DisplayStyle.Flex;
+
+        [UnityTest]
+        public IEnumerator Binder_ClickOnNpcOpensTheBox_AndTheViewsAnswerTheModel()
+        {
+            var rig = new WorldBootstrapPlayTests.Rig();
+            var uiObject = new GameObject("UI Root");
+            var binderObject = new GameObject("Npc Dialog Binder");
+            var settings = ScriptableObject.CreateInstance<UiSettings>();
+            var texture = new Texture2D(40, 60);
+            var illustrations = new Illustrations
+            {
+                Sprite = Sprite.Create(texture, new Rect(0f, 0f, 40f, 60f), Vector2.zero),
+            };
+            try
+            {
+                uiObject.SetActive(false);
+                uiObject.AddComponent<UIDocument>().panelSettings =
+                    AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+                var root = uiObject.AddComponent<UiRoot>();
+                root.settings = settings;
+                uiObject.SetActive(true);
+
+                LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
+                rig.Enter("nowhere.gat");
+                yield return rig.WaitInGame();
+
+                binderObject.SetActive(false);
+                var input = binderObject.AddComponent<OwnInput>();
+                var binder = binderObject.AddComponent<NpcDialogBinder>();
+                binder.World = rig.World;
+                binder.Input = input;
+                binder.Root = root;
+                binder.Styles = _styles;
+                binder.UseIllustrations(new NpcIllustrationCache(illustrations));
+                binderObject.SetActive(true);
+                yield return Frames();
+                Assert.IsFalse(Shown(binder.TextBox.Box), "sem conversa, escondida");
+
+                rig.Client.ClearRecords();
+                byte[] LastSent() => rig.Client.Sent[rig.Client.Sent.Count - 1].Bytes;
+                void AssertSent(int id, string what)
+                {
+                    Assert.IsNotEmpty(rig.Client.Sent, what);
+                    Assert.AreEqual(id, BitConverter.ToUInt16(LastSent(), 0), what);
+                    rig.Client.ClearRecords();
+                }
+
+                // FR-1 a FR-3: o clique fala com o NPC, e a resposta abre a caixa já formatada.
+                PressNpc(input, NpcId);
+                AssertSent(0x0090, "clique no NPC");
+                rig.Client.Deliver(new NPC_DIALOG_TEXT(
+                    Payload(NpcId, "^FF0000Go to <NAVI>Prontera<INFO>1,2</INFO></NAVI> <b>")));
+                rig.Client.Deliver(new NPC_DIALOG_NEXT(Payload(NpcId)));
+                yield return Frames();
+                Assert.IsTrue(Shown(binder.TextBox.Box), "a caixa abre");
+                Assert.AreEqual("<color=#FF0000>Go to Prontera <noparse><</noparse>b></color>", binder.TextBox.Text.text);
+
+                yield return Click(binder.TextBox.NextButton);
+                AssertSent(0x00B9, "Avançar");
+                Assert.IsEmpty(binder.TextBox.Text.text);
+
+                // FR-5: as opções também passam pela formatação.
+                rig.Client.Deliver(new NPC_DIALOG_MENU(Payload(NpcId, "^0000FFYes::<URL>No<INFO>x</INFO></URL>")));
+                yield return Frames();
+                Assert.IsTrue(Shown(binder.Menu.Box));
+                Assert.AreEqual(2, binder.Menu.Rows.Count);
+                Assert.AreEqual("<color=#0000FF>Yes</color>", binder.Menu.Rows[0].text);
+                Assert.AreEqual("No", binder.Menu.Rows[1].text);
+                yield return Click(binder.Menu.OkButton);
+                AssertSent(0x00B8, "OK do menu");
+                Assert.IsFalse(Shown(binder.Menu.Box));
+
+                // FR-6
+                rig.Client.Deliver(new NPC_INPUT_NUMBER(Payload(NpcId)));
+                yield return Frames();
+                Assert.IsTrue(Shown(binder.InputBox.Box));
+                Assert.IsTrue(root.Keyboard.Captured);
+                binder.InputBox.Field.value = "12";
+                yield return Click(binder.InputBox.OkButton);
+                AssertSent(0x0143, "número");
+                Assert.IsFalse(Shown(binder.InputBox.Box));
+
+                rig.Client.Deliver(new NPC_INPUT_TEXT(Payload(NpcId)));
+                yield return Frames();
+                binder.InputBox.Field.value = "abc";
+                yield return Click(binder.InputBox.OkButton);
+                AssertSent(0x01D5, "texto");
+
+                // FR-7
+                var image = new byte[65];
+                Encoding.ASCII.GetBytes("Kafra.bmp").CopyTo(image, 0);
+                image[64] = 2;
+                rig.Client.Deliver(new NPC_ILLUSTRATION(image));
+                yield return Frames();
+                Assert.AreEqual("npc-illust/kafra", illustrations.Address);
+                Assert.IsTrue(Shown(binder.IllustrationView.Image));
+
+                rig.Client.Deliver(new NPC_DIALOG_CLOSE(Payload(NpcId)));
+                yield return Frames();
+                yield return Click(binder.TextBox.CloseButton);
+                AssertSent(0x0146, "Fechar");
+                Assert.IsFalse(Shown(binder.TextBox.Box));
+                Assert.IsFalse(Shown(binder.IllustrationView.Image), "o fim da conversa tira a ilustração");
+                Assert.AreEqual(1, illustrations.Released);
+
+                rig.Client.Deliver(new NPC_DIALOG_MENU(Payload(NpcId, "A")));
+                yield return Frames();
+                yield return Click(binder.Menu.CancelButton);
+                AssertSent(0x00B8, "Cancelar");
+                Assert.IsFalse(Shown(binder.Menu.Box));
+
+                // FR-12: o binder chama o Tick.
+                rig.Client.Deliver(new PROGRESS_BAR(new byte[8]));
+                yield return Frames();
+                AssertSent(0x02F1, "barra de progresso");
+
+                // Destruído com a entrada aberta, o binder solta o teclado.
+                rig.Client.Deliver(new NPC_INPUT_TEXT(Payload(NpcId)));
+                yield return Frames();
+                Object.Destroy(binderObject);
+                yield return Frames();
+                Assert.IsFalse(root.Keyboard.Captured);
+            }
+            finally
+            {
+                Object.Destroy(binderObject);
+                Object.Destroy(uiObject);
+                rig.Dispose();
+                Object.Destroy(illustrations.Sprite);
+                Object.Destroy(texture);
+                Object.Destroy(settings);
+            }
         }
     }
 }
