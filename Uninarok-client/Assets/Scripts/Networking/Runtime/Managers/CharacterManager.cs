@@ -5,6 +5,7 @@ using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Character;
+using Uninarok.Networking.Packets.In.Login;
 using Uninarok.Networking.Packets.Out.Character;
 
 namespace Uninarok.Networking.Managers
@@ -41,6 +42,7 @@ namespace Uninarok.Networking.Managers
         private readonly PacketHandler<CHARACTER_DELETE_ACCEPTED> _onDeleteAccepted;
         private readonly PacketHandler<CHARACTER_DELETE_CANCELLED> _onDeleteCancelled;
         private readonly PacketHandler<CHARACTER_SLOT_MOVED> _onSlotMoved;
+        private readonly PacketHandler<LOGIN_SERVER_NOTICE> _onNotice;
 
         // Keepalive: runs from OnConnected until Exit. The first Tick after OnConnected schedules the first ping.
         private bool _keepaliveActive;
@@ -77,6 +79,7 @@ namespace Uninarok.Networking.Managers
             _onDeleteAccepted = OnDeleteAccepted;
             _onDeleteCancelled = OnDeleteCancelled;
             _onSlotMoved = OnSlotMoved;
+            _onNotice = OnNotice;
         }
 
         /// <summary><see cref="Managers.PinState.Unknown"/> on <see cref="Enter"/> and until the server reports it: never a default zero.</summary>
@@ -118,8 +121,13 @@ namespace Uninarok.Networking.Managers
         public event Action<byte> CreationFailed;
         /// <summary><c>Context.Map</c> and <c>Context.CharacterId</c> are filled: connect to the map server.</summary>
         public event Action MapServerAssigned;
-        /// <summary>The request to enter the map was refused; the flow returns to character selection.</summary>
+        /// <summary>
+        /// 0x006C. Depois de um pedido de entrada no mapa, o fluxo volta à seleção; antes da lista, o servidor recusou a
+        /// sessão e o fluxo falha (SPEC-0023 FR-4; plan 4.3).
+        /// </summary>
         public event Action<byte> MapEnterRefused;
+        /// <summary>0x0081: o servidor encerrou a sessão, com o código do motivo (SPEC-0023 FR-18; plan 4.3).</summary>
+        public event Action<byte> ServerNotice;
 
         public void Enter()
         {
@@ -147,6 +155,7 @@ namespace Uninarok.Networking.Managers
             _subscriptions.Add(_onDeleteAccepted);
             _subscriptions.Add(_onDeleteCancelled);
             _subscriptions.Add(_onSlotMoved);
+            _subscriptions.Add(_onNotice);
         }
 
         public void Exit()
@@ -334,6 +343,8 @@ namespace Uninarok.Networking.Managers
             LastMapEnterRefusal = p.ErrorCode;
             MapEnterRefused?.Invoke(p.ErrorCode);
         }
+
+        private void OnNotice(in LOGIN_SERVER_NOTICE p) => ServerNotice?.Invoke(p.ErrorCode);
 
         // ---- apoio ----
 

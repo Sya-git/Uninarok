@@ -51,6 +51,8 @@ namespace Uninarok.Networking.Flow
             Character.CreationFailed += OnCreationFailed;
             Character.MapServerAssigned += OnMapServerAssigned;
             Character.MapEnterRefused += OnMapEnterRefused;
+            Character.ServerNotice += OnServerNotice;
+            Zone.ServerNotice += OnServerNotice;
             Zone.Authenticated += OnAuthenticated;
             Zone.EnterRefused += OnEnterRefused;
             Zone.MapChangeOrdered += OnMapChangeOrdered;
@@ -135,8 +137,23 @@ namespace Uninarok.Networking.Flow
             return true;
         }
 
-        // SPEC-0023 plan 4.5: só a assinatura; a lógica vem nas tarefas T1.22 e T1.23.
-        public bool ReturnToLogin() => false;
+        /// <summary>
+        /// SPEC-0023 FR-6 (plan 4.5): da lista de servidores ou da seleção de volta a <see cref="FlowState.Idle"/>, sem
+        /// <see cref="Failure"/>. Fecha a conexão e descarta a sessão, como o <see cref="Reset"/>.
+        /// </summary>
+        public bool ReturnToLogin()
+        {
+            if (State != FlowState.ServerSelection && State != FlowState.CharSelection) { Reject("ReturnToLogin"); return false; }
+            _client.Disconnect();                                   // silencioso; na lista de servidores não há conexão
+            DeactivateManager();
+            ClearDeadline();
+            Context.Reset();
+            Failure = null;
+            SetState(FlowState.Idle);
+            return true;
+        }
+
+        // SPEC-0023 plan 4.5: só a assinatura; a lógica vem na tarefa T1.23.
         public bool DeleteCharacter(int charId) => false;
         public bool CancelDelete(int charId) => false;
         public bool ConfirmDelete(int charId, ReadOnlySpan<char> birthDate) => false;
@@ -187,6 +204,8 @@ namespace Uninarok.Networking.Flow
             Character.CreationFailed -= OnCreationFailed;
             Character.MapServerAssigned -= OnMapServerAssigned;
             Character.MapEnterRefused -= OnMapEnterRefused;
+            Character.ServerNotice -= OnServerNotice;
+            Zone.ServerNotice -= OnServerNotice;
             Zone.Authenticated -= OnAuthenticated;
             Zone.EnterRefused -= OnEnterRefused;
             Zone.MapChangeOrdered -= OnMapChangeOrdered;
@@ -222,29 +241,7 @@ namespace Uninarok.Networking.Flow
         private void OnDisconnected(ConnectionRole role, CloseInfo info)
         {
             if (_active == null || role != _activeRole) return;     // not the connection in use
-
-            switch (State)
-            {
-                case FlowState.LoggingIn:
-                case FlowState.ConnectingToChar:
-                case FlowState.CharSelection:
-                case FlowState.CreatingCharacter:
-                case FlowState.SelectingCharacter:
-                case FlowState.ConnectingToMap:
-                case FlowState.LoadingMap:
-                    DeactivateManager();
-                    ClearDeadline();
-                    Fail(CodeFor(info), info?.Message);
-                    break;
-
-                case FlowState.InGame:
-                    DeactivateManager();
-                    // A falha é preenchida antes da troca de estado, para quem escuta StateChanged (SPEC-0023 FR-18).
-                    Failure = new FlowFailure(CodeFor(info), info?.Message);
-                    NetLog.Warn("Flow disconnected in " + State + ": " + Failure.Value);
-                    SetState(FlowState.Disconnected);
-                    break;
-            }
+            EndSession(CodeFor(info), info?.Message);
         }
 
         private static FailureCode CodeFor(CloseInfo info)
@@ -272,14 +269,22 @@ namespace Uninarok.Networking.Flow
         private void OnLoginRefused(LoginRefusal refusal)
         {
             if (State != FlowState.LoggingIn) return;
+            // O 0x0081 não é uma recusa de login: vale o mesmo caminho dos outros servidores (SPEC-0023 plan 4.3).
+            if (refusal.Source == LoginRefusalSource.ServerNotice) { OnServerNotice((byte)refusal.ErrorCode); return; }
+
             _client.Disconnect();
-            DeactivateManager();
-            ClearDeadline();
-            // O 0x0081 não é uma recusa de login: o motivo dele é ServerNotice (SPEC-0023 plan 4.3).
-            ServerReason reason = refusal.Source == LoginRefusalSource.ServerNotice
-                ? default
-                : new ServerReason(ReasonSource.LoginRefusal, refusal.ErrorCode, in refusal.BlockDate);
-            Fail(FailureCode.LoginRefused, refusal.ToString(), in reason);     // no retry: the caller decides (FR-11)
+            var reason = new ServerReason(ReasonSource.LoginRefusal, refusal.ErrorCode, in refusal.BlockDate);
+            EndSession(FailureCode.LoginRefused, refusal.ToString(), in reason);     // no retry: the caller decides (FR-11)
+        }
+
+        // SPEC-0023 FR-18 (plan 4.3): o 0x0081 encerra o fluxo na hora, em qualquer servidor. A conexão é fechada aqui,
+        // então o fechamento que o servidor fizer depois é descartado e não troca o motivo.
+        private void OnServerNotice(byte code)
+        {
+            if (_active == null) return;
+            _client.Disconnect();
+            var reason = new ServerReason(ReasonSource.ServerNotice, code, default);
+            EndSession(FailureCode.RemoteClosed, "Server notice (code " + code + ")", in reason);
         }
 
         private void OnCharactersReceived()
@@ -300,9 +305,18 @@ namespace Uninarok.Networking.Flow
 
         private void OnMapEnterRefused(byte reason)
         {
-            if (State != FlowState.SelectingCharacter) return;
-            ClearDeadline();
-            SetState(FlowState.CharSelection);                      // the reason stays on Character.LastMapEnterRefusal
+            if (State == FlowState.SelectingCharacter)
+            {
+                ClearDeadline();
+                SetState(FlowState.CharSelection);                  // the reason stays on Character.LastMapEnterRefusal
+            }
+            else if (State == FlowState.ConnectingToChar)
+            {
+                // SPEC-0023 FR-4 (plan 4.3): antes da lista, o 0x006C recusa a sessão inteira.
+                _client.Disconnect();
+                var refusal = new ServerReason(ReasonSource.CharacterRefusal, reason, default);
+                EndSession(FailureCode.LoginRefused, "Character server refused the session (code " + reason + ")", in refusal);
+            }
         }
 
         private void OnMapServerAssigned()
@@ -434,6 +448,23 @@ namespace Uninarok.Networking.Flow
             DeactivateManager();
             ClearDeadline();
             Fail(code, message + " (" + State + ")");
+        }
+
+        // A sessão com o servidor atual acabou. No jogo vira Disconnected; antes disso, Failed. O manager é deixado antes da
+        // troca de estado, para quem escuta StateChanged já poder chamar Reset e um novo login.
+        private void EndSession(FailureCode code, string message, in ServerReason reason = default)
+        {
+            DeactivateManager();
+            ClearDeadline();
+            if (State != FlowState.InGame)
+            {
+                Fail(code, message, in reason);
+                return;
+            }
+            // A falha é preenchida antes da troca de estado, para quem escuta StateChanged (SPEC-0023 FR-18).
+            Failure = new FlowFailure(code, message, in reason);
+            NetLog.Warn("Flow disconnected in " + State + ": " + Failure.Value);
+            SetState(FlowState.Disconnected);
         }
 
         private void Fail(FailureCode code, string message, in ServerReason reason = default)

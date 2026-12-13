@@ -3,6 +3,7 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
+using Uninarok.Networking.Packets.In.Login;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Packets.Out.Map;
 
@@ -26,6 +27,7 @@ namespace Uninarok.Networking.Managers
         private readonly PacketHandler<SERVER_HEARTBEAT_RESPONSE> _onHeartbeatResponse;
         private readonly PacketHandler<MAP_CHANGE> _onMapChange;
         private readonly PacketHandler<MAP_SERVER_CHANGE> _onMapServerChange;
+        private readonly PacketHandler<LOGIN_SERVER_NOTICE> _onNotice;
 
         // The keepalive starts at SendMapLoaded (the session is InGame, spec section 6) and stops at Exit.
         private bool _heartbeatActive;
@@ -52,6 +54,7 @@ namespace Uninarok.Networking.Managers
             _onHeartbeatResponse = OnHeartbeatResponse;
             _onMapChange = OnMapChange;
             _onMapServerChange = OnMapServerChange;
+            _onNotice = OnNotice;
         }
 
         /// <summary>AUTHENTICATION_ACCEPTED was stored in <c>Context.Entry</c>.</summary>
@@ -59,6 +62,9 @@ namespace Uninarok.Networking.Managers
 
         /// <summary>The map server refused the entry (MAP_ENTRY_REFUSAL), with its reason code.</summary>
         public event Action<byte> EnterRefused;
+
+        /// <summary>0x0081: o servidor encerrou a sessão, com o código do motivo (SPEC-0023 FR-18; plan 4.3).</summary>
+        public event Action<byte> ServerNotice;
 
         /// <summary>
         /// The server answered the outstanding heartbeat: its tick, and the local times the request was sent and the answer was
@@ -88,6 +94,7 @@ namespace Uninarok.Networking.Managers
             _subscriptions.Add(_onHeartbeatResponse);
             _subscriptions.Add(_onMapChange);
             _subscriptions.Add(_onMapServerChange);
+            _subscriptions.Add(_onNotice);
         }
 
         public void Exit()
@@ -158,6 +165,8 @@ namespace Uninarok.Networking.Managers
         }
 
         private void OnRefusal(in MAP_ENTRY_REFUSAL p) => EnterRefused?.Invoke(p.ErrorCode);
+
+        private void OnNotice(in LOGIN_SERVER_NOTICE p) => ServerNotice?.Invoke(p.ErrorCode);
 
         private void OnMapChange(in MAP_CHANGE p)
         {

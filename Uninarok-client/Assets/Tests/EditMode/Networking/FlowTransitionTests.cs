@@ -193,18 +193,20 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void EachRefusalPacket_FailsTheLogin()
         {
-            foreach (var deliver in new Action[]
+            // SPEC-0023 plan 4.3: o 0x0081 não é recusa de login; usa RemoteClosed e o que o distingue é Reason.Source.
+            foreach (var (deliver, code, source) in new (Action, FailureCode, ReasonSource)[]
             {
-                () => _client.Deliver(TestPackets.Refusal(6)),
-                () => _client.Deliver(TestPackets.RefuseLogin3(0x0105)),
-                () => _client.Deliver(TestPackets.ServerNotice(8)),
+                (() => _client.Deliver(TestPackets.Refusal(6)), FailureCode.LoginRefused, ReasonSource.LoginRefusal),
+                (() => _client.Deliver(TestPackets.RefuseLogin3(0x0105)), FailureCode.LoginRefused, ReasonSource.LoginRefusal),
+                (() => _client.Deliver(TestPackets.ServerNotice(8)), FailureCode.RemoteClosed, ReasonSource.ServerNotice),
             })
             {
                 SetUp();
                 ToLoginConnected();
                 deliver();
                 Assert.AreEqual(FlowState.Failed, _flow.State);
-                Assert.AreEqual(FailureCode.LoginRefused, _flow.Failure.Value.Code);
+                Assert.AreEqual(code, _flow.Failure.Value.Code);
+                Assert.AreEqual(source, _flow.Failure.Value.Reason.Source);
                 StringAssert.Contains("code", _flow.Failure.Value.Message);
                 _flow.Dispose();
             }
@@ -1066,10 +1068,10 @@ namespace Uninarok.Networking.Tests
         [TestCase(FlowState.LoggingIn, ConnectionRole.Login, FlowState.Failed)]
         [TestCase(FlowState.ConnectingToChar, ConnectionRole.Character, FlowState.Failed)]
         [TestCase(FlowState.CharSelection, ConnectionRole.Character, FlowState.Failed)]
+        [TestCase(FlowState.CreatingCharacter, ConnectionRole.Character, FlowState.Failed)]
         [TestCase(FlowState.SelectingCharacter, ConnectionRole.Character, FlowState.Failed)]
         [TestCase(FlowState.LoadingMap, ConnectionRole.Map, FlowState.Failed)]
         [TestCase(FlowState.InGame, ConnectionRole.Map, FlowState.Disconnected)]
-        [Ignore("pending T1.22")]
         public void ServerNotice_EndsTheFlowAtOnce(FlowState from, ConnectionRole role, FlowState expected)
         {
             DriveTo(from);
@@ -1089,7 +1091,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- SPEC-0023 FR-4: 0x006C antes da seleção ----
 
-        [Test, Ignore("pending T1.22")]
+        [Test]
         public void CharacterRefused_WhileConnectingToChar_FailsTheFlow()
         {
             ToConnectingToChar();
@@ -1104,7 +1106,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- SPEC-0023 FR-6: voltar ao login ----
 
-        [Test, Ignore("pending T1.22")]
+        [Test]
         public void ReturnToLogin_FromServerSelection_GoesToIdle_WithoutFailure()
         {
             ToServerSelection();
@@ -1117,7 +1119,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(FlowState.LoggingIn, _flow.State);
         }
 
-        [Test, Ignore("pending T1.22")]
+        [Test]
         public void ReturnToLogin_FromCharSelection_ClosesTheConnection()
         {
             ToCharSelection();
@@ -1138,6 +1140,7 @@ namespace Uninarok.Networking.Tests
             _clock.AdvanceSeconds(100);
             _flow.Tick();
             Assert.AreEqual(0, _client.Sent.Count, "sem keepalive depois de sair");
+            Assert.AreEqual((0u, 0, 0), (_flow.Context.AccountId, _flow.Context.AuthCode, _flow.Context.Characters.Count), "a sessão anterior é descartada");
         }
 
         [TestCase(FlowState.LoggingIn)]
@@ -1147,7 +1150,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(FlowState.ConnectingToMap)]
         [TestCase(FlowState.LoadingMap)]
         [TestCase(FlowState.InGame)]
-        [Ignore("pending T1.22")]
         public void ReturnToLogin_InAnotherState_ReturnsFalse_AndChangesNothing(FlowState state)
         {
             DriveTo(state);
