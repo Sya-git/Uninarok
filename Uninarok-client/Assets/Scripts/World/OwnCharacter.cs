@@ -62,8 +62,20 @@ namespace Uninarok.World
         /// <summary>Algum <see cref="ActionLock"/> está ligado.</summary>
         public bool Locked => _locks != ActionLock.None;
 
-        /// <summary>Liga ou desliga um motivo de trava.</summary>
-        public void SetLock(ActionLock value, bool on) => _locks = on ? _locks | value : _locks & ~value;
+        /// <summary>
+        /// Liga ou desliga um motivo de trava. Ao passar de livre para travado, para o ataque pedido no servidor e esquece o
+        /// ataque, a coleta e a skill em andamento (PLAN-0028 4.3).
+        /// </summary>
+        public void SetLock(ActionLock value, bool on)
+        {
+            bool wasLocked = Locked;
+            _locks = on ? _locks | value : _locks & ~value;
+            if (wasLocked || !Locked) return;
+            var combat = _session.Combat;
+            if (combat.AttackRequested) _client.Send(new STOP_ATTACK());
+            combat.Cancel();
+            _session.SkillUse.Cancel();
+        }
 
         // ---- walk (FR-9) ----
 

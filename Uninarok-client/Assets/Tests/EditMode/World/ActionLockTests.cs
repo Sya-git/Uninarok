@@ -126,7 +126,7 @@ namespace Uninarok.World.Tests
 
         // ---- skill ----
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Skill_Locked_SendsNothing()
         {
             _r.Monster(MonsterA, Near, 200);
@@ -140,7 +140,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Skill_Unlocked_SendsAgain()
         {
             Lock();
@@ -151,7 +151,7 @@ namespace Uninarok.World.Tests
 
         // ---- a passagem de livre para travado ----
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Locking_StopsTheRequestedAttackOnce()
         {
             _r.Monster(MonsterA, Near, 200);
@@ -168,7 +168,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount, "já travado: nada mais");
         }
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Locking_WithoutAttackRequest_SendsNoStop()
         {
             Lock();
@@ -184,7 +184,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Locking_CancelsTheFetch()
         {
             GroundItem(160);
@@ -196,7 +196,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [Test, Ignore("pending T3.4")]
+        [Test]
         public void ActionLock_Locking_CancelsTheArmedSkill()
         {
             Assert.AreEqual(SkillUseResult.Armed, Skills.Choose(FireWall.Id));
@@ -205,8 +205,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
-        [TestCase(Near, SkillUseState.Requested, TestName = "ActionLock_Locking_CancelsTheSkill_Requested", IgnoreReason = "pending T3.4")]
-        [TestCase(Far, SkillUseState.Approaching, TestName = "ActionLock_Locking_CancelsTheSkill_Approaching", IgnoreReason = "pending T3.4")]
+        [TestCase(Near, SkillUseState.Requested, TestName = "ActionLock_Locking_CancelsTheSkill_Requested")]
+        [TestCase(Far, SkillUseState.Approaching, TestName = "ActionLock_Locking_CancelsTheSkill_Approaching")]
         public void ActionLock_Locking_CancelsTheSkill(int x, SkillUseState state)
         {
             _r.Monster(MonsterA, x, 200);
