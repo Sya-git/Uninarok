@@ -207,7 +207,7 @@
 - [x] **T5.6** [core] Montar em `Bootstrap.unity` o `FrontController`, o `FrontSkin` e a ligação com `UiRoot.Dialogs` e `UiRoot.Keyboard`, com a `main` já integrada à branch. (FR-1, FR-18)
   *Done when:* ao entrar em Play no editor, sem credenciais, a tela de login aparece; `Logs/Editor.log` não tem erro novo nem warning novo.
 
-- [ ] **T5.7** [quick] Rodar as suítes desta spec (`Networking.Tests`, `UI.Tests`, `Front.Tests`, `Front.PlayTests`) e buscar `pending T` nos testes. (todos)
+- [x] **T5.7** [quick] Rodar as suítes desta spec (`Networking.Tests`, `UI.Tests`, `Front.Tests`, `Front.PlayTests`) e buscar `pending T` nos testes. (todos)
   *Done when:* as suítes passam; a busca não encontra nenhum Ignore pendente desta spec.
 
 ---
