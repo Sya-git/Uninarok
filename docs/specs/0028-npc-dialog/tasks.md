@@ -93,7 +93,7 @@
 - [ ] **T4.2** [quick] (owner) Gerar `Data/UI/NpcSkin.asset` pelo menu, a partir do GRF. (FR-4)
   *Done when:* o asset existe; cada peça ausente gera um aviso, e nenhum erro aparece no console.
 
-- [ ] **T4.3** [core] Criar `RoNpcIllustrationImporter` (menu `Uninarok/RO Import/NPC illustrations`): converte os `.bmp` e `.png` de `texture/유저인터페이스/illust/` (ignora o resto, como `thumbs.db`) pelo `Context.Texture` (chave de cor) e registra no grupo Addressables `NpcIllustrations` com endereço `npc-illust/<nome em minúsculas, sem extensão>`; nome nas duas extensões gera só a entrada do `.bmp` (plano §4.7, D16). Atualizar `docs/editor-tools.md`. (FR-7)
+- [x] **T4.3** [core] Criar `RoNpcIllustrationImporter` (menu `Uninarok/RO Import/NPC illustrations`): converte os `.bmp` e `.png` de `texture/유저인터페이스/illust/` (ignora o resto, como `thumbs.db`) pelo `Context.Texture` (chave de cor) e registra no grupo Addressables `NpcIllustrations` com endereço `npc-illust/<nome em minúsculas, sem extensão>`; nome nas duas extensões gera só a entrada do `.bmp` (plano §4.7, D16). Atualizar `docs/editor-tools.md`. (FR-7)
   *Done when:* o menu aparece, o projeto compila e `docs/editor-tools.md` lista o menu.
 
 - [ ] **T4.4** [quick] (owner) Rodar o importador de ilustrações. (FR-7)
