@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Threading;
 using NUnit.Framework;
+using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets.Out.Map;
+using Uninarok.Networking.Text;
 using UnityEngine.TestTools.Constraints;
 
 namespace Uninarok.Networking.Tests
@@ -159,6 +163,51 @@ namespace Uninarok.Networking.Tests
                 0x03, 0x00,         // nível 3
             }, buf);
         }
+
+        // SPEC-0026 (plano 4.1 e 6, T1.1): o struct é achado pelo ID e construído por reflexão, para compilar antes dele.
+        // Os argumentos seguem a ordem dos campos na tabela 4.1.
+        private static byte[] SerializedById(int id, params object[] args)
+        {
+            Type type = typeof(WireText).Assembly.GetTypes().SingleOrDefault(t => t.GetCustomAttribute<OutPacketAttribute>()?.Id == id);
+            Assert.IsNotNull(type, $"nenhum pacote de saída registrado com o ID 0x{id:X4}");
+            ConstructorInfo ctor = type.GetConstructors().Single(c => c.GetParameters().Length == args.Length);
+            object[] values = ctor.GetParameters().Select((p, i) => Convert.ChangeType(args[i], p.ParameterType)).ToArray();
+            var packet = (IOutgoingPacket)ctor.Invoke(values);
+            var buf = new byte[packet.WireSize];
+            packet.Serialize(buf);
+            return buf;
+        }
+
+        [Test]
+        [Ignore("pending T1.4")]
+        public void USE_ITEM_WritesGoldenBytes() // FR-10: índice 5, conta 2000000
+            => Assert.AreEqual(new byte[] { 0x39, 0x04, 0x05, 0x00, 0x80, 0x84, 0x1E, 0x00 }, SerializedById(0x0439, 5, 2000000));
+
+        [Test]
+        [Ignore("pending T1.4")]
+        public void IDENTIFY_SELECT_WritesGoldenBytes() // FR-16: -1 cancela
+        {
+            Assert.AreEqual(new byte[] { 0x78, 0x01, 0x03, 0x00 }, SerializedById(0x0178, 3));
+            Assert.AreEqual(new byte[] { 0x78, 0x01, 0xFF, 0xFF }, SerializedById(0x0178, -1));
+        }
+
+        [Test]
+        [Ignore("pending T1.4")]
+        public void MOVE_ITEM_FAVORITE_WritesGoldenBytes() // FR-13: tipo 0 favorita, 1 volta ao normal
+        {
+            Assert.AreEqual(new byte[] { 0x07, 0x09, 0x05, 0x00, 0x00 }, SerializedById(0x0907, 5, 0));
+            Assert.AreEqual(new byte[] { 0x07, 0x09, 0x05, 0x00, 0x01 }, SerializedById(0x0907, 5, 1));
+        }
+
+        [Test]
+        [Ignore("pending T1.4")]
+        public void EQUIP_ITEM_WritesGoldenBytes() // FR-10: índice 4, local 0x200000
+            => Assert.AreEqual(new byte[] { 0x98, 0x09, 0x04, 0x00, 0x00, 0x00, 0x20, 0x00 }, SerializedById(0x0998, 4, 0x200000));
+
+        [Test]
+        [Ignore("pending T1.4")]
+        public void ONECLICK_IDENTIFY_WritesGoldenBytes() // FR-15
+            => Assert.AreEqual(new byte[] { 0x35, 0x0A, 0x07, 0x00 }, SerializedById(0x0A35, 7));
 
         [Test]
         public void ThrowingSerialize_LeavesNoPartialBytes_AndTheConnectionStaysUsable()

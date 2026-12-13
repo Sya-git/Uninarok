@@ -156,5 +156,45 @@ namespace Uninarok.Networking.Tests
 
         [Test]
         public void CharacterPageData_DeclaresItsSize() => AssertDeclared<CHARACTER_PAGE_DATA>(0x0B72, -1);
+
+        // SPEC-0026 (plano 4.1): pacotes do inventário, achados pelo ID para compilar antes dos structs.
+        private static void AssertDeclaredById(int id, int size, bool incoming)
+        {
+            var declared = AllPackets().Where(p => p.Id == id && p.Incoming == incoming).ToList();
+            Assert.AreEqual(1, declared.Count, $"0x{id:X4} must have exactly one packet struct");
+            Assert.AreEqual(size, declared[0].Size, $"0x{id:X4} size");
+            Assert.AreEqual(size, HerculesPacketTable.Instance.GetLength((ushort)id), $"0x{id:X4} differs from the Hercules table");
+        }
+
+        // 0x013C não tem struct: a janela o ignora, e só o tamanho da tabela importa (FR-4).
+        [Test]
+        [Ignore("pending T1.2")]
+        public void EquipArrow_IsFourBytesInTheTable() => Assert.AreEqual(4, HerculesPacketTable.Instance.GetLength(0x013C));
+
+        [TestCase(0x0B08, -1)]
+        [TestCase(0x0B0B, 4)]
+        [Ignore("pending T1.2")]
+        public void InventoryListBoundaryPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        [TestCase(0x0147, 39)]
+        [TestCase(0x0177, -1)]
+        [TestCase(0x0179, 5)]
+        [TestCase(0x01C8, 15)]
+        [TestCase(0x07FA, 8)]
+        [TestCase(0x0908, 5)]
+        [TestCase(0x0999, 11)]
+        [TestCase(0x099A, 9)]
+        [TestCase(0x0ADE, 6)]
+        [TestCase(0x0B18, 4)]
+        [Ignore("pending T1.3")]
+        public void InventoryResultPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        [TestCase(0x0178, 4)]
+        [TestCase(0x0439, 8)]
+        [TestCase(0x0907, 5)]
+        [TestCase(0x0998, 8)]
+        [TestCase(0x0A35, 4)]
+        [Ignore("pending T1.4")]
+        public void InventoryRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
     }
 }

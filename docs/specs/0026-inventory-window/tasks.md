@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **Notas desta spec**
 - Pré-requisitos já implementados (tarefa base, 0021, 0023, 0028): nenhuma tarefa os recria. Usar os nomes reais deles; se um nome real mudar o contrato do plano, a tarefa para e reporta.
@@ -17,7 +17,7 @@
 
 ## Fase 1: Pacotes (F1)
 
-- [ ] **T1.1** [core] Escrever primeiro os testes de pacote da §4.1 do plano em `PacketSizeTests`, `PacketDecodeTests` e `OutgoingTests`: um caso por ID e um caso de `ItemCards.Special` com `Card0` = `0x00FF`, `0x00FE`, `0xFF00` e um valor comum. Os casos usam só IDs e bytes sintéticos, para compilar sem os tipos novos; ficam `[Ignore("pending T1.2")]`, `"pending T1.3"` ou `"pending T1.4"`, conforme o grupo. (FR-4, FR-5, FR-6, FR-10, FR-13, FR-15, FR-16, FR-17)
+- [x] **T1.1** [core] Escrever primeiro os testes de pacote da §4.1 do plano em `PacketSizeTests`, `PacketDecodeTests` e `OutgoingTests`: um caso por ID e um caso de `ItemCards.Special` com `Card0` = `0x00FF`, `0x00FE`, `0xFF00` e um valor comum. Os casos usam só IDs e bytes sintéticos, para compilar sem os tipos novos; ficam `[Ignore("pending T1.2")]`, `"pending T1.3"` ou `"pending T1.4"`, conforme o grupo. (FR-4, FR-5, FR-6, FR-10, FR-13, FR-15, FR-16, FR-17)
   *Done when:* os três arquivos têm caso para cada ID da §4.1 do plano; a suíte EditMode compila; os casos novos aparecem como ignorados com o id da tarefa que os implementa.
 
 - [ ] **T1.2** [critical] Campos de item e listas de entrada, conforme plano §4.1 e fatos H1 e H9: `ItemCards` (quatro `uint`, indexador, `bool Special`, sem alocação; doc em `docs/data/`); campos novos de `INVENTORY_LIST_NORMAL.Item`, `INVENTORY_LIST_EQUIP.Item` e `ITEM_PICKUP_ACK`; pacotes `0x0B08` (lê só `invType`), `0x0B09` e `0x0B39` (listas), `0x0B0B` (`invType`, `flag`) e `0x013C` (só tamanho 4, ignorado). Docs e `INDEX.md`. (FR-4, FR-5, FR-6, FR-13, FR-15)

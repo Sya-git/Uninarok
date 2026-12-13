@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0021](../0021-world-interaction/spec.md) (dados de item), [SPEC-0023](../0023-game-entry/spec.md) (caixas de diálogo), [SPEC-0015](../0015-skills/spec.md) (uso da skill Identificar), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0019](../0019-skill-ui/spec.md) (janela de descrição), [SPEC-0020](../0020-hotbar/spec.md) (barra de atalhos), [SPEC-0010](../0010-world-session/spec.md) (itens no chão, `/drop`), [SPEC-0008](../0008-sprite-catalog/spec.md) (tabela de itens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
