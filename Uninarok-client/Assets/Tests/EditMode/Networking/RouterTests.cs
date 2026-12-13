@@ -115,6 +115,7 @@ namespace Uninarok.Networking.Tests
                 PacketIds.PINCODE_MAKESTATE, PacketIds.PINCODE_EDITSTATE, PacketIds.PINCODE_LOGINSTATE3,
                 PacketIds.CHARACTER_DELETE_RESERVED, PacketIds.CHARACTER_DELETE_ACCEPTED, PacketIds.CHARACTER_DELETE_CANCELLED,
                 PacketIds.REFUSE_LOGIN_R2,
+                PacketIds.CHARACTER_SLOT_MOVED,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

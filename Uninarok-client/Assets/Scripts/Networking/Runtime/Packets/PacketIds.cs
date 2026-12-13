@@ -36,9 +36,11 @@ namespace Uninarok.Networking.Packets
         public const ushort PINCODE_CHANGE = 0x08BE;                 // out
         public const ushort PINCODE_EDITSTATE = 0x08BF;               // in
         public const ushort PINCODE_WINDOW_REQUEST = 0x08C5;         // out
+        public const ushort CHARACTER_SLOT_MOVE = 0x08D4;            // out
         public const ushort CREATE_CHARACTER = 0x0A39;               // out
         public const ushort MAP_ENTER_REQUEST_ACCEPTED = 0x0AC5;     // in
         public const ushort PINCODE_LOGINSTATE3 = 0x0AE9;             // in
+        public const ushort CHARACTER_SLOT_MOVED = 0x0B70;           // in
 
         // Map server
         public const ushort MAP_ENTRY_REFUSAL = 0x0074;              // in

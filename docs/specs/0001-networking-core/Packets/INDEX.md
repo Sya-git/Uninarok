@@ -17,6 +17,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de personagem para cliente | `0x0AC5` | [MAP_ENTER_REQUEST_ACCEPTED](In/CharacterServer/MAP_ENTER_REQUEST_ACCEPTED.md) | 156 | verified | cold |
 | Servidor de personagem para cliente | `0x0AE9` | [PINCODE_LOGINSTATE3](In/CharacterServer/PINCODE_LOGINSTATE3.md) | 13 | implemented | cold |
 | Servidor de personagem para cliente | `0x0B6F` | [CHARACTER_CREATION_SUCCESS](In/CharacterServer/CHARACTER_CREATION_SUCCESS.md) | 177 | verified | cold |
+| Servidor de personagem para cliente | `0x0B70` | [CHARACTER_SLOT_MOVED](In/CharacterServer/CHARACTER_SLOT_MOVED.md) | variável | implemented | cold |
 | Cliente para servidor de personagem | `0x0065` | [CHARACTER_SERVER_REQUEST_ENTRY](Out/CharacterServer/CHARACTER_SERVER_REQUEST_ENTRY.md) | 17 | verified | cold |
 | Cliente para servidor de personagem | `0x0066` | [SELECT_CHARACTER](Out/CharacterServer/SELECT_CHARACTER.md) | 3 | verified | cold |
 | Cliente para servidor de personagem | `0x0187` | [CHARACTER_SERVER_PING](Out/CharacterServer/CHARACTER_SERVER_PING.md) | 6 | implemented | warm |
@@ -27,6 +28,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de personagem | `0x08BA` | [PINCODE_SETNEW](Out/CharacterServer/PINCODE_SETNEW.md) | 10 | implemented | cold |
 | Cliente para servidor de personagem | `0x08BE` | [PINCODE_CHANGE](Out/CharacterServer/PINCODE_CHANGE.md) | 14 | implemented | cold |
 | Cliente para servidor de personagem | `0x08C5` | [PINCODE_WINDOW_REQUEST](Out/CharacterServer/PINCODE_WINDOW_REQUEST.md) | 6 | implemented | cold |
+| Cliente para servidor de personagem | `0x08D4` | [CHARACTER_SLOT_MOVE](Out/CharacterServer/CHARACTER_SLOT_MOVE.md) | 8 | implemented | cold |
 | Cliente para servidor de personagem | `0x0A39` | [CREATE_CHARACTER](Out/CharacterServer/CREATE_CHARACTER.md) | 36 | implemented | cold |
 | Cliente para servidor de login | `0x0064` | [REQUEST_LOGIN](Out/LoginServer/REQUEST_LOGIN.md) | 55 | verified | cold |
 | Cliente para servidor de login | `0x01DB` | [HASH_CHALLENGE_REQUEST](Out/LoginServer/HASH_CHALLENGE_REQUEST.md) | 2 | documented | cold |
@@ -127,4 +129,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-122 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+124 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

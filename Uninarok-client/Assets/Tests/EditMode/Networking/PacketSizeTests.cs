@@ -147,7 +147,7 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void RefuseLoginR2_DeclaresItsSize() => AssertDeclared<REFUSE_LOGIN_R2>(0x083E, 26);
 
-        [Test, Ignore("pending T1.10")]
+        [Test]
         public void SlotMovePackets_DeclareTheirSizes()
         {
             AssertDeclared<CHARACTER_SLOT_MOVED>(0x0B70, -1);

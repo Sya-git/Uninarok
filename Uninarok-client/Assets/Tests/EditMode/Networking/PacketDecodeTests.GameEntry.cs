@@ -111,7 +111,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_SLOT_MOVED (0x0B70, variável, 8 bytes no fio), FR-12 ----
 
-        [Test, Ignore("pending T1.10")]
+        [Test]
         public void CHARACTER_SLOT_MOVED_Decodes_Result()
         {
             var p = new CHARACTER_SLOT_MOVED(new byte[] { 0x01, 0x00, 0x00, 0x00 });
@@ -218,7 +218,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- CHARACTER_SLOT_MOVE (0x08D4, 8), saída, FR-12 ----
 
-        [Test, Ignore("pending T1.10")]
+        [Test]
         public void CHARACTER_SLOT_MOVE_WritesGoldenBytes()
         {
             var p = new CHARACTER_SLOT_MOVE(2, 5);
