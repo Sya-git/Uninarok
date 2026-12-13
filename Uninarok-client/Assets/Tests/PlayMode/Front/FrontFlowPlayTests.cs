@@ -13,15 +13,18 @@ using Uninarok.Networking.Packets.In.Character;
 using Uninarok.Networking.Packets.In.Login;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
+using Uninarok.Units;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.UIElements;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-4, FR-6, FR-18, FR-19, FR-21; PLAN-0023 4.8 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-4, FR-6, FR-9, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -297,6 +300,94 @@ namespace Uninarok.Front.PlayTests
             Assert.AreEqual(3, Clicks(), "diálogo no jogo");
 
             CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-9, FR-13 (PLAN-0023 4.9): uma câmera e uma textura para as 15 células; parada, a grade não aloca; o Dispose solta tudo.
+        [UnityTest]
+        public IEnumerator PortraitsDisposeReleasesTexture()
+        {
+            AddressablesUnitAssetSource source = null;
+            string error = null;
+            AddressablesUnitAssetSource.LoadAsync((loaded, reason) => { source = loaded; error = reason; });
+            for (int i = 0; i < 600 && source == null && error == null; i++) yield return null;
+            Assert.IsNotNull(source, "catálogo de sprites: " + error);
+
+            int layer = LayerMask.NameToLayer("UiPortrait");
+            Assert.GreaterOrEqual(layer, 0, "a camada UiPortrait");
+            int units = UnitSystem.Count;
+            var portraits = new CharacterPortraits(new UnitLoader(source), null, layer, CharacterGridModel.SlotsPerPage);
+            try
+            {
+                var texture = (RenderTexture)portraits.Texture;
+                Assert.IsTrue(texture.IsCreated());
+                Assert.AreEqual(CharacterPortraits.CellWidth * 5, texture.width);
+                Assert.AreEqual(CharacterPortraits.CellHeight * 3, texture.height);
+                Camera camera = portraits.Camera;
+                Assert.IsTrue(camera.orthographic);
+                Assert.AreEqual(1 << layer, camera.cullingMask);
+
+                var look = new UnitLook { Kind = UnitKind.Player, JobId = 0, Sex = AccountSex.SEX_MALE, HairStyle = 1 };
+                // A primeira célula e uma da segunda linha.
+                portraits.Set(0, in look, UninarokDirection.South);
+                portraits.Set(7, in look, UninarokDirection.South);
+                for (int i = 0; i < 600 && !(portraits.View(0).Loaded && portraits.View(7).Loaded); i++)
+                {
+                    portraits.Tick(0.016f);
+                    yield return null;
+                }
+
+                Assert.IsTrue(portraits.View(0).Loaded && portraits.View(7).Loaded, "as aparências carregaram");
+                Assert.AreEqual(units, UnitSystem.Count, "as cópias não estão no UnitSystem");
+                Assert.AreEqual(CharacterPortraits.FarY, portraits.View(0).transform.position.y, 10f);
+                portraits.Tick(0.016f);
+                yield return new WaitForEndOfFrame();
+                Color32[] pixels = Read(texture);
+                for (int cell = 0; cell < CharacterGridModel.SlotsPerPage; cell++)
+                    Assert.AreEqual(cell == 0 || cell == 7, Drawn(pixels, texture, portraits.CellRect(cell)), "desenho na célula " + cell);
+
+                Assert.That(() => portraits.Tick(0.016f), Is.Not.AllocatingGCMemory());
+
+                int held = source.HeldCount;
+                portraits.Clear(7);
+                Assert.Less(source.HeldCount, held, "o Clear solta os assets da célula");
+                Assert.IsFalse(portraits.View(7).Loaded);
+                Assert.Greater(source.HeldCount, 0, "a célula 0 segue carregada");
+
+                portraits.Dispose();
+                Assert.AreEqual(0, source.HeldCount, "handles soltos");
+                Assert.IsNull(portraits.Texture);
+                Assert.IsFalse(texture.IsCreated(), "textura liberada");
+                portraits.Dispose();
+                yield return null;
+                Assert.IsTrue(camera == null, "câmera destruída");
+                Assert.IsTrue(texture == null, "textura destruída");
+            }
+            finally
+            {
+                portraits.Dispose();
+                source.Dispose();
+            }
+        }
+
+        static Color32[] Read(RenderTexture texture)
+        {
+            var readable = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = texture;
+            readable.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0);
+            RenderTexture.active = previous;
+            Color32[] pixels = readable.GetPixels32();
+            Object.Destroy(readable);
+            return pixels;
+        }
+
+        // A célula tem origem em cima; os pixels lidos, embaixo.
+        static bool Drawn(Color32[] pixels, RenderTexture texture, Rect cell)
+        {
+            for (int y = (int)cell.yMin; y < (int)cell.yMax; y++)
+                for (int x = (int)cell.xMin; x < (int)cell.xMax; x++)
+                    if (pixels[(texture.height - 1 - y) * texture.width + x].a > 8) return true;
+            return false;
         }
 
         // Toques do som de botão; o centro falso também registra o preload.

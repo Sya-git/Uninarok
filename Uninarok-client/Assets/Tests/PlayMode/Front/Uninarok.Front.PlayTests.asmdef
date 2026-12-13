@@ -10,6 +10,8 @@
         "Uninarok.ClientData",
         "Uninarok.Networking",
         "Uninarok.Networking.Core",
+        "Uninarok.SpriteCatalog",
+        "Uninarok.Units",
         "Uninarok.UI",
         "Unity.Collections",
         "Unity.InputSystem",
