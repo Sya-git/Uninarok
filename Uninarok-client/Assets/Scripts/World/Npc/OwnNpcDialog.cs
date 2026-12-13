@@ -15,12 +15,14 @@ namespace Uninarok.World
     /// A conversa com um NPC (<c>WorldSession.NpcDialog</c>; SPEC-0028; PLAN-0028 4.2): guarda o texto cru e o que o servidor
     /// espera, envia as respostas e trava o personagem enquanto está aberta. O <c>NpcID</c> ecoado é o do último pacote da
     /// conversa. As ações só enviam em jogo: antes do <c>MAP_LOADED</c> o servidor ignora os pacotes (H4) e o pedido fica na
-    /// tela. Número, texto, ilustração, loja e armazém entram na T3.7; a barra de progresso, na T3.8. Thread principal.
+    /// tela. Loja e armazém ainda sem janela são dispensados (FR-11). A barra de progresso entra na T3.8. Thread principal.
     /// </summary>
     public sealed class OwnNpcDialog
     {
         // A escolha vai em um byte, de 1 a 254 (255 cancela): o que passar disso o jogador não pode escolher.
         const int MaxOptions = NPC_MENU_CHOICE.Cancel - 1;
+        // Posição do 0x01B3 que apaga a ilustração.
+        const byte HideIllustration = 255;
 
         readonly WorldSession _session;
         readonly INetworkClient _client;
@@ -30,6 +32,11 @@ namespace Uninarok.World
         readonly PacketHandler<NPC_DIALOG_CLEAR> _onClear;
         readonly PacketHandler<NPC_DIALOG_CLOSE> _onClose;
         readonly PacketHandler<NPC_DIALOG_MENU> _onMenu;
+        readonly PacketHandler<NPC_INPUT_NUMBER> _onAskNumber;
+        readonly PacketHandler<NPC_INPUT_TEXT> _onAskText;
+        readonly PacketHandler<NPC_ILLUSTRATION> _onIllustration;
+        readonly PacketHandler<NPC_SHOP_SELECT> _onShop;
+        readonly PacketHandler<STORAGE_COUNT> _onStorage;
 
         string[] _options = Array.Empty<string>();
         uint _npcId;
@@ -48,6 +55,11 @@ namespace Uninarok.World
             _onClear = OnClear;
             _onClose = OnClose;
             _onMenu = OnMenu;
+            _onAskNumber = OnAskNumber;
+            _onAskText = OnAskText;
+            _onIllustration = OnIllustration;
+            _onShop = OnShop;
+            _onStorage = OnStorage;
         }
 
         public bool BoxOpen { get; private set; }
@@ -100,8 +112,23 @@ namespace Uninarok.World
             return true;
         }
 
-        public bool AnswerNumber(int value) => false; // T3.7
-        public bool AnswerText(string value) => false; // T3.7
+        /// <summary>Responde ao pedido de número (FR-6).</summary>
+        public bool AnswerNumber(int value)
+        {
+            if (Prompt != NpcPrompt.Number || !Send(new NPC_NUMBER_ANSWER(_npcId, value))) return false;
+            Answered();
+            return true;
+        }
+
+        /// <summary>Responde ao pedido de texto (FR-6). Texto vazio não é enviado e o pedido continua na tela.</summary>
+        public bool AnswerText(string value)
+        {
+            if (Prompt != NpcPrompt.Text || string.IsNullOrEmpty(value)) return false;
+            if (!Send(new NPC_TEXT_ANSWER(_npcId, value))) return false;
+            Answered();
+            return true;
+        }
+
         public void Tick(double now) { } // T3.8
 
         internal void Register(Subscriptions subscriptions)
@@ -111,6 +138,11 @@ namespace Uninarok.World
             subscriptions.Add(_onClear);
             subscriptions.Add(_onClose);
             subscriptions.Add(_onMenu);
+            subscriptions.Add(_onAskNumber);
+            subscriptions.Add(_onAskText);
+            subscriptions.Add(_onIllustration);
+            subscriptions.Add(_onShop);
+            subscriptions.Add(_onStorage);
         }
 
         /// <summary>Fim da conversa: solta a trava e limpa a caixa, o pedido e a ilustração. Não envia nada.</summary>
@@ -194,7 +226,35 @@ namespace Uninarok.World
             Opened();
         }
 
+        // O NpcID é só ecoado: pedido do megafone vem com 0.
+        void OnAskNumber(in NPC_INPUT_NUMBER p) => Ask(p.NpcId, NpcPrompt.Number);
+
+        void OnAskText(in NPC_INPUT_TEXT p) => Ask(p.NpcId, NpcPrompt.Text);
+
+        // A ilustração não abre a conversa nem trava o personagem; sai de cena com ela (FR-7).
+        void OnIllustration(in NPC_ILLUSTRATION p)
+        {
+            bool hide = p.Position == HideIllustration || p.Image.Length == 0;
+            Illustration = hide ? null : p.Image;
+            IllustrationPosition = hide ? (byte)0 : p.Position;
+            Changed?.Invoke();
+        }
+
+        // Sem a loja (SPEC-0029), nada é mostrado e nada é enviado: o NPC de loja não prende o personagem (FR-11, H8).
+        void OnShop(in NPC_SHOP_SELECT p) => Close();
+
+        // Sem a janela do armazém (SPEC-0030), ele é fechado na hora, qualquer que seja o conteúdo; aberto, o servidor
+        // recusaria andar (FR-11, H9, D17).
+        void OnStorage(in STORAGE_COUNT p) => _client.Send(new STORAGE_CLOSE_REQUEST());
+
         // ---- estado ----
+
+        void Ask(uint npcId, NpcPrompt prompt)
+        {
+            _npcId = npcId;
+            SetPrompt(prompt);
+            Opened();
+        }
 
         // A conversa está (ou continua) aberta: trava o personagem, na primeira vez, e avisa a vista.
         void Opened()
@@ -204,7 +264,7 @@ namespace Uninarok.World
         }
 
         // Um pedido foi respondido. Sem caixa nem pedido não há o que esperar na tela: a conversa acaba, e o próximo pacote a
-        // reabre (D18). As respostas de número e de texto (T3.7) também passam por aqui.
+        // reabre (D18).
         void Answered()
         {
             if (!BoxOpen)

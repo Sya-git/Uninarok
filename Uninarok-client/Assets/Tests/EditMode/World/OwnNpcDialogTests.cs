@@ -420,7 +420,7 @@ namespace Uninarok.World.Tests
 
         // ---- número e texto (FR-6) ----
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Number_SendsTheValue_Once()
         {
             AskNumber();
@@ -436,7 +436,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, SentCount);
         }
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Number_WithoutText_Answered_ClosesAndUnlocks()
         {
             AskNumber();
@@ -444,7 +444,7 @@ namespace Uninarok.World.Tests
             AssertClosed(); // D18
         }
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Text_Answer_SendsTheText_AndNothingWhenEmpty()
         {
             Say("Qual o nome?");
@@ -461,7 +461,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Dialog.BoxOpen);
         }
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Answer_SendFails_KeepsThePrompt()
         {
             AskNumber();
@@ -472,7 +472,7 @@ namespace Uninarok.World.Tests
 
         // ---- ilustração (FR-7) ----
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Illustration_IsKeptWithItsPosition_AndDoesNotOpenOrLock()
         {
             int changes = 0;
@@ -487,7 +487,6 @@ namespace Uninarok.World.Tests
 
         [TestCase("kafra_01", (byte)255, TestName = "Illustration_Position255_Hides")]
         [TestCase("", (byte)2, TestName = "Illustration_EmptyName_Hides")]
-        [Ignore("pending T3.7")]
         public void Illustration_Hides(string image, byte position)
         {
             Illustration("kafra_01", 2);
@@ -495,7 +494,7 @@ namespace Uninarok.World.Tests
             Assert.IsNull(Dialog.Illustration);
         }
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Illustration_GoesAwayWithTheDialog()
         {
             Say("Olá");
@@ -507,7 +506,7 @@ namespace Uninarok.World.Tests
 
         // ---- loja e armazém (FR-11, H8, H9) ----
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Shop_SendsNothing_AndDoesNotLock()
         {
             Shop();
@@ -515,7 +514,7 @@ namespace Uninarok.World.Tests
             AssertClosed();
         }
 
-        [Test, Ignore("pending T3.7")]
+        [Test]
         public void Shop_ClosesTheOpenDialog_WithoutSending()
         {
             Say("Bem-vindo");
@@ -526,7 +525,6 @@ namespace Uninarok.World.Tests
 
         [TestCase(0, TestName = "Storage_Empty_IsClosedAtOnce")]
         [TestCase(37, TestName = "Storage_WithItems_IsClosedAtOnce")]
-        [Ignore("pending T3.7")]
         public void Storage_IsClosedAtOnce(int amount)
         {
             Storage(amount);
