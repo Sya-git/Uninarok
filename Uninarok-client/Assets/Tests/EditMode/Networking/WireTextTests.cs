@@ -192,21 +192,21 @@ namespace Uninarok.Networking.Tests
 
         // Texto de tamanho variável (SPEC-0028 FR-3 e FR-6; plano 4.1).
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void ReadString_StopsAtFirstNul()
         {
             Assert.AreEqual("Ab", WireText.ReadString(Bytes((byte)'A', (byte)'b', 0, (byte)'Z', 0)));
             Assert.AreEqual("", WireText.ReadString(Bytes(0, (byte)'Z')));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void ReadString_WithoutNul_UsesAllBytes()
         {
             Assert.AreEqual("abc", WireText.ReadString(Bytes((byte)'a', (byte)'b', (byte)'c')));
             Assert.AreEqual("", WireText.ReadString(ReadOnlySpan<byte>.Empty));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void ReadString_Accents_DecodeFromWindows1252()
         {
             // á ã ç é É õ e o euro (0x80, faixa alta da tabela).
@@ -214,7 +214,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual("áãçéÉõ€", WireText.ReadString(wire));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void ReadString_LongText_IsNotTruncated()
         {
             // Passa da capacidade do maior FixedString usado aqui (512 bytes).
@@ -223,7 +223,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(new string('é', 600), WireText.ReadString(wire));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void WriteString_WritesNulAndZeroFillsTheRest()
         {
             byte[] buf = { 9, 9, 9, 9, 9, 9, 9 };
@@ -233,7 +233,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Bytes((byte)'H', (byte)'i', 0, 0, 0, 0, 9), buf);
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void WriteString_TruncatesExcessKeepingTheNul()
         {
             byte[] buf = { 9, 9, 9, 9, 9 };
@@ -243,7 +243,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Bytes((byte)'a', (byte)'b', (byte)'c', 0, 9), buf);
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void WriteString_Accents_EncodeAsOneByteEach()
         {
             // O corte conta bytes do fio (um por caractere), não bytes UTF-8.
@@ -253,7 +253,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Bytes((byte)'a', 0xE7, 0xE3, (byte)'o', 0x80, 0xC9, 0), buf);
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void WriteString_UnmappableCharacter_BecomesQuestionMark()
         {
             // Um caractere CJK e um fora do BMP (par substituto): um '?' para cada um.

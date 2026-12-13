@@ -8,7 +8,7 @@ namespace Uninarok.Networking.Text
     /// Single place where wire text is converted (SPEC-0001 FR-6, spec section 6; plan 4.2).
     /// Wire encoding is Windows-1252 through a hand-written table; text is held as UTF-8 in
     /// <c>FixedString*</c>. To support another codepage (for example CP949) swap the table here, nowhere else.
-    /// Nothing here allocates managed memory.
+    /// Nothing here allocates managed memory, except <see cref="ReadString"/> (returns a <c>string</c>, for cold packets).
     /// </summary>
     public static class WireText
     {
@@ -42,12 +42,36 @@ namespace Uninarok.Networking.Text
         public static void WriteAscii(ref PacketWriter w, int wireBytes, in FixedString32Bytes value) => WriteCore(ref w, wireBytes, in value, true);
 
         /// <summary>Lê um texto de tamanho variável, até o primeiro NUL (SPEC-0028, plano 4.1).</summary>
-        public static string ReadString(ReadOnlySpan<byte> bytes) => throw new NotImplementedException();
+        public static string ReadString(ReadOnlySpan<byte> bytes)
+        {
+            int nul = bytes.IndexOf((byte)0);
+            if (nul >= 0) bytes = bytes.Slice(0, nul);
+            // Um byte do fio é um caractere: toda a tabela fica no BMP.
+            var chars = new char[bytes.Length];
+            for (int i = 0; i < chars.Length; i++) chars[i] = (char)Decode(bytes[i]);
+            return new string(chars);
+        }
 
         /// <summary>
         /// Escreve um texto de tamanho variável em <paramref name="wireBytes"/> bytes, que incluem o NUL (SPEC-0028, plano 4.1).
         /// </summary>
-        public static void WriteString(ref PacketWriter w, int wireBytes, string value) => throw new NotImplementedException();
+        public static void WriteString(ref PacketWriter w, int wireBytes, string value)
+        {
+            if (wireBytes <= 0) return;
+            int maxChars = wireBytes - 1;
+            int written = 0;
+            int len = value?.Length ?? 0;
+            for (int i = 0; i < len && written < maxChars; i++)
+            {
+                char c = value[i];
+                if (c == '\0') break;
+                // Um par substituto é um único caractere fora do 1252: consome os dois e vira um só '?'.
+                if (char.IsHighSurrogate(c) && i + 1 < len && char.IsLowSurrogate(value[i + 1])) i++;
+                w.WriteByte(Encode(c));
+                written++;
+            }
+            w.Skip(wireBytes - written);
+        }
 
         private static void ReadCore<T>(ref PacketReader r, int wireBytes, ref T value)
             where T : unmanaged, INativeList<byte>, IUTF8Bytes
@@ -58,11 +82,12 @@ namespace Uninarok.Networking.Text
             {
                 byte b = field[i];
                 if (b == 0) break;
-                int cp = b >= 0x80 && b <= 0x9F ? High[b - 0x80] : b;
                 // Result longer than the capacity is cut at a character boundary: Append fails without a partial write.
-                if (FixedStringMethods.Append(ref value, new Unicode.Rune(cp)) != FormatError.None) break;
+                if (FixedStringMethods.Append(ref value, new Unicode.Rune(Decode(b))) != FormatError.None) break;
             }
         }
+
+        private static int Decode(byte b) => b >= 0x80 && b <= 0x9F ? High[b - 0x80] : b;
 
         private static void WriteCore<T>(ref PacketWriter w, int wireBytes, in T value, bool asciiOnly)
             where T : unmanaged, INativeList<byte>, IUTF8Bytes

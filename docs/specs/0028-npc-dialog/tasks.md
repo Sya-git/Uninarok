@@ -21,7 +21,7 @@
 - [x] **T1.1** [core] Escrever os testes de `WireText.ReadString` e `WriteString` (`WireTextTests`), com `[Ignore("pending T1.2")]`. Cobrir: leitura para no primeiro NUL; escrita com NUL e zeros no resto; corte do excesso; caractere fora do Windows-1252 vira `?`; acentos. (FR-3, FR-6)
   *Done when:* `WireTextTests` existe com esses casos, todos ignorados, e o projeto compila.
 
-- [ ] **T1.2** [core] Implementar `WireText.ReadString` e `WriteString` em `Scripts/Networking/Runtime/Text/WireText.cs`; remover o `Ignore` de `WireTextTests`. (FR-3, FR-6)
+- [x] **T1.2** [core] Implementar `WireText.ReadString` e `WriteString` em `Scripts/Networking/Runtime/Text/WireText.cs`; remover o `Ignore` de `WireTextTests`. (FR-3, FR-6)
   *Done when:* `WireTextTests` passa por completo.
 
 - [ ] **T1.3** [core] Escrever os testes de pacotes NPC em `PacketDecodeTests.Npc`, um caso por pacote, com `[Ignore("pending T1.x")]` conforme a fase que o implementa: decodificação dos 12 de entrada e bytes dos 8 de saída, com acentos em `0x00B4` e `0x00B7`. Campos conforme plano §4.1. (FR-1 a FR-7, FR-11, FR-12)
