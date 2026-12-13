@@ -158,6 +158,32 @@ namespace Uninarok.UI.PlayTests
             yield break;
         }
 
+        // FR-9, FR-13, FR-14: nomes na WorldLayer, avisos na ModalLayer; as duas não pegam o ponteiro.
+        [UnityTest]
+        public IEnumerator UiRoot_Layers_Order()
+        {
+            var window = new UiWindow(WindowId, "w", _root.Skin);
+            _root.Windows.Add(window, new Vector2(10f, 10f));
+            yield return Frames();
+
+            VisualElement root = _document.rootVisualElement;
+            VisualElement windowLayer = window.parent;
+            Assert.AreSame(root, _root.WorldLayer.parent);
+            Assert.AreSame(root, _root.ModalLayer.parent);
+            Assert.AreEqual("world-layer", _root.WorldLayer.name);
+            Assert.AreEqual("modal-layer", _root.ModalLayer.name);
+
+            Assert.Less(root.IndexOf(_root.WorldLayer), root.IndexOf(_root.HudLayer), "WorldLayer abaixo da HudLayer");
+            Assert.Less(root.IndexOf(_root.HudLayer), root.IndexOf(windowLayer), "HudLayer abaixo das janelas");
+            Assert.Less(root.IndexOf(windowLayer), root.IndexOf(_root.ModalLayer), "ModalLayer acima das janelas");
+            Assert.Less(root.IndexOf(_root.ModalLayer), root.IndexOf(_root.Overlay), "ModalLayer abaixo do Overlay");
+
+            Assert.AreEqual(PickingMode.Ignore, _root.WorldLayer.pickingMode);
+            Assert.AreEqual(PickingMode.Ignore, _root.ModalLayer.pickingMode);
+            Assert.AreEqual(root.layout.size, _root.WorldLayer.layout.size);
+            Assert.AreEqual(root.layout.size, _root.ModalLayer.layout.size);
+        }
+
         [UnityTest]
         public IEnumerator UiRoot_IsOverUi_OnlyOverBlockingElements()
         {

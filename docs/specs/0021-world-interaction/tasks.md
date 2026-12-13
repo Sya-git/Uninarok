@@ -43,7 +43,7 @@
 - [x] **T0.9** [quick] (owner) Escreve `ClientMessageImport_KnownIds_183_696` (plano §6) lendo os arquivos do cliente e o asset gerado por T0.8. Não bloqueia as fases seguintes. (FR-9, FR-13)
   *Done when:* o teste passa com os arquivos do cliente presentes: id 183 vale `%s : %d un` e id 696 vale ` - %d obtido.`.
 
-- [ ] **T0.10** [quick] Adiciona `UiRoot.WorldLayer` (abaixo da `HudLayer`) e `UiRoot.ModalLayer` (acima das janelas, abaixo do `Overlay`), ambas com `Stretch`, na ordem final `WorldLayer`, `HudLayer`, janelas, `ModalLayer`, `Overlay`. Escreve `UiRoot_Layers_Order` (PlayMode) no mesmo commit. (FR-9, FR-13, FR-14)
+- [x] **T0.10** [quick] Adiciona `UiRoot.WorldLayer` (abaixo da `HudLayer`) e `UiRoot.ModalLayer` (acima das janelas, abaixo do `Overlay`), ambas com `Stretch`, na ordem final `WorldLayer`, `HudLayer`, janelas, `ModalLayer`, `Overlay`. Escreve `UiRoot_Layers_Order` (PlayMode) no mesmo commit. (FR-9, FR-13, FR-14)
   *Done when:* `UiRoot_Layers_Order` passa.
 
 ## Fase 1: Dados de item e títulos
