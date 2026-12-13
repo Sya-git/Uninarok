@@ -53,7 +53,7 @@
 - [x] **T1.12** [core] Implementar `0x0B72` CHARACTER_PAGE_DATA (tamanho variável: `len.W` e registros de personagem em `CharInfo`). Remover o Ignore. (FR-9, FR-15)
   *Done when:* o caso de `0x0B72` passa com uma página de dois registros e com página vazia.
 
-- [ ] **T1.13** [core] Escrever `SecretLoggingTests`: senha, PIN e data de nascimento não aparecem em log nem em dump de pacote, com `[Ignore("pending T1.14")]`. (FR-3)
+- [x] **T1.13** [core] Escrever `SecretLoggingTests`: senha, PIN e data de nascimento não aparecem em log nem em dump de pacote, com `[Ignore("pending T1.14")]`. (FR-3)
   *Done when:* os casos compilam e estão Ignored com o motivo indicado.
 
 - [ ] **T1.14** [core] Remover do log e do dump de pacote os campos secretos (login, `PINCODE_*`, `CHARACTER_DELETE_ACCEPT`), sem alterar o conteúdo enviado. Remover o Ignore de T1.13. (FR-3)
