@@ -117,7 +117,7 @@
 
 ## Fase 4: Nomes
 
-- [ ] **T4.1** [core] TF: escreve `REQUEST_UNIT_NAME_Serialize`, `UNIT_NAME_ACK_Parse` e `UNIT_NAME_ACK_NPC_Parse` (EditMode), com bytes montados do layout do plano §4.6, e stubs das structs. `[Ignore("pending T4.2")]`, `[Ignore("pending T4.3")]` e `[Ignore("pending T4.4")]`. (FR-7, FR-8)
+- [x] **T4.1** [core] TF: escreve `REQUEST_UNIT_NAME_Serialize`, `UNIT_NAME_ACK_Parse` e `UNIT_NAME_ACK_NPC_Parse` (EditMode), com bytes montados do layout do plano §4.6, e stubs das structs. `[Ignore("pending T4.2")]`, `[Ignore("pending T4.3")]` e `[Ignore("pending T4.4")]`. (FR-7, FR-8)
   *Done when:* o projeto compila e os três testes aparecem como ignorados.
 
 - [ ] **T4.2** [quick] Cria `REQUEST_UNIT_NAME` (out, `0x0368`, 6 bytes, campo `UnitId`): arquivo próprio, constante em `PacketIds` e linha em `Packets/INDEX.md` na posição ordenada por ID. Remove o `Ignore` de `REQUEST_UNIT_NAME_Serialize`. (FR-8)
