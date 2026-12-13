@@ -17,7 +17,7 @@ namespace Uninarok.Front
     // vêm sem texto: rótulos e textos de botão são desenhados aqui. Peça nula: estilo simples.
     internal sealed class CharacterSelectView
     {
-        const string PortraitLayer = "UiPortrait";
+        internal const string PortraitLayer = "UiPortrait";
         const int Columns = CharacterGridModel.Columns;
         const int Slots = CharacterGridModel.SlotsPerPage;
         const float GridLeft = 10f, GridTop = 20f, SlotWidth = 157f, SlotHeight = 195f;
@@ -53,8 +53,15 @@ namespace Uninarok.Front
         int _hovered = -1;
         bool _startEnabled = true;
         bool _visible;
+        bool _covered;            // a criação está por cima
 
         internal VisualElement Root { get; }
+
+        // Clique num slot vazio e destrancado (FR-13).
+        internal event Action<byte> CreateRequested;
+
+        // A criação usa a mesma fonte de assets; nula enquanto não carrega.
+        internal AddressablesUnitAssetSource AssetSource => _source;
 
         internal CharacterSelectView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin, Material unitMaterial,
             Func<ClientMessageTable> messages)
@@ -128,6 +135,7 @@ namespace Uninarok.Front
             if (visible == _visible) return;
             _visible = visible;
             Root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            _covered = false;
 
             if (!visible)
             {
@@ -154,6 +162,23 @@ namespace Uninarok.Front
         }
 
         internal void Tick(float deltaTime) => _portraits?.Tick(deltaTime);
+
+        // Coberta, a seleção não responde e fica sem os retratos: eles ocupam o mesmo lugar do mundo que o da criação, e um
+        // apareceria na câmera do outro.
+        internal void SetCovered(bool covered)
+        {
+            if (covered == _covered) return;
+            _covered = covered;
+            if (_visible) Draw();
+        }
+
+        // O personagem recém-criado.
+        internal void SelectSlot(int slot)
+        {
+            _restoreCharId = 0;
+            _grid.Select(slot);
+            if (_visible) Draw();
+        }
 
         // Setas do teclado: atravessam as páginas.
         internal void Move(int columns, int rows)
@@ -191,7 +216,7 @@ namespace Uninarok.Front
         }
 
         // Com o PIN por resolver (à espera do estado ou na janela dele) as ações ficam desligadas (FR-7).
-        bool AcceptsInput() => _visible && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput
+        bool AcceptsInput() => _visible && !_covered && _flow.State == FlowState.CharSelection && !_dialogs.BlocksInput
             && _flow.Character.PinGate == PinGate.Passed;
 
         bool CanEnter(out CharInfo character) =>
@@ -212,7 +237,8 @@ namespace Uninarok.Front
             _restoreCharId = 0;
             _grid.Select(_grid.Page * Slots + cell);
             Draw();
-            if (clickCount >= 2) Enter();
+            if (_grid.CanCreate) CreateRequested?.Invoke((byte)_grid.SelectedSlot);
+            else if (clickCount >= 2) Enter();
         }
 
         void Draw()
@@ -268,7 +294,7 @@ namespace Uninarok.Front
             _portraitImages[cell].style.display = portrait ? DisplayStyle.Flex : DisplayStyle.None;
             if (_portraits == null) return;
 
-            if (!occupied)
+            if (!occupied || _covered)
             {
                 _portraits.Clear(cell);
                 return;
@@ -434,7 +460,7 @@ namespace Uninarok.Front
             });
         }
 
-        // Os retratos antes da fonte: o Dispose deles ainda solta assets dela.
+        // Os retratos antes da fonte: o Dispose deles ainda solta assets dela. A criação já foi fechada pelo FrontController.
         void ReleasePortraits()
         {
             _loadGeneration++;

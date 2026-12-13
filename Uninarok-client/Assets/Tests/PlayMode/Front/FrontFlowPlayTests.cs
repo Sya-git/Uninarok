@@ -27,7 +27,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.Front.PlayTests
 {
-    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
+    // SPEC-0023 FR-1, FR-3, FR-4, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-13, FR-14, FR-18, FR-19, FR-21; PLAN-0023 4.8, 4.9 e 6. O FrontController sobre um NetworkFlow real, com a conexão simulada. Os
     // pacotes do servidor são montados aqui pelos layouts do fonte do Hercules.
     public class FrontFlowPlayTests
     {
@@ -507,6 +507,88 @@ namespace Uninarok.Front.PlayTests
             string newPositions = TypeDigits(pin, "2468");
             Press(pin.Q("confirm"));
             AssertPinPacket(PacketIds.PINCODE_CHANGE, oldPositions + newPositions);
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-13, FR-14 (PLAN-0023 4.11): o nome é validado antes do envio; a recusa mostra o motivo e mantém as escolhas;
+        // cancelar volta à seleção; o criado volta à grade selecionado.
+        [UnityTest]
+        public IEnumerator CreationRefusalKeepsChoices()
+        {
+            yield return EnterSelection(Character(401, 0, "Lina"));
+            VisualElement selection = _root.ModalLayer[0].Q("front-characters");
+            VisualElement creation = _root.ModalLayer[0].Q("front-creation");
+            Assert.IsFalse(Shown(creation), "criação antes do clique");
+
+            Click(selection.Q("slot-3"), 1);
+            yield return Frames();
+            Assert.IsTrue(Shown(creation), "clicar num slot vazio abre a criação");
+
+            Press(creation.Q("race-doram"));
+            Press(creation.Q("sex-female"));
+            Press(creation.Q("style-4"));
+            Press(creation.Q("colour-5"));
+            Press(creation.Q("rotate-right"));
+            var name = creation.Q<TextField>("name");
+            yield return Frames();
+            Assert.AreEqual(DisplayStyle.None, creation.Q("style-7").resolvedStyle.display, "Doram tem 6 estilos");
+
+            int sent = _client.Sent.Count;
+            name.value = "abc";
+            Press(creation.Q("make"));
+            yield return Frames();
+            Assert.AreEqual(sent, _client.Sent.Count, "nome curto não é enviado");
+            Assert.AreEqual(1, Dialogs().Count, "aviso do nome");
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+
+            name.value = "Nova";
+            Press(creation.Q("make"));
+            yield return Frames();
+            AssertScreen(FlowState.CreatingCharacter, FrontScreen.Characters);
+            Assert.AreEqual(sent + 1, _client.Sent.Count);
+            Assert.IsFalse(creation.Q("make").enabledSelf, "criar à espera da resposta");
+            byte[] packet = _client.Sent[_client.Sent.Count - 1];
+            Assert.AreEqual(PacketIds.CREATE_CHARACTER, BitConverter.ToUInt16(packet, 0));
+            Assert.AreEqual(3, packet[26], "slot");
+            Assert.AreEqual(5, BitConverter.ToUInt16(packet, 27), "cor");
+            Assert.AreEqual(4, BitConverter.ToUInt16(packet, 29), "estilo");
+            Assert.AreEqual((uint)PlayerJob.JOB_SUMMONER, BitConverter.ToUInt32(packet, 31), "classe");
+            Assert.AreEqual((byte)AccountSex.SEX_FEMALE, packet[35], "sexo");
+
+            _client.Deliver(new CHARACTER_CREATION_FAILED(new byte[] { 0x00 }));
+            yield return Frames();
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            AssertSingleNotice(FrontMessages.ForCreation(0x00, _front.Messages));
+            Press(Dialogs()[0].Q<Button>());
+            yield return Frames();
+            Assert.IsTrue(Shown(creation), "a criação continua aberta");
+            Assert.AreEqual("Nova", name.value);
+            CollectionAssert.AreEquivalent(new[] { "race-doram", "sex-female", "style-4", "colour-5" },
+                creation.Query(className: "front-create__choice--selected").ToList().ConvertAll(e => e.name));
+            Assert.IsTrue(creation.Q("make").enabledSelf);
+
+            Press(creation.Q("close"));
+            yield return Frames();
+            Assert.IsFalse(Shown(creation), "cancelar fecha a criação");
+            AssertScreen(FlowState.CharSelection, FrontScreen.Characters);
+            CollectionAssert.IsEmpty(Dialogs());
+
+            // Outra criação: começa das escolhas iniciais e, aceita, o slot dela fica selecionado.
+            Click(selection.Q("slot-7"), 1);
+            yield return Frames();
+            Assert.AreEqual(string.Empty, name.value);
+            name.value = "Nova";
+            Press(creation.Q("make"));
+            var record = new byte[CharInfo.WireSize];
+            var writer = new PacketWriter(record);
+            Character(402, 7, "Nova").Write(ref writer);
+            _client.Deliver(new CHARACTER_CREATION_SUCCESS(record));
+            yield return Frames();
+            Assert.IsFalse(Shown(creation), "criação fechada no sucesso");
+            AssertSelected(selection, 7, "1 / 2");
+            Assert.AreEqual("Nova", selection.Q("slot-7").Q<Label>("name").text);
+
             CollectionAssert.IsEmpty(_client.HandlerErrors);
         }
 

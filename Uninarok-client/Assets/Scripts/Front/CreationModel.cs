@@ -34,6 +34,7 @@ namespace Uninarok.Front
         internal string Name { get; private set; } = string.Empty;
         internal int StyleCount => Race == CreationRace.Doram ? DoramStyleCount : HumanStyleCount;
         internal bool IsNameValid => IsValidName(Name);
+        internal PlayerJob Job => Race == CreationRace.Doram ? PlayerJob.JOB_SUMMONER : PlayerJob.JOB_NOVICE;
 
         // Valores fora da faixa são ignorados.
         internal void SetRace(CreationRace race)
@@ -70,8 +71,7 @@ namespace Uninarok.Front
             }
 
             var name = new FixedString32Bytes(Name);
-            PlayerJob job = Race == CreationRace.Doram ? PlayerJob.JOB_SUMMONER : PlayerJob.JOB_NOVICE;
-            draft = new CharacterDraft(in name, Slot, (ushort)HairColour, (ushort)HairStyle, (uint)job, Sex);
+            draft = new CharacterDraft(in name, Slot, (ushort)HairColour, (ushort)HairStyle, (uint)Job, Sex);
             return true;
         }
 

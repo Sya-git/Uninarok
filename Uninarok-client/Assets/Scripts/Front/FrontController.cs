@@ -40,6 +40,7 @@ namespace Uninarok.Front
         LoginView _login;
         ServerListView _servers;
         CharacterSelectView _characters;
+        CreationView _creation;
         PinView _pin;
         bool _dirty;
         bool _wasMapReady;
@@ -102,6 +103,8 @@ namespace Uninarok.Front
             _flow.Character.PinGateChanged += OnPinGateChanged;
             _flow.Character.CharactersChanged += MarkDirty;
             _flow.Character.MapEnterRefused += OnMapEnterRefused;
+            _flow.Character.CreationSucceeded += OnCreationSucceeded;
+            _flow.Character.CreationFailed += OnCreationFailed;
             MarkDirty();
         }
 
@@ -113,9 +116,12 @@ namespace Uninarok.Front
                 _flow.Character.PinGateChanged -= OnPinGateChanged;
                 _flow.Character.CharactersChanged -= MarkDirty;
                 _flow.Character.MapEnterRefused -= OnMapEnterRefused;
+                _flow.Character.CreationSucceeded -= OnCreationSucceeded;
+                _flow.Character.CreationFailed -= OnCreationFailed;
             }
 
             // Solta os retratos e os assets deles; a janela do PIN esquece o que foi digitado.
+            _creation?.Close();
             _characters?.SetVisible(false);
             _pin?.SetVisible(false);
 
@@ -146,6 +152,7 @@ namespace Uninarok.Front
         void Update()
         {
             _characters.Tick(Time.unscaledDeltaTime);
+            _creation.Tick(Time.unscaledDeltaTime);
             if (Current == FrontScreen.Loading || Current == FrontScreen.None) return;
 
             UnityEngine.InputSystem.Keyboard device = UnityEngine.InputSystem.Keyboard.current;
@@ -200,6 +207,17 @@ namespace Uninarok.Front
             if (_flow.State == FlowState.CharSelection) _characters.ShowEnterRefusal(code);
         }
 
+        // FR-14: o criado volta à grade, já selecionado.
+        void OnCreationSucceeded()
+        {
+            if (!_creation.IsOpen) return;
+            byte slot = _creation.Model.Slot;
+            _creation.Close();
+            _characters.SelectSlot(slot);
+        }
+
+        void OnCreationFailed(byte code) => _creation.ShowRefusal(code);
+
         void MarkDirty() => _dirty = true;
 
         static bool IsFailure(FlowState state) => state == FlowState.Failed || state == FlowState.Disconnected;
@@ -248,8 +266,11 @@ namespace Uninarok.Front
             _login.SetBusy(_flow.State == FlowState.LoggingIn);
             _servers.SetVisible(screen == FrontScreen.ServerList);
             _servers.SetBusy(_flow.State == FlowState.ConnectingToChar);
+            // A criação fecha antes de a seleção soltar os assets dos retratos.
+            if (screen != FrontScreen.Characters) _creation.Close();
             _characters.SetVisible(screen == FrontScreen.Characters);
             _characters.Refresh();
+            _creation.Refresh();
             _pin.SetVisible(screen == FrontScreen.Characters);
         }
 
@@ -305,6 +326,18 @@ namespace Uninarok.Front
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _characters.Enter(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _characters.Cancel(); };
             MovePressed += (columns, rows) => { if (Current == FrontScreen.Characters) _characters.Move(columns, rows); };
+
+            // FR-13: por cima da seleção. Os ouvintes de tecla vêm depois dos dela, que ainda a veem coberta na tecla que fecha.
+            _creation = new CreationView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages, () => _characters.AssetSource);
+            _root.Add(_creation.Root);
+            _characters.CreateRequested += slot =>
+            {
+                _characters.SetCovered(true);
+                _creation.Open(slot, _flow.Context.Sex);
+            };
+            _creation.Closed += () => _characters.SetCovered(false);
+            SubmitPressed += () => { if (Current == FrontScreen.Characters) _creation.Confirm(); };
+            CancelPressed += () => { if (Current == FrontScreen.Characters) _creation.Cancel(); };
 
             // FR-7: por cima da seleção, que não responde enquanto o PIN não é resolvido.
             _pin = new PinView(_flow, Root.Dialogs, () => Messages);

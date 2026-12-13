@@ -173,7 +173,7 @@
 - [x] **T4.8** [core] Implementar `CreationModel` (puro): raça (Humano `JOB_NOVICE` ou Doram `JOB_SUMMONER`), sexo, estilo (23 humanos e 6 Doram por sexo, id = número da imagem), cor (0..8), nome de 4 a 23 bytes, slot; monta `CharacterDraft` sem atributos. Remover os Ignores de `CreationModelTests`. (FR-13, FR-14)
   *Done when:* `CreationModelTests` passa.
 
-- [ ] **T4.9** [core] Implementar `CreationView`: cada escolha atualiza o `CharacterPortraits` de uma célula; setas de giro mudam o `UninarokDirection`; nome validado antes do envio; `0x006E` mostra `FrontMessages.ForCreation` e mantém as escolhas; sucesso volta à grade com o novo slot selecionado; cancelar volta à seleção. (FR-13, FR-14)
+- [x] **T4.9** [core] Implementar `CreationView`: cada escolha atualiza o `CharacterPortraits` de uma célula; setas de giro mudam o `UninarokDirection`; nome validado antes do envio; `0x006E` mostra `FrontMessages.ForCreation` e mantém as escolhas; sucesso volta à grade com o novo slot selecionado; cancelar volta à seleção. (FR-13, FR-14)
   *Done when:* `FrontFlowPlayTests.CreationRefusalKeepsChoices` passa.
 
 - [ ] **T4.10** [core] Implementar a exclusão agendada na seleção: confirmação, depois o tempo restante no slot (texto atualizado uma vez por segundo) e botão cancelar; personagem agendado não é selecionável nem entra no jogo; recusa mostra `FrontMessages.ForDelete`. (FR-15)

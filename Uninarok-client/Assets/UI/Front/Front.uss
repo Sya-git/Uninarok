@@ -431,6 +431,148 @@
     top: 5px;
 }
 
+/* Criação (FR-13, FR-14): janela de 794x422 centralizada no fundo de 997x626. */
+.front-create {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-create__canvas {
+    flex-shrink: 0;
+    width: 997px;
+    height: 626px;
+    align-items: center;
+    justify-content: center;
+}
+
+.front-create__window {
+    flex-shrink: 0;
+    width: 794px;
+    height: 422px;
+}
+
+.front-create__window--plain {
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.front-create__title {
+    position: absolute;
+    left: 45px;
+    top: 13px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.front-create__item {
+    position: absolute;
+    margin: 0;
+}
+
+.front-create__choice {
+    min-width: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.front-create__choice--plain {
+    width: 36px;
+    height: 22px;
+    border-width: 1px;
+    border-color: rgb(150, 150, 150);
+}
+
+.front-create__choice--plain.front-create__race {
+    width: 364px;
+    height: 166px;
+}
+
+.front-create__choice--plain.front-create__choice--selected {
+    border-width: 2px;
+    border-color: rgb(0, 200, 230);
+}
+
+.front-create__race-caption {
+    position: absolute;
+    left: 42px;
+    top: 19px;
+    width: 52px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(60, 70, 110);
+}
+
+.front-create__thumbnail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* A caixa do nome já está desenhada na janela. */
+.front-create__name {
+    position: absolute;
+    left: 423px;
+    top: 262px;
+    width: 153px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+}
+
+.front-create__name > .unity-base-text-field__input {
+    min-width: 0;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    -unity-text-align: middle-center;
+    --unity-cursor-color: rgb(0, 0, 0);
+}
+
+.front-create__window--plain > .front-create__name > .unity-base-text-field__input {
+    border-width: 1px;
+    border-color: rgb(192, 192, 192);
+}
+
+.front-create__make-caption {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
 /* PIN (FR-7, FR-8): janela sobre a seleção, com o teclado em duas linhas de cinco. */
 .front-pin {
     position: absolute;
