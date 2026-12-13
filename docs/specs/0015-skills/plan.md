@@ -246,7 +246,7 @@ public sealed class SkillPreloads { public SkillPreloads(ISoundCentre centre, in
 ### 4.8 Input, cursor, barras, rótulos (satisfaz FR-2, FR-5, FR-7, FR-9)
 
 - **`OwnInput`**: armada → clique em unidade `UseOnUnit(id, shift)`, em célula `UseOnCell` (só chão), sem andar nem atacar; clique direito sem arrasto ou Esc → `Cancel`. Com bloqueio, clique no chão não muda nada.
-- **`SkillCursor`** + `MouseCursor.ShowAction(int)`: armada mostra `TargetCursorAction`; `-1` restaura. Chão armado: oculta o `CellCursor` e toca `CellMarkerEffect` num carrier na célula selecionada.
+- **`SkillCursor`** + `MouseCursor.ShowAction(int)`: armada mostra `TargetCursorAction`; `-1` restaura. Chão armado: oculta o `CellCursor` e toca `CellMarkerEffect` num carrier na célula selecionada. **2026-12-13:** esse marcador ao mirar só toca com `WorldSettings.AimGroundMarker` (desligado); sem ele o `WorldBootstrap` passa `-1` ao `SkillCursor`. O marcador do cast (`SkillTimeline`) não muda.
 - **`CastBarOverlay`** (955): `QuadMesh` de 64 barras posicionadas como as de HP (D8), preenchimento `(now − Starts) / CastMs`, constantes da SPEC-0014 lidas a cada frame.
 - **`SkillLabelsView`** (960): pool de 32 `Label`s UI Toolkit, texto definido só no início, posição por `style.translate`.
 

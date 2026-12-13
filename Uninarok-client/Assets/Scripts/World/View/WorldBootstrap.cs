@@ -227,7 +227,7 @@ namespace Uninarok.World.View
             if (input != null && _skillDb != null)
             {
                 int action = _skillDb != null ? (int)_skillDb.Constant(SkillConstantKey.TargetCursorAction).Number : -1;
-                input.SkillCursor = new SkillCursor(input.Mouse, input.Cursor, Session.SkillTimeline.Moments, () => Clock.Now, action, _skillDb.CellMarkerEffect);
+                input.SkillCursor = new SkillCursor(input.Mouse, input.Cursor, Session.SkillTimeline.Moments, () => Clock.Now, action, Settings.AimGroundMarker ? _skillDb.CellMarkerEffect : -1);
             }
         }
 
