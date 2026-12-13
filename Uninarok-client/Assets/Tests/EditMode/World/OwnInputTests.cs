@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -478,6 +479,116 @@ namespace Uninarok.World.Tests
             Frame();
             Assert.AreEqual((true, MouseCursorKind.Default), (cursor.Visible, mouse.Kind), "the ground");
             Object.DestroyImmediate(map);
+        }
+
+        // ---- SPEC-0021 T2.6 (FR-5, FR-6, FR-16; PLAN-0021 4.4): o aperto sobre cada tipo de alvo ----
+
+        const uint MonsterB = MonsterA + 1, PortalId = 110000124;
+
+        List<uint> NpcPresses()
+        {
+            var pressed = new List<uint>();
+            _input.NpcPressed += pressed.Add;
+            return pressed;
+        }
+
+        void Npc() => _rig.Client.Deliver(WorldSessionTests.Stand(NpcId, 155, 201, type: 6, job: 100));
+
+        int PickUps => _rig.Client.SentCount(PacketIds.PICKUP_ITEM);
+
+        [Test, Ignore("pending T2.7")]
+        public void OwnInput_PressNpc_RaisesNpcPressed_NoWalk()
+        {
+            var pressed = NpcPresses();
+            Npc();
+            (_unit, _y) = (NpcId, 201);
+            Press(_mouse.leftButton);
+            Frame();
+            CollectionAssert.AreEqual(new[] { NpcId }, pressed);
+            Assert.AreEqual((0, NpcId), (Moves, _input.HoverTarget));
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame(0.6);
+            Assert.AreEqual((0, 0u), (Moves, _input.HoverTarget), "segurar e arrastar não anda");
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame(1);
+            Assert.AreEqual((1, 0), (pressed.Count, Moves), "um pedido por aperto");
+        }
+
+        [Test, Ignore("pending T2.7")]
+        public void OwnInput_PressItem_HoldDrag_NoWalk()
+        {
+            _rig.Model.AddItem(ItemA, 501, true, 151, 200, 6, 6, 1);
+            (_unit, _x) = (ItemA, 151);
+            Press(_mouse.leftButton);
+            Frame();
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame(0.6);
+            _x = 157;
+            Frame(0.6);
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame(1);
+            Assert.AreEqual((1, 0), (PickUps, Moves));
+        }
+
+        [Test, Ignore("pending T2.7")]
+        public void OwnInput_PressMonster_Hold_SameTarget()
+        {
+            Monster();
+            _rig.Client.Deliver(WorldSessionTests.Stand(MonsterB, 151, 201));
+            _unit = MonsterA;
+            Press(_mouse.leftButton);
+            Frame();
+            InputSystem.Update();
+            (_unit, _y) = (MonsterB, 201);
+            Frame(0.2);
+            _unit = 0;
+            Frame(0.11);
+            Assert.AreEqual((2, Continuous, 0), (Attacks, LastAttack, Moves));
+            Assert.AreEqual((MonsterA, true), (_rig.Session.Combat.TargetId, _rig.Session.Combat.Continuous), "o alvo é o do aperto");
+        }
+
+        [Test, Ignore("pending T2.7")]
+        public void OwnInput_ShiftOverTarget_Turns()
+        {
+            var pressed = NpcPresses();
+            Monster();
+            _rig.Model.AddItem(ItemA, 501, true, 150, 201, 6, 6, 1);
+            Npc();
+            Press(_keyboard.leftShiftKey);
+            (_unit, _x, _y) = (MonsterA, 151, 200);
+            Click();
+            (_unit, _x, _y) = (ItemA, 150, 201);
+            Click();
+            (_unit, _x, _y) = (NpcId, 155, 201);
+            Click();
+            Assert.AreEqual(3, _rig.Client.SentCount(PacketIds.CHANGE_DIRECTION));
+            Assert.AreEqual((0, 0, 0, 0), (Attacks, PickUps, pressed.Count, Moves));
+        }
+
+        [Test, Ignore("pending T2.7")]
+        public void OwnInput_PressPlayerOrPortal_Walks()
+        {
+            var pressed = NpcPresses();
+            _rig.Client.Deliver(WorldSessionTests.Stand(PlayerId, 155, 200, type: 0, gid: 150001, job: 0));
+            _rig.Client.Deliver(WorldSessionTests.Stand(PortalId, 155, 201, type: 6, job: 45));
+            _unit = PlayerId;
+            Press(_mouse.leftButton);
+            Frame();
+            Assert.AreEqual(1, Moves, "jogador");
+            InputSystem.Update();
+            (_unit, _x) = (0u, 156);
+            Frame();
+            Assert.AreEqual(2, Moves, "segurar segue como no chão");
+            Release(_mouse.leftButton);
+            InputSystem.Update();
+            Frame();
+            (_unit, _x, _y) = (PortalId, 155, 201);
+            Click();
+            Assert.AreEqual((3, 0, 0), (Moves, Attacks, pressed.Count), "portal");
         }
     }
 }

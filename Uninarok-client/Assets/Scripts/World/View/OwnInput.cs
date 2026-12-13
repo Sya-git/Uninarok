@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Uninarok.CameraRig;
 using Uninarok.Map;
 using Uninarok.Units;
 
@@ -27,6 +28,16 @@ namespace Uninarok.World.View
         public MouseCursor Mouse;
         /// <summary><c>WorldInputActions</c>.</summary>
         public InputActionAsset Actions;
+        /// <summary>A entrada da câmera, ligada na cena: o arrasto de rotação muda o cursor (SPEC-0021; PLAN-0021 4.5).</summary>
+        public RoCameraInput CameraInput;
+
+#pragma warning disable CS0067 // T2.7 passa a disparar o evento e remove este pragma
+        /// <summary>O botão apertado sobre um NPC, com o id dele (SPEC-0021 FR-16; PLAN-0021 4.4).</summary>
+        public event Action<uint> NpcPressed;
+#pragma warning restore CS0067
+
+        /// <summary>O alvo sob o ponteiro; 0: nenhum (PLAN-0021 4.4).</summary>
+        public uint HoverTarget { get; private set; }
 
         InputActionMap _actions;
         InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel;
