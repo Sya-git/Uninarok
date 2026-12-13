@@ -199,6 +199,32 @@ namespace Uninarok.Networking.Managers
         public void RequestPinChange(in FixedString32Bytes oldPositions, in FixedString32Bytes newPositions)
             => _client.Send(new PINCODE_CHANGE((int)_context.AccountId, in oldPositions, in newPositions));
 
+        // SPEC-0023 FR-12, FR-15, FR-16 (plan 4.5): o pedido fica pendente até o pacote de resposta. O estado é marcado antes
+        // do envio. Quem valida o momento e conta o prazo é o NetworkFlow.
+        public void RequestDelete(int charId)
+        {
+            Pending = CharacterRequest.Delete;
+            _client.Send(new CHARACTER_DELETE_RESERVE(charId));
+        }
+
+        public void RequestCancelDelete(int charId)
+        {
+            Pending = CharacterRequest.CancelDelete;
+            _client.Send(new CHARACTER_DELETE_CANCEL(charId));
+        }
+
+        public void RequestConfirmDelete(int charId, in FixedString32Bytes birthDate)
+        {
+            Pending = CharacterRequest.ConfirmDelete;
+            _client.Send(new CHARACTER_DELETE_ACCEPT(charId, in birthDate));
+        }
+
+        public void RequestMove(byte fromSlot, byte toSlot)
+        {
+            Pending = CharacterRequest.Move;
+            _client.Send(new CHARACTER_SLOT_MOVE(fromSlot, toSlot));
+        }
+
         /// <summary>
         /// <c>CHARACTER_SERVER_PING</c> with the account ID every <c>CharacterKeepaliveSeconds</c> while connected to this
         /// server. A long gap sends one ping, not a burst. Allocates nothing.

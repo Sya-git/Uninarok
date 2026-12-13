@@ -153,11 +153,45 @@ namespace Uninarok.Networking.Flow
             return true;
         }
 
-        // SPEC-0023 plan 4.5: só a assinatura; a lógica vem na tarefa T1.23.
-        public bool DeleteCharacter(int charId) => false;
-        public bool CancelDelete(int charId) => false;
-        public bool ConfirmDelete(int charId, ReadOnlySpan<char> birthDate) => false;
-        public bool MoveCharacter(byte fromSlot, byte toSlot) => false;
+        // SPEC-0023 FR-12, FR-15, FR-16 (plan 4.5): operações da seleção. Não criam estado de fluxo; o prazo de resposta vale
+        // enquanto Character.Pending != None.
+        public bool DeleteCharacter(int charId)
+        {
+            if (!SelectionUnlocked("DeleteCharacter")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestDelete(charId);
+            return true;
+        }
+
+        public bool CancelDelete(int charId)
+        {
+            if (!SelectionUnlocked("CancelDelete")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestCancelDelete(charId);
+            return true;
+        }
+
+        /// <param name="birthDate">Data de nascimento da conta, AAMMDD. É segredo: nunca vai para log (FR-3).</param>
+        public bool ConfirmDelete(int charId, ReadOnlySpan<char> birthDate)
+        {
+            if (!SelectionUnlocked("ConfirmDelete")) return false;
+            if (!TryDigits(birthDate, 6, out FixedString32Bytes date))
+            {
+                NetLog.Warn("ConfirmDelete ignored: 6-digit birth date expected");
+                return false;
+            }
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestConfirmDelete(charId, in date);
+            return true;
+        }
+
+        public bool MoveCharacter(byte fromSlot, byte toSlot)
+        {
+            if (!SelectionUnlocked("MoveCharacter")) return false;
+            StartDeadline(_settings.ReplySeconds);
+            Character.RequestMove(fromSlot, toSlot);
+            return true;
+        }
 
         /// <summary>The game finished loading the map scene. Valid in LoadingMap once the server accepted the entry.</summary>
         public void MapLoaded()
@@ -181,6 +215,8 @@ namespace Uninarok.Networking.Flow
         public void Tick()
         {
             if (_disposed) return;
+            // Na seleção o único prazo é o do pedido pendente: respondido o pedido, o prazo acaba.
+            if (State == FlowState.CharSelection && Character.Pending == CharacterRequest.None) ClearDeadline();
             long now = _clock.NowMs;
             if (_hasDeadline && now >= _deadlineAt)
             {
@@ -378,11 +414,17 @@ namespace Uninarok.Networking.Flow
         // ---- portão de PIN ----
 
         // SPEC-0023 FR-7: selecionar, criar, excluir e trocar de slot só na seleção e com o PIN resolvido.
+        // Uma operação por vez (plan 4.5): com um pedido pendente, nenhuma outra começa.
         private bool SelectionUnlocked(string command)
         {
             if (State != FlowState.CharSelection) { Reject(command); return false; }
-            if (Character.PinGate == PinGate.Passed) return true;
-            NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+            if (Character.PinGate != PinGate.Passed)
+            {
+                NetLog.Warn(command + " ignored while the PIN gate is " + Character.PinGate);
+                return false;
+            }
+            if (Character.Pending == CharacterRequest.None) return true;
+            NetLog.Warn(command + " ignored while " + Character.Pending + " is pending");
             return false;
         }
 
@@ -397,15 +439,21 @@ namespace Uninarok.Networking.Flow
         // O conteúdo nunca vai para log (FR-3).
         private static bool TryPinField(string command, ReadOnlySpan<char> positions, out FixedString32Bytes field)
         {
+            bool valid = TryDigits(positions, 4, out field);
+            if (!valid) NetLog.Warn(command + " ignored: 4 button positions expected");
+            return valid;
+        }
+
+        private static bool TryDigits(ReadOnlySpan<char> text, int length, out FixedString32Bytes field)
+        {
             field = default;
-            bool valid = positions.Length == 4;
-            for (int i = 0; valid && i < positions.Length; i++)
+            bool valid = text.Length == length;
+            for (int i = 0; valid && i < text.Length; i++)
             {
-                char c = positions[i];
+                char c = text[i];
                 valid = c >= '0' && c <= '9';
                 if (valid) field.Add((byte)c);
             }
-            if (!valid) NetLog.Warn(command + " ignored: 4 button positions expected");
             return valid;
         }
 

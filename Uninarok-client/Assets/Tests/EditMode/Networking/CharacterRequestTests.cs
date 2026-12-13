@@ -275,7 +275,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- comandos (FR-12, FR-15, FR-16) ----
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void DeleteCharacter_SendsTheRequest_AndIsPendingUntilTheReply()
         {
             ToPassedSelection();
@@ -291,7 +291,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { (CharacterRequest.Delete, 1) }, _finished);
         }
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void CancelDelete_SendsTheRequest_AndIsPendingUntilTheReply()
         {
             ToPassedSelection();
@@ -305,7 +305,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(CharacterRequest.None, _flow.Character.Pending);
         }
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void ConfirmDelete_SendsTheBirthDate_AndIsPendingUntilTheReply()
         {
             ToPassedSelection();
@@ -323,7 +323,7 @@ namespace Uninarok.Networking.Tests
             CollectionAssert.AreEqual(new[] { 1 }, CharIds());
         }
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void MoveCharacter_SendsBothSlots_AndIsPendingUntilTheReply()
         {
             ToPassedSelection();
@@ -338,7 +338,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(CharacterRequest.None, _flow.Character.Pending);
         }
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void RefusedRequest_ClearsPending_AndAllowsAnother()
         {
             ToPassedSelection();
@@ -354,7 +354,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(CharacterRequest.CancelDelete)]
         [TestCase(CharacterRequest.ConfirmDelete)]
         [TestCase(CharacterRequest.Move)]
-        [Ignore("pending T1.23")]
         public void WhileOneIsPending_AnotherIsRejected(CharacterRequest second)
         {
             ToPassedSelection();
@@ -367,11 +366,39 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(CharacterRequest.Delete, _flow.Character.Pending);
         }
 
+        [Test]
+        public void WhileOneIsPending_SelectAndCreateAreRejected()
+        {
+            ToPassedSelection();
+            Assert.IsTrue(_flow.DeleteCharacter(2));
+            int sent = _client.Sent.Count;
+
+            Assert.IsFalse(_flow.SelectCharacter(0));
+            Assert.IsFalse(_flow.CreateCharacter(default));
+
+            Assert.AreEqual(sent, _client.Sent.Count);
+            Assert.AreEqual(FlowState.CharSelection, _flow.State);
+        }
+
+        [TestCase("")]
+        [TestCase("99123")]
+        [TestCase("9912310")]
+        [TestCase("99123a")]
+        public void ConfirmDelete_WithAnInvalidBirthDate_SendsNothing(string birthDate)
+        {
+            ToPassedSelection();
+            int sent = _client.Sent.Count;
+
+            Assert.IsFalse(_flow.ConfirmDelete(2, birthDate.AsSpan()));
+
+            Assert.AreEqual(sent, _client.Sent.Count);
+            Assert.AreEqual(CharacterRequest.None, _flow.Character.Pending);
+        }
+
         [TestCase(CharacterRequest.Delete)]
         [TestCase(CharacterRequest.CancelDelete)]
         [TestCase(CharacterRequest.ConfirmDelete)]
         [TestCase(CharacterRequest.Move)]
-        [Ignore("pending T1.23")]
         public void Commands_OutsideCharSelection_AreRejected(CharacterRequest request)
         {
             if (_flow == null) UseFlow();
@@ -389,7 +416,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(CharacterRequest.CancelDelete)]
         [TestCase(CharacterRequest.ConfirmDelete)]
         [TestCase(CharacterRequest.Move)]
-        [Ignore("pending T1.23")]
         public void Commands_BeforeThePinPasses_AreRejected(CharacterRequest request)
         {
             ToCharSelection();
@@ -406,7 +432,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(CharacterRequest.CancelDelete)]
         [TestCase(CharacterRequest.ConfirmDelete)]
         [TestCase(CharacterRequest.Move)]
-        [Ignore("pending T1.23")]
         public void NoReply_FailsWithReplyTimeout(CharacterRequest request)
         {
             ToPassedSelection();
@@ -423,7 +448,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(FailureCode.ReplyTimeout, _flow.Failure.Value.Code);
         }
 
-        [Test, Ignore("pending T1.23")]
+        [Test]
         public void Reply_EndsTheDeadline()
         {
             ToPassedSelection();

@@ -83,7 +83,7 @@
 - [x] **T1.22** [critical] Implementar em `NetworkFlow` as transições de `FlowTransitionTests`: `ReturnToLogin` (de `ServerSelection` ou `CharSelection` para `Idle`, sem `Failure`, fecha a conexão); `0x0081` em qualquer servidor gera `ServerNotice` e encerra o fluxo na hora; `0x006C` em `ConnectingToChar` gera `CharacterRefusal`, e em `CharSelection` continua devolvendo à seleção. Remover os Ignores restantes de `FlowTransitionTests`. (FR-4, FR-6, FR-18)
   *Done when:* `FlowTransitionTests` passa sem nenhum Ignore pendente.
 
-- [ ] **T1.23** [core] Implementar em `NetworkFlow` os comandos `DeleteCharacter`, `CancelDelete`, `ConfirmDelete` e `MoveCharacter`, com `Pending` do `CharacterManager` e bloqueio pelo `PinGate`. Aplicar `ReplySeconds` enquanto `Pending != None`; estouro vira `ReplyTimeout`. (FR-12, FR-15, FR-16)
+- [x] **T1.23** [core] Implementar em `NetworkFlow` os comandos `DeleteCharacter`, `CancelDelete`, `ConfirmDelete` e `MoveCharacter`, com `Pending` do `CharacterManager` e bloqueio pelo `PinGate`. Aplicar `ReplySeconds` enquanto `Pending != None`; estouro vira `ReplyTimeout`. (FR-12, FR-15, FR-16)
   *Done when:* os casos de comando e de timeout de `CharacterRequestTests` passam; nenhum caso de `Networking.Tests` ficou Ignored.
 
 ---
