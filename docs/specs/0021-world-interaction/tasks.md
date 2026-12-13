@@ -100,7 +100,7 @@
 
 ## Fase 3: Cursor
 
-- [ ] **T3.1** [core] Acrescenta a `MouseCursorKind` os valores do plano §4.5 (`Talk = 1`, `Click = 2`, `Rotate = 4`, `Attack = 5`, `Door = 7`, `Pick = 9`, `NoWalk = 13`), `MouseCursor.PlayOnce(kind)` (toca uma vez e volta) e `MouseCursor.OverUi`. Os valores **Lead** são conferidos contra a numeração das ações de `cursors.act` ao escrever o enum; divergência vai para o relatório, não é corrigida por suposição. Só `OwnInput` escreve `Kind`, `OverUi` e `PlayOnce`. (FR-1, FR-2)
+- [x] **T3.1** [core] Acrescenta a `MouseCursorKind` os valores do plano §4.5 (`Talk = 1`, `Click = 2`, `Rotate = 4`, `Attack = 5`, `Door = 7`, `Pick = 9`, `NoWalk = 13`), `MouseCursor.PlayOnce(kind)` (toca uma vez e volta) e `MouseCursor.OverUi`. Os valores **Lead** são conferidos contra a numeração das ações de `cursors.act` ao escrever o enum; divergência vai para o relatório, não é corrigida por suposição. Só `OwnInput` escreve `Kind`, `OverUi` e `PlayOnce`. (FR-1, FR-2)
   *Done when:* o enum tem os valores acima e o projeto compila.
 
 - [ ] **T3.2** [quick] Adiciona `RoCameraInput.Rotating` (só leitura): verdadeiro durante o arrasto com o botão direito que não começou sobre a UI. (FR-2)
