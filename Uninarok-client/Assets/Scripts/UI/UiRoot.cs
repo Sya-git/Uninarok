@@ -31,6 +31,9 @@ namespace Uninarok.UI
         // SPEC-0023 FR-11, FR-16: teclado capturado e pilha do Enter.
         public UiKeyboard Keyboard { get; private set; }
 
+        // SPEC-0023 FR-16, FR-18: diálogos modais, na ModalLayer.
+        public UiDialogs Dialogs { get; private set; }
+
         // Abaixo da HudLayer: nomes, balões e placas.
         public VisualElement WorldLayer { get; private set; }
 
@@ -82,6 +85,7 @@ namespace Uninarok.UI
             Windows = new UiWindowManager(windowLayer, Positions);
             Drag = new UiIconDrag(Overlay);
             Keyboard = new UiKeyboard(() => Time.frameCount, IsTextFieldFocused);
+            Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount);
 
             // FR-4: aqui, e não em cada janela, para o aviso sair uma vez por peça.
             UiSkin.WarnMissing(skin);

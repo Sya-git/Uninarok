@@ -96,7 +96,7 @@
 - [x] **T2.2** [core] Implementar `UiKeyboard` (`UiRoot.Keyboard`): `Capture()` (IDisposable), `Captured` (captura ativa, liberada neste frame, ou campo de texto focado) e `Submit` (`UiEscapeStack`). `UiRoot` lê Enter e Enter numérico e chama `Submit.Dispatch()`. Remover os Ignores de `UiKeyboardTests`. (FR-11, FR-16)
   *Done when:* `UiKeyboardTests` passa.
 
-- [ ] **T2.3** [core] Implementar `UiDialogs` (`UiRoot.Dialogs`): `Message`, `Confirm`, `Input` (com senha e tamanho máximo), `IsOpen`, `BlocksInput`, `TryEscape`, `CloseAll`. Diálogos empilham em `ModalLayer`, só o do topo responde, cada um mantém uma `Capture()` e tem a classe `ui-blocks-world`; o campo é zerado ao fechar. Registrar `Submit` com prioridade 0. Remover os Ignores de `UiDialogsTests`. (FR-16, FR-18)
+- [x] **T2.3** [core] Implementar `UiDialogs` (`UiRoot.Dialogs`): `Message`, `Confirm`, `Input` (com senha e tamanho máximo), `IsOpen`, `BlocksInput`, `TryEscape`, `CloseAll`. Diálogos empilham em `ModalLayer`, só o do topo responde, cada um mantém uma `Capture()` e tem a classe `ui-blocks-world`; o campo é zerado ao fechar. Registrar `Submit` com prioridade 0. Remover os Ignores de `UiDialogsTests`. (FR-16, FR-18)
   *Done when:* `UiDialogsTests` passa.
 
 - [ ] **T2.4** [core] Ajustar `UiWorldBinder`: registrar `_escape.Register(5, Dialogs.TryEscape)`; despachar Esc também com diálogo aberto e `HotkeysAllowed` falso; `HotkeysAllowed` falso com `Keyboard.Captured`; `OnWorldLeft` chama `Dialogs.CloseAll()` só quando `InGame` era verdadeiro. (FR-11, FR-18)

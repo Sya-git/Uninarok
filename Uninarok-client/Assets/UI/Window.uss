@@ -136,3 +136,44 @@
     border-radius: 0;
     color: rgba(0, 0, 0, 0);
 }
+
+/* SPEC-0023 FR-16, FR-18 (PLAN-0023 4.6): diálogos modais (UiDialogs). A raiz cobre a camada; a caixa fica no centro. */
+.ui-dialog {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.ui-dialog__box {
+    width: 260px;
+    padding: 10px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.ui-dialog__text {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+}
+
+.ui-dialog__field {
+    margin: 8px 0 0 0;
+}
+
+.ui-dialog__buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.ui-dialog__buttons .ui-button {
+    margin-left: 4px;
+}

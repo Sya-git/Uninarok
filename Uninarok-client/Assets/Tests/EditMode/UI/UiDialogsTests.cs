@@ -5,7 +5,6 @@ using UnityEngine.UIElements;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0023 FR-16, FR-18; PLAN-0023 4.6 e 6. Pilha de diálogos, Enter, Esc, captura, frame de liberação e CloseAll.
-    [Ignore("pending T2.3")]
     public class UiDialogsTests
     {
         int _frame;
@@ -113,6 +112,17 @@ namespace Uninarok.UI.Tests
             Assert.That(_dialogs.TryEscape(), Is.True);
 
             Assert.That(_dialogs.IsOpen, Is.False);
+        }
+
+        // FR-18: com um botão só, o Esc vale como o OK.
+        [Test]
+        public void TryEscape_Message_CallsOk()
+        {
+            _dialogs.Message("a", () => _calls.Add("ok"));
+
+            _dialogs.TryEscape();
+
+            Assert.That(_calls, Is.EqualTo(new[] { "ok" }));
         }
 
         [Test]
