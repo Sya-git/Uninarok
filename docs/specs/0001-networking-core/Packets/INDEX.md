@@ -45,7 +45,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de login | `0x0ACF` | [LOGIN_OTP_REQUEST](Out/LoginServer/LOGIN_OTP_REQUEST.md) | 68 | documented | cold |
 | Cliente para servidor de login | `0x0AD0` | [OTP_CODE_SUBMISSION](Out/LoginServer/OTP_CODE_SUBMISSION.md) | 11 | documented | cold |
 | Cliente para servidor de mapa | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
-| Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | documented | cold |
+| Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x00B8` | [NPC_MENU_CHOICE](Out/MapServer/NPC_MENU_CHOICE.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x00B9` | [NPC_NEXT_REQUEST](Out/MapServer/NPC_NEXT_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |

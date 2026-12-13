@@ -137,14 +137,14 @@ namespace Uninarok.Networking.Tests
 
         // ---- saída: clique, menu e avanço (FR-1, FR-4, FR-5) ----
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void NPC_CLICK_WritesGoldenBytes()
         {
             var p = new NPC_CLICK(Npc);
             AssertWrites(7, b => p.Serialize(b), p.WireSize, Hex("9000" + NpcHex + "01"));
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void NPC_MENU_CHOICE_WritesGoldenBytes()
         {
             var second = new NPC_MENU_CHOICE(Npc, 2);
@@ -153,7 +153,7 @@ namespace Uninarok.Networking.Tests
             AssertWrites(7, b => cancel.Serialize(b), cancel.WireSize, Hex("B800" + NpcHex + "FF"));
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void NPC_NEXT_REQUEST_WritesGoldenBytes()
         {
             var p = new NPC_NEXT_REQUEST(Npc);

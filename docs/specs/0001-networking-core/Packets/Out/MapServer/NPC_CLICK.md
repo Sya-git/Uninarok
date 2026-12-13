@@ -6,14 +6,14 @@
 | **Nome do pacote no Hercules** | `CZ_CONTACTNPC` |
 | **ID do pacote** | `0x0090` |
 | **Tamanho declarado** | 7 bytes no total, incluindo o ID de pacote de 2 bytes |
-| **Status** | documented |
+| **Status** | implemented |
 | **Frequência** | cold |
-| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pNpcClicked` registrado para este ID em `packets_shuffle_main.h` |
+| **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406 (verificado em 2026-11-16). Captura: não; handler `clif->pNpcClicked` registrado para este ID em `packets.h`; layout conferido com o plano §4.1 da SPEC-0028 (verificado em 2026-12-13, SPEC-0028 T1.7) |
 | **Aloca** | não |
 
 **Uso no Hercules:** Tratado por `clif_parse_NpcClicked` (offset 2).
 
-**Descrição:** Inicia um diálogo com um NPC.
+**Descrição:** Inicia um diálogo com um NPC (SPEC-0028, FR-1).
 
 | Campo | Tipo no fio | Tamanho | Descrição |
 |---|---:|---:|---|

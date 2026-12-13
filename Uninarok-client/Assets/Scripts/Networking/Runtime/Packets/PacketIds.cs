@@ -53,6 +53,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_STOP_MOVE = 0x0088;                 // in
         public const ushort UNIT_ACT = 0x008A;                       // in
         public const ushort OWN_MESSAGE = 0x008E;                    // in
+        public const ushort NPC_CLICK = 0x0090;                      // out
         public const ushort MAP_CHANGE = 0x0091;                     // in
         public const ushort UNIT_DIRECTION = 0x009C;                 // in
         public const ushort ITEM_ENTRY = 0x009D;                     // in
@@ -64,6 +65,8 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_DIALOG_NEXT = 0x00B5;                // in
         public const ushort NPC_DIALOG_CLOSE = 0x00B6;               // in
         public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
+        public const ushort NPC_MENU_CHOICE = 0x00B8;                // out
+        public const ushort NPC_NEXT_REQUEST = 0x00B9;               // out
         public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
         public const ushort STORAGE_COUNT = 0x00F2;                  // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
