@@ -77,7 +77,7 @@
 
 ## Fase 2: Alvo e clique
 
-- [ ] **T2.1** [core] TF: escreve os testes de `TargetRules` `TargetRules_Order_MonsterItemNpc`, `_DrawingBeatsCell_ThenDepth`, `_DeadMonsterInvisible_NotTarget`, `_DeadPlayer_Target`, `_Support_PlayersFirst`, `_Offensive_NoItemsNpcs` e `_GroundSkill_None` (plano §6), com stubs de `TargetKind`, `TargetHit`, `AimMode`, `TargetCandidate` e `TargetRules`. `[Ignore("pending T2.2")]`. (FR-4, FR-5, FR-6)
+- [x] **T2.1** [core] TF: escreve os testes de `TargetRules` `TargetRules_Order_MonsterItemNpc`, `_DrawingBeatsCell_ThenDepth`, `_DeadMonsterInvisible_NotTarget`, `_DeadPlayer_Target`, `_Support_PlayersFirst`, `_Offensive_NoItemsNpcs` e `_GroundSkill_None` (plano §6), com stubs de `TargetKind`, `TargetHit`, `AimMode`, `TargetCandidate` e `TargetRules`. `[Ignore("pending T2.2")]`. (FR-4, FR-5, FR-6)
   *Done when:* o projeto compila e os sete testes aparecem como ignorados.
 
 - [ ] **T2.2** [core] Implementa `TargetRules` puro: `KindOf` (monstro ou pet/companheiro morto = `None`; jogador morto continua; invisível = `None`; NPC job 45 = `Portal`; job 139 = `None`; homúnculo, mercenário e elemental = `Companion`), `Rank` (tabela do plano §4.3, menor ganha, -1 não é alvo), `Better` (rank; empate: `Drawing` vence `Cell`; empate: menor profundidade) e `TakesPress`. Sem alocação. Remove os `Ignore`. (FR-4, FR-5, FR-6)
