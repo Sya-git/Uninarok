@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **How to use this file**
 - Fase 0 é a tarefa base da ONDA-1 (§0). Ela é integrada sozinha na `main` antes das demais fases; a 0023 segue em paralelo depois dela. Cada tarefa da fase 0 deixa o projeto compilando.
