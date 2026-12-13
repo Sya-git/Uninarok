@@ -65,6 +65,7 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_DIALOG_CLOSE = 0x00B6;               // in
         public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
         public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
+        public const ushort STORAGE_COUNT = 0x00F2;                  // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
         public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
         public const ushort SKILL_LIST = 0x010F;                     // in
@@ -88,6 +89,8 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
+        public const ushort PROGRESS_BAR = 0x02F0;                   // in
+        public const ushort PROGRESS_CANCEL = 0x02F2;                // in
         public const ushort REQUEST_MOVE = 0x035F;                   // out
         public const ushort HEARTBEAT_REQUEST = 0x0360;              // out
         public const ushort CHANGE_DIRECTION = 0x0361;               // out

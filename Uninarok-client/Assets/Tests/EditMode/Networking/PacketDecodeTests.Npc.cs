@@ -107,7 +107,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- armazém e barra de progresso, entrada (FR-11, FR-12) ----
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void STORAGE_COUNT_Decodes()
         {
             AssertIncoming<STORAGE_COUNT>(0x00F2, 6);
@@ -117,7 +117,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STORAGE_COUNT(new byte[5]));
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PROGRESS_BAR_Decodes()
         {
             AssertIncoming<PROGRESS_BAR>(0x02F0, 10);
@@ -127,7 +127,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new PROGRESS_BAR(new byte[9]));
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PROGRESS_CANCEL_Decodes_EmptyPayload()
         {
             AssertIncoming<PROGRESS_CANCEL>(0x02F2, 2);

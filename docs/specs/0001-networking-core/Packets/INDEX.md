@@ -92,6 +92,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B7` | [NPC_DIALOG_MENU](In/MapServer/NPC_DIALOG_MENU.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00F2` | [STORAGE_COUNT](In/MapServer/STORAGE_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0110` | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) | 14 | implemented | warm |
@@ -112,6 +113,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
 | Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
 | Servidor de mapa para cliente | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
+| Servidor de mapa para cliente | `0x02F0` | [PROGRESS_BAR](In/MapServer/PROGRESS_BAR.md) | 10 | implemented | cold |
+| Servidor de mapa para cliente | `0x02F2` | [PROGRESS_CANCEL](In/MapServer/PROGRESS_CANCEL.md) | 2 | implemented | cold |
 | Servidor de mapa para cliente | `0x043D` | [SKILL_COOLDOWN](In/MapServer/SKILL_COOLDOWN.md) | 8 | implemented | warm |
 | Servidor de mapa para cliente | `0x0441` | [SKILL_REMOVE](In/MapServer/SKILL_REMOVE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x07E1` | [SKILL_UPDATE](In/MapServer/SKILL_UPDATE.md) | 15 | implemented | warm |
@@ -139,4 +142,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-134 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).
+137 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`).

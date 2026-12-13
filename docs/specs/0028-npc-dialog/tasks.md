@@ -33,7 +33,7 @@
 - [x] **T1.5** [core] Implementar `NPC_INPUT_NUMBER` (0x0142), `NPC_INPUT_TEXT` (0x01D4), `NPC_SHOP_SELECT` (0x00C4) e `NPC_ILLUSTRATION` (0x01B3, `char image[64]` e `u8 position`), com constantes, docs e `INDEX.md`. Remover os `Ignore` desses casos. (FR-6, FR-7, FR-11)
   *Done when:* os casos desses quatro pacotes passam, inclusive `position` 255; docs existem.
 
-- [ ] **T1.6** [core] Implementar `STORAGE_COUNT` (0x00F2), `PROGRESS_BAR` (0x02F0) e `PROGRESS_CANCEL` (0x02F2), com constantes, docs e `INDEX.md`. Remover os `Ignore` desses casos. (FR-11, FR-12)
+- [x] **T1.6** [core] Implementar `STORAGE_COUNT` (0x00F2), `PROGRESS_BAR` (0x02F0) e `PROGRESS_CANCEL` (0x02F2), com constantes, docs e `INDEX.md`. Remover os `Ignore` desses casos. (FR-11, FR-12)
   *Done when:* os casos desses três pacotes passam; docs existem.
 
 - [ ] **T1.7** [core] Implementar os pacotes de saída `NPC_CLICK` (0x0090; o doc já existe, conferir se bate com a §4.1), `NPC_MENU_CHOICE` (0x00B8, `choice` de 1 a 254, 255 cancela) e `NPC_NEXT_REQUEST` (0x00B9). Remover os `Ignore`. (FR-1, FR-4, FR-5)
