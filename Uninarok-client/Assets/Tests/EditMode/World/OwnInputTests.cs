@@ -786,5 +786,168 @@ namespace Uninarok.World.Tests
                 use.Cancel();
             }
         }
+
+        // ---- SPEC-0022 T4.1 (FR-36; PLAN-0022 4.11): clique direito sem arrasto em outro jogador. Escritos antes do código. ----
+
+        // O evento ainda não existe: assinado por nome.
+        List<(uint Unit, Vector2 Pointer)> PlayerMenus()
+        {
+            var requests = new List<(uint, Vector2)>();
+            var info = typeof(OwnInput).GetEvent("PlayerContextRequested");
+            Assert.IsNotNull(info, "OwnInput sem o evento PlayerContextRequested");
+            info.AddEventHandler(_input, new System.Action<uint, Vector2>((unit, pointer) => requests.Add((unit, pointer))));
+            return requests;
+        }
+
+        static readonly Vector2 ClickAt = new Vector2(100f, 100f);
+
+        void Player(uint unit = PlayerId) => _rig.Client.Deliver(WorldSessionTests.Stand(unit, 155, 201, type: 0, gid: 150001, job: 0));
+
+        void RightPress(Vector2 at)
+        {
+            Set(_mouse.position, at);
+            Press(_mouse.rightButton);
+            Frame();
+        }
+
+        void Drag(Vector2 to)
+        {
+            Set(_mouse.position, to);
+            Frame();
+        }
+
+        void RightRelease()
+        {
+            Release(_mouse.rightButton);
+            Frame();
+        }
+
+        void RightClick()
+        {
+            RightPress(ClickAt);
+            RightRelease();
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightClickOnAPlayer_AsksForTheMenu_OnRelease()
+        {
+            var menus = PlayerMenus();
+            Player();
+            _unit = PlayerId;
+
+            RightPress(ClickAt);
+            Assert.AreEqual(0, menus.Count, "só na soltura");
+            // Até 4 px ainda é clique, e o alvo é o do aperto.
+            _unit = 0;
+            Drag(ClickAt + new Vector2(3f, 0f));
+            RightRelease();
+
+            CollectionAssert.AreEqual(new[] { (PlayerId, ClickAt + new Vector2(3f, 0f)) }, menus);
+            Assert.AreEqual(0, _rig.Client.Sent.Count, "nada é enviado");
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightDrag_AndGoingAndComingBack_AskForNothing()
+        {
+            var menus = PlayerMenus();
+            Player();
+            _unit = PlayerId;
+
+            RightPress(ClickAt);
+            Drag(ClickAt + new Vector2(20f, 0f));
+            RightRelease();
+            Assert.AreEqual(0, menus.Count, "arrasto");
+
+            RightPress(ClickAt);
+            Drag(ClickAt + new Vector2(20f, 0f));
+            Drag(ClickAt);
+            RightRelease();
+            Assert.AreEqual(0, menus.Count, "ir e voltar: a câmera girou");
+
+            RightClick();
+            Assert.AreEqual(1, menus.Count, "o clique seguinte vale");
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightClick_PressedOrReleasedOverTheInterface_AsksForNothing()
+        {
+            var menus = PlayerMenus();
+            bool overUi = false;
+            _input.Blocked = _ => overUi;
+            Player();
+            _unit = PlayerId;
+
+            overUi = true;
+            RightPress(ClickAt);
+            overUi = false;
+            RightRelease();
+            Assert.AreEqual(0, menus.Count, "aperto sobre a interface");
+
+            RightPress(ClickAt);
+            overUi = true;
+            RightRelease();
+            Assert.AreEqual(0, menus.Count, "soltura sobre a interface");
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightClick_WithAnArmedSkillOrWithTheInputOff_AsksForNothing()
+        {
+            var menus = PlayerMenus();
+            Player();
+            _unit = PlayerId;
+            _input.SkillUse = () => _rig.Session.SkillUse;
+            _rig.Session.Skills.Upsert(new OwnSkill(5, 1, 1, 9, 1, false));
+            Assert.AreEqual(SkillUseResult.Armed, _rig.Session.SkillUse.Choose(5));
+
+            RightClick();
+            Assert.AreEqual(SkillUseState.Idle, _rig.Session.SkillUse.State, "o botão direito só desarma");
+            Assert.AreEqual(0, menus.Count, "skill armada no aperto");
+
+            _input.InputEnabled = false;
+            RightClick();
+            Assert.AreEqual(0, menus.Count, "digitando na linha de outra coisa");
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightClick_OnAnythingButAnotherPlayer_AsksForNothing()
+        {
+            var menus = PlayerMenus();
+            EveryTarget();
+
+            foreach (uint unit in new[] { OwnId, PetId, HomunculusId, NpcId, PortalId, MonsterA, ItemA, 0u })
+            {
+                _unit = unit;
+                RightClick();
+                Assert.AreEqual(0, menus.Count, "alvo " + unit);
+            }
+
+            // Apertado fora do jogador e solto sobre ele: o alvo é o do aperto.
+            _unit = 0;
+            RightPress(ClickAt);
+            _unit = PlayerId;
+            RightRelease();
+            Assert.AreEqual(0, menus.Count);
+        }
+
+        [Test, Ignore("pending T4.13")]
+        public void OwnInput_RightClickOnAPlayer_SittingInARoomOrDead_StillAsksForTheMenu()
+        {
+            var menus = PlayerMenus();
+            Player();
+            _unit = PlayerId;
+
+            _rig.Client.Deliver(WorldSessionTests.Act(OwnId, 2));
+            RightClick();
+            Assert.AreEqual(1, menus.Count, "sentado");
+
+            _rig.Session.Own.SetLock(ActionLock.ChatRoom, true);
+            RightClick();
+            Assert.AreEqual(2, menus.Count, "em sala");
+            _rig.Session.Own.SetLock(ActionLock.ChatRoom, false);
+
+            _rig.Client.Deliver(WorldSessionTests.VanishPacket(OwnId, 1));
+            RightClick();
+            Assert.AreEqual(3, menus.Count, "morto");
+        }
     }
 }

@@ -103,7 +103,7 @@
 
 ## Fase 4: Janela completa, sussurro, anúncio e menus (P04)
 
-- [ ] **T4.1** [core] Escrever os testes desta fase com `[Ignore("pending T4.2..T4.15")]`: `ChatWindowPlayTests` (rolagem, abas, altura, sem X, histórico após warp, 1:1, anúncio, menu de destino, menu do jogador), `ChatSoundTests` (sussurro), `PlayerMenuTests`, `OwnInputTests` (ampliado) e `RoChatSkinImporterTests`. Plan §6. (FR-1, FR-4 a FR-7, FR-10, FR-11, FR-14, FR-35, FR-36)
+- [x] **T4.1** [core] Escrever os testes desta fase com `[Ignore("pending T4.2..T4.15")]`: `ChatWindowPlayTests` (rolagem, abas, altura, sem X, histórico após warp, 1:1, anúncio, menu de destino, menu do jogador), `ChatSoundTests` (sussurro), `PlayerMenuTests`, `OwnInputTests` (ampliado) e `RoChatSkinImporterTests`. Plan §6. (FR-1, FR-4 a FR-7, FR-10, FR-11, FR-14, FR-35, FR-36)
   *Done when:* a solução compila com os testes ignorados.
 
 - [ ] **T4.2** [core] Implementar `RoChatSkinImporter` (menu `Tools/Ragnarok/UI/Import Chat Skin`) gerando `Data/UI/ChatSkin.asset` com as peças de `basic_interface/` (`chatwin1_*`, `chatwin0_bg`, `chat_tab_0/1`, `dialog_*`, `chatmode_on/off`); peça ausente usa `Chat.uss` e `LogWarning`. Plan §4.6 e §3. (FR-1)
