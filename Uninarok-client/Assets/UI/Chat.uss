@@ -1,10 +1,31 @@
-/* SPEC-0022 FR-1 (PLAN-0022 4.6): a janela mínima do chat, sem imagem. Cores por tipo de linha e peças do cliente original
-   entram com a skin (T4.2, T4.3); as alturas, com o ChatSettings (T4.4). Medidas em pixels de escala 1. */
+/* SPEC-0022 FR-1, FR-7 (PLAN-0022 4.6): a janela mínima do chat. As imagens do cliente original vêm do ChatSkin, postas pelo
+   ChatWindowView; aqui ficam as medidas, as cores e o desenho que vale sem elas. As alturas entram com o ChatSettings (T4.4).
+   Medidas em pixels de escala 1. */
 .chat-window {
     position: absolute;
     width: 420px;
     padding: 4px;
     background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Peças claras do cliente original escurecidas, para o texto claro continuar legível. */
+.chat-window__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+}
+
+.chat-window__frame-side {
+    width: 20px;
+    -unity-background-image-tint-color: rgba(60, 60, 60, 0.5);
+}
+
+.chat-window__frame-mid {
+    flex-grow: 1;
+    -unity-background-image-tint-color: rgba(60, 60, 60, 0.5);
 }
 
 /* As linhas mais novas ficam embaixo; as que não cabem saem por cima. */
@@ -23,6 +44,50 @@
     font-size: 13px;
 }
 
+.chat-window__line--own {
+    color: rgb(90, 230, 90);
+}
+
+.chat-window__line--talk {
+    color: rgb(255, 255, 255);
+}
+
+.chat-window__line--whisper {
+    color: rgb(255, 255, 0);
+}
+
+.chat-window__line--notice {
+    color: rgb(150, 215, 255);
+}
+
+.chat-window__line--gain {
+    color: rgb(255, 165, 60);
+}
+
+.chat-window__line--error {
+    color: rgb(255, 95, 95);
+}
+
+.chat-window__bar {
+    flex-direction: row;
+    align-items: center;
+    height: 24px;
+    margin-top: 4px;
+    padding: 0 4px;
+}
+
 .chat-window__field {
-    margin: 4px 0 0 0;
+    flex-grow: 1;
+    height: 18px;
+    margin: 0;
+}
+
+.chat-window__field #unity-text-input {
+    min-height: 0;
+    padding: 0 3px;
+    border-width: 1px;
+    -unity-slice-left: 2;
+    -unity-slice-top: 2;
+    -unity-slice-right: 2;
+    -unity-slice-bottom: 2;
 }

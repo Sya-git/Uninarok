@@ -429,6 +429,7 @@ MonoBehaviour:
   Root: {fileID: 1246033312}
   Ui: {fileID: 1246033315}
   Style: {fileID: 7433441132597879392, guid: 503b45a96f0d7ca4a9c27ae3070c9692, type: 3}
+  Skin: {fileID: 11400000, guid: b2dee7c389e409a41beee9e9ee03a23f, type: 2}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0

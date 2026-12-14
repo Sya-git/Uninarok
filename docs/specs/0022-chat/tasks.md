@@ -109,7 +109,7 @@
 - [x] **T4.2** [core] Implementar `RoChatSkinImporter` (menu `Tools/Ragnarok/UI/Import Chat Skin`) gerando `Data/UI/ChatSkin.asset` com as peças de `basic_interface/` (`chatwin1_*`, `chatwin0_bg`, `chat_tab_0/1`, `dialog_*`, `chatmode_on/off`); peça ausente usa `Chat.uss` e `LogWarning`. Plan §4.6 e §3. (FR-1)
   *Done when:* `RoChatSkinImporterTests` passa e `Data/UI/ChatSkin.asset` existe com a peça `chatwin0_bg` referenciada.
 
-- [ ] **T4.3** [core] Aplicar o `ChatSkin` e o `Chat.uss` à janela; cores por `ChatKind` (própria verde, outros brancos, sussurro amarelo, aviso, ganho e erro em cores próprias); linhas de jogador com `enableRichText = false`; linhas `Markup` passam por `RoColorText.ToRichText`. Plan §4.6. (FR-7)
+- [x] **T4.3** [core] Aplicar o `ChatSkin` e o `Chat.uss` à janela; cores por `ChatKind` (própria verde, outros brancos, sussurro amarelo, aviso, ganho e erro em cores próprias); linhas de jogador com `enableRichText = false`; linhas `Markup` passam por `RoColorText.ToRichText`. Plan §4.6. (FR-7)
   *Done when:* `ChatWindowPlayTests` de cor mostra a própria fala verde e um sussurro amarelo.
 
 - [ ] **T4.4** [core] Implementar `ChatSettings` (asset `Data/UI/ChatSettings.asset`: `Heights`, `AnnouncementSeconds` 5, `BalloonSeconds` 5, `ButtonSound`); altura em 3 passos com `F10` e botão, borda superior arrastável (`PointerManipulator` próprio), `Alt+F10` esconde e mostra; altura e visibilidade em `PlayerPrefs`. Plan §4.6 e §4.5. (FR-5)

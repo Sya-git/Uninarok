@@ -30,6 +30,8 @@ namespace Uninarok.World.UI.Chat
         public UiWorldBinder Ui;
         /// <summary><c>UI/Chat.uss</c>.</summary>
         public StyleSheet Style;
+        /// <summary><c>Data/UI/ChatSkin.asset</c>.</summary>
+        public ChatSkin Skin;
 
         ChatWindowView _view;
         PlayerPrefsChatPrefs _prefs;
@@ -57,7 +59,8 @@ namespace Uninarok.World.UI.Chat
             }
 
             _prefs = new PlayerPrefsChatPrefs();
-            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style);
+            if (Skin == null) Debug.LogWarning("[World] chat binder without ChatSkin: the chat is drawn by Chat.uss only");
+            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style, Skin);
             _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
                 () => _listened?.Chat.SentLines));
             World.WorldLeft += OnWorldLeft;

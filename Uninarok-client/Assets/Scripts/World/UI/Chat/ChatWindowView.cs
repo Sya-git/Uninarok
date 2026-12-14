@@ -6,8 +6,9 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1, FR-3; PLAN-0022 4.6. A janela mínima do chat: um bloco da HudLayer, fora do UiWindowManager (sem X, o
-    // Esc não a fecha), com as linhas e o campo de mensagem. Arrasta pela borda e pelas linhas.
+    // SPEC-0022 FR-1, FR-3, FR-7; PLAN-0022 4.6. A janela mínima do chat: um bloco da HudLayer, fora do UiWindowManager (sem X, o
+    // Esc não a fecha), com as linhas e o campo de mensagem. Arrasta pela borda e pelas linhas. As cores estão no Chat.uss;
+    // as imagens vêm do ChatSkin, e a peça que faltar fica com o desenho do Chat.uss.
     internal sealed class ChatWindowView
     {
         public const string PositionId = "chat";
@@ -21,7 +22,7 @@ namespace Uninarok.World.UI.Chat
         public VisualElement Root { get; }
         public TextField Message { get; }
 
-        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles)
+        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles, ChatSkin skin)
         {
             Root = new VisualElement { name = "chat-window" };
             Root.AddToClassList("chat-window");
@@ -29,10 +30,14 @@ namespace Uninarok.World.UI.Chat
             if (styles != null) Root.styleSheets.Add(styles);
             Root.style.display = DisplayStyle.None;
 
+            var history = new VisualElement { name = "chat-history", pickingMode = PickingMode.Ignore };
+            Root.Add(history);
+            if (skin != null) history.Add(Frame(skin));
+
             // Sem pegar o ponteiro: o clique nas linhas chega à janela, que é o que se arrasta.
             _lines = new VisualElement { name = "chat-lines", pickingMode = PickingMode.Ignore };
             _lines.AddToClassList("chat-window__lines");
-            Root.Add(_lines);
+            history.Add(_lines);
 
             Message = new TextField { maxLength = MessageMaxLength };
             Message.AddToClassList(UiWorldBinder.ChatFieldClass);
@@ -45,7 +50,15 @@ namespace Uninarok.World.UI.Chat
                 string clean = Clean(evt.newValue);
                 if (clean != evt.newValue) Message.SetValueWithoutNotify(clean);
             });
-            Root.Add(Message);
+            var bar = new VisualElement { name = "chat-bar", pickingMode = PickingMode.Ignore };
+            bar.AddToClassList("chat-window__bar");
+            bar.Add(Message);
+            Root.Add(bar);
+            if (skin != null)
+            {
+                Paint(bar, skin.InputMid);
+                Paint(Message.Q(TextField.textInputUssName), skin.InputRight);
+            }
 
             layer.Add(Root);
             Root.AddManipulator(new UiDragMover(Root, PositionId, positions, new Vector2(0f, BottomOfTheArea)));
@@ -71,7 +84,44 @@ namespace Uninarok.World.UI.Chat
                 pickingMode = PickingMode.Ignore,
             };
             label.AddToClassList("chat-window__line");
+            label.AddToClassList(KindClass(line.Kind));
+            // A cor pedida pelo servidor vence a do tipo.
+            if (line.Color is uint rgb) label.style.color = (Color)new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
             _lines.Add(label);
+        }
+
+        static string KindClass(ChatKind kind) => kind switch
+        {
+            ChatKind.OwnTalk => "chat-window__line--own",
+            ChatKind.Whisper => "chat-window__line--whisper",
+            ChatKind.Notice => "chat-window__line--notice",
+            ChatKind.Gain => "chat-window__line--gain",
+            ChatKind.Error => "chat-window__line--error",
+            _ => "chat-window__line--talk",
+        };
+
+        // O fundo do histórico (chatwin1_*): as laterais têm largura fixa e o miolo estica.
+        static VisualElement Frame(ChatSkin skin)
+        {
+            var frame = new VisualElement { name = "chat-frame", pickingMode = PickingMode.Ignore };
+            frame.AddToClassList("chat-window__frame");
+            AddPiece(frame, "chat-window__frame-side", skin.WindowLeft);
+            AddPiece(frame, "chat-window__frame-mid", skin.WindowMid);
+            AddPiece(frame, "chat-window__frame-side", skin.WindowRight);
+            return frame;
+        }
+
+        static void AddPiece(VisualElement frame, string style, Sprite sprite)
+        {
+            var piece = new VisualElement { pickingMode = PickingMode.Ignore };
+            piece.AddToClassList(style);
+            Paint(piece, sprite);
+            frame.Add(piece);
+        }
+
+        static void Paint(VisualElement element, Sprite sprite)
+        {
+            if (sprite != null) element.style.backgroundImage = new StyleBackground(sprite);
         }
 
         // Fica com as `count` linhas mais novas.

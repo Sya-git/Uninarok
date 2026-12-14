@@ -19,7 +19,7 @@ namespace Uninarok.World.PlayTests
     {
         // ---- cores (T4.3) ----
 
-        [UnityTest, Ignore("pending T4.3")]
+        [UnityTest]
         public IEnumerator Colors_OwnTalkIsGreen_AndAWhisperIsYellow()
         {
             yield return InGameWithChat();
@@ -32,6 +32,26 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(own.g > own.r + 0.2f && own.g > own.b + 0.2f, $"FR-7: a própria fala é verde, veio {own}");
             Color whisper = LineWith("segredo").resolvedStyle.color;
             Assert.IsTrue(whisper.r > 0.7f && whisper.g > 0.7f && whisper.b < 0.6f, $"FR-7: o sussurro é amarelo, veio {whisper}");
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerLines_HaveRichTextOff_ServerMarkupIsConverted_AndTheSkinIsApplied()
+        {
+            yield return InGameWithChat();
+            ReceiveWhisper("Bob", "<b>^FF0000jogador");
+            Log.Add(new ChatLine { Kind = ChatKind.Notice, Category = ChatCategory.Notice, Text = "^FF0000servidor", Markup = true });
+            yield return Frames(5);
+
+            Label player = LineWith("jogador");
+            Assert.IsFalse(player.enableRichText);
+            StringAssert.EndsWith("<b>^FF0000jogador", player.text);
+            Label server = LineWith("servidor");
+            Assert.IsTrue(server.enableRichText);
+            Assert.AreEqual("<color=#FF0000>servidor</color>", server.text);
+
+            foreach (VisualElement piece in Window.Q("chat-frame").Children())
+                Assert.IsNotNull(piece.resolvedStyle.backgroundImage.sprite, "moldura do ChatSkin");
+            Assert.IsNotNull(Window.Q("chat-bar").resolvedStyle.backgroundImage.sprite, "barra do ChatSkin");
         }
 
         // ---- altura e visibilidade (T4.4) ----
