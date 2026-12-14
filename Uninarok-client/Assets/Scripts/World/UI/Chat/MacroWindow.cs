@@ -6,7 +6,8 @@ using Uninarok.UI;
 namespace Uninarok.World.UI.Chat
 {
     // SPEC-0022 FR-22, FR-33; PLAN-0022 4.8. A janela dos macros: um campo por tecla, de Alt+1 a Alt+0. O que se escreve é
-    // guardado na hora. Thread principal.
+    // guardado na hora. O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a que já está
+    // registrada. Thread principal.
     internal sealed class MacroWindow : IDisposable
     {
         const string Id = "chat.macros";
@@ -19,9 +20,12 @@ namespace Uninarok.World.UI.Chat
         public MacroWindow(UiRoot root, StyleSheet styles, PlayerPrefsChatPrefs prefs)
         {
             _root = root;
-            _window = new UiWindow(Id, "Macros", root.Skin);
+            UiWindow registered = root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(Id);
+            _window = registered ?? new UiWindow(Id, "Macros", root.Skin);
             _window.AddToClassList("chat-macros");
             if (styles != null) _window.styleSheets.Add(styles);
+            // Os campos do dono anterior gravam nas preferências dele: são refeitos.
+            _window.Content.Clear();
 
             for (int i = 0; i < PlayerPrefsChatPrefs.MacroCount; i++)
             {
@@ -43,7 +47,7 @@ namespace Uninarok.World.UI.Chat
                 _fields[slot] = field;
             }
 
-            root.Windows.Add(_window, DefaultPosition);
+            if (registered == null) root.Windows.Add(_window, DefaultPosition);
             root.Windows.Closed += OnClosed;
         }
 
@@ -53,11 +57,11 @@ namespace Uninarok.World.UI.Chat
             else _root.Windows.Open(_window);
         }
 
+        // A janela fica na camada, fechada: é por lá que o próximo dono a encontra.
         public void Dispose()
         {
             _root.Windows.Close(_window);
             _root.Windows.Closed -= OnClosed;
-            _window.RemoveFromHierarchy();
         }
 
         // Uma janela escondida não perde o foco sozinha: as teclas iriam para um campo que não se vê.

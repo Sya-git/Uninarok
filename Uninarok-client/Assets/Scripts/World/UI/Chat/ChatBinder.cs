@@ -549,11 +549,12 @@ namespace Uninarok.World.UI.Chat
             if (Input != null) Input.PlayerContextRequested -= ShowPlayerMenu;
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
-            _whispers.Dispose();
-            _macros.Dispose();
-            _announcement.Dispose();
-            Destroy(_balloons);
-            Destroy(_emotes);
+            // Um Start interrompido no meio deixa parte nula.
+            _whispers?.Dispose();
+            _macros?.Dispose();
+            _announcement?.Dispose();
+            if (_balloons != null) Destroy(_balloons);
+            if (_emotes != null) Destroy(_emotes);
             _emoteLoader?.Dispose();
             _view.Root.RemoveFromHierarchy();
         }
