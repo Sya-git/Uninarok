@@ -51,7 +51,7 @@ namespace Uninarok.World.Tests
 
         // ---- registro (T2.3) ----
 
-        [Test, Ignore("pending T2.3")]
+        [Test]
         public void Add_RunsByNameAndByAlias_WithTheArguments()
         {
             var commands = ChatKit.New("ChatCommands");
@@ -67,7 +67,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { ("/eco", "repete") }, All(commands), "o apelido não repete o comando na lista");
         }
 
-        [Test, Ignore("pending T2.3")]
+        [Test]
         public void TryRun_UnknownName_IsFalseAndHasNoReply()
         {
             var commands = ChatKit.New("ChatCommands");

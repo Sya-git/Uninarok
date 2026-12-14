@@ -51,7 +51,7 @@
 - [x] **T2.2** [core] Implementar `ChatCategory`, `ChatKind`, `ChatLine`, `ChatTab` e `ChatLog` (400 linhas por aba com anel, até 6 abas, a última não sai, `None` entra em todas, `Added(aba, linha, descartou)`, `ClearLines`). Plan §4.2. (FR-4, FR-6, FR-7)
   *Done when:* `ChatLogTests` passa (400 por aba, filtros, 6 abas, última não sai, linha `None`).
 
-- [ ] **T2.3** [core] Implementar `ChatCommands` (`Add` com aliases, `TryRun`, `All`) e a interface `IChatCommandSource` sem implementação. Plan §4.4. (FR-18)
+- [x] **T2.3** [core] Implementar `ChatCommands` (`Add` com aliases, `TryRun`, `All`) e a interface `IChatCommandSource` sem implementação. Plan §4.4. (FR-18)
   *Done when:* `ChatCommandsTests` de registro, apelido e comando desconhecido passa.
 
 - [ ] **T2.4** [core] Implementar `OwnChat` com `Submit` (vazio não faz nada; `@` e `#` por `Own.Command`; `/` a `ChatCommands`; resto como fala `nome : texto`; 13 ou mais espaços reduzidos a 12, H1) e a fala recebida (`0x008D` vira `Talk` e `Spoke`; `0x008E` com o próprio nome vira `OwnTalk`; o resto `Notice`; `0x02C1` com id dá balão). `Register`, `Reset` e a linha em `WorldSession` (só criar, registrar e zerar). Plan §4.2 e §6 da ONDA-1. (FR-8, FR-9, FR-13, FR-16)
