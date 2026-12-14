@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Uninarok.UI;
 using Uninarok.World.View;
@@ -18,7 +19,6 @@ namespace Uninarok.World.Dev
         const float MessageSeconds = 4f;
 
         readonly Dictionary<string, Func<string, string>> _commands = new Dictionary<string, Func<string, string>>(StringComparer.OrdinalIgnoreCase);
-        DevInventory _inventory;
         DevMessages _messages;
         Func<OwnCharacter> _own;
         WorldBootstrap _world;
@@ -47,17 +47,18 @@ namespace Uninarok.World.Dev
             _world = world;
             _input = input;
             Register(() => _world != null && _world.Session != null ? _world.Session.Own : null,
-                     () => _world != null && _world.Session != null ? _world.Session.Combat : null);
+                     () => _world != null && _world.Session != null ? _world.Session.Combat : null,
+                     () => _world != null && _world.Session != null ? _world.Session.Inventory : null);
         }
 
-        /// <summary>The commands of SPEC-0010, on the own character; <c>/noctrl</c> of SPEC-0011 on its combat.</summary>
-        internal void Register(Func<OwnCharacter> own, Func<OwnCombat> combat = null)
+        /// <summary>The commands of SPEC-0010, on the own character; <c>/noctrl</c> of SPEC-0011 on its combat; <c>/drop</c> on its inventory.</summary>
+        internal void Register(Func<OwnCharacter> own, Func<OwnCombat> combat = null, Func<OwnInventory> inventory = null)
         {
             _own = own;
             Add("/doridori", () => Ask(own, c => c.Doridori()));
             Add("/bangbang", () => Ask(own, c => c.Bangbang()));
             Add("/sit", () => Ask(own, c => c.ToggleSit()));
-            AddWithArguments("/drop", arguments => Drop(own(), arguments));
+            AddWithArguments("/drop", arguments => Drop(inventory?.Invoke(), arguments));
             if (combat != null) Add("/noctrl", () => NoCtrl(combat()));
         }
 
@@ -67,13 +68,6 @@ namespace Uninarok.World.Dev
             if (combat == null) return "no character";
             combat.NoCtrl = !combat.NoCtrl;
             return combat.NoCtrl ? "/noctrl on: a click attacks without end" : "/noctrl off: ctrl or a held button attacks without end";
-        }
-
-        /// <summary>The items <c>/drop</c> knows; replaces (and ends) those of before.</summary>
-        internal void UseInventory(DevInventory inventory)
-        {
-            _inventory?.Dispose();
-            _inventory = inventory;
         }
 
         /// <summary>Where the server's answers come from; replaces (and ends) those of before.</summary>
@@ -101,17 +95,32 @@ namespace Uninarok.World.Dev
             return null;
         }
 
-        // FR-20: "/drop item [amount]" is dragging an item out of the inventory; alone it lists the items.
-        string Drop(OwnCharacter own, string arguments)
+        // SPEC-0010 FR-20, SPEC-0026 FR-6, FR-11: "/drop item [amount]" é arrastar o item para fora do inventário; sozinho, lista
+        // os itens. Só os não vestidos; do item pedido, o de menor índice.
+        static string Drop(OwnInventory inventory, string arguments)
         {
-            if (own == null || _inventory == null) return "no character";
+            if (inventory == null) return "no character";
             var parts = arguments.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 0) return _inventory.Describe();
+            if (parts.Length == 0)
+            {
+                string list = string.Join(", ", Unworn(inventory).Select(i => $"{i.ItemId} x{i.Amount}"));
+                return list.Length > 0 ? list : "no items";
+            }
             ushort amount = 1;
             if (parts.Length > 2 || !uint.TryParse(parts[0], out uint item) || parts.Length == 2 && (!ushort.TryParse(parts[1], out amount) || amount == 0)) return "/drop item [amount]";
-            if (!_inventory.TryFind(item, out ushort index, out int held)) return "no item " + item;
-            if (amount > held) return $"only {held} of item {item}";
-            return own.DropItem(index, amount) ? null : "not now";
+            foreach (var held in Unworn(inventory))
+            {
+                if (held.ItemId != item) continue;
+                if (amount > held.Amount) return $"only {held.Amount} of item {item}";
+                return inventory.Drop(held.Index, amount) ? null : "not now";
+            }
+            return "no item " + item;
+        }
+
+        static IEnumerable<InventoryItem> Unworn(OwnInventory inventory)
+        {
+            for (int index = OwnInventory.FirstIndex; index < OwnInventory.FirstIndex + OwnInventory.Capacity; index++)
+                if (inventory.TryGet((ushort)index, out var item) && item.WornAt == 0) yield return item;
         }
 
         static string Ask(Func<OwnCharacter> own, Func<OwnCharacter, bool> command)
@@ -165,7 +174,6 @@ namespace Uninarok.World.Dev
 
         void OnDestroy()
         {
-            UseInventory(null);
             UseMessages(null);
         }
 

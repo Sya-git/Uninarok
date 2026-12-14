@@ -54,7 +54,7 @@
 - [x] **T2.7** [core] Peso no `OwnStatus` (plano §4.3, H10): `Weight` e `MaxWeight` (`VarWeight` 24 e `VarMaxWeight` 25) em `SetParameter` e `Reset`; texto `atual / máximo` em unidades de um décimo; cor em inteiros: vermelho com `Weight * 100 >= MaxWeight * 90`, laranja com `OverweightPercent > 0` e `Weight * 100 >= MaxWeight * OverweightPercent`, sem cor com `MaxWeight == 0`. (FR-17)
   *Done when:* `OwnStatusTests` (peso) e `InventoryWeightTests` passam sem `Ignore`, incluindo cores em 49, 50, 89 e 90% e o caso sem `0x0ADE` (sem laranja).
 
-- [ ] **T2.8** [core] `/drop` sobre o `OwnInventory` (plano §4.10): `DevCommandLine` lê `session.Inventory`; `/drop` lista id e quantidade dos não vestidos; `/drop <item> [amount]` usa o menor índice e chama `Inventory.Drop`. Remove `DevInventory.cs` e `UseInventory` com a chamada no `WorldDebugView`. Continua sob `UNITY_EDITOR || DEVELOPMENT_BUILD`. Troca "inventário de dev" por "inventário" em `docs/devtools-commands.md`. (FR-6, FR-11)
+- [x] **T2.8** [core] `/drop` sobre o `OwnInventory` (plano §4.10): `DevCommandLine` lê `session.Inventory`; `/drop` lista id e quantidade dos não vestidos; `/drop <item> [amount]` usa o menor índice e chama `Inventory.Drop`. Remove `DevInventory.cs` e `UseInventory` com a chamada no `WorldDebugView`. Continua sob `UNITY_EDITOR || DEVELOPMENT_BUILD`. Troca "inventário de dev" por "inventário" em `docs/devtools-commands.md`. (FR-6, FR-11)
   *Done when:* `DevToolsTests` (`/drop` sobre o `OwnInventory`) passa; uma busca por `DevInventory` em `Uninarok-client/Assets` não acha nada; `docs/devtools-commands.md` atualizado.
 
 ---
