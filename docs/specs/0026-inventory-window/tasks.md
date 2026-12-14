@@ -124,7 +124,7 @@
 - [x] **T6.3** [core] Vistas da barra, arrasto (plano §4.8): `HotbarView` recebe `ItemIconCache` e `ItemDatabase`; `SlotDrag.Accepts` e `Drop` tratam `ItemDragPayload`; `Refresh`, botão direito, tooltip e `SlotDrag` distinguem item de skill (sem testar `Look != Empty`); `HotbarBinder` liga `ItemDescriptionRequested(uint)` a `InventoryBinder.ShowDescription` pelo campo `Inventory`. (FR-18)
   *Done when:* em `HotbarDragPlayTests`, o caso "item troca de slot e esvazia" passa.
 
-- [ ] **T6.4** [core] Visual e tooltip da barra (plano §4.8): `HotbarTooltip` mostra atalho, nome e quantidade, em linhas; `HotbarSlotView` põe a quantidade no rótulo do nível e usa `hotbar-slot__icon--unlearned` para o cinza, sem véus de delay; botão direito no slot de item abre a descrição. (FR-19, FR-20)
+- [x] **T6.4** [core] Visual e tooltip da barra (plano §4.8): `HotbarTooltip` mostra atalho, nome e quantidade, em linhas; `HotbarSlotView` põe a quantidade no rótulo do nível e usa `hotbar-slot__icon--unlearned` para o cinza, sem véus de delay; botão direito no slot de item abre a descrição. (FR-19, FR-20)
   *Done when:* em `HotbarDragPlayTests`, passam os casos de tooltip, de botão direito abrindo a descrição e de slot cinza com 0 que volta ao receber outra poção.
 
 - [ ] **T6.5** [core] `InventoryDragPlayTests` (PlayMode, plano §6): arrasto para o chão com quantidade (valor preso no total); cancelar não larga; trava ligada não larga; favoritar e desfavoritar por arrasto (o item volta à aba do seu tipo); arrasto de consumível para a barra guarda o item no slot. (FR-11, FR-12, FR-13, FR-18)

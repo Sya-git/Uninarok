@@ -6,7 +6,7 @@ namespace Uninarok.World.UI
 {
     /// <summary>
     /// Um slot da barra de atalhos (SPEC-0020 FR-3; PLAN-0020 4.4, 4.6): ícone, os véus de delay e de cooldown (dois elementos que
-    /// se somam) e o nível. Os elementos nascem uma vez; <see cref="Bind"/> só escreve o que mudou.
+    /// se somam) e o nível da skill ou a quantidade do item (SPEC-0026 FR-19). Os elementos nascem uma vez; <see cref="Bind"/> só escreve o que mudou.
     /// </summary>
     public sealed class HotbarSlotView : VisualElement
     {
@@ -56,7 +56,7 @@ namespace Uninarok.World.UI
             return element;
         }
 
-        /// <summary>Põe o estado do slot; <paramref name="icon"/> nulo: a skill ainda não tem ícone carregado.</summary>
+        /// <summary>Põe o estado do slot; <paramref name="icon"/> nulo: a skill ou o item ainda não tem ícone carregado.</summary>
         internal void Bind(in HotbarSlot slot, Sprite icon)
         {
             if (slot.Look == HotbarSlotLook.Empty) icon = null;
@@ -66,12 +66,15 @@ namespace Uninarok.World.UI
                 _icon.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground();
             }
             SetDisplay(_icon, icon != null);
-            // FR-3: skill não mais aprendida em cinza, sem nível (o mesmo tratamento da janela de skills, PLAN-0019 D16).
-            _icon.EnableInClassList("hotbar-slot__icon--unlearned", slot.Look == HotbarSlotLook.NotLearned);
+            // FR-3: skill não mais aprendida em cinza, sem nível (o mesmo tratamento da janela de skills, PLAN-0019 D16); o item
+            // que acabou também fica cinza, com 0 (SPEC-0026 FR-19).
+            _icon.EnableInClassList("hotbar-slot__icon--unlearned",
+                slot.Look == HotbarSlotLook.NotLearned || slot.Look == HotbarSlotLook.ItemMissing);
             SetDisplay(_delay, slot.GlobalDelay);
             SetDisplay(_cooldown, slot.Cooldown);
 
-            string level = slot.Look == HotbarSlotLook.Ready ? SkillWindowView.Number(slot.Level) : string.Empty;
+            string level = slot.Look == HotbarSlotLook.Ready ? SkillWindowView.Number(slot.Level)
+                : slot.ItemId != 0 ? SkillWindowView.Number(slot.Amount) : string.Empty;
             if (_level.text != level) _level.text = level;
         }
 

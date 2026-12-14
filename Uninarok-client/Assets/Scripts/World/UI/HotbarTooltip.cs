@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Uninarok.World.UI
 {
     /// <summary>
-    /// O tooltip da barra de atalhos (SPEC-0020 FR-12; PLAN-0020 4.7 e D11): um só <see cref="Label"/> de até três linhas na
+    /// O tooltip da barra de atalhos (SPEC-0020 FR-12; PLAN-0020 4.7 e D11; itens: SPEC-0026 FR-20): um só <see cref="Label"/> de até três linhas na
     /// camada acima das janelas, junto do cursor e dentro da tela. O texto só é montado no <c>Show</c> do slot da barra; o
     /// inventário (SPEC-0026 FR-8) reaproveita o posicionamento com o texto pronto.
     /// </summary>
@@ -50,12 +50,19 @@ namespace Uninarok.World.UI
 
         public void Hide() => _label.style.display = DisplayStyle.None;
 
-        // Atalho, nome completo e nível com SP; nulo: nada a mostrar (slot extra vazio). Skill não aprendida: sem a linha do nível.
+        // Atalho, nome e nível com SP (skill) ou quantidade (item); nulo: nada a mostrar (slot extra vazio). Skill não aprendida:
+        // sem a linha do nível.
         static string Text(string key, in HotbarSlot slot, string name)
         {
-            if (slot.SkillId == 0) return key;   // vazio ou com item
+            if (slot.SkillId == 0 && slot.ItemId == 0) return key;   // vazio
 
-            string text = key == null ? name : key + "\n" + name;
+            // Sem atalho (extras) ou sem nome (dados de item ainda não carregados), a linha não existe.
+            string text = key == null ? name : name == null ? key : key + "\n" + name;
+            if (slot.ItemId != 0)
+            {
+                string quantity = "Quantidade: " + SkillWindowView.Number(slot.Amount);
+                return text == null ? quantity : text + "\n" + quantity;
+            }
             if (slot.Look != HotbarSlotLook.Ready) return text;
 
             text += "\nUse Lv " + SkillWindowView.Number(slot.Level);
