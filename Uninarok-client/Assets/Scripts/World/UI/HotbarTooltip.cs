@@ -53,7 +53,7 @@ namespace Uninarok.World.UI
         // Atalho, nome completo e nível com SP; nulo: nada a mostrar (slot extra vazio). Skill não aprendida: sem a linha do nível.
         static string Text(string key, in HotbarSlot slot, string name)
         {
-            if (slot.Look == HotbarSlotLook.Empty) return key;
+            if (slot.SkillId == 0) return key;   // vazio ou com item
 
             string text = key == null ? name : key + "\n" + name;
             if (slot.Look != HotbarSlotLook.Ready) return text;

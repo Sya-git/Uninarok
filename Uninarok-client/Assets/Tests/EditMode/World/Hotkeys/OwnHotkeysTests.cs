@@ -231,7 +231,7 @@ namespace Uninarok.World.Tests
         }
 
         // SPEC-0026 FR-18: o slot de item se esvazia como o de skill.
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Clear_OfAnItem_EmptiesAndSends()
         {
             Deliver(0, (2, ItemEntry));
@@ -245,7 +245,6 @@ namespace Uninarok.World.Tests
 
         // ---- itens (SPEC-0026 FR-18; PLAN-0026 4.8, D8) ----
 
-        [Ignore("pending T6.2")]
         [TestCase(0, 0)]
         [TestCase(0, 37)]
         [TestCase(1, 36)]
@@ -263,7 +262,7 @@ namespace Uninarok.World.Tests
             AssertSent(Change(tab, index, expected));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void SetItem_ReplacesASkill()
         {
             Deliver(0, (0, BashEntry));
@@ -275,7 +274,7 @@ namespace Uninarok.World.Tests
             AssertSent(Change(0, 0, expected));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void SetItem_BeforeReceivedOrOutOfRange_SendsNothing()
         {
             Assert.IsFalse(Hotkeys.SetItem(0, 0, Potion), "sem a aba 0");

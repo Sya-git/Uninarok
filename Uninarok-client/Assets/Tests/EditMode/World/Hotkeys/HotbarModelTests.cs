@@ -345,7 +345,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(Heal.Id, _r.Session.SkillUse.ArmedSkill);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void EmptyAndMissingItemSlots_UseNothing()
         {
             Open(Bash);
@@ -447,7 +447,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Hotkeys.Get(0, 2).IsEmpty);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void SwapAndClear_ActOnTheCurrentTab()
         {
             Open(Bash);
@@ -534,7 +534,7 @@ namespace Uninarok.World.Tests
 
         static byte[] EquipBytes(int index, uint location) => Hex("9809" + Le16(index) + Le(location));
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void ItemSlot_ShowsTheTotalCarried_WornIncluded()
         {
             Open();
@@ -546,7 +546,7 @@ namespace Uninarok.World.Tests
             AssertItemSlot(1, Knife, 2);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void ItemSlot_IsMissingWithNone_AndComesBack()
         {
             Open();
@@ -567,7 +567,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Sync(), "nada mudou");
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Use_OfAConsumable_UsesTheLowestIndex_WithTheBarsHidden()
         {
             Open();
@@ -580,7 +580,7 @@ namespace Uninarok.World.Tests
             AssertSent(UseItemBytes(3));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Use_OfEquipment_WearsTheLowestIndexNotWorn()
         {
             Open();
@@ -597,7 +597,7 @@ namespace Uninarok.World.Tests
             AssertSent(EquipBytes(10, Hand));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Use_OfAmmo_WearsIt()
         {
             Open();
@@ -609,7 +609,7 @@ namespace Uninarok.World.Tests
             AssertSent(EquipBytes(4, Ammo));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void AcceptsItem_OnlyUsableOrEquippable()
         {
             Open();
@@ -625,7 +625,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(_model.AcceptsItem(9), "índice vazio");
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void AssignItem_StoresTheId_OnTheCurrentTab()
         {
             Open(Bash);
@@ -644,7 +644,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, _r.Rig.Client.SentCount(PacketIds.HOTKEY_CHANGE));
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void AssignItem_OfARefusedItem_ChangesNothing()
         {
             Open();

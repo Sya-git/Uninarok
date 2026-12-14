@@ -178,7 +178,7 @@ namespace Uninarok.World.UI
             {
                 ref readonly HotbarSlot slot = ref _model.Slot(i);
                 Sprite icon = null;
-                if (slot.Look != HotbarSlotLook.Empty && _icons != null) _icons.TryGet(slot.SkillId, out icon);
+                if (slot.SkillId != 0 && _icons != null) _icons.TryGet(slot.SkillId, out icon);
                 _slots[i].Bind(in slot, icon);
             }
         }
@@ -296,14 +296,14 @@ namespace Uninarok.World.UI
         {
             if (_model == null) return;
             ref readonly HotbarSlot slot = ref _model.Slot(index);
-            if (slot.Look != HotbarSlotLook.Empty) RequestDescription(slot.SkillId);
+            if (slot.SkillId != 0) RequestDescription(slot.SkillId);
         }
 
         void OnSlotEntered(int index, Vector2 position)
         {
             if (_model == null) return;
             ref readonly HotbarSlot slot = ref _model.Slot(index);
-            string name = slot.Look != HotbarSlotLook.Empty ? _names(slot.SkillId) : null;
+            string name = slot.SkillId != 0 ? _names(slot.SkillId) : null;
             _tooltip.Show(index, in slot, name, position);
         }
 
@@ -354,7 +354,7 @@ namespace Uninarok.World.UI
                 HotbarModel model = _view._model;
                 if (model == null) return default;
                 ref readonly HotbarSlot slot = ref model.Slot(_payload.Index);
-                if (slot.Look == HotbarSlotLook.Empty) return default;   // vazio ou com item
+                if (slot.SkillId == 0) return default;   // vazio ou com item
 
                 _view._tooltip.Hide();
                 Sprite icon = null;

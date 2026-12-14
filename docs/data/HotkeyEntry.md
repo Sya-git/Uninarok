@@ -11,7 +11,7 @@
 |---|---:|---:|---|
 | Type | `byte` | 1 byte | 0 item (`TypeItem`), 1 skill (`TypeSkill`). No Hercules é `int8`. |
 | Id | `uint` | 4 bytes | ID do item ou da skill. |
-| Count | `short` | 2 bytes | Quantidade do item ou nível da skill. |
+| Count | `short` | 2 bytes | Quantidade do item ou nível da skill. O cliente grava 0 em item: o total vem do inventário (SPEC-0026). |
 
 ## Notes
 
