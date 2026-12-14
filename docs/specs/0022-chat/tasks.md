@@ -77,7 +77,7 @@
 
 ## Fase 3: Janela mínima, teclado e fim da linha de dev (P03)
 
-- [ ] **T3.1** [core] Escrever os testes de teclado e preferências com `[Ignore("pending T3.2..T3.6")]`: `ChatKeyboardPlayTests` (dois modos; `q`, `1`, `F1`, `Alt+1`, `Alt+S`, AltGr, `Esc`, `Enter`, NPC aberto, janela escondida) e `ChatPrefsTests` (modos, altura). Plan §6. (FR-2, FR-3, FR-31 a FR-34)
+- [x] **T3.1** [core] Escrever os testes de teclado e preferências com `[Ignore("pending T3.2..T3.6")]`: `ChatKeyboardPlayTests` (dois modos; `q`, `1`, `F1`, `Alt+1`, `Alt+S`, AltGr, `Esc`, `Enter`, NPC aberto, janela escondida) e `ChatPrefsTests` (modos, altura). Plan §6. (FR-2, FR-3, FR-31 a FR-34)
   *Done when:* a solução compila com os testes ignorados.
 
 - [ ] **T3.2** [core] Implementar `UiKeyboard.Held` (há `Capture()` ativo; `Captured` segue com campo focado); `UiWorldBinder.ShortcutsAllowed`, `HotkeysAllowed` e `LettersReserved` (D4); migrar `Alt+S`, `Alt+E`/`Ctrl+E` e `F12` a `ShortcutsAllowed`; regra do AltGr (`Alt` com `Ctrl` é ignorado). Plan §4.5 e ONDA-1 §1. (FR-2, FR-33)
