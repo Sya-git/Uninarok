@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 using Uninarok.ClientData;
@@ -16,6 +17,34 @@ namespace Uninarok.RoImport.Tests
     {
         // Poção vermelha (FR-9).
         const int RedPotionId = 501;
+
+        // SPEC-0026 FR-9 (plano §4.9): o asset regenerado. A faca (1201) é uma arma com encaixe.
+        [Test, Category(CatalogTestFiles.Category)]
+        public void ItemDataImport_Knife_SlotsDescriptionAndIllustration()
+        {
+            const int knifeId = 1201;
+            var table = AssetDatabase.LoadAssetAtPath<ItemTableAsset>(ClientDataKeys.ItemTable);
+            Assert.That(table, Is.Not.Null, "asset ausente; rode o menu Uninarok/RO Import/Item data");
+
+            var colorCode = new Regex(@"\^[0-9A-Fa-f]{6}");
+            ItemTableAsset.Record? knife = null;
+            foreach (var record in table.Records)
+            {
+                if (record.Id == knifeId) knife = record;
+                foreach (string line in record.Description)
+                    if (colorCode.IsMatch(line)) Assert.Fail($"item {record.Id}: {line}");
+                foreach (string line in record.UnidentifiedDescription)
+                    if (colorCode.IsMatch(line)) Assert.Fail($"item {record.Id}: {line}");
+            }
+
+            Assert.That(knife.HasValue, Is.True, "registro 1201 ausente no asset");
+            Assert.That(knife.Value.Slots, Is.GreaterThan(0));
+            Assert.That(knife.Value.Description, Is.Not.Empty);
+            Assert.That(knife.Value.Illustration, Is.GreaterThanOrEqualTo(0), "ilustração da faca ausente");
+            string path = AssetDatabase.GUIDToAssetPath(table.Illustrations[knife.Value.Illustration].AssetGUID);
+            Assert.That(path, Does.Contain("/collection/"));
+            Assert.That(AssetDatabase.LoadMainAssetAtPath(path), Is.Not.Null, "asset da ilustração não existe: " + path);
+        }
 
         [Test, Category(CatalogTestFiles.Category)]
         public void ItemDataImport_RedPotion_NameAndIcon()

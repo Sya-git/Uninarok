@@ -166,3 +166,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0028 fecho) `unity test` em batch mode: os testes PlayMode de arrasto, clique e carregamento de sprites falham em `World` (10 classes), `UI` e `Front`, com as mesmas contagens na `main`; `SkillWindowPortraitPlayTests` não termina (`WaitForEndOfFrame` não dispara em batch). No editor não foram repetidos.
 - (SPEC-0028 fecho) `TargetBinderPlayTests` em batch: `DestroyedBeforeTheLoadsEnd` falha sempre e `HoverWithoutServer` de forma intermitente, na `main` e na branch.
 - (SPEC-0028 fecho) Critério §5 "caixa aberta e parada não gera lixo por frame": conferido só por leitura do código, sem medição; falta um teste de alocação.
+- (SPEC-0026, T3.2) `ItemTable.asset`: as descrições trazem marcação do cliente (`<NAVI>`, `<INFO>`, `<URL>`, `<TIPBOX>`, cerca de 2 mil ocorrências), que sai como texto literal na descrição do item.
