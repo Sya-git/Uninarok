@@ -192,5 +192,60 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0998, 8)]
         [TestCase(0x0A35, 4)]
         public void InventoryRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
+
+        // SPEC-0022 (plano 4.1, T1.1): pacotes de chat, achados pelo ID para compilar antes dos structs.
+        [TestCase(0x008D, -1)]
+        [TestCase(0x009A, -1)]
+        [TestCase(0x01C3, -1)]
+        [TestCase(0x02C1, -1)]
+        [TestCase(0x0ADB, -1)]
+        [Ignore("pending T1.3")]
+        public void ChatTalkPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        [TestCase(0x00C0, 7, true)]
+        [TestCase(0x00C2, 6, true)]
+        [TestCase(0x00BF, 3, false)]
+        [TestCase(0x00C1, 2, false)]
+        [Ignore("pending T1.4")]
+        public void EmoteAndUserCountPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
+
+        [TestCase(0x09DE, -1, true)]
+        [TestCase(0x09DF, 7, true)]
+        [TestCase(0x00D1, 4, true)]
+        [TestCase(0x00D2, 4, true)]
+        [TestCase(0x00D4, -1, true)]
+        [TestCase(0x0096, -1, false)]
+        [TestCase(0x00CF, 27, false)]
+        [TestCase(0x00D0, 3, false)]
+        [TestCase(0x00D3, 2, false)]
+        [Ignore("pending T1.5")]
+        public void WhisperPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
+
+        [TestCase(0x00D6, 3, true)]
+        [TestCase(0x00DA, 3, true)]
+        [TestCase(0x00D7, -1, true)]
+        [TestCase(0x00D8, 6, true)]
+        [TestCase(0x00DF, -1, true)]
+        [TestCase(0x00DB, -1, true)]
+        [TestCase(0x00DC, 28, true)]
+        [TestCase(0x00DD, 29, true)]
+        [TestCase(0x00E1, 30, true)]
+        [TestCase(0x00D5, -1, false)]
+        [TestCase(0x00DE, -1, false)]
+        [TestCase(0x00D9, 14, false)]
+        [TestCase(0x00E0, 30, false)]
+        [TestCase(0x00E2, 26, false)]
+        [TestCase(0x00E3, 2, false)]
+        [Ignore("pending T1.6")]
+        public void RoomPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
+
+        [TestCase(0x0291, 4)]
+        [TestCase(0x07E2, 8)]
+        [TestCase(0x07E6, 8)]
+        [TestCase(0x02C2, -1)]
+        [TestCase(0x0A6F, -1)]
+        [TestCase(0x09CD, 8)]
+        [Ignore("pending T1.7")]
+        public void TableMessagePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
     }
 }

@@ -22,7 +22,7 @@
 
 ## Fase 1: Pacotes (P01)
 
-- [ ] **T1.1** [core] Escrever os testes de pacotes de chat, já com `[Ignore("pending T1.2..T1.7")]`, cobrindo `PacketSizeTests`, `PacketDecodeTests.Chat` e `OutgoingTests` (acentos, corte e NUL). Os testes compilam contra os nomes reais das fases 0 e de 0021/0023/0028/0026 (plan §1 e §4.1). (FR-3, FR-8, FR-10, FR-12, FR-13, FR-14, FR-18, FR-20, FR-23 a FR-27)
+- [x] **T1.1** [core] Escrever os testes de pacotes de chat, já com `[Ignore("pending T1.2..T1.7")]`, cobrindo `PacketSizeTests`, `PacketDecodeTests.Chat` e `OutgoingTests` (acentos, corte e NUL). Os testes compilam contra os nomes reais das fases 0 e de 0021/0023/0028/0026 (plan §1 e §4.1). (FR-3, FR-8, FR-10, FR-12, FR-13, FR-14, FR-18, FR-20, FR-23 a FR-27)
   *Done when:* a solução compila com os testes ignorados e `PacketSizeTests` roda sem falha nos pacotes existentes.
 
 - [ ] **T1.2** [core] Passar `OWN_MESSAGE` (`0x008E`) a Windows-1252 e `GLOBAL_CHAT` (`0x00F3`) a `WireText.WriteString`. Remove o `Ignore` dos casos de texto. Plan §4.1. (FR-3, FR-8)
