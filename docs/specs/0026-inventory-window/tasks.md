@@ -140,7 +140,7 @@
 - [x] **T7.2** [core] `InventoryAllocationPlayTests` (PlayMode, plano §6): inventário cheio, janela e barras paradas por N frames, com 0 B de alocação por frame. (FR-3, FR-6)
   *Done when:* o teste passa com 0 B por frame.
 
-- [ ] **T7.3** [quick] Rodar só os grupos de teste desta spec (EditMode: pacotes, `OwnInventoryTests`, `OwnSkillUseTests`, peso, `InventoryWindowModelTests`, `UiResizerTests`, importadores, `OwnHotkeysTests`, `HotbarModelTests`, `DevToolsTests`; PlayMode: os das fases 4 a 7) e conferir `Logs/Editor.log` sem aviso novo. (FR-1 a FR-20)
+- [x] **T7.3** [quick] Rodar só os grupos de teste desta spec (EditMode: pacotes, `OwnInventoryTests`, `OwnSkillUseTests`, peso, `InventoryWindowModelTests`, `UiResizerTests`, importadores, `OwnHotkeysTests`, `HotbarModelTests`, `DevToolsTests`; PlayMode: os das fases 4 a 7) e conferir `Logs/Editor.log` sem aviso novo. (FR-1 a FR-20)
   *Done when:* os grupos passam; o log não tem aviso novo.
 
 ---
