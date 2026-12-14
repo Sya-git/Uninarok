@@ -37,12 +37,18 @@ namespace Uninarok.World.Chat
         readonly Queue<(string Name, string Text, long SentAtMs)> _awaitingAck = new Queue<(string, string, long)>();
         readonly List<string> _recentTargets = new List<string>(); // o mais novo primeiro
 
+        // Nomes de /ex e /in à espera do 0x00D1, que não traz o nome: o servidor responde a todos, na ordem dos envios.
+        readonly Queue<string> _awaitingIgnoreAck = new Queue<string>();
+
         readonly PacketHandler<UNIT_MESSAGE> _onUnitMessage;
         readonly PacketHandler<OWN_MESSAGE> _onOwnMessage;
         readonly PacketHandler<COLOR_MESSAGE> _onColorMessage;
         readonly PacketHandler<SERVICE_MESSAGE> _onServiceMessage;
         readonly PacketHandler<WHISPER> _onWhisper;
         readonly PacketHandler<WHISPER_ACK> _onWhisperAck;
+        readonly PacketHandler<WHISPER_IGNORE_ACK> _onIgnoreAck;
+        readonly PacketHandler<WHISPER_IGNORE_ALL_ACK> _onIgnoreAllAck;
+        readonly PacketHandler<WHISPER_IGNORE_LIST> _onIgnoreList;
         readonly PacketHandler<TABLE_MESSAGE> _onTableMessage;
         readonly PacketHandler<TABLE_MESSAGE_VALUE> _onTableValue;
         readonly PacketHandler<TABLE_MESSAGE_SKILL> _onTableSkill;
@@ -62,12 +68,17 @@ namespace Uninarok.World.Chat
             _onServiceMessage = OnServiceMessage;
             _onWhisper = OnWhisper;
             _onWhisperAck = OnWhisperAck;
+            _onIgnoreAck = OnIgnoreAck;
+            _onIgnoreAllAck = OnIgnoreAllAck;
+            _onIgnoreList = OnIgnoreList;
             _onTableMessage = OnTableMessage;
             _onTableValue = OnTableValue;
             _onTableSkill = OnTableSkill;
             _onTableText = OnTableText;
             _onTableTextColor = OnTableTextColor;
             _onTableColor = OnTableColor;
+
+            GameCommands.Register(this);
         }
 
         public ChatLog Log { get; } = new ChatLog();
@@ -123,6 +134,25 @@ namespace Uninarok.World.Chat
             if (_recentTargets.Count > MaxRecentTargets) _recentTargets.RemoveAt(MaxRecentTargets);
         }
 
+        // ---- pedidos de bloqueio (FR-12): a lista é do servidor, nada é guardado no computador ----
+
+        internal void IgnoreWhisper(string name, bool block)
+        {
+            if (!_session.InGame) return;
+            _client.Send(new WHISPER_IGNORE(name, (byte)(block ? 0 : 1)));
+            _awaitingIgnoreAck.Enqueue(name);
+        }
+
+        internal void IgnoreAllWhispers(bool block)
+        {
+            if (_session.InGame) _client.Send(new WHISPER_IGNORE_ALL((byte)(block ? 0 : 1)));
+        }
+
+        internal void RequestIgnoreList()
+        {
+            if (_session.InGame) _client.Send(new WHISPER_IGNORE_LIST_REQUEST());
+        }
+
         void DropExpired()
         {
             long now = _session.Clock.LocalNowMs;
@@ -146,6 +176,9 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onServiceMessage);
             subscriptions.Add(_onWhisper);
             subscriptions.Add(_onWhisperAck);
+            subscriptions.Add(_onIgnoreAck);
+            subscriptions.Add(_onIgnoreAllAck);
+            subscriptions.Add(_onIgnoreList);
             subscriptions.Add(_onTableMessage);
             subscriptions.Add(_onTableValue);
             subscriptions.Add(_onTableSkill);
@@ -160,6 +193,7 @@ namespace Uninarok.World.Chat
             Log.ClearLines();
             _awaitingAck.Clear();
             _recentTargets.Clear();
+            _awaitingIgnoreAck.Clear();
         }
 
         // ---- fala (FR-9, FR-13) ----
@@ -222,6 +256,29 @@ namespace Uninarok.World.Chat
         static int RefusalMessage(byte result) =>
             result == 2 ? ChatMessageIds.WhisperIgnoresYou :
             result == 3 ? ChatMessageIds.WhisperIgnoresAll : ChatMessageIds.WhisperTargetOffline;
+
+        // ---- ignorados (FR-12) ----
+
+        // O texto da tabela começa com ":", para vir depois do nome.
+        void OnIgnoreAck(in WHISPER_IGNORE_ACK p)
+        {
+            string text = TableText(ChatMessageIds.WhisperIgnore(p.Type, p.Result));
+            if (_awaitingIgnoreAck.Count > 0) text = $"{_awaitingIgnoreAck.Dequeue()} {text}";
+            AddAnswer(p.Result, text);
+        }
+
+        void OnIgnoreAllAck(in WHISPER_IGNORE_ALL_ACK p) =>
+            AddAnswer(p.Result, TableText(ChatMessageIds.WhisperIgnoreAll(p.Type, p.Result)));
+
+        void OnIgnoreList(in WHISPER_IGNORE_LIST p)
+        {
+            if (p.Names.Length == 0) AddTable(TableText(ChatMessageIds.WhisperIgnoreListEmpty));
+            // Nomes são de jogador: sem marcação.
+            foreach (var name in p.Names) Add(ChatKind.Notice, ChatCategory.Notice, name);
+        }
+
+        void AddAnswer(byte result, string text) =>
+            Add(result == 0 ? ChatKind.Notice : ChatKind.Error, ChatCategory.Notice, text);
 
         // ---- mensagens de tabela (FR-13) ----
 

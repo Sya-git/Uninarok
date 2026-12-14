@@ -14,6 +14,16 @@ namespace Uninarok.World.Chat
         public const int WhisperIgnoresYou = 149;      // MSI_NO_RECEIVE_MODE
         public const int WhisperIgnoresAll = 150;      // MSI_NO_RECEIVE_MODE_FOR_ALL
 
+        public const int WhisperIgnoreListEmpty = 192; // MSI_NOWHISPERLIST
+
+        /// <summary>Resposta a <c>/ex nome</c> (tipo 0) e <c>/in nome</c> (tipo 1): resultado 0 sucesso, 1 falha, 2 lista cheia (FR-12).</summary>
+        public static int WhisperIgnore(byte type, byte result) =>
+            (type == 0 ? 193 : 196) + Math.Min((int)result, 2); // MSI_WHISPERIGNORE*, MSI_WHISPERNOIGNORE*
+
+        /// <summary>Resposta a <c>/exall</c> (tipo 0) e <c>/inall</c> (tipo 1): resultado 0 sucesso, o resto falha (FR-12).</summary>
+        public static int WhisperIgnoreAll(byte type, byte result) =>
+            (type == 0 ? 58 : 60) + (result == 0 ? 0 : 1); // MSI_REFUSE_HEAR_ALL .. MSI_REQ_HEAR_ALL_FAIL
+
         /// <summary>
         /// Texto do id, sem preencher <c>%s</c>/<c>%d</c>. Id fora da tabela (ou sem tabela) vira <c>[msg N]</c>.
         /// <paramref name="message"/> devolve null para o id que não existe.

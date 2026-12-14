@@ -19,7 +19,11 @@ namespace Uninarok.World.Tests
         OwnChatKit _chat;
 
         [SetUp]
-        public void SetUp() => _rig = new Rig().ToInGame(OwnCharacterTests.Character());
+        public void SetUp()
+        {
+            _rig = new Rig().ToInGame(OwnCharacterTests.Character());
+            _chat = null; // o NUnit reaproveita a instância: cada teste monta o chat da própria sessão
+        }
 
         [TearDown]
         public void TearDown()
@@ -77,7 +81,7 @@ namespace Uninarok.World.Tests
 
         // ---- ignorados (FR-12, T2.6) ----
 
-        [Test, Ignore("pending T2.6")]
+        [Test]
         public void Ex_AndIn_WithAName_SendTheName()
         {
             Run("/ex Fulano de Tal");
@@ -88,8 +92,8 @@ namespace Uninarok.World.Tests
             AssertOnlySent(ChatKit.Bytes(new WHISPER_IGNORE("Fulano de Tal", 1)));
         }
 
-        [TestCase("/exall", (byte)0, Ignore = "pending T2.6")]
-        [TestCase("/inall", (byte)1, Ignore = "pending T2.6")]
+        [TestCase("/exall", (byte)0)]
+        [TestCase("/inall", (byte)1)]
         public void ExAll_AndInAll_SendTheState(string line, byte type)
         {
             Run(line);
@@ -97,7 +101,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(ChatKit.Bytes(new WHISPER_IGNORE_ALL(type)));
         }
 
-        [Test, Ignore("pending T2.6")]
+        [Test]
         public void Ex_Alone_AsksForTheList_AndShowsTheAnswer()
         {
             Run("/ex");
@@ -111,7 +115,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("José", shown);
         }
 
-        [Test, Ignore("pending T2.6")]
+        [Test]
         public void Ignore_ServerAnswers_AreShown_SuccessAndFailureDiffer()
         {
             var chat = Chat;
@@ -123,6 +127,28 @@ namespace Uninarok.World.Tests
             chat.Log.ClearLines();
             _rig.Client.Deliver(new WHISPER_IGNORE_ALL_ACK(Hex("0000")));
             Assert.IsNotEmpty(chat.Only.Text);
+        }
+
+        [Test]
+        public void Ignore_AnswerToAName_ShowsTheName_InTheOrderSent()
+        {
+            Run("/ex Fulano");
+            Run("/in Beltrano");
+
+            _rig.Client.Deliver(new WHISPER_IGNORE_ACK(Hex("0000")));
+            _rig.Client.Deliver(new WHISPER_IGNORE_ACK(Hex("0101")));
+
+            CollectionAssert.AreEqual(new[] { "Fulano m193", "Beltrano m197" }, Chat.Lines.Select(l => l.Text).ToArray());
+        }
+
+        [Test]
+        public void Ex_EmptyList_SaysSo()
+        {
+            var chat = Chat;
+
+            _rig.Client.Deliver(new WHISPER_IGNORE_LIST(Hex("")));
+
+            Assert.AreEqual("m192", chat.Only.Text);
         }
 
         // ---- informação (FR-18, T2.7) ----

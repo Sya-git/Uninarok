@@ -60,7 +60,7 @@
 - [x] **T2.5** [core] Implementar sussurro em `OwnChat`: fila de destinos enviados (descarte após 5 s), tratamento do `WHISPER_ACK` (0 mostra `( Para Nome ) : texto`; 1, 2, 3 mostram offline, ignora você e bloqueia todos), `RecentTargets` com 10, `Whispered`; destinos `#canal` e `NPC:` não entram. Plan §4.2. (FR-10)
   *Done when:* `OwnChatTests` de sussurro e ack passa, incluindo fila vencida e id ausente.
 
-- [ ] **T2.6** [core] Implementar `/ex nome`, `/in nome`, `/exall`, `/inall` e `/ex` sozinho (pede `0x00D3` e lista a resposta), com a resposta do servidor no chat; nada é guardado no computador. Doc de `/ex` e `/in` em `docs/devtools-commands.md` (seção 1.2). Plan §4.4. (FR-12)
+- [x] **T2.6** [core] Implementar `/ex nome`, `/in nome`, `/exall`, `/inall` e `/ex` sozinho (pede `0x00D3` e lista a resposta), com a resposta do servidor no chat; nada é guardado no computador. Doc de `/ex` e `/in` em `docs/devtools-commands.md` (seção 1.2). Plan §4.4. (FR-12)
   *Done when:* `ChatCommandsTests` de `/ex`, `/in`, `/exall`, `/inall` envia `0x00CF`, `0x00D0` ou `0x00D3` conforme o caso; `/ex` lista a resposta do `0x00D4`.
 
 - [ ] **T2.7** [core] Implementar comandos de informação `/where` (mapa do `SessionContext` e célula própria, sem pacote), `/who` e `/w` (`0x00C1`; resposta `0x00C2` vira linha), `/help` e `/h` (lista de `ChatCommands.All`). Plan §4.4. (FR-18)
