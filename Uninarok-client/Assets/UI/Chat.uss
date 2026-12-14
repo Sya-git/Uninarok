@@ -1,0 +1,28 @@
+/* SPEC-0022 FR-1 (PLAN-0022 4.6): a janela mínima do chat, sem imagem. Cores por tipo de linha e peças do cliente original
+   entram com a skin (T4.2, T4.3); as alturas, com o ChatSettings (T4.4). Medidas em pixels de escala 1. */
+.chat-window {
+    position: absolute;
+    width: 420px;
+    padding: 4px;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* As linhas mais novas ficam embaixo; as que não cabem saem por cima. */
+.chat-window__lines {
+    height: 128px;
+    overflow: hidden;
+    justify-content: flex-end;
+}
+
+.chat-window__line {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 2px;
+    white-space: normal;
+    color: rgb(255, 255, 255);
+    font-size: 13px;
+}
+
+.chat-window__field {
+    margin: 4px 0 0 0;
+}

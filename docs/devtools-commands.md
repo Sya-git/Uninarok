@@ -6,7 +6,7 @@ A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo q
 
 ## 1. Linha de comando de dev
 
-Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
+Desde a SPEC-0022 T3.3, o **Enter** no jogo vai ao campo de mensagem do chat, que tem a vez antes da linha: ela deixa de abrir na cena `Bootstrap`, e os comandos de dev voltam a ser digitáveis (no próprio chat) com a SPEC-0022 T3.7. Sem o chat na cena, pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
 
 ### 1.1 Prefixos
 
@@ -22,11 +22,11 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3; na linha de dev já hoje) |
+| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
 | `/bangbang` | Corpo um passo no sentido horário, cabeça reta. | implemented (idem) |
-| `/bingbing` | Corpo um passo no sentido anti-horário, cabeça reta (SPEC-0022 FR-17). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3) |
+| `/bingbing` | Corpo um passo no sentido anti-horário, cabeça reta (SPEC-0022 FR-17). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
 | `/sit` | Senta; digitado de novo, levanta. Não existe `/stand`. | implemented (idem a `/doridori`) |
-| `/ex <nome>` | Bloqueia os sussurros desse nome; a resposta do servidor aparece no chat. Nada é guardado no computador (SPEC-0022 FR-12). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3) |
+| `/ex <nome>` | Bloqueia os sussurros desse nome; a resposta do servidor aparece no chat. Nada é guardado no computador (SPEC-0022 FR-12). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
 | `/ex` | Pede ao servidor a lista dos nomes bloqueados e a mostra no chat. | implemented (idem) |
 | `/in <nome>` | Libera os sussurros desse nome; sem nome, mostra o uso. | implemented (idem) |
 | `/exall` | Bloqueia os sussurros de todos. | implemented (idem) |

@@ -492,7 +492,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- modo do Enter (T3.3 e T3.4) ----
 
-        [UnityTest, Ignore("pending T3.3")]
+        [UnityTest]
         public IEnumerator EnterMode_Enter_FocusesSends_AndLeavesWithTheFieldEmpty()
         {
             yield return InGameWithChat();
@@ -514,7 +514,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT));
         }
 
-        [UnityTest, Ignore("pending T3.3")]
+        [UnityTest]
         public IEnumerator EnterMode_InTheFieldLettersAndDigitsUseNoSlot_OutOfItTheyDo()
         {
             yield return InGameWithChat();
@@ -529,7 +529,7 @@ namespace Uninarok.World.PlayTests
             yield return AssertTapArms(Bash, _keyboard.digit1Key, "de volta fora do campo");
         }
 
-        [UnityTest, Ignore("pending T3.3")]
+        [UnityTest]
         public IEnumerator EnterMode_Esc_OnlyLeavesTheField_ThenActsAsUsual()
         {
             yield return InGameWithChat();
@@ -547,7 +547,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(window.IsOpen);
         }
 
-        [UnityTest, Ignore("pending T3.3")]
+        [UnityTest]
         public IEnumerator MessageField_Takes100CharactersWithAccents_AndPastedLineBreaksBecomeSpaces()
         {
             yield return InGameWithChat();
@@ -718,6 +718,71 @@ namespace Uninarok.World.PlayTests
             yield return Tap(_keyboard.enterKey);
             Assert.AreEqual(1, Sent(PacketIds.NPC_MENU_CHOICE), "a escolha vai à conversa");
             Assert.AreEqual(0, Sent(PacketIds.GLOBAL_CHAT));
+        }
+
+        // ---- a janela (T3.3): posição, histórico no warp e o que se cola ----
+
+        VisualElement Window => _root.HudLayer.Q("chat-window");
+
+        List<string> Lines => Window.Q("chat-lines").Query<Label>().ToList().Select(l => l.text).ToList();
+
+        [UnityTest]
+        public IEnumerator Window_OpensAtTheBottomLeft_WithoutCloseButton_AndEscKeepsIt()
+        {
+            yield return InGame();
+            var go = BinderObject("Chat Binder");
+            var chat = go.AddComponent<Uninarok.World.UI.Chat.ChatBinder>();
+            chat.World = _rig.World;
+            chat.Input = _input;
+            chat.Root = _root;
+            chat.Ui = _ui;
+            chat.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat.uss");
+            Assert.IsNotNull(chat.Style, "Chat.uss");
+            go.SetActive(true);
+            yield return Frames(8);
+
+            var window = Window;
+            Assert.AreEqual(DisplayStyle.Flex, window.resolvedStyle.display, "visível em jogo");
+            Assert.AreEqual(420f, window.layout.width, 1f);
+            Assert.AreEqual(0f, window.layout.x, 1f, "FR-1: à esquerda");
+            Assert.AreEqual(_root.HudLayer.layout.height, window.layout.yMax, 1f, "FR-1: embaixo");
+            Assert.IsTrue(window.ClassListContains("ui-blocks-world"));
+            Assert.IsNull(window.Q<Button>(), "sem X");
+
+            yield return Tap(_keyboard.escapeKey);
+            Assert.AreEqual(DisplayStyle.Flex, window.resolvedStyle.display);
+        }
+
+        [UnityTest]
+        public IEnumerator History_SurvivesAMapChange_AndGoesAwayWithTheSession()
+        {
+            yield return InGameWithChat();
+            yield return Send("antes do warp");
+            _rig.Client.Deliver(new OWN_MESSAGE(Hex(Chars("aviso do servidor") + "00")));
+            yield return Frames();
+            CollectionAssert.Contains(Lines, "aviso do servidor");
+
+            LogAssert.Expect(LogType.Warning, new Regex("elsewhere.*no converted scene"));
+            _rig.ChangeMap("elsewhere.gat", 10, 10);
+            yield return _rig.WaitInGame();
+            yield return Frames(5);
+            CollectionAssert.Contains(Lines, "aviso do servidor", "FR-1: a troca de mapa mantém o histórico");
+
+            _rig.World.Session.Chat.Log.ClearLines();
+            yield return Frames();
+            Assert.IsEmpty(Lines, "o histórico apagado sai da janela");
+        }
+
+        [UnityTest]
+        public IEnumerator MessageField_DropsControlCharacters()
+        {
+            yield return InGameWithChat();
+            yield return Tap(_keyboard.enterKey);
+            var field = MessageField;
+
+            field.value = "a\u0001b\u007fc\td\u009de";
+            yield return Frames();
+            Assert.AreEqual("abc de", field.value);
         }
 
         // ---- barra de atalhos (T3.6) ----

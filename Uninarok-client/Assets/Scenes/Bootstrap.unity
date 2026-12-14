@@ -238,6 +238,7 @@ GameObject:
   - component: {fileID: 1246033318}
   - component: {fileID: 1246033319}
   - component: {fileID: 1246033320}
+  - component: {fileID: 1246033321}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -411,6 +412,23 @@ MonoBehaviour:
   Input: {fileID: 1746140162}
   Style: {fileID: 7433441132597879392, guid: 78bea7a939247f84aae90c00490f81ce, type: 3}
   Skin: {fileID: 11400000, guid: 33ac385271e85924188521d12a172776, type: 2}
+--- !u!114 &1246033321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246033311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 182a784f0c7e8dc469ef78c8b2471f5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Chat.ChatBinder
+  World: {fileID: 1746140161}
+  Input: {fileID: 1746140162}
+  Root: {fileID: 1246033312}
+  Ui: {fileID: 1246033315}
+  Style: {fileID: 7433441132597879392, guid: 503b45a96f0d7ca4a9c27ae3070c9692, type: 3}
 --- !u!1001 &1493915939
 PrefabInstance:
   m_ObjectHideFlags: 0

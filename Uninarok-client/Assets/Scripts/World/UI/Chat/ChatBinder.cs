@@ -1,0 +1,216 @@
+using System;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.UIElements;
+using Uninarok.ClientData;
+using Uninarok.UI;
+using Uninarok.World.Chat;
+using Uninarok.World.View;
+
+namespace Uninarok.World.UI.Chat
+{
+    // SPEC-0022 FR-1 a FR-3, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
+    // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
+    [DisallowMultipleComponent]
+    public sealed class ChatBinder : MonoBehaviour
+    {
+        // PLAN-0022 4.5: no Enter, depois dos diálogos (0) e da conversa de NPC (10); no Esc, depois da conversa (8) e antes da
+        // janela da frente (10).
+        const int SubmitPriority = 20;
+        const int EscapePriority = 9;
+        // A aba na tela; a troca de abas é da T4.6.
+        const int Tab = 0;
+
+        public WorldBootstrap World;
+        public OwnInput Input;
+        public UiRoot Root;
+        public UiWorldBinder Ui;
+        /// <summary><c>UI/Chat.uss</c>.</summary>
+        public StyleSheet Style;
+
+        ChatWindowView _view;
+        // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
+        WorldSession _listened;
+        AsyncOperationHandle<ClientMessageTable> _messageLoad;
+        AsyncOperationHandle<ItemDatabase> _itemLoad;
+        ClientMessageTable _messages;
+        ItemDatabase _items;
+        bool _destroyed;
+
+        /// <summary>FR-5: a janela não escondida pelo jogador.</summary>
+        public bool WindowVisible { get; set; } = true;
+
+        void Start()
+        {
+            if (World == null || Root == null || Ui == null)
+            {
+                Debug.LogWarning("[World] chat binder without world, UI root or world UI binder: the chat is not shown");
+                enabled = false;
+                return;
+            }
+
+            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style);
+            _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen));
+            World.WorldLeft += OnWorldLeft;
+            // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
+            Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);
+            Ui.Escape.Register(EscapePriority, OnEscape);
+
+            _messageLoad = ClientMessageTable.LoadAsync();
+            _messageLoad.Completed += OnMessagesLoaded;
+            _itemLoad = ItemDatabase.LoadAsync();
+            _itemLoad.Completed += OnItemsLoaded;
+        }
+
+        void Update()
+        {
+            WorldSession session = World.Session;
+            if (session != _listened) Listen(session);
+            _view.Shown = Ui.InGame && WindowVisible;
+        }
+
+        // O Reset do histórico não avisa: a janela percebe que a aba ficou vazia.
+        void LateUpdate()
+        {
+            if (_listened != null && _listened.Chat.Log.Tabs[Tab].Lines.Count == 0) _view.Clear();
+        }
+
+        void Listen(WorldSession session)
+        {
+            Unlisten();
+            _view.Clear();
+            _listened = session;
+            if (session == null) return;
+
+            session.Chat.UseTexts(Message, ItemName);
+            session.Chat.Log.Added += OnLineAdded;
+            foreach (ChatLine line in session.Chat.Log.Tabs[Tab].Lines) _view.Add(line);
+        }
+
+        void Unlisten()
+        {
+            if (_listened != null) _listened.Chat.Log.Added -= OnLineAdded;
+            _listened = null;
+        }
+
+        void OnLineAdded(int tab, ChatLine line, bool dropped)
+        {
+            if (tab != Tab) return;
+            _view.Add(line);
+            // Sai a descartada pelo anel e, depois de um Reset, o que era do personagem anterior.
+            _view.Trim(_listened.Chat.Log.Tabs[Tab].Lines.Count);
+        }
+
+        // Nulos até os dados carregarem: o chat mostra o número no lugar.
+        string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
+
+        string ItemName(uint id, bool identified) => _items?.Name(id, identified);
+
+        // ---- teclado ----
+
+        // FR-2: um só tratador para o Enter nos campos de chat (PLAN-0022 4.5).
+        bool OnSubmit()
+        {
+            // Com a linha de dev aberta, o Enter é dela.
+            if (Input != null && !Input.InputEnabled) return false;
+
+            VisualElement focused = FocusedTextField();
+            if (focused == _view.Message)
+            {
+                SendOrLeave();
+                return true;
+            }
+            if (focused != null || !_view.Shown) return false;
+
+            _view.Message.Focus();
+            return true;
+        }
+
+        void SendOrLeave()
+        {
+            string text = _view.Message.value;
+            if (text.Length == 0)
+            {
+                _view.Message.Blur();
+                return;
+            }
+
+            _view.Message.value = string.Empty;
+            _listened?.Chat.Submit(text, null);
+        }
+
+        bool OnEscape()
+        {
+            if (FocusedTextField() != _view.Message) return false;
+            _view.Message.Blur();
+            return true;
+        }
+
+        // O foco pode estar num filho do campo.
+        VisualElement FocusedTextField()
+        {
+            IPanel panel = _view.Root.panel;
+            for (var element = panel?.focusController?.focusedElement as VisualElement; element != null; element = element.parent)
+            {
+                if (element.ClassListContains(TextInputBaseField<string>.ussClassName)) return element;
+            }
+
+            return null;
+        }
+
+        // ---- ciclo de vida ----
+
+        // Outro personagem: o que estava sendo digitado fica para trás. A troca de mapa não passa por aqui.
+        void OnWorldLeft()
+        {
+            _view.Message.Blur();
+            _view.Message.value = string.Empty;
+        }
+
+        void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
+        {
+            if (_destroyed) Release(ref _messageLoad);
+            else if (load.Status == AsyncOperationStatus.Succeeded) _messages = load.Result;
+            else Debug.LogError("[World] no client messages, chat table messages are numbers: " + load.OperationException?.Message);
+        }
+
+        void OnItemsLoaded(AsyncOperationHandle<ItemDatabase> load)
+        {
+            if (_destroyed) ReleaseItems();
+            else if (load.Status == AsyncOperationStatus.Succeeded) _items = load.Result;
+            else Debug.LogError("[World] no item data, item gains in the chat are not named: " + load.OperationException?.Message);
+        }
+
+        void OnDestroy()
+        {
+            _destroyed = true;
+            // O que ainda está carregando é solto pelo próprio Completed.
+            if (!Pending(_messageLoad)) Release(ref _messageLoad);
+            if (!Pending(_itemLoad)) ReleaseItems();
+            // Start não rodou ou desistiu: nada mais foi criado.
+            if (_view == null) return;
+
+            if (World != null) World.WorldLeft -= OnWorldLeft;
+            Unlisten();
+            _view.Root.RemoveFromHierarchy();
+        }
+
+        static bool Pending<T>(AsyncOperationHandle<T> load) => load.IsValid() && !load.IsDone;
+
+        static void Release<T>(ref AsyncOperationHandle<T> load)
+        {
+            if (load.IsValid()) Addressables.Release(load);
+            load = default;
+        }
+
+        // O banco segura o handle da tabela e o handle da carga segura o seu: os dois são soltos.
+        void ReleaseItems()
+        {
+            _items = null;
+            if (_itemLoad.IsValid() && _itemLoad.Status == AsyncOperationStatus.Succeeded) _itemLoad.Result.Release();
+            Release(ref _itemLoad);
+        }
+    }
+}
