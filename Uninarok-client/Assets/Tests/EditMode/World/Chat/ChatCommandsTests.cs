@@ -3,10 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.World.Chat;
+using Uninarok.World.UI;
+using static Uninarok.World.Tests.SkillTestKit;
 using static Uninarok.World.Tests.WorldSessionTests;
 
 namespace Uninarok.World.Tests
@@ -349,6 +352,168 @@ namespace Uninarok.World.Tests
             _rig.Client.Deliver(new SKILL_REFUSED(Hex("0100" + Le(1u) + Le(0u) + "00" + "00")));
 
             Assert.AreEqual("m160", Chat.Only.Text);
+        }
+
+        // ---- liga e desliga (FR-19, T7.3 e T7.4) ----
+
+        // O estado é lido de OwnChat.Options; os nomes seguem as chaves do plano §4.9 (nm é PublicTalk).
+        object Option(string name) => ChatKit.Get(ChatKit.Get(Chat.Chat, "Options"), name);
+
+        bool Flag(string name) => (bool)Option(name);
+
+        int Volume(string name) => Convert.ToInt32(Option(name));
+
+        [TestCase("/noctrl", "NoCtrl", false, Ignore = "pending T7.3")]
+        [TestCase("/nc", "NoCtrl", false, Ignore = "pending T7.3")]
+        [TestCase("/bgm", "Bgm", true, Ignore = "pending T7.3")]
+        [TestCase("/sound", "Sound", true, Ignore = "pending T7.3")]
+        [TestCase("/effect", "Effect", true, Ignore = "pending T7.3")]
+        [TestCase("/miss", "Miss", true, Ignore = "pending T7.3")]
+        [TestCase("/skillfail", "SkillFail", true, Ignore = "pending T7.3")]
+        [TestCase("/nm", "PublicTalk", true, Ignore = "pending T7.3")]
+        public void Toggle_Flips_AndAnswersTheNewState(string line, string option, bool initial)
+        {
+            Assert.AreEqual(initial, Flag(option), "o estado inicial");
+
+            Run(line);
+            Assert.AreEqual(!initial, Flag(option));
+            string first = Chat.Only.Text;
+            Assert.IsNotEmpty(first);
+
+            Chat.Log.ClearLines();
+            Run(line);
+            Assert.AreEqual(initial, Flag(option));
+            Assert.AreNotEqual(first, Chat.Only.Text, "a resposta diz o novo estado");
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        [TestCase("/bv", "BgmVolume", Ignore = "pending T7.3")]
+        [TestCase("/v", "SfxVolume", Ignore = "pending T7.3")]
+        public void Volume_From0To127_IsKept_AndOutOfThatAnswersTheUsage(string command, string option)
+        {
+            foreach (int volume in new[] { 0, 127, 64 })
+            {
+                Chat.Log.ClearLines();
+                Run($"{command} {volume}");
+                Assert.AreEqual(volume, Volume(option));
+                Assert.IsNotEmpty(Chat.Only.Text);
+            }
+
+            foreach (string argument in new[] { "", " -1", " 128", " alto" })
+            {
+                Chat.Log.ClearLines();
+                Run(command + argument);
+                Assert.AreEqual(64, Volume(option), $"'{argument}' não muda o volume");
+                StringAssert.Contains(command, Chat.Only.Text, "o uso");
+            }
+
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        static readonly string[] PreferenceKeys =
+        {
+            "Uninarok.chat.noctrl", "Uninarok.chat.bgm", "Uninarok.chat.sound", "Uninarok.chat.effect", "Uninarok.chat.miss",
+            "Uninarok.chat.skillfail", "Uninarok.chat.nm", "Uninarok.chat.bgmVolume", "Uninarok.chat.sfxVolume",
+        };
+
+        static void UsePlayerPrefs(object chat)
+        {
+            var type = typeof(UiWorldBinder).Assembly.GetType("Uninarok.World.UI.Chat.PlayerPrefsChatPrefs");
+            ChatKit.Call(chat, "UsePrefs", Activator.CreateInstance(type, true));
+        }
+
+        [Test, Ignore("pending T7.3")]
+        public void Toggles_AndVolumes_AreRememberedOnThisComputer()
+        {
+            // O que o responsável tiver guardado volta no fim; cada chave guarda um tipo só.
+            var saved = PreferenceKeys.Where(PlayerPrefs.HasKey).ToDictionary(k => k,
+                k => (Int: PlayerPrefs.GetInt(k, int.MinValue), Float: PlayerPrefs.GetFloat(k, float.NaN), Text: PlayerPrefs.GetString(k)));
+            foreach (string key in PreferenceKeys) PlayerPrefs.DeleteKey(key);
+            try
+            {
+                UsePlayerPrefs(Chat.Chat);
+                foreach (string line in new[] { "/noctrl", "/bgm", "/sound", "/effect", "/miss", "/skillfail", "/nm", "/bv 10", "/v 20" })
+                    Run(line);
+                foreach (string key in PreferenceKeys) Assert.IsTrue(PlayerPrefs.HasKey(key), key);
+
+                using var reopened = new Rig().ToInGame(OwnCharacterTests.Character());
+                var chat = new OwnChatKit(reopened.Session).Chat;
+                UsePlayerPrefs(chat);
+                var options = ChatKit.Get(chat, "Options");
+
+                Assert.IsTrue((bool)ChatKit.Get(options, "NoCtrl"));
+                foreach (string name in new[] { "Bgm", "Sound", "Effect", "Miss", "SkillFail", "PublicTalk" })
+                    Assert.IsFalse((bool)ChatKit.Get(options, name), name);
+                Assert.AreEqual(10, Convert.ToInt32(ChatKit.Get(options, "BgmVolume")));
+                Assert.AreEqual(20, Convert.ToInt32(ChatKit.Get(options, "SfxVolume")));
+            }
+            finally
+            {
+                foreach (string key in PreferenceKeys)
+                {
+                    PlayerPrefs.DeleteKey(key);
+                    if (!saved.TryGetValue(key, out var value)) continue;
+                    if (value.Text.Length > 0) PlayerPrefs.SetString(key, value.Text);
+                    else if (value.Int != int.MinValue) PlayerPrefs.SetInt(key, value.Int);
+                    else PlayerPrefs.SetFloat(key, value.Float);
+                }
+
+                PlayerPrefs.Save();
+            }
+        }
+
+        [Test, Ignore("pending T7.4")]
+        public void Nm_HidesThePublicSpeechLines_AndKeepsTheBalloons()
+        {
+            var spoke = new List<string>();
+            var chat = Chat;
+            ChatKit.On(chat.Chat, "Spoke", new Action<uint, string>((_, text) => spoke.Add(text)));
+
+            void Speak()
+            {
+                chat.Log.ClearLines();
+                _rig.Client.Deliver(new UNIT_MESSAGE(Hex(Le(2000u) + ChatKit.Chars("Outro : oi") + "00")));
+                _rig.Client.Deliver(new OWN_MESSAGE(Hex(ChatKit.Chars("One : olá") + "00")));
+            }
+
+            Run("/nm");
+            Speak();
+            Assert.IsEmpty(chat.Lines, "sem Talk nem OwnTalk");
+            CollectionAssert.AreEqual(new[] { "Outro : oi", "One : olá" }, spoke, "os balões continuam");
+
+            Run("/nm");
+            Speak();
+            CollectionAssert.AreEqual(new[] { "Talk", "OwnTalk" }, chat.Lines.Select(l => l.Kind).ToArray());
+        }
+
+        [Test, Ignore("pending T7.4")]
+        public void Skillfail_HidesTheFailureLine_AndTheLabelOverTheCharacter()
+        {
+            using var rig = new SkillRig(null, Bash);
+            var chat = new OwnChatKit(rig.Session);
+            void Refuse() => rig.Rig.Client.Deliver(new SKILL_REFUSED(Hex(Le16(Bash.Id) + Le(0u) + Le(0u) + "00" + "01")));
+            chat.Submit("/skillfail");
+            chat.Log.ClearLines();
+
+            Refuse();
+
+            Assert.IsEmpty(chat.Lines);
+            Assert.AreEqual(0, rig.Session.SkillTimeline.Labels.Length);
+
+            chat.Submit("/skillfail");
+            chat.Log.ClearLines();
+            Refuse();
+
+            Assert.AreEqual("SkillFail", chat.Only.Category);
+            Assert.AreEqual(1, rig.Session.SkillTimeline.Labels.Length);
+        }
+
+        [Test, Ignore("pending T7.3")]
+        public void Toggles_AreRegisteredGameCommands()
+        {
+            var names = All(ChatKit.Get(Chat.Chat, "Commands")).Select(c => c.Name).ToArray();
+
+            CollectionAssert.IsSubsetOf(new[] { "/noctrl", "/bgm", "/sound", "/effect", "/miss", "/skillfail", "/nm", "/bv", "/v" }, names);
         }
 
         // ---- lista de jogo (T2.8 é o último grupo desta fase) ----

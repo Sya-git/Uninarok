@@ -196,7 +196,7 @@
 
 ## Fase 7: Liga e desliga, piada, `/savechat` e fechamento (P07)
 
-- [ ] **T7.1** [core] Escrever os testes desta fase com `[Ignore("pending T7.2..T7.7")]`: `AudioPreferenceTests`, casos de liga e desliga em `ChatCommandsTests`, `OwnChatGainTests` da piada e `SaveChatTests`. Plan §6. (FR-19, FR-29, FR-30)
+- [x] **T7.1** [core] Escrever os testes desta fase com `[Ignore("pending T7.2..T7.7")]`: `AudioPreferenceTests`, casos de liga e desliga em `ChatCommandsTests`, `OwnChatGainTests` da piada e `SaveChatTests`. Plan §6. (FR-19, FR-29, FR-30)
   *Done when:* a solução compila com os testes ignorados.
 
 - [ ] **T7.2** [core] Implementar no `Uninarok.Audio` `IMusicPlayer.Enabled` (desligado para e não toca em troca de mapa nem no login; sobrevive a `EnterMap`), `IMusicPlayer.Volume` e `SoundSystem.SetSfx(on, volume)` (categorias de efeitos, unidades, interface e ambiente; não toca na música). Plan §4.9. (FR-19)

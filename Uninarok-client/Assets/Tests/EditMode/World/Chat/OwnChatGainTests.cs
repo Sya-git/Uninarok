@@ -218,6 +218,15 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual(1, Sent.Count);
             CollectionAssert.AreEqual(ChatKit.Bytes(new GLOBAL_CHAT("One", expected)), Sent[0].Bytes);
+
+            // A fala volta do servidor como qualquer outra: linha no chat e balão no próprio.
+            var spoke = new List<(uint, string)>();
+            ChatKit.On(Chat.Chat, "Spoke", new Action<uint, string>((id, text) => spoke.Add((id, text))));
+            Deliver(new OWN_MESSAGE(Hex(ChatKit.Chars("One : " + expected) + "00")));
+
+            var line = Chat.Only;
+            Assert.AreEqual(("OwnTalk", "One : " + expected), (line.Kind, line.Text));
+            CollectionAssert.AreEqual(new[] { (OwnId, "One : " + expected) }, spoke);
         }
 
         [Test, Ignore("pending T7.5")]
@@ -229,6 +238,31 @@ namespace Uninarok.World.Tests
             Use(Scream);
 
             Assert.AreEqual(0, Sent.Count);
+        }
+
+        [Test, Ignore("pending T7.5")]
+        public void Joke_OfAnotherUnit_OrAnotherSkill_SendsNothing()
+        {
+            const uint other = 2000;
+            JokeLines(new[] { "gelo" }, new[] { "grito" });
+
+            Deliver(SkillTimelineRig.NoDamage(FrostJoke, other, other));
+            Deliver(SkillTimelineRig.NoDamage(Scream, other, OwnId));
+            Use(Bash);
+
+            Assert.AreEqual(0, Sent.Count);
+        }
+
+        // As listas vêm do ChatBinder: outro personagem ou login não as apaga.
+        [Test, Ignore("pending T7.5")]
+        public void Joke_TheLines_SurviveReset()
+        {
+            JokeLines(new[] { "gelo" }, new[] { "grito" });
+            ChatKit.Call(Chat.Chat, "Reset");
+
+            Use(FrostJoke);
+
+            Assert.AreEqual(1, Sent.Count);
         }
     }
 }
