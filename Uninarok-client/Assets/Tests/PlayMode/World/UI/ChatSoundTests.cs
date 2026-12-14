@@ -121,7 +121,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- sala (FR-37) ----
 
-        [UnityTest, Ignore("pending T6.8")]
+        [UnityTest]
         public IEnumerator RoomEntry_OfAnotherPerson_PlaysTheButtonSound_AndTheListOnJoiningDoesNot()
         {
             const uint chatId = 501;

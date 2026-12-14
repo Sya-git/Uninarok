@@ -247,6 +247,8 @@ namespace Uninarok.World.UI.Chat
             session.Chat.Spoke += OnSpoke;
             session.Chat.Emoted += OnEmoted;
             session.Chat.RoomLine += _roomWindow.Add;
+            // FR-37: só a entrada de outra pessoa (0x00DC); a lista recebida ao entrar (0x00DB) não dispara o evento.
+            session.Rooms.MemberEntered += PlayButtonSound;
             _tabs.Attach(session.Chat.Log);
         }
 
@@ -260,6 +262,7 @@ namespace Uninarok.World.UI.Chat
                 _listened.Chat.Spoke -= OnSpoke;
                 _listened.Chat.Emoted -= OnEmoted;
                 _listened.Chat.RoomLine -= _roomWindow.Add;
+                _listened.Rooms.MemberEntered -= PlayButtonSound;
             }
 
             _listened = null;

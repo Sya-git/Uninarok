@@ -191,7 +191,7 @@
 - [x] **T6.7** [core] Implementar a saída da sala: `/q`, o X e `Esc` disparam `Closed`, que chama `Leave()`; dentro da sala o personagem não anda nem ataca (`ActionLock.ChatRoom`, checado em `OwnCharacter`, `OwnCombat` e `OwnSkillUse.CheckOwn`). Plan §4.3 e §4.7 e ONDA-1 §1. (FR-28)
   *Done when:* `ChatWindowPlayTests` mostra que clicar no chão dentro da sala não move o personagem e que `/q` sai da sala.
 
-- [ ] **T6.8** [core] Ligar o som de entrada: o `ChatBinder` (`Uninarok.World.UI`) assina `OwnChatRooms.MemberEntered` e toca `ChatSettings.ButtonSound` por `ISoundCentre.PlayUi`; a lista do `0x00DB` não toca. Plan §4.3 e D13. (FR-37)
+- [x] **T6.8** [core] Ligar o som de entrada: o `ChatBinder` (`Uninarok.World.UI`) assina `OwnChatRooms.MemberEntered` e toca `ChatSettings.ButtonSound` por `ISoundCentre.PlayUi`; a lista do `0x00DB` não toca. Plan §4.3 e D13. (FR-37)
   *Done when:* `ChatSoundTests` passa: `0x00DC` toca o som e `0x00DB` não toca.
 
 ## Fase 7: Liga e desliga, piada, `/savechat` e fechamento (P07)
