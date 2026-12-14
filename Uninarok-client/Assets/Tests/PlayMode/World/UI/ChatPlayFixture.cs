@@ -44,6 +44,7 @@ namespace Uninarok.World.PlayTests
         static readonly string[] TextKeys =
         {
             "Uninarok.chat.tabs", "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.whisper.1", "Uninarok.UI.Window.chat.whisper.2",
+            "Uninarok.UI.Window.chat.room",
         };
 
         readonly Dictionary<string, Action> _restore = new Dictionary<string, Action>();

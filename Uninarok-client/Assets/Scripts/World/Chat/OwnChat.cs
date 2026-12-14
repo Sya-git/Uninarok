@@ -123,6 +123,12 @@ namespace Uninarok.World.Chat
         /// <summary>Texto e cor 0xRRGGBB de um anúncio, para as letras grandes da tela (FR-14).</summary>
         public event Action<string, uint> Announced;
 
+        /// <summary>
+        /// Uma linha para a janela da sala (FR-26): a fala de um membro ou a própria, que não entram no <see cref="Log"/>
+        /// (H2), e o aviso de entrada ou saída, que entra também.
+        /// </summary>
+        public event Action<ChatLine> RoomLine;
+
         /// <summary>Os últimos 10 destinatários de sussurro da sessão, do mais novo ao mais antigo (FR-10).</summary>
         public IReadOnlyList<string> RecentTargets => _recentTargets;
 
@@ -314,9 +320,24 @@ namespace Uninarok.World.Chat
 
         void OnUnitMessage(in UNIT_MESSAGE p)
         {
-            Add(ChatKind.Talk, ChatCategory.Talk, p.Text);
+            if (IsRoomMemberSpeech(p.Text)) SayInRoom(ChatKind.Talk, p.Text);
+            else Add(ChatKind.Talk, ChatCategory.Talk, p.Text);
             Spoke?.Invoke(p.UnitId, p.Text);
         }
+
+        // O 0x008D não diz quem é membro: o que separa é o nome à frente. O servidor não manda a fala de área a quem está
+        // em sala, mas um script pode falar direto a um jogador (unittalk com alvo próprio).
+        bool IsRoomMemberSpeech(string text)
+        {
+            var room = _session.Rooms.Current;
+            if (room == null) return false;
+            foreach (var (name, _) in room.Members)
+                if (text.StartsWith(name + " : ", StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        void SayInRoom(ChatKind kind, string text) =>
+            RoomLine?.Invoke(new ChatLine { Kind = kind, Category = ChatCategory.Talk, Text = text });
 
         // 0x008E é tanto a própria fala de volta quanto a resposta de um comando ou um aviso: só o prefixo as separa.
         void OnOwnMessage(in OWN_MESSAGE p)
@@ -324,7 +345,8 @@ namespace Uninarok.World.Chat
             if (p.Text.Length == 0) return;
             if (IsOwnSpeech(p.Text))
             {
-                Add(ChatKind.OwnTalk, ChatCategory.Talk, p.Text);
+                if (_session.Rooms.Current != null) SayInRoom(ChatKind.OwnTalk, p.Text);
+                else Add(ChatKind.OwnTalk, ChatCategory.Talk, p.Text);
                 Spoke?.Invoke(_flow.Context.AccountId, p.Text);
             }
             else Add(ChatKind.Notice, ChatCategory.Notice, p.Text, markup: true);
@@ -464,6 +486,9 @@ namespace Uninarok.World.Chat
 
         /// <summary>Linha de sistema (salas de chat): entra em todas as abas.</summary>
         internal void AddSystemLine(ChatKind kind, string text) => Add(kind, ChatCategory.None, text);
+
+        /// <summary>Entrada ou saída de alguém da sala: no chat e na janela da sala (FR-26).</summary>
+        internal void AddRoomNotice(string text) => RoomLine?.Invoke(Add(ChatKind.Notice, ChatCategory.None, text));
 
         void AddTable(string text, uint? color = null) => Add(ChatKind.Notice, ChatCategory.Notice, text, color, true);
 

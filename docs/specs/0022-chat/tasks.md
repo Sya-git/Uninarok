@@ -182,7 +182,7 @@
 - [x] **T6.4** [core] Implementar as placas `RoomPlatesView` sobre o dono (título, `usuários/limite`, cadeado se privada, classe `ui-blocks-world`, placa escondida se o dono está fora da vista, tipo 3 não clicável); clique pede senha com `UiDialogs.Input(password: true, maxLength: 8)` se privada; motivo da recusa no chat. Plan §4.7. (FR-24, FR-25)
   *Done when:* `ChatWorldViewsPlayTests` de placa passa (`1/20` vira `2/20` ao entrar alguém) e de clique com senha errada (a sala não abre).
 
-- [ ] **T6.5** [core] Implementar a `RoomWindow` (`UiWindow` com título, ocupação, membros com dono destacado, mensagens e campo); a fala dentro da sala vai só aos membros (`0x008D` de membro e `0x008E` de fala própria vão para a janela da sala, H2); entradas e saídas avisadas. Plan §4.2 e §4.7. (FR-26)
+- [x] **T6.5** [core] Implementar a `RoomWindow` (`UiWindow` com título, ocupação, membros com dono destacado, mensagens e campo); a fala dentro da sala vai só aos membros (`0x008D` de membro e `0x008E` de fala própria vão para a janela da sala, H2); entradas e saídas avisadas. Plan §4.2 e §4.7. (FR-26)
   *Done when:* `ChatWindowPlayTests` de sala passa: quem está fora não vê as falas da sala.
 
 - [ ] **T6.6** [core] Implementar as ações do dono na `RoomWindow`: botão direito num membro passa liderança e expulsa; botão de editar reabre o formulário (`Change`: título, limite, tipo, senha). Plan §4.7. (FR-27)

@@ -547,6 +547,112 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, Sent(PacketIds.NPC_NEXT_REQUEST), "a conversa não avança");
         }
 
+        // ---- janela da sala (T6.5) ----
+
+        const uint RoomId = 501;
+
+        UiWindow RoomWindow => UiTop.Q<UiWindow>("chat.room");
+
+        // Só as mensagens: a janela também tem rótulos de ocupação e de membros.
+        static System.Collections.Generic.List<string> RoomLines(UiWindow window) =>
+            window.Q("chat-lines").Query<Label>().ToList().Select(l => l.text).ToList();
+
+        static string Name24(string name) => Chars(name).PadRight(48, '0');
+
+        // Sala "Sala" do Bob; o personagem do rig não tem nome.
+        IEnumerator JoinBobsRoom()
+        {
+            _rig.Client.Deliver(new ROOM_ENTRY(Hex(Le(PlayerId) + Le(RoomId) + "1400" + "0100" + "01" + Chars("Sala"))));
+            Assert.IsTrue(_rig.World.Session.Rooms.Join(RoomId, ""));
+            _rig.Client.Deliver(new ROOM_JOINED(Hex(Le(RoomId) + Le(0) + Name24("Bob") + Le(1) + Name24(""))));
+            yield return Frames(5);
+        }
+
+        void Hear(string text) => _rig.Client.Deliver(new UNIT_MESSAGE(Hex(Le(PlayerId) + Chars(text) + "00")));
+
+        void HearOwn(string text) => _rig.Client.Deliver(new OWN_MESSAGE(Hex(Chars(text) + "00")));
+
+        [UnityTest]
+        public IEnumerator Room_SpeechStaysInsideTheRoomWindow_AndWhoIsOutsideDoesNotSeeIt()
+        {
+            yield return InGameWithChat();
+            Hear("Bob : antes");
+            yield return Frames(5);
+            LineWith("Bob : antes");
+            Assert.IsFalse(RoomWindow?.IsOpen ?? false, "fora da sala não há janela");
+
+            yield return JoinBobsRoom();
+            Assert.IsTrue(RoomWindow.IsOpen, "FR-26");
+            Assert.AreEqual("Sala", RoomWindow.Q<Label>("window-title").text);
+            Assert.AreEqual("2/20", RoomWindow.Q<Label>("room-occupancy").text);
+            var members = RoomWindow.Query<Label>(className: "chat-room__member").ToList();
+            CollectionAssert.AreEqual(new[] { "Bob", "" }, members.Select(m => m.text).ToArray());
+            Assert.IsTrue(members[0].ClassListContains("chat-room__member--owner"), "o dono em destaque");
+            Assert.IsFalse(members[1].ClassListContains("chat-room__member--owner"));
+
+            Hear("Bob : <b>dentro");
+            HearOwn(" : minha");
+            Hear("Poring : grr");
+            HearOwn("aviso do servidor");
+            yield return Frames(5);
+            int spoken = RoomLines(RoomWindow).Count;
+            _rig.Client.Deliver(new ROOM_MEMBER_ENTRY(Hex("0300" + Name24("Carol"))));
+            yield return Frames(5);
+
+            var room = RoomLines(RoomWindow);
+            CollectionAssert.Contains(room, "Bob : <b>dentro", "sem marcação");
+            CollectionAssert.Contains(room, " : minha");
+            Assert.AreEqual(spoken + 1, room.Count, "entrada avisada");
+            CollectionAssert.DoesNotContain(room, "Poring : grr");
+            CollectionAssert.DoesNotContain(room, "aviso do servidor");
+            Assert.IsFalse(Lines.Any(l => l.Contains("dentro") || l.Contains("minha")), "as falas da sala não vão ao chat");
+            LineWith("Poring : grr");
+            LineWith("aviso do servidor");
+            Assert.AreEqual("3/20", RoomWindow.Q<Label>("room-occupancy").text);
+
+            var field = RoomWindow.Q<TextField>(className: AuxFieldClass);
+            Assert.IsTrue(field.ClassListContains(ChatFieldClass));
+            _rig.Client.ClearRecords();
+            yield return Enter(field, "oi sala");
+            Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT));
+            Assert.AreEqual(string.Empty, field.value);
+
+            int before = RoomLines(RoomWindow).Count;
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0200" + Name24("Carol") + "00")));
+            yield return Frames(5);
+            Assert.AreEqual(before + 1, RoomLines(RoomWindow).Count, "saída avisada");
+
+            // Expulso ou saído: a janela fecha sozinha.
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0100" + Name24("") + "01")));
+            yield return Frames(5);
+            Assert.IsFalse(RoomWindow.IsOpen);
+            Hear("Bob : depois");
+            yield return Frames(5);
+            LineWith("Bob : depois");
+        }
+
+        [UnityTest]
+        public IEnumerator Room_WindowSurvivesANewBinder_AndANewRoomStartsEmpty()
+        {
+            yield return InGameWithChat();
+            yield return JoinBobsRoom();
+            var window = RoomWindow;
+
+            yield return RemoveChat();
+            Assert.IsFalse(window.IsOpen);
+            yield return AddChat();
+            Assert.AreSame(window, RoomWindow);
+            Assert.IsTrue(window.IsOpen);
+            Assert.AreEqual(2, window.Query<Label>(className: "chat-room__member").ToList().Count);
+            Assert.AreEqual(1, window.Query<TextField>().ToList().Count, "o campo do binder anterior saiu");
+
+            Hear("Bob : velha");
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0100" + Name24("") + "00")));
+            yield return Frames(5);
+            yield return JoinBobsRoom();
+            CollectionAssert.DoesNotContain(RoomLines(window), "Bob : velha");
+        }
+
         // ---- anúncio (T4.11) ----
 
         Label Announcement

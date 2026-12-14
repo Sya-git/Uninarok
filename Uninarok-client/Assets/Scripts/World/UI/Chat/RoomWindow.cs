@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Uninarok.UI;
+using Uninarok.World.Chat;
+
+namespace Uninarok.World.UI.Chat
+{
+    // SPEC-0022 FR-26; PLAN-0022 4.2 e 4.7. A janela da sala em que se está: título, ocupação, membros com o dono em
+    // destaque, mensagens e campo. Abre e fecha conforme OwnChatRooms.Current (o servidor pode ignorar o pedido de saída,
+    // então fechar a janela não diz nada). O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a
+    // que já está registrada. Thread principal.
+    internal sealed class RoomWindow : IDisposable
+    {
+        const string Id = "chat.room";
+        const string MemberClass = "chat-room__member";
+        static readonly Vector2 DefaultPosition = new Vector2(440f, 140f);
+
+        readonly UiRoot _root;
+        readonly Func<OwnChatRooms> _rooms;
+        readonly Action<string, string> _send;
+        readonly UiWindow _window;
+        readonly Label _title, _occupancy;
+        readonly ScrollView _members;
+        readonly ChatHistoryView _history;
+        readonly TextField _field;
+        // A sala desenhada e a versão do estado dela.
+        RoomSession _shown;
+        int _version;
+
+        // rooms: as salas da sessão atual, ou null sem sessão; send e sent: como nas conversas 1:1.
+        public RoomWindow(UiRoot root, StyleSheet styles, Func<OwnChatRooms> rooms, Action<string, string> send,
+            Func<IReadOnlyList<string>> sent)
+        {
+            _root = root;
+            _rooms = rooms;
+            _send = send;
+            UiWindow registered = root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(Id);
+            _window = registered ?? new UiWindow(Id, string.Empty, root.Skin);
+            _window.AddToClassList("chat-room");
+            if (styles != null) _window.styleSheets.Add(styles);
+            // O campo do dono anterior chama o binder dele: é refeito.
+            _window.Content.Clear();
+
+            // Título e nomes vêm de fora: não viram marcação.
+            _title = _window.Q<Label>("window-title");
+            _title.enableRichText = false;
+
+            _occupancy = new Label { name = "room-occupancy" };
+            _occupancy.AddToClassList("chat-room__occupancy");
+            _window.Content.Add(_occupancy);
+
+            _members = new ScrollView(ScrollViewMode.Vertical) { name = "room-members", focusable = false };
+            _members.contentContainer.focusable = false;
+            _members.AddToClassList("chat-room__members");
+            _window.Content.Add(_members);
+
+            _history = new ChatHistoryView();
+            _history.Scroll.AddToClassList("chat-room__history");
+            _window.Content.Add(_history.Scroll);
+
+            _field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
+            _field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
+            _field.AddToClassList("chat-room__field");
+            _field.AddManipulator(new ChatFieldKeys(sent: sent));
+            _window.Content.Add(_field);
+
+            if (registered == null) root.Windows.Add(_window, DefaultPosition);
+            _history.Hook();
+            root.Windows.Closed += OnClosed;
+        }
+
+        /// <summary>Uma vez por quadro: abre na entrada, fecha na saída e redesenha quando o estado muda.</summary>
+        public void Sync()
+        {
+            OwnChatRooms rooms = _rooms();
+            RoomSession room = rooms?.Current;
+            if (room != _shown)
+            {
+                _shown = room;
+                _history.Clear();
+                _field.value = string.Empty;
+                if (room == null)
+                {
+                    _root.Windows.Close(_window);
+                    return;
+                }
+
+                _root.Windows.Open(_window);
+            }
+            else if (room == null || _version == rooms.Version) return;
+
+            _version = rooms.Version;
+            Draw(room);
+        }
+
+        /// <summary>Uma fala ou um aviso da sala.</summary>
+        public void Add(ChatLine line)
+        {
+            // A linha pode vir no mesmo quadro da entrada, antes do Update.
+            Sync();
+            if (_shown != null) _history.Add(line, Math.Min(_history.Count + 1, ChatLog.MaxLines));
+        }
+
+        /// <summary>O Enter: falso quando <paramref name="focused"/> não é o campo da sala.</summary>
+        public bool TrySubmit(VisualElement focused)
+        {
+            if (focused != _field) return false;
+
+            string text = _field.value;
+            // FR-2: com o campo vazio, sai dele.
+            if (text.Length == 0) _field.Blur();
+            else
+            {
+                _field.value = string.Empty;
+                _send(text, null);
+            }
+
+            return true;
+        }
+
+        // A janela fica na camada, fechada: é por lá que o próximo dono a encontra.
+        public void Dispose()
+        {
+            _root.Windows.Close(_window);
+            _root.Windows.Closed -= OnClosed;
+        }
+
+        void Draw(RoomSession room)
+        {
+            _title.text = room.Info.Title;
+            _occupancy.text = $"{room.Info.Users}/{room.Info.Limit}";
+            _members.Clear();
+            foreach (var (name, owner) in room.Members)
+            {
+                var member = new Label(name) { enableRichText = false };
+                member.AddToClassList(MemberClass);
+                if (owner) member.AddToClassList(MemberClass + "--owner");
+                _members.Add(member);
+            }
+        }
+
+        // Uma janela escondida não perde o foco sozinha: as teclas iriam para um campo que não se vê.
+        void OnClosed(UiWindow window)
+        {
+            if (window == _window) _field.Blur();
+        }
+    }
+}

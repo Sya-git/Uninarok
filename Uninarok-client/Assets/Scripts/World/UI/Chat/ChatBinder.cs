@@ -50,6 +50,7 @@ namespace Uninarok.World.UI.Chat
         WhisperWindows _whispers;
         MacroWindow _macros;
         RoomCreateWindow _roomCreate;
+        RoomWindow _roomWindow;
         AnnouncementView _announcement;
         RoomPlatesView _roomPlates;
         BalloonsView _balloons;
@@ -142,6 +143,7 @@ namespace Uninarok.World.UI.Chat
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
             _macros = new MacroWindow(Root, Style, Prefs);
             _roomCreate = new RoomCreateWindow(Root, Style, Skin, () => _listened?.Rooms);
+            _roomWindow = new RoomWindow(Root, Style, () => _listened?.Rooms, Send, SentLines);
             if (Input != null && Input.Actions != null)
             {
                 HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);
@@ -183,6 +185,7 @@ namespace Uninarok.World.UI.Chat
         {
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
+            _roomWindow.Sync();
             ReadHeightKey();
             ReadScrollKeys();
             ReadAltKeys();
@@ -236,6 +239,7 @@ namespace Uninarok.World.UI.Chat
             session.Chat.Announced += OnAnnounced;
             session.Chat.Spoke += OnSpoke;
             session.Chat.Emoted += OnEmoted;
+            session.Chat.RoomLine += _roomWindow.Add;
             _tabs.Attach(session.Chat.Log);
         }
 
@@ -248,6 +252,7 @@ namespace Uninarok.World.UI.Chat
                 _listened.Chat.Announced -= OnAnnounced;
                 _listened.Chat.Spoke -= OnSpoke;
                 _listened.Chat.Emoted -= OnEmoted;
+                _listened.Chat.RoomLine -= _roomWindow.Add;
             }
 
             _listened = null;
@@ -474,6 +479,7 @@ namespace Uninarok.World.UI.Chat
             // O campo de 1:1 vale também com a janela do chat escondida.
             if (_whispers.TrySubmit(focused)) return true;
             if (_roomCreate.TrySubmit(focused)) return true;
+            if (_roomWindow.TrySubmit(focused)) return true;
             if (focused != null || !_view.Shown) return false;
 
             _view.Message.Focus();
@@ -570,6 +576,7 @@ namespace Uninarok.World.UI.Chat
             _whispers?.Dispose();
             _macros?.Dispose();
             _roomCreate?.Dispose();
+            _roomWindow?.Dispose();
             _announcement?.Dispose();
             if (_roomPlates != null) Destroy(_roomPlates);
             if (_balloons != null) Destroy(_balloons);

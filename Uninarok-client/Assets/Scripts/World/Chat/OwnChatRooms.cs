@@ -269,7 +269,7 @@ namespace Uninarok.World.Chat
             _members.Add((p.Name, false));
             Changed();
             if (p.Name == OwnName()) return;
-            Say(ChatKind.Notice, ClientText.Format(Text(ChatMessageIds.RoomEntered), p.Name));
+            _session.Chat.AddRoomNotice(ClientText.Format(Text(ChatMessageIds.RoomEntered), p.Name));
             MemberEntered?.Invoke();
         }
 
@@ -289,7 +289,7 @@ namespace Uninarok.World.Chat
             if (i < 0) return;
             _members.RemoveAt(i);
             Changed();
-            Say(ChatKind.Notice,
+            _session.Chat.AddRoomNotice(
                 ClientText.Format(Text(p.Kicked ? ChatMessageIds.RoomMemberKicked : ChatMessageIds.RoomLeft), p.Name));
         }
 

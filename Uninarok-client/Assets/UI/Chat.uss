@@ -302,6 +302,43 @@
     margin: 3px;
 }
 
+/* FR-26: a janela da sala. */
+.chat-room {
+    width: 320px;
+}
+
+.chat-room__occupancy {
+    margin: 2px 4px;
+    font-size: 11px;
+}
+
+.chat-room__members {
+    max-height: 90px;
+    flex-shrink: 0;
+    margin: 0 3px 3px 3px;
+}
+
+.chat-room__member {
+    margin: 0;
+    padding: 0 2px;
+    font-size: 12px;
+}
+
+.chat-room__member--owner {
+    color: rgb(170, 90, 0);
+    -unity-font-style: bold;
+}
+
+.chat-room__history {
+    height: 160px;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+.chat-room__field {
+    flex-grow: 0;
+    margin: 3px;
+}
+
 /* FR-22: os macros, uma linha por tecla. */
 .chat-macros {
     width: 280px;
