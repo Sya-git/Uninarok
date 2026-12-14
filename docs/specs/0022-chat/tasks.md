@@ -63,7 +63,7 @@
 - [x] **T2.6** [core] Implementar `/ex nome`, `/in nome`, `/exall`, `/inall` e `/ex` sozinho (pede `0x00D3` e lista a resposta), com a resposta do servidor no chat; nada é guardado no computador. Doc de `/ex` e `/in` em `docs/devtools-commands.md` (seção 1.2). Plan §4.4. (FR-12)
   *Done when:* `ChatCommandsTests` de `/ex`, `/in`, `/exall`, `/inall` envia `0x00CF`, `0x00D0` ou `0x00D3` conforme o caso; `/ex` lista a resposta do `0x00D4`.
 
-- [ ] **T2.7** [core] Implementar comandos de informação `/where` (mapa do `SessionContext` e célula própria, sem pacote), `/who` e `/w` (`0x00C1`; resposta `0x00C2` vira linha), `/help` e `/h` (lista de `ChatCommands.All`). Plan §4.4. (FR-18)
+- [x] **T2.7** [core] Implementar comandos de informação `/where` (mapa do `SessionContext` e célula própria, sem pacote), `/who` e `/w` (`0x00C1`; resposta `0x00C2` vira linha), `/help` e `/h` (lista de `ChatCommands.All`). Plan §4.4. (FR-18)
   *Done when:* `ChatCommandsTests` de `/where` e `/help` passa; `/who` envia `0x00C1` e `/xyz` gera aviso sem envio.
 
 - [ ] **T2.8** [core] Implementar os comandos de ação `/sit`, `/doridori`, `/bangbang` e `/bingbing`, e `OwnCharacter.Bingbing()` (corpo um passo anti-horário, cabeça reta). `/sit` segue SPEC-0010. Não existe `/stand`. Plan §4.4. (FR-17)

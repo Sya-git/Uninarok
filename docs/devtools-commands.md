@@ -18,7 +18,7 @@ Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclad
 
 ### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os da SPEC-0010 são hoje registrados apenas na linha de comando de dev, portanto existem somente no editor e em builds de desenvolvimento; tornar a linha de comando e estes comandos disponíveis em builds de release ainda não está especificado. Os de ignorados (`/ex`, `/in`, `/exall`, `/inall`) são registrados no chat (`ChatCommands`, SPEC-0022).
+Estes são comandos de jogo, não ferramentas de dev. Os da SPEC-0010 são hoje registrados apenas na linha de comando de dev, portanto existem somente no editor e em builds de desenvolvimento; tornar a linha de comando e estes comandos disponíveis em builds de release ainda não está especificado. Os de ignorados (`/ex`, `/in`, `/exall`, `/inall`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Um comando desconhecido gera um aviso no chat e não é enviado.
 
 | Comando | Faz | Status |
 |---|---|---|
@@ -30,6 +30,9 @@ Estes são comandos de jogo, não ferramentas de dev. Os da SPEC-0010 são hoje 
 | `/in <nome>` | Libera os sussurros desse nome; sem nome, mostra o uso. | implemented (idem) |
 | `/exall` | Bloqueia os sussurros de todos. | implemented (idem) |
 | `/inall` | Libera os sussurros de todos (e, sem bloqueio geral, apaga a lista de bloqueados, como o servidor faz). | implemented (idem) |
+| `/where` | Mostra o mapa e a célula do personagem, sem pedir nada ao servidor (SPEC-0022 FR-18). | implemented (idem) |
+| `/who`, `/w` | Pede ao servidor o número de jogadores online e o mostra no chat. | implemented (idem) |
+| `/help`, `/h` | Lista os comandos registrados no chat, um por linha, sem os apelidos. | implemented (idem) |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
 

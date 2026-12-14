@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Uninarok.ClientData;
+using Uninarok.Map;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Flow;
@@ -49,6 +50,7 @@ namespace Uninarok.World.Chat
         readonly PacketHandler<WHISPER_IGNORE_ACK> _onIgnoreAck;
         readonly PacketHandler<WHISPER_IGNORE_ALL_ACK> _onIgnoreAllAck;
         readonly PacketHandler<WHISPER_IGNORE_LIST> _onIgnoreList;
+        readonly PacketHandler<USER_COUNT> _onUserCount;
         readonly PacketHandler<TABLE_MESSAGE> _onTableMessage;
         readonly PacketHandler<TABLE_MESSAGE_VALUE> _onTableValue;
         readonly PacketHandler<TABLE_MESSAGE_SKILL> _onTableSkill;
@@ -71,6 +73,7 @@ namespace Uninarok.World.Chat
             _onIgnoreAck = OnIgnoreAck;
             _onIgnoreAllAck = OnIgnoreAllAck;
             _onIgnoreList = OnIgnoreList;
+            _onUserCount = OnUserCount;
             _onTableMessage = OnTableMessage;
             _onTableValue = OnTableValue;
             _onTableSkill = OnTableSkill;
@@ -153,6 +156,27 @@ namespace Uninarok.World.Chat
             if (_session.InGame) _client.Send(new WHISPER_IGNORE_LIST_REQUEST());
         }
 
+        // ---- informação (FR-18) ----
+
+        internal void RequestUserCount()
+        {
+            if (_session.InGame) _client.Send(new USER_COUNT_REQUEST());
+        }
+
+        /// <summary>O mapa e a célula própria, sem pacote; null fora do jogo.</summary>
+        internal string WhereAmI()
+        {
+            if (!_session.Own.TryGet(out var model, out int slot)) return null;
+            string map = MapSceneKeys.MapName(_flow.Context.Map.MapName.ToString());
+            return $"Mapa {map}, célula ({model[slot].CellX}, {model[slot].CellY})";
+        }
+
+        // Uma linha por comando; sem marcação, por causa dos <nome> da ajuda.
+        internal void ShowHelp()
+        {
+            foreach (var (name, help) in Commands.All) Add(ChatKind.Notice, ChatCategory.None, $"{name}: {help}");
+        }
+
         void DropExpired()
         {
             long now = _session.Clock.LocalNowMs;
@@ -164,8 +188,8 @@ namespace Uninarok.World.Chat
             int space = line.IndexOf(' ');
             string name = space < 0 ? line : line.Substring(0, space);
             string arguments = space < 0 ? string.Empty : line.Substring(space + 1).Trim();
-            if (Commands.TryRun(name, arguments, out var reply) && !string.IsNullOrEmpty(reply))
-                Add(ChatKind.Notice, ChatCategory.None, reply);
+            if (!Commands.TryRun(name, arguments, out var reply)) reply = $"Comando desconhecido: {name}"; // FR-18: nada é enviado
+            if (!string.IsNullOrEmpty(reply)) Add(ChatKind.Notice, ChatCategory.None, reply);
         }
 
         internal void Register(Subscriptions subscriptions)
@@ -179,6 +203,7 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onIgnoreAck);
             subscriptions.Add(_onIgnoreAllAck);
             subscriptions.Add(_onIgnoreList);
+            subscriptions.Add(_onUserCount);
             subscriptions.Add(_onTableMessage);
             subscriptions.Add(_onTableValue);
             subscriptions.Add(_onTableSkill);
@@ -276,6 +301,8 @@ namespace Uninarok.World.Chat
             // Nomes são de jogador: sem marcação.
             foreach (var name in p.Names) Add(ChatKind.Notice, ChatCategory.Notice, name);
         }
+
+        void OnUserCount(in USER_COUNT p) => Add(ChatKind.Notice, ChatCategory.Notice, $"Jogadores online: {p.Count}");
 
         void AddAnswer(byte result, string text) =>
             Add(result == 0 ? ChatKind.Notice : ChatKind.Error, ChatCategory.Notice, text);

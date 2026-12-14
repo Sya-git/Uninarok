@@ -11,13 +11,13 @@ namespace Uninarok.World.Chat
             var commands = chat.Commands;
 
             // FR-12: ignorados.
-            commands.Add("/ex", "/ex <nome> bloqueia os sussurros desse nome; /ex sozinho lista os bloqueados", name =>
+            commands.Add("/ex", "bloqueia os sussurros de <nome>; sem nome, lista os bloqueados", name =>
             {
                 if (name.Length == 0) chat.RequestIgnoreList();
                 else chat.IgnoreWhisper(name, true);
                 return null;
             });
-            commands.Add("/in", "/in <nome> libera os sussurros desse nome", name =>
+            commands.Add("/in", "libera os sussurros de <nome>", name =>
             {
                 if (name.Length == 0) return "Uso: /in <nome>";
                 chat.IgnoreWhisper(name, false);
@@ -33,6 +33,19 @@ namespace Uninarok.World.Chat
                 chat.IgnoreAllWhispers(false);
                 return null;
             });
+
+            // FR-18: informação.
+            commands.Add("/where", "mostra o mapa e a célula", _ => chat.WhereAmI());
+            commands.Add("/who", "mostra quantos jogadores estão online (também /w)", _ =>
+            {
+                chat.RequestUserCount();
+                return null;
+            }, "/w");
+            commands.Add("/help", "lista os comandos (também /h)", _ =>
+            {
+                chat.ShowHelp();
+                return null;
+            }, "/h");
         }
     }
 }

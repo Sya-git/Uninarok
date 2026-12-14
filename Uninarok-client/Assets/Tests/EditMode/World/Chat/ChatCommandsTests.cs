@@ -153,7 +153,7 @@ namespace Uninarok.World.Tests
 
         // ---- informação (FR-18, T2.7) ----
 
-        [Test, Ignore("pending T2.7")]
+        [Test]
         public void Where_ShowsMapAndCell_WithoutSending()
         {
             Run("/where");
@@ -165,8 +165,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 
-        [TestCase("/who", Ignore = "pending T2.7")]
-        [TestCase("/w", Ignore = "pending T2.7")]
+        [TestCase("/who")]
+        [TestCase("/w")]
         public void Who_AsksTheServer_AndShowsTheCount(string line)
         {
             Run(line);
@@ -178,8 +178,8 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("1234", Chat.Only.Text);
         }
 
-        [TestCase("/help", Ignore = "pending T2.7")]
-        [TestCase("/h", Ignore = "pending T2.7")]
+        [TestCase("/help")]
+        [TestCase("/h")]
         public void Help_ListsTheCommands(string line)
         {
             Run(line);
@@ -190,9 +190,9 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 
-        [TestCase("/xyz", Ignore = "pending T2.7")]
-        [TestCase("/xyz com argumentos", Ignore = "pending T2.7")]
-        [TestCase("/stand", Ignore = "pending T2.7")] // FR-17: não existe
+        [TestCase("/xyz")]
+        [TestCase("/xyz com argumentos")]
+        [TestCase("/stand")] // FR-17: não existe
         public void UnknownCommand_Warns_AndSendsNothing(string line)
         {
             Run(line);
