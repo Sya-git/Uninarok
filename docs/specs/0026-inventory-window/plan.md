@@ -1,6 +1,6 @@
 # PLAN-0026: Janela de inventário
 
-| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, arrasto de ícone, `Esc` e input do [PLAN-0018](../0018-ui-windows/plan.md); barra de atalhos do [PLAN-0020](../0020-hotbar/plan.md) (§4.2 a §4.8); divisão de donos em [ONDA-1.md](../ONDA-1.md) (normativo). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md) e [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.

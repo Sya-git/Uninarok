@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Notas desta spec**
 - Pré-requisitos já implementados (tarefa base, 0021, 0023, 0028): nenhuma tarefa os recria. Usar os nomes reais deles; se um nome real mudar o contrato do plano, a tarefa para e reporta.
