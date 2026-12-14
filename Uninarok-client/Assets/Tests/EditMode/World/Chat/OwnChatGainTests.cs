@@ -208,8 +208,8 @@ namespace Uninarok.World.Tests
 
         void JokeLines(IReadOnlyList<string> frost, IReadOnlyList<string> scream) => ChatKit.Call(Chat.Chat, "UseJokeLines", frost, scream);
 
-        [TestCase(318, "gelo", Ignore = "pending T7.5")]
-        [TestCase(326, "grito", Ignore = "pending T7.5")]
+        [TestCase(318, "gelo")]
+        [TestCase(326, "grito")]
         public void Joke_TheOwnUse_SaysALineOfItsList(int skill, string expected)
         {
             JokeLines(new[] { "gelo" }, new[] { "grito" });
@@ -229,7 +229,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { (OwnId, "One : " + expected) }, spoke);
         }
 
-        [Test, Ignore("pending T7.5")]
+        [Test]
         public void Joke_WithoutLines_SendsNothing()
         {
             JokeLines(null, new string[0]);
@@ -240,7 +240,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Sent.Count);
         }
 
-        [Test, Ignore("pending T7.5")]
+        [Test]
         public void Joke_OfAnotherUnit_OrAnotherSkill_SendsNothing()
         {
             const uint other = 2000;
@@ -254,7 +254,7 @@ namespace Uninarok.World.Tests
         }
 
         // As listas vêm do ChatBinder: outro personagem ou login não as apaga.
-        [Test, Ignore("pending T7.5")]
+        [Test]
         public void Joke_TheLines_SurviveReset()
         {
             JokeLines(new[] { "gelo" }, new[] { "grito" });

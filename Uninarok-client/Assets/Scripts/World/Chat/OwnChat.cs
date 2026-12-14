@@ -30,11 +30,15 @@ namespace Uninarok.World.Chat
         const int MaxRecentTargets = 10;
         const int MaxSentLines = 50;
 
+        // FR-29: BA_FROSTJOKER (Piada Congelante) e DC_SCREAM (Escândalo).
+        const int FrostJokeSkill = 318, ScreamSkill = 326;
+
         readonly WorldSession _session;
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         Func<int, string> _message;
         Func<uint, bool, string> _itemName;
+        IReadOnlyList<string> _frostJokeLines, _screamLines;
         IChatPrefs _prefs;
         Func<IReadOnlyList<IChatCommandSource>> _commandSources;
         readonly Action<string> _onSourceReply;
@@ -146,6 +150,15 @@ namespace Uninarok.World.Chat
         {
             _message = message;
             _itemName = itemName;
+        }
+
+        /// <summary>
+        /// As falas sorteadas ao usar Piada Congelante e Escândalo (FR-29); lista null ou vazia não diz nada.
+        /// </summary>
+        public void UseJokeLines(IReadOnlyList<string> frost, IReadOnlyList<string> scream)
+        {
+            _frostJokeLines = frost;
+            _screamLines = scream;
         }
 
         /// <summary>
@@ -480,11 +493,23 @@ namespace Uninarok.World.Chat
 
         void OnSkillEvent(in SkillEvent e)
         {
+            if (e.Kind == SkillEventKind.Used && e.CasterId == _flow.Context.AccountId) SayJoke(e.SkillId);
             if (e.Kind != SkillEventKind.Refused || !Options.SkillFail) return;
             string text = e.SkillId == SkillTimeline.BasicSkill
                 ? TableText(ChatMessageIds.BasicSkillRefused(e.BType))
                 : _session.SkillTimeline.RefusalText(e.Cause);
             Add(ChatKind.Error, ChatCategory.SkillFail, text);
+        }
+
+        // ---- piada (FR-29) ----
+
+        // Sai como fala comum: a linha e o balão vêm da volta do servidor. Não entra no histórico do campo.
+        void SayJoke(int skillId)
+        {
+            var lines = skillId == FrostJokeSkill ? _frostJokeLines : skillId == ScreamSkill ? _screamLines : null;
+            if (lines == null || lines.Count == 0) return;
+            string line = lines[UnityEngine.Random.Range(0, lines.Count)];
+            if (!string.IsNullOrEmpty(line)) _session.Own.Command(line);
         }
 
         // ---- mensagens de tabela (FR-13) ----
