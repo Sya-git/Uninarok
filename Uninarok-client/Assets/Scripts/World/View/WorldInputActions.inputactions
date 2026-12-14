@@ -87,6 +87,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "InventoryWindow",
+                    "type": "Button",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b01",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "HotbarSlot",
                     "type": "PassThrough",
                     "id": "fa0e4f83-6ae6-4cd5-9d73-9876b55ed602",
@@ -245,6 +255,72 @@
                     "processors": "",
                     "groups": "",
                     "action": "SkillWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Alt+E",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b02",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b03",
+                    "path": "<Keyboard>/alt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b04",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Ctrl+E",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b05",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b06",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "6f0f3a54-2a0c-4b0e-9d57-0a4f7b1c1b07",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InventoryWindow",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -16,8 +18,9 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0026 FR-3, FR-5, FR-8 a FR-11, FR-13, FR-15 (PLAN-0026 4.6, 6): a janela de inventário com um UiRoot de verdade e a sessão sem servidor.
-    public class InventoryPlayTests
+    // SPEC-0026 FR-1, FR-3, FR-5, FR-8 a FR-13, FR-15 (PLAN-0026 4.6, 4.7, 6): a janela de inventário com um UiRoot de verdade e a sessão
+    // sem servidor.
+    public class InventoryPlayTests : InputTestFixture
     {
         const uint Potion = 501, Knife = 1201;
         const ushort PotionIndex = 2, KnifeIndex = 3;
@@ -41,11 +44,13 @@ namespace Uninarok.World.PlayTests
         ItemTableAsset _itemTable;
         InventoryView _view;
         InventoryWindowModel _model;
+        GameObject _binderObject;
+        InputActionAsset _actions;
         readonly List<string> _events = new List<string>();
 
-        [UnitySetUp]
-        public IEnumerator SetUp()
+        public override void Setup()
         {
+            base.Setup();
             _go = new GameObject("Inventory UI");
             _go.SetActive(false);
             var document = _go.AddComponent<UIDocument>();
@@ -73,19 +78,63 @@ namespace Uninarok.World.PlayTests
                 },
             };
             _events.Clear();
-            yield return null;
         }
 
         [UnityTearDown]
-        public IEnumerator TearDown()
+        public IEnumerator TearDownInventory()
         {
             Object.Destroy(_go);
+            if (_binderObject != null) Object.Destroy(_binderObject);
+            if (_actions != null) Object.Destroy(_actions);
             yield return null;
             _session.Dispose();
             _flow.Dispose();
             Object.Destroy(_uiSettings);
             Object.Destroy(_worldSettings);
             Object.Destroy(_itemTable);
+        }
+
+        // O InventoryBinder de verdade, com a ação do asset do jogo e as fontes dos testes.
+        InventoryBinder StartBinder()
+        {
+            _actions = Object.Instantiate(
+                AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Scripts/World/View/WorldInputActions.inputactions"));
+            _actions.FindActionMap("World").Enable();
+
+            _binderObject = new GameObject("Inventory Binder");
+            _binderObject.SetActive(false);
+            var binder = _binderObject.AddComponent<InventoryBinder>();
+            binder.Root = _root;
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss");
+            binder.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
+            binder.UseSources(_session, _actions.FindAction("World/InventoryWindow"), () => true, new MemoryPrefs(),
+                new ItemDatabase(_itemTable));
+            _binderObject.SetActive(true);
+            return binder;
+        }
+
+        // No InputTestFixture só há um quadro de input quando o teste pede: sem isto a tecla seguiria "apertada neste quadro".
+        static IEnumerator InputFrame()
+        {
+            InputSystem.Update();
+            yield return null;
+        }
+
+        IEnumerator Tap(ButtonControl key, ButtonControl modifier = null)
+        {
+            if (modifier != null)
+            {
+                Press(modifier);
+                yield return InputFrame();
+            }
+            Press(key);
+            yield return null;
+            yield return InputFrame();
+            Release(key);
+            yield return InputFrame();
+            if (modifier == null) yield break;
+            Release(modifier);
+            yield return InputFrame();
         }
 
         InventoryView NewView(ItemDatabase items)
@@ -271,6 +320,47 @@ namespace Uninarok.World.PlayTests
             yield return Drag(_view.SlotAt(0), fav.worldBound.center);      // já favorito
             yield return Drag(_view.SlotAt(0), etc.worldBound.center);
             CollectionAssert.AreEqual(new[] { "favorite 3 False" }, _events);
+        }
+
+        // FR-1: os dois atalhos abrem e fecham; o E sozinho não.
+        [UnityTest]
+        public IEnumerator AltE_AndCtrlE_OpenAndCloseTheWindow()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            InventoryBinder binder = StartBinder();
+            yield return Frames();
+
+            yield return Tap(keyboard.eKey);
+            Assert.IsNull(binder.View, "E sem modificador");
+
+            foreach (ButtonControl modifier in new ButtonControl[] { keyboard.leftAltKey, keyboard.leftCtrlKey })
+            {
+                yield return Tap(keyboard.eKey, modifier);
+                Assert.IsTrue(binder.View.Window.IsOpen, modifier.name + "+E abre");
+                yield return Tap(keyboard.eKey, modifier);
+                Assert.IsFalse(binder.View.Window.IsOpen, modifier.name + "+E fecha");
+            }
+        }
+
+        // FR-11, FR-12: pilha pergunta a quantidade; com a trava ligada, arrastar para fora não faz nada.
+        [UnityTest]
+        public IEnumerator DropOutside_AsksAmount_UnlessLocked()
+        {
+            _session.Inventory.Store(new InventoryItem(PotionIndex, Potion, Healing, 20));
+            InventoryBinder binder = StartBinder();
+            yield return Frames();
+            binder.Toggle();
+            yield return Frames();
+            Vector2 outside = _root.HudLayer.layout.size - new Vector2(10f, 10f);
+
+            yield return Drag(binder.View.SlotAt(0), outside);
+            Assert.IsTrue(_root.Dialogs.IsOpen, "caixa de quantidade");
+            _root.Dialogs.TryEscape();
+            yield return Frames();
+
+            binder.Model.ToggleDropLock();
+            yield return Drag(binder.View.SlotAt(0), outside);
+            Assert.IsFalse(_root.Dialogs.IsOpen, "travado");
         }
 
         // FR-3, FR-5: 20 poções num slot só, e a grade com o número de slots da fórmula.
