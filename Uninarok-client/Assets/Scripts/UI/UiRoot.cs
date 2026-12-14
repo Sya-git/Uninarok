@@ -51,6 +51,9 @@ namespace Uninarok.UI
         // screen: pixels de tela com a origem embaixo à esquerda, como no Input System.
         public bool IsOverUi(Vector2 screen)
         {
+            // SPEC-0022 FR-6, FR-36: o aperto que fechou o menu de contexto não chega ao mundo.
+            if (UiContextMenu.ClosedThisFrame) return true;
+
             IPanel panel = HudLayer?.panel;
             if (panel == null) return false;
 
@@ -84,6 +87,7 @@ namespace Uninarok.UI
             Positions = new WindowPositionStore();
             Windows = new UiWindowManager(windowLayer, Positions);
             Drag = new UiIconDrag(Overlay);
+            UiContextMenu.Attach(Overlay);
             Keyboard = new UiKeyboard(() => Time.frameCount, IsTextFieldFocused);
             Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount);
 
@@ -99,6 +103,7 @@ namespace Uninarok.UI
 
         void OnDestroy()
         {
+            UiContextMenu.Detach(Overlay);
             if (_panelSettings != null) Destroy(_panelSettings);
         }
 

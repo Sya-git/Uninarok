@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Networking.Packets;
@@ -131,7 +132,7 @@ namespace Uninarok.World.PlayTests
             show.Invoke(null, new object[] { at, list });
         }
 
-        [UnityTest, Ignore("pending T4.5")]
+        [UnityTest]
         public IEnumerator ContextMenu_ClosesOnChoice_OnEsc_AndOnAClickOutside_WhichStaysInTheInterface()
         {
             yield return InGameWithChat();
@@ -166,7 +167,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, Sent(PacketIds.REQUEST_MOVE), "o personagem não anda");
         }
 
-        [UnityTest, Ignore("pending T4.5")]
+        [UnityTest]
         public IEnumerator ContextMenu_StaysInsideTheScreen()
         {
             yield return InGameWithChat();
@@ -175,6 +176,52 @@ namespace Uninarok.World.PlayTests
             Rect menu = Menu.worldBound, screen = _root.Overlay.worldBound;
             Assert.LessOrEqual(menu.xMax, screen.xMax + 1f);
             Assert.LessOrEqual(menu.yMax, screen.yMax + 1f);
+        }
+
+        // O menu fecha no aperto: o mundo pode ler o mesmo aperto no mesmo frame, já sem o fundo na tela. Em batch mode o
+        // botão do mouse simulado não chega à ação, então o andar ganha uma tecla nesta cópia das ações.
+        [UnityTest]
+        public IEnumerator ContextMenu_TheClickThatClosesIt_IsNotReadByTheWorldInTheSameFrame()
+        {
+            yield return InGameWithChat();
+            var walk = _input.Actions.FindAction("World/Walk");
+            walk.actionMap.Disable();
+            walk.AddBinding("<Keyboard>/p");
+            walk.actionMap.Enable();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var camera = Track(new GameObject("Camera")).AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            // Olha de cima uma célula vizinha do personagem, no meio da tela.
+            Assert.IsTrue(_rig.World.Session.Own.TryGet(out var model, out int slot));
+            camera.transform.SetPositionAndRotation(new Vector3(model[slot].CellX + 3.5f, 30f, model[slot].CellY + 0.5f),
+                Quaternion.Euler(90f, 0f, 0f));
+            var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Set(mouse.position, centre);
+            yield return Frames();
+
+            ShowMenu(new Vector2(100f, 100f), NewItem("um", () => { }));
+            yield return Frames(5);
+            var backdrop = Backdrop;
+            Press(_keyboard.pKey);
+            yield return null;
+            Assert.IsTrue(walk.WasPressedThisFrame(), "o aperto é deste frame");
+            using (var down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = backdrop.worldBound.center }))
+            {
+                down.target = backdrop;
+                backdrop.SendEvent(down);
+            }
+            Assert.IsNull(Menu, "fecha no aperto");
+            _input.SendMessage("Update"); // o OwnInput lê o aperto depois de o menu fechar, no mesmo frame
+            Release(_keyboard.pKey);
+            yield return Frames();
+            Assert.AreEqual(0, Sent(PacketIds.REQUEST_MOVE), "o personagem não anda");
+
+            // O mesmo aperto, sem o menu, anda: o de cima não passou por falta de câmera, de célula ou de aperto.
+            Assert.IsFalse(_input.Blocked(centre), "o bloqueio vale só no frame em que fechou");
+            Press(_keyboard.pKey);
+            yield return null;
+            Release(_keyboard.pKey);
+            Assert.AreEqual(1, Sent(PacketIds.REQUEST_MOVE));
         }
 
         // ---- sem X e abas (T4.6) ----

@@ -1,0 +1,132 @@
+using System;
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Uninarok.UI
+{
+    /// <summary>Uma opção do <see cref="UiContextMenu"/>.</summary>
+    public readonly struct UiMenuItem
+    {
+        public UiMenuItem(string text, Action run, bool isChecked = false, bool enabled = true)
+        {
+            Text = text;
+            Run = run;
+            IsChecked = isChecked;
+            Enabled = enabled;
+        }
+
+        internal string Text { get; }
+        internal Action Run { get; }
+        internal bool IsChecked { get; }
+        internal bool Enabled { get; }
+    }
+
+    // SPEC-0022 FR-6, FR-35, FR-36; PLAN-0022 4.6. O menu de contexto, um só por vez, no Overlay do UiRoot. Atrás dele fica um
+    // fundo transparente de tela inteira: o clique fora só fecha o menu. O estilo vem de Assets/UI/Window.uss, posto num
+    // ancestral. Thread principal.
+    [AutoStaticsCleanup]
+    public static partial class UiContextMenu
+    {
+        const string BlocksWorldClass = "ui-blocks-world";
+
+        static VisualElement s_overlay;
+        // Nulos com o menu fechado.
+        static VisualElement s_backdrop;
+        static VisualElement s_menu;
+        static int s_closedFrame = -1;
+
+        // O aperto que fecha o menu ainda pode ser lido neste frame por quem lê o mouse direto (o mundo e a câmera), já sem o
+        // fundo na tela: o UiRoot.IsOverUi vale até o fim do frame.
+        internal static bool ClosedThisFrame => s_closedFrame == Time.frameCount;
+
+        /// <summary>Abre em <paramref name="panelPosition"/> (coordenadas do painel), puxado para dentro da tela.</summary>
+        public static void Show(Vector2 panelPosition, IReadOnlyList<UiMenuItem> items)
+        {
+            Hide();
+            if (s_overlay == null || items == null || items.Count == 0) return;
+
+            var backdrop = new VisualElement { name = "context-menu-backdrop" };
+            backdrop.AddToClassList("ui-context-menu__backdrop");
+            backdrop.AddToClassList(BlocksWorldClass);
+            backdrop.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                evt.StopPropagation();
+                Hide();
+            });
+
+            var menu = new VisualElement { name = "context-menu" };
+            menu.AddToClassList("ui-context-menu");
+            menu.AddToClassList(BlocksWorldClass);
+            for (int i = 0; i < items.Count; i++) menu.Add(CreateItem(items[i]));
+
+            Vector2 at = s_overlay.WorldToLocal(panelPosition);
+            menu.style.left = at.x;
+            menu.style.top = at.y;
+            // O tamanho só existe depois do layout.
+            VisualElement overlay = s_overlay;
+            menu.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                Vector2 inside = UiWindowManager.Clamp(at, menu.layout.size, overlay.layout.size);
+                menu.style.left = inside.x;
+                menu.style.top = inside.y;
+            });
+
+            overlay.Add(backdrop);
+            overlay.Add(menu);
+            s_backdrop = backdrop;
+            s_menu = menu;
+        }
+
+        public static void Hide()
+        {
+            if (s_menu == null) return;
+
+            s_menu.RemoveFromHierarchy();
+            s_backdrop.RemoveFromHierarchy();
+            s_menu = null;
+            s_backdrop = null;
+            s_closedFrame = Time.frameCount;
+        }
+
+        // O Esc: false quando não há menu aberto.
+        internal static bool TryEscape()
+        {
+            if (s_menu == null) return false;
+
+            Hide();
+            return true;
+        }
+
+        internal static void Attach(VisualElement overlay)
+        {
+            Hide();
+            s_overlay = overlay;
+        }
+
+        internal static void Detach(VisualElement overlay)
+        {
+            if (s_overlay != overlay) return;
+
+            Hide();
+            s_overlay = null;
+        }
+
+        // Sem foco, para não tirar o de um campo de texto. Sem rich text: a opção pode trazer nome vindo do servidor.
+        static Button CreateItem(UiMenuItem item)
+        {
+            Action run = item.Run;
+            var button = new Button(() =>
+            {
+                // Fechado antes da ação, que pode abrir outro menu.
+                Hide();
+                run?.Invoke();
+            }) { text = item.Text, focusable = false, enableRichText = false };
+            button.AddToClassList("ui-context-menu__item");
+            if (item.IsChecked) button.AddToClassList("ui-context-menu__item--checked");
+            button.SetEnabled(item.Enabled);
+            return button;
+        }
+    }
+}

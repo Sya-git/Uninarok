@@ -115,7 +115,7 @@
 - [x] **T4.4** [core] Implementar `ChatSettings` (asset `Data/UI/ChatSettings.asset`: `Heights`, `AnnouncementSeconds` 5, `BalloonSeconds` 5, `ButtonSound`); altura em 3 passos com `F10` e botão, borda superior arrastável (`PointerManipulator` próprio), `Alt+F10` esconde e mostra; altura e visibilidade em `PlayerPrefs`. Plan §4.6 e §4.5. (FR-5)
   *Done when:* `ChatPrefsTests` de altura e ida e volta passa; `ChatWindowPlayTests` de altura passa.
 
-- [ ] **T4.5** [core] Implementar `UiContextMenu` em `Uninarok.UI` (`Show`, `Hide`, `UiMenuItem`), com o fundo de tela inteira, `ui-blocks-world`, fecha ao escolher, ao clicar fora (sem chegar ao mundo) e no `Esc` (prioridade 1, registrada pelo `ChatBinder`). Plan §4.6. (FR-6, FR-35, FR-36)
+- [x] **T4.5** [core] Implementar `UiContextMenu` em `Uninarok.UI` (`Show`, `Hide`, `UiMenuItem`), com o fundo de tela inteira, `ui-blocks-world`, fecha ao escolher, ao clicar fora (sem chegar ao mundo) e no `Esc` (prioridade 1, registrada pelo `ChatBinder`). Plan §4.6. (FR-6, FR-35, FR-36)
   *Done when:* `ChatWindowPlayTests` de menu fecha com `Esc` e com clique fora, e o clique fora não move o personagem.
 
 - [ ] **T4.6** [core] Implementar as abas: botões, menu de contexto (criar, renomear com `UiDialogs.Input`, apagar, marcar filtros), até 6, padrão conversa (`Talk`, `Whisper`, `Notice`, `Item`) e batalha (`Item`, `Exp`, `SkillFail`), filtros e abas lembrados. Plan §4.6. (FR-6)

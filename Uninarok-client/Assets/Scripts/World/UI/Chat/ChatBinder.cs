@@ -18,8 +18,9 @@ namespace Uninarok.World.UI.Chat
     public sealed class ChatBinder : MonoBehaviour
     {
         // PLAN-0022 4.5: no Enter, depois dos diálogos (0) e da conversa de NPC (10); no Esc, depois da conversa (8) e antes da
-        // janela da frente (10).
+        // janela da frente (10). O menu de contexto fecha antes de tudo, depois só da skill armada (0).
         const int SubmitPriority = 20;
+        const int MenuEscapePriority = 1;
         const int EscapePriority = 9;
         // A aba na tela; a troca de abas é da T4.6.
         const int Tab = 0;
@@ -88,6 +89,7 @@ namespace Uninarok.World.UI.Chat
             // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
             Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);
             Ui.Escape.Register(EscapePriority, OnEscape);
+            Ui.Escape.Register(MenuEscapePriority, UiContextMenu.TryEscape);
 
             _messageLoad = ClientMessageTable.LoadAsync();
             _messageLoad.Completed += OnMessagesLoaded;
@@ -262,6 +264,7 @@ namespace Uninarok.World.UI.Chat
         // Outro personagem: o que estava sendo digitado fica para trás. A troca de mapa não passa por aqui.
         void OnWorldLeft()
         {
+            UiContextMenu.Hide();
             _view.Message.Blur();
             _view.Message.value = string.Empty;
         }
@@ -289,6 +292,7 @@ namespace Uninarok.World.UI.Chat
             // Start não rodou ou desistiu: nada mais foi criado.
             if (_view == null) return;
 
+            UiContextMenu.Hide();
             if (World != null) World.WorldLeft -= OnWorldLeft;
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
