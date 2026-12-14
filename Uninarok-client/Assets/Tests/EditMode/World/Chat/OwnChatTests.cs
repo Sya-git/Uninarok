@@ -70,7 +70,7 @@ namespace Uninarok.World.Tests
 
         // ---- roteamento (FR-8, FR-16, T2.4) ----
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void Submit_Empty_DoesNothing()
         {
             Chat.Submit("");
@@ -79,7 +79,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Chat.Lines.Length);
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void Submit_Text_IsSpeechWithTheOwnName()
         {
             Chat.Submit("olá a todos");
@@ -88,8 +88,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, Chat.Lines.Length, "a linha vem do servidor (0x008E)");
         }
 
-        [TestCase("@where", Ignore = "pending T2.4")]
-        [TestCase("#main oi", Ignore = "pending T2.4")]
+        [TestCase("@where")]
+        [TestCase("#main oi")]
         public void Submit_AtAndHash_GoToTheServer(string line)
         {
             Chat.Submit(line);
@@ -97,9 +97,9 @@ namespace Uninarok.World.Tests
             AssertOnlySent(Speech(line));
         }
 
-        [TestCase(12, 12, Ignore = "pending T2.4")]
-        [TestCase(13, 12, Ignore = "pending T2.4")]
-        [TestCase(40, 12, Ignore = "pending T2.4")]
+        [TestCase(12, 12)]
+        [TestCase(13, 12)]
+        [TestCase(40, 12)]
         public void Submit_LongRunsOfSpaces_AreCutTo12(int typed, int sent) // H1
         {
             Chat.Submit("a" + new string(' ', typed) + "b");
@@ -109,7 +109,7 @@ namespace Uninarok.World.Tests
 
         // ---- fala recebida (FR-9, FR-13, T2.4) ----
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void UnitMessage_IsTalk_WithABalloon()
         {
             var chat = Chat;
@@ -122,7 +122,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { (Other, "Fulano : oi") }, _spoke);
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void OwnMessage_WithTheOwnName_IsOwnTalk_WithABalloonOnSelf()
         {
             var chat = Chat;
@@ -137,8 +137,8 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("oi", _spoke[0].Text);
         }
 
-        [TestCase("Bem-vindo ao servidor", Ignore = "pending T2.4")]
-        [TestCase("Onete : oi", Ignore = "pending T2.4")] // nome que só começa como o próprio
+        [TestCase("Bem-vindo ao servidor")]
+        [TestCase("Onete : oi")] // nome que só começa como o próprio
         public void OwnMessage_WithoutTheOwnName_IsANotice_WithoutBalloon(string text)
         {
             var chat = Chat;
@@ -150,8 +150,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _spoke.Count);
         }
 
-        [TestCase(Other, 1, Ignore = "pending T2.4")]
-        [TestCase(0u, 0, Ignore = "pending T2.4")]
+        [TestCase(Other, 1)]
+        [TestCase(0u, 0)]
         public void ColorMessage_KeepsTheColor_AndHasABalloonOnlyWithAUnit(uint unit, int balloons)
         {
             var chat = Chat;
@@ -163,7 +163,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(balloons, _spoke.Count);
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void ServiceMessage_IsANotice_WithItsColor()
         {
             var chat = Chat;
@@ -176,7 +176,7 @@ namespace Uninarok.World.Tests
 
         // ---- mensagens de tabela (FR-13, T2.4) ----
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void TableMessage_IsTheTextOfTheTable()
         {
             var chat = Chat;
@@ -187,7 +187,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(("Notice", "Notice", "m52"), (line.Kind, line.Category, line.Text));
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void TableMessage_FillsTheNumberAndTheText()
         {
             var chat = Chat;
@@ -199,7 +199,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("texto ação", chat.Only.Text);
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void TableMessage_ColorVariants_KeepTheColor()
         {
             var chat = Chat;
@@ -211,7 +211,17 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(((uint?)Orange, "texto x"), (chat.Only.Color, chat.Only.Text));
         }
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
+        public void TableMessage_OfASkill_WithoutTheCatalog_IsTheText_InItsColor()
+        {
+            var chat = Chat;
+
+            _rig.Client.Deliver(new TABLE_MESSAGE_SKILL(Hex(Le16(5) + Le(52))));
+
+            Assert.AreEqual(((uint?)0xCDCDFF, "m52"), (chat.Only.Color, chat.Only.Text));
+        }
+
+        [Test]
         public void TableMessage_IdOutOfTheTable_ShowsTheNumber()
         {
             var chat = Chat;
@@ -223,7 +233,7 @@ namespace Uninarok.World.Tests
 
         // ---- ciclo de vida (FR-1 pelo plano §4.2, T2.4) ----
 
-        [Test, Ignore("pending T2.4")]
+        [Test]
         public void Lines_AreKeptAcrossMaps_AndClearedByReset()
         {
             var chat = Chat;

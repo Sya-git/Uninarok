@@ -26,6 +26,9 @@ namespace Uninarok.World
 
         internal OwnSkills(SkillDatabase db) => _db = db;
 
+        /// <summary>O catálogo ligado por <see cref="Use"/>; nulo sem ele.</summary>
+        internal SkillDatabase Database => _db;
+
         public int Count => _count;
 
         /// <summary>Verdadeiro desde o primeiro SKILL_LIST (o do <c>connect_new</c>, H2); falso depois de <c>Reset</c> (SPEC-0019 FR-4).</summary>

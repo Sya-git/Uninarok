@@ -54,7 +54,7 @@
 - [x] **T2.3** [core] Implementar `ChatCommands` (`Add` com aliases, `TryRun`, `All`) e a interface `IChatCommandSource` sem implementação. Plan §4.4. (FR-18)
   *Done when:* `ChatCommandsTests` de registro, apelido e comando desconhecido passa.
 
-- [ ] **T2.4** [core] Implementar `OwnChat` com `Submit` (vazio não faz nada; `@` e `#` por `Own.Command`; `/` a `ChatCommands`; resto como fala `nome : texto`; 13 ou mais espaços reduzidos a 12, H1) e a fala recebida (`0x008D` vira `Talk` e `Spoke`; `0x008E` com o próprio nome vira `OwnTalk`; o resto `Notice`; `0x02C1` com id dá balão). `Register`, `Reset` e a linha em `WorldSession` (só criar, registrar e zerar). Plan §4.2 e §6 da ONDA-1. (FR-8, FR-9, FR-13, FR-16)
+- [x] **T2.4** [core] Implementar `OwnChat` com `Submit` (vazio não faz nada; `@` e `#` por `Own.Command`; `/` a `ChatCommands`; resto como fala `nome : texto`; 13 ou mais espaços reduzidos a 12, H1) e a fala recebida (`0x008D` vira `Talk` e `Spoke`; `0x008E` com o próprio nome vira `OwnTalk`; o resto `Notice`; `0x02C1` com id dá balão). `Register`, `Reset` e a linha em `WorldSession` (só criar, registrar e zerar). Plan §4.2 e §6 da ONDA-1. (FR-8, FR-9, FR-13, FR-16)
   *Done when:* `OwnChatTests` de roteamento, fala própria x aviso e tabela passa; `WorldSession` ganhou só as três linhas.
 
 - [ ] **T2.5** [core] Implementar sussurro em `OwnChat`: fila de destinos enviados (descarte após 5 s), tratamento do `WHISPER_ACK` (0 mostra `( Para Nome ) : texto`; 1, 2, 3 mostram offline, ignora você e bloqueia todos), `RecentTargets` com 10, `Whispered`; destinos `#canal` e `NPC:` não entram. Plan §4.2. (FR-10)

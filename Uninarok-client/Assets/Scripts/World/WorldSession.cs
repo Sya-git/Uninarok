@@ -5,6 +5,7 @@ using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.World.Chat;
 
 namespace Uninarok.World
 {
@@ -151,6 +152,7 @@ namespace Uninarok.World
             Names = new UnitNames(this, client);
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
+            Chat = new OwnChat(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -163,6 +165,9 @@ namespace Uninarok.World
 
         /// <summary>A conversa com NPCs (SPEC-0028 FR-1).</summary>
         public OwnNpcDialog NpcDialog { get; }
+
+        /// <summary>O chat do personagem próprio (SPEC-0022).</summary>
+        public OwnChat Chat { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -421,6 +426,7 @@ namespace Uninarok.World
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                     Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
                     Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
+                    Chat.Reset(); // SPEC-0022 FR-1: a troca de mapa mantém o histórico
                 }
             }
         }
@@ -487,6 +493,7 @@ namespace Uninarok.World
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
             Inventory.Register(_subscriptions);
+            Chat.Register(_subscriptions);
         }
 
         // ---- handlers ----
