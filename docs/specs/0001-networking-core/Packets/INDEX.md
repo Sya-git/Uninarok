@@ -46,11 +46,15 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de login | `0x0AD0` | [OTP_CODE_SUBMISSION](Out/LoginServer/OTP_CODE_SUBMISSION.md) | 11 | documented | cold |
 | Cliente para servidor de mapa | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
 | Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x0096` | [WHISPER_SEND](Out/MapServer/WHISPER_SEND.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x00B8` | [NPC_MENU_CHOICE](Out/MapServer/NPC_MENU_CHOICE.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B9` | [NPC_NEXT_REQUEST](Out/MapServer/NPC_NEXT_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00BF` | [EMOTION_REQUEST](Out/MapServer/EMOTION_REQUEST.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00C1` | [USER_COUNT_REQUEST](Out/MapServer/USER_COUNT_REQUEST.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x00CF` | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) | 27 | implemented | cold |
+| Cliente para servidor de mapa | `0x00D0` | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) | 3 | implemented | cold |
+| Cliente para servidor de mapa | `0x00D3` | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
@@ -108,6 +112,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00C0` | [EMOTION](In/MapServer/EMOTION.md) | 7 | implemented | warm |
 | Servidor de mapa para cliente | `0x00C2` | [USER_COUNT](In/MapServer/USER_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00D1` | [WHISPER_IGNORE_ACK](In/MapServer/WHISPER_IGNORE_ACK.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x00D2` | [WHISPER_IGNORE_ALL_ACK](In/MapServer/WHISPER_IGNORE_ALL_ACK.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x00D4` | [WHISPER_IGNORE_LIST](In/MapServer/WHISPER_IGNORE_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x00F2` | [STORAGE_COUNT](In/MapServer/STORAGE_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
@@ -152,6 +159,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x099A` | [UNEQUIP_ITEM_ACK](In/MapServer/UNEQUIP_ITEM_ACK.md) | 9 | implemented | warm |
 | Servidor de mapa para cliente | `0x09CA` | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) | variável | implemented | hot |
 | Servidor de mapa para cliente | `0x09CB` | [SKILL_NO_DAMAGE](In/MapServer/SKILL_NO_DAMAGE.md) | 17 | implemented | hot |
+| Servidor de mapa para cliente | `0x09DE` | [WHISPER](In/MapServer/WHISPER.md) | variável | implemented | warm |
+| Servidor de mapa para cliente | `0x09DF` | [WHISPER_ACK](In/MapServer/WHISPER_ACK.md) | 7 | implemented | warm |
 | Servidor de mapa para cliente | `0x09FD` | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) | variável | implemented | hot |
 | Servidor de mapa para cliente | `0x09FE` | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) | variável | implemented | hot |
 | Servidor de mapa para cliente | `0x09FF` | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) | variável | verified | hot |
@@ -172,4 +181,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-167 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
+176 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).

@@ -34,7 +34,7 @@
 - [x] **T1.4** [core] Implementar `0x00C0` `EMOTION`, `0x00C2` `USER_COUNT` e os enviados `0x00BF` `EMOTION_REQUEST` e `0x00C1` `USER_COUNT_REQUEST`. Plan §4.1. (FR-18, FR-20)
   *Done when:* `PacketSizeTests` e `OutgoingTests` dos quatro passam (tamanhos 7, 6, 3, 2).
 
-- [ ] **T1.5** [core] Implementar sussurro e ignorados: recebidos `0x09DE` `WHISPER` (charId, nome 24, admin, texto), `0x09DF` `WHISPER_ACK`, `0x00D1`, `0x00D2`, `0x00D4` `WHISPER_IGNORE_LIST`; enviados `0x0096` `WHISPER_SEND`, `0x00CF`, `0x00D0`, `0x00D3`. Plan §4.1. (FR-10, FR-12)
+- [x] **T1.5** [core] Implementar sussurro e ignorados: recebidos `0x09DE` `WHISPER` (charId, nome 24, admin, texto), `0x09DF` `WHISPER_ACK`, `0x00D1`, `0x00D2`, `0x00D4` `WHISPER_IGNORE_LIST`; enviados `0x0096` `WHISPER_SEND`, `0x00CF`, `0x00D0`, `0x00D3`. Plan §4.1. (FR-10, FR-12)
   *Done when:* `PacketDecodeTests.Chat` e `OutgoingTests` dos oito pacotes passam (`WHISPER_SEND` com nome de 24 bytes e texto em 1252).
 
 - [ ] **T1.6** [critical] Implementar os pacotes de sala: recebidos `0x00D6`, `0x00DA`, `0x00D7` `ROOM_ENTRY` (var), `0x00D8`, `0x00DF` `ROOM_CHANGE` (var), `0x00DB` `ROOM_JOINED` (var, lista de membros), `0x00DC`, `0x00DD`, `0x00E1`; enviados `0x00D5` `ROOM_CREATE`, `0x00DE` `ROOM_CHANGE_REQUEST`, `0x00D9` `ROOM_JOIN`, `0x00E0` `ROOM_OWNER_REQUEST`, `0x00E2` `ROOM_KICK`, `0x00E3` `ROOM_LEAVE`. Campos de senha de 8 bytes e título de 36 caracteres no fio; contagens dos blocos de membros validadas contra o tamanho. Plan §4.1 e §4.3. (FR-23 a FR-27)

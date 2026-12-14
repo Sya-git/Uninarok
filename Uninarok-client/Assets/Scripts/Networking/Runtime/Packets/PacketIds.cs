@@ -56,6 +56,7 @@ namespace Uninarok.Networking.Packets
         public const ushort OWN_MESSAGE = 0x008E;                    // in
         public const ushort NPC_CLICK = 0x0090;                      // out
         public const ushort MAP_CHANGE = 0x0091;                     // in
+        public const ushort WHISPER_SEND = 0x0096;                   // out
         public const ushort BROADCAST = 0x009A;                      // in
         public const ushort UNIT_DIRECTION = 0x009C;                 // in
         public const ushort ITEM_ENTRY = 0x009D;                     // in
@@ -74,6 +75,12 @@ namespace Uninarok.Networking.Packets
         public const ushort USER_COUNT_REQUEST = 0x00C1;             // out
         public const ushort USER_COUNT = 0x00C2;                     // in
         public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
+        public const ushort WHISPER_IGNORE = 0x00CF;                 // out
+        public const ushort WHISPER_IGNORE_ALL = 0x00D0;             // out
+        public const ushort WHISPER_IGNORE_ACK = 0x00D1;             // in
+        public const ushort WHISPER_IGNORE_ALL_ACK = 0x00D2;         // in
+        public const ushort WHISPER_IGNORE_LIST_REQUEST = 0x00D3;    // out
+        public const ushort WHISPER_IGNORE_LIST = 0x00D4;            // in
         public const ushort STORAGE_COUNT = 0x00F2;                  // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
         public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
@@ -138,6 +145,8 @@ namespace Uninarok.Networking.Packets
         public const ushort UNEQUIP_ITEM_ACK = 0x099A;               // in
         public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
         public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in
+        public const ushort WHISPER = 0x09DE;                        // in
+        public const ushort WHISPER_ACK = 0x09DF;                    // in
         public const ushort UNIT_MOVE_ENTRY = 0x09FD;                // in
         public const ushort UNIT_NEW_ENTRY = 0x09FE;                 // in
         public const ushort UNIT_STAND_ENTRY = 0x09FF;               // in

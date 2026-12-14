@@ -108,6 +108,8 @@ namespace Uninarok.Networking.Tests
                 // SPEC-0022
                 PacketIds.UNIT_MESSAGE, PacketIds.BROADCAST, PacketIds.BROADCAST_COLOR, PacketIds.COLOR_MESSAGE,
                 PacketIds.SERVICE_MESSAGE, PacketIds.EMOTION, PacketIds.USER_COUNT,
+                PacketIds.WHISPER, PacketIds.WHISPER_ACK, PacketIds.WHISPER_IGNORE_ACK, PacketIds.WHISPER_IGNORE_ALL_ACK,
+                PacketIds.WHISPER_IGNORE_LIST,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
                 PacketIds.ATTACK_TOO_FAR, PacketIds.ATTACK_RANGE, PacketIds.ACTION_FAILURE, PacketIds.RESURRECTION,

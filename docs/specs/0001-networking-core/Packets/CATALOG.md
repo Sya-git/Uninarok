@@ -87,7 +87,7 @@
 | `0x09C1` | ZC_C_MARKERINFO | 10 | tamanho verificado | AID, xPos, yPos |  |
 | `0x09CA` | skill_entry | -1 | variável (o Hercules envia 23) | PacketLength, AID, creatorAID, xPos, yPos, job, RadiusRange, isVisible, level | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) |
 | `0x09CB` | ZC_USE_SKILL | 17 | tamanho verificado | SKID, level, targetAID, srcAID, result | [SKILL_NO_DAMAGE](In/MapServer/SKILL_NO_DAMAGE.md) |
-| `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... |  |
+| `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... | [WHISPER](In/MapServer/WHISPER.md) |
 | `0x09FD` | unit_walking | -1 | variável (o Hercules envia 114) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) |
 | `0x09FE` | spawn_unit | -1 | variável (o Hercules envia 107) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) |
 | `0x09FF` | idle_unit | -1 | variável (o Hercules envia 108) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) |
@@ -187,7 +187,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 |---|---|---|---|---:|---|
 | `0x007D` |  | pLoadEndAck | 0 | 2 | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) |
 | `0x0090` |  | pNpcClicked | 2 | 7 | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) |
-| `0x0096` |  | pWisMessage | 2,4,28 | -1 |  |
+| `0x0096` |  | pWisMessage | 2,4,28 | -1 | [WHISPER_SEND](Out/MapServer/WHISPER_SEND.md) |
 | `0x0099` |  | pBroadcast | 2,4 | -1 |  |
 | `0x00AB` |  | pUnequipItem | 2 | 4 |  |
 | `0x00B2` |  | pRestart | 2 | 3 | [RESTART](Out/MapServer/RESTART.md) |
@@ -201,9 +201,9 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x00C9` |  | pNpcSellListSend | 2,4 | -1 |  |
 | `0x00CC` |  | pGMKick | 2 | 6 |  |
 | `0x00CE` |  | pGMKickAll | 0 | 2 |  |
-| `0x00CF` |  | pPMIgnore | 2,26 | 27 |  |
-| `0x00D0` |  | pPMIgnoreAll | 2 | 3 |  |
-| `0x00D3` |  | pPMIgnoreList | 0 | 2 |  |
+| `0x00CF` |  | pPMIgnore | 2,26 | 27 | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) |
+| `0x00D0` |  | pPMIgnoreAll | 2 | 3 | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) |
+| `0x00D3` |  | pPMIgnoreList | 0 | 2 | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) |
 | `0x00D5` |  | pCreateChatRoom | 2,4,6,7,15 | -1 |  |
 | `0x00D9` |  | pChatAddMember | 2,6 | 14 |  |
 | `0x00DE` |  | pChatRoomStatusChange | 2,4,6,7,15 | -1 |  |

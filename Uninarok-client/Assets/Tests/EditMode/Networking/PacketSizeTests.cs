@@ -216,7 +216,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x00CF, 27, false)]
         [TestCase(0x00D0, 3, false)]
         [TestCase(0x00D3, 2, false)]
-        [Ignore("pending T1.5")]
         public void WhisperPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
 
         [TestCase(0x00D6, 3, true)]

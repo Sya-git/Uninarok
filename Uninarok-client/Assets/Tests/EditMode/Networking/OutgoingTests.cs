@@ -266,13 +266,11 @@ namespace Uninarok.Networking.Tests
             => Assert.AreEqual(new byte[] { 0xC1, 0x00 }, SerializedById(0x00C1));
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_SEND_WritesNameFieldAndAccentedText() // FR-10
             => Assert.AreEqual(Wire(Head(0x96, 0x00, 0x21, 0x00), Field(24, JoseBytes), AcaoBytes, Head(0x00)),
                 SerializedById(0x0096, "José", "ação"));
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_SEND_CutsTheNameAt23AndTheTextAt254()
         {
             byte[] bytes = SerializedById(0x0096, new string('n', 30), new string('ã', 400));
@@ -283,7 +281,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_IGNORE_Packets_WriteGoldenBytes() // FR-12: tipo 0 bloqueia, 1 libera
         {
             Assert.AreEqual(Wire(Head(0xCF, 0x00), Field(24, JoseBytes), Head(0x00)), SerializedById(0x00CF, "José", 0));

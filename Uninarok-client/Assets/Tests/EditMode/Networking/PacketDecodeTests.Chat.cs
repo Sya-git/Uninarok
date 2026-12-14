@@ -112,7 +112,6 @@ namespace Uninarok.Networking.Tests
         // ---- sussurro e ignorados (FR-10, FR-12) ----
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_Decodes_CharIdNameAdminAndText()
         {
             var p = Decode(0x09DE, Hex("F1490200" + Fixed(Jose, 24) + "01" + Acao + "00"));
@@ -124,7 +123,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_ACK_Decodes_ResultAndId()
         {
             var p = Decode(0x09DF, Hex("02" + "80841E00"));
@@ -135,7 +133,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(0x00D1)]
         [TestCase(0x00D2)]
-        [Ignore("pending T1.5")]
         public void WHISPER_IGNORE_Acks_DecodeTypeAndResult(int id)
         {
             var p = Decode(id, Hex("01" + "02"));
@@ -145,7 +142,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.5")]
         public void WHISPER_IGNORE_LIST_Decodes_TheNames()
         {
             var p = Decode(0x00D4, Hex(Fixed(Jose, 24) + Fixed(Ana, 24)));
