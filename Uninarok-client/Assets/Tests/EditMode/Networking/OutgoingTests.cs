@@ -258,12 +258,10 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.4")]
         public void EMOTION_REQUEST_WritesGoldenBytes() // FR-20
             => Assert.AreEqual(new byte[] { 0xBF, 0x00, 0x21 }, SerializedById(0x00BF, 33));
 
         [Test]
-        [Ignore("pending T1.4")]
         public void USER_COUNT_REQUEST_WritesGoldenBytes() // FR-18
             => Assert.AreEqual(new byte[] { 0xC1, 0x00 }, SerializedById(0x00C1));
 

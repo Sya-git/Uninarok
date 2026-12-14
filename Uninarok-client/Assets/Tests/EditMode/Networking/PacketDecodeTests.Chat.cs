@@ -94,7 +94,6 @@ namespace Uninarok.Networking.Tests
         // ---- emote e usuários (FR-18, FR-20) ----
 
         [Test]
-        [Ignore("pending T1.4")]
         public void EMOTION_Decodes_UnitAndType()
         {
             var p = Decode(0x00C0, Hex("80841E00" + "21"));
@@ -104,7 +103,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.4")]
         public void USER_COUNT_Decodes()
         {
             Assert.AreEqual(1234, Member(Decode(0x00C2, Hex("D2040000")), "Count"));

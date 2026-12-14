@@ -69,6 +69,10 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
         public const ushort NPC_MENU_CHOICE = 0x00B8;                // out
         public const ushort NPC_NEXT_REQUEST = 0x00B9;               // out
+        public const ushort EMOTION_REQUEST = 0x00BF;                // out
+        public const ushort EMOTION = 0x00C0;                        // in
+        public const ushort USER_COUNT_REQUEST = 0x00C1;             // out
+        public const ushort USER_COUNT = 0x00C2;                     // in
         public const ushort NPC_SHOP_SELECT = 0x00C4;                // in
         public const ushort STORAGE_COUNT = 0x00F2;                  // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out

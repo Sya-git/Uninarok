@@ -194,8 +194,8 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x00B8` |  | pNpcSelectMenu | 2,6 | 7 |  |
 | `0x00B9` |  | pNpcNextClicked | 2 | 6 |  |
 | `0x00BB` |  | pStatusUp | 2,4 | 5 |  |
-| `0x00BF` |  | pEmotion | 2 | 3 |  |
-| `0x00C1` |  | pHowManyConnections | 0 | 2 |  |
+| `0x00BF` |  | pEmotion | 2 | 3 | [EMOTION_REQUEST](Out/MapServer/EMOTION_REQUEST.md) |
+| `0x00C1` |  | pHowManyConnections | 0 | 2 | [USER_COUNT_REQUEST](Out/MapServer/USER_COUNT_REQUEST.md) |
 | `0x00C5` |  | pNpcBuySellSelected | 2,6 | 7 |  |
 | `0x00C8` |  | pNpcBuyListSend | 2,4 | -1 |  |
 | `0x00C9` |  | pNpcSellListSend | 2,4 | -1 |  |

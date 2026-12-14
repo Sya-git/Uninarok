@@ -205,7 +205,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x00C2, 6, true)]
         [TestCase(0x00BF, 3, false)]
         [TestCase(0x00C1, 2, false)]
-        [Ignore("pending T1.4")]
         public void EmoteAndUserCountPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
 
         [TestCase(0x09DE, -1, true)]

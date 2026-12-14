@@ -31,7 +31,7 @@
 - [x] **T1.3** [core] Implementar os recebidos de fala e aviso: `0x008D` `UNIT_MESSAGE`, `0x009A` `BROADCAST` (retira o prefixo `blue`, `ssss` ou `micc` como cor), `0x01C3` `BROADCAST_COLOR`, `0x02C1` `COLOR_MESSAGE` e `0x0ADB` `SERVICE_MESSAGE`; cores `0x02C1`, `0x09CD`, `0x0A6F` e `0x0ADB` lidas em BGR (H6). Doc por pacote e linha no `INDEX.md`. Plan §4.1 e §1 (H6). (FR-8, FR-9, FR-13, FR-14)
   *Done when:* `PacketDecodeTests.Chat` dos cinco pacotes passa, incluindo o prefixo de `0x009A` retirado e a cor BGR convertida.
 
-- [ ] **T1.4** [core] Implementar `0x00C0` `EMOTION`, `0x00C2` `USER_COUNT` e os enviados `0x00BF` `EMOTION_REQUEST` e `0x00C1` `USER_COUNT_REQUEST`. Plan §4.1. (FR-18, FR-20)
+- [x] **T1.4** [core] Implementar `0x00C0` `EMOTION`, `0x00C2` `USER_COUNT` e os enviados `0x00BF` `EMOTION_REQUEST` e `0x00C1` `USER_COUNT_REQUEST`. Plan §4.1. (FR-18, FR-20)
   *Done when:* `PacketSizeTests` e `OutgoingTests` dos quatro passam (tamanhos 7, 6, 3, 2).
 
 - [ ] **T1.5** [core] Implementar sussurro e ignorados: recebidos `0x09DE` `WHISPER` (charId, nome 24, admin, texto), `0x09DF` `WHISPER_ACK`, `0x00D1`, `0x00D2`, `0x00D4` `WHISPER_IGNORE_LIST`; enviados `0x0096` `WHISPER_SEND`, `0x00CF`, `0x00D0`, `0x00D3`. Plan §4.1. (FR-10, FR-12)
