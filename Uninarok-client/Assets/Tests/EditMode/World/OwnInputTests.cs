@@ -828,7 +828,7 @@ namespace Uninarok.World.Tests
             RightRelease();
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightClickOnAPlayer_AsksForTheMenu_OnRelease()
         {
             var menus = PlayerMenus();
@@ -846,7 +846,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.Sent.Count, "nada é enviado");
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightDrag_AndGoingAndComingBack_AskForNothing()
         {
             var menus = PlayerMenus();
@@ -868,7 +868,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, menus.Count, "o clique seguinte vale");
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightClick_PressedOrReleasedOverTheInterface_AsksForNothing()
         {
             var menus = PlayerMenus();
@@ -889,7 +889,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, menus.Count, "soltura sobre a interface");
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightClick_WithAnArmedSkillOrWithTheInputOff_AsksForNothing()
         {
             var menus = PlayerMenus();
@@ -908,7 +908,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, menus.Count, "digitando na linha de outra coisa");
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightClick_OnAnythingButAnotherPlayer_AsksForNothing()
         {
             var menus = PlayerMenus();
@@ -929,7 +929,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, menus.Count);
         }
 
-        [Test, Ignore("pending T4.13")]
+        [Test]
         public void OwnInput_RightClickOnAPlayer_SittingInARoomOrDead_StillAsksForTheMenu()
         {
             var menus = PlayerMenus();
