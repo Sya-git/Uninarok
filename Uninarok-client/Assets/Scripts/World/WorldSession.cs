@@ -375,6 +375,8 @@ namespace Uninarok.World
             if (model == null) return;
             // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
             NpcDialog.Close();
+            // SPEC-0026 D15: idem a lista de identificação; o servidor a descarta ao tirar o personagem do mapa (H12).
+            Inventory.DiscardIdentify();
             if (model.TryGetSlot(model.OwnId, out int slot))
             {
                 _ownLook = model[slot].Look;

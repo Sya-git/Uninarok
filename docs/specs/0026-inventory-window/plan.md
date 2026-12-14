@@ -170,6 +170,7 @@ public sealed class OwnInventory
     public event Action IdentifyChanged;                 // lista recebida, trocada ou encerrada
     public bool ChooseIdentify(ushort index);            // 0x0178; só índice da lista; encerra a lista
     public void CancelIdentify();                        // encerra; em jogo, envia 0x0178 com -1
+    internal void DiscardIdentify();                     // encerra sem enviar (fim do mapa, D15)
 
     internal void Register(Subscriptions subscriptions);
     internal void Reset();
@@ -205,7 +206,7 @@ Mudança de refino chega como remoção mais inclusão: nenhum tratamento extra.
 - `Identify`: só item não identificado; sem lupa o servidor não responde (FR-15, H6).
 - `ActivateItem`: menor índice com o `itemId` que é usável, ou vestível agora. Nenhum: `false`.
 
-**`WorldSession`:** só três linhas (ONDA-1 §6): criar `Inventory`, `Inventory.Register(_subscriptions)` em `Subscribe()`, `Inventory.Reset()` junto de `Hotkeys.Reset()`. A propriedade é `public OwnInventory Inventory { get; }`. Troca de mapa mantém; o servidor reenvia a lista (H1).
+**`WorldSession`:** só quatro linhas (as três da ONDA-1 §6 mais a da D15): criar `Inventory`, `Inventory.Register(_subscriptions)` em `Subscribe()`, `Inventory.Reset()` junto de `Hotkeys.Reset()` e `Inventory.DiscardIdentify()` junto de `NpcDialog.Close()` em `EndMap`, depois da guarda de modelo nulo (o `BeginMap` passa por ali sem mundo, e a lista que chega durante o carregamento fica). A propriedade é `public OwnInventory Inventory { get; }`. Troca de mapa mantém; o servidor reenvia a lista (H1).
 
 ### 4.3 Peso (FR-17)
 
@@ -398,9 +399,9 @@ public sealed class IdentifyWindow : IDisposable
 ```
 
 - `UiWindow` da SPEC-0018, criada uma vez e reaproveitada: uma linha por índice da lista (ícone e nome de não identificado), a primeira selecionada; botões OK e Cancelar. OK chama `ChooseIdentify` com a seleção.
-- Cancelar, X, `Esc` e `CloseAll` passam por `UiWindowManager.Closed`: com `IdentifyList` não nulo, chamam `CancelIdentify`. Na troca de mapa o `CloseAll` acontece fora de `InGame`, então nada é enviado (o servidor já descartou a lista, H12). `OwnInventory.Reset` zera a lista.
+- Cancelar, X, `Esc` e `CloseAll` passam por `UiWindowManager.Closed`: com `IdentifyList` não nulo, chamam `CancelIdentify`. O `CloseAll` só acontece na saída do mundo, fora de `InGame`, então nada é enviado. Na troca de mapa não há `CloseAll`: o `EndMap` chama `DiscardIdentify`, que dispara `IdentifyChanged` e fecha a janela sem envio (o servidor já descartou a lista, H12; D15). `OwnInventory.Reset` zera a lista.
 - Linhas cujo item saiu do índice ou já está identificado somem; sem linhas, `CancelIdentify`.
-- O `InventoryBinder` cria a janela, assina `IdentifyChanged` e chama `Refresh`; ela abre mesmo com o inventário fechado.
+- O `InventoryBinder` cria a janela, assina `IdentifyChanged` e chama `Refresh` (também a cada `LateUpdate`, porque um item da lista sai ou é identificado sem `IdentifyChanged`; sem mudança de versão, o `Refresh` só compara); ela abre mesmo com o inventário fechado.
 - **Teclado e trava (ONDA-1 §1):** não é modal, não chama `Keyboard.Capture()` e não registra `Enter`; o `Esc` é o de "janela da frente" (prioridade 10). Não liga `ActionLock`: andar segue livre, como no servidor (H12). A trava de conversa e de sala vale para o pedido da skill, por `CheckOwn`.
 
 ## 5. Threading e ciclo de vida
@@ -478,6 +479,7 @@ Satisfaz FR-1 a FR-20.
 | D12 | O `0x0147` só é atendido para `MC_IDENTIFY` | Atender toda skill de item: pergaminhos pedem alvo, e nenhum FR os cobre |
 | D13 | Pedido da skill por `OwnSkillUse.UseFromItem`, sem watchdog | `Choose`: recusa skill não aprendida. Enviar o `0x0438` do `OwnInventory`: duplicaria as regras de estado e a trava |
 | D14 | `IdentifyWindow` não modal e sem trava própria | Caixa modal na `ModalLayer`: capturaria o teclado; a spec pede a janela e não pede trava |
+| D15 | A troca de mapa descarta a lista pelo `WorldSession.EndMap` (`DiscardIdentify`, sem envio). A §4.11 supunha que a troca de mapa chamava `CloseAll`, mas só a saída do mundo chama (`WorldLeft` não dispara em `LoadingMap` nem `ConnectingToMap`), e a janela ficaria com a lista antiga. Aprovado pelo responsável | Fazer o `WorldBootstrap` disparar `WorldLeft` na troca de mapa: fecharia todas as janelas |
 
 ## 9. Riscos
 

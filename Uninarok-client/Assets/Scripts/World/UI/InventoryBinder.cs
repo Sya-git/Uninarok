@@ -10,9 +10,10 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0026 FR-1, FR-6, FR-7, FR-9 a FR-15; PLAN-0026 4.7 e 5. Liga a janela de inventário ao jogo (objeto da cena
+    // SPEC-0026 FR-1, FR-6, FR-7, FR-9 a FR-16; PLAN-0026 4.7, 4.11 e 5. Liga a janela de inventário ao jogo (objeto da cena
     // Bootstrap): Alt+E e Ctrl+E abrem e fecham, os pedidos da vista vão ao OwnInventory e o LateUpdate mantém a vista em dia.
-    // X, Esc e saída do mundo são os da base. A janela só nasce na primeira abertura: Root.Windows e Root.Skin só valem depois do
+    // X, Esc e saída do mundo são os da base. A janela de identificação abre quando o servidor manda a lista, com o inventário
+    // aberto ou não. A janela só nasce na primeira abertura: Root.Windows e Root.Skin só valem depois do
     // Awake do UiRoot. Thread principal.
     [DefaultExecutionOrder(972)]
     [DisallowMultipleComponent]
@@ -21,6 +22,7 @@ namespace Uninarok.World.UI
         const string ActionName = "World/InventoryWindow";
         const float DefaultXRatio = 0.55f, DefaultYRatio = 0.25f;   // em fração da tela; a posição lembrada vale mais
         const float DescriptionXRatio = 0.3f;                       // a descrição nasce à esquerda da janela
+        const float IdentifyXRatio = 0.4f;
         const byte AmmoType = 10;                                   // tipo no fio (PLAN-0026 H9)
 
         public WorldBootstrap World;
@@ -48,6 +50,7 @@ namespace Uninarok.World.UI
         InventoryWindowModel _model;
         InventoryView _view;
         ItemDescriptionWindow _description;   // FR-9; criada na primeira descrição
+        IdentifyWindow _identify;             // FR-16; criada na primeira lista
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
@@ -70,6 +73,7 @@ namespace Uninarok.World.UI
         internal InventoryView View => _view;
         internal InventoryWindowModel Model => _model;
         internal ItemDescriptionWindow Description => _description;
+        internal IdentifyWindow Identify => _identify;
 
         void OnEnable()
         {
@@ -100,6 +104,7 @@ namespace Uninarok.World.UI
         {
             if (IsOpen) _view.Refresh();
             _description?.RefreshIcons();
+            RefreshIdentify();   // um item da lista sai ou é identificado sem IdentifyChanged
         }
 
         /// <summary>FR-1: abre a janela, ou fecha se já está aberta. Sem sessão, não abre.</summary>
@@ -157,6 +162,22 @@ namespace Uninarok.World.UI
                 new Vector2(DescriptionXRatio * size.x, DefaultYRatio * size.y));
         }
 
+        // FR-16: sem mudança, o Refresh só compara. Sem painel ou sem dados de item, a lista espera por eles.
+        void RefreshIdentify()
+        {
+            if (_identify == null)
+            {
+                UiWindowManager windows = Root != null ? Root.Windows : null;
+                if (_listened == null || _listened.Inventory.IdentifyList == null || windows == null || _items == null) return;
+
+                Vector2 size = PanelSize();
+                _identify = new IdentifyWindow(windows, Root.Skin, Style, _listened.Inventory, _items, _icons,
+                    new Vector2(IdentifyXRatio * size.x, DefaultYRatio * size.y));
+            }
+
+            _identify.Refresh();
+        }
+
         void CreateWindow(UiWindowManager windows)
         {
             _model = new InventoryWindowModel(_testSources ? _testPrefs : new PlayerPrefsInventoryPrefs());
@@ -190,12 +211,18 @@ namespace Uninarok.World.UI
             _listened = session;
             if (session == null) return;
             session.Inventory.Added += OnAdded;
+            session.Inventory.IdentifyChanged += RefreshIdentify;
             _view?.Bind(_model, session.Inventory, session.Status);
+            _identify?.Bind(session.Inventory);
         }
 
         void Unlisten()
         {
-            if (_listened != null) _listened.Inventory.Added -= OnAdded;
+            if (_listened != null)
+            {
+                _listened.Inventory.Added -= OnAdded;
+                _listened.Inventory.IdentifyChanged -= RefreshIdentify;
+            }
             _listened = null;
         }
 
@@ -278,6 +305,7 @@ namespace Uninarok.World.UI
             Unlisten();
             if (_subscribedTo != null) _subscribedTo.Closed -= OnClosed;
             _description?.Dispose();
+            _identify?.Dispose();
             _icons?.Dispose();
             // O que ainda está carregando é solto pelo próprio Completed.
             if (!_itemLoad.IsValid() || _itemLoad.IsDone) ReleaseItems();

@@ -176,7 +176,7 @@ namespace Uninarok.World
         {
             if (_identifyList == null || Array.IndexOf(_identifyList, index) < 0 || _flow.State != FlowState.InGame ||
                 !_client.Send(new IDENTIFY_SELECT((short)index))) return false;
-            EndIdentify();
+            DiscardIdentify();
             return true;
         }
 
@@ -185,10 +185,14 @@ namespace Uninarok.World
         {
             if (_identifyList == null) return;
             if (_flow.State == FlowState.InGame) _client.Send(new IDENTIFY_SELECT(IDENTIFY_SELECT.Cancel));
-            EndIdentify();
+            DiscardIdentify();
         }
 
-        void EndIdentify()
+        /// <summary>
+        /// Encerra a lista sem avisar o servidor: no fim do mapa e no <see cref="Reset"/> ele já a descartou (H12; D15). Sem
+        /// lista, não faz nada.
+        /// </summary>
+        internal void DiscardIdentify()
         {
             if (_identifyList == null) return;
             _identifyList = null;
@@ -222,7 +226,7 @@ namespace Uninarok.World
             Limit = BaseLimit;
             OverweightPercent = 0;
             Version++;
-            EndIdentify();
+            DiscardIdentify();
         }
 
         // ---- listas (H1): só o inventário; carrinho e armazém usam os mesmos pacotes ----

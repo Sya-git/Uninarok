@@ -722,6 +722,50 @@ namespace Uninarok.World.Tests
             Assert.IsNull(Inventory.IdentifyList);
         }
 
+        // D15: a troca de mapa não chama CloseAll; quem descarta a lista é o fim do mapa, sem envio.
+        [Test]
+        public void MapChange_DiscardsTheIdentifyList_WithoutSending()
+        {
+            Fill();
+            IdentifyListPacket(7);
+            int changes = 0;
+            Inventory.IdentifyChanged += () => changes++;
+
+            ChangeMap();
+
+            Assert.IsNull(Inventory.IdentifyList);
+            Assert.AreEqual(1, changes);
+            AssertSent();
+        }
+
+        // O BeginMap passa pelo EndMap sem mundo: a lista que chega durante o carregamento é do mapa novo e fica.
+        [Test]
+        public void IdentifyList_ArrivingWhileTheMapLoads_SurvivesBeginMap()
+        {
+            Fill();
+            ChangeMap();
+            IdentifyListPacket(7);
+
+            _rig.Session.BeginMap(_rig.Grid);
+            _rig.Flow.MapLoaded();
+
+            CollectionAssert.AreEqual(new ushort[] { 7 }, Inventory.IdentifyList);
+        }
+
+        [Test]
+        public void CancelIdentify_WhileTheMapLoads_EndsTheList_WithoutSending()
+        {
+            Fill();
+            ChangeMap();
+            IdentifyListPacket(7);
+            _rig.Client.ClearRecords();
+
+            Inventory.CancelIdentify();
+
+            AssertSent();
+            Assert.IsNull(Inventory.IdentifyList);
+        }
+
         [Test]
         public void IdentifyAck_MarksTheItem_OnSuccessOnly()
         {
