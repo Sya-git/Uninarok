@@ -136,7 +136,7 @@
 - [x] **T4.11** [core] Implementar o anúncio: `AnnouncementView` (`Label` grande no topo do `Overlay`, `PickingMode.Ignore`, 5 s, o novo substitui o anterior, cor do servidor) e linha `Notice`; `OwnChat.Announced`. Plan §4.6. (FR-14)
   *Done when:* `ChatWindowPlayTests` de anúncio passa (`@kami teste` aparece no chat e na tela com a cor pedida).
 
-- [ ] **T4.12** [core] Implementar o botão de destino junto ao campo, com `UiContextMenu` de `Enviar p/ todos` (marcado), `Enviar p/ grupo` e `Enviar p/ Clã` (`enabled: false`); `todos` mantém a fala pública; imagem do botão de `basic_interface/` ou botão do `Chat.uss`. Plan §4.6. (FR-35)
+- [x] **T4.12** [core] Implementar o botão de destino junto ao campo, com `UiContextMenu` de `Enviar p/ todos` (marcado), `Enviar p/ grupo` e `Enviar p/ Clã` (`enabled: false`); `todos` mantém a fala pública; imagem do botão de `basic_interface/` ou botão do `Chat.uss`. Plan §4.6. (FR-35)
   *Done when:* `ChatWindowPlayTests` de menu de destino passa: três itens, grupo e clã não selecionáveis, `todos` envia fala pública.
 
 - [ ] **T4.13** [core] Implementar `OwnInput.PlayerContextRequested(uint, Vector2)`: botão direito sem arrasto (`ClickSlopPx` 4 px, ação `SkillCancel`) sobre o `HoverTarget` de tipo `Player`; sobre a interface, skill armada no aperto ou `InputEnabled` falso não emitem; morto emite; sentado e em sala também (a detecção fica antes do `!own.CanAct`). Plan §4.11 e ONDA-1 §1. (FR-36)

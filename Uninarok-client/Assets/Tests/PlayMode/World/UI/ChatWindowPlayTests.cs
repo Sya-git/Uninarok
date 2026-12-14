@@ -592,7 +592,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- destino das falas (T4.12) ----
 
-        [UnityTest, Ignore("pending T4.12")]
+        [UnityTest]
         public IEnumerator DestinationMenu_HasThreeItems_GroupAndGuildDisabled_AndAllSpeaksInPublic()
         {
             yield return InGameWithChat();

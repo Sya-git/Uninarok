@@ -104,6 +104,7 @@ namespace Uninarok.World.UI.Chat
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
             _announcement = new AnnouncementView(Root.Overlay, Style);
             _view.RecipientsButton.clicked += ShowRecipients;
+            _view.DestinationButton.clicked += ShowDestinations;
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
             _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
             World.WorldLeft += OnWorldLeft;
@@ -285,6 +286,17 @@ namespace Uninarok.World.UI.Chat
                 () => Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper, Prefs.OpenOnWhisper));
             UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
         }
+
+        // ---- destino das falas ----
+
+        // FR-35: só "todos" pode ser escolhido, então nada é guardado e o Submit segue na fala pública. A SPEC-0031 e a
+        // SPEC-0037 habilitam grupo e clã.
+        void ShowDestinations() => UiContextMenu.Show(_view.DestinationButton.worldBound.position, new[]
+        {
+            new UiMenuItem("Enviar p/ todos", null, isChecked: true),
+            new UiMenuItem("Enviar p/ grupo", null, enabled: false),
+            new UiMenuItem("Enviar p/ Clã", null, enabled: false),
+        });
 
         void Send(string text, string whisperTo) => _listened?.Chat.Submit(text, whisperTo);
 

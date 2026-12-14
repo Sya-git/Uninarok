@@ -32,6 +32,8 @@ namespace Uninarok.World.UI.Chat
         public TextField Recipient { get; }
         /// <summary>FR-10: o botão dos últimos destinatários.</summary>
         public Button RecipientsButton { get; }
+        /// <summary>FR-35: o botão do destino das falas.</summary>
+        public Button DestinationButton { get; }
         /// <summary>FR-5: o botão que cicla as alturas.</summary>
         public Button HeightButton { get; }
         /// <summary>FR-5: a borda superior, que se arrasta.</summary>
@@ -72,11 +74,15 @@ namespace Uninarok.World.UI.Chat
             RecipientsButton = new Button { name = "chat-recipients", text = "...", focusable = false };
             RecipientsButton.AddToClassList("chat-window__recipients");
             Message = CreateField(MessageMaxLength);
+            // O texto é o destino escolhido; hoje só "todos" pode ser escolhido.
+            DestinationButton = new Button { name = "chat-destination", text = "Todos", focusable = false };
+            DestinationButton.AddToClassList("chat-window__destination");
             var bar = new VisualElement { name = "chat-bar", pickingMode = PickingMode.Ignore };
             bar.AddToClassList("chat-window__bar");
             bar.Add(Recipient);
             bar.Add(RecipientsButton);
             bar.Add(Message);
+            bar.Add(DestinationButton);
             HeightButton = CreateHeightButton(skin);
             bar.Add(HeightButton);
             Root.Add(bar);
