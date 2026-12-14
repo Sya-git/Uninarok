@@ -28,6 +28,8 @@ namespace Uninarok.World
     {
         // NV_TRICKDEAD: quem finge de morto só pode usá-la, para se levantar (SPEC-0015 FR-4; o servidor recusa as outras).
         const int TrickDeadSkill = 143;
+        // MC_IDENTIFY: o servidor não devolve pacote de uso, então ela não espera resposta (SPEC-0026 FR-16; PLAN-0026 H13).
+        const int IdentifySkill = 40;
 
         readonly WorldSession _session;
         readonly INetworkClient _client;
@@ -115,7 +117,9 @@ namespace Uninarok.World
                 if (result != SkillUseResult.Sent) return result;
                 Choose(s, lv);
                 _targetId = OwnId;
-                return Send(now) ? SkillUseResult.Sent : SkillUseResult.NotInGame;
+                bool sent = Send(now);
+                if (skillId == IdentifySkill) Idle(); // sem watchdog: o silêncio faria pedir de novo (H13)
+                return sent ? SkillUseResult.Sent : SkillUseResult.NotInGame;
             }
             Choose(s, lv);
             _state = SkillUseState.Armed;
@@ -165,8 +169,18 @@ namespace Uninarok.World
             return Start(model, own, now);
         }
 
-        /// <summary>Skill vinda de item (<c>0x0147</c>): no próprio, sem exigir a skill aprendida (SPEC-0026 FR-16). Stub: T2.5.</summary>
-        internal SkillUseResult UseFromItem(int skillId, int level) => SkillUseResult.NoData;
+        /// <summary>
+        /// Skill vinda de item (<c>0x0147</c>): no próprio, sem exigir a skill aprendida (SPEC-0026 FR-16). Não confere cast, delay
+        /// nem cooldown, não espera resposta e não mexe na skill escolhida; enviada, o ataque acaba.
+        /// </summary>
+        internal SkillUseResult UseFromItem(int skillId, int level)
+        {
+            var result = CheckOwn(out _, out _, skillId);
+            if (result != SkillUseResult.Sent) return result;
+            if (!_client.Send(new USE_SKILL_TO_ID((ushort)level, (ushort)skillId, OwnId))) return SkillUseResult.NotInGame;
+            _session.Combat.Cancel();
+            return SkillUseResult.Sent;
+        }
 
         /// <summary>Clique direito, Esc, troca de mapa: esquece a skill e o alvo, não envia nada.</summary>
         public void Cancel() => Idle();

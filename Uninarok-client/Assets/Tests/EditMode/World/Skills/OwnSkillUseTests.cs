@@ -398,7 +398,6 @@ namespace Uninarok.World.Tests
         // ---- skill vinda de item (SPEC-0026 FR-16, PLAN-0026 4.11) ----
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_NotLearned_SendsOnSelf()
         {
             Assert.AreEqual(SkillUseResult.Sent, Use.UseFromItem(_identify.Id, 1));
@@ -407,7 +406,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_IsNotRequested_NorAskedAgain()
         {
             Use.UseFromItem(_identify.Id, 1);
@@ -418,7 +416,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_DuringTheAfterCastDelay_IsSent()
         {
             _r.Rig.Client.Deliver(PostDelay(_r.Own, 700));
@@ -428,7 +425,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_CancelsCombat()
         {
             _r.Monster(Poring, 151, 200);
@@ -440,7 +436,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_Locked_SendsNothing()
         {
             _r.Session.Own.SetLock(ActionLock.NpcDialog, true);
@@ -450,7 +445,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_UseFromItem_Sitting_SendsNothing()
         {
             _r.Rig.Client.Deliver(Act(_r.Own, 2));
@@ -460,7 +454,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.5")]
         public void OwnSkillUse_Identify_Learned_IsNotAskedAgainByTick()
         {
             _r.Dispose();
