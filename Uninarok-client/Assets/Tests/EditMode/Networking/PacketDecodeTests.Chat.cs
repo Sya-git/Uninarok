@@ -248,7 +248,6 @@ namespace Uninarok.Networking.Tests
         // ---- mensagens de tabela (FR-13) ----
 
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_Decodes_TheZeroBasedId()
         {
             Assert.AreEqual(0x34, Member(Decode(0x0291, Hex("3400")), "MessageId"));
@@ -256,7 +255,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_VALUE_Decodes()
         {
             var p = Decode(0x07E2, Hex("9702" + "FFFFFFFF"));
@@ -266,7 +264,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_SKILL_Decodes_SkillBeforeTheMessage()
         {
             var p = Decode(0x07E6, Hex("2800" + "27060000"));
@@ -277,7 +274,6 @@ namespace Uninarok.Networking.Tests
 
         // O Hercules manda o NUL do texto e mais um.
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_TEXT_Decodes()
         {
             var p = Decode(0x02C2, Hex("920D" + Acao + "0000"));
@@ -286,7 +282,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_TEXT_COLOR_Decodes_BgrColor()
         {
             var p = Decode(0x0A6F, Hex("920D" + ColorBgr + Acao + "0000"));
@@ -296,7 +291,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.7")]
         public void TABLE_MESSAGE_COLOR_Decodes_BgrColor()
         {
             var p = Decode(0x09CD, Hex("3400" + ColorBgr));

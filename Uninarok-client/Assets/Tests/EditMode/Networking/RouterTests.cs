@@ -122,6 +122,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.ROOM_CREATE_ACK, PacketIds.ROOM_ENTRY, PacketIds.ROOM_REMOVE, PacketIds.ROOM_JOIN_REFUSED,
                 PacketIds.ROOM_JOINED, PacketIds.ROOM_MEMBER_ENTRY, PacketIds.ROOM_MEMBER_EXIT, PacketIds.ROOM_CHANGE,
                 PacketIds.ROOM_ROLE_CHANGE,
+                PacketIds.TABLE_MESSAGE, PacketIds.TABLE_MESSAGE_VALUE, PacketIds.TABLE_MESSAGE_SKILL,
+                PacketIds.TABLE_MESSAGE_TEXT, PacketIds.TABLE_MESSAGE_TEXT_COLOR, PacketIds.TABLE_MESSAGE_COLOR,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
                 PacketIds.ATTACK_TOO_FAR, PacketIds.ATTACK_RANGE, PacketIds.ACTION_FAILURE, PacketIds.RESURRECTION,

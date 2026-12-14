@@ -129,7 +129,9 @@ namespace Uninarok.Networking.Packets
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
+        public const ushort TABLE_MESSAGE = 0x0291;                   // in
         public const ushort COLOR_MESSAGE = 0x02C1;                  // in
+        public const ushort TABLE_MESSAGE_TEXT = 0x02C2;              // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
         public const ushort PROGRESS_BAR = 0x02F0;                   // in
         public const ushort PROGRESS_DONE = 0x02F1;                  // out
@@ -148,6 +150,8 @@ namespace Uninarok.Networking.Packets
         public const ushort SKILL_COOLDOWN = 0x043D;                 // in
         public const ushort SKILL_REMOVE = 0x0441;                   // in
         public const ushort SKILL_UPDATE = 0x07E1;                   // in
+        public const ushort TABLE_MESSAGE_VALUE = 0x07E2;             // in
+        public const ushort TABLE_MESSAGE_SKILL = 0x07E6;             // in
         public const ushort ITEM_DELETE = 0x07FA;                    // in
         public const ushort DAMAGE = 0x08C8;                         // in
         public const ushort UNIT_SNAP = 0x08D2;                      // in
@@ -160,12 +164,14 @@ namespace Uninarok.Networking.Packets
         public const ushort UNEQUIP_ITEM_ACK = 0x099A;               // in
         public const ushort SKILL_UNIT_ENTRY = 0x09CA;               // in
         public const ushort SKILL_NO_DAMAGE = 0x09CB;                // in
+        public const ushort TABLE_MESSAGE_COLOR = 0x09CD;             // in
         public const ushort WHISPER = 0x09DE;                        // in
         public const ushort WHISPER_ACK = 0x09DF;                    // in
         public const ushort UNIT_MOVE_ENTRY = 0x09FD;                // in
         public const ushort UNIT_NEW_ENTRY = 0x09FE;                 // in
         public const ushort UNIT_STAND_ENTRY = 0x09FF;               // in
         public const ushort UNIT_NAME_ACK = 0x0A30;                  // in
+        public const ushort TABLE_MESSAGE_TEXT_COLOR = 0x0A6F;        // in
         public const ushort ONECLICK_IDENTIFY = 0x0A35;               // out
         public const ushort MAP_SERVER_CHANGE = 0x0AC7;              // in
         public const ushort LONG_PARAMETER_CHANGE = 0x0ACB;          // in

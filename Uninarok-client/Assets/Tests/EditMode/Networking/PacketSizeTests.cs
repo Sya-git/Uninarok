@@ -241,7 +241,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x02C2, -1)]
         [TestCase(0x0A6F, -1)]
         [TestCase(0x09CD, 8)]
-        [Ignore("pending T1.7")]
         public void TableMessagePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
     }
 }
