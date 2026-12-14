@@ -12,15 +12,17 @@ using Uninarok.World.View;
 namespace Uninarok.World.UI
 {
     // SPEC-0020 FR-1, FR-2, FR-7, FR-10, FR-11, FR-13; PLAN-0020 4.8, D5, D6. Liga a barra de atalhos ao jogo (objeto da cena
-    // Bootstrap): as 36 teclas usam os slots, o F12 cicla a visibilidade e o LateUpdate mantém o modelo e a vista em dia. Fora do
-    // jogo os dois blocos ficam escondidos. A vista nasce no Start: HudLayer, Overlay e Positions só valem depois do Awake do
-    // UiRoot. Thread principal.
+    // Bootstrap): as 36 teclas de texto usam os slots, F1 a F9 usam os nove primeiros (SPEC-0022 FR-34), o F12 cicla a
+    // visibilidade e o LateUpdate mantém o modelo e a vista em dia. Fora do jogo os dois blocos ficam escondidos. A vista nasce no
+    // Start: HudLayer, Overlay e Positions só valem depois do Awake do UiRoot. Thread principal.
     [DefaultExecutionOrder(975)]
     [DisallowMultipleComponent]
     public sealed class HotbarBinder : MonoBehaviour
     {
         const string SlotActionName = "World/HotbarSlot";
+        const string FunctionActionName = "World/HotbarFunction";
         const string CycleActionName = "World/HotbarCycle";
+        const int FunctionKeyCount = 9;   // F1 a F9, os nove slots da primeira barra
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;          // ShortcutsAllowed, HotkeysAllowed, InGame (PLAN-0022 4.5)
@@ -43,6 +45,7 @@ namespace Uninarok.World.UI
 
         // Na ordem dos índices dos slots (os extras não têm tecla).
         readonly KeyControl[] _keys = new KeyControl[OwnHotkeys.FirstExtra];
+        readonly KeyControl[] _functionKeys = new KeyControl[FunctionKeyCount];
         InputAction _cycle;
         HotbarModel _model;
         HotbarView _view;
@@ -81,13 +84,18 @@ namespace Uninarok.World.UI
             if (actions == null) return;
             _cycle = actions.FindAction(CycleActionName);
 
-            // D5: as teclas são posições físicas; o índice do binding é o do slot.
-            InputAction slots = actions.FindAction(SlotActionName);
-            if (slots == null) return;
-            foreach (InputControl control in slots.controls)
+            MapKeys(actions.FindAction(SlotActionName), _keys);
+            MapKeys(actions.FindAction(FunctionActionName), _functionKeys);
+        }
+
+        // D5: as teclas são posições físicas; o índice do binding é o do slot.
+        static void MapKeys(InputAction action, KeyControl[] keys)
+        {
+            if (action == null) return;
+            foreach (InputControl control in action.controls)
             {
-                int index = slots.GetBindingIndexForControl(control);
-                if ((uint)index < (uint)_keys.Length) _keys[index] = control as KeyControl;
+                int index = action.GetBindingIndexForControl(control);
+                if ((uint)index < (uint)keys.Length) keys[index] = control as KeyControl;
             }
         }
 
@@ -112,14 +120,21 @@ namespace Uninarok.World.UI
             if (_model == null) return;
             // SPEC-0022 FR-33: o F12 vale digitando no chat; as letras e os números não.
             if (_cycle != null && _cycle.WasPressedThisFrame() && ShortcutsAllowed) _model.Cycle();
-            if (!HotkeysAllowed) return;
+            if (!ShortcutsAllowed) return;
 
             // D6: com Alt ou Ctrl a tecla é de outro atalho (FR-1).
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed) return;
-            for (int i = 0; i < _keys.Length; i++)
+            // SPEC-0022 FR-34: F1 a F9 valem também digitando e no modo sempre focado; as teclas de texto não.
+            UsePressed(_functionKeys);
+            if (HotkeysAllowed) UsePressed(_keys);
+        }
+
+        void UsePressed(KeyControl[] keys)
+        {
+            for (int i = 0; i < keys.Length; i++)
             {
-                KeyControl key = _keys[i];
+                KeyControl key = keys[i];
                 if (key != null && key.wasPressedThisFrame) _model.Use(i);
             }
         }

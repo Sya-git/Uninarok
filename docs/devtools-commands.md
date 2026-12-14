@@ -109,6 +109,8 @@ Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla
 
 F12 é do jogo, não de dev: cicla a visibilidade da barra de atalhos (SPEC-0020 FR-7). A próxima tecla de debug livre pula o F12 para outra.
 
+F1 a F9 também são do jogo: usam os slots 1 a 9 da primeira barra (SPEC-0022 FR-34). Até a T3.8 mudar as teclas dos HUDs, F7 a F9 fazem as duas coisas nas compilações de desenvolvimento.
+
 ## 3. Outros pontos de entrada de dev
 
 Não estão na linha de comando nem em uma tecla; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).

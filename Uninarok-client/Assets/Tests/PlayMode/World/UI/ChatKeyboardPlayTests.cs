@@ -795,7 +795,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- barra de atalhos (T3.6) ----
 
-        [UnityTest, Ignore("pending T3.6")]
+        [UnityTest]
         public IEnumerator F1_UsesTheFirstSlot_InBothModes_AndTextKeysUseNoneWhenAlwaysFocused()
         {
             yield return InGameWithChat();
