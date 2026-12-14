@@ -307,6 +307,17 @@
     width: 320px;
 }
 
+.chat-room__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-room__edit {
+    margin: 1px 3px;
+    font-size: 11px;
+}
+
 .chat-room__occupancy {
     margin: 2px 4px;
     font-size: 11px;

@@ -143,7 +143,7 @@ namespace Uninarok.World.UI.Chat
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
             _macros = new MacroWindow(Root, Style, Prefs);
             _roomCreate = new RoomCreateWindow(Root, Style, Skin, () => _listened?.Rooms);
-            _roomWindow = new RoomWindow(Root, Style, () => _listened?.Rooms, Send, SentLines);
+            _roomWindow = new RoomWindow(Root, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
             if (Input != null && Input.Actions != null)
             {
                 HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);
@@ -186,6 +186,7 @@ namespace Uninarok.World.UI.Chat
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
             _roomWindow.Sync();
+            _roomCreate.Sync();
             ReadHeightKey();
             ReadScrollKeys();
             ReadAltKeys();

@@ -7,8 +7,9 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-26; PLAN-0022 4.2 e 4.7. A janela da sala em que se está: título, ocupação, membros com o dono em
-    // destaque, mensagens e campo. Abre e fecha conforme OwnChatRooms.Current (o servidor pode ignorar o pedido de saída,
+    // SPEC-0022 FR-26, FR-27; PLAN-0022 4.2 e 4.7. A janela da sala em que se está: título, ocupação, membros com o dono em
+    // destaque, mensagens e campo; o dono altera a sala pelo botão e, com o botão direito num membro, passa a liderança ou
+    // expulsa. Abre e fecha conforme OwnChatRooms.Current (o servidor pode ignorar o pedido de saída,
     // então fechar a janela não diz nada). O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a
     // que já está registrada. Thread principal.
     internal sealed class RoomWindow : IDisposable
@@ -22,6 +23,7 @@ namespace Uninarok.World.UI.Chat
         readonly Action<string, string> _send;
         readonly UiWindow _window;
         readonly Label _title, _occupancy;
+        readonly Button _edit;
         readonly ScrollView _members;
         readonly ChatHistoryView _history;
         readonly TextField _field;
@@ -29,9 +31,9 @@ namespace Uninarok.World.UI.Chat
         RoomSession _shown;
         int _version;
 
-        // rooms: as salas da sessão atual, ou null sem sessão; send e sent: como nas conversas 1:1.
+        // rooms: as salas da sessão atual, ou null sem sessão; send e sent: como nas conversas 1:1; edit: abre o formulário.
         public RoomWindow(UiRoot root, StyleSheet styles, Func<OwnChatRooms> rooms, Action<string, string> send,
-            Func<IReadOnlyList<string>> sent)
+            Func<IReadOnlyList<string>> sent, Action edit)
         {
             _root = root;
             _rooms = rooms;
@@ -47,9 +49,18 @@ namespace Uninarok.World.UI.Chat
             _title = _window.Q<Label>("window-title");
             _title.enableRichText = false;
 
+            var header = new VisualElement();
+            header.AddToClassList("chat-room__header");
+            _window.Content.Add(header);
+
             _occupancy = new Label { name = "room-occupancy" };
             _occupancy.AddToClassList("chat-room__occupancy");
-            _window.Content.Add(_occupancy);
+            header.Add(_occupancy);
+
+            _edit = new Button(edit) { name = "room-edit", text = "Editar", focusable = false };
+            UiSkin.ApplyButton(_edit, null);
+            _edit.AddToClassList("chat-room__edit");
+            header.Add(_edit);
 
             _members = new ScrollView(ScrollViewMode.Vertical) { name = "room-members", focusable = false };
             _members.contentContainer.focusable = false;
@@ -131,15 +142,30 @@ namespace Uninarok.World.UI.Chat
         {
             _title.text = room.Info.Title;
             _occupancy.text = $"{room.Info.Users}/{room.Info.Limit}";
+            _edit.style.display = room.IsOwner ? DisplayStyle.Flex : DisplayStyle.None;
             _members.Clear();
             foreach (var (name, owner) in room.Members)
             {
                 var member = new Label(name) { enableRichText = false };
                 member.AddToClassList(MemberClass);
                 if (owner) member.AddToClassList(MemberClass + "--owner");
+                // Sendo o dono, os outros membros são exatamente os que não estão em destaque.
+                else if (room.IsOwner) AddOwnerMenu(member, name);
                 _members.Add(member);
             }
         }
+
+        void AddOwnerMenu(Label member, string name) => member.RegisterCallback<PointerDownEvent>(evt =>
+        {
+            if (evt.button != (int)MouseButton.RightMouse) return;
+
+            evt.StopPropagation();
+            UiContextMenu.Show(evt.position, new[]
+            {
+                new UiMenuItem("Passar liderança", () => _rooms()?.PassOwner(name)),
+                new UiMenuItem("Expulsar", () => _rooms()?.Kick(name)),
+            });
+        });
 
         // Uma janela escondida não perde o foco sozinha: as teclas iriam para um campo que não se vê.
         void OnClosed(UiWindow window)

@@ -7,12 +7,14 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-23; PLAN-0022 4.3 e 4.7. A criação de sala de chat (Alt+C e /chat): título, limite, pública ou privada e
-    // senha. A recusa do servidor vira linha no chat (OwnChatRooms e OwnChat). O gerente não remove janelas: um binder novo
-    // sobre o mesmo UiRoot reaproveita a que já está registrada. Thread principal.
+    // SPEC-0022 FR-23, FR-27; PLAN-0022 4.3 e 4.7. O formulário da sala de chat: criação (Alt+C e /chat) e alteração pelo
+    // dono (botão da janela da sala), com título, limite, pública ou privada e senha. A recusa do servidor vira linha no chat
+    // (OwnChatRooms e OwnChat). O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a que já está
+    // registrada. Thread principal.
     internal sealed class RoomCreateWindow : IDisposable
     {
         const string Id = "chat.room.create";
+        const string CreateTitle = "Criar sala de chat", ChangeTitle = "Alterar sala de chat";
         const int PasswordMaxLength = ROOM_CREATE.PasswordBytes;
         const int MinLimit = 2, MaxLimit = 20;
         static readonly Vector2 DefaultPosition = new Vector2(360f, 140f);
@@ -23,6 +25,8 @@ namespace Uninarok.World.UI.Chat
         readonly TextField _title, _limit, _password;
         readonly Button _type, _create;
         bool _private;
+        // A sala que o formulário altera; null na criação.
+        RoomSession _editing;
 
         // rooms: as salas da sessão atual, ou null sem sessão.
         public RoomCreateWindow(UiRoot root, StyleSheet styles, ChatSkin skin, Func<OwnChatRooms> rooms)
@@ -30,7 +34,7 @@ namespace Uninarok.World.UI.Chat
             _root = root;
             _rooms = rooms;
             UiWindow registered = root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(Id);
-            _window = registered ?? new UiWindow(Id, "Criar sala de chat", root.Skin);
+            _window = registered ?? new UiWindow(Id, CreateTitle, root.Skin);
             _window.AddToClassList("chat-room-create");
             if (styles != null) _window.styleSheets.Add(styles);
             // Os controles do dono anterior chamam o binder dele: são refeitos.
@@ -60,7 +64,7 @@ namespace Uninarok.World.UI.Chat
             form.Add(Row("password", "Senha", _password));
             _window.Content.Add(form);
 
-            _create = new Button(Create) { name = "room-create", text = "Criar", focusable = false };
+            _create = new Button(Submit) { name = "room-create", focusable = false };
             UiSkin.ApplyButton(_create, null);
             _window.Footer.Add(_create);
 
@@ -82,9 +86,36 @@ namespace Uninarok.World.UI.Chat
             OwnChatRooms rooms = _rooms();
             if (rooms == null || rooms.Current != null) return;
 
-            if (!_window.IsOpen) Clear();
-            _root.Windows.Open(_window);
-            _title.Focus();
+            if (!_window.IsOpen || _editing != null) Clear();
+            Show();
+        }
+
+        /// <summary>O formulário com os dados da sala atual; só o dono. A senha não vem do servidor e começa vazia.</summary>
+        public void Edit()
+        {
+            RoomSession room = _rooms()?.Current;
+            if (room == null || !room.IsOwner) return;
+
+            if (!_window.IsOpen || _editing != room)
+            {
+                Clear();
+                SetMode(room);
+                _title.SetValueWithoutNotify(room.Info.Title);
+                _limit.SetValueWithoutNotify(room.Info.Limit.ToString());
+                SetPrivate(room.Info.Type == 0);
+                Refresh();
+            }
+
+            Show();
+        }
+
+        /// <summary>Uma vez por quadro: a alteração fecha quando se sai da sala ou se deixa de ser o dono.</summary>
+        public void Sync()
+        {
+            if (_editing == null || !_window.IsOpen) return;
+
+            RoomSession room = _rooms()?.Current;
+            if (room != _editing || !room.IsOwner) Close();
         }
 
         public void Toggle()
@@ -99,7 +130,7 @@ namespace Uninarok.World.UI.Chat
         public bool TrySubmit(VisualElement focused)
         {
             if (focused != _title && focused != _limit && focused != _password) return false;
-            Create();
+            Submit();
             return true;
         }
 
@@ -111,12 +142,30 @@ namespace Uninarok.World.UI.Chat
         }
 
         // Fora dos limites o botão fica desligado e o Enter não faz nada; um pedido que não sai mantém o formulário.
-        void Create()
+        void Submit()
         {
             if (!Valid(out int limit)) return;
             OwnChatRooms rooms = _rooms();
-            if (rooms != null && rooms.Create(_title.value, limit, !_private, _private ? _password.value : string.Empty))
-                Close();
+            if (rooms == null) return;
+
+            string password = _private ? _password.value : string.Empty;
+            bool sent = _editing == null
+                ? rooms.Create(_title.value, limit, !_private, password)
+                : rooms.Change(_title.value, limit, !_private, password);
+            if (sent) Close();
+        }
+
+        void Show()
+        {
+            _root.Windows.Open(_window);
+            _title.Focus();
+        }
+
+        void SetMode(RoomSession editing)
+        {
+            _editing = editing;
+            _window.Q<Label>("window-title").text = editing == null ? CreateTitle : ChangeTitle;
+            _create.text = editing == null ? "Criar" : "Alterar";
         }
 
         bool Valid(out int limit) =>
@@ -140,6 +189,7 @@ namespace Uninarok.World.UI.Chat
 
         void Clear()
         {
+            SetMode(null);
             _title.SetValueWithoutNotify(string.Empty);
             _limit.SetValueWithoutNotify(MaxLimit.ToString());
             _password.SetValueWithoutNotify(string.Empty);

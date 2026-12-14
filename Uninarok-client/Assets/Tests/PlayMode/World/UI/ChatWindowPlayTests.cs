@@ -653,6 +653,104 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.DoesNotContain(RoomLines(window), "Bob : velha");
         }
 
+        // ---- dono da sala (T6.6) ----
+
+        // Sala "Sala" do próprio (sem nome no rig), com o Bob.
+        IEnumerator OwnRoomWithBob()
+        {
+            _rig.Client.Deliver(new ROOM_ENTRY(Hex(Le(PlayerId) + Le(RoomId) + "1400" + "0100" + "00" + Chars("Sala"))));
+            Assert.IsTrue(_rig.World.Session.Rooms.Join(RoomId, ""));
+            _rig.Client.Deliver(new ROOM_JOINED(Hex(Le(RoomId) + Le(0) + Name24("") + Le(1) + Name24("Bob"))));
+            yield return Frames(5);
+            _rig.Client.ClearRecords();
+        }
+
+        Label Member(string name) => RoomWindow.Query<Label>(className: "chat-room__member").ToList().First(m => m.text == name);
+
+        Button EditRoom => RoomWindow.Q<Button>("room-edit");
+
+        UiWindow RoomForm => UiTop.Q<UiWindow>("chat.room.create");
+
+        [UnityTest]
+        public IEnumerator Room_OwnerRightClicksAMember_PassesTheRoomOrKicks()
+        {
+            yield return InGameWithChat();
+            yield return OwnRoomWithBob();
+
+            yield return Click(Member(""), 1);
+            Assert.IsNull(Menu, "sobre si mesmo não há ações");
+
+            yield return Click(Member("Bob"), 1);
+            CollectionAssert.AreEqual(new[] { "Passar liderança", "Expulsar" }, MenuTexts, "FR-27");
+            yield return Choose("Expulsar");
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_KICK));
+
+            yield return Click(Member("Bob"), 1);
+            yield return Choose("Passar liderança");
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_OWNER_REQUEST));
+
+            // Deixou de ser o dono: sem ações e sem o botão de editar.
+            _rig.Client.Deliver(new ROOM_ROLE_CHANGE(Hex(Le(1) + Name24(""))));
+            _rig.Client.Deliver(new ROOM_ROLE_CHANGE(Hex(Le(0) + Name24("Bob"))));
+            yield return Frames(5);
+            yield return Click(Member(""), 1);
+            Assert.IsNull(Menu);
+            Assert.AreEqual(DisplayStyle.None, EditRoom.resolvedStyle.display);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_OwnerEdits_TheFormReopensWithTheRoomData()
+        {
+            yield return InGameWithChat();
+            yield return OwnRoomWithBob();
+
+            yield return Click(EditRoom);
+            Assert.IsTrue(RoomForm.IsOpen);
+            Assert.AreEqual("Alterar sala de chat", RoomForm.Q<Label>("window-title").text);
+            var title = RoomForm.Q<TextField>("room-title");
+            Assert.AreEqual("Sala", title.value);
+            Assert.AreEqual("20", RoomForm.Q<TextField>("room-limit").value);
+            Assert.AreEqual("Privada", RoomForm.Q<Button>("room-type").text);
+
+            title.value = "Outra";
+            yield return Click(RoomForm.Q<Button>("room-create"));
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_CHANGE_REQUEST), "FR-27");
+            Assert.AreEqual(0, Sent(PacketIds.ROOM_CREATE));
+            Assert.IsFalse(RoomForm.IsOpen);
+
+            // Fora da sala o formulário de alteração fecha, e o de criação volta em branco.
+            yield return Click(EditRoom);
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0100" + Name24("") + "00")));
+            yield return Frames(5);
+            Assert.IsFalse(RoomForm.IsOpen);
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+            Assert.IsTrue(RoomForm.IsOpen);
+            Assert.AreEqual("Criar sala de chat", RoomForm.Q<Label>("window-title").text);
+            Assert.AreEqual(string.Empty, RoomForm.Q<TextField>("room-title").value);
+        }
+
+        [UnityTest]
+        public IEnumerator Room_KickedOut_ComingBackIsRefused()
+        {
+            yield return InGameWithChat();
+            yield return JoinBobsRoom();
+
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0100" + Name24("") + "01")));
+            yield return Frames(5);
+            Assert.IsFalse(RoomWindow.IsOpen);
+            int lines = Lines.Count;
+
+            _rig.Client.ClearRecords();
+            Assert.IsTrue(_rig.World.Session.Rooms.Join(RoomId, ""));
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_JOIN));
+            _rig.Client.Deliver(new ROOM_JOIN_REFUSED(Hex("02")));
+            yield return Frames(5);
+
+            Assert.IsFalse(RoomWindow.IsOpen, "FR-27: o expulso não volta");
+            Assert.IsNull(_rig.World.Session.Rooms.Current);
+            Assert.AreEqual(lines + 1, Lines.Count, "a recusa aparece no chat");
+        }
+
         // ---- anúncio (T4.11) ----
 
         Label Announcement

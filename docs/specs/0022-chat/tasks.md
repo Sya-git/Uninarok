@@ -185,7 +185,7 @@
 - [x] **T6.5** [core] Implementar a `RoomWindow` (`UiWindow` com título, ocupação, membros com dono destacado, mensagens e campo); a fala dentro da sala vai só aos membros (`0x008D` de membro e `0x008E` de fala própria vão para a janela da sala, H2); entradas e saídas avisadas. Plan §4.2 e §4.7. (FR-26)
   *Done when:* `ChatWindowPlayTests` de sala passa: quem está fora não vê as falas da sala.
 
-- [ ] **T6.6** [core] Implementar as ações do dono na `RoomWindow`: botão direito num membro passa liderança e expulsa; botão de editar reabre o formulário (`Change`: título, limite, tipo, senha). Plan §4.7. (FR-27)
+- [x] **T6.6** [core] Implementar as ações do dono na `RoomWindow`: botão direito num membro passa liderança e expulsa; botão de editar reabre o formulário (`Change`: título, limite, tipo, senha). Plan §4.7. (FR-27)
   *Done when:* `OwnChatRoomsTests` de liderança, expulsão e alteração passa; `ChatWindowPlayTests` mostra o expulso tentando voltar e sendo recusado.
 
 - [ ] **T6.7** [core] Implementar a saída da sala: `/q`, o X e `Esc` disparam `Closed`, que chama `Leave()`; dentro da sala o personagem não anda nem ataca (`ActionLock.ChatRoom`, checado em `OwnCharacter`, `OwnCombat` e `OwnSkillUse.CheckOwn`). Plan §4.3 e §4.7 e ONDA-1 §1. (FR-28)
