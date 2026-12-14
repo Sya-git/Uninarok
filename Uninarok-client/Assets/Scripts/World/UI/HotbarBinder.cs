@@ -1,7 +1,10 @@
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.SkillData;
 using Uninarok.UI;
 using Uninarok.World.View;
@@ -26,6 +29,7 @@ namespace Uninarok.World.UI
         public StyleSheet Style;          // Hotbar.uss
         public HotbarSkin Skin;           // Data/UI/HotbarSkin.asset
         public SkillWindowBinder Skills;  // ShowDescription (FR-13)
+        public InventoryBinder Inventory; // ShowDescription do item (SPEC-0026 FR-18)
         public Vector2 BarsDefaultRatio = new Vector2(0.5f, 0.88f);   // centro horizontal e base, em fração da tela
         public Vector2 ExtrasDefaultOffset = new Vector2(4f, 0f);     // à direita das barras, pixels de referência
 
@@ -43,7 +47,10 @@ namespace Uninarok.World.UI
         HotbarModel _model;
         HotbarView _view;
         SkillIconCache _icons;
-        bool _placed;
+        // Dados de item próprios do binder (ONDA-1 §4); nos testes não há carga.
+        AsyncOperationHandle<ItemDatabase> _itemLoad;
+        ItemIconCache _itemIcons;
+        bool _placed, _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
         SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
@@ -90,8 +97,13 @@ namespace Uninarok.World.UI
             if (!_testSources) _icons = new SkillIconCache();
             _view = new HotbarView(Root, Skin, Style, _icons, NameOf);
             _view.DescriptionRequested += OnDescriptionRequested;
+            _view.ItemDescriptionRequested += OnItemDescriptionRequested;
             _view.SetInGame(InGame);
             _view.Bind(_model);
+
+            if (_testSources) return;
+            _itemLoad = ItemDatabase.LoadAsync();
+            _itemLoad.Completed += OnItemsLoaded;
         }
 
         void Update()
@@ -116,6 +128,7 @@ namespace Uninarok.World.UI
 
             WorldSession session = Session;
             ServerClock clock = Clock;
+            _view.Inventory = session?.Inventory;
             if (session != null && clock != null) _model.Sync(session, Db, clock.Now);
             // Só redesenha se a versão do modelo (F12, X, setas, slots, véus) ou a dos ícones mudou.
             _view.Refresh();
@@ -148,10 +161,42 @@ namespace Uninarok.World.UI
             if (Skills != null) Skills.ShowDescription(skillId, null);
         }
 
+        void OnItemDescriptionRequested(uint itemId)
+        {
+            if (Inventory != null) Inventory.ShowDescription(itemId);
+        }
+
+        void OnItemsLoaded(AsyncOperationHandle<ItemDatabase> load)
+        {
+            if (_destroyed) ReleaseItems();
+            else if (load.Status == AsyncOperationStatus.Succeeded)
+            {
+                _itemIcons = new ItemIconCache(load.Result);
+                _view.SetData(load.Result, _itemIcons);
+            }
+            else Debug.LogError("[Hotbar] sem dados de item; os itens ficam sem ícone e nome: " + load.OperationException?.Message);
+        }
+
+        void ReleaseItems()
+        {
+            if (!_itemLoad.IsValid()) return;
+            if (_itemLoad.Status == AsyncOperationStatus.Succeeded) _itemLoad.Result.Release();
+            Addressables.Release(_itemLoad);
+            _itemLoad = default;
+        }
+
         void OnDestroy()
         {
-            if (_view != null) _view.DescriptionRequested -= OnDescriptionRequested;
+            _destroyed = true;
+            if (_view != null)
+            {
+                _view.DescriptionRequested -= OnDescriptionRequested;
+                _view.ItemDescriptionRequested -= OnItemDescriptionRequested;
+            }
             _icons?.Dispose();
+            _itemIcons?.Dispose();
+            // O que ainda está carregando é solto pelo próprio Completed.
+            if (!_itemLoad.IsValid() || _itemLoad.IsDone) ReleaseItems();
         }
     }
 }

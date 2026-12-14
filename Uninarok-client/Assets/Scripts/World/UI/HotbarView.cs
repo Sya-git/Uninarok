@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.UI;
 
 namespace Uninarok.World.UI
@@ -32,17 +33,22 @@ namespace Uninarok.World.UI
 
         UiDragMover _barsMover, _extrasMover;
         HotbarModel _model;
+        ItemIconCache _itemIcons;
+        ItemDatabase _items;
         bool _inGame = true;
-        int _shownVersion = -1, _shownIconVersion = -1;
+        int _shownVersion = -1, _shownIconVersion = -1, _shownItemIconVersion = -1;
         int _shownRows, _shownTab = -1;
 
-        public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names)
+        public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names,
+            ItemIconCache itemIcons = null, ItemDatabase items = null)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
             _names = names ?? throw new ArgumentNullException(nameof(names));
             _positions = root.Positions;
             _skin = hotbarSkin;
             _icons = icons;
+            _itemIcons = itemIcons;
+            _items = items;
             WarnMissing(hotbarSkin);
 
             Bars = Block("hotbar", "hotbar", style);
@@ -114,8 +120,23 @@ namespace Uninarok.World.UI
         /// <summary>Botão direito num slot com skill: o id da skill (FR-13).</summary>
         public event Action<int> DescriptionRequested;
 
+        /// <summary>Botão direito num slot com item: o id dele (SPEC-0026 FR-18).</summary>
+        public event Action<uint> ItemDescriptionRequested;
+
         // Quem dispara é o botão direito dos slots (PLAN-0020 4.5).
         internal void RequestDescription(int skillId) => DescriptionRequested?.Invoke(skillId);
+
+        // O inventário da sessão (quem põe é o HotbarBinder): diz se o item é identificado e se o arrastado ainda está no índice.
+        internal OwnInventory Inventory { get; set; }
+
+        /// <summary>Os dados de item chegam depois de a vista nascer: antes deles os slots de item ficam sem ícone.</summary>
+        internal void SetData(ItemDatabase items, ItemIconCache itemIcons)
+        {
+            _items = items;
+            _itemIcons = itemIcons;
+            _shownVersion = -1;
+            Refresh();
+        }
 
         /// <summary>
         /// Onde cada bloco começa quando não há posição lembrada, em unidades do painel (FR-2, FR-11; quem calcula é o
@@ -164,9 +185,12 @@ namespace Uninarok.World.UI
         {
             if (_model == null) return;
             int iconVersion = _icons != null ? _icons.Version : 0;
-            if (_model.Version == _shownVersion && iconVersion == _shownIconVersion) return;
+            int itemIconVersion = _itemIcons != null ? _itemIcons.Version : 0;
+            if (_model.Version == _shownVersion && iconVersion == _shownIconVersion && itemIconVersion == _shownItemIconVersion)
+                return;
             _shownVersion = _model.Version;
             _shownIconVersion = iconVersion;
+            _shownItemIconVersion = itemIconVersion;
 
             ApplyVisibility();
             ApplyRows(_model.Rows);
@@ -177,10 +201,26 @@ namespace Uninarok.World.UI
             for (int i = 0; i < _slots.Length; i++)
             {
                 ref readonly HotbarSlot slot = ref _model.Slot(i);
-                Sprite icon = null;
-                if (slot.SkillId != 0 && _icons != null) _icons.TryGet(slot.SkillId, out icon);
-                _slots[i].Bind(in slot, icon);
+                _slots[i].Bind(in slot, IconOf(in slot));
             }
+        }
+
+        // O ícone da skill ou do item do slot; nulo: vazio ou ainda não carregado.
+        Sprite IconOf(in HotbarSlot slot)
+        {
+            Sprite icon = null;
+            if (slot.SkillId != 0) _icons?.TryGet(slot.SkillId, out icon);
+            else if (slot.ItemId != 0) _itemIcons?.TryGet(slot.ItemId, Identified(slot.ItemId), out icon);
+            return icon;
+        }
+
+        // PLAN-0026 4.8: vale a instância de menor índice; sem nenhuma, identificado.
+        bool Identified(uint itemId)
+        {
+            if (Inventory == null) return true;
+            for (int index = OwnInventory.FirstIndex; index < OwnInventory.FirstIndex + OwnInventory.Capacity; index++)
+                if (Inventory.TryGet((ushort)index, out var item) && item.ItemId == itemId) return item.Identified;
+            return true;
         }
 
         void ApplyVisibility()
@@ -297,13 +337,15 @@ namespace Uninarok.World.UI
             if (_model == null) return;
             ref readonly HotbarSlot slot = ref _model.Slot(index);
             if (slot.SkillId != 0) RequestDescription(slot.SkillId);
+            else if (slot.ItemId != 0) ItemDescriptionRequested?.Invoke(slot.ItemId);
         }
 
         void OnSlotEntered(int index, Vector2 position)
         {
             if (_model == null) return;
             ref readonly HotbarSlot slot = ref _model.Slot(index);
-            string name = slot.SkillId != 0 ? _names(slot.SkillId) : null;
+            string name = slot.SkillId != 0 ? _names(slot.SkillId)
+                : slot.ItemId != 0 ? _items?.Name(slot.ItemId, Identified(slot.ItemId)) : null;
             _tooltip.Show(index, in slot, name, position);
         }
 
@@ -335,8 +377,9 @@ namespace Uninarok.World.UI
         }
 
         /// <summary>
-        /// O arrasto de um slot (FR-4, FR-6; PLAN-0020 4.5): destino de uma skill da janela ou de outro slot, e origem quando
-        /// tem skill. O que muda é o modelo; a vista se refaz no Sync seguinte.
+        /// O arrasto de um slot (FR-4, FR-6; PLAN-0020 4.5): destino de uma skill da janela, de um item do inventário
+        /// (SPEC-0026 FR-18) ou de outro slot, e origem quando tem skill ou item. O que muda é o modelo; a vista se refaz no Sync
+        /// seguinte.
         /// </summary>
         sealed class SlotDrag : IUiDropTarget
         {
@@ -354,12 +397,10 @@ namespace Uninarok.World.UI
                 HotbarModel model = _view._model;
                 if (model == null) return default;
                 ref readonly HotbarSlot slot = ref model.Slot(_payload.Index);
-                if (slot.SkillId == 0) return default;   // vazio ou com item
+                if (slot.SkillId == 0 && slot.ItemId == 0) return default;   // vazio
 
                 _view._tooltip.Hide();
-                Sprite icon = null;
-                _view._icons?.TryGet(slot.SkillId, out icon);
-                return (icon, _payload);
+                return (_view.IconOf(in slot), _payload);
             }
 
             // Solto fora de toda a interface; sobre outra janela não chega aqui.
@@ -370,14 +411,20 @@ namespace Uninarok.World.UI
                 HotbarModel model = _view._model;
                 if (model == null) return false;
                 if (payload is SkillDragPayload skill) return model.Accepts(skill.SkillId);
+                if (payload is ItemDragPayload item) return StillThere(item) && model.AcceptsItem(item.Index);
                 return payload is HotbarSlotPayload other && other.Index != _payload.Index;
             }
 
             public void Drop(object payload)
             {
                 if (payload is SkillDragPayload skill) _view._model.Assign(_payload.Index, skill.SkillId, skill.Level);
+                else if (payload is ItemDragPayload item) _view._model.AssignItem(_payload.Index, item.Index);
                 else if (payload is HotbarSlotPayload other) _view._model.Swap(other.Index, _payload.Index);
             }
+
+            // O índice pode ter mudado de item durante o arrasto.
+            bool StillThere(ItemDragPayload drag) =>
+                _view.Inventory == null || _view.Inventory.TryGet(drag.Index, out var item) && item.ItemId == drag.ItemId;
         }
 
         /// <summary>Botão de imagem por estado; sem a imagem normal, um quadro com o texto. As outras caem na anterior.</summary>

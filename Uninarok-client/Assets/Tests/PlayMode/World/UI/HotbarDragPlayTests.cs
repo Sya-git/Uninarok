@@ -572,18 +572,63 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator EmptyAndItemSlots_DoNotDrag_AndTheItemStays()
+        public IEnumerator EmptySlot_DoesNotDrag()
         {
             yield return StartBinders();
 
-            foreach (int slot in new[] { EmptySlot, ItemSlot })
-            {
-                yield return StartDrag(SlotAt(slot), SlotAt(IncAgiSlot));
-                Assert.IsFalse(GhostVisible, $"slot {slot}: sem fantasma");
-                yield return Drop();
-            }
+            yield return StartDrag(SlotAt(EmptySlot), SlotAt(IncAgiSlot));
+            Assert.IsFalse(GhostVisible, "sem fantasma");
+            yield return Drop();
 
             AssertUntouched();
+        }
+
+        // SPEC-0026 FR-18: o slot de item se troca e se esvazia como o de skill. Eventos direto no elemento: em batch o mouse
+        // do Input System não chega ao UI Toolkit.
+        [UnityTest]
+        public IEnumerator ItemSlot_SwapsAndIsEmptied()
+        {
+            yield return StartBinders();
+
+            yield return SendDrag(Slot(ItemSlot), SlotAt(EmptySlot));
+
+            AssertEntry(Item, Entry(EmptySlot), "o item foi para o slot vazio");
+            AssertEntry(default, Entry(ItemSlot), "a origem ficou vazia");
+
+            yield return SendDrag(Slot(EmptySlot), SlotAt(HealSlot));
+
+            AssertEntry(Item, Entry(HealSlot), "trocado com a skill");
+            AssertEntry(Skill(Heal, 7), Entry(EmptySlot), "a skill");
+            Assert.AreEqual(4, Changes);
+
+            yield return SendDrag(Slot(HealSlot), Nowhere);
+
+            AssertEntry(default, Entry(HealSlot), "solto fora: esvaziado");
+            Assert.AreEqual(5, Changes);
+        }
+
+        // Aperta na origem, passa do limiar e solta no ponto do painel; no arrasto quem recebe o ponteiro é o fantasma.
+        IEnumerator SendDrag(VisualElement source, Vector2 to)
+        {
+            Vector2 from = source.worldBound.center;
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = from }))
+            {
+                down.target = source;
+                source.SendEvent(down);
+            }
+            using (PointerMoveEvent move = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseDrag, mousePosition = to }))
+            {
+                move.target = source;
+                source.SendEvent(move);
+            }
+            yield return Frames();
+            VisualElement receiver = GhostVisible ? _root.Overlay.Q("icon-drag-ghost") : source;
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = to }))
+            {
+                up.target = receiver;
+                receiver.SendEvent(up);
+            }
+            yield return Frames();
         }
 
         [UnityTest]
