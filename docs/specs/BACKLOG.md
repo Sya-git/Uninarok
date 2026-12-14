@@ -167,3 +167,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0028 fecho) `TargetBinderPlayTests` em batch: `DestroyedBeforeTheLoadsEnd` falha sempre e `HoverWithoutServer` de forma intermitente, na `main` e na branch.
 - (SPEC-0028 fecho) Critério §5 "caixa aberta e parada não gera lixo por frame": conferido só por leitura do código, sem medição; falta um teste de alocação.
 - (SPEC-0026, T3.2) `ItemTable.asset`: as descrições trazem marcação do cliente (`<NAVI>`, `<INFO>`, `<URL>`, `<TIPBOX>`, cerca de 2 mil ocorrências), que sai como texto literal na descrição do item.
+- (SPEC-0026, T5.1) `ItemDescriptionWindow`: no Hercules o ovo de pet chega sem o marcador `0xFF00` (`ItemCards.Special` falso, `Card2` = intimidade / 2, `Card3` = renomeado); sendo arma ou armadura no fio, mostra encaixes, e um desses valores só não vira carta porque não existe no `ItemDatabase`.

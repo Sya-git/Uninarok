@@ -10,7 +10,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0026 FR-1, FR-6, FR-7, FR-10 a FR-15; PLAN-0026 4.7 e 5. Liga a janela de inventário ao jogo (objeto da cena
+    // SPEC-0026 FR-1, FR-6, FR-7, FR-9 a FR-15; PLAN-0026 4.7 e 5. Liga a janela de inventário ao jogo (objeto da cena
     // Bootstrap): Alt+E e Ctrl+E abrem e fecham, os pedidos da vista vão ao OwnInventory e o LateUpdate mantém a vista em dia.
     // X, Esc e saída do mundo são os da base. A janela só nasce na primeira abertura: Root.Windows e Root.Skin só valem depois do
     // Awake do UiRoot. Thread principal.
@@ -20,6 +20,8 @@ namespace Uninarok.World.UI
     {
         const string ActionName = "World/InventoryWindow";
         const float DefaultXRatio = 0.55f, DefaultYRatio = 0.25f;   // em fração da tela; a posição lembrada vale mais
+        const float DescriptionXRatio = 0.3f;                       // a descrição nasce à esquerda da janela
+        const byte AmmoType = 10;                                   // tipo no fio (PLAN-0026 H9)
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;          // HotkeysAllowed (PLAN-0018 4.4)
@@ -45,6 +47,7 @@ namespace Uninarok.World.UI
         UiWindowManager _subscribedTo;
         InventoryWindowModel _model;
         InventoryView _view;
+        ItemDescriptionWindow _description;   // FR-9; criada na primeira descrição
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
@@ -66,6 +69,7 @@ namespace Uninarok.World.UI
 
         internal InventoryView View => _view;
         internal InventoryWindowModel Model => _model;
+        internal ItemDescriptionWindow Description => _description;
 
         void OnEnable()
         {
@@ -95,6 +99,7 @@ namespace Uninarok.World.UI
         void LateUpdate()
         {
             if (IsOpen) _view.Refresh();
+            _description?.RefreshIcons();
         }
 
         /// <summary>FR-1: abre a janela, ou fecha se já está aberta. Sem sessão, não abre.</summary>
@@ -117,12 +122,48 @@ namespace Uninarok.World.UI
             windows.Open(_view.Window);
         }
 
+        /// <summary>
+        /// FR-9, FR-20: a descrição pedida pela barra, com o inventário fechado ou não. Vale a instância de menor índice (encaixes
+        /// e identificação); sem nenhuma, o item é mostrado como identificado e sem encaixes. Antes dos dados de item, nada.
+        /// </summary>
+        public void ShowDescription(uint itemId)
+        {
+            WorldSession session = Session;
+            if (session == null) return;
+
+            int key = -(int)itemId;
+            for (int index = OwnInventory.FirstIndex; index < OwnInventory.FirstIndex + OwnInventory.Capacity; index++)
+            {
+                if (!session.Inventory.TryGet((ushort)index, out var item) || item.ItemId != itemId) continue;
+                Describe(key, in item);
+                return;
+            }
+
+            ItemDescriptionWindow window = DescriptionWindow();
+            window?.Toggle(key, itemId, true, 0, default, false);
+        }
+
+        void Describe(int key, in InventoryItem item) => DescriptionWindow()?.Toggle(key, item.ItemId, item.Identified, item.Refine,
+            item.Cards, item.Equippable && item.Type != AmmoType);
+
+        // Nulo: ainda sem painel ou sem dados de item.
+        ItemDescriptionWindow DescriptionWindow()
+        {
+            UiWindowManager windows = Root != null ? Root.Windows : null;
+            if (_description != null || windows == null || _items == null) return _description;
+
+            Vector2 size = PanelSize();
+            return _description = new ItemDescriptionWindow(windows, Root.Skin, Skin, Style, _items, _icons,
+                new Vector2(DescriptionXRatio * size.x, DefaultYRatio * size.y));
+        }
+
         void CreateWindow(UiWindowManager windows)
         {
             _model = new InventoryWindowModel(_testSources ? _testPrefs : new PlayerPrefsInventoryPrefs());
             _view = new InventoryView(Root, Skin, Style, _icons, _items);
             _view.Bind(_model, _listened.Inventory, _listened.Status);
             _view.Activated += OnActivated;
+            _view.DescriptionRequested += OnDescriptionRequested;
             _view.IdentifyRequested += OnIdentifyRequested;
             _view.FavoriteRequested += OnFavoriteRequested;
             _view.DroppedOnGround += OnDroppedOnGround;
@@ -173,6 +214,11 @@ namespace Uninarok.World.UI
         // ---- pedidos da vista ----
 
         void OnActivated(ushort index) => _listened?.Inventory.Activate(index);
+
+        void OnDescriptionRequested(ushort index)
+        {
+            if (_listened != null && _listened.Inventory.TryGet(index, out var item)) Describe(index, in item);
+        }
 
         void OnIdentifyRequested(ushort index) => _listened?.Inventory.Identify(index);
 
@@ -231,6 +277,7 @@ namespace Uninarok.World.UI
             _destroyed = true;
             Unlisten();
             if (_subscribedTo != null) _subscribedTo.Closed -= OnClosed;
+            _description?.Dispose();
             _icons?.Dispose();
             // O que ainda está carregando é solto pelo próprio Completed.
             if (!_itemLoad.IsValid() || _itemLoad.IsDone) ReleaseItems();

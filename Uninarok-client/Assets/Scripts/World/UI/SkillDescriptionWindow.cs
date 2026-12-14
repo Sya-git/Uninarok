@@ -136,7 +136,7 @@ namespace Uninarok.World.UI
 
         // O importador escapa "<" como "&lt;" (PLAN-0019 4.10), mas o rich text do UI Toolkit não decodifica entidades e mostraria o texto
         // escrito. Troca por um "<" dentro de noparse, que não abre tag (nem junto de um "b>" que venha depois). Só ao abrir ou trocar.
-        static string Decode(string line) => line.Contains("&lt;") ? line.Replace("&lt;", "<noparse><</noparse>") : line;
+        internal static string Decode(string line) => line.Contains("&lt;") ? line.Replace("&lt;", "<noparse><</noparse>") : line;
 
         /// <summary>Fecha a descrição e, com ela, a de conjuração.</summary>
         public void Close() => _windows.Close(_window);

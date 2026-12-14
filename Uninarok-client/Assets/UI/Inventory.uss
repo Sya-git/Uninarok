@@ -170,3 +170,73 @@
 .inventory-resize--plain {
     background-color: rgb(160, 170, 190);
 }
+
+/* ---- descrição de item (FR-9; PLAN-0026 4.7). Medidas a olho. ---- */
+.item-desc {
+    width: 300px;
+}
+
+.item-desc .ui-window__footer {
+    display: none;
+}
+
+.item-desc__body {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 4px 6px;
+}
+
+.item-desc__illustration {
+    flex-shrink: 0;
+    width: 75px;
+    height: 100px;
+    margin-right: 6px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.item-desc__scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 100px;
+    max-height: 200px;
+}
+
+.item-desc__line {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: upper-left;
+}
+
+.item-desc__cards {
+    flex-direction: row;
+    justify-content: center;
+    margin: 0 6px 4px 6px;
+}
+
+.item-desc__card {
+    width: 28px;
+    height: 28px;
+    margin: 0 2px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.item-desc__card--plain {
+    border-width: 1px;
+    border-color: rgb(160, 170, 190);
+    background-color: rgb(245, 247, 252);
+}
+
+.item-desc__card--plain.item-desc__card--disabled {
+    background-color: rgb(190, 190, 190);
+}
+
+.item-desc__card-icon {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 24px;
+    height: 24px;
+}
