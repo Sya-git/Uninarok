@@ -153,7 +153,7 @@
 - [ ] **T5.2** [core] Gerar `ChatEmotes` (`{ Type, Command, Aliases }` na ordem de `EMOTION_ORDERLIST`) e estender `RoEmoteTable` para devolver o par tipo → id de mensagem declarado no `emotionlist`, com o texto de `MSI_EMOTION_*` (pt, senão en); `/eN` é o N-ésimo. Se o Lua não declarar o par, casar pelo nome `ET_x`/`MSI_EMOTION_x` e registrar no plan §8 antes de seguir. Plan §4.8 e D8. (FR-21)
   *Done when:* `RoEmoteTableTests` passa para `/!`, `/?`, `/ho` e `/dice`, e `ChatEmotes.asset` existe.
 
-- [ ] **T5.3** [core] Implementar `BalloonsView` (pool de 64, uma por unidade, `Spoke` troca texto e prazo de 5 s, `PickingMode.Ignore`, `enableRichText = false`, some com a unidade e na troca de mapa, aparece com a janela escondida), na `UiRoot.WorldLayer` por `UnitHeads.Of`, sem alocar por frame. Plan §4.7. (FR-9)
+- [x] **T5.3** [core] Implementar `BalloonsView` (pool de 64, uma por unidade, `Spoke` troca texto e prazo de 5 s, `PickingMode.Ignore`, `enableRichText = false`, some com a unidade e na troca de mapa, aparece com a janela escondida), na `UiRoot.WorldLayer` por `UnitHeads.Of`, sem alocar por frame. Plan §4.7. (FR-9)
   *Done when:* `ChatWorldViewsPlayTests` de balão passa: segue o personagem andando e some sozinho.
 
 - [ ] **T5.4** [core] Implementar `EmoteView` (um `SpriteActor` por unidade, pool, `SpriteCatalog.TryGetEmote`, animação carregada uma vez por Addressables) com `OwnChat.Emoted` e `RequestEmote`; novo emote substitui o anterior; tipo sem ação não faz nada. Plan §4.8 e D7. (FR-20)

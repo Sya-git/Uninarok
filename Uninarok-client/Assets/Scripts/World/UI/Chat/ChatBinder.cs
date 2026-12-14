@@ -7,13 +7,15 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.Audio;
 using Uninarok.ClientData;
+using Uninarok.Map;
+using Uninarok.Sprites;
 using Uninarok.UI;
 using Uninarok.World.Chat;
 using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-6, FR-14, FR-32, FR-33, FR-36; PLAN-0022 4.5, 4.6, 4.11 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-6, FR-9, FR-14, FR-32, FR-33, FR-36; PLAN-0022 4.5 a 4.7, 4.11 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -42,6 +44,7 @@ namespace Uninarok.World.UI.Chat
         ChatTabs _tabs;
         WhisperWindows _whispers;
         AnnouncementView _announcement;
+        BalloonsView _balloons;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction, _scrollAction;
         float[] _heights;
@@ -73,6 +76,18 @@ namespace Uninarok.World.UI.Chat
             get => _sounds ?? SoundSystem.Centre;
             set => _sounds = value;
         }
+
+        /// <summary>Onde está a cabeça de quem fala; os testes trocam antes do Start.</summary>
+        internal UnitHead Head { get; set; }
+
+        /// <summary>A câmera que desenha as unidades; os testes trocam antes do Start.</summary>
+        internal Func<Camera> CameraSource { get; set; }
+
+        /// <summary>
+        /// A carga do sprite de um emote pelo tipo: chama de volta com a animação e a ação, ou não chama. Os testes trocam
+        /// antes do Start; quem a usa é a EmoteView (FR-20; T5.4).
+        /// </summary>
+        internal Action<int, Action<SpriteAnimation, int>> EmoteSprites { get; set; }
 
         // O PlayerPrefs não pode ser lido na construção do componente.
         PlayerPrefsChatPrefs Prefs => _prefs ??= new PlayerPrefsChatPrefs();
@@ -113,11 +128,16 @@ namespace Uninarok.World.UI.Chat
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
             _announcement = new AnnouncementView(Root.Overlay, Style);
+            Head ??= HeadOfWorld;
+            CameraSource ??= () => Camera.main;
+            _balloons = gameObject.AddComponent<BalloonsView>();
+            _balloons.Init(Root.WorldLayer, Style, Head, CameraSource);
             _view.RecipientsButton.clicked += ShowRecipients;
             _view.DestinationButton.clicked += ShowDestinations;
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
             _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
             World.WorldLeft += OnWorldLeft;
+            World.MapChanged += OnMapChanged;
             if (Input != null) Input.PlayerContextRequested += ShowPlayerMenu;
             else Debug.LogWarning("[World] chat binder without OwnInput: no player menu on the map");
             Ui.LettersReserved = () => AlwaysFocused;
@@ -180,6 +200,7 @@ namespace Uninarok.World.UI.Chat
             session.Chat.Log.Added += OnLineAdded;
             session.Chat.Whispered += OnWhispered;
             session.Chat.Announced += OnAnnounced;
+            session.Chat.Spoke += OnSpoke;
             _tabs.Attach(session.Chat.Log);
         }
 
@@ -190,6 +211,7 @@ namespace Uninarok.World.UI.Chat
                 _listened.Chat.Log.Added -= OnLineAdded;
                 _listened.Chat.Whispered -= OnWhispered;
                 _listened.Chat.Announced -= OnAnnounced;
+                _listened.Chat.Spoke -= OnSpoke;
             }
 
             _listened = null;
@@ -218,6 +240,17 @@ namespace Uninarok.World.UI.Chat
         // FR-14: vale também com a janela do chat escondida.
         void OnAnnounced(string text, uint color) => _announcement.Show(text, color,
             Settings != null ? Settings.AnnouncementSeconds : ChatSettings.DefaultAnnouncementSeconds);
+
+        // ---- balões ----
+
+        // FR-9: valem também com a janela do chat escondida.
+        void OnSpoke(uint unit, string text) => _balloons.Say(unit, text,
+            Settings != null ? Settings.BalloonSeconds : ChatSettings.DefaultBalloonSeconds);
+
+        bool HeadOfWorld(uint id, Camera camera, out Vector3 head) => UnitHeads.Of(World.Presenter, id, camera, out head);
+
+        // As unidades do mapa anterior ficaram para trás.
+        void OnMapChanged(MapData map) => _balloons.Clear();
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
@@ -427,6 +460,7 @@ namespace Uninarok.World.UI.Chat
             _view.Recipient.value = string.Empty;
             _whispers.Reset();
             _announcement.Hide();
+            _balloons.Clear();
         }
 
         void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
@@ -453,12 +487,18 @@ namespace Uninarok.World.UI.Chat
             if (_view == null) return;
 
             UiContextMenu.Hide();
-            if (World != null) World.WorldLeft -= OnWorldLeft;
+            if (World != null)
+            {
+                World.WorldLeft -= OnWorldLeft;
+                World.MapChanged -= OnMapChanged;
+            }
+
             if (Input != null) Input.PlayerContextRequested -= ShowPlayerMenu;
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
             _whispers.Dispose();
             _announcement.Dispose();
+            Destroy(_balloons);
             _view.Root.RemoveFromHierarchy();
         }
 

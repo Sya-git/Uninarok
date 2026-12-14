@@ -122,7 +122,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- balões (T5.3) ----
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Balloon_AppearsOverTheSpeaker_AndFollowsIt()
         {
             yield return InGameWithChat();
@@ -139,7 +139,7 @@ namespace Uninarok.World.PlayTests
             Assert.Greater(OnlyBalloon.worldBound.center.x, before + 1f, "FR-9: acompanha a unidade andando");
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Balloon_GoesAwayByItself_AndTheNextLineStartsTheTimeAgain()
         {
             SetSetting("BalloonSeconds", 1f);
@@ -156,7 +156,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsEmpty(Balloons, "FR-9: some sozinho");
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Balloons_AreOnePerUnit_PlainText_AndIgnoreThePointer()
         {
             yield return InGameWithChat();
@@ -176,7 +176,7 @@ namespace Uninarok.World.PlayTests
             }
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Balloon_ShowsWithTheWindowHidden_AndGoesWithTheUnitAndTheMap()
         {
             yield return InGameWithChat();

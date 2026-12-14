@@ -10,10 +10,12 @@ namespace Uninarok.World.UI.Chat
 
         internal const float DefaultAnnouncementSeconds = 5f;
 
+        internal const float DefaultBalloonSeconds = 5f;
+
         // FR-5: as três alturas do histórico, em unidades de painel; a primeira é a inicial.
         public float[] Heights = (float[])DefaultHeights.Clone();
         [Min(0f)] public float AnnouncementSeconds = DefaultAnnouncementSeconds;
-        [Min(0f)] public float BalloonSeconds = 5f;
+        [Min(0f)] public float BalloonSeconds = DefaultBalloonSeconds;
         // FR-11, FR-37: sussurro de quem não tem janela e entrada em sala.
         public SoundCue ButtonSound;
     }
