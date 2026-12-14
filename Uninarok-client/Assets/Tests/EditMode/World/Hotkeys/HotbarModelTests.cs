@@ -345,14 +345,14 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(Heal.Id, _r.Session.SkillUse.ArmedSkill);
         }
 
-        [Test]
-        public void EmptyAndItemSlots_UseNothing()
+        [Test, Ignore("pending T6.2")]
+        public void EmptyAndMissingItemSlots_UseNothing()
         {
             Open(Bash);
             Deliver(0, (1, Item()));
 
             Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(0).Look);
-            Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(1).Look);
+            Assert.AreEqual(HotbarSlotLook.ItemMissing, _model.Slot(1).Look);
             Assert.AreEqual(SkillUseResult.NoData, _model.Use(0));
             Assert.AreEqual(SkillUseResult.NoData, _model.Use(1));
             Assert.AreEqual(SkillUseState.Idle, _r.Session.SkillUse.State);
@@ -447,7 +447,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Hotkeys.Get(0, 2).IsEmpty);
         }
 
-        [Test]
+        [Test, Ignore("pending T6.2")]
         public void SwapAndClear_ActOnTheCurrentTab()
         {
             Open(Bash);
@@ -456,16 +456,17 @@ namespace Uninarok.World.Tests
             _model.Swap(0, 1);
             Sync();
 
-            Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(0).Look);
+            Assert.AreEqual(HotbarSlotLook.ItemMissing, _model.Slot(0).Look);
             AssertEntry(Item(), 0, 0);
             AssertSlot(1, Bash, 10);
 
-            _model.Clear(0);   // item: não é apagado (FR-6)
+            _model.Clear(0);   // item esvazia como skill (SPEC-0026 FR-18)
             _model.Clear(1);
             Sync();
 
-            AssertEntry(Item(), 0, 0);
+            Assert.IsTrue(Hotkeys.Get(0, 0).IsEmpty);
             Assert.IsTrue(Hotkeys.Get(0, 1).IsEmpty);
+            Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(0).Look);
             Assert.AreEqual(HotbarSlotLook.Empty, _model.Slot(1).Look);
         }
 
@@ -489,6 +490,173 @@ namespace Uninarok.World.Tests
             const string Keys = "123456789QWERTYUIOASDFGHJKLZXCVBNM,.";
 
             for (int i = 0; i < Extra; i++) Assert.AreEqual(Keys[i].ToString(), HotbarModel.KeyLabel(i), $"índice {i}");
+        }
+
+        // ---- itens (SPEC-0026 FR-18 a FR-20; PLAN-0026 4.8) ----
+
+        const uint Potion = 501, Card = 4001, Knife = 1201, Arrow = 1750;
+        const uint Hand = 0x0002, Ammo = 0x8000;
+        const byte Healing = 0, WeaponType = 5, CardType = 6, AmmoType = 10;
+
+        static string Potions(int index, int amount) => OwnInventoryTests.Normal(index, Potion, Healing, amount);
+
+        static string Dagger(int index) => OwnInventoryTests.Equip(index, Knife, WeaponType, Hand);
+
+        // Listas soltas (fora de START/END): cada uma sobe a versão do inventário.
+        void Carry(params string[] records) =>
+            _r.Rig.Client.Deliver(new INVENTORY_LIST_NORMAL(Hex("00" + string.Concat(records))));
+
+        void CarryEquip(params string[] records) =>
+            _r.Rig.Client.Deliver(new INVENTORY_LIST_EQUIP(Hex("00" + string.Concat(records))));
+
+        // A resposta do servidor ao uso, com a quantidade que sobrou.
+        void Used(int index, int left) =>
+            _r.Rig.Client.Deliver(new USE_ITEM_ACK(Hex(Le16(index) + Le(Potion) + Le(_r.Own) + Le16(left) + "01")));
+
+        void Worn(int index, uint location) =>
+            _r.Rig.Client.Deliver(new EQUIP_ITEM_ACK(Hex(Le16(index) + Le(location) + Le16(0) + "00")));
+
+        void AssertItemSlot(int index, uint id, int amount)
+        {
+            var s = _model.Slot(index);
+            var look = amount > 0 ? HotbarSlotLook.Item : HotbarSlotLook.ItemMissing;
+            Assert.AreEqual((look, id, amount), (s.Look, s.ItemId, s.Amount), $"slot {index}");
+        }
+
+        void AssertSent(params byte[][] expected)
+        {
+            var sent = _r.Rig.Client.Sent;
+            Assert.AreEqual(expected.Length, sent.Count, "pacotes enviados");
+            for (int i = 0; i < expected.Length; i++) CollectionAssert.AreEqual(expected[i], sent[i].Bytes);
+        }
+
+        byte[] UseItemBytes(int index) => Hex("3904" + Le16(index) + Le(_r.Own));
+
+        static byte[] EquipBytes(int index, uint location) => Hex("9809" + Le16(index) + Le(location));
+
+        [Test, Ignore("pending T6.2")]
+        public void ItemSlot_ShowsTheTotalCarried_WornIncluded()
+        {
+            Open();
+            Carry(Potions(2, 20), Potions(3, 5));
+            CarryEquip(Dagger(5), OwnInventoryTests.Equip(6, Knife, WeaponType, Hand, Hand));
+            Deliver(0, (0, Item()), (1, new HotkeyEntry(HotkeyEntry.TypeItem, Knife, 0)));
+
+            AssertItemSlot(0, Potion, 25);   // o total, não o 3 gravado no atalho (D8)
+            AssertItemSlot(1, Knife, 2);
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void ItemSlot_IsMissingWithNone_AndComesBack()
+        {
+            Open();
+            Deliver(0, (0, Item()));
+            AssertItemSlot(0, Potion, 0);
+
+            Carry(Potions(2, 1));
+            Assert.IsTrue(Sync(), "o inventário mudou");
+            AssertItemSlot(0, Potion, 1);
+
+            Used(2, 0);
+            Assert.IsTrue(Sync());
+            AssertItemSlot(0, Potion, 0);
+
+            Carry(Potions(4, 3));
+            Assert.IsTrue(Sync());
+            AssertItemSlot(0, Potion, 3);
+            Assert.IsFalse(Sync(), "nada mudou");
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void Use_OfAConsumable_UsesTheLowestIndex_WithTheBarsHidden()
+        {
+            Open();
+            Carry(Potions(7, 2), Potions(3, 5));
+            Deliver(0, (Q, Item()));
+            _model.Close();
+
+            Assert.AreEqual(SkillUseResult.NoData, _model.Use(Q), "nenhuma skill foi usada");
+
+            AssertSent(UseItemBytes(3));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void Use_OfEquipment_WearsTheLowestIndexNotWorn()
+        {
+            Open();
+            CarryEquip(Dagger(10), Dagger(5));
+            Deliver(0, (0, new HotkeyEntry(HotkeyEntry.TypeItem, Knife, 0)));
+
+            _model.Use(0);
+            AssertSent(EquipBytes(5, Hand));
+
+            Worn(5, Hand);
+            _r.Rig.Client.ClearRecords();
+            _model.Use(0);
+
+            AssertSent(EquipBytes(10, Hand));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void Use_OfAmmo_WearsIt()
+        {
+            Open();
+            Carry(OwnInventoryTests.Normal(4, Arrow, AmmoType, 100, Ammo));
+            Deliver(0, (0, new HotkeyEntry(HotkeyEntry.TypeItem, Arrow, 0)));
+
+            _model.Use(0);
+
+            AssertSent(EquipBytes(4, Ammo));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void AcceptsItem_OnlyUsableOrEquippable()
+        {
+            Open();
+            Carry(Potions(2, 1), OwnInventoryTests.Normal(3, Arrow, AmmoType, 1, Ammo),
+                OwnInventoryTests.Normal(4, Card, CardType, 1));
+            CarryEquip(Dagger(5));
+            Deliver(0);
+
+            Assert.IsTrue(_model.AcceptsItem(2), "consumível");
+            Assert.IsTrue(_model.AcceptsItem(3), "munição");
+            Assert.IsTrue(_model.AcceptsItem(5), "equipamento");
+            Assert.IsFalse(_model.AcceptsItem(4), "carta");
+            Assert.IsFalse(_model.AcceptsItem(9), "índice vazio");
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void AssignItem_StoresTheId_OnTheCurrentTab()
+        {
+            Open(Bash);
+            Carry(Potions(2, 4));
+            Deliver(0);
+            Deliver(1, (2, Skill(Bash, 10)));
+            _model.SelectTab(1);
+            Sync();
+
+            _model.AssignItem(2, 2);
+            Sync();
+
+            AssertEntry(new HotkeyEntry(HotkeyEntry.TypeItem, Potion, 0), 1, 2);
+            Assert.IsTrue(Hotkeys.Get(0, 2).IsEmpty);
+            AssertItemSlot(2, Potion, 4);
+            Assert.AreEqual(1, _r.Rig.Client.SentCount(PacketIds.HOTKEY_CHANGE));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void AssignItem_OfARefusedItem_ChangesNothing()
+        {
+            Open();
+            Carry(OwnInventoryTests.Normal(4, Card, CardType, 1));
+            Deliver(0);
+
+            _model.AssignItem(0, 4);
+            _model.AssignItem(1, 9);
+
+            Assert.IsTrue(Hotkeys.Get(0, 0).IsEmpty);
+            Assert.IsTrue(Hotkeys.Get(0, 1).IsEmpty);
+            AssertSent();
         }
 
         // ---- estado ----

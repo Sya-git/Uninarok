@@ -40,6 +40,9 @@ namespace Uninarok.World
         public bool SetSkill(int tab, int index, int skillId, int level) =>
             CanSend(tab, index) && Put(tab, index, new HotkeyEntry(HotkeyEntry.TypeSkill, (uint)skillId, (short)level));
 
+        /// <summary>Põe o item no slot. Stub até a T6.2 (PLAN-0026 4.8).</summary>
+        public bool SetItem(int tab, int index, uint itemId) => false;
+
         /// <summary>Esvazia o slot, só se a entrada é skill.</summary>
         public bool Clear(int tab, int index) =>
             CanSend(tab, index) && _entries[At(tab, index)].IsSkill && Put(tab, index, default);

@@ -210,6 +210,14 @@ namespace Uninarok.World
             _session.Hotkeys.SetSkill(_tab, index, skillId, level);
         }
 
+        /// <summary>O item pode ir para um slot. Stub até a T6.2 (PLAN-0026 4.8).</summary>
+        public bool AcceptsItem(ushort inventoryIndex) => false;
+
+        /// <summary>Põe o item no slot da versão atual. Stub até a T6.2 (PLAN-0026 4.8).</summary>
+        public void AssignItem(int index, ushort inventoryIndex)
+        {
+        }
+
         public void Swap(int a, int b) => _session?.Hotkeys.Swap(_tab, a, b);
 
         public void Clear(int index) => _session?.Hotkeys.Clear(_tab, index);

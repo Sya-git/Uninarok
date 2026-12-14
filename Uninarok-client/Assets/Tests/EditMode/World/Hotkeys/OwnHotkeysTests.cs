@@ -230,14 +230,61 @@ namespace Uninarok.World.Tests
             AssertSent(Change(0, 2, default));
         }
 
-        [Test]
-        public void Clear_OfAnItem_DoesNothing()
+        // SPEC-0026 FR-18: o slot de item se esvazia como o de skill.
+        [Test, Ignore("pending T6.2")]
+        public void Clear_OfAnItem_EmptiesAndSends()
         {
             Deliver(0, (2, ItemEntry));
 
-            Assert.IsFalse(Hotkeys.Clear(0, 2));
+            Assert.IsTrue(Hotkeys.Clear(0, 2));
 
-            AssertEntry(ItemEntry, 0, 2);
+            Assert.IsTrue(Hotkeys.Get(0, 2).IsEmpty);
+            Assert.IsFalse(Hotkeys.Clear(0, 2), "já vazio");
+            AssertSent(Change(0, 2, default));
+        }
+
+        // ---- itens (SPEC-0026 FR-18; PLAN-0026 4.8, D8) ----
+
+        [Ignore("pending T6.2")]
+        [TestCase(0, 0)]
+        [TestCase(0, 37)]
+        [TestCase(1, 36)]
+        public void SetItem_StoresTheIdWithCountZero_AndSendsOneChange(int tab, int index)
+        {
+            Deliver(0);
+            int version = Hotkeys.Version;
+            var expected = new HotkeyEntry(HotkeyEntry.TypeItem, Potion, 0);
+
+            Assert.IsTrue(Hotkeys.SetItem(tab, index, Potion));
+            Assert.IsTrue(Hotkeys.SetItem(tab, index, Potion), "igual: nada é enviado");
+
+            AssertEntry(expected, tab, index);
+            Assert.AreNotEqual(version, Hotkeys.Version);
+            AssertSent(Change(tab, index, expected));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void SetItem_ReplacesASkill()
+        {
+            Deliver(0, (0, BashEntry));
+            var expected = new HotkeyEntry(HotkeyEntry.TypeItem, Potion, 0);
+
+            Assert.IsTrue(Hotkeys.SetItem(0, 0, Potion));
+
+            AssertEntry(expected, 0, 0);
+            AssertSent(Change(0, 0, expected));
+        }
+
+        [Test, Ignore("pending T6.2")]
+        public void SetItem_BeforeReceivedOrOutOfRange_SendsNothing()
+        {
+            Assert.IsFalse(Hotkeys.SetItem(0, 0, Potion), "sem a aba 0");
+
+            Deliver(0);
+            Assert.IsFalse(Hotkeys.SetItem(0, OwnHotkeys.PerTab, Potion));
+            Assert.IsFalse(Hotkeys.SetItem(OwnHotkeys.Tabs, 0, Potion));
+
+            Assert.IsTrue(Hotkeys.Get(1, 0).IsEmpty);
             AssertSent();
         }
 
