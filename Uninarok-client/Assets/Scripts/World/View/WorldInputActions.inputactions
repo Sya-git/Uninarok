@@ -127,6 +127,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "ChatHeight",
+                    "type": "Button",
+                    "id": "e355467d-c1b3-4016-bf13-fbeaeee14042",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "DialogSpace",
                     "type": "Button",
                     "id": "6b1fd160-b48c-4834-b14c-e201c607ba53",
@@ -837,6 +847,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "HotbarFunction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "83912169-199a-4c3e-8817-6cd613cba5ee",
+                    "path": "<Keyboard>/f10",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChatHeight",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -18,12 +18,22 @@ namespace Uninarok.World.UI.Chat
         const float BottomOfTheArea = 100000f;
 
         readonly VisualElement _lines;
+        readonly AnchoredPositions _positions;
+        UiDragMover _mover;
 
         public VisualElement Root { get; }
         public TextField Message { get; }
+        /// <summary>FR-5: o botão que cicla as alturas.</summary>
+        public Button HeightButton { get; }
+        /// <summary>FR-5: a borda superior, que se arrasta.</summary>
+        public VisualElement ResizeHandle { get; }
+        /// <summary>Altura do histórico; a da janela é esta mais a barra e as margens.</summary>
+        public float Height { get; private set; }
 
-        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles, ChatSkin skin)
+        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles, ChatSkin skin,
+            float height)
         {
+            _positions = new AnchoredPositions(positions);
             Root = new VisualElement { name = "chat-window" };
             Root.AddToClassList("chat-window");
             Root.AddToClassList("ui-blocks-world");
@@ -38,6 +48,8 @@ namespace Uninarok.World.UI.Chat
             _lines = new VisualElement { name = "chat-lines", pickingMode = PickingMode.Ignore };
             _lines.AddToClassList("chat-window__lines");
             history.Add(_lines);
+            Height = height;
+            _lines.style.height = height;
 
             Message = new TextField { maxLength = MessageMaxLength };
             Message.AddToClassList(UiWorldBinder.ChatFieldClass);
@@ -53,6 +65,8 @@ namespace Uninarok.World.UI.Chat
             var bar = new VisualElement { name = "chat-bar", pickingMode = PickingMode.Ignore };
             bar.AddToClassList("chat-window__bar");
             bar.Add(Message);
+            HeightButton = CreateHeightButton(skin);
+            bar.Add(HeightButton);
             Root.Add(bar);
             if (skin != null)
             {
@@ -60,8 +74,57 @@ namespace Uninarok.World.UI.Chat
                 Paint(Message.Q(TextField.textInputUssName), skin.InputRight);
             }
 
+            // Por último, para ficar por cima do histórico.
+            ResizeHandle = new VisualElement { name = "chat-resize" };
+            ResizeHandle.AddToClassList("chat-window__resize");
+            Root.Add(ResizeHandle);
+
             layer.Add(Root);
-            Root.AddManipulator(new UiDragMover(Root, PositionId, positions, new Vector2(0f, BottomOfTheArea)));
+            AddMover();
+        }
+
+        // FR-5: a borda de baixo fica onde está e é a de cima que anda. A posição do UiDragMover é o canto de cima e ele não
+        // tem como ser movido de fora: troca-se o mover por um que já nasce no lugar novo.
+        public void Resize(float height)
+        {
+            if (height == Height) return;
+
+            var moved = new Vector2(Root.style.left.value.value, Root.style.top.value.value - (height - Height));
+            Height = height;
+            _lines.style.height = height;
+            Root.RemoveManipulator(_mover);
+            _positions.Next = moved;
+            AddMover();
+            _positions.Next = null;
+        }
+
+        // Só grava o lugar de quem já foi arrastado: a janela nunca movida continua presa ao canto inferior.
+        public void SavePosition()
+        {
+            if (_positions.TryLoad(PositionId, out _))
+                _positions.Save(PositionId, new Vector2(Root.style.left.value.value, Root.style.top.value.value));
+        }
+
+        void AddMover()
+        {
+            _mover = new UiDragMover(Root, PositionId, _positions, new Vector2(0f, BottomOfTheArea));
+            Root.AddManipulator(_mover);
+        }
+
+        // O botão estreito da barra (dialog_btn0 a 2); sem as peças, o desenho do Chat.uss. Não rouba o foco do campo.
+        static Button CreateHeightButton(ChatSkin skin)
+        {
+            var button = new Button { name = "chat-height", focusable = false };
+            button.AddToClassList("chat-window__height");
+            if (skin == null || skin.BarButtonNormal == null) return button;
+
+            button.AddToClassList("chat-window__height--skinned");
+            Paint(button, skin.BarButtonNormal);
+            button.RegisterCallback<PointerEnterEvent>(_ => Paint(button, skin.BarButtonOver));
+            button.RegisterCallback<PointerLeaveEvent>(_ => Paint(button, skin.BarButtonNormal));
+            button.RegisterCallback<PointerDownEvent>(_ => Paint(button, skin.BarButtonPressed), TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerUpEvent>(_ => Paint(button, skin.BarButtonOver), TrickleDown.TrickleDown);
+            return button;
         }
 
         public bool Shown
@@ -157,5 +220,25 @@ namespace Uninarok.World.UI.Chat
         static bool IsBreak(char c) => c == '\r' || c == '\n' || c == '\t' || c == '\u2028' || c == '\u2029';
 
         static bool IsDirty(char c) => char.IsControl(c) || IsBreak(c);
+
+        // As posições de verdade, com a que um mover recém-criado deve assumir sem nada ser gravado.
+        sealed class AnchoredPositions : IWindowPositionStore
+        {
+            readonly IWindowPositionStore _saved;
+
+            public Vector2? Next;
+
+            public AnchoredPositions(IWindowPositionStore saved) => _saved = saved;
+
+            public bool TryLoad(string id, out Vector2 position)
+            {
+                if (!Next.HasValue) return _saved.TryLoad(id, out position);
+
+                position = Next.Value;
+                return true;
+            }
+
+            public void Save(string id, Vector2 position) => _saved.Save(id, position);
+        }
     }
 }

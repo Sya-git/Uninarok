@@ -11,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-3, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-3, FR-5, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -23,6 +23,7 @@ namespace Uninarok.World.UI.Chat
         const int EscapePriority = 9;
         // A aba na tela; a troca de abas é da T4.6.
         const int Tab = 0;
+        const string HeightActionName = "World/ChatHeight";
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -32,9 +33,13 @@ namespace Uninarok.World.UI.Chat
         public StyleSheet Style;
         /// <summary><c>Data/UI/ChatSkin.asset</c>.</summary>
         public ChatSkin Skin;
+        /// <summary><c>Data/UI/ChatSettings.asset</c>.</summary>
+        public ChatSettings Settings;
 
         ChatWindowView _view;
         PlayerPrefsChatPrefs _prefs;
+        InputAction _heightAction;
+        float[] _heights;
         // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
@@ -43,11 +48,18 @@ namespace Uninarok.World.UI.Chat
         ItemDatabase _items;
         bool _destroyed;
 
-        /// <summary>FR-5: a janela não escondida pelo jogador.</summary>
-        public bool WindowVisible { get; set; } = true;
+        /// <summary>FR-5: a janela não escondida pelo jogador; lembrado neste computador.</summary>
+        public bool WindowVisible
+        {
+            get => !Prefs.Hidden;
+            set => Prefs.Hidden = !value;
+        }
+
+        // O PlayerPrefs não pode ser lido na construção do componente.
+        PlayerPrefsChatPrefs Prefs => _prefs ??= new PlayerPrefsChatPrefs();
 
         // FR-33: com a janela escondida (ou fora do jogo) vale o modo do Enter.
-        bool AlwaysFocused => _view.Shown && _prefs.AlwaysFocus;
+        bool AlwaysFocused => _view.Shown && Prefs.AlwaysFocus;
 
         void Start()
         {
@@ -58,9 +70,17 @@ namespace Uninarok.World.UI.Chat
                 return;
             }
 
-            _prefs = new PlayerPrefsChatPrefs();
             if (Skin == null) Debug.LogWarning("[World] chat binder without ChatSkin: the chat is drawn by Chat.uss only");
-            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style, Skin);
+            if (Settings == null) Debug.LogWarning("[World] chat binder without ChatSettings: default chat heights");
+            _heights = Settings != null && Settings.Heights != null && Settings.Heights.Length > 0
+                ? Settings.Heights
+                : ChatSettings.DefaultHeights;
+            float height = Prefs.Height > 0f ? ClampHeight(Prefs.Height) : _heights[0];
+            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style, Skin, height);
+            _view.HeightButton.clicked += CycleHeight;
+            _view.ResizeHandle.AddManipulator(new ChatHeightDrag(() => _view.Height,
+                dragged => _view.Resize(ClampHeight(dragged)), SaveHeight));
+            _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
                 () => _listened?.Chat.SentLines));
             World.WorldLeft += OnWorldLeft;
@@ -79,6 +99,7 @@ namespace Uninarok.World.UI.Chat
         {
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
+            ReadHeightKey();
             _view.Shown = Ui.InGame && WindowVisible;
         }
 
@@ -112,7 +133,7 @@ namespace Uninarok.World.UI.Chat
             if (session == null) return;
 
             session.Chat.UseTexts(Message, ItemName);
-            session.Chat.UsePrefs(_prefs);
+            session.Chat.UsePrefs(Prefs);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             session.Chat.Log.Added += OnLineAdded;
@@ -137,6 +158,53 @@ namespace Uninarok.World.UI.Chat
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
 
         string ItemName(uint id, bool identified) => _items?.Name(id, identified);
+
+        // ---- altura e visibilidade ----
+
+        // FR-5: F10 cicla a altura e Alt+F10 esconde e mostra; valem também digitando. Com Ctrl a tecla é de outro atalho
+        // (AltGr, HUD de dev).
+        void ReadHeightKey()
+        {
+            if (_heightAction == null || !_heightAction.WasPressedThisFrame() || !Ui.ShortcutsAllowed) return;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || keyboard.ctrlKey.isPressed) return;
+
+            if (keyboard.altKey.isPressed) WindowVisible = !WindowVisible;
+            else if (WindowVisible) CycleHeight();
+        }
+
+        // O próximo passo acima da altura atual (que pode ter sido arrastada); depois do maior, o menor.
+        void CycleHeight()
+        {
+            float smallest = float.MaxValue, next = float.MaxValue;
+            foreach (float step in _heights)
+            {
+                smallest = Mathf.Min(smallest, step);
+                if (step > _view.Height + 0.5f) next = Mathf.Min(next, step);
+            }
+
+            _view.Resize(next < float.MaxValue ? next : smallest);
+            SaveHeight();
+        }
+
+        float ClampHeight(float height)
+        {
+            float smallest = float.MaxValue, largest = float.MinValue;
+            foreach (float step in _heights)
+            {
+                smallest = Mathf.Min(smallest, step);
+                largest = Mathf.Max(largest, step);
+            }
+
+            return Mathf.Clamp(height, smallest, largest);
+        }
+
+        void SaveHeight()
+        {
+            Prefs.Height = _view.Height;
+            _view.SavePosition();
+        }
 
         // ---- teclado ----
 

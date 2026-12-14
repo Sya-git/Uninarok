@@ -112,7 +112,7 @@
 - [x] **T4.3** [core] Aplicar o `ChatSkin` e o `Chat.uss` à janela; cores por `ChatKind` (própria verde, outros brancos, sussurro amarelo, aviso, ganho e erro em cores próprias); linhas de jogador com `enableRichText = false`; linhas `Markup` passam por `RoColorText.ToRichText`. Plan §4.6. (FR-7)
   *Done when:* `ChatWindowPlayTests` de cor mostra a própria fala verde e um sussurro amarelo.
 
-- [ ] **T4.4** [core] Implementar `ChatSettings` (asset `Data/UI/ChatSettings.asset`: `Heights`, `AnnouncementSeconds` 5, `BalloonSeconds` 5, `ButtonSound`); altura em 3 passos com `F10` e botão, borda superior arrastável (`PointerManipulator` próprio), `Alt+F10` esconde e mostra; altura e visibilidade em `PlayerPrefs`. Plan §4.6 e §4.5. (FR-5)
+- [x] **T4.4** [core] Implementar `ChatSettings` (asset `Data/UI/ChatSettings.asset`: `Heights`, `AnnouncementSeconds` 5, `BalloonSeconds` 5, `ButtonSound`); altura em 3 passos com `F10` e botão, borda superior arrastável (`PointerManipulator` próprio), `Alt+F10` esconde e mostra; altura e visibilidade em `PlayerPrefs`. Plan §4.6 e §4.5. (FR-5)
   *Done when:* `ChatPrefsTests` de altura e ida e volta passa; `ChatWindowPlayTests` de altura passa.
 
 - [ ] **T4.5** [core] Implementar `UiContextMenu` em `Uninarok.UI` (`Show`, `Hide`, `UiMenuItem`), com o fundo de tela inteira, `ui-blocks-world`, fecha ao escolher, ao clicar fora (sem chegar ao mundo) e no `Esc` (prioridade 1, registrada pelo `ChatBinder`). Plan §4.6. (FR-6, FR-35, FR-36)

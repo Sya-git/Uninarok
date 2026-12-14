@@ -1,5 +1,5 @@
 /* SPEC-0022 FR-1, FR-7 (PLAN-0022 4.6): a janela mínima do chat. As imagens do cliente original vêm do ChatSkin, postas pelo
-   ChatWindowView; aqui ficam as medidas, as cores e o desenho que vale sem elas. As alturas entram com o ChatSettings (T4.4).
+   ChatWindowView; aqui ficam as medidas, as cores e o desenho que vale sem elas. A altura do histórico vem do ChatSettings.
    Medidas em pixels de escala 1. */
 .chat-window {
     position: absolute;
@@ -30,7 +30,6 @@
 
 /* As linhas mais novas ficam embaixo; as que não cabem saem por cima. */
 .chat-window__lines {
-    height: 128px;
     overflow: hidden;
     justify-content: flex-end;
 }
@@ -74,6 +73,28 @@
     height: 24px;
     margin-top: 4px;
     padding: 0 4px;
+}
+
+/* A borda superior, que se arrasta para mudar a altura. */
+.chat-window__resize {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 5px;
+}
+
+.chat-window__height {
+    width: 8px;
+    height: 18px;
+    margin: 0 0 0 3px;
+    padding: 0;
+    border-width: 0;
+    background-color: rgb(125, 160, 230);
+}
+
+.chat-window__height--skinned {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .chat-window__field {

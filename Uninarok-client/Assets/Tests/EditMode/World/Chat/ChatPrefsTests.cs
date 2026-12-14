@@ -109,7 +109,7 @@ namespace Uninarok.World.Tests
 
         // ---- altura e visibilidade (T4.4) ----
 
-        [Test, Ignore("pending T4.4")]
+        [Test]
         public void HeightAndVisibility_SurviveReopening()
         {
             object prefs = NewPrefs();

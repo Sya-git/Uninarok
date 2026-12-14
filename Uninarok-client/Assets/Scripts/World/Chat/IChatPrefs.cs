@@ -7,5 +7,11 @@ namespace Uninarok.World.Chat
     {
         /// <summary>FR-32: campo de mensagem sempre focado; falso, o modo do Enter.</summary>
         bool AlwaysFocus { get; set; }
+
+        /// <summary>FR-5: altura do histórico da janela; 0, nenhuma escolhida ainda.</summary>
+        float Height { get; set; }
+
+        /// <summary>FR-5: janela escondida pelo jogador.</summary>
+        bool Hidden { get; set; }
     }
 }

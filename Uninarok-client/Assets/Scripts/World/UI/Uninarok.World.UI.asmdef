@@ -8,6 +8,7 @@
         "Uninarok.SkillData",
         "Uninarok.Map",
         "Uninarok.UI",
+        "Uninarok.Audio",
         "Uninarok.CameraRig",
         "Unity.InputSystem",
         "Uninarok.SpriteCatalog",

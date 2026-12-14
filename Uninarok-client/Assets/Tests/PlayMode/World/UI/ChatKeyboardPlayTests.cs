@@ -772,7 +772,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0f, window.layout.x, 1f, "FR-1: à esquerda");
             Assert.AreEqual(_root.HudLayer.layout.height, window.layout.yMax, 1f, "FR-1: embaixo");
             Assert.IsTrue(window.ClassListContains("ui-blocks-world"));
-            Assert.IsNull(window.Q<Button>(), "sem X");
+            Assert.IsNull(window.Q<Button>("window-close"), "sem X");
 
             yield return Tap(_keyboard.escapeKey);
             Assert.AreEqual(DisplayStyle.Flex, window.resolvedStyle.display);

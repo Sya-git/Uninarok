@@ -58,7 +58,7 @@ namespace Uninarok.World.PlayTests
 
         float WindowHeight => Window.layout.height;
 
-        [UnityTest, Ignore("pending T4.4")]
+        [UnityTest]
         public IEnumerator Height_F10AndTheButton_CycleTheThreeSteps()
         {
             yield return InGameWithChat();
@@ -76,7 +76,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(Heights[2] - Heights[1], sorted[2] - sorted[1], 1f);
         }
 
-        [UnityTest, Ignore("pending T4.4")]
+        [UnityTest]
         public IEnumerator Height_TheTopBorderDrags_BetweenTheSmallestAndTheLargest_AndIsRemembered()
         {
             yield return InGameWithChat();
@@ -102,7 +102,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(dragged, WindowHeight, 1f, "FR-5: lembrada");
         }
 
-        [UnityTest, Ignore("pending T4.4")]
+        [UnityTest]
         public IEnumerator AltF10_HidesAndShowsTheWindow_AndIsRemembered()
         {
             yield return InGameWithChat();
