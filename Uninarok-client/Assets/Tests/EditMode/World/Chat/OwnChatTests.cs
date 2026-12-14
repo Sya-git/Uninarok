@@ -385,6 +385,18 @@ namespace Uninarok.World.Tests
 
         string[] RecentTargets() => ((IEnumerable)ChatKit.Get(Chat.Chat, "RecentTargets")).Cast<string>().ToArray();
 
+        [Test]
+        public void SentLines_KeepsTheLast50_AndResetForgetsThem()
+        {
+            for (int i = 1; i <= 51; i++) Chat.Submit("fala" + i, null);
+
+            var lines = ((IEnumerable)ChatKit.Get(Chat.Chat, "SentLines")).Cast<string>().ToArray();
+            CollectionAssert.AreEqual(Enumerable.Range(2, 50).Select(i => "fala" + i).ToArray(), lines, "FR-3");
+
+            ChatKit.Call(Chat.Chat, "Reset");
+            CollectionAssert.IsEmpty((IEnumerable)ChatKit.Get(Chat.Chat, "SentLines"));
+        }
+
         // ---- anúncio (FR-14, T4.11) ----
 
         [TestCase(0x009A, Ignore = "pending T4.11")]

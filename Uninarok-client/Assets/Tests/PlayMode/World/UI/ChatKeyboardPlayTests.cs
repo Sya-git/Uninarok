@@ -564,7 +564,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(new string('é', 100), field.value);
         }
 
-        [UnityTest, Ignore("pending T3.4")]
+        [UnityTest]
         public IEnumerator Arrows_BringBackTheSentMessages()
         {
             yield return InGameWithChat();
@@ -580,6 +580,14 @@ namespace Uninarok.World.PlayTests
             yield return Key(field, '\0', KeyCode.DownArrow);
             Assert.AreEqual("segunda", field.value);
             Assert.AreEqual(2, Sent(PacketIds.GLOBAL_CHAT), "trazer não envia");
+
+            yield return Key(field, '\0', KeyCode.DownArrow);
+            Assert.AreEqual(string.Empty, field.value, "depois da mais nova, o que havia no campo");
+            field.value = "rascunho";
+            yield return Key(field, '\0', KeyCode.UpArrow);
+            Assert.AreEqual("segunda", field.value);
+            yield return Key(field, '\0', KeyCode.DownArrow);
+            Assert.AreEqual("rascunho", field.value);
         }
 
         // ---- modo sempre focado (T3.5) ----

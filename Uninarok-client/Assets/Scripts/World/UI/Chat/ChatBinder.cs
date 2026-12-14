@@ -52,7 +52,8 @@ namespace Uninarok.World.UI.Chat
             }
 
             _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style);
-            _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen));
+            _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
+                () => _listened?.Chat.SentLines));
             World.WorldLeft += OnWorldLeft;
             // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
             Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);

@@ -28,6 +28,7 @@ namespace Uninarok.World.Chat
         // O autotrade responde sem WHISPER_ACK: o destino velho sai da fila para não casar com o ack seguinte.
         const long AckTimeoutMs = 5000;
         const int MaxRecentTargets = 10;
+        const int MaxSentLines = 50;
 
         readonly WorldSession _session;
         readonly INetworkClient _client;
@@ -38,6 +39,7 @@ namespace Uninarok.World.Chat
         // Sussurros enviados à espera do ack, que não traz o nome: o servidor responde na ordem dos envios.
         readonly Queue<(string Name, string Text, long SentAtMs)> _awaitingAck = new Queue<(string, string, long)>();
         readonly List<string> _recentTargets = new List<string>(); // o mais novo primeiro
+        readonly List<string> _sentLines = new List<string>();     // o mais antigo primeiro
 
         // Nomes de /ex e /in à espera do 0x00D1, que não traz o nome: o servidor responde a todos, na ordem dos envios.
         readonly Queue<string> _awaitingIgnoreAck = new Queue<string>();
@@ -108,6 +110,9 @@ namespace Uninarok.World.Chat
         /// <summary>Os últimos 10 destinatários de sussurro da sessão, do mais novo ao mais antigo (FR-10).</summary>
         public IReadOnlyList<string> RecentTargets => _recentTargets;
 
+        /// <summary>As últimas 50 linhas enviadas da sessão, da mais antiga à mais nova: as setas do campo (FR-3).</summary>
+        public IReadOnlyList<string> SentLines => _sentLines;
+
         /// <summary>
         /// Os textos dos dados do cliente: a mensagem por id (null quando não existe) e o nome do item por id e identificação.
         /// </summary>
@@ -124,6 +129,8 @@ namespace Uninarok.World.Chat
         public void Submit(string line, string whisperTo)
         {
             if (string.IsNullOrEmpty(line)) return;
+            _sentLines.Add(line);
+            if (_sentLines.Count > MaxSentLines) _sentLines.RemoveAt(0);
             while (line.Contains(TooManySpaces)) line = line.Replace(TooManySpaces, MostSpaces);
 
             if (line[0] == '/') RunCommand(line);
@@ -226,6 +233,7 @@ namespace Uninarok.World.Chat
             Log.ClearLines();
             _awaitingAck.Clear();
             _recentTargets.Clear();
+            _sentLines.Clear();
             _awaitingIgnoreAck.Clear();
         }
 
