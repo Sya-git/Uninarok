@@ -31,7 +31,7 @@ namespace Uninarok.World.PlayTests
             yield return Click(Backdrop);
         }
 
-        [UnityTest, Ignore("pending T4.9")]
+        [UnityTest]
         public IEnumerator ButtonSound_PlaysTheCueOfTheSettings_AsAUiSound()
         {
             yield return InGameWithChat();
@@ -43,12 +43,14 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, _sounds.Calls.Count);
         }
 
-        [UnityTest, Ignore("pending T4.9")]
+        [UnityTest]
         public IEnumerator ButtonSound_WithoutTheCue_WarnsAndPlaysNothing()
         {
             SetSetting("ButtonSound", null);
+            yield return InGame();
+            // Os logs esperados são consumidos em ordem: o do binder vem depois do aviso de mapa do InGame.
             LogAssert.Expect(LogType.Warning, new Regex("(?i)sound|som|cue"));
-            yield return InGameWithChat();
+            yield return AddChat();
             _sounds.Clear();
 
             Call(_chat, "PlayButtonSound");

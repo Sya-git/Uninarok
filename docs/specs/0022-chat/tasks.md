@@ -127,7 +127,7 @@
 - [x] **T4.8** [core] Implementar a conversa 1:1: `WhisperWindows` reaproveitadas por vaga (`chat.whisper.1..N`), `ChatBinder.OpenWhisper(name)` (já aberta vem à frente), histórico próprio de 400, campo com `ui-chat-field--aux`; campo de destinatário (23 caracteres), `Tab` alterna, botão com os últimos destinatários (escolher preenche o campo, não abre a 1:1). Plan §4.6 e D12. (FR-10, FR-11)
   *Done when:* `ChatWindowPlayTests` de 1:1 passa (a resposta aparece na mesma janela) e de sussurro a nome offline mostra o aviso; o botão de destinatários não abre a 1:1.
 
-- [ ] **T4.9** [core] Ligar o som de botão: `ChatSettings.ButtonSound` (cue `Audio/버튼소리.wav.asset`), `SoundSystem.Centre` via `ISoundCentre.PlayUi`, `Uninarok.World.UI` referencia `Uninarok.Audio`; sem o cue, `LogWarning` e nenhum som. Plan §4.6 e D13. (FR-11)
+- [x] **T4.9** [core] Ligar o som de botão: `ChatSettings.ButtonSound` (cue `Audio/버튼소리.wav.asset`), `SoundSystem.Centre` via `ISoundCentre.PlayUi`, `Uninarok.World.UI` referencia `Uninarok.Audio`; sem o cue, `LogWarning` e nenhum som. Plan §4.6 e D13. (FR-11)
   *Done when:* `ChatSoundTests` com `FakeSoundCentre` passa para o toque de botão e o cue ausente gera `LogWarning` sem som.
 
 - [ ] **T4.10** [core] Implementar a opção "Abrir janela ao receber sussurro" (desligada por padrão, lembrada, no menu do botão de destinatários) e o som para sussurro de nome sem janela aberta quando a opção está ligada. Plan §4.6 e §8 (local a confirmar). (FR-11)

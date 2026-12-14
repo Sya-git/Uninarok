@@ -5,6 +5,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
+using Uninarok.Audio;
 using Uninarok.ClientData;
 using Uninarok.UI;
 using Uninarok.World.Chat;
@@ -49,6 +50,7 @@ namespace Uninarok.World.UI.Chat
         AsyncOperationHandle<ItemDatabase> _itemLoad;
         ClientMessageTable _messages;
         ItemDatabase _items;
+        ISoundCentre _sounds;
         bool _destroyed;
 
         /// <summary>FR-5: a janela não escondida pelo jogador; lembrado neste computador.</summary>
@@ -60,6 +62,13 @@ namespace Uninarok.World.UI.Chat
 
         /// <summary>FR-11: abre a conversa 1:1 com <paramref name="name"/>; já aberta, vem à frente.</summary>
         public void OpenWhisper(string name) => _whispers?.Open(name);
+
+        /// <summary>O centro de som do jogo; os testes trocam por um falso.</summary>
+        internal ISoundCentre Sounds
+        {
+            get => _sounds ?? SoundSystem.Centre;
+            set => _sounds = value;
+        }
 
         // O PlayerPrefs não pode ser lido na construção do componente.
         PlayerPrefsChatPrefs Prefs => _prefs ??= new PlayerPrefsChatPrefs();
@@ -78,6 +87,8 @@ namespace Uninarok.World.UI.Chat
 
             if (Skin == null) Debug.LogWarning("[World] chat binder without ChatSkin: the chat is drawn by Chat.uss only");
             if (Settings == null) Debug.LogWarning("[World] chat binder without ChatSettings: default chat heights");
+            if (Settings == null || Settings.ButtonSound == null)
+                Debug.LogWarning("[World] chat binder without button sound cue (ChatSettings.ButtonSound): the chat is silent");
             _heights = Settings != null && Settings.Heights != null && Settings.Heights.Length > 0
                 ? Settings.Heights
                 : ChatSettings.DefaultHeights;
@@ -257,6 +268,14 @@ namespace Uninarok.World.UI.Chat
         void Send(string text, string whisperTo) => _listened?.Chat.Submit(text, whisperTo);
 
         IReadOnlyList<string> SentLines() => _listened?.Chat.SentLines;
+
+        // ---- som ----
+
+        // FR-11, FR-37; PLAN-0022 4.6, D13: o som de botão. Sem o cue (avisado no Start) não toca nada.
+        internal void PlayButtonSound()
+        {
+            if (Settings != null && Settings.ButtonSound != null) Sounds.PlayUi(Settings.ButtonSound);
+        }
 
         // ---- teclado ----
 
