@@ -137,7 +137,7 @@
 - [x] **T7.1** [core] Ligação na cena `Bootstrap` (plano §7, ONDA-1 §8), com a `main` já integrada: `InventoryBinder` com `World`, `Ui`, `Root`, `Input`, `Style` e `Skin` (`InventorySkin.asset`); campos novos do `HotbarBinder`; `Inventory.uss` no `UiRoot`. (FR-1, FR-18)
   *Done when:* a cena abre sem campos `Missing` nos componentes novos e `Logs/Editor.log` não ganhou aviso novo.
 
-- [ ] **T7.2** [core] `InventoryAllocationPlayTests` (PlayMode, plano §6): inventário cheio, janela e barras paradas por N frames, com 0 B de alocação por frame. (FR-3, FR-6)
+- [x] **T7.2** [core] `InventoryAllocationPlayTests` (PlayMode, plano §6): inventário cheio, janela e barras paradas por N frames, com 0 B de alocação por frame. (FR-3, FR-6)
   *Done when:* o teste passa com 0 B por frame.
 
 - [ ] **T7.3** [quick] Rodar só os grupos de teste desta spec (EditMode: pacotes, `OwnInventoryTests`, `OwnSkillUseTests`, peso, `InventoryWindowModelTests`, `UiResizerTests`, importadores, `OwnHotkeysTests`, `HotbarModelTests`, `DevToolsTests`; PlayMode: os das fases 4 a 7) e conferir `Logs/Editor.log` sem aviso novo. (FR-1 a FR-20)
