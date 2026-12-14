@@ -32,7 +32,7 @@ namespace Uninarok.World.UI.Chat
         const string PanelsActionName = "World/ChatPanels";
         const string MacroActionName = "World/Macro";
         // A ordem dos bindings de ChatPanels: L, M, C.
-        const int MacroPanelKey = 1;
+        const int MacroPanelKey = 1, RoomPanelKey = 2;
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -49,6 +49,7 @@ namespace Uninarok.World.UI.Chat
         ChatTabs _tabs;
         WhisperWindows _whispers;
         MacroWindow _macros;
+        RoomCreateWindow _roomCreate;
         AnnouncementView _announcement;
         BalloonsView _balloons;
         EmoteView _emotes;
@@ -139,6 +140,7 @@ namespace Uninarok.World.UI.Chat
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
             _macros = new MacroWindow(Root, Style, Prefs);
+            _roomCreate = new RoomCreateWindow(Root, Style, Skin, () => _listened?.Rooms);
             if (Input != null && Input.Actions != null)
             {
                 HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);
@@ -219,6 +221,12 @@ namespace Uninarok.World.UI.Chat
             session.Chat.UsePrefs(Prefs);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
+            // FR-23: o comando abre uma janela, que o assembly do mundo não conhece.
+            session.Chat.Commands.Add("/chat", "abre a criação de sala de chat (também Alt+C)", _ =>
+            {
+                _roomCreate.Open();
+                return null;
+            });
             session.Chat.Log.Added += OnLineAdded;
             session.Chat.Whispered += OnWhispered;
             session.Chat.Announced += OnAnnounced;
@@ -300,8 +308,8 @@ namespace Uninarok.World.UI.Chat
 
         // ---- painéis e macros ----
 
-        // FR-22; PLAN-0022 4.5, 4.8: Alt+M abre e fecha os macros, e Alt+1 a Alt+0 entram no chat como se digitados; valem
-        // também digitando. Com Ctrl é o AltGr ou um atalho de dev.
+        // FR-22, FR-23; PLAN-0022 4.5, 4.8: Alt+M abre e fecha os macros, Alt+C a criação de sala, e Alt+1 a Alt+0 entram no
+        // chat como se digitados; valem também digitando. Com Ctrl é o AltGr ou um atalho de dev.
         void ReadAltKeys()
         {
             if (!Ui.ShortcutsAllowed) return;
@@ -311,6 +319,9 @@ namespace Uninarok.World.UI.Chat
 
             KeyControl macros = _panelKeys[MacroPanelKey];
             if (macros != null && macros.wasPressedThisFrame) _macros.Toggle();
+
+            KeyControl room = _panelKeys[RoomPanelKey];
+            if (room != null && room.wasPressedThisFrame) _roomCreate.Toggle();
 
             for (int slot = 0; slot < _macroKeys.Length; slot++)
             {
@@ -458,6 +469,7 @@ namespace Uninarok.World.UI.Chat
             }
             // O campo de 1:1 vale também com a janela do chat escondida.
             if (_whispers.TrySubmit(focused)) return true;
+            if (_roomCreate.TrySubmit(focused)) return true;
             if (focused != null || !_view.Shown) return false;
 
             _view.Message.Focus();
@@ -511,6 +523,7 @@ namespace Uninarok.World.UI.Chat
             _view.Recipient.Blur();
             _view.Recipient.value = string.Empty;
             _whispers.Reset();
+            _roomCreate.Close();
             _announcement.Hide();
             _balloons.Clear();
             _emotes.Clear();
@@ -552,6 +565,7 @@ namespace Uninarok.World.UI.Chat
             // Um Start interrompido no meio deixa parte nula.
             _whispers?.Dispose();
             _macros?.Dispose();
+            _roomCreate?.Dispose();
             _announcement?.Dispose();
             if (_balloons != null) Destroy(_balloons);
             if (_emotes != null) Destroy(_emotes);

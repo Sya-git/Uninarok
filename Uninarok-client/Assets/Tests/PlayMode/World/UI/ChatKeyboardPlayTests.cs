@@ -17,6 +17,7 @@ using Uninarok.Map;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.SkillData;
 using Uninarok.UI;
 using Uninarok.World.UI;
@@ -48,7 +49,7 @@ namespace Uninarok.World.PlayTests
         static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
         static readonly string[] TextKeys = { "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.emotes",
-            "Uninarok.UI.Window.chat.macros", "Uninarok.chat.macros" };
+            "Uninarok.UI.Window.chat.macros", "Uninarok.UI.Window.chat.room.create", "Uninarok.chat.macros" };
 
         readonly Dictionary<string, Action> _restore = new Dictionary<string, Action>();
         readonly List<Object> _created = new List<Object>();
@@ -907,6 +908,96 @@ namespace Uninarok.World.PlayTests
             yield return Tap(_keyboard.mKey, _keyboard.leftAltKey);
             Assert.IsFalse(window.IsOpen, "Alt+M de novo fecha");
             Assert.IsFalse(HasFocus(fields[9]), "o foco não fica na janela escondida");
+        }
+
+        // ---- criação de sala (T6.3) ----
+
+        UiWindow RoomForm => _root.HudLayer.parent.Q<UiWindow>("chat.room.create");
+
+        static void Activate(Button button)
+        {
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = button;
+            button.SendEvent(submit);
+        }
+
+        [UnityTest]
+        public IEnumerator AltC_AndChatCommand_OpenTheSameRoomForm()
+        {
+            yield return InGameWithChat();
+
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+            var window = RoomForm;
+            Assert.IsNotNull(window, "FR-23: Alt+C abre a criação de sala");
+            Assert.IsTrue(window.IsOpen);
+            Assert.IsTrue(HasFocus(window.Q<TextField>("room-title")), "o cursor vai ao título");
+
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+            Assert.IsFalse(window.IsOpen, "Alt+C de novo fecha");
+            Assert.IsFalse(HasFocus(window.Q<TextField>("room-title")), "o foco não fica na janela escondida");
+
+            yield return Send("/chat");
+            Assert.AreSame(window, RoomForm);
+            Assert.IsTrue(window.IsOpen, "FR-23: /chat abre a mesma janela");
+            Assert.IsTrue(HasFocus(window.Q<TextField>("room-title")));
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator RoomForm_CreatesAPrivateRoomWithPassword_OnEnter()
+        {
+            yield return InGameWithChat();
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+            var window = RoomForm;
+            var title = window.Q<TextField>("room-title");
+            var limit = window.Q<TextField>("room-limit");
+            var password = window.Q<TextField>("room-password");
+            var create = window.Q<Button>("room-create");
+            Assert.IsFalse(create.enabledSelf, "sem título");
+            Assert.IsFalse(password.enabledSelf, "a pública não tem senha");
+            yield return Tap(_keyboard.enterKey);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+            Assert.IsTrue(window.IsOpen);
+
+            title.value = "Sala ção";
+            limit.value = "1";
+            Assert.IsFalse(create.enabledSelf, "o limite vai de 2 a 20");
+            limit.value = "1a2";
+            Assert.AreEqual("12", limit.value);
+            Activate(window.Q<Button>("room-type"));
+            yield return Frames();
+            Assert.IsTrue(password.enabledSelf);
+            password.value = "abc";
+            password.Focus();
+            yield return Frames();
+            yield return Tap(_keyboard.enterKey);
+
+            Assert.AreEqual(1, _rig.Client.Sent.Count);
+            var expected = new ROOM_CREATE(12, 0, "abc", "Sala ção");
+            var bytes = new byte[expected.WireSize];
+            expected.Serialize(bytes);
+            CollectionAssert.AreEqual(bytes, _rig.Client.Sent[0].Bytes);
+            Assert.IsFalse(window.IsOpen);
+            Assert.AreEqual(string.Empty, password.value);
+        }
+
+        [UnityTest]
+        public IEnumerator RoomForm_SurvivesANewBinder()
+        {
+            yield return InGameWithChat();
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+            var window = RoomForm;
+
+            Object.Destroy(_chat.gameObject);
+            yield return Frames();
+            Assert.IsFalse(window.IsOpen);
+            yield return AddChat();
+            yield return Tap(_keyboard.cKey, _keyboard.leftAltKey);
+
+            Assert.AreSame(window, RoomForm);
+            Assert.IsTrue(window.IsOpen);
+            Assert.AreEqual(1, window.Query<TextField>("room-title").ToList().Count);
+            Assert.AreEqual(1, window.Query<Button>("room-create").ToList().Count);
         }
 
         // ---- lista de emotes (T5.6) ----

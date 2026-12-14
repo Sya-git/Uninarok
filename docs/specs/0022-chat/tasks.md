@@ -176,7 +176,7 @@
 - [x] **T6.2** [critical] Implementar `OwnChatRooms` (`Plates` por `chatId`, `Current`, `Members`, `IsOwner`, `Version`, `Create`, `Join`, `Change`, `PassOwner`, `Kick`, `Leave`, `MemberEntered`, `ClearMap`, `Reset`): `Create` valida título 1 a 36, limite 2 a 20, senha até 8, e `0x00D6` 0 monta `Current` com o próprio como dono (H3, a quem cria não chega `0x00D7`); `0x00DB` monta `Current`; `0x00DA` 0, 1, 2, 4 a 7 viram motivo; `0x00DD` com o próprio nome zera `Current`; `Current` não nulo chama `Own.SetLock(ActionLock.ChatRoom, true)` e o inverso o solta, assim como `ClearMap` e `Reset`; `MemberEntered` só no `0x00DC` de outra pessoa. Plan §4.3. (FR-23 a FR-28, FR-37)
   *Done when:* `OwnChatRoomsTests` passa, incluindo o expulso que tenta voltar e é recusado, e a trava liga e solta com a sala.
 
-- [ ] **T6.3** [core] Implementar `RoomCreateWindow` (`Alt+C` e `/chat`): título, limite, pública ou privada, senha; recusa de habilidade básica, mapa, local ou NPC perto mostra o motivo no chat. Plan §4.7 e §4.4. (FR-23)
+- [x] **T6.3** [core] Implementar `RoomCreateWindow` (`Alt+C` e `/chat`): título, limite, pública ou privada, senha; recusa de habilidade básica, mapa, local ou NPC perto mostra o motivo no chat. Plan §4.7 e §4.4. (FR-23)
   *Done when:* `ChatKeyboardPlayTests` de `Alt+C` abre a janela e `OwnChatRoomsTests` de criar com senha passa; `/chat` abre a mesma janela.
 
 - [ ] **T6.4** [core] Implementar as placas `RoomPlatesView` sobre o dono (título, `usuários/limite`, cadeado se privada, classe `ui-blocks-world`, placa escondida se o dono está fora da vista, tipo 3 não clicável); clique pede senha com `UiDialogs.Input(password: true, maxLength: 8)` se privada; motivo da recusa no chat. Plan §4.7. (FR-24, FR-25)

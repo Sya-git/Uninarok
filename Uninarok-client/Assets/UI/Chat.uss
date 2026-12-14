@@ -246,6 +246,75 @@
     font-size: 11px;
 }
 
+/* FR-23: a criação de sala, uma linha por controle. */
+.chat-room-create {
+    width: 280px;
+}
+
+.chat-room-create__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 6px;
+}
+
+.chat-room-create__label {
+    width: 48px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+}
+
+.chat-room-create__type {
+    width: 76px;
+}
+
+/* Com o desenho do cliente original (chatwin0_bg, 280x103), os controles vão sobre os quadros dele, já rotulados. */
+.chat-room-create__form--skinned {
+    width: 280px;
+    height: 103px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row {
+    position: absolute;
+    height: 18px;
+    margin: 0;
+}
+
+.chat-room-create__form--skinned .chat-room-create__label {
+    display: none;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--title {
+    left: 44px;
+    top: 5px;
+    width: 230px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--limit {
+    left: 44px;
+    top: 29px;
+    width: 76px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--type {
+    left: 181px;
+    top: 29px;
+    width: 76px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--password {
+    left: 181px;
+    top: 52px;
+    width: 93px;
+}
+
+.chat-room-create .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}
+
 .chat-window__field #unity-text-input {
     min-height: 0;
     padding: 0 3px;
