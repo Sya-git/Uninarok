@@ -240,10 +240,8 @@ namespace Uninarok.World.Dev
             if (!go.TryGetComponent<SkillDevWindow>(out var window)) window = go.AddComponent<SkillDevWindow>();
             window.Use(world);
             line.AddWithArguments("/skills", args => args.Length == 0 ? Toggled(window) : "/skills takes nothing");
-            // Before the connection: the items are listed at entry.
             var client = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();
             if (client == null) return;
-            line.UseInventory(new DevInventory(client));
             line.UseMessages(new DevMessages(client, line.Show));
             var ui = Object.FindAnyObjectByType<UiRoot>();
             if (ui != null) line.UseSubmit(ui.Keyboard, () => client.Flow.State == FlowState.InGame);

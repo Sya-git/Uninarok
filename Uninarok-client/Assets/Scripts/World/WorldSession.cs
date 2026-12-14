@@ -149,6 +149,7 @@ namespace Uninarok.World
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
             Names = new UnitNames(this, client);
+            Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
@@ -191,6 +192,9 @@ namespace Uninarok.World
 
         /// <summary>Os atalhos do personagem próprio, mantidos entre mapas (SPEC-0020 FR-6).</summary>
         public OwnHotkeys Hotkeys { get; }
+
+        /// <summary>O inventário do personagem próprio, mantido entre mapas (SPEC-0026 FR-6).</summary>
+        public OwnInventory Inventory { get; }
 
         /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
         public UnitNames Names { get; }
@@ -371,6 +375,8 @@ namespace Uninarok.World
             if (model == null) return;
             // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
             NpcDialog.Close();
+            // SPEC-0026 D15: idem a lista de identificação; o servidor a descarta ao tirar o personagem do mapa (H12).
+            Inventory.DiscardIdentify();
             if (model.TryGetSlot(model.OwnId, out int slot))
             {
                 _ownLook = model[slot].Look;
@@ -414,6 +420,7 @@ namespace Uninarok.World
                     Status.Reset();
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                     Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
+                    Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
                 }
             }
         }
@@ -479,6 +486,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onParameter);
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
+            Inventory.Register(_subscriptions);
         }
 
         // ---- handlers ----

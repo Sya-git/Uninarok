@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -67,6 +68,24 @@ namespace Uninarok.ClientData
             var index = identified ? record.Icon : record.UnidentifiedIcon;
             return index < 0 ? null : _table.Icons[index];
         }
+
+        // SPEC-0026 FR-9, plano §4.9. Linhas em rich text; vazia para item sem descrição ou desconhecido.
+        public IReadOnlyList<string> Description(uint id, bool identified)
+        {
+            if (!TryFind(id, out var record)) return Array.Empty<string>();
+            return (identified ? record.Description : record.UnidentifiedDescription) ?? Array.Empty<string>();
+        }
+
+        // Null: sem ilustração.
+        public AssetReferenceSprite Illustration(uint id, bool identified)
+        {
+            if (!TryFind(id, out var record)) return null;
+            var index = identified ? record.Illustration : record.UnidentifiedIllustration;
+            return index < 0 ? null : _table.Illustrations[index];
+        }
+
+        // Número de encaixes de carta; 0 para item desconhecido.
+        public int SlotCount(uint id) => TryFind(id, out var record) ? record.Slots : 0;
 
         static string UnknownName(uint id) => $"#{id}";
 

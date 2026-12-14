@@ -16,7 +16,8 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
     public readonly struct RoItemInfo
     {
         public RoItemInfo(string identifiedResource, string unidentifiedResource, int classNum,
-            string identifiedName = null, string unidentifiedName = null, int slotCount = 0)
+            string identifiedName = null, string unidentifiedName = null, int slotCount = 0,
+            string[] identifiedDescription = null, string[] unidentifiedDescription = null)
         {
             IdentifiedResource = identifiedResource;
             UnidentifiedResource = unidentifiedResource;
@@ -24,7 +25,12 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
             IdentifiedName = identifiedName;
             UnidentifiedName = unidentifiedName;
             SlotCount = slotCount;
+            _identifiedDescription = identifiedDescription;
+            _unidentifiedDescription = unidentifiedDescription;
         }
+
+        readonly string[] _identifiedDescription;
+        readonly string[] _unidentifiedDescription;
 
         /// <summary><c>identifiedResourceName</c>: the sprite name of the identified item (<c>빨간포션</c>), or null.</summary>
         public string IdentifiedResource { get; }
@@ -38,14 +44,19 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
         public string UnidentifiedName { get; }
         /// <summary><c>slotCount</c>: número de slots de carta, 0 quando não há.</summary>
         public int SlotCount { get; }
+        /// <summary><c>identifiedDescriptionName</c>: as linhas como estão no arquivo (com <c>^RRGGBB</c>); vazia quando não há.</summary>
+        public IReadOnlyList<string> IdentifiedDescription => _identifiedDescription ?? Array.Empty<string>();
+        /// <summary><c>unidentifiedDescriptionName</c>, como <see cref="IdentifiedDescription"/>.</summary>
+        public IReadOnlyList<string> UnidentifiedDescription => _unidentifiedDescription ?? Array.Empty<string>();
     }
 
     /// <summary>
     /// The client's item table (<c>System/iteminfo_new.lub</c> and its <c>english/</c>, <c>spanish/</c> copies; global
     /// <c>tbl</c>, T0.3), reduced while parsing to <c>identifiedResourceName</c>, <c>unidentifiedResourceName</c> and
     /// <c>ClassNum</c> (<see cref="RoLuaOptions.SkipField"/>; FR-4, FR-5, FR-12), mais <c>identifiedDisplayName</c>,
-    /// <c>unidentifiedDisplayName</c> e <c>slotCount</c> (SPEC-0021 FR-9; PLAN-0021 4.2). As strings repetidas são
-    /// compartilhadas entre itens.
+    /// <c>unidentifiedDisplayName</c> e <c>slotCount</c> (SPEC-0021 FR-9; PLAN-0021 4.2), e as linhas de
+    /// <c>identifiedDescriptionName</c> e <c>unidentifiedDescriptionName</c> (SPEC-0026 FR-9; PLAN-0026 4.9). As strings
+    /// repetidas são compartilhadas entre itens.
     /// </summary>
     public sealed class RoItemTable
     {
@@ -55,6 +66,8 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
         const string IdentifiedDisplay = "identifiedDisplayName";
         const string UnidentifiedDisplay = "unidentifiedDisplayName";
         const string SlotCountField = "slotCount";
+        const string IdentifiedDescriptionField = "identifiedDescriptionName";
+        const string UnidentifiedDescriptionField = "unidentifiedDescriptionName";
 
         readonly int[] _ids;
         readonly RoItemInfo[] _items;
@@ -111,7 +124,8 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
                     return false;
                 }
                 items[i] = new RoItemInfo(Shared(item, Identified, names), Shared(item, Unidentified, names), Integer(item, ClassNumField),
-                    Shared(item, IdentifiedDisplay, names), Shared(item, UnidentifiedDisplay, names), Integer(item, SlotCountField));
+                    Shared(item, IdentifiedDisplay, names), Shared(item, UnidentifiedDisplay, names), Integer(item, SlotCountField),
+                    Lines(item, IdentifiedDescriptionField, names), Lines(item, UnidentifiedDescriptionField, names));
             }
             table = new RoItemTable(ids.ToArray(), items);
             return true;
@@ -119,14 +133,27 @@ namespace Uninarok.RoImport.Core.Catalog.Tables
 
         static bool IsKept(string field) =>
             field == Identified || field == Unidentified || field == ClassNumField
-            || field == IdentifiedDisplay || field == UnidentifiedDisplay || field == SlotCountField;
+            || field == IdentifiedDisplay || field == UnidentifiedDisplay || field == SlotCountField
+            || field == IdentifiedDescriptionField || field == UnidentifiedDescriptionField;
 
         static int Integer(RoLuaTable item, string field) =>
             item.TryGet(field, out var v) && v.TryGetInteger(out long n) ? (int)n : 0;
 
-        static string Shared(RoLuaTable item, string field, Dictionary<string, string> names)
+        static string Shared(RoLuaTable item, string field, Dictionary<string, string> names) =>
+            item.TryGet(field, out var v) && v.TryGetString(out string s) && s.Length > 0 ? Share(s, names) : null;
+
+        // As linhas vazias são mantidas: separam parágrafos da descrição.
+        static string[] Lines(RoLuaTable item, string field, Dictionary<string, string> names)
         {
-            if (!item.TryGet(field, out var v) || !v.TryGetString(out string s) || s.Length == 0) return null;
+            if (!item.TryGet(field, out var v) || !(v is RoLuaTable list) || list.Items.Count == 0) return null;
+            var lines = new string[list.Items.Count];
+            for (int i = 0; i < lines.Length; i++)
+                lines[i] = list.Items[i].TryGetString(out string s) ? Share(s, names) : string.Empty;
+            return lines;
+        }
+
+        static string Share(string s, Dictionary<string, string> names)
+        {
             if (names.TryGetValue(s, out string shared)) return shared;
             names[s] = s;
             return s;

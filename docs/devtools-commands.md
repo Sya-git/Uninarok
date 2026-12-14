@@ -30,7 +30,7 @@ Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apen
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/drop` | Lista o inventário de dev (itens por id e quantidade). | implemented |
+| `/drop` | Lista o inventário (itens não vestidos, por id e quantidade). | implemented |
 | `/drop <item> [amount]` | Solta esse item como se arrastado para fora do inventário; a quantidade padrão é 1. | implemented |
 
 ### 1.4 Combate (SPEC-0011)

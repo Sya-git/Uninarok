@@ -7,11 +7,13 @@ using NUnit.Framework;
 using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Audio.Testing;
+using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Core.Wire;
@@ -46,6 +48,15 @@ namespace Uninarok.World.PlayTests
             public void Save(int characterId, Dictionary<int, int> levels) { }
         }
 
+        sealed class MemoryInventoryPrefs : IInventoryPrefs
+        {
+            public int Tab { get; set; }
+            public int Columns { get; set; } = 7;
+            public int Rows { get; set; } = 4;
+            public bool Collapsed { get; set; }
+            public bool DropLocked { get; set; }
+        }
+
         sealed class OpenGrid : IWalkGrid
         {
             public int Width => 400;
@@ -57,7 +68,9 @@ namespace Uninarok.World.PlayTests
         // Basic é passiva; Heal tem níveis separados; DecAgi está por aprender e pode subir.
         const int Basic = 1, Heal = 28, IncAgi = 29, DecAgi = 30, Acolyte = 4, Novice = 0;
         const int IncAgiSlot = 0, ItemSlot = 1, EmptySlot = 2, HealSlot = 3;
-        static readonly HotkeyEntry Item = new HotkeyEntry(HotkeyEntry.TypeItem, 501u, 3);
+        const uint Potion = 501;
+        const string PotionName = "Poção Vermelha", PotionIconKey = "test-potion-icon";
+        static readonly HotkeyEntry Item = new HotkeyEntry(HotkeyEntry.TypeItem, Potion, 3);
 
         // As chaves do WindowPositionStore do UiRoot: o que o responsável tiver guardado volta no fim.
         static readonly string[] PositionIds =
@@ -542,7 +555,7 @@ namespace Uninarok.World.PlayTests
             AssertEntry(Item, Entry(IncAgiSlot), "o item foi para o outro slot e continua no servidor");
             AssertEntry(Skill(IncAgi, 5), Entry(ItemSlot), "a skill");
             Assert.AreEqual(2, Changes);
-            Assert.AreEqual(string.Empty, Slot(IncAgiSlot).LevelLabel.text, "o slot com item aparece vazio");
+            Assert.AreEqual("0", Slot(IncAgiSlot).LevelLabel.text, "o slot com item mostra o total: nenhum");
         }
 
         [UnityTest]
@@ -572,18 +585,63 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator EmptyAndItemSlots_DoNotDrag_AndTheItemStays()
+        public IEnumerator EmptySlot_DoesNotDrag()
         {
             yield return StartBinders();
 
-            foreach (int slot in new[] { EmptySlot, ItemSlot })
-            {
-                yield return StartDrag(SlotAt(slot), SlotAt(IncAgiSlot));
-                Assert.IsFalse(GhostVisible, $"slot {slot}: sem fantasma");
-                yield return Drop();
-            }
+            yield return StartDrag(SlotAt(EmptySlot), SlotAt(IncAgiSlot));
+            Assert.IsFalse(GhostVisible, "sem fantasma");
+            yield return Drop();
 
             AssertUntouched();
+        }
+
+        // SPEC-0026 FR-18: o slot de item se troca e se esvazia como o de skill. Eventos direto no elemento: em batch o mouse
+        // do Input System não chega ao UI Toolkit.
+        [UnityTest]
+        public IEnumerator ItemSlot_SwapsAndIsEmptied()
+        {
+            yield return StartBinders();
+
+            yield return SendDrag(Slot(ItemSlot), SlotAt(EmptySlot));
+
+            AssertEntry(Item, Entry(EmptySlot), "o item foi para o slot vazio");
+            AssertEntry(default, Entry(ItemSlot), "a origem ficou vazia");
+
+            yield return SendDrag(Slot(EmptySlot), SlotAt(HealSlot));
+
+            AssertEntry(Item, Entry(HealSlot), "trocado com a skill");
+            AssertEntry(Skill(Heal, 7), Entry(EmptySlot), "a skill");
+            Assert.AreEqual(4, Changes);
+
+            yield return SendDrag(Slot(HealSlot), Nowhere);
+
+            AssertEntry(default, Entry(HealSlot), "solto fora: esvaziado");
+            Assert.AreEqual(5, Changes);
+        }
+
+        // Aperta na origem, passa do limiar e solta no ponto do painel; no arrasto quem recebe o ponteiro é o fantasma.
+        IEnumerator SendDrag(VisualElement source, Vector2 to)
+        {
+            Vector2 from = source.worldBound.center;
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = from }))
+            {
+                down.target = source;
+                source.SendEvent(down);
+            }
+            using (PointerMoveEvent move = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseDrag, mousePosition = to }))
+            {
+                move.target = source;
+                source.SendEvent(move);
+            }
+            yield return Frames();
+            VisualElement receiver = GhostVisible ? _root.Overlay.Q("icon-drag-ghost") : source;
+            using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = to }))
+            {
+                up.target = receiver;
+                receiver.SendEvent(up);
+            }
+            yield return Frames();
         }
 
         [UnityTest]
@@ -601,6 +659,139 @@ namespace Uninarok.World.PlayTests
             yield return Drop();
         }
 
+        // ---- item no slot: quantidade, cinza, tooltip e descrição (SPEC-0026 FR-19, FR-20) ----
+
+        ItemDatabase Items() => new ItemDatabase(Make<ItemTableAsset>(t =>
+        {
+            t.Records = new[]
+            {
+                new ItemTableAsset.Record
+                {
+                    Id = Potion, Name = PotionName, Icon = 0, UnidentifiedIcon = -1, Illustration = -1,
+                    UnidentifiedIllustration = -1,
+                },
+            };
+            t.Icons = new[] { new AssetReferenceSprite(PotionIconKey) };
+        }));
+
+        // Os dados de item na barra, com o ícone já no cache: nada se carrega por Addressables.
+        void GiveItems(ItemDatabase items)
+        {
+            var cache = new ItemIconCache(items);
+            var icons = (Dictionary<object, Sprite>)typeof(ItemIconCache)
+                .GetField("_icons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cache);
+            icons[PotionIconKey] = _icon;
+            _hotbar.View.SetData(items, cache);
+        }
+
+        void Pickup(int index, int amount) =>
+            _client.Deliver(new ITEM_PICKUP_ACK(Hex(Le16(index) + Le16(amount) + Le(Potion) + "01" + "00" + new string('0', 32) + Le(0) +
+                                                    "00" + "00" + new string('0', 62) + "00" + "0000" + "00" + "00")));
+
+        void Delete(int index, int amount) => _client.Deliver(new ITEM_DELETE(Hex(Le16(0) + Le16(index) + Le16(amount))));
+
+        void AssertItemSlot(string quantity, bool grey)
+        {
+            HotbarSlotView slot = Slot(ItemSlot);
+            Assert.AreEqual(quantity, slot.LevelLabel.text, "quantidade");
+            Assert.AreEqual(DisplayStyle.Flex, slot.Icon.resolvedStyle.display, "o ícone continua à vista");
+            Assert.AreEqual(grey, slot.Icon.ClassListContains("hotbar-slot__icon--unlearned"), "cinza");
+            Assert.AreEqual(DisplayStyle.None, slot.DelayVeil.resolvedStyle.display, "sem véu de delay");
+            Assert.AreEqual(DisplayStyle.None, slot.CooldownVeil.resolvedStyle.display, "sem véu de cooldown");
+        }
+
+        [UnityTest]
+        public IEnumerator ItemSlot_IsGreyWithZero_AndComesBackWithAnotherPotion()
+        {
+            yield return StartBinders();
+            GiveItems(Items());
+            yield return Frames();
+            AssertItemSlot("0", true);
+
+            Pickup(2, 2);
+            yield return Frames();
+            AssertItemSlot("2", false);
+
+            Delete(2, 2);
+            yield return Frames();
+            AssertItemSlot("0", true);
+
+            Pickup(5, 1);
+            yield return Frames();
+            AssertItemSlot("1", false);
+        }
+
+        // Evento direto no elemento, como em SendDrag: em batch o mouse do Input System não chega ao UI Toolkit.
+        static void SendEnter(VisualElement target)
+        {
+            using PointerEnterEvent enter = PointerEnterEvent.GetPooled(
+                new Event { type = EventType.MouseMove, mousePosition = target.worldBound.center });
+            enter.target = target;
+            target.SendEvent(enter);
+        }
+
+        [UnityTest]
+        public IEnumerator ItemSlot_Tooltip_ShowsKeyNameAndQuantity_InLines()
+        {
+            yield return StartBinders();
+            GiveItems(Items());
+            Pickup(2, 20);
+            yield return Frames();
+
+            SendEnter(Slot(ItemSlot));
+            yield return Frames();
+
+            Assert.AreEqual(DisplayStyle.Flex, _hotbar.View.Tooltip.resolvedStyle.display);
+            Assert.AreEqual("2\n" + PotionName + "\nQuantidade: 20", _hotbar.View.Tooltip.text);
+
+            Delete(2, 20);
+            yield return Frames();
+            SendEnter(Slot(ItemSlot));
+            yield return Frames();
+
+            Assert.AreEqual("2\n" + PotionName + "\nQuantidade: 0", _hotbar.View.Tooltip.text, "sem nenhuma");
+        }
+
+        static void SendRightPress(VisualElement target)
+        {
+            Vector2 at = target.worldBound.center;
+            using (PointerDownEvent down = PointerDownEvent.GetPooled(
+                new Event { type = EventType.MouseDown, button = 1, mousePosition = at }))
+            {
+                down.target = target;
+                target.SendEvent(down);
+            }
+            using PointerUpEvent up = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, button = 1, mousePosition = at });
+            up.target = target;
+            target.SendEvent(up);
+        }
+
+        [UnityTest]
+        public IEnumerator ItemSlot_RightClick_OpensTheItemDescription_WithTheInventoryClosed()
+        {
+            yield return StartBinders();
+            ItemDatabase items = Items();
+            var inventory = TestObject("Inventory Binder").AddComponent<InventoryBinder>();
+            inventory.Root = _root;
+            inventory.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss");
+            inventory.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
+            inventory.UseSources(_session, null, () => true, new MemoryInventoryPrefs(), items);
+            inventory.gameObject.SetActive(true);
+            _hotbar.Inventory = inventory;
+            GiveItems(items);
+            Pickup(2, 3);
+            yield return Frames();
+
+            SendRightPress(Slot(ItemSlot));
+            yield return Frames();
+
+            Assert.IsTrue(inventory.Description != null && inventory.Description.Window.IsOpen);
+            Assert.AreEqual(PotionName, inventory.Description.TitleText);
+            Assert.IsNull(inventory.View, "a janela de inventário continua fechada");
+            Assert.IsNull(_skills.DescriptionWindow, "não é uma skill");
+            AssertUntouched();
+        }
+
         // ---- botão direito (FR-13) ----
 
         [UnityTest]
@@ -610,7 +801,7 @@ namespace Uninarok.World.PlayTests
 
             yield return Click(_mouse.rightButton, Slot(EmptySlot));
             yield return Click(_mouse.rightButton, Slot(ItemSlot));
-            Assert.IsNull(_skills.DescriptionWindow, "slot vazio ou com item: nada");
+            Assert.IsNull(_skills.DescriptionWindow, "slot vazio ou com item: nenhuma descrição de skill");
 
             yield return Click(_mouse.rightButton, Slot(HealSlot));
 

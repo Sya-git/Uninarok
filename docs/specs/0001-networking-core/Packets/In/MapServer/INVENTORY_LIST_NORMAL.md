@@ -21,3 +21,5 @@
 | PacketLength | `ushort` | 2 bytes | Comprimento total. |
 | ListType | `byte` | 1 byte | `0` inventário, `1` carrinho, `2` storage, `3` storage da guild. |
 | Items | record[] | 34 bytes cada | `ushort` índice (mais 2), `uint` ID do item (view ID), `byte` tipo, `ushort` quantidade, `uint` local, `uint[4]` cartas, `int` expiração, `byte` flags (1 identificado, 2 favorito). |
+
+**Leitura:** são lidos todos os campos, menos a expiração. As cartas viram [`ItemCards`](../../../../../data/ItemCards.md) e os flags, `Identified` e `Favorite`. `Location` é onde o item pode ser vestido (munição). O ID do item é o view ID quando o item tem um.

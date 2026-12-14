@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: client-item-illustrations
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: client-item-illustrations
+  m_GUID: a73c445ee77109a4d87e2257ee1711f3
+  m_SerializeEntries:
+  - m_GUID: 5d5b77eb85d95ca4da52afa585cee299
+    m_Address: "Assets/Art/Imported/texture/\uC720\uC800\uC778\uD130\uD398\uC774\uC2A4/collection"
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d8bc4805746faf3439351e6c97f8018d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 5035518b5d0a63e4e80d75bfad02cc51, type: 2}
+    - {fileID: 11400000, guid: cb857f7cd57941041b1979ce18b1da52, type: 2}
+    m_SchemaDisplayOrder:
+    - client-item-illustrations_BundledAssetGroupSchema
+    - client-item-illustrations_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

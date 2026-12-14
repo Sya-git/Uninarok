@@ -28,7 +28,7 @@
 | `0x0131` | ZC_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
 | `0x0139` | ZC_ATTACK_FAILURE_FOR_DISTANCE | 16 | tamanho verificado | targetAID, targetXPos, targetYPos, xPos, yPos, currentAttRange | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) |
 | `0x013A` | ZC_ATTACK_RANGE | 4 | tamanho verificado | currentAttRange | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) |
-| `0x0147` | ZC_AUTORUN_SKILL | 39 | tamanho verificado | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag |  |
+| `0x0147` | ZC_AUTORUN_SKILL | 39 | tamanho verificado | packetType, skill_id, skill_type, skill_lv, skill_sp, skill_range, skill_name[NAME_LENGTH], up_flag | [ITEM_SKILL](In/MapServer/ITEM_SKILL.md) |
 | `0x014C` | ZC_MYGUILD_BASIC_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ... |  |
 | `0x0160` | ZC_POSITION_INFO | -1 | variável (layout sem tamanho automático) | PacketLength, ..., positionID, right, ranking, payRate |  |
 | `0x0162` | ZC_GUILD_SKILLINFO | -1 | variável (layout sem tamanho automático) | PacketLength, skillPoint, ... |  |
@@ -79,7 +79,7 @@
 | `0x097B` | ZC_PERSONAL_INFOMATION | -1 | variável (layout sem tamanho automático) | packetType, length, total_exp, total_death, total_drop, ... |  |
 | `0x0983` | status_change | 29 | tamanho verificado | index, AID, state, Total, Left, val1, val2, val3 | [STATUS_CHANGE](In/MapServer/STATUS_CHANGE.md) |
 | `0x098A` | ZC_CLANINFO | -1 | variável (o Hercules envia 74) | PacketLength, ClanID, ClanName[NAME_LENGTH], MasterName[NAME_LENGTH], Map[MAP_NAME_LENGTH_EXT], AllyCount, ... |  |
-| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | tamanho verificado | index, wearLocation, wItemSpriteNumber, result |  |
+| `0x0999` | ZC_REQ_WEAR_EQUIP_ACK | 11 | tamanho verificado | index, wearLocation, wItemSpriteNumber, result | [EQUIP_ITEM_ACK](In/MapServer/EQUIP_ITEM_ACK.md) |
 | `0x099B` | maptypeproperty2 | 8 | tamanho não calculado automaticamente | type, ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ..., ... |  |
 | `0x09A6` | banking_check | 12 | tamanho verificado | Money, Reason |  |
 | `0x09A8` | banking_deposit_ack | 16 | tamanho verificado | Reason, Money, Balance |  |
@@ -127,8 +127,8 @@
 | `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |
 | `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | tamanho verificado | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |
 | `0x0AFB` | ZC_AUTOSPELLLIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... |  |
-| `0x0B08` | ZC_INVENTORY_START | -1 | variável (layout sem tamanho automático) | packetType, packetLength, invType, ... |  |
-| `0x0B0B` | ZC_INVENTORY_END | 4 | tamanho verificado | packetType, invType, flag |  |
+| `0x0B08` | ZC_INVENTORY_START | -1 | variável (layout sem tamanho automático) | packetType, packetLength, invType, ... | [INVENTORY_START](In/MapServer/INVENTORY_START.md) |
+| `0x0B0B` | ZC_INVENTORY_END | 4 | tamanho verificado | packetType, invType, flag | [INVENTORY_END](In/MapServer/INVENTORY_END.md) |
 | `0x0B15` | ZC_ACK_OPEN_MSGBOX_EXTEND_BODYITEM_SIZE | 7 | tamanho verificado | packetType, result, itemId |  |
 | `0x0B17` | ZC_ACK_EXTEND_BODYITEM_SIZE | 3 | tamanho verificado | packetType, result |  |
 | `0x0B18` | ZC_EXTEND_BODYITEM_SIZE | 4 | tamanho verificado | packetType, expansionSize | [INVENTORY_EXPANSION_INFO](In/MapServer/INVENTORY_EXPANSION_INFO.md) |
@@ -254,7 +254,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x016E` |  | pGuildChangeNotice | 2,6,66 | 186 |  |
 | `0x0170` |  | pGuildRequestAlliance | 2 | 14 |  |
 | `0x0172` |  | pGuildReplyAlliance | 2,6 | 10 |  |
-| `0x0178` |  | pItemIdentify | 2 | 4 |  |
+| `0x0178` |  | pItemIdentify | 2 | 4 | [IDENTIFY_SELECT](Out/MapServer/IDENTIFY_SELECT.md) |
 | `0x017A` |  | pUseCard | 2 | 4 |  |
 | `0x017C` |  | pInsertCard | 2,4 | 6 |  |
 | `0x017E` |  | pGuildMessage | 2,4 | -1 |  |
@@ -385,7 +385,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x08E7` |  | pPartyRecruitSearchReq | 2 | None |  |
 | `0x08E9` |  | pPartyRecruitDeleteReq | 2 | None |  |
 | `0x08EB` |  | pPartyRecruitUpdateReq | 2 | None |  |
-| `0x0907` |  | pMoveItem | 2,4 | 5 |  |
+| `0x0907` |  | pMoveItem | 2,4 | 5 | [MOVE_ITEM_FAVORITE](Out/MapServer/MOVE_ITEM_FAVORITE.md) |
 | `0x090A` |  | pBGQueueCheckState | 2 | 26 |  |
 | `0x0916` |  | pGuildInvite2 | 2 | 26 |  |
 | `0x096E` |  | ackmergeitems |  | -1 |  |
@@ -393,7 +393,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x097C` |  | pRanklist |  | 4 |  |
 | `0x0980` | CZ_SELECTCART | pSelectCart |  | 7 |  |
 | `0x098D` | CZ_CLAN_CHAT | pClanMessage | 2,4 | -1 |  |
-| `0x0998` |  | pEquipItem | 2,4 | 8 |  |
+| `0x0998` |  | pEquipItem | 2,4 | 8 | [EQUIP_ITEM](Out/MapServer/EQUIP_ITEM.md) |
 | `0x09A7` | CZ_REQ_BANKING_DEPOSIT | pBankDeposit | 2,4,6 | 10 |  |
 | `0x09A9` | CZ_REQ_BANKING_WITHDRAW | pBankWithdraw | 2,4,6 | 10 |  |
 | `0x09AB` | CZ_REQ_BANKING_CHECK | pBankCheck | 2,4 | 6 |  |
@@ -424,7 +424,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0A21` | CZ_RECV_ROULETTE_ITEM | pRouletteRecvItem | 2 | 3 |  |
 | `0x0A25` | CZ_REQ_ACH_REWARD | pAchievementGetReward | 2 | 6 |  |
 | `0x0A2E` | CZ_REQ_CHANGE_TITLE | pChangeTitle |  | 6 |  |
-| `0x0A35` |  | pOneClick_ItemIdentify | 2 | 4 |  |
+| `0x0A35` |  | pOneClick_ItemIdentify | 2 | 4 | [ONECLICK_IDENTIFY](Out/MapServer/ONECLICK_IDENTIFY.md) |
 | `0x0A46` |  | pReqStyleChange |  | 14 |  |
 | `0x0A48` |  | pStyleClose |  | 2 |  |
 | `0x0A49` |  | pPrivateAirshipRequest |  | 22 |  |

@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.ClientData",
+        "Unity.Addressables",
         "NUnit"
     ],
     "includePlatforms": [

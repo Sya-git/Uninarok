@@ -413,47 +413,12 @@ namespace Uninarok.RoImport.Core.Skills
             log.Decoded(file, result.Count);
         }
 
-        // ^RRGGBB abre <color>; ^000000 (a cor do texto) fecha; cor aberta no fim da linha é fechada ali; '<' literal vira &lt;;
-        // nas linhas de tabela ("Nível l ", "[Nv ") o separador " l " vira " | ".
+        // Nas linhas de tabela ("Nível l ", "[Nv ") o separador " l " vira " | " antes da conversão de cor. Específico de skill (FR-9).
         static string ToRichText(string line)
         {
             if (line.StartsWith("Nível l ", StringComparison.Ordinal) || line.StartsWith("[Nv ", StringComparison.Ordinal))
                 line = line.Replace(" l ", " | ");
-            var sb = new StringBuilder(line.Length + 16);
-            bool open = false;
-            for (int i = 0; i < line.Length; i++)
-            {
-                char c = line[i];
-                if (c == '^' && IsHex6(line, i + 1))
-                {
-                    if (open) { sb.Append("</color>"); open = false; }
-                    string hex = line.Substring(i + 1, 6);
-                    if (hex != "000000")
-                    {
-                        sb.Append("<color=#").Append(hex.ToUpperInvariant()).Append('>');
-                        open = true;
-                    }
-                    i += 6;
-                }
-                else if (c == '<')
-                {
-                    sb.Append("&lt;");
-                }
-                else
-                {
-                    sb.Append(c);
-                }
-            }
-            if (open) sb.Append("</color>");
-            return sb.ToString();
-        }
-
-        static bool IsHex6(string s, int start)
-        {
-            if (start + 6 > s.Length) return false;
-            for (int i = start; i < start + 6; i++)
-                if (!Uri.IsHexDigit(s[i])) return false;
-            return true;
+            return RoColorCodes.ToRichText(line);
         }
 
         static string Guarded(Func<string> read, string file, RoSkillDecodeLog log)

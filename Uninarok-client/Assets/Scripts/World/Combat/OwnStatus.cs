@@ -12,13 +12,36 @@ namespace Uninarok.World
     {
         // enum status_point_types (PARAMETER_CHANGE.md, LONG_PARAMETER_CHANGE.md)
         internal const ushort VarBaseExp = 1, VarJobExp = 2, VarHp = 5, VarMaxHp = 6, VarSp = 7, VarMaxSp = 8, VarBaseLevel = 11,
-                              VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarJobLevel = 55;
+                              VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarWeight = 24, VarMaxWeight = 25,
+                              VarJobLevel = 55;
+
+        /// <summary>Cor do peso no rodapé do inventário (SPEC-0026 FR-17).</summary>
+        public enum WeightColour : byte { None, Orange, Red }
 
         public long Hp, MaxHp, Sp, MaxSp, BaseExp, JobExp, NextBaseExp, NextJobExp;
         /// <summary><see cref="AttackRange"/> is 1 until the server says.</summary>
         public int BaseLevel, JobLevel, AttackRange = 1;
         /// <summary>Pontos de skill que o servidor disse (SPEC-0019 FR-2); nunca calculados no cliente.</summary>
         public int SkillPoints;
+        /// <summary>Peso atual e máximo, em décimos da unidade mostrada (SPEC-0026 FR-17).</summary>
+        public long Weight, MaxWeight;
+
+        const int RedWeightPercent = 90;
+
+        /// <summary>"atual / máximo" na unidade mostrada; o servidor conta em décimos dela.</summary>
+        public string WeightText() => $"{Weight / 10} / {MaxWeight / 10}";
+
+        /// <summary>
+        /// Vermelho a partir de 90% do máximo; laranja a partir do limite de "pesado" do servidor
+        /// (<paramref name="overweightPercent"/>, 0 se ele não o disse). Sem máximo, sem cor (SPEC-0026 FR-17).
+        /// </summary>
+        public WeightColour WeightColourFor(int overweightPercent)
+        {
+            if (MaxWeight == 0) return WeightColour.None;
+            if (Weight * 100 >= MaxWeight * RedWeightPercent) return WeightColour.Red;
+            if (overweightPercent > 0 && Weight * 100 >= MaxWeight * overweightPercent) return WeightColour.Orange;
+            return WeightColour.None;
+        }
 
         /// <summary>Changes when any value changes.</summary>
         public int Version { get; private set; }
@@ -50,6 +73,8 @@ namespace Uninarok.World
                 case VarBaseLevel: return Set(ref BaseLevel, value);
                 case VarJobLevel: return Set(ref JobLevel, value);
                 case VarSkillPoint: return Set(ref SkillPoints, value);
+                case VarWeight: return Set(ref Weight, value);
+                case VarMaxWeight: return Set(ref MaxWeight, value);
                 default: return false;
             }
         }
@@ -74,6 +99,7 @@ namespace Uninarok.World
         {
             Hp = MaxHp = Sp = MaxSp = BaseExp = JobExp = NextBaseExp = NextJobExp = 0;
             BaseLevel = JobLevel = SkillPoints = 0;
+            Weight = MaxWeight = 0;
             AttackRange = 1;
             Version++;
         }

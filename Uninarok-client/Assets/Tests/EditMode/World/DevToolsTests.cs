@@ -1,6 +1,7 @@
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
+using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
@@ -73,14 +74,14 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("/noctrl takes nothing", line.Execute("/noctrl 1"));
         }
 
-        // FR-20
+        // SPEC-0010 FR-20, SPEC-0026 FR-6, FR-11
         [Test]
         public void Drop_SendsTheSlotTheServerNamed()
         {
             var line = _go.AddComponent<DevCommandLine>();
             line.Register(() => _rig.Session.Own);
-            Assert.AreEqual("no character", line.Execute("/drop 501"), "no inventory yet");
-            line.UseInventory(new DevInventory(_rig.Client));
+            Assert.AreEqual("no character", line.Execute("/drop 501"), "no inventory");
+            line.Register(() => _rig.Session.Own, inventory: () => _rig.Session.Inventory);
             Assert.AreEqual("no items", line.Execute("/drop"));
 
             string rest = "00000000" + new string('0', 32) + "00000000" + "01";
@@ -105,11 +106,12 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("501 x2, 1201 x1", line.Execute("/drop"));
 
             Assert.AreEqual("no item 911", line.Execute("/drop 911"));
+            Assert.AreEqual("no item 2301", line.Execute("/drop 2301"), "worn");
             Assert.AreEqual("only 2 of item 501", line.Execute("/drop 501 3"));
             foreach (string wrong in new[] { "/drop potion", "/drop 501 0", "/drop 501 1 1", "/drop 501 x" }) Assert.AreEqual("/drop item [amount]", line.Execute(wrong));
             Assert.AreEqual(2, _rig.Client.Sent.Count);
 
-            _rig.Client.Deliver(TestPackets.AuthenticationAccepted());
+            _rig.Client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "bye"));
             Assert.AreEqual("no items", line.Execute("/drop"), "another session");
         }
 

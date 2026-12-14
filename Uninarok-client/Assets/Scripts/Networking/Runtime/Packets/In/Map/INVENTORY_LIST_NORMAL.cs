@@ -1,6 +1,7 @@
 using System;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Data;
 
 namespace Uninarok.Networking.Packets.In.Map
 {
@@ -23,6 +24,10 @@ namespace Uninarok.Networking.Packets.In.Map
             public readonly uint ItemId;
             public readonly byte ItemType;
             public readonly ushort Amount;
+            /// <summary>Onde o item pode ser vestido (munição); 0: em lugar nenhum.</summary>
+            public readonly uint Location;
+            public readonly ItemCards Cards;
+            public readonly bool Identified, Favorite;
 
             internal Item(ref PacketReader r)
             {
@@ -30,7 +35,12 @@ namespace Uninarok.Networking.Packets.In.Map
                 ItemId = r.ReadUInt32();
                 ItemType = r.ReadByte();
                 Amount = r.ReadUInt16();
-                r.Skip(4 + 16 + 4 + 1); // location, cards, expiry, flags
+                Location = r.ReadUInt32();
+                Cards = new ItemCards(ref r);
+                r.Skip(4); // expiry
+                byte flags = r.ReadByte();
+                Identified = (flags & 1) != 0;
+                Favorite = (flags & 2) != 0;
             }
         }
 

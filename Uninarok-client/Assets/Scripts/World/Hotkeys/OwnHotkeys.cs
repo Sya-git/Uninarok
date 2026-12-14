@@ -40,9 +40,16 @@ namespace Uninarok.World
         public bool SetSkill(int tab, int index, int skillId, int level) =>
             CanSend(tab, index) && Put(tab, index, new HotkeyEntry(HotkeyEntry.TypeSkill, (uint)skillId, (short)level));
 
-        /// <summary>Esvazia o slot, só se a entrada é skill.</summary>
+        /// <summary>
+        /// Põe o item no slot e envia 0x0B21; substitui qualquer entrada. Grava quantidade 0: o total vem do inventário
+        /// (SPEC-0026 FR-18; PLAN-0026 D8).
+        /// </summary>
+        public bool SetItem(int tab, int index, uint itemId) =>
+            CanSend(tab, index) && Put(tab, index, new HotkeyEntry(HotkeyEntry.TypeItem, itemId, 0));
+
+        /// <summary>Esvazia o slot; falso se já está vazio.</summary>
         public bool Clear(int tab, int index) =>
-            CanSend(tab, index) && _entries[At(tab, index)].IsSkill && Put(tab, index, default);
+            CanSend(tab, index) && !_entries[At(tab, index)].IsEmpty && Put(tab, index, default);
 
         /// <summary>Troca as duas entradas de verdade (itens inclusive) com dois 0x0B21.</summary>
         public bool Swap(int tab, int a, int b)
