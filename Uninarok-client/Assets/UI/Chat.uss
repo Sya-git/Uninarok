@@ -228,6 +228,24 @@
     margin: 3px;
 }
 
+/* FR-22: os macros, uma linha por tecla. */
+.chat-macros {
+    width: 280px;
+}
+
+.chat-macros__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 1px 3px;
+}
+
+.chat-macros__key {
+    width: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+}
+
 .chat-window__field #unity-text-input {
     min-height: 0;
     padding: 0 3px;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.Audio;
@@ -15,7 +16,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-6, FR-9, FR-14, FR-32, FR-33, FR-36; PLAN-0022 4.5 a 4.7, 4.11 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-6, FR-9, FR-14, FR-22, FR-32, FR-33, FR-36; PLAN-0022 4.5 a 4.8, 4.11 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -28,6 +29,10 @@ namespace Uninarok.World.UI.Chat
         const int EscapePriority = 9;
         const string HeightActionName = "World/ChatHeight";
         const string ScrollActionName = "World/ChatScroll";
+        const string PanelsActionName = "World/ChatPanels";
+        const string MacroActionName = "World/Macro";
+        // A ordem dos bindings de ChatPanels: L, M, C.
+        const int MacroPanelKey = 1;
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -43,12 +48,16 @@ namespace Uninarok.World.UI.Chat
         ChatWindowView _view;
         ChatTabs _tabs;
         WhisperWindows _whispers;
+        MacroWindow _macros;
         AnnouncementView _announcement;
         BalloonsView _balloons;
         EmoteView _emotes;
         EmoteSpriteLoader _emoteLoader;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction, _scrollAction;
+        // Índice do binding = painel, ou casa do macro.
+        readonly KeyControl[] _panelKeys = new KeyControl[3];
+        readonly KeyControl[] _macroKeys = new KeyControl[PlayerPrefsChatPrefs.MacroCount];
         float[] _heights;
         // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
@@ -129,6 +138,13 @@ namespace Uninarok.World.UI.Chat
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
+            _macros = new MacroWindow(Root, Style, Prefs);
+            if (Input != null && Input.Actions != null)
+            {
+                HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);
+                HotbarBinder.MapKeys(Input.Actions.FindAction(MacroActionName), _macroKeys);
+            }
+
             _announcement = new AnnouncementView(Root.Overlay, Style);
             Head ??= HeadOfWorld;
             CameraSource ??= () => Camera.main;
@@ -163,6 +179,7 @@ namespace Uninarok.World.UI.Chat
             if (session != _listened) Listen(session);
             ReadHeightKey();
             ReadScrollKeys();
+            ReadAltKeys();
             _view.Shown = Ui.InGame && WindowVisible;
         }
 
@@ -279,6 +296,27 @@ namespace Uninarok.World.UI.Chat
             if (_scrollAction == null || !_scrollAction.WasPressedThisFrame() || !Ui.ShortcutsAllowed || !_view.Shown) return;
 
             _view.Page(_scrollAction.ReadValue<float>() < 0f ? -1 : 1);
+        }
+
+        // ---- painéis e macros ----
+
+        // FR-22; PLAN-0022 4.5, 4.8: Alt+M abre e fecha os macros, e Alt+1 a Alt+0 entram no chat como se digitados; valem
+        // também digitando. Com Ctrl é o AltGr ou um atalho de dev.
+        void ReadAltKeys()
+        {
+            if (!Ui.ShortcutsAllowed) return;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed) return;
+
+            KeyControl macros = _panelKeys[MacroPanelKey];
+            if (macros != null && macros.wasPressedThisFrame) _macros.Toggle();
+
+            for (int slot = 0; slot < _macroKeys.Length; slot++)
+            {
+                KeyControl key = _macroKeys[slot];
+                if (key != null && key.wasPressedThisFrame) Send(Prefs.GetMacro(slot), null);
+            }
         }
 
         // ---- altura e visibilidade ----
@@ -512,6 +550,7 @@ namespace Uninarok.World.UI.Chat
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
             _whispers.Dispose();
+            _macros.Dispose();
             _announcement.Dispose();
             Destroy(_balloons);
             Destroy(_emotes);

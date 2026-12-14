@@ -138,13 +138,13 @@ namespace Uninarok.World.Tests
 
         static readonly string[] DefaultMacros = { "/!", "/?", "/ho", "/lv", "/swt", "/ic", "/an", "/ag", "/$", "/..." };
 
-        [Test, Ignore("pending T5.7")]
+        [Test]
         public void Macros_WithNothingStored_AreTheTenInitialEmotes()
         {
             CollectionAssert.AreEqual(DefaultMacros, Macros(NewPrefs()), "FR-22");
         }
 
-        [Test, Ignore("pending T5.7")]
+        [Test]
         public void Macros_SurviveReopening_AlsoWhenEmptied()
         {
             object prefs = NewPrefs();

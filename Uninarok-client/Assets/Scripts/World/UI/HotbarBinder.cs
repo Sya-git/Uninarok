@@ -89,7 +89,7 @@ namespace Uninarok.World.UI
         }
 
         // D5: as teclas são posições físicas; o índice do binding é o do slot.
-        static void MapKeys(InputAction action, KeyControl[] keys)
+        internal static void MapKeys(InputAction action, KeyControl[] keys)
         {
             if (action == null) return;
             foreach (InputControl control in action.controls)

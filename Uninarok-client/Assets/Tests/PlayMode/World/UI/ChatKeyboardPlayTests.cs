@@ -47,7 +47,8 @@ namespace Uninarok.World.PlayTests
         // O que o responsável tiver guardado volta no fim.
         static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
-        static readonly string[] TextKeys = { "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.emotes", "Uninarok.chat.macros" };
+        static readonly string[] TextKeys = { "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.emotes",
+            "Uninarok.UI.Window.chat.macros", "Uninarok.chat.macros" };
 
         readonly Dictionary<string, Action> _restore = new Dictionary<string, Action>();
         readonly List<Object> _created = new List<Object>();
@@ -833,7 +834,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- macros (T5.7) ----
 
-        [UnityTest, Ignore("pending T5.7")]
+        [UnityTest, Ignore("pending T5.5")]
         public IEnumerator Alt1_RunsTheFirstMacro_InBothModes_AndUsesNoSlot()
         {
             yield return InGameWithChat();
@@ -847,7 +848,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(HasFocus(MessageField));
         }
 
-        [UnityTest, Ignore("pending T5.7")]
+        [UnityTest]
         public IEnumerator Alt1_WithAText_SaysIt()
         {
             var prefsType = typeof(UiWorldBinder).Assembly.GetType("Uninarok.World.UI.Chat.PlayerPrefsChatPrefs");
@@ -859,6 +860,30 @@ namespace Uninarok.World.PlayTests
             yield return Tap(_keyboard.digit1Key, _keyboard.leftAltKey);
 
             Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT), "FR-22: o personagem diz o texto");
+        }
+
+        [UnityTest]
+        public IEnumerator AltM_OpensTheTenMacros_AndAnEditedOneIsSaid()
+        {
+            yield return InGameWithChat();
+
+            yield return Tap(_keyboard.mKey, _keyboard.leftAltKey);
+            var window = _root.HudLayer.parent.Q<UiWindow>("chat.macros");
+            Assert.IsNotNull(window, "FR-22: Alt+M abre os macros");
+            Assert.IsTrue(window.IsOpen);
+            var fields = window.Content.Query<TextField>(className: ChatFieldClass).ToList();
+            Assert.AreEqual(10, fields.Count);
+            Assert.IsTrue(fields.All(f => f.ClassListContains("ui-chat-field--aux")), "FR-33");
+
+            fields[9].value = "oi do zero";
+            fields[9].Focus();
+            yield return Frames();
+            yield return Tap(_keyboard.digit0Key, _keyboard.leftAltKey);
+            Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT), "Alt+0 é a décima casa, também num campo dos macros");
+
+            yield return Tap(_keyboard.mKey, _keyboard.leftAltKey);
+            Assert.IsFalse(window.IsOpen, "Alt+M de novo fecha");
+            Assert.IsFalse(HasFocus(fields[9]), "o foco não fica na janela escondida");
         }
 
         // ---- lista de emotes (T5.6) ----

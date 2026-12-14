@@ -165,7 +165,7 @@
 - [ ] **T5.6** [core] Implementar a lista de emotes (`EmoteListWindow`, `UiWindow` com grade), aberta por `Alt+L` e `/emotion`; clique faz o emote. Plan §4.8 e §4.5 (`ChatPanels`). (FR-21)
   *Done when:* `ChatKeyboardPlayTests` de `Alt+L` abre a lista e um clique em um emote envia `EMOTION_REQUEST`.
 
-- [ ] **T5.7** [core] Implementar os macros: `MacroWindow` com dez campos (`Alt+M`), `Alt+1` a `Alt+0` chamam `Submit(macro, null)`, guardados em `PlayerPrefs` com o padrão `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/ic`, `/an`, `/ag`, `/$`, `/...`. Plan §4.8 e §4.5. (FR-22)
+- [x] **T5.7** [core] Implementar os macros: `MacroWindow` com dez campos (`Alt+M`), `Alt+1` a `Alt+0` chamam `Submit(macro, null)`, guardados em `PlayerPrefs` com o padrão `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/ic`, `/an`, `/ag`, `/$`, `/...`. Plan §4.8 e §4.5. (FR-22)
   *Done when:* `ChatPrefsTests` de macros passa e `ChatKeyboardPlayTests` de `Alt+1` com texto faz o personagem dizê-lo.
 
 ## Fase 6: Salas (P06)

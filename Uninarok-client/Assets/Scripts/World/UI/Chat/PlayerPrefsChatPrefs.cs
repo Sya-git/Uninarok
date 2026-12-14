@@ -4,7 +4,7 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-5, FR-6, FR-11, FR-32; PLAN-0022 4.5, 4.6. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
+    // SPEC-0022 FR-5, FR-6, FR-11, FR-22, FR-32; PLAN-0022 4.5, 4.6, 4.8. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
     // pergunta é o chat a cada frame.
     public sealed class PlayerPrefsChatPrefs : IChatPrefs
     {
@@ -13,11 +13,18 @@ namespace Uninarok.World.UI.Chat
         public const string HiddenKey = "Uninarok.chat.hidden";
         public const string TabsKey = "Uninarok.chat.tabs";
         public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
+        public const string MacrosKey = "Uninarok.chat.macros";
+        /// <summary>FR-22: a casa 0 é o Alt+1; a 9, o Alt+0.</summary>
+        public const int MacroCount = 10;
+
+        static readonly string[] DefaultMacros = { "/!", "/?", "/ho", "/lv", "/swt", "/ic", "/an", "/ag", "/$", "/..." };
 
         bool _alwaysFocus = PlayerPrefs.GetInt(AlwaysFocusKey, 0) != 0;
         float _height = PlayerPrefs.GetFloat(HeightKey, 0f);
         bool _hidden = PlayerPrefs.GetInt(HiddenKey, 0) != 0;
         bool _openOnWhisper = PlayerPrefs.GetInt(OpenWhisperKey, 0) != 0;
+
+        string[] _macros;
 
         public bool AlwaysFocus
         {
@@ -65,6 +72,38 @@ namespace Uninarok.World.UI.Chat
             }
         }
 
+        public string GetMacro(int slot) => Macros[slot];
+
+        public void SetMacro(int slot, string text)
+        {
+            Macros[slot] = text ?? string.Empty;
+            PlayerPrefs.SetString(MacrosKey, JsonUtility.ToJson(new SavedMacros { Macros = Macros }));
+            PlayerPrefs.Save();
+        }
+
+        string[] Macros => _macros ??= LoadMacros();
+
+        // O que foi esvaziado fica vazio; só a casa que não foi guardada vem com o padrão.
+        static string[] LoadMacros()
+        {
+            var macros = (string[])DefaultMacros.Clone();
+            string json = PlayerPrefs.GetString(MacrosKey, string.Empty);
+            if (json.Length == 0) return macros;
+
+            SavedMacros saved = null;
+            try
+            {
+                saved = JsonUtility.FromJson<SavedMacros>(json);
+            }
+            catch (ArgumentException)
+            {
+            }
+
+            if (saved?.Macros == null) Debug.LogWarning("[World] stored chat macros are unreadable: using the default ones");
+            else Array.Copy(saved.Macros, macros, Math.Min(saved.Macros.Length, MacroCount));
+            return macros;
+        }
+
         // FR-6: nomes e filtros das abas, na ordem, em JSON.
         internal void SaveTabs(ChatLog log)
         {
@@ -104,6 +143,12 @@ namespace Uninarok.World.UI.Chat
                 log.Tabs[i].Name = saved.Tabs[i].Name;
                 log.Tabs[i].Filter = (ChatCategory)saved.Tabs[i].Filter;
             }
+        }
+
+        [Serializable]
+        sealed class SavedMacros
+        {
+            public string[] Macros;
         }
 
         [Serializable]
