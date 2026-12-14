@@ -503,7 +503,7 @@ namespace Uninarok.World.Tests
         }
 
         // SPEC-0022 FR-19 (plano §4.9): /effect.
-        [Test, Ignore("pending T7.4")]
+        [Test]
         public void SkillMoments_EffectsDisabled_AsksForNoEffect_AndTheHitTimesFail()
         {
             var r = StartMixed();

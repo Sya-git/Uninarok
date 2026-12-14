@@ -189,6 +189,9 @@ namespace Uninarok.World
         /// <summary>Until the catalog is loaded every job stands for itself.</summary>
         public IJobRows Jobs { get; set; }
 
+        /// <summary><c>/miss</c> (SPEC-0022 FR-19): desligado, o texto de erro não aparece.</summary>
+        public bool ShowMiss { get; set; } = true;
+
         /// <summary>
         /// Um número de dano apareceu (SPEC-0017 FR-5; PLAN-0017 4.5): o alvo e a linha da tabela de sons de acerto
         /// (<see cref="WeaponHitSounds.None"/>: silêncio). Só para <see cref="NumberKind.Normal"/> e
@@ -306,7 +309,7 @@ namespace Uninarok.World
             bool hurts = Hurts(blow);
             // Lucky over the dodging unit (the target); a miss over the unit that missed, the attacker (D31, footage A).
             if (blow.Kind == BlowKind.LuckyDodge) Pend(hit, blow.TargetId, 0, NumberKind.Lucky, false, 0);
-            else if (blow.IsMiss) Pend(hit, blow.AttackerId, 0, NumberKind.Miss, false, 0);
+            else if (blow.IsMiss && ShowMiss) Pend(hit, blow.AttackerId, 0, NumberKind.Miss, false, 0);
             // D28, D32: a running total for a split multi-hit over a target that is not a player, the second hand included.
             bool totals = false;
             int sum = 0;

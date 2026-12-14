@@ -194,6 +194,7 @@ namespace Uninarok.World
             Timeline = new CombatTimeline(settings, slots);
             Timeline.Use(Model);
             SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
+            Chat.ApplyOptions();
         }
 
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
@@ -261,6 +262,7 @@ namespace Uninarok.World
             SkillTimeline.Moments.Use(db, null, null, sounds, settings.EffectsCategory);
             SkillTimeline.Use(Model, SkillUnits, Casts, Timeline);
             SkillTimeline.Event += ForwardSkillEvent;
+            Chat.ApplyOptions();
             Preloads = sounds != null ? new SkillPreloads(sounds) : null;
             Preloads?.UseData(db);
             if (Model != null) Preloads?.OnMapBegun(Skills);

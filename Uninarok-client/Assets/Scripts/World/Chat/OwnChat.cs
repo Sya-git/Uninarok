@@ -101,7 +101,7 @@ namespace Uninarok.World.Chat
             session.Combat.PickupRefused += OnPickupRefused;
             session.SkillEvent += OnSkillEvent;
 
-            Options.Changed += () => session.Combat.NoCtrl = Options.NoCtrl;
+            Options.Changed += ApplyOptions;
             GameCommands.Register(this, session.Own);
         }
 
@@ -163,6 +163,19 @@ namespace Uninarok.World.Chat
         /// nenhuma fonte.
         /// </summary>
         public void UseCommandSources(Func<IReadOnlyList<IChatCommandSource>> sources) => _commandSources = sources;
+
+        /// <summary>
+        /// Leva as <see cref="Options"/> às regras do mundo (FR-19). A sessão chama de novo ao criar as linhas do tempo.
+        /// </summary>
+        internal void ApplyOptions()
+        {
+            _session.Combat.NoCtrl = Options.NoCtrl;
+            if (_session.Timeline != null) _session.Timeline.ShowMiss = Options.Miss;
+            var skills = _session.SkillTimeline;
+            if (skills == null) return;
+            skills.Moments.EffectsEnabled = Options.Effect;
+            skills.ShowRefusalLabel = Options.SkillFail;
+        }
 
         /// <summary>
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
@@ -332,7 +345,7 @@ namespace Uninarok.World.Chat
         void OnUnitMessage(in UNIT_MESSAGE p)
         {
             if (IsRoomMemberSpeech(p.Text)) SayInRoom(ChatKind.Talk, p.Text);
-            else Add(ChatKind.Talk, ChatCategory.Talk, p.Text);
+            else if (Options.PublicTalk) Add(ChatKind.Talk, ChatCategory.Talk, p.Text); // /nm: só o balão (FR-19)
             Spoke?.Invoke(p.UnitId, p.Text);
         }
 
@@ -357,7 +370,7 @@ namespace Uninarok.World.Chat
             if (IsOwnSpeech(p.Text))
             {
                 if (_session.Rooms.Current != null) SayInRoom(ChatKind.OwnTalk, p.Text);
-                else Add(ChatKind.OwnTalk, ChatCategory.Talk, p.Text);
+                else if (Options.PublicTalk) Add(ChatKind.OwnTalk, ChatCategory.Talk, p.Text);
                 Spoke?.Invoke(_flow.Context.AccountId, p.Text);
             }
             else Add(ChatKind.Notice, ChatCategory.Notice, p.Text, markup: true);
@@ -467,7 +480,7 @@ namespace Uninarok.World.Chat
 
         void OnSkillEvent(in SkillEvent e)
         {
-            if (e.Kind != SkillEventKind.Refused) return;
+            if (e.Kind != SkillEventKind.Refused || !Options.SkillFail) return;
             string text = e.SkillId == SkillTimeline.BasicSkill
                 ? TableText(ChatMessageIds.BasicSkillRefused(e.BType))
                 : _session.SkillTimeline.RefusalText(e.Cause);

@@ -144,6 +144,9 @@ namespace Uninarok.World
 
         public SkillMoments Moments => _moments;
 
+        /// <summary><c>/skillfail</c> (SPEC-0022 FR-19): desligado, a recusa não põe o rótulo sobre o personagem.</summary>
+        internal bool ShowRefusalLabel { get; set; } = true;
+
         /// <summary>Ganchos (FR-13): síncronos, na ordem em que foram ligados; quem lança é registrado e os outros rodam.</summary>
         public event SkillEventHandler Event
         {
@@ -837,7 +840,7 @@ namespace Uninarok.World
             bool basic = p.SkillId == BasicSkill;
             if (!basic && own != 0 && _model.TryGetSlot(own, out int slot)) EndCast(slot, now, cancelled: true, ownLog: false);
             Raise(new SkillEvent(SkillEventKind.Refused, now, own, 0, 0, p.SkillId, cause: p.Cause, btype: p.BType));
-            if (!basic && own != 0) AddLabel(own, RefusalText(p.Cause), now, NameLabelMs);
+            if (!basic && own != 0 && ShowRefusalLabel) AddLabel(own, RefusalText(p.Cause), now, NameLabelMs);
         }
 
         /// <summary>O texto da recusa na tabela do catálogo, ou o genérico.</summary>

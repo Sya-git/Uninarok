@@ -132,6 +132,9 @@ namespace Uninarok.World
             ResetGroups();
         }
 
+        /// <summary><c>/effect</c> (SPEC-0022 FR-19): desligado, nenhum efeito é pedido, o som segue e o tempo dos golpes responde <see cref="SkillHitTimes.Failed"/>.</summary>
+        public bool EffectsEnabled { get; set; } = true;
+
         public void Use(SkillDatabase db, ISkillEffects effects, ISkillStage stage, ISoundCentre sounds, SoundCategory category)
         {
             _db = db; _effects = effects; _stage = stage; _sounds = sounds; _category = category;
@@ -370,7 +373,7 @@ namespace Uninarok.World
                 if (!_activeWarned) { _activeWarned = true; Debug.LogWarning("[Skills] the active looping effects are full; the newest is dropped"); }
                 return;
             }
-            int token = sound ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
+            int token = sound || !EffectsEnabled ? -1 : _effects.Start(p.Part.Asset, p.Place, p.Part, p.Loop);
             if (p.Copy == 0 && p.Align != 0 && PartUsesHits(in p.Part)) Record(in p, token, now);
             if (p.Copy == 0 && !p.Restarted && p.Part.Cue != null && _sounds != null) PlaySound(in p);
             if (tracked && token >= 0)

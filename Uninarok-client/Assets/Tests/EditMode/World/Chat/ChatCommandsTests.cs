@@ -7,6 +7,7 @@ using UnityEngine;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Packets.Out.Map;
+using Uninarok.Audio.Testing;
 using Uninarok.World.Chat;
 using Uninarok.World.UI;
 using static Uninarok.World.Tests.SkillTestKit;
@@ -462,7 +463,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T7.4")]
+        [Test]
         public void Nm_HidesThePublicSpeechLines_AndKeepsTheBalloons()
         {
             var spoke = new List<string>();
@@ -486,7 +487,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "Talk", "OwnTalk" }, chat.Lines.Select(l => l.Kind).ToArray());
         }
 
-        [Test, Ignore("pending T7.4")]
+        [Test]
         public void Skillfail_HidesTheFailureLine_AndTheLabelOverTheCharacter()
         {
             using var rig = new SkillRig(null, Bash);
@@ -506,6 +507,34 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual("SkillFail", chat.Only.Category);
             Assert.AreEqual(1, rig.Session.SkillTimeline.Labels.Length);
+        }
+
+        [Test]
+        public void EffectAndMiss_ReachTheTimelines_AlsoTheOnesMadeAfter()
+        {
+            using var rig = new SkillRig(null, Bash);
+            var chat = new OwnChatKit(rig.Session);
+            var combat = ScriptableObject.CreateInstance<CombatSettings>();
+            try
+            {
+                chat.Submit("/effect");
+                chat.Submit("/miss");
+                rig.Session.UseSkills(rig.Settings, rig.Db, new FakeSoundCentre());
+                rig.Session.UseCombat(combat);
+
+                Assert.IsFalse((bool)ChatKit.Get(rig.Session.SkillTimeline.Moments, "EffectsEnabled"));
+                Assert.IsFalse((bool)ChatKit.Get(rig.Session.Timeline, "ShowMiss"));
+
+                chat.Submit("/effect");
+                chat.Submit("/miss");
+
+                Assert.IsTrue((bool)ChatKit.Get(rig.Session.SkillTimeline.Moments, "EffectsEnabled"));
+                Assert.IsTrue((bool)ChatKit.Get(rig.Session.Timeline, "ShowMiss"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(combat);
+            }
         }
 
         [Test]
