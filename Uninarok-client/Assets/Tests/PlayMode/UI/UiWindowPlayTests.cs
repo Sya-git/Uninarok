@@ -245,6 +245,36 @@ namespace Uninarok.UI.PlayTests
             Assert.IsEmpty(_store.Positions);
         }
 
+        // SPEC-0026 FR-2; PLAN-0026 4.5.
+        [UnityTest]
+        public IEnumerator UiWindow_Collapsed_ShowsOnlyTitle_AndRestoresSize()
+        {
+            var window = NewWindow("a", Start);
+            yield return Frames();
+            var size = window.layout.size;
+            var body = window.Content[0];
+            Assert.AreSame(window.Q("window-footer"), window.Footer);
+            Assert.IsFalse(window.Collapsed);
+
+            window.Collapsed = true;
+            yield return Frames();
+
+            Assert.IsTrue(window.Collapsed);
+            Assert.IsTrue(window.ClassListContains("ui-window--collapsed"));
+            Assert.AreEqual(DisplayStyle.None, window.Content.resolvedStyle.display);
+            Assert.AreEqual(DisplayStyle.None, window.Footer.resolvedStyle.display);
+            Assert.AreEqual(window.Q("window-title-bar").layout.height, window.layout.height, Tolerance, "só o título");
+
+            window.Collapsed = false;
+            yield return Frames();
+
+            Assert.IsFalse(window.ClassListContains("ui-window--collapsed"));
+            Assert.AreEqual(DisplayStyle.Flex, window.Content.resolvedStyle.display);
+            Assert.AreEqual(DisplayStyle.Flex, window.Footer.resolvedStyle.display);
+            Assert.AreEqual(size, window.layout.size, "mesmo tamanho");
+            Assert.AreSame(body, window.Content[0], "mesmo conteúdo");
+        }
+
         [UnityTest]
         public IEnumerator UiWindow_AreaShrinks_StaysInside_OpenOrClosed()
         {

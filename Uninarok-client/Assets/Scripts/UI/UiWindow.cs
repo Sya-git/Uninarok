@@ -13,6 +13,7 @@ namespace Uninarok.UI
 
         UiDragMover _mover;
         bool _draggable = true;
+        bool _collapsed;
 
         public UiWindow(string id, string title, UiSkin skin)
         {
@@ -42,22 +43,22 @@ namespace Uninarok.UI
             Content.AddToClassList("ui-window__content");
             hierarchy.Add(Content);
 
-            var footer = new VisualElement { name = "window-footer" };
-            footer.AddToClassList("ui-window__footer");
-            hierarchy.Add(footer);
+            Footer = new VisualElement { name = "window-footer" };
+            Footer.AddToClassList("ui-window__footer");
+            hierarchy.Add(Footer);
 
             if (skin != null)
             {
                 // Sem a imagem do ícone, o elemento fica vazio e sem tamanho.
                 UiSkin.ApplyStates(icon, "ui-window__icon--skinned", skin.TitleIconNormal, skin.TitleIconHover, null);
                 UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", skin.TitleLeft, skin.TitleMid, skin.TitleRight);
-                UiSkin.ApplyStrip(footer, "ui-window__footer--skinned", skin.FooterLeft, skin.FooterMid,
+                UiSkin.ApplyStrip(Footer, "ui-window__footer--skinned", skin.FooterLeft, skin.FooterMid,
                     skin.FooterRight);
                 UiSkin.ApplyStates(close, "ui-window__button--skinned", skin.CloseNormal, skin.CloseHover, null);
                 UiSkin.ApplyStates(_minimize, "ui-window__button--skinned", skin.MinimizeNormal, skin.MinimizeHover,
                     null);
                 // Com título e rodapé em imagens, os cantos transparentes das pontas não podem mostrar o quadrado branco da raiz.
-                if (_titleBar.ClassListContains("ui-window__title--skinned") && footer.ClassListContains("ui-window__footer--skinned"))
+                if (_titleBar.ClassListContains("ui-window__title--skinned") && Footer.ClassListContains("ui-window__footer--skinned"))
                     AddToClassList("ui-window--skinned");
             }
 
@@ -68,7 +69,23 @@ namespace Uninarok.UI
 
         public string Id { get; }
         public VisualElement Content { get; }
+        public VisualElement Footer { get; }
         public bool IsOpen { get; private set; }
+
+        // SPEC-0026 FR-2; PLAN-0026 4.5. Só o título fica; conteúdo e rodapé são escondidos, não recriados.
+        public bool Collapsed
+        {
+            get => _collapsed;
+            set
+            {
+                _collapsed = value;
+                var display = value ? new StyleEnum<DisplayStyle>(DisplayStyle.None)
+                    : new StyleEnum<DisplayStyle>(StyleKeyword.Null);
+                Content.style.display = display;
+                Footer.style.display = display;
+                EnableInClassList("ui-window--collapsed", value);
+            }
+        }
 
         public bool ShowMinimize
         {

@@ -80,7 +80,7 @@
 - [x] **T4.2** [core] `UiResizer : PointerManipulator` (plano §4.5, D9): alça no canto inferior direito; captura o botão esquerdo; passo `round(delta / cell)` preso em `min..max`; chama `resized` só quando o passo muda; não inicia o arrasto da janela. Remove o `Ignore` de T4.2. (FR-3)
   *Done when:* os casos de `UiResizerTests` passam sem `Ignore`.
 
-- [ ] **T4.3** [core] `UiWindow` (plano §4.5): expõe `Footer`; `Collapsed` esconde `Content` e `Footer` e põe a classe `ui-window--collapsed`; restaurar devolve o mesmo tamanho e aba. (FR-2, FR-3)
+- [x] **T4.3** [core] `UiWindow` (plano §4.5): expõe `Footer`; `Collapsed` esconde `Content` e `Footer` e põe a classe `ui-window--collapsed`; restaurar devolve o mesmo tamanho e aba. (FR-2, FR-3)
   *Done when:* `UiWindowPlayTests` (`Collapsed`; restaura tamanho) passa.
 
 - [ ] **T4.4** [core] `InventoryWindowModel`, `IInventoryPrefs` e `PlayerPrefsInventoryPrefs` (plano §4.4, D11): padrões aba `Item`, 7 × 4, aberta, destravada; faixas `6..9` colunas e `3..8` linhas; valor lembrado fora da faixa vira padrão com `LogWarning`; chaves `Uninarok.Inventory.<nome>`; `Sync` compara só inteiros; `MarkNew`, `ClearNew` e índice que esvazia perde a marca; `IndexAt` pela aba atual. Remove o `Ignore` de T4.1 do modelo. (FR-3, FR-4, FR-5, FR-7, FR-14)
