@@ -4,25 +4,28 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Packets.Out.Map;
 using UnityEngine;
 
 namespace Uninarok.World
 {
     /// <summary>
     /// O inventário do personagem próprio (SPEC-0026; PLAN-0026 4.2), da sessão, mantido entre mapas. O estado só muda pelo
-    /// que o servidor diz. Entre <c>0x0B08</c> e <c>0x0B0B</c> <see cref="Version"/> não sobe com as listas (D4). Sem alocação
+    /// que o servidor diz: um pedido só envia o pacote, e a recusa não muda nada (FR-10). Entre <c>0x0B08</c> e <c>0x0B0B</c> <see cref="Version"/> não sobe com as listas (D4). Sem alocação
     /// nos tratadores (as listas alocam ao decodificar). Thread principal.
-    /// Stubs da T2.1 restantes: pedidos (T2.4) e identificação (T2.6).
+    /// Stubs da T2.1 restantes: identificação (T2.6).
     /// </summary>
     public sealed class OwnInventory
     {
         public const int FirstIndex = 2, Capacity = 200, BaseLimit = 100;
         const int MaxPercent = 100;
-        const byte EquipSucceeded = 0, FavoriteTab = 0;
+        const byte EquipSucceeded = 0;
 
         /// <summary>Uma posição por índice do servidor, a partir de <see cref="FirstIndex"/>; nula: vazia.</summary>
         readonly InventoryItem?[] _entries = new InventoryItem?[Capacity];
 
+        readonly WorldSession _session;
+        readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         bool _listing; // entre 0x0B08 e 0x0B0B do inventário
 
@@ -42,6 +45,8 @@ namespace Uninarok.World
 
         internal OwnInventory(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
+            _session = session ?? throw new ArgumentNullException(nameof(session));
+            _client = client ?? throw new ArgumentNullException(nameof(client));
             _flow = flow ?? throw new ArgumentNullException(nameof(flow));
             _onListStart = OnListStart;
             _onListNormal = OnListNormal;
@@ -110,16 +115,48 @@ namespace Uninarok.World
         /// <summary>Só de <c>ITEM_PICKUP_ACK</c> com sucesso (FR-7).</summary>
         public event Action<ushort> Added;
 
-        public bool Use(ushort index) => false;
-        public bool Equip(ushort index) => false;
+        // ---- pedidos (PLAN-0026 4.2): em jogo e com o índice ocupado. A trava de ação (SPEC-0028 FR-8) não os barra, como no
+        // DropItem: ela cobre andar, atacar, pegar e skill; o que o servidor não aceita na conversa ele mesmo recusa ----
+
+        /// <summary>Pede o uso de um consumível (FR-10). Falso: nada foi enviado.</summary>
+        public bool Use(ushort index) =>
+            TryRequest(index, out var item) && item.Usable && _client.Send(new USE_ITEM(index, _flow.Context.AccountId));
+
+        /// <summary>Pede para vestir equipamento ou munição identificado, inteiro e não vestido (FR-10).</summary>
+        public bool Equip(ushort index) =>
+            TryRequest(index, out var item) && CanWear(item) && _client.Send(new EQUIP_ITEM(index, item.Location));
+
         /// <summary><see cref="Use"/> ou <see cref="Equip"/> conforme o tipo (FR-10).</summary>
-        public bool Activate(ushort index) => false;
-        /// <summary>Menor índice que serve (FR-20).</summary>
-        public bool ActivateItem(uint itemId) => false;
-        public bool Drop(ushort index, ushort amount) => false;
-        public bool SetFavorite(ushort index, bool favorite) => false;
-        /// <summary>Um clique, <c>0x0A35</c> (FR-15).</summary>
-        public bool Identify(ushort index) => false;
+        public bool Activate(ushort index) => Use(index) || Equip(index);
+
+        /// <summary>Ativa o item de menor índice com esse id que se usa ou se veste agora (FR-20).</summary>
+        public bool ActivateItem(uint itemId)
+        {
+            foreach (var entry in _entries)
+            {
+                if (!entry.HasValue) continue;
+                var item = entry.GetValueOrDefault();
+                if (item.ItemId == itemId && (item.Usable || CanWear(item))) return Activate(item.Index);
+            }
+            return false;
+        }
+
+        /// <summary>Pede para largar no chão (FR-11); o envio e a regra de quem pode são do <see cref="OwnCharacter"/> (D3).</summary>
+        public bool Drop(ushort index, ushort amount) =>
+            TryGet(index, out var item) && amount <= item.Amount && _session.Own.DropItem(index, amount);
+
+        /// <summary>Pede para mover para a aba <c>Fav</c> ou tirar dela (FR-13).</summary>
+        public bool SetFavorite(ushort index, bool favorite) =>
+            TryRequest(index, out _) &&
+            _client.Send(new MOVE_ITEM_FAVORITE(index, favorite ? MOVE_ITEM_FAVORITE.Favorite : MOVE_ITEM_FAVORITE.Normal));
+
+        /// <summary>Um clique, <c>0x0A35</c> (FR-15): só item não identificado; sem lupa o servidor não responde (H6).</summary>
+        public bool Identify(ushort index) =>
+            TryRequest(index, out var item) && !item.Identified && _client.Send(new ONECLICK_IDENTIFY(index));
+
+        bool TryRequest(ushort index, out InventoryItem item) => TryGet(index, out item) && _flow.State == FlowState.InGame;
+
+        static bool CanWear(in InventoryItem item) => item.Equippable && item.Identified && !item.Damaged && item.WornAt == 0;
 
         /// <summary>Nulo: nenhuma lista aberta (FR-16).</summary>
         public IReadOnlyList<ushort> IdentifyList => null;
@@ -234,7 +271,7 @@ namespace Uninarok.World
 
         void OnFavorite(in ITEM_FAVORITE_ACK p)
         {
-            if (TryGet(p.Index, out var item)) Change(item.With(favorite: p.Type == FavoriteTab));
+            if (TryGet(p.Index, out var item)) Change(item.With(favorite: p.Type == MOVE_ITEM_FAVORITE.Favorite));
         }
 
         // ---- limites do servidor (H2) ----

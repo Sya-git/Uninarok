@@ -471,7 +471,6 @@ namespace Uninarok.World.Tests
         // ---- pedidos (T2.4) ----
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Use_SendsUseItem_AndChangesNothing()
         {
             Fill();
@@ -485,7 +484,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Use_OfTheMagnifier_SendsUseItem()
         {
             Fill();
@@ -496,7 +494,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Equip_SendsTheLocation_OfEquipmentAndAmmunition()
         {
             Fill();
@@ -508,7 +505,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0u, Item(5).WornAt, "só o servidor veste");
         }
 
-        [Ignore("pending T2.4")]
         [TestCase(2, TestName = "Equip_NotEquippable_SendsNothing")]
         [TestCase(6, TestName = "Equip_Worn_SendsNothing")]
         [TestCase(7, TestName = "Equip_Unidentified_SendsNothing")]
@@ -524,7 +520,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void UseAndActivate_OfSomethingElse_SendNothing()
         {
             Fill();
@@ -538,7 +533,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void ActivateItem_PicksTheLowestIndexThatServes()
         {
             Fill();
@@ -556,7 +550,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void ActivateItem_WithNothingThatServes_SendsNothing()
         {
             Fill();
@@ -569,7 +562,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Drop_SendsTheDrop_WithinTheAmount()
         {
             Fill();
@@ -585,7 +577,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void SetFavorite_SendsTheTab()
         {
             Fill();
@@ -599,7 +590,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Identify_SendsOneClick_OnlyForUnidentified()
         {
             Fill();
@@ -613,7 +603,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.4")]
         public void Requests_OutOfGame_SendNothing()
         {
             Fill();
@@ -629,6 +618,20 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Inventory.Identify(7));
 
             AssertSent();
+        }
+
+        [Test]
+        public void Requests_WhileLocked_AreStillSent()
+        {
+            Fill();
+            _rig.Session.Own.SetLock(ActionLock.NpcDialog, true); // SPEC-0028: quem recusa é o servidor
+            _rig.Client.ClearRecords();
+
+            Assert.IsTrue(Inventory.Use(2));
+            Assert.IsTrue(Inventory.Equip(5));
+            Assert.IsTrue(Inventory.Drop(2, 1));
+
+            AssertSent(UseBytes(2), EquipBytes(5, Hand), DropBytes(2, 1));
         }
 
         // ---- identificação (T2.6) ----
