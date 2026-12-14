@@ -118,7 +118,7 @@
 - [x] **T4.5** [core] Implementar `UiContextMenu` em `Uninarok.UI` (`Show`, `Hide`, `UiMenuItem`), com o fundo de tela inteira, `ui-blocks-world`, fecha ao escolher, ao clicar fora (sem chegar ao mundo) e no `Esc` (prioridade 1, registrada pelo `ChatBinder`). Plan §4.6. (FR-6, FR-35, FR-36)
   *Done when:* `ChatWindowPlayTests` de menu fecha com `Esc` e com clique fora, e o clique fora não move o personagem.
 
-- [ ] **T4.6** [core] Implementar as abas: botões, menu de contexto (criar, renomear com `UiDialogs.Input`, apagar, marcar filtros), até 6, padrão conversa (`Talk`, `Whisper`, `Notice`, `Item`) e batalha (`Item`, `Exp`, `SkillFail`), filtros e abas lembrados. Plan §4.6. (FR-6)
+- [x] **T4.6** [core] Implementar as abas: botões, menu de contexto (criar, renomear com `UiDialogs.Input`, apagar, marcar filtros), até 6, padrão conversa (`Talk`, `Whisper`, `Notice`, `Item`) e batalha (`Item`, `Exp`, `SkillFail`), filtros e abas lembrados. Plan §4.6. (FR-6)
   *Done when:* `ChatWindowPlayTests` de abas passa (aba sem EXP não mostra ganho, aba com EXP mostra) e `ChatPrefsTests` de abas ida e volta passa.
 
 - [ ] **T4.7** [core] Implementar a lista do histórico como `ScrollView` com rótulos reusados em anel (até 400); segue só se já estava no fim; ao descartar a linha mais antiga com o usuário lendo, o `scrollOffset` recua a altura dela; roda do mouse, `PageUp` e `PageDown` (`ChatScroll`). Plan §4.6 e D2. (FR-4)

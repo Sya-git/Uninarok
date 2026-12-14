@@ -226,7 +226,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- sem X e abas (T4.6) ----
 
-        [UnityTest, Ignore("pending T4.6")]
+        [UnityTest]
         public IEnumerator Window_HasNoCloseButton_AndEscKeepsIt()
         {
             yield return InGameWithChat();
@@ -236,7 +236,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(DisplayStyle.Flex, Window.resolvedStyle.display);
         }
 
-        [UnityTest, Ignore("pending T4.6")]
+        [UnityTest]
         public IEnumerator Tabs_ShowOnlyWhatTheirFilterAccepts()
         {
             yield return InGameWithChat();
@@ -273,7 +273,7 @@ namespace Uninarok.World.PlayTests
             yield return Frames(5);
         }
 
-        [UnityTest, Ignore("pending T4.6")]
+        [UnityTest]
         public IEnumerator Tabs_TheContextMenuCreatesRenamesDeletesAndSetsTheFilters_UpToSix()
         {
             yield return InGameWithChat();
@@ -313,7 +313,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Item("Nova aba").enabledSelf, "até 6");
         }
 
-        [UnityTest, Ignore("pending T4.6")]
+        [UnityTest]
         public IEnumerator Tabs_AndTheirFilters_AreRemembered()
         {
             yield return InGameWithChat();

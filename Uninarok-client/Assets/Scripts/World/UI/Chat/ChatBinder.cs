@@ -11,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-3, FR-5, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-3, FR-5, FR-6, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -22,8 +22,6 @@ namespace Uninarok.World.UI.Chat
         const int SubmitPriority = 20;
         const int MenuEscapePriority = 1;
         const int EscapePriority = 9;
-        // A aba na tela; a troca de abas é da T4.6.
-        const int Tab = 0;
         const string HeightActionName = "World/ChatHeight";
 
         public WorldBootstrap World;
@@ -38,6 +36,7 @@ namespace Uninarok.World.UI.Chat
         public ChatSettings Settings;
 
         ChatWindowView _view;
+        ChatTabs _tabs;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction;
         float[] _heights;
@@ -78,6 +77,7 @@ namespace Uninarok.World.UI.Chat
                 : ChatSettings.DefaultHeights;
             float height = Prefs.Height > 0f ? ClampHeight(Prefs.Height) : _heights[0];
             _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style, Skin, height);
+            _tabs = new ChatTabs(_view, Root.Dialogs, Prefs);
             _view.HeightButton.clicked += CycleHeight;
             _view.ResizeHandle.AddManipulator(new ChatHeightDrag(() => _view.Height,
                 dragged => _view.Resize(ClampHeight(dragged)), SaveHeight));
@@ -108,7 +108,7 @@ namespace Uninarok.World.UI.Chat
         void LateUpdate()
         {
             // O Reset do histórico não avisa: a janela percebe que a aba ficou vazia.
-            if (_listened != null && _listened.Chat.Log.Tabs[Tab].Lines.Count == 0) _view.Clear();
+            if (_listened != null && _listened.Chat.Log.Tabs[_tabs.Active].Lines.Count == 0) _view.Clear();
             if (MustRefocus()) _view.Message.Focus();
         }
 
@@ -130,16 +130,19 @@ namespace Uninarok.World.UI.Chat
         void Listen(WorldSession session)
         {
             Unlisten();
-            _view.Clear();
             _listened = session;
-            if (session == null) return;
+            if (session == null)
+            {
+                _tabs.Attach(null);
+                return;
+            }
 
             session.Chat.UseTexts(Message, ItemName);
             session.Chat.UsePrefs(Prefs);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             session.Chat.Log.Added += OnLineAdded;
-            foreach (ChatLine line in session.Chat.Log.Tabs[Tab].Lines) _view.Add(line);
+            _tabs.Attach(session.Chat.Log);
         }
 
         void Unlisten()
@@ -150,10 +153,10 @@ namespace Uninarok.World.UI.Chat
 
         void OnLineAdded(int tab, ChatLine line, bool dropped)
         {
-            if (tab != Tab) return;
+            if (tab != _tabs.Active) return;
             _view.Add(line);
             // Sai a descartada pelo anel e, depois de um Reset, o que era do personagem anterior.
-            _view.Trim(_listened.Chat.Log.Tabs[Tab].Lines.Count);
+            _view.Trim(_listened.Chat.Log.Tabs[tab].Lines.Count);
         }
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -6,8 +8,8 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1, FR-3, FR-7; PLAN-0022 4.6. A janela mínima do chat: um bloco da HudLayer, fora do UiWindowManager (sem X, o
-    // Esc não a fecha), com as linhas e o campo de mensagem. Arrasta pela borda e pelas linhas. As cores estão no Chat.uss;
+    // SPEC-0022 FR-1, FR-3, FR-6, FR-7; PLAN-0022 4.6. A janela do chat: um bloco da HudLayer, fora do UiWindowManager (sem X,
+    // o Esc não a fecha), com as abas, as linhas e o campo de mensagem. Arrasta pela borda e pelas linhas. As cores estão no Chat.uss;
     // as imagens vêm do ChatSkin, e a peça que faltar fica com o desenho do Chat.uss.
     internal sealed class ChatWindowView
     {
@@ -17,6 +19,7 @@ namespace Uninarok.World.UI.Chat
         // Passa de qualquer área: o UiDragMover prende o bloco ao pé da tela quando o layout sai (canto inferior esquerdo).
         const float BottomOfTheArea = 100000f;
 
+        readonly VisualElement _tabs;
         readonly VisualElement _lines;
         readonly AnchoredPositions _positions;
         UiDragMover _mover;
@@ -29,6 +32,10 @@ namespace Uninarok.World.UI.Chat
         public VisualElement ResizeHandle { get; }
         /// <summary>Altura do histórico; a da janela é esta mais a barra e as margens.</summary>
         public float Height { get; private set; }
+        /// <summary>FR-6: clique numa aba (índice).</summary>
+        public event Action<int> TabClicked;
+        /// <summary>FR-6: botão direito numa aba (índice e posição no painel).</summary>
+        public event Action<int, Vector2> TabMenuRequested;
 
         public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles, ChatSkin skin,
             float height)
@@ -39,6 +46,11 @@ namespace Uninarok.World.UI.Chat
             Root.AddToClassList("ui-blocks-world");
             if (styles != null) Root.styleSheets.Add(styles);
             Root.style.display = DisplayStyle.None;
+
+            // Sem pegar o ponteiro: o espaço que sobra ao lado das abas ainda arrasta a janela.
+            _tabs = new VisualElement { name = "chat-tabs", pickingMode = PickingMode.Ignore };
+            _tabs.AddToClassList("chat-window__tabs");
+            Root.Add(_tabs);
 
             var history = new VisualElement { name = "chat-history", pickingMode = PickingMode.Ignore };
             Root.Add(history);
@@ -136,6 +148,36 @@ namespace Uninarok.World.UI.Chat
                 if (!value) Message.Blur();
                 Root.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
             }
+        }
+
+        // Os botões são reaproveitados: o clique que troca de aba não remove quem o recebeu.
+        public void ShowTabs(IReadOnlyList<ChatTab> tabs, int active)
+        {
+            while (_tabs.childCount > tabs.Count) _tabs.RemoveAt(_tabs.childCount - 1);
+            while (_tabs.childCount < tabs.Count) _tabs.Add(CreateTab(_tabs.childCount));
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                var button = (Button)_tabs[i];
+                button.text = tabs[i].Name;
+                button.EnableInClassList("chat-window__tab--active", i == active);
+            }
+        }
+
+        // Desenhada pelo Chat.uss: as imagens chat_tab_0 e 1 do cliente original têm o nome escrito nelas. Não rouba o foco do
+        // campo, e o nome, que o jogador escreve, não vira marcação.
+        Button CreateTab(int index)
+        {
+            var button = new Button(() => TabClicked?.Invoke(index)) { focusable = false, enableRichText = false };
+            button.AddToClassList("chat-tab");
+            button.AddToClassList("chat-window__tab");
+            button.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != (int)MouseButton.RightMouse) return;
+
+                evt.StopPropagation();
+                TabMenuRequested?.Invoke(index, evt.position);
+            });
+            return button;
         }
 
         public void Add(ChatLine line)

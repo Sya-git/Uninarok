@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using Uninarok.World.Chat;
 using Uninarok.World.UI;
 using static Uninarok.World.Tests.WorldSessionTests;
 
@@ -14,8 +16,9 @@ namespace Uninarok.World.Tests
         const string AlwaysFocusKey = "Uninarok.chat.alwaysFocus";
         const string HeightKey = "Uninarok.chat.height";
         const string HiddenKey = "Uninarok.chat.hidden";
+        const string TabsKey = "Uninarok.chat.tabs";
 
-        static readonly string[] Keys = { AlwaysFocusKey, HeightKey, HiddenKey };
+        static readonly string[] Keys = { AlwaysFocusKey, HeightKey, HiddenKey, TabsKey };
 
         readonly Dictionary<string, (int Int, float Float, string Text)> _saved = new Dictionary<string, (int, float, string)>();
         Rig _rig;
@@ -124,6 +127,43 @@ namespace Uninarok.World.Tests
 
             ChatKit.Set(reopened, "Hidden", false);
             Assert.IsFalse((bool)ChatKit.Get(NewPrefs(), "Hidden"));
+        }
+
+        // ---- abas (T4.6) ----
+
+        static (string, ChatCategory)[] Tabs(ChatLog log) => log.Tabs.Select(t => (t.Name, t.Filter)).ToArray();
+
+        [Test]
+        public void Tabs_AndTheirFilters_SurviveReopening()
+        {
+            var log = new ChatLog();
+            log.RemoveTab(1);
+            log.Tabs[0].Name = "Só \"falas\"";
+            log.Tabs[0].Filter = ChatCategory.Talk;
+            log.AddTab("Loot");
+            log.Tabs[1].Filter = ChatCategory.Item | ChatCategory.Exp;
+            log.AddTab("Nada");
+            log.Tabs[2].Filter = ChatCategory.None;
+            ChatKit.Call(NewPrefs(), "SaveTabs", log);
+
+            var reopened = new ChatLog();
+            ChatKit.Call(NewPrefs(), "LoadTabs", reopened);
+
+            CollectionAssert.AreEqual(Tabs(log), Tabs(reopened), "FR-6: nomes, ordem e filtros");
+        }
+
+        [Test]
+        public void Tabs_WithNothingStored_AreTheTwoDefaultOnes()
+        {
+            var log = new ChatLog();
+
+            ChatKit.Call(NewPrefs(), "LoadTabs", log);
+
+            CollectionAssert.AreEqual(new[]
+            {
+                ("Conversa", ChatCategory.Talk | ChatCategory.Whisper | ChatCategory.Notice | ChatCategory.Item),
+                ("Batalha", ChatCategory.Item | ChatCategory.Exp | ChatCategory.SkillFail),
+            }, Tabs(log), "FR-6: conversa e batalha");
         }
     }
 }
