@@ -519,6 +519,29 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT));
         }
 
+        // O KeyDownEvent vai direto ao campo: o teclado simulado não passa por ele em batch.
+        [UnityTest]
+        public IEnumerator FieldKeyDown_OnlyTabSwapsTheField_EnterAndEscDoNot()
+        {
+            yield return InGameWithChat();
+            var message = MessageField;
+            var recipient = _root.HudLayer.Query<TextField>(className: ChatFieldClass).ToList().Single(f => f.maxLength == 23);
+            yield return Tap(_keyboard.enterKey);
+
+            foreach (var (field, other) in new[] { (message, recipient), (recipient, message) })
+            {
+                Assert.IsTrue(HasFocus(field));
+                foreach (var (character, code) in new[]
+                    { ('\n', KeyCode.Return), ('\n', KeyCode.KeypadEnter), ('\0', KeyCode.Escape) })
+                {
+                    yield return Key(field, character, code);
+                    Assert.IsTrue(HasFocus(field), $"FR-2: {code} não troca de campo");
+                }
+                yield return Key(field, '\0', KeyCode.Tab);
+                Assert.IsTrue(HasFocus(other), "FR-10: Tab troca de campo");
+            }
+        }
+
         [UnityTest]
         public IEnumerator EnterMode_InTheFieldLettersAndDigitsUseNoSlot_OutOfItTheyDo()
         {

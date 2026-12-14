@@ -53,6 +53,8 @@ namespace Uninarok.World.UI.Chat
                 case KeyCode.Return:
                 case KeyCode.KeypadEnter:
                 case KeyCode.Escape:
+                    swallow = true;
+                    break;
                 case KeyCode.Tab:
                     swallow = true;
                     _tab?.Invoke();
