@@ -98,7 +98,7 @@
 - [x] **T4.8** [core] `InventoryBinder` (plano §4.7, ONDA-1 §4): `[DefaultExecutionOrder(972)]`; ação `World/InventoryWindow` no `WorldInputActions.inputactions` com `Alt+E` e `Ctrl+E` (`OneModifier`), lida com `Ui.HotkeysAllowed`; `Toggle` cria a janela na primeira abertura e fecha por X, `Esc` e saída do mundo; liga o modelo ao `Inventory` e chama `Refresh` quando as versões mudam; `ItemDatabase.LoadAsync()` e `ItemIconCache` próprios, liberados no `OnDestroy`; `MarkNew` no `Added` só com a janela aberta (minimizada conta) e `ClearNew` ao fechar; `Largar`: trava ligada não faz nada, `Amount == 1` chama `Drop`, senão `UiDialogs.Amount` e, no OK, relê o item e envia `Drop(min(valor, Amount))` se o `ItemId` for o mesmo. (FR-1, FR-6, FR-7, FR-11, FR-12, FR-14)
   *Done when:* compila; `Alt+E` e `Ctrl+E` abrem e fecham (caso de `InventoryPlayTests`, T4.9).
 
-- [ ] **T4.9** [core] `InventoryPlayTests` (PlayMode, plano §6): `Alt+E`/`Ctrl+E` abrem e fecham; campo focado não abre; linha de dev não abre; minimizar; redimensionar e rolar; tooltip; duplo clique; `Ctrl` + direito em item não identificado envia `0x0A35`; item recebido aparece sem reabrir a janela. Cliente falso, sem servidor. (FR-1, FR-2, FR-3, FR-5, FR-6, FR-7, FR-8, FR-10, FR-15)
+- [x] **T4.9** [core] `InventoryPlayTests` (PlayMode, plano §6): `Alt+E`/`Ctrl+E` abrem e fecham; campo focado não abre; linha de dev não abre; minimizar; redimensionar e rolar; tooltip; duplo clique; `Ctrl` + direito em item não identificado envia `0x0A35`; item recebido aparece sem reabrir a janela. Cliente falso, sem servidor. (FR-1, FR-2, FR-3, FR-5, FR-6, FR-7, FR-8, FR-10, FR-15)
   *Done when:* todos os casos listados passam.
 
 ---
