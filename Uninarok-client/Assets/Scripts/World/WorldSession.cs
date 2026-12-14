@@ -386,6 +386,7 @@ namespace Uninarok.World
             if (model == null) return;
             // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
             NpcDialog.Close();
+            Rooms.ClearMap(); // SPEC-0022 D15: vale também no teleporte dentro do mesmo servidor de mapa
             // SPEC-0026 D15: idem a lista de identificação; o servidor a descarta ao tirar o personagem do mapa (H12).
             Inventory.DiscardIdentify();
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -510,6 +511,7 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, StateOf(p.State));
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
@@ -518,6 +520,7 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, EntityState.Standing);
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
@@ -526,10 +529,18 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.UpsertWalking(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Move.SourceX, p.Move.SourceY, p.Move.DestX, p.Move.DestY,
                                 (HeadDirection)p.HeadDirection, p.MoveStartTime, _clock.Now);
             // From PACKETVER 20131223 a monster's HP comes in this entry, re-sent after each change (SPEC-0011 H10).
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
+        }
+
+        // SPEC-0022 D16: o 0x00D7 de um jogador vem depois do pacote de entrada, então a placa guardada dele é velha. Só de
+        // jogador: a do NPC chega antes da entrada.
+        void DropStalePlates(uint id, EntityKind kind)
+        {
+            if (kind == EntityKind.Player && !Model.TryGetSlot(id, out _)) Rooms.UnitGone(id);
         }
 
         void OnMove(in UNIT_MOVE p) => Model?.Walk(p.UnitId, p.Move.SourceX, p.Move.SourceY, p.Move.DestX, p.Move.DestY, p.StartTick, _clock.Now);
@@ -561,6 +572,8 @@ namespace Uninarok.World
                 SkillUse.Cancel();
                 NpcDialog.Close(); // SPEC-0028 H7: o servidor limpa o script sozinho
             }
+            // SPEC-0022 D16: o 0x00D8 só chega a quem está perto. Morto e fingindo de morto continuam à vista.
+            if (reason != VanishReason.Died && reason != VanishReason.FeignedDeath) Rooms.UnitGone(p.UnitId);
             Model.Vanish(p.UnitId, reason, _clock.Now);
         }
 

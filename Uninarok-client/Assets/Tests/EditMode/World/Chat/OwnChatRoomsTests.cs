@@ -222,6 +222,62 @@ namespace Uninarok.World.Tests
             Assert.Greater(Version, version);
         }
 
+        // ---- placas velhas (FR-24, D16) ----
+
+        void PlayerOwnerInSight() => _rig.Client.Deliver(Stand(Owner, 150, 151, type: 0, gid: 5, job: 7));
+
+        [TestCase((byte)0)] // fora da vista
+        [TestCase((byte)2)] // desconectou
+        [TestCase((byte)3)] // teleportou
+        public void Plate_OfAnOwnerWhoLeavesTheView_IsDropped(byte reason)
+        {
+            PlayerOwnerInSight();
+            Plate();
+            Assert.AreEqual(1, Plates.Count);
+            int version = Version;
+
+            _rig.Client.Deliver(VanishPacket(Owner, reason));
+
+            Assert.AreEqual(0, Plates.Count);
+            Assert.Greater(Version, version);
+        }
+
+        [TestCase((byte)1)] // morreu
+        [TestCase((byte)4)] // fingiu de morto
+        public void Plate_OfAnOwnerWhoStaysInView_Remains(byte reason)
+        {
+            PlayerOwnerInSight();
+            Plate();
+
+            _rig.Client.Deliver(VanishPacket(Owner, reason));
+
+            Assert.AreEqual(1, Plates.Count);
+        }
+
+        // O Hercules reenvia o 0x00D7 logo depois de o dono sair da vista; se a sala fecha longe, o 0x00D8 não chega.
+        [Test]
+        public void Plate_ResentAfterThePlayerLeft_IsDroppedWhenThePlayerComesBack()
+        {
+            PlayerOwnerInSight();
+            Plate();
+            _rig.Client.Deliver(VanishPacket(Owner, 0));
+            Plate();
+
+            PlayerOwnerInSight();
+
+            Assert.AreEqual(0, Plates.Count);
+        }
+
+        [Test]
+        public void Plate_OfAnNpc_ArrivingBeforeItsEntry_Remains()
+        {
+            Plate();
+
+            _rig.Client.Deliver(Stand(Owner, 150, 151, type: 6));
+
+            Assert.AreEqual(1, Plates.Count);
+        }
+
         // ---- entrar (FR-25) ----
 
         [Test]

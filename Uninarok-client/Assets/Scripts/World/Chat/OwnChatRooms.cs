@@ -49,6 +49,8 @@ namespace Uninarok.World.Chat
 
         readonly Dictionary<uint, RoomInfo> _plates = new Dictionary<uint, RoomInfo>();
         readonly List<(string Name, bool Owner)> _members = new List<(string, bool)>();
+        // Reaproveitada pelo UnitGone, que roda a cada unidade que sai da vista.
+        readonly List<uint> _gone = new List<uint>();
         // Os dados do último pedido de criação, à espera do 0x00D6 (que não traz nada deles).
         RoomInfo _creating;
 
@@ -188,6 +190,17 @@ namespace Uninarok.World.Chat
         void OnRemove(in ROOM_REMOVE p)
         {
             if (_plates.Remove(p.ChatId)) Version++;
+        }
+
+        /// <summary>As placas daquele dono não valem mais (D16); a sala em que se está continua.</summary>
+        internal void UnitGone(uint unitId)
+        {
+            _gone.Clear();
+            foreach (var plate in _plates)
+                if (plate.Value.OwnerId == unitId) _gone.Add(plate.Key);
+            if (_gone.Count == 0) return;
+            foreach (uint chatId in _gone) _plates.Remove(chatId);
+            Version++;
         }
 
         // O 0x00DF vai só a quem está na sala.

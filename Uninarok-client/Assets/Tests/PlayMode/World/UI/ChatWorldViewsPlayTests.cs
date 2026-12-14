@@ -353,7 +353,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Plates.Length);
         }
 
-        [UnityTest, Ignore("pending: limpeza das placas na troca de mapa (BACKLOG, SPEC-0022 T6.2)")]
+        [UnityTest]
         public IEnumerator Plate_GoesWithTheMap()
         {
             yield return InGameWithChat();

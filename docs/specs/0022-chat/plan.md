@@ -191,7 +191,7 @@ public sealed class OwnChatRooms
 - **Entrar (FR-25):** `0x00DB` monta `Current` com os dados da placa; `0x00DA` 0, 1, 2, 4 a 7 viram o motivo (cheia, senha, expulso, zeny, nível baixo, nível alto, classe).
 - **Dentro (FR-26, FR-27):** `0x00DC`, `0x00DD`, `0x00DF` e `0x00E1` atualizam membros, título e dono, com aviso de entrada e saída. `0x00DD` com o próprio nome zera `Current` (avisa se expulso).
 - **Trava (FR-28):** `Current` passa de nulo a não nulo: `Own.SetLock(ActionLock.ChatRoom, true)`; e o inverso. `ClearMap` e `Reset` soltam a trava.
-- `ClearMap` é chamado pelo `ChatBinder` em `World.MapChanged(null)`.
+- **Placas velhas (D15, D16):** `WorldSession.EndMap` chama `ClearMap`, logo depois de `NpcDialog.Close()`; assim vale também para o teleporte no mesmo servidor de mapa, que não passa por `World.MapChanged(null)`. `UnitGone(unitId)` apaga as placas daquele dono quando a unidade sai da vista (menos morte) e quando um jogador que não estava no modelo aparece. A limpeza na entrada vale só para jogadores: para NPC, o `0x00D7` chega antes do pacote de entrada.
 - **Som de entrada (FR-37):** `MemberEntered` sai só no `0x00DC` de outra pessoa (nunca na lista recebida ao entrar, `0x00DB`). O `ChatBinder` o assina e toca `ChatSettings.ButtonSound` (§4.6); `OwnChatRooms` não toca som nem conhece o `ChatSettings`.
 
 ### 4.4 Comandos (FR-12, FR-16 a FR-19, FR-21, FR-30, FR-32)
@@ -344,7 +344,7 @@ Satisfaz FR-1, FR-33 e o critério de alocação.
 
 - Tudo na thread principal.
 - `OwnChat` e `OwnChatRooms` vivem com a `WorldSession`; vistas com o `ChatBinder` (cena `Bootstrap`), sem editar o `WorldBootstrap`.
-- `WorldLeft` (dispara também entre as telas de antes do mapa): linhas apagadas (pelo `Reset`), janelas já fecham pela base, menu fecha; os diálogos são fechados pelo `UiWorldBinder` (0023), o `ChatBinder` não os toca. `MapChanged(null)`: balões, emotes, placas e sala.
+- `WorldLeft` (dispara também entre as telas de antes do mapa): linhas apagadas (pelo `Reset`), janelas já fecham pela base, menu fecha; os diálogos são fechados pelo `UiWorldBinder` (0023), o `ChatBinder` não os toca. `MapChanged(null)`: balões e emotes. Placas e sala: `WorldSession.EndMap` (D15).
 - Parado: balões e placas só movem; a janela não redesenha; a checagem de foco compara referências. Alocam: pacotes de chat, linha nova, abrir janela, primeiro uso de um emote.
 
 ## 6. Plano de testes
@@ -409,6 +409,8 @@ Satisfaz FR-31, FR-34.
 | D12 | A 1:1 abre pelo menu do jogador; o botão de destinatários só preenche o campo (spec: FR-11) | "Abrir conversa" no menu de destinatários: recusado pelo responsável |
 | D13 | Um só `ChatSettings.ButtonSound` para sussurro novo e entrada em sala (spec: FR-11, FR-37) | Um campo por uso: a spec pede o mesmo som |
 | D14 | `ChatSettings` fica em `Uninarok.World.UI`; o `OwnChat` recebe as falas do FR-29 por `UseJokeLines` e o `ChatBinder` toca o `ButtonSound` | `ChatSettings` em `Uninarok.World`: leva o som e a interface para o assembly de regras. Segundo asset em `World` só com as falas: mais um asset para o responsável preencher |
+| D15 | `ClearMap` chamado pelo `WorldSession.EndMap` (aprovado pelo responsável na implementação) | `ChatBinder` em `MapChanged(null)`: não sai no teleporte dentro do mesmo servidor de mapa, e `World.UI` não vê o método |
+| D16 | A placa sai quando o dono sai da vista (FR-24; aprovado pelo responsável na implementação) | Esperar o `0x00D8`: só chega a quem está perto, e a placa de uma sala fechada voltaria com o dono |
 
 **Decidido pelo responsável:** filtros iniciais do §4.6, com zeny e coleta recusada em `Item` ("itens e zeny"); `/skillfail` também esconde o rótulo sobre o personagem; `/eN` segue a ordem da lista do cliente; as listas de falas do FR-29 são preenchidas depois, por ele, no `ChatSettings`; `Enter` com a janela escondida não faz nada; cores, alturas e durações ficam em `ChatSettings`/`Chat.uss` e são ajustadas no jogo.
 
