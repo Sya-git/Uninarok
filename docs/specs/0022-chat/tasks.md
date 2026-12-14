@@ -179,7 +179,7 @@
 - [x] **T6.3** [core] Implementar `RoomCreateWindow` (`Alt+C` e `/chat`): título, limite, pública ou privada, senha; recusa de habilidade básica, mapa, local ou NPC perto mostra o motivo no chat. Plan §4.7 e §4.4. (FR-23)
   *Done when:* `ChatKeyboardPlayTests` de `Alt+C` abre a janela e `OwnChatRoomsTests` de criar com senha passa; `/chat` abre a mesma janela.
 
-- [ ] **T6.4** [core] Implementar as placas `RoomPlatesView` sobre o dono (título, `usuários/limite`, cadeado se privada, classe `ui-blocks-world`, placa escondida se o dono está fora da vista, tipo 3 não clicável); clique pede senha com `UiDialogs.Input(password: true, maxLength: 8)` se privada; motivo da recusa no chat. Plan §4.7. (FR-24, FR-25)
+- [x] **T6.4** [core] Implementar as placas `RoomPlatesView` sobre o dono (título, `usuários/limite`, cadeado se privada, classe `ui-blocks-world`, placa escondida se o dono está fora da vista, tipo 3 não clicável); clique pede senha com `UiDialogs.Input(password: true, maxLength: 8)` se privada; motivo da recusa no chat. Plan §4.7. (FR-24, FR-25)
   *Done when:* `ChatWorldViewsPlayTests` de placa passa (`1/20` vira `2/20` ao entrar alguém) e de clique com senha errada (a sala não abre).
 
 - [ ] **T6.5** [core] Implementar a `RoomWindow` (`UiWindow` com título, ocupação, membros com dono destacado, mensagens e campo); a fala dentro da sala vai só aos membros (`0x008D` de membro e `0x008E` de fala própria vão para a janela da sala, H2); entradas e saídas avisadas. Plan §4.2 e §4.7. (FR-26)

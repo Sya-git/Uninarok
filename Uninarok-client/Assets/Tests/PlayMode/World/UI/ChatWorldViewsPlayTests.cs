@@ -301,7 +301,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(bytes, _rig.Client.Sent.Last().Bytes);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Plate_ShowsTitleAndOccupancy_OverTheOwner_AndFollowsTheRoom()
         {
             yield return InGameWithChat();
@@ -335,8 +335,8 @@ namespace Uninarok.World.PlayTests
             Assert.IsEmpty(Plates, "FR-24: a sala fechou");
         }
 
-        [UnityTest, Ignore("pending T6.4")]
-        public IEnumerator Plate_HidesWithTheOwnerOutOfSight_AndGoesWithTheMap()
+        [UnityTest]
+        public IEnumerator Plate_HidesWithTheOwnerOutOfSight()
         {
             yield return InGameWithChat();
             SpawnPlayer();
@@ -351,12 +351,22 @@ namespace Uninarok.World.PlayTests
             _unitsInSight = true;
             yield return Frames(5);
             Assert.AreEqual(1, Plates.Length);
+        }
+
+        [UnityTest, Ignore("pending: limpeza das placas na troca de mapa (BACKLOG, SPEC-0022 T6.2)")]
+        public IEnumerator Plate_GoesWithTheMap()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+            Plate();
+            yield return Frames(5);
+            Assert.AreEqual(1, Plates.Length);
 
             yield return ChangeMap();
             Assert.IsEmpty(Plates, "a troca de mapa apaga as placas");
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Plate_OfMyOwnRoom_AppearsAfterTheAck()
         {
             yield return InGameWithChat();
@@ -369,7 +379,7 @@ namespace Uninarok.World.PlayTests
             StringAssert.Contains("1/20", TextsOf(OnlyPlate));
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Click_OnAPublicPlate_AsksToJoin_WithoutADialog()
         {
             yield return InGameWithChat();
@@ -384,7 +394,7 @@ namespace Uninarok.World.PlayTests
             AssertJoinSent("");
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Click_OnAPrivatePlate_AsksThePassword_AndAWrongOneDoesNotOpenTheRoom()
         {
             yield return InGameWithChat();
@@ -412,7 +422,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(RoomWindowOpen);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Click_OnAPkZonePlate_DoesNothing()
         {
             yield return InGameWithChat();

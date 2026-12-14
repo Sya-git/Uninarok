@@ -51,6 +51,7 @@ namespace Uninarok.World.UI.Chat
         MacroWindow _macros;
         RoomCreateWindow _roomCreate;
         AnnouncementView _announcement;
+        RoomPlatesView _roomPlates;
         BalloonsView _balloons;
         EmoteView _emotes;
         EmoteSpriteLoader _emoteLoader;
@@ -150,6 +151,9 @@ namespace Uninarok.World.UI.Chat
             _announcement = new AnnouncementView(Root.Overlay, Style);
             Head ??= HeadOfWorld;
             CameraSource ??= () => Camera.main;
+            // Antes dos balões, que ficam desenhados por cima das placas.
+            _roomPlates = gameObject.AddComponent<RoomPlatesView>();
+            _roomPlates.Init(Root, Style, Head, CameraSource, () => _listened?.Rooms);
             _balloons = gameObject.AddComponent<BalloonsView>();
             _balloons.Init(Root.WorldLayer, Style, Head, CameraSource);
             EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
@@ -567,6 +571,7 @@ namespace Uninarok.World.UI.Chat
             _macros?.Dispose();
             _roomCreate?.Dispose();
             _announcement?.Dispose();
+            if (_roomPlates != null) Destroy(_roomPlates);
             if (_balloons != null) Destroy(_balloons);
             if (_emotes != null) Destroy(_emotes);
             _emoteLoader?.Dispose();
