@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
 using Uninarok.ClientData;
 using Uninarok.Map;
 using Uninarok.Networking.Client;
@@ -33,6 +36,9 @@ namespace Uninarok.World.Chat
         // FR-29: BA_FROSTJOKER (Piada Congelante) e DC_SCREAM (Escândalo).
         const int FrostJokeSkill = 318, ScreamSkill = 326;
 
+        // O mesmo código ^RRGGBB que a tela converte em cor (RoColorText); este assembly não conhece o da interface.
+        static readonly Regex ColorCode = new Regex(@"\^[0-9A-Fa-f]{6}");
+
         readonly WorldSession _session;
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
@@ -41,6 +47,8 @@ namespace Uninarok.World.Chat
         IReadOnlyList<string> _frostJokeLines, _screamLines;
         IChatPrefs _prefs;
         Func<IReadOnlyList<IChatCommandSource>> _commandSources;
+        Func<int> _currentTab;
+        string _saveFolder;
         readonly Action<string> _onSourceReply;
 
         // Sussurros enviados à espera do ack, que não traz o nome: o servidor responde na ordem dos envios.
@@ -190,6 +198,16 @@ namespace Uninarok.World.Chat
             skills.ShowRefusalLabel = Options.SkillFail;
         }
 
+        /// <summary>O índice da aba que está na tela, para o <c>/savechat</c> (FR-30); sem ela, a primeira.</summary>
+        public void UseCurrentTab(Func<int> currentTab) => _currentTab = currentTab;
+
+        /// <summary>A pasta dos arquivos do <c>/savechat</c> (FR-30).</summary>
+        public string SaveFolder
+        {
+            get => _saveFolder ?? Path.Combine(UnityEngine.Application.persistentDataPath, "chat");
+            set => _saveFolder = value;
+        }
+
         /// <summary>
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
         /// sussurro quando há destinatário (FR-8, FR-16).
@@ -279,6 +297,34 @@ namespace Uninarok.World.Chat
         internal void ShowHelp()
         {
             foreach (var (name, help) in Commands.All) Add(ChatKind.Notice, ChatCategory.None, $"{name}: {help}");
+        }
+
+        // ---- salvar (FR-30) ----
+
+        /// <summary>Escreve a aba atual, sem marcação, e diz onde; a falha de escrita vira linha de erro.</summary>
+        internal void SaveCurrentTab()
+        {
+            var lines = Log.Tabs[Math.Max(0, Math.Min(_currentTab?.Invoke() ?? 0, Log.Tabs.Count - 1))].Lines;
+            var text = new string[lines.Count];
+            // Só o texto do servidor tem códigos; o que o jogador digitou fica como está.
+            for (int i = 0; i < text.Length; i++)
+                text[i] = lines[i].Markup ? ColorCode.Replace(lines[i].Text, string.Empty) : lines[i].Text;
+
+            string name = $"chat-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.txt";
+            string path = Path.Combine(SaveFolder, name);
+            try
+            {
+                Directory.CreateDirectory(SaveFolder);
+                File.WriteAllLines(path, text);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                UnityEngine.Debug.LogWarning($"[World] /savechat could not write '{path}': {e.Message}");
+                Add(ChatKind.Error, ChatCategory.None, $"Não foi possível salvar o chat em {path}");
+                return;
+            }
+
+            ShowReply($"Chat salvo em {path}");
         }
 
         void DropExpired()

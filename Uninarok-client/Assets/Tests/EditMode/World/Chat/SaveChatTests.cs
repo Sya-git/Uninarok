@@ -50,7 +50,7 @@ namespace Uninarok.World.Tests
             return files[0];
         }
 
-        [Test, Ignore("pending T7.6")]
+        [Test]
         public void SaveFolder_IsTheChatFolderOfThisComputer()
         {
             string expected = Path.Combine(Application.persistentDataPath, "chat");
@@ -58,7 +58,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(Path.GetFullPath(expected), Path.GetFullPath((string)ChatKit.Get(_chat.Chat, "SaveFolder")));
         }
 
-        [Test, Ignore("pending T7.6")]
+        [Test]
         public void Savechat_WritesTheLinesOfTheCurrentTab_WithoutMarkup_AndShowsThePath()
         {
             Assert.IsTrue(_chat.Log.AddTab("itens"));
@@ -80,7 +80,7 @@ namespace Uninarok.World.Tests
         }
 
         // Sem marcação, o ^RRGGBB é texto do jogador e fica.
-        [Test, Ignore("pending T7.6")]
+        [Test]
         public void Savechat_KeepsWhatThePlayerTyped()
         {
             Add("Talk", "One : ^FF0000oi <b>");
@@ -91,7 +91,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "One : ^FF0000oi <b>" }, File.ReadAllLines(SavedFile()));
         }
 
-        [Test, Ignore("pending T7.6")]
+        [Test]
         public void Savechat_WhenTheFileCannotBeWritten_AddsAnErrorLine()
         {
             File.WriteAllText(_folder, "um arquivo no lugar da pasta");

@@ -90,6 +90,13 @@ namespace Uninarok.World.Chat
                 chat.ShowHelp();
                 return null;
             }, "/h");
+
+            // FR-30.
+            commands.Add("/savechat", "salva a aba atual em um arquivo de texto", _ =>
+            {
+                chat.SaveCurrentTab();
+                return null;
+            });
         }
 
         static void Toggle(OwnChat chat, string name, string help, ChatOption option, string on, string off,

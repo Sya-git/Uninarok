@@ -42,7 +42,7 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/emotion` e um por emote (`/!`, `/?`, `/ho` etc.) | Abre a lista de emotes; faz o emote (SPEC-0022 FR-21). | planned |
 | `/chat` | Abre a criação de sala de chat, a mesma janela de `Alt+C` (SPEC-0022 FR-23); dentro de uma sala não abre. | implemented (toda build) |
 | `/q` | Sai da sala de chat (SPEC-0022 FR-28); fora de uma, nada faz. | implemented (toda build) |
-| `/savechat` | Salva a aba atual em um arquivo de texto e diz onde (SPEC-0022 FR-30). | planned |
+| `/savechat` | Salva a aba atual, sem marcação, em `<persistentDataPath>/chat/chat-yyyyMMdd-HHmmss.txt` e mostra o caminho no chat; falha de escrita vira linha de erro (SPEC-0022 FR-30). | implemented (toda build) |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
 

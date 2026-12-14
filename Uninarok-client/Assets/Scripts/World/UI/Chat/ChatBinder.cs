@@ -247,6 +247,7 @@ namespace Uninarok.World.UI.Chat
             // Antes do UsePrefs, que lê as opções guardadas e avisa.
             session.Chat.Options.Changed += OnOptionsChanged;
             session.Chat.UsePrefs(Prefs);
+            session.Chat.UseCurrentTab(() => _tabs.Active);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             // FR-23: o comando abre uma janela, que o assembly do mundo não conhece.

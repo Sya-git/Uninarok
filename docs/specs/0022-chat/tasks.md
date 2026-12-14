@@ -211,7 +211,7 @@
 - [x] **T7.5** [core] Implementar a piada: `SkillEvent` `Used` do próprio com skill 318 (Piada Congelante) ou 326 (Escândalo) sorteia uma fala e envia como fala; lista nula ou vazia não faz nada. `OwnChat` (`Uninarok.World`) recebe as listas por `UseJokeLines(frost, scream)` e não referencia o `ChatSettings`. Os campos `FrostJokeLines` e `ScreamLines` entram no `ChatSettings` (`Uninarok.World.UI`), preenchidos depois pelo responsável, e o `ChatBinder` os passa ao `OwnChat` junto com `UseTexts`. Plan §4.2 e D14. (FR-29)
   *Done when:* `OwnChatGainTests` da piada passa: com lista de teste, sai uma fala no chat e no balão; com lista vazia, nada é enviado.
 
-- [ ] **T7.6** [core] Implementar `/savechat`: escreve a aba atual, sem marcação, em `Application.persistentDataPath/chat/chat-yyyyMMdd-HHmmss.txt`, mostra o caminho no chat; falha de escrita vira linha `Error`. Doc em `docs/devtools-commands.md`. Plan §4.2 e §4.4. (FR-30)
+- [x] **T7.6** [core] Implementar `/savechat`: escreve a aba atual, sem marcação, em `Application.persistentDataPath/chat/chat-yyyyMMdd-HHmmss.txt`, mostra o caminho no chat; falha de escrita vira linha `Error`. Doc em `docs/devtools-commands.md`. Plan §4.2 e §4.4. (FR-30)
   *Done when:* `SaveChatTests` passa: o arquivo tem as linhas da aba e falha de escrita gera linha `Error`.
 
 - [ ] **T7.7** [core] Garantir que janela, balões e placas parados não alocam: `ChatAllocationPlayTests` mede 0 B por frame nos três (balões e placas só movem; a janela não redesenha; checagem de foco compara referências). Plan §5 e critério de sucesso. (critério de sucesso da spec, §5)
