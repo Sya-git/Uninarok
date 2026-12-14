@@ -33,6 +33,11 @@ namespace Uninarok.World.UI
             SetDisplay(_icon, false);
         }
 
+        /// <summary>O índice do servidor do item mostrado; 0: slot vazio.</summary>
+        internal ushort Index { get; set; }
+        /// <summary>O payload do arrasto deste slot, reaproveitado (PLAN-0026 4.6).</summary>
+        internal ItemDragPayload Payload { get; } = new ItemDragPayload();
+
         internal VisualElement Icon => _icon;
         internal VisualElement Highlight => _highlight;
         internal Label AmountLabel => _amount;

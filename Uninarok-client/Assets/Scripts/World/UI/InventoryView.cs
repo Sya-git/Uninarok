@@ -7,11 +7,18 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI
 {
+    /// <summary>O que sai de um slot arrastado (PLAN-0026 4.6). Um por slot, reaproveitado a cada arrasto.</summary>
+    public sealed class ItemDragPayload
+    {
+        public ushort Index;
+        public uint ItemId;
+    }
+
     /// <summary>
-    /// A janela de inventário na tela (SPEC-0026 FR-3 a FR-5, FR-7, FR-12, FR-17; PLAN-0026 4.6): coluna das quatro abas, grade em
-    /// pool com rolagem e rodapé com peso, espaços, trava e alça de redimensionar. Só desenha o
-    /// <see cref="InventoryWindowModel"/> e repassa os eventos a ele. Peça de skin nula: o estilo simples de Inventory.uss.
-    /// Thread principal.
+    /// A janela de inventário na tela (SPEC-0026 FR-3 a FR-5, FR-7 a FR-13, FR-15, FR-17; PLAN-0026 4.6): coluna das quatro abas,
+    /// grade em pool com rolagem e rodapé com peso, espaços, trava e alça de redimensionar. Desenha o
+    /// <see cref="InventoryWindowModel"/>, repassa a ele o que é da janela e avisa por evento os pedidos sobre os itens. Peça de
+    /// skin nula: o estilo simples de Inventory.uss. Thread principal.
     /// </summary>
     public sealed class InventoryView
     {
@@ -24,6 +31,8 @@ namespace Uninarok.World.UI
         const byte AmmoType = 10;                    // tipo no fio (PLAN-0026 H9)
         static readonly string[] TabTexts = { "Item", "Equip", "Etc", "Fav" };
 
+        readonly UiRoot _root;
+        readonly HotbarTooltip _tooltip;
         readonly InventorySkin _skin;
         readonly bool _skinnedTabs;
         readonly VisualElement _tabs;
@@ -46,9 +55,13 @@ namespace Uninarok.World.UI
         long _shownWeight = -1, _shownMaxWeight = -1;
         int _shownCount = -1, _shownLimit = -1;
 
+        InventorySlotView _hovered;   // o slot sob o ponteiro
+        Vector2 _pointer;             // no painel
+
         public InventoryView(UiRoot root, InventorySkin skin, StyleSheet style, ItemIconCache icons, ItemDatabase items)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
+            _root = root;
             _skin = skin;
             _icons = icons;
             _items = items;
@@ -104,9 +117,25 @@ namespace Uninarok.World.UI
                 new Vector2Int(InventoryWindowModel.MinColumns, InventoryWindowModel.MinRows),
                 new Vector2Int(InventoryWindowModel.MaxColumns, InventoryWindowModel.MaxRows), CurrentSize, OnResized));
             footer.Add(_resize);
+
+            _tooltip = new HotbarTooltip(root.Overlay);
+            if (style != null) _tooltip.Label.styleSheets.Add(style);
+            // Janela fechada com o ponteiro parado num slot: não há PointerLeave.
+            Window.RegisterCallback<GeometryChangedEvent>(_ => UpdateTooltip());
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>Duplo clique num item (FR-10).</summary>
+        public event Action<ushort> Activated;
+        /// <summary>Botão direito num item (FR-9).</summary>
+        public event Action<ushort> DescriptionRequested;
+        /// <summary><c>Ctrl</c> + botão direito num item não identificado (FR-15).</summary>
+        public event Action<ushort> IdentifyRequested;
+        /// <summary>Item arrastado para fora da interface (FR-11); a trava e a quantidade são de quem ouve.</summary>
+        public event Action<ushort> DroppedOnGround;
+        /// <summary>Item solto numa aba que muda o favorito dele (FR-13): índice e o novo valor.</summary>
+        public event Action<ushort, bool> FavoriteRequested;
 
         public void Bind(InventoryWindowModel model, OwnInventory inventory, OwnStatus status)
         {
@@ -147,6 +176,7 @@ namespace Uninarok.World.UI
                 BindSlots();
                 ApplyLock();
                 Window.Collapsed = _model.Collapsed;
+                UpdateTooltip();
             }
             BindFooter();
         }
@@ -160,6 +190,7 @@ namespace Uninarok.World.UI
         internal Label WeightLabel => _weight;
         internal Label CountLabel => _count;
         internal Button LockButton => _lock;
+        internal Label Tooltip => _tooltip.Label;
         internal VisualElement ResizeHandle => _resize;
 
         // ---- desenho ----
@@ -198,7 +229,7 @@ namespace Uninarok.World.UI
 
             while (_slots.Count < shown)
             {
-                var slot = new InventorySlotView(_skin) { name = "inventory-slot-" + _slots.Count };
+                InventorySlotView slot = NewSlot(_slots.Count);
                 _slots.Add(slot);
                 _grid.contentContainer.Add(slot);
             }
@@ -211,17 +242,19 @@ namespace Uninarok.World.UI
                 Sprite icon = null;
                 int amount = 0;
                 bool isNew = false;
+                ushort shownIndex = 0;
                 if (i < count)
                 {
                     ushort index = _model.IndexAt(i);
                     if (_inventory.TryGet(index, out var item))
                     {
+                        shownIndex = index;
                         _icons?.TryGet(item.ItemId, item.Identified, out icon);
-                        // FR-5: empilhável é tudo o que não se veste, mais a munição.
-                        if (!item.Equippable || item.Type == AmmoType) amount = item.Amount;
+                        if (Stacks(in item)) amount = item.Amount;
                         isNew = _model.IsNew(index);
                     }
                 }
+                _slots[i].Index = shownIndex;
                 _slots[i].Bind(icon, amount, isNew);
             }
         }
@@ -256,7 +289,23 @@ namespace Uninarok.World.UI
             _count.text = $"{count} / {_shownLimit}";
         }
 
+        // FR-5: empilhável é tudo o que não se veste, mais a munição.
+        static bool Stacks(in InventoryItem item) => !item.Equippable || item.Type == AmmoType;
+
         // ---- montagem ----
+
+        // Os elementos do pool nascem uma vez: os callbacks e o arrasto também. O item é o que o slot mostrar na hora.
+        InventorySlotView NewSlot(int position)
+        {
+            var slot = new InventorySlotView(_skin) { name = "inventory-slot-" + position };
+            slot.RegisterCallback<PointerEnterEvent>(evt => Hover(slot, evt.position));
+            slot.RegisterCallback<PointerMoveEvent>(evt => Hover(slot, evt.position));
+            slot.RegisterCallback<PointerLeaveEvent>(_ => Unhover(slot));
+            slot.RegisterCallback<PointerDownEvent>(evt => OnSlotPress(slot, evt));
+            slot.RegisterCallback<ClickEvent>(evt => OnSlotClick(slot, evt));
+            _root.Drag.MakeDraggable(slot, () => BeginDrag(slot), OnDroppedOutside);
+            return slot;
+        }
 
         // Cada área cobre um quarto da coluna; o desenho das abas é a imagem única da coluna.
         VisualElement TabArea(InventoryTab tab)
@@ -270,6 +319,7 @@ namespace Uninarok.World.UI
                 label.AddToClassList("inventory-tab__text");
                 area.Add(label);
             }
+            area.userData = new TabTarget(this, tab);
             area.RegisterCallback<ClickEvent>(evt =>
             {
                 if (evt.button != 0 || _model == null) return;
@@ -329,7 +379,107 @@ namespace Uninarok.World.UI
             if (piece == null) Debug.LogWarning($"[InventorySkin] Imagem ausente: {source}. Usando o estilo simples.");
         }
 
-        // ---- eventos ----
+        // ---- tooltip (FR-8) ----
+
+        void Hover(InventorySlotView slot, Vector2 panelPosition)
+        {
+            _hovered = slot;
+            _pointer = panelPosition;
+            UpdateTooltip();
+        }
+
+        void Unhover(InventorySlotView slot)
+        {
+            if (_hovered != slot) return;
+            _hovered = null;
+            _tooltip.Hide();
+        }
+
+        // Também quando o que está sob o ponteiro muda sem ele se mover (uso, rolagem da lista, janela fechada ou minimizada).
+        void UpdateTooltip()
+        {
+            if (_hovered == null) return;
+            if (!IsShown(_hovered))
+            {
+                _hovered = null;
+                _tooltip.Hide();
+                return;
+            }
+            _tooltip.Show(TooltipText(_hovered), _pointer);
+        }
+
+        // Nulo: slot vazio ou dados de item ainda não carregados.
+        string TooltipText(InventorySlotView slot)
+        {
+            if (_items == null || !_inventory.TryGet(slot.Index, out var item)) return null;
+            string name = _items.FullName(item.ItemId, item.Identified, item.Refine);
+            return Stacks(in item) ? name + ": " + SkillWindowView.Number(item.Amount) : name;
+        }
+
+        static bool IsShown(VisualElement element)
+        {
+            for (; element != null; element = element.parent)
+                if (element.resolvedStyle.display == DisplayStyle.None) return false;
+            return true;
+        }
+
+        // ---- cliques e arrasto (FR-9 a FR-11, FR-13, FR-15) ----
+
+        void OnSlotPress(InventorySlotView slot, PointerDownEvent evt)
+        {
+            if (evt.button != 1 || !_inventory.TryGet(slot.Index, out var item)) return;
+            if (evt.ctrlKey && !item.Identified) IdentifyRequested?.Invoke(item.Index);
+            else DescriptionRequested?.Invoke(item.Index);
+        }
+
+        void OnSlotClick(InventorySlotView slot, ClickEvent evt)
+        {
+            if (evt.button != 0 || evt.clickCount != 2 || !_inventory.TryGet(slot.Index, out var item)) return;
+            Activated?.Invoke(item.Index);
+        }
+
+        (Sprite icon, object payload) BeginDrag(InventorySlotView slot)
+        {
+            if (!_inventory.TryGet(slot.Index, out var item)) return default;
+            _hovered = null;
+            _tooltip.Hide();
+            slot.Payload.Index = item.Index;
+            slot.Payload.ItemId = item.ItemId;
+            Sprite icon = null;
+            _icons?.TryGet(item.ItemId, item.Identified, out icon);
+            return (icon, slot.Payload);
+        }
+
+        // O índice pode ter sido esvaziado ou reocupado durante o arrasto: aí o gesto não vale para o item novo.
+        bool TryDragged(object payload, out InventoryItem item)
+        {
+            item = default;
+            return payload is ItemDragPayload drag && _inventory.TryGet(drag.Index, out item) && item.ItemId == drag.ItemId;
+        }
+
+        void OnDroppedOutside(object payload)
+        {
+            if (TryDragged(payload, out var item)) DroppedOnGround?.Invoke(item.Index);
+        }
+
+        /// <summary>Uma aba como destino do arrasto: <c>Fav</c> favorita, as outras desfavoritam.</summary>
+        sealed class TabTarget : IUiDropTarget
+        {
+            readonly InventoryView _view;
+            readonly bool _favorite;
+
+            public TabTarget(InventoryView view, InventoryTab tab)
+            {
+                _view = view;
+                _favorite = tab == InventoryTab.Fav;
+            }
+
+            public bool Accepts(object payload) => _view.TryDragged(payload, out var item) && item.Favorite != _favorite;
+
+            public void Drop(object payload) => _view.FavoriteRequested?.Invoke(((ItemDragPayload)payload).Index, _favorite);
+        }
+
+        // ---- eventos da janela ----
 
         void OnMinimize()
         {

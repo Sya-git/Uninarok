@@ -6,7 +6,8 @@ namespace Uninarok.World.UI
 {
     /// <summary>
     /// O tooltip da barra de atalhos (SPEC-0020 FR-12; PLAN-0020 4.7 e D11): um só <see cref="Label"/> de até três linhas na
-    /// camada acima das janelas, junto do cursor e dentro da tela. O texto só é montado no <see cref="Show"/>.
+    /// camada acima das janelas, junto do cursor e dentro da tela. O texto só é montado no <c>Show</c> do slot da barra; o
+    /// inventário (SPEC-0026 FR-8) reaproveita o posicionamento com o texto pronto.
     /// </summary>
     public sealed class HotbarTooltip
     {
@@ -29,9 +30,12 @@ namespace Uninarok.World.UI
 
         internal Label Label => _label;
 
-        public void Show(int index, in HotbarSlot slot, string name, Vector2 panelPosition)
+        public void Show(int index, in HotbarSlot slot, string name, Vector2 panelPosition) =>
+            Show(Text(HotbarModel.KeyLabel(index), in slot, name), panelPosition);
+
+        /// <summary>Um texto pronto junto do ponto do painel; nulo: esconde.</summary>
+        public void Show(string text, Vector2 panelPosition)
         {
-            string text = Text(HotbarModel.KeyLabel(index), in slot, name);
             if (text == null)
             {
                 Hide();

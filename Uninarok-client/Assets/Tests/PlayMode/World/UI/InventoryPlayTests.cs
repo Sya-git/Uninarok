@@ -1,22 +1,26 @@
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Wire;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Tests;
 using Uninarok.UI;
 using Uninarok.World.UI;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0026 FR-3, FR-5 (PLAN-0026 4.6, 6): a janela de inventário com um UiRoot de verdade e a sessão sem servidor.
+    // SPEC-0026 FR-3, FR-5, FR-8 a FR-11, FR-13, FR-15 (PLAN-0026 4.6, 6): a janela de inventário com um UiRoot de verdade e a sessão sem servidor.
     public class InventoryPlayTests
     {
         const uint Potion = 501, Knife = 1201;
+        const ushort PotionIndex = 2, KnifeIndex = 3;
         const byte Healing = 0, Weapon = 5;
 
         sealed class MemoryPrefs : IInventoryPrefs
@@ -34,6 +38,10 @@ namespace Uninarok.World.PlayTests
         WorldSettings _worldSettings;
         NetworkFlow _flow;
         WorldSession _session;
+        ItemTableAsset _itemTable;
+        InventoryView _view;
+        InventoryWindowModel _model;
+        readonly List<string> _events = new List<string>();
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -54,6 +62,17 @@ namespace Uninarok.World.PlayTests
             _flow = new NetworkFlow(client, clock, new NetworkSettings(), new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
             _worldSettings = ScriptableObject.CreateInstance<WorldSettings>();
             _session = new WorldSession(client, _flow, new ServerClock(clock), _worldSettings);
+
+            _itemTable = ScriptableObject.CreateInstance<ItemTableAsset>();
+            _itemTable.Records = new[]
+            {
+                new ItemTableAsset.Record { Id = Potion, Name = "Poção Vermelha", Icon = -1, UnidentifiedIcon = -1 },
+                new ItemTableAsset.Record
+                {
+                    Id = Knife, Name = "Faca", UnidentifiedName = "Adaga", Slots = 3, Icon = -1, UnidentifiedIcon = -1,
+                },
+            };
+            _events.Clear();
             yield return null;
         }
 
@@ -66,6 +85,192 @@ namespace Uninarok.World.PlayTests
             _flow.Dispose();
             Object.Destroy(_uiSettings);
             Object.Destroy(_worldSettings);
+            Object.Destroy(_itemTable);
+        }
+
+        InventoryView NewView(ItemDatabase items)
+        {
+            var view = new InventoryView(_root, AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset"),
+                AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss"), null, items);
+            _root.Windows.Add(view.Window, new Vector2(10f, 10f));
+            return view;
+        }
+
+        // A janela aberta, com os eventos anotados em _events.
+        IEnumerator OpenView()
+        {
+            _view = NewView(new ItemDatabase(_itemTable));
+            _view.Activated += index => _events.Add("use " + index);
+            _view.DescriptionRequested += index => _events.Add("description " + index);
+            _view.IdentifyRequested += index => _events.Add("identify " + index);
+            _view.DroppedOnGround += index => _events.Add("ground " + index);
+            _view.FavoriteRequested += (index, favorite) => _events.Add("favorite " + index + " " + favorite);
+            _model = new InventoryWindowModel(new MemoryPrefs());
+            _view.Bind(_model, _session.Inventory, _session.Status);
+            _root.Windows.Open(_view.Window);
+            yield return Frames();
+        }
+
+        static IEnumerator Frames(int n = 3)
+        {
+            for (int i = 0; i < n; i++) yield return null;
+        }
+
+        // Em batch mode o mouse do Input System não chega ao UI Toolkit: os eventos vão direto ao elemento.
+        static void Down(VisualElement element, Vector2 at, int button = 0, int clicks = 1,
+            EventModifiers modifiers = EventModifiers.None)
+        {
+            var mouse = new Event
+            {
+                type = EventType.MouseDown, button = button, clickCount = clicks, mousePosition = at, modifiers = modifiers,
+            };
+            using PointerDownEvent down = PointerDownEvent.GetPooled(mouse);
+            down.target = element;
+            element.SendEvent(down);
+        }
+
+        static void Move(VisualElement element, Vector2 at, EventType type = EventType.MouseMove)
+        {
+            var mouse = new Event { type = type, button = 0, mousePosition = at };
+            using PointerMoveEvent move = PointerMoveEvent.GetPooled(mouse);
+            move.target = element;
+            element.SendEvent(move);
+        }
+
+        static void Up(VisualElement element, Vector2 at, int button = 0, int clicks = 1)
+        {
+            var mouse = new Event { type = EventType.MouseUp, button = button, clickCount = clicks, mousePosition = at };
+            using PointerUpEvent up = PointerUpEvent.GetPooled(mouse);
+            up.target = element;
+            element.SendEvent(up);
+        }
+
+        static IEnumerator Click(VisualElement element, int button = 0, int times = 1,
+            EventModifiers modifiers = EventModifiers.None)
+        {
+            Vector2 at = element.worldBound.center;
+            for (int i = 1; i <= times; i++)
+            {
+                Down(element, at, button, i, modifiers);
+                Up(element, at, button, i);
+            }
+            yield return Frames();
+        }
+
+        VisualElement Ghost => _root.Overlay.Q("icon-drag-ghost");
+
+        // Arrasta com o botão esquerdo até o ponto do painel; depois do limiar quem recebe o ponteiro é o fantasma.
+        IEnumerator Drag(VisualElement source, Vector2 to)
+        {
+            Down(source, source.worldBound.center);
+            Move(source, to, EventType.MouseDrag);
+            yield return Frames();
+            VisualElement receiver = Ghost.resolvedStyle.display == DisplayStyle.Flex ? Ghost : source;
+            Up(receiver, to);
+            yield return Frames();
+        }
+
+        bool TooltipShown => _view.Tooltip.resolvedStyle.display == DisplayStyle.Flex;
+
+        // FR-8: nome e, em empilhável, quantidade; refino e encaixes no nome; slot vazio e janela fechada não mostram.
+        [UnityTest]
+        public IEnumerator Tooltip_ShowsFullName_AndAmountOfStacks()
+        {
+            _session.Inventory.Store(new InventoryItem(PotionIndex, Potion, Healing, 20));
+            _session.Inventory.Store(new InventoryItem(KnifeIndex, Knife, Weapon, 1, refine: 7, location: 2));
+            yield return OpenView();
+
+            Move(_view.SlotAt(0), _view.SlotAt(0).worldBound.center);
+            yield return Frames();
+            Assert.IsTrue(TooltipShown);
+            Assert.AreEqual("Poção Vermelha: 20", _view.Tooltip.text);
+
+            Move(_view.SlotAt(1), _view.SlotAt(1).worldBound.center);
+            yield return Frames();
+            Assert.IsFalse(TooltipShown, "slot vazio");
+
+            _model.SelectTab(InventoryTab.Equip);
+            _view.Refresh();
+            yield return Frames();
+            Move(_view.SlotAt(0), _view.SlotAt(0).worldBound.center);
+            yield return Frames();
+            Assert.IsTrue(TooltipShown);
+            Assert.AreEqual("+7 Faca [3]", _view.Tooltip.text);
+
+            _root.Windows.Close(_view.Window);
+            yield return Frames();
+            Assert.IsFalse(TooltipShown, "janela fechada");
+        }
+
+        // FR-9, FR-10: duplo clique usa ou equipa; botão direito pede a descrição; um clique só não faz nada.
+        [UnityTest]
+        public IEnumerator DoubleClick_Activates_AndRightClickAsksDescription()
+        {
+            _session.Inventory.Store(new InventoryItem(PotionIndex, Potion, Healing, 20));
+            yield return OpenView();
+
+            yield return Click(_view.SlotAt(0));
+            Assert.IsEmpty(_events);
+
+            yield return Frames(40);
+            yield return Click(_view.SlotAt(0), times: 2);
+            CollectionAssert.AreEqual(new[] { "use 2" }, _events);
+
+            _events.Clear();
+            yield return Click(_view.SlotAt(0), button: 1);
+            yield return Click(_view.SlotAt(1), button: 1);
+            yield return Click(_view.SlotAt(1), times: 2);
+            CollectionAssert.AreEqual(new[] { "description 2" }, _events);
+        }
+
+        // FR-15: Ctrl + botão direito identifica só o que não é identificado.
+        [UnityTest]
+        public IEnumerator CtrlRightClick_AsksIdentify_OnlyWhenUnidentified()
+        {
+            _session.Inventory.Store(new InventoryItem(KnifeIndex, Knife, Weapon, 1, identified: false, location: 2));
+            _session.Inventory.Store(new InventoryItem(4, Knife, Weapon, 1, location: 2));
+            yield return OpenView();
+            _model.SelectTab(InventoryTab.Equip);
+            _view.Refresh();
+            yield return Frames();
+
+            yield return Click(_view.SlotAt(0), button: 1, modifiers: EventModifiers.Control);
+            yield return Click(_view.SlotAt(1), button: 1, modifiers: EventModifiers.Control);
+            yield return Click(_view.SlotAt(0), button: 1);
+
+            CollectionAssert.AreEqual(new[] { "identify 3", "description 4", "description 3" }, _events);
+        }
+
+        // FR-11, FR-13: a aba Fav favorita, as outras desfavoritam, e fora da interface larga no chão.
+        [UnityTest]
+        public IEnumerator Drag_ToTabsChangesFavorite_AndOutsideDropsOnGround()
+        {
+            _session.Inventory.Store(new InventoryItem(PotionIndex, Potion, Healing, 20));
+            _session.Inventory.Store(new InventoryItem(KnifeIndex, Knife, Weapon, 1, favorite: true, location: 2));
+            yield return OpenView();
+            Vector2 outside = _root.HudLayer.layout.size - new Vector2(10f, 10f);
+            VisualElement fav = _view.TabHeader(InventoryTab.Fav), etc = _view.TabHeader(InventoryTab.Etc);
+
+            yield return Drag(_view.SlotAt(0), fav.worldBound.center);
+            CollectionAssert.AreEqual(new[] { "favorite 2 True" }, _events);
+
+            _events.Clear();
+            yield return Drag(_view.SlotAt(0), etc.worldBound.center);      // não favorito: a aba recusa
+            yield return Drag(_view.SlotAt(0), _view.WeightLabel.worldBound.center);   // outra parte da interface
+            yield return Drag(_view.SlotAt(1), outside);                    // slot vazio
+            Assert.IsEmpty(_events);
+
+            yield return Drag(_view.SlotAt(0), outside);
+            CollectionAssert.AreEqual(new[] { "ground 2" }, _events);
+            Assert.AreEqual(InventoryTab.Item, _model.Tab, "arrastar não troca de aba");
+
+            _model.SelectTab(InventoryTab.Fav);
+            _view.Refresh();
+            yield return Frames();
+            _events.Clear();
+            yield return Drag(_view.SlotAt(0), fav.worldBound.center);      // já favorito
+            yield return Drag(_view.SlotAt(0), etc.worldBound.center);
+            CollectionAssert.AreEqual(new[] { "favorite 3 False" }, _events);
         }
 
         // FR-3, FR-5: 20 poções num slot só, e a grade com o número de slots da fórmula.
@@ -76,9 +281,7 @@ namespace Uninarok.World.PlayTests
             inventory.Store(new InventoryItem(2, Potion, Healing, 20));
             inventory.Store(new InventoryItem(3, Knife, Weapon, 1));
 
-            var view = new InventoryView(_root, AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset"),
-                AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss"), null, null);
-            _root.Windows.Add(view.Window, new Vector2(10f, 10f));
+            InventoryView view = NewView(null);
             var model = new InventoryWindowModel(new MemoryPrefs());
             view.Bind(model, inventory, _session.Status);
             _root.Windows.Open(view.Window);
