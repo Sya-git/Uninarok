@@ -4,7 +4,6 @@ using UnityEngine;
 namespace Uninarok.UI.Tests
 {
     // SPEC-0026 FR-3 (PLAN-0026 4.5, D9, 6): o passo do redimensionamento. Escritos antes do código (T4.1).
-    [Ignore("pending T4.2")]
     public class UiResizerTests
     {
         static readonly Vector2 Cell = new Vector2(32, 40);
