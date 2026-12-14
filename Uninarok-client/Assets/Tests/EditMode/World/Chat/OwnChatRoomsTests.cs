@@ -138,7 +138,7 @@ namespace Uninarok.World.Tests
 
         // ---- criar (FR-23) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Create_PublicRoom_SendsTheRequest_AndTheRoomOnlyExistsAfterTheAck()
         {
             Assert.IsTrue(Create("Sala ção", 20, true, ""));
@@ -148,7 +148,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Locked);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Create_PrivateRoomWithPassword_AfterTheAck_IAmTheOwnerAndTheOnlyMember()
         {
             Assert.IsTrue(Create("Segredo", 5, false, "abc12345"));
@@ -170,7 +170,6 @@ namespace Uninarok.World.Tests
         [TestCase("Sala", 1, "")]
         [TestCase("Sala", 21, "")]
         [TestCase("Sala", 20, "123456789")]
-        [Ignore("pending T6.2")]
         public void Create_OutOfTheLimits_SendsNothing(string title, int limit, string password)
         {
             Assert.IsFalse(Create(title, limit, false, password));
@@ -179,12 +178,10 @@ namespace Uninarok.World.Tests
 
         [TestCase("1", 2)]
         [TestCase("123456789012345678901234567890123456", 20)]
-        [Ignore("pending T6.2")]
         public void Create_AtTheLimits_IsSent(string title, int limit) => Assert.IsTrue(Create(title, limit, true, ""));
 
         [TestCase(1)]
         [TestCase(2)]
-        [Ignore("pending T6.2")]
         public void Create_RefusedByTheAck_IsAnErrorLine_AndThereIsNoRoom(int result)
         {
             var chat = Chat;
@@ -199,7 +196,7 @@ namespace Uninarok.World.Tests
 
         // ---- placas (FR-24) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Plates_FollowTheServer_ByChatId()
         {
             Assert.AreEqual(0, Plates.Count);
@@ -227,7 +224,7 @@ namespace Uninarok.World.Tests
 
         // ---- entrar (FR-25) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Join_SendsTheRequest_AndTheMemberListMountsTheRoomWithThePlateData()
         {
             Plate(users: 2, limit: 8, type: Private, title: "Segredo");
@@ -249,7 +246,7 @@ namespace Uninarok.World.Tests
         }
 
         // FR-25: cheia, senha errada, expulso, zeny, nível baixo, nível alto e classe.
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Join_Refused_SaysWhy_ADifferentReasonForEachResult()
         {
             var chat = Chat;
@@ -274,7 +271,7 @@ namespace Uninarok.World.Tests
 
         // ---- membros (FR-26, FR-37) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Members_EnterAndLeave_AndOnlyAnotherPersonsEntryIsRaised()
         {
             InOwnRoom();
@@ -297,7 +294,7 @@ namespace Uninarok.World.Tests
             Assert.Greater(Version, version);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void RoomChange_WhileInside_UpdatesTheRoom()
         {
             InBobsRoom();
@@ -310,7 +307,7 @@ namespace Uninarok.World.Tests
 
         // ---- dono (FR-27) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Change_OfTheOwner_SendsTheRequest_AndTheAnswerUpdatesTheRoom()
         {
             InOwnRoom();
@@ -326,7 +323,7 @@ namespace Uninarok.World.Tests
         }
 
         // O servidor manda o 0x00E1 em pares: o antigo dono vira membro e o novo vira dono.
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void PassOwner_SendsTheRequest_AndTheRolesChangeWithTheAnswer()
         {
             InOwnRoom();
@@ -344,7 +341,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(Locked, "continua na sala");
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void TheOwnerLeaving_PassesTheRoomToMe()
         {
             InBobsRoom();
@@ -357,7 +354,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(IsOwner);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Kick_SendsTheRequest_AndTheMemberGoesWithTheAnswer()
         {
             InOwnRoom();
@@ -373,7 +370,7 @@ namespace Uninarok.World.Tests
         }
 
         // FR-27: quem é expulso não volta àquela sala (o servidor recusa com o resultado 2).
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Kicked_IAmToldAndOut_AndComingBackIsRefused()
         {
             var chat = Chat;
@@ -396,9 +393,39 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("Error", chat.Only.Kind);
         }
 
+        // Numa sala, o servidor ignora criar e entrar; expulsar a si mesmo baniria o dono.
+        [Test]
+        public void Requests_TheServerWouldIgnoreOrThatHurtTheOwner_SendNothing()
+        {
+            InOwnRoom();
+            Entry("Bob", 2);
+            _rig.Client.ClearRecords();
+
+            Assert.IsFalse(Create("Outra", 20, true, ""));
+            Assert.IsFalse(Join());
+            Assert.IsFalse(Kick(OwnName));
+            Assert.IsFalse(PassOwner("Ninguém"));
+            Role("Bob", true);
+            Assert.IsFalse(Kick("Bob"), "já não é o dono");
+            Assert.IsFalse(Change("Outra", 4, true, ""));
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        // H3: o criador não recebe o ChatId; o 0x00DF é o primeiro pacote a trazê-lo.
+        [Test]
+        public void RoomChange_OfTheRoomICreated_BringsItsChatId()
+        {
+            InOwnRoom();
+            Assert.AreEqual(0u, Info(CurrentInfo).ChatId);
+
+            Changed(_rig.Flow.Context.AccountId, 1, 4, Public, "Outra");
+
+            Assert.AreEqual(ChatId, Info(CurrentInfo).ChatId);
+        }
+
         // ---- trava e saída (FR-28) ----
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Lock_GoesOnWithTheRoom_AndOffWhenIAmOut_WithoutTouchingTheOtherReasons()
         {
             InOwnRoom();
@@ -415,7 +442,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Locked);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void ClearMap_DropsThePlatesAndTheRoom_AndUnlocks()
         {
             InBobsRoom();
@@ -427,7 +454,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Locked);
         }
 
-        [Test, Ignore("pending T6.2")]
+        [Test]
         public void Disconnect_DropsThePlatesAndTheRoom_AndUnlocks()
         {
             InBobsRoom();

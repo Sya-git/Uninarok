@@ -16,6 +16,16 @@ namespace Uninarok.World.Chat
 
         public const int WhisperIgnoreListEmpty = 192; // MSI_NOWHISPERLIST
 
+        // Salas de chat (FR-23, FR-25, FR-26).
+        public const int RoomLimitExceeded = 65;       // MSI_TOO_MANY_ROOM
+        public const int RoomSameTitle = 66;           // MSI_SAME_ROOM_TITLE
+        public const int RoomFull = 67;                // MSI_TOO_MANY_PEOPLE_IN_ROOM
+        public const int RoomKicked = 68;              // MSI_YOU_HAVE_BANNED_FROM_THE_ROOM
+        public const int NotEnoughZeny = 55;           // MSI_INSUFFICIENT_MONEY
+        public const int RoomEntered = 179;            // MSI_USERGETINTHEROOM
+        public const int RoomLeft = 180;               // MSI_USERGETOUTOFTHEROOM
+        public const int RoomMemberKicked = 181;       // MSI_USERGETOUTOFTHEROOMBYFORCE
+
         /// <summary>Resposta a <c>/ex nome</c> (tipo 0) e <c>/in nome</c> (tipo 1): resultado 0 sucesso, 1 falha, 2 lista cheia (FR-12).</summary>
         public static int WhisperIgnore(byte type, byte result) =>
             (type == 0 ? 193 : 196) + Math.Min((int)result, 2); // MSI_WHISPERIGNORE*, MSI_WHISPERNOIGNORE*

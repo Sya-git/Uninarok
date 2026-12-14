@@ -460,7 +460,10 @@ namespace Uninarok.World.Chat
             AddTable(string.IsNullOrEmpty(skill) ? text : $"[{skill}] {text}", SkillMessageColor);
         }
 
-        string TableText(int id) => ChatMessageIds.Text(_message, id);
+        internal string TableText(int id) => ChatMessageIds.Text(_message, id);
+
+        /// <summary>Linha de sistema (salas de chat): entra em todas as abas.</summary>
+        internal void AddSystemLine(ChatKind kind, string text) => Add(kind, ChatCategory.None, text);
 
         void AddTable(string text, uint? color = null) => Add(ChatKind.Notice, ChatCategory.Notice, text, color, true);
 

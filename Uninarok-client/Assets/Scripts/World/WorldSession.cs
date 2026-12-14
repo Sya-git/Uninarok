@@ -153,6 +153,7 @@ namespace Uninarok.World
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
             Chat = new OwnChat(this, client, _flow);
+            Rooms = new OwnChatRooms(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -168,6 +169,9 @@ namespace Uninarok.World
 
         /// <summary>O chat do personagem próprio (SPEC-0022).</summary>
         public OwnChat Chat { get; }
+
+        /// <summary>As salas de chat (SPEC-0022 FR-23).</summary>
+        public OwnChatRooms Rooms { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -416,6 +420,7 @@ namespace Uninarok.World
                 _subscriptions.Clear();
                 EndMap(); // left the map server, or moves to another one
                 NpcDialog.Reset(); // D7: o script e o fechamento adiado ficaram no servidor de mapa deixado
+                Rooms.Reset(); // SPEC-0022: a sala também, com ou sem mundo montado
                 // Another character or login: nothing of the old one counts. A move to another map server keeps it.
                 if (state != FlowState.ConnectingToMap)
                 {
@@ -494,6 +499,7 @@ namespace Uninarok.World
             NpcDialog.Register(_subscriptions);
             Inventory.Register(_subscriptions);
             Chat.Register(_subscriptions);
+            Rooms.Register(_subscriptions);
         }
 
         // ---- handlers ----
