@@ -13,7 +13,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-6, FR-14, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-6, FR-14, FR-32, FR-33, FR-36; PLAN-0022 4.5, 4.6, 4.11 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -61,6 +61,9 @@ namespace Uninarok.World.UI.Chat
             set => Prefs.Hidden = !value;
         }
 
+        /// <summary>FR-36: o menu de outro jogador; outras specs acrescentam opções (PLAN-0022 4.11).</summary>
+        public PlayerMenu PlayerMenu { get; } = new PlayerMenu();
+
         /// <summary>FR-11: abre a conversa 1:1 com <paramref name="name"/>; já aberta, vem à frente.</summary>
         public void OpenWhisper(string name) => _whispers?.Open(name);
 
@@ -76,6 +79,13 @@ namespace Uninarok.World.UI.Chat
 
         // FR-33: com a janela escondida (ou fora do jogo) vale o modo do Enter.
         bool AlwaysFocused => _view.Shown && Prefs.AlwaysFocus;
+
+        // No Awake: quem acrescenta opções não depende da ordem dos Start.
+        void Awake()
+        {
+            PlayerMenu.Add(100, target => new UiMenuItem("Conversa 1:1", () => WithName(target, OpenWhisper)));
+            PlayerMenu.Add(200, target => new UiMenuItem("Bloquear", () => WithName(target, Block)));
+        }
 
         void Start()
         {
@@ -108,6 +118,8 @@ namespace Uninarok.World.UI.Chat
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
             _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
             World.WorldLeft += OnWorldLeft;
+            if (Input != null) Input.PlayerContextRequested += ShowPlayerMenu;
+            else Debug.LogWarning("[World] chat binder without OwnInput: no player menu on the map");
             Ui.LettersReserved = () => AlwaysFocused;
             // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
             Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);
@@ -302,6 +314,36 @@ namespace Uninarok.World.UI.Chat
 
         IReadOnlyList<string> SentLines() => _listened?.Chat.SentLines;
 
+        // ---- menu do jogador ----
+
+        // FR-36; PLAN-0022 4.11: o ponteiro vem em pixels de tela, com a origem embaixo; o menu quer o painel.
+        void ShowPlayerMenu(uint unit, Vector2 screen)
+        {
+            IPanel panel = Root.Overlay.panel;
+            if (_listened == null || panel == null) return;
+
+            string name = NameOf(unit);
+            if (name == null) _listened.Names.Request(unit);
+            UiContextMenu.Show(RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y)),
+                PlayerMenu.Build(new PlayerMenuTarget(unit, name)));
+        }
+
+        string NameOf(uint unit) =>
+            _listened != null && _listened.Names.TryGet(unit, out UnitName known) && !string.IsNullOrEmpty(known.Name)
+                ? known.Name
+                : null;
+
+        // O nome pode ter chegado com o menu aberto; sem ele a opção só o pede de novo.
+        void WithName(in PlayerMenuTarget target, Action<string> act)
+        {
+            string name = NameOf(target.UnitId) ?? target.Name;
+            if (name != null) act(name);
+            else _listened?.Names.Request(target.UnitId);
+        }
+
+        // FR-12: o mesmo caminho do /ex digitado.
+        void Block(string name) => Send("/ex " + name, null);
+
         // ---- som ----
 
         // FR-11, FR-37; PLAN-0022 4.6, D13: o som de botão. Sem o cue (avisado no Start) não toca nada.
@@ -412,6 +454,7 @@ namespace Uninarok.World.UI.Chat
 
             UiContextMenu.Hide();
             if (World != null) World.WorldLeft -= OnWorldLeft;
+            if (Input != null) Input.PlayerContextRequested -= ShowPlayerMenu;
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
             _whispers.Dispose();

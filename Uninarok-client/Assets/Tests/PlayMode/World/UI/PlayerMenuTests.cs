@@ -50,7 +50,7 @@ namespace Uninarok.World.PlayTests
 
         static string[] Texts(object menu, object target) => Build(menu, target).Select(i => (string)GetMember(i, "Text")).ToArray();
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator Build_FollowsTheOrder_NotTheRegistration()
         {
             object menu = NewMenu();
@@ -62,7 +62,7 @@ namespace Uninarok.World.PlayTests
             yield break;
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator Build_LeavesOutTheOptionThatDoesNotApplyToTheTarget()
         {
             object menu = NewMenu();
@@ -74,7 +74,7 @@ namespace Uninarok.World.PlayTests
             yield break;
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator AnotherRegistration_AddsToTheOptionsOfThisSpec()
         {
             yield return InGameWithChat();
@@ -85,7 +85,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { "Conversa 1:1", "de outra spec", "Bloquear" }, Texts(menu, Target(PlayerId, "Bob")));
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator Block_SendsTheWhisperIgnore()
         {
             yield return InGameWithChat();
@@ -99,7 +99,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, Sent(PacketIds.GLOBAL_CHAT));
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator NameThatArrivesWithTheMenuOpen_IsReadWhenTheOptionIsChosen()
         {
             yield return InGameWithChat();
@@ -113,7 +113,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Conversation().IsOpen);
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator NameStillMissing_DoesNothingButAskForItAgain()
         {
             yield return InGameWithChat();

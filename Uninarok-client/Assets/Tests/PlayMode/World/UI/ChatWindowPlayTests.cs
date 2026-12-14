@@ -611,7 +611,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- menu do jogador (T4.14) ----
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator PlayerMenu_Conversation11_OpensTheWindowWithTheName()
         {
             yield return InGameWithChat();
@@ -628,7 +628,7 @@ namespace Uninarok.World.PlayTests
             StringAssert.Contains("Bob", Conversation().Q<Label>("window-title").text);
         }
 
-        [UnityTest, Ignore("pending T4.14")]
+        [UnityTest]
         public IEnumerator PlayerMenu_AClickOutsideOnlyClosesIt()
         {
             yield return InGameWithChat();

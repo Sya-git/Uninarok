@@ -142,7 +142,7 @@
 - [x] **T4.13** [core] Implementar `OwnInput.PlayerContextRequested(uint, Vector2)`: botão direito sem arrasto (`ClickSlopPx` 4 px, ação `SkillCancel`) sobre o `HoverTarget` de tipo `Player`; sobre a interface, skill armada no aperto ou `InputEnabled` falso não emitem; morto emite; sentado e em sala também (a detecção fica antes do `!own.CanAct`). Plan §4.11 e ONDA-1 §1. (FR-36)
   *Done when:* `OwnInputTests` passa: arrasto, ir e voltar, sobre a UI, skill armada, próprio, pet e NPC não emitem; morto emite.
 
-- [ ] **T4.14** [core] Implementar `PlayerMenu` (registro ordenado com `Add(order, item)` e `Build`) e o `ChatBinder` que assina o evento, monta o alvo e abre `UiContextMenu`; opções `Conversa 1:1` (ordem 100, `OpenWhisper`) e `Bloquear` (ordem 200, `Submit("/ex " + nome, null)`); nome de `WorldSession.Names`, com `Names.Request` se faltar. Plan §4.11 e D11. (FR-11, FR-12, FR-36)
+- [x] **T4.14** [core] Implementar `PlayerMenu` (registro ordenado com `Add(order, item)` e `Build`) e o `ChatBinder` que assina o evento, monta o alvo e abre `UiContextMenu`; opções `Conversa 1:1` (ordem 100, `OpenWhisper`) e `Bloquear` (ordem 200, `Submit("/ex " + nome, null)`); nome de `WorldSession.Names`, com `Names.Request` se faltar. Plan §4.11 e D11. (FR-11, FR-12, FR-36)
   *Done when:* `PlayerMenuTests` passa (ordem, opção ausente, acréscimo por outro registro, `Bloquear` envia `0x00CF`, nome ainda não chegado) e `ChatWindowPlayTests` mostra que escolher `Conversa 1:1` abre a janela com o nome e que o clique fora só fecha.
 
 ## Fase 5: Balões, emotes, lista e macros (P05)
