@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.InputSystem;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -10,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-3, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-3, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -31,6 +32,7 @@ namespace Uninarok.World.UI.Chat
         public StyleSheet Style;
 
         ChatWindowView _view;
+        PlayerPrefsChatPrefs _prefs;
         // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
         AsyncOperationHandle<ClientMessageTable> _messageLoad;
@@ -42,6 +44,9 @@ namespace Uninarok.World.UI.Chat
         /// <summary>FR-5: a janela não escondida pelo jogador.</summary>
         public bool WindowVisible { get; set; } = true;
 
+        // FR-33: com a janela escondida (ou fora do jogo) vale o modo do Enter.
+        bool AlwaysFocused => _view.Shown && _prefs.AlwaysFocus;
+
         void Start()
         {
             if (World == null || Root == null || Ui == null)
@@ -51,10 +56,12 @@ namespace Uninarok.World.UI.Chat
                 return;
             }
 
+            _prefs = new PlayerPrefsChatPrefs();
             _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style);
             _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
                 () => _listened?.Chat.SentLines));
             World.WorldLeft += OnWorldLeft;
+            Ui.LettersReserved = () => AlwaysFocused;
             // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
             Root.Keyboard.Submit.Register(SubmitPriority, OnSubmit);
             Ui.Escape.Register(EscapePriority, OnEscape);
@@ -72,10 +79,26 @@ namespace Uninarok.World.UI.Chat
             _view.Shown = Ui.InGame && WindowVisible;
         }
 
-        // O Reset do histórico não avisa: a janela percebe que a aba ficou vazia.
         void LateUpdate()
         {
+            // O Reset do histórico não avisa: a janela percebe que a aba ficou vazia.
             if (_listened != null && _listened.Chat.Log.Tabs[Tab].Lines.Count == 0) _view.Clear();
+            if (MustRefocus()) _view.Message.Focus();
+        }
+
+        // FR-33; PLAN-0022 4.5: no modo sempre focado o foco volta ao campo, sem tirá-lo de um diálogo, de outro campo, da
+        // linha de dev nem de um clique ou arrasto em andamento.
+        bool MustRefocus()
+        {
+            if (!AlwaysFocused || !Ui.InGame || (Input != null && !Input.InputEnabled)) return false;
+            return !Root.Keyboard.Held && FocusedTextField() == null && !MouseButtonPressed();
+        }
+
+        static bool MouseButtonPressed()
+        {
+            Mouse mouse = Mouse.current;
+            return mouse != null &&
+                   (mouse.leftButton.isPressed || mouse.rightButton.isPressed || mouse.middleButton.isPressed);
         }
 
         void Listen(WorldSession session)
@@ -86,6 +109,7 @@ namespace Uninarok.World.UI.Chat
             if (session == null) return;
 
             session.Chat.UseTexts(Message, ItemName);
+            session.Chat.UsePrefs(_prefs);
             session.Chat.Log.Added += OnLineAdded;
             foreach (ChatLine line in session.Chat.Log.Tabs[Tab].Lines) _view.Add(line);
         }
@@ -134,7 +158,8 @@ namespace Uninarok.World.UI.Chat
             string text = _view.Message.value;
             if (text.Length == 0)
             {
-                _view.Message.Blur();
+                // FR-33: no sempre focado não há de onde sair.
+                if (!AlwaysFocused) _view.Message.Blur();
                 return;
             }
 
@@ -144,7 +169,8 @@ namespace Uninarok.World.UI.Chat
 
         bool OnEscape()
         {
-            if (FocusedTextField() != _view.Message) return false;
+            // FR-33: no sempre focado o Esc age como fora do campo e não tira o foco.
+            if (AlwaysFocused || FocusedTextField() != _view.Message) return false;
             _view.Message.Blur();
             return true;
         }
@@ -194,6 +220,7 @@ namespace Uninarok.World.UI.Chat
             if (_view == null) return;
 
             if (World != null) World.WorldLeft -= OnWorldLeft;
+            if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
             _view.Root.RemoveFromHierarchy();
         }

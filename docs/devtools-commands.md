@@ -18,7 +18,7 @@ Desde a SPEC-0022 T3.3, o **Enter** no jogo vai ao campo de mensagem do chat, qu
 
 ### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Até a SPEC-0022 T3.7, a linha de comando de dev ainda registra os seus próprios `/sit`, `/doridori` e `/bangbang`. Um comando desconhecido gera um aviso no chat e não é enviado.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Até a SPEC-0022 T3.7, a linha de comando de dev ainda registra os seus próprios `/sit`, `/doridori` e `/bangbang`. Um comando desconhecido gera um aviso no chat e não é enviado.
 
 | Comando | Faz | Status |
 |---|---|---|
@@ -31,6 +31,7 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/in <nome>` | Libera os sussurros desse nome; sem nome, mostra o uso. | implemented (idem) |
 | `/exall` | Bloqueia os sussurros de todos. | implemented (idem) |
 | `/inall` | Libera os sussurros de todos (e, sem bloqueio geral, apaga a lista de bloqueados, como o servidor faz). | implemented (idem) |
+| `/bm`, `/battlemode` | Alterna o campo de mensagem entre o modo do `Enter` (padrão) e o sempre focado, diz qual ficou e lembra neste computador (SPEC-0022 FR-32, FR-33). | implemented (idem) |
 | `/where` | Mostra o mapa e a célula do personagem, sem pedir nada ao servidor (SPEC-0022 FR-18). | implemented (idem) |
 | `/who`, `/w` | Pede ao servidor o número de jogadores online e o mostra no chat. | implemented (idem) |
 | `/help`, `/h` | Lista os comandos registrados no chat, um por linha, sem os apelidos. | implemented (idem) |

@@ -35,6 +35,7 @@ namespace Uninarok.World.Chat
         readonly NetworkFlow _flow;
         Func<int, string> _message;
         Func<uint, bool, string> _itemName;
+        IChatPrefs _prefs;
 
         // Sussurros enviados à espera do ack, que não traz o nome: o servidor responde na ordem dos envios.
         readonly Queue<(string Name, string Text, long SentAtMs)> _awaitingAck = new Queue<(string, string, long)>();
@@ -122,6 +123,9 @@ namespace Uninarok.World.Chat
             _itemName = itemName;
         }
 
+        /// <summary>Onde o modo do campo de mensagem é lembrado (FR-32); sem elas, <c>/bm</c> não faz nada.</summary>
+        public void UsePrefs(IChatPrefs prefs) => _prefs = prefs;
+
         /// <summary>
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
         /// sussurro quando há destinatário (FR-8, FR-16).
@@ -169,6 +173,16 @@ namespace Uninarok.World.Chat
         internal void RequestIgnoreList()
         {
             if (_session.InGame) _client.Send(new WHISPER_IGNORE_LIST_REQUEST());
+        }
+
+        // ---- modo do campo (FR-32) ----
+
+        /// <summary>Inverte o modo e diz qual ficou.</summary>
+        internal string ToggleAlwaysFocus()
+        {
+            if (_prefs == null) return null;
+            _prefs.AlwaysFocus = !_prefs.AlwaysFocus;
+            return _prefs.AlwaysFocus ? "Chat: campo de mensagem sempre focado" : "Chat: o Enter abre o campo de mensagem";
         }
 
         // ---- informação (FR-18) ----

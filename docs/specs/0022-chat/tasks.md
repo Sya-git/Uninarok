@@ -89,7 +89,7 @@
 - [x] **T3.4** [core] Implementar as setas para cima e para baixo no campo de mensagem, com as 50 últimas enviadas da sessão (`OwnChat`). Plan §4.5. (FR-3)
   *Done when:* `ChatKeyboardPlayTests` de seta para cima mostra a última mensagem enviada.
 
-- [ ] **T3.5** [core] Implementar o modo do campo sempre focado: `IChatPrefs` e `PlayerPrefsChatPrefs` com `alwaysFocus`, `/bm` e `/battlemode` (inverte e responde o modo), `LettersReserved` ligado no modo sempre focado, devolução de foco no `LateUpdate` (regras do plan §4.5), `Esc` que não tira o foco, `Enter` com janela escondida sem efeito. Plan §4.5 e §4.4. Doc de `/bm` em `docs/devtools-commands.md`. (FR-2, FR-32, FR-33)
+- [x] **T3.5** [core] Implementar o modo do campo sempre focado: `IChatPrefs` e `PlayerPrefsChatPrefs` com `alwaysFocus`, `/bm` e `/battlemode` (inverte e responde o modo), `LettersReserved` ligado no modo sempre focado, devolução de foco no `LateUpdate` (regras do plan §4.5), `Esc` que não tira o foco, `Enter` com janela escondida sem efeito. Plan §4.5 e §4.4. Doc de `/bm` em `docs/devtools-commands.md`. (FR-2, FR-32, FR-33)
   *Done when:* `ChatPrefsTests` de modos passa; `ChatKeyboardPlayTests` mostra que após `/bm` `q` escreve no campo e que repetido `/bm` `q` usa a barra.
 
 - [ ] **T3.6** [core] Implementar a ação `World/HotbarFunction` (nove bindings `PassThrough`, índice = slot 0 a 8 da barra 0) e fazer o `HotbarBinder` lê-la com `ShortcutsAllowed` e sem `Alt`/`Ctrl`; no modo sempre focado, teclas de texto não usam slot. Plan §4.5. (FR-34)

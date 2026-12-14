@@ -592,7 +592,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- modo sempre focado (T3.5) ----
 
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator Bm_QWritesInTheField_AndBmAgainGivesQBackToTheBar()
         {
             yield return AlwaysFocused();
@@ -609,7 +609,7 @@ namespace Uninarok.World.PlayTests
             yield return AssertTapArms(Heal, _keyboard.qKey, "FR-32");
         }
 
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator AlwaysFocused_TheFocusStaysAfterSendingAndAfterLosingIt()
         {
             yield return AlwaysFocused();
@@ -630,7 +630,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(HasFocus(field), "o foco volta");
         }
 
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator AlwaysFocused_EscKeepsTheFocusAndClosesTheWindow_AndAltSStillWorks()
         {
             yield return AlwaysFocused();
@@ -644,7 +644,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(HasFocus(MessageField), "e não tira o foco");
         }
 
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator AlwaysFocused_AnotherTextFieldKeepsTheKeyboard()
         {
             yield return AlwaysFocused();
@@ -661,7 +661,7 @@ namespace Uninarok.World.PlayTests
         }
 
         // A visibilidade é posta à mão: o Alt+F10 só chega na T4.4.
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator WindowHidden_TheEnterModeApplies_AndEnterDoesNothing()
         {
             yield return AlwaysFocused();
@@ -683,7 +683,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(HasFocus(field), "de volta ao sempre focado");
         }
 
-        [UnityTest, Ignore("pending T3.5")]
+        [UnityTest]
         public IEnumerator NpcDialogOpen_EnterSpaceAndArrowsGoToIt_AndNotToTheMessageField()
         {
             yield return AlwaysFocused();

@@ -62,13 +62,13 @@ namespace Uninarok.World.Tests
 
         // ---- modos (T3.5) ----
 
-        [Test, Ignore("pending T3.5")]
+        [Test]
         public void WithNothingStored_TheModeIsEnter()
         {
             Assert.IsFalse(AlwaysFocus(NewPrefs()), "FR-2: o modo inicial");
         }
 
-        [Test, Ignore("pending T3.5")]
+        [Test]
         public void AlwaysFocus_SurvivesReopening_BothWays()
         {
             object prefs = NewPrefs();
@@ -81,8 +81,8 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(AlwaysFocus(NewPrefs()));
         }
 
-        [TestCase("/bm", Ignore = "pending T3.5")]
-        [TestCase("/battlemode", Ignore = "pending T3.5")]
+        [TestCase("/bm")]
+        [TestCase("/battlemode")]
         public void Command_TogglesTheMode_SaysWhichStayed_AndSendsNothing(string command)
         {
             _rig = new Rig().ToInGame(OwnCharacterTests.Character());

@@ -1,0 +1,11 @@
+namespace Uninarok.World.Chat
+{
+    /// <summary>
+    /// As preferências do chat lembradas neste computador (SPEC-0022, plano §4.4 e §4.5). Quem as guarda é a interface.
+    /// </summary>
+    public interface IChatPrefs
+    {
+        /// <summary>FR-32: campo de mensagem sempre focado; falso, o modo do Enter.</summary>
+        bool AlwaysFocus { get; set; }
+    }
+}

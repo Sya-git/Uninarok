@@ -56,6 +56,10 @@ namespace Uninarok.World.Chat
                 return null;
             });
 
+            // FR-32: modo do campo de mensagem.
+            commands.Add("/bm", "alterna entre o Enter e o campo sempre focado (também /battlemode)",
+                _ => chat.ToggleAlwaysFocus(), "/battlemode");
+
             // FR-18: informação.
             commands.Add("/where", "mostra o mapa e a célula", _ => chat.WhereAmI());
             commands.Add("/who", "mostra quantos jogadores estão online (também /w)", _ =>
