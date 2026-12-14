@@ -13,7 +13,7 @@
 | `0x00B5` | ZC_WAIT_DIALOG2 | 6 | tamanho verificado | NpcID |  |
 | `0x00BC` | ZC_STATUS_CHANGE_ACK | 6 | tamanho verificado | packetType, sp, ok, value |  |
 | `0x00BE` | ZC_STATUS_CHANGE | 5 | tamanho verificado | statusID, value |  |
-| `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] |  |
+| `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] | [ROOM_ROLE_CHANGE](In/MapServer/ROOM_ROLE_CHANGE.md) |
 | `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | tamanho verificado | result |  |
 | `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result |  |
 | `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | tamanho verificado | AID, xPos, yPos |  |
@@ -204,12 +204,12 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x00CF` |  | pPMIgnore | 2,26 | 27 | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) |
 | `0x00D0` |  | pPMIgnoreAll | 2 | 3 | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) |
 | `0x00D3` |  | pPMIgnoreList | 0 | 2 | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) |
-| `0x00D5` |  | pCreateChatRoom | 2,4,6,7,15 | -1 |  |
-| `0x00D9` |  | pChatAddMember | 2,6 | 14 |  |
-| `0x00DE` |  | pChatRoomStatusChange | 2,4,6,7,15 | -1 |  |
-| `0x00E0` |  | pChangeChatOwner | 2,6 | 30 |  |
-| `0x00E2` |  | pKickFromChat | 2 | 26 |  |
-| `0x00E3` |  | pChatLeave | 0 | 2 |  |
+| `0x00D5` |  | pCreateChatRoom | 2,4,6,7,15 | -1 | [ROOM_CREATE](Out/MapServer/ROOM_CREATE.md) |
+| `0x00D9` |  | pChatAddMember | 2,6 | 14 | [ROOM_JOIN](Out/MapServer/ROOM_JOIN.md) |
+| `0x00DE` |  | pChatRoomStatusChange | 2,4,6,7,15 | -1 | [ROOM_CHANGE_REQUEST](Out/MapServer/ROOM_CHANGE_REQUEST.md) |
+| `0x00E0` |  | pChangeChatOwner | 2,6 | 30 | [ROOM_OWNER_REQUEST](Out/MapServer/ROOM_OWNER_REQUEST.md) |
+| `0x00E2` |  | pKickFromChat | 2 | 26 | [ROOM_KICK](Out/MapServer/ROOM_KICK.md) |
+| `0x00E3` |  | pChatLeave | 0 | 2 | [ROOM_LEAVE](Out/MapServer/ROOM_LEAVE.md) |
 | `0x00E4` |  | pTradeRequest | 2 | 6 |  |
 | `0x00E6` |  | pTradeAck | 2 | 3 |  |
 | `0x00E8` |  | pTradeAddItem | 2,4 | 8 |  |

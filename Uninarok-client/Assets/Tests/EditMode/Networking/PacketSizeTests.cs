@@ -233,7 +233,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x00E0, 30, false)]
         [TestCase(0x00E2, 26, false)]
         [TestCase(0x00E3, 2, false)]
-        [Ignore("pending T1.6")]
         public void RoomPackets_DeclareTheirSizes(int id, int size, bool incoming) => AssertDeclaredById(id, size, incoming);
 
         [TestCase(0x0291, 4)]

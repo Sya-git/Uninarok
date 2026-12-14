@@ -58,19 +58,50 @@ namespace Uninarok.Networking.Text
         public static void WriteString(ref PacketWriter w, int wireBytes, string value)
         {
             if (wireBytes <= 0) return;
-            int maxChars = wireBytes - 1;
+            w.Skip(wireBytes - WriteChars(ref w, wireBytes - 1, value));
+        }
+
+        /// <summary>
+        /// Escreve um campo de <paramref name="fieldBytes"/> bytes sem reservar o NUL (senha e título de sala, SPEC-0022 4.1):
+        /// o texto pode ocupar o campo inteiro, e a sobra é preenchida com zeros.
+        /// </summary>
+        public static void WriteFixed(ref PacketWriter w, int fieldBytes, string value)
+        {
+            if (fieldBytes <= 0) return;
+            w.Skip(fieldBytes - WriteChars(ref w, fieldBytes, value));
+        }
+
+        /// <summary>Bytes de texto que <see cref="WriteFixed"/> escreve, sem o preenchimento, até <paramref name="maxBytes"/>.</summary>
+        public static int FixedLength(string value, int maxBytes)
+        {
+            int count = 0;
+            int len = value?.Length ?? 0;
+            for (int i = 0; i < len && count < maxBytes; i++)
+            {
+                if (value[i] == '\0') break;
+                if (IsSurrogatePair(value, i)) i++;
+                count++;
+            }
+            return count;
+        }
+
+        // Um par substituto é um único caractere fora do 1252: consome os dois e vira um só '?'.
+        private static bool IsSurrogatePair(string value, int i) =>
+            char.IsHighSurrogate(value[i]) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]);
+
+        private static int WriteChars(ref PacketWriter w, int maxChars, string value)
+        {
             int written = 0;
             int len = value?.Length ?? 0;
             for (int i = 0; i < len && written < maxChars; i++)
             {
                 char c = value[i];
                 if (c == '\0') break;
-                // Um par substituto é um único caractere fora do 1252: consome os dois e vira um só '?'.
-                if (char.IsHighSurrogate(c) && i + 1 < len && char.IsLowSurrogate(value[i + 1])) i++;
+                if (IsSurrogatePair(value, i)) i++;
                 w.WriteByte(Encode(c));
                 written++;
             }
-            w.Skip(wireBytes - written);
+            return written;
         }
 
         private static void ReadCore<T>(ref PacketReader r, int wireBytes, ref T value)

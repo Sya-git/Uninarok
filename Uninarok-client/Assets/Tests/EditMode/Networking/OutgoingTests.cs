@@ -293,7 +293,6 @@ namespace Uninarok.Networking.Tests
         // Limite, tipo, senha de 8 bytes e título sem NUL (FR-23, FR-27).
         [TestCase(0x00D5)]
         [TestCase(0x00DE)]
-        [Ignore("pending T1.6")]
         public void ROOM_CreateAndChange_WriteGoldenBytes(int id)
         {
             Assert.AreEqual(Wire(Head((byte)id, 0x00, 0x13, 0x00, 0x14, 0x00, 0x01), Field(8), AcaoBytes),
@@ -304,7 +303,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(0x00D5)]
         [TestCase(0x00DE)]
-        [Ignore("pending T1.6")]
         public void ROOM_CreateAndChange_KeepEightPasswordChars_AndCutTheTitleAt36(int id)
         {
             byte[] bytes = SerializedById(id, 20, 0, "123456789", new string('ç', 50));
@@ -315,7 +313,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_JOIN_WritesChatIdAndPassword() // FR-25
         {
             Assert.AreEqual(Wire(Head(0xD9, 0x00, 0x07, 0x00, 0x00, 0x00), Field(8, JoseBytes)), SerializedById(0x00D9, 7, "José"));
@@ -324,12 +321,22 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_OwnerKickAndLeave_WriteGoldenBytes() // FR-26, FR-27: o papel pedido é 0 (dono)
         {
             Assert.AreEqual(Wire(Head(0xE0, 0x00, 0x00, 0x00, 0x00, 0x00), Field(24, JoseBytes)), SerializedById(0x00E0, "José"));
             Assert.AreEqual(Wire(Head(0xE2, 0x00), Field(24, JoseBytes)), SerializedById(0x00E2, "José"));
             Assert.AreEqual(new byte[] { 0xE3, 0x00 }, SerializedById(0x00E3));
+        }
+
+        // Par substituto e NUL no meio: o comprimento declarado tem de bater com o que é escrito (FR-23).
+        [Test]
+        public void ROOM_CREATE_DeclaresTheLengthItWrites_WithSurrogatesAndEmbeddedNul()
+        {
+            byte[] bytes = SerializedById(0x00D5, 2, 1, "", "a\uD83D\uDE00b\0c");
+            Assert.AreEqual(18, bytes.Length);
+            Assert.AreEqual(18, bytes[2]);
+            Assert.AreEqual(new byte[] { (byte)'a', (byte)'?', (byte)'b' }, bytes.Skip(15).ToArray());
+            Assert.AreEqual(new byte[8], bytes.Skip(7).Take(8).ToArray(), "senha vazia vira zeros");
         }
 
         [Test]

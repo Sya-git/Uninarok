@@ -55,6 +55,12 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x00CF` | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) | 27 | implemented | cold |
 | Cliente para servidor de mapa | `0x00D0` | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00D3` | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x00D5` | [ROOM_CREATE](Out/MapServer/ROOM_CREATE.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x00D9` | [ROOM_JOIN](Out/MapServer/ROOM_JOIN.md) | 14 | implemented | cold |
+| Cliente para servidor de mapa | `0x00DE` | [ROOM_CHANGE_REQUEST](Out/MapServer/ROOM_CHANGE_REQUEST.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x00E0` | [ROOM_OWNER_REQUEST](Out/MapServer/ROOM_OWNER_REQUEST.md) | 30 | implemented | cold |
+| Cliente para servidor de mapa | `0x00E2` | [ROOM_KICK](Out/MapServer/ROOM_KICK.md) | 26 | implemented | cold |
+| Cliente para servidor de mapa | `0x00E3` | [ROOM_LEAVE](Out/MapServer/ROOM_LEAVE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
@@ -115,6 +121,15 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00D1` | [WHISPER_IGNORE_ACK](In/MapServer/WHISPER_IGNORE_ACK.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x00D2` | [WHISPER_IGNORE_ALL_ACK](In/MapServer/WHISPER_IGNORE_ALL_ACK.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x00D4` | [WHISPER_IGNORE_LIST](In/MapServer/WHISPER_IGNORE_LIST.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00D6` | [ROOM_CREATE_ACK](In/MapServer/ROOM_CREATE_ACK.md) | 3 | implemented | cold |
+| Servidor de mapa para cliente | `0x00D7` | [ROOM_ENTRY](In/MapServer/ROOM_ENTRY.md) | variável | implemented | warm |
+| Servidor de mapa para cliente | `0x00D8` | [ROOM_REMOVE](In/MapServer/ROOM_REMOVE.md) | 6 | implemented | warm |
+| Servidor de mapa para cliente | `0x00DA` | [ROOM_JOIN_REFUSED](In/MapServer/ROOM_JOIN_REFUSED.md) | 3 | implemented | cold |
+| Servidor de mapa para cliente | `0x00DB` | [ROOM_JOINED](In/MapServer/ROOM_JOINED.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00DC` | [ROOM_MEMBER_ENTRY](In/MapServer/ROOM_MEMBER_ENTRY.md) | 28 | implemented | cold |
+| Servidor de mapa para cliente | `0x00DD` | [ROOM_MEMBER_EXIT](In/MapServer/ROOM_MEMBER_EXIT.md) | 29 | implemented | cold |
+| Servidor de mapa para cliente | `0x00DF` | [ROOM_CHANGE](In/MapServer/ROOM_CHANGE.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00E1` | [ROOM_ROLE_CHANGE](In/MapServer/ROOM_ROLE_CHANGE.md) | 30 | implemented | cold |
 | Servidor de mapa para cliente | `0x00F2` | [STORAGE_COUNT](In/MapServer/STORAGE_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
@@ -181,4 +196,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-176 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
+191 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).

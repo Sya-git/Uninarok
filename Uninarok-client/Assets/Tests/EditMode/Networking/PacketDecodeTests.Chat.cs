@@ -154,7 +154,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(0x00D6)]
         [TestCase(0x00DA)]
-        [Ignore("pending T1.6")]
         public void ROOM_Results_Decode(int id)
         {
             Assert.AreEqual(2, Member(Decode(id, Hex("02")), "Result"));
@@ -167,7 +166,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(0x00D7)]
         [TestCase(0x00DF)]
-        [Ignore("pending T1.6")]
         public void ROOM_Plates_DecodeTheTitleUpToTheEnd(int id)
         {
             var p = Decode(id, RoomPlate("01", Acao));
@@ -184,7 +182,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_REMOVE_Decodes()
         {
             Assert.AreEqual(7u, Member(Decode(0x00D8, Hex("07000000")), "ChatId"));
@@ -192,7 +189,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_JOINED_Decodes_TwoMembersWithTheOwner()
         {
             // papel 0 é o dono, 1 é membro
@@ -208,12 +204,10 @@ namespace Uninarok.Networking.Tests
         [TestCase(3)]
         [TestCase(31)]
         [TestCase(33)]
-        [Ignore("pending T1.6")]
         public void ROOM_JOINED_RejectsAnInconsistentLength(int payloadLength)
             => Assert.Throws<PacketFormatException>(() => Decode(0x00DB, new byte[payloadLength]));
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_MEMBER_ENTRY_Decodes()
         {
             var p = Decode(0x00DC, Hex("0300" + Fixed(Jose, 24)));
@@ -223,7 +217,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_MEMBER_EXIT_Decodes_LeftAndKicked()
         {
             var left = Decode(0x00DD, Hex("0100" + Fixed(Jose, 24) + "00"));
@@ -236,7 +229,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.6")]
         public void ROOM_ROLE_CHANGE_Decodes_OwnerAndMember()
         {
             var owner = Decode(0x00E1, Hex("00000000" + Fixed(Jose, 24)));
@@ -245,6 +237,13 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(false, Member(Decode(0x00E1, Hex("01000000" + Fixed(Ana, 24))), "Owner"));
             AssertRejectsWrongLengths(0x00E1, 30);
         }
+
+        // Um título maior que o do servidor não chega à interface.
+        [TestCase(0x00D7)]
+        [TestCase(0x00DF)]
+        public void ROOM_Plates_CutAnOversizedTitleAt36(int id)
+            => Assert.AreEqual(new string('ç', 36),
+                TextOf(Decode(id, RoomPlate("01", string.Concat(Enumerable.Repeat("E7", 500)))), "Title"));
 
         // ---- mensagens de tabela (FR-13) ----
 
