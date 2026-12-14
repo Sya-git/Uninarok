@@ -1,7 +1,7 @@
 using System;
-using System.Text;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Text;
 
 namespace Uninarok.Networking.Packets.In.Map
 {
@@ -19,9 +19,7 @@ namespace Uninarok.Networking.Packets.In.Map
         public OWN_MESSAGE(ReadOnlySpan<byte> payload)
         {
             var r = new PacketReader(payload);
-            var bytes = r.ReadSpan(r.Remaining);
-            int end = bytes.IndexOf((byte)0);
-            Text = Encoding.ASCII.GetString(end < 0 ? bytes : bytes.Slice(0, end));
+            Text = WireText.ReadString(r.ReadSpan(r.Remaining));
             r.EnsureConsumed();
         }
     }

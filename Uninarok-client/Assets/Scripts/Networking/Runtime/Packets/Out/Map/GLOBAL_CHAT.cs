@@ -2,6 +2,7 @@ using System;
 using Uninarok.Networking.Core.Protocol;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Text;
 
 namespace Uninarok.Networking.Packets.Out.Map
 {
@@ -18,7 +19,7 @@ namespace Uninarok.Networking.Packets.Out.Map
 
         readonly string _text;
 
-        /// <param name="text">Written as ASCII: other characters become '?'; cut at <see cref="MaxText"/>.</param>
+        /// <param name="text">Escrito em Windows-1252 (fora dele vira '?'); cortado em <see cref="MaxText"/> (SPEC-0022 FR-3, FR-8).</param>
         public GLOBAL_CHAT(string name, string text)
         {
             text = name + " : " + text;
@@ -34,8 +35,7 @@ namespace Uninarok.Networking.Packets.Out.Map
             var w = new PacketWriter(destination);
             w.WriteUInt16(PacketIds.GLOBAL_CHAT);
             w.WriteUInt16((ushort)WireSize);
-            foreach (char c in _text) w.WriteByte(c >= 0x20 && c < 0x7F ? (byte)c : (byte)'?');
-            w.WriteByte(0);
+            WireText.WriteString(ref w, WireSize - 4, _text);
         }
     }
 }

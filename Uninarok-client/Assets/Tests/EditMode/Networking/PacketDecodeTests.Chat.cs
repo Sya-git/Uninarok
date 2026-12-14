@@ -35,7 +35,6 @@ namespace Uninarok.Networking.Tests
         // ---- fala e aviso (FR-8, FR-9, FR-13, FR-14) ----
 
         [Test]
-        [Ignore("pending T1.2")]
         public void OWN_MESSAGE_Decodes_Windows1252()
             => Assert.AreEqual("ação", new OWN_MESSAGE(Hex(Acao + "00")).Text);
 

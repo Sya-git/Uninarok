@@ -25,7 +25,7 @@
 - [x] **T1.1** [core] Escrever os testes de pacotes de chat, já com `[Ignore("pending T1.2..T1.7")]`, cobrindo `PacketSizeTests`, `PacketDecodeTests.Chat` e `OutgoingTests` (acentos, corte e NUL). Os testes compilam contra os nomes reais das fases 0 e de 0021/0023/0028/0026 (plan §1 e §4.1). (FR-3, FR-8, FR-10, FR-12, FR-13, FR-14, FR-18, FR-20, FR-23 a FR-27)
   *Done when:* a solução compila com os testes ignorados e `PacketSizeTests` roda sem falha nos pacotes existentes.
 
-- [ ] **T1.2** [core] Passar `OWN_MESSAGE` (`0x008E`) a Windows-1252 e `GLOBAL_CHAT` (`0x00F3`) a `WireText.WriteString`. Remove o `Ignore` dos casos de texto. Plan §4.1. (FR-3, FR-8)
+- [x] **T1.2** [core] Passar `OWN_MESSAGE` (`0x008E`) a Windows-1252 e `GLOBAL_CHAT` (`0x00F3`) a `WireText.WriteString`. Remove o `Ignore` dos casos de texto. Plan §4.1. (FR-3, FR-8)
   *Done when:* `OutgoingTests` com `GLOBAL_CHAT` de "ação" escreve `0xE7` no lugar do `ç`; `PacketDecodeTests.Chat` decodifica `0x008E` com acento.
 
 - [ ] **T1.3** [core] Implementar os recebidos de fala e aviso: `0x008D` `UNIT_MESSAGE`, `0x009A` `BROADCAST` (retira o prefixo `blue`, `ssss` ou `micc` como cor), `0x01C3` `BROADCAST_COLOR`, `0x02C1` `COLOR_MESSAGE` e `0x0ADB` `SERVICE_MESSAGE`; cores `0x02C1`, `0x09CD`, `0x0A6F` e `0x0ADB` lidas em BGR (H6). Doc por pacote e linha no `INDEX.md`. Plan §4.1 e §1 (H6). (FR-8, FR-9, FR-13, FR-14)

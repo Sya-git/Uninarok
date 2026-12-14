@@ -237,13 +237,11 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void GLOBAL_CHAT_WritesAccentsAsWindows1252_AndTheNul() // FR-3, FR-8
             => Assert.AreEqual(Wire(Head(0xF3, 0x00, 0x10, 0x00), JoseBytes, Head(0x20, 0x3A, 0x20), AcaoBytes, Head(0x00)),
                 Serialized(new GLOBAL_CHAT("José", "ação")));
 
         [Test]
-        [Ignore("pending T1.2")]
         public void GLOBAL_CHAT_MapsTheHighRange_AndWritesQuestionMarkOutsideWindows1252()
         {
             byte[] bytes = Serialized(new GLOBAL_CHAT("A", "€Ω"));
@@ -251,7 +249,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void GLOBAL_CHAT_CutsAccentedTextAt254_AndKeepsTheNul()
         {
             byte[] bytes = Serialized(new GLOBAL_CHAT("A", new string('ã', 400)));
