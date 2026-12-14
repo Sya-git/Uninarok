@@ -23,7 +23,7 @@ namespace Uninarok.World.UI
         const string CycleActionName = "World/HotbarCycle";
 
         public WorldBootstrap World;
-        public UiWorldBinder Ui;          // HotkeysAllowed, InGame (PLAN-0018 4.4)
+        public UiWorldBinder Ui;          // ShortcutsAllowed, HotkeysAllowed, InGame (PLAN-0022 4.5)
         public UiRoot Root;               // Drag, HudLayer, Overlay, Positions, Skin (depois do Awake)
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // Hotbar.uss
@@ -56,6 +56,7 @@ namespace Uninarok.World.UI
         SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
         ServerClock Clock => _testSources ? _testClock : World != null ? World.Clock : null;
         bool InGame => Ui != null && Ui.InGame;
+        bool ShortcutsAllowed => Ui != null && Ui.ShortcutsAllowed;
         bool HotkeysAllowed => Ui != null && Ui.HotkeysAllowed;
 
         // Só para os testes: troca as fontes do jogo (sessão, catálogo, relógio, ações e preferências) pelas dele. Chamar antes de
@@ -108,8 +109,10 @@ namespace Uninarok.World.UI
 
         void Update()
         {
-            if (_model == null || !HotkeysAllowed) return;
-            if (_cycle != null && _cycle.WasPressedThisFrame()) _model.Cycle();
+            if (_model == null) return;
+            // SPEC-0022 FR-33: o F12 vale digitando no chat; as letras e os números não.
+            if (_cycle != null && _cycle.WasPressedThisFrame() && ShortcutsAllowed) _model.Cycle();
+            if (!HotkeysAllowed) return;
 
             // D6: com Alt ou Ctrl a tecla é de outro atalho (FR-1).
             Keyboard keyboard = Keyboard.current;

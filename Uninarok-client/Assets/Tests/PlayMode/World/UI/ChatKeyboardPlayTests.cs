@@ -413,7 +413,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- atalhos (T3.2): sem o chat, com um campo que só tem a classe dele ----
 
-        [UnityTest, Ignore("pending T3.2")]
+        [UnityTest]
         public IEnumerator AltS_TogglesTheSkillWindow_WithAChatFieldFocused_ButNotWithAnotherField()
         {
             yield return InGame();
@@ -437,7 +437,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(window.IsOpen);
         }
 
-        [UnityTest, Ignore("pending T3.2")]
+        [UnityTest]
         public IEnumerator AltGr_IsNotAnAltShortcut_NorACtrlOne()
         {
             yield return InGame();
@@ -454,7 +454,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(window.IsOpen, "o Alt sozinho vale");
         }
 
-        [UnityTest, Ignore("pending T3.2")]
+        [UnityTest]
         public IEnumerator ShortcutsAndHotkeys_FollowTheFocusedFieldTheCaptureAndTheReservedLetters()
         {
             yield return InGame();

@@ -80,7 +80,7 @@
 - [x] **T3.1** [core] Escrever os testes de teclado e preferências com `[Ignore("pending T3.2..T3.6")]`: `ChatKeyboardPlayTests` (dois modos; `q`, `1`, `F1`, `Alt+1`, `Alt+S`, AltGr, `Esc`, `Enter`, NPC aberto, janela escondida) e `ChatPrefsTests` (modos, altura). Plan §6. (FR-2, FR-3, FR-31 a FR-34)
   *Done when:* a solução compila com os testes ignorados.
 
-- [ ] **T3.2** [core] Implementar `UiKeyboard.Held` (há `Capture()` ativo; `Captured` segue com campo focado); `UiWorldBinder.ShortcutsAllowed`, `HotkeysAllowed` e `LettersReserved` (D4); migrar `Alt+S`, `Alt+E`/`Ctrl+E` e `F12` a `ShortcutsAllowed`; regra do AltGr (`Alt` com `Ctrl` é ignorado). Plan §4.5 e ONDA-1 §1. (FR-2, FR-33)
+- [x] **T3.2** [core] Implementar `UiKeyboard.Held` (há `Capture()` ativo; `Captured` segue com campo focado); `UiWorldBinder.ShortcutsAllowed`, `HotkeysAllowed` e `LettersReserved` (D4); migrar `Alt+S`, `Alt+E`/`Ctrl+E` e `F12` a `ShortcutsAllowed`; regra do AltGr (`Alt` com `Ctrl` é ignorado). Plan §4.5 e ONDA-1 §1. (FR-2, FR-33)
   *Done when:* `ChatKeyboardPlayTests` de `Alt+S` e AltGr passa e `UiWorldBinderPlayTests` continua verde.
 
 - [ ] **T3.3** [core] Implementar a janela mínima `ChatWindowView` (`VisualElement` na `HudLayer`, `UiDragMover`, classe `ui-blocks-world`, sem X, `Esc` não a fecha), o `TextField` de mensagem (100 caracteres, quebras de linha coladas viram espaço), o `Enter` com um tratador só (prioridade 20, tabela do plan §4.5), `Esc` prioridade 9, `ChatFieldKeys` e o histórico que sobrevive ao warp (`Reset` só em `state != ConnectingToMap`). Liga o `ChatBinder` na cena `Bootstrap`: tarefa de ligação desta spec. Plan §4.5, §4.6 e §5. (FR-1, FR-2, FR-3, FR-33)

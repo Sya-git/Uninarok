@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 using Uninarok.CameraRig;
 using Uninarok.UI;
 using Uninarok.World.View;
@@ -13,6 +14,9 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class UiWorldBinder : MonoBehaviour
     {
+        // SPEC-0022: classe de todo campo de chat; com um deles focado, os atalhos sem letra nem número continuam valendo.
+        internal const string ChatFieldClass = "ui-chat-field";
+
         public UiRoot Root;
         public OwnInput Input;
         public RoCameraInput CameraInput;
@@ -28,11 +32,43 @@ namespace Uninarok.World.UI
         // Do primeiro mapa carregado até sair do mundo; uma troca de mapa não conta como sair.
         public bool InGame { get; private set; }
 
-        // Se os atalhos da interface valem agora: dentro do jogo, sem a linha de comando dev e sem o teclado capturado
-        // (diálogo ou campo de texto focado; SPEC-0023 FR-11).
-        public bool HotkeysAllowed => InGame && (Input == null || Input.InputEnabled) && !KeyboardCaptured;
+        // SPEC-0022 FR-2, FR-33; PLAN-0022 4.5. Atalhos com Alt, Ctrl, F, Insert e Esc: dentro do jogo, sem a linha de comando
+        // dev, sem o teclado capturado (diálogo; SPEC-0023 FR-11) e sem outro campo de texto focado que não seja do chat.
+        public bool ShortcutsAllowed =>
+            InGame && (Input == null || Input.InputEnabled) && !KeyboardHeld && !OtherTextFieldFocused();
+
+        // Atalhos de letra e número: também não valem com um campo focado nem com as letras reservadas.
+        public bool HotkeysAllowed => ShortcutsAllowed && !KeyboardCaptured && !(LettersReserved?.Invoke() ?? false);
+
+        // SPEC-0022 FR-33: quem tem as letras para si sem precisar de foco (o chat no modo sempre focado).
+        public Func<bool> LettersReserved { get; set; }
+
+        // PLAN-0022 4.5: o AltGr chega como Ctrl com Alt (no ABNT2, AltGr+Q é "/"); com os dois, atalho de Alt ou Ctrl não vale.
+        internal static bool AltAndCtrlPressed
+        {
+            get
+            {
+                Keyboard keyboard = Keyboard.current;
+                return keyboard != null && keyboard.altKey.isPressed && keyboard.ctrlKey.isPressed;
+            }
+        }
 
         bool KeyboardCaptured => Root != null && Root.Keyboard != null && Root.Keyboard.Captured;
+
+        bool KeyboardHeld => Root != null && Root.Keyboard != null && Root.Keyboard.Held;
+
+        // O foco pode estar num filho do campo.
+        bool OtherTextFieldFocused()
+        {
+            IPanel panel = Root != null && Root.HudLayer != null ? Root.HudLayer.panel : null;
+            for (var element = panel?.focusController?.focusedElement as VisualElement; element != null; element = element.parent)
+            {
+                if (element.ClassListContains(TextInputBaseField<string>.ussClassName))
+                    return !element.ClassListContains(ChatFieldClass);
+            }
+
+            return false;
+        }
 
         bool DialogOpen => Root != null && Root.Dialogs != null && Root.Dialogs.IsOpen;
 
@@ -74,7 +110,7 @@ namespace Uninarok.World.UI
         {
             EnterGame();
             // Um diálogo aberto captura o teclado, mas o Esc ainda o responde. Fora do jogo, quem lê o Esc é o Front.
-            if (_menu != null && _menu.WasPressedThisFrame() && (HotkeysAllowed || (InGame && DialogOpen))) _escape.Dispatch();
+            if (_menu != null && _menu.WasPressedThisFrame() && (ShortcutsAllowed || (InGame && DialogOpen))) _escape.Dispatch();
         }
 
         // Lido por frame: assinar MapChanged exigiria o assembly do mapa. Só liga; quem desliga é a saída do mundo.
