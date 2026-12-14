@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0020](../0020-hotbar/spec.md) (teclas da barra), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0016](../0016-music/spec.md) (música), [SPEC-0015](../0015-skills/spec.md) (recusas de skill), [SPEC-0013](../0013-audio/spec.md) (som), [SPEC-0012](../0012-effects/spec.md) (efeitos), [SPEC-0011](../0011-combat/spec.md) (EXP, coleta, `/noctrl`), [SPEC-0010](../0010-world-session/spec.md) (unidades, sentar, girar, `@`), [SPEC-0009](../0009-unit-display/spec.md) (unidades na tela), [SPEC-0008](../0008-sprite-catalog/spec.md) (emotes), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |

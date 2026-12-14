@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (2026-12-12) |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Pré-requisito: 0021, 0023, 0028 e 0026 implementadas (ONDA-1 §10). Esta spec é a última da onda 1; não recria o que elas entregam (base da ONDA-1 §0, `ItemDatabase`, `UiDialogs`, `WireText`, `OwnInventory`, `NpcDialogBinder`, `OwnCharacter.SetLock`).
@@ -17,7 +17,7 @@
 
 ## Fase 0: Base (ONDA-1 §0)
 
-- [ ] **T0.1** [core] Garantir que `ClientMessageTable` conta toda linha de `msgstringtable_ml.csv` (linha vazia no meio não some o id seguinte) e que `ClientText.Format` existe; se a 0021 já contar, só o teste prova. Contrato em plan §1 (ids base 0). (FR-13)
+- [x] **T0.1** [core] Garantir que `ClientMessageTable` conta toda linha de `msgstringtable_ml.csv` (linha vazia no meio não some o id seguinte) e que `ClientText.Format` existe; se a 0021 já contar, só o teste prova. Contrato em plan §1 (ids base 0). (FR-13)
   *Done when:* `ClientMessageTableTests` passa com linha vazia no meio e com o id `0x627` (1575) resolvido para a linha de índice 1575 do arquivo; `ClientText.Format` tem teste de `%s` e `%d`.
 
 ## Fase 1: Pacotes (P01)

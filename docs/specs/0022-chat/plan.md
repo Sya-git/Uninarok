@@ -1,6 +1,6 @@
 # PLAN-0022: Chat e comunicação entre jogadores
 
-| Implements | [spec.md](spec.md) | Status | Approved (2026-12-12) | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: [ONDA-1](../ONDA-1.md) (normativo para as peças compartilhadas), [PLAN-0018](../0018-ui-windows/plan.md), [PLAN-0020](../0020-hotbar/plan.md) §4.8. Pacotes: [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md). Caminhos relativos a `Uninarok-client/Assets/`.

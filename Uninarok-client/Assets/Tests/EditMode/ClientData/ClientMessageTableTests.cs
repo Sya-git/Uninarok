@@ -1,5 +1,11 @@
+using System;
+using System.IO;
+using System.Text;
 using NUnit.Framework;
+using Uninarok.RoImport.Core.Skills;
+using Uninarok.SkillData;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.ClientData.Tests
 {
@@ -46,6 +52,50 @@ namespace Uninarok.ClientData.Tests
             Assert.IsTrue(table.TryGetByKey("MSI_EA2", out text));
             Assert.AreEqual("Texto por chave", text);
             Assert.IsFalse(table.TryGetByKey("MSI_NAO_EXISTE", out _), "chave desconhecida");
+        }
+
+        // SPEC-0022 FR-13, plano §1: o id do servidor é o índice (base 0) da linha do CSV, e linha vazia no meio
+        // também conta. CSV sintético lido pelo mesmo leitor do importador.
+        [Test]
+        public void ClientMessageTable_EmptyLineInMiddle_KeepsFollowingIds()
+        {
+            const int skillFailId = 0x627;
+            var lines = new string[skillFailId + 2];
+            for (int id = 0; id < lines.Length; id++) lines[id] = CsvLine("linha " + id);
+            lines[100] = "";
+            lines[skillFailId - 1] = "";
+
+            string path = Path.Combine(Path.GetTempPath(), "msgstringtable_" + Guid.NewGuid().ToString("N") + ".csv");
+            File.WriteAllText(path, string.Join("\r\n", lines) + "\r\n", new UTF8Encoding(false));
+            try
+            {
+                Assert.IsTrue(RoMsgStringTable.TryReadAll(path, new RoSkillDecodeLog(), out var rows));
+                table.Keys = new string[rows.Count];
+                table.Texts = new string[rows.Count];
+                for (int id = 0; id < rows.Count; id++)
+                {
+                    table.Keys[id] = rows[id].Key;
+                    table.Texts[id] = rows[id].Texts[(int)SkillLanguage.PtBr];
+                }
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+
+            Assert.AreEqual(lines.Length, table.Texts.Length, "toda linha conta");
+            Assert.IsFalse(table.TryGet(100, out _), "linha vazia");
+            Assert.IsTrue(table.TryGet(101, out string text), "linha depois da vazia");
+            Assert.AreEqual("linha 101", text);
+            Assert.IsTrue(table.TryGet(skillFailId, out text));
+            Assert.AreEqual("linha 1575", text);
+        }
+
+        // Coluna 0 é a chave e a 7 o texto pt, ambas em base64 de UTF-8.
+        static string CsvLine(string pt)
+        {
+            string cell = Convert.ToBase64String(Encoding.UTF8.GetBytes(pt));
+            return cell + ",,,,,,," + cell + ",,";
         }
     }
 }
