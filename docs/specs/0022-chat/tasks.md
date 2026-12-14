@@ -48,7 +48,7 @@
 - [x] **T2.1** [core] Escrever os testes de núcleo, com `[Ignore("pending T2.2..T2.10")]`: `ChatLogTests`, `ChatCommandsTests`, `OwnChatTests` e `OwnChatGainTests`. Plan §6. (FR-4, FR-6 a FR-10, FR-12 a FR-19, FR-29)
   *Done when:* a solução compila com os testes ignorados.
 
-- [ ] **T2.2** [core] Implementar `ChatCategory`, `ChatKind`, `ChatLine`, `ChatTab` e `ChatLog` (400 linhas por aba com anel, até 6 abas, a última não sai, `None` entra em todas, `Added(aba, linha, descartou)`, `ClearLines`). Plan §4.2. (FR-4, FR-6, FR-7)
+- [x] **T2.2** [core] Implementar `ChatCategory`, `ChatKind`, `ChatLine`, `ChatTab` e `ChatLog` (400 linhas por aba com anel, até 6 abas, a última não sai, `None` entra em todas, `Added(aba, linha, descartou)`, `ClearLines`). Plan §4.2. (FR-4, FR-6, FR-7)
   *Done when:* `ChatLogTests` passa (400 por aba, filtros, 6 abas, última não sai, linha `None`).
 
 - [ ] **T2.3** [core] Implementar `ChatCommands` (`Add` com aliases, `TryRun`, `All`) e a interface `IChatCommandSource` sem implementação. Plan §4.4. (FR-18)

@@ -21,7 +21,7 @@ namespace Uninarok.World.Tests
             return log;
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Limits()
         {
             var type = ChatKit.TypeOf("ChatLog");
@@ -29,7 +29,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(6, ChatKit.Get(type, "MaxTabs"));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Add_KeepsTheLast400PerTab_AndSaysWhenTheOldestWasDropped()
         {
             var log = NewLog();
@@ -47,7 +47,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(dropped[400]);
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Add_GoesOnlyToTheTabsThatShowItsCategory_AndReportsTabAndLine()
         {
             var log = TalkAndExp();
@@ -63,7 +63,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { (0, "fala"), (1, "exp") }, added);
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Add_WithCategoryNone_EntersEveryTab()
         {
             var log = TalkAndExp();
@@ -74,7 +74,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "ajuda" }, Texts(log, 1));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void AddTab_UpToSix()
         {
             var log = NewLog();
@@ -87,7 +87,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("aba 6", ChatKit.Get(log.Tabs[5], "Name"));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void RemoveTab_TheLastOneStays()
         {
             var log = TalkAndExp();
@@ -99,7 +99,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("exp", ChatKit.Get(log.Tabs[0], "Name"));
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void ClearLines_KeepsTabsAndFilters()
         {
             var log = TalkAndExp();
