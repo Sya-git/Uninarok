@@ -4,9 +4,9 @@ A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo q
 
 **Status:** `implemented` = no código hoje; `planned` = em uma spec Draft ou Approved, ainda não codificado. Uma linha planned pode ser alterada livremente até que sua spec seja implementada.
 
-## 1. Linha de comando de dev
+## 1. Comandos digitados
 
-Desde a SPEC-0022 T3.3, o **Enter** no jogo vai ao campo de mensagem do chat, que tem a vez antes da linha: ela deixa de abrir na cena `Bootstrap`, e os comandos de dev voltam a ser digitáveis (no próprio chat) com a SPEC-0022 T3.7. Sem o chat na cena, pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
+Os comandos, de jogo e de dev, são digitados no campo de mensagem do chat (SPEC-0022 T3.3 e T3.7, FR-31); não há mais uma linha de comando separada. A primeira palavra escolhe o comando, sem diferenciar maiúsculas; o restante é o texto de argumentos. Um comando do jogo tem a vez; o que o chat não conhece é tentado nos comandos de dev, registrados em `DevCommandLine` (`Add`, `AddWithArguments`), que o chat acha no objeto do `WorldBootstrap` (`IChatCommandSource`). A resposta aparece no chat, como linha de aviso. Um comando desconhecido gera um aviso no chat e não é enviado; no release não há nenhum comando de dev. Uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
 
 ### 1.1 Prefixos
 
@@ -18,7 +18,7 @@ Desde a SPEC-0022 T3.3, o **Enter** no jogo vai ao campo de mensagem do chat, qu
 
 ### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Até a SPEC-0022 T3.7, a linha de comando de dev ainda registra os seus próprios `/sit`, `/doridori` e `/bangbang`. Um comando desconhecido gera um aviso no chat e não é enviado.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
 
 | Comando | Faz | Status |
 |---|---|---|
@@ -35,6 +35,13 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/where` | Mostra o mapa e a célula do personagem, sem pedir nada ao servidor (SPEC-0022 FR-18). | implemented (idem) |
 | `/who`, `/w` | Pede ao servidor o número de jogadores online e o mostra no chat. | implemented (idem) |
 | `/help`, `/h` | Lista os comandos registrados no chat, um por linha, sem os apelidos. | implemented (idem) |
+| `/noctrl`, `/nc` | Alterna "um clique simples ataca sem parar" e diz o novo estado (SPEC-0011 FR-2, SPEC-0022 FR-19). Fora do chat desde a T3.7, volta na T7.3. | planned |
+| `/bgm`, `/sound` | Liga e desliga a música e os sons (SPEC-0022 FR-19). Até a T3.8, `/sound` ainda é o comando de dev da seção 1.6. | planned |
+| `/effect`, `/miss`, `/skillfail`, `/nm` | Liga e desliga os efeitos de skill, o texto de erro, as mensagens de falha de skill e as falas públicas no chat (SPEC-0022 FR-19). Até a T3.8, `/effect` ainda é o comando de dev da seção 1.5. | planned |
+| `/bv <0-127>`, `/v <0-127>` | Volume da música e dos efeitos (SPEC-0022 FR-19). | planned |
+| `/emotion` e um por emote (`/!`, `/?`, `/ho` etc.) | Abre a lista de emotes; faz o emote (SPEC-0022 FR-21). | planned |
+| `/chat` | Abre a criação de sala (SPEC-0022 FR-23). | planned |
+| `/savechat` | Salva a aba atual em um arquivo de texto e diz onde (SPEC-0022 FR-30). | planned |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
 
@@ -45,9 +52,7 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 
 ### 1.4 Combate (SPEC-0011)
 
-| Comando | Faz | Status |
-|---|---|---|
-| `/noctrl` | Alterna "um clique simples ataca sem parar" durante a sessão; imprime o novo estado. | implemented |
+Sem comando de dev: o `/noctrl` é um comando do jogo (seção 1.2).
 
 ### 1.5 Efeitos (SPEC-0012)
 
@@ -113,7 +118,7 @@ F1 a F9 também são do jogo: usam os slots 1 a 9 da primeira barra (SPEC-0022 F
 
 ## 3. Outros pontos de entrada de dev
 
-Não estão na linha de comando nem em uma tecla; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).
+Não são comandos digitados nem teclas; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).
 
 | Ferramenta | Como é usada | Spec | Status |
 |---|---|---|---|

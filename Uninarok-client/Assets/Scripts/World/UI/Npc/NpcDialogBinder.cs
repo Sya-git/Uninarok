@@ -181,7 +181,7 @@ namespace Uninarok.World.UI
 
         // ---- teclado ----
 
-        // Sem conversa, com um diálogo modal (ou fechado neste frame) ou com a linha de dev aberta, as teclas são de outro.
+        // Sem conversa, com um diálogo modal (ou fechado neste frame) ou com a entrada do jogo desligada, as teclas são de outro.
         bool AcceptsKeys => Dialog is { IsOpen: true } && !Root.Dialogs.BlocksInput && (Input == null || Input.InputEnabled);
 
         void ReadKeys()

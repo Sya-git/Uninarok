@@ -36,6 +36,8 @@ namespace Uninarok.World.Chat
         Func<int, string> _message;
         Func<uint, bool, string> _itemName;
         IChatPrefs _prefs;
+        Func<IReadOnlyList<IChatCommandSource>> _commandSources;
+        readonly Action<string> _onSourceReply;
 
         // Sussurros enviados à espera do ack, que não traz o nome: o servidor responde na ordem dos envios.
         readonly Queue<(string Name, string Text, long SentAtMs)> _awaitingAck = new Queue<(string, string, long)>();
@@ -84,6 +86,7 @@ namespace Uninarok.World.Chat
             _onTableText = OnTableText;
             _onTableTextColor = OnTableTextColor;
             _onTableColor = OnTableColor;
+            _onSourceReply = ShowReply;
 
             // Ganhos e falhas (FR-15): o chat vive o mesmo tempo que a sessão.
             session.ItemAdded += OnItemAdded;
@@ -125,6 +128,12 @@ namespace Uninarok.World.Chat
 
         /// <summary>Onde o modo do campo de mensagem é lembrado (FR-32); sem elas, <c>/bm</c> não faz nada.</summary>
         public void UsePrefs(IChatPrefs prefs) => _prefs = prefs;
+
+        /// <summary>
+        /// Onde procurar o comando que o chat não conhece (FR-31; plano §4.4, D5): lido só quando chega um. No release não há
+        /// nenhuma fonte.
+        /// </summary>
+        public void UseCommandSources(Func<IReadOnlyList<IChatCommandSource>> sources) => _commandSources = sources;
 
         /// <summary>
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
@@ -217,7 +226,31 @@ namespace Uninarok.World.Chat
             int space = line.IndexOf(' ');
             string name = space < 0 ? line : line.Substring(0, space);
             string arguments = space < 0 ? string.Empty : line.Substring(space + 1).Trim();
-            if (!Commands.TryRun(name, arguments, out var reply)) reply = $"Comando desconhecido: {name}"; // FR-18: nada é enviado
+            if (!Commands.TryRun(name, arguments, out var reply) && !TryRunSource(line, out reply))
+                reply = $"Comando desconhecido: {name}"; // FR-18: nada é enviado
+            ShowReply(reply);
+        }
+
+        bool TryRunSource(string line, out string reply)
+        {
+            var sources = _commandSources?.Invoke();
+            if (sources != null)
+            {
+                foreach (var source in sources)
+                {
+                    // Uma só assinatura por fonte, feita antes de executar: a resposta tardia vem por ela.
+                    source.Replied -= _onSourceReply;
+                    source.Replied += _onSourceReply;
+                    if (source.TryRun(line, out reply)) return true;
+                }
+            }
+
+            reply = null;
+            return false;
+        }
+
+        void ShowReply(string reply)
+        {
             if (!string.IsNullOrEmpty(reply)) Add(ChatKind.Notice, ChatCategory.None, reply);
         }
 

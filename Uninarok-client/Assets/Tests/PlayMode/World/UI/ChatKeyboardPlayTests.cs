@@ -20,6 +20,7 @@ using Uninarok.Networking.Packets.In.Map;
 using Uninarok.SkillData;
 using Uninarok.UI;
 using Uninarok.World.UI;
+using Uninarok.World.Dev;
 using Uninarok.World.View;
 using Object = UnityEngine.Object;
 
@@ -562,6 +563,22 @@ namespace Uninarok.World.PlayTests
             field.value = string.Empty;
             yield return Type(field, new string('é', 101));
             Assert.AreEqual(new string('é', 100), field.value);
+        }
+
+        // FR-31: o comando de dev é digitado no chat; a fonte é achada no objeto do mundo.
+        [UnityTest]
+        public IEnumerator DevCommand_TypedInTheChat_RunsFromTheWorldObject_AndSendsNothing()
+        {
+            yield return InGameWithChat();
+            var line = _rig.World.gameObject.AddComponent<DevCommandLine>();
+            var ran = new List<string>();
+            line.AddWithArguments("/probe", arguments => { ran.Add(arguments); return null; });
+            _rig.Client.ClearRecords();
+
+            yield return Send("/probe um dois");
+
+            CollectionAssert.AreEqual(new[] { "um dois" }, ran);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 
         [UnityTest]

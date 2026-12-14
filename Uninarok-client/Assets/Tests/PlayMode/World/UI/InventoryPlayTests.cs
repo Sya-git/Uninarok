@@ -20,7 +20,6 @@ using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
 using Uninarok.UI;
-using Uninarok.World.Dev;
 using Uninarok.World.UI;
 using Uninarok.World.View;
 using Object = UnityEngine.Object;
@@ -461,9 +460,9 @@ namespace Uninarok.World.PlayTests
             }
         }
 
-        // FR-1: digitando num campo de texto ou com a linha de comando dev aberta, o atalho não abre.
+        // FR-1: digitando num campo de texto ou com a entrada do jogo desligada, o atalho não abre.
         [UnityTest]
-        public IEnumerator Hotkey_WithFocusedFieldOrDevLine_DoesNotOpen()
+        public IEnumerator Hotkey_WithFocusedFieldOrInputDisabled_DoesNotOpen()
         {
             var keyboard = InputSystem.AddDevice<Keyboard>();
             UiWorldBinder ui = NewUiWorldBinder();
@@ -480,22 +479,20 @@ namespace Uninarok.World.PlayTests
             field.RemoveFromHierarchy();
             yield return Frames();
 
-            // Os dois ficam num objeto inativo: só interessa o que a linha faz com o OwnInput.
-            var dev = new GameObject("Dev Line");
-            dev.SetActive(false);
-            _objects.Add(dev);
-            var input = dev.AddComponent<OwnInput>();
-            var line = dev.AddComponent<DevCommandLine>();
-            line.Use(null, input);
+            // Num objeto inativo: só interessa o InputEnabled do OwnInput.
+            var go = new GameObject("Input");
+            go.SetActive(false);
+            _objects.Add(go);
+            var input = go.AddComponent<OwnInput>();
             ui.Input = input;
-            line.Open();
+            input.InputEnabled = false;
             yield return Tap(keyboard.eKey, keyboard.leftAltKey);
             yield return Tap(keyboard.eKey, keyboard.leftCtrlKey);
-            Assert.IsNull(binder.View, "linha de dev aberta");
+            Assert.IsNull(binder.View, "entrada desligada");
 
-            line.Close();
+            input.InputEnabled = true;
             yield return Tap(keyboard.eKey, keyboard.leftAltKey);
-            Assert.IsTrue(binder.View.Window.IsOpen, "com a linha fechada o atalho volta");
+            Assert.IsTrue(binder.View.Window.IsOpen, "com a entrada ligada o atalho volta");
         }
 
         // FR-1: o X e o Esc (pela pilha do UiWorldBinder) fecham, e o atalho reabre.

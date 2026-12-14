@@ -86,11 +86,11 @@ namespace Uninarok.World.UI.Chat
             if (MustRefocus()) _view.Message.Focus();
         }
 
-        // FR-33; PLAN-0022 4.5: no modo sempre focado o foco volta ao campo, sem tirá-lo de um diálogo, de outro campo, da
-        // linha de dev nem de um clique ou arrasto em andamento.
+        // FR-33; PLAN-0022 4.5: no modo sempre focado o foco volta ao campo, sem tirá-lo de um diálogo, de outro campo nem de
+        // um clique ou arrasto em andamento.
         bool MustRefocus()
         {
-            if (!AlwaysFocused || !Ui.InGame || (Input != null && !Input.InputEnabled)) return false;
+            if (!AlwaysFocused || !Ui.InGame) return false;
             return !Root.Keyboard.Held && FocusedTextField() == null && !MouseButtonPressed();
         }
 
@@ -110,6 +110,8 @@ namespace Uninarok.World.UI.Chat
 
             session.Chat.UseTexts(Message, ItemName);
             session.Chat.UsePrefs(_prefs);
+            // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
+            session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             session.Chat.Log.Added += OnLineAdded;
             foreach (ChatLine line in session.Chat.Log.Tabs[Tab].Lines) _view.Add(line);
         }
@@ -138,9 +140,6 @@ namespace Uninarok.World.UI.Chat
         // FR-2: um só tratador para o Enter nos campos de chat (PLAN-0022 4.5).
         bool OnSubmit()
         {
-            // Com a linha de dev aberta, o Enter é dela.
-            if (Input != null && !Input.InputEnabled) return false;
-
             VisualElement focused = FocusedTextField();
             if (focused == _view.Message)
             {

@@ -46,6 +46,12 @@ namespace Uninarok.World.PlayTests
             Object.Destroy(_settings);
         }
 
+        string Run()
+        {
+            Assert.IsTrue(_line.TryRun("/uisample", out string reply));
+            return reply;
+        }
+
         UiWindow Window(string id) => _root.HudLayer.parent.Q<UiWindow>(id);
 
         [UnityTest]
@@ -53,20 +59,20 @@ namespace Uninarok.World.PlayTests
         {
             yield return null;
 
-            Assert.AreEqual("uisample open", _line.Execute("/uisample"));
+            Assert.AreEqual("uisample open", Run());
             UiWindow icons = Window(UiSampleDevTools.IconsId), slots = Window(UiSampleDevTools.SlotsId);
             Assert.IsTrue(icons.IsOpen && slots.IsOpen);
             Assert.IsTrue(icons.ShowMinimize, "a primeira mostra o minimizar");
             Assert.IsFalse(slots.ShowMinimize);
             yield return null;
 
-            Assert.AreEqual("uisample closed", _line.Execute("/uisample"));
+            Assert.AreEqual("uisample closed", Run());
             Assert.IsFalse(icons.IsOpen || slots.IsOpen);
 
             // Com uma fechada pelo X, o comando traz as duas de volta, sem criar outras.
-            _line.Execute("/uisample");
+            Run();
             _root.Windows.Close(slots);
-            Assert.AreEqual("uisample open", _line.Execute("/uisample"));
+            Assert.AreEqual("uisample open", Run());
             Assert.IsTrue(icons.IsOpen && slots.IsOpen);
             Assert.AreSame(slots, Window(UiSampleDevTools.SlotsId));
         }

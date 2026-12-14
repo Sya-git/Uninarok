@@ -782,7 +782,7 @@ namespace Uninarok.World.PlayTests
             field.RemoveFromHierarchy();
             yield return InputFrames();
 
-            // Com a linha de comando dev aberta o OwnInput fica desligado.
+            // Com a entrada do jogo desligada os atalhos não valem.
             var input = TestObject("Own Input").AddComponent<OwnInput>();
             input.InputEnabled = false;
             _ui.Input = input;

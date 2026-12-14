@@ -6,13 +6,14 @@ using NUnit.Framework;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Packets.Out.Map;
+using Uninarok.World.Chat;
 using static Uninarok.World.Tests.WorldSessionTests;
 
 namespace Uninarok.World.Tests
 {
     // SPEC-0022 FR-12, FR-17 a FR-19 (plano §4.4, §6): o registro de comandos e os comandos de jogo, com a conexão simulada.
-    // Os nomes registrados incluem a barra, como no DevCommandLine. Escritos antes do código (T2.1). A fonte de comandos de
-    // dev (IChatCommandSource) fica ausente em todos os casos: nenhum comando desconhecido é atendido nem enviado.
+    // Os nomes registrados incluem a barra, como no DevCommandLine. Escritos antes do código (T2.1). Sem uma fonte de comandos
+    // de dev (IChatCommandSource), o caso do release, nenhum comando desconhecido é atendido nem enviado.
     public sealed class ChatCommandsTests
     {
         Rig _rig;
@@ -198,6 +199,59 @@ namespace Uninarok.World.Tests
             Run(line);
 
             StringAssert.Contains(line.Split(' ')[0], Chat.Only.Text);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        // ---- fonte de dev (FR-31, T3.7) ----
+
+        sealed class FakeSource : IChatCommandSource
+        {
+            public readonly List<string> Lines = new List<string>();
+            public event Action<string> Replied;
+
+            public bool TryRun(string line, out string reply)
+            {
+                Lines.Add(line);
+                bool known = line.StartsWith("/dev", StringComparison.Ordinal);
+                reply = known ? "feito" : null;
+                return known;
+            }
+
+            public void Reply(string message) => Replied?.Invoke(message);
+        }
+
+        [Test]
+        public void UnknownCommand_GoesToTheSource_WithTheWholeLine_AndShowsItsReplies()
+        {
+            var source = new FakeSource();
+            var chat = Chat;
+            ((OwnChat)chat.Chat).UseCommandSources(() => new IChatCommandSource[] { source });
+
+            Run("/dev um dois");
+            Assert.AreEqual("feito", chat.Only.Text);
+
+            chat.Log.ClearLines();
+            Run("/dev");
+            chat.Log.ClearLines();
+            source.Reply("depois");
+            Assert.AreEqual("depois", chat.Only.Text, "uma assinatura só, mesmo após dois comandos");
+            CollectionAssert.AreEqual(new[] { "/dev um dois", "/dev" }, source.Lines);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        [Test]
+        public void GameCommand_NeverReachesTheSource_AndWhatTheSourceRefusesIsUnknown()
+        {
+            var source = new FakeSource();
+            var chat = Chat;
+            ((OwnChat)chat.Chat).UseCommandSources(() => new IChatCommandSource[] { source });
+
+            Run("/where");
+            Assert.AreEqual(0, source.Lines.Count);
+
+            chat.Log.ClearLines();
+            Run("/xyz");
+            StringAssert.Contains("/xyz", chat.Only.Text);
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 

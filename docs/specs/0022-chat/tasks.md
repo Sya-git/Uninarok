@@ -95,7 +95,7 @@
 - [x] **T3.6** [core] Implementar a ação `World/HotbarFunction` (nove bindings `PassThrough`, índice = slot 0 a 8 da barra 0) e fazer o `HotbarBinder` lê-la com `ShortcutsAllowed` e sem `Alt`/`Ctrl`; no modo sempre focado, teclas de texto não usam slot. Plan §4.5. (FR-34)
   *Done when:* `ChatKeyboardPlayTests` de `F1` passa (usa o slot 1 da primeira barra; `1` e `Q` só escrevem) e `HotbarPlayTests` continua verde.
 
-- [ ] **T3.7** [core] Tirar a interface da linha de dev: remover `DevMessages`; `DevCommandLine` sem `OnGUI`, `Open`, `Close` e registro em `Keyboard.Submit`, mantendo `Add` e `AddWithArguments` e implementando `IChatCommandSource`; remover dela `/sit`, `/doridori`, `/bangbang` e `/noctrl`; a fonte de dev é achada por `GetComponents` no objeto do `WorldBootstrap`. Atualizar `docs/devtools-commands.md`. Plan §4.4 e §4.10 (D5). (FR-31)
+- [x] **T3.7** [core] Tirar a interface da linha de dev: remover `DevMessages`; `DevCommandLine` sem `OnGUI`, `Open`, `Close` e registro em `Keyboard.Submit`, mantendo `Add` e `AddWithArguments` e implementando `IChatCommandSource`; remover dela `/sit`, `/doridori`, `/bangbang` e `/noctrl`; a fonte de dev é achada por `GetComponents` no objeto do `WorldBootstrap`. Atualizar `docs/devtools-commands.md`. Plan §4.4 e §4.10 (D5). (FR-31)
   *Done when:* `ChatCommandsTests` de fonte de dev ausente passa; a busca no código não encontra `DevMessages` nem `DevCommandLine.Open`; o teste de `DevCommandLine` existente foi ajustado e passa.
 
 - [ ] **T3.8** [quick] Renomear os comandos de dev `/effect` para `/fx` e `/sound` para `/playsound`; mover as teclas dos HUDs de `F7` a `F10` para `Ctrl+Shift+F7` a `Ctrl+Shift+F10` (`F11` fica). Atualizar `docs/devtools-commands.md`. Plan §4.10. (FR-31)
