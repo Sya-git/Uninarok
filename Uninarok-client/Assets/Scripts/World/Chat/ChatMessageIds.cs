@@ -9,6 +9,11 @@ namespace Uninarok.World.Chat
     /// </summary>
     internal static class ChatMessageIds
     {
+        // Recusas de sussurro, na ordem dos resultados 1 a 3 do WHISPER_ACK (FR-10).
+        public const int WhisperTargetOffline = 148;   // MSI_NOT_EXIST_CHARACTER
+        public const int WhisperIgnoresYou = 149;      // MSI_NO_RECEIVE_MODE
+        public const int WhisperIgnoresAll = 150;      // MSI_NO_RECEIVE_MODE_FOR_ALL
+
         /// <summary>
         /// Texto do id, sem preencher <c>%s</c>/<c>%d</c>. Id fora da tabela (ou sem tabela) vira <c>[msg N]</c>.
         /// <paramref name="message"/> devolve null para o id que não existe.

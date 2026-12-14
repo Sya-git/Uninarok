@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Dispatch;
@@ -11,7 +12,8 @@ namespace Uninarok.World.Chat
 {
     /// <summary>
     /// O chat do personagem próprio (<c>WorldSession.Chat</c>; SPEC-0022 FR-8, FR-9, FR-13, FR-16; plano §4.2): roteia o que
-    /// se digita e transforma os pacotes de fala e de aviso em linhas do <see cref="ChatLog"/>. Sem cena. Thread principal.
+    /// se digita e transforma os pacotes de fala, de sussurro (FR-10) e de aviso em linhas do <see cref="ChatLog"/>. Sem cena.
+    /// Thread principal.
     /// </summary>
     public sealed class OwnChat
     {
@@ -21,16 +23,26 @@ namespace Uninarok.World.Chat
         // clif_msgtable_skill: a mensagem de tabela com nome de skill sai em lilás no cliente original.
         const uint SkillMessageColor = 0xCDCDFF;
 
+        // O autotrade responde sem WHISPER_ACK: o destino velho sai da fila para não casar com o ack seguinte.
+        const long AckTimeoutMs = 5000;
+        const int MaxRecentTargets = 10;
+
         readonly WorldSession _session;
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         Func<int, string> _message;
         Func<uint, bool, string> _itemName;
 
+        // Sussurros enviados à espera do ack, que não traz o nome: o servidor responde na ordem dos envios.
+        readonly Queue<(string Name, string Text, long SentAtMs)> _awaitingAck = new Queue<(string, string, long)>();
+        readonly List<string> _recentTargets = new List<string>(); // o mais novo primeiro
+
         readonly PacketHandler<UNIT_MESSAGE> _onUnitMessage;
         readonly PacketHandler<OWN_MESSAGE> _onOwnMessage;
         readonly PacketHandler<COLOR_MESSAGE> _onColorMessage;
         readonly PacketHandler<SERVICE_MESSAGE> _onServiceMessage;
+        readonly PacketHandler<WHISPER> _onWhisper;
+        readonly PacketHandler<WHISPER_ACK> _onWhisperAck;
         readonly PacketHandler<TABLE_MESSAGE> _onTableMessage;
         readonly PacketHandler<TABLE_MESSAGE_VALUE> _onTableValue;
         readonly PacketHandler<TABLE_MESSAGE_SKILL> _onTableSkill;
@@ -48,6 +60,8 @@ namespace Uninarok.World.Chat
             _onOwnMessage = OnOwnMessage;
             _onColorMessage = OnColorMessage;
             _onServiceMessage = OnServiceMessage;
+            _onWhisper = OnWhisper;
+            _onWhisperAck = OnWhisperAck;
             _onTableMessage = OnTableMessage;
             _onTableValue = OnTableValue;
             _onTableSkill = OnTableSkill;
@@ -62,6 +76,15 @@ namespace Uninarok.World.Chat
 
         /// <summary>Unidade e texto: a fala que abre um balão (FR-9).</summary>
         public event Action<uint, string> Spoke;
+
+        /// <summary>
+        /// Nome, linha e se foi recebido: um sussurro que chegou, um enviado que o servidor aceitou ou o aviso de um enviado
+        /// que ele recusou (FR-10).
+        /// </summary>
+        public event Action<string, ChatLine, bool> Whispered;
+
+        /// <summary>Os últimos 10 destinatários de sussurro da sessão, do mais novo ao mais antigo (FR-10).</summary>
+        public IReadOnlyList<string> RecentTargets => _recentTargets;
 
         /// <summary>
         /// Os textos dos dados do cliente: a mensagem por id (null quando não existe) e o nome do item por id e identificação.
@@ -83,7 +106,27 @@ namespace Uninarok.World.Chat
 
             if (line[0] == '/') RunCommand(line);
             else if (line[0] == '@' || line[0] == '#' || string.IsNullOrEmpty(whisperTo)) _session.Own.Command(line);
-            else if (_session.InGame) _client.Send(new WHISPER_SEND(whisperTo, line));
+            else if (_session.InGame) SendWhisper(whisperTo, line);
+        }
+
+        void SendWhisper(string name, string text)
+        {
+            var packet = new WHISPER_SEND(name, text);
+            _client.Send(packet);
+            // Canais e NPCs não recebem ack nem são destinatários.
+            if (name[0] == '#' || name.StartsWith("NPC:", StringComparison.OrdinalIgnoreCase)) return;
+
+            DropExpired();
+            _awaitingAck.Enqueue((name, packet.Text, _session.Clock.LocalNowMs));
+            _recentTargets.Remove(name);
+            _recentTargets.Insert(0, name);
+            if (_recentTargets.Count > MaxRecentTargets) _recentTargets.RemoveAt(MaxRecentTargets);
+        }
+
+        void DropExpired()
+        {
+            long now = _session.Clock.LocalNowMs;
+            while (_awaitingAck.Count > 0 && now - _awaitingAck.Peek().SentAtMs > AckTimeoutMs) _awaitingAck.Dequeue();
         }
 
         void RunCommand(string line)
@@ -101,6 +144,8 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onOwnMessage);
             subscriptions.Add(_onColorMessage);
             subscriptions.Add(_onServiceMessage);
+            subscriptions.Add(_onWhisper);
+            subscriptions.Add(_onWhisperAck);
             subscriptions.Add(_onTableMessage);
             subscriptions.Add(_onTableValue);
             subscriptions.Add(_onTableSkill);
@@ -110,7 +155,12 @@ namespace Uninarok.World.Chat
         }
 
         /// <summary>Outro personagem ou login: o histórico some. A troca de mapa não passa por aqui (FR-1).</summary>
-        internal void Reset() => Log.ClearLines();
+        internal void Reset()
+        {
+            Log.ClearLines();
+            _awaitingAck.Clear();
+            _recentTargets.Clear();
+        }
 
         // ---- fala (FR-9, FR-13) ----
 
@@ -149,6 +199,30 @@ namespace Uninarok.World.Chat
 
         void OnServiceMessage(in SERVICE_MESSAGE p) => Add(ChatKind.Notice, ChatCategory.Notice, p.Text, p.Color, true);
 
+        // ---- sussurro (FR-10) ----
+
+        void OnWhisper(in WHISPER p)
+        {
+            var line = Add(ChatKind.Whisper, ChatCategory.Whisper, $"( De {p.Name} ) : {p.Text}");
+            Whispered?.Invoke(p.Name, line, true);
+        }
+
+        void OnWhisperAck(in WHISPER_ACK p)
+        {
+            DropExpired();
+            if (_awaitingAck.Count == 0) return;
+            var (name, text, _) = _awaitingAck.Dequeue();
+
+            var line = p.Result == 0
+                ? Add(ChatKind.Whisper, ChatCategory.Whisper, $"( Para {name} ) : {text}")
+                : Add(ChatKind.Error, ChatCategory.Whisper, TableText(RefusalMessage(p.Result)), markup: true);
+            Whispered?.Invoke(name, line, false);
+        }
+
+        static int RefusalMessage(byte result) =>
+            result == 2 ? ChatMessageIds.WhisperIgnoresYou :
+            result == 3 ? ChatMessageIds.WhisperIgnoresAll : ChatMessageIds.WhisperTargetOffline;
+
         // ---- mensagens de tabela (FR-13) ----
 
         void OnTableMessage(in TABLE_MESSAGE p) => AddTable(TableText(p.MessageId));
@@ -172,7 +246,11 @@ namespace Uninarok.World.Chat
 
         void AddTable(string text, uint? color = null) => Add(ChatKind.Notice, ChatCategory.Notice, text, color, true);
 
-        void Add(ChatKind kind, ChatCategory category, string text, uint? color = null, bool markup = false) =>
-            Log.Add(new ChatLine { Kind = kind, Category = category, Text = text, Color = color, Markup = markup });
+        ChatLine Add(ChatKind kind, ChatCategory category, string text, uint? color = null, bool markup = false)
+        {
+            var line = new ChatLine { Kind = kind, Category = category, Text = text, Color = color, Markup = markup };
+            Log.Add(line);
+            return line;
+        }
     }
 }

@@ -251,7 +251,7 @@ namespace Uninarok.World.Tests
 
         // ---- sussurro (FR-10, T2.5) ----
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
         public void Whisper_Received_IsAWhisperLine_AndRaisesWhispered()
         {
             var chat = Chat;
@@ -268,7 +268,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _spoke.Count, "sussurro não tem balão");
         }
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
         public void Whisper_Send_ShowsTheLineOnlyWhenTheServerAccepts()
         {
             var chat = Chat;
@@ -286,7 +286,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { ("Bob", line.Text, false) }, raised);
         }
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
         public void Whisper_Refusals_HaveTheirOwnWarnings()
         {
             var chat = Chat;
@@ -299,11 +299,35 @@ namespace Uninarok.World.Tests
                 warnings.Add(chat.Only.Text);
             }
 
-            CollectionAssert.AllItemsAreUnique(warnings);
-            Assert.IsFalse(warnings.Any(w => w.StartsWith("( Para ", StringComparison.Ordinal)));
+            CollectionAssert.AreEqual(new[] { "m148", "m149", "m150" }, warnings);
         }
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
+        public void Whisper_Refusal_WithTheIdOutOfTheTable_ShowsTheNumber()
+        {
+            var chat = Chat;
+            ChatKit.Call(chat.Chat, "UseTexts", new Func<int, string>(id => null), null);
+            chat.Submit("oi", "Bob");
+
+            Ack(1);
+
+            Assert.AreEqual("[msg 148]", chat.Only.Text);
+        }
+
+        [Test]
+        public void Whisper_AckWithoutAPendingSend_IsIgnored()
+        {
+            var chat = Chat;
+            chat.Submit("oi", "Bob");
+            ChatKit.Call(chat.Chat, "Reset");
+
+            Ack(0);
+
+            Assert.AreEqual(0, chat.Lines.Length);
+            CollectionAssert.IsEmpty(RecentTargets(), "o Reset também esquece os destinatários");
+        }
+
+        [Test]
         public void Whisper_Acks_FollowTheOrderOfTheSends()
         {
             var chat = Chat;
@@ -316,7 +340,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { "( Para Ana ) : um", "( Para Bob ) : dois" }, chat.Lines.Select(l => l.Text).ToArray());
         }
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
         public void Whisper_OlderThan5Seconds_IsDroppedFromTheQueue()
         {
             var chat = Chat;
@@ -329,8 +353,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("( Para Bob ) : oi", chat.Only.Text);
         }
 
-        [TestCase("#canal", Ignore = "pending T2.5")]
-        [TestCase("NPC:Loja", Ignore = "pending T2.5")]
+        [TestCase("#canal")]
+        [TestCase("NPC:Loja")]
         public void Whisper_ToChannelsAndNpcs_DoesNotEnterTheQueue(string target)
         {
             var chat = Chat;
@@ -344,7 +368,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.DoesNotContain(RecentTargets(), target);
         }
 
-        [Test, Ignore("pending T2.5")]
+        [Test]
         public void RecentTargets_KeepsTheLast10()
         {
             for (int i = 1; i <= 11; i++)
