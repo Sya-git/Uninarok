@@ -201,7 +201,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- emotes (T5.4) ----
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator Emote_OfAMonster_AppearsOverIt_AndASecondReplacesIt()
         {
             yield return InGameWithChat();
@@ -220,7 +220,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Emotes[0].Animation);
         }
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator Emotes_AreOnePerUnit_AndATypeWithoutActionDoesNothing()
         {
             yield return InGameWithChat();
@@ -233,7 +233,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEquivalent(new[] { 0, 1 }, Emotes.Select(a => a.Animation).ToArray());
         }
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator Emote_PlaysOneCycle_AndGoesAwayWithTheMap()
         {
             yield return InGameWithChat();

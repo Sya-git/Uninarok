@@ -156,7 +156,7 @@
 - [x] **T5.3** [core] Implementar `BalloonsView` (pool de 64, uma por unidade, `Spoke` troca texto e prazo de 5 s, `PickingMode.Ignore`, `enableRichText = false`, some com a unidade e na troca de mapa, aparece com a janela escondida), na `UiRoot.WorldLayer` por `UnitHeads.Of`, sem alocar por frame. Plan §4.7. (FR-9)
   *Done when:* `ChatWorldViewsPlayTests` de balão passa: segue o personagem andando e some sozinho.
 
-- [ ] **T5.4** [core] Implementar `EmoteView` (um `SpriteActor` por unidade, pool, `SpriteCatalog.TryGetEmote`, animação carregada uma vez por Addressables) com `OwnChat.Emoted` e `RequestEmote`; novo emote substitui o anterior; tipo sem ação não faz nada. Plan §4.8 e D7. (FR-20)
+- [x] **T5.4** [core] Implementar `EmoteView` (um `SpriteActor` por unidade, pool, `SpriteCatalog.TryGetEmote`, animação carregada uma vez por Addressables) com `OwnChat.Emoted` e `RequestEmote`; novo emote substitui o anterior; tipo sem ação não faz nada. Plan §4.8 e D7. (FR-20)
   *Done when:* `ChatWorldViewsPlayTests` de emote passa: um emote de monstro aparece sobre ele e um segundo substitui o primeiro.
 
 - [ ] **T5.5** [core] Registrar os comandos de emote (`/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e apelidos `/eN`) a partir de `ChatEmotes`; `/dice` envia o primeiro dado; recusa do servidor (habilidade básica ou intervalo) vira a mensagem `160` na aba (H4). Doc em `docs/devtools-commands.md`. Plan §4.4, §4.8. (FR-21)

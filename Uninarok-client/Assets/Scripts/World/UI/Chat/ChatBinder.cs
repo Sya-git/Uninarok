@@ -45,6 +45,8 @@ namespace Uninarok.World.UI.Chat
         WhisperWindows _whispers;
         AnnouncementView _announcement;
         BalloonsView _balloons;
+        EmoteView _emotes;
+        EmoteSpriteLoader _emoteLoader;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction, _scrollAction;
         float[] _heights;
@@ -85,7 +87,7 @@ namespace Uninarok.World.UI.Chat
 
         /// <summary>
         /// A carga do sprite de um emote pelo tipo: chama de volta com a animação e a ação, ou não chama. Os testes trocam
-        /// antes do Start; quem a usa é a EmoteView (FR-20; T5.4).
+        /// antes do Start; quem a usa é a EmoteView (FR-20).
         /// </summary>
         internal Action<int, Action<SpriteAnimation, int>> EmoteSprites { get; set; }
 
@@ -132,6 +134,9 @@ namespace Uninarok.World.UI.Chat
             CameraSource ??= () => Camera.main;
             _balloons = gameObject.AddComponent<BalloonsView>();
             _balloons.Init(Root.WorldLayer, Style, Head, CameraSource);
+            EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
+            _emotes = gameObject.AddComponent<EmoteView>();
+            _emotes.Init(EmoteSprites, Head, CameraSource, World.UnitMaterial);
             _view.RecipientsButton.clicked += ShowRecipients;
             _view.DestinationButton.clicked += ShowDestinations;
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
@@ -201,6 +206,7 @@ namespace Uninarok.World.UI.Chat
             session.Chat.Whispered += OnWhispered;
             session.Chat.Announced += OnAnnounced;
             session.Chat.Spoke += OnSpoke;
+            session.Chat.Emoted += OnEmoted;
             _tabs.Attach(session.Chat.Log);
         }
 
@@ -212,6 +218,7 @@ namespace Uninarok.World.UI.Chat
                 _listened.Chat.Whispered -= OnWhispered;
                 _listened.Chat.Announced -= OnAnnounced;
                 _listened.Chat.Spoke -= OnSpoke;
+                _listened.Chat.Emoted -= OnEmoted;
             }
 
             _listened = null;
@@ -241,16 +248,23 @@ namespace Uninarok.World.UI.Chat
         void OnAnnounced(string text, uint color) => _announcement.Show(text, color,
             Settings != null ? Settings.AnnouncementSeconds : ChatSettings.DefaultAnnouncementSeconds);
 
-        // ---- balões ----
+        // ---- balões e emotes ----
 
         // FR-9: valem também com a janela do chat escondida.
         void OnSpoke(uint unit, string text) => _balloons.Say(unit, text,
             Settings != null ? Settings.BalloonSeconds : ChatSettings.DefaultBalloonSeconds);
 
+        // FR-20: valem também com a janela do chat escondida.
+        void OnEmoted(uint unit, int type) => _emotes.Show(unit, type);
+
         bool HeadOfWorld(uint id, Camera camera, out Vector3 head) => UnitHeads.Of(World.Presenter, id, camera, out head);
 
         // As unidades do mapa anterior ficaram para trás.
-        void OnMapChanged(MapData map) => _balloons.Clear();
+        void OnMapChanged(MapData map)
+        {
+            _balloons.Clear();
+            _emotes.Clear();
+        }
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
@@ -461,6 +475,7 @@ namespace Uninarok.World.UI.Chat
             _whispers.Reset();
             _announcement.Hide();
             _balloons.Clear();
+            _emotes.Clear();
         }
 
         void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
@@ -499,6 +514,8 @@ namespace Uninarok.World.UI.Chat
             _whispers.Dispose();
             _announcement.Dispose();
             Destroy(_balloons);
+            Destroy(_emotes);
+            _emoteLoader?.Dispose();
             _view.Root.RemoveFromHierarchy();
         }
 

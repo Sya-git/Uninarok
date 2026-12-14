@@ -68,6 +68,21 @@ namespace Uninarok.World.Tests
 
         static byte[] Speech(string text) => ChatKit.Bytes(new GLOBAL_CHAT(OwnName, text));
 
+        // ---- emotes (FR-20, T5.4) ----
+
+        [Test]
+        public void RequestEmote_AsksTheServer_AndAReceivedEmoteIsRaised()
+        {
+            var raised = new System.Collections.Generic.List<(uint, int)>();
+            _rig.Session.Chat.Emoted += (unit, type) => raised.Add((unit, type));
+
+            _rig.Session.Chat.RequestEmote(3);
+            _rig.Client.Deliver(new EMOTION(Hex(Le(Other) + "03")));
+
+            AssertOnlySent(ChatKit.Bytes(new EMOTION_REQUEST(3)));
+            CollectionAssert.AreEqual(new[] { (Other, 3) }, raised);
+        }
+
         // ---- roteamento (FR-8, FR-16, T2.4) ----
 
         [Test]

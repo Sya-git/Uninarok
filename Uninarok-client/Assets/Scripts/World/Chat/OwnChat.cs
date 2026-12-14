@@ -59,6 +59,7 @@ namespace Uninarok.World.Chat
         readonly PacketHandler<WHISPER_IGNORE_ALL_ACK> _onIgnoreAllAck;
         readonly PacketHandler<WHISPER_IGNORE_LIST> _onIgnoreList;
         readonly PacketHandler<USER_COUNT> _onUserCount;
+        readonly PacketHandler<EMOTION> _onEmotion;
         readonly PacketHandler<TABLE_MESSAGE> _onTableMessage;
         readonly PacketHandler<TABLE_MESSAGE_VALUE> _onTableValue;
         readonly PacketHandler<TABLE_MESSAGE_SKILL> _onTableSkill;
@@ -84,6 +85,7 @@ namespace Uninarok.World.Chat
             _onIgnoreAllAck = OnIgnoreAllAck;
             _onIgnoreList = OnIgnoreList;
             _onUserCount = OnUserCount;
+            _onEmotion = OnEmotion;
             _onTableMessage = OnTableMessage;
             _onTableValue = OnTableValue;
             _onTableSkill = OnTableSkill;
@@ -114,6 +116,9 @@ namespace Uninarok.World.Chat
         /// que ele recusou (FR-10).
         /// </summary>
         public event Action<string, ChatLine, bool> Whispered;
+
+        /// <summary>Unidade e tipo: o emote a mostrar sobre ela (FR-20).</summary>
+        public event Action<uint, int> Emoted;
 
         /// <summary>Texto e cor 0xRRGGBB de um anúncio, para as letras grandes da tela (FR-14).</summary>
         public event Action<string, uint> Announced;
@@ -171,6 +176,17 @@ namespace Uninarok.World.Chat
             _recentTargets.Insert(0, name);
             if (_recentTargets.Count > MaxRecentTargets) _recentTargets.RemoveAt(MaxRecentTargets);
         }
+
+        // ---- emotes (FR-20) ----
+
+        /// <summary>Pede um emote ao servidor; ele volta pelo <see cref="Emoted"/>, e a recusa vira linha de falha (H4).</summary>
+        public void RequestEmote(int emotionType)
+        {
+            if (_session.InGame && emotionType >= 0 && emotionType <= byte.MaxValue)
+                _client.Send(new EMOTION_REQUEST((byte)emotionType));
+        }
+
+        void OnEmotion(in EMOTION p) => Emoted?.Invoke(p.UnitId, p.Type);
 
         // ---- pedidos de bloqueio (FR-12): a lista é do servidor, nada é guardado no computador ----
 
@@ -275,6 +291,7 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onIgnoreAllAck);
             subscriptions.Add(_onIgnoreList);
             subscriptions.Add(_onUserCount);
+            subscriptions.Add(_onEmotion);
             subscriptions.Add(_onTableMessage);
             subscriptions.Add(_onTableValue);
             subscriptions.Add(_onTableSkill);
