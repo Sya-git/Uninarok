@@ -61,7 +61,7 @@
 
 ## Fase 3: Dados de item e skin (F3)
 
-- [ ] **T3.1** [quick] Extrair `RoColorCodes` de `RoSkillClientTables` para `Editor/RoImport/Core/RoColorCodes.cs`, sem mudar o resultado das skills (plano §4.9, D6). (FR-9)
+- [x] **T3.1** [quick] Extrair `RoColorCodes` de `RoSkillClientTables` para `Editor/RoImport/Core/RoColorCodes.cs`, sem mudar o resultado das skills (plano §4.9, D6). (FR-9)
   *Done when:* os testes existentes de `RoSkillClientTables` passam sem alteração nos casos.
 
 - [ ] **T3.2** [core] Descrição, ilustração e encaixes no `ItemDatabase` (plano §4.9, D7): o importador lê `identifiedDescriptionName`, `unidentifiedDescriptionName` e `slotCount` pelo `RoItemTable`, converte `^RRGGBB` com `RoColorCodes` e grava no asset; expõe `Description(id, identified)`, `Illustration(id, identified)` (`texture/유저인터페이스/collection/<resourceName>.bmp`, pela biblioteca GRF) e `SlotCount(id)`. O asset é regenerado pelo importador, sem edição à mão. (FR-9)
