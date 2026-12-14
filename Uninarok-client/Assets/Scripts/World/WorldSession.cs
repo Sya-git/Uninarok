@@ -418,6 +418,7 @@ namespace Uninarok.World
                     Status.Reset();
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                     Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
+                    Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
                 }
             }
         }
@@ -483,6 +484,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onParameter);
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
+            Inventory.Register(_subscriptions);
         }
 
         // ---- handlers ----

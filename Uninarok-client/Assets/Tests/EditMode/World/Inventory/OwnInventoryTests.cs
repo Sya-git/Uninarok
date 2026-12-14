@@ -206,7 +206,6 @@ namespace Uninarok.World.Tests
         // ---- estado pelos eventos do servidor (T2.3) ----
 
         [Test]
-        [Ignore("pending T2.3")]
         public void List_BetweenStartAndEnd_RaisesTheVersionOnce()
         {
             int version = Inventory.Version;
@@ -228,7 +227,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void List_SentAgain_ReplacesTheOldOne()
         {
             Fill();
@@ -241,7 +239,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void List_OutsideListMode_RaisesTheVersion()
         {
             int version = Inventory.Version;
@@ -252,7 +249,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void List_OfTheCart_IsIgnored()
         {
             Fill();
@@ -269,7 +265,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void Pickup_AddsAndSums_AndRaisesAdded_OnlyOnSuccess()
         {
             var added = new List<ushort>();
@@ -292,7 +287,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void Pickup_OfAnotherItem_ReplacesTheEntry()
         {
             Pickup(2, Potion, 3);
@@ -302,7 +296,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void DropAndDelete_Subtract_AndRemoveAtZero()
         {
             Fill();
@@ -326,7 +319,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void UseAck_SetsTheRemainingAmount_OfTheOwnAccountOnly()
         {
             Fill();
@@ -345,7 +337,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void EquipAndUnequip_UpdateWornAt_OnSuccessOnly()
         {
             Fill();
@@ -364,7 +355,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void FavoriteAck_SetsTheFlag()
         {
             Fill();
@@ -378,7 +368,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void ExpansionAndOverweight_SetLimitAndPercent_AlsoWhileLoading()
         {
             Assert.AreEqual((100, 0), (Inventory.Limit, Inventory.OverweightPercent));
@@ -391,7 +380,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void Reset_OnLeavingTheGame_ForgetsEverything()
         {
             Fill();
@@ -407,7 +395,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.3")]
         public void MapChange_KeepsTheInventory()
         {
             Fill();
@@ -418,6 +405,67 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual(9, Inventory.Count);
             Assert.AreEqual(20, Item(2).Amount);
+        }
+
+        // ---- entradas hostis e bordas do estado (T2.3) ----
+
+        [Test]
+        public void Amounts_FromTheServer_NeitherOverflowNorUnderflow()
+        {
+            Pickup(2, Potion, 60000);
+            Pickup(2, Potion, 60000);
+            Assert.AreEqual(ushort.MaxValue, Item(2).Amount);
+
+            Delete(2, ushort.MaxValue);
+            Pickup(3, Potion, 1);
+            DropAck(3, 500);
+            Assert.AreEqual(0, Inventory.Count);
+        }
+
+        [Test]
+        public void Pickup_OutOfRange_DoesNotRaiseAdded_NorTheVersion()
+        {
+            int added = 0;
+            Inventory.Added += _ => added++;
+            int version = Inventory.Version;
+
+            Pickup(202, Potion, 1);
+
+            Assert.AreEqual((0, version, 1), (added, Inventory.Version, _warnings.Count));
+        }
+
+        [Test]
+        public void Pickup_OfMoreWornAmmunition_KeepsItWorn()
+        {
+            Fill();
+            EquipAck(3, Ammo, 0);
+
+            Pickup(3, Arrow, 5, AmmoType, location: Ammo);
+
+            Assert.AreEqual((105, Ammo), ((int)Item(3).Amount, Item(3).WornAt));
+        }
+
+        [Test]
+        public void CartEnd_InsideTheInventoryList_DoesNotEndIt()
+        {
+            int version = Inventory.Version;
+            Begin();
+            End(1);
+            ListNormal(0, Normal(2, Potion, Healing, 20));
+            Assert.AreEqual(version, Inventory.Version);
+            End();
+
+            Assert.AreEqual(version + 1, Inventory.Version);
+        }
+
+        [TestCase(-5, 100u, 100, 100)]
+        [TestCase(1000, 0xFFFFFFFFu, 200, 100)]
+        public void ServerLimits_AreKeptInRange(int expansion, uint percent, int limit, int overweight)
+        {
+            _rig.Client.Deliver(new INVENTORY_EXPANSION_INFO(Hex(Le16(expansion))));
+            _rig.Client.Deliver(new OVERWEIGHT_PERCENT_INFO(Hex(Le(percent))));
+
+            Assert.AreEqual((limit, overweight), (Inventory.Limit, Inventory.OverweightPercent));
         }
 
         // ---- pedidos (T2.4) ----

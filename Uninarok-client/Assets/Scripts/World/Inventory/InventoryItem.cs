@@ -36,6 +36,11 @@ namespace Uninarok.World
             WornAt = wornAt;
         }
 
+        /// <summary>A mesma entrada com os campos dados trocados.</summary>
+        internal InventoryItem With(ushort? amount = null, bool? identified = null, bool? favorite = null, uint? wornAt = null) =>
+            new InventoryItem(Index, ItemId, Type, amount ?? Amount, identified ?? Identified, Damaged, favorite ?? Favorite, Refine,
+                Cards, Location, wornAt ?? WornAt);
+
         // Tipos do fio (H9).
         const byte HealingType = 0, UsableType = 2, ArmorType = 4, WeaponType = 5, AmmoType = 10, DelayedType = 11,
             CashType = 12, DelayedConsumeType = 18;
