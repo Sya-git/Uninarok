@@ -202,7 +202,7 @@
 - [x] **T7.2** [core] Implementar no `Uninarok.Audio` `IMusicPlayer.Enabled` (desligado para e não toca em troca de mapa nem no login; sobrevive a `EnterMap`), `IMusicPlayer.Volume` e `SoundSystem.SetSfx(on, volume)` (categorias de efeitos, unidades, interface e ambiente; não toca na música). Plan §4.9. (FR-19)
   *Done when:* `AudioPreferenceTests` passa (`Enabled` sobrevive a `EnterMap`; `SetSfx` não toca na música).
 
-- [ ] **T7.3** [core] Registrar os comandos `/bgm`, `/sound`, `/bv` e `/v` (volume 0 a 127; fora disso responde o uso) e `/noctrl` e `/nc` (`OwnCombat.NoCtrl`), `/effect`, `/miss`, `/skillfail` e `/nm`, cada um com preferência `Uninarok.chat.*`, resposta com o novo estado e reaplicação ao criar a sessão e quando a preferência muda. Doc em `docs/devtools-commands.md`. Plan §4.9. (FR-19)
+- [x] **T7.3** [core] Registrar os comandos `/bgm`, `/sound`, `/bv` e `/v` (volume 0 a 127; fora disso responde o uso) e `/noctrl` e `/nc` (`OwnCombat.NoCtrl`), `/effect`, `/miss`, `/skillfail` e `/nm`, cada um com preferência `Uninarok.chat.*`, resposta com o novo estado e reaplicação ao criar a sessão e quando a preferência muda. Doc em `docs/devtools-commands.md`. Plan §4.9. (FR-19)
   *Done when:* `ChatCommandsTests` de liga e desliga passa; `/bgm` para a música e continua parada após reabrir o jogo.
 
 - [ ] **T7.4** [core] Aplicar os desligados de efeito e texto: `SkillMoments.EffectsEnabled` (sem pedir o efeito; o tempo dos golpes responde `Failed` e usa o intervalo de sempre), `CombatTimeline.ShowMiss`, `/skillfail` (sem linha `SkillFail` e sem rótulo sobre o personagem) e `/nm` (sem `Talk` e `OwnTalk`; os balões ficam). Plan §4.9 e §8 (decidido). (FR-19)

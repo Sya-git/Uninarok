@@ -101,12 +101,16 @@ namespace Uninarok.World.Chat
             session.Combat.PickupRefused += OnPickupRefused;
             session.SkillEvent += OnSkillEvent;
 
+            Options.Changed += () => session.Combat.NoCtrl = Options.NoCtrl;
             GameCommands.Register(this, session.Own);
         }
 
         public ChatLog Log { get; } = new ChatLog();
 
         public ChatCommands Commands { get; } = new ChatCommands();
+
+        /// <summary>Os liga e desliga e os volumes (FR-19). O áudio é aplicado por quem ouve <see cref="ChatOptions.Changed"/>.</summary>
+        public ChatOptions Options { get; } = new ChatOptions();
 
         /// <summary>Unidade e texto: a fala que abre um balão (FR-9).</summary>
         public event Action<uint, string> Spoke;
@@ -144,8 +148,15 @@ namespace Uninarok.World.Chat
             _itemName = itemName;
         }
 
-        /// <summary>Onde o modo do campo de mensagem é lembrado (FR-32); sem elas, <c>/bm</c> não faz nada.</summary>
-        public void UsePrefs(IChatPrefs prefs) => _prefs = prefs;
+        /// <summary>
+        /// Onde o modo do campo de mensagem (FR-32) e as <see cref="Options"/> (FR-19) são lembrados; sem elas, <c>/bm</c>
+        /// não faz nada e as opções não são guardadas.
+        /// </summary>
+        public void UsePrefs(IChatPrefs prefs)
+        {
+            _prefs = prefs;
+            if (prefs != null) Options.Load(prefs);
+        }
 
         /// <summary>
         /// Onde procurar o comando que o chat não conhece (FR-31; plano §4.4, D5): lido só quando chega um. No release não há

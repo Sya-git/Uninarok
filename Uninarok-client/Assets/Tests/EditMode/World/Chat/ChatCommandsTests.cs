@@ -363,14 +363,14 @@ namespace Uninarok.World.Tests
 
         int Volume(string name) => Convert.ToInt32(Option(name));
 
-        [TestCase("/noctrl", "NoCtrl", false, Ignore = "pending T7.3")]
-        [TestCase("/nc", "NoCtrl", false, Ignore = "pending T7.3")]
-        [TestCase("/bgm", "Bgm", true, Ignore = "pending T7.3")]
-        [TestCase("/sound", "Sound", true, Ignore = "pending T7.3")]
-        [TestCase("/effect", "Effect", true, Ignore = "pending T7.3")]
-        [TestCase("/miss", "Miss", true, Ignore = "pending T7.3")]
-        [TestCase("/skillfail", "SkillFail", true, Ignore = "pending T7.3")]
-        [TestCase("/nm", "PublicTalk", true, Ignore = "pending T7.3")]
+        [TestCase("/noctrl", "NoCtrl", false)]
+        [TestCase("/nc", "NoCtrl", false)]
+        [TestCase("/bgm", "Bgm", true)]
+        [TestCase("/sound", "Sound", true)]
+        [TestCase("/effect", "Effect", true)]
+        [TestCase("/miss", "Miss", true)]
+        [TestCase("/skillfail", "SkillFail", true)]
+        [TestCase("/nm", "PublicTalk", true)]
         public void Toggle_Flips_AndAnswersTheNewState(string line, string option, bool initial)
         {
             Assert.AreEqual(initial, Flag(option), "o estado inicial");
@@ -387,8 +387,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 
-        [TestCase("/bv", "BgmVolume", Ignore = "pending T7.3")]
-        [TestCase("/v", "SfxVolume", Ignore = "pending T7.3")]
+        [TestCase("/bv", "BgmVolume")]
+        [TestCase("/v", "SfxVolume")]
         public void Volume_From0To127_IsKept_AndOutOfThatAnswersTheUsage(string command, string option)
         {
             foreach (int volume in new[] { 0, 127, 64 })
@@ -422,7 +422,7 @@ namespace Uninarok.World.Tests
             ChatKit.Call(chat, "UsePrefs", Activator.CreateInstance(type, true));
         }
 
-        [Test, Ignore("pending T7.3")]
+        [Test]
         public void Toggles_AndVolumes_AreRememberedOnThisComputer()
         {
             // O que o responsável tiver guardado volta no fim; cada chave guarda um tipo só.
@@ -508,7 +508,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(1, rig.Session.SkillTimeline.Labels.Length);
         }
 
-        [Test, Ignore("pending T7.3")]
+        [Test]
         public void Toggles_AreRegisteredGameCommands()
         {
             var names = All(ChatKit.Get(Chat.Chat, "Commands")).Select(c => c.Name).ToArray();

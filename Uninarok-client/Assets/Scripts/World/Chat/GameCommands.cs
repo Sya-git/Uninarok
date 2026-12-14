@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Uninarok.World.Chat
 {
     /// <summary>
@@ -60,6 +62,22 @@ namespace Uninarok.World.Chat
             commands.Add("/bm", "alterna entre o Enter e o campo sempre focado (também /battlemode)",
                 _ => chat.ToggleAlwaysFocus(), "/battlemode");
 
+            // FR-19: liga e desliga e volumes; quem aplica ouve ChatOptions.Changed.
+            Toggle(chat, "/noctrl", "liga e desliga o ataque contínuo no clique simples (também /nc)", ChatOption.NoCtrl,
+                "Ataque contínuo ligado", "Ataque contínuo desligado", "/nc");
+            Toggle(chat, "/bgm", "liga e desliga a música", ChatOption.Bgm, "Música ligada", "Música desligada");
+            Toggle(chat, "/sound", "liga e desliga os sons", ChatOption.Sound, "Sons ligados", "Sons desligados");
+            Toggle(chat, "/effect", "liga e desliga os efeitos de skill", ChatOption.Effect,
+                "Efeitos de skill ligados", "Efeitos de skill desligados");
+            Toggle(chat, "/miss", "liga e desliga o texto de erro", ChatOption.Miss,
+                "Texto de erro ligado", "Texto de erro desligado");
+            Toggle(chat, "/skillfail", "liga e desliga as mensagens de falha de skill", ChatOption.SkillFail,
+                "Mensagens de falha de skill ligadas", "Mensagens de falha de skill desligadas");
+            Toggle(chat, "/nm", "liga e desliga as falas públicas no chat", ChatOption.PublicTalk,
+                "Falas públicas no chat ligadas", "Falas públicas no chat desligadas");
+            Volume(chat, "/bv", "volume da música, de 0 a 127", ChatOption.BgmVolume, "Volume da música");
+            Volume(chat, "/v", "volume dos sons, de 0 a 127", ChatOption.SfxVolume, "Volume dos sons");
+
             // FR-18: informação.
             commands.Add("/where", "mostra o mapa e a célula", _ => chat.WhereAmI());
             commands.Add("/who", "mostra quantos jogadores estão online (também /w)", _ =>
@@ -73,5 +91,20 @@ namespace Uninarok.World.Chat
                 return null;
             }, "/h");
         }
+
+        static void Toggle(OwnChat chat, string name, string help, ChatOption option, string on, string off,
+            params string[] aliases) =>
+            chat.Commands.Add(name, help, _ => chat.Options.Toggle(option) ? on : off, aliases);
+
+        static void Volume(OwnChat chat, string name, string help, ChatOption option, string label) =>
+            chat.Commands.Add(name, help, argument =>
+            {
+                // NumberStyles.None: só dígitos, sem sinal.
+                if (!int.TryParse(argument, NumberStyles.None, CultureInfo.InvariantCulture, out int volume)
+                    || volume > ChatOptions.MaxVolume)
+                    return $"Uso: {name} <0-{ChatOptions.MaxVolume}>";
+                chat.Options.Set(option, volume);
+                return $"{label}: {volume}";
+            });
     }
 }

@@ -14,6 +14,8 @@ namespace Uninarok.World.UI.Chat
         public const string TabsKey = "Uninarok.chat.tabs";
         public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
         public const string MacrosKey = "Uninarok.chat.macros";
+        /// <summary>FR-19: prefixo dos liga e desliga e volumes.</summary>
+        public const string OptionPrefix = "Uninarok.chat.";
         /// <summary>FR-22: a casa 0 é o Alt+1; a 9, o Alt+0.</summary>
         public const int MacroCount = 10;
 
@@ -70,6 +72,14 @@ namespace Uninarok.World.UI.Chat
                 PlayerPrefs.SetInt(OpenWhisperKey, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
+        }
+
+        public int GetOption(string name, int fallback) => PlayerPrefs.GetInt(OptionPrefix + name, fallback);
+
+        public void SetOption(string name, int value)
+        {
+            PlayerPrefs.SetInt(OptionPrefix + name, value);
+            PlayerPrefs.Save();
         }
 
         public string GetMacro(int slot) => Macros[slot];
