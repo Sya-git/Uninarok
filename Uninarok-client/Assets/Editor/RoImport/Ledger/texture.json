@@ -1720,6 +1720,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/btn_comparison_resize.bmp",
+            "SourceHash": "a86d5419c4346309a65742157eccc5bb808e21478024761d937ed635dc7a3ed6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/btn_comparison_resize.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/btn_disable_left.bmp",
             "SourceHash": "a29eaa00075005020cd7d32d68db58dde98613abb3e215da396261b043bd8602",
             "Rules": 2,
@@ -1860,6 +1869,15 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/itemwin_mid.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/new_item.bmp",
+            "SourceHash": "1d0e3c9c2c6e7213502b7d8af2fe37436013916b2afc3096130186b25a8609be",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/new_item.png"
             ],
             "Dependencies": []
         },
@@ -2013,6 +2031,42 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/sys_mini_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/tab_pri_01.bmp",
+            "SourceHash": "edd24680cfdb67a4d52e506ececa8dcbabd033f3af37fd99bb42d3b492ca7f5b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/tab_pri_01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/tab_pri_02.bmp",
+            "SourceHash": "b015298887ff7caa5b5ca0283bfa7d68e2a09e246cf38d07c406df5b7f0480ad",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/tab_pri_02.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/tab_pri_03.bmp",
+            "SourceHash": "4c393786bae266b292efdabded6c6b0a120d11d21a1946f9d0a77aac17e01f98",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/tab_pri_03.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/tab_pri_04.bmp",
+            "SourceHash": "de5fd04570758818bc11430d871f97cb614093a01ac50bb966a2d4ffbe343ad1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/tab_pri_04.png"
             ],
             "Dependencies": []
         },
@@ -66853,6 +66907,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/disable_card_slot.bmp",
+            "SourceHash": "e00af1d2d13ba42e9ccd2c552cb71d2edc00af3f4bf1acb3b2e88ed33da5bf17",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/disable_card_slot.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/empty_card_slot.bmp",
+            "SourceHash": "cb76be5bfee53305c4ae8f77ef0e841fe9890371ddadcf84d176524bb40a7db5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/empty_card_slot.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/illust/09_moon_evt.bmp",
             "SourceHash": "2dc8bd34a9ebda233487f17d0b5a90de6edaf78a09eba895a066edea98d2678c",
             "Rules": 2,
@@ -80133,6 +80205,42 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/illust/펫_헌터플라이.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/inventory/icon_num.bmp",
+            "SourceHash": "0c09337090515bcc98a36b5431f8025f949448c05885cbfa5b19e986731e53f4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/inventory/icon_num.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/inventory/icon_weight.bmp",
+            "SourceHash": "874b0e88e44c535f9f22c5defea0a54cb4f1e9476192cd3001a9e5dd23f60eef",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/inventory/icon_weight.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/inventory/item_drop_lock_off.bmp",
+            "SourceHash": "10bfc8aec7c585a49960cf0fa20439be373aac340e77fe469262b8a75957b0ce",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/inventory/item_drop_lock_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/inventory/item_drop_lock_on.bmp",
+            "SourceHash": "4db8660d9bfd2cec2105a6a3423b51a87fca81cf94d3ebb10d9a98f3b19af50b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/inventory/item_drop_lock_on.png"
             ],
             "Dependencies": []
         },
