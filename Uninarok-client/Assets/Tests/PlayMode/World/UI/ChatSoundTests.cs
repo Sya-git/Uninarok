@@ -59,7 +59,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsEmpty(_sounds.Calls);
         }
 
-        [UnityTest, Ignore("pending T4.10")]
+        [UnityTest]
         public IEnumerator NewWhisper_WithTheOptionOn_OpensTheWindowAndPlaysOnce()
         {
             yield return InGameWithChat();
@@ -78,7 +78,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Clicks, "a janela já está aberta");
         }
 
-        [UnityTest, Ignore("pending T4.10")]
+        [UnityTest]
         public IEnumerator NewWhisper_WithTheOptionOff_IsSilent_AndOffIsTheDefault()
         {
             yield return InGameWithChat();
@@ -92,7 +92,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Conversation() == null || !Conversation().IsOpen);
         }
 
-        [UnityTest, Ignore("pending T4.10")]
+        [UnityTest]
         public IEnumerator Whisper_OfAWindowAlreadyOpen_IsSilent()
         {
             yield return InGameWithChat();
@@ -106,7 +106,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, Clicks);
         }
 
-        [UnityTest, Ignore("pending T4.10")]
+        [UnityTest]
         public IEnumerator TheOption_IsRemembered()
         {
             yield return InGameWithChat();

@@ -4,7 +4,7 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-5, FR-6, FR-32; PLAN-0022 4.5, 4.6. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
+    // SPEC-0022 FR-5, FR-6, FR-11, FR-32; PLAN-0022 4.5, 4.6. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
     // pergunta é o chat a cada frame.
     public sealed class PlayerPrefsChatPrefs : IChatPrefs
     {
@@ -12,10 +12,12 @@ namespace Uninarok.World.UI.Chat
         public const string HeightKey = "Uninarok.chat.height";
         public const string HiddenKey = "Uninarok.chat.hidden";
         public const string TabsKey = "Uninarok.chat.tabs";
+        public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
 
         bool _alwaysFocus = PlayerPrefs.GetInt(AlwaysFocusKey, 0) != 0;
         float _height = PlayerPrefs.GetFloat(HeightKey, 0f);
         bool _hidden = PlayerPrefs.GetInt(HiddenKey, 0) != 0;
+        bool _openOnWhisper = PlayerPrefs.GetInt(OpenWhisperKey, 0) != 0;
 
         public bool AlwaysFocus
         {
@@ -47,6 +49,18 @@ namespace Uninarok.World.UI.Chat
             {
                 _hidden = value;
                 PlayerPrefs.SetInt(HiddenKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>FR-11: sussurro de nome sem conversa aberta abre uma e toca o som; vem desligada.</summary>
+        internal bool OpenOnWhisper
+        {
+            get => _openOnWhisper;
+            set
+            {
+                _openOnWhisper = value;
+                PlayerPrefs.SetInt(OpenWhisperKey, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }

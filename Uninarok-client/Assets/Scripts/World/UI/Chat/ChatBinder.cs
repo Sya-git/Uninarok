@@ -185,8 +185,18 @@ namespace Uninarok.World.UI.Chat
             _view.Add(line, _listened.Chat.Log.Tabs[tab].Lines.Count);
         }
 
-        // FR-11: o sussurro também vai para a conversa 1:1 do nome.
-        void OnWhispered(string name, ChatLine line, bool received) => _whispers.Add(name, line);
+        // FR-11: o sussurro também vai para a conversa 1:1 do nome. Com a opção ligada, o recebido de um nome sem conversa
+        // aberta abre uma e toca o som; a recusa de um envio (recebido falso) não.
+        void OnWhispered(string name, ChatLine line, bool received)
+        {
+            if (received && Prefs.OpenOnWhisper && !_whispers.IsOpen(name))
+            {
+                _whispers.Open(name);
+                PlayButtonSound();
+            }
+
+            _whispers.Add(name, line);
+        }
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
@@ -262,6 +272,9 @@ namespace Uninarok.World.UI.Chat
                     items.Add(new UiMenuItem(name, () => _view.Recipient.value = name));
             }
 
+            // FR-11; PLAN-0022 8: a marca fica neste menu, que assim abre mesmo sem destinatários.
+            items.Add(new UiMenuItem("Abrir janela ao receber sussurro",
+                () => Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper, Prefs.OpenOnWhisper));
             UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
         }
 

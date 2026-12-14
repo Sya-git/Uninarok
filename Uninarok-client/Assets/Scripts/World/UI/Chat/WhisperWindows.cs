@@ -32,6 +32,9 @@ namespace Uninarok.World.UI.Chat
             _root.Windows.Closed += OnClosed;
         }
 
+        /// <summary>Há uma conversa aberta na tela com <paramref name="name"/>.</summary>
+        public bool IsOpen(string name) => Find(name)?.Window.IsOpen ?? false;
+
         /// <summary>Abre a conversa com <paramref name="name"/>; já aberta, vem à frente.</summary>
         public void Open(string name)
         {
