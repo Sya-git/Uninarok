@@ -8,8 +8,7 @@ using static Uninarok.World.Tests.OwnInventoryTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0026 FR-3, FR-4, FR-5, FR-7, FR-14 (PLAN-0026 4.4, 6): o modelo da janela, com o inventário pela conexão
-    // simulada e prefs em memória. Escritos antes do código (T4.1).
-    [Ignore("pending T4.4")]
+    // simulada e prefs em memória.
     public class InventoryWindowModelTests
     {
         const uint Potion = 501, Arrow = 1750, Card = 4001, Knife = 1201, Armor = 2301;
