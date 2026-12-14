@@ -98,7 +98,7 @@
 - [x] **T3.7** [core] Tirar a interface da linha de dev: remover `DevMessages`; `DevCommandLine` sem `OnGUI`, `Open`, `Close` e registro em `Keyboard.Submit`, mantendo `Add` e `AddWithArguments` e implementando `IChatCommandSource`; remover dela `/sit`, `/doridori`, `/bangbang` e `/noctrl`; a fonte de dev é achada por `GetComponents` no objeto do `WorldBootstrap`. Atualizar `docs/devtools-commands.md`. Plan §4.4 e §4.10 (D5). (FR-31)
   *Done when:* `ChatCommandsTests` de fonte de dev ausente passa; a busca no código não encontra `DevMessages` nem `DevCommandLine.Open`; o teste de `DevCommandLine` existente foi ajustado e passa.
 
-- [ ] **T3.8** [quick] Renomear os comandos de dev `/effect` para `/fx` e `/sound` para `/playsound`; mover as teclas dos HUDs de `F7` a `F10` para `Ctrl+Shift+F7` a `Ctrl+Shift+F10` (`F11` fica). Atualizar `docs/devtools-commands.md`. Plan §4.10. (FR-31)
+- [x] **T3.8** [quick] Renomear os comandos de dev `/effect` para `/fx` e `/sound` para `/playsound`; mover as teclas dos HUDs de `F7` a `F10` para `Ctrl+Shift+F7` a `Ctrl+Shift+F10` (`F11` fica). Atualizar `docs/devtools-commands.md`. Plan §4.10. (FR-31)
   *Done when:* no build de desenvolvimento `/fx` e `/playsound` são reconhecidos e `Ctrl+Shift+F7` abre o HUD; `WorldDebugView` não usa mais `F7` a `F10`.
 
 ## Fase 4: Janela completa, sussurro, anúncio e menus (P04)

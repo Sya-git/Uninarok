@@ -36,8 +36,8 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/who`, `/w` | Pede ao servidor o número de jogadores online e o mostra no chat. | implemented (idem) |
 | `/help`, `/h` | Lista os comandos registrados no chat, um por linha, sem os apelidos. | implemented (idem) |
 | `/noctrl`, `/nc` | Alterna "um clique simples ataca sem parar" e diz o novo estado (SPEC-0011 FR-2, SPEC-0022 FR-19). Fora do chat desde a T3.7, volta na T7.3. | planned |
-| `/bgm`, `/sound` | Liga e desliga a música e os sons (SPEC-0022 FR-19). Até a T3.8, `/sound` ainda é o comando de dev da seção 1.6. | planned |
-| `/effect`, `/miss`, `/skillfail`, `/nm` | Liga e desliga os efeitos de skill, o texto de erro, as mensagens de falha de skill e as falas públicas no chat (SPEC-0022 FR-19). Até a T3.8, `/effect` ainda é o comando de dev da seção 1.5. | planned |
+| `/bgm`, `/sound` | Liga e desliga a música e os sons (SPEC-0022 FR-19). | planned |
+| `/effect`, `/miss`, `/skillfail`, `/nm` | Liga e desliga os efeitos de skill, o texto de erro, as mensagens de falha de skill e as falas públicas no chat (SPEC-0022 FR-19). | planned |
 | `/bv <0-127>`, `/v <0-127>` | Volume da música e dos efeitos (SPEC-0022 FR-19). | planned |
 | `/emotion` e um por emote (`/!`, `/?`, `/ho` etc.) | Abre a lista de emotes; faz o emote (SPEC-0022 FR-21). | planned |
 | `/chat` | Abre a criação de sala (SPEC-0022 FR-23). | planned |
@@ -58,11 +58,11 @@ Sem comando de dev: o `/noctrl` é um comando do jogo (seção 1.2).
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/effect <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
-| `/effect <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
-| `/effect <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. `<unidade>` é `self` ou o id de servidor de uma unidade à vista (senão: "unit <id> not in sight" e nada toca); `x,y` é uma célula; `<n>` vai de 1 a 999 (padrão 1). As opções vêm em qualquer ordem depois do caminho e da célula; com `on=`, a âncora é a unidade, mesmo que uma célula também seja dada. | implemented |
-| `/effect <pasta>/ [<x> <y>] [on=…] [other=…] [hits=<n>] [loop]` | Um caminho terminado em `/` toca todo asset do catálogo sob a pasta, com o mesmo contexto, e informa a contagem. | implemented |
-| `/effect stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
+| `/fx <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
+| `/fx <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
+| `/fx <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. `<unidade>` é `self` ou o id de servidor de uma unidade à vista (senão: "unit <id> not in sight" e nada toca); `x,y` é uma célula; `<n>` vai de 1 a 999 (padrão 1). As opções vêm em qualquer ordem depois do caminho e da célula; com `on=`, a âncora é a unidade, mesmo que uma célula também seja dada. | implemented |
+| `/fx <pasta>/ [<x> <y>] [on=…] [other=…] [hits=<n>] [loop]` | Um caminho terminado em `/` toca todo asset do catálogo sob a pasta, com o mesmo contexto, e informa a contagem. | implemented |
+| `/fx stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
 
 ### 1.6 Som (SPEC-0013 e SPEC-0016)
 
@@ -70,8 +70,8 @@ Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/sound <name>` | Toca esse som no personagem próprio. Os nomes podem estar entre aspas. Imprime `playing <key> (priority n)`, ou o motivo de não tocar (som desconhecido, sem personagem). | implemented (0013) |
-| `/sound <name> <x> <y>` | Toca-o em uma célula; recusado sem mapa ou com uma célula fora do mapa. | implemented (0013) |
+| `/playsound <name>` | Toca esse som no personagem próprio. Os nomes podem estar entre aspas. Imprime `playing <key> (priority n)`, ou o motivo de não tocar (som desconhecido, sem personagem). | implemented (0013) |
+| `/playsound <name> <x> <y>` | Toca-o em uma célula; recusado sem mapa ou com uma célula fora do mapa. | implemented (0013) |
 | `/volume <category\|master> <0..1>` | Define o volume desse mixer. `0` é mudo. Imprime o novo valor. | implemented (0013); `music` e `ambient` pela 0016 |
 | `/soundrange <both-ears> <full-pan> <silent>` | Define as três distâncias espaciais, em células. Exige both-ears < full-pan ≤ silent, senão é recusado com o motivo. | implemented (0013) |
 | `/soundrange reset` | Volta às distâncias, ao decaimento e ao formato de mistura das configurações. | implemented (0013) |
@@ -102,19 +102,19 @@ Apenas dev.
 
 ## 2. Teclas de debug
 
-Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.
+Cada uma alterna uma leitura em texto (e, para Ctrl+Shift+F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.
 
 | Tecla | Leitura | Spec | Status |
 |---|---|---|---|
-| F7 | Skills: skills próprias com cooldowns, skill armada e estado do uso, cast próprio e bloqueio de andar, delay, unidades de skill à vista, últimas recusas e os últimos 20 eventos de skill como chegaram (cast, uso, golpe, chão, unidades, recusa), com os valores dos pacotes. | 0015 | implemented |
-| F8 | Som: sons em reprodução com distância, valores de curva, configurações da fonte, prioridade; contadores; preloads; cues carregadas; lista sob demanda; volumes do mixer; memória residente. | 0013 | implemented |
-| F9 | Mundo: toda entidade (id, tipo, célula, estado), estimativa do horário do servidor e round trip, caminho próprio e a célula do servidor do personagem próprio. | 0010 | implemented |
-| F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
+| Ctrl+Shift+F7 | Skills: skills próprias com cooldowns, skill armada e estado do uso, cast próprio e bloqueio de andar, delay, unidades de skill à vista, últimas recusas e os últimos 20 eventos de skill como chegaram (cast, uso, golpe, chão, unidades, recusa), com os valores dos pacotes. | 0015 | implemented |
+| Ctrl+Shift+F8 | Som: sons em reprodução com distância, valores de curva, configurações da fonte, prioridade; contadores; preloads; cues carregadas; lista sob demanda; volumes do mixer; memória residente. | 0013 | implemented |
+| Ctrl+Shift+F9 | Mundo: toda entidade (id, tipo, célula, estado), estimativa do horário do servidor e round trip, caminho próprio e a célula do servidor do personagem próprio. | 0010 | implemented |
+| Ctrl+Shift+F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
 | F11 | Efeitos: efeitos ativos com local, quantidade de partes e idade. | 0012 | implemented |
 
 F12 é do jogo, não de dev: cicla a visibilidade da barra de atalhos (SPEC-0020 FR-7). A próxima tecla de debug livre pula o F12 para outra.
 
-F1 a F9 também são do jogo: usam os slots 1 a 9 da primeira barra (SPEC-0022 FR-34). Até a T3.8 mudar as teclas dos HUDs, F7 a F9 fazem as duas coisas nas compilações de desenvolvimento.
+F1 a F9 também são do jogo: usam os slots 1 a 9 da primeira barra (SPEC-0022 FR-34). Os HUDs de F7 a F10 saíram dessas teclas e agora usam Ctrl+Shift; F11 fica como está.
 
 ## 3. Outros pontos de entrada de dev
 

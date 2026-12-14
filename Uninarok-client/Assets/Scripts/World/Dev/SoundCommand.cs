@@ -84,7 +84,7 @@ namespace Uninarok.World.Dev
         {
             cmd = default;
             error = null;
-            const string usage = "usage: /sound <name> [x y]";
+            const string usage = "usage: /playsound <name> [x y]";
 
             // From the end: two integers are a cell, the rest is the name (quotes allowed).
             var hasCell = false;

@@ -49,7 +49,7 @@ namespace Uninarok.World.Dev
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f9Key.wasPressedThisFrame) Shown = !Shown;
+            if (keyboard != null && keyboard.ctrlKey.isPressed && keyboard.shiftKey.isPressed && keyboard.f9Key.wasPressedThisFrame) Shown = !Shown;
             if (!Shown || Time.unscaledTime < _refreshAt) return;
             _refreshAt = Time.unscaledTime + RefreshSeconds;
             Refresh();
