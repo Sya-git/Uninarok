@@ -30,7 +30,6 @@ namespace Uninarok.World.Tests
 
         void Overweight(uint percent) => _rig.Client.Deliver(new OVERWEIGHT_PERCENT_INFO(Hex(Le(percent))));
 
-        [Ignore("pending T2.7")]
         [TestCase(4900, 0)]
         [TestCase(4999, 0)]
         [TestCase(5000, 1)]
@@ -46,7 +45,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.7")]
         public void Colour_FollowsTheServerLimit()
         {
             Overweight(70);
@@ -56,7 +54,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.7")]
         public void Colour_WithoutTheServerLimit_HasNoOrange()
         {
             Assert.AreEqual(OwnStatus.WeightColour.None, ColourAt(5000));
@@ -65,7 +62,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.7")]
         public void Colour_WithoutAMaximum_IsNone()
         {
             Overweight(50);

@@ -19,7 +19,6 @@ namespace Uninarok.World.Tests
         void Deliver(int var, int value) => _rig.Client.Deliver(Parameter(var, value));
 
         [Test]
-        [Ignore("pending T2.7")]
         public void Weight_FromParameterChange_Vars24And25()
         {
             int version = Status.Version;
@@ -35,7 +34,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.7")]
         public void Weight_KeptAcrossMaps_AndZeroedByReset()
         {
             Deliver(24, 100);
@@ -49,7 +47,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.7")]
         public void WeightText_IsInTenths()
         {
             Deliver(24, 12345);
