@@ -74,7 +74,7 @@
 
 ## Fase 4: Janela de inventário (F4)
 
-- [ ] **T4.1** [core] Escrever primeiro `UiResizerTests` (`Steps`: `round(delta / cell)` preso em `min..max`) e `InventoryWindowModelTests` (abas por tipo, favorito só em `Fav`, vestido fora e munição dentro, ordem por índice, limites de tamanho, prefs ilegíveis, marcas novas). Stubs mínimos; casos `[Ignore("pending T4.2")]` e `[Ignore("pending T4.4")]`. (FR-3, FR-4, FR-5, FR-7, FR-14)
+- [x] **T4.1** [core] Escrever primeiro `UiResizerTests` (`Steps`: `round(delta / cell)` preso em `min..max`) e `InventoryWindowModelTests` (abas por tipo, favorito só em `Fav`, vestido fora e munição dentro, ordem por índice, limites de tamanho, prefs ilegíveis, marcas novas). Stubs mínimos; casos `[Ignore("pending T4.2")]` e `[Ignore("pending T4.4")]`. (FR-3, FR-4, FR-5, FR-7, FR-14)
   *Done when:* os arquivos existem, a suíte EditMode compila e os casos novos estão ignorados com o id certo.
 
 - [ ] **T4.2** [core] `UiResizer : PointerManipulator` (plano §4.5, D9): alça no canto inferior direito; captura o botão esquerdo; passo `round(delta / cell)` preso em `min..max`; chama `resized` só quando o passo muda; não inicia o arrasto da janela. Remove o `Ignore` de T4.2. (FR-3)

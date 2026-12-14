@@ -52,10 +52,10 @@ namespace Uninarok.World.Tests
 
         static string Cards(uint card0) => Le(card0) + Le(0) + Le(0) + Le(0);
 
-        static string Normal(int index, uint id, byte type, int amount, uint location = 0, int flags = Identified, uint card0 = 0) =>
+        internal static string Normal(int index, uint id, byte type, int amount, uint location = 0, int flags = Identified, uint card0 = 0) =>
             Le16(index) + Le(id) + $"{type:X2}" + Le16(amount) + Le(location) + Cards(card0) + Le(0) + $"{flags:X2}";
 
-        static string Equip(int index, uint id, byte type, uint location, uint wornAt = 0, int flags = Identified, int refine = 0, uint card0 = 0) =>
+        internal static string Equip(int index, uint id, byte type, uint location, uint wornAt = 0, int flags = Identified, int refine = 0, uint card0 = 0) =>
             Le16(index) + Le(id) + $"{type:X2}" + Le(location) + Le(wornAt) + Cards(card0) + new string('0', 68) + $"{refine:X2}" + "00" + $"{flags:X2}";
 
         void Begin(int invType = 0) => _rig.Client.Deliver(new INVENTORY_START(Hex($"{invType:X2}" + "00")));
