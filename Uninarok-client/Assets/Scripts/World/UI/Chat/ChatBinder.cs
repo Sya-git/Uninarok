@@ -11,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-3, FR-5, FR-6, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-6, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -23,6 +23,7 @@ namespace Uninarok.World.UI.Chat
         const int MenuEscapePriority = 1;
         const int EscapePriority = 9;
         const string HeightActionName = "World/ChatHeight";
+        const string ScrollActionName = "World/ChatScroll";
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -38,7 +39,7 @@ namespace Uninarok.World.UI.Chat
         ChatWindowView _view;
         ChatTabs _tabs;
         PlayerPrefsChatPrefs _prefs;
-        InputAction _heightAction;
+        InputAction _heightAction, _scrollAction;
         float[] _heights;
         // Sessão à qual o Added está assinado: a do WorldBootstrap só existe depois do Start dele.
         WorldSession _listened;
@@ -82,6 +83,7 @@ namespace Uninarok.World.UI.Chat
             _view.ResizeHandle.AddManipulator(new ChatHeightDrag(() => _view.Height,
                 dragged => _view.Resize(ClampHeight(dragged)), SaveHeight));
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
+            _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
                 () => _listened?.Chat.SentLines));
             World.WorldLeft += OnWorldLeft;
@@ -102,6 +104,7 @@ namespace Uninarok.World.UI.Chat
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
             ReadHeightKey();
+            ReadScrollKeys();
             _view.Shown = Ui.InGame && WindowVisible;
         }
 
@@ -154,15 +157,24 @@ namespace Uninarok.World.UI.Chat
         void OnLineAdded(int tab, ChatLine line, bool dropped)
         {
             if (tab != _tabs.Active) return;
-            _view.Add(line);
             // Sai a descartada pelo anel e, depois de um Reset, o que era do personagem anterior.
-            _view.Trim(_listened.Chat.Log.Tabs[tab].Lines.Count);
+            _view.Add(line, _listened.Chat.Log.Tabs[tab].Lines.Count);
         }
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
 
         string ItemName(uint id, bool identified) => _items?.Name(id, identified);
+
+        // ---- rolagem ----
+
+        // FR-4: Page Up e Page Down, também digitando.
+        void ReadScrollKeys()
+        {
+            if (_scrollAction == null || !_scrollAction.WasPressedThisFrame() || !Ui.ShortcutsAllowed || !_view.Shown) return;
+
+            _view.Page(_scrollAction.ReadValue<float>() < 0f ? -1 : 1);
+        }
 
         // ---- altura e visibilidade ----
 

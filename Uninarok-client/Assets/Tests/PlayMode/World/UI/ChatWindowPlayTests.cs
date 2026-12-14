@@ -347,7 +347,7 @@ namespace Uninarok.World.PlayTests
         float Offset => History.scrollOffset.y;
         float Bottom => History.verticalScroller.highValue;
 
-        [UnityTest, Ignore("pending T4.7")]
+        [UnityTest]
         public IEnumerator Scroll_AtTheBottomItFollows_AndReadingOldLinesANewOneDoesNotMoveTheList()
         {
             yield return InGameWithChat();
@@ -370,7 +370,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(Bottom, Offset, 1f, "de volta ao fim, acompanha");
         }
 
-        [UnityTest, Ignore("pending T4.7")]
+        [UnityTest]
         public IEnumerator Scroll_WithTheTabFull_TheTextBeingReadStaysStill()
         {
             yield return InGameWithChat();
@@ -390,7 +390,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("nova 4", Lines[Lines.Count - 1]);
         }
 
-        [UnityTest, Ignore("pending T4.7")]
+        [UnityTest]
         public IEnumerator Scroll_PageUpAndPageDown()
         {
             yield return InGameWithChat();
@@ -403,7 +403,7 @@ namespace Uninarok.World.PlayTests
             Assert.Greater(Offset, up, "Page Down");
         }
 
-        [UnityTest, Ignore("pending T4.7")]
+        [UnityTest]
         public IEnumerator History_SurvivesAMapChange()
         {
             yield return InGameWithChat();

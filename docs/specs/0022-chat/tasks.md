@@ -121,7 +121,7 @@
 - [x] **T4.6** [core] Implementar as abas: botões, menu de contexto (criar, renomear com `UiDialogs.Input`, apagar, marcar filtros), até 6, padrão conversa (`Talk`, `Whisper`, `Notice`, `Item`) e batalha (`Item`, `Exp`, `SkillFail`), filtros e abas lembrados. Plan §4.6. (FR-6)
   *Done when:* `ChatWindowPlayTests` de abas passa (aba sem EXP não mostra ganho, aba com EXP mostra) e `ChatPrefsTests` de abas ida e volta passa.
 
-- [ ] **T4.7** [core] Implementar a lista do histórico como `ScrollView` com rótulos reusados em anel (até 400); segue só se já estava no fim; ao descartar a linha mais antiga com o usuário lendo, o `scrollOffset` recua a altura dela; roda do mouse, `PageUp` e `PageDown` (`ChatScroll`). Plan §4.6 e D2. (FR-4)
+- [x] **T4.7** [core] Implementar a lista do histórico como `ScrollView` com rótulos reusados em anel (até 400); segue só se já estava no fim; ao descartar a linha mais antiga com o usuário lendo, o `scrollOffset` recua a altura dela; roda do mouse, `PageUp` e `PageDown` (`ChatScroll`). Plan §4.6 e D2. (FR-4)
   *Done when:* `ChatWindowPlayTests` de rolagem parada passa: com uma linha antiga aberta, uma fala nova não move a lista.
 
 - [ ] **T4.8** [core] Implementar a conversa 1:1: `WhisperWindows` reaproveitadas por vaga (`chat.whisper.1..N`), `ChatBinder.OpenWhisper(name)` (já aberta vem à frente), histórico próprio de 400, campo com `ui-chat-field--aux`; campo de destinatário (23 caracteres), `Tab` alterna, botão com os últimos destinatários (escolher preenche o campo, não abre a 1:1). Plan §4.6 e D12. (FR-10, FR-11)

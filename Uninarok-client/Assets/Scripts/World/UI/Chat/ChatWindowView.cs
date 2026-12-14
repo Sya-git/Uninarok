@@ -9,7 +9,8 @@ using Uninarok.World.Chat;
 namespace Uninarok.World.UI.Chat
 {
     // SPEC-0022 FR-1, FR-3, FR-6, FR-7; PLAN-0022 4.6. A janela do chat: um bloco da HudLayer, fora do UiWindowManager (sem X,
-    // o Esc não a fecha), com as abas, as linhas e o campo de mensagem. Arrasta pela borda e pelas linhas. As cores estão no Chat.uss;
+    // o Esc não a fecha), com as abas, o histórico rolável e o campo de mensagem. Arrasta pela borda e pela sobra das faixas; o
+    // histórico fica com o ponteiro, para a roda do mouse. As cores estão no Chat.uss;
     // as imagens vêm do ChatSkin, e a peça que faltar fica com o desenho do Chat.uss.
     internal sealed class ChatWindowView
     {
@@ -20,9 +21,12 @@ namespace Uninarok.World.UI.Chat
         const float BottomOfTheArea = 100000f;
 
         readonly VisualElement _tabs;
+        readonly ScrollView _scroll;
         readonly VisualElement _lines;
         readonly AnchoredPositions _positions;
         UiDragMover _mover;
+        // FR-4: a lista está no fim e acompanha as linhas novas; quem sobe para ler desliga.
+        bool _follow = true;
 
         public VisualElement Root { get; }
         public TextField Message { get; }
@@ -56,12 +60,23 @@ namespace Uninarok.World.UI.Chat
             Root.Add(history);
             if (skin != null) history.Add(Frame(skin));
 
-            // Sem pegar o ponteiro: o clique nas linhas chega à janela, que é o que se arrasta.
+            // O ScrollView pega o ponteiro para ter a roda do mouse. Sem foco: as setas e o Page Up não são da navegação dele, e a
+            // barra não aparece (ela estreitaria as linhas e moveria o texto).
+            _scroll = new ScrollView(ScrollViewMode.Vertical)
+            {
+                name = "chat-scroll",
+                verticalScrollerVisibility = ScrollerVisibility.Hidden,
+                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
+                focusable = false,
+            };
+            _scroll.contentContainer.focusable = false;
+            _scroll.contentContainer.AddToClassList("chat-window__content");
             _lines = new VisualElement { name = "chat-lines", pickingMode = PickingMode.Ignore };
             _lines.AddToClassList("chat-window__lines");
-            history.Add(_lines);
+            _scroll.Add(_lines);
+            history.Add(_scroll);
             Height = height;
-            _lines.style.height = height;
+            _scroll.style.height = height;
 
             Message = new TextField { maxLength = MessageMaxLength };
             Message.AddToClassList(UiWorldBinder.ChatFieldClass);
@@ -93,7 +108,24 @@ namespace Uninarok.World.UI.Chat
 
             layer.Add(Root);
             AddMover();
+
+            // Só valor que muda passa por aqui: linhas novas aumentam o fim sem mexer no valor, e a lista continua "no fim".
+            _scroll.verticalScroller.valueChanged += value => _follow = value >= _scroll.verticalScroller.highValue - 1f;
+            // Depois de o Root estar no painel: o ScrollView já registrou os dele, e o fim da lista chega atualizado.
+            _scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => StickToBottom());
+            _scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => StickToBottom());
         }
+
+        // FR-4: Page Up (-1) e Page Down (1) andam uma altura do histórico.
+        public void Page(int direction) =>
+            _scroll.scrollOffset += new Vector2(0f, direction * _scroll.contentViewport.layout.height);
+
+        void StickToBottom()
+        {
+            if (_follow) ScrollToBottom();
+        }
+
+        void ScrollToBottom() => _scroll.scrollOffset = new Vector2(0f, _scroll.verticalScroller.highValue);
 
         // FR-5: a borda de baixo fica onde está e é a de cima que anda. A posição do UiDragMover é o canto de cima e ele não
         // tem como ser movido de fora: troca-se o mover por um que já nasce no lugar novo.
@@ -103,7 +135,7 @@ namespace Uninarok.World.UI.Chat
 
             var moved = new Vector2(Root.style.left.value.value, Root.style.top.value.value - (height - Height));
             Height = height;
-            _lines.style.height = height;
+            _scroll.style.height = height;
             Root.RemoveManipulator(_mover);
             _positions.Next = moved;
             AddMover();
@@ -180,19 +212,41 @@ namespace Uninarok.World.UI.Chat
             return button;
         }
 
-        public void Add(ChatLine line)
+        // `count`: quantas linhas a aba tem, já com esta. O que passa disso sai pela frente, e o último rótulo que sai é o da nova.
+        public void Add(ChatLine line, int count)
+        {
+            Label label = null;
+            while (_lines.childCount >= count && _lines.childCount > 0) label = RemoveOldest();
+            label ??= new Label { pickingMode = PickingMode.Ignore };
+            Fill(label, line);
+            _lines.Add(label);
+        }
+
+        // Com o jogador lendo, o que sai de cima puxaria o texto: o deslocamento recua a altura que saiu (D2).
+        Label RemoveOldest()
+        {
+            var label = (Label)_lines[0];
+            float height = label.layout.height;
+            _lines.RemoveAt(0);
+            if (!_follow && height > 0f) _scroll.scrollOffset -= new Vector2(0f, height);
+            return label;
+        }
+
+        static void Fill(Label label, ChatLine line)
         {
             // Texto de jogador não vira marcação; o do servidor tem os códigos de cor convertidos.
-            var label = new Label(line.Markup ? RoColorText.ToRichText(line.Text) : line.Text)
-            {
-                enableRichText = line.Markup,
-                pickingMode = PickingMode.Ignore,
-            };
+            label.enableRichText = line.Markup;
+            label.text = line.Markup ? RoColorText.ToRichText(line.Text) : line.Text;
+            // O rótulo pode vir de outra linha: a classe do tipo e a cor são trocadas.
+            if (label.userData is string previous) label.RemoveFromClassList(previous);
+            string kind = KindClass(line.Kind);
+            label.userData = kind;
             label.AddToClassList("chat-window__line");
-            label.AddToClassList(KindClass(line.Kind));
+            label.AddToClassList(kind);
             // A cor pedida pelo servidor vence a do tipo.
-            if (line.Color is uint rgb) label.style.color = (Color)new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
-            _lines.Add(label);
+            label.style.color = line.Color is uint rgb
+                ? (StyleColor)(Color)new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255)
+                : StyleKeyword.Null;
         }
 
         static string KindClass(ChatKind kind) => kind switch
@@ -229,15 +283,14 @@ namespace Uninarok.World.UI.Chat
             if (sprite != null) element.style.backgroundImage = new StyleBackground(sprite);
         }
 
-        // Fica com as `count` linhas mais novas.
-        public void Trim(int count)
-        {
-            while (_lines.childCount > count) _lines.RemoveAt(0);
-        }
-
+        // Outra aba, outra sessão: a lista recomeça no fim.
         public void Clear()
         {
-            if (_lines.childCount > 0) _lines.Clear();
+            if (_lines.childCount == 0) return;
+
+            _lines.Clear();
+            ScrollToBottom();
+            _follow = true;
         }
 
         // FR-3: o que se cola vira uma linha só. Quebras e tabulações viram um espaço e os outros controles saem, porque o

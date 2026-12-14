@@ -137,6 +137,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "ChatScroll",
+                    "type": "Value",
+                    "id": "0f6a2c51-7d2e-4b1f-9a53-2c8f4e1b7a90",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "DialogSpace",
                     "type": "Button",
                     "id": "6b1fd160-b48c-4834-b14c-e201c607ba53",
@@ -860,6 +870,39 @@
                     "action": "ChatHeight",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "1D Axis",
+                    "id": "5b9d3e07-1c4a-48f6-b2d9-6a7e0c3f8b14",
+                    "path": "1DAxis",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChatScroll",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "negative",
+                    "id": "a2e8c4f1-93b7-4d05-8e6a-1f5b9d2c70a3",
+                    "path": "<Keyboard>/pageUp",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChatScroll",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "c7401b9e-5a28-4f3c-9d81-e4b6a05f2d68",
+                    "path": "<Keyboard>/pageDown",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChatScroll",
+                    "isComposite": false,
+                    "isPartOfComposite": true
                 },
                 {
                     "name": "",

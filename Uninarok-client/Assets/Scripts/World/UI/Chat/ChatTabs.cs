@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Uninarok.UI;
 using Uninarok.World.Chat;
@@ -57,7 +58,8 @@ namespace Uninarok.World.UI.Chat
 
             Active = Mathf.Clamp(Active, 0, _log.Tabs.Count - 1);
             _view.ShowTabs(_log.Tabs, Active);
-            foreach (ChatLine line in _log.Tabs[Active].Lines) _view.Add(line);
+            IReadOnlyList<ChatLine> lines = _log.Tabs[Active].Lines;
+            foreach (ChatLine line in lines) _view.Add(line, lines.Count);
         }
 
         void Select(int index)
