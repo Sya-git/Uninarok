@@ -13,7 +13,7 @@ namespace Uninarok.World
         // enum status_point_types (PARAMETER_CHANGE.md, LONG_PARAMETER_CHANGE.md)
         internal const ushort VarBaseExp = 1, VarJobExp = 2, VarHp = 5, VarMaxHp = 6, VarSp = 7, VarMaxSp = 8, VarBaseLevel = 11,
                               VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarWeight = 24, VarMaxWeight = 25,
-                              VarJobLevel = 55;
+                              VarJobLevel = 55, VarZeny = 20;
 
         /// <summary>Cor do peso no rodapé do inventário (SPEC-0026 FR-17).</summary>
         public enum WeightColour : byte { None, Orange, Red }
@@ -25,6 +25,11 @@ namespace Uninarok.World
         public int SkillPoints;
         /// <summary>Peso atual e máximo, em décimos da unidade mostrada (SPEC-0026 FR-17).</summary>
         public long Weight, MaxWeight;
+        /// <summary>Zeny do personagem (SPEC-0022 FR-15).</summary>
+        public long Zeny;
+
+        /// <summary>(antes, depois), só quando um pacote aumenta o zeny; a carga inicial e o gasto não geram.</summary>
+        public event Action<long, long> ZenyChanged;
 
         const int RedWeightPercent = 90;
 
@@ -59,6 +64,7 @@ namespace Uninarok.World
             SkillPoints = c.SkillPoint;
             BaseExp = unchecked((long)c.BaseExp);
             JobExp = unchecked((long)c.JobExp);
+            Zeny = c.Zeny; // carga inicial: sem ZenyChanged
         }
 
         /// <summary>A <c>PARAMETER_CHANGE</c>; false when the variable is not one of the status or did not change.</summary>
@@ -75,6 +81,7 @@ namespace Uninarok.World
                 case VarSkillPoint: return Set(ref SkillPoints, value);
                 case VarWeight: return Set(ref Weight, value);
                 case VarMaxWeight: return Set(ref MaxWeight, value);
+                case VarZeny: return SetZeny(value);
                 default: return false;
             }
         }
@@ -88,7 +95,8 @@ namespace Uninarok.World
                 case VarJobExp: return Set(ref JobExp, value);
                 case VarNextBaseExp: return Set(ref NextBaseExp, value);
                 case VarNextJobExp: return Set(ref NextJobExp, value);
-                default: return false; // zeny (20) and others
+                case VarZeny: return SetZeny(value);
+                default: return false;
             }
         }
 
@@ -99,9 +107,17 @@ namespace Uninarok.World
         {
             Hp = MaxHp = Sp = MaxSp = BaseExp = JobExp = NextBaseExp = NextJobExp = 0;
             BaseLevel = JobLevel = SkillPoints = 0;
-            Weight = MaxWeight = 0;
+            Weight = MaxWeight = Zeny = 0;
             AttackRange = 1;
             Version++;
+        }
+
+        bool SetZeny(long value)
+        {
+            long before = Zeny;
+            if (!Set(ref Zeny, value)) return false;
+            if (value > before) ZenyChanged?.Invoke(before, value);
+            return true;
         }
 
         bool Set(ref long field, long value)

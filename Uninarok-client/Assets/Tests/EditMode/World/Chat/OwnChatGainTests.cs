@@ -67,8 +67,8 @@ namespace Uninarok.World.Tests
 
         long StatusZeny => Convert.ToInt64(ChatKit.Get(_rig.Session.Status, "Zeny"));
 
-        [TestCase(0x00B0, Ignore = "pending T2.9")]
-        [TestCase(0x0ACB, Ignore = "pending T2.9")]
+        [TestCase(0x00B0)]
+        [TestCase(0x0ACB)]
         public void OwnStatus_ZenyChanged_OnlyWhenAPacketRaisesIt(int packet)
         {
             var changes = ZenyChanges();

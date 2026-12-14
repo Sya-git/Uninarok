@@ -69,7 +69,7 @@
 - [x] **T2.8** [core] Implementar os comandos de ação `/sit`, `/doridori`, `/bangbang` e `/bingbing`, e `OwnCharacter.Bingbing()` (corpo um passo anti-horário, cabeça reta). `/sit` segue SPEC-0010. Não existe `/stand`. Plan §4.4. (FR-17)
   *Done when:* `ChatCommandsTests` das quatro ações passa e `OwnCharacter.Bingbing` tem teste de sentido contrário ao `/bangbang`.
 
-- [ ] **T2.9** [core] Implementar `OwnStatus.Zeny` (`CharInfo.Zeny`, `0x00B0` e `0x0ACB`, variável 20) e `ZenyChanged(antes, depois)`. Só o ganho por pacote gera evento; a carga inicial não. Arquivo compartilhado com a 0026 (peso); não remover o peso dela. Plan §4.2 e ONDA-1 §9. (FR-15)
+- [x] **T2.9** [core] Implementar `OwnStatus.Zeny` (`CharInfo.Zeny`, `0x00B0` e `0x0ACB`, variável 20) e `ZenyChanged(antes, depois)`. Só o ganho por pacote gera evento; a carga inicial não. Arquivo compartilhado com a 0026 (peso); não remover o peso dela. Plan §4.2 e ONDA-1 §9. (FR-15)
   *Done when:* teste de `OwnStatus` mostra `ZenyChanged` só no aumento por pacote e nenhum evento na carga inicial.
 
 - [ ] **T2.10** [core] Gerar linhas de ganho e falha em `OwnChat`: `ItemAdded` (nome e quantidade, categoria `Item`), `ZenyChanged` (aumento, `Item`), `ExpGained` positivo (`Exp`), `PickupRefused` (mesmo texto do aviso, `Item`), `SkillEvent` `Refused` (texto de `SkillDatabase`; skill 1 com mensagem `159 + BType`, `SkillFail`). `SkillEvent` ganha `BType`, e `SkillTimeline.OnRefused` não cancela o cast nem põe rótulo para a skill 1. Plan §4.2. (FR-15)

@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Uninarok.Networking.Data;
 using static Uninarok.World.Tests.WorldSessionTests;
 
 namespace Uninarok.World.Tests
@@ -53,6 +54,21 @@ namespace Uninarok.World.Tests
             Deliver(25, 24300);
 
             Assert.AreEqual("1234 / 2430", Status.WeightText());
+        }
+
+        // SPEC-0022 FR-15: a carga do personagem escreve o zeny sem avisar ganho.
+        [Test]
+        public void Zeny_FromTheCharacter_AndReset_RaiseNoEvent()
+        {
+            int events = 0;
+            Status.ZenyChanged += (_, __) => events++;
+
+            Status.From(new CharInfo { Zeny = 500 });
+            Assert.AreEqual(500L, Status.Zeny);
+
+            Status.Reset();
+            Assert.AreEqual(0L, Status.Zeny);
+            Assert.AreEqual(0, events);
         }
     }
 }
