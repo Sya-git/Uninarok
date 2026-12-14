@@ -59,6 +59,21 @@ namespace Uninarok.Audio
             }
         }
 
+        // SPEC-0022 FR-19, plano 4.9: liga, desliga e ajusta os sons sobre o volume padrão de cada categoria (sem acumular).
+        // A música tem os próprios controles (IMusicPlayer). Sem o centro do jogo, nada a fazer.
+        public static void SetSfx(bool on, float volume)
+        {
+            if (s_game == null) return;
+            var settings = s_game.Settings;
+            if (settings.Categories == null) return;
+            float scale = on ? Mathf.Clamp01(volume) : 0f;
+            foreach (var entry in settings.Categories)
+            {
+                if (entry.Category != null && entry.Category != settings.MusicCategory)
+                    s_game.SetCategoryVolume(entry.Category, entry.Volume * scale);
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void BootFromAddressables() => Boot(LoadSettings());
 
@@ -233,6 +248,7 @@ namespace Uninarok.Audio
             public string CurrentTrack => null;
             public float Volume { get => 0f; set { } }
             public bool MuteWhenUnfocused { get => false; set { } }
+            public bool Enabled { get => false; set { } }
             public bool PlayTrack(string nameOrNumber) => false;
             public void Play() { }
             public void Stop() { }

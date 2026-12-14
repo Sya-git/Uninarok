@@ -199,7 +199,7 @@
 - [x] **T7.1** [core] Escrever os testes desta fase com `[Ignore("pending T7.2..T7.7")]`: `AudioPreferenceTests`, casos de liga e desliga em `ChatCommandsTests`, `OwnChatGainTests` da piada e `SaveChatTests`. Plan §6. (FR-19, FR-29, FR-30)
   *Done when:* a solução compila com os testes ignorados.
 
-- [ ] **T7.2** [core] Implementar no `Uninarok.Audio` `IMusicPlayer.Enabled` (desligado para e não toca em troca de mapa nem no login; sobrevive a `EnterMap`), `IMusicPlayer.Volume` e `SoundSystem.SetSfx(on, volume)` (categorias de efeitos, unidades, interface e ambiente; não toca na música). Plan §4.9. (FR-19)
+- [x] **T7.2** [core] Implementar no `Uninarok.Audio` `IMusicPlayer.Enabled` (desligado para e não toca em troca de mapa nem no login; sobrevive a `EnterMap`), `IMusicPlayer.Volume` e `SoundSystem.SetSfx(on, volume)` (categorias de efeitos, unidades, interface e ambiente; não toca na música). Plan §4.9. (FR-19)
   *Done when:* `AudioPreferenceTests` passa (`Enabled` sobrevive a `EnterMap`; `SetSfx` não toca na música).
 
 - [ ] **T7.3** [core] Registrar os comandos `/bgm`, `/sound`, `/bv` e `/v` (volume 0 a 127; fora disso responde o uso) e `/noctrl` e `/nc` (`OwnCombat.NoCtrl`), `/effect`, `/miss`, `/skillfail` e `/nm`, cada um com preferência `Uninarok.chat.*`, resposta com o novo estado e reaplicação ao criar a sessão e quando a preferência muda. Doc em `docs/devtools-commands.md`. Plan §4.9. (FR-19)

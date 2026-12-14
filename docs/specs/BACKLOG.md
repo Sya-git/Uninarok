@@ -178,3 +178,5 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T6.2) `OwnChatRooms.ClearMap` ainda sem chamador: o plano §4.3 manda o `ChatBinder` chamá-lo em `MapChanged(null)`, mas o método é `internal` (o `World.UI` não o vê) e esse aviso não sai num warp no mesmo servidor; decidir antes das placas (T6.4).
 - (SPEC-0022 T6.2) Placa de sala fechada enquanto o dono está fora da vista não recebe `0x00D8` e fica em `OwnChatRooms.Plates` até a troca de mapa; reaparece quando o dono volta. Decidir antes das placas (T6.4).
 - (SPEC-0022 T6.4) `ChatWorldViewsPlayTests.Plate_GoesWithTheMap` segue ignorado: depois do warp a placa do mapa anterior continua em `OwnChatRooms.Plates` (falha conferida); reativar ao resolver a limpeza das placas (linha da T6.2 acima).
+
+- (SPEC-0022 T7.2) `AddressablesSoundClipLoaderPlayTests` (`Load_IsReadyOnlyWhenEveryClipIsLoaded` e `UnloadingOneCue_LeavesACueSharingItsWavReady`) falham em batch PlayMode, também sem as mudanças da tarefa.

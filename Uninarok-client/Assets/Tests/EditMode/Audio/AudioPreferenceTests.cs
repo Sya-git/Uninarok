@@ -48,13 +48,13 @@ namespace Uninarok.Audio.Tests
 
         // ---- música (T7.2) ----
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Music_IsEnabledByDefault()
         {
             Assert.IsTrue(Enabled(_kit.Start()));
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Disabled_StopsTheTrack_AndEnterMapLoadsNothing()
         {
             var player = _kit.Start();
@@ -76,7 +76,7 @@ namespace Uninarok.Audio.Tests
         }
 
         // A música do login é pedida por PlayTrack, fora de mapa.
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void Disabled_TheLoginTrack_DoesNotPlay()
         {
             var player = _kit.Start();
@@ -88,7 +88,7 @@ namespace Uninarok.Audio.Tests
             _kit.AssertEmpty();
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void EnabledAgain_PlaysTheNextMap()
         {
             var player = _kit.Start();
@@ -140,7 +140,7 @@ namespace Uninarok.Audio.Tests
             Assert.AreEqual(0.7f, centre.VolumeOf(_kit.Category), 1e-4f, "a música não muda, " + when);
         }
 
-        [Test, Ignore("pending T7.2")]
+        [Test]
         public void SetSfx_ActsOnTheSoundCategories_OverTheirDefaults_AndNotOnTheMusic()
         {
             var centre = BootWithAllCategories();

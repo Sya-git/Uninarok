@@ -11,6 +11,7 @@ namespace Uninarok.Audio.Testing
         public string CurrentTrack { get; set; }
         public float Volume { get; set; } = 1f;
         public bool MuteWhenUnfocused { get; set; }
+        public bool Enabled { get; set; } = true;
 
         public bool PlayTrack(string nameOrNumber)
         {
