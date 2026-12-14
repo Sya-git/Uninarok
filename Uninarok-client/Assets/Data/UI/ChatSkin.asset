@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04b1ae7c89897c3499236f17c26fb1d7, type: 3}
+  m_Name: ChatSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Chat.ChatSkin
+  WindowLeft: {fileID: 21300000, guid: 265dbd68ad9d3f64cb7a73deccbb058c, type: 3}
+  WindowMid: {fileID: 21300000, guid: f87151efac365614fa6c3e0dc89d318b, type: 3}
+  WindowRight: {fileID: 21300000, guid: 5ef32f802bb1ff24683bc53a4467ebaf, type: 3}
+  WindowLine: {fileID: 21300000, guid: 1cae16dda18e0324dbfab48f5dfd8690, type: 3}
+  RoomCreateBackground: {fileID: 21300000, guid: 44222d9a8d1184747b94ccb9e5fac6db, type: 3}
+  TabsFirstActive: {fileID: 21300000, guid: 01afa4a0988f1b941bb457d90d66a0fa, type: 3}
+  TabsSecondActive: {fileID: 21300000, guid: 089752a254d68604fa003f6c4393db6b, type: 3}
+  InputBar: {fileID: 21300000, guid: 4c521c69419dbe545a0d43b307078f16, type: 3}
+  InputBarBlue: {fileID: 21300000, guid: 66590e176ab760049b41b3837fff5c04, type: 3}
+  InputLeft: {fileID: 21300000, guid: 2ba2208272d9f2a4688250cb77ffbbce, type: 3}
+  InputMid: {fileID: 21300000, guid: 5a8d80bce5cff874d8750aae88e5389e, type: 3}
+  InputRight: {fileID: 21300000, guid: 1a0b361a3ea81f24c97bca3a0eb25dc1, type: 3}
+  InputResize: {fileID: 21300000, guid: d95fe82a767ece1428278ff375dff306, type: 3}
+  BarButtonNormal: {fileID: 21300000, guid: 6ec979bd744297942bb5caad6d40723b, type: 3}
+  BarButtonOver: {fileID: 21300000, guid: 2dd1b4259992de945ae28788fcf41330, type: 3}
+  BarButtonPressed: {fileID: 21300000, guid: 94ebf336e444ae748815ccde8ac7ab7f, type: 3}
+  HistoryMark: {fileID: 21300000, guid: 5ce50798004be7f46a7aee5573b2b66d, type: 3}
+  ChatModeOn: {fileID: 21300000, guid: d73c62b78ea69904bbf5025a2f1931e3, type: 3}
+  ChatModeOff: {fileID: 21300000, guid: da1f710eab8f3f0449d3a0fa33993abd, type: 3}

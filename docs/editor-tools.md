@@ -62,6 +62,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | Menu | O que faz |
 |---|---|
 | `Import UI Skin` | Converte as imagens de janela de `texture/유저인터페이스/basic_interface/` (título `skill_upbar_*`, rodapé `skill_botbar_*`, ícone do título `sys_base_*`, fechar, minimizar, slot, botão) e grava `Assets/Data/UI/UiSkin.asset`. Peça ausente fica vazia. |
+| `Import Chat Skin` | Converte as imagens do chat de `texture/유저인터페이스/basic_interface/` (moldura `chatwin1_*`, fundo de sala `chatwin0_bg`, abas `chat_tab_0/1`, barra de entrada `dialog_*` e ícones `chatmode_on/off`) e grava `Assets/Data/UI/ChatSkin.asset`. Peça ausente fica nula, com um aviso, e o chat usa o estilo do `Chat.uss`. |
 
 ## Importação do cliente (`Uninarok > RO Import`)
 

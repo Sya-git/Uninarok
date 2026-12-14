@@ -106,7 +106,7 @@
 - [x] **T4.1** [core] Escrever os testes desta fase com `[Ignore("pending T4.2..T4.15")]`: `ChatWindowPlayTests` (rolagem, abas, altura, sem X, histórico após warp, 1:1, anúncio, menu de destino, menu do jogador), `ChatSoundTests` (sussurro), `PlayerMenuTests`, `OwnInputTests` (ampliado) e `RoChatSkinImporterTests`. Plan §6. (FR-1, FR-4 a FR-7, FR-10, FR-11, FR-14, FR-35, FR-36)
   *Done when:* a solução compila com os testes ignorados.
 
-- [ ] **T4.2** [core] Implementar `RoChatSkinImporter` (menu `Tools/Ragnarok/UI/Import Chat Skin`) gerando `Data/UI/ChatSkin.asset` com as peças de `basic_interface/` (`chatwin1_*`, `chatwin0_bg`, `chat_tab_0/1`, `dialog_*`, `chatmode_on/off`); peça ausente usa `Chat.uss` e `LogWarning`. Plan §4.6 e §3. (FR-1)
+- [x] **T4.2** [core] Implementar `RoChatSkinImporter` (menu `Tools/Ragnarok/UI/Import Chat Skin`) gerando `Data/UI/ChatSkin.asset` com as peças de `basic_interface/` (`chatwin1_*`, `chatwin0_bg`, `chat_tab_0/1`, `dialog_*`, `chatmode_on/off`); peça ausente usa `Chat.uss` e `LogWarning`. Plan §4.6 e §3. (FR-1)
   *Done when:* `RoChatSkinImporterTests` passa e `Data/UI/ChatSkin.asset` existe com a peça `chatwin0_bg` referenciada.
 
 - [ ] **T4.3** [core] Aplicar o `ChatSkin` e o `Chat.uss` à janela; cores por `ChatKind` (própria verde, outros brancos, sussurro amarelo, aviso, ganho e erro em cores próprias); linhas de jogador com `enableRichText = false`; linhas `Markup` passam por `RoColorText.ToRichText`. Plan §4.6. (FR-7)

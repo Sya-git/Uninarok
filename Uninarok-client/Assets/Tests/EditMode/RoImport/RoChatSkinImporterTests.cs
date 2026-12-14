@@ -89,7 +89,7 @@ namespace Uninarok.RoImport.Tests
             .Where(s => s != null)
             .Select(s => AssetDatabase.GetAssetPath(s)).ToArray();
 
-        [Test, Ignore("pending T4.2")]
+        [Test]
         public void EveryPiece_IsReferencedByTheSkin_NeverThePlaceholder_AndTheAssetIsSaved()
         {
             var skin = Run();
@@ -100,7 +100,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEquivalent(Files.Select(Output), Referenced(skin));
         }
 
-        [Test, Ignore("pending T4.2")]
+        [Test]
         public void MissingSource_LeavesThePieceNull_WithAWarning()
         {
             File.Delete(Piece("chat_tab_1"));
@@ -111,7 +111,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.AreEquivalent(Files.Where(f => f != "chat_tab_1").Select(Output), referenced);
         }
 
-        [Test, Ignore("pending T4.2")]
+        [Test]
         public void TheProjectAsset_ReferencesTheWindowBackground()
         {
             var skin = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Data/UI/ChatSkin.asset");
