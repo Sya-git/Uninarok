@@ -18,13 +18,14 @@ Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclad
 
 ### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os da SPEC-0010 são hoje registrados apenas na linha de comando de dev, portanto existem somente no editor e em builds de desenvolvimento; tornar a linha de comando e estes comandos disponíveis em builds de release ainda não está especificado. Os de ignorados (`/ex`, `/in`, `/exall`, `/inall`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Um comando desconhecido gera um aviso no chat e não é enviado.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). Até a SPEC-0022 T3.7, a linha de comando de dev ainda registra os seus próprios `/sit`, `/doridori` e `/bangbang`. Um comando desconhecido gera um aviso no chat e não é enviado.
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (apenas em builds de dev até agora) |
-| `/bangbang` | Corpo um passo no sentido horário, cabeça reta. | implemented (apenas em builds de dev até agora) |
-| `/sit` | Senta; digitado de novo, levanta. Não existe `/stand`. | implemented (apenas em builds de dev até agora) |
+| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3; na linha de dev já hoje) |
+| `/bangbang` | Corpo um passo no sentido horário, cabeça reta. | implemented (idem) |
+| `/bingbing` | Corpo um passo no sentido anti-horário, cabeça reta (SPEC-0022 FR-17). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3) |
+| `/sit` | Senta; digitado de novo, levanta. Não existe `/stand`. | implemented (idem a `/doridori`) |
 | `/ex <nome>` | Bloqueia os sussurros desse nome; a resposta do servidor aparece no chat. Nada é guardado no computador (SPEC-0022 FR-12). | implemented (toda build; digitável quando o campo do chat existir, SPEC-0022 T3.3) |
 | `/ex` | Pede ao servidor a lista dos nomes bloqueados e a mostra no chat. | implemented (idem) |
 | `/in <nome>` | Libera os sussurros desse nome; sem nome, mostra o uso. | implemented (idem) |

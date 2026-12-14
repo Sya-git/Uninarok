@@ -81,7 +81,7 @@ namespace Uninarok.World.Chat
             _onTableTextColor = OnTableTextColor;
             _onTableColor = OnTableColor;
 
-            GameCommands.Register(this);
+            GameCommands.Register(this, session.Own);
         }
 
         public ChatLog Log { get; } = new ChatLog();

@@ -6,7 +6,7 @@ namespace Uninarok.World.Chat
     /// </summary>
     internal static class GameCommands
     {
-        public static void Register(OwnChat chat)
+        public static void Register(OwnChat chat, OwnCharacter own)
         {
             var commands = chat.Commands;
 
@@ -31,6 +31,28 @@ namespace Uninarok.World.Chat
             commands.Add("/inall", "libera os sussurros de todos", _ =>
             {
                 chat.IgnoreAllWhispers(false);
+                return null;
+            });
+
+            // FR-17: ações do personagem próprio. Sem poder agir nada é enviado, e não há resposta.
+            commands.Add("/sit", "senta; de novo, levanta", _ =>
+            {
+                own.ToggleSit();
+                return null;
+            });
+            commands.Add("/doridori", "vira a cabeça de um lado para o outro", _ =>
+            {
+                own.Doridori();
+                return null;
+            });
+            commands.Add("/bangbang", "gira o corpo no sentido horário", _ =>
+            {
+                own.Bangbang();
+                return null;
+            });
+            commands.Add("/bingbing", "gira o corpo no sentido anti-horário", _ =>
+            {
+                own.Bingbing();
                 return null;
             });
 

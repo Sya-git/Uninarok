@@ -66,7 +66,7 @@
 - [x] **T2.7** [core] Implementar comandos de informação `/where` (mapa do `SessionContext` e célula própria, sem pacote), `/who` e `/w` (`0x00C1`; resposta `0x00C2` vira linha), `/help` e `/h` (lista de `ChatCommands.All`). Plan §4.4. (FR-18)
   *Done when:* `ChatCommandsTests` de `/where` e `/help` passa; `/who` envia `0x00C1` e `/xyz` gera aviso sem envio.
 
-- [ ] **T2.8** [core] Implementar os comandos de ação `/sit`, `/doridori`, `/bangbang` e `/bingbing`, e `OwnCharacter.Bingbing()` (corpo um passo anti-horário, cabeça reta). `/sit` segue SPEC-0010. Não existe `/stand`. Plan §4.4. (FR-17)
+- [x] **T2.8** [core] Implementar os comandos de ação `/sit`, `/doridori`, `/bangbang` e `/bingbing`, e `OwnCharacter.Bingbing()` (corpo um passo anti-horário, cabeça reta). `/sit` segue SPEC-0010. Não existe `/stand`. Plan §4.4. (FR-17)
   *Done when:* `ChatCommandsTests` das quatro ações passa e `OwnCharacter.Bingbing` tem teste de sentido contrário ao `/bangbang`.
 
 - [ ] **T2.9** [core] Implementar `OwnStatus.Zeny` (`CharInfo.Zeny`, `0x00B0` e `0x0ACB`, variável 20) e `ZenyChanged(antes, depois)`. Só o ganho por pacote gera evento; a carga inicial não. Arquivo compartilhado com a 0026 (peso); não remover o peso dela. Plan §4.2 e ONDA-1 §9. (FR-15)

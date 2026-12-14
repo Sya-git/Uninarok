@@ -203,7 +203,7 @@ namespace Uninarok.World.Tests
 
         // ---- ações (FR-17, T2.8) ----
 
-        [Test, Ignore("pending T2.8")]
+        [Test]
         public void Sit_AsksToSit()
         {
             Run("/sit");
@@ -212,9 +212,9 @@ namespace Uninarok.World.Tests
         }
 
         // O personagem começa virado para o sul, com a cabeça reta.
-        [TestCase("/doridori", (ushort)HeadDirection.Left, UninarokDirection.South, Ignore = "pending T2.8")]
-        [TestCase("/bangbang", (ushort)HeadDirection.Straight, UninarokDirection.SouthWest, Ignore = "pending T2.8")]
-        [TestCase("/bingbing", (ushort)HeadDirection.Straight, UninarokDirection.SouthEast, Ignore = "pending T2.8")]
+        [TestCase("/doridori", (ushort)HeadDirection.Left, UninarokDirection.South)]
+        [TestCase("/bangbang", (ushort)HeadDirection.Straight, UninarokDirection.SouthWest)]
+        [TestCase("/bingbing", (ushort)HeadDirection.Straight, UninarokDirection.SouthEast)]
         public void TurnCommands_SendTheNewDirection(string line, ushort head, UninarokDirection body)
         {
             Run(line);
@@ -222,7 +222,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(ChatKit.Bytes(new CHANGE_DIRECTION(head, body)));
         }
 
-        [Test, Ignore("pending T2.8")]
+        [Test]
         public void Bingbing_TurnsTheOppositeWayOfBangbang()
         {
             var own = _rig.Session.Own;
@@ -243,7 +243,7 @@ namespace Uninarok.World.Tests
 
         // ---- lista de jogo (T2.8 é o último grupo desta fase) ----
 
-        [Test, Ignore("pending T2.8")]
+        [Test]
         public void GameCommands_AreRegistered_AndThereIsNoStand()
         {
             var names = All(ChatKit.Get(Chat.Chat, "Commands")).Select(c => c.Name).ToArray();
