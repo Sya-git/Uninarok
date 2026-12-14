@@ -1,0 +1,161 @@
+/* SPEC-0026 FR-3 a FR-5, FR-7, FR-12, FR-17 (PLAN-0026 4.6): a janela de inventário. Medidas em pixels de escala 1.
+   Larguras e alturas que mudam com o tamanho da grade ficam no código. As classes --plain são o estilo sem a imagem. */
+.inventory-body {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+/* ---- abas ---- */
+.inventory-tabs {
+    flex-shrink: 0;
+}
+
+.inventory-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.inventory-tab--plain {
+    justify-content: center;
+    background-color: rgb(225, 232, 245);
+    border-width: 1px;
+    border-color: rgb(160, 170, 190);
+}
+
+.inventory-tab--plain.inventory-tab--selected {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(90, 110, 150);
+}
+
+.inventory-tab__text {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+/* ---- grade e slot ---- */
+.inventory-grid {
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.inventory-slot {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+
+.inventory-slot--plain {
+    background-color: rgb(245, 247, 252);
+    border-width: 1px;
+    border-color: rgb(210, 220, 235);
+}
+
+.inventory-slot__new {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.inventory-slot__new--plain {
+    background-color: rgba(255, 130, 230, 0.35);
+}
+
+.inventory-slot__icon {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+}
+
+.inventory-slot__amount {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+/* ---- rodapé ---- */
+.inventory-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 14px 0 4px;
+}
+
+.inventory-footer__icon {
+    flex-shrink: 0;
+    margin-right: 2px;
+}
+
+.inventory-footer__text {
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+}
+
+.inventory-footer__value {
+    margin-right: 6px;
+}
+
+.inventory-weight--orange {
+    color: rgb(230, 120, 0);
+}
+
+.inventory-weight--red {
+    color: rgb(220, 0, 0);
+}
+
+.inventory-lock {
+    flex-shrink: 0;
+    width: 14px;
+    height: 11px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.inventory-lock--plain {
+    height: 14px;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+}
+
+.inventory-lock--plain.inventory-lock--on {
+    background-color: rgb(250, 190, 120);
+}
+
+.inventory-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.inventory-resize--plain {
+    background-color: rgb(160, 170, 190);
+}
