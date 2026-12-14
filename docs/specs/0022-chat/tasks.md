@@ -214,7 +214,7 @@
 - [x] **T7.6** [core] Implementar `/savechat`: escreve a aba atual, sem marcação, em `Application.persistentDataPath/chat/chat-yyyyMMdd-HHmmss.txt`, mostra o caminho no chat; falha de escrita vira linha `Error`. Doc em `docs/devtools-commands.md`. Plan §4.2 e §4.4. (FR-30)
   *Done when:* `SaveChatTests` passa: o arquivo tem as linhas da aba e falha de escrita gera linha `Error`.
 
-- [ ] **T7.7** [core] Garantir que janela, balões e placas parados não alocam: `ChatAllocationPlayTests` mede 0 B por frame nos três (balões e placas só movem; a janela não redesenha; checagem de foco compara referências). Plan §5 e critério de sucesso. (critério de sucesso da spec, §5)
+- [x] **T7.7** [core] Garantir que janela, balões e placas parados não alocam: `ChatAllocationPlayTests` mede 0 B por frame nos três (balões e placas só movem; a janela não redesenha; checagem de foco compara referências). Plan §5 e critério de sucesso. (critério de sucesso da spec, §5)
   *Done when:* `ChatAllocationPlayTests` passa com 0 B por frame nos três casos parados.
 
 - [ ] **T7.8** [quick] Conferir o build de release: compila sem o `DevCommandLine` e sem os comandos de dev, sem warning novo. Usar o Unity-MCP e `Logs/Editor.log`. Plan §7 e §4.10. (FR-31)
