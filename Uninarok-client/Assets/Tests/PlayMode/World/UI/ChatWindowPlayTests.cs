@@ -563,7 +563,7 @@ namespace Uninarok.World.PlayTests
         void Announce(string colorRgbLittleEndian, string text) =>
             _rig.Client.Deliver(new BROADCAST_COLOR(Hex(colorRgbLittleEndian + "9001" + "0C00" + "0000" + "0000" + Chars(text) + "00")));
 
-        [UnityTest, Ignore("pending T4.11")]
+        [UnityTest]
         public IEnumerator Announcement_ShowsInTheChatAndOnTheScreen_WithTheColor_AndGoesAway()
         {
             yield return InGameWithChat();

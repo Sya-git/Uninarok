@@ -133,7 +133,7 @@
 - [x] **T4.10** [core] Implementar a opção "Abrir janela ao receber sussurro" (desligada por padrão, lembrada, no menu do botão de destinatários) e o som para sussurro de nome sem janela aberta quando a opção está ligada. Plan §4.6 e §8 (local a confirmar). (FR-11)
   *Done when:* `ChatSoundTests` passa: sussurro novo com opção ligada toca; desligada ou com janela já aberta não toca.
 
-- [ ] **T4.11** [core] Implementar o anúncio: `AnnouncementView` (`Label` grande no topo do `Overlay`, `PickingMode.Ignore`, 5 s, o novo substitui o anterior, cor do servidor) e linha `Notice`; `OwnChat.Announced`. Plan §4.6. (FR-14)
+- [x] **T4.11** [core] Implementar o anúncio: `AnnouncementView` (`Label` grande no topo do `Overlay`, `PickingMode.Ignore`, 5 s, o novo substitui o anterior, cor do servidor) e linha `Notice`; `OwnChat.Announced`. Plan §4.6. (FR-14)
   *Done when:* `ChatWindowPlayTests` de anúncio passa (`@kami teste` aparece no chat e na tela com a cor pedida).
 
 - [ ] **T4.12** [core] Implementar o botão de destino junto ao campo, com `UiContextMenu` de `Enviar p/ todos` (marcado), `Enviar p/ grupo` e `Enviar p/ Clã` (`enabled: false`); `todos` mantém a fala pública; imagem do botão de `basic_interface/` ou botão do `Chat.uss`. Plan §4.6. (FR-35)

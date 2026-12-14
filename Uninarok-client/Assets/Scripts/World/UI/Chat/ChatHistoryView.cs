@@ -96,10 +96,11 @@ namespace Uninarok.World.UI.Chat
             label.AddToClassList("chat-window__line");
             label.AddToClassList(kind);
             // A cor pedida pelo servidor vence a do tipo.
-            label.style.color = line.Color is uint rgb
-                ? (StyleColor)(Color)new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255)
-                : StyleKeyword.Null;
+            label.style.color = line.Color is uint rgb ? (StyleColor)ToColor(rgb) : StyleKeyword.Null;
         }
+
+        // 0xRRGGBB do servidor.
+        internal static Color ToColor(uint rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
 
         static string KindClass(ChatKind kind) => kind switch
         {

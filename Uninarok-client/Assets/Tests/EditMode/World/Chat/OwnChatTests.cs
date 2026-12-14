@@ -399,8 +399,8 @@ namespace Uninarok.World.Tests
 
         // ---- anúncio (FR-14, T4.11) ----
 
-        [TestCase(0x009A, Ignore = "pending T4.11")]
-        [TestCase(0x01C3, Ignore = "pending T4.11")]
+        [TestCase(0x009A)]
+        [TestCase(0x01C3)]
         public void Broadcast_IsANotice_AndIsAnnouncedWithItsColor(int packet)
         {
             var chat = Chat;

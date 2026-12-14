@@ -51,6 +51,8 @@ namespace Uninarok.World.Chat
         readonly PacketHandler<OWN_MESSAGE> _onOwnMessage;
         readonly PacketHandler<COLOR_MESSAGE> _onColorMessage;
         readonly PacketHandler<SERVICE_MESSAGE> _onServiceMessage;
+        readonly PacketHandler<BROADCAST> _onBroadcast;
+        readonly PacketHandler<BROADCAST_COLOR> _onBroadcastColor;
         readonly PacketHandler<WHISPER> _onWhisper;
         readonly PacketHandler<WHISPER_ACK> _onWhisperAck;
         readonly PacketHandler<WHISPER_IGNORE_ACK> _onIgnoreAck;
@@ -74,6 +76,8 @@ namespace Uninarok.World.Chat
             _onOwnMessage = OnOwnMessage;
             _onColorMessage = OnColorMessage;
             _onServiceMessage = OnServiceMessage;
+            _onBroadcast = OnBroadcast;
+            _onBroadcastColor = OnBroadcastColor;
             _onWhisper = OnWhisper;
             _onWhisperAck = OnWhisperAck;
             _onIgnoreAck = OnIgnoreAck;
@@ -110,6 +114,9 @@ namespace Uninarok.World.Chat
         /// que ele recusou (FR-10).
         /// </summary>
         public event Action<string, ChatLine, bool> Whispered;
+
+        /// <summary>Texto e cor 0xRRGGBB de um anúncio, para as letras grandes da tela (FR-14).</summary>
+        public event Action<string, uint> Announced;
 
         /// <summary>Os últimos 10 destinatários de sussurro da sessão, do mais novo ao mais antigo (FR-10).</summary>
         public IReadOnlyList<string> RecentTargets => _recentTargets;
@@ -260,6 +267,8 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onOwnMessage);
             subscriptions.Add(_onColorMessage);
             subscriptions.Add(_onServiceMessage);
+            subscriptions.Add(_onBroadcast);
+            subscriptions.Add(_onBroadcastColor);
             subscriptions.Add(_onWhisper);
             subscriptions.Add(_onWhisperAck);
             subscriptions.Add(_onIgnoreAck);
@@ -320,6 +329,19 @@ namespace Uninarok.World.Chat
         }
 
         void OnServiceMessage(in SERVICE_MESSAGE p) => Add(ChatKind.Notice, ChatCategory.Notice, p.Text, p.Color, true);
+
+        // ---- anúncio (FR-14) ----
+
+        void OnBroadcast(in BROADCAST p) => Announce(p.Text, p.Color);
+
+        void OnBroadcastColor(in BROADCAST_COLOR p) => Announce(p.Text, p.Color);
+
+        void Announce(string text, uint color)
+        {
+            if (text.Length == 0) return;
+            Add(ChatKind.Notice, ChatCategory.Notice, text, color, true);
+            Announced?.Invoke(text, color);
+        }
 
         // ---- sussurro (FR-10) ----
 

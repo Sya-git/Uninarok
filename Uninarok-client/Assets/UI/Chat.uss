@@ -155,6 +155,23 @@
     -unity-text-align: middle-center;
 }
 
+/* FR-14: o anúncio, no topo da tela. A cor é a pedida pelo servidor. */
+.chat-announcement {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 48px;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
+}
+
 /* FR-11: a conversa 1:1. O fundo escuro mantém legíveis as cores das linhas. */
 .chat-whisper {
     width: 320px;

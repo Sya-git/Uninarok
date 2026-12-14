@@ -13,7 +13,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1 a FR-6, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
+    // SPEC-0022 FR-1 a FR-6, FR-14, FR-32, FR-33; PLAN-0022 4.5, 4.6 e 5. Liga o chat à tela (objeto da cena Bootstrap): mostra em jogo as
     // linhas do OwnChat, envia o que se digita, trata o Enter e o Esc do campo e entrega ao chat os textos dos dados do
     // cliente. O histórico é do OwnChat: sobrevive ao warp e é apagado no Reset da sessão. Thread principal.
     [DisallowMultipleComponent]
@@ -41,6 +41,7 @@ namespace Uninarok.World.UI.Chat
         ChatWindowView _view;
         ChatTabs _tabs;
         WhisperWindows _whispers;
+        AnnouncementView _announcement;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction, _scrollAction;
         float[] _heights;
@@ -101,6 +102,7 @@ namespace Uninarok.World.UI.Chat
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
+            _announcement = new AnnouncementView(Root.Overlay, Style);
             _view.RecipientsButton.clicked += ShowRecipients;
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
             _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
@@ -164,6 +166,7 @@ namespace Uninarok.World.UI.Chat
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             session.Chat.Log.Added += OnLineAdded;
             session.Chat.Whispered += OnWhispered;
+            session.Chat.Announced += OnAnnounced;
             _tabs.Attach(session.Chat.Log);
         }
 
@@ -173,6 +176,7 @@ namespace Uninarok.World.UI.Chat
             {
                 _listened.Chat.Log.Added -= OnLineAdded;
                 _listened.Chat.Whispered -= OnWhispered;
+                _listened.Chat.Announced -= OnAnnounced;
             }
 
             _listened = null;
@@ -197,6 +201,10 @@ namespace Uninarok.World.UI.Chat
 
             _whispers.Add(name, line);
         }
+
+        // FR-14: vale também com a janela do chat escondida.
+        void OnAnnounced(string text, uint color) => _announcement.Show(text, color,
+            Settings != null ? Settings.AnnouncementSeconds : ChatSettings.DefaultAnnouncementSeconds);
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
@@ -364,6 +372,7 @@ namespace Uninarok.World.UI.Chat
             _view.Recipient.Blur();
             _view.Recipient.value = string.Empty;
             _whispers.Reset();
+            _announcement.Hide();
         }
 
         void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
@@ -394,6 +403,7 @@ namespace Uninarok.World.UI.Chat
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
             _whispers.Dispose();
+            _announcement.Dispose();
             _view.Root.RemoveFromHierarchy();
         }
 
