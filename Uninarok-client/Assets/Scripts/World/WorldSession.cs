@@ -149,6 +149,7 @@ namespace Uninarok.World
             Restart = new RestartPrompt(this, client, _flow);
             Hotkeys = new OwnHotkeys(this, client);
             Names = new UnitNames(this, client);
+            Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
@@ -191,6 +192,9 @@ namespace Uninarok.World
 
         /// <summary>Os atalhos do personagem próprio, mantidos entre mapas (SPEC-0020 FR-6).</summary>
         public OwnHotkeys Hotkeys { get; }
+
+        /// <summary>O inventário do personagem próprio, mantido entre mapas (SPEC-0026 FR-6).</summary>
+        public OwnInventory Inventory { get; }
 
         /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
         public UnitNames Names { get; }

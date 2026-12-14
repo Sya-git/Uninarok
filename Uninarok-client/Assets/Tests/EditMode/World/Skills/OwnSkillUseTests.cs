@@ -13,6 +13,7 @@ namespace Uninarok.World.Tests
     public class OwnSkillUseTests
     {
         const uint Poring = MonsterA;
+        readonly SkillSpec _identify = new SkillSpec(40, "MC_IDENTIFY", 0x04, 1, sp: 10, range: 0);
 
         SkillRig _r;
         readonly List<string> _info = new List<string>();
@@ -392,6 +393,85 @@ namespace Uninarok.World.Tests
             Use.OnRefused(Refused(IncreaseAgi.Id, 99), _r.Now);
             Assert.AreEqual(1, _info.FindAll(l => l.Contains("skill failed (cause 99)")).Count);
             Assert.AreEqual(SkillUseState.Idle, Use.State);
+        }
+
+        // ---- skill vinda de item (SPEC-0026 FR-16, PLAN-0026 4.11) ----
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_NotLearned_SendsOnSelf()
+        {
+            Assert.AreEqual(SkillUseResult.Sent, Use.UseFromItem(_identify.Id, 1));
+            Assert.AreEqual(1, Sent.Count);
+            Assert.AreEqual(UseOnIdBytes(1, _identify.Id, _r.Own), Sent[0].Bytes);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_IsNotRequested_NorAskedAgain()
+        {
+            Use.UseFromItem(_identify.Id, 1);
+
+            Assert.AreEqual(SkillUseState.Idle, Use.State);
+            _r.Run(3000);
+            Assert.AreEqual(1, SkillPackets);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_DuringTheAfterCastDelay_IsSent()
+        {
+            _r.Rig.Client.Deliver(PostDelay(_r.Own, 700));
+
+            Assert.AreEqual(SkillUseResult.Sent, Use.UseFromItem(_identify.Id, 1));
+            Assert.AreEqual(1, SkillPackets);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_CancelsCombat()
+        {
+            _r.Monster(Poring, 151, 200);
+            _r.Session.Combat.Attack(Poring, true);
+
+            Use.UseFromItem(_identify.Id, 1);
+
+            Assert.AreEqual(CombatState.Idle, _r.Session.Combat.State);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_Locked_SendsNothing()
+        {
+            _r.Session.Own.SetLock(ActionLock.NpcDialog, true);
+
+            Assert.AreEqual(SkillUseResult.Locked, Use.UseFromItem(_identify.Id, 1));
+            Assert.AreEqual(0, SkillPackets);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_UseFromItem_Sitting_SendsNothing()
+        {
+            _r.Rig.Client.Deliver(Act(_r.Own, 2));
+
+            Assert.AreEqual(SkillUseResult.Sitting, Use.UseFromItem(_identify.Id, 1));
+            Assert.AreEqual(0, SkillPackets);
+        }
+
+        [Test]
+        [Ignore("pending T2.5")]
+        public void OwnSkillUse_Identify_Learned_IsNotAskedAgainByTick()
+        {
+            _r.Dispose();
+            _r = new SkillRig(null, _identify);
+
+            Assert.AreEqual(SkillUseResult.Sent, Use.Choose(_identify.Id));
+            Assert.AreEqual(SkillUseState.Idle, Use.State);
+            _r.Run(3000);
+
+            Assert.AreEqual(1, SkillPackets);
+            Assert.AreEqual(UseOnIdBytes(1, _identify.Id, _r.Own), Sent[0].Bytes);
         }
     }
 }

@@ -165,6 +165,9 @@ namespace Uninarok.World
             return Start(model, own, now);
         }
 
+        /// <summary>Skill vinda de item (<c>0x0147</c>): no próprio, sem exigir a skill aprendida (SPEC-0026 FR-16). Stub: T2.5.</summary>
+        internal SkillUseResult UseFromItem(int skillId, int level) => SkillUseResult.NoData;
+
         /// <summary>Clique direito, Esc, troca de mapa: esquece a skill e o alvo, não envia nada.</summary>
         public void Cancel() => Idle();
 

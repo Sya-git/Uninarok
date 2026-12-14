@@ -33,7 +33,7 @@
 
 ## Fase 2: `OwnInventory`, peso e skill (F2)
 
-- [ ] **T2.1** [core] Escrever primeiro `OwnInventoryTests` (todos os casos da linha de plano §6), os casos novos de `OwnSkillUseTests` (`UseFromItem`, `MC_IDENTIFY` no `Tick`) e `OwnStatusTests` e `InventoryWeightTests` (peso e cores). Stubs mínimos para compilar; casos `[Ignore("pending T2.n")]` com o `n` de quem implementa (T2.2 a T2.7). (FR-4 a FR-7, FR-10, FR-11, FR-13, FR-15 a FR-17)
+- [x] **T2.1** [core] Escrever primeiro `OwnInventoryTests` (todos os casos da linha de plano §6), os casos novos de `OwnSkillUseTests` (`UseFromItem`, `MC_IDENTIFY` no `Tick`) e `OwnStatusTests` e `InventoryWeightTests` (peso e cores). Stubs mínimos para compilar; casos `[Ignore("pending T2.n")]` com o `n` de quem implementa (T2.2 a T2.7). (FR-4 a FR-7, FR-10, FR-11, FR-13, FR-15 a FR-17)
   *Done when:* os arquivos existem, a suíte EditMode compila com os stubs e todos os casos novos estão ignorados com o id da tarefa que os implementa.
 
 - [ ] **T2.2** [core] Tipos de item: `InventoryItem`, `InventoryTab` e as regras `Usable`, `Equippable`, `Tab` (favorito vai para `Fav`; senão pelo tipo, H9) e `Listed`; array fixo por índice (2 a 201) em `OwnInventory`, com `Count`, `CountOf` e `TryGet`; índice fora da faixa é ignorado com `LogWarning`. Plano §4.2. (FR-4, FR-5)

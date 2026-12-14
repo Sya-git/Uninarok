@@ -12,13 +12,23 @@ namespace Uninarok.World
     {
         // enum status_point_types (PARAMETER_CHANGE.md, LONG_PARAMETER_CHANGE.md)
         internal const ushort VarBaseExp = 1, VarJobExp = 2, VarHp = 5, VarMaxHp = 6, VarSp = 7, VarMaxSp = 8, VarBaseLevel = 11,
-                              VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarJobLevel = 55;
+                              VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarWeight = 24, VarMaxWeight = 25,
+                              VarJobLevel = 55;
+
+        /// <summary>Cor do peso no rodapé do inventário (SPEC-0026 FR-17).</summary>
+        internal enum WeightColour : byte { None, Orange, Red }
 
         public long Hp, MaxHp, Sp, MaxSp, BaseExp, JobExp, NextBaseExp, NextJobExp;
         /// <summary><see cref="AttackRange"/> is 1 until the server says.</summary>
         public int BaseLevel, JobLevel, AttackRange = 1;
         /// <summary>Pontos de skill que o servidor disse (SPEC-0019 FR-2); nunca calculados no cliente.</summary>
         public int SkillPoints;
+        /// <summary>Peso atual e máximo, em décimos da unidade mostrada (SPEC-0026 FR-17).</summary>
+        public long Weight, MaxWeight;
+
+        // Stubs: T2.7 implementa.
+        internal string WeightText() => null;
+        internal WeightColour WeightColourFor(int overweightPercent) => WeightColour.None;
 
         /// <summary>Changes when any value changes.</summary>
         public int Version { get; private set; }
