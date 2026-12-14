@@ -6,11 +6,12 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Audio.Testing;
+using Uninarok.Networking.Packets.In.Map;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0022 FR-11 (plano §4.6, D13): o som de botão do chat, com o FakeSoundCentre. Escritos antes do código (T4.1); os
-    // casos de sala (FR-37) são da T6.1.
+    // SPEC-0022 FR-11, FR-37 (plano §4.3, §4.6, D13): o som de botão do chat, com o FakeSoundCentre. Escritos antes do código
+    // (T4.1; o de sala, T6.1).
     public class ChatSoundTests : ChatPlayFixture
     {
         const string OpenOnWhisper = "Abrir janela ao receber sussurro";
@@ -117,5 +118,34 @@ namespace Uninarok.World.PlayTests
 
             yield return AssertTheOption(true, "lembrada");
         }
+
+        // ---- sala (FR-37) ----
+
+        [UnityTest, Ignore("pending T6.8")]
+        public IEnumerator RoomEntry_OfAnotherPerson_PlaysTheButtonSound_AndTheListOnJoiningDoesNot()
+        {
+            const uint chatId = 501;
+            yield return InGameWithChat();
+            object rooms = GetMember(_rig.World.Session, "Rooms");
+            // Sala pública do Bob, 1/20, título "Sala"; entra-se nela.
+            _rig.Client.Deliver(new ROOM_ENTRY(Hex(Le(PlayerId) + Le(chatId) + "1400" + "0100" + "01" + Chars("Sala"))));
+            Assert.IsTrue((bool)Call(rooms, "Join", chatId, ""));
+            _sounds.Clear();
+
+            _rig.Client.Deliver(new ROOM_JOINED(Hex(Le(chatId) + Le(0u) + Member("Bob") + Le(1u) + Member("Eu"))));
+            yield return Frames(5);
+            Assert.AreEqual(0, Clicks, "a lista recebida ao entrar não toca");
+
+            _rig.Client.Deliver(new ROOM_MEMBER_ENTRY(Hex("0300" + Member("Ana"))));
+            yield return Frames(5);
+            Assert.AreEqual(1, Clicks, "FR-37");
+
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0200" + Member("Ana") + "00")));
+            yield return Frames(5);
+            Assert.AreEqual(1, Clicks, "a saída não toca");
+        }
+
+        // Nome de membro no fio: 24 bytes.
+        static string Member(string name) => Chars(name).PadRight(48, '0');
     }
 }

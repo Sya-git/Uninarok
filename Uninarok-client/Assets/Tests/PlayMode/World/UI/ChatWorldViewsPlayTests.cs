@@ -5,8 +5,11 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.Sprites;
+using Uninarok.UI;
 using Uninarok.World.View;
 using Object = UnityEngine.Object;
 
@@ -15,11 +18,18 @@ namespace Uninarok.World.PlayTests
     // SPEC-0022 FR-9, FR-20 (plano §4.7, §4.8; T5.1): balões e emotes sobre as unidades. A cabeça da unidade, a câmera e o
     // sprite do emote são trocados pelo teste (ChatBinder.Head, CameraSource e EmoteSprites, antes do Start), então não
     // dependem dos dados do cliente. Escritos antes do código.
+    // SPEC-0022 FR-23 a FR-25 (plano §4.7; T6.1): as placas de sala (classe chat-room-plate, cadeado
+    // chat-room-plate__lock) e o clique nelas; a janela da sala é a UiWindow "chat.room".
     public class ChatWorldViewsPlayTests : ChatPlayFixture
     {
         const string BalloonClass = "chat-balloon";
         const uint MonsterId = 3000001;
         const int OneCycleType = 3;
+        const string PlateClass = "chat-room-plate";
+        const string LockClass = "chat-room-plate__lock";
+        const string PasswordFieldClass = "ui-dialog__field";
+        const uint ChatId = 501;
+        const byte Private = 0, Public = 1, PkZone = 3;
 
         Camera _camera;
         Vector3 _head;
@@ -246,6 +256,175 @@ namespace Uninarok.World.PlayTests
             yield return Frames(5);
             yield return ChangeMap();
             Assert.IsEmpty(Emotes, "a troca de mapa apaga os emotes");
+        }
+
+        // ---- placas de sala (T6.4) ----
+
+        VisualElement[] Plates => _root.WorldLayer.Query(className: PlateClass).ToList().Where(Shown).ToArray();
+
+        VisualElement OnlyPlate
+        {
+            get
+            {
+                var plates = Plates;
+                Assert.AreEqual(1, plates.Length, "placas: " + string.Join(" | ", plates.Select(TextsOf)));
+                return plates[0];
+            }
+        }
+
+        static string TextsOf(VisualElement plate) =>
+            string.Join(" ", plate.Query<TextElement>().ToList().Where(Shown).Select(t => t.text));
+
+        static bool Locked(VisualElement plate) => plate.Q(className: LockClass) is VisualElement icon && Shown(icon);
+
+        static string Room(uint owner, int limit, int users, byte type, string title) =>
+            Le(owner) + Le(ChatId) + Le16(limit) + Le16(users) + $"{type:X2}" + Chars(title);
+
+        static string Le16(int v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}";
+
+        void Plate(int users = 1, byte type = Public, string title = "Sala", int limit = 20) =>
+            _rig.Client.Deliver(new ROOM_ENTRY(Hex(Room(PlayerId, limit, users, type, title))));
+
+        object Rooms => GetMember(_rig.World.Session, "Rooms");
+
+        TextField PasswordField => UiTop.Q<TextField>(className: PasswordFieldClass);
+
+        bool RoomWindowOpen => UiTop.Q<UiWindow>("chat.room") is UiWindow window && window.IsOpen;
+
+        // O 0x00D9 enviado, byte a byte.
+        void AssertJoinSent(string password)
+        {
+            var packet = new ROOM_JOIN(ChatId, password);
+            var bytes = new byte[packet.WireSize];
+            packet.Serialize(bytes);
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_JOIN));
+            CollectionAssert.AreEqual(bytes, _rig.Client.Sent.Last().Bytes);
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Plate_ShowsTitleAndOccupancy_OverTheOwner_AndFollowsTheRoom()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+
+            Plate(users: 1, title: "Sala ção");
+            yield return Frames(5);
+            var plate = OnlyPlate;
+            StringAssert.Contains("Sala ção", TextsOf(plate));
+            StringAssert.Contains("1/20", TextsOf(plate));
+            Assert.IsFalse(Locked(plate), "pública não tem cadeado");
+            Assert.IsTrue(plate.ClassListContains("ui-blocks-world"));
+            float before = plate.worldBound.center.x;
+
+            _head = new Vector3(2f, 0f, 0f);
+            yield return Frames(5);
+            Assert.Greater(OnlyPlate.worldBound.center.x, before + 1f, "acompanha o dono");
+
+            Plate(users: 2, title: "Sala ção");
+            yield return Frames(5);
+            StringAssert.Contains("2/20", TextsOf(OnlyPlate), "FR-24: alguém entrou");
+
+            _rig.Client.Deliver(new ROOM_CHANGE(Hex(Room(PlayerId, 10, 2, Private, "Outra"))));
+            yield return Frames(5);
+            StringAssert.Contains("Outra", TextsOf(OnlyPlate));
+            StringAssert.Contains("2/10", TextsOf(OnlyPlate));
+            Assert.IsTrue(Locked(OnlyPlate), "privada tem cadeado");
+
+            _rig.Client.Deliver(new ROOM_REMOVE(Hex(Le(ChatId))));
+            yield return Frames(5);
+            Assert.IsEmpty(Plates, "FR-24: a sala fechou");
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Plate_HidesWithTheOwnerOutOfSight_AndGoesWithTheMap()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+            Plate();
+            yield return Frames(5);
+            Assert.AreEqual(1, Plates.Length);
+
+            _unitsInSight = false;
+            yield return Frames(5);
+            Assert.IsEmpty(Plates, "dono fora da vista");
+
+            _unitsInSight = true;
+            yield return Frames(5);
+            Assert.AreEqual(1, Plates.Length);
+
+            yield return ChangeMap();
+            Assert.IsEmpty(Plates, "a troca de mapa apaga as placas");
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Plate_OfMyOwnRoom_AppearsAfterTheAck()
+        {
+            yield return InGameWithChat();
+
+            Assert.IsTrue((bool)Call(Rooms, "Create", "Minha sala", 20, true, ""));
+            _rig.Client.Deliver(new ROOM_CREATE_ACK(Hex("00")));
+            yield return Frames(5);
+
+            StringAssert.Contains("Minha sala", TextsOf(OnlyPlate));
+            StringAssert.Contains("1/20", TextsOf(OnlyPlate));
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Click_OnAPublicPlate_AsksToJoin_WithoutADialog()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+            Plate();
+            yield return Frames(5);
+            _rig.Client.ClearRecords();
+
+            yield return Click(OnlyPlate);
+
+            Assert.IsNull(PasswordField);
+            AssertJoinSent("");
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Click_OnAPrivatePlate_AsksThePassword_AndAWrongOneDoesNotOpenTheRoom()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+            Plate(type: Private);
+            yield return Frames(5);
+            _rig.Client.ClearRecords();
+
+            yield return Click(OnlyPlate);
+            var field = PasswordField;
+            Assert.IsNotNull(field, "FR-25: caixa de senha");
+            Assert.IsTrue(field.isPasswordField);
+            Assert.AreEqual(8, field.maxLength);
+            Assert.AreEqual(0, Sent(PacketIds.ROOM_JOIN), "só depois da senha");
+
+            yield return Enter(field, "errada");
+            AssertJoinSent("errada");
+
+            int lines = Lines.Count;
+            _rig.Client.Deliver(new ROOM_JOIN_REFUSED(Hex("01")));
+            yield return Frames(5);
+
+            Assert.AreEqual(lines + 1, Lines.Count, "FR-25: o chat diz o motivo");
+            Assert.IsNull(GetMember(Rooms, "Current"));
+            Assert.IsFalse(RoomWindowOpen);
+        }
+
+        [UnityTest, Ignore("pending T6.4")]
+        public IEnumerator Click_OnAPkZonePlate_DoesNothing()
+        {
+            yield return InGameWithChat();
+            SpawnPlayer();
+            Plate(type: PkZone);
+            yield return Frames(5);
+            _rig.Client.ClearRecords();
+
+            yield return Click(OnlyPlate);
+
+            Assert.IsNull(PasswordField);
+            Assert.AreEqual(0, Sent(PacketIds.ROOM_JOIN));
         }
     }
 }
