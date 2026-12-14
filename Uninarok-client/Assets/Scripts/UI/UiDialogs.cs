@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using UnityEngine.UIElements;
 
 namespace Uninarok.UI
@@ -56,13 +58,24 @@ namespace Uninarok.UI
         public void Input(string prompt, bool password, int maxLength, Action<string> ok, Action cancel = null)
         {
             var dialog = new Dialog { OkText = ok, Cancel = cancel };
-            Build(dialog, prompt);
-            dialog.Field = new TextField { isPasswordField = password, maxLength = maxLength };
-            dialog.Field.AddToClassList("ui-dialog__field");
-            dialog.Box.Insert(1, dialog.Field);
-            AddButton(dialog, "OK", true);
-            AddButton(dialog, "Cancelar", false);
-            Open(dialog);
+            OpenField(dialog, prompt, new TextField { isPasswordField = password, maxLength = maxLength });
+        }
+
+        // SPEC-0026 FR-11; PLAN-0026 4.5. Quantidade já preenchida com o total; confirma com o valor preso em 1..max.
+        public void Amount(int max, Action<int> ok, Action cancel)
+        {
+            var dialog = new Dialog
+            {
+                // Vazio e 0 não confirmam: o diálogo continua aberto.
+                CanAccept = text => ParseAmount(text) > 0,
+                OkText = text => ok?.Invoke((int)Math.Min(ParseAmount(text), max)),
+                Cancel = cancel,
+            };
+            // 10 dígitos: acima de max o valor é preso, não cortado, e ainda cabe num long.
+            var field = new TextField { maxLength = 10 };
+            field.SetValueWithoutNotify(max.ToString(CultureInfo.InvariantCulture));
+            field.RegisterValueChangedCallback(evt => KeepDigits(field, evt.newValue));
+            OpenField(dialog, "Quantidade", field);
         }
 
         public bool TryEscape() => Answer(false);
@@ -81,6 +94,8 @@ namespace Uninarok.UI
             Dialog dialog = _open[_open.Count - 1];
             // Lido antes de fechar, que zera o campo.
             string text = dialog.Field?.value;
+            // Resposta recusada ainda consome a tecla.
+            if (accepted && dialog.CanAccept != null && !dialog.CanAccept(text)) return true;
             // Fechado antes do callback, que pode abrir outro diálogo.
             Close(dialog);
             FocusTop();
@@ -89,6 +104,32 @@ namespace Uninarok.UI
             else if (dialog.Field != null) dialog.OkText?.Invoke(text);
             else dialog.Ok?.Invoke();
             return true;
+        }
+
+        void OpenField(Dialog dialog, string prompt, TextField field)
+        {
+            Build(dialog, prompt);
+            dialog.Field = field;
+            field.AddToClassList("ui-dialog__field");
+            dialog.Box.Insert(1, field);
+            AddButton(dialog, "OK", true);
+            AddButton(dialog, "Cancelar", false);
+            Open(dialog);
+        }
+
+        // -1 se o texto não é um número só de dígitos.
+        static long ParseAmount(string text) =>
+            long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out long value) ? value : -1;
+
+        static void KeepDigits(TextField field, string text)
+        {
+            var digits = new StringBuilder(text.Length);
+            foreach (char c in text)
+            {
+                if (c >= '0' && c <= '9') digits.Append(c);
+            }
+
+            if (digits.Length != text.Length) field.SetValueWithoutNotify(digits.ToString());
         }
 
         void Open(Dialog dialog)
@@ -167,6 +208,7 @@ namespace Uninarok.UI
             public TextField Field;
             public Action Ok;
             public Action<string> OkText;
+            public Func<string, bool> CanAccept;
             public Action Cancel;
             public IDisposable Capture;
         }
