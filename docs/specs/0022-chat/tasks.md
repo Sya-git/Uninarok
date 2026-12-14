@@ -28,7 +28,7 @@
 - [x] **T1.2** [core] Passar `OWN_MESSAGE` (`0x008E`) a Windows-1252 e `GLOBAL_CHAT` (`0x00F3`) a `WireText.WriteString`. Remove o `Ignore` dos casos de texto. Plan §4.1. (FR-3, FR-8)
   *Done when:* `OutgoingTests` com `GLOBAL_CHAT` de "ação" escreve `0xE7` no lugar do `ç`; `PacketDecodeTests.Chat` decodifica `0x008E` com acento.
 
-- [ ] **T1.3** [core] Implementar os recebidos de fala e aviso: `0x008D` `UNIT_MESSAGE`, `0x009A` `BROADCAST` (retira o prefixo `blue`, `ssss` ou `micc` como cor), `0x01C3` `BROADCAST_COLOR`, `0x02C1` `COLOR_MESSAGE` e `0x0ADB` `SERVICE_MESSAGE`; cores `0x02C1`, `0x09CD`, `0x0A6F` e `0x0ADB` lidas em BGR (H6). Doc por pacote e linha no `INDEX.md`. Plan §4.1 e §1 (H6). (FR-8, FR-9, FR-13, FR-14)
+- [x] **T1.3** [core] Implementar os recebidos de fala e aviso: `0x008D` `UNIT_MESSAGE`, `0x009A` `BROADCAST` (retira o prefixo `blue`, `ssss` ou `micc` como cor), `0x01C3` `BROADCAST_COLOR`, `0x02C1` `COLOR_MESSAGE` e `0x0ADB` `SERVICE_MESSAGE`; cores `0x02C1`, `0x09CD`, `0x0A6F` e `0x0ADB` lidas em BGR (H6). Doc por pacote e linha no `INDEX.md`. Plan §4.1 e §1 (H6). (FR-8, FR-9, FR-13, FR-14)
   *Done when:* `PacketDecodeTests.Chat` dos cinco pacotes passa, incluindo o prefixo de `0x009A` retirado e a cor BGR convertida.
 
 - [ ] **T1.4** [core] Implementar `0x00C0` `EMOTION`, `0x00C2` `USER_COUNT` e os enviados `0x00BF` `EMOTION_REQUEST` e `0x00C1` `USER_COUNT_REQUEST`. Plan §4.1. (FR-18, FR-20)

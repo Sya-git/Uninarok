@@ -199,7 +199,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x01C3, -1)]
         [TestCase(0x02C1, -1)]
         [TestCase(0x0ADB, -1)]
-        [Ignore("pending T1.3")]
         public void ChatTalkPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
 
         [TestCase(0x00C0, 7, true)]

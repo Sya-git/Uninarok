@@ -39,7 +39,6 @@ namespace Uninarok.Networking.Tests
             => Assert.AreEqual("ação", new OWN_MESSAGE(Hex(Acao + "00")).Text);
 
         [Test]
-        [Ignore("pending T1.3")]
         public void UNIT_MESSAGE_Decodes_UnitAndAccentedText()
         {
             var p = Decode(0x008D, Hex("80841E00" + Acao + "00"));
@@ -51,7 +50,6 @@ namespace Uninarok.Networking.Tests
         [TestCase("626C7565")] // "blue"
         [TestCase("73737373")] // "ssss"
         [TestCase("6D696363")] // "micc"
-        [Ignore("pending T1.3")]
         public void BROADCAST_Decodes_TextWithoutTheColorPrefix(string prefix)
         {
             var p = Decode(0x009A, Hex(prefix + Ola + "00"));
@@ -61,7 +59,6 @@ namespace Uninarok.Networking.Tests
         [TestCase("626C7565")]
         [TestCase("73737373")]
         [TestCase("6D696363")]
-        [Ignore("pending T1.3")]
         public void BROADCAST_PrefixChangesTheColor(string prefix)
         {
             object plain = Member(Decode(0x009A, Hex(Ola + "00")), "Color");
@@ -69,7 +66,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void BROADCAST_COLOR_Decodes_ColorAsWrittenAndSkipsTheFont()
         {
             // cor, tipo de fonte 400, tamanho 12, alinhamento 0 e posição Y 0
@@ -79,7 +75,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void COLOR_MESSAGE_Decodes_UnitBgrColorAndText()
         {
             var p = Decode(0x02C1, Hex("80841E00" + ColorBgr + Acao + "00"));
@@ -89,7 +84,6 @@ namespace Uninarok.Networking.Tests
         }
 
         [Test]
-        [Ignore("pending T1.3")]
         public void SERVICE_MESSAGE_Decodes_BgrColorAndText()
         {
             var p = Decode(0x0ADB, Hex(ColorBgr + Acao + "00"));

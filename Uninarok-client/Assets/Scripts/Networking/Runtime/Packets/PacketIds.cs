@@ -52,9 +52,11 @@ namespace Uninarok.Networking.Packets
         public const ushort PLAYER_MOVE = 0x0087;                    // in
         public const ushort UNIT_STOP_MOVE = 0x0088;                 // in
         public const ushort UNIT_ACT = 0x008A;                       // in
+        public const ushort UNIT_MESSAGE = 0x008D;                   // in
         public const ushort OWN_MESSAGE = 0x008E;                    // in
         public const ushort NPC_CLICK = 0x0090;                      // out
         public const ushort MAP_CHANGE = 0x0091;                     // in
+        public const ushort BROADCAST = 0x009A;                      // in
         public const ushort UNIT_DIRECTION = 0x009C;                 // in
         public const ushort ITEM_ENTRY = 0x009D;                     // in
         public const ushort ITEM_DISAPPEAR = 0x00A1;                 // in
@@ -93,6 +95,7 @@ namespace Uninarok.Networking.Packets
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
         public const ushort NPC_ILLUSTRATION = 0x01B3;               // in
         public const ushort SKILL_CAST_CANCEL = 0x01B9;              // in
+        public const ushort BROADCAST_COLOR = 0x01C3;                // in
         public const ushort USE_ITEM_ACK = 0x01C8;                   // in
         public const ushort NPC_INPUT_TEXT = 0x01D4;                 // in
         public const ushort NPC_TEXT_ANSWER = 0x01D5;                // out
@@ -100,6 +103,7 @@ namespace Uninarok.Networking.Packets
         public const ushort SKILL_DAMAGE = 0x01DE;                   // in
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
+        public const ushort COLOR_MESSAGE = 0x02C1;                  // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
         public const ushort PROGRESS_BAR = 0x02F0;                   // in
         public const ushort PROGRESS_DONE = 0x02F1;                  // out
@@ -138,6 +142,7 @@ namespace Uninarok.Networking.Packets
         public const ushort MAP_SERVER_CHANGE = 0x0AC7;              // in
         public const ushort LONG_PARAMETER_CHANGE = 0x0ACB;          // in
         public const ushort EXP_GAIN = 0x0ACC;                       // in
+        public const ushort SERVICE_MESSAGE = 0x0ADB;                // in
         public const ushort ITEM_FALL_ENTRY = 0x0ADD;                // in
         public const ushort OVERWEIGHT_PERCENT_INFO = 0x0ADE;        // in
         public const ushort UNIT_NAME_ACK_NPC = 0x0ADF;              // in

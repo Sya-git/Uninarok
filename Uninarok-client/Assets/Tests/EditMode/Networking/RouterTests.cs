@@ -105,6 +105,9 @@ namespace Uninarok.Networking.Tests
                 PacketIds.ITEM_FAVORITE_ACK, PacketIds.EQUIP_ITEM_ACK, PacketIds.UNEQUIP_ITEM_ACK, PacketIds.IDENTIFY_ACK,
                 PacketIds.ITEM_SKILL, PacketIds.IDENTIFY_LIST,
                 PacketIds.OWN_MESSAGE,
+                // SPEC-0022
+                PacketIds.UNIT_MESSAGE, PacketIds.BROADCAST, PacketIds.BROADCAST_COLOR, PacketIds.COLOR_MESSAGE,
+                PacketIds.SERVICE_MESSAGE,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
                 PacketIds.ATTACK_TOO_FAR, PacketIds.ATTACK_RANGE, PacketIds.ACTION_FAILURE, PacketIds.RESURRECTION,
