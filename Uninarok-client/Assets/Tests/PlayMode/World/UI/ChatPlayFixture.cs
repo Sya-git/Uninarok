@@ -220,10 +220,14 @@ namespace Uninarok.World.PlayTests
             if (skin != null) skin.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatSkin.asset", skin.FieldType));
             if (_settings != null) type.GetField("Settings", Any)?.SetValue(_chat, _settings);
             type.GetProperty("Sounds", Any)?.SetValue(_chat, _sounds);
+            ConfigureChat();
             go.SetActive(true);
             yield return Frames(8);
             _rig.Client.ClearRecords();
         }
+
+        /// <summary>O que um teste troca no <c>ChatBinder</c> antes do <c>Start</c> dele.</summary>
+        protected virtual void ConfigureChat() { }
 
         protected IEnumerator InGameWithChat()
         {

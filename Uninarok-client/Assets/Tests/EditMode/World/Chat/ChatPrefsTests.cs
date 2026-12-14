@@ -17,8 +17,9 @@ namespace Uninarok.World.Tests
         const string HeightKey = "Uninarok.chat.height";
         const string HiddenKey = "Uninarok.chat.hidden";
         const string TabsKey = "Uninarok.chat.tabs";
+        const string MacrosKey = "Uninarok.chat.macros";
 
-        static readonly string[] Keys = { AlwaysFocusKey, HeightKey, HiddenKey, TabsKey };
+        static readonly string[] Keys = { AlwaysFocusKey, HeightKey, HiddenKey, TabsKey, MacrosKey };
 
         readonly Dictionary<string, (int Int, float Float, string Text)> _saved = new Dictionary<string, (int, float, string)>();
         Rig _rig;
@@ -127,6 +128,37 @@ namespace Uninarok.World.Tests
 
             ChatKit.Set(reopened, "Hidden", false);
             Assert.IsFalse((bool)ChatKit.Get(NewPrefs(), "Hidden"));
+        }
+
+        // ---- macros (T5.7) ----
+
+        // Casa 0 é o Alt+1; casa 9, o Alt+0.
+        static string[] Macros(object prefs) =>
+            Enumerable.Range(0, 10).Select(slot => (string)ChatKit.Call(prefs, "GetMacro", slot)).ToArray();
+
+        static readonly string[] DefaultMacros = { "/!", "/?", "/ho", "/lv", "/swt", "/ic", "/an", "/ag", "/$", "/..." };
+
+        [Test, Ignore("pending T5.7")]
+        public void Macros_WithNothingStored_AreTheTenInitialEmotes()
+        {
+            CollectionAssert.AreEqual(DefaultMacros, Macros(NewPrefs()), "FR-22");
+        }
+
+        [Test, Ignore("pending T5.7")]
+        public void Macros_SurviveReopening_AlsoWhenEmptied()
+        {
+            object prefs = NewPrefs();
+
+            ChatKit.Call(prefs, "SetMacro", 0, "olá, \"mundo\"");
+            ChatKit.Call(prefs, "SetMacro", 1, string.Empty);
+            ChatKit.Call(prefs, "SetMacro", 9, "@where");
+
+            var expected = (string[])DefaultMacros.Clone();
+            expected[0] = "olá, \"mundo\"";
+            expected[1] = string.Empty;
+            expected[9] = "@where";
+            CollectionAssert.AreEqual(expected, Macros(prefs));
+            CollectionAssert.AreEqual(expected, Macros(NewPrefs()), "FR-22: lembrados neste computador");
         }
 
         // ---- abas (T4.6) ----

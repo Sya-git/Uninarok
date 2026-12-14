@@ -295,6 +295,62 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(HeadDirection.Straight, _rig.Get(_rig.Model.OwnId).Head);
         }
 
+        // ---- emotes (FR-21, T5.5) ----
+
+        // A lista que o ChatBinder entrega a partir do ChatEmotes (OwnChat.UseEmotes): tipo, comando e apelidos.
+        void UseEmotes()
+        {
+            var emotes = new (int Type, string Command, string[] Aliases)[]
+            {
+                (0, "/!", new string[0]),
+                (2, "/ho", new[] { "/delight" }),
+                (58, "/dice", new[] { "/e19" }),
+            };
+            ChatKit.Call(Chat.Chat, "UseEmotes", new object[] { emotes });
+        }
+
+        [TestCase("/!", (byte)0, Ignore = "pending T5.5")]
+        [TestCase("/ho", (byte)2, Ignore = "pending T5.5")]
+        [TestCase("/delight", (byte)2, Ignore = "pending T5.5")]
+        [TestCase("/dice", (byte)58, Ignore = "pending T5.5")] // o primeiro dado: o servidor sorteia
+        [TestCase("/e19", (byte)58, Ignore = "pending T5.5")]
+        public void EmoteCommand_AndItsAliases_SendTheType(string line, byte type)
+        {
+            UseEmotes();
+
+            Run(line);
+
+            AssertOnlySent(ChatKit.Bytes(new EMOTION_REQUEST(type)));
+            Assert.IsEmpty(Chat.Lines, "nada no chat até o servidor responder");
+        }
+
+        [Test, Ignore("pending T5.5")]
+        public void EmoteCommands_GivenAgain_SendOnce_AndTheUnknownStaysUnknown()
+        {
+            UseEmotes();
+            UseEmotes(); // a sessão nova ou o ChatBinder refeito entregam a lista de novo
+
+            Run("/ho");
+            AssertOnlySent(ChatKit.Bytes(new EMOTION_REQUEST(2)));
+
+            _rig.Client.ClearRecords();
+            Run("/e2");
+            StringAssert.Contains("/e2", Chat.Only.Text);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        // H4: a recusa do servidor (habilidade básica ou intervalo) é a da skill 1 com BType 1: mensagem 160.
+        [Test, Ignore("pending T5.5")]
+        public void Emote_RefusedByTheServer_ShowsMessage160()
+        {
+            UseEmotes();
+            Run("/dice");
+
+            _rig.Client.Deliver(new SKILL_REFUSED(Hex("0100" + Le(1u) + Le(0u) + "00" + "00")));
+
+            Assert.AreEqual("m160", Chat.Only.Text);
+        }
+
         // ---- lista de jogo (T2.8 é o último grupo desta fase) ----
 
         [Test]

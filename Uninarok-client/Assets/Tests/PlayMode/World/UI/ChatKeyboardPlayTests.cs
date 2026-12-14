@@ -47,7 +47,7 @@ namespace Uninarok.World.PlayTests
         // O que o responsável tiver guardado volta no fim.
         static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
-        static readonly string[] TextKeys = { "Uninarok.UI.Window.chat" };
+        static readonly string[] TextKeys = { "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.emotes", "Uninarok.chat.macros" };
 
         readonly Dictionary<string, Action> _restore = new Dictionary<string, Action>();
         readonly List<Object> _created = new List<Object>();
@@ -263,6 +263,9 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "Input", _input);
             SetMember(_chat, "Root", _root);
             SetMember(_chat, "Ui", _ui);
+            // A lista de emotes que a cena liga (T5.2); os macros iniciais são comandos dela.
+            var emotes = type.GetField("Emotes");
+            if (emotes != null) emotes.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatEmotes.asset", emotes.FieldType));
             go.SetActive(true);
             yield return Frames(5);
         }
@@ -842,6 +845,48 @@ namespace Uninarok.World.PlayTests
             yield return Tap(_keyboard.digit1Key, _keyboard.leftAltKey);
             Assert.AreEqual(1, Sent(PacketIds.EMOTION_REQUEST), "FR-33: Alt+1 continua valendo");
             Assert.IsTrue(HasFocus(MessageField));
+        }
+
+        [UnityTest, Ignore("pending T5.7")]
+        public IEnumerator Alt1_WithAText_SaysIt()
+        {
+            var prefsType = typeof(UiWorldBinder).Assembly.GetType("Uninarok.World.UI.Chat.PlayerPrefsChatPrefs");
+            var set = prefsType.GetMethod("SetMacro", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.IsNotNull(set, "PlayerPrefsChatPrefs sem o método SetMacro");
+            set.Invoke(Activator.CreateInstance(prefsType, true), new object[] { 0, "oi do macro" });
+            yield return InGameWithChat();
+
+            yield return Tap(_keyboard.digit1Key, _keyboard.leftAltKey);
+
+            Assert.AreEqual(1, Sent(PacketIds.GLOBAL_CHAT), "FR-22: o personagem diz o texto");
+        }
+
+        // ---- lista de emotes (T5.6) ----
+
+        UiWindow EmoteList => _root.HudLayer.parent.Q<UiWindow>("chat.emotes");
+
+        [UnityTest, Ignore("pending T5.6")]
+        public IEnumerator AltL_AndEmotion_OpenTheEmoteList_AndAClickSendsTheEmote()
+        {
+            yield return InGameWithChat();
+
+            yield return Tap(_keyboard.lKey, _keyboard.leftAltKey);
+            Assert.IsNotNull(EmoteList, "FR-21: Alt+L abre a lista");
+            Assert.IsTrue(EmoteList.IsOpen);
+            var emote = EmoteList.Content.Query<Button>(className: "chat-emote").First();
+            Assert.IsNotNull(emote, "um botão por emote");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = emote;
+                emote.SendEvent(submit);
+            }
+            yield return Frames();
+            Assert.AreEqual(1, Sent(PacketIds.EMOTION_REQUEST));
+
+            _root.Windows.Close(EmoteList);
+            yield return Frames();
+            yield return Send("/emotion");
+            Assert.IsTrue(EmoteList.IsOpen, "FR-21: /emotion também abre");
         }
     }
 }
