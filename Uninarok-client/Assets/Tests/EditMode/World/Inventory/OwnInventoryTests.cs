@@ -130,7 +130,6 @@ namespace Uninarok.World.Tests
 
         // ---- tipos de item (T2.2) ----
 
-        [Ignore("pending T2.2")]
         [TestCase((byte)0, InventoryTab.Item)]
         [TestCase((byte)2, InventoryTab.Item)]
         [TestCase((byte)11, InventoryTab.Item)]
@@ -150,7 +149,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(InventoryTab.Fav, new InventoryItem(2, 1, type, 1, favorite: true).Tab);
         }
 
-        [Ignore("pending T2.2")]
         [TestCase((byte)0, true, false)]
         [TestCase((byte)2, true, false)]
         [TestCase((byte)11, true, false)]
@@ -168,7 +166,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.2")]
         public void Listed_HidesWornItems_ExceptAmmunition()
         {
             Assert.IsTrue(new InventoryItem(2, Knife, WeaponType, 1, location: Hand).Listed);
@@ -178,7 +175,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.2")]
         public void Entries_AreKeptByIndex_AndCountedByItem()
         {
             Inventory.Store(new InventoryItem(2, Knife, WeaponType, 1));
@@ -194,7 +190,6 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(Inventory.TryGet(4, out _));
         }
 
-        [Ignore("pending T2.2")]
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(202)]

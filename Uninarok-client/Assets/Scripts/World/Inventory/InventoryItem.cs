@@ -36,10 +36,25 @@ namespace Uninarok.World
             WornAt = wornAt;
         }
 
-        // Stubs: T2.2 implementa.
-        public bool Usable => false;
-        public bool Equippable => false;
-        public InventoryTab Tab => InventoryTab.Item;
-        public bool Listed => false;
+        // Tipos do fio (H9).
+        const byte HealingType = 0, UsableType = 2, ArmorType = 4, WeaponType = 5, AmmoType = 10, DelayedType = 11,
+            CashType = 12, DelayedConsumeType = 18;
+
+        /// <summary>Consumível: é usado, não vestido.</summary>
+        public bool Usable => Type == HealingType || Type == UsableType || Type == DelayedType || Type == CashType ||
+                              Type == DelayedConsumeType;
+
+        /// <summary>Arma, armadura ou munição: pode ser vestido.</summary>
+        public bool Equippable => Type == ArmorType || Type == WeaponType || Type == AmmoType;
+
+        /// <summary><see cref="InventoryTab.Fav"/> se favorito; senão pelo tipo (FR-4). A munição fica em <c>Etc</c>.</summary>
+        public InventoryTab Tab =>
+            Favorite ? InventoryTab.Fav
+            : Usable ? InventoryTab.Item
+            : Type == ArmorType || Type == WeaponType ? InventoryTab.Equip
+            : InventoryTab.Etc;
+
+        /// <summary>Falso: vestido e não é munição; não aparece na janela (FR-4).</summary>
+        public bool Listed => WornAt == 0 || Type == AmmoType;
     }
 }

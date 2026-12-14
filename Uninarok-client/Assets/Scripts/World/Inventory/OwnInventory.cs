@@ -2,15 +2,19 @@ using System;
 using System.Collections.Generic;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Flow;
+using UnityEngine;
 
 namespace Uninarok.World
 {
     /// <summary>
-    /// O inventário do personagem próprio (SPEC-0026; PLAN-0026 4.2). Stub da T2.1: T2.2, T2.3, T2.4 e T2.6 implementam.
+    /// O inventário do personagem próprio (SPEC-0026; PLAN-0026 4.2). Stubs da T2.1 restantes: T2.3, T2.4 e T2.6 implementam.
     /// </summary>
     public sealed class OwnInventory
     {
         public const int FirstIndex = 2, Capacity = 200, BaseLimit = 100;
+
+        /// <summary>Uma posição por índice do servidor, a partir de <see cref="FirstIndex"/>; nula: vazia.</summary>
+        readonly InventoryItem?[] _entries = new InventoryItem?[Capacity];
 
         internal OwnInventory(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -18,7 +22,17 @@ namespace Uninarok.World
 
         public int Version => 0;
         /// <summary>Entradas ocupadas, vestidas inclusive (FR-17).</summary>
-        public int Count => 0;
+        public int Count
+        {
+            get
+            {
+                int count = 0;
+                foreach (var entry in _entries)
+                    if (entry.HasValue) count++;
+                return count;
+            }
+        }
+
         /// <summary><see cref="BaseLimit"/> + expansão.</summary>
         public int Limit => 0;
         /// <summary>0: o servidor ainda não disse.</summary>
@@ -26,17 +40,32 @@ namespace Uninarok.World
 
         public bool TryGet(ushort index, out InventoryItem item)
         {
-            item = default;
-            return false;
+            InventoryItem? entry = InRange(index) ? _entries[index - FirstIndex] : null;
+            item = entry.GetValueOrDefault();
+            return entry.HasValue;
         }
 
         /// <summary>Soma, vestidos inclusive (FR-19).</summary>
-        public int CountOf(uint itemId) => 0;
+        public int CountOf(uint itemId)
+        {
+            int total = 0;
+            foreach (var entry in _entries)
+                if (entry.HasValue && entry.GetValueOrDefault().ItemId == itemId) total += entry.GetValueOrDefault().Amount;
+            return total;
+        }
 
         /// <summary>Grava a entrada no índice dela; fora da faixa: ignorada, um <c>LogWarning</c>.</summary>
         internal void Store(in InventoryItem item)
         {
+            if (!InRange(item.Index))
+            {
+                Debug.LogWarning($"[Inventory] índice {item.Index} fora da faixa; item {item.ItemId} ignorado");
+                return;
+            }
+            _entries[item.Index - FirstIndex] = item;
         }
+
+        static bool InRange(ushort index) => index >= FirstIndex && index < FirstIndex + Capacity;
 
         /// <summary>Só de <c>ITEM_PICKUP_ACK</c> com sucesso (FR-7).</summary>
         public event Action<ushort> Added { add { } remove { } }
