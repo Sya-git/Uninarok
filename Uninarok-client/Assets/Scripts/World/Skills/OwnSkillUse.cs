@@ -244,6 +244,8 @@ namespace Uninarok.World
         /// </summary>
         internal void OnRefused(in SKILL_REFUSED p, uint now)
         {
+            // A skill 1 é a recusa de emote, sentar ou sala: o pedido e o cast em andamento continuam (SPEC-0022 FR-15).
+            if (p.SkillId == SkillTimeline.BasicSkill) return;
             Idle();
             _session.Casts.EndOwn();
             string text = null;

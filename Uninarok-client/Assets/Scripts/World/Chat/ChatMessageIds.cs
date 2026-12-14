@@ -24,6 +24,9 @@ namespace Uninarok.World.Chat
         public static int WhisperIgnoreAll(byte type, byte result) =>
             (type == 0 ? 58 : 60) + (result == 0 ? 0 : 1); // MSI_REFUSE_HEAR_ALL .. MSI_REQ_HEAR_ALL_FAIL
 
+        /// <summary>Recusa da skill 1 (emote, sentar, sala): o <c>BType</c> escolhe a mensagem (FR-15).</summary>
+        public static int BasicSkillRefused(int btype) => 159 + btype; // MSI_SKILL_FAIL_*
+
         /// <summary>
         /// Texto do id, sem preencher <c>%s</c>/<c>%d</c>. Id fora da tabela (ou sem tabela) vira <c>[msg N]</c>.
         /// <paramref name="message"/> devolve null para o id que não existe.

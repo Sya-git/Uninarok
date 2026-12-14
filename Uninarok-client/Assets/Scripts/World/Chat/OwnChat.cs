@@ -13,7 +13,8 @@ namespace Uninarok.World.Chat
 {
     /// <summary>
     /// O chat do personagem próprio (<c>WorldSession.Chat</c>; SPEC-0022 FR-8, FR-9, FR-13, FR-16; plano §4.2): roteia o que
-    /// se digita e transforma os pacotes de fala, de sussurro (FR-10) e de aviso em linhas do <see cref="ChatLog"/>. Sem cena.
+    /// se digita e transforma os pacotes de fala, de sussurro (FR-10) e de aviso, e os ganhos e falhas do
+    /// personagem (FR-15), em linhas do <see cref="ChatLog"/>. Sem cena.
     /// Thread principal.
     /// </summary>
     public sealed class OwnChat
@@ -80,6 +81,13 @@ namespace Uninarok.World.Chat
             _onTableText = OnTableText;
             _onTableTextColor = OnTableTextColor;
             _onTableColor = OnTableColor;
+
+            // Ganhos e falhas (FR-15): o chat vive o mesmo tempo que a sessão.
+            session.ItemAdded += OnItemAdded;
+            session.Status.ZenyChanged += OnZenyChanged;
+            session.ExpGained += OnExpGained;
+            session.Combat.PickupRefused += OnPickupRefused;
+            session.SkillEvent += OnSkillEvent;
 
             GameCommands.Register(this, session.Own);
         }
@@ -306,6 +314,38 @@ namespace Uninarok.World.Chat
 
         void AddAnswer(byte result, string text) =>
             Add(result == 0 ? ChatKind.Notice : ChatKind.Error, ChatCategory.Notice, text);
+
+        // ---- ganhos e falhas (FR-15) ----
+
+        void OnItemAdded(ItemGain gain)
+        {
+            string name = _itemName?.Invoke(gain.ItemId, gain.Identified);
+            if (string.IsNullOrEmpty(name)) name = $"[item {gain.ItemId}]";
+            Add(ChatKind.Gain, ChatCategory.Item, $"Obtido: {name} ({gain.Amount})");
+        }
+
+        void OnZenyChanged(long before, long after)
+        {
+            if (after > before) Add(ChatKind.Gain, ChatCategory.Item, $"Obtido: {after - before} zeny");
+        }
+
+        // Variável 1 é a EXP de base; 2, a de classe.
+        void OnExpGained(int variable, long amount)
+        {
+            if (amount > 0) Add(ChatKind.Gain, ChatCategory.Exp, $"EXP de {(variable == 1 ? "base" : "classe")}: +{amount}");
+        }
+
+        void OnPickupRefused(byte result) =>
+            Add(ChatKind.Error, ChatCategory.Item, TableText(PickupMessages.MessageId(result)));
+
+        void OnSkillEvent(in SkillEvent e)
+        {
+            if (e.Kind != SkillEventKind.Refused) return;
+            string text = e.SkillId == SkillTimeline.BasicSkill
+                ? TableText(ChatMessageIds.BasicSkillRefused(e.BType))
+                : _session.SkillTimeline.RefusalText(e.Cause);
+            Add(ChatKind.Error, ChatCategory.SkillFail, text);
+        }
 
         // ---- mensagens de tabela (FR-13) ----
 

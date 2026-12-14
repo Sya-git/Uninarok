@@ -27,6 +27,7 @@ namespace Uninarok.World
     public sealed class SkillTimeline
     {
         const string AutoCounterIdName = "KN_AUTOCOUNTER";
+        internal const int BasicSkill = 1; // NV_BASIC: passiva, só chega em recusa
         // Valores de engenharia usados só quando o catálogo de constantes não os dá (a SPEC-0014 os tem como Lead/placeholder).
         const int FallbackAutoCounterMs = 1000, FallbackUseHoldMinMs = 400, FallbackNameMs = 3000;
 
@@ -827,17 +828,20 @@ namespace Uninarok.World
 
         /// <summary>
         /// A skill do próprio personagem foi recusada (FR-9): o cast acaba cancelado, o gancho avisa e o texto da tabela de recusas
-        /// (ou o genérico) aparece sobre o personagem (D17). A linha info é de <see cref="OwnSkillUse"/>.
+        /// (ou o genérico) aparece sobre o personagem (D17). A linha info é de <see cref="OwnSkillUse"/>. A skill 1 é a recusa de
+        /// emote, sentar ou sala (SPEC-0022 FR-15): só o gancho avisa.
         /// </summary>
         internal void OnRefused(in SKILL_REFUSED p, uint now)
         {
             uint own = _model != null ? _model.OwnId : 0;
-            if (own != 0 && _model.TryGetSlot(own, out int slot)) EndCast(slot, now, cancelled: true, ownLog: false);
-            Raise(new SkillEvent(SkillEventKind.Refused, now, own, 0, 0, p.SkillId, cause: p.Cause));
-            if (own != 0) AddLabel(own, RefusalText(p.Cause), now, NameLabelMs);
+            bool basic = p.SkillId == BasicSkill;
+            if (!basic && own != 0 && _model.TryGetSlot(own, out int slot)) EndCast(slot, now, cancelled: true, ownLog: false);
+            Raise(new SkillEvent(SkillEventKind.Refused, now, own, 0, 0, p.SkillId, cause: p.Cause, btype: p.BType));
+            if (!basic && own != 0) AddLabel(own, RefusalText(p.Cause), now, NameLabelMs);
         }
 
-        string RefusalText(int cause)
+        /// <summary>O texto da recusa na tabela do catálogo, ou o genérico.</summary>
+        internal string RefusalText(int cause)
         {
             if (_refusalText.TryGetValue(cause, out string text)) return text;
             if (_db != null && _db.TryGetRefusal(cause, out var message)) text = _db.Text(message);

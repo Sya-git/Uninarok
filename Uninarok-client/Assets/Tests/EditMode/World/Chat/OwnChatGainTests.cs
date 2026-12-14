@@ -24,7 +24,11 @@ namespace Uninarok.World.Tests
         List<Uninarok.Networking.Tests.FakeNetworkClient.SentPacket> Sent => _rig.Rig.Client.Sent;
 
         [SetUp]
-        public void SetUp() => _rig = new SkillRig(c => { c.Zeny = StartZeny; return c; }, Bash);
+        public void SetUp()
+        {
+            _chat = null; // o NUnit reaproveita a instância do fixture
+            _rig = new SkillRig(c => { c.Zeny = StartZeny; return c; }, Bash);
+        }
 
         [TearDown]
         public void TearDown()
@@ -85,7 +89,7 @@ namespace Uninarok.World.Tests
 
         // ---- ganhos (FR-15, T2.10) ----
 
-        [Test, Ignore("pending T2.10")]
+        [Test]
         public void Item_ThreeOfTheSame_AreOneLineWithNameAndAmount()
         {
             var chat = Chat;
@@ -98,7 +102,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("3", line.Text);
         }
 
-        [Test, Ignore("pending T2.10")]
+        [Test]
         public void Zeny_Gain_IsALineWithTheAmountGained_AndALossIsNot()
         {
             var chat = Chat;
@@ -115,8 +119,8 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, chat.Lines.Length);
         }
 
-        [TestCase(1, Ignore = "pending T2.10")]
-        [TestCase(2, Ignore = "pending T2.10")]
+        [TestCase(1)]
+        [TestCase(2)]
         public void Exp_PositiveGain_IsAnExpLine(int variable)
         {
             var chat = Chat;
@@ -128,7 +132,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("420", line.Text);
         }
 
-        [Test, Ignore("pending T2.10")]
+        [Test]
         public void Exp_ZeroOrLoss_HasNoLine()
         {
             var chat = Chat;
@@ -141,7 +145,7 @@ namespace Uninarok.World.Tests
 
         // ---- falhas (FR-15, T2.10) ----
 
-        [Test, Ignore("pending T2.10")]
+        [Test]
         public void PickupRefused_IsAnItemLine_WithTheTextOfTheNotice()
         {
             var chat = Chat;
@@ -163,7 +167,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(("Item", "m" + PickupMessages.MessageId(4)), (line.Category, line.Text));
         }
 
-        [Test, Ignore("pending T2.10")]
+        [Test]
         public void SkillRefused_IsASkillFailLine_WithTheReason()
         {
             var chat = Chat;
@@ -176,9 +180,9 @@ namespace Uninarok.World.Tests
         }
 
         // H4: emote (1), sentar (2) e sala (3) chegam como recusa da skill 1, com a mensagem 159 + BType.
-        [TestCase(1, Ignore = "pending T2.10")]
-        [TestCase(2, Ignore = "pending T2.10")]
-        [TestCase(3, Ignore = "pending T2.10")]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
         public void BasicSkillRefused_ShowsTheMessageOfTheType_AndDoesNotTouchTheCast(int btype)
         {
             var chat = Chat;
