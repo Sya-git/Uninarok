@@ -235,6 +235,12 @@ namespace Uninarok.World.UI.Chat
                 _roomCreate.Open();
                 return null;
             });
+            // FR-28: a janela só fecha quando o servidor tira o personagem da sala.
+            session.Chat.Commands.Add("/q", "sai da sala de chat", _ =>
+            {
+                session.Rooms.Leave();
+                return null;
+            });
             session.Chat.Log.Added += OnLineAdded;
             session.Chat.Whispered += OnWhispered;
             session.Chat.Announced += OnAnnounced;

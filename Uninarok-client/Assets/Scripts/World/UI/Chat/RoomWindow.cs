@@ -9,9 +9,10 @@ namespace Uninarok.World.UI.Chat
 {
     // SPEC-0022 FR-26, FR-27; PLAN-0022 4.2 e 4.7. A janela da sala em que se está: título, ocupação, membros com o dono em
     // destaque, mensagens e campo; o dono altera a sala pelo botão e, com o botão direito num membro, passa a liderança ou
-    // expulsa. Abre e fecha conforme OwnChatRooms.Current (o servidor pode ignorar o pedido de saída,
-    // então fechar a janela não diz nada). O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a
-    // que já está registrada. Thread principal.
+    // expulsa. Abre e fecha conforme OwnChatRooms.Current. O X e o Esc pedem a saída (FR-28); o servidor ignora o pedido de
+    // quem está morto, em troca ou vendendo, então a janela volta enquanto a sala não acaba: sem ela o personagem ficaria
+    // travado sem saber por quê. O gerente não remove janelas: um binder novo sobre o mesmo UiRoot reaproveita a que já
+    // está registrada. Thread principal.
     internal sealed class RoomWindow : IDisposable
     {
         const string Id = "chat.room";
@@ -100,7 +101,13 @@ namespace Uninarok.World.UI.Chat
 
                 _root.Windows.Open(_window);
             }
-            else if (room == null || _version == rooms.Version) return;
+            else if (room == null) return;
+            else
+            {
+                // Fechada pelo jogador e a sala continua: o pedido de saída ainda não foi (ou não será) atendido.
+                if (!_window.IsOpen) _root.Windows.Open(_window);
+                if (_version == rooms.Version) return;
+            }
 
             _version = rooms.Version;
             Draw(room);
@@ -134,8 +141,10 @@ namespace Uninarok.World.UI.Chat
         // A janela fica na camada, fechada: é por lá que o próximo dono a encontra.
         public void Dispose()
         {
-            _root.Windows.Close(_window);
+            // Antes de fechar: o fim do binder não é uma saída da sala.
             _root.Windows.Closed -= OnClosed;
+            _field.Blur();
+            _root.Windows.Close(_window);
         }
 
         void Draw(RoomSession room)
@@ -170,7 +179,11 @@ namespace Uninarok.World.UI.Chat
         // Uma janela escondida não perde o foco sozinha: as teclas iriam para um campo que não se vê.
         void OnClosed(UiWindow window)
         {
-            if (window == _window) _field.Blur();
+            if (window != _window) return;
+
+            _field.Blur();
+            // Sem sala (o fechamento veio do Sync) nada é enviado.
+            _rooms()?.Leave();
         }
     }
 }

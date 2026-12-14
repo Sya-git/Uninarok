@@ -751,6 +751,73 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(lines + 1, Lines.Count, "a recusa aparece no chat");
         }
 
+        // ---- saída e trava (T6.7) ----
+
+        [UnityTest]
+        public IEnumerator Room_Inside_AGroundClickDoesNotWalk_AndSlashQLeaves()
+        {
+            yield return InGameWithChat();
+            // Em batch mode o botão do mouse simulado não chega à ação: o andar ganha uma tecla nesta cópia das ações.
+            var walk = _input.Actions.FindAction("World/Walk");
+            walk.actionMap.Disable();
+            walk.AddBinding("<Keyboard>/p");
+            walk.actionMap.Enable();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var camera = Track(new GameObject("Camera")).AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            // Olha de cima uma célula vizinha do personagem, no meio da tela.
+            Assert.IsTrue(_rig.World.Session.Own.TryGet(out var model, out int slot));
+            camera.transform.SetPositionAndRotation(new Vector3(model[slot].CellX + 3.5f, 30f, model[slot].CellY + 0.5f),
+                Quaternion.Euler(90f, 0f, 0f));
+            var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Set(mouse.position, centre);
+            yield return JoinBobsRoom();
+            // A janela não pode estar sobre o ponto: o clique não andaria por outro motivo.
+            RoomWindow.style.left = 0f;
+            RoomWindow.style.top = 0f;
+            yield return Frames(5);
+            Assert.IsFalse(_input.Blocked(centre), "o centro é o mundo");
+            _rig.Client.ClearRecords();
+
+            yield return Tap(_keyboard.pKey);
+            Assert.AreEqual(0, Sent(PacketIds.REQUEST_MOVE), "FR-28: não anda");
+            Assert.AreEqual(AttackResult.Locked, _rig.World.Session.Combat.Attack(PlayerId, false), "FR-28: não ataca");
+
+            yield return Enter(RoomWindow.Q<TextField>(className: AuxFieldClass), "/q");
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_LEAVE));
+            Assert.AreEqual(0, Sent(PacketIds.GLOBAL_CHAT), "o comando não vira fala");
+            Assert.IsTrue(RoomWindow.IsOpen, "a sala só acaba com a resposta");
+
+            _rig.Client.Deliver(new ROOM_MEMBER_EXIT(Hex("0100" + Name24("") + "00")));
+            yield return Frames(5);
+            Assert.IsFalse(RoomWindow.IsOpen);
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_LEAVE), "fechar pela resposta não pede a saída de novo");
+            // O mesmo aperto, fora da sala, anda.
+            yield return Tap(_keyboard.pKey);
+            Assert.AreEqual(1, Sent(PacketIds.REQUEST_MOVE));
+        }
+
+        // O servidor ignora o pedido de quem está morto, em troca ou vendendo: a janela fica até a resposta.
+        [UnityTest]
+        public IEnumerator Room_XAndEsc_AskToLeave_AndTheWindowStaysUntilTheServerAnswers()
+        {
+            yield return InGameWithChat();
+            yield return JoinBobsRoom();
+            _rig.Client.ClearRecords();
+
+            yield return Click(RoomWindow.Q<Button>("window-close"));
+            Assert.AreEqual(1, Sent(PacketIds.ROOM_LEAVE), "FR-28: o X sai");
+            Assert.IsTrue(RoomWindow.IsOpen, "sem resposta a janela fica");
+
+            yield return Tap(_keyboard.escapeKey);
+            Assert.AreEqual(2, Sent(PacketIds.ROOM_LEAVE), "FR-28: o Esc sai");
+            Assert.IsTrue(RoomWindow.IsOpen);
+
+            yield return RemoveChat();
+            Assert.AreEqual(2, Sent(PacketIds.ROOM_LEAVE), "o fim do binder não é uma saída");
+            Assert.IsNotNull(_rig.World.Session.Rooms.Current);
+        }
+
         // ---- anúncio (T4.11) ----
 
         Label Announcement

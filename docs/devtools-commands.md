@@ -18,7 +18,7 @@ Os comandos, de jogo e de dev, são digitados no campo de mensagem do chat (SPEC
 
 ### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`), o de criar sala (`/chat`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`), os de sala (`/chat`, `/q`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
 
 | Comando | Faz | Status |
 |---|---|---|
@@ -41,6 +41,7 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/bv <0-127>`, `/v <0-127>` | Volume da música e dos efeitos (SPEC-0022 FR-19). | planned |
 | `/emotion` e um por emote (`/!`, `/?`, `/ho` etc.) | Abre a lista de emotes; faz o emote (SPEC-0022 FR-21). | planned |
 | `/chat` | Abre a criação de sala de chat, a mesma janela de `Alt+C` (SPEC-0022 FR-23); dentro de uma sala não abre. | implemented (toda build) |
+| `/q` | Sai da sala de chat (SPEC-0022 FR-28); fora de uma, nada faz. | implemented (toda build) |
 | `/savechat` | Salva a aba atual em um arquivo de texto e diz onde (SPEC-0022 FR-30). | planned |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
