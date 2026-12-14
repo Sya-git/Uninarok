@@ -13,13 +13,14 @@ namespace Uninarok.World
     /// O inventário do personagem próprio (SPEC-0026; PLAN-0026 4.2), da sessão, mantido entre mapas. O estado só muda pelo
     /// que o servidor diz: um pedido só envia o pacote, e a recusa não muda nada (FR-10). Entre <c>0x0B08</c> e <c>0x0B0B</c> <see cref="Version"/> não sobe com as listas (D4). Sem alocação
     /// nos tratadores (as listas alocam ao decodificar). Thread principal.
-    /// Stubs da T2.1 restantes: identificação (T2.6).
     /// </summary>
     public sealed class OwnInventory
     {
         public const int FirstIndex = 2, Capacity = 200, BaseLimit = 100;
         const int MaxPercent = 100;
         const byte EquipSucceeded = 0;
+        const byte IdentifySucceeded = 0;
+        const int IdentifySkill = 40; // MC_IDENTIFY
 
         /// <summary>Uma posição por índice do servidor, a partir de <see cref="FirstIndex"/>; nula: vazia.</summary>
         readonly InventoryItem?[] _entries = new InventoryItem?[Capacity];
@@ -28,6 +29,7 @@ namespace Uninarok.World
         readonly INetworkClient _client;
         readonly NetworkFlow _flow;
         bool _listing; // entre 0x0B08 e 0x0B0B do inventário
+        ushort[] _identifyList;
 
         readonly PacketHandler<INVENTORY_START> _onListStart;
         readonly PacketHandler<INVENTORY_LIST_NORMAL> _onListNormal;
@@ -42,6 +44,9 @@ namespace Uninarok.World
         readonly PacketHandler<ITEM_FAVORITE_ACK> _onFavorite;
         readonly PacketHandler<INVENTORY_EXPANSION_INFO> _onExpansion;
         readonly PacketHandler<OVERWEIGHT_PERCENT_INFO> _onOverweight;
+        readonly PacketHandler<ITEM_SKILL> _onItemSkill;
+        readonly PacketHandler<IDENTIFY_LIST> _onIdentifyList;
+        readonly PacketHandler<IDENTIFY_ACK> _onIdentified;
 
         internal OwnInventory(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -61,6 +66,9 @@ namespace Uninarok.World
             _onFavorite = OnFavorite;
             _onExpansion = OnExpansion;
             _onOverweight = OnOverweight;
+            _onItemSkill = OnItemSkill;
+            _onIdentifyList = OnIdentifyList;
+            _onIdentified = OnIdentified;
         }
 
         /// <summary>Muda quando o que se mostra muda.</summary>
@@ -159,14 +167,32 @@ namespace Uninarok.World
         static bool CanWear(in InventoryItem item) => item.Equippable && item.Identified && !item.Damaged && item.WornAt == 0;
 
         /// <summary>Nulo: nenhuma lista aberta (FR-16).</summary>
-        public IReadOnlyList<ushort> IdentifyList => null;
+        public IReadOnlyList<ushort> IdentifyList => _identifyList;
         /// <summary>Lista recebida, trocada ou encerrada.</summary>
-        public event Action IdentifyChanged { add { } remove { } }
-        /// <summary><c>0x0178</c>; só índice da lista; encerra a lista.</summary>
-        public bool ChooseIdentify(ushort index) => false;
-        /// <summary>Encerra; em jogo, envia <c>0x0178</c> com -1.</summary>
+        public event Action IdentifyChanged;
+
+        /// <summary><c>0x0178</c>; só índice da lista, em jogo; encerra a lista. Falso: nada foi enviado.</summary>
+        public bool ChooseIdentify(ushort index)
+        {
+            if (_identifyList == null || Array.IndexOf(_identifyList, index) < 0 || _flow.State != FlowState.InGame ||
+                !_client.Send(new IDENTIFY_SELECT((short)index))) return false;
+            EndIdentify();
+            return true;
+        }
+
+        /// <summary>Encerra a lista aberta; em jogo, envia <c>0x0178</c> com -1 (H8). Sem lista, não faz nada.</summary>
         public void CancelIdentify()
         {
+            if (_identifyList == null) return;
+            if (_flow.State == FlowState.InGame) _client.Send(new IDENTIFY_SELECT(IDENTIFY_SELECT.Cancel));
+            EndIdentify();
+        }
+
+        void EndIdentify()
+        {
+            if (_identifyList == null) return;
+            _identifyList = null;
+            IdentifyChanged?.Invoke();
         }
 
         internal void Register(Subscriptions subscriptions)
@@ -184,6 +210,9 @@ namespace Uninarok.World
             subscriptions.Add(_onFavorite);
             subscriptions.Add(_onExpansion);
             subscriptions.Add(_onOverweight);
+            subscriptions.Add(_onItemSkill);
+            subscriptions.Add(_onIdentifyList);
+            subscriptions.Add(_onIdentified);
         }
 
         internal void Reset()
@@ -193,6 +222,7 @@ namespace Uninarok.World
             Limit = BaseLimit;
             OverweightPercent = 0;
             Version++;
+            EndIdentify();
         }
 
         // ---- listas (H1): só o inventário; carrinho e armazém usam os mesmos pacotes ----
@@ -286,6 +316,27 @@ namespace Uninarok.World
         {
             OverweightPercent = (int)Math.Min(p.Percent, MaxPercent);
             Version++;
+        }
+
+        // ---- identificação (FR-16; PLAN-0026 4.11) ----
+
+        // H7: a lupa manda o cliente pedir a skill; a lista só vem depois desse pedido.
+        void OnItemSkill(in ITEM_SKILL p)
+        {
+            if (p.SkillId == IdentifySkill) _session.SkillUse.UseFromItem(p.SkillId, p.Level);
+            else Debug.Log($"[Inventory] skill {p.SkillId} vinda de item não é suportada");
+        }
+
+        void OnIdentifyList(in IDENTIFY_LIST p)
+        {
+            _identifyList = p.Indices;
+            IdentifyChanged?.Invoke();
+        }
+
+        // H8: o cancelamento responde com índice 0xFFFF e resultado 1.
+        void OnIdentified(in IDENTIFY_ACK p)
+        {
+            if (p.Result == IdentifySucceeded && TryGet(p.Index, out var item)) Change(item.With(identified: true));
         }
 
         void Subtract(ushort index, ushort amount)

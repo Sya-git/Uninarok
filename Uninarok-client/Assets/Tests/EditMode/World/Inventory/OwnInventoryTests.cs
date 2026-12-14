@@ -637,7 +637,6 @@ namespace Uninarok.World.Tests
         // ---- identificação (T2.6) ----
 
         [Test]
-        [Ignore("pending T2.6")]
         public void ItemSkill_Identify_AsksForTheSkillOnSelf()
         {
             Fill();
@@ -648,7 +647,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void ItemSkill_OfAnotherSkill_SendsNothing_AndLogsOnce()
         {
             _logs.Clear();
@@ -660,7 +658,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void IdentifyList_IsPublished_AndReplaced()
         {
             Fill();
@@ -678,7 +675,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void ChooseIdentify_SendsAnIndexOfTheList_AndEndsIt()
         {
             Fill();
@@ -698,7 +694,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void CancelIdentify_SendsMinusOne_AndEndsTheList()
         {
             Fill();
@@ -714,7 +709,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void CancelIdentify_OutOfGame_SendsNothing()
         {
             Fill();
@@ -729,7 +723,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void IdentifyAck_MarksTheItem_OnSuccessOnly()
         {
             Fill();
@@ -748,7 +741,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T2.6")]
         public void Reset_ForgetsTheIdentifyList()
         {
             Fill();
