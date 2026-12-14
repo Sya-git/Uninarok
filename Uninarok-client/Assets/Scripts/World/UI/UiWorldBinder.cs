@@ -16,6 +16,8 @@ namespace Uninarok.World.UI
     {
         // SPEC-0022: classe de todo campo de chat; com um deles focado, os atalhos sem letra nem número continuam valendo.
         internal const string ChatFieldClass = "ui-chat-field";
+        // FR-33: os campos de 1:1 e de sala têm também esta: com um deles focado, a conversa de NPC não fica com as teclas.
+        internal const string AuxChatFieldClass = "ui-chat-field--aux";
 
         public UiRoot Root;
         public OwnInput Input;

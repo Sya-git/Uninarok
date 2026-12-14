@@ -15,14 +15,17 @@ namespace Uninarok.World.UI.Chat
 
         // As linhas enviadas, da mais antiga à mais nova. Nulo no campo sem histórico.
         readonly Func<IReadOnlyList<string>> _sent;
+        // FR-10: o que o Tab faz; nulo no campo que não tem par.
+        readonly Action _tab;
         // Quantas linhas atrás da mais nova está no campo (0: o rascunho), o texto posto pelas setas e o que havia antes delas.
         int _back;
         string _shown, _draft;
 
-        public ChatFieldKeys(Func<bool> npcDialogOpen = null, Func<IReadOnlyList<string>> sent = null)
+        public ChatFieldKeys(Func<bool> npcDialogOpen = null, Func<IReadOnlyList<string>> sent = null, Action tab = null)
         {
             _npcDialogOpen = npcDialogOpen;
             _sent = sent;
+            _tab = tab;
         }
 
         protected override void RegisterCallbacksOnTarget()
@@ -51,6 +54,9 @@ namespace Uninarok.World.UI.Chat
                 case KeyCode.KeypadEnter:
                 case KeyCode.Escape:
                 case KeyCode.Tab:
+                    swallow = true;
+                    _tab?.Invoke();
+                    break;
                 case KeyCode.PageUp:
                 case KeyCode.PageDown:
                     swallow = true;

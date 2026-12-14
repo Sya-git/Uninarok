@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
@@ -38,6 +39,7 @@ namespace Uninarok.World.UI.Chat
 
         ChatWindowView _view;
         ChatTabs _tabs;
+        WhisperWindows _whispers;
         PlayerPrefsChatPrefs _prefs;
         InputAction _heightAction, _scrollAction;
         float[] _heights;
@@ -55,6 +57,9 @@ namespace Uninarok.World.UI.Chat
             get => !Prefs.Hidden;
             set => Prefs.Hidden = !value;
         }
+
+        /// <summary>FR-11: abre a conversa 1:1 com <paramref name="name"/>; já aberta, vem à frente.</summary>
+        public void OpenWhisper(string name) => _whispers?.Open(name);
 
         // O PlayerPrefs não pode ser lido na construção do componente.
         PlayerPrefsChatPrefs Prefs => _prefs ??= new PlayerPrefsChatPrefs();
@@ -84,8 +89,10 @@ namespace Uninarok.World.UI.Chat
                 dragged => _view.Resize(ClampHeight(dragged)), SaveHeight));
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
-            _view.Message.AddManipulator(new ChatFieldKeys(() => _listened != null && _listened.NpcDialog.IsOpen,
-                () => _listened?.Chat.SentLines));
+            _whispers = new WhisperWindows(Root, Style, Send, SentLines);
+            _view.RecipientsButton.clicked += ShowRecipients;
+            _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
+            _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
             World.WorldLeft += OnWorldLeft;
             Ui.LettersReserved = () => AlwaysFocused;
             // As pilhas não têm remoção: o registro é um só, e os tratadores consultam o estado.
@@ -145,12 +152,18 @@ namespace Uninarok.World.UI.Chat
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
             session.Chat.UseCommandSources(() => World.GetComponents<IChatCommandSource>());
             session.Chat.Log.Added += OnLineAdded;
+            session.Chat.Whispered += OnWhispered;
             _tabs.Attach(session.Chat.Log);
         }
 
         void Unlisten()
         {
-            if (_listened != null) _listened.Chat.Log.Added -= OnLineAdded;
+            if (_listened != null)
+            {
+                _listened.Chat.Log.Added -= OnLineAdded;
+                _listened.Chat.Whispered -= OnWhispered;
+            }
+
             _listened = null;
         }
 
@@ -160,6 +173,9 @@ namespace Uninarok.World.UI.Chat
             // Sai a descartada pelo anel e, depois de um Reset, o que era do personagem anterior.
             _view.Add(line, _listened.Chat.Log.Tabs[tab].Lines.Count);
         }
+
+        // FR-11: o sussurro também vai para a conversa 1:1 do nome.
+        void OnWhispered(string name, ChatLine line, bool received) => _whispers.Add(name, line);
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
         string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
@@ -223,7 +239,28 @@ namespace Uninarok.World.UI.Chat
             _view.SavePosition();
         }
 
+        // ---- sussurro ----
+
+        // FR-10: escolher um destinatário preenche o campo e não abre a 1:1 (D12).
+        void ShowRecipients()
+        {
+            var items = new List<UiMenuItem>();
+            if (_listened != null)
+            {
+                foreach (string name in _listened.Chat.RecentTargets)
+                    items.Add(new UiMenuItem(name, () => _view.Recipient.value = name));
+            }
+
+            UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
+        }
+
+        void Send(string text, string whisperTo) => _listened?.Chat.Submit(text, whisperTo);
+
+        IReadOnlyList<string> SentLines() => _listened?.Chat.SentLines;
+
         // ---- teclado ----
+
+        bool NpcDialogOpen() => _listened != null && _listened.NpcDialog.IsOpen;
 
         // FR-2: um só tratador para o Enter nos campos de chat (PLAN-0022 4.5).
         bool OnSubmit()
@@ -234,6 +271,14 @@ namespace Uninarok.World.UI.Chat
                 SendOrLeave();
                 return true;
             }
+            // O nome digitado, o Enter leva à mensagem.
+            if (focused == _view.Recipient)
+            {
+                _view.Message.Focus();
+                return true;
+            }
+            // O campo de 1:1 vale também com a janela do chat escondida.
+            if (_whispers.TrySubmit(focused)) return true;
             if (focused != null || !_view.Shown) return false;
 
             _view.Message.Focus();
@@ -251,14 +296,16 @@ namespace Uninarok.World.UI.Chat
             }
 
             _view.Message.value = string.Empty;
-            _listened?.Chat.Submit(text, null);
+            Send(text, _view.Recipient.value.Trim());
         }
 
         bool OnEscape()
         {
             // FR-33: no sempre focado o Esc age como fora do campo e não tira o foco.
-            if (AlwaysFocused || FocusedTextField() != _view.Message) return false;
-            _view.Message.Blur();
+            if (AlwaysFocused) return false;
+            VisualElement focused = FocusedTextField();
+            if (focused != _view.Message && focused != _view.Recipient) return false;
+            focused.Blur();
             return true;
         }
 
@@ -282,6 +329,9 @@ namespace Uninarok.World.UI.Chat
             UiContextMenu.Hide();
             _view.Message.Blur();
             _view.Message.value = string.Empty;
+            _view.Recipient.Blur();
+            _view.Recipient.value = string.Empty;
+            _whispers.Reset();
         }
 
         void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
@@ -311,6 +361,7 @@ namespace Uninarok.World.UI.Chat
             if (World != null) World.WorldLeft -= OnWorldLeft;
             if (Ui != null) Ui.LettersReserved = null;
             Unlisten();
+            _whispers.Dispose();
             _view.Root.RemoveFromHierarchy();
         }
 

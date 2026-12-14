@@ -10,6 +10,7 @@ using UnityEngine.UIElements;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
+using Uninarok.World.UI;
 using Uninarok.World.Chat;
 
 namespace Uninarok.World.PlayTests
@@ -420,7 +421,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- sussurro e 1:1 (T4.8) ----
 
-        [UnityTest, Ignore("pending T4.8")]
+        [UnityTest]
         public IEnumerator Whisper11_TheReplyShowsInTheSameWindow_AndOpeningAgainBringsItToTheFront()
         {
             yield return InGameWithChat();
@@ -461,7 +462,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.DoesNotContain(LinesOf(Conversation()), "( De Bob ) : resposta");
         }
 
-        [UnityTest, Ignore("pending T4.8")]
+        [UnityTest]
         public IEnumerator Whisper_ToAnOfflineName_ShowsTheWarning_InTheMainWindowAndInThe11()
         {
             yield return InGameWithChat();
@@ -483,7 +484,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(before + 1, LinesOf(Conversation()).Count, "o aviso também na 1:1");
         }
 
-        [UnityTest, Ignore("pending T4.8")]
+        [UnityTest]
         public IEnumerator Tab_AlternatesBetweenRecipientAndMessage()
         {
             yield return InGameWithChat();
@@ -498,7 +499,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(HasFocus(message));
         }
 
-        [UnityTest, Ignore("pending T4.8")]
+        [UnityTest]
         public IEnumerator RecipientsButton_ListsTheLastTargets_AndChoosingOneDoesNotOpenThe11()
         {
             yield return InGameWithChat();
@@ -517,6 +518,33 @@ namespace Uninarok.World.PlayTests
 
             Assert.AreEqual("Alice", RecipientField.value);
             Assert.IsTrue(Conversation() == null || !Conversation().IsOpen, "D12: não abre a 1:1");
+        }
+
+        // FR-33: a conversa de NPC fica com Enter, Espaço e setas, salvo com o campo de 1:1 focado.
+        [UnityTest]
+        public IEnumerator Whisper11_WithAnNpcDialogOpen_EnterGoesToTheFocusedField()
+        {
+            yield return InGameWithChat();
+            var go = Track(new GameObject("Npc Dialog Binder"));
+            go.SetActive(false);
+            var npc = go.AddComponent<NpcDialogBinder>();
+            npc.World = _rig.World;
+            npc.Input = _input;
+            npc.Root = _root;
+            npc.Ui = _ui;
+            go.SetActive(true);
+            yield return Frames(5);
+            yield return OpenWhisper("Bob");
+            const uint npcId = 110000001;
+            _rig.Client.Deliver(new NPC_DIALOG_TEXT(Hex(Le(npcId) + Chars("oi") + "00")));
+            _rig.Client.Deliver(new NPC_DIALOG_NEXT(Hex(Le(npcId))));
+            yield return Frames(5);
+            var field = Conversation().Q<TextField>(className: AuxFieldClass);
+
+            yield return Enter(field, "daqui");
+
+            Assert.AreEqual(1, Sent(PacketIds.WHISPER_SEND));
+            Assert.AreEqual(0, Sent(PacketIds.NPC_NEXT_REQUEST), "a conversa não avança");
         }
 
         // ---- anúncio (T4.11) ----

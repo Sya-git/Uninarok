@@ -139,6 +139,37 @@
     margin: 0;
 }
 
+/* FR-10: o destinatário, à esquerda, e o botão dos últimos destinatários. */
+.chat-window__recipient {
+    flex-grow: 0;
+    width: 96px;
+}
+
+.chat-window__recipients {
+    width: 14px;
+    height: 18px;
+    min-width: 0;
+    margin: 0 3px 0 1px;
+    padding: 0;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+}
+
+/* FR-11: a conversa 1:1. O fundo escuro mantém legíveis as cores das linhas. */
+.chat-whisper {
+    width: 320px;
+}
+
+.chat-whisper__history {
+    height: 160px;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+.chat-whisper__field {
+    flex-grow: 0;
+    margin: 3px;
+}
+
 .chat-window__field #unity-text-input {
     min-height: 0;
     padding: 0 3px;
