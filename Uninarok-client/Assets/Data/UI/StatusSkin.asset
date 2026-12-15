@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6086f288c2f2639468b1ba37a229e254, type: 3}
+  m_Name: StatusSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.StatusSkin
+  Background: {fileID: 21300000, guid: 650a5f03167039e4c8590b024cb70fe8, type: 3}
+  Background0: {fileID: 21300000, guid: 7238884efd39db2409db1121928c5d42, type: 3}
+  ExpandedBackground: {fileID: 21300000, guid: b9a7d3a0298ddb94bbc3e6df71896fa2, type: 3}
+  PlusNormal: {fileID: 21300000, guid: 3b22e04c34332c94ebff382d994c2ed2, type: 3}
+  PlusOver: {fileID: 21300000, guid: cfa71c600ae8ef44fa11228dc267cc47, type: 3}
+  PlusPress: {fileID: 21300000, guid: 40584b5471f47194382765d7083aae02, type: 3}
+  PlusDisable: {fileID: 21300000, guid: f6177ee1a14962c42ad691b20a3f5e12, type: 3}

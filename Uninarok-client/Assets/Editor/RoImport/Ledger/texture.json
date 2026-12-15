@@ -2557,6 +2557,15 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/statwin0_bg.bmp",
+            "SourceHash": "09ee140a2b0f02845b26d3696188125a58faac73b46f7459bc196d1d973dc500",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/statwin0_bg.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/sys_base_off.bmp",
             "SourceHash": "6e034857edf7ef21ab189dd2c45722a4e42ee6ba493c75286a629f57ee0c991a",
             "Rules": 2,
@@ -147372,6 +147381,24 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/skilldelayinfo/btn_sd_pressed.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/statuswnd/w_ex_statwin_bg.bmp",
+            "SourceHash": "ff2dc666af1597b4fe982915b3b6c907f267a5bb557d959f0161544c13f52c62",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/statuswnd/w_ex_statwin_bg.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/statuswnd/w_statwin_bg.bmp",
+            "SourceHash": "0ba26a4248ec8bacee1e9962003e0099feb05688678a6313443637df87ced109",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/statuswnd/w_statwin_bg.png"
             ],
             "Dependencies": []
         },
