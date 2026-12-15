@@ -188,9 +188,12 @@ namespace Uninarok.World.PlayTests
 
             var skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
             var skillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
-            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Skills/SkillWindow.uss");
             names ??= id => id == DecAgi ? LongName : "Skill " + id;
-            _view = new SkillWindowView(skin, skillSkin, style, null, names);
+            _view = new SkillWindowView(skin, skillSkin, style,
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillWindow.uxml"),
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillCell.uxml"),
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillRow.uxml"), null, names);
             _view.Bind(_model);
             _manager.Add(_view.Window, new Vector2(40f, 20f));
             _manager.Open(_view.Window);
@@ -508,7 +511,10 @@ namespace Uninarok.World.PlayTests
             _created.Add(go);
             go.SetActive(false);
             var binder = go.AddComponent<SkillWindowBinder>();
-            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Skills/SkillWindow.uss");
+            binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillWindow.uxml");
+            binder.CellTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillCell.uxml");
+            binder.RowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillRow.uxml");
             binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),
                 actions.FindAction("World/SkillWindow"), () => _hotkeysAllowed, new MemoryLevelStore());

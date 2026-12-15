@@ -25,6 +25,9 @@ namespace Uninarok.World.UI
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // SkillWindow.uss
         public SkillWindowSkin SkillSkin; // Data/UI/SkillWindowSkin.asset
+        public VisualTreeAsset WindowTree;   // SkillWindow.uxml
+        public VisualTreeAsset CellTree;     // SkillCell.uxml
+        public VisualTreeAsset RowTree;      // SkillRow.uxml
         public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // em fração da tela
         public SkillDescriptionAsset Descriptions;   // Data/Skills/SkillDescriptions.asset (PLAN-0019 4.10)
 
@@ -133,7 +136,7 @@ namespace Uninarok.World.UI
             _model = new SkillWindowModel(_testSources ? _testStore : new PlayerPrefsSkillLevelStore());
             if (!_testSources) _icons = new SkillIconCache();
             UiSkin skin = _testSources ? _testSkin : Root.Skin;
-            _view = new SkillWindowView(skin, SkillSkin, Style, _icons, NameOf, Root != null ? Root.Drag : null);
+            _view = new SkillWindowView(skin, SkillSkin, Style, WindowTree, CellTree, RowTree, _icons, NameOf, Root != null ? Root.Drag : null);
             _view.Bind(_model);
             if (!_testSources || _testModeStore) _modeStore = new PlayerPrefsSkillWindowModeStore();
 

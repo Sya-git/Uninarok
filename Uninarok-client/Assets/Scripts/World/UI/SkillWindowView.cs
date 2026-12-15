@@ -11,6 +11,7 @@ namespace Uninarok.World.UI
     /// com os pontos, Aplicar e Resetar, e um tooltip de um só <see cref="Label"/>. Só desenha o <see cref="SkillWindowModel"/> e repassa
     /// os eventos a ele. Thread principal. As células e os rótulos nascem uma vez; <see cref="Refresh"/> só escreve o que mudou.
     /// O modo lista (FR-9, <see cref="Mode"/>) usa as mesmas abas, rodapé e eventos, com <see cref="SkillRowView"/> no lugar das células.
+    /// A hierarquia vem de SkillWindow.uxml, SkillCell.uxml e SkillRow.uxml.
     /// </summary>
     public sealed class SkillWindowView
     {
@@ -28,6 +29,7 @@ namespace Uninarok.World.UI
         }
 
         readonly SkillWindowSkin _skin;
+        readonly VisualTreeAsset _cellTree, _rowTree;
         readonly SkillIconCache _icons;
         readonly Func<int, string> _names;
         readonly TabView _tabs;
@@ -43,11 +45,16 @@ namespace Uninarok.World.UI
         int _shownVersion = -1, _shownIconVersion = -1;
         bool _tabsReady;
 
-        public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names,
-            UiIconDrag drag = null)
+        public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, VisualTreeAsset windowTree,
+            VisualTreeAsset cellTree, VisualTreeAsset rowTree, SkillIconCache icons, Func<int, string> names, UiIconDrag drag = null)
         {
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (cellTree == null) throw new ArgumentNullException(nameof(cellTree));
+            if (rowTree == null) throw new ArgumentNullException(nameof(rowTree));
             _drag = drag;
             _skin = skillSkin;
+            _cellTree = cellTree;
+            _rowTree = rowTree;
             _icons = icons;
             _names = names ?? throw new ArgumentNullException(nameof(names));
 
@@ -55,54 +62,42 @@ namespace Uninarok.World.UI
             Window.AddToClassList("skill-window");
             if (style != null) Window.styleSheets.Add(style);
 
-            _tabs = new TabView { name = "skill-tabs" };
-            _tabs.AddToClassList("skill-tabs");
+            TemplateContainer template = windowTree.CloneTree();
             // Bordas laterais de 3 px (cinza, branco, cinza) do corpo, que o cliente original desenha em código; ficam sob o conteúdo.
-            LeftBorder = SideBorder("skill-border-left", "skill-border--left");
-            RightBorder = SideBorder("skill-border-right", "skill-border--right");
+            LeftBorder = template.Q("skill-border-left");
+            RightBorder = template.Q("skill-border-right");
+            _tabs = template.Q<TabView>("skill-tabs");
+            // FR-8: o personagem sentado no canto inferior esquerdo; quem o desenha é o SkillWindowPortrait (PLAN-0019 4.8).
+            PortraitImage = template.Q<Image>("skill-portrait");
+            PortraitImage.scaleMode = ScaleMode.StretchToFill;
+            _tooltip = template.Q<Label>("skill-tooltip");
+            // O rodapé é o da base (a imagem skill_botbar); os controles ficam por cima dela.
+            VisualElement bar = template.Q("skill-footer");
+
             Window.Content.Add(LeftBorder);
             Window.Content.Add(RightBorder);
             Window.Content.Add(_tabs);
-            AddPool(SkillTab.First, "1\na");
-            AddPool(SkillTab.Second, "2\na");
-            AddPool(SkillTab.Etc, "E\nt\nc");
+            Window.Content.Add(PortraitImage);
+            Window.Content.Add(_tooltip);
+            Window.Q("window-footer").Add(bar);
+
+            InitPool(SkillTab.First);
+            InitPool(SkillTab.Second);
+            InitPool(SkillTab.Etc);
             _tabs.activeTabChanged += OnActiveTabChanged;
             // T7.2: os cabeçalhos ficam fora da borda esquerda; reparentados para a janela, saem da área do TabView (que cortava x < 0).
             TabHeaders = _tabs.Q(className: "unity-tab-view__header-container");
             TabHeaders.AddToClassList("skill-tab-headers");
             Window.Add(TabHeaders);
 
-            // FR-8: o personagem sentado no canto inferior esquerdo; quem o desenha é o SkillWindowPortrait (PLAN-0019 4.8).
-            PortraitImage = new Image { name = "skill-portrait", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill };
-            PortraitImage.AddToClassList("skill-portrait");
-            Window.Content.Add(PortraitImage);
-
-            _tooltip = new Label { name = "skill-tooltip", pickingMode = PickingMode.Ignore };
-            _tooltip.AddToClassList("skill-tooltip");
-            Window.Content.Add(_tooltip);
-
-            // O rodapé é o da base (a imagem skill_botbar); os controles ficam por cima dela.
-            VisualElement footer = Window.Q("window-footer");
-            var bar = new VisualElement { name = "skill-footer" };
-            bar.AddToClassList("skill-footer");
-            footer.Add(bar);
-
-            var points = new VisualElement { name = "skill-points", pickingMode = PickingMode.Ignore };
-            points.AddToClassList("skill-footer__points");
-            _prefix = Text(points, "skill-points-prefix", "Pontos de Habilidade: ");   // o espaço rígido: o UI Toolkit descarta o espaço final de um Label
-            _remaining = Text(points, "skill-points-remaining", string.Empty);
-            _pendingText = Text(points, "skill-points-pending", string.Empty);
-            _pendingText.AddToClassList("skill-footer__pending");
-            _total = Text(points, "skill-points-total", string.Empty);
-            bar.Add(points);
-
-            var buttons = new VisualElement { name = "skill-buttons" };
-            buttons.AddToClassList("skill-footer__buttons");
-            _apply = new SkillButton(skillSkin, "Aplicar", "skill-button--apply", OnApply) { name = "skill-apply" };
-            _reset = new SkillButton(skillSkin, "Resetar", "skill-button--reset", OnReset) { name = "skill-reset" };
-            buttons.Add(_apply);
-            buttons.Add(_reset);
-            bar.Add(buttons);
+            _prefix = bar.Q<Label>("skill-points-prefix");
+            _remaining = bar.Q<Label>("skill-points-remaining");
+            _pendingText = bar.Q<Label>("skill-points-pending");
+            _total = bar.Q<Label>("skill-points-total");
+            _apply = bar.Q<SkillButton>("skill-apply");
+            _reset = bar.Q<SkillButton>("skill-reset");
+            _apply.Init(skillSkin, OnApply);
+            _reset.Init(skillSkin, OnReset);
             _apply.Enabled = false;
             _reset.Enabled = false;
         }
@@ -126,14 +121,6 @@ namespace Uninarok.World.UI
 
         internal VisualElement LeftBorder { get; }
         internal VisualElement RightBorder { get; }
-
-        static VisualElement SideBorder(string borderName, string sideClass)
-        {
-            var border = new VisualElement { name = borderName, pickingMode = PickingMode.Ignore };
-            border.AddToClassList("skill-border");
-            border.AddToClassList(sideClass);
-            return border;
-        }
 
         /// <summary>FR-8: onde o personagem da janela é mostrado (a área de 56 × 80, embaixo à esquerda).</summary>
         public Image PortraitImage { get; }
@@ -195,35 +182,16 @@ namespace Uninarok.World.UI
             return table[n] ??= make(n);
         }
 
-        static Label Text(VisualElement parent, string labelName, string text)
-        {
-            var label = new Label(text) { name = labelName, pickingMode = PickingMode.Ignore };
-            label.AddToClassList("skill-footer__text");
-            parent.Add(label);
-            return label;
-        }
-
         // ---- montagem ----
 
-        void AddPool(SkillTab tab, string title)
+        void InitPool(SkillTab tab)
         {
-            var pool = new TabPool { Tab = new Tab(title) { name = "skill-tab-" + tab } };
+            var pool = new TabPool { Tab = _tabs.Q<Tab>("skill-tab-" + tab) };
             pool.Tab.tabHeader.AddToClassList("skill-tab");
-            pool.Scroll = new ScrollView(ScrollViewMode.Vertical) { name = "skill-grid-" + tab };
-            pool.Scroll.AddToClassList("skill-grid");
-            pool.Scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            pool.Tab.Add(pool.Scroll);
-
+            pool.Scroll = pool.Tab.Q<ScrollView>("skill-grid-" + tab);
             // A lista (FR-9): rolagem vertical com a barra sempre visível, desenhada em USS.
-            pool.ListScroll = new ScrollView(ScrollViewMode.Vertical) { name = "skill-list-" + tab };
-            pool.ListScroll.AddToClassList("skill-list");
-            pool.ListScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            pool.ListScroll.verticalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
-            pool.ListScroll.style.display = DisplayStyle.None;
+            pool.ListScroll = pool.Tab.Q<ScrollView>("skill-list-" + tab);
             StyleScroller(pool.ListScroll.verticalScroller);
-            pool.Tab.Add(pool.ListScroll);
-
-            _tabs.Add(pool.Tab);
             _pools[(int)tab] = pool;
         }
 
@@ -309,7 +277,8 @@ namespace Uninarok.World.UI
             // O pool só muda quando o número de células muda.
             while (pool.Cells.Count < count)
             {
-                var cell = new SkillCellView(this, _skin, tab, pool.Cells.Count);
+                SkillCellView cell = _cellTree.CloneTree().Q<SkillCellView>();
+                cell.Init(this, _skin, tab, pool.Cells.Count);
                 pool.Cells.Add(cell);
                 pool.Scroll.contentContainer.Add(cell);
             }
@@ -339,7 +308,8 @@ namespace Uninarok.World.UI
             int count = _model.RowCount(tab);
             while (pool.Rows.Count < count)
             {
-                var row = new SkillRowView(this, _skin, tab);
+                SkillRowView row = _rowTree.CloneTree().Q<SkillRowView>();
+                row.Init(this, _skin, tab);
                 pool.Rows.Add(row);
                 pool.ListScroll.contentContainer.Add(row);
             }
@@ -451,70 +421,6 @@ namespace Uninarok.World.UI
             if (_model == null || !_reset.Enabled) return;
             _model.ResetPending();
             Refresh();
-        }
-
-        /// <summary>Botão de texto em três partes (esquerda, meio, direita) por estado; sem as imagens, um quadro desenhado (FR-3).</summary>
-        sealed class SkillButton : VisualElement
-        {
-            readonly Sprite[][] _states;   // normal, ponteiro em cima, pressionado, desabilitado
-            readonly VisualElement[] _pieces = new VisualElement[3];
-            readonly Action _clicked;
-            bool _over, _down, _enabled = true;
-
-            public SkillButton(SkillWindowSkin skin, string text, string sizeClass, Action clicked)
-            {
-                _clicked = clicked;
-                AddToClassList("skill-button");
-                AddToClassList(sizeClass);
-                if (skin != null && Complete(skin.ButtonNormal))
-                {
-                    _states = new[] { skin.ButtonNormal, Or(skin.ButtonOver, skin.ButtonNormal), Or(skin.ButtonPressed, skin.ButtonNormal), Or(skin.ButtonDisabled, skin.ButtonNormal) };
-                    AddToClassList("skill-button--skinned");
-                    for (int i = 0; i < 3; i++)
-                    {
-                        _pieces[i] = new VisualElement { pickingMode = PickingMode.Ignore };
-                        _pieces[i].AddToClassList("skill-button__piece");
-                        if (i == 1) _pieces[i].style.flexGrow = 1f;
-                        Add(_pieces[i]);
-                    }
-                }
-                var label = new Label(text) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("skill-button__label");
-                Add(label);
-
-                RegisterCallback<PointerEnterEvent>(_ => { _over = true; Paint(); });
-                RegisterCallback<PointerLeaveEvent>(_ => { _over = false; _down = false; Paint(); });
-                RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) { _down = true; Paint(); } });
-                RegisterCallback<PointerUpEvent>(_ => { _down = false; Paint(); });
-                RegisterCallback<ClickEvent>(e => { if (e.button == 0 && _enabled) _clicked(); });
-                Paint();
-            }
-
-            public bool Enabled
-            {
-                get => _enabled;
-                set
-                {
-                    if (_enabled == value) return;
-                    _enabled = value;
-                    EnableInClassList("skill-button--disabled", !value);
-                    Paint();
-                }
-            }
-
-            static bool Complete(Sprite[] s) => s != null && s.Length >= 3 && s[0] != null && s[1] != null && s[2] != null;
-            static Sprite[] Or(Sprite[] s, Sprite[] fallback) => Complete(s) ? s : fallback;
-
-            void Paint()
-            {
-                if (_states == null) return;
-                Sprite[] set = !_enabled ? _states[3] : _down ? _states[2] : _over ? _states[1] : _states[0];
-                for (int i = 0; i < 3; i++)
-                {
-                    _pieces[i].style.backgroundImage = new StyleBackground(set[i]);
-                    if (i != 1) _pieces[i].style.width = set[i].rect.width;
-                }
-            }
         }
     }
 }

@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-9 (PLAN-0019 4.9): uma linha do modo lista, instanciada pelo SkillWindowView. O código põe o ícone e as
+         imagens do SkillWindowSkin e escreve os textos; "Lv UP" e o triângulo das setas são os de quando falta a imagem. -->
+    <Style src="SkillWindow.uss" />
+    <Uninarok.World.UI.SkillRowView class="skill-row">
+        <ui:VisualElement name="skill-row-back" picking-mode="Ignore" class="skill-row__back" />
+        <ui:VisualElement name="skill-row-icon" picking-mode="Ignore" class="skill-row__icon" style="display: none;" />
+        <ui:Label name="skill-row-need" picking-mode="Ignore" class="skill-row__need" />
+        <ui:Label name="skill-row-pending" picking-mode="Ignore" class="skill-row__pending" />
+        <Uninarok.World.UI.SkillLevelUpButton name="skill-row-levelup" class="skill-row__levelup skill-row__levelup--text" style="display: none;">
+            <ui:Label text="Lv UP" picking-mode="Ignore" class="skill-row__levelup-label" />
+        </Uninarok.World.UI.SkillLevelUpButton>
+        <ui:Label name="skill-row-name" picking-mode="Ignore" class="skill-row__name" />
+        <ui:VisualElement name="skill-row-levels" picking-mode="Ignore" class="skill-row__levels">
+            <ui:Label name="skill-row-arrow-left" text="◄" class="skill-arrow" />
+            <ui:Label name="skill-row-prefix" picking-mode="Ignore" class="skill-row__level" />
+            <ui:Label name="skill-row-chosen" picking-mode="Ignore" class="skill-row__level" />
+            <ui:Label name="skill-row-slash" picking-mode="Ignore" class="skill-row__level" />
+            <ui:Label name="skill-row-arrow-right" text="►" class="skill-arrow" />
+        </ui:VisualElement>
+        <ui:Label name="skill-row-info" picking-mode="Ignore" class="skill-row__info" />
+    </Uninarok.World.UI.SkillRowView>
+</ui:UXML>

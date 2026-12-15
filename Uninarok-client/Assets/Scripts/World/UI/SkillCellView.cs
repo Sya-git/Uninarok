@@ -7,26 +7,25 @@ namespace Uninarok.World.UI
     /// <summary>
     /// Uma célula da grade de skills (SPEC-0019 FR-1, FR-3, FR-4, FR-6; PLAN-0019 4.5): nome, fundo, ícone, <c>+N</c>, nível exigido
     /// e nível aprendido ou <c>◄ escolhido / aprendido ►</c>. Os elementos nascem uma vez (pool); <see cref="Bind"/> só escreve o que mudou.
-    /// Os eventos são métodos registrados uma vez no construtor: nada se aloca por frame.
+    /// Os elementos vêm de SkillCell.uxml; os eventos são métodos registrados uma vez em <see cref="Init"/>: nada se aloca por frame.
     /// </summary>
-    public sealed class SkillCellView : VisualElement
+    [UxmlElement]
+    public sealed partial class SkillCellView : VisualElement
     {
-        readonly SkillWindowView _owner;
-        readonly SkillWindowSkin _skin;
-        readonly SkillTab _tab;
-        readonly Label _name;
-        readonly VisualElement _back;
-        readonly VisualElement _empty;
-        readonly VisualElement _icon;
-        readonly Label _pending;
-        readonly Label _need;
-        readonly VisualElement _levels;
-        readonly Label _arrowLeft;
-        readonly Label _chosen;
-        readonly Label _slash;
-        readonly Label _learned;
-        readonly Label _arrowRight;
-        readonly int _index;
+        SkillWindowView _owner;
+        SkillWindowSkin _skin;
+        SkillTab _tab;
+        Label _name;
+        VisualElement _back;
+        VisualElement _icon;
+        Label _pending;
+        Label _need;
+        Label _arrowLeft;
+        Label _chosen;
+        Label _slash;
+        Label _learned;
+        Label _arrowRight;
+        int _index;
         readonly SkillDragPayload _dragPayload = new SkillDragPayload();
 
         bool _pressedControl;
@@ -35,35 +34,27 @@ namespace Uninarok.World.UI
         int _shownIcon = -1;   // 0 = sem ícone, 1 = com ícone
         Sprite _shownSprite;
 
-        internal SkillCellView(SkillWindowView owner, SkillWindowSkin skin, SkillTab tab, int index)
+        /// <summary>Liga os elementos do template, põe as peças da skin e registra os eventos; uma vez, logo depois de clonar.</summary>
+        internal void Init(SkillWindowView owner, SkillWindowSkin skin, SkillTab tab, int index)
         {
             _owner = owner;
             _skin = skin;
             _tab = tab;
             _index = index;
-            AddToClassList("skill-cell");
 
-            _back = Part("skill-cell__back", new VisualElement());
-            _empty = Part("skill-cell__empty", new VisualElement());
-            if (skin != null && skin.EmptyCell != null) _empty.style.backgroundImage = new StyleBackground(skin.EmptyCell);
-            _icon = Part("skill-cell__icon", new VisualElement());
-            _icon.style.display = DisplayStyle.None;
-            _name = Part("skill-cell__name", new Label());
-            _pending = Part("skill-cell__pending", new Label());
-            _need = Part("skill-cell__need", new Label());
-
-            _levels = Part("skill-cell__levels", new VisualElement());
-            _arrowLeft = Arrow(skin != null ? skin.ArrowLeft : null, "◄");
-            _chosen = Level("skill-cell__level");
-            _slash = Level("skill-cell__level");
-            _slash.text = "/";
-            _learned = Level("skill-cell__level");
-            _arrowRight = Arrow(skin != null ? skin.ArrowRight : null, "►");
-            _levels.Add(_arrowLeft);
-            _levels.Add(_chosen);
-            _levels.Add(_slash);
-            _levels.Add(_learned);
-            _levels.Add(_arrowRight);
+            _back = this.Q("skill-cell-back");
+            if (skin != null && skin.EmptyCell != null) this.Q("skill-cell-empty").style.backgroundImage = new StyleBackground(skin.EmptyCell);
+            _icon = this.Q("skill-cell-icon");
+            _name = this.Q<Label>("skill-cell-name");
+            _pending = this.Q<Label>("skill-cell-pending");
+            _need = this.Q<Label>("skill-cell-need");
+            _chosen = this.Q<Label>("skill-cell-chosen");
+            _slash = this.Q<Label>("skill-cell-slash");
+            _learned = this.Q<Label>("skill-cell-learned");
+            _arrowLeft = this.Q<Label>("skill-cell-arrow-left");
+            _arrowRight = this.Q<Label>("skill-cell-arrow-right");
+            SetImage(_arrowLeft, skin != null ? skin.ArrowLeft : null);
+            SetImage(_arrowRight, skin != null ? skin.ArrowRight : null);
 
             _arrowLeft.RegisterCallback<ClickEvent>(OnLeftClick);
             _arrowRight.RegisterCallback<ClickEvent>(OnRightClick);
@@ -100,29 +91,12 @@ namespace Uninarok.World.UI
         internal SkillTab Tab => _tab;
         internal int SkillId => _hasShown ? _shown.SkillId : 0;
 
-        T Part<T>(string cls, T element) where T : VisualElement
+        // A seta usa a imagem do cliente, que já traz o triângulo; sem ela fica o texto do .uxml.
+        static void SetImage(Label arrow, Sprite sprite)
         {
-            element.AddToClassList(cls);
-            element.pickingMode = PickingMode.Ignore;
-            Add(element);
-            return element;
-        }
-
-        static Label Level(string cls)
-        {
-            var label = new Label { pickingMode = PickingMode.Ignore };
-            label.AddToClassList(cls);
-            return label;
-        }
-
-        // A seta usa a imagem do cliente; sem ela, o triângulo em texto.
-        static Label Arrow(Sprite sprite, string fallback)
-        {
-            var arrow = new Label();
-            arrow.AddToClassList("skill-arrow");
-            if (sprite != null) arrow.style.backgroundImage = new StyleBackground(sprite);
-            else arrow.text = fallback;
-            return arrow;
+            if (sprite == null) return;
+            arrow.style.backgroundImage = new StyleBackground(sprite);
+            arrow.text = string.Empty;
         }
 
         /// <summary>Põe a célula do modelo. Só escreve nos elementos o que mudou desde a última vez.</summary>

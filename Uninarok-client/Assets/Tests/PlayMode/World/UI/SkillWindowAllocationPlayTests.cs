@@ -244,7 +244,10 @@ namespace Uninarok.World.PlayTests
             _created.Add(go);
             go.SetActive(false);
             _binder = go.AddComponent<SkillWindowBinder>();
-            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Skills/SkillWindow.uss");
+            _binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillWindow.uxml");
+            _binder.CellTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillCell.uxml");
+            _binder.RowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillRow.uxml");
             _binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             _binder.DefaultPositionRatio = new Vector2(0.02f, 0.02f);
             _binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),

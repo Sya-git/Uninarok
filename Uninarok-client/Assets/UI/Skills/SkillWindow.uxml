@@ -1,0 +1,55 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-1 a FR-9 (PLAN-0019 4.5, 4.9): o conteúdo e o rodapé da janela de skills, dentro de uma UiWindow. O
+         SkillWindowView leva o que está em cada moldura para o conteúdo e o rodapé da janela, e os cabeçalhos das abas para a
+         própria janela. Aqui está o estilo sem imagem; o código põe as peças do SkillWindowSkin e tira o que elas substituem.
+         As células vêm de SkillCell.uxml e as linhas do modo lista de SkillRow.uxml. -->
+    <Style src="SkillWindow.uss" />
+    <!-- As duas molduras não vão para a janela: só dão forma à tela no UI Builder. -->
+    <ui:VisualElement name="skill-window-preview" class="skill-window">
+        <ui:VisualElement name="skill-content-preview" class="ui-window__content">
+            <ui:VisualElement name="skill-border-left" picking-mode="Ignore" class="skill-border skill-border--left" />
+            <ui:VisualElement name="skill-border-right" picking-mode="Ignore" class="skill-border skill-border--right" />
+            <ui:TabView name="skill-tabs" class="skill-tabs">
+                <ui:Tab name="skill-tab-First" label="1&#10;a">
+                    <ui:ScrollView name="skill-grid-First" mode="Vertical" horizontal-scroller-visibility="Hidden" class="skill-grid" />
+                    <ui:ScrollView name="skill-list-First" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="AlwaysVisible" class="skill-list" style="display: none;" />
+                </ui:Tab>
+                <ui:Tab name="skill-tab-Second" label="2&#10;a">
+                    <ui:ScrollView name="skill-grid-Second" mode="Vertical" horizontal-scroller-visibility="Hidden" class="skill-grid" />
+                    <ui:ScrollView name="skill-list-Second" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="AlwaysVisible" class="skill-list" style="display: none;" />
+                </ui:Tab>
+                <ui:Tab name="skill-tab-Etc" label="E&#10;t&#10;c">
+                    <ui:ScrollView name="skill-grid-Etc" mode="Vertical" horizontal-scroller-visibility="Hidden" class="skill-grid" />
+                    <ui:ScrollView name="skill-list-Etc" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="AlwaysVisible" class="skill-list" style="display: none;" />
+                </ui:Tab>
+            </ui:TabView>
+            <ui:Image name="skill-portrait" picking-mode="Ignore" class="skill-portrait" />
+            <ui:Label name="skill-tooltip" picking-mode="Ignore" class="skill-tooltip" />
+        </ui:VisualElement>
+        <ui:VisualElement name="skill-footer-preview" style="height: 32px;">
+            <ui:VisualElement name="skill-footer" class="skill-footer">
+                <ui:VisualElement name="skill-points" picking-mode="Ignore" class="skill-footer__points">
+                    <!-- O espaço rígido: o UI Toolkit descarta o espaço final de um Label. -->
+                    <ui:Label name="skill-points-prefix" text="Pontos de Habilidade:&#160;" picking-mode="Ignore" class="skill-footer__text" />
+                    <ui:Label name="skill-points-remaining" picking-mode="Ignore" class="skill-footer__text" />
+                    <ui:Label name="skill-points-pending" picking-mode="Ignore" class="skill-footer__text skill-footer__pending" />
+                    <ui:Label name="skill-points-total" picking-mode="Ignore" class="skill-footer__text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="skill-buttons" class="skill-footer__buttons">
+                    <Uninarok.World.UI.SkillButton name="skill-apply" class="skill-button skill-button--apply">
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" />
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" style="flex-grow: 1;" />
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" />
+                        <ui:Label text="Aplicar" picking-mode="Ignore" class="skill-button__label" />
+                    </Uninarok.World.UI.SkillButton>
+                    <Uninarok.World.UI.SkillButton name="skill-reset" class="skill-button skill-button--reset">
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" />
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" style="flex-grow: 1;" />
+                        <ui:VisualElement picking-mode="Ignore" class="skill-button__piece" />
+                        <ui:Label text="Resetar" picking-mode="Ignore" class="skill-button__label" />
+                    </Uninarok.World.UI.SkillButton>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

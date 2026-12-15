@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-1, FR-3, FR-4, FR-6 (PLAN-0019 4.5): uma célula da grade, instanciada pelo SkillWindowView. O código põe o
+         ícone e as imagens do SkillWindowSkin e escreve os textos; o triângulo das setas é o de quando falta a imagem. -->
+    <Style src="SkillWindow.uss" />
+    <Uninarok.World.UI.SkillCellView class="skill-cell">
+        <ui:VisualElement name="skill-cell-back" picking-mode="Ignore" class="skill-cell__back" />
+        <ui:VisualElement name="skill-cell-empty" picking-mode="Ignore" class="skill-cell__empty" />
+        <ui:VisualElement name="skill-cell-icon" picking-mode="Ignore" class="skill-cell__icon" style="display: none;" />
+        <ui:Label name="skill-cell-name" picking-mode="Ignore" class="skill-cell__name" />
+        <ui:Label name="skill-cell-pending" picking-mode="Ignore" class="skill-cell__pending" />
+        <ui:Label name="skill-cell-need" picking-mode="Ignore" class="skill-cell__need" />
+        <ui:VisualElement name="skill-cell-levels" picking-mode="Ignore" class="skill-cell__levels">
+            <ui:Label name="skill-cell-arrow-left" text="◄" class="skill-arrow" />
+            <ui:Label name="skill-cell-chosen" picking-mode="Ignore" class="skill-cell__level" />
+            <ui:Label name="skill-cell-slash" text="/" picking-mode="Ignore" class="skill-cell__level" />
+            <ui:Label name="skill-cell-learned" picking-mode="Ignore" class="skill-cell__level" />
+            <ui:Label name="skill-cell-arrow-right" text="►" class="skill-arrow" />
+        </ui:VisualElement>
+    </Uninarok.World.UI.SkillCellView>
+</ui:UXML>

@@ -423,7 +423,10 @@ namespace Uninarok.World.PlayTests
             binder.Ui = _ui;
             binder.Root = _root;
             binder.Input = _input;
-            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillWindow.uss");
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Skills/SkillWindow.uss");
+            binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillWindow.uxml");
+            binder.CellTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillCell.uxml");
+            binder.RowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillRow.uxml");
             binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             binder.gameObject.SetActive(true);
             return binder;

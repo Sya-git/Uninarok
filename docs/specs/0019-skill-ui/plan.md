@@ -104,11 +104,11 @@ Satisfaz FR-1 a FR-10. Nenhum assembly novo.
 | `Uninarok.SkillData` | `Scripts/SkillData/SkillDescriptionAsset.cs`, `SkillDescriptions.cs` (novos) | descrições (§4.10) |
 | `Uninarok.RoImport.Core` / `.Editor` | `RoSkillClientTables.cs` (`ReadDescriptions`), `RoSkillDataImporter.cs` | lê `skilldescript.lub` e grava `Data/Skills/SkillDescriptions.asset` (§4.10) |
 | `Uninarok.World.UI` | `Scripts/World/UI/SkillDescriptionWindow.cs` (novo) | janela de descrição, usada também pela SPEC-0020 (§4.10) |
-| Assets | `UI/SkillWindow.uss` (novo); `Data/UI/SkillWindowSkin.asset` (gerado); `Data/Skills/SkillCatalog.asset` (reimportado, §7) | |
+| Assets | `UI/Skills/` (`SkillWindow.uss`, `SkillWindow.uxml`, `SkillCell.uxml`, `SkillRow.uxml`); `Data/UI/SkillWindowSkin.asset` (gerado); `Data/Skills/SkillCatalog.asset` (reimportado, §7) | |
 | Documentos | `docs/editor-tools.md` | menu `Uninarok/RO Import/Skill window skin`; peças novas do menu `Import UI Skin` (emenda) |
 | Emenda 2026-12-11 | `Editor/RoImport/Editor/Ui/RoUiSkinImporter.cs`, `Scripts/UI/UiSkin.cs`, `UiWindow` (título), `UI/Window.uss`, `Data/UI/UiSkin.asset` (regerado) | peças modernas e `TitleIcon` na skin base (§4.7, D35) |
 | | `Scripts/World/UI/SkillIconCache.cs` | primeiro quadro da animação quando não há `Still` (§4.5, D37) |
-| | `Scripts/World/UI/SkillWindowPortrait.cs`, `UI/SkillWindow.uss`, `SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs` | câmera ortográfica, área 56 × 96, medidas e fontes (§4.5, §4.8, §4.9, D36, D39, D40) |
+| | `Scripts/World/UI/SkillWindowPortrait.cs`, `UI/Skills/SkillWindow.uss`, `SkillWindowView.cs`, `SkillCellView.cs`, `SkillRowView.cs` | câmera ortográfica, área 56 × 96, medidas e fontes (§4.5, §4.8, §4.9, D36, D39, D40) |
 | Cena | `Bootstrap`: `SkillWindowBinder` no objeto do `UiWorldBinder` | |
 | Testes | `Tests/EditMode/SkillData/`, `Tests/EditMode/RoImport/Skills/`, `Tests/EditMode/World/`, `Tests/EditMode/World/Skills/`, `Tests/PlayMode/World/UI/` | §6 |
 | Documentos | `PARAMETER_CHANGE.md`, `original-client-skill-data.md` | no mesmo commit do código (§7) |
@@ -296,7 +296,8 @@ Estado no modelo, sem pacote: `pending[skill]` (níveis), uma fila `order` com u
 public sealed class SkillWindowView
 {
     public const string WindowId = "skills";
-    public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names);
+    public SkillWindowView(UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, VisualTreeAsset windowTree,
+        VisualTreeAsset cellTree, VisualTreeAsset rowTree, SkillIconCache icons, Func<int, string> names, UiIconDrag drag = null);
     public UiWindow Window { get; }
     public void Bind(SkillWindowModel model);
     public void Refresh();                 // Version do modelo ou dos ícones mudou
@@ -374,6 +375,7 @@ public sealed class SkillWindowBinder : MonoBehaviour
     public UiRoot Root;               // Windows e Skin (PLAN-0018 §4.1), lidos na primeira abertura
     public OwnInput Input;            // Actions: WorldInputActions
     public StyleSheet Style;          // SkillWindow.uss
+    public VisualTreeAsset WindowTree, CellTree, RowTree;   // SkillWindow.uxml, SkillCell.uxml, SkillRow.uxml (§4.5)
     public SkillWindowSkin SkillSkin; // Data/UI/SkillWindowSkin.asset (§4.7)
     public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // proposta do §4.5, em fração da tela
     public SkillDescriptionAsset Descriptions;                          // Data/Skills/SkillDescriptions.asset (§4.10)
@@ -388,6 +390,8 @@ public sealed class SkillWindowBinder : MonoBehaviour
 - `LateUpdate`: com a janela aberta, ou com `Applying`, ou quando `CharacterId`/`ListReceived` mudam (para carregar e limitar o nível escolhido), `model.Sync(World.Session, World.SkillDb, Clock.Now)`; se mudou, ou se `icons.Version` mudou, `view.Refresh()`. Com a janela aberta, também `portrait.Tick(Time.unscaledDeltaTime)`, `portrait.SetLook(...)` quando a aparência do personagem próprio muda e `portrait.Doridori()` quando `model.HoverChanges` sobe.
 - Abrir a janela chama `portrait.Open(view.PortraitImage)` (só no modo grade). `OnDestroy`: desassina `Closed`, `icons.Dispose()`, `portrait.Dispose()`.
 - **Minimizar** (FR-9): `MinimizeClicked` da `UiWindow` alterna `view.Mode` e grava o modo; a base não minimiza nada, o modo lista é da janela de skills. Grade → lista fecha o personagem (`portrait.Close()`); lista → grade o reabre. O canto superior esquerdo fica no lugar; o tamanho muda com o conteúdo e a base reaplica o `Clamp` (PLAN-0018 §4.1).
+
+**UXML** (emenda T9.1): `SkillWindow.uxml` tem o corpo (as bordas, o `TabView` com as 3 abas, cada uma com a grade e a lista, o personagem e o tooltip) e o `skill-footer` (pontos e os botões Aplicar e Resetar); o `SkillWindowView` leva o corpo ao conteúdo e o rodapé ao rodapé da `UiWindow`, e os cabeçalhos das abas à própria janela. `SkillCell.uxml` e `SkillRow.uxml` são os templates da célula e da linha (`SkillCellView` e `SkillRowView` são `[UxmlElement]`, clonados no pool). `SkillButton` e `SkillLevelUpButton` são elementos próprios, como o `HotbarButton`. Os assets ficam em `WindowTree`, `CellTree` e `RowTree` do `SkillWindowBinder`. Em código ficam: a moldura `UiWindow` (componente comum), as imagens do `SkillWindowSkin` (e o texto que elas substituem), as classes dos cabeçalhos de aba e da barra de rolagem da lista (peças internas do `TabView` e do `ScrollView`, que o UXML não alcança), o `scaleMode` do personagem (o `Image` do UXML ignora o atributo) e o texto dos números. A janela de descrição (§4.10) continua em código.
 
 ### 4.7 Peças de skin novas (FR-1, FR-3, FR-4, FR-6, FR-9)
 
