@@ -69,7 +69,7 @@
 - [x] **T5.3** [core] Acrescentar a `EntrySceneFlowPlayTests`: `LoginScene_OpensWithoutErrors_ShowsLogin` e `BootstrapScene_OpensWithoutErrors` (`EditorSceneManager.LoadSceneAsyncInPlayMode`, Single), sem `LogError` nem exceção (`LogAssert`); na `Login`, `FrontController.Current == Login` e nenhum `DevCommandLine` nem `DevAutoLogin`; na `Bootstrap`, `DevCommandLine` presente e, sem credenciais, `Current == Login`. (FR-1, FR-2, FR-6, FR-9)
   *Done when:* os dois testes passam; cada cena abre sem erro.
 
-- [ ] **T5.4** [core] Criar `Tests/EditMode/Front/ReleaseScriptsTests.cs` com `[Category("Slow")]`: `PlayerScripts_CompileWithoutDevDefine` (`PlayerBuildInterface.CompilePlayerScripts`, `ScriptCompilationOptions.None`, Standalone Windows64, pasta temporária do projeto) e `LoginAndEntry_ScriptsExistInReleaseCompile` (cada `MonoScript` de `Login.unity` e `Entry.prefab` tem seu tipo no `typeDB` do resultado). (FR-6)
+- [x] **T5.4** [core] Criar `Tests/EditMode/Front/ReleaseScriptsTests.cs` com `[Category("Slow")]`: `PlayerScripts_CompileWithoutDevDefine` (`PlayerBuildInterface.CompilePlayerScripts`, `ScriptCompilationOptions.None`, Standalone Windows64, pasta temporária do projeto) e `LoginAndEntry_ScriptsExistInReleaseCompile` (cada `MonoScript` de `Login.unity` e `Entry.prefab` tem seu tipo no `typeDB` do resultado). (FR-6)
   *Done when:* o arquivo compila e os dois testes estão listados na categoria `Slow`.
 
 - [ ] **T5.5** [quick] Rodar o grupo `Slow` de `ReleaseScriptsTests` e os grupos `Uninarok.Front.Tests` e `Uninarok.Front.PlayTests` (só esses, não a suíte inteira). (FR-6, FR-8, FR-9, FR-10, FR-11)
