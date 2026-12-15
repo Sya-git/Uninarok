@@ -61,6 +61,11 @@
 - [x] **T4.3** [core] Escrever `UiZeroAllocationPlayTests`. Plan §5, §6. (FR-1, FR-5)
   *Done when:* o teste passa com 0 B por frame com janelas abertas e paradas.
 
+## Phase 5: Moldura em UXML
+
+- [x] **T5.1** [core] `UiDialogs` em UXML: moldura `UI/Window/Dialog.uxml` (raiz, caixa, texto e fileira de botões); campo `dialogTree` no `UiRoot`, ligado na cena Bootstrap. Botões e campo de entrada continuam em código (dinâmicos). Sem mudança de comportamento nem de visual. (FR-6)
+  *Done when:* `UiDialogsTests`, `UiDialogsPlayTests` e os testes que abrem diálogos passam.
+
 ## Acceptance by the owner (not tasks)
 
 - `/uisample` no jogo: visual das imagens originais, arrasto, fechar, `Esc` e posição após reabrir.

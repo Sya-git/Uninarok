@@ -596,6 +596,7 @@ namespace Uninarok.World.PlayTests
                     AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
                 var root = uiObject.AddComponent<UiRoot>();
                 root.settings = settings;
+                root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
                 uiObject.SetActive(true);
 
                 LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
@@ -757,6 +758,7 @@ namespace Uninarok.World.PlayTests
                 var root = uiObject.AddComponent<UiRoot>();
                 root.settings = settings;
                 uiObject.SetActive(true);
+                root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
 
                 inputObject.SetActive(false);
                 var input = inputObject.AddComponent<OwnInput>();

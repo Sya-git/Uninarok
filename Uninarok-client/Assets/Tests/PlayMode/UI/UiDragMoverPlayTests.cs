@@ -33,6 +33,7 @@ namespace Uninarok.UI.PlayTests
             _settings = ScriptableObject.CreateInstance<UiSettings>();
             _root = _go.AddComponent<UiRoot>();
             _root.settings = _settings;
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             _go.SetActive(true);
         }
 

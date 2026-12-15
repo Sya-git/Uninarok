@@ -100,6 +100,7 @@ namespace Uninarok.World.PlayTests
             uiObject.AddComponent<UIDocument>().panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
             _root = uiObject.AddComponent<UiRoot>();
             _root.settings = Track(ScriptableObject.CreateInstance<UiSettings>());
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             uiObject.SetActive(true);
 
             var inputObject = Track(new GameObject("Input"));

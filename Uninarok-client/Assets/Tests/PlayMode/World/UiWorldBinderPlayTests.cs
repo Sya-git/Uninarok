@@ -74,6 +74,7 @@ namespace Uninarok.World.PlayTests
             _root = document.gameObject.AddComponent<UiRoot>();
             _root.settings = Track(ScriptableObject.CreateInstance<UiSettings>());
             _root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             document.gameObject.SetActive(true);
 
             var go = Track(new GameObject("Input"));

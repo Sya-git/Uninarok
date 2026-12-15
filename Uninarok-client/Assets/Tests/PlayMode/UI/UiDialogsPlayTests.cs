@@ -30,7 +30,8 @@ namespace Uninarok.UI.PlayTests
             _layer = new VisualElement();
             document.rootVisualElement.Add(_layer);
             _keyboard = new UiKeyboard(() => Time.frameCount, () => false);
-            _dialogs = new UiDialogs(_layer, _keyboard, () => Time.frameCount);
+            _dialogs = new UiDialogs(_layer, _keyboard, () => Time.frameCount,
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml"));
             _calls = new List<string>();
         }
 

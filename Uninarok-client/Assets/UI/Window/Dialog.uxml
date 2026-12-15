@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0018 FR-16, FR-18; PLAN-0018 4.6: a moldura de uma caixa de diálogo modal, instanciada pelo UiDialogs, que a põe na
+         ModalLayer e acrescenta os botões (e o campo, nos diálogos de entrada). O estilo vem do Window.uss, posto num ancestral. -->
+    <ui:VisualElement name="dialog" class="ui-dialog ui-blocks-world">
+        <ui:VisualElement name="dialog-box" focusable="true" class="ui-dialog__box">
+            <!-- Sem rich text: o texto pode trazer nomes vindos do servidor. -->
+            <ui:Label name="dialog-text" enable-rich-text="false" class="ui-dialog__text" />
+            <ui:VisualElement name="dialog-buttons" class="ui-dialog__buttons" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

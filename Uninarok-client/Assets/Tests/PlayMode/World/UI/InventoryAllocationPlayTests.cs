@@ -100,6 +100,7 @@ namespace Uninarok.World.PlayTests
             _root.settings = Make<UiSettings>();
             _root.skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
             _root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             _go.SetActive(true);
         }
 

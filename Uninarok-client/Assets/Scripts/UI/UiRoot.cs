@@ -18,6 +18,8 @@ namespace Uninarok.UI
         [SerializeField] internal UiSkin skin;
         // Assets/UI/Window.uss: o UiWindow não o carrega sozinho.
         [SerializeField] internal StyleSheet windowStyles;
+        // Assets/UI/Window/Dialog.uxml: a moldura dos diálogos.
+        [SerializeField] internal VisualTreeAsset dialogTree;
 
         PanelSettings _panelSettings;
         int _screenHeight;
@@ -89,7 +91,7 @@ namespace Uninarok.UI
             Drag = new UiIconDrag(Overlay);
             UiContextMenu.Attach(Overlay);
             Keyboard = new UiKeyboard(() => Time.frameCount, IsTextFieldFocused);
-            Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount);
+            Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount, dialogTree);
 
             // FR-4: aqui, e não em cada janela, para o aviso sair uma vez por peça.
             UiSkin.WarnMissing(skin);

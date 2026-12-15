@@ -16,13 +16,15 @@ namespace Uninarok.UI
         readonly VisualElement _layer;
         readonly UiKeyboard _keyboard;
         readonly Func<int> _frameCount;
+        readonly VisualTreeAsset _template;
         readonly List<Dialog> _open = new List<Dialog>();
         int _closedFrame = -1;
 
-        // layer: onde os diálogos empilham (ModalLayer); frameCount: frame atual.
-        internal UiDialogs(VisualElement layer, UiKeyboard keyboard, Func<int> frameCount)
+        // layer: onde os diálogos empilham (ModalLayer); frameCount: frame atual; template: Assets/UI/Window/Dialog.uxml.
+        internal UiDialogs(VisualElement layer, UiKeyboard keyboard, Func<int> frameCount, VisualTreeAsset template)
         {
             _layer = layer;
+            _template = template != null ? template : throw new ArgumentNullException(nameof(template));
             _keyboard = keyboard;
             _frameCount = frameCount;
             keyboard.Submit.Register(SubmitPriority, () => Answer(true));
@@ -160,12 +162,10 @@ namespace Uninarok.UI
             else dialog.Box.Focus();
         }
 
-        // A raiz cobre a camada inteira e pega o ponteiro: nada atrás do diálogo recebe clique.
-        static void Build(Dialog dialog, string text)
+        // A raiz (Dialog.uxml) cobre a camada inteira e pega o ponteiro: nada atrás do diálogo recebe clique.
+        void Build(Dialog dialog, string text)
         {
-            dialog.Root = new VisualElement();
-            dialog.Root.AddToClassList("ui-dialog");
-            dialog.Root.AddToClassList("ui-blocks-world");
+            dialog.Root = _template.CloneTree().Q("dialog");
             // O Tab não leva o foco para fora do diálogo.
             dialog.Root.RegisterCallback<NavigationMoveEvent>(evt =>
             {
@@ -173,18 +173,9 @@ namespace Uninarok.UI
                 dialog.Root.focusController?.IgnoreEvent(evt);
             }, TrickleDown.TrickleDown);
 
-            dialog.Box = new VisualElement { focusable = true };
-            dialog.Box.AddToClassList("ui-dialog__box");
-            dialog.Root.Add(dialog.Box);
-
-            // Sem rich text: o texto pode trazer nomes vindos do servidor.
-            var label = new Label(text) { enableRichText = false };
-            label.AddToClassList("ui-dialog__text");
-            dialog.Box.Add(label);
-
-            dialog.Buttons = new VisualElement();
-            dialog.Buttons.AddToClassList("ui-dialog__buttons");
-            dialog.Box.Add(dialog.Buttons);
+            dialog.Box = dialog.Root.Q("dialog-box");
+            dialog.Box.Q<Label>("dialog-text").text = text;
+            dialog.Buttons = dialog.Box.Q("dialog-buttons");
         }
 
         // Sem foco: o Enter chega só pela pilha do Submit, e não também como clique do botão focado.

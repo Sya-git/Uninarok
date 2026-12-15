@@ -72,6 +72,7 @@ namespace Uninarok.Front.PlayTests
             document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
             _root = rootObject.AddComponent<UiRoot>();
             _root.settings = settings;
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             rootObject.SetActive(true);
 
             GameObject frontObject = NewInactive("Front");

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace Uninarok.UI.Tests
@@ -19,7 +20,8 @@ namespace Uninarok.UI.Tests
             _frame = 1;
             _layer = new VisualElement();
             _keyboard = new UiKeyboard(() => _frame, () => false);
-            _dialogs = new UiDialogs(_layer, _keyboard, () => _frame);
+            _dialogs = new UiDialogs(_layer, _keyboard, () => _frame,
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml"));
             _calls = new List<string>();
         }
 

@@ -58,6 +58,7 @@ namespace Uninarok.UI.PlayTests
             _root = _go.AddComponent<UiRoot>();
             _root.settings = _settings;
             _root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
             _go.SetActive(true);
 
             _texture = new Texture2D(24, 24);
