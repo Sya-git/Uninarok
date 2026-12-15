@@ -493,7 +493,6 @@ namespace Uninarok.World.PlayTests
         // ---- interação (T4.5) ----
 
         // FR-6: duplo clique desequipa; um clique só e slot vazio não pedem nada.
-        [Ignore("pending T4.5")]
         [UnityTest]
         public IEnumerator DoubleClick_AsksUnequip()
         {
@@ -511,7 +510,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6: botão direito pede a descrição.
-        [Ignore("pending T4.5")]
         [UnityTest]
         public IEnumerator RightClick_AsksDescription()
         {
@@ -525,7 +523,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6: soltar num slot que serve pede para vestir naquele slot.
-        [Ignore("pending T4.5")]
         [UnityTest]
         public IEnumerator DropFromInventory_AsksEquipAtThatSlot()
         {
@@ -541,7 +538,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6: com o arrasto em andamento, os slots em que o item cabe ficam destacados; o destaque some ao soltar.
-        [Ignore("pending T4.5")]
         [UnityTest]
         public IEnumerator Drag_HighlightsTheSlotsThatAccept_UntilReleased()
         {
@@ -569,7 +565,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6, FR-7: slot que não serve não pede nada, e a recusa do servidor não muda o slot.
-        [Ignore("pending T4.5")]
         [UnityTest]
         public IEnumerator Refusal_ChangesNothing()
         {
