@@ -146,7 +146,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.NPC_DIALOG_CLEAR, PacketIds.NPC_INPUT_NUMBER, PacketIds.NPC_INPUT_TEXT, PacketIds.NPC_SHOP_SELECT,
                 PacketIds.NPC_ILLUSTRATION, PacketIds.STORAGE_COUNT, PacketIds.PROGRESS_BAR, PacketIds.PROGRESS_CANCEL,
                 // SPEC-0027
-                PacketIds.STATUS_INITIAL,
+                PacketIds.STATUS_INITIAL, PacketIds.STATUS_UP_ACK, PacketIds.STATUS_COST, PacketIds.STATUS_VALUE,
+                PacketIds.ARROW_EQUIP, PacketIds.CONFIG_NOTIFY,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

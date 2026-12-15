@@ -166,7 +166,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(size, HerculesPacketTable.Instance.GetLength((ushort)id), $"0x{id:X4} differs from the Hercules table");
         }
 
-        // 0x013C não tem struct: a janela o ignora, e só o tamanho da tabela importa (FR-4).
+        // Só a tabela: o struct ARROW_EQUIP (SPEC-0027) é conferido em EquipmentResultPackets_DeclareTheirSizes.
         [Test]
         public void EquipArrow_IsFourBytesInTheTable() => Assert.AreEqual(4, HerculesPacketTable.Instance.GetLength(0x013C));
 
@@ -255,7 +255,7 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void StatusInitial_DeclaresItsSize() => AssertDeclared<STATUS_INITIAL>(0x00BD, 44);
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void EquipmentResultPackets_DeclareTheirSizes()
         {
             AssertDeclared<STATUS_UP_ACK>(0x00BC, 6);

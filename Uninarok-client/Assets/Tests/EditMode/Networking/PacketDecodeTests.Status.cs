@@ -35,7 +35,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STATUS_INITIAL(new byte[43]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void STATUS_UP_ACK_Parse()
         {
             var p = new STATUS_UP_ACK(Hex("0D00" + "01" + "63"));
@@ -48,7 +48,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STATUS_UP_ACK(new byte[5]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void STATUS_COST_Parse()
         {
             var p = new STATUS_COST(Hex("2000" + "05")); // SP_USTR (32)
@@ -59,7 +59,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STATUS_COST(new byte[4]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void ARROW_EQUIP_Parse()
         {
             Assert.AreEqual(0x0102, new ARROW_EQUIP(Hex("0201")).Index);
@@ -68,7 +68,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new ARROW_EQUIP(new byte[3]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void STATUS_VALUE_Parse()
         {
             var p = new STATUS_VALUE(Hex("12000000" + "2C010000" + "FBFFFFFF")); // SP_LUK (18), 300, -5
@@ -80,7 +80,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => new STATUS_VALUE(new byte[13]));
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void CONFIG_NOTIFY_Parse()
         {
             Assert.IsTrue(new CONFIG_NOTIFY(Hex("01")).ShowEquip);

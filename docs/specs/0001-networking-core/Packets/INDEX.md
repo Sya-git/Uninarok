@@ -118,7 +118,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00B5` | [NPC_DIALOG_NEXT](In/MapServer/NPC_DIALOG_NEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B7` | [NPC_DIALOG_MENU](In/MapServer/NPC_DIALOG_MENU.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00BC` | [STATUS_UP_ACK](In/MapServer/STATUS_UP_ACK.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00BD` | [STATUS_INITIAL](In/MapServer/STATUS_INITIAL.md) | 44 | implemented | cold |
+| Servidor de mapa para cliente | `0x00BE` | [STATUS_COST](In/MapServer/STATUS_COST.md) | 5 | implemented | warm |
 | Servidor de mapa para cliente | `0x00C0` | [EMOTION](In/MapServer/EMOTION.md) | 7 | implemented | warm |
 | Servidor de mapa para cliente | `0x00C2` | [USER_COUNT](In/MapServer/USER_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
@@ -144,7 +146,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0139` | [ATTACK_TOO_FAR](In/MapServer/ATTACK_TOO_FAR.md) | 16 | implemented | warm |
 | Servidor de mapa para cliente | `0x013A` | [ATTACK_RANGE](In/MapServer/ATTACK_RANGE.md) | 4 | verified | cold |
 | Servidor de mapa para cliente | `0x013B` | [ACTION_FAILURE](In/MapServer/ACTION_FAILURE.md) | 4 | implemented | cold |
-| Servidor de mapa para cliente | `0x013C` | [AMMO_EQUIPPED](In/MapServer/AMMO_EQUIPPED.md) | 4 | documented | cold |
+| Servidor de mapa para cliente | `0x013C` | [ARROW_EQUIP](In/MapServer/ARROW_EQUIP.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x0141` | [STATUS_VALUE](In/MapServer/STATUS_VALUE.md) | 14 | implemented | warm |
 | Servidor de mapa para cliente | `0x0142` | [NPC_INPUT_NUMBER](In/MapServer/NPC_INPUT_NUMBER.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x0147` | [ITEM_SKILL](In/MapServer/ITEM_SKILL.md) | 39 | implemented | cold |
 | Servidor de mapa para cliente | `0x0148` | [RESURRECTION](In/MapServer/RESURRECTION.md) | 8 | implemented | cold |
@@ -163,6 +166,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0291` | [TABLE_MESSAGE](In/MapServer/TABLE_MESSAGE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x02C1` | [COLOR_MESSAGE](In/MapServer/COLOR_MESSAGE.md) | variável | implemented | warm |
 | Servidor de mapa para cliente | `0x02C2` | [TABLE_MESSAGE_TEXT](In/MapServer/TABLE_MESSAGE_TEXT.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x02DA` | [CONFIG_NOTIFY](In/MapServer/CONFIG_NOTIFY.md) | 3 | implemented | cold |
 | Servidor de mapa para cliente | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
 | Servidor de mapa para cliente | `0x02F0` | [PROGRESS_BAR](In/MapServer/PROGRESS_BAR.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x02F2` | [PROGRESS_CANCEL](In/MapServer/PROGRESS_CANCEL.md) | 2 | implemented | cold |
