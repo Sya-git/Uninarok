@@ -36,6 +36,8 @@ namespace Uninarok.World.UI
         public VisualTreeAsset MenuTree;
         /// <summary><c>UI/Npc/NpcMenuRow.uxml</c>.</summary>
         public VisualTreeAsset MenuRowTree;
+        /// <summary><c>UI/Npc/NpcInput.uxml</c>.</summary>
+        public VisualTreeAsset InputTree;
         /// <summary><c>UI/Npc/NpcIllustration.uxml</c>.</summary>
         public VisualTreeAsset IllustrationTree;
 
@@ -78,7 +80,7 @@ namespace Uninarok.World.UI
 
             _textBox = new NpcTextBoxView(Root.HudLayer, Root.Positions, Skin, Styles, TextBoxTree);
             _menu = new NpcMenuView(Root.HudLayer, Root.Positions, Skin, Styles, MenuTree, MenuRowTree);
-            _input = new NpcInputView(Root.HudLayer, Root.Positions, Root.Keyboard, Skin, Styles);
+            _input = new NpcInputView(Root.HudLayer, Root.Positions, Root.Keyboard, Skin, Styles, InputTree);
             _illustrationView = new NpcIllustrationView(Root.HudLayer, IllustrationTree);
             _illustrations ??= new NpcIllustrationCache();
             _illustrations.Changed += OnIllustrationLoaded;

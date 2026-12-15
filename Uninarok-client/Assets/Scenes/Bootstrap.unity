@@ -412,6 +412,7 @@ MonoBehaviour:
   TextBoxTree: {fileID: 9197481963319205126, guid: 524d1dfdb8b62414cad0c204477ad196, type: 3}
   MenuTree: {fileID: 9197481963319205126, guid: 98a11a204564aae459fcdaca52ca1417, type: 3}
   MenuRowTree: {fileID: 9197481963319205126, guid: 52aad29abe9c6cb4caa0adc6f0a6db07, type: 3}
+  InputTree: {fileID: 9197481963319205126, guid: 5833135b84e0ab445a1a606040d5e239, type: 3}
   IllustrationTree: {fileID: 9197481963319205126, guid: c63fcc2eb7bf0fb42b234e7cf65192ba, type: 3}
 --- !u!114 &1246033320
 MonoBehaviour:

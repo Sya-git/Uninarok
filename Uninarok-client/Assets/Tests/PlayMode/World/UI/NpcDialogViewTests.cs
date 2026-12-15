@@ -37,7 +37,7 @@ namespace Uninarok.World.PlayTests
         GameObject _go;
         VisualElement _layer;
         StyleSheet _styles;
-        VisualTreeAsset _textTree, _menuTree, _menuRowTree;
+        VisualTreeAsset _textTree, _menuTree, _menuRowTree, _inputTree;
 
         public override void Setup()
         {
@@ -55,6 +55,7 @@ namespace Uninarok.World.PlayTests
             _textTree = Tree("NpcTextBox");
             _menuTree = Tree("NpcMenu");
             _menuRowTree = Tree("NpcMenuRow");
+            _inputTree = Tree("NpcInput");
         }
 
         // Os .uxml das caixas da conversa (Assets/UI/Npc/).
@@ -68,6 +69,7 @@ namespace Uninarok.World.PlayTests
             binder.TextBoxTree = Tree("NpcTextBox");
             binder.MenuTree = Tree("NpcMenu");
             binder.MenuRowTree = Tree("NpcMenuRow");
+            binder.InputTree = Tree("NpcInput");
             binder.IllustrationTree = Tree("NpcIllustration");
         }
 
@@ -261,7 +263,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator Input_Number_TakesOnlyDigits_UpToTen_ClampedToInt_EmptyNotSent()
         {
-            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles);
+            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles, _inputTree);
             var numbers = new List<int>();
             var texts = new List<string>();
             input.NumberEntered += numbers.Add;
@@ -306,7 +308,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator Input_Text_AcceptsAnyCharacter_UpToSeventy_EmptyNotSent()
         {
-            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles);
+            var input = new NpcInputView(_layer, new Positions(), Keyboard(), null, _styles, _inputTree);
             var texts = new List<string>();
             input.TextEntered += texts.Add;
             input.Refresh(NpcPrompt.Text);
@@ -327,7 +329,7 @@ namespace Uninarok.World.PlayTests
         public IEnumerator Input_HoldsTheKeyboardAndFocusWhileOpen_AndReleasesAtTheEnd()
         {
             UiKeyboard keyboard = Keyboard();
-            var input = new NpcInputView(_layer, new Positions(), keyboard, null, _styles);
+            var input = new NpcInputView(_layer, new Positions(), keyboard, null, _styles, _inputTree);
             yield return Frames();
             Assert.IsFalse(keyboard.Captured, "fechada, não captura");
             Assert.AreEqual(DisplayStyle.None, input.Box.resolvedStyle.display);
@@ -405,7 +407,7 @@ namespace Uninarok.World.PlayTests
                     var positions = new WindowPositionStore();
                     var text = new NpcTextBoxView(_layer, positions, null, _styles, _textTree);
                     var menu = new NpcMenuView(_layer, positions, null, _styles, _menuTree, _menuRowTree);
-                    var input = new NpcInputView(_layer, positions, Keyboard(), null, _styles);
+                    var input = new NpcInputView(_layer, positions, Keyboard(), null, _styles, _inputTree);
                     return new[] { text.Box, menu.Box, input.Box };
                 }
 

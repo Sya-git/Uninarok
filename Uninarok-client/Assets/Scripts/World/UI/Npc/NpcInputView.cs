@@ -5,7 +5,7 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0028 FR-6, FR-10; PLAN-0028 4.5. A entrada da conversa: o campo do número ou do texto pedido pelo NPC e o botão
+    // SPEC-0028 FR-6, FR-10; PLAN-0028 4.5. A entrada da conversa (NpcInput.uxml): o campo do número ou do texto pedido pelo NPC e o botão
     // OK. Arrastável pelo fundo e pela borda, sem título nem X, com a posição lembrada. Enquanto aberta, segura o teclado
     // (os atalhos não respondem ao que se digita). Só repassa o valor confirmado: o Enter é do NpcDialogBinder. Thread
     // principal.
@@ -25,31 +25,24 @@ namespace Uninarok.World.UI
         NpcPrompt _prompt;
         IDisposable _capture;
 
-        // layer: a UiRoot.HudLayer; positions: UiRoot.Positions; keyboard: UiRoot.Keyboard. skin e styles podem ser nulos.
+        // layer: a UiRoot.HudLayer; positions: UiRoot.Positions; keyboard: UiRoot.Keyboard; tree: NpcInput.uxml. skin e styles
+        // podem ser nulos.
         public NpcInputView(VisualElement layer, IWindowPositionStore positions, UiKeyboard keyboard, NpcSkin skin,
-            StyleSheet styles)
+            StyleSheet styles, VisualTreeAsset tree)
         {
+            if (tree == null) throw new ArgumentNullException(nameof(tree));
+
             _keyboard = keyboard;
-            _box = new VisualElement { name = "npc-input-box" };
-            _box.AddToClassList("npc-box");
-            _box.AddToClassList("npc-input-box");
-            _box.AddToClassList("ui-blocks-world");
+            TemplateContainer template = tree.CloneTree();
+            _box = template.Q("npc-input-box");
             if (styles != null) _box.styleSheets.Add(styles);
-            _box.style.display = DisplayStyle.None;
 
-            _field = new TextField { name = "npc-input" };
-            _field.AddToClassList("npc-input-box__field");
+            _field = _box.Q<TextField>("npc-input");
             _field.RegisterValueChangedCallback(OnValueChanged);
-            _box.Add(_field);
 
-            // A linha do botão não pega o ponteiro: o vazio dela é o fundo da caixa, que arrasta.
-            var footer = new VisualElement { name = "npc-input-footer", pickingMode = PickingMode.Ignore };
-            footer.AddToClassList("npc-box__footer");
-            _box.Add(footer);
-
-            _ok = new NpcButton("npc-input-ok", "OK", skin != null ? skin.OkNormal : null,
-                skin != null ? skin.OkOver : null, skin != null ? skin.OkPressed : null, Confirm);
-            footer.Add(_ok);
+            _ok = _box.Q<NpcButton>("npc-input-ok");
+            _ok.Init(skin != null ? skin.OkNormal : null, skin != null ? skin.OkOver : null,
+                skin != null ? skin.OkPressed : null, Confirm);
 
             layer.Add(_box);
             _box.AddManipulator(new UiDragMover(_box, PositionId, positions, DefaultPosition));

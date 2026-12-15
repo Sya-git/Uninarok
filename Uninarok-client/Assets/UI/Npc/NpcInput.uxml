@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0028 FR-6, FR-10 (PLAN-0028 4.5): a entrada da conversa, instanciada pelo NpcInputView, que a põe na HudLayer e a
+         abre e fecha (começa escondida). O fundo e a borda vêm do NpcDialog.uss, sem imagem. -->
+    <Style src="NpcDialog.uss" />
+    <ui:VisualElement name="npc-input-box" class="npc-box npc-input-box ui-blocks-world" style="display: none;">
+        <ui:TextField name="npc-input" class="npc-input-box__field" />
+        <!-- A linha do botão não pega o ponteiro: o vazio dela é o fundo da caixa, que arrasta. -->
+        <ui:VisualElement name="npc-input-footer" picking-mode="Ignore" class="npc-box__footer">
+            <Uninarok.World.UI.NpcButton name="npc-input-ok" class="npc-button">
+                <ui:Label text="OK" picking-mode="Ignore" class="npc-button__text" />
+            </Uninarok.World.UI.NpcButton>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

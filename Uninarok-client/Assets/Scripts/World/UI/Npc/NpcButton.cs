@@ -24,18 +24,6 @@ namespace Uninarok.World.UI
             RegisterCallback<PointerUpEvent>(_ => { _down = false; Paint(); });
         }
 
-        // Transitório (os .uxml do menu e da entrada ainda não existem): monta o botão em código, como antes.
-        internal NpcButton(string buttonName, string fallback, Sprite normal, Sprite over, Sprite pressed, Action clicked)
-            : this()
-        {
-            name = buttonName;
-            AddToClassList("npc-button");
-            var label = new Label(fallback) { pickingMode = PickingMode.Ignore };
-            label.AddToClassList("npc-button__text");
-            Add(label);
-            Init(normal, over, pressed, clicked);
-        }
-
         /// <summary>Liga o clique e põe as imagens da skin; uma vez, logo depois de clonar.</summary>
         internal void Init(Sprite normal, Sprite over, Sprite pressed, Action clicked)
         {

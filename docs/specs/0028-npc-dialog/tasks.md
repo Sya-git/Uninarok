@@ -150,6 +150,9 @@
 - [x] **T7.2** [core] Migrar o menu para UXML (emenda de FR-5, plano §4.5): `UI/Npc/NpcMenu.uxml` (moldura, lista e botões) e `NpcMenuRow.uxml` (template de cada opção, clonado pelo `NpcMenuView`), `MenuTree` e `MenuRowTree` no `NpcDialogBinder`; sem mudança de visual nem de comportamento. (FR-5)
   *Done when:* `NpcDialogViewTests` passa e os `.uxml` abrem no UI Builder.
 
+- [x] **T7.3** [core] Migrar a entrada para UXML (emenda de FR-6, plano §4.5): `UI/Npc/NpcInput.uxml` (moldura, campo e botão), `InputTree` no `NpcDialogBinder`; sai o construtor transitório do `NpcButton`; sem mudança de visual nem de comportamento. (FR-6)
+  *Done when:* `NpcDialogViewTests` passa e o `.uxml` abre no UI Builder.
+
 ---
 
 ## Acceptance by the owner (not tasks)
