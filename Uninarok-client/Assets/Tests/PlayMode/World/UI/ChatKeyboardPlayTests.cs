@@ -943,7 +943,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- macros (T5.7) ----
 
-        [UnityTest, Ignore("pending T5.5")]
+        [UnityTest]
         public IEnumerator Alt1_RunsTheFirstMacro_InBothModes_AndUsesNoSlot()
         {
             yield return InGameWithChat();

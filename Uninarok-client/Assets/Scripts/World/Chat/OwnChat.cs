@@ -170,6 +170,14 @@ namespace Uninarok.World.Chat
         }
 
         /// <summary>
+        /// Os emotes feitos por comando (FR-21): o tipo do servidor, o comando e os apelidos. Entregar de novo não repete.
+        /// </summary>
+        public void UseEmotes(IReadOnlyList<(int Type, string Command, string[] Aliases)> emotes)
+        {
+            foreach (var (type, command, aliases) in emotes) GameCommands.Emote(this, type, command, aliases);
+        }
+
+        /// <summary>
         /// Onde o modo do campo de mensagem (FR-32) e as <see cref="Options"/> (FR-19) são lembrados; sem elas, <c>/bm</c>
         /// não faz nada e as opções não são guardadas.
         /// </summary>

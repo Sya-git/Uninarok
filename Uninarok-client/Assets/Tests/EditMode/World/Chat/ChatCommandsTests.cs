@@ -302,7 +302,7 @@ namespace Uninarok.World.Tests
         // ---- emotes (FR-21, T5.5) ----
 
         // A lista que o ChatBinder entrega a partir do ChatEmotes (OwnChat.UseEmotes): tipo, comando e apelidos.
-        void UseEmotes()
+        void UseEmotes(OwnChatKit chat = null)
         {
             var emotes = new (int Type, string Command, string[] Aliases)[]
             {
@@ -310,14 +310,14 @@ namespace Uninarok.World.Tests
                 (2, "/ho", new[] { "/delight" }),
                 (58, "/dice", new[] { "/e19" }),
             };
-            ChatKit.Call(Chat.Chat, "UseEmotes", new object[] { emotes });
+            ChatKit.Call((chat ?? Chat).Chat, "UseEmotes", new object[] { emotes });
         }
 
-        [TestCase("/!", (byte)0, Ignore = "pending T5.5")]
-        [TestCase("/ho", (byte)2, Ignore = "pending T5.5")]
-        [TestCase("/delight", (byte)2, Ignore = "pending T5.5")]
-        [TestCase("/dice", (byte)58, Ignore = "pending T5.5")] // o primeiro dado: o servidor sorteia
-        [TestCase("/e19", (byte)58, Ignore = "pending T5.5")]
+        [TestCase("/!", (byte)0)]
+        [TestCase("/ho", (byte)2)]
+        [TestCase("/delight", (byte)2)]
+        [TestCase("/dice", (byte)58)] // o primeiro dado: o servidor sorteia
+        [TestCase("/e19", (byte)58)]
         public void EmoteCommand_AndItsAliases_SendTheType(string line, byte type)
         {
             UseEmotes();
@@ -328,7 +328,7 @@ namespace Uninarok.World.Tests
             Assert.IsEmpty(Chat.Lines, "nada no chat até o servidor responder");
         }
 
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void EmoteCommands_GivenAgain_SendOnce_AndTheUnknownStaysUnknown()
         {
             UseEmotes();
@@ -344,15 +344,18 @@ namespace Uninarok.World.Tests
         }
 
         // H4: a recusa do servidor (habilidade básica ou intervalo) é a da skill 1 com BType 1: mensagem 160.
-        [Test, Ignore("pending T5.5")]
+        [Test]
         public void Emote_RefusedByTheServer_ShowsMessage160()
         {
-            UseEmotes();
-            Run("/dice");
+            // A recusa chega pelo SkillTimeline, que só o rig com os dados de skill configura.
+            using var rig = new SkillRig(null, Bash);
+            var chat = new OwnChatKit(rig.Session);
+            UseEmotes(chat);
+            chat.Submit("/dice");
 
-            _rig.Client.Deliver(new SKILL_REFUSED(Hex("0100" + Le(1u) + Le(0u) + "00" + "00")));
+            rig.Rig.Client.Deliver(new SKILL_REFUSED(Hex("0100" + Le(1u) + Le(0u) + "00" + "00")));
 
-            Assert.AreEqual("m160", Chat.Only.Text);
+            Assert.AreEqual("m160", chat.Only.Text);
         }
 
         // ---- liga e desliga (FR-19, T7.3 e T7.4) ----

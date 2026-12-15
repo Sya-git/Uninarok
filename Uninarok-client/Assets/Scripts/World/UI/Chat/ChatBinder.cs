@@ -289,6 +289,8 @@ namespace Uninarok.World.UI.Chat
 
             session.Chat.UseTexts(Message, ItemName);
             if (Settings != null) session.Chat.UseJokeLines(Settings.FrostJokeLines, Settings.ScreamLines);
+            if (Emotes != null)
+                session.Chat.UseEmotes(Array.ConvertAll(Emotes.Entries, e => (e.Type, e.Command, e.Aliases)));
             // Antes do UsePrefs, que lê as opções guardadas e avisa.
             session.Chat.Options.Changed += OnOptionsChanged;
             session.Chat.UsePrefs(Prefs);

@@ -160,7 +160,7 @@
 - [x] **T5.4** [core] Implementar `EmoteView` (um `SpriteActor` por unidade, pool, `SpriteCatalog.TryGetEmote`, animação carregada uma vez por Addressables) com `OwnChat.Emoted` e `RequestEmote`; novo emote substitui o anterior; tipo sem ação não faz nada. Plan §4.8 e D7. (FR-20)
   *Done when:* `ChatWorldViewsPlayTests` de emote passa: um emote de monstro aparece sobre ele e um segundo substitui o primeiro.
 
-- [ ] **T5.5** [core] Registrar os comandos de emote (`/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e apelidos `/eN`) a partir de `ChatEmotes`; `/dice` envia o primeiro dado; recusa do servidor (habilidade básica ou intervalo) vira a mensagem `160` na aba (H4). Doc em `docs/devtools-commands.md`. Plan §4.4, §4.8. (FR-21)
+- [x] **T5.5** [core] Registrar os comandos de emote (`/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e apelidos `/eN`) a partir de `ChatEmotes`; `/dice` envia o primeiro dado; recusa do servidor (habilidade básica ou intervalo) vira a mensagem `160` na aba (H4). Doc em `docs/devtools-commands.md`. Plan §4.4, §4.8. (FR-21)
   *Done when:* `ChatCommandsTests` de emote passa e `/dice` envia um emote tipo do dado; recusa gera a linha `160`.
 
 - [ ] **T5.6** [core] Implementar a lista de emotes (`EmoteListWindow`, `UiWindow` com grade), aberta por `Alt+L` e `/emotion`; clique faz o emote. Plan §4.8 e §4.5 (`ChatPanels`). (FR-21)

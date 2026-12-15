@@ -99,6 +99,14 @@ namespace Uninarok.World.Chat
             });
         }
 
+        // FR-21: um por emote do cliente, com os apelidos que ele declara. A recusa volta como falha da skill 1 (H4).
+        public static void Emote(OwnChat chat, int type, string command, string[] aliases) =>
+            chat.Commands.Add(command, "faz o emote", _ =>
+            {
+                chat.RequestEmote(type);
+                return null;
+            }, aliases);
+
         static void Toggle(OwnChat chat, string name, string help, ChatOption option, string on, string off,
             params string[] aliases) =>
             chat.Commands.Add(name, help, _ => chat.Options.Toggle(option) ? on : off, aliases);

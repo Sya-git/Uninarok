@@ -39,7 +39,8 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/bgm`, `/sound` | Liga e desliga a música e os sons (efeitos, unidades, interface e ambiente), diz o novo estado e lembra neste computador; a música desligada não toca nem no login (SPEC-0022 FR-19). | implemented (toda build) |
 | `/effect`, `/miss`, `/skillfail`, `/nm` | Liga e desliga os efeitos de skill, o texto de erro, as mensagens de falha de skill e as falas públicas no chat (SPEC-0022 FR-19). `/effect` desligado não pede os efeitos (o som segue); `/miss` esconde o texto de erro; `/skillfail` esconde a linha e o rótulo sobre o personagem; `/nm` esconde as falas do chat, sem tirar os balões. | implemented (toda build) |
 | `/bv <0-127>`, `/v <0-127>` | Volume da música e dos sons, lembrado neste computador; fora de 0 a 127 responde o uso (SPEC-0022 FR-19). | implemented (toda build) |
-| `/emotion` e um por emote (`/!`, `/?`, `/ho` etc.) | Abre a lista de emotes; faz o emote (SPEC-0022 FR-21). | planned |
+| `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e os demais emotes, com os apelidos (`/e1` etc.) | Faz o emote. Os comandos são os que o cliente declara (`Assets/Data/UI/ChatEmotes.asset`, que os lista todos); `/dice` pede o primeiro dado e o servidor sorteia o resultado. A recusa do servidor (habilidade básica ou intervalo) vira linha de falha no chat, escondida por `/skillfail` (SPEC-0022 FR-21). | implemented (toda build) |
+| `/emotion` | Abre a lista de emotes (SPEC-0022 FR-21). | planned |
 | `/chat` | Abre a criação de sala de chat, a mesma janela de `Alt+C` (SPEC-0022 FR-23); dentro de uma sala não abre. | implemented (toda build) |
 | `/q` | Sai da sala de chat (SPEC-0022 FR-28); fora de uma, nada faz. | implemented (toda build) |
 | `/savechat` | Salva a aba atual, sem marcação, em `<persistentDataPath>/chat/chat-yyyyMMdd-HHmmss.txt` e mostra o caminho no chat; falha de escrita vira linha de erro (SPEC-0022 FR-30). | implemented (toda build) |
