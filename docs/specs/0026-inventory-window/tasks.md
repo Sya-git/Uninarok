@@ -143,6 +143,9 @@
 - [x] **T7.3** [quick] Rodar só os grupos de teste desta spec (EditMode: pacotes, `OwnInventoryTests`, `OwnSkillUseTests`, peso, `InventoryWindowModelTests`, `UiResizerTests`, importadores, `OwnHotkeysTests`, `HotbarModelTests`, `DevToolsTests`; PlayMode: os das fases 4 a 7) e conferir `Logs/Editor.log` sem aviso novo. (FR-1 a FR-20)
   *Done when:* os grupos passam; o log não tem aviso novo.
 
+- [x] **T7.4** [core] Migrar a janela de inventário para UXML (emenda de FR-3, plano §4.6): `UI/Inventory/InventoryWindow.uxml` e `InventorySlot.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-3)
+  *Done when:* os testes PlayMode da janela passam e os dois `.uxml` abrem no UI Builder.
+
 ---
 
 ## Aceitação do responsável (não são tarefas)

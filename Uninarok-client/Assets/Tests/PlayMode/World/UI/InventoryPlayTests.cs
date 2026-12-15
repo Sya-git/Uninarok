@@ -197,7 +197,9 @@ namespace Uninarok.World.PlayTests
             _binderObject.SetActive(false);
             var binder = _binderObject.AddComponent<InventoryBinder>();
             binder.Root = _root;
-            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss");
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory/Inventory.uss");
+            binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventoryWindow.uxml");
+            binder.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventorySlot.uxml");
             binder.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
             binder.UseSources(_session, _actions.FindAction("World/InventoryWindow"), hotkeys ?? (() => true), new MemoryPrefs(),
                 new ItemDatabase(_itemTable));
@@ -229,10 +231,14 @@ namespace Uninarok.World.PlayTests
             yield return InputFrame();
         }
 
+        static VisualTreeAsset WindowTree =>
+            AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventoryWindow.uxml");
+        static VisualTreeAsset SlotTree => AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventorySlot.uxml");
+
         InventoryView NewView(ItemDatabase items)
         {
             var view = new InventoryView(_root, AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset"),
-                AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss"), null, items);
+                AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory/Inventory.uss"), WindowTree, SlotTree, null, items);
             _root.Windows.Add(view.Window, new Vector2(10f, 10f));
             return view;
         }

@@ -5,30 +5,38 @@ namespace Uninarok.World.UI
 {
     /// <summary>
     /// Um slot da grade do inventário (SPEC-0026 FR-5, FR-7; PLAN-0026 4.6): destaque de novo, ícone e quantidade. Os elementos
-    /// nascem uma vez; <see cref="Bind"/> só escreve o que mudou.
+    /// nascem uma vez, de InventorySlot.uxml; <see cref="Bind"/> só escreve o que mudou.
     /// </summary>
-    public sealed class InventorySlotView : VisualElement
+    [UxmlElement]
+    public sealed partial class InventorySlotView : VisualElement
     {
-        readonly VisualElement _highlight;
-        readonly VisualElement _icon;
-        readonly Label _amount;
+        VisualElement _highlight;
+        VisualElement _icon;
+        Label _amount;
         Sprite _shownSprite;
         int _shownAmount;
 
-        internal InventorySlotView(InventorySkin skin)
+        /// <summary>Liga os elementos do template e põe as peças da skin; uma vez, logo depois de clonar.</summary>
+        internal void Init(InventorySkin skin)
         {
-            AddToClassList("inventory-slot");
+            _highlight = this.Q("slot-new");
+            _icon = this.Q("slot-icon");
+            _amount = this.Q<Label>("slot-amount");
+
             Sprite background = skin != null ? skin.Slot : null;
-            if (background != null) style.backgroundImage = new StyleBackground(background);
-            else AddToClassList("inventory-slot--plain");
+            if (background != null)
+            {
+                RemoveFromClassList("inventory-slot--plain");
+                style.backgroundImage = new StyleBackground(background);
+            }
 
-            _highlight = Part("inventory-slot__new", new VisualElement());
             Sprite highlight = skin != null ? skin.NewItem : null;
-            if (highlight != null) _highlight.style.backgroundImage = new StyleBackground(highlight);
-            else _highlight.AddToClassList("inventory-slot__new--plain");
+            if (highlight != null)
+            {
+                _highlight.RemoveFromClassList("inventory-slot__new--plain");
+                _highlight.style.backgroundImage = new StyleBackground(highlight);
+            }
 
-            _icon = Part("inventory-slot__icon", new VisualElement());
-            _amount = Part("inventory-slot__amount", new Label());
             SetDisplay(_highlight, false);
             SetDisplay(_icon, false);
         }
@@ -56,14 +64,6 @@ namespace Uninarok.World.UI
             if (amount == _shownAmount) return;
             _shownAmount = amount;
             _amount.text = amount > 0 ? SkillWindowView.Number(amount) : string.Empty;
-        }
-
-        T Part<T>(string cls, T element) where T : VisualElement
-        {
-            element.AddToClassList(cls);
-            element.pickingMode = PickingMode.Ignore;
-            Add(element);
-            return element;
         }
 
         static void SetDisplay(VisualElement element, bool on)

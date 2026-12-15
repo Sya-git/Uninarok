@@ -18,7 +18,8 @@ namespace Uninarok.World.UI
     /// A janela de inventário na tela (SPEC-0026 FR-3 a FR-5, FR-7 a FR-13, FR-15, FR-17; PLAN-0026 4.6): coluna das quatro abas,
     /// grade em pool com rolagem e rodapé com peso, espaços, trava e alça de redimensionar. Desenha o
     /// <see cref="InventoryWindowModel"/>, repassa a ele o que é da janela e avisa por evento os pedidos sobre os itens. Peça de
-    /// skin nula: o estilo simples de Inventory.uss. Thread principal.
+    /// skin nula: o estilo simples de Inventory.uss. A hierarquia vem de InventoryWindow.uxml e de InventorySlot.uxml.
+    /// Thread principal.
     /// </summary>
     public sealed class InventoryView
     {
@@ -26,14 +27,13 @@ namespace Uninarok.World.UI
 
         const int SlotSize = 32;                     // o mesmo de Inventory.uss
         const int TabsWidth = 21, PlainTabsWidth = 34;
-        const int TabsHeight = 134;                  // a altura das imagens tab_pri_*
         const int TabCount = 4;
         const byte AmmoType = 10;                    // tipo no fio (PLAN-0026 H9)
-        static readonly string[] TabTexts = { "Item", "Equip", "Etc", "Fav" };
 
         readonly UiRoot _root;
         readonly HotbarTooltip _tooltip;
         readonly InventorySkin _skin;
+        readonly VisualTreeAsset _slotTree;
         readonly bool _skinnedTabs;
         readonly VisualElement _tabs;
         readonly VisualElement[] _tabAreas = new VisualElement[TabCount];
@@ -58,11 +58,15 @@ namespace Uninarok.World.UI
         InventorySlotView _hovered;   // o slot sob o ponteiro
         Vector2 _pointer;             // no painel
 
-        public InventoryView(UiRoot root, InventorySkin skin, StyleSheet style, ItemIconCache icons, ItemDatabase items)
+        public InventoryView(UiRoot root, InventorySkin skin, StyleSheet style, VisualTreeAsset windowTree,
+            VisualTreeAsset slotTree, ItemIconCache icons, ItemDatabase items)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (slotTree == null) throw new ArgumentNullException(nameof(slotTree));
             _root = root;
             _skin = skin;
+            _slotTree = slotTree;
             _icons = icons;
             _items = items;
             WarnMissing(skin);
@@ -72,51 +76,41 @@ namespace Uninarok.World.UI
             if (style != null) Window.styleSheets.Add(style);
             Window.MinimizeClicked += OnMinimize;
 
-            var body = new VisualElement { name = "inventory-body" };
-            body.AddToClassList("inventory-body");
+            TemplateContainer template = windowTree.CloneTree();
+            VisualElement body = template.Q("inventory-body");
+            VisualElement footer = template.Q("inventory-footer");
             Window.Content.Add(body);
-
-            _skinnedTabs = skin != null && skin.TabItem != null && skin.TabEquip != null && skin.TabEtc != null && skin.TabFav != null;
-            _tabs = new VisualElement { name = "inventory-tabs" };
-            _tabs.AddToClassList("inventory-tabs");
-            _tabs.style.width = _skinnedTabs ? TabsWidth : PlainTabsWidth;
-            _tabs.style.height = TabsHeight;
-            body.Add(_tabs);
-            for (int i = 0; i < TabCount; i++) _tabAreas[i] = TabArea((InventoryTab)i);
-
-            _grid = new ScrollView(ScrollViewMode.Vertical) { name = "inventory-grid" };
-            _grid.AddToClassList("inventory-grid");
-            _grid.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            _grid.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            _grid.contentContainer.style.flexDirection = FlexDirection.Row;
-            _grid.contentContainer.style.flexWrap = Wrap.Wrap;
-            // Na descida, antes da rolagem própria do ScrollView: um passo da roda é uma linha.
-            _grid.RegisterCallback<WheelEvent>(OnWheel, TrickleDown.TrickleDown);
-            body.Add(_grid);
-
-            var footer = new VisualElement { name = "inventory-footer" };
-            footer.AddToClassList("inventory-footer");
             Window.Footer.Add(footer);
 
-            FooterIcon(footer, skin != null ? skin.WeightIcon : null, "Peso");
-            _weight = FooterText(footer, "inventory-weight");
-            FooterIcon(footer, skin != null ? skin.CountIcon : null, "Itens");
-            _count = FooterText(footer, "inventory-count");
+            _skinnedTabs = skin != null && skin.TabItem != null && skin.TabEquip != null && skin.TabEtc != null && skin.TabFav != null;
+            _tabs = body.Q("inventory-tabs");
+            _tabs.style.width = _skinnedTabs ? TabsWidth : PlainTabsWidth;
+            for (int i = 0; i < TabCount; i++) _tabAreas[i] = TabArea((InventoryTab)i);
 
-            _lock = new Button(OnLock) { name = "inventory-lock", focusable = false };
-            _lock.AddToClassList("inventory-lock");
-            if (skin == null || skin.DropLockOn == null || skin.DropLockOff == null) _lock.AddToClassList("inventory-lock--plain");
-            footer.Add(_lock);
+            _grid = body.Q<ScrollView>("inventory-grid");
+            // Na descida, antes da rolagem própria do ScrollView: um passo da roda é uma linha.
+            _grid.RegisterCallback<WheelEvent>(OnWheel, TrickleDown.TrickleDown);
 
-            _resize = new VisualElement { name = "inventory-resize" };
-            _resize.AddToClassList("inventory-resize");
+            FooterIcon(footer, skin != null ? skin.WeightIcon : null, "inventory-weight");
+            _weight = footer.Q<Label>("inventory-weight");
+            FooterIcon(footer, skin != null ? skin.CountIcon : null, "inventory-count");
+            _count = footer.Q<Label>("inventory-count");
+
+            _lock = footer.Q<Button>("inventory-lock");
+            _lock.clicked += OnLock;
+            if (skin != null && skin.DropLockOn != null && skin.DropLockOff != null)
+                _lock.RemoveFromClassList("inventory-lock--plain");
+
+            _resize = footer.Q("inventory-resize");
             Sprite handle = skin != null ? skin.ResizeHandle : null;
-            if (handle != null) _resize.style.backgroundImage = new StyleBackground(handle);
-            else _resize.AddToClassList("inventory-resize--plain");
+            if (handle != null)
+            {
+                _resize.RemoveFromClassList("inventory-resize--plain");
+                _resize.style.backgroundImage = new StyleBackground(handle);
+            }
             _resize.AddManipulator(new UiResizer(new Vector2(SlotSize, SlotSize),
                 new Vector2Int(InventoryWindowModel.MinColumns, InventoryWindowModel.MinRows),
                 new Vector2Int(InventoryWindowModel.MaxColumns, InventoryWindowModel.MaxRows), CurrentSize, OnResized));
-            footer.Add(_resize);
 
             _tooltip = new HotbarTooltip(root.Overlay);
             if (style != null) _tooltip.Label.styleSheets.Add(style);
@@ -297,7 +291,9 @@ namespace Uninarok.World.UI
         // Os elementos do pool nascem uma vez: os callbacks e o arrasto também. O item é o que o slot mostrar na hora.
         InventorySlotView NewSlot(int position)
         {
-            var slot = new InventorySlotView(_skin) { name = "inventory-slot-" + position };
+            InventorySlotView slot = _slotTree.CloneTree().Q<InventorySlotView>();
+            slot.name = "inventory-slot-" + position;
+            slot.Init(_skin);
             slot.RegisterCallback<PointerEnterEvent>(evt => Hover(slot, evt.position));
             slot.RegisterCallback<PointerMoveEvent>(evt => Hover(slot, evt.position));
             slot.RegisterCallback<PointerLeaveEvent>(_ => Unhover(slot));
@@ -307,17 +303,14 @@ namespace Uninarok.World.UI
             return slot;
         }
 
-        // Cada área cobre um quarto da coluna; o desenho das abas é a imagem única da coluna.
+        // Cada área cobre um quarto da coluna; o desenho das abas é a imagem única da coluna, que já traz os textos.
         VisualElement TabArea(InventoryTab tab)
         {
-            var area = new VisualElement { name = "inventory-tab-" + tab };
-            area.AddToClassList("inventory-tab");
-            if (!_skinnedTabs)
+            VisualElement area = _tabs.Q("inventory-tab-" + tab);
+            if (_skinnedTabs)
             {
-                area.AddToClassList("inventory-tab--plain");
-                var label = new Label(TabTexts[(int)tab]) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("inventory-tab__text");
-                area.Add(label);
+                area.RemoveFromClassList("inventory-tab--plain");
+                area.Q(className: "inventory-tab__text").RemoveFromHierarchy();
             }
             area.userData = new TabTarget(this, tab);
             area.RegisterCallback<ClickEvent>(evt =>
@@ -326,35 +319,24 @@ namespace Uninarok.World.UI
                 _model.SelectTab(tab);
                 Refresh();
             });
-            _tabs.Add(area);
             return area;
         }
 
-        static void FooterIcon(VisualElement footer, Sprite sprite, string text)
+        // Cada contador do rodapé tem o ícone e o texto que o substitui sem a imagem: fica só um dos dois.
+        static void FooterIcon(VisualElement footer, Sprite sprite, string prefix)
         {
+            VisualElement icon = footer.Q(prefix + "-icon");
+            VisualElement caption = footer.Q(prefix + "-caption");
             if (sprite == null)
             {
-                var label = new Label(text) { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("inventory-footer__text");
-                footer.Add(label);
+                icon.RemoveFromHierarchy();
                 return;
             }
 
-            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
-            icon.AddToClassList("inventory-footer__icon");
+            caption.RemoveFromHierarchy();
             icon.style.width = sprite.rect.width;
             icon.style.height = sprite.rect.height;
             icon.style.backgroundImage = new StyleBackground(sprite);
-            footer.Add(icon);
-        }
-
-        static Label FooterText(VisualElement footer, string labelName)
-        {
-            var label = new Label { name = labelName, pickingMode = PickingMode.Ignore };
-            label.AddToClassList("inventory-footer__text");
-            label.AddToClassList("inventory-footer__value");
-            footer.Add(label);
-            return label;
         }
 
         // Um LogWarning por peça ausente, uma vez por janela (ela nasce uma vez). Sem skin, todas estão ausentes.

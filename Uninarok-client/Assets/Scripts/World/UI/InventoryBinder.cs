@@ -31,6 +31,8 @@ namespace Uninarok.World.UI
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // Inventory.uss
         public InventorySkin Skin;        // Data/UI/InventorySkin.asset
+        public VisualTreeAsset WindowTree;   // UI/Inventory/InventoryWindow.uxml
+        public VisualTreeAsset SlotTree;     // UI/Inventory/InventorySlot.uxml
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
@@ -181,7 +183,7 @@ namespace Uninarok.World.UI
         void CreateWindow(UiWindowManager windows)
         {
             _model = new InventoryWindowModel(_testSources ? _testPrefs : new PlayerPrefsInventoryPrefs());
-            _view = new InventoryView(Root, Skin, Style, _icons, _items);
+            _view = new InventoryView(Root, Skin, Style, WindowTree, SlotTree, _icons, _items);
             _view.Bind(_model, _listened.Inventory, _listened.Status);
             _view.Activated += OnActivated;
             _view.DescriptionRequested += OnDescriptionRequested;

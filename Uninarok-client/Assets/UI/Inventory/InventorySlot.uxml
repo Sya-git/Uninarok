@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0026 FR-5, FR-7 (PLAN-0026 4.6): um slot da grade do inventário, instanciado pelo InventoryView num pool. Aqui
+         está o estilo sem imagem; o código põe o fundo e o destaque do InventorySkin, o ícone e a quantidade. -->
+    <Style src="Inventory.uss" />
+    <Uninarok.World.UI.InventorySlotView class="inventory-slot inventory-slot--plain">
+        <ui:VisualElement name="slot-new" picking-mode="Ignore" class="inventory-slot__new inventory-slot__new--plain" style="display: none;" />
+        <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="inventory-slot__icon" style="display: none;" />
+        <ui:Label name="slot-amount" picking-mode="Ignore" class="inventory-slot__amount" />
+    </Uninarok.World.UI.InventorySlotView>
+</ui:UXML>

@@ -89,7 +89,7 @@ Satisfaz FR-1 a FR-20. Nenhum assembly novo.
 | `Uninarok.RoImport.*` | importador de itens (da 0021); `Editor/RoImport/Core/RoColorCodes.cs` (novo, extraído de `RoSkillClientTables`); `Editor/RoImport/Editor/Ui/RoInventorySkinImporter.cs` (novo) | §4.9 |
 | `Uninarok.World.View` | `WorldInputActions.inputactions` | ação `World/InventoryWindow` |
 | `Uninarok.World.Dev` | remove `DevInventory.cs`; `DevCommandLine.cs`, `WorldDebugView.cs` | §4.10 |
-| Assets | `UI/Inventory.uss` (novo); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
+| Assets | `UI/Inventory/` (`Inventory.uss`, `InventoryWindow.uxml`, `InventorySlot.uxml`); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
 
 ## 4. Contratos
 
@@ -271,7 +271,8 @@ void Amount(int max, Action<int> ok, Action cancel);
 // Uninarok.World.UI
 public sealed class InventoryView
 {
-    public InventoryView(UiRoot root, InventorySkin skin, StyleSheet style, ItemIconCache icons, ItemDatabase items);
+    public InventoryView(UiRoot root, InventorySkin skin, StyleSheet style, VisualTreeAsset windowTree,
+        VisualTreeAsset slotTree, ItemIconCache icons, ItemDatabase items);
     public UiWindow Window { get; }
     public void Bind(InventoryWindowModel model, OwnInventory inventory, OwnStatus status);
     public void Refresh();   // só quando uma das versões mudou
@@ -295,6 +296,7 @@ public sealed class InventorySkin : ScriptableObject { /* §4.9 */ }
   - As abas são `IUiDropTarget`: `Fav` aceita item não favorito; as outras aceitam item favorito. O item volta à aba do seu tipo (FR-13).
   - `droppedOutside` → `DroppedOnGround`. Soltar sobre qualquer outra parte da interface não faz nada.
 - Peça de skin ausente: nula, um `LogWarning`, estilo simples de `Inventory.uss` (abas com texto).
+- **UXML** (emenda T7.4): `InventoryWindow.uxml` tem o corpo (`inventory-tabs` com as 4 abas e `inventory-grid`) e o `inventory-footer`; o código leva os dois ao conteúdo e ao rodapé da `UiWindow`. `InventorySlot.uxml` é o template do slot (`InventorySlotView` é `[UxmlElement]`). Os assets ficam em `WindowTree` e `SlotTree` do `InventoryBinder`. Em código ficam: a moldura `UiWindow` (componente comum) e o `HotbarTooltip` (compartilhado com a barra), as imagens da skin, a largura da janela e da coluna de abas e o tamanho da grade (dependem da skin e do modelo).
 
 ### 4.7 Ligação e descrição (FR-1, FR-6, FR-7, FR-9 a FR-12, FR-15)
 

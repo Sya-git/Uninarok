@@ -773,7 +773,9 @@ namespace Uninarok.World.PlayTests
             ItemDatabase items = Items();
             var inventory = TestObject("Inventory Binder").AddComponent<InventoryBinder>();
             inventory.Root = _root;
-            inventory.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory.uss");
+            inventory.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Inventory/Inventory.uss");
+            inventory.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventoryWindow.uxml");
+            inventory.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/InventorySlot.uxml");
             inventory.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
             inventory.UseSources(_session, null, () => true, new MemoryInventoryPrefs(), items);
             inventory.gameObject.SetActive(true);

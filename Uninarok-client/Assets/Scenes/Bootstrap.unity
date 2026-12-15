@@ -418,6 +418,8 @@ MonoBehaviour:
   Input: {fileID: 1746140162}
   Style: {fileID: 7433441132597879392, guid: 78bea7a939247f84aae90c00490f81ce, type: 3}
   Skin: {fileID: 11400000, guid: 33ac385271e85924188521d12a172776, type: 2}
+  WindowTree: {fileID: 9197481963319205126, guid: 212fc6ce80a49e04684b7b45d9e7fef0, type: 3}
+  SlotTree: {fileID: 9197481963319205126, guid: 528cd98d8a580ee44997562d278964a1, type: 3}
 --- !u!114 &1246033321
 MonoBehaviour:
   m_ObjectHideFlags: 0

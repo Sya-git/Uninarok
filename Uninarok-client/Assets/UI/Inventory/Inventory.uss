@@ -1,5 +1,5 @@
 /* SPEC-0026 FR-3 a FR-5, FR-7, FR-12, FR-17 (PLAN-0026 4.6): a janela de inventário. Medidas em pixels de escala 1.
-   Larguras e alturas que mudam com o tamanho da grade ficam no código. As classes --plain são o estilo sem a imagem. */
+   Larguras e alturas que mudam com o tamanho da grade ou com a skin ficam no código. As classes --plain são o estilo sem a imagem. */
 .inventory-body {
     flex-direction: row;
     align-items: flex-start;
@@ -8,6 +8,7 @@
 /* ---- abas ---- */
 .inventory-tabs {
     flex-shrink: 0;
+    height: 134px;              /* a altura das imagens tab_pri_* */
 }
 
 .inventory-tab {
@@ -39,6 +40,11 @@
 .inventory-grid {
     flex-grow: 0;
     flex-shrink: 0;
+}
+
+.inventory-grid .unity-scroll-view__content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
 }
 
 .inventory-slot {
