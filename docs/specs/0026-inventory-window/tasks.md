@@ -149,6 +149,9 @@
 - [x] **T7.5** [core] Migrar a janela de descrição de item para UXML (emenda de FR-9, plano §4.7): `UI/Inventory/ItemDescriptionWindow.uxml` e `ItemDescriptionLine.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-9)
   *Done when:* `ItemDescriptionPlayTests` passa e os dois `.uxml` abrem no UI Builder.
 
+- [x] **T7.6** [core] Migrar a janela de identificação para UXML (emenda de FR-16, plano §4.11): `UI/Inventory/IdentifyWindow.uxml` e `IdentifyRow.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-16)
+  *Done when:* `IdentifyWindowPlayTests` passa e os dois `.uxml` abrem no UI Builder.
+
 ---
 
 ## Aceitação do responsável (não são tarefas)

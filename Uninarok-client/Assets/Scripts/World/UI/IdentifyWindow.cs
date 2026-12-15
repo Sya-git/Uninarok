@@ -10,7 +10,8 @@ namespace Uninarok.World.UI
     /// <summary>
     /// A janela de identificação (SPEC-0026 FR-16; PLAN-0026 4.11): uma linha por item da <c>IdentifyList</c>, OK e Cancelar.
     /// Uma <see cref="UiWindow"/> criada uma vez e reaproveitada. Não é modal, não captura o teclado e não liga trava. Fechar
-    /// por qualquer caminho com a lista aberta a cancela. Thread principal.
+    /// por qualquer caminho com a lista aberta a cancela. A hierarquia vem de IdentifyWindow.uxml e de IdentifyRow.uxml. Thread
+    /// principal.
     /// </summary>
     public sealed class IdentifyWindow : IDisposable
     {
@@ -28,6 +29,7 @@ namespace Uninarok.World.UI
         readonly UiWindowManager _windows;
         readonly ItemDatabase _items;
         readonly ItemIconCache _icons;
+        readonly VisualTreeAsset _rowTree;
         readonly UiWindow _window;
         readonly ScrollView _list;
         readonly Button _ok, _cancel;
@@ -43,9 +45,12 @@ namespace Uninarok.World.UI
 
         /// <param name="windows">gerenciador onde a janela é registrada (o do <c>UiRoot</c>)</param>
         /// <param name="position">posição inicial, em pixels de painel</param>
-        public IdentifyWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, OwnInventory inventory,
-            ItemDatabase items, ItemIconCache icons, Vector2 position)
+        public IdentifyWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, VisualTreeAsset windowTree,
+            VisualTreeAsset rowTree, OwnInventory inventory, ItemDatabase items, ItemIconCache icons, Vector2 position)
         {
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (rowTree == null) throw new ArgumentNullException(nameof(rowTree));
+            _rowTree = rowTree;
             _windows = windows ?? throw new ArgumentNullException(nameof(windows));
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             _items = items ?? throw new ArgumentNullException(nameof(items));
@@ -55,16 +60,16 @@ namespace Uninarok.World.UI
             _window.AddToClassList("identify");
             if (style != null) _window.styleSheets.Add(style);
 
-            _list = new ScrollView(ScrollViewMode.Vertical) { name = "identify-list" };
-            _list.AddToClassList("identify__list");
-            _list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            TemplateContainer template = windowTree.CloneTree();
+            _list = template.Q<ScrollView>("identify-list");
             _window.Content.Add(_list);
 
-            var buttons = new VisualElement { name = "identify-buttons" };
-            buttons.AddToClassList("identify__buttons");
+            VisualElement buttons = template.Q("identify-buttons");
             _window.Footer.Add(buttons);
-            _ok = NewButton(buttons, "identify-ok", "OK", OnOk);
-            _cancel = NewButton(buttons, "identify-cancel", "Cancelar", () => _windows.Close(_window));
+            _ok = buttons.Q<Button>("identify-ok");
+            _ok.clicked += OnOk;
+            _cancel = buttons.Q<Button>("identify-cancel");
+            _cancel.clicked += () => _windows.Close(_window);
 
             _windows.Add(_window, position);
             _windows.Closed += OnClosed;
@@ -157,14 +162,11 @@ namespace Uninarok.World.UI
 
         Row NewRow()
         {
-            var row = new Row { Root = new VisualElement(), Icon = new VisualElement(), Name = new Label() };
-            row.Root.AddToClassList("identify__row");
-            row.Icon.AddToClassList("identify__icon");
-            row.Icon.pickingMode = PickingMode.Ignore;
-            row.Name.AddToClassList("identify__name");
-            row.Name.pickingMode = PickingMode.Ignore;
-            row.Root.Add(row.Icon);
-            row.Root.Add(row.Name);
+            VisualElement root = _rowTree.CloneTree().Q(className: "identify__row");
+            var row = new Row
+            {
+                Root = root, Icon = root.Q(className: "identify__icon"), Name = root.Q<Label>(className: "identify__name"),
+            };
             row.Root.RegisterCallback<PointerDownEvent>(_ => Select(row.Index));
             _rows.Add(row);
             _list.contentContainer.Add(row.Root);
@@ -182,15 +184,6 @@ namespace Uninarok.World.UI
         {
             _selected = index;
             for (int i = 0; i < _rowCount; i++) _rows[i].Root.EnableInClassList(SelectedClass, _rows[i].Index == index);
-        }
-
-        // Sem focusable: o Enter não aciona os botões.
-        static Button NewButton(VisualElement parent, string buttonName, string text, Action clicked)
-        {
-            var button = new Button(clicked) { name = buttonName, text = text, focusable = false };
-            UiSkin.ApplyButton(button, null);
-            parent.Add(button);
-            return button;
         }
 
         // Com o envio recusado (mapa carregando) a lista segue, e a janela também.

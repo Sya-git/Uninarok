@@ -422,6 +422,8 @@ MonoBehaviour:
   SlotTree: {fileID: 9197481963319205126, guid: 528cd98d8a580ee44997562d278964a1, type: 3}
   DescriptionTree: {fileID: 9197481963319205126, guid: 66ab23e2e7883284a859b3a70d74fe50, type: 3}
   DescriptionLineTree: {fileID: 9197481963319205126, guid: e7a38be0515a0494f838e09b8d3178ad, type: 3}
+  IdentifyTree: {fileID: 9197481963319205126, guid: 0b8e595a1b87f48449e70bbc23f31797, type: 3}
+  IdentifyRowTree: {fileID: 9197481963319205126, guid: 668d5cb4075d3d046805e1ef8a82b09f, type: 3}
 --- !u!114 &1246033321
 MonoBehaviour:
   m_ObjectHideFlags: 0

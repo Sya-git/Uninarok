@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0026 FR-16 (PLAN-0026 4.11): o conteúdo da janela de identificação. O código leva a lista ao conteúdo de uma
+         UiWindow e os botões ao rodapé. As linhas vêm de IdentifyRow.uxml. -->
+    <Style src="Inventory.uss" />
+    <ui:ScrollView name="identify-list" mode="Vertical" horizontal-scroller-visibility="Hidden" class="identify__list" />
+    <ui:VisualElement name="identify-buttons" class="identify__buttons">
+        <ui:Button name="identify-ok" text="OK" focusable="false" class="ui-button" />
+        <ui:Button name="identify-cancel" text="Cancelar" focusable="false" class="ui-button" />
+    </ui:VisualElement>
+</ui:UXML>

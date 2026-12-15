@@ -89,7 +89,7 @@ Satisfaz FR-1 a FR-20. Nenhum assembly novo.
 | `Uninarok.RoImport.*` | importador de itens (da 0021); `Editor/RoImport/Core/RoColorCodes.cs` (novo, extraído de `RoSkillClientTables`); `Editor/RoImport/Editor/Ui/RoInventorySkinImporter.cs` (novo) | §4.9 |
 | `Uninarok.World.View` | `WorldInputActions.inputactions` | ação `World/InventoryWindow` |
 | `Uninarok.World.Dev` | remove `DevInventory.cs`; `DevCommandLine.cs`, `WorldDebugView.cs` | §4.10 |
-| Assets | `UI/Inventory/` (`Inventory.uss`, `InventoryWindow.uxml`, `InventorySlot.uxml`, `ItemDescriptionWindow.uxml`, `ItemDescriptionLine.uxml`); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
+| Assets | `UI/Inventory/` (`Inventory.uss`, `InventoryWindow.uxml`, `InventorySlot.uxml`, `ItemDescriptionWindow.uxml`, `ItemDescriptionLine.uxml`, `IdentifyWindow.uxml`, `IdentifyRow.uxml`); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
 
 ## 4. Contratos
 
@@ -395,12 +395,13 @@ internal SkillUseResult UseFromItem(int skillId, int level);
 public sealed class IdentifyWindow : IDisposable
 {
     public const string WindowId = "inventory.identify";
-    public IdentifyWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, OwnInventory inventory,
-        ItemDatabase items, ItemIconCache icons, Vector2 position);
+    public IdentifyWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, VisualTreeAsset windowTree,
+        VisualTreeAsset rowTree, OwnInventory inventory, ItemDatabase items, ItemIconCache icons, Vector2 position);
     public void Refresh();   // abre, atualiza ou fecha conforme IdentifyList
 }
 ```
 
+- **UXML da identificação** (emenda T7.6): `IdentifyWindow.uxml` tem a lista e os botões OK e Cancelar; `IdentifyRow.uxml` é o template de cada linha. Os assets ficam em `IdentifyTree` e `IdentifyRowTree` do `InventoryBinder`. Em código ficam a moldura `UiWindow`, os nomes, os ícones e a seleção.
 - `UiWindow` da SPEC-0018, criada uma vez e reaproveitada: uma linha por índice da lista (ícone e nome de não identificado), a primeira selecionada; botões OK e Cancelar. OK chama `ChooseIdentify` com a seleção.
 - Cancelar, X, `Esc` e `CloseAll` passam por `UiWindowManager.Closed`: com `IdentifyList` não nulo, chamam `CancelIdentify`. O `CloseAll` só acontece na saída do mundo, fora de `InGame`, então nada é enviado. Na troca de mapa não há `CloseAll`: o `EndMap` chama `DiscardIdentify`, que dispara `IdentifyChanged` e fecha a janela sem envio (o servidor já descartou a lista, H12; D15). `OwnInventory.Reset` zera a lista.
 - Linhas cujo item saiu do índice ou já está identificado somem; sem linhas, `CancelIdentify`.

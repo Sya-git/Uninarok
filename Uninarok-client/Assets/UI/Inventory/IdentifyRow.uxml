@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0026 FR-16 (PLAN-0026 4.11): uma linha da janela de identificação, instanciada pelo IdentifyWindow num pool. -->
+    <Style src="Inventory.uss" />
+    <ui:VisualElement class="identify__row">
+        <ui:VisualElement picking-mode="Ignore" class="identify__icon" />
+        <ui:Label picking-mode="Ignore" class="identify__name" />
+    </ui:VisualElement>
+</ui:UXML>
