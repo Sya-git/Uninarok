@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **How to use this file**
 - Ordem: testes primeiro (test-first, com `[Ignore("pending Tn.m")]` até a tarefa que os liga), depois portão de dev, migração das cenas, perfis de build, documentação e verificação.
@@ -73,7 +73,7 @@
   *Done when:* o arquivo compila e os dois testes estão listados na categoria `Slow`.
   *Nota (ajuste na T5.5):* `AssetDatabase.GetDependencies` trazia o importador de `.inputactions` (script de editor do Input System); o teste agora só confere `MonoBehaviour`/`ScriptableObject` de assemblies de player, excluindo `Editor`/`EditorWindow`. A T5.5 reroda.
 
-- [ ] **T5.5** [quick] Rodar o grupo `Slow` de `ReleaseScriptsTests` e os grupos `Uninarok.Front.Tests` e `Uninarok.Front.PlayTests` (só esses, não a suíte inteira). (FR-6, FR-8, FR-9, FR-10, FR-11)
+- [x] **T5.5** [quick] Rodar o grupo `Slow` de `ReleaseScriptsTests` e os grupos `Uninarok.Front.Tests` e `Uninarok.Front.PlayTests` (só esses, não a suíte inteira). (FR-6, FR-8, FR-9, FR-10, FR-11)
   *Done when:* todos os testes desta spec passam, sem servidor; o build sem `DEVELOPMENT_BUILD` compila (cobre o CS1061 do BACKLOG).
 
 ---

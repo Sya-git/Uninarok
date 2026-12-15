@@ -1,6 +1,6 @@
 # PLAN-0043: Cenas de entrada
 
-| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 ## 1. Constraints and assumptions
