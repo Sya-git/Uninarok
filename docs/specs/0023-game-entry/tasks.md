@@ -228,6 +228,12 @@
 - [x] **T5.13** [core] Migrar a criação de personagem para UXML (emenda de FR-13, plano §4.8): criar `Creation.uxml`; o `CreationView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha `creationAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-13)
   *Done when:* os casos de `FrontFlowPlayTests` passam e a criação no Play parece a de antes.
 
+- [x] **T5.14** [core] Migrar a janela do PIN para UXML (emenda de FR-7, plano §4.8): criar `Pin.uxml`; o `PinView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha `pinAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-7)
+  *Done when:* os casos de `FrontFlowPlayTests` passam e a janela do PIN no Play parece a de antes.
+
+- [ ] **T5.15** [core] Dar à janela do PIN o desenho do cliente original (emenda de FR-7 e FR-8, plano §4.8 e §4.10): importar `2ndpassword_bg`, `btn_num*` e `btn_numr*` no `FrontSkin`; refazer `Pin.uxml`; campos com asteriscos, "Resetar" e "Trocar" (troca voluntária). (FR-7, FR-8)
+  *Done when:* `PinGateTests` e `FrontFlowPlayTests` passam e a janela no Play parece a referência do responsável.
+
 ---
 
 ## Acceptance by the owner (not tasks)

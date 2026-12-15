@@ -180,3 +180,4 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T8.3) Botões redondos da barra: a captura do cliente original bate com `sys_base_off` (azul liso); o plano §4.6 pede `dialbtn_his` e `dialbtn_opt`, de miolo escuro. Decidir e ajustar o importador.
 - (SPEC-0022 T8.3) Fonte do chat: a padrão do Unity; o cliente original usa fonte pixelada.
 - (SPEC-0022 T5.5) `/help` lista os 67 emotes, um por linha; agrupar pede mudar o contrato do plan §4.4.
+- (SPEC-0023 T5.15, responsável, 2026-12-15) As imagens `basic_interface/btn_num*` e `btn_numr*` são do PIN do armazém, não do PIN de login: a janela do PIN de login (`PinView`, `RoFrontSkinImporter.AddPinPieces`, `FrontSkin.PinDigits*`/`PinReset*`) as usa por enquanto e deve trocar pelas teclas da referência do cliente original (quadradas, azul-claras, dígitos brancos); as imagens ficam para a janela do PIN do armazém.

@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-7, FR-8 (PLAN-0023 4.10): a janela do PIN do cliente original (540 x 320 mais as barras). A hierarquia
+         e o layout vêm daqui e do Front.uss. O PinView escreve o pedido, o aviso, os asteriscos e o dígito de cada tecla
+         (embaralhado pelo servidor; os daqui são só o que o editor mostra) e põe as imagens do FrontSkin e do UiSkin. -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="front-pin" class="front-pin">
+        <ui:VisualElement name="window" class="front-pin__window front-pin__window--plain">
+            <ui:VisualElement name="title" class="front-pin__title">
+                <ui:VisualElement name="icon" class="front-pin__icon" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body" class="front-pin__body">
+                <ui:Label name="prompt" text="Digite o PIN para liberar a conta." class="front-pin__prompt" />
+                <ui:Label name="message" class="front-pin__message" />
+                <ui:Button name="key-0" text="0" focusable="false" class="ui-button front-pin__key" style="left: 220px; top: 60px;" />
+                <ui:Button name="key-1" text="1" focusable="false" class="ui-button front-pin__key" style="left: 279px; top: 60px;" />
+                <ui:Button name="key-2" text="2" focusable="false" class="ui-button front-pin__key" style="left: 338px; top: 60px;" />
+                <ui:Button name="key-3" text="3" focusable="false" class="ui-button front-pin__key" style="left: 220px; top: 120px;" />
+                <ui:Button name="key-4" text="4" focusable="false" class="ui-button front-pin__key" style="left: 279px; top: 120px;" />
+                <ui:Button name="key-5" text="5" focusable="false" class="ui-button front-pin__key" style="left: 338px; top: 120px;" />
+                <ui:Button name="key-6" text="6" focusable="false" class="ui-button front-pin__key" style="left: 220px; top: 180px;" />
+                <ui:Button name="key-7" text="7" focusable="false" class="ui-button front-pin__key" style="left: 279px; top: 180px;" />
+                <ui:Button name="key-8" text="8" focusable="false" class="ui-button front-pin__key" style="left: 338px; top: 180px;" />
+                <ui:Button name="key-9" text="9" focusable="false" class="ui-button front-pin__key" style="left: 220px; top: 240px;" />
+                <ui:Button name="reset" text="Resetar" focusable="false" class="ui-button front-pin__reset" />
+                <ui:Label name="label-password" text="PIN" class="front-pin__label" style="top: 57px;" />
+                <ui:Label name="password" class="front-pin__field" style="top: 71px;" />
+                <ui:Label name="label-new" text="Novo PIN" class="front-pin__label" style="top: 95px;" />
+                <ui:Label name="new" class="front-pin__field" style="top: 109px;" />
+                <ui:Label name="label-repeat" text="Repetir PIN" class="front-pin__label" style="top: 134px;" />
+                <ui:Label name="repeat" class="front-pin__field" style="top: 148px;" />
+                <ui:Button name="confirm" focusable="false" class="ui-button front-pin__action" style="top: 174px;">
+                    <ui:Label text="Confirmar" picking-mode="Ignore" class="front-pin__action-caption" />
+                </ui:Button>
+                <ui:Button name="change" focusable="false" class="ui-button front-pin__action" style="top: 202px;">
+                    <ui:Label text="Trocar" picking-mode="Ignore" class="front-pin__action-caption" />
+                </ui:Button>
+                <ui:Button name="cancel" focusable="false" class="ui-button front-pin__action" style="top: 258px;">
+                    <ui:Label text="Sair" picking-mode="Ignore" class="front-pin__action-caption" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="footer" class="front-pin__footer" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

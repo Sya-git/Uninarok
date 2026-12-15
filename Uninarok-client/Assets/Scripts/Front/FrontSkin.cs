@@ -14,6 +14,7 @@ namespace Uninarok.Front
         public const int HumanHairStyles = 23;   // por sexo
         public const int DoramHairStyles = 6;    // por sexo
         public const int HairColors = 9;
+        public const int PinKeys = 10;
 
         // Mosaico do fundo, linha por linha a partir do canto superior esquerdo (t_배경{linha}-{coluna}, 256x256 cada).
         public Sprite[] Background = new Sprite[BackgroundRows * BackgroundColumns];
@@ -37,6 +38,15 @@ namespace Uninarok.Front
         public Sprite ServerWindow;
         public Sprite ServerOk;
         public Sprite ServerCancel;
+
+        // Janela do PIN (FR-7): o fundo, as teclas por dígito (0 a 9) e o "Resetar", nos três estados.
+        public Sprite PinWindow;
+        public Sprite[] PinDigits = new Sprite[PinKeys];
+        public Sprite[] PinDigitsHover = new Sprite[PinKeys];
+        public Sprite[] PinDigitsPressed = new Sprite[PinKeys];
+        public Sprite PinReset;
+        public Sprite PinResetHover;
+        public Sprite PinResetPressed;
 
         // Seleção (FR-9). Imagens sem texto: rótulos e textos de botão são desenhados pela tela, salvo onde indicado.
         // Véu preto translúcido sobre o fundo (997x626).

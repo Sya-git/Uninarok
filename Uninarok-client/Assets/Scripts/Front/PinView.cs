@@ -3,36 +3,60 @@ using Uninarok.ClientData;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Managers;
 using Uninarok.UI;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Uninarok.Front
 {
-    // SPEC-0023 FR-3, FR-7, FR-8; PLAN-0023 4.4 e 4.10. Janela do PIN sobre a seleção, para digitar, criar ou trocar. O botão j
-    // mostra o dígito embaralhado pelo servidor, mas o que se guarda e envia é o próprio j: o cliente nunca tem o PIN. Não há
-    // imagens de teclado na FrontSkin: os botões são os do UI Toolkit.
+    // SPEC-0023 FR-3, FR-7, FR-8; PLAN-0023 4.4 e 4.10. Janela do PIN sobre a seleção, para digitar, criar ou trocar, com o
+    // desenho do cliente original (Pin.uxml). O botão j mostra o dígito embaralhado pelo servidor, mas o que se guarda e
+    // envia é o próprio j: o cliente nunca tem o PIN, e os campos só mostram asteriscos.
     internal sealed class PinView
     {
         const int Length = 4;
         const int Keys = 10;
-        const string FilledClass = "front-pin__marker--filled";
         const string MismatchMessage = "Os PINs não são iguais. Digite novamente.";
+        const string FieldOffClass = "front-pin__field--off";
+        const string FieldActiveClass = "front-pin__field--active";
+
+        // Campos, na ordem da janela.
+        const int Current = 0, New = 1, Repeat = 2, Fields = 3;
+        static readonly string[] FieldNames = { "password", "new", "repeat" };
+
+        // Campos preenchidos em cada passo do servidor (a troca voluntária usa os da troca).
+        static readonly int[] EnterFields = { Current };
+        static readonly int[] CreateFields = { New, Repeat };
+        static readonly int[] ChangeFields = { Current, New, Repeat };
+
+        static readonly string[] Masks = { "", "*", "**", "***", "****" };
 
         readonly NetworkFlow _flow;
         readonly UiDialogs _dialogs;
         readonly Func<ClientMessageTable> _messages;
+        readonly FrontSkin _skin;
 
         readonly Label _prompt;
         readonly Label _message;
-        readonly VisualElement[] _markers = new VisualElement[Length];
+        readonly Label[] _fields = new Label[Fields];
+        readonly Label[] _fieldNames = new Label[Fields];
         readonly Button[] _keys = new Button[Keys];
-        readonly Button _erase;
+        readonly Button _reset;
         readonly Button _confirm;
+        readonly Button _change;
 
-        // Posições dos botões: a entrada em curso e, na criação e na troca, a primeira (PIN novo ou antigo). Zeradas no envio.
-        readonly char[] _typed = new char[Length];
-        readonly char[] _first = new char[Length];
-        int _count;
-        bool _hasFirst;
+        // Imagem de cada tecla: o dígito muda com o seed, e o estado com o ponteiro.
+        readonly byte[] _digits = new byte[Keys];
+        readonly bool[] _over = new bool[Keys];
+        readonly bool[] _down = new bool[Keys];
+        readonly bool _skinnedKeys;
+
+        // Posições dos botões digitadas em cada campo. Zeradas no envio.
+        readonly char[][] _typed = { new char[Length], new char[Length], new char[Length] };
+        int _step;              // índice no vetor de campos do passo
+        int _count;             // dígitos do campo em curso
+
+        // O jogador pediu a troca no passo de digitar (botão Trocar).
+        bool _changing;
 
         // Enviado e sem resposta: nada é reenviado, porque cada envio pode contar como tentativa.
         bool _awaiting;
@@ -45,57 +69,40 @@ namespace Uninarok.Front
 
         internal VisualElement Root { get; }
 
-        internal PinView(NetworkFlow flow, UiDialogs dialogs, Func<ClientMessageTable> messages)
+        // O template é o TemplateContainer de Pin.uxml. As imagens vêm do FrontSkin; a barra de título e o rodapé, do UiSkin.
+        internal PinView(NetworkFlow flow, UiDialogs dialogs, Func<ClientMessageTable> messages, FrontSkin skin,
+            UiSkin windowSkin, VisualElement template)
         {
             _flow = flow;
             _dialogs = dialogs;
             _messages = messages;
+            _skin = skin;
 
             // Cobre a seleção inteira: nenhum clique chega à grade.
-            Root = new VisualElement { name = "front-pin" };
-            Root.AddToClassList("front-pin");
+            Root = template.Q("front-pin");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
 
-            var window = new VisualElement { name = "window" };
-            window.AddToClassList("front-pin__window");
-            Root.Add(window);
+            ApplyWindowSkin(skin, windowSkin);
 
-            _prompt = new Label { name = "prompt" };
-            _prompt.AddToClassList("front-pin__prompt");
-            window.Add(_prompt);
-
-            var markers = new VisualElement { name = "markers" };
-            markers.AddToClassList("front-pin__line");
-            window.Add(markers);
-            for (int i = 0; i < Length; i++)
+            _prompt = Root.Q<Label>("prompt");
+            _message = Root.Q<Label>("message");
+            for (int i = 0; i < Fields; i++)
             {
-                _markers[i] = new VisualElement { name = "marker-" + i };
-                _markers[i].AddToClassList("front-pin__marker");
-                markers.Add(_markers[i]);
+                _fields[i] = Root.Q<Label>(FieldNames[i]);
+                _fieldNames[i] = Root.Q<Label>("label-" + FieldNames[i]);
             }
 
-            _message = new Label { name = "message" };
-            _message.AddToClassList("front-pin__message");
-            window.Add(_message);
+            _skinnedKeys = HasDigits(skin);
+            for (int i = 0; i < Keys; i++) BindKey(i);
 
-            var keypad = new VisualElement { name = "keypad" };
-            keypad.AddToClassList("front-pin__keypad");
-            window.Add(keypad);
-            for (int i = 0; i < Keys; i++)
-            {
-                int position = i;
-                _keys[i] = CreateButton("key-" + i, "front-pin__key", string.Empty, () => Type(position));
-                keypad.Add(_keys[i]);
-            }
+            _reset = Root.Q<Button>("reset");
+            _reset.clicked += Reset;
+            if (skin != null) SkinStretched(_reset, skin.PinReset, skin.PinResetHover, skin.PinResetPressed);
 
-            var actions = new VisualElement { name = "actions" };
-            actions.AddToClassList("front-pin__line");
-            window.Add(actions);
-            _erase = CreateButton("erase", "front-pin__action", "Apagar", Erase);
-            actions.Add(_erase);
-            _confirm = CreateButton("confirm", "front-pin__action", "Confirmar", Confirm);
-            actions.Add(_confirm);
-            actions.Add(CreateButton("cancel", "front-pin__action", "Cancelar", Cancel));
+            _confirm = BindAction("confirm", Confirm);
+            _change = BindAction("change", ToggleChange);
+            BindAction("cancel", Cancel);
         }
 
         // Abre sobre a seleção enquanto o portão pede digitação; ao fechar, esquece o que foi digitado.
@@ -109,6 +116,7 @@ namespace Uninarok.Front
                 if (!visible)
                 {
                     ClearEntry();
+                    _changing = false;
                     _awaiting = false;
                     _message.text = string.Empty;
                     _gate = PinGate.Waiting;
@@ -125,7 +133,7 @@ namespace Uninarok.Front
             // Sem erro, o aviso anterior fica: depois de uma troca recusada o servidor só repete o pedido.
             if (error != PinError.None) _message.text = FrontMessages.ForPin(error, _messages());
 
-            // Na troca, o sucesso (0x08BF) chega antes do pedido seguinte e mantém o passo: ainda não libera.
+            // Na troca pedida pelo servidor, o sucesso (0x08BF) chega antes do pedido seguinte e mantém o passo: não libera.
             if (_sentGate != PinGate.Change || gate != PinGate.Change || error != PinError.None) _awaiting = false;
 
             if (!_visible || !NeedsInput(gate)) return;
@@ -133,22 +141,23 @@ namespace Uninarok.Front
             Draw();
         }
 
-        // Enter ou o botão de confirmar.
+        // Enter ou o botão de confirmar: passa ao campo seguinte e, no último, envia.
         internal void Confirm()
         {
             if (!AcceptsInput() || _count < Length) return;
 
-            if (_gate != PinGate.Enter && !_hasFirst)
+            PinGate mode = Mode;
+            int[] fields = FieldsOf(mode);
+            if (_step < fields.Length - 1)
             {
-                Array.Copy(_typed, _first, Length);
-                _hasFirst = true;
-                ClearTyped();
+                _step++;
+                _count = 0;
                 _message.text = string.Empty;
                 Draw();
                 return;
             }
 
-            if (_gate == PinGate.Create && !_typed.AsSpan().SequenceEqual(_first))
+            if (mode != PinGate.Enter && !_typed[New].AsSpan().SequenceEqual(_typed[Repeat]))
             {
                 ClearEntry();
                 _message.text = MismatchMessage;
@@ -157,48 +166,67 @@ namespace Uninarok.Front
             }
 
             bool sent;
-            switch (_gate)
+            switch (mode)
             {
-                case PinGate.Create: sent = _flow.CreatePin(_typed); break;
-                case PinGate.Change: sent = _flow.ChangePin(_first, _typed); break;
-                default: sent = _flow.SubmitPin(_typed); break;
+                case PinGate.Create: sent = _flow.CreatePin(_typed[New]); break;
+                case PinGate.Change: sent = _flow.ChangePin(_typed[Current], _typed[New]); break;
+                default: sent = _flow.SubmitPin(_typed[Current]); break;
             }
 
             ClearEntry();
+            _changing = false;
             _message.text = string.Empty;
             if (sent)
             {
                 _awaiting = true;
-                _sentGate = _gate;
+                _sentGate = _gate;      // o passo do servidor: a troca voluntária é respondida dentro de Enter
             }
 
             Draw();
         }
 
-        // Esc ou o botão de cancelar: sem o PIN a seleção não tem uso, então volta ao login (FR-7). Vale também à espera.
+        // Esc ou o botão Sair: sem o PIN a seleção não tem uso, então volta ao login (FR-7). Vale também à espera.
         internal void Cancel()
         {
             if (!_visible || _dialogs.BlocksInput || _flow.State != FlowState.CharSelection) return;
             ClearEntry();
+            _changing = false;
             _flow.ReturnToLogin();
         }
 
         static bool NeedsInput(PinGate gate) => gate == PinGate.Enter || gate == PinGate.Create || gate == PinGate.Change;
+
+        PinGate Mode => _changing && _gate == PinGate.Enter ? PinGate.Change : _gate;
+
+        static int[] FieldsOf(PinGate mode) =>
+            mode == PinGate.Create ? CreateFields : mode == PinGate.Change ? ChangeFields : EnterFields;
 
         bool AcceptsInput() => _visible && !_awaiting && !_dialogs.BlocksInput && _flow.State == FlowState.CharSelection;
 
         void Type(int position)
         {
             if (!AcceptsInput() || _count == Length) return;
-            _typed[_count++] = (char)('0' + position);
+            _typed[FieldsOf(Mode)[_step]][_count++] = (char)('0' + position);
             _message.text = string.Empty;
             Draw();
         }
 
-        void Erase()
+        // "Resetar": apaga todos os campos e volta ao primeiro.
+        void Reset()
         {
-            if (!AcceptsInput() || _count == 0) return;
-            _typed[--_count] = '\0';
+            if (!AcceptsInput()) return;
+            ClearEntry();
+            _message.text = string.Empty;
+            Draw();
+        }
+
+        // "Trocar": entra e sai da troca do PIN, só quando o servidor está pedindo o PIN.
+        void ToggleChange()
+        {
+            if (!AcceptsInput() || _gate != PinGate.Enter) return;
+            _changing = !_changing;
+            ClearEntry();
+            _message.text = string.Empty;
             Draw();
         }
 
@@ -209,45 +237,127 @@ namespace Uninarok.Front
             uint seed = _flow.Character.PinSeed;
             if (gate == _gate && seed == _seed) return;
 
+            if (gate != _gate) _changing = false;
             _gate = gate;
             _seed = seed;
             ClearEntry();
 
             Span<byte> table = stackalloc byte[Keys];
             PinScramble.Permutation(seed, table);
-            for (int i = 0; i < Keys; i++) _keys[i].text = table[i].ToString();
-            Draw();
-        }
+            for (int i = 0; i < Keys; i++)
+            {
+                _digits[i] = table[i];
+                _keys[i].text = table[i].ToString();   // invisível com a imagem, que traz o dígito
+                RefreshKey(i);
+            }
 
-        void ClearTyped()
-        {
-            Array.Clear(_typed, 0, Length);
-            _count = 0;
+            Draw();
         }
 
         void ClearEntry()
         {
-            ClearTyped();
-            Array.Clear(_first, 0, Length);
-            _hasFirst = false;
+            for (int i = 0; i < Fields; i++) Array.Clear(_typed[i], 0, Length);
+            _count = 0;
+            _step = 0;
         }
 
         void Draw()
         {
-            switch (_gate)
+            PinGate mode = Mode;
+            int[] fields = FieldsOf(mode);
+            int active = fields[_step];
+
+            if (active == Repeat) _prompt.text = "Repita o novo PIN.";
+            else if (mode == PinGate.Create) _prompt.text = "Crie um PIN de 4 dígitos.";
+            else if (mode == PinGate.Change) _prompt.text = active == Current ? "Digite o PIN atual." : "Digite o novo PIN.";
+            else _prompt.text = "Digite o PIN para liberar a conta.";
+
+            for (int i = 0; i < Fields; i++)
             {
-                case PinGate.Create: _prompt.text = _hasFirst ? "Repita o novo PIN" : "Crie um PIN de 4 dígitos"; break;
-                case PinGate.Change: _prompt.text = _hasFirst ? "Digite o novo PIN" : "Digite o PIN atual"; break;
-                default: _prompt.text = "Digite o PIN"; break;
+                int at = Array.IndexOf(fields, i);
+                bool used = at >= 0;
+                _fields[i].text = !used || at > _step ? Masks[0] : at < _step ? Masks[Length] : Masks[_count];
+                _fields[i].EnableInClassList(FieldOffClass, !used);
+                _fields[i].EnableInClassList(FieldActiveClass, i == active);
+                _fieldNames[i].EnableInClassList(FieldOffClass, !used);
             }
 
-            for (int i = 0; i < Length; i++) _markers[i].EnableInClassList(FilledClass, i < _count);
             for (int i = 0; i < Keys; i++) _keys[i].SetEnabled(!_awaiting);
-            _erase.SetEnabled(!_awaiting && _count > 0);
+            _reset.SetEnabled(!_awaiting);
             _confirm.SetEnabled(!_awaiting && _count == Length);
+            _change.SetEnabled(!_awaiting && _gate == PinGate.Enter);
         }
 
-        static Button CreateButton(string name, string className, string text, Action clicked) =>
-            LoginView.CreateButton(name, className, text, clicked, null, null, null);
+        void ApplyWindowSkin(FrontSkin skin, UiSkin windowSkin)
+        {
+            if (skin != null && skin.PinWindow != null)
+            {
+                Root.Q("body").style.backgroundImage = new StyleBackground(skin.PinWindow);
+                Root.Q("window").RemoveFromClassList("front-pin__window--plain");
+            }
+
+            if (windowSkin == null) return;
+            UiSkin.ApplyStrip(Root.Q("title"), "front-pin__bar--skinned", windowSkin.TitleLeft, windowSkin.TitleMid,
+                windowSkin.TitleRight);
+            UiSkin.ApplyStrip(Root.Q("footer"), "front-pin__bar--skinned", windowSkin.FooterLeft, windowSkin.FooterMid,
+                windowSkin.FooterRight);
+            if (windowSkin.TitleIconNormal != null)
+                Root.Q("icon").style.backgroundImage = new StyleBackground(windowSkin.TitleIconNormal);
+        }
+
+        static bool HasDigits(FrontSkin skin)
+        {
+            if (skin == null || skin.PinDigits == null || skin.PinDigits.Length < Keys) return false;
+            foreach (Sprite sprite in skin.PinDigits)
+                if (sprite == null) return false;
+            return true;
+        }
+
+        void BindKey(int index)
+        {
+            Button key = Root.Q<Button>("key-" + index);
+            _keys[index] = key;
+            key.clicked += () => Type(index);
+            if (!_skinnedKeys) return;
+
+            key.AddToClassList("ui-button--skinned");
+            key.RegisterCallback<PointerEnterEvent>(_ => { _over[index] = true; RefreshKey(index); });
+            key.RegisterCallback<PointerLeaveEvent>(_ => { _over[index] = false; RefreshKey(index); });
+            // Trickle down: o Clickable do botão interrompe a propagação no próprio elemento.
+            key.RegisterCallback<PointerDownEvent>(evt => { _down[index] = evt.button == 0; RefreshKey(index); },
+                TrickleDown.TrickleDown);
+            key.RegisterCallback<PointerUpEvent>(_ => { _down[index] = false; RefreshKey(index); }, TrickleDown.TrickleDown);
+            key.RegisterCallback<PointerCaptureOutEvent>(_ => { _down[index] = false; RefreshKey(index); });
+        }
+
+        void RefreshKey(int index)
+        {
+            if (!_skinnedKeys) return;
+
+            int digit = _digits[index];
+            Sprite sprite = _down[index] ? Piece(_skin.PinDigitsPressed, digit) : null;
+            if (sprite == null && (_over[index] || _down[index])) sprite = Piece(_skin.PinDigitsHover, digit);
+            if (sprite == null) sprite = _skin.PinDigits[digit];
+            _keys[index].style.backgroundImage = new StyleBackground(sprite);
+        }
+
+        static Sprite Piece(Sprite[] pieces, int index) => pieces != null && index < pieces.Length ? pieces[index] : null;
+
+        // Botão com imagem no tamanho que o USS dá, e não no da imagem (o cliente original a estica).
+        static void SkinStretched(Button button, Sprite normal, Sprite hover, Sprite pressed)
+        {
+            LoginView.SkinButton(button, normal, hover, pressed);
+            button.style.width = StyleKeyword.Null;
+            button.style.height = StyleKeyword.Null;
+        }
+
+        Button BindAction(string name, Action clicked)
+        {
+            Button button = Root.Q<Button>(name);
+            button.clicked += clicked;
+            if (_skin != null)
+                SkinStretched(button, _skin.PanelButtonNormal, _skin.PanelButtonHover, _skin.PanelButtonPressed);
+            return button;
+        }
     }
 }

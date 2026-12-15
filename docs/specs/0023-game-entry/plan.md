@@ -14,7 +14,7 @@ Vale para todos os FRs.
 - `PACKETVER 20220406`. Os fatos de servidor abaixo vêm de `Hercules-2026.09/src`. O rAthena não foi compilado nem testado (§9).
 - Todos os IDs de pacote usados já estão na tabela de tamanhos. Router e tabela não são editados.
 - Imagens, textos e música vêm dos dados do cliente, por importadores. Nenhum arquivo do RO é lido byte a byte fora do GRF.
-- Sem bibliotecas novas. Telas em UI Toolkit, sobre o `UiRoot` e o `GamePanelSettings` existentes. Pela regra "UI Toolkit em UXML" do `CLAUDE.md`, as telas migram para UXML uma a uma: login (T5.10), lista de servidores (T5.11), seleção de personagem (T5.12) e criação (T5.13); as demais ainda são montadas em código.
+- Sem bibliotecas novas. Telas em UI Toolkit, sobre o `UiRoot` e o `GamePanelSettings` existentes. Pela regra "UI Toolkit em UXML" do `CLAUDE.md`, as telas migram para UXML uma a uma: login (T5.10), lista de servidores (T5.11), seleção de personagem (T5.12), criação (T5.13) e PIN (T5.14); o carregamento ainda é montado em código.
 - Senha, PIN e data de nascimento nunca vão para log, `PlayerPrefs` ou arquivo (FR-3).
 
 ## 2. Architecture
@@ -273,6 +273,7 @@ public static class FrontMessages
 - Lista de servidores em UXML (emenda T5.11, FR-6): `ServerList.uxml` tem o fundo, a `window` (título, `ListView` `servers`, `ok`, `cancel`, `waiting`) e a linha é o `ServerRow.uxml`, `item-template` da `ListView`. O `FrontController` guarda o asset em `serverListAsset`; o `ServerListView` só liga `itemsSource`, `bindItem`, eventos e as imagens do `FrontSkin`.
 - Seleção em UXML (emenda T5.12, FR-9): `CharacterSelect.uxml` tem o fundo, o véu, a grade (15 instâncias de `CharacterSlot.uxml`, `slot-0` a `slot-14`), o painel com as 12 linhas e os botões; o asset fica em `characterSelectAsset`. O código põe as imagens do `FrontSkin` e os dados; o tamanho do retrato e o centro da moldura continuam em código, porque seguem a célula do `CharacterPortraits` e o tamanho de cada imagem.
 - Criação em UXML (emenda T5.13, FR-13): `Creation.uxml` tem a janela e todos os botões nomeados (`race-*`, `sex-*`, `style-1` a `style-23`, `colour-0` a `colour-8`, `rotate-*`, `make`, `close`), com as posições; o asset fica em `creationAsset`. O código põe as imagens, o estado marcado, as miniaturas e o retrato (cujo tamanho segue a célula do `CharacterPortraits`).
+- PIN em UXML (emendas T5.14 e T5.15, FR-7, FR-8): `Pin.uxml` tem a janela inteira (`title`, `body` com `prompt`, `message`, `key-0` a `key-9`, `reset`, os campos `password`, `new`, `repeat`, `confirm`, `change`, `cancel`, e `footer`); o asset fica em `pinAsset`. As imagens (`basic_interface/2ndpassword_bg`, `btn_num*`, `btn_numr*`) entram no `FrontSkin` pelo `RoFrontSkinImporter`; título e rodapé vêm do `UiSkin`. O dígito de cada tecla vem do seed do servidor. `ChangePin` vale em `Change` e em `Enter` (troca voluntária, `0x08BE`).
 - Login: usuário e senha com menos de 4 caracteres avisam sem enviar; máximo 23. Senha com `isPasswordField`, zerada logo após `StartLogin`. "Salvar ID" grava só o usuário ao conectar; desmarcado, apaga a chave. Botão sair chama `Application.Quit`.
 - Falha ou queda: um único aviso com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` (limpa o `SessionContext`) e tela de login. Janelas, unidades, cena e sons saem pelo caminho já existente do `WorldBootstrap` e do `WorldSoundBinding`.
 - Lista de servidores: nome, novidade (`State`), manutenção (`Property == 1`) e população. No `PACKETVER` alvo, `UserCount` é a classe 0..3 (4 = sem indicação), não uma contagem. Duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`.
@@ -317,7 +318,7 @@ public sealed class CharacterPortraits : IDisposable
 
 Satisfies FR-7, FR-8.
 
-`PinView` sobre a seleção, aberta para `Enter`, `Create` e `Change`. Quatro cliques preenchem marcadores ocultos; há apagar, confirmar e cancelar (cancelar = `ReturnToLogin`, FR-7). `Waiting` mostra a seleção com as ações desabilitadas.
+`PinView` sobre a seleção, aberta para `Enter`, `Create` e `Change`. Quatro cliques preenchem o campo em curso, que mostra asteriscos; "Confirmar" passa ao campo seguinte e, no último, envia. Há "Resetar" (apaga tudo), "Trocar" (só no passo de digitar) e "Sair" (`ReturnToLogin`, FR-7). `Waiting` mostra a seleção com as ações desabilitadas.
 
 ### 4.11 Criação
 

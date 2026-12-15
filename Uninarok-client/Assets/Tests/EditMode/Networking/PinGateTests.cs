@@ -373,7 +373,7 @@ namespace Uninarok.Networking.Tests
 
         [TestCase((short)-1, false, false, false)]     // -1: nenhum estado recebido (Waiting)
         [TestCase((short)0, false, false, false)]
-        [TestCase((short)1, true, false, false)]
+        [TestCase((short)1, true, false, true)]      // a troca voluntária vale no passo de digitar
         [TestCase((short)2, false, true, false)]
         [TestCase((short)3, false, false, true)]
         public void PinCommands_AreAcceptedOnlyInTheirStep(short state, bool submit, bool create, bool change)

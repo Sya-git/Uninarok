@@ -44,6 +44,8 @@ namespace Uninarok.Front
         [SerializeField] VisualTreeAsset characterSelectAsset;
         // Creation.uxml: a hierarquia da criação de personagem.
         [SerializeField] VisualTreeAsset creationAsset;
+        // Pin.uxml: a hierarquia da janela do PIN.
+        [SerializeField] VisualTreeAsset pinAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -73,6 +75,7 @@ namespace Uninarok.Front
         internal VisualTreeAsset ServerListAsset { get => serverListAsset; set => serverListAsset = value; }
         internal VisualTreeAsset CharacterSelectAsset { get => characterSelectAsset; set => characterSelectAsset = value; }
         internal VisualTreeAsset CreationAsset { get => creationAsset; set => creationAsset = value; }
+        internal VisualTreeAsset PinAsset { get => pinAsset; set => pinAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -131,7 +134,7 @@ namespace Uninarok.Front
 #endif
 
             if (loginAsset == null || serverListAsset == null || characterSelectAsset == null
-                || creationAsset == null)
+                || creationAsset == null || pinAsset == null)
             {
                 Debug.LogWarning("[Front] falta um UXML das telas no FrontController; não há telas de entrada");
                 enabled = false;
@@ -427,7 +430,7 @@ namespace Uninarok.Front
             CancelPressed += () => { if (Current == FrontScreen.Characters) _creation.Cancel(); };
 
             // FR-7: por cima da seleção, que não responde enquanto o PIN não é resolvido.
-            _pin = new PinView(_flow, Root.Dialogs, () => Messages);
+            _pin = new PinView(_flow, Root.Dialogs, () => Messages, Skin, Root.Skin, pinAsset.Instantiate());
             _root.Add(_pin.Root);
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _pin.Confirm(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _pin.Cancel(); };

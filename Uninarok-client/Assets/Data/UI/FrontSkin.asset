@@ -37,6 +37,43 @@ MonoBehaviour:
   ServerWindow: {fileID: 21300000, guid: 442211defad0753408a65cc432c51247, type: 3}
   ServerOk: {fileID: 21300000, guid: ccfde6874f32a1c4197f9ac2f093a4b4, type: 3}
   ServerCancel: {fileID: 21300000, guid: bf2785af9d9c31d4580d195357f14978, type: 3}
+  PinWindow: {fileID: 21300000, guid: cd624b5b8a48039419dcc5ae4297ecda, type: 3}
+  PinDigits:
+  - {fileID: 21300000, guid: f0144d27cac52a0418694a83da6f4587, type: 3}
+  - {fileID: 21300000, guid: e5f8bc69050fcd644841a1b7eb3ec7db, type: 3}
+  - {fileID: 21300000, guid: e011177f3e22fcc4b9da05d480c48c0b, type: 3}
+  - {fileID: 21300000, guid: d8f27f5033c4e3849a8ea70feeccdd60, type: 3}
+  - {fileID: 21300000, guid: 110f76aa9acf2704684f39ed6484b586, type: 3}
+  - {fileID: 21300000, guid: cda0d0f155cba804cb06f9fd5a5d564f, type: 3}
+  - {fileID: 21300000, guid: bc50ba40db712984ebb7532d04e28ea6, type: 3}
+  - {fileID: 21300000, guid: 16b8f49476465864abb07aa1dbff1080, type: 3}
+  - {fileID: 21300000, guid: 553e2a6036c012d4baa21ae77d4c8b5d, type: 3}
+  - {fileID: 21300000, guid: 45d1e55f58bc3d044b8b554fe1709a9a, type: 3}
+  PinDigitsHover:
+  - {fileID: 21300000, guid: bba1ccf1efb77b54ca011fcc6ed3ba68, type: 3}
+  - {fileID: 21300000, guid: ce069c4819d5bb040939d30a2df8091f, type: 3}
+  - {fileID: 21300000, guid: fb3d8d74e908e734f84f95f20c36dfae, type: 3}
+  - {fileID: 21300000, guid: b5b8a949bae2a794c8dcf8716451ece9, type: 3}
+  - {fileID: 21300000, guid: 45e24243087f11f41bf952f3b7544a08, type: 3}
+  - {fileID: 21300000, guid: e089c9dadaaca0047aa6fe9d9a909d5d, type: 3}
+  - {fileID: 21300000, guid: bc50f2faada5a584b99003d16e74bd49, type: 3}
+  - {fileID: 21300000, guid: 6609f248be17bbc489bfa5210c876c8c, type: 3}
+  - {fileID: 21300000, guid: 73033704f8ff077479313689237dbd31, type: 3}
+  - {fileID: 21300000, guid: 738690ed96634a64f88e18b8a572181a, type: 3}
+  PinDigitsPressed:
+  - {fileID: 21300000, guid: a946af6cf79f58141a1ed6133f7608fc, type: 3}
+  - {fileID: 21300000, guid: 12ee126e3514fc54fa9b920afdbc63ea, type: 3}
+  - {fileID: 21300000, guid: fb8149e020e85584b84c79e9f6e7c273, type: 3}
+  - {fileID: 21300000, guid: ce64081c518d71d47960e692246203bf, type: 3}
+  - {fileID: 21300000, guid: f70f9b01f2144774782b7b4167b2b3f5, type: 3}
+  - {fileID: 21300000, guid: a6e4f9ca43d1e4f43b4cf757b9357b17, type: 3}
+  - {fileID: 21300000, guid: baef9251d5faf224b86dc62ac2e16e0d, type: 3}
+  - {fileID: 21300000, guid: a900391016ecb5f42b1cd7788b557675, type: 3}
+  - {fileID: 21300000, guid: fa6909c7a2240f943b361fed7745143f, type: 3}
+  - {fileID: 21300000, guid: a5833982e75afe5449cce438b47f68eb, type: 3}
+  PinReset: {fileID: 21300000, guid: 8fbf38cbbb6e42645a347e0df32eba78, type: 3}
+  PinResetHover: {fileID: 21300000, guid: 34451653e4bbc404fa0229cf6b6d68dd, type: 3}
+  PinResetPressed: {fileID: 21300000, guid: 3a6a3d97b02915c4eb27e23ad9262c09, type: 3}
   SelectionDim: {fileID: 21300000, guid: bdacb70bb6bff3c44aac22c465851f77, type: 3}
   SlotNormal: {fileID: 21300000, guid: d164c950706a7c549be99ea95832dea5, type: 3}
   SlotHover: {fileID: 21300000, guid: 1c6b0d87d2b6c5f4e839e0735359a9c8, type: 3}

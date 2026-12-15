@@ -25,6 +25,7 @@ namespace Uninarok.RoImport.Editor.Ui
         public const string DefaultAssetPath = "Assets/Data/UI/FrontSkin.asset";
         public const string UiFolder = "texture/유저인터페이스/";
         public const string LoginFolder = UiFolder + "login_interface/";
+        public const string PinFolder = UiFolder + "basic_interface/";
         public const string SelectFolder = UiFolder + "select_character_ver3/";
         public const string DeleteFolder = UiFolder + "select_character/";
         public const string CreationFolder = UiFolder + "make_character_ver2/";
@@ -62,9 +63,28 @@ namespace Uninarok.RoImport.Editor.Ui
             pieces.Add((LoginFolder + "win_service", (skin, sprite) => skin.ServerWindow = sprite));
             pieces.Add((LoginFolder + "btn_ok", (skin, sprite) => skin.ServerOk = sprite));
             pieces.Add((LoginFolder + "btn_cancel", (skin, sprite) => skin.ServerCancel = sprite));
+            AddPinPieces(pieces);
             AddSelectionPieces(pieces);
             AddCreationPieces(pieces);
             return pieces.ToArray();
+        }
+
+        static void AddPinPieces(List<(string, Action<FrontSkin, Sprite>)> pieces)
+        {
+            void Add(string file, Action<FrontSkin, Sprite> set) => pieces.Add((PinFolder + file, set));
+
+            Add("2ndpassword_bg", (skin, sprite) => skin.PinWindow = sprite);
+            for (int i = 0; i < FrontSkin.PinKeys; i++)
+            {
+                int digit = i;
+                Add($"btn_num{i}", (skin, sprite) => skin.PinDigits[digit] = sprite);
+                Add($"btn_num{i}_a", (skin, sprite) => skin.PinDigitsHover[digit] = sprite);
+                Add($"btn_num{i}_b", (skin, sprite) => skin.PinDigitsPressed[digit] = sprite);
+            }
+
+            Add("btn_numr", (skin, sprite) => skin.PinReset = sprite);
+            Add("btn_numr_a", (skin, sprite) => skin.PinResetHover = sprite);
+            Add("btn_numr_b", (skin, sprite) => skin.PinResetPressed = sprite);
         }
 
         static void AddSelectionPieces(List<(string, Action<FrontSkin, Sprite>)> pieces)
@@ -222,6 +242,9 @@ namespace Uninarok.RoImport.Editor.Ui
 
             string before = EditorJsonUtility.ToJson(skin);
             Resize(ref skin.Background, FrontSkin.BackgroundRows * FrontSkin.BackgroundColumns);
+            Resize(ref skin.PinDigits, FrontSkin.PinKeys);
+            Resize(ref skin.PinDigitsHover, FrontSkin.PinKeys);
+            Resize(ref skin.PinDigitsPressed, FrontSkin.PinKeys);
             Resize(ref skin.MaleHairStyles, FrontSkin.HumanHairStyles);
             Resize(ref skin.FemaleHairStyles, FrontSkin.HumanHairStyles);
             Resize(ref skin.DoramMaleHairStyles, FrontSkin.DoramHairStyles);

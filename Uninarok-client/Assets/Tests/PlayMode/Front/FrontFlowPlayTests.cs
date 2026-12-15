@@ -83,6 +83,7 @@ namespace Uninarok.Front.PlayTests
             _front.ServerListAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/ServerList.uxml");
             _front.CharacterSelectAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/CharacterSelect.uxml");
             _front.CreationAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/Creation.uxml");
+            _front.PinAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/Pin.uxml");
             var messages = ScriptableObject.CreateInstance<ClientMessageTable>();
             _created.Add(messages);
             messages.Texts = new string[882];
@@ -451,9 +452,9 @@ namespace Uninarok.Front.PlayTests
             string positions = TypeDigits(pin, "1234");
             Assert.AreNotEqual("1234", positions, "o seed do teste embaralha os botões");
             Assert.AreEqual(4, FilledMarkers(pin));
-            Press(pin.Q("erase"));
-            Assert.AreEqual(3, FilledMarkers(pin));
-            TypeDigits(pin, "4");
+            Press(pin.Q("reset"));
+            Assert.AreEqual(0, FilledMarkers(pin));
+            positions = TypeDigits(pin, "1234");
             Press(pin.Q("confirm"));
             AssertPinPacket(PacketIds.PINCODE_CHECK, positions);
             Assert.AreEqual(0, FilledMarkers(pin), "marcadores depois do envio");
@@ -514,6 +515,20 @@ namespace Uninarok.Front.PlayTests
             string oldPositions = TypeDigits(pin, "1357");
             Press(pin.Q("confirm"));
             string newPositions = TypeDigits(pin, "2468");
+            Press(pin.Q("confirm"));
+            TypeDigits(pin, "2468");
+            Press(pin.Q("confirm"));
+            AssertPinPacket(PacketIds.PINCODE_CHANGE, oldPositions + newPositions);
+
+            // Troca por vontade do jogador, no passo de digitar.
+            _client.Deliver(PinPacket(1, 888));
+            yield return Frames();
+            Press(pin.Q("change"));
+            oldPositions = TypeDigits(pin, "2468");
+            Press(pin.Q("confirm"));
+            newPositions = TypeDigits(pin, "9753");
+            Press(pin.Q("confirm"));
+            TypeDigits(pin, "9753");
             Press(pin.Q("confirm"));
             AssertPinPacket(PacketIds.PINCODE_CHANGE, oldPositions + newPositions);
             CollectionAssert.IsEmpty(_client.HandlerErrors);
@@ -1254,7 +1269,9 @@ namespace Uninarok.Front.PlayTests
             return new string(positions);
         }
 
-        static int FilledMarkers(VisualElement pin) => pin.Query(className: "front-pin__marker--filled").ToList().Count;
+        // Asteriscos nos três campos do PIN.
+        static int FilledMarkers(VisualElement pin) =>
+            pin.Q<Label>("password").text.Length + pin.Q<Label>("new").text.Length + pin.Q<Label>("repeat").text.Length;
 
         // O último envio: ID, conta e as posições em ASCII.
         void AssertPinPacket(ushort id, string positions)

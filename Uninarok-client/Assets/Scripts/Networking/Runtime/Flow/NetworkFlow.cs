@@ -131,7 +131,10 @@ namespace Uninarok.Networking.Flow
 
         public bool ChangePin(ReadOnlySpan<char> oldPositions, ReadOnlySpan<char> newPositions)
         {
-            if (!AtPinStep("ChangePin", PinGate.Change) || !TryPinField("ChangePin", oldPositions, out FixedString32Bytes oldPin)
+            // A troca vale quando o servidor a pede (Change) e por vontade do jogador no passo de digitar (Enter): o servidor
+            // aceita a 0x08BE a qualquer momento da seleção.
+            PinGate step = Character.PinGate == PinGate.Enter ? PinGate.Enter : PinGate.Change;
+            if (!AtPinStep("ChangePin", step) || !TryPinField("ChangePin", oldPositions, out FixedString32Bytes oldPin)
                 || !TryPinField("ChangePin", newPositions, out FixedString32Bytes newPin)) return false;
             Character.RequestPinChange(in oldPin, in newPin);
             return true;
