@@ -267,6 +267,9 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "Ui", _ui);
             SetMember(_chat, "Style", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat/Chat.uss"));
             SetMember(_chat, "WindowTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/ChatWindow.uxml"));
+            SetMember(_chat, "WhisperTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/WhisperWindow.uxml"));
+            SetMember(_chat, "RoomTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml"));
+            SetMember(_chat, "RoomCreateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml"));
             // A lista de emotes que a cena liga (T5.2); os macros iniciais são comandos dela.
             var emotes = type.GetField("Emotes");
             if (emotes != null) emotes.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatEmotes.asset", emotes.FieldType));
@@ -862,6 +865,9 @@ namespace Uninarok.World.PlayTests
             chat.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat/Chat.uss");
             Assert.IsNotNull(chat.Style, "Chat.uss");
             chat.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/ChatWindow.uxml");
+            chat.WhisperTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/WhisperWindow.uxml");
+            chat.RoomTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml");
+            chat.RoomCreateTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml");
             go.SetActive(true);
             yield return Frames(8);
 

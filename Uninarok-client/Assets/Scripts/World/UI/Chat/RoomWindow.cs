@@ -33,7 +33,7 @@ namespace Uninarok.World.UI.Chat
         int _version;
 
         // rooms: as salas da sessão atual, ou null sem sessão; send e sent: como nas conversas 1:1; edit: abre o formulário.
-        public RoomWindow(UiRoot root, StyleSheet styles, Func<OwnChatRooms> rooms, Action<string, string> send,
+        public RoomWindow(UiRoot root, VisualTreeAsset tree, StyleSheet styles, Func<OwnChatRooms> rooms, Action<string, string> send,
             Func<IReadOnlyList<string>> sent, Action edit)
         {
             _root = root;
@@ -50,33 +50,22 @@ namespace Uninarok.World.UI.Chat
             _title = _window.Q<Label>("window-title");
             _title.enableRichText = false;
 
-            var header = new VisualElement();
-            header.AddToClassList("chat-room__header");
-            _window.Content.Add(header);
+            tree.CloneTree(_window.Content);
+            _occupancy = _window.Content.Q<Label>("room-occupancy");
 
-            _occupancy = new Label { name = "room-occupancy" };
-            _occupancy.AddToClassList("chat-room__occupancy");
-            header.Add(_occupancy);
-
-            _edit = new Button(edit) { name = "room-edit", text = "Editar", focusable = false };
+            _edit = _window.Content.Q<Button>("room-edit");
+            _edit.clicked += edit;
             UiSkin.ApplyButton(_edit, null);
-            _edit.AddToClassList("chat-room__edit");
-            header.Add(_edit);
 
-            _members = new ScrollView(ScrollViewMode.Vertical) { name = "room-members", focusable = false };
+            _members = _window.Content.Q<ScrollView>("room-members");
             _members.contentContainer.focusable = false;
-            _members.AddToClassList("chat-room__members");
-            _window.Content.Add(_members);
 
-            _history = new ChatHistoryView();
-            _history.Scroll.AddToClassList("chat-room__history");
-            _window.Content.Add(_history.Scroll);
+            _history = new ChatHistoryView(_window.Content.Q<ScrollView>("chat-scroll"));
 
-            _field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
+            _field = _window.Content.Q<TextField>("room-field");
+            ChatWindowView.Configure(_field, ChatWindowView.MessageMaxLength);
             _field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
-            _field.AddToClassList("chat-room__field");
             _field.AddManipulator(new ChatFieldKeys(history: sent));
-            _window.Content.Add(_field);
 
             if (registered == null) root.Windows.Add(_window, DefaultPosition);
             _history.Hook();

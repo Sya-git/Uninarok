@@ -29,7 +29,7 @@ namespace Uninarok.World.UI.Chat
         RoomSession _editing;
 
         // rooms: as salas da sessão atual, ou null sem sessão.
-        public RoomCreateWindow(UiRoot root, StyleSheet styles, ChatSkin skin, Func<OwnChatRooms> rooms)
+        public RoomCreateWindow(UiRoot root, VisualTreeAsset tree, StyleSheet styles, ChatSkin skin, Func<OwnChatRooms> rooms)
         {
             _root = root;
             _rooms = rooms;
@@ -41,30 +41,25 @@ namespace Uninarok.World.UI.Chat
             _window.Content.Clear();
             _window.Footer.Q("room-create")?.RemoveFromHierarchy();
 
-            var form = new VisualElement { name = "room-create-form" };
-            form.AddToClassList("chat-room-create__form");
+            tree.CloneTree(_window.Content);
             // O desenho do cliente original já traz os rótulos; sem ele, valem os do Chat.uss.
             if (skin != null && skin.RoomCreateBackground != null)
             {
+                var form = _window.Content.Q("room-create-form");
                 form.AddToClassList("chat-room-create__form--skinned");
                 form.style.backgroundImage = new StyleBackground(skin.RoomCreateBackground);
             }
 
             _title = Field("room-title", ROOM_CREATE.MaxTitle);
             _limit = Field("room-limit", 2);
-            _type = new Button(() => SetPrivate(!_private)) { name = "room-type", focusable = false };
-            _type.AddToClassList("chat-room-create__type");
+            _type = _window.Content.Q<Button>("room-type");
+            _type.clicked += () => SetPrivate(!_private);
             UiSkin.ApplyButton(_type, null);
             _password = Field("room-password", PasswordMaxLength);
             _password.isPasswordField = true;
 
-            form.Add(Row("title", "Título", _title));
-            form.Add(Row("limit", "Limite", _limit));
-            form.Add(Row("type", "Tipo", _type));
-            form.Add(Row("password", "Senha", _password));
-            _window.Content.Add(form);
-
-            _create = new Button(Submit) { name = "room-create", focusable = false };
+            _create = _window.Content.Q<Button>("room-create");
+            _create.clicked += Submit;
             UiSkin.ApplyButton(_create, null);
             _window.Footer.Add(_create);
 
@@ -207,24 +202,12 @@ namespace Uninarok.World.UI.Chat
             _password.SetValueWithoutNotify(string.Empty);
         }
 
-        static TextField Field(string name, int maxLength)
+        TextField Field(string name, int maxLength)
         {
-            TextField field = ChatWindowView.CreateField(maxLength);
-            field.name = name;
+            var field = _window.Content.Q<TextField>(name);
+            ChatWindowView.Configure(field, maxLength);
             field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
             return field;
-        }
-
-        static VisualElement Row(string key, string label, VisualElement control)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("chat-room-create__row");
-            row.AddToClassList("chat-room-create__row--" + key);
-            var text = new Label(label);
-            text.AddToClassList("chat-room-create__label");
-            row.Add(text);
-            row.Add(control);
-            return row;
         }
     }
 }

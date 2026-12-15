@@ -42,6 +42,12 @@ namespace Uninarok.World.UI.Chat
         public StyleSheet Style;
         /// <summary><c>UI/Chat/ChatWindow.uxml</c>: a moldura da janela do chat (FR-1, D17).</summary>
         public VisualTreeAsset WindowTree;
+        /// <summary><c>UI/Chat/WhisperWindow.uxml</c>: o conteúdo de uma conversa 1:1.</summary>
+        public VisualTreeAsset WhisperTree;
+        /// <summary><c>UI/Chat/RoomWindow.uxml</c>: o conteúdo da janela da sala.</summary>
+        public VisualTreeAsset RoomTree;
+        /// <summary><c>UI/Chat/RoomCreateWindow.uxml</c>: o formulário da sala.</summary>
+        public VisualTreeAsset RoomCreateTree;
         /// <summary><c>Data/UI/ChatSkin.asset</c>.</summary>
         public ChatSkin Skin;
         /// <summary><c>Data/UI/ChatSettings.asset</c>.</summary>
@@ -137,9 +143,10 @@ namespace Uninarok.World.UI.Chat
 
         void Start()
         {
-            if (World == null || Root == null || Ui == null || WindowTree == null)
+            if (World == null || Root == null || Ui == null || WindowTree == null || WhisperTree == null || RoomTree == null ||
+                RoomCreateTree == null)
             {
-                Debug.LogWarning("[World] chat binder without world, UI root, world UI binder or window UXML: the chat is not shown");
+                Debug.LogWarning("[World] chat binder without world, UI root, world UI binder or a window UXML: the chat is not shown");
                 enabled = false;
                 return;
             }
@@ -162,10 +169,10 @@ namespace Uninarok.World.UI.Chat
             _view.LockButton.clicked += () => _view.Locked = Prefs.Locked = !_view.Locked;
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
-            _whispers = new WhisperWindows(Root, Style, Send, SentLines);
+            _whispers = new WhisperWindows(Root, WhisperTree, Style, Send, SentLines);
             _macros = new MacroWindow(Root, Style, Prefs);
-            _roomCreate = new RoomCreateWindow(Root, Style, Skin, () => _listened?.Rooms);
-            _roomWindow = new RoomWindow(Root, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
+            _roomCreate = new RoomCreateWindow(Root, RoomCreateTree, Style, Skin, () => _listened?.Rooms);
+            _roomWindow = new RoomWindow(Root, RoomTree, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
             if (Input != null && Input.Actions != null)
             {
                 HotbarBinder.MapKeys(Input.Actions.FindAction(PanelsActionName), _panelKeys);

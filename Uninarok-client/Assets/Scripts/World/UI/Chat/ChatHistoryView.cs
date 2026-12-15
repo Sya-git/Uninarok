@@ -16,17 +16,15 @@ namespace Uninarok.World.UI.Chat
         public ScrollView Scroll { get; }
         public int Count => _lines.childCount;
 
-        public ChatHistoryView()
+        // scroll: o declarado num UXML; null, o histórico cria o seu (a janela do chat, que só tem a vaga dele).
+        public ChatHistoryView(ScrollView scroll = null)
         {
             // O ScrollView pega o ponteiro para ter a roda do mouse. Sem foco: as setas e o Page Up não são da navegação dele, e a
             // barra não aparece (ela estreitaria as linhas e moveria o texto).
-            Scroll = new ScrollView(ScrollViewMode.Vertical)
-            {
-                name = "chat-scroll",
-                verticalScrollerVisibility = ScrollerVisibility.Hidden,
-                horizontalScrollerVisibility = ScrollerVisibility.Hidden,
-                focusable = false,
-            };
+            Scroll = scroll ?? new ScrollView(ScrollViewMode.Vertical) { name = "chat-scroll" };
+            Scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            Scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            Scroll.focusable = false;
             Scroll.contentContainer.focusable = false;
             Scroll.contentContainer.AddToClassList("chat-window__content");
             _lines = new VisualElement { name = "chat-lines", pickingMode = PickingMode.Ignore };

@@ -234,7 +234,7 @@
 - [x] **T8.3** [core] Janela do chat em UXML + USS com o visual atual: histórico, abas (a primeira passa a se chamar `Público`), barra com o botão de altura redondo, ícones, cadeado, barra escondida no modo `Enter`. Plan §4.6. (FR-1, FR-2, FR-5, FR-6, FR-10, FR-35, FR-38)
   *Done when:* os testes PlayMode do chat passam, inclusive os novos de barra escondida e cadeado, e a comparação visual foi enviada.
 
-- [ ] **T8.4** [core] Janela 1:1, sala e criação de sala em UXML + USS. Plan §4.6 e §4.7. (FR-11, FR-23, FR-26, FR-27)
+- [x] **T8.4** [core] Janela 1:1, sala e criação de sala em UXML + USS. Plan §4.6 e §4.7. (FR-11, FR-23, FR-26, FR-27)
   *Done when:* os testes PlayMode dessas janelas passam e nenhuma delas monta a moldura em código.
 
 - [ ] **T8.5** [core] Macros, anúncio, balões e placas em UXML + USS. Plan §4.6 e §4.7. (FR-9, FR-14, FR-22, FR-24)

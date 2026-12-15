@@ -183,7 +183,7 @@ namespace Uninarok.World.UI.Chat
             button.RegisterCallback<PointerUpEvent>(_ => Paint(button, over), TrickleDown.TrickleDown);
         }
 
-        /// <summary>Um campo de chat, desta janela ou de uma conversa 1:1.</summary>
+        /// <summary>Um campo de chat criado em código.</summary>
         public static TextField CreateField(int maxLength)
         {
             var field = new TextField();
@@ -191,8 +191,8 @@ namespace Uninarok.World.UI.Chat
             return field;
         }
 
-        // Também para os campos que vêm do UXML.
-        static void Configure(TextField field, int maxLength)
+        /// <summary>Faz de um campo vindo de UXML um campo de chat.</summary>
+        public static void Configure(TextField field, int maxLength)
         {
             field.maxLength = maxLength;
             field.AddToClassList(UiWorldBinder.ChatFieldClass);

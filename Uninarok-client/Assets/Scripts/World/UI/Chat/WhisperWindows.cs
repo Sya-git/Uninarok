@@ -17,15 +17,17 @@ namespace Uninarok.World.UI.Chat
         static readonly Vector2 FirstPosition = new Vector2(440f, 160f);
 
         readonly UiRoot _root;
+        readonly VisualTreeAsset _tree;
         readonly StyleSheet _styles;
         readonly Action<string, string> _send;
         readonly Func<IReadOnlyList<string>> _sent;
         readonly List<Slot> _slots = new List<Slot>();
 
         // send: texto digitado e o nome da conversa; sent: as linhas enviadas, para as setas do campo (FR-3).
-        public WhisperWindows(UiRoot root, StyleSheet styles, Action<string, string> send, Func<IReadOnlyList<string>> sent)
+        public WhisperWindows(UiRoot root, VisualTreeAsset tree, StyleSheet styles, Action<string, string> send, Func<IReadOnlyList<string>> sent)
         {
             _root = root;
+            _tree = tree;
             _styles = styles;
             _send = send;
             _sent = sent;
@@ -111,15 +113,13 @@ namespace Uninarok.World.UI.Chat
             window.AddToClassList("chat-whisper");
             if (_styles != null) window.styleSheets.Add(_styles);
 
-            var history = new ChatHistoryView();
-            history.Scroll.AddToClassList("chat-whisper__history");
-            window.Content.Add(history.Scroll);
+            _tree.CloneTree(window.Content);
+            var history = new ChatHistoryView(window.Content.Q<ScrollView>("chat-scroll"));
 
-            TextField field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
+            var field = window.Content.Q<TextField>("whisper-field");
+            ChatWindowView.Configure(field, ChatWindowView.MessageMaxLength);
             field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
-            field.AddToClassList("chat-whisper__field");
             field.AddManipulator(new ChatFieldKeys(history: _sent));
-            window.Content.Add(field);
 
             // O nome vem de fora: não vira marcação.
             var title = window.Q<Label>("window-title");
