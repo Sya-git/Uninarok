@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0015 FR-5, FR-9 (PLAN-0015 4.8, D17): a camada dos rótulos de skill sobre os personagens, instanciada pelo
+         SkillLabelsView, que acrescenta nela um SkillLabel.uxml por posição do pool. -->
+    <Style src="../SkillLabels.uss" />
+    <ui:VisualElement name="skill-labels" picking-mode="Ignore" class="skill-labels" />
+</ui:UXML>

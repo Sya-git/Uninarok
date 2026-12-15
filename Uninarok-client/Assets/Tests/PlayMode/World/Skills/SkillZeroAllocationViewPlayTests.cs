@@ -133,6 +133,8 @@ namespace Uninarok.World.PlayTests
             document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
             var view = _viewGo.AddComponent<SkillLabelsView>();
             view.Styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/SkillLabels.uss");
+            view.LayerTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillLabels.uxml");
+            view.LabelTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillLabel.uxml");
             view.Pool = Labels;
             view.Timeline = () => timeline;
             view.Head = Head;

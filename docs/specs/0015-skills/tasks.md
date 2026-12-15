@@ -217,6 +217,11 @@ Depende da T20.1 da SPEC-0014 (`Struck`).
 - [x] **T17.1** [quick] `WorldSettings.AimGroundMarker` (desligado) decide se o `SkillCursor` recebe o `CellMarkerEffect`. (FR-2)
   *Done when:* o projeto compila, os testes de `SkillCursor` passam e, em jogo, mirar uma skill de chão mostra só o cursor de alvo.
 
+## Fase 18: Rótulos de skill em UXML (FR-5)
+
+- [x] **T18.1** [core] `SkillLabelsView` em UXML: a camada `UI/Skills/SkillLabels.uxml` e um `SkillLabel.uxml` clonado por posição do pool ao ligar a vista; campos `LayerTree` e `LabelTree`, ligados na cena Bootstrap. Sem mudança de comportamento nem de visual. (FR-5)
+  *Done when:* `SkillLabelsViewPlayTests` e `SkillZeroAllocationViewPlayTests` passam (0 B por frame).
+
 ## Pendências na SPEC-0014 (não são tarefas desta spec)
 
 FR-5, FR-10 e FR-11 seguem **Implementando** porque parte do texto deles é entregue por tarefas abertas em [tasks.md da SPEC-0014](../0014-skill-data/tasks.md):

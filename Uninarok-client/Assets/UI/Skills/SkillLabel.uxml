@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0015 FR-5, FR-9 (PLAN-0015 4.8, D17): um rótulo do pool do SkillLabelsView, clonado uma vez por posição ao ligar a
+         vista. Começa escondido pelo .uss; o texto e a posição (translate) vêm do código. -->
+    <Style src="../SkillLabels.uss" />
+    <ui:Label name="skill-label" picking-mode="Ignore" class="skill-label" />
+</ui:UXML>

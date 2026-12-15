@@ -911,6 +911,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.SkillLabelsView
   World: {fileID: 1746140161}
   Styles: {fileID: 7433441132597879392, guid: 0fae68d3df7f66240bb1cab916a7354d, type: 3}
+  LayerTree: {fileID: 9197481963319205126, guid: 7387c37554861d046989dfc4128cd596, type: 3}
+  LabelTree: {fileID: 9197481963319205126, guid: 213bc8d0ba8608d499116c1f8be2ebd7, type: 3}
   Pool: 32
 --- !u!114 &1829613358
 MonoBehaviour:

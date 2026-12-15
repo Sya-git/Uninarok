@@ -8,7 +8,7 @@ namespace Uninarok.World.UI
     /// <summary>
     /// Os rótulos de texto sobre os personagens (SPEC-0015 FR-5, FR-9, FR-15; PLAN-0015 4.8, D8, D17): o nome da skill com "!!" sobre
     /// o lançador e a mensagem de recusa sobre o personagem próprio, lidos de <see cref="SkillTimeline.Labels"/>. Um pool fixo de
-    /// <see cref="Label"/>s de UI Toolkit (<c>SkillLabels.uss</c>) feito de uma vez; o texto só é posto quando o rótulo do pool muda
+    /// <see cref="Label"/>s de UI Toolkit (<c>SkillLabels.uxml</c>, <c>SkillLabel.uxml</c> e <c>SkillLabels.uss</c>) feito de uma vez; o texto só é posto quando o rótulo do pool muda
     /// e a posição é só <c>style.translate</c>, então não há alocação por quadro. Em toda build.
     /// </summary>
     [DefaultExecutionOrder(960)]
@@ -21,6 +21,10 @@ namespace Uninarok.World.UI
 
         public WorldBootstrap World;
         public StyleSheet Styles;
+        /// <summary><c>UI/Skills/SkillLabels.uxml</c> (a camada).</summary>
+        public VisualTreeAsset LayerTree;
+        /// <summary><c>UI/Skills/SkillLabel.uxml</c> (um rótulo do pool).</summary>
+        public VisualTreeAsset LabelTree;
         [Min(1)] public int Pool = 32;
 
         UIDocument _document;
@@ -46,16 +50,19 @@ namespace Uninarok.World.UI
             _document = GetComponent<UIDocument>();
             var root = _document.rootVisualElement;
             if (root == null) return;
-            _layer = new VisualElement { name = "skill-labels", pickingMode = PickingMode.Ignore };
-            _layer.AddToClassList("skill-labels");
+            if (LayerTree == null || LabelTree == null)
+            {
+                Debug.LogWarning("[World] skill labels without UXML trees: skill labels are not shown");
+                return;
+            }
+            _layer = LayerTree.CloneTree().Q("skill-labels");
             if (Styles != null) _layer.styleSheets.Add(Styles);
             root.Add(_layer);
             _labels = new Label[Mathf.Max(1, Pool)];
             _texts = new string[_labels.Length];
             for (int i = 0; i < _labels.Length; i++)
             {
-                var label = new Label { pickingMode = PickingMode.Ignore };
-                label.AddToClassList("skill-label");
+                var label = LabelTree.CloneTree().Q<Label>("skill-label");
                 _labels[i] = label;
                 _layer.Add(label);
             }
