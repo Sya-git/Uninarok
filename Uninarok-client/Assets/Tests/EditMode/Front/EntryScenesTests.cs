@@ -215,7 +215,7 @@ namespace Uninarok.Front.Tests
             Assert.IsTrue(scenes[0].enabled, "a Login está habilitada");
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void DevProfile_ListsBootstrapFirst()
         {
             // O perfil só existe se a API de criação de BuildProfile for pública (plano §4.4, D8).

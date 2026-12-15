@@ -43,7 +43,7 @@
 - [x] **T3.1** [quick] Definir `ProjectSettings/EditorBuildSettings.asset` com a lista global só `Assets/Scenes/Login.unity`, habilitada e primeira; remover o `Ignore` de `BuildSettings_ListOnlyLogin_FirstAndEnabled`. (FR-3)
   *Done when:* o teste `BuildSettings_ListOnlyLogin_FirstAndEnabled` passa; a lista global tem uma cena.
 
-- [ ] **T3.2** [core] Criar os Build Profiles `Assets/Settings/Build Profiles/Windows Release.asset` (usa a lista global) e `Windows Dev.asset` (`Development Build` ligado, lista própria `[Bootstrap, Login]`, Bootstrap primeiro), pela API pública de `BuildProfile` do Unity 6; remover o `Ignore` de `DevProfile_ListsBootstrapFirst`. Se a API de criação não for pública, **não criar perfil nem handler de build**: remover `DevProfile_ListsBootstrapFirst`, manter a lista global só com a `Login` e registrar a decisão (plano §4.4 e D8). (FR-3)
+- [x] **T3.2** [core] Criar os Build Profiles `Assets/Settings/Build Profiles/Windows Release.asset` (usa a lista global) e `Windows Dev.asset` (`Development Build` ligado, lista própria `[Bootstrap, Login]`, Bootstrap primeiro), pela API pública de `BuildProfile` do Unity 6; remover o `Ignore` de `DevProfile_ListsBootstrapFirst`. Se a API de criação não for pública, **não criar perfil nem handler de build**: remover `DevProfile_ListsBootstrapFirst`, manter a lista global só com a `Login` e registrar a decisão (plano §4.4 e D8). (FR-3)
   *Done when:* (a) API pública: os dois assets existem e `DevProfile_ListsBootstrapFirst` passa; ou (b) API não pública: nenhum perfil nem handler criado, o teste `DevProfile_ListsBootstrapFirst` removido, e a lista global continua só com a `Login`.
 
 ## Phase 4: Documentação
