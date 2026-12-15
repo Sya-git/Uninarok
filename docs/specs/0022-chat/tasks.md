@@ -8,7 +8,8 @@
 **Como usar este arquivo**
 - Pré-requisito: 0021, 0023, 0028 e 0026 implementadas (ONDA-1 §10). Esta spec é a última da onda 1; não recria o que elas entregam (base da ONDA-1 §0, `ItemDatabase`, `UiDialogs`, `WireText`, `OwnInventory`, `NpcDialogBinder`, `OwnCharacter.SetLock`).
 - Ordem de fases = plan §7 (P01 a P07). Cada tarefa compila sozinha; a janela (T3.3) vem antes da remoção da linha de dev (T3.7), como o plan pede.
-- A cena `Bootstrap` é editada só em T3.3 (ligação do `ChatBinder`).
+- A cena `Bootstrap` é editada em T3.3 e na Fase 8 (referências de UXML e USS no `ChatBinder`). A troca de `characterSlot` do `DevAutoLogin` é do responsável e fica fora de todo commit, assim como `CLAUDE.md` e `AddressableAssetSettings.asset`.
+- A Fase 8 vem antes de T5.2, T5.5 e T5.6; a lista de emotes (T5.6) já nasce em UXML. Toda tarefa visual envia ao responsável a comparação com a captura do cliente original.
 - Documentos de pacote, `INDEX.md`, `docs/devtools-commands.md` e `docs/editor-tools.md` entram no commit da tarefa que muda o código; não há tarefa de documentação separada.
 - Tarefas `[critical]`: T1.6 (pacotes de sala, leitura de tamanho variável) e T6.2 (estado de `OwnChatRooms`, dono e trava).
 - Owner-dependent checks estão na seção final, não nas fases.
@@ -219,6 +220,25 @@
 
 - [x] **T7.8** [quick] Conferir o build de release: compila sem o `DevCommandLine` e sem os comandos de dev, sem warning novo. Usar o Unity-MCP e `Logs/Editor.log`. Plan §7 e §4.10. (FR-31)
   *Done when:* o build de release compila sem erro e sem warning novo, e no build de release `/fx` é reconhecido como comando desconhecido.
+
+---
+
+## Fase 8: Visual atual, UXML e setas (revisão de 2026-12-14)
+
+- [ ] **T8.1** [core] Corrigir as setas: no campo de mensagem, a primeira seta para cima mostra a última enviada sem mover o foco; no de destinatário, as setas percorrem os últimos destinatários. Reproduzir antes com o teclado do Input System. Plan §4.5. (FR-3, FR-10)
+  *Done when:* um teste PlayMode com teclado do Input System prova os dois campos e falha sem a correção.
+
+- [ ] **T8.2** [core] `RoChatSkinImporter` passa a gerar as peças do visual atual e o `ChatSkin.asset` é atualizado. Plan §4.6. (FR-1, FR-38)
+  *Done when:* `RoChatSkinImporterTests` passa e o asset tem as peças novas, sem aviso de peça ausente.
+
+- [ ] **T8.3** [core] Janela do chat em UXML + USS com o visual atual: histórico, abas (a primeira passa a se chamar `Público`), barra com o botão de altura redondo, ícones, cadeado, barra escondida no modo `Enter`. Plan §4.6. (FR-1, FR-2, FR-5, FR-6, FR-10, FR-35, FR-38)
+  *Done when:* os testes PlayMode do chat passam, inclusive os novos de barra escondida e cadeado, e a comparação visual foi enviada.
+
+- [ ] **T8.4** [core] Janela 1:1, sala e criação de sala em UXML + USS. Plan §4.6 e §4.7. (FR-11, FR-23, FR-26, FR-27)
+  *Done when:* os testes PlayMode dessas janelas passam e nenhuma delas monta a moldura em código.
+
+- [ ] **T8.5** [core] Macros, anúncio, balões e placas em UXML + USS. Plan §4.6 e §4.7. (FR-9, FR-14, FR-22, FR-24)
+  *Done when:* os testes PlayMode correspondentes e `ChatAllocationPlayTests` passam.
 
 ---
 
