@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,11 +10,12 @@ namespace Uninarok.World.UI
     {
         readonly VisualElement _image;
 
-        // layer: a UiRoot.HudLayer.
-        public NpcIllustrationView(VisualElement layer)
+        // layer: a UiRoot.HudLayer; tree: NpcIllustration.uxml.
+        public NpcIllustrationView(VisualElement layer, VisualTreeAsset tree)
         {
-            _image = new VisualElement { name = "npc-illustration", pickingMode = PickingMode.Ignore };
-            _image.style.position = Position.Absolute;
+            if (tree == null) throw new ArgumentNullException(nameof(tree));
+
+            _image = tree.CloneTree().Q("npc-illustration");
             layer.Add(_image);
             _image.SendToBack();
             Refresh(null, 0);

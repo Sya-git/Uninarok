@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0028 FR-7 (PLAN-0028 4.5): o elemento da ilustração do NPC, instanciado pelo NpcIllustrationView, que o põe no fundo
+         da HudLayer e escreve imagem, tamanho e posição. -->
+    <ui:VisualElement name="npc-illustration" picking-mode="Ignore" style="position: absolute;" />
+</ui:UXML>

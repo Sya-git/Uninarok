@@ -28,8 +28,12 @@ namespace Uninarok.World.UI
         public UiRoot Root;
         public UiWorldBinder Ui;
         public NpcSkin Skin;
-        /// <summary><c>Scripts/World/UI/Npc/NpcDialog.uss</c>.</summary>
+        /// <summary><c>UI/Npc/NpcDialog.uss</c>.</summary>
         public StyleSheet Styles;
+        /// <summary><c>UI/Npc/NpcTextBox.uxml</c>.</summary>
+        public VisualTreeAsset TextBoxTree;
+        /// <summary><c>UI/Npc/NpcIllustration.uxml</c>.</summary>
+        public VisualTreeAsset IllustrationTree;
 
         NpcTextBoxView _textBox;
         NpcMenuView _menu;
@@ -68,10 +72,10 @@ namespace Uninarok.World.UI
                 return;
             }
 
-            _textBox = new NpcTextBoxView(Root.HudLayer, Root.Positions, Skin, Styles);
+            _textBox = new NpcTextBoxView(Root.HudLayer, Root.Positions, Skin, Styles, TextBoxTree);
             _menu = new NpcMenuView(Root.HudLayer, Root.Positions, Skin, Styles);
             _input = new NpcInputView(Root.HudLayer, Root.Positions, Root.Keyboard, Skin, Styles);
-            _illustrationView = new NpcIllustrationView(Root.HudLayer);
+            _illustrationView = new NpcIllustrationView(Root.HudLayer, IllustrationTree);
             _illustrations ??= new NpcIllustrationCache();
             _illustrations.Changed += OnIllustrationLoaded;
 

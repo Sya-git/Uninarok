@@ -37,6 +37,7 @@ namespace Uninarok.World.PlayTests
         GameObject _go;
         VisualElement _layer;
         StyleSheet _styles;
+        VisualTreeAsset _textTree;
 
         public override void Setup()
         {
@@ -50,7 +51,20 @@ namespace Uninarok.World.PlayTests
             _layer.style.position = Position.Absolute;
             _layer.style.left = _layer.style.top = _layer.style.right = _layer.style.bottom = 0f;
             document.rootVisualElement.Add(_layer);
-            _styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/Scripts/World/UI/Npc/NpcDialog.uss");
+            _styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Npc/NpcDialog.uss");
+            _textTree = Tree("NpcTextBox");
+        }
+
+        // Os .uxml das caixas da conversa (Assets/UI/Npc/).
+        internal static VisualTreeAsset Tree(string name) =>
+            AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Npc/" + name + ".uxml");
+
+        // O que o NpcDialogBinder precisa da pasta Assets/UI/Npc/, como na cena Bootstrap.
+        internal static void WireAssets(NpcDialogBinder binder)
+        {
+            binder.Styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Npc/NpcDialog.uss");
+            binder.TextBoxTree = Tree("NpcTextBox");
+            binder.IllustrationTree = Tree("NpcIllustration");
         }
 
         [UnityTearDown]
@@ -201,7 +215,7 @@ namespace Uninarok.World.PlayTests
             Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, 40f, 60f), Vector2.zero);
             var other = new VisualElement();
             _layer.Add(other);
-            var view = new NpcIllustrationView(_layer);
+            var view = new NpcIllustrationView(_layer, Tree("NpcIllustration"));
             VisualElement image = view.Image;
             yield return Frames();
             Assert.AreEqual(0, _layer.IndexOf(image), "no fundo da camada");
@@ -385,7 +399,7 @@ namespace Uninarok.World.PlayTests
                 VisualElement[] Open()
                 {
                     var positions = new WindowPositionStore();
-                    var text = new NpcTextBoxView(_layer, positions, null, _styles);
+                    var text = new NpcTextBoxView(_layer, positions, null, _styles, _textTree);
                     var menu = new NpcMenuView(_layer, positions, null, _styles);
                     var input = new NpcInputView(_layer, positions, Keyboard(), null, _styles);
                     return new[] { text.Box, menu.Box, input.Box };
@@ -436,7 +450,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator TextBox_ServerTags_AreDrawnLiterally()
         {
-            var view = new NpcTextBoxView(_layer, new Positions(), null, _styles);
+            var view = new NpcTextBoxView(_layer, new Positions(), null, _styles, _textTree);
             view.Refresh(true, "", NpcPrompt.None);
             var literal = new Label { enableRichText = false };
             literal.AddToClassList("npc-text-box__text");
@@ -588,7 +602,7 @@ namespace Uninarok.World.PlayTests
                 binder.World = rig.World;
                 binder.Input = input;
                 binder.Root = root;
-                binder.Styles = _styles;
+                WireAssets(binder);
                 binder.UseIllustrations(new NpcIllustrationCache(illustrations));
                 binderObject.SetActive(true);
                 yield return Frames();
@@ -760,7 +774,7 @@ namespace Uninarok.World.PlayTests
                 binder.Input = input;
                 binder.Root = root;
                 binder.Ui = ui;
-                binder.Styles = _styles;
+                WireAssets(binder);
                 binder.UseIllustrations(new NpcIllustrationCache(new Illustrations()));
                 binderObject.SetActive(true);
                 yield return Frames();

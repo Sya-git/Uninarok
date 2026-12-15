@@ -561,6 +561,7 @@ namespace Uninarok.World.PlayTests
             npc.Input = _input;
             npc.Root = _root;
             npc.Ui = _ui;
+            NpcDialogViewTests.WireAssets(npc);
             go.SetActive(true);
             yield return Frames(5);
             yield return OpenWhisper("Bob");

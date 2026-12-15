@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0028 FR-3, FR-4, FR-10 (PLAN-0028 4.5): a caixa de texto da conversa, instanciada pelo NpcTextBoxView, que a põe na
+         HudLayer e liga a fala e os botões. O fundo e a borda vêm do NpcDialog.uss, sem imagem. -->
+    <Style src="NpcDialog.uss" />
+    <ui:VisualElement name="npc-text-box" class="npc-box npc-text-box ui-blocks-world">
+        <ui:ScrollView name="npc-text-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="npc-text-box__scroll">
+            <ui:Label name="npc-text" picking-mode="Ignore" enable-rich-text="true" class="npc-text-box__text" />
+        </ui:ScrollView>
+        <!-- A linha dos botões não pega o ponteiro: o vazio dela é o fundo da caixa, que arrasta. -->
+        <ui:VisualElement name="npc-text-footer" picking-mode="Ignore" class="npc-box__footer">
+            <Uninarok.World.UI.NpcButton name="npc-next" class="npc-button">
+                <ui:Label text="Next" picking-mode="Ignore" class="npc-button__text" />
+            </Uninarok.World.UI.NpcButton>
+            <Uninarok.World.UI.NpcButton name="npc-close" class="npc-button">
+                <ui:Label text="Close" picking-mode="Ignore" class="npc-button__text" />
+            </Uninarok.World.UI.NpcButton>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

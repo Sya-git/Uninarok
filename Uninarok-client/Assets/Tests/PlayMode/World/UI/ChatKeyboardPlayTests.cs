@@ -824,7 +824,7 @@ namespace Uninarok.World.PlayTests
             npc.Input = _input;
             npc.Root = _root;
             npc.Ui = _ui;
-            npc.Styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/Scripts/World/UI/Npc/NpcDialog.uss");
+            NpcDialogViewTests.WireAssets(npc);
             npc.gameObject.SetActive(true);
             yield return Frames(5);
             var field = MessageField;
