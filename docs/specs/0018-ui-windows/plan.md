@@ -32,6 +32,8 @@ flowchart LR
 
 `Uninarok.UI` não conhece o mundo. Só o `UiWorldBinder` liga a base ao jogo.
 
+**Moldura em código (decisão T5.1/T5.2):** `UiWindow` continua montando a barra de título, o conteúdo e o rodapé em código. Ela é um `VisualElement` criado com `new UiWindow(id, título, skin)` em mais de dez janelas e em dezenas de testes, que só têm a `UiSkin` (nem sempre um `UiRoot`). Migrar exigiria passar um `VisualTreeAsset` a todos esses pontos e à `UiWindowManager`, ou um estático global, com risco para as janelas já migradas e sem ganho de ajuste no UI Builder (a moldura só aparece dentro de cada janela). `UiIconDrag` (fantasma de arrasto) e os itens do menu de contexto e os botões do diálogo também ficam em código: são dinâmicos.
+
 ## 3. Assemblies e arquivos
 
 | Caminho (sob `Assets/`) | Conteúdo |
