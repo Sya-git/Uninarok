@@ -8,7 +8,6 @@ namespace Uninarok.World.Tests
 {
     // SPEC-0027 FR-11, FR-20 (PLAN-0027 4.9, 6): o modelo da janela Atributos com prefs em memória, e o que o
     // PlayerPrefsStatusPrefs lê de volta. As chaves de quem desenvolve são guardadas e devolvidas. Escritos antes do código (T5.1).
-    [Ignore("pending T5.2")]
     public class StatusWindowModelTests
     {
         static readonly string[] Keys = { PlayerPrefsStatusPrefs.CollapsedKey, PlayerPrefsStatusPrefs.TalentsExpandedKey };
