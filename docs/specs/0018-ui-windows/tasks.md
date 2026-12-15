@@ -66,6 +66,9 @@
 - [x] **T5.1** [core] `UiDialogs` em UXML: moldura `UI/Window/Dialog.uxml` (raiz, caixa, texto e fileira de botões); campo `dialogTree` no `UiRoot`, ligado na cena Bootstrap. Botões e campo de entrada continuam em código (dinâmicos). Sem mudança de comportamento nem de visual. (FR-6)
   *Done when:* `UiDialogsTests`, `UiDialogsPlayTests` e os testes que abrem diálogos passam.
 
+- [x] **T5.2** [core] `UiContextMenu` em UXML: `UI/Window/ContextMenu.uxml` (fundo e menu); campo `contextMenuTree` no `UiRoot`, ligado na cena Bootstrap. As opções continuam em código (dinâmicas). Sem mudança de comportamento nem de visual. (FR-6)
+  *Done when:* `ChatWindowPlayTests` e `ChatWorldViewsPlayTests` (menus de aba, destinatário e jogador) passam.
+
 ## Acceptance by the owner (not tasks)
 
 - `/uisample` no jogo: visual das imagens originais, arrasto, fechar, `Esc` e posição após reabrir.

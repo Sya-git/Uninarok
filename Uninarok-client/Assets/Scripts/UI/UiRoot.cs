@@ -20,6 +20,8 @@ namespace Uninarok.UI
         [SerializeField] internal StyleSheet windowStyles;
         // Assets/UI/Window/Dialog.uxml: a moldura dos diálogos.
         [SerializeField] internal VisualTreeAsset dialogTree;
+        // Assets/UI/Window/ContextMenu.uxml: a moldura do menu de contexto.
+        [SerializeField] internal VisualTreeAsset contextMenuTree;
 
         PanelSettings _panelSettings;
         int _screenHeight;
@@ -89,7 +91,7 @@ namespace Uninarok.UI
             Positions = new WindowPositionStore();
             Windows = new UiWindowManager(windowLayer, Positions);
             Drag = new UiIconDrag(Overlay);
-            UiContextMenu.Attach(Overlay);
+            UiContextMenu.Attach(Overlay, contextMenuTree);
             Keyboard = new UiKeyboard(() => Time.frameCount, IsTextFieldFocused);
             Dialogs = new UiDialogs(ModalLayer, Keyboard, () => Time.frameCount, dialogTree);
 

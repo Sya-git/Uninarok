@@ -47,6 +47,7 @@ namespace Uninarok.UI.PlayTests
             _root.settings = _settings;
             _root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
             _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
+            _root.contextMenuTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/ContextMenu.uxml");
             _document.gameObject.SetActive(true);
             yield return Frames();
         }

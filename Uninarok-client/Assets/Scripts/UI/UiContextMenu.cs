@@ -27,14 +27,14 @@ namespace Uninarok.UI
     }
 
     // SPEC-0022 FR-6, FR-35, FR-36; PLAN-0022 4.6. O menu de contexto, um só por vez, no Overlay do UiRoot. Atrás dele fica um
-    // fundo transparente de tela inteira: o clique fora só fecha o menu. O estilo vem de Assets/UI/Window.uss, posto num
-    // ancestral. Thread principal.
+    // fundo transparente de tela inteira: o clique fora só fecha o menu. A moldura vem de Assets/UI/Window/ContextMenu.uxml e o estilo de
+    // Assets/UI/Window.uss, posto num ancestral. Thread principal.
     [AutoStaticsCleanup]
     public static partial class UiContextMenu
     {
-        const string BlocksWorldClass = "ui-blocks-world";
-
         static VisualElement s_overlay;
+        // Assets/UI/Window/ContextMenu.uxml.
+        static VisualTreeAsset s_template;
         // Nulos com o menu fechado.
         static VisualElement s_backdrop;
         static VisualElement s_menu;
@@ -57,20 +57,17 @@ namespace Uninarok.UI
         static void Open(Vector2 panelPosition, IReadOnlyList<UiMenuItem> items, bool above, float minWidth)
         {
             Hide();
-            if (s_overlay == null || items == null || items.Count == 0) return;
+            if (s_overlay == null || s_template == null || items == null || items.Count == 0) return;
 
-            var backdrop = new VisualElement { name = "context-menu-backdrop" };
-            backdrop.AddToClassList("ui-context-menu__backdrop");
-            backdrop.AddToClassList(BlocksWorldClass);
+            TemplateContainer template = s_template.CloneTree();
+            VisualElement backdrop = template.Q("context-menu-backdrop");
             backdrop.RegisterCallback<PointerDownEvent>(evt =>
             {
                 evt.StopPropagation();
                 Hide();
             });
 
-            var menu = new VisualElement { name = "context-menu" };
-            menu.AddToClassList("ui-context-menu");
-            menu.AddToClassList(BlocksWorldClass);
+            VisualElement menu = template.Q("context-menu");
             for (int i = 0; i < items.Count; i++) menu.Add(CreateItem(items[i]));
 
             Vector2 at = s_overlay.WorldToLocal(panelPosition);
@@ -113,10 +110,11 @@ namespace Uninarok.UI
             return true;
         }
 
-        internal static void Attach(VisualElement overlay)
+        internal static void Attach(VisualElement overlay, VisualTreeAsset template)
         {
             Hide();
             s_overlay = overlay;
+            s_template = template != null ? template : throw new ArgumentNullException(nameof(template));
         }
 
         internal static void Detach(VisualElement overlay)
@@ -125,6 +123,7 @@ namespace Uninarok.UI
 
             Hide();
             s_overlay = null;
+            s_template = null;
         }
 
         // Sem foco, para não tirar o de um campo de texto. Sem rich text: a opção pode trazer nome vindo do servidor.

@@ -39,6 +39,7 @@ flowchart LR
 | `Scripts/UI/Uninarok.UI.asmdef` (novo, refs `Unity.InputSystem`) | `UiRoot`, `UiSettings`, `UiScale`, `UiWindow`, `UiWindowManager`, `UiDragMover`, `WindowPositionStore`, `UiEscapeStack`, `UiIconDrag`, `UiSkin` |
 | `UI/Window.uss` | estilo simples (fallback) e layout da janela |
 | `UI/Window/Dialog.uxml` | moldura de um diálogo modal (emenda T5.1: campo `dialogTree` do `UiRoot`, ligado na cena e passado ao `UiDialogs`; os botões e o campo de entrada nascem em código, são dinâmicos) |
+| `UI/Window/ContextMenu.uxml` | fundo de tela inteira e menu de contexto (emenda T5.2: campo `contextMenuTree` do `UiRoot`, ligado na cena e passado ao `UiContextMenu.Attach`; as opções são botões criados em código, dinâmicos) |
 | `Data/UI/UiSettings.asset`, `Data/UI/UiSkin.asset` | configuração e skin gerada |
 | `Scripts/World/UI/UiWorldBinder.cs` | ligação com o jogo; o asmdef ganha `Uninarok.UI` e `Uninarok.CameraRig` |
 | `Scripts/World/Dev/UiSampleDevTools.cs` | janela de exemplo; o asmdef ganha `Uninarok.UI` |

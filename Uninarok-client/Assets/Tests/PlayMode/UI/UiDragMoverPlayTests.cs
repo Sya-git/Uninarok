@@ -34,6 +34,7 @@ namespace Uninarok.UI.PlayTests
             _root = _go.AddComponent<UiRoot>();
             _root.settings = _settings;
             _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
+            _root.contextMenuTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/ContextMenu.uxml");
             _go.SetActive(true);
         }
 

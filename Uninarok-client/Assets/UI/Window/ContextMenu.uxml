@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-6, FR-35, FR-36; PLAN-0022 4.6: o fundo transparente de tela inteira e o menu de contexto, instanciados pelo
+         UiContextMenu, que os põe no Overlay (nesta ordem) e acrescenta as opções. O estilo vem do Window.uss, posto num
+         ancestral. -->
+    <ui:VisualElement name="context-menu-backdrop" class="ui-context-menu__backdrop ui-blocks-world" />
+    <ui:VisualElement name="context-menu" class="ui-context-menu ui-blocks-world" />
+</ui:UXML>
