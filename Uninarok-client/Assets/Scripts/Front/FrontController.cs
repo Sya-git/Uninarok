@@ -40,6 +40,8 @@ namespace Uninarok.Front
         [SerializeField] VisualTreeAsset loginAsset;
         // ServerList.uxml: a hierarquia da lista de servidores.
         [SerializeField] VisualTreeAsset serverListAsset;
+        // CharacterSelect.uxml: a hierarquia da seleção de personagem.
+        [SerializeField] VisualTreeAsset characterSelectAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -67,6 +69,7 @@ namespace Uninarok.Front
         // Um teste traz os próprios assets das telas, antes do Start.
         internal VisualTreeAsset LoginAsset { get => loginAsset; set => loginAsset = value; }
         internal VisualTreeAsset ServerListAsset { get => serverListAsset; set => serverListAsset = value; }
+        internal VisualTreeAsset CharacterSelectAsset { get => characterSelectAsset; set => characterSelectAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -124,9 +127,9 @@ namespace Uninarok.Front
             }
 #endif
 
-            if (loginAsset == null || serverListAsset == null)
+            if (loginAsset == null || serverListAsset == null || characterSelectAsset == null)
             {
-                Debug.LogWarning("[Front] sem Login.uxml ou ServerList.uxml no FrontController; não há telas de entrada");
+                Debug.LogWarning("[Front] falta um UXML das telas no FrontController; não há telas de entrada");
                 enabled = false;
                 return;
             }
@@ -399,7 +402,8 @@ namespace Uninarok.Front
             SubmitPressed += () => { if (Current == FrontScreen.ServerList) _servers.Submit(); };
             CancelPressed += () => { if (Current == FrontScreen.ServerList) _servers.Cancel(); };
 
-            _characters = new CharacterSelectView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages);
+            _characters = new CharacterSelectView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages,
+                characterSelectAsset.Instantiate());
             _root.Add(_characters.Root);
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _characters.Enter(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _characters.Cancel(); };

@@ -1,0 +1,101 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-9 a FR-16 (PLAN-0023 4.9): a seleção de personagem, numa área de 997x626. A hierarquia e o layout vêm
+         daqui e do Front.uss; a célula é o CharacterSlot.uxml. O CharacterSelectView só liga eventos e dados: o fundo, as
+         imagens do FrontSkin e os retratos. Sem as imagens fica o visual simples (classes plain). -->
+    <Style src="Front.uss" />
+    <ui:Template name="Slot" src="CharacterSlot.uxml" />
+    <ui:VisualElement name="front-characters" class="front-chars">
+        <ui:VisualElement name="background" picking-mode="Ignore" class="front-background" />
+        <ui:VisualElement name="dim" picking-mode="Ignore" class="front-chars__dim" />
+        <ui:VisualElement name="canvas" class="front-chars__canvas">
+            <ui:VisualElement name="grid" picking-mode="Ignore" class="front-chars__grid">
+                <ui:Instance template="Slot" name="slot-0" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-1" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-2" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-3" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-4" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-5" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-6" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-7" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-8" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-9" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-10" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-11" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-12" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-13" class="front-chars__slot" />
+                <ui:Instance template="Slot" name="slot-14" class="front-chars__slot" />
+            </ui:VisualElement>
+            <ui:VisualElement name="panel" class="front-chars__panel front-chars__panel--plain">
+                <ui:VisualElement name="rows" picking-mode="Ignore" class="front-chars__rows">
+                    <ui:VisualElement name="row-map" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="Mapa" class="front-chars__label" />
+                        <ui:Label name="map" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-job" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="Classe" class="front-chars__label" />
+                        <ui:Label name="job" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-level" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="Nível" class="front-chars__label" />
+                        <ui:Label name="level" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-exp" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="EXP" class="front-chars__label" />
+                        <ui:Label name="exp" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-hp" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="HP" class="front-chars__label" />
+                        <ui:Label name="hp" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-sp" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="SP" class="front-chars__label" />
+                        <ui:Label name="sp" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-str" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="FOR" class="front-chars__label" />
+                        <ui:Label name="str" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-agi" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="AGI" class="front-chars__label" />
+                        <ui:Label name="agi" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-vit" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="VIT" class="front-chars__label" />
+                        <ui:Label name="vit" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-int" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="INT" class="front-chars__label" />
+                        <ui:Label name="int" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-dex" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="DES" class="front-chars__label" />
+                        <ui:Label name="dex" class="front-chars__value" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-luk" picking-mode="Ignore" class="front-chars__row">
+                        <ui:Label text="SOR" class="front-chars__label" />
+                        <ui:Label name="luk" class="front-chars__value" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="previous-page" text="&lt;" focusable="false" class="ui-button front-chars__previous" />
+                <ui:Label name="page" text="1 / 1" class="front-chars__page" />
+                <ui:Button name="next-page" text="&gt;" focusable="false" class="ui-button front-chars__next" />
+                <ui:Button name="start" text="Iniciar" focusable="false" class="ui-button front-chars__start">
+                    <ui:Label name="start-caption" text="Iniciar" picking-mode="Ignore" class="front-chars__start-caption" />
+                </ui:Button>
+                <ui:Button name="delete" focusable="false" class="ui-button front-chars__panel-button">
+                    <ui:Label text="Excluir" picking-mode="Ignore" class="front-chars__panel-button-caption" />
+                </ui:Button>
+                <ui:Button name="cancel-delete" focusable="false" class="ui-button front-chars__panel-button" style="display: none;">
+                    <ui:Label text="Cancelar exclusão" picking-mode="Ignore" class="front-chars__panel-button-caption" />
+                </ui:Button>
+                <ui:Button name="confirm-delete" focusable="false" class="ui-button front-chars__panel-button front-chars__confirm-delete" style="display: none;">
+                    <ui:Label text="Excluir de vez" picking-mode="Ignore" class="front-chars__panel-button-caption" />
+                </ui:Button>
+                <ui:Button name="move" focusable="false" class="ui-button front-chars__panel-button front-chars__move">
+                    <ui:Label text="Trocar slot" picking-mode="Ignore" class="front-chars__panel-button-caption" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:Button name="close" text="X" focusable="false" class="ui-button front-chars__close" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

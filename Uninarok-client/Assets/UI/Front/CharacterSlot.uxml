@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-9 (PLAN-0023 4.9): o conteúdo de uma célula da grade de personagens, instanciado 15 vezes no
+         CharacterSelect.uxml. O tamanho e a posição do retrato seguem a célula do CharacterPortraits e vêm do código. -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="frame" picking-mode="Ignore" class="front-chars__frame front-chars__frame--plain" />
+    <ui:Image name="portrait" picking-mode="Ignore" class="front-chars__portrait" />
+    <ui:Label name="name" picking-mode="Ignore" class="front-chars__name" />
+    <ui:Label name="delete-time" picking-mode="Ignore" class="front-chars__delete-time" />
+</ui:UXML>

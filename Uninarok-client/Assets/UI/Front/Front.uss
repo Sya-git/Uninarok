@@ -290,8 +290,18 @@
     height: 626px;
 }
 
-.front-chars__slot {
+/* Grade de 5 x 3. */
+.front-chars__grid {
     position: absolute;
+    left: 10px;
+    top: 20px;
+    width: 785px;
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.front-chars__slot {
+    flex-shrink: 0;
     width: 157px;
     height: 195px;
 }
@@ -323,6 +333,7 @@
 
 .front-chars__portrait {
     position: absolute;
+    display: none;
 }
 
 .front-chars__name {
@@ -353,9 +364,15 @@
     border-color: rgb(90, 110, 150);
 }
 
-.front-chars__row {
+.front-chars__rows {
     position: absolute;
-    left: 8px;
+    left: 0;
+    top: 87px;
+}
+
+.front-chars__row {
+    flex-shrink: 0;
+    margin: 0 0 1px 8px;
     width: 157px;
     height: 16px;
 }
@@ -415,7 +432,9 @@
     margin: 0;
 }
 
+/* Só com o botão de imagem (Poring), que não traz texto; o código mostra. */
 .front-chars__start-caption {
+    display: none;
     position: absolute;
     left: 0;
     right: 0;
@@ -462,6 +481,7 @@
 }
 
 .front-chars__delete-time {
+    display: none;
     position: absolute;
     left: 6px;
     right: 6px;

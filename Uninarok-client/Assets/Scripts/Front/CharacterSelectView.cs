@@ -15,19 +15,17 @@ namespace Uninarok.Front
 {
     // SPEC-0023 FR-9, FR-10, FR-11, FR-12, FR-14, FR-15, FR-16; PLAN-0023 4.9. Seleção de personagem: a grade de 5 x 3 (CharacterGridModel) com os
     // retratos, e o painel do selecionado. As posições são as do layout original, numa área de 997x626 centralizada. As imagens
-    // vêm sem texto: rótulos e textos de botão são desenhados aqui. Peça nula: estilo simples.
+    // vêm sem texto: rótulos e textos de botão estão no CharacterSelect.uxml. Peça nula: estilo simples.
     internal sealed class CharacterSelectView
     {
         internal const string PortraitLayer = "UiPortrait";
-        const int Columns = CharacterGridModel.Columns;
         const int Slots = CharacterGridModel.SlotsPerPage;
-        const float GridLeft = 10f, GridTop = 20f, SlotWidth = 157f, SlotHeight = 195f;
+        const float SlotWidth = 157f, SlotHeight = 195f;   // os mesmos de .front-chars__slot
         const float PortraitTop = 12f;   // põe os pés na sombra da moldura selecionada
         const int BirthDateDigits = 6;   // AAMMDD
 
-        // Linhas do painel, na ordem da imagem.
+        // Linhas do painel, na ordem da imagem (os rótulos estão no UXML).
         static readonly string[] RowNames = { "map", "job", "level", "exp", "hp", "sp", "str", "agi", "vit", "int", "dex", "luk" };
-        static readonly string[] RowLabels = { "Mapa", "Classe", "Nível", "EXP", "HP", "SP", "FOR", "AGI", "VIT", "INT", "DES", "SOR" };
 
         readonly NetworkFlow _flow;
         readonly UiDialogs _dialogs;
@@ -76,8 +74,9 @@ namespace Uninarok.Front
         // A criação usa a mesma fonte de assets; nula enquanto não carrega.
         internal AddressablesUnitAssetSource AssetSource => _source;
 
+        // O template é o TemplateContainer de CharacterSelect.uxml.
         internal CharacterSelectView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin, Material unitMaterial,
-            Func<ClientMessageTable> messages)
+            Func<ClientMessageTable> messages, VisualElement template)
         {
             _flow = flow;
             _dialogs = dialogs;
@@ -85,76 +84,54 @@ namespace Uninarok.Front
             _unitMaterial = unitMaterial;
             _messages = messages;
 
-            Root = new VisualElement { name = "front-characters" };
-            Root.AddToClassList("front-chars");
+            Root = template.Q("front-characters");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
-            Root.Add(LoginView.CreateBackground(skin));
+            LoginView.FillBackground(Root.Q("background"), skin);
+            if (skin != null && skin.SelectionDim != null)
+                Root.Q("dim").style.backgroundImage = new StyleBackground(skin.SelectionDim);
 
-            var dim = new VisualElement { name = "dim", pickingMode = PickingMode.Ignore };
-            dim.AddToClassList("front-chars__dim");
-            if (skin != null && skin.SelectionDim != null) dim.style.backgroundImage = new StyleBackground(skin.SelectionDim);
-            Root.Add(dim);
+            for (int cell = 0; cell < Slots; cell++) BindSlot(cell, Root.Q("slot-" + cell));
 
-            var canvas = new VisualElement { name = "canvas" };
-            canvas.AddToClassList("front-chars__canvas");
-            Root.Add(canvas);
+            VisualElement panel = Root.Q("panel");
+            if (skin != null && skin.InfoPanel != null)
+            {
+                panel.style.backgroundImage = new StyleBackground(skin.InfoPanel);
+                panel.RemoveFromClassList("front-chars__panel--plain");
+            }
 
-            for (int cell = 0; cell < Slots; cell++) canvas.Add(CreateSlot(cell));
+            for (int i = 0; i < RowNames.Length; i++) _values[i] = panel.Q<Label>(RowNames[i]);
 
-            var panel = new VisualElement { name = "panel" };
-            panel.AddToClassList("front-chars__panel");
-            if (skin != null && skin.InfoPanel != null) panel.style.backgroundImage = new StyleBackground(skin.InfoPanel);
-            else panel.AddToClassList("front-chars__panel--plain");
-            canvas.Add(panel);
-
-            for (int i = 0; i < RowNames.Length; i++) panel.Add(CreateRow(i));
-
-            _previousPage = LoginView.CreateButton("previous-page", "front-chars__previous", "<", () => ChangePage(-1),
+            _page = panel.Q<Label>("page");
+            _previousPage = BindButton(panel, "previous-page", () => ChangePage(-1),
                 skin != null ? skin.PageLeftNormal : null, skin != null ? skin.PageLeftHover : null,
                 skin != null ? skin.PageLeftPressed : null);
-            panel.Add(_previousPage);
-
-            _page = new Label { name = "page" };
-            _page.AddToClassList("front-chars__page");
-            panel.Add(_page);
-
-            _nextPage = LoginView.CreateButton("next-page", "front-chars__next", ">", () => ChangePage(1),
+            _nextPage = BindButton(panel, "next-page", () => ChangePage(1),
                 skin != null ? skin.PageRightNormal : null, skin != null ? skin.PageRightHover : null,
                 skin != null ? skin.PageRightPressed : null);
-            panel.Add(_nextPage);
 
-            bool poring = skin != null && skin.StartNormal != null;
-            _start = LoginView.CreateButton("start", "front-chars__start", poring ? string.Empty : "Iniciar", Enter,
+            _start = BindButton(panel, "start", Enter,
                 skin != null ? skin.StartNormal : null, skin != null ? skin.StartHover : null,
                 skin != null ? skin.StartPressed : null);
-            if (poring)
+            if (skin != null && skin.StartNormal != null)
             {
                 // O Poring não traz texto: o rótulo é a legenda embaixo dele, e o botão fica sem texto próprio.
-                var caption = new Label("Iniciar") { pickingMode = PickingMode.Ignore };
-                caption.AddToClassList("front-chars__start-caption");
-                _start.Add(caption);
+                _start.text = string.Empty;
+                _start.Q<Label>("start-caption").style.display = DisplayStyle.Flex;
             }
-            panel.Add(_start);
 
             // FR-15: os dois no mesmo lugar, um de cada vez. As imagens próprias de exclusão do cliente trazem texto em
             // coreano: usa-se o botão em branco do painel.
-            _delete = CreatePanelButton("delete", "Excluir", AskDelete);
-            panel.Add(_delete);
-            _cancelDelete = CreatePanelButton("cancel-delete", "Cancelar exclusão", CancelDelete);
-            panel.Add(_cancelDelete);
+            _delete = BindPanelButton(panel, "delete", AskDelete);
+            _cancelDelete = BindPanelButton(panel, "cancel-delete", CancelDelete);
             // FR-16: só com o prazo vencido, acima do cancelar (que continua valendo).
-            _confirmDelete = CreatePanelButton("confirm-delete", "Excluir de vez", AskBirthDate);
-            _confirmDelete.AddToClassList("front-chars__confirm-delete");
-            panel.Add(_confirmDelete);
+            _confirmDelete = BindPanelButton(panel, "confirm-delete", AskBirthDate);
             // FR-12: liga o modo de troca; durante ele, o mesmo botão desiste.
-            _move = CreatePanelButton("move", "Trocar slot", ToggleSwap);
-            _move.AddToClassList("front-chars__move");
-            panel.Add(_move);
+            _move = BindPanelButton(panel, "move", ToggleSwap);
 
-            _close = LoginView.CreateButton("close", "front-chars__close", "X", Cancel,
+            _close = BindButton(Root, "close", Cancel,
                 skin != null ? skin.SelectionCloseNormal : null, skin != null ? skin.SelectionCloseHover : null,
                 skin != null ? skin.SelectionClosePressed : null);
-            canvas.Add(_close);
         }
 
         // Ao aparecer, começa de novo e carrega os assets dos retratos; ao sumir, solta tudo.
@@ -502,29 +479,21 @@ namespace Uninarok.Front
             SetPanelButtonText(_move, swapping ? "Cancelar troca" : "Trocar slot");
         }
 
-        static void SetPanelButtonText(Button button, string text)
+        static void SetPanelButtonText(Button button, string text) =>
+            button.Q<Label>(className: "front-chars__panel-button-caption").text = text;
+
+        static Button BindButton(VisualElement parent, string name, Action clicked, Sprite normal, Sprite hover, Sprite pressed)
         {
-            Label caption = button.Q<Label>(className: "front-chars__panel-button-caption");
-            if (caption != null) caption.text = text;
-            else button.text = text;
+            Button button = parent.Q<Button>(name);
+            button.clicked += clicked;
+            LoginView.SkinButton(button, normal, hover, pressed);
+            return button;
         }
 
         // Botão em branco do painel, com o rótulo por cima (o texto de um botão com imagem não aparece).
-        Button CreatePanelButton(string name, string text, Action clicked)
-        {
-            bool skinned = _skin != null && _skin.PanelButtonNormal != null;
-            Button button = LoginView.CreateButton(name, "front-chars__panel-button", skinned ? string.Empty : text, clicked,
-                _skin != null ? _skin.PanelButtonNormal : null, _skin != null ? _skin.PanelButtonHover : null,
-                _skin != null ? _skin.PanelButtonPressed : null);
-            if (skinned)
-            {
-                var caption = new Label(text) { pickingMode = PickingMode.Ignore };
-                caption.AddToClassList("front-chars__panel-button-caption");
-                button.Add(caption);
-            }
-
-            return button;
-        }
+        Button BindPanelButton(VisualElement panel, string name, Action clicked) =>
+            BindButton(panel, name, clicked, _skin != null ? _skin.PanelButtonNormal : null,
+                _skin != null ? _skin.PanelButtonHover : null, _skin != null ? _skin.PanelButtonPressed : null);
 
         // A moldura tem o tamanho da própria imagem, centrada na célula.
         void DrawFrame(int cell)
@@ -692,40 +661,23 @@ namespace Uninarok.Front
             for (int cell = 0; cell < Slots; cell++) _portraitImages[cell].image = null;
         }
 
-        VisualElement CreateSlot(int cell)
+        void BindSlot(int cell, VisualElement slot)
         {
-            var slot = new VisualElement { name = "slot-" + cell };
-            slot.AddToClassList("front-chars__slot");
-            slot.style.left = GridLeft + cell % Columns * SlotWidth;
-            slot.style.top = GridTop + cell / Columns * SlotHeight;
             _cells[cell] = slot;
+            _frames[cell] = slot.Q("frame");
+            if (_skin != null) _frames[cell].RemoveFromClassList("front-chars__frame--plain");
 
-            var frame = new VisualElement { name = "frame", pickingMode = PickingMode.Ignore };
-            frame.AddToClassList("front-chars__frame");
-            if (_skin == null) frame.AddToClassList("front-chars__frame--plain");
-            slot.Add(frame);
-            _frames[cell] = frame;
-
-            var portrait = new Image { name = "portrait", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill };
-            portrait.AddToClassList("front-chars__portrait");
+            // O retrato tem o tamanho da célula desenhada pelo CharacterPortraits, então vem das constantes dele.
+            Image portrait = slot.Q<Image>("portrait");
+            portrait.scaleMode = ScaleMode.StretchToFill;
             portrait.style.left = (SlotWidth - CharacterPortraits.CellWidth) * 0.5f;
             portrait.style.top = PortraitTop;
             portrait.style.width = CharacterPortraits.CellWidth;
             portrait.style.height = CharacterPortraits.CellHeight;
-            portrait.style.display = DisplayStyle.None;
-            slot.Add(portrait);
             _portraitImages[cell] = portrait;
 
-            var name = new Label { name = "name", pickingMode = PickingMode.Ignore };
-            name.AddToClassList("front-chars__name");
-            slot.Add(name);
-            _names[cell] = name;
-
-            var deleteTime = new Label { name = "delete-time", pickingMode = PickingMode.Ignore };
-            deleteTime.AddToClassList("front-chars__delete-time");
-            deleteTime.style.display = DisplayStyle.None;
-            slot.Add(deleteTime);
-            _deleteTimes[cell] = deleteTime;
+            _names[cell] = slot.Q<Label>("name");
+            _deleteTimes[cell] = slot.Q<Label>("delete-time");
 
             slot.RegisterCallback<PointerDownEvent>(evt =>
             {
@@ -733,24 +685,6 @@ namespace Uninarok.Front
             });
             slot.RegisterCallback<PointerEnterEvent>(_ => { _hovered = cell; DrawFrame(cell); });
             slot.RegisterCallback<PointerLeaveEvent>(_ => { _hovered = -1; DrawFrame(cell); });
-            return slot;
-        }
-
-        VisualElement CreateRow(int index)
-        {
-            var row = new VisualElement { name = "row-" + RowNames[index], pickingMode = PickingMode.Ignore };
-            row.AddToClassList("front-chars__row");
-            row.style.top = 87f + 17f * index;
-
-            var label = new Label(RowLabels[index]);
-            label.AddToClassList("front-chars__label");
-            row.Add(label);
-
-            var value = new Label { name = RowNames[index] };
-            value.AddToClassList("front-chars__value");
-            row.Add(value);
-            _values[index] = value;
-            return row;
         }
     }
 }
