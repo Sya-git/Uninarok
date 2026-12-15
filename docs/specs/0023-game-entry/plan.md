@@ -14,7 +14,7 @@ Vale para todos os FRs.
 - `PACKETVER 20220406`. Os fatos de servidor abaixo vêm de `Hercules-2026.09/src`. O rAthena não foi compilado nem testado (§9).
 - Todos os IDs de pacote usados já estão na tabela de tamanhos. Router e tabela não são editados.
 - Imagens, textos e música vêm dos dados do cliente, por importadores. Nenhum arquivo do RO é lido byte a byte fora do GRF.
-- Sem bibliotecas novas. Telas em UI Toolkit, sobre o `UiRoot` e o `GamePanelSettings` existentes. Pela regra "UI Toolkit em UXML" do `CLAUDE.md`, a hierarquia da tela de login é um UXML (T5.10); as demais telas ainda são montadas em código, e migram em outra etapa.
+- Sem bibliotecas novas. Telas em UI Toolkit, sobre o `UiRoot` e o `GamePanelSettings` existentes. Pela regra "UI Toolkit em UXML" do `CLAUDE.md`, as telas migram para UXML uma a uma: login (T5.10) e lista de servidores (T5.11); as demais ainda são montadas em código.
 - Senha, PIN e data de nascimento nunca vão para log, `PlayerPrefs` ou arquivo (FR-3).
 
 ## 2. Architecture
@@ -270,6 +270,7 @@ public static class FrontMessages
 - A raiz do Front entra como primeiro filho de `ModalLayer`, abaixo dos diálogos, opaca.
 - O Front lê Tab, Enter e Esc só fora de `Loading`/`None` e ignora enquanto `Dialogs.BlocksInput`.
 - Login em UXML (emenda T5.10, FR-1): `Assets/UI/Front/Login.uxml` tem a raiz `front-login`, o `background`, a `window` (rótulos, campos `user` e `password`, botões `save-id`, `connect`, `exit`) e o rótulo `waiting`; o layout é do `Front.uss`. O `FrontController` guarda o `VisualTreeAsset` num campo serializado (`loginAsset`, ligado na `Bootstrap.unity`), instancia-o e o `LoginView` busca os elementos com `Q<>` por nome; a raiz `front-login` sai do `TemplateContainer` e entra na raiz do Front. Ficam em código só os dados e o estado: imagens do `FrontSkin` (janela, botões com os 3 estados, caixa "Salvar ID", ladrilhos do fundo), valor salvo do usuário, `display` e foco. O UXML traz o visual simples (classes `--plain`); com a imagem, o código tira a classe e os rótulos. `LoginView.CreateBackground` e `CreateButton` continuam para as outras telas, ainda em código.
+- Lista de servidores em UXML (emenda T5.11, FR-6): `ServerList.uxml` tem o fundo, a `window` (título, `ListView` `servers`, `ok`, `cancel`, `waiting`) e a linha é o `ServerRow.uxml`, `item-template` da `ListView`. O `FrontController` guarda o asset em `serverListAsset`; o `ServerListView` só liga `itemsSource`, `bindItem`, eventos e as imagens do `FrontSkin`.
 - Login: usuário e senha com menos de 4 caracteres avisam sem enviar; máximo 23. Senha com `isPasswordField`, zerada logo após `StartLogin`. "Salvar ID" grava só o usuário ao conectar; desmarcado, apaga a chave. Botão sair chama `Application.Quit`.
 - Falha ou queda: um único aviso com `FrontMessages.ForFailure`; ao confirmar, `Flow.Reset()` (limpa o `SessionContext`) e tela de login. Janelas, unidades, cena e sons saem pelo caminho já existente do `WorldBootstrap` e do `WorldSoundBinding`.
 - Lista de servidores: nome, novidade (`State`), manutenção (`Property == 1`) e população. No `PACKETVER` alvo, `UserCount` é a classe 0..3 (4 = sem indicação), não uma contagem. Duplo clique ou Enter chama `SelectServer`; cancelar chama `ReturnToLogin`.

@@ -38,6 +38,8 @@ namespace Uninarok.Front
         public StyleSheet Style;          // Front.uss
         // Login.uxml: a hierarquia da tela de login (a regra "UI Toolkit em UXML" do CLAUDE.md).
         [SerializeField] VisualTreeAsset loginAsset;
+        // ServerList.uxml: a hierarquia da lista de servidores.
+        [SerializeField] VisualTreeAsset serverListAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -62,8 +64,9 @@ namespace Uninarok.Front
         // Textos dos avisos; nulo até carregar (vale o texto fixo). Um teste traz a própria tabela, antes do Start.
         internal ClientMessageTable Messages { get; set; }
 
-        // Um teste traz o próprio asset do login, antes do Start.
+        // Um teste traz os próprios assets das telas, antes do Start.
         internal VisualTreeAsset LoginAsset { get => loginAsset; set => loginAsset = value; }
+        internal VisualTreeAsset ServerListAsset { get => serverListAsset; set => serverListAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -121,9 +124,9 @@ namespace Uninarok.Front
             }
 #endif
 
-            if (loginAsset == null)
+            if (loginAsset == null || serverListAsset == null)
             {
-                Debug.LogWarning("[Front] sem Login.uxml no FrontController; não há telas de entrada");
+                Debug.LogWarning("[Front] sem Login.uxml ou ServerList.uxml no FrontController; não há telas de entrada");
                 enabled = false;
                 return;
             }
@@ -391,7 +394,7 @@ namespace Uninarok.Front
             TabPressed += () => { if (Current == FrontScreen.Login) _login.FocusNext(); };
             SubmitPressed += () => { if (Current == FrontScreen.Login) _login.Submit(); };
 
-            _servers = new ServerListView(_flow, Root.Dialogs, Skin);
+            _servers = new ServerListView(_flow, Root.Dialogs, Skin, serverListAsset.Instantiate());
             _root.Add(_servers.Root);
             SubmitPressed += () => { if (Current == FrontScreen.ServerList) _servers.Submit(); };
             CancelPressed += () => { if (Current == FrontScreen.ServerList) _servers.Cancel(); };

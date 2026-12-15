@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-6 (PLAN-0023 4.8): uma linha da lista de servidores (item-template da ListView do ServerList.uxml).
+         Os textos e as classes de lotação são escritos pelo ServerListView. -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="row" class="front-servers__row">
+        <ui:Label name="name" class="front-servers__name" />
+        <ui:Label name="new" class="front-servers__new" />
+        <ui:Label name="status" class="front-servers__status" />
+    </ui:VisualElement>
+</ui:UXML>

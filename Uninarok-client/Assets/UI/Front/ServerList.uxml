@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-6 (PLAN-0023 4.8): a lista de servidores (win_service, 280x120). A hierarquia e o layout vêm daqui e
+         do Front.uss; cada linha é o ServerRow.uxml. O ServerListView só liga eventos e dados: o fundo em mosaico e as
+         imagens da janela e dos botões vêm do FrontSkin, e sem elas fica o visual simples (classes plain). -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="front-servers" class="front-servers">
+        <ui:VisualElement name="background" picking-mode="Ignore" class="front-background" />
+        <ui:VisualElement name="window" class="front-servers__window front-servers__window--plain">
+            <ui:Label name="title" text="Selecione o servidor" class="front-servers__title" />
+            <ui:ListView name="servers" item-template="ServerRow.uxml" fixed-item-height="18" selection-type="Single" class="front-servers__list" />
+            <ui:Button name="ok" text="OK" focusable="false" class="ui-button front-servers__ok" />
+            <ui:Button name="cancel" text="Cancelar" focusable="false" class="ui-button front-servers__cancel" />
+            <ui:Label name="waiting" text="Conectando..." class="front-servers__waiting" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

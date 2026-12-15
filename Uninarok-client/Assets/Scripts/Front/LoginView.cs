@@ -150,7 +150,7 @@ namespace Uninarok.Front
         }
 
         // Os ladrilhos vêm do FrontSkin (dados), então nascem em código dentro do elemento do UXML.
-        static void FillBackground(VisualElement background, FrontSkin skin)
+        internal static void FillBackground(VisualElement background, FrontSkin skin)
         {
             if (skin == null || skin.Background == null) return;
 
@@ -203,7 +203,7 @@ namespace Uninarok.Front
         }
 
         // As imagens do botão (dados do FrontSkin). Sem a normal, fica o botão simples do UiSkin.
-        static void SkinButton(Button button, Sprite normal, Sprite hover, Sprite pressed)
+        internal static void SkinButton(Button button, Sprite normal, Sprite hover, Sprite pressed)
         {
             if (normal == null) return;
 

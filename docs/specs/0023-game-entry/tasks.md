@@ -219,6 +219,9 @@
 - [x] **T5.10** [core] Migrar a tela de login para UXML (emenda de FR-1, plano §4.8), pela regra "UI Toolkit em UXML" do `CLAUDE.md`: criar `Assets/UI/Front/Login.uxml`; mover para `Front.uss` o que o `LoginView` aplicava em código (só as imagens do `FrontSkin` ficam em código, por serem dados); o `LoginView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha o campo `[SerializeField] loginAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-1)
   *Done when:* `LoginValidationTests` e os casos de login de `FrontFlowPlayTests` passam; `Login.uxml` abre no UI Builder; a tela de login do Play parece a de antes.
 
+- [x] **T5.11** [core] Migrar a lista de servidores para UXML (emenda de FR-6, plano §4.8): criar `ServerList.uxml` e `ServerRow.uxml` (`item-template` da `ListView`); o `ServerListView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha `serverListAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-6)
+  *Done when:* os casos de `FrontFlowPlayTests` passam e a lista no Play parece a de antes.
+
 ---
 
 ## Acceptance by the owner (not tasks)

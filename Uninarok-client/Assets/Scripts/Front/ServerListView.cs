@@ -10,7 +10,6 @@ namespace Uninarok.Front
     // das setas e do duplo clique. Peça nula: estilo simples, com o título em texto.
     internal sealed class ServerListView
     {
-        const float RowHeight = 18f;
         const ushort MaintenanceProperty = 1;
 
         // UserCount no PACKETVER alvo: classe de lotação, e não contagem. 4 (ou mais): sem indicação.
@@ -27,55 +26,44 @@ namespace Uninarok.Front
 
         internal VisualElement Root { get; }
 
-        internal ServerListView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin)
+        // O template é o TemplateContainer de ServerList.uxml; a linha da lista é o item-template dele (ServerRow.uxml).
+        internal ServerListView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin, VisualElement template)
         {
             _flow = flow;
             _dialogs = dialogs;
 
-            Root = new VisualElement { name = "front-servers" };
-            Root.AddToClassList("front-servers");
+            Root = template.Q("front-servers");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
 
             bool hasSkin = skin != null;
-            Root.Add(LoginView.CreateBackground(skin));
+            LoginView.FillBackground(Root.Q("background"), skin);
 
-            var window = new VisualElement { name = "window" };
-            window.AddToClassList("front-servers__window");
-            Root.Add(window);
-
+            VisualElement window = Root.Q("window");
             Sprite windowSprite = hasSkin ? skin.ServerWindow : null;
             if (windowSprite != null)
             {
-                window.style.backgroundImage = new StyleBackground(windowSprite);
-            }
-            else
-            {
                 // Com a imagem, o título já vem desenhado nela.
-                window.AddToClassList("front-servers__window--plain");
-                var title = new Label("Selecione o servidor");
-                title.AddToClassList("front-servers__title");
-                window.Add(title);
+                window.style.backgroundImage = new StyleBackground(windowSprite);
+                window.RemoveFromClassList("front-servers__window--plain");
+                window.Q("title").RemoveFromHierarchy();
             }
 
-            _list = new ListView(_servers, RowHeight, CreateRow, BindRow) { name = "servers" };
-            _list.AddToClassList("front-servers__list");
-            _list.selectionType = SelectionType.Single;
+            _list = window.Q<ListView>("servers");
+            _list.itemsSource = _servers;
+            _list.bindItem = BindRow;
             // Duplo clique, ou Enter com a lista focada.
             _list.itemsChosen += _ => Submit();
-            window.Add(_list);
 
-            _ok = LoginView.CreateButton("ok", "front-servers__ok", "OK", Submit,
-                hasSkin ? skin.ServerOk : null, null, null);
-            window.Add(_ok);
+            _ok = window.Q<Button>("ok");
+            _ok.clicked += Submit;
+            LoginView.SkinButton(_ok, hasSkin ? skin.ServerOk : null, null, null);
 
-            _cancel = LoginView.CreateButton("cancel", "front-servers__cancel", "Cancelar", Cancel,
-                hasSkin ? skin.ServerCancel : null, null, null);
-            window.Add(_cancel);
+            _cancel = window.Q<Button>("cancel");
+            _cancel.clicked += Cancel;
+            LoginView.SkinButton(_cancel, hasSkin ? skin.ServerCancel : null, null, null);
 
-            _waiting = new Label("Conectando...") { name = "waiting" };
-            _waiting.AddToClassList("front-servers__waiting");
-            _waiting.style.visibility = Visibility.Hidden;
-            window.Add(_waiting);
+            _waiting = window.Q<Label>("waiting");
         }
 
         // Ao aparecer, relê a lista da sessão e seleciona o primeiro servidor.
@@ -131,23 +119,6 @@ namespace Uninarok.Front
         {
             if (!_visible || _dialogs.IsOpen) return;
             _list.Q<ScrollView>().contentContainer.Focus();
-        }
-
-        static VisualElement CreateRow()
-        {
-            var row = new VisualElement();
-            row.AddToClassList("front-servers__row");
-            row.Add(CreateCell("name"));
-            row.Add(CreateCell("new"));
-            row.Add(CreateCell("status"));
-            return row;
-        }
-
-        static Label CreateCell(string name)
-        {
-            var cell = new Label { name = name };
-            cell.AddToClassList("front-servers__" + name);
-            return cell;
         }
 
         // A linha é reaproveitada pela ListView: todo valor e toda classe são reescritos.

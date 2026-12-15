@@ -185,6 +185,7 @@
 }
 
 .front-servers__row {
+    flex-grow: 1;
     flex-direction: row;
     align-items: center;
     padding: 0 4px;
@@ -254,6 +255,7 @@
 }
 
 .front-servers__waiting {
+    visibility: hidden;
     position: absolute;
     left: 6px;
     top: 98px;
