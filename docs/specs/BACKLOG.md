@@ -177,4 +177,3 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T4.4) `WhisperWindows.Create`: um `ChatBinder` novo sobre o mesmo `UiRoot` lança "Id de janela repetido" ao abrir uma conversa 1:1 se o anterior já tinha aberto uma (`chat.whisper.N` fica no `UiWindowManager`).
 
 - (SPEC-0022 T7.2) `AddressablesSoundClipLoaderPlayTests` (`Load_IsReadyOnlyWhenEveryClipIsLoaded` e `UnloadingOneCue_LeavesACueSharingItsWavReady`) falham em batch PlayMode, também sem as mudanças da tarefa.
-- (SPEC-0022 T8.4) `ChatKeyboardPlayTests`: `Alt1_RunsTheFirstMacro_...` e `AltL_AndEmotion_...` seguem ignorados ("pending T5.5/T5.6") com essas tarefas já feitas.
