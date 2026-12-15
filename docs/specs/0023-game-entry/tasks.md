@@ -234,6 +234,9 @@
 - [ ] **T5.15** [core] Dar à janela do PIN o desenho do cliente original (emenda de FR-7 e FR-8, plano §4.8 e §4.10): importar `2ndpassword_bg`, `btn_num*` e `btn_numr*` no `FrontSkin`; refazer `Pin.uxml`; campos com asteriscos, "Resetar" e "Trocar" (troca voluntária). (FR-7, FR-8)
   *Done when:* `PinGateTests` e `FrontFlowPlayTests` passam e a janela no Play parece a referência do responsável.
 
+- [x] **T5.16** [core] Migrar a tela de carregamento para UXML (emenda de FR-17, plano §4.12): `Loading.uxml`, asset em `loadingAsset`; a `LoadingView` só sorteia a imagem e escreve a barra. (FR-17)
+  *Done when:* `FrontFlowPlayTests` passa e `Loading.uxml` abre no UI Builder.
+
 ---
 
 ## Acceptance by the owner (not tasks)

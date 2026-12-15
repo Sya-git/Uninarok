@@ -141,14 +141,6 @@ namespace Uninarok.Front
         }
 
         // Fundo em mosaico do cliente original, esticado na tela. Peça nula: fica o preto de trás.
-        internal static VisualElement CreateBackground(FrontSkin skin)
-        {
-            var background = new VisualElement { name = "background", pickingMode = PickingMode.Ignore };
-            background.AddToClassList("front-background");
-            FillBackground(background, skin);
-            return background;
-        }
-
         // Os ladrilhos vêm do FrontSkin (dados), então nascem em código dentro do elemento do UXML.
         internal static void FillBackground(VisualElement background, FrontSkin skin)
         {
@@ -188,18 +180,6 @@ namespace Uninarok.Front
             }
             else
                 _save.text = _saveId ? "[x] Salvar ID" : "[ ] Salvar ID";
-        }
-
-        // Sem foco: o Enter chega só pelo SubmitPressed, e não também como clique do botão focado. Com imagem, o texto
-        // vem nela; sem imagem, o botão simples do UiSkin.
-        internal static Button CreateButton(string name, string className, string text, System.Action clicked,
-            Sprite normal, Sprite hover, Sprite pressed)
-        {
-            var button = new Button(clicked) { name = name, text = text, focusable = false };
-            button.AddToClassList(className);
-            UiSkin.ApplyButton(button, null);
-            SkinButton(button, normal, hover, pressed);
-            return button;
         }
 
         // As imagens do botão (dados do FrontSkin). Sem a normal, fica o botão simples do UiSkin.

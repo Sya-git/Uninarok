@@ -46,6 +46,8 @@ namespace Uninarok.Front
         [SerializeField] VisualTreeAsset creationAsset;
         // Pin.uxml: a hierarquia da janela do PIN.
         [SerializeField] VisualTreeAsset pinAsset;
+        // Loading.uxml: a hierarquia da tela de carregamento.
+        [SerializeField] VisualTreeAsset loadingAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -76,6 +78,7 @@ namespace Uninarok.Front
         internal VisualTreeAsset CharacterSelectAsset { get => characterSelectAsset; set => characterSelectAsset = value; }
         internal VisualTreeAsset CreationAsset { get => creationAsset; set => creationAsset = value; }
         internal VisualTreeAsset PinAsset { get => pinAsset; set => pinAsset = value; }
+        internal VisualTreeAsset LoadingAsset { get => loadingAsset; set => loadingAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -134,7 +137,7 @@ namespace Uninarok.Front
 #endif
 
             if (loginAsset == null || serverListAsset == null || characterSelectAsset == null
-                || creationAsset == null || pinAsset == null)
+                || creationAsset == null || pinAsset == null || loadingAsset == null)
             {
                 Debug.LogWarning("[Front] falta um UXML das telas no FrontController; não há telas de entrada");
                 enabled = false;
@@ -435,7 +438,7 @@ namespace Uninarok.Front
             SubmitPressed += () => { if (Current == FrontScreen.Characters) _pin.Confirm(); };
             CancelPressed += () => { if (Current == FrontScreen.Characters) _pin.Cancel(); };
 
-            _loading = new LoadingView(Skin);
+            _loading = new LoadingView(Skin, loadingAsset.Instantiate());
             _root.Add(_loading.Root);
 
             // FR-21: depois de montadas as telas, para alcançar os botões de todas.

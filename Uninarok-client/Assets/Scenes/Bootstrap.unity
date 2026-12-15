@@ -211,6 +211,7 @@ MonoBehaviour:
   characterSelectAsset: {fileID: 9197481963319205126, guid: 46105cf2fbacc74469c9194514d973a4, type: 3}
   creationAsset: {fileID: 9197481963319205126, guid: bdd9c7ea39b28334fabc3ff4a694220d, type: 3}
   pinAsset: {fileID: 9197481963319205126, guid: a0370a160dd10e64ab609991825f06f1, type: 3}
+  loadingAsset: {fileID: 9197481963319205126, guid: 3559dec87654f88419d87253e55dffea, type: 3}
 --- !u!4 &1245332130
 Transform:
   m_ObjectHideFlags: 0

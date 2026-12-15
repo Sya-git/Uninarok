@@ -26,21 +26,17 @@ namespace Uninarok.Front
 
         internal AsyncOperationHandle<Texture2D> ImageLoad => _load;
 
-        internal LoadingView(FrontSkin skin)
+        // O template é o TemplateContainer de Loading.uxml.
+        internal LoadingView(FrontSkin skin, VisualElement template)
         {
             Images = skin != null ? skin.LoadingImages : null;
 
-            Root = new VisualElement { name = "front-loading" };
-            Root.AddToClassList("front-loading");
+            Root = template.Q("front-loading");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
 
-            _image = new VisualElement { name = "loading-image" };
-            _image.AddToClassList("front-loading__image");
-            Root.Add(_image);
-
-            _bar = new ProgressBar { name = "loading-progress", lowValue = 0f, highValue = 1f };
-            _bar.AddToClassList("front-loading__bar");
-            Root.Add(_bar);
+            _image = Root.Q("loading-image");
+            _bar = Root.Q<ProgressBar>("loading-progress");
         }
 
         // Já visível, a imagem continua a mesma até a tela sair.

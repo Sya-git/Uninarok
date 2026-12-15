@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-17 (PLAN-0023 4.12): tela de carregamento. A hierarquia e o layout vêm daqui e do Front.uss. O
+         LoadingView sorteia e põe a imagem do FrontSkin e escreve o valor da barra. -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="front-loading" class="front-loading">
+        <ui:VisualElement name="loading-image" class="front-loading__image" />
+        <ui:ProgressBar name="loading-progress" low-value="0" high-value="1" value="0" class="front-loading__bar" />
+    </ui:VisualElement>
+</ui:UXML>
