@@ -206,6 +206,9 @@ namespace Uninarok.World
         /// <summary>O inventário do personagem próprio, mantido entre mapas (SPEC-0026 FR-6).</summary>
         public OwnInventory Inventory { get; }
 
+        /// <summary>Os atributos do personagem próprio e Exibir Equip, mantidos entre mapas (SPEC-0027 FR-8 a FR-10).</summary>
+        public OwnAttributes Attributes => throw new NotImplementedException("T2.5");
+
         /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
         public UnitNames Names { get; }
 
