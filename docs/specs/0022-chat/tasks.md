@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Pré-requisito: 0021, 0023, 0028 e 0026 implementadas (ONDA-1 §10). Esta spec é a última da onda 1; não recria o que elas entregam (base da ONDA-1 §0, `ItemDatabase`, `UiDialogs`, `WireText`, `OwnInventory`, `NpcDialogBinder`, `OwnCharacter.SetLock`).
@@ -251,3 +251,5 @@
 - Listas de falas de Piada Congelante e Escândalo, a serem preenchidas em `ChatSettings` (FR-29).
 - Local da marca "Abrir janela ao receber sussurro" (plan §8, a confirmar).
 - Ausência dos comandos de dev no build de release, conferida no jogo (FR-31).
+- No jogo: a seta para cima no campo de mensagem não troca de campo (o teste da T8.1 não reproduziu o teclado real), e no campo do destinatário percorre os contatos (FR-3, FR-10).
+- Lista de emotes (`Alt+L`) e janelas 1:1, sala, macros, balões e placas em UXML comparadas com o cliente original.

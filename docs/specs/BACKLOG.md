@@ -177,3 +177,6 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T4.4) `WhisperWindows.Create`: um `ChatBinder` novo sobre o mesmo `UiRoot` lança "Id de janela repetido" ao abrir uma conversa 1:1 se o anterior já tinha aberto uma (`chat.whisper.N` fica no `UiWindowManager`).
 
 - (SPEC-0022 T7.2) `AddressablesSoundClipLoaderPlayTests` (`Load_IsReadyOnlyWhenEveryClipIsLoaded` e `UnloadingOneCue_LeavesACueSharingItsWavReady`) falham em batch PlayMode, também sem as mudanças da tarefa.
+- (SPEC-0022 T8.3) Botões redondos da barra: a captura do cliente original bate com `sys_base_off` (azul liso); o plano §4.6 pede `dialbtn_his` e `dialbtn_opt`, de miolo escuro. Decidir e ajustar o importador.
+- (SPEC-0022 T8.3) Fonte do chat: a padrão do Unity; o cliente original usa fonte pixelada.
+- (SPEC-0022 T5.5) `/help` lista os 67 emotes, um por linha; agrupar pede mudar o contrato do plan §4.4.
