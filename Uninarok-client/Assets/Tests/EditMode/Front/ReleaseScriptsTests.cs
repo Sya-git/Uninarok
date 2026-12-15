@@ -89,6 +89,10 @@ namespace Uninarok.Front.Tests
                 foreach (Type t in types) compiled.Add(t.FullName);
             }
 
+            var playerAssemblies = new HashSet<string>(
+                UnityEditor.Compilation.CompilationPipeline.GetAssemblies(UnityEditor.Compilation.AssembliesType.Player).Select(a => a.name),
+                StringComparer.Ordinal);
+
             var missing = new List<string>();
             int checkedScripts = 0;
             foreach (string path in new[] { LoginScenePath, EntryPrefabPath })
@@ -99,6 +103,12 @@ namespace Uninarok.Front.Tests
                     if (script == null) continue;
                     Type type = script.GetClass();
                     if (type == null) { missing.Add(path + " -> " + dep + " (sem classe)"); continue; }
+                    // GetDependencies traz também scripts de editor (ex.: importador de .inputactions), que nunca
+                    // entram num player. Só contam os que podem ser componentes/dados de runtime e que moram
+                    // num assembly de player.
+                    if (!typeof(MonoBehaviour).IsAssignableFrom(type) && !typeof(ScriptableObject).IsAssignableFrom(type)) continue;
+                    if (typeof(UnityEditor.Editor).IsAssignableFrom(type) || typeof(UnityEditor.EditorWindow).IsAssignableFrom(type)) continue;
+                    if (!playerAssemblies.Contains(type.Assembly.GetName().Name)) continue;
                     checkedScripts++;
                     if (!compiled.Contains(type.FullName))
                         missing.Add(path + " -> " + type.FullName + " (" + dep + ")");

@@ -71,6 +71,7 @@
 
 - [x] **T5.4** [core] Criar `Tests/EditMode/Front/ReleaseScriptsTests.cs` com `[Category("Slow")]`: `PlayerScripts_CompileWithoutDevDefine` (`PlayerBuildInterface.CompilePlayerScripts`, `ScriptCompilationOptions.None`, Standalone Windows64, pasta temporária do projeto) e `LoginAndEntry_ScriptsExistInReleaseCompile` (cada `MonoScript` de `Login.unity` e `Entry.prefab` tem seu tipo no `typeDB` do resultado). (FR-6)
   *Done when:* o arquivo compila e os dois testes estão listados na categoria `Slow`.
+  *Nota (ajuste na T5.5):* `AssetDatabase.GetDependencies` trazia o importador de `.inputactions` (script de editor do Input System); o teste agora só confere `MonoBehaviour`/`ScriptableObject` de assemblies de player, excluindo `Editor`/`EditorWindow`. A T5.5 reroda.
 
 - [ ] **T5.5** [quick] Rodar o grupo `Slow` de `ReleaseScriptsTests` e os grupos `Uninarok.Front.Tests` e `Uninarok.Front.PlayTests` (só esses, não a suíte inteira). (FR-6, FR-8, FR-9, FR-10, FR-11)
   *Done when:* todos os testes desta spec passam, sem servidor; o build sem `DEVELOPMENT_BUILD` compila (cobre o CS1061 do BACKLOG).
