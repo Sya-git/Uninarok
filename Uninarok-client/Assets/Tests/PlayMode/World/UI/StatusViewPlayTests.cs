@@ -522,7 +522,6 @@ namespace Uninarok.World.PlayTests
         List<UiWindow> OpenWindows() => _root.HudLayer.panel.visualTree.Query<UiWindow>().Where(w => w.IsOpen).ToList();
 
         // FR-1: abre e fecha.
-        [Ignore("pending T5.7")]
         [UnityTest]
         public IEnumerator ToggleWindow_OpensAndCloses()
         {
@@ -540,7 +539,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-8: 3 pontos e custo 2: um clique pede o ponto, e a resposta gasta 2 e desativa.
-        [Ignore("pending T5.7")]
         [UnityTest]
         public IEnumerator Raise_IsSentToTheServer_AndTheReplyDisablesTheButton()
         {
@@ -562,7 +560,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-9: a guild do próprio é pedida ao abrir e aparece na linha.
-        [Ignore("pending T5.7")]
         [UnityTest]
         public IEnumerator OwnGuild_IsRequestedOnOpen_AndShown()
         {
@@ -582,7 +579,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-11: o minimizado vale na janela recriada.
-        [Ignore("pending T5.7")]
         [UnityTest]
         public IEnumerator Minimized_IsRememberedByANewBinder()
         {
