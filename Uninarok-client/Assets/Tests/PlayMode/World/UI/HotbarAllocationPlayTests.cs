@@ -262,7 +262,9 @@ namespace Uninarok.World.PlayTests
             _binder = TestObject("Hotbar Binder").AddComponent<HotbarBinder>();
             _binder.Ui = _ui;
             _binder.Root = _root;
-            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar.uss");
+            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar/Hotbar.uss");
+            _binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/Hotbar.uxml");
+            _binder.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/HotbarSlot.uxml");
             _binder.Skin = AssetDatabase.LoadAssetAtPath<HotbarSkin>("Assets/Data/UI/HotbarSkin.asset");
             _binder.UseSources(_session, _db, _clock, actions, new MemoryPrefs());
             typeof(HotbarBinder).GetField("_icons", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(_binder, Icons());

@@ -72,11 +72,11 @@ Satisfaz FR-1 a FR-13. Nenhum assembly novo.
 | | `Scripts/Networking/Runtime/Packets/In/Map/HOTKEY_LIST.cs`, `Out/Map/HOTKEY_CHANGE.cs` (novos), `PacketIds.cs` | §4.1 |
 | `Uninarok.World` | `Scripts/World/Hotkeys/OwnHotkeys.cs` (novo); `Scripts/World/WorldSession.cs` | §4.2 |
 | | `Scripts/World/Hotkeys/HotbarModel.cs`, `HotbarSlot.cs`, `IHotbarPrefs.cs` (novos) | §4.3, §4.4 |
-| `Uninarok.World.UI` | `Scripts/World/UI/HotbarView.cs`, `HotbarSlotView.cs`, `HotbarTooltip.cs`, `HotbarBinder.cs`, `HotbarSkin.cs`, `PlayerPrefsHotbarPrefs.cs`, `SkillDragPayload.cs` (novos) | §4.5, §4.6, §4.7, §4.8 |
+| `Uninarok.World.UI` | `Scripts/World/UI/HotbarView.cs`, `HotbarSlotView.cs`, `HotbarTooltip.cs`, `HotbarBinder.cs`, `HotbarSkin.cs`, `HotbarButton.cs`, `PlayerPrefsHotbarPrefs.cs`, `SkillDragPayload.cs` (novos) | §4.5, §4.6, §4.7, §4.8 |
 | | `SkillCellView.cs`, `SkillRowView.cs`, `SkillWindowView.cs`, `SkillWindowBinder.cs` (código da SPEC-0019) | origem de arrasto (§4.5) |
 | `Uninarok.World.View` | `Scripts/World/View/WorldInputActions.inputactions` | ações `World/HotbarSlot`, `World/HotbarCycle`, editadas pelo Unity |
 | `Uninarok.RoImport.Editor` (+ `Uninarok.World.UI`) | `Editor/RoImport/Editor/Ui/RoHotbarSkinImporter.cs` (novo) | gera `HotbarSkin.asset` |
-| Assets | `UI/Hotbar.uss` (novo); `Data/UI/HotbarSkin.asset` (gerado) | |
+| Assets | `UI/Hotbar/` (`Hotbar.uss`, `Hotbar.uxml`, `HotbarSlot.uxml`, `HotbarTooltip.uxml`); `Data/UI/HotbarSkin.asset` (gerado) | |
 | Cena | `Bootstrap`: `HotbarBinder` no objeto do `UiWorldBinder` | |
 | Documentos | docs de pacote, `docs/data/HotkeyEntry.md`, `INDEX.md`, `CATALOG.md`, `docs/editor-tools.md`, `docs/devtools-commands.md` | §7 |
 | Testes | `Tests/EditMode/Networking/`, `Tests/EditMode/World/Hotkeys/`, `Tests/EditMode/RoImport/`, `Tests/PlayMode/World/UI/` | §6 |
@@ -248,7 +248,8 @@ public sealed class HotbarSlotPayload { public int Index; }                     
 public sealed class HotbarView
 {
     public const string BarsId = "hotbar", ExtrasId = "hotbar.extra";   // posições na IWindowPositionStore
-    public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names);
+    public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, VisualTreeAsset windowTree,
+        VisualTreeAsset slotTree, SkillIconCache icons, Func<int, string> names);
     public VisualElement Bars { get; }     // bloco das 4 barras
     public VisualElement Extras { get; }   // bloco extra
     public void Bind(HotbarModel model);
@@ -290,6 +291,7 @@ public sealed class HotbarSkin : ScriptableObject   // gerado; nunca editado à 
 - Peça ausente: nula, um `LogWarning` por peça, uma vez, e o estilo de `Hotbar.uss` (quadro simples; setas e versão como texto). A mesma regra da base.
 - Textos só no `Refresh`; níveis de uma tabela de strings 0..999 feita uma vez.
 - O `HotbarView` tem seu próprio `SkillIconCache` (D4).
+- **UXML** (emenda T5.2): `Hotbar.uxml` tem os blocos `hotbar` (4 barras, versão, fechar, setas) e `hotbar-extra`, com o estilo sem imagem; o código os leva para a `HudLayer`. `HotbarSlot.uxml` é o template do slot (`HotbarSlotView` e `HotbarButton` são `[UxmlElement]`). Os assets ficam em `WindowTree` e `SlotTree` do `HotbarBinder`. Em código ficam: as imagens das skins (dados), a posição dos 38 slots (calculada do índice), a altura do bloco e a moldura de cada barra visível (seguem o modelo).
 
 ### 4.7 Tooltip (FR-12)
 
@@ -297,7 +299,7 @@ public sealed class HotbarSkin : ScriptableObject   // gerado; nunca editado à 
 // Uninarok.World.UI
 public sealed class HotbarTooltip   // um Label de três linhas no UiRoot.Overlay, reaproveitado
 {
-    public HotbarTooltip(VisualElement overlay);
+    public HotbarTooltip(Label label, VisualElement overlay);
     public void Show(int index, in HotbarSlot slot, string name, Vector2 panelPosition);
     public void Hide();
 }
@@ -306,6 +308,7 @@ public sealed class HotbarTooltip   // um Label de três linhas no UiRoot.Overla
 - `PointerEnterEvent` num slot → `Show`; `PointerLeaveEvent` e início de arrasto → `Hide`. Fica junto do cursor e dentro da tela.
 - Conteúdo, uma linha cada: o atalho (`HotbarModel.KeyLabel`); com skill, o nome completo (`DisplayName(id, PtBr)`) e `Use Lv N (Sp.: X)`, com `N` = `Slot.Level` e `X` = `Slot.Sp`; com `Sp == -1`, só `Use Lv N`. Slot vazio ou com item: só o atalho. Slot extra vazio (sem atalho): nada.
 - Textos montados só no `Show` (ação do jogador); números da tabela de strings da vista.
+- O `Label` vem de `HotbarTooltip.uxml`, posto por `ui:Instance` no `.uxml` de cada tela que o usa (barra, inventário e descrição de item da SPEC-0026); o construtor o leva para a camada dada.
 - Por que próprio: o tooltip da janela de skills (PLAN-0019 D17) é um `Label` dentro da janela; o da barra precisa ficar acima das janelas, no `Overlay`.
 
 ### 4.8 Ligação: `HotbarBinder` (FR-1, FR-2, FR-7, FR-10, FR-11, FR-13)
@@ -320,6 +323,7 @@ public sealed class HotbarBinder : MonoBehaviour
     public UiRoot Root;           // Drag, HudLayer, Overlay, Positions, Skin (depois do Awake)
     public OwnInput Input;        // Actions: WorldInputActions
     public StyleSheet Style;      // Hotbar.uss
+    public VisualTreeAsset WindowTree, SlotTree;   // Hotbar.uxml, HotbarSlot.uxml
     public HotbarSkin Skin;       // Data/UI/HotbarSkin.asset
     public SkillWindowBinder Skills;   // ShowDescription (FR-13)
     public Vector2 BarsDefaultRatio = new Vector2(0.5f, 0.88f);   // centro horizontal e base, em fração da tela

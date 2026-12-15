@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0020 FR-2, FR-8, FR-9, FR-11 (PLAN-0020 4.6): o bloco das 4 barras e o bloco extra, que o HotbarView leva para a
+         HudLayer, e o tooltip, que vai para o Overlay. Aqui está o estilo sem imagem; o código põe as peças do HotbarSkin e
+         do UiSkin e tira o que elas substituem. Os slots vêm de HotbarSlot.uxml. A altura do bloco segue o número de barras. -->
+    <Style src="Hotbar.uss" />
+    <ui:Template name="Tooltip" src="HotbarTooltip.uxml" />
+    <ui:VisualElement name="hotbar" class="hotbar ui-blocks-world">
+        <ui:VisualElement name="hotbar-bar-0" picking-mode="Ignore" class="hotbar-bar hotbar-bar--plain" style="top: 0px;" />
+        <ui:VisualElement name="hotbar-bar-1" picking-mode="Ignore" class="hotbar-bar hotbar-bar--plain" style="top: 34px;" />
+        <ui:VisualElement name="hotbar-bar-2" picking-mode="Ignore" class="hotbar-bar hotbar-bar--plain" style="top: 68px;" />
+        <ui:VisualElement name="hotbar-bar-3" picking-mode="Ignore" class="hotbar-bar hotbar-bar--plain" style="top: 102px;" />
+        <Uninarok.World.UI.HotbarButton name="hotbar-version" class="hotbar-button hotbar-version hotbar-version--plain">
+            <ui:Label text="1" picking-mode="Ignore" class="hotbar-version__text" />
+            <ui:Label text="2" picking-mode="Ignore" class="hotbar-version__text" />
+        </Uninarok.World.UI.HotbarButton>
+        <Uninarok.World.UI.HotbarButton name="hotbar-close" class="hotbar-button hotbar-close hotbar-button--plain">
+            <ui:Label text="x" picking-mode="Ignore" class="hotbar-button__text" />
+        </Uninarok.World.UI.HotbarButton>
+        <ui:VisualElement name="hotbar-arrows" picking-mode="Ignore" class="hotbar-arrows">
+            <Uninarok.World.UI.HotbarButton name="hotbar-fewer" class="hotbar-button hotbar-fewer hotbar-button--plain">
+                <ui:Label text="▲" picking-mode="Ignore" class="hotbar-button__text" />
+            </Uninarok.World.UI.HotbarButton>
+            <Uninarok.World.UI.HotbarButton name="hotbar-more" class="hotbar-button hotbar-more hotbar-button--plain">
+                <ui:Label text="▼" picking-mode="Ignore" class="hotbar-button__text" />
+            </Uninarok.World.UI.HotbarButton>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="hotbar-extra" class="hotbar-extra hotbar-extra--plain ui-blocks-world" />
+    <ui:Instance template="Tooltip" />
+</ui:UXML>

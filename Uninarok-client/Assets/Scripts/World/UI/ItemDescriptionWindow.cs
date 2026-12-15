@@ -70,7 +70,7 @@ namespace Uninarok.World.UI
             _scroll = body.Q<ScrollView>("item-desc-scroll");
 
             // O tooltip vive dentro da própria janela, que é quem limita a posição dele.
-            _tooltip = new HotbarTooltip(_window);
+            _tooltip = new HotbarTooltip(template.Q<Label>("hotbar-tooltip"), _window);
             for (int i = 0; i < ItemCards.Count; i++) BindCardSlot(i);
 
             _windows.Add(_window, position);

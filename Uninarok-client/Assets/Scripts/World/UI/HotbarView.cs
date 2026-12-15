@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -10,7 +11,8 @@ namespace Uninarok.World.UI
     /// A barra de atalhos na tela (SPEC-0020 FR-2, FR-3, FR-8 a FR-12; PLAN-0020 4.6, D4, D7, D11): o bloco das 4 barras e o bloco
     /// extra, na <see cref="UiRoot.HudLayer"/> (fora do <see cref="UiWindowManager"/>: o Esc não os fecha), cada um movido em
     /// separado. Só desenha o <see cref="HotbarModel"/> e repassa os eventos a ele. Peça nula: o estilo de Hotbar.uss, com as setas
-    /// e a versão em texto. Os elementos nascem uma vez; <see cref="Refresh"/> só roda quando algo muda. Thread principal.
+    /// e a versão em texto. A hierarquia vem de Hotbar.uxml e de HotbarSlot.uxml, e os elementos nascem uma vez;
+    /// <see cref="Refresh"/> só roda quando algo muda. Thread principal.
     /// </summary>
     public sealed class HotbarView
     {
@@ -18,6 +20,7 @@ namespace Uninarok.World.UI
 
         const float BarsWidth = 290f;   // o mesmo de Hotbar.uss
         const float FirstSlotX = 15f, SlotY = 4f, SlotStepX = 29f;
+        // BarStepY é também o "top" das barras em Hotbar.uxml.
         const float BarStepY = 34f, LastBarHeight = 43f;
         const float FirstExtraX = 4f, SecondExtraX = 33f;
 
@@ -39,10 +42,13 @@ namespace Uninarok.World.UI
         int _shownVersion = -1, _shownIconVersion = -1, _shownItemIconVersion = -1;
         int _shownRows, _shownTab = -1;
 
-        public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, SkillIconCache icons, Func<int, string> names,
+        public HotbarView(UiRoot root, HotbarSkin hotbarSkin, StyleSheet style, VisualTreeAsset windowTree,
+            VisualTreeAsset slotTree, SkillIconCache icons, Func<int, string> names,
             ItemIconCache itemIcons = null, ItemDatabase items = null)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (slotTree == null) throw new ArgumentNullException(nameof(slotTree));
             _names = names ?? throw new ArgumentNullException(nameof(names));
             _positions = root.Positions;
             _skin = hotbarSkin;
@@ -51,13 +57,15 @@ namespace Uninarok.World.UI
             _items = items;
             WarnMissing(hotbarSkin);
 
-            Bars = Block("hotbar", "hotbar", style);
-            Extras = Block("hotbar-extra", "hotbar-extra", style);
+            TemplateContainer template = windowTree.CloneTree();
+            Bars = Block(template, "hotbar", style);
+            Extras = Block(template, "hotbar-extra", style);
 
-            for (int b = 0; b < _frames.Length; b++) _frames[b] = Frame(b);
+            for (int b = 0; b < _frames.Length; b++) _frames[b] = Bars.Q("hotbar-bar-" + b);
             for (int i = 0; i < OwnHotkeys.PerTab; i++)
             {
-                var slot = new HotbarSlotView(i, OnSlotClicked, OnSlotRightPressed, OnSlotEntered, OnSlotLeft);
+                HotbarSlotView slot = slotTree.CloneTree().Q<HotbarSlotView>();
+                slot.Init(i, OnSlotClicked, OnSlotRightPressed, OnSlotEntered, OnSlotLeft);
                 bool extra = i >= OwnHotkeys.FirstExtra;
                 slot.style.left = extra ? (i == OwnHotkeys.FirstExtra ? FirstExtraX : SecondExtraX)
                     : FirstSlotX + i % OwnHotkeys.SlotsPerBar * SlotStepX;
@@ -70,41 +78,42 @@ namespace Uninarok.World.UI
                 root.Drag.MakeDraggable(slot, drag.Begin, drag.DroppedOutside);
             }
             Sprite extraFrame = _skin != null ? _skin.ExtraFrame : null;
-            if (extraFrame != null) Extras.style.backgroundImage = new StyleBackground(extraFrame);
-            else Extras.AddToClassList("hotbar-extra--plain");
+            if (extraFrame != null)
+            {
+                Extras.RemoveFromClassList("hotbar-extra--plain");
+                Extras.style.backgroundImage = new StyleBackground(extraFrame);
+            }
 
-            // FR-8: um botão vertical com "1" em cima e "2" embaixo, a versão atual destacada.
-            _version = new HotbarButton("hotbar-version", OnVersion);
+            // FR-8: um botão vertical com "1" em cima e "2" embaixo, a versão atual destacada. As imagens já trazem os números.
+            _version = Button("hotbar-version", OnVersion);
+            List<Label> texts = _version.Query<Label>(className: "hotbar-version__text").ToList();
             if (_skin == null || _skin.TabOne == null || _skin.TabTwo == null)
             {
-                _version.AddToClassList("hotbar-version--plain");
-                _versionOne = VersionText("1");
-                _versionTwo = VersionText("2");
+                _versionOne = texts[0];
+                _versionTwo = texts[1];
             }
-            Bars.Add(_version);
+            else
+            {
+                _version.RemoveFromClassList("hotbar-version--plain");
+                foreach (Label text in texts) text.RemoveFromHierarchy();
+            }
 
             UiSkin baseSkin = root.Skin;
-            _close = new HotbarButton("hotbar-close", OnClose);
-            _close.SetImages("x", baseSkin != null ? baseSkin.CloseNormal : null, baseSkin != null ? baseSkin.CloseHover : null,
+            _close = Button("hotbar-close", OnClose);
+            _close.SetImages(baseSkin != null ? baseSkin.CloseNormal : null, baseSkin != null ? baseSkin.CloseHover : null,
                 null, null);
-            Bars.Add(_close);
 
             // FR-9: as setas na aba da última barra (o bloco termina nela, por isso ficam presas embaixo).
-            var arrows = new VisualElement { name = "hotbar-arrows", pickingMode = PickingMode.Ignore };
-            arrows.AddToClassList("hotbar-arrows");
-            _fewer = new HotbarButton("hotbar-fewer", OnFewer);
-            _fewer.SetImages("▲", _skin != null ? _skin.FewerNormal : null, _skin != null ? _skin.FewerOver : null,
+            _fewer = Button("hotbar-fewer", OnFewer);
+            _fewer.SetImages(_skin != null ? _skin.FewerNormal : null, _skin != null ? _skin.FewerOver : null,
                 _skin != null ? _skin.FewerPressed : null, null);
-            _more = new HotbarButton("hotbar-more", OnMore);
-            _more.SetImages("▼", _skin != null ? _skin.MoreNormal : null, _skin != null ? _skin.MoreOver : null,
+            _more = Button("hotbar-more", OnMore);
+            _more.SetImages(_skin != null ? _skin.MoreNormal : null, _skin != null ? _skin.MoreOver : null,
                 _skin != null ? _skin.MorePressed : null, _skin != null ? _skin.MoreDisabled : null);
-            arrows.Add(_fewer);
-            arrows.Add(_more);
-            Bars.Add(arrows);
 
             root.HudLayer.Add(Bars);
             root.HudLayer.Add(Extras);
-            _tooltip = new HotbarTooltip(root.Overlay);
+            _tooltip = new HotbarTooltip(template.Q<Label>("hotbar-tooltip"), root.Overlay);
             if (style != null) _tooltip.Label.styleSheets.Add(style);
 
             Place(Vector2.zero, Vector2.zero);
@@ -268,31 +277,18 @@ namespace Uninarok.World.UI
 
         // ---- montagem ----
 
-        static VisualElement Block(string blockName, string cls, StyleSheet style)
+        static VisualElement Block(VisualElement template, string blockName, StyleSheet style)
         {
-            var block = new VisualElement { name = blockName };
-            block.AddToClassList(cls);
-            block.AddToClassList("ui-blocks-world");
+            VisualElement block = template.Q(blockName);
             if (style != null) block.styleSheets.Add(style);
             return block;
         }
 
-        // A moldura não pega o ponteiro: o fundo dela é o próprio bloco, que é a área de arrasto (FR-2).
-        VisualElement Frame(int bar)
+        HotbarButton Button(string buttonName, Action clicked)
         {
-            var frame = new VisualElement { name = "hotbar-bar-" + bar, pickingMode = PickingMode.Ignore };
-            frame.AddToClassList("hotbar-bar");
-            frame.style.top = BarStepY * bar;
-            Bars.Add(frame);
-            return frame;
-        }
-
-        Label VersionText(string text)
-        {
-            var label = new Label(text) { pickingMode = PickingMode.Ignore };
-            label.AddToClassList("hotbar-version__text");
-            _version.Add(label);
-            return label;
+            var button = Bars.Q<HotbarButton>(buttonName);
+            button.Clicked += clicked;
+            return button;
         }
 
         UiDragMover Mover(VisualElement block, UiDragMover old, string id, Vector2 defaultPosition)
@@ -425,58 +421,6 @@ namespace Uninarok.World.UI
             // O índice pode ter mudado de item durante o arrasto.
             bool StillThere(ItemDragPayload drag) =>
                 _view.Inventory == null || _view.Inventory.TryGet(drag.Index, out var item) && item.ItemId == drag.ItemId;
-        }
-
-        /// <summary>Botão de imagem por estado; sem a imagem normal, um quadro com o texto. As outras caem na anterior.</summary>
-        sealed class HotbarButton : VisualElement
-        {
-            Sprite _normal, _over, _pressed, _disabled;
-            bool _hover, _down;
-
-            public HotbarButton(string cls, Action clicked)
-            {
-                name = cls;
-                AddToClassList("hotbar-button");
-                AddToClassList(cls);
-
-                RegisterCallback<PointerEnterEvent>(_ => { _hover = true; Paint(); });
-                RegisterCallback<PointerLeaveEvent>(_ => { _hover = false; _down = false; Paint(); });
-                RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) { _down = true; Paint(); } });
-                RegisterCallback<PointerUpEvent>(_ => { _down = false; Paint(); });
-                RegisterCallback<ClickEvent>(e => { if (e.button == 0 && enabledSelf) clicked(); });
-            }
-
-            public void SetImages(string fallback, Sprite normal, Sprite over, Sprite pressed, Sprite disabled)
-            {
-                if (normal == null)
-                {
-                    AddToClassList("hotbar-button--plain");
-                    var label = new Label(fallback) { pickingMode = PickingMode.Ignore };
-                    label.AddToClassList("hotbar-button__text");
-                    Add(label);
-                    return;
-                }
-                _normal = normal;
-                _over = over != null ? over : normal;
-                _pressed = pressed != null ? pressed : _over;
-                _disabled = disabled != null ? disabled : normal;
-                Paint();
-            }
-
-            public void SetAvailable(bool available)
-            {
-                if (enabledSelf == available) return;
-                SetEnabled(available);
-                _hover = false;
-                _down = false;
-                Paint();
-            }
-
-            void Paint()
-            {
-                if (_normal == null) return;
-                style.backgroundImage = new StyleBackground(!enabledSelf ? _disabled : _down ? _pressed : _hover ? _over : _normal);
-            }
         }
     }
 }

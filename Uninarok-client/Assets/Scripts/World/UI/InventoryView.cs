@@ -112,7 +112,7 @@ namespace Uninarok.World.UI
                 new Vector2Int(InventoryWindowModel.MinColumns, InventoryWindowModel.MinRows),
                 new Vector2Int(InventoryWindowModel.MaxColumns, InventoryWindowModel.MaxRows), CurrentSize, OnResized));
 
-            _tooltip = new HotbarTooltip(root.Overlay);
+            _tooltip = new HotbarTooltip(template.Q<Label>("hotbar-tooltip"), root.Overlay);
             if (style != null) _tooltip.Label.styleSheets.Add(style);
             // Janela fechada com o ponteiro parado num slot: não há PointerLeave.
             Window.RegisterCallback<GeometryChangedEvent>(_ => UpdateTooltip());

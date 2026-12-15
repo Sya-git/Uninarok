@@ -244,8 +244,10 @@ namespace Uninarok.World.PlayTests
 
         void NewView(HotbarSkin skin)
         {
-            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar.uss");
-            _view = new HotbarView(_root, skin, style, null, id => "Skill " + id);
+            var style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar/Hotbar.uss");
+            _view = new HotbarView(_root, skin, style,
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/Hotbar.uxml"),
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/HotbarSlot.uxml"), null, id => "Skill " + id);
             _view.Bind(_model);
         }
 
@@ -676,7 +678,9 @@ namespace Uninarok.World.PlayTests
             _binder = TestObject("Hotbar Binder").AddComponent<HotbarBinder>();
             _binder.Ui = _ui;
             _binder.Root = _root;
-            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar.uss");
+            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar/Hotbar.uss");
+            _binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/Hotbar.uxml");
+            _binder.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/HotbarSlot.uxml");
             _binder.Skin = _skin;
             _binder.UseSources(_session, _db, _clock, actions, _prefs);
             configure?.Invoke(_binder);

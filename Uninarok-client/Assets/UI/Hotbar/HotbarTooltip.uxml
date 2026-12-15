@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0020 FR-12 (PLAN-0020 4.7): o tooltip. Entra nos .uxml das telas que o usam (barra, inventário e descrição de
+         item) por ui:Instance; o código o leva para a camada certa e põe o texto e a posição. -->
+    <Style src="Hotbar.uss" />
+    <ui:Label name="hotbar-tooltip" picking-mode="Ignore" enable-rich-text="false" class="hotbar-tooltip" style="display: none;" />
+</ui:UXML>

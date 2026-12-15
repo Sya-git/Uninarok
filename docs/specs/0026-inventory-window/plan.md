@@ -296,7 +296,7 @@ public sealed class InventorySkin : ScriptableObject { /* §4.9 */ }
   - As abas são `IUiDropTarget`: `Fav` aceita item não favorito; as outras aceitam item favorito. O item volta à aba do seu tipo (FR-13).
   - `droppedOutside` → `DroppedOnGround`. Soltar sobre qualquer outra parte da interface não faz nada.
 - Peça de skin ausente: nula, um `LogWarning`, estilo simples de `Inventory.uss` (abas com texto).
-- **UXML** (emenda T7.4): `InventoryWindow.uxml` tem o corpo (`inventory-tabs` com as 4 abas e `inventory-grid`) e o `inventory-footer`; o código leva os dois ao conteúdo e ao rodapé da `UiWindow`. `InventorySlot.uxml` é o template do slot (`InventorySlotView` é `[UxmlElement]`). Os assets ficam em `WindowTree` e `SlotTree` do `InventoryBinder`. Em código ficam: a moldura `UiWindow` (componente comum) e o `HotbarTooltip` (compartilhado com a barra), as imagens da skin, a largura da janela e da coluna de abas e o tamanho da grade (dependem da skin e do modelo).
+- **UXML** (emenda T7.4): `InventoryWindow.uxml` tem o corpo (`inventory-tabs` com as 4 abas e `inventory-grid`) e o `inventory-footer`; o código leva os dois ao conteúdo e ao rodapé da `UiWindow`. `InventorySlot.uxml` é o template do slot (`InventorySlotView` é `[UxmlElement]`). Os assets ficam em `WindowTree` e `SlotTree` do `InventoryBinder`. O tooltip é `UI/Hotbar/HotbarTooltip.uxml` (compartilhado com a barra, SPEC-0020 §4.7), instanciado em `InventoryWindow.uxml` e `ItemDescriptionWindow.uxml`. Em código ficam: a moldura `UiWindow` (componente comum), as imagens da skin, a largura da janela e da coluna de abas e o tamanho da grade (dependem da skin e do modelo).
 
 ### 4.7 Ligação e descrição (FR-1, FR-6, FR-7, FR-9 a FR-12, FR-15)
 

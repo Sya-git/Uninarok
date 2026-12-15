@@ -4,6 +4,7 @@
          InventorySkin e tira o que elas substituem. Os slots vêm de InventorySlot.uxml, e a largura da janela e da coluna e o
          tamanho da grade seguem o código. -->
     <Style src="Inventory.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
     <ui:VisualElement name="inventory-body" class="inventory-body">
         <ui:VisualElement name="inventory-tabs" class="inventory-tabs" style="width: 34px;">
             <ui:VisualElement name="inventory-tab-Item" class="inventory-tab inventory-tab--plain">
@@ -34,4 +35,5 @@
             <ui:VisualElement name="inventory-resize" class="inventory-resize inventory-resize--plain" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Instance template="Tooltip" />
 </ui:UXML>

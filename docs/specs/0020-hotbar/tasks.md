@@ -68,6 +68,9 @@
 - [x] **T5.1** [quick] Rodar os grupos desta spec (`Tests/EditMode/Networking` filtrado por `Hotkey`, `World/Hotkeys`, `RoImport` filtrado por `Hotbar`, `PlayMode/World/UI` filtrado por `Hotbar`) e conferir no `Logs/Editor.log` que não há warning novo. Plan §6. (FR-1 a FR-13)
   *Done when:* todos passam sem `[Ignore]` pendente desta spec e o log não tem warning novo.
 
+- [x] **T5.2** [core] Migrar a barra de atalhos para UXML (emenda de FR-2, plano §4.6 e §4.7): `UI/Hotbar/Hotbar.uxml`, `HotbarSlot.uxml` e `HotbarTooltip.uxml`, assets no `HotbarBinder`; sem mudança de visual nem de comportamento. (FR-2, FR-3, FR-8, FR-9, FR-12)
+  *Done when:* os testes PlayMode da barra e das janelas que usam o tooltip passam e os `.uxml` abrem no UI Builder.
+
 ## Acceptance by the owner (not tasks)
 
 - Visual no jogo: molduras, botão de versão, setas na aba, bloco extra, nível no slot, véus de delay e cooldown, tooltip e posição inicial (plan P11).

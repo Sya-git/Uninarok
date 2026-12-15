@@ -3,6 +3,7 @@
          UiWindow. Aqui está o estilo sem imagem; o código põe a ilustração, os encaixes do InventorySkin e os ícones das
          cartas. As linhas da descrição vêm de ItemDescriptionLine.uxml. -->
     <Style src="Inventory.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
     <ui:VisualElement name="item-desc-body" class="item-desc__body">
         <ui:VisualElement name="item-desc-illustration" class="item-desc__illustration" />
         <ui:ScrollView name="item-desc-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="item-desc__scroll" />
@@ -21,4 +22,5 @@
             <ui:VisualElement picking-mode="Ignore" class="item-desc__card-icon" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Instance template="Tooltip" />
 </ui:UXML>

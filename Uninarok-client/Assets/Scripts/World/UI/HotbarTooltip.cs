@@ -7,7 +7,7 @@ namespace Uninarok.World.UI
     /// <summary>
     /// O tooltip da barra de atalhos (SPEC-0020 FR-12; PLAN-0020 4.7 e D11; itens: SPEC-0026 FR-20): um só <see cref="Label"/> de até três linhas na
     /// camada acima das janelas, junto do cursor e dentro da tela. O texto só é montado no <c>Show</c> do slot da barra; o
-    /// inventário (SPEC-0026 FR-8) reaproveita o posicionamento com o texto pronto.
+    /// inventário (SPEC-0026 FR-8) reaproveita o posicionamento com o texto pronto. O Label vem de HotbarTooltip.uxml.
     /// </summary>
     public sealed class HotbarTooltip
     {
@@ -17,11 +17,11 @@ namespace Uninarok.World.UI
         readonly Label _label;
         Vector2 _pointer;   // no painel
 
-        public HotbarTooltip(VisualElement overlay)
+        /// <param name="label">a instância de HotbarTooltip.uxml na árvore da tela; passa para a <paramref name="overlay"/></param>
+        public HotbarTooltip(Label label, VisualElement overlay)
         {
+            _label = label ?? throw new ArgumentNullException(nameof(label));
             _overlay = overlay ?? throw new ArgumentNullException(nameof(overlay));
-            _label = new Label { name = "hotbar-tooltip", pickingMode = PickingMode.Ignore, enableRichText = false };
-            _label.AddToClassList("hotbar-tooltip");
             _label.style.display = DisplayStyle.None;
             // O tamanho só existe depois do layout: a posição é refeita com ele.
             _label.RegisterCallback<GeometryChangedEvent>(_ => Place());

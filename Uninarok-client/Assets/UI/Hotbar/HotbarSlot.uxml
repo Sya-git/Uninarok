@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0020 FR-3 (PLAN-0020 4.6): um slot da barra de atalhos, instanciado pelo HotbarView, que o posiciona. O código
+         põe o ícone, mostra os véus e escreve o nível ou a quantidade. -->
+    <Style src="Hotbar.uss" />
+    <Uninarok.World.UI.HotbarSlotView class="hotbar-slot">
+        <ui:VisualElement picking-mode="Ignore" class="hotbar-slot__icon" style="display: none;" />
+        <ui:VisualElement picking-mode="Ignore" class="hotbar-slot__delay" style="display: none;" />
+        <ui:VisualElement picking-mode="Ignore" class="hotbar-slot__cooldown" style="display: none;" />
+        <ui:Label picking-mode="Ignore" class="hotbar-slot__level" />
+    </Uninarok.World.UI.HotbarSlotView>
+</ui:UXML>

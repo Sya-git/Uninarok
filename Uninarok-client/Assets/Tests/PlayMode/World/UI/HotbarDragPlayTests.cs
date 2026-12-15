@@ -303,7 +303,9 @@ namespace Uninarok.World.PlayTests
             _hotbar = TestObject("Hotbar Binder").AddComponent<HotbarBinder>();
             _hotbar.Ui = ui;
             _hotbar.Root = _root;
-            _hotbar.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar.uss");
+            _hotbar.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar/Hotbar.uss");
+            _hotbar.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/Hotbar.uxml");
+            _hotbar.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/HotbarSlot.uxml");
             _hotbar.Skin = AssetDatabase.LoadAssetAtPath<HotbarSkin>("Assets/Data/UI/HotbarSkin.asset");
             _hotbar.Skills = _skills;
             _hotbar.UseSources(_session, _db, _clock, actions, new MemoryPrefs());

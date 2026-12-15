@@ -6,27 +6,29 @@ namespace Uninarok.World.UI
 {
     /// <summary>
     /// Um slot da barra de atalhos (SPEC-0020 FR-3; PLAN-0020 4.4, 4.6): ícone, os véus de delay e de cooldown (dois elementos que
-    /// se somam) e o nível da skill ou a quantidade do item (SPEC-0026 FR-19). Os elementos nascem uma vez; <see cref="Bind"/> só escreve o que mudou.
+    /// se somam) e o nível da skill ou a quantidade do item (SPEC-0026 FR-19). Os elementos nascem uma vez, de HotbarSlot.uxml;
+    /// <see cref="Bind"/> só escreve o que mudou.
     /// </summary>
-    public sealed class HotbarSlotView : VisualElement
+    [UxmlElement]
+    public sealed partial class HotbarSlotView : VisualElement
     {
-        readonly VisualElement _icon;
-        readonly VisualElement _delay;
-        readonly VisualElement _cooldown;
-        readonly Label _level;
+        VisualElement _icon;
+        VisualElement _delay;
+        VisualElement _cooldown;
+        Label _level;
         Sprite _shownSprite;
 
-        internal HotbarSlotView(int index, Action<int> clicked, Action<int> rightPressed,
+        /// <summary>Liga os elementos do template e os eventos do slot; uma vez, logo depois de clonar.</summary>
+        internal void Init(int index, Action<int> clicked, Action<int> rightPressed,
             Action<int, Vector2> entered, Action left)
         {
             Index = index;
             name = "hotbar-slot-" + index;
-            AddToClassList("hotbar-slot");
 
-            _icon = Part("hotbar-slot__icon", new VisualElement());
-            _delay = Part("hotbar-slot__delay", new VisualElement());
-            _cooldown = Part("hotbar-slot__cooldown", new VisualElement());
-            _level = Part("hotbar-slot__level", new Label());
+            _icon = this.Q(className: "hotbar-slot__icon");
+            _delay = this.Q(className: "hotbar-slot__delay");
+            _cooldown = this.Q(className: "hotbar-slot__cooldown");
+            _level = this.Q<Label>(className: "hotbar-slot__level");
             _icon.style.display = DisplayStyle.None;
             _delay.style.display = DisplayStyle.None;
             _cooldown.style.display = DisplayStyle.None;
@@ -42,19 +44,11 @@ namespace Uninarok.World.UI
             RegisterCallback<PointerLeaveEvent>(_ => left());
         }
 
-        internal int Index { get; }
+        internal int Index { get; private set; }
         internal VisualElement Icon => _icon;
         internal VisualElement DelayVeil => _delay;
         internal VisualElement CooldownVeil => _cooldown;
         internal Label LevelLabel => _level;
-
-        T Part<T>(string cls, T element) where T : VisualElement
-        {
-            element.AddToClassList(cls);
-            element.pickingMode = PickingMode.Ignore;
-            Add(element);
-            return element;
-        }
 
         /// <summary>Põe o estado do slot; <paramref name="icon"/> nulo: a skill ou o item ainda não tem ícone carregado.</summary>
         internal void Bind(in HotbarSlot slot, Sprite icon)

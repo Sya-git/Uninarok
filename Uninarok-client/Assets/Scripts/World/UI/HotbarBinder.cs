@@ -29,6 +29,8 @@ namespace Uninarok.World.UI
         public UiRoot Root;               // Drag, HudLayer, Overlay, Positions, Skin (depois do Awake)
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // Hotbar.uss
+        public VisualTreeAsset WindowTree;   // UI/Hotbar/Hotbar.uxml
+        public VisualTreeAsset SlotTree;     // UI/Hotbar/HotbarSlot.uxml
         public HotbarSkin Skin;           // Data/UI/HotbarSkin.asset
         public SkillWindowBinder Skills;  // ShowDescription (FR-13)
         public InventoryBinder Inventory; // ShowDescription do item (SPEC-0026 FR-18)
@@ -104,7 +106,7 @@ namespace Uninarok.World.UI
             if (Root == null) return;
             _model = new HotbarModel(_testSources ? _testPrefs : new PlayerPrefsHotbarPrefs());
             if (!_testSources) _icons = new SkillIconCache();
-            _view = new HotbarView(Root, Skin, Style, _icons, NameOf);
+            _view = new HotbarView(Root, Skin, Style, WindowTree, SlotTree, _icons, NameOf);
             _view.DescriptionRequested += OnDescriptionRequested;
             _view.ItemDescriptionRequested += OnItemDescriptionRequested;
             _view.SetInGame(InGame);
