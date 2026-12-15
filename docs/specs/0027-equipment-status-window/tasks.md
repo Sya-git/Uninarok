@@ -55,7 +55,7 @@
 
 ## Fase 3: Modelo, prefs e skin de equipamento (F3)
 
-- [ ] **T3.1** [core] Testes primeiro de `EquipmentWindowModelTests` (plan §6): máscara de cada `EquipSlot`; arco nas duas mãos (`HAND_R|HAND_L`); visual só na aba `Especial`; slot vazio; `Accepts` por `Location`; só duas abas (aba fora da faixa volta ao padrão); prefs ilegíveis; `Sync` só muda com a versão. Casos com `[Ignore("pending T3.2")]`. (FR-2, FR-3, FR-4, FR-6, FR-11)
+- [x] **T3.1** [core] Testes primeiro de `EquipmentWindowModelTests` (plan §6): máscara de cada `EquipSlot`; arco nas duas mãos (`HAND_R|HAND_L`); visual só na aba `Especial`; slot vazio; `Accepts` por `Location`; só duas abas (aba fora da faixa volta ao padrão); prefs ilegíveis; `Sync` só muda com a versão. Casos com `[Ignore("pending T3.2")]`. (FR-2, FR-3, FR-4, FR-6, FR-11)
   *Done when:* os casos existem com o `Ignore` e o projeto compila.
 
 - [ ] **T3.2** [core] `EquipSlot`, `EquipSlots` (`Count = 21`, `Mask`, `IsSpecial`), `IEquipmentPrefs` e `EquipmentWindowModel` em `Uninarok.World`, com `Sync` por `inventory.Version` e padrões da plan §4.4. (FR-2, FR-3, FR-4, FR-6, FR-11)
