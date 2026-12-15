@@ -44,7 +44,7 @@
 - [x] **T2.4** [core] Testes primeiro de `OwnAttributesTests` (plan §6): `0x00BD` grava valores e custos; `0x0141` base e bônus; `0x00BE` custo; `CanRaise` com 3 pontos e custo 2; `Raise` envia `0x00BB` e não muda nada; ack recusado; `ShowEquip` começa falso e `0x02DA` o muda; `SetShowEquip` envia `0x02D8`; fora do jogo não envia; `Reset`; troca de mapa mantém. Casos com `[Ignore("pending T2.5")]`. (FR-8, FR-9, FR-10)
   *Done when:* os casos existem com o `Ignore` e o projeto compila.
 
-- [ ] **T2.5** [core] `AttributeKind` e `OwnAttributes` com os tratadores `0x00BD`, `0x0141` (tipos 13 a 18), `0x00BE` (tipos 32 a 37), `0x00BC` (só `LogWarning` quando `ok == 0`) e `0x02DA`; `Raise` (`0x00BB`, quantidade 1); `SetShowEquip` (`0x02D8`, muda o estado ao enviar, D5); `Register`, `Reset`; `WorldSession` com as três linhas (plan §4.3). (FR-8, FR-9, FR-10)
+- [x] **T2.5** [core] `AttributeKind` e `OwnAttributes` com os tratadores `0x00BD`, `0x0141` (tipos 13 a 18), `0x00BE` (tipos 32 a 37), `0x00BC` (só `LogWarning` quando `ok == 0`) e `0x02DA`; `Raise` (`0x00BB`, quantidade 1); `SetShowEquip` (`0x02D8`, muda o estado ao enviar, D5); `Register`, `Reset`; `WorldSession` com as três linhas (plan §4.3). (FR-8, FR-9, FR-10)
   *Done when:* `OwnAttributesTests` passa inteiro; `ShowEquip` começa `false`; fora do jogo nada é enviado.
 
 - [ ] **T2.6** [quick] Testes primeiro de `StatusFormatTests`: `Pair(12, 45)` = `"12 + 45"`, `Aspd(amotion)` = `200 - amotion / 10` e zeros. Casos com `[Ignore("pending T2.7")]`. (FR-9)

@@ -9,7 +9,6 @@ namespace Uninarok.World.Tests
 {
     // SPEC-0027 FR-8 a FR-10 (PLAN-0027 4.3, 6): os atributos próprios e Exibir Equip pela conexão simulada, sem cena.
     // Escritos antes do código (T2.4).
-    [Ignore("pending T2.5")]
     public class OwnAttributesTests
     {
         // SP_STR..SP_LUK, SP_USTR..SP_ULUK e SP_STATUSPOINT (PLAN-0027 E4)
