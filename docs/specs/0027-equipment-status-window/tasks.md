@@ -72,7 +72,7 @@
 
 ## Fase 4: Janela Equipamentos (F4)
 
-- [ ] **T4.1** [core] Testes primeiro de `EquipmentPortraitPlayTests` e `EquipmentViewPlayTests` (plan §6), com esqueleto (`NotImplementedException`) de `EquipmentPortrait`, `EquipmentView`, `EquipSlotView` e `EquipmentBinder`. Casos com `[Ignore("pending T4.2")]` (retrato), `[Ignore("pending T4.4")]` (exibição), `[Ignore("pending T4.5")]` (interação), `[Ignore("pending T4.6")]` (binder) e o caso `Alt+Q` com `[Ignore("pending T7.2")]`. (FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-10, FR-11)
+- [x] **T4.1** [core] Testes primeiro de `EquipmentPortraitPlayTests` e `EquipmentViewPlayTests` (plan §6), com esqueleto (`NotImplementedException`) de `EquipmentPortrait`, `EquipmentView`, `EquipSlotView` e `EquipmentBinder`. Casos com `[Ignore("pending T4.2")]` (retrato), `[Ignore("pending T4.4")]` (exibição), `[Ignore("pending T4.5")]` (interação), `[Ignore("pending T4.6")]` (binder) e o caso `Alt+Q` com `[Ignore("pending T7.2")]`. (FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-10, FR-11)
   *Done when:* os casos existem com o `Ignore` certo e o projeto de testes compila.
 
 - [ ] **T4.2** [core] `EquipmentPortrait`, cópia do padrão do `SkillWindowPortrait` com as diferenças da plan §4.5 (D3): `FarY = -30000`, `Facing = South`, `Play(PcAnimation.Idle)`, sem giro de cabeça, área própria. A área é medida na imagem `equipwin_bg2` convertida pelo GRF (T3.5). Remove o `Ignore` de `EquipmentPortraitPlayTests`. (FR-5)
