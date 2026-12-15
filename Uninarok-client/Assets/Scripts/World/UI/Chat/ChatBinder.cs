@@ -494,14 +494,18 @@ namespace Uninarok.World.UI.Chat
         void ShowRecipients()
         {
             string current = _view.Recipient.value.Trim();
-            // A opção vazia tira o destinatário: a mensagem volta a ser fala.
-            var items = new List<UiMenuItem> { Recipient("\u00a0", string.Empty, current.Length == 0) };
+            var items = new List<UiMenuItem>();
             if (_listened != null)
             {
                 foreach (string name in _listened.Chat.RecentTargets) items.Add(Recipient(name, name, name == current));
             }
 
-            UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
+            // Por último, a opção vazia: tira o destinatário e a mensagem volta a ser fala.
+            items.Add(Recipient("\u00a0", string.Empty, current.Length == 0));
+
+            // Acima do campo e na largura dele com o botão, como no cliente original.
+            Rect field = _view.Recipient.worldBound;
+            UiContextMenu.ShowAbove(field.position, _view.RecipientsButton.worldBound.xMax - field.x, items);
         }
 
         UiMenuItem Recipient(string text, string name, bool selected) => new UiMenuItem(text, () =>

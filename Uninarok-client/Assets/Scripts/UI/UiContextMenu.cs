@@ -45,7 +45,16 @@ namespace Uninarok.UI
         internal static bool ClosedThisFrame => s_closedFrame == Time.frameCount;
 
         /// <summary>Abre em <paramref name="panelPosition"/> (coordenadas do painel), puxado para dentro da tela.</summary>
-        public static void Show(Vector2 panelPosition, IReadOnlyList<UiMenuItem> items)
+        public static void Show(Vector2 panelPosition, IReadOnlyList<UiMenuItem> items) => Open(panelPosition, items, false, 0f);
+
+        /// <summary>
+        /// A lista de um campo na beira de baixo da tela: a base dela fica em <paramref name="panelPosition"/>, com pelo menos
+        /// <paramref name="minWidth"/> de largura.
+        /// </summary>
+        public static void ShowAbove(Vector2 panelPosition, float minWidth, IReadOnlyList<UiMenuItem> items) =>
+            Open(panelPosition, items, true, minWidth);
+
+        static void Open(Vector2 panelPosition, IReadOnlyList<UiMenuItem> items, bool above, float minWidth)
         {
             Hide();
             if (s_overlay == null || items == null || items.Count == 0) return;
@@ -67,11 +76,13 @@ namespace Uninarok.UI
             Vector2 at = s_overlay.WorldToLocal(panelPosition);
             menu.style.left = at.x;
             menu.style.top = at.y;
+            if (minWidth > 0f) menu.style.minWidth = minWidth;
             // O tamanho só existe depois do layout.
             VisualElement overlay = s_overlay;
             menu.RegisterCallback<GeometryChangedEvent>(_ =>
             {
-                Vector2 inside = UiWindowManager.Clamp(at, menu.layout.size, overlay.layout.size);
+                Vector2 wanted = above ? new Vector2(at.x, at.y - menu.layout.height) : at;
+                Vector2 inside = UiWindowManager.Clamp(wanted, menu.layout.size, overlay.layout.size);
                 menu.style.left = inside.x;
                 menu.style.top = inside.y;
             });

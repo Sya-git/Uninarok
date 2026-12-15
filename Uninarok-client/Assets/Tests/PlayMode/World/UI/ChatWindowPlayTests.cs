@@ -530,7 +530,11 @@ namespace Uninarok.World.PlayTests
             Assert.Less(texts.IndexOf("Bob"), texts.IndexOf("Alice"), "o mais novo primeiro");
             Assert.GreaterOrEqual(texts.IndexOf("Bob"), 0);
             const string clear = "\u00a0";
-            Assert.AreEqual(0, texts.IndexOf(clear), "a opção vazia");
+            Assert.AreEqual(texts.Count - 1, texts.IndexOf(clear), "a opção vazia é a última");
+            yield return Frames();
+            var menu = _root.Overlay.Q("context-menu").worldBound;
+            Assert.LessOrEqual(menu.yMax, RecipientField.worldBound.yMin + 1f, "FR-10: acima do campo");
+            Assert.AreEqual(RecipientField.worldBound.xMin, menu.xMin, 1f, "alinhada ao campo");
             Assert.IsFalse(texts.Contains("Abrir janela ao receber sussurro"), "FR-11: a marca não fica no chat");
             Assert.IsTrue(Item(clear).ClassListContains("ui-context-menu__item--selected"), "sem destinatário, a vazia");
             yield return Choose("Alice");

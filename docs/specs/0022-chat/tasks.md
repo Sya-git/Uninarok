@@ -247,6 +247,8 @@
   *Done when:* `ChatWindowPlayTests` do menu e do `Tab` e `ChatSoundTests` passam.
 - [x] **T8.8** [core] Balão e placa acima da cabeça inteira. Plan §4.7. (FR-9, FR-24)
   *Done when:* o teste de `HeadProtrusion` passa e a captura do balão sobre um jogador é comparada com a do cliente original.
+- [x] **T8.9** [quick] A lista de destinatários abre acima do campo, com a opção vazia por último. Plan §4.6. (FR-10)
+  *Done when:* `ChatWindowPlayTests` do menu passa e a captura é comparada com a do cliente original.
 
 ## Acceptance by the owner (not tasks)
 
