@@ -237,7 +237,7 @@
 - [x] **T8.4** [core] Janela 1:1, sala e criação de sala em UXML + USS. Plan §4.6 e §4.7. (FR-11, FR-23, FR-26, FR-27)
   *Done when:* os testes PlayMode dessas janelas passam e nenhuma delas monta a moldura em código.
 
-- [ ] **T8.5** [core] Macros, anúncio, balões e placas em UXML + USS. Plan §4.6 e §4.7. (FR-9, FR-14, FR-22, FR-24)
+- [x] **T8.5** [core] Macros, anúncio, balões e placas em UXML + USS. Plan §4.6 e §4.7. (FR-9, FR-14, FR-22, FR-24)
   *Done when:* os testes PlayMode correspondentes e `ChatAllocationPlayTests` passam.
 
 ---

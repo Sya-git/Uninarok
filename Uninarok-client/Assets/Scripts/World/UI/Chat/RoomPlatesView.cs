@@ -36,16 +36,21 @@ namespace Uninarok.World.UI.Chat
         int _used;
         VisualElement _layer;
         UiRoot _root;
+        VisualTreeAsset _item;
         UnitHead _head;
         Func<Camera> _camera;
         Func<OwnChatRooms> _rooms;
         OwnChatRooms _drawn;
         int _version;
 
-        /// <summary>Chamado uma vez, logo depois do AddComponent. rooms: as salas da sessão atual, ou null sem sessão.</summary>
-        public void Init(UiRoot root, StyleSheet styles, UnitHead head, Func<Camera> camera, Func<OwnChatRooms> rooms)
+        /// <summary>
+        /// Chamado uma vez, logo depois do AddComponent. item: UI/Chat/RoomPlate.uxml. rooms: as salas da sessão atual, ou
+        /// null sem sessão.
+        /// </summary>
+        public void Init(UiRoot root, VisualTreeAsset item, StyleSheet styles, UnitHead head, Func<Camera> camera, Func<OwnChatRooms> rooms)
         {
             _root = root;
+            _item = item;
             _head = head;
             _camera = camera;
             _rooms = rooms;
@@ -107,35 +112,20 @@ namespace Uninarok.World.UI.Chat
 
         Plate Build(int slot)
         {
+            _item.CloneTree(_layer);
+            VisualElement anchor = _layer[_layer.childCount - 1];
+            anchor.style.width = AnchorWidth;
             var plate = new Plate
             {
-                Anchor = new VisualElement { pickingMode = PickingMode.Ignore },
-                Button = new Button(() => Click(slot)) { focusable = false },
-                Lock = Part(new VisualElement(), "chat-room-plate__lock"),
-                // O título é de jogador: sem marcação.
-                Title = Part(new Label { enableRichText = false }, "chat-room-plate__title"),
-                Occupancy = Part(new Label(), "chat-room-plate__occupancy"),
+                Anchor = anchor,
+                Button = anchor.Q<Button>("plate"),
+                Lock = anchor.Q("plate-lock"),
+                Title = anchor.Q<Label>("plate-title"),
+                Occupancy = anchor.Q<Label>("plate-occupancy"),
             };
-            plate.Anchor.AddToClassList("chat-room-plates__anchor");
-            plate.Anchor.style.width = AnchorWidth;
-            plate.Button.AddToClassList("chat-room-plate");
-            plate.Button.AddToClassList("ui-blocks-world");
+            plate.Button.clicked += () => Click(slot);
             plate.Button.style.display = DisplayStyle.None;
-            // A alça do cadeado, sobre o corpo dele.
-            plate.Lock.Add(Part(new VisualElement(), "chat-room-plate__shackle"));
-            plate.Button.Add(plate.Lock);
-            plate.Button.Add(plate.Title);
-            plate.Button.Add(plate.Occupancy);
-            plate.Anchor.Add(plate.Button);
-            _layer.Add(plate.Anchor);
             return plate;
-        }
-
-        static T Part<T>(T element, string className) where T : VisualElement
-        {
-            element.pickingMode = PickingMode.Ignore;
-            element.AddToClassList(className);
-            return element;
         }
 
         // FR-25: a sala privada pede a senha antes. Já numa sala, não há o que pedir.

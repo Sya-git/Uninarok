@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-22 (PLAN-0022 4.8, D17): o conteúdo da janela dos macros, dentro de uma UiWindow. Uma linha por
+         tecla, de Alt+1 a Alt+0; o campo "macro-N" é o de Alt+N. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+1" class="chat-macros__key" />
+        <ui:TextField name="macro-1" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+2" class="chat-macros__key" />
+        <ui:TextField name="macro-2" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+3" class="chat-macros__key" />
+        <ui:TextField name="macro-3" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+4" class="chat-macros__key" />
+        <ui:TextField name="macro-4" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+5" class="chat-macros__key" />
+        <ui:TextField name="macro-5" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+6" class="chat-macros__key" />
+        <ui:TextField name="macro-6" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+7" class="chat-macros__key" />
+        <ui:TextField name="macro-7" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+8" class="chat-macros__key" />
+        <ui:TextField name="macro-8" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+9" class="chat-macros__key" />
+        <ui:TextField name="macro-9" />
+    </ui:VisualElement>
+    <ui:VisualElement class="chat-macros__row">
+        <ui:Label text="Alt+0" class="chat-macros__key" />
+        <ui:TextField name="macro-0" />
+    </ui:VisualElement>
+</ui:UXML>

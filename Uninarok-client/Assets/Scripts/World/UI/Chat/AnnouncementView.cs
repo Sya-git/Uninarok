@@ -10,12 +10,12 @@ namespace Uninarok.World.UI.Chat
         readonly Label _label;
         readonly IVisualElementScheduledItem _expiry;
 
-        public AnnouncementView(VisualElement layer, StyleSheet styles)
+        // tree: UI/Chat/Announcement.uxml.
+        public AnnouncementView(VisualElement layer, VisualTreeAsset tree, StyleSheet styles)
         {
-            _label = new Label { name = "chat-announcement", pickingMode = PickingMode.Ignore };
-            _label.AddToClassList("chat-announcement");
+            tree.CloneTree(layer);
+            _label = (Label)layer[layer.childCount - 1];
             if (styles != null) _label.styleSheets.Add(styles);
-            layer.Add(_label);
             _expiry = _label.schedule.Execute(Hide);
             Hide();
         }

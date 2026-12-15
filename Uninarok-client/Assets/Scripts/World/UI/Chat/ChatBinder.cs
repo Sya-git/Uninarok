@@ -48,6 +48,14 @@ namespace Uninarok.World.UI.Chat
         public VisualTreeAsset RoomTree;
         /// <summary><c>UI/Chat/RoomCreateWindow.uxml</c>: o formulário da sala.</summary>
         public VisualTreeAsset RoomCreateTree;
+        /// <summary><c>UI/Chat/MacroWindow.uxml</c>: o conteúdo da janela dos macros.</summary>
+        public VisualTreeAsset MacroTree;
+        /// <summary><c>UI/Chat/Announcement.uxml</c>: o anúncio no topo da tela.</summary>
+        public VisualTreeAsset AnnouncementTree;
+        /// <summary><c>UI/Chat/Balloon.uxml</c>: o modelo de um balão de fala.</summary>
+        public VisualTreeAsset BalloonTree;
+        /// <summary><c>UI/Chat/RoomPlate.uxml</c>: o modelo de uma placa de sala.</summary>
+        public VisualTreeAsset RoomPlateTree;
         /// <summary><c>Data/UI/ChatSkin.asset</c>.</summary>
         public ChatSkin Skin;
         /// <summary><c>Data/UI/ChatSettings.asset</c>.</summary>
@@ -144,7 +152,8 @@ namespace Uninarok.World.UI.Chat
         void Start()
         {
             if (World == null || Root == null || Ui == null || WindowTree == null || WhisperTree == null || RoomTree == null ||
-                RoomCreateTree == null)
+                RoomCreateTree == null || MacroTree == null || AnnouncementTree == null || BalloonTree == null ||
+                RoomPlateTree == null)
             {
                 Debug.LogWarning("[World] chat binder without world, UI root, world UI binder or a window UXML: the chat is not shown");
                 enabled = false;
@@ -170,7 +179,7 @@ namespace Uninarok.World.UI.Chat
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, WhisperTree, Style, Send, SentLines);
-            _macros = new MacroWindow(Root, Style, Prefs);
+            _macros = new MacroWindow(Root, MacroTree, Style, Prefs);
             _roomCreate = new RoomCreateWindow(Root, RoomCreateTree, Style, Skin, () => _listened?.Rooms);
             _roomWindow = new RoomWindow(Root, RoomTree, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
             if (Input != null && Input.Actions != null)
@@ -179,14 +188,14 @@ namespace Uninarok.World.UI.Chat
                 HotbarBinder.MapKeys(Input.Actions.FindAction(MacroActionName), _macroKeys);
             }
 
-            _announcement = new AnnouncementView(Root.Overlay, Style);
+            _announcement = new AnnouncementView(Root.Overlay, AnnouncementTree, Style);
             Head ??= HeadOfWorld;
             CameraSource ??= () => Camera.main;
             // Antes dos balões, que ficam desenhados por cima das placas.
             _roomPlates = gameObject.AddComponent<RoomPlatesView>();
-            _roomPlates.Init(Root, Style, Head, CameraSource, () => _listened?.Rooms);
+            _roomPlates.Init(Root, RoomPlateTree, Style, Head, CameraSource, () => _listened?.Rooms);
             _balloons = gameObject.AddComponent<BalloonsView>();
-            _balloons.Init(Root.WorldLayer, Style, Head, CameraSource);
+            _balloons.Init(Root.WorldLayer, BalloonTree, Style, Head, CameraSource);
             EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
             _emotes = gameObject.AddComponent<EmoteView>();
             _emotes.Init(EmoteSprites, Head, CameraSource, World.UnitMaterial);

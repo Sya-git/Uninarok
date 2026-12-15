@@ -221,6 +221,10 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "WhisperTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/WhisperWindow.uxml"));
             SetMember(_chat, "RoomTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml"));
             SetMember(_chat, "RoomCreateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml"));
+            SetMember(_chat, "MacroTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/MacroWindow.uxml"));
+            SetMember(_chat, "AnnouncementTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Announcement.uxml"));
+            SetMember(_chat, "BalloonTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Balloon.uxml"));
+            SetMember(_chat, "RoomPlateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomPlate.uxml"));
             var skin = type.GetField("Skin", Any);
             if (skin != null) skin.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatSkin.asset", skin.FieldType));
             if (_settings != null) type.GetField("Settings", Any)?.SetValue(_chat, _settings);

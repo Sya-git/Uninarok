@@ -433,6 +433,10 @@ MonoBehaviour:
   WhisperTree: {fileID: 9197481963319205126, guid: 3ad6a3f039a18c4488fd85001bb71bc8, type: 3}
   RoomTree: {fileID: 9197481963319205126, guid: bb8b7eecb9f890d489479f511d99713e, type: 3}
   RoomCreateTree: {fileID: 9197481963319205126, guid: a9f6f4c6e2255394095f5b1e0d6c0d30, type: 3}
+  MacroTree: {fileID: 9197481963319205126, guid: 2b66dbbfc5e32d745bd690bee5ac2376, type: 3}
+  AnnouncementTree: {fileID: 9197481963319205126, guid: af715cd2e29c6c742909d99472280a6e, type: 3}
+  BalloonTree: {fileID: 9197481963319205126, guid: c7d3ec6001d591444901579e639f350f, type: 3}
+  RoomPlateTree: {fileID: 9197481963319205126, guid: 31c11ce6cab951d43aba2235a7767b11, type: 3}
   Skin: {fileID: 11400000, guid: b2dee7c389e409a41beee9e9ee03a23f, type: 2}
   Settings: {fileID: 11400000, guid: 8960e260b59753445bb0852c86b71e8c, type: 2}
 --- !u!1001 &1493915939

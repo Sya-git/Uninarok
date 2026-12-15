@@ -17,7 +17,8 @@ namespace Uninarok.World.UI.Chat
         readonly UiWindow _window;
         readonly TextField[] _fields = new TextField[PlayerPrefsChatPrefs.MacroCount];
 
-        public MacroWindow(UiRoot root, StyleSheet styles, PlayerPrefsChatPrefs prefs)
+        // tree: UI/Chat/MacroWindow.uxml.
+        public MacroWindow(UiRoot root, VisualTreeAsset tree, StyleSheet styles, PlayerPrefsChatPrefs prefs)
         {
             _root = root;
             UiWindow registered = root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(Id);
@@ -26,24 +27,19 @@ namespace Uninarok.World.UI.Chat
             if (styles != null) _window.styleSheets.Add(styles);
             // Os campos do dono anterior gravam nas preferências dele: são refeitos.
             _window.Content.Clear();
+            tree.CloneTree(_window.Content);
 
             for (int i = 0; i < PlayerPrefsChatPrefs.MacroCount; i++)
             {
                 int slot = i;
-                var row = new VisualElement();
-                row.AddToClassList("chat-macros__row");
-                var key = new Label("Alt+" + (slot + 1) % PlayerPrefsChatPrefs.MacroCount);
-                key.AddToClassList("chat-macros__key");
-                row.Add(key);
-
-                TextField field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
+                // "macro-N" é o campo de Alt+N: a décima casa é a do Alt+0.
+                var field = _window.Content.Q<TextField>("macro-" + (slot + 1) % PlayerPrefsChatPrefs.MacroCount);
+                ChatWindowView.Configure(field, ChatWindowView.MessageMaxLength);
                 field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
                 field.AddManipulator(new ChatFieldKeys());
                 field.SetValueWithoutNotify(prefs.GetMacro(slot));
-                // Registrado depois do filtro do CreateField: o valor lido já vem limpo.
+                // Registrado depois do filtro do Configure: o valor lido já vem limpo.
                 field.RegisterValueChangedCallback(_ => prefs.SetMacro(slot, field.value));
-                row.Add(field);
-                _window.Content.Add(row);
                 _fields[slot] = field;
             }
 

@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-14 (PLAN-0022 4.6, D17): o anúncio em letras grandes no topo do Overlay. O texto e a cor vêm do
+         AnnouncementView. -->
+    <Style src="Chat.uss" />
+    <ui:Label name="chat-announcement" picking-mode="Ignore" class="chat-announcement" />
+</ui:UXML>

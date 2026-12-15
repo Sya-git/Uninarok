@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-24, FR-25 (PLAN-0022 4.7, D17): o modelo de uma placa de sala e da âncora que a centra sobre o dono.
+         O RoomPlatesView repete este item, um por sala à vista. O título é de jogador: sem marcação. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement name="plate-anchor" picking-mode="Ignore" class="chat-room-plates__anchor">
+        <ui:Button name="plate" focusable="false" class="chat-room-plate ui-blocks-world">
+            <!-- A alça do cadeado, sobre o corpo dele. -->
+            <ui:VisualElement name="plate-lock" picking-mode="Ignore" class="chat-room-plate__lock">
+                <ui:VisualElement picking-mode="Ignore" class="chat-room-plate__shackle" />
+            </ui:VisualElement>
+            <ui:Label name="plate-title" picking-mode="Ignore" enable-rich-text="false" class="chat-room-plate__title" />
+            <ui:Label name="plate-occupancy" picking-mode="Ignore" class="chat-room-plate__occupancy" />
+        </ui:Button>
+    </ui:VisualElement>
+</ui:UXML>

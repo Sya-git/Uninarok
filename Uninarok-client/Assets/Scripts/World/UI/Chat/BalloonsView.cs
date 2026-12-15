@@ -27,8 +27,8 @@ namespace Uninarok.World.UI.Chat
         UnitHead _head;
         Func<Camera> _camera;
 
-        /// <summary>Chamado uma vez, logo depois do AddComponent.</summary>
-        public void Init(VisualElement layer, StyleSheet styles, UnitHead head, Func<Camera> camera)
+        /// <summary>Chamado uma vez, logo depois do AddComponent. item: UI/Chat/Balloon.uxml.</summary>
+        public void Init(VisualElement layer, VisualTreeAsset item, StyleSheet styles, UnitHead head, Func<Camera> camera)
         {
             _head = head;
             _camera = camera;
@@ -37,15 +37,11 @@ namespace Uninarok.World.UI.Chat
             if (styles != null) _layer.styleSheets.Add(styles);
             for (int i = 0; i < Pool; i++)
             {
-                var anchor = new VisualElement { pickingMode = PickingMode.Ignore };
-                anchor.AddToClassList("chat-balloons__anchor");
+                item.CloneTree(_layer);
+                VisualElement anchor = _layer[_layer.childCount - 1];
                 anchor.style.width = AnchorWidth;
-                // O texto é de jogador: sem marcação.
-                var label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
-                label.AddToClassList("chat-balloon");
+                var label = anchor.Q<Label>("balloon");
                 label.style.display = DisplayStyle.None;
-                anchor.Add(label);
-                _layer.Add(anchor);
                 _anchors[i] = anchor;
                 _labels[i] = label;
             }
