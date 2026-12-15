@@ -98,7 +98,7 @@
 - [x] **T5.2** [core] `IStatusPrefs`, `StatusWindowModel(IStatusPrefs prefs, bool talentsEnabled)` (`Uninarok.World`) e `PlayerPrefsStatusPrefs` (chaves `Uninarok.Status.Collapsed` e `Uninarok.Status.TalentsExpanded`; padrão minimizado falso e `Talentos` recolhido; valor ilegível vira padrão com `LogWarning`). Com `talentsEnabled` falso, `TalentsExpanded` é sempre falso, `ToggleTalents` não faz nada e o valor lembrado nem é lido nem gravado (plan §4.9). (FR-11, FR-20)
   *Done when:* `StatusWindowModelTests` passa inteiro, com `talentsEnabled` falso e verdadeiro.
 
-- [ ] **T5.3** [core] `StatusSkin` e `RoStatusSkinImporter` (menu `Uninarok/RO Import/Status skin`, tabela da plan §4.8: `Background`, `Background0`, `ExpandedBackground`, `PlusNormal`, `PlusOver`, `PlusPress`, `PlusDisable`); `RoStatusSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-8, FR-20)
+- [x] **T5.3** [core] `StatusSkin` e `RoStatusSkinImporter` (menu `Uninarok/RO Import/Status skin`, tabela da plan §4.8: `Background`, `Background0`, `ExpandedBackground`, `PlusNormal`, `PlusOver`, `PlusPress`, `PlusDisable`); `RoStatusSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-8, FR-20)
   *Done when:* os casos sintéticos passam e o menu está em `docs/editor-tools.md`.
 
 - [ ] **T5.4** [quick] Rodar `RoStatusSkinImporter` via Unity MCP e gerar `Data/UI/StatusSkin.asset`; rodar os casos (D) de `RoStatusSkinImporterTests` (`w_statwin_bg`, `statwin0_bg`, `w_ex_statwin_bg` e as quatro `btn_plus_*` convertem pelo GRF; segunda execução idêntica). (FR-1, FR-8, FR-20)
