@@ -93,7 +93,6 @@ namespace Uninarok.World.Tests
 
         // ---- slots (FR-2, FR-3; E1) ----
 
-        [Ignore("pending T3.2")]
         [TestCase(EquipSlot.HeadTop, 0x100u, false)]
         [TestCase(EquipSlot.HeadMid, 0x200u, false)]
         [TestCase(EquipSlot.HeadLow, 0x1u, false)]
@@ -121,26 +120,26 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(special, EquipSlots.IsSpecial(slot));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Count_CoversEverySlot() => Assert.AreEqual(Enum.GetValues(typeof(EquipSlot)).Length, EquipSlots.Count);
 
         // ---- o que está vestido (FR-2 a FR-4) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void EmptyInventory_LeavesEverySlotEmpty()
         {
             var model = Synced();
             CollectionAssert.IsEmpty(Occupied(model));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void WornItem_IsInItsSlot_AndTheRestAreEmpty()
         {
             ListEquip(Equip(5, Knife, WeaponType, HandRight, HandRight), Equip(6, Armor, ArmorType, Body));
             CollectionAssert.AreEquivalent(new Dictionary<EquipSlot, int> { { EquipSlot.HandRight, 5 } }, Occupied(Synced()));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void TwoHandedBow_IsInBothHands()
         {
             ListEquip(Equip(5, Bow, WeaponType, HandRight | HandLeft, HandRight | HandLeft));
@@ -150,7 +149,7 @@ namespace Uninarok.World.Tests
             }, Occupied(Synced()));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void CostumeAndShadow_AreOnlyInTheSpecialSlots()
         {
             ListEquip(Equip(5, Hat, ArmorType, CostumeHeadTop, CostumeHeadTop),
@@ -163,7 +162,7 @@ namespace Uninarok.World.Tests
             foreach (var slot in occupied.Keys) Assert.IsTrue(EquipSlots.IsSpecial(slot), $"{slot}");
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void WornAmmo_IsInTheAmmoSlot()
         {
             _rig.Client.Deliver(new INVENTORY_LIST_NORMAL(Hex("00" + Normal(3, Arrow, AmmoType, 100, AmmoMask))));
@@ -177,7 +176,7 @@ namespace Uninarok.World.Tests
 
         // ---- onde cabe (FR-6) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Accepts_TheSlotsOfTheItemLocation()
         {
             ListEquip(Equip(5, Knife, WeaponType, HandRight), Equip(6, Bow, WeaponType, HandRight | HandLeft),
@@ -191,7 +190,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { EquipSlot.HeadTop }, Accepted(model, Item(9)));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Accepts_NoSlot_ForAWornItem()
         {
             ListEquip(Equip(5, Knife, WeaponType, HandRight, HandRight));
@@ -201,7 +200,7 @@ namespace Uninarok.World.Tests
 
         // ---- versão (PLAN-0027 4.4) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Sync_ChangesOnlyWithTheInventoryVersion()
         {
             ListEquip(Equip(5, Knife, WeaponType, HandRight, HandRight));
@@ -220,7 +219,7 @@ namespace Uninarok.World.Tests
 
         // ---- aba, minimizado e o que se lembra (FR-11) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void Defaults_AreEquipTab_AndOpen()
         {
             var model = new EquipmentWindowModel(_prefs);
@@ -228,7 +227,7 @@ namespace Uninarok.World.Tests
             Assert.IsEmpty(_warnings);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void TabAndCollapsed_AreRemembered()
         {
             var model = new EquipmentWindowModel(_prefs);
@@ -244,7 +243,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((1, true), (again.Tab, again.Collapsed));
         }
 
-        [Ignore("pending T3.2")]
         [TestCase(-1)]
         [TestCase(2)]
         public void SelectTab_OutOfRange_GoesBackToTheDefault(int tab)
@@ -256,7 +254,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _prefs.Tab);
         }
 
-        [Ignore("pending T3.2")]
         [TestCase(-1)]
         [TestCase(2)]
         public void UnreadablePref_FallsBackToTheDefault_WithOneWarning(int tab)

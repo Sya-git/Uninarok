@@ -21,7 +21,6 @@ namespace Uninarok.World
         const byte EquipSucceeded = 0;
         const byte IdentifySucceeded = 0;
         const int IdentifySkill = 40; // MC_IDENTIFY
-        const uint AmmoLocation = 0x8000; // EQP_AMMO (PLAN-0027 E1)
 
         /// <summary>Uma posição por índice do servidor, a partir de <see cref="FirstIndex"/>; nula: vazia.</summary>
         readonly InventoryItem?[] _entries = new InventoryItem?[Capacity];
@@ -322,13 +321,14 @@ namespace Uninarok.World
         void OnAmmoEquipped(in ARROW_EQUIP p)
         {
             if (!TryGet(p.Index, out var ammo)) return;
+            uint ammoSlot = EquipSlots.Mask(EquipSlot.Ammo);
             foreach (var entry in _entries)
             {
                 if (!entry.HasValue) continue;
                 var item = entry.GetValueOrDefault();
-                if (item.Index != p.Index && item.WornAt == AmmoLocation) Change(item.With(wornAt: 0u));
+                if (item.Index != p.Index && item.WornAt == ammoSlot) Change(item.With(wornAt: 0u));
             }
-            Change(ammo.With(wornAt: AmmoLocation));
+            Change(ammo.With(wornAt: ammoSlot));
         }
 
         void OnFavorite(in ITEM_FAVORITE_ACK p)
