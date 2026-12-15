@@ -91,7 +91,7 @@ Nenhum assembly novo.
 | `Scripts/World/OwnCharacter.cs`, `Combat/OwnCombat.cs`, `Skills/OwnSkillUse.cs`, `WorldSession.cs` | alterados | idem |
 | `Scripts/UI/RoColorText.cs` | novo | `Uninarok.UI` |
 | `Scripts/World/UI/Npc/NpcDialogBinder.cs`, `NpcTextBoxView.cs`, `NpcMenuView.cs`, `NpcInputView.cs`, `NpcIllustrationView.cs`, `NpcIllustrationCache.cs`, `NpcSkin.cs` | novos | `Uninarok.World.UI` (+ referência a `Uninarok.ClientData`) |
-| `UI/Npc/NpcDialog.uss`, `NpcTextBox.uxml`, `NpcIllustration.uxml` | novos (emenda T7.1: o `.uss` saiu de `Scripts/World/UI/Npc/`) | |
+| `UI/Npc/NpcDialog.uss`, `NpcTextBox.uxml`, `NpcIllustration.uxml`, `NpcMenu.uxml`, `NpcMenuRow.uxml` | novos (emenda T7.1 e T7.2: o `.uss` saiu de `Scripts/World/UI/Npc/`) | |
 | `Scripts/World/UI/UiWorldBinder.cs` | `public UiEscapeStack Escape` (também usado pela 0022) | idem |
 | `Scripts/World/View/WorldInputActions.inputactions` | ações `DialogSpace`, `DialogUp`, `DialogDown` no mapa `World` | |
 | `Editor/RoImport/Editor/Ui/RoNpcSkinImporter.cs`, `RoNpcIllustrationImporter.cs` | novos | `Uninarok.RoImport.Editor` |
@@ -241,7 +241,7 @@ Satisfies FR-3 a FR-7, FR-10.
 - A área de arrasto é o fundo/borda de cada bloco (o `UiDragMover` só inicia no próprio alvo); os rótulos decorativos usam `PickingMode.Ignore`.
 - **Ilustração:** elemento no fundo da `HudLayer` (`SendToBack`), `PickingMode.Ignore`, sem arrasto. Posição: 0 inferior esquerdo, 1 inferior centro, 2 inferior direito, 3 e 4 centro.
 
-**UXML** (emenda T7.1): a moldura de cada vista é um `.uxml` em `UI/Npc/` (`NpcTextBox.uxml`, `NpcIllustration.uxml`), clonado pela vista, que o põe na `HudLayer` e liga eventos e dados (`Q<>` por nome); o `NpcButton` é um `[UxmlElement]` declarado nos `.uxml` (o rótulo de reserva vem de lá e o código o tira quando há imagem no `NpcSkin`). Os `.uxml` são campos do `NpcDialogBinder` (`TextBoxTree`, `IllustrationTree`), ligados na cena Bootstrap; `NpcDialog.uss` fica na mesma pasta.
+**UXML** (emendas T7.1 e T7.2): a moldura de cada vista é um `.uxml` em `UI/Npc/` (`NpcTextBox.uxml`, `NpcIllustration.uxml`, `NpcMenu.uxml`; as opções do menu, itens dinâmicos, são clonadas de `NpcMenuRow.uxml`), clonado pela vista, que o põe na `HudLayer` e liga eventos e dados (`Q<>` por nome); o `NpcButton` é um `[UxmlElement]` declarado nos `.uxml` (o rótulo de reserva vem de lá e o código o tira quando há imagem no `NpcSkin`). Os `.uxml` são campos do `NpcDialogBinder` (`TextBoxTree`, `IllustrationTree`, `MenuTree`, `MenuRowTree`), ligados na cena Bootstrap; `NpcDialog.uss` fica na mesma pasta.
 
 ### 4.6 `NpcDialogBinder`
 

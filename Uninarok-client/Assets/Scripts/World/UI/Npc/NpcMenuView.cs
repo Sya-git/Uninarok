@@ -6,7 +6,7 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0028 FR-5, FR-10; PLAN-0028 4.5. O menu da conversa: as opções em uma lista com rolagem e os botões OK e
+    // SPEC-0028 FR-5, FR-10; PLAN-0028 4.5. O menu da conversa (NpcMenu.uxml): as opções em uma lista com rolagem e os botões OK e
     // Cancelar. Arrastável pelo fundo e pela borda, sem título nem X, com a posição lembrada. Só exibe o que recebe e
     // repassa a escolha: as opções chegam já formatadas, e o teclado é do NpcDialogBinder. Thread principal.
     internal sealed class NpcMenuView
@@ -19,38 +19,33 @@ namespace Uninarok.World.UI
 
         readonly VisualElement _box;
         readonly ScrollView _scroll;
+        readonly VisualTreeAsset _rowTree;
         readonly NpcButton _ok, _cancel;
         readonly List<Label> _rows = new List<Label>();
         int _selected = -1;
 
-        // layer: a UiRoot.HudLayer; positions: UiRoot.Positions. skin e styles podem ser nulos.
-        public NpcMenuView(VisualElement layer, IWindowPositionStore positions, NpcSkin skin, StyleSheet styles)
+        // layer: a UiRoot.HudLayer; positions: UiRoot.Positions; tree: NpcMenu.uxml; rowTree: NpcMenuRow.uxml. skin e styles
+        // podem ser nulos.
+        public NpcMenuView(VisualElement layer, IWindowPositionStore positions, NpcSkin skin, StyleSheet styles,
+            VisualTreeAsset tree, VisualTreeAsset rowTree)
         {
-            _box = new VisualElement { name = "npc-menu-box" };
-            _box.AddToClassList("npc-box");
-            _box.AddToClassList("npc-menu-box");
-            _box.AddToClassList("ui-blocks-world");
+            if (tree == null) throw new ArgumentNullException(nameof(tree));
+            _rowTree = rowTree ?? throw new ArgumentNullException(nameof(rowTree));
+
+            TemplateContainer template = tree.CloneTree();
+            _box = template.Q("npc-menu-box");
             if (styles != null) _box.styleSheets.Add(styles);
 
-            _scroll = new ScrollView(ScrollViewMode.Vertical) { name = "npc-menu-scroll" };
-            _scroll.AddToClassList("npc-menu-box__scroll");
-            _scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _scroll = _box.Q<ScrollView>("npc-menu-scroll");
             // Nem a rolagem nem as partes da barra pegam o foco: as setas e o Enter são do NpcDialogBinder.
             _scroll.Query<VisualElement>().ForEach(element => element.focusable = false);
-            _box.Add(_scroll);
 
-            // A linha dos botões não pega o ponteiro: o vazio dela é o fundo da caixa, que arrasta.
-            var footer = new VisualElement { name = "npc-menu-footer", pickingMode = PickingMode.Ignore };
-            footer.AddToClassList("npc-box__footer");
-            _box.Add(footer);
-
-            _ok = new NpcButton("npc-menu-ok", "OK", skin != null ? skin.OkNormal : null,
-                skin != null ? skin.OkOver : null, skin != null ? skin.OkPressed : null, Confirm);
-            _cancel = new NpcButton("npc-menu-cancel", "Cancel", skin != null ? skin.CancelNormal : null,
-                skin != null ? skin.CancelOver : null, skin != null ? skin.CancelPressed : null,
-                () => CancelClicked?.Invoke());
-            footer.Add(_ok);
-            footer.Add(_cancel);
+            _ok = _box.Q<NpcButton>("npc-menu-ok");
+            _ok.Init(skin != null ? skin.OkNormal : null, skin != null ? skin.OkOver : null,
+                skin != null ? skin.OkPressed : null, Confirm);
+            _cancel = _box.Q<NpcButton>("npc-menu-cancel");
+            _cancel.Init(skin != null ? skin.CancelNormal : null, skin != null ? skin.CancelOver : null,
+                skin != null ? skin.CancelPressed : null, () => CancelClicked?.Invoke());
 
             layer.Add(_box);
             _box.AddManipulator(new UiDragMover(_box, PositionId, positions, DefaultPosition));
@@ -108,8 +103,8 @@ namespace Uninarok.World.UI
             for (int i = 0; i < options.Count; i++)
             {
                 int index = i;
-                var row = new Label(options[i]) { focusable = false, enableRichText = true };
-                row.AddToClassList("npc-menu-box__row");
+                Label row = _rowTree.CloneTree().Q<Label>();
+                row.text = options[i];
                 row.RegisterCallback<ClickEvent>(e => Clicked(index, e));
                 _rows.Add(row);
                 _scroll.Add(row);

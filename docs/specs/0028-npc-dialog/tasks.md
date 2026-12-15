@@ -147,6 +147,9 @@
 - [x] **T7.1** [core] Migrar a caixa de texto e a ilustração para UXML (emenda de FR-3 e FR-7, plano §4.5): `UI/Npc/NpcTextBox.uxml` e `NpcIllustration.uxml`, `NpcDialog.uss` movido para a mesma pasta, `NpcButton` como `[UxmlElement]`, `TextBoxTree` e `IllustrationTree` no `NpcDialogBinder`; sem mudança de visual nem de comportamento. O menu e a entrada ficam para as tarefas seguintes. (FR-3, FR-7)
   *Done when:* `NpcDialogViewTests` passa e os `.uxml` abrem no UI Builder.
 
+- [x] **T7.2** [core] Migrar o menu para UXML (emenda de FR-5, plano §4.5): `UI/Npc/NpcMenu.uxml` (moldura, lista e botões) e `NpcMenuRow.uxml` (template de cada opção, clonado pelo `NpcMenuView`), `MenuTree` e `MenuRowTree` no `NpcDialogBinder`; sem mudança de visual nem de comportamento. (FR-5)
+  *Done when:* `NpcDialogViewTests` passa e os `.uxml` abrem no UI Builder.
+
 ---
 
 ## Acceptance by the owner (not tasks)

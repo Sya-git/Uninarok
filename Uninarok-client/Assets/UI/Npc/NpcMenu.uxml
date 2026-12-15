@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0028 FR-5, FR-10 (PLAN-0028 4.5): o menu da conversa, instanciado pelo NpcMenuView, que o põe na HudLayer e enche a
+         lista com as linhas de NpcMenuRow.uxml. O fundo e a borda vêm do NpcDialog.uss, sem imagem. -->
+    <Style src="NpcDialog.uss" />
+    <ui:VisualElement name="npc-menu-box" class="npc-box npc-menu-box ui-blocks-world">
+        <ui:ScrollView name="npc-menu-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="npc-menu-box__scroll" />
+        <!-- A linha dos botões não pega o ponteiro: o vazio dela é o fundo da caixa, que arrasta. -->
+        <ui:VisualElement name="npc-menu-footer" picking-mode="Ignore" class="npc-box__footer">
+            <Uninarok.World.UI.NpcButton name="npc-menu-ok" class="npc-button">
+                <ui:Label text="OK" picking-mode="Ignore" class="npc-button__text" />
+            </Uninarok.World.UI.NpcButton>
+            <Uninarok.World.UI.NpcButton name="npc-menu-cancel" class="npc-button">
+                <ui:Label text="Cancel" picking-mode="Ignore" class="npc-button__text" />
+            </Uninarok.World.UI.NpcButton>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

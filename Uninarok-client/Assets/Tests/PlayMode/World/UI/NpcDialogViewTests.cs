@@ -37,7 +37,7 @@ namespace Uninarok.World.PlayTests
         GameObject _go;
         VisualElement _layer;
         StyleSheet _styles;
-        VisualTreeAsset _textTree;
+        VisualTreeAsset _textTree, _menuTree, _menuRowTree;
 
         public override void Setup()
         {
@@ -53,6 +53,8 @@ namespace Uninarok.World.PlayTests
             document.rootVisualElement.Add(_layer);
             _styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Npc/NpcDialog.uss");
             _textTree = Tree("NpcTextBox");
+            _menuTree = Tree("NpcMenu");
+            _menuRowTree = Tree("NpcMenuRow");
         }
 
         // Os .uxml das caixas da conversa (Assets/UI/Npc/).
@@ -64,6 +66,8 @@ namespace Uninarok.World.PlayTests
         {
             binder.Styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Npc/NpcDialog.uss");
             binder.TextBoxTree = Tree("NpcTextBox");
+            binder.MenuTree = Tree("NpcMenu");
+            binder.MenuRowTree = Tree("NpcMenuRow");
             binder.IllustrationTree = Tree("NpcIllustration");
         }
 
@@ -146,7 +150,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator Menu_ClickSelects_DoubleClickAndOkChoose_CancelAsks()
         {
-            var menu = new NpcMenuView(_layer, new Positions(), null, _styles);
+            var menu = new NpcMenuView(_layer, new Positions(), null, _styles, _menuTree, _menuRowTree);
             var chosen = new List<int>();
             int cancelled = 0;
             menu.Chosen += chosen.Add;
@@ -180,7 +184,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator Menu_ArrowsMoveWithoutWrapping_AndKeepTheSelectionVisible()
         {
-            var menu = new NpcMenuView(_layer, new Positions(), null, _styles);
+            var menu = new NpcMenuView(_layer, new Positions(), null, _styles, _menuTree, _menuRowTree);
             menu.Refresh(NpcPrompt.Menu, Options(30));
             yield return Frames();
 
@@ -400,7 +404,7 @@ namespace Uninarok.World.PlayTests
                 {
                     var positions = new WindowPositionStore();
                     var text = new NpcTextBoxView(_layer, positions, null, _styles, _textTree);
-                    var menu = new NpcMenuView(_layer, positions, null, _styles);
+                    var menu = new NpcMenuView(_layer, positions, null, _styles, _menuTree, _menuRowTree);
                     var input = new NpcInputView(_layer, positions, Keyboard(), null, _styles);
                     return new[] { text.Box, menu.Box, input.Box };
                 }

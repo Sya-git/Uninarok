@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0028 FR-5 (PLAN-0028 4.5): uma opção do menu, instanciada pelo NpcMenuView, que escreve o texto e liga o clique. -->
+    <ui:Label focusable="false" enable-rich-text="true" class="npc-menu-box__row" />
+</ui:UXML>
