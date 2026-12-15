@@ -14,7 +14,7 @@ namespace Uninarok.World.UI
     // SPEC-0027 FR-1, FR-5, FR-6, FR-10 a FR-12; PLAN-0027 4.6. Liga a janela Equipamentos ao jogo (objeto da cena Bootstrap):
     // os pedidos da vista vão ao OwnInventory, ao OwnAttributes e à descrição do inventário, e o LateUpdate mantém a vista e o
     // retrato em dia. Aba e minimizado são da vista e do modelo. A janela só nasce na primeira abertura: Root.Windows só vale
-    // depois do Awake do UiRoot. O campo BonusSkin entra com o tipo EquipBonusSkin, na F6. Thread principal.
+    // depois do Awake do UiRoot. Thread principal.
     [DefaultExecutionOrder(973)]
     [DisallowMultipleComponent]
     public sealed class EquipmentBinder : MonoBehaviour
@@ -29,6 +29,7 @@ namespace Uninarok.World.UI
         public InventoryBinder Inventory; // descrição do item vestido
         public StyleSheet Style;          // Equipment.uss
         public EquipmentSkin Skin;        // Data/UI/EquipmentSkin.asset
+        public EquipBonusSkin BonusSkin;  // Data/UI/EquipBonusSkin.asset
         public VisualTreeAsset WindowTree, BonusTree;
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables. Ação e atalhos esperam a tecla (T7.2).
