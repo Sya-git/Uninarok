@@ -128,7 +128,7 @@ namespace Uninarok.RoImport.Core.Catalog.Planning
 
     /// <summary>
     /// Effects (SPEC-0008 FR-6, FR-10; PLAN-0008 4.3.9, OQ-5): one record per sprite in <c>이팩트/</c> by its name relative
-    /// to the folder; <c>emotion</c> also carries the emote ids (action = <c>ET_*</c> id).
+    /// to the folder; <c>emotion</c> also carries the emote ids (the action of each is <see cref="EmoteAction"/>).
     /// <para>Revisão 2026-12-10 (PLAN-0008 D25): mais os sprites de <see cref="ExtraSprites"/>, de fora de <c>이팩트/</c>, cada
     /// um pelo seu stem e com o par da pasta em que a SPEC-0007 já o converte (nenhum asset convertido de novo).</para>
     /// </summary>
@@ -149,6 +149,13 @@ namespace Uninarok.RoImport.Core.Catalog.Planning
         public const string EmoteSet = "emotion";
         /// <summary>The value name prefix of an emote id on the emote set record (<c>emote:ET_SURPRISE</c> = 0).</summary>
         public const string EmoteValuePrefix = "emote:";
+
+        // Revisão 2026-12-15 (PLAN-0008 4.3.9): entre 0 e 14, as ações do emotion.act não estão na ordem dos ids. A ação 4 é
+        // o coração grande (ET_BIGTHROB, 14), e a bandeira (ET_FLAG, 13) é a 14.
+        static readonly int[] FirstActions = { 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 11, 13, 14, 4 };
+
+        /// <summary>A ação do <c>emotion.act</c> que desenha o emote <paramref name="id"/> (<c>ET_*</c>); a partir de 15, o próprio id.</summary>
+        public static int EmoteAction(int id) => id >= 0 && id < FirstActions.Length ? FirstActions[id] : id;
 
         public SpriteCatalogCategory Category => SpriteCatalogCategory.Effects;
         public RoCatalogNeeds Needs => RoCatalogNeeds.Emotes;
@@ -178,7 +185,7 @@ namespace Uninarok.RoImport.Core.Catalog.Planning
                 if (key == EmoteSet)
                 {
                     emoteSet = true;
-                    // Action = emote id (Candidate, sprite-catalog.md §3.10), in id order.
+                    // Os ids, em ordem; a ação de cada um é a de EmoteAction.
                     if (emotes != null)
                         foreach (var e in emotes.Ids.OrderBy(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal))
                             values.Add(RoCatalogValue.Of(EmoteValuePrefix + e.Key, e.Value));

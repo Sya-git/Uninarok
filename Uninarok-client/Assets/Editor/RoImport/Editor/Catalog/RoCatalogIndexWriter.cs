@@ -95,11 +95,11 @@ namespace Uninarok.RoImport.Editor.Catalog
             if (set.record != null)
             {
                 i.EmoteSet = SpriteOf(set.outputs.FirstOrDefault());
-                // Action = emote id (Candidate, sprite-catalog.md §3.10).
+                // A ação não é o id entre 0 e 14 (sprite-catalog.md §3.10).
                 var emotes = set.record.Values.Where(v => v.Name.StartsWith(RoEffectPlanner.EmoteValuePrefix, StringComparison.Ordinal))
                     .Select(v => Int(v.Text)).Distinct().OrderBy(id => id).ToArray();
                 i.EmoteIds = emotes;
-                i.EmoteActions = emotes.ToArray();
+                i.EmoteActions = emotes.Select(RoEffectPlanner.EmoteAction).ToArray();
             }
             return i;
         }
