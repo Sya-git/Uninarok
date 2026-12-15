@@ -328,7 +328,6 @@ namespace Uninarok.World.PlayTests
         // ---- exibição (T4.4) ----
 
         // FR-2: refino e encaixes no nome, na mão direita.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator Knife_Plus7WithThreeSlots_ShowsInTheRightHandOnly()
         {
@@ -343,7 +342,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-4: o arco aparece nas duas mãos.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator TwoHandedItem_ShowsInBothHands()
         {
@@ -355,7 +353,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1, FR-2, FR-3: só duas abas, e um EquipSlotView de cada slot.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator Window_HasOnlyTheTwoTabs_AndOneViewPerSlot()
         {
@@ -371,7 +368,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-3: o chapéu de visual aparece só na aba Especial.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator CostumeHat_ShowsOnlyOnTheSpecialTab()
         {
@@ -389,7 +385,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1, FR-3: o fundo é o da aba.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator Background_FollowsTheTab()
         {
@@ -409,7 +404,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1: minimizar deixa o título; restaurar volta.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator Minimize_HidesTheContent_AndRestores()
         {
@@ -427,7 +421,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-11: a vista abre no estado lembrado.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator RememberedTabAndMinimized_AreApplied()
         {
@@ -440,7 +433,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-7: o que o servidor confirma aparece sem reabrir.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator ServerConfirmation_UpdatesTheSlot()
         {
@@ -458,7 +450,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-10, FR-12: a caixa nasce desmarcada e segue o servidor sem devolver o pedido; o botão do rodapé avisa o clique.
-        [Ignore("pending T4.4")]
         [UnityTest]
         public IEnumerator Footer_ShowEquipStartsUnchecked_AndBonusButtonRaisesBonusClicked()
         {
@@ -481,6 +472,22 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("Bônus de Equip", _view.BonusButton.tooltip);
             yield return Click(_view.BonusButton);
             CollectionAssert.AreEqual(new[] { "bonus" }, _events);
+        }
+
+        // FR-12: o UI Toolkit em execução não desenha o tooltip; o texto aparece junto do ponteiro e some com o rodapé.
+        [UnityTest]
+        public IEnumerator BonusButtonTooltip_ShowsOnHover_AndHidesWithTheFooter()
+        {
+            yield return OpenView();
+            Assert.IsFalse(IsShown(_view.Tooltip));
+
+            Move(_view.BonusButton, _view.BonusButton.worldBound.center);
+            yield return Frames();
+            Assert.IsTrue(IsShown(_view.Tooltip));
+            Assert.AreEqual("Bônus de Equip", _view.Tooltip.text);
+
+            yield return Click(_view.Window.Q<Button>("window-minimize"));
+            Assert.IsFalse(IsShown(_view.Tooltip));
         }
 
         // ---- interação (T4.5) ----
