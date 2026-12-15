@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0026](../0026-inventory-window/spec.md) (inventário, tooltip, descrição), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, arrasto, input), [SPEC-0009](../0009-unit-display/spec.md) (visual do personagem), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |

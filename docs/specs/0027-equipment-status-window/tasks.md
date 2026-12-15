@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **How to use this file**
 - As fases seguem as fases F1 a F7 do plan §7 (`Tn.m`, em que `n` é a fase). A F5 (`Atributos`) depende só da F2 e pode andar em paralelo com a F4; a ordem do arquivo é a sugerida.
@@ -18,7 +18,7 @@
 
 ## Fase 1: Pacotes (F1)
 
-- [ ] **T1.1** [core] Testes primeiro dos nove pacotes da plan §4.1 em `PacketSizeTests`, `PacketDecodeTests` e `OutgoingTests`, com esqueleto (`NotImplementedException`) dos tipos. Cada caso tem `[Ignore("pending T1.2")]` (saída), `[Ignore("pending T1.3")]` (`0x00BD`) ou `[Ignore("pending T1.4")]` (demais). (FR-2, FR-6, FR-8, FR-9, FR-10)
+- [x] **T1.1** [core] Testes primeiro dos nove pacotes da plan §4.1 em `PacketSizeTests`, `PacketDecodeTests` e `OutgoingTests`, com esqueleto (`NotImplementedException`) dos tipos. Cada caso tem `[Ignore("pending T1.2")]` (saída), `[Ignore("pending T1.3")]` (`0x00BD`) ou `[Ignore("pending T1.4")]` (demais). (FR-2, FR-6, FR-8, FR-9, FR-10)
   *Done when:* os nove pacotes têm casos com tamanho e campos da plan §4.1 (`plusASPD` pulado no `0x00BD`), cada um com o `Ignore` da tarefa que o implementa, e o projeto de testes compila.
 
 - [ ] **T1.2** [quick] Pacotes de saída `0x00AB` `UNEQUIP_ITEM` (4 bytes), `0x00BB` `STATUS_UP` (5) e `0x02D8` `CONFIG_SET` (10): structs, constantes em `PacketIds.cs`, linhas no `INDEX.md` e um doc por pacote; remove o `Ignore` dos seus casos. (FR-6, FR-8, FR-10)

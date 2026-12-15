@@ -242,5 +242,27 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0A6F, -1)]
         [TestCase(0x09CD, 8)]
         public void TableMessagePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        // SPEC-0027 (plano 4.1, T1.1): pacotes das janelas de equipamento e atributos.
+        [Test, Ignore("pending T1.2")]
+        public void EquipmentRequestPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<UNEQUIP_ITEM>(0x00AB, 4);
+            AssertDeclared<STATUS_UP>(0x00BB, 5);
+            AssertDeclared<CONFIG_SET>(0x02D8, 10);
+        }
+
+        [Test, Ignore("pending T1.3")]
+        public void StatusInitial_DeclaresItsSize() => AssertDeclared<STATUS_INITIAL>(0x00BD, 44);
+
+        [Test, Ignore("pending T1.4")]
+        public void EquipmentResultPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<STATUS_UP_ACK>(0x00BC, 6);
+            AssertDeclared<STATUS_COST>(0x00BE, 5);
+            AssertDeclared<ARROW_EQUIP>(0x013C, 4);
+            AssertDeclared<STATUS_VALUE>(0x0141, 14);
+            AssertDeclared<CONFIG_NOTIFY>(0x02DA, 3);
+        }
     }
 }
