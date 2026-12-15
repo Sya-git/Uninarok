@@ -216,6 +216,11 @@
     background-color: rgb(205, 220, 245);
 }
 
+.ui-context-menu__item--selected,
+.ui-context-menu__item--selected:hover {
+    background-color: rgb(112, 160, 236);
+}
+
 .ui-context-menu__item--checked {
     border-left-color: rgb(90, 110, 150);
     -unity-font-style: bold;

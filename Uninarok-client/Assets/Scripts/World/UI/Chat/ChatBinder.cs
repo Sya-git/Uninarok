@@ -197,7 +197,9 @@ namespace Uninarok.World.UI.Chat
             }
 
             _announcement = new AnnouncementView(Root.Overlay, AnnouncementTree, Style);
-            Head ??= HeadOfWorld;
+            // Balões e placas ficam acima da cabeça inteira; o emote segue no topo do corpo.
+            UnitHead emoteHead = Head ?? HeadOfWorld;
+            Head ??= OverHeadOfWorld;
             CameraSource ??= () => Camera.main;
             // Antes dos balões, que ficam desenhados por cima das placas.
             _roomPlates = gameObject.AddComponent<RoomPlatesView>();
@@ -205,11 +207,11 @@ namespace Uninarok.World.UI.Chat
             _balloons = gameObject.AddComponent<BalloonsView>();
             _balloons.Init(Root.WorldLayer, BalloonTree, Style, Head, CameraSource);
             _emotes = gameObject.AddComponent<EmoteView>();
-            _emotes.Init(EmoteSprites, Head, CameraSource, World.UnitMaterial);
+            _emotes.Init(EmoteSprites, emoteHead, CameraSource, World.UnitMaterial);
             _view.RecipientsButton.clicked += ShowRecipients;
             _view.DestinationButton.clicked += ShowDestinations;
-            _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
-            _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, RecipientHistory, () => _view.Message.Focus()));
+            _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => FocusAll(_view.Recipient)));
+            _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, RecipientHistory, () => FocusAll(_view.Message)));
             World.WorldLeft += OnWorldLeft;
             World.MapChanged += OnMapChanged;
             if (Input != null) Input.PlayerContextRequested += ShowPlayerMenu;
@@ -382,6 +384,8 @@ namespace Uninarok.World.UI.Chat
 
         bool HeadOfWorld(uint id, Camera camera, out Vector3 head) => UnitHeads.Of(World.Presenter, id, camera, out head);
 
+        bool OverHeadOfWorld(uint id, Camera camera, out Vector3 head) => UnitHeads.Over(World.Presenter, id, camera, out head);
+
         // As unidades do mapa anterior ficaram para trás.
         void OnMapChanged(MapData map)
         {
@@ -489,25 +493,30 @@ namespace Uninarok.World.UI.Chat
         // FR-10: escolher um destinatário preenche o campo e não abre a 1:1 (D12).
         void ShowRecipients()
         {
-            var items = new List<UiMenuItem>();
+            string current = _view.Recipient.value.Trim();
+            // A opção vazia tira o destinatário: a mensagem volta a ser fala.
+            var items = new List<UiMenuItem> { Recipient("\u00a0", string.Empty, current.Length == 0) };
             if (_listened != null)
             {
-                foreach (string name in _listened.Chat.RecentTargets)
-                    items.Add(new UiMenuItem(name, () =>
-                    {
-                        _view.Recipient.value = name;
-                        // Quem escolhe no menu está digitando: a barra continua.
-                        _view.Message.Focus();
-                    }));
+                foreach (string name in _listened.Chat.RecentTargets) items.Add(Recipient(name, name, name == current));
             }
 
-            // FR-11; PLAN-0022 8: a marca fica neste menu, que assim abre mesmo sem destinatários.
-            items.Add(new UiMenuItem("Abrir janela ao receber sussurro", () =>
-            {
-                Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper;
-                _view.Message.Focus();
-            }, Prefs.OpenOnWhisper));
             UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
+        }
+
+        UiMenuItem Recipient(string text, string name, bool selected) => new UiMenuItem(text, () =>
+        {
+            _view.Recipient.value = name;
+            // Quem escolhe no menu está digitando: a barra continua.
+            _view.Message.Focus();
+        }, isSelected: selected);
+
+        // FR-10: o Tab leva ao outro campo já com o texto todo selecionado, para digitar por cima.
+        static void FocusAll(TextField field)
+        {
+            field.Focus();
+            // Pedido de dentro do evento da tecla, o foco só muda depois dele, e a seleção também.
+            field.schedule.Execute(field.SelectAll);
         }
 
         // FR-10: os destinatários que as setas percorrem, do mais antigo ao mais novo (o RecentTargets é o contrário).

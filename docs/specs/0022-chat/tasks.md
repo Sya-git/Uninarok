@@ -243,6 +243,10 @@
 ---
 - [x] **T8.6** [core] A lista de emotes mostra os ícones (5 × 6 por página, rodapé de página), na ordem do cliente original. Plan §4.8. (FR-21)
   *Done when:* `ChatKeyboardPlayTests` da lista passa: 30 ícones na primeira página, Próximo troca de página e o clique envia `EMOTION_REQUEST`.
+- [x] **T8.7** [core] Menu de destinatários com opção vazia e atual destacado, sem a marca de abrir janela; `Tab` seleciona tudo. Plan §4.6. (FR-10, FR-11)
+  *Done when:* `ChatWindowPlayTests` do menu e do `Tab` e `ChatSoundTests` passam.
+- [x] **T8.8** [core] Balão e placa acima da cabeça inteira. Plan §4.7. (FR-9, FR-24)
+  *Done when:* o teste de `HeadProtrusion` passa e a captura do balão sobre um jogador é comparada com a do cliente original.
 
 ## Acceptance by the owner (not tasks)
 
@@ -251,7 +255,7 @@
 - Cores ao vivo com `@kami` e `@kamic`: `0x01C3` vem como o comando escreveu (plan H6).
 - Valores incertos a conferir no cliente original e no jogo: 100 caracteres, 6 abas, 400 linhas, cores, duração do balão e do anúncio (5 s), macros iniciais e abertura da janela 1:1 (spec §6).
 - Listas de falas de Piada Congelante e Escândalo, a serem preenchidas em `ChatSettings` (FR-29).
-- Local da marca "Abrir janela ao receber sussurro" (plan §8, a confirmar).
+- Marca "Abrir janela ao receber sussurro": decidida, vai para a SPEC-0031.
 - Ausência dos comandos de dev no build de release, conferida no jogo (FR-31).
 - No jogo: a seta para cima no campo de mensagem não troca de campo (o teste da T8.1 não reproduziu o teclado real), e no campo do destinatário percorre os contatos (FR-3, FR-10).
 - Lista de emotes (`Alt+L`) e janelas 1:1, sala, macros, balões e placas em UXML comparadas com o cliente original.

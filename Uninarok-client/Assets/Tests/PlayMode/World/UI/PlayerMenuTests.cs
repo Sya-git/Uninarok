@@ -36,7 +36,7 @@ namespace Uninarok.World.PlayTests
             Func<object, object> make = target =>
             {
                 string value = text(target);
-                return value == null ? null : Activator.CreateInstance(itemType, value, (Action)(() => { }), false, true);
+                return value == null ? null : Activator.CreateInstance(itemType, value, (Action)(() => { }), false, true, false);
             };
             var parameter = Expression.Parameter(targetType);
             var body = Expression.Convert(

@@ -49,6 +49,7 @@ Uma só janela tem duas abas. Em `Grupo` o jogador monta um grupo de até 12, v�
 | FR-14 | M | Nas listas de grupo e de amigos, duplo clique em um nome abre a conversa 1:1 (SPEC-0022), e o botão direito abre o menu da linha, que também a oferece. | Duplo clique em um amigo online abre a janela com o nome dele. | Pendente |
 | FR-15 | M | Um cadeado na janela trava as linhas: sem menu, sem conversa 1:1 e sem as ações do menu. A escolha é lembrada. | Com o cadeado fechado, duplo clique repetido num membro não abre conversa. | Pendente |
 | FR-16 | M | Com uma skill de alvo armada, clicar na linha de um membro online a usa nele, com o cadeado aberto ou fechado. | Um Acólito cura um membro clicando na linha, várias vezes seguidas. | Pendente |
+| FR-17 | M | A janela traz a marca "Abrir janela ao receber sussurro" (a opção do FR-11 da SPEC-0022). | Com a marca, o sussurro de alguém novo abre a conversa 1:1. | Pendente |
 
 ## 5. Critérios de sucesso
 

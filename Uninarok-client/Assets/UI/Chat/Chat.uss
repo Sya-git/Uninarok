@@ -285,7 +285,7 @@
     text-shadow: 1px 1px 0 rgb(0, 0, 0);
 }
 
-/* FR-9: os balões de fala. A âncora, sem altura, fica sobre a cabeça; o balão cresce dela para cima, centrado. */
+/* FR-9: os balões de fala. A base da âncora fica sobre a cabeça; o balão cresce dela para cima, centrado. */
 .chat-balloons {
     position: absolute;
     left: 0;
@@ -298,7 +298,9 @@
     position: absolute;
     left: 0;
     top: 0;
-    height: 0;
+    /* Com altura 0 o texto é medido sem espaço e o fundo fica só com o padding. A margem deixa a base no ponto. */
+    height: 200px;
+    margin-top: -200px;
     justify-content: flex-end;
     align-items: center;
 }
@@ -316,7 +318,7 @@
     border-radius: 3px;
 }
 
-/* FR-24: as placas das salas, sobre o dono. A âncora, sem altura, fica sobre a cabeça, como a do balão. */
+/* FR-24: as placas das salas, sobre o dono. A base da âncora fica sobre a cabeça, como a do balão. */
 .chat-room-plates {
     position: absolute;
     left: 0;
@@ -329,7 +331,8 @@
     position: absolute;
     left: 0;
     top: 0;
-    height: 0;
+    height: 200px;
+    margin-top: -200px;
     justify-content: flex-end;
     align-items: center;
 }

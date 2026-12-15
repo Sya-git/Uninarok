@@ -123,7 +123,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- menu de contexto (T4.5) ----
 
-        static object[] NewItem(string text, Action run, bool enabled = true) => new object[] { text, run, false, enabled };
+        static object[] NewItem(string text, Action run, bool enabled = true) => new object[] { text, run, false, enabled, false };
 
         void ShowMenu(Vector2 at, params object[][] items)
         {
@@ -486,6 +486,13 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(before + 1, LinesOf(Conversation()).Count, "o aviso também na 1:1");
         }
 
+        static void AssertAllSelected(TextField field)
+        {
+            var selection = field.textSelection;
+            Assert.AreEqual(0, Mathf.Min(selection.cursorIndex, selection.selectIndex), "FR-10: tudo selecionado");
+            Assert.AreEqual(field.value.Length, Mathf.Max(selection.cursorIndex, selection.selectIndex), "FR-10: tudo selecionado");
+        }
+
         [UnityTest]
         public IEnumerator Tab_AlternatesBetweenRecipientAndMessage()
         {
@@ -495,10 +502,16 @@ namespace Uninarok.World.PlayTests
             message.Focus();
             yield return Frames();
 
+            message.value = "uma frase";
+            recipient.value = "Alice";
             yield return Key(message, '\0', KeyCode.Tab);
             Assert.IsTrue(HasFocus(recipient), "FR-10");
+            yield return Frames(3);
+            AssertAllSelected(recipient);
             yield return Key(recipient, '\0', KeyCode.Tab);
             Assert.IsTrue(HasFocus(message));
+            yield return Frames(3);
+            AssertAllSelected(message);
         }
 
         [UnityTest]
@@ -516,9 +529,19 @@ namespace Uninarok.World.PlayTests
             var texts = MenuTexts.ToList();
             Assert.Less(texts.IndexOf("Bob"), texts.IndexOf("Alice"), "o mais novo primeiro");
             Assert.GreaterOrEqual(texts.IndexOf("Bob"), 0);
+            const string clear = "\u00a0";
+            Assert.AreEqual(0, texts.IndexOf(clear), "a opção vazia");
+            Assert.IsFalse(texts.Contains("Abrir janela ao receber sussurro"), "FR-11: a marca não fica no chat");
+            Assert.IsTrue(Item(clear).ClassListContains("ui-context-menu__item--selected"), "sem destinatário, a vazia");
             yield return Choose("Alice");
 
             Assert.AreEqual("Alice", RecipientField.value);
+            yield return Click(Window.Q<Button>("chat-recipients"));
+            Assert.IsTrue(Item("Alice").ClassListContains("ui-context-menu__item--selected"), "o atual");
+            yield return Choose(clear);
+            Assert.AreEqual(string.Empty, RecipientField.value, "a vazia tira o destinatário");
+            yield return Click(Window.Q<Button>("chat-recipients"));
+            yield return Choose("Alice");
             Assert.IsTrue(Conversation() == null || !Conversation().IsOpen, "D12: não abre a 1:1");
         }
 

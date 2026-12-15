@@ -9,18 +9,21 @@ namespace Uninarok.UI
     /// <summary>Uma opção do <see cref="UiContextMenu"/>.</summary>
     public readonly struct UiMenuItem
     {
-        public UiMenuItem(string text, Action run, bool isChecked = false, bool enabled = true)
+        public UiMenuItem(string text, Action run, bool isChecked = false, bool enabled = true, bool isSelected = false)
         {
             Text = text;
             Run = run;
             IsChecked = isChecked;
             Enabled = enabled;
+            IsSelected = isSelected;
         }
 
         internal string Text { get; }
         internal Action Run { get; }
         internal bool IsChecked { get; }
         internal bool Enabled { get; }
+        /// <summary>A opção que vale agora numa lista de valores: sai com o fundo destacado.</summary>
+        internal bool IsSelected { get; }
     }
 
     // SPEC-0022 FR-6, FR-35, FR-36; PLAN-0022 4.6. O menu de contexto, um só por vez, no Overlay do UiRoot. Atrás dele fica um
@@ -125,6 +128,7 @@ namespace Uninarok.UI
             }) { text = item.Text, focusable = false, enableRichText = false };
             button.AddToClassList("ui-context-menu__item");
             if (item.IsChecked) button.AddToClassList("ui-context-menu__item--checked");
+            if (item.IsSelected) button.AddToClassList("ui-context-menu__item--selected");
             button.SetEnabled(item.Enabled);
             return button;
         }

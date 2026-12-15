@@ -14,23 +14,14 @@ namespace Uninarok.World.PlayTests
     // (T4.1; o de sala, T6.1).
     public class ChatSoundTests : ChatPlayFixture
     {
-        const string OpenOnWhisper = "Abrir janela ao receber sussurro";
-
         int Clicks => _sounds.Calls.Count(c => c.Kind == SoundCallKind.PlayUi && c.Cue == _click);
 
-        // A marca fica no menu do botão de destinatários.
-        IEnumerator ToggleTheOption()
-        {
-            yield return Click(Window.Q<Button>("chat-recipients"));
-            yield return Choose(OpenOnWhisper);
-        }
+        // A marca vem com a janela de grupo e amigos (SPEC-0031); aqui se liga a preferência.
+        object ChatPreferences => GetMember(_chat, "Prefs");
 
-        IEnumerator AssertTheOption(bool on, string why)
-        {
-            yield return Click(Window.Q<Button>("chat-recipients"));
-            Assert.AreEqual(on, Item(OpenOnWhisper).ClassListContains(CheckedItemClass), why);
-            yield return Click(Backdrop);
-        }
+        void TurnTheOptionOn() => SetMember(ChatPreferences, "OpenOnWhisper", true);
+
+        bool OptionOn => (bool)GetMember(ChatPreferences, "OpenOnWhisper");
 
         [UnityTest]
         public IEnumerator ButtonSound_PlaysTheCueOfTheSettings_AsAUiSound()
@@ -64,7 +55,7 @@ namespace Uninarok.World.PlayTests
         public IEnumerator NewWhisper_WithTheOptionOn_OpensTheWindowAndPlaysOnce()
         {
             yield return InGameWithChat();
-            yield return ToggleTheOption();
+            TurnTheOptionOn();
             _sounds.Clear();
 
             ReceiveWhisper("Bob", "oi");
@@ -83,7 +74,7 @@ namespace Uninarok.World.PlayTests
         public IEnumerator NewWhisper_WithTheOptionOff_IsSilent_AndOffIsTheDefault()
         {
             yield return InGameWithChat();
-            yield return AssertTheOption(false, "vem desligada");
+            Assert.IsFalse(OptionOn, "vem desligada");
             _sounds.Clear();
 
             ReceiveWhisper("Bob", "oi");
@@ -97,7 +88,7 @@ namespace Uninarok.World.PlayTests
         public IEnumerator Whisper_OfAWindowAlreadyOpen_IsSilent()
         {
             yield return InGameWithChat();
-            yield return ToggleTheOption();
+            TurnTheOptionOn();
             yield return OpenWhisper("Bob");
             _sounds.Clear();
 
@@ -111,12 +102,12 @@ namespace Uninarok.World.PlayTests
         public IEnumerator TheOption_IsRemembered()
         {
             yield return InGameWithChat();
-            yield return ToggleTheOption();
+            TurnTheOptionOn();
 
             yield return RemoveChat();
             yield return AddChat();
 
-            yield return AssertTheOption(true, "lembrada");
+            Assert.IsTrue(OptionOn, "lembrada");
         }
 
         // ---- sala (FR-37) ----
