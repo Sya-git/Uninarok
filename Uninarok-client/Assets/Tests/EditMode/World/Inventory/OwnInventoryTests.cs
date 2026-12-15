@@ -794,5 +794,137 @@ namespace Uninarok.World.Tests
 
             Assert.IsNull(Inventory.IdentifyList);
         }
+
+        // ---- SPEC-0027 FR-2, FR-4, FR-6, FR-7 (PLAN-0027 4.2, 6): retirar, vestir no slot escolhido e munição ----
+
+        const uint Ring = 2601, TwoHanded = 1301;
+        const uint Hands = 0x0022, AccLeft = 0x0008, AccRight = 0x0080, Accessory = AccLeft | AccRight;
+
+        void ArrowEquip(int index) => _rig.Client.Deliver(new ARROW_EQUIP(Hex(Le16(index))));
+
+        static byte[] UnequipBytes(int index) => Hex("AB00" + Le16(index));
+
+        [Test, Ignore("pending T2.2")]
+        public void Unequip_SendsTheIndex_AndChangesNothing()
+        {
+            Fill();
+            int version = Inventory.Version;
+
+            Assert.IsTrue(Inventory.Unequip(6));
+
+            AssertSent(UnequipBytes(6));
+            Assert.AreEqual((version, Body), (Inventory.Version, Item(6).WornAt), "só o servidor retira");
+        }
+
+        [Ignore("pending T2.2")]
+        [TestCase(5, TestName = "Unequip_NotWorn_SendsNothing")]
+        [TestCase(50, TestName = "Unequip_EmptyIndex_SendsNothing")]
+        [TestCase(202, TestName = "Unequip_OutOfRange_SendsNothing")]
+        public void Unequip_Refused(int index)
+        {
+            Fill();
+            int version = Inventory.Version;
+
+            Assert.IsFalse(Inventory.Unequip((ushort)index));
+
+            AssertSent();
+            Assert.AreEqual(version, Inventory.Version);
+        }
+
+        [Test, Ignore("pending T2.2")]
+        public void Unequip_And_EquipAtLocation_OutOfGame_SendNothing()
+        {
+            Fill();
+            ChangeMap();
+            _rig.Client.ClearRecords();
+
+            Assert.IsFalse(Inventory.Unequip(6));
+            Assert.IsFalse(Inventory.Equip(5, Hand));
+
+            AssertSent();
+        }
+
+        [Test, Ignore("pending T2.2")]
+        public void EquipAtLocation_SendsTheChosenSlot_AndChangesNothing()
+        {
+            Fill();
+            Pickup(11, Ring, 1, ArmorType, location: Accessory);
+            _rig.Client.ClearRecords();
+            int version = Inventory.Version;
+
+            Assert.IsTrue(Inventory.Equip(11, AccLeft));
+            Assert.IsTrue(Inventory.Equip(11, AccRight));
+            Assert.IsTrue(Inventory.Equip(5, Hand));
+
+            AssertSent(EquipBytes(11, AccLeft), EquipBytes(11, AccRight), EquipBytes(5, Hand));
+            Assert.AreEqual((version, 0u), (Inventory.Version, Item(11).WornAt), "só o servidor veste");
+        }
+
+        // FR-4: a arma de duas mãos vai com os dois bits e o ack veste nos dois.
+        [Test, Ignore("pending T2.2")]
+        public void EquipAtLocation_TwoHanded_WearsBothSlots()
+        {
+            Pickup(2, TwoHanded, 1, WeaponType, location: Hands);
+            _rig.Client.ClearRecords();
+
+            Assert.IsTrue(Inventory.Equip(2, Hands));
+            AssertSent(EquipBytes(2, Hands));
+
+            EquipAck(2, Hands, 0);
+            Assert.AreEqual(Hands, Item(2).WornAt);
+        }
+
+        [Ignore("pending T2.2")]
+        [TestCase(5, Body, TestName = "EquipAtLocation_OtherSlot_SendsNothing")]
+        [TestCase(5, Hands, TestName = "EquipAtLocation_MoreThanTheItem_SendsNothing")]
+        [TestCase(2, Hand, TestName = "EquipAtLocation_NotEquippable_SendsNothing")]
+        [TestCase(6, Body, TestName = "EquipAtLocation_Worn_SendsNothing")]
+        [TestCase(7, Hand, TestName = "EquipAtLocation_Unidentified_SendsNothing")]
+        [TestCase(8, Body, TestName = "EquipAtLocation_Damaged_SendsNothing")]
+        [TestCase(50, Hand, TestName = "EquipAtLocation_EmptyIndex_SendsNothing")]
+        public void EquipAtLocation_Refused(int index, uint location)
+        {
+            Fill();
+            int version = Inventory.Version;
+
+            Assert.IsFalse(Inventory.Equip((ushort)index, location));
+
+            AssertSent();
+            Assert.AreEqual(version, Inventory.Version);
+        }
+
+        // E2: a munição vestida só chega pelo 0x013C.
+        [Test, Ignore("pending T2.2")]
+        public void ArrowEquip_WearsTheAmmunition_AndRemovesThePreviousOne()
+        {
+            Fill();
+            Pickup(11, Arrow + 1, 50, AmmoType, location: Ammo);
+            int version = Inventory.Version;
+
+            ArrowEquip(3);
+            Assert.AreEqual((Ammo, 0u), (Item(3).WornAt, Item(11).WornAt));
+            Assert.Greater(Inventory.Version, version);
+
+            version = Inventory.Version;
+            ArrowEquip(11);
+            Assert.AreEqual((0u, Ammo), (Item(3).WornAt, Item(11).WornAt));
+            Assert.AreEqual((100, 50), ((int)Item(3).Amount, (int)Item(11).Amount));
+            Assert.AreEqual(Body, Item(6).WornAt, "o resto do equipamento fica");
+            Assert.Greater(Inventory.Version, version);
+        }
+
+        [Ignore("pending T2.2")]
+        [TestCase(50, TestName = "ArrowEquip_EmptyIndex_ChangesNothing")]
+        [TestCase(202, TestName = "ArrowEquip_OutOfRange_ChangesNothing")]
+        public void ArrowEquip_UnknownIndex(int index)
+        {
+            Fill();
+            ArrowEquip(3);
+            int version = Inventory.Version;
+
+            ArrowEquip(index);
+
+            Assert.AreEqual((version, Ammo), (Inventory.Version, Item(3).WornAt));
+        }
     }
 }

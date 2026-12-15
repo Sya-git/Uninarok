@@ -134,7 +134,16 @@ namespace Uninarok.World
         public bool Equip(ushort index) =>
             TryRequest(index, out var item) && CanWear(item) && _client.Send(new EQUIP_ITEM(index, item.Location));
 
-        /// <summary><see cref="Use"/> ou <see cref="Equip"/> conforme o tipo (FR-10).</summary>
+        /// <summary>
+        /// Pede para vestir no slot escolhido (SPEC-0027 FR-6): <paramref name="location"/> é um subconjunto da
+        /// <c>Location</c> do item. Falso: nada foi enviado.
+        /// </summary>
+        public bool Equip(ushort index, uint location) => throw new NotImplementedException("T2.2");
+
+        /// <summary>Pede para retirar um item vestido (SPEC-0027 FR-6). Falso: nada foi enviado.</summary>
+        public bool Unequip(ushort index) => throw new NotImplementedException("T2.2");
+
+        /// <summary><see cref="Use"/> ou <see cref="Equip(ushort)"/> conforme o tipo (FR-10).</summary>
         public bool Activate(ushort index) => Use(index) || Equip(index);
 
         /// <summary>Ativa o item de menor índice com esse id que se usa ou se veste agora (FR-20).</summary>
