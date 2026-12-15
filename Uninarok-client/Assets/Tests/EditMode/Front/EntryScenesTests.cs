@@ -41,7 +41,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-2, FR-6 ----
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void LoginScene_HasNoDevReference()
         {
             foreach (string path in new[] { LoginScenePath, EntryPrefabPath })
@@ -66,7 +66,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-7 ----
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Scenes_HaveNoCredentials()
         {
             foreach (string path in new[] { LoginScenePath, BootstrapScenePath, EntryPrefabPath })
@@ -83,7 +83,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-4, FR-5 ----
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Scenes_UseTheSameEntryPrefab()
         {
             string entryGuid = GuidOf(EntryPrefabPath);
@@ -139,7 +139,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-4 ----
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Scenes_ReferenceTheSameAssets()
         {
             var login = new HashSet<string>(AssetDatabase.GetDependencies(LoginScenePath, false));

@@ -32,7 +32,7 @@
 - [x] **T2.2** [core] Criar `Assets/Scenes/Login.unity` por `script-execute` (plano §4.3, passo 6): `AssetDatabase.CopyAsset` de `Bootstrap.unity`, abrir a cópia, destruir `Dev Auto Login`, salvar em chamada própria. Resultado: a cena só tem a instância de `Entry`. (FR-2, FR-4, FR-7)
   *Done when:* `Login.unity` existe com GUID próprio; tem só a raiz `Entry` (instância do prefab) e nenhum `DevAutoLogin`; as configurações de cena (render, iluminação) são as da `Bootstrap`.
 
-- [ ] **T2.3** [quick] Remover o `Ignore` de `EntryScenesTests` ligados a T2.1 e T2.2 e rodar só esse grupo. (FR-4, FR-5, FR-7)
+- [x] **T2.3** [quick] Remover o `Ignore` de `EntryScenesTests` ligados a T2.1 e T2.2 e rodar só esse grupo. (FR-4, FR-5, FR-7)
   *Done when:* `LoginScene_HasNoDevReference`, `Scenes_HaveNoCredentials`, `Scenes_UseTheSameEntryPrefab`, `Scenes_ReferenceTheSameAssets` e `EntryPrefab_HasNoMissingScripts_AndNoNullWiring` passam. Se algum falhar, a causa vai para o plano, não para um ajuste no teste.
 
 - [ ] **T2.4** [quick] Atualizar `Tests/EditMode/Networking/DevAutoLoginTests.cs`: `BootstrapScene_ContainsTheDevTools_ButNoCredentials` passa a procurar o `DevAutoLogin` na raiz `Dev Auto Login` e o `NetworkClient` dentro de `Entry`, sem credenciais. (FR-1, FR-7)
