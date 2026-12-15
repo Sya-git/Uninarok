@@ -564,8 +564,13 @@
     width: 320px;
 }
 
+/* Sem a skin, o rodapé simples não tem o que mostrar; com ela, é a borda arredondada de baixo. */
 .skill-cast .ui-window__footer {
     display: none;
+}
+
+.skill-cast .ui-window__footer--skinned {
+    display: flex;
 }
 
 .skill-cast__name {

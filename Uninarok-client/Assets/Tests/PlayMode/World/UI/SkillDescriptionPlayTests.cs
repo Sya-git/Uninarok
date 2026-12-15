@@ -484,6 +484,21 @@ namespace Uninarok.World.PlayTests
             Assert.Greater(clock.worldBound.xMin, window.Q("window-icon").worldBound.xMax, "não fica na borda esquerda");
         }
 
+        // FR-10: o rodapé da skin fecha a janela de conjuração embaixo, como nas outras janelas.
+        [UnityTest]
+        public IEnumerator CastWindow_ShowsTheSkinnedFooter()
+        {
+            yield return OpenSkills();
+            yield return RightClick(CellOf(Heal));
+            yield return Click(Description.ClockButton);
+
+            UiWindow cast = Description.CastWindow;
+            VisualElement footer = cast.Footer;
+            Assert.AreEqual(DisplayStyle.Flex, footer.resolvedStyle.display);
+            Assert.Greater(footer.layout.height, 0f);
+            Assert.AreEqual(cast.layout.height, footer.layout.yMax, 0.5f, "fecha a janela embaixo");
+        }
+
         [UnityTest]
         public IEnumerator Clock_OpensTheCastWindow_WithOneRowPerLevel()
         {
