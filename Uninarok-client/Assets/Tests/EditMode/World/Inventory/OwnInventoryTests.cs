@@ -804,7 +804,7 @@ namespace Uninarok.World.Tests
 
         static byte[] UnequipBytes(int index) => Hex("AB00" + Le16(index));
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Unequip_SendsTheIndex_AndChangesNothing()
         {
             Fill();
@@ -816,7 +816,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((version, Body), (Inventory.Version, Item(6).WornAt), "só o servidor retira");
         }
 
-        [Ignore("pending T2.2")]
         [TestCase(5, TestName = "Unequip_NotWorn_SendsNothing")]
         [TestCase(50, TestName = "Unequip_EmptyIndex_SendsNothing")]
         [TestCase(202, TestName = "Unequip_OutOfRange_SendsNothing")]
@@ -831,7 +830,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(version, Inventory.Version);
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void Unequip_And_EquipAtLocation_OutOfGame_SendNothing()
         {
             Fill();
@@ -844,7 +843,7 @@ namespace Uninarok.World.Tests
             AssertSent();
         }
 
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void EquipAtLocation_SendsTheChosenSlot_AndChangesNothing()
         {
             Fill();
@@ -861,7 +860,7 @@ namespace Uninarok.World.Tests
         }
 
         // FR-4: a arma de duas mãos vai com os dois bits e o ack veste nos dois.
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void EquipAtLocation_TwoHanded_WearsBothSlots()
         {
             Pickup(2, TwoHanded, 1, WeaponType, location: Hands);
@@ -874,7 +873,6 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(Hands, Item(2).WornAt);
         }
 
-        [Ignore("pending T2.2")]
         [TestCase(5, Body, TestName = "EquipAtLocation_OtherSlot_SendsNothing")]
         [TestCase(5, Hands, TestName = "EquipAtLocation_MoreThanTheItem_SendsNothing")]
         [TestCase(2, Hand, TestName = "EquipAtLocation_NotEquippable_SendsNothing")]
@@ -882,6 +880,7 @@ namespace Uninarok.World.Tests
         [TestCase(7, Hand, TestName = "EquipAtLocation_Unidentified_SendsNothing")]
         [TestCase(8, Body, TestName = "EquipAtLocation_Damaged_SendsNothing")]
         [TestCase(50, Hand, TestName = "EquipAtLocation_EmptyIndex_SendsNothing")]
+        [TestCase(5, 0u, TestName = "EquipAtLocation_NoSlot_SendsNothing")]
         public void EquipAtLocation_Refused(int index, uint location)
         {
             Fill();
@@ -894,7 +893,7 @@ namespace Uninarok.World.Tests
         }
 
         // E2: a munição vestida só chega pelo 0x013C.
-        [Test, Ignore("pending T2.2")]
+        [Test]
         public void ArrowEquip_WearsTheAmmunition_AndRemovesThePreviousOne()
         {
             Fill();
@@ -913,7 +912,6 @@ namespace Uninarok.World.Tests
             Assert.Greater(Inventory.Version, version);
         }
 
-        [Ignore("pending T2.2")]
         [TestCase(50, TestName = "ArrowEquip_EmptyIndex_ChangesNothing")]
         [TestCase(202, TestName = "ArrowEquip_OutOfRange_ChangesNothing")]
         public void ArrowEquip_UnknownIndex(int index)

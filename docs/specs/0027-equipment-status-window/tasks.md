@@ -35,7 +35,7 @@
 - [x] **T2.1** [core] Testes primeiro dos acréscimos de `OwnInventoryTests` (plan §6): `Unequip` só em jogo e com índice ocupado; `Equip(index, location)` recusa `Location` fora do subconjunto; `0x013C` veste a munição e tira a anterior; recusa não muda nada. Casos com `[Ignore("pending T2.2")]`. (FR-2, FR-4, FR-6, FR-7)
   *Done when:* os casos existem com o `Ignore` e o projeto compila.
 
-- [ ] **T2.2** [core] `OwnInventory`: `Unequip(index)` (`0x00AB`), `Equip(index, location)` (`0x0998` com o slot), tratador `0x013C` (munição, E2) e `Version` nas mudanças; `Equip(index)` passa a delegar com `item.Location` (plan §4.2), sem alocação nos tratadores. (FR-2, FR-4, FR-6, FR-7)
+- [x] **T2.2** [core] `OwnInventory`: `Unequip(index)` (`0x00AB`), `Equip(index, location)` (`0x0998` com o slot), tratador `0x013C` (munição, E2) e `Version` nas mudanças; `Equip(index)` passa a delegar com `item.Location` (plan §4.2), sem alocação nos tratadores. (FR-2, FR-4, FR-6, FR-7)
   *Done when:* `OwnInventoryTests` passa inteiro; vestir por arrasto num acessório escolhe `ACC_L` ou `ACC_R`; `CanWear` continua igual.
 
 - [ ] **T2.3** [core] `OwnStatus`: `StatusPoints` (`SP_STATUSPOINT` 9), os valores de combate (variáveis 41 a 53) em `SetParameter`, `SetCombat(in STATUS_INITIAL)` e `Reset` (plan §4.3, D2), com os casos de `OwnStatusTests` ampliado no mesmo commit. (FR-9)
