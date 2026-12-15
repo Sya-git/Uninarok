@@ -54,8 +54,9 @@
 - [x] **T4.2** [quick] Adicionar nota no topo de `docs/devtools-commands.md`: `@`, `#`, teclas de debug e HUDs só existem ao abrir `Bootstrap`; `Login` não os tem; os `/` de jogo existem nas duas. Nenhum comando novo. (FR-2, FR-6)
   *Done when:* a nota está no topo do arquivo e cita as duas cenas.
 
-- [ ] **T4.3** [quick] Em `docs/specs/BACKLOG.md`, tirar o item do `DevAutoLogin` em cena de release e o CS1061 de `WorldSoundBinding` (resolvidos para as cenas de entrada); corrigir a linha de `/sit`, `/doridori`, `/bangbang` (são de release). Manter os `/` de dev (`/drop`, `/fx`…). (FR-6)
+- [x] **T4.3** [quick] Em `docs/specs/BACKLOG.md`, tirar o item do `DevAutoLogin` em cena de release e o CS1061 de `WorldSoundBinding` (resolvidos para as cenas de entrada); corrigir a linha de `/sit`, `/doridori`, `/bangbang` (são de release). Manter os `/` de dev (`/drop`, `/fx`…). (FR-6)
   *Done when:* o BACKLOG não tem mais esses dois itens e a linha dos `/` de jogo foi corrigida; os `/` de dev continuam listados.
+  Nota: o item do CS1061 de `WorldSoundBinding` ficou no BACKLOG porque o teste `PlayerScripts_CompileWithoutDevDefine` ainda não existe; a T5.5 confirma se sai.
 
 ## Phase 5: Testes de fluxo e de release
 
