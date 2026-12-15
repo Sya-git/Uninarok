@@ -119,7 +119,11 @@ namespace Uninarok.World.PlayTests
         // ---- montagem ----
 
         static ItemTableAsset.Record Record(uint id, string name, byte slots = 0) =>
-            new ItemTableAsset.Record { Id = id, Name = name, Slots = slots, Icon = -1, UnidentifiedIcon = -1 };
+            new ItemTableAsset.Record
+            {
+                Id = id, Name = name, Slots = slots, Icon = -1, UnidentifiedIcon = -1,
+                Illustration = -1, UnidentifiedIllustration = -1,   // sem sprites: a descrição não carrega ilustração
+            };
 
         T Make<T>(Action<T> fill = null) where T : ScriptableObject
         {
@@ -630,7 +634,6 @@ namespace Uninarok.World.PlayTests
         List<UiWindow> OpenWindows() => _root.HudLayer.panel.visualTree.Query<UiWindow>().Where(w => w.IsOpen).ToList();
 
         // FR-1: abre e fecha.
-        [Ignore("pending T4.6")]
         [UnityTest]
         public IEnumerator ToggleWindow_OpensAndCloses()
         {
@@ -648,7 +651,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6, FR-10: os pedidos da vista vão ao servidor.
-        [Ignore("pending T4.6")]
         [UnityTest]
         public IEnumerator ViewRequests_AreSentToTheServer()
         {
@@ -675,7 +677,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-6: a descrição do item vestido é a janela do inventário.
-        [Ignore("pending T4.6")]
         [UnityTest]
         public IEnumerator RightClick_OpensTheItemDescription()
         {
@@ -692,7 +693,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-11: aba e minimizado valem na janela recriada.
-        [Ignore("pending T4.6")]
         [UnityTest]
         public IEnumerator TabAndMinimized_AreRememberedByANewBinder()
         {
@@ -722,7 +722,6 @@ namespace Uninarok.World.PlayTests
 
         // FR-5: o retrato existe só com a janela aberta e acompanha a troca de chapéu.
         [Category("NeedsData")]
-        [Ignore("pending T4.6")]
         [UnityTest]
         public IEnumerator Portrait_FollowsTheOwnLook_WhileTheWindowIsOpen()
         {
