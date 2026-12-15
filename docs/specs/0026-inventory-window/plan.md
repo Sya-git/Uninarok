@@ -89,7 +89,7 @@ Satisfaz FR-1 a FR-20. Nenhum assembly novo.
 | `Uninarok.RoImport.*` | importador de itens (da 0021); `Editor/RoImport/Core/RoColorCodes.cs` (novo, extraído de `RoSkillClientTables`); `Editor/RoImport/Editor/Ui/RoInventorySkinImporter.cs` (novo) | §4.9 |
 | `Uninarok.World.View` | `WorldInputActions.inputactions` | ação `World/InventoryWindow` |
 | `Uninarok.World.Dev` | remove `DevInventory.cs`; `DevCommandLine.cs`, `WorldDebugView.cs` | §4.10 |
-| Assets | `UI/Inventory/` (`Inventory.uss`, `InventoryWindow.uxml`, `InventorySlot.uxml`); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
+| Assets | `UI/Inventory/` (`Inventory.uss`, `InventoryWindow.uxml`, `InventorySlot.uxml`, `ItemDescriptionWindow.uxml`, `ItemDescriptionLine.uxml`); `Data/UI/InventorySkin.asset` (gerado); cena `Bootstrap` | |
 
 ## 4. Contratos
 
@@ -314,11 +314,12 @@ public sealed class ItemDescriptionWindow : IDisposable
 {
     public const string WindowId = "item.description";
     public ItemDescriptionWindow(UiWindowManager windows, UiSkin skin, InventorySkin inventorySkin, StyleSheet style,
-        ItemDatabase items, ItemIconCache icons, Vector2 position);
+        VisualTreeAsset windowTree, VisualTreeAsset lineTree, ItemDatabase items, ItemIconCache icons, Vector2 position);
     public void Toggle(int key, uint itemId, bool identified, int refine, in ItemCards cards, bool equipment);
 }
 ```
 
+- **UXML da descrição** (emenda T7.5): `ItemDescriptionWindow.uxml` tem o corpo (ilustração e rolagem) e os 4 encaixes; `ItemDescriptionLine.uxml` é o template de cada linha. Os assets ficam em `DescriptionTree` e `DescriptionLineTree` do `InventoryBinder`, e o construtor os recebe depois de `style`. Em código ficam a moldura `UiWindow`, o `HotbarTooltip`, o título, a ilustração, as imagens da skin e os ícones das cartas.
 - **Teclas** (FR-1): ação `World/InventoryWindow` com dois compostos `OneModifier` (`Alt+E`, `Ctrl+E`), lida com `Ui.HotkeysAllowed` (falso com a linha dev aberta ou campo focado). A barra já ignora `E` com `Alt` ou `Ctrl`. A janela nasce na primeira abertura, como a de skills; fecha por X, `Esc` e saída do mundo (base).
 - **Dados de item:** `ItemDatabase.LoadAsync()` e `new ItemIconCache(items)` (0021), do próprio binder, liberados no `OnDestroy` (ONDA-1 §4). Antes de carregar, slots sem ícone; ao carregar, `Refresh`.
 - **Largar** (FR-11, FR-12): trava ligada → nada. `Amount == 1` → `Drop`. Senão `UiDialogs.Amount`; no OK, relê o item: mesmo `ItemId` → `Drop(min(valor, Amount))`; senão nada.

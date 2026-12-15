@@ -13,7 +13,8 @@ namespace Uninarok.World.UI
     /// <summary>
     /// A janela de descrição de um item (SPEC-0026 FR-9; PLAN-0026 4.7): ilustração, nome completo, descrição e, em equipamento
     /// identificado, os quatro encaixes. Uma <see cref="UiWindow"/>, criada e registrada na construção (o binder só a constrói na
-    /// primeira descrição); não fecha junto com o inventário. Thread principal. Alocar ao abrir é aceito (ação do jogador).
+    /// primeira descrição); não fecha junto com o inventário. A hierarquia vem de ItemDescriptionWindow.uxml e de
+    /// ItemDescriptionLine.uxml. Thread principal. Alocar ao abrir é aceito (ação do jogador).
     /// </summary>
     public sealed class ItemDescriptionWindow : IDisposable
     {
@@ -23,6 +24,7 @@ namespace Uninarok.World.UI
         readonly InventorySkin _skin;
         readonly ItemDatabase _items;
         readonly ItemIconCache _icons;
+        readonly VisualTreeAsset _lineTree;
 
         readonly UiWindow _window;
         readonly Label _title;
@@ -42,8 +44,11 @@ namespace Uninarok.World.UI
         /// <param name="windows">gerenciador onde a janela é registrada (o do <c>UiRoot</c>)</param>
         /// <param name="position">posição inicial, em pixels de painel</param>
         public ItemDescriptionWindow(UiWindowManager windows, UiSkin skin, InventorySkin inventorySkin, StyleSheet style,
-            ItemDatabase items, ItemIconCache icons, Vector2 position)
+            VisualTreeAsset windowTree, VisualTreeAsset lineTree, ItemDatabase items, ItemIconCache icons, Vector2 position)
         {
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            if (lineTree == null) throw new ArgumentNullException(nameof(lineTree));
+            _lineTree = lineTree;
             _windows = windows ?? throw new ArgumentNullException(nameof(windows));
             _items = items ?? throw new ArgumentNullException(nameof(items));
             _icons = icons;
@@ -56,26 +61,17 @@ namespace Uninarok.World.UI
             if (style != null) _window.styleSheets.Add(style);
             _title = _window.Q<Label>("window-title");
 
-            var body = new VisualElement { name = "item-desc-body" };
-            body.AddToClassList("item-desc__body");
+            TemplateContainer template = windowTree.CloneTree();
+            VisualElement body = template.Q("item-desc-body");
+            _cardRow = template.Q("item-desc-cards");
             _window.Content.Add(body);
-
-            _illustration = new VisualElement { name = "item-desc-illustration" };
-            _illustration.AddToClassList("item-desc__illustration");
-            body.Add(_illustration);
-
-            _scroll = new ScrollView(ScrollViewMode.Vertical) { name = "item-desc-scroll" };
-            _scroll.AddToClassList("item-desc__scroll");
-            _scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-            body.Add(_scroll);
-
-            _cardRow = new VisualElement { name = "item-desc-cards" };
-            _cardRow.AddToClassList("item-desc__cards");
             _window.Content.Add(_cardRow);
+            _illustration = body.Q("item-desc-illustration");
+            _scroll = body.Q<ScrollView>("item-desc-scroll");
 
             // O tooltip vive dentro da própria janela, que é quem limita a posição dele.
             _tooltip = new HotbarTooltip(_window);
-            for (int i = 0; i < ItemCards.Count; i++) NewCardSlot(i);
+            for (int i = 0; i < ItemCards.Count; i++) BindCardSlot(i);
 
             _windows.Add(_window, position);
             _windows.Closed += OnClosed;
@@ -141,8 +137,7 @@ namespace Uninarok.World.UI
         {
             while (_lines.Count < lines.Count)
             {
-                var label = new Label { enableRichText = true };
-                label.AddToClassList("item-desc__line");
+                Label label = _lineTree.CloneTree().Q<Label>();
                 _lines.Add(label);
                 _scroll.contentContainer.Add(label);
             }
@@ -195,19 +190,14 @@ namespace Uninarok.World.UI
             }
         }
 
-        void NewCardSlot(int index)
+        void BindCardSlot(int index)
         {
-            var slot = new VisualElement { name = "item-desc-card-" + index };
-            slot.AddToClassList("item-desc__card");
-            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
-            icon.AddToClassList("item-desc__card-icon");
-            slot.Add(icon);
+            VisualElement slot = _cardRow.Q("item-desc-card-" + index);
             slot.RegisterCallback<PointerEnterEvent>(evt => HoverCard(index, evt.position));
             slot.RegisterCallback<PointerMoveEvent>(evt => HoverCard(index, evt.position));
             slot.RegisterCallback<PointerLeaveEvent>(_ => _tooltip.Hide());
             _cardSlots[index] = slot;
-            _cardIcons[index] = icon;
-            _cardRow.Add(slot);
+            _cardIcons[index] = slot.Q(className: "item-desc__card-icon");
         }
 
         void HoverCard(int index, Vector2 panelPosition) =>

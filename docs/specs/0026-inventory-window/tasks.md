@@ -146,6 +146,9 @@
 - [x] **T7.4** [core] Migrar a janela de inventário para UXML (emenda de FR-3, plano §4.6): `UI/Inventory/InventoryWindow.uxml` e `InventorySlot.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-3)
   *Done when:* os testes PlayMode da janela passam e os dois `.uxml` abrem no UI Builder.
 
+- [x] **T7.5** [core] Migrar a janela de descrição de item para UXML (emenda de FR-9, plano §4.7): `UI/Inventory/ItemDescriptionWindow.uxml` e `ItemDescriptionLine.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-9)
+  *Done when:* `ItemDescriptionPlayTests` passa e os dois `.uxml` abrem no UI Builder.
+
 ---
 
 ## Aceitação do responsável (não são tarefas)

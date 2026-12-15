@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0026 FR-9 (PLAN-0026 4.7): uma linha da descrição de item, instanciada pelo ItemDescriptionWindow num pool. -->
+    <Style src="Inventory.uss" />
+    <ui:Label enable-rich-text="true" class="item-desc__line" />
+</ui:UXML>

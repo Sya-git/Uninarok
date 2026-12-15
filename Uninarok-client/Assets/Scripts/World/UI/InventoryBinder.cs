@@ -33,6 +33,8 @@ namespace Uninarok.World.UI
         public InventorySkin Skin;        // Data/UI/InventorySkin.asset
         public VisualTreeAsset WindowTree;   // UI/Inventory/InventoryWindow.uxml
         public VisualTreeAsset SlotTree;     // UI/Inventory/InventorySlot.uxml
+        public VisualTreeAsset DescriptionTree;       // UI/Inventory/ItemDescriptionWindow.uxml
+        public VisualTreeAsset DescriptionLineTree;   // UI/Inventory/ItemDescriptionLine.uxml
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
@@ -160,7 +162,8 @@ namespace Uninarok.World.UI
             if (_description != null || windows == null || _items == null) return _description;
 
             Vector2 size = PanelSize();
-            return _description = new ItemDescriptionWindow(windows, Root.Skin, Skin, Style, _items, _icons,
+            return _description = new ItemDescriptionWindow(windows, Root.Skin, Skin, Style, DescriptionTree,
+                DescriptionLineTree, _items, _icons,
                 new Vector2(DescriptionXRatio * size.x, DefaultYRatio * size.y));
         }
 

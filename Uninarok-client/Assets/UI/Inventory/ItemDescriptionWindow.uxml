@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0026 FR-9 (PLAN-0026 4.7): o conteúdo da janela de descrição de item, levado pelo código para o conteúdo de uma
+         UiWindow. Aqui está o estilo sem imagem; o código põe a ilustração, os encaixes do InventorySkin e os ícones das
+         cartas. As linhas da descrição vêm de ItemDescriptionLine.uxml. -->
+    <Style src="Inventory.uss" />
+    <ui:VisualElement name="item-desc-body" class="item-desc__body">
+        <ui:VisualElement name="item-desc-illustration" class="item-desc__illustration" />
+        <ui:ScrollView name="item-desc-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="item-desc__scroll" />
+    </ui:VisualElement>
+    <ui:VisualElement name="item-desc-cards" class="item-desc__cards">
+        <ui:VisualElement name="item-desc-card-0" class="item-desc__card item-desc__card--plain">
+            <ui:VisualElement picking-mode="Ignore" class="item-desc__card-icon" />
+        </ui:VisualElement>
+        <ui:VisualElement name="item-desc-card-1" class="item-desc__card item-desc__card--plain">
+            <ui:VisualElement picking-mode="Ignore" class="item-desc__card-icon" />
+        </ui:VisualElement>
+        <ui:VisualElement name="item-desc-card-2" class="item-desc__card item-desc__card--plain">
+            <ui:VisualElement picking-mode="Ignore" class="item-desc__card-icon" />
+        </ui:VisualElement>
+        <ui:VisualElement name="item-desc-card-3" class="item-desc__card item-desc__card--plain">
+            <ui:VisualElement picking-mode="Ignore" class="item-desc__card-icon" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
