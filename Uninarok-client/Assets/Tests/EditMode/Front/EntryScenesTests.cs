@@ -206,7 +206,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-3 ----
 
-        [Test, Ignore("pending T3.1")]
+        [Test]
         public void BuildSettings_ListOnlyLogin_FirstAndEnabled()
         {
             EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
