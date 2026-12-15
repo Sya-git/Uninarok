@@ -4,7 +4,7 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-5, FR-6, FR-11, FR-22, FR-32; PLAN-0022 4.5, 4.6, 4.8. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
+    // SPEC-0022 FR-5, FR-6, FR-11, FR-22, FR-32, FR-38; PLAN-0022 4.5, 4.6, 4.8. As preferências do chat, lembradas neste computador. Lidas uma vez: quem
     // pergunta é o chat a cada frame.
     public sealed class PlayerPrefsChatPrefs : IChatPrefs
     {
@@ -14,6 +14,7 @@ namespace Uninarok.World.UI.Chat
         public const string TabsKey = "Uninarok.chat.tabs";
         public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
         public const string MacrosKey = "Uninarok.chat.macros";
+        public const string LockedKey = "Uninarok.chat.locked";
         /// <summary>FR-19: prefixo dos liga e desliga e volumes.</summary>
         public const string OptionPrefix = "Uninarok.chat.";
         /// <summary>FR-22: a casa 0 é o Alt+1; a 9, o Alt+0.</summary>
@@ -25,6 +26,7 @@ namespace Uninarok.World.UI.Chat
         float _height = PlayerPrefs.GetFloat(HeightKey, 0f);
         bool _hidden = PlayerPrefs.GetInt(HiddenKey, 0) != 0;
         bool _openOnWhisper = PlayerPrefs.GetInt(OpenWhisperKey, 0) != 0;
+        bool _locked = PlayerPrefs.GetInt(LockedKey, 0) != 0;
 
         string[] _macros;
 
@@ -70,6 +72,18 @@ namespace Uninarok.World.UI.Chat
             {
                 _openOnWhisper = value;
                 PlayerPrefs.SetInt(OpenWhisperKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>FR-38: o cadeado fechado; vem aberto.</summary>
+        internal bool Locked
+        {
+            get => _locked;
+            set
+            {
+                _locked = value;
+                PlayerPrefs.SetInt(LockedKey, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }

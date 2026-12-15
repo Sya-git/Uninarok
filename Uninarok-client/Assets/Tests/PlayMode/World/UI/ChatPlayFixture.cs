@@ -39,7 +39,7 @@ namespace Uninarok.World.PlayTests
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         // O que o responsável tiver guardado volta no fim.
-        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.openWhisper" };
+        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.openWhisper", "Uninarok.chat.locked" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
         static readonly string[] TextKeys =
         {
@@ -216,7 +216,8 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "Input", _input);
             SetMember(_chat, "Root", _root);
             SetMember(_chat, "Ui", _ui);
-            SetMember(_chat, "Style", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat.uss"));
+            SetMember(_chat, "Style", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat/Chat.uss"));
+            SetMember(_chat, "WindowTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/ChatWindow.uxml"));
             var skin = type.GetField("Skin", Any);
             if (skin != null) skin.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatSkin.asset", skin.FieldType));
             if (_settings != null) type.GetField("Settings", Any)?.SetValue(_chat, _settings);

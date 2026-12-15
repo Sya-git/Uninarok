@@ -70,6 +70,12 @@ namespace Uninarok.World.UI.Chat
             Show();
         }
 
+        /// <summary>FR-38: a engrenagem abre o menu da aba que está na tela.</summary>
+        public void OpenActiveMenu(Vector2 position)
+        {
+            if (_log != null) OpenMenu(Active, position);
+        }
+
         void OpenMenu(int index, Vector2 position)
         {
             // Pela aba, não pelo índice: o menu e a caixa de nome agem depois.

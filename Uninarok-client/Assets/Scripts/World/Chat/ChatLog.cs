@@ -88,7 +88,7 @@ namespace Uninarok.World.Chat
 
         readonly List<ChatTab> _tabs = new List<ChatTab>(MaxTabs)
         {
-            new ChatTab("Conversa", ChatCategory.Talk | ChatCategory.Whisper | ChatCategory.Notice | ChatCategory.Item),
+            new ChatTab("Público", ChatCategory.Talk | ChatCategory.Whisper | ChatCategory.Notice | ChatCategory.Item),
             new ChatTab("Batalha", ChatCategory.Item | ChatCategory.Exp | ChatCategory.SkillFail),
         };
 

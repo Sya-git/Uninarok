@@ -38,8 +38,10 @@ namespace Uninarok.World.UI.Chat
         public OwnInput Input;
         public UiRoot Root;
         public UiWorldBinder Ui;
-        /// <summary><c>UI/Chat.uss</c>.</summary>
+        /// <summary><c>UI/Chat/Chat.uss</c>.</summary>
         public StyleSheet Style;
+        /// <summary><c>UI/Chat/ChatWindow.uxml</c>: a moldura da janela do chat (FR-1, D17).</summary>
+        public VisualTreeAsset WindowTree;
         /// <summary><c>Data/UI/ChatSkin.asset</c>.</summary>
         public ChatSkin Skin;
         /// <summary><c>Data/UI/ChatSettings.asset</c>.</summary>
@@ -135,9 +137,9 @@ namespace Uninarok.World.UI.Chat
 
         void Start()
         {
-            if (World == null || Root == null || Ui == null)
+            if (World == null || Root == null || Ui == null || WindowTree == null)
             {
-                Debug.LogWarning("[World] chat binder without world, UI root or world UI binder: the chat is not shown");
+                Debug.LogWarning("[World] chat binder without world, UI root, world UI binder or window UXML: the chat is not shown");
                 enabled = false;
                 return;
             }
@@ -150,11 +152,14 @@ namespace Uninarok.World.UI.Chat
                 ? Settings.Heights
                 : ChatSettings.DefaultHeights;
             float height = Prefs.Height > 0f ? ClampHeight(Prefs.Height) : _heights[0];
-            _view = new ChatWindowView(Root.HudLayer, Root.Positions, Style, Skin, height);
+            _view = new ChatWindowView(Root.HudLayer, Root.Positions, WindowTree, Style, Skin, height);
+            _view.Locked = Prefs.Locked;
             _tabs = new ChatTabs(_view, Root.Dialogs, Prefs);
             _view.HeightButton.clicked += CycleHeight;
-            _view.ResizeHandle.AddManipulator(new ChatHeightDrag(() => _view.Height,
-                dragged => _view.Resize(ClampHeight(dragged)), SaveHeight));
+            _view.ResizeHandle.AddManipulator(new ChatHeightDrag(() => _view.Height, DragHeight, SaveHeight));
+            _view.ModeButton.clicked += ToggleChatMode;
+            _view.GearButton.clicked += () => _tabs.OpenActiveMenu(_view.GearButton.worldBound.position);
+            _view.LockButton.clicked += () => _view.Locked = Prefs.Locked = !_view.Locked;
             _heightAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(HeightActionName) : null;
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, Style, Send, SentLines);
@@ -208,6 +213,7 @@ namespace Uninarok.World.UI.Chat
             ReadScrollKeys();
             ReadAltKeys();
             _view.Shown = Ui.InGame && WindowVisible;
+            UpdateBar();
         }
 
         void LateUpdate()
@@ -215,6 +221,27 @@ namespace Uninarok.World.UI.Chat
             // O Reset do histórico não avisa: a janela percebe que a aba ficou vazia.
             if (_listened != null && _listened.Chat.Log.Tabs[_tabs.Active].Lines.Count == 0) _view.Clear();
             if (MustRefocus()) _view.Message.Focus();
+            UpdateBar();
+        }
+
+        // FR-2, FR-38: no modo do Enter a barra e o ícone só acendem enquanto se digita nela. Só compara referências.
+        void UpdateBar()
+        {
+            VisualElement focused = FocusedTextField();
+            bool typing = AlwaysFocused || focused == _view.Message || focused == _view.Recipient;
+            _view.BarShown = typing;
+            _view.ChatMode = typing;
+        }
+
+        // FR-38: o mesmo que o /bm. Saindo do sempre focado o campo perde o foco, para a barra se esconder.
+        void ToggleChatMode()
+        {
+            bool wasAlwaysFocused = AlwaysFocused;
+            Send("/bm", null);
+            if (!wasAlwaysFocused) return;
+
+            _view.Message.Blur();
+            _view.Recipient.Blur();
         }
 
         // FR-33; PLAN-0022 4.5: no modo sempre focado o foco volta ao campo, sem tirá-lo de um diálogo, de outro campo nem de
@@ -400,6 +427,12 @@ namespace Uninarok.World.UI.Chat
             SaveHeight();
         }
 
+        // FR-38: com o cadeado fechado a borda não muda a altura; o F10 e o botão continuam.
+        void DragHeight(float height)
+        {
+            if (!_view.Locked) _view.Resize(ClampHeight(height));
+        }
+
         float ClampHeight(float height)
         {
             float smallest = float.MaxValue, largest = float.MinValue;
@@ -427,12 +460,20 @@ namespace Uninarok.World.UI.Chat
             if (_listened != null)
             {
                 foreach (string name in _listened.Chat.RecentTargets)
-                    items.Add(new UiMenuItem(name, () => _view.Recipient.value = name));
+                    items.Add(new UiMenuItem(name, () =>
+                    {
+                        _view.Recipient.value = name;
+                        // Quem escolhe no menu está digitando: a barra continua.
+                        _view.Message.Focus();
+                    }));
             }
 
             // FR-11; PLAN-0022 8: a marca fica neste menu, que assim abre mesmo sem destinatários.
-            items.Add(new UiMenuItem("Abrir janela ao receber sussurro",
-                () => Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper, Prefs.OpenOnWhisper));
+            items.Add(new UiMenuItem("Abrir janela ao receber sussurro", () =>
+            {
+                Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper;
+                _view.Message.Focus();
+            }, Prefs.OpenOnWhisper));
             UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
         }
 
@@ -452,7 +493,7 @@ namespace Uninarok.World.UI.Chat
         // SPEC-0037 habilitam grupo e clã.
         void ShowDestinations() => UiContextMenu.Show(_view.DestinationButton.worldBound.position, new[]
         {
-            new UiMenuItem("Enviar p/ todos", null, isChecked: true),
+            new UiMenuItem("Enviar p/ todos", () => _view.Message.Focus(), isChecked: true),
             new UiMenuItem("Enviar p/ grupo", null, enabled: false),
             new UiMenuItem("Enviar p/ Clã", null, enabled: false),
         });

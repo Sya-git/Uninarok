@@ -46,7 +46,7 @@ namespace Uninarok.World.PlayTests
         const string ChatFieldClass = "ui-chat-field";
 
         // O que o responsável tiver guardado volta no fim.
-        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden" };
+        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.locked" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
         static readonly string[] TextKeys = { "Uninarok.UI.Window.chat", "Uninarok.UI.Window.chat.emotes",
             "Uninarok.UI.Window.chat.macros", "Uninarok.UI.Window.chat.room.create", "Uninarok.chat.macros" };
@@ -265,6 +265,8 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "Input", _input);
             SetMember(_chat, "Root", _root);
             SetMember(_chat, "Ui", _ui);
+            SetMember(_chat, "Style", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat/Chat.uss"));
+            SetMember(_chat, "WindowTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/ChatWindow.uxml"));
             // A lista de emotes que a cena liga (T5.2); os macros iniciais são comandos dela.
             var emotes = type.GetField("Emotes");
             if (emotes != null) emotes.SetValue(_chat, AssetDatabase.LoadAssetAtPath("Assets/Data/UI/ChatEmotes.asset", emotes.FieldType));
@@ -857,14 +859,15 @@ namespace Uninarok.World.PlayTests
             chat.Input = _input;
             chat.Root = _root;
             chat.Ui = _ui;
-            chat.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat.uss");
+            chat.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Chat/Chat.uss");
             Assert.IsNotNull(chat.Style, "Chat.uss");
+            chat.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/ChatWindow.uxml");
             go.SetActive(true);
             yield return Frames(8);
 
             var window = Window;
             Assert.AreEqual(DisplayStyle.Flex, window.resolvedStyle.display, "visível em jogo");
-            Assert.AreEqual(420f, window.layout.width, 1f);
+            Assert.AreEqual(600f, window.layout.width, 1f);
             Assert.AreEqual(0f, window.layout.x, 1f, "FR-1: à esquerda");
             Assert.AreEqual(_root.HudLayer.layout.height, window.layout.yMax, 1f, "FR-1: embaixo");
             Assert.IsTrue(window.ClassListContains("ui-blocks-world"));

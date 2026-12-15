@@ -51,8 +51,10 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(server.enableRichText);
             Assert.AreEqual("<color=#FF0000>servidor</color>", server.text);
 
-            foreach (VisualElement piece in Window.Q("chat-frame").Children())
-                Assert.IsNotNull(piece.resolvedStyle.backgroundImage.sprite, "moldura do ChatSkin");
+            VisualElement frame = Window.Q("chat-frame");
+            Assert.AreEqual(0, frame.childCount, "FR-1: sem as peças chatwin1_*");
+            Assert.Greater(frame.resolvedStyle.borderLeftWidth, 0f, "borda fina");
+            Assert.Less(frame.resolvedStyle.backgroundColor.a, 1f, "translúcido");
             Assert.IsNotNull(Window.Q("chat-bar").resolvedStyle.backgroundImage.sprite, "barra do ChatSkin");
         }
 
@@ -245,7 +247,7 @@ namespace Uninarok.World.PlayTests
             AddLine("ganhou exp", ChatCategory.Exp, ChatKind.Gain);
             yield return Frames();
             CollectionAssert.Contains(Lines, "fala");
-            CollectionAssert.DoesNotContain(Lines, "ganhou exp", "FR-6: a aba conversa não mostra EXP");
+            CollectionAssert.DoesNotContain(Lines, "ganhou exp", "FR-6: a aba Público não mostra EXP");
 
             yield return Click(TabButton("Batalha"));
             CollectionAssert.Contains(Lines, "ganhou exp");
@@ -254,7 +256,7 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
             CollectionAssert.Contains(Lines, "mais exp", "linha nova entra na aba ativa");
 
-            yield return Click(TabButton("Conversa"));
+            yield return Click(TabButton("Público"));
             CollectionAssert.Contains(Lines, "fala");
             CollectionAssert.DoesNotContain(Lines, "mais exp");
         }
@@ -278,7 +280,7 @@ namespace Uninarok.World.PlayTests
         public IEnumerator Tabs_TheContextMenuCreatesRenamesDeletesAndSetsTheFilters_UpToSix()
         {
             yield return InGameWithChat();
-            yield return TabMenu("Conversa", "Nova aba");
+            yield return TabMenu("Público", "Nova aba");
             yield return AnswerNamePrompt("Extra");
             Assert.AreEqual(3, Log.Tabs.Count);
             string created = Log.Tabs[2].Name;
@@ -289,13 +291,13 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("Loot", Log.Tabs[2].Name);
             TabButton("Loot");
 
-            yield return Click(TabButton("Conversa"), button: 1);
+            yield return Click(TabButton("Público"), button: 1);
             foreach (string filter in new[] { "Falas", "Sussurros", "Avisos", "Itens e zeny", "EXP", "Falhas de skill" }) Item(filter);
             Assert.IsTrue(Item("Falas").ClassListContains(CheckedItemClass), "marcado");
             Assert.IsFalse(Item("EXP").ClassListContains(CheckedItemClass), "desmarcado");
             yield return Choose("EXP");
             Assert.AreNotEqual(ChatCategory.None, Log.Tabs[0].Filter & ChatCategory.Exp);
-            yield return Click(TabButton("Conversa"));
+            yield return Click(TabButton("Público"));
             AddLine("ganhou exp", ChatCategory.Exp, ChatKind.Gain);
             yield return Frames();
             CollectionAssert.Contains(Lines, "ganhou exp");
@@ -306,11 +308,11 @@ namespace Uninarok.World.PlayTests
 
             for (int i = Log.Tabs.Count; i < ChatLog.MaxTabs; i++)
             {
-                yield return TabMenu("Conversa", "Nova aba");
+                yield return TabMenu("Público", "Nova aba");
                 yield return AnswerNamePrompt("t" + i);
             }
             Assert.AreEqual(ChatLog.MaxTabs, Log.Tabs.Count);
-            yield return Click(TabButton("Conversa"), button: 1);
+            yield return Click(TabButton("Público"), button: 1);
             Assert.IsFalse(Item("Nova aba").enabledSelf, "até 6");
         }
 
@@ -318,11 +320,11 @@ namespace Uninarok.World.PlayTests
         public IEnumerator Tabs_AndTheirFilters_AreRemembered()
         {
             yield return InGameWithChat();
-            yield return TabMenu("Conversa", "Nova aba");
+            yield return TabMenu("Público", "Nova aba");
             yield return AnswerNamePrompt("Extra");
             yield return TabMenu(Log.Tabs[2].Name, "Renomear");
             yield return AnswerNamePrompt("Loot");
-            yield return TabMenu("Conversa", "EXP");
+            yield return TabMenu("Público", "EXP");
             ChatCategory filter = Log.Tabs[0].Filter;
 
             yield return RemoveChat();

@@ -193,7 +193,7 @@ namespace Uninarok.World.Tests
 
             CollectionAssert.AreEqual(new[]
             {
-                ("Conversa", ChatCategory.Talk | ChatCategory.Whisper | ChatCategory.Notice | ChatCategory.Item),
+                ("Público", ChatCategory.Talk | ChatCategory.Whisper | ChatCategory.Notice | ChatCategory.Item),
                 ("Batalha", ChatCategory.Item | ChatCategory.Exp | ChatCategory.SkillFail),
             }, Tabs(log), "FR-6: conversa e batalha");
         }

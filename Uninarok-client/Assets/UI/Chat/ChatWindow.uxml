@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-1, FR-2, FR-5, FR-35, FR-38 (PLAN-0022 4.6, D17): a moldura da janela do chat. As abas e as linhas do
+         histórico são dinâmicas e nascem em código; as imagens vêm do ChatSkin. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement name="chat-window" class="chat-window ui-blocks-world">
+        <ui:VisualElement name="chat-top" picking-mode="Ignore" class="chat-window__top">
+            <ui:VisualElement name="chat-tabs" picking-mode="Ignore" class="chat-window__tabs" />
+            <ui:VisualElement name="chat-icons" picking-mode="Ignore" class="chat-window__icons">
+                <ui:Button name="chat-mode" focusable="false" class="chat-button chat-window__mode" />
+                <ui:Button name="chat-gear" focusable="false" class="chat-button chat-window__gear" />
+                <ui:Button name="chat-lock" focusable="false" class="chat-button chat-window__lock" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="chat-history" picking-mode="Ignore" class="chat-window__history">
+            <ui:VisualElement name="chat-frame" picking-mode="Ignore" class="chat-window__frame" />
+        </ui:VisualElement>
+        <ui:VisualElement name="chat-slot" picking-mode="Ignore" class="chat-window__slot">
+            <ui:VisualElement picking-mode="Ignore" class="chat-window__slot-back" />
+            <ui:VisualElement name="chat-bar" picking-mode="Ignore" class="chat-window__bar">
+                <ui:TextField name="chat-recipient" class="chat-window__recipient" />
+                <ui:Button name="chat-recipients" focusable="false" class="chat-button chat-window__recipients" />
+                <ui:TextField name="chat-message" class="chat-window__message" />
+                <ui:Button name="chat-destination" focusable="false" class="chat-button chat-window__round chat-window__destination" />
+                <ui:Button name="chat-height" focusable="false" class="chat-button chat-window__round chat-window__height" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="chat-resize" class="chat-window__resize" />
+    </ui:VisualElement>
+</ui:UXML>

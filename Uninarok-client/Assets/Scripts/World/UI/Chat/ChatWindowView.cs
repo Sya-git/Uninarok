@@ -8,10 +8,11 @@ using Uninarok.World.Chat;
 
 namespace Uninarok.World.UI.Chat
 {
-    // SPEC-0022 FR-1, FR-3, FR-6, FR-7; PLAN-0022 4.6. A janela do chat: um bloco da HudLayer, fora do UiWindowManager (sem X,
-    // o Esc não a fecha), com as abas, o histórico rolável e os campos de destinatário e mensagem. Arrasta pela borda e pela sobra das faixas; o
-    // histórico fica com o ponteiro, para a roda do mouse. As cores estão no Chat.uss;
-    // as imagens vêm do ChatSkin, e a peça que faltar fica com o desenho do Chat.uss.
+    // SPEC-0022 FR-1, FR-2, FR-3, FR-6, FR-7, FR-38; PLAN-0022 4.6, D17. A janela do chat: um bloco da HudLayer, fora do
+    // UiWindowManager (sem X, o Esc não a fecha), com as abas, os ícones, o histórico rolável e a barra dos campos. A
+    // moldura é o ChatWindow.uxml e o desenho o Chat.uss; aqui ficam os eventos, os dados e o estado. Arrasta pela sobra
+    // das faixas; o histórico fica com o ponteiro, para a roda do mouse. As imagens vêm do ChatSkin, e a peça que faltar
+    // fica com a cor do Chat.uss.
     internal sealed class ChatWindowView
     {
         public const string PositionId = "chat";
@@ -20,11 +21,18 @@ namespace Uninarok.World.UI.Chat
 
         // Passa de qualquer área: o UiDragMover prende o bloco ao pé da tela quando o layout sai (canto inferior esquerdo).
         const float BottomOfTheArea = 100000f;
+        const string BarHiddenClass = "chat-window__bar--hidden";
+        const string LockClosedClass = "chat-window__lock--closed";
+        const string ActiveTabClass = "chat-window__tab--active";
 
         readonly VisualElement _tabs;
         readonly ChatHistoryView _history = new ChatHistoryView();
         readonly AnchoredPositions _positions;
+        readonly ChatSkin _skin;
+        readonly VisualElement _bar;
         UiDragMover _mover;
+        bool _locked;
+        bool _chatMode;
 
         public VisualElement Root { get; }
         public TextField Message { get; }
@@ -32,71 +40,69 @@ namespace Uninarok.World.UI.Chat
         public TextField Recipient { get; }
         /// <summary>FR-10: o botão dos últimos destinatários.</summary>
         public Button RecipientsButton { get; }
-        /// <summary>FR-35: o botão do destino das falas.</summary>
+        /// <summary>FR-35: o botão redondo do destino das falas.</summary>
         public Button DestinationButton { get; }
-        /// <summary>FR-5: o botão que cicla as alturas.</summary>
+        /// <summary>FR-5: o botão redondo que cicla as alturas.</summary>
         public Button HeightButton { get; }
+        /// <summary>FR-38: o ícone do modo de digitação.</summary>
+        public Button ModeButton { get; }
+        /// <summary>FR-38: a engrenagem, o menu da aba ativa.</summary>
+        public Button GearButton { get; }
+        /// <summary>FR-38: o cadeado.</summary>
+        public Button LockButton { get; }
         /// <summary>FR-5: a borda superior, que se arrasta.</summary>
         public VisualElement ResizeHandle { get; }
-        /// <summary>Altura do histórico; a da janela é esta mais a barra e as margens.</summary>
+        /// <summary>Altura do histórico; a da janela é esta mais as abas e a barra.</summary>
         public float Height { get; private set; }
         /// <summary>FR-6: clique numa aba (índice).</summary>
         public event Action<int> TabClicked;
         /// <summary>FR-6: botão direito numa aba (índice e posição no painel).</summary>
         public event Action<int, Vector2> TabMenuRequested;
 
-        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, StyleSheet styles, ChatSkin skin,
-            float height)
+        public ChatWindowView(VisualElement layer, IWindowPositionStore positions, VisualTreeAsset tree, StyleSheet styles,
+            ChatSkin skin, float height)
         {
             _positions = new AnchoredPositions(positions);
-            Root = new VisualElement { name = "chat-window" };
-            Root.AddToClassList("chat-window");
-            Root.AddToClassList("ui-blocks-world");
+            _skin = skin;
+            Root = tree.CloneTree().Q("chat-window");
             if (styles != null) Root.styleSheets.Add(styles);
             Root.style.display = DisplayStyle.None;
 
-            // Sem pegar o ponteiro: o espaço que sobra ao lado das abas ainda arrasta a janela.
-            _tabs = new VisualElement { name = "chat-tabs", pickingMode = PickingMode.Ignore };
-            _tabs.AddToClassList("chat-window__tabs");
-            Root.Add(_tabs);
-
-            var history = new VisualElement { name = "chat-history", pickingMode = PickingMode.Ignore };
-            Root.Add(history);
-            if (skin != null) history.Add(Frame(skin));
-
-            history.Add(_history.Scroll);
+            _tabs = Root.Q("chat-tabs");
+            Root.Q("chat-history").Add(_history.Scroll);
             Height = height;
             _history.Scroll.style.height = height;
 
-            Recipient = CreateField(RecipientMaxLength);
-            Recipient.AddToClassList("chat-window__recipient");
-            // Não rouba o foco do campo.
-            RecipientsButton = new Button { name = "chat-recipients", text = "...", focusable = false };
-            RecipientsButton.AddToClassList("chat-window__recipients");
-            Message = CreateField(MessageMaxLength);
-            // O texto é o destino escolhido; hoje só "todos" pode ser escolhido.
-            DestinationButton = new Button { name = "chat-destination", text = "Todos", focusable = false };
-            DestinationButton.AddToClassList("chat-window__destination");
-            var bar = new VisualElement { name = "chat-bar", pickingMode = PickingMode.Ignore };
-            bar.AddToClassList("chat-window__bar");
-            bar.Add(Recipient);
-            bar.Add(RecipientsButton);
-            bar.Add(Message);
-            bar.Add(DestinationButton);
-            HeightButton = CreateHeightButton(skin);
-            bar.Add(HeightButton);
-            Root.Add(bar);
+            _bar = Root.Q("chat-bar");
+            Recipient = Root.Q<TextField>("chat-recipient");
+            Configure(Recipient, RecipientMaxLength);
+            Message = Root.Q<TextField>("chat-message");
+            Configure(Message, MessageMaxLength);
+            RecipientsButton = Root.Q<Button>("chat-recipients");
+            DestinationButton = Root.Q<Button>("chat-destination");
+            HeightButton = Root.Q<Button>("chat-height");
+            ModeButton = Root.Q<Button>("chat-mode");
+            GearButton = Root.Q<Button>("chat-gear");
+            LockButton = Root.Q<Button>("chat-lock");
+            ResizeHandle = Root.Q("chat-resize");
+
             if (skin != null)
             {
-                Paint(bar, skin.InputMid);
-                Paint(Recipient.Q(TextField.textInputUssName), skin.InputRight);
+                Paint(_bar, skin.InputBar);
+                Paint(Recipient.Q(TextField.textInputUssName), skin.InputLeft);
                 Paint(Message.Q(TextField.textInputUssName), skin.InputRight);
+                Skin(RecipientsButton, skin.RecipientButtonNormal, skin.RecipientButtonOver, skin.RecipientButtonPressed);
+                Skin(DestinationButton, skin.HistoryButtonNormal, skin.HistoryButtonOver, skin.HistoryButtonOver);
+                Skin(HeightButton, skin.OptionsButtonNormal, skin.OptionsButtonOver, skin.OptionsButtonOver);
+                Skin(GearButton, skin.GearNormal, skin.GearOver, skin.GearOver);
             }
 
-            // Por último, para ficar por cima do histórico.
-            ResizeHandle = new VisualElement { name = "chat-resize" };
-            ResizeHandle.AddToClassList("chat-window__resize");
-            Root.Add(ResizeHandle);
+            PaintMode();
+            PaintLock();
+
+            // O clique na janela não tira o foco do campo que está sendo digitado, ou a barra sumiria debaixo do ponteiro
+            // (FR-2). O clique num campo continua focando.
+            Root.RegisterCallback<PointerDownEvent>(KeepTypingFocus, TrickleDown.TrickleDown);
 
             layer.Add(Root);
             AddMover();
@@ -104,10 +110,91 @@ namespace Uninarok.World.UI.Chat
             _history.Hook();
         }
 
+        void KeepTypingFocus(PointerDownEvent evt)
+        {
+            for (var element = evt.target as VisualElement; element != null && element != Root; element = element.parent)
+            {
+                if (element == Message || element == Recipient) return;
+            }
+
+            Root.focusController?.IgnoreEvent(evt);
+        }
+
+        /// <summary>FR-2: a barra de digitação; escondida, a vaga dela fica.</summary>
+        public bool BarShown
+        {
+            get => !_bar.ClassListContains(BarHiddenClass);
+            set => _bar.EnableInClassList(BarHiddenClass, !value);
+        }
+
+        /// <summary>FR-38: o ícone diz que se pode digitar.</summary>
+        public bool ChatMode
+        {
+            get => _chatMode;
+            set
+            {
+                if (value == _chatMode) return;
+
+                _chatMode = value;
+                PaintMode();
+            }
+        }
+
+        /// <summary>FR-38: trava o lugar (o arrasto); a borda de cima é travada por quem a arrasta.</summary>
+        public bool Locked
+        {
+            get => _locked;
+            set
+            {
+                _locked = value;
+                _mover.Enabled = !value;
+                PaintLock();
+            }
+        }
+
+        void PaintMode()
+        {
+            if (_skin != null) PaintIcon(ModeButton, _chatMode ? _skin.ChatModeOn : _skin.ChatModeOff);
+        }
+
+        void PaintLock()
+        {
+            LockButton.EnableInClassList(LockClosedClass, _locked);
+            if (_skin != null) PaintIcon(LockButton, _locked ? _skin.LockClosed : _skin.LockOpen);
+        }
+
+        static void PaintIcon(Button button, Sprite sprite)
+        {
+            if (sprite == null) return;
+
+            button.AddToClassList("chat-button--skinned");
+            Paint(button, sprite);
+        }
+
+        // Normal, sob o ponteiro e apertado; sem a peça normal, fica a cor do Chat.uss.
+        static void Skin(Button button, Sprite normal, Sprite over, Sprite pressed)
+        {
+            if (normal == null) return;
+
+            PaintIcon(button, normal);
+            button.RegisterCallback<PointerEnterEvent>(_ => Paint(button, over));
+            button.RegisterCallback<PointerLeaveEvent>(_ => Paint(button, normal));
+            button.RegisterCallback<PointerDownEvent>(_ => Paint(button, pressed), TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerUpEvent>(_ => Paint(button, over), TrickleDown.TrickleDown);
+        }
+
         /// <summary>Um campo de chat, desta janela ou de uma conversa 1:1.</summary>
         public static TextField CreateField(int maxLength)
         {
-            var field = new TextField { maxLength = maxLength };
+            var field = new TextField();
+            Configure(field, maxLength);
+            return field;
+        }
+
+        // Também para os campos que vêm do UXML.
+        static void Configure(TextField field, int maxLength)
+        {
+            field.maxLength = maxLength;
             field.AddToClassList(UiWorldBinder.ChatFieldClass);
             field.AddToClassList("chat-window__field");
             // Voltar ao campo não pode selecionar o que já estava escrito, senão a tecla seguinte o apaga.
@@ -118,7 +205,6 @@ namespace Uninarok.World.UI.Chat
                 string clean = Clean(evt.newValue);
                 if (clean != evt.newValue) field.SetValueWithoutNotify(clean);
             });
-            return field;
         }
 
         // FR-4: Page Up (-1) e Page Down (1).
@@ -136,6 +222,7 @@ namespace Uninarok.World.UI.Chat
             Root.RemoveManipulator(_mover);
             _positions.Next = moved;
             AddMover();
+            _mover.Enabled = !_locked;
             _positions.Next = null;
         }
 
@@ -150,22 +237,6 @@ namespace Uninarok.World.UI.Chat
         {
             _mover = new UiDragMover(Root, PositionId, _positions, new Vector2(0f, BottomOfTheArea));
             Root.AddManipulator(_mover);
-        }
-
-        // O botão estreito da barra (dialog_btn0 a 2); sem as peças, o desenho do Chat.uss. Não rouba o foco do campo.
-        static Button CreateHeightButton(ChatSkin skin)
-        {
-            var button = new Button { name = "chat-height", focusable = false };
-            button.AddToClassList("chat-window__height");
-            if (skin == null || skin.RecipientButtonNormal == null) return button;
-
-            button.AddToClassList("chat-window__height--skinned");
-            Paint(button, skin.RecipientButtonNormal);
-            button.RegisterCallback<PointerEnterEvent>(_ => Paint(button, skin.RecipientButtonOver));
-            button.RegisterCallback<PointerLeaveEvent>(_ => Paint(button, skin.RecipientButtonNormal));
-            button.RegisterCallback<PointerDownEvent>(_ => Paint(button, skin.RecipientButtonPressed), TrickleDown.TrickleDown);
-            button.RegisterCallback<PointerUpEvent>(_ => Paint(button, skin.RecipientButtonOver), TrickleDown.TrickleDown);
-            return button;
         }
 
         public bool Shown
@@ -192,7 +263,7 @@ namespace Uninarok.World.UI.Chat
             {
                 var button = (Button)_tabs[i];
                 button.text = tabs[i].Name;
-                button.EnableInClassList("chat-window__tab--active", i == active);
+                button.EnableInClassList(ActiveTabClass, i == active);
             }
         }
 
@@ -215,25 +286,6 @@ namespace Uninarok.World.UI.Chat
 
         // `count`: quantas linhas a aba tem, já com esta.
         public void Add(ChatLine line, int count) => _history.Add(line, count);
-
-        // O fundo do histórico (chatwin1_*): as laterais têm largura fixa e o miolo estica.
-        static VisualElement Frame(ChatSkin skin)
-        {
-            var frame = new VisualElement { name = "chat-frame", pickingMode = PickingMode.Ignore };
-            frame.AddToClassList("chat-window__frame");
-            AddPiece(frame, "chat-window__frame-side", skin.WindowLeft);
-            AddPiece(frame, "chat-window__frame-mid", skin.WindowMid);
-            AddPiece(frame, "chat-window__frame-side", skin.WindowRight);
-            return frame;
-        }
-
-        static void AddPiece(VisualElement frame, string style, Sprite sprite)
-        {
-            var piece = new VisualElement { pickingMode = PickingMode.Ignore };
-            piece.AddToClassList(style);
-            Paint(piece, sprite);
-            frame.Add(piece);
-        }
 
         static void Paint(VisualElement element, Sprite sprite)
         {
