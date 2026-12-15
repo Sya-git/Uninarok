@@ -8229,6 +8229,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 78e3a5bf53a6cc6489512bee80be6ca4
+    m_Address: Assets/Audio/se_frog02.wav.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 7909bbefdab79d640884994f29c62e74
     m_Address: Assets/Audio/se_mem1.wav.asset
     m_ReadOnly: 0

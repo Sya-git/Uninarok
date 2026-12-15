@@ -2538,6 +2538,7 @@ MonoBehaviour:
   - se_field_wind_05
   - se_field_wind_06
   - se_frog01
+  - se_frog02
   - se_gas_pushhh
   - se_get_coin
   - se_girl_wowo
@@ -5528,6 +5529,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: facf880aefeed474da5719edcc49f8a8, type: 2}
   - {fileID: 11400000, guid: 224b46096190ece49a041fef3fd77644, type: 2}
   - {fileID: 11400000, guid: 955ef58d428000b45b6db3c3a0e4209f, type: 2}
+  - {fileID: 11400000, guid: 78e3a5bf53a6cc6489512bee80be6ca4, type: 2}
   - {fileID: 11400000, guid: 6b58d219f09f6364ea3b0f13be4fdf91, type: 2}
   - {fileID: 11400000, guid: 513ab9f45d6246b499f5f04b37b7f68d, type: 2}
   - {fileID: 11400000, guid: 86b7c5ea8a1a7bb4b92988e489d89c75, type: 2}
