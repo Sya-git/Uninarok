@@ -48,7 +48,7 @@
 
 ## Phase 4: Documentação
 
-- [ ] **T4.1** [quick] Criar em `docs/editor-tools.md` a seção "Cenas de entrada e builds": qual cena abrir (`Login` = como o jogador vê; `Bootstrap` = desenvolvimento, com auto-login e ferramentas), quais cenas cada perfil lista, e a regra de qual cena entra em cada build. Sem menu novo. (FR-12, FR-3)
+- [x] **T4.1** [quick] Criar em `docs/editor-tools.md` a seção "Cenas de entrada e builds": qual cena abrir (`Login` = como o jogador vê; `Bootstrap` = desenvolvimento, com auto-login e ferramentas), quais cenas cada perfil lista, e a regra de qual cena entra em cada build. Sem menu novo. (FR-12, FR-3)
   *Done when:* a seção existe e nomeia `Login` e `Bootstrap` com suas listas de cenas e, se a T3.2 criou os perfis, `Windows Release` e `Windows Dev`; sem perfis, diz que `Bootstrap` só roda no editor.
 
 - [ ] **T4.2** [quick] Adicionar nota no topo de `docs/devtools-commands.md`: `@`, `#`, teclas de debug e HUDs só existem ao abrir `Bootstrap`; `Login` não os tem; os `/` de jogo existem nas duas. Nenhum comando novo. (FR-2, FR-6)

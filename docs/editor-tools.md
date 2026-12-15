@@ -93,3 +93,21 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 |---|---|
 | `Dev Login Credentials...` | Guarda o login de dev nas preferências do editor, fora do repositório. |
 | `Regenerate Hercules Packet Table` | Regera a tabela de tamanhos de pacote a partir do JSON. |
+
+## Cenas de entrada e builds
+
+Duas cenas de entrada, ambas instâncias do prefab `Entry` (`Assets/Prefabs/Entry/Entry.prefab`):
+
+| Cena | Para quê |
+|---|---|
+| `Assets/Scenes/Login.unity` | Como o jogador vê: só o `Entry`. Abra esta para testar o fluxo de release. |
+| `Assets/Scenes/Bootstrap.unity` | Desenvolvimento: o `Entry` mais o objeto `Dev Auto Login` (auto-login e ferramentas de dev). |
+
+Perfis de build (`Assets/Settings/Build Profiles/`), pela janela Build Profiles do Unity:
+
+| Perfil | Development Build | Cenas da build |
+|---|---|---|
+| `Windows Release` | desligado | a lista global: só `Login` |
+| `Windows Dev` | ligado | própria: `Bootstrap`, depois `Login` |
+
+Regra: a lista global de cenas (`ProjectSettings/EditorBuildSettings.asset`) tem só `Login`, primeira e habilitada. Assim, toda build sem perfil de dev é de release. A `Bootstrap` entra só no perfil `Windows Dev`. Nenhum menu novo.
