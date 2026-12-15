@@ -206,6 +206,22 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(window.IsOpen, "e reabre");
         }
 
+        // FR-9: com a skin, o rodapé (borda arredondada de baixo) aparece como nas outras janelas, com a altura da imagem.
+        [UnityTest]
+        public IEnumerator Window_ShowsTheSkinnedFooter()
+        {
+            Store(KnifeIndex, Knife, Weapon);
+            _binder.ShowDescription(Knife);
+            yield return Frames();
+
+            VisualElement footer = Description.Window.Footer;
+            Assert.IsTrue(footer.ClassListContains("ui-window__footer--skinned"), "o skin do projeto tem o rodapé");
+            Assert.AreEqual(DisplayStyle.Flex, footer.resolvedStyle.display);
+            Assert.Greater(footer.layout.height, 0f);
+            Assert.AreEqual(footer.layout.yMin, Description.Window.Q("window-content").layout.yMax, 0.5f, "logo abaixo do conteúdo");
+            Assert.AreEqual(Description.Window.layout.height, footer.layout.yMax, 0.5f, "fecha a janela embaixo");
+        }
+
         // FR-9: a arma com 1 carta mostra a carta (nome no tooltip), os encaixes livres e o que sobra desabilitado.
         [UnityTest]
         public IEnumerator Weapon_WithOneCard_ShowsCardAndFreeSlots()

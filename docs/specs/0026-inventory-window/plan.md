@@ -319,6 +319,7 @@ public sealed class ItemDescriptionWindow : IDisposable
 }
 ```
 
+- **Rodapé da descrição** (emenda T7.7): o rodapé da `UiWindow` aparece com a skin (`.item-desc .ui-window__footer--skinned`, a borda arredondada de baixo, como no inventário); sem skin continua escondido, pois o rodapé simples não teria o que mostrar.
 - **UXML da descrição** (emenda T7.5): `ItemDescriptionWindow.uxml` tem o corpo (ilustração e rolagem) e os 4 encaixes; `ItemDescriptionLine.uxml` é o template de cada linha. Os assets ficam em `DescriptionTree` e `DescriptionLineTree` do `InventoryBinder`, e o construtor os recebe depois de `style`. Em código ficam a moldura `UiWindow`, o `HotbarTooltip`, o título, a ilustração, as imagens da skin e os ícones das cartas.
 - **Teclas** (FR-1): ação `World/InventoryWindow` com dois compostos `OneModifier` (`Alt+E`, `Ctrl+E`), lida com `Ui.HotkeysAllowed` (falso com a linha dev aberta ou campo focado). A barra já ignora `E` com `Alt` ou `Ctrl`. A janela nasce na primeira abertura, como a de skills; fecha por X, `Esc` e saída do mundo (base).
 - **Dados de item:** `ItemDatabase.LoadAsync()` e `new ItemIconCache(items)` (0021), do próprio binder, liberados no `OnDestroy` (ONDA-1 §4). Antes de carregar, slots sem ícone; ao carregar, `Refresh`.

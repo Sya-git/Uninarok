@@ -182,8 +182,13 @@
     width: 300px;
 }
 
+/* Sem a skin, o rodapé simples (32 px cinza) não tem o que mostrar; com ela, é a borda arredondada de baixo. */
 .item-desc .ui-window__footer {
     display: none;
+}
+
+.item-desc .ui-window__footer--skinned {
+    display: flex;
 }
 
 .item-desc__body {

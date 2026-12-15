@@ -152,6 +152,9 @@
 - [x] **T7.6** [core] Migrar a janela de identificação para UXML (emenda de FR-16, plano §4.11): `UI/Inventory/IdentifyWindow.uxml` e `IdentifyRow.uxml`, assets no `InventoryBinder`; sem mudança de visual nem de comportamento. (FR-16)
   *Done when:* `IdentifyWindowPlayTests` passa e os dois `.uxml` abrem no UI Builder.
 
+- [x] **T7.7** [core] Mostrar o rodapé (borda arredondada de baixo) na janela de descrição de item (emenda de FR-9, plano §4.7): `Inventory.uss` deixa de esconder o rodapé quando a skin está aplicada. (FR-9)
+  *Done when:* `ItemDescriptionPlayTests` passa, com o rodapé da skin visível logo abaixo do conteúdo.
+
 ---
 
 ## Aceitação do responsável (não são tarefas)
