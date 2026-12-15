@@ -170,7 +170,7 @@ namespace Uninarok.Front.Tests
 
         // ---- FR-5 ----
 
-        [Test, Ignore("pending T2.1")]
+        [Test]
         public void EntryPrefab_HasNoMissingScripts_AndNoNullWiring()
         {
             GameObject root = PrefabUtility.LoadPrefabContents(EntryPrefabPath);

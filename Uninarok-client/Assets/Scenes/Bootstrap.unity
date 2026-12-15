@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &832575517
+--- !u!1 &1945771680
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,526 +127,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 832575519}
-  - component: {fileID: 832575518}
+  - component: {fileID: 1945771682}
+  - component: {fileID: 1945771681}
   m_Layer: 0
-  m_Name: Global Volume
+  m_Name: Dev Auto Login
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &832575518
+--- !u!114 &1945771681
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 832575517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_IsGlobal: 1
-  priority: 0
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
-  m_SceneObjectReference:
-    m_OverrideState: 0
-    m_Value: {fileID: 0}
---- !u!4 &832575519
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 832575517}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1245332128
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1245332130}
-  - component: {fileID: 1245332129}
-  m_Layer: 0
-  m_Name: Front
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1245332129
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1245332128}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 321f2314b9328ea41bdc9d06a6e729b3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.Front::Uninarok.Front.FrontController
-  Client: {fileID: 1746140160}
-  Root: {fileID: 1246033312}
-  World: {fileID: 1746140161}
-  Skin: {fileID: 11400000, guid: 1b789d94f44e0d94a8d44ad090c63c20, type: 2}
-  UnitMaterial: {fileID: 2100000, guid: 7564f1b793a26a9468149218c26c83af, type: 2}
-  Style: {fileID: 7433441132597879392, guid: a52b2cf75d99eb342a77f1ff6071ec6d, type: 3}
-  loginAsset: {fileID: 9197481963319205126, guid: e7a4c1d93b5f4a2e8c61f0b7d2a95e34, type: 3}
-  serverListAsset: {fileID: 9197481963319205126, guid: 785b7dc461829da4eb047a97db176d94, type: 3}
-  characterSelectAsset: {fileID: 9197481963319205126, guid: 46105cf2fbacc74469c9194514d973a4, type: 3}
-  creationAsset: {fileID: 9197481963319205126, guid: bdd9c7ea39b28334fabc3ff4a694220d, type: 3}
-  pinAsset: {fileID: 9197481963319205126, guid: a0370a160dd10e64ab609991825f06f1, type: 3}
-  loadingAsset: {fileID: 9197481963319205126, guid: 3559dec87654f88419d87253e55dffea, type: 3}
---- !u!4 &1245332130
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1245332128}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1246033311
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1246033314}
-  - component: {fileID: 1246033313}
-  - component: {fileID: 1246033312}
-  - component: {fileID: 1246033315}
-  - component: {fileID: 1246033316}
-  - component: {fileID: 1246033317}
-  - component: {fileID: 1246033318}
-  - component: {fileID: 1246033319}
-  - component: {fileID: 1246033320}
-  - component: {fileID: 1246033321}
-  m_Layer: 0
-  m_Name: UI Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1246033312
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fcf58d872fa625c409a68b966caf9945, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.UI::Uninarok.UI.UiRoot
-  settings: {fileID: 11400000, guid: 6bd27d7d69fb5d942bd46218b846b12c, type: 2}
-  skin: {fileID: 11400000, guid: 15c459c3073810e44b1497072b833d93, type: 2}
-  windowStyles: {fileID: 7433441132597879392, guid: 4853f89f72e70e94aa918c33a3c27889, type: 3}
-  dialogTree: {fileID: 9197481963319205126, guid: a7d6db65ae9f6a54397249b7866741b1, type: 3}
-  contextMenuTree: {fileID: 9197481963319205126, guid: f51860a9742f3024f98a1fb287ed957e, type: 3}
---- !u!114 &1246033313
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: a13fbd265db644d4e93c301f0b84d86b, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
-  m_SortingOrder: 2
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
-  m_GenerateAccessibilityHierarchy: 1
---- !u!4 &1246033314
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1246033315
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e03f50551515c64498df78eaad6a6cd9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.UiWorldBinder
-  Root: {fileID: 1246033312}
-  Input: {fileID: 1746140162}
-  CameraInput: {fileID: 1493915941}
-  World: {fileID: 1746140161}
-  Prompt: {fileID: 1789916484}
---- !u!114 &1246033316
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643aa086c8560834ab98de95de52192f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.SkillWindowBinder
-  World: {fileID: 1746140161}
-  Ui: {fileID: 1246033315}
-  Root: {fileID: 1246033312}
-  Input: {fileID: 1746140162}
-  Style: {fileID: 7433441132597879392, guid: 457611774371a0145b57255d197e17f1, type: 3}
-  SkillSkin: {fileID: 11400000, guid: 708d1a00963999149a0e7f89aa4a5ac1, type: 2}
-  WindowTree: {fileID: 9197481963319205126, guid: 56d3107f48259c1438b1dc54b4ce5598, type: 3}
-  CellTree: {fileID: 9197481963319205126, guid: 4b6fa3a9da1f3c644bd00b573680f5d2, type: 3}
-  RowTree: {fileID: 9197481963319205126, guid: 8c701505d4288dc4087062c0e86a173e, type: 3}
-  DescriptionTree: {fileID: 9197481963319205126, guid: bd002398a27b400581ef1c4416f6bb4e, type: 3}
-  DescriptionLineTree: {fileID: 9197481963319205126, guid: 2c3cc3ff00334822930edd4ca2875675, type: 3}
-  CastTree: {fileID: 9197481963319205126, guid: 66ec6288bc4e487c986e9049018ef780, type: 3}
-  CastRowTree: {fileID: 9197481963319205126, guid: 10be7befd3504344bb5f82877ae5c32a, type: 3}
-  DefaultPositionRatio: {x: 0.25, y: 0.32}
-  Descriptions: {fileID: 11400000, guid: 4ff6b7ac3edc85546951a9f2184bced3, type: 2}
---- !u!114 &1246033317
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ded0e69b64a8ad941b2cdd37fdc44312, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.HotbarBinder
-  World: {fileID: 1746140161}
-  Ui: {fileID: 1246033315}
-  Root: {fileID: 1246033312}
-  Input: {fileID: 1746140162}
-  Style: {fileID: 7433441132597879392, guid: 86dacbd3f43feb144932ae6e25b2de10, type: 3}
-  WindowTree: {fileID: 9197481963319205126, guid: f9bbdf28142e32446b94ea97d050ed6f, type: 3}
-  SlotTree: {fileID: 9197481963319205126, guid: 7a996cbe06530c24eab6384b7c27637f, type: 3}
-  Skin: {fileID: 11400000, guid: 17e6e21670ab62047ab725d4da4c5226, type: 2}
-  Skills: {fileID: 1246033316}
-  Inventory: {fileID: 1246033320}
-  BarsDefaultRatio: {x: 0.5, y: 0.88}
-  ExtrasDefaultOffset: {x: 4, y: 0}
---- !u!114 &1246033318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0887068b790c41f478c27f795450ad7c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.TargetBinder
-  World: {fileID: 1746140161}
-  Input: {fileID: 1746140162}
-  Root: {fileID: 1246033312}
-  Settings: {fileID: 11400000, guid: 22f72c6cf27d3664d8c21c7933eec241, type: 2}
-  Styles: {fileID: 7433441132597879392, guid: da056d62ad1486c4a8141fc0cb8e6fbc, type: 3}
-  NamesTree: {fileID: 9197481963319205126, guid: dc3f1859f620e1b4aa55c3bc6fab5523, type: 3}
-  NameTree: {fileID: 9197481963319205126, guid: 652a989f7357f7f4c984457960f3a274, type: 3}
-  PickupTree: {fileID: 9197481963319205126, guid: da12f106a15cba44fa43e1f57b116a04, type: 3}
---- !u!114 &1246033319
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ba246f0f549f6d44be73b39050f2487, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.NpcDialogBinder
-  World: {fileID: 1746140161}
-  Input: {fileID: 1746140162}
-  Root: {fileID: 1246033312}
-  Ui: {fileID: 1246033315}
-  Skin: {fileID: 11400000, guid: 4f3d71e6241fc68479569a5da9881419, type: 2}
-  Styles: {fileID: 7433441132597879392, guid: 5336f7360414204498f8646620d483a5, type: 3}
-  TextBoxTree: {fileID: 9197481963319205126, guid: 524d1dfdb8b62414cad0c204477ad196, type: 3}
-  MenuTree: {fileID: 9197481963319205126, guid: 98a11a204564aae459fcdaca52ca1417, type: 3}
-  MenuRowTree: {fileID: 9197481963319205126, guid: 52aad29abe9c6cb4caa0adc6f0a6db07, type: 3}
-  InputTree: {fileID: 9197481963319205126, guid: 5833135b84e0ab445a1a606040d5e239, type: 3}
-  IllustrationTree: {fileID: 9197481963319205126, guid: c63fcc2eb7bf0fb42b234e7cf65192ba, type: 3}
---- !u!114 &1246033320
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 19e05d1e09962d247a3acc33310ebb8e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.InventoryBinder
-  World: {fileID: 1746140161}
-  Ui: {fileID: 1246033315}
-  Root: {fileID: 1246033312}
-  Input: {fileID: 1746140162}
-  Style: {fileID: 7433441132597879392, guid: 78bea7a939247f84aae90c00490f81ce, type: 3}
-  Skin: {fileID: 11400000, guid: 33ac385271e85924188521d12a172776, type: 2}
-  WindowTree: {fileID: 9197481963319205126, guid: 212fc6ce80a49e04684b7b45d9e7fef0, type: 3}
-  SlotTree: {fileID: 9197481963319205126, guid: 528cd98d8a580ee44997562d278964a1, type: 3}
-  DescriptionTree: {fileID: 9197481963319205126, guid: 66ab23e2e7883284a859b3a70d74fe50, type: 3}
-  DescriptionLineTree: {fileID: 9197481963319205126, guid: e7a38be0515a0494f838e09b8d3178ad, type: 3}
-  IdentifyTree: {fileID: 9197481963319205126, guid: 0b8e595a1b87f48449e70bbc23f31797, type: 3}
-  IdentifyRowTree: {fileID: 9197481963319205126, guid: 668d5cb4075d3d046805e1ef8a82b09f, type: 3}
---- !u!114 &1246033321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1246033311}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 182a784f0c7e8dc469ef78c8b2471f5e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Chat.ChatBinder
-  World: {fileID: 1746140161}
-  Input: {fileID: 1746140162}
-  Root: {fileID: 1246033312}
-  Ui: {fileID: 1246033315}
-  Style: {fileID: 7433441132597879392, guid: 503b45a96f0d7ca4a9c27ae3070c9692, type: 3}
-  WindowTree: {fileID: 9197481963319205126, guid: e76906c3a4c12c94189932017be75704, type: 3}
-  WhisperTree: {fileID: 9197481963319205126, guid: 3ad6a3f039a18c4488fd85001bb71bc8, type: 3}
-  RoomTree: {fileID: 9197481963319205126, guid: bb8b7eecb9f890d489479f511d99713e, type: 3}
-  RoomCreateTree: {fileID: 9197481963319205126, guid: a9f6f4c6e2255394095f5b1e0d6c0d30, type: 3}
-  MacroTree: {fileID: 9197481963319205126, guid: 2b66dbbfc5e32d745bd690bee5ac2376, type: 3}
-  EmoteListTree: {fileID: 9197481963319205126, guid: 12671eb915e458442a0b6ebb463ccc2d, type: 3}
-  AnnouncementTree: {fileID: 9197481963319205126, guid: af715cd2e29c6c742909d99472280a6e, type: 3}
-  BalloonTree: {fileID: 9197481963319205126, guid: c7d3ec6001d591444901579e639f350f, type: 3}
-  RoomPlateTree: {fileID: 9197481963319205126, guid: 31c11ce6cab951d43aba2235a7767b11, type: 3}
-  Skin: {fileID: 11400000, guid: b2dee7c389e409a41beee9e9ee03a23f, type: 2}
-  Settings: {fileID: 11400000, guid: 8960e260b59753445bb0852c86b71e8c, type: 2}
-  Emotes: {fileID: 11400000, guid: d550229154442df4780d40d06daf1423, type: 2}
---- !u!1001 &1493915939
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: field of view
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: far clip plane
-      value: 150
-      objectReference: {fileID: 0}
-    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: near clip plane
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: orthographic size
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 170359940159051975, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_CullingMask.m_Bits
-      value: 4294967039
-      objectReference: {fileID: 0}
-    - target: {fileID: 1151774573695607686, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 30.641777
-      objectReference: {fileID: 0}
-    - target: {fileID: 1151774573695607686, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -25.711504
-      objectReference: {fileID: 0}
-    - target: {fileID: 1151774573695607686, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.90630776
-      objectReference: {fileID: 0}
-    - target: {fileID: 1151774573695607686, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.42261836
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3669057235107945916, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4416736352841079822, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 30.641777
-      objectReference: {fileID: 0}
-    - target: {fileID: 4416736352841079822, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -25.711504
-      objectReference: {fileID: 0}
-    - target: {fileID: 4416736352841079822, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.9063078
-      objectReference: {fileID: 0}
-    - target: {fileID: 4416736352841079822, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.42261833
-      objectReference: {fileID: 0}
-    - target: {fileID: 4952571225937370758, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-      propertyPath: m_Name
-      value: RoCameraRig
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
---- !u!114 &1493915940 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4288263929943799242, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-  m_PrefabInstance: {fileID: 1493915939}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 74f74352934d9b44c8f5f5d6afb6fbf2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.CameraRig::Uninarok.CameraRig.RoCamera
---- !u!114 &1493915941 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2128607020957558974, guid: 33ff29edaccde4541b0a93ce3d58256a, type: 3}
-  m_PrefabInstance: {fileID: 1493915939}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 649b93a6f5723ea4099e38558a71c70c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.CameraRig::Uninarok.CameraRig.RoCameraInput
---- !u!1 &1746140156
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1746140158}
-  - component: {fileID: 1746140160}
-  - component: {fileID: 1746140159}
-  - component: {fileID: 1746140161}
-  - component: {fileID: 1746140163}
-  - component: {fileID: 1746140162}
-  - component: {fileID: 1746140164}
-  m_Layer: 0
-  m_Name: Bootstrap
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1746140158
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 644.0646, y: 282.3248, z: 636.43524}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1746140159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
+  m_GameObject: {fileID: 1945771680}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7b24c56f031e09347b1a3c4d324421d7, type: 3}
@@ -662,155 +158,13 @@ MonoBehaviour:
   hairStyle: 1
   jobClass: 0
   sex: 1
---- !u!114 &1746140160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0efebfcbb8c5cf64c936a7958bb7321a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.Networking::Uninarok.Networking.Client.NetworkClient
-  loginHost: 127.0.0.1
-  loginPort: 6900
-  maxPacketsPerFrame: 256
-  tracePackets: 1
-  keepRunningInBackground: 1
-  settings:
-    ConnectSeconds: 15
-    ReplySeconds: 15
-    MapLoadSeconds: 60
-    MapKeepaliveSeconds: 10
-    CharacterKeepaliveSeconds: 12
-    PinPushGraceSeconds: 1
-    PinReplySeconds: 3
---- !u!114 &1746140161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3aadf8935269aa34c9d38d64adcc0ea5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.WorldBootstrap
-  CameraRig: {fileID: 1493915940}
-  Settings: {fileID: 11400000, guid: 2fedfc7384612594eb7b2f18cc7af076, type: 2}
-  Combat: {fileID: 11400000, guid: 78817477a6a7bc84d888d68e2a02ecb9, type: 2}
-  Skills: {fileID: 11400000, guid: e30eb00ac4674a3c9c27d749542846cf, type: 2}
-  UnitMaterial: {fileID: 2100000, guid: 7564f1b793a26a9468149218c26c83af, type: 2}
-  Effects: {fileID: 11400000, guid: 5873cbfa98370c24493f89e0cbf20050, type: 2}
---- !u!114 &1746140162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 718b8c78048fa3e47abb84037003847a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.OwnInput
-  World: {fileID: 1746140161}
-  Cursor: {fileID: 1746140163}
-  Mouse: {fileID: 1746140164}
-  Actions: {fileID: -944628639613478452, guid: 7f707d7dbcb9f88408c8cab198029f8f, type: 3}
-  CameraInput: {fileID: 1493915941}
---- !u!114 &1746140163
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9a73893e5f632fd4294c58718ea071f0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.CellCursor
-  Material: {fileID: 2100000, guid: e47c3fb2fce8aef4fb8dc81110c5da0b, type: 2}
---- !u!114 &1746140164
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746140156}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 739f35e64f69dc540996e1ce1b19731d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.MouseCursor
-  Animation: {fileID: 11400000, guid: e8491cf275c58b949ab7c9932b597291, type: 2}
---- !u!1 &1789916483
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1789916486}
-  - component: {fileID: 1789916485}
-  - component: {fileID: 1789916484}
-  - component: {fileID: 1789916487}
-  m_Layer: 0
-  m_Name: Restart Prompt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1789916484
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789916483}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e5625a7ea8d57e49aa677b21ff26603, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.RestartPromptView
-  World: {fileID: 1746140161}
---- !u!114 &1789916485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789916483}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: a13fbd265db644d4e93c301f0b84d86b, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: c9742f489cf23d348997450bc5ace8d2, type: 3}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
-  m_GenerateAccessibilityHierarchy: 1
---- !u!4 &1789916486
+--- !u!4 &1945771682
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789916483}
+  m_GameObject: {fileID: 1945771680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -819,150 +173,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1931382934 &1789916487
-PanelRenderer:
+--- !u!1001 &2508291975873310781
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1789916483}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 0
-  m_ReflectionProbeUsage: 0
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 0}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  serializedVersion: 1
-  m_PanelSettings: {fileID: 11400000, guid: a13fbd265db644d4e93c301f0b84d86b, type: 2}
-  sourceAsset: {fileID: 9197481963319205126, guid: c9742f489cf23d348997450bc5ace8d2, type: 3}
-  m_ParentUI: {fileID: 0}
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_Position: 0
-  m_GenerateAccessibilityHierarchy: 1
-  m_TrackScreenSpacePosition: 0
-  m_ScreenSpaceOffsetX: 0
-  m_ScreenSpaceOffsetY: 0
---- !u!1 &1829613356
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1829613359}
-  - component: {fileID: 1829613358}
-  - component: {fileID: 1829613357}
-  m_Layer: 0
-  m_Name: Skill Labels
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1829613357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1829613356}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 890c20fd25c2b144d95daed3918c88a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.SkillLabelsView
-  World: {fileID: 1746140161}
-  Styles: {fileID: 7433441132597879392, guid: 0fae68d3df7f66240bb1cab916a7354d, type: 3}
-  LayerTree: {fileID: 9197481963319205126, guid: 7387c37554861d046989dfc4128cd596, type: 3}
-  LabelTree: {fileID: 9197481963319205126, guid: 213bc8d0ba8608d499116c1f8be2ebd7, type: 3}
-  Pool: 32
---- !u!114 &1829613358
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1829613356}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: a13fbd265db644d4e93c301f0b84d86b, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 0}
-  m_SortingOrder: 1
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
-  m_GenerateAccessibilityHierarchy: 1
---- !u!4 &1829613359
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1829613356}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 712436121962011955, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_Name
+      value: Entry
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 996945337441022175, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 832575519}
-  - {fileID: 1746140158}
-  - {fileID: 1493915939}
-  - {fileID: 1789916486}
-  - {fileID: 1829613359}
-  - {fileID: 1246033314}
-  - {fileID: 1245332130}
+  - {fileID: 2508291975873310781}
+  - {fileID: 1945771682}
