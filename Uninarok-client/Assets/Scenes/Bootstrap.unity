@@ -209,6 +209,7 @@ MonoBehaviour:
   loginAsset: {fileID: 9197481963319205126, guid: e7a4c1d93b5f4a2e8c61f0b7d2a95e34, type: 3}
   serverListAsset: {fileID: 9197481963319205126, guid: 785b7dc461829da4eb047a97db176d94, type: 3}
   characterSelectAsset: {fileID: 9197481963319205126, guid: 46105cf2fbacc74469c9194514d973a4, type: 3}
+  creationAsset: {fileID: 9197481963319205126, guid: bdd9c7ea39b28334fabc3ff4a694220d, type: 3}
 --- !u!4 &1245332130
 Transform:
   m_ObjectHideFlags: 0

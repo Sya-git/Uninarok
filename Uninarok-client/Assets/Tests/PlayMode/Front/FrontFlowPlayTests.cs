@@ -82,6 +82,7 @@ namespace Uninarok.Front.PlayTests
             _front.LoginAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/Login.uxml");
             _front.ServerListAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/ServerList.uxml");
             _front.CharacterSelectAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/CharacterSelect.uxml");
+            _front.CreationAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Front/Creation.uxml");
             var messages = ScriptableObject.CreateInstance<ClientMessageTable>();
             _created.Add(messages);
             messages.Texts = new string[882];

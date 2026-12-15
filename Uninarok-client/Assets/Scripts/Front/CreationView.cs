@@ -14,18 +14,13 @@ namespace Uninarok.Front
 {
     // SPEC-0023 FR-13, FR-14; PLAN-0023 4.11. Criação de personagem, por cima da seleção: as escolhas ficam no CreationModel e o
     // personagem é desenhado por um CharacterPortraits de uma célula. As posições são as das imagens do cliente original
-    // (janela de 794x422 sobre o fundo de 997x626). Peça nula: estilo simples.
+    // (janela de 794x422 sobre o fundo de 997x626) e estão no Creation.uxml. Peça nula: estilo simples.
     internal sealed class CreationView
     {
         const string InvalidNameMessage = "O nome precisa ter de 4 a 23 caracteres.";
         const string SelectedClass = "front-create__choice--selected";
         const int Directions = 8;
         const int NameMaxLength = 23;   // o campo do fio; o CreationModel confere os bytes
-        const int StyleColumns = 4;
-        const float StyleLeft = 596f, StyleTop = 56f, StyleStepX = 39f, StyleStepY = 38f;
-        const int ColourColumns = 5;
-        const float ColourLeft = 616f, ColourTop = 304f, ColourStepX = 28f, ColourStepY = 27f;
-        const float PortraitLeft = 442f, PortraitTop = 107f;   // põe os pés no pedestal desenhado na janela
 
         readonly NetworkFlow _flow;
         readonly UiDialogs _dialogs;
@@ -59,8 +54,9 @@ namespace Uninarok.Front
         // Fechada por cancelamento, sucesso ou saída da seleção.
         internal event Action Closed;
 
+        // O template é o TemplateContainer de Creation.uxml.
         internal CreationView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin, Material unitMaterial,
-            Func<ClientMessageTable> messages, Func<AddressablesUnitAssetSource> source)
+            Func<ClientMessageTable> messages, Func<AddressablesUnitAssetSource> source, VisualElement template)
         {
             _flow = flow;
             _dialogs = dialogs;
@@ -71,104 +67,67 @@ namespace Uninarok.Front
             bool hasSkin = skin != null;
 
             // Cobre a seleção inteira: nenhum clique chega à grade.
-            Root = new VisualElement { name = "front-creation" };
-            Root.AddToClassList("front-create");
+            Root = template.Q("front-creation");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
-            Root.Add(LoginView.CreateBackground(skin));
+            LoginView.FillBackground(Root.Q("background"), skin);
 
-            var canvas = new VisualElement { name = "canvas" };
-            canvas.AddToClassList("front-create__canvas");
             if (hasSkin && skin.CreationBackdrop != null)
-                canvas.style.backgroundImage = new StyleBackground(skin.CreationBackdrop);
-            Root.Add(canvas);
+                Root.Q("canvas").style.backgroundImage = new StyleBackground(skin.CreationBackdrop);
 
-            var window = new VisualElement { name = "window" };
-            window.AddToClassList("front-create__window");
-            if (hasSkin && skin.CreationWindow != null) window.style.backgroundImage = new StyleBackground(skin.CreationWindow);
-            else window.AddToClassList("front-create__window--plain");
-            canvas.Add(window);
+            VisualElement window = Root.Q("window");
+            if (hasSkin && skin.CreationWindow != null)
+            {
+                window.style.backgroundImage = new StyleBackground(skin.CreationWindow);
+                window.RemoveFromClassList("front-create__window--plain");
+            }
 
-            var title = new Label("Criar personagem") { name = "title", pickingMode = PickingMode.Ignore };
-            title.AddToClassList("front-create__title");
-            window.Add(title);
+            _human = BindRace(window, "race-human", CreationRace.Human, hasSkin ? skin.HumanOff : null, hasSkin ? skin.HumanOn : null);
+            _doram = BindRace(window, "race-doram", CreationRace.Doram, hasSkin ? skin.DoramOff : null, hasSkin ? skin.DoramOn : null);
 
-            _human = CreateRace(window, "race-human", "Humano", CreationRace.Human, 46f,
-                hasSkin ? skin.HumanOff : null, hasSkin ? skin.HumanOn : null);
-            _doram = CreateRace(window, "race-doram", "Doram", CreationRace.Doram, 220f,
-                hasSkin ? skin.DoramOff : null, hasSkin ? skin.DoramOn : null);
-
-            _portrait = new Image { name = "portrait", pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.StretchToFill };
-            _portrait.AddToClassList("front-create__item");
-            Place(_portrait, PortraitLeft, PortraitTop);
+            // O retrato tem o tamanho da célula desenhada pelo CharacterPortraits, então vem das constantes dele.
+            _portrait = window.Q<Image>("portrait");
+            _portrait.scaleMode = ScaleMode.StretchToFill;
             _portrait.style.width = CharacterPortraits.CellWidth;
             _portrait.style.height = CharacterPortraits.CellHeight;
-            window.Add(_portrait);
 
-            Button left = LoginView.CreateButton("rotate-left", "front-create__item", Text(skin, skin?.RotateLeftNormal, "<"),
-                () => Rotate(-1), hasSkin ? skin.RotateLeftNormal : null, hasSkin ? skin.RotateLeftHover : null,
-                hasSkin ? skin.RotateLeftPressed : null);
-            Place(left, 418f, 216f);
-            window.Add(left);
+            BindButton(window, "rotate-left", () => Rotate(-1), hasSkin ? skin.RotateLeftNormal : null,
+                hasSkin ? skin.RotateLeftHover : null, hasSkin ? skin.RotateLeftPressed : null);
+            BindButton(window, "rotate-right", () => Rotate(1), hasSkin ? skin.RotateRightNormal : null,
+                hasSkin ? skin.RotateRightHover : null, hasSkin ? skin.RotateRightPressed : null);
 
-            Button right = LoginView.CreateButton("rotate-right", "front-create__item", Text(skin, skin?.RotateRightNormal, ">"),
-                () => Rotate(1), hasSkin ? skin.RotateRightNormal : null, hasSkin ? skin.RotateRightHover : null,
-                hasSkin ? skin.RotateRightPressed : null);
-            Place(right, 556f, 216f);
-            window.Add(right);
+            _name = window.Q<TextField>("name");
 
-            _name = new TextField { name = "name", maxLength = NameMaxLength };
-            _name.AddToClassList("front-create__name");
-            _name.textEdition.placeholder = "Nome";
-            window.Add(_name);
-
-            _male = CreateSex(window, "sex-male", "M", AccountSex.SEX_MALE, 435f, hasSkin ? skin.MaleOff : null,
+            _male = BindSex(window, "sex-male", AccountSex.SEX_MALE, hasSkin ? skin.MaleOff : null,
                 hasSkin ? skin.MaleHover : null, hasSkin ? skin.MalePressed : null, hasSkin ? skin.MaleOn : null);
-            _female = CreateSex(window, "sex-female", "F", AccountSex.SEX_FEMALE, 501f, hasSkin ? skin.FemaleOff : null,
+            _female = BindSex(window, "sex-female", AccountSex.SEX_FEMALE, hasSkin ? skin.FemaleOff : null,
                 hasSkin ? skin.FemaleHover : null, hasSkin ? skin.FemalePressed : null, hasSkin ? skin.FemaleOn : null);
 
             for (int i = 0; i < _styles.Length; i++)
             {
                 int style = i + 1;
-                var choice = new Choice("style-" + style, style.ToString(), () => Change(model => model.SetHairStyle(style)),
+                Button button = window.Q<Button>("style-" + style);
+                _styles[i] = new Choice(button, () => Change(model => model.SetHairStyle(style)),
                     hasSkin ? skin.HairStyleCellNormal : null, hasSkin ? skin.HairStyleCellHover : null,
                     hasSkin ? skin.HairStyleCellPressed : null, hasSkin ? skin.HairStyleCellSelected : null);
-                Place(choice.Button, StyleLeft + i % StyleColumns * StyleStepX, StyleTop + i / StyleColumns * StyleStepY);
-                var thumbnail = new VisualElement { name = "thumbnail", pickingMode = PickingMode.Ignore };
-                thumbnail.AddToClassList("front-create__thumbnail");
-                choice.Button.Add(thumbnail);
-                window.Add(choice.Button);
-                _styles[i] = choice;
-                _thumbnails[i] = thumbnail;
+                _thumbnails[i] = button.Q("thumbnail");
             }
 
             for (int i = 0; i < _colours.Length; i++)
             {
                 int colour = i;
-                var choice = new Choice("colour-" + colour, colour.ToString(),
-                    () => Change(model => model.SetHairColour(colour)), Piece(skin?.HairColorOff, i),
-                    Piece(skin?.HairColorHover, i), Piece(skin?.HairColorPressed, i), Piece(skin?.HairColorOn, i));
-                Place(choice.Button, ColourLeft + i % ColourColumns * ColourStepX, ColourTop + i / ColourColumns * ColourStepY);
-                window.Add(choice.Button);
-                _colours[i] = choice;
+                _colours[i] = new Choice(window.Q<Button>("colour-" + colour), () => Change(model => model.SetHairColour(colour)),
+                    Piece(skin?.HairColorOff, i), Piece(skin?.HairColorHover, i), Piece(skin?.HairColorPressed, i),
+                    Piece(skin?.HairColorOn, i));
             }
 
-            bool makeSkinned = hasSkin && skin.MakeNormal != null;
-            _make = LoginView.CreateButton("make", "front-create__item", makeSkinned ? string.Empty : "Criar", Confirm,
-                hasSkin ? skin.MakeNormal : null, hasSkin ? skin.MakeHover : null, hasSkin ? skin.MakePressed : null);
-            Place(_make, 506f, 378f);
-            if (makeSkinned)
-            {
-                var caption = new Label("Criar") { pickingMode = PickingMode.Ignore };
-                caption.AddToClassList("front-create__make-caption");
-                _make.Add(caption);
-            }
-            window.Add(_make);
+            _make = BindButton(window, "make", Confirm, hasSkin ? skin.MakeNormal : null, hasSkin ? skin.MakeHover : null,
+                hasSkin ? skin.MakePressed : null);
+            if (hasSkin && skin.MakeNormal != null)
+                _make.Q<Label>("make-caption").style.display = DisplayStyle.Flex;
 
-            Button close = LoginView.CreateButton("close", "front-create__item", Text(skin, skin?.CreationCloseNormal, "X"),
-                Cancel, hasSkin ? skin.CreationCloseNormal : null, hasSkin ? skin.CreationCloseHover : null,
-                hasSkin ? skin.CreationClosePressed : null);
-            Place(close, 768f, 9f);
-            window.Add(close);
+            BindButton(window, "close", Cancel, hasSkin ? skin.CreationCloseNormal : null,
+                hasSkin ? skin.CreationCloseHover : null, hasSkin ? skin.CreationClosePressed : null);
         }
 
         // Sempre começa das escolhas iniciais, com o sexo da conta.
@@ -311,38 +270,24 @@ namespace Uninarok.Front
             _portraits.Set(0, in unit, Facing);
         }
 
-        Choice CreateRace(VisualElement window, string name, string text, CreationRace race, float top, Sprite off, Sprite on)
-        {
-            var choice = new Choice(name, string.Empty, () => Change(model => model.SetRace(race)), off, null, null, on);
-            choice.Button.AddToClassList("front-create__race");
-            Place(choice.Button, 20f, top);
-            // A faixa do nome vem em branco na imagem.
-            var caption = new Label(text) { pickingMode = PickingMode.Ignore };
-            caption.AddToClassList("front-create__race-caption");
-            choice.Button.Add(caption);
-            window.Add(choice.Button);
-            return choice;
-        }
+        Choice BindRace(VisualElement window, string name, CreationRace race, Sprite off, Sprite on) =>
+            new Choice(window.Q<Button>(name), () => Change(model => model.SetRace(race)), off, null, null, on);
 
-        Choice CreateSex(VisualElement window, string name, string text, AccountSex sex, float left, Sprite normal,
-            Sprite hover, Sprite pressed, Sprite selected)
-        {
-            var choice = new Choice(name, text, () => Change(model => model.SetSex(sex)), normal, hover, pressed, selected);
-            Place(choice.Button, left, 303f);
-            window.Add(choice.Button);
-            return choice;
-        }
+        Choice BindSex(VisualElement window, string name, AccountSex sex, Sprite normal, Sprite hover, Sprite pressed,
+            Sprite selected) =>
+            new Choice(window.Q<Button>(name), () => Change(model => model.SetSex(sex)), normal, hover, pressed, selected);
 
         // Com a imagem, o texto do botão fica vazio.
-        static string Text(FrontSkin skin, Sprite sprite, string text) => skin != null && sprite != null ? string.Empty : text;
+        static Button BindButton(VisualElement window, string name, Action clicked, Sprite normal, Sprite hover, Sprite pressed)
+        {
+            Button button = window.Q<Button>(name);
+            button.clicked += clicked;
+            if (normal != null) button.text = string.Empty;
+            LoginView.SkinButton(button, normal, hover, pressed);
+            return button;
+        }
 
         static Sprite Piece(Sprite[] pieces, int index) => pieces != null && index < pieces.Length ? pieces[index] : null;
-
-        static void Place(VisualElement element, float left, float top)
-        {
-            element.style.left = left;
-            element.style.top = top;
-        }
 
         // Botão que fica marcado: troca de imagem conforme o ponteiro e a escolha. Sem as imagens, texto e contorno.
         sealed class Choice
@@ -362,23 +307,19 @@ namespace Uninarok.Front
                 }
             }
 
-            internal Choice(string name, string text, Action clicked, Sprite normal, Sprite hover, Sprite pressed, Sprite selected)
+            internal Choice(Button button, Action clicked, Sprite normal, Sprite hover, Sprite pressed, Sprite selected)
             {
                 _normal = normal;
                 _hover = hover;
                 _pressed = pressed;
                 _selected = selected;
-                bool skinned = normal != null && selected != null;
+                Button = button;
+                Button.clicked += clicked;
+                // Sem as imagens, fica o visual simples do UXML: texto e contorno.
+                if (normal == null || selected == null) return;
 
-                Button = new Button(clicked) { name = name, text = skinned ? string.Empty : text, focusable = false };
-                Button.AddToClassList("front-create__item");
-                Button.AddToClassList("front-create__choice");
-                if (!skinned)
-                {
-                    Button.AddToClassList("front-create__choice--plain");
-                    return;
-                }
-
+                Button.text = string.Empty;
+                Button.RemoveFromClassList("front-create__choice--plain");
                 Button.style.width = normal.rect.width;
                 Button.style.height = normal.rect.height;
                 Button.RegisterCallback<PointerEnterEvent>(_ => { _over = true; Refresh(); });

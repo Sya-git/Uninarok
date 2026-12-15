@@ -42,6 +42,8 @@ namespace Uninarok.Front
         [SerializeField] VisualTreeAsset serverListAsset;
         // CharacterSelect.uxml: a hierarquia da seleção de personagem.
         [SerializeField] VisualTreeAsset characterSelectAsset;
+        // Creation.uxml: a hierarquia da criação de personagem.
+        [SerializeField] VisualTreeAsset creationAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -70,6 +72,7 @@ namespace Uninarok.Front
         internal VisualTreeAsset LoginAsset { get => loginAsset; set => loginAsset = value; }
         internal VisualTreeAsset ServerListAsset { get => serverListAsset; set => serverListAsset = value; }
         internal VisualTreeAsset CharacterSelectAsset { get => characterSelectAsset; set => characterSelectAsset = value; }
+        internal VisualTreeAsset CreationAsset { get => creationAsset; set => creationAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -127,7 +130,8 @@ namespace Uninarok.Front
             }
 #endif
 
-            if (loginAsset == null || serverListAsset == null || characterSelectAsset == null)
+            if (loginAsset == null || serverListAsset == null || characterSelectAsset == null
+                || creationAsset == null)
             {
                 Debug.LogWarning("[Front] falta um UXML das telas no FrontController; não há telas de entrada");
                 enabled = false;
@@ -410,7 +414,8 @@ namespace Uninarok.Front
             MovePressed += (columns, rows) => { if (Current == FrontScreen.Characters) _characters.Move(columns, rows); };
 
             // FR-13: por cima da seleção. Os ouvintes de tecla vêm depois dos dela, que ainda a veem coberta na tecla que fecha.
-            _creation = new CreationView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages, () => _characters.AssetSource);
+            _creation = new CreationView(_flow, Root.Dialogs, Skin, UnitMaterial, () => Messages, () => _characters.AssetSource,
+                creationAsset.Instantiate());
             _root.Add(_creation.Root);
             _characters.CreateRequested += slot =>
             {

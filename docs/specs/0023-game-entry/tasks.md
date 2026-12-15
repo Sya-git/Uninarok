@@ -225,6 +225,9 @@
 - [x] **T5.12** [core] Migrar a seleção de personagem para UXML (emenda de FR-9, plano §4.8): criar `CharacterSelect.uxml` e `CharacterSlot.uxml`; o `CharacterSelectView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha `characterSelectAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-9)
   *Done when:* os casos de `FrontFlowPlayTests` passam e a seleção no Play parece a de antes.
 
+- [x] **T5.13** [core] Migrar a criação de personagem para UXML (emenda de FR-13, plano §4.8): criar `Creation.uxml`; o `CreationView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha `creationAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-13)
+  *Done when:* os casos de `FrontFlowPlayTests` passam e a criação no Play parece a de antes.
+
 ---
 
 ## Acceptance by the owner (not tasks)

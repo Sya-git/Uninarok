@@ -1,0 +1,108 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-13, FR-14 (PLAN-0023 4.11): a criação de personagem (janela de 794x422 sobre um fundo de 997x626). A
+         hierarquia e o layout vêm daqui e do Front.uss. O CreationView só liga eventos e dados: o fundo, as imagens do
+         FrontSkin, as miniaturas e o retrato. Sem as imagens fica o visual simples (classes plain). -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="front-creation" class="front-create">
+        <ui:VisualElement name="background" picking-mode="Ignore" class="front-background" />
+        <ui:VisualElement name="canvas" class="front-create__canvas">
+            <ui:VisualElement name="window" class="front-create__window front-create__window--plain">
+                <ui:Label name="title" text="Criar personagem" picking-mode="Ignore" class="front-create__title" />
+                <ui:Button name="race-human" focusable="false" class="front-create__item front-create__choice front-create__choice--plain front-create__race" style="left: 20px; top: 46px;">
+                    <ui:Label text="Humano" picking-mode="Ignore" class="front-create__race-caption" />
+                </ui:Button>
+                <ui:Button name="race-doram" focusable="false" class="front-create__item front-create__choice front-create__choice--plain front-create__race" style="left: 20px; top: 220px;">
+                    <ui:Label text="Doram" picking-mode="Ignore" class="front-create__race-caption" />
+                </ui:Button>
+                <ui:Image name="portrait" picking-mode="Ignore" class="front-create__item" style="left: 442px; top: 107px;" />
+                <ui:Button name="rotate-left" text="&lt;" focusable="false" class="ui-button front-create__item" style="left: 418px; top: 216px;" />
+                <ui:Button name="rotate-right" text="&gt;" focusable="false" class="ui-button front-create__item" style="left: 556px; top: 216px;" />
+                <ui:TextField name="name" max-length="23" placeholder-text="Nome" class="front-create__name" />
+                <ui:Button name="sex-male" text="M" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 435px; top: 303px;" />
+                <ui:Button name="sex-female" text="F" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 501px; top: 303px;" />
+                <ui:Button name="style-1" text="1" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 56px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-2" text="2" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 56px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-3" text="3" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 56px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-4" text="4" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 713px; top: 56px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-5" text="5" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 94px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-6" text="6" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 94px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-7" text="7" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 94px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-8" text="8" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 713px; top: 94px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-9" text="9" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 132px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-10" text="10" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 132px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-11" text="11" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 132px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-12" text="12" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 713px; top: 132px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-13" text="13" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 170px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-14" text="14" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 170px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-15" text="15" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 170px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-16" text="16" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 713px; top: 170px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-17" text="17" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 208px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-18" text="18" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 208px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-19" text="19" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 208px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-20" text="20" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 713px; top: 208px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-21" text="21" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 596px; top: 246px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-22" text="22" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 635px; top: 246px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="style-23" text="23" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 674px; top: 246px;">
+                    <ui:VisualElement name="thumbnail" picking-mode="Ignore" class="front-create__thumbnail" />
+                </ui:Button>
+                <ui:Button name="colour-0" text="0" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 616px; top: 304px;" />
+                <ui:Button name="colour-1" text="1" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 644px; top: 304px;" />
+                <ui:Button name="colour-2" text="2" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 672px; top: 304px;" />
+                <ui:Button name="colour-3" text="3" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 700px; top: 304px;" />
+                <ui:Button name="colour-4" text="4" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 728px; top: 304px;" />
+                <ui:Button name="colour-5" text="5" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 616px; top: 331px;" />
+                <ui:Button name="colour-6" text="6" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 644px; top: 331px;" />
+                <ui:Button name="colour-7" text="7" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 672px; top: 331px;" />
+                <ui:Button name="colour-8" text="8" focusable="false" class="front-create__item front-create__choice front-create__choice--plain" style="left: 700px; top: 331px;" />
+                <ui:Button name="make" text="Criar" focusable="false" class="ui-button front-create__item" style="left: 506px; top: 378px;">
+                    <ui:Label name="make-caption" text="Criar" picking-mode="Ignore" class="front-create__make-caption" />
+                </ui:Button>
+                <ui:Button name="close" text="X" focusable="false" class="ui-button front-create__item" style="left: 768px; top: 9px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

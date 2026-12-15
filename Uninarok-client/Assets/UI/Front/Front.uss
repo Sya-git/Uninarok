@@ -630,7 +630,9 @@
     border-color: rgb(192, 192, 192);
 }
 
+/* Só com o botão de imagem, que não traz texto; o código mostra. */
 .front-create__make-caption {
+    display: none;
     position: absolute;
     left: 0;
     top: 0;
