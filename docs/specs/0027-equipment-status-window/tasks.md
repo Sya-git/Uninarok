@@ -113,7 +113,7 @@
 - [x] **T5.7** [core] `StatusBinder`: `ToggleWindow()`, `MinimizeClicked` → `model.ToggleCollapsed`, `RaiseRequested` → `OwnAttributes.Raise`; guild do próprio personagem: `session.Names` com o id do personagem, `Request` ao abrir (no máximo 1/s) e `TryGet(...).Guild` passado a `SetGuild` (D6); `StatusWindowModel` com `Collapsed` e `TalentsExpanded` lembrados, criado com `talentsEnabled` falso até a T5.9 (o campo de `WorldSettings` só entra depois, na ordem de execução); `OnDestroy` libera os próprios handles. (FR-1, FR-8, FR-9, FR-11, FR-20)
   *Done when:* os casos do binder de `StatusViewPlayTests` passam, exceto o caso `Alt+A` e o de minimizar entre janelas (`pending T7.2`) e os de passagem do flag (`pending T5.9`); minimizado lembrado ao recriar a janela.
 
-- [ ] **T5.8** [quick] `WorldSettings.FourthClassStats` (`bool`, falso por padrão, com o tooltip da plan §4.9 e R7) no grupo "Client rules"; caso "`FourthClassStats` é falso por padrão" em `WorldSettingsTests`. (FR-20)
+- [x] **T5.8** [quick] `WorldSettings.FourthClassStats` (`bool`, falso por padrão, com o tooltip da plan §4.9 e R7) no grupo "Client rules"; caso "`FourthClassStats` é falso por padrão" em `WorldSettingsTests`. (FR-20)
   *Done when:* o caso de padrão falso de `WorldSettingsTests` passa e o campo tem o tooltip; o asset `WorldSettings.asset` não muda.
 
 - [ ] **T5.9** [core] Passagem do flag: `StatusBinder` lê `World.Settings.FourthClassStats` e cria o `StatusWindowModel` com esse valor (plan §4.9); a mudança da opção vale na próxima execução. Tira o `Ignore` dos casos de passagem do flag em `StatusViewPlayTests`: opção desligada (rótulo, botão e área ausentes) e ligada (presentes, expande e recolhe, doze rótulos com `0`; `Talentos` expandido lembrado ao recriar). (FR-20)
