@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -450,6 +451,29 @@ namespace Uninarok.World.PlayTests
                 }
                 PlayerPrefs.Save();
             }
+        }
+
+        // FR-3 (cliente original): texto curto começa no topo da caixa; texto longo continua rolando até o fim.
+        [UnityTest]
+        public IEnumerator TextBox_ShortTextStartsAtTheTop_LongTextScrollsToTheEnd()
+        {
+            var view = new NpcTextBoxView(_layer, new Positions(), null, _styles, _textTree);
+            view.Refresh(true, "[Kafra]\nBem-vinda.\nPosso ajudar?", NpcPrompt.Next);
+            yield return Frames(10);
+
+            Assert.GreaterOrEqual(view.Scroll.scrollOffset.y, 0f, "sem deslocamento negativo");
+            Assert.AreEqual(view.Scroll.contentViewport.worldBound.yMin, view.Text.worldBound.yMin, 0.5f, "o texto curto começa no topo");
+
+            string longText = string.Join("\n", Enumerable.Range(1, 30).Select(i => "Linha " + i));
+            view.Refresh(true, longText, NpcPrompt.Next);
+            yield return Frames(10);
+
+            Assert.Greater(view.Scroll.verticalScroller.highValue, 0f);
+            Assert.AreEqual(view.Scroll.verticalScroller.highValue, view.Scroll.scrollOffset.y, 0.5f, "o texto longo rola até o fim");
+
+            view.Refresh(true, "Curto", NpcPrompt.Next);
+            yield return Frames(10);
+            Assert.AreEqual(0f, view.Scroll.scrollOffset.y, 0.5f, "voltando a um texto curto, volta ao topo");
         }
 
         // FR-3 (PLAN-0028 9): o TextCore não interpreta o '<' do servidor. Medido contra o mesmo texto sem rich text.

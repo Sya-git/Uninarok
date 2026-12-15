@@ -234,7 +234,7 @@ namespace Uninarok.World { public static class NpcTextMarkup { public static str
 Satisfies FR-3 a FR-7, FR-10.
 
 - Três blocos na `HudLayer` com `UiDragMover` (não são `UiWindow`, sem título nem X), classe `ui-blocks-world`, posição por `UiRoot.Positions` com os ids `NpcDialog.Text`, `NpcDialog.Menu`, `NpcDialog.Input`.
-- **Caixa de texto:** `ScrollView` com um `Label` (rich text); ao chegar fala, rola até o fim. Botão Avançar ou Fechar conforme `Prompt`.
+- **Caixa de texto:** `ScrollView` com um `Label` (rich text); ao chegar fala, rola até o fim. O deslocamento é `max(0, highValue)`: texto que cabe na área fica no topo, como no cliente original (emenda T7.4). Botão Avançar ou Fechar conforme `Prompt`.
 - **Menu:** linhas em um `ScrollView`, a primeira selecionada; clique seleciona, duplo clique ou OK escolhe; Cancelar. A seleção fica visível ao mover com as setas.
 - **Entrada:** `TextField` focado ao abrir, mais OK. Número: só dígitos, até 10; acima de `int.MaxValue` é limitado; vazio não envia. Texto: `maxLength` 70. Enquanto aberta, segura `UiRoot.Keyboard.Capture()` (FR-6).
 - Botões, linhas e barras de rolagem com `focusable = false`, para o UI Toolkit não acionar o botão focado com `Enter`/`Espaço`/setas além do nosso caminho.

@@ -73,6 +73,7 @@ namespace Uninarok.World.UI
             _box.style.display = boxOpen || next || close ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        void ScrollToEnd() => _scroll.scrollOffset = new Vector2(0f, _scroll.verticalScroller.highValue);
+        // Texto que cabe na área fica no topo: o highValue vem negativo (menos a folga) e levaria o texto ao rodapé.
+        void ScrollToEnd() => _scroll.scrollOffset = new Vector2(0f, Mathf.Max(0f, _scroll.verticalScroller.highValue));
     }
 }

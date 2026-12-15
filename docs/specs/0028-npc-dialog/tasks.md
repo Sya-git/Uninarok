@@ -153,6 +153,9 @@
 - [x] **T7.3** [core] Migrar a entrada para UXML (emenda de FR-6, plano §4.5): `UI/Npc/NpcInput.uxml` (moldura, campo e botão), `InputTree` no `NpcDialogBinder`; sai o construtor transitório do `NpcButton`; sem mudança de visual nem de comportamento. (FR-6)
   *Done when:* `NpcDialogViewTests` passa e o `.uxml` abre no UI Builder.
 
+- [x] **T7.4** [core] Corrigir a rolagem da caixa de texto (emenda de FR-3, plano §4.5): texto que cabe na área começa no topo (o `ScrollToEnd` usava `highValue` negativo e empurrava o texto para o rodapé); o texto longo continua rolando até o fim. (FR-3)
+  *Done when:* `NpcDialogViewTests` passa, com texto curto no topo e texto longo no fim.
+
 ---
 
 ## Acceptance by the owner (not tasks)
