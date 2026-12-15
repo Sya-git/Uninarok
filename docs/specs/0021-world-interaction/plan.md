@@ -80,7 +80,7 @@ Por frame: `OwnInput` acha a célula, depois o alvo (`UnitPicker` + `TargetRules
 | `Scripts/World/View/MouseCursor.cs`, `CameraRig/RoCameraInput.cs`, `World/OwnCharacter.cs`, `Combat/OwnCombat.cs` | vários | cursores, rotação, virar para o item | 3 |
 | `Scripts/Networking/Runtime/Packets/` | `Networking` | `REQUEST_UNIT_NAME`, `UNIT_NAME_ACK`, `UNIT_NAME_ACK_NPC` | 4 |
 | `Scripts/World/Names/UnitNames.cs`, `TargetNameFormat.cs` | `World` | cache e texto de nomes | 4 |
-| `Scripts/World/UI/TargetNamesView.cs`, `TargetUiSettings.cs`, `UI/Target.uss` | `World.UI` | nomes | 4 |
+| `Scripts/World/UI/TargetNamesView.cs`, `TargetUiSettings.cs`, `UI/Target.uss`, `UI/Target/TargetNames.uxml`, `TargetName.uxml` | `World.UI` | nomes (emenda T7.9: a moldura e cada rótulo são UXML, campos `NamesTree` e `NameTree` do `TargetBinder`, ligados na cena; o código só liga texto, cor e posição) | 4 |
 | `Scripts/World/UI/PickupNoticeView.cs`, `TargetBinder.cs`, `UI/Target/PickupNotice.uxml` | `World.UI` | aviso e ligação (emenda T7.8: o bloco é UXML, campo `PickupTree` do `TargetBinder`, ligado na cena) | 5 |
 | `Scenes/Bootstrap.unity`, `Settings/World/TargetUiSettings.asset` | | ligação | 6 |
 

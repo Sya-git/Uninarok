@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0021 FR-10 (PLAN-0021 4.7, D14): um nome, instanciado pelo TargetNamesView uma vez por rótulo. O contorno são oito
+         cópias pretas do texto, 1 px para cada lado, atrás do rótulo colorido (o último, que fica por cima). A âncora recebe a
+         posição do código; o texto vem do servidor, sem rich text. -->
+    <Style src="../Target.uss" />
+    <ui:VisualElement name="target-name" picking-mode="Ignore" class="target-name">
+        <ui:Label name="target-name-outline-0" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: -1px; top: -1px;" />
+        <ui:Label name="target-name-outline-1" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: 0px; top: -1px;" />
+        <ui:Label name="target-name-outline-2" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: 1px; top: -1px;" />
+        <ui:Label name="target-name-outline-3" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: -1px; top: 0px;" />
+        <ui:Label name="target-name-outline-4" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: 1px; top: 0px;" />
+        <ui:Label name="target-name-outline-5" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: -1px; top: 1px;" />
+        <ui:Label name="target-name-outline-6" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: 0px; top: 1px;" />
+        <ui:Label name="target-name-outline-7" picking-mode="Ignore" enable-rich-text="false" class="target-name__outline" style="left: 1px; top: 1px;" />
+        <ui:Label name="target-name-text" picking-mode="Ignore" enable-rich-text="false" class="target-name__text" />
+    </ui:VisualElement>
+</ui:UXML>

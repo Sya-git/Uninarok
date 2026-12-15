@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0021 FR-10 (PLAN-0021 4.7): a moldura dos nomes na tela, instanciada pelo TargetNamesView, que a põe na WorldLayer e
+         acrescenta nela um TargetName.uxml por rótulo (o do mouse e o do monstro atacado). -->
+    <Style src="../Target.uss" />
+    <ui:VisualElement name="target-names" picking-mode="Ignore" class="target-names" />
+</ui:UXML>

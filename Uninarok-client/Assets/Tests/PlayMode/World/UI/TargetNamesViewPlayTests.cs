@@ -81,7 +81,8 @@ namespace Uninarok.World.PlayTests
             _view.CameraSource = () => _camera;
             var styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Target.uss");
             Assert.IsNotNull(styles);
-            _view.Init(null, null, document.rootVisualElement, _settings, styles);
+            _view.Init(null, null, document.rootVisualElement, _settings, styles,
+                AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Target/TargetNames.uxml"), AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Target/TargetName.uxml"));
             yield return null;
         }
 

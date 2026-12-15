@@ -39,13 +39,6 @@ namespace Uninarok.World.UI
             public string Text;
         }
 
-        // O contorno: o texto em preto a 1 px para cada lado, atrás do rótulo colorido (PLAN-0021 D14).
-        static readonly Vector2Int[] Around =
-        {
-            new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(1, -1), new Vector2Int(-1, 0),
-            new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1), new Vector2Int(1, 1),
-        };
-
         // Um nome (âncora, contorno e rótulo) e o que já foi escrito nele, para não reescrever.
         sealed class Tag
         {
@@ -82,10 +75,16 @@ namespace Uninarok.World.UI
 
         /// <summary>
         /// Liga a vista ao mundo e põe os rótulos em <paramref name="layer"/> (a <c>UiRoot.WorldLayer</c>). Chamada uma
-        /// vez, depois do <c>AddComponent</c>; as fontes já postas pelos testes são mantidas.
+        /// vez, depois do <c>AddComponent</c>; as fontes já postas pelos testes são mantidas. <paramref name="tree"/> é a
+        /// moldura (<c>TargetNames.uxml</c>) e <paramref name="nameTree"/> o rótulo (<c>TargetName.uxml</c>), clonado uma vez
+        /// por rótulo.
         /// </summary>
-        internal void Init(WorldBootstrap world, OwnInput input, VisualElement layer, TargetUiSettings settings, StyleSheet styles)
+        internal void Init(WorldBootstrap world, OwnInput input, VisualElement layer, TargetUiSettings settings, StyleSheet styles,
+            VisualTreeAsset tree, VisualTreeAsset nameTree)
         {
+            if (tree == null) throw new ArgumentNullException(nameof(tree));
+            if (nameTree == null) throw new ArgumentNullException(nameof(nameTree));
+
             _settings = settings;
             Model ??= () => world != null && world.Session != null ? world.Session.Model : null;
             Hover ??= () => input != null ? input.HoverTarget : 0;
@@ -98,11 +97,11 @@ namespace Uninarok.World.UI
             Anchor ??= (uint id, out Vector3 point) => FeetOf(world, id, out point);
             CameraSource ??= () => UnitSystem.Camera != null ? UnitSystem.Camera : Camera.main;
 
-            _root = new VisualElement { name = "target-names", pickingMode = PickingMode.Ignore };
-            _root.AddToClassList("target-names");
+            TemplateContainer template = tree.CloneTree();
+            _root = template.Q("target-names");
             if (styles != null) _root.styleSheets.Add(styles);
-            Build(_hover);
-            Build(_attacked);
+            Build(_hover, nameTree);
+            Build(_attacked, nameTree);
             layer.Add(_root);
         }
 
@@ -151,27 +150,13 @@ namespace Uninarok.World.UI
             Show(_attacked, model, camera, marked != hover ? marked : 0);
         }
 
-        void Build(Tag tag)
+        // O contorno (oito cópias pretas, na ordem do .uxml) e o rótulo colorido por cima vêm do TargetName.uxml.
+        void Build(Tag tag, VisualTreeAsset nameTree)
         {
-            tag.Anchor = new VisualElement { pickingMode = PickingMode.Ignore };
-            tag.Anchor.AddToClassList("target-name");
-            for (int i = 0; i < Around.Length; i++)
-            {
-                var copy = tag.Outline[i] = NewLabel(tag.Anchor, "target-name__outline");
-                copy.style.left = Around[i].x;
-                copy.style.top = Around[i].y;
-            }
-            tag.Label = NewLabel(tag.Anchor, "target-name__text"); // por último: fica por cima
+            tag.Anchor = nameTree.CloneTree().Q("target-name");
+            for (int i = 0; i < tag.Outline.Length; i++) tag.Outline[i] = tag.Anchor.Q<Label>("target-name-outline-" + i);
+            tag.Label = tag.Anchor.Q<Label>("target-name-text");
             _root.Add(tag.Anchor);
-        }
-
-        static Label NewLabel(VisualElement parent, string className)
-        {
-            // Sem rich text: o nome vem do servidor.
-            var label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
-            label.AddToClassList(className);
-            parent.Add(label);
-            return label;
         }
 
         void Show(Tag tag, WorldModel model, Camera camera, uint id)
