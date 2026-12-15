@@ -1,0 +1,117 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0027 FR-1, FR-2, FR-3, FR-10, FR-12 (PLAN-0027 4.6): o conteúdo da janela Equipamentos, dentro de uma UiWindow. O
+         corpo vai para o conteúdo e o rodapé para o rodapé dela. Aqui está o estilo sem imagem; o código põe o fundo do
+         EquipmentSkin (o da aba) e tira o estilo simples. Os onze slots da aba Equip e os dez da aba Especial ficam um em
+         cada contêiner, e o código só mostra o da aba. O lado esquerdo da tela é o lado direito do personagem. -->
+    <Style src="Equipment.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
+    <ui:VisualElement name="equipment-body" class="equipment-body">
+        <ui:VisualElement name="equipment-tabs" class="equipment-tabs">
+            <ui:VisualElement name="equipment-tab-equip" class="equip-tab equip-tab--selected">
+                <ui:Label text="Equip" picking-mode="Ignore" class="equip-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="equipment-tab-special" class="equip-tab">
+                <ui:Label text="Especial" picking-mode="Ignore" class="equip-tab__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="equipment-background" class="equipment-background equipment-background--plain">
+            <ui:Image name="equipment-portrait" picking-mode="Ignore" class="equipment-portrait" />
+            <ui:VisualElement name="equipment-panel-equip" picking-mode="Ignore" class="equipment-panel">
+                <Uninarok.World.UI.EquipSlotView name="slot-head-top" equip-slot="HeadTop" class="equip-slot equip-slot--left equip-slot--row1">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-head-low" equip-slot="HeadLow" class="equip-slot equip-slot--left equip-slot--row2">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-hand-right" equip-slot="HandRight" class="equip-slot equip-slot--left equip-slot--row3">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-garment" equip-slot="Garment" class="equip-slot equip-slot--left equip-slot--row4">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-acc-right" equip-slot="AccRight" class="equip-slot equip-slot--left equip-slot--row5">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-head-mid" equip-slot="HeadMid" class="equip-slot equip-slot--right equip-slot--row1">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-armor" equip-slot="Armor" class="equip-slot equip-slot--right equip-slot--row2">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-hand-left" equip-slot="HandLeft" class="equip-slot equip-slot--right equip-slot--row3">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shoes" equip-slot="Shoes" class="equip-slot equip-slot--right equip-slot--row4">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-acc-left" equip-slot="AccLeft" class="equip-slot equip-slot--right equip-slot--row5">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-ammo" equip-slot="Ammo" class="equip-slot equip-slot--left equip-slot--ammo">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+            </ui:VisualElement>
+            <ui:VisualElement name="equipment-panel-special" picking-mode="Ignore" class="equipment-panel" style="display: none;">
+                <Uninarok.World.UI.EquipSlotView name="slot-costume-head-top" equip-slot="CostumeHeadTop" class="equip-slot equip-slot--left equip-slot--row1">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-costume-head-mid" equip-slot="CostumeHeadMid" class="equip-slot equip-slot--left equip-slot--row2">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-costume-head-low" equip-slot="CostumeHeadLow" class="equip-slot equip-slot--left equip-slot--row3">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-costume-garment" equip-slot="CostumeGarment" class="equip-slot equip-slot--left equip-slot--row4">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-acc-right" equip-slot="ShadowAccRight" class="equip-slot equip-slot--left equip-slot--row5">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-armor" equip-slot="ShadowArmor" class="equip-slot equip-slot--right equip-slot--row1">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-weapon" equip-slot="ShadowWeapon" class="equip-slot equip-slot--right equip-slot--row2">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-shield" equip-slot="ShadowShield" class="equip-slot equip-slot--right equip-slot--row3">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-shoes" equip-slot="ShadowShoes" class="equip-slot equip-slot--right equip-slot--row4">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+                <Uninarok.World.UI.EquipSlotView name="slot-shadow-acc-left" equip-slot="ShadowAccLeft" class="equip-slot equip-slot--right equip-slot--row5">
+                    <ui:VisualElement name="slot-icon" picking-mode="Ignore" class="equip-slot__icon" />
+                    <ui:Label name="slot-name" picking-mode="Ignore" class="equip-slot__name" />
+                </Uninarok.World.UI.EquipSlotView>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <!-- Só o rodapé é levado para a janela; a moldura dá a ele uma altura no UI Builder. -->
+    <ui:VisualElement name="equipment-footer-preview" class="equipment-footer-preview">
+        <ui:VisualElement name="equipment-footer" class="equipment-footer">
+            <ui:Toggle name="equipment-show" text="Exibir Equip" value="false" focusable="false" class="equipment-show" />
+            <ui:Button name="equipment-bonus" text="Bônus de Equip" tooltip="Bônus de Equip" focusable="false" class="ui-button equipment-bonus" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Instance template="Tooltip" />
+</ui:UXML>

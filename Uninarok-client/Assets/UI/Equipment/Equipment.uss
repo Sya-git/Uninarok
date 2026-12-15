@@ -1,0 +1,187 @@
+/* SPEC-0027 FR-1, FR-2, FR-3, FR-10, FR-12 (PLAN-0027 4.6): a janela Equipamentos. Medidas em pixels de escala 1, sobre o fundo
+   de 280x150 (equipwin_bg2 e equipwin_special). As classes --plain são o estilo sem a imagem. */
+
+/* A largura fica fixa na janela para ela não encolher até o título quando minimizada. */
+.equipment-window {
+    width: 280px;
+}
+
+.equipment-body {
+    width: 280px;
+}
+
+/* ---- abas ---- */
+.equipment-tabs {
+    flex-direction: row;
+    height: 16px;
+}
+
+.equip-tab {
+    width: 64px;
+    justify-content: center;
+    background-color: rgb(225, 232, 245);
+    border-width: 1px;
+    border-color: rgb(160, 170, 190);
+}
+
+.equip-tab--selected {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(90, 110, 150);
+}
+
+.equip-tab__text {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+/* ---- fundo, retrato e contêineres de aba ---- */
+.equipment-background {
+    width: 280px;
+    height: 150px;
+}
+
+.equipment-background--plain {
+    background-color: rgb(255, 255, 255);
+}
+
+/* A faixa central do fundo; o mesmo de EquipmentPortrait.AreaWidth e AreaHeight. */
+.equipment-portrait {
+    position: absolute;
+    left: 113px;
+    top: 0;
+    width: 56px;
+    height: 128px;
+}
+
+.equipment-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---- slots ---- */
+.equip-slot {
+    position: absolute;
+    height: 24px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.equipment-background--plain .equip-slot {
+    background-color: rgb(245, 247, 252);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(210, 220, 235);
+}
+
+/* O ícone fica na borda de fora (sobre o marcador do fundo) e o nome, para o centro. */
+.equip-slot--left {
+    left: 5px;
+    width: 107px;
+}
+
+.equip-slot--right {
+    left: 170px;
+    width: 104px;
+    flex-direction: row-reverse;
+}
+
+.equip-slot--row1 { top: 5px; }
+.equip-slot--row2 { top: 30px; }
+.equip-slot--row3 { top: 56px; }
+.equip-slot--row4 { top: 82px; }
+.equip-slot--row5 { top: 108px; }
+
+/* A munição vai na faixa de baixo do fundo, mais baixa que as linhas. */
+.equip-slot--ammo {
+    top: 130px;
+    height: 20px;
+}
+
+.equip-slot__icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.equip-slot--ammo .equip-slot__icon {
+    width: 20px;
+    height: 20px;
+}
+
+.equip-slot__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    max-height: 100%;
+    overflow: hidden;
+    margin: 0 2px;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.equip-slot--right .equip-slot__name {
+    -unity-text-align: middle-right;
+}
+
+/* Depois do estilo --plain, para valer também sem a imagem. */
+.equip-slot.equip-slot--target,
+.equipment-background--plain .equip-slot.equip-slot--target {
+    background-color: rgba(255, 190, 60, 0.45);
+}
+
+/* ---- rodapé ---- */
+.equipment-footer-preview {
+    width: 280px;
+    height: 32px;
+}
+
+.equipment-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+}
+
+.equipment-show {
+    margin: 0;
+}
+
+.equipment-show .unity-toggle__text {
+    margin: 0 0 0 4px;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+}
+
+.equipment-show .unity-toggle__checkmark {
+    width: 12px;
+    height: 12px;
+}
+
+.equipment-bonus {
+    font-size: 10px;
+}
+
+/* ---- tooltip (FR-12): o mesmo desenho do da barra, que vem de Hotbar.uss ---- */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
+}
