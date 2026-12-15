@@ -188,7 +188,7 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0020 FR-11, Barra de atalhos; FR emendado) Barra de 9 slots em branco (original) e 2 slots extras com a skin azul: os extras devem usar o mesmo visual branco.
 - (SPEC-0028 Conversa com NPCs, SPEC-0029 Loja de NPC, SPEC-0018 Base de janelas) Botões de diálogo (próximo, OK, cancelar, comprar, vender) ficam desfocados em outras resoluções: trocar por fundo de imagem sem texto + texto do UXML, que escala nítido.
 - (SPEC-0021 FR-13, Interação no mundo; FR emendado) O aviso de item adquirido mostra por 1 frame o fundo quebrado (cerca de 70% das vezes) antes de assumir o visual correto.
-- (SPEC-0022 FR-1, Chat; FR emendado) O histórico do chat precisa de barra de rolagem.
+- (SPEC-0022 FR-1, Chat; FR emendado) O histórico do chat precisa de barra de rolagem como a do cliente original (trilho escuro à direita, setas nas pontas, cursor cinza-claro; referência: imagem do responsável, 2026-12-15).
 - (SPEC-0028 Conversa com NPCs) O servidor manda diálogos em inglês: falta localização (decidir a origem das traduções e onde entra: tabela por script/NPC ou por texto).
 - (SPEC-0028 FR-3, Conversa com NPCs; já "Emendado T7.4") Diálogo longo vai direto para o fim em vez de começar no topo: reabrir o FR-3 e conferir.
 - (SPEC-0028 FR-3, Conversa com NPCs) Quebra de linha no lugar errado em alguns textos (exemplo: New Guild Master, monge perto da Praça da Amizade em Prontera): reproduzir e capturar os bytes do texto (códigos de cor `^RRGGBB` e `\n`).
