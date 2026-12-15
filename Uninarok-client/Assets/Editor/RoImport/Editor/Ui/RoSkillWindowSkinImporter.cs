@@ -40,6 +40,9 @@ namespace Uninarok.RoImport.Editor.Ui
                 (UiFolder + "scroll0bar_up", (skin, sprite) => skin.ThumbTop = sprite),
                 (UiFolder + "scroll0bar_mid", (skin, sprite) => skin.ThumbMid = sprite),
                 (UiFolder + "scroll0bar_down", (skin, sprite) => skin.ThumbBottom = sprite),
+                (UiFolder + "skilldelayinfo/btn_sd_normal", (skin, sprite) => skin.CastInfo = sprite),
+                (UiFolder + "skilldelayinfo/btn_sd_over", (skin, sprite) => skin.CastInfoOver = sprite),
+                (UiFolder + "skilldelayinfo/btn_sd_pressed", (skin, sprite) => skin.CastInfoPressed = sprite),
             };
             AddButton(list, "btn_out_", skin => skin.ButtonNormal);
             AddButton(list, "btn_over_", skin => skin.ButtonOver);

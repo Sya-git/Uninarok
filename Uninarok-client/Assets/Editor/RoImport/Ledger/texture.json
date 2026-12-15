@@ -147331,6 +147331,33 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/skilldelayinfo/btn_sd_normal.bmp",
+            "SourceHash": "8353d9275f63a5ea10e79bf37946edc4c68a7d56dbb164bef05a3c3bd56eb204",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/skilldelayinfo/btn_sd_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/skilldelayinfo/btn_sd_over.bmp",
+            "SourceHash": "00eaae81b8f50f4d64ec0ce5675948b42c267c84f6b174739d391fa00b360247",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/skilldelayinfo/btn_sd_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/skilldelayinfo/btn_sd_pressed.bmp",
+            "SourceHash": "03b5cc353280d9a214461065f438591187fdb4f0824b65574d71a25616dba78f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/skilldelayinfo/btn_sd_pressed.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/t_배경1-1.bmp",
             "SourceHash": "b7d4de81cb07e1eaa33d63080baa8b68d90f0f7924c12e421c76a7245cdbee6a",
             "Rules": 2,

@@ -528,12 +528,22 @@
     width: 330px;
 }
 
+/* Sem a skin, o rodapé simples (32 px cinza) não tem o que mostrar; com ela, é a borda arredondada de baixo. */
 .skill-desc .ui-window__footer {
     display: none;
 }
 
+.skill-desc .ui-window__footer--skinned {
+    display: flex;
+}
+
 .skill-desc__clock {
     margin-right: 2px;
+}
+
+/* O cliente original não tem imagem de desabilitado: a mesma, apagada. */
+.skill-desc__clock:disabled {
+    opacity: 0.4;
 }
 
 .skill-desc__scroll {

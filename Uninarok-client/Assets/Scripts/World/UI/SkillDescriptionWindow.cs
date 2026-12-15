@@ -41,7 +41,7 @@ namespace Uninarok.World.UI
         /// <param name="windows">gerenciador onde as duas janelas são registradas (o do <c>UiRoot</c>)</param>
         /// <param name="position">posição inicial da janela de descrição, em pixels de painel</param>
         /// <param name="castPosition">posição inicial da janela de conjuração</param>
-        public SkillDescriptionWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, VisualTreeAsset windowTree,
+        public SkillDescriptionWindow(UiWindowManager windows, UiSkin skin, SkillWindowSkin skillSkin, StyleSheet style, VisualTreeAsset windowTree,
             VisualTreeAsset lineTree, VisualTreeAsset castTree, VisualTreeAsset castRowTree, SkillDescriptions texts, SkillDatabase db,
             Func<int, string> names, Vector2 position, Vector2 castPosition)
         {
@@ -59,11 +59,14 @@ namespace Uninarok.World.UI
             if (style != null) _window.styleSheets.Add(style);
             _title = _window.Q<Label>("window-title");
 
-            // Relógio na barra de título, antes do fechar (ao lado do minimizar, que aqui fica escondido).
+            // Relógio na barra de título, logo antes do fechar (ao lado do minimizar, que aqui fica escondido). As imagens vêm do
+            // cliente original (SkillWindowSkin); sem elas, fica o botão simples com o texto do .uxml.
             TemplateContainer template = windowTree.CloneTree();
             _clock = template.Q<Button>("skill-desc-clock");
             _clock.clicked += OpenCast;
-            _window.Q("window-title-bar").Insert(1, _clock);
+            VisualElement titleBar = _window.Q("window-title-bar");
+            titleBar.Insert(titleBar.IndexOf(_window.Q("window-close")), _clock);
+            if (skillSkin != null) UiSkin.ApplyStates(_clock, "ui-window__button--skinned", skillSkin.CastInfo, skillSkin.CastInfoOver, skillSkin.CastInfoPressed);
 
             _scroll = template.Q<ScrollView>("skill-desc-scroll");
             _window.Content.Add(_scroll);

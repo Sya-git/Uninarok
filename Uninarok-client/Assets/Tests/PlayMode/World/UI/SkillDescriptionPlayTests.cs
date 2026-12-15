@@ -460,6 +460,30 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Description.Window.IsOpen);
         }
 
+        // FR-10: o rodapé da skin fecha a janela embaixo, e o relógio é a imagem do cliente original, à direita, antes do X.
+        [UnityTest]
+        public IEnumerator Window_ShowsTheSkinnedFooter_AndTheClockImageBeforeTheCloseButton()
+        {
+            yield return OpenSkills();
+            yield return RightClick(CellOf(Heal));
+
+            UiWindow window = Description.Window;
+            VisualElement footer = window.Footer;
+            Assert.AreEqual(DisplayStyle.Flex, footer.resolvedStyle.display);
+            Assert.Greater(footer.layout.height, 0f);
+            Assert.AreEqual(window.layout.height, footer.layout.yMax, 0.5f, "fecha a janela embaixo");
+
+            var skin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
+            VisualElement clock = Description.ClockButton;
+            Assert.AreSame(skin.CastInfo, clock.resolvedStyle.backgroundImage.sprite, "imagem do relógio");
+            Assert.AreEqual(skin.CastInfo.rect.width, clock.layout.width, 0.5f);
+            VisualElement titleBar = window.Q("window-title-bar");
+            Assert.AreSame(titleBar, clock.parent);
+            Assert.AreEqual(titleBar.IndexOf(window.Q("window-close")) - 1, titleBar.IndexOf(clock), "logo antes do X");
+            Assert.LessOrEqual(clock.worldBound.xMax, window.Q("window-close").worldBound.xMin + 0.5f);
+            Assert.Greater(clock.worldBound.xMin, window.Q("window-icon").worldBound.xMax, "não fica na borda esquerda");
+        }
+
         [UnityTest]
         public IEnumerator Clock_OpensTheCastWindow_WithOneRowPerLevel()
         {

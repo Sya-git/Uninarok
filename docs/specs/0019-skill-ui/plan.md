@@ -406,6 +406,7 @@ public sealed class SkillWindowSkin : ScriptableObject
     public Sprite LevelUp, LevelUpOver, LevelUpPressed;        // skill_up_a/b/c
     public Sprite ScrollUp, ScrollTrack, ScrollDown;           // scroll0up/mid/down
     public Sprite ThumbTop, ThumbMid, ThumbBottom;             // scroll0bar_up/mid/down
+    public Sprite CastInfo, CastInfoOver, CastInfoPressed;     // skilldelayinfo/btn_sd_normal/over/pressed (20 × 20, o relógio)
     public Sprite[] ButtonNormal, ButtonOver, ButtonPressed, ButtonDisabled;   // 3 partes cada: left, mid, right
 }
 ```
@@ -559,6 +560,7 @@ public sealed class SkillDescriptionWindow
 - **Clique direito** (grade e lista): `PointerDownEvent` com `button == 1` na célula ou linha com skill → `ShowDescription(id, window)` do binder. Célula vazia: nada. Não conta como clique (FR-3) nem inicia arrasto.
 - O `SkillWindowBinder` cria e guarda a janela e expõe `ShowDescription(int skillId, UiWindow owner)`; a SPEC-0020 chama o mesmo método (as mesmas janelas nas duas telas).
 - Alocação ao abrir e ao trocar de skill: aceita (ação do jogador).
+- **Rodapé e relógio** (emenda T9.3): o rodapé da `UiWindow` aparece com a skin (`.skill-desc .ui-window__footer--skinned`), como no inventário; sem skin continua escondido. O relógio fica logo antes do X (não mais no índice 1 da barra, que caía na borda esquerda) e usa as três imagens `skilldelayinfo/btn_sd_*` do `SkillWindowSkin` (`UiSkin.ApplyStates`); sem elas fica o botão simples com "@". Desabilitado (sem dado de conjuração), a mesma imagem com `opacity: 0.4`, pois o cliente não tem imagem de desabilitado.
 - **UXML da descrição** (emenda T9.2): `SkillDescriptionWindow.uxml` tem o relógio e a rolagem; `SkillDescriptionLine.uxml` é o template de cada linha; `SkillCastWindow.uxml` tem o nome e o contêiner da tabela; `SkillCastRow.uxml` é o template da linha da tabela (o cabeçalho é uma linha com a classe a mais). Os assets ficam em `DescriptionTree`, `DescriptionLineTree`, `CastTree` e `CastRowTree` do `SkillWindowBinder`, e o construtor os recebe depois de `style`. Em código ficam a moldura `UiWindow` (as duas), o relógio posto na barra de título, os textos e a exibição das linhas.
 
 ## 5. Threading e ciclo de vida

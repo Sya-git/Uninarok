@@ -229,6 +229,9 @@ Emenda a pedido do responsável ao ver o personagem cortado na cabeça e girando
 - [x] **T9.2** [core] Migrar a janela de descrição de skill e a de "Informação de Conjuração" para UXML (emenda de FR-10, plano §4.10): `UI/Skills/SkillDescriptionWindow.uxml`, `SkillDescriptionLine.uxml`, `SkillCastWindow.uxml` e `SkillCastRow.uxml`, assets no `SkillWindowBinder`; sem mudança de visual nem de comportamento. (FR-10)
   *Done when:* `SkillDescriptionPlayTests` passa e os quatro `.uxml` abrem no UI Builder.
 
+- [x] **T9.3** [core] Corrigir a janela de descrição de skill (emenda de FR-10, plano §4.10): mostrar o rodapé da skin (borda arredondada de baixo) e trocar o botão de relógio, que era um `Button` de 13 px com "@" cortado na borda esquerda, pela imagem do cliente original (`skilldelayinfo/btn_sd_*`) logo antes do X; `SkillWindowSkin` e o importador ganham as 3 peças. (FR-10)
+  *Done when:* `SkillDescriptionPlayTests` e `RoSkillWindowSkinImporterTests` passam, e a captura mostra o rodapé e o relógio.
+
 ## Acceptance by the owner (not tasks)
 
 - Emenda 2026-12-11: a comparação visual (moldura, fontes, tamanho do personagem, ícone de Habilidades Básicas) ao lado das capturas de referência é a aceitação; só o responsável marca os FRs 1, 8 e 9 como Concluído. `Alt+S` no editor do Unity abre o menu Services: limitação conhecida, ignorada por decisão do responsável (BACKLOG; em build funciona).

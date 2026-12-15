@@ -28,6 +28,12 @@ namespace Uninarok.World.UI
         public Sprite ThumbMid;
         public Sprite ThumbBottom;
 
+        // Relógio da janela de descrição de skill, que abre a "Informação de Conjuração" (skilldelayinfo/btn_sd_*): normal, ponteiro
+        // em cima, pressionado.
+        public Sprite CastInfo;
+        public Sprite CastInfoOver;
+        public Sprite CastInfoPressed;
+
         // Botão de texto em três partes (esquerda, meio, direita), um vetor por estado. Se uma parte falta, o elemento
         // do estado fica com a posição nula e usa o quadro desenhado.
         public Sprite[] ButtonNormal = new Sprite[3];

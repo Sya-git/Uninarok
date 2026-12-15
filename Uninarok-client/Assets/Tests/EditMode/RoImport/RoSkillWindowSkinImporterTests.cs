@@ -32,6 +32,8 @@ namespace Uninarok.RoImport.Tests
             ("LevelUp", -1, Basic + "skill_up_a"), ("LevelUpOver", -1, Basic + "skill_up_b"), ("LevelUpPressed", -1, Basic + "skill_up_c"),
             ("ScrollUp", -1, Root + "scroll0up"), ("ScrollTrack", -1, Root + "scroll0mid"), ("ScrollDown", -1, Root + "scroll0down"),
             ("ThumbTop", -1, Root + "scroll0bar_up"), ("ThumbMid", -1, Root + "scroll0bar_mid"), ("ThumbBottom", -1, Root + "scroll0bar_down"),
+            ("CastInfo", -1, Root + "skilldelayinfo/btn_sd_normal"), ("CastInfoOver", -1, Root + "skilldelayinfo/btn_sd_over"),
+            ("CastInfoPressed", -1, Root + "skilldelayinfo/btn_sd_pressed"),
             ("ButtonNormal", 0, Basic + "btn_out_left"), ("ButtonNormal", 1, Basic + "btn_out_mid"), ("ButtonNormal", 2, Basic + "btn_out_right"),
             ("ButtonOver", 0, Basic + "btn_over_left"), ("ButtonOver", 1, Basic + "btn_over_mid"), ("ButtonOver", 2, Basic + "btn_over_right"),
             ("ButtonPressed", 0, Basic + "btn_press_left"), ("ButtonPressed", 1, Basic + "btn_press_mid"), ("ButtonPressed", 2, Basic + "btn_press_right"),

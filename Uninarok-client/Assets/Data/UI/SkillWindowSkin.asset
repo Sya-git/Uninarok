@@ -25,6 +25,9 @@ MonoBehaviour:
   ThumbTop: {fileID: 21300000, guid: 630cb907d0dd3ff49bce7619f5534a06, type: 3}
   ThumbMid: {fileID: 21300000, guid: b09c5f51619ba4045bd1af19bc5d8bc2, type: 3}
   ThumbBottom: {fileID: 21300000, guid: 3054263373cbb1c49a9d5ad0e12a793c, type: 3}
+  CastInfo: {fileID: 21300000, guid: 13d09e05390a6d544997e6855b0aa3cb, type: 3}
+  CastInfoOver: {fileID: 21300000, guid: 9777a67b16124f84eb2d86f560d89b85, type: 3}
+  CastInfoPressed: {fileID: 21300000, guid: 8dc0553e219827a4fb6a1fad2ced86d4, type: 3}
   ButtonNormal:
   - {fileID: 21300000, guid: 5579f87437589854c9944105f35061a2, type: 3}
   - {fileID: 21300000, guid: 963d774f85eea224a99d9c257620c9fe, type: 3}

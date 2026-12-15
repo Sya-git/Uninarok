@@ -181,7 +181,7 @@ namespace Uninarok.World.UI
                 Vector2 size = PanelSize();
                 Vector2 at = new Vector2(DefaultPositionRatio.x * size.x + 430f, DefaultPositionRatio.y * size.y);
                 UiSkin skin = _testSources ? _testSkin : Root.Skin;
-                _description = new SkillDescriptionWindow(windows, skin, Style, DescriptionTree, DescriptionLineTree, CastTree,
+                _description = new SkillDescriptionWindow(windows, skin, SkillSkin, Style, DescriptionTree, DescriptionLineTree, CastTree,
                     CastRowTree, new SkillDescriptions(Descriptions), Db, NameOf, at, at + new Vector2(20f, 40f));
             }
             _description.Show(skillId, owner);
