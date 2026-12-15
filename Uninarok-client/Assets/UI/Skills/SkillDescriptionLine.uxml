@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-10 (PLAN-0019 4.10): uma linha da descrição de skill, instanciada pelo SkillDescriptionWindow num pool. -->
+    <Style src="SkillWindow.uss" />
+    <ui:Label enable-rich-text="true" class="skill-desc__line" />
+</ui:UXML>

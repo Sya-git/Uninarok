@@ -226,6 +226,9 @@ Emenda a pedido do responsável ao ver o personagem cortado na cabeça e girando
 - [x] **T9.1** [core] Migrar a janela de skills (com os templates de célula e de linha) para UXML (emenda de FR-1, plano §4.5): `UI/Skills/SkillWindow.uxml`, `SkillCell.uxml` e `SkillRow.uxml`, `SkillWindow.uss` movido para a mesma pasta, assets no `SkillWindowBinder`; sem mudança de visual nem de comportamento. A janela de descrição fica para depois. (FR-1)
   *Done when:* os testes PlayMode da janela passam e os três `.uxml` abrem no UI Builder.
 
+- [x] **T9.2** [core] Migrar a janela de descrição de skill e a de "Informação de Conjuração" para UXML (emenda de FR-10, plano §4.10): `UI/Skills/SkillDescriptionWindow.uxml`, `SkillDescriptionLine.uxml`, `SkillCastWindow.uxml` e `SkillCastRow.uxml`, assets no `SkillWindowBinder`; sem mudança de visual nem de comportamento. (FR-10)
+  *Done when:* `SkillDescriptionPlayTests` passa e os quatro `.uxml` abrem no UI Builder.
+
 ## Acceptance by the owner (not tasks)
 
 - Emenda 2026-12-11: a comparação visual (moldura, fontes, tamanho do personagem, ícone de Habilidades Básicas) ao lado das capturas de referência é a aceitação; só o responsável marca os FRs 1, 8 e 9 como Concluído. `Alt+S` no editor do Unity abre o menu Services: limitação conhecida, ignorada por decisão do responsável (BACKLOG; em build funciona).

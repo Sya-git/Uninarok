@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-10 (PLAN-0019 4.10): o conteúdo da janela "Informação de Conjuração", levado pelo código para a moldura
+         UiWindow. O cabeçalho e as linhas da tabela vêm de SkillCastRow.uxml. -->
+    <Style src="SkillWindow.uss" />
+    <ui:Label name="skill-cast-name" class="skill-cast__name" />
+    <ui:VisualElement name="skill-cast-rows" />
+</ui:UXML>

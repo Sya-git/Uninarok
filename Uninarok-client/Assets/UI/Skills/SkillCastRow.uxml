@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-10 (PLAN-0019 4.10): uma linha da tabela de conjuração (nível, conjuração, espera); o cabeçalho é uma linha
+         com a classe a mais. Instanciada pelo SkillDescriptionWindow. -->
+    <Style src="SkillWindow.uss" />
+    <ui:VisualElement class="skill-cast__row">
+        <ui:Label class="skill-cast__cell skill-cast__cell--0" />
+        <ui:Label class="skill-cast__cell skill-cast__cell--1" />
+        <ui:Label class="skill-cast__cell skill-cast__cell--2" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0019 FR-10 (PLAN-0019 4.10): as peças da janela de descrição de skill, levadas pelo código para a moldura UiWindow: o
+         relógio vai para a barra de título e a rolagem para o conteúdo. As linhas vêm de SkillDescriptionLine.uxml. -->
+    <Style src="SkillWindow.uss" />
+    <ui:Button name="skill-desc-clock" text="@" focusable="false" class="ui-window__button skill-desc__clock" />
+    <ui:ScrollView name="skill-desc-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" class="skill-desc__scroll" />
+</ui:UXML>

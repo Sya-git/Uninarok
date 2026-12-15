@@ -10,7 +10,8 @@ namespace Uninarok.World.UI
     /// <summary>
     /// A janela de descrição de uma skill e a "Informação de Conjuração" (SPEC-0019 FR-10; PLAN-0019 4.10, D31, D33). Duas
     /// <see cref="UiWindow"/> da base, uma instância de cada, criadas e registradas no gerenciador na construção (o binder só a
-    /// constrói na primeira abertura). Thread principal. Alocar ao abrir e ao trocar de skill é aceito (ação do jogador).
+    /// constrói na primeira abertura). A hierarquia vem de SkillDescriptionWindow.uxml, SkillDescriptionLine.uxml,
+    /// SkillCastWindow.uxml e SkillCastRow.uxml. Thread principal. Alocar ao abrir e ao trocar de skill é aceito (ação do jogador).
     /// </summary>
     public sealed class SkillDescriptionWindow : IDisposable
     {
@@ -20,6 +21,8 @@ namespace Uninarok.World.UI
         readonly SkillDescriptions _texts;
         readonly SkillDatabase _db;
         readonly Func<int, string> _names;
+        readonly VisualTreeAsset _lineTree;
+        readonly VisualTreeAsset _castRowTree;
 
         readonly UiWindow _window;
         readonly Label _title;
@@ -38,9 +41,14 @@ namespace Uninarok.World.UI
         /// <param name="windows">gerenciador onde as duas janelas são registradas (o do <c>UiRoot</c>)</param>
         /// <param name="position">posição inicial da janela de descrição, em pixels de painel</param>
         /// <param name="castPosition">posição inicial da janela de conjuração</param>
-        public SkillDescriptionWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, SkillDescriptions texts, SkillDatabase db,
+        public SkillDescriptionWindow(UiWindowManager windows, UiSkin skin, StyleSheet style, VisualTreeAsset windowTree,
+            VisualTreeAsset lineTree, VisualTreeAsset castTree, VisualTreeAsset castRowTree, SkillDescriptions texts, SkillDatabase db,
             Func<int, string> names, Vector2 position, Vector2 castPosition)
         {
+            if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
+            _lineTree = lineTree ?? throw new ArgumentNullException(nameof(lineTree));
+            if (castTree == null) throw new ArgumentNullException(nameof(castTree));
+            _castRowTree = castRowTree ?? throw new ArgumentNullException(nameof(castRowTree));
             _windows = windows ?? throw new ArgumentNullException(nameof(windows));
             _texts = texts ?? new SkillDescriptions(null);
             _db = db;
@@ -52,24 +60,22 @@ namespace Uninarok.World.UI
             _title = _window.Q<Label>("window-title");
 
             // Relógio na barra de título, antes do fechar (ao lado do minimizar, que aqui fica escondido).
-            _clock = new Button(OpenCast) { name = "skill-desc-clock", text = "@", focusable = false };
-            _clock.AddToClassList("ui-window__button");
-            _clock.AddToClassList("skill-desc__clock");
+            TemplateContainer template = windowTree.CloneTree();
+            _clock = template.Q<Button>("skill-desc-clock");
+            _clock.clicked += OpenCast;
             _window.Q("window-title-bar").Insert(1, _clock);
 
-            _scroll = new ScrollView(ScrollViewMode.Vertical) { name = "skill-desc-scroll" };
-            _scroll.AddToClassList("skill-desc__scroll");
-            _scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            _scroll = template.Q<ScrollView>("skill-desc-scroll");
             _window.Content.Add(_scroll);
             _windows.Add(_window, position);
 
             _cast = new UiWindow(CastWindowId, "Informação de Conjuração", skin);
             _cast.AddToClassList("skill-cast");
             if (style != null) _cast.styleSheets.Add(style);
-            _castName = new Label { name = "skill-cast-name" };
-            _castName.AddToClassList("skill-cast__name");
+            TemplateContainer castTemplate = castTree.CloneTree();
+            _castName = castTemplate.Q<Label>("skill-cast-name");
             _cast.Content.Add(_castName);
-            _castRows = new VisualElement { name = "skill-cast-rows" };
+            _castRows = castTemplate.Q("skill-cast-rows");
             _cast.Content.Add(_castRows);
             AddCastRow("Nv.", "Conjuração (Fixa, Variável)", "Espera (Pós, Recarga)").AddToClassList("skill-cast__header");
             _windows.Add(_cast, castPosition);
@@ -111,8 +117,7 @@ namespace Uninarok.World.UI
             ArraySegment<string> lines = _texts.LinesOf(skillId);
             while (_lines.Count < lines.Count)
             {
-                var label = new Label { enableRichText = true };
-                label.AddToClassList("skill-desc__line");
+                Label label = _lineTree.CloneTree().Q<Label>();
                 _lines.Add(label);
                 _scroll.contentContainer.Add(label);
             }
@@ -173,16 +178,13 @@ namespace Uninarok.World.UI
 
         VisualElement AddCastRow(string level, string cast, string wait)
         {
-            var row = new VisualElement();
-            row.AddToClassList("skill-cast__row");
+            VisualElement row = _castRowTree.CloneTree().Q(className: "skill-cast__row");
             var cells = new Label[3];
             string[] texts = { level, cast, wait };
             for (int c = 0; c < 3; c++)
             {
-                cells[c] = new Label(texts[c]);
-                cells[c].AddToClassList("skill-cast__cell");
-                cells[c].AddToClassList("skill-cast__cell--" + c);
-                row.Add(cells[c]);
+                cells[c] = row.Q<Label>(className: "skill-cast__cell--" + c);
+                cells[c].text = texts[c];
             }
             _castCells.Add(cells);
             _castRows.Add(row);

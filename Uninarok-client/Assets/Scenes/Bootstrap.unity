@@ -344,6 +344,10 @@ MonoBehaviour:
   WindowTree: {fileID: 9197481963319205126, guid: 56d3107f48259c1438b1dc54b4ce5598, type: 3}
   CellTree: {fileID: 9197481963319205126, guid: 4b6fa3a9da1f3c644bd00b573680f5d2, type: 3}
   RowTree: {fileID: 9197481963319205126, guid: 8c701505d4288dc4087062c0e86a173e, type: 3}
+  DescriptionTree: {fileID: 9197481963319205126, guid: bd002398a27b400581ef1c4416f6bb4e, type: 3}
+  DescriptionLineTree: {fileID: 9197481963319205126, guid: 2c3cc3ff00334822930edd4ca2875675, type: 3}
+  CastTree: {fileID: 9197481963319205126, guid: 66ec6288bc4e487c986e9049018ef780, type: 3}
+  CastRowTree: {fileID: 9197481963319205126, guid: 10be7befd3504344bb5f82877ae5c32a, type: 3}
   DefaultPositionRatio: {x: 0.25, y: 0.32}
   Descriptions: {fileID: 11400000, guid: 4ff6b7ac3edc85546951a9f2184bced3, type: 2}
 --- !u!114 &1246033317

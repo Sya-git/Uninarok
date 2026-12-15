@@ -28,6 +28,10 @@ namespace Uninarok.World.UI
         public VisualTreeAsset WindowTree;   // SkillWindow.uxml
         public VisualTreeAsset CellTree;     // SkillCell.uxml
         public VisualTreeAsset RowTree;      // SkillRow.uxml
+        public VisualTreeAsset DescriptionTree;       // SkillDescriptionWindow.uxml
+        public VisualTreeAsset DescriptionLineTree;   // SkillDescriptionLine.uxml
+        public VisualTreeAsset CastTree;              // SkillCastWindow.uxml
+        public VisualTreeAsset CastRowTree;           // SkillCastRow.uxml
         public Vector2 DefaultPositionRatio = new Vector2(0.25f, 0.32f);   // em fração da tela
         public SkillDescriptionAsset Descriptions;   // Data/Skills/SkillDescriptions.asset (PLAN-0019 4.10)
 
@@ -177,8 +181,8 @@ namespace Uninarok.World.UI
                 Vector2 size = PanelSize();
                 Vector2 at = new Vector2(DefaultPositionRatio.x * size.x + 430f, DefaultPositionRatio.y * size.y);
                 UiSkin skin = _testSources ? _testSkin : Root.Skin;
-                _description = new SkillDescriptionWindow(windows, skin, Style, new SkillDescriptions(Descriptions), Db, NameOf,
-                    at, at + new Vector2(20f, 40f));
+                _description = new SkillDescriptionWindow(windows, skin, Style, DescriptionTree, DescriptionLineTree, CastTree,
+                    CastRowTree, new SkillDescriptions(Descriptions), Db, NameOf, at, at + new Vector2(20f, 40f));
             }
             _description.Show(skillId, owner);
         }
