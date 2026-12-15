@@ -328,7 +328,6 @@ namespace Uninarok.World.PlayTests
         // ---- exibição (T5.6) ----
 
         // FR-8: valor, bônus e custo de cada atributo, e o que o servidor muda aparece sem reabrir.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator Attributes_ShowValueBonusAndCost()
         {
@@ -350,7 +349,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-9: valores de combate e pontos.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator CombatValuesAndPoints_FollowTheServer()
         {
@@ -369,7 +367,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-8: com 3 pontos e custo 2 o botão está ativo; com 1 ponto, não.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator RaiseButtons_AreEnabledOnlyWithEnoughPoints()
         {
@@ -388,7 +385,6 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.IsEmpty(_raised);
         }
 
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator RaiseButtons_AskTheirOwnAttribute()
         {
@@ -405,7 +401,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-9: a linha da guild só existe com nome.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator Guild_IsShownOnItsLine_AndHiddenWhenEmpty()
         {
@@ -424,7 +419,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-20: opção desligada, sem a seção, mesmo com o expandido nas prefs; fundo recolhido.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator TalentsDisabled_HasNoSection_AndTheCollapsedBackground()
         {
@@ -439,7 +433,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-20: o botão expande e recolhe, com o fundo e o tamanho da skin.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator TalentsEnabled_ExpandsAndCollapses()
         {
@@ -469,7 +462,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-11, FR-20: os doze rótulos com 0 e sem +, e a vista abre expandida quando lembrado.
-        [Ignore("pending T5.6")]
         [UnityTest]
         public IEnumerator TalentsRememberedExpanded_ShowsTheTwelveLabelsWithZero()
         {

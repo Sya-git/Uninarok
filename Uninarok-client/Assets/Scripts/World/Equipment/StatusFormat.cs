@@ -4,7 +4,6 @@ namespace Uninarok.World
 {
     /// <summary>
     /// Formatos dos valores de combate da janela Atributos, como no original (SPEC-0027 FR-9).
-    /// Esqueleto da T2.6: a implementação entra na T2.7.
     /// </summary>
     public static class StatusFormat
     {
