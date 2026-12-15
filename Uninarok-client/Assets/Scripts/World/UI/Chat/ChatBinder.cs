@@ -60,6 +60,8 @@ namespace Uninarok.World.UI.Chat
         public ChatSkin Skin;
         /// <summary><c>Data/UI/ChatSettings.asset</c>.</summary>
         public ChatSettings Settings;
+        /// <summary><c>Data/UI/ChatEmotes.asset</c>: os emotes e os seus comandos (FR-21, D18).</summary>
+        public ChatEmotes Emotes;
 
         ChatWindowView _view;
         ChatTabs _tabs;

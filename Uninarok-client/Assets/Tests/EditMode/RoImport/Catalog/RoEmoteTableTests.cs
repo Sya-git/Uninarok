@@ -32,7 +32,7 @@ namespace Uninarok.RoImport.Tests.Catalog
             return (IReadOnlyDictionary<int, int>)Member(table, "MessageIds");
         }
 
-        [Test, Ignore("pending T5.2")]
+        [Test]
         public void MessageIds_AreThePairsTheListDeclares()
         {
             // A forma do emotionlist do cliente: o nome sem MSI (o dado) vem com -1.
@@ -49,7 +49,7 @@ namespace Uninarok.RoImport.Tests.Catalog
             CollectionAssert.AreEquivalent(new Dictionary<int, int> { { 0, 544 }, { 2, 546 } }, MessageIds(lua));
         }
 
-        [Test, Ignore("pending T5.2"), Category(CatalogTestFiles.Category)]
+        [Test, Category(CatalogTestFiles.Category)]
         public void MessageIds_OfTheClientList()
         {
             var ids = MessageIds(CatalogTestFiles.TableLua("emotion/emotionlist.lub"));
@@ -60,10 +60,10 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.IsFalse(ids.ContainsKey(58), "o dado não tem mensagem");
         }
 
-        [TestCase("/!", 0, Ignore = "pending T5.2")]
-        [TestCase("/?", 1, Ignore = "pending T5.2")]
-        [TestCase("/ho", 2, Ignore = "pending T5.2")]
-        [TestCase("/dice", 58, Ignore = "pending T5.2")] // o primeiro dado
+        [TestCase("/!", 0)]
+        [TestCase("/?", 1)]
+        [TestCase("/ho", 2)]
+        [TestCase("/dice", 58)] // o primeiro dado
         public void ChatEmotesAsset_HasTheCommandOfTheType(string command, int type)
         {
             var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetPath);
@@ -73,6 +73,21 @@ namespace Uninarok.RoImport.Tests.Catalog
 
             Assert.AreEqual(1, entries.Count, "um emote por comando: " + command);
             Assert.AreEqual(type, (int)Member(entries[0], "Type"));
+        }
+
+        // D18: os apelidos são os declarados no cliente; "/help" fica com a ajuda do chat (FR-18).
+        [Test]
+        public void ChatEmotesAsset_HasTheDeclaredAliases_AndLeavesHelpToTheChat()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetPath);
+            Assert.IsNotNull(asset, "sem o asset " + AssetPath);
+            var entries = ((IEnumerable)Member(asset, "Entries")).Cast<object>().ToList();
+            var commands = entries.SelectMany(e => new[] { (string)Member(e, "Command") }.Concat((string[])Member(e, "Aliases"))).ToList();
+            var dice = entries.Single(e => (string)Member(e, "Command") == "/dice");
+
+            CollectionAssert.AreEqual(new[] { "/e19" }, (string[])Member(dice, "Aliases"));
+            CollectionAssert.DoesNotContain(commands, "/help");
+            CollectionAssert.AllItemsAreUnique(commands.Select(c => c.ToLowerInvariant()).ToList());
         }
     }
 }
