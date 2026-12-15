@@ -47,7 +47,7 @@
 - [x] **T2.5** [core] `AttributeKind` e `OwnAttributes` com os tratadores `0x00BD`, `0x0141` (tipos 13 a 18), `0x00BE` (tipos 32 a 37), `0x00BC` (só `LogWarning` quando `ok == 0`) e `0x02DA`; `Raise` (`0x00BB`, quantidade 1); `SetShowEquip` (`0x02D8`, muda o estado ao enviar, D5); `Register`, `Reset`; `WorldSession` com as três linhas (plan §4.3). (FR-8, FR-9, FR-10)
   *Done when:* `OwnAttributesTests` passa inteiro; `ShowEquip` começa `false`; fora do jogo nada é enviado.
 
-- [ ] **T2.6** [quick] Testes primeiro de `StatusFormatTests`: `Pair(12, 45)` = `"12 + 45"`, `Aspd(amotion)` = `200 - amotion / 10` e zeros. Casos com `[Ignore("pending T2.7")]`. (FR-9)
+- [x] **T2.6** [quick] Testes primeiro de `StatusFormatTests`: `Pair(12, 45)` = `"12 + 45"`, `Aspd(amotion)` = `200 - amotion / 10` e zeros. Casos com `[Ignore("pending T2.7")]`. (FR-9)
   *Done when:* os casos existem com o `Ignore` e o projeto compila.
 
 - [ ] **T2.7** [quick] `StatusFormat` (estático em `Uninarok.World`: `Pair`, `Aspd` e inteiros) conforme plan §4.3. A ordem de `Matk1`/`Matk2` e a soma de `Flee2`/`Mdef2` ficam provisórias até a conferência visual (R3). (FR-9)
