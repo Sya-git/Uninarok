@@ -434,13 +434,45 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void BootstrapScene_ContainsTheDevTools_ButNoCredentials()
         {
+            // FR-1: DevAutoLogin na raiz "Dev Auto Login" da cena; FR-7: NetworkClient dentro do prefab Entry, instanciado na cena
             string scene = File.ReadAllText(Path.Combine(Application.dataPath, "Scenes", "Bootstrap.unity"));
-            StringAssert.Contains("Uninarok.Networking.Client.NetworkClient", scene);
-            StringAssert.Contains("Uninarok.Networking.Dev.DevAutoLogin", scene);
-            StringAssert.DoesNotContain("password", scene.ToLowerInvariant(), "credentials must never be serialized in the scene (FR-15, D16)");
-            StringAssert.DoesNotContain("credential", scene.ToLowerInvariant());
-            StringAssert.DoesNotContain("dev-login", scene.ToLowerInvariant());
-            Assert.IsFalse(Regex.IsMatch(scene, @"^\s*user\w*:", RegexOptions.Multiline | RegexOptions.IgnoreCase), "no user/account name field");
+            string entry = File.ReadAllText(Path.Combine(Application.dataPath, "Prefabs", "Entry", "Entry.prefab"));
+            string entryGuid = Regex.Match(File.ReadAllText(Path.Combine(Application.dataPath, "Prefabs", "Entry", "Entry.prefab.meta")), @"guid: ([0-9a-f]{32})").Groups[1].Value;
+
+            string devRootId = GameObjectId(scene, "Dev Auto Login");
+            Assert.IsNotNull(devRootId, "a raiz 'Dev Auto Login' existe na cena");
+            Assert.IsTrue(HasComponentOn(scene, devRootId, "Uninarok.Networking.Dev.DevAutoLogin"), "o DevAutoLogin fica na raiz 'Dev Auto Login'");
+            StringAssert.Contains("Uninarok.Networking.Client.NetworkClient", entry);
+            StringAssert.Contains("guid: " + entryGuid, scene, "a cena instancia o prefab Entry");
+
+            foreach (string text in new[] { scene, entry })
+            {
+                StringAssert.DoesNotContain("password", text.ToLowerInvariant(), "credentials must never be serialized in the scene or the prefab (FR-15, D16)");
+                StringAssert.DoesNotContain("credential", text.ToLowerInvariant());
+                StringAssert.DoesNotContain("dev-login", text.ToLowerInvariant());
+                Assert.IsFalse(Regex.IsMatch(text, @"^\s*user\w*:", RegexOptions.Multiline | RegexOptions.IgnoreCase), "no user/account name field");
+            }
+        }
+
+        // fileID do GameObject com esse m_Name, ou null (YAML de cena/prefab, um bloco por "--- ")
+        private static string GameObjectId(string yaml, string name)
+        {
+            var nameLine = new Regex("(?m)^  m_Name: " + Regex.Escape(name) + "\\r?$");
+            foreach (string block in yaml.Split(new[] { "--- " }, StringSplitOptions.None))
+            {
+                if (!block.StartsWith("!u!1 ") || !nameLine.IsMatch(block)) continue;
+                return Regex.Match(block, @"&(\d+)").Groups[1].Value;
+            }
+            return null;
+        }
+
+        // há um MonoBehaviour (!u!114) neste GameObject cujo tipo aparece no bloco
+        private static bool HasComponentOn(string yaml, string goId, string typeName)
+        {
+            foreach (string block in yaml.Split(new[] { "--- " }, StringSplitOptions.None))
+                if (block.StartsWith("!u!114 ") && block.Contains("m_GameObject: {fileID: " + goId + "}") && block.Contains(typeName))
+                    return true;
+            return false;
         }
 
         // ---- credentials source ----
