@@ -206,8 +206,15 @@ namespace Uninarok.World.Dev
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            if (!ShouldAttach()) return;
             var world = Object.FindAnyObjectByType<WorldBootstrap>();
             if (world != null) Attach(world);
+        }
+
+        // SPEC-0043 FR-2, FR-6: decide se as ferramentas de dev entram no mundo. O portão (DevAutoLogin na cena) vem na T1.2.
+        internal static bool ShouldAttach()
+        {
+            return true;
         }
 
         static string Toggled(SkillDevWindow window)
