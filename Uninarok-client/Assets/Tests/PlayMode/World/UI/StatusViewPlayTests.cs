@@ -472,7 +472,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- binder (T5.7) ----
 
-        StatusBinder StartBinder(IStatusPrefs prefs = null, Func<bool> hotkeys = null, bool? fourthClassStats = null)
+        StatusBinder StartBinder(IStatusPrefs prefs = null, Func<bool> hotkeys = null, WorldSettings settings = null)
         {
             EnableActions();
             var go = new GameObject("Status Binder");
@@ -483,22 +483,21 @@ namespace Uninarok.World.PlayTests
             binder.Style = Load<StyleSheet>("Assets/UI/Status/Status.uss");
             binder.Skin = Load<StatusSkin>("Assets/Data/UI/StatusSkin.asset");
             binder.WindowTree = Load<VisualTreeAsset>("Assets/UI/Status/StatusWindow.uxml");
-            if (fourthClassStats.HasValue) binder.World = InactiveWorld(fourthClassStats.Value);
+            if (settings != null) binder.World = InactiveWorld(settings);
             binder.UseSources(_session, _actions.FindAction("World/StatusWindow"), hotkeys ?? (() => true),
                 prefs ?? new MemoryPrefs());
             go.SetActive(true);
             return binder;
         }
 
-        // Um WorldBootstrap que nunca acorda, só para o binder ler Settings. O campo entra pelo JSON.
-        WorldBootstrap InactiveWorld(bool fourthClassStats)
+        // Um WorldBootstrap que nunca acorda, só para o binder ler Settings.
+        WorldBootstrap InactiveWorld(WorldSettings settings)
         {
             var go = new GameObject("World");
             go.SetActive(false);
             _objects.Add(go);
             var world = go.AddComponent<WorldBootstrap>();
-            world.Settings = Make<WorldSettings>(s =>
-                JsonUtility.FromJsonOverwrite("{\"FourthClassStats\":" + (fourthClassStats ? "true" : "false") + "}", s));
+            world.Settings = settings;
             return world;
         }
 
@@ -603,13 +602,16 @@ namespace Uninarok.World.PlayTests
 
         // ---- passagem do flag (T5.9) ----
 
+        // A opção ligada numa instância do teste; o campo entra pelo JSON.
+        WorldSettings FourthClassSettings() =>
+            Make<WorldSettings>(s => JsonUtility.FromJsonOverwrite("{\"FourthClassStats\":true}", s));
+
         // FR-20: com o padrão do asset não há seção.
-        [Ignore("pending T5.9")]
         [UnityTest]
         public IEnumerator DefaultSettings_HaveNoTalentsSection()
         {
             var prefs = new MemoryPrefs { TalentsExpanded = true };
-            StatusBinder binder = StartBinder(prefs, fourthClassStats: false);
+            StatusBinder binder = StartBinder(prefs, settings: Load<WorldSettings>("Assets/Settings/World/WorldSettings.asset"));
             yield return Frames();
             binder.ToggleWindow();
             yield return Frames();
@@ -619,12 +621,12 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-11, FR-20: com a opção ligada a seção expande, recolhe e o expandido é lembrado.
-        [Ignore("pending T5.9")]
         [UnityTest]
         public IEnumerator FourthClassStats_ShowsTheSection_AndRemembersExpanded()
         {
             var prefs = new MemoryPrefs();
-            StatusBinder binder = StartBinder(prefs, fourthClassStats: true);
+            WorldSettings settings = FourthClassSettings();
+            StatusBinder binder = StartBinder(prefs, settings: settings);
             yield return Frames();
             binder.ToggleWindow();
             yield return Frames();
@@ -640,7 +642,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(prefs.TalentsExpanded);
 
             yield return Restart();
-            binder = StartBinder(prefs, fourthClassStats: true);
+            binder = StartBinder(prefs, settings: settings);
             yield return Frames();
             binder.ToggleWindow();
             yield return Frames();

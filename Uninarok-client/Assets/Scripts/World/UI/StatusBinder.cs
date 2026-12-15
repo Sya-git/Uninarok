@@ -87,11 +87,13 @@ namespace Uninarok.World.UI
             windows.Add(_view.Window, new Vector2(DefaultXRatio * size.x + DefaultXOffset, DefaultYRatio * size.y));
         }
 
-        // Modelo novo por sessão; o minimizado vem das preferências. A opção de Talentos (FR-20) entra na T5.9.
+        // Modelo novo por sessão; o minimizado vem das preferências. A opção de Talentos (FR-20, D15) é a do WorldSettings,
+        // lida aqui: mudar com a janela já ligada à sessão não tem efeito.
         void Bind(WorldSession session)
         {
             _bound = session;
-            _model = new StatusWindowModel(_testSources ? _testPrefs : new PlayerPrefsStatusPrefs(), talentsEnabled: false);
+            bool talents = World != null && World.Settings != null && World.Settings.FourthClassStats;
+            _model = new StatusWindowModel(_testSources ? _testPrefs : new PlayerPrefsStatusPrefs(), talents);
             _view.Bind(_model, session.Status, session.Attributes);
         }
 

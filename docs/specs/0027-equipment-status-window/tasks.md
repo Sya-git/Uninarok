@@ -116,7 +116,7 @@
 - [x] **T5.8** [quick] `WorldSettings.FourthClassStats` (`bool`, falso por padrão, com o tooltip da plan §4.9 e R7) no grupo "Client rules"; caso "`FourthClassStats` é falso por padrão" em `WorldSettingsTests`. (FR-20)
   *Done when:* o caso de padrão falso de `WorldSettingsTests` passa e o campo tem o tooltip; o asset `WorldSettings.asset` não muda.
 
-- [ ] **T5.9** [core] Passagem do flag: `StatusBinder` lê `World.Settings.FourthClassStats` e cria o `StatusWindowModel` com esse valor (plan §4.9); a mudança da opção vale na próxima execução. Tira o `Ignore` dos casos de passagem do flag em `StatusViewPlayTests`: opção desligada (rótulo, botão e área ausentes) e ligada (presentes, expande e recolhe, doze rótulos com `0`; `Talentos` expandido lembrado ao recriar). (FR-20)
+- [x] **T5.9** [core] Passagem do flag: `StatusBinder` lê `World.Settings.FourthClassStats` e cria o `StatusWindowModel` com esse valor (plan §4.9); a mudança da opção vale na próxima execução. Tira o `Ignore` dos casos de passagem do flag em `StatusViewPlayTests`: opção desligada (rótulo, botão e área ausentes) e ligada (presentes, expande e recolhe, doze rótulos com `0`; `Talentos` expandido lembrado ao recriar). (FR-20)
   *Done when:* os casos de opção ligada e desligada de `StatusViewPlayTests` passam (desligada com o padrão do asset, ligada com o flag ligado no teste); `StatusWindowModelTests` continua passando.
 
 ## Fase 6: Janela `Bônus de Equip` (F6)
