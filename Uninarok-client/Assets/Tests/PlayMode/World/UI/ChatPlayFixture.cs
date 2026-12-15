@@ -222,6 +222,7 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "RoomTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml"));
             SetMember(_chat, "RoomCreateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml"));
             SetMember(_chat, "MacroTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/MacroWindow.uxml"));
+            SetMember(_chat, "EmoteListTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/EmoteListWindow.uxml"));
             SetMember(_chat, "AnnouncementTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Announcement.uxml"));
             SetMember(_chat, "BalloonTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Balloon.uxml"));
             SetMember(_chat, "RoomPlateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomPlate.uxml"));

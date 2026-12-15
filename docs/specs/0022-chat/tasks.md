@@ -163,7 +163,7 @@
 - [x] **T5.5** [core] Registrar os comandos de emote (`/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e apelidos `/eN`) a partir de `ChatEmotes`; `/dice` envia o primeiro dado; recusa do servidor (habilidade básica ou intervalo) vira a mensagem `160` na aba (H4). Doc em `docs/devtools-commands.md`. Plan §4.4, §4.8. (FR-21)
   *Done when:* `ChatCommandsTests` de emote passa e `/dice` envia um emote tipo do dado; recusa gera a linha `160`.
 
-- [ ] **T5.6** [core] Implementar a lista de emotes (`EmoteListWindow`, `UiWindow` com grade), aberta por `Alt+L` e `/emotion`; clique faz o emote. Plan §4.8 e §4.5 (`ChatPanels`). (FR-21)
+- [x] **T5.6** [core] Implementar a lista de emotes (`EmoteListWindow`, `UiWindow` com grade), aberta por `Alt+L` e `/emotion`; clique faz o emote. Plan §4.8 e §4.5 (`ChatPanels`). (FR-21)
   *Done when:* `ChatKeyboardPlayTests` de `Alt+L` abre a lista e um clique em um emote envia `EMOTION_REQUEST`.
 
 - [x] **T5.7** [core] Implementar os macros: `MacroWindow` com dez campos (`Alt+M`), `Alt+1` a `Alt+0` chamam `Submit(macro, null)`, guardados em `PlayerPrefs` com o padrão `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/ic`, `/an`, `/ag`, `/$`, `/...`. Plan §4.8 e §4.5. (FR-22)

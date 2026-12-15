@@ -32,7 +32,7 @@ namespace Uninarok.World.UI.Chat
         const string PanelsActionName = "World/ChatPanels";
         const string MacroActionName = "World/Macro";
         // A ordem dos bindings de ChatPanels: L, M, C.
-        const int MacroPanelKey = 1, RoomPanelKey = 2;
+        const int EmotePanelKey = 0, MacroPanelKey = 1, RoomPanelKey = 2;
 
         public WorldBootstrap World;
         public OwnInput Input;
@@ -50,6 +50,8 @@ namespace Uninarok.World.UI.Chat
         public VisualTreeAsset RoomCreateTree;
         /// <summary><c>UI/Chat/MacroWindow.uxml</c>: o conteúdo da janela dos macros.</summary>
         public VisualTreeAsset MacroTree;
+        /// <summary><c>UI/Chat/EmoteListWindow.uxml</c>: o conteúdo da janela da lista de emotes.</summary>
+        public VisualTreeAsset EmoteListTree;
         /// <summary><c>UI/Chat/Announcement.uxml</c>: o anúncio no topo da tela.</summary>
         public VisualTreeAsset AnnouncementTree;
         /// <summary><c>UI/Chat/Balloon.uxml</c>: o modelo de um balão de fala.</summary>
@@ -67,6 +69,7 @@ namespace Uninarok.World.UI.Chat
         ChatTabs _tabs;
         WhisperWindows _whispers;
         MacroWindow _macros;
+        EmoteListWindow _emoteList;
         RoomCreateWindow _roomCreate;
         RoomWindow _roomWindow;
         AnnouncementView _announcement;
@@ -154,8 +157,8 @@ namespace Uninarok.World.UI.Chat
         void Start()
         {
             if (World == null || Root == null || Ui == null || WindowTree == null || WhisperTree == null || RoomTree == null ||
-                RoomCreateTree == null || MacroTree == null || AnnouncementTree == null || BalloonTree == null ||
-                RoomPlateTree == null)
+                RoomCreateTree == null || MacroTree == null || EmoteListTree == null || AnnouncementTree == null ||
+                BalloonTree == null || RoomPlateTree == null)
             {
                 Debug.LogWarning("[World] chat binder without world, UI root, world UI binder or a window UXML: the chat is not shown");
                 enabled = false;
@@ -182,6 +185,8 @@ namespace Uninarok.World.UI.Chat
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, WhisperTree, Style, Send, SentLines);
             _macros = new MacroWindow(Root, MacroTree, Style, Prefs);
+            _emoteList = new EmoteListWindow(Root, EmoteListTree, Style, Emotes,
+                type => _listened?.Chat.RequestEmote(type));
             _roomCreate = new RoomCreateWindow(Root, RoomCreateTree, Style, Skin, () => _listened?.Rooms);
             _roomWindow = new RoomWindow(Root, RoomTree, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
             if (Input != null && Input.Actions != null)
@@ -303,6 +308,11 @@ namespace Uninarok.World.UI.Chat
                 _roomCreate.Open();
                 return null;
             });
+            session.Chat.Commands.Add("/emotion", "abre a lista de emotes (também Alt+L)", _ =>
+            {
+                _emoteList.Open();
+                return null;
+            });
             // FR-28: a janela só fecha quando o servidor tira o personagem da sala.
             session.Chat.Commands.Add("/q", "sai da sala de chat", _ =>
             {
@@ -396,14 +406,17 @@ namespace Uninarok.World.UI.Chat
 
         // ---- painéis e macros ----
 
-        // FR-22, FR-23; PLAN-0022 4.5, 4.8: Alt+M abre e fecha os macros, Alt+C a criação de sala, e Alt+1 a Alt+0 entram no
-        // chat como se digitados; valem também digitando. Com Ctrl é o AltGr ou um atalho de dev.
+        // FR-21 a FR-23; PLAN-0022 4.5, 4.8: Alt+L abre e fecha a lista de emotes, Alt+M os macros, Alt+C a criação de sala,
+        // e Alt+1 a Alt+0 entram no chat como se digitados; valem também digitando. Com Ctrl é o AltGr ou um atalho de dev.
         void ReadAltKeys()
         {
             if (!Ui.ShortcutsAllowed) return;
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.altKey.isPressed || keyboard.ctrlKey.isPressed) return;
+
+            KeyControl emotes = _panelKeys[EmotePanelKey];
+            if (emotes != null && emotes.wasPressedThisFrame) _emoteList.Toggle();
 
             KeyControl macros = _panelKeys[MacroPanelKey];
             if (macros != null && macros.wasPressedThisFrame) _macros.Toggle();
@@ -678,6 +691,7 @@ namespace Uninarok.World.UI.Chat
             // Um Start interrompido no meio deixa parte nula.
             _whispers?.Dispose();
             _macros?.Dispose();
+            _emoteList?.Dispose();
             _roomCreate?.Dispose();
             _roomWindow?.Dispose();
             _announcement?.Dispose();

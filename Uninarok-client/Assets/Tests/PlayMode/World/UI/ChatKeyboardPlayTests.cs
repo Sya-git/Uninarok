@@ -271,6 +271,7 @@ namespace Uninarok.World.PlayTests
             SetMember(_chat, "RoomTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml"));
             SetMember(_chat, "RoomCreateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml"));
             SetMember(_chat, "MacroTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/MacroWindow.uxml"));
+            SetMember(_chat, "EmoteListTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/EmoteListWindow.uxml"));
             SetMember(_chat, "AnnouncementTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Announcement.uxml"));
             SetMember(_chat, "BalloonTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Balloon.uxml"));
             SetMember(_chat, "RoomPlateTree", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomPlate.uxml"));
@@ -873,6 +874,7 @@ namespace Uninarok.World.PlayTests
             chat.RoomTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomWindow.uxml");
             chat.RoomCreateTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomCreateWindow.uxml");
             chat.MacroTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/MacroWindow.uxml");
+            chat.EmoteListTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/EmoteListWindow.uxml");
             chat.AnnouncementTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Announcement.uxml");
             chat.BalloonTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/Balloon.uxml");
             chat.RoomPlateTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Chat/RoomPlate.uxml");
@@ -1089,7 +1091,7 @@ namespace Uninarok.World.PlayTests
 
         UiWindow EmoteList => _root.HudLayer.parent.Q<UiWindow>("chat.emotes");
 
-        [UnityTest, Ignore("pending T5.6")]
+        [UnityTest]
         public IEnumerator AltL_AndEmotion_OpenTheEmoteList_AndAClickSendsTheEmote()
         {
             yield return InGameWithChat();
@@ -1111,6 +1113,30 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
             yield return Send("/emotion");
             Assert.IsTrue(EmoteList.IsOpen, "FR-21: /emotion também abre");
+        }
+
+        [UnityTest]
+        public IEnumerator EmoteList_SurvivesANewBinder()
+        {
+            yield return InGameWithChat();
+            yield return Tap(_keyboard.lKey, _keyboard.leftAltKey);
+            var window = EmoteList;
+            int buttons = window.Content.Query<Button>(className: "chat-emote").ToList().Count;
+
+            Object.Destroy(_chat.gameObject);
+            yield return Frames();
+            Assert.IsFalse(window.IsOpen);
+            yield return AddChat();
+            _rig.Client.ClearRecords();
+            yield return Tap(_keyboard.lKey, _keyboard.leftAltKey);
+
+            Assert.AreSame(window, EmoteList);
+            Assert.IsTrue(window.IsOpen);
+            var emotes = window.Content.Query<Button>(className: "chat-emote").ToList();
+            Assert.AreEqual(buttons, emotes.Count, "os botões são refeitos, não somados");
+            Activate(emotes[0]);
+            yield return Frames();
+            Assert.AreEqual(1, Sent(PacketIds.EMOTION_REQUEST), "o clique usa a sessão do binder novo");
         }
     }
 }

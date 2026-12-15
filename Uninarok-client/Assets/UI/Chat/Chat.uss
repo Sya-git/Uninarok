@@ -471,6 +471,30 @@
     font-size: 11px;
 }
 
+/* FR-21: a lista de emotes, uma grade de quatro colunas que rola. */
+.chat-emotes {
+    width: 300px;
+}
+
+.chat-emotes__grid {
+    height: 260px;
+    margin: 3px;
+}
+
+.chat-emotes__grid #unity-content-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.chat-emote {
+    width: 62px;
+    height: 20px;
+    margin: 1px;
+    padding: 0 2px;
+    overflow: hidden;
+    font-size: 11px;
+}
+
 /* FR-23: a criação de sala, uma linha por controle. */
 .chat-room-create {
     width: 280px;

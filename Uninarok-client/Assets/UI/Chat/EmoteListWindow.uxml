@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-21 (PLAN-0022 4.8, D17): o conteúdo da janela da lista de emotes, dentro de uma UiWindow. A grade é
+         preenchida pelo EmoteListWindow, um botão "chat-emote" por emote do ChatEmotes. -->
+    <Style src="Chat.uss" />
+    <ui:ScrollView name="emote-grid" class="chat-emotes__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+</ui:UXML>
