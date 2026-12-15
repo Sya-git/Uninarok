@@ -25,13 +25,15 @@ namespace Uninarok.Front
 
         internal VisualElement Root { get; }
 
-        internal LoginView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin)
+        // O template é o TemplateContainer de Login.uxml: os elementos são buscados por nome e a raiz "front-login" sai dele
+        // (o Front.uss já está na raiz das telas, no FrontController).
+        internal LoginView(NetworkFlow flow, UiDialogs dialogs, FrontSkin skin, VisualElement template)
         {
             _flow = flow;
             _dialogs = dialogs;
 
-            Root = new VisualElement { name = "front-login" };
-            Root.AddToClassList("front-login");
+            Root = template.Q("front-login");
+            Root.RemoveFromHierarchy();
             Root.style.display = DisplayStyle.None;
             // O Tab é da tela (FocusNext): sem isto a navegação do UI Toolkit moveria o foco outra vez.
             Root.RegisterCallback<NavigationMoveEvent>(evt =>
@@ -40,55 +42,45 @@ namespace Uninarok.Front
                 Root.focusController?.IgnoreEvent(evt);
             }, TrickleDown.TrickleDown);
 
+            // As imagens são dados do FrontSkin, por isso ficam em código; a hierarquia e o layout, no UXML e no USS.
             bool hasSkin = skin != null;
-            Root.Add(CreateBackground(skin));
+            FillBackground(Root.Q("background"), skin);
 
-            var window = new VisualElement { name = "window" };
-            window.AddToClassList("front-login__window");
-            Root.Add(window);
-
+            VisualElement window = Root.Q("window");
             Sprite windowSprite = hasSkin ? skin.LoginWindow : null;
             if (windowSprite != null)
             {
-                window.style.backgroundImage = new StyleBackground(windowSprite);
-            }
-            else
-            {
                 // Com a imagem, os rótulos já vêm desenhados nela.
-                window.AddToClassList("front-login__window--plain");
-                window.Add(CreateLabel("Usuário", "front-login__label--user"));
-                window.Add(CreateLabel("Senha", "front-login__label--password"));
+                window.style.backgroundImage = new StyleBackground(windowSprite);
+                window.RemoveFromClassList("front-login__window--plain");
+                window.Q("label-user").RemoveFromHierarchy();
+                window.Q("label-password").RemoveFromHierarchy();
             }
 
-            _user = CreateField("user", "front-login__field--user");
+            _user = window.Q<TextField>("user");
             _user.SetValueWithoutNotify(FrontPrefs.User);
-            window.Add(_user);
-
-            _password = CreateField("password", "front-login__field--password");
-            _password.isPasswordField = true;
-            window.Add(_password);
+            _password = window.Q<TextField>("password");
 
             // A imagem de chk_save* traz a caixa e o próprio texto.
             _saveOff = hasSkin ? skin.SaveIdOff : null;
             _saveOn = hasSkin ? skin.SaveIdOn : null;
             _saveId = FrontPrefs.SaveId;
-            _save = new Button(ToggleSaveId) { name = "save-id", focusable = false };
-            _save.AddToClassList("front-login__save");
-            if (_saveOff == null || _saveOn == null) _save.AddToClassList("front-login__save--plain");
+            _save = window.Q<Button>("save-id");
+            _save.clicked += ToggleSaveId;
+            if (_saveOff != null && _saveOn != null) _save.RemoveFromClassList("front-login__save--plain");
             RefreshSaveId();
-            window.Add(_save);
 
-            _connect = CreateButton("connect", "front-login__connect", "Conectar", Submit,
-                hasSkin ? skin.ConnectNormal : null, hasSkin ? skin.ConnectHover : null, hasSkin ? skin.ConnectPressed : null);
-            window.Add(_connect);
+            _connect = window.Q<Button>("connect");
+            _connect.clicked += Submit;
+            SkinButton(_connect, hasSkin ? skin.ConnectNormal : null, hasSkin ? skin.ConnectHover : null,
+                hasSkin ? skin.ConnectPressed : null);
 
-            window.Add(CreateButton("exit", "front-login__exit", "Sair", Application.Quit,
-                hasSkin ? skin.ExitNormal : null, hasSkin ? skin.ExitHover : null, hasSkin ? skin.ExitPressed : null));
+            Button exit = window.Q<Button>("exit");
+            exit.clicked += Application.Quit;
+            SkinButton(exit, hasSkin ? skin.ExitNormal : null, hasSkin ? skin.ExitHover : null,
+                hasSkin ? skin.ExitPressed : null);
 
-            _waiting = new Label("Conectando...") { name = "waiting" };
-            _waiting.AddToClassList("front-login__waiting");
-            _waiting.style.visibility = Visibility.Hidden;
-            Root.Add(_waiting);
+            _waiting = Root.Q<Label>("waiting");
         }
 
         internal void SetVisible(bool visible)
@@ -153,7 +145,14 @@ namespace Uninarok.Front
         {
             var background = new VisualElement { name = "background", pickingMode = PickingMode.Ignore };
             background.AddToClassList("front-background");
-            if (skin == null || skin.Background == null) return background;
+            FillBackground(background, skin);
+            return background;
+        }
+
+        // Os ladrilhos vêm do FrontSkin (dados), então nascem em código dentro do elemento do UXML.
+        static void FillBackground(VisualElement background, FrontSkin skin)
+        {
+            if (skin == null || skin.Background == null) return;
 
             for (int i = 0; i < skin.Background.Length; i++)
             {
@@ -166,8 +165,6 @@ namespace Uninarok.Front
                 tile.style.backgroundImage = new StyleBackground(skin.Background[i]);
                 background.Add(tile);
             }
-
-            return background;
         }
 
         internal void FocusEmptyField()
@@ -185,25 +182,12 @@ namespace Uninarok.Front
         void RefreshSaveId()
         {
             if (_saveOff != null && _saveOn != null)
+            {
+                _save.text = string.Empty;   // a imagem já traz a caixa e o texto; o do UXML é do visual simples
                 _save.style.backgroundImage = new StyleBackground(_saveId ? _saveOn : _saveOff);
+            }
             else
                 _save.text = _saveId ? "[x] Salvar ID" : "[ ] Salvar ID";
-        }
-
-        static Label CreateLabel(string text, string modifier)
-        {
-            var label = new Label(text);
-            label.AddToClassList("front-login__label");
-            label.AddToClassList(modifier);
-            return label;
-        }
-
-        static TextField CreateField(string name, string modifier)
-        {
-            var field = new TextField { name = name, maxLength = LoginValidation.MaxLength };
-            field.AddToClassList("front-login__field");
-            field.AddToClassList(modifier);
-            return field;
         }
 
         // Sem foco: o Enter chega só pelo SubmitPressed, e não também como clique do botão focado. Com imagem, o texto
@@ -214,7 +198,14 @@ namespace Uninarok.Front
             var button = new Button(clicked) { name = name, text = text, focusable = false };
             button.AddToClassList(className);
             UiSkin.ApplyButton(button, null);
-            if (normal == null) return button;
+            SkinButton(button, normal, hover, pressed);
+            return button;
+        }
+
+        // As imagens do botão (dados do FrontSkin). Sem a normal, fica o botão simples do UiSkin.
+        static void SkinButton(Button button, Sprite normal, Sprite hover, Sprite pressed)
+        {
+            if (normal == null) return;
 
             if (hover == null) hover = normal;
             if (pressed == null) pressed = hover;
@@ -233,7 +224,6 @@ namespace Uninarok.Front
             button.RegisterCallback<PointerDownEvent>(evt => { down = evt.button == 0; Refresh(); }, TrickleDown.TrickleDown);
             button.RegisterCallback<PointerUpEvent>(_ => { down = false; Refresh(); }, TrickleDown.TrickleDown);
             button.RegisterCallback<PointerCaptureOutEvent>(_ => { down = false; Refresh(); });
-            return button;
         }
 
         internal static class LoginValidation

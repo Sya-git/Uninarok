@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0023 FR-1, FR-2, FR-3 (PLAN-0023 4.8): a tela de login (win_login, 280x120). A hierarquia e o layout vêm daqui e
+         do Front.uss. O LoginView só liga eventos e dados: o fundo em mosaico, as imagens da janela, dos botões e da
+         caixa "Salvar ID" vêm do FrontSkin, e sem elas fica o visual simples (classes plain), que é o que o editor mostra. -->
+    <Style src="Front.uss" />
+    <ui:VisualElement name="front-login" class="front-login">
+        <ui:VisualElement name="background" picking-mode="Ignore" class="front-background" />
+        <ui:VisualElement name="window" class="front-login__window front-login__window--plain">
+            <ui:Label name="label-user" text="Usuário" class="front-login__label front-login__label--user" />
+            <ui:Label name="label-password" text="Senha" class="front-login__label front-login__label--password" />
+            <ui:TextField name="user" max-length="23" class="front-login__field front-login__field--user" />
+            <ui:TextField name="password" max-length="23" password="true" class="front-login__field front-login__field--password" />
+            <ui:Button name="save-id" text="[ ] Salvar ID" focusable="false" class="front-login__save front-login__save--plain" />
+            <ui:Button name="connect" text="Conectar" focusable="false" class="ui-button front-login__connect" />
+            <ui:Button name="exit" text="Sair" focusable="false" class="ui-button front-login__exit" />
+        </ui:VisualElement>
+        <ui:Label name="waiting" text="Conectando..." class="front-login__waiting" />
+    </ui:VisualElement>
+</ui:UXML>

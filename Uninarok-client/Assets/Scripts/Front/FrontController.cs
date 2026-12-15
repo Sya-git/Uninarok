@@ -36,6 +36,8 @@ namespace Uninarok.Front
         // Material das unidades, para os retratos.
         public Material UnitMaterial;
         public StyleSheet Style;          // Front.uss
+        // Login.uxml: a hierarquia da tela de login (a regra "UI Toolkit em UXML" do CLAUDE.md).
+        [SerializeField] VisualTreeAsset loginAsset;
 
         NetworkFlow _flow;
         Func<bool> _mapReady;
@@ -59,6 +61,9 @@ namespace Uninarok.Front
 
         // Textos dos avisos; nulo até carregar (vale o texto fixo). Um teste traz a própria tabela, antes do Start.
         internal ClientMessageTable Messages { get; set; }
+
+        // Um teste traz o próprio asset do login, antes do Start.
+        internal VisualTreeAsset LoginAsset { get => loginAsset; set => loginAsset = value; }
 
         internal FrontScreen Current { get; private set; } = FrontScreen.None;
 
@@ -115,6 +120,13 @@ namespace Uninarok.Front
                 if (dev != null) DevDriving = () => dev.Driving;
             }
 #endif
+
+            if (loginAsset == null)
+            {
+                Debug.LogWarning("[Front] sem Login.uxml no FrontController; não há telas de entrada");
+                enabled = false;
+                return;
+            }
 
             LoadClickSound();
             BuildRoot();
@@ -374,7 +386,7 @@ namespace Uninarok.Front
             else Debug.LogWarning("[Front] sem Front.uss no FrontController; as telas ficam sem layout");
             Root.ModalLayer.Insert(0, _root);
 
-            _login = new LoginView(_flow, Root.Dialogs, Skin);
+            _login = new LoginView(_flow, Root.Dialogs, Skin, loginAsset.Instantiate());
             _root.Add(_login.Root);
             TabPressed += () => { if (Current == FrontScreen.Login) _login.FocusNext(); };
             SubmitPressed += () => { if (Current == FrontScreen.Login) _login.Submit(); };

@@ -29,11 +29,11 @@
 
 ## 4. Requisitos
 
-**M** = deve, **S** = deveria. Status: Pendente, Implementando, Implementado, Concluído (só o responsável marca Concluído).
+**M** = deve, **S** = deveria. Status: Pendente, Implementando, Implementado, Emendado (implementado e alterado depois, com a nova forma no texto), Concluído (só o responsável marca Concluído).
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | A tela de login mostra o fundo e a janela do cliente original, com `Usuário`, `Senha` (oculta), `Salvar ID`, conectar e sair. `Tab` troca de campo e `Enter` conecta. Usuário ou senha com menos de 4 caracteres mostram um aviso, sem enviar. | Um login válido por teclado leva à lista de servidores. | Implementado |
+| FR-1 | M | A tela de login mostra o fundo e a janela do cliente original, com `Usuário`, `Senha` (oculta), `Salvar ID`, conectar e sair. `Tab` troca de campo e `Enter` conecta. Usuário ou senha com menos de 4 caracteres mostram um aviso, sem enviar. A tela é um asset UXML/USS (`Login.uxml` e `Front.uss`), que se vê e se ajusta no UI Builder; o código só liga eventos, dados e estado. | Um login válido por teclado leva à lista de servidores. `Login.uxml` abre no UI Builder com o visual simples da tela. | Emendado (T5.10) |
 | FR-2 | M | `Salvar ID` lembra só o usuário, neste computador. | Reabrir o jogo traz o usuário preenchido e a senha vazia. | Implementado |
 | FR-3 | M | A senha, o PIN e a data de nascimento nunca são gravados nem escritos em log. O campo da senha é limpo após cada tentativa. | Depois de um login, nenhum arquivo ou log do jogo contém a senha. | Implementado |
 | FR-4 | M | Login recusado mostra a mensagem do cliente para o motivo (senha errada, conta inexistente, bloqueada até uma data, servidor cheio etc.) e volta ao login, sem nova tentativa automática. | Senha errada mostra o aviso e permite digitar de novo. | Implementado |

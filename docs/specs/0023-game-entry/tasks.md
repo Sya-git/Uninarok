@@ -127,7 +127,7 @@
 - [x] **T3.6** [core] Implementar `FrontController` (`DefaultExecutionOrder(20)`): deriva a tela de `FrontScreens.For`; `StateChanged` só marca sujo e a troca de tela ocorre no `LateUpdate`; assina em `Start` e solta em `OnDestroy`; raiz do Front é o primeiro filho de `ModalLayer`, opaca; Tab, Enter e Esc só fora de `Loading`/`None` e ignorados com `Dialogs.BlocksInput`. Remover os Ignores de `FrontScreensTests` que dependem do controller. (FR-1, FR-18)
   *Done when:* `FrontScreensTests` passa.
 
-- [x] **T3.7** [core] Implementar `LoginView` e a validação `LoginValidation` (estática em `LoginView`): usuário e senha entre 4 e 23 caracteres, aviso sem enviar; senha com `isPasswordField`, zerada logo após `StartLogin`; "Salvar ID" grava o usuário ao conectar e apaga a chave se desmarcado; aviso de espera em `LoggingIn`; "Sair" chama `Application.Quit`. Remover os Ignores de `LoginValidationTests` e de `FrontPrefsTests` relacionados. (FR-1, FR-2, FR-3)
+- [x] **T3.7** [core] Implementar `LoginView` e a validação `LoginValidation` (estática em `LoginView`): usuário e senha entre 4 e 23 caracteres, aviso sem enviar; senha com `isPasswordField`, zerada logo após `StartLogin`; "Salvar ID" grava o usuário ao conectar e apaga a chave se desmarcado; aviso de espera em `LoggingIn`; "Sair" chama `Application.Quit`. Remover os Ignores de `LoginValidationTests` e de `FrontPrefsTests` relacionados. (FR-1, FR-2, FR-3) A montagem da hierarquia em código foi trocada por UXML em T5.10.
   *Done when:* `LoginValidationTests` e `FrontPrefsTests` passam; a senha não aparece em `PlayerPrefs` (asserção no teste de `FrontPrefs`).
 
 - [x] **T3.8** [core] Criar `FakeNetworkClient` (dublê de teste, sem fixture de servidor) e `FrontFlowPlayTests.ScreensFollowFlowState` cobrindo as telas por `FlowState`. (FR-1, FR-6)
@@ -215,6 +215,9 @@
 
 - [x] **T5.9** [core] Correção pós-implementação do aviso de `0x0081`: o código 8 usa o id 440 de `msgstringtable`, não o 441 (plano §4.8). (FR-18)
   *Done when:* `FrontMessagesTests` passa com o id 440.
+
+- [x] **T5.10** [core] Migrar a tela de login para UXML (emenda de FR-1, plano §4.8), pela regra "UI Toolkit em UXML" do `CLAUDE.md`: criar `Assets/UI/Front/Login.uxml`; mover para `Front.uss` o que o `LoginView` aplicava em código (só as imagens do `FrontSkin` ficam em código, por serem dados); o `LoginView` recebe o `TemplateContainer` e usa `Q<>` por nome; o `FrontController` ganha o campo `[SerializeField] loginAsset`, ligado na `Bootstrap.unity`; o `FrontFlowPlayTests` liga o mesmo asset. (FR-1)
+  *Done when:* `LoginValidationTests` e os casos de login de `FrontFlowPlayTests` passam; `Login.uxml` abre no UI Builder; a tela de login do Play parece a de antes.
 
 ---
 

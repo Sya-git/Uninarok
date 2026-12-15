@@ -15,7 +15,8 @@
     height: 33.3333%;
 }
 
-/* Login (win_login, 280x120). */
+/* Login (win_login, 280x120), montado em Login.uxml. Só o que vem de dados fica em código: as imagens do FrontSkin (janela,
+   botões, "Salvar ID", mosaico do fundo) e o tamanho dos botões com imagem; sem elas valem as classes --plain. */
 .front-login {
     position: absolute;
     left: 0;
@@ -132,7 +133,9 @@
     top: 96px;
 }
 
+/* Escondido por padrão; o LoginView.SetBusy mostra em LoggingIn (estado, aplicado em código). */
 .front-login__waiting {
+    visibility: hidden;
     margin: 8px 0 0 0;
     padding: 2px 8px;
     font-size: 12px;
