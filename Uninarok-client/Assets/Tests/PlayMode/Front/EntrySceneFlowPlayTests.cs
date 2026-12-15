@@ -5,6 +5,9 @@ using Unity.Collections;
 using Uninarok.Audio.Testing;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Dev;
+using Uninarok.UI;
+using UnityEngine.UIElements;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Character;
@@ -133,6 +136,95 @@ namespace Uninarok.Front.PlayTests
                 FrontScreen.Characters, FrontScreen.Loading, FrontScreen.Loading, FrontScreen.None,
             }, screens);
             CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-9: o mesmo fluxo, conduzido pelo driver do auto-login de dev com credenciais vindas do DevCredentialsSource;
+        // o estado final é o do teste sem auto-login (InGame, sem tela de entrada, mapa pronto).
+        [UnityTest]
+        public IEnumerator Flow_FromEntryPrefabPlusDevAutoLogin_ReachesTheSameState()
+        {
+            using var driver = StartAutoLogin();
+            yield return Frames();
+            Assert.IsTrue(driver.Driving);
+            Assert.AreEqual(FlowState.LoggingIn, _flow.State);
+            Assert.AreEqual(FrontScreen.None, _front.Current, "o auto-login conduz: sem telas de entrada");
+
+            yield return DriveServerCharacterAndMap();
+
+            Assert.IsTrue(_world.MapReady, "mundo com a carga do mapa terminada");
+            Assert.AreEqual(FlowState.InGame, _flow.State);
+            Assert.AreEqual(FrontScreen.None, _front.Current);
+            Assert.IsFalse(driver.Driving, "o driver termina no jogo");
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-11: queda no meio do jogo, com janela e diálogo abertos: o aviso, depois o login, sem janelas, sem unidades
+        // da sessão anterior e sem novo auto-login.
+        [UnityTest]
+        public IEnumerator Disconnect_FromEntryPrefab_ReturnsToLogin_WithoutSessionLeftovers()
+        {
+            using var driver = StartAutoLogin();
+            yield return Frames();
+            yield return DriveServerCharacterAndMap();
+            Assert.AreEqual(FlowState.InGame, _flow.State);
+
+            UiRoot root = _front.Root;
+            var window = new UiWindow("entry-flow-test", "teste", null);
+            root.Windows.Add(window, Vector2.zero);
+            root.Windows.Open(window);
+            root.Dialogs.Message("diálogo da sessão");
+            Assert.IsTrue(window.IsOpen);
+            int connects = _client.Connects;
+
+            _client.RaiseDisconnected();
+            yield return Frames(5);
+
+            Assert.AreEqual(FlowState.Disconnected, _flow.State);
+            Assert.AreEqual(FrontScreen.Login, _front.Current);
+            // Só o aviso da queda; o diálogo da sessão anterior saiu.
+            var dialogs = root.ModalLayer.Query(className: "ui-dialog").ToList();
+            Assert.AreEqual(1, dialogs.Count, "avisos abertos");
+            Assert.AreEqual(FrontMessages.ForFailure(_flow.Failure.GetValueOrDefault(), _front.Messages),
+                dialogs[0].Q<Label>(className: "ui-dialog__text").text);
+            Assert.IsFalse(window.IsOpen, "janela da sessão anterior");
+            Assert.IsFalse(_world.MapReady, "mapa da sessão anterior");
+            Assert.IsNull(_world.Map);
+            Assert.IsNull(_world.Session.Model, "unidades da sessão anterior");
+
+            // Nenhum novo login automático, nem depois de mais alguns quadros.
+            yield return Frames(10);
+            Assert.IsFalse(driver.Driving);
+            Assert.AreEqual(connects, _client.Connects, "reconexão");
+            CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // Credenciais de teste fictícias, entregues pelo parser do DevCredentialsSource (sem EditorPrefs nem arquivo).
+        DevAutoLoginDriver StartAutoLogin()
+        {
+            var driver = new DevAutoLoginDriver(_flow, new DevAutoLoginSettings { MaxLoginAttempts = 1 },
+                () => DevCredentialsSource.Parse("{\"user\":\"conta-teste\",\"password\":\"senha-teste\"}"));
+            _front.DevDriving = () => driver.Driving;
+            driver.Start();
+            return driver;
+        }
+
+        // O driver já pediu o login: da conexão com o login até o mapa pronto, sem tocar em servidor nem personagem.
+        IEnumerator DriveServerCharacterAndMap()
+        {
+            _client.RaiseConnected();
+            _client.Deliver(FrontFlowPlayTests.AcceptLoginWithOneServer());
+            yield return Frames();
+            _client.RaiseConnected();
+            _client.Deliver(OneCharacter());
+            _client.Deliver(FrontFlowPlayTests.PinPassed());
+            yield return Frames();
+            _client.Deliver(FrontFlowPlayTests.MapAccepted(UnregisteredMap));
+            yield return Frames();
+            _client.RaiseConnected();
+            yield return Frames();
+            _client.Deliver(FrontFlowPlayTests.AuthenticationAccepted());
+            for (int i = 0; i < 1800 && !(_flow.State == FlowState.InGame && _world.MapReady); i++) yield return null;
+            yield return Frames();
         }
 
         static CharInfo Character(int id, short slot, string name) =>
