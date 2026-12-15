@@ -1090,6 +1090,8 @@ namespace Uninarok.World.PlayTests
         // ---- lista de emotes (T5.6) ----
 
         UiWindow EmoteList => _root.HudLayer.parent.Q<UiWindow>("chat.emotes");
+        List<Button> ShownEmotes() => EmoteList.Content.Query<Button>(className: "chat-emote").ToList()
+            .FindAll(button => button.resolvedStyle.display != DisplayStyle.None);
 
         [UnityTest]
         public IEnumerator AltL_AndEmotion_OpenTheEmoteList_AndAClickSendsTheEmote()
@@ -1101,6 +1103,20 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(EmoteList.IsOpen);
             var emote = EmoteList.Content.Query<Button>(className: "chat-emote").First();
             Assert.IsNotNull(emote, "um botão por emote");
+            Assert.AreEqual("emote-0", emote.name, "a ordem do cliente original começa no /!");
+            Assert.IsTrue(string.IsNullOrEmpty(emote.text), "FR-21: ícone, sem o texto do comando");
+            for (int i = 0; i < 600 && emote.childCount == 0; i++) yield return null;
+            Assert.Greater(emote.childCount, 0, "o ícone foi desenhado");
+            Assert.AreEqual(30, ShownEmotes().Count, "30 por página");
+            var page = EmoteList.Content.Q<Label>("emote-page");
+            Assert.AreEqual("1 / 3", page.text);
+            Activate(EmoteList.Content.Q<Button>("emote-next"));
+            yield return Frames();
+            Assert.AreEqual("2 / 3", page.text);
+            Assert.AreEqual(30, ShownEmotes().Count);
+            Assert.AreNotSame(emote, ShownEmotes()[0], "Próximo troca de página");
+            Activate(EmoteList.Content.Q<Button>("emote-previous"));
+            yield return Frames();
             using (var submit = NavigationSubmitEvent.GetPooled())
             {
                 submit.target = emote;

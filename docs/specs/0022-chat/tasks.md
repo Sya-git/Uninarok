@@ -241,6 +241,8 @@
   *Done when:* os testes PlayMode correspondentes e `ChatAllocationPlayTests` passam.
 
 ---
+- [x] **T8.6** [core] A lista de emotes mostra os ícones (5 × 6 por página, rodapé de página), na ordem do cliente original. Plan §4.8. (FR-21)
+  *Done when:* `ChatKeyboardPlayTests` da lista passa: 30 ícones na primeira página, Próximo troca de página e o clique envia `EMOTION_REQUEST`.
 
 ## Acceptance by the owner (not tasks)
 

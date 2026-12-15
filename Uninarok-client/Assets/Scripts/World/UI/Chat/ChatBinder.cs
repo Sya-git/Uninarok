@@ -185,7 +185,8 @@ namespace Uninarok.World.UI.Chat
             _scrollAction = Input != null && Input.Actions != null ? Input.Actions.FindAction(ScrollActionName) : null;
             _whispers = new WhisperWindows(Root, WhisperTree, Style, Send, SentLines);
             _macros = new MacroWindow(Root, MacroTree, Style, Prefs);
-            _emoteList = new EmoteListWindow(Root, EmoteListTree, Style, Emotes,
+            EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
+            _emoteList = new EmoteListWindow(Root, EmoteListTree, Style, Emotes, EmoteSprites,
                 type => _listened?.Chat.RequestEmote(type));
             _roomCreate = new RoomCreateWindow(Root, RoomCreateTree, Style, Skin, () => _listened?.Rooms);
             _roomWindow = new RoomWindow(Root, RoomTree, Style, () => _listened?.Rooms, Send, SentLines, _roomCreate.Edit);
@@ -203,7 +204,6 @@ namespace Uninarok.World.UI.Chat
             _roomPlates.Init(Root, RoomPlateTree, Style, Head, CameraSource, () => _listened?.Rooms);
             _balloons = gameObject.AddComponent<BalloonsView>();
             _balloons.Init(Root.WorldLayer, BalloonTree, Style, Head, CameraSource);
-            EmoteSprites ??= (_emoteLoader = new EmoteSpriteLoader()).Load;
             _emotes = gameObject.AddComponent<EmoteView>();
             _emotes.Init(EmoteSprites, Head, CameraSource, World.UnitMaterial);
             _view.RecipientsButton.clicked += ShowRecipients;

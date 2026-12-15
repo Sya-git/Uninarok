@@ -471,28 +471,68 @@
     font-size: 11px;
 }
 
-/* FR-21: a lista de emotes, uma grade de quatro colunas que rola. */
+/* FR-21: a lista de emotes, uma grade de ícones 5 × 6 por página, como a do cliente original. */
 .chat-emotes {
-    width: 300px;
+    width: 248px;
+}
+
+/* A original fecha rente ao rodape de pagina: sem o rodape do molde, como as janelas de descricao. */
+.chat-emotes .ui-window__footer {
+    display: none;
 }
 
 .chat-emotes__grid {
-    height: 260px;
-    margin: 3px;
-}
-
-.chat-emotes__grid #unity-content-container {
     flex-direction: row;
     flex-wrap: wrap;
+    align-content: flex-start;
+    width: 230px;
+    height: 264px;
+    margin: 4px auto 0 auto;
+    background-color: rgb(255, 255, 255);
 }
 
 .chat-emote {
-    width: 62px;
-    height: 20px;
+    width: 44px;
+    height: 42px;
     margin: 1px;
-    padding: 0 2px;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
     overflow: hidden;
-    font-size: 11px;
+}
+
+.chat-emote:hover {
+    border-color: rgb(198, 198, 210);
+    background-color: rgb(240, 240, 246);
+}
+
+.chat-emote__layer {
+    position: absolute;
+}
+
+.chat-emotes__pages {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+}
+
+.chat-emotes__page {
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    margin: 0 6px;
+}
+
+.chat-emotes__turn {
+    width: 56px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 12px;
+    color: rgb(214, 120, 60);
 }
 
 /* FR-23: a criação de sala, uma linha por controle. */

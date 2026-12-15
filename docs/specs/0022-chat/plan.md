@@ -288,7 +288,7 @@ public static class UiContextMenu { public static void Show(Vector2 panelPositio
 - `/dice` envia o primeiro dado; o servidor sorteia o resultado.
 - **`EmoteView`:** um `SpriteActor` por unidade (pool), com `SpriteCatalog.TryGetEmote` e a animação carregada uma vez por Addressables. Toca um ciclo sobre a cabeça; o novo substitui (FR-20). Tipo sem ação: nada.
 - **Recusa (FR-21):** mensagem `160` na aba (H4).
-- **Lista:** `UiWindow` com grade de emotes; clique faz o emote.
+- **Lista:** `UiWindow` "Lista de Emoticons" com grade 5 × 6 de ícones e rodapé de página (`n / N`, Anterior, Próximo) no UXML. O ícone é o sexto quadro (ou o último, se houver menos) da ação do emote, composto em elementos de UI Toolkit (uma imagem por camada), carregado pelo mesmo `EmoteSprites` do `EmoteView` quando a página aparece. A ordem é a do `ChatEmotes` (`EMOTION_ORDERLIST`), a da janela do cliente original. A ação de cada tipo vem do catálogo (PLAN-0008 4.3.9). Clique faz o emote.
 - **Macros:** dez campos de texto (`Alt+M`), guardados em `PlayerPrefs`; padrão `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/ic`, `/an`, `/ag`, `/$`, `/...`. `Alt+1` a `Alt+0` chamam `Submit(macro, null)`.
 
 ### 4.9 Liga e desliga (FR-19)

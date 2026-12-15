@@ -1,6 +1,11 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <!-- SPEC-0022 FR-21 (PLAN-0022 4.8, D17): o conteúdo da janela da lista de emotes, dentro de uma UiWindow. A grade é
-         preenchida pelo EmoteListWindow, um botão "chat-emote" por emote do ChatEmotes. -->
+         preenchida pelo EmoteListWindow, um botão "chat-emote" com o ícone de cada emote do ChatEmotes, 30 por página. -->
     <Style src="Chat.uss" />
-    <ui:ScrollView name="emote-grid" class="chat-emotes__grid" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+    <ui:VisualElement name="emote-grid" class="chat-emotes__grid" />
+    <ui:VisualElement class="chat-emotes__pages">
+        <ui:Button name="emote-previous" text="Anterior" focusable="false" class="chat-emotes__turn" />
+        <ui:Label name="emote-page" class="chat-emotes__page" />
+        <ui:Button name="emote-next" text="Próximo" focusable="false" class="chat-emotes__turn" />
+    </ui:VisualElement>
 </ui:UXML>
