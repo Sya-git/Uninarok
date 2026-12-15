@@ -1458,7 +1458,7 @@ namespace Uninarok.Front.PlayTests
             for (int i = 0; i < n; i++) yield return null;
         }
 
-        static ACCEPT_LOGIN AcceptLoginWithOneServer() => AcceptLogin(Server("Midgard", 6121, 0, 0, 0));
+        internal static ACCEPT_LOGIN AcceptLoginWithOneServer() =>AcceptLogin(Server("Midgard", 6121, 0, 0, 0));
 
         // Os servidores vêm depois dos 60 bytes fixos.
         static ACCEPT_LOGIN AcceptLogin(params byte[][] servers)
@@ -1485,10 +1485,10 @@ namespace Uninarok.Front.PlayTests
         }
 
         // Só o cabeçalho, sem personagens.
-        static CHARACTER_DATA EmptyCharacterList() => new CHARACTER_DATA(new byte[23]);
+        internal static CHARACTER_DATA EmptyCharacterList() => new CHARACTER_DATA(new byte[23]);
 
         // Estado 0: PIN aceito, comandos da seleção liberados.
-        static PINCODE_LOGINSTATE PinPassed() => PinPacket(0, 0);
+        internal static PINCODE_LOGINSTATE PinPassed() => PinPacket(0, 0);
 
         // Seed, conta e estado.
         static PINCODE_LOGINSTATE PinPacket(short state, uint seed)
@@ -1500,16 +1500,19 @@ namespace Uninarok.Front.PlayTests
             return new PINCODE_LOGINSTATE(payload);
         }
 
-        static MAP_ENTER_REQUEST_ACCEPTED MapAccepted()
+        static MAP_ENTER_REQUEST_ACCEPTED MapAccepted() => MapAccepted("prontera");
+
+        // Um teste do fluxo pelo prefab escolhe um mapa sem cena registrada, para não carregar o mapa de verdade.
+        internal static MAP_ENTER_REQUEST_ACCEPTED MapAccepted(string map)
         {
             var payload = new byte[MAP_ENTER_REQUEST_ACCEPTED.Size - 2];
-            System.Text.Encoding.ASCII.GetBytes("prontera").CopyTo(payload, 4);
+            System.Text.Encoding.ASCII.GetBytes(map).CopyTo(payload, 4);
             new byte[] { 127, 0, 0, 1 }.CopyTo(payload, 20);
             BitConverter.GetBytes((ushort)5121).CopyTo(payload, 24);
             return new MAP_ENTER_REQUEST_ACCEPTED(payload);
         }
 
-        static AUTHENTICATION_ACCEPTED AuthenticationAccepted()
+        internal static AUTHENTICATION_ACCEPTED AuthenticationAccepted()
             => new AUTHENTICATION_ACCEPTED(new byte[] { 0x04, 0x03, 0x02, 0x01, 0x25, 0x8C, 0x84, 0x05, 0x05, 0x00, 0x00 });
     }
 }

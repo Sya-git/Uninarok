@@ -13,6 +13,7 @@
         "Uninarok.SpriteCatalog",
         "Uninarok.Units",
         "Uninarok.UI",
+        "Uninarok.World.View",
         "Unity.Addressables",
         "Unity.ResourceManager",
         "Unity.Collections",

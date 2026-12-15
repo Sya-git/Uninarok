@@ -60,7 +60,7 @@
 
 ## Phase 5: Testes de fluxo e de release
 
-- [ ] **T5.1** [core] Criar `Tests/PlayMode/Front/EntrySceneFlowPlayTests.cs` (asmdef `Uninarok.Front.PlayTests`) com `Flow_FromEntryPrefab_LoginToMap`: instancia `Entry` inativo, liga o fluxo e o `FakeNetworkClient` pelas costuras existentes (`FrontController.Connect`, `WorldBootstrap.Connect`), ativa, conduz login → servidor → personagem → mapa, confere a sequência de telas e o fim em `FrontScreen.None`. (FR-8, FR-10)
+- [x] **T5.1** [core] Criar `Tests/PlayMode/Front/EntrySceneFlowPlayTests.cs` (asmdef `Uninarok.Front.PlayTests`) com `Flow_FromEntryPrefab_LoginToMap`: instancia `Entry` inativo, liga o fluxo e o `FakeNetworkClient` pelas costuras existentes (`FrontController.Connect`, `WorldBootstrap.Connect`), ativa, conduz login → servidor → personagem → mapa, confere a sequência de telas e o fim em `FrontScreen.None`. (FR-8, FR-10)
   *Done when:* o teste passa sem servidor.
 
 - [ ] **T5.2** [core] Acrescentar a `EntrySceneFlowPlayTests`: `Flow_FromEntryPrefabPlusDevAutoLogin_ReachesTheSameState` (driver de auto-login com credenciais injetadas por `DevCredentialsSource`, mesmo estado final) e `Disconnect_FromEntryPrefab_ReturnsToLogin_WithoutSessionLeftovers` (queda simulada: aviso, depois login, sem janelas, unidades nem auto-login). (FR-9, FR-11)
