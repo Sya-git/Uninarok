@@ -64,7 +64,7 @@
 - [x] **T3.3** [core] `PlayerPrefsEquipmentPrefs` com as chaves `Uninarok.Equipment.Tab` e `Uninarok.Equipment.Collapsed`; aba fora da faixa vira padrão com `LogWarning` (plan §4.4). (FR-11)
   *Done when:* `PlayerPrefsEquipmentPrefsTests` mostra ida e volta de aba e de minimizado, e uma aba 2 gravada à mão lê como 0 com um `LogWarning`.
 
-- [ ] **T3.4** [core] `EquipmentSkin` e `RoEquipmentSkinImporter` (menu `Uninarok/RO Import/Equipment skin`, tabela da plan §4.8, no molde do `RoInventorySkinImporter`); `RoEquipmentSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-3)
+- [x] **T3.4** [core] `EquipmentSkin` e `RoEquipmentSkinImporter` (menu `Uninarok/RO Import/Equipment skin`, tabela da plan §4.8, no molde do `RoInventorySkinImporter`); `RoEquipmentSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-3)
   *Done when:* os casos sintéticos passam e o menu está em `docs/editor-tools.md`.
 
 - [ ] **T3.5** [quick] Rodar `RoEquipmentSkinImporter` via Unity MCP e gerar `Data/UI/EquipmentSkin.asset`; rodar os casos (D) de `RoEquipmentSkinImporterTests` (`equipwin_bg2` e `equipwin_special` convertem pelo GRF; segunda execução idêntica). (FR-1, FR-3)
