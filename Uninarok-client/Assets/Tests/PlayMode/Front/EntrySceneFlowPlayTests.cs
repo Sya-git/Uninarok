@@ -11,8 +11,10 @@ using UnityEngine.UIElements;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Character;
+using Uninarok.World.Dev;
 using Uninarok.World.View;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -36,9 +38,16 @@ namespace Uninarok.Front.PlayTests
         FakeMusicPlayer _music;
         FakeSoundCentre _sounds;
 
+        const string LoginScenePath = "Assets/Scenes/Login.unity";
+        const string BootstrapScenePath = "Assets/Scenes/Bootstrap.unity";
+
+        // Os testes de abertura de cena carregam a cena inteira: não montam o Entry simulado.
+        static bool IsSceneOpenTest => TestContext.CurrentContext.Test.Name.Contains("Scene_Opens");
+
         [UnitySetUp]
         public IEnumerator SetUpEntry()
         {
+            if (IsSceneOpenTest) yield break;
             _client = new FakeNetworkClient();
             _flow = new NetworkFlow(_client, new UnityClock(), new NetworkSettings(),
                 new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
@@ -72,6 +81,13 @@ namespace Uninarok.Front.PlayTests
         [UnityTearDown]
         public IEnumerator TearDownEntry()
         {
+            if (_flow == null)
+            {
+                // O NetworkClient da cena sobrevive à troca de cena (DontDestroyOnLoad): sai aqui, para não vazar para o próximo teste.
+                if (NetworkClient.Instance != null) Object.Destroy(NetworkClient.Instance.gameObject);
+                yield return null;
+                yield break;
+            }
             // O controller sai antes do fluxo: solta os eventos dele.
             for (int i = _created.Count - 1; i >= 0; i--) Object.Destroy(_created[i]);
             _created.Clear();
@@ -196,6 +212,64 @@ namespace Uninarok.Front.PlayTests
             Assert.IsFalse(driver.Driving);
             Assert.AreEqual(connects, _client.Connects, "reconexão");
             CollectionAssert.IsEmpty(_client.HandlerErrors);
+        }
+
+        // FR-2, FR-6: a cena Login abre sem erro, mostra o login e não traz nada de dev.
+        [UnityTest]
+        public IEnumerator LoginScene_OpensWithoutErrors_ShowsLogin()
+        {
+            yield return LoadScene(LoginScenePath, deactivateAutoLogin: false);
+
+            var front = Object.FindFirstObjectByType<FrontController>(FindObjectsInactive.Include);
+            Assert.IsNotNull(front, "FrontController na cena Login");
+            Assert.AreEqual(FrontScreen.Login, front.Current);
+            Assert.IsNull(Object.FindFirstObjectByType<DevCommandLine>(FindObjectsInactive.Include), "DevCommandLine na Login");
+            Assert.IsNull(Object.FindFirstObjectByType<DevAutoLogin>(FindObjectsInactive.Include), "DevAutoLogin na Login");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        // FR-1, FR-6, FR-9: a cena Bootstrap abre sem erro, traz as ferramentas de dev e, sem credenciais, para no login.
+        // O DevAutoLogin é desativado ao carregar (antes do Start): simula "sem credenciais" sem mexer nas preferências do dono.
+        [UnityTest]
+        public IEnumerator BootstrapScene_OpensWithoutErrors()
+        {
+            yield return LoadScene(BootstrapScenePath, deactivateAutoLogin: true);
+
+            var front = Object.FindFirstObjectByType<FrontController>(FindObjectsInactive.Include);
+            Assert.IsNotNull(front, "FrontController na cena Bootstrap");
+            Assert.IsNotNull(Object.FindFirstObjectByType<DevAutoLogin>(FindObjectsInactive.Include), "DevAutoLogin na Bootstrap");
+            Assert.IsNotNull(Object.FindFirstObjectByType<DevCommandLine>(), "DevCommandLine na Bootstrap (portão WorldDevTools)");
+            Assert.AreEqual(FrontScreen.Login, front.Current);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        static IEnumerator LoadScene(string path, bool deactivateAutoLogin)
+        {
+            void OnLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+            {
+                // O RuntimeInitializeOnLoadMethod (AfterSceneLoad) só roda na primeira cena do Play: aqui ele é chamado à mão,
+                // no mesmo ponto (depois dos Awake, antes dos Start), para exercitar o portão do WorldDevTools com a cena real.
+                var devTools = System.Type.GetType("Uninarok.World.Dev.WorldDevTools, Uninarok.World.Dev");
+                Assert.IsNotNull(devTools, "WorldDevTools");
+                devTools.GetMethod("Boot", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, null);
+
+                if (!deactivateAutoLogin) return;
+                foreach (var login in Object.FindObjectsByType<DevAutoLogin>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    login.gameObject.SetActive(false);
+            }
+
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnLoaded;
+            try
+            {
+                var op = EditorSceneManager.LoadSceneAsyncInPlayMode(path,
+                    new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+                yield return op;
+            }
+            finally
+            {
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnLoaded;
+            }
+            yield return Frames(10);
         }
 
         // Credenciais de teste fictícias, entregues pelo parser do DevCredentialsSource (sem EditorPrefs nem arquivo).

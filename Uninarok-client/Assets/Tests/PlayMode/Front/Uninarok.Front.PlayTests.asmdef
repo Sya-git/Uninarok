@@ -15,6 +15,7 @@
         "Uninarok.UI",
         "Uninarok.World",
         "Uninarok.World.View",
+        "Uninarok.World.Dev",
         "Uninarok.Map",
         "Unity.Addressables",
         "Unity.ResourceManager",
