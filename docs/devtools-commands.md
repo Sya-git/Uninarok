@@ -1,5 +1,7 @@
 # Comandos e ferramentas de desenvolvimento
 
+> **Nota:** os comandos `@` e `#`, as teclas de debug e os HUDs só existem ao abrir a cena `Bootstrap`. A cena `Login` não os tem. Os comandos `/` de jogo (seção 1.2) existem nas duas cenas.
+
 A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo que existe apenas no editor e em builds de desenvolvimento: comandos de dev, teclas de debug e outros pontos de entrada de dev. A seção 1.2 contém os **comandos de cliente do jogo** (pertencem a todas as builds); todo o resto aqui é apenas de dev. Não pertence a nenhuma spec; toda spec que adiciona um comando ou tecla de dev adiciona sua linha aqui **no mesmo commit do código** (CLAUDE.md, documentos de referência). Uma build de release não tem nenhuma das partes exclusivas de dev (CLAUDE.md, código exclusivo de dev; a guarda é `#if UNITY_EDITOR || DEVELOPMENT_BUILD`, ou um `defineConstraints` em nível de assembly para `Uninarok.World.Dev`).
 
 **Status:** `implemented` = no código hoje; `planned` = em uma spec Draft ou Approved, ainda não codificado. Uma linha planned pode ser alterada livremente até que sua spec seja implementada.
