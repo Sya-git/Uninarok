@@ -24,7 +24,7 @@
 - [x] **T1.2** [quick] Pacotes de saída `0x00AB` `UNEQUIP_ITEM` (4 bytes), `0x00BB` `STATUS_UP` (5) e `0x02D8` `CONFIG_SET` (10): structs, constantes em `PacketIds.cs`, linhas no `INDEX.md` e um doc por pacote; remove o `Ignore` dos seus casos. (FR-6, FR-8, FR-10)
   *Done when:* `PacketSizeTests` e `OutgoingTests` desses três passam com os tamanhos conferidos contra `packets_len` (R4); os três docs e as linhas do `INDEX.md` entram no mesmo commit.
 
-- [ ] **T1.3** [core] Pacote de entrada `0x00BD` `STATUS_INITIAL` (44 bytes): lê `points`, os seis pares valor/custo, os valores de combate e pula o `plusASPD`, conforme plan §4.1. (FR-8, FR-9)
+- [x] **T1.3** [core] Pacote de entrada `0x00BD` `STATUS_INITIAL` (44 bytes): lê `points`, os seis pares valor/custo, os valores de combate e pula o `plusASPD`, conforme plan §4.1. (FR-8, FR-9)
   *Done when:* `PacketDecodeTests` do `0x00BD` passa com buffer sintético de 44 bytes, com cada campo lido no offset da plan §4.1; `PacketSizeTests` confirma 44 contra `packets_len` (R4); doc do pacote no mesmo commit.
 
 - [ ] **T1.4** [core] Pacotes de entrada `0x00BC` `STATUS_UP_ACK` (6 bytes), `0x00BE` `STATUS_COST` (5), `0x0141` `STATUS_VALUE` (14), `0x013C` `ARROW_EQUIP` (4) e `0x02DA` `CONFIG_NOTIFY` (3); remove o `Ignore` dos seus casos. (FR-2, FR-8, FR-9, FR-10)

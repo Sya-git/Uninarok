@@ -8,7 +8,7 @@ namespace Uninarok.Networking.Tests
     // começa depois do ID.
     public partial class PacketDecodeTests
     {
-        [Test, Ignore("pending T1.3")]
+        [Test]
         public void STATUS_INITIAL_Parse()
         {
             var payload = Hex(

@@ -118,6 +118,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00B5` | [NPC_DIALOG_NEXT](In/MapServer/NPC_DIALOG_NEXT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B6` | [NPC_DIALOG_CLOSE](In/MapServer/NPC_DIALOG_CLOSE.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00B7` | [NPC_DIALOG_MENU](In/MapServer/NPC_DIALOG_MENU.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00BD` | [STATUS_INITIAL](In/MapServer/STATUS_INITIAL.md) | 44 | implemented | cold |
 | Servidor de mapa para cliente | `0x00C0` | [EMOTION](In/MapServer/EMOTION.md) | 7 | implemented | warm |
 | Servidor de mapa para cliente | `0x00C2` | [USER_COUNT](In/MapServer/USER_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |

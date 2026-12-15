@@ -252,7 +252,7 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<CONFIG_SET>(0x02D8, 10);
         }
 
-        [Test, Ignore("pending T1.3")]
+        [Test]
         public void StatusInitial_DeclaresItsSize() => AssertDeclared<STATUS_INITIAL>(0x00BD, 44);
 
         [Test, Ignore("pending T1.4")]
