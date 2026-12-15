@@ -47,7 +47,6 @@ namespace Uninarok.World.PlayTests
             Kind = UnitKind.Player, JobId = (int)PlayerJob.JOB_NOVICE, Sex = AccountSex.SEX_MALE, HairStyle = 1, HeadTop = (ushort)headTop,
         };
 
-        [Ignore("pending T4.2")]
         [UnityTest]
         public IEnumerator Open_CreatesCameraAndTexture_CloseReleasesThem()
         {
@@ -83,7 +82,6 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(camera == null, "a câmera foi destruída");
         }
 
-        [Ignore("pending T4.2")]
         [UnityTest]
         public IEnumerator Copy_FacesSouthAndIdles_FarFromTheMap_AndIsNotInTheUnitSystem()
         {
@@ -111,7 +109,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-5: trocar de chapéu muda o personagem com a janela aberta.
-        [Ignore("pending T4.2")]
         [UnityTest]
         public IEnumerator SetLook_WhileOpen_ChangesTheCopy()
         {
@@ -129,7 +126,6 @@ namespace Uninarok.World.PlayTests
             yield return null;
         }
 
-        [Ignore("pending T4.2")]
         [UnityTest]
         public IEnumerator Dispose_WhileOpen_ReleasesCameraTextureAndCopy()
         {
