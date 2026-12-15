@@ -8,10 +8,13 @@ namespace Uninarok.World
     /// </summary>
     public static class StatusFormat
     {
+        // Provisório até a conferência visual (R3): a ordem de Matk1/Matk2 e a soma de Flee2/Mdef2
+        // seguem o plano e podem mudar após comparar com o original.
+
         /// <summary>Par de valores no formato do original, por exemplo "12 + 45".</summary>
-        public static string Pair(int left, int right) => throw new NotImplementedException("T2.7");
+        public static string Pair(int left, int right) => left + " + " + right;
 
         /// <summary>Velocidade de ataque a partir do amotion do servidor: 200 - amotion / 10.</summary>
-        public static int Aspd(int amotion) => throw new NotImplementedException("T2.7");
+        public static int Aspd(int amotion) => 200 - amotion / 10;
     }
 }
