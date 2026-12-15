@@ -17,14 +17,12 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void WithoutDevAutoLogin_DoesNotAttachDevCommandLine()
         {
             Assert.IsFalse(WorldDevTools.ShouldAttach());
         }
 
         [Test]
-        [Ignore("pending T1.2")]
         public void WithDevAutoLogin_AttachesDevCommandLine()
         {
             _go = new GameObject("DevAutoLogin");

@@ -18,7 +18,7 @@
 - [x] **T1.1** [core] Expor `internal static bool ShouldAttach()` em `WorldDevTools` (corpo ainda sem o portão, sem mudar `Attach`) e criar `WorldDevToolsGateTests` no assembly de teste `Uninarok.World.Tests`, com os dois casos (sem `DevAutoLogin` não anexa `DevCommandLine`; com ele anexa), marcados `[Ignore("pending T1.2")]`. (FR-2, FR-6)
   *Done when:* o projeto compila; `WorldDevToolsGateTests` aparece como ignorado no Test Runner; `Attach` tem a mesma assinatura de antes.
 
-- [ ] **T1.2** [core] Fazer `ShouldAttach()` (e portanto `WorldDevTools.Boot`) só anexar as ferramentas quando há `DevAutoLogin` na cena, conforme plano §4.2; remover o `Ignore` de `WorldDevToolsGateTests`. (FR-1, FR-2, FR-6)
+- [x] **T1.2** [core] Fazer `ShouldAttach()` (e portanto `WorldDevTools.Boot`) só anexar as ferramentas quando há `DevAutoLogin` na cena, conforme plano §4.2; remover o `Ignore` de `WorldDevToolsGateTests`. (FR-1, FR-2, FR-6)
   *Done when:* `WorldDevToolsGateTests` passa; `DevAutoLoginTests` existentes continuam passando (a `Bootstrap` ainda tem `DevAutoLogin`).
 
 - [ ] **T1.3** [core] Criar `Tests/EditMode/Front/EntryScenesTests.cs` (asmdef `Uninarok.Front.Tests`) com os testes do plano §6: `LoginScene_HasNoDevReference`, `Scenes_HaveNoCredentials`, `Scenes_UseTheSameEntryPrefab`, `Scenes_ReferenceTheSameAssets`, `EntryPrefab_HasNoMissingScripts_AndNoNullWiring`, `BuildSettings_ListOnlyLogin_FirstAndEnabled`, `DevProfile_ListsBootstrapFirst` (este com `Assert.Ignore` se o perfil ainda não existe). Todos marcados `[Ignore("pending T2.1")]`, `[Ignore("pending T2.2")]` ou `[Ignore("pending T3.1")]`/`[Ignore("pending T3.2")]` conforme a tarefa que os liga. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7)

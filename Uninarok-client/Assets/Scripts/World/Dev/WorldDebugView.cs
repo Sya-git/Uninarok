@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Uninarok.Map;
+using Uninarok.Networking.Dev;
 using Uninarok.World.View;
 
 namespace Uninarok.World.Dev
@@ -211,10 +212,10 @@ namespace Uninarok.World.Dev
             if (world != null) Attach(world);
         }
 
-        // SPEC-0043 FR-2, FR-6: decide se as ferramentas de dev entram no mundo. O portão (DevAutoLogin na cena) vem na T1.2.
+        // SPEC-0043 FR-2, FR-6: as ferramentas de dev só entram quando há DevAutoLogin na cena (marcador de "cena de dev").
         internal static bool ShouldAttach()
         {
-            return true;
+            return Object.FindAnyObjectByType<DevAutoLogin>() != null;
         }
 
         static string Toggled(SkillDevWindow window)
