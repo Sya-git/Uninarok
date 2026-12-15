@@ -41,27 +41,22 @@ namespace Uninarok.World.UI
         internal Label Text => _label;
 
         /// <summary>
-        /// Põe o bloco em <paramref name="layer"/> (a <c>UiRoot.HudLayer</c>). Chamada uma vez, depois do
-        /// <c>AddComponent</c>.
+        /// Instancia <paramref name="tree"/> (<c>PickupNotice.uxml</c>) e põe o bloco em <paramref name="layer"/> (a
+        /// <c>UiRoot.HudLayer</c>). Chamada uma vez, depois do <c>AddComponent</c>.
         /// </summary>
-        internal void Init(VisualElement layer, TargetUiSettings settings, StyleSheet styles)
+        internal void Init(VisualElement layer, TargetUiSettings settings, StyleSheet styles, VisualTreeAsset tree)
         {
+            if (tree == null) throw new ArgumentNullException(nameof(tree));
+
             _settings = settings;
 
-            _root = new VisualElement { name = "pickup-notice", pickingMode = PickingMode.Ignore };
-            _root.AddToClassList("pickup-notice");
+            TemplateContainer template = tree.CloneTree();
+            _root = template.Q("pickup-notice");
             if (styles != null) _root.styleSheets.Add(styles);
 
-            _box = new VisualElement { pickingMode = PickingMode.Ignore };
-            _box.AddToClassList("pickup-notice__box");
-            _icon = new Image { pickingMode = PickingMode.Ignore };
-            _icon.AddToClassList("pickup-notice__icon");
-            _label = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
-            _label.AddToClassList("pickup-notice__text");
-
-            _box.Add(_icon);
-            _box.Add(_label);
-            _root.Add(_box);
+            _box = _root.Q("pickup-notice-box");
+            _icon = _root.Q<Image>("pickup-notice-icon");
+            _label = _root.Q<Label>("pickup-notice-text");
             layer.Add(_root);
         }
 

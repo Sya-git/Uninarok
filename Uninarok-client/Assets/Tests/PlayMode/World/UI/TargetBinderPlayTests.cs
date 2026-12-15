@@ -159,6 +159,7 @@ namespace Uninarok.World.PlayTests
             binder.Root = _root;
             binder.Settings = Track(ScriptableObject.CreateInstance<TargetUiSettings>());
             binder.Styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Target.uss");
+            binder.PickupTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Target/PickupNotice.uxml");
             go.SetActive(true);
             return binder;
         }

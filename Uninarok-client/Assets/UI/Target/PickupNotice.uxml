@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0021 FR-13, FR-14 (PLAN-0021 4.8): o aviso de coleta, instanciado pelo PickupNoticeView, que o põe na HudLayer, escreve
+         o ícone e o texto e mostra ou esconde a caixa (começa escondida pelo .uss). Nada aqui pega o ponteiro. -->
+    <Style src="../Target.uss" />
+    <ui:VisualElement name="pickup-notice" picking-mode="Ignore" class="pickup-notice">
+        <ui:VisualElement name="pickup-notice-box" picking-mode="Ignore" class="pickup-notice__box">
+            <ui:Image name="pickup-notice-icon" picking-mode="Ignore" class="pickup-notice__icon" />
+            <ui:Label name="pickup-notice-text" picking-mode="Ignore" enable-rich-text="false" class="pickup-notice__text" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -391,6 +391,7 @@ MonoBehaviour:
   Root: {fileID: 1246033312}
   Settings: {fileID: 11400000, guid: 22f72c6cf27d3664d8c21c7933eec241, type: 2}
   Styles: {fileID: 7433441132597879392, guid: da056d62ad1486c4a8141fc0cb8e6fbc, type: 3}
+  PickupTree: {fileID: 9197481963319205126, guid: da12f106a15cba44fa43e1f57b116a04, type: 3}
 --- !u!114 &1246033319
 MonoBehaviour:
   m_ObjectHideFlags: 0

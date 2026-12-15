@@ -203,6 +203,9 @@
 - [x] **T7.7** [quick] `UnitNameOffset` de 6 para 36 px, como na referência do cliente original. (FR-10)
   *Done when:* os testes de `TargetNamesView` passam e uma captura em jogo mostra o nome afastado do desenho.
 
+- [x] **T7.8** [core] `PickupNoticeView` em UXML: `UI/Target/PickupNotice.uxml` (caixa, ícone e texto), campo `PickupTree` no `TargetBinder`, ligado na cena Bootstrap. Sem mudança de comportamento nem de visual. (FR-13, FR-14)
+  *Done when:* `PickupNoticeViewPlayTests` e `TargetBinderPlayTests` passam.
+
 ## Acceptance by the owner (not tasks)
 
 - Cursores (poção, Kafra, poring, portal) e a numeração das ações de `cursors.act` batem com o cliente original.

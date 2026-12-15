@@ -24,6 +24,8 @@ namespace Uninarok.World.UI
         public TargetUiSettings Settings;
         /// <summary><c>Assets/UI/Target.uss</c>.</summary>
         public StyleSheet Styles;
+        /// <summary><c>UI/Target/PickupNotice.uxml</c>.</summary>
+        public VisualTreeAsset PickupTree;
 
         TargetNamesView _view;
         PickupNoticeView _notice;
@@ -53,7 +55,7 @@ namespace Uninarok.World.UI
             _view = gameObject.AddComponent<TargetNamesView>();
             _view.Init(World, Input, Root.WorldLayer, Settings, Styles);
             _notice = gameObject.AddComponent<PickupNoticeView>();
-            _notice.Init(Root.HudLayer, Settings, Styles);
+            _notice.Init(Root.HudLayer, Settings, Styles, PickupTree);
             World.MapChanged += OnMapChanged;
             World.WorldLeft += OnWorldLeft;
 

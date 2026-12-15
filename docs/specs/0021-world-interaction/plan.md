@@ -81,7 +81,7 @@ Por frame: `OwnInput` acha a célula, depois o alvo (`UnitPicker` + `TargetRules
 | `Scripts/Networking/Runtime/Packets/` | `Networking` | `REQUEST_UNIT_NAME`, `UNIT_NAME_ACK`, `UNIT_NAME_ACK_NPC` | 4 |
 | `Scripts/World/Names/UnitNames.cs`, `TargetNameFormat.cs` | `World` | cache e texto de nomes | 4 |
 | `Scripts/World/UI/TargetNamesView.cs`, `TargetUiSettings.cs`, `UI/Target.uss` | `World.UI` | nomes | 4 |
-| `Scripts/World/UI/PickupNoticeView.cs`, `TargetBinder.cs` | `World.UI` | aviso e ligação | 5 |
+| `Scripts/World/UI/PickupNoticeView.cs`, `TargetBinder.cs`, `UI/Target/PickupNotice.uxml` | `World.UI` | aviso e ligação (emenda T7.8: o bloco é UXML, campo `PickupTree` do `TargetBinder`, ligado na cena) | 5 |
 | `Scenes/Bootstrap.unity`, `Settings/World/TargetUiSettings.asset` | | ligação | 6 |
 
 `Uninarok.World.asmdef` (por `TargetNameFormat`; a 0022 também o usa), `Uninarok.World.UI.asmdef`, `Uninarok.RoImport.Editor.asmdef` e os de teste passam a referenciar `Uninarok.ClientData`. Testes novos do assembly em `Tests/EditMode/ClientData/`.

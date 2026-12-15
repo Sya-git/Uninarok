@@ -49,7 +49,7 @@ namespace Uninarok.World.PlayTests
             _view.Now = () => _now;
             var styles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Target.uss");
             Assert.IsNotNull(styles);
-            _view.Init(_layer, _settings, styles);
+            _view.Init(_layer, _settings, styles, AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Target/PickupNotice.uxml"));
             yield return null;
         }
 
