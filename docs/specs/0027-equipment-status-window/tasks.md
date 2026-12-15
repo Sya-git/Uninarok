@@ -61,7 +61,7 @@
 - [x] **T3.2** [core] `EquipSlot`, `EquipSlots` (`Count = 21`, `Mask`, `IsSpecial`), `IEquipmentPrefs` e `EquipmentWindowModel` em `Uninarok.World`, com `Sync` por `inventory.Version` e padrões da plan §4.4. (FR-2, FR-3, FR-4, FR-6, FR-11)
   *Done when:* `EquipmentWindowModelTests` passa inteiro.
 
-- [ ] **T3.3** [core] `PlayerPrefsEquipmentPrefs` com as chaves `Uninarok.Equipment.Tab` e `Uninarok.Equipment.Collapsed`; aba fora da faixa vira padrão com `LogWarning` (plan §4.4). (FR-11)
+- [x] **T3.3** [core] `PlayerPrefsEquipmentPrefs` com as chaves `Uninarok.Equipment.Tab` e `Uninarok.Equipment.Collapsed`; aba fora da faixa vira padrão com `LogWarning` (plan §4.4). (FR-11)
   *Done when:* `PlayerPrefsEquipmentPrefsTests` mostra ida e volta de aba e de minimizado, e uma aba 2 gravada à mão lê como 0 com um `LogWarning`.
 
 - [ ] **T3.4** [core] `EquipmentSkin` e `RoEquipmentSkinImporter` (menu `Uninarok/RO Import/Equipment skin`, tabela da plan §4.8, no molde do `RoInventorySkinImporter`); `RoEquipmentSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-3)
