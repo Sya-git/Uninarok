@@ -1,6 +1,6 @@
 # PLAN-0022: Chat e comunicação entre jogadores
 
-| Implements | [spec.md](spec.md) | Status | Approved (2026-12-12) | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: [ONDA-1](../ONDA-1.md) (normativo para as peças compartilhadas), [PLAN-0018](../0018-ui-windows/plan.md), [PLAN-0020](../0020-hotbar/plan.md) §4.8. Pacotes: [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -191,7 +191,7 @@ public sealed class OwnChatRooms
 - **Entrar (FR-25):** `0x00DB` monta `Current` com os dados da placa; `0x00DA` 0, 1, 2, 4 a 7 viram o motivo (cheia, senha, expulso, zeny, nível baixo, nível alto, classe).
 - **Dentro (FR-26, FR-27):** `0x00DC`, `0x00DD`, `0x00DF` e `0x00E1` atualizam membros, título e dono, com aviso de entrada e saída. `0x00DD` com o próprio nome zera `Current` (avisa se expulso).
 - **Trava (FR-28):** `Current` passa de nulo a não nulo: `Own.SetLock(ActionLock.ChatRoom, true)`; e o inverso. `ClearMap` e `Reset` soltam a trava.
-- `ClearMap` é chamado pelo `ChatBinder` em `World.MapChanged(null)`.
+- **Placas velhas (D15, D16):** `WorldSession.EndMap` chama `ClearMap`, logo depois de `NpcDialog.Close()`; assim vale também para o teleporte no mesmo servidor de mapa, que não passa por `World.MapChanged(null)`. `UnitGone(unitId)` apaga as placas daquele dono quando a unidade sai da vista (menos morte) e quando um jogador que não estava no modelo aparece. A limpeza na entrada vale só para jogadores: para NPC, o `0x00D7` chega antes do pacote de entrada.
 - **Som de entrada (FR-37):** `MemberEntered` sai só no `0x00DC` de outra pessoa (nunca na lista recebida ao entrar, `0x00DB`). O `ChatBinder` o assina e toca `ChatSettings.ButtonSound` (§4.6); `OwnChatRooms` não toca som nem conhece o `ChatSettings`.
 
 ### 4.4 Comandos (FR-12, FR-16 a FR-19, FR-21, FR-30, FR-32)
@@ -244,7 +244,7 @@ public bool Held { get; }               // há Capture() ativo; Captured continu
 | janela escondida ou outro campo focado | não consome |
 
 - **`Esc`:** registrado em `UiWorldBinder.Escape` (0028), nova prioridade 9 (depois da conversa de NPC, antes da janela da frente): no modo `Enter`, com o campo principal focado, só sai do campo. No sempre focado não consome (FR-33).
-- **`ChatFieldKeys`** (em cada campo de chat, fase trickle down): engole `Enter`, `Esc`, `Tab`, `PageUp`, `PageDown` e a navegação padrão do UI Toolkit; `Tab` alterna destinatário e mensagem; setas para cima e para baixo percorrem as enviadas (50, da sessão). Com diálogo de NPC aberto (FR-33), o campo principal também engole `Espaço` e setas, sem efeito nele; os campos de 1:1 e sala não. O aberto é lido de `WorldSession.NpcDialog.IsOpen` (0028).
+- **`ChatFieldKeys`** (em cada campo de chat, fase trickle down): engole `Enter`, `Esc`, `Tab`, `PageUp`, `PageDown` e a navegação padrão do UI Toolkit; `Tab` alterna destinatário e mensagem; setas para cima e para baixo percorrem, no campo de mensagem, as enviadas (50, da sessão) e, no de destinatário, os últimos destinatários. A navegação por setas do UI Toolkit não pode mover o foco: o teste usa o teclado do Input System, não um `KeyDownEvent` sintético. Com diálogo de NPC aberto (FR-33), o campo principal também engole `Espaço` e setas, sem efeito nele; os campos de 1:1 e sala não. O aberto é lido de `WorldSession.NpcDialog.IsOpen` (0028).
 - **Sempre focado:** no `LateUpdate`, o `ChatBinder` devolve o foco ao campo quando: modo ligado, janela visível, em jogo, sem `Held`, sem outro campo focado, sem botão do mouse apertado. Janela escondida: vale o modo `Enter` (`LettersReserved` falso).
 - **`/bm` (FR-32):** inverte a preferência `alwaysFocus` e responde qual modo ficou. Padrão: modo `Enter`.
 
@@ -254,12 +254,14 @@ public bool Held { get; }               // há Capture() ativo; Captured continu
 - **Lista:** `ScrollView` com um `Label` por linha da aba ativa, reusados em anel (até 400). Só segue se já estava no fim; ao descartar a linha mais antiga com o usuário lendo, o `scrollOffset` recua a altura dela, e o texto não se move (FR-4). Roda do mouse é a do `ScrollView`.
 - **Texto:** linhas de jogador com `enableRichText = false`; só `Markup` (servidor) passa por `RoColorText.ToRichText` (0028; se `^000000` ficar ilegível no fundo escuro, esta spec acrescenta a sobrecarga com cor padrão). Cores por `ChatKind` em `Chat.uss`: própria verde, outros branco, sussurro amarelo, aviso, ganho e erro em cores próprias.
 - **Altura (FR-5):** 3 passos em `ChatSettings.Heights`; `F10` e um botão da janela ciclam (o mesmo método); a borda superior arrasta livre entre o menor e o maior (`PointerManipulator` próprio da borda). Altura e visibilidade em `PlayerPrefs`.
-- **Abas (FR-6):** botões; menu de contexto para criar, renomear (`UiDialogs.Input`), apagar e marcar filtros (falas, sussurros, avisos, itens e zeny, EXP, falhas de skill). Padrão: **conversa** (`Talk`, `Whisper`, `Notice`, `Item`) e **batalha** (`Item`, `Exp`, `SkillFail`).
-- **Destinatários (FR-10, FR-11):** o botão ao lado do campo abre o menu com os últimos destinatários (escolher um preenche o campo; **não** abre a 1:1) e a marca "Abrir janela ao receber sussurro" (desligada por padrão, lembrada).
+- **Abas (FR-6):** botões; menu de contexto para criar, renomear (`UiDialogs.Input`), apagar e marcar filtros (falas, sussurros, avisos, itens e zeny, EXP, falhas de skill). Padrão: **Público** (`Talk`, `Whisper`, `Notice`, `Item`) e **Batalha** (`Item`, `Exp`, `SkillFail`).
+- **Destinatários (FR-10, FR-11):** o botão ao lado do campo abre, acima do campo e na largura dele com o botão (`UiContextMenu.ShowAbove`), o menu com os últimos destinatários, o mais novo primeiro, e por último uma opção vazia (limpa o campo) (escolher um preenche o campo; **não** abre a 1:1). O atual, ou a vazia, sai destacado (`UiMenuItem.IsSelected`). `Tab` foca o outro campo e seleciona tudo. A preferência "abrir janela ao receber sussurro" (desligada por padrão, lembrada) não tem marca no chat: a SPEC-0031 a mostra.
 - **Destino das falas (FR-35):** um botão junto ao campo de mensagem abre o `UiContextMenu` com `Enviar p/ todos` (marcado), `Enviar p/ grupo` e `Enviar p/ Clã` (`enabled: false`, desenhados apagados). Só há um destino escolhível, então nada novo é guardado e o `Submit` não muda (fala pública; o destinatário do FR-10 continua valendo). As SPEC-0031 e SPEC-0037 habilitam os itens e acrescentam o destino ao roteamento. Imagem do botão: peça de `basic_interface/` a localizar pelo importador; ausente, botão do `Chat.uss`.
 - **1:1:** `UiWindow` com histórico próprio (400) e campo; reaproveitadas por vaga (`chat.whisper.1..N`), pois o gerente não remove janelas. Abre por `ChatBinder.OpenWhisper(string name)` (público: menu do jogador, §4.11, e, na SPEC-0031, as listas); já aberta para o nome, vem à frente. Com a opção ligada, sussurro de nome sem janela abre uma e toca o som de botão.
 - **Som de botão (FR-11, FR-37):** `ChatSettings.ButtonSound` (`SoundCue`) aponta para `Audio/버튼소리.wav.asset` (`data/wav/버튼소리.wav`, pedido pela spec como o mesmo do login). Um só campo para os dois usos; toca por `ISoundCentre.PlayUi` (o `ChatBinder` usa `SoundSystem.Centre`, trocável por `FakeSoundCentre` nos testes). `/sound` e `/v` (§4.9) valem para ele. Sem o cue: um `LogWarning` e nenhum som.
 - **Anúncio (FR-14):** `Label` grande no topo do `Overlay`, `PickingMode.Ignore`, por `ChatSettings.AnnouncementSeconds` (5); o novo substitui o anterior. Também vira linha `Notice`.
+- **UXML (FR-1):** toda tela desta spec (janela, 1:1, sala, criação de sala, macros, lista de emotes, anúncio e os itens de balão e placa) é UXML + USS em `Assets/UI/Chat/`, com `VisualTreeAsset` e `StyleSheet` referenciados no `ChatBinder` da cena. O código só liga eventos e dados (`Q<>` por nome). Só o que é dinâmico nasce em código ou de um item UXML repetido: linhas do histórico, abas, itens de menu, grades, balões e placas.
+- **Visual atual (FR-1, FR-38):** histórico em preto translúcido com borda fina clara (sem `chatwin1_*`), texto com contorno preto; barra `dialog_left`, `dialog_btn0..2` (três pontos, destinatários), `dialog_right`, os dois botões redondos `dialbtn_his` e `dialbtn_opt` (o primeiro é o destino, o segundo cicla a altura como o `F10`; conferir qual peça é qual na captura); ícones `chatmode_on/off`, `battle_option2_a/b` (engrenagem) e `lock_dragwnd`/`unlock_dragwnd`. Magenta é transparente. No modo `Enter` a barra fica escondida fora da digitação (FR-2). O botão de altura estreito (que usava a peça dos três pontos) e o botão de texto `Todos` dão lugar a esses dois. Os macros abrem só por `Alt+M`.
 - **Menu de contexto** (dono: esta spec):
 
 ```csharp
@@ -276,17 +278,18 @@ public static class UiContextMenu { public static void Show(Vector2 panelPositio
 
 - Ambos na `UiRoot.WorldLayer`, posicionados por `UnitHeads.Of` e `translate`, sem alocar por frame.
 - **Balões:** um por unidade, pool de 64; a fala nova troca o texto e o prazo (`ChatSettings.BalloonSeconds`, 5). `PickingMode.Ignore`, `enableRichText = false`. Somem com a unidade e na troca de mapa. Aparecem com a janela escondida.
+- **Altura do balão e da placa:** `UnitView.StandingTop` é só o topo do corpo. Em jogadores, o `UnitView.HeadProtrusion` (quanto a cabeça e os chapéus passam do corpo) é somado a ele por `UnitHeads.Over`. Emotes, barra de cast e rótulos de skill não mudam.
 - **Placas:** uma por `Plates` e a da própria sala, sobre o dono: título, `usuários/limite`, cadeado se privada. Classe `ui-blocks-world`; clique entra, com `UiDialogs.Input(password: true, maxLength: 8)` se privada. Tipo 3 (zona PK) não é clicável. Dono fora da vista: placa escondida.
 - **Janela da sala (FR-26 a FR-28):** `UiWindow` com título, ocupação, membros (dono destacado), mensagens e campo. A entrada de outra pessoa toca o som de botão (FR-37, §4.3 e §4.6). Botão direito num membro, sendo dono: passar liderança e expulsar. Botão de editar reabre o formulário (`Change`). X e `Esc` disparam `Closed`, que chama `Leave()`; `/q` também.
 - **Criar (FR-23):** `RoomCreateWindow` (`Alt+C`, `/chat`): título, limite, pública ou privada, senha.
 
 ### 4.8 Emotes e macros (FR-20, FR-21, FR-22)
 
-- **`ChatEmotes`:** asset gerado com `{ int Type; string Command; string[] Aliases }` na ordem de `EMOTION_ORDERLIST`. O `RoEmoteTable` passa a devolver o par tipo → id de mensagem que o `emotionlist` declara, pelo leitor Lua que já existe; o texto vem da linha `MSI_EMOTION_*` (coluna pt, senão en). `/eN` é o N-ésimo da lista. Se o Lua não declarar o par, a tarefa casa pelo nome `ET_x`/`MSI_EMOTION_x` e registra no §8.
+- **`ChatEmotes`:** asset gerado com `{ int Type; string Command; string[] Aliases }` na ordem de `EMOTION_ORDERLIST`. O `RoEmoteTable` passa a devolver o par tipo → id de mensagem que o `emotionlist` declara, pelo leitor Lua que já existe; o texto vem da linha `MSI_EMOTION_*` (coluna pt, senão en). Os apelidos, `/eN` e `/dice` inclusive, são os que o `emotionlist` declara; `/help` continua sendo a ajuda do chat (FR-18). Se o Lua não declarar o par, a tarefa casa pelo nome `ET_x`/`MSI_EMOTION_x` e registra no §8.
 - `/dice` envia o primeiro dado; o servidor sorteia o resultado.
 - **`EmoteView`:** um `SpriteActor` por unidade (pool), com `SpriteCatalog.TryGetEmote` e a animação carregada uma vez por Addressables. Toca um ciclo sobre a cabeça; o novo substitui (FR-20). Tipo sem ação: nada.
 - **Recusa (FR-21):** mensagem `160` na aba (H4).
-- **Lista:** `UiWindow` com grade de emotes; clique faz o emote.
+- **Lista:** `UiWindow` "Lista de Emoticons" com grade 5 × 6 de ícones e rodapé de página (`n / N`, Anterior, Próximo) no UXML. O ícone é o sexto quadro (ou o último, se houver menos) da ação do emote, composto em elementos de UI Toolkit (uma imagem por camada), carregado pelo mesmo `EmoteSprites` do `EmoteView` quando a página aparece. A ordem é a do `ChatEmotes` (`EMOTION_ORDERLIST`), a da janela do cliente original. A ação de cada tipo vem do catálogo (PLAN-0008 4.3.9). Clique faz o emote.
 - **Macros:** dez campos de texto (`Alt+M`), guardados em `PlayerPrefs`; padrão `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/ic`, `/an`, `/ag`, `/$`, `/...`. `Alt+1` a `Alt+0` chamam `Submit(macro, null)`.
 
 ### 4.9 Liga e desliga (FR-19)
@@ -344,7 +347,7 @@ Satisfaz FR-1, FR-33 e o critério de alocação.
 
 - Tudo na thread principal.
 - `OwnChat` e `OwnChatRooms` vivem com a `WorldSession`; vistas com o `ChatBinder` (cena `Bootstrap`), sem editar o `WorldBootstrap`.
-- `WorldLeft` (dispara também entre as telas de antes do mapa): linhas apagadas (pelo `Reset`), janelas já fecham pela base, menu fecha; os diálogos são fechados pelo `UiWorldBinder` (0023), o `ChatBinder` não os toca. `MapChanged(null)`: balões, emotes, placas e sala.
+- `WorldLeft` (dispara também entre as telas de antes do mapa): linhas apagadas (pelo `Reset`), janelas já fecham pela base, menu fecha; os diálogos são fechados pelo `UiWorldBinder` (0023), o `ChatBinder` não os toca. `MapChanged(null)`: balões e emotes. Placas e sala: `WorldSession.EndMap` (D15).
 - Parado: balões e placas só movem; a janela não redesenha; a checagem de foco compara referências. Alocam: pacotes de chat, linha nova, abrir janela, primeiro uso de um emote.
 
 ## 6. Plano de testes
@@ -409,10 +412,14 @@ Satisfaz FR-31, FR-34.
 | D12 | A 1:1 abre pelo menu do jogador; o botão de destinatários só preenche o campo (spec: FR-11) | "Abrir conversa" no menu de destinatários: recusado pelo responsável |
 | D13 | Um só `ChatSettings.ButtonSound` para sussurro novo e entrada em sala (spec: FR-11, FR-37) | Um campo por uso: a spec pede o mesmo som |
 | D14 | `ChatSettings` fica em `Uninarok.World.UI`; o `OwnChat` recebe as falas do FR-29 por `UseJokeLines` e o `ChatBinder` toca o `ButtonSound` | `ChatSettings` em `Uninarok.World`: leva o som e a interface para o assembly de regras. Segundo asset em `World` só com as falas: mais um asset para o responsável preencher |
+| D15 | `ClearMap` chamado pelo `WorldSession.EndMap` (aprovado pelo responsável na implementação) | `ChatBinder` em `MapChanged(null)`: não sai no teleporte dentro do mesmo servidor de mapa, e `World.UI` não vê o método |
+| D16 | A placa sai quando o dono sai da vista (FR-24; aprovado pelo responsável na implementação) | Esperar o `0x00D8`: só chega a quem está perto, e a placa de uma sala fechada voltaria com o dono |
+| D17 | Telas do chat em UXML + USS (`CLAUDE.md`; aprovado pelo responsável antes de fechar) | Manter a hierarquia em código: não se ajusta no UI Builder |
+| D18 | Emotes pelos apelidos declarados no cliente | Numerar `/eN` pela ordem da lista: não bate com o cliente original |
 
-**Decidido pelo responsável:** filtros iniciais do §4.6, com zeny e coleta recusada em `Item` ("itens e zeny"); `/skillfail` também esconde o rótulo sobre o personagem; `/eN` segue a ordem da lista do cliente; as listas de falas do FR-29 são preenchidas depois, por ele, no `ChatSettings`; `Enter` com a janela escondida não faz nada; cores, alturas e durações ficam em `ChatSettings`/`Chat.uss` e são ajustadas no jogo.
+**Decidido pelo responsável:** filtros iniciais do §4.6, com zeny e coleta recusada em `Item` ("itens e zeny"); `/skillfail` também esconde o rótulo sobre o personagem; `/eN` e `/dice` seguem o que o `emotionlist` do cliente declara, e `/help` continua sendo a ajuda; as listas de falas do FR-29 são preenchidas depois, por ele, no `ChatSettings`; `Enter` com a janela escondida não faz nada; cores, alturas e durações ficam em `ChatSettings`/`Chat.uss` e são ajustadas no jogo.
 
-**A confirmar pelo responsável:** a marca "Abrir janela ao receber sussurro" (FR-11) fica no menu do botão de destinatários; a spec não diz onde.
+**Decidido pelo responsável (2026-12-15):** a marca "Abrir janela ao receber sussurro" (FR-11) não fica no chat; vai para a janela de grupo e amigos (SPEC-0031).
 
 ## 9. Riscos
 
@@ -467,3 +474,4 @@ Satisfaz FR-31, FR-34.
 | FR-35 | 4.6, 6, 7 |
 | FR-36 | 3, 4.11, 6, 7 |
 | FR-37 | 4.3, 4.6, 4.7, 6, 7 |
+| FR-38 | 4.6 |

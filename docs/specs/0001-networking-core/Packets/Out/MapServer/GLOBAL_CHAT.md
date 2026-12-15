@@ -21,4 +21,4 @@
 | PacketLength | `ushort` | 2 bytes | Comprimento total incluindo o cabeçalho. |
 | Message | texto | n bytes | `<name> : <text>` terminado em NUL; o servidor verifica se o prefixo é o próprio nome do jogador. |
 
-**Serialização:** pacote variável; `WireSize = 4 + bytes + 1`. A codificação do texto é Windows-1252 por padrão (seção 6 da spec); até agora o cliente escreve ASCII. Um texto que começa com `@` ou `#` após o nome é um comando do servidor; um que o grupo da conta não possui é uma linha de chat como qualquer outra, devolvida como [OWN_MESSAGE](../../In/MapServer/OWN_MESSAGE.md).
+**Serialização:** pacote variável; `WireSize = 4 + bytes + 1`. O texto é escrito em Windows-1252 por `WireText.WriteString`; um caractere fora dele vira `?` e o texto é cortado em 254 caracteres (SPEC-0022 FR-3, FR-8). Um texto que começa com `@` ou `#` após o nome é um comando do servidor; um que o grupo da conta não possui é uma linha de chat como qualquer outra, devolvida como [OWN_MESSAGE](../../In/MapServer/OWN_MESSAGE.md).

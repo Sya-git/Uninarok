@@ -62,7 +62,7 @@ namespace Uninarok.World.Dev
         {
             var backend = new WorldEffectBackend(world);
             var commands = new EffectDevCommands(backend, line.Show);
-            line.AddWithArguments("/effect", commands.Run);
+            line.AddWithArguments("/fx", commands.Run);
             world.MapChanged += _ => commands.OnMapChanged();
             return commands;
         }

@@ -15,15 +15,18 @@ namespace Uninarok.World
         public readonly int SkillId, Level, CastMs, Element, MotionMs, Damage, UnitType, EffectRowSkill;
         public readonly short X, Y, Hits, HitIndex;
         public readonly byte Cause;
+        /// <summary>Em <c>Refused</c>: o tipo que o servidor manda junto (na skill 1, qual recusa; SPEC-0022 FR-15).</summary>
+        public readonly int BType;
         public readonly SkillAction MotionUsed;
 
         internal SkillEvent(SkillEventKind kind, uint at, uint casterId = 0, uint targetId = 0, uint unitId = 0, int skillId = 0, int level = 0,
                             int castMs = 0, int element = 0, int motionMs = 0, int damage = 0, int unitType = 0, int effectRowSkill = 0,
-                            short x = 0, short y = 0, short hits = 0, short hitIndex = 0, byte cause = 0, SkillAction motionUsed = SkillAction.None)
+                            short x = 0, short y = 0, short hits = 0, short hitIndex = 0, byte cause = 0, SkillAction motionUsed = SkillAction.None,
+                            int btype = 0)
         {
             Kind = kind; At = at; CasterId = casterId; TargetId = targetId; UnitId = unitId; SkillId = skillId; Level = level;
             CastMs = castMs; Element = element; MotionMs = motionMs; Damage = damage; UnitType = unitType; EffectRowSkill = effectRowSkill;
-            X = x; Y = y; Hits = hits; HitIndex = hitIndex; Cause = cause; MotionUsed = motionUsed;
+            X = x; Y = y; Hits = hits; HitIndex = hitIndex; Cause = cause; MotionUsed = motionUsed; BType = btype;
         }
     }
 

@@ -84,6 +84,8 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(catalog.TryGetEmote(0, out var set, out int action), Is.True);
             Assert.That(action, Is.EqualTo(0));
             Assert.That(PathOf(set.Animation), Is.EqualTo(Art + "sprite/이팩트/emotion.asset"));
+            Assert.That(catalog.TryGetEmote(4, out _, out int sweat) && sweat == 5, Is.True, "/swt é a gota");
+            Assert.That(catalog.TryGetEmote(14, out _, out int bigThrob) && bigThrob == 4, Is.True, "o coração grande");
             Assert.That(catalog.TryGetEffect("손수레1", out var cart) && !cart.IsEmpty, Is.True, "cart 1");
         }
 

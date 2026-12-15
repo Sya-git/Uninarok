@@ -1,0 +1,618 @@
+/* SPEC-0022 FR-1, FR-6, FR-7 (PLAN-0022 4.6): a janela do chat. As imagens do cliente original vêm do ChatSkin, postas pelo
+   ChatWindowView; aqui ficam as medidas, as cores e o desenho que vale sem elas. A altura do histórico vem do ChatSettings.
+   Medidas em pixels de escala 1. */
+/* SPEC-0022 FR-1: 600 de largura, como o dialog_bg do cliente original; o histórico entra 3 de cada lado. */
+.chat-window {
+    position: absolute;
+    width: 600px;
+}
+
+/* Sem o botão padrão do tema: cada um é uma imagem do ChatSkin; a cor vale só sem a imagem. */
+.chat-button {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgb(125, 160, 230);
+}
+
+.chat-button--skinned,
+.chat-button--skinned:hover {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* A faixa das abas e dos ícones (FR-38). */
+.chat-window__top {
+    flex-direction: row;
+    align-items: flex-end;
+    height: 18px;
+    margin: 0 3px;
+}
+
+.chat-window__tabs {
+    flex-direction: row;
+    align-items: flex-end;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* O resto da faixa: continua a linha de cima do histórico, com os ícones à direita. */
+.chat-window__icons {
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    height: 18px;
+    padding: 0 2px 2px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.9);
+}
+
+.chat-window__mode {
+    width: 14px;
+    height: 9px;
+    margin-right: 2px;
+}
+
+.chat-window__gear {
+    width: 9px;
+    height: 9px;
+    margin-right: 2px;
+}
+
+/* A vaga é a do cadeado aberto, mais largo; o fechado não desloca os outros. */
+.chat-window__lock {
+    width: 15px;
+    height: 9px;
+}
+
+.chat-window__lock--closed {
+    width: 9px;
+    margin-right: 6px;
+}
+
+.chat-window__tab {
+    flex-shrink: 1;
+    min-width: 52px;
+    height: 16px;
+    margin: 0 1px 0 0;
+    padding: 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0.6);
+    border-width: 1px;
+    border-color: rgb(140, 140, 140);
+    border-bottom-color: rgba(255, 255, 255, 0.9);
+    border-radius: 0;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+}
+
+/* A aba da tela abre para o histórico: sem a linha de baixo e um pouco mais alta. */
+.chat-window__tab--active {
+    height: 17px;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-color: rgba(255, 255, 255, 0.9);
+    border-bottom-width: 0;
+}
+
+.chat-window__history {
+    margin: 0 3px;
+}
+
+/* FR-1: preto translúcido com borda fina clara. */
+.chat-window__frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-left-width: 1px;
+    border-left-color: rgba(255, 255, 255, 0.9);
+    border-right-width: 1px;
+    border-right-color: rgb(145, 145, 145);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(145, 145, 145);
+}
+
+/* FR-2: a vaga da barra fica sempre; a barra escondida sai dela por baixo, recortada, sem deixar de poder receber o foco. */
+.chat-window__slot {
+    height: 24px;
+    overflow: hidden;
+}
+
+.chat-window__slot-back {
+    position: absolute;
+    left: 3px;
+    top: 0;
+    right: 3px;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-right-width: 1px;
+    border-right-color: rgb(145, 145, 145);
+}
+
+.chat-window__bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 600px;
+    height: 24px;
+}
+
+.chat-window__bar--hidden {
+    opacity: 0;
+    translate: 0 100%;
+}
+
+/* As posições são as dos quadros desenhados no dialog_bg. */
+.chat-window__bar .chat-window__recipient {
+    position: absolute;
+    left: 3px;
+    top: 4px;
+    width: 92px;
+    height: 16px;
+}
+
+.chat-window__bar .chat-window__message {
+    position: absolute;
+    left: 107px;
+    top: 4px;
+    width: 463px;
+    height: 16px;
+}
+
+.chat-window__bar .chat-window__field {
+    height: 16px;
+    min-height: 0;
+}
+
+.chat-window__bar .chat-window__field #unity-text-input {
+    border-width: 0;
+    border-radius: 0;
+    font-size: 12px;
+}
+
+/* FR-10: os três pontos, entre o destinatário e a mensagem. */
+.chat-window__recipients {
+    position: absolute;
+    left: 97px;
+    top: 3px;
+    width: 8px;
+    height: 18px;
+}
+
+/* FR-35 e FR-5: os dois botões redondos, o do destino e o da altura. */
+.chat-window__round {
+    position: absolute;
+    top: 7px;
+    width: 11px;
+    height: 11px;
+}
+
+.chat-window__destination {
+    left: 572px;
+}
+
+.chat-window__height {
+    left: 587px;
+}
+
+/* A borda superior do histórico, que se arrasta para mudar a altura. */
+.chat-window__resize {
+    position: absolute;
+    left: 3px;
+    top: 17px;
+    right: 3px;
+    height: 5px;
+}
+
+/* O conteúdo do ScrollView ocupa ao menos o histórico inteiro, para poucas linhas ficarem embaixo. */
+.chat-window__content {
+    flex-grow: 1;
+    flex-shrink: 0;
+}
+
+/* As linhas mais novas ficam embaixo. */
+.chat-window__lines {
+    flex-grow: 1;
+    flex-shrink: 0;
+    justify-content: flex-end;
+}
+
+.chat-window__line {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 2px;
+    white-space: normal;
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
+}
+
+.chat-window__line--own {
+    color: rgb(90, 230, 90);
+}
+
+.chat-window__line--talk {
+    color: rgb(255, 255, 255);
+}
+
+.chat-window__line--whisper {
+    color: rgb(255, 255, 0);
+}
+
+.chat-window__line--notice {
+    color: rgb(150, 215, 255);
+}
+
+.chat-window__line--gain {
+    color: rgb(255, 165, 60);
+}
+
+.chat-window__line--error {
+    color: rgb(255, 95, 95);
+}
+
+.chat-window__field {
+    flex-grow: 1;
+    height: 18px;
+    margin: 0;
+}
+
+/* FR-14: o anúncio, no topo da tela. A cor é a pedida pelo servidor. */
+.chat-announcement {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 48px;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: upper-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
+}
+
+/* FR-9: os balões de fala. A base da âncora fica sobre a cabeça; o balão cresce dela para cima, centrado. */
+.chat-balloons {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.chat-balloons__anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* Com altura 0 o texto é medido sem espaço e o fundo fica só com o padding. A margem deixa a base no ponto. */
+    height: 200px;
+    margin-top: -200px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.chat-balloon {
+    flex-shrink: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 1px 5px;
+    white-space: normal;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+    color: rgb(255, 255, 255);
+    background-color: rgba(0, 0, 0, 0.65);
+    border-radius: 3px;
+}
+
+/* FR-24: as placas das salas, sobre o dono. A base da âncora fica sobre a cabeça, como a do balão. */
+.chat-room-plates {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.chat-room-plates__anchor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 200px;
+    margin-top: -200px;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.chat-room-plate {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 6px;
+    color: rgb(30, 30, 30);
+    background-color: rgba(240, 240, 240, 0.92);
+    border-width: 1px;
+    border-color: rgb(90, 90, 90);
+    border-radius: 3px;
+}
+
+.chat-room-plate__title {
+    flex-shrink: 1;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: rgb(30, 30, 30);
+}
+
+.chat-room-plate__occupancy {
+    flex-shrink: 0;
+    margin: 0 0 0 6px;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(60, 80, 140);
+}
+
+/* O cadeado da sala privada: o corpo, e a alça acima dele. */
+.chat-room-plate__lock {
+    flex-shrink: 0;
+    width: 8px;
+    height: 7px;
+    margin: 3px 4px 0 0;
+    background-color: rgb(190, 140, 30);
+}
+
+.chat-room-plate__shackle {
+    position: absolute;
+    left: 1px;
+    top: -4px;
+    width: 6px;
+    height: 4px;
+    border-left-width: 1px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+    border-color: rgb(190, 140, 30);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+}
+
+/* FR-11: a conversa 1:1. O fundo escuro mantém legíveis as cores das linhas. */
+.chat-whisper {
+    width: 320px;
+}
+
+.chat-whisper__history {
+    height: 160px;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+.chat-whisper__field {
+    flex-grow: 0;
+    margin: 3px;
+}
+
+/* FR-26: a janela da sala. */
+.chat-room {
+    width: 320px;
+}
+
+.chat-room__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-room__edit {
+    margin: 1px 3px;
+    font-size: 11px;
+}
+
+.chat-room__occupancy {
+    margin: 2px 4px;
+    font-size: 11px;
+}
+
+.chat-room__members {
+    max-height: 90px;
+    flex-shrink: 0;
+    margin: 0 3px 3px 3px;
+}
+
+.chat-room__member {
+    margin: 0;
+    padding: 0 2px;
+    font-size: 12px;
+}
+
+.chat-room__member--owner {
+    color: rgb(170, 90, 0);
+    -unity-font-style: bold;
+}
+
+.chat-room__history {
+    height: 160px;
+    background-color: rgba(0, 0, 0, 0.75);
+}
+
+.chat-room__field {
+    flex-grow: 0;
+    margin: 3px;
+}
+
+/* FR-22: os macros, uma linha por tecla. */
+.chat-macros {
+    width: 280px;
+}
+
+.chat-macros__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 1px 3px;
+}
+
+.chat-macros__key {
+    width: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+}
+
+/* FR-21: a lista de emotes, uma grade de ícones 5 × 6 por página, como a do cliente original. */
+.chat-emotes {
+    width: 248px;
+}
+
+/* A original fecha rente ao rodape de pagina: sem o rodape do molde, como as janelas de descricao. */
+.chat-emotes .ui-window__footer {
+    display: none;
+}
+
+.chat-emotes__grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    width: 230px;
+    height: 264px;
+    margin: 4px auto 0 auto;
+    background-color: rgb(255, 255, 255);
+}
+
+.chat-emote {
+    width: 44px;
+    height: 42px;
+    margin: 1px;
+    padding: 0;
+    border-width: 1px;
+    border-radius: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    overflow: hidden;
+}
+
+.chat-emote:hover {
+    border-color: rgb(198, 198, 210);
+    background-color: rgb(240, 240, 246);
+}
+
+.chat-emote__layer {
+    position: absolute;
+}
+
+.chat-emotes__pages {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+}
+
+.chat-emotes__page {
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+    margin: 0 6px;
+}
+
+.chat-emotes__turn {
+    width: 56px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 12px;
+    color: rgb(214, 120, 60);
+}
+
+/* FR-23: a criação de sala, uma linha por controle. */
+.chat-room-create {
+    width: 280px;
+}
+
+.chat-room-create__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 6px;
+}
+
+.chat-room-create__label {
+    width: 48px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+}
+
+.chat-room-create__type {
+    width: 76px;
+}
+
+/* Com o desenho do cliente original (chatwin0_bg, 280x103), os controles vão sobre os quadros dele, já rotulados. */
+.chat-room-create__form--skinned {
+    width: 280px;
+    height: 103px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row {
+    position: absolute;
+    height: 18px;
+    margin: 0;
+}
+
+.chat-room-create__form--skinned .chat-room-create__label {
+    display: none;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--title {
+    left: 44px;
+    top: 5px;
+    width: 230px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--limit {
+    left: 44px;
+    top: 29px;
+    width: 76px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--type {
+    left: 181px;
+    top: 29px;
+    width: 76px;
+}
+
+.chat-room-create__form--skinned .chat-room-create__row--password {
+    left: 181px;
+    top: 52px;
+    width: 93px;
+}
+
+.chat-room-create .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}
+
+.chat-window__field #unity-text-input {
+    min-height: 0;
+    padding: 0 3px;
+    border-width: 1px;
+    -unity-slice-left: 2;
+    -unity-slice-top: 2;
+    -unity-slice-right: 2;
+    -unity-slice-bottom: 2;
+}

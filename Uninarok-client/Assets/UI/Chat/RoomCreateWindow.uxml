@@ -1,0 +1,24 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-1, FR-23, FR-27 (PLAN-0022 4.7, D17): o formulário da sala, dentro de uma UiWindow. O botão room-create
+         vai para o rodapé da janela; o fundo (chatwin0_bg) vem do ChatSkin. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement name="room-create-form" class="chat-room-create__form">
+        <ui:VisualElement class="chat-room-create__row chat-room-create__row--title">
+            <ui:Label text="Título" class="chat-room-create__label" />
+            <ui:TextField name="room-title" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chat-room-create__row chat-room-create__row--limit">
+            <ui:Label text="Limite" class="chat-room-create__label" />
+            <ui:TextField name="room-limit" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chat-room-create__row chat-room-create__row--type">
+            <ui:Label text="Tipo" class="chat-room-create__label" />
+            <ui:Button name="room-type" text="Pública" focusable="false" class="chat-room-create__type" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chat-room-create__row chat-room-create__row--password">
+            <ui:Label text="Senha" class="chat-room-create__label" />
+            <ui:TextField name="room-password" password="true" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Button name="room-create" text="Criar" focusable="false" />
+</ui:UXML>

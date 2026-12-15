@@ -170,9 +170,18 @@ namespace Uninarok.Networking.Tests
         {
             Type type = typeof(WireText).Assembly.GetTypes().SingleOrDefault(t => t.GetCustomAttribute<OutPacketAttribute>()?.Id == id);
             Assert.IsNotNull(type, $"nenhum pacote de saída registrado com o ID 0x{id:X4}");
-            ConstructorInfo ctor = type.GetConstructors().Single(c => c.GetParameters().Length == args.Length);
-            object[] values = ctor.GetParameters().Select((p, i) => Convert.ChangeType(args[i], p.ParameterType)).ToArray();
-            var packet = (IOutgoingPacket)ctor.Invoke(values);
+            IOutgoingPacket packet;
+            if (args.Length == 0)
+            {
+                // Struct sem campos não declara construtor.
+                packet = (IOutgoingPacket)Activator.CreateInstance(type);
+            }
+            else
+            {
+                ConstructorInfo ctor = type.GetConstructors().Single(c => c.GetParameters().Length == args.Length);
+                object[] values = ctor.GetParameters().Select((p, i) => Convert.ChangeType(args[i], p.ParameterType)).ToArray();
+                packet = (IOutgoingPacket)ctor.Invoke(values);
+            }
             var buf = new byte[packet.WireSize];
             packet.Serialize(buf);
             return buf;
@@ -203,6 +212,132 @@ namespace Uninarok.Networking.Tests
         [Test]
         public void ONECLICK_IDENTIFY_WritesGoldenBytes() // FR-15
             => Assert.AreEqual(new byte[] { 0x35, 0x0A, 0x07, 0x00 }, SerializedById(0x0A35, 7));
+
+        // SPEC-0022 (plano 4.1 e 6, T1.1): pacotes de chat. Texto em Windows-1252; os layouts são os do Hercules.
+
+        // Campo de largura fixa completado com zeros.
+        private static byte[] Field(int bytes, params byte[] text)
+        {
+            Array.Resize(ref text, bytes);
+            return text;
+        }
+
+        private static byte[] Wire(params byte[][] parts) => parts.SelectMany(b => b).ToArray();
+
+        private static byte[] Head(params byte[] bytes) => bytes;
+
+        private static readonly byte[] JoseBytes = { 0x4A, 0x6F, 0x73, 0xE9 };       // "José"
+        private static readonly byte[] AcaoBytes = { 0x61, 0xE7, 0xE3, 0x6F };       // "ação"
+
+        private static byte[] Serialized(IOutgoingPacket packet)
+        {
+            var buf = new byte[packet.WireSize];
+            packet.Serialize(buf);
+            return buf;
+        }
+
+        [Test]
+        public void GLOBAL_CHAT_WritesAccentsAsWindows1252_AndTheNul() // FR-3, FR-8
+            => Assert.AreEqual(Wire(Head(0xF3, 0x00, 0x10, 0x00), JoseBytes, Head(0x20, 0x3A, 0x20), AcaoBytes, Head(0x00)),
+                Serialized(new GLOBAL_CHAT("José", "ação")));
+
+        [Test]
+        public void GLOBAL_CHAT_MapsTheHighRange_AndWritesQuestionMarkOutsideWindows1252()
+        {
+            byte[] bytes = Serialized(new GLOBAL_CHAT("A", "€Ω"));
+            Assert.AreEqual(new byte[] { 0x80, 0x3F, 0x00 }, bytes.Skip(8).ToArray());
+        }
+
+        [Test]
+        public void GLOBAL_CHAT_CutsAccentedTextAt254_AndKeepsTheNul()
+        {
+            byte[] bytes = Serialized(new GLOBAL_CHAT("A", new string('ã', 400)));
+            Assert.AreEqual(259, bytes.Length);
+            Assert.AreEqual((0x03, 0x01), ((int)bytes[2], (int)bytes[3]));
+            Assert.AreEqual((0xE3, 0x00), ((int)bytes[257], (int)bytes[258]));
+        }
+
+        [Test]
+        public void EMOTION_REQUEST_WritesGoldenBytes() // FR-20
+            => Assert.AreEqual(new byte[] { 0xBF, 0x00, 0x21 }, SerializedById(0x00BF, 33));
+
+        [Test]
+        public void USER_COUNT_REQUEST_WritesGoldenBytes() // FR-18
+            => Assert.AreEqual(new byte[] { 0xC1, 0x00 }, SerializedById(0x00C1));
+
+        [Test]
+        public void WHISPER_SEND_WritesNameFieldAndAccentedText() // FR-10
+            => Assert.AreEqual(Wire(Head(0x96, 0x00, 0x21, 0x00), Field(24, JoseBytes), AcaoBytes, Head(0x00)),
+                SerializedById(0x0096, "José", "ação"));
+
+        [Test]
+        public void WHISPER_SEND_CutsTheNameAt23AndTheTextAt254()
+        {
+            byte[] bytes = SerializedById(0x0096, new string('n', 30), new string('ã', 400));
+            Assert.AreEqual(4 + 24 + 254 + 1, bytes.Length);
+            Assert.AreEqual((0x1B, 0x01), ((int)bytes[2], (int)bytes[3]));
+            Assert.AreEqual(((int)'n', 0x00), ((int)bytes[26], (int)bytes[27]), "nome");
+            Assert.AreEqual((0xE3, 0x00), ((int)bytes[281], (int)bytes[282]), "texto");
+        }
+
+        [Test]
+        public void WHISPER_IGNORE_Packets_WriteGoldenBytes() // FR-12: tipo 0 bloqueia, 1 libera
+        {
+            Assert.AreEqual(Wire(Head(0xCF, 0x00), Field(24, JoseBytes), Head(0x00)), SerializedById(0x00CF, "José", 0));
+            Assert.AreEqual(Wire(Head(0xCF, 0x00), Field(24, JoseBytes), Head(0x01)), SerializedById(0x00CF, "José", 1));
+            Assert.AreEqual(new byte[] { 0xD0, 0x00, 0x00 }, SerializedById(0x00D0, 0));
+            Assert.AreEqual(new byte[] { 0xD0, 0x00, 0x01 }, SerializedById(0x00D0, 1));
+            Assert.AreEqual(new byte[] { 0xD3, 0x00 }, SerializedById(0x00D3));
+        }
+
+        // Limite, tipo, senha de 8 bytes e título sem NUL (FR-23, FR-27).
+        [TestCase(0x00D5)]
+        [TestCase(0x00DE)]
+        public void ROOM_CreateAndChange_WriteGoldenBytes(int id)
+        {
+            Assert.AreEqual(Wire(Head((byte)id, 0x00, 0x13, 0x00, 0x14, 0x00, 0x01), Field(8), AcaoBytes),
+                SerializedById(id, 20, 1, "", "ação"));
+            Assert.AreEqual(Wire(Head((byte)id, 0x00, 0x13, 0x00, 0x02, 0x00, 0x00), Field(8, JoseBytes), AcaoBytes),
+                SerializedById(id, 2, 0, "José", "ação"));
+        }
+
+        [TestCase(0x00D5)]
+        [TestCase(0x00DE)]
+        public void ROOM_CreateAndChange_KeepEightPasswordChars_AndCutTheTitleAt36(int id)
+        {
+            byte[] bytes = SerializedById(id, 20, 0, "123456789", new string('ç', 50));
+            Assert.AreEqual(15 + 36, bytes.Length);
+            Assert.AreEqual(51, bytes[2]);
+            Assert.AreEqual(System.Text.Encoding.ASCII.GetBytes("12345678"), bytes.Skip(7).Take(8).ToArray(), "senha sem NUL");
+            Assert.AreEqual(Enumerable.Repeat((byte)0xE7, 36).ToArray(), bytes.Skip(15).ToArray(), "título");
+        }
+
+        [Test]
+        public void ROOM_JOIN_WritesChatIdAndPassword() // FR-25
+        {
+            Assert.AreEqual(Wire(Head(0xD9, 0x00, 0x07, 0x00, 0x00, 0x00), Field(8, JoseBytes)), SerializedById(0x00D9, 7, "José"));
+            Assert.AreEqual(Wire(Head(0xD9, 0x00, 0x07, 0x00, 0x00, 0x00), System.Text.Encoding.ASCII.GetBytes("12345678")),
+                SerializedById(0x00D9, 7, "12345678"));
+        }
+
+        [Test]
+        public void ROOM_OwnerKickAndLeave_WriteGoldenBytes() // FR-26, FR-27: o papel pedido é 0 (dono)
+        {
+            Assert.AreEqual(Wire(Head(0xE0, 0x00, 0x00, 0x00, 0x00, 0x00), Field(24, JoseBytes)), SerializedById(0x00E0, "José"));
+            Assert.AreEqual(Wire(Head(0xE2, 0x00), Field(24, JoseBytes)), SerializedById(0x00E2, "José"));
+            Assert.AreEqual(new byte[] { 0xE3, 0x00 }, SerializedById(0x00E3));
+        }
+
+        // Par substituto e NUL no meio: o comprimento declarado tem de bater com o que é escrito (FR-23).
+        [Test]
+        public void ROOM_CREATE_DeclaresTheLengthItWrites_WithSurrogatesAndEmbeddedNul()
+        {
+            byte[] bytes = SerializedById(0x00D5, 2, 1, "", "a\uD83D\uDE00b\0c");
+            Assert.AreEqual(18, bytes.Length);
+            Assert.AreEqual(18, bytes[2]);
+            Assert.AreEqual(new byte[] { (byte)'a', (byte)'?', (byte)'b' }, bytes.Skip(15).ToArray());
+            Assert.AreEqual(new byte[8], bytes.Skip(7).Take(8).ToArray(), "senha vazia vira zeros");
+        }
 
         [Test]
         public void ThrowingSerialize_LeavesNoPartialBytes_AndTheConnectionStaysUsable()

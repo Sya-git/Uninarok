@@ -40,7 +40,7 @@ Todos os arquivos `.lub` são bytecode Lua 5.1 (cabeçalho `ESC L u a Q`). A cla
 | `OffsetItemPos` | `offsetitempos/offsetitempos.lub` | por id de headgear, direção, sexo, apenas doram: correção de offset em pixels | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.6) |
 | `transparentItemlist` | `transparentitem/transparentitem.lub` | id de garment → alpha | SPEC-0009 ([composition-reference](../0009-unit-display/composition-reference.md) §2.7) |
 | `hatEffectTable` | `hateffectinfo/hateffectinfo.lub` | id de efeito de chapéu → arquivo de efeito STR | fora de escopo (STR) |
-| `ET_*`, `EMOTION_ORDERLIST` | `emotion/emotionlist.lub` | emote id (`ET_SURPRISE = 0` … `ET_YUT7 = 87`) | índice de ação do emote (§3.10) |
+| `ET_*`, `EMOTION_ORDERLIST` | `emotion/emotionlist.lub` | emote id (`ET_SURPRISE = 0` … `ET_YUT7 = 87`) | id do emote; a ação sai da tabela da §3.10 |
 | `SKID` | `skillinfoz/skillid.lub` | constante → **skill id** (`SM_BASH = 5`); a constante em minúsculas é o nome do arquivo do ícone | ícones de skill (§3.2b) |
 | `effectid`, `skilleffectinfo*`, `effecttool/*` | diversos | efeitos de skill (STR/effect tool) | fora de escopo |
 
@@ -204,7 +204,7 @@ Uma paleta substitui a tabela de 256 cores de um SPR indexado; o índice 0 é tr
 
 ### 3.10 Efeitos e emotes (`이팩트/`) — Confirmed (owner, T7.5, 2026-11-21)
 
-- Efeitos de sprite simples: `emotion.spr` (98 ações, uma por emote, sem direções: índice da ação = id `ET_*`, **Confirmed**: o emote 0 é o "!" de `ET_SURPRISE` no visualizador de referência, T7.5), carrinhos (`손수레1..8`, `마도카트`, …), falcão e lobo (`매`, `windhawk_wolf`), status (`status-sleep`, `status-stun`), números de dano (`숫자`, `newnumber*`), armadilhas, firewall, `shield`, e assim por diante.
+- Efeitos de sprite simples: `emotion.spr` (98 ações, uma por emote, sem direções: a ação é o id `ET_*` a partir de 15; de 0 a 14 as ações estão noutra ordem: ids 0 a 14 → ações 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 11, 13, 14, 4, **Confirmed** em 2026-12-15 pelos desenhos e pela janela de emotes do cliente original), carrinhos (`손수레1..8`, `마도카트`, …), falcão e lobo (`매`, `windhawk_wolf`), status (`status-sleep`, `status-stun`), números de dano (`숫자`, `newnumber*`), armadilhas, firewall, `shield`, e assim por diante.
 - As contagens de ações variam (1, 8, 5, 16, 98 …); muitos usam frames true-colour e várias camadas.
 - Os efeitos de skill ficam em sua maioria em arquivos STR (`data/texture/effect`), fora de escopo.
 - Fora de `이팩트/`, a categoria de efeitos tem só os extras da lista do planejador (PLAN-0008 D25): `npc/skel_archer_arrow` (8 ações, uma por direção; igual a `몬스터/skel_archer_arrow`), a flecha da Chuva de Flechas.

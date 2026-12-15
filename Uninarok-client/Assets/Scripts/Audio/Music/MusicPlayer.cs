@@ -29,6 +29,7 @@ namespace Uninarok.Audio
         bool _hold;              // carregando um mapa
         bool _dip;               // completa o fade out de uma troca de mapa
         bool _stopped;
+        bool _enabled = true;
         float _gain;
         double _lastTick;
         bool _ticked;
@@ -70,6 +71,23 @@ namespace Uninarok.Audio
         }
 
         public bool MuteWhenUnfocused { get; set; }
+
+        // SPEC-0022 FR-19, plano 4.9: desligar para na hora. Os pedidos (mapa, login) seguem anotados em _wanted e
+        // nada carrega nem toca até ligar de novo.
+        public bool Enabled
+        {
+            get => _enabled;
+            set
+            {
+                if (_enabled == value) return;
+                _enabled = value;
+                SyncRequest();
+                if (!value) DropPlaying();
+            }
+        }
+
+        // A faixa que deve soar agora.
+        int Target => _enabled ? _wanted : None;
 
         public bool PlayTrack(string nameOrNumber)
         {
@@ -128,13 +146,13 @@ namespace Uninarok.Audio
 
             DropFailedLoad();
 
-            float target = _hold || _dip || _wanted != _playing ? 0f : 1f;
+            float target = _hold || _dip || Target != _playing ? 0f : 1f;
             _gain = _fadeSeconds > 0f ? Mathf.MoveTowards(_gain, target, dt / _fadeSeconds) : target;
             if (_playing == None) _gain = 0f;
             if (_gain <= 0f)
             {
                 _dip = false;
-                if (_wanted != _playing) TrySwap();
+                if (Target != _playing) TrySwap();
             }
 
             bool muted = MuteWhenUnfocused && !_isFocused();
@@ -175,7 +193,7 @@ namespace Uninarok.Audio
         void SyncRequest()
         {
             if (_disposed) return;
-            int needed = _wanted != _playing ? _wanted : None;
+            int needed = Target != _playing ? Target : None;
             if (needed == _requested) return;
             if (_requested != None) _loader.Release(Reference(_requested));
             _requested = needed;
@@ -193,10 +211,11 @@ namespace Uninarok.Audio
         // Só no ganho 0: troca quando o clipe estiver pronto; até lá a faixa anterior segue muda.
         void TrySwap()
         {
-            if (_wanted != None && _loader.State(Reference(_wanted)) != SoundLoadState.Ready) return;
+            int next = Target;
+            if (next != None && _loader.State(Reference(next)) != SoundLoadState.Ready) return;
             DropPlaying();
-            if (_wanted == None) return;
-            _playing = _wanted;
+            if (next == None) return;
+            _playing = next;
             _requested = None;   // a carga agora pertence à fonte
             _source.clip = _loader.Clip(Reference(_playing));
             _source.volume = 0f;

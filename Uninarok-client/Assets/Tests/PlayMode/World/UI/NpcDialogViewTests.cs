@@ -807,7 +807,7 @@ namespace Uninarok.World.PlayTests
                 yield return Tap(keys.spaceKey);
                 Sent(0x00B9, "Espaço avança");
 
-                // Diálogo modal e linha de dev: as teclas não são da conversa.
+                // Diálogo modal e entrada do jogo desligada: as teclas não são da conversa.
                 rig.Client.Deliver(new NPC_DIALOG_NEXT(Payload(NpcId)));
                 yield return Frames();
                 root.Dialogs.Message("aviso");
@@ -819,7 +819,7 @@ namespace Uninarok.World.PlayTests
                 input.InputEnabled = false;
                 yield return Tap(keys.spaceKey);
                 yield return Tap(keys.enterKey);
-                NothingSent("com a linha de dev");
+                NothingSent("com a entrada desligada");
                 Assert.AreEqual(2, passed);
                 input.InputEnabled = true;
                 yield return Tap(keys.numpadEnterKey);

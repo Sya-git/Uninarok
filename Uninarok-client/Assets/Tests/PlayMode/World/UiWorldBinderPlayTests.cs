@@ -380,10 +380,10 @@ namespace Uninarok.World.PlayTests
             // Os estados de login e seleção antes do mapa também são "fora do mundo" e fecham as janelas.
             _root.Windows.Open(early);
 
-            _input.InputEnabled = false; // a linha de comando dev está com o teclado
+            _input.InputEnabled = false; // a entrada do jogo desligada
             yield return Esc();
             Assert.IsFalse(_binder.HotkeysAllowed);
-            Assert.IsTrue(early.IsOpen, "linha de comando");
+            Assert.IsTrue(early.IsOpen, "entrada desligada");
             _input.InputEnabled = true;
 
             var field = new TextField();
@@ -434,7 +434,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_root.Dialogs.IsOpen, "FR-11: o Esc fecha o diálogo");
             Assert.IsTrue(_window.IsOpen, "a janela da frente fica");
 
-            // Com campo de texto focado e a linha de comando com o teclado, o diálogo ainda responde ao Esc.
+            // Com campo de texto focado e a entrada do jogo desligada, o diálogo ainda responde ao Esc.
             _input.InputEnabled = false;
             _root.Dialogs.Input("?", false, 8, _ => Assert.Fail("o Esc não confirma"), () => cancelled++);
             yield return Frames();

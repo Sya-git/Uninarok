@@ -4,9 +4,9 @@ A referência única dos comandos digitados (`/…`, `@…`, `#…`) e de tudo q
 
 **Status:** `implemented` = no código hoje; `planned` = em uma spec Draft ou Approved, ainda não codificado. Uma linha planned pode ser alterada livremente até que sua spec seja implementada.
 
-## 1. Linha de comando de dev
+## 1. Comandos digitados
 
-Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclado livre: sem diálogo nem campo de texto focado; a entrada do personagem próprio fica pausada enquanto ela está aberta), digite uma linha, Enter a executa, Escape a fecha. A primeira palavra escolhe o comando; o restante é o texto de argumentos. Uma resposta (ou um erro como `unknown command: x`) aparece por alguns segundos. Os comandos são registrados em `DevCommandLine` (`Add`, `AddWithArguments`); uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
+Os comandos, de jogo e de dev, são digitados no campo de mensagem do chat (SPEC-0022 T3.3 e T3.7, FR-31); não há mais uma linha de comando separada. A primeira palavra escolhe o comando, sem diferenciar maiúsculas; o restante é o texto de argumentos. Um comando do jogo tem a vez; o que o chat não conhece é tentado nos comandos de dev, registrados em `DevCommandLine` (`Add`, `AddWithArguments`), que o chat acha no objeto do `WorldBootstrap` (`IChatCommandSource`). A resposta aparece no chat, como linha de aviso. Um comando desconhecido gera um aviso no chat e não é enviado; no release não há nenhum comando de dev. Uma spec adiciona os seus a partir de sua classe de ferramentas de dev, chamada de `WorldDevTools.Attach`.
 
 ### 1.1 Prefixos
 
@@ -16,15 +16,34 @@ Pressione **Enter** no jogo para abri-la (só com o fluxo em `InGame` e o teclad
 | `@name args` | Um comando de servidor Hercules, também uma funcionalidade do jogo; a linha é enviada como mensagem de chat (SPEC-0010 FR-20). Exige um personagem em jogo. Ainda não documentado comando a comando: vale a lista do próprio servidor. |
 | `#name args` | Igual a `@`, para os comandos `#` do servidor. |
 
-### 1.2 Comandos de cliente do jogo (SPEC-0010; toda build)
+### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apenas na linha de comando de dev, portanto existem somente no editor e em builds de desenvolvimento; tornar a linha de comando e estes comandos disponíveis em builds de release ainda não está especificado.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`), os de sala (`/chat`, `/q`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (apenas em builds de dev até agora) |
-| `/bangbang` | Corpo um passo no sentido horário, cabeça reta. | implemented (apenas em builds de dev até agora) |
-| `/sit` | Senta; digitado de novo, levanta. Não existe `/stand`. | implemented (apenas em builds de dev até agora) |
+| `/doridori` | Giro de cabeça: para a direita se estiver à esquerda, senão para a esquerda (uma mudança por comando). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
+| `/bangbang` | Corpo um passo no sentido horário, cabeça reta. | implemented (idem) |
+| `/bingbing` | Corpo um passo no sentido anti-horário, cabeça reta (SPEC-0022 FR-17). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
+| `/sit` | Senta; digitado de novo, levanta. Não existe `/stand`. | implemented (idem a `/doridori`) |
+| `/ex <nome>` | Bloqueia os sussurros desse nome; a resposta do servidor aparece no chat. Nada é guardado no computador (SPEC-0022 FR-12). | implemented (toda build; digitável no campo do chat, SPEC-0022 T3.3) |
+| `/ex` | Pede ao servidor a lista dos nomes bloqueados e a mostra no chat. | implemented (idem) |
+| `/in <nome>` | Libera os sussurros desse nome; sem nome, mostra o uso. | implemented (idem) |
+| `/exall` | Bloqueia os sussurros de todos. | implemented (idem) |
+| `/inall` | Libera os sussurros de todos (e, sem bloqueio geral, apaga a lista de bloqueados, como o servidor faz). | implemented (idem) |
+| `/bm`, `/battlemode` | Alterna o campo de mensagem entre o modo do `Enter` (padrão) e o sempre focado, diz qual ficou e lembra neste computador (SPEC-0022 FR-32, FR-33). | implemented (idem) |
+| `/where` | Mostra o mapa e a célula do personagem, sem pedir nada ao servidor (SPEC-0022 FR-18). | implemented (idem) |
+| `/who`, `/w` | Pede ao servidor o número de jogadores online e o mostra no chat. | implemented (idem) |
+| `/help`, `/h` | Lista os comandos registrados no chat, um por linha, sem os apelidos. | implemented (idem) |
+| `/noctrl`, `/nc` | Alterna "um clique simples ataca sem parar", diz o novo estado e lembra neste computador (SPEC-0011 FR-2, SPEC-0022 FR-19). | implemented (toda build) |
+| `/bgm`, `/sound` | Liga e desliga a música e os sons (efeitos, unidades, interface e ambiente), diz o novo estado e lembra neste computador; a música desligada não toca nem no login (SPEC-0022 FR-19). | implemented (toda build) |
+| `/effect`, `/miss`, `/skillfail`, `/nm` | Liga e desliga os efeitos de skill, o texto de erro, as mensagens de falha de skill e as falas públicas no chat (SPEC-0022 FR-19). `/effect` desligado não pede os efeitos (o som segue); `/miss` esconde o texto de erro; `/skillfail` esconde a linha e o rótulo sobre o personagem; `/nm` esconde as falas do chat, sem tirar os balões. | implemented (toda build) |
+| `/bv <0-127>`, `/v <0-127>` | Volume da música e dos sons, lembrado neste computador; fora de 0 a 127 responde o uso (SPEC-0022 FR-19). | implemented (toda build) |
+| `/!`, `/?`, `/ho`, `/lv`, `/swt`, `/gg`, `/dice` e os demais emotes, com os apelidos (`/e1` etc.) | Faz o emote. Os comandos são os que o cliente declara (`Assets/Data/UI/ChatEmotes.asset`, que os lista todos); `/dice` pede o primeiro dado e o servidor sorteia o resultado. A recusa do servidor (habilidade básica ou intervalo) vira linha de falha no chat, escondida por `/skillfail` (SPEC-0022 FR-21). | implemented (toda build) |
+| `/emotion` | Abre a lista de emotes, a mesma janela de `Alt+L` (que também a fecha); o clique num emote o faz (SPEC-0022 FR-21). | implemented (toda build) |
+| `/chat` | Abre a criação de sala de chat, a mesma janela de `Alt+C` (SPEC-0022 FR-23); dentro de uma sala não abre. | implemented (toda build) |
+| `/q` | Sai da sala de chat (SPEC-0022 FR-28); fora de uma, nada faz. | implemented (toda build) |
+| `/savechat` | Salva a aba atual, sem marcação, em `<persistentDataPath>/chat/chat-yyyyMMdd-HHmmss.txt` e mostra o caminho no chat; falha de escrita vira linha de erro (SPEC-0022 FR-30). | implemented (toda build) |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
 
@@ -35,19 +54,17 @@ Estes são comandos de jogo, não ferramentas de dev. Hoje são registrados apen
 
 ### 1.4 Combate (SPEC-0011)
 
-| Comando | Faz | Status |
-|---|---|---|
-| `/noctrl` | Alterna "um clique simples ataca sem parar" durante a sessão; imprime o novo estado. | implemented |
+Sem comando de dev: o `/noctrl` é um comando do jogo (seção 1.2).
 
 ### 1.5 Efeitos (SPEC-0012)
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/effect <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
-| `/effect <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
-| `/effect <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. `<unidade>` é `self` ou o id de servidor de uma unidade à vista (senão: "unit <id> not in sight" e nada toca); `x,y` é uma célula; `<n>` vai de 1 a 999 (padrão 1). As opções vêm em qualquer ordem depois do caminho e da célula; com `on=`, a âncora é a unidade, mesmo que uma célula também seja dada. | implemented |
-| `/effect <pasta>/ [<x> <y>] [on=…] [other=…] [hits=<n>] [loop]` | Um caminho terminado em `/` toca todo asset do catálogo sob a pasta, com o mesmo contexto, e informa a contagem. | implemented |
-| `/effect stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
+| `/fx <path> [loop]` | Toca o efeito no personagem próprio. | implemented |
+| `/fx <path> <x> <y> [loop]` | Toca-o em uma célula. O caminho pode conter espaços (interpretado a partir do fim) e pode estar entre aspas. | implemented |
+| `/fx <path> [<x> <y>] [on=<unidade>] [other=<unidade ou x,y>] [hits=<n>] [loop]` | Como acima, escolhendo a âncora (`on`), a outra ponta (`other`, para projéteis; `self` é o personagem próprio) e o número de golpes. `<unidade>` é `self` ou o id de servidor de uma unidade à vista (senão: "unit <id> not in sight" e nada toca); `x,y` é uma célula; `<n>` vai de 1 a 999 (padrão 1). As opções vêm em qualquer ordem depois do caminho e da célula; com `on=`, a âncora é a unidade, mesmo que uma célula também seja dada. | implemented |
+| `/fx <pasta>/ [<x> <y>] [on=…] [other=…] [hits=<n>] [loop]` | Um caminho terminado em `/` toca todo asset do catálogo sob a pasta, com o mesmo contexto, e informa a contagem. | implemented |
+| `/fx stop` | Para todo efeito que as ferramentas de dev iniciaram. Um caminho chamado `stop` deve estar entre aspas. | implemented |
 
 ### 1.6 Som (SPEC-0013 e SPEC-0016)
 
@@ -55,8 +72,8 @@ Os nomes passam pelo catálogo de sons (sem distinção de maiúsculas, qualquer
 
 | Comando | Faz | Status |
 |---|---|---|
-| `/sound <name>` | Toca esse som no personagem próprio. Os nomes podem estar entre aspas. Imprime `playing <key> (priority n)`, ou o motivo de não tocar (som desconhecido, sem personagem). | implemented (0013) |
-| `/sound <name> <x> <y>` | Toca-o em uma célula; recusado sem mapa ou com uma célula fora do mapa. | implemented (0013) |
+| `/playsound <name>` | Toca esse som no personagem próprio. Os nomes podem estar entre aspas. Imprime `playing <key> (priority n)`, ou o motivo de não tocar (som desconhecido, sem personagem). | implemented (0013) |
+| `/playsound <name> <x> <y>` | Toca-o em uma célula; recusado sem mapa ou com uma célula fora do mapa. | implemented (0013) |
 | `/volume <category\|master> <0..1>` | Define o volume desse mixer. `0` é mudo. Imprime o novo valor. | implemented (0013); `music` e `ambient` pela 0016 |
 | `/soundrange <both-ears> <full-pan> <silent>` | Define as três distâncias espaciais, em células. Exige both-ears < full-pan ≤ silent, senão é recusado com o motivo. | implemented (0013) |
 | `/soundrange reset` | Volta às distâncias, ao decaimento e ao formato de mistura das configurações. | implemented (0013) |
@@ -87,21 +104,23 @@ Apenas dev.
 
 ## 2. Teclas de debug
 
-Cada uma alterna uma leitura em texto (e, para F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.
+Cada uma alterna uma leitura em texto (e, para Ctrl+Shift+F9, o desenho no mapa). Uma tecla por ferramenta; uma spec que adiciona uma tecla usa a próxima livre nesta tabela.
 
 | Tecla | Leitura | Spec | Status |
 |---|---|---|---|
-| F7 | Skills: skills próprias com cooldowns, skill armada e estado do uso, cast próprio e bloqueio de andar, delay, unidades de skill à vista, últimas recusas e os últimos 20 eventos de skill como chegaram (cast, uso, golpe, chão, unidades, recusa), com os valores dos pacotes. | 0015 | implemented |
-| F8 | Som: sons em reprodução com distância, valores de curva, configurações da fonte, prioridade; contadores; preloads; cues carregadas; lista sob demanda; volumes do mixer; memória residente. | 0013 | implemented |
-| F9 | Mundo: toda entidade (id, tipo, célula, estado), estimativa do horário do servidor e round trip, caminho próprio e a célula do servidor do personagem próprio. | 0010 | implemented |
-| F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
+| Ctrl+Shift+F7 | Skills: skills próprias com cooldowns, skill armada e estado do uso, cast próprio e bloqueio de andar, delay, unidades de skill à vista, últimas recusas e os últimos 20 eventos de skill como chegaram (cast, uso, golpe, chão, unidades, recusa), com os valores dos pacotes. | 0015 | implemented |
+| Ctrl+Shift+F8 | Som: sons em reprodução com distância, valores de curva, configurações da fonte, prioridade; contadores; preloads; cues carregadas; lista sob demanda; volumes do mixer; memória residente. | 0013 | implemented |
+| Ctrl+Shift+F9 | Mundo: toda entidade (id, tipo, célula, estado), estimativa do horário do servidor e round trip, caminho próprio e a célula do servidor do personagem próprio. | 0010 | implemented |
+| Ctrl+Shift+F10 | Combate: golpes recebidos e o estado de combate do personagem próprio. | 0011 | implemented |
 | F11 | Efeitos: efeitos ativos com local, quantidade de partes e idade. | 0012 | implemented |
 
 F12 é do jogo, não de dev: cicla a visibilidade da barra de atalhos (SPEC-0020 FR-7). A próxima tecla de debug livre pula o F12 para outra.
 
+F1 a F9 também são do jogo: usam os slots 1 a 9 da primeira barra (SPEC-0022 FR-34). Os HUDs de F7 a F10 saíram dessas teclas e agora usam Ctrl+Shift; F11 fica como está.
+
 ## 3. Outros pontos de entrada de dev
 
-Não estão na linha de comando nem em uma tecla; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).
+Não são comandos digitados nem teclas; listados para serem encontrados. Os menus do Unity Editor ficam em [editor-tools.md](editor-tools.md).
 
 | Ferramenta | Como é usada | Spec | Status |
 |---|---|---|---|

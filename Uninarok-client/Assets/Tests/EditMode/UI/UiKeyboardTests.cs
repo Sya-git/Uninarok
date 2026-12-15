@@ -83,7 +83,7 @@ namespace Uninarok.UI.Tests
             Assert.That(_keyboard.Captured, Is.False);
         }
 
-        // Diálogo 0, NPC 10, chat 20, linha de dev 30, qualquer que seja a ordem de registro.
+        // Diálogo 0, NPC 10, chat 20 e um de menor prioridade (30), qualquer que seja a ordem de registro.
         [Test]
         public void Submit_RunsByPriority()
         {

@@ -56,7 +56,7 @@ namespace Uninarok.World.Dev
             var go = world.gameObject;
             if (!go.TryGetComponent<SoundLoadDriver>(out var load)) load = go.AddComponent<SoundLoadDriver>();
             var commands = new SoundDevCommands(new WorldSoundBackend(world), load);
-            line.AddWithArguments("/sound", a => commands.Run("sound", a));
+            line.AddWithArguments("/playsound", a => commands.Run("sound", a));
             line.AddWithArguments("/volume", a => commands.Run("volume", a));
             line.AddWithArguments("/soundrange", a => commands.Run("soundrange", a));
             line.AddWithArguments("/soundfalloff", a => commands.Run("soundfalloff", a));

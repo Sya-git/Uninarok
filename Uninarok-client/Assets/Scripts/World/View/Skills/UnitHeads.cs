@@ -20,5 +20,13 @@ namespace Uninarok.World.View
             head = view.transform.position + camera.transform.up * view.StandingTop;
             return true;
         }
+
+        /// <summary>Acima de tudo: o topo do corpo mais o que a cabeça e os chapéus passam dele (SPEC-0022 FR-9).</summary>
+        public static bool Over(WorldPresenter presenter, uint id, Camera camera, out Vector3 head)
+        {
+            if (!Of(presenter, id, camera, out head)) return false;
+            head += camera.transform.up * presenter.ViewOf(id).HeadProtrusion;
+            return true;
+        }
     }
 }

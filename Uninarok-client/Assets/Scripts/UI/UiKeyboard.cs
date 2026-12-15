@@ -18,9 +18,12 @@ namespace Uninarok.UI
         }
 
         // A liberação vale até o fim do frame, para a tecla que fechou quem capturava não acionar outra coisa.
-        public bool Captured => _captures > 0 || _releasedFrame == _frameCount() || _textFieldFocused();
+        public bool Captured => Held || _releasedFrame == _frameCount() || _textFieldFocused();
 
-        // Enter: diálogo 0, NPC 10, chat 20, linha de dev 30.
+        // SPEC-0022 FR-33: só a captura; um campo de texto focado não conta.
+        public bool Held => _captures > 0;
+
+        // Enter: diálogo 0, NPC 10, chat 20.
         public UiEscapeStack Submit { get; } = new UiEscapeStack();
 
         public IDisposable Capture()

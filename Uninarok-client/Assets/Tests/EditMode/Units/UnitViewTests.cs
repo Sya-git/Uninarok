@@ -221,6 +221,26 @@ namespace Uninarok.Units.Tests
             Assert.That(_view.Clock.Frozen, Is.False);
         }
 
+        // SPEC-0022 FR-9 (PLAN-0022 4.7): o balão vai acima da cabeça, que passa do topo do corpo.
+        [Test]
+        public void UnitView_HeadProtrusion_IsWhatTheHeadAddsAboveTheBody()
+        {
+            _view.SetLook(UnitTestData.Swordsman());
+            // Sem inclinar o desenho, para os limites dos renderers valerem como o retângulo do plano da unidade.
+            UnitSystem.StepOne(_view, 0f, Quaternion.identity);
+            var origin = _view.transform.position;
+            float top = float.MinValue;
+            foreach (var r in _view.ActorOf(PartSlot.Head).LayerRenderers)
+                if (r != null && r.enabled && r.sprite != null) top = Mathf.Max(top, r.bounds.max.y - origin.y);
+            Assert.That(top, Is.GreaterThan(_view.PickRect.yMax), "the hair is above the body");
+            Assert.That(_view.HeadProtrusion, Is.GreaterThan(0f));
+            Assert.That(_view.PickRect.yMax + _view.HeadProtrusion, Is.EqualTo(top).Within(0.02f), "the top of the hair");
+
+            _view.SetLook(UnitLook.ForJob(1002));
+            Step(0f);
+            Assert.That(_view.HeadProtrusion, Is.EqualTo(0f), "a monster is one sprite");
+        }
+
         // TASKS-0011 T5.2 (SPEC-0011 FR-2, FR-10; PLAN-0011 4.9): the pick rectangle is the body layers' rectangle.
         [Test]
         public void UnitView_PickRect_IsTheBodyLayers()

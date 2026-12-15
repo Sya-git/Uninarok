@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-9 (PLAN-0022 4.7, D17): o modelo de um balão de fala e da âncora que o centra sobre a cabeça. O
+         BalloonsView repete este item num pool. O texto é de jogador: sem marcação. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement name="balloon-anchor" picking-mode="Ignore" class="chat-balloons__anchor">
+        <ui:Label name="balloon" picking-mode="Ignore" enable-rich-text="false" class="chat-balloon" />
+    </ui:VisualElement>
+</ui:UXML>

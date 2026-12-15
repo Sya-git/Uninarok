@@ -48,7 +48,7 @@ namespace Uninarok.Audio.World
             Unsubscribe();
             ClearListener();
             _centre = centre;
-            Bind(world, centre.EndMapScope, centre.SpatialInForce.CellSize);
+            Bind(world, centre.EndMapScope, centre.SpatialCellSize);
             centre.Listener = this;
         }
 

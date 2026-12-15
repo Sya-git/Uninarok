@@ -57,7 +57,7 @@ namespace Uninarok.World.Dev
         {
             Bind(_fixed != null ? _fixed : _world != null ? _world.Session : null);
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f7Key.wasPressedThisFrame) Shown = !Shown;
+            if (keyboard != null && keyboard.ctrlKey.isPressed && keyboard.shiftKey.isPressed && keyboard.f7Key.wasPressedThisFrame) Shown = !Shown;
             if (!Shown || Time.unscaledTime < _refreshAt) return;
             _refreshAt = Time.unscaledTime + RefreshSeconds;
             Refresh();

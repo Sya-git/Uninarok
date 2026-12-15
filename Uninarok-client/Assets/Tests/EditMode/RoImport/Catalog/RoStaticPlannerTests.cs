@@ -135,6 +135,22 @@ namespace Uninarok.RoImport.Tests.Catalog
             Assert.That(missing.Gaps.Single(g => g.Code == RoIssueCode.CatalogNameWithoutFile).Item, Is.EqualTo("sprite/npc/skel_archer_arrow.spr"));
         }
 
+        // Ações 0 a 14 do emotion.act, na ordem em que se veem: ! ? nota coração coração-grande gota lâmpada veias nuvem $
+        // ponto pedra tesoura papel bandeira.
+        [TestCase(0, 0)]
+        [TestCase(3, 3)]
+        [TestCase(4, 5)]
+        [TestCase(9, 10)]
+        [TestCase(10, 12)]
+        [TestCase(11, 11)]
+        [TestCase(12, 13)]
+        [TestCase(13, 14)]
+        [TestCase(14, 4)]
+        [TestCase(15, 15)]
+        [TestCase(81, 81)]
+        public void AnEmoteId_IsDrawnByItsAction(int id, int action) =>
+            Assert.That(RoEffectPlanner.EmoteAction(id), Is.EqualTo(action));
+
         [Test]
         public void TheEmoteSet_CarriesTheEmoteIds()
         {

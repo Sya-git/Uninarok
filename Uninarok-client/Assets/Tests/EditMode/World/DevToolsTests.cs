@@ -5,6 +5,7 @@ using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Tests;
+using Uninarok.World.Chat;
 using Uninarok.World.Dev;
 using Uninarok.World.View;
 
@@ -31,58 +32,15 @@ namespace Uninarok.World.Tests
             _rig.Dispose();
         }
 
-        [Test]
-        public void Commands_CallTheOwnCharacter()
-        {
-            var line = _go.AddComponent<DevCommandLine>();
-            line.Register(() => _rig.Session.Own);
-            Assert.IsNull(line.Execute("/doridori"));
-            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.CHANGE_DIRECTION));
-            Assert.IsNull(line.Execute(" /BANGBANG "));
-            Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.CHANGE_DIRECTION));
-            Assert.IsNull(line.Execute("/sit"));
-            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.REQUEST_ACT));
-            _rig.Client.Deliver(WorldSessionTests.Act(_rig.Flow.Context.AccountId, 2));
-            Assert.IsNull(line.Execute("/sit"), "it toggles: sitting, it stands");
-            Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.REQUEST_ACT));
-            Assert.AreEqual(3, _rig.Client.Sent[_rig.Client.Sent.Count - 1].Bytes[6], "REQUEST_ACT 3 (stand)");
-            Assert.AreEqual("unknown command: /stand", line.Execute("/stand"));
-            Assert.AreEqual(2, _rig.Client.SentCount(PacketIds.REQUEST_ACT), "nothing sent");
-        }
-
-        // SPEC-0011 T7.3 (FR-2; PLAN-0011 4.10)
-        [Test]
-        public void NoCtrl_TogglesAPlainClickToContinuous_AndSaysSo()
-        {
-            const uint monster = 0x068EB5EC;
-            var line = _go.AddComponent<DevCommandLine>();
-            line.Register(() => _rig.Session.Own, () => _rig.Session.Combat);
-            _rig.Client.Deliver(WorldSessionTests.Stand(monster, 151, 200));
-            var combat = _rig.Session.Combat;
-
-            Assert.AreEqual("/noctrl on: a click attacks without end", line.Execute("/noctrl"));
-            Assert.IsTrue(combat.NoCtrl);
-            combat.Attack(monster, false); // a plain click
-            Assert.AreEqual(7, _rig.Client.Sent[_rig.Client.Sent.Count - 1].Bytes[6], "continuous");
-            Assert.IsTrue(combat.Continuous);
-            combat.Cancel();
-
-            Assert.AreEqual("/noctrl off: ctrl or a held button attacks without end", line.Execute("/NOCTRL"));
-            Assert.IsFalse(combat.NoCtrl);
-            combat.Attack(monster, false);
-            Assert.AreEqual(0, _rig.Client.Sent[_rig.Client.Sent.Count - 1].Bytes[6], "single again");
-            Assert.AreEqual("/noctrl takes nothing", line.Execute("/noctrl 1"));
-        }
-
         // SPEC-0010 FR-20, SPEC-0026 FR-6, FR-11
         [Test]
         public void Drop_SendsTheSlotTheServerNamed()
         {
             var line = _go.AddComponent<DevCommandLine>();
-            line.Register(() => _rig.Session.Own);
-            Assert.AreEqual("no character", line.Execute("/drop 501"), "no inventory");
-            line.Register(() => _rig.Session.Own, inventory: () => _rig.Session.Inventory);
-            Assert.AreEqual("no items", line.Execute("/drop"));
+            line.Register(null);
+            Assert.AreEqual("no character", Run(line, "/drop 501"), "no inventory");
+            line.Register(() => _rig.Session.Inventory);
+            Assert.AreEqual("no items", Run(line, "/drop"));
 
             string rest = "00000000" + new string('0', 32) + "00000000" + "01";
             _rig.Client.Deliver(new INVENTORY_LIST_NORMAL(WorldSessionTests.Hex("00" + "0700" + "F5010000" + "00" + "0300" + rest)));
@@ -94,71 +52,74 @@ namespace Uninarok.World.Tests
             _rig.Client.Deliver(new ITEM_PICKUP_ACK(added));
             added[31] = 2;
             _rig.Client.Deliver(new ITEM_PICKUP_ACK(added)); // refused
-            Assert.AreEqual("501 x3, 1201 x1, 911 x2", line.Execute("/drop"));
+            Assert.AreEqual("501 x3, 1201 x1, 911 x2", Run(line, "/drop"));
 
-            Assert.IsNull(line.Execute("/drop 501"));
-            Assert.IsNull(line.Execute("/drop  911 2"));
+            Assert.IsNull(Run(line, "/drop 501"));
+            Assert.IsNull(Run(line, "/drop  911 2"));
             Assert.AreEqual(WorldSessionTests.Hex("630307000100"), _rig.Client.Sent[0].Bytes);
             Assert.AreEqual(WorldSessionTests.Hex("630309000200"), _rig.Client.Sent[1].Bytes);
-            Assert.AreEqual("501 x3, 1201 x1, 911 x2", line.Execute("/drop"), "not before the server says so");
+            Assert.AreEqual("501 x3, 1201 x1, 911 x2", Run(line, "/drop"), "not before the server says so");
             _rig.Client.Deliver(new DROP_ITEM_ACK(WorldSessionTests.Hex("07000100")));
             _rig.Client.Deliver(new DROP_ITEM_ACK(WorldSessionTests.Hex("09000200")));
-            Assert.AreEqual("501 x2, 1201 x1", line.Execute("/drop"));
+            Assert.AreEqual("501 x2, 1201 x1", Run(line, "/drop"));
 
-            Assert.AreEqual("no item 911", line.Execute("/drop 911"));
-            Assert.AreEqual("no item 2301", line.Execute("/drop 2301"), "worn");
-            Assert.AreEqual("only 2 of item 501", line.Execute("/drop 501 3"));
-            foreach (string wrong in new[] { "/drop potion", "/drop 501 0", "/drop 501 1 1", "/drop 501 x" }) Assert.AreEqual("/drop item [amount]", line.Execute(wrong));
+            Assert.AreEqual("no item 911", Run(line, "/drop 911"));
+            Assert.AreEqual("no item 2301", Run(line, "/drop 2301"), "worn");
+            Assert.AreEqual("only 2 of item 501", Run(line, "/drop 501 3"));
+            foreach (string wrong in new[] { "/drop potion", "/drop 501 0", "/drop 501 1 1", "/drop 501 x" }) Assert.AreEqual("/drop item [amount]", Run(line, wrong));
             Assert.AreEqual(2, _rig.Client.Sent.Count);
 
             _rig.Client.RaiseDisconnected(new CloseInfo(CloseReason.RemoteClosed, "bye"));
-            Assert.AreEqual("no items", line.Execute("/drop"), "another session");
+            Assert.AreEqual("no items", Run(line, "/drop"), "another session");
         }
 
-        // FR-20
-        [Test]
-        public void ServerCommands_AreChatLines_AndTheirAnswersAreShown()
-        {
-            var line = _go.AddComponent<DevCommandLine>();
-            line.Register(() => _rig.Session.Own);
-            line.UseMessages(new DevMessages(_rig.Client, line.Show));
-            Assert.IsNull(line.Execute("@item 501 5"));
-            string sent = System.Text.Encoding.ASCII.GetString(_rig.Client.Sent[0].Bytes, 4, _rig.Client.Sent[0].Bytes.Length - 5);
-            StringAssert.EndsWith(" : @item 501 5", sent);
-            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.GLOBAL_CHAT));
-
-            _rig.Client.Deliver(new OWN_MESSAGE(System.Text.Encoding.ASCII.GetBytes("Item created.\0")));
-            Assert.AreEqual("Item created.", line.Message);
-            _rig.Client.Deliver(new OWN_MESSAGE(System.Text.Encoding.ASCII.GetBytes(sent + "\0")));
-            StringAssert.Contains("this account has no such command", line.Message);
-
-            line.Register(() => null);
-            Assert.AreEqual("not in game", line.Execute("@item 501"));
-        }
-
+        // SPEC-0022 FR-31: o que o chat não conhece vai à fonte de dev, achada no objeto.
         [Test]
         public void UnknownCommands_AndEmptyLines()
         {
             var line = _go.AddComponent<DevCommandLine>();
-            line.Register(() => null);
-            Assert.AreEqual("unknown command: /where", line.Execute("/where"));
-            Assert.IsNull(line.Execute("  "));
-            Assert.IsNull(line.Execute(null));
-            Assert.AreEqual("no character", line.Execute("/sit"));
-            line.Add("/where", () => "here");
-            Assert.AreEqual("here", line.Execute("/where"), "later specs add theirs");
+            foreach (string unknown in new[] { "/where", "", "  ", null })
+            {
+                Assert.IsFalse(line.TryRun(unknown, out string none));
+                Assert.IsNull(none);
+            }
+
+            line.Add("/here", () => "here");
+            Assert.AreEqual("here", Run(line, " /HERE "), "later specs add theirs");
+            Assert.AreEqual("/here takes nothing", Run(line, "/here 1"));
+        }
+
+        // Os de jogo saíram daqui (SPEC-0022, plano §4.10).
+        [Test]
+        public void GameCommands_AreNotDevCommands()
+        {
+            var line = _go.AddComponent<DevCommandLine>();
+            line.Register(() => _rig.Session.Inventory);
+            foreach (string command in new[] { "/sit", "/doridori", "/bangbang", "/noctrl", "@item 501" })
+                Assert.IsFalse(line.TryRun(command, out _), command);
         }
 
         [Test]
-        public void AnOpenLine_TakesTheGamesInput()
+        public void TheChat_RunsTheDevCommandsOfTheObject_AndShowsWhatComesLater()
         {
-            var input = _go.AddComponent<OwnInput>();
             var line = _go.AddComponent<DevCommandLine>();
-            line.Use(null, input);
-            line.Open();
-            Assert.IsFalse(input.InputEnabled);
-            line.Close();
-            Assert.IsTrue(input.InputEnabled);
+            line.Register(() => _rig.Session.Inventory);
+            var chat = _rig.Session.Chat;
+            chat.UseCommandSources(() => _go.GetComponents<IChatCommandSource>());
+
+            chat.Submit("/drop", null);
+            line.Show("loaded");
+
+            var shown = chat.Log.Tabs[0].Lines;
+            Assert.AreEqual("no items", shown[shown.Count - 2].Text);
+            Assert.AreEqual("loaded", shown[shown.Count - 1].Text);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        static string Run(DevCommandLine line, string command)
+        {
+            Assert.IsTrue(line.TryRun(command, out string reply), command);
+            return reply;
         }
 
         [Test]

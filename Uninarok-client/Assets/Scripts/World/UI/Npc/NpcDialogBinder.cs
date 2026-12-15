@@ -181,7 +181,7 @@ namespace Uninarok.World.UI
 
         // ---- teclado ----
 
-        // Sem conversa, com um diálogo modal (ou fechado neste frame) ou com a linha de dev aberta, as teclas são de outro.
+        // Sem conversa, com um diálogo modal (ou fechado neste frame) ou com a entrada do jogo desligada, as teclas são de outro.
         bool AcceptsKeys => Dialog is { IsOpen: true } && !Root.Dialogs.BlocksInput && (Input == null || Input.InputEnabled);
 
         void ReadKeys()
@@ -192,7 +192,23 @@ namespace Uninarok.World.UI
             if (Pressed(_down)) _menu.MoveSelection(1);
         }
 
-        bool Pressed(InputAction action) => action != null && action.WasPressedThisFrame() && AcceptsKeys;
+        bool Pressed(InputAction action) =>
+            action != null && action.WasPressedThisFrame() && AcceptsKeys && !AuxChatFieldFocused;
+
+        // SPEC-0022 FR-33: com o campo de 1:1 ou de sala focado, Enter, Espaço e setas são dele. O foco pode estar num filho.
+        bool AuxChatFieldFocused
+        {
+            get
+            {
+                IPanel panel = Root.HudLayer.panel;
+                for (var element = panel?.focusController?.focusedElement as VisualElement; element != null; element = element.parent)
+                {
+                    if (element.ClassListContains(UiWorldBinder.AuxChatFieldClass)) return true;
+                }
+
+                return false;
+            }
+        }
 
         void PressTextButton()
         {
@@ -206,7 +222,7 @@ namespace Uninarok.World.UI
         // FR-4: o Enter é da conversa aberta, mesmo sem nada a acionar (à espera do servidor).
         bool OnSubmit()
         {
-            if (!AcceptsKeys) return false;
+            if (!AcceptsKeys || AuxChatFieldFocused) return false;
 
             switch (Dialog.Prompt)
             {

@@ -21,6 +21,8 @@ namespace Uninarok.World.View
     /// SPEC-0015 FR-2, FR-7 (PLAN-0015 4.8): with a unit or ground skill armed the left button uses it (<c>UseOnUnit</c>,
     /// <c>UseOnCell</c>) and never walks, turns or attacks; the right button released where it was pressed, or Esc (read by the
     /// <c>UiWorldBinder</c>, which calls <see cref="TryCancelArmedSkill"/>), cancels it.
+    /// SPEC-0022 FR-36 (PLAN-0022 4.11): o botão direito solto sem arrasto sobre outro jogador levanta
+    /// <see cref="PlayerContextRequested"/>; arrastar continua só girando a câmera.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class OwnInput : MonoBehaviour
@@ -38,6 +40,12 @@ namespace Uninarok.World.View
         /// <summary>O botão apertado sobre um NPC, com o id dele (SPEC-0021 FR-16; PLAN-0021 4.4).</summary>
         public event Action<uint> NpcPressed;
 
+        /// <summary>
+        /// O menu de outro jogador foi pedido: a unidade sob o ponteiro no aperto e o ponteiro da soltura, em pixels de tela
+        /// (SPEC-0022 FR-36; PLAN-0022 4.11).
+        /// </summary>
+        public event Action<uint, Vector2> PlayerContextRequested;
+
         /// <summary>O alvo sob o ponteiro; 0: nenhum (PLAN-0021 4.4).</summary>
         public uint HoverTarget { get; private set; }
 
@@ -45,6 +53,9 @@ namespace Uninarok.World.View
         InputAction _walk, _turnModifier, _sit, _position, _attackModifier, _skillCancel;
         Vector2 _cancelFrom;
         bool _cancelBlocked;
+        // O clique direito em andamento sobre um jogador; 0: nenhum, ou já virou arrasto.
+        uint _contextTarget;
+        Vector2 _contextFrom;
         CellPicker _picker;
         readonly UnitPicker _units = new UnitPicker();
 
@@ -134,7 +145,7 @@ namespace Uninarok.World.View
             if (Cursor != null) Cursor.Map = map;
             _holding = false;
             _onMonster = false;
-            HoverTarget = 0;
+            HoverTarget = _contextTarget = 0;
         }
 
         void Update()
@@ -180,7 +191,7 @@ namespace Uninarok.World.View
             if (_actions == null || own == null || !InputEnabled || !own.TryGet(out var model, out _))
             {
                 _holding = _onMonster = false;
-                HoverTarget = 0;
+                HoverTarget = _contextTarget = 0;
                 ShowMouse(false, false, TargetKind.None);
                 Mark(false, false, x, y, TargetKind.None);
                 return;
@@ -188,6 +199,8 @@ namespace Uninarok.World.View
             // Antes do bloqueio por morte: o alvo sob o ponteiro continua valendo para quem está morto (PLAN-0021 4.4).
             var kind = KindAt(model, unit);
             HoverTarget = kind != TargetKind.None ? unit : 0;
+            // Também antes: morto, sentado ou em sala o menu do jogador abre (PLAN-0022 4.11).
+            StepPlayerContext(kind);
             // FR-8: while dead nothing is sent; the camera and the dev tools keep working.
             if (!own.CanAct)
             {
@@ -271,6 +284,27 @@ namespace Uninarok.World.View
                 case TargetKind.Npc:
                     NpcPressed?.Invoke(unit);
                     break;
+            }
+        }
+
+        // SPEC-0022 FR-36: o alvo é o do aperto. Afastar-se mais que ClickSlopPx em qualquer frame já é arrasto, mesmo voltando
+        // ao ponto, porque a câmera girou. Com skill armada o botão direito só a desarma.
+        void StepPlayerContext(TargetKind kind)
+        {
+            var pointer = _position.ReadValue<Vector2>();
+            if (_skillCancel.WasPressedThisFrame())
+            {
+                bool armed = SkillUse?.Invoke()?.State == SkillUseState.Armed;
+                _contextTarget = kind == TargetKind.Player && !armed && !IsBlocked(pointer) ? HoverTarget : 0;
+                _contextFrom = pointer;
+            }
+            if (_contextTarget == 0) return;
+            if ((pointer - _contextFrom).sqrMagnitude > ClickSlopPx * ClickSlopPx) _contextTarget = 0;
+            else if (_skillCancel.WasReleasedThisFrame())
+            {
+                uint target = _contextTarget;
+                _contextTarget = 0;
+                if (!IsBlocked(pointer)) PlayerContextRequested?.Invoke(target, pointer);
             }
         }
 

@@ -3,9 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using Uninarok.Map;
-using Uninarok.Networking.Client;
-using Uninarok.Networking.Flow;
-using Uninarok.UI;
 using Uninarok.World.View;
 
 namespace Uninarok.World.Dev
@@ -52,7 +49,7 @@ namespace Uninarok.World.Dev
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f9Key.wasPressedThisFrame) Shown = !Shown;
+            if (keyboard != null && keyboard.ctrlKey.isPressed && keyboard.shiftKey.isPressed && keyboard.f9Key.wasPressedThisFrame) Shown = !Shown;
             if (!Shown || Time.unscaledTime < _refreshAt) return;
             _refreshAt = Time.unscaledTime + RefreshSeconds;
             Refresh();
@@ -223,7 +220,7 @@ namespace Uninarok.World.Dev
         {
             var go = world.gameObject;
             if (!go.TryGetComponent<DevCommandLine>(out var line)) line = go.AddComponent<DevCommandLine>();
-            line.Use(world, go.GetComponent<OwnInput>());
+            line.Use(world);
             if (!go.TryGetComponent<WorldDebugView>(out var view)) view = go.AddComponent<WorldDebugView>();
             view.Use(world);
             if (!go.TryGetComponent<CombatDebugView>(out var combat)) combat = go.AddComponent<CombatDebugView>();
@@ -240,11 +237,6 @@ namespace Uninarok.World.Dev
             if (!go.TryGetComponent<SkillDevWindow>(out var window)) window = go.AddComponent<SkillDevWindow>();
             window.Use(world);
             line.AddWithArguments("/skills", args => args.Length == 0 ? Toggled(window) : "/skills takes nothing");
-            var client = NetworkClient.Instance != null ? NetworkClient.Instance : Object.FindAnyObjectByType<NetworkClient>();
-            if (client == null) return;
-            line.UseMessages(new DevMessages(client, line.Show));
-            var ui = Object.FindAnyObjectByType<UiRoot>();
-            if (ui != null) line.UseSubmit(ui.Keyboard, () => client.Flow.State == FlowState.InGame);
         }
     }
 }

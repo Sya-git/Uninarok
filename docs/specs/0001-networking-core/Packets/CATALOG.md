@@ -13,7 +13,7 @@
 | `0x00B5` | ZC_WAIT_DIALOG2 | 6 | tamanho verificado | NpcID |  |
 | `0x00BC` | ZC_STATUS_CHANGE_ACK | 6 | tamanho verificado | packetType, sp, ok, value |  |
 | `0x00BE` | ZC_STATUS_CHANGE | 5 | tamanho verificado | statusID, value |  |
-| `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] |  |
+| `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] | [ROOM_ROLE_CHANGE](In/MapServer/ROOM_ROLE_CHANGE.md) |
 | `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | tamanho verificado | result |  |
 | `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result |  |
 | `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | tamanho verificado | AID, xPos, yPos |  |
@@ -87,7 +87,7 @@
 | `0x09C1` | ZC_C_MARKERINFO | 10 | tamanho verificado | AID, xPos, yPos |  |
 | `0x09CA` | skill_entry | -1 | variável (o Hercules envia 23) | PacketLength, AID, creatorAID, xPos, yPos, job, RadiusRange, isVisible, level | [SKILL_UNIT_ENTRY](In/MapServer/SKILL_UNIT_ENTRY.md) |
 | `0x09CB` | ZC_USE_SKILL | 17 | tamanho verificado | SKID, level, targetAID, srcAID, result | [SKILL_NO_DAMAGE](In/MapServer/SKILL_NO_DAMAGE.md) |
-| `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... |  |
+| `0x09DE` | ZC_WHISPER | -1 | variável (layout sem tamanho automático) | PacketLength, senderGID, sender[NAME_LENGTH], isAdmin, ... | [WHISPER](In/MapServer/WHISPER.md) |
 | `0x09FD` | unit_walking | -1 | variável (o Hercules envia 114) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_MOVE_ENTRY](In/MapServer/UNIT_MOVE_ENTRY.md) |
 | `0x09FE` | spawn_unit | -1 | variável (o Hercules envia 107) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_NEW_ENTRY](In/MapServer/UNIT_NEW_ENTRY.md) |
 | `0x09FF` | idle_unit | -1 | variável (o Hercules envia 108) | PacketLength, objecttype, AID, GID, speed, bodyState, healthState, effectState, job, head, weapon, shield, ... | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) |
@@ -119,7 +119,7 @@
 | `0x0AB7` | ZC_ACK_RANDOM_UPGRADE_ITEM | 4 | tamanho verificado | packetType, result |  |
 | `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level |  |
 | `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
-| `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... |  |
+| `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... | [SERVICE_MESSAGE](In/MapServer/SERVICE_MESSAGE.md) |
 | `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
 | `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) |
 | `0x0AE2` | ZC_UI_OPEN | 7 | tamanho verificado | UIType, data |  |
@@ -187,29 +187,29 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 |---|---|---|---|---:|---|
 | `0x007D` |  | pLoadEndAck | 0 | 2 | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) |
 | `0x0090` |  | pNpcClicked | 2 | 7 | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) |
-| `0x0096` |  | pWisMessage | 2,4,28 | -1 |  |
+| `0x0096` |  | pWisMessage | 2,4,28 | -1 | [WHISPER_SEND](Out/MapServer/WHISPER_SEND.md) |
 | `0x0099` |  | pBroadcast | 2,4 | -1 |  |
 | `0x00AB` |  | pUnequipItem | 2 | 4 |  |
 | `0x00B2` |  | pRestart | 2 | 3 | [RESTART](Out/MapServer/RESTART.md) |
 | `0x00B8` |  | pNpcSelectMenu | 2,6 | 7 |  |
 | `0x00B9` |  | pNpcNextClicked | 2 | 6 |  |
 | `0x00BB` |  | pStatusUp | 2,4 | 5 |  |
-| `0x00BF` |  | pEmotion | 2 | 3 |  |
-| `0x00C1` |  | pHowManyConnections | 0 | 2 |  |
+| `0x00BF` |  | pEmotion | 2 | 3 | [EMOTION_REQUEST](Out/MapServer/EMOTION_REQUEST.md) |
+| `0x00C1` |  | pHowManyConnections | 0 | 2 | [USER_COUNT_REQUEST](Out/MapServer/USER_COUNT_REQUEST.md) |
 | `0x00C5` |  | pNpcBuySellSelected | 2,6 | 7 |  |
 | `0x00C8` |  | pNpcBuyListSend | 2,4 | -1 |  |
 | `0x00C9` |  | pNpcSellListSend | 2,4 | -1 |  |
 | `0x00CC` |  | pGMKick | 2 | 6 |  |
 | `0x00CE` |  | pGMKickAll | 0 | 2 |  |
-| `0x00CF` |  | pPMIgnore | 2,26 | 27 |  |
-| `0x00D0` |  | pPMIgnoreAll | 2 | 3 |  |
-| `0x00D3` |  | pPMIgnoreList | 0 | 2 |  |
-| `0x00D5` |  | pCreateChatRoom | 2,4,6,7,15 | -1 |  |
-| `0x00D9` |  | pChatAddMember | 2,6 | 14 |  |
-| `0x00DE` |  | pChatRoomStatusChange | 2,4,6,7,15 | -1 |  |
-| `0x00E0` |  | pChangeChatOwner | 2,6 | 30 |  |
-| `0x00E2` |  | pKickFromChat | 2 | 26 |  |
-| `0x00E3` |  | pChatLeave | 0 | 2 |  |
+| `0x00CF` |  | pPMIgnore | 2,26 | 27 | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) |
+| `0x00D0` |  | pPMIgnoreAll | 2 | 3 | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) |
+| `0x00D3` |  | pPMIgnoreList | 0 | 2 | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) |
+| `0x00D5` |  | pCreateChatRoom | 2,4,6,7,15 | -1 | [ROOM_CREATE](Out/MapServer/ROOM_CREATE.md) |
+| `0x00D9` |  | pChatAddMember | 2,6 | 14 | [ROOM_JOIN](Out/MapServer/ROOM_JOIN.md) |
+| `0x00DE` |  | pChatRoomStatusChange | 2,4,6,7,15 | -1 | [ROOM_CHANGE_REQUEST](Out/MapServer/ROOM_CHANGE_REQUEST.md) |
+| `0x00E0` |  | pChangeChatOwner | 2,6 | 30 | [ROOM_OWNER_REQUEST](Out/MapServer/ROOM_OWNER_REQUEST.md) |
+| `0x00E2` |  | pKickFromChat | 2 | 26 | [ROOM_KICK](Out/MapServer/ROOM_KICK.md) |
+| `0x00E3` |  | pChatLeave | 0 | 2 | [ROOM_LEAVE](Out/MapServer/ROOM_LEAVE.md) |
 | `0x00E4` |  | pTradeRequest | 2 | 6 |  |
 | `0x00E6` |  | pTradeAck | 2 | 3 |  |
 | `0x00E8` |  | pTradeAddItem | 2,4 | 8 |  |

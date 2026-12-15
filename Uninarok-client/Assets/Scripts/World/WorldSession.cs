@@ -5,6 +5,7 @@ using Uninarok.Networking.Core.Dispatch;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Flow;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.World.Chat;
 
 namespace Uninarok.World
 {
@@ -151,6 +152,8 @@ namespace Uninarok.World
             Names = new UnitNames(this, client);
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
+            Chat = new OwnChat(this, client, _flow);
+            Rooms = new OwnChatRooms(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -163,6 +166,12 @@ namespace Uninarok.World
 
         /// <summary>A conversa com NPCs (SPEC-0028 FR-1).</summary>
         public OwnNpcDialog NpcDialog { get; }
+
+        /// <summary>O chat do personagem próprio (SPEC-0022).</summary>
+        public OwnChat Chat { get; }
+
+        /// <summary>As salas de chat (SPEC-0022 FR-23).</summary>
+        public OwnChatRooms Rooms { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -185,6 +194,7 @@ namespace Uninarok.World
             Timeline = new CombatTimeline(settings, slots);
             Timeline.Use(Model);
             SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
+            Chat.ApplyOptions();
         }
 
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
@@ -252,6 +262,7 @@ namespace Uninarok.World
             SkillTimeline.Moments.Use(db, null, null, sounds, settings.EffectsCategory);
             SkillTimeline.Use(Model, SkillUnits, Casts, Timeline);
             SkillTimeline.Event += ForwardSkillEvent;
+            Chat.ApplyOptions();
             Preloads = sounds != null ? new SkillPreloads(sounds) : null;
             Preloads?.UseData(db);
             if (Model != null) Preloads?.OnMapBegun(Skills);
@@ -375,6 +386,7 @@ namespace Uninarok.World
             if (model == null) return;
             // Depois da guarda: o BeginMap passa por aqui sem mundo, e a conversa aberta durante o carregamento fica (H4).
             NpcDialog.Close();
+            Rooms.ClearMap(); // SPEC-0022 D15: vale também no teleporte dentro do mesmo servidor de mapa
             // SPEC-0026 D15: idem a lista de identificação; o servidor a descarta ao tirar o personagem do mapa (H12).
             Inventory.DiscardIdentify();
             if (model.TryGetSlot(model.OwnId, out int slot))
@@ -411,6 +423,7 @@ namespace Uninarok.World
                 _subscriptions.Clear();
                 EndMap(); // left the map server, or moves to another one
                 NpcDialog.Reset(); // D7: o script e o fechamento adiado ficaram no servidor de mapa deixado
+                Rooms.Reset(); // SPEC-0022: a sala também, com ou sem mundo montado
                 // Another character or login: nothing of the old one counts. A move to another map server keeps it.
                 if (state != FlowState.ConnectingToMap)
                 {
@@ -421,6 +434,7 @@ namespace Uninarok.World
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                     Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
                     Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
+                    Chat.Reset(); // SPEC-0022 FR-1: a troca de mapa mantém o histórico
                 }
             }
         }
@@ -487,6 +501,8 @@ namespace Uninarok.World
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
             Inventory.Register(_subscriptions);
+            Chat.Register(_subscriptions);
+            Rooms.Register(_subscriptions);
         }
 
         // ---- handlers ----
@@ -495,6 +511,7 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, StateOf(p.State));
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
@@ -503,6 +520,7 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, EntityState.Standing);
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
@@ -511,10 +529,18 @@ namespace Uninarok.World
         {
             if (Model == null) return;
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
+            DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.UpsertWalking(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Move.SourceX, p.Move.SourceY, p.Move.DestX, p.Move.DestY,
                                 (HeadDirection)p.HeadDirection, p.MoveStartTime, _clock.Now);
             // From PACKETVER 20131223 a monster's HP comes in this entry, re-sent after each change (SPEC-0011 H10).
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
+        }
+
+        // SPEC-0022 D16: o 0x00D7 de um jogador vem depois do pacote de entrada, então a placa guardada dele é velha. Só de
+        // jogador: a do NPC chega antes da entrada.
+        void DropStalePlates(uint id, EntityKind kind)
+        {
+            if (kind == EntityKind.Player && !Model.TryGetSlot(id, out _)) Rooms.UnitGone(id);
         }
 
         void OnMove(in UNIT_MOVE p) => Model?.Walk(p.UnitId, p.Move.SourceX, p.Move.SourceY, p.Move.DestX, p.Move.DestY, p.StartTick, _clock.Now);
@@ -546,6 +572,8 @@ namespace Uninarok.World
                 SkillUse.Cancel();
                 NpcDialog.Close(); // SPEC-0028 H7: o servidor limpa o script sozinho
             }
+            // SPEC-0022 D16: o 0x00D8 só chega a quem está perto. Morto e fingindo de morto continuam à vista.
+            if (reason != VanishReason.Died && reason != VanishReason.FeignedDeath) Rooms.UnitGone(p.UnitId);
             Model.Vanish(p.UnitId, reason, _clock.Now);
         }
 

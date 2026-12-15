@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-1, FR-26, FR-27 (PLAN-0022 4.7, D17): o conteúdo da janela da sala, dentro de uma UiWindow. Os membros
+         e as linhas do histórico são dinâmicos e nascem em código. -->
+    <Style src="Chat.uss" />
+    <ui:VisualElement name="room-header" class="chat-room__header">
+        <ui:Label name="room-occupancy" class="chat-room__occupancy" />
+        <ui:Button name="room-edit" text="Editar" focusable="false" class="chat-room__edit" />
+    </ui:VisualElement>
+    <ui:ScrollView name="room-members" focusable="false" class="chat-room__members" />
+    <ui:ScrollView name="chat-scroll" focusable="false" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" class="chat-room__history" />
+    <ui:TextField name="room-field" class="chat-room__field" />
+</ui:UXML>

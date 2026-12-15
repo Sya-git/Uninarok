@@ -263,6 +263,18 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(MotionKind.None, KindOf(_m));
         }
 
+        // SPEC-0022 FR-19 (plano §4.9): /miss.
+        [Test]
+        public void CombatTimeline_ShowMissOff_ShowsNoMissText()
+        {
+            _timeline.ShowMiss = false;
+            Add(Hit(M, P, T, 0));
+            At(T);
+            Assert.AreEqual(MotionKind.Attack, KindOf(_m), "o ataque segue");
+            At(T + 500);
+            Assert.AreEqual(0, NumbersNow().Count);
+        }
+
         [Test]
         public void CombatTimeline_MissNoHurt()
         {

@@ -43,5 +43,24 @@ namespace Uninarok.RoImport.Tests
             Assert.That(table.TryGet(PickupNoticeMessageId, out string notice), Is.True);
             Assert.That(notice, Is.EqualTo(PickupNoticeMessageText));
         }
+
+        // SPEC-0022 FR-13, plano §1: 0x627 (MSI_SKILL_FAIL) é a linha de índice 1575 do arquivo.
+        [Test, Category(CatalogTestFiles.Category)]
+        public void ClientMessageImport_Id0x627_IsLine1575()
+        {
+            const int skillFailId = 0x627;
+            string csv = Path.Combine(RoSourceLocation.Resolve(), RoMsgStringTable.FileName);
+            if (!File.Exists(csv)) Assert.Ignore("msgstringtable_ml.csv não encontrado: " + csv);
+
+            Assert.That(RoMsgStringTable.TryReadAll(csv, new RoSkillDecodeLog(), out var rows), Is.True, "TryReadAll falhou em " + csv);
+            Assert.That(rows[skillFailId].Key, Is.EqualTo("MSI_SKILL_FAIL"));
+
+            var table = AssetDatabase.LoadAssetAtPath<ClientMessageTable>(ClientDataKeys.ClientMessages);
+            Assert.That(table, Is.Not.Null, "asset ausente; rode o menu Uninarok/RO Import/Client messages");
+            Assert.That(table.Texts.Length, Is.EqualTo(rows.Count), "toda linha do arquivo conta");
+            Assert.That(table.Keys[skillFailId], Is.EqualTo(rows[skillFailId].Key));
+            Assert.That(table.TryGet(skillFailId, out string text), Is.True);
+            Assert.That(text, Is.EqualTo(rows[skillFailId].Texts[(int)SkillLanguage.PtBr]));
+        }
     }
 }

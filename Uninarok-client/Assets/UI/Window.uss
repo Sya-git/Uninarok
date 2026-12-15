@@ -177,3 +177,56 @@
 .ui-dialog__buttons .ui-button {
     margin-left: 4px;
 }
+
+/* SPEC-0022 FR-6, FR-35, FR-36 (PLAN-0022 4.6): menu de contexto (UiContextMenu), com o fundo de tela inteira atrás. */
+.ui-context-menu__backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.ui-context-menu {
+    position: absolute;
+    flex-shrink: 0;
+    min-width: 110px;
+    padding: 2px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.ui-context-menu__item {
+    height: 18px;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: rgb(0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-left-width: 3px;
+    border-left-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    -unity-text-align: middle-left;
+}
+
+.ui-context-menu__item:hover {
+    background-color: rgb(205, 220, 245);
+}
+
+.ui-context-menu__item--selected,
+.ui-context-menu__item--selected:hover {
+    background-color: rgb(112, 160, 236);
+}
+
+.ui-context-menu__item--checked {
+    border-left-color: rgb(90, 110, 150);
+    -unity-font-style: bold;
+}
+
+.ui-context-menu__item:disabled {
+    color: rgb(140, 140, 140);
+    background-color: rgba(0, 0, 0, 0);
+}

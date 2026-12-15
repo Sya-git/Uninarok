@@ -390,7 +390,7 @@ namespace Uninarok.Networking.Tests
         {
             Assert.AreEqual(Hex("F300" + "0E00" + "41203A2040676F2030" + "00"), Serialized(new GLOBAL_CHAT("A", "@go 0")));
             Assert.AreEqual(259, new GLOBAL_CHAT("A", new string('x', 400)).WireSize, "cut");
-            Assert.AreEqual((byte)'?', Serialized(new GLOBAL_CHAT("A", "\u00e9"))[8]);
+            Assert.AreEqual((byte)0xE9, Serialized(new GLOBAL_CHAT("A", "\u00e9"))[8]);
             Assert.AreEqual("done", new OWN_MESSAGE(Hex("646F6E65" + "00")).Text);
             Assert.AreEqual("", new OWN_MESSAGE(new byte[1]).Text);
             Assert.AreEqual("", new OWN_MESSAGE(new byte[0]).Text);

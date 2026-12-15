@@ -54,6 +54,15 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(1, _decodeErrors.Count, "still exactly one decode error");
         }
 
+        // SPEC-0022 FR-26: lista de membros com sobra é recusada no roteador, sem exceção para fora.
+        [Test]
+        public void ROOM_JOINED_WithInconsistentLength_IsReportedAsDecodeError()
+        {
+            Assert.DoesNotThrow(() => _router.Route(PacketIds.ROOM_JOINED, new byte[4 + 28 + 1]));
+            Assert.AreEqual(1, _decodeErrors.Count);
+            Assert.AreEqual(PacketIds.ROOM_JOINED, _decodeErrors[0].Id);
+        }
+
         [Test]
         public void UnhandledId_ReturnsFalse_WithoutAnyError()
         {
@@ -105,6 +114,16 @@ namespace Uninarok.Networking.Tests
                 PacketIds.ITEM_FAVORITE_ACK, PacketIds.EQUIP_ITEM_ACK, PacketIds.UNEQUIP_ITEM_ACK, PacketIds.IDENTIFY_ACK,
                 PacketIds.ITEM_SKILL, PacketIds.IDENTIFY_LIST,
                 PacketIds.OWN_MESSAGE,
+                // SPEC-0022
+                PacketIds.UNIT_MESSAGE, PacketIds.BROADCAST, PacketIds.BROADCAST_COLOR, PacketIds.COLOR_MESSAGE,
+                PacketIds.SERVICE_MESSAGE, PacketIds.EMOTION, PacketIds.USER_COUNT,
+                PacketIds.WHISPER, PacketIds.WHISPER_ACK, PacketIds.WHISPER_IGNORE_ACK, PacketIds.WHISPER_IGNORE_ALL_ACK,
+                PacketIds.WHISPER_IGNORE_LIST,
+                PacketIds.ROOM_CREATE_ACK, PacketIds.ROOM_ENTRY, PacketIds.ROOM_REMOVE, PacketIds.ROOM_JOIN_REFUSED,
+                PacketIds.ROOM_JOINED, PacketIds.ROOM_MEMBER_ENTRY, PacketIds.ROOM_MEMBER_EXIT, PacketIds.ROOM_CHANGE,
+                PacketIds.ROOM_ROLE_CHANGE,
+                PacketIds.TABLE_MESSAGE, PacketIds.TABLE_MESSAGE_VALUE, PacketIds.TABLE_MESSAGE_SKILL,
+                PacketIds.TABLE_MESSAGE_TEXT, PacketIds.TABLE_MESSAGE_TEXT_COLOR, PacketIds.TABLE_MESSAGE_COLOR,
                 // SPEC-0011
                 PacketIds.DAMAGE, PacketIds.LONG_PARAMETER_CHANGE, PacketIds.EXP_GAIN,
                 PacketIds.ATTACK_TOO_FAR, PacketIds.ATTACK_RANGE, PacketIds.ACTION_FAILURE, PacketIds.RESURRECTION,

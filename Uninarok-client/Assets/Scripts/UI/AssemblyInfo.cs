@@ -7,3 +7,5 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Uninarok.World.PlayTests")]
 // SPEC-0023: os testes das telas de entrada montam o UiRoot.
 [assembly: InternalsVisibleTo("Uninarok.Front.PlayTests")]
+// SPEC-0022: o ChatBinder registra o Esc do menu de contexto (PLAN-0022 4.6).
+[assembly: InternalsVisibleTo("Uninarok.World.UI")]

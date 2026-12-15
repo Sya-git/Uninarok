@@ -68,6 +68,12 @@ namespace Uninarok.Units
         /// </summary>
         public float StandingTop { get; private set; }
 
+        /// <summary>
+        /// Quanto a cabeça e os chapéus passam do topo do corpo, nas unidades de <see cref="PickRect"/>; 0 quando o desenho é
+        /// só o corpo (monstros). Medido junto com o <see cref="StandingTop"/> (SPEC-0022 FR-9).
+        /// </summary>
+        public float HeadProtrusion { get; private set; }
+
         int _standingVersion = -1, _standingDirection = -1;
         internal int PickRectCount { get; private set; }
         internal UnitParts Parts => _parts;
@@ -466,17 +472,36 @@ namespace Uninarok.Units
                 _standingDirection = direction;
                 var standing = BodyRectAt(0, direction, 0, Vector3.zero);
                 StandingTop = standing.height > 0f ? standing.yMax : pick.yMax;
+                HeadProtrusion = Mathf.Max(0f, HeadTop(animation, direction) - pick.yMax);
             }
+        }
+
+        // O topo da cabeça e dos chapéus no quadro mostrado; 0 sem eles.
+        float HeadTop(int animation, int direction)
+        {
+            float top = 0f;
+            for (int i = 0; i < _placementCount; i++)
+            {
+                var slot = _placements[i].Slot;
+                if (slot != PartSlot.Head && slot != PartSlot.HeadTop && slot != PartSlot.HeadMid && slot != PartSlot.HeadBottom) continue;
+                if (ReferenceEquals(_actors[(int)slot], null)) continue;
+                var rect = PartRect(slot, animation, direction, _partFrames[(int)slot], _actorPositions[(int)slot]);
+                if (rect.height > 0f) top = Mathf.Max(top, rect.yMax);
+            }
+            return top;
         }
 
         Rect BodyRect(int animation, int direction, Vector3 position) => BodyRectAt(animation, direction, _partFrames[(int)PartSlot.Body], position);
 
-        Rect BodyRectAt(int animation, int direction, int bodyFrame, Vector3 position)
+        Rect BodyRectAt(int animation, int direction, int bodyFrame, Vector3 position) =>
+            PartRect(PartSlot.Body, animation, direction, bodyFrame, position);
+
+        Rect PartRect(PartSlot slot, int animation, int direction, int frame, Vector3 position)
         {
-            var data = _parts.Animations[(int)PartSlot.Body];
+            var data = _parts.Animations[(int)slot];
             if (ReferenceEquals(data, null) || !data.TryGetAction(animation, direction, SpriteMissingAction.Fallback, out int unique)) return default;
             var action = data.Actions[unique];
-            if (action.FrameCount <= 0 || !data.TryGetFrameRect(action.FirstFrame + bodyFrame % action.FrameCount, out var r)) return default;
+            if (action.FrameCount <= 0 || !data.TryGetFrameRect(action.FirstFrame + frame % action.FrameCount, out var r)) return default;
             float scale = _parts.Scale;
             return new Rect((r.x + position.x) * scale, (r.y + position.y) * scale, r.width * scale, r.height * scale);
         }
@@ -524,6 +549,7 @@ namespace Uninarok.Units
             _placementCount = 0;
             PickRect = default;
             StandingTop = 0f;
+            HeadProtrusion = 0f;
             _standingVersion = -1;
             for (int i = 0; i < _actors.Length; i++)
                 if (_actors[i] != null) _actors[i].Hide();

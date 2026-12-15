@@ -199,6 +199,10 @@ namespace Uninarok.World
         public bool Bangbang() =>
             TryTurning(out var model, out int slot) && Turn(model, (UninarokDirection)(((int)model[slot].Facing + 7) & 7), HeadDirection.Straight);
 
+        /// <summary><c>/bingbing</c> (SPEC-0022 FR-17): o corpo um passo no sentido anti-horário, a cabeça reta.</summary>
+        public bool Bingbing() =>
+            TryTurning(out var model, out int slot) && Turn(model, (UninarokDirection)(((int)model[slot].Facing + 1) & 7), HeadDirection.Straight);
+
         /// <summary>
         /// SPEC-0021 FR-12: corpo na direção da célula, cabeça reta. False quando nada é enviado: sem poder agir, andando, a
         /// própria célula ou já virado assim.

@@ -97,7 +97,7 @@ namespace Uninarok.World.Dev
             cmd = default;
             error = null;
             const string usage =
-                "usage: /effect <path> [x y] [on=<unit>] [other=<unit|x,y>] [hits=<n>] [loop] | /effect stop";
+                "usage: /fx <path> [x y] [on=<unit>] [other=<unit|x,y>] [hits=<n>] [loop] | /fx stop";
 
             var rest = (args ?? string.Empty).Trim();
             if (rest.Length == 0)

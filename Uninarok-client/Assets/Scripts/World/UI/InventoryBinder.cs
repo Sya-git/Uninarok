@@ -26,7 +26,7 @@ namespace Uninarok.World.UI
         const byte AmmoType = 10;                                   // tipo no fio (PLAN-0026 H9)
 
         public WorldBootstrap World;
-        public UiWorldBinder Ui;          // HotkeysAllowed (PLAN-0018 4.4)
+        public UiWorldBinder Ui;          // ShortcutsAllowed (PLAN-0022 4.5)
         public UiRoot Root;               // Windows, Skin, Drag, Overlay e Dialogs
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // Inventory.uss
@@ -54,7 +54,7 @@ namespace Uninarok.World.UI
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
-        bool HotkeysAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.HotkeysAllowed;
+        bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool IsOpen => _view != null && _view.Window.IsOpen;
 
         // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, atalhos, preferências e dados de
@@ -96,7 +96,7 @@ namespace Uninarok.World.UI
         {
             WorldSession session = Session;
             if (session != _listened) Listen(session);
-            if (_action != null && _action.WasPressedThisFrame() && HotkeysAllowed) Toggle();
+            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) Toggle();
         }
 
         // Só redesenha se uma das versões mudou (InventoryView.Refresh).

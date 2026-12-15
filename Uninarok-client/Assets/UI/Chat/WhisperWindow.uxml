@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0022 FR-1, FR-11 (PLAN-0022 4.6, D17): o conteúdo da conversa 1:1, dentro de uma UiWindow. As linhas do
+         histórico são dinâmicas e nascem em código. -->
+    <Style src="Chat.uss" />
+    <ui:ScrollView name="chat-scroll" focusable="false" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" class="chat-whisper__history" />
+    <ui:TextField name="whisper-field" class="chat-whisper__field" />
+</ui:UXML>

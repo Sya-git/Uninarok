@@ -19,4 +19,4 @@
 |---|---:|---:|---|
 | PacketId | `ushort` | 2 bytes | Cabeçalho, `0x008E`. |
 | PacketLength | `ushort` | 2 bytes | Comprimento total. |
-| Message | texto | n bytes | Texto terminado em NUL. Até agora é lido como ASCII. |
+| Message | texto | n bytes | Texto em Windows-1252, terminado em NUL (SPEC-0022 FR-8). |

@@ -1,0 +1,303 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5713e02646975b04db8d34eb4ed04acb, type: 3}
+  m_Name: ChatEmotes
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Chat.ChatEmotes
+  Entries:
+  - Type: 0
+    Command: /!
+    Aliases: []
+  - Type: 1
+    Command: /?
+    Aliases: []
+  - Type: 2
+    Command: /ho
+    Aliases:
+    - /delight
+    - /rlQma
+    - "/\u3131"
+  - Type: 3
+    Command: /lv
+    Aliases:
+    - /heart
+    - /gkxm
+  - Type: 14
+    Command: /lv2
+    Aliases: []
+  - Type: 4
+    Command: /swt
+    Aliases:
+    - /sweat
+    - /Eka
+  - Type: 5
+    Command: /ic
+    Aliases:
+    - /aha
+    - /dkgk
+  - Type: 6
+    Command: /an
+    Aliases:
+    - /fret
+    - /Wkwmd
+  - Type: 7
+    Command: /ag
+    Aliases:
+    - /ghk
+    - /anger
+  - Type: 8
+    Command: /$
+    Aliases:
+    - /money
+    - /ehs
+  - Type: 9
+    Command: /...
+    Aliases: []
+  - Type: 11
+    Command: /rock
+    Aliases:
+    - /wnajr
+    - /bawi
+    - /qkdnl
+    - "/\uBC14\uC704"
+  - Type: 10
+    Command: /scissors
+    Aliases:
+    - /rkdnl
+    - /gawi
+  - Type: 12
+    Command: /paper
+    Aliases:
+    - /qh
+    - /bo
+  - Type: 15
+    Command: /thx
+    Aliases:
+    - "/\u3133"
+  - Type: 16
+    Command: /wah
+    Aliases: []
+  - Type: 17
+    Command: /sry
+    Aliases:
+    - /sorry
+  - Type: 18
+    Command: /heh
+    Aliases:
+    - "/\uD558\uD558"
+    - "/\u3147"
+    - /smile
+  - Type: 19
+    Command: /swt2
+    Aliases: []
+  - Type: 20
+    Command: /hmm
+    Aliases: []
+  - Type: 21
+    Command: /no1
+    Aliases:
+    - "/\uC6D0\uCE04"
+    - "/\u314A"
+  - Type: 22
+    Command: /??
+    Aliases: []
+  - Type: 23
+    Command: /omg
+    Aliases:
+    - "/\u314E"
+  - Type: 24
+    Command: /oh
+    Aliases:
+    - /o
+  - Type: 25
+    Command: /X
+    Aliases: []
+  - Type: 26
+    Command: /hlp
+    Aliases:
+    - "/\u314A\u314A"
+  - Type: 27
+    Command: /go
+    Aliases: []
+  - Type: 28
+    Command: /sob
+    Aliases: []
+  - Type: 29
+    Command: /gg
+    Aliases:
+    - "/\uD0A5"
+    - "/\u314B"
+    - "/\uCF00\uCF00"
+  - Type: 30
+    Command: /kis
+    Aliases: []
+  - Type: 31
+    Command: /kis2
+    Aliases: []
+  - Type: 32
+    Command: /pif
+    Aliases: []
+  - Type: 33
+    Command: /ok
+    Aliases:
+    - "/\uB044\uB355"
+  - Type: 36
+    Command: /bzz
+    Aliases:
+    - "/\u3149"
+    - /e1
+  - Type: 37
+    Command: /rice
+    Aliases:
+    - /e2
+  - Type: 38
+    Command: /awsm
+    Aliases:
+    - /e3
+  - Type: 39
+    Command: /meh
+    Aliases:
+    - /e4
+  - Type: 40
+    Command: /shy
+    Aliases:
+    - "/\uBD80"
+    - /e5
+  - Type: 41
+    Command: /pat
+    Aliases:
+    - /e6
+  - Type: 42
+    Command: /mp
+    Aliases:
+    - "/\uC5E0"
+    - /e7
+  - Type: 43
+    Command: /slur
+    Aliases:
+    - /e8
+  - Type: 44
+    Command: /com
+    Aliases:
+    - /e9
+  - Type: 45
+    Command: /yawn
+    Aliases:
+    - "/\u3148"
+    - /e10
+  - Type: 46
+    Command: /grat
+    Aliases:
+    - "/\u314A\u314B"
+    - /e11
+  - Type: 47
+    Command: /hp
+    Aliases:
+    - "/\uD53C"
+    - /e12
+  - Type: 52
+    Command: /fsh
+    Aliases:
+    - /e13
+  - Type: 53
+    Command: /spin
+    Aliases:
+    - /e14
+  - Type: 54
+    Command: /sigh
+    Aliases:
+    - "/\uD55C\uC228"
+    - /e15
+  - Type: 55
+    Command: /dum
+    Aliases:
+    - /e16
+  - Type: 56
+    Command: /crwd
+    Aliases:
+    - "/\uC2DC\uB04C\uC2DC\uB04C"
+    - /e17
+  - Type: 57
+    Command: /desp
+    Aliases:
+    - /e18
+    - /otl
+  - Type: 65
+    Command: /amore
+    Aliases:
+    - /e20
+  - Type: 68
+    Command: /mobile
+    Aliases:
+    - /e21
+  - Type: 69
+    Command: /mail
+    Aliases:
+    - /e22
+  - Type: 71
+    Command: /antenna1
+    Aliases:
+    - /e24
+  - Type: 72
+    Command: /antenna2
+    Aliases:
+    - /e25
+  - Type: 73
+    Command: /antenna3
+    Aliases:
+    - /e26
+  - Type: 74
+    Command: /hum
+    Aliases:
+    - /e27
+    - "/\uD760"
+  - Type: 75
+    Command: /abs
+    Aliases:
+    - /e28
+    - "/\uBA4D"
+  - Type: 76
+    Command: /oops
+    Aliases:
+    - /e29
+    - "/\uC6C1"
+  - Type: 77
+    Command: /spit
+    Aliases:
+    - /e30
+    - "/\uC6E9"
+  - Type: 78
+    Command: /ene
+    Aliases:
+    - /e31
+    - "/\uD0C8\uB825"
+  - Type: 79
+    Command: /panic
+    Aliases:
+    - /e32
+    - "/\uACF5\uD669"
+  - Type: 80
+    Command: /whisp
+    Aliases:
+    - /e33
+    - "/\uC704\uC2A4\uD37C"
+  - Type: 58
+    Command: /dice
+    Aliases:
+    - /e19
+  - Type: 70
+    Command: /antenna0
+    Aliases:
+    - /e23
+  - Type: 81
+    Command: "/\uC737"
+    Aliases:
+    - /dbc

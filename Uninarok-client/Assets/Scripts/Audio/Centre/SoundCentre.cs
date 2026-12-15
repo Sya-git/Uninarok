@@ -631,6 +631,9 @@ namespace Uninarok.Audio
             _table.VoiceEnded(cue, fireAndForget);
         }
 
+        // Tamanho da célula dos dados espaciais em vigor. Vale em qualquer build: o WorldSoundBinding o confere com o mapa.
+        public float SpatialCellSize => _spatialData.CellSize;
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // ---- dev members (FR-8, plan 4.6, D21): compiled out of release builds ----
 

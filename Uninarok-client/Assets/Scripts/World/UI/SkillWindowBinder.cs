@@ -20,7 +20,7 @@ namespace Uninarok.World.UI
         const string PortraitLayer = "UiPortrait";
 
         public WorldBootstrap World;
-        public UiWorldBinder Ui;          // HotkeysAllowed (PLAN-0018 4.4)
+        public UiWorldBinder Ui;          // ShortcutsAllowed (PLAN-0022 4.5)
         public UiRoot Root;               // Windows e Skin (PLAN-0018 4.1)
         public OwnInput Input;            // Actions: WorldInputActions
         public StyleSheet Style;          // SkillWindow.uss
@@ -61,7 +61,7 @@ namespace Uninarok.World.UI
         SkillDatabase Db => _testSources ? _testDb : World != null ? World.SkillDb : null;
         ServerClock Clock => _testSources ? _testClock : World != null ? World.Clock : null;
         UiWindowManager Windows => _testSources ? _testWindows : Root != null ? Root.Windows : null;
-        bool HotkeysAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.HotkeysAllowed;
+        bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
 
         public bool IsOpen => _view != null && _view.Window.IsOpen;
 
@@ -99,7 +99,7 @@ namespace Uninarok.World.UI
 
         void Update()
         {
-            if (_action != null && _action.WasPressedThisFrame() && HotkeysAllowed) Toggle();
+            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) Toggle();
         }
 
         /// <summary>FR-1: abre a janela, ou fecha se já está aberta. Sem sessão ou catálogo de skills carregados, não abre.</summary>

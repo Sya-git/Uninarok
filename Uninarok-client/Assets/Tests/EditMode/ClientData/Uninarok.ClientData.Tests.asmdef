@@ -5,6 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Uninarok.ClientData",
+        "Uninarok.RoImport.Core",
+        "Uninarok.SkillData",
         "Unity.Addressables",
         "NUnit"
     ],

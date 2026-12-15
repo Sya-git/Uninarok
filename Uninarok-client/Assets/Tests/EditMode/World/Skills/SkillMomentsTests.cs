@@ -502,6 +502,26 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(SkillHitTimes.Waiting, r.Moments.HitTimes(7, new uint[1]));
         }
 
+        // SPEC-0022 FR-19 (plano §4.9): /effect.
+        [Test]
+        public void SkillMoments_EffectsDisabled_AsksForNoEffect_AndTheHitTimesFail()
+        {
+            var r = StartMixed();
+            r.Fx.Arrivals["bolt.proc"] = new[] { 0.5f };
+            ChatKit.Set(r.Moments, "EffectsEnabled", false);
+
+            r.Moments.StartEffect(1, Aligned(7, hits: 1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+
+            Assert.AreEqual(0, r.Fx.Started.Count);
+            Assert.AreEqual(SkillHitTimes.Failed, r.Moments.HitTimes(7, new uint[1]));
+
+            ChatKit.Set(r.Moments, "EffectsEnabled", true);
+            r.Moments.StartEffect(1, Aligned(8, hits: 1), r.Now, filter: SkillPartFilter.HitsOnly);
+            r.Step(64);
+            Assert.AreEqual(SkillHitTimes.Ready, r.Moments.HitTimes(8, new uint[1]));
+        }
+
         [Test]
         public void SkillMoments_HitTimes_Failed_WhenTheRecordsAreFull()
         {
