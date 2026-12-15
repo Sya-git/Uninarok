@@ -1,0 +1,145 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0027 FR-1, FR-8, FR-9, FR-20 (PLAN-0027 4.9): o conteúdo da janela Atributos, dentro de uma UiWindow. O código põe
+         nos fundos as imagens do StatusSkin e tira o estilo simples. A composição é provisória até a conferência visual (R5):
+         status-background0 (statwin0_bg) fica atrás e status-background (w_statwin_bg, ou w_ex_statwin_bg expandido) por cima e
+         dá o tamanho do corpo. Os valores de Talentos são fixos em 0; o que aparece da seção é decidido no código. -->
+    <Style src="Status.uss" />
+    <ui:VisualElement name="status-body" class="status-body">
+        <ui:VisualElement name="status-background0" picking-mode="Ignore" class="status-background0" />
+        <ui:VisualElement name="status-background" picking-mode="Ignore" class="status-background status-background--plain" />
+        <ui:VisualElement name="attribute-str" picking-mode="Ignore" class="status-row status-row--1">
+            <ui:Label text="Str" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-str" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-str" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-str" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-str" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement name="attribute-agi" picking-mode="Ignore" class="status-row status-row--2">
+            <ui:Label text="Agi" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-agi" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-agi" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-agi" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-agi" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement name="attribute-vit" picking-mode="Ignore" class="status-row status-row--3">
+            <ui:Label text="Vit" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-vit" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-vit" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-vit" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-vit" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement name="attribute-int" picking-mode="Ignore" class="status-row status-row--4">
+            <ui:Label text="Int" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-int" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-int" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-int" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-int" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement name="attribute-dex" picking-mode="Ignore" class="status-row status-row--5">
+            <ui:Label text="Dex" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-dex" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-dex" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-dex" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-dex" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement name="attribute-luk" picking-mode="Ignore" class="status-row status-row--6">
+            <ui:Label text="Luk" picking-mode="Ignore" class="status-text status-attribute__name" />
+            <ui:Label name="value-luk" text="" picking-mode="Ignore" class="status-text status-attribute__value" />
+            <ui:Label name="bonus-luk" text="" picking-mode="Ignore" class="status-text status-attribute__bonus" />
+            <ui:Button name="raise-luk" text="+" focusable="false" class="status-raise" />
+            <ui:Label name="cost-luk" text="" picking-mode="Ignore" class="status-text status-attribute__cost" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--first status-row--1">
+            <ui:Label text="Atk" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-atk" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--first status-row--2">
+            <ui:Label text="Matk" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-matk" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--first status-row--3">
+            <ui:Label text="Hit" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-hit" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--first status-row--4">
+            <ui:Label text="Critical" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-critical" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--second status-row--1">
+            <ui:Label text="Def" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-def" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--second status-row--2">
+            <ui:Label text="Mdef" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-mdef" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--second status-row--3">
+            <ui:Label text="Flee" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-flee" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--second status-row--4">
+            <ui:Label text="Aspd" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="combat-aspd" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement picking-mode="Ignore" class="status-cell status-cell--full status-row--5">
+            <ui:Label text="Pontos" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="status-points" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:VisualElement name="status-guild-row" picking-mode="Ignore" class="status-cell status-cell--full status-row--6">
+            <ui:Label text="Guild" picking-mode="Ignore" class="status-text status-cell__name" />
+            <ui:Label name="status-guild" text="" picking-mode="Ignore" class="status-text status-cell__value" />
+        </ui:VisualElement>
+        <ui:Label name="talents-label" text="Talentos" picking-mode="Ignore" class="status-text talents-label" />
+        <ui:Button name="talents-toggle" text="v" focusable="false" class="talents-toggle" />
+        <ui:VisualElement name="talents-area" picking-mode="Ignore" class="talents-area">
+            <ui:VisualElement name="talent-pod" picking-mode="Ignore" class="status-row status-row--1">
+                <ui:Label text="POD" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-sta" picking-mode="Ignore" class="status-row status-row--2">
+                <ui:Label text="STA" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-sab" picking-mode="Ignore" class="status-row status-row--3">
+                <ui:Label text="SAB" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-fei" picking-mode="Ignore" class="status-row status-row--4">
+                <ui:Label text="FEI" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-con" picking-mode="Ignore" class="status-row status-row--5">
+                <ui:Label text="CON" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-crv" picking-mode="Ignore" class="status-row status-row--6">
+                <ui:Label text="CRV" picking-mode="Ignore" class="status-text status-attribute__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text talent__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-patq" picking-mode="Ignore" class="status-cell status-cell--first status-row--1">
+                <ui:Label text="P.ATQ" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-satq" picking-mode="Ignore" class="status-cell status-cell--second status-row--1">
+                <ui:Label text="S.ATQ" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-cmais" picking-mode="Ignore" class="status-cell status-cell--first status-row--2">
+                <ui:Label text="C.MAIS" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-tcrit" picking-mode="Ignore" class="status-cell status-cell--second status-row--2">
+                <ui:Label text="T.CRÍT" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-ten" picking-mode="Ignore" class="status-cell status-cell--first status-row--3">
+                <ui:Label text="TEN" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="talent-tenm" picking-mode="Ignore" class="status-cell status-cell--first status-row--4">
+                <ui:Label text="TENM" picking-mode="Ignore" class="status-text status-cell__name" />
+                <ui:Label text="0" picking-mode="Ignore" class="status-text status-cell__value" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
