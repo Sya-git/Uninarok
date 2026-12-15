@@ -244,7 +244,7 @@ namespace Uninarok.Networking.Tests
         public void TableMessagePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
 
         // SPEC-0027 (plano 4.1, T1.1): pacotes das janelas de equipamento e atributos.
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void EquipmentRequestPackets_DeclareTheirSizes()
         {
             AssertDeclared<UNEQUIP_ITEM>(0x00AB, 4);

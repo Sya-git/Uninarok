@@ -21,7 +21,7 @@
 - [x] **T1.1** [core] Testes primeiro dos nove pacotes da plan §4.1 em `PacketSizeTests`, `PacketDecodeTests` e `OutgoingTests`, com esqueleto (`NotImplementedException`) dos tipos. Cada caso tem `[Ignore("pending T1.2")]` (saída), `[Ignore("pending T1.3")]` (`0x00BD`) ou `[Ignore("pending T1.4")]` (demais). (FR-2, FR-6, FR-8, FR-9, FR-10)
   *Done when:* os nove pacotes têm casos com tamanho e campos da plan §4.1 (`plusASPD` pulado no `0x00BD`), cada um com o `Ignore` da tarefa que o implementa, e o projeto de testes compila.
 
-- [ ] **T1.2** [quick] Pacotes de saída `0x00AB` `UNEQUIP_ITEM` (4 bytes), `0x00BB` `STATUS_UP` (5) e `0x02D8` `CONFIG_SET` (10): structs, constantes em `PacketIds.cs`, linhas no `INDEX.md` e um doc por pacote; remove o `Ignore` dos seus casos. (FR-6, FR-8, FR-10)
+- [x] **T1.2** [quick] Pacotes de saída `0x00AB` `UNEQUIP_ITEM` (4 bytes), `0x00BB` `STATUS_UP` (5) e `0x02D8` `CONFIG_SET` (10): structs, constantes em `PacketIds.cs`, linhas no `INDEX.md` e um doc por pacote; remove o `Ignore` dos seus casos. (FR-6, FR-8, FR-10)
   *Done when:* `PacketSizeTests` e `OutgoingTests` desses três passam com os tamanhos conferidos contra `packets_len` (R4); os três docs e as linhas do `INDEX.md` entram no mesmo commit.
 
 - [ ] **T1.3** [core] Pacote de entrada `0x00BD` `STATUS_INITIAL` (44 bytes): lê `points`, os seis pares valor/custo, os valores de combate e pula o `plusASPD`, conforme plan §4.1. (FR-8, FR-9)

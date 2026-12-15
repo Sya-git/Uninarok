@@ -340,15 +340,15 @@ namespace Uninarok.Networking.Tests
         }
 
         // SPEC-0027 (plano 4.1, T1.1): pedidos das janelas de equipamento e atributos.
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void UNEQUIP_ITEM_WritesGoldenBytes() // FR-6: índice 5
             => Assert.AreEqual(new byte[] { 0xAB, 0x00, 0x05, 0x00 }, Serialized(new UNEQUIP_ITEM(5)));
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void STATUS_UP_WritesGoldenBytes() // FR-8: SP_STR (13), 1 ponto
             => Assert.AreEqual(new byte[] { 0xBB, 0x00, 0x0D, 0x00, 0x01 }, Serialized(new STATUS_UP(13, 1)));
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void CONFIG_SET_WritesGoldenBytes() // FR-10: tipo 0 (Exibir Equip), valor 1
             => Assert.AreEqual(new byte[] { 0xD8, 0x02, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00 },
                 Serialized(new CONFIG_SET(0, 1)));

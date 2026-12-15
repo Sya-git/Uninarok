@@ -47,9 +47,11 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x007D` | [MAP_LOADED](Out/MapServer/MAP_LOADED.md) | 2 | verified | cold |
 | Cliente para servidor de mapa | `0x0090` | [NPC_CLICK](Out/MapServer/NPC_CLICK.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x0096` | [WHISPER_SEND](Out/MapServer/WHISPER_SEND.md) | variável | implemented | warm |
+| Cliente para servidor de mapa | `0x00AB` | [UNEQUIP_ITEM](Out/MapServer/UNEQUIP_ITEM.md) | 4 | implemented | warm |
 | Cliente para servidor de mapa | `0x00B8` | [NPC_MENU_CHOICE](Out/MapServer/NPC_MENU_CHOICE.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B9` | [NPC_NEXT_REQUEST](Out/MapServer/NPC_NEXT_REQUEST.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x00B2` | [RESTART](Out/MapServer/RESTART.md) | 3 | implemented | cold |
+| Cliente para servidor de mapa | `0x00BB` | [STATUS_UP](Out/MapServer/STATUS_UP.md) | 5 | implemented | warm |
 | Cliente para servidor de mapa | `0x00BF` | [EMOTION_REQUEST](Out/MapServer/EMOTION_REQUEST.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00C1` | [USER_COUNT_REQUEST](Out/MapServer/USER_COUNT_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x00CF` | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) | 27 | implemented | cold |
@@ -70,6 +72,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x02D8` | [CONFIG_SET](Out/MapServer/CONFIG_SET.md) | 10 | implemented | warm |
 | Cliente para servidor de mapa | `0x02F1` | [PROGRESS_DONE](Out/MapServer/PROGRESS_DONE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
 | Cliente para servidor de mapa | `0x0360` | [HEARTBEAT_REQUEST](Out/MapServer/HEARTBEAT_REQUEST.md) | 6 | verified | warm |
