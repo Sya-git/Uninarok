@@ -228,7 +228,7 @@
 - [x] **T8.1** [core] Corrigir as setas: no campo de mensagem, a primeira seta para cima mostra a última enviada sem mover o foco; no de destinatário, as setas percorrem os últimos destinatários. Reproduzir antes com o teclado do Input System. Plan §4.5. (FR-3, FR-10)
   *Done when:* um teste PlayMode com teclado do Input System prova os dois campos e falha sem a correção.
 
-- [ ] **T8.2** [core] `RoChatSkinImporter` passa a gerar as peças do visual atual e o `ChatSkin.asset` é atualizado. Plan §4.6. (FR-1, FR-38)
+- [x] **T8.2** [core] `RoChatSkinImporter` passa a gerar as peças do visual atual e o `ChatSkin.asset` é atualizado. Plan §4.6. (FR-1, FR-38)
   *Done when:* `RoChatSkinImporterTests` passa e o asset tem as peças novas, sem aviso de peça ausente.
 
 - [ ] **T8.3** [core] Janela do chat em UXML + USS com o visual atual: histórico, abas (a primeira passa a se chamar `Público`), barra com o botão de altura redondo, ícones, cadeado, barra escondida no modo `Enter`. Plan §4.6. (FR-1, FR-2, FR-5, FR-6, FR-10, FR-35, FR-38)

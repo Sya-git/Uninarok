@@ -28,16 +28,31 @@ namespace Uninarok.World.UI.Chat
         public Sprite InputRight;
         public Sprite InputResize;
 
-        // Botão estreito da barra (dialog_btn0 a 2): normal, hover e pressionado.
-        public Sprite BarButtonNormal;
-        public Sprite BarButtonOver;
-        public Sprite BarButtonPressed;
+        // Três pontos entre o destinatário e a mensagem, o botão dos destinatários (dialog_btn0 a 2): normal, hover e
+        // pressionado.
+        public Sprite RecipientButtonNormal;
+        public Sprite RecipientButtonOver;
+        public Sprite RecipientButtonPressed;
 
         // Marca do histórico de mensagens (dialog_his).
         public Sprite HistoryMark;
 
-        // Ícone do modo de campo sempre focado (chatmode_on e chatmode_off).
+        // SPEC-0022 FR-38. Ícone do modo de digitação (chatmode_on e chatmode_off).
         public Sprite ChatModeOn;
         public Sprite ChatModeOff;
+
+        // FR-5 e FR-35. Botões redondos à direita da mensagem (dialbtn_his/his0 e dialbtn_opt/opt0): normal e realçado.
+        public Sprite HistoryButtonNormal;
+        public Sprite HistoryButtonOver;
+        public Sprite OptionsButtonNormal;
+        public Sprite OptionsButtonOver;
+
+        // FR-38. Engrenagem (battle_option2_a e _b): normal e realçada.
+        public Sprite GearNormal;
+        public Sprite GearOver;
+
+        // FR-38. Cadeado fechado (lock_dragwnd) e aberto (unlock_dragwnd).
+        public Sprite LockClosed;
+        public Sprite LockOpen;
     }
 }

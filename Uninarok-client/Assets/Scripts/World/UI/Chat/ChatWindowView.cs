@@ -157,14 +157,14 @@ namespace Uninarok.World.UI.Chat
         {
             var button = new Button { name = "chat-height", focusable = false };
             button.AddToClassList("chat-window__height");
-            if (skin == null || skin.BarButtonNormal == null) return button;
+            if (skin == null || skin.RecipientButtonNormal == null) return button;
 
             button.AddToClassList("chat-window__height--skinned");
-            Paint(button, skin.BarButtonNormal);
-            button.RegisterCallback<PointerEnterEvent>(_ => Paint(button, skin.BarButtonOver));
-            button.RegisterCallback<PointerLeaveEvent>(_ => Paint(button, skin.BarButtonNormal));
-            button.RegisterCallback<PointerDownEvent>(_ => Paint(button, skin.BarButtonPressed), TrickleDown.TrickleDown);
-            button.RegisterCallback<PointerUpEvent>(_ => Paint(button, skin.BarButtonOver), TrickleDown.TrickleDown);
+            Paint(button, skin.RecipientButtonNormal);
+            button.RegisterCallback<PointerEnterEvent>(_ => Paint(button, skin.RecipientButtonOver));
+            button.RegisterCallback<PointerLeaveEvent>(_ => Paint(button, skin.RecipientButtonNormal));
+            button.RegisterCallback<PointerDownEvent>(_ => Paint(button, skin.RecipientButtonPressed), TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerUpEvent>(_ => Paint(button, skin.RecipientButtonOver), TrickleDown.TrickleDown);
             return button;
         }
 

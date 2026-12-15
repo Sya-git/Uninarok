@@ -28,7 +28,8 @@ namespace Uninarok.RoImport.Tests
         {
             "chatwin0_bg", "chatwin1_left", "chatwin1_mid", "chatwin1_right", "chatwin1_line", "chat_tab_0", "chat_tab_1",
             "dialog_bg", "dialog_bg2", "dialog_btn0", "dialog_btn1", "dialog_btn2", "dialog_his", "dialog_left", "dialog_mid",
-            "dialog_resize", "dialog_right", "chatmode_on", "chatmode_off",
+            "dialog_resize", "dialog_right", "chatmode_on", "chatmode_off", "dialbtn_his", "dialbtn_his0", "dialbtn_opt",
+            "dialbtn_opt0", "battle_option2_a", "battle_option2_b", "lock_dragwnd", "unlock_dragwnd",
         };
 
         RoImportOptions _options;
@@ -112,12 +113,12 @@ namespace Uninarok.RoImport.Tests
         }
 
         [Test]
-        public void TheProjectAsset_ReferencesTheWindowBackground()
+        public void TheProjectAsset_ReferencesEveryPiece()
         {
             var skin = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Data/UI/ChatSkin.asset");
             Assert.IsNotNull(skin, "Data/UI/ChatSkin.asset");
 
-            Assert.IsTrue(Referenced(skin).Any(p => Path.GetFileNameWithoutExtension(p) == "chatwin0_bg"), "chatwin0_bg");
+            CollectionAssert.AreEquivalent(Files, Referenced(skin).Select(Path.GetFileNameWithoutExtension));
         }
     }
 }

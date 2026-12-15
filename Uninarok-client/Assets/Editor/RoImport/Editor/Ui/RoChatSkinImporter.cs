@@ -34,12 +34,20 @@ namespace Uninarok.RoImport.Editor.Ui
             (BasicFolder + "dialog_mid", (skin, sprite) => skin.InputMid = sprite),
             (BasicFolder + "dialog_right", (skin, sprite) => skin.InputRight = sprite),
             (BasicFolder + "dialog_resize", (skin, sprite) => skin.InputResize = sprite),
-            (BasicFolder + "dialog_btn0", (skin, sprite) => skin.BarButtonNormal = sprite),
-            (BasicFolder + "dialog_btn1", (skin, sprite) => skin.BarButtonOver = sprite),
-            (BasicFolder + "dialog_btn2", (skin, sprite) => skin.BarButtonPressed = sprite),
+            (BasicFolder + "dialog_btn0", (skin, sprite) => skin.RecipientButtonNormal = sprite),
+            (BasicFolder + "dialog_btn1", (skin, sprite) => skin.RecipientButtonOver = sprite),
+            (BasicFolder + "dialog_btn2", (skin, sprite) => skin.RecipientButtonPressed = sprite),
             (BasicFolder + "dialog_his", (skin, sprite) => skin.HistoryMark = sprite),
             (BasicFolder + "chatmode_on", (skin, sprite) => skin.ChatModeOn = sprite),
             (BasicFolder + "chatmode_off", (skin, sprite) => skin.ChatModeOff = sprite),
+            (BasicFolder + "dialbtn_his", (skin, sprite) => skin.HistoryButtonNormal = sprite),
+            (BasicFolder + "dialbtn_his0", (skin, sprite) => skin.HistoryButtonOver = sprite),
+            (BasicFolder + "dialbtn_opt", (skin, sprite) => skin.OptionsButtonNormal = sprite),
+            (BasicFolder + "dialbtn_opt0", (skin, sprite) => skin.OptionsButtonOver = sprite),
+            (BasicFolder + "battle_option2_a", (skin, sprite) => skin.GearNormal = sprite),
+            (BasicFolder + "battle_option2_b", (skin, sprite) => skin.GearOver = sprite),
+            (BasicFolder + "lock_dragwnd", (skin, sprite) => skin.LockClosed = sprite),
+            (BasicFolder + "unlock_dragwnd", (skin, sprite) => skin.LockOpen = sprite),
         };
 
         // Arquivos de origem (sem extensão, relativos a texture/ da raiz do cliente), na ordem da tabela: usado pelos testes.

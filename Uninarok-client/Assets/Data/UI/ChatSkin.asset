@@ -25,9 +25,17 @@ MonoBehaviour:
   InputMid: {fileID: 21300000, guid: 5a8d80bce5cff874d8750aae88e5389e, type: 3}
   InputRight: {fileID: 21300000, guid: 1a0b361a3ea81f24c97bca3a0eb25dc1, type: 3}
   InputResize: {fileID: 21300000, guid: d95fe82a767ece1428278ff375dff306, type: 3}
-  BarButtonNormal: {fileID: 21300000, guid: 6ec979bd744297942bb5caad6d40723b, type: 3}
-  BarButtonOver: {fileID: 21300000, guid: 2dd1b4259992de945ae28788fcf41330, type: 3}
-  BarButtonPressed: {fileID: 21300000, guid: 94ebf336e444ae748815ccde8ac7ab7f, type: 3}
+  RecipientButtonNormal: {fileID: 21300000, guid: 6ec979bd744297942bb5caad6d40723b, type: 3}
+  RecipientButtonOver: {fileID: 21300000, guid: 2dd1b4259992de945ae28788fcf41330, type: 3}
+  RecipientButtonPressed: {fileID: 21300000, guid: 94ebf336e444ae748815ccde8ac7ab7f, type: 3}
   HistoryMark: {fileID: 21300000, guid: 5ce50798004be7f46a7aee5573b2b66d, type: 3}
   ChatModeOn: {fileID: 21300000, guid: d73c62b78ea69904bbf5025a2f1931e3, type: 3}
   ChatModeOff: {fileID: 21300000, guid: da1f710eab8f3f0449d3a0fa33993abd, type: 3}
+  HistoryButtonNormal: {fileID: 21300000, guid: 2e09f4081d75cee49b253254f8a4dd63, type: 3}
+  HistoryButtonOver: {fileID: 21300000, guid: 68d041306d61dab43a1f5a1f2d60e021, type: 3}
+  OptionsButtonNormal: {fileID: 21300000, guid: ff8518b8abb18374d8dcb2173f88ceaa, type: 3}
+  OptionsButtonOver: {fileID: 21300000, guid: 1d73e9622cc870a488f0e08ec7c70932, type: 3}
+  GearNormal: {fileID: 21300000, guid: c44380345e7d9f54c9c88e6ede434a55, type: 3}
+  GearOver: {fileID: 21300000, guid: 2412e6ede2a08564bb737071473780e1, type: 3}
+  LockClosed: {fileID: 21300000, guid: 33caadba9dfca4542bf0926e7c7c5d11, type: 3}
+  LockOpen: {fileID: 21300000, guid: 3fbbf858cc1f40943bd8859b9772fd19, type: 3}

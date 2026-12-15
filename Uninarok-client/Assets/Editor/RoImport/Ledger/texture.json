@@ -1693,6 +1693,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/battle_option2_a.bmp",
+            "SourceHash": "ae0e132041ee3d773c44798783cd2add080f5f3f768a601e9d386974d0166038",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/battle_option2_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/battle_option2_b.bmp",
+            "SourceHash": "22250e84888b2b4625898aae885dab5825826085f935d00b7ec116865ae237f0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/battle_option2_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/btn_close.bmp",
             "SourceHash": "1f9440b6cec8bea2d1037c4b4299ae33eb31a067b57dc0ae341002cc250576af",
             "Rules": 2,
@@ -1945,6 +1963,42 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/dialbtn_his.bmp",
+            "SourceHash": "04c732bc675377917e910e53fd0cb9877f67e351c0538ec3dc51dc6f11da5ae5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/dialbtn_his.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/dialbtn_his0.bmp",
+            "SourceHash": "68f48b25166baeae38fa76c0afb77f783c511f07d8ad71d67cfc7872f9475787",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/dialbtn_his0.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/dialbtn_opt.bmp",
+            "SourceHash": "33ab38afd1b358922ead4aa384ee356959456684224cb7d981e4f3a20b88adb7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/dialbtn_opt.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/dialbtn_opt0.bmp",
+            "SourceHash": "6148586f9f41adf480c3050f1f954f54cd75c45ca0e5083c8b05d1b0372da567",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/dialbtn_opt0.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/dialog_bg.bmp",
             "SourceHash": "7ef2277a25ad426457561ca46778c1c0a6a2a13feefb27a65ddf75c50afa0258",
             "Rules": 2,
@@ -2040,6 +2094,15 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/itemwin_mid.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/lock_dragwnd.bmp",
+            "SourceHash": "7d7c28584cabb4c6f2b4419d8205c8e85a5a1460a1124fa35a7f34c448573a9e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/lock_dragwnd.png"
             ],
             "Dependencies": []
         },
@@ -2265,6 +2328,15 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/titlebar_right.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/unlock_dragwnd.bmp",
+            "SourceHash": "420e2d57213972b7e9793380df3d7a5bf997bc7c4937eedcce39fd19945e897a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/unlock_dragwnd.png"
             ],
             "Dependencies": []
         },
