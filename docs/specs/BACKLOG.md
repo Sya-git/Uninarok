@@ -180,3 +180,25 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T5.5) `/help` lista os 67 emotes, um por linha; agrupar pede mudar o contrato do plan §4.4.
 - (SPEC-0023 T5.15, responsável, 2026-12-15) As imagens `basic_interface/btn_num*` e `btn_numr*` são do PIN do armazém, não do PIN de login: a janela do PIN de login (`PinView`, `RoFrontSkinImporter.AddPinPieces`, `FrontSkin.PinDigits*`/`PinReset*`) as usa por enquanto e deve trocar pelas teclas da referência do cliente original (quadradas, azul-claras, dígitos brancos); as imagens ficam para a janela do PIN do armazém.
 - Comandos `/` de dev em `docs/devtools-commands.md` (`/drop`, `/fx`, `/playsound` e família de som, `/music`, `/skills`, `/uisample`): pela regra do dono "`/` é release; dev usa `@` ou `#`", cada um ou vira comando de release ou muda de prefixo. Decidir um a um (apontado na SPEC-0043).
+
+Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já têm a correção na spec (status Pendente); o código segue por `/sdd-spec NNNN --revise` e `/sdd-exec`.
+
+- (Opções) O volume não é salvo ao reabrir o jogo. Já coberto pela SPEC-0024 (Menu do jogo e opções) FR-13 (Draft, Pendente); conferir na implementação que cada categoria de volume entra na persistência.
+- (UI, geral) Há telas ainda construídas em runtime em vez de UXML; falta levantar a lista completa. Regra do CLAUDE.md e passos em `docs/migration` (memória "UXML migration"): uma tela por passo.
+- (SPEC-0020 FR-11, Barra de atalhos; FR emendado) Barra de 9 slots em branco (original) e 2 slots extras com a skin azul: os extras devem usar o mesmo visual branco.
+- (SPEC-0028 Conversa com NPCs, SPEC-0029 Loja de NPC, SPEC-0018 Base de janelas) Botões de diálogo (próximo, OK, cancelar, comprar, vender) ficam desfocados em outras resoluções: trocar por fundo de imagem sem texto + texto do UXML, que escala nítido.
+- (SPEC-0021 FR-13, Interação no mundo; FR emendado) O aviso de item adquirido mostra por 1 frame o fundo quebrado (cerca de 70% das vezes) antes de assumir o visual correto.
+- (SPEC-0022 FR-1, Chat; FR emendado) O histórico do chat precisa de barra de rolagem.
+- (SPEC-0028 Conversa com NPCs) O servidor manda diálogos em inglês: falta localização (decidir a origem das traduções e onde entra: tabela por script/NPC ou por texto).
+- (SPEC-0028 FR-3, Conversa com NPCs; já "Emendado T7.4") Diálogo longo vai direto para o fim em vez de começar no topo: reabrir o FR-3 e conferir.
+- (SPEC-0028 FR-3, Conversa com NPCs) Quebra de linha no lugar errado em alguns textos (exemplo: New Guild Master, monge perto da Praça da Amizade em Prontera): reproduzir e capturar os bytes do texto (códigos de cor `^RRGGBB` e `\n`).
+- (SPEC-0028 FR-5, Conversa com NPCs; FR emendado) Menu de múltipla escolha limpa o texto da caixa acima: manter a última fala.
+- (SPEC-0021 FR-1 Interação no mundo, SPEC-0018 Base de janelas) Sobre os botões da interface (próximo, OK, cancelar, comprar, vender e afins) o cursor deve virar a mãozinha.
+- (SPEC-0009 FR-12 e FR-2, Exibição de Unidades e Câmera) Ao mover o personagem, todos os NPCs mostram o sprite tremendo; o FR-12 prevê pixels inteiros só para a unidade seguida, os outros precisam do mesmo tratamento ou outra causa.
+- (SPEC-0009 FR-6, Exibição de Unidades e Câmera) Alguns monstros e NPCs na tela ficam com o sprite na orientação errada ao andar pelo mapa (facing relativo à câmera).
+- (SPEC-0009 FR-12, Exibição de Unidades e Câmera; FR emendado, sem código) Panning da câmera com `Shift` + roda do mouse.
+- (SPEC-0006 FR-14 e FR-15, Cena do mapa RSW) Falta água nos mapas: já Pendente na spec; depende das texturas de água extraídas à mão (§7).
+- (SPEC-0010 World Session e SPEC-0009 FR-2) NPCs invisíveis no centro de Prontera: verificar se são NPCs de job id oculto (deveriam sumir) ou NPCs com sprite não resolvido.
+- (SPEC-0015 Skills, SPEC-0012 Effects) Revisão visual de skills, por exemplo as lanças de gelo (Cold Bolt / Frost Diver / Storm Gust conforme o caso): comparar GIFs de referência com o render.
+- (SPEC-0011 FR-4, Combate) A animação de ataque básico parece rápida demais: conferir o esticamento ao tempo de movimento do atacante (`amotion`/ASPD).
+- (SPEC-0011 FR-15, Combate) Animações de ataque básico, ataque e skill incorretas em várias classes e skills (exemplo: Aprendiz desarmado): revisar a tabela job + arma → movimento.
