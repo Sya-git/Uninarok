@@ -67,7 +67,7 @@
 - [x] **T3.4** [core] `EquipmentSkin` e `RoEquipmentSkinImporter` (menu `Uninarok/RO Import/Equipment skin`, tabela da plan §4.8, no molde do `RoInventorySkinImporter`); `RoEquipmentSkinImporterTests` com imagens sintéticas (peça ausente fica nula com aviso); menu em `docs/editor-tools.md`. (FR-1, FR-3)
   *Done when:* os casos sintéticos passam e o menu está em `docs/editor-tools.md`.
 
-- [ ] **T3.5** [quick] Rodar `RoEquipmentSkinImporter` via Unity MCP e gerar `Data/UI/EquipmentSkin.asset`; rodar os casos (D) de `RoEquipmentSkinImporterTests` (`equipwin_bg2` e `equipwin_special` convertem pelo GRF; segunda execução idêntica). (FR-1, FR-3)
+- [x] **T3.5** [quick] Rodar `RoEquipmentSkinImporter` via Unity MCP e gerar `Data/UI/EquipmentSkin.asset`; rodar os casos (D) de `RoEquipmentSkinImporterTests` (`equipwin_bg2` e `equipwin_special` convertem pelo GRF; segunda execução idêntica). (FR-1, FR-3)
   *Done when:* o asset existe com `Background` e `SpecialBackground` preenchidos; os casos (D) passam; cada peça que falhou tem `LogWarning`.
 
 ## Fase 4: Janela Equipamentos (F4)

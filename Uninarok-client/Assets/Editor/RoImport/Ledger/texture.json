@@ -2413,6 +2413,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/equipwin_bg2.bmp",
+            "SourceHash": "f3c52c8325d773c157c00b2de3c118d2f0c8e1f5c26cd590e28a82a87b2ce6d8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/equipwin_bg2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/equipwin_special.bmp",
+            "SourceHash": "df065e685a79d140a1f6d4862d8045025495b402d3564839c3fbc84865d0b7dd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/equipwin_special.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/itemwin_mid.bmp",
             "SourceHash": "6f1bb74552e4d7e90a49dc04a9d411e95ea2bc104cd94cdaa0a6d1cc856bdb4f",
             "Rules": 2,
