@@ -38,7 +38,7 @@
 - [x] **T2.2** [core] `OwnInventory`: `Unequip(index)` (`0x00AB`), `Equip(index, location)` (`0x0998` com o slot), tratador `0x013C` (munição, E2) e `Version` nas mudanças; `Equip(index)` passa a delegar com `item.Location` (plan §4.2), sem alocação nos tratadores. (FR-2, FR-4, FR-6, FR-7)
   *Done when:* `OwnInventoryTests` passa inteiro; vestir por arrasto num acessório escolhe `ACC_L` ou `ACC_R`; `CanWear` continua igual.
 
-- [ ] **T2.3** [core] `OwnStatus`: `StatusPoints` (`SP_STATUSPOINT` 9), os valores de combate (variáveis 41 a 53) em `SetParameter`, `SetCombat(in STATUS_INITIAL)` e `Reset` (plan §4.3, D2), com os casos de `OwnStatusTests` ampliado no mesmo commit. (FR-9)
+- [x] **T2.3** [core] `OwnStatus`: `StatusPoints` (`SP_STATUSPOINT` 9), os valores de combate (variáveis 41 a 53) em `SetParameter`, `SetCombat(in STATUS_INITIAL)` e `Reset` (plan §4.3, D2), com os casos de `OwnStatusTests` ampliado no mesmo commit. (FR-9)
   *Done when:* `OwnStatusTests` passa (variáveis 9 e 41 a 53, `SetCombat`, `Reset`); `WorldSession.OnParameter` não muda.
 
 - [ ] **T2.4** [core] Testes primeiro de `OwnAttributesTests` (plan §6): `0x00BD` grava valores e custos; `0x0141` base e bônus; `0x00BE` custo; `CanRaise` com 3 pontos e custo 2; `Raise` envia `0x00BB` e não muda nada; ack recusado; `ShowEquip` começa falso e `0x02DA` o muda; `SetShowEquip` envia `0x02D8`; fora do jogo não envia; `Reset`; troca de mapa mantém. Casos com `[Ignore("pending T2.5")]`. (FR-8, FR-9, FR-10)
