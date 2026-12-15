@@ -225,7 +225,7 @@
 
 ## Fase 8: Visual atual, UXML e setas (revisão de 2026-12-14)
 
-- [ ] **T8.1** [core] Corrigir as setas: no campo de mensagem, a primeira seta para cima mostra a última enviada sem mover o foco; no de destinatário, as setas percorrem os últimos destinatários. Reproduzir antes com o teclado do Input System. Plan §4.5. (FR-3, FR-10)
+- [x] **T8.1** [core] Corrigir as setas: no campo de mensagem, a primeira seta para cima mostra a última enviada sem mover o foco; no de destinatário, as setas percorrem os últimos destinatários. Reproduzir antes com o teclado do Input System. Plan §4.5. (FR-3, FR-10)
   *Done when:* um teste PlayMode com teclado do Input System prova os dois campos e falha sem a correção.
 
 - [ ] **T8.2** [core] `RoChatSkinImporter` passa a gerar as peças do visual atual e o `ChatSkin.asset` é atualizado. Plan §4.6. (FR-1, FR-38)

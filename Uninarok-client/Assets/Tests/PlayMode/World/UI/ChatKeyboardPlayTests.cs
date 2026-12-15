@@ -635,6 +635,74 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("rascunho", field.value);
         }
 
+        // O teclado simulado só gera a navegação do UI Toolkit, não o KeyDownEvent: a seta vai como no jogo, o KeyDownEvent
+        // que o campo lê e depois a tecla do Input System.
+        IEnumerator Arrow(TextField field, ButtonControl key, KeyCode code)
+        {
+            yield return Key(field, '\0', code);
+            yield return Tap(key);
+            Assert.IsTrue(HasFocus(field), $"{code} não tira o foco do campo");
+        }
+
+        // A navegação endereçada à raiz do painel: o UI Toolkit move o foco a partir do campo do mesmo jeito.
+        static IEnumerator NavigateFromThePanel(TextField field, NavigationMoveEvent.Direction direction)
+        {
+            var tree = field.panel.visualTree;
+            using (var move = NavigationMoveEvent.GetPooled(direction))
+            {
+                move.target = tree;
+                tree.SendEvent(move);
+            }
+            yield return Frames();
+            Assert.IsTrue(HasFocus(field), $"a navegação {direction} não tira o foco do campo");
+        }
+
+        [UnityTest]
+        public IEnumerator Arrows_StayInTheField_AndBrowseItsOwnHistory()
+        {
+            yield return InGameWithChat();
+            var message = MessageField;
+            var recipient = _root.HudLayer.Query<TextField>(className: ChatFieldClass).ToList().Single(f => f.maxLength == 23);
+            recipient.value = "Alvo1";
+            yield return Send("primeira");
+            recipient.value = "Alvo2";
+            yield return Send("segunda");
+            recipient.value = string.Empty;
+
+            yield return Arrow(message, _keyboard.upArrowKey, KeyCode.UpArrow);
+            Assert.AreEqual("segunda", message.value, "FR-3: a última enviada");
+            yield return NavigateFromThePanel(message, NavigationMoveEvent.Direction.Up);
+            yield return Arrow(message, _keyboard.upArrowKey, KeyCode.UpArrow);
+            Assert.AreEqual("primeira", message.value);
+            Assert.AreEqual(string.Empty, recipient.value);
+
+            message.value = string.Empty;
+            recipient.Focus();
+            yield return Frames();
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            Assert.AreEqual("Alvo2", recipient.value, "FR-10: o último destinatário");
+            yield return NavigateFromThePanel(recipient, NavigationMoveEvent.Direction.Up);
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            Assert.AreEqual("Alvo1", recipient.value);
+            yield return Arrow(recipient, _keyboard.downArrowKey, KeyCode.DownArrow);
+            Assert.AreEqual("Alvo2", recipient.value);
+            yield return Arrow(recipient, _keyboard.downArrowKey, KeyCode.DownArrow);
+            Assert.AreEqual(string.Empty, recipient.value);
+            Assert.AreEqual(string.Empty, message.value);
+
+            // Um sussurro muda a ordem dos destinatários: as setas recomeçam do mais novo.
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            message.Focus();
+            yield return Frames();
+            yield return Send("terceira");
+            recipient.Focus();
+            yield return Frames();
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            yield return Arrow(recipient, _keyboard.upArrowKey, KeyCode.UpArrow);
+            Assert.AreEqual("Alvo2", recipient.value, "Alvo1 passou a ser o mais novo");
+        }
+
         // ---- modo sempre focado (T3.5) ----
 
         [UnityTest]

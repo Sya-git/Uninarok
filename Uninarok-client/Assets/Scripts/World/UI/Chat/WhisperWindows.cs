@@ -118,7 +118,7 @@ namespace Uninarok.World.UI.Chat
             TextField field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
             field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
             field.AddToClassList("chat-whisper__field");
-            field.AddManipulator(new ChatFieldKeys(sent: _sent));
+            field.AddManipulator(new ChatFieldKeys(history: _sent));
             window.Content.Add(field);
 
             // O nome vem de fora: não vira marcação.

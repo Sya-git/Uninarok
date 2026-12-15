@@ -181,7 +181,7 @@ namespace Uninarok.World.UI.Chat
             _view.RecipientsButton.clicked += ShowRecipients;
             _view.DestinationButton.clicked += ShowDestinations;
             _view.Message.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Recipient.Focus()));
-            _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, SentLines, () => _view.Message.Focus()));
+            _view.Recipient.AddManipulator(new ChatFieldKeys(NpcDialogOpen, RecipientHistory, () => _view.Message.Focus()));
             World.WorldLeft += OnWorldLeft;
             World.MapChanged += OnMapChanged;
             if (Input != null) Input.PlayerContextRequested += ShowPlayerMenu;
@@ -434,6 +434,16 @@ namespace Uninarok.World.UI.Chat
             items.Add(new UiMenuItem("Abrir janela ao receber sussurro",
                 () => Prefs.OpenOnWhisper = !Prefs.OpenOnWhisper, Prefs.OpenOnWhisper));
             UiContextMenu.Show(_view.RecipientsButton.worldBound.position, items);
+        }
+
+        // FR-10: os destinatários que as setas percorrem, do mais antigo ao mais novo (o RecentTargets é o contrário).
+        IReadOnlyList<string> RecipientHistory()
+        {
+            if (_listened == null) return null;
+
+            var names = new List<string>(_listened.Chat.RecentTargets);
+            names.Reverse();
+            return names;
         }
 
         // ---- destino das falas ----

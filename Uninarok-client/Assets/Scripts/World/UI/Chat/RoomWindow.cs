@@ -75,7 +75,7 @@ namespace Uninarok.World.UI.Chat
             _field = ChatWindowView.CreateField(ChatWindowView.MessageMaxLength);
             _field.AddToClassList(UiWorldBinder.AuxChatFieldClass);
             _field.AddToClassList("chat-room__field");
-            _field.AddManipulator(new ChatFieldKeys(sent: sent));
+            _field.AddManipulator(new ChatFieldKeys(history: sent));
             _window.Content.Add(_field);
 
             if (registered == null) root.Windows.Add(_window, DefaultPosition);
