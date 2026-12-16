@@ -35,7 +35,6 @@ namespace Uninarok.World.Tests
         }
 
         // As pontas de cada faixa da tabela; o sexo muda o id só onde há nome próprio.
-        [Ignore("pending T1.9")]
         [TestCase(0, 861, 874)]
         [TestCase(7, 868, 881)]
         [TestCase(12, 873, 886)]
@@ -65,7 +64,6 @@ namespace Uninarok.World.Tests
         public void Of_TakesTheMessageOfTheJob(int job, int maleId, int femaleId) => AssertMessage(job, maleId, femaleId);
 
         // Segunda forma montada usa o nome da classe; a 3ª transcendente, o da normal.
-        [Ignore("pending T1.9")]
         [TestCase(PlayerJob.JOB_KNIGHT2, PlayerJob.JOB_KNIGHT)]
         [TestCase(PlayerJob.JOB_CRUSADER2, PlayerJob.JOB_CRUSADER)]
         [TestCase(PlayerJob.JOB_LORD_KNIGHT2, PlayerJob.JOB_LORD_KNIGHT)]
@@ -81,7 +79,7 @@ namespace Uninarok.World.Tests
                 Assert.AreEqual(JobNames.Of((short)job, female, _table), JobNames.Of((short)variation, female, _table), $"feminino: {female}");
         }
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void Of_JobWithoutMessageId_IsThePlayerJobIdentifier()
         {
             Assert.AreEqual("WEDDING", JobNames.Of((short)PlayerJob.JOB_WEDDING, false, _table));
@@ -89,7 +87,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("9999", JobNames.Of(9999, false, _table), "id fora do PlayerJob");
         }
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void Of_EmptyMessage_IsThePlayerJobIdentifier()
         {
             _table.Texts[861] = string.Empty;
@@ -97,7 +95,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual("NOVICE", JobNames.Of((short)PlayerJob.JOB_NOVICE, false, _table));
         }
 
-        [Test, Ignore("pending T1.9")]
+        [Test]
         public void Of_WithoutTheTable_IsThePlayerJobIdentifier()
         {
             Assert.AreEqual("KNIGHT2", JobNames.Of((short)PlayerJob.JOB_KNIGHT2, false, null));

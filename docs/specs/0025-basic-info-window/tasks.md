@@ -42,7 +42,7 @@
 - [x] **T1.8** [core] Escrever `JobNamesTests` (tabela, variações montadas, sexo, id sem nome) com `[Ignore("pending T1.9")]`. (FR-3, FR-4)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
-- [ ] **T1.9** [core] Mover a lógica de `CharacterSelectView.JobName` para `World/JobNames.cs` sem mudar o comportamento, e fazer `CharacterSelectView` usar `JobNames`; remover o `Ignore` (plan §4.2, D5). (FR-3, FR-4)
+- [x] **T1.9** [core] Mover a lógica de `CharacterSelectView.JobName` para `World/JobNames.cs` sem mudar o comportamento, e fazer `CharacterSelectView` usar `JobNames`; remover o `Ignore` (plan §4.2, D5). (FR-3, FR-4)
   *Done when:* `JobNamesTests` passam e a seleção de personagem compila sem `JobName` próprio.
 
 - [ ] **T1.10** [core] Escrever `WorldSessionOwnIdentityTests` (nome; classe após `0x01D7` e entre mapas) com `[Ignore("pending T1.11")]`. (FR-3, FR-4)
