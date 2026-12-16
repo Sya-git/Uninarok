@@ -300,6 +300,11 @@ namespace Uninarok.World.Chat
             return _prefs.AlwaysFocus ? "Chat: campo de mensagem sempre focado" : "Chat: o Enter abre o campo de mensagem";
         }
 
+        // ---- grupo (SPEC-0031 FR-13) ----
+
+        // Lido a cada comando: a sessão cria o grupo depois do chat.
+        internal OwnParty Party => _session.Party;
+
         // ---- informação (FR-18) ----
 
         internal void RequestUserCount()

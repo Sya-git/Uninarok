@@ -182,7 +182,6 @@ namespace Uninarok.World.Tests
 
         // ---- comandos (FR-13) ----
 
-        [Ignore("pending T3.3")]
         [TestCase("/organize Grupo", "Grupo")]
         [TestCase("/organize  Os Bons ", "Os Bons")]
         public void OwnChatParty_Organize_CreatesWithEachPickup_AndIndividualShare(string line, string name)
@@ -193,7 +192,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _chat.Lines.Length, "a resposta vem do servidor");
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void OwnChatParty_Invite_InvitesByName()
         {
             JoinParty();
@@ -204,7 +203,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _chat.Lines.Length);
         }
 
-        [Test, Ignore("pending T3.3")]
+        [Test]
         public void OwnChatParty_Leave_LeavesWithoutAsking()
         {
             JoinParty();
@@ -216,7 +215,6 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(_rig.Session.Party.InParty, "o grupo só muda com a resposta");
         }
 
-        [Ignore("pending T3.3")]
         [TestCase("/organize")]
         [TestCase("/organize   ")]
         [TestCase("/invite")]

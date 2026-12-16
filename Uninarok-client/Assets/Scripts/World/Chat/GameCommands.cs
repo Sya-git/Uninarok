@@ -36,6 +36,25 @@ namespace Uninarok.World.Chat
                 return null;
             });
 
+            // SPEC-0031 FR-13: grupo. O argumento inteiro é o nome, e a resposta vem do servidor.
+            commands.Add("/organize", "cria um grupo chamado <nome>", name =>
+            {
+                if (name.Length == 0) return "Uso: /organize <nome>";
+                chat.Party.Create(name, pickupShared: false, shareShared: false);
+                return null;
+            });
+            commands.Add("/invite", "convida <nome> para o grupo", name =>
+            {
+                if (name.Length == 0) return "Uso: /invite <nome>";
+                chat.Party.Invite(name);
+                return null;
+            });
+            commands.Add("/leave", "sai do grupo", _ =>
+            {
+                chat.Party.Leave(); // sem confirmação, ao contrário do botão da janela
+                return null;
+            });
+
             // FR-17: ações do personagem próprio. Sem poder agir nada é enviado, e não há resposta.
             commands.Add("/sit", "senta; de novo, levanta", _ =>
             {
