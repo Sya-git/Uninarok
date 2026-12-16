@@ -38,6 +38,7 @@ namespace Uninarok.World.UI.Social
         readonly VisualElement _body, _rules, _actions;
         readonly ScrollView _list;
         readonly Button _partyTab, _friendsTab;
+        readonly Button _create, _invite, _options, _leave;
         readonly Label _title, _rulesExp, _rulesPickup, _rulesShare;
         readonly List<Row> _rows = new List<Row>();
 
@@ -73,6 +74,10 @@ namespace Uninarok.World.UI.Social
             _rulesShare = _body.Q<Label>("party-rules-share");
             _list = _body.Q<ScrollView>("party-list");
             _actions = _body.Q("party-actions");
+            _create = _actions.Q<Button>("party-create");
+            _invite = _actions.Q<Button>("party-invite");
+            _options = _actions.Q<Button>("party-options");
+            _leave = _actions.Q<Button>("party-leave");
 
             _partyTab = footer.Q<Button>("party-tab-party");
             _friendsTab = footer.Q<Button>("party-tab-friends");
@@ -99,6 +104,14 @@ namespace Uninarok.World.UI.Social
             Toggle mark = Window.Q<Toggle>("party-whisper");
             mark.SetValueWithoutNotify(on);
             mark.RegisterValueChangedCallback(evt => changed(evt.newValue));
+        }
+
+        /// <summary>FR-2, FR-3, FR-7: os botões Criar, Convidar e Opções abrem os formulários.</summary>
+        public void BindForms(PartyForms forms)
+        {
+            _create.clicked += forms.OpenCreate;
+            _invite.clicked += forms.AskInvite;
+            _options.clicked += forms.OpenOptions;
         }
 
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
@@ -137,6 +150,13 @@ namespace Uninarok.World.UI.Social
             _rulesExp.text = party.Exp == PartyExp.Even ? "EXP: Igual" : "EXP: Cada um";
             _rulesPickup.text = party.ItemPickupShared ? "Coleta: Grupo" : "Coleta: Cada um";
             _rulesShare.text = party.ItemShareShared ? "Divisão: Compartilhada" : "Divisão: Individual";
+
+            // FR-6: sem permissão, o botão fica escondido; as regras continuam visíveis a todos.
+            bool leader = party.InParty && party.IsLeader;
+            Show(_create, !party.InParty);
+            Show(_invite, leader);
+            Show(_options, leader);
+            Show(_leave, party.InParty);
 
             int own = session.CharacterId;
             int count = party.Members.Count;

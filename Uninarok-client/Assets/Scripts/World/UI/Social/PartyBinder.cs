@@ -24,6 +24,8 @@ namespace Uninarok.World.UI.Social
         public PartySkin Skin;               // Data/UI/PartySkin.asset
         public VisualTreeAsset WindowTree;   // UI/Social/PartyWindow.uxml
         public VisualTreeAsset RowTree;      // UI/Social/PartyRow.uxml
+        public VisualTreeAsset CreateTree;   // UI/Social/PartyCreateWindow.uxml
+        public VisualTreeAsset OptionsTree;  // UI/Social/PartyOptionsWindow.uxml
 
         PartyView _view;
 
@@ -32,7 +34,8 @@ namespace Uninarok.World.UI.Social
 
         void Start()
         {
-            if (World == null || Root == null || WindowTree == null || RowTree == null)
+            if (World == null || Root == null || WindowTree == null || RowTree == null || CreateTree == null ||
+                OptionsTree == null)
             {
                 Debug.LogWarning("[World] party binder without world, UI root or a window UXML: the party window is not shown");
                 enabled = false;
@@ -73,6 +76,8 @@ namespace Uninarok.World.UI.Social
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
             if (Chat != null) _view.BindWhisperMark(Chat.OpenOnWhisper, on => Chat.OpenOnWhisper = on);
+            var forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
+            _view.BindForms(forms);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

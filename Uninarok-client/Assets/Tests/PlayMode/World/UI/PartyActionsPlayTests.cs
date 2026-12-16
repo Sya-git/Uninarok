@@ -26,7 +26,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- botões e formulários (FR-2, FR-3, FR-6, FR-7) ----
 
-        [UnityTest, Ignore("pending T6.2")]
+        [UnityTest]
         public IEnumerator Buttons_OutOfAParty_OnlyCreate()
         {
             yield return InGameWithParty();
@@ -35,7 +35,7 @@ namespace Uninarok.World.PlayTests
             AssertButtons(create: true, invite: false, options: false, leave: false);
         }
 
-        [UnityTest, Ignore("pending T6.2")]
+        [UnityTest]
         public IEnumerator Buttons_InAParty_DependOnTheLeadership([Values(false, true)] bool leader)
         {
             yield return InGameWithParty();
@@ -46,7 +46,7 @@ namespace Uninarok.World.PlayTests
             AssertButtons(create: false, invite: leader, options: leader, leave: true);
         }
 
-        [UnityTest, Ignore("pending T6.2")]
+        [UnityTest]
         public IEnumerator Create_SendsNamePickupAndShare_AndClosesTheForm([Values(0, 1)] int pickup, [Values(0, 1)] int share)
         {
             yield return InGameWithParty();
@@ -64,7 +64,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(FormOpen("party-create-form"));
         }
 
-        [UnityTest, Ignore("pending T6.2")]
+        [UnityTest]
         public IEnumerator Options_ShowTheCurrentRules_AndSendTheNewOnes_KeepingThePickup()
         {
             yield return InGameWithParty();
@@ -86,7 +86,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(FormOpen("party-options-form"));
         }
 
-        [UnityTest, Ignore("pending T6.2")]
+        [UnityTest]
         public IEnumerator Invite_AsksTheName_AndSendsItOnlyOnOk([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
