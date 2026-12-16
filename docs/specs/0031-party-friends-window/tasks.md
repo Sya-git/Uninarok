@@ -124,7 +124,7 @@
 - [x] **T7.1** [core] Escrever `PartyBarPlayTests` (barra segue o membro; sem barra no próprio personagem; sem `MaxHp` não desenha; fora da vista usa o último valor) com `[Ignore("pending T7.2")]`. (FR-4, FR-5)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T7.2** [core] Implementar em `CombatOverlay.DrawBars` as barras dos membros de `OwnParty` (plan §4.7), sem alocação por frame; remover o `Ignore`. (FR-5)
+- [x] **T7.2** [core] Implementar em `CombatOverlay.DrawBars` as barras dos membros de `OwnParty` (plan §4.7), sem alocação por frame; remover o `Ignore`. (FR-5)
   *Done when:* `PartyBarPlayTests` passam.
 
 - [ ] **T7.3** [core] Escrever e rodar `PartyAllocationPlayTests` (janela e barras paradas sem GC por frame); se o caso falhar, corrigir na mesma tarefa a atualização que aloca (plan §6). (FR-4, FR-5)

@@ -14,7 +14,6 @@ namespace Uninarok.World.PlayTests
 {
     // SPEC-0031 (plano §4.7, §6; T7.1): as barras de HP dos membros do grupo no personagem, desenhadas pelo CombatOverlay a
     // partir da sessão de verdade. As views são de um WorldPresenter do próprio teste, num mapa plano.
-    [Ignore("pending T7.2")]
     public sealed class PartyBarPlayTests : PartyPlayFixture
     {
         const int OwnX = 50, OwnY = 50, BobX = 52, BobY = 50;
