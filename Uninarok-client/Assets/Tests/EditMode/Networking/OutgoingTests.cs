@@ -355,7 +355,7 @@ namespace Uninarok.Networking.Tests
 
         // SPEC-0031 (plano 4.1, T1.5): pedidos do grupo. Os argumentos seguem a ordem dos campos na tabela 4.1.
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_Create_WritesNameAndItemRules() // FR-2: coleta e divisão, nesta ordem
         {
             Assert.AreEqual(Wire(Head(0xE8, 0x01), Field(24, JoseBytes), Head(0x01, 0x00)), SerializedById(0x01E8, "José", 1, 0));
@@ -364,7 +364,6 @@ namespace Uninarok.Networking.Tests
 
         [TestCase(0x01E8)]
         [TestCase(0x02C4)]
-        [Ignore("pending T1.6")]
         public void PARTY_CreateAndInvite_CutTheNameAt23(int id) // FR-2, FR-3
         {
             object[] args = id == 0x01E8 ? new object[] { new string('n', 30), 0, 0 } : new object[] { new string('n', 30) };
@@ -372,44 +371,44 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(Field(24, Enumerable.Repeat((byte)'n', 23).ToArray()), bytes.Skip(2).Take(24).ToArray());
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_InviteByName_WritesGoldenBytes() // FR-3
             => Assert.AreEqual(Wire(Head(0xC4, 0x02), Field(24, JoseBytes)), SerializedById(0x02C4, "José"));
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_InviteReply_WritesPartyIdAndAnswer() // FR-3: 1 aceita, 0 recusa
         {
             Assert.AreEqual(new byte[] { 0xC7, 0x02, 0x04, 0x03, 0x02, 0x01, 0x01 }, SerializedById(0x02C7, 0x01020304, 1));
             Assert.AreEqual(new byte[] { 0xC7, 0x02, 0x04, 0x03, 0x02, 0x01, 0x00 }, SerializedById(0x02C7, 0x01020304, 0));
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_Leave_WritesOnlyTheId() // FR-6
             => Assert.AreEqual(new byte[] { 0x00, 0x01 }, SerializedById(0x0100));
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_Expel_WritesAccountAndName() // FR-6: conta 2000000
             => Assert.AreEqual(Wire(Head(0x03, 0x01, 0x80, 0x84, 0x1E, 0x00), Field(24, JoseBytes)),
                 SerializedById(0x0103, 2000000, "José"));
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_ChangeOptions_WritesExpPickupAndShare() // FR-7
         {
             Assert.AreEqual(new byte[] { 0xD7, 0x07, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00 }, SerializedById(0x07D7, 1, 1, 0));
             Assert.AreEqual(new byte[] { 0xD7, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01 }, SerializedById(0x07D7, 0, 0, 1));
         }
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_PassLeadership_WritesAccount() // FR-6
             => Assert.AreEqual(new byte[] { 0xDA, 0x07, 0x80, 0x84, 0x1E, 0x00 }, SerializedById(0x07DA, 2000000));
 
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_Say_WritesNameTextAndTheNul() // FR-12: "nome : texto\0"
             => Assert.AreEqual(Wire(Head(0x08, 0x01, 0x10, 0x00), JoseBytes, Head(0x20, 0x3A, 0x20), AcaoBytes, Head(0x00)),
                 SerializedById(0x0108, "José", "ação"));
 
         // O Hercules recusa textos a partir de 255 bytes: mesmo corte do GLOBAL_CHAT.
-        [Test, Ignore("pending T1.6")]
+        [Test]
         public void PARTY_Say_CutsTheLineAt254_AndKeepsTheNul() // FR-12
         {
             byte[] bytes = SerializedById(0x0108, "A", new string('ã', 400));

@@ -223,9 +223,9 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x00F9` |  | pCreateParty | 2 | 26 |  |
 | `0x00FC` |  | pPartyInvite | 2 | 6 |  |
 | `0x00FF` |  | pReplyPartyInvite | 2,6 | 10 |  |
-| `0x0100` |  | pLeaveParty | 0 | 2 |  |
-| `0x0103` |  | pRemovePartyMember | 2,6 | 30 |  |
-| `0x0108` |  | pPartyMessage | 2,4 | -1 |  |
+| `0x0100` |  | pLeaveParty | 0 | 2 || [PARTY_LEAVE](Out/MapServer/PARTY_LEAVE.md) |
+| `0x0103` |  | pRemovePartyMember | 2,6 | 30 || [PARTY_EXPEL](Out/MapServer/PARTY_EXPEL.md) |
+| `0x0108` |  | pPartyMessage | 2,4 | -1 || [PARTY_SAY](Out/MapServer/PARTY_SAY.md) |
 | `0x0112` |  | pSkillUp | 2 | 4 | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) |
 | `0x0118` |  | pStopAttack | 0 | 2 | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) |
 | `0x011B` |  | pUseSkillMap | 2,4 | 20 |  |
@@ -285,7 +285,7 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x01D5` |  | pNpcStringInput | 2,4,8 | -1 |  |
 | `0x01DF` |  | pGMReqAccountName | 2 | 6 |  |
 | `0x01E7` |  | pNoviceDoriDori | 0 | 2 |  |
-| `0x01E8` |  | pCreateParty2 | 2 | 28 |  |
+| `0x01E8` |  | pCreateParty2 | 2 | 28 || [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) |
 | `0x01ED` |  | pNoviceExplosionSpirits | 0 | 2 |  |
 | `0x01F7` |  | pAdopt_reply | 0 | 14 |  |
 | `0x01F9` |  | pAdopt_request | 0 | 6 |  |
@@ -331,8 +331,8 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x029F` |  | pmercenary_action | 0 | 3 |  |
 | `0x02B6` |  | pquestStateAck | 2,6 | 7 |  |
 | `0x02BA` |  | pHotkey1 |  | 11 |  |
-| `0x02C4` |  | pPartyInvite2 | 2 | 26 |  |
-| `0x02C7` |  | pReplyPartyInvite2 | 2,6 | 7 |  |
+| `0x02C4` |  | pPartyInvite2 | 2 | 26 || [PARTY_INVITE_BY_NAME](Out/MapServer/PARTY_INVITE_BY_NAME.md) |
+| `0x02C7` |  | pReplyPartyInvite2 | 2,6 | 7 || [PARTY_INVITE_REPLY](Out/MapServer/PARTY_INVITE_REPLY.md) |
 | `0x02C8` |  | pPartyTick | 2 | 3 |  |
 | `0x02CF` |  | pMemorialDungeonCommand |  | 6 |  |
 | `0x02D6` |  | pViewPlayerEquip | 2 | 6 |  |
@@ -357,8 +357,8 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0443` |  | pSkillSelectMenu | 2,6 | 8 |  |
 | `0x0447` | PACKET_CZ_BLOCKING_PLAY_CANCEL | p_cz_blocking_play_cancel |  | 2 |  |
 | `0x044A` |  | pClientVersion |  | 6 |  |
-| `0x07D7` |  | pPartyChangeOption | 2,6,7 | 8 |  |
-| `0x07DA` |  | pPartyChangeLeader | 2 | 6 |  |
+| `0x07D7` |  | pPartyChangeOption | 2,6,7 | 8 || [PARTY_CHANGE_OPTIONS](Out/MapServer/PARTY_CHANGE_OPTIONS.md) |
+| `0x07DA` |  | pPartyChangeLeader | 2 | 6 || [PARTY_PASS_LEADERSHIP](Out/MapServer/PARTY_PASS_LEADERSHIP.md) |
 | `0x07E4` |  | pItemListWindowSelected | 2,4,8 | -1 |  |
 | `0x07F5` |  | pGMFullStrip | 2 | 6 |  |
 | `0x0801` |  | pPurchaseReq2 | 2,4,8,12 | -1 |  |

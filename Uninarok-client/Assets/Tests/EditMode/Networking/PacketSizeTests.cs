@@ -279,7 +279,6 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x07D7, 8)]
         [TestCase(0x07DA, 6)]
         [TestCase(0x0108, -1)]
-        [Ignore("pending T1.6")]
         public void PartyRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
     }
 }

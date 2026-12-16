@@ -64,6 +64,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x00E2` | [ROOM_KICK](Out/MapServer/ROOM_KICK.md) | 26 | implemented | cold |
 | Cliente para servidor de mapa | `0x00E3` | [ROOM_LEAVE](Out/MapServer/ROOM_LEAVE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
+| Cliente para servidor de mapa | `0x0100` | [PARTY_LEAVE](Out/MapServer/PARTY_LEAVE.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x0103` | [PARTY_EXPEL](Out/MapServer/PARTY_EXPEL.md) | 30 | implemented | cold |
+| Cliente para servidor de mapa | `0x0108` | [PARTY_SAY](Out/MapServer/PARTY_SAY.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
 | Cliente para servidor de mapa | `0x0143` | [NPC_NUMBER_ANSWER](Out/MapServer/NPC_NUMBER_ANSWER.md) | 10 | implemented | cold |
@@ -72,6 +75,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x01E8` | [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) | 28 | implemented | cold |
+| Cliente para servidor de mapa | `0x02C4` | [PARTY_INVITE_BY_NAME](Out/MapServer/PARTY_INVITE_BY_NAME.md) | 26 | implemented | cold |
+| Cliente para servidor de mapa | `0x02C7` | [PARTY_INVITE_REPLY](Out/MapServer/PARTY_INVITE_REPLY.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x02D8` | [CONFIG_SET](Out/MapServer/CONFIG_SET.md) | 10 | implemented | warm |
 | Cliente para servidor de mapa | `0x02F1` | [PROGRESS_DONE](Out/MapServer/PROGRESS_DONE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
@@ -86,6 +92,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
 | Cliente para servidor de mapa | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | implemented | hot |
 | Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | implemented | warm |
+| Cliente para servidor de mapa | `0x07D7` | [PARTY_CHANGE_OPTIONS](Out/MapServer/PARTY_CHANGE_OPTIONS.md) | 8 | implemented | cold |
+| Cliente para servidor de mapa | `0x07DA` | [PARTY_PASS_LEADERSHIP](Out/MapServer/PARTY_PASS_LEADERSHIP.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x0907` | [MOVE_ITEM_FAVORITE](Out/MapServer/MOVE_ITEM_FAVORITE.md) | 5 | implemented | cold |
 | Cliente para servidor de mapa | `0x0998` | [EQUIP_ITEM](Out/MapServer/EQUIP_ITEM.md) | 8 | implemented | warm |
 | Cliente para servidor de mapa | `0x0A35` | [ONECLICK_IDENTIFY](Out/MapServer/ONECLICK_IDENTIFY.md) | 4 | implemented | cold |
