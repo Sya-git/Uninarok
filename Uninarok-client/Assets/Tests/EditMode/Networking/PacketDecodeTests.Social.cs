@@ -123,7 +123,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x00FA: resultado da criação (3 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyCreateResult_Decodes_Result()
         {
             Assert.AreEqual(0, Member(Decode(0x00FA, Hex("00")), "Result"));
@@ -134,7 +134,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x02C6: convite (30 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyInvite_Decodes_IdAndName()
         {
             var p = Decode(0x02C6, Hex("39300000" + Fixed(PartyGroup, 24)));
@@ -146,7 +146,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x02C5: resultado do convite (30 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyInviteResult_Decodes_NameAndFourByteResult()
         {
             var p = Decode(0x02C5, Hex(Fixed(Jose, 24) + "4F070000"));
@@ -158,7 +158,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0105: saída de membro (31 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyMemberLeft_Decodes_AllFields()
         {
             var p = Decode(0x0105, Hex("80841E00" + Fixed(Jose, 24) + "01"));
@@ -171,7 +171,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0101 e 0x07D8: opções do grupo (6 e 8 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyExpOption_Decodes_Exp()
         {
             Assert.AreEqual(1u, Member(Decode(0x0101, Hex("01000000")), "Exp"));
@@ -180,7 +180,7 @@ namespace Uninarok.Networking.Tests
             AssertRejectsWrongLengths(0x0101, 6);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyOptions_Decodes_ExpAndItemRules()
         {
             var p = Decode(0x07D8, Hex("01000000" + "01" + "00"));
@@ -198,7 +198,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x080E: HP de um membro (14 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyHp_Decodes_FourByteValues()
         {
             var p = Decode(0x080E, Hex("80841E00" + "70110100" + "A0860100"));
@@ -211,7 +211,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x07FC: novo líder (10 bytes) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyLeaderChanged_Decodes_BothAccounts()
         {
             var p = Decode(0x07FC, Hex("80841E00" + "81841E00"));
@@ -223,7 +223,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0109: chat do grupo (variável) ----
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void PartyMessage_Decodes_AccountAndWindows1252Text()
         {
             // "José : ação", com o terminador que o servidor manda.

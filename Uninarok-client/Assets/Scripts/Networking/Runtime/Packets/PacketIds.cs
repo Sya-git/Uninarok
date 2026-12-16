@@ -103,6 +103,10 @@ namespace Uninarok.Networking.Packets
         public const ushort ROOM_LEAVE = 0x00E3;                     // out
         public const ushort STORAGE_COUNT = 0x00F2;                  // in
         public const ushort GLOBAL_CHAT = 0x00F3;                    // out
+        public const ushort PARTY_CREATE_ACK = 0x00FA;               // in
+        public const ushort PARTY_EXP_OPTION = 0x0101;               // in
+        public const ushort PARTY_MEMBER_LEFT = 0x0105;              // in
+        public const ushort PARTY_MESSAGE = 0x0109;                  // in
         public const ushort SKILL_LEVEL_UP = 0x010E;                 // in
         public const ushort SKILL_LIST = 0x010F;                     // in
         public const ushort SKILL_REFUSED = 0x0110;                  // in
@@ -139,6 +143,8 @@ namespace Uninarok.Networking.Packets
         public const ushort TABLE_MESSAGE = 0x0291;                   // in
         public const ushort COLOR_MESSAGE = 0x02C1;                  // in
         public const ushort TABLE_MESSAGE_TEXT = 0x02C2;              // in
+        public const ushort PARTY_INVITE_ACK = 0x02C5;               // in
+        public const ushort PARTY_INVITE = 0x02C6;                   // in
         public const ushort CONFIG_SET = 0x02D8;                     // out
         public const ushort CONFIG_NOTIFY = 0x02DA;                  // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
@@ -158,10 +164,13 @@ namespace Uninarok.Networking.Packets
         public const ushort USE_ITEM = 0x0439;                        // out
         public const ushort SKILL_COOLDOWN = 0x043D;                 // in
         public const ushort SKILL_REMOVE = 0x0441;                   // in
+        public const ushort PARTY_OPTIONS = 0x07D8;                  // in
         public const ushort SKILL_UPDATE = 0x07E1;                   // in
         public const ushort TABLE_MESSAGE_VALUE = 0x07E2;             // in
         public const ushort TABLE_MESSAGE_SKILL = 0x07E6;             // in
         public const ushort ITEM_DELETE = 0x07FA;                    // in
+        public const ushort PARTY_LEADER = 0x07FC;                   // in
+        public const ushort PARTY_HP = 0x080E;                       // in
         public const ushort DAMAGE = 0x08C8;                         // in
         public const ushort UNIT_SNAP = 0x08D2;                      // in
         public const ushort NPC_DIALOG_CLEAR = 0x08D6;               // in

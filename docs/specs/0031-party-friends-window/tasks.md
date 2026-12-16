@@ -28,7 +28,7 @@
 - [x] **T1.3** [core] Escrever os testes de decodificação de `0x00FA`, `0x02C6`, `0x02C5`, `0x0105`, `0x0101`, `0x07D8`, `0x080E`, `0x07FC` e `0x0109` (plan §4.1), com `[Ignore("pending T1.4")]`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)
   *Done when:* os casos compilam e aparecem como ignorados.
 
-- [ ] **T1.4** [core] Implementar esses nove pacotes de entrada, com `PacketIds`, docs e linhas de índice; remover o `Ignore`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)
+- [x] **T1.4** [core] Implementar esses nove pacotes de entrada, com `PacketIds`, docs e linhas de índice; remover o `Ignore`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)
   *Done when:* os casos de T1.3 passam e os docs existem em `INDEX.md`.
 
 - [ ] **T1.5** [core] Escrever os testes de tamanho e codificação dos pacotes de saída do grupo `0x01E8`, `0x02C4`, `0x02C7`, `0x0100`, `0x0103`, `0x07D7`, `0x07DA` e `0x0108` (plan §4.1), com `[Ignore("pending T1.6")]`. (FR-2, FR-3, FR-6, FR-7, FR-12)
