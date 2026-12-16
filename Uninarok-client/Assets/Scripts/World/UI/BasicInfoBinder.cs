@@ -11,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0025 FR-1, FR-2, FR-5, FR-7, FR-8; PLAN-0025 4.5, 4.6 e 5. Liga a janela de informações básicas ao jogo (objeto da cena Bootstrap):
+    // SPEC-0025 FR-1, FR-2, FR-5, FR-7 a FR-9; PLAN-0025 4.5, 4.6 e 5. Liga a janela de informações básicas ao jogo (objeto da cena Bootstrap):
     // Alt+V, o botão do título e o duplo clique alternam a forma, e o LateUpdate compara os valores e mantém a vista em dia. A
     // vista nasce no Start (HudLayer e Positions só valem depois do Awake do UiRoot); o arrasto e a posição lembrada são dela.
     // Parada, a janela não aloca: os textos só são montados quando o valor muda. Thread principal.
@@ -64,6 +64,7 @@ namespace Uninarok.World.UI
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
         bool InGame => _testSources ? _testInGame == null || _testInGame() : Ui != null && Ui.InGame;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
+        bool InventoryOpen => Inventory != null && Inventory.IsOpen;
 
         // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, estado de jogo, atalhos,
         // preferências e mensagens do cliente) pelas dele.
@@ -138,6 +139,7 @@ namespace Uninarok.World.UI
                 UpdateIdentity(session);
             }
 
+            if (InventoryOpen) _model.InventorySeen();   // FR-9: abrir o inventário tira o aviso
             _view.Refresh();
         }
 
@@ -163,11 +165,21 @@ namespace Uninarok.World.UI
 
         void Bind(WorldSession session)
         {
+            Unlisten();
             _bound = session;
+            session.Inventory.Added += OnAdded;
             _characterId = -1;   // o nome é lido de novo na sessão nova
             _identityStale = true;
             _view.Bind(_model, session.Status, session.Inventory);
         }
+
+        void Unlisten()
+        {
+            if (_bound != null) _bound.Inventory.Added -= OnAdded;
+        }
+
+        // FR-9: só o que chega com o inventário fechado marca. A carga das listas não passa pelo Added.
+        void OnAdded(ushort index) => _model.ItemArrived(InventoryOpen);
 
         void UpdateIdentity(WorldSession session)
         {
@@ -217,6 +229,7 @@ namespace Uninarok.World.UI
         void OnDestroy()
         {
             _destroyed = true;
+            Unlisten();
             if (_view != null)
             {
                 _view.CompactToggleRequested -= ToggleCompact;

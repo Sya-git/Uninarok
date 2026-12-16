@@ -97,7 +97,7 @@ Pré-requisito: branch da SPEC-0027 na `main` (ver cabeçalho).
 
 ## Fase 5 (F5): Avisos
 
-- [ ] **T5.1** [core] Tornar `InventoryBinder.IsOpen` público; assinar `session.Inventory.Added` → `model.ItemArrived(Inventory.IsOpen)`; com o inventário aberto, `model.InventorySeen()`; `model.Reset()` ao mudar o `CharacterId` (plan §4.5). (FR-9)
+- [x] **T5.1** [core] Tornar `InventoryBinder.IsOpen` público; assinar `session.Inventory.Added` → `model.ItemArrived(Inventory.IsOpen)`; com o inventário aberto, `model.InventorySeen()`; `model.Reset()` ao mudar o `CharacterId` (plan §4.5). (FR-9)
   *Done when:* `IsOpen` é público e o binder chama `ItemArrived`, `InventorySeen` e `Reset` no lugar indicado.
 
 - [ ] **T5.2** [core] Mostrar o aviso no botão com `GameMenuButtons.HasAlert`: imagem `_new` quando a skin tem a peça, senão a classe `menu-button--alert` do uss (plan §4.4). (FR-9)
