@@ -54,7 +54,7 @@
 - [x] **T2.3** [core] Escrever `OwnFriendsTests` (lista com todos offline, `0x0206` ajusta online, pedido, resposta com as mensagens 821, 822, 819 e 820, remoção) com `[Ignore("pending T2.4")]`. (FR-8, FR-10)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T2.4** [core] Implementar `Friend` e `OwnFriends` (plan §4.3), com `Max = 40`, `Register`, `Reset` e os pedidos; remover o `Ignore`. (FR-8, FR-10)
+- [x] **T2.4** [core] Implementar `Friend` e `OwnFriends` (plan §4.3), com `Max = 40`, `Register`, `Reset` e os pedidos; remover o `Ignore`. (FR-8, FR-10)
   *Done when:* `OwnFriendsTests` passam.
 
 - [ ] **T2.5** [core] Ligar `OwnParty` (`Party`) e `OwnFriends` (`Friends`) em `WorldSession`: `Register` em `Subscribe()` e `Reset()` no bloco `state != ConnectingToMap` (plan §4.3 e §5). (FR-4, FR-8, FR-11)

@@ -12,7 +12,6 @@ namespace Uninarok.World.Tests
 {
     // SPEC-0031 FR-8, FR-10 (plano §4.3, §5, §6; T2.3): a lista de amigos do personagem próprio, com a conexão simulada e
     // sem cena. A tabela de mensagens é "mN %s", menos a 819, que não leva nome.
-    [Ignore("pending T2.4")]
     public sealed class OwnFriendsTests
     {
         const string BobName = "Bob", CarolName = "Carol";
