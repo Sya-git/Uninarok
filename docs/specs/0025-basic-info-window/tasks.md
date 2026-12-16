@@ -70,7 +70,7 @@
 - [x] **T3.2** [core] Implementar `BasicInfoView` (plan §4.4): textos da forma compacta e completa, barras de HP, SP e EXP, cores de baixo e de peso, `Bind`, `SetIdentity`, `SetVisible`, `Refresh` que só regrava o que mudou, e os três eventos. (FR-3 a FR-6)
   *Done when:* o projeto compila sem erro no Unity.
 
-- [ ] **T3.3** [quick] Adicionar a ação `World/BasicInfo` com `Alt+V` em `WorldInputActions.inputactions`. (FR-2)
+- [x] **T3.3** [quick] Adicionar a ação `World/BasicInfo` com `Alt+V` em `WorldInputActions.inputactions`. (FR-2)
   *Done when:* o asset tem a ação `World/BasicInfo` ligada a `Alt+V`.
 
 - [ ] **T3.4** [core] Implementar `BasicInfoBinder` (plan §4.5): nasce no `Start`, `LateUpdate` que compara valores, arrastar pelo título com `UiDragMover` e posição em `Root.Positions` (id `basic-info`), `ToggleCompact` pelo `Alt+V` (com `Ui.ShortcutsAllowed` e sem `Alt`+`Ctrl`), botão do título e duplo clique, prefs, carga e liberação da `ClientMessageTable`, `Reset` ao mudar o `CharacterId` e liberação no `OnDestroy`. (FR-1, FR-2, FR-5)
