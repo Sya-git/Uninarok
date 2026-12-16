@@ -574,8 +574,8 @@ namespace Uninarok.World.UI.Chat
                 ? known.Name
                 : null;
 
-        // O nome pode ter chegado com o menu aberto; sem ele a opção só o pede de novo.
-        void WithName(in PlayerMenuTarget target, Action<string> act)
+        // O nome pode ter chegado com o menu aberto; sem ele a opção só o pede de novo. Também das opções de outras specs.
+        internal void WithName(in PlayerMenuTarget target, Action<string> act)
         {
             string name = NameOf(target.UnitId) ?? target.Name;
             if (name != null) act(name);

@@ -113,7 +113,7 @@
 - [x] **T6.3** [core] Implementar as caixas e confirmações em `PartyBinder`: convite com `UiDialogs.Confirm` (nome do grupo e msg 94; Esc recusa), pedido de amizade (msg 818), confirmações (msgs 357, 363, 1533 e 356); remover os `Ignore` de caixas. (FR-3, FR-6, FR-8, FR-10)
   *Done when:* os casos de caixa de `PartyActionsPlayTests` passam e recusar um pedido de amizade não muda nenhuma lista.
 
-- [ ] **T6.4** [core] Implementar os menus: da linha (`UiContextMenu.Show`, com grupo, "Conversa 1:1", "Passar liderança" e "Expulsar" para o líder, "Sair do grupo" na própria linha; amigo, "Conversa 1:1" e "Remover amigo") e do jogador (`ChatBinder.PlayerMenu.Add(300, ...)` "Convidar para grupo" e `Add(400, ...)` "Adicionar aos amigos"); ajustar os testes que contam itens do menu; remover os `Ignore` de menus. (FR-6, FR-9, FR-14)
+- [x] **T6.4** [core] Implementar os menus: da linha (`UiContextMenu.Show`, com grupo, "Conversa 1:1", "Passar liderança" e "Expulsar" para o líder, "Sair do grupo" na própria linha; amigo, "Conversa 1:1" e "Remover amigo") e do jogador (`ChatBinder.PlayerMenu.Add(300, ...)` "Convidar para grupo" e `Add(400, ...)` "Adicionar aos amigos"); ajustar os testes que contam itens do menu; remover os `Ignore` de menus. (FR-6, FR-9, FR-14)
   *Done when:* os casos de menu passam, o menu do jogador mostra as quatro opções e os testes de contagem existentes passam.
 
 - [ ] **T6.5** [core] Implementar "Enviar p/ grupo" (msg 86) em `ChatBinder`: habilitado com `InParty`, guarda o destino escolhido e volta a `All` ao sair do grupo; "Clã" segue desabilitado (plan §4.4); remover o `Ignore` do chat. (FR-12)

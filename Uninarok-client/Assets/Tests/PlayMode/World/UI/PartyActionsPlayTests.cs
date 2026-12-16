@@ -184,7 +184,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- menu da linha (FR-6, FR-14) ----
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_Leader_OnAnotherMember()
         {
             yield return InPartyWindow();
@@ -194,7 +194,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { Talk, Pass, Expel }, MenuTexts);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_Leader_CannotPassTheLeadershipToWhoIsOffline()
         {
             yield return InPartyWindow(bobOnline: false);
@@ -205,7 +205,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Item(Expel).enabledSelf);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_WhoIsNotTheLeader_OnlyTalks()
         {
             yield return InPartyWindow(ownLeader: false);
@@ -215,7 +215,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { Talk }, MenuTexts);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_OnTheOwnRow_Leaves([Values(false, true)] bool leader)
         {
             yield return InPartyWindow(ownLeader: leader);
@@ -227,7 +227,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.DoesNotContain(MenuTexts, Expel);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_Friend_TalksOrRemoves()
         {
             yield return InFriendsTab();
@@ -239,7 +239,7 @@ namespace Uninarok.World.PlayTests
             AssertTalkingWith(BobName);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_Member_TalksWithHim()
         {
             yield return InPartyWindow();
@@ -250,7 +250,7 @@ namespace Uninarok.World.PlayTests
             AssertTalkingWith(BobName);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RowMenu_LockClosed_DoesNotOpen()
         {
             yield return InPartyWindow();
@@ -263,7 +263,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- confirmações pelo menu (FR-6) ----
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Leave_FromTheOwnRow_AsksFirst([Values(false, true)] bool accept)
         {
             yield return InPartyWindow();
@@ -275,7 +275,7 @@ namespace Uninarok.World.PlayTests
             yield return AssertConfirms(LeaveMessage, accept, PacketIds.PARTY_LEAVE, "");
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator Expel_AsksFirst([Values(false, true)] bool accept)
         {
             yield return InPartyWindow();
@@ -287,7 +287,7 @@ namespace Uninarok.World.PlayTests
             yield return AssertConfirms(ExpelMessage, accept, PacketIds.PARTY_EXPEL, Le(BobId) + Name(BobName));
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator PassLeadership_AsksFirst([Values(false, true)] bool accept)
         {
             yield return InPartyWindow();
@@ -299,7 +299,7 @@ namespace Uninarok.World.PlayTests
             yield return AssertConfirms(PassLeadershipMessage, accept, PacketIds.PARTY_PASS_LEADERSHIP, Le(BobId));
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator RemoveFriend_AsksFirst([Values(false, true)] bool accept)
         {
             yield return InFriendsTab();
@@ -313,7 +313,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- menu do jogador (FR-3, FR-9) ----
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator PlayerMenu_HasTheFourOptions()
         {
             yield return InGameWithParty();
@@ -323,7 +323,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { Talk, "Bloquear", InviteToParty, AddFriend }, MenuTexts);
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator PlayerMenu_Invite_SendsTheName()
         {
             yield return InGameWithParty();
@@ -334,7 +334,7 @@ namespace Uninarok.World.PlayTests
             AssertSent(PacketIds.PARTY_INVITE_BY_NAME, Name(BobName));
         }
 
-        [UnityTest, Ignore("pending T6.4")]
+        [UnityTest]
         public IEnumerator PlayerMenu_AddFriend_SendsTheName()
         {
             yield return InGameWithParty();

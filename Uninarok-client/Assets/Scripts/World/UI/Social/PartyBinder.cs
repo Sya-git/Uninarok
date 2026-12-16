@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -11,7 +12,8 @@ namespace Uninarok.World.UI.Social
     // SPEC-0031 FR-1, FR-3, FR-4, FR-6, FR-8, FR-10, FR-11; PLAN-0031 4.5, 4.6 e 5. Liga a janela de grupo e amigos ao jogo (objeto da cena
     // Bootstrap): o estado vem do OwnParty e do OwnFriends da sessão e o LateUpdate mantém a vista em dia. X, Esc e saída do
     // mundo são os da base. A janela só nasce na primeira abertura: Root.Windows e Root.Skin só valem depois do Awake do
-    // UiRoot. Também abre as caixas de convite, de pedido de amizade e de confirmação. Thread principal.
+    // UiRoot. Também abre as caixas de convite, de pedido de amizade e de confirmação e os menus das linhas, e acrescenta as
+    // opções dele ao menu do jogador. Thread principal.
     [DisallowMultipleComponent]
     public sealed class PartyBinder : MonoBehaviour
     {
@@ -20,6 +22,8 @@ namespace Uninarok.World.UI.Social
         // Ids da msgstringtable (linha a partir de 0).
         const int InviteMessage = 94, FriendRequestMessage = 818;
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
+
+        const string TalkOption = "Conversa 1:1";
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;
@@ -47,7 +51,10 @@ namespace Uninarok.World.UI.Social
             {
                 Debug.LogWarning("[World] party binder without world, UI root or a window UXML: the party window is not shown");
                 enabled = false;
+                return;
             }
+
+            if (Chat != null) AddPlayerMenuOptions();
         }
 
         void Update()
@@ -81,6 +88,46 @@ namespace Uninarok.World.UI.Social
             _view.Refresh(session);
             windows.Open(_view.Window);
         }
+
+        // ---- menus (FR-6, FR-9, FR-14) ----
+
+        // Sempre presentes: o servidor responde quando não é permitido.
+        void AddPlayerMenuOptions()
+        {
+            Chat.PlayerMenu.Add(300, target => new UiMenuItem("Convidar para grupo",
+                () => Chat.WithName(target, name => World.Session?.Party.Invite(name))));
+            Chat.PlayerMenu.Add(400, target => new UiMenuItem("Adicionar aos amigos",
+                () => Chat.WithName(target, name => World.Session?.Friends.Add(name))));
+        }
+
+        // Na própria linha, só sair. Passar a liderança vale só para quem está online.
+        void ShowMemberMenu(Vector2 position, PartyMember member)
+        {
+            WorldSession session = World.Session;
+            if (session == null) return;
+
+            var items = new List<UiMenuItem>(3);
+            if (member.CharId == (uint)session.CharacterId)
+                items.Add(new UiMenuItem("Sair do grupo", ConfirmLeave));
+            else
+            {
+                items.Add(new UiMenuItem(TalkOption, () => OpenWhisper(member.Name)));
+                if (session.Party.IsLeader)
+                {
+                    items.Add(new UiMenuItem("Passar liderança", () => ConfirmPassLeadership(member),
+                        enabled: member.Online));
+                    items.Add(new UiMenuItem("Expulsar", () => ConfirmExpel(member)));
+                }
+            }
+
+            UiContextMenu.Show(position, items);
+        }
+
+        void ShowFriendMenu(Vector2 position, Friend friend) => UiContextMenu.Show(position, new[]
+        {
+            new UiMenuItem(TalkOption, () => OpenWhisper(friend.Name)),
+            new UiMenuItem("Remover amigo", () => ConfirmRemoveFriend(friend)),
+        });
 
         // ---- caixas (FR-3, FR-10) ----
 
@@ -147,6 +194,7 @@ namespace Uninarok.World.UI.Social
             var forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
             _view.BindForms(forms);
             _view.BindLeave(ConfirmLeave);
+            _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

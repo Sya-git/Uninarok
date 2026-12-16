@@ -7,7 +7,7 @@ using Uninarok.UI;
 namespace Uninarok.World.UI.Social
 {
     // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-17; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
-    // regras, linhas, abas, cadeado, redimensionamento, o duplo clique nas linhas e a skill armada usada num membro. Só lê
+    // regras, linhas, abas, cadeado, redimensionamento, o duplo clique e o menu das linhas e a skill armada usada num membro. Só lê
     // o estado; redesenha quando a Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml
     // e PartyRow.uxml. Thread principal.
     internal sealed class PartyView
@@ -27,7 +27,8 @@ namespace Uninarok.World.UI.Social
             public Label Name, Map, HpText;
             public int ShownHp = -1, ShownMaxHp = -1;
             public bool Online;
-            public uint MemberAid;   // 0: linha de amigo
+            public PartyMember Member;   // nulo: linha de amigo
+            public Friend Friend;        // nulo: linha de grupo
             public int SkillClicks;  // cliques da sequência atual gastos com skill armada
         }
 
@@ -41,6 +42,9 @@ namespace Uninarok.World.UI.Social
         readonly Button _create, _invite, _options, _leave;
         readonly Label _title, _rulesExp, _rulesPickup, _rulesShare;
         readonly List<Row> _rows = new List<Row>();
+
+        Action<Vector2, PartyMember> _memberMenu;
+        Action<Vector2, Friend> _friendMenu;
 
         Vector2Int _size;   // x: colunas; y: linhas
         WorldSession _shownSession;
@@ -117,6 +121,13 @@ namespace Uninarok.World.UI.Social
         /// <summary>FR-6: o botão Sair pede a confirmação.</summary>
         public void BindLeave(Action leave) => _leave.clicked += leave;
 
+        /// <summary>FR-14: o botão direito numa linha pede o menu dela, na posição do painel; com o cadeado fechado, não.</summary>
+        public void BindRowMenus(Action<Vector2, PartyMember> member, Action<Vector2, Friend> friend)
+        {
+            _memberMenu = member;
+            _friendMenu = friend;
+        }
+
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
         public void Refresh(WorldSession session)
         {
@@ -171,7 +182,8 @@ namespace Uninarok.World.UI.Social
                 row.Root.RemoveFromClassList("party-row--online");
                 row.Root.EnableInClassList("party-row--offline", !member.Online);
                 row.Online = member.Online;
-                row.MemberAid = member.AccountId;
+                row.Member = member;
+                row.Friend = null;
                 row.Name.text = member.Name;
                 row.Map.text = member.Map;
                 SetMark(row.Mark, member.Leader ? LeaderClass : null, _skin != null ? _skin.LeaderMark : null);
@@ -193,7 +205,8 @@ namespace Uninarok.World.UI.Social
                 row.Root.RemoveFromClassList("party-row--offline");
                 row.Root.EnableInClassList("party-row--online", friend.Online);
                 row.Online = friend.Online;
-                row.MemberAid = 0;
+                row.Member = null;
+                row.Friend = friend;
                 row.Name.text = friend.Name;
                 SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass,
                     _skin == null ? null : friend.Online ? _skin.OnlineMark : _skin.OfflineMark);
@@ -221,6 +234,7 @@ namespace Uninarok.World.UI.Social
                     HpText = element.Q<Label>("party-row-hp-text"),
                 };
                 element.RegisterCallback<ClickEvent>(evt => OnRowClick(row, evt));
+                element.RegisterCallback<PointerDownEvent>(evt => OnRowPointerDown(row, evt));
                 _rows.Add(row);
             }
 
@@ -242,15 +256,26 @@ namespace Uninarok.World.UI.Social
             if (evt.clickCount == 1) row.SkillClicks = 0;   // começa outra sequência de cliques
 
             OwnSkillUse skill = _shownSession.SkillUse;
-            if (row.MemberAid != 0 && row.Online && skill.State == SkillUseState.Armed && skill.ArmedTarget == SkillTarget.Unit)
+            if (row.Member != null && row.Online && skill.State == SkillUseState.Armed && skill.ArmedTarget == SkillTarget.Unit)
             {
                 row.SkillClicks = evt.clickCount;
-                skill.UseOnUnit(row.MemberAid, evt.shiftKey);
+                skill.UseOnUnit(row.Member.AccountId, evt.shiftKey);
                 return;
             }
 
             if (evt.clickCount - row.SkillClicks != 2 || _prefs.Locked || !row.Online) return;
             _openWhisper(row.Name.text);
+        }
+
+        // FR-6, FR-14, FR-15. A linha é reaproveitada: o membro ou amigo é o que está nela na hora do aperto.
+        void OnRowPointerDown(Row row, PointerDownEvent evt)
+        {
+            if (evt.button != (int)MouseButton.RightMouse) return;
+
+            evt.StopPropagation();
+            if (_prefs.Locked) return;
+            if (row.Member != null) _memberMenu?.Invoke(evt.position, row.Member);
+            else _friendMenu?.Invoke(evt.position, row.Friend);
         }
 
         static void SetHp(Row row, bool shown, int hp, int maxHp)
