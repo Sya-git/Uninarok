@@ -37,7 +37,7 @@
 - [x] **T1.6** [core] Implementar essas oito saídas, com `PacketIds`, docs e linhas de índice; remover o `Ignore`. (FR-2, FR-3, FR-6, FR-7, FR-12)
   *Done when:* os casos de T1.5 passam.
 
-- [ ] **T1.7** [core] Escrever os testes de decodificação de `0x0201` (32 bytes por entrada), `0x0206`, `0x0207`, `0x0209` e `0x020A`, e de codificação de `0x0202`, `0x0203` e `0x0208` (plan §4.1), com `[Ignore("pending T1.8")]`. (FR-8, FR-10)
+- [x] **T1.7** [core] Escrever os testes de decodificação de `0x0201` (32 bytes por entrada), `0x0206`, `0x0207`, `0x0209` e `0x020A`, e de codificação de `0x0202`, `0x0203` e `0x0208` (plan §4.1), com `[Ignore("pending T1.8")]`. (FR-8, FR-10)
   *Done when:* os casos compilam e aparecem como ignorados.
 
 - [ ] **T1.8** [core] Implementar esses oito pacotes de amizade, com `PacketIds`, docs e linhas de índice; remover o `Ignore`. (FR-8, FR-10)

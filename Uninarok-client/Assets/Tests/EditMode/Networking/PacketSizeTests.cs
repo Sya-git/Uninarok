@@ -280,5 +280,20 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x07DA, 6)]
         [TestCase(0x0108, -1)]
         public void PartyRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
+
+        // SPEC-0031 FR-8, FR-10 (plano 4.1, T1.7): pacotes de amizade, achados pelo ID.
+        [TestCase(0x0201, -1)]
+        [TestCase(0x0206, 35)]
+        [TestCase(0x0207, 34)]
+        [TestCase(0x0209, 36)]
+        [TestCase(0x020A, 10)]
+        [Ignore("pending T1.8")]
+        public void FriendPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        [TestCase(0x0202, 26)]
+        [TestCase(0x0203, 10)]
+        [TestCase(0x0208, 14)]
+        [Ignore("pending T1.8")]
+        public void FriendRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
     }
 }

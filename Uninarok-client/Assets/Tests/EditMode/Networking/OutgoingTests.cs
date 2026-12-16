@@ -417,6 +417,33 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual((0xE3, 0x00), ((int)bytes[257], (int)bytes[258]));
         }
 
+        // SPEC-0031 (plano 4.1, T1.7): pedidos de amizade. Os argumentos seguem a ordem dos campos na tabela 4.1.
+
+        [Test, Ignore("pending T1.8")]
+        public void FRIEND_Add_WritesGoldenBytes() // FR-10
+            => Assert.AreEqual(Wire(Head(0x02, 0x02), Field(24, JoseBytes)), SerializedById(0x0202, "José"));
+
+        [Test, Ignore("pending T1.8")]
+        public void FRIEND_Add_CutsTheNameAt23() // FR-10
+        {
+            byte[] bytes = SerializedById(0x0202, new string('n', 30));
+            Assert.AreEqual(Field(24, Enumerable.Repeat((byte)'n', 23).ToArray()), bytes.Skip(2).ToArray());
+        }
+
+        [Test, Ignore("pending T1.8")]
+        public void FRIEND_Remove_WritesAccountAndChar() // FR-8: conta 2000000, personagem 150000
+            => Assert.AreEqual(new byte[] { 0x03, 0x02, 0x80, 0x84, 0x1E, 0x00, 0xF0, 0x49, 0x02, 0x00 },
+                SerializedById(0x0203, 2000000, 150000));
+
+        [Test, Ignore("pending T1.8")]
+        public void FRIEND_Reply_WritesAccountCharAndFourByteResult() // FR-10: 1 aceita, 0 recusa
+        {
+            Assert.AreEqual(new byte[] { 0x08, 0x02, 0x80, 0x84, 0x1E, 0x00, 0xF0, 0x49, 0x02, 0x00, 0x01, 0x00, 0x00, 0x00 },
+                SerializedById(0x0208, 2000000, 150000, 1));
+            Assert.AreEqual(new byte[] { 0x08, 0x02, 0x80, 0x84, 0x1E, 0x00, 0xF0, 0x49, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00 },
+                SerializedById(0x0208, 2000000, 150000, 0));
+        }
+
         [Test]
         public void ThrowingSerialize_LeavesNoPartialBytes_AndTheConnectionStaysUsable()
         {

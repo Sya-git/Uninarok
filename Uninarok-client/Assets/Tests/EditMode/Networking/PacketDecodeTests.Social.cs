@@ -233,5 +233,104 @@ namespace Uninarok.Networking.Tests
 
             Assert.Throws<PacketFormatException>(() => Decode(0x0109, new byte[3]));
         }
+
+        // SPEC-0031 FR-8, FR-10 (plano 4.1, T1.7): pacotes de entrada de amizade.
+        // Nomes de campo esperados: 0x0201 tem Friends (AccountId, CharId, Name em cada um); os demais têm AccountId,
+        // CharId e, conforme o pacote, Name, Result e Online (bool; no fio: offline = 1).
+
+        // Uma entrada de 32 bytes da lista: AID, CID, name[24].
+        static string FriendEntry(string aid, string cid, string name) => aid + cid + Fixed(name, 24);
+
+        static readonly string FirstFriendEntry = FriendEntry("80841E00", "F0490200", Jose);
+        static readonly string SecondFriendEntry = FriendEntry("81841E00", "F1490200", Ana);
+
+        // ---- 0x0201: lista de amigos (variável) ----
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendList_Decodes_EveryEntry()
+        {
+            var payload = Hex(FirstFriendEntry + SecondFriendEntry);
+            Assert.AreEqual(2 * 32, payload.Length);
+
+            var friends = ElementsOf(Decode(0x0201, payload), "Friends");
+
+            Assert.AreEqual(2, friends.Length);
+            AssertFriend(friends[0], 2000000u, 150000u, "José");
+            AssertFriend(friends[1], 2000001u, 150001u, "Ana");
+            Assert.IsEmpty(ElementsOf(Decode(0x0201, new byte[0]), "Friends"));
+        }
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendList_IgnoresATrailingPartialEntry_AndWarns()
+        {
+            var payload = Hex(FirstFriendEntry + SecondFriendEntry.Substring(0, 31 * 2));
+            LogAssert.Expect(LogType.Warning, new Regex("."));
+
+            var friends = ElementsOf(Decode(0x0201, payload), "Friends");
+
+            Assert.AreEqual(1, friends.Length);
+            AssertFriend(friends[0], 2000000u, 150000u, "José");
+        }
+
+        // ---- 0x0206: amigo online (35 bytes) ----
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendState_Decodes_OfflineByteAsOnline()
+        {
+            var p = Decode(0x0206, Hex("80841E00" + "F0490200" + "00" + Fixed(Jose, 24)));
+            AssertFriend(p, 2000000u, 150000u, "José");
+            Assert.AreEqual(true, Member(p, "Online"));
+
+            p = Decode(0x0206, Hex("81841E00" + "F1490200" + "01" + Fixed(Ana, 24)));
+            AssertFriend(p, 2000001u, 150001u, "Ana");
+            Assert.AreEqual(false, Member(p, "Online"));
+
+            AssertRejectsWrongLengths(0x0206, 35);
+        }
+
+        // ---- 0x0207: pedido de amizade (34 bytes) ----
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendRequest_Decodes_AllFields()
+        {
+            AssertFriend(Decode(0x0207, Hex("80841E00" + "F0490200" + Fixed(Jose, 24))), 2000000u, 150000u, "José");
+
+            AssertRejectsWrongLengths(0x0207, 34);
+        }
+
+        // ---- 0x0209: resultado do pedido (36 bytes) ----
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendRequestResult_Decodes_TwoByteResultAndFriend()
+        {
+            var p = Decode(0x0209, Hex("0000" + "80841E00" + "F0490200" + Fixed(Jose, 24)));
+            Assert.AreEqual(0, Member(p, "Result"));
+            AssertFriend(p, 2000000u, 150000u, "José");
+
+            p = Decode(0x0209, Hex("0300" + "81841E00" + "F1490200" + Fixed(Ana, 24))); // lista do outro cheia
+            Assert.AreEqual(3, Member(p, "Result"));
+            AssertFriend(p, 2000001u, 150001u, "Ana");
+
+            AssertRejectsWrongLengths(0x0209, 36);
+        }
+
+        // ---- 0x020A: amigo removido (10 bytes) ----
+
+        [Test, Ignore("pending T1.8")]
+        public void FriendRemoved_Decodes_BothIds()
+        {
+            var p = Decode(0x020A, Hex("80841E00" + "F0490200"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual(150000u, Member(p, "CharId"));
+
+            AssertRejectsWrongLengths(0x020A, 10);
+        }
+
+        static void AssertFriend(object friend, uint accountId, uint charId, string name)
+        {
+            Assert.AreEqual(accountId, Member(friend, "AccountId"));
+            Assert.AreEqual(charId, Member(friend, "CharId"));
+            Assert.AreEqual(name, TextOf(friend, "Name"));
+        }
     }
 }
