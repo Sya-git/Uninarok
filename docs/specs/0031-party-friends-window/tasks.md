@@ -62,7 +62,7 @@
 
 ## Fase 3 (F3): Chat do grupo e comandos
 
-- [ ] **T3.1** [core] Escrever `OwnChatPartyTests` (ordem do roteamento de `Submit`, linha `ChatKind.Party`, `Spoke` do `0x0109`, `/organize`, `/invite`, `/leave`, uso sem argumento) com `[Ignore("pending T3.2")]` nos casos de roteamento e `0x0109`, e `[Ignore("pending T3.3")]` nos de comando. (FR-12, FR-13)
+- [x] **T3.1** [core] Escrever `OwnChatPartyTests` (ordem do roteamento de `Submit`, linha `ChatKind.Party`, `Spoke` do `0x0109`, `/organize`, `/invite`, `/leave`, uso sem argumento) com `[Ignore("pending T3.2")]` nos casos de roteamento e `0x0109`, e `[Ignore("pending T3.3")]` nos de comando. (FR-12, FR-13)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
 - [ ] **T3.2** [core] Implementar `ChatDestination`, o parâmetro opcional `destination` em `OwnChat.Submit` (chamadas atuais não mudam), o roteamento `0x0108`, `ChatKind.Party` com cor própria e o registro do `0x0109` (linha e `Spoke`) em `OwnChat` e `ChatLog` (plan §4.4); remover os `Ignore` correspondentes. (FR-12)

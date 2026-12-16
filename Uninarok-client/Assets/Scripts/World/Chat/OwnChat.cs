@@ -220,8 +220,9 @@ namespace Uninarok.World.Chat
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
         /// sussurro quando há destinatário (FR-8, FR-16).
         /// </summary>
-        public void Submit(string line, string whisperTo)
+        public void Submit(string line, string whisperTo, ChatDestination destination = ChatDestination.All)
         {
+            if (destination == ChatDestination.Party) throw new NotImplementedException(); // T3.2
             if (string.IsNullOrEmpty(line)) return;
             _sentLines.Add(line);
             if (_sentLines.Count > MaxSentLines) _sentLines.RemoveAt(0);

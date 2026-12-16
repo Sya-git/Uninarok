@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using NUnit.Framework;
 using Uninarok.Networking.Core.Transport;
+using Uninarok.World.Chat;
 using static Uninarok.World.Tests.WorldSessionTests;
 
 namespace Uninarok.World.Tests
@@ -176,7 +177,8 @@ namespace Uninarok.World.Tests
             Log.SingleTab(LogKit.AllCategories);
         }
 
-        public void Submit(string line, string whisperTo = null) => ChatKit.Call(Chat, "Submit", line, whisperTo);
+        public void Submit(string line, string whisperTo = null, ChatDestination destination = ChatDestination.All) =>
+            ((OwnChat)Chat).Submit(line, whisperTo, destination);
 
         public Line[] Lines => Log.Lines();
 
