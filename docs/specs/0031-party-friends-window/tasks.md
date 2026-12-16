@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Fases seguem a divisão sugerida do plan §6. Executar na ordem.
@@ -19,7 +19,7 @@
 
 ## Fase 1 (F1): Pacotes
 
-- [ ] **T1.1** [core] Escrever os testes de tamanho e decodificação de `0x0AE5` (lista do grupo, entradas de 54 bytes, resto ignorado) e `0x0AE4` (membro) em `PacketSizeTests` e `PacketDecodeTests.Social.cs`, com `[Ignore("pending T1.2")]`. (FR-2, FR-3, FR-4)
+- [x] **T1.1** [core] Escrever os testes de tamanho e decodificação de `0x0AE5` (lista do grupo, entradas de 54 bytes, resto ignorado) e `0x0AE4` (membro) em `PacketSizeTests` e `PacketDecodeTests.Social.cs`, com `[Ignore("pending T1.2")]`. (FR-2, FR-3, FR-4)
   *Done when:* os arquivos compilam e os casos aparecem como ignorados.
 
 - [ ] **T1.2** [critical] Implementar os pacotes `0x0AE5` e `0x0AE4` em `PARTY_*.cs` (plan §4.1), com `PacketIds`, os dois docs de entrada e as linhas de `INDEX.md` e `CATALOG.md`; resto de pacote variável que não fecha a entrada vira `LogWarning`; remover o `Ignore`. (FR-2, FR-3, FR-4)

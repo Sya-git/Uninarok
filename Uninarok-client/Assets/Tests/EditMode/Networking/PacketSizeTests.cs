@@ -264,5 +264,11 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<STATUS_VALUE>(0x0141, 14);
             AssertDeclared<CONFIG_NOTIFY>(0x02DA, 3);
         }
+
+        // SPEC-0031 FR-2, FR-3, FR-4 (plano 4.1, T1.1): pacotes de entrada do grupo, achados pelo ID.
+        [TestCase(0x0AE4, 89)]
+        [TestCase(0x0AE5, -1)]
+        [Ignore("pending T1.2")]
+        public void PartyMemberPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
     }
 }
