@@ -6,7 +6,7 @@ namespace Uninarok.World.Tests
     // SPEC-0025 FR-4, FR-6 (PLAN-0025 4.1): percentual, barra baixa, separador de milhar e peso.
     public class BasicInfoFormatTests
     {
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void Percent_FloorsTheValue()
         {
             Assert.AreEqual(0, BasicInfoFormat.Percent(0, 200));
@@ -19,7 +19,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(50, BasicInfoFormat.Percent(5_000_000_000L, 10_000_000_000L));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void Percent_StaysWithinLimits()
         {
             Assert.AreEqual(100, BasicInfoFormat.Percent(300, 200));
@@ -29,7 +29,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, BasicInfoFormat.Percent(500, -1));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void IsLow_OnlyBelowAQuarter()
         {
             Assert.IsFalse(BasicInfoFormat.IsLow(25, 100), "25% exato não é baixo");
@@ -44,7 +44,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(BasicInfoFormat.IsLow(0, 0));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void Thousands_UsesDotWhateverTheSystemCulture()
         {
             var culture = CultureInfo.CurrentCulture;
@@ -63,7 +63,7 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void Weight_DividesTenthsAndSeparatesThousands()
         {
             Assert.AreEqual("1.234 / 8.000", BasicInfoFormat.Weight(12340, 80000));

@@ -21,7 +21,7 @@
 - [x] **T1.1** [core] Escrever `BasicInfoFormatTests` (percentual e limites, 25% exato não é baixo, separador de milhar, peso em décimos) com `[Ignore("pending T1.2")]`. (FR-4, FR-6)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
-- [ ] **T1.2** [core] Implementar `BasicInfoFormat` (plan §4.1) e remover o `Ignore`. (FR-4, FR-6)
+- [x] **T1.2** [core] Implementar `BasicInfoFormat` (plan §4.1) e remover o `Ignore`. (FR-4, FR-6)
   *Done when:* `BasicInfoFormatTests` passam.
 
 - [ ] **T1.3** [core] Escrever `BasicInfoModelTests` (padrões, alternar grava, marca de item só com inventário fechado, `Reset`) com `[Ignore("pending T1.4")]`. (FR-2, FR-7, FR-9)
