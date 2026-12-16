@@ -95,7 +95,7 @@ Satisfaz FR-1 a FR-14 e FR-20. Nenhum assembly novo.
 | | `InventoryBinder.cs` | método público de descrição por índice (§4.6) |
 | `Uninarok.RoImport.*` | `Editor/Ui/RoEquipmentSkinImporter.cs`, `Editor/Ui/RoStatusSkinImporter.cs`, `Editor/Ui/RoEquipBonusSkinImporter.cs` (novos) | §4.8 |
 | `Uninarok.World.View` | `WorldInputActions.inputactions` | ações `World/EquipmentWindow` (`Alt+Q`), `World/StatusWindow` (`Alt+A`) |
-| Assets | `UI/Equipment/` (`Equipment.uss`, `EquipmentWindow.uxml`, `EquipBonusWindow.uxml`); `UI/Status/` (`Status.uss`, `StatusWindow.uxml`); `Data/UI/EquipmentSkin.asset`, `StatusSkin.asset` e `EquipBonusSkin.asset` (gerados); cena `Bootstrap` | |
+| Assets | `UI/Equipment/` (`Equipment.uss`, `EquipmentWindow.uxml`, `EquipBonusWindow.uxml`); `UI/Status/` (`Status.uss`, `StatusWindow.uxml`); `Data/UI/EquipmentSkin.asset`, `StatusSkin.asset` e `EquipBonusSkin.asset` (gerados); prefab `Prefabs/Entry/Entry.prefab` (usado por `Login` e `Bootstrap`) | |
 | Docs | docs de pacote, `docs/editor-tools.md` | mesmo commit do código |
 
 `Uninarok.World.UI` já referencia `Uninarok.Units`; conferir na F4.
@@ -408,7 +408,7 @@ F1 a F4 entregam FR-1 a FR-7, FR-10 e FR-11 (`Equipamentos`); F5 entrega FR-8, F
 - **SPEC-0038 (quebrado):** nada de `0x02BB` ou `Damaged` aqui; a 0038 trata o que precisar.
 - **SPEC-0037:** o nome da guild vem do `UnitNames`; ela pode trocar a fonte pelo `0x02F7`.
 - **SPEC-0022:** ao migrar os atalhos, inclui `Alt+Q` e `Alt+A` em `ShortcutsAllowed` (já é o que o binder lê).
-- **Arquivos compartilhados** (ONDA-1 §9): `PacketIds.cs`, `INDEX.md`, `WorldSession.cs` (3 linhas), `OwnStatus.cs`, `.inputactions`, `InventoryBinder.cs` (só F4), cena `Bootstrap` (só F7; os dois binders entram juntos).
+- **Arquivos compartilhados** (ONDA-1 §9): `PacketIds.cs`, `INDEX.md`, `WorldSession.cs` (3 linhas), `OwnStatus.cs`, `.inputactions`, `InventoryBinder.cs` (só F4), prefab `Entry` (só F7; os dois binders entram juntos).
 - Docs no mesmo commit do código: pacotes e `editor-tools.md`.
 
 ## 8. Decisões
