@@ -103,7 +103,7 @@ Pré-requisito: branch da SPEC-0027 na `main` (ver cabeçalho).
 - [x] **T5.2** [core] Mostrar o aviso no botão com `GameMenuButtons.HasAlert`: imagem `_new` quando a skin tem a peça, senão a classe `menu-button--alert` do uss (plan §4.4). (FR-9)
   *Done when:* o projeto compila sem erro e o uss tem a classe `menu-button--alert`.
 
-- [ ] **T5.3** [core] Acrescentar à `GameMenuPlayTests` os casos de aviso: status até os pontos acabarem, skills, item que some ao abrir o inventário, e fazê-los passar. (FR-9)
+- [x] **T5.3** [core] Acrescentar à `GameMenuPlayTests` os casos de aviso: status até os pontos acabarem, skills, item que some ao abrir o inventário, e fazê-los passar. (FR-9)
   *Done when:* os casos de aviso passam.
 
 ## Fase 6 (F6): Prefab Entry e teste de alocação

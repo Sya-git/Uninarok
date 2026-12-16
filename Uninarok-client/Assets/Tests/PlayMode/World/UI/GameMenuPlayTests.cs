@@ -14,6 +14,7 @@ using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Core.Wire;
 using Uninarok.Networking.Flow;
+using Uninarok.Networking.Packets.In.Map;
 using Uninarok.Networking.Data;
 using Uninarok.Networking.Tests;
 using Uninarok.SkillData;
@@ -23,7 +24,7 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0025 FR-7, FR-8 (PLAN-0025 4.4, 4.6, 6): o menu do jogo com o BasicInfoBinder e os binders de verdade das janelas
+    // SPEC-0025 FR-7 a FR-9 (PLAN-0025 4.4 a 4.6, 6): o menu do jogo com o BasicInfoBinder e os binders de verdade das janelas
     // Atributos, Equipamentos, Inventário e Skills, sem servidor. As preferências do menu são as do PlayerPrefs, para que
     // "lembrado" valha de verdade; o que o computador tinha é devolvido no fim. InputTestFixture: o mouse real de quem roda os
     // testes não passa por cima dos botões.
@@ -256,7 +257,7 @@ namespace Uninarok.World.PlayTests
             return go.AddComponent<T>();
         }
 
-        BasicInfoBinder StartMenu()
+        BasicInfoBinder StartMenu(bool skinned = true)
         {
             _status = Inactive<StatusBinder>();
             _status.Root = _root;
@@ -292,7 +293,7 @@ namespace Uninarok.World.PlayTests
             BasicInfoBinder menu = Inactive<BasicInfoBinder>();
             menu.Root = _root;
             menu.Style = Load<StyleSheet>("Assets/UI/BasicInfo/BasicInfo.uss");
-            menu.Skin = Load<BasicInfoSkin>("Assets/Data/UI/BasicInfoSkin.asset");
+            menu.Skin = skinned ? MenuSkin() : null;
             menu.WindowTree = Load<VisualTreeAsset>("Assets/UI/BasicInfo/BasicInfo.uxml");
             menu.Status = _status;
             menu.Equipment = _equipment;
@@ -303,6 +304,8 @@ namespace Uninarok.World.PlayTests
             foreach (GameObject go in _objects) go.SetActive(true);
             return menu;
         }
+
+        static BasicInfoSkin MenuSkin() => Load<BasicInfoSkin>("Assets/Data/UI/BasicInfoSkin.asset");
 
         // Como reabrir o jogo: outro UiRoot e outros binders.
         IEnumerator Restart()
@@ -538,6 +541,138 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
             yield return Click(Named("menu-arrow"));
             Assert.AreEqual(DisplayStyle.None, tooltip.resolvedStyle.display, "menu recolhido");
+        }
+
+        // ---- FR-9 ----
+
+        const string AlertClass = "menu-button--alert";
+        const int SpStatusPoint = 9, SpSkillPoint = 12;   // SP_STATUSPOINT e SP_SKILLPOINT
+
+        static byte[] Hex(string s)
+        {
+            var b = new byte[s.Length / 2];
+            for (int i = 0; i < b.Length; i++) b[i] = System.Convert.ToByte(s.Substring(i * 2, 2), 16);
+            return b;
+        }
+
+        static string Le(uint v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}{(v >> 16) & 0xFF:X2}{v >> 24:X2}";
+        static string Le16(int v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}";
+
+        IEnumerator Points(int var, int value)
+        {
+            _client.Deliver(new PARAMETER_CHANGE(Hex(Le16(var) + Le((uint)value))));
+            yield return Frames();
+        }
+
+        // Uma poção que chega pelo servidor; no mesmo índice, a pilha aumenta.
+        IEnumerator Pickup(int index, int amount)
+        {
+            _client.Deliver(new ITEM_PICKUP_ACK(Hex(Le16(index) + Le16(amount) + Le(501) + "01" + "00" + new string('0', 32) + Le(0) +
+                                                    "00" + "00" + new string('0', 62) + "00" + "0000" + "00" + "00")));
+            yield return Frames();
+        }
+
+        // Com a skin, o aviso é a imagem "_new" no lugar da normal.
+        void AssertAlertImage(GameMenuButton button, bool alert)
+        {
+            string name = ButtonNames[(int)button];
+            BasicInfoSkin.ButtonPieces pieces = MenuSkin().Buttons[(int)button];
+            Assert.IsNotNull(pieces.Alert, name + ": skin sem a imagem de aviso");
+            Assert.AreSame(alert ? pieces.Alert : pieces.Normal, MenuButton(name).resolvedStyle.backgroundImage.sprite,
+                name + (alert ? ": com aviso" : ": sem aviso"));
+            Assert.IsFalse(MenuButton(name).ClassListContains(AlertClass), name + ": a imagem basta");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusAlert_StaysUntilThePointsRunOut()
+        {
+            StartMenu();
+            yield return Frames();
+            AssertAlertImage(GameMenuButton.Status, false);
+
+            yield return Points(SpStatusPoint, 5);
+            AssertAlertImage(GameMenuButton.Status, true);
+            AssertAlertImage(GameMenuButton.Skills, false);
+
+            // Abrir a janela não tira o aviso; gastar parte dos pontos também não.
+            yield return Click(MenuButton("status"));
+            yield return Points(SpStatusPoint, 2);
+            AssertAlertImage(GameMenuButton.Status, true);
+
+            yield return Points(SpStatusPoint, 0);
+            AssertAlertImage(GameMenuButton.Status, false);
+        }
+
+        [UnityTest]
+        public IEnumerator SkillsAlert_StaysWhileThereAreSkillPoints()
+        {
+            StartMenu();
+            yield return Frames();
+            AssertAlertImage(GameMenuButton.Skills, false);
+
+            yield return Points(SpSkillPoint, 3);
+            AssertAlertImage(GameMenuButton.Skills, true);
+            AssertAlertImage(GameMenuButton.Status, false);
+
+            yield return Points(SpSkillPoint, 0);
+            AssertAlertImage(GameMenuButton.Skills, false);
+        }
+
+        [UnityTest]
+        public IEnumerator ItemAlert_GoesAwayWhenTheInventoryOpens()
+        {
+            StartMenu();
+            yield return Frames();
+            AssertAlertImage(GameMenuButton.Inventory, false);
+
+            yield return Pickup(2, 1);
+            AssertAlertImage(GameMenuButton.Inventory, true);
+
+            yield return Click(MenuButton("inventory"));
+            AssertAlertImage(GameMenuButton.Inventory, false);
+            yield return Click(MenuButton("inventory"));
+            AssertAlertImage(GameMenuButton.Inventory, false);
+
+            // A pilha que aumenta com o inventário fechado marca de novo.
+            yield return Pickup(2, 1);
+            AssertAlertImage(GameMenuButton.Inventory, true);
+        }
+
+        [UnityTest]
+        public IEnumerator ItemArrivingWithTheInventoryOpen_DoesNotMark()
+        {
+            StartMenu();
+            yield return Frames();
+            yield return Click(MenuButton("inventory"));
+            Assert.IsTrue(_inventory.IsOpen);
+
+            yield return Pickup(2, 1);
+            AssertAlertImage(GameMenuButton.Inventory, false);
+
+            yield return Click(MenuButton("inventory"));
+            Assert.IsFalse(_inventory.IsOpen);
+            AssertAlertImage(GameMenuButton.Inventory, false);
+        }
+
+        // Sem skin (sem a imagem "_new"), o aviso é a classe do uss, só nos três botões.
+        [UnityTest]
+        public IEnumerator Alerts_WithoutTheImage_UseTheUssClass()
+        {
+            StartMenu(skinned: false);
+            yield return Frames();
+
+            yield return Points(SpStatusPoint, 1);
+            yield return Points(SpSkillPoint, 1);
+            yield return Pickup(2, 1);
+            CollectionAssert.AreEqual(new[] { "menu-status", "menu-inventory", "menu-skills" },
+                Menu.Query<Button>(className: AlertClass).ToList().Select(b => b.name).ToList());
+            Assert.Greater(MenuButton("status").resolvedStyle.borderTopWidth, MenuButton("party").resolvedStyle.borderTopWidth,
+                "a borda do aviso é mais grossa (o painel arredonda para o pixel)");
+
+            yield return Points(SpStatusPoint, 0);
+            yield return Points(SpSkillPoint, 0);
+            yield return Click(MenuButton("inventory"));
+            Assert.AreEqual(0, Menu.Query<Button>(className: AlertClass).ToList().Count);
         }
     }
 }
