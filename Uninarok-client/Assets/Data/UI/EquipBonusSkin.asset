@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b15f95272a348545a1951eff4912923, type: 3}
+  m_Name: EquipBonusSkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.EquipBonusSkin
+  Background: {fileID: 21300000, guid: 099616f9a374afc43ac598352b7e651b, type: 3}
+  TabOn:
+  - {fileID: 21300000, guid: 44555a0f4c6e04941bd047dd895d07ac, type: 3}
+  - {fileID: 21300000, guid: d9fad539dc335234d8f7566ef725941d, type: 3}
+  - {fileID: 21300000, guid: 24c80d00c84cdf14fb28eada6d58c958, type: 3}
+  - {fileID: 21300000, guid: 5da50922a99340b43bc5570c62fa2fca, type: 3}
+  - {fileID: 21300000, guid: 9b99acd515d2c7244b52c95c3e9cf605, type: 3}
+  - {fileID: 21300000, guid: ee242ae74ef0f6841a67cf0e1932ae3d, type: 3}
+  - {fileID: 21300000, guid: 3d8d7358f9ad2f640a3ea721f4712df0, type: 3}
+  - {fileID: 21300000, guid: 47ca6b61ff39c98439474d23671e151d, type: 3}
+  TabOff:
+  - {fileID: 21300000, guid: 015d4c01f8eef6549b4dd5e6809fdaf4, type: 3}
+  - {fileID: 21300000, guid: d0dbdaf9411f96c4aa2bc533ff12259e, type: 3}
+  - {fileID: 21300000, guid: 02b50ef1bb9dda64685c8b61f1c34fc5, type: 3}
+  - {fileID: 21300000, guid: 36e9a3093e71a394692b23f38bad2e02, type: 3}
+  - {fileID: 21300000, guid: 0881aba8f2f36d14ebedea2fa5f01c76, type: 3}
+  - {fileID: 21300000, guid: 575249e3d5610f84fb713e2271675394, type: 3}
+  - {fileID: 21300000, guid: 9e747d8aece1c554b95b891af306674f, type: 3}
+  - {fileID: 21300000, guid: 9688b14461c0d9d419d17455cb5f2f3e, type: 3}
+  ResizeHandle: {fileID: 21300000, guid: cab005bfae8554445bd4277ca14ed275, type: 3}

@@ -127,7 +127,7 @@
 - [x] **T6.2** [core] `EquipBonusSkin` e `RoEquipBonusSkinImporter` (menu `Uninarok/RO Import/Equipment bonus skin`, tabela da plan §4.8: `Background`, `TabOn`/`TabOff` de `Tud` e de `category1..7`); `RoEquipBonusSkinImporterTests` com casos sintéticos; menu em `docs/editor-tools.md`. (FR-13, FR-14)
   *Done when:* os casos sintéticos passam e o menu está em `docs/editor-tools.md`.
 
-- [ ] **T6.3** [quick] Rodar `RoEquipBonusSkinImporter` via Unity MCP e gerar `Data/UI/EquipBonusSkin.asset`; rodar os casos (D) de `RoEquipBonusSkinImporterTests` (17 peças convertidas, peça ausente nula com aviso, segunda execução idêntica). (FR-13, FR-14)
+- [x] **T6.3** [quick] Rodar `RoEquipBonusSkinImporter` via Unity MCP e gerar `Data/UI/EquipBonusSkin.asset`; rodar os casos (D) de `RoEquipBonusSkinImporterTests` (17 peças convertidas, peça ausente nula com aviso, segunda execução idêntica). (FR-13, FR-14)
   *Done when:* o asset existe; os casos (D) passam (sem a pasta do GRF saem como ignorados).
 
 - [ ] **T6.4** [core] `IEquipBonusPrefs` e `PlayerPrefsEquipBonusPrefs` (chaves `Uninarok.EquipBonus.Width` e `Height`; valor ilegível ou fora da faixa vira padrão com `LogWarning`); `EquipBonusWindow.uxml` e USS em `UI/Equipment/` com a moldura, as abas `tab-0` a `tab-7` e o `ListView` (plan §4.7). (FR-13, FR-14)
