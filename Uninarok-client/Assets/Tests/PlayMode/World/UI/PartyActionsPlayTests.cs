@@ -347,7 +347,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- destino das falas (FR-12) ----
 
-        [UnityTest, Ignore("pending T6.5")]
+        [UnityTest]
         public IEnumerator Chat_InAParty_ToPartyCanBeChosen_AndIsKept()
         {
             yield return InGameWithParty();
@@ -366,7 +366,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Item(ToAll).ClassListContains(CheckedItemClass));
         }
 
-        [UnityTest, Ignore("pending T6.5")]
+        [UnityTest]
         public IEnumerator Chat_LeavingTheParty_GoesBackToAll_EvenAfterJoiningAgain()
         {
             yield return InGameWithParty();

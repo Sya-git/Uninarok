@@ -66,6 +66,8 @@ namespace Uninarok.World.UI.Chat
         public ChatEmotes Emotes;
 
         ChatWindowView _view;
+        // SPEC-0031 FR-12: o canal do campo de mensagem, escolhido no menu de destino.
+        ChatDestination _destination;
         ChatTabs _tabs;
         WhisperWindows _whispers;
         MacroWindow _macros;
@@ -239,6 +241,8 @@ namespace Uninarok.World.UI.Chat
         {
             WorldSession session = World.Session;
             if (session != _listened) Listen(session);
+            // SPEC-0031 FR-12: sem grupo o destino volta a "todos", e não retorna ao entrar em outro.
+            if (!InParty) _destination = ChatDestination.All;
             _roomWindow.Sync();
             _roomCreate.Sync();
             ReadHeightKey();
@@ -542,14 +546,21 @@ namespace Uninarok.World.UI.Chat
 
         // ---- destino das falas ----
 
-        // FR-35: só "todos" pode ser escolhido, então nada é guardado e o Submit segue na fala pública. A SPEC-0031 e a
-        // SPEC-0037 habilitam grupo e clã.
+        bool InParty => _listened != null && _listened.Party.InParty;
+
+        // FR-35; SPEC-0031 FR-12: "grupo" só dentro de um. A SPEC-0037 habilita o clã.
         void ShowDestinations() => UiContextMenu.Show(_view.DestinationButton.worldBound.position, new[]
         {
-            new UiMenuItem("Enviar p/ todos", () => _view.Message.Focus(), isChecked: true),
-            new UiMenuItem("Enviar p/ grupo", null, enabled: false),
+            Destination("Enviar p/ todos", ChatDestination.All),
+            Destination("Enviar p/ grupo", ChatDestination.Party, InParty),
             new UiMenuItem("Enviar p/ Clã", null, enabled: false),
         });
+
+        UiMenuItem Destination(string text, ChatDestination destination, bool enabled = true) => new UiMenuItem(text, () =>
+        {
+            _destination = destination;
+            _view.Message.Focus();
+        }, enabled: enabled, isChecked: _destination == destination);
 
         void Send(string text, string whisperTo) => _listened?.Chat.Submit(text, whisperTo);
 
@@ -633,7 +644,8 @@ namespace Uninarok.World.UI.Chat
             }
 
             _view.Message.value = string.Empty;
-            Send(text, _view.Recipient.value.Trim());
+            // O destino é do campo de mensagem; os macros, as 1:1 e a sala seguem pelo Send.
+            _listened?.Chat.Submit(text, _view.Recipient.value.Trim(), _destination);
         }
 
         bool OnEscape()

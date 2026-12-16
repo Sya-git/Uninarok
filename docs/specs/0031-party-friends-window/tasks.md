@@ -116,7 +116,7 @@
 - [x] **T6.4** [core] Implementar os menus: da linha (`UiContextMenu.Show`, com grupo, "Conversa 1:1", "Passar liderança" e "Expulsar" para o líder, "Sair do grupo" na própria linha; amigo, "Conversa 1:1" e "Remover amigo") e do jogador (`ChatBinder.PlayerMenu.Add(300, ...)` "Convidar para grupo" e `Add(400, ...)` "Adicionar aos amigos"); ajustar os testes que contam itens do menu; remover os `Ignore` de menus. (FR-6, FR-9, FR-14)
   *Done when:* os casos de menu passam, o menu do jogador mostra as quatro opções e os testes de contagem existentes passam.
 
-- [ ] **T6.5** [core] Implementar "Enviar p/ grupo" (msg 86) em `ChatBinder`: habilitado com `InParty`, guarda o destino escolhido e volta a `All` ao sair do grupo; "Clã" segue desabilitado (plan §4.4); remover o `Ignore` do chat. (FR-12)
+- [x] **T6.5** [core] Implementar "Enviar p/ grupo" (msg 86) em `ChatBinder`: habilitado com `InParty`, guarda o destino escolhido e volta a `All` ao sair do grupo; "Clã" segue desabilitado (plan §4.4); remover o `Ignore` do chat. (FR-12)
   *Done when:* os casos de chat de `PartyActionsPlayTests` passam e `OwnChatPartyTests` segue verde.
 
 ## Fase 7 (F7): Barras sobre o personagem

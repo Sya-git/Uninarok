@@ -46,11 +46,15 @@ namespace Uninarok.World.PlayTests
                 go.SetActive(true);
             }
 
-            static byte[] Character()
+            /// <summary>Nome do personagem, lido no <see cref="Enter"/>; vazio, a própria fala começa em " : ".</summary>
+            public string CharacterName = "";
+
+            byte[] Character()
             {
                 var c = new Uninarok.Networking.Data.CharInfo
                 {
-                    CharId = 140593, Hp = 40, MaxHp = 40, DefaultWalkSpeed = 150, Class = 0, Hair = 1, Sex = Uninarok.Networking.Data.AccountSex.SEX_MALE,
+                    CharId = 140593, Name = new Unity.Collections.FixedString32Bytes(CharacterName), Hp = 40, MaxHp = 40, DefaultWalkSpeed = 150, Class = 0, Hair = 1,
+                    Sex = Uninarok.Networking.Data.AccountSex.SEX_MALE,
                 };
                 var b = new byte[Uninarok.Networking.Data.CharInfo.WireSize];
                 var w = new Uninarok.Networking.Core.Wire.PacketWriter(b);

@@ -69,6 +69,8 @@ namespace Uninarok.World.PlayTests
 
         protected IEnumerator InGameWithParty()
         {
+            // O nome que o TwoMembers e a saída do grupo dão ao próprio personagem.
+            _rig.CharacterName = "One";
             yield return InGameWithChat();
             _partyRoot = _root;
             yield return AddParty();
