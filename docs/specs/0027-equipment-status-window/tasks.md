@@ -150,7 +150,7 @@
 - [x] **T7.3** [quick] Cena `Bootstrap`: `EquipmentBinder` com as referências World, Ui, Root, Input, Inventory, Style, Skin, BonusSkin, WindowTree e BonusTree; `StatusBinder` com World, Ui, Root, Input, Style, Skin e WindowTree. Os assets das F3, F5 e F6 já estão gerados. (FR-1, FR-12)
   *Done when:* a cena carrega sem erro e sem referência nula nos dois binders (checado pelo Unity MCP); em Play, `Alt+Q` abre `Equipamentos`.
 
-- [ ] **T7.4** [core] `EquipmentAllocationPlayTests`: as duas janelas abertas e paradas por vários frames, nos dois casos da opção (ligada, com `Talentos` expandido; desligada), não alocam (plan §5 e §6; spec §5). (FR-1, FR-13, FR-20)
+- [x] **T7.4** [core] `EquipmentAllocationPlayTests`: as duas janelas abertas e paradas por vários frames, nos dois casos da opção (ligada, com `Talentos` expandido; desligada), não alocam (plan §5 e §6; spec §5). (FR-1, FR-13, FR-20)
   *Done when:* os dois casos passam, medidos com 0 B por frame, rodados sozinhos.
 
 ---
