@@ -59,7 +59,7 @@
 - [x] **T2.2** [core] Escrever `RoBasicInfoSkinImporterTests` (peças convertem; peça ausente fica nula; segunda execução idêntica) (plan §6, D). (FR-4, FR-7, FR-9)
   *Done when:* os testes passam com os dados do cliente (GRF) presentes.
 
-- [ ] **T2.3** [quick] Rodar o importador pelo Unity MCP e gerar `Data/UI/BasicInfoSkin.asset`; rodar de novo e conferir que nada muda. (FR-4, FR-7, FR-9)
+- [x] **T2.3** [quick] Rodar o importador pelo Unity MCP e gerar `Data/UI/BasicInfoSkin.asset`; rodar de novo e conferir que nada muda. (FR-4, FR-7, FR-9)
   *Done when:* o asset existe, o `LogWarning` lista só as peças ausentes, e a segunda execução não altera o arquivo.
 
 ## Fase 3 (F3): Vista, binder, Alt+V e posição

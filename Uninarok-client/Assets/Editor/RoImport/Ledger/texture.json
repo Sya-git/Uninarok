@@ -1702,6 +1702,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/basewin_bg2.bmp",
+            "SourceHash": "d85073683952073f2ff27793b15efa7808a0a9bf305e51736e565afd18b82c07",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/basewin_bg2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/basewin_mini.bmp",
+            "SourceHash": "944cf46d15a4c6f806e49a5e1190e4cd9edd912b00af33c67bb84d342526d133",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/basewin_mini.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/battle_option2_a.bmp",
             "SourceHash": "ae0e132041ee3d773c44798783cd2add080f5f3f768a601e9d386974d0166038",
             "Rules": 2,
@@ -2427,6 +2445,87 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/equipwin_special.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gze_bg_left.bmp",
+            "SourceHash": "fb6608a5d7fb3655af165e0bd06be49d449102e8f057d8308bc3b3367dfe1799",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gze_bg_left.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gze_bg_mid.bmp",
+            "SourceHash": "5642d11ca08db9db0b2aba9e82067ae767c815f8875191eac86652350ccdab2c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gze_bg_mid.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gze_bg_right.bmp",
+            "SourceHash": "d122ef8dd10f324cadf2526a5b042b7442ecb5c96362f4af6e49a6bdce134520",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gze_bg_right.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzeblue_left.bmp",
+            "SourceHash": "6ef0e5c3f667fde10ef7373b4ae3d1cfc2d92d17aebf1307123b69484b4398d3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzeblue_left.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzeblue_mid.bmp",
+            "SourceHash": "522b8b184d8bf8e5b54213ee5f4b326fd89efd8b4c3dd78f8644ecb7cc5e9b26",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzeblue_mid.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzeblue_right.bmp",
+            "SourceHash": "7dedab88a3d24c1d1bd22c51c487b2d942d23a13cb7a9c63d7d9107ee2d6fc12",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzeblue_right.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzered_left.bmp",
+            "SourceHash": "7a626b01b77a14f8c4138adc63f0c9d5abf2a5417366e85bafaf4459469e993d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzered_left.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzered_mid.bmp",
+            "SourceHash": "a75aeaa638352e75af72223631bb4c672a41ccbcdbde4f1f49323c93294bcef9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzered_mid.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/gzered_right.bmp",
+            "SourceHash": "e205461b5fec5ba3f20df2333aaedb880bf12e3f4df62803dc6807ca37e4ce20",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/gzered_right.png"
             ],
             "Dependencies": []
         },
@@ -147003,6 +147102,501 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/make_character_ver2/img_human_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bg_menu.tga",
+            "SourceHash": "e3a024122adff13c8b623b4f602904e6ca42bc1616aaac78d15d247f710ccad8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bg_menu.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_achievement.bmp",
+            "SourceHash": "e951251efccf7a5f153f44307a551bb859f8d2d967c98c425fa04db7c8e95d36",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_achievement.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_achievement_press.bmp",
+            "SourceHash": "3b047905778b9763b9813ccab4eacb59a2478d575c89d665b09c613e32448820",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_achievement_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_adventureragency.bmp",
+            "SourceHash": "e60186440c6764018550345d4e21cfd80d72110f9c6a9605b23f3aeb03dfdc57",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_adventureragency.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_adventureragency_press.bmp",
+            "SourceHash": "e3e045ef6cc6e1fe4f954654688b9d312d0787b859c6d3866dd34dfc3db4d840",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_adventureragency_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_attendance.bmp",
+            "SourceHash": "39c44e8111233d7d54d9f92b38e3730a3d30b85e30cf2cabb1d023ec4c4a81dc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_attendance.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_attendance_press.bmp",
+            "SourceHash": "e472f730cf6cc263ddeb0756615e5681188dbc52ce7d5da5220ee45e7c8c3077",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_attendance_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_bank.bmp",
+            "SourceHash": "c7d5092c2d36e232902bc7ef8eac3fa63ff47b24f0a274475832fb67f4482499",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_bank.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_bank_press.bmp",
+            "SourceHash": "bce612609134573d2c4536b27dc43a074896bd463ddb82f3b901e36681a0d3b6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_bank_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_equip.bmp",
+            "SourceHash": "df08f878f9dbdf4a2b0018b02c418b7929dec3a4d47d9124f99b45824aa0c0a6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_equip.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_equip_press.bmp",
+            "SourceHash": "3238b208fd222e044807f78920fc40db526aa2dbac44950ff582c0afdff0b7c6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_equip_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_guild.bmp",
+            "SourceHash": "705bb56e29832617270ca9fe04dce61e7fcdf1f9bb0bef96b4b73b3459f848be",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_guild.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_guild_press.bmp",
+            "SourceHash": "9adcfef0522cef4f5882e98128081f33af58960b1b01656d078c164e40f954e1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_guild_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_item.bmp",
+            "SourceHash": "16e13add59ee9227dfa579c5a7b1cc4a8cee858a354afb94f9c69bdc18503a2c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_item.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_item_new.bmp",
+            "SourceHash": "435a519dea77dd918a55c6dda5139ade7789f1aa6f71a01a1e0e2d08e977741e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_item_new.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_item_new_press.bmp",
+            "SourceHash": "364fbd3c91c08a5a249e14e58261da70a507dc888682d22cde66f36c03875679",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_item_new_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_item_press.bmp",
+            "SourceHash": "5fe8caa51ffce45d757a954460ae95237aa4b550a341f83097fd10ac120f4332",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_item_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_keyboard.bmp",
+            "SourceHash": "f22676d0357e976f776563242824304a3cbca7485c3373e19648f7b3bb5c14f4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_keyboard.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_keyboard_press.bmp",
+            "SourceHash": "1d8ffa237a451b72be4fa9e7caba4321d242f9e397941d3d568be7787a4f0b7d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_keyboard_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_mail.bmp",
+            "SourceHash": "184934329967bb1ad71be6299eea21560c6d4458bd1ac14efa884e25d0c4fa34",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_mail.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_mail_press.bmp",
+            "SourceHash": "ac3fd7bf5ce0e59c3c61cec963c50d116c9f45fde326c001527004fda2f721c5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_mail_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_map.bmp",
+            "SourceHash": "5f4f775d4dce993d96b25f43697a6146101d4039dd5553a5ffbb0749cfcde78b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_map.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_map_press.bmp",
+            "SourceHash": "50a75a11dea1fe56cdbe00153f8d5776b29a3a4d42ca60466f5c225d0853b921",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_map_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_close_normal.bmp",
+            "SourceHash": "bb6d03b46bab87c851a957f7b5585f57383b6f38b8bc21a2d599414522d584ea",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_close_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_close_over.bmp",
+            "SourceHash": "a7c0fd8683a4fa2d30c35236970c8dc4720a265bd08e4c3978c54012ad9df8bc",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_close_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_close_press.bmp",
+            "SourceHash": "32dfcb29fbc40f378178ea8cbbb26b2d7254fd7baacfc28312915eda7e25034b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_close_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_normal.bmp",
+            "SourceHash": "e5588bbd663c84c6699bb263329ef0c3733bff62ae2a9ed45ebc91050aebc3e1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_normal.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_over.bmp",
+            "SourceHash": "a305df36987aaf968c60495180d2c64434a64d90e3c1a0abff2ee8234d4af8c3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_over.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_menu_press.bmp",
+            "SourceHash": "a481ebc53b04528c3cfeca4225b90e1a8ee7c36ef9780a0b513043282c3db35e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_menu_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_navigation.bmp",
+            "SourceHash": "bf912123685b7681311a37604d1305b4f0e24064b84dba63fe06ac21ffafc0eb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_navigation.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_navigation_press.bmp",
+            "SourceHash": "386b2997a12acbb6ff158295f61019896f632a29f68d6a53abec67eb0ef04ef5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_navigation_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_option.bmp",
+            "SourceHash": "17d638c82efd3ffc0886375bb1a9203454174c1ba5262bd4f971396c081fddc2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_option.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_option_press.bmp",
+            "SourceHash": "b5f0244cf832b58eb703c549c2e8573ca86455ce75f2b2deb771db2b6e934521",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_option_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_party.bmp",
+            "SourceHash": "1aea24a0291ea309ef8aadd63ae35b34bff2dc0482b494fed8de2f0999651b4c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_party.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_party_press.bmp",
+            "SourceHash": "ad76f187d7f6d953080a93243dcd5cbecfc6e07aa884f8fedaf8b64fa4e76748",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_party_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_probability.bmp",
+            "SourceHash": "5c45eacc052add67787a10860f75cf1a58735ff5d278ad9b090c7315061a1ed1",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_probability.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_probability_press.bmp",
+            "SourceHash": "ea162e849f5f6b6065bd8a74103f1140baf4f09e4ff1a5c19adb440befabe914",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_probability_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_quest.bmp",
+            "SourceHash": "43884f850ae23bddb7188816e9fe37b204b5b768f687c7f827b0b0d51aa785bf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_quest.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_quest_press.bmp",
+            "SourceHash": "5455d160c6802b7319659265686f1554041fbee6bfab0c5246adf5c67fcccd50",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_quest_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_rec.bmp",
+            "SourceHash": "8f67f293b2b20d0b91e66f14b1bf2abdf19f6f414917eb23f30dc7603c7c5715",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_rec.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_rec_press.bmp",
+            "SourceHash": "8ffc641cdc9f1b4d0f9e499c57753815f382b1d49d6fcaa5ad39e7bd24e9a244",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_rec_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_repute.bmp",
+            "SourceHash": "d9a1ba4565d42b29e5e4d78a36f0199a8747a970704bff61656b9964847edd3f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_repute.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_repute_press.bmp",
+            "SourceHash": "f0349aa02e2827890d4c6a18b325aecb415c08691f74ef780ef1564b49baa533",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_repute_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_shop.bmp",
+            "SourceHash": "6e5a01b046c03d72f73a4cc6ac568fb52aba06c0756715628f218549fa4ee6c4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_shop.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_shop_press.bmp",
+            "SourceHash": "84fd1252c6c9b0bd527b8c1d46c2dcaad0dfae35fa7b7025ace369a60e036d1b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_shop_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_skill.bmp",
+            "SourceHash": "da180805b5154a16f430e82ed1d2f9809eff092e6a44d990622ae20b196d014a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_skill.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_skill_new.bmp",
+            "SourceHash": "59b0967e0dd1140e58d20852414f065d76d9ad72e8fb3f677c7a82aeddf4b714",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_skill_new.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_skill_new_press.bmp",
+            "SourceHash": "86d4714b54ae1dc0f8c630b2040f272211607094b434a239eafe3d2a16d70d77",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_skill_new_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_skill_press.bmp",
+            "SourceHash": "588c1cca5728dc369eb979b459ad71505fe82bac8cbf19f85c0bd5fa8cb35d7e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_skill_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_status.bmp",
+            "SourceHash": "6b8508b1448ced39500bad4b376b25180721228137752cc08f365fb0fa48e142",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_status.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_status_new.bmp",
+            "SourceHash": "38d7ba0bc07ffb1c4af93233bb64882c74701aa2caac6bfc6b19a75f5f5ee327",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_status_new.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_status_new_press.bmp",
+            "SourceHash": "857882d69cc2c9dbe2387b1ac62e74567b2bf6c219a135faa478c33532c5e34d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_status_new_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_status_press.bmp",
+            "SourceHash": "e1f8256299c93db8ae7b912bde353a0c15addf3da4578034e63195c132b8b99a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_status_press.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_tip.bmp",
+            "SourceHash": "9198de040f68205abcced7c501d543014ad0ae9fab45331d7daf4bd8154d510d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_tip.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/menu_icon/bt_tip_press.bmp",
+            "SourceHash": "98c661ce0be818ce95674c2ce922391c278fea82b9e354a0967c2f88bce0b58b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/menu_icon/bt_tip_press.png"
             ],
             "Dependencies": []
         },
