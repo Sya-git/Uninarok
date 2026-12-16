@@ -269,5 +269,17 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0AE4, 89)]
         [TestCase(0x0AE5, -1)]
         public void PartyMemberPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        // SPEC-0031 FR-2, FR-3, FR-6, FR-7, FR-12 (plano 4.1, T1.5): pedidos do grupo, achados pelo ID.
+        [TestCase(0x01E8, 28)]
+        [TestCase(0x02C4, 26)]
+        [TestCase(0x02C7, 7)]
+        [TestCase(0x0100, 2)]
+        [TestCase(0x0103, 30)]
+        [TestCase(0x07D7, 8)]
+        [TestCase(0x07DA, 6)]
+        [TestCase(0x0108, -1)]
+        [Ignore("pending T1.6")]
+        public void PartyRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
     }
 }
