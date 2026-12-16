@@ -65,6 +65,7 @@ namespace Uninarok.World.Chat
         readonly PacketHandler<SERVICE_MESSAGE> _onServiceMessage;
         readonly PacketHandler<BROADCAST> _onBroadcast;
         readonly PacketHandler<BROADCAST_COLOR> _onBroadcastColor;
+        readonly PacketHandler<PARTY_MESSAGE> _onPartyMessage;
         readonly PacketHandler<WHISPER> _onWhisper;
         readonly PacketHandler<WHISPER_ACK> _onWhisperAck;
         readonly PacketHandler<WHISPER_IGNORE_ACK> _onIgnoreAck;
@@ -91,6 +92,7 @@ namespace Uninarok.World.Chat
             _onServiceMessage = OnServiceMessage;
             _onBroadcast = OnBroadcast;
             _onBroadcastColor = OnBroadcastColor;
+            _onPartyMessage = OnPartyMessage;
             _onWhisper = OnWhisper;
             _onWhisperAck = OnWhisperAck;
             _onIgnoreAck = OnIgnoreAck;
@@ -218,23 +220,34 @@ namespace Uninarok.World.Chat
 
         /// <summary>
         /// Uma linha digitada: <c>@</c> e <c>#</c> vão ao servidor, <c>/</c> é comando do cliente e o resto é fala, ou
-        /// sussurro quando há destinatário (FR-8, FR-16).
+        /// sussurro quando há destinatário (FR-8, FR-16). Sem destinatário, <see cref="ChatDestination.Party"/> leva a
+        /// fala ao canal do grupo quando há grupo (SPEC-0031 FR-12).
         /// </summary>
         public void Submit(string line, string whisperTo, ChatDestination destination = ChatDestination.All)
         {
-            if (destination == ChatDestination.Party) throw new NotImplementedException(); // T3.2
             if (string.IsNullOrEmpty(line)) return;
             _sentLines.Add(line);
             if (_sentLines.Count > MaxSentLines) _sentLines.RemoveAt(0);
             while (line.Contains(TooManySpaces)) line = line.Replace(TooManySpaces, MostSpaces);
 
             if (line[0] == '/') RunCommand(line);
-            else if (line[0] == '@' || line[0] == '#' || string.IsNullOrEmpty(whisperTo)) _session.Own.Command(line);
-            else if (_session.InGame) SendWhisper(whisperTo, line);
+            else if (line[0] == '@' || line[0] == '#') _session.Own.Command(line);
+            else if (!string.IsNullOrEmpty(whisperTo)) SendWhisper(whisperTo, line);
+            else if (destination == ChatDestination.Party && _session.Party.InParty) SayToParty(line);
+            else _session.Own.Command(line);
+        }
+
+        // Como a fala geral: nada sai enquanto o personagem não está no mundo.
+        void SayToParty(string text)
+        {
+            if (!_session.Own.TryGet(out _, out _)) return;
+            string name = OwnName();
+            if (name != null) _client.Send(new PARTY_SAY(name, text));
         }
 
         void SendWhisper(string name, string text)
         {
+            if (!_session.InGame) return;
             var packet = new WHISPER_SEND(name, text);
             _client.Send(packet);
             // Canais e NPCs não recebem ack nem são destinatários.
@@ -383,6 +396,7 @@ namespace Uninarok.World.Chat
             subscriptions.Add(_onServiceMessage);
             subscriptions.Add(_onBroadcast);
             subscriptions.Add(_onBroadcastColor);
+            subscriptions.Add(_onPartyMessage);
             subscriptions.Add(_onWhisper);
             subscriptions.Add(_onWhisperAck);
             subscriptions.Add(_onIgnoreAck);
@@ -446,10 +460,16 @@ namespace Uninarok.World.Chat
 
         bool IsOwnSpeech(string text)
         {
+            string name = OwnName();
+            return name != null && text.StartsWith(name + " : ", StringComparison.Ordinal);
+        }
+
+        string OwnName()
+        {
             foreach (var c in _flow.Context.Characters)
                 if (c.CharId == _flow.Context.CharacterId)
-                    return text.StartsWith(c.Name.ToString() + " : ", StringComparison.Ordinal);
-            return false;
+                    return c.Name.ToString();
+            return null;
         }
 
         // Sem marcação: os canais chegam por aqui com texto de jogador.
@@ -460,6 +480,15 @@ namespace Uninarok.World.Chat
         }
 
         void OnServiceMessage(in SERVICE_MESSAGE p) => Add(ChatKind.Notice, ChatCategory.Notice, p.Text, p.Color, true);
+
+        // ---- grupo (SPEC-0031 FR-12) ----
+
+        // A própria fala volta pelo mesmo pacote. O balão só existe para quem está no mundo.
+        void OnPartyMessage(in PARTY_MESSAGE p)
+        {
+            if (Options.PublicTalk) Add(ChatKind.Party, ChatCategory.Talk, p.Text); // /nm: só o balão, como na fala pública
+            if (_session.Model != null && _session.Model.TryGetSlot(p.AccountId, out _)) Spoke?.Invoke(p.AccountId, p.Text);
+        }
 
         // ---- anúncio (FR-14) ----
 

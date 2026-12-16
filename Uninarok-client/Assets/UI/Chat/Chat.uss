@@ -262,6 +262,10 @@
     color: rgb(255, 95, 95);
 }
 
+.chat-window__line--party {
+    color: rgb(255, 200, 200);
+}
+
 .chat-window__field {
     flex-grow: 1;
     height: 18px;

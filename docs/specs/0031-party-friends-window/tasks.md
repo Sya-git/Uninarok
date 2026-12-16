@@ -65,7 +65,7 @@
 - [x] **T3.1** [core] Escrever `OwnChatPartyTests` (ordem do roteamento de `Submit`, linha `ChatKind.Party`, `Spoke` do `0x0109`, `/organize`, `/invite`, `/leave`, uso sem argumento) com `[Ignore("pending T3.2")]` nos casos de roteamento e `0x0109`, e `[Ignore("pending T3.3")]` nos de comando. (FR-12, FR-13)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T3.2** [core] Implementar `ChatDestination`, o parâmetro opcional `destination` em `OwnChat.Submit` (chamadas atuais não mudam), o roteamento `0x0108`, `ChatKind.Party` com cor própria e o registro do `0x0109` (linha e `Spoke`) em `OwnChat` e `ChatLog` (plan §4.4); remover os `Ignore` correspondentes. (FR-12)
+- [x] **T3.2** [core] Implementar `ChatDestination`, o parâmetro opcional `destination` em `OwnChat.Submit` (chamadas atuais não mudam), o roteamento `0x0108`, `ChatKind.Party` com cor própria e o registro do `0x0109` (linha e `Spoke`) em `OwnChat` e `ChatLog` (plan §4.4); remover os `Ignore` correspondentes. (FR-12)
   *Done when:* os casos de roteamento e `0x0109` de `OwnChatPartyTests` passam.
 
 - [ ] **T3.3** [core] Implementar `/organize nome` (cria com coleta "cada um" e divisão "individual"), `/invite nome` e `/leave` (sem confirmação) em `ChatCommands`, chamando `OwnParty`; remover o `Ignore` dos comandos. (FR-13)

@@ -69,7 +69,7 @@ namespace Uninarok.World.Tests
 
         // ---- roteamento (FR-12) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Text_ToTheParty_IsPartySpeech()
         {
             JoinParty();
@@ -80,7 +80,7 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, _chat.Lines.Length, "a linha vem do servidor (0x0109)");
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Text_ToTheParty_WithoutAParty_IsGeneralSpeech()
         {
             Say("oi");
@@ -88,7 +88,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(Speech("oi"));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Text_ToAll_InAParty_IsGeneralSpeech()
         {
             JoinParty();
@@ -98,7 +98,6 @@ namespace Uninarok.World.Tests
             AssertOnlySent(Speech("oi"));
         }
 
-        [Ignore("pending T3.2")]
         [TestCase("@where")]
         [TestCase("#main oi")]
         public void OwnChatParty_AtAndHash_ToTheParty_GoToTheGeneralChat(string line)
@@ -110,7 +109,7 @@ namespace Uninarok.World.Tests
             AssertOnlySent(Speech(line));
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Slash_ToTheParty_IsACommand()
         {
             JoinParty();
@@ -121,7 +120,7 @@ namespace Uninarok.World.Tests
             StringAssert.Contains("/naoexiste", _chat.Only.Text);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_WhisperTarget_ComesBeforeTheParty()
         {
             JoinParty();
@@ -133,7 +132,7 @@ namespace Uninarok.World.Tests
 
         // ---- fala recebida (FR-12) ----
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Message_IsAPartyLine()
         {
             JoinParty();
@@ -145,7 +144,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(line.Markup, "texto de jogador nunca é marcação");
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Message_OfAUnitInTheWorld_RaisesSpoke()
         {
             JoinParty();
@@ -158,7 +157,7 @@ namespace Uninarok.World.Tests
         }
 
         // A própria fala volta pelo mesmo pacote.
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_OwnMessage_IsAPartyLine_WithABalloonOnSelf()
         {
             JoinParty();
@@ -169,7 +168,7 @@ namespace Uninarok.World.Tests
             CollectionAssert.AreEqual(new[] { (OwnId, OwnName + " : oi") }, _spoke);
         }
 
-        [Test, Ignore("pending T3.2")]
+        [Test]
         public void OwnChatParty_Message_OfAUnitOutOfSight_HasNoBalloon()
         {
             JoinParty();
