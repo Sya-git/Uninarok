@@ -146,18 +146,19 @@ namespace Uninarok.World.PlayTests
             return sprite;
         }
 
+        EquipBonusSkin Skin() => _skin != null ? _skin : _skin = MakeSkin(BackgroundWidth, BackgroundHeight, 20, 40);
+
         // Cada aba com a sua imagem, para o teste saber qual foi aplicada.
-        EquipBonusSkin Skin()
+        EquipBonusSkin MakeSkin(int width, int height, int tabWidth, int tabHeight)
         {
-            if (_skin != null) return _skin;
-            _skin = Make<EquipBonusSkin>();
-            _skin.Background = MakeSprite(BackgroundWidth, BackgroundHeight);
+            var skin = Make<EquipBonusSkin>();
+            skin.Background = MakeSprite(width, height);
             for (int i = 0; i < EquipBonusView.TabCount; i++)
             {
-                _skin.TabOn[i] = MakeSprite(20, 40);
-                _skin.TabOff[i] = MakeSprite(20, 40);
+                skin.TabOn[i] = MakeSprite(tabWidth, tabHeight);
+                skin.TabOff[i] = MakeSprite(tabWidth, tabHeight);
             }
-            return _skin;
+            return skin;
         }
 
         // A vista sozinha, aberta.
@@ -240,7 +241,6 @@ namespace Uninarok.World.PlayTests
         // ---- abas (T6.5) ----
 
         // FR-13, FR-14: oito abas em coluna, a primeira (Tud) ligada; a janela não minimiza.
-        [Ignore("pending T6.5")]
         [UnityTest]
         public IEnumerator Window_HasEightVerticalTabs_AndTheFirstStartsOn()
         {
@@ -261,7 +261,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-14: clicar liga a escolhida e desliga a anterior.
-        [Ignore("pending T6.5")]
         [UnityTest]
         public IEnumerator ClickingATab_TurnsItOn_AndThePreviousOff()
         {
@@ -282,7 +281,6 @@ namespace Uninarok.World.PlayTests
         // ---- lista (T6.5) ----
 
         // FR-13: a lista é rolável e está sempre vazia, em qualquer aba.
-        [Ignore("pending T6.5")]
         [UnityTest]
         public IEnumerator List_IsAlwaysEmpty()
         {
@@ -304,7 +302,6 @@ namespace Uninarok.World.PlayTests
         // ---- redimensionar e lembrar (T6.5) ----
 
         // FR-13: pela alça do canto, em passos de 1 px, presa entre o mínimo e o máximo.
-        [Ignore("pending T6.5")]
         [UnityTest]
         public IEnumerator Resize_ByTheCorner_RespectsMinimumAndMaximum()
         {
@@ -342,7 +339,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-13: tamanho (preferências) e posição (base de janelas) valem na janela recriada.
-        [Ignore("pending T6.5")]
         [UnityTest]
         public IEnumerator SizeAndPosition_AreRememberedByANewView()
         {
@@ -367,6 +363,24 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(size.y, WindowSize.y, 0.5f);
             Assert.AreEqual(position.x, _view.Window.layout.position.x, 0.5f);
             Assert.AreEqual(position.y, _view.Window.layout.position.y, 0.5f);
+        }
+
+        // FR-13, FR-14 (PLAN-0027 D18): com as medidas do original (fundo 280x200, abas 18x34), a janela abre com altura para as
+        // oito abas em tamanho original, e essa é a altura mínima.
+        [UnityTest]
+        public IEnumerator RealProportions_AreTallEnoughForTheTabsAtNativeSize()
+        {
+            _skin = MakeSkin(280, 200, 18, 34);
+            yield return OpenView();
+            float height = _view.Window.Q("window-title-bar").layout.height + EquipBonusView.TabCount * 34f;
+
+            Assert.AreEqual(280f, WindowSize.x, 0.5f);
+            Assert.AreEqual(height, WindowSize.y, 0.5f);
+            for (int i = 0; i < EquipBonusView.TabCount; i++)
+                Assert.AreEqual(34f, Tab(i).layout.height, 0.5f, "tab-" + i);
+
+            yield return DragBy(_view.Window.Q(ResizeHandle), new Vector2(0f, -5000f));
+            Assert.AreEqual(height, WindowSize.y, 0.5f, "a altura mínima");
         }
 
         // ---- botão (T6.6) ----
