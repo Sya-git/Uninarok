@@ -291,7 +291,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- skill armada (FR-16) ----
 
-        [UnityTest, Ignore("pending T5.5")]
+        [UnityTest]
         public IEnumerator ArmedSkill_ClickOnAnOnlineMember_UsesItOnHim_EachTimeItIsArmed([Values(false, true)] bool locked)
         {
             yield return InGameWithParty();
@@ -316,7 +316,7 @@ namespace Uninarok.World.PlayTests
             }
         }
 
-        [UnityTest, Ignore("pending T5.5")]
+        [UnityTest]
         public IEnumerator ArmedSkill_TheClickDoesNotCountForTheDoubleClick()
         {
             yield return InGameWithParty();
@@ -332,7 +332,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(IsTalking);
         }
 
-        [UnityTest, Ignore("pending T5.5")]
+        [UnityTest]
         public IEnumerator ArmedSkill_OfflineOrOutOfViewMember_SendsNothing_AndStaysArmed([Values(false, true)] bool online)
         {
             yield return InGameWithParty();
@@ -573,7 +573,7 @@ namespace Uninarok.World.PlayTests
         void ArmHeal() => Assert.AreEqual(SkillUseResult.Armed, Use.Choose(Heal));
 
         // O Bob ao lado do próprio (150,200): ao alcance, o uso sai no clique.
-        void SpawnBob() => _rig.World.Session.Model.Upsert(BobId, EntityKind.Player, new EntityLook(), 151, 200, 200,
+        void SpawnBob() => _rig.World.Session.Model.Upsert(BobId, EntityKind.Player, new EntityLook(), 150, 151, 200,
             UninarokDirection.West, HeadDirection.Straight, EntityState.Standing);
 
         // ---- servidor ----

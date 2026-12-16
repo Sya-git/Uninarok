@@ -6,10 +6,10 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14, FR-15; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
-    // regras, linhas, abas, cadeado, redimensionamento e o duplo clique nas linhas. Só lê o estado; redesenha quando a
-    // Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml e PartyRow.uxml. Thread
-    // principal.
+    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-16; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
+    // regras, linhas, abas, cadeado, redimensionamento, o duplo clique nas linhas e a skill armada usada num membro. Só lê
+    // o estado; redesenha quando a Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml
+    // e PartyRow.uxml. Thread principal.
     internal sealed class PartyView
     {
         public const string WindowId = "party";
@@ -27,6 +27,8 @@ namespace Uninarok.World.UI.Social
             public Label Name, Map, HpText;
             public int ShownHp = -1, ShownMaxHp = -1;
             public bool Online;
+            public uint MemberAid;   // 0: linha de amigo
+            public int SkillClicks;  // cliques da sequência atual gastos com skill armada
         }
 
         readonly PartyPrefs _prefs;
@@ -138,6 +140,7 @@ namespace Uninarok.World.UI.Social
                 row.Root.RemoveFromClassList("party-row--online");
                 row.Root.EnableInClassList("party-row--offline", !member.Online);
                 row.Online = member.Online;
+                row.MemberAid = member.AccountId;
                 row.Name.text = member.Name;
                 row.Map.text = member.Map;
                 SetMark(row.Mark, member.Leader ? LeaderClass : null, _skin != null ? _skin.LeaderMark : null);
@@ -159,6 +162,7 @@ namespace Uninarok.World.UI.Social
                 row.Root.RemoveFromClassList("party-row--offline");
                 row.Root.EnableInClassList("party-row--online", friend.Online);
                 row.Online = friend.Online;
+                row.MemberAid = 0;
                 row.Name.text = friend.Name;
                 SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass,
                     _skin == null ? null : friend.Online ? _skin.OnlineMark : _skin.OfflineMark);
@@ -198,11 +202,23 @@ namespace Uninarok.World.UI.Social
             for (int i = index; i < _rows.Count; i++) Show(_rows[i].Root, false);
         }
 
-        // FR-14, FR-15: o duplo clique num nome online abre a conversa 1:1, a não ser com o cadeado fechado. A linha é
-        // reaproveitada: o nome e o estado valem na hora do clique.
+        // FR-16: com uma skill de unidade armada, o clique num membro online a usa nele, mesmo com o cadeado fechado; recusado,
+        // ela segue armada. FR-14, FR-15: o duplo clique num nome online abre a conversa 1:1, a não ser com o cadeado fechado.
+        // O clique da skill não conta para o duplo clique. A linha é reaproveitada: nome, alvo e estado valem na hora do clique.
         void OnRowClick(Row row, ClickEvent evt)
         {
-            if (evt.button != 0 || evt.clickCount != 2 || _prefs.Locked || !row.Online) return;
+            if (evt.button != 0) return;
+            if (evt.clickCount == 1) row.SkillClicks = 0;   // começa outra sequência de cliques
+
+            OwnSkillUse skill = _shownSession.SkillUse;
+            if (row.MemberAid != 0 && row.Online && skill.State == SkillUseState.Armed && skill.ArmedTarget == SkillTarget.Unit)
+            {
+                row.SkillClicks = evt.clickCount;
+                skill.UseOnUnit(row.MemberAid, evt.shiftKey);
+                return;
+            }
+
+            if (evt.clickCount - row.SkillClicks != 2 || _prefs.Locked || !row.Online) return;
             _openWhisper(row.Name.text);
         }
 

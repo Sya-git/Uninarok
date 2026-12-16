@@ -96,7 +96,7 @@
 - [x] **T5.4** [core] Implementar o cadeado (`locked`, linhas travadas) e o duplo clique em nome de grupo ou amigo online chamando `ChatBinder.OpenWhisper(nome)`; remover os `Ignore` correspondentes. (FR-14, FR-15)
   *Done when:* com o cadeado fechado, o duplo clique repetido num membro não abre conversa, e o duplo clique num amigo online abre a conversa (casos de `PartyWindowPlayTests`).
 
-- [ ] **T5.5** [core] Implementar o alvo armado na linha de membro online: com `SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`, o clique chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado, sem contar para o duplo clique (plan §4.6); remover o `Ignore`. (FR-16)
+- [x] **T5.5** [core] Implementar o alvo armado na linha de membro online: com `SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`, o clique chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado, sem contar para o duplo clique (plan §4.6); remover o `Ignore`. (FR-16)
   *Done when:* os casos de skill armada de `PartyWindowPlayTests` passam.
 
 - [ ] **T5.6** [core] Adicionar `ChatBinder.OpenOnWhisper { get; set; }` sobre a mesma instância de prefs do chat, e a marca "Abrir janela ao receber sussurro" na janela (plan §4.5); remover o `Ignore` da marca. (FR-17)
