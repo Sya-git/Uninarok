@@ -99,7 +99,7 @@
 - [x] **T5.5** [core] Implementar o alvo armado na linha de membro online: com `SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`, o clique chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado, sem contar para o duplo clique (plan §4.6); remover o `Ignore`. (FR-16)
   *Done when:* os casos de skill armada de `PartyWindowPlayTests` passam.
 
-- [ ] **T5.6** [core] Adicionar `ChatBinder.OpenOnWhisper { get; set; }` sobre a mesma instância de prefs do chat, e a marca "Abrir janela ao receber sussurro" na janela (plan §4.5); remover o `Ignore` da marca. (FR-17)
+- [x] **T5.6** [core] Adicionar `ChatBinder.OpenOnWhisper { get; set; }` sobre a mesma instância de prefs do chat, e a marca "Abrir janela ao receber sussurro" na janela (plan §4.5); remover o `Ignore` da marca. (FR-17)
   *Done when:* o caso de marca de sussurro passa e a preferência gravada é a mesma de SPEC-0022.
 
 ## Fase 6 (F6): Formulários, caixas e menus

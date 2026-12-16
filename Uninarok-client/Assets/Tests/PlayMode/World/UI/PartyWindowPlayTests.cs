@@ -351,7 +351,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- marca de sussurro (FR-17) ----
 
-        [UnityTest, Ignore("pending T5.6")]
+        [UnityTest]
         public IEnumerator WhisperMark_IsTheChatPreference_AndOpensTheConversation()
         {
             yield return InGameWithParty();
@@ -369,7 +369,7 @@ namespace Uninarok.World.PlayTests
             AssertTalkingWith(CarolName);
         }
 
-        [UnityTest, Ignore("pending T5.6")]
+        [UnityTest]
         public IEnumerator WhisperMark_ShowsAPreferenceAlreadySet()
         {
             yield return InGameWithParty();

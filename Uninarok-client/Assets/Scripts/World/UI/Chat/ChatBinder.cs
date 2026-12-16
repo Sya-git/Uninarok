@@ -105,6 +105,13 @@ namespace Uninarok.World.UI.Chat
         /// <summary>FR-11: abre a conversa 1:1 com <paramref name="name"/>; já aberta, vem à frente.</summary>
         public void OpenWhisper(string name) => _whispers?.Open(name);
 
+        /// <summary>FR-11: a opção de abrir a 1:1 ao receber sussurro; a marca fica na janela de grupo e amigos (SPEC-0031).</summary>
+        public bool OpenOnWhisper
+        {
+            get => Prefs.OpenOnWhisper;
+            set => Prefs.OpenOnWhisper = value;
+        }
+
         /// <summary>O centro de som do jogo; os testes trocam por um falso.</summary>
         internal ISoundCentre Sounds
         {

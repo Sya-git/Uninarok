@@ -6,7 +6,7 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-16; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
+    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-17; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
     // regras, linhas, abas, cadeado, redimensionamento, o duplo clique nas linhas e a skill armada usada num membro. Só lê
     // o estado; redesenha quando a Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml
     // e PartyRow.uxml. Thread principal.
@@ -92,6 +92,14 @@ namespace Uninarok.World.UI.Social
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>FR-17: a marca mostra <paramref name="on"/> e avisa <paramref name="changed"/> quando o jogador a muda.</summary>
+        public void BindWhisperMark(bool on, Action<bool> changed)
+        {
+            Toggle mark = Window.Q<Toggle>("party-whisper");
+            mark.SetValueWithoutNotify(on);
+            mark.RegisterValueChangedCallback(evt => changed(evt.newValue));
+        }
 
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
         public void Refresh(WorldSession session)
