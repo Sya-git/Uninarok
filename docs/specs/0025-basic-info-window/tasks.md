@@ -83,7 +83,7 @@
 
 Pré-requisito: branch da SPEC-0027 na `main` (ver cabeçalho).
 
-- [ ] **T4.1** [core] No `BasicInfoBinder`, implementar a seta (`model.ToggleMenu()`), o estado lembrado, `Register(button, toggle, shortcut)` e o clique dos 21 botões: sem registro, o clique não faz nada (plan §4.6). (FR-7, FR-8)
+- [x] **T4.1** [core] No `BasicInfoBinder`, implementar a seta (`model.ToggleMenu()`), o estado lembrado, `Register(button, toggle, shortcut)` e o clique dos 21 botões: sem registro, o clique não faz nada (plan §4.6). (FR-7, FR-8)
   *Done when:* o projeto compila sem erro no Unity.
 
 - [ ] **T4.2** [core] Mostrar o tooltip de cada botão com um `HotbarTooltip` no `Overlay`: nome e, se houver, o atalho (plan §4.4). (FR-8)

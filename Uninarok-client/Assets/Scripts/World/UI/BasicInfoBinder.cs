@@ -11,7 +11,7 @@ using Uninarok.World.View;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0025 FR-1, FR-2, FR-5; PLAN-0025 4.5 e 5. Liga a janela de informações básicas ao jogo (objeto da cena Bootstrap):
+    // SPEC-0025 FR-1, FR-2, FR-5, FR-7, FR-8; PLAN-0025 4.5, 4.6 e 5. Liga a janela de informações básicas ao jogo (objeto da cena Bootstrap):
     // Alt+V, o botão do título e o duplo clique alternam a forma, e o LateUpdate compara os valores e mantém a vista em dia. A
     // vista nasce no Start (HudLayer e Positions só valem depois do Awake do UiRoot); o arrasto e a posição lembrada são dela.
     // Parada, a janela não aloca: os textos só são montados quando o valor muda. Thread principal.
@@ -32,6 +32,10 @@ namespace Uninarok.World.UI
         public EquipmentBinder Equipment;
         public InventoryBinder Inventory;
         public SkillWindowBinder Skills;
+
+        // FR-8: o que cada botão do menu faz e o atalho do tooltip, no índice do valor de GameMenuButton; nulo sem registro.
+        readonly Action[] _menuToggles = new Action[GameMenuButtons.Count];
+        readonly string[] _menuShortcuts = new string[GameMenuButtons.Count];
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
@@ -95,6 +99,8 @@ namespace Uninarok.World.UI
             _model = new BasicInfoModel(_testSources ? _testPrefs : new PlayerPrefsBasicInfoPrefs());
             _view = new BasicInfoView(Root, Skin, Style, WindowTree);
             _view.CompactToggleRequested += ToggleCompact;
+            _view.MenuToggleRequested += ToggleMenu;
+            _view.ButtonClicked += OnMenuButton;
 
             if (_testSources)
             {
@@ -129,6 +135,22 @@ namespace Uninarok.World.UI
 
         /// <summary>Alterna entre a forma compacta e a completa (FR-2). Antes do Start, nada.</summary>
         public void ToggleCompact() => _model?.ToggleCompact();
+
+        /// <summary>
+        /// Liga um botão do menu à sua janela (FR-8): o clique chama <paramref name="toggle"/>, e o tooltip mostra
+        /// <paramref name="shortcut"/> (nulo: sem atalho). Registrar de novo substitui; pode ser chamado antes do Start.
+        /// </summary>
+        public void Register(GameMenuButton button, Action toggle, string shortcut)
+        {
+            _menuToggles[(int)button] = toggle;
+            _menuShortcuts[(int)button] = shortcut;
+        }
+
+        // FR-7: o modelo grava a escolha; o LateUpdate redesenha.
+        void ToggleMenu() => _model.ToggleMenu();
+
+        // FR-8: botão sem registro não faz nada.
+        void OnMenuButton(GameMenuButton button) => _menuToggles[(int)button]?.Invoke();
 
         void Bind(WorldSession session)
         {
@@ -189,6 +211,8 @@ namespace Uninarok.World.UI
             if (_view != null)
             {
                 _view.CompactToggleRequested -= ToggleCompact;
+                _view.MenuToggleRequested -= ToggleMenu;
+                _view.ButtonClicked -= OnMenuButton;
                 _view.Remove();
             }
 
