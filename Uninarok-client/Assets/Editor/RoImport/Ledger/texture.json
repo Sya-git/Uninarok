@@ -1801,6 +1801,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/btn_friend_off.bmp",
+            "SourceHash": "ae69d3dc7f8648b2a01873441da37620de51a79bea597a9f9f3db951effa4a0b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/btn_friend_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/btn_friend_on.bmp",
+            "SourceHash": "0b724d1fd08800469002f309417498b3ec0caf69650b8978b84401ab9c7ec5d0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/btn_friend_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/btn_num0.bmp",
             "SourceHash": "5f4e98a2b3ac83c319e796bc24c0926363f42f290aed8bd9f7a59f470238617d",
             "Rules": 2,
@@ -2449,6 +2467,33 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/grp_leader.bmp",
+            "SourceHash": "493eacf658a83f4807a485eb7239c5f6ef99080e2c658897806c4efcf25dae63",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/grp_leader.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/grp_offline.bmp",
+            "SourceHash": "d96f0e6188153deee16ec344a60c404bbee3efaf812cb7f793f00b3c144537d0",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/grp_offline.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/grp_online.bmp",
+            "SourceHash": "36b142edff35e2f0dea295fe120c5c7a5e0e759c3b17c95245d5551fe689462d",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/grp_online.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/gze_bg_left.bmp",
             "SourceHash": "fb6608a5d7fb3655af165e0bd06be49d449102e8f057d8308bc3b3367dfe1799",
             "Rules": 2,
@@ -2548,6 +2593,114 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_01.bmp",
+            "SourceHash": "8fcaef5e0b2d72956a96a720588d652b35596e5abf2d0a959dca4da6bcc64b3a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_01.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_010.bmp",
+            "SourceHash": "6a846c84041c84ff43346968f6a1505ed207756012ae96b4dd92e0a916ecf70f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_010.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_010_a.bmp",
+            "SourceHash": "05dbe8023e2d417342b08eb523dbe774cdf9c4c14c76dbe44575b50f90b10e3f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_010_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_010_b.bmp",
+            "SourceHash": "223aaa85d45cd768516a9ac1fcc5e668a4586f407965730bc902409e99c96f9e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_010_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_01_a.bmp",
+            "SourceHash": "428431d5b345030afb19f04e604ae55de5785c701736e695a4ca3b78628ac615",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_01_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_01_b.bmp",
+            "SourceHash": "06ce825e1d32206b1fcd3d1d360173493a9e79e11c68b243fb03ca0de440c0e6",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_01_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_08.bmp",
+            "SourceHash": "62ee0cdb9a2068dfef38a13bfab2ef87850bac7062d0f887d14d52ed0df3f3b3",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_08.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_08_a.bmp",
+            "SourceHash": "b6bdb6fb5e87e3bd3bcac96e4496c0cf286149af43dd22ab540fbb88516679c5",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_08_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_08_b.bmp",
+            "SourceHash": "c4dc540b2c65c0f16116392b43fc091ef005948eb5bf508f63dfec65abc51241",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_08_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_09.bmp",
+            "SourceHash": "33595be195e8a6ceab6e4e2fa5c5ad7ef8353655b70939305823e5b44dc2643e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_09.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_09_a.bmp",
+            "SourceHash": "25e2fcb6533d37aa5e38dcd4b8198027ef0705988428586212869abcfa43d77a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_09_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/mesbtn_09_b.bmp",
+            "SourceHash": "369de1025c3e66905a25bb971e7f69f3fd1a09cd08a671321e3af4c969cdeb1a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/mesbtn_09_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/new_item.bmp",
             "SourceHash": "1d0e3c9c2c6e7213502b7d8af2fe37436013916b2afc3096130186b25a8609be",
             "Rules": 2,
@@ -2562,6 +2715,24 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/no_skill.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/party1.bmp",
+            "SourceHash": "73d5f02997a0a1ac46791450ee0cebb158c5897ccb8d61a481d0339ee1da2272",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/party1.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/party3.bmp",
+            "SourceHash": "205b31312b37f31569770296054c169cb3f9df166b9f1c77eec7cb4c5bd2b0a7",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/party3.png"
             ],
             "Dependencies": []
         },

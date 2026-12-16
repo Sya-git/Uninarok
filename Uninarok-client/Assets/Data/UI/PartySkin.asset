@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd830cb748d681b4e9098d3912c19e34, type: 3}
+  m_Name: PartySkin
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Social.PartySkin
+  LeaderMark: {fileID: 21300000, guid: ca8c3e8af5df4c84cbfd5ec4c445c120, type: 3}
+  OnlineMark: {fileID: 21300000, guid: f852c52bdd0b9c24ba3445fd682b30b8, type: 3}
+  OfflineMark: {fileID: 21300000, guid: 2f9fbad3ef3b632469d5f9b123b18afd, type: 3}
+  LockClosed: {fileID: 21300000, guid: 33caadba9dfca4542bf0926e7c7c5d11, type: 3}
+  LockOpen: {fileID: 21300000, guid: 3fbbf858cc1f40943bd8859b9772fd19, type: 3}
+  PartyTabOff: {fileID: 21300000, guid: f695334c85db76046a4a0e0d16559aa5, type: 3}
+  PartyTabOn: {fileID: 21300000, guid: eb55222a348630a4f8b541164844dda0, type: 3}
+  FriendTabOff: {fileID: 21300000, guid: bb9c2a450b99d5447bd5c2b0a2a6a5e9, type: 3}
+  FriendTabOn: {fileID: 21300000, guid: 99a304793aa91854facbacf077d329d6, type: 3}
+  CreateNormal: {fileID: 21300000, guid: a3583f65e785f794aa629b93117b1516, type: 3}
+  CreateOver: {fileID: 21300000, guid: 26540851a1caf344ca4a43815edfc0a9, type: 3}
+  CreatePressed: {fileID: 21300000, guid: 2516f4b28860d3b49a345762b349c7de, type: 3}
+  InviteNormal: {fileID: 21300000, guid: 2e6c5290643e68b498a43411a0d4334c, type: 3}
+  InviteOver: {fileID: 21300000, guid: 37a7c7b6f1e25e1499927905f65a05a9, type: 3}
+  InvitePressed: {fileID: 21300000, guid: 088076a4326b6c94ca9441f7c87b00ca, type: 3}
+  OptionsNormal: {fileID: 21300000, guid: 57fec28f22d2ee4408e05745a35cbccc, type: 3}
+  OptionsOver: {fileID: 21300000, guid: 6d4db0d3819a39d4d941e599975aa4c3, type: 3}
+  OptionsPressed: {fileID: 21300000, guid: 4677e5b3f89777e4bbea40e5eb49da23, type: 3}
+  LeaveNormal: {fileID: 21300000, guid: 330b792fc5a1de64ca973336723ce516, type: 3}
+  LeaveOver: {fileID: 21300000, guid: b77e9455d4318c34087e601d79dadd5b, type: 3}
+  LeavePressed: {fileID: 21300000, guid: 9d86cd3a6b2f6f14caeff33cfe07b041, type: 3}

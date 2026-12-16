@@ -79,7 +79,7 @@
 - [x] **T4.2** [core] (owner) Escrever `RoPartySkinImporterTests` (`grp_leader`, `grp_online`, `grp_offline`, `lock_dragwnd` e `unlock_dragwnd` convertem; imagem ausente fica nula sem erro; segunda execução idêntica) com `[Ignore("pending T4.3")]`. Usa o GRF do cliente. (FR-1)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T4.3** [core] (owner) Implementar a importação das imagens de plan §4.8 em `Data/UI/PartySkin.asset`, incluindo as de abas e botões; remover o `Ignore`. A arte de abas e botões ainda está em aberto (plan §9). (FR-1)
+- [x] **T4.3** [core] (owner) Implementar a importação das imagens de plan §4.8 em `Data/UI/PartySkin.asset`, incluindo as de abas e botões; remover o `Ignore`. A arte de abas e botões ainda está em aberto (plan §9). (FR-1)
   *Done when:* `RoPartySkinImporterTests` passam com o GRF presente e `Data/UI/PartySkin.asset` existe.
 
 ## Fase 5 (F5): Janela

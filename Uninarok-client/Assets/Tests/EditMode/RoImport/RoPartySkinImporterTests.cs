@@ -100,7 +100,7 @@ namespace Uninarok.RoImport.Tests
             foreach (var (name, get, file) in Table) AssertFilled(skin, name, get, file);
         }
 
-        [Test, Ignore("pending T4.3")] // (D)
+        [Test] // (D)
         public void RealClientImages_MarksAndLock_Convert_AndTheAssetIsSaved()
         {
             UseClientFiles(Table.Select(p => p.File));
@@ -110,7 +110,7 @@ namespace Uninarok.RoImport.Tests
             AssertEveryPieceFilled(AssetDatabase.LoadAssetAtPath<PartySkin>(AssetPath));
         }
 
-        [Test, Ignore("pending T4.3")] // (D)
+        [Test] // (D)
         public void MissingSource_LeavesThePieceNull_WithoutError()
         {
             string hidden = Basic + "grp_offline";
@@ -126,7 +126,7 @@ namespace Uninarok.RoImport.Tests
             }
         }
 
-        [Test, Ignore("pending T4.3")] // (D)
+        [Test] // (D)
         public void RealClientImages_SecondRun_IsIdentical()
         {
             UseClientFiles(Table.Select(p => p.File));
