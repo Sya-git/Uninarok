@@ -12,7 +12,7 @@ namespace Uninarok.World.Tests
             public bool MenuOpen { get; set; } = true;
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void Defaults_FullFormOpenMenuAndNoMark()
         {
             var model = new BasicInfoModel(new FakePrefs());
@@ -22,7 +22,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(model.NewItem);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void RememberedChoices_AreRead()
         {
             var model = new BasicInfoModel(new FakePrefs { Compact = true, MenuOpen = false });
@@ -31,7 +31,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(model.MenuOpen);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void ToggleCompact_SavesAtOnce()
         {
             var prefs = new FakePrefs();
@@ -47,7 +47,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(prefs.Compact);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void ToggleMenu_SavesAtOnce()
         {
             var prefs = new FakePrefs();
@@ -63,7 +63,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(prefs.MenuOpen);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void ItemArrived_MarksOnlyWithTheInventoryClosed()
         {
             var model = new BasicInfoModel(new FakePrefs());
@@ -75,7 +75,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(model.NewItem);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void InventorySeen_ClearsTheMarkUntilTheNextItem()
         {
             var model = new BasicInfoModel(new FakePrefs());
@@ -88,7 +88,7 @@ namespace Uninarok.World.Tests
             Assert.IsTrue(model.NewItem);
         }
 
-        [Test, Ignore("pending T1.4")]
+        [Test]
         public void Reset_ClearsTheMarkAndKeepsTheChoices()
         {
             var prefs = new FakePrefs { Compact = true, MenuOpen = false };

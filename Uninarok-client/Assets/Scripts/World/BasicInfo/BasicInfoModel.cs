@@ -1,30 +1,38 @@
-using System;
-
 namespace Uninarok.World
 {
     /// <summary>Estado da janela de informações básicas (SPEC-0025 FR-2, FR-7, FR-9; PLAN-0025 4.1).</summary>
     public sealed class BasicInfoModel
     {
-        public BasicInfoModel(IBasicInfoPrefs prefs) => throw new NotImplementedException();
+        private readonly IBasicInfoPrefs _prefs;
 
-        public bool Compact => throw new NotImplementedException();
+        public BasicInfoModel(IBasicInfoPrefs prefs)
+        {
+            _prefs = prefs;
+            Compact = prefs.Compact;
+            MenuOpen = prefs.MenuOpen;
+        }
+
+        public bool Compact { get; private set; }
 
         /// <summary>Alterna a forma e grava na hora.</summary>
-        public void ToggleCompact() => throw new NotImplementedException();
+        public void ToggleCompact() => _prefs.Compact = Compact = !Compact;
 
-        public bool MenuOpen => throw new NotImplementedException();
+        public bool MenuOpen { get; private set; }
 
         /// <summary>Alterna o menu e grava na hora.</summary>
-        public void ToggleMenu() => throw new NotImplementedException();
+        public void ToggleMenu() => _prefs.MenuOpen = MenuOpen = !MenuOpen;
 
-        public bool NewItem => throw new NotImplementedException();
+        public bool NewItem { get; private set; }
 
         /// <summary>Marca item novo só com o inventário fechado.</summary>
-        public void ItemArrived(bool inventoryOpen) => throw new NotImplementedException();
+        public void ItemArrived(bool inventoryOpen)
+        {
+            if (!inventoryOpen) NewItem = true;
+        }
 
-        public void InventorySeen() => throw new NotImplementedException();
+        public void InventorySeen() => NewItem = false;
 
         /// <summary>Outro personagem: tira a marca.</summary>
-        public void Reset() => throw new NotImplementedException();
+        public void Reset() => NewItem = false;
     }
 }
