@@ -73,6 +73,13 @@ namespace Uninarok.World.UI.Social
         public void AskInvite() =>
             _root.Dialogs.Input("Nome do jogador", false, InviteNameMaxLength, name => _party()?.Invite(name));
 
+        /// <summary>Fecha os dois formulários; a caixa de convite é do <see cref="UiDialogs"/>.</summary>
+        public void Close()
+        {
+            _root.Windows.Close(_create);
+            _root.Windows.Close(_options);
+        }
+
         void Create()
         {
             OwnParty party = _party();

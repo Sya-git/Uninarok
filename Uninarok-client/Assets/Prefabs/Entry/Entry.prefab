@@ -464,6 +464,7 @@ GameObject:
   - component: {fileID: 6989013972973485816}
   - component: {fileID: 1115822696227883459}
   - component: {fileID: 2962992306462066026}
+  - component: {fileID: 5711670794045022952}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -755,6 +756,30 @@ MonoBehaviour:
   Equipment: {fileID: 6989013972973485816}
   Inventory: {fileID: 4883560865562662678}
   Skills: {fileID: 8727219043342479992}
+  Party: {fileID: 5711670794045022952}
+--- !u!114 &5711670794045022952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9115160951793848006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1e6cbb6a05236428063570a18d0918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.Social.PartyBinder
+  World: {fileID: 6985866249090792734}
+  Ui: {fileID: 9179686401199735370}
+  Root: {fileID: 3765908307240943278}
+  Input: {fileID: 8002475460271704954}
+  Chat: {fileID: 6093235022215138240}
+  Style: {fileID: 7433441132597879392, guid: 89612bd381ea3da42abf7e4cb1307f77, type: 3}
+  Skin: {fileID: 11400000, guid: 93fea8f55a1148040bb80224c4219703, type: 2}
+  WindowTree: {fileID: 9197481963319205126, guid: 4eedba7c26cd8ac47818e7272c88e25f, type: 3}
+  RowTree: {fileID: 9197481963319205126, guid: 840f311382a60bf4fa29a35169709c6e, type: 3}
+  CreateTree: {fileID: 9197481963319205126, guid: 7e19f8ae4b6ad294a9879ac6f3efc923, type: 3}
+  OptionsTree: {fileID: 9197481963319205126, guid: 336b9bd76a8853f4abc0e0129d4caca0, type: 3}
 --- !u!1001 &7122307861016993572
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -40,6 +40,8 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset OptionsTree;  // UI/Social/PartyOptionsWindow.uxml
 
         PartyView _view;
+        // Nasce com a janela.
+        PartyForms _forms;
         InputAction _partyAction, _friendsAction;
         // Sessão cujos Invited e Requested estão assinados.
         WorldSession _listened;
@@ -66,6 +68,7 @@ namespace Uninarok.World.UI.Social
                 return;
             }
 
+            World.WorldLeft += OnWorldLeft;
             if (Chat != null) AddPlayerMenuOptions();
         }
 
@@ -76,7 +79,18 @@ namespace Uninarok.World.UI.Social
             if (_friendsAction != null && _friendsAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Friends);
         }
 
-        void OnDestroy() => Listen(null);
+        void OnDestroy()
+        {
+            Listen(null);
+            if (World != null) World.WorldLeft -= OnWorldLeft;
+        }
+
+        // PLAN-0031 5: outro personagem. A janela e as caixas saem pelo fluxo do UiWorldBinder.
+        void OnWorldLeft()
+        {
+            _forms?.Close();
+            UiContextMenu.Hide();
+        }
 
         // Só redesenha se a sessão ou uma das versões mudou (PartyView.Refresh).
         void LateUpdate()
@@ -212,8 +226,8 @@ namespace Uninarok.World.UI.Social
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
             if (Chat != null) _view.BindWhisperMark(Chat.OpenOnWhisper, on => Chat.OpenOnWhisper = on);
-            var forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
-            _view.BindForms(forms);
+            _forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
+            _view.BindForms(_forms);
             _view.BindLeave(ConfirmLeave);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
 
