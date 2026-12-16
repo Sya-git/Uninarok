@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Uninarok.World.Tests
 {
@@ -15,6 +16,21 @@ namespace Uninarok.World.Tests
             Assert.AreEqual((500, 5000, 150), (s.HoldRepeatMs, s.DeadMonsterLingerMs, s.WalkAnimationSpeed));
             Assert.AreEqual((500, 1.95f, 3.2f, 37.5f, 0.4f), (s.WalkCorrectionMs, s.ItemFallHeight, s.ItemRiseSpeed, s.ItemFallGravity, s.ItemShadowScale));
             Assert.IsFalse(s.WarpKeepsDirection);
+        }
+
+        // SPEC-0027 FR-20 (T5.8): a seção Talentos é desligada por padrão.
+        [Test]
+        public void FourthClassStats_IsFalseByDefault()
+        {
+            var s = ScriptableObject.CreateInstance<WorldSettings>();
+            try
+            {
+                Assert.IsFalse(s.FourthClassStats);
+            }
+            finally
+            {
+                Object.DestroyImmediate(s);
+            }
         }
     }
 }

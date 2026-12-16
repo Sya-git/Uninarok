@@ -154,7 +154,17 @@ namespace Uninarok.World.UI
             window?.Toggle(key, itemId, true, 0, default, false);
         }
 
-        void Describe(int key, in InventoryItem item) => DescriptionWindow()?.Toggle(key, item.ItemId, item.Identified, item.Refine,
+        /// <summary>
+        /// SPEC-0027 FR-6: a descrição do item do índice (o vestido, pedido pela janela Equipamentos), com a mesma chave do
+        /// inventário. Índice vazio ou sem sessão: nada.
+        /// </summary>
+        public void ShowDescriptionOf(ushort index)
+        {
+            WorldSession session = Session;
+            if (session != null && session.Inventory.TryGet(index, out var item)) Describe(index, in item);
+        }
+
+        void Describe(int key, in InventoryItem item) =>DescriptionWindow()?.Toggle(key, item.ItemId, item.Identified, item.Refine,
             item.Cards, item.Equippable && item.Type != AmmoType);
 
         // Nulo: ainda sem painel ou sem dados de item.

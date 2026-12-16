@@ -1,5 +1,6 @@
 using System;
 using Uninarok.Networking.Data;
+using Uninarok.Networking.Packets.In.Map;
 
 namespace Uninarok.World
 {
@@ -13,7 +14,11 @@ namespace Uninarok.World
         // enum status_point_types (PARAMETER_CHANGE.md, LONG_PARAMETER_CHANGE.md)
         internal const ushort VarBaseExp = 1, VarJobExp = 2, VarHp = 5, VarMaxHp = 6, VarSp = 7, VarMaxSp = 8, VarBaseLevel = 11,
                               VarSkillPoint = 12, VarNextBaseExp = 22, VarNextJobExp = 23, VarWeight = 24, VarMaxWeight = 25,
-                              VarJobLevel = 55, VarZeny = 20;
+                              VarJobLevel = 55, VarZeny = 20, VarStatusPoint = 9;
+
+        // Valores de combate (SPEC-0027 FR-9; PLAN-0027 E4)
+        internal const ushort VarAtk1 = 41, VarAtk2 = 42, VarMatk1 = 43, VarMatk2 = 44, VarDef1 = 45, VarDef2 = 46, VarMdef1 = 47,
+                              VarMdef2 = 48, VarHit = 49, VarFlee1 = 50, VarFlee2 = 51, VarCritical = 52, VarAspd = 53;
 
         /// <summary>Cor do peso no rodapé do inventário (SPEC-0026 FR-17).</summary>
         public enum WeightColour : byte { None, Orange, Red }
@@ -27,6 +32,13 @@ namespace Uninarok.World
         public long Weight, MaxWeight;
         /// <summary>Zeny do personagem (SPEC-0022 FR-15).</summary>
         public long Zeny;
+        /// <summary>Pontos de atributo disponíveis, como o servidor disse (SPEC-0027 FR-9).</summary>
+        public int StatusPoints;
+        /// <summary>
+        /// Valores de combate crus, com o nome da variável do servidor (SPEC-0027 FR-9). <see cref="Flee2"/> e
+        /// <see cref="Critical"/> já vêm divididos por 10; <see cref="Aspd"/> é o <c>amotion</c>.
+        /// </summary>
+        public int Atk1, Atk2, Matk1, Matk2, Def1, Def2, Mdef1, Mdef2, Hit, Flee1, Flee2, Critical, Aspd;
 
         /// <summary>(antes, depois), só quando um pacote aumenta o zeny; a carga inicial e o gasto não geram.</summary>
         public event Action<long, long> ZenyChanged;
@@ -82,6 +94,20 @@ namespace Uninarok.World
                 case VarWeight: return Set(ref Weight, value);
                 case VarMaxWeight: return Set(ref MaxWeight, value);
                 case VarZeny: return SetZeny(value);
+                case VarStatusPoint: return Set(ref StatusPoints, value);
+                case VarAtk1: return Set(ref Atk1, value);
+                case VarAtk2: return Set(ref Atk2, value);
+                case VarMatk1: return Set(ref Matk1, value);
+                case VarMatk2: return Set(ref Matk2, value);
+                case VarDef1: return Set(ref Def1, value);
+                case VarDef2: return Set(ref Def2, value);
+                case VarMdef1: return Set(ref Mdef1, value);
+                case VarMdef2: return Set(ref Mdef2, value);
+                case VarHit: return Set(ref Hit, value);
+                case VarFlee1: return Set(ref Flee1, value);
+                case VarFlee2: return Set(ref Flee2, value);
+                case VarCritical: return Set(ref Critical, value);
+                case VarAspd: return Set(ref Aspd, value);
                 default: return false;
             }
         }
@@ -100,6 +126,25 @@ namespace Uninarok.World
             }
         }
 
+        /// <summary>Pontos e valores de combate do <c>0x00BD</c>; os atributos e custos são do <c>OwnAttributes</c>.</summary>
+        internal void SetCombat(in STATUS_INITIAL p)
+        {
+            Set(ref StatusPoints, p.Points);
+            Set(ref Atk1, p.Atk);
+            Set(ref Atk2, p.Atk2);
+            Set(ref Matk1, p.Matk);
+            Set(ref Matk2, p.Matk2);
+            Set(ref Def1, p.Def);
+            Set(ref Def2, p.Def2);
+            Set(ref Mdef1, p.Mdef);
+            Set(ref Mdef2, p.Mdef2);
+            Set(ref Hit, p.Hit);
+            Set(ref Flee1, p.Flee);
+            Set(ref Flee2, p.Flee2);
+            Set(ref Critical, p.Crit);
+            Set(ref Aspd, p.Aspd);
+        }
+
         internal void SetAttackRange(int range) => Set(ref AttackRange, Math.Max(0, range));
 
         /// <summary>Another character or login: nothing of the old one counts.</summary>
@@ -108,6 +153,8 @@ namespace Uninarok.World
             Hp = MaxHp = Sp = MaxSp = BaseExp = JobExp = NextBaseExp = NextJobExp = 0;
             BaseLevel = JobLevel = SkillPoints = 0;
             Weight = MaxWeight = Zeny = 0;
+            StatusPoints = 0;
+            Atk1 = Atk2 = Matk1 = Matk2 = Def1 = Def2 = Mdef1 = Mdef2 = Hit = Flee1 = Flee2 = Critical = Aspd = 0;
             AttackRange = 1;
             Version++;
         }

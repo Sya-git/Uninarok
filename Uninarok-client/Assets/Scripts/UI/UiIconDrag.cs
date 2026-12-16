@@ -44,6 +44,9 @@ namespace Uninarok.UI
         VisualElement _panelRoot;
         bool _swallowClick;
 
+        // SPEC-0027 FR-6 (PLAN-0027 D16): o que está sendo arrastado, para quem destaca destinos; nulo sem arrasto.
+        internal object ActivePayload => _payload;
+
         internal UiIconDrag(VisualElement overlay)
         {
             _ghost = new VisualElement { name = "icon-drag-ghost", pickingMode = PickingMode.Ignore };

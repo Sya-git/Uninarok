@@ -1,0 +1,211 @@
+/* SPEC-0027 FR-1, FR-8, FR-9, FR-20 (PLAN-0027 4.9): a janela Atributos. Medidas em pixels de escala 1, sobre o fundo de 280x124
+   (w_statwin_bg), ou 280x224 com Talentos expandido (w_ex_statwin_bg). As classes --plain são o estilo sem a imagem. */
+
+/* Mínimo, e não fixo: não encolhe até o título quando minimizada e cresce com o fundo da skin. */
+.status-window {
+    min-width: 280px;
+}
+
+/* A janela não usa o rodapé; o fundo termina o desenho. */
+.status-window .ui-window__footer {
+    display: none;
+}
+
+.status-window .ui-window__content {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* ---- fundos ---- */
+.status-background0 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 103px;
+}
+
+.status-background {
+    width: 280px;
+    height: 124px;
+}
+
+.status-background--plain {
+    background-color: rgb(255, 255, 255);
+}
+
+.status-background--plain.status-background--expanded {
+    height: 224px;
+}
+
+/* ---- textos ---- */
+.status-text {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+}
+
+/* ---- linhas: seis faixas de 13 px a cada 16 px, as caixas do fundo ---- */
+.status-row {
+    position: absolute;
+    left: 0;
+    width: 103px;
+    height: 13px;
+}
+
+.status-cell {
+    position: absolute;
+    height: 13px;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.status-row--1 { top: 6px; }
+.status-row--2 { top: 22px; }
+.status-row--3 { top: 38px; }
+.status-row--4 { top: 54px; }
+.status-row--5 { top: 70px; }
+.status-row--6 { top: 86px; }
+
+/* ---- atributos: nome, valor e bônus na primeira caixa, + na segunda e custo na terceira ---- */
+.status-attribute__name {
+    position: absolute;
+    left: 6px;
+    top: 0;
+    width: 28px;
+    height: 13px;
+}
+
+.status-attribute__value {
+    position: absolute;
+    left: 35px;
+    top: 0;
+    width: 18px;
+    height: 13px;
+    -unity-text-align: middle-right;
+}
+
+.status-attribute__bonus {
+    position: absolute;
+    left: 54px;
+    top: 0;
+    width: 20px;
+    height: 13px;
+}
+
+.status-attribute__cost {
+    position: absolute;
+    left: 87px;
+    top: 0;
+    width: 14px;
+    height: 13px;
+    -unity-text-align: middle-center;
+}
+
+.status-raise {
+    position: absolute;
+    left: 75px;
+    top: 1px;
+    width: 11px;
+    height: 11px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-radius: 0;
+    border-color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.status-raise:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+/* Com as imagens btn_plus_* do StatusSkin. */
+.status-raise--skinned,
+.status-raise--skinned:hover {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgba(0, 0, 0, 0);
+}
+
+/* ---- combate, pontos e guild: duas colunas sobre os traços do fundo ---- */
+.status-cell--first {
+    left: 108px;
+    width: 81px;
+}
+
+.status-cell--second {
+    left: 194px;
+    width: 81px;
+}
+
+.status-cell--full {
+    left: 108px;
+    width: 167px;
+}
+
+.status-cell__name {
+    flex-shrink: 0;
+}
+
+.status-cell__value {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 3px;
+    overflow: hidden;
+    -unity-text-align: middle-right;
+}
+
+/* ---- Talentos (FR-20): rótulo e botão na faixa de baixo do fundo; a área, no bloco que o fundo expandido acrescenta ---- */
+.talents-label {
+    position: absolute;
+    left: 6px;
+    top: 106px;
+    height: 14px;
+}
+
+.talents-toggle {
+    position: absolute;
+    left: 58px;
+    top: 106px;
+    width: 14px;
+    height: 14px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.talents-toggle:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+.talents-area {
+    position: absolute;
+    left: 0;
+    top: 121px;
+    width: 280px;
+    height: 103px;
+}
+
+.talent__value {
+    position: absolute;
+    left: 35px;
+    top: 0;
+    width: 36px;
+    height: 13px;
+    -unity-text-align: middle-right;
+}

@@ -61,6 +61,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_DIRECTION = 0x009C;                 // in
         public const ushort ITEM_ENTRY = 0x009D;                     // in
         public const ushort ITEM_DISAPPEAR = 0x00A1;                 // in
+        public const ushort UNEQUIP_ITEM = 0x00AB;                   // out
         public const ushort DROP_ITEM_ACK = 0x00AF;                  // in
         public const ushort PARAMETER_CHANGE = 0x00B0;               // in
         public const ushort RESTART = 0x00B2;                        // out
@@ -70,6 +71,10 @@ namespace Uninarok.Networking.Packets
         public const ushort NPC_DIALOG_MENU = 0x00B7;                // in
         public const ushort NPC_MENU_CHOICE = 0x00B8;                // out
         public const ushort NPC_NEXT_REQUEST = 0x00B9;               // out
+        public const ushort STATUS_UP = 0x00BB;                      // out
+        public const ushort STATUS_UP_ACK = 0x00BC;                  // in
+        public const ushort STATUS_INITIAL = 0x00BD;                 // in
+        public const ushort STATUS_COST = 0x00BE;                    // in
         public const ushort EMOTION_REQUEST = 0x00BF;                // out
         public const ushort EMOTION = 0x00C0;                        // in
         public const ushort USER_COUNT_REQUEST = 0x00C1;             // out
@@ -109,6 +114,8 @@ namespace Uninarok.Networking.Packets
         public const ushort ATTACK_TOO_FAR = 0x0139;                 // in
         public const ushort ATTACK_RANGE = 0x013A;                   // in
         public const ushort ACTION_FAILURE = 0x013B;                 // in
+        public const ushort ARROW_EQUIP = 0x013C;                    // in
+        public const ushort STATUS_VALUE = 0x0141;                   // in
         public const ushort NPC_INPUT_NUMBER = 0x0142;               // in
         public const ushort NPC_NUMBER_ANSWER = 0x0143;              // out
         public const ushort NPC_CLOSE_REQUEST = 0x0146;              // out
@@ -132,6 +139,8 @@ namespace Uninarok.Networking.Packets
         public const ushort TABLE_MESSAGE = 0x0291;                   // in
         public const ushort COLOR_MESSAGE = 0x02C1;                  // in
         public const ushort TABLE_MESSAGE_TEXT = 0x02C2;              // in
+        public const ushort CONFIG_SET = 0x02D8;                     // out
+        public const ushort CONFIG_NOTIFY = 0x02DA;                  // in
         public const ushort AUTHENTICATION_ACCEPTED = 0x02EB;        // in
         public const ushort PROGRESS_BAR = 0x02F0;                   // in
         public const ushort PROGRESS_DONE = 0x02F1;                  // out

@@ -166,7 +166,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(size, HerculesPacketTable.Instance.GetLength((ushort)id), $"0x{id:X4} differs from the Hercules table");
         }
 
-        // 0x013C não tem struct: a janela o ignora, e só o tamanho da tabela importa (FR-4).
+        // Só a tabela: o struct ARROW_EQUIP (SPEC-0027) é conferido em EquipmentResultPackets_DeclareTheirSizes.
         [Test]
         public void EquipArrow_IsFourBytesInTheTable() => Assert.AreEqual(4, HerculesPacketTable.Instance.GetLength(0x013C));
 
@@ -242,5 +242,27 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0A6F, -1)]
         [TestCase(0x09CD, 8)]
         public void TableMessagePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        // SPEC-0027 (plano 4.1, T1.1): pacotes das janelas de equipamento e atributos.
+        [Test]
+        public void EquipmentRequestPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<UNEQUIP_ITEM>(0x00AB, 4);
+            AssertDeclared<STATUS_UP>(0x00BB, 5);
+            AssertDeclared<CONFIG_SET>(0x02D8, 10);
+        }
+
+        [Test]
+        public void StatusInitial_DeclaresItsSize() => AssertDeclared<STATUS_INITIAL>(0x00BD, 44);
+
+        [Test]
+        public void EquipmentResultPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<STATUS_UP_ACK>(0x00BC, 6);
+            AssertDeclared<STATUS_COST>(0x00BE, 5);
+            AssertDeclared<ARROW_EQUIP>(0x013C, 4);
+            AssertDeclared<STATUS_VALUE>(0x0141, 14);
+            AssertDeclared<CONFIG_NOTIFY>(0x02DA, 3);
+        }
     }
 }

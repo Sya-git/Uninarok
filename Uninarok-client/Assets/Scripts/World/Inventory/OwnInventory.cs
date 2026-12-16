@@ -41,6 +41,7 @@ namespace Uninarok.World
         readonly PacketHandler<USE_ITEM_ACK> _onUsed;
         readonly PacketHandler<EQUIP_ITEM_ACK> _onEquipped;
         readonly PacketHandler<UNEQUIP_ITEM_ACK> _onUnequipped;
+        readonly PacketHandler<ARROW_EQUIP> _onAmmoEquipped;
         readonly PacketHandler<ITEM_FAVORITE_ACK> _onFavorite;
         readonly PacketHandler<INVENTORY_EXPANSION_INFO> _onExpansion;
         readonly PacketHandler<OVERWEIGHT_PERCENT_INFO> _onOverweight;
@@ -63,6 +64,7 @@ namespace Uninarok.World
             _onUsed = OnUsed;
             _onEquipped = OnEquipped;
             _onUnequipped = OnUnequipped;
+            _onAmmoEquipped = OnAmmoEquipped;
             _onFavorite = OnFavorite;
             _onExpansion = OnExpansion;
             _onOverweight = OnOverweight;
@@ -131,10 +133,21 @@ namespace Uninarok.World
             TryRequest(index, out var item) && item.Usable && _client.Send(new USE_ITEM(index, _flow.Context.AccountId));
 
         /// <summary>Pede para vestir equipamento ou munição identificado, inteiro e não vestido (FR-10).</summary>
-        public bool Equip(ushort index) =>
-            TryRequest(index, out var item) && CanWear(item) && _client.Send(new EQUIP_ITEM(index, item.Location));
+        public bool Equip(ushort index) => TryGet(index, out var item) && Equip(index, item.Location);
 
-        /// <summary><see cref="Use"/> ou <see cref="Equip"/> conforme o tipo (FR-10).</summary>
+        /// <summary>
+        /// Pede para vestir no slot escolhido (SPEC-0027 FR-6): <paramref name="location"/> é um subconjunto da
+        /// <c>Location</c> do item. Falso: nada foi enviado.
+        /// </summary>
+        public bool Equip(ushort index, uint location) =>
+            TryRequest(index, out var item) && CanWear(item) && location != 0 && (location & ~item.Location) == 0 &&
+            _client.Send(new EQUIP_ITEM(index, location));
+
+        /// <summary>Pede para retirar um item vestido (SPEC-0027 FR-6). Falso: nada foi enviado.</summary>
+        public bool Unequip(ushort index) =>
+            TryRequest(index, out var item) && item.WornAt != 0 && _client.Send(new UNEQUIP_ITEM(index));
+
+        /// <summary><see cref="Use"/> ou <see cref="Equip(ushort)"/> conforme o tipo (FR-10).</summary>
         public bool Activate(ushort index) => Use(index) || Equip(index);
 
         /// <summary>Ativa o item de menor índice com esse id que se usa ou se veste agora (FR-20).</summary>
@@ -211,6 +224,7 @@ namespace Uninarok.World
             subscriptions.Add(_onUsed);
             subscriptions.Add(_onEquipped);
             subscriptions.Add(_onUnequipped);
+            subscriptions.Add(_onAmmoEquipped);
             subscriptions.Add(_onFavorite);
             subscriptions.Add(_onExpansion);
             subscriptions.Add(_onOverweight);
@@ -301,6 +315,20 @@ namespace Uninarok.World
         void OnUnequipped(in UNEQUIP_ITEM_ACK p)
         {
             if (p.Result == EquipSucceeded && TryGet(p.Index, out var item)) Change(item.With(wornAt: 0u));
+        }
+
+        // PLAN-0027 E2: a munição vestida só chega por aqui; a anterior não recebe 0x099A, então sai aqui.
+        void OnAmmoEquipped(in ARROW_EQUIP p)
+        {
+            if (!TryGet(p.Index, out var ammo)) return;
+            uint ammoSlot = EquipSlots.Mask(EquipSlot.Ammo);
+            foreach (var entry in _entries)
+            {
+                if (!entry.HasValue) continue;
+                var item = entry.GetValueOrDefault();
+                if (item.Index != p.Index && item.WornAt == ammoSlot) Change(item.With(wornAt: 0u));
+            }
+            Change(ammo.With(wornAt: ammoSlot));
         }
 
         void OnFavorite(in ITEM_FAVORITE_ACK p)

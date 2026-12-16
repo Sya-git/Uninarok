@@ -180,6 +180,7 @@ Problemas não relacionados percebidos durante o trabalho. Uma linha cada (arqui
 - (SPEC-0022 T5.5) `/help` lista os 67 emotes, um por linha; agrupar pede mudar o contrato do plan §4.4.
 - (SPEC-0023 T5.15, responsável, 2026-12-15) As imagens `basic_interface/btn_num*` e `btn_numr*` são do PIN do armazém, não do PIN de login: a janela do PIN de login (`PinView`, `RoFrontSkinImporter.AddPinPieces`, `FrontSkin.PinDigits*`/`PinReset*`) as usa por enquanto e deve trocar pelas teclas da referência do cliente original (quadradas, azul-claras, dígitos brancos); as imagens ficam para a janela do PIN do armazém.
 - Comandos `/` de dev em `docs/devtools-commands.md` (`/drop`, `/fx`, `/playsound` e família de som, `/music`, `/skills`, `/uisample`): pela regra do dono "`/` é release; dev usa `@` ou `#`", cada um ou vira comando de release ou muda de prefixo. Decidir um a um (apontado na SPEC-0043).
+- (SPEC-0027 Janela de equipamento e atributos T6.5; SPEC-0018 Base de janelas) `UiWindowManager` não tem `Remove`: uma janela descartada continua na lista, e criar outra com o mesmo id no mesmo `UiRoot` lança. Hoje o `EquipmentBinder` cria a `EquipBonusView` uma vez só.
 
 Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já têm a correção na spec (status Pendente); o código segue por `/sdd-spec NNNN --revise` e `/sdd-exec`.
 

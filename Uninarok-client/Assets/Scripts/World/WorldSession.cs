@@ -153,6 +153,7 @@ namespace Uninarok.World
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
             Chat = new OwnChat(this, client, _flow);
+            Attributes = new OwnAttributes(this, client, _flow);
             Rooms = new OwnChatRooms(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
@@ -205,6 +206,9 @@ namespace Uninarok.World
 
         /// <summary>O inventário do personagem próprio, mantido entre mapas (SPEC-0026 FR-6).</summary>
         public OwnInventory Inventory { get; }
+
+        /// <summary>Os atributos do personagem próprio e Exibir Equip, mantidos entre mapas (SPEC-0027 FR-8 a FR-10).</summary>
+        public OwnAttributes Attributes { get; }
 
         /// <summary>Os nomes das unidades do mapa, por pedido e cache (SPEC-0021 FR-7, FR-8).</summary>
         public UnitNames Names { get; }
@@ -434,6 +438,7 @@ namespace Uninarok.World
                     Skills.Reset(); // S1: o servidor reenvia 0x010F só ao entrar de novo no servidor de mapa
                     Hotkeys.Reset(); // SPEC-0020 H3: o 0x0B20 só vem no connect_new
                     Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
+                    Attributes.Reset(); // SPEC-0027: o 0x00BD vem de novo na entrada
                     Chat.Reset(); // SPEC-0022 FR-1: a troca de mapa mantém o histórico
                 }
             }
@@ -501,6 +506,7 @@ namespace Uninarok.World
             Names.Register(_subscriptions);
             NpcDialog.Register(_subscriptions);
             Inventory.Register(_subscriptions);
+            Attributes.Register(_subscriptions);
             Chat.Register(_subscriptions);
             Rooms.Register(_subscriptions);
         }

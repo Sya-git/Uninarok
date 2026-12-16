@@ -2413,6 +2413,24 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/basic_interface/equipwin_bg2.bmp",
+            "SourceHash": "f3c52c8325d773c157c00b2de3c118d2f0c8e1f5c26cd590e28a82a87b2ce6d8",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/equipwin_bg2.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/equipwin_special.bmp",
+            "SourceHash": "df065e685a79d140a1f6d4862d8045025495b402d3564839c3fbc84865d0b7dd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/equipwin_special.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/basic_interface/itemwin_mid.bmp",
             "SourceHash": "6f1bb74552e4d7e90a49dc04a9d411e95ea2bc104cd94cdaa0a6d1cc856bdb4f",
             "Rules": 2,
@@ -2535,6 +2553,15 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/basic_interface/skill_upbar_right.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/basic_interface/statwin0_bg.bmp",
+            "SourceHash": "09ee140a2b0f02845b26d3696188125a58faac73b46f7459bc196d1d973dc500",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/basic_interface/statwin0_bg.png"
             ],
             "Dependencies": []
         },
@@ -67488,6 +67515,159 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/empty_card_slot.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/bg.bmp",
+            "SourceHash": "763c526a9ff25f3d246507992403d2bbdd55ecd78c0c20b883c72e376e9b3200",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/bg.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category1_off.bmp",
+            "SourceHash": "97cdc3f7163b7f382e1fb5f727d3f77fcd82adb000589a30ff4232045eea5e1e",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category1_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category1_on.bmp",
+            "SourceHash": "4ab5a9e4def868cf00deaf6bd37c71d7239a55d51cd5b7b60938c85d70409f01",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category1_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category2_off.bmp",
+            "SourceHash": "b7948ac0bbba5c8aca92cbb460b9f06aac57fb9e293ad14772304c2271a9706a",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category2_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category2_on.bmp",
+            "SourceHash": "17799253405dc465ada9f344b2bb6368c9514c43e5438b710ab0d3434cf0e48b",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category2_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category3_off.bmp",
+            "SourceHash": "e63025e9553fdfa122c026e9006df181492b7ba46bf0b99a461df7cc076a48e4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category3_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category3_on.bmp",
+            "SourceHash": "dafe372bc04e06ddbc55069d72c109d4f4b6d6b4958a30a4d3909c8b81070abb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category3_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category4_off.bmp",
+            "SourceHash": "f324e1abfb7bcaed87597d926e3baf9e2a6446d75d1d2c84a24246d625436297",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category4_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category4_on.bmp",
+            "SourceHash": "4ea4eebcee1872aba89d5ad2afabdfcb25b957f3a59c21893184c8ac38ea00ad",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category4_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category5_off.bmp",
+            "SourceHash": "6e72a7fe769ec901f7e37ea3c9ff56418e71f324063b3eaf4f46c445dbbb6677",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category5_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category5_on.bmp",
+            "SourceHash": "cfb51355da0a5521f99f0ab8b58399876cf503ae1d4ced08992aa6c39ba69221",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category5_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category6_off.bmp",
+            "SourceHash": "f4b4c3e29f7bfb5e5ca890c0b0ff4503f6cc455ddd189143b3c5171e9a19c3cd",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category6_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category6_on.bmp",
+            "SourceHash": "baefb389632953f477d85f0e792b095fe56ed7106da52a7576c8f0d61846b413",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category6_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category7_off.bmp",
+            "SourceHash": "6f21eb1fce19246520be5e2a58a31940e1c1da288f107c783c7fa688843392a9",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category7_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_category7_on.bmp",
+            "SourceHash": "1e276dcb028184621a9b93efb42a1ebb02a06f7ad71897bc6c0f279c921fb9bb",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_category7_on.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_total_off.bmp",
+            "SourceHash": "51b87bcb688c5280226c0058700647d19a24c56f38ffee197ce1829ecd667edf",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_total_off.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/equipmentpropertieswnd/tab_total_on.bmp",
+            "SourceHash": "2cccc4904a9e1cc19f05b13b4678abd04e8b88b3e6f578ef2bdc919053fd514c",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/equipmentpropertieswnd/tab_total_on.png"
             ],
             "Dependencies": []
         },
@@ -147354,6 +147534,24 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/skilldelayinfo/btn_sd_pressed.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/statuswnd/w_ex_statwin_bg.bmp",
+            "SourceHash": "ff2dc666af1597b4fe982915b3b6c907f267a5bb557d959f0161544c13f52c62",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/statuswnd/w_ex_statwin_bg.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/statuswnd/w_statwin_bg.bmp",
+            "SourceHash": "0ba26a4248ec8bacee1e9962003e0099feb05688678a6313443637df87ced109",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/statuswnd/w_statwin_bg.png"
             ],
             "Dependencies": []
         },

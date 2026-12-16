@@ -1,6 +1,6 @@
 # PLAN-0027: Janela de equipamento e atributos
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: janelas, arrasto de ícone, `Esc` e input do [PLAN-0018](../0018-ui-windows/plan.md); inventário, descrição de item, `ItemDragPayload` e `UiResizer` do [PLAN-0026](../0026-inventory-window/plan.md); fronteiras em [ONDA-1.md](../ONDA-1.md) (normativo). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md) e [Packet-Implementation.md](../0001-networking-core/Packets/Packet-Implementation.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -83,6 +83,7 @@ Satisfaz FR-1 a FR-14 e FR-20. Nenhum assembly novo.
 | Assembly | Arquivo | Mudança |
 |---|---|---|
 | `Uninarok.Networking` | `Packets/In/Map/`, `Packets/Out/Map/`, `PacketIds.cs`, docs | §4.1 |
+| `Uninarok.UI` | `UiIconDrag.cs` | propriedade `internal` com o payload do arrasto ativo (§4.6, D16) |
 | `Uninarok.World` | `Inventory/OwnInventory.cs` | §4.2 |
 | | `Combat/OwnStatus.cs`; `Attributes/OwnAttributes.cs`, `AttributeKind.cs` (novos); `WorldSession.cs` | §4.3 |
 | | `Equipment/EquipSlot.cs`, `EquipmentWindowModel.cs`, `IEquipmentPrefs.cs` (novos) | §4.4 |
@@ -94,7 +95,7 @@ Satisfaz FR-1 a FR-14 e FR-20. Nenhum assembly novo.
 | | `InventoryBinder.cs` | método público de descrição por índice (§4.6) |
 | `Uninarok.RoImport.*` | `Editor/Ui/RoEquipmentSkinImporter.cs`, `Editor/Ui/RoStatusSkinImporter.cs`, `Editor/Ui/RoEquipBonusSkinImporter.cs` (novos) | §4.8 |
 | `Uninarok.World.View` | `WorldInputActions.inputactions` | ações `World/EquipmentWindow` (`Alt+Q`), `World/StatusWindow` (`Alt+A`) |
-| Assets | `UI/Equipment/` (`Equipment.uss`, `EquipmentWindow.uxml`, `EquipBonusWindow.uxml`); `UI/Status/` (`Status.uss`, `StatusWindow.uxml`); `Data/UI/EquipmentSkin.asset`, `StatusSkin.asset` e `EquipBonusSkin.asset` (gerados); cena `Bootstrap` | |
+| Assets | `UI/Equipment/` (`Equipment.uss`, `EquipmentWindow.uxml`, `EquipBonusWindow.uxml`); `UI/Status/` (`Status.uss`, `StatusWindow.uxml`); `Data/UI/EquipmentSkin.asset`, `StatusSkin.asset` e `EquipBonusSkin.asset` (gerados); prefab `Prefabs/Entry/Entry.prefab` (usado por `Login` e `Bootstrap`) | |
 | Docs | docs de pacote, `docs/editor-tools.md` | mesmo commit do código |
 
 `Uninarok.World.UI` já referencia `Uninarok.Units`; conferir na F4.
@@ -241,7 +242,7 @@ public sealed class EquipmentBinder : MonoBehaviour
 ```
 
 - **UXML (`EquipmentWindow.uxml`):** só as abas `Equip` e `Especial` (sem `Título` nem `Dano`, FR-1), a área do retrato (`Image`) e os 21 slots como `EquipSlotView` com nome fixo (`slot-head-top` etc.), em dois contêineres de aba; o fundo é `equipwin_bg2` na aba `Equip` e `equipwin_special` na aba `Especial` (troca de `backgroundImage` pela skin ao mudar de aba); o rodapé (caixa `Exibir Equip` / `Show Equip`, que **nasce desmarcada**, e botão `Bônus de Equip` com esse tooltip). Não há bloco de atributos aqui. O código leva o conteúdo e o rodapé à `UiWindow` (como o `InventoryView`) e só preenche textos.
-- **Slot:** ícone (`ItemIconCache`, com `Identified`) e nome (`ItemDatabase.FullName(id, identified, refine)`, que já traz `+7` e `[3]`). Os dois só são refeitos quando o item do slot muda (0 B por frame). - **Interações (FR-6):** duplo clique (`ClickEvent.clickCount == 2`) → `UnequipRequested(index)`; botão direito → `DescriptionRequested(index)`. Cada slot é `IUiDropTarget`: `Accepts` = `payload is ItemDragPayload` e `model.Accepts(item, slot)`; `Drop` → `EquipRequested(index, slot)`. Com um arrasto de `ItemDragPayload` ativo, a vista destaca (classe `equip-slot--target`) os slots em que `Accepts` vale; o destaque some ao soltar ou cancelar (observado por `UiRoot.Drag`; se não houver evento, a vista compara o estado de arrasto em `Refresh`, sem alocar).
+- **Slot:** ícone (`ItemIconCache`, com `Identified`) e nome (`ItemDatabase.FullName(id, identified, refine)`, que já traz `+7` e `[3]`). Os dois só são refeitos quando o item do slot muda (0 B por frame). - **Interações (FR-6):** duplo clique (`ClickEvent.clickCount == 2`) → `UnequipRequested(index)`; botão direito → `DescriptionRequested(index)`. Cada slot é `IUiDropTarget`: `Accepts` = `payload is ItemDragPayload` e `model.Accepts(item, slot)`; `Drop` → `EquipRequested(index, slot)`. Com um arrasto de `ItemDragPayload` ativo, a vista destaca (classe `equip-slot--target`) os slots em que `Accepts` vale; o destaque some ao soltar ou cancelar. A vista lê `UiRoot.Drag` por uma propriedade `internal` só de leitura, o payload do arrasto ativo (nulo sem arrasto), e compara o valor em `Refresh`, sem alocar (D16).
 - **Binder:** `EquipRequested` → `inventory.Equip(index, EquipSlots.Mask(slot))`; `UnequipRequested` → `inventory.Unequip`; `DescriptionRequested` → `InventoryBinder.ShowDescriptionOf(index)` (método público novo que chama o `Describe(index, in item)` existente, mesma `key` do inventário); `BonusClicked` → abre ou fecha a `EquipBonusView` (§4.7); `ShowEquipChanged` → `Attributes.SetShowEquip`.
 - **Teclas (FR-1):** ação `World/EquipmentWindow` (`Alt+Q`), `OneModifier` Alt, lida com `Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed`; abre ou fecha só a janela `Equipamentos`. A tecla `Alt+A` é do `StatusBinder` (§4.9). A hotbar já ignora letras com `Alt` (0020 D6); sem conflito com as teclas das specs existentes.
 - **Minimizar (FR-1, FR-11):** `ShowMinimize = true`; `MinimizeClicked` → `ToggleCollapsed` (usa `UiWindow.Collapsed` da 0026). Aba e minimizado vão a `IEquipmentPrefs` na hora da mudança.
@@ -272,7 +273,7 @@ public sealed class EquipBonusView : IDisposable
 - **Janela (FR-13):** `UiWindow` "Bônus de Equip", `ShowMinimize = false`, posição lembrada pela base (id `equipment.bonus`), segue a SPEC-0018. Moldura, abas e a área da lista em `EquipBonusWindow.uxml`; o fundo é o `bg` do original (§4.8).
 - **Abas (FR-14):** oito elementos verticais por nome (`tab-0` a `tab-7`), com a imagem ligada ou desligada. `SelectTab` liga a escolhida e desliga a anterior (troca as classes `tab--on`/`tab--off` e o `backgroundImage` pela skin); a primeira (`Tud`) nasce ligada. Sem conteúdo por aba.
 - **Lista (FR-13):** um `ListView` do UI Toolkit com `itemsSource` vazio e rolagem. O `makeItem` devolve um `Label` (nunca chamado enquanto vazio). Motivo do `ListView`: é o contêiner que a lista futura vai usar (D7); hoje só ocupa a área e mostra a rolagem quando houver itens.
-- **Redimensionar (FR-13):** `UiResizer` (0026) pela alça no canto inferior direito, `cell = (1, 1)` (passo de 1 px), mínimo e máximo em pixels. Ao fim do arrasto grava `style.width/height` da janela e `IEquipBonusPrefs`. Na criação, aplica o tamanho lembrado (0 = o tamanho do fundo). A base reenquadra a janela na tela quando ela cresce.
+- **Redimensionar (FR-13):** `UiResizer` (0026) pela alça no canto inferior direito, `cell = (1, 1)` (passo de 1 px), mínimo e máximo em pixels. Ao fim do arrasto grava `style.width/height` da janela e `IEquipBonusPrefs`. Na criação, aplica o tamanho lembrado. Sem valor lembrado (0), a largura é a do fundo e a altura é a maior entre a do fundo e a necessária para as oito abas em tamanho original, com o fundo esticado; essa altura é também o mínimo do `UiResizer` (D18). A base reenquadra a janela na tela quando ela cresce.
 - **Botão (FR-12):** `EquipmentView.BonusClicked` → o `EquipmentBinder` abre ou fecha a janela (`windows.Open/Close`). A janela nasce no primeiro clique; fecha com o mundo (`CloseAll` da base) e pelo `Esc` como "janela da frente".
 - **Prefs:** `PlayerPrefsEquipBonusPrefs`, chaves `Uninarok.EquipBonus.Width/Height`; valor ilegível ou fora da faixa: padrão e um `LogWarning`.
 
@@ -288,7 +289,7 @@ Skins são `ScriptableObject` gerados por importador no molde do `RoInventorySki
 | Aba `Tud` | `tab_total_on.bmp`, `tab_total_off.bmp` | `TabOn[0]`, `TabOff[0]` |
 | Abas `Atb` a `Etc` | `tab_category1_on/off.bmp` a `tab_category7_on/off.bmp` | `TabOn[1..7]`, `TabOff[1..7]` |
 
-  A associação `category1..7` → `Atb`, `Bon`, `Bat`, `Efe`, `Raç`, `Hab`, `Etc` é pela ordem numérica; conferir contra a captura do original na tarefa visual (R1). A alça de redimensionar usa a peça da `InventorySkin`/`UiSkin` já existente; não há peça própria na pasta.
+  A associação `category1..7` → `Atb`, `Bon`, `Bat`, `Efe`, `Raç`, `Hab`, `Etc` é pela ordem numérica; conferir contra a captura do original na tarefa visual (R1). A pasta não tem peça de alça: o importador do bônus converte a mesma imagem do inventário (`btn_comparison_resize`) para o campo `ResizeHandle` da `EquipBonusSkin` (D17); peça nula → alça simples do uss.
 - As imagens abaixo foram **decididas pelo responsável** (não há mais candidatas). Pasta-base: `Assets/Editor/GRF Resources~/data/texture/유저인터페이스/`, lida só pelo GRF (`session.Context.Texture`).
 
 | Skin / importador | Peça | Arquivo | Campo |
@@ -407,7 +408,7 @@ F1 a F4 entregam FR-1 a FR-7, FR-10 e FR-11 (`Equipamentos`); F5 entrega FR-8, F
 - **SPEC-0038 (quebrado):** nada de `0x02BB` ou `Damaged` aqui; a 0038 trata o que precisar.
 - **SPEC-0037:** o nome da guild vem do `UnitNames`; ela pode trocar a fonte pelo `0x02F7`.
 - **SPEC-0022:** ao migrar os atalhos, inclui `Alt+Q` e `Alt+A` em `ShortcutsAllowed` (já é o que o binder lê).
-- **Arquivos compartilhados** (ONDA-1 §9): `PacketIds.cs`, `INDEX.md`, `WorldSession.cs` (3 linhas), `OwnStatus.cs`, `.inputactions`, `InventoryBinder.cs` (só F4), cena `Bootstrap` (só F7; os dois binders entram juntos).
+- **Arquivos compartilhados** (ONDA-1 §9): `PacketIds.cs`, `INDEX.md`, `WorldSession.cs` (3 linhas), `OwnStatus.cs`, `.inputactions`, `InventoryBinder.cs` (só F4), prefab `Entry` (só F7; os dois binders entram juntos).
 - Docs no mesmo commit do código: pacotes e `editor-tools.md`.
 
 ## 8. Decisões
@@ -430,6 +431,9 @@ F1 a F4 entregam FR-1 a FR-7, FR-10 e FR-11 (`Equipamentos`); F5 entrega FR-8, F
 | D13 | `Talentos` com doze rótulos estáticos no UXML, valor `0`, estado expandido em `IStatusPrefs` (FR-20, spec §3) | Ligar a `OwnAttributes` ou criar modelo de 4ª classe: os valores não funcionam nesta spec e o contrato seria especulativo |
 | D15 | Opção `WorldSettings.FourthClassStats` (bool, falso), lida pelo `StatusBinder` e passada ao `StatusWindowModel` na criação (FR-20) | Avaliados os `ScriptableObject` de configuração existentes (`UiSettings`, `ChatSettings`, `TargetUiSettings`, `CombatSettings`, `SkillSettings`): `UiSettings` é só escala da interface; `WorldSettings` já guarda as regras do servidor/cliente (grupos "Server rules"/"Client rules") e chega ao binder por `WorldBootstrap.Settings`. Rejeitados: `PlayerPrefs` (é escolha do projeto/servidor, não do jogador, e FR-11 é só estado de janela); constante ou `#if` (exigiria recompilar); asset novo só para um bool; ler do servidor (o pacote não diz se a 4ª classe existe) |
 | D14 | `EquipmentSkin` e `StatusSkin` separadas, com imagens fixadas pelo responsável | Uma skin só: ciclos de importação e janelas independentes; manter candidatas "a conferir": o responsável já decidiu |
+| D16 | `UiIconDrag` (SPEC-0018) ganha uma propriedade `internal` só de leitura com o payload do arrasto ativo, lida pela `EquipmentView` para o destaque (FR-6); decisão do responsável em 2026-12-15 | Eventos de início e fim de arrasto no `UiIconDrag`: mexem mais num componente comum; entregar sem destaque: deixaria o FR-6 parcial |
+| D17 | A alça de redimensionar do `Bônus de Equip` vem de `EquipBonusSkin.ResizeHandle`, convertida de `btn_comparison_resize` pelo importador do bônus; decisão do responsável em 2026-12-15 | Passar a `InventorySkin` à `EquipBonusView` e ao binder: muda a assinatura e acopla à skin do inventário; alça só em uss: perde a imagem original. A `UiSkin` não tem essa peça |
+| D18 | A janela `Bônus de Equip` abre com altura suficiente para as oito abas em tamanho original (o fundo de 280x200 é esticado), e essa é a altura mínima; decisão do responsável em 2026-12-15 | Abrir em 280x200 como o sprite: as abas (272 px no total) encolhem e distorcem; sobrepor as abas: esconde parte dos rótulos das imagens |
 
 **Nota (revisão da spec, 2026-12-15, equipamento e atributos em duas janelas e FR-20):** `Equipamentos` e `Atributos` viraram janelas independentes (FR-1); saíram de `EquipmentWindowModel` o `AttributesVisible` e do `EquipmentView` os eventos/valores de atributos, que foram para `StatusWindowModel`/`StatusView`/`StatusBinder` (§4.9); o `Alt+A` virou abre/fecha simples (antes alternava a visibilidade do bloco). Fases renumeradas (F5 `Atributos`, F6 `Bônus`, F7 cena). Prefs por janela (FR-11); guild do próprio (FR-9); `Show Equip` já nascia desmarcado (FR-10). Alternativa rejeitada: manter o bloco de atributos dentro de `Equipamentos` com visibilidade alternável (D11).
 

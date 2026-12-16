@@ -11,7 +11,7 @@
 | **Verificado** | ID e tamanho conferem com a tabela de comprimentos do Hercules 2026.09 para PACKETVER 20220406; layout de `packets_struct.h` e `clif.cpp` `clif_inventoryStart` (verificado em 2026-12-13, SPEC-0026 T1.2). Captura: não |
 | **Aloca** | não |
 
-**Uso no Hercules:** A cada `LoadEndAck`, refresh e reparo o servidor envia, nesta ordem: `0x0B08`, [INVENTORY_LIST_NORMAL](INVENTORY_LIST_NORMAL.md), [`0x013C`](AMMO_EQUIPPED.md), [INVENTORY_LIST_EQUIP](INVENTORY_LIST_EQUIP.md) e [`0x0B0B`](INVENTORY_END.md). Lista vazia é omitida. Também abre as listas do carrinho e do armazém.
+**Uso no Hercules:** A cada `LoadEndAck`, refresh e reparo o servidor envia, nesta ordem: `0x0B08`, [INVENTORY_LIST_NORMAL](INVENTORY_LIST_NORMAL.md), [`0x013C`](ARROW_EQUIP.md), [INVENTORY_LIST_EQUIP](INVENTORY_LIST_EQUIP.md) e [`0x0B0B`](INVENTORY_END.md). Lista vazia é omitida. Também abre as listas do carrinho e do armazém.
 
 **Descrição:** Começo das listas de um inventário.
 

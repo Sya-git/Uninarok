@@ -5,6 +5,7 @@ namespace Uninarok.World
     /// <summary>
     /// The server's and the client's rule values of the world (PLAN-0010 3, 4.2; SPEC-0010 §6): Hercules's defaults, one setting
     /// each. <c>Settings/World/WorldSettings.asset</c>.
+    /// <c>FourthClassStats</c> é uma opção do projeto, não do jogador, falsa por padrão; a mudança vale na próxima execução, sem recarga a quente (SPEC-0027 R7).
     /// </summary>
     [CreateAssetMenu(menuName = "Uninarok/World Settings", fileName = "WorldSettings")]
     public sealed class WorldSettings : ScriptableObject
@@ -42,6 +43,8 @@ namespace Uninarok.World
         [Min(0f)] public float ItemClickAreaPx = 50f;
         [Tooltip("O círculo no chão que segue o mouse ao mirar uma skill de chão; melhoria de conforto, desligada (SPEC-0015 FR-2).")]
         public bool AimGroundMarker;
+        [Tooltip("Habilita a seção Talentos (atributos de 4ª classe) na janela Atributos; desligada para servidor anterior à 4ª classe (SPEC-0027 FR-20).")]
+        public bool FourthClassStats;   // false por padrão
 
         /// <summary>The limits of a walk request (PLAN-0010 4.4).</summary>
         public WalkRules WalkRules => new WalkRules(MaxWalkPath, MaxWalkPathObstructed);
