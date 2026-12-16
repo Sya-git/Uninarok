@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **How to use this file**
 - As fases seguem as fases F1 a F7 do plan §7 (`Tn.m`, em que `n` é a fase). A F5 (`Atributos`) depende só da F2 e pode andar em paralelo com a F4; a ordem do arquivo é a sugerida.
