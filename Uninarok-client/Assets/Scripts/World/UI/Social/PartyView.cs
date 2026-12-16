@@ -6,9 +6,10 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-1, FR-4, FR-8, FR-11; PLAN-0031 4.5. A janela de grupo e amigos na tela: título, regras, linhas, abas,
-    // redimensionamento. Só lê o estado; redesenha quando a Version muda, e textos só são montados quando mudam. A hierarquia
-    // vem de PartyWindow.uxml e PartyRow.uxml. Thread principal.
+    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14, FR-15; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
+    // regras, linhas, abas, cadeado, redimensionamento e o duplo clique nas linhas. Só lê o estado; redesenha quando a
+    // Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml e PartyRow.uxml. Thread
+    // principal.
     internal sealed class PartyView
     {
         public const string WindowId = "party";
@@ -25,11 +26,13 @@ namespace Uninarok.World.UI.Social
             public VisualElement Root, Mark, Hp, Fill;
             public Label Name, Map, HpText;
             public int ShownHp = -1, ShownMaxHp = -1;
+            public bool Online;
         }
 
         readonly PartyPrefs _prefs;
         readonly PartySkin _skin;
         readonly VisualTreeAsset _rowTree;
+        readonly Action<string> _openWhisper;
         readonly VisualElement _body, _rules, _actions;
         readonly ScrollView _list;
         readonly Button _partyTab, _friendsTab;
@@ -42,11 +45,12 @@ namespace Uninarok.World.UI.Social
         PartyTab? _shownTab;
 
         public PartyView(UiRoot root, PartyPrefs prefs, PartySkin skin, StyleSheet style, VisualTreeAsset windowTree,
-            VisualTreeAsset rowTree)
+            VisualTreeAsset rowTree, Action<string> openWhisper)
         {
             _prefs = prefs;
             _skin = skin;
             _rowTree = rowTree;
+            _openWhisper = openWhisper;
 
             Window = new UiWindow(WindowId, "Party", root.Skin);
             Window.AddToClassList("party-window");
@@ -74,7 +78,9 @@ namespace Uninarok.World.UI.Social
             _friendsTab.clicked += () => SelectTab(PartyTab.Friends);
 
             if (skin != null) ApplySkin(footer);
-            ApplyLock(footer.Q<Button>("party-lock"));
+            Button lockButton = footer.Q<Button>("party-lock");
+            lockButton.clicked += () => ToggleLock(lockButton);
+            ApplyLock(lockButton);
 
             _size = new Vector2Int(Stored(prefs.Columns, MinColumns, MaxColumns, DefaultColumns),
                 Stored(prefs.Rows, MinRows, MaxRows, DefaultRows));
@@ -131,6 +137,7 @@ namespace Uninarok.World.UI.Social
                 row.Root.RemoveFromClassList("party-row--friend");
                 row.Root.RemoveFromClassList("party-row--online");
                 row.Root.EnableInClassList("party-row--offline", !member.Online);
+                row.Online = member.Online;
                 row.Name.text = member.Name;
                 row.Map.text = member.Map;
                 SetMark(row.Mark, member.Leader ? LeaderClass : null, _skin != null ? _skin.LeaderMark : null);
@@ -151,6 +158,7 @@ namespace Uninarok.World.UI.Social
                 row.Root.AddToClassList("party-row--friend");
                 row.Root.RemoveFromClassList("party-row--offline");
                 row.Root.EnableInClassList("party-row--online", friend.Online);
+                row.Online = friend.Online;
                 row.Name.text = friend.Name;
                 SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass,
                     _skin == null ? null : friend.Online ? _skin.OnlineMark : _skin.OfflineMark);
@@ -167,7 +175,7 @@ namespace Uninarok.World.UI.Social
             {
                 VisualElement element = _rowTree.CloneTree().Q("party-row");
                 _list.Add(element);
-                _rows.Add(new Row
+                var row = new Row
                 {
                     Root = element,
                     Mark = element.Q("party-row-mark"),
@@ -176,7 +184,9 @@ namespace Uninarok.World.UI.Social
                     Hp = element.Q("party-row-hp"),
                     Fill = element.Q("party-row-hp-fill"),
                     HpText = element.Q<Label>("party-row-hp-text"),
-                });
+                };
+                element.RegisterCallback<ClickEvent>(evt => OnRowClick(row, evt));
+                _rows.Add(row);
             }
 
             Show(_rows[index].Root, true);
@@ -186,6 +196,14 @@ namespace Uninarok.World.UI.Social
         void HideFrom(int index)
         {
             for (int i = index; i < _rows.Count; i++) Show(_rows[i].Root, false);
+        }
+
+        // FR-14, FR-15: o duplo clique num nome online abre a conversa 1:1, a não ser com o cadeado fechado. A linha é
+        // reaproveitada: o nome e o estado valem na hora do clique.
+        void OnRowClick(Row row, ClickEvent evt)
+        {
+            if (evt.button != 0 || evt.clickCount != 2 || _prefs.Locked || !row.Online) return;
+            _openWhisper(row.Name.text);
         }
 
         static void SetHp(Row row, bool shown, int hp, int maxHp)
@@ -237,6 +255,12 @@ namespace Uninarok.World.UI.Social
 
         void SkinAction(string name, Sprite normal, Sprite over, Sprite pressed) =>
             UiSkin.ApplyStates(_actions.Q(name), "ui-button--skinned", normal, over, pressed);
+
+        void ToggleLock(Button button)
+        {
+            _prefs.Locked = !_prefs.Locked;
+            ApplyLock(button);
+        }
 
         void ApplyLock(Button button)
         {

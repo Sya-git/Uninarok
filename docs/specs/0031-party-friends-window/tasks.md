@@ -93,7 +93,7 @@
 - [x] **T5.3** [core] Criar `PartyBinder` (classe, sem cena) e `PartyPrefs` (PlayerPrefs `Uninarok.party.*`), `PartyView` (título, linhas, atualização só quando `Version` muda), `UiWindow("party")` registrada no `UiWindowManager`, abas, `UiResizer` com mínimo e máximo fixos e `UiDragMover` com a chave `Uninarok.UI.Window.party` (plan §4.5); remover o `Ignore` do bloco base. (FR-1, FR-4, FR-8, FR-11)
   *Done when:* os casos do bloco base de `PartyWindowPlayTests` passam.
 
-- [ ] **T5.4** [core] Implementar o cadeado (`locked`, linhas travadas) e o duplo clique em nome de grupo ou amigo online chamando `ChatBinder.OpenWhisper(nome)`; remover os `Ignore` correspondentes. (FR-14, FR-15)
+- [x] **T5.4** [core] Implementar o cadeado (`locked`, linhas travadas) e o duplo clique em nome de grupo ou amigo online chamando `ChatBinder.OpenWhisper(nome)`; remover os `Ignore` correspondentes. (FR-14, FR-15)
   *Done when:* com o cadeado fechado, o duplo clique repetido num membro não abre conversa, e o duplo clique num amigo online abre a conversa (casos de `PartyWindowPlayTests`).
 
 - [ ] **T5.5** [core] Implementar o alvo armado na linha de membro online: com `SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`, o clique chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado, sem contar para o duplo clique (plan §4.6); remover o `Ignore`. (FR-16)

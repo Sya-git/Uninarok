@@ -64,9 +64,14 @@ namespace Uninarok.World.UI.Social
             windows.Open(_view.Window);
         }
 
+        void OpenWhisper(string name)
+        {
+            if (Chat != null) Chat.OpenWhisper(name);
+        }
+
         void CreateWindow(UiWindowManager windows)
         {
-            _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree);
+            _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

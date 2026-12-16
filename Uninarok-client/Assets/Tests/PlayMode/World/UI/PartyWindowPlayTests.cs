@@ -231,7 +231,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- cadeado e duplo clique (FR-14, FR-15) ----
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator Lock_TheButtonToggles_AndIsRemembered()
         {
             yield return InGameWithParty();
@@ -248,7 +248,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(PartyWindow.Q("party-lock").ClassListContains("party-lock--on"));
         }
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator DoubleClick_OnAPartyMember_OpensTheConversation_AndASingleClickDoesNot()
         {
             yield return InGameWithParty();
@@ -262,7 +262,7 @@ namespace Uninarok.World.PlayTests
             AssertTalkingWith(BobName);
         }
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator DoubleClick_OnAFriend_OpensOnlyWhenOnline()
         {
             yield return InGameWithParty();
@@ -277,7 +277,7 @@ namespace Uninarok.World.PlayTests
             AssertTalkingWith(BobName);
         }
 
-        [UnityTest, Ignore("pending T5.4")]
+        [UnityTest]
         public IEnumerator Lock_Closed_RepeatedDoubleClickOnAMember_OpensNothing()
         {
             yield return InGameWithParty();
