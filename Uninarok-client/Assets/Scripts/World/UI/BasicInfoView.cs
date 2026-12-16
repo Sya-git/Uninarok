@@ -6,7 +6,7 @@ using Uninarok.UI;
 namespace Uninarok.World.UI
 {
     /// <summary>
-    /// A janela de informações básicas e o menu na tela (SPEC-0025 FR-1, FR-3 a FR-7; PLAN-0025 4.4): um bloco da
+    /// A janela de informações básicas e o menu na tela (SPEC-0025 FR-1, FR-3 a FR-7, FR-9; PLAN-0025 4.4): um bloco da
     /// <see cref="UiRoot.HudLayer"/>, fora do <see cref="UiWindowManager"/> (o Esc não o fecha). Desenha o
     /// <see cref="BasicInfoModel"/>, o <see cref="OwnStatus"/> e a identidade, e avisa por evento os pedidos. A hierarquia vem
     /// de BasicInfo.uxml; peça de skin nula: o estilo simples de BasicInfo.uss. Sem mudança, <see cref="Refresh"/> só compara
@@ -22,6 +22,7 @@ namespace Uninarok.World.UI
         const string PlainFillClass = "basic-info__fill--plain";
         const string OrangeClass = "basic-info__weight--orange";
         const string RedClass = "basic-info__weight--red";
+        const string AlertClass = "menu-button--alert";
 
         // Os nomes dos botões no UXML, no índice do valor de GameMenuButton.
         static readonly string[] ButtonNames =
@@ -41,6 +42,7 @@ namespace Uninarok.World.UI
         readonly Button _arrow;
         readonly ImageButton _arrowImages;
         readonly Button[] _menuButtons = new Button[GameMenuButtons.Count];
+        readonly ImageButton[] _menuImages = new ImageButton[GameMenuButtons.Count];   // nulo: botão sem imagem
         readonly HotbarTooltip _tooltip;
 
         BasicInfoModel _model;
@@ -51,7 +53,7 @@ namespace Uninarok.World.UI
         bool _identityChanged;
 
         // O que está na tela; o texto só é montado de novo quando o valor muda.
-        int _shownCompact, _shownMenuOpen, _shownStatusVersion, _shownOverweight;
+        int _shownCompact, _shownMenuOpen, _shownStatusVersion, _shownOverweight, _shownAlerts;   // um bit por botão
         long _shownHp, _shownMaxHp, _shownSp, _shownMaxSp, _shownWeight, _shownMaxWeight, _shownZeny;
         int _shownBaseLevel, _shownJobLevel, _shownBaseExp, _shownJobExp;
 
@@ -122,7 +124,7 @@ namespace Uninarok.World.UI
                 var kind = (GameMenuButton)i;
                 Button button = _menu.Q<Button>("menu-" + ButtonNames[i]);
                 button.clicked += () => ButtonClicked?.Invoke(kind);
-                SkinButton(button, skin, i);
+                _menuImages[i] = SkinButton(button, skin, i);
                 _menuButtons[i] = button;
                 SetShortcut(kind, null);
                 button.RegisterCallback<PointerEnterEvent>(evt => _tooltip.Show(button.tooltip, evt.position));
@@ -150,7 +152,7 @@ namespace Uninarok.World.UI
             _status = status ?? throw new ArgumentNullException(nameof(status));
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
 
-            _shownCompact = _shownMenuOpen = _shownStatusVersion = _shownOverweight = -1;
+            _shownCompact = _shownMenuOpen = _shownStatusVersion = _shownOverweight = _shownAlerts = -1;
             _shownHp = _shownMaxHp = _shownSp = _shownMaxSp = _shownWeight = _shownMaxWeight = _shownZeny = long.MinValue;
             _shownBaseLevel = _shownJobLevel = _shownBaseExp = _shownJobExp = int.MinValue;
             _identityChanged = true;
@@ -214,6 +216,8 @@ namespace Uninarok.World.UI
                 _shownMenuOpen = menuOpen;
                 ApplyMenu(_model.MenuOpen);
             }
+
+            DrawAlerts();
 
             bool identityChanged = _identityChanged;
             _identityChanged = false;
@@ -317,6 +321,34 @@ namespace Uninarok.World.UI
             _weight.EnableInClassList(RedClass, colour == OwnStatus.WeightColour.Red);
         }
 
+        // FR-9: a marca de item novo não passa pela versão do OwnStatus, então os avisos são comparados a cada quadro.
+        void DrawAlerts()
+        {
+            int alerts = 0;
+            for (int i = 0; i < GameMenuButtons.Count; i++)
+                if (GameMenuButtons.HasAlert((GameMenuButton)i, _status.StatusPoints, _status.SkillPoints, _model.NewItem))
+                    alerts |= 1 << i;
+
+            if (alerts == _shownAlerts) return;
+            _shownAlerts = alerts;
+            for (int i = 0; i < GameMenuButtons.Count; i++) DrawAlert(i, (alerts & (1 << i)) != 0);
+        }
+
+        // Com a imagem "_new" na skin, ela troca a do botão; sem ela, a classe do uss.
+        void DrawAlert(int index, bool alert)
+        {
+            ImageButton images = _menuImages[index];
+            if (images == null || _skin.Buttons[index].Alert == null)
+            {
+                _menuButtons[index].EnableInClassList(AlertClass, alert);
+                return;
+            }
+
+            BasicInfoSkin.ButtonPieces pieces = _skin.Buttons[index];
+            if (alert) images.SetImages(pieces.Alert, null, pieces.AlertPress);
+            else images.SetImages(pieces.Normal, null, pieces.Press);
+        }
+
         void ApplyMenu(bool open)
         {
             _menu.EnableInClassList(HiddenClass, !open);
@@ -358,15 +390,17 @@ namespace Uninarok.World.UI
             UiSkin.ApplyStates(minimize, "basic-info__minimize--skinned", skin.MinimizeNormal, skin.MinimizeHover, null);
         }
 
-        static void SkinButton(Button button, BasicInfoSkin skin, int index)
+        static ImageButton SkinButton(Button button, BasicInfoSkin skin, int index)
         {
-            if (skin == null || skin.Buttons == null || index >= skin.Buttons.Length) return;
+            if (skin == null || skin.Buttons == null || index >= skin.Buttons.Length) return null;
             BasicInfoSkin.ButtonPieces pieces = skin.Buttons[index];
-            if (pieces.Normal == null) return;
+            if (pieces.Normal == null) return null;
 
             button.RemoveFromClassList("menu-button--plain");
             button.AddToClassList("menu-button--skinned");
-            new ImageButton(button).SetImages(pieces.Normal, null, pieces.Press);
+            var images = new ImageButton(button);
+            images.SetImages(pieces.Normal, null, pieces.Press);
+            return images;
         }
 
         // Troca a imagem conforme o ponteiro, e as imagens podem mudar depois (o UiSkin.ApplyStates fixa as três).
