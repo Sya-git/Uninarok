@@ -114,6 +114,9 @@ namespace Uninarok.World.UI.Social
             _options.clicked += forms.OpenOptions;
         }
 
+        /// <summary>FR-6: o botão Sair pede a confirmação.</summary>
+        public void BindLeave(Action leave) => _leave.clicked += leave;
+
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
         public void Refresh(WorldSession session)
         {

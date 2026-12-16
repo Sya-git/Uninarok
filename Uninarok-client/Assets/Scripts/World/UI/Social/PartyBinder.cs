@@ -1,19 +1,25 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.UI;
 using Uninarok.World.UI.Chat;
 using Uninarok.World.View;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-1, FR-4, FR-8, FR-11; PLAN-0031 4.5 e 5. Liga a janela de grupo e amigos ao jogo (objeto da cena
+    // SPEC-0031 FR-1, FR-3, FR-4, FR-6, FR-8, FR-10, FR-11; PLAN-0031 4.5, 4.6 e 5. Liga a janela de grupo e amigos ao jogo (objeto da cena
     // Bootstrap): o estado vem do OwnParty e do OwnFriends da sessão e o LateUpdate mantém a vista em dia. X, Esc e saída do
     // mundo são os da base. A janela só nasce na primeira abertura: Root.Windows e Root.Skin só valem depois do Awake do
-    // UiRoot. Thread principal.
+    // UiRoot. Também abre as caixas de convite, de pedido de amizade e de confirmação. Thread principal.
     [DisallowMultipleComponent]
     public sealed class PartyBinder : MonoBehaviour
     {
         const float DefaultXRatio = 0.6f, DefaultYRatio = 0.2f;   // em fração da tela; a posição lembrada vale mais
+
+        // Ids da msgstringtable (linha a partir de 0).
+        const int InviteMessage = 94, FriendRequestMessage = 818;
+        const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;
@@ -28,6 +34,8 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset OptionsTree;  // UI/Social/PartyOptionsWindow.uxml
 
         PartyView _view;
+        // Sessão cujos Invited e Requested estão assinados.
+        WorldSession _listened;
 
         /// <summary>A janela de grupo e amigos está aberta.</summary>
         public bool IsOpen => _view != null && _view.Window.IsOpen;
@@ -41,6 +49,13 @@ namespace Uninarok.World.UI.Social
                 enabled = false;
             }
         }
+
+        void Update()
+        {
+            if (World.Session != _listened) Listen(World.Session);
+        }
+
+        void OnDestroy() => Listen(null);
 
         // Só redesenha se a sessão ou uma das versões mudou (PartyView.Refresh).
         void LateUpdate()
@@ -67,6 +82,59 @@ namespace Uninarok.World.UI.Social
             windows.Open(_view.Window);
         }
 
+        // ---- caixas (FR-3, FR-10) ----
+
+        void Listen(WorldSession session)
+        {
+            if (_listened != null)
+            {
+                _listened.Party.Invited -= OnInvited;
+                _listened.Friends.Requested -= OnFriendRequested;
+            }
+
+            _listened = session;
+            if (session == null) return;
+
+            session.Party.Invited += OnInvited;
+            session.Friends.Requested += OnFriendRequested;
+        }
+
+        // A msg 94 começa com espaço: o nome do grupo vem antes. Cancelar e Esc recusam.
+        void OnInvited(uint partyId, string partyName)
+        {
+            OwnParty party = _listened.Party;
+            Root.Dialogs.Confirm(partyName + Text(InviteMessage), () => party.ReplyInvite(partyId, true),
+                () => party.ReplyInvite(partyId, false));
+        }
+
+        void OnFriendRequested(uint accountId, uint charId, string name)
+        {
+            OwnFriends friends = _listened.Friends;
+            Root.Dialogs.Confirm(ClientText.Format(Text(FriendRequestMessage), name),
+                () => friends.Reply(accountId, charId, true), () => friends.Reply(accountId, charId, false));
+        }
+
+        // ---- confirmações (FR-6, FR-8): o mesmo caminho para os botões e o menu da linha; o /leave não passa por aqui ----
+
+        internal void ConfirmLeave() => Ask(LeaveMessage, session => session.Party.Leave());
+
+        internal void ConfirmExpel(PartyMember member) => Ask(ExpelMessage, session => session.Party.Expel(member));
+
+        internal void ConfirmPassLeadership(PartyMember member) =>
+            Ask(PassLeadershipMessage, session => session.Party.PassLeadership(member));
+
+        internal void ConfirmRemoveFriend(Friend friend) =>
+            Ask(RemoveFriendMessage, session => session.Friends.Remove(friend));
+
+        void Ask(int message, Action<WorldSession> ok)
+        {
+            WorldSession session = World.Session;
+            if (session != null) Root.Dialogs.Confirm(Text(message), () => ok(session));
+        }
+
+        // Sem o chat ou antes de a tabela carregar, o número, como nas linhas do chat.
+        string Text(int id) => (Chat != null ? Chat.Message(id) : null) ?? $"[msg {id}]";
+
         void OpenWhisper(string name)
         {
             if (Chat != null) Chat.OpenWhisper(name);
@@ -78,6 +146,7 @@ namespace Uninarok.World.UI.Social
             if (Chat != null) _view.BindWhisperMark(Chat.OpenOnWhisper, on => Chat.OpenOnWhisper = on);
             var forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
             _view.BindForms(forms);
+            _view.BindLeave(ConfirmLeave);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

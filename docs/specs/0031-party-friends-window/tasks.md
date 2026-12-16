@@ -110,7 +110,7 @@
 - [x] **T6.2** [core] Implementar `PartyForms` (Criar com `PartyCreateWindow`, Opções com `PartyOptionsWindow`, Convidar com `UiDialogs.Input`) e os botões Criar, Convidar, Opções e Sair, escondidos quando não há permissão; remover os `Ignore` de formulários. (FR-2, FR-3, FR-6, FR-7)
   *Done when:* os casos de formulário de `PartyActionsPlayTests` passam.
 
-- [ ] **T6.3** [core] Implementar as caixas e confirmações em `PartyBinder`: convite com `UiDialogs.Confirm` (nome do grupo e msg 94; Esc recusa), pedido de amizade (msg 818), confirmações (msgs 357, 363, 1533 e 356); remover os `Ignore` de caixas. (FR-3, FR-6, FR-8, FR-10)
+- [x] **T6.3** [core] Implementar as caixas e confirmações em `PartyBinder`: convite com `UiDialogs.Confirm` (nome do grupo e msg 94; Esc recusa), pedido de amizade (msg 818), confirmações (msgs 357, 363, 1533 e 356); remover os `Ignore` de caixas. (FR-3, FR-6, FR-8, FR-10)
   *Done when:* os casos de caixa de `PartyActionsPlayTests` passam e recusar um pedido de amizade não muda nenhuma lista.
 
 - [ ] **T6.4** [core] Implementar os menus: da linha (`UiContextMenu.Show`, com grupo, "Conversa 1:1", "Passar liderança" e "Expulsar" para o líder, "Sair do grupo" na própria linha; amigo, "Conversa 1:1" e "Remover amigo") e do jogador (`ChatBinder.PlayerMenu.Add(300, ...)` "Convidar para grupo" e `Add(400, ...)` "Adicionar aos amigos"); ajustar os testes que contam itens do menu; remover os `Ignore` de menus. (FR-6, FR-9, FR-14)

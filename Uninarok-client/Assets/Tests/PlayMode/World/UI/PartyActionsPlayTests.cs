@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.ClientData;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
@@ -107,7 +108,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- caixas (FR-3, FR-6, FR-10) ----
 
-        [UnityTest, Ignore("pending T6.3")]
+        [UnityTest]
         public IEnumerator InviteBox_ShowsThePartyName_AndRepliesTheChoice([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
@@ -123,7 +124,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsNull(Dialog);
         }
 
-        [UnityTest, Ignore("pending T6.3")]
+        [UnityTest]
         public IEnumerator InviteBox_EscapeRefuses()
         {
             yield return InGameWithParty();
@@ -137,13 +138,13 @@ namespace Uninarok.World.PlayTests
             Assert.IsNull(Dialog);
         }
 
-        [UnityTest, Ignore("pending T6.3")]
+        [UnityTest]
         public IEnumerator FriendRequestBox_RepliesTheChoice_AndChangesNoList([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
             ReceiveFriendRequest();
             yield return Frames(5);
-            StringAssert.Contains(TableText(FriendRequestMessage), DialogText);
+            StringAssert.Contains(ClientText.Format(TableText(FriendRequestMessage), CarolName), DialogText);
 
             yield return Answer(accept);
 
@@ -153,7 +154,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, _rig.World.Session.Friends.List.Count);
         }
 
-        [UnityTest, Ignore("pending T6.3")]
+        [UnityTest]
         public IEnumerator FriendRequestBox_EscapeRefuses()
         {
             yield return InGameWithParty();
@@ -167,7 +168,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsNull(Dialog);
         }
 
-        [UnityTest, Ignore("pending T6.3")]
+        [UnityTest]
         public IEnumerator Leave_TheButtonAsksFirst([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
@@ -484,7 +485,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- servidor e fio ----
 
-        // Sem tabela no rig, o texto é o mesmo de reserva que o jogo mostraria.
+        // O modelo da tabela de mensagens do cliente, sem os argumentos preenchidos.
         string TableText(int id) => _rig.World.Session.Chat.TableText(id);
 
         void ReceiveInvite() => _rig.Client.Deliver(new PARTY_INVITE(Hex(Le(InvitedPartyId) + Name(PartyName))));

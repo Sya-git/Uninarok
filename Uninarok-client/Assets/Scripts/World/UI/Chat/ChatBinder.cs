@@ -401,7 +401,7 @@ namespace Uninarok.World.UI.Chat
         }
 
         // Nulos até os dados carregarem: o chat mostra o número no lugar.
-        string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
+        internal string Message(int id) => _messages != null && _messages.TryGet(id, out string text) ? text : null;
 
         string ItemName(uint id, bool identified) => _items?.Name(id, identified);
 
