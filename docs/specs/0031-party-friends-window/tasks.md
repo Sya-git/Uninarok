@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing |
+| **Status** | Implemented |
 
 **Como usar este arquivo**
 - Fases seguem a divisão sugerida do plan §6. Executar na ordem.

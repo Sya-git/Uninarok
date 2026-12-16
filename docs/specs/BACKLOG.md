@@ -207,3 +207,4 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0025, Janela de informações básicas e menu) `RoBasicInfoSkinImporterTests` leva cerca de 5,5 min e estoura o tempo da chamada `tests-run` pelo conector; reduzir o número de conversões.
 - (SPEC-0015 Skills, SPEC-0031 Grupo e amigos FR-16) `SkillRules.Allows` recusa alvo morto: não dá para ressuscitar clicando na linha do membro nem no mapa (decisão do dono: fora da SPEC-0031).
 - (SPEC-0031, T8.1) `HotbarPlayTests.Positions_AreRemembered_AndTheDefaultOnlyWithoutOne` falha: compara a posição inicial sem tolerância e recebe (99.75, 200.25) em vez de (100, 200), provável arredondamento pela escala do painel.
+- (SPEC-0031 Grupo e amigos, plan) Texto desatualizado em relação ao código: §4.4 diz `OwnChat.Submit` `internal` (é `public`, o `ChatBinder` o chama); §7 diz `PartyBinder` em `Bootstrap.unity` (está no prefab `Entry.prefab`).
