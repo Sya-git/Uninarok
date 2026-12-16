@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0031 FR-4, FR-8 (PLAN-0031 4.5): uma linha da lista, de membro do grupo ou de amigo, clonada e reaproveitada
+         por posição. Na linha de amigo (party-row&#45;&#45;friend), mapa e HP ficam escondidos. Os nomes vêm do servidor: sem
+         rich text. -->
+    <Style src="Party.uss" />
+    <ui:VisualElement name="party-row" class="party-row">
+        <ui:VisualElement name="party-row-mark" picking-mode="Ignore" class="party-row__mark" />
+        <ui:VisualElement name="party-row-info" picking-mode="Ignore" class="party-row__info">
+            <ui:VisualElement picking-mode="Ignore" class="party-row__line">
+                <ui:Label name="party-row-name" enable-rich-text="false" picking-mode="Ignore" class="party-row__name" />
+                <ui:Label name="party-row-map" enable-rich-text="false" picking-mode="Ignore" class="party-row__map" />
+            </ui:VisualElement>
+            <ui:VisualElement name="party-row-hp" picking-mode="Ignore" class="party-row__hp">
+                <ui:VisualElement name="party-row-hp-bar" picking-mode="Ignore" class="party-row__hp-bar">
+                    <ui:VisualElement name="party-row-hp-fill" picking-mode="Ignore" class="party-row__hp-fill" />
+                </ui:VisualElement>
+                <ui:Label name="party-row-hp-text" picking-mode="Ignore" class="party-row__hp-text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

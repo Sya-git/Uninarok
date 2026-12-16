@@ -84,7 +84,7 @@
 
 ## Fase 5 (F5): Janela
 
-- [ ] **T5.1** [quick] Criar `PartyWindow.uxml`, `PartyRow.uxml`, `PartyCreateWindow.uxml`, `PartyOptionsWindow.uxml` e `Party.uss` em `UI/Social/`, com a moldura de plan §4.5 (rótulo `window-title`, rodapé de abas, cadeado, marca de sussurro, alça de tamanho, `ScrollView` de linhas); sem lógica. (FR-1, FR-4, FR-7, FR-8, FR-17)
+- [x] **T5.1** [quick] Criar `PartyWindow.uxml`, `PartyRow.uxml`, `PartyCreateWindow.uxml`, `PartyOptionsWindow.uxml` e `Party.uss` em `UI/Social/`, com a moldura de plan §4.5 (rótulo `window-title`, rodapé de abas, cadeado, marca de sussurro, alça de tamanho, `ScrollView` de linhas); sem lógica. (FR-1, FR-4, FR-7, FR-8, FR-17)
   *Done when:* os cinco arquivos existem e o Unity importa os UXML sem erro no log.
 
 - [ ] **T5.2** [core] Escrever `PartyWindowPlayTests` (título `Party(nome)`, `Party` sem grupo e `Friend(n/40)`; linhas de grupo e de amigo; prefs `tab`, `columns`, `rows`, `locked`; cadeado; duplo clique; skill armada; marca de sussurro; atalhos `Alt+Z` e `Alt+H`) com `Ignore` por bloco: `pending T5.3` (base), `pending T5.4` (cadeado e duplo clique), `pending T5.5` (skill armada), `pending T5.6` (marca) e `pending T8.1` (atalhos). (FR-1, FR-4, FR-8, FR-11, FR-14, FR-15, FR-16, FR-17)

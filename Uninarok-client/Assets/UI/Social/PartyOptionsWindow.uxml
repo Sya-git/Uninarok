@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0031 FR-7 (PLAN-0031 4.5): o formulário de opções do grupo, dentro de uma UiWindow. O botão
+         party-options-confirm vai para o rodapé da janela. -->
+    <Style src="Party.uss" />
+    <ui:VisualElement name="party-options-form" class="party-form">
+        <ui:VisualElement class="party-form__row">
+            <ui:Label text="EXP" class="party-form__label" />
+            <ui:RadioButtonGroup name="party-options-exp" choices="Cada um,Igual" class="party-form__field party-form__choices" />
+        </ui:VisualElement>
+        <ui:VisualElement class="party-form__row">
+            <ui:Label text="Divisão" class="party-form__label" />
+            <ui:RadioButtonGroup name="party-options-share" choices="Individual,Compartilhada" class="party-form__field party-form__choices" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Button name="party-options-confirm" text="OK" focusable="false" class="ui-button" />
+</ui:UXML>

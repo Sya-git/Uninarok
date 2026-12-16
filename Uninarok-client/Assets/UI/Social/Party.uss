@@ -1,0 +1,291 @@
+/* SPEC-0031 FR-1, FR-4, FR-7, FR-8, FR-17 (PLAN-0031 4.5): a janela de grupo e amigos e os formulários dela. Medidas em
+   pixels de escala 1. A largura da janela e a altura da lista mudam no código. As classes --plain são o estilo sem a imagem;
+   os botões usam o .ui-button de Window.uss. */
+
+/* ---- corpo ---- */
+.party-body {
+    width: 280px;
+}
+
+.party-rules {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 2px 4px;
+}
+
+.party-rules__text {
+    margin: 0 8px 0 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+}
+
+.party-list {
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 150px;              /* cinco linhas */
+}
+
+.party-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 2px 4px;
+}
+
+.party-actions__button {
+    margin-left: 4px;
+}
+
+/* ---- linha ---- */
+.party-row {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 4px;
+}
+
+.party-row:hover {
+    background-color: rgb(205, 220, 245);
+}
+
+.party-row__mark {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+}
+
+.party-row__mark--plain.party-row__mark--leader {
+    background-color: rgb(250, 190, 60);
+}
+
+.party-row__mark--plain.party-row__mark--online {
+    background-color: rgb(60, 190, 80);
+}
+
+.party-row__mark--plain.party-row__mark--offline {
+    background-color: rgb(170, 170, 170);
+}
+
+.party-row__info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.party-row__line {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.party-row__name,
+.party-row__map,
+.party-row__hp-text {
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+}
+
+.party-row__map,
+.party-row__hp-text {
+    font-size: 9px;
+}
+
+.party-row__hp {
+    flex-direction: row;
+    align-items: center;
+}
+
+.party-row__hp-bar {
+    width: 100px;
+    height: 5px;
+    margin-right: 4px;
+    background-color: rgb(80, 80, 80);
+}
+
+.party-row__hp-fill {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(60, 190, 80);
+}
+
+.party-row--friend .party-row__map,
+.party-row--friend .party-row__hp {
+    display: none;
+}
+
+/* FR-8: amigo online em destaque. */
+.party-row--online .party-row__name {
+    -unity-font-style: bold;
+    color: rgb(20, 60, 160);
+}
+
+/* FR-4: offline em cinza. */
+.party-row--offline .party-row__name,
+.party-row--offline .party-row__map,
+.party-row--offline .party-row__hp-text {
+    color: rgb(140, 140, 140);
+}
+
+.party-row--offline .party-row__hp-fill {
+    background-color: rgb(170, 170, 170);
+}
+
+/* ---- rodapé ---- */
+.party-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 14px 0 4px;
+}
+
+.party-tab {
+    flex-shrink: 0;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 2px 0 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.party-tab--party {
+    width: 54px;
+    height: 18px;
+}
+
+.party-tab--friends {
+    width: 30px;
+    height: 20px;
+}
+
+.party-tab--plain {
+    background-color: rgb(225, 232, 245);
+    border-width: 1px;
+    border-color: rgb(160, 170, 190);
+}
+
+.party-tab--plain.party-tab--selected {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(90, 110, 150);
+}
+
+/* O texto só aparece sem a imagem, que já o traz. */
+.party-tab__text {
+    display: none;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.party-tab--plain .party-tab__text {
+    display: flex;
+}
+
+.party-whisper {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 2px;
+}
+
+.party-whisper .unity-toggle__text {
+    flex-shrink: 1;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: normal;
+}
+
+.party-lock {
+    flex-shrink: 0;
+    width: 14px;
+    height: 11px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.party-lock--plain {
+    height: 14px;
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+}
+
+.party-lock--plain.party-lock--on {
+    background-color: rgb(250, 190, 120);
+}
+
+.party-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.party-resize--plain {
+    background-color: rgb(160, 170, 190);
+}
+
+/* ---- formulários (Criar e Opções) ---- */
+.party-form {
+    width: 260px;
+    padding: 3px 0;
+}
+
+.party-form__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 6px;
+}
+
+.party-form__label {
+    flex-shrink: 0;
+    width: 48px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+.party-form__field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+
+.party-form__choices .unity-radio-button-group__container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.party-form__choices .unity-radio-button {
+    margin: 0 8px 0 0;
+}
+
+.party-form__choices .unity-radio-button__text {
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+/* A classe party-form-window vai na UiWindow do formulário, para o botão ficar à direita do rodapé. */
+.party-form-window .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}
