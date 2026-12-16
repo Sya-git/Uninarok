@@ -185,3 +185,84 @@
     font-size: 10px;
     white-space: pre;
 }
+
+/* ---- janela Bônus de Equip (FR-13, FR-14; PLAN-0027 4.7). O tamanho da janela vem do código. ---- */
+.equipbonus-window > .ui-window__content {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.equipbonus-window > .ui-window__footer {
+    display: none;
+}
+
+.equipbonus-body {
+    flex-grow: 1;
+    flex-direction: row;
+    overflow: hidden;
+}
+
+.equipbonus-body--plain {
+    background-color: rgb(255, 255, 255);
+}
+
+.equipbonus-tabs {
+    flex-shrink: 0;
+    width: 18px;
+}
+
+/* O tamanho da imagem da aba; numa janela baixa as oito encolhem juntas. */
+.equipbonus-tab {
+    flex-shrink: 1;
+    width: 18px;
+    height: 34px;
+    min-height: 0;
+    overflow: hidden;
+    justify-content: center;
+}
+
+.equipbonus-tab--plain {
+    background-color: rgb(225, 232, 245);
+    border-width: 1px;
+    border-color: rgb(160, 170, 190);
+}
+
+.equipbonus-tab--plain.tab--on {
+    background-color: rgb(255, 255, 255);
+    border-color: rgb(90, 110, 150);
+}
+
+.equipbonus-tab__text {
+    display: none;
+    margin: 0;
+    padding: 0;
+    font-size: 7px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.equipbonus-tab--plain .equipbonus-tab__text {
+    display: flex;
+}
+
+.equipbonus-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+/* A lista vazia não mostra o aviso padrão do ListView. */
+.equipbonus-list .unity-list-view__empty-label {
+    display: none;
+}
+
+.equipbonus-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.equipbonus-resize--plain {
+    background-color: rgb(160, 170, 190);
+}

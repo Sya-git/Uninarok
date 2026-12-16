@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0027 FR-13, FR-14 (PLAN-0027 4.7): o conteúdo da janela Bônus de Equip, dentro de uma UiWindow. Aqui está o estilo
+         sem imagem; o código põe as peças do EquipBonusSkin e tira o estilo simples. As abas, na ordem tab-0 a tab-7, são Tud,
+         Atb, Bon, Bat, Efe, Raç, Hab e Etc; a primeira nasce ligada. A lista fica sempre vazia. -->
+    <Style src="Equipment.uss" />
+    <ui:VisualElement name="equipbonus-body" class="equipbonus-body equipbonus-body--plain">
+        <ui:VisualElement name="equipbonus-tabs" class="equipbonus-tabs">
+            <ui:VisualElement name="tab-0" class="equipbonus-tab equipbonus-tab--plain tab--on">
+                <ui:Label text="Tud" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-1" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Atb" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-2" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Bon" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-3" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Bat" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-4" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Efe" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-5" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Raç" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-6" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Hab" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-7" class="equipbonus-tab equipbonus-tab--plain tab--off">
+                <ui:Label text="Etc" picking-mode="Ignore" class="equipbonus-tab__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:ListView name="equipbonus-list" focusable="false" class="equipbonus-list" />
+        <ui:VisualElement name="equipbonus-resize" class="equipbonus-resize equipbonus-resize--plain" />
+    </ui:VisualElement>
+</ui:UXML>

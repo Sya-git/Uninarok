@@ -130,7 +130,7 @@
 - [x] **T6.3** [quick] Rodar `RoEquipBonusSkinImporter` via Unity MCP e gerar `Data/UI/EquipBonusSkin.asset`; rodar os casos (D) de `RoEquipBonusSkinImporterTests` (17 peças convertidas, peça ausente nula com aviso, segunda execução idêntica). (FR-13, FR-14)
   *Done when:* o asset existe; os casos (D) passam (sem a pasta do GRF saem como ignorados).
 
-- [ ] **T6.4** [core] `IEquipBonusPrefs` e `PlayerPrefsEquipBonusPrefs` (chaves `Uninarok.EquipBonus.Width` e `Height`; valor ilegível ou fora da faixa vira padrão com `LogWarning`); `EquipBonusWindow.uxml` e USS em `UI/Equipment/` com a moldura, as abas `tab-0` a `tab-7` e o `ListView` (plan §4.7). (FR-13, FR-14)
+- [x] **T6.4** [core] `IEquipBonusPrefs` e `PlayerPrefsEquipBonusPrefs` (chaves `Uninarok.EquipBonus.Width` e `Height`; valor ilegível ou fora da faixa vira padrão com `LogWarning`); `EquipBonusWindow.uxml` e USS em `UI/Equipment/` com a moldura, as abas `tab-0` a `tab-7` e o `ListView` (plan §4.7). (FR-13, FR-14)
   *Done when:* o UXML abre sem erro com oito abas e um `ListView`; os prefs gravam e leem largura e altura.
 
 - [ ] **T6.5** [core] `EquipBonusView`: `UiWindow` "Bônus de Equip" (`ShowMinimize = false`, id `equipment.bonus`, posição pela base); `SelectTab` (classes `tab--on`/`tab--off` e `backgroundImage` da skin; a primeira aba nasce ligada); `ListView` vazio com `makeItem` que devolve `Label`; `UiResizer` com passo de 1 px, mínimo e máximo, tamanho lembrado (0 = tamanho do fundo); `Dispose` (plan §4.7). (FR-13, FR-14)
