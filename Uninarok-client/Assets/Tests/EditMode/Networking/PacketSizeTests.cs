@@ -287,13 +287,11 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0207, 34)]
         [TestCase(0x0209, 36)]
         [TestCase(0x020A, 10)]
-        [Ignore("pending T1.8")]
         public void FriendPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
 
         [TestCase(0x0202, 26)]
         [TestCase(0x0203, 10)]
         [TestCase(0x0208, 14)]
-        [Ignore("pending T1.8")]
         public void FriendRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
     }
 }

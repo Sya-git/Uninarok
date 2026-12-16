@@ -290,9 +290,9 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x01F7` |  | pAdopt_reply | 0 | 14 |  |
 | `0x01F9` |  | pAdopt_request | 0 | 6 |  |
 | `0x01FD` |  | pRepairItem1 | 2 | 25 |  |
-| `0x0202` |  | pFriendsListAdd | 2 | 26 |  |
-| `0x0203` |  | pFriendsListRemove | 2,6 | 10 |  |
-| `0x0208` |  | pFriendsListReply | 2,6,10 | 14 |  |
+| `0x0202` |  | pFriendsListAdd | 2 | 26 | [FRIEND_ADD](Out/MapServer/FRIEND_ADD.md) |
+| `0x0203` |  | pFriendsListRemove | 2,6 | 10 | [FRIEND_REMOVE](Out/MapServer/FRIEND_REMOVE.md) |
+| `0x0208` |  | pFriendsListReply | 2,6,10 | 14 | [FRIEND_REPLY](Out/MapServer/FRIEND_REPLY.md) |
 | `0x020F` |  | pPVPInfo | 2,6 | None |  |
 | `0x0212` |  | pGMRc | 2 | 26 |  |
 | `0x0213` |  | pCheck | 2 | 26 |  |

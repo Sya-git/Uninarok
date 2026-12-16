@@ -153,6 +153,8 @@ namespace Uninarok.Networking.Tests
                 PacketIds.PARTY_CREATE_ACK, PacketIds.PARTY_EXP_OPTION, PacketIds.PARTY_MEMBER_LEFT, PacketIds.PARTY_MESSAGE,
                 PacketIds.PARTY_INVITE_ACK, PacketIds.PARTY_INVITE, PacketIds.PARTY_OPTIONS, PacketIds.PARTY_LEADER,
                 PacketIds.PARTY_HP,
+                PacketIds.FRIEND_LIST, PacketIds.FRIEND_STATE, PacketIds.FRIEND_REQUEST, PacketIds.FRIEND_REQUEST_RESULT,
+                PacketIds.FRIEND_REMOVED,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

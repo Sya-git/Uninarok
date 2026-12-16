@@ -10,6 +10,14 @@ namespace Uninarok.Networking.Packets
         public const ushort REQUEST_LOGIN = 0x0064;                  // out
         public const ushort LOGIN_REFUSAL = 0x006A;                  // in
         public const ushort LOGIN_SERVER_NOTICE = 0x0081;            // in
+        public const ushort FRIEND_LIST = 0x0201;                     // in
+        public const ushort FRIEND_ADD = 0x0202;                      // out
+        public const ushort FRIEND_REMOVE = 0x0203;                   // out
+        public const ushort FRIEND_STATE = 0x0206;                    // in
+        public const ushort FRIEND_REQUEST = 0x0207;                  // in
+        public const ushort FRIEND_REPLY = 0x0208;                    // out
+        public const ushort FRIEND_REQUEST_RESULT = 0x0209;           // in
+        public const ushort FRIEND_REMOVED = 0x020A;                  // in
         public const ushort REFUSE_LOGIN_R2 = 0x083E;                // in (rAthena)
         public const ushort ACCEPT_LOGIN = 0x0AC4;                   // in
         public const ushort REFUSE_LOGIN_3 = 0x0B02;                 // in

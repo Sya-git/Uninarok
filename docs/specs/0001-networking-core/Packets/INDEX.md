@@ -76,6 +76,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
 | Cliente para servidor de mapa | `0x01E8` | [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) | 28 | implemented | cold |
+| Cliente para servidor de mapa | `0x0202` | [FRIEND_ADD](Out/MapServer/FRIEND_ADD.md) | 26 | implemented | cold |
+| Cliente para servidor de mapa | `0x0203` | [FRIEND_REMOVE](Out/MapServer/FRIEND_REMOVE.md) | 10 | implemented | cold |
+| Cliente para servidor de mapa | `0x0208` | [FRIEND_REPLY](Out/MapServer/FRIEND_REPLY.md) | 14 | implemented | cold |
 | Cliente para servidor de mapa | `0x02C4` | [PARTY_INVITE_BY_NAME](Out/MapServer/PARTY_INVITE_BY_NAME.md) | 26 | implemented | cold |
 | Cliente para servidor de mapa | `0x02C7` | [PARTY_INVITE_REPLY](Out/MapServer/PARTY_INVITE_REPLY.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x02D8` | [CONFIG_SET](Out/MapServer/CONFIG_SET.md) | 10 | implemented | warm |
@@ -174,6 +177,11 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
 | Servidor de mapa para cliente | `0x01DE` | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) | 33 | implemented | hot |
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
+| Servidor de mapa para cliente | `0x0201` | [FRIEND_LIST](In/MapServer/FRIEND_LIST.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0206` | [FRIEND_STATE](In/MapServer/FRIEND_STATE.md) | 35 | implemented | cold |
+| Servidor de mapa para cliente | `0x0207` | [FRIEND_REQUEST](In/MapServer/FRIEND_REQUEST.md) | 34 | implemented | cold |
+| Servidor de mapa para cliente | `0x0209` | [FRIEND_REQUEST_RESULT](In/MapServer/FRIEND_REQUEST_RESULT.md) | 36 | implemented | cold |
+| Servidor de mapa para cliente | `0x020A` | [FRIEND_REMOVED](In/MapServer/FRIEND_REMOVED.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
 | Servidor de mapa para cliente | `0x0291` | [TABLE_MESSAGE](In/MapServer/TABLE_MESSAGE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x02C1` | [COLOR_MESSAGE](In/MapServer/COLOR_MESSAGE.md) | variável | implemented | warm |

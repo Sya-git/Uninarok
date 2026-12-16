@@ -246,7 +246,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0201: lista de amigos (variável) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendList_Decodes_EveryEntry()
         {
             var payload = Hex(FirstFriendEntry + SecondFriendEntry);
@@ -260,7 +260,7 @@ namespace Uninarok.Networking.Tests
             Assert.IsEmpty(ElementsOf(Decode(0x0201, new byte[0]), "Friends"));
         }
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendList_IgnoresATrailingPartialEntry_AndWarns()
         {
             var payload = Hex(FirstFriendEntry + SecondFriendEntry.Substring(0, 31 * 2));
@@ -274,7 +274,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0206: amigo online (35 bytes) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendState_Decodes_OfflineByteAsOnline()
         {
             var p = Decode(0x0206, Hex("80841E00" + "F0490200" + "00" + Fixed(Jose, 24)));
@@ -290,7 +290,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0207: pedido de amizade (34 bytes) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendRequest_Decodes_AllFields()
         {
             AssertFriend(Decode(0x0207, Hex("80841E00" + "F0490200" + Fixed(Jose, 24))), 2000000u, 150000u, "José");
@@ -300,7 +300,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0209: resultado do pedido (36 bytes) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendRequestResult_Decodes_TwoByteResultAndFriend()
         {
             var p = Decode(0x0209, Hex("0000" + "80841E00" + "F0490200" + Fixed(Jose, 24)));
@@ -316,7 +316,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x020A: amigo removido (10 bytes) ----
 
-        [Test, Ignore("pending T1.8")]
+        [Test]
         public void FriendRemoved_Decodes_BothIds()
         {
             var p = Decode(0x020A, Hex("80841E00" + "F0490200"));
