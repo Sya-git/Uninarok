@@ -159,6 +159,9 @@ namespace Uninarok.World.UI
             _class.text = className;
         }
 
+        /// <summary>Tira o bloco da tela: quem o criou foi destruído.</summary>
+        internal void Remove() => _block.RemoveFromHierarchy();
+
         /// <summary>A janela só aparece no jogo (FR-1).</summary>
         public void SetVisible(bool inGame) => _block.EnableInClassList(HiddenClass, !inGame);
 

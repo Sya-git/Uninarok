@@ -1,0 +1,199 @@
+using System;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.InputSystem;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.UIElements;
+using Uninarok.ClientData;
+using Uninarok.Networking.Data;
+using Uninarok.UI;
+using Uninarok.World.View;
+
+namespace Uninarok.World.UI
+{
+    // SPEC-0025 FR-1, FR-2, FR-5; PLAN-0025 4.5 e 5. Liga a janela de informações básicas ao jogo (objeto da cena Bootstrap):
+    // Alt+V, o botão do título e o duplo clique alternam a forma, e o LateUpdate compara os valores e mantém a vista em dia. A
+    // vista nasce no Start (HudLayer e Positions só valem depois do Awake do UiRoot); o arrasto e a posição lembrada são dela.
+    // Parada, a janela não aloca: os textos só são montados quando o valor muda. Thread principal.
+    [DefaultExecutionOrder(976)]
+    [DisallowMultipleComponent]
+    public sealed class BasicInfoBinder : MonoBehaviour
+    {
+        const string ActionName = "World/BasicInfo";
+
+        public WorldBootstrap World;
+        public UiWorldBinder Ui;          // InGame, ShortcutsAllowed (PLAN-0022 4.5)
+        public UiRoot Root;               // HudLayer, Positions, Skin (depois do Awake)
+        public OwnInput Input;            // Actions: WorldInputActions
+        public StyleSheet Style;          // BasicInfo.uss
+        public BasicInfoSkin Skin;        // Data/UI/BasicInfoSkin.asset
+        public VisualTreeAsset WindowTree;   // UI/BasicInfo/BasicInfo.uxml
+        public StatusBinder Status;          // botões do menu (FR-8)
+        public EquipmentBinder Equipment;
+        public InventoryBinder Inventory;
+        public SkillWindowBinder Skills;
+
+        // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
+        WorldSession _testSession;
+        InputAction _testAction;
+        Func<bool> _testInGame, _testHotkeys;
+        IBasicInfoPrefs _testPrefs;
+        ClientMessageTable _testMessages;
+        bool _testSources;
+
+        InputAction _action;
+        WorldSession _bound;              // a sessão que a vista mostra
+        BasicInfoModel _model;
+        BasicInfoView _view;
+        AsyncOperationHandle<ClientMessageTable> _messageLoad;
+        ClientMessageTable _messages;
+        bool _destroyed;
+
+        // A identidade na tela: nome e classe só viram string quando um destes muda.
+        int _characterId;
+        string _name = string.Empty;
+        bool _hasLook;
+        short _job;
+        byte _sex;
+        bool _identityStale;
+
+        WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        bool InGame => _testSources ? _testInGame == null || _testInGame() : Ui != null && Ui.InGame;
+        bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
+
+        // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, estado de jogo, atalhos,
+        // preferências e mensagens do cliente) pelas dele.
+        internal void UseSources(WorldSession session, InputAction action, Func<bool> inGame, Func<bool> hotkeys,
+            IBasicInfoPrefs prefs, ClientMessageTable messages)
+        {
+            _testSources = true;
+            _testSession = session;
+            _testAction = action;
+            _testInGame = inGame;
+            _testHotkeys = hotkeys;
+            _testPrefs = prefs;
+            _testMessages = messages;
+        }
+
+        internal BasicInfoModel Model => _model;
+        internal BasicInfoView View => _view;
+
+        void OnEnable()
+        {
+            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
+        }
+
+        void Start()
+        {
+            if (Root == null || WindowTree == null)
+            {
+                Debug.LogWarning("[BasicInfo] sem UiRoot ou árvore da janela; as informações básicas não aparecem");
+                enabled = false;
+                return;
+            }
+
+            _model = new BasicInfoModel(_testSources ? _testPrefs : new PlayerPrefsBasicInfoPrefs());
+            _view = new BasicInfoView(Root, Skin, Style, WindowTree);
+            _view.CompactToggleRequested += ToggleCompact;
+
+            if (_testSources)
+            {
+                _messages = _testMessages;
+                return;
+            }
+
+            _messageLoad = ClientMessageTable.LoadAsync();
+            _messageLoad.Completed += OnMessagesLoaded;
+        }
+
+        void Update()
+        {
+            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleCompact();
+        }
+
+        // FR-5: sem sessão, a janela mostra o último estado.
+        void LateUpdate()
+        {
+            if (_view == null) return;
+            _view.SetVisible(InGame);
+
+            WorldSession session = Session;
+            if (session != null)
+            {
+                if (session != _bound) Bind(session);
+                UpdateIdentity(session);
+            }
+
+            _view.Refresh();
+        }
+
+        /// <summary>Alterna entre a forma compacta e a completa (FR-2). Antes do Start, nada.</summary>
+        public void ToggleCompact() => _model?.ToggleCompact();
+
+        void Bind(WorldSession session)
+        {
+            _bound = session;
+            _characterId = -1;   // o nome é lido de novo na sessão nova
+            _identityStale = true;
+            _view.Bind(_model, session.Status, session.Inventory);
+        }
+
+        void UpdateIdentity(WorldSession session)
+        {
+            int characterId = session.CharacterId;
+            if (characterId != _characterId)
+            {
+                _characterId = characterId;
+                _name = session.OwnName;   // aloca: só quando o personagem muda
+                _model.Reset();
+                _identityStale = true;
+            }
+
+            bool hasLook = session.TryGetOwnLook(out EntityLook look);
+            if (hasLook != _hasLook || look.Job != _job || look.Sex != _sex)
+            {
+                _hasLook = hasLook;
+                _job = look.Job;
+                _sex = look.Sex;
+                _identityStale = true;
+            }
+
+            if (!_identityStale) return;
+            _identityStale = false;
+
+            string className = _hasLook ? JobNames.Of(_job, _sex == (byte)AccountSex.SEX_FEMALE, _messages) : string.Empty;
+            _view.SetIdentity(_name, className);
+        }
+
+        void OnMessagesLoaded(AsyncOperationHandle<ClientMessageTable> load)
+        {
+            if (_destroyed) ReleaseMessages();
+            else if (load.Status == AsyncOperationStatus.Succeeded)
+            {
+                _messages = load.Result;
+                _identityStale = true;
+            }
+            else Debug.LogError("[BasicInfo] sem mensagens do cliente; a classe aparece pelo identificador: " + load.OperationException?.Message);
+        }
+
+        void ReleaseMessages()
+        {
+            _messages = null;
+            if (_messageLoad.IsValid()) Addressables.Release(_messageLoad);
+            _messageLoad = default;
+        }
+
+        void OnDestroy()
+        {
+            _destroyed = true;
+            if (_view != null)
+            {
+                _view.CompactToggleRequested -= ToggleCompact;
+                _view.Remove();
+            }
+
+            // O que ainda está carregando é solto pelo próprio Completed.
+            if (!_messageLoad.IsValid() || _messageLoad.IsDone) ReleaseMessages();
+        }
+    }
+}
