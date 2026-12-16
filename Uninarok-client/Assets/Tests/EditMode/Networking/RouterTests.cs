@@ -148,6 +148,8 @@ namespace Uninarok.Networking.Tests
                 // SPEC-0027
                 PacketIds.STATUS_INITIAL, PacketIds.STATUS_UP_ACK, PacketIds.STATUS_COST, PacketIds.STATUS_VALUE,
                 PacketIds.ARROW_EQUIP, PacketIds.CONFIG_NOTIFY,
+                // SPEC-0031
+                PacketIds.PARTY_MEMBER, PacketIds.PARTY_LIST,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

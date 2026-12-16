@@ -189,6 +189,8 @@ namespace Uninarok.Networking.Packets
         public const ushort ITEM_FALL_ENTRY = 0x0ADD;                // in
         public const ushort OVERWEIGHT_PERCENT_INFO = 0x0ADE;        // in
         public const ushort UNIT_NAME_ACK_NPC = 0x0ADF;              // in
+        public const ushort PARTY_MEMBER = 0x0AE4;                   // in
+        public const ushort PARTY_LIST = 0x0AE5;                     // in
         public const ushort INVENTORY_START = 0x0B08;                // in
         public const ushort INVENTORY_LIST_NORMAL = 0x0B09;          // in
         public const ushort INVENTORY_END = 0x0B0B;                  // in

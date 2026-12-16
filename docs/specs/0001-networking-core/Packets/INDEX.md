@@ -201,6 +201,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0ADD` | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) | 24 | implemented | hot |
 | Servidor de mapa para cliente | `0x0ADE` | [OVERWEIGHT_PERCENT_INFO](In/MapServer/OVERWEIGHT_PERCENT_INFO.md) | 6 | implemented | warm |
 | Servidor de mapa para cliente | `0x0ADF` | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) | 58 | implemented | warm |
+| Servidor de mapa para cliente | `0x0AE4` | [PARTY_MEMBER](In/MapServer/PARTY_MEMBER.md) | 89 | implemented | cold |
+| Servidor de mapa para cliente | `0x0AE5` | [PARTY_LIST](In/MapServer/PARTY_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B08` | [INVENTORY_START](In/MapServer/INVENTORY_START.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B09` | [INVENTORY_LIST_NORMAL](In/MapServer/INVENTORY_LIST_NORMAL.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B0B` | [INVENTORY_END](In/MapServer/INVENTORY_END.md) | 4 | implemented | cold |

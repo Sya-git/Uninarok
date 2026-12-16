@@ -2,7 +2,7 @@
 
 **Referência gerada por máquina, não normativa.** Lista todo pacote que o Hercules define para o servidor de mapa e que ainda não está documentado um por arquivo. Para implementar um: crie seu doc a partir do template em `Packet-Implementation.md` e depois siga o fluxo normal de tarefas. Os tamanhos vêm de `packets2022_len_main.h` e das structs C em `packets_struct.h` (avaliadas para PACKETVER 20220406); `tamanho verificado` significa que o tamanho da struct é igual ao tamanho da tabela.
 
-## Servidor para cliente (servidor de mapa): 168 pacotes definidos por struct
+## Servidor para cliente (servidor de mapa): 170 pacotes definidos por struct
 
 | ID | Nome no Hercules | Size | Verificação | Campos | Doc |
 |---|---|---:|---|---|---|
@@ -123,6 +123,8 @@
 | `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
 | `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) |
 | `0x0AE2` | ZC_UI_OPEN | 7 | tamanho verificado | UIType, data |  |
+| `0x0AE4` | ZC_ADD_MEMBER_TO_GROUP | 89 | tamanho verificado | AID, GID, leader, class, baseLevel, x, y, offline, partyName, playerName, mapName, sharePickup, shareLoot | [PARTY_MEMBER](In/MapServer/PARTY_MEMBER.md) |
+| `0x0AE5` | ZC_GROUP_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, partyName, members | [PARTY_LIST](In/MapServer/PARTY_LIST.md) |
 | `0x0AE7` | ZC_ADVENTURER_AGENCY_JOIN_REQ | 38 | tamanho verificado | packetType, GRID, AID, groupName[NAME_LENGTH], level, job |  |
 | `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |
 | `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | tamanho verificado | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |

@@ -27,7 +27,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0AE5: lista do grupo (variável) ----
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void PartyList_Decodes_NameAndEveryEntry()
         {
             var payload = Hex(Fixed(PartyGroup, 24) + PartyLeaderEntry + PartyOfflineEntry);
@@ -42,7 +42,7 @@ namespace Uninarok.Networking.Tests
             AssertPartyMember(members[1], 2000001u, 150001u, "Ana", "gefen.gat", false, false, 7, 50);
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void PartyList_WithOnlyTheName_HasNoMembers()
         {
             var p = Decode(0x0AE5, Hex(Fixed(PartyGroup, 24)));
@@ -52,7 +52,7 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => Decode(0x0AE5, new byte[23]));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void PartyList_IgnoresATrailingPartialEntry_AndWarns()
         {
             var payload = Hex(Fixed(PartyGroup, 24) + PartyLeaderEntry + PartyOfflineEntry.Substring(0, 53 * 2));
@@ -66,7 +66,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0AE4: um membro (89 bytes) ----
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void PartyMember_Decodes_AllFields()
         {
             var payload = Hex(
@@ -88,7 +88,7 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(false, Member(p, "ShareLoot"));
         }
 
-        [Test, Ignore("pending T1.2")]
+        [Test]
         public void PartyMember_NotLeaderAndOffline()
         {
             var payload = Hex(
