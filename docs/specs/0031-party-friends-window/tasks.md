@@ -45,7 +45,7 @@
 
 ## Fase 2 (F2): Estado do grupo e dos amigos
 
-- [ ] **T2.1** [core] Escrever `OwnPartyTests` (lista substitui e preserva HP por AID+CID, membro offline zera HP, saída própria limpa o grupo, `exp == 2` volta para "cada um", recusa de opções, nome em uso, pedidos fora do mundo devolvem `false`, troca de mapa mantém o grupo) com `[Ignore("pending T2.2")]`. (FR-2, FR-3, FR-4, FR-6, FR-7)
+- [x] **T2.1** [core] Escrever `OwnPartyTests` (lista substitui e preserva HP por AID+CID, membro offline zera HP, saída própria limpa o grupo, `exp == 2` volta para "cada um", recusa de opções, nome em uso, pedidos fora do mundo devolvem `false`, troca de mapa mantém o grupo) com `[Ignore("pending T2.2")]`. (FR-2, FR-3, FR-4, FR-6, FR-7)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
 - [ ] **T2.2** [core] Implementar `PartyExp`, `PartyMember` e `OwnParty` (plan §4.2), com `Version`, `Register`, `Reset` e as linhas de chat pela tabela de ids; remover o `Ignore`. Ids sem entrada na tabela seguem a regra do plan (`LogWarning`, sem linha). (FR-2, FR-3, FR-4, FR-6, FR-7)
