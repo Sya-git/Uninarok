@@ -1,0 +1,314 @@
+/* SPEC-0025 FR-1, FR-3, FR-4, FR-6, FR-7, FR-9 (PLAN-0025 4.4): a janela de informações básicas e o menu. Medidas em pixels de
+   escala 1, sobre os fundos basewin_mini (280x34), basewin_bg2 (220x135, com os trilhos de HP e SP já desenhados) e bg_menu
+   (220x228). As classes --plain são o estilo sem a imagem. */
+
+/* A largura é a do maior filho visível: o painel (ou o menu), e o título a acompanha. */
+.basic-info {
+    position: absolute;
+    flex-shrink: 0;
+    align-items: flex-start;
+}
+
+.basic-info__hidden {
+    display: none;
+}
+
+.basic-info__text {
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    -unity-text-align: middle-left;
+}
+
+/* ---- título (17 px, por cima do topo do painel) ---- */
+.basic-info__title {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 17px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 3px 0 6px;
+}
+
+.basic-info__title--plain {
+    background-color: rgb(205, 220, 245);
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(90, 110, 150);
+}
+
+.basic-info__title-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+    font-size: 11px;
+}
+
+.basic-info__minimize {
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 9px;
+    color: rgb(0, 0, 0);
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-radius: 0;
+    border-color: rgb(130, 130, 130);
+    -unity-text-align: middle-center;
+}
+
+.basic-info__minimize:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+/* ---- forma compacta (FR-3): duas linhas nos 17 px abaixo do título ---- */
+.basic-info__compact {
+    flex-shrink: 0;
+    width: 280px;
+    height: 34px;
+}
+
+.basic-info__compact--plain {
+    background-color: rgb(255, 255, 255);
+}
+
+.basic-info__compact-line {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 8px;
+    font-size: 8px;
+}
+
+.basic-info__compact-line--1 { top: 17px; }
+.basic-info__compact-line--2 { top: 25px; }
+
+/* ---- forma completa (FR-4) ---- */
+.basic-info__full {
+    flex-shrink: 0;
+    width: 220px;
+    height: 135px;
+}
+
+.basic-info__full--plain {
+    background-color: rgb(255, 255, 255);
+}
+
+.basic-info__name {
+    position: absolute;
+    left: 8px;
+    top: 21px;
+    width: 204px;
+    height: 13px;
+    overflow: hidden;
+    font-size: 11px;
+    -unity-font-style: bold;
+}
+
+.basic-info__class {
+    position: absolute;
+    left: 8px;
+    top: 35px;
+    width: 204px;
+    height: 13px;
+    overflow: hidden;
+}
+
+/* HP e SP: rótulo, barra sobre o trilho do fundo (x 35 a 170) e percentual. */
+.basic-info__bar-title {
+    position: absolute;
+    left: 10px;
+    width: 22px;
+    height: 13px;
+    -unity-font-style: bold;
+}
+
+.basic-info__percent {
+    position: absolute;
+    left: 174px;
+    width: 38px;
+    height: 13px;
+    -unity-text-align: middle-right;
+}
+
+.basic-info__row--hp { top: 51px; }
+.basic-info__row--sp { top: 66px; }
+
+.basic-info__bar {
+    position: absolute;
+    left: 35px;
+    width: 135px;
+    height: 9px;
+}
+
+.basic-info__bar--hp { top: 53px; }
+.basic-info__bar--sp { top: 68px; }
+
+/* A largura é posta pelo código, em percentual do trilho. */
+.basic-info__fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 8px;
+}
+
+.basic-info__bar-value {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 13px;
+    font-size: 8px;
+    -unity-text-align: middle-center;
+}
+
+/* Sem o fundo, a barra desenha o próprio trilho; sem as peças, o preenchimento é uma cor. */
+.basic-info__full--plain .basic-info__bar {
+    background-color: rgb(225, 227, 232);
+    border-radius: 3px;
+}
+
+.basic-info__full--plain .basic-info__fill {
+    background-color: rgb(140, 175, 240);
+    border-radius: 3px;
+}
+
+/* FR-6: abaixo de 25%. Com a skin, o código troca as peças gzeblue pelas gzered. */
+.basic-info__full--plain .basic-info__fill--low {
+    background-color: rgb(240, 110, 110);
+}
+
+/* Níveis: as duas linhas na caixa cinza do fundo (y 85 a 110). O fundo não tem trilho para o EXP. */
+.basic-info__level {
+    position: absolute;
+    left: 10px;
+    width: 48px;
+    height: 12px;
+}
+
+.basic-info__row--base { top: 86px; }
+.basic-info__row--job { top: 98px; }
+
+.basic-info__exp-bar {
+    left: 62px;
+    width: 148px;
+}
+
+.basic-info__bar--base { top: 88px; }
+.basic-info__bar--job { top: 100px; }
+
+/* Faixa de baixo do fundo: peso e zeny. */
+.basic-info__weight {
+    position: absolute;
+    left: 8px;
+    top: 119px;
+    width: 116px;
+    height: 13px;
+}
+
+.basic-info__weight--orange {
+    color: rgb(230, 120, 0);
+}
+
+.basic-info__weight--red {
+    color: rgb(220, 0, 0);
+}
+
+.basic-info__zeny {
+    position: absolute;
+    right: 8px;
+    top: 119px;
+    height: 13px;
+    -unity-text-align: middle-right;
+}
+
+/* ---- seta do menu (219x9) ---- */
+.basic-info__arrow {
+    flex-shrink: 0;
+    width: 219px;
+    height: 9px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    font-size: 7px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.basic-info__arrow--plain {
+    background-color: rgb(225, 232, 245);
+}
+
+.basic-info__arrow--plain:hover {
+    background-color: rgb(245, 248, 255);
+}
+
+/* ---- menu (FR-7): 5 colunas de 44 px; 5 linhas de 45 px ---- */
+.basic-info__menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex-shrink: 0;
+    width: 220px;
+    height: 228px;
+    padding: 1px 0 0 0;
+}
+
+.basic-info__menu--plain {
+    background-color: rgb(128, 128, 128);
+}
+
+/* Célula de 44x45 com as margens. A imagem (32x34, ou 35x40 com aviso) fica no tamanho dela, no centro. */
+.menu-button {
+    flex-shrink: 0;
+    width: 35px;
+    height: 40px;
+    min-width: 0;
+    min-height: 0;
+    margin: 2px 5px 3px 4px;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: auto;
+    overflow: hidden;
+    font-size: 8px;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+}
+
+.menu-button--plain {
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+}
+
+.menu-button--plain:hover {
+    background-color: rgb(250, 250, 250);
+}
+
+/* FR-9: aviso quando falta a imagem _new. */
+.menu-button--alert {
+    border-width: 2px;
+    border-color: rgb(230, 120, 0);
+}
+
+/* Com a imagem, o texto do estilo simples some. */
+.menu-button--skinned {
+    color: rgba(0, 0, 0, 0);
+}

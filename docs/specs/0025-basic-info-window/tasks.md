@@ -64,7 +64,7 @@
 
 ## Fase 3 (F3): Vista, binder, Alt+V e posição
 
-- [ ] **T3.1** [core] Criar `UI/BasicInfo/BasicInfo.uxml` e `.uss` com a estrutura da plan §4.4 (raiz `basic-info`, título, painéis compacto e completo, seta, 21 `Button` com nome fixo em `flex-wrap` de 5 colunas), sem lógica. (FR-1, FR-3, FR-4, FR-7)
+- [x] **T3.1** [core] Criar `UI/BasicInfo/BasicInfo.uxml` e `.uss` com a estrutura da plan §4.4 (raiz `basic-info`, título, painéis compacto e completo, seta, 21 `Button` com nome fixo em `flex-wrap` de 5 colunas), sem lógica. (FR-1, FR-3, FR-4, FR-7)
   *Done when:* o Unity importa o UXML sem erro e a árvore tem 21 botões com nomes fixos.
 
 - [ ] **T3.2** [core] Implementar `BasicInfoView` (plan §4.4): textos da forma compacta e completa, barras de HP, SP e EXP, cores de baixo e de peso, `Bind`, `SetIdentity`, `SetVisible`, `Refresh` que só regrava o que mudou, e os três eventos. (FR-3 a FR-6)
