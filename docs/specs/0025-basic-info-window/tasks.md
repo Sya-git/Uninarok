@@ -24,7 +24,7 @@
 - [x] **T1.2** [core] Implementar `BasicInfoFormat` (plan §4.1) e remover o `Ignore`. (FR-4, FR-6)
   *Done when:* `BasicInfoFormatTests` passam.
 
-- [ ] **T1.3** [core] Escrever `BasicInfoModelTests` (padrões, alternar grava, marca de item só com inventário fechado, `Reset`) com `[Ignore("pending T1.4")]`. (FR-2, FR-7, FR-9)
+- [x] **T1.3** [core] Escrever `BasicInfoModelTests` (padrões, alternar grava, marca de item só com inventário fechado, `Reset`) com `[Ignore("pending T1.4")]`. (FR-2, FR-7, FR-9)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
 - [ ] **T1.4** [core] Implementar `IBasicInfoPrefs` e `BasicInfoModel` (plan §4.1) e remover o `Ignore`. (FR-2, FR-7, FR-9)
