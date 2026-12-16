@@ -124,7 +124,7 @@
 - [x] **T6.1** [core] Testes primeiro de `EquipBonusViewPlayTests` (plan §6), com esqueleto (`NotImplementedException`) de `EquipBonusView`: casos de abas, lista vazia, redimensionar e tamanho lembrado com `[Ignore("pending T6.5")]`; caso do botão com `[Ignore("pending T6.6")]`. (FR-12, FR-13, FR-14)
   *Done when:* os casos existem com os `Ignore` certos e o projeto de testes compila.
 
-- [ ] **T6.2** [core] `EquipBonusSkin` e `RoEquipBonusSkinImporter` (menu `Uninarok/RO Import/Equipment bonus skin`, tabela da plan §4.8: `Background`, `TabOn`/`TabOff` de `Tud` e de `category1..7`); `RoEquipBonusSkinImporterTests` com casos sintéticos; menu em `docs/editor-tools.md`. (FR-13, FR-14)
+- [x] **T6.2** [core] `EquipBonusSkin` e `RoEquipBonusSkinImporter` (menu `Uninarok/RO Import/Equipment bonus skin`, tabela da plan §4.8: `Background`, `TabOn`/`TabOff` de `Tud` e de `category1..7`); `RoEquipBonusSkinImporterTests` com casos sintéticos; menu em `docs/editor-tools.md`. (FR-13, FR-14)
   *Done when:* os casos sintéticos passam e o menu está em `docs/editor-tools.md`.
 
 - [ ] **T6.3** [quick] Rodar `RoEquipBonusSkinImporter` via Unity MCP e gerar `Data/UI/EquipBonusSkin.asset`; rodar os casos (D) de `RoEquipBonusSkinImporterTests` (17 peças convertidas, peça ausente nula com aviso, segunda execução idêntica). (FR-13, FR-14)

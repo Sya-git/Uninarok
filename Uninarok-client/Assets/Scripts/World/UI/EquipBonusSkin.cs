@@ -13,5 +13,8 @@ namespace Uninarok.World.UI
         // Abas na ordem Tud, Atb, Bon, Bat, Efe, Raç, Hab, Etc: ligada e desligada.
         public Sprite[] TabOn = new Sprite[EquipBonusView.TabCount];
         public Sprite[] TabOff = new Sprite[EquipBonusView.TabCount];
+
+        // Alça de redimensionar (btn_comparison_resize, a mesma imagem do inventário; PLAN-0027 D17).
+        public Sprite ResizeHandle;
     }
 }
