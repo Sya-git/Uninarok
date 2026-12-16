@@ -12,7 +12,6 @@ namespace Uninarok.World.Tests
 {
     // SPEC-0031 FR-2, FR-3, FR-4, FR-6, FR-7 (plano §4.2, §5, §6; T2.1): o grupo do personagem próprio, com a conexão
     // simulada e sem cena. A tabela de mensagens é a do OwnChatKit: o id N é "mN".
-    [Ignore("pending T2.2")]
     public sealed class OwnPartyTests
     {
         const string OwnName = "One", BobName = "Bob", CarolName = "Carol", Party = "Grupo";
