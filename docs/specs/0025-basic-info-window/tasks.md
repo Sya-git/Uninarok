@@ -39,7 +39,7 @@
 - [x] **T1.7** [core] Implementar `GameMenuButton`, `GameMenuButtons.Count`, `Title` e `HasAlert` (plan §4.1) e remover o `Ignore`. Os nomes em pt-BR seguem a referência. (FR-7, FR-8, FR-9)
   *Done when:* `GameMenuButtonsTests` passam.
 
-- [ ] **T1.8** [core] Escrever `JobNamesTests` (tabela, variações montadas, sexo, id sem nome) com `[Ignore("pending T1.9")]`. (FR-3, FR-4)
+- [x] **T1.8** [core] Escrever `JobNamesTests` (tabela, variações montadas, sexo, id sem nome) com `[Ignore("pending T1.9")]`. (FR-3, FR-4)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
 - [ ] **T1.9** [core] Mover a lógica de `CharacterSelectView.JobName` para `World/JobNames.cs` sem mudar o comportamento, e fazer `CharacterSelectView` usar `JobNames`; remover o `Ignore` (plan §4.2, D5). (FR-3, FR-4)
