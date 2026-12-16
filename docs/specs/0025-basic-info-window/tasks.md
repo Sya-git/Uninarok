@@ -56,7 +56,7 @@
 - [x] **T2.1** [core] Criar o `BasicInfoSkin` (`ScriptableObject`) e o `RoBasicInfoSkinImporter` no menu `Uninarok/RO Import/Basic info skin`, com a tabela de peças da plan §4.3 (peça que não converte fica nula com `LogWarning`); listar o menu em `docs/editor-tools.md` no mesmo commit. (FR-4, FR-6, FR-7, FR-9)
   *Done when:* o projeto compila, o menu aparece no Unity e `docs/editor-tools.md` tem a linha do menu.
 
-- [ ] **T2.2** [core] Escrever `RoBasicInfoSkinImporterTests` (peças convertem; peça ausente fica nula; segunda execução idêntica) (plan §6, D). (FR-4, FR-7, FR-9)
+- [x] **T2.2** [core] Escrever `RoBasicInfoSkinImporterTests` (peças convertem; peça ausente fica nula; segunda execução idêntica) (plan §6, D). (FR-4, FR-7, FR-9)
   *Done when:* os testes passam com os dados do cliente (GRF) presentes.
 
 - [ ] **T2.3** [quick] Rodar o importador pelo Unity MCP e gerar `Data/UI/BasicInfoSkin.asset`; rodar de novo e conferir que nada muda. (FR-4, FR-7, FR-9)
