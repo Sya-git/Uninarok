@@ -92,7 +92,7 @@ Pré-requisito: branch da SPEC-0027 na `main` (ver cabeçalho).
 - [x] **T4.3** [quick] No `Start` do binder, registrar `Status` (`StatusBinder.ToggleWindow`, `Alt+A`), `Equipment` (`EquipmentBinder.ToggleWindow`, `Alt+Q`), `Inventory` (`InventoryBinder.Toggle`, `Alt+E`) e `Skills` (`SkillWindowBinder.Toggle`, `Alt+S`) (plan §4.6). (FR-7, FR-8)
   *Done when:* o projeto compila sem erro no Unity.
 
-- [ ] **T4.4** [core] Escrever `GameMenuPlayTests` com os casos de seta, estado lembrado, 5 colunas, os quatro botões abrindo e fechando a janela, botão sem registro, tooltip com e sem atalho, e fazê-los passar. (FR-7, FR-8)
+- [x] **T4.4** [core] Escrever `GameMenuPlayTests` com os casos de seta, estado lembrado, 5 colunas, os quatro botões abrindo e fechando a janela, botão sem registro, tooltip com e sem atalho, e fazê-los passar. (FR-7, FR-8)
   *Done when:* os casos listados passam.
 
 ## Fase 5 (F5): Avisos
