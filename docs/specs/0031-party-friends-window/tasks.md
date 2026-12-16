@@ -25,7 +25,7 @@
 - [x] **T1.2** [critical] Implementar os pacotes `0x0AE5` e `0x0AE4` em `PARTY_*.cs` (plan §4.1), com `PacketIds`, os dois docs de entrada e as linhas de `INDEX.md` e `CATALOG.md`; resto de pacote variável que não fecha a entrada vira `LogWarning`; remover o `Ignore`. (FR-2, FR-3, FR-4)
   *Done when:* os casos de T1.1 passam e os dois docs existem e aparecem em `INDEX.md`.
 
-- [ ] **T1.3** [core] Escrever os testes de decodificação de `0x00FA`, `0x02C6`, `0x02C5`, `0x0105`, `0x0101`, `0x07D8`, `0x080E`, `0x07FC` e `0x0109` (plan §4.1), com `[Ignore("pending T1.4")]`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)
+- [x] **T1.3** [core] Escrever os testes de decodificação de `0x00FA`, `0x02C6`, `0x02C5`, `0x0105`, `0x0101`, `0x07D8`, `0x080E`, `0x07FC` e `0x0109` (plan §4.1), com `[Ignore("pending T1.4")]`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)
   *Done when:* os casos compilam e aparecem como ignorados.
 
 - [ ] **T1.4** [core] Implementar esses nove pacotes de entrada, com `PacketIds`, docs e linhas de índice; remover o `Ignore`. (FR-2, FR-3, FR-4, FR-6, FR-7, FR-12)

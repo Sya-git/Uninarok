@@ -116,5 +116,122 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(job, Member(member, "Class"));
             Assert.AreEqual(level, Member(member, "Level"));
         }
+
+        // SPEC-0031 FR-2, FR-3, FR-4, FR-6, FR-7, FR-12 (plano 4.1, T1.3): os outros pacotes de entrada do grupo.
+        // Nomes de campo esperados: AccountId (AID), PartyId, PartyName, Name, Result, Exp, Hp, MaxHp, Text,
+        // PreviousAccountId e NewAccountId (0x07FC). SharePickup e ShareLoot são bool, como no 0x0AE4.
+
+        // ---- 0x00FA: resultado da criação (3 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyCreateResult_Decodes_Result()
+        {
+            Assert.AreEqual(0, Member(Decode(0x00FA, Hex("00")), "Result"));
+            Assert.AreEqual(1, Member(Decode(0x00FA, Hex("01")), "Result")); // nome em uso
+
+            AssertRejectsWrongLengths(0x00FA, 3);
+        }
+
+        // ---- 0x02C6: convite (30 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyInvite_Decodes_IdAndName()
+        {
+            var p = Decode(0x02C6, Hex("39300000" + Fixed(PartyGroup, 24)));
+            Assert.AreEqual(12345u, Member(p, "PartyId"));
+            Assert.AreEqual("Grupo", TextOf(p, "PartyName"));
+
+            AssertRejectsWrongLengths(0x02C6, 30);
+        }
+
+        // ---- 0x02C5: resultado do convite (30 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyInviteResult_Decodes_NameAndFourByteResult()
+        {
+            var p = Decode(0x02C5, Hex(Fixed(Jose, 24) + "4F070000"));
+            Assert.AreEqual("José", TextOf(p, "Name"));
+            Assert.AreEqual(1871, Member(p, "Result"));
+
+            AssertRejectsWrongLengths(0x02C5, 30);
+        }
+
+        // ---- 0x0105: saída de membro (31 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyMemberLeft_Decodes_AllFields()
+        {
+            var p = Decode(0x0105, Hex("80841E00" + Fixed(Jose, 24) + "01"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual("José", TextOf(p, "Name"));
+            Assert.AreEqual(1, Member(p, "Result")); // expulso
+
+            AssertRejectsWrongLengths(0x0105, 31);
+        }
+
+        // ---- 0x0101 e 0x07D8: opções do grupo (6 e 8 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyExpOption_Decodes_Exp()
+        {
+            Assert.AreEqual(1u, Member(Decode(0x0101, Hex("01000000")), "Exp"));
+            Assert.AreEqual(2u, Member(Decode(0x0101, Hex("02000000")), "Exp")); // recusado
+
+            AssertRejectsWrongLengths(0x0101, 6);
+        }
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyOptions_Decodes_ExpAndItemRules()
+        {
+            var p = Decode(0x07D8, Hex("01000000" + "01" + "00"));
+            Assert.AreEqual(1u, Member(p, "Exp"));
+            Assert.AreEqual(true, Member(p, "SharePickup"));
+            Assert.AreEqual(false, Member(p, "ShareLoot"));
+
+            p = Decode(0x07D8, Hex("02000000" + "00" + "01"));
+            Assert.AreEqual(2u, Member(p, "Exp"));
+            Assert.AreEqual(false, Member(p, "SharePickup"));
+            Assert.AreEqual(true, Member(p, "ShareLoot"));
+
+            AssertRejectsWrongLengths(0x07D8, 8);
+        }
+
+        // ---- 0x080E: HP de um membro (14 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyHp_Decodes_FourByteValues()
+        {
+            var p = Decode(0x080E, Hex("80841E00" + "70110100" + "A0860100"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual(70000, Member(p, "Hp"));
+            Assert.AreEqual(100000, Member(p, "MaxHp"));
+
+            AssertRejectsWrongLengths(0x080E, 14);
+        }
+
+        // ---- 0x07FC: novo líder (10 bytes) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyLeaderChanged_Decodes_BothAccounts()
+        {
+            var p = Decode(0x07FC, Hex("80841E00" + "81841E00"));
+            Assert.AreEqual(2000000u, Member(p, "PreviousAccountId"));
+            Assert.AreEqual(2000001u, Member(p, "NewAccountId"));
+
+            AssertRejectsWrongLengths(0x07FC, 10);
+        }
+
+        // ---- 0x0109: chat do grupo (variável) ----
+
+        [Test, Ignore("pending T1.4")]
+        public void PartyMessage_Decodes_AccountAndWindows1252Text()
+        {
+            // "José : ação", com o terminador que o servidor manda.
+            var p = Decode(0x0109, Hex("80841E00" + Jose + "203A20" + Acao + "00"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual("José : ação", TextOf(p, "Text"));
+
+            Assert.Throws<PacketFormatException>(() => Decode(0x0109, new byte[3]));
+        }
     }
 }
