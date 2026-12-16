@@ -104,7 +104,7 @@
 
 ## Fase 6 (F6): Formulários, caixas e menus
 
-- [ ] **T6.1** [core] Escrever `PartyActionsPlayTests` (formulários Criar, Opções e Convidar; caixa de convite; caixa de pedido de amizade; confirmações de sair, expulsar, passar liderança e remover amigo; menu da linha; menu do jogador com as quatro opções; "Enviar p/ grupo" habilitado com `InParty` e volta a `All` ao sair) com `Ignore` por bloco: `pending T6.2` (formulários), `pending T6.3` (caixas), `pending T6.4` (menus), `pending T6.5` (chat). (FR-2, FR-3, FR-6, FR-7, FR-9, FR-10, FR-14)
+- [x] **T6.1** [core] Escrever `PartyActionsPlayTests` (formulários Criar, Opções e Convidar; caixa de convite; caixa de pedido de amizade; confirmações de sair, expulsar, passar liderança e remover amigo; menu da linha; menu do jogador com as quatro opções; "Enviar p/ grupo" habilitado com `InParty` e volta a `All` ao sair) com `Ignore` por bloco: `pending T6.2` (formulários), `pending T6.3` (caixas), `pending T6.4` (menus), `pending T6.5` (chat). (FR-2, FR-3, FR-6, FR-7, FR-9, FR-10, FR-14)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
 - [ ] **T6.2** [core] Implementar `PartyForms` (Criar com `PartyCreateWindow`, Opções com `PartyOptionsWindow`, Convidar com `UiDialogs.Input`) e os botões Criar, Convidar, Opções e Sair, escondidos quando não há permissão; remover os `Ignore` de formulários. (FR-2, FR-3, FR-6, FR-7)

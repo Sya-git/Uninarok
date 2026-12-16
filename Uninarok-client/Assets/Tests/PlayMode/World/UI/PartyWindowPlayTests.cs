@@ -21,54 +21,9 @@ namespace Uninarok.World.PlayTests
     // mundo, a interface e o ChatBinder de verdade. Escritos antes do código: o PartyBinder é achado por nome, por reflexão.
     // Contrato que os testes esperam dele: os membros World, Ui, Root, Input, Chat, WindowTree e RowTree (Style e Skin, se
     // existirem) ligados antes do Start, e Toggle() sem argumento, que abre a janela na aba lembrada ou a fecha.
-    public sealed class PartyWindowPlayTests : ChatPlayFixture
+    public sealed class PartyWindowPlayTests : PartyPlayFixture
     {
-        const string PartyName = "Grupo", BobName = "Bob", CarolName = "Carol";
-        const uint OwnCharId = 140593, BobId = PlayerId, BobCharId = 150002, CarolId = 2000004, CarolCharId = 150003;
         const int Heal = 28, HealLevel = 5;
-
-        static readonly string[] PartyIntKeys =
-            { "Uninarok.party.tab", "Uninarok.party.columns", "Uninarok.party.rows", "Uninarok.party.locked" };
-        const string PositionKey = "Uninarok.UI.Window.party";
-
-        readonly List<Action> _restoreParty = new List<Action>();
-        GameObject _partyObject;
-        MonoBehaviour _party;
-        UiRoot _partyRoot;
-
-        public override void Setup()
-        {
-            base.Setup();
-            _partyObject = null;
-            _party = null;
-            _restoreParty.Clear();
-            foreach (string key in PartyIntKeys)
-            {
-                if (PlayerPrefs.HasKey(key))
-                {
-                    int value = PlayerPrefs.GetInt(key);
-                    _restoreParty.Add(() => PlayerPrefs.SetInt(key, value));
-                }
-                PlayerPrefs.DeleteKey(key);
-            }
-            if (PlayerPrefs.HasKey(PositionKey))
-            {
-                string position = PlayerPrefs.GetString(PositionKey);
-                _restoreParty.Add(() => PlayerPrefs.SetString(PositionKey, position));
-            }
-            PlayerPrefs.DeleteKey(PositionKey);
-        }
-
-        // Roda antes do TearDownChat da base: o binder lê a sessão a cada frame.
-        [UnityTearDown]
-        public IEnumerator TearDownParty()
-        {
-            if (_partyObject != null) Object.Destroy(_partyObject);
-            yield return null;
-            foreach (string key in PartyIntKeys) PlayerPrefs.DeleteKey(key);
-            PlayerPrefs.DeleteKey(PositionKey);
-            foreach (Action restore in _restoreParty) restore();
-        }
 
         // ---- título (FR-1, FR-8) ----
 
@@ -417,42 +372,6 @@ namespace Uninarok.World.PlayTests
 
         // ---- montagem ----
 
-        IEnumerator InGameWithParty()
-        {
-            yield return InGameWithChat();
-            _partyRoot = _root;
-            yield return AddParty();
-        }
-
-        IEnumerator AddParty()
-        {
-            Type type = typeof(UiWorldBinder).Assembly.GetType("Uninarok.World.UI.Social.PartyBinder");
-            Assert.IsNotNull(type, "sem o tipo Uninarok.World.UI.Social.PartyBinder");
-            _partyObject = new GameObject("Party Binder");
-            _partyObject.SetActive(false);
-            _party = (MonoBehaviour)_partyObject.AddComponent(type);
-            SetMember(_party, "World", _rig.World);
-            SetMember(_party, "Ui", _ui);
-            SetMember(_party, "Root", _partyRoot);
-            SetMember(_party, "Input", _input);
-            SetMember(_party, "Chat", _chat);
-            SetMember(_party, "WindowTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyWindow.uxml"));
-            SetMember(_party, "RowTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyRow.uxml"));
-            SetIfPresent("Style", Load<StyleSheet>("Assets/UI/Social/Party.uss"));
-            SetIfPresent("Skin", Load<ScriptableObject>("Assets/Data/UI/PartySkin.asset"));
-            _partyObject.SetActive(true);
-            yield return Frames(8);
-            _rig.Client.ClearRecords();
-        }
-
-        static T Load<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>(path);
-
-        void SetIfPresent(string name, object value)
-        {
-            var field = _party.GetType().GetField(name);
-            if (field != null) field.SetValue(_party, value);
-        }
-
         // Como reabrir o jogo: outro binder num UiRoot novo (o gerenciador de janelas não aceita o mesmo id duas vezes).
         IEnumerator Reopen()
         {
@@ -474,46 +393,6 @@ namespace Uninarok.World.PlayTests
             yield return Open();
         }
 
-        // ---- janela ----
-
-        UiWindow PartyWindow => _partyRoot.HudLayer.parent.Q<UiWindow>("party");
-        bool IsOpen => PartyWindow != null && PartyWindow.IsOpen;
-        string Title => PartyWindow.Q<Label>("window-title").text;
-        float ListHeight => PartyWindow.Q("party-list").layout.height;
-
-        IEnumerator Open()
-        {
-            if (!IsOpen) Call(_party, "Toggle");
-            yield return Frames(5);
-            Assert.IsTrue(IsOpen, "a janela 'party' aberta");
-        }
-
-        IEnumerator ShowTab(string button)
-        {
-            yield return Click(PartyWindow.Q<Button>(button));
-            yield return Frames(5);
-        }
-
-        static bool Shown(VisualElement element)
-        {
-            for (VisualElement e = element; e != null; e = e.parent)
-                if (e.resolvedStyle.display == DisplayStyle.None) return false;
-            return true;
-        }
-
-        List<VisualElement> Rows => PartyWindow.Q("party-list").Query<VisualElement>("party-row").ToList().Where(Shown).ToList();
-
-        static string Text(VisualElement row, string label) => row.Q<Label>(label).text;
-
-        string[] RowNames => Rows.Select(r => Text(r, "party-row-name")).ToArray();
-
-        VisualElement Row(string name)
-        {
-            VisualElement row = Rows.FirstOrDefault(r => Text(r, "party-row-name") == name);
-            Assert.IsNotNull(row, $"sem a linha '{name}' em: {string.Join(" | ", RowNames)}");
-            return row;
-        }
-
         void AssertFriend(string name, bool online)
         {
             VisualElement row = Row(name);
@@ -524,47 +403,9 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(!online, mark.ClassListContains("party-row__mark--offline"), name);
         }
 
-        // O clickCount é o que o UI Toolkit dá ao segundo clique de um duplo clique, como nas outras janelas.
-        IEnumerator ClickRow(string name, int clickCount)
-        {
-            VisualElement row = Row(name);
-            var mouse = new Event
-            {
-                type = EventType.MouseDown, button = 0, clickCount = clickCount, mousePosition = row.worldBound.center,
-            };
-            using (PointerDownEvent down = PointerDownEvent.GetPooled(mouse))
-            {
-                down.target = row;
-                row.SendEvent(down);
-            }
-            mouse.type = EventType.MouseUp;
-            using (PointerUpEvent up = PointerUpEvent.GetPooled(mouse))
-            {
-                up.target = row;
-                row.SendEvent(up);
-            }
-            yield return Frames();
-        }
-
-        IEnumerator DoubleClickRow(string name)
-        {
-            yield return ClickRow(name, 1);
-            yield return ClickRow(name, 2);
-        }
-
-        bool IsTalking => Conversation()?.IsOpen ?? false;
-
-        void AssertTalkingWith(string name)
-        {
-            Assert.IsTrue(IsTalking, "a conversa 1:1 aberta");
-            StringAssert.Contains(name, Conversation().Q<Label>("window-title").text);
-        }
-
         // ---- skill ----
 
         OwnSkillUse Use => _rig.World.Session.SkillUse;
-
-        static string Le16(int v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}";
 
         // Um SKILL_LIST com Heal: inf de suporte, 15 SP, alcance 9, nome vazio.
         void LearnHeal() => _rig.Client.Deliver(new SKILL_LIST(Hex(
@@ -575,26 +416,5 @@ namespace Uninarok.World.PlayTests
         // O Bob ao lado do próprio (150,200): ao alcance, o uso sai no clique.
         void SpawnBob() => _rig.World.Session.Model.Upsert(BobId, EntityKind.Player, new EntityLook(), 150, 151, 200,
             UninarokDirection.West, HeadDirection.Straight, EntityState.Standing);
-
-        // ---- servidor ----
-
-        static string Name(string s, int bytes = 24) => Chars(s).PadRight(bytes * 2, '0');
-
-        // No fio: líder 0 = sim; offline 1 = sim.
-        static string Member(uint aid, uint cid, string name, string map, bool leader, bool online) =>
-            Le(aid) + Le(cid) + Name(name) + Name(map, 16) + (leader ? "00" : "01") + (online ? "00" : "01") + Le16(7) + Le16(50);
-
-        // O próprio, líder, e o Bob.
-        void TwoMembers(bool bobOnline = true) => _rig.Client.Deliver(new PARTY_LIST(Hex(Name(PartyName) +
-            Member(_rig.OwnId, OwnCharId, "One", "prontera.gat", true, true) +
-            Member(BobId, BobCharId, BobName, "geffen.gat", false, bobOnline))));
-
-        void Hp(uint aid, int hp, int maxHp) => _rig.Client.Deliver(new PARTY_HP(Hex(Le(aid) + Le((uint)hp) + Le((uint)maxHp))));
-
-        void TwoFriends() => _rig.Client.Deliver(new FRIEND_LIST(Hex(
-            Le(BobId) + Le(BobCharId) + Name(BobName) + Le(CarolId) + Le(CarolCharId) + Name(CarolName))));
-
-        void FriendState(uint aid, uint cid, string name, bool online) =>
-            _rig.Client.Deliver(new FRIEND_STATE(Hex(Le(aid) + Le(cid) + (online ? "00" : "01") + Name(name))));
     }
 }
