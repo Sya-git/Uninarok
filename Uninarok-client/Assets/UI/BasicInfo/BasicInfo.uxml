@@ -14,23 +14,49 @@
             <ui:Label name="class-name" text="" picking-mode="Ignore" class="basic-info__text basic-info__class" />
             <ui:Label text="HP" picking-mode="Ignore" class="basic-info__text basic-info__bar-title basic-info__row--hp" />
             <ui:VisualElement name="hp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__bar--hp">
-                <ui:VisualElement name="hp-fill" picking-mode="Ignore" class="basic-info__fill" />
+                <ui:VisualElement name="hp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
                 <ui:Label name="hp-value" text="" picking-mode="Ignore" class="basic-info__text basic-info__bar-value" />
             </ui:VisualElement>
             <ui:Label name="hp-percent" text="" picking-mode="Ignore" class="basic-info__text basic-info__percent basic-info__row--hp" />
             <ui:Label text="SP" picking-mode="Ignore" class="basic-info__text basic-info__bar-title basic-info__row--sp" />
             <ui:VisualElement name="sp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__bar--sp">
-                <ui:VisualElement name="sp-fill" picking-mode="Ignore" class="basic-info__fill" />
+                <ui:VisualElement name="sp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
                 <ui:Label name="sp-value" text="" picking-mode="Ignore" class="basic-info__text basic-info__bar-value" />
             </ui:VisualElement>
             <ui:Label name="sp-percent" text="" picking-mode="Ignore" class="basic-info__text basic-info__percent basic-info__row--sp" />
             <ui:Label name="base-level" text="" picking-mode="Ignore" class="basic-info__text basic-info__level basic-info__row--base" />
-            <ui:VisualElement name="base-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__bar--base">
-                <ui:VisualElement name="base-exp-fill" picking-mode="Ignore" class="basic-info__fill" />
+            <ui:VisualElement name="base-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__exp-bar--plain basic-info__bar--base">
+                <ui:VisualElement name="base-exp-track" picking-mode="Ignore" class="basic-info__track">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:VisualElement name="base-exp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="job-level" text="" picking-mode="Ignore" class="basic-info__text basic-info__level basic-info__row--job" />
-            <ui:VisualElement name="job-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__bar--job">
-                <ui:VisualElement name="job-exp-fill" picking-mode="Ignore" class="basic-info__fill" />
+            <ui:VisualElement name="job-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__exp-bar--plain basic-info__bar--job">
+                <ui:VisualElement name="job-exp-track" picking-mode="Ignore" class="basic-info__track">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:VisualElement name="job-exp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="weight" text="" picking-mode="Ignore" class="basic-info__text basic-info__weight" />
             <ui:Label name="zeny" text="" picking-mode="Ignore" class="basic-info__text basic-info__zeny" />
