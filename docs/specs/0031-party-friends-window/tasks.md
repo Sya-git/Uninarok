@@ -57,7 +57,7 @@
 - [x] **T2.4** [core] Implementar `Friend` e `OwnFriends` (plan §4.3), com `Max = 40`, `Register`, `Reset` e os pedidos; remover o `Ignore`. (FR-8, FR-10)
   *Done when:* `OwnFriendsTests` passam.
 
-- [ ] **T2.5** [core] Ligar `OwnParty` (`Party`) e `OwnFriends` (`Friends`) em `WorldSession`: `Register` em `Subscribe()` e `Reset()` no bloco `state != ConnectingToMap` (plan §4.3 e §5). (FR-4, FR-8, FR-11)
+- [x] **T2.5** [core] Ligar `OwnParty` (`Party`) e `OwnFriends` (`Friends`) em `WorldSession`: `Register` em `Subscribe()` e `Reset()` no bloco `state != ConnectingToMap` (plan §4.3 e §5). (FR-4, FR-8, FR-11)
   *Done when:* o projeto compila, `OwnPartyTests` e `OwnFriendsTests` passam, e a troca de mapa não chama `Reset` (conferido no código).
 
 ## Fase 3 (F3): Chat do grupo e comandos
