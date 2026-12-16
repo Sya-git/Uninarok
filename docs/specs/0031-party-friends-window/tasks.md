@@ -76,7 +76,7 @@
 - [x] **T4.1** [core] Criar `PartySkin` (`ScriptableObject`) e `RoPartySkinImporter` no menu `Tools/Ragnarok/UI/Import Party Skin`, com a tabela de peças de plan §4.8 (peça que não converte fica nula com `LogWarning`), e a linha do menu em `docs/editor-tools.md`. (FR-1)
   *Done when:* o projeto compila, o menu aparece no Unity e `docs/editor-tools.md` tem a linha.
 
-- [ ] **T4.2** [core] (owner) Escrever `RoPartySkinImporterTests` (`grp_leader`, `grp_online`, `grp_offline`, `lock_dragwnd` e `unlock_dragwnd` convertem; imagem ausente fica nula sem erro; segunda execução idêntica) com `[Ignore("pending T4.3")]`. Usa o GRF do cliente. (FR-1)
+- [x] **T4.2** [core] (owner) Escrever `RoPartySkinImporterTests` (`grp_leader`, `grp_online`, `grp_offline`, `lock_dragwnd` e `unlock_dragwnd` convertem; imagem ausente fica nula sem erro; segunda execução idêntica) com `[Ignore("pending T4.3")]`. Usa o GRF do cliente. (FR-1)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
 - [ ] **T4.3** [core] (owner) Implementar a importação das imagens de plan §4.8 em `Data/UI/PartySkin.asset`, incluindo as de abas e botões; remover o `Ignore`. A arte de abas e botões ainda está em aberto (plan §9). (FR-1)
