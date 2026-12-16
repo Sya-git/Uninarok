@@ -32,11 +32,9 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T1.11")]
         public void OwnName_WithoutTheCharacterList_IsEmpty() => Assert.AreEqual(string.Empty, _rig.Session.OwnName);
 
         [Test]
-        [Ignore("pending T1.11")]
         public void OwnName_IsTheNameOfTheSessionCharacter()
         {
             var other = OwnCharacterTests.Character(c =>
@@ -60,11 +58,9 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T1.11")]
         public void TryGetOwnLook_BeforeTheFirstEntry_IsFalse() => Assert.IsFalse(_rig.Session.TryGetOwnLook(out _));
 
         [Test]
-        [Ignore("pending T1.11")]
         public void TryGetOwnLook_OnTheMap_IsTheLookOfTheCharacter()
         {
             _rig.ToInGame(Character());
@@ -73,7 +69,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T1.11")]
         public void TryGetOwnLook_AfterTheClassChange_HasTheNewJob()
         {
             _rig.ToInGame(Character());
@@ -84,7 +79,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T1.11")]
         public void TryGetOwnLook_BetweenMaps_KeepsTheLastLook()
         {
             _rig.ToInGame(Character());
