@@ -90,7 +90,7 @@
 - [x] **T5.2** [core] Escrever `PartyWindowPlayTests` (título `Party(nome)`, `Party` sem grupo e `Friend(n/40)`; linhas de grupo e de amigo; prefs `tab`, `columns`, `rows`, `locked`; cadeado; duplo clique; skill armada; marca de sussurro; atalhos `Alt+Z` e `Alt+H`) com `Ignore` por bloco: `pending T5.3` (base), `pending T5.4` (cadeado e duplo clique), `pending T5.5` (skill armada), `pending T5.6` (marca) e `pending T8.1` (atalhos). (FR-1, FR-4, FR-8, FR-11, FR-14, FR-15, FR-16, FR-17)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T5.3** [core] Criar `PartyBinder` (classe, sem cena) e `PartyPrefs` (PlayerPrefs `Uninarok.party.*`), `PartyView` (título, linhas, atualização só quando `Version` muda), `UiWindow("party")` registrada no `UiWindowManager`, abas, `UiResizer` com mínimo e máximo fixos e `UiDragMover` com a chave `Uninarok.UI.Window.party` (plan §4.5); remover o `Ignore` do bloco base. (FR-1, FR-4, FR-8, FR-11)
+- [x] **T5.3** [core] Criar `PartyBinder` (classe, sem cena) e `PartyPrefs` (PlayerPrefs `Uninarok.party.*`), `PartyView` (título, linhas, atualização só quando `Version` muda), `UiWindow("party")` registrada no `UiWindowManager`, abas, `UiResizer` com mínimo e máximo fixos e `UiDragMover` com a chave `Uninarok.UI.Window.party` (plan §4.5); remover o `Ignore` do bloco base. (FR-1, FR-4, FR-8, FR-11)
   *Done when:* os casos do bloco base de `PartyWindowPlayTests` passam.
 
 - [ ] **T5.4** [core] Implementar o cadeado (`locked`, linhas travadas) e o duplo clique em nome de grupo ou amigo online chamando `ChatBinder.OpenWhisper(nome)`; remover os `Ignore` correspondentes. (FR-14, FR-15)

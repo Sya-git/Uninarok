@@ -72,7 +72,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- título (FR-1, FR-8) ----
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Title_PartyTab_HasTheGroupNameOnlyInAGroup()
         {
             yield return InGameWithParty();
@@ -84,7 +84,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual($"Party({PartyName})", Title);
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Title_FriendsTab_CountsOutOfForty()
         {
             yield return InGameWithParty();
@@ -100,7 +100,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- linhas (FR-4, FR-8) ----
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator PartyRows_ShowNameMapAndLeader()
         {
             yield return InGameWithParty();
@@ -114,7 +114,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Row(BobName).Q("party-row-mark").ClassListContains("party-row__mark--leader"));
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator PartyRows_HpBarAndNumbers_OnlyForOthersWithKnownHp()
         {
             yield return InGameWithParty();
@@ -135,7 +135,7 @@ namespace Uninarok.World.PlayTests
             StringAssert.Contains("100", Text(row, "party-row-hp-text"));
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator PartyRows_OfflineIsGrey_AndWhoLeavesIsRemoved()
         {
             yield return InGameWithParty();
@@ -153,7 +153,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { "One" }, RowNames);
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator FriendRows_HighlightWhoIsOnline_WithoutMapAndHp()
         {
             yield return InGameWithParty();
@@ -175,7 +175,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- preferências (FR-11) ----
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Prefs_TheTabIsRemembered()
         {
             yield return InGameWithParty();
@@ -190,7 +190,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(PartyWindow.Q("party-tab-party").ClassListContains("party-tab--selected"));
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Prefs_TheSizeChangesByRows_HasLimits_AndIsRemembered()
         {
             yield return InGameWithParty();
@@ -213,7 +213,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(width, PartyWindow.layout.width, 1f);
         }
 
-        [UnityTest, Ignore("pending T5.3")]
+        [UnityTest]
         public IEnumerator Prefs_ThePositionIsRemembered()
         {
             yield return InGameWithParty();
