@@ -4,6 +4,7 @@
          o tamanho dos fundos (basewin_mini 280x34, basewin_bg2 220x135) e o título, de 17 px, fica por cima do topo deles. Os
          botões do menu seguem a ordem do enum GameMenuButton. -->
     <Style src="BasicInfo.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
     <ui:VisualElement name="basic-info" picking-mode="Ignore" class="basic-info">
         <ui:VisualElement name="compact" class="basic-info__compact basic-info__compact--plain basic-info__hidden ui-blocks-world">
             <ui:Label name="compact-line1" text="" picking-mode="Ignore" class="basic-info__text basic-info__compact-line basic-info__compact-line--1" />
@@ -91,4 +92,5 @@
             <ui:Button name="minimize" text="_" focusable="false" class="basic-info__minimize" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:Instance template="Tooltip" />
 </ui:UXML>

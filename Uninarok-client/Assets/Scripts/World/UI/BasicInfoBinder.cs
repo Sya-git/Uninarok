@@ -101,6 +101,8 @@ namespace Uninarok.World.UI
             _view.CompactToggleRequested += ToggleCompact;
             _view.MenuToggleRequested += ToggleMenu;
             _view.ButtonClicked += OnMenuButton;
+            // Registros feitos antes do Start.
+            for (int i = 0; i < GameMenuButtons.Count; i++) _view.SetShortcut((GameMenuButton)i, _menuShortcuts[i]);
 
             if (_testSources)
             {
@@ -144,6 +146,7 @@ namespace Uninarok.World.UI
         {
             _menuToggles[(int)button] = toggle;
             _menuShortcuts[(int)button] = shortcut;
+            _view?.SetShortcut(button, shortcut);
         }
 
         // FR-7: o modelo grava a escolha; o LateUpdate redesenha.

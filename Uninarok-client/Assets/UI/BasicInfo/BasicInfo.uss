@@ -340,3 +340,14 @@
 .menu-button--skinned {
     color: rgba(0, 0, 0, 0);
 }
+
+/* ---- tooltip (FR-8): o mesmo desenho do da barra, que vem de Hotbar.uss ---- */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
+}

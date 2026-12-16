@@ -40,6 +40,8 @@ namespace Uninarok.World.UI
         readonly Bar _hpBar, _spBar, _baseBar, _jobBar;
         readonly Button _arrow;
         readonly ImageButton _arrowImages;
+        readonly Button[] _menuButtons = new Button[GameMenuButtons.Count];
+        readonly HotbarTooltip _tooltip;
 
         BasicInfoModel _model;
         OwnStatus _status;
@@ -60,7 +62,8 @@ namespace Uninarok.World.UI
             _skin = skin;
             if (skin == null) Debug.LogWarning("[BasicInfoSkin] Skin ausente. Usando o estilo simples.");
 
-            _block = tree.CloneTree().Q("basic-info");
+            TemplateContainer template = tree.CloneTree();
+            _block = template.Q("basic-info");
             // O <Style> do UXML fica no contêiner do CloneTree, que não vai para a tela.
             if (style != null) _block.styleSheets.Add(style);
             _block.AddToClassList(HiddenClass);
@@ -110,12 +113,21 @@ namespace Uninarok.World.UI
                 _arrowImages = new ImageButton(_arrow);
             }
 
+            // FR-8: o UI Toolkit em execução não desenha o tooltip: o texto do botão vai no mesmo Label da barra.
+            _tooltip = new HotbarTooltip(template.Q<Label>("hotbar-tooltip"), root.Overlay);
+            if (style != null) _tooltip.Label.styleSheets.Add(style);
+
             for (int i = 0; i < GameMenuButtons.Count; i++)
             {
                 var kind = (GameMenuButton)i;
                 Button button = _menu.Q<Button>("menu-" + ButtonNames[i]);
                 button.clicked += () => ButtonClicked?.Invoke(kind);
                 SkinButton(button, skin, i);
+                _menuButtons[i] = button;
+                SetShortcut(kind, null);
+                button.RegisterCallback<PointerEnterEvent>(evt => _tooltip.Show(button.tooltip, evt.position));
+                button.RegisterCallback<PointerMoveEvent>(evt => _tooltip.Show(button.tooltip, evt.position));
+                button.RegisterCallback<PointerLeaveEvent>(_ => _tooltip.Hide());
             }
 
             root.HudLayer.Add(_block);
@@ -159,11 +171,28 @@ namespace Uninarok.World.UI
             _class.text = className;
         }
 
-        /// <summary>Tira o bloco da tela: quem o criou foi destruído.</summary>
-        internal void Remove() => _block.RemoveFromHierarchy();
+        /// <summary>O texto do tooltip do botão: o nome e, se houver, o atalho (FR-8).</summary>
+        internal void SetShortcut(GameMenuButton button, string shortcut)
+        {
+            string title = GameMenuButtons.Title(button);
+            _menuButtons[(int)button].tooltip = shortcut == null ? title : $"{title} ({shortcut})";
+        }
+
+        internal Label Tooltip => _tooltip.Label;
+
+        /// <summary>Tira o bloco e o tooltip da tela: quem os criou foi destruído.</summary>
+        internal void Remove()
+        {
+            _block.RemoveFromHierarchy();
+            _tooltip.Label.RemoveFromHierarchy();
+        }
 
         /// <summary>A janela só aparece no jogo (FR-1).</summary>
-        public void SetVisible(bool inGame) => _block.EnableInClassList(HiddenClass, !inGame);
+        public void SetVisible(bool inGame)
+        {
+            _block.EnableInClassList(HiddenClass, !inGame);
+            if (!inGame) _tooltip.Hide();   // sumiu com o ponteiro parado num botão: não há PointerLeave
+        }
 
         /// <summary>Regrava só o que mudou (FR-5).</summary>
         public void Refresh()
@@ -291,6 +320,7 @@ namespace Uninarok.World.UI
         void ApplyMenu(bool open)
         {
             _menu.EnableInClassList(HiddenClass, !open);
+            if (!open) _tooltip.Hide();
             if (_arrowImages == null)
             {
                 _arrow.text = open ? "▲" : "▼";
