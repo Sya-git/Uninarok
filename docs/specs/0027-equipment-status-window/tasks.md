@@ -136,7 +136,7 @@
 - [x] **T6.5** [core] `EquipBonusView`: `UiWindow` "Bônus de Equip" (`ShowMinimize = false`, id `equipment.bonus`, posição pela base); `SelectTab` (classes `tab--on`/`tab--off` e `backgroundImage` da skin; a primeira aba nasce ligada); `ListView` vazio com `makeItem` que devolve `Label`; `UiResizer` com passo de 1 px, mínimo e máximo, tamanho lembrado (0 = tamanho do fundo); `Dispose` (plan §4.7). (FR-13, FR-14)
   *Done when:* os casos de abas, lista vazia, redimensionar e tamanho lembrado de `EquipBonusViewPlayTests` passam (`pending T6.5` removido).
 
-- [ ] **T6.6** [quick] Ligar o botão: `EquipmentBinder.BonusClicked` abre e fecha `EquipBonusView` (`windows.Open/Close`) e sai o placeholder da T4.6. (FR-12)
+- [x] **T6.6** [quick] Ligar o botão: `EquipmentBinder.BonusClicked` abre e fecha `EquipBonusView` (`windows.Open/Close`) e sai o placeholder da T4.6. (FR-12)
   *Done when:* o caso do botão de `EquipBonusViewPlayTests` passa (um clique abre, outro fecha, tooltip `Bônus de Equip`).
 
 ## Fase 7: Cena, teclas e alocação (F7)

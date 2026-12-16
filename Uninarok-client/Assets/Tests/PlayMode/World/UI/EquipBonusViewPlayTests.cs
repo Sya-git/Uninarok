@@ -386,7 +386,6 @@ namespace Uninarok.World.PlayTests
         // ---- botão (T6.6) ----
 
         // FR-12: o botão do rodapé de Equipamentos, com o tooltip Bônus de Equip, abre e fecha a janela.
-        [Ignore("pending T6.6")]
         [UnityTest]
         public IEnumerator FooterButton_OpensAndClosesTheWindow()
         {

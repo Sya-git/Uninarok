@@ -48,7 +48,8 @@ namespace Uninarok.World.UI
         UiWindowManager _subscribedTo;
         EquipmentWindowModel _model;
         EquipmentView _view;
-        EquipmentPortrait _portrait;      // FR-5; criado quando há carregador de unidades (depois dos assets)
+        EquipBonusView _bonusView;        // FR-12; criada no primeiro clique do botão
+        EquipmentPortrait _portrait;     // FR-5; criado quando há carregador de unidades (depois dos assets)
         bool _portraitOpen;
         UnitLook _portraitLook;
         bool _portraitHasLook;
@@ -146,8 +147,23 @@ namespace Uninarok.World.UI
 
         void OnShowEquipChanged(bool value) => _bound?.Attributes.SetShowEquip(value);
 
-        // A janela Bônus de Equip é da F6 (T6.6): até lá o botão não abre nada.
-        void OnBonusClicked() { }
+        // Abre a janela Bônus de Equip, ou fecha se já está aberta (FR-12). Só vale com a Equipamentos aberta (o botão fica nela).
+        void OnBonusClicked()
+        {
+            UiWindowManager windows = Root != null ? Root.Windows : null;
+            if (windows == null || !IsOpen) return;
+            if (_bonusView == null) CreateBonusWindow(windows);
+            if (_bonusView.Window.IsOpen) windows.Close(_bonusView.Window);
+            else windows.Open(_bonusView.Window);
+        }
+
+        // Criada uma vez, na primeira abertura: o gerenciador não tira janela (um segundo id igual lançaria erro). Nasce à direita da Equipamentos.
+        void CreateBonusWindow(UiWindowManager windows)
+        {
+            _bonusView = new EquipBonusView(Root, BonusSkin, Root.Skin, Style, BonusTree, new PlayerPrefsEquipBonusPrefs());
+            Rect equipment = _view.Window.layout;
+            windows.Add(_bonusView.Window, new Vector2(equipment.xMax, equipment.y));
+        }
 
         // ---- retrato (FR-5) ----
 
@@ -245,6 +261,7 @@ namespace Uninarok.World.UI
             _destroyed = true;
             if (_subscribedTo != null) _subscribedTo.Closed -= OnClosed;
             ClosePortrait();
+            _bonusView?.Dispose();
             _portrait?.Dispose();
             _icons?.Dispose();
             // O que ainda está carregando é solto pelo próprio Completed.
