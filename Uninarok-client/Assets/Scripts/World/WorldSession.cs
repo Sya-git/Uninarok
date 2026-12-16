@@ -216,6 +216,15 @@ namespace Uninarok.World
         /// <summary>O personagem da sessão (<c>SessionContext.CharacterId</c>); 0 fora do jogo (SPEC-0019 FR-1).</summary>
         public int CharacterId => _flow.Context.CharacterId;
 
+        /// <summary>
+        /// O nome do personagem da sessão, pela lista de personagens; "" sem ela (SPEC-0025 FR-3; PLAN-0025 4.2). Aloca: ler só
+        /// quando <see cref="CharacterId"/> muda.
+        /// </summary>
+        public string OwnName => throw new NotImplementedException();
+
+        /// <summary>O visual do próprio personagem: o do mundo e, sem mapa, o último guardado (SPEC-0025 FR-3, FR-4).</summary>
+        public bool TryGetOwnLook(out EntityLook look) => throw new NotImplementedException();
+
         internal bool InGame => _flow.State == FlowState.InGame;
 
         /// <summary>Os casts em andamento do mapa (SPEC-0015 FR-5).</summary>
