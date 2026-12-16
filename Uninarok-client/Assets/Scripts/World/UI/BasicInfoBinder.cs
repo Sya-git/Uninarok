@@ -96,6 +96,12 @@ namespace Uninarok.World.UI
                 return;
             }
 
+            // FR-8: os botões do menu que já têm janela (plan §4.6).
+            if (Status != null) Register(GameMenuButton.Status, Status.ToggleWindow, "Alt+A");
+            if (Equipment != null) Register(GameMenuButton.Equipment, Equipment.ToggleWindow, "Alt+Q");
+            if (Inventory != null) Register(GameMenuButton.Inventory, Inventory.Toggle, "Alt+E");
+            if (Skills != null) Register(GameMenuButton.Skills, Skills.Toggle, "Alt+S");
+
             _model = new BasicInfoModel(_testSources ? _testPrefs : new PlayerPrefsBasicInfoPrefs());
             _view = new BasicInfoView(Root, Skin, Style, WindowTree);
             _view.CompactToggleRequested += ToggleCompact;
