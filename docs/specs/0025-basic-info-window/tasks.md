@@ -33,7 +33,7 @@
 - [x] **T1.5** [core] Implementar `PlayerPrefsBasicInfoPrefs` em `World/UI` com as chaves `Uninarok.BasicInfo.Compact` e `Uninarok.BasicInfo.MenuOpen`, padrão `false` e `true`, valor ilegível volta ao padrão com `LogWarning` (plan §4.1). (FR-2, FR-7)
   *Done when:* o arquivo existe, compila, e as duas chaves e os padrões aparecem no código (grep).
 
-- [ ] **T1.6** [core] Escrever `GameMenuButtonsTests` (21 botões na ordem da FR-7, nomes, regras de aviso) com `[Ignore("pending T1.7")]`. (FR-7, FR-8, FR-9)
+- [x] **T1.6** [core] Escrever `GameMenuButtonsTests` (21 botões na ordem da FR-7, nomes, regras de aviso) com `[Ignore("pending T1.7")]`. (FR-7, FR-8, FR-9)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
 - [ ] **T1.7** [core] Implementar `GameMenuButton`, `GameMenuButtons.Count`, `Title` e `HasAlert` (plan §4.1) e remover o `Ignore`. Os nomes em pt-BR seguem a referência. (FR-7, FR-8, FR-9)
