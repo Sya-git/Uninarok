@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Fases seguem plan §7 (F1 a F6, aqui "Fase 1" a "Fase 6"). Executar na ordem.
@@ -18,7 +18,7 @@
 
 ## Fase 1 (F1): Modelo, formatos, botões, prefs, JobNames, WorldSession
 
-- [ ] **T1.1** [core] Escrever `BasicInfoFormatTests` (percentual e limites, 25% exato não é baixo, separador de milhar, peso em décimos) com `[Ignore("pending T1.2")]`. (FR-4, FR-6)
+- [x] **T1.1** [core] Escrever `BasicInfoFormatTests` (percentual e limites, 25% exato não é baixo, separador de milhar, peso em décimos) com `[Ignore("pending T1.2")]`. (FR-4, FR-6)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
 - [ ] **T1.2** [core] Implementar `BasicInfoFormat` (plan §4.1) e remover o `Ignore`. (FR-4, FR-6)

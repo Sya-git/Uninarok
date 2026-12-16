@@ -1,6 +1,6 @@
 # PLAN-0025: Janela de informações básicas e menu
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Arquitetos, devs seniores, IA |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Arquitetos, devs seniores, IA |
 |---|---|---|---|---|---|
 
 Base: `UiRoot`, `UiDragMover` e `UiSkin` do [PLAN-0018](../0018-ui-windows/plan.md); binders das janelas de [SPEC-0019](../0019-skill-ui/plan.md), [SPEC-0026](../0026-inventory-window/plan.md) e [SPEC-0027](../0027-equipment-status-window/plan.md). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`.

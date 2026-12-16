@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0011](../0011-combat/spec.md) (HP, SP, níveis e EXP), [SPEC-0019](../0019-skill-ui/spec.md) (janela de skills), [SPEC-0022](../0022-chat/spec.md) (chat), [SPEC-0026](../0026-inventory-window/spec.md) (janela de inventário), [SPEC-0027](../0027-equipment-status-window/spec.md) (janelas de equipamento e atributos) |
