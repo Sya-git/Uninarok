@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
 using Uninarok.UI;
@@ -24,6 +25,7 @@ namespace Uninarok.World.UI.Social
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
         const string TalkOption = "Conversa 1:1";
+        const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow";
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;
@@ -38,11 +40,21 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset OptionsTree;  // UI/Social/PartyOptionsWindow.uxml
 
         PartyView _view;
+        InputAction _partyAction, _friendsAction;
         // Sessão cujos Invited e Requested estão assinados.
         WorldSession _listened;
 
         /// <summary>A janela de grupo e amigos está aberta.</summary>
         public bool IsOpen => _view != null && _view.Window.IsOpen;
+
+        bool ShortcutsAllowed => Ui != null && Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed;
+
+        void OnEnable()
+        {
+            InputActionAsset actions = Input != null ? Input.Actions : null;
+            _partyAction = actions != null ? actions.FindAction(PartyActionName) : null;
+            _friendsAction = actions != null ? actions.FindAction(FriendsActionName) : null;
+        }
 
         void Start()
         {
@@ -60,6 +72,8 @@ namespace Uninarok.World.UI.Social
         void Update()
         {
             if (World.Session != _listened) Listen(World.Session);
+            if (_partyAction != null && _partyAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Party);
+            if (_friendsAction != null && _friendsAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Friends);
         }
 
         void OnDestroy() => Listen(null);
@@ -71,11 +85,17 @@ namespace Uninarok.World.UI.Social
         }
 
         /// <summary>FR-1: abre a janela na aba lembrada, ou fecha se já está aberta. Sem sessão, não abre.</summary>
-        public void Toggle()
+        public void Toggle() => Toggle(null);
+
+        /// <summary>
+        /// FR-1: os atalhos e o botão do menu. Fechada ou em outra aba, abre em <paramref name="tab"/>; já nela, fecha. Sem
+        /// aba, vale a lembrada.
+        /// </summary>
+        internal void Toggle(PartyTab? tab)
         {
             UiWindowManager windows = Root != null ? Root.Windows : null;
             if (!enabled || windows == null) return;
-            if (IsOpen)
+            if (IsOpen && (tab == null || tab == _view.Tab))
             {
                 windows.Close(_view.Window);
                 return;
@@ -85,8 +105,9 @@ namespace Uninarok.World.UI.Social
             if (session == null) return;
             if (_view == null) CreateWindow(windows);
 
+            if (tab != null) _view.SelectTab(tab.Value);
             _view.Refresh(session);
-            windows.Open(_view.Window);
+            if (!IsOpen) windows.Open(_view.Window);
         }
 
         // ---- menus (FR-6, FR-9, FR-14) ----

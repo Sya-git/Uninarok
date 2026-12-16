@@ -335,7 +335,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- atalhos (FR-1) ----
 
-        [UnityTest, Ignore("pending T8.1")]
+        [UnityTest]
         public IEnumerator AltZ_OpensOnThePartyTab_AndClosesOnIt()
         {
             yield return InGameWithParty();
@@ -350,7 +350,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(IsOpen);
         }
 
-        [UnityTest, Ignore("pending T8.1")]
+        [UnityTest]
         public IEnumerator AltHAndAltZ_SwitchTheTab_AndCloseOnTheSameTab()
         {
             yield return InGameWithParty();

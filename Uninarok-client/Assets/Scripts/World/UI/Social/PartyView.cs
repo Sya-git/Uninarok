@@ -102,6 +102,9 @@ namespace Uninarok.World.UI.Social
 
         public UiWindow Window { get; }
 
+        /// <summary>A aba lembrada, que é a mostrada.</summary>
+        public PartyTab Tab => _prefs.Tab;
+
         /// <summary>FR-17: a marca mostra <paramref name="on"/> e avisa <paramref name="changed"/> quando o jogador a muda.</summary>
         public void BindWhisperMark(bool on, Action<bool> changed)
         {
@@ -152,7 +155,7 @@ namespace Uninarok.World.UI.Social
             else DrawFriends(friends);
         }
 
-        void SelectTab(PartyTab tab)
+        public void SelectTab(PartyTab tab)
         {
             _prefs.Tab = tab;
             Refresh(_shownSession);

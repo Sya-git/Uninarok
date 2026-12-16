@@ -132,11 +132,12 @@
 
 ## Fase 8 (F8): Ligação na cena, atalhos e menu do jogo
 
-- [ ] **T8.1** [core] Criar as ações `PartyWindow` (`Alt+Z`) e `FriendsWindow` (`Alt+H`) no mapa `World` de `WorldInputActions.inputactions`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed`; com a janela fechada ou em outra aba, abre na aba pedida; na mesma aba, fecha; e `BasicInfoBinder.Register(GameMenuButton.Party, toggle, "Alt+Z")` (plan §4.8). Remover os `Ignore` de atalhos. (FR-1)
+- [x] **T8.1** [core] Criar as ações `PartyWindow` (`Alt+Z`) e `FriendsWindow` (`Alt+H`) no mapa `World` de `WorldInputActions.inputactions`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed`; com a janela fechada ou em outra aba, abre na aba pedida; na mesma aba, fecha; e `BasicInfoBinder.Register(GameMenuButton.Party, toggle, "Alt+Z")` (plan §4.8). Remover os `Ignore` de atalhos. (FR-1)
   *Done when:* os casos de atalho de `PartyWindowPlayTests` passam.
 
 - [ ] **T8.2** [core] Adicionar o `PartyBinder` a `Bootstrap.unity` (única mudança de cena), assinar os eventos quando a sessão muda e desassinar em `OnDestroy`, e fechar formulários e menu em `WorldBootstrap.WorldLeft` (plan §5 e §7). (FR-3, FR-6, FR-9, FR-11)
   *Done when:* `PartyBinder` aparece em `Bootstrap.unity` e o Play no Unity não gera erro novo no log.
+  *Nota (T8.1):* na cena, ligar também `BasicInfoBinder.Party` ao `PartyBinder` (registra o botão Grupo do menu) e, no `PartyBinder`, os campos `Ui` e `Input` (atalhos).
 
 ---
 
