@@ -97,6 +97,26 @@
                     "priority": 0
                 },
                 {
+                    "name": "EquipmentWindow",
+                    "type": "Button",
+                    "id": "bd68852a-187a-48b1-8ee1-47a7f52a0cb9",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "StatusWindow",
+                    "type": "Button",
+                    "id": "757f1f7d-8a77-4818-af3c-bdb67290b1cf",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "HotbarSlot",
                     "type": "PassThrough",
                     "id": "fa0e4f83-6ae6-4cd5-9d73-9876b55ed602",
@@ -371,6 +391,72 @@
                     "processors": "",
                     "groups": "",
                     "action": "InventoryWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Alt+Q",
+                    "id": "8f0e2816-d6d3-4c5f-8d5c-d768927f5ea0",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "EquipmentWindow",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "d760edf6-85fa-45a8-afe8-801994901826",
+                    "path": "<Keyboard>/alt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "EquipmentWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "c35897f6-34a5-4a52-939d-cbfda9f2ce32",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "EquipmentWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Alt+A",
+                    "id": "d1b4d26d-b0a4-4abe-b21f-c09beccad36d",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "StatusWindow",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "a63c0e56-e63f-41d0-bfbc-c2d62183b96e",
+                    "path": "<Keyboard>/alt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "StatusWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "b7a09b9a-c1e1-4025-8b33-4b5851e194fe",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "StatusWindow",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },

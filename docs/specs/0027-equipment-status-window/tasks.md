@@ -141,7 +141,7 @@
 
 ## Fase 7: Cena, teclas e alocação (F7)
 
-- [ ] **T7.1** [quick] `WorldInputActions.inputactions`: ações `World/EquipmentWindow` (`Alt+Q`) e `World/StatusWindow` (`Alt+A`), com modificador `OneModifier` Alt. Nenhuma tecla existente muda. (FR-1)
+- [x] **T7.1** [quick] `WorldInputActions.inputactions`: ações `World/EquipmentWindow` (`Alt+Q`) e `World/StatusWindow` (`Alt+A`), com modificador `OneModifier` Alt. Nenhuma tecla existente muda. (FR-1)
   *Done when:* o asset lista as duas ações com tecla e modificador; as ações existentes mantêm as mesmas teclas.
 
 - [ ] **T7.2** [core] Teclas: `EquipmentBinder` e `StatusBinder` leem `World/EquipmentWindow` e `World/StatusWindow` com `Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed`, e abrem ou fecham só a própria janela. Tira o `Ignore` dos casos `Alt+Q` e `Alt+A` e inclui o caso de minimizar uma sem afetar a outra. (FR-1, FR-11)
