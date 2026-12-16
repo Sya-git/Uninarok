@@ -205,3 +205,4 @@ Bugs achados em jogo (responsável, 2026-12-15). Os marcados "FR emendado" já t
 - (SPEC-0011 FR-15, Combate) Animações de ataque básico, ataque e skill incorretas em várias classes e skills (exemplo: Aprendiz desarmado): revisar a tabela job + arma → movimento.
 - (SPEC-0025 FR-3 e FR-4, Janela de informações básicas e menu) Classes de 4ª classe sem id na tabela de nomes aparecem como identificador (ex.: `DRAGON_KNIGHT`), igual à seleção de personagem.
 - (SPEC-0025, Janela de informações básicas e menu) `RoBasicInfoSkinImporterTests` leva cerca de 5,5 min e estoura o tempo da chamada `tests-run` pelo conector; reduzir o número de conversões.
+- (SPEC-0015 Skills, SPEC-0031 Grupo e amigos FR-16) `SkillRules.Allows` recusa alvo morto: não dá para ressuscitar clicando na linha do membro nem no mapa (decisão do dono: fora da SPEC-0031).
