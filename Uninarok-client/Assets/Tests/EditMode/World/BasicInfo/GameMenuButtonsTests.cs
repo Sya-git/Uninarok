@@ -36,7 +36,7 @@ namespace Uninarok.World.Tests
             (GameMenuButton.Probabilities, "Probabilidades"),
         };
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void Buttons_AreTwentyOneInScreenOrder()
         {
             var buttons = (GameMenuButton[])Enum.GetValues(typeof(GameMenuButton));
@@ -50,35 +50,35 @@ namespace Uninarok.World.Tests
             }
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void Title_IsThePortugueseNameOfEachButton()
         {
             foreach (var (button, title) in _expected)
                 Assert.AreEqual(title, GameMenuButtons.Title(button), button.ToString());
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void HasAlert_StatusFollowsStatusPointsOnly()
         {
             Assert.IsTrue(GameMenuButtons.HasAlert(GameMenuButton.Status, 1, 0, false));
             Assert.IsFalse(GameMenuButtons.HasAlert(GameMenuButton.Status, 0, 1, true));
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void HasAlert_SkillsFollowsSkillPointsOnly()
         {
             Assert.IsTrue(GameMenuButtons.HasAlert(GameMenuButton.Skills, 0, 1, false));
             Assert.IsFalse(GameMenuButtons.HasAlert(GameMenuButton.Skills, 1, 0, true));
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void HasAlert_InventoryFollowsNewItemOnly()
         {
             Assert.IsTrue(GameMenuButtons.HasAlert(GameMenuButton.Inventory, 0, 0, true));
             Assert.IsFalse(GameMenuButtons.HasAlert(GameMenuButton.Inventory, 1, 1, false));
         }
 
-        [Test, Ignore("pending T1.7")]
+        [Test]
         public void HasAlert_OtherButtonsNeverAlert()
         {
             foreach (var (button, _) in _expected)

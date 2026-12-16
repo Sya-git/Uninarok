@@ -36,7 +36,7 @@
 - [x] **T1.6** [core] Escrever `GameMenuButtonsTests` (21 botões na ordem da FR-7, nomes, regras de aviso) com `[Ignore("pending T1.7")]`. (FR-7, FR-8, FR-9)
   *Done when:* arquivo de teste compila e os casos aparecem como ignorados.
 
-- [ ] **T1.7** [core] Implementar `GameMenuButton`, `GameMenuButtons.Count`, `Title` e `HasAlert` (plan §4.1) e remover o `Ignore`. Os nomes em pt-BR seguem a referência. (FR-7, FR-8, FR-9)
+- [x] **T1.7** [core] Implementar `GameMenuButton`, `GameMenuButtons.Count`, `Title` e `HasAlert` (plan §4.1) e remover o `Ignore`. Os nomes em pt-BR seguem a referência. (FR-7, FR-8, FR-9)
   *Done when:* `GameMenuButtonsTests` passam.
 
 - [ ] **T1.8** [core] Escrever `JobNamesTests` (tabela, variações montadas, sexo, id sem nome) com `[Ignore("pending T1.9")]`. (FR-3, FR-4)
