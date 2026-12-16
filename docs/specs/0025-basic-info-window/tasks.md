@@ -108,7 +108,7 @@ Pré-requisito: branch da SPEC-0027 na `main` (ver cabeçalho).
 
 ## Fase 6 (F6): Prefab Entry e teste de alocação
 
-- [ ] **T6.1** [quick] Adicionar o `BasicInfoBinder` ao `Prefabs/Entry/Entry.prefab` com as referências da plan §4.5 (`WorldBootstrap`, `UiWorldBinder`, `UiRoot`, `OwnInput`, estilo, skin, árvore, `StatusBinder`, `EquipmentBinder`, `InventoryBinder`, `SkillWindowBinder`). (FR-1 a FR-9)
+- [x] **T6.1** [quick] Adicionar o `BasicInfoBinder` ao `Prefabs/Entry/Entry.prefab` com as referências da plan §4.5 (`WorldBootstrap`, `UiWorldBinder`, `UiRoot`, `OwnInput`, estilo, skin, árvore, `StatusBinder`, `EquipmentBinder`, `InventoryBinder`, `SkillWindowBinder`). (FR-1 a FR-9)
   *Done when:* o prefab tem o binder com as referências preenchidas, exceto a skin se a T2.3 não gerou o asset, e a janela aparece nas cenas `Login` e `Bootstrap`.
 
 - [ ] **T6.2** [core] Escrever `BasicInfoAllocationPlayTests` (compacta, completa e menu aberto, parados, 0 B por frame) e fazê-los passar. (spec §5, FR-5)
