@@ -127,7 +127,7 @@
 - [x] **T7.2** [core] Implementar em `CombatOverlay.DrawBars` as barras dos membros de `OwnParty` (plan §4.7), sem alocação por frame; remover o `Ignore`. (FR-5)
   *Done when:* `PartyBarPlayTests` passam.
 
-- [ ] **T7.3** [core] Escrever e rodar `PartyAllocationPlayTests` (janela e barras paradas sem GC por frame); se o caso falhar, corrigir na mesma tarefa a atualização que aloca (plan §6). (FR-4, FR-5)
+- [x] **T7.3** [core] Escrever e rodar `PartyAllocationPlayTests` (janela e barras paradas sem GC por frame); se o caso falhar, corrigir na mesma tarefa a atualização que aloca (plan §6). (FR-4, FR-5)
   *Done when:* `PartyAllocationPlayTests` passa.
 
 ## Fase 8 (F8): Ligação na cena, atalhos e menu do jogo
