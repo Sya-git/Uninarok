@@ -144,7 +144,7 @@
 - [x] **T7.1** [quick] `WorldInputActions.inputactions`: ações `World/EquipmentWindow` (`Alt+Q`) e `World/StatusWindow` (`Alt+A`), com modificador `OneModifier` Alt. Nenhuma tecla existente muda. (FR-1)
   *Done when:* o asset lista as duas ações com tecla e modificador; as ações existentes mantêm as mesmas teclas.
 
-- [ ] **T7.2** [core] Teclas: `EquipmentBinder` e `StatusBinder` leem `World/EquipmentWindow` e `World/StatusWindow` com `Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed`, e abrem ou fecham só a própria janela. Tira o `Ignore` dos casos `Alt+Q` e `Alt+A` e inclui o caso de minimizar uma sem afetar a outra. (FR-1, FR-11)
+- [x] **T7.2** [core] Teclas: `EquipmentBinder` e `StatusBinder` leem `World/EquipmentWindow` e `World/StatusWindow` com `Ui.ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed`, e abrem ou fecham só a própria janela. Tira o `Ignore` dos casos `Alt+Q` e `Alt+A` e inclui o caso de minimizar uma sem afetar a outra. (FR-1, FR-11)
   *Done when:* os casos `Alt+Q` (só `Equipamentos`), `Alt+A` (só `Atributos`) e minimizar uma sem afetar a outra passam.
 
 - [ ] **T7.3** [quick] Cena `Bootstrap`: `EquipmentBinder` com as referências World, Ui, Root, Input, Inventory, Style, Skin, BonusSkin, WindowTree e BonusTree; `StatusBinder` com World, Ui, Root, Input, Style, Skin e WindowTree. Os assets das F3, F5 e F6 já estão gerados. (FR-1, FR-12)

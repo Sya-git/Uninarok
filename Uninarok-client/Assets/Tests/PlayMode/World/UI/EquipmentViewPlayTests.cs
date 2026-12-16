@@ -781,7 +781,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1: Alt+Q abre e fecha só Equipamentos; Q sozinho e atalhos não permitidos não abrem.
-        [Ignore("pending T7.2")]
         [UnityTest]
         public IEnumerator AltQ_OpensAndClosesOnlyTheEquipmentWindow()
         {

@@ -676,7 +676,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1: Alt+A abre e fecha só Atributos; A sozinho e atalhos não permitidos não abrem.
-        [Ignore("pending T7.2")]
         [UnityTest]
         public IEnumerator AltA_OpensAndClosesOnlyTheStatusWindow()
         {
@@ -700,14 +699,9 @@ namespace Uninarok.World.PlayTests
             Assert.IsEmpty(OpenWindows());
         }
 
-        // FR-1, FR-11: minimizar uma janela não afeta a outra.
-        [Ignore("pending T7.2")]
-        [UnityTest]
-        public IEnumerator MinimizingOneWindow_DoesNotAffectTheOther()
+        // Com o StatusBinder já criado (as ações vêm dele).
+        EquipmentBinder StartEquipmentBinder(IEquipmentPrefs prefs)
         {
-            var statusPrefs = new MemoryPrefs();
-            var equipmentPrefs = new MemoryEquipmentPrefs();
-            StatusBinder status = StartBinder(statusPrefs);
             var go = new GameObject("Equipment Binder");
             go.SetActive(false);
             _objects.Add(go);
@@ -716,9 +710,39 @@ namespace Uninarok.World.PlayTests
             equipment.Style = Load<StyleSheet>("Assets/UI/Equipment/Equipment.uss");
             equipment.Skin = Load<EquipmentSkin>("Assets/Data/UI/EquipmentSkin.asset");
             equipment.WindowTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipmentWindow.uxml");
-            equipment.UseSources(_session, _actions.FindAction("World/EquipmentWindow"), () => true, equipmentPrefs,
+            equipment.UseSources(_session, _actions.FindAction("World/EquipmentWindow"), () => true, prefs,
                 new ItemDatabase(Make<ItemTableAsset>(t => t.Records = new ItemTableAsset.Record[0])));
             go.SetActive(true);
+            return equipment;
+        }
+
+        // FR-1: com as duas janelas ligadas, cada tecla abre e fecha só a própria.
+        [UnityTest]
+        public IEnumerator EachKey_TogglesOnlyItsOwnWindow()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            StatusBinder status = StartBinder();
+            EquipmentBinder equipment = StartEquipmentBinder(new MemoryEquipmentPrefs());
+            yield return Frames();
+
+            yield return Tap(keyboard.qKey, keyboard.leftAltKey);
+            CollectionAssert.AreEqual(new[] { equipment.View.Window }, OpenWindows(), "Alt+Q");
+
+            yield return Tap(keyboard.aKey, keyboard.leftAltKey);
+            CollectionAssert.AreEquivalent(new[] { equipment.View.Window, status.View.Window }, OpenWindows(), "Alt+A");
+
+            yield return Tap(keyboard.qKey, keyboard.leftAltKey);
+            CollectionAssert.AreEqual(new[] { status.View.Window }, OpenWindows(), "Alt+Q de novo");
+        }
+
+        // FR-1, FR-11: minimizar uma janela não afeta a outra.
+        [UnityTest]
+        public IEnumerator MinimizingOneWindow_DoesNotAffectTheOther()
+        {
+            var statusPrefs = new MemoryPrefs();
+            var equipmentPrefs = new MemoryEquipmentPrefs();
+            StatusBinder status = StartBinder(statusPrefs);
+            EquipmentBinder equipment = StartEquipmentBinder(equipmentPrefs);
             yield return Frames();
             status.ToggleWindow();
             equipment.ToggleWindow();

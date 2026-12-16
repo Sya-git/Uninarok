@@ -8,13 +8,14 @@ using Uninarok.World.View;
 namespace Uninarok.World.UI
 {
     // SPEC-0027 FR-1, FR-8, FR-9, FR-11, FR-20; PLAN-0027 4.9. Liga a janela Atributos ao jogo (objeto da cena Bootstrap):
-    // o botão + vai ao OwnAttributes, a guild do próprio vem do UnitNames (D6) e o LateUpdate mantém a vista em dia. O
+    // Alt+A abre e fecha, o botão + vai ao OwnAttributes, a guild do próprio vem do UnitNames (D6) e o LateUpdate mantém a vista em dia. O
     // minimizado é da vista e do modelo. A janela só nasce na primeira abertura: Root.Windows só vale depois do Awake do
     // UiRoot. Thread principal.
     [DefaultExecutionOrder(974)]
     [DisallowMultipleComponent]
     public sealed class StatusBinder : MonoBehaviour
     {
+        const string ActionName = "World/StatusWindow";
         // Ao lado da posição inicial da janela Equipamentos; a posição lembrada vale mais.
         const float DefaultXRatio = 0.2f, DefaultYRatio = 0.25f;   // em fração da tela
         const float DefaultXOffset = 290f;                         // largura da janela Equipamentos e uma folga
@@ -27,19 +28,31 @@ namespace Uninarok.World.UI
         public StatusSkin Skin;           // Data/UI/StatusSkin.asset
         public VisualTreeAsset WindowTree;
 
-        // Fontes dos testes: no jogo vêm de World, Ui, Input e PlayerPrefs. Ação e atalhos esperam a tecla (T7.2).
+        // Fontes dos testes: no jogo vêm de World, Ui, Input e PlayerPrefs.
         WorldSession _testSession;
         InputAction _testAction;
         Func<bool> _testHotkeys;
         IStatusPrefs _testPrefs;
         bool _testSources;
 
+        InputAction _action;
         WorldSession _bound;              // a sessão que a vista mostra
         StatusWindowModel _model;
         StatusView _view;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool IsOpen => _view != null && _view.Window.IsOpen;
+
+        void OnEnable()
+        {
+            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
+        }
+
+        void Update()
+        {
+            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleWindow();
+        }
 
         // Só redesenha se uma das versões mudou (StatusView.Refresh).
         void LateUpdate()

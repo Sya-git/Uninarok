@@ -12,13 +12,14 @@ using Uninarok.World.View;
 namespace Uninarok.World.UI
 {
     // SPEC-0027 FR-1, FR-5, FR-6, FR-10 a FR-12; PLAN-0027 4.6. Liga a janela Equipamentos ao jogo (objeto da cena Bootstrap):
-    // os pedidos da vista vão ao OwnInventory, ao OwnAttributes e à descrição do inventário, e o LateUpdate mantém a vista e o
+    // Alt+Q abre e fecha, os pedidos da vista vão ao OwnInventory, ao OwnAttributes e à descrição do inventário, e o LateUpdate mantém a vista e o
     // retrato em dia. Aba e minimizado são da vista e do modelo. A janela só nasce na primeira abertura: Root.Windows só vale
     // depois do Awake do UiRoot. Thread principal.
     [DefaultExecutionOrder(973)]
     [DisallowMultipleComponent]
     public sealed class EquipmentBinder : MonoBehaviour
     {
+        const string ActionName = "World/EquipmentWindow";
         const string PortraitLayer = "UiPortrait";
         const float DefaultXRatio = 0.2f, DefaultYRatio = 0.25f;   // em fração da tela; a posição lembrada vale mais
 
@@ -32,7 +33,7 @@ namespace Uninarok.World.UI
         public EquipBonusSkin BonusSkin;  // Data/UI/EquipBonusSkin.asset
         public VisualTreeAsset WindowTree, BonusTree;
 
-        // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables. Ação e atalhos esperam a tecla (T7.2).
+        // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
         InputAction _testAction;
         Func<bool> _testHotkeys;
@@ -41,6 +42,7 @@ namespace Uninarok.World.UI
         bool _testSources;
         EquipmentPortrait _testPortrait;
 
+        InputAction _action;
         AsyncOperationHandle<ItemDatabase> _itemLoad;
         ItemDatabase _items;
         ItemIconCache _icons;
@@ -57,7 +59,13 @@ namespace Uninarok.World.UI
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool IsOpen => _view != null && _view.Window.IsOpen;
+
+        void OnEnable()
+        {
+            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
+        }
 
         void Start()
         {
@@ -69,6 +77,11 @@ namespace Uninarok.World.UI
 
             _itemLoad = ItemDatabase.LoadAsync();
             _itemLoad.Completed += OnItemsLoaded;
+        }
+
+        void Update()
+        {
+            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleWindow();
         }
 
         // Só redesenha se uma das versões mudou (EquipmentView.Refresh).
