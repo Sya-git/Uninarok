@@ -61,7 +61,8 @@ namespace Uninarok.World.UI
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
-        bool IsOpen => _view != null && _view.Window.IsOpen;
+        /// <summary>A janela de inventário está aberta (minimizada conta).</summary>
+        public bool IsOpen => _view != null && _view.Window.IsOpen;
 
         // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, atalhos, preferências e dados de
         // item) pelas dele.

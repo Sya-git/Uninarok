@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implemented |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0011](../0011-combat/spec.md) (HP, SP, níveis e EXP), [SPEC-0019](../0019-skill-ui/spec.md) (janela de skills), [SPEC-0022](../0022-chat/spec.md) (chat), [SPEC-0026](../0026-inventory-window/spec.md) (janela de inventário), [SPEC-0027](../0027-equipment-status-window/spec.md) (janelas de equipamento e atributos) |
@@ -30,15 +30,15 @@ No canto superior esquerdo fica a janela com o essencial do personagem: nome, cl
 
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
-| FR-1 | M | A janela aparece ao entrar no jogo, no canto superior esquerdo. É arrastável e lembra a posição. Não tem X e o `Esc` não a fecha. | `Esc` com ela na tela não a fecha. | Pendente |
-| FR-2 | M | `Alt+V`, o botão do título e o duplo clique no título alternam entre compacta e completa. A escolha é lembrada; na primeira vez, abre completa. | Reabrir o jogo mantém a forma. | Pendente |
-| FR-3 | M | A forma compacta mostra o nome no título, `Nv. base / classe / Nv. de classe / Exp. %` e `HP. atual / máximo \| SP. atual / máximo`. O `Exp. %` é o do nível base; sem próximo nível (nível máximo) é 0%. | Como na referência: `Nv. 25 / Noviça / Nv. 22 / Exp. 5 %`. | Pendente |
-| FR-4 | M | A forma completa tem o título `Informações básicas` e mostra nome, classe, barras de HP e SP com valores e %, níveis com barras de EXP, peso e zeny (com separador de milhar). Sem próximo nível, a barra de EXP fica em 0%. | Os valores são iguais aos do servidor. | Pendente |
-| FR-5 | M | Os valores mudam na hora em que o servidor informa. | Tomar dano reduz a barra de HP. | Pendente |
-| FR-6 | M | A barra de HP ou SP fica vermelha abaixo de 25%. O peso fica laranja a partir do limite de "pesado" informado pelo servidor e vermelho a partir de 90%. | Com 20% de HP a barra fica vermelha. | Pendente |
-| FR-7 | M | Uma seta abaixo da janela mostra e esconde o menu, com os 21 botões do cliente original em 5 colunas, nesta ordem: status, equipamento, inventário, skills, grupo; guild, quests, mapa, navegação, opções; banco, replay, correio, conquistas, dicas; loja de cash, atalhos, presença, agência de aventureiros, reputação; probabilidades. A escolha é lembrada; na primeira vez, o menu aparece aberto. | O menu aberto é igual ao da referência; recolhido, continua assim ao reentrar. | Pendente |
-| FR-8 | M | Cada botão abre e fecha a sua janela. Enquanto a janela não existir no cliente, o botão aparece normal e o clique não faz nada. O tooltip mostra o nome e, se houver, o atalho. | O botão de skills faz o mesmo que `Alt+S`. | Pendente |
-| FR-9 | S | Há um aviso no botão: inventário com item novo, status e skills com pontos para gastar. Item novo é o que chega com o inventário fechado, inclusive quando uma pilha aumenta; o aviso some ao abrir o inventário. | Ao subir de nível, o botão de status fica marcado até os pontos acabarem. | Pendente |
+| FR-1 | M | A janela aparece ao entrar no jogo, no canto superior esquerdo. É arrastável e lembra a posição. Não tem X e o `Esc` não a fecha. | `Esc` com ela na tela não a fecha. | Implementado |
+| FR-2 | M | `Alt+V`, o botão do título e o duplo clique no título alternam entre compacta e completa. A escolha é lembrada; na primeira vez, abre completa. | Reabrir o jogo mantém a forma. | Implementado |
+| FR-3 | M | A forma compacta mostra o nome no título, `Nv. base / classe / Nv. de classe / Exp. %` e `HP. atual / máximo \| SP. atual / máximo`. O `Exp. %` é o do nível base; sem próximo nível (nível máximo) é 0%. | Como na referência: `Nv. 25 / Noviça / Nv. 22 / Exp. 5 %`. | Implementado |
+| FR-4 | M | A forma completa tem o título `Informações básicas` e mostra nome, classe, barras de HP e SP com valores e %, níveis com barras de EXP, peso e zeny (com separador de milhar). Sem próximo nível, a barra de EXP fica em 0%. | Os valores são iguais aos do servidor. | Implementado |
+| FR-5 | M | Os valores mudam na hora em que o servidor informa. | Tomar dano reduz a barra de HP. | Implementado |
+| FR-6 | M | A barra de HP ou SP fica vermelha abaixo de 25%. O peso fica laranja a partir do limite de "pesado" informado pelo servidor e vermelho a partir de 90%. | Com 20% de HP a barra fica vermelha. | Implementado |
+| FR-7 | M | Uma seta abaixo da janela mostra e esconde o menu, com os 21 botões do cliente original em 5 colunas, nesta ordem: status, equipamento, inventário, skills, grupo; guild, quests, mapa, navegação, opções; banco, replay, correio, conquistas, dicas; loja de cash, atalhos, presença, agência de aventureiros, reputação; probabilidades. A escolha é lembrada; na primeira vez, o menu aparece aberto. | O menu aberto é igual ao da referência; recolhido, continua assim ao reentrar. | Implementado |
+| FR-8 | M | Cada botão abre e fecha a sua janela. Enquanto a janela não existir no cliente, o botão aparece normal e o clique não faz nada. O tooltip mostra o nome e, se houver, o atalho. | O botão de skills faz o mesmo que `Alt+S`. | Implementado |
+| FR-9 | S | Há um aviso no botão: inventário com item novo, status e skills com pontos para gastar. Item novo é o que chega com o inventário fechado, inclusive quando uma pilha aumenta; o aviso some ao abrir o inventário. | Ao subir de nível, o botão de status fica marcado até os pontos acabarem. | Implementado |
 
 ## 5. Critérios de sucesso
 

@@ -215,6 +215,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "BasicInfo",
+                    "type": "Button",
+                    "id": "3452f53a-9543-44ef-bf21-04bf0c1fba51",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -457,6 +467,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "StatusWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Alt+V",
+                    "id": "09221aad-448e-4c75-bd33-1958a9467885",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BasicInfo",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "4088cec4-deaa-4101-aa0e-00b2498e3400",
+                    "path": "<Keyboard>/alt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BasicInfo",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "52ad696d-bc86-4081-9b19-088ed1bab877",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BasicInfo",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },

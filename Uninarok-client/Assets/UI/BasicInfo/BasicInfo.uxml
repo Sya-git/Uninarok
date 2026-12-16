@@ -1,0 +1,96 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0025 FR-1, FR-3, FR-4, FR-7 (PLAN-0025 4.4): a janela de informações básicas e o menu, um bloco da HudLayer. Aqui
+         está o estilo sem imagem; o código põe as imagens do BasicInfoSkin e da UiSkin e tira as classes "plain". Os painéis têm
+         o tamanho dos fundos (basewin_mini 280x34, basewin_bg2 220x135) e o título, de 17 px, fica por cima do topo deles. Os
+         botões do menu seguem a ordem do enum GameMenuButton. -->
+    <Style src="BasicInfo.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
+    <ui:VisualElement name="basic-info" picking-mode="Ignore" class="basic-info">
+        <ui:VisualElement name="compact" class="basic-info__compact basic-info__compact--plain basic-info__hidden ui-blocks-world">
+            <ui:Label name="compact-line1" text="" picking-mode="Ignore" class="basic-info__text basic-info__compact-line basic-info__compact-line--1" />
+            <ui:Label name="compact-line2" text="" picking-mode="Ignore" class="basic-info__text basic-info__compact-line basic-info__compact-line--2" />
+        </ui:VisualElement>
+        <ui:VisualElement name="full" class="basic-info__full basic-info__full--plain ui-blocks-world">
+            <ui:Label name="name" text="" picking-mode="Ignore" class="basic-info__text basic-info__name" />
+            <ui:Label name="class-name" text="" picking-mode="Ignore" class="basic-info__text basic-info__class" />
+            <ui:Label text="HP" picking-mode="Ignore" class="basic-info__text basic-info__bar-title basic-info__row--hp" />
+            <ui:VisualElement name="hp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__bar--hp">
+                <ui:VisualElement name="hp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:Label name="hp-value" text="" picking-mode="Ignore" class="basic-info__text basic-info__bar-value" />
+            </ui:VisualElement>
+            <ui:Label name="hp-percent" text="" picking-mode="Ignore" class="basic-info__text basic-info__percent basic-info__row--hp" />
+            <ui:Label text="SP" picking-mode="Ignore" class="basic-info__text basic-info__bar-title basic-info__row--sp" />
+            <ui:VisualElement name="sp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__bar--sp">
+                <ui:VisualElement name="sp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:Label name="sp-value" text="" picking-mode="Ignore" class="basic-info__text basic-info__bar-value" />
+            </ui:VisualElement>
+            <ui:Label name="sp-percent" text="" picking-mode="Ignore" class="basic-info__text basic-info__percent basic-info__row--sp" />
+            <ui:Label name="base-level" text="" picking-mode="Ignore" class="basic-info__text basic-info__level basic-info__row--base" />
+            <ui:VisualElement name="base-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__exp-bar--plain basic-info__bar--base">
+                <ui:VisualElement name="base-exp-track" picking-mode="Ignore" class="basic-info__track">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:VisualElement name="base-exp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="job-level" text="" picking-mode="Ignore" class="basic-info__text basic-info__level basic-info__row--job" />
+            <ui:VisualElement name="job-exp-bar" picking-mode="Ignore" class="basic-info__bar basic-info__exp-bar basic-info__exp-bar--plain basic-info__bar--job">
+                <ui:VisualElement name="job-exp-track" picking-mode="Ignore" class="basic-info__track">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+                <ui:VisualElement name="job-exp-fill" picking-mode="Ignore" class="basic-info__fill basic-info__fill--plain">
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--left" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--mid" />
+                    <ui:VisualElement picking-mode="Ignore" class="basic-info__piece basic-info__piece--right" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="weight" text="" picking-mode="Ignore" class="basic-info__text basic-info__weight" />
+            <ui:Label name="zeny" text="" picking-mode="Ignore" class="basic-info__text basic-info__zeny" />
+        </ui:VisualElement>
+        <ui:Button name="menu-arrow" text="▲" focusable="false" class="basic-info__arrow basic-info__arrow--plain ui-blocks-world" />
+        <ui:VisualElement name="menu" class="basic-info__menu basic-info__menu--plain ui-blocks-world">
+            <ui:Button name="menu-status" text="Status" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-equipment" text="Equip." focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-inventory" text="Itens" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-skills" text="Skills" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-party" text="Grupo" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-guild" text="Guild" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-quests" text="Quests" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-map" text="Mapa" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-navigation" text="Naveg." focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-options" text="Opções" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-bank" text="Banco" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-replay" text="Replay" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-mail" text="Correio" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-achievements" text="Conq." focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-tips" text="Dicas" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-cash-shop" text="Loja" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-shortcuts" text="Atalhos" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-attendance" text="Presença" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-adventurer-agency" text="Agência" focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-reputation" text="Reput." focusable="false" class="menu-button menu-button--plain" />
+            <ui:Button name="menu-probabilities" text="Probab." focusable="false" class="menu-button menu-button--plain" />
+        </ui:VisualElement>
+        <!-- Por último, para ser desenhado por cima dos painéis: é a alça de arrastar e o alvo do duplo clique. -->
+        <ui:VisualElement name="title" class="basic-info__title basic-info__title--plain ui-blocks-world">
+            <ui:Label name="title-text" text="Informações básicas" picking-mode="Ignore" class="basic-info__text basic-info__title-text" />
+            <ui:Button name="minimize" text="_" focusable="false" class="basic-info__minimize" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Instance template="Tooltip" />
+</ui:UXML>
