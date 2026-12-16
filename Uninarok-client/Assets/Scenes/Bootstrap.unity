@@ -228,8 +228,115 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9115160951793848006, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2508291975873310789}
+    - targetCorrespondingSourceObject: {fileID: 9115160951793848006, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2508291975873310788}
   m_SourcePrefab: {fileID: 100100000, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+--- !u!114 &2508291975873310782 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8002475460271704954, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 718b8c78048fa3e47abb84037003847a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.OwnInput
+--- !u!114 &2508291975873310783 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6985866249090792734, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3aadf8935269aa34c9d38d64adcc0ea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.View::Uninarok.World.View.WorldBootstrap
+--- !u!1 &2508291975873310784 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9115160951793848006, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2508291975873310785 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4883560865562662678, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2508291975873310784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19e05d1e09962d247a3acc33310ebb8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.InventoryBinder
+--- !u!114 &2508291975873310786 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9179686401199735370, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2508291975873310784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e03f50551515c64498df78eaad6a6cd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.UiWorldBinder
+--- !u!114 &2508291975873310787 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3765908307240943278, guid: 0d2598559dd4a8b419538342f2cc8daf, type: 3}
+  m_PrefabInstance: {fileID: 2508291975873310781}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2508291975873310784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcf58d872fa625c409a68b966caf9945, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.UI::Uninarok.UI.UiRoot
+--- !u!114 &2508291975873310788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2508291975873310784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dbe94558b44ae746b2142b51ac140f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.StatusBinder
+  World: {fileID: 2508291975873310783}
+  Ui: {fileID: 2508291975873310786}
+  Root: {fileID: 2508291975873310787}
+  Input: {fileID: 2508291975873310782}
+  Style: {fileID: 7433441132597879392, guid: ecf681ae7ea87414fa14311bf52d8eb3, type: 3}
+  Skin: {fileID: 11400000, guid: 11d55e5a957081249a17ce78efe1724e, type: 2}
+  WindowTree: {fileID: 9197481963319205126, guid: a5dd7b1eaeb678349992e243447b4f11, type: 3}
+--- !u!114 &2508291975873310789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2508291975873310784}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abaad34167de49149a0b0c56965c373b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.EquipmentBinder
+  World: {fileID: 2508291975873310783}
+  Ui: {fileID: 2508291975873310786}
+  Root: {fileID: 2508291975873310787}
+  Input: {fileID: 2508291975873310782}
+  Inventory: {fileID: 2508291975873310785}
+  Style: {fileID: 7433441132597879392, guid: 562f89e458365df4eb503d79cfddbe34, type: 3}
+  Skin: {fileID: 11400000, guid: b19a9b6e565463241bb62f05a1535262, type: 2}
+  BonusSkin: {fileID: 11400000, guid: e74c7cb05f09faa4986841ccc73a8b29, type: 2}
+  WindowTree: {fileID: 9197481963319205126, guid: e4b1579735f79db41b19958b5e1591ba, type: 3}
+  BonusTree: {fileID: 9197481963319205126, guid: 05e7cd4f08a23cf42ab1f378f1419335, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
