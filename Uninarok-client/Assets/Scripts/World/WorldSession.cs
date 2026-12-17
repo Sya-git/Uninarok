@@ -157,6 +157,7 @@ namespace Uninarok.World
             Rooms = new OwnChatRooms(this, client, _flow);
             Party = new OwnParty(this, client, _flow);
             Friends = new OwnFriends(this, client, _flow);
+            Leave = new OwnLeave(this, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -181,6 +182,9 @@ namespace Uninarok.World
 
         /// <summary>A lista de amigos, mantida entre mapas (SPEC-0031 FR-8).</summary>
         public OwnFriends Friends { get; }
+
+        /// <summary>Sair, selecionar personagem e ressurreição no lugar (SPEC-0024 FR-3, FR-4, FR-5, FR-7).</summary>
+        public OwnLeave Leave { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -443,6 +447,7 @@ namespace Uninarok.World
             _flow.StateChanged -= OnStateChanged;
             _flow.MapLoadRequested -= OnMapLoadRequested;
             _flow.Zone.HeartbeatAnswered -= OnHeartbeatAnswered;
+            Leave.Detach();
             _subscriptions.Clear();
             EndMap();
         }
