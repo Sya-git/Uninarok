@@ -6,7 +6,7 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-17; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
+    // SPEC-0031 FR-1, FR-4, FR-8, FR-11, FR-14 a FR-17, FR-20; PLAN-0031 4.5 e 4.6. A janela de grupo e amigos na tela: título,
     // regras, linhas, abas, cadeado, redimensionamento, o duplo clique e o menu das linhas e a skill armada usada num membro. Só lê
     // o estado; redesenha quando a Version muda, e textos só são montados quando mudam. A hierarquia vem de PartyWindow.uxml
     // e PartyRow.uxml. Thread principal.
@@ -30,6 +30,7 @@ namespace Uninarok.World.UI.Social
             public long ShownHp = -1, ShownMaxHp = -1;
             public int ShownLevel = -1;
             public string ShownName, ShownMap, ShownBadge;
+            public string Tip;   // "Nome(Mapa)" inteiro da dica (FR-20); nulo na linha de amigo
             public bool Online;
             public PartyMember Member;   // nulo: linha de amigo
             public Friend Friend;        // nulo: linha de grupo
@@ -45,6 +46,13 @@ namespace Uninarok.World.UI.Social
         readonly Button _partyTab, _friendsTab;
         readonly Label _title, _count, _countLabel;
         readonly List<Row> _rows = new List<Row>();
+        readonly HotbarTooltip _tooltip;
+
+        // FR-8: o amigo selecionado vale por AID e CID; o membro, pelo AID.
+        bool _hasFriendSelection, _hasMemberSelection;
+        uint _selectedFriendAid, _selectedFriendCid, _selectedMemberAid;
+        Row _hovered;
+        Vector2 _pointer;   // no painel
 
         Action<Vector2, PartyMember> _memberMenu;
         Action<Vector2, Friend> _friendMenu;
@@ -73,6 +81,10 @@ namespace Uninarok.World.UI.Social
             VisualElement footer = template.Q("party-footer");
             Window.Content.Add(_body);
             Window.Footer.Add(footer);
+
+            // FR-20: o Label da dica vem do UXML e passa para a camada acima das janelas.
+            _tooltip = new HotbarTooltip(template.Q<Label>("hotbar-tooltip"), root.Overlay);
+            if (style != null) _tooltip.Label.styleSheets.Add(style);
 
             _title = Window.Q<Label>("window-title");
             _title.enableRichText = false;   // o nome do grupo vem do servidor
@@ -107,6 +119,18 @@ namespace Uninarok.World.UI.Social
         }
 
         public UiWindow Window { get; }
+
+        /// <summary>FR-8: o amigo selecionado (por AID e CID), ou nulo.</summary>
+        internal Friend SelectedFriend
+        {
+            get
+            {
+                if (!_hasFriendSelection || _shownSession == null) return null;
+                foreach (Friend friend in _shownSession.Friends.List)
+                    if (friend.AccountId == _selectedFriendAid && friend.CharId == _selectedFriendCid) return friend;
+                return null;
+            }
+        }
 
         /// <summary>A aba lembrada, que é a mostrada.</summary>
         public PartyTab Tab => _prefs.Tab;
@@ -169,7 +193,10 @@ namespace Uninarok.World.UI.Social
                 Row row = RowAt(i);
                 row.Root.RemoveFromClassList("party-row--friend");
                 row.Root.RemoveFromClassList("party-row--online");
+                row.Root.RemoveFromClassList("party-row--alt");
                 row.Root.EnableInClassList("party-row--offline", !member.Online);
+                bool isOwn = member.CharId == (uint)own;
+                row.Root.EnableInClassList("party-row--own", isOwn);
                 row.Online = member.Online;
                 row.Member = member;
                 row.Friend = null;
@@ -178,17 +205,14 @@ namespace Uninarok.World.UI.Social
                     row.ShownLevel = member.Level;
                     row.Level.text = "Lv." + member.Level;
                 }
-                if (row.ShownName != member.Name)
+                if (row.ShownName != member.Name || row.ShownMap != member.Map)
                 {
                     row.ShownName = member.Name;
-                    row.Name.text = member.Name;
-                }
-                if (row.ShownMap != member.Map)
-                {
                     row.ShownMap = member.Map;
+                    row.Name.text = member.Name;
                     row.Map.text = "(" + member.Map + ")";
+                    row.Tip = member.Name + "(" + member.Map + ")";
                 }
-                bool isOwn = member.CharId == (uint)own;
                 SetBadge(row, isOwn ? BadgeMe : member.Online ? BadgeOn : BadgeOff);
                 row.Icon.Set(member.Job, member.Leader, member.Online, member.Dead);
                 // FR-4: o HP do próprio vem do Status; dos outros, do último valor recebido. Sem máximo, sem barra.
@@ -197,6 +221,7 @@ namespace Uninarok.World.UI.Social
             }
 
             HideFrom(count);
+            AfterDraw(count);
         }
 
         void DrawFriends(OwnFriends friends)
@@ -209,10 +234,14 @@ namespace Uninarok.World.UI.Social
                 Row row = RowAt(i);
                 row.Root.AddToClassList("party-row--friend");
                 row.Root.RemoveFromClassList("party-row--offline");
+                row.Root.RemoveFromClassList("party-row--own");
                 row.Root.EnableInClassList("party-row--online", friend.Online);
+                // FR-8: o amigo online alterna as duas cores por linha.
+                row.Root.EnableInClassList("party-row--alt", (i & 1) == 1);
                 row.Online = friend.Online;
                 row.Member = null;
                 row.Friend = friend;
+                row.Tip = null;
                 if (row.ShownName != friend.Name)
                 {
                     row.ShownName = friend.Name;
@@ -222,7 +251,61 @@ namespace Uninarok.World.UI.Social
                 row.Hp.style.display = StyleKeyword.Null;
             }
 
+            // A seleção do amigo que saiu da lista não fica guardada.
+            if (_hasFriendSelection && SelectedFriend == null) _hasFriendSelection = false;
             HideFrom(count);
+            AfterDraw(count);
+        }
+
+        // Seleção e dica seguem o que as linhas mostram agora.
+        void AfterDraw(int count)
+        {
+            ApplySelection();
+            if (_hovered == null) return;
+            if (_hovered.Tip == null || !_hovered.Root.visible || _rows.IndexOf(_hovered) >= count) HideTip();
+            else _tooltip.Show(_hovered.Tip, _pointer);
+        }
+
+        void ApplySelection()
+        {
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                Row row = _rows[i];
+                bool selected = row.Friend != null
+                    ? _hasFriendSelection && row.Friend.AccountId == _selectedFriendAid && row.Friend.CharId == _selectedFriendCid
+                    : row.Member != null && _hasMemberSelection && row.Member.AccountId == _selectedMemberAid;
+                row.Root.EnableInClassList("party-row--selected", selected);
+            }
+        }
+
+        void Select(Row row)
+        {
+            if (row.Friend != null)
+            {
+                _hasFriendSelection = true;
+                _selectedFriendAid = row.Friend.AccountId;
+                _selectedFriendCid = row.Friend.CharId;
+            }
+            else if (row.Member != null)
+            {
+                _hasMemberSelection = true;
+                _selectedMemberAid = row.Member.AccountId;
+            }
+            ApplySelection();
+        }
+
+        void Hover(Row row, Vector2 position)
+        {
+            _hovered = row;
+            _pointer = position;
+            if (row.Tip == null) _tooltip.Hide();
+            else _tooltip.Show(row.Tip, position);
+        }
+
+        void HideTip()
+        {
+            _hovered = null;
+            _tooltip.Hide();
         }
 
         Row RowAt(int index)
@@ -245,6 +328,9 @@ namespace Uninarok.World.UI.Social
                 };
                 element.RegisterCallback<ClickEvent>(evt => OnRowClick(row, evt));
                 element.RegisterCallback<PointerDownEvent>(evt => OnRowPointerDown(row, evt));
+                element.RegisterCallback<PointerEnterEvent>(evt => Hover(row, evt.position));
+                element.RegisterCallback<PointerMoveEvent>(evt => Hover(row, evt.position));
+                element.RegisterCallback<PointerLeaveEvent>(_ => { if (_hovered == row) HideTip(); });
                 _rows.Add(row);
             }
 
@@ -264,6 +350,7 @@ namespace Uninarok.World.UI.Social
         {
             if (evt.button != 0) return;
             if (evt.clickCount == 1) row.SkillClicks = 0;   // começa outra sequência de cliques
+            Select(row);
 
             OwnSkillUse skill = _shownSession.SkillUse;
             if (row.Member != null && row.Online && skill.State == SkillUseState.Armed && skill.ArmedTarget == SkillTarget.Unit)

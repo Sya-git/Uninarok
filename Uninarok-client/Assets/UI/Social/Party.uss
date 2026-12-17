@@ -187,10 +187,34 @@
     -unity-font-style: normal;
 }
 
-/* FR-8: amigo online em destaque. */
+/* FR-8, FR-20: cores tiradas das capturas do original (amostra de pixels). Nível em cinza-azulado escuro; nome e mapa do
+   membro em verde azulado, e em azul escuro o do próprio jogador. */
+.party-row__level {
+    color: rgb(49, 57, 74);
+}
+
+.party-row__name,
+.party-row__map {
+    color: rgb(0, 123, 123);
+}
+
+.party-row--own .party-row__name,
+.party-row--own .party-row__map {
+    color: rgb(8, 49, 123);
+}
+
+/* FR-8: amigo offline em preto; online em destaque, alternando azul escuro e verde azulado por linha. */
+.party-row--friend .party-row__name {
+    color: rgb(0, 0, 0);
+}
+
 .party-row--online .party-row__name {
     -unity-font-style: bold;
-    color: rgb(20, 60, 160);
+    color: rgb(8, 49, 123);
+}
+
+.party-row--online.party-row--alt .party-row__name {
+    color: rgb(0, 123, 123);
 }
 
 /* FR-4: offline em cinza. */
@@ -199,6 +223,28 @@
 .party-row--offline .party-row__map,
 .party-row--offline .party-row__hp-text {
     color: rgb(140, 140, 140);
+}
+
+/* FR-8: a linha clicada, de amigo ou de membro, em azul claro com texto preto. */
+.party-row.party-row--selected {
+    background-color: rgb(115, 156, 239);
+}
+
+.party-row.party-row--selected .party-row__level,
+.party-row.party-row--selected .party-row__name,
+.party-row.party-row--selected .party-row__map {
+    color: rgb(0, 0, 0);
+}
+
+/* FR-20: a dica (o mesmo desenho do da barra de atalhos). */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
 }
 
 .party-row--offline .party-row__hp-fill {

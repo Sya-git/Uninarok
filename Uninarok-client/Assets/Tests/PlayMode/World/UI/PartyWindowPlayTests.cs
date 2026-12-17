@@ -298,6 +298,127 @@ namespace Uninarok.World.PlayTests
             AssertFriend(BobName, online: false);
         }
 
+        // ---- dica, cores e seleção (FR-8, FR-20) ----
+
+        // Em batch mode o mouse do Input System não chega ao UI Toolkit: o evento vai direto à linha.
+        static void PointerOn(VisualElement row, EventType type)
+        {
+            var mouse = new Event { type = type, mousePosition = row.worldBound.center };
+            if (type == EventType.MouseMove)
+            {
+                using PointerMoveEvent move = PointerMoveEvent.GetPooled(mouse);
+                move.target = row;
+                row.SendEvent(move);
+            }
+            else
+            {
+                using PointerLeaveEvent leave = PointerLeaveEvent.GetPooled(mouse);
+                leave.target = row;
+                row.SendEvent(leave);
+            }
+        }
+
+        string TipShown()
+        {
+            foreach (Label label in _partyRoot.Overlay.Query<Label>("hotbar-tooltip").ToList())
+                if (label.resolvedStyle.display == DisplayStyle.Flex) return label.text;
+            return null;
+        }
+
+        static Color32 NameColor(VisualElement row) => (Color32)row.Q("party-row-name").resolvedStyle.color;
+
+        static readonly Color32 DarkBlue = new Color32(8, 49, 123, 255), Teal = new Color32(0, 123, 123, 255),
+            Black = new Color32(0, 0, 0, 255), Grey = new Color32(140, 140, 140, 255);
+
+        [UnityTest]
+        public IEnumerator Tooltip_OverAMemberRow_ShowsTheFullNameAndMap_AndHidesOnLeave()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Assert.IsNull(TipShown());
+
+            VisualElement bob = Row(BobName);
+            PointerOn(bob, EventType.MouseMove);
+            yield return Frames(2);
+            Assert.AreEqual("Bob(geffen)", TipShown());
+
+            PointerOn(bob, EventType.MouseUp);   // PointerLeave
+            yield return Frames(2);
+            Assert.IsNull(TipShown());
+        }
+
+        [UnityTest]
+        public IEnumerator Colors_OwnNameIsDarkBlue_OthersTeal_OfflineGrey()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Assert.AreEqual(DarkBlue, NameColor(Row("One")));
+            Assert.AreEqual(Teal, NameColor(Row(BobName)));
+
+            TwoMembers(bobOnline: false);
+            yield return Frames(5);
+            Assert.AreEqual(Grey, NameColor(Row(BobName)));
+            Assert.AreEqual(DarkBlue, NameColor(Row("One")));
+        }
+
+        [UnityTest]
+        public IEnumerator Colors_OnlineFriendsAlternate_OfflineFriendIsBlack()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            FriendState(BobId, BobCharId, BobName, true);
+            FriendState(CarolId, CarolCharId, CarolName, true);
+            yield return ShowTab("party-tab-friends");
+            Assert.AreEqual(DarkBlue, NameColor(Row(BobName)));
+            Assert.AreEqual(Teal, NameColor(Row(CarolName)));
+
+            FriendState(CarolId, CarolCharId, CarolName, false);
+            yield return Frames(5);
+            Assert.AreEqual(Black, NameColor(Row(CarolName)));
+        }
+
+        [UnityTest]
+        public IEnumerator Selection_OfAFriend_IsKeptByAidAndCid()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            // Dois amigos com o mesmo AID e CIDs diferentes: só o CID os separa.
+            _rig.Client.Deliver(new FRIEND_LIST(Hex(
+                Le(BobId) + Le(BobCharId) + Name(BobName) + Le(BobId) + Le(BobCharId + 1) + Name(CarolName))));
+            yield return ShowTab("party-tab-friends");
+            Assert.IsFalse(Row(BobName).ClassListContains("party-row--selected"));
+
+            yield return ClickRow(CarolName, 1);
+            Assert.IsTrue(Row(CarolName).ClassListContains("party-row--selected"));
+            Assert.IsFalse(Row(BobName).ClassListContains("party-row--selected"), "mesmo AID, outro CID");
+
+            FriendState(BobId, BobCharId + 1, CarolName, true);
+            yield return Frames(5);
+            Assert.IsTrue(Row(CarolName).ClassListContains("party-row--selected"), "a seleção sobrevive à mudança de estado");
+
+            yield return ClickRow(BobName, 1);
+            Assert.IsTrue(Row(BobName).ClassListContains("party-row--selected"));
+            Assert.IsFalse(Row(CarolName).ClassListContains("party-row--selected"));
+        }
+
+        [UnityTest]
+        public IEnumerator Selection_OfAMemberRow_HighlightsTheClick()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            yield return ClickRow(BobName, 1);
+            Assert.IsTrue(Row(BobName).ClassListContains("party-row--selected"));
+            Assert.IsFalse(Row("One").ClassListContains("party-row--selected"));
+        }
+
         // ---- preferências (FR-11) ----
 
         [UnityTest]

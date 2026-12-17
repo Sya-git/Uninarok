@@ -4,6 +4,7 @@
          linhas da lista vêm de PartyRow.uxml. Aqui está o estilo sem imagem; o código põe as peças do PartySkin e tira as
          classes &#45;&#45;plain. -->
     <Style src="Party.uss" />
+    <ui:Template name="Tooltip" src="../Hotbar/HotbarTooltip.uxml" />
     <ui:VisualElement name="party-body" class="party-body">
         <ui:VisualElement name="party-area" class="party-area">
             <ui:VisualElement name="party-friend-art-top" picking-mode="Ignore" class="party-friend-art party-friend-art--top" />
@@ -28,4 +29,6 @@
             <ui:VisualElement name="party-resize" class="party-resize party-resize--plain" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <!-- FR-20: a dica do "Nome(Mapa)" inteiro; o código a leva para a camada acima das janelas. -->
+    <ui:Instance template="Tooltip" />
 </ui:UXML>
