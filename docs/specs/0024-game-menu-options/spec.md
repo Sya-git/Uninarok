@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft |
+| **Status** | Approved |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0022](../0022-chat/spec.md) (comandos `/`, emotes, digitação), [SPEC-0023](../0023-game-entry/spec.md) (seleção de personagem), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, `Esc`), [SPEC-0011](../0011-combat/spec.md) (aviso de morte, barras, miss, `/noctrl`), [SPEC-0012](../0012-effects/spec.md) (efeitos, tremor), [SPEC-0013](../0013-audio/spec.md) e [SPEC-0016](../0016-music/spec.md) (volumes), [SPEC-0015](../0015-skills/spec.md) (mira, `Shift`), [SPEC-0009](../0009-unit-display/spec.md) (câmera), [SPEC-0020](../0020-hotbar/spec.md) (teclas das barras) |
@@ -67,7 +67,10 @@
 - As teclas das specs anteriores (SPEC-0020 FR-1 e as de cada janela) passam a ser os padrões remapeáveis.
 - `/effect` e `/sound` são do jogador (FR-14): os comandos de desenvolvimento com esses nomes mudam de nome.
 - O original mostra só `Música` e `Som`. Aqui há uma barra por categoria, porque as categorias já existem separadas.
-- A confirmar com o cliente original: botões de cada estado do menu, saída sem confirmação, teclas reservadas e a confirmação de vídeo (o original pede reinício).
+- Fonte: browiki (cliente atual LATAM). `Esc` abre o menu com as janelas `Configurações do Jogo` e `Teclas de Atalho`; as configurações ajustam música, efeitos sonoros, efeitos gráficos, idioma e skin. Comandos `/v n` e `/bv n` (0-127), `/bgm`, `/sound`, `/effect`, `/quake`, `/miss`, `/monsterhp`, `/nc` e `/ns` batem com o FR-14. Imagens de referência: `https://media.browiki.org/thumb/0/0a/Settingwnd.png/350px-Settingwnd.png` (configurações), `https://media.browiki.org/thumb/3/31/Hotkeyteclas.png/350px-Hotkeyteclas.png` (atalhos) e `https://media.browiki.org/0/0a/ESCbutau.png` (menu `Esc`).
+- Idioma e skin do original ficam fora (seção 3). `F10`-`F12`, `Alt+Q`, `Alt+Home` e `Alt+End` do original não entram aqui; o que já existe segue as specs de origem.
+- Não confirmados (irowiki fora do ar, HTTP 521): botões de cada estado do menu, saída sem confirmação, teclas reservadas, confirmação de vídeo (o original pede reinício) e `Alt+O`. Valem como padrões deste texto até o responsável conferir com as imagens acima.
+- O aviso de morte da SPEC-0011 já existe e já fecha e reabre com `Esc` (prioridade mais baixa da pilha); FR-1 e FR-6 o ampliam, sem criar outro.
 
 ## 7. Perguntas em aberto
 
