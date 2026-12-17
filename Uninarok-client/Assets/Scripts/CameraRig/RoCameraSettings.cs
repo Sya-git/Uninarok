@@ -17,6 +17,8 @@ namespace Uninarok.CameraRig
         [Header("Limits (viewpointtable header: range 230, scope 170, altitude -50 to -65)")]
         public float MinDistance = 23f;
         public float MaxDistance = 40f;
+        /// <summary>Distância máxima com o zoom afastado ligado (SPEC-0024 FR-10). O inicializador vale para assets antigos sem o campo.</summary>
+        public float FarMaxDistance = 60f;
         public float MinPitch = 50f, MaxPitch = 65f;
 
         [Header("Default view (T6.4)")]

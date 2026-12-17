@@ -72,7 +72,7 @@
 - [x] **T3.2** [core] Criar `IScreenDriver`, `IVideoPrefs` e `VideoModel` (plan §4.5), com prazo de confirmação injetável (padrão 15 s, tempo não escalado). Retirar o `Ignore` de `VideoModelTests`. (FR-11, FR-13)
   *Done when:* `VideoModelTests` passa: aplicar guarda a anterior; `Keep` grava; `Revert` e o prazo revertem; `Tick` sem aplicar não faz nada; `ApplySaved` aplica sem prazo.
 
-- [ ] **T3.3** [core] Criar `RoCameraSettings.FarMaxDistance` (padrão 60, campo serializado novo sem mudar os valores existentes), `RoCamera.FarZoom` e `ClampDistance` usando `FarZoom ? FarMaxDistance : MaxDistance` (plan §4.9, §7). Retirar o `Ignore` de `RoCameraFarZoomTests`. (FR-10)
+- [x] **T3.3** [core] Criar `RoCameraSettings.FarMaxDistance` (padrão 60, campo serializado novo sem mudar os valores existentes), `RoCamera.FarZoom` e `ClampDistance` usando `FarZoom ? FarMaxDistance : MaxDistance` (plan §4.9, §7). Retirar o `Ignore` de `RoCameraFarZoomTests`. (FR-10)
   *Done when:* `RoCameraFarZoomTests` passa: ligado amplia o limite; desligado volta ao normal com a distância indo ao máximo normal.
 
 - [ ] **T3.4** [core] Criar `EffectSystem.ShakeEnabled` (estático, padrão verdadeiro, no `[AutoStaticsCleanup]`), `ShakePart` respeitando o flag, `CombatOverlay.ShowMonsterHp` (padrão verdadeiro, `DrawBars` pula monstros). `WorldBootstrap` aplica os dois no `Start` e no `Changed` (plan §4.9). (FR-8)

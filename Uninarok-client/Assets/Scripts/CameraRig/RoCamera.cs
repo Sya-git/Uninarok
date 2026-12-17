@@ -30,6 +30,12 @@ namespace Uninarok.CameraRig
         bool _started;
         Vector3 _eased; // the eased target before it is moved to whole pixels
 
+        /// <summary>
+        /// Zoom afastado (SPEC-0024 FR-10): o limite de distância passa a ser <c>FarMaxDistance</c>. Desligar com a câmera além do
+        /// normal faz o <see cref="Step"/> prender a distância desejada ao máximo normal e a atual desce suave.
+        /// </summary>
+        public bool FarZoom { get; set; }
+
         /// <summary>The ground point the camera orbits.</summary>
         public Vector3 Target { get; set; }
 
@@ -179,7 +185,7 @@ namespace Uninarok.CameraRig
         }
 
         float ClampPitch(float p) => Mathf.Clamp(p, Settings.MinPitch, Settings.MaxPitch);
-        float ClampDistance(float d) => Mathf.Clamp(d, Settings.MinDistance, Settings.MaxDistance);
+        float ClampDistance(float d) => Mathf.Clamp(d, Settings.MinDistance, FarZoom ? Settings.FarMaxDistance : Settings.MaxDistance);
 
         /// <summary>Lens, axis ranges and damping from the settings.</summary>
         internal void ApplySettings()
