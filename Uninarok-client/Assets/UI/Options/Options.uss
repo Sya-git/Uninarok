@@ -1,0 +1,14 @@
+/* SPEC-0024 FR-8 a FR-13 (PLAN-0024 4.10): as janelas de opções. Sem imagens do cliente: vale o Window.uss. */
+.options__toggle {
+    margin: 2px 6px;
+}
+
+.options__buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin: 6px 6px 4px 6px;
+}
+
+.options__button {
+    min-width: 70px;
+}

@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 using Uninarok.Audio;
 using Uninarok.CameraRig;
 using Uninarok.UI;
@@ -8,14 +10,20 @@ using Uninarok.World.View;
 namespace Uninarok.World.UI
 {
     // SPEC-0024 FR-8 a FR-13; plano §4.3, §4.5, §4.10. Liga as opções à tela e ao som: carrega as preferências no Awake (já na
-    // tela de login) e aplica o áudio, o cursor, o zoom afastado e o vídeo guardado. As janelas de opções chegam em outras
-    // tasks. Thread principal.
+    // tela de login) e aplica o áudio, o cursor, o zoom afastado e o vídeo guardado. As janelas de opções abrem por Open e
+    // Toggle. Thread principal.
     [DisallowMultipleComponent]
     public sealed class GameOptionsBinder : MonoBehaviour
     {
         public WorldBootstrap World;
         public UiRoot Root;
         public UiWorldBinder Ui;
+
+        /// <summary><c>UI/Options/OptionsGame.uxml</c>: o conteúdo da janela das opções de jogo.</summary>
+        public VisualTreeAsset GameTree;
+
+        /// <summary><c>UI/Options/Options.uss</c>: o estilo das janelas de opções.</summary>
+        public StyleSheet Style;
 
         // O modelo de vídeo: nasce no Awake, com a tela e as prefs reais (os testes trocam antes do Awake pelo VideoFactory).
         public VideoModel Video { get; private set; }
@@ -27,6 +35,7 @@ namespace Uninarok.World.UI
         internal IGameOptionsPrefs Prefs { get; set; }
 
         bool _confined;
+        OptionsWindowGame _game;
         WorldSession _session;
 
         void Awake()
@@ -59,6 +68,25 @@ namespace Uninarok.World.UI
             if (Video != null && Video.Waiting && Video.Tick(Time.unscaledDeltaTime)) Root?.Dialogs?.TryEscape();
         }
 
+        /// <summary>SPEC-0024 plano §4.10: abre a janela (a cria na primeira vez). Sem UiRoot ou sem o UXML, não faz nada.</summary>
+        public void Open(OptionsWindow window)
+        {
+            if (window == OptionsWindow.Game) Game()?.Open();
+        }
+
+        /// <summary>Abre a janela se estiver fechada; fecha se estiver aberta.</summary>
+        public void Toggle(OptionsWindow window)
+        {
+            if (window == OptionsWindow.Game) Game()?.Toggle();
+        }
+
+        OptionsWindowGame Game()
+        {
+            if (_game == null && World != null && Root != null && GameTree != null)
+                _game = new OptionsWindowGame(Root, GameTree, Style, World.Options);
+            return _game;
+        }
+
         void OnApplicationFocus(bool focus)
         {
             if (World != null && enabled) ApplyCursor(focus);
@@ -66,6 +94,7 @@ namespace Uninarok.World.UI
 
         void OnDestroy()
         {
+            _game?.Dispose();
             if (World != null) World.Options.Changed -= OnChanged;
             if (_confined) Cursor.lockState = CursorLockMode.None;
         }
