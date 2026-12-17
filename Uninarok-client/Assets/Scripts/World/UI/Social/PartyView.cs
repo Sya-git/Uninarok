@@ -14,9 +14,10 @@ namespace Uninarok.World.UI.Social
     {
         public const string WindowId = "party";
 
-        const int ColumnStep = 20, RowHeight = 30;      // RowHeight: o mesmo de Party.uss
+        const int ColumnStep = 20, RowHeight = 33;      // passos do UiResizer (PLAN-0031 4.5)
         const int MinColumns = 14, MaxColumns = 20, DefaultColumns = 14;
-        const int MinRows = 3, MaxRows = 10, DefaultRows = 5;
+        const int MinRows = 3, MaxRows = 10, DefaultRows = 7;
+        const int MaxMembers = 12;
         const string LeaderClass = "party-row__mark--leader", OnlineClass = "party-row__mark--online",
             OfflineClass = "party-row__mark--offline", PlainMarkClass = "party-row__mark--plain";
 
@@ -36,11 +37,10 @@ namespace Uninarok.World.UI.Social
         readonly PartySkin _skin;
         readonly VisualTreeAsset _rowTree;
         readonly Action<string> _openWhisper;
-        readonly VisualElement _body, _rules, _actions;
+        readonly VisualElement _body, _artTop, _artBottom;
         readonly ScrollView _list;
         readonly Button _partyTab, _friendsTab;
-        readonly Button _create, _invite, _options, _leave;
-        readonly Label _title, _rulesExp, _rulesPickup, _rulesShare;
+        readonly Label _title, _count, _countLabel;
         readonly List<Row> _rows = new List<Row>();
 
         Action<Vector2, PartyMember> _memberMenu;
@@ -50,6 +50,7 @@ namespace Uninarok.World.UI.Social
         WorldSession _shownSession;
         int _shownPartyVersion = -1, _shownFriendsVersion = -1;
         PartyTab? _shownTab;
+        int _shownCount = -1;
 
         public PartyView(UiRoot root, PartyPrefs prefs, PartySkin skin, StyleSheet style, VisualTreeAsset windowTree,
             VisualTreeAsset rowTree, Action<string> openWhisper)
@@ -72,16 +73,17 @@ namespace Uninarok.World.UI.Social
             _title = Window.Q<Label>("window-title");
             _title.enableRichText = false;   // o nome do grupo vem do servidor
 
-            _rules = _body.Q("party-rules");
-            _rulesExp = _body.Q<Label>("party-rules-exp");
-            _rulesPickup = _body.Q<Label>("party-rules-pickup");
-            _rulesShare = _body.Q<Label>("party-rules-share");
             _list = _body.Q<ScrollView>("party-list");
-            _actions = _body.Q("party-actions");
-            _create = _actions.Q<Button>("party-create");
-            _invite = _actions.Q<Button>("party-invite");
-            _options = _actions.Q<Button>("party-options");
-            _leave = _actions.Q<Button>("party-leave");
+            _artTop = _body.Q("party-friend-art-top");
+            _artBottom = _body.Q("party-friend-art-bottom");
+            if (skin != null)
+            {
+                SetArt(_artTop, skin.FriendArtTop);
+                SetArt(_artBottom, skin.FriendArtBottom);
+            }
+
+            _count = footer.Q<Label>("party-count");
+            _countLabel = footer.Q<Label>("party-count-label");
 
             _partyTab = footer.Q<Button>("party-tab-party");
             _friendsTab = footer.Q<Button>("party-tab-friends");
@@ -104,25 +106,6 @@ namespace Uninarok.World.UI.Social
 
         /// <summary>A aba lembrada, que é a mostrada.</summary>
         public PartyTab Tab => _prefs.Tab;
-
-        /// <summary>FR-17: a marca mostra <paramref name="on"/> e avisa <paramref name="changed"/> quando o jogador a muda.</summary>
-        public void BindWhisperMark(bool on, Action<bool> changed)
-        {
-            Toggle mark = Window.Q<Toggle>("party-whisper");
-            mark.SetValueWithoutNotify(on);
-            mark.RegisterValueChangedCallback(evt => changed(evt.newValue));
-        }
-
-        /// <summary>FR-2, FR-3, FR-7: os botões Criar, Convidar e Opções abrem os formulários.</summary>
-        public void BindForms(PartyForms forms)
-        {
-            _create.clicked += forms.OpenCreate;
-            _invite.clicked += forms.AskInvite;
-            _options.clicked += forms.OpenOptions;
-        }
-
-        /// <summary>FR-6: o botão Sair pede a confirmação.</summary>
-        public void BindLeave(Action leave) => _leave.clicked += leave;
 
         /// <summary>FR-14: o botão direito numa linha pede o menu dela, na posição do painel; com o cadeado fechado, não.</summary>
         public void BindRowMenus(Action<Vector2, PartyMember> member, Action<Vector2, Friend> friend)
@@ -149,8 +132,6 @@ namespace Uninarok.World.UI.Social
 
             bool partyTab = tab == PartyTab.Party;
             ApplyTabs(partyTab);
-            Show(_rules, partyTab && party.InParty);
-            Show(_actions, partyTab);
             if (partyTab) DrawParty(session, party);
             else DrawFriends(friends);
         }
@@ -163,20 +144,16 @@ namespace Uninarok.World.UI.Social
 
         void DrawParty(WorldSession session, OwnParty party)
         {
-            _title.text = party.InParty ? $"Party({party.Name})" : "Party";
-            _rulesExp.text = party.Exp == PartyExp.Even ? "EXP: Igual" : "EXP: Cada um";
-            _rulesPickup.text = party.ItemPickupShared ? "Coleta: Grupo" : "Coleta: Cada um";
-            _rulesShare.text = party.ItemShareShared ? "Divisão: Compartilhada" : "Divisão: Individual";
-
-            // FR-6: sem permissão, o botão fica escondido; as regras continuam visíveis a todos.
-            bool leader = party.InParty && party.IsLeader;
-            Show(_create, !party.InParty);
-            Show(_invite, leader);
-            Show(_options, leader);
-            Show(_leave, party.InParty);
+            _title.text = party.InParty ? $"Grupo ({party.Name})" : "Grupo";
 
             int own = session.CharacterId;
             int count = party.Members.Count;
+            if (count != _shownCount)
+            {
+                _shownCount = count;
+                _count.text = $"{count}/{MaxMembers}";
+            }
+
             for (int i = 0; i < count; i++)
             {
                 PartyMember member = party.Members[i];
@@ -199,7 +176,7 @@ namespace Uninarok.World.UI.Social
         void DrawFriends(OwnFriends friends)
         {
             int count = friends.List.Count;
-            _title.text = $"Friend({count}/{OwnFriends.Max})";
+            _title.text = $"Amigos ({count}/{OwnFriends.Max})";
             for (int i = 0; i < count; i++)
             {
                 Friend friend = friends.List[i];
@@ -306,20 +283,25 @@ namespace Uninarok.World.UI.Social
         {
             _partyTab.EnableInClassList("party-tab--selected", partyTab);
             _friendsTab.EnableInClassList("party-tab--selected", !partyTab);
+            Show(_count, partyTab);
+            Show(_countLabel, partyTab);
+            Show(_artTop, !partyTab && _skin != null && _skin.FriendArtTop != null);
+            Show(_artBottom, !partyTab && _skin != null && _skin.FriendArtBottom != null);
         }
 
         void ApplySkin(VisualElement footer)
         {
             if (_skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null)
                 footer.Q("party-lock").RemoveFromClassList("party-lock--plain");
-
-            SkinAction("party-invite", _skin.Invite);
-            SkinAction("party-options", _skin.Config);
-            SkinAction("party-leave", _skin.Leave);
         }
 
-        void SkinAction(string name, PartyButtonArt art) =>
-            UiSkin.ApplyStates(_actions.Q(name), "ui-button--skinned", art.Normal, art.Over, art.Pressed);
+        static void SetArt(VisualElement element, Sprite sprite)
+        {
+            if (sprite == null) return;
+            element.style.backgroundImage = new StyleBackground(sprite);
+            element.style.width = sprite.rect.width;
+            element.style.height = sprite.rect.height;
+        }
 
         void ToggleLock(Button button)
         {

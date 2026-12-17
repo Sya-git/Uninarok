@@ -1,33 +1,29 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- SPEC-0031 FR-1, FR-4, FR-7, FR-8, FR-17 (PLAN-0031 4.5): o conteúdo e o rodapé da janela de grupo e amigos, dentro
+    <!-- SPEC-0031 FR-1, FR-4, FR-8, FR-11 (PLAN-0031 4.5): a moldura da janela de grupo e amigos (lista e rodapé), dentro
          de uma UiWindow (o título é o "window-title" dela). O corpo vai para o conteúdo e o rodapé para o rodapé dela. As
          linhas da lista vêm de PartyRow.uxml. Aqui está o estilo sem imagem; o código põe as peças do PartySkin e tira as
          classes &#45;&#45;plain. -->
     <Style src="Party.uss" />
     <ui:VisualElement name="party-body" class="party-body">
-        <ui:VisualElement name="party-rules" class="party-rules">
-            <ui:Label name="party-rules-exp" class="party-rules__text" />
-            <ui:Label name="party-rules-pickup" class="party-rules__text" />
-            <ui:Label name="party-rules-share" class="party-rules__text" />
-        </ui:VisualElement>
-        <ui:ScrollView name="party-list" mode="Vertical" horizontal-scroller-visibility="Hidden" focusable="false" class="party-list" />
-        <ui:VisualElement name="party-actions" class="party-actions">
-            <ui:Button name="party-create" text="Criar" focusable="false" class="ui-button party-actions__button" />
-            <ui:Button name="party-invite" text="Convidar" focusable="false" class="ui-button party-actions__button" />
-            <ui:Button name="party-options" text="Opções" focusable="false" class="ui-button party-actions__button" />
-            <ui:Button name="party-leave" text="Sair" focusable="false" class="ui-button party-actions__button" />
+        <ui:VisualElement name="party-area" class="party-area">
+            <ui:VisualElement name="party-friend-art-top" picking-mode="Ignore" class="party-friend-art party-friend-art--top" />
+            <ui:VisualElement name="party-friend-art-bottom" picking-mode="Ignore" class="party-friend-art party-friend-art--bottom" />
+            <ui:ScrollView name="party-list" mode="Vertical" horizontal-scroller-visibility="Hidden" focusable="false" class="party-list" />
         </ui:VisualElement>
     </ui:VisualElement>
     <!-- Só o rodapé é levado para a janela; a moldura dá a ele uma altura no UI Builder. -->
-    <ui:VisualElement name="party-footer-preview" style="height: 32px;">
+    <ui:VisualElement name="party-footer-preview" style="height: 21px;">
         <ui:VisualElement name="party-footer" class="party-footer">
-            <ui:Button name="party-tab-party" focusable="false" class="party-tab party-tab--party party-tab--plain">
+            <ui:Button name="party-tab-friends" focusable="false" class="party-tab party-tab--friends">
+                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot" />
+                <ui:Label text="Amigo" picking-mode="Ignore" class="party-tab__text" />
+            </ui:Button>
+            <ui:Button name="party-tab-party" focusable="false" class="party-tab party-tab--party">
+                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot" />
                 <ui:Label text="Grupo" picking-mode="Ignore" class="party-tab__text" />
             </ui:Button>
-            <ui:Button name="party-tab-friends" focusable="false" class="party-tab party-tab--friends party-tab--plain">
-                <ui:Label text="Amigos" picking-mode="Ignore" class="party-tab__text" />
-            </ui:Button>
-            <ui:Toggle name="party-whisper" text="Abrir janela ao receber sussurro" focusable="false" class="party-whisper" />
+            <ui:Label name="party-count-label" text="Nº." picking-mode="Ignore" class="party-count-label" />
+            <ui:Label name="party-count" picking-mode="Ignore" class="party-count" />
             <ui:Button name="party-lock" focusable="false" class="party-lock party-lock--plain" />
             <ui:VisualElement name="party-resize" class="party-resize party-resize--plain" />
         </ui:VisualElement>

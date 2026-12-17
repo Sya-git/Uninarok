@@ -32,11 +32,11 @@ namespace Uninarok.World.PlayTests
         {
             yield return InGameWithParty();
             yield return Open();
-            Assert.AreEqual("Party", Title);
+            Assert.AreEqual("Grupo", Title);
 
             TwoMembers();
             yield return Frames(5);
-            Assert.AreEqual($"Party({PartyName})", Title);
+            Assert.AreEqual($"Grupo ({PartyName})", Title);
         }
 
         [UnityTest]
@@ -46,11 +46,44 @@ namespace Uninarok.World.PlayTests
             yield return Open();
             TwoFriends();
             yield return ShowTab("party-tab-friends");
-            Assert.AreEqual("Friend(2/40)", Title);
+            Assert.AreEqual("Amigos (2/40)", Title);
 
             _rig.Client.Deliver(new FRIEND_REMOVED(Hex(Le(CarolId) + Le(CarolCharId))));
             yield return Frames(5);
-            Assert.AreEqual("Friend(1/40)", Title);
+            Assert.AreEqual("Amigos (1/40)", Title);
+        }
+
+        // ---- moldura (FR-1, FR-11) ----
+
+        [UnityTest]
+        public IEnumerator Frame_PartyTab_ShowsTheCounterOutOfTwelve_AndHasNoRulesOrButtons()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            Assert.IsTrue(Shown(PartyWindow.Q("party-count")));
+            Assert.AreEqual("2/12", PartyWindow.Q<Label>("party-count").text);
+            Assert.IsTrue(Shown(PartyWindow.Q("party-count-label")));
+            Assert.IsNull(PartyWindow.Q("party-rules"), "sem linha de regras");
+            Assert.IsNull(PartyWindow.Q("party-whisper"), "sem marca de sussurro");
+            Assert.IsNull(PartyWindow.Q("party-actions"), "sem botões de texto");
+            Assert.AreEqual(280f, PartyWindow.Q("party-body").layout.width, 1f);
+
+            yield return ShowTab("party-tab-friends");
+            Assert.IsFalse(Shown(PartyWindow.Q("party-count")), "o contador só existe em grupo");
+            Assert.IsFalse(Shown(PartyWindow.Q("party-count-label")));
+        }
+
+        [UnityTest]
+        public IEnumerator Frame_DefaultSize_IsFourteenColumnsBySevenRows()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+
+            Assert.AreEqual(7 * 33f, ListHeight, 1f);
+            Assert.AreEqual(14 * 20f, PartyWindow.Q("party-body").layout.width, 1f);
         }
 
         // ---- linhas (FR-4, FR-8) ----
@@ -140,7 +173,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(PlayerPrefs.HasKey("Uninarok.party.tab"));
 
             yield return Reopen();
-            StringAssert.StartsWith("Friend(", Title);
+            StringAssert.StartsWith("Amigos (", Title);
             Assert.IsTrue(PartyWindow.Q("party-tab-friends").ClassListContains("party-tab--selected"));
             Assert.IsFalse(PartyWindow.Q("party-tab-party").ClassListContains("party-tab--selected"));
         }
@@ -153,11 +186,11 @@ namespace Uninarok.World.PlayTests
 
             yield return Drag(PartyWindow.Q("party-resize"), new Vector2(-2000f, -2000f));
             float smallest = ListHeight;
-            yield return Drag(PartyWindow.Q("party-resize"), new Vector2(0f, 30f));
-            Assert.AreEqual(smallest + 30f, ListHeight, 1f, "um passo é uma linha");
+            yield return Drag(PartyWindow.Q("party-resize"), new Vector2(0f, 33f));
+            Assert.AreEqual(smallest + 33f, ListHeight, 1f, "um passo é uma linha de 33");
             yield return Drag(PartyWindow.Q("party-resize"), new Vector2(2000f, 2000f));
             float largest = ListHeight, width = PartyWindow.layout.width;
-            Assert.Greater(largest, smallest + 30f);
+            Assert.Greater(largest, smallest + 33f);
             yield return Drag(PartyWindow.Q("party-resize"), new Vector2(2000f, 2000f));
             Assert.AreEqual(largest, ListHeight, 1f, "preso no máximo");
             Assert.IsTrue(PlayerPrefs.HasKey("Uninarok.party.columns"));
@@ -304,35 +337,6 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(SkillUseState.Armed, Use.State);
         }
 
-        // ---- marca de sussurro (FR-17) ----
-
-        [UnityTest]
-        public IEnumerator WhisperMark_IsTheChatPreference_AndOpensTheConversation()
-        {
-            yield return InGameWithParty();
-            yield return Open();
-            var mark = PartyWindow.Q<Toggle>("party-whisper");
-            Assert.IsFalse(mark.value);
-
-            mark.value = true;
-            yield return Frames();
-            Assert.IsTrue((bool)GetMember(_chat, "OpenOnWhisper"));
-            Assert.AreEqual(1, PlayerPrefs.GetInt("Uninarok.chat.openWhisper"), "a mesma preferência da SPEC-0022");
-
-            ReceiveWhisper(CarolName, "oi");
-            yield return Frames(5);
-            AssertTalkingWith(CarolName);
-        }
-
-        [UnityTest]
-        public IEnumerator WhisperMark_ShowsAPreferenceAlreadySet()
-        {
-            yield return InGameWithParty();
-            SetMember(_chat, "OpenOnWhisper", true);
-            yield return Open();
-            Assert.IsTrue(PartyWindow.Q<Toggle>("party-whisper").value);
-        }
-
         // ---- atalhos (FR-1) ----
 
         [UnityTest]
@@ -344,7 +348,7 @@ namespace Uninarok.World.PlayTests
 
             yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
             Assert.IsTrue(IsOpen);
-            StringAssert.StartsWith("Party", Title);
+            StringAssert.StartsWith("Grupo", Title);
 
             yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
             Assert.IsFalse(IsOpen);
@@ -356,15 +360,15 @@ namespace Uninarok.World.PlayTests
             yield return InGameWithParty();
             yield return Tap(_keyboard.hKey, _keyboard.leftAltKey);
             Assert.IsTrue(IsOpen);
-            StringAssert.StartsWith("Friend(", Title);
+            StringAssert.StartsWith("Amigos (", Title);
 
             yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
             Assert.IsTrue(IsOpen, "na outra aba troca, não fecha");
-            StringAssert.StartsWith("Party", Title);
+            StringAssert.StartsWith("Grupo", Title);
 
             yield return Tap(_keyboard.hKey, _keyboard.leftAltKey);
             Assert.IsTrue(IsOpen);
-            StringAssert.StartsWith("Friend(", Title);
+            StringAssert.StartsWith("Amigos (", Title);
 
             yield return Tap(_keyboard.hKey, _keyboard.leftAltKey);
             Assert.IsFalse(IsOpen);

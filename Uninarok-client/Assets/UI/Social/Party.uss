@@ -1,5 +1,5 @@
-/* SPEC-0031 FR-1, FR-4, FR-7, FR-8, FR-17 (PLAN-0031 4.5): a janela de grupo e amigos e os formulários dela. Medidas em
-   pixels de escala 1. A largura da janela e a altura da lista mudam no código. As classes --plain são o estilo sem a imagem;
+/* SPEC-0031 FR-1, FR-4, FR-7, FR-8, FR-11, FR-17 (PLAN-0031 4.5): a janela de grupo e amigos e os formulários dela. Medidas
+   em pixels de escala 1. A largura da janela e a altura da lista mudam no código. As classes --plain são o estilo sem a imagem;
    os botões usam o .ui-button de Window.uss. */
 
 /* ---- corpo ---- */
@@ -7,33 +7,30 @@
     width: 280px;
 }
 
-.party-rules {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 2px 4px;
+.party-area {
+    overflow: hidden;
 }
 
-.party-rules__text {
-    margin: 0 8px 0 0;
-    padding: 0;
-    font-size: 10px;
-    color: rgb(0, 0, 0);
+/* Porings do fundo da aba de amigos: atrás da lista, sem pegar ponteiro, cortados pela área. */
+.party-friend-art {
+    position: absolute;
+    display: none;
+}
+
+.party-friend-art--top {
+    right: 14px;
+    top: 25px;
+}
+
+.party-friend-art--bottom {
+    right: 5px;
+    bottom: 6px;
 }
 
 .party-list {
     flex-grow: 0;
     flex-shrink: 0;
-    height: 150px;              /* cinco linhas */
-}
-
-.party-actions {
-    flex-direction: row;
-    justify-content: flex-end;
-    padding: 2px 4px;
-}
-
-.party-actions__button {
-    margin-left: 4px;
+    height: 231px;              /* sete linhas de 33 */
 }
 
 /* ---- linha ---- */
@@ -141,77 +138,91 @@
     top: 0;
     right: 0;
     bottom: 0;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 14px 0 4px;
 }
 
+/* Rádios "Amigo" e "Grupo": o círculo é do USS. */
 .party-tab {
-    flex-shrink: 0;
+    position: absolute;
+    top: 3px;
+    height: 15px;
+    flex-direction: row;
+    align-items: center;
     min-width: 0;
     min-height: 0;
-    margin: 0 2px 0 0;
+    margin: 0;
     padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
 }
 
-.party-tab--party {
-    width: 54px;
-    height: 18px;
-}
-
 .party-tab--friends {
-    width: 30px;
-    height: 20px;
+    left: 6px;
+    width: 56px;
 }
 
-.party-tab--plain {
-    background-color: rgb(225, 232, 245);
+.party-tab--party {
+    left: 66px;
+    width: 56px;
+}
+
+.party-tab__dot {
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+    margin-right: 4px;
     border-width: 1px;
-    border-color: rgb(160, 170, 190);
-}
-
-.party-tab--plain.party-tab--selected {
-    background-color: rgb(255, 255, 255);
+    border-radius: 6px;
     border-color: rgb(90, 110, 150);
+    background-color: rgb(255, 255, 255);
 }
 
-/* O texto só aparece sem a imagem, que já o traz. */
+.party-tab--selected .party-tab__dot {
+    background-color: rgb(40, 70, 150);
+}
+
 .party-tab__text {
-    display: none;
     margin: 0;
     padding: 0;
-    font-size: 9px;
+    font-size: 10px;
     color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.party-count-label {
+    position: absolute;
+    left: 175px;
+    top: 3px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+}
+
+.party-count {
+    position: absolute;
+    left: 216px;
+    top: 3px;
+    width: 40px;
+    height: 14px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(40, 40, 50);
     -unity-text-align: middle-center;
 }
 
-.party-tab--plain .party-tab__text {
-    display: flex;
-}
-
-.party-whisper {
-    flex-grow: 1;
-    flex-shrink: 1;
-    margin: 0 2px;
-}
-
-.party-whisper .unity-toggle__text {
-    flex-shrink: 1;
-    font-size: 9px;
-    color: rgb(0, 0, 0);
-    white-space: normal;
-}
-
+/* O cadeado sai do rodapé para a barra de botões em T11.5. */
 .party-lock {
-    flex-shrink: 0;
+    position: absolute;
+    left: 258px;
+    top: 5px;
     width: 14px;
     height: 11px;
     min-width: 0;
     min-height: 0;
-    margin: 0 0 0 auto;
+    margin: 0;
     padding: 0;
     border-width: 0;
     border-radius: 0;
