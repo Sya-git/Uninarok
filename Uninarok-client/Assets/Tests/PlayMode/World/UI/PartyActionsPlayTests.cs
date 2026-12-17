@@ -244,6 +244,29 @@ namespace Uninarok.World.PlayTests
             Assert.IsNull(Menu);
         }
 
+        [UnityTest]
+        public IEnumerator RowMenu_LockClosed_DoesNotOpenOnTheFriendsTab_EitherLockButton()
+        {
+            yield return InFriendsTab();
+            yield return Click(PartyWindow.Q<Button>("party-lock-friends"));
+
+            yield return RightClickRow(BobName);
+
+            Assert.IsNull(Menu, "FR-15: o cadeado fechado tranca o menu na aba de amigos");
+        }
+
+        [UnityTest]
+        public IEnumerator RowMenu_LockOpenAgain_OpensTheMenu()
+        {
+            yield return InPartyWindow();
+            yield return Click(PartyWindow.Q<Button>("party-lock"));
+            yield return Click(PartyWindow.Q<Button>("party-lock"));
+
+            yield return RightClickRow(BobName);
+
+            Assert.IsNotNull(Menu);
+        }
+
         // ---- confirmações pelo menu (FR-6) ----
 
         [UnityTest]

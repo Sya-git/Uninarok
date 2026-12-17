@@ -662,6 +662,28 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(IsTalking);
         }
 
+        [UnityTest]
+        public IEnumerator Lock_Closed_DoubleClickOnAnOnlineFriend_OpensNothing_AndOpenLockOpensIt()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            FriendState(BobId, BobCharId, BobName, true);
+            yield return ShowTab("party-tab-friends");
+            yield return Click(Btn("party-lock-friends"));
+
+            yield return ClickRow(BobName, 1);
+            yield return ClickRow(BobName, 2);
+            Assert.IsFalse(IsTalking, "FR-15: cadeado fechado");
+            yield return Frames(30);   // o detector de cliques do UI Toolkit junta duplos cliques seguidos na mesma linha
+
+            yield return Click(Btn("party-lock-friends"));
+            yield return Frames(3);
+            Assert.IsFalse(IsTalking);
+            yield return DoubleClickRow(BobName);
+            AssertTalkingWith(BobName);
+        }
+
         // ---- skill armada (FR-16) ----
 
         [UnityTest]
