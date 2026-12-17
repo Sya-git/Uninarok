@@ -296,7 +296,7 @@ Plan §4.13. Rodar só os testes da própria tarefa. A ordem segue §4.13: teste
 - [x] **T18.9** [core] (ajuste de T11.1) Minimizar na janela de grupo e amigos: `PartyView` faz `Window.ShowMinimize = true` e `Window.MinimizeClicked += () => Window.Collapsed = !Window.Collapsed` (SPEC-0026), sem `PartyPrefs` novo; "Configurar Grupo" e "Configurar Contatos" mantêm `ShowMinimize` falso. Remover o `Ignore` de `Minimize_CollapsesToTitleAndRestores`. (FR-1)
   *Done when:* `Minimize_CollapsesToTitleAndRestores` passa: "-" só na janela de grupo e amigos, o clique deixa só o título, um novo clique restaura, e reabrir a cena não grava.
 
-- [ ] **T18.10** [core] Comparação visual e fechamento: montar o nosso render em escala 1 nos estados de amigos, grupo com dois membros, "Configurar Grupo", "Configurar Contatos" e mini-janelas, lado a lado com as capturas do original (1.png a 11.png, pasta da F11). Corrigir o que for defeito nosso dentro de plan §4.13; o que sair dele vai ao responsável como issue do plano. Os pares ficam fora do repositório. (FR-1, FR-4, FR-17, FR-21 a FR-24)
+- [x] **T18.10** [core] Comparação visual e fechamento: montar o nosso render em escala 1 nos estados de amigos, grupo com dois membros, "Configurar Grupo", "Configurar Contatos" e mini-janelas, lado a lado com as capturas do original (1.png a 11.png, pasta da F11). Corrigir o que for defeito nosso dentro de plan §4.13; o que sair dele vai ao responsável como issue do plano. Os pares ficam fora do repositório. (FR-1, FR-4, FR-17, FR-21 a FR-24)
   *Done when:* existe um par para cada estado (caminho no relatório da tarefa), rodapé, botões, fundo, contorno, ponto e círculo conferem com o original, e nenhum arquivo novo entra no repositório.
 
 
