@@ -338,7 +338,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-21, FR-22: botões de 26x20 sem escala, em x inteiro, y 0 e colados (a divisória está na arte).
-        [Ignore("pending T18.3")]
         [UnityTest]
         public IEnumerator Bar_Buttons_AreNativeSizeAndAdjacent()
         {

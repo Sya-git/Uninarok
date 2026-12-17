@@ -365,8 +365,9 @@
 /* ---- barra de botões (FR-21, FR-22): 22 de altura, o primeiro botão em x 6; cada aba tem a sua ---- */
 .party-bar {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     height: 22px;
+    padding-top: 0;
     padding-left: 6px;
 }
 
@@ -377,16 +378,22 @@
 
 .party-bar__button {
     position: relative;
+    top: 0;
     flex-shrink: 0;
     width: 26px;
     height: 20px;
     min-width: 0;
     min-height: 0;
-    margin: 0 2px 0 0;
+    margin: 0;                  /* T18.3: sem folga; a divisória entre botões está na arte */
     padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
+}
+
+/* T18.3: a arte entra em tamanho nativo (26x20), sem reamostragem; o import já é Point. */
+.party-bar__button--skinned {
+    -unity-background-scale-mode: stretch-to-fill;
 }
 
 .party-bar__button:hover,
