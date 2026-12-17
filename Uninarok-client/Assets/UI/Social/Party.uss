@@ -130,19 +130,19 @@
     height: 5px;
 }
 
-/* T18.6 (FR-4): contorno de 1 px escuro; a medida externa continua 60x5 e o fill ocupa o interior (58x3). */
+/* T18.6/T18.13 (FR-4): contorno azul de 1 px; a medida externa continua 60x5 e o fill ocupa o interior (58x3). */
 .party-row__hp-bar {
     width: 60px;
     height: 5px;
-    background-color: rgb(80, 80, 80);
+    background-color: rgb(66, 66, 66);
     border-width: 1px;
-    border-color: rgb(20, 20, 20);
+    border-color: rgb(16, 24, 156);
 }
 
 .party-row__hp-fill {
     width: 100%;
     height: 100%;
-    background-color: rgb(60, 190, 80);
+    background-color: rgb(16, 239, 33);
 }
 
 .party-row__hp-text {
@@ -680,22 +680,22 @@
     text-shadow: 1px 1px 0 rgb(0, 0, 0);
 }
 
-/* T18.6 (FR-24): contorno de 1 px escuro; a medida externa continua 64x5 e o fill ocupa o interior (62x3). */
+/* T18.6/T18.13 (FR-24): contorno azul de 1 px; a medida externa continua 64x5 e o fill ocupa o interior (62x3). */
 .party-mini__hp {
     position: absolute;
     left: 35px;
     top: 26px;
     width: 64px;
     height: 5px;
-    background-color: rgb(80, 80, 80);
+    background-color: rgb(66, 66, 66);
     border-width: 1px;
-    border-color: rgb(20, 20, 20);
+    border-color: rgb(16, 24, 156);
 }
 
 .party-mini__hp-fill {
     width: 100%;
     height: 100%;
-    background-color: rgb(60, 190, 80);
+    background-color: rgb(16, 239, 33);
 }
 
 /* Offline fica na tela, em cinza (o ícone cinza vem de party-icon--offline). */

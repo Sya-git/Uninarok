@@ -428,7 +428,9 @@ namespace Uninarok.World.PlayTests
                 foreach (Color c in new[] { s.borderTopColor, s.borderBottomColor, s.borderLeftColor, s.borderRightColor })
                 {
                     Assert.Greater(c.a, 0.99f, what + " contorno opaco");
-                    Assert.LessOrEqual(Mathf.Max(c.r, c.g, c.b) * 255f, 60f, what + " contorno escuro");
+                    Assert.AreEqual(16f, c.r * 255f, 1f, what + " contorno azul (R)");
+                    Assert.AreEqual(24f, c.g * 255f, 1f, what + " contorno azul (G)");
+                    Assert.AreEqual(156f, c.b * 255f, 1f, what + " contorno azul (B)");
                 }
             }
             Assert.AreEqual(60f, rowBar.layout.width, 0.5f, "linha: medida externa 60x5");
