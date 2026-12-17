@@ -28,6 +28,9 @@ namespace Uninarok.World.UI
         /// <summary><c>UI/Options/Options.uss</c>: o estilo das janelas de opções.</summary>
         public StyleSheet Style;
 
+        /// <summary><c>UI/Options/OptionsVideo.uxml</c>: o conteúdo da janela das opções de vídeo.</summary>
+        public VisualTreeAsset VideoTree;
+
         // O modelo de vídeo: nasce no Awake, com a tela e as prefs reais (os testes trocam antes do Awake pelo VideoFactory).
         public VideoModel Video { get; private set; }
 
@@ -40,6 +43,7 @@ namespace Uninarok.World.UI
         bool _confined;
         OptionsWindowGame _game;
         OptionsWindowAudio _audio;
+        OptionsWindowVideo _video;
         WorldSession _session;
 
         void Awake()
@@ -69,13 +73,14 @@ namespace Uninarok.World.UI
             }
 
             // FR-11: o prazo corre em tempo não escalado, só enquanto se espera a confirmação.
-            if (Video != null && Video.Waiting && Video.Tick(Time.unscaledDeltaTime)) Root?.Dialogs?.TryEscape();
+            if (Video != null && Video.Waiting && Video.Tick(Time.unscaledDeltaTime)) _video?.OnDeadline();
         }
 
         /// <summary>SPEC-0024 plano §4.10: abre a janela (a cria na primeira vez). Sem UiRoot ou sem o UXML, não faz nada.</summary>
         public void Open(OptionsWindow window)
         {
             if (window == OptionsWindow.Game) Game()?.Open();
+            else if (window == OptionsWindow.Video) Video_()?.Open();
             else if (window == OptionsWindow.Audio) Audio()?.Open();
         }
 
@@ -83,6 +88,7 @@ namespace Uninarok.World.UI
         public void Toggle(OptionsWindow window)
         {
             if (window == OptionsWindow.Game) Game()?.Toggle();
+            else if (window == OptionsWindow.Video) Video_()?.Toggle();
             else if (window == OptionsWindow.Audio) Audio()?.Toggle();
         }
 
@@ -91,6 +97,13 @@ namespace Uninarok.World.UI
             if (_game == null && World != null && Root != null && GameTree != null)
                 _game = new OptionsWindowGame(Root, GameTree, Style, World.Options);
             return _game;
+        }
+
+        OptionsWindowVideo Video_()
+        {
+            if (_video == null && Video != null && Root != null && VideoTree != null)
+                _video = new OptionsWindowVideo(Root, VideoTree, Style, Video);
+            return _video;
         }
 
         OptionsWindowAudio Audio()
@@ -109,6 +122,7 @@ namespace Uninarok.World.UI
         {
             _game?.Dispose();
             _audio?.Dispose();
+            _video?.Dispose();
             if (World != null) World.Options.Changed -= OnChanged;
             if (_confined) Cursor.lockState = CursorLockMode.None;
         }

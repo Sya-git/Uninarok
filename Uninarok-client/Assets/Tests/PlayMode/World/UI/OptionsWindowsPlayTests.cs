@@ -20,10 +20,10 @@ namespace Uninarok.World.PlayTests
     {
         sealed class FakeScreen : IScreenDriver
         {
-            public IReadOnlyList<Vector2Int> Resolutions { get; } = new[] { new Vector2Int(800, 600) };
-            public Vector2Int Current => new Vector2Int(800, 600);
-            public bool Fullscreen => false;
-            public void Apply(Vector2Int size, bool fullscreen) { }
+            public IReadOnlyList<Vector2Int> Resolutions { get; } = new[] { new Vector2Int(800, 600), new Vector2Int(1280, 720) };
+            public Vector2Int Current { get; private set; } = new Vector2Int(800, 600);
+            public bool Fullscreen { get; private set; }
+            public void Apply(Vector2Int size, bool fullscreen) { Current = size; Fullscreen = fullscreen; }
         }
 
         sealed class FakeVideoPrefs : IVideoPrefs
@@ -49,6 +49,8 @@ namespace Uninarok.World.PlayTests
         GameObject _uiGo, _binderGo;
         UiRoot _root;
         GameOptionsBinder _binder;
+        FakeScreen _screen;
+        FakeVideoPrefs _videoPrefs;
         IMusicPlayer _music;
         bool _musicEnabled, _musicMute;
         float _musicVolume;
@@ -91,9 +93,13 @@ namespace Uninarok.World.PlayTests
             _binder.Root = _root;
             _binder.GameTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsGame.uxml");
             _binder.AudioTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsAudio.uxml");
+            _binder.VideoTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsVideo.uxml");
             _binder.Style = Load<StyleSheet>("Assets/UI/Options/Options.uss");
             _binder.Prefs = new FakePrefs();
-            _binder.VideoFactory = () => new VideoModel(new FakeScreen(), new FakeVideoPrefs());
+            _screen = new FakeScreen();
+            _videoPrefs = new FakeVideoPrefs();
+            // Prazo de 0,1 s para o teste não esperar os 15 s do jogo.
+            _binder.VideoFactory = () => new VideoModel(_screen, _videoPrefs, 0.1f);
             _binderGo.SetActive(true);
         }
 
@@ -314,6 +320,133 @@ namespace Uninarok.World.PlayTests
             _binder.Toggle(OptionsWindow.Audio);
             yield return null;
             Assert.IsFalse(AudioWindow.IsOpen);
+        }
+
+        // ----- Vídeo (FR-11) -----
+
+        UiWindow VideoWindow => _root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(OptionsWindowVideo.Id);
+
+        DropdownField Resolution => VideoWindow.Content.Q<DropdownField>("resolution");
+
+        [UnityTest]
+        public IEnumerator Video_Opens_ShowingTheResolutionsAsText()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            Assert.IsTrue(VideoWindow.IsOpen);
+            CollectionAssert.AreEqual(new[] { "800 x 600", "1280 x 720" }, Resolution.choices);
+            Assert.AreEqual("800 x 600", Resolution.value);
+            Assert.IsFalse(VideoWindow.Content.Q<Toggle>("fullscreen").value);
+        }
+
+        [UnityTest]
+        public IEnumerator Video_ApplyAndKeep_KeepsTheChoice()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            Resolution.index = 1;
+            VideoWindow.Content.Q<Toggle>("fullscreen").value = true;
+            ClickButton(VideoWindow.Content.Q<Button>("apply"));
+            Assert.IsTrue(_root.Dialogs.IsOpen, "o Aplicar pede confirmação");
+            Assert.AreEqual(new Vector2Int(1280, 720), _screen.Current);
+            Assert.IsTrue(_screen.Fullscreen);
+            Assert.IsTrue(_binder.Video.Waiting);
+
+            ClickDialog("OK");
+            Assert.IsFalse(_binder.Video.Waiting);
+            Assert.AreEqual(new Vector2Int(1280, 720), _videoPrefs.Size, "o OK grava");
+            Assert.AreEqual(new Vector2Int(1280, 720), _screen.Current);
+
+            // O prazo já não vale: nada reverte depois.
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.AreEqual(new Vector2Int(1280, 720), _screen.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator Video_ApplyWithoutConfirming_RestoresThePreviousAtTheDeadline()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            Resolution.index = 1;
+            ClickButton(VideoWindow.Content.Q<Button>("apply"));
+            Assert.AreEqual(new Vector2Int(1280, 720), _screen.Current);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            Assert.AreEqual(new Vector2Int(800, 600), _screen.Current, "o prazo restaura a anterior");
+            Assert.IsFalse(_root.Dialogs.IsOpen, "o diálogo fecha");
+            Assert.IsFalse(_binder.Video.Waiting);
+            Assert.AreEqual("800 x 600", Resolution.value);
+            Assert.AreEqual(new Vector2Int(800, 600), _videoPrefs.Size, "nada foi gravado");
+        }
+
+        [UnityTest]
+        public IEnumerator Video_Escape_Reverts()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            Resolution.index = 1;
+            ClickButton(VideoWindow.Content.Q<Button>("apply"));
+            Assert.IsTrue(_root.Dialogs.TryEscape());
+
+            Assert.AreEqual(new Vector2Int(800, 600), _screen.Current);
+            Assert.IsFalse(_binder.Video.Waiting);
+        }
+
+        [UnityTest]
+        public IEnumerator Video_DeadlineWithAnotherDialogOnTop_RevertsAndClosesOnlyTheVideoOne()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            Resolution.index = 1;
+            ClickButton(VideoWindow.Content.Q<Button>("apply"));
+            // Outro diálogo por cima: o Esc do prazo responderia o errado.
+            bool otherCancelled = false;
+            _root.Dialogs.Confirm("Outro?", null, () => otherCancelled = true);
+
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            Assert.AreEqual(new Vector2Int(800, 600), _screen.Current);
+            Assert.IsFalse(otherCancelled, "o diálogo de cima não é respondido");
+            Assert.IsTrue(_root.Dialogs.IsOpen, "o de cima continua");
+            ClickDialog("Cancelar");
+            Assert.IsFalse(_root.Dialogs.IsOpen, "o do vídeo já tinha saído");
+        }
+
+        [UnityTest]
+        public IEnumerator Video_Default_PicksTheMonitorFullscreen_OnlyAfterConfirm()
+        {
+            _binder.Open(OptionsWindow.Video);
+            yield return null;
+
+            ClickButton(VideoWindow.Content.Q<Button>("reset"));
+            Assert.IsTrue(_root.Dialogs.IsOpen, "o Padrão pede confirmação");
+            Assert.AreEqual("800 x 600", Resolution.value, "nada muda antes do OK");
+            ClickDialog("Cancelar");
+            Assert.AreEqual("800 x 600", Resolution.value);
+
+            ClickButton(VideoWindow.Content.Q<Button>("reset"));
+            ClickDialog("OK");
+            Assert.AreEqual("1280 x 720", Resolution.value);
+            Assert.IsTrue(VideoWindow.Content.Q<Toggle>("fullscreen").value);
+            Assert.AreEqual(new Vector2Int(800, 600), _screen.Current, "o Padrão só escolhe; o Aplicar efetiva");
+        }
+
+        [UnityTest]
+        public IEnumerator Video_Toggle_OpensAndClosesTheWindow()
+        {
+            _binder.Toggle(OptionsWindow.Video);
+            yield return null;
+            Assert.IsTrue(VideoWindow.IsOpen);
+
+            _binder.Toggle(OptionsWindow.Video);
+            yield return null;
+            Assert.IsFalse(VideoWindow.IsOpen);
         }
     }
 }

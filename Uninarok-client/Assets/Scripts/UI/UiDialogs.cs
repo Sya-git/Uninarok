@@ -82,6 +82,19 @@ namespace Uninarok.UI
 
         public bool TryEscape() => Answer(false);
 
+        // SPEC-0024 plano §9: identifica o diálogo do topo (null sem diálogo), para quem precisa saber se o seu ainda é o topo.
+        public object Top => _open.Count > 0 ? _open[_open.Count - 1] : null;
+
+        // Fecha o diálogo identificado por Top, esteja onde estiver na pilha, sem chamar callbacks. Ignora um que já fechou.
+        public void Dismiss(object handle)
+        {
+            if (handle is Dialog dialog && _open.Contains(dialog))
+            {
+                Close(dialog);
+                FocusTop();
+            }
+        }
+
         // Sem chamar callbacks: usado quando a sessão que abriu os diálogos acabou.
         public void CloseAll()
         {

@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0024 FR-11 (PLAN-0024 4.10): o conteúdo da janela de opções de vídeo, dentro de uma UiWindow.
+         As opções do menu de resolução (texto "1920 x 1080") são postas pelo código, a partir da lista da tela. -->
+    <Style src="Options.uss" />
+    <ui:DropdownField name="resolution" label="Resolução" class="options__dropdown" />
+    <ui:Toggle name="fullscreen" text="Tela cheia" class="options__toggle" />
+    <ui:VisualElement class="options__buttons">
+        <ui:Button name="reset" text="Padrão" class="options__button" />
+        <ui:Button name="apply" text="Aplicar" class="options__button" />
+    </ui:VisualElement>
+</ui:UXML>
