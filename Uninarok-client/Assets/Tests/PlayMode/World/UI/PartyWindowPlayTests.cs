@@ -181,6 +181,7 @@ namespace Uninarok.World.PlayTests
         [UnityTest]
         public IEnumerator Icon_ClassWithoutArt_IsAPlainSquare_WithOneWarning()
         {
+            PartyJobIcon.ResetWarnings();
             yield return InGameWithParty();
             yield return Open();
             TwoMembers();

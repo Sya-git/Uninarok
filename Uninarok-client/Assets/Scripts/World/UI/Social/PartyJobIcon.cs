@@ -16,6 +16,9 @@ namespace Uninarok.World.UI.Social
 
         static readonly HashSet<int> Warned = new HashSet<int>();
 
+        // Para os testes: recomeça a contagem de um aviso por classe.
+        internal static void ResetWarnings() => Warned.Clear();
+
         readonly PartySkin _skin;
         readonly VisualElement _art, _crown;
         int _job;
