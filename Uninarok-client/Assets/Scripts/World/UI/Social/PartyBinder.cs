@@ -40,10 +40,14 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset CreateTree;   // sem uso: a criação é inline no PartyWindow.uxml; a T16.1 tira o campo da cena
         public VisualTreeAsset ConfigTree;   // UI/Social/PartyConfigWindow.uxml
         public VisualTreeAsset ContactsTree; // UI/Social/PartyContactsWindow.uxml (a T16.1 liga na cena)
+        public VisualTreeAsset MiniTree;     // UI/Social/PartyMini.uxml (a T16.1 liga na cena)
+        public BasicInfoBinder BasicInfo;    // o bloco de informações básicas e menus: onde ficam as mini-janelas (a T16.1 liga)
 
         PartyView _view;
         // Nasce com a janela.
         PartyForms _forms;
+        // FR-24: nascem no Start (a HudLayer só vale depois do Awake do UiRoot); independem da janela.
+        PartyMiniWindows _mini;
         InputAction _partyAction, _friendsAction, _configAction;
         // Sessão cujos Invited e Requested estão assinados.
         WorldSession _listened;
@@ -71,6 +75,9 @@ namespace Uninarok.World.UI.Social
             }
 
             World.WorldLeft += OnWorldLeft;
+            if (MiniTree != null)
+                _mini = new PartyMiniWindows(Root, Skin, Style, MiniTree, new PartyMiniPrefs(), () => Ui != null && Ui.InGame,
+                    () => BasicInfo != null ? BasicInfo.Block : default);
             if (Chat != null) AddPlayerMenuOptions();
         }
 
@@ -85,6 +92,7 @@ namespace Uninarok.World.UI.Social
         void OnDestroy()
         {
             Listen(null);
+            _mini?.Clear();
             if (World != null) World.WorldLeft -= OnWorldLeft;
         }
 
@@ -100,6 +108,7 @@ namespace Uninarok.World.UI.Social
         {
             if (IsOpen) _view.Refresh(World.Session);
             _forms?.Refresh();
+            _mini?.Refresh(World.Session);
         }
 
         /// <summary>

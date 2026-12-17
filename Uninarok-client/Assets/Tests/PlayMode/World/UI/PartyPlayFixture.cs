@@ -25,6 +25,8 @@ namespace Uninarok.World.PlayTests
         static readonly string[] PartyIntKeys =
             { "Uninarok.party.tab", "Uninarok.party.columns", "Uninarok.party.rows", "Uninarok.party.locked" };
         protected const string PositionKey = "Uninarok.UI.Window.party";
+        // SPEC-0031 FR-25: o registro das mini-janelas do personagem do teste.
+        protected static string MiniKey => "Uninarok.party.mini." + OwnCharId;
 
         readonly List<Action> _restoreParty = new List<Action>();
         protected GameObject _partyObject;
@@ -52,6 +54,12 @@ namespace Uninarok.World.PlayTests
                 _restoreParty.Add(() => PlayerPrefs.SetString(PositionKey, position));
             }
             PlayerPrefs.DeleteKey(PositionKey);
+            if (PlayerPrefs.HasKey(MiniKey))
+            {
+                string mini = PlayerPrefs.GetString(MiniKey);
+                _restoreParty.Add(() => PlayerPrefs.SetString(MiniKey, mini));
+            }
+            PlayerPrefs.DeleteKey(MiniKey);
         }
 
         // Roda antes do TearDownChat da base: o binder lê a sessão a cada frame.
@@ -62,6 +70,7 @@ namespace Uninarok.World.PlayTests
             yield return null;
             foreach (string key in PartyIntKeys) PlayerPrefs.DeleteKey(key);
             PlayerPrefs.DeleteKey(PositionKey);
+            PlayerPrefs.DeleteKey(MiniKey);
             foreach (Action restore in _restoreParty) restore();
         }
 
@@ -93,6 +102,7 @@ namespace Uninarok.World.PlayTests
             SetMember(_party, "CreateTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyCreateWindow.uxml"));
             SetMember(_party, "ConfigTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyConfigWindow.uxml"));
             SetIfPresent("ContactsTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyContactsWindow.uxml"));
+            SetIfPresent("MiniTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyMini.uxml"));
             SetIfPresent("Style", Load<StyleSheet>("Assets/UI/Social/Party.uss"));
             SetIfPresent("Skin", Load<ScriptableObject>("Assets/Data/UI/PartySkin.asset"));
             _partyObject.SetActive(true);
