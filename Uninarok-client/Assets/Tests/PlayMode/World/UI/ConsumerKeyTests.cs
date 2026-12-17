@@ -1,0 +1,362 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using NUnit.Framework;
+using Unity.Collections;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Uninarok.Audio.Testing;
+using Uninarok.Networking.Client;
+using Uninarok.Networking.Core.Transport;
+using Uninarok.Networking.Core.Wire;
+using Uninarok.Networking.Data;
+using Uninarok.Networking.Flow;
+using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Networking.Tests;
+using Uninarok.SkillData;
+using Uninarok.UI;
+using Uninarok.Units;
+using Uninarok.World.UI;
+
+namespace Uninarok.World.PlayTests
+{
+    // SPEC-0024 FR-16, FR-17 (plano §4.8, §6): cada consumidor de tecla de atalho obedece ao KeyBindings. A tecla padrão e a
+    // remapeada agem, e a antiga deixa de agir. Um bloco por binder: este arquivo cresce com os consumidores seguintes (T5.5 a
+    // T5.9). Aqui: o HotbarBinder (slots 1 a 36, F1 a F9 e o ciclo de visibilidade), com o teclado do Input System.
+    public class ConsumerKeyTests : InputTestFixture
+    {
+        sealed class MemoryPrefs : IHotbarPrefs
+        {
+            public int Tab { get; set; }
+            public int Rows { get; set; } = 1;
+            public HotbarHidden Hidden { get; set; }
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
+        sealed class OpenGrid : IWalkGrid
+        {
+            public int Width => 400;
+            public int Height => 400;
+            public bool IsPassable(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
+            public bool BlocksSight(int x, int y) => !IsPassable(x, y);
+        }
+
+        const int Bash = 5, Heal = 28;
+
+        static readonly string[] PositionKeys =
+            { "Uninarok.UI.Window." + HotbarView.BarsId, "Uninarok.UI.Window." + HotbarView.ExtrasId };
+
+        readonly Dictionary<string, string> _savedPositions = new Dictionary<string, string>();
+        readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
+        readonly List<GameObject> _objects = new List<GameObject>();
+        GameObject _go;
+        UiRoot _root;
+        UiWorldBinder _ui;
+        HotbarBinder _binder;
+        Keyboard _keyboard;
+        KeyBindings _keys;
+        FakeNetworkClient _client;
+        FakeClock _local;
+        NetworkFlow _flow;
+        ServerClock _clock;
+        WorldSession _session;
+        SkillDatabase _db;
+
+        public override void Setup()
+        {
+            base.Setup();
+            _savedPositions.Clear();
+            foreach (string key in PositionKeys)
+            {
+                if (PlayerPrefs.HasKey(key)) _savedPositions[key] = PlayerPrefs.GetString(key);
+                PlayerPrefs.DeleteKey(key);
+            }
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+
+            _go = new GameObject("Consumer Key UI");
+            _go.SetActive(false);
+            var document = _go.AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+            _root = _go.AddComponent<UiRoot>();
+            _root.settings = Make<UiSettings>();
+            _root.skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
+            _root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            _root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
+            _root.contextMenuTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/ContextMenu.uxml");
+            _go.SetActive(true);
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDownConsumers()
+        {
+            foreach (var go in _objects) UnityEngine.Object.Destroy(go);
+            _objects.Clear();
+            UnityEngine.Object.Destroy(_go);
+            yield return null;
+            _session?.Dispose();
+            _flow?.Dispose();
+            foreach (var o in _created) if (o != null) UnityEngine.Object.DestroyImmediate(o);
+            _created.Clear();
+            foreach (string key in PositionKeys)
+            {
+                if (_savedPositions.TryGetValue(key, out string value)) PlayerPrefs.SetString(key, value);
+                else PlayerPrefs.DeleteKey(key);
+            }
+            PlayerPrefs.Save();
+        }
+
+        // ---- montagem ----
+
+        T Make<T>(Action<T> fill = null) where T : ScriptableObject
+        {
+            var a = ScriptableObject.CreateInstance<T>();
+            fill?.Invoke(a);
+            _created.Add(a);
+            return a;
+        }
+
+        SkillDatabase BuildDb()
+        {
+            var sp = new[] { 8, 8, 8, 8, 8, 15, 15, 15, 15, 15 };
+            SkillRecord Record(int id) => new SkillRecord
+            {
+                Id = id, IdName = "SK_" + id, Names = new[] { "n" + id, "n" + id, "n" + id, "n" + id }, MaxLevel = 10,
+                FirstSp = 0, SpCount = sp.Length,
+            };
+            var records = new[] { Record(Bash), Record(Heal) };
+            return SkillDatabase.Create(
+                Make<SkillCatalogAsset>(c => { c.Skills = records; c.Jobs = new JobRecord[0]; c.SkillIdsByJob = new int[0]; c.SpAmounts = sp; }),
+                Make<SkillMotionAsset>(m => { m.Rows = new SkillMotionRow[0]; m.Defaults = new SkillMotion[3]; }),
+                Make<EffectTableAsset>(e => { e.Entries = new EffectEntry[0]; e.Parts = new EffectPart[0]; e.Names = new EffectNameId[0]; }),
+                Make<SkillEffectAsset>(s =>
+                {
+                    s.Rows = new SkillEffectRow[0]; s.Refs = new SkillEffectRef[0]; s.GroundUnits = new GroundUnitEffect[0];
+                    s.CastAuraByElement = new int[10]; s.PerBlow = new PerBlowRule { ExceptSkills = new int[0], ExceptEffects = new int[0], DamageTypes = new byte[0] };
+                }),
+                Make<SkillMessageAsset>(g => g.Messages = new SkillMessage[0]),
+                Make<SkillConstantsAsset>(k => k.Constants = new SkillConstant[0]));
+        }
+
+        static byte[] Hex(string s)
+        {
+            var b = new byte[s.Length / 2];
+            for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(s.Substring(i * 2, 2), 16);
+            return b;
+        }
+
+        static string Le(uint v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}{(v >> 16) & 0xFF:X2}{v >> 24:X2}";
+        static string Le16(int v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}";
+
+        static byte[] Character()
+        {
+            var c = new CharInfo
+            {
+                CharId = 140593, Hp = 40, MaxHp = 40, DefaultWalkSpeed = 150, Class = 4, Hair = 5,
+                Name = new FixedString32Bytes("One"), MapName = new FixedString32Bytes("prontera.gat"), Sex = AccountSex.SEX_MALE,
+            };
+            var b = new byte[CharInfo.WireSize];
+            var w = new PacketWriter(b);
+            c.Write(ref w);
+            return b;
+        }
+
+        // Bash no slot 0 (tecla 1 e F1) e Heal no slot 1 (tecla 2 e F2).
+        void BuildSession()
+        {
+            _client = new FakeNetworkClient();
+            _local = new FakeClock { NowMs = 1_000 };
+            _flow = new NetworkFlow(_client, _local, new NetworkSettings(), new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
+            _clock = new ServerClock(_local);
+            _session = new WorldSession(_client, _flow, _clock, Make<WorldSettings>());
+
+            _flow.StartLogin("u", "p");
+            _client.RaiseConnected(ConnectionRole.Login);
+            _client.Deliver(TestPackets.AcceptLogin(TestPackets.ServerEntry(new byte[] { 10, 0, 0, 1 }, 6121, "First")));
+            _flow.SelectServer(0);
+            _client.RaiseConnected(ConnectionRole.Character);
+            _client.Deliver(TestPackets.CharacterData(Character()));
+            _client.Deliver(TestPackets.PinLoginState(0));
+            _flow.SelectCharacter(0);
+            _client.Deliver(TestPackets.MapAccepted(140593, "prontera.gat", new byte[] { 10, 0, 0, 2 }, 6122));
+            _client.RaiseConnected(ConnectionRole.Map);
+            _client.Deliver(TestPackets.AuthenticationAccepted());
+            _session.BeginMap(new OpenGrid());
+            _flow.MapLoaded();
+
+            _db = BuildDb();
+            _session.UseSkills(Make<SkillSettings>(), _db, new FakeSoundCentre());
+            var skills = new StringBuilder();
+            foreach (var (id, level) in new[] { (Bash, 10), (Heal, 7) })
+                skills.Append(Le16(id)).Append(Le(1u)).Append(Le16(level)).Append(Le16(15)).Append(Le16(9)).Append('0', 48).Append("00");
+            _client.Deliver(new SKILL_LIST(Hex(skills.ToString())));
+
+            var entries = new HotkeyEntry[HOTKEY_LIST.Entries];
+            entries[0] = new HotkeyEntry(HotkeyEntry.TypeSkill, Bash, 10);
+            entries[1] = new HotkeyEntry(HotkeyEntry.TypeSkill, Heal, 7);
+            var tab = new StringBuilder("00").Append(Le16(0));
+            foreach (var e in entries) tab.Append($"{e.Type:X2}").Append(Le(e.Id)).Append(Le16(e.Count));
+            _client.Deliver(new HOTKEY_LIST(Hex(tab.ToString())));
+        }
+
+        GameObject TestObject(string name)
+        {
+            var go = new GameObject(name);
+            go.SetActive(false);
+            _objects.Add(go);
+            return go;
+        }
+
+        IEnumerator StartHotbar()
+        {
+            BuildSession();
+            _keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+
+            _ui = TestObject("Ui Binder").AddComponent<UiWorldBinder>();
+            _ui.Root = _root;
+            _ui.gameObject.SetActive(true);
+            typeof(UiWorldBinder).GetProperty(nameof(UiWorldBinder.InGame)).SetValue(_ui, true);
+
+            _binder = TestObject("Hotbar Binder").AddComponent<HotbarBinder>();
+            _binder.Ui = _ui;
+            _binder.Root = _root;
+            _binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hotbar/Hotbar.uss");
+            _binder.WindowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/Hotbar.uxml");
+            _binder.SlotTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Hotbar/HotbarSlot.uxml");
+            _binder.Skin = AssetDatabase.LoadAssetAtPath<HotbarSkin>("Assets/Data/UI/HotbarSkin.asset");
+            _binder.UseSources(_session, _db, _clock, null, new MemoryPrefs(), _keys);
+            _binder.gameObject.SetActive(true);
+            yield return InputFrames();
+        }
+
+        // No InputTestFixture só há um quadro de input quando o teste pede.
+        static IEnumerator InputFrames(int n = 3)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                InputSystem.Update();
+                yield return null;
+            }
+        }
+
+        // Aperta e solta a tecla; confere a skill armada no quadro do aperto (0: nada).
+        IEnumerator Tap(ButtonControl key, int expectedSkill)
+        {
+            _session.SkillUse.Cancel();
+            Press(key);
+            yield return null;
+            Assert.AreEqual(expectedSkill, _session.SkillUse.ArmedSkill, key.name);
+            yield return InputFrames(1);
+            Release(key);
+            yield return InputFrames(1);
+        }
+
+        // Aperta e solta a tecla; confere as linhas visíveis das barras.
+        IEnumerator TapRows(ButtonControl key, int expectedRows)
+        {
+            Press(key);
+            yield return null;
+            yield return InputFrames(1);
+            Release(key);
+            yield return InputFrames(1);
+            Assert.AreEqual(expectedRows, _binder.Model.Rows, key.name);
+        }
+
+        // ---- HotbarBinder: slots (FR-16) ----
+
+        [UnityTest]
+        public IEnumerator HotbarSlot_DefaultKey_UsesTheSkill()
+        {
+            yield return StartHotbar();
+
+            yield return Tap(_keyboard.digit1Key, Bash);
+            yield return Tap(_keyboard.digit2Key, Heal);
+            yield return Tap(_keyboard.digit3Key, 0);   // slot vazio
+        }
+
+        [UnityTest]
+        public IEnumerator HotbarSlot_RemappedKey_UsesTheSkill_AndTheOldOneStops()
+        {
+            yield return StartHotbar();
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.BarSlot(0), new KeyChord(Key.P)));
+
+            yield return Tap(_keyboard.pKey, Bash);
+            yield return Tap(_keyboard.digit1Key, 0);
+            yield return Tap(_keyboard.digit2Key, Heal);   // os outros slots não mudam
+        }
+
+        [UnityTest]
+        public IEnumerator HotbarSlot_AltChord_NeedsTheModifier()
+        {
+            yield return StartHotbar();
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.BarSlot(0), new KeyChord(Key.Semicolon, alt: true)));
+
+            yield return Tap(_keyboard.semicolonKey, 0);   // sem Alt, a combinação não casa
+            Press(_keyboard.leftAltKey);
+            yield return InputFrames(1);
+            yield return Tap(_keyboard.semicolonKey, Bash);
+            Release(_keyboard.leftAltKey);
+            yield return InputFrames(1);
+        }
+
+        // ---- HotbarBinder: F1 a F9 (FR-16) ----
+
+        [UnityTest]
+        public IEnumerator HotbarFunction_DefaultKey_UsesTheSkill()
+        {
+            yield return StartHotbar();
+
+            yield return Tap(_keyboard.f1Key, Bash);
+            yield return Tap(_keyboard.f2Key, Heal);
+        }
+
+        [UnityTest]
+        public IEnumerator HotbarFunction_RemappedKey_UsesTheSkill_AndTheOldOneStops()
+        {
+            yield return StartHotbar();
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.BarFunction(1), new KeyChord(Key.Semicolon)));
+
+            yield return Tap(_keyboard.semicolonKey, Heal);
+            yield return Tap(_keyboard.f2Key, 0);
+            yield return Tap(_keyboard.f1Key, Bash);
+        }
+
+        // ---- HotbarBinder: ciclo de visibilidade (FR-16) ----
+
+        [UnityTest]
+        public IEnumerator HotbarCycle_DefaultAndRemappedKey_Cycle_AndTheOldOneStops()
+        {
+            yield return StartHotbar();
+            Assert.AreEqual(1, _binder.Model.Rows);
+
+            yield return TapRows(_keyboard.f12Key, 2);
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.BarCycle, new KeyChord(Key.Semicolon)));
+
+            yield return TapRows(_keyboard.f12Key, 2);   // a antiga não cicla
+            yield return TapRows(_keyboard.semicolonKey, 3);
+        }
+
+        // ---- HotbarBinder: rótulo do tooltip (FR-17) ----
+
+        [UnityTest]
+        public IEnumerator HotbarLabel_FollowsTheKeyBindings_AndExtrasHaveNone()
+        {
+            yield return StartHotbar();
+            Assert.AreEqual("1", _binder.View.KeyLabel(0));
+            Assert.AreEqual("Q", _binder.View.KeyLabel(9));
+            Assert.IsNull(_binder.View.KeyLabel(OwnHotkeys.FirstExtra), "os extras não têm tecla");
+
+            _keys.Assign(KeyActions.BarSlot(0), new KeyChord(Key.Semicolon, alt: true));
+            yield return InputFrames(2);
+            Assert.AreEqual(new KeyChord(Key.Semicolon, alt: true).ToString(), _binder.View.KeyLabel(0));
+        }
+    }
+}

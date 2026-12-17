@@ -56,6 +56,9 @@ namespace Uninarok.World.UI
             }
 
             World.Options.Load(Prefs ?? new PlayerPrefsGameOptionsPrefs());
+            // SPEC-0024 FR-16 (plano §4.8, §5): a instância única das teclas nasce aqui (o WorldBootstrap, no assembly View, não
+            // enxerga as prefs reais) e sobrevive a trocas de personagem e de mapa.
+            if (World.Keys == null) World.Keys = new KeyBindings(new PlayerPrefsKeyBindingsPrefs(), new InputKeyboardState());
             Video = VideoFactory != null ? VideoFactory() : new VideoModel(new ScreenDriver(), new PlayerPrefsVideoPrefs());
             Video.ApplySaved();
             World.Options.Changed += OnChanged;

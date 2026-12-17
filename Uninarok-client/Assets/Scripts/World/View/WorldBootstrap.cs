@@ -33,6 +33,12 @@ namespace Uninarok.World.View
         public Material UnitMaterial;
         /// <summary>As opções de jogo e de áudio (SPEC-0024 FR-13); existem antes de qualquer <c>Awake</c>.</summary>
         public readonly GameOptions Options = new GameOptions();
+
+        /// <summary>
+        /// As teclas de atalho do jogador (SPEC-0024 FR-15 a FR-17; plano §4.8): uma instância só, posta pelo
+        /// <c>GameOptionsBinder</c> no Awake (com as prefs reais); nula antes disso e em cenas sem ele.
+        /// </summary>
+        public KeyBindings Keys { get; set; }
         [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
         public EffectSettings Effects;
 

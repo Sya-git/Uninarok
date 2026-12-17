@@ -135,6 +135,12 @@ namespace Uninarok.World.UI
         // Quem dispara é o botão direito dos slots (PLAN-0020 4.5).
         internal void RequestDescription(int skillId) => DescriptionRequested?.Invoke(skillId);
 
+        /// <summary>O rótulo da tecla de um slot (índice 0..35; extras devolvem nulo). O texto vem em cache, sem alocar.</summary>
+        internal Func<int, string> KeyLabel { get; set; }
+
+        /// <summary>As teclas mudaram (SPEC-0024 FR-17): o tooltip aberto mostra a tecla antiga, então fecha e volta no próximo hover.</summary>
+        internal void KeysChanged() => _tooltip.Hide();
+
         // O inventário da sessão (quem põe é o HotbarBinder): diz se o item é identificado e se o arrastado ainda está no índice.
         internal OwnInventory Inventory { get; set; }
 
@@ -342,8 +348,11 @@ namespace Uninarok.World.UI
             ref readonly HotbarSlot slot = ref _model.Slot(index);
             string name = slot.SkillId != 0 ? _names(slot.SkillId)
                 : slot.ItemId != 0 ? _items?.Name(slot.ItemId, Identified(slot.ItemId)) : null;
-            _tooltip.Show(index, in slot, name, position);
+            _tooltip.Show(KeyLabelOf(index), in slot, name, position);
         }
+
+        // SPEC-0024 FR-17: a tecla vem de KeyBindings (quem põe é o HotbarBinder); sem ele, a tabela fixa do modelo. Extras: nulo.
+        string KeyLabelOf(int index) => KeyLabel != null ? KeyLabel(index) : HotbarModel.KeyLabel(index);
 
         void OnSlotLeft() => _tooltip.Hide();
 

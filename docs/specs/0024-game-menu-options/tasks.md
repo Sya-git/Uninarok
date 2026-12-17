@@ -121,7 +121,7 @@
 - [x] **T5.3** [core] Criar `KeyBindings` (`Chord`, `Label` em cache, `WasPressed`, `IsReserved`, `TryFindOwner`, `Assign` com `takeFromOther`, `Reset(tab)`, `TryCapture`, `Version`, `Changed`), `PlayerPrefsKeyBindingsPrefs` (JSON em `Uninarok.Keys.Overrides`, só o que difere do padrão) (D4, plan §4.8). Retirar o `Ignore` do restante de `KeyBindingsTests`. (FR-16, FR-17)
   *Done when:* `KeyBindingsTests` passa por inteiro.
 
-- [ ] **T5.4** [core] Em `HotbarBinder`, trocar `MapKeys` e `WasPressedThisFrame` por `Keys.WasPressed` para `BarSlot(0..35)`, `BarFunction(0..8)` e `BarCycle`; `HotbarTooltip` e o rótulo do slot usam `Keys.Label` e redesenham com `Keys.Version` (plan §4.8). Criar `ConsumerKeyTests` para o `HotbarBinder`. (FR-16, FR-17)
+- [x] **T5.4** [core] Em `HotbarBinder`, trocar `MapKeys` e `WasPressedThisFrame` por `Keys.WasPressed` para `BarSlot(0..35)`, `BarFunction(0..8)` e `BarCycle`; `HotbarTooltip` e o rótulo do slot usam `Keys.Label` e redesenham com `Keys.Version` (plan §4.8). Criar `ConsumerKeyTests` para o `HotbarBinder`. (FR-16, FR-17)
   *Done when:* `ConsumerKeyTests` do slot passa: a tecla padrão usa a skill, a remapeada também, e a antiga deixa de usar.
 
 - [ ] **T5.5** [core] Trocar as teclas por `Keys.WasPressed` em `StatusBinder`, `EquipmentBinder`, `InventoryBinder` (duas ações) e `SkillWindowBinder` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
