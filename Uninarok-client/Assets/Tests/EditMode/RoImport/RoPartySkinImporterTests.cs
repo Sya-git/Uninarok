@@ -198,8 +198,20 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(EditorUtility.IsDirty(skin));
             foreach (var (name, get, file) in Pieces) AssertSprite(file, get(skin), name);
             AssertButtons(skin);
+            AssertBarFill(skin);
             AssertJob(skin, 0, Job0, Job0Die);
             AssertJob(skin, 23, Job23, Job23Die);
+        }
+
+        // FR-21, D18: BarFill é uma coluna de 1 x 20 de mesbtn_01, sub-sprite do próprio PartySkin.
+        void AssertBarFill(PartySkin skin)
+        {
+            Assert.IsTrue(skin.BarFill != null, "BarFill");
+            Assert.AreEqual(1f, skin.BarFill.rect.width, "BarFill largura");
+            Assert.AreEqual(20f, skin.BarFill.rect.height, "BarFill altura");
+            Assert.AreEqual(RoOutputPaths.Texture(_options.Roots, RoPath.Parse(ButtonFile("mesbtn_01", ""))),
+                AssetDatabase.GetAssetPath(skin.BarFill.texture), "BarFill textura");
+            Assert.AreEqual(AssetDatabase.GetAssetPath(skin), AssetDatabase.GetAssetPath(skin.BarFill), "BarFill é sub-asset");
         }
 
         [Test] // (D)

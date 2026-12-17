@@ -91,12 +91,45 @@ namespace Uninarok.RoImport.Editor.Ui
             for (int i = 0; i < Images.Length; i++) Images[i].Set(skin, images[i]);
             for (int i = 0; i < Buttons.Length; i++) Buttons[i].Set(skin, buttons[i]);
             skin.Jobs = jobs.ToArray();
+            skin.BarFill = EnsureBarFill(skin);
 
             if (EditorJsonUtility.ToJson(skin) != before) EditorUtility.SetDirty(skin);
             AssetDatabase.SaveAssetIfDirty(skin);
 
             Debug.Log($"[PartySkin] Ícones de {jobs.Count} classes e as demais peças gravados em {assetPath}.");
             return skin;
+        }
+
+        // Coluna escolhida: x 24 de mesbtn_01 (26 x 20). Nas colunas 20 a 25 o fundo é o mesmo degradê cinza-claro sem ícone;
+        // a 0 e a 25 são a divisória/borda do botão, e 24 fica longe dos ícones (colunas 6 a 19).
+        const int BarFillColumn = 24;
+        const string BarFillName = "BarFill";
+
+        // Sub-sprite de 1 x 20 do mesbtn_01 já convertido, gravado dentro do PartySkin. Reaproveita o existente se textura e
+        // retângulo não mudaram (segunda execução idêntica). Sem o mesbtn_01 convertido, fica nulo, com aviso (cor lisa do USS).
+        static Sprite EnsureBarFill(PartySkin skin)
+        {
+            Sprite source = skin.Leaf.Normal;
+            string skinPath = AssetDatabase.GetAssetPath(skin);
+            Sprite existing = null;
+            foreach (UnityEngine.Object sub in AssetDatabase.LoadAllAssetsAtPath(skinPath))
+                if (sub is Sprite s && s.name == BarFillName) existing = s;
+
+            if (source == null)
+            {
+                Debug.LogWarning("[PartySkin] mesbtn_01 sem conversão: sem BarFill; vale a cor lisa do Party.uss.");
+                if (existing != null) AssetDatabase.RemoveObjectFromAsset(existing);
+                return null;
+            }
+
+            var rect = new Rect(source.rect.x + BarFillColumn, source.rect.y, 1f, source.rect.height);
+            if (existing != null && existing.texture == source.texture && existing.rect == rect) return existing;
+
+            if (existing != null) AssetDatabase.RemoveObjectFromAsset(existing);
+            Sprite fill = Sprite.Create(source.texture, rect, new Vector2(0.5f, 0.5f), source.pixelsPerUnit);
+            fill.name = BarFillName;
+            AssetDatabase.AddObjectToAsset(fill, skin);
+            return fill;
         }
 
         static Sprite Convert(RoImportApi.Session session, RoPath path)

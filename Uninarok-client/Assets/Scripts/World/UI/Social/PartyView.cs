@@ -83,6 +83,10 @@ namespace Uninarok.World.UI.Social
             Window.AddToClassList("party-window");
             if (style != null) Window.styleSheets.Add(style);
 
+            // FR-1: o "-" recolhe a janela até o título; o estado não é gravado (sem PartyPrefs).
+            Window.ShowMinimize = true;
+            Window.MinimizeClicked += () => Window.Collapsed = !Window.Collapsed;
+
             TemplateContainer template = windowTree.CloneTree();
             _body = template.Q("party-body");
             VisualElement footer = template.Q("party-footer");
@@ -127,8 +131,8 @@ namespace Uninarok.World.UI.Social
             _partyTab.clicked += () => SelectTab(PartyTab.Party);
             _friendsTab.clicked += () => SelectTab(PartyTab.Friends);
 
-            _barParty = _body.Q("party-bar-party");
-            _barFriends = _body.Q("party-bar-friends");
+            _barParty = footer.Q("party-bar-party");
+            _barFriends = footer.Q("party-bar-friends");
             SetupBars();
             _locks = new[] { new Lock(_barParty.Q<Button>("party-lock")), new Lock(_barFriends.Q<Button>("party-lock-friends")) };
             foreach (Lock padlock in _locks) padlock.Wire(this);
@@ -514,6 +518,8 @@ namespace Uninarok.World.UI.Social
         }
 
         // Cria os botões na ordem da arte; o desabilitado é só classe e SetEnabled (SetBarButtons).
+        const float BarCapWidth = 6f;
+
         void SetupBars()
         {
             if (_skin == null) return;
@@ -522,10 +528,36 @@ namespace Uninarok.World.UI.Social
             UiSkin.ApplyStrip(_barParty, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
             UiSkin.ApplyStrip(_barFriends, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
 
+            AddFill(_barParty);
+            AddFill(_barFriends);
+
             Bar(_barParty, ("party-btn-agency", _skin.Agency), ("party-btn-config", _skin.Config),
                 ("party-btn-invite", _skin.Invite), ("party-btn-leave", _skin.Leave), ("party-btn-sort", _skin.Sort));
             Bar(_barFriends, ("party-btn-leaf", _skin.Leaf), ("party-btn-chat", _skin.PrivateChat),
                 ("party-btn-help", _skin.Help), ("party-btn-contacts", _skin.Config), ("party-btn-delete", _skin.Delete));
+        }
+
+        // FR-21, D18, T18.12: o fundo do botão à direita do último botão, de x 0 até a ponta direita (6 px), sem a listra.
+        // As peças btnbar_left/right viram pontas de 6 px (o recorte à esquerda/direita da arte; USS .party-bar__cap--*) e o
+        // meio fica sob o fundo; as pontas arredondadas de cima vêm do recorte arredondado da barra (USS .party-bar--skinned).
+        // Entra depois das três peças e antes dos botões (moldura, fundo, botões); só em barra com moldura.
+        void AddFill(VisualElement bar)
+        {
+            if (!bar.ClassListContains("party-bar--skinned")) return;
+
+            VisualElement capLeft = bar.Q("piece-left");
+            VisualElement capRight = bar.Q("piece-right");
+            capLeft.AddToClassList("party-bar__cap--left");
+            capRight.AddToClassList("party-bar__cap--right");
+            capLeft.style.width = BarCapWidth;
+            capRight.style.width = BarCapWidth;
+            bar.Q("piece-mid").style.left = BarCapWidth;
+            bar.Q("piece-mid").style.right = BarCapWidth;
+
+            var fill = new VisualElement { name = "party-bar-fill", pickingMode = PickingMode.Ignore };
+            fill.AddToClassList("party-bar__fill");
+            if (_skin.BarFill != null) fill.style.backgroundImage = new StyleBackground(_skin.BarFill);
+            bar.Insert(3, fill);
         }
 
         // Com a imagem normal, o botão ganha as três imagens por UiSkin.ApplyStates e, se existir, o overlay da _disable;

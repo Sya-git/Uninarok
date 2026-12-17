@@ -14,6 +14,7 @@
 - **Revisão de 2026-12-16:** as fases 9 a 16 refazem o que foi implementado nas fases 1 a 8 para o visual do cliente original (plan §1 a §8, revisão). Tarefas de retrabalho citam a tarefa original; as marcadas `[x]` não mudam.
 - **Dependência:** T5.5 usa `OwnSkillUse.UseOnUnit`, de [SPEC-0015](../0015-skills/spec.md) (ainda `Implementing`).
 - Cada tarefa roda só os testes da própria tarefa.
+- **Revisão de 2026-12-18:** a fase 18 corrige os visuais apontados pelo dono sobre as fases 11 a 17 (plan §4.13). Tarefas de retrabalho citam a tarefa original; as marcadas `[x]` não mudam.
 - Verificações do responsável (visual, dois clientes num Hercules local) estão em `## Acceptance by the owner (not tasks)`, no fim.
 
 ---
@@ -264,6 +265,53 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - [x] **T17.6** [core] Comparar de novo os pares de T16.2 (amigos, grupo com dois membros, Configurar Grupo, Configurar Contatos, mini-janelas) e corrigir o que for defeito nosso. Os pares ficam fora do repositório. (FR-1, FR-4, FR-21 a FR-24)
   *Done when:* os cinco pares existem e título, barra, rádios, coroa e mini-janela conferem com o original.
 
+## Fase 18 (F18): Correções visuais pedidas pelo dono (2026-12-18)
+
+Plan §4.13. Rodar só os testes da própria tarefa. A ordem segue §4.13: testes de medição primeiro, depois rodapé, botões, fundo, contornos, ponto, círculo, minimizar e a comparação final.
+
+- [x] **T18.1** [core] Escrever em `PartyWindowPlayTests` os sete testes de medição da tabela de plan §4.13: `Footer_StripBelowBar_Is21px`, `Bar_Buttons_AreNativeSizeAndAdjacent`, `Bar_Fill_CoversRightOfLastButton`, `HpBars_HaveOneRoundBorder`, `RadioCheckmark_UsesDotBlue`, `TitleButtons_AreCircles` e `Minimize_CollapsesToTitleAndRestores`. Cada caso fica com `[Ignore]` do seu bloco: `pending T18.2` (rodapé), `pending T18.3` (botões), `pending T18.5` (fundo), `pending T18.6` (contorno), `pending T18.7` (ponto), `pending T18.8` (círculo) e `pending T18.9` (minimizar). Os testes medem o layout resolvido com o `PanelSettings` real. (FR-1, FR-4, FR-17, FR-21, FR-22, FR-23, FR-24)
+  *Done when:* o arquivo compila e os sete casos aparecem como ignorados.
+
+- [x] **T18.2** [core] (retrabalho de T11.1 e T17.2) Rodapé de 21 px: em `PartyWindow.uxml`, as barras `party-bar-party` e `party-bar-friends` saem do `party-body` e vão para um filho `party-bars` do `party-footer`, com `position: absolute; left: 0; right: 0; top: -10px; height: 21px`. Em `Party.uss`, `party-body` ganha `padding-bottom: 10px` e `party-footer` passa a `top: 11px`; rádios, "Nº." e contador seguem medidos a partir do rodapé. `Collapsed` esconde o `Footer` e a barra junto. Decisão D17 do plan. (FR-1, FR-21)
+  *Done when:* `Footer_StripBelowBar_Is21px` passa (21 px da base da barra à base da janela, 42 px abaixo da lista, `Collapsed` esconde barra e rodapé), com o `Ignore` removido.
+
+- [x] **T18.3** [core] (retrabalho de T11.5 e T17.2) Botões em tamanho nativo: `.party-bar__button` com `margin: 0`, `width: 26px; height: 20px` e `top: 0`; a barra com `align-items: flex-start` e sem `padding-top` (mede 21 px); a classe `--skinned` ganha `-unity-background-scale-mode: stretch-to-fill`, sem reamostragem (o import já é `Point`); `UiSkin.ApplyStates` dimensiona pelo `sprite.rect` (26x20). A medição decide a causa da distorção. Se ela apontar algo fora de plan §4.13 (por exemplo, escala não inteira do painel), a tarefa para e o caso vai ao responsável como issue do plano, sem desenhar a correção aqui. (FR-21, FR-22)
+  *Done when:* `Bar_Buttons_AreNativeSizeAndAdjacent` passa nas duas abas (cada botão 26x20, `x` inteiro, `y == 0`, passo de 26), com o `Ignore` removido.
+
+- [x] **T18.4** [core] (retrabalho de T17.1) Fundo vazio, dados: `PartySkin` ganha o campo `BarFill` (`Sprite`); o `RoPartySkinImporter` gera a coluna de 1 x 20 do fundo de `mesbtn_01`, sem ícone nem divisória, como sub-sprite (a coluna é escolhida nesta tarefa); `Data/UI/PartySkin.asset` recebe `BarFill` por script de editor, sem reimportar o resto (como T17.1). Se a coluna não existir, a cor lisa amostrada entra como queda e a escolha fica no relatório da tarefa. Decisão D18 do plan. (FR-21)
+  *Done when:* `PartySkin.asset` tem `BarFill` de 1 x 20 atribuído (ou, sem a coluna, a cor lisa registrada no relatório), e `RoPartySkinImporterTests` passa com o GRF presente.
+
+- [x] **T18.5** [core] (retrabalho de T17.2) Fundo vazio na tela: `PartyView.SetupBars` põe em cada barra um filho `party-bar__fill` (`position: absolute; left: 6px; right: <largura de BarRight>; top: 0; height: 20px`), inserido antes dos botões, com `PartySkin.BarFill` (ou o `background-color` liso sem a imagem). Remover o `Ignore` de `Bar_Fill_CoversRightOfLastButton`. (FR-21)
+  *Done when:* `Bar_Fill_CoversRightOfLastButton` passa: o fundo começa depois do último botão e termina onde começa `BarRight`, sem listra.
+
+- [x] **T18.6** [quick] (retrabalho de T11.3 e T15.3) Contorno das barras de HP: `.party-row__hp-bar` e `.party-mini__hp` em `Party.uss` com `border-width: 1px; border-color: rgb(20, 20, 20)`, mantendo 60x5 e 64x5 de medida externa; o `hp-fill` ocupa o interior (58x3 e 62x3). Remover o `Ignore` de `HpBars_HaveOneRoundBorder`. (FR-4, FR-24)
+  *Done when:* `HpBars_HaveOneRoundBorder` passa na linha de membro e na mini-janela (borda de 1 px, cor escura, medida externa 60x5 e 64x5).
+
+- [x] **T18.7** [quick] (retrabalho de T17.3) Cor do ponto: `.party-config__choices .unity-radio-button__checkmark`, `.party-form__choices ...` e o `unity-toggle__checkmark` de Contatos em `Party.uss` com `background-color` e `-unity-background-image-tint-color: rgb(40, 70, 150)`, a mesma de `.party-tab__mark`, com comentário apontando a origem. Remover o `Ignore` de `RadioCheckmark_UsesDotBlue`. (FR-17, FR-23)
+  *Done when:* `RadioCheckmark_UsesDotBlue` passa: a cor do ponto em "Configurar Grupo" e nas marcas de Contatos é a de `.party-tab__mark`.
+
+- [x] **T18.8** [core] (retrabalho de T17.1) X e "-" em círculo: `.ui-window__button--text` em `Window.uss` com `border-width: 1px; border-color: rgb(40, 70, 150); border-radius: 7px`, `background-color` claro (`rgb(232, 238, 250)`) e `:hover` mais claro. A classe só entra com `UiTitleStyle.TextButtons`, então as outras janelas não mudam. Se `7px` não fizer círculo, `50%` só se o Unity do projeto aceitar em USS (plan §4.13). Remover o `Ignore` de `TitleButtons_AreCircles`. (FR-1, FR-17, FR-23)
+  *Done when:* `TitleButtons_AreCircles` passa: X (e "-" na janela de grupo) com borda de 1 px, raio >= 6 e cor azul-escura, e as outras janelas sem borda.
+
+- [x] **T18.9** [core] (ajuste de T11.1) Minimizar na janela de grupo e amigos: `PartyView` faz `Window.ShowMinimize = true` e `Window.MinimizeClicked += () => Window.Collapsed = !Window.Collapsed` (SPEC-0026), sem `PartyPrefs` novo; "Configurar Grupo" e "Configurar Contatos" mantêm `ShowMinimize` falso. Remover o `Ignore` de `Minimize_CollapsesToTitleAndRestores`. (FR-1)
+  *Done when:* `Minimize_CollapsesToTitleAndRestores` passa: "-" só na janela de grupo e amigos, o clique deixa só o título, um novo clique restaura, e reabrir a cena não grava.
+
+- [x] **T18.10** [core] Comparação visual e fechamento: montar o nosso render em escala 1 nos estados de amigos, grupo com dois membros, "Configurar Grupo", "Configurar Contatos" e mini-janelas, lado a lado com as capturas do original (1.png a 11.png, pasta da F11). Corrigir o que for defeito nosso dentro de plan §4.13; o que sair dele vai ao responsável como issue do plano. Os pares ficam fora do repositório. (FR-1, FR-4, FR-17, FR-21 a FR-24)
+  *Done when:* existe um par para cada estado (caminho no relatório da tarefa), rodapé, botões, fundo, contorno, ponto e círculo conferem com o original, e nenhum arquivo novo entra no repositório.
+
+
+- [x] **T18.11** [core] (corrige T18.7) Marcas de "Configurar Contatos": o `background-color` azul em `.party-contacts__toggle .unity-toggle__checkmark` pinta a caixa inteira (sem ✓, mesmo desmarcada). Tirar o `background-color` do toggle e manter só a tinta do ✓ (`-unity-background-image-tint-color: rgb(40, 70, 150)`), com a caixa branca; o rádio de "Configurar Grupo" segue como está. Ajustar `AssertDotBlue` em `RadioCheckmark_UsesDotBlue` para exigir a tinta (e o `background-color` só nos rádios). Registrar a correção em plan §4.13. (FR-17)
+  *Done when:* no render, a caixa desmarcada de Contatos é branca e vazia, a marcada mostra o ✓ azul-escuro, e `RadioCheckmark_UsesDotBlue` passa.
+
+- [x] **T18.12** [core] (ajuste de T17.2 e T18.5) Pontas da barra de botões: a arte `btnbar_*` não dá as tampas arredondadas do original (esquerda e direita) e deixa uns 19 px brancos à direita do fundo. Comparar com `1.png` e `orig-bottom.png` e fazer a barra terminar como o original: fundo `BarFill` até uma ponta arredondada com borda (use as peças que existem; se nenhuma serve, medir e descrever em plan §4.13 a peça/USS escolhida, sem arte nova de fora). Se não houver arte que sirva, parar e reportar. (FR-21)
+  *Done when:* no par lado a lado, as duas pontas da barra e o fundo à direita do último botão conferem com o original, e `Bar_Fill_CoversRightOfLastButton` e `Bar_Buttons_AreNativeSizeAndAdjacent` passam.
+
+- [x] **T18.13** [core] (ajuste de T18.6) Cores das barras de HP do original, medidas em `3.png` e `7.png`: contorno `rgb(16, 24, 156)`, fundo vazio `rgb(66, 66, 66)`, enchimento `rgb(16, 239, 33)` (linha do grupo e mini-janela; o cinza do offline continua). Atualizar plan §4.13 e `HpBars_HaveOneRoundBorder` (a verificação passa a ser a cor azul do contorno, borda 1 px e medidas 60x5 e 64x5), sem remover verificações. (FR-4, FR-24)
+  *Done when:* no render as barras têm contorno azul, fundo `rgb(66,66,66)` e enchimento `rgb(16,239,33)`, e `HpBars_HaveOneRoundBorder` e os testes de razão do fill passam.
+
+- [x] **T18.14** [core] (ajuste de T18.8) X e "-" no tamanho do original, medido em `1.png`: círculos de 9 px com 14 px entre os centros, a cerca de 5 px da borda direita, com o glifo azul-escuro e pequeno. Ajustar `.ui-window__button--text` em `Window.uss` (e a margem da barra de título só para quem usa `TextButtons`), atualizar plan §4.13 e `TitleButtons_AreCircles` (borda 1 px, raio >= 4, azul-escuro, 9 px), sem tocar nas outras janelas. (FR-1, FR-17, FR-23)
+  *Done when:* no par lado a lado, X e "-" têm o tamanho, o espaçamento e a posição do original, e `TitleButtons_AreCircles`, `UiWindowPlayTests` e `UiSkinPlayTests` passam.
+
 ---
 
 ## Acceptance by the owner (not tasks)
@@ -281,3 +329,4 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - Mini-janelas: arrastar pela tela, reabrir o jogo no mesmo grupo e ver as mesmas posições, e "ordenar" voltar todas ao canto superior esquerdo sem cobrir os menus (FR-24 a FR-27).
 - Ícone de classe, coroa do líder, cinza offline e caveira morto conferem nas linhas e nas mini-janelas, e trocar de classe ou subir de nível atualiza sem reabrir a janela (FR-18, FR-19).
 - Reticências e dica do "Nome(Mapa)" completo; o próprio nome em outra cor (FR-20).
+- Correções de 2026-12-18 conferidas com o original: rodapé de 21 px, botões sem distorção nem espaço, fundo à direita, contorno do HP, ponto azul nos rádios e marcas, X e "-" em círculo, minimizar na janela de grupo e amigos (FR-1, FR-4, FR-17, FR-21 a FR-24).

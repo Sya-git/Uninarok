@@ -64,7 +64,10 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("Lv.50 Bob", MiniTexts[0]);
             VisualElement mini = Minis[0];
             Assert.IsTrue(mini.ClassListContains("ui-blocks-world"));
-            Assert.AreEqual(50f, mini.Q("party-mini-hp-fill").resolvedStyle.width / mini.Q("party-mini-hp").resolvedStyle.width * 100f, 1f);
+            // T18.6: a barra tem contorno de 1 px; a razão do fill é sobre o interior (largura menos as bordas).
+            VisualElement hpBar = mini.Q("party-mini-hp");
+            float interior = hpBar.resolvedStyle.width - hpBar.resolvedStyle.borderLeftWidth - hpBar.resolvedStyle.borderRightWidth;
+            Assert.AreEqual(50f, mini.Q("party-mini-hp-fill").resolvedStyle.width / interior * 100f, 1f);
             Assert.AreEqual(PickingMode.Ignore, mini.Q("party-mini-text").pickingMode, "os filhos não pegam ponteiro");
         }
 

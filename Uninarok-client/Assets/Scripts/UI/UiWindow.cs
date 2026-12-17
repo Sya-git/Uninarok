@@ -44,6 +44,7 @@ namespace Uninarok.UI
             {
                 close.AddToClassList("ui-window__button--text");
                 _minimize.AddToClassList("ui-window__button--text");
+                _titleBar.AddToClassList("ui-window__title--text-buttons");
             }
             hierarchy.Add(_titleBar);
 

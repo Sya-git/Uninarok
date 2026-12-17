@@ -5,6 +5,7 @@
 /* ---- corpo ---- */
 .party-body {
     width: 280px;
+    padding-bottom: 10px;       /* T18.2 (D17): a parte da barra que sai do rodapé */
 }
 
 .party-area {
@@ -129,16 +130,19 @@
     height: 5px;
 }
 
+/* T18.6/T18.13 (FR-4): contorno azul de 1 px; a medida externa continua 60x5 e o fill ocupa o interior (58x3). */
 .party-row__hp-bar {
     width: 60px;
     height: 5px;
-    background-color: rgb(80, 80, 80);
+    background-color: rgb(66, 66, 66);
+    border-width: 1px;
+    border-color: rgb(16, 24, 156);
 }
 
 .party-row__hp-fill {
     width: 100%;
     height: 100%;
-    background-color: rgb(60, 190, 80);
+    background-color: rgb(16, 239, 33);
 }
 
 .party-row__hp-text {
@@ -261,9 +265,19 @@
 .party-footer {
     position: absolute;
     left: 0;
-    top: 0;
+    top: 11px;                  /* T18.2 (D17): os 21 px sob a barra */
     right: 0;
     bottom: 0;
+}
+
+/* T18.2 (D17): a barra sobe 10 px sobre a moldura (y -10 do Footer); o filho do rodapé é desenhado depois do conteúdo.
+   O party-footer começa em y 11 do Footer, então a posição relativa a ele é -21 (-10 - 11). */
+.party-bars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -21px;
+    height: 21px;
 }
 
 /* Rádios "Amigo" e "Grupo": o círculo é do USS. */
@@ -354,8 +368,9 @@
 /* ---- barra de botões (FR-21, FR-22): 22 de altura, o primeiro botão em x 6; cada aba tem a sua ---- */
 .party-bar {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     height: 22px;
+    padding-top: 0;
     padding-left: 6px;
 }
 
@@ -364,18 +379,57 @@
     height: 21px;
 }
 
+/* T18.12: das peças btnbar_left/right só as pontas de 6 px (a borda e o canto); o resto da listra branca sai.
+   O raio de 5 px (medido em 1.png) e o contorno de 1 px, cor da borda do original, dão a ponta arredondada. */
+.party-bar__cap--left {
+    background-position: left top;
+    background-size: auto;
+    background-repeat: no-repeat;
+    border-width: 1px 0 1px 1px;
+    border-color: rgb(181, 181, 181);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+}
+
+.party-bar__cap--right {
+    background-position: right top;
+    background-size: auto;
+    background-repeat: no-repeat;
+    border-width: 1px 1px 1px 0;
+    border-color: rgb(181, 181, 181);
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+/* T18.5: o fundo do botão (coluna de 1 x 20 esticada) até a ponta da direita (6 px); sem a imagem, a cor lisa. */
+.party-bar__fill {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 0;
+    height: 20px;
+    background-color: rgb(240, 240, 240);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
 .party-bar__button {
     position: relative;
+    top: 0;
     flex-shrink: 0;
     width: 26px;
     height: 20px;
     min-width: 0;
     min-height: 0;
-    margin: 0 2px 0 0;
+    margin: 0;                  /* T18.3: sem folga; a divisória entre botões está na arte */
     padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
+}
+
+/* T18.3: a arte entra em tamanho nativo (26x20), sem reamostragem; o import já é Point. */
+.party-bar__button--skinned {
+    -unity-background-scale-mode: stretch-to-fill;
 }
 
 .party-bar__button:hover,
@@ -526,6 +580,7 @@
 }
 
 /* FR-1, FR-23 (PLAN-0031 4.12): o ponto de 7 px em posição explícita, a 2 px da borda interna: fica no centro do círculo. */
+/* FR-17, FR-23 (PLAN-0031 4.13): cor do ponto igual à de .party-tab__mark (rgb(40, 70, 150)); repetida aqui, sem constante nova. */
 .party-config__choices .unity-radio-button__checkmark,
 .party-form__choices .unity-radio-button__checkmark {
     position: absolute;
@@ -535,6 +590,8 @@
     height: 7px;
     margin: 0;
     border-radius: 4px;
+    background-color: rgb(40, 70, 150);
+    -unity-background-image-tint-color: rgb(40, 70, 150);
 }
 
 .party-config__choices .unity-radio-button__text,
@@ -574,9 +631,12 @@
     padding: 0;
 }
 
+/* FR-17, FR-23 (PLAN-0031 4.13): só o ✓ ganha a cor de .party-tab__mark (rgb(40, 70, 150)); a caixa fica branca. */
 .party-contacts__toggle .unity-toggle__checkmark {
     width: 16px;
     height: 16px;
+    background-color: rgb(255, 255, 255);
+    -unity-background-image-tint-color: rgb(40, 70, 150);
 }
 
 .party-contacts__toggle .unity-toggle__text {
@@ -620,19 +680,22 @@
     text-shadow: 1px 1px 0 rgb(0, 0, 0);
 }
 
+/* T18.6/T18.13 (FR-24): contorno azul de 1 px; a medida externa continua 64x5 e o fill ocupa o interior (62x3). */
 .party-mini__hp {
     position: absolute;
     left: 35px;
     top: 26px;
     width: 64px;
     height: 5px;
-    background-color: rgb(80, 80, 80);
+    background-color: rgb(66, 66, 66);
+    border-width: 1px;
+    border-color: rgb(16, 24, 156);
 }
 
 .party-mini__hp-fill {
     width: 100%;
     height: 100%;
-    background-color: rgb(60, 190, 80);
+    background-color: rgb(16, 239, 33);
 }
 
 /* Offline fica na tela, em cinza (o ícone cinza vem de party-icon--offline). */

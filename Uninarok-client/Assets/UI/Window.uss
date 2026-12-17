@@ -89,22 +89,38 @@
     color: rgba(0, 0, 0, 0);
 }
 
-/* SPEC-0031 FR-1 (PLAN-0031 4.12): fechar e minimizar em texto ("X" e "-"), sem imagem (UiTitleStyle.TextButtons). */
+/* SPEC-0031 FR-1 (PLAN-0031 4.12, 4.13): fechar e minimizar em texto ("X" e "-"), sem imagem (UiTitleStyle.TextButtons).
+   Medido em 1.png (T18.14): círculos de 9 px, 14 px entre os centros (5 px de vão), contorno azul-escuro de 1 px,
+   glifo azul-escuro pequeno. */
 .ui-window__button--text,
 .ui-window__button--text:hover {
-    width: 13px;
-    height: 13px;
-    font-size: 12px;
+    width: 9px;
+    height: 9px;
+    font-size: 8px;
     -unity-font-style: bold;
-    color: rgb(0, 0, 0);
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
-    border-radius: 0;
+    color: rgb(8, 33, 90);
+    background-color: rgb(150, 172, 224);
+    border-width: 1px;
+    border-color: rgb(41, 66, 123);
+    border-radius: 5px;
+    padding: 0;
+    margin: 0 0 0 5px;
     -unity-text-align: middle-center;
 }
 
 .ui-window__button--text:hover {
-    color: rgb(0, 40, 120);
+    color: rgb(0, 20, 70);
+    background-color: rgb(190, 205, 240);
+}
+
+/* O hífen em 8 px sai fino e claro; no original o "-" é um traço escuro de uns 5 x 2 px (T18.10). */
+#window-minimize.ui-window__button--text {
+    font-size: 14px;
+}
+
+/* Título com X e "-" em texto: o X fica a 5 px da borda direita (o padding comum é de 2 px). */
+.ui-window__title--text-buttons {
+    padding-right: 5px;
 }
 
 /* Slot e botão (UiSkin.ApplySlot e UiSkin.ApplyButton), com o quadro simples de quando falta a imagem. */
