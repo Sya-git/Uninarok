@@ -33,3 +33,44 @@
 .options__dropdown {
     margin: 2px 6px;
 }
+
+/* Atalhos: abas, lista rolável e a linha de cada ação. */
+.options__tabs {
+    flex-direction: row;
+    margin: 4px 6px 2px 6px;
+}
+
+.options__tab {
+    flex-grow: 1;
+}
+
+.options__keys-list {
+    height: 260px;
+    min-width: 280px;
+    margin: 2px 6px;
+}
+
+.options__key-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 1px 0;
+}
+
+.options__key-action {
+    flex-grow: 1;
+}
+
+.options__key-key {
+    width: 90px;
+    -unity-text-align: middle-center;
+}
+
+.options__key-change {
+    min-width: 56px;
+}
+
+/* Aviso de uma linha (tecla reservada). */
+.options__notice {
+    margin: 2px 6px;
+    min-height: 16px;
+}

@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0024 FR-15, FR-16 (PLAN-0024 4.10): uma linha da lista de atalhos: a ação, a tecla e o botão Mudar. -->
+    <ui:VisualElement name="row" class="options__key-row">
+        <ui:Label name="action" class="options__key-action" />
+        <ui:Label name="key" class="options__key-key" />
+        <ui:Button name="change" text="Mudar" class="options__key-change" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -31,6 +31,12 @@ namespace Uninarok.World.UI
         /// <summary><c>UI/Options/OptionsVideo.uxml</c>: o conteúdo da janela das opções de vídeo.</summary>
         public VisualTreeAsset VideoTree;
 
+        /// <summary><c>UI/Options/OptionsKeys.uxml</c>: o conteúdo da janela de atalhos.</summary>
+        public VisualTreeAsset KeysTree;
+
+        /// <summary><c>UI/Options/KeyRow.uxml</c>: a linha clonada para cada ação da lista de atalhos.</summary>
+        public VisualTreeAsset KeyRowTree;
+
         // O modelo de vídeo: nasce no Awake, com a tela e as prefs reais (os testes trocam antes do Awake pelo VideoFactory).
         public VideoModel Video { get; private set; }
 
@@ -44,6 +50,7 @@ namespace Uninarok.World.UI
         OptionsWindowGame _game;
         OptionsWindowAudio _audio;
         OptionsWindowVideo _video;
+        OptionsWindowKeys _keys;
         WorldSession _session;
 
         void Awake()
@@ -79,6 +86,9 @@ namespace Uninarok.World.UI
 
             // FR-11: o prazo corre em tempo não escalado, só enquanto se espera a confirmação.
             if (Video != null && Video.Waiting && Video.Tick(Time.unscaledDeltaTime)) _video?.OnDeadline();
+
+            // FR-16: a captura de tecla lê o teclado por quadro; sem a janela de atalhos não há nada a fazer.
+            _keys?.Update();
         }
 
         /// <summary>SPEC-0024 plano §4.10: abre a janela (a cria na primeira vez). Sem UiRoot ou sem o UXML, não faz nada.</summary>
@@ -87,6 +97,7 @@ namespace Uninarok.World.UI
             if (window == OptionsWindow.Game) Game()?.Open();
             else if (window == OptionsWindow.Video) Video_()?.Open();
             else if (window == OptionsWindow.Audio) Audio()?.Open();
+            else if (window == OptionsWindow.Keys) Keys()?.Open();
         }
 
         /// <summary>Abre a janela se estiver fechada; fecha se estiver aberta.</summary>
@@ -95,6 +106,7 @@ namespace Uninarok.World.UI
             if (window == OptionsWindow.Game) Game()?.Toggle();
             else if (window == OptionsWindow.Video) Video_()?.Toggle();
             else if (window == OptionsWindow.Audio) Audio()?.Toggle();
+            else if (window == OptionsWindow.Keys) Keys()?.Toggle();
         }
 
         OptionsWindowGame Game()
@@ -118,6 +130,13 @@ namespace Uninarok.World.UI
             return _audio;
         }
 
+        OptionsWindowKeys Keys()
+        {
+            if (_keys == null && World != null && World.Keys != null && Root != null && KeysTree != null && KeyRowTree != null)
+                _keys = new OptionsWindowKeys(Root, KeysTree, KeyRowTree, Style, World.Keys);
+            return _keys;
+        }
+
         void OnApplicationFocus(bool focus)
         {
             if (World != null && enabled) ApplyCursor(focus);
@@ -136,6 +155,7 @@ namespace Uninarok.World.UI
             _game?.Dispose();
             _audio?.Dispose();
             _video?.Dispose();
+            _keys?.Dispose();
             if (Ui != null && Ui.Prompt != null) Ui.Prompt.OpenOptionsRequested -= OnOpenOptionsRequested;
             if (World != null) World.Options.Changed -= OnChanged;
             if (_confined) Cursor.lockState = CursorLockMode.None;
