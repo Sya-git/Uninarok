@@ -20,6 +20,9 @@ namespace Uninarok.Networking.Flow
         // character server
         public readonly List<CharInfo> Characters = new List<CharInfo>();
         public CharacterSlots Slots;
+
+        /// <summary>Endereço do char-server escolhido em <c>SelectServer</c>; serve para reconectar ao voltar à seleção (SPEC-0024 plan 4.2).</summary>
+        public ServerEndpoint CharacterServer;
         public int CharacterId;
         public byte SelectedSlot;
 
@@ -41,6 +44,7 @@ namespace Uninarok.Networking.Flow
             Characters.Clear();
             DeleteDeadlines.Clear();
             Slots = default;
+            CharacterServer = default;
             CharacterId = 0;
             SelectedSlot = 0;
             Map = default;

@@ -29,7 +29,7 @@
 - [x] **T1.3** [core] Escrever `NetworkFlowLeaveTests` com `[Ignore("pending T1.5")]` (plan §6), com os casos de volta à seleção, recusa e saída. (FR-3, FR-4, FR-5)
   *Done when:* o arquivo existe, compila e os casos aparecem como ignorados.
 
-- [ ] **T1.4** [core] Em `ZoneManager`, criar os eventos `CharacterSelectGranted`, `LeaveRefused` (0x018B resultado 1 e 0x00B3 com tipo diferente de 1) e `QuitGranted` (0x018B resultado 0), e os métodos `RequestCharacterSelect`, `RequestQuit` e `RequestStandingResurrection`. Em `SessionContext`, criar `CharacterServer`, gravado em `SelectServer` e zerado em `Reset` (plan §4.2). (FR-3, FR-4, FR-5, FR-7)
+- [x] **T1.4** [core] Em `ZoneManager`, criar os eventos `CharacterSelectGranted`, `LeaveRefused` (0x018B resultado 1 e 0x00B3 com tipo diferente de 1) e `QuitGranted` (0x018B resultado 0), e os métodos `RequestCharacterSelect`, `RequestQuit` e `RequestStandingResurrection`. Em `SessionContext`, criar `CharacterServer`, gravado em `SelectServer` e zerado em `Reset` (plan §4.2). (FR-3, FR-4, FR-5, FR-7)
   *Done when:* `ZoneManagerLeaveTests` (criado aqui) passa: cada pacote `In` dispara o evento certo e `CharacterServer` é zerado no `Reset`.
 
 - [ ] **T1.5** [critical] Em `NetworkFlow`, implementar `RequestCharacterSelect`, `RequestQuit` e `RequestStandingResurrection` (só em `InGame`, senão `Reject` com log de aviso); a volta à seleção (`Disconnect`, `DeactivateManager`, `Activate`, `ReturningToCharacters = true`, `ConnectingToChar`, `Connect` no `CharacterServer`); `LeaveRefused`, `QuitAccepted` depois de `Disconnect`; descarte do fechamento do mapa vindo do servidor depois do `Disconnect` nosso (plan §4.2). Retirar o `Ignore` de T1.3. (FR-3, FR-4, FR-5)

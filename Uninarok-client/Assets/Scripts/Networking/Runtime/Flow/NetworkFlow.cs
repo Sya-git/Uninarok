@@ -93,6 +93,7 @@ namespace Uninarok.Networking.Flow
             if (index < 0 || index >= Context.Servers.Count) { Reject("SelectServer(" + index + "): no such server;"); return; }
 
             ServerEndpoint server = Context.Servers[index];
+            Context.CharacterServer = server;
             Activate(Character, ConnectionRole.Character);
             BeginConnecting(FlowState.ConnectingToChar);
             _client.Connect(server.Host, server.Port, ConnectionRole.Character);
