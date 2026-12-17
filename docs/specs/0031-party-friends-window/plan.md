@@ -1,6 +1,6 @@
 # PLAN-0031: Grupo e amigos
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Approved | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Referência normativa dos pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -10,21 +10,34 @@ Referência normativa dos pacotes: [INDEX.md](../0001-networking-core/Packets/IN
 - `PACKETVER` 20220406, Hercules ou rAthena. Os IDs e limites usados aqui são iguais nos dois ([RATHENA.md](../RATHENA.md)).
 - Limites (12 membros, 40 amigos, 15 níveis) e permissões são do servidor. O cliente não os valida; o `40` do título é constante de exibição.
 - Regras da [ONDA-1](../ONDA-1.md): um arquivo e um doc por pacote, `PacketIds` e `INDEX.md` ordenados por ID, subsistema dono dos próprios handlers, skin própria, ações novas no mapa `World`, cena só na task de ligação.
-- Nenhuma biblioteca nova. Nenhum comando, tecla ou tela de desenvolvimento novos (nada em `docs/devtools-commands.md`). O menu de import entra em `docs/editor-tools.md`.
-- O HP dos outros membros só chega quando o servidor manda (`party_hp_mode: 0`, padrão nos dois): membro à vista, membro recém-entrado e membro que aparece. Fora disso o cliente mostra o último valor.
+- Nenhuma biblioteca nova. Nenhum comando, tecla ou tela de desenvolvimento novos (nada em `docs/devtools-commands.md`). O menu de import fica em `docs/editor-tools.md`, atualizado junto com o importador.
+- O HP dos outros membros só chega quando o servidor manda (`party_hp_mode: 0`, padrão nos dois): membro à vista, membro recém-entrado e membro que aparece. Fora disso o cliente mostra o último valor. O HP do próprio personagem nunca vem por `0x080E`: sai do `OwnStatus`.
+- O que o Hercules manda de cada membro (`PACKETVER` 20220406):
+
+| Dado | Quando | Limite |
+|---|---|---|
+| classe e nível | `0x0AE4` (entrada, login do membro, troca de regra de item), `0x0AE5` (lista, reenviada em subida de nível, troca de mapa e liderança), `0x0ABD` (troca de classe) | o `0x0AE5` pode trazer classe velha: o servidor de mapa só atualiza o nível |
+| morte e revive | `0x0AB2`, a todo o grupo menos o próprio; `0x080E` com HP 0 (só à vista) | quem entra depois de uma morte fora da vista não é avisado |
+| morte do próprio | estado da própria unidade no mundo | |
+
+- O cliente não tem tabela de nomes de mapa: `(Mapa)` continua sendo o nome interno, como hoje.
 - A troca de mapa não reenvia a lista de amigos, e o grupo pode não ser reenviado por inteiro: o estado é mantido entre mapas.
 
 ## 2. Architecture
 
 ```mermaid
 flowchart LR
-  S[Map server] -->|0x0AE5 0x0AE4 0x0105 0x080E ...| P[OwnParty]
+  S[Map server] -->|0x0AE5 0x0AE4 0x0ABD 0x0AB2 0x080E ...| P[OwnParty]
   S -->|0x0201 0x0206 0x0207 0x0209 0x020A| F[OwnFriends]
   S -->|0x0109| C[OwnChat]
   P --> B[PartyBinder]
   F --> B
-  B --> V[PartyView + formulários UXML]
-  B -->|OpenWhisper, PlayerMenu| CB[ChatBinder]
+  B --> V[PartyView]
+  B --> M[PartyMiniWindows]
+  B --> W[PartyForms: criar, convidar, Configurar Grupo, Configurar Contatos]
+  F -->|é contato?| CB[ChatBinder]
+  B -->|OpenWhisper, PlayerMenu, opções de sussurro| CB
+  B -->|posição dos menus| MN
   B -->|UseOnUnit| SK[OwnSkillUse]
   B -->|Register Party| MN[BasicInfoBinder]
   P --> CO[CombatOverlay]
@@ -36,18 +49,20 @@ flowchart LR
 
 `OwnParty` e `OwnFriends` (assembly `Uninarok.World`, sem `UnityEngine.UIElements`) guardam o estado, expõem `Version` e enviam os pedidos. A UI só lê o estado e chama pedidos. O servidor é a fonte da verdade: nenhum pedido altera o estado antes da resposta.
 
-Satisfies FR-1 a FR-17.
+Satisfies FR-1 a FR-28.
 
 ## 3. Assemblies and file layout
 
 | Assembly | Arquivos | FR |
 |---|---|---|
-| `Uninarok.Networking` | `Scripts/Networking/Runtime/Packets/{In,Out}/Map/PARTY_*.cs`, `FRIEND_*.cs`, `PacketIds.cs` | 2-4, 6-10, 12 |
-| `Uninarok.World` | `Scripts/World/Social/OwnParty.cs`, `PartyMember.cs`, `OwnFriends.cs`; `Scripts/World/Chat/ChatDestination.cs` (novo); altera `WorldSession.cs`, `Chat/OwnChat.cs`, `Chat/ChatLog.cs` | 2-4, 6-8, 10, 12, 13 |
-| `Uninarok.World.View` | altera `View/Combat/CombatOverlay.cs`, `View/WorldInputActions.inputactions` | 1, 5 |
-| `Uninarok.World.UI` | `Scripts/World/UI/Social/PartyBinder.cs`, `PartyView.cs`, `PartyForms.cs`, `PartyPrefs.cs`, `PartySkin.cs`; altera `UI/Chat/ChatBinder.cs` | 1, 3, 4, 6-11, 13-17 |
-| Editor | `Editor/RoImport/Editor/Ui/RoPartySkinImporter.cs`, asset `Data/UI/PartySkin.asset` | 1 |
-| Assets de UI | `UI/Social/PartyWindow.uxml`, `PartyRow.uxml`, `PartyCreateWindow.uxml`, `PartyOptionsWindow.uxml`, `Party.uss` | 1-4, 7, 8, 17 |
+| `Uninarok.Networking` | `Scripts/Networking/Runtime/Packets/{In,Out}/Map/PARTY_*.cs`, `FRIEND_*.cs`, `PacketIds.cs`; novos `In/Map/PARTY_MEMBER_JOB_LEVEL.cs`, `PARTY_MEMBER_DEAD.cs` | 2-4, 6-10, 12, 18, 19 |
+| `Uninarok.World` | `Scripts/World/Social/OwnParty.cs`, `PartyMember.cs`, `OwnFriends.cs`; `Scripts/World/Chat/ChatDestination.cs`; altera `WorldSession.cs`, `Chat/OwnChat.cs`, `Chat/ChatLog.cs` | 2-4, 6-8, 10, 12, 13, 18, 19 |
+| `Uninarok.World.View` | altera `View/Combat/CombatOverlay.cs`, `View/WorldInputActions.inputactions` | 1, 5, 23 |
+| `Uninarok.World.UI` | `Scripts/World/UI/Social/PartyBinder.cs`, `PartyView.cs`, `PartyForms.cs`, `PartyPrefs.cs`, `PartySkin.cs`; novos `PartyMiniWindows.cs`, `PartyMiniLayout.cs`, `PartyMiniPrefs.cs`, `PartyJobIcon.cs` (ícone e coroa); altera `UI/Chat/ChatBinder.cs`, `UI/Chat/PlayerPrefsChatPrefs.cs`, `UI/BasicInfoBinder.cs`, `UI/BasicInfoView.cs` | 1-4, 6-11, 13-28 |
+| `Uninarok.UI` | altera `Scripts/UI/UiWindow.cs`, `UiDragMover.cs` (`MoveTo`) | 17, 23, 27 |
+| Editor | `Editor/RoImport/Editor/Ui/RoPartySkinImporter.cs`, asset `Data/UI/PartySkin.asset` | 1, 18, 19, 21, 22 |
+| Assets de UI | `UI/Social/PartyWindow.uxml`, `PartyRow.uxml`, `Party.uss`; novos `PartyConfigWindow.uxml`, `PartyContactsWindow.uxml`, `PartyMini.uxml`; removidos `PartyCreateWindow.uxml`, `PartyOptionsWindow.uxml` | 1-4, 7, 8, 17, 18, 20-24 |
+| Cena | `Bootstrap.unity`: campos novos do `PartyBinder` | 23-27 |
 
 Docs no mesmo commit do código: `docs/specs/0001-networking-core/Packets/{In,Out}/MapServer/*.md`, `INDEX.md`, `CATALOG.md`.
 
@@ -55,7 +70,7 @@ Docs no mesmo commit do código: `docs/specs/0001-networking-core/Packets/{In,Ou
 
 ### 4.1 Pacotes
 
-Satisfies FR-2, FR-3, FR-4, FR-6, FR-7, FR-8, FR-10, FR-12.
+Satisfies FR-2, FR-3, FR-4, FR-6, FR-7, FR-8, FR-10, FR-12, FR-18, FR-19.
 
 | Saída | ID (tamanho) | Campos |
 |---|---|---|
@@ -89,12 +104,14 @@ Satisfies FR-2, FR-3, FR-4, FR-6, FR-7, FR-8, FR-10, FR-12.
 | pedido de amizade | `0x0207` (34) | AID, CID, name[24] |
 | resultado do pedido | `0x0209` (36) | result W, AID, CID, name[24] |
 | amigo removido | `0x020A` (10) | AID, CID |
+| classe e nível | `0x0ABD` (10) | AID L, job W, level W |
+| morto ou vivo | `0x0AB2` (7) | AID L, dead B |
 
-Textos em Windows-1252 (`WireText`). Os tamanhos conferem com `HerculesPacketTable.g.cs`. Pacote variável com resto que não fecha a entrada: ignora o resto e registra `LogWarning`. Sem consumidor, ficam de fora `0x0107`, `0x0AB2`, `0x0ABD` e `0x02C9`.
+Textos em Windows-1252 (`WireText`). Os tamanhos conferem com `HerculesPacketTable.g.cs`. Pacote variável com resto que não fecha a entrada: ignora o resto e registra `LogWarning`. Sem consumidor, ficam de fora `0x0107` e `0x02C9`. `0x0AB2` e `0x0ABD` são `PARTY_MEMBER_DEAD` e `PARTY_MEMBER_JOB_LEVEL`, com doc e linha em `INDEX.md` e `CATALOG.md`.
 
 ### 4.2 `OwnParty`
 
-Satisfies FR-2, FR-3, FR-4, FR-6, FR-7, FR-13.
+Satisfies FR-2, FR-3, FR-4, FR-6, FR-7, FR-13, FR-18, FR-19.
 
 ```csharp
 namespace Uninarok.World
@@ -107,6 +124,8 @@ namespace Uninarok.World
         public string Name, Map;          // Map sem ".gat" (MapSceneKeys.MapName)
         public bool Leader, Online;
         public int Hp, MaxHp;             // MaxHp == 0: nunca recebido
+        public int Job, Level;            // class_ e base level do servidor
+        public bool Dead;
     }
 
     public sealed class OwnParty
@@ -128,7 +147,7 @@ namespace Uninarok.World
         public bool Leave();
         public bool Expel(PartyMember member);
         public bool PassLeadership(PartyMember member);
-        public bool ChangeOptions(PartyExp exp, bool shareShared); // pickup vai como está
+        public bool ChangeOptions(PartyExp exp, bool pickupShared, bool shareShared);
         public bool TryGetMember(uint accountId, out PartyMember member);
 
         internal void Register(/* Subscriptions */);
@@ -144,6 +163,8 @@ Regras:
 - `0x0105` result 0 ou 1: remove por AID e nome; se for o próprio personagem, limpa o grupo. Result 2 ou 3: só a linha de erro no chat.
 - `0x07D8` com `exp == 2`: `Exp = Each` (o servidor volta para "cada um") e linha com a msg 373.
 - HP de AID que não é membro é ignorado.
+- Nível: vale o último `0x0AE4`, `0x0AE5` ou `0x0ABD`. Classe: `0x0AE4` e `0x0ABD` sempre valem; `0x0AE5` só define a de membro que ainda não estava na lista (a dele pode estar velha).
+- Morte: `0x0AB2` define `Dead`; `0x080E` também (`Dead = hp == 0`). Membro offline volta a `Dead = false`. A morte do próprio não passa por aqui: a vista lê o estado da própria unidade.
 - Linhas no chat por `OwnChat.AddSystemLine` + `TableText(id)` (id = linha do `msgstringtable` a partir de 0):
 
 | Origem | Código: msg |
@@ -200,29 +221,66 @@ internal void Submit(string line, string whisperTo, ChatDestination destination 
 
 ### 4.5 Janela
 
-Satisfies FR-1, FR-4, FR-7, FR-8, FR-11, FR-15, FR-17.
+Satisfies FR-1, FR-2, FR-4, FR-8, FR-11, FR-15, FR-18 a FR-22.
 
-- `UiWindow("party", título, skin)` com conteúdo de `PartyWindow.uxml`, registrada no `UiWindowManager`. O título muda pelo `Q<Label>("window-title")`: `Party(nome)` (`Party` sem grupo) ou `Friend(n/40)`.
-- `PartyWindow.uxml`: linha de regras (EXP, coleta, divisão), `ScrollView` de linhas, barra de ações, rodapé com as abas, o cadeado, a marca "Abrir janela ao receber sussurro" e a alça de tamanho.
-- Ações da aba de grupo: "Criar" (sem grupo), "Convidar" e "Opções" (líder), "Sair" (no grupo). Sem permissão, o botão fica escondido; as regras continuam visíveis a todos.
-- `PartyRow.uxml`, clonado e reaproveitado por posição (lista dinâmica): marca de líder, nome, mapa, barra e números de HP. O próprio personagem não tem barra; sem HP recebido, barra escondida; offline, classe `party-row--offline` (cinza). Linha de amigo: marca online/offline e nome, com destaque nos online.
-- Atualização por comparação de `Version`; textos só são montados quando mudam, para não alocar com a janela parada.
-- Tamanho: `UiResizer` em passos de uma linha, com mínimo e máximo fixos na vista. Posição: `UiDragMover` (chave `Uninarok.UI.Window.party`).
+- `UiWindow("party", título, skin)` com conteúdo de `PartyWindow.uxml`. Título: `Grupo (nome)` (`Grupo` sem grupo) ou `Amigos (n/40)`.
+- Conteúdo: lista (ou o formulário de criação) e uma barra de botões por aba. Rodapé: rádios "Amigo" e "Grupo" (botões com círculo em USS; os nomes `party-tab-*` continuam), "Nº." com o contador `n/12` (só em grupo) e a alça de tamanho. Saem a linha de regras, a marca de sussurro e os botões de texto.
+- Sem grupo, a aba de grupo mostra no lugar da lista o formulário de criação (nome, coleta, divisão, botão "Criar"), dentro do `PartyWindow.uxml`. O campo de nome mantém as classes de campo de chat.
+- `PartyRow.uxml`, reaproveitado por posição:
+  - membro: ícone com coroa (`PartyJobIcon`), rótulo `Lv.N`, rótulo `Nome(Mapa)` com `text-overflow: ellipsis`, barra e `atual/máximo`, selo `ME`/`ON`/`OFF`. O HP do próprio vem de `session.Status`. Sem `MaxHp`, barra escondida;
+  - amigo: só o nome. Clique seleciona (guardado por AID e CID, destaque azul). A linha de membro também destaca o clique e o botão direito.
+- `PartyJobIcon.Set(int job, bool leader, bool online, bool dead)`: morto usa a arte `_die`; offline recebe a classe `party-icon--offline` (`filter: grayscale(100%)` no USS, só no ícone, não na coroa). Classe sem arte: quadrado liso do USS e um `LogWarning` por classe. Usado na linha e na mini-janela.
+- Dica (FR-20): o UI Toolkit em execução não desenha `tooltip`; usa o `HotbarTooltip` sobre um `Label` do UXML, com o `Nome(Mapa)` inteiro.
+- Fundo da aba de amigos: `img_friend1` no canto superior direito e `img_friend2` no inferior direito, atrás da lista, sem pegar ponteiro, cortados pela área.
+
+Barra de botões (26x20, lado a lado; `UiSkin.ApplyStates` com `_a` e `_b`):
+
+| Aba | Ordem (arte) | Desabilitado |
+|---|---|---|
+| Grupo | agência (`partymaster_01`), Configurar Grupo (`mesbtn_04`), cadeado (`06`/`07`), convidar (`010`), sair (`09`), ordenar (`011`) | agência sempre; configurar, sair e ordenar sem grupo; convidar sem grupo ou sem liderança |
+| Amigos | folha (`01`), 1:1 (`02`), "?" (`03`), Configurar Contatos (`04`), lixeira (`05`), cadeado | folha e "?" sempre; 1:1 sem seleção; a lixeira sem seleção não faz nada |
+
+Desabilitado usa `_disable` quando existe; sem ele, `filter: grayscale(100%)` com opacidade reduzida.
+
+Medidas tiradas das capturas, em pixels de escala 1:
+
+| Peça | Medida |
+|---|---|
+| largura da janela | 280 |
+| linha de membro | 33 de altura; ícone 25x25 em (8, 6); coroa 21x10 em (10, 1) |
+| textos do membro | `Lv.N` em x 37, 12px negrito escuro; `Nome(Mapa)` em seguida, 12px negrito, até x 252 |
+| HP do membro | barra 60x5 em (48, 24); números em x 114, 9px negrito |
+| selo | 26x11 em x 220, y 19 |
+| linha de amigo | 23 de altura; nome em x 28, 11px |
+| porings | `img_friend1` a 14 da direita e 25 do topo da lista; `img_friend2` a 5 da direita e 6 da base |
+| barra de botões | 22 de altura; primeiro botão em x 6 |
+| rodapé | 21 de altura; rádio em x 6 ("Amigo") e x 66 ("Grupo"); "Nº." em x 175; contador 40x14 escuro em x 216 |
+
+Cores (amostrar das capturas na tarefa): nome do próprio azul escuro; dos outros, verde azulado; offline cinza. Amigo online alterna azul escuro e verde azulado por linha, como nas capturas; offline preto.
+
+- Atualização: redesenha quando `Version` (grupo ou amigos) muda. Por frame, só compara HP do próprio (dois `long`) e se ele está morto. Textos só são montados quando mudam.
+- Tamanho: `UiResizer` em passos de 20 x 33; padrão 14 colunas e 7 linhas. Posição: `UiDragMover` (chave `Uninarok.UI.Window.party`).
 - `PartyPrefs` (PlayerPrefs, `Uninarok.party.`): `tab`, `columns`, `rows`, `locked`.
-- A marca de sussurro usa `public bool ChatBinder.OpenOnWhisper { get; set; }`, sobre a mesma instância de prefs do chat.
-- `PartyForms`: "Criar" usa `PartyCreateWindow.uxml` (nome, coleta, divisão); "Opções" usa `PartyOptionsWindow.uxml` (EXP e divisão); "Convidar" usa `UiDialogs.Input`.
 
 ### 4.6 Ações: linhas, menus e caixas
 
-Satisfies FR-3, FR-6, FR-9, FR-10, FR-14, FR-16.
+Satisfies FR-3, FR-6, FR-8, FR-9, FR-10, FR-14, FR-15, FR-16, FR-28.
 
 - Convite: `UiDialogs.Confirm` com o nome do grupo + msg 94. Pedido de amizade: msg 818. OK aceita; Cancelar ou `Esc` recusa.
 - Menu do jogador: `ChatBinder.PlayerMenu.Add(300, ...)` "Convidar para grupo" (`Invite(target.Name)`) e `Add(400, ...)` "Adicionar aos amigos" (`Friends.Add`). Sempre presentes; o servidor responde quando não é permitido.
-- Botão direito na linha (`UiContextMenu.Show`): grupo, "Conversa 1:1", e para o líder sobre outro membro "Passar liderança" (só online) e "Expulsar"; na própria linha, "Sair do grupo". Amigo, "Conversa 1:1" e "Remover amigo".
-- Sair, expulsar, passar liderança e remover amigo pedem confirmação (msgs 357, 363, 1533, 356). Os botões e o menu usam o mesmo caminho; `/leave` não confirma.
-- Duplo clique: `ChatBinder.OpenWhisper(nome)`.
-- Cadeado fechado: sem menu de linha, sem duplo clique e sem as ações do menu. Os botões da janela continuam.
-- Skill armada (`SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`): clique esquerdo na linha de um membro online chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado. Esse clique não conta para duplo clique. Membro fora da vista ou alvo recusado: o resultado é o de `UseOnUnit` (a skill segue armada).
+- Menus (`UiContextMenu.Show`), nesta ordem:
+
+| Onde | Itens |
+|---|---|
+| linha de outro membro e mini-janela dele | "Abrir Chat particular", "Excluir do grupo" (líder), "Transferir a liderança" (líder; desabilitado se offline), "Adicionar mini-janela de grupo", "Remover mini-janela de grupo" |
+| própria linha | "Deixar grupo", "Adicionar mini-janela de grupo", "Remover mini-janela de grupo" |
+| própria mini-janela | "Deixar grupo", "Remover mini-janela de grupo" |
+| amigo | "Abrir Chat particular", "Deletar" |
+
+- Sair, excluir, transferir e deletar pedem confirmação (msgs 357, 363, 1533, 356). Os botões da barra (sair, lixeira) e os menus usam o mesmo caminho; `/leave` não confirma.
+- Duplo clique na linha de grupo ou amigo online: `ChatBinder.OpenWhisper(nome)`. O botão 1:1 abre a do amigo selecionado.
+- Cadeado fechado: sem menu (linhas e mini-janelas) e sem duplo clique. Os botões da barra continuam.
+- Skill armada (`SkillUse.State == Armed` e `ArmedTarget == SkillTarget.Unit`): clique esquerdo na linha ou na mini-janela de um membro online chama `SkillUse.UseOnUnit(aid, shift)`, com cadeado aberto ou fechado. O uso aceito já desarma a skill. Esse clique não conta para duplo clique. Membro fora da vista ou alvo recusado: o resultado é o de `UseOnUnit` (a skill segue armada).
 
 ### 4.7 Barras de HP sobre o personagem
 
@@ -232,49 +290,136 @@ Satisfies FR-5.
 
 ### 4.8 Atalhos, menu do jogo e skin
 
-Satisfies FR-1.
+Satisfies FR-1, FR-18, FR-19, FR-21 a FR-24.
 
-- Ações `PartyWindow` (`Alt+Z`) e `FriendsWindow` (`Alt+H`) no mapa `World`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed`. `Z` e `H` só estão no `HotbarSlot`, que ignora `Alt`.
+- Ações `PartyWindow` (`Alt+Z`), `FriendsWindow` (`Alt+H`) e `PartyConfigWindow` (`Alt+P`, nova) no mapa `World`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed`. `Z` e `H` só estão no `HotbarSlot`, que ignora `Alt`; `P` não tem outro uso.
 - Atalho com a janela fechada ou na outra aba: abre na aba pedida. Na mesma aba: fecha, como as demais janelas.
 - `BasicInfoBinder.Register(GameMenuButton.Party, toggle, "Alt+Z")`.
-- `RoPartySkinImporter` (menu `Tools/Ragnarok/UI/Import Party Skin`) lê pelos membros GRF, de `basic_interface`: `grp_leader`, `grp_online`, `grp_offline`, `lock_dragwnd`, `unlock_dragwnd` e a arte de abas e botões escolhida na task. Imagem ausente: estilo simples do USS e `LogWarning`.
+- `RoPartySkinImporter` (menu `Tools/Ragnarok/UI/Import Party Skin`) lê pela fonte do importador (`RoSourceLocation.Resolve()`), de `texture/유저인터페이스/`. A tabela antiga (`grp_*`, `lock_dragwnd`, abas `party1`/`party3`/`btn_friend_*`, mapa errado de `mesbtn_*`) sai inteira.
+
+| Campo do `PartySkin` | Origem |
+|---|---|
+| `Jobs[]` (`Id`, `Alive`, `Dead`) | `renewalparty/icon_jobs_<id>` e `_die`, achados com `IRoSource.Enumerate` (regex `icon_jobs_?(\d+)(_die)?`; o nome padrão vence o fora do padrão) |
+| `Crown`, `BadgeMe`, `BadgeOn`, `BadgeOff` | `renewalparty/ico_partycrown`, `icon_party_me`, `_on`, `_off` |
+| `FriendArtTop`, `FriendArtBottom` | `renewalparty/img_friend1`, `img_friend2` |
+| `MiniBackground` | `renewalparty/img_partymini_bg.tga` |
+| botões (`Normal`, `Over`, `Pressed`, `Disabled`) | `basic_interface/mesbtn_01` a `07`, `09`, `010`, `011`, `partymaster_01` (`_a`, `_b`, `_disable`); `_disable` ausente não gera aviso |
+
+- Imagem ausente: estilo simples do USS e `LogWarning`. `PartySkin.TryGetJob(int job, out PartyJobArt art)` monta o dicionário uma vez.
+
+### 4.9 Mini-janelas
+
+Satisfies FR-15, FR-16, FR-24 a FR-28.
+
+```csharp
+// Uninarok.World.UI.Social
+internal sealed class PartyMiniPrefs : IWindowPositionStore   // chave "Uninarok.party.mini.<CharId próprio>"
+{
+    public void Load(uint ownCharId);
+    public bool Contains(uint charId);
+    public void Add(uint charId, Vector2 position);
+    public void Remove(uint charId);
+}
+
+internal static class PartyMiniLayout   // puro, testável
+{
+    public static Vector2 Slot(int index, float top, float panelHeight);
+}
+
+internal sealed class PartyMiniWindows
+{
+    public void Add(PartyMember member);
+    public void Remove(uint charId);
+    public void Arrange();                        // FR-27
+    public void Refresh(WorldSession session);    // chamado no LateUpdate do PartyBinder
+}
+```
+
+- Ficam na `HudLayer` (abaixo das janelas), com `ui-blocks-world`, escondidas fora de jogo. Independem da janela de grupo.
+- `PartyMini.uxml`: fundo 151x37; `PartyJobIcon` em (5, 6); `Lv.N Nome` em x 35, y 5, 12px negrito branco com sombra, com reticências; barra 64x5 em (35, 26). Os filhos não pegam ponteiro, para o `UiDragMover` mover pela raiz.
+- Existe quando o jogador está em grupo, o `CharId` está guardado e é de um membro. Quem sai do grupo perde a mini-janela, não o registro; só "Remover mini-janela de grupo" apaga o registro. Offline fica na tela, cinza.
+- Posições: JSON único `[{charId, x, y}]`, gravado ao adicionar, remover, soltar o arrasto e ordenar. Texto ilegível: lista vazia e `LogWarning`.
+- Clique x arrasto: guarda o ponto do `PointerDown`; no `PointerUp` (registrados antes do `UiDragMover`, em `TrickleDown`), deslocamento de até 4 px é clique, mais que isso é arrasto e não usa skill. Botão direito abre o menu (§4.6), com o cadeado aberto.
+- Posição inicial: x 4, y = base do bloco de informações básicas e menus + 4 quando ele está sobre a coluna; senão 4. `BasicInfoBinder` passa a expor `internal Rect Block` (o `worldBound` do bloco). Passo de 39 px; o que não couber na altura do painel vai para a coluna seguinte (passo de 153 px).
+- Mini-janela nova usa o primeiro lugar que não cruza outra. `Arrange` recoloca todas na ordem de `OwnParty.Members` usando `UiDragMover.MoveTo` e grava.
+
+### 4.10 "Configurar Grupo" e "Configurar Contatos"
+
+Satisfies FR-7, FR-17, FR-23.
+
+- `PartyForms` cria as duas `UiWindow` na primeira vez que forem pedidas, com ou sem a janela de grupo. "Convidar" continua em `UiDialogs.Input`.
+- Ao abrir: se a janela de grupo está aberta, a nova vai encostada à direita dela, no mesmo topo (`UiWindow.MoveTo(Vector2)`, novo, que repassa ao `UiDragMover` sem gravar); senão, fica na posição lembrada.
+- `PartyConfigWindow.uxml` (280 x ~247): "Divisão da EXP" (Dividido individualmente, Dividido igualmente), "Pegar itens" (Individual, Qualquer um), "Divisão de itens" (Individual, Coletivo); rodapé "OK" e "cancel". Abre com as regras atuais. OK chama `ChangeOptions` e fecha; cancel e X só fecham. Quem não é líder vê tudo desabilitado, inclusive o OK.
+- `Alt+P` ou a lupa: abre, ou fecha se já aberta. Sem grupo, nada. Sair do grupo fecha.
+- `PartyContactsWindow.uxml` (280 x ~95): três `Toggle`, 16 px por linha, só o X. A marca grava na hora, pelas propriedades do §4.11. A lupa dos amigos abre ou fecha.
+
+### 4.11 Opções de sussurro no chat (SPEC-0022 FR-11)
+
+Satisfies FR-17.
+
+```csharp
+// ChatBinder: substituem OpenOnWhisper
+public bool OpenOnStrangerWhisper { get; set; }   // Uninarok.chat.openWhisperStranger
+public bool OpenOnContactWhisper { get; set; }    // Uninarok.chat.openWhisperContact
+public bool NotifyOnWhisper { get; set; }         // Uninarok.chat.notifyWhisper
+```
+
+- As três vêm desligadas, em `PlayerPrefsChatPrefs`. `Uninarok.chat.openWhisper` deixa de ser lida, sem migração.
+- `OnWhispered`, só para sussurro recebido:
+  - contato é o nome presente em `session.Friends.List` (sem diferenciar caixa); abre a 1:1 conforme a opção de contato ou de não-contato;
+  - "alguém novo" é o nome sem conversa aberta e ainda não ouvido desde a entrada no mundo (`HashSet<string>`, limpo em `WorldLeft`); com "Avisar" ligado, toca o som uma vez, abrindo a janela ou não;
+  - a abertura sozinha não toca som.
+- A linha continua indo para a conversa do nome, como hoje.
 
 ## 5. Threading and lifecycle
 
-Satisfies FR-4, FR-5, FR-11.
+Satisfies FR-4, FR-5, FR-11, FR-25, FR-26.
 
+- Janela, barras e mini-janelas paradas não alocam por frame: redesenho por `Version`, sem LINQ nem montagem de texto no `LateUpdate`.
+- Ao trocar de personagem, `PartyMiniWindows` remove os elementos e recarrega o registro pelo `CharId` novo. A troca de mapa não mexe neles.
 - Handlers, estado e UI rodam na thread principal, pelo despacho de pacotes atual. Sem threads novas.
 - `Register` em `LoadingMap`/`InGame`; `Reset` só na saída para outro personagem ou login. A troca de mapa, inclusive de servidor de mapa, mantém grupo e amigos.
 - `PartyBinder` (cena `Bootstrap`) assina os eventos quando a sessão muda e desassina em `OnDestroy`. Em `WorldBootstrap.WorldLeft`, fecha formulários e menu; janelas e caixas são fechadas pelo fluxo atual.
 
 ## 6. Test plan
 
-Nenhum teste precisa de servidor. Só o do importador precisa de dados externos (GRF). Test-first: pacotes, `OwnParty`, `OwnFriends` e roteamento de chat.
+Nenhum teste precisa de servidor. Só o do importador precisa de dados externos (pasta do cliente original). Test-first: pacotes, `OwnParty`, `OwnFriends`, roteamento de chat, opções de sussurro e `PartyMiniLayout`.
 
 | Teste | Cobre | FR |
 |---|---|---|
-| `PacketSizeTests`, `PacketDecodeTests.Social.cs`, `SocialPacketEncodeTests` | layouts da seção 4.1 | 2-4, 6-10, 12 |
-| `OwnPartyTests` (EditMode) | lista, HP preservado, saída própria, recusa de opções, mensagens | 2-4, 6, 7 |
+| `PacketSizeTests`, `PacketDecodeTests.Social.cs`, `SocialPacketEncodeTests` | layouts da seção 4.1, com `0x0ABD` e `0x0AB2` | 2-4, 6-10, 12, 18, 19 |
+| `OwnPartyTests` (EditMode) | lista, HP preservado, saída própria, três regras, classe, nível e morte (inclusive `0x0AE5` sem sobrescrever a classe) | 2-4, 6, 7, 18, 19 |
 | `OwnFriendsTests` (EditMode) | lista, online, pedido, remoção | 8, 10 |
 | `OwnChatPartyTests` (EditMode) | roteamento, `0x0109`, comandos | 12, 13 |
-| `RoPartySkinImporterTests` (EditMode, GRF) | imagens importadas | 1 |
-| `PartyWindowPlayTests` | abas, título, linhas, cadeado, duplo clique, skill armada, prefs, marca de sussurro | 1, 4, 8, 11, 14-17 |
-| `PartyActionsPlayTests` | caixas, confirmações, menu do jogador | 3, 6, 9, 10 |
+| `PartyMiniLayoutTests` (EditMode) | posição inicial, ordem, colunas, sem sobrepor | 27 |
+| `ChatSoundTests` (reescrito nos casos de sussurro) | três opções, contato x não-contato, "alguém novo", padrão desligado, lembradas | 17 |
+| `RoPartySkinImporterTests` (EditMode, dados do cliente) | tabela nova, ícones por classe, nome fora do padrão, `_disable` ausente, segunda execução idêntica | 18, 19, 21, 22 |
+| `PartyWindowPlayTests` | títulos, contador, formulário sem grupo, linhas, ícone, coroa, cinza, caveira, HP próprio, reticências e dica, barras de botões, seleção, cadeado, duplo clique, skill, prefs, `Alt+Z`/`Alt+H` | 1, 2, 4, 8, 11, 14-16, 18-22 |
+| `PartyActionsPlayTests` | caixas, confirmações, menus, menu do jogador | 3, 6, 8, 9, 10, 14 |
+| `PartyConfigPlayTests` (novo) | Configurar Grupo (líder, não-líder, cancel, `Alt+P`, sem grupo) e Configurar Contatos | 7, 17, 23 |
+| `PartyMiniPlayTests` (novo) | adicionar, remover, sem duplicar, arrasto x clique, skill, cadeado, menu, saída do membro, persistência, ordenar | 15, 16, 24-28 |
 | `PartyBarPlayTests` | barra segue o membro | 5 |
-| `PartyAllocationPlayTests` | janela e barras paradas sem GC por frame | 4, 5 |
+| `PartyAllocationPlayTests` (ampliado) | janela, barras e mini-janelas paradas sem GC por frame | 4, 5, 24 |
 
-Validação manual: dois clientes num Hercules local em build de release e comparação visual com o cliente original.
+**Comparação visual (obrigatória antes do aceite).** Montar o nosso render em escala 1, nos mesmos estados das capturas do responsável, lado a lado com cada uma: amigos; grupo com um e dois membros; menus de membro, próprio e amigo; "Configurar Grupo"; "Configurar Contatos"; mini-janelas, seu menu e sua posição sob os menus. O par de imagens vai ao responsável; não entra no repositório. Offline, morto e botões desabilitados também são conferidos (o cinza por filtro, inclusive).
 
-Divisão sugerida: pacotes do grupo; pacotes de amigos; `OwnParty`; `OwnFriends`; chat e comandos; importador e skin; janela; formulários e ações; barras; ligação na cena, atalhos e menu do jogo.
+Validação manual: dois clientes num Hercules local em build de release (troca de classe, subida de nível, morte e revive).
+
+Divisão sugerida: pacotes `0x0ABD`/`0x0AB2` e `OwnParty`; importador e skin; linha e ícone; barras de botões e rodapé; menus, seleção e criação inline; Configurar Grupo e `Alt+P`; opções de sussurro no chat e Configurar Contatos; mini-janelas (layout e prefs, depois tela e interação); cena; comparação visual.
 
 ## 7. Migration and compatibility
 
-Satisfies FR-9, FR-12, FR-13.
+Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 
 - `OwnChat.Submit` ganha parâmetro opcional; chamadas atuais não mudam.
-- O menu do jogador ganha dois itens pelo registro existente; testes que contam itens precisam ser ajustados.
-- `ChatBinder` ganha `OpenOnWhisper` e o destino. A preferência gravada é a mesma.
-- Nenhuma preferência antiga muda. `Bootstrap.unity` só recebe o `PartyBinder`.
+- O menu do jogador ganha dois itens pelo registro existente.
+- Sobre o código já implementado:
+  - `OwnParty.ChangeOptions` ganha `pickupShared` (chamadas e testes mudam);
+  - `ChatBinder.OpenOnWhisper` e `PartyView.BindWhisperMark` saem (mudam `ChatSoundTests`, `ChatPlayFixture` e `PartyWindowPlayTests`);
+  - `PartyForms`, `PartyView`, os UXML, o USS, o `PartySkin`, o importador e seu teste são refeitos; `PartyCreateWindow.uxml` e `PartyOptionsWindow.uxml` são apagados;
+  - `PartyActionsPlayTests` muda nos rótulos de menu, formulários e títulos.
+- `PartySkin.asset` é reimportado pelo menu; `Bootstrap.unity` recebe `ConfigTree`, `ContactsTree`, `MiniTree` e `BasicInfo` no `PartyBinder` e perde `CreateTree` e `OptionsTree`.
+- As demais preferências `Uninarok.party.*` continuam valendo.
 
 ## 8. Decisions
 
@@ -288,14 +433,27 @@ Satisfies FR-9, FR-12, FR-13.
 | D6 | Barras no `CombatOverlay` | Componente novo: duplica projeção e desenho |
 | D7 | Moldura, formulários e linha em UXML; linhas clonadas em código | UI toda em código: contra o CLAUDE.md. `ListView`: no máximo 40 linhas, sem ganho |
 | D8 | Formulário próprio para criar o grupo | `UiDialogs.Input`: só tem um campo |
+| D9 | Ícone offline cinza por `filter: grayscale` do UI Toolkit | Sprites cinza gerados no importador: dobra os assets com código próprio. Tint: escurece, mas mantém a cor |
+| D10 | Ícones de classe em lista no `PartySkin` | Addressables ou atlas próprio: cerca de 600 imagens de 25x25 não justificam |
+| D11 | Barras de HP da linha e da mini-janela em cor lisa no USS | `img_hpbar_*`: 100x6 e 60x5 não batem com a mini-janela das capturas, e offline não mostra barra |
+| D12 | Criação do grupo dentro da aba | Janela própria: o FR-6 tira o botão "Criar" |
+| D13 | Regras só em "Configurar Grupo", desabilitada para quem não é líder | Linha de regras na janela: não existe no original |
+| D14 | Mini-janelas na `HudLayer`, com `UiDragMover` e registro próprio | `UiWindow` por membro: título, X e moldura que a mini-janela não tem, e o gerente não remove janelas |
+| D15 | Registro de mini-janelas por personagem próprio | Global: um personagem herdaria os destaques de outro. Por nome de grupo: o nome se repete entre grupos refeitos |
+| D16 | Sem migrar `Uninarok.chat.openWhisper` | Ligar as duas novas: a spec diz que vêm desligadas |
+
+**Revisão do plano (2026-12-16).** A spec foi emendada para o visual do cliente original: FR-1, 2, 4, 6, 7, 8, 14 a 17 alterados e FR-18 a 28 novos; SPEC-0022 FR-11 com três opções. Mudaram as seções 1 a 8 e 10 (decisões D9 a D16). A alternativa rejeitada foi retocar só a arte da janela anterior: linhas, barras, formulários e mini-janelas têm outra estrutura.
 
 ## 9. Risks
 
 - SPEC-0015 (Skills) ainda está `Implementing`. O alvo armado existe (`OwnSkillUse.UseOnUnit`), mas pode mudar até o fechamento. (FR-16)
 - `SkillRules.Allows` recusa alvo morto: ressuscitar clicando na linha não funciona, como também não funciona no mapa. (FR-16)
-- A arte original das abas e botões da janela ainda não foi identificada com certeza. (FR-1)
 - HP desatualizado de membro distante pode enganar o jogador. (FR-4)
 - `ChatBinder` e `Bootstrap.unity` são tocados por outras specs: conflito de merge. (FR-9, FR-12, FR-17)
+- Ícone pode ficar na classe antiga se o membro trocou de classe antes do nosso login, até o próximo login dele: limite do Hercules. (FR-18)
+- Membro que morreu fora da vista antes de entrarmos aparece vivo até o servidor mandar estado ou HP. (FR-19)
+- `filter` do UI Toolkit é recente; se falhar no render ou custar caro, cai para sprite cinza no importador (registrar em §8). (FR-18)
+- Medidas e cores vêm de capturas pequenas: ajustes saem da comparação lado a lado. (FR-1)
 
 ## 10. Traceability
 
@@ -304,17 +462,28 @@ Satisfies FR-9, FR-12, FR-13.
 | FR-1 | 3, 4.5, 4.8 |
 | FR-2 | 4.1, 4.2, 4.5 |
 | FR-3 | 4.1, 4.2, 4.6 |
-| FR-4 | 4.1, 4.2, 4.5 |
+| FR-4 | 1, 4.1, 4.2, 4.5 |
 | FR-5 | 4.7, 5 |
 | FR-6 | 4.1, 4.2, 4.6 |
-| FR-7 | 4.1, 4.2, 4.5 |
-| FR-8 | 4.1, 4.3, 4.5 |
+| FR-7 | 4.1, 4.2, 4.10, 7 |
+| FR-8 | 4.1, 4.3, 4.5, 4.6 |
 | FR-9 | 4.6, 7 |
 | FR-10 | 4.1, 4.3, 4.6 |
 | FR-11 | 4.5, 5 |
 | FR-12 | 4.1, 4.4 |
 | FR-13 | 4.2, 4.4 |
 | FR-14 | 4.6 |
-| FR-15 | 4.5, 4.6 |
-| FR-16 | 4.6, 9 |
-| FR-17 | 4.5, 7 |
+| FR-15 | 4.5, 4.6, 4.9 |
+| FR-16 | 4.6, 4.9, 9 |
+| FR-17 | 4.10, 4.11, 7 |
+| FR-18 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
+| FR-19 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
+| FR-20 | 4.5 |
+| FR-21 | 4.5, 4.8 |
+| FR-22 | 4.5, 4.8 |
+| FR-23 | 4.8, 4.10 |
+| FR-24 | 4.8, 4.9 |
+| FR-25 | 4.9, 5 |
+| FR-26 | 4.9, 5 |
+| FR-27 | 4.9, 6 |
+| FR-28 | 4.6, 4.9 |

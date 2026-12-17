@@ -3,14 +3,15 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Approved |
 
 **Como usar este arquivo**
 - Fases seguem a divisão sugerida do plan §6. Executar na ordem.
 - **Fora de todo commit:** `Uninarok-client/Assets/AddressableAssetsData/ProfileDataSourceSettings.asset` (alteração não relacionada, já modificada no working tree).
 - **Teste-primeiro:** tarefas "Escrever testes" criam o esqueleto mínimo da API (plan §4) só para compilar, com corpo que lança `NotImplementedException`, e os casos com `[Ignore("pending Tn.m")]`. A tarefa de implementação indicada remove o `Ignore`.
 - **Pacotes:** um arquivo e um doc por pacote (plan §3). O doc em `Packets/{In,Out}/MapServer/` e as linhas de `INDEX.md` e `CATALOG.md` entram no mesmo commit. `PacketIds` e `INDEX.md` ficam ordenados por ID. Tamanhos conferidos com `HerculesPacketTable.g.cs`.
-- **(owner) e dados externos:** T4.2 e T4.3 dependem do GRF do cliente. Não bloqueiam as fases seguintes: sem skin, a janela usa o estilo USS (plan §4.8).
+- **(owner) e dados externos:** T4.2, T4.3, T10.1 e T10.3 dependem dos dados do cliente (a pasta está disponível nesta máquina, por isso T10.1 e T10.3 não são (owner)). Não bloqueiam as fases seguintes: sem skin, a janela usa o estilo USS (plan §4.8).
+- **Revisão de 2026-12-16:** as fases 9 a 16 refazem o que foi implementado nas fases 1 a 8 para o visual do cliente original (plan §1 a §8, revisão). Tarefas de retrabalho citam a tarefa original; as marcadas `[x]` não mudam.
 - **Dependência:** T5.5 usa `OwnSkillUse.UseOnUnit`, de [SPEC-0015](../0015-skills/spec.md) (ainda `Implementing`).
 - Cada tarefa roda só os testes da própria tarefa.
 - Verificações do responsável (visual, dois clientes num Hercules local) estão em `## Acceptance by the owner (not tasks)`, no fim.
@@ -139,6 +140,108 @@
   *Done when:* `PartyBinder` aparece em `Bootstrap.unity` e o Play no Unity não gera erro novo no log.
   *Nota (T8.1):* na cena, ligar também `BasicInfoBinder.Party` ao `PartyBinder` (registra o botão Grupo do menu) e, no `PartyBinder`, os campos `Ui` e `Input` (atalhos).
 
+## Fase 9 (F9): Classe, nível e morte do grupo (revisão)
+
+- [ ] **T9.1** [core] Escrever os testes de decodificação de `0x0ABD` (AID L, job W, level W) e `0x0AB2` (AID L, dead B) em `PacketDecodeTests.Social.cs` e os de tamanho em `PacketSizeTests`, com `[Ignore("pending T9.2")]`. (FR-18, FR-19)
+  *Done when:* os casos compilam e aparecem como ignorados.
+
+- [ ] **T9.2** [core] Implementar `PARTY_MEMBER_JOB_LEVEL` e `PARTY_MEMBER_DEAD` em `In/Map` (plan §4.1), com `PacketIds`, os dois docs e as linhas de `INDEX.md` e `CATALOG.md`; remover o `Ignore`. (FR-18, FR-19)
+  *Done when:* os casos de T9.1 passam e os dois docs aparecem em `INDEX.md`.
+
+- [ ] **T9.3** [core] (retrabalho de T2.1) Acrescentar a `OwnPartyTests` os casos novos: classe e nível por `0x0ABD`; `0x0AE5` não troca a classe de membro já listado; morte por `0x0AB2` e por `0x080E` com HP 0; membro offline volta a `Dead = false`; `ChangeOptions` com `pickupShared`. Incluir o esqueleto da sobrecarga `ChangeOptions(exp, pickupShared, shareShared)` (lança `NotImplementedException`); casos com `[Ignore("pending T9.4")]`. (FR-4, FR-6, FR-7, FR-18, FR-19)
+  *Done when:* o arquivo compila e os casos novos aparecem como ignorados; os casos antigos seguem verdes.
+
+- [ ] **T9.4** [core] (retrabalho de T2.2) Implementar as regras de plan §4.2 em `OwnParty` (classe e nível por `0x0ABD`, `0x0AE5` sem trocar classe conhecida, `Dead` por `0x0AB2` e `0x080E`), registrar `0x0ABD` e `0x0AB2` em `Register`, e trocar a sobrecarga antiga de `ChangeOptions` pela nova; ajustar a chamada de `PartyForms` e os testes antigos; remover os `Ignore`. (FR-4, FR-6, FR-7, FR-18, FR-19)
+  *Done when:* `OwnPartyTests` passa por inteiro, sem `Ignore`.
+
+## Fase 10 (F10): Skin e importador (retrabalho de F4)
+
+- [ ] **T10.1** [core] (retrabalho de T4.2) Trocar em `RoPartySkinImporterTests` os casos da tabela antiga (`grp_*`, `lock_dragwnd`, abas, `mesbtn_*` antigos) pelos da tabela de plan §4.8: ícones por classe com `_die`, nome fora do padrão, `_disable` ausente sem aviso, segunda execução idêntica; casos com `[Ignore("pending T10.3")]`. Usa o GRF do cliente. (FR-1, FR-18, FR-19, FR-21, FR-22)
+  *Done when:* o arquivo compila e os casos novos aparecem como ignorados.
+
+- [ ] **T10.2** [core] (retrabalho de T4.1) Reescrever `PartySkin` (campos de plan §4.8, `PartyJobArt`, `TryGetJob` com dicionário montado uma vez) e `RoPartySkinImporter` (tabela nova, `IRoSource.Enumerate` com a regex de plan §4.8), removendo a tabela antiga; ajustar as referências existentes aos campos novos. Imagem ausente segue como antes (nula e `LogWarning`). Menu `Tools/Ragnarok/UI/Import Party Skin` mantido. (FR-1, FR-18, FR-19, FR-21, FR-22)
+  *Done when:* o projeto compila e o importador não contém mais `grp_leader` nem `lock_dragwnd`.
+
+- [ ] **T10.3** [quick] (retrabalho de T4.3) Reimportar `Data/UI/PartySkin.asset` pelo menu com o GRF presente e remover os `Ignore` de `RoPartySkinImporterTests`. (FR-1, FR-18, FR-19, FR-21, FR-22)
+  *Done when:* `RoPartySkinImporterTests` passa com o GRF e `Data/UI/PartySkin.asset` existe.
+
+## Fase 11 (F11): Janela, linhas e barras (visual do original)
+
+Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F16: `C:\Users\catdo\AppData\Local\Temp\claude\d9c463d6049f2734\12c2f505-da0a-447c-a190-2d157f99220e\images\`. Pasta temporária; o plano não pede cópia.
+
+- [ ] **T11.1** [core] (retrabalho de T5.1, T5.3 e T6.1) Refazer a moldura em `PartyWindow.uxml` e `Party.uss`: título `Grupo (nome)`, `Grupo` ou `Amigos (n/40)`; rodapé com rádios "Amigo" e "Grupo" (círculo em USS, nomes `party-tab-*`), "Nº." com contador `n/12` só em grupo e alça; sem linha de regras, sem marca de sussurro (sai `PartyView.BindWhisperMark`) e sem botões de texto; fundo `img_friend1`/`img_friend2` atrás da lista, sem pegar ponteiro; largura 280; `UiResizer` em passos de 20 x 33, padrão 14 colunas e 7 linhas (`PartyPrefs`). Ajustar `PartyWindowPlayTests` e `PartyActionsPlayTests` que nomeiam ou contam esses elementos. (FR-1, FR-11)
+  *Done when:* títulos, contador, rádios, tamanho padrão e prefs `tab`, `columns`, `rows` passam em `PartyWindowPlayTests`; a janela não tem marca de sussurro.
+
+- [ ] **T11.2** [core] Criar `PartyJobIcon` (`Set(job, leader, online, dead)`: arte `_die` quando morto, classe `party-icon--offline` com `filter: grayscale(100%)` só no ícone, quadrado liso e um `LogWarning` por classe sem arte) e a coroa sobre o ícone, como em plan §4.5. (FR-18, FR-19)
+  *Done when:* em `PartyWindowPlayTests`, ícone, coroa, cinza e caveira passam, e trocar a classe ou o líder via `Version` atualiza a linha sem reabrir a janela.
+
+- [ ] **T11.3** [core] (retrabalho de T5.3) Refazer `PartyRow.uxml` e a montagem das linhas em `PartyView` (plan §4.5): membro com `Lv.N` (x 37), `Nome(Mapa)` até x 252 com reticências, barra 60x5 em (48, 24) com `atual/máximo` em x 114, selo `ME`/`ON`/`OFF` 26x11 em x 220; sem barra quando não há `MaxHp`; HP do próprio vindo de `session.Status`; amigo com nome em x 28 (23 de altura). Textos só são montados quando mudam. (FR-4, FR-8, FR-18, FR-20)
+  *Done when:* em `PartyWindowPlayTests`, textos, selo, barra escondida sem `MaxHp` e HP próprio passam; a linha de amigo mostra só o nome.
+
+- [ ] **T11.4** [core] Dica, cores e seleção nas linhas: dica com `HotbarTooltip` sobre um `Label` do UXML com `Nome(Mapa)` inteiro (FR-20); nome do próprio em azul escuro, dos outros em verde azulado, offline em cinza; amigo online alterna azul escuro e verde azulado por linha, offline preto; seleção de amigo guardada por AID e CID (destaque azul), e a linha de membro também destaca o clique. (FR-8, FR-20)
+  *Done when:* em `PartyWindowPlayTests`, dica, cor do próprio nome e seleção por AID e CID passam.
+
+- [ ] **T11.5** [core] Barras de botões do grupo e dos amigos (plan §4.5), na ordem da tabela: `_a`/`_b` por `UiSkin.ApplyStates`, `_disable` ou `filter: grayscale(100%)` com opacidade reduzida quando não existe; desabilitados conforme a tabela (agência sempre; configurar, sair e ordenar sem grupo; convidar sem liderança; folha e "?" sempre; 1:1 sem seleção). Só a aparência; as ações vêm em F12 e F13. (FR-21, FR-22)
+  *Done when:* em `PartyWindowPlayTests`, a ordem dos botões e o estado desabilitado de cada um passam.
+
+## Fase 12 (F12): Menus, cadeado e ações da barra
+
+- [ ] **T12.1** [core] (retrabalho de T6.4) Refazer os menus da linha, nesta ordem (plan §4.6): outro membro "Abrir Chat particular", "Excluir do grupo" (líder), "Transferir a liderança" (líder; desabilitado se offline), "Deixar grupo" só na própria linha; amigo "Abrir Chat particular" e "Deletar"; excluir, transferir e deletar com confirmação (msgs 357, 363, 1533, 356). Os itens de mini-janela ficam para T15.4. Ajustar as contagens e rótulos de `PartyActionsPlayTests`. (FR-6, FR-8, FR-14)
+  *Done when:* os casos de menu da linha de membro, própria e de amigo passam; o menu de quem não é líder não mostra excluir nem transferir.
+
+- [ ] **T12.2** [core] (retrabalho de T5.4) Cadeado (`locked`) tranca o duplo clique e o botão direito das linhas nas duas abas; os botões da barra e o balão 1:1 seguem funcionando; a skill armada segue valendo com o cadeado fechado (plan §4.6). Duplo clique em amigo online ou membro abre a 1:1 via `ChatBinder.OpenWhisper`. (FR-14, FR-15, FR-16)
+  *Done when:* em `PartyActionsPlayTests` e `PartyWindowPlayTests`, com cadeado fechado, o duplo clique não abre conversa e o menu não abre; com ele aberto, o duplo clique num amigo online abre a conversa.
+
+- [ ] **T12.3** [core] (retrabalho de T6.2 e T6.3) Ligar a barra: no grupo, convidar (`UiDialogs.Input`, desabilitado sem liderança), sair (com confirmação 357), cadeado; agência desabilitada; nos amigos, 1:1 abre a conversa do selecionado, lixeira remove o selecionado com confirmação (356); folha e "?" sem ação. (FR-3, FR-8, FR-21, FR-22)
+  *Done when:* em `PartyActionsPlayTests`, convidar e sair pela barra funcionam, e a lixeira sem seleção não faz nada.
+
+## Fase 13 (F13): Configurar Grupo e criação inline
+
+- [ ] **T13.1** [core] Criar `PartyConfigWindow.uxml` (280 x ~247: "Divisão da EXP", "Pegar itens", "Divisão de itens" em rádios; rodapé "OK" e "cancel"), `UiWindow.MoveTo(Vector2)` e `UiDragMover.MoveTo` (sem gravar); `PartyForms` cria a janela sob demanda, encostada à direita da de grupo no mesmo topo, senão na posição lembrada. OK chama `ChangeOptions` e fecha; cancel e X só fecham; não-líder vê tudo desabilitado. Remover o formulário antigo de Opções de `PartyForms`. Criar `PartyConfigPlayTests` (bloco Configurar Grupo). (FR-7, FR-23)
+  *Done when:* `PartyConfigPlayTests` passa para líder, não-líder, cancel e X; após cancel nada muda.
+
+- [ ] **T13.2** [core] Lupa da barra do grupo e ação `PartyConfigWindow` (`Alt+P`) em `WorldInputActions.inputactions`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed` (plan §4.8): abre ou fecha só essa janela, sem grupo não faz nada, sair do grupo fecha. (FR-23)
+  *Done when:* em `PartyConfigPlayTests`, `Alt+P` abre e fecha com a de grupo fechada, e a lupa faz o mesmo.
+
+- [ ] **T13.3** [core] (retrabalho de T6.2) Criação inline: sem grupo, a aba de grupo mostra o formulário (nome, coleta "cada um" ou "grupo", divisão "individual" ou "compartilhada", botão "Criar") dentro de `PartyWindow.uxml`; `Criar` chama `OwnParty.Create`; nome em uso mostra a linha no chat. Deixar de usar `PartyCreateWindow` em `PartyForms`. Ajustar os casos de formulário de `PartyActionsPlayTests`. (FR-2, FR-3)
+  *Done when:* sem grupo, criar pela aba funciona e um nome em uso aparece no chat (casos de `PartyActionsPlayTests`).
+
+## Fase 14 (F14): Opções de sussurro e Configurar Contatos (SPEC-0022 FR-11)
+
+- [ ] **T14.1** [core] Escrever em `ChatSoundTests` os casos das três opções: contato x não-contato (nome de `session.Friends.List`, sem diferenciar caixa), "alguém novo" (sem conversa aberta e não ouvido desde a entrada) com som uma vez, abrir sem som, padrão desligado, valores lembrados. Esqueleto das propriedades `OpenOnStrangerWhisper`, `OpenOnContactWhisper` e `NotifyOnWhisper` (lançam `NotImplementedException`); casos com `[Ignore("pending T14.2")]`. (FR-17)
+  *Done when:* o arquivo compila e os casos novos aparecem como ignorados; os antigos seguem verdes.
+
+- [ ] **T14.2** [core] Implementar as três opções em `ChatBinder` e `PlayerPrefsChatPrefs` (chaves `Uninarok.chat.openWhisperStranger`, `Uninarok.chat.openWhisperContact`, `Uninarok.chat.notifyWhisper`, todas desligadas; `Uninarok.chat.openWhisper` não é lida, sem migração), o `OnWhispered` e o `HashSet` de "alguém novo" limpo em `WorldLeft`. Remover `ChatBinder.OpenOnWhisper`, ajustar `ChatSoundTests` e `ChatPlayFixture`; remover os `Ignore`. (FR-17)
+  *Done when:* `ChatSoundTests` passa por inteiro e `ChatPlayFixture` compila e passa.
+
+- [ ] **T14.3** [core] Criar `PartyContactsWindow.uxml` (280 x ~95, três `Toggle` de 16 px, só o X) e a janela "Configurar Contatos" sob demanda em `PartyForms`; as marcas gravam na hora pelas propriedades de T14.2; a lupa da barra de amigos abre ou fecha a janela. Criar `PartyConfigPlayTests` (bloco Configurar Contatos). (FR-17, FR-22)
+  *Done when:* fechar e reabrir mantém as três marcas, e a lupa abre e fecha a janela (casos de `PartyConfigPlayTests`).
+
+## Fase 15 (F15): Mini-janelas
+
+- [ ] **T15.1** [core] Escrever `PartyMiniLayoutTests` (posição inicial x 4, y = base do bloco + 4 quando sobre a coluna, senão 4; passo de 39; próxima coluna a cada 153; sem sobrepor; ordem da lista) e o esqueleto de `PartyMiniLayout.Slot`, com `[Ignore("pending T15.2")]`. (FR-27)
+  *Done when:* o arquivo compila e os casos aparecem como ignorados.
+
+- [ ] **T15.2** [core] Implementar `PartyMiniLayout.Slot` e `PartyMiniPrefs` (`IWindowPositionStore`, JSON `[{charId, x, y}]` na chave `Uninarok.party.mini.<CharId próprio>`; texto ilegível vira lista vazia com `LogWarning`); expor `BasicInfoBinder.Block` (`internal Rect`); remover os `Ignore`. (FR-25, FR-27)
+  *Done when:* `PartyMiniLayoutTests` passa, incluindo o caso de JSON ilegível.
+
+- [ ] **T15.3** [core] Criar `PartyMini.uxml` (151 x 37, `PartyJobIcon` em (5, 6), "Lv.N Nome" em x 35, y 5, com reticências, barra 64x5 em (35, 26); filhos sem ponteiro) e `PartyMiniWindows` na `HudLayer` com `ui-blocks-world`, escondidas fora de jogo: `Add` sem duplicar, `Remove` apaga o registro, sair do grupo tira as janelas sem apagar o registro, membro que sai tira a sua, trocar de personagem recarrega pelo `CharId` novo; `Refresh` no `LateUpdate` do `PartyBinder`; offline fica na tela, cinza. Criar `PartyMiniPlayTests` (adicionar, sem duplicar, remover, sair, persistência, offline). (FR-24, FR-25, FR-26)
+  *Done when:* os casos de adicionar, sem duplicar, remover, sair do grupo e persistência de `PartyMiniPlayTests` passam.
+
+- [ ] **T15.4** [core] Arrasto e interação das mini-janelas: `UiDragMover` (chave por membro) e posição gravada ao soltar; mini-janela nova usa o primeiro lugar livre; clique (deslocamento até 4 px no `PointerUp`) usa a skill armada (`UseOnUnit`), arrasto não usa; cadeado tranca o botão direito; menu (§4.6 "própria mini-janela" e "outro membro") com "Remover mini-janela de grupo" que apaga o registro. Acrescentar à linha de membro os itens "Adicionar mini-janela de grupo" e "Remover mini-janela de grupo" (ajustar contagens de `PartyActionsPlayTests`). (FR-15, FR-16, FR-24, FR-25, FR-28)
+  *Done when:* em `PartyMiniPlayTests`, arrasto x clique, skill armada, cadeado, menu e remoção pelo menu passam.
+
+- [ ] **T15.5** [core] Ordenar: `PartyMiniWindows.Arrange` volta todas à posição inicial, na ordem de `OwnParty.Members`, com `UiDragMover.MoveTo` e gravação; ligar o botão de lista com seta da barra do grupo (FR-21) a `Arrange`. Rodar `PartyAllocationPlayTests` ampliado (janela, barras e mini-janelas paradas). (FR-21, FR-27)
+  *Done when:* `PartyMiniPlayTests` (ordenar) e `PartyAllocationPlayTests` passam.
+
+## Fase 16 (F16): Cena, limpeza e comparação visual
+
+- [ ] **T16.1** [quick] Em `Bootstrap.unity`, o `PartyBinder` recebe `ConfigTree`, `ContactsTree`, `MiniTree` e `BasicInfo` e perde `CreateTree` e `OptionsTree`; apagar `PartyCreateWindow.uxml` e `PartyOptionsWindow.uxml` (com os `.meta`), que já não têm uso. (FR-23, FR-24)
+  *Done when:* os campos estão no `PartyBinder` da cena, os dois UXML não existem, e o Play no Unity não gera erro novo no log.
+
+- [ ] **T16.2** [core] Comparação visual: montar o nosso render em escala 1, nos mesmos estados das capturas do original (amigos; grupo com um e dois membros; menus de membro, próprio e amigo; Configurar Grupo; Configurar Contatos; mini-janelas, seu menu e sua posição sob os menus; offline, morto e botões desabilitados), e um par lado a lado com cada captura. Os pares ficam fora do repositório. (FR-1, FR-4, FR-6, FR-7, FR-8, FR-18, FR-19, FR-21, FR-22, FR-23, FR-27)
+  *Done when:* existe um par para cada estado listado (caminho no relatório da tarefa) e nenhum arquivo novo entra no repositório.
+
 ---
 
 ## Acceptance by the owner (not tasks)
@@ -149,4 +252,10 @@
 - Um Acólito cura um membro clicando na linha várias vezes, armando a skill a cada uso (FR-16).
 - Uma fala de grupo chega só aos membros, com a cor própria e o balão (FR-12).
 - Visual da janela, abas, botões e barras comparado com o cliente original (FR-1, FR-4, FR-5).
-- Com a marca de sussurro, o sussurro de alguém novo abre a conversa 1:1 (FR-17).
+- Visual conforme o original, pelos pares de T16.2: amigos; grupo com um e dois membros; menus de membro, próprio e amigo; Configurar Grupo; Configurar Contatos; mini-janelas, seu menu e sua posição sob os menus; offline, morto e botões desabilitados (FR-1, FR-4, FR-6, FR-7, FR-8, FR-18 a FR-23, FR-27).
+- Com a marca de não-contatos ligada em Configurar Contatos, o sussurro de um desconhecido abre a conversa e o de um amigo não; fechar e reabrir mantém as marcas (FR-17).
+- Alt+Z, Alt+H e Alt+P abrem as janelas certas; a lupa dos amigos abre Configurar Contatos (FR-1, FR-17, FR-23).
+- Cadeado fechado: duplo clique e botão direito não fazem nada nas linhas nem nas mini-janelas; a skill armada ainda cura pela linha e pela mini-janela (FR-15, FR-16).
+- Mini-janelas: arrastar pela tela, reabrir o jogo no mesmo grupo e ver as mesmas posições, e "ordenar" voltar todas ao canto superior esquerdo sem cobrir os menus (FR-24 a FR-27).
+- Ícone de classe, coroa do líder, cinza offline e caveira morto conferem nas linhas e nas mini-janelas, e trocar de classe ou subir de nível atualiza sem reabrir a janela (FR-18, FR-19).
+- Reticências e dica do "Nome(Mapa)" completo; o próprio nome em outra cor (FR-20).
