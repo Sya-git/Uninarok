@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.Controls;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 using Uninarok.ClientData;
@@ -81,17 +80,6 @@ namespace Uninarok.World.UI
 
         internal HotbarModel Model => _model;
         internal HotbarView View => _view;
-
-        // D5: as teclas são posições físicas; o índice do binding é o do slot. Só o ChatBinder ainda usa (sai na T5.7).
-        internal static void MapKeys(InputAction action, KeyControl[] keys)
-        {
-            if (action == null) return;
-            foreach (InputControl control in action.controls)
-            {
-                int index = action.GetBindingIndexForControl(control);
-                if ((uint)index < (uint)keys.Length) keys[index] = control as KeyControl;
-            }
-        }
 
         void Start()
         {

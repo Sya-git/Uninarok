@@ -130,7 +130,7 @@
 - [x] **T5.6** [core] Trocar as teclas por `Keys.WasPressed` em `PartyBinder` (três ações) e `BasicInfoBinder` (`BasicInfo`); `BasicInfoBinder` refaz `SetShortcut` com `Keys.Label` no `Changed` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
   *Done when:* os casos de `PartyBinder` e `BasicInfoBinder` passam; o rótulo do botão da tela mostra a tecla nova.
 
-- [ ] **T5.7** [core] Trocar as teclas por `Keys.WasPressed` em `ChatBinder` (`EmoteList`, `Macros`, `RoomCreate`, `Macro(0..9)`, `ChatHeight`, `ChatHide`, `ChatPageUp`, `ChatPageDown`) e `OwnInput` (`Sit`); a ajuda de `/chat` e `/emotion` usa `Label(RoomCreate)` e `Label(EmoteList)` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
+- [x] **T5.7** [core] Trocar as teclas por `Keys.WasPressed` em `ChatBinder` (`EmoteList`, `Macros`, `RoomCreate`, `Macro(0..9)`, `ChatHeight`, `ChatHide`, `ChatPageUp`, `ChatPageDown`) e `OwnInput` (`Sit`); a ajuda de `/chat` e `/emotion` usa `Label(RoomCreate)` e `Label(EmoteList)` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
   *Done when:* os casos de chat e de sentar passam com tecla padrão e remapeada.
 
 - [ ] **T5.8** [core] Criar `OptionsWindowKeys` com `OptionsKeys.uxml`, `KeyRow.uxml` (template clonado, ação, tecla, botão **Mudar**) e as abas `tab-bars`, `tab-interface`, `tab-emotes` com `ScrollView`. Captura com `TryCapture` por frame, linha mostra "Pressione a tecla…", `Esc` cancela, `Reserved` mostra aviso de uma linha, `NeedsConfirmation` chama `Dialogs.Confirm("A tecla já é de <ação>. Trocar?")`; **Padrão** da aba com confirmação; só ações que existem na tabela. Criar `KeysWindowPlayTests` (plan §6). (FR-15, FR-16, FR-17)
