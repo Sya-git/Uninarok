@@ -208,7 +208,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 ## Fase 14 (F14): Opções de sussurro e Configurar Contatos (SPEC-0022 FR-11)
 
-- [ ] **T14.1** [core] Escrever em `ChatSoundTests` os casos das três opções: contato x não-contato (nome de `session.Friends.List`, sem diferenciar caixa), "alguém novo" (sem conversa aberta e não ouvido desde a entrada) com som uma vez, abrir sem som, padrão desligado, valores lembrados. Esqueleto das propriedades `OpenOnStrangerWhisper`, `OpenOnContactWhisper` e `NotifyOnWhisper` (lançam `NotImplementedException`); casos com `[Ignore("pending T14.2")]`. (FR-17)
+- [x] **T14.1** [core] Escrever em `ChatSoundTests` os casos das três opções: contato x não-contato (nome de `session.Friends.List`, sem diferenciar caixa), "alguém novo" (sem conversa aberta e não ouvido desde a entrada) com som uma vez, abrir sem som, padrão desligado, valores lembrados. Esqueleto das propriedades `OpenOnStrangerWhisper`, `OpenOnContactWhisper` e `NotifyOnWhisper` (lançam `NotImplementedException`); casos com `[Ignore("pending T14.2")]`. (FR-17)
   *Done when:* o arquivo compila e os casos novos aparecem como ignorados; os antigos seguem verdes.
 
 - [ ] **T14.2** [core] Implementar as três opções em `ChatBinder` e `PlayerPrefsChatPrefs` (chaves `Uninarok.chat.openWhisperStranger`, `Uninarok.chat.openWhisperContact`, `Uninarok.chat.notifyWhisper`, todas desligadas; `Uninarok.chat.openWhisper` não é lida, sem migração), o `OnWhispered` e o `HashSet` de "alguém novo" limpo em `WorldLeft`. Remover `ChatBinder.OpenOnWhisper`, ajustar `ChatSoundTests` e `ChatPlayFixture`; remover os `Ignore`. (FR-17)

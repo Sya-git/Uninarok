@@ -7,6 +7,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Audio.Testing;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.UI;
 
 namespace Uninarok.World.PlayTests
 {
@@ -108,6 +109,145 @@ namespace Uninarok.World.PlayTests
             yield return AddChat();
 
             Assert.IsTrue(OptionOn, "lembrada");
+        }
+
+        // ---- opções de sussurro (SPEC-0031 FR-17, plano §4.11; T14.1, código na T14.2) ----
+
+        const string Pending = "pending T14.2";
+
+        bool Option(string name) => (bool)GetMember(_chat, name);
+
+        void Set(string name, bool value) => SetMember(_chat, name, value);
+
+        // Lista de amigos de nomes dados (aid, cid, nome de 24 bytes).
+        void FriendsAre(params string[] names)
+        {
+            string body = string.Concat(names.Select((n, i) => Le((uint)(200000 + i)) + Le((uint)(300000 + i)) + Chars(n).PadRight(48, '0')));
+            _rig.Client.Deliver(new FRIEND_LIST(Hex(body)));
+        }
+
+        // Há janela de conversa aberta com o título "Conversa com <nome>".
+        bool IsOpen(string name) => UiTop.Query<UiWindow>().ToList().Any(w =>
+            w.name != null && w.name.StartsWith("chat.whisper.") && w.IsOpen &&
+            w.Query<Label>().ToList().Any(l => string.Equals(l.text, "Conversa com " + name, System.StringComparison.OrdinalIgnoreCase)));
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator WhisperOptions_AllStartOff_AndAreRemembered()
+        {
+            yield return InGameWithChat();
+            Assert.IsFalse(Option("OpenOnStrangerWhisper"), "FR-17");
+            Assert.IsFalse(Option("OpenOnContactWhisper"), "FR-17");
+            Assert.IsFalse(Option("NotifyOnWhisper"), "FR-17");
+
+            Set("OpenOnStrangerWhisper", true);
+            Set("OpenOnContactWhisper", true);
+            Set("NotifyOnWhisper", true);
+            yield return RemoveChat();
+            yield return AddChat();
+
+            Assert.IsTrue(Option("OpenOnStrangerWhisper"), "lembrada");
+            Assert.IsTrue(Option("OpenOnContactWhisper"), "lembrada");
+            Assert.IsTrue(Option("NotifyOnWhisper"), "lembrada");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator StrangerOption_OpensOnlyForANameOutsideTheFriendsList()
+        {
+            yield return InGameWithChat();
+            FriendsAre("Ana");
+            Set("OpenOnStrangerWhisper", true);
+
+            ReceiveWhisper("Ana", "oi");
+            yield return Frames(5);
+            Assert.IsFalse(IsOpen("Ana"), "contato não abre com a opção de não-contato");
+
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+            Assert.IsTrue(IsOpen("Bob"), "FR-17");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator ContactOption_OpensOnlyForAFriend_IgnoringCase()
+        {
+            yield return InGameWithChat();
+            FriendsAre("Ana");
+            Set("OpenOnContactWhisper", true);
+
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+            Assert.IsFalse(IsOpen("Bob"), "não-contato não abre com a opção de contato");
+
+            ReceiveWhisper("aNA", "oi");
+            yield return Frames(5);
+            Assert.IsTrue(IsOpen("aNA"), "FR-17: sem diferenciar caixa");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator Notify_PlaysOncePerNewPerson_WithoutOpeningTheWindow()
+        {
+            yield return InGameWithChat();
+            Set("NotifyOnWhisper", true);
+            _sounds.Clear();
+
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+            Assert.AreEqual(1, Clicks, "FR-17: alguém novo toca");
+            Assert.IsFalse(IsOpen("Bob"), "avisar não abre");
+
+            ReceiveWhisper("Bob", "de novo");
+            yield return Frames(5);
+            Assert.AreEqual(1, Clicks, "já ouvido desde a entrada: não toca de novo");
+
+            ReceiveWhisper("Cid", "oi");
+            yield return Frames(5);
+            Assert.AreEqual(2, Clicks, "outra pessoa nova toca");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator OpeningWithoutNotify_IsSilent()
+        {
+            yield return InGameWithChat();
+            Set("OpenOnStrangerWhisper", true);
+            _sounds.Clear();
+
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+
+            Assert.IsTrue(IsOpen("Bob"), "FR-17");
+            Assert.AreEqual(0, Clicks, "abrir sozinho não toca");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator OpeningWithNotify_PlaysOnce()
+        {
+            yield return InGameWithChat();
+            Set("OpenOnStrangerWhisper", true);
+            Set("NotifyOnWhisper", true);
+            _sounds.Clear();
+
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+            ReceiveWhisper("Bob", "de novo");
+            yield return Frames(5);
+
+            Assert.IsTrue(IsOpen("Bob"));
+            Assert.AreEqual(1, Clicks, "FR-17: uma vez, abrindo a janela");
+        }
+
+        [UnityTest, Ignore(Pending)]
+        public IEnumerator AllOff_WhisperIsSilentAndStaysClosed()
+        {
+            yield return InGameWithChat();
+            FriendsAre("Ana");
+            _sounds.Clear();
+
+            ReceiveWhisper("Ana", "oi");
+            ReceiveWhisper("Bob", "oi");
+            yield return Frames(5);
+
+            Assert.AreEqual(0, Clicks);
+            Assert.IsFalse(IsOpen("Ana"));
+            Assert.IsFalse(IsOpen("Bob"));
         }
 
         // ---- sala (FR-37) ----

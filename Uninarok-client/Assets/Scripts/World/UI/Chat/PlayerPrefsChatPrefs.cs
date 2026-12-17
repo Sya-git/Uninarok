@@ -13,6 +13,10 @@ namespace Uninarok.World.UI.Chat
         public const string HiddenKey = "Uninarok.chat.hidden";
         public const string TabsKey = "Uninarok.chat.tabs";
         public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
+        /// <summary>FR-17 (SPEC-0031): as três opções de sussurro; vêm desligadas.</summary>
+        public const string OpenWhisperStrangerKey = "Uninarok.chat.openWhisperStranger";
+        public const string OpenWhisperContactKey = "Uninarok.chat.openWhisperContact";
+        public const string NotifyWhisperKey = "Uninarok.chat.notifyWhisper";
         public const string MacrosKey = "Uninarok.chat.macros";
         public const string LockedKey = "Uninarok.chat.locked";
         /// <summary>FR-19: prefixo dos liga e desliga e volumes.</summary>

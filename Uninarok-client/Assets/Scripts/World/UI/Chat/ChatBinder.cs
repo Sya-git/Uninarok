@@ -114,6 +114,27 @@ namespace Uninarok.World.UI.Chat
             set => Prefs.OpenOnWhisper = value;
         }
 
+        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem não está na lista de amigos; vem desligada. Esqueleto (T14.2).</summary>
+        public bool OpenOnStrangerWhisper
+        {
+            get => throw new NotImplementedException();
+            set => throw new NotImplementedException();
+        }
+
+        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem está na lista de amigos; vem desligada. Esqueleto (T14.2).</summary>
+        public bool OpenOnContactWhisper
+        {
+            get => throw new NotImplementedException();
+            set => throw new NotImplementedException();
+        }
+
+        /// <summary>FR-17: toca o som de botão ao receber sussurro de alguém novo; vem desligada. Esqueleto (T14.2).</summary>
+        public bool NotifyOnWhisper
+        {
+            get => throw new NotImplementedException();
+            set => throw new NotImplementedException();
+        }
+
         /// <summary>O centro de som do jogo; os testes trocam por um falso.</summary>
         internal ISoundCentre Sounds
         {
