@@ -50,6 +50,10 @@ namespace Uninarok.World.UI.Social
         public Sprite BarMid;
         public Sprite BarRight;
 
+        // Fundo vazio da barra de botões: coluna de 1 x 20 do fundo de mesbtn_01, sem ícone nem divisória, esticada na
+        // horizontal à direita do último botão (sub-sprite do próprio asset; PLAN-0031 4.13, D18). Nulo: vale a cor lisa do USS.
+        public Sprite BarFill;
+
         // Barra de botões (PLAN-0031 4.5).
         public PartyButtonArt Agency;       // mesbtn_partymaster_01
         public PartyButtonArt Leaf;         // mesbtn_01
