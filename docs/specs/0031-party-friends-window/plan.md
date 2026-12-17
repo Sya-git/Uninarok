@@ -1,6 +1,6 @@
 # PLAN-0031: Grupo e amigos
 
-| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Referência normativa dos pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`.
