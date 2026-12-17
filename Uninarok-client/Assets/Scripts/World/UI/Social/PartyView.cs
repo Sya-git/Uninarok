@@ -18,13 +18,14 @@ namespace Uninarok.World.UI.Social
         const int MinColumns = 14, MaxColumns = 20, DefaultColumns = 14;
         const int MinRows = 3, MaxRows = 10, DefaultRows = 7;
         const int MaxMembers = 12;
-        const string LeaderClass = "party-row__mark--leader", OnlineClass = "party-row__mark--online",
+        const string OnlineClass = "party-row__mark--online",
             OfflineClass = "party-row__mark--offline", PlainMarkClass = "party-row__mark--plain";
 
         // Uma linha, reaproveitada por posição.
         sealed class Row
         {
             public VisualElement Root, Mark, Hp, Fill;
+            public PartyJobIcon Icon;
             public Label Name, Map, HpText;
             public int ShownHp = -1, ShownMaxHp = -1;
             public bool Online;
@@ -166,7 +167,9 @@ namespace Uninarok.World.UI.Social
                 row.Friend = null;
                 row.Name.text = member.Name;
                 row.Map.text = member.Map;
-                SetMark(row.Mark, member.Leader ? LeaderClass : null);
+                Show(row.Mark, false);
+                Show(row.Icon.Root, true);
+                row.Icon.Set(member.Job, member.Leader, member.Online, member.Dead);
                 SetHp(row, member.CharId != (uint)own && member.MaxHp > 0, member.Hp, member.MaxHp);
             }
 
@@ -188,6 +191,8 @@ namespace Uninarok.World.UI.Social
                 row.Member = null;
                 row.Friend = friend;
                 row.Name.text = friend.Name;
+                Show(row.Icon.Root, false);
+                Show(row.Mark, true);
                 SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass);
                 // Na linha de amigo o Party.uss esconde o HP; o estilo posto pela aba de grupo sai.
                 row.Hp.style.display = StyleKeyword.Null;
@@ -206,6 +211,7 @@ namespace Uninarok.World.UI.Social
                 {
                     Root = element,
                     Mark = element.Q("party-row-mark"),
+                    Icon = new PartyJobIcon(element.Q("party-icon"), _skin),
                     Name = element.Q<Label>("party-row-name"),
                     Map = element.Q<Label>("party-row-map"),
                     Hp = element.Q("party-row-hp"),
@@ -268,10 +274,9 @@ namespace Uninarok.World.UI.Social
             row.HpText.text = $"{hp}/{maxHp}";
         }
 
-        // state nulo: linha sem marca. A cor vem do Party.uss.
+        // Marca da linha de amigo (a de membro tem o PartyJobIcon). A cor vem do Party.uss.
         static void SetMark(VisualElement mark, string state)
         {
-            mark.EnableInClassList(LeaderClass, state == LeaderClass);
             mark.EnableInClassList(OnlineClass, state == OnlineClass);
             mark.EnableInClassList(OfflineClass, state == OfflineClass);
             mark.EnableInClassList(PlainMarkClass, state != null);

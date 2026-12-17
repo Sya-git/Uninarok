@@ -13,6 +13,7 @@ using Uninarok.Networking.Packets.In.Map;
 using Uninarok.UI;
 using Uninarok.Units;
 using Uninarok.World.UI;
+using Uninarok.World.UI.Social;
 using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
@@ -98,8 +99,100 @@ namespace Uninarok.World.PlayTests
 
             CollectionAssert.AreEqual(new[] { "One", BobName }, RowNames);
             Assert.AreEqual("geffen", Text(Row(BobName), "party-row-map"));
-            Assert.IsTrue(Row("One").Q("party-row-mark").ClassListContains("party-row__mark--leader"));
-            Assert.IsFalse(Row(BobName).Q("party-row-mark").ClassListContains("party-row__mark--leader"));
+            Assert.IsTrue(Shown(Row("One").Q("party-icon-crown")));
+            Assert.IsFalse(Shown(Row(BobName).Q("party-icon-crown")));
+        }
+
+        // ---- ícone, coroa, cinza e caveira (FR-18, FR-19) ----
+
+        static PartySkin Skin => Load<PartySkin>("Assets/Data/UI/PartySkin.asset");
+
+        static Sprite ArtOf(VisualElement row) => row.Q("party-icon-art").resolvedStyle.backgroundImage.sprite;
+
+        [UnityTest]
+        public IEnumerator Icon_EachRowShowsTheArtOfTheClass_AndTheLeaderHasTheCrown()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            Assert.IsTrue(Skin.TryGetJob(7, out PartyJobArt art));
+            Assert.IsNotNull(art.Alive);
+            Assert.AreSame(art.Alive, ArtOf(Row(BobName)));
+            Assert.AreSame(Skin.Crown, Row("One").Q("party-icon-crown").resolvedStyle.backgroundImage.sprite);
+
+            TwoMembers(ownLeader: false);
+            yield return Frames(5);
+            Assert.IsFalse(Shown(Row("One").Q("party-icon-crown")), "a coroa muda de linha");
+            Assert.IsTrue(Shown(Row(BobName).Q("party-icon-crown")));
+        }
+
+        [UnityTest]
+        public IEnumerator Icon_Offline_IsGreyOnlyOnTheArt_NotOnTheCrown()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers(bobOnline: false, ownLeader: false);
+            yield return Frames(5);
+
+            VisualElement bob = Row(BobName), own = Row("One");
+            Assert.IsTrue(bob.Q("party-icon").ClassListContains("party-icon--offline"));
+            Assert.IsFalse(own.Q("party-icon").ClassListContains("party-icon--offline"));
+            Assert.Greater(bob.Q("party-icon-art").resolvedStyle.filter.Count(), 0, "filter: grayscale no ícone offline");
+            Assert.AreEqual(0, own.Q("party-icon-art").resolvedStyle.filter.Count());
+            Assert.AreEqual(0, bob.Q("party-icon-crown").resolvedStyle.filter.Count(), "a coroa não fica cinza");
+        }
+
+        [UnityTest]
+        public IEnumerator Icon_Dead_ShowsTheSkull_AndReviveBringsTheClassBack()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Assert.IsTrue(Skin.TryGetJob(7, out PartyJobArt art));
+            Assert.IsNotNull(art.Dead);
+
+            _rig.Client.Deliver(new PARTY_MEMBER_DEAD(Hex(Le(BobId) + "01")));
+            yield return Frames(5);
+            Assert.AreSame(art.Dead, ArtOf(Row(BobName)));
+
+            _rig.Client.Deliver(new PARTY_MEMBER_DEAD(Hex(Le(BobId) + "00")));
+            yield return Frames(5);
+            Assert.AreSame(art.Alive, ArtOf(Row(BobName)));
+        }
+
+        [UnityTest]
+        public IEnumerator Icon_ChangeOfClass_UpdatesTheRowWithoutReopening()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Assert.IsTrue(Skin.TryGetJob(8, out PartyJobArt other));
+
+            _rig.Client.Deliver(new PARTY_MEMBER_JOB_LEVEL(Hex(Le(BobId) + Le16(8) + Le16(99))));
+            yield return Frames(5);
+            Assert.AreSame(other.Alive, ArtOf(Row(BobName)));
+        }
+
+        [UnityTest]
+        public IEnumerator Icon_ClassWithoutArt_IsAPlainSquare_WithOneWarning()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("classe 9999"));
+            _rig.Client.Deliver(new PARTY_MEMBER_JOB_LEVEL(Hex(Le(BobId) + Le16(9999) + Le16(50))));
+            yield return Frames(5);
+            _rig.Client.Deliver(new PARTY_MEMBER_JOB_LEVEL(Hex(Le(BobId) + Le16(9999) + Le16(51))));
+            yield return Frames(5);
+
+            Assert.IsTrue(Row(BobName).Q("party-icon-art").ClassListContains("party-icon--plain"));
+            Assert.IsNull(ArtOf(Row(BobName)));
         }
 
         [UnityTest]

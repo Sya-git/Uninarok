@@ -65,6 +65,34 @@
     background-color: rgb(170, 170, 170);
 }
 
+/* FR-18, FR-19: ícone da classe com a coroa do líder. Offline: cinza só no ícone, não na coroa. */
+.party-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+}
+
+.party-icon__art {
+    width: 24px;
+    height: 24px;
+}
+
+.party-icon__art.party-icon--plain {
+    background-color: rgb(170, 180, 200);
+}
+
+.party-icon--offline .party-icon__art {
+    filter: grayscale(100%);
+}
+
+.party-icon__crown {
+    position: absolute;
+    left: 0;
+    top: -3px;
+    display: none;
+}
+
 .party-row__info {
     flex-grow: 1;
     flex-shrink: 1;

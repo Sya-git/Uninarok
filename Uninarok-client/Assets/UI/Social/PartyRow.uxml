@@ -5,6 +5,10 @@
     <Style src="Party.uss" />
     <ui:VisualElement name="party-row" class="party-row">
         <ui:VisualElement name="party-row-mark" picking-mode="Ignore" class="party-row__mark" />
+        <ui:VisualElement name="party-icon" picking-mode="Ignore" class="party-icon">
+            <ui:VisualElement name="party-icon-art" picking-mode="Ignore" class="party-icon__art" />
+            <ui:VisualElement name="party-icon-crown" picking-mode="Ignore" class="party-icon__crown" />
+        </ui:VisualElement>
         <ui:VisualElement name="party-row-info" picking-mode="Ignore" class="party-row__info">
             <ui:VisualElement picking-mode="Ignore" class="party-row__line">
                 <ui:Label name="party-row-name" enable-rich-text="false" picking-mode="Ignore" class="party-row__name" />
