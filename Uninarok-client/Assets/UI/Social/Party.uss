@@ -557,6 +557,7 @@
 }
 
 /* FR-1, FR-23 (PLAN-0031 4.12): o ponto de 7 px em posição explícita, a 2 px da borda interna: fica no centro do círculo. */
+/* FR-17, FR-23 (PLAN-0031 4.13): cor do ponto igual à de .party-tab__mark (rgb(40, 70, 150)); repetida aqui, sem constante nova. */
 .party-config__choices .unity-radio-button__checkmark,
 .party-form__choices .unity-radio-button__checkmark {
     position: absolute;
@@ -566,6 +567,8 @@
     height: 7px;
     margin: 0;
     border-radius: 4px;
+    background-color: rgb(40, 70, 150);
+    -unity-background-image-tint-color: rgb(40, 70, 150);
 }
 
 .party-config__choices .unity-radio-button__text,
@@ -605,9 +608,12 @@
     padding: 0;
 }
 
+/* FR-17, FR-23 (PLAN-0031 4.13): marca na cor de .party-tab__mark (rgb(40, 70, 150)). */
 .party-contacts__toggle .unity-toggle__checkmark {
     width: 16px;
     height: 16px;
+    background-color: rgb(40, 70, 150);
+    -unity-background-image-tint-color: rgb(40, 70, 150);
 }
 
 .party-contacts__toggle .unity-toggle__text {

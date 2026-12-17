@@ -438,7 +438,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-17, FR-23: a bolinha dos rádios de Configurar Grupo e das marcas de Contatos tem a cor da bolinha das abas.
-        [Ignore("pending T18.7")]
         [UnityTest]
         public IEnumerator RadioCheckmark_UsesDotBlue()
         {
