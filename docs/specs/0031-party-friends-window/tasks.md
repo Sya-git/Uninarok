@@ -299,6 +299,19 @@ Plan §4.13. Rodar só os testes da própria tarefa. A ordem segue §4.13: teste
 - [ ] **T18.10** [core] Comparação visual e fechamento: montar o nosso render em escala 1 nos estados de amigos, grupo com dois membros, "Configurar Grupo", "Configurar Contatos" e mini-janelas, lado a lado com as capturas do original (1.png a 11.png, pasta da F11). Corrigir o que for defeito nosso dentro de plan §4.13; o que sair dele vai ao responsável como issue do plano. Os pares ficam fora do repositório. (FR-1, FR-4, FR-17, FR-21 a FR-24)
   *Done when:* existe um par para cada estado (caminho no relatório da tarefa), rodapé, botões, fundo, contorno, ponto e círculo conferem com o original, e nenhum arquivo novo entra no repositório.
 
+
+- [ ] **T18.11** [core] (corrige T18.7) Marcas de "Configurar Contatos": o `background-color` azul em `.party-contacts__toggle .unity-toggle__checkmark` pinta a caixa inteira (sem ✓, mesmo desmarcada). Tirar o `background-color` do toggle e manter só a tinta do ✓ (`-unity-background-image-tint-color: rgb(40, 70, 150)`), com a caixa branca; o rádio de "Configurar Grupo" segue como está. Ajustar `AssertDotBlue` em `RadioCheckmark_UsesDotBlue` para exigir a tinta (e o `background-color` só nos rádios). Registrar a correção em plan §4.13. (FR-17)
+  *Done when:* no render, a caixa desmarcada de Contatos é branca e vazia, a marcada mostra o ✓ azul-escuro, e `RadioCheckmark_UsesDotBlue` passa.
+
+- [ ] **T18.12** [core] (ajuste de T17.2 e T18.5) Pontas da barra de botões: a arte `btnbar_*` não dá as tampas arredondadas do original (esquerda e direita) e deixa uns 19 px brancos à direita do fundo. Comparar com `1.png` e `orig-bottom.png` e fazer a barra terminar como o original: fundo `BarFill` até uma ponta arredondada com borda (use as peças que existem; se nenhuma serve, medir e descrever em plan §4.13 a peça/USS escolhida, sem arte nova de fora). Se não houver arte que sirva, parar e reportar. (FR-21)
+  *Done when:* no par lado a lado, as duas pontas da barra e o fundo à direita do último botão conferem com o original, e `Bar_Fill_CoversRightOfLastButton` e `Bar_Buttons_AreNativeSizeAndAdjacent` passam.
+
+- [ ] **T18.13** [core] (ajuste de T18.6) Cores das barras de HP do original, medidas em `3.png` e `7.png`: contorno `rgb(16, 24, 156)`, fundo vazio `rgb(66, 66, 66)`, enchimento `rgb(16, 239, 33)` (linha do grupo e mini-janela; o cinza do offline continua). Atualizar plan §4.13 e `HpBars_HaveOneRoundBorder` (a verificação passa a ser a cor azul do contorno, borda 1 px e medidas 60x5 e 64x5), sem remover verificações. (FR-4, FR-24)
+  *Done when:* no render as barras têm contorno azul, fundo `rgb(66,66,66)` e enchimento `rgb(16,239,33)`, e `HpBars_HaveOneRoundBorder` e os testes de razão do fill passam.
+
+- [ ] **T18.14** [core] (ajuste de T18.8) X e "-" no tamanho do original, medido em `1.png`: círculos de 9 px com 14 px entre os centros, a cerca de 5 px da borda direita, com o glifo azul-escuro e pequeno. Ajustar `.ui-window__button--text` em `Window.uss` (e a margem da barra de título só para quem usa `TextButtons`), atualizar plan §4.13 e `TitleButtons_AreCircles` (borda 1 px, raio >= 4, azul-escuro, 9 px), sem tocar nas outras janelas. (FR-1, FR-17, FR-23)
+  *Done when:* no par lado a lado, X e "-" têm o tamanho, o espaçamento e a posição do original, e `TitleButtons_AreCircles`, `UiWindowPlayTests` e `UiSkinPlayTests` passam.
+
 ---
 
 ## Acceptance by the owner (not tasks)
