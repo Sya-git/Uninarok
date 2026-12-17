@@ -130,10 +130,13 @@
     height: 5px;
 }
 
+/* T18.6 (FR-4): contorno de 1 px escuro; a medida externa continua 60x5 e o fill ocupa o interior (58x3). */
 .party-row__hp-bar {
     width: 60px;
     height: 5px;
     background-color: rgb(80, 80, 80);
+    border-width: 1px;
+    border-color: rgb(20, 20, 20);
 }
 
 .party-row__hp-fill {
@@ -648,6 +651,7 @@
     text-shadow: 1px 1px 0 rgb(0, 0, 0);
 }
 
+/* T18.6 (FR-24): contorno de 1 px escuro; a medida externa continua 64x5 e o fill ocupa o interior (62x3). */
 .party-mini__hp {
     position: absolute;
     left: 35px;
@@ -655,6 +659,8 @@
     width: 64px;
     height: 5px;
     background-color: rgb(80, 80, 80);
+    border-width: 1px;
+    border-color: rgb(20, 20, 20);
 }
 
 .party-mini__hp-fill {

@@ -401,7 +401,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-4, FR-24: contorno de 1 px, escuro, nas barras de HP da linha e da mini-janela.
-        [Ignore("pending T18.6")]
         [UnityTest]
         public IEnumerator HpBars_HaveOneRoundBorder()
         {
@@ -711,7 +710,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Shown(row.Q("party-row-hp")));
             Assert.AreEqual(60f, row.Q("party-row-hp-bar").layout.width, 1f);
             Assert.AreEqual(5f, row.Q("party-row-hp-bar").layout.height, 1f);
-            Assert.AreEqual(0.3f, row.Q("party-row-hp-fill").layout.width / row.Q("party-row-hp-bar").layout.width, 0.05f);
+            Assert.AreEqual(0.3f, row.Q("party-row-hp-fill").layout.width / InteriorWidth(row.Q("party-row-hp-bar")), 0.05f);
             Assert.AreEqual("30/100", Text(row, "party-row-hp-text"));
         }
 
@@ -729,7 +728,7 @@ namespace Uninarok.World.PlayTests
             VisualElement own = Row("One");
             Assert.IsTrue(Shown(own.Q("party-row-hp")));
             Assert.AreEqual("40/80", Text(own, "party-row-hp-text"));
-            Assert.AreEqual(0.5f, own.Q("party-row-hp-fill").layout.width / own.Q("party-row-hp-bar").layout.width, 0.05f);
+            Assert.AreEqual(0.5f, own.Q("party-row-hp-fill").layout.width / InteriorWidth(own.Q("party-row-hp-bar")), 0.05f);
 
             status.Hp = 20;
             yield return Frames(5);
@@ -813,6 +812,10 @@ namespace Uninarok.World.PlayTests
                 row.SendEvent(leave);
             }
         }
+
+        // T18.6: largura do interior de uma barra com contorno (a largura externa menos as duas bordas).
+        static float InteriorWidth(VisualElement bar) =>
+            bar.layout.width - bar.resolvedStyle.borderLeftWidth - bar.resolvedStyle.borderRightWidth;
 
         string TipShown()
         {
