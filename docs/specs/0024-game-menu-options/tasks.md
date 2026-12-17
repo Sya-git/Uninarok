@@ -139,7 +139,7 @@
 - [x] **T5.9** [core] Acrescentar a `GameOptionsBinder` o atalho `Options` (`Alt+O`) para abrir e fechar a janela de jogo (FR-18), e ligar `open-keys` do menu. Em `BasicInfo`, `Register(Options, ...)` e `Register(Shortcuts, ...)` (plan §4.10). Criar `AltOptionsPlayTests`. Acrescentar o caso do `Options` a `ConsumerKeyTests`. (FR-18, FR-2)
   *Done when:* `AltOptionsPlayTests` passa: `Alt+O` abre e fecha; o botão da tela e o atalho abrem a mesma janela.
 
-- [ ] **T5.10** [quick] Retirar do `.inputactions` as ações que já têm consumidor remapeado (plan §4.8, §7), depois que o último consumidor (T5.7) estiver pronto. `World/Menu`, `AttackModifier`, `TurnModifier`, `Walk`, `SkillCancel`, `Position`, `Dialog*` e `Enter` ficam. (FR-15)
+- [x] **T5.10** [quick] Retirar do `.inputactions` as ações que já têm consumidor remapeado (plan §4.8, §7), depois que o último consumidor (T5.7) estiver pronto. `World/Menu`, `AttackModifier`, `TurnModifier`, `Walk`, `SkillCancel`, `Position`, `Dialog*` e `Enter` ficam. (FR-15)
   *Done when:* busca pelos nomes removidos no projeto não acha referência, o projeto compila e `KeyBindingsTests` segue verde.
 
 ## Fase 6: Fechamento
