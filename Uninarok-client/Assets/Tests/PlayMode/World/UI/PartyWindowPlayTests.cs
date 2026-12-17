@@ -463,22 +463,25 @@ namespace Uninarok.World.PlayTests
             foreach (RadioButton radio in config.Query<RadioButton>().ToList())
             {
                 if (!radio.value) continue;
-                AssertDotBlue(radio.Q(className: "unity-radio-button__checkmark"), "rádio " + radio.text);
+                AssertDotBlue(radio.Q(className: "unity-radio-button__checkmark"), "rádio " + radio.text, true);
                 radios++;
             }
             foreach (Toggle toggle in contacts.Query<Toggle>().ToList())
             {
-                AssertDotBlue(toggle.Q(className: "unity-toggle__checkmark"), "marca " + toggle.name);
+                // Marcas de Contatos: só a tinta do ✓ é azul; a caixa não pode ser pintada de azul.
+                VisualElement mark = toggle.Q(className: "unity-toggle__checkmark");
+                AssertDotBlue(mark, "marca " + toggle.name, false);
+                Assert.AreNotEqual(DotBlue, (Color32)mark.resolvedStyle.backgroundColor, "marca " + toggle.name + ": a caixa não é azul");
                 toggles++;
             }
             Assert.AreEqual(3, radios, "um rádio marcado em cada bloco");
             Assert.AreEqual(3, toggles, "as três marcas de Contatos");
         }
 
-        static void AssertDotBlue(VisualElement mark, string what)
+        static void AssertDotBlue(VisualElement mark, string what, bool backgroundToo)
         {
             Assert.IsNotNull(mark, what + ": sem checkmark");
-            Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.backgroundColor, what + ": cor de fundo");
+            if (backgroundToo) Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.backgroundColor, what + ": cor de fundo");
             Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.unityBackgroundImageTintColor, what + ": tinta da imagem");
         }
 
