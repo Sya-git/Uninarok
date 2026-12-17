@@ -46,7 +46,7 @@
 
 ## Fase 2: Opções de jogo, áudio e comandos
 
-- [ ] **T2.1** [core] Escrever `GameOptionsTests`, `GameCommandsOptionsTests` e `OwnSkillUseNoShiftTests` com `[Ignore]` (plan §6). (FR-8, FR-9, FR-10, FR-12, FR-13, FR-14)
+- [x] **T2.1** [core] Escrever `GameOptionsTests`, `GameCommandsOptionsTests` e `OwnSkillUseNoShiftTests` com `[Ignore]` (plan §6). (FR-8, FR-9, FR-10, FR-12, FR-13, FR-14)
   *Done when:* os três arquivos existem, compilam e os casos aparecem como ignorados.
 
 - [ ] **T2.2** [quick] Criar os enums `SoundChannel` (em `Audio/Data/`), `GameOption` e a interface `IGameOptionsPrefs`, com os valores do plan §4.3 e §4.4. (FR-8, FR-12)
