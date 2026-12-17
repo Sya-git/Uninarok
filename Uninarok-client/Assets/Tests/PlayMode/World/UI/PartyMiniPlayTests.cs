@@ -68,6 +68,20 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(PickingMode.Ignore, mini.Q("party-mini-text").pickingMode, "os filhos não pegam ponteiro");
         }
 
+        // FR-24 (T17.4): com a imagem de fundo a mini-janela é translúcida (o background-color do USS sai).
+        [UnityTest]
+        public IEnumerator Add_WithTheSkinImage_HasATransparentBackgroundColor()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+
+            VisualElement mini = Minis[0];
+            Assert.IsNotNull(mini.resolvedStyle.backgroundImage.sprite, "a imagem MiniBackground");
+            Assert.IsTrue(mini.ClassListContains("party-mini--skinned"));
+            Assert.AreEqual(0f, mini.resolvedStyle.backgroundColor.a, 0.001f, "sem cor de fundo");
+        }
+
         [UnityTest]
         public IEnumerator Add_OwnMember_Works()
         {

@@ -333,6 +333,11 @@ namespace Uninarok.World.PlayTests
             Assert.AreSame(art.Alive, ArtOf(Row(BobName)));
             Assert.AreSame(Skin.Crown, Row("One").Q("party-icon-crown").resolvedStyle.backgroundImage.sprite);
 
+            // FR-4 (T17.4): a coroa fica 8 px acima do topo do ícone.
+            VisualElement crown = Row("One").Q("party-icon-crown");
+            Assert.AreEqual(-8f, crown.layout.y, 0.5f, "posição da coroa");
+            Assert.AreEqual(-8f, crown.resolvedStyle.top, 0.5f);
+
             TwoMembers(ownLeader: false);
             yield return Frames(5);
             Assert.IsFalse(Shown(Row("One").Q("party-icon-crown")), "a coroa muda de linha");

@@ -255,7 +255,7 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - [x] **T17.3** [core] Rádios com ponto centralizado: `party-tab__mark` nas abas (UXML, USS, `PartyView`), e o `checkmark` dos rádios de "Configurar Grupo" e do formulário em posição explícita. (FR-1, FR-23)
   *Done when:* um teste mede que o centro do ponto coincide com o do círculo (até 0,5 px) nas abas e em "Configurar Grupo", e as abas mostram o ponto só na escolhida.
 
-- [ ] **T17.4** [core] Coroa em -8 px e mini-janela translúcida (`party-mini--skinned`, sem `background-color`). (FR-4, FR-24)
+- [x] **T17.4** [core] Coroa em -8 px e mini-janela translúcida (`party-mini--skinned`, sem `background-color`). (FR-4, FR-24)
   *Done when:* `PartyMiniPlayTests` confere que o fundo da mini-janela é transparente com a imagem, e `PartyWindowPlayTests` a nova posição da coroa.
 
 - [ ] **T17.5** [core] "Configurar Grupo" e "Configurar Contatos" fecham com a janela de grupo e amigos, e ao trocar de aba (plan §4.12); `Alt+P` com a janela fechada segue abrindo só a configuração. (FR-17, FR-23)

@@ -73,7 +73,7 @@
 .party-icon__crown {
     position: absolute;
     left: 2px;
-    top: -5px;
+    top: -8px;
     display: none;
 }
 
@@ -585,6 +585,11 @@
     width: 151px;
     height: 37px;
     background-color: rgba(30, 40, 60, 0.75);
+}
+
+/* FR-24 (PLAN-0031 4.12): com a imagem MiniBackground a translucidez vem dela; o fundo do estilo sem imagem sai. */
+.party-mini--skinned {
+    background-color: rgba(0, 0, 0, 0);
 }
 
 .party-mini .party-icon {

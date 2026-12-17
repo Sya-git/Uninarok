@@ -201,7 +201,10 @@ namespace Uninarok.World.UI.Social
             element.AddToClassList(BlocksWorldClass);
             if (_style != null) element.styleSheets.Add(_style);
             if (_skin != null && _skin.MiniBackground != null)
+            {
                 element.style.backgroundImage = new StyleBackground(_skin.MiniBackground);
+                element.AddToClassList("party-mini--skinned");   // sem o background-color: a translucidez é da imagem
+            }
 
             var mini = new Mini
             {
