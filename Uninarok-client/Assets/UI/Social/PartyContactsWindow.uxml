@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0031 FR-17, FR-22 (PLAN-0031 4.10): a janela "Configurar Contatos" (280 x ~95), dentro de uma UiWindow. Três
+         marcas de 16 px, só o X para fechar: cada marca vale na hora. -->
+    <Style src="Party.uss" />
+    <ui:VisualElement name="party-contacts-form" class="party-contacts">
+        <ui:Toggle name="party-contacts-stranger" text="Abrir Chat particular entre não-contatos" focusable="false" class="party-contacts__toggle" />
+        <ui:Toggle name="party-contacts-contact" text="Abrir Chat particular entre contatos" focusable="false" class="party-contacts__toggle" />
+        <ui:Toggle name="party-contacts-notify" text="Avisar quando receber um Chat particular" focusable="false" class="party-contacts__toggle" />
+    </ui:VisualElement>
+</ui:UXML>

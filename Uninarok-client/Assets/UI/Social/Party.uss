@@ -1,0 +1,645 @@
+/* SPEC-0031 FR-1, FR-4, FR-7, FR-8, FR-11, FR-17 (PLAN-0031 4.5): a janela de grupo e amigos e os formulários dela. Medidas
+   em pixels de escala 1. A largura da janela e a altura da lista mudam no código. As classes --plain são o estilo sem a imagem;
+   os botões usam o .ui-button de Window.uss. */
+
+/* ---- corpo ---- */
+.party-body {
+    width: 280px;
+}
+
+.party-area {
+    overflow: hidden;
+}
+
+/* Porings do fundo da aba de amigos: atrás da lista, sem pegar ponteiro, cortados pela área. */
+.party-friend-art {
+    position: absolute;
+    display: none;
+}
+
+.party-friend-art--top {
+    right: 14px;
+    top: 25px;
+}
+
+.party-friend-art--bottom {
+    right: 5px;
+    bottom: 6px;
+}
+
+.party-list {
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 231px;              /* sete linhas de 33 */
+}
+
+/* T17.6: a coroa do líder sai 8 px acima da linha; sem folga a primeira linha a tem cortada pelo topo da lista (2,25 px).
+   O recuo de 3 px desce as linhas e mostra a coroa inteira, como no original; o preço é 3 px a mais de rolagem. */
+.party-list .unity-scroll-view__content-container {
+    padding-top: 3px;
+}
+
+/* ---- linha ---- */
+/* Membro: 33 de altura; amigo: 23. Os filhos ficam em posição absoluta, nas medidas do original (PLAN-0031 4.5). */
+.party-row {
+    flex-shrink: 0;
+    height: 33px;
+}
+
+.party-row--friend {
+    height: 23px;
+}
+
+.party-row:hover {
+    background-color: rgb(205, 220, 245);
+}
+
+/* FR-18, FR-19: ícone da classe com a coroa do líder. Offline: cinza só no ícone, não na coroa. */
+.party-icon {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    width: 25px;
+    height: 25px;
+}
+
+.party-icon__art {
+    width: 25px;
+    height: 25px;
+}
+
+.party-icon__art.party-icon--plain {
+    background-color: rgb(170, 180, 200);
+}
+
+.party-icon--offline .party-icon__art {
+    filter: grayscale(100%);
+}
+
+.party-icon__crown {
+    position: absolute;
+    left: 2px;
+    top: -8px;
+    display: none;
+}
+
+/* FR-4, FR-20: "Lv.N" em x 37 e "Nome(Mapa)" em seguida, cortado com reticências antes de x 252. */
+.party-row__line {
+    position: absolute;
+    left: 37px;
+    right: 28px;
+    top: 3px;
+    height: 17px;
+    flex-direction: row;
+    align-items: center;
+    overflow: hidden;
+}
+
+.party-row__level,
+.party-row__name,
+.party-row__map,
+.party-row__hp-text {
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(0, 0, 0);
+    white-space: nowrap;
+}
+
+.party-row__level {
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
+.party-row__name,
+.party-row__map {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* HP: barra 60x5 em (48, 24); "atual/máximo" em x 114, 9px. */
+.party-row__hp {
+    position: absolute;
+    left: 48px;
+    top: 24px;
+    width: 60px;
+    height: 5px;
+}
+
+.party-row__hp-bar {
+    width: 60px;
+    height: 5px;
+    background-color: rgb(80, 80, 80);
+}
+
+.party-row__hp-fill {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(60, 190, 80);
+}
+
+.party-row__hp-text {
+    position: absolute;
+    left: 66px;
+    top: -4px;
+    font-size: 9px;
+}
+
+/* Selo ME/ON/OFF 26x11 em x 220, y 19 (preso à direita quando a janela é mais larga). Sem a imagem, vale o texto. */
+.party-row__badge {
+    position: absolute;
+    right: 34px;
+    top: 19px;
+    width: 26px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+}
+
+.party-row__badge--plain.party-row__badge--me {
+    background-color: rgb(40, 70, 150);
+}
+
+.party-row__badge--plain.party-row__badge--on {
+    background-color: rgb(60, 150, 100);
+}
+
+.party-row__badge--plain.party-row__badge--off {
+    background-color: rgb(140, 140, 140);
+}
+
+/* FR-8: linha de amigo, só o nome (x 28, 11px). */
+.party-row--friend .party-icon,
+.party-row--friend .party-row__level,
+.party-row--friend .party-row__map,
+.party-row--friend .party-row__hp,
+.party-row--friend .party-row__badge {
+    display: none;
+}
+
+.party-row--friend .party-row__line {
+    left: 28px;
+    top: 4px;
+}
+
+.party-row--friend .party-row__name {
+    font-size: 11px;
+    -unity-font-style: normal;
+}
+
+/* FR-8, FR-20: cores tiradas das capturas do original (amostra de pixels). Nível em cinza-azulado escuro; nome e mapa do
+   membro em verde azulado, e em azul escuro o do próprio jogador. */
+.party-row__level {
+    color: rgb(49, 57, 74);
+}
+
+.party-row__name,
+.party-row__map {
+    color: rgb(0, 123, 123);
+}
+
+.party-row--own .party-row__name,
+.party-row--own .party-row__map {
+    color: rgb(8, 49, 123);
+}
+
+/* FR-8: amigo offline em preto; online em destaque, alternando azul escuro e verde azulado por linha. */
+.party-row--friend .party-row__name {
+    color: rgb(0, 0, 0);
+}
+
+.party-row--online .party-row__name {
+    -unity-font-style: bold;
+    color: rgb(8, 49, 123);
+}
+
+.party-row--online.party-row--alt .party-row__name {
+    color: rgb(0, 123, 123);
+}
+
+/* FR-4: offline em cinza. */
+.party-row--offline .party-row__level,
+.party-row--offline .party-row__name,
+.party-row--offline .party-row__map,
+.party-row--offline .party-row__hp-text {
+    color: rgb(140, 140, 140);
+}
+
+/* FR-8: a linha clicada, de amigo ou de membro, em azul claro com texto preto. */
+.party-row.party-row--selected {
+    background-color: rgb(115, 156, 239);
+}
+
+.party-row.party-row--selected .party-row__level,
+.party-row.party-row--selected .party-row__name,
+.party-row.party-row--selected .party-row__map {
+    color: rgb(0, 0, 0);
+}
+
+/* FR-20: a dica (o mesmo desenho do da barra de atalhos). */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
+}
+
+.party-row--offline .party-row__hp-fill {
+    background-color: rgb(170, 170, 170);
+}
+
+/* ---- rodapé ---- */
+.party-footer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Rádios "Amigo" e "Grupo": o círculo é do USS. */
+.party-tab {
+    position: absolute;
+    top: 3px;
+    height: 15px;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.party-tab--friends {
+    left: 6px;
+    width: 56px;
+}
+
+.party-tab--party {
+    left: 66px;
+    width: 56px;
+}
+
+/* O círculo é sempre branco, de 13 px com borda de 1 px; o ponto (party-tab__mark, 7 px em 2, 2) só aparece na aba escolhida. */
+.party-tab__dot {
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    margin-right: 4px;
+    border-width: 1px;
+    border-radius: 7px;
+    border-color: rgb(90, 110, 150);
+    background-color: rgb(255, 255, 255);
+}
+
+.party-tab__mark {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background-color: rgb(40, 70, 150);
+    display: none;
+}
+
+.party-tab--selected .party-tab__mark {
+    display: flex;
+}
+
+.party-tab__text {
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+    -unity-text-align: middle-left;
+}
+
+.party-count-label {
+    position: absolute;
+    left: 175px;
+    top: 3px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(0, 0, 0);
+}
+
+.party-count {
+    position: absolute;
+    left: 216px;
+    top: 3px;
+    width: 40px;
+    height: 14px;
+    margin: 0;
+    padding: 0;
+    font-size: 10px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(40, 40, 50);
+    -unity-text-align: middle-center;
+}
+
+/* ---- barra de botões (FR-21, FR-22): 22 de altura, o primeiro botão em x 6; cada aba tem a sua ---- */
+.party-bar {
+    flex-direction: row;
+    align-items: center;
+    height: 22px;
+    padding-left: 6px;
+}
+
+/* Com as peças btnbar_* (21 de altura, de borda a borda), os botões ficam sobre elas. */
+.party-bar--skinned {
+    height: 21px;
+}
+
+.party-bar__button {
+    position: relative;
+    flex-shrink: 0;
+    width: 26px;
+    height: 20px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0 2px 0 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.party-bar__button:hover,
+.party-bar__button:active {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* Sem a imagem do PartySkin: um quadrado liso. */
+.party-bar__button--plain {
+    background-color: rgb(235, 235, 235);
+    border-width: 1px;
+    border-color: rgb(130, 130, 130);
+}
+
+.party-bar__button--plain:hover,
+.party-bar__button--plain:active {
+    background-color: rgb(235, 235, 235);
+}
+
+.party-bar__button--plain.party-lock--on {
+    background-color: rgb(250, 190, 120);
+}
+
+/* Desabilitado: com _disable, a imagem dele cobre o botão; sem, o botão fica cinza e esmaecido (--gray). */
+.party-bar__disabled-art {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+}
+
+.party-bar__button--disabled .party-bar__disabled-art {
+    display: flex;
+}
+
+.party-bar__button--disabled.party-bar__button--gray {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.party-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.party-resize--plain {
+    background-color: rgb(160, 170, 190);
+}
+
+/* ---- formulários (Criar e Opções) ---- */
+.party-form {
+    width: 260px;
+    padding: 3px 0;
+}
+
+.party-form__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 6px;
+}
+
+/* O formulário dentro da aba de grupo (sem grupo): ocupa a área no lugar da lista. */
+.party-form--inline {
+    width: auto;
+    display: none;
+}
+
+.party-form__row--end {
+    justify-content: flex-end;
+}
+
+.party-form__label {
+    flex-shrink: 0;
+    width: 48px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+.party-form__field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+
+.party-form__choices .unity-radio-button-group__container {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.party-form__choices .unity-radio-button {
+    margin: 0 8px 0 0;
+}
+
+.party-form__choices .unity-radio-button__text {
+    font-size: 11px;
+    color: rgb(0, 0, 0);
+}
+
+/* A classe party-form-window vai na UiWindow do formulário, para o botão ficar à direita do rodapé. */
+.party-form-window .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}
+
+/* ---- Configurar Grupo (FR-7, FR-23): 280 de largura, três blocos de rádios ---- */
+.party-config {
+    width: 280px;
+    min-height: 208px;
+    padding: 4px 0;
+}
+
+.party-config__title {
+    margin: 4px 8px 2px 8px;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.party-config__choices {
+    margin: 0 8px 0 14px;
+}
+
+.party-config__choices .unity-radio-button {
+    margin: 2px 0;
+}
+
+.party-config__choices .unity-radio-button__text {
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+/* O original usa rádios de 13 px; o do tema tem 24. */
+.party-config__choices .unity-radio-button__checkmark-background,
+.party-form__choices .unity-radio-button__checkmark-background {
+    width: 13px;
+    height: 13px;
+    border-width: 1px;
+    border-radius: 7px;
+}
+
+/* FR-1, FR-23 (PLAN-0031 4.12): o ponto de 7 px em posição explícita, a 2 px da borda interna: fica no centro do círculo. */
+.party-config__choices .unity-radio-button__checkmark,
+.party-form__choices .unity-radio-button__checkmark {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 7px;
+    height: 7px;
+    margin: 0;
+    border-radius: 4px;
+}
+
+.party-config__choices .unity-radio-button__text,
+.party-form__choices .unity-radio-button__text {
+    height: 16px;
+    margin: 0 0 0 4px;
+    padding: 0;
+    -unity-text-align: middle-left;
+}
+
+.party-config__choices .unity-radio-button__input,
+.party-form__choices .unity-radio-button__input {
+    height: 16px;
+    align-items: center;
+}
+
+.party-config__choices .unity-radio-button:disabled .unity-radio-button__text {
+    color: rgb(110, 110, 110);
+}
+
+.party-config-window .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}
+
+/* ---- Configurar Contatos (FR-17): três marcas de 16 px, só o X ---- */
+.party-contacts {
+    width: 280px;
+    padding: 4px 8px;
+}
+
+.party-contacts__toggle {
+    height: 16px;
+    margin: 0;
+    padding: 0;
+}
+
+.party-contacts__toggle .unity-toggle__checkmark {
+    width: 16px;
+    height: 16px;
+}
+
+.party-contacts__toggle .unity-toggle__text {
+    margin: 0 0 0 4px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+/* ---- Mini-janela de grupo (FR-24, PLAN-0031 4.9): 151 x 37; ícone em (5, 6), texto em (35, 5), barra 64x5 em (35, 26) ---- */
+.party-mini {
+    position: absolute;
+    width: 151px;
+    height: 37px;
+    background-color: rgba(30, 40, 60, 0.75);
+}
+
+/* FR-24 (PLAN-0031 4.12): com a imagem MiniBackground a translucidez vem dela; o fundo do estilo sem imagem sai. */
+.party-mini--skinned {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.party-mini .party-icon {
+    left: 5px;
+    top: 6px;
+}
+
+.party-mini__text {
+    position: absolute;
+    left: 35px;
+    top: 5px;
+    right: 4px;
+    height: 17px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 0 rgb(0, 0, 0);
+}
+
+.party-mini__hp {
+    position: absolute;
+    left: 35px;
+    top: 26px;
+    width: 64px;
+    height: 5px;
+    background-color: rgb(80, 80, 80);
+}
+
+.party-mini__hp-fill {
+    width: 100%;
+    height: 100%;
+    background-color: rgb(60, 190, 80);
+}
+
+/* Offline fica na tela, em cinza (o ícone cinza vem de party-icon--offline). */
+.party-mini--offline .party-mini__text {
+    color: rgb(170, 170, 170);
+}
+
+.party-mini--offline .party-mini__hp-fill {
+    background-color: rgb(170, 170, 170);
+}

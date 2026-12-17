@@ -264,5 +264,39 @@ namespace Uninarok.Networking.Tests
             AssertDeclared<STATUS_VALUE>(0x0141, 14);
             AssertDeclared<CONFIG_NOTIFY>(0x02DA, 3);
         }
+
+        // SPEC-0031 FR-2, FR-3, FR-4 (plano 4.1, T1.1): pacotes de entrada do grupo, achados pelo ID.
+        [TestCase(0x0AE4, 89)]
+        [TestCase(0x0AE5, -1)]
+        public void PartyMemberPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        // SPEC-0031 FR-2, FR-3, FR-6, FR-7, FR-12 (plano 4.1, T1.5): pedidos do grupo, achados pelo ID.
+        [TestCase(0x01E8, 28)]
+        [TestCase(0x02C4, 26)]
+        [TestCase(0x02C7, 7)]
+        [TestCase(0x0100, 2)]
+        [TestCase(0x0103, 30)]
+        [TestCase(0x07D7, 8)]
+        [TestCase(0x07DA, 6)]
+        [TestCase(0x0108, -1)]
+        public void PartyRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
+
+        // SPEC-0031 FR-8, FR-10 (plano 4.1, T1.7): pacotes de amizade, achados pelo ID.
+        [TestCase(0x0201, -1)]
+        [TestCase(0x0206, 35)]
+        [TestCase(0x0207, 34)]
+        [TestCase(0x0209, 36)]
+        [TestCase(0x020A, 10)]
+        public void FriendPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        [TestCase(0x0202, 26)]
+        [TestCase(0x0203, 10)]
+        [TestCase(0x0208, 14)]
+        public void FriendRequestPackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, false);
+
+        // SPEC-0031 FR-18, FR-19 (plano 4.1, T9.1): classe, nível e morte de um membro, achados pelo ID.
+        [TestCase(0x0ABD, 10)]
+        [TestCase(0x0AB2, 7)]
+        public void PartyMemberStatePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
     }
 }

@@ -18,9 +18,9 @@ Os comandos, de jogo e de dev, são digitados no campo de mensagem do chat (SPEC
 | `@name args` | Um comando de servidor Hercules, também uma funcionalidade do jogo; a linha é enviada como mensagem de chat (SPEC-0010 FR-20). Exige um personagem em jogo. Ainda não documentado comando a comando: vale a lista do próprio servidor. |
 | `#name args` | Igual a `@`, para os comandos `#` do servidor. |
 
-### 1.2 Comandos de cliente do jogo (SPEC-0010 e SPEC-0022; toda build)
+### 1.2 Comandos de cliente do jogo (SPEC-0010, SPEC-0022 e SPEC-0031; toda build)
 
-Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`), os de sala (`/chat`, `/q`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
+Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/doridori`, `/bangbang`, `/bingbing`), os de ignorados (`/ex`, `/in`, `/exall`, `/inall`), o de modo do chat (`/bm`), os de grupo (`/organize`, `/invite`, `/leave`), os de sala (`/chat`, `/q`) e os de informação (`/where`, `/who`, `/help`) são registrados no chat (`ChatCommands`, SPEC-0022). As linhas planned ainda não respondem no chat.
 
 | Comando | Faz | Status |
 |---|---|---|
@@ -46,6 +46,9 @@ Estes são comandos de jogo, não ferramentas de dev. Os de ação (`/sit`, `/do
 | `/chat` | Abre a criação de sala de chat, a mesma janela de `Alt+C` (SPEC-0022 FR-23); dentro de uma sala não abre. | implemented (toda build) |
 | `/q` | Sai da sala de chat (SPEC-0022 FR-28); fora de uma, nada faz. | implemented (toda build) |
 | `/savechat` | Salva a aba atual, sem marcação, em `<persistentDataPath>/chat/chat-yyyyMMdd-HHmmss.txt` e mostra o caminho no chat; falha de escrita vira linha de erro (SPEC-0022 FR-30). | implemented (toda build) |
+| `/organize <nome>` | Cria um grupo com esse nome, com coleta de itens "cada um" e divisão "individual"; o nome é todo o resto da linha. Sem nome, mostra o uso (SPEC-0031 FR-13). | implemented (toda build) |
+| `/invite <nome>` | Convida o jogador com esse nome para o grupo; sem nome, mostra o uso (SPEC-0031 FR-13). | implemented (toda build) |
+| `/leave` | Sai do grupo, sem pedir confirmação (SPEC-0031 FR-13). | implemented (toda build) |
 
 ### 1.3 Personagem próprio, apenas dev (SPEC-0010)
 

@@ -148,6 +148,13 @@ namespace Uninarok.Networking.Tests
                 // SPEC-0027
                 PacketIds.STATUS_INITIAL, PacketIds.STATUS_UP_ACK, PacketIds.STATUS_COST, PacketIds.STATUS_VALUE,
                 PacketIds.ARROW_EQUIP, PacketIds.CONFIG_NOTIFY,
+                // SPEC-0031
+                PacketIds.PARTY_MEMBER, PacketIds.PARTY_LIST,
+                PacketIds.PARTY_CREATE_ACK, PacketIds.PARTY_EXP_OPTION, PacketIds.PARTY_MEMBER_LEFT, PacketIds.PARTY_MESSAGE,
+                PacketIds.PARTY_INVITE_ACK, PacketIds.PARTY_INVITE, PacketIds.PARTY_OPTIONS, PacketIds.PARTY_LEADER,
+                PacketIds.PARTY_HP, PacketIds.PARTY_MEMBER_JOB_LEVEL, PacketIds.PARTY_MEMBER_DEAD,
+                PacketIds.FRIEND_LIST, PacketIds.FRIEND_STATE, PacketIds.FRIEND_REQUEST, PacketIds.FRIEND_REQUEST_RESULT,
+                PacketIds.FRIEND_REMOVED,
             };
             var handled = GeneratedPacketRouter.HandledIds.ToArray();
             CollectionAssert.AreEquivalent(expected, handled);

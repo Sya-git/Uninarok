@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Uninarok.UI
@@ -15,7 +16,8 @@ namespace Uninarok.UI
         bool _draggable = true;
         bool _collapsed;
 
-        public UiWindow(string id, string title, UiSkin skin)
+        // titleStyle: título e botões próprios (SPEC-0031 FR-1); nulo deixa a janela como sempre.
+        public UiWindow(string id, string title, UiSkin skin, UiTitleStyle titleStyle = null)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             name = id;
@@ -32,11 +34,17 @@ namespace Uninarok.UI
             icon.AddToClassList("ui-window__icon");
             _titleBar.Insert(0, icon);
 
-            _minimize = TitleButton("window-minimize", "_", () => MinimizeClicked?.Invoke());
+            bool textButtons = titleStyle != null && titleStyle.TextButtons;
+            _minimize = TitleButton("window-minimize", textButtons ? "-" : "_", () => MinimizeClicked?.Invoke());
             _minimize.style.display = DisplayStyle.None;
             _titleBar.Add(_minimize);
             Button close = TitleButton("window-close", "X", () => CloseRequested?.Invoke(this));
             _titleBar.Add(close);
+            if (textButtons)
+            {
+                close.AddToClassList("ui-window__button--text");
+                _minimize.AddToClassList("ui-window__button--text");
+            }
             hierarchy.Add(_titleBar);
 
             Content = new VisualElement { name = "window-content" };
@@ -51,12 +59,19 @@ namespace Uninarok.UI
             {
                 // Sem a imagem do ícone, o elemento fica vazio e sem tamanho.
                 UiSkin.ApplyStates(icon, "ui-window__icon--skinned", skin.TitleIconNormal, skin.TitleIconHover, null);
-                UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", skin.TitleLeft, skin.TitleMid, skin.TitleRight);
+                if (titleStyle != null && titleStyle.HasPieces)
+                    UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", titleStyle.Left, titleStyle.Mid, titleStyle.Right);
+                else
+                    UiSkin.ApplyStrip(_titleBar, "ui-window__title--skinned", skin.TitleLeft, skin.TitleMid, skin.TitleRight);
                 UiSkin.ApplyStrip(Footer, "ui-window__footer--skinned", skin.FooterLeft, skin.FooterMid,
                     skin.FooterRight);
-                UiSkin.ApplyStates(close, "ui-window__button--skinned", skin.CloseNormal, skin.CloseHover, null);
-                UiSkin.ApplyStates(_minimize, "ui-window__button--skinned", skin.MinimizeNormal, skin.MinimizeHover,
-                    null);
+                // Botões em texto não recebem imagem: as imagens escalam mal.
+                if (!textButtons)
+                {
+                    UiSkin.ApplyStates(close, "ui-window__button--skinned", skin.CloseNormal, skin.CloseHover, null);
+                    UiSkin.ApplyStates(_minimize, "ui-window__button--skinned", skin.MinimizeNormal, skin.MinimizeHover,
+                        null);
+                }
                 // Com título e rodapé em imagens, os cantos transparentes das pontas não podem mostrar o quadrado branco da raiz.
                 if (_titleBar.ClassListContains("ui-window__title--skinned") && Footer.ClassListContains("ui-window__footer--skinned"))
                     AddToClassList("ui-window--skinned");
@@ -106,6 +121,9 @@ namespace Uninarok.UI
                 if (_mover != null) _mover.Enabled = value;
             }
         }
+
+        /// <summary>SPEC-0031 FR-23: leva a janela a outra posição, sem gravá-la como a lembrada.</summary>
+        public void MoveTo(Vector2 position) => _mover?.MoveTo(position);
 
         internal event Action<UiWindow> CloseRequested;
 

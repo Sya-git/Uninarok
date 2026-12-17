@@ -288,7 +288,7 @@ namespace Uninarok.World.View
 
         // ---- bars (FR-7) ----
 
-        // The own character always, from the status; a monster that is shown, not dead, with 0 < HP < max HP.
+        // The own character always, from the status; a monster that is shown, not dead, with 0 < HP < max HP; then the party.
         void DrawBars(MapData map, Camera camera)
         {
             var model = Model;
@@ -316,6 +316,27 @@ namespace Uninarok.World.View
                     float hp = Share(e.Hp, e.MaxHp);
                     Bar(camera, top, _settings.HpBarPx, hp, hp < _settings.BarLowShare ? _settings.MonsterHpLow : _settings.MonsterHp, false, 0f, default);
                 }
+                DrawnBars++;
+            }
+            DrawPartyBars(model, map, camera);
+        }
+
+        // SPEC-0031 FR-5 (plano §4.7): os outros membros do grupo que estão no mundo, com a barra de HP sem SP. O HP vem do
+        // OwnParty, não da Entity, que os pacotes de entrada da unidade sobrescrevem. Indexado para não alocar por frame.
+        void DrawPartyBars(WorldModel model, MapData map, Camera camera)
+        {
+            if (_session == null) return;
+            var members = _session.Party.Members;
+            for (int i = 0; i < members.Count; i++)
+            {
+                var member = members[i];
+                if (member.AccountId == model.OwnId || member.MaxHp <= 0 || !model.TryGetSlot(member.AccountId, out int slot)) continue;
+                if (model[slot].State == EntityState.Dead) continue;
+                var view = _presenter.ViewOf(member.AccountId);
+                if (view == null || !view.gameObject.activeInHierarchy) continue;
+                if (!BarTop(camera, view.transform.position, map.CellSize, out var top)) continue;
+                float hp = Share(member.Hp, member.MaxHp);
+                Bar(camera, top, _settings.HpBarPx, hp, hp < _settings.BarLowShare ? _settings.OwnHpLow : _settings.OwnHp, false, 0f, default);
                 DrawnBars++;
             }
         }

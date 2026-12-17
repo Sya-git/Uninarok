@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 using Uninarok.ClientData;
 using Uninarok.Networking.Data;
 using Uninarok.UI;
+using Uninarok.World.UI.Social;
 using Uninarok.World.View;
 
 namespace Uninarok.World.UI
@@ -32,6 +33,7 @@ namespace Uninarok.World.UI
         public EquipmentBinder Equipment;
         public InventoryBinder Inventory;
         public SkillWindowBinder Skills;
+        public PartyBinder Party;            // SPEC-0031 FR-1
 
         // FR-8: o que cada botão do menu faz e o atalho do tooltip, no índice do valor de GameMenuButton; nulo sem registro.
         readonly Action[] _menuToggles = new Action[GameMenuButtons.Count];
@@ -83,6 +85,9 @@ namespace Uninarok.World.UI
         internal BasicInfoModel Model => _model;
         internal BasicInfoView View => _view;
 
+        // SPEC-0031 FR-27: o bloco de informações básicas e menus, em coordenadas do painel; vazio antes do Start.
+        internal Rect Block => _view != null ? _view.Block : default;
+
         void OnEnable()
         {
             _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
@@ -102,6 +107,7 @@ namespace Uninarok.World.UI
             if (Equipment != null) Register(GameMenuButton.Equipment, Equipment.ToggleWindow, "Alt+Q");
             if (Inventory != null) Register(GameMenuButton.Inventory, Inventory.Toggle, "Alt+E");
             if (Skills != null) Register(GameMenuButton.Skills, Skills.Toggle, "Alt+S");
+            if (Party != null) Register(GameMenuButton.Party, () => Party.Toggle(PartyTab.Party), "Alt+Z");
 
             _model = new BasicInfoModel(_testSources ? _testPrefs : new PlayerPrefsBasicInfoPrefs());
             _view = new BasicInfoView(Root, Skin, Style, WindowTree);

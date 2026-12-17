@@ -64,6 +64,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x00E2` | [ROOM_KICK](Out/MapServer/ROOM_KICK.md) | 26 | implemented | cold |
 | Cliente para servidor de mapa | `0x00E3` | [ROOM_LEAVE](Out/MapServer/ROOM_LEAVE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x00F3` | [GLOBAL_CHAT](Out/MapServer/GLOBAL_CHAT.md) | variável | implemented | warm |
+| Cliente para servidor de mapa | `0x0100` | [PARTY_LEAVE](Out/MapServer/PARTY_LEAVE.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x0103` | [PARTY_EXPEL](Out/MapServer/PARTY_EXPEL.md) | 30 | implemented | cold |
+| Cliente para servidor de mapa | `0x0108` | [PARTY_SAY](Out/MapServer/PARTY_SAY.md) | variável | implemented | warm |
 | Cliente para servidor de mapa | `0x0112` | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) | 4 | implemented | cold |
 | Cliente para servidor de mapa | `0x0118` | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) | 2 | implemented | warm |
 | Cliente para servidor de mapa | `0x0143` | [NPC_NUMBER_ANSWER](Out/MapServer/NPC_NUMBER_ANSWER.md) | 10 | implemented | cold |
@@ -72,6 +75,12 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x018A` | [QUIT_GAME](Out/MapServer/QUIT_GAME.md) | 4 | documented | cold |
 | Cliente para servidor de mapa | `0x0193` | [STORAGE_CLOSE_REQUEST](Out/MapServer/STORAGE_CLOSE_REQUEST.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x01D5` | [NPC_TEXT_ANSWER](Out/MapServer/NPC_TEXT_ANSWER.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x01E8` | [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) | 28 | implemented | cold |
+| Cliente para servidor de mapa | `0x0202` | [FRIEND_ADD](Out/MapServer/FRIEND_ADD.md) | 26 | implemented | cold |
+| Cliente para servidor de mapa | `0x0203` | [FRIEND_REMOVE](Out/MapServer/FRIEND_REMOVE.md) | 10 | implemented | cold |
+| Cliente para servidor de mapa | `0x0208` | [FRIEND_REPLY](Out/MapServer/FRIEND_REPLY.md) | 14 | implemented | cold |
+| Cliente para servidor de mapa | `0x02C4` | [PARTY_INVITE_BY_NAME](Out/MapServer/PARTY_INVITE_BY_NAME.md) | 26 | implemented | cold |
+| Cliente para servidor de mapa | `0x02C7` | [PARTY_INVITE_REPLY](Out/MapServer/PARTY_INVITE_REPLY.md) | 7 | implemented | cold |
 | Cliente para servidor de mapa | `0x02D8` | [CONFIG_SET](Out/MapServer/CONFIG_SET.md) | 10 | implemented | warm |
 | Cliente para servidor de mapa | `0x02F1` | [PROGRESS_DONE](Out/MapServer/PROGRESS_DONE.md) | 2 | implemented | cold |
 | Cliente para servidor de mapa | `0x035F` | [REQUEST_MOVE](Out/MapServer/REQUEST_MOVE.md) | 5 | implemented | warm |
@@ -86,6 +95,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x0437` | [REQUEST_ACT](Out/MapServer/REQUEST_ACT.md) | 7 | implemented | hot |
 | Cliente para servidor de mapa | `0x0438` | [USE_SKILL_TO_ID](Out/MapServer/USE_SKILL_TO_ID.md) | 10 | implemented | hot |
 | Cliente para servidor de mapa | `0x0439` | [USE_ITEM](Out/MapServer/USE_ITEM.md) | 8 | implemented | warm |
+| Cliente para servidor de mapa | `0x07D7` | [PARTY_CHANGE_OPTIONS](Out/MapServer/PARTY_CHANGE_OPTIONS.md) | 8 | implemented | cold |
+| Cliente para servidor de mapa | `0x07DA` | [PARTY_PASS_LEADERSHIP](Out/MapServer/PARTY_PASS_LEADERSHIP.md) | 6 | implemented | cold |
 | Cliente para servidor de mapa | `0x0907` | [MOVE_ITEM_FAVORITE](Out/MapServer/MOVE_ITEM_FAVORITE.md) | 5 | implemented | cold |
 | Cliente para servidor de mapa | `0x0998` | [EQUIP_ITEM](Out/MapServer/EQUIP_ITEM.md) | 8 | implemented | warm |
 | Cliente para servidor de mapa | `0x0A35` | [ONECLICK_IDENTIFY](Out/MapServer/ONECLICK_IDENTIFY.md) | 4 | implemented | cold |
@@ -137,6 +148,10 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00DF` | [ROOM_CHANGE](In/MapServer/ROOM_CHANGE.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x00E1` | [ROOM_ROLE_CHANGE](In/MapServer/ROOM_ROLE_CHANGE.md) | 30 | implemented | cold |
 | Servidor de mapa para cliente | `0x00F2` | [STORAGE_COUNT](In/MapServer/STORAGE_COUNT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00FA` | [PARTY_CREATE_ACK](In/MapServer/PARTY_CREATE_ACK.md) | 3 | implemented | cold |
+| Servidor de mapa para cliente | `0x0101` | [PARTY_EXP_OPTION](In/MapServer/PARTY_EXP_OPTION.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x0105` | [PARTY_MEMBER_LEFT](In/MapServer/PARTY_MEMBER_LEFT.md) | 31 | implemented | cold |
+| Servidor de mapa para cliente | `0x0109` | [PARTY_MESSAGE](In/MapServer/PARTY_MESSAGE.md) | variável | implemented | warm |
 | Servidor de mapa para cliente | `0x010E` | [SKILL_LEVEL_UP](In/MapServer/SKILL_LEVEL_UP.md) | 11 | implemented | cold |
 | Servidor de mapa para cliente | `0x010F` | [SKILL_LIST](In/MapServer/SKILL_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0110` | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) | 14 | implemented | warm |
@@ -162,20 +177,30 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x01D7` | [UNIT_LOOK_CHANGE](In/MapServer/UNIT_LOOK_CHANGE.md) | 15 | verified | warm |
 | Servidor de mapa para cliente | `0x01DE` | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) | 33 | implemented | hot |
 | Servidor de mapa para cliente | `0x01FF` | [UNIT_SLIDE](In/MapServer/UNIT_SLIDE.md) | 10 | implemented | warm |
+| Servidor de mapa para cliente | `0x0201` | [FRIEND_LIST](In/MapServer/FRIEND_LIST.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0206` | [FRIEND_STATE](In/MapServer/FRIEND_STATE.md) | 35 | implemented | cold |
+| Servidor de mapa para cliente | `0x0207` | [FRIEND_REQUEST](In/MapServer/FRIEND_REQUEST.md) | 34 | implemented | cold |
+| Servidor de mapa para cliente | `0x0209` | [FRIEND_REQUEST_RESULT](In/MapServer/FRIEND_REQUEST_RESULT.md) | 36 | implemented | cold |
+| Servidor de mapa para cliente | `0x020A` | [FRIEND_REMOVED](In/MapServer/FRIEND_REMOVED.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
 | Servidor de mapa para cliente | `0x0291` | [TABLE_MESSAGE](In/MapServer/TABLE_MESSAGE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x02C1` | [COLOR_MESSAGE](In/MapServer/COLOR_MESSAGE.md) | variável | implemented | warm |
 | Servidor de mapa para cliente | `0x02C2` | [TABLE_MESSAGE_TEXT](In/MapServer/TABLE_MESSAGE_TEXT.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x02C5` | [PARTY_INVITE_ACK](In/MapServer/PARTY_INVITE_ACK.md) | 30 | implemented | cold |
+| Servidor de mapa para cliente | `0x02C6` | [PARTY_INVITE](In/MapServer/PARTY_INVITE.md) | 30 | implemented | cold |
 | Servidor de mapa para cliente | `0x02DA` | [CONFIG_NOTIFY](In/MapServer/CONFIG_NOTIFY.md) | 3 | implemented | cold |
 | Servidor de mapa para cliente | `0x02EB` | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) | 13 | verified | cold |
 | Servidor de mapa para cliente | `0x02F0` | [PROGRESS_BAR](In/MapServer/PROGRESS_BAR.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x02F2` | [PROGRESS_CANCEL](In/MapServer/PROGRESS_CANCEL.md) | 2 | implemented | cold |
 | Servidor de mapa para cliente | `0x043D` | [SKILL_COOLDOWN](In/MapServer/SKILL_COOLDOWN.md) | 8 | implemented | warm |
 | Servidor de mapa para cliente | `0x0441` | [SKILL_REMOVE](In/MapServer/SKILL_REMOVE.md) | 4 | implemented | cold |
+| Servidor de mapa para cliente | `0x07D8` | [PARTY_OPTIONS](In/MapServer/PARTY_OPTIONS.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x07E1` | [SKILL_UPDATE](In/MapServer/SKILL_UPDATE.md) | 15 | implemented | warm |
 | Servidor de mapa para cliente | `0x07E2` | [TABLE_MESSAGE_VALUE](In/MapServer/TABLE_MESSAGE_VALUE.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x07E6` | [TABLE_MESSAGE_SKILL](In/MapServer/TABLE_MESSAGE_SKILL.md) | 8 | implemented | cold |
 | Servidor de mapa para cliente | `0x07FA` | [ITEM_DELETE](In/MapServer/ITEM_DELETE.md) | 8 | implemented | warm |
+| Servidor de mapa para cliente | `0x07FC` | [PARTY_LEADER](In/MapServer/PARTY_LEADER.md) | 10 | implemented | cold |
+| Servidor de mapa para cliente | `0x080E` | [PARTY_HP](In/MapServer/PARTY_HP.md) | 14 | implemented | warm |
 | Servidor de mapa para cliente | `0x08C8` | [DAMAGE](In/MapServer/DAMAGE.md) | 34 | verified | hot |
 | Servidor de mapa para cliente | `0x08D2` | [UNIT_SNAP](In/MapServer/UNIT_SNAP.md) | 10 | implemented | warm |
 | Servidor de mapa para cliente | `0x08D6` | [NPC_DIALOG_CLEAR](In/MapServer/NPC_DIALOG_CLEAR.md) | 6 | implemented | cold |
@@ -194,6 +219,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x09FF` | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) | variável | verified | hot |
 | Servidor de mapa para cliente | `0x0A30` | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) | 106 | implemented | warm |
 | Servidor de mapa para cliente | `0x0A6F` | [TABLE_MESSAGE_TEXT_COLOR](In/MapServer/TABLE_MESSAGE_TEXT_COLOR.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0AB2` | [PARTY_MEMBER_DEAD](In/MapServer/PARTY_MEMBER_DEAD.md) | 7 | implemented | cold |
+| Servidor de mapa para cliente | `0x0ABD` | [PARTY_MEMBER_JOB_LEVEL](In/MapServer/PARTY_MEMBER_JOB_LEVEL.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x0AC7` | [MAP_SERVER_CHANGE](In/MapServer/MAP_SERVER_CHANGE.md) | 156 | implemented | cold |
 | Servidor de mapa para cliente | `0x0ACB` | [LONG_PARAMETER_CHANGE](In/MapServer/LONG_PARAMETER_CHANGE.md) | 12 | verified | warm |
 | Servidor de mapa para cliente | `0x0ACC` | [EXP_GAIN](In/MapServer/EXP_GAIN.md) | 18 | verified | warm |
@@ -201,6 +228,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0ADD` | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) | 24 | implemented | hot |
 | Servidor de mapa para cliente | `0x0ADE` | [OVERWEIGHT_PERCENT_INFO](In/MapServer/OVERWEIGHT_PERCENT_INFO.md) | 6 | implemented | warm |
 | Servidor de mapa para cliente | `0x0ADF` | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) | 58 | implemented | warm |
+| Servidor de mapa para cliente | `0x0AE4` | [PARTY_MEMBER](In/MapServer/PARTY_MEMBER.md) | 89 | implemented | cold |
+| Servidor de mapa para cliente | `0x0AE5` | [PARTY_LIST](In/MapServer/PARTY_LIST.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B08` | [INVENTORY_START](In/MapServer/INVENTORY_START.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B09` | [INVENTORY_LIST_NORMAL](In/MapServer/INVENTORY_LIST_NORMAL.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B0B` | [INVENTORY_END](In/MapServer/INVENTORY_END.md) | 4 | implemented | cold |
@@ -210,4 +239,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 
-197 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
+206 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).

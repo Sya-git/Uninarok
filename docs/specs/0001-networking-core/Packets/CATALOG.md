@@ -2,7 +2,7 @@
 
 **Referência gerada por máquina, não normativa.** Lista todo pacote que o Hercules define para o servidor de mapa e que ainda não está documentado um por arquivo. Para implementar um: crie seu doc a partir do template em `Packet-Implementation.md` e depois siga o fluxo normal de tarefas. Os tamanhos vêm de `packets2022_len_main.h` e das structs C em `packets_struct.h` (avaliadas para PACKETVER 20220406); `tamanho verificado` significa que o tamanho da struct é igual ao tamanho da tabela.
 
-## Servidor para cliente (servidor de mapa): 168 pacotes definidos por struct
+## Servidor para cliente (servidor de mapa): 172 pacotes definidos por struct
 
 | ID | Nome no Hercules | Size | Verificação | Campos | Doc |
 |---|---|---:|---|---|---|
@@ -14,10 +14,10 @@
 | `0x00BC` | ZC_STATUS_CHANGE_ACK | 6 | tamanho verificado | packetType, sp, ok, value |  |
 | `0x00BE` | ZC_STATUS_CHANGE | 5 | tamanho verificado | statusID, value |  |
 | `0x00E1` | ZC_ROLE_CHANGE | 30 | tamanho verificado | packetType, flag, name[NAME_LENGTH] | [ROOM_ROLE_CHANGE](In/MapServer/ROOM_ROLE_CHANGE.md) |
-| `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | tamanho verificado | result |  |
-| `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result |  |
+| `0x00FA` | ZC_ACK_MAKE_GROUP | 3 | tamanho verificado | result | [PARTY_CREATE_ACK](In/MapServer/PARTY_CREATE_ACK.md) |
+| `0x0105` | ZC_DELETE_MEMBER_FROM_GROUP | 31 | tamanho verificado | AID, characterName[NAME_LENGTH], result | [PARTY_MEMBER_LEFT](In/MapServer/PARTY_MEMBER_LEFT.md) |
 | `0x0107` | ZC_NOTIFY_POSITION_TO_GROUPM | 10 | tamanho verificado | AID, xPos, yPos |  |
-| `0x0109` | ZC_NOTIFY_CHAT_PARTY | -1 | variável (layout sem tamanho automático) | PacketLength, AID, ... |  |
+| `0x0109` | ZC_NOTIFY_CHAT_PARTY | -1 | variável (layout sem tamanho automático) | PacketLength, AID, ... | [PARTY_MESSAGE](In/MapServer/PARTY_MESSAGE.md) |
 | `0x010F` | ZC_SKILLINFO_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, ... | [SKILL_LIST](In/MapServer/SKILL_LIST.md) |
 | `0x0110` | ZC_ACK_TOUSESKILL | 14 | tamanho verificado | packetType, skillId, btype, itemId, flag, cause | [SKILL_REFUSED](In/MapServer/SKILL_REFUSED.md) |
 | `0x0111` | ZC_ADD_SKILL | 39 | tamanho verificado | packetType, skill | [SKILL_ADD](In/MapServer/SKILL_ADD.md) |
@@ -49,8 +49,8 @@
 | `0x01E1` | ZC_SPIRITS2 | 8 | tamanho verificado | AID, num |  |
 | `0x0229` | ZC_STATE_CHANGE | 15 | tamanho verificado | packetType, AID, bodyState, healthState, effectState, isPKModeON |  |
 | `0x025A` | ZC_MAKINGITEM_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, makeItem, ... |  |
-| `0x02C5` | ZC_PARTY_JOIN_REQ_ACK | 30 | tamanho verificado | characterName[NAME_LENGTH], result |  |
-| `0x02C6` | ZC_PARTY_JOIN_REQ | 30 | tamanho verificado | GRID, groupName[NAME_LENGTH] |  |
+| `0x02C5` | ZC_PARTY_JOIN_REQ_ACK | 30 | tamanho verificado | characterName[NAME_LENGTH], result | [PARTY_INVITE_ACK](In/MapServer/PARTY_INVITE_ACK.md) |
+| `0x02C6` | ZC_PARTY_JOIN_REQ | 30 | tamanho verificado | GRID, groupName[NAME_LENGTH] | [PARTY_INVITE](In/MapServer/PARTY_INVITE.md) |
 | `0x02C9` | ZC_PARTY_CONFIG | 3 | tamanho verificado | packetType, denyPartyInvites |  |
 | `0x02D3` | notify_bounditem | 4 | tamanho verificado | index |  |
 | `0x02EB` | authok | 13 | tamanho verificado | startTime, PosDir[3], xSize, ySize, font | [AUTHENTICATION_ACCEPTED](In/MapServer/AUTHENTICATION_ACCEPTED.md) |
@@ -59,10 +59,11 @@
 | `0x043F` | status_change2 | 25 | tamanho verificado | index, AID, state, Left, val1, val2, val3 |  |
 | `0x0442` | ZC_SKILL_SELECT_REQUEST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, flag, ... |  |
 | `0x07E1` | ZC_SKILLINFO_UPDATE2 | 15 | tamanho verificado | packetType, id, inf, level, sp, range2, upFlag | [SKILL_UPDATE](In/MapServer/SKILL_UPDATE.md) |
+| `0x07FC` | partyleaderchangedType | 10 | tamanho verificado | PacketType, prev_leader_aid, new_leader_aid | [PARTY_LEADER](In/MapServer/PARTY_LEADER.md) |
 | `0x07FD` | ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item | -1 | variável (o Hercules envia 39) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], boxItemID_len, BoxItemID |  |
 | `0x07FD` | item_drop_announce | -1 | variável (o Hercules envia 59) | PacketLength, type, ItemID, len, Name[NAME_LENGTH], monsterNameLen, monsterName[NAME_LENGTH] |  |
 | `0x07FE` | ZC_PLAY_NPC_BGM | 26 | tamanho verificado | bgm[NAME_LENGTH] |  |
-| `0x080E` | ZC_NOTIFY_HP_TO_GROUPM | 14 | tamanho verificado | AID, hp, maxhp |  |
+| `0x080E` | ZC_NOTIFY_HP_TO_GROUPM | 14 | tamanho verificado | AID, hp, maxhp | [PARTY_HP](In/MapServer/PARTY_HP.md) |
 | `0x0814` | ZC_BUYING_STORE_ENTRY | 86 | DIVERGENTE struct 1506 / tabela 86 | packetType, makerAID, storeName[MESSAGE_SIZE] |  |
 | `0x0816` | ZC_DISAPPEAR_BUYING_STORE_ENTRY | 6 | tamanho verificado | packetType, makerAID |  |
 | `0x0849` | ZC_SE_PC_BUY_CASHITEM_RESULT | 16 | tamanho verificado | packetType, itemId, result, cashPoints, kafraPoints |  |
@@ -115,14 +116,17 @@
 | `0x0AA0` | ZC_OPEN_REFINING_UI | 2 | tamanho verificado | packetType |  |
 | `0x0AA2` | ZC_REFINING_MATERIAL_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, itemIndex, blacksmithBlessing, ... |  |
 | `0x0AA7` | ZC_MOVE_ITEM_FAILED | 6 | tamanho verificado | packetType, itemIndex, itemCount |  |
+| `0x0AB2` | ZC_GROUP_ISALIVE | 7 | tamanho verificado | packetType, AID, isDead | [PARTY_MEMBER_DEAD](In/MapServer/PARTY_MEMBER_DEAD.md) |
 | `0x0AB4` | ZC_RANDOM_UPGRADE_ITEM_UI_OPEN | 6 | tamanho verificado | packetType, itemId |  |
 | `0x0AB7` | ZC_ACK_RANDOM_UPGRADE_ITEM | 4 | tamanho verificado | packetType, result |  |
-| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level |  |
+| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level | [PARTY_MEMBER_JOB_LEVEL](In/MapServer/PARTY_MEMBER_JOB_LEVEL.md) |
 | `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
 | `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... | [SERVICE_MESSAGE](In/MapServer/SERVICE_MESSAGE.md) |
 | `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |
 | `0x0ADF` | ZC_ACK_REQNAMEALL_NPC | 58 | tamanho verificado | gid, groupId, name[NAME_LENGTH], title[NAME_LENGTH] | [UNIT_NAME_ACK_NPC](In/MapServer/UNIT_NAME_ACK_NPC.md) |
 | `0x0AE2` | ZC_UI_OPEN | 7 | tamanho verificado | UIType, data |  |
+| `0x0AE4` | ZC_ADD_MEMBER_TO_GROUP | 89 | tamanho verificado | AID, GID, leader, class, baseLevel, x, y, offline, partyName, playerName, mapName, sharePickup, shareLoot | [PARTY_MEMBER](In/MapServer/PARTY_MEMBER.md) |
+| `0x0AE5` | ZC_GROUP_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, partyName, members | [PARTY_LIST](In/MapServer/PARTY_LIST.md) |
 | `0x0AE7` | ZC_ADVENTURER_AGENCY_JOIN_REQ | 38 | tamanho verificado | packetType, GRID, AID, groupName[NAME_LENGTH], level, job |  |
 | `0x0AF6` | ZC_ACK_RANKING | 88 | tamanho verificado | packetType, rankType, chars[10], points[10], myPoints |  |
 | `0x0AFA` | ZC_ADVENTURER_AGENCY_JOIN_RESULT | 58 | tamanho verificado | packetType, player_name[NAME_LENGTH], party_name[NAME_LENGTH], AID, result |  |
@@ -220,9 +224,9 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x00F9` |  | pCreateParty | 2 | 26 |  |
 | `0x00FC` |  | pPartyInvite | 2 | 6 |  |
 | `0x00FF` |  | pReplyPartyInvite | 2,6 | 10 |  |
-| `0x0100` |  | pLeaveParty | 0 | 2 |  |
-| `0x0103` |  | pRemovePartyMember | 2,6 | 30 |  |
-| `0x0108` |  | pPartyMessage | 2,4 | -1 |  |
+| `0x0100` |  | pLeaveParty | 0 | 2 || [PARTY_LEAVE](Out/MapServer/PARTY_LEAVE.md) |
+| `0x0103` |  | pRemovePartyMember | 2,6 | 30 || [PARTY_EXPEL](Out/MapServer/PARTY_EXPEL.md) |
+| `0x0108` |  | pPartyMessage | 2,4 | -1 || [PARTY_SAY](Out/MapServer/PARTY_SAY.md) |
 | `0x0112` |  | pSkillUp | 2 | 4 | [UPGRADE_SKILL](Out/MapServer/UPGRADE_SKILL.md) |
 | `0x0118` |  | pStopAttack | 0 | 2 | [STOP_ATTACK](Out/MapServer/STOP_ATTACK.md) |
 | `0x011B` |  | pUseSkillMap | 2,4 | 20 |  |
@@ -282,14 +286,14 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x01D5` |  | pNpcStringInput | 2,4,8 | -1 |  |
 | `0x01DF` |  | pGMReqAccountName | 2 | 6 |  |
 | `0x01E7` |  | pNoviceDoriDori | 0 | 2 |  |
-| `0x01E8` |  | pCreateParty2 | 2 | 28 |  |
+| `0x01E8` |  | pCreateParty2 | 2 | 28 || [PARTY_CREATE](Out/MapServer/PARTY_CREATE.md) |
 | `0x01ED` |  | pNoviceExplosionSpirits | 0 | 2 |  |
 | `0x01F7` |  | pAdopt_reply | 0 | 14 |  |
 | `0x01F9` |  | pAdopt_request | 0 | 6 |  |
 | `0x01FD` |  | pRepairItem1 | 2 | 25 |  |
-| `0x0202` |  | pFriendsListAdd | 2 | 26 |  |
-| `0x0203` |  | pFriendsListRemove | 2,6 | 10 |  |
-| `0x0208` |  | pFriendsListReply | 2,6,10 | 14 |  |
+| `0x0202` |  | pFriendsListAdd | 2 | 26 | [FRIEND_ADD](Out/MapServer/FRIEND_ADD.md) |
+| `0x0203` |  | pFriendsListRemove | 2,6 | 10 | [FRIEND_REMOVE](Out/MapServer/FRIEND_REMOVE.md) |
+| `0x0208` |  | pFriendsListReply | 2,6,10 | 14 | [FRIEND_REPLY](Out/MapServer/FRIEND_REPLY.md) |
 | `0x020F` |  | pPVPInfo | 2,6 | None |  |
 | `0x0212` |  | pGMRc | 2 | 26 |  |
 | `0x0213` |  | pCheck | 2 | 26 |  |
@@ -328,8 +332,8 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x029F` |  | pmercenary_action | 0 | 3 |  |
 | `0x02B6` |  | pquestStateAck | 2,6 | 7 |  |
 | `0x02BA` |  | pHotkey1 |  | 11 |  |
-| `0x02C4` |  | pPartyInvite2 | 2 | 26 |  |
-| `0x02C7` |  | pReplyPartyInvite2 | 2,6 | 7 |  |
+| `0x02C4` |  | pPartyInvite2 | 2 | 26 || [PARTY_INVITE_BY_NAME](Out/MapServer/PARTY_INVITE_BY_NAME.md) |
+| `0x02C7` |  | pReplyPartyInvite2 | 2,6 | 7 || [PARTY_INVITE_REPLY](Out/MapServer/PARTY_INVITE_REPLY.md) |
 | `0x02C8` |  | pPartyTick | 2 | 3 |  |
 | `0x02CF` |  | pMemorialDungeonCommand |  | 6 |  |
 | `0x02D6` |  | pViewPlayerEquip | 2 | 6 |  |
@@ -354,8 +358,8 @@ Uma linha por handler do Hercules: o ID registrado para PACKETVER 20220406 (a ta
 | `0x0443` |  | pSkillSelectMenu | 2,6 | 8 |  |
 | `0x0447` | PACKET_CZ_BLOCKING_PLAY_CANCEL | p_cz_blocking_play_cancel |  | 2 |  |
 | `0x044A` |  | pClientVersion |  | 6 |  |
-| `0x07D7` |  | pPartyChangeOption | 2,6,7 | 8 |  |
-| `0x07DA` |  | pPartyChangeLeader | 2 | 6 |  |
+| `0x07D7` |  | pPartyChangeOption | 2,6,7 | 8 || [PARTY_CHANGE_OPTIONS](Out/MapServer/PARTY_CHANGE_OPTIONS.md) |
+| `0x07DA` |  | pPartyChangeLeader | 2 | 6 || [PARTY_PASS_LEADERSHIP](Out/MapServer/PARTY_PASS_LEADERSHIP.md) |
 | `0x07E4` |  | pItemListWindowSelected | 2,4,8 | -1 |  |
 | `0x07F5` |  | pGMFullStrip | 2 | 6 |  |
 | `0x0801` |  | pPurchaseReq2 | 2,4,8,12 | -1 |  |

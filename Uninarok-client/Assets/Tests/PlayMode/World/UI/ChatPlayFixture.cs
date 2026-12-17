@@ -39,7 +39,7 @@ namespace Uninarok.World.PlayTests
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
         // O que o responsável tiver guardado volta no fim.
-        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.openWhisper", "Uninarok.chat.locked" };
+        static readonly string[] IntKeys = { "Uninarok.chat.alwaysFocus", "Uninarok.chat.hidden", "Uninarok.chat.openWhisperStranger", "Uninarok.chat.openWhisperContact", "Uninarok.chat.notifyWhisper", "Uninarok.chat.locked" };
         static readonly string[] FloatKeys = { "Uninarok.chat.height" };
         static readonly string[] TextKeys =
         {

@@ -155,6 +155,8 @@ namespace Uninarok.World
             Chat = new OwnChat(this, client, _flow);
             Attributes = new OwnAttributes(this, client, _flow);
             Rooms = new OwnChatRooms(this, client, _flow);
+            Party = new OwnParty(this, client, _flow);
+            Friends = new OwnFriends(this, client, _flow);
 
             _flow.StateChanged += OnStateChanged;
             _flow.MapLoadRequested += OnMapLoadRequested;
@@ -173,6 +175,12 @@ namespace Uninarok.World
 
         /// <summary>As salas de chat (SPEC-0022 FR-23).</summary>
         public OwnChatRooms Rooms { get; }
+
+        /// <summary>O grupo do personagem próprio, mantido entre mapas (SPEC-0031 FR-4).</summary>
+        public OwnParty Party { get; }
+
+        /// <summary>A lista de amigos, mantida entre mapas (SPEC-0031 FR-8).</summary>
+        public OwnFriends Friends { get; }
 
         /// <summary>The rules of the own character.</summary>
         public OwnCharacter Own { get; }
@@ -466,6 +474,8 @@ namespace Uninarok.World
                     Inventory.Reset(); // SPEC-0026: o servidor reenvia as listas em cada entrada (H1)
                     Attributes.Reset(); // SPEC-0027: o 0x00BD vem de novo na entrada
                     Chat.Reset(); // SPEC-0022 FR-1: a troca de mapa mantém o histórico
+                    Party.Reset(); // SPEC-0031: a troca de mapa mantém o grupo
+                    Friends.Reset(); // SPEC-0031: a troca de mapa não reenvia a lista
                 }
             }
         }
@@ -535,6 +545,8 @@ namespace Uninarok.World
             Attributes.Register(_subscriptions);
             Chat.Register(_subscriptions);
             Rooms.Register(_subscriptions);
+            Party.Register(_subscriptions);
+            Friends.Register(_subscriptions);
         }
 
         // ---- handlers ----

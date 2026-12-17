@@ -107,6 +107,7 @@ namespace Uninarok.World.UI.Chat
             ChatKind.Notice => "chat-window__line--notice",
             ChatKind.Gain => "chat-window__line--gain",
             ChatKind.Error => "chat-window__line--error",
+            ChatKind.Party => "chat-window__line--party",
             _ => "chat-window__line--talk",
         };
     }
