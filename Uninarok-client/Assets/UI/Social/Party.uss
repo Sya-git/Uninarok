@@ -33,6 +33,12 @@
     height: 231px;              /* sete linhas de 33 */
 }
 
+/* T17.6: a coroa do líder sai 8 px acima da linha; sem folga a primeira linha a tem cortada pelo topo da lista (2,25 px).
+   O recuo de 3 px desce as linhas e mostra a coroa inteira, como no original; o preço é 3 px a mais de rolagem. */
+.party-list .unity-scroll-view__content-container {
+    padding-top: 3px;
+}
+
 /* ---- linha ---- */
 /* Membro: 33 de altura; amigo: 23. Os filhos ficam em posição absoluta, nas medidas do original (PLAN-0031 4.5). */
 .party-row {
