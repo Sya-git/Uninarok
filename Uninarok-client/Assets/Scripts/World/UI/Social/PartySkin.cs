@@ -1,7 +1,17 @@
+using System;
 using UnityEngine;
 
 namespace Uninarok.World.UI.Social
 {
+    // Ícones de uma classe: vivo e morto (PLAN-0031 4.8).
+    [Serializable]
+    public struct PartyJobArt
+    {
+        public int Id;
+        public Sprite Alive;
+        public Sprite Dead;
+    }
+
     // SPEC-0031 FR-1; PLAN-0031 4.8. Peças de imagem da janela de grupo e amigos, vindas de
     // texture/유저인터페이스/basic_interface/ do cliente original. Gerado por RoPartySkinImporter
     // (Data/UI/PartySkin.asset), nunca editado à mão. Peça nula: vale o estilo do Party.uss. Título, fechar e minimizar
@@ -36,5 +46,17 @@ namespace Uninarok.World.UI.Social
         public Sprite LeaveNormal;
         public Sprite LeaveOver;
         public Sprite LeavePressed;
+
+        // Esqueleto da tabela nova (PLAN-0031 4.8), preenchido na T10.2.
+        public PartyJobArt[] Jobs;
+        public Sprite Crown;
+        public Sprite BadgeMe;
+        public Sprite BadgeOn;
+        public Sprite BadgeOff;
+        public Sprite FriendArtTop;
+        public Sprite FriendArtBottom;
+        public Sprite MiniBackground;
+
+        public bool TryGetJob(int job, out PartyJobArt art) => throw new NotImplementedException();
     }
 }
