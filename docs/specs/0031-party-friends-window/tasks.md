@@ -192,7 +192,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T12.2** [core] (retrabalho de T5.4) Cadeado (`locked`) tranca o duplo clique e o botão direito das linhas nas duas abas; os botões da barra e o balão 1:1 seguem funcionando; a skill armada segue valendo com o cadeado fechado (plan §4.6). Duplo clique em amigo online ou membro abre a 1:1 via `ChatBinder.OpenWhisper`. (FR-14, FR-15, FR-16)
   *Done when:* em `PartyActionsPlayTests` e `PartyWindowPlayTests`, com cadeado fechado, o duplo clique não abre conversa e o menu não abre; com ele aberto, o duplo clique num amigo online abre a conversa.
 
-- [ ] **T12.3** [core] (retrabalho de T6.2 e T6.3) Ligar a barra: no grupo, convidar (`UiDialogs.Input`, desabilitado sem liderança), sair (com confirmação 357), cadeado; agência desabilitada; nos amigos, 1:1 abre a conversa do selecionado, lixeira remove o selecionado com confirmação (356); folha e "?" sem ação. (FR-3, FR-8, FR-21, FR-22)
+- [x] **T12.3** [core] (retrabalho de T6.2 e T6.3) Ligar a barra: no grupo, convidar (`UiDialogs.Input`, desabilitado sem liderança), sair (com confirmação 357), cadeado; agência desabilitada; nos amigos, 1:1 abre a conversa do selecionado, lixeira remove o selecionado com confirmação (356); folha e "?" sem ação. (FR-3, FR-8, FR-21, FR-22)
   *Done when:* em `PartyActionsPlayTests`, convidar e sair pela barra funcionam, e a lixeira sem seleção não faz nada.
 
 ## Fase 13 (F13): Configurar Grupo e criação inline

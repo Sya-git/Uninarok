@@ -27,7 +27,7 @@ namespace Uninarok.World.PlayTests
 
         // ---- botões e formulários (FR-2, FR-3, FR-6, FR-7) ----
 
-        [UnityTest, Ignore("pending T12.3")]
+        [UnityTest, Ignore("pending T13.3")]
         public IEnumerator Create_SendsNamePickupAndShare_AndClosesTheForm([Values(0, 1)] int pickup, [Values(0, 1)] int share)
         {
             yield return InGameWithParty();
@@ -45,7 +45,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(FormOpen("party-create-form"));
         }
 
-        [UnityTest, Ignore("pending T12.3")]
+        [UnityTest, Ignore("pending T13.1")]
         public IEnumerator Options_ShowTheCurrentRules_AndSendTheNewOnes_KeepingThePickup()
         {
             yield return InGameWithParty();
@@ -67,14 +67,14 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(FormOpen("party-options-form"));
         }
 
-        [UnityTest, Ignore("pending T12.3")]
+        [UnityTest]
         public IEnumerator Invite_AsksTheName_AndSendsItOnlyOnOk([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
             yield return Open();
             TwoMembers();
             yield return Frames(5);
-            yield return Click(PartyWindow.Q<Button>("party-invite"));
+            yield return Click(PartyWindow.Q<Button>("party-btn-invite"));
             yield return Frames(5);
             Assert.IsNotNull(Dialog, "a caixa que pede o nome");
 
@@ -148,7 +148,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsNull(Dialog);
         }
 
-        [UnityTest, Ignore("pending T12.3")]
+        [UnityTest]
         public IEnumerator Leave_TheButtonAsksFirst([Values(false, true)] bool accept)
         {
             yield return InGameWithParty();
@@ -156,10 +156,48 @@ namespace Uninarok.World.PlayTests
             TwoMembers();
             yield return Frames(5);
 
-            yield return Click(PartyWindow.Q<Button>("party-leave"));
+            yield return Click(PartyWindow.Q<Button>("party-btn-leave"));
             yield return Frames(5);
 
             yield return AssertConfirms(LeaveMessage, accept, PacketIds.PARTY_LEAVE, "");
+        }
+
+        // ---- barra de amigos (FR-22) ----
+
+        [UnityTest]
+        public IEnumerator FriendsBar_Delete_WithoutSelection_DoesNothing()
+        {
+            yield return InFriendsTab();
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-delete"));
+            yield return Frames(3);
+
+            Assert.IsNull(Dialog);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator FriendsBar_Delete_AsksFirst_ForTheSelectedFriend([Values(false, true)] bool accept)
+        {
+            yield return InFriendsTab();
+            yield return Click(Row(BobName));
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-delete"));
+            yield return Frames(5);
+
+            yield return AssertConfirms(RemoveFriendMessage, accept, PacketIds.FRIEND_REMOVE, Le(BobId) + Le(BobCharId));
+        }
+
+        [UnityTest]
+        public IEnumerator FriendsBar_PrivateChat_OpensTheConversationOfTheSelected()
+        {
+            yield return InFriendsTab();
+            yield return Click(Row(BobName));
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-chat"));
+            yield return Frames(3);
+
+            AssertTalkingWith(BobName);
         }
 
         // ---- menu da linha (FR-6, FR-14) ----

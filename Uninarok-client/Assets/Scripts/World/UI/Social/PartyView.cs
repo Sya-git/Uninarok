@@ -145,6 +145,26 @@ namespace Uninarok.World.UI.Social
             _friendMenu = friend;
         }
 
+        /// <summary>
+        /// FR-21, FR-22: as ações dos botões das barras. Convidar e sair são da aba de grupo; o 1:1 abre a conversa do amigo
+        /// selecionado e a lixeira pede a remoção dele. Configurar, agência, folha, "?", contatos e ordenar ficam sem ação.
+        /// </summary>
+        public void BindBar(Action invite, Action leave, Action<Friend> removeFriend)
+        {
+            _barParty.Q<Button>("party-btn-invite").clicked += () => invite?.Invoke();
+            _barParty.Q<Button>("party-btn-leave").clicked += () => leave?.Invoke();
+            _barFriends.Q<Button>("party-btn-chat").clicked += () =>
+            {
+                Friend friend = SelectedFriend;
+                if (friend != null) _openWhisper(friend.Name);
+            };
+            _barFriends.Q<Button>("party-btn-delete").clicked += () =>
+            {
+                Friend friend = SelectedFriend;
+                if (friend != null) removeFriend?.Invoke(friend);
+            };
+        }
+
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
         public void Refresh(WorldSession session)
         {
