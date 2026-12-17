@@ -234,6 +234,36 @@ namespace Uninarok.Networking.Tests
             Assert.Throws<PacketFormatException>(() => Decode(0x0109, new byte[3]));
         }
 
+        // SPEC-0031 FR-18, FR-19 (plano 4.1, T9.1): classe, nível e morte de um membro.
+        // Nomes de campo esperados: 0x0ABD tem AccountId, Class e Level; 0x0AB2 tem AccountId e Dead (bool).
+
+        // ---- 0x0ABD: classe e nível (10 bytes) ----
+
+        [Test, Ignore("pending T9.2")]
+        public void PartyMemberJobLevel_Decodes_AccountClassAndLevel()
+        {
+            var p = Decode(0x0ABD, Hex("80841E00" + "A80F" + "6300"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual(4008, Member(p, "Class"));
+            Assert.AreEqual(99, Member(p, "Level"));
+
+            AssertRejectsWrongLengths(0x0ABD, 10);
+        }
+
+        // ---- 0x0AB2: morto ou vivo (7 bytes) ----
+
+        [Test, Ignore("pending T9.2")]
+        public void PartyMemberDead_Decodes_AccountAndState()
+        {
+            var p = Decode(0x0AB2, Hex("80841E00" + "01"));
+            Assert.AreEqual(2000000u, Member(p, "AccountId"));
+            Assert.AreEqual(true, Member(p, "Dead"));
+
+            Assert.AreEqual(false, Member(Decode(0x0AB2, Hex("80841E00" + "00")), "Dead")); // reviveu
+
+            AssertRejectsWrongLengths(0x0AB2, 7);
+        }
+
         // SPEC-0031 FR-8, FR-10 (plano 4.1, T1.7): pacotes de entrada de amizade.
         // Nomes de campo esperados: 0x0201 tem Friends (AccountId, CharId, Name em cada um); os demais têm AccountId,
         // CharId e, conforme o pacote, Name, Result e Online (bool; no fio: offline = 1).

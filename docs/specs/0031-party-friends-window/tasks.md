@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Fases seguem a divisão sugerida do plan §6. Executar na ordem.
@@ -142,7 +142,7 @@
 
 ## Fase 9 (F9): Classe, nível e morte do grupo (revisão)
 
-- [ ] **T9.1** [core] Escrever os testes de decodificação de `0x0ABD` (AID L, job W, level W) e `0x0AB2` (AID L, dead B) em `PacketDecodeTests.Social.cs` e os de tamanho em `PacketSizeTests`, com `[Ignore("pending T9.2")]`. (FR-18, FR-19)
+- [x] **T9.1** [core] Escrever os testes de decodificação de `0x0ABD` (AID L, job W, level W) e `0x0AB2` (AID L, dead B) em `PacketDecodeTests.Social.cs` e os de tamanho em `PacketSizeTests`, com `[Ignore("pending T9.2")]`. (FR-18, FR-19)
   *Done when:* os casos compilam e aparecem como ignorados.
 
 - [ ] **T9.2** [core] Implementar `PARTY_MEMBER_JOB_LEVEL` e `PARTY_MEMBER_DEAD` em `In/Map` (plan §4.1), com `PacketIds`, os dois docs e as linhas de `INDEX.md` e `CATALOG.md`; remover o `Ignore`. (FR-18, FR-19)

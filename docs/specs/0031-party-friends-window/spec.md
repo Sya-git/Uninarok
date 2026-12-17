@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0015](../0015-skills/spec.md) (skill armada), [SPEC-0022](../0022-chat/spec.md) (chat e comandos), [SPEC-0021](../0021-world-interaction/spec.md) (nomes e alvo sob o mouse), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (unidades no mundo), [SPEC-0011](../0011-combat/spec.md) (barras de HP), [SPEC-0009](../0009-unit-display/spec.md) (câmera), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
