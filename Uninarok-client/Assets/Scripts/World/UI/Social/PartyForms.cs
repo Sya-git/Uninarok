@@ -6,9 +6,10 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-2, FR-3, FR-7; PLAN-0031 4.5. Os formulários do grupo: criar (PartyCreateWindow.uxml) e opções
-    // (PartyOptionsWindow.uxml), cada um na sua UiWindow, e convidar pelo nome, na caixa do UiDialogs. Um pedido que não
-    // sai mantém o formulário aberto. A recusa do servidor vira linha no chat (OwnParty). Thread principal.
+    // SPEC-0031 FR-2, FR-3, FR-7, FR-23; PLAN-0031 4.5 e 4.10. Os formulários do grupo: criar (PartyCreateWindow.uxml) e
+    // "Configurar Grupo" (PartyConfigWindow.uxml, criada na primeira vez que é pedida), cada um na sua UiWindow, e convidar
+    // pelo nome, na caixa do UiDialogs. Um pedido que não sai mantém o formulário aberto. A recusa do servidor vira linha
+    // no chat (OwnParty). Thread principal.
     internal sealed class PartyForms
     {
         const int InviteNameMaxLength = PARTY_INVITE_BY_NAME.NameBytes - 1;
@@ -16,16 +17,31 @@ namespace Uninarok.World.UI.Social
 
         readonly UiRoot _root;
         readonly Func<OwnParty> _party;
-        readonly UiWindow _create, _options;
+        readonly VisualTreeAsset _configTree;
+        readonly StyleSheet _style;
+        readonly UiWindow _create, _partyWindow;
         readonly TextField _name;
-        readonly RadioButtonGroup _pickup, _createShare, _exp, _optionsShare;
+        readonly RadioButtonGroup _pickup, _createShare;
 
-        // party: o grupo da sessão atual, ou null sem sessão.
-        public PartyForms(UiRoot root, VisualTreeAsset createTree, VisualTreeAsset optionsTree, StyleSheet style,
-            Func<OwnParty> party)
+        UiWindow _config;
+        RadioButtonGroup _configExp, _configPickup, _configShare;
+        Button _configOk;
+        // A janela foi encostada na de grupo (posição não gravada) e deve voltar à lembrada.
+        bool _configDocked;
+        // Grupo e versão que a janela de configuração mostra.
+        OwnParty _configShown;
+        int _configVersion = -1;
+        bool _configLeader;
+
+        // party: o grupo da sessão atual, ou null sem sessão. partyWindow: a janela de grupo, onde "Configurar Grupo" encosta.
+        public PartyForms(UiRoot root, VisualTreeAsset createTree, VisualTreeAsset configTree, StyleSheet style,
+            Func<OwnParty> party, UiWindow partyWindow)
         {
             _root = root;
             _party = party;
+            _configTree = configTree;
+            _style = style;
+            _partyWindow = partyWindow;
 
             _create = Form("party.create", "Criar grupo", createTree, style, "party-create-form", "party-create-confirm",
                 Create);
@@ -35,11 +51,6 @@ namespace Uninarok.World.UI.Social
             _name.AddToClassList(UiWorldBinder.AuxChatFieldClass);
             _pickup = _create.Q<RadioButtonGroup>("party-create-pickup");
             _createShare = _create.Q<RadioButtonGroup>("party-create-share");
-
-            _options = Form("party.options", "Opções do grupo", optionsTree, style, "party-options-form",
-                "party-options-confirm", ChangeOptions);
-            _exp = _options.Q<RadioButtonGroup>("party-options-exp");
-            _optionsShare = _options.Q<RadioButtonGroup>("party-options-share");
 
             // Uma janela escondida não perde o foco sozinha.
             root.Windows.Closed += window =>
@@ -58,15 +69,45 @@ namespace Uninarok.World.UI.Social
             _name.Focus();
         }
 
-        /// <summary>FR-7: o formulário de opções, com as regras atuais do grupo.</summary>
-        public void OpenOptions()
-        {
-            OwnParty party = _party();
-            if (party == null) return;
+        /// <summary>FR-23: a janela "Configurar Grupo" está aberta.</summary>
+        public bool IsConfigOpen => _config != null && _config.IsOpen;
 
-            _exp.SetValueWithoutNotify((int)party.Exp);
-            _optionsShare.SetValueWithoutNotify(party.ItemShareShared ? 1 : 0);
-            _root.Windows.Open(_options);
+        /// <summary>
+        /// FR-7, FR-23: abre "Configurar Grupo" com as regras atuais, ou fecha se já está aberta. Sem grupo, nada.
+        /// </summary>
+        public void ToggleConfig()
+        {
+            if (IsConfigOpen)
+            {
+                _root.Windows.Close(_config);
+                return;
+            }
+
+            OwnParty party = _party();
+            if (party == null || !party.InParty) return;
+
+            if (_config == null) CreateConfig();
+            Dock();
+            ShowRules(party);
+            _root.Windows.Open(_config);
+        }
+
+        /// <summary>
+        /// FR-7, FR-23: com a janela aberta, mostra as regras que o grupo tem agora (outro cliente pode tê-las mudado) e fecha
+        /// ao sair do grupo. Só trabalha quando a versão do grupo muda.
+        /// </summary>
+        public void Refresh()
+        {
+            if (!IsConfigOpen) return;
+
+            OwnParty party = _party();
+            if (party == null || !party.InParty)
+            {
+                _root.Windows.Close(_config);
+                return;
+            }
+
+            if (party != _configShown || party.Version != _configVersion || party.IsLeader != _configLeader) ShowRules(party);
         }
 
         /// <summary>FR-3: pede o nome e convida no OK.</summary>
@@ -77,7 +118,7 @@ namespace Uninarok.World.UI.Social
         public void Close()
         {
             _root.Windows.Close(_create);
-            _root.Windows.Close(_options);
+            _root.Windows.Close(_config);
         }
 
         void Create()
@@ -87,11 +128,65 @@ namespace Uninarok.World.UI.Social
                 _root.Windows.Close(_create);
         }
 
+        // OK pede a mudança e fecha; se o pedido não sai, a janela fica aberta. Cancel e o X só fecham.
         void ChangeOptions()
         {
             OwnParty party = _party();
-            if (party != null && party.ChangeOptions((PartyExp)_exp.value, party.ItemPickupShared, _optionsShare.value == 1))
-                _root.Windows.Close(_options);
+            if (party != null && party.ChangeOptions((PartyExp)_configExp.value, _configPickup.value == 1, _configShare.value == 1))
+                _root.Windows.Close(_config);
+        }
+
+        void CreateConfig()
+        {
+            _config = new UiWindow("party.config", "Configurar Grupo", _root.Skin);
+            _config.AddToClassList("party-form-window");
+            _config.AddToClassList("party-config-window");
+            if (_style != null) _config.styleSheets.Add(_style);
+
+            TemplateContainer template = _configTree.CloneTree();
+            _config.Content.Add(template.Q("party-config-form"));
+            _configOk = template.Q<Button>("party-config-ok");
+            _configOk.clicked += ChangeOptions;
+            Button cancel = template.Q<Button>("party-config-cancel");
+            cancel.clicked += () => _root.Windows.Close(_config);
+            _config.Footer.Add(_configOk);
+            _config.Footer.Add(cancel);
+
+            _configExp = _config.Q<RadioButtonGroup>("party-config-exp");
+            _configPickup = _config.Q<RadioButtonGroup>("party-config-pickup");
+            _configShare = _config.Q<RadioButtonGroup>("party-config-share");
+            _root.Windows.Add(_config, DefaultPosition);
+        }
+
+        // As regras atuais nos rádios; quem não lidera vê tudo desabilitado, o OK inclusive.
+        void ShowRules(OwnParty party)
+        {
+            _configShown = party;
+            _configVersion = party.Version;
+            _configLeader = party.IsLeader;
+            _configExp.SetValueWithoutNotify((int)party.Exp);
+            _configPickup.SetValueWithoutNotify(party.ItemPickupShared ? 1 : 0);
+            _configShare.SetValueWithoutNotify(party.ItemShareShared ? 1 : 0);
+            _configExp.SetEnabled(_configLeader);
+            _configPickup.SetEnabled(_configLeader);
+            _configShare.SetEnabled(_configLeader);
+            _configOk.SetEnabled(_configLeader);
+        }
+
+        // Encostada à direita da janela de grupo, no mesmo topo; sem ela aberta, onde o jogador a deixou.
+        void Dock()
+        {
+            if (_partyWindow != null && _partyWindow.IsOpen)
+            {
+                Rect party = _partyWindow.layout;
+                _config.MoveTo(new Vector2(party.xMax, party.y));
+                _configDocked = true;
+            }
+            else if (_configDocked)
+            {
+                _config.MoveTo(_root.Positions.TryLoad(_config.Id, out Vector2 saved) ? saved : DefaultPosition);
+                _configDocked = false;
+            }
         }
 
         // O corpo do UXML vai para o conteúdo e o botão para o rodapé. A folha vai na janela: o <Style> do UXML se perde

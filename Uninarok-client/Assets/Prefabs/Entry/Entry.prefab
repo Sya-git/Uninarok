@@ -779,7 +779,7 @@ MonoBehaviour:
   WindowTree: {fileID: 9197481963319205126, guid: 4eedba7c26cd8ac47818e7272c88e25f, type: 3}
   RowTree: {fileID: 9197481963319205126, guid: 840f311382a60bf4fa29a35169709c6e, type: 3}
   CreateTree: {fileID: 9197481963319205126, guid: 7e19f8ae4b6ad294a9879ac6f3efc923, type: 3}
-  OptionsTree: {fileID: 9197481963319205126, guid: 336b9bd76a8853f4abc0e0129d4caca0, type: 3}
+  ConfigTree: {fileID: 9197481963319205126, guid: 336b9bd76a8853f4abc0e0129d4caca0, type: 3}
 --- !u!1001 &7122307861016993572
 PrefabInstance:
   m_ObjectHideFlags: 0

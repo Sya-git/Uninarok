@@ -1,0 +1,207 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Uninarok.Networking.Packets;
+using Uninarok.Networking.Packets.In.Map;
+using Uninarok.UI;
+
+namespace Uninarok.World.PlayTests
+{
+    // SPEC-0031 FR-7, FR-23 (plano §4.10, §6; T13.1): a janela "Configurar Grupo". O PartyBinder.ToggleConfig é o ponto de
+    // entrada (a lupa e o Alt+P chegam na T13.2). O líder muda as três regras e o OK as envia; cancel e X só fecham; quem
+    // não é líder vê tudo desabilitado.
+    public sealed class PartyConfigPlayTests : PartyPlayFixture
+    {
+        // ---- o líder (FR-7) ----
+
+        [UnityTest]
+        public IEnumerator Leader_SeesTheCurrentRules_AndOkSendsTheThree_AndCloses()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "01" + "01")));
+            yield return Frames(5);
+            yield return OpenConfig();
+
+            Assert.AreEqual(1, Radio("party-config-exp").value, "Dividido igualmente");
+            Assert.AreEqual(1, Radio("party-config-pickup").value, "Qualquer um");
+            Assert.AreEqual(1, Radio("party-config-share").value, "Coletivo");
+            Assert.IsTrue(Radio("party-config-exp").enabledInHierarchy, "o líder muda as regras");
+            Assert.IsTrue(Btn("party-config-ok").enabledInHierarchy);
+            Assert.AreEqual("Configurar Grupo", Config.Q<Label>("window-title").text);
+
+            Radio("party-config-exp").value = 0;
+            Radio("party-config-pickup").value = 0;
+            Radio("party-config-share").value = 0;
+            yield return Click(Btn("party-config-ok"));
+            yield return Frames(3);
+
+            AssertSent(PacketIds.PARTY_CHANGE_OPTIONS, Le(0) + "00" + "00");
+            Assert.IsFalse(Config.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator Leader_ChangesOnlyThePickup_KeepingTheOthers()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "00" + "01")));
+            yield return Frames(5);
+            yield return OpenConfig();
+
+            Radio("party-config-pickup").value = 1;
+            yield return Click(Btn("party-config-ok"));
+
+            AssertSent(PacketIds.PARTY_CHANGE_OPTIONS, Le(1) + "01" + "01");
+        }
+
+        // ---- quem não lidera (FR-7) ----
+
+        [UnityTest]
+        public IEnumerator NonLeader_SeesTheRules_EverythingDisabled_AndNothingIsSent()
+        {
+            yield return InGameWithParty();
+            TwoMembers(ownLeader: false);
+            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "01" + "00")));
+            yield return Frames(5);
+            yield return OpenConfig();
+
+            Assert.AreEqual(1, Radio("party-config-exp").value);
+            Assert.AreEqual(1, Radio("party-config-pickup").value);
+            Assert.AreEqual(0, Radio("party-config-share").value);
+            Assert.IsFalse(Radio("party-config-exp").enabledInHierarchy);
+            Assert.IsFalse(Radio("party-config-pickup").enabledInHierarchy);
+            Assert.IsFalse(Radio("party-config-share").enabledInHierarchy);
+            Assert.IsFalse(Btn("party-config-ok").enabledInHierarchy, "o OK também");
+            Assert.IsTrue(Btn("party-config-cancel").enabledInHierarchy);
+
+            yield return Click(Btn("party-config-cancel"));
+            Assert.IsFalse(Config.IsOpen);
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        // ---- cancel e X (FR-7) ----
+
+        [UnityTest]
+        public IEnumerator CancelAndX_OnlyClose_AndNothingChanges([Values(false, true)] bool useX)
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "01" + "01")));
+            yield return Frames(5);
+            yield return OpenConfig();
+
+            Radio("party-config-exp").value = 0;
+            Radio("party-config-pickup").value = 0;
+            Radio("party-config-share").value = 0;
+            yield return Click(useX ? Config.Q<Button>("window-close") : Btn("party-config-cancel"));
+            yield return Frames(3);
+
+            Assert.IsFalse(Config.IsOpen);
+            Assert.AreEqual(0, _rig.Client.Sent.Count, "nada enviado");
+
+            // Reabrir mostra as regras do grupo, não o que foi mexido antes.
+            yield return OpenConfig();
+            Assert.AreEqual(1, Radio("party-config-exp").value);
+            Assert.AreEqual(1, Radio("party-config-pickup").value);
+            Assert.AreEqual(1, Radio("party-config-share").value);
+        }
+
+        // ---- entrada, posição e vida (FR-23) ----
+
+        [UnityTest]
+        public IEnumerator Toggle_OpensThenCloses_AndDoesNothingWithoutAParty()
+        {
+            yield return InGameWithParty();
+            Call(_party, "ToggleConfig");
+            yield return Frames(5);
+            Assert.IsNull(Config, "sem grupo a janela nem é criada");
+
+            TwoMembers();
+            yield return Frames(3);
+            yield return OpenConfig();
+            Call(_party, "ToggleConfig");
+            yield return Frames(3);
+            Assert.IsFalse(Config.IsOpen, "o segundo pedido fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator Opens_NextToThePartyWindow_OnTheSameTop()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            yield return OpenConfig();
+            yield return Frames(3);
+
+            Rect party = PartyWindow.layout, config = Config.layout;
+            Assert.AreEqual(party.xMax, config.x, 1f, "encostada à direita");
+            Assert.AreEqual(party.y, config.y, 1f, "no mesmo topo");
+        }
+
+        [UnityTest]
+        public IEnumerator OpenWindow_FollowsTheRulesAnotherClientChanged()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(5);
+            yield return OpenConfig();
+            Assert.AreEqual(0, Radio("party-config-exp").value);
+
+            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "01" + "01")));
+            yield return Frames(5);
+
+            Assert.AreEqual(1, Radio("party-config-exp").value);
+            Assert.AreEqual(1, Radio("party-config-pickup").value);
+            Assert.AreEqual(1, Radio("party-config-share").value);
+        }
+
+        [UnityTest]
+        public IEnumerator LosingTheLeadership_DisablesTheOpenWindow()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(5);
+            yield return OpenConfig();
+            Assert.IsTrue(Btn("party-config-ok").enabledInHierarchy);
+
+            TwoMembers(ownLeader: false);
+            yield return Frames(5);
+
+            Assert.IsFalse(Radio("party-config-exp").enabledInHierarchy);
+            Assert.IsFalse(Btn("party-config-ok").enabledInHierarchy);
+        }
+
+        // ---- apoio ----
+
+        UiWindow Config => _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
+
+        IEnumerator OpenConfig()
+        {
+            if (!(Config?.IsOpen ?? false)) Call(_party, "ToggleConfig");
+            yield return Frames(5);
+            Assert.IsNotNull(Config, "a janela 'party.config'");
+            Assert.IsTrue(Config.IsOpen, "a janela Configurar Grupo aberta");
+        }
+
+        RadioButtonGroup Radio(string name) => Element<RadioButtonGroup>(name);
+
+        Button Btn(string name) => Element<Button>(name);
+
+        T Element<T>(string name) where T : VisualElement
+        {
+            T element = Config.Q<T>(name);
+            Assert.IsNotNull(element, "sem o elemento " + name);
+            return element;
+        }
+
+        void AssertSent(ushort id, string payload)
+        {
+            Assert.AreEqual(1, _rig.Client.Sent.Count, "um só pacote");
+            CollectionAssert.AreEqual(Hex(Le16(id) + payload), _rig.Client.Sent[0].Bytes);
+        }
+    }
+}

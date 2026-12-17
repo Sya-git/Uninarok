@@ -45,28 +45,6 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(FormOpen("party-create-form"));
         }
 
-        [UnityTest, Ignore("pending T13.1")]
-        public IEnumerator Options_ShowTheCurrentRules_AndSendTheNewOnes_KeepingThePickup()
-        {
-            yield return InGameWithParty();
-            yield return Open();
-            TwoMembers();
-            _rig.Client.Deliver(new PARTY_OPTIONS(Hex(Le(1) + "01" + "01")));
-            yield return Frames(5);
-            yield return Click(PartyWindow.Q<Button>("party-options"));
-            yield return Frames(5);
-            Assert.IsTrue(FormOpen("party-options-form"), "o formulário Opções aberto");
-            Assert.AreEqual(1, Element<RadioButtonGroup>("party-options-exp").value);
-            Assert.AreEqual(1, Element<RadioButtonGroup>("party-options-share").value);
-
-            Element<RadioButtonGroup>("party-options-exp").value = 0;
-            Element<RadioButtonGroup>("party-options-share").value = 0;
-            yield return Click(Element<Button>("party-options-confirm"));
-
-            AssertSent(PacketIds.PARTY_CHANGE_OPTIONS, Le(0) + "01" + "00");
-            Assert.IsFalse(FormOpen("party-options-form"));
-        }
-
         [UnityTest]
         public IEnumerator Invite_AsksTheName_AndSendsItOnlyOnOk([Values(false, true)] bool accept)
         {

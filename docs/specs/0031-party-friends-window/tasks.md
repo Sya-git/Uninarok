@@ -197,7 +197,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 ## Fase 13 (F13): Configurar Grupo e criação inline
 
-- [ ] **T13.1** [core] Criar `PartyConfigWindow.uxml` (280 x ~247: "Divisão da EXP", "Pegar itens", "Divisão de itens" em rádios; rodapé "OK" e "cancel"), `UiWindow.MoveTo(Vector2)` e `UiDragMover.MoveTo` (sem gravar); `PartyForms` cria a janela sob demanda, encostada à direita da de grupo no mesmo topo, senão na posição lembrada. OK chama `ChangeOptions` e fecha; cancel e X só fecham; não-líder vê tudo desabilitado. Remover o formulário antigo de Opções de `PartyForms`. Criar `PartyConfigPlayTests` (bloco Configurar Grupo). (FR-7, FR-23)
+- [x] **T13.1** [core] Criar `PartyConfigWindow.uxml` (280 x ~247: "Divisão da EXP", "Pegar itens", "Divisão de itens" em rádios; rodapé "OK" e "cancel"), `UiWindow.MoveTo(Vector2)` e `UiDragMover.MoveTo` (sem gravar); `PartyForms` cria a janela sob demanda, encostada à direita da de grupo no mesmo topo, senão na posição lembrada. OK chama `ChangeOptions` e fecha; cancel e X só fecham; não-líder vê tudo desabilitado. Remover o formulário antigo de Opções de `PartyForms`. Criar `PartyConfigPlayTests` (bloco Configurar Grupo). (FR-7, FR-23)
   *Done when:* `PartyConfigPlayTests` passa para líder, não-líder, cancel e X; após cancel nada muda.
 
 - [ ] **T13.2** [core] Lupa da barra do grupo e ação `PartyConfigWindow` (`Alt+P`) em `WorldInputActions.inputactions`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed` (plan §4.8): abre ou fecha só essa janela, sem grupo não faz nada, sair do grupo fecha. (FR-23)

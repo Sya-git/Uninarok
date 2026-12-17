@@ -43,6 +43,9 @@ namespace Uninarok.UI
             }
         }
 
+        // SPEC-0031 FR-23: põe o elemento em outro lugar (dentro da área) sem gravar a posição.
+        public void MoveTo(Vector2 position) => Apply(Clamped(position));
+
         // Solta o ponteiro e salva, se o arrasto moveu o elemento.
         internal void EndDrag()
         {

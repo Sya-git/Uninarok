@@ -16,7 +16,7 @@ namespace Uninarok.World.PlayTests
 {
     // SPEC-0031 (plano §6; T5.2, T6.1): o que os testes da janela de grupo e amigos têm em comum. O PartyBinder é achado por
     // nome, por reflexão, e montado com os membros World, Ui, Root, Input, Chat, WindowTree, RowTree,
-    // CreateTree, OptionsTree, Style e Skin.
+    // CreateTree, ConfigTree, Style e Skin.
     public abstract class PartyPlayFixture : ChatPlayFixture
     {
         protected const string PartyName = "Grupo", BobName = "Bob", CarolName = "Carol";
@@ -91,7 +91,7 @@ namespace Uninarok.World.PlayTests
             SetMember(_party, "WindowTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyWindow.uxml"));
             SetMember(_party, "RowTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyRow.uxml"));
             SetMember(_party, "CreateTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyCreateWindow.uxml"));
-            SetMember(_party, "OptionsTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyOptionsWindow.uxml"));
+            SetMember(_party, "ConfigTree", Load<VisualTreeAsset>("Assets/UI/Social/PartyConfigWindow.uxml"));
             SetIfPresent("Style", Load<StyleSheet>("Assets/UI/Social/Party.uss"));
             SetIfPresent("Skin", Load<ScriptableObject>("Assets/Data/UI/PartySkin.asset"));
             _partyObject.SetActive(true);

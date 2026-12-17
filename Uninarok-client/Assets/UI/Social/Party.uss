@@ -455,3 +455,41 @@
     align-items: center;
     padding-right: 6px;
 }
+
+/* ---- Configurar Grupo (FR-7, FR-23): 280 de largura, três blocos de rádios ---- */
+.party-config {
+    width: 280px;
+    min-height: 208px;
+    padding: 4px 0;
+}
+
+.party-config__title {
+    margin: 4px 8px 2px 8px;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.party-config__choices {
+    margin: 0 8px 0 14px;
+}
+
+.party-config__choices .unity-radio-button {
+    margin: 2px 0;
+}
+
+.party-config__choices .unity-radio-button__text {
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}
+
+.party-config__choices .unity-radio-button:disabled .unity-radio-button__text {
+    color: rgb(110, 110, 110);
+}
+
+.party-config-window .ui-window__footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 6px;
+}

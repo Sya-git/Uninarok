@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0031 FR-7, FR-23 (PLAN-0031 4.10): a janela "Configurar Grupo" (280 x ~247), dentro de uma UiWindow. O corpo
+         party-config-form vai para o conteúdo; os botões party-config-ok e party-config-cancel vão para o rodapé. -->
+    <Style src="Party.uss" />
+    <ui:VisualElement name="party-config-form" class="party-config">
+        <ui:Label text="Divisão da EXP" class="party-config__title" />
+        <ui:RadioButtonGroup name="party-config-exp" choices="Dividido individualmente,Dividido igualmente" value="0" class="party-config__choices" />
+        <ui:Label text="Pegar itens" class="party-config__title" />
+        <ui:RadioButtonGroup name="party-config-pickup" choices="Individual,Qualquer um" value="0" class="party-config__choices" />
+        <ui:Label text="Divisão de itens" class="party-config__title" />
+        <ui:RadioButtonGroup name="party-config-share" choices="Individual,Coletivo" value="0" class="party-config__choices" />
+    </ui:VisualElement>
+    <ui:Button name="party-config-ok" text="OK" focusable="false" class="ui-button" />
+    <ui:Button name="party-config-cancel" text="cancel" focusable="false" class="ui-button" />
+</ui:UXML>

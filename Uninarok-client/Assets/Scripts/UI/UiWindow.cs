@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Uninarok.UI
@@ -106,6 +107,9 @@ namespace Uninarok.UI
                 if (_mover != null) _mover.Enabled = value;
             }
         }
+
+        /// <summary>SPEC-0031 FR-23: leva a janela a outra posição, sem gravá-la como a lembrada.</summary>
+        public void MoveTo(Vector2 position) => _mover?.MoveTo(position);
 
         internal event Action<UiWindow> CloseRequested;
 

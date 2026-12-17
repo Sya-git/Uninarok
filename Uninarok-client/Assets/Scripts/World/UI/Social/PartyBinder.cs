@@ -37,7 +37,7 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset WindowTree;   // UI/Social/PartyWindow.uxml
         public VisualTreeAsset RowTree;      // UI/Social/PartyRow.uxml
         public VisualTreeAsset CreateTree;   // UI/Social/PartyCreateWindow.uxml
-        public VisualTreeAsset OptionsTree;  // UI/Social/PartyOptionsWindow.uxml
+        public VisualTreeAsset ConfigTree;   // UI/Social/PartyConfigWindow.uxml
 
         PartyView _view;
         // Nasce com a janela.
@@ -61,7 +61,7 @@ namespace Uninarok.World.UI.Social
         void Start()
         {
             if (World == null || Root == null || WindowTree == null || RowTree == null || CreateTree == null ||
-                OptionsTree == null)
+                ConfigTree == null)
             {
                 Debug.LogWarning("[World] party binder without world, UI root or a window UXML: the party window is not shown");
                 enabled = false;
@@ -96,6 +96,19 @@ namespace Uninarok.World.UI.Social
         void LateUpdate()
         {
             if (IsOpen) _view.Refresh(World.Session);
+            _forms?.Refresh();
+        }
+
+        /// <summary>
+        /// FR-23: abre a janela "Configurar Grupo", ou fecha se já está aberta. Sem grupo, nada. A lupa da barra e o Alt+P a
+        /// chamam.
+        /// </summary>
+        internal void ToggleConfig()
+        {
+            UiWindowManager windows = Root != null ? Root.Windows : null;
+            if (!enabled || windows == null || World.Session == null) return;
+            if (_view == null) CreateWindow(windows);
+            _forms.ToggleConfig();
         }
 
         /// <summary>FR-1: abre a janela na aba lembrada, ou fecha se já está aberta. Sem sessão, não abre.</summary>
@@ -225,7 +238,7 @@ namespace Uninarok.World.UI.Social
         void CreateWindow(UiWindowManager windows)
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
-            _forms = new PartyForms(Root, CreateTree, OptionsTree, Style, () => World.Session?.Party);
+            _forms = new PartyForms(Root, CreateTree, ConfigTree, Style, () => World.Session?.Party, _view.Window);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
             _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend);
 
