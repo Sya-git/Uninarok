@@ -252,7 +252,7 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - [x] **T17.2** [core] Barra de botões de largura inteira com `btnbar_*` nas duas abas (`PartyView`, `Party.uss`, `PartyWindow.uxml` se preciso). (FR-21, FR-22)
   *Done when:* `PartyWindowPlayTests` confere que cada barra tem as três peças e a largura da janela.
 
-- [ ] **T17.3** [core] Rádios com ponto centralizado: `party-tab__mark` nas abas (UXML, USS, `PartyView`), e o `checkmark` dos rádios de "Configurar Grupo" e do formulário em posição explícita. (FR-1, FR-23)
+- [x] **T17.3** [core] Rádios com ponto centralizado: `party-tab__mark` nas abas (UXML, USS, `PartyView`), e o `checkmark` dos rádios de "Configurar Grupo" e do formulário em posição explícita. (FR-1, FR-23)
   *Done when:* um teste mede que o centro do ponto coincide com o do círculo (até 0,5 px) nas abas e em "Configurar Grupo", e as abas mostram o ponto só na escolhida.
 
 - [ ] **T17.4** [core] Coroa em -8 px e mini-janela translúcida (`party-mini--skinned`, sem `background-color`). (FR-4, FR-24)

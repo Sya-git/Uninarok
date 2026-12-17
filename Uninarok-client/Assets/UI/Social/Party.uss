@@ -286,19 +286,31 @@
     width: 56px;
 }
 
+/* O círculo é sempre branco, de 13 px com borda de 1 px; o ponto (party-tab__mark, 7 px em 2, 2) só aparece na aba escolhida. */
 .party-tab__dot {
     flex-shrink: 0;
-    width: 11px;
-    height: 11px;
+    width: 13px;
+    height: 13px;
     margin-right: 4px;
     border-width: 1px;
-    border-radius: 6px;
+    border-radius: 7px;
     border-color: rgb(90, 110, 150);
     background-color: rgb(255, 255, 255);
 }
 
-.party-tab--selected .party-tab__dot {
+.party-tab__mark {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
     background-color: rgb(40, 70, 150);
+    display: none;
+}
+
+.party-tab--selected .party-tab__mark {
+    display: flex;
 }
 
 .party-tab__text {
@@ -503,13 +515,19 @@
 .party-form__choices .unity-radio-button__checkmark-background {
     width: 13px;
     height: 13px;
+    border-width: 1px;
     border-radius: 7px;
 }
 
+/* FR-1, FR-23 (PLAN-0031 4.12): o ponto de 7 px em posição explícita, a 2 px da borda interna: fica no centro do círculo. */
 .party-config__choices .unity-radio-button__checkmark,
 .party-form__choices .unity-radio-button__checkmark {
+    position: absolute;
+    left: 2px;
+    top: 2px;
     width: 7px;
     height: 7px;
+    margin: 0;
     border-radius: 4px;
 }
 

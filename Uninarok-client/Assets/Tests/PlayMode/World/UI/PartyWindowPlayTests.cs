@@ -82,6 +82,34 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("-", PartyWindow.Q<Button>("window-minimize").text);
         }
 
+        // FR-1 (T17.3): o círculo das abas é branco, e o ponto, centrado nele, só aparece na aba escolhida.
+        [UnityTest]
+        public IEnumerator Tabs_TheMarkIsCenteredInTheCircle_AndShownOnlyOnTheSelectedTab()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            foreach (string selected in new[] { "party-tab-party", "party-tab-friends" })
+            {
+                yield return ShowTab(selected);
+                foreach (string name in new[] { "party-tab-party", "party-tab-friends" })
+                {
+                    VisualElement circle = PartyWindow.Q(name).Q(className: "party-tab__dot");
+                    VisualElement mark = circle.Q(className: "party-tab__mark");
+                    Assert.AreEqual(13f, circle.worldBound.width, 0.5f, name + " círculo");
+                    Assert.AreEqual(255f, circle.resolvedStyle.backgroundColor.r * 255f, 0.5f, name + " círculo branco");
+                    Assert.AreEqual(name == selected, Shown(mark), $"{name} ponto visível com {selected} escolhida");
+                    if (name != selected) continue;
+
+                    Assert.AreEqual(7f, mark.worldBound.width, 0.5f, "ponto de 7 px");
+                    Assert.AreEqual(circle.worldBound.center.x, mark.worldBound.center.x, 0.5f, name + " centro x");
+                    Assert.AreEqual(circle.worldBound.center.y, mark.worldBound.center.y, 0.5f, name + " centro y");
+                }
+            }
+        }
+
         // ---- moldura (FR-1, FR-11) ----
 
         [UnityTest]

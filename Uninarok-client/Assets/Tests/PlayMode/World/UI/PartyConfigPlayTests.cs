@@ -218,6 +218,34 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Btn("party-config-ok").enabledInHierarchy);
         }
 
+        // FR-23 (T17.3): o ponto do rádio fica no centro do círculo (até 0,5 px), nos três blocos.
+        [UnityTest]
+        public IEnumerator Radios_TheDotIsCenteredInTheCircle()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(5);
+            yield return OpenConfig();
+            yield return Frames(3);
+
+            // O ponto só existe (tem tamanho) no rádio marcado: um por bloco.
+            int checked_ = 0;
+            foreach (RadioButton radio in Config.Query<RadioButton>().ToList())
+            {
+                if (!radio.value) continue;
+
+                VisualElement mark = radio.Q(className: "unity-radio-button__checkmark");
+                VisualElement circle = mark.parent;
+                Assert.IsTrue(circle.ClassListContains("unity-radio-button__checkmark-background"));
+                Assert.AreEqual(13f, circle.worldBound.width, 0.5f, "círculo de 13 px");
+                Assert.AreEqual(7f, mark.worldBound.width, 0.5f, "ponto de 7 px");
+                Assert.AreEqual(circle.worldBound.center.x, mark.worldBound.center.x, 0.5f, "centro x");
+                Assert.AreEqual(circle.worldBound.center.y, mark.worldBound.center.y, 0.5f, "centro y");
+                checked_++;
+            }
+            Assert.AreEqual(3, checked_, "um rádio marcado em cada um dos três blocos");
+        }
+
         // ---- Configurar Contatos (FR-17, FR-22) ----
 
         [UnityTest]

@@ -52,11 +52,15 @@
     <ui:VisualElement name="party-footer-preview" style="height: 21px;">
         <ui:VisualElement name="party-footer" class="party-footer">
             <ui:Button name="party-tab-friends" focusable="false" class="party-tab party-tab--friends">
-                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot" />
+                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot">
+                    <ui:VisualElement picking-mode="Ignore" class="party-tab__mark" />
+                </ui:VisualElement>
                 <ui:Label text="Amigo" picking-mode="Ignore" class="party-tab__text" />
             </ui:Button>
             <ui:Button name="party-tab-party" focusable="false" class="party-tab party-tab--party">
-                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot" />
+                <ui:VisualElement picking-mode="Ignore" class="party-tab__dot">
+                    <ui:VisualElement picking-mode="Ignore" class="party-tab__mark" />
+                </ui:VisualElement>
                 <ui:Label text="Grupo" picking-mode="Ignore" class="party-tab__text" />
             </ui:Button>
             <ui:Label name="party-count-label" text="Nº." picking-mode="Ignore" class="party-count-label" />
