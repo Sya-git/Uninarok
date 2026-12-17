@@ -419,6 +419,68 @@ namespace Uninarok.World.PlayTests
             Assert.IsNotNull(Menu);
         }
 
+        // ---- ordenar (FR-21, FR-27) ----
+
+        VisualElement MiniOf(string name) => Minis.First(m => m.Q<Label>("party-mini-text").text.EndsWith(name));
+
+        Vector2 PositionOf(VisualElement mini) => new Vector2(mini.resolvedStyle.left, mini.resolvedStyle.top);
+
+        // O estilo resolvido arredonda ao pixel do painel (4 vira 3,75).
+        static void AssertNear(Vector2 expected, Vector2 actual)
+        {
+            Assert.AreEqual(expected.x, actual.x, 0.5f);
+            Assert.AreEqual(expected.y, actual.y, 0.5f);
+        }
+
+        Button SortButton => PartyWindow.Q<Button>("party-btn-sort");
+
+        [UnityTest]
+        public IEnumerator Sort_PutsTheMinisBackInTheCorner_InMemberOrder_WithoutOverlap_AndSaves()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            AddMini("One");
+            yield return Frames(3);
+            yield return Drag(MiniOf(BobName), new Vector2(300f, 120f));
+            yield return Drag(MiniOf("One"), new Vector2(200f, 200f));
+            yield return Open();
+
+            yield return Click(SortButton);
+            yield return Frames(3);
+
+            // A ordem do grupo: o próprio (One) primeiro, depois o Bob; x 4 e passo de 39 (sem bloco de menus na cena de teste).
+            Vector2 one = PositionOf(MiniOf("One")), bob = PositionOf(MiniOf(BobName));
+            AssertNear(new Vector2(4f, 4f), one);
+            AssertNear(new Vector2(4f, 43f), bob);
+            Assert.IsFalse(new Rect(one, new Vector2(151f, 37f)).Overlaps(new Rect(bob, new Vector2(151f, 37f))));
+
+            // Gravado: reabrir o jogo traz as mesmas posições.
+            Object.Destroy(_partyObject);
+            yield return Frames(3);
+            yield return AddParty();
+            yield return Frames(5);
+            Assert.AreEqual(one, PositionOf(MiniOf("One")));
+            Assert.AreEqual(bob, PositionOf(MiniOf(BobName)));
+        }
+
+        [UnityTest]
+        public IEnumerator Sort_ThenANewMini_TakesTheNextPlace()
+        {
+            yield return InParty();
+            AddMini("One");
+            yield return Frames(3);
+            yield return Drag(MiniOf("One"), new Vector2(250f, 90f));
+            yield return Open();
+            yield return Click(SortButton);
+            yield return Frames(3);
+
+            AddMini(BobName);
+            yield return Frames(3);
+
+            AssertNear(new Vector2(4f, 4f), PositionOf(MiniOf("One")));
+            AssertNear(new Vector2(4f, 43f), PositionOf(MiniOf(BobName)));
+        }
+
         // ---- montagem ----
 
         static void PlayerPrefsLock(bool locked) => PlayerPrefs.SetInt("Uninarok.party.locked", locked ? 1 : 0);

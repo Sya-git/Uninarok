@@ -273,7 +273,8 @@ namespace Uninarok.World.UI.Social
             _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window, ContactsTree, Chat);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
             _view.BindCreate((name, pickup, share) => World.Session?.Party.Create(name, pickup, share) ?? false);
-            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig, ToggleContacts);
+            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig, ToggleContacts,
+                () => _mini?.Arrange());
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

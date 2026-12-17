@@ -94,6 +94,28 @@ namespace Uninarok.World.UI.Social
             if (_minis.TryGetValue(charId, out Mini mini)) Destroy(mini);
         }
 
+        /// <summary>
+        /// FR-27: volta todas as mini-janelas à posição inicial (canto superior esquerdo, abaixo dos menus), na ordem de
+        /// <see cref="OwnParty.Members"/>, sem sobrepor, e grava as posições.
+        /// </summary>
+        public void Arrange()
+        {
+            if (_session == null || !_loaded) return;
+
+            SlotArea(out float top, out float panelHeight);
+            IReadOnlyList<PartyMember> members = _session.Party.Members;
+            int index = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (!_minis.TryGetValue(members[i].CharId, out Mini mini)) continue;
+
+                Vector2 slot = PartyMiniLayout.Slot(index++, top, panelHeight);
+                mini.Mover.MoveTo(slot);
+                mini.Position = new Vector2(mini.Root.style.left.value.value, mini.Root.style.top.value.value);
+                _prefs.Add(mini.CharId, mini.Position);
+            }
+        }
+
         /// <summary>Tira todas as mini-janelas da tela, sem mexer no registro.</summary>
         public void Clear()
         {
@@ -292,10 +314,7 @@ namespace Uninarok.World.UI.Social
         // O primeiro lugar da grade (PartyMiniLayout.Slot) que não cruza outra mini-janela.
         Vector2 FreePosition()
         {
-            Rect block = _block != null ? _block() : default;
-            float top = block.width > 0f && block.xMin < Margin + Width && block.xMax > Margin ? block.yMax : 0f;
-            VisualElement hud = _root.HudLayer;
-            float panelHeight = hud.layout.height > 0f ? hud.layout.height : Screen.height;
+            SlotArea(out float top, out float panelHeight);
 
             for (int i = 0; i < MaxSlots; i++)
             {
@@ -303,6 +322,15 @@ namespace Uninarok.World.UI.Social
                 if (!Overlaps(slot)) return slot;
             }
             return PartyMiniLayout.Slot(_list.Count, top, panelHeight);
+        }
+
+        // A base do bloco de menus quando ele está sobre a coluna (senão 0) e a altura do painel.
+        void SlotArea(out float top, out float panelHeight)
+        {
+            Rect block = _block != null ? _block() : default;
+            top = block.width > 0f && block.xMin < Margin + Width && block.xMax > Margin ? block.yMax : 0f;
+            VisualElement hud = _root.HudLayer;
+            panelHeight = hud.layout.height > 0f ? hud.layout.height : Screen.height;
         }
 
         bool Overlaps(Vector2 slot)

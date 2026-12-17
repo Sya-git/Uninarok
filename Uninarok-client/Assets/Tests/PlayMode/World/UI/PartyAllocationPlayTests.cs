@@ -15,9 +15,9 @@ using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
-    // SPEC-0031 FR-4, FR-5 e critério de alocação (spec 5; plano §6; T7.3): com a janela de grupo aberta e as barras dos
-    // membros no mundo, tudo parado, o nosso código por frame (Update e LateUpdate do PartyBinder e o Draw do CombatOverlay)
-    // não aloca. O trabalho interno do painel do UI Toolkit fica fora do delegado medido.
+    // SPEC-0031 FR-4, FR-5, FR-24, FR-27 e critério de alocação (spec 5; plano §6; T7.3, T15.5): com a janela de grupo aberta,
+    // as barras dos membros no mundo e as mini-janelas dos membros (online e offline) na tela, tudo parado, o nosso código por
+    // frame (Update e LateUpdate do PartyBinder e o Draw do CombatOverlay) não aloca. O trabalho interno do painel do UI Toolkit fica fora do delegado medido.
     public sealed class PartyAllocationPlayTests : PartyPlayFixture
     {
         const int OwnX = 50, OwnY = 50, BobX = 52, BobY = 50;
@@ -111,6 +111,17 @@ namespace Uninarok.World.PlayTests
         Action PerFrame(string method) => (Action)Delegate.CreateDelegate(typeof(Action), _party,
             _party.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic));
 
+        // As duas mini-janelas na tela, a do Bob cinza quando ele está offline.
+        void AssertMinis(bool bobOnline)
+        {
+            var minis = _partyRoot.HudLayer.Query(className: "party-mini").ToList();
+            Assert.AreEqual(2, minis.Count, "as mini-janelas dos dois membros");
+            foreach (VisualElement mini in minis) Assert.IsTrue(Shown(mini) && mini.worldBound.width > 0f, "mini-janela com layout");
+            int offline = 0;
+            foreach (VisualElement mini in minis) if (mini.ClassListContains("party-mini--offline")) offline++;
+            Assert.AreEqual(bobOnline ? 0 : 1, offline, "mini-janelas cinza");
+        }
+
         // O que está na tela é o caso pedido: sem isso o zero não provaria nada.
         void AssertOnScreen()
         {
@@ -122,18 +133,34 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(2, _overlay.DrawnBars, "a barra do próprio e a do Bob");
         }
 
-        // FR-4, FR-5.
+        // FR-4, FR-5, FR-24.
         [UnityTest, Category("NeedsData")]
-        public IEnumerator StillWindowAndBars_AllocateNothingPerFrame()
+        public IEnumerator StillWindowBarsAndMinis_AllocateNothingPerFrame() => Measure(bobOnline: true);
+
+        // FR-24: a mini-janela cinza (offline) também fica parada sem alocar.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator StillWindowBarsAndMinis_WithAnOfflineMember_AllocateNothingPerFrame() => Measure(bobOnline: false);
+
+        // As mini-janelas dos dois membros, pela API do PartyMiniWindows (achado no binder por reflexão).
+        void AddMinis()
+        {
+            object mini = _party.GetType().GetField("_mini", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_party);
+            Assert.IsNotNull(mini, "o PartyMiniWindows do binder");
+            foreach (var member in _rig.World.Session.Party.Members) mini.GetType().GetMethod("Add").Invoke(mini, new object[] { member });
+        }
+
+        IEnumerator Measure(bool bobOnline)
         {
             if (AssetDatabase.LoadMainAssetAtPath(SpriteCatalogKeys.Index(SpriteCatalogCategory.Bodies)) == null)
                 Assert.Ignore("the catalog is not imported yet (Tools/Ragnarok/Import Catalog…)");
 
             yield return InGameWithParty();
             yield return AddBars();
-            TwoMembers();
+            TwoMembers(bobOnline);
             Hp(BobId, 50, 100);
             yield return Open();
+            AddMinis();
+            yield return Frames(3);
 
             Action update = PerFrame("Update"), late = PerFrame("LateUpdate");
             Action tick = () =>
@@ -144,20 +171,23 @@ namespace Uninarok.World.PlayTests
             };
             for (int f = 0; f < WarmUpFrames; f++) { tick(); yield return null; }
             AssertOnScreen();
+            AssertMinis(bobOnline);
             Assert.IsTrue(Allocates(() => GC.KeepAlive(new byte[64])), "controle: a medição enxerga uma alocação");
 
             int allocating = 0;
             for (int f = 0; f < MeasuredFrames; f++)
             {
                 if (Allocates(tick)) allocating++;
-                Assert.AreEqual(2, _overlay.DrawnBars, "barras desenhadas no frame medido");
+                if (bobOnline) Assert.AreEqual(2, _overlay.DrawnBars, "barras desenhadas no frame medido");
                 yield return null;
             }
             Debug.Log($"[Party] zero-allocation: {allocating} of {MeasuredFrames} frames allocated");
-            Assert.AreEqual(0, allocating, $"frames que alocam, de {MeasuredFrames} (FR-4, FR-5)");
-            AssertOnScreen();
+            Assert.AreEqual(0, allocating, $"frames que alocam, de {MeasuredFrames} (FR-4, FR-5, FR-24)");
+            AssertMinis(bobOnline);
+            if (bobOnline) AssertOnScreen();
 
             // O delegado medido é o que atualiza esta janela: uma mudança aparece na linha só por ele.
+            if (!bobOnline) yield break;
             Hp(BobId, 25, 100);
             late();
             Assert.AreEqual("25/100", Text(Row(BobName), "party-row-hp-text"));

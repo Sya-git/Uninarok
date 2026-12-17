@@ -231,7 +231,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T15.4** [core] Arrasto e interação das mini-janelas: `UiDragMover` (chave por membro) e posição gravada ao soltar; mini-janela nova usa o primeiro lugar livre; clique (deslocamento até 4 px no `PointerUp`) usa a skill armada (`UseOnUnit`), arrasto não usa; cadeado tranca o botão direito; menu (§4.6 "própria mini-janela" e "outro membro") com "Remover mini-janela de grupo" que apaga o registro. Acrescentar à linha de membro os itens "Adicionar mini-janela de grupo" e "Remover mini-janela de grupo" (ajustar contagens de `PartyActionsPlayTests`). (FR-15, FR-16, FR-24, FR-25, FR-28)
   *Done when:* em `PartyMiniPlayTests`, arrasto x clique, skill armada, cadeado, menu e remoção pelo menu passam.
 
-- [ ] **T15.5** [core] Ordenar: `PartyMiniWindows.Arrange` volta todas à posição inicial, na ordem de `OwnParty.Members`, com `UiDragMover.MoveTo` e gravação; ligar o botão de lista com seta da barra do grupo (FR-21) a `Arrange`. Rodar `PartyAllocationPlayTests` ampliado (janela, barras e mini-janelas paradas). (FR-21, FR-27)
+- [x] **T15.5** [core] Ordenar: `PartyMiniWindows.Arrange` volta todas à posição inicial, na ordem de `OwnParty.Members`, com `UiDragMover.MoveTo` e gravação; ligar o botão de lista com seta da barra do grupo (FR-21) a `Arrange`. Rodar `PartyAllocationPlayTests` ampliado (janela, barras e mini-janelas paradas). (FR-21, FR-27)
   *Done when:* `PartyMiniPlayTests` (ordenar) e `PartyAllocationPlayTests` passam.
 
 ## Fase 16 (F16): Cena, limpeza e comparação visual
