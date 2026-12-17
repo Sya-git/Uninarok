@@ -38,7 +38,7 @@
 - [x] **T1.6** [core] Em `FrontScreens.For(state, mapReady, returning)`, `ConnectingToChar` com `returning` mostra `Loading`, não a lista de servidores; `FrontController` passa `_flow.ReturningToCharacters` (plan §3, §4.2, D5). (FR-3)
   *Done when:* `FrontScreensTests` (criado aqui) passa: `ConnectingToChar` com `returning = true` dá `Loading`; com `false` mantém o comportamento atual.
 
-- [ ] **T1.7** [core] Escrever `OwnLeaveTests` com `[Ignore("pending T1.8")]` (plan §6): `CanResurrect` com cada id da cadeia (7621, 6293, 6316), sem item e vivo; `ResurrectInPlace` envia 0x0292. (FR-7)
+- [x] **T1.7** [core] Escrever `OwnLeaveTests` com `[Ignore("pending T1.8")]` (plan §6): `CanResurrect` com cada id da cadeia (7621, 6293, 6316), sem item e vivo; `ResurrectInPlace` envia 0x0292. (FR-7)
   *Done when:* o arquivo existe, compila e os casos aparecem como ignorados.
 
 - [ ] **T1.8** [core] Criar `OwnLeave` (World, plan §4.2) e `WorldSession.Leave`, com `RequestCharacterSelect`, `RequestQuit`, `CanResurrect`, `ResurrectInPlace`, eventos `Refused` e `QuitAccepted` repassados do fluxo. Retirar o `Ignore` de T1.7. (FR-3, FR-4, FR-5, FR-7)
