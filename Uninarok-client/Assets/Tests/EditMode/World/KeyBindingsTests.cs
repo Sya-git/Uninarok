@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 
 namespace Uninarok.World.Tests
@@ -51,14 +52,78 @@ namespace Uninarok.World.Tests
             ("Macro5", "Alt+6"), ("Macro6", "Alt+7"), ("Macro7", "Alt+8"), ("Macro8", "Alt+9"), ("Macro9", "Alt+0"),
         };
 
-        [Test, Ignore("pending T5.2")]
+        // Nome da ação da tabela acima para o id de KeyActions.
+        static int IdOf(string name)
+        {
+            switch (name)
+            {
+                case "BarCycle": return KeyActions.BarCycle;
+                case "Status": return KeyActions.Status;
+                case "Equipment": return KeyActions.Equipment;
+                case "Inventory": return KeyActions.Inventory;
+                case "InventoryAlt": return KeyActions.InventoryAlt;
+                case "Skills": return KeyActions.Skills;
+                case "Party": return KeyActions.Party;
+                case "Friends": return KeyActions.Friends;
+                case "PartyConfig": return KeyActions.PartyConfig;
+                case "BasicInfo": return KeyActions.BasicInfo;
+                case "Options": return KeyActions.Options;
+                case "Sit": return KeyActions.Sit;
+                case "ChatHeight": return KeyActions.ChatHeight;
+                case "ChatHide": return KeyActions.ChatHide;
+                case "ChatPageUp": return KeyActions.ChatPageUp;
+                case "ChatPageDown": return KeyActions.ChatPageDown;
+                case "EmoteList": return KeyActions.EmoteList;
+                case "Macros": return KeyActions.Macros;
+                case "RoomCreate": return KeyActions.RoomCreate;
+            }
+            if (name.StartsWith("Macro")) return KeyActions.Macro(int.Parse(name.Substring(5)));
+            throw new System.ArgumentException(name);
+        }
+
+        [Test]
         public void Padroes_IguaisAosDeHoje_TabelaFixa()
         {
             Assert.That(BarSlotDefaults.Length, Is.EqualTo(36));
             Assert.That(BarFunctionDefaults.Length, Is.EqualTo(9));
             Assert.That(InterfaceDefaults.Length, Is.EqualTo(16));
             Assert.That(EmoteDefaults.Length, Is.EqualTo(13));
-            Assert.Fail("pending T5.2");
+            Assert.That(KeyActions.Count, Is.EqualTo(36 + 9 + 16 + 13));
+
+            var seen = new HashSet<int>();
+            void Check(int id, string chord, KeyTab tab)
+            {
+                Assert.That(seen.Add(id), Is.True, "id repetido: " + id);
+                Assert.That(KeyActions.Default(id).ToString(), Is.EqualTo(chord), KeyActions.Title(id));
+                Assert.That(KeyActions.Tab(id), Is.EqualTo(tab), KeyActions.Title(id));
+            }
+
+            for (int i = 0; i < BarSlotDefaults.Length; i++) Check(KeyActions.BarSlot(i), BarSlotDefaults[i], KeyTab.Bars);
+            for (int i = 0; i < BarFunctionDefaults.Length; i++) Check(KeyActions.BarFunction(i), BarFunctionDefaults[i], KeyTab.Bars);
+            foreach (var (action, chord) in InterfaceDefaults) Check(IdOf(action), chord, KeyTab.Interface);
+            foreach (var (action, chord) in EmoteDefaults) Check(IdOf(action), chord, KeyTab.Emotes);
+
+            // Todo id de 0 a Count-1 está coberto pela tabela, cada aba com o tamanho dela.
+            Assert.That(seen.Count, Is.EqualTo(KeyActions.Count));
+            int bars = 0, ui = 0, emotes = 0;
+            for (int id = 0; id < KeyActions.Count; id++)
+            {
+                Assert.That(seen.Contains(id), Is.True, "id sem linha na tabela: " + id);
+                switch (KeyActions.Tab(id))
+                {
+                    case KeyTab.Bars: bars++; break;
+                    case KeyTab.Interface: ui++; break;
+                    default: emotes++; break;
+                }
+            }
+            Assert.That(bars, Is.EqualTo(45));
+            Assert.That(ui, Is.EqualTo(16));
+            Assert.That(emotes, Is.EqualTo(13));
+
+            // Nenhum padrão repete combinação (senão a troca de teclas já nasceria em conflito).
+            var chords = new HashSet<KeyChord>();
+            for (int id = 0; id < KeyActions.Count; id++)
+                Assert.That(chords.Add(KeyActions.Default(id)), Is.True, "padrão repetido: " + KeyActions.Title(id));
         }
 
         [Test, Ignore("pending T5.3")]
