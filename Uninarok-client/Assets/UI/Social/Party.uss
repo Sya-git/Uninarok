@@ -379,10 +379,33 @@
     height: 21px;
 }
 
-/* T18.5: o fundo do botão (coluna de 1 x 20 esticada) até a peça da direita; sem a imagem, a cor lisa. */
+/* T18.12: das peças btnbar_left/right só as pontas de 6 px (a borda e o canto); o resto da listra branca sai.
+   O raio de 5 px (medido em 1.png) e o contorno de 1 px, cor da borda do original, dão a ponta arredondada. */
+.party-bar__cap--left {
+    background-position: left top;
+    background-size: auto;
+    background-repeat: no-repeat;
+    border-width: 1px 0 1px 1px;
+    border-color: rgb(181, 181, 181);
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+}
+
+.party-bar__cap--right {
+    background-position: right top;
+    background-size: auto;
+    background-repeat: no-repeat;
+    border-width: 1px 1px 1px 0;
+    border-color: rgb(181, 181, 181);
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+
+/* T18.5: o fundo do botão (coluna de 1 x 20 esticada) até a ponta da direita (6 px); sem a imagem, a cor lisa. */
 .party-bar__fill {
     position: absolute;
     left: 6px;
+    right: 6px;
     top: 0;
     height: 20px;
     background-color: rgb(240, 240, 240);

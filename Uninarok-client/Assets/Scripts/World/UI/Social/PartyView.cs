@@ -518,6 +518,8 @@ namespace Uninarok.World.UI.Social
         }
 
         // Cria os botões na ordem da arte; o desabilitado é só classe e SetEnabled (SetBarButtons).
+        const float BarCapWidth = 6f;
+
         void SetupBars()
         {
             if (_skin == null) return;
@@ -535,15 +537,25 @@ namespace Uninarok.World.UI.Social
                 ("party-btn-help", _skin.Help), ("party-btn-contacts", _skin.Config), ("party-btn-delete", _skin.Delete));
         }
 
-        // FR-21, D18: o fundo do botão à direita do último botão, de x 6 até BarRight, sem a listra da peça do meio.
+        // FR-21, D18, T18.12: o fundo do botão à direita do último botão, de x 0 até a ponta direita (6 px), sem a listra.
+        // As peças btnbar_left/right viram pontas de 6 px (o recorte à esquerda/direita da arte; USS .party-bar__cap--*) e o
+        // meio fica sob o fundo; as pontas arredondadas de cima vêm do recorte arredondado da barra (USS .party-bar--skinned).
         // Entra depois das três peças e antes dos botões (moldura, fundo, botões); só em barra com moldura.
         void AddFill(VisualElement bar)
         {
             if (!bar.ClassListContains("party-bar--skinned")) return;
 
+            VisualElement capLeft = bar.Q("piece-left");
+            VisualElement capRight = bar.Q("piece-right");
+            capLeft.AddToClassList("party-bar__cap--left");
+            capRight.AddToClassList("party-bar__cap--right");
+            capLeft.style.width = BarCapWidth;
+            capRight.style.width = BarCapWidth;
+            bar.Q("piece-mid").style.left = BarCapWidth;
+            bar.Q("piece-mid").style.right = BarCapWidth;
+
             var fill = new VisualElement { name = "party-bar-fill", pickingMode = PickingMode.Ignore };
             fill.AddToClassList("party-bar__fill");
-            fill.style.right = _skin.BarRight.rect.width;
             if (_skin.BarFill != null) fill.style.backgroundImage = new StyleBackground(_skin.BarFill);
             bar.Insert(3, fill);
         }
