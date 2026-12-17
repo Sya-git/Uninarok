@@ -297,6 +297,290 @@ namespace Uninarok.World.PlayTests
             AssertDisabled("party-btn-chat", true);
         }
 
+        // ---- ajustes visuais de 2026-12-18 (plano §4.13; T18.1) ----
+        // Escritos antes do código: cada caso fica com [Ignore] até a tarefa do seu bloco, que só tira o atributo.
+        // Medem o layout resolvido com o PanelSettings real (GamePanelSettings), não valores do USS.
+
+        // A cor da bolinha das abas (.party-tab__mark), que o ponto dos rádios e das marcas repete.
+        static readonly Color32 DotBlue = new Color32(40, 70, 150, 255);
+
+        // FR-1, FR-21: sob a barra sobram 21 px até a base da janela; abaixo da lista são 42 (21 da barra + 21 do rodapé).
+        [Ignore("pending T18.2")]
+        [UnityTest]
+        public IEnumerator Footer_StripBelowBar_Is21px()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            TwoMembers();
+            yield return Frames(5);
+
+            foreach (string tab in new[] { "party-tab-party", "party-tab-friends" })
+            {
+                yield return ShowTab(tab);
+                VisualElement bar = PartyWindow.Q(tab == "party-tab-party" ? "party-bar-party" : "party-bar-friends");
+                float windowBottom = PartyWindow.worldBound.yMax;
+                Assert.AreEqual(21f, windowBottom - bar.worldBound.yMax, 0.5f, tab + ": da base da barra à base da janela");
+                Assert.AreEqual(21f, bar.worldBound.height, 0.5f, tab + ": barra de 21");
+                Assert.AreEqual(42f, windowBottom - PartyWindow.Q("party-list").worldBound.yMax, 0.5f,
+                    tab + ": altura total abaixo da lista");
+            }
+
+            // Recolher esconde a barra e o rodapé junto.
+            yield return ShowTab("party-tab-party");
+            PartyWindow.Collapsed = true;
+            yield return Frames(3);
+            Assert.IsFalse(Shown(PartyWindow.Q("party-bar-party")), "Collapsed esconde a barra");
+            Assert.IsFalse(Shown(PartyWindow.Q("party-footer")), "Collapsed esconde o rodapé");
+            PartyWindow.Collapsed = false;
+            yield return Frames(3);
+            Assert.IsTrue(Shown(PartyWindow.Q("party-bar-party")));
+            Assert.IsTrue(Shown(PartyWindow.Q("party-footer")));
+        }
+
+        // FR-21, FR-22: botões de 26x20 sem escala, em x inteiro, y 0 e colados (a divisória está na arte).
+        [Ignore("pending T18.3")]
+        [UnityTest]
+        public IEnumerator Bar_Buttons_AreNativeSizeAndAdjacent()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            TwoMembers();
+            yield return Frames(5);
+
+            foreach (string tab in new[] { "party-tab-party", "party-tab-friends" })
+            {
+                yield return ShowTab(tab);
+                VisualElement bar = PartyWindow.Q(tab == "party-tab-party" ? "party-bar-party" : "party-bar-friends");
+                List<Button> buttons = bar.Query<Button>().ToList();
+                Assert.AreEqual(6, buttons.Count, tab);
+                for (int i = 0; i < buttons.Count; i++)
+                {
+                    Button b = buttons[i];
+                    string what = $"{tab} {b.name}";
+                    Assert.AreEqual(26f, b.layout.width, 0.01f, what + " largura");
+                    Assert.AreEqual(20f, b.layout.height, 0.01f, what + " altura");
+                    Assert.AreEqual(Mathf.Round(b.layout.x), b.layout.x, 0.01f, what + " x inteiro");
+                    Assert.AreEqual(0f, b.layout.y, 0.01f, what + " y");
+                    Assert.AreEqual(Mathf.Round(b.worldBound.x), b.worldBound.x, 0.01f, what + " x do painel inteiro");
+                    Assert.AreEqual(Mathf.Round(b.worldBound.y), b.worldBound.y, 0.01f, what + " y do painel inteiro");
+                    Assert.AreEqual(26f, b.worldBound.width, 0.01f, what + " largura no painel");
+                    if (i > 0) Assert.AreEqual(buttons[i - 1].layout.x + 26f, b.layout.x, 0.01f, what + " colado ao anterior");
+                }
+                Assert.AreEqual(6f, buttons[0].layout.x, 0.01f, tab + ": primeiro botão em x 6");
+            }
+        }
+
+        // FR-21: à direita do último botão, até a peça BarRight, há o fundo do botão (party-bar__fill), sem a listra.
+        [Ignore("pending T18.5")]
+        [UnityTest]
+        public IEnumerator Bar_Fill_CoversRightOfLastButton()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            TwoMembers();
+            yield return Frames(5);
+
+            foreach (string tab in new[] { "party-tab-party", "party-tab-friends" })
+            {
+                yield return ShowTab(tab);
+                VisualElement bar = PartyWindow.Q(tab == "party-tab-party" ? "party-bar-party" : "party-bar-friends");
+                VisualElement fill = bar.Q(className: "party-bar__fill");
+                Assert.IsNotNull(fill, tab + ": sem party-bar__fill");
+                Button last = bar.Query<Button>().ToList().Last();
+                VisualElement right = bar.Q("piece-right");
+
+                Assert.LessOrEqual(fill.worldBound.xMin, last.worldBound.xMax + 0.5f, tab + ": o fundo começa sob o último botão");
+                Assert.AreEqual(right.worldBound.xMin, fill.worldBound.xMax, 0.5f, tab + ": termina onde começa BarRight");
+                Assert.AreEqual(20f, fill.worldBound.height, 0.5f, tab + ": 20 de altura, sem a listra de 21");
+                Assert.AreEqual(bar.worldBound.y, fill.worldBound.y, 0.5f, tab + ": no topo da barra");
+
+                Background image = fill.resolvedStyle.backgroundImage;
+                bool hasImage = image.sprite != null || image.texture != null;
+                Assert.IsTrue(hasImage || fill.resolvedStyle.backgroundColor.a > 0f, tab + ": o fundo tem imagem ou cor");
+            }
+        }
+
+        // FR-4, FR-24: contorno de 1 px, escuro, nas barras de HP da linha e da mini-janela.
+        [Ignore("pending T18.6")]
+        [UnityTest]
+        public IEnumerator HpBars_HaveOneRoundBorder()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            Hp(BobId, 30, 100);
+            yield return Frames(5);
+
+            object mini = _party.GetType().GetField("_mini", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetValue(_party);
+            PartyMember bob = _rig.World.Session.Party.Members.First(m => m.Name == BobName);
+            mini.GetType().GetMethod("Add").Invoke(mini, new object[] { bob });
+            yield return Frames(3);
+
+            VisualElement rowBar = Row(BobName).Q("party-row-hp-bar");
+            VisualElement miniBar = _partyRoot.HudLayer.Query(className: "party-mini").ToList().Single().Q("party-mini-hp");
+            foreach ((string what, VisualElement bar) in new[] { ("linha", rowBar), ("mini-janela", miniBar) })
+            {
+                IResolvedStyle s = bar.resolvedStyle;
+                Assert.AreEqual(1f, s.borderTopWidth, 0.01f, what + " topo");
+                Assert.AreEqual(1f, s.borderBottomWidth, 0.01f, what + " base");
+                Assert.AreEqual(1f, s.borderLeftWidth, 0.01f, what + " esquerda");
+                Assert.AreEqual(1f, s.borderRightWidth, 0.01f, what + " direita");
+                foreach (Color c in new[] { s.borderTopColor, s.borderBottomColor, s.borderLeftColor, s.borderRightColor })
+                {
+                    Assert.Greater(c.a, 0.99f, what + " contorno opaco");
+                    Assert.LessOrEqual(Mathf.Max(c.r, c.g, c.b) * 255f, 60f, what + " contorno escuro");
+                }
+            }
+            Assert.AreEqual(60f, rowBar.layout.width, 0.5f, "linha: medida externa 60x5");
+            Assert.AreEqual(5f, rowBar.layout.height, 0.5f);
+            Assert.AreEqual(64f, miniBar.layout.width, 0.5f, "mini-janela: medida externa 64x5");
+            Assert.AreEqual(5f, miniBar.layout.height, 0.5f);
+        }
+
+        // FR-17, FR-23: a bolinha dos rádios de Configurar Grupo e das marcas de Contatos tem a cor da bolinha das abas.
+        [Ignore("pending T18.7")]
+        [UnityTest]
+        public IEnumerator RadioCheckmark_UsesDotBlue()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            VisualElement tabMark = PartyWindow.Q("party-tab-party").Q(className: "party-tab__mark");
+            Assert.AreEqual(DotBlue, (Color32)tabMark.resolvedStyle.backgroundColor, "a azul de referência é a da aba");
+
+            Call(_party, "ToggleConfig");
+            Call(_party, "ToggleContacts");
+            yield return Frames(5);
+            UiWindow config = _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
+            UiWindow contacts = _partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts");
+            Assert.IsTrue(config != null && config.IsOpen, "Configurar Grupo aberta");
+            Assert.IsTrue(contacts != null && contacts.IsOpen, "Configurar Contatos aberta");
+            foreach (Toggle toggle in contacts.Query<Toggle>().ToList()) toggle.value = true;
+            yield return Frames(3);
+
+            int radios = 0, toggles = 0;
+            foreach (RadioButton radio in config.Query<RadioButton>().ToList())
+            {
+                if (!radio.value) continue;
+                AssertDotBlue(radio.Q(className: "unity-radio-button__checkmark"), "rádio " + radio.text);
+                radios++;
+            }
+            foreach (Toggle toggle in contacts.Query<Toggle>().ToList())
+            {
+                AssertDotBlue(toggle.Q(className: "unity-toggle__checkmark"), "marca " + toggle.name);
+                toggles++;
+            }
+            Assert.AreEqual(3, radios, "um rádio marcado em cada bloco");
+            Assert.AreEqual(3, toggles, "as três marcas de Contatos");
+        }
+
+        static void AssertDotBlue(VisualElement mark, string what)
+        {
+            Assert.IsNotNull(mark, what + ": sem checkmark");
+            Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.backgroundColor, what + ": cor de fundo");
+            Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.unityBackgroundImageTintColor, what + ": tinta da imagem");
+        }
+
+        // FR-1, FR-17, FR-23: X e "-" em círculo de 13 px com borda azul-escura; as outras janelas ficam como estão.
+        [Ignore("pending T18.8")]
+        [UnityTest]
+        public IEnumerator TitleButtons_AreCircles()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Call(_party, "ToggleConfig");
+            Call(_party, "ToggleContacts");
+            yield return Frames(5);
+
+            UiWindow config = _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
+            UiWindow contacts = _partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts");
+            AssertCircle(PartyWindow.Q<Button>("window-close"), "X de grupo");
+            AssertCircle(PartyWindow.Q<Button>("window-minimize"), "- de grupo");
+            AssertCircle(config.Q<Button>("window-close"), "X de Configurar Grupo");
+            AssertCircle(contacts.Q<Button>("window-close"), "X de Configurar Contatos");
+
+            // As janelas de fora (o chat, por exemplo) não ganham borda nem raio.
+            int others = 0;
+            foreach (UiWindow window in _partyRoot.HudLayer.parent.Query<UiWindow>().ToList())
+            {
+                if (window.Id.StartsWith("party")) continue;
+                foreach (string name in new[] { "window-close", "window-minimize" })
+                {
+                    Button b = window.Q<Button>(name);
+                    Assert.AreEqual(0f, b.resolvedStyle.borderTopWidth, 0.01f, $"{window.Id}/{name} sem borda");
+                    Assert.AreEqual(0f, b.resolvedStyle.borderTopLeftRadius, 0.01f, $"{window.Id}/{name} sem raio");
+                }
+                others++;
+            }
+            Assert.Greater(others, 0, "pelo menos uma outra janela para comparar");
+        }
+
+        static void AssertCircle(Button button, string what)
+        {
+            Assert.IsNotNull(button, what);
+            IResolvedStyle s = button.resolvedStyle;
+            Assert.AreEqual(1f, s.borderTopWidth, 0.01f, what + " borda 1 px");
+            Assert.AreEqual(1f, s.borderLeftWidth, 0.01f, what + " borda 1 px");
+            Assert.GreaterOrEqual(s.borderTopLeftRadius, 6f, what + " raio");
+            Assert.GreaterOrEqual(s.borderBottomRightRadius, 6f, what + " raio");
+            Color32 c = (Color32)s.borderTopColor;
+            Assert.Less(c.r, 80, what + " cor da borda");
+            Assert.Greater(c.b, 100, what + " cor da borda");
+            Assert.Greater(c.b, c.r, what + " azul-escura");
+        }
+
+        // FR-1: o "-" só existe na janela de grupo; o clique deixa só o título e o seguinte restaura; não é gravado.
+        [Ignore("pending T18.9")]
+        [UnityTest]
+        public IEnumerator Minimize_CollapsesToTitleAndRestores()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+            Call(_party, "ToggleConfig");
+            Call(_party, "ToggleContacts");
+            yield return Frames(5);
+
+            Assert.IsTrue(Shown(PartyWindow.Q<Button>("window-minimize")), "visível na janela de grupo");
+            Assert.IsFalse(Shown(_partyRoot.HudLayer.parent.Q<UiWindow>("party.config").Q<Button>("window-minimize")),
+                "Configurar Grupo sem minimizar");
+            Assert.IsFalse(Shown(_partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts").Q<Button>("window-minimize")),
+                "Configurar Contatos sem minimizar");
+
+            float full = PartyWindow.layout.height;
+            VisualElement title = PartyWindow.Q("window-title-bar");
+            yield return Click(PartyWindow.Q<Button>("window-minimize"));
+            yield return Frames(3);
+            Assert.IsTrue(PartyWindow.Collapsed, "recolhida");
+            Assert.IsFalse(Shown(PartyWindow.Content), "sem conteúdo");
+            Assert.IsFalse(Shown(PartyWindow.Footer), "sem rodapé");
+            Assert.IsFalse(Shown(PartyWindow.Q("party-bar-party")), "sem barra");
+            Assert.IsTrue(Shown(title), "o título fica");
+            Assert.AreEqual(title.layout.height, PartyWindow.layout.height, 1f, "só o título");
+
+            yield return Click(PartyWindow.Q<Button>("window-minimize"));
+            yield return Frames(3);
+            Assert.IsFalse(PartyWindow.Collapsed, "restaurada");
+            Assert.AreEqual(full, PartyWindow.layout.height, 1f, "a altura volta");
+            Assert.IsTrue(Shown(PartyWindow.Content));
+
+            // Recolhida e reaberta o jogo, a janela volta inteira: o estado não é gravado.
+            yield return Click(PartyWindow.Q<Button>("window-minimize"));
+            yield return Frames(3);
+            Assert.IsTrue(PartyWindow.Collapsed);
+            yield return Reopen();
+            Assert.IsFalse(PartyWindow.Collapsed, "reabrir a cena não grava o recolhido");
+        }
+
         // ---- linhas (FR-4, FR-8) ----
 
         [UnityTest]
