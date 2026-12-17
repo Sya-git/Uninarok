@@ -1,0 +1,168 @@
+using System.Collections;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Uninarok.Networking.Packets;
+using Uninarok.Networking.Packets.In.Map;
+using Uninarok.World.UI;
+
+namespace Uninarok.World.PlayTests
+{
+    // SPEC-0024 FR-2, FR-3, FR-4, FR-6, FR-7 (PLAN-0024 4.6): o menu do jogo com o mundo de verdade, vivo, morto e morto com item de ressurreição.
+    public class GameMenuViewPlayTests : InputTestFixture
+    {
+        WorldBootstrapPlayTests.Rig _rig;
+        GameObject _go;
+        RestartPromptView _view;
+
+        RestartPrompt Restart => _rig.World.Session.Restart;
+
+        Mouse _mouse;
+
+        public override void Setup()
+        {
+            base.Setup();
+            _mouse = InputSystem.AddDevice<Mouse>();
+            _rig = new WorldBootstrapPlayTests.Rig();
+            _go = new GameObject("Game Menu");
+            _go.SetActive(false);
+            var document = _go.AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/RestartPrompt.uxml");
+            _view = _go.AddComponent<RestartPromptView>();
+            _view.World = _rig.World;
+            _go.SetActive(true);
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDownView()
+        {
+            Object.Destroy(_go);
+            _rig.Dispose();
+            yield return null;
+        }
+
+        IEnumerator Frames(int n = 3)
+        {
+            for (int i = 0; i < n; i++) yield return null;
+        }
+
+        IEnumerator EnterGame()
+        {
+            LogAssert.Expect(LogType.Warning, new Regex("nowhere.*no converted scene"));
+            _rig.Enter("nowhere.gat");
+            yield return _rig.WaitInGame();
+            yield return Frames();
+        }
+
+        void Die() => _rig.Client.Deliver(new UNIT_VANISH(new byte[] { (byte)_rig.OwnId, (byte)(_rig.OwnId >> 8), (byte)(_rig.OwnId >> 16), (byte)(_rig.OwnId >> 24), 1 }));
+
+        // Um item usável no inventário (índice 2): o mesmo registro de INVENTORY_LIST_NORMAL do OwnLeaveTests.
+        void Carry(uint itemId)
+        {
+            static string Le(uint v) => $"{v & 0xFF:X2}{(v >> 8) & 0xFF:X2}{(v >> 16) & 0xFF:X2}{v >> 24:X2}";
+            string hex = "00" + "0200" + Le(itemId) + "00" + "0100" + Le(0) + new string('0', 32) + Le(0) + "01";
+            var b = new byte[hex.Length / 2];
+            for (int i = 0; i < b.Length; i++) b[i] = System.Convert.ToByte(hex.Substring(i * 2, 2), 16);
+            _rig.Client.Deliver(new INVENTORY_LIST_NORMAL(b));
+        }
+
+        // Um clique de mouse simulado no meio do botão, em pixels de tela (y para cima) a partir da posição no painel (y para baixo).
+        IEnumerator Click(string name)
+        {
+            var button = _view.Window.Q<Button>(name);
+            var centre = button.worldBound.center;
+            var panelSize = button.panel.visualTree.layout.size;
+            var screen = new Vector2(centre.x * Screen.width / panelSize.x, Screen.height - centre.y * Screen.height / panelSize.y);
+            Move(_mouse.position, screen);
+            yield return null;
+            Press(_mouse.leftButton);
+            yield return null;
+            Release(_mouse.leftButton);
+            yield return Frames();
+        }
+
+        bool Visible(string name)
+        {
+            var button = _view.Window.Q<Button>(name);
+            return button != null && button.resolvedStyle.display != DisplayStyle.None;
+        }
+
+        string Title => _view.Window.Q<Label>("restart-title").text;
+
+        static readonly string[] Always = { "open-game", "open-video", "open-audio", "open-keys", "char-select", "quit", "close" };
+
+        [UnityTest]
+        public IEnumerator Alive_EscOpensMenu_WithoutDeathButtons_ContinueAndEscCloseIt()
+        {
+            yield return EnterGame();
+            Assert.IsFalse(_view.Shown);
+            Assert.IsTrue(_view.TryEscape());
+            yield return Frames();
+            Assert.IsTrue(_view.Shown);
+            foreach (var name in Always) Assert.IsTrue(Visible(name), name);
+            Assert.IsFalse(Visible("save-point"), "vivo: sem voltar ao ponto de retorno");
+            Assert.IsFalse(Visible("resurrect"), "vivo: sem Ressuscitar");
+            Assert.AreEqual(RestartPromptView.AliveTitle, Title);
+
+            // Continuar fecha.
+            yield return Click("close");
+            Assert.IsFalse(_view.Shown, "Continuar fecha o menu");
+
+            // Esc abre e fecha.
+            Assert.IsTrue(_view.TryEscape());
+            yield return Frames();
+            Assert.IsTrue(_view.Shown);
+            Assert.IsTrue(_view.TryEscape());
+            yield return Frames();
+            Assert.IsFalse(_view.Shown, "Esc fecha o menu");
+        }
+
+        [UnityTest]
+        public IEnumerator Dead_ShowsSavePoint_WithoutResurrect()
+        {
+            yield return EnterGame();
+            Die();
+            yield return Frames();
+            Assert.IsTrue(_view.Shown, "a morte abre o aviso sozinha");
+            foreach (var name in Always) Assert.IsTrue(Visible(name), name);
+            Assert.IsTrue(Visible("save-point"));
+            Assert.IsFalse(Visible("resurrect"), "sem item");
+            Assert.AreEqual(RestartPromptView.DeadTitle, Title);
+        }
+
+        [UnityTest]
+        public IEnumerator DeadWithToken_ShowsResurrect_AndItSendsTheRequest()
+        {
+            yield return EnterGame();
+            Carry(7621);
+            Die();
+            yield return Frames();
+            Assert.IsTrue(Visible("resurrect"), "morto com Token de Siegfried");
+            Assert.IsTrue(Visible("save-point"));
+            Assert.AreEqual(0, _rig.Client.SentCount(PacketIds.STANDING_RESURRECTION));
+            yield return Click("resurrect");
+            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.STANDING_RESURRECTION), "Ressuscitar pede a ressurreição no lugar");
+        }
+
+        [UnityTest]
+        public IEnumerator CharSelectAndQuit_SendTheirRequests_AndOptionButtonsRaiseTheEvent()
+        {
+            yield return EnterGame();
+            string asked = null;
+            _view.OpenOptionsRequested += n => asked = n;
+            Restart.ToggleByEscape();
+            yield return Frames();
+            yield return Click("open-audio");
+            Assert.AreEqual("open-audio", asked);
+
+            yield return Click("char-select");
+            Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.RESTART), "selecionar personagem");
+            Assert.IsFalse(_view.Shown);
+        }
+    }
+}

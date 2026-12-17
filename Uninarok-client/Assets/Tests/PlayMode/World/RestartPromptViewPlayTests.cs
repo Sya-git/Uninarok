@@ -82,12 +82,13 @@ namespace Uninarok.World.PlayTests
             yield return Frames();
             Assert.IsTrue(_view.Shown, "dead: shown");
             Assert.AreEqual(DisplayStyle.Flex, _view.Window.resolvedStyle.display);
-            var buttons = _view.Window.Query<Button>().ToList();
-            Assert.AreEqual(2, buttons.Count, "two choices");
-            Assert.AreSame(_view.SavePoint, buttons[0], "go to saved area first (T0.4)");
-            Assert.AreSame(_view.CloseButton, buttons[1]);
-            Assert.AreEqual(("Go to saved area", "Return to game"), (buttons[0].text, buttons[1].text), "labels of the original client (T0.4)");
-            Assert.AreEqual("Game setting window", _view.Window.Q<Label>("restart-title")?.text, "title of the original client (T0.4)");
+            // SPEC-0024 FR-6: o aviso virou o menu; morto, mostra voltar ao ponto de retorno e continuar (sem item, sem Ressuscitar).
+            var shown = _view.Window.Query<Button>().Where(x => x.resolvedStyle.display != DisplayStyle.None).ToList();
+            Assert.AreSame(_view.SavePoint, shown.Find(x => x.name == "save-point"), "voltar ao ponto de retorno aparece morto");
+            Assert.AreSame(_view.CloseButton, shown.Find(x => x.name == "close"));
+            Assert.IsNull(shown.Find(x => x.name == "resurrect"), "sem item, sem Ressuscitar");
+            Assert.AreEqual("Voltar ao ponto de retorno", _view.SavePoint.text);
+            Assert.AreEqual(RestartPromptView.DeadTitle, _view.Window.Q<Label>("restart-title")?.text);
 
             yield return Click(_view.CloseButton);
             Assert.IsFalse(_view.Shown, "the mouse closes it");
