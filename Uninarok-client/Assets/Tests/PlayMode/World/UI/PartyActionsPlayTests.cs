@@ -21,7 +21,8 @@ namespace Uninarok.World.PlayTests
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
         const string Talk = "Conversa 1:1", OpenChat = "Abrir Chat particular", Pass = "Transferir a liderança",
-            Expel = "Excluir do grupo", LeaveGroup = "Deixar grupo", RemoveFriend = "Deletar", InviteToParty = "Convidar para grupo", AddFriend = "Adicionar aos amigos";
+            Expel = "Excluir do grupo", AddMini = "Adicionar mini-janela de grupo",
+            RemoveMini = "Remover mini-janela de grupo", LeaveGroup = "Deixar grupo", RemoveFriend = "Deletar", InviteToParty = "Convidar para grupo", AddFriend = "Adicionar aos amigos";
 
         const string ToAll = "Enviar p/ todos", ToParty = "Enviar p/ grupo";
 
@@ -230,7 +231,7 @@ namespace Uninarok.World.PlayTests
 
             yield return RightClickRow(BobName);
 
-            CollectionAssert.AreEqual(new[] { OpenChat, Expel, Pass }, MenuTexts);
+            CollectionAssert.AreEqual(new[] { OpenChat, Expel, Pass, AddMini, RemoveMini }, MenuTexts);
         }
 
         [UnityTest]
@@ -254,7 +255,7 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.DoesNotContain(MenuTexts, Expel);
             CollectionAssert.DoesNotContain(MenuTexts, Pass);
 
-            CollectionAssert.AreEqual(new[] { OpenChat }, MenuTexts);
+            CollectionAssert.AreEqual(new[] { OpenChat, AddMini, RemoveMini }, MenuTexts);
         }
 
         [UnityTest]

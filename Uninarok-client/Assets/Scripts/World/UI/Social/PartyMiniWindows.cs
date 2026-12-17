@@ -16,6 +16,7 @@ namespace Uninarok.World.UI.Social
         const string BlocksWorldClass = "ui-blocks-world", OfflineClass = "party-mini--offline";
         const float Width = 151f, Height = 37f, Margin = 4f;
         const int MaxSlots = 96;
+        const float ClickSlop = 4f;   // FR-16: deslocamento máximo entre o aperto e a soltura para ainda ser clique
 
         // Uma mini-janela, com o último valor mostrado de cada campo.
         sealed class Mini
@@ -26,6 +27,9 @@ namespace Uninarok.World.UI.Social
             public PartyJobIcon Icon;
             public PartyMember Member;
             public Vector2 Position;
+            public UiDragMover Mover;
+            public Vector2 DownAt;
+            public bool Down;
             public int Level = -1, Job = -1;
             public string Name;
             public bool Leader, Online, Dead, Drawn;
@@ -39,6 +43,8 @@ namespace Uninarok.World.UI.Social
         readonly PartyMiniPrefs _prefs;
         readonly Func<bool> _inGame;
         readonly Func<Rect> _block;
+        readonly Action<Vector2, PartyMember, bool> _menu;   // posição, membro, é a própria; null: sem menu
+        readonly Func<bool> _locked;
         readonly Dictionary<uint, Mini> _minis = new Dictionary<uint, Mini>();
         readonly List<Mini> _list = new List<Mini>();   // a mesma coleção, sem alocar para percorrer
         readonly List<Mini> _gone = new List<Mini>();
@@ -50,8 +56,10 @@ namespace Uninarok.World.UI.Social
         bool _shownVisible, _hasVisible;
 
         public PartyMiniWindows(UiRoot root, PartySkin skin, StyleSheet style, VisualTreeAsset tree, PartyMiniPrefs prefs,
-            Func<bool> inGame, Func<Rect> block)
+            Func<bool> inGame, Func<Rect> block, Action<Vector2, PartyMember, bool> menu = null, Func<bool> locked = null)
         {
+            _menu = menu;
+            _locked = locked;
             _root = root;
             _skin = skin;
             _style = style;
@@ -183,14 +191,52 @@ namespace Uninarok.World.UI.Social
                 Member = member,
             };
 
-            _prefs.TryLoad(member.CharId.ToString(System.Globalization.CultureInfo.InvariantCulture), out mini.Position);
-            element.style.left = mini.Position.x;
-            element.style.top = mini.Position.y;
+            // FR-25: a chave é o CharId do membro; o registro já tem a posição (Add grava) e o mover grava ao soltar.
+            string key = member.CharId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            _prefs.TryLoad(key, out mini.Position);
+            mini.Mover = new UiDragMover(element, key, _prefs, mini.Position);
+            element.AddManipulator(mini.Mover);
+            // Antes do mover (TrickleDown): o clique x arrasto e o menu veem o ponteiro primeiro.
+            element.RegisterCallback<PointerDownEvent>(evt => OnPointerDown(mini, evt), TrickleDown.TrickleDown);
+            element.RegisterCallback<PointerUpEvent>(evt => OnPointerUp(mini, evt), TrickleDown.TrickleDown);
             SetVisible(mini, !_hasVisible || _shownVisible);
 
             _root.HudLayer.Add(element);
             _minis.Add(member.CharId, mini);
             _list.Add(mini);
+        }
+
+        // FR-15, FR-28: o botão direito abre o menu, a não ser com o cadeado fechado. O esquerdo só anota onde apertou.
+        void OnPointerDown(Mini mini, PointerDownEvent evt)
+        {
+            if (evt.button == (int)MouseButton.RightMouse)
+            {
+                evt.StopPropagation();
+                if (_menu == null || (_locked != null && _locked()) || mini.Member == null) return;
+                _menu(evt.position, mini.Member, mini.CharId == _own);
+            }
+            else if (evt.button == (int)MouseButton.LeftMouse)
+            {
+                mini.Down = true;
+                mini.DownAt = evt.position;
+            }
+        }
+
+        // FR-16: até 4 px do aperto é clique e usa a skill de unidade armada (cadeado aberto ou fechado); mais é arrasto.
+        void OnPointerUp(Mini mini, PointerUpEvent evt)
+        {
+            if (evt.button != (int)MouseButton.LeftMouse || !mini.Down) return;
+            mini.Down = false;
+
+            // A posição vale a do arrasto, para a próxima mini-janela não cair em cima.
+            mini.Position = new Vector2(mini.Root.style.left.value.value, mini.Root.style.top.value.value);
+
+            PartyMember member = mini.Member;
+            OwnSkillUse skill = _session?.SkillUse;
+            if (member == null || skill == null || !member.Online) return;
+            if (((Vector2)evt.position - mini.DownAt).magnitude > ClickSlop) return;
+            if (skill.State == SkillUseState.Armed && skill.ArmedTarget == SkillTarget.Unit)
+                skill.UseOnUnit(member.AccountId, evt.shiftKey);
         }
 
         void Destroy(Mini mini)

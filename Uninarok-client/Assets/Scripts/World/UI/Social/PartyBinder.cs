@@ -24,7 +24,8 @@ namespace Uninarok.World.UI.Social
         const int InviteMessage = 94, FriendRequestMessage = 818;
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
-        const string TalkOption = "Abrir Chat particular";
+        const string TalkOption = "Abrir Chat particular", AddMiniOption = "Adicionar mini-janela de grupo",
+            RemoveMiniOption = "Remover mini-janela de grupo";
         const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow",
             ConfigActionName = "World/PartyConfigWindow";
 
@@ -43,6 +44,7 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset MiniTree;     // UI/Social/PartyMini.uxml (a T16.1 liga na cena)
         public BasicInfoBinder BasicInfo;    // o bloco de informações básicas e menus: onde ficam as mini-janelas (a T16.1 liga)
 
+        readonly PartyPrefs _prefs = new PartyPrefs();   // o cadeado é o mesmo da janela (PlayerPrefs)
         PartyView _view;
         // Nasce com a janela.
         PartyForms _forms;
@@ -77,7 +79,7 @@ namespace Uninarok.World.UI.Social
             World.WorldLeft += OnWorldLeft;
             if (MiniTree != null)
                 _mini = new PartyMiniWindows(Root, Skin, Style, MiniTree, new PartyMiniPrefs(), () => Ui != null && Ui.InGame,
-                    () => BasicInfo != null ? BasicInfo.Block : default);
+                    () => BasicInfo != null ? BasicInfo.Block : default, ShowMiniMenu, () => _prefs.Locked);
             if (Chat != null) AddPlayerMenuOptions();
         }
 
@@ -169,13 +171,19 @@ namespace Uninarok.World.UI.Social
                 () => Chat.WithName(target, name => World.Session?.Friends.Add(name))));
         }
 
-        // Na própria linha, só deixar o grupo. Transferir a liderança vale só para quem está online.
-        void ShowMemberMenu(Vector2 position, PartyMember member)
+        // Na própria linha, deixar o grupo. Transferir a liderança vale só para quem está online. As duas últimas opções criam e
+        // tiram a mini-janela do membro (FR-24).
+        void ShowMemberMenu(Vector2 position, PartyMember member) => ShowMemberMenu(position, member, false);
+
+        // FR-28: na própria mini-janela, só "Deixar grupo" e remover; na de outro membro, o menu da linha dele.
+        void ShowMiniMenu(Vector2 position, PartyMember member, bool own) => ShowMemberMenu(position, member, own);
+
+        void ShowMemberMenu(Vector2 position, PartyMember member, bool fromOwnMini)
         {
             WorldSession session = World.Session;
             if (session == null) return;
 
-            var items = new List<UiMenuItem>(3);
+            var items = new List<UiMenuItem>(5);
             if (member.CharId == (uint)session.CharacterId)
                 items.Add(new UiMenuItem("Deixar grupo", ConfirmLeave));
             else
@@ -188,6 +196,9 @@ namespace Uninarok.World.UI.Social
                         enabled: member.Online));
                 }
             }
+
+            if (!fromOwnMini) items.Add(new UiMenuItem(AddMiniOption, () => _mini?.Add(member)));
+            items.Add(new UiMenuItem(RemoveMiniOption, () => _mini?.Remove(member.CharId)));
 
             UiContextMenu.Show(position, items);
         }

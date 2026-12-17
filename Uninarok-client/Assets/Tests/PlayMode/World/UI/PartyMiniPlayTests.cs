@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -5,14 +6,23 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.Networking.Data;
+using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
+using Uninarok.Units;
+using Object = UnityEngine.Object;
 
 namespace Uninarok.World.PlayTests
 {
     // SPEC-0031 FR-24 a FR-26 (plano §4.9, §6; T15.3): as mini-janelas de grupo. A API (Add, Remove) é a do PartyMiniWindows,
-    // achado no PartyBinder por reflexão; o menu da linha e o arrasto são da T15.4.
+    // achado no PartyBinder por reflexão; T15.4: arrasto, clique, skill armada, cadeado e menu.
     public sealed class PartyMiniPlayTests : PartyPlayFixture
     {
+        const int Heal = 28, HealLevel = 5;
+        const string LeaveGroup = "Deixar grupo", OpenChat = "Abrir Chat particular", Expel = "Excluir do grupo",
+            Pass = "Transferir a liderança", AddMiniOption = "Adicionar mini-janela de grupo",
+            RemoveMiniOption = "Remover mini-janela de grupo";
+
         // ---- as mini-janelas na tela ----
 
         VisualElement[] Minis => _partyRoot.HudLayer.Query(className: "party-mini").ToList().ToArray();
@@ -221,5 +231,210 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Minis[0].ClassListContains("party-mini--offline"));
             Assert.IsTrue(Minis[0].Q("party-icon").ClassListContains("party-icon--offline"));
         }
+
+        // ---- arrasto x clique (FR-16, FR-25) ----
+
+        [UnityTest]
+        public IEnumerator Drag_MovesTheMini_AndSavesWhereItWasDropped()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            VisualElement mini = Minis[0];
+            Vector2 before = new Vector2(mini.resolvedStyle.left, mini.resolvedStyle.top);
+
+            yield return Drag(mini, new Vector2(80f, 60f));
+
+            Vector2 after = new Vector2(mini.resolvedStyle.left, mini.resolvedStyle.top);
+            Assert.AreEqual(before.x + 80f, after.x, 1f);
+            Assert.AreEqual(before.y + 60f, after.y, 1f);
+
+            // Reabrir o jogo: a posição solta é a que volta.
+            Object.Destroy(_partyObject);
+            yield return Frames(3);
+            yield return AddParty();
+            yield return Frames(5);
+            Assert.AreEqual(after, new Vector2(Minis[0].resolvedStyle.left, Minis[0].resolvedStyle.top));
+        }
+
+        [UnityTest]
+        public IEnumerator NewMini_TakesTheFirstFreePlace_AfterADrag()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            Vector2 first = new Vector2(Minis[0].resolvedStyle.left, Minis[0].resolvedStyle.top);
+
+            yield return Drag(Minis[0], new Vector2(300f, 100f));
+            AddMini("One");
+            yield return Frames(3);
+
+            VisualElement added = Minis.First(m => m.Q<Label>("party-mini-text").text.EndsWith("One"));
+            Assert.AreEqual(first, new Vector2(added.resolvedStyle.left, added.resolvedStyle.top), "o lugar vago de antes");
+        }
+
+        // ---- skill armada (FR-16) ----
+
+        [UnityTest]
+        public IEnumerator ArmedSkill_Click_UsesItOnTheMember_EachTimeItIsArmed([Values(false, true)] bool locked)
+        {
+            yield return ArmedParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            if (locked) PlayerPrefsLock(true);
+
+            for (int use = 1; use <= 2; use++)
+            {
+                ArmHeal();
+                _rig.Client.ClearRecords();
+                yield return Click(Minis[0]);
+
+                Assert.AreEqual(1, Sent(PacketIds.USE_SKILL_TO_ID), "uso " + use);
+                byte[] sent = _rig.Client.Sent.Last().Bytes;
+                Assert.AreEqual(BobId, BitConverter.ToUInt32(sent, sent.Length - 4));
+                Assert.AreNotEqual(SkillUseState.Armed, Use.State, "desarma após o uso");
+                Use.Cancel();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ArmedSkill_Drag_DoesNotUseIt()
+        {
+            yield return ArmedParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            ArmHeal();
+            _rig.Client.ClearRecords();
+
+            yield return Drag(Minis[0], new Vector2(40f, 0f));
+
+            Assert.AreEqual(0, Sent(PacketIds.USE_SKILL_TO_ID));
+            Assert.AreEqual(SkillUseState.Armed, Use.State);
+        }
+
+        [UnityTest]
+        public IEnumerator ArmedSkill_ClickWithASmallSlip_StillUsesIt()
+        {
+            yield return ArmedParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            ArmHeal();
+            _rig.Client.ClearRecords();
+
+            yield return Drag(Minis[0], new Vector2(3f, 0f));
+
+            Assert.AreEqual(1, Sent(PacketIds.USE_SKILL_TO_ID), "até 4 px é clique");
+        }
+
+        [UnityTest]
+        public IEnumerator ArmedSkill_OfflineMember_SendsNothing_AndStaysArmed()
+        {
+            yield return ArmedParty();
+            AddMini(BobName);
+            TwoMembers(bobOnline: false);
+            yield return Frames(3);
+            ArmHeal();
+            _rig.Client.ClearRecords();
+
+            yield return Click(Minis[0]);
+
+            Assert.AreEqual(0, Sent(PacketIds.USE_SKILL_TO_ID));
+            Assert.AreEqual(SkillUseState.Armed, Use.State);
+        }
+
+        // ---- menu (FR-15, FR-28) ----
+
+        [UnityTest]
+        public IEnumerator Menu_OnTheOwnMini_LeavesOrRemoves()
+        {
+            yield return InParty();
+            AddMini("One");
+            yield return Frames(3);
+
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+
+            CollectionAssert.AreEqual(new[] { LeaveGroup, RemoveMiniOption }, MenuTexts);
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_OnAnotherMembersMini_IsTheRowMenu()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+
+            CollectionAssert.AreEqual(new[] { OpenChat, Expel, Pass, AddMiniOption, RemoveMiniOption }, MenuTexts);
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_Remove_DeletesTheMiniAndTheRecord()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+
+            yield return Choose(RemoveMiniOption);
+            yield return Frames(3);
+
+            Assert.AreEqual(0, Minis.Length);
+            StringAssert.DoesNotContain(BobCharId.ToString(), PlayerPrefs.GetString(MiniKey));
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_Add_OnTheMemberMenu_CreatesTheMiniOnce()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+
+            yield return Choose(AddMiniOption);
+            yield return Frames(3);
+
+            Assert.AreEqual(1, Minis.Length);
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_LockClosed_DoesNotOpen_ButOpenAgainDoes()
+        {
+            yield return InParty();
+            AddMini(BobName);
+            yield return Frames(3);
+            PlayerPrefsLock(true);
+
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+            Assert.IsNull(Menu, "FR-15: o cadeado tranca o menu da mini-janela");
+
+            PlayerPrefsLock(false);
+            yield return Click(Minis[0], 1);
+            yield return Frames(3);
+            Assert.IsNotNull(Menu);
+        }
+
+        // ---- montagem ----
+
+        static void PlayerPrefsLock(bool locked) => PlayerPrefs.SetInt("Uninarok.party.locked", locked ? 1 : 0);
+
+        OwnSkillUse Use => _rig.World.Session.SkillUse;
+
+        IEnumerator ArmedParty()
+        {
+            yield return InParty();
+            _rig.World.Session.Model.Upsert(BobId, EntityKind.Player, new EntityLook(), 150, 151, 200,
+                UninarokDirection.West, HeadDirection.Straight, EntityState.Standing);
+            _rig.Client.Deliver(new SKILL_LIST(Hex(
+                Le16(Heal) + Le(0x10) + Le16(HealLevel) + Le16(15) + Le16(9) + new string('0', 48) + "00")));
+            yield return Frames(5);
+        }
+
+        void ArmHeal() => Assert.AreEqual(SkillUseResult.Armed, Use.Choose(Heal));
     }
 }
