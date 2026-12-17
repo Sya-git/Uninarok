@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Implementing |
 
 **Como usar este arquivo**
 - Fases seguem a divisão sugerida do plan §6. Executar na ordem.
@@ -241,6 +241,28 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 - [x] **T16.2** [core] Comparação visual: montar o nosso render em escala 1, nos mesmos estados das capturas do original (amigos; grupo com um e dois membros; menus de membro, próprio e amigo; Configurar Grupo; Configurar Contatos; mini-janelas, seu menu e sua posição sob os menus; offline, morto e botões desabilitados), e um par lado a lado com cada captura. Os pares ficam fora do repositório. (FR-1, FR-4, FR-6, FR-7, FR-8, FR-18, FR-19, FR-21, FR-22, FR-23, FR-27)
   *Done when:* existe um par para cada estado listado (caminho no relatório da tarefa) e nenhum arquivo novo entra no repositório.
+
+## Fase 17 (F17): Ajustes visuais após conferência (2026-12-17)
+
+Plan §4.12. Rodar só os testes da própria tarefa.
+
+- [ ] **T17.1** [core] Título azul e botões de texto: `PartySkin` ganha `TitleLeft/Mid/Right` e `BarLeft/Mid/Right` (`titlebar_*` e `btnbar_*`), na tabela do `RoPartySkinImporter` e no `PartySkin.asset` (atribuir pelas imagens já importadas, sem reimportar tudo); `UiWindow` ganha `UiTitleStyle` opcional; as três janelas de grupo o usam; `ui-window__button--text` em Window.uss. Casos novos em `RoPartySkinImporterTests` e `PartyWindowPlayTests`. (FR-1, FR-17, FR-23)
+  *Done when:* os testes mostram o título com as peças azuis e os botões como "X" e "-" sem imagem, e `UiWindow` sem o parâmetro continua igual (testes da SPEC-0018 verdes).
+
+- [ ] **T17.2** [core] Barra de botões de largura inteira com `btnbar_*` nas duas abas (`PartyView`, `Party.uss`, `PartyWindow.uxml` se preciso). (FR-21, FR-22)
+  *Done when:* `PartyWindowPlayTests` confere que cada barra tem as três peças e a largura da janela.
+
+- [ ] **T17.3** [core] Rádios com ponto centralizado: `party-tab__mark` nas abas (UXML, USS, `PartyView`), e o `checkmark` dos rádios de "Configurar Grupo" e do formulário em posição explícita. (FR-1, FR-23)
+  *Done when:* um teste mede que o centro do ponto coincide com o do círculo (até 0,5 px) nas abas e em "Configurar Grupo", e as abas mostram o ponto só na escolhida.
+
+- [ ] **T17.4** [core] Coroa em -8 px e mini-janela translúcida (`party-mini--skinned`, sem `background-color`). (FR-4, FR-24)
+  *Done when:* `PartyMiniPlayTests` confere que o fundo da mini-janela é transparente com a imagem, e `PartyWindowPlayTests` a nova posição da coroa.
+
+- [ ] **T17.5** [core] "Configurar Grupo" e "Configurar Contatos" fecham com a janela de grupo e amigos, e ao trocar de aba (plan §4.12); `Alt+P` com a janela fechada segue abrindo só a configuração. (FR-17, FR-23)
+  *Done when:* em `PartyConfigPlayTests`, fechar a janela, trocar de aba e fechar com `Alt+Z` fecham a configuração certa e `Alt+P` sozinho continua funcionando.
+
+- [ ] **T17.6** [core] Comparar de novo os pares de T16.2 (amigos, grupo com dois membros, Configurar Grupo, Configurar Contatos, mini-janelas) e corrigir o que for defeito nosso. Os pares ficam fora do repositório. (FR-1, FR-4, FR-21 a FR-24)
+  *Done when:* os cinco pares existem e título, barra, rádios, coroa e mini-janela conferem com o original.
 
 ---
 

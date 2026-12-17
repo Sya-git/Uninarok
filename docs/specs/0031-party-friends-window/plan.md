@@ -1,6 +1,6 @@
 # PLAN-0031: Grupo e amigos
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Referência normativa dos pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -371,6 +371,17 @@ public bool NotifyOnWhisper { get; set; }         // Uninarok.chat.notifyWhisper
   - a abertura sozinha não toca som.
 - A linha continua indo para a conversa do nome, como hoje.
 
+### 4.12 Ajustes visuais de 2026-12-17
+
+Satisfies FR-1, FR-4, FR-17, FR-21 a FR-24.
+
+- **Título azul:** `titlebar_left/mid/right.bmp` (12 x 17) entram no `PartySkin` (`TitleLeft`, `TitleMid`, `TitleRight`) e na tabela do `RoPartySkinImporter`. `UiWindow` ganha um parâmetro opcional no construtor, `UiTitleStyle` (peças do título e "botões de texto"); sem ele, nada muda para as outras janelas. As janelas de grupo, "Configurar Grupo" e "Configurar Contatos" o usam. Com ele, `UiSkin.ApplyStrip` recebe as peças azuis (altura 17) e o fechar e o minimizar não recebem imagem: são `Button` com "X" e "-" (classe `ui-window__button--text`, sem borda nem fundo, em Window.uss).
+- **Barra de botões:** `btnbar_left/mid/right.bmp` (21 x 21) entram no `PartySkin` (`BarLeft`, `BarMid`, `BarRight`); `PartyView` as aplica com `UiSkin.ApplyStrip` a cada `party-bar`, que passa a ocupar a largura inteira da janela (os botões ficam sobre ela, o primeiro em x 6).
+- **Rádios:** no USS, `unity-radio-button__checkmark` fica `position: absolute` com deslocamento explícito (círculo 13 px com borda de 1 px: ponto de 7 px em 2, 2). As abas "Amigo" e "Grupo" ganham um filho `party-tab__mark` (7 px, em 2, 2 do círculo de 13 px) que aparece só na aba escolhida; o círculo deixa de ser preenchido.
+- **Coroa:** `top` de `party-icon__crown` sobe de -5 para -8 px, conferido na comparação.
+- **Mini-janela translúcida:** com a imagem `MiniBackground`, o `background-color` do USS sai (classe `party-mini--skinned`); a transparência vem da própria imagem.
+- **Fechar junto:** `PartyBinder` assina `UiWindowManager.Closed`: ao fechar a janela de grupo, `PartyForms.Close()`; e `PartyView.SelectTab` avisa a troca de aba (evento `TabChanged`), que fecha "Configurar Grupo" ao ir para amigos e "Configurar Contatos" ao ir para grupo. `Alt+P` com a janela de grupo fechada não é afetado (não há aba a trocar).
+
 ## 5. Threading and lifecycle
 
 Satisfies FR-4, FR-5, FR-11, FR-25, FR-26.
@@ -459,10 +470,10 @@ Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 
 | FR | Plan sections |
 |---|---|
-| FR-1 | 3, 4.5, 4.8 |
+| FR-1 | 3, 4.5, 4.8, 4.12 |
 | FR-2 | 4.1, 4.2, 4.5 |
 | FR-3 | 4.1, 4.2, 4.6 |
-| FR-4 | 1, 4.1, 4.2, 4.5 |
+| FR-4 | 1, 4.1, 4.2, 4.5, 4.12 |
 | FR-5 | 4.7, 5 |
 | FR-6 | 4.1, 4.2, 4.6 |
 | FR-7 | 4.1, 4.2, 4.10, 7 |
@@ -475,14 +486,14 @@ Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 | FR-14 | 4.6 |
 | FR-15 | 4.5, 4.6, 4.9 |
 | FR-16 | 4.6, 4.9, 9 |
-| FR-17 | 4.10, 4.11, 7 |
+| FR-17 | 4.10, 4.11, 7, 4.12 |
 | FR-18 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
 | FR-19 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
 | FR-20 | 4.5 |
-| FR-21 | 4.5, 4.8 |
-| FR-22 | 4.5, 4.8 |
-| FR-23 | 4.8, 4.10 |
-| FR-24 | 4.8, 4.9 |
+| FR-21 | 4.5, 4.8, 4.12 |
+| FR-22 | 4.5, 4.8, 4.12 |
+| FR-23 | 4.8, 4.10, 4.12 |
+| FR-24 | 4.8, 4.9, 4.12 |
 | FR-25 | 4.9, 5 |
 | FR-26 | 4.9, 5 |
 | FR-27 | 4.9, 6 |
