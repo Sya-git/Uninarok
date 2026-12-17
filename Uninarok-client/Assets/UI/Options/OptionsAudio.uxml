@@ -1,0 +1,33 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0024 FR-12, FR-13 (PLAN-0024 4.10): o conteúdo da janela de opções de áudio, dentro de uma UiWindow.
+         Seis linhas "row-<canal>" (o nome do SoundChannel em minúsculas), cada uma com a caixa "on" e a barra "volume" 0-127. -->
+    <Style src="Options.uss" />
+    <ui:VisualElement name="row-general" class="options__audio-row">
+        <ui:Toggle name="on" text="Geral" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:VisualElement name="row-music" class="options__audio-row">
+        <ui:Toggle name="on" text="Música" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:VisualElement name="row-ambient" class="options__audio-row">
+        <ui:Toggle name="on" text="Ambiente" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:VisualElement name="row-effects" class="options__audio-row">
+        <ui:Toggle name="on" text="Efeitos" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:VisualElement name="row-units" class="options__audio-row">
+        <ui:Toggle name="on" text="Unidades" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:VisualElement name="row-interface" class="options__audio-row">
+        <ui:Toggle name="on" text="Interface" class="options__audio-on" />
+        <ui:Slider name="volume" low-value="0" high-value="127" class="options__audio-volume" />
+    </ui:VisualElement>
+    <ui:Toggle name="opt-muteunfocused" text="Silenciar sem foco" class="options__toggle" />
+    <ui:VisualElement class="options__buttons">
+        <ui:Button name="reset" text="Padrão" class="options__button" />
+    </ui:VisualElement>
+</ui:UXML>

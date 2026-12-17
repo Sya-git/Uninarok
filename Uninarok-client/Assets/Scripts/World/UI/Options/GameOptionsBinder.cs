@@ -22,6 +22,9 @@ namespace Uninarok.World.UI
         /// <summary><c>UI/Options/OptionsGame.uxml</c>: o conteúdo da janela das opções de jogo.</summary>
         public VisualTreeAsset GameTree;
 
+        /// <summary><c>UI/Options/OptionsAudio.uxml</c>: o conteúdo da janela das opções de áudio.</summary>
+        public VisualTreeAsset AudioTree;
+
         /// <summary><c>UI/Options/Options.uss</c>: o estilo das janelas de opções.</summary>
         public StyleSheet Style;
 
@@ -36,6 +39,7 @@ namespace Uninarok.World.UI
 
         bool _confined;
         OptionsWindowGame _game;
+        OptionsWindowAudio _audio;
         WorldSession _session;
 
         void Awake()
@@ -72,12 +76,14 @@ namespace Uninarok.World.UI
         public void Open(OptionsWindow window)
         {
             if (window == OptionsWindow.Game) Game()?.Open();
+            else if (window == OptionsWindow.Audio) Audio()?.Open();
         }
 
         /// <summary>Abre a janela se estiver fechada; fecha se estiver aberta.</summary>
         public void Toggle(OptionsWindow window)
         {
             if (window == OptionsWindow.Game) Game()?.Toggle();
+            else if (window == OptionsWindow.Audio) Audio()?.Toggle();
         }
 
         OptionsWindowGame Game()
@@ -85,6 +91,13 @@ namespace Uninarok.World.UI
             if (_game == null && World != null && Root != null && GameTree != null)
                 _game = new OptionsWindowGame(Root, GameTree, Style, World.Options);
             return _game;
+        }
+
+        OptionsWindowAudio Audio()
+        {
+            if (_audio == null && World != null && Root != null && AudioTree != null)
+                _audio = new OptionsWindowAudio(Root, AudioTree, Style, World.Options);
+            return _audio;
         }
 
         void OnApplicationFocus(bool focus)
@@ -95,6 +108,7 @@ namespace Uninarok.World.UI
         void OnDestroy()
         {
             _game?.Dispose();
+            _audio?.Dispose();
             if (World != null) World.Options.Changed -= OnChanged;
             if (_confined) Cursor.lockState = CursorLockMode.None;
         }

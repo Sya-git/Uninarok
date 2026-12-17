@@ -14,7 +14,8 @@ using Object = UnityEngine.Object;
 namespace Uninarok.World.PlayTests
 {
     // SPEC-0024 FR-8 a FR-10, FR-13, FR-14 (plano §4.10, §6): as janelas de opções com um UiRoot de verdade. Parte jogo: as caixas
-    // refletem o GameOptions, um /nc com a janela aberta atualiza a caixa e o Padrão só restaura depois do OK.
+    // refletem o GameOptions, um /nc com a janela aberta atualiza a caixa e o Padrão só restaura depois do OK. Parte áudio:
+    // cada barra muda o canal certo (e se ouve na hora), a caixa liga e desliga o canal e o Padrão confirma antes.
     public sealed class OptionsWindowsPlayTests
     {
         sealed class FakeScreen : IScreenDriver
@@ -48,6 +49,9 @@ namespace Uninarok.World.PlayTests
         GameObject _uiGo, _binderGo;
         UiRoot _root;
         GameOptionsBinder _binder;
+        IMusicPlayer _music;
+        bool _musicEnabled, _musicMute;
+        float _musicVolume;
 
         T Load<T>(string path) where T : Object
         {
@@ -59,6 +63,11 @@ namespace Uninarok.World.PlayTests
         [SetUp]
         public void SetUp()
         {
+            // O áudio vai ao SoundSystem real: o estado da música é devolvido no fim.
+            _music = SoundSystem.Music;
+            _musicEnabled = _music.Enabled;
+            _musicVolume = _music.Volume;
+            _musicMute = _music.MuteWhenUnfocused;
             _uiGo = new GameObject("Options UI");
             _uiGo.SetActive(false);
             var document = _uiGo.AddComponent<UIDocument>();
@@ -81,6 +90,7 @@ namespace Uninarok.World.PlayTests
             _binder.World = world;
             _binder.Root = _root;
             _binder.GameTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsGame.uxml");
+            _binder.AudioTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsAudio.uxml");
             _binder.Style = Load<StyleSheet>("Assets/UI/Options/Options.uss");
             _binder.Prefs = new FakePrefs();
             _binder.VideoFactory = () => new VideoModel(new FakeScreen(), new FakeVideoPrefs());
@@ -95,6 +105,9 @@ namespace Uninarok.World.PlayTests
             yield return null;
             foreach (Object o in _created) if (o != null) Object.DestroyImmediate(o);
             _created.Clear();
+            _music.Enabled = _musicEnabled;
+            _music.Volume = _musicVolume;
+            _music.MuteWhenUnfocused = _musicMute;
         }
 
         GameOptions Options => _binder.World.Options;
@@ -185,6 +198,122 @@ namespace Uninarok.World.PlayTests
             _binder.Toggle(OptionsWindow.Game);
             yield return null;
             Assert.IsFalse(Window.IsOpen);
+        }
+
+        // ----- Áudio (FR-12, FR-13) -----
+
+        static readonly SoundChannel[] Channels =
+        {
+            SoundChannel.General, SoundChannel.Music, SoundChannel.Ambient,
+            SoundChannel.Effects, SoundChannel.Units, SoundChannel.Interface,
+        };
+
+        UiWindow AudioWindow => _root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(OptionsWindowAudio.Id);
+
+        VisualElement RowOf(SoundChannel channel) => AudioWindow.Content.Q("row-" + channel.ToString().ToLowerInvariant());
+
+        [UnityTest]
+        public IEnumerator Audio_Opens_WithSixRowsReflectingTheOptions()
+        {
+            Options.SetOn(SoundChannel.Ambient, false);
+            Options.SetVolume(SoundChannel.Units, 33);
+            Options.Set(GameOption.MuteUnfocused, true);
+            _binder.Open(OptionsWindow.Audio);
+            yield return null;
+
+            Assert.IsTrue(AudioWindow.IsOpen);
+            foreach (SoundChannel channel in Channels)
+            {
+                VisualElement row = RowOf(channel);
+                Assert.IsNotNull(row, channel.ToString());
+                Assert.AreEqual(Options.IsOn(channel), row.Q<Toggle>("on").value, channel.ToString());
+                Assert.AreEqual(Options.Volume(channel), Mathf.RoundToInt(row.Q<Slider>("volume").value), channel.ToString());
+            }
+
+            Assert.IsTrue(AudioWindow.Content.Q<Toggle>("opt-muteunfocused").value);
+        }
+
+        [UnityTest]
+        public IEnumerator Audio_Slider_ChangesTheRightChannel_AndIsHeardAtOnce()
+        {
+            _music.Enabled = true;
+            Assert.IsTrue(_music.Enabled, "sem o player de música do jogo");
+            _binder.Open(OptionsWindow.Audio);
+            yield return null;
+
+            RowOf(SoundChannel.Music).Q<Slider>("volume").value = 40;
+
+            Assert.AreEqual(40, Options.Volume(SoundChannel.Music));
+            foreach (SoundChannel channel in Channels)
+                if (channel != SoundChannel.Music) Assert.AreEqual(GameOptions.MaxVolume, Options.Volume(channel), channel.ToString());
+            Assert.AreEqual(40f / GameOptions.MaxVolume, _music.Volume, 0.02f, "o mixer recebe na hora");
+        }
+
+        [UnityTest]
+        public IEnumerator Audio_Toggles_TurnTheChannelOff_AndMuteUnfocusedReachesMusic()
+        {
+            _binder.Open(OptionsWindow.Audio);
+            yield return null;
+
+            RowOf(SoundChannel.Effects).Q<Toggle>("on").value = false;
+            Assert.IsFalse(Options.IsOn(SoundChannel.Effects));
+            Assert.IsTrue(Options.IsOn(SoundChannel.Music), "os canais são independentes");
+
+            AudioWindow.Content.Q<Toggle>("opt-muteunfocused").value = true;
+            Assert.IsTrue(Options.Get(GameOption.MuteUnfocused));
+            Assert.IsTrue(_music.MuteWhenUnfocused);
+        }
+
+        [UnityTest]
+        public IEnumerator Audio_ChangedElsewhere_UpdatesTheOpenControls()
+        {
+            _binder.Open(OptionsWindow.Audio);
+            yield return null;
+
+            Options.SetVolume(SoundChannel.Interface, 12);
+            Options.SetOn(SoundChannel.General, false);
+
+            Assert.AreEqual(12, Mathf.RoundToInt(RowOf(SoundChannel.Interface).Q<Slider>("volume").value));
+            Assert.IsFalse(RowOf(SoundChannel.General).Q<Toggle>("on").value);
+        }
+
+        [UnityTest]
+        public IEnumerator Audio_Default_RestoresOnlyAfterConfirm()
+        {
+            Options.SetVolume(SoundChannel.Music, 10);
+            Options.SetOn(SoundChannel.Units, false);
+            Options.Set(GameOption.MuteUnfocused, true);
+            Options.Set(GameOption.Shake, false);
+            _binder.Open(OptionsWindow.Audio);
+            yield return null;
+
+            ClickButton(AudioWindow.Content.Q<Button>("reset"));
+            Assert.IsTrue(_root.Dialogs.IsOpen, "o Padrão pede confirmação");
+            Assert.AreEqual(10, Options.Volume(SoundChannel.Music), "nada muda antes do OK");
+
+            ClickDialog("Cancelar");
+            Assert.AreEqual(10, Options.Volume(SoundChannel.Music));
+
+            ClickButton(AudioWindow.Content.Q<Button>("reset"));
+            ClickDialog("OK");
+            Assert.AreEqual(GameOptions.MaxVolume, Options.Volume(SoundChannel.Music));
+            Assert.IsTrue(Options.IsOn(SoundChannel.Units));
+            Assert.IsFalse(Options.Get(GameOption.MuteUnfocused));
+            Assert.IsFalse(Options.Get(GameOption.Shake), "o Padrão do áudio não toca nas opções de jogo");
+            Assert.AreEqual(GameOptions.MaxVolume, Mathf.RoundToInt(RowOf(SoundChannel.Music).Q<Slider>("volume").value));
+            Assert.IsTrue(RowOf(SoundChannel.Units).Q<Toggle>("on").value);
+        }
+
+        [UnityTest]
+        public IEnumerator Audio_Toggle_OpensAndClosesTheWindow()
+        {
+            _binder.Toggle(OptionsWindow.Audio);
+            yield return null;
+            Assert.IsTrue(AudioWindow.IsOpen);
+
+            _binder.Toggle(OptionsWindow.Audio);
+            yield return null;
+            Assert.IsFalse(AudioWindow.IsOpen);
         }
     }
 }
