@@ -503,3 +503,26 @@
     align-items: center;
     padding-right: 6px;
 }
+
+/* ---- Configurar Contatos (FR-17): três marcas de 16 px, só o X ---- */
+.party-contacts {
+    width: 280px;
+    padding: 4px 8px;
+}
+
+.party-contacts__toggle {
+    height: 16px;
+    margin: 0;
+    padding: 0;
+}
+
+.party-contacts__toggle .unity-toggle__checkmark {
+    width: 16px;
+    height: 16px;
+}
+
+.party-contacts__toggle .unity-toggle__text {
+    margin: 0 0 0 4px;
+    font-size: 12px;
+    color: rgb(0, 0, 0);
+}

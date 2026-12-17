@@ -39,6 +39,7 @@ namespace Uninarok.World.UI.Social
         public VisualTreeAsset RowTree;      // UI/Social/PartyRow.uxml
         public VisualTreeAsset CreateTree;   // sem uso: a criação é inline no PartyWindow.uxml; a T16.1 tira o campo da cena
         public VisualTreeAsset ConfigTree;   // UI/Social/PartyConfigWindow.uxml
+        public VisualTreeAsset ContactsTree; // UI/Social/PartyContactsWindow.uxml (a T16.1 liga na cena)
 
         PartyView _view;
         // Nasce com a janela.
@@ -111,6 +112,15 @@ namespace Uninarok.World.UI.Social
             if (!enabled || windows == null || World.Session == null) return;
             if (_view == null) CreateWindow(windows);
             _forms.ToggleConfig();
+        }
+
+        /// <summary>FR-17, FR-22: abre a janela "Configurar Contatos", ou fecha se já está aberta. A lupa da barra de amigos a chama.</summary>
+        internal void ToggleContacts()
+        {
+            UiWindowManager windows = Root != null ? Root.Windows : null;
+            if (!enabled || windows == null || World.Session == null) return;
+            if (_view == null) CreateWindow(windows);
+            _forms.ToggleContacts();
         }
 
         /// <summary>FR-1: abre a janela na aba lembrada, ou fecha se já está aberta. Sem sessão, não abre.</summary>
@@ -240,10 +250,10 @@ namespace Uninarok.World.UI.Social
         void CreateWindow(UiWindowManager windows)
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
-            _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window);
+            _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window, ContactsTree, Chat);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
             _view.BindCreate((name, pickup, share) => World.Session?.Party.Create(name, pickup, share) ?? false);
-            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig);
+            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig, ToggleContacts);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

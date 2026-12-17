@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using Uninarok.Networking.Packets.Out.Map;
 using Uninarok.UI;
+using Uninarok.World.UI.Chat;
 
 namespace Uninarok.World.UI.Social
 {
@@ -20,7 +21,12 @@ namespace Uninarok.World.UI.Social
         readonly VisualTreeAsset _configTree;
         readonly StyleSheet _style;
         readonly UiWindow _partyWindow;
+        readonly VisualTreeAsset _contactsTree;
+        readonly ChatBinder _chat;
 
+        UiWindow _contacts;
+        Toggle _contactsStranger, _contactsContact, _contactsNotify;
+        bool _contactsDocked;
         UiWindow _config;
         RadioButtonGroup _configExp, _configPickup, _configShare;
         Button _configOk;
@@ -33,8 +39,10 @@ namespace Uninarok.World.UI.Social
 
         // party: o grupo da sessão atual, ou null sem sessão. partyWindow: a janela de grupo, onde "Configurar Grupo" encosta.
         public PartyForms(UiRoot root, VisualTreeAsset configTree, StyleSheet style,
-            Func<OwnParty> party, UiWindow partyWindow)
+            Func<OwnParty> party, UiWindow partyWindow, VisualTreeAsset contactsTree = null, ChatBinder chat = null)
         {
+            _contactsTree = contactsTree;
+            _chat = chat;
             _root = root;
             _party = party;
             _configTree = configTree;
@@ -60,9 +68,32 @@ namespace Uninarok.World.UI.Social
             if (party == null || !party.InParty) return;
 
             if (_config == null) CreateConfig();
-            Dock();
+            Dock(_config, ref _configDocked);
             ShowRules(party);
             _root.Windows.Open(_config);
+        }
+
+        /// <summary>FR-17: a janela "Configurar Contatos" está aberta.</summary>
+        public bool IsContactsOpen => _contacts != null && _contacts.IsOpen;
+
+        /// <summary>
+        /// FR-17, FR-22: abre "Configurar Contatos" com as marcas atuais do chat, ou fecha se já está aberta. Vale com ou sem grupo.
+        /// </summary>
+        public void ToggleContacts()
+        {
+            if (IsContactsOpen)
+            {
+                _root.Windows.Close(_contacts);
+                return;
+            }
+
+            if (_chat == null || _contactsTree == null) return;
+            if (_contacts == null) CreateContacts();
+            Dock(_contacts, ref _contactsDocked);
+            _contactsStranger.SetValueWithoutNotify(_chat.OpenOnStrangerWhisper);
+            _contactsContact.SetValueWithoutNotify(_chat.OpenOnContactWhisper);
+            _contactsNotify.SetValueWithoutNotify(_chat.NotifyOnWhisper);
+            _root.Windows.Open(_contacts);
         }
 
         /// <summary>
@@ -91,6 +122,7 @@ namespace Uninarok.World.UI.Social
         public void Close()
         {
             _root.Windows.Close(_config);
+            _root.Windows.Close(_contacts);
         }
 
         // OK pede a mudança e fecha; se o pedido não sai, a janela fica aberta. Cancel e o X só fecham.
@@ -123,6 +155,26 @@ namespace Uninarok.World.UI.Social
             _root.Windows.Add(_config, DefaultPosition);
         }
 
+        // Cada marca vale na hora, pelas propriedades do chat (plan 4.11).
+        void CreateContacts()
+        {
+            _contacts = new UiWindow("party.contacts", "Configurar Contatos", _root.Skin);
+            _contacts.AddToClassList("party-form-window");
+            if (_style != null) _contacts.styleSheets.Add(_style);
+
+            TemplateContainer template = _contactsTree.CloneTree();
+            _contacts.Content.Add(template.Q("party-contacts-form"));
+            _contacts.Footer.style.display = DisplayStyle.None;
+
+            _contactsStranger = _contacts.Q<Toggle>("party-contacts-stranger");
+            _contactsContact = _contacts.Q<Toggle>("party-contacts-contact");
+            _contactsNotify = _contacts.Q<Toggle>("party-contacts-notify");
+            _contactsStranger.RegisterValueChangedCallback(e => _chat.OpenOnStrangerWhisper = e.newValue);
+            _contactsContact.RegisterValueChangedCallback(e => _chat.OpenOnContactWhisper = e.newValue);
+            _contactsNotify.RegisterValueChangedCallback(e => _chat.NotifyOnWhisper = e.newValue);
+            _root.Windows.Add(_contacts, DefaultPosition);
+        }
+
         // As regras atuais nos rádios; quem não lidera vê tudo desabilitado, o OK inclusive.
         void ShowRules(OwnParty party)
         {
@@ -139,18 +191,18 @@ namespace Uninarok.World.UI.Social
         }
 
         // Encostada à direita da janela de grupo, no mesmo topo; sem ela aberta, onde o jogador a deixou.
-        void Dock()
+        void Dock(UiWindow window, ref bool docked)
         {
             if (_partyWindow != null && _partyWindow.IsOpen)
             {
                 Rect party = _partyWindow.layout;
-                _config.MoveTo(new Vector2(party.xMax, party.y));
-                _configDocked = true;
+                window.MoveTo(new Vector2(party.xMax, party.y));
+                docked = true;
             }
-            else if (_configDocked)
+            else if (docked)
             {
-                _config.MoveTo(_root.Positions.TryLoad(_config.Id, out Vector2 saved) ? saved : DefaultPosition);
-                _configDocked = false;
+                window.MoveTo(_root.Positions.TryLoad(window.Id, out Vector2 saved) ? saved : DefaultPosition);
+                docked = false;
             }
         }
     }

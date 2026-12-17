@@ -214,7 +214,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T14.2** [core] Implementar as três opções em `ChatBinder` e `PlayerPrefsChatPrefs` (chaves `Uninarok.chat.openWhisperStranger`, `Uninarok.chat.openWhisperContact`, `Uninarok.chat.notifyWhisper`, todas desligadas; `Uninarok.chat.openWhisper` não é lida, sem migração), o `OnWhispered` e o `HashSet` de "alguém novo" limpo em `WorldLeft`. Remover `ChatBinder.OpenOnWhisper`, ajustar `ChatSoundTests` e `ChatPlayFixture`; remover os `Ignore`. (FR-17)
   *Done when:* `ChatSoundTests` passa por inteiro e `ChatPlayFixture` compila e passa.
 
-- [ ] **T14.3** [core] Criar `PartyContactsWindow.uxml` (280 x ~95, três `Toggle` de 16 px, só o X) e a janela "Configurar Contatos" sob demanda em `PartyForms`; as marcas gravam na hora pelas propriedades de T14.2; a lupa da barra de amigos abre ou fecha a janela. Criar `PartyConfigPlayTests` (bloco Configurar Contatos). (FR-17, FR-22)
+- [x] **T14.3** [core] Criar `PartyContactsWindow.uxml` (280 x ~95, três `Toggle` de 16 px, só o X) e a janela "Configurar Contatos" sob demanda em `PartyForms`; as marcas gravam na hora pelas propriedades de T14.2; a lupa da barra de amigos abre ou fecha a janela. Criar `PartyConfigPlayTests` (bloco Configurar Contatos). (FR-17, FR-22)
   *Done when:* fechar e reabrir mantém as três marcas, e a lupa abre e fecha a janela (casos de `PartyConfigPlayTests`).
 
 ## Fase 15 (F15): Mini-janelas

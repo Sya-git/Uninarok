@@ -218,7 +218,88 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Btn("party-config-ok").enabledInHierarchy);
         }
 
+        // ---- Configurar Contatos (FR-17, FR-22) ----
+
+        [UnityTest]
+        public IEnumerator Contacts_Magnifier_OpensAndClosesTheWindow_EvenWithoutAParty()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            yield return ShowTab("party-tab-friends");
+            Assert.IsNull(Contacts, "sob demanda");
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-contacts"));
+            yield return Frames(3);
+            Assert.IsNotNull(Contacts);
+            Assert.IsTrue(Contacts.IsOpen, "a lupa abre");
+            Assert.AreEqual("Configurar Contatos", Contacts.Q<Label>("window-title").text);
+            Assert.AreEqual(PartyWindow.layout.xMax, Contacts.layout.x, 1f, "encostada à direita");
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-contacts"));
+            yield return Frames(3);
+            Assert.IsFalse(Contacts.IsOpen, "a lupa de novo fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator Contacts_ChecksSaveAtOnce_AndSurviveClosingAndReopening()
+        {
+            yield return InGameWithParty();
+            bool stranger = Flag("OpenOnStrangerWhisper"), contact = Flag("OpenOnContactWhisper"), notify = Flag("NotifyOnWhisper");
+            try
+            {
+                SetMember(_chat, "OpenOnStrangerWhisper", false);
+                SetMember(_chat, "OpenOnContactWhisper", false);
+                SetMember(_chat, "NotifyOnWhisper", false);
+                yield return OpenContacts();
+                Assert.IsFalse(Check("party-contacts-stranger").value);
+                Assert.IsFalse(Check("party-contacts-contact").value);
+                Assert.IsFalse(Check("party-contacts-notify").value);
+
+                Check("party-contacts-stranger").value = true;
+                Check("party-contacts-notify").value = true;
+                Assert.IsTrue(Flag("OpenOnStrangerWhisper"), "grava na hora");
+                Assert.IsFalse(Flag("OpenOnContactWhisper"));
+                Assert.IsTrue(Flag("NotifyOnWhisper"));
+
+                yield return Click(Contacts.Q<Button>("window-close"));
+                yield return Frames(3);
+                Assert.IsFalse(Contacts.IsOpen);
+
+                yield return OpenContacts();
+                Assert.IsTrue(Check("party-contacts-stranger").value);
+                Assert.IsFalse(Check("party-contacts-contact").value);
+                Assert.IsTrue(Check("party-contacts-notify").value);
+
+                Check("party-contacts-stranger").value = false;
+                Assert.IsFalse(Flag("OpenOnStrangerWhisper"));
+            }
+            finally
+            {
+                SetMember(_chat, "OpenOnStrangerWhisper", stranger);
+                SetMember(_chat, "OpenOnContactWhisper", contact);
+                SetMember(_chat, "NotifyOnWhisper", notify);
+            }
+        }
+
         // ---- apoio ----
+
+        UiWindow Contacts => _partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts");
+
+        IEnumerator OpenContacts()
+        {
+            if (!(Contacts?.IsOpen ?? false)) Call(_party, "ToggleContacts");
+            yield return Frames(5);
+            Assert.IsTrue(Contacts != null && Contacts.IsOpen, "a janela Configurar Contatos aberta");
+        }
+
+        bool Flag(string name) => (bool)GetMember(_chat, name);
+
+        Toggle Check(string name)
+        {
+            Toggle toggle = Contacts.Q<Toggle>(name);
+            Assert.IsNotNull(toggle, "sem a marca " + name);
+            return toggle;
+        }
 
         UiWindow Config => _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
 
