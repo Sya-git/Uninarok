@@ -376,6 +376,16 @@
     height: 21px;
 }
 
+/* T18.5: o fundo do botão (coluna de 1 x 20 esticada) até a peça da direita; sem a imagem, a cor lisa. */
+.party-bar__fill {
+    position: absolute;
+    left: 6px;
+    top: 0;
+    height: 20px;
+    background-color: rgb(240, 240, 240);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
 .party-bar__button {
     position: relative;
     top: 0;

@@ -371,7 +371,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-21: à direita do último botão, até a peça BarRight, há o fundo do botão (party-bar__fill), sem a listra.
-        [Ignore("pending T18.5")]
         [UnityTest]
         public IEnumerator Bar_Fill_CoversRightOfLastButton()
         {

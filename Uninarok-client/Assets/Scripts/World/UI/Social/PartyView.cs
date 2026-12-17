@@ -522,10 +522,26 @@ namespace Uninarok.World.UI.Social
             UiSkin.ApplyStrip(_barParty, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
             UiSkin.ApplyStrip(_barFriends, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
 
+            AddFill(_barParty);
+            AddFill(_barFriends);
+
             Bar(_barParty, ("party-btn-agency", _skin.Agency), ("party-btn-config", _skin.Config),
                 ("party-btn-invite", _skin.Invite), ("party-btn-leave", _skin.Leave), ("party-btn-sort", _skin.Sort));
             Bar(_barFriends, ("party-btn-leaf", _skin.Leaf), ("party-btn-chat", _skin.PrivateChat),
                 ("party-btn-help", _skin.Help), ("party-btn-contacts", _skin.Config), ("party-btn-delete", _skin.Delete));
+        }
+
+        // FR-21, D18: o fundo do botão à direita do último botão, de x 6 até BarRight, sem a listra da peça do meio.
+        // Entra depois das três peças e antes dos botões (moldura, fundo, botões); só em barra com moldura.
+        void AddFill(VisualElement bar)
+        {
+            if (!bar.ClassListContains("party-bar--skinned")) return;
+
+            var fill = new VisualElement { name = "party-bar-fill", pickingMode = PickingMode.Ignore };
+            fill.AddToClassList("party-bar__fill");
+            fill.style.right = _skin.BarRight.rect.width;
+            if (_skin.BarFill != null) fill.style.backgroundImage = new StyleBackground(_skin.BarFill);
+            bar.Insert(3, fill);
         }
 
         // Com a imagem normal, o botão ganha as três imagens por UiSkin.ApplyStates e, se existir, o overlay da _disable;
