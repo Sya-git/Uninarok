@@ -186,7 +186,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 ## Fase 12 (F12): Menus, cadeado e ações da barra
 
-- [ ] **T12.1** [core] (retrabalho de T6.4) Refazer os menus da linha, nesta ordem (plan §4.6): outro membro "Abrir Chat particular", "Excluir do grupo" (líder), "Transferir a liderança" (líder; desabilitado se offline), "Deixar grupo" só na própria linha; amigo "Abrir Chat particular" e "Deletar"; excluir, transferir e deletar com confirmação (msgs 357, 363, 1533, 356). Os itens de mini-janela ficam para T15.4. Ajustar as contagens e rótulos de `PartyActionsPlayTests`. (FR-6, FR-8, FR-14)
+- [x] **T12.1** [core] (retrabalho de T6.4) Refazer os menus da linha, nesta ordem (plan §4.6): outro membro "Abrir Chat particular", "Excluir do grupo" (líder), "Transferir a liderança" (líder; desabilitado se offline), "Deixar grupo" só na própria linha; amigo "Abrir Chat particular" e "Deletar"; excluir, transferir e deletar com confirmação (msgs 357, 363, 1533, 356). Os itens de mini-janela ficam para T15.4. Ajustar as contagens e rótulos de `PartyActionsPlayTests`. (FR-6, FR-8, FR-14)
   *Done when:* os casos de menu da linha de membro, própria e de amigo passam; o menu de quem não é líder não mostra excluir nem transferir.
 
 - [ ] **T12.2** [core] (retrabalho de T5.4) Cadeado (`locked`) tranca o duplo clique e o botão direito das linhas nas duas abas; os botões da barra e o balão 1:1 seguem funcionando; a skill armada segue valendo com o cadeado fechado (plan §4.6). Duplo clique em amigo online ou membro abre a 1:1 via `ChatBinder.OpenWhisper`. (FR-14, FR-15, FR-16)

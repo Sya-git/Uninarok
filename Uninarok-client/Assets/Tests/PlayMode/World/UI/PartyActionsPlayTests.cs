@@ -20,8 +20,8 @@ namespace Uninarok.World.PlayTests
         const int InviteMessage = 94, FriendRequestMessage = 818;
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
-        const string Talk = "Conversa 1:1", Pass = "Passar liderança", Expel = "Expulsar", LeaveGroup = "Sair do grupo",
-            RemoveFriend = "Remover amigo", InviteToParty = "Convidar para grupo", AddFriend = "Adicionar aos amigos";
+        const string Talk = "Conversa 1:1", OpenChat = "Abrir Chat particular", Pass = "Transferir a liderança",
+            Expel = "Excluir do grupo", LeaveGroup = "Deixar grupo", RemoveFriend = "Deletar", InviteToParty = "Convidar para grupo", AddFriend = "Adicionar aos amigos";
 
         const string ToAll = "Enviar p/ todos", ToParty = "Enviar p/ grupo";
 
@@ -171,7 +171,7 @@ namespace Uninarok.World.PlayTests
 
             yield return RightClickRow(BobName);
 
-            CollectionAssert.AreEqual(new[] { Talk, Pass, Expel }, MenuTexts);
+            CollectionAssert.AreEqual(new[] { OpenChat, Expel, Pass }, MenuTexts);
         }
 
         [UnityTest]
@@ -192,7 +192,10 @@ namespace Uninarok.World.PlayTests
 
             yield return RightClickRow(BobName);
 
-            CollectionAssert.AreEqual(new[] { Talk }, MenuTexts);
+            CollectionAssert.DoesNotContain(MenuTexts, Expel);
+            CollectionAssert.DoesNotContain(MenuTexts, Pass);
+
+            CollectionAssert.AreEqual(new[] { OpenChat }, MenuTexts);
         }
 
         [UnityTest]
@@ -213,9 +216,9 @@ namespace Uninarok.World.PlayTests
             yield return InFriendsTab();
 
             yield return RightClickRow(BobName);
-            CollectionAssert.AreEqual(new[] { Talk, RemoveFriend }, MenuTexts);
+            CollectionAssert.AreEqual(new[] { OpenChat, RemoveFriend }, MenuTexts);
 
-            yield return Choose(Talk);
+            yield return Choose(OpenChat);
             AssertTalkingWith(BobName);
         }
 
@@ -225,7 +228,7 @@ namespace Uninarok.World.PlayTests
             yield return InPartyWindow();
             yield return RightClickRow(BobName);
 
-            yield return Choose(Talk);
+            yield return Choose(OpenChat);
 
             AssertTalkingWith(BobName);
         }

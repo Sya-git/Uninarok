@@ -24,7 +24,7 @@ namespace Uninarok.World.UI.Social
         const int InviteMessage = 94, FriendRequestMessage = 818;
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
-        const string TalkOption = "Conversa 1:1";
+        const string TalkOption = "Abrir Chat particular";
         const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow";
 
         public WorldBootstrap World;
@@ -135,7 +135,7 @@ namespace Uninarok.World.UI.Social
                 () => Chat.WithName(target, name => World.Session?.Friends.Add(name))));
         }
 
-        // Na própria linha, só sair. Passar a liderança vale só para quem está online.
+        // Na própria linha, só deixar o grupo. Transferir a liderança vale só para quem está online.
         void ShowMemberMenu(Vector2 position, PartyMember member)
         {
             WorldSession session = World.Session;
@@ -143,15 +143,15 @@ namespace Uninarok.World.UI.Social
 
             var items = new List<UiMenuItem>(3);
             if (member.CharId == (uint)session.CharacterId)
-                items.Add(new UiMenuItem("Sair do grupo", ConfirmLeave));
+                items.Add(new UiMenuItem("Deixar grupo", ConfirmLeave));
             else
             {
                 items.Add(new UiMenuItem(TalkOption, () => OpenWhisper(member.Name)));
                 if (session.Party.IsLeader)
                 {
-                    items.Add(new UiMenuItem("Passar liderança", () => ConfirmPassLeadership(member),
+                    items.Add(new UiMenuItem("Excluir do grupo", () => ConfirmExpel(member)));
+                    items.Add(new UiMenuItem("Transferir a liderança", () => ConfirmPassLeadership(member),
                         enabled: member.Online));
-                    items.Add(new UiMenuItem("Expulsar", () => ConfirmExpel(member)));
                 }
             }
 
@@ -161,7 +161,7 @@ namespace Uninarok.World.UI.Social
         void ShowFriendMenu(Vector2 position, Friend friend) => UiContextMenu.Show(position, new[]
         {
             new UiMenuItem(TalkOption, () => OpenWhisper(friend.Name)),
-            new UiMenuItem("Remover amigo", () => ConfirmRemoveFriend(friend)),
+            new UiMenuItem("Deletar", () => ConfirmRemoveFriend(friend)),
         });
 
         // ---- caixas (FR-3, FR-10) ----
