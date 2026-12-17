@@ -261,7 +261,7 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - [x] **T17.5** [core] "Configurar Grupo" e "Configurar Contatos" fecham com a janela de grupo e amigos, e ao trocar de aba (plan §4.12); `Alt+P` com a janela fechada segue abrindo só a configuração. (FR-17, FR-23)
   *Done when:* em `PartyConfigPlayTests`, fechar a janela, trocar de aba e fechar com `Alt+Z` fecham a configuração certa e `Alt+P` sozinho continua funcionando.
 
-- [ ] **T17.6** [core] Comparar de novo os pares de T16.2 (amigos, grupo com dois membros, Configurar Grupo, Configurar Contatos, mini-janelas) e corrigir o que for defeito nosso. Os pares ficam fora do repositório. (FR-1, FR-4, FR-21 a FR-24)
+- [x] **T17.6** [core] Comparar de novo os pares de T16.2 (amigos, grupo com dois membros, Configurar Grupo, Configurar Contatos, mini-janelas) e corrigir o que for defeito nosso. Os pares ficam fora do repositório. (FR-1, FR-4, FR-21 a FR-24)
   *Done when:* os cinco pares existem e título, barra, rádios, coroa e mini-janela conferem com o original.
 
 ---
