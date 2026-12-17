@@ -83,7 +83,7 @@
 - [x] **T4.1** [core] Escrever `RestartPromptMenuTests` com `[Ignore("pending T4.2")]` (plan §6): `Esc` vivo abre e fecha; `Esc` morto como antes; morrer com o menu aberto o troca pelo aviso; levantar fecha; fora de `InGame` fecha. (FR-1, FR-2, FR-6)
   *Done when:* o arquivo existe, compila e os casos aparecem como ignorados.
 
-- [ ] **T4.2** [core] Em `RestartPrompt`, criar `IsDead`, `MenuOpen`, `Visible`, `CanResurrect`, `ResurrectInPlace`, `CloseMenu`; `ToggleByEscape` vivo e em jogo abre ou fecha `MenuOpen`; `Update` fecha `MenuOpen` fora de `InGame` ou morto; `TryEscape` compara `Visible` (plan §4.6). Retirar o `Ignore`. (FR-1, FR-2, FR-6, FR-7)
+- [x] **T4.2** [core] Em `RestartPrompt`, criar `IsDead`, `MenuOpen`, `Visible`, `CanResurrect`, `ResurrectInPlace`, `CloseMenu`; `ToggleByEscape` vivo e em jogo abre ou fecha `MenuOpen`; `Update` fecha `MenuOpen` fora de `InGame` ou morto; `TryEscape` compara `Visible` (plan §4.6). Retirar o `Ignore`. (FR-1, FR-2, FR-6, FR-7)
   *Done when:* `RestartPromptMenuTests` passa e os testes do aviso de morte da SPEC-0011 seguem verdes.
 
 - [ ] **T4.3** [core] Alterar `EscapePriority` do chat de 9 para -1 (D9) e criar `EscapeOrderPlayTests` em `Tests/PlayMode/World/UI/`: campo do chat, mira, janela da frente, menu, nesta ordem, uma ação por `Esc`. (FR-1)

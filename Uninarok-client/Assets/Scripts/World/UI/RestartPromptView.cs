@@ -59,9 +59,9 @@ namespace Uninarok.World.UI
         {
             var prompt = Prompt?.Invoke();
             if (prompt == null) return false;
-            bool wasOpen = prompt.IsOpen;
+            bool wasVisible = prompt.Visible;
             prompt.ToggleByEscape();
-            return prompt.IsOpen != wasOpen;
+            return prompt.Visible != wasVisible;
         }
 
         void Update()
