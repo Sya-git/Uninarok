@@ -75,7 +75,7 @@
 - [x] **T3.3** [core] Criar `RoCameraSettings.FarMaxDistance` (padrão 60, campo serializado novo sem mudar os valores existentes), `RoCamera.FarZoom` e `ClampDistance` usando `FarZoom ? FarMaxDistance : MaxDistance` (plan §4.9, §7). Retirar o `Ignore` de `RoCameraFarZoomTests`. (FR-10)
   *Done when:* `RoCameraFarZoomTests` passa: ligado amplia o limite; desligado volta ao normal com a distância indo ao máximo normal.
 
-- [ ] **T3.4** [core] Criar `EffectSystem.ShakeEnabled` (estático, padrão verdadeiro, no `[AutoStaticsCleanup]`), `ShakePart` respeitando o flag, `CombatOverlay.ShowMonsterHp` (padrão verdadeiro, `DrawBars` pula monstros). `WorldBootstrap` aplica os dois no `Start` e no `Changed` (plan §4.9). (FR-8)
+- [x] **T3.4** [core] Criar `EffectSystem.ShakeEnabled` (estático, padrão verdadeiro, no `[AutoStaticsCleanup]`), `ShakePart` respeitando o flag, `CombatOverlay.ShowMonsterHp` (padrão verdadeiro, `DrawBars` pula monstros). `WorldBootstrap` aplica os dois no `Start` e no `Changed` (plan §4.9). (FR-8)
   *Done when:* `ShakeGateTests` e `MonsterHpGateTests` (criados aqui) passam: `ShakeEnabled` falso não emite impulso; `ShowMonsterHp` falso não desenha barra de monstro.
 
 ## Fase 4: Menu do jogo, Esc e janelas de opções

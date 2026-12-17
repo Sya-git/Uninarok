@@ -26,6 +26,12 @@ namespace Uninarok.Effects
         static bool s_warnedNotReady;
 
         /// <summary>
+        /// Opção "tremor da tela" (SPEC-0024 FR-8): falso faz o <c>ShakePart</c> não emitir impulso e cancelar o ativo. Aplicado pelo
+        /// <c>WorldBootstrap</c>; volta a verdadeiro ao entrar no Play (<see cref="AutoStaticsCleanupAttribute"/>).
+        /// </summary>
+        public static bool ShakeEnabled { get; set; } = true;
+
+        /// <summary>
         /// The catalog plays resolve through. Replacing it (or setting null) stops every effect, destroys the runtime and then
         /// releases the old catalog (<see cref="EffectCatalog.Release"/>), so the system owns what it is given.
         /// </summary>

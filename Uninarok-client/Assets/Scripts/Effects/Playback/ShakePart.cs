@@ -50,6 +50,15 @@ namespace Uninarok.Effects
             }
 
             var shake = instance.Asset.Shake;
+            // SPEC-0024 FR-8: com o tremor desligado nas opções não há impulso e o ativo é cortado; passado o atraso o ciclo
+            // conta como disparado (religar no meio não faz tremer tarde).
+            if (!EffectSystem.ShakeEnabled)
+            {
+                Cancel();
+                if (instance.Age >= shake.DelayMs / 1000f) firedCycle = instance.Cycle;
+                return;
+            }
+
             if (firedCycle == instance.Cycle || instance.Age < shake.DelayMs / 1000f) return;
 
             // Segundos de efeito por segundo real; parado (preview em pausa), o tremor espera.
