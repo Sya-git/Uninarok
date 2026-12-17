@@ -1,6 +1,6 @@
 # PLAN-0031: Grupo e amigos
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Referência normativa dos pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`.
@@ -253,8 +253,8 @@ Medidas tiradas das capturas, em pixels de escala 1:
 | selo | 26x11 em x 220, y 19 |
 | linha de amigo | 23 de altura; nome em x 28, 11px |
 | porings | `img_friend1` a 14 da direita e 25 do topo da lista; `img_friend2` a 5 da direita e 6 da base |
-| barra de botões | 22 de altura; primeiro botão em x 6 |
-| rodapé | 21 de altura; rádio em x 6 ("Amigo") e x 66 ("Grupo"); "Nº." em x 175; contador 40x14 escuro em x 216 |
+| barra de botões | 21 de altura (ver 4.13); primeiro botão em x 6 |
+| rodapé | 21 de altura, abaixo da barra (ver 4.13); rádio em x 6 ("Amigo") e x 66 ("Grupo"); "Nº." em x 175; contador 40x14 escuro em x 216 |
 
 Cores (amostrar das capturas na tarefa): nome do próprio azul escuro; dos outros, verde azulado; offline cinza. Amigo online alterna azul escuro e verde azulado por linha, como nas capturas; offline preto.
 
@@ -382,6 +382,34 @@ Satisfies FR-1, FR-4, FR-17, FR-21 a FR-24.
 - **Mini-janela translúcida:** com a imagem `MiniBackground`, o `background-color` do USS sai (classe `party-mini--skinned`); a transparência vem da própria imagem.
 - **Fechar junto:** `PartyBinder` assina `UiWindowManager.Closed`: ao fechar a janela de grupo, `PartyForms.Close()`; e `PartyView.SelectTab` avisa a troca de aba (evento `TabChanged`), que fecha "Configurar Grupo" ao ir para amigos e "Configurar Contatos" ao ir para grupo. `Alt+P` com a janela de grupo fechada não é afetado (não há aba a trocar).
 
+### 4.13 Ajustes visuais de 2026-12-18
+
+Satisfies FR-1, FR-4, FR-17, FR-21 a FR-24. Só a janela de grupo e amigos, "Configurar Grupo", "Configurar Contatos" e a mini-janela mudam; `UiWindow.Footer`, `UiSkin` e o Window.uss das outras janelas ficam como estão (o que é novo no Window.uss vale só com `ui-window__button--text`, ligada por `UiTitleStyle.TextButtons`).
+
+- **Rodapé de 21 px (FR-1, FR-21).** Causa: o `UiWindow.Footer` tem 32 px de arte (`skill_botbar_*`) e a barra de botões fica acima dele, em fluxo, somando 22 + 32. No original a barra de 21 px cobre os 11 px de cima da moldura e sobram 21 px abaixo dela. Escolhido: as duas barras (`party-bar-party`, `party-bar-friends`) saem do `party-body` e vão, no `PartyWindow.uxml`, para um filho `party-bars` do `party-footer`, com `position: absolute; left: 0; right: 0; top: -10px; height: 21px`. Filho do `Footer` é desenhado depois do conteúdo, então a barra fica por cima da moldura e da parte de baixo da lista sem mexer na ordem da hierarquia. O `party-body` ganha `padding-bottom: 10px` (a parte da barra que sai do `Footer`); o `party-footer` passa a `top: 11px` (os 21 px visíveis sob a barra: rádios, "Nº." e contador mantêm as medidas relativas a ele). Altura total abaixo da lista: 10 + 32 = 42 = 21 + 21, como no original. `Collapsed` esconde o `Footer` e a barra junto. O `PartyView` não muda (`Q` por nome).
+- **Botões (FR-21, FR-22).** `.party-bar__button`: `margin: 0` (a divisória está na arte), `width: 26px; height: 20px`, `top: 0` com `align-items: flex-start` na barra (hoje `center` num pai de 21 px põe os botões em y 0,5: borra). A barra mede 21 px, sem `padding-top`. Sem reamostragem: o import já é `filterMode: Point`; o `UiSkin.ApplyStates` dimensiona pelo `sprite.rect` (26x20), e a classe `--skinned` ganha `-unity-background-scale-mode: stretch-to-fill`, sem escala. A causa exata da distorção fica para a primeira task, por teste: medir `layout.width/height` e `worldBound` dos botões e peças, com o `PanelSettings` real; se a escala do painel não for inteira, o mesmo teste mostra e a correção vai ao arredondamento da posição da janela (`UiDragMover`), registrada em §8.
+- **Fundo vazio à direita (FR-21).** A arte não tem botão vazio (`mesbtn_01` a `011` e `partymaster_01` têm todos ícone; `btnbar_*` é a listra branca de 21 px). Escolhido: `PartySkin.BarFill` (`Sprite`), uma coluna de 1 x 20 do fundo do botão, sem ícone nem divisória (coluna escolhida na task, em `mesbtn_01.bmp`, lido pelo importador pela GRF), gerada pelo `RoPartySkinImporter` como sub-sprite e esticada na horizontal. No `PartyView.SetupBars`, cada barra ganha um filho `party-bar__fill` (`position: absolute; left: 6px; right: <largura de BarRight>; top: 0; height: 20px`), inserido antes dos botões: os botões o cobrem e ele só aparece à direita do último, até a peça `BarRight`. Sem a imagem: `background-color` liso do USS, amostrado da coluna. Rejeitado: repetir uma peça de botão com `background-repeat` (carrega o ícone); gradiente em USS (não existe).
+- **Contorno do HP (FR-4, FR-24).** `.party-row__hp-bar` e `.party-mini__hp`: `border-width: 1px; border-color: rgb(20, 20, 20)`, mantendo 60x5 e 64x5 de medida externa (o USS conta a borda dentro da largura; o enchimento fica com 58x3 e 62x3). O `hp-fill` já ocupa 100% do interior. Conferido na comparação; se o original tiver o contorno por fora, as medidas crescem 2 px.
+- **Bolinha de marcado (FR-17, FR-23).** `.party-config__choices .unity-radio-button__checkmark` e `.party-form__choices ...` (e o `unity-toggle__checkmark` de Contatos): `background-color` e `-unity-background-image-tint-color: rgb(40, 70, 150)`, a mesma de `.party-tab__mark`. Sem constante nova: o valor se repete no USS, com comentário apontando a origem.
+- **X e - em círculo (FR-1, FR-17, FR-23).** `.ui-window__button--text` (Window.uss): `border-width: 1px; border-color: rgb(40, 70, 150); border-radius: 7px` (13 px: círculo; `50%` só se o Unity do projeto aceitar em USS), `background-color` claro (`rgb(232, 238, 250)`, conferido na comparação) e o `:hover` com o fundo mais claro. A classe só entra com `UiTitleStyle.TextButtons`, então só as janelas de grupo e configuração mudam.
+- **Minimizar (FR-1).** `PartyView` faz `Window.ShowMinimize = true` e `Window.MinimizeClicked += () => Window.Collapsed = !Window.Collapsed` (SPEC-0026). Sem `PartyPrefs` novo: o estado não é gravado. "Configurar Grupo" e "Configurar Contatos" não ligam o minimizar (`ShowMinimize` fica `false`).
+
+Tasks: a do teste de medição vem primeiro (test-first); depois rodapé e botões (UXML, USS, `PartyView`); fundo vazio (`PartySkin`, importador, `SetupBars`); contorno, bolinha e círculo (só USS); minimizar; por fim a comparação visual.
+
+Testes novos, em `PartyWindowPlayTests` (PlayMode, sem dados externos), medindo o layout resolvido:
+
+| Teste | Mede | FR |
+|---|---|---|
+| `Bar_Buttons_AreNativeSizeAndAdjacent` | cada botão com `layout` 26x20, `x` inteiro, `y == 0`, `x[i+1] == x[i] + 26` | 21, 22 |
+| `Bar_Fill_CoversRightOfLastButton` | `party-bar__fill` existe, termina onde começa `BarRight`, sem listra | 21 |
+| `Footer_StripBelowBar_Is21px` | da base da barra à base da janela: 21; altura total abaixo da lista: 42; `Collapsed` esconde barra e rodapé | 1, 21 |
+| `HpBars_HaveOneRoundBorder` | `resolvedStyle.borderTopWidth == 1` e cor escura, na linha e na mini-janela | 4, 24 |
+| `RadioCheckmark_UsesDotBlue` | cor do checkmark nos rádios de Configurar Grupo e nas marcas de Contatos == a de `.party-tab__mark` | 17, 23 |
+| `TitleButtons_AreCircles` | X (e "-" na janela de grupo) com borda 1 px, raio >= 6 e cor azul-escura; as outras janelas sem borda | 1, 17, 23 |
+| `Minimize_CollapsesToTitleAndRestores` | botão "-" visível só na janela de grupo; clique deixa só o título; novo clique restaura; reabrir a cena não grava | 1 |
+
+Verificação visual (obrigatória, como em §6): o render em escala 1 lado a lado com as capturas do original, nos estados de grupo e amigos, "Configurar Grupo", "Configurar Contatos" e mini-janela, conferindo rodapé de 21 px, botões sem distorção nem espaço, fundo à direita, contorno do HP, cor do ponto e círculo do X e do "-". O par de imagens vai ao responsável; não entra no repositório.
+
 ## 5. Threading and lifecycle
 
 Satisfies FR-4, FR-5, FR-11, FR-25, FR-26.
@@ -455,6 +483,14 @@ Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 
 **Revisão do plano (2026-12-16).** A spec foi emendada para o visual do cliente original: FR-1, 2, 4, 6, 7, 8, 14 a 17 alterados e FR-18 a 28 novos; SPEC-0022 FR-11 com três opções. Mudaram as seções 1 a 8 e 10 (decisões D9 a D16). A alternativa rejeitada foi retocar só a arte da janela anterior: linhas, barras, formulários e mini-janelas têm outra estrutura.
 
+**Ajustes visuais (2026-12-18).** A spec foi emendada (FR-1, 4, 17, 21 a 24 Pendentes); mudou a seção 4.13, e a medida da barra e do rodapé na 4.5 aponta para ela.
+
+| # | Escolhido | Rejeitado e motivo |
+|---|---|---|
+| D17 | Barras dentro do `Footer`, com `top: -10px` e `padding-bottom: 10px` no corpo, por janela | `margin-top: -11px` no `Footer`: ele é desenhado depois do conteúdo e cobriria a barra. Trocar a ordem dos filhos do `UiWindow`: muda o fluxo e afeta as outras janelas. Mudar `UiWindow.Footer` para todas: muda o visual das demais |
+| D18 | Fundo vazio: sub-sprite `BarFill` de 1x20 do fundo do botão, gerado no importador | Repetir um botão com ícone; gradiente em USS (não há); cor lisa (só como queda sem a imagem) |
+| D19 | Círculo do X e "-" em USS (`border-radius`) | Imagem de círculo: as imagens escalam mal (já decidido em 4.12) |
+
 ## 9. Risks
 
 - SPEC-0015 (Skills) ainda está `Implementing`. O alvo armado existe (`OwnSkillUse.UseOnUnit`), mas pode mudar até o fechamento. (FR-16)
@@ -465,15 +501,18 @@ Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 - Membro que morreu fora da vista antes de entrarmos aparece vivo até o servidor mandar estado ou HP. (FR-19)
 - `filter` do UI Toolkit é recente; se falhar no render ou custar caro, cai para sprite cinza no importador (registrar em §8). (FR-18)
 - Medidas e cores vêm de capturas pequenas: ajustes saem da comparação lado a lado. (FR-1)
+- A causa da distorção dos botões não está confirmada no código (a barra pede 26x20 e o import é Point); a task de medição decide entre escala não inteira do painel, posição fracionária e tema do `Button`. (FR-21)
+- O `unity-toggle__checkmark` de Contatos é um tique, não uma bolinha; só a cor muda, e a forma fica como o tema do Unity a desenha. (FR-17)
+- A coluna do `BarFill` pode não existir sem ícone em 26 px; a task escolhe a coluna ou cai na cor lisa. (FR-21)
 
 ## 10. Traceability
 
 | FR | Plan sections |
 |---|---|
-| FR-1 | 3, 4.5, 4.8, 4.12 |
+| FR-1 | 3, 4.5, 4.8, 4.12, 4.13 |
 | FR-2 | 4.1, 4.2, 4.5 |
 | FR-3 | 4.1, 4.2, 4.6 |
-| FR-4 | 1, 4.1, 4.2, 4.5, 4.12 |
+| FR-4 | 1, 4.1, 4.2, 4.5, 4.12, 4.13 |
 | FR-5 | 4.7, 5 |
 | FR-6 | 4.1, 4.2, 4.6 |
 | FR-7 | 4.1, 4.2, 4.10, 7 |
@@ -486,14 +525,14 @@ Satisfies FR-7, FR-9, FR-12, FR-13, FR-17.
 | FR-14 | 4.6 |
 | FR-15 | 4.5, 4.6, 4.9 |
 | FR-16 | 4.6, 4.9, 9 |
-| FR-17 | 4.10, 4.11, 7, 4.12 |
+| FR-17 | 4.10, 4.11, 7, 4.12, 4.13 |
 | FR-18 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
 | FR-19 | 1, 4.1, 4.2, 4.5, 4.8, 9 |
 | FR-20 | 4.5 |
-| FR-21 | 4.5, 4.8, 4.12 |
-| FR-22 | 4.5, 4.8, 4.12 |
-| FR-23 | 4.8, 4.10, 4.12 |
-| FR-24 | 4.8, 4.9, 4.12 |
+| FR-21 | 4.5, 4.8, 4.12, 4.13 |
+| FR-22 | 4.5, 4.8, 4.12, 4.13 |
+| FR-23 | 4.8, 4.10, 4.12, 4.13 |
+| FR-24 | 4.8, 4.9, 4.12, 4.13 |
 | FR-25 | 4.9, 5 |
 | FR-26 | 4.9, 5 |
 | FR-27 | 4.9, 6 |
