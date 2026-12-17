@@ -236,7 +236,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 ## Fase 16 (F16): Cena, limpeza e comparação visual
 
-- [ ] **T16.1** [quick] Em `Bootstrap.unity`, o `PartyBinder` recebe `ConfigTree`, `ContactsTree`, `MiniTree` e `BasicInfo` e perde `CreateTree` e `OptionsTree`; apagar `PartyCreateWindow.uxml` e `PartyOptionsWindow.uxml` (com os `.meta`), que já não têm uso. (FR-23, FR-24)
+- [x] **T16.1** [quick] Em `Bootstrap.unity`, o `PartyBinder` recebe `ConfigTree`, `ContactsTree`, `MiniTree` e `BasicInfo` e perde `CreateTree` e `OptionsTree`; apagar `PartyCreateWindow.uxml` e `PartyOptionsWindow.uxml` (com os `.meta`), que já não têm uso. (FR-23, FR-24)
   *Done when:* os campos estão no `PartyBinder` da cena, os dois UXML não existem, e o Play no Unity não gera erro novo no log.
 
 - [ ] **T16.2** [core] Comparação visual: montar o nosso render em escala 1, nos mesmos estados das capturas do original (amigos; grupo com um e dois membros; menus de membro, próprio e amigo; Configurar Grupo; Configurar Contatos; mini-janelas, seu menu e sua posição sob os menus; offline, morto e botões desabilitados), e um par lado a lado com cada captura. Os pares ficam fora do repositório. (FR-1, FR-4, FR-6, FR-7, FR-8, FR-18, FR-19, FR-21, FR-22, FR-23, FR-27)

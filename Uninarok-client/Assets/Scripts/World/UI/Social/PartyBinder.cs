@@ -38,7 +38,6 @@ namespace Uninarok.World.UI.Social
         public PartySkin Skin;               // Data/UI/PartySkin.asset
         public VisualTreeAsset WindowTree;   // UI/Social/PartyWindow.uxml
         public VisualTreeAsset RowTree;      // UI/Social/PartyRow.uxml
-        public VisualTreeAsset CreateTree;   // sem uso: a criação é inline no PartyWindow.uxml; a T16.1 tira o campo da cena
         public VisualTreeAsset ConfigTree;   // UI/Social/PartyConfigWindow.uxml
         public VisualTreeAsset ContactsTree; // UI/Social/PartyContactsWindow.uxml (a T16.1 liga na cena)
         public VisualTreeAsset MiniTree;     // UI/Social/PartyMini.uxml (a T16.1 liga na cena)
