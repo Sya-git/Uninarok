@@ -166,6 +166,112 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_view.Shown);
         }
 
+        sealed class FakeGamePrefs : IGameOptionsPrefs
+        {
+            public int Get(string key, int fallback) => fallback;
+            public void Set(string key, int value) { }
+        }
+
+        // Um UiRoot com as janelas de opções, o UiWorldBinder (com o menu em Prompt) e o GameOptionsBinder sobre o mesmo mundo (FR-2).
+        GameOptionsBinder BindOptions(out UiRoot root, System.Collections.Generic.List<Object> created)
+        {
+            var go = new GameObject("Options UI Root");
+            created.Add(go);
+            go.SetActive(false);
+            var document = go.AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+            root = go.AddComponent<UiRoot>();
+            var settings = ScriptableObject.CreateInstance<UiSettings>();
+            created.Add(settings);
+            root.settings = settings;
+            root.skin = AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset");
+            root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
+            root.contextMenuTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/ContextMenu.uxml");
+            go.SetActive(true);
+
+            var uiGo = new GameObject("Ui Binder");
+            created.Add(uiGo);
+            uiGo.SetActive(false);
+            var ui = uiGo.AddComponent<UiWorldBinder>();
+            ui.Root = root;
+            ui.World = _rig.World;
+            ui.Prompt = _view;
+            uiGo.SetActive(true);
+
+            var binderGo = new GameObject("Options Binder");
+            created.Add(binderGo);
+            binderGo.SetActive(false);
+            var binder = binderGo.AddComponent<GameOptionsBinder>();
+            binder.World = _rig.World;
+            binder.Root = root;
+            binder.Ui = ui;
+            binder.GameTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Options/OptionsGame.uxml");
+            binder.AudioTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Options/OptionsAudio.uxml");
+            binder.VideoTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Options/OptionsVideo.uxml");
+            binder.Style = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Options/Options.uss");
+            binder.Prefs = new FakeGamePrefs();
+            binderGo.SetActive(true);
+            return binder;
+        }
+
+        static bool WindowOpen(UiRoot root, string id) =>
+            root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(id)?.IsOpen ?? false;
+
+        [UnityTest]
+        public IEnumerator OpenGameButton_OpensTheGameWindow()
+        {
+            var created = new System.Collections.Generic.List<Object>();
+            BindOptions(out var root, created);
+            yield return EnterGame();
+            Restart.ToggleByEscape();
+            yield return Frames();
+
+            yield return Click("open-game");
+
+            Assert.IsTrue(WindowOpen(root, OptionsWindowGame.Id), "open-game abre a janela de jogo");
+            Assert.IsFalse(WindowOpen(root, OptionsWindowVideo.Id));
+            Assert.IsFalse(WindowOpen(root, OptionsWindowAudio.Id));
+            foreach (var o in created) Object.Destroy(o);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator OpenVideoButton_OpensTheVideoWindow()
+        {
+            var created = new System.Collections.Generic.List<Object>();
+            BindOptions(out var root, created);
+            yield return EnterGame();
+            Restart.ToggleByEscape();
+            yield return Frames();
+
+            yield return Click("open-video");
+
+            Assert.IsTrue(WindowOpen(root, OptionsWindowVideo.Id), "open-video abre a janela de vídeo");
+            Assert.IsFalse(WindowOpen(root, OptionsWindowGame.Id));
+            Assert.IsFalse(WindowOpen(root, OptionsWindowAudio.Id));
+            foreach (var o in created) Object.Destroy(o);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator OpenAudioButton_OpensTheAudioWindow()
+        {
+            var created = new System.Collections.Generic.List<Object>();
+            BindOptions(out var root, created);
+            yield return EnterGame();
+            Restart.ToggleByEscape();
+            yield return Frames();
+
+            yield return Click("open-audio");
+
+            Assert.IsTrue(WindowOpen(root, OptionsWindowAudio.Id), "open-audio abre a janela de áudio");
+            Assert.IsFalse(WindowOpen(root, OptionsWindowGame.Id));
+            Assert.IsFalse(WindowOpen(root, OptionsWindowVideo.Id));
+            foreach (var o in created) Object.Destroy(o);
+            yield return null;
+        }
+
         // Um UiRoot (com os diálogos) e o UiWorldBinder sobre o mesmo mundo; o binder liga as respostas de sair (FR-4, FR-5).
         UIDocument BindBinder(out UiRoot root, System.Collections.Generic.List<Object> created)
         {

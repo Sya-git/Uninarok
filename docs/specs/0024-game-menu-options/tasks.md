@@ -107,7 +107,7 @@
 - [x] **T4.9** [core] Criar `OptionsWindowVideo` com `OptionsVideo.uxml`: `DropdownField` de resoluções (texto `1920 x 1080`), `Toggle` de tela cheia, **Aplicar** chamando `VideoModel.Apply` e `Dialogs.Confirm("Manter esta configuração de vídeo?")`. Esc ou o fim do prazo revertem; o prazo só chama `TryEscape` se o diálogo do vídeo ainda for o topo, senão reverte direto e fecha o diálogo (plan §9). **Padrão** usa `RestoreDefaults` (D6) com confirmação. Acrescentar a parte vídeo a `OptionsWindowsPlayTests`. (FR-11)
   *Done when:* com prazo injetado de 0,1 s, escolher uma resolução e não confirmar restaura a anterior; confirmar a mantém.
 
-- [ ] **T4.10** [quick] Ligar os botões `open-game`, `open-video` e `open-audio` do menu a `GameOptionsBinder.Open` (plan §4.6). `open-keys` fica para T5.10. (FR-2)
+- [x] **T4.10** [quick] Ligar os botões `open-game`, `open-video` e `open-audio` do menu a `GameOptionsBinder.Open` (plan §4.6). `open-keys` fica para T5.10. (FR-2)
   *Done when:* em `GameMenuViewPlayTests`, cada um dos três abre a janela certa.
 
 ## Fase 5: Teclas de atalho

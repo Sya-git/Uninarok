@@ -59,6 +59,8 @@ namespace Uninarok.World.UI
             Video = VideoFactory != null ? VideoFactory() : new VideoModel(new ScreenDriver(), new PlayerPrefsVideoPrefs());
             Video.ApplySaved();
             World.Options.Changed += OnChanged;
+            // SPEC-0024 FR-2: os botões de janela do menu (RestartPromptView) abrem a janela; o menu já fica na tela.
+            if (Ui != null && Ui.Prompt != null) Ui.Prompt.OpenOptionsRequested += OnOpenOptionsRequested;
             ApplyAll();
         }
 
@@ -118,11 +120,20 @@ namespace Uninarok.World.UI
             if (World != null && enabled) ApplyCursor(focus);
         }
 
+        // O nome do botão do menu (RestartPromptView). open-keys fica para T5.9: a janela de atalhos ainda não existe.
+        void OnOpenOptionsRequested(string button)
+        {
+            if (button == "open-game") Open(OptionsWindow.Game);
+            else if (button == "open-video") Open(OptionsWindow.Video);
+            else if (button == "open-audio") Open(OptionsWindow.Audio);
+        }
+
         void OnDestroy()
         {
             _game?.Dispose();
             _audio?.Dispose();
             _video?.Dispose();
+            if (Ui != null && Ui.Prompt != null) Ui.Prompt.OpenOptionsRequested -= OnOpenOptionsRequested;
             if (World != null) World.Options.Changed -= OnChanged;
             if (_confined) Cursor.lockState = CursorLockMode.None;
         }
