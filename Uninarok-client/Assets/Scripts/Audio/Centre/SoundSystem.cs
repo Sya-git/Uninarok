@@ -74,6 +74,67 @@ namespace Uninarok.Audio
             }
         }
 
+        static int s_missingWarned;   // bits por SoundChannel: categoria ausente já avisada
+
+        // SPEC-0024 FR-12, plano 4.4: liga, desliga e ajusta um canal; cada canal é independente dos demais.
+        // Sem o centro do jogo, nada a fazer. SetSfx fica até a troca do ChatBinder (T2.5).
+        public static void SetChannel(SoundChannel channel, bool on, float volume01)
+            => ApplyChannel(s_game, Music, Ambient, channel, on, volume01);
+
+        // Zera os avisos de categoria ausente (testes).
+        internal static void ResetChannelWarnings() => s_missingWarned = 0;
+
+        internal static void ApplyChannel(SoundCentre centre, IMusicPlayer music, IAmbientPlayer ambient,
+            SoundChannel channel, bool on, float volume01)
+        {
+            float volume = Mathf.Clamp01(volume01);
+            switch (channel)
+            {
+                case SoundChannel.General:
+                    centre?.SetMasterVolume(on ? volume : 0f);
+                    break;
+                case SoundChannel.Music:
+                    if (music == null) break;
+                    music.Enabled = on;
+                    music.Volume = volume;
+                    break;
+                case SoundChannel.Ambient:
+                    if (ambient != null) ambient.Volume = on ? volume : 0f;
+                    break;
+                case SoundChannel.Effects:
+                    ApplyCategory(centre, channel, "effects", on, volume);
+                    break;
+                case SoundChannel.Units:
+                    ApplyCategory(centre, channel, "units", on, volume);
+                    break;
+                case SoundChannel.Interface:
+                    ApplyCategory(centre, channel, "ui", on, volume);
+                    break;
+            }
+        }
+
+        // A categoria sai de SoundSettings.Categories pelo Id; ausente: nada muda e um LogWarning no primeiro uso.
+        static void ApplyCategory(SoundCentre centre, SoundChannel channel, string id, bool on, float volume)
+        {
+            if (centre == null) return;
+            var categories = centre.Settings.Categories;
+            if (categories != null)
+            {
+                foreach (var entry in categories)
+                {
+                    if (entry.Category == null || !string.Equals(entry.Category.Id, id, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    centre.SetCategoryVolume(entry.Category, entry.Volume * (on ? volume : 0f));
+                    return;
+                }
+            }
+
+            int bit = 1 << (int)channel;
+            if ((s_missingWarned & bit) != 0) return;
+            s_missingWarned |= bit;
+            Debug.LogWarning("[Audio] SoundSettings has no category '" + id + "'; channel " + channel + " does nothing");
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void BootFromAddressables() => Boot(LoadSettings());
 
