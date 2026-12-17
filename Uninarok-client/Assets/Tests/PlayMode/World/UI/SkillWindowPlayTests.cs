@@ -530,11 +530,23 @@ namespace Uninarok.World.PlayTests
         // Aperta Alt+S (ou só a tecla pedida) por um quadro e solta.
         IEnumerator Chord(bool alt)
         {
-            if (alt) Press(_keyboard.leftAltKey);
+            // O binder lê o teclado (KeyBindings): no InputTestFixture só há quadro de input quando o teste pede (mesmo passo de
+            // ConsumerKeyTests.Tap), e o aperto é visto pelo Update do binder do quadro seguinte.
+            if (alt)
+            {
+                Press(_keyboard.leftAltKey);
+                InputSystem.Update();
+                yield return null;
+            }
             Press(_keyboard.sKey);
             yield return null;
+            InputSystem.Update();
+            yield return null;
             Release(_keyboard.sKey);
+            InputSystem.Update();
+            yield return null;
             if (alt) Release(_keyboard.leftAltKey);
+            InputSystem.Update();
             yield return Frames(2);
         }
 

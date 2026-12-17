@@ -124,7 +124,7 @@
 - [x] **T5.4** [core] Em `HotbarBinder`, trocar `MapKeys` e `WasPressedThisFrame` por `Keys.WasPressed` para `BarSlot(0..35)`, `BarFunction(0..8)` e `BarCycle`; `HotbarTooltip` e o rótulo do slot usam `Keys.Label` e redesenham com `Keys.Version` (plan §4.8). Criar `ConsumerKeyTests` para o `HotbarBinder`. (FR-16, FR-17)
   *Done when:* `ConsumerKeyTests` do slot passa: a tecla padrão usa a skill, a remapeada também, e a antiga deixa de usar.
 
-- [ ] **T5.5** [core] Trocar as teclas por `Keys.WasPressed` em `StatusBinder`, `EquipmentBinder`, `InventoryBinder` (duas ações) e `SkillWindowBinder` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
+- [x] **T5.5** [core] Trocar as teclas por `Keys.WasPressed` em `StatusBinder`, `EquipmentBinder`, `InventoryBinder` (duas ações) e `SkillWindowBinder` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
   *Done when:* os casos padrão e remapeado de cada um desses binders abrem a janela certa; a antiga deixa de abrir.
 
 - [ ] **T5.6** [core] Trocar as teclas por `Keys.WasPressed` em `PartyBinder` (três ações) e `BasicInfoBinder` (`BasicInfo`); `BasicInfoBinder` refaz `SetShortcut` com `Keys.Label` no `Changed` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)

@@ -11,6 +11,7 @@ using UnityEngine.InputSystem.Controls;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using Uninarok.Audio.Testing;
+using Uninarok.ClientData;
 using Uninarok.Networking.Client;
 using Uninarok.Networking.Core.Transport;
 using Uninarok.Networking.Core.Wire;
@@ -342,6 +343,208 @@ namespace Uninarok.World.PlayTests
 
             yield return TapRows(_keyboard.f12Key, 2);   // a antiga não cicla
             yield return TapRows(_keyboard.semicolonKey, 3);
+        }
+
+        // ---- janelas: Status, Equipamentos, Inventário e Skills (FR-16) ----
+
+        sealed class MemoryStatusPrefs : IStatusPrefs
+        {
+            public bool Collapsed { get; set; }
+            public bool TalentsExpanded { get; set; }
+        }
+
+        sealed class MemoryEquipmentPrefs : IEquipmentPrefs
+        {
+            public int Tab { get; set; }
+            public bool Collapsed { get; set; }
+        }
+
+        sealed class MemoryInventoryPrefs : IInventoryPrefs
+        {
+            public int Tab { get; set; }
+            public int Columns { get; set; } = 7;
+            public int Rows { get; set; } = 4;
+            public bool Collapsed { get; set; }
+            public bool DropLocked { get; set; }
+        }
+
+        sealed class MemoryLevelStore : ISkillLevelStore
+        {
+            public void Load(int characterId, Dictionary<int, int> levels) => levels.Clear();
+            public void Save(int characterId, Dictionary<int, int> levels) { }
+        }
+
+        StatusBinder _status;
+        EquipmentBinder _equipment;
+        InventoryBinder _inventory;
+        SkillWindowBinder _skills;
+
+        T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
+
+        // Os quatro binders com as fontes dos testes e o mesmo KeyBindings; o teclado é o real do Input System.
+        IEnumerator StartWindows()
+        {
+            BuildSession();
+            _keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+
+            _ui = TestObject("Ui Binder").AddComponent<UiWorldBinder>();
+            _ui.Root = _root;
+            _ui.gameObject.SetActive(true);
+            typeof(UiWorldBinder).GetProperty(nameof(UiWorldBinder.InGame)).SetValue(_ui, true);
+
+            GameObject go = TestObject("Status Binder");
+            _status = go.AddComponent<StatusBinder>();
+            _status.Root = _root;
+            _status.Style = Load<StyleSheet>("Assets/UI/Status/Status.uss");
+            _status.Skin = Load<StatusSkin>("Assets/Data/UI/StatusSkin.asset");
+            _status.WindowTree = Load<VisualTreeAsset>("Assets/UI/Status/StatusWindow.uxml");
+            _status.UseSources(_session, null, () => true, new MemoryStatusPrefs(), _keys);
+            go.SetActive(true);
+
+            go = TestObject("Equipment Binder");
+            _equipment = go.AddComponent<EquipmentBinder>();
+            _equipment.Root = _root;
+            _equipment.Style = Load<StyleSheet>("Assets/UI/Equipment/Equipment.uss");
+            _equipment.Skin = Load<EquipmentSkin>("Assets/Data/UI/EquipmentSkin.asset");
+            _equipment.WindowTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipmentWindow.uxml");
+            _equipment.UseSources(_session, null, () => true, new MemoryEquipmentPrefs(),
+                new ItemDatabase(Make<ItemTableAsset>(t => t.Records = new ItemTableAsset.Record[0])), _keys);
+            go.SetActive(true);
+
+            go = TestObject("Inventory Binder");
+            _inventory = go.AddComponent<InventoryBinder>();
+            _inventory.Root = _root;
+            _inventory.Style = Load<StyleSheet>("Assets/UI/Inventory/Inventory.uss");
+            _inventory.WindowTree = Load<VisualTreeAsset>("Assets/UI/Inventory/InventoryWindow.uxml");
+            _inventory.SlotTree = Load<VisualTreeAsset>("Assets/UI/Inventory/InventorySlot.uxml");
+            _inventory.DescriptionTree = Load<VisualTreeAsset>("Assets/UI/Inventory/ItemDescriptionWindow.uxml");
+            _inventory.DescriptionLineTree = Load<VisualTreeAsset>("Assets/UI/Inventory/ItemDescriptionLine.uxml");
+            _inventory.IdentifyTree = Load<VisualTreeAsset>("Assets/UI/Inventory/IdentifyWindow.uxml");
+            _inventory.IdentifyRowTree = Load<VisualTreeAsset>("Assets/UI/Inventory/IdentifyRow.uxml");
+            _inventory.Skin = Load<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
+            _inventory.UseSources(_session, null, () => true, new MemoryInventoryPrefs(),
+                new ItemDatabase(Make<ItemTableAsset>(t => t.Records = new ItemTableAsset.Record[0])), _keys);
+            go.SetActive(true);
+
+            go = TestObject("Skill Window Binder");
+            _skills = go.AddComponent<SkillWindowBinder>();
+            _skills.Style = Load<StyleSheet>("Assets/UI/Skills/SkillWindow.uss");
+            _skills.WindowTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillWindow.uxml");
+            _skills.CellTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillCell.uxml");
+            _skills.RowTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillRow.uxml");
+            _skills.DescriptionTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillDescriptionWindow.uxml");
+            _skills.DescriptionLineTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillDescriptionLine.uxml");
+            _skills.CastTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillCastWindow.uxml");
+            _skills.CastRowTree = Load<VisualTreeAsset>("Assets/UI/Skills/SkillCastRow.uxml");
+            _skills.SkillSkin = Load<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
+            _skills.UseSources(_session, _db, _clock, _root.Windows, _root.skin, null, () => true, new MemoryLevelStore(), _keys);
+            go.SetActive(true);
+            yield return InputFrames();
+        }
+
+        bool StatusOpen => _status.View != null && _status.View.Window.IsOpen;
+        bool EquipmentOpen => _equipment.View != null && _equipment.View.Window.IsOpen;
+
+        // Aperta o modificador (se há), aperta e solta a tecla, solta o modificador; devolve a janela aberta ou fechada ao fim.
+        IEnumerator TapChord(ButtonControl key, ButtonControl modifier)
+        {
+            if (modifier != null)
+            {
+                Press(modifier);
+                yield return InputFrames(1);
+            }
+            Press(key);
+            yield return null;
+            yield return InputFrames(1);
+            Release(key);
+            yield return InputFrames(1);
+            if (modifier == null) yield break;
+            Release(modifier);
+            yield return InputFrames(1);
+        }
+
+        [UnityTest]
+        public IEnumerator Status_DefaultKey_Toggles_AndRemappedReplacesIt()
+        {
+            yield return StartWindows();
+
+            yield return TapChord(_keyboard.aKey, _keyboard.leftAltKey);
+            Assert.IsTrue(StatusOpen, "Alt+A abre");
+            yield return TapChord(_keyboard.aKey, _keyboard.leftAltKey);
+            Assert.IsFalse(StatusOpen, "Alt+A fecha");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Status, new KeyChord(Key.Semicolon, alt: true)));
+            yield return TapChord(_keyboard.aKey, _keyboard.leftAltKey);
+            Assert.IsFalse(StatusOpen, "a antiga não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(StatusOpen, "a nova abre");
+        }
+
+        [UnityTest]
+        public IEnumerator Equipment_DefaultKey_Toggles_AndRemappedReplacesIt()
+        {
+            yield return StartWindows();
+
+            yield return TapChord(_keyboard.qKey, _keyboard.leftAltKey);
+            Assert.IsTrue(EquipmentOpen, "Alt+Q abre");
+            yield return TapChord(_keyboard.qKey, _keyboard.leftAltKey);
+            Assert.IsFalse(EquipmentOpen, "Alt+Q fecha");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Equipment, new KeyChord(Key.Semicolon, alt: true)));
+            yield return TapChord(_keyboard.qKey, _keyboard.leftAltKey);
+            Assert.IsFalse(EquipmentOpen, "a antiga não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(EquipmentOpen, "a nova abre");
+        }
+
+        [UnityTest]
+        public IEnumerator Inventory_BothDefaultKeys_Toggle()
+        {
+            yield return StartWindows();
+
+            yield return TapChord(_keyboard.eKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_inventory.IsOpen, "Alt+E abre");
+            yield return TapChord(_keyboard.eKey, _keyboard.leftCtrlKey);
+            Assert.IsFalse(_inventory.IsOpen, "Ctrl+E fecha");
+            yield return TapChord(_keyboard.eKey, _keyboard.leftCtrlKey);
+            Assert.IsTrue(_inventory.IsOpen, "Ctrl+E abre");
+        }
+
+        [UnityTest]
+        public IEnumerator Inventory_RemappedKeys_ReplaceEachOne_Independently()
+        {
+            yield return StartWindows();
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Inventory, new KeyChord(Key.Semicolon, alt: true)));
+
+            yield return TapChord(_keyboard.eKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_inventory.IsOpen, "a antiga Alt+E não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_inventory.IsOpen, "Alt+P abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_inventory.IsOpen);
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.InventoryAlt, new KeyChord(Key.Semicolon, ctrl: true)));
+            yield return TapChord(_keyboard.eKey, _keyboard.leftCtrlKey);
+            Assert.IsFalse(_inventory.IsOpen, "a antiga Ctrl+E não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftCtrlKey);
+            Assert.IsTrue(_inventory.IsOpen, "Ctrl+P abre");
+        }
+
+        [UnityTest]
+        public IEnumerator Skills_DefaultKey_Toggles_AndRemappedReplacesIt()
+        {
+            yield return StartWindows();
+
+            yield return TapChord(_keyboard.sKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_skills.IsOpen, "Alt+S abre");
+            yield return TapChord(_keyboard.sKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_skills.IsOpen, "Alt+S fecha");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Skills, new KeyChord(Key.Semicolon, alt: true)));
+            yield return TapChord(_keyboard.sKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_skills.IsOpen, "a antiga não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_skills.IsOpen, "a nova abre");
         }
 
         // ---- HotbarBinder: rótulo do tooltip (FR-17) ----

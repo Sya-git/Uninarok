@@ -19,7 +19,6 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class EquipmentBinder : MonoBehaviour
     {
-        const string ActionName = "World/EquipmentWindow";
         const string PortraitLayer = "UiPortrait";
         const float DefaultXRatio = 0.2f, DefaultYRatio = 0.25f;   // em fração da tela; a posição lembrada vale mais
 
@@ -35,14 +34,13 @@ namespace Uninarok.World.UI
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
-        InputAction _testAction;
         Func<bool> _testHotkeys;
         IEquipmentPrefs _testPrefs;
         ItemDatabase _testItems;
+        KeyBindings _testKeys;
         bool _testSources;
         EquipmentPortrait _testPortrait;
 
-        InputAction _action;
         AsyncOperationHandle<ItemDatabase> _itemLoad;
         ItemDatabase _items;
         ItemIconCache _icons;
@@ -59,13 +57,9 @@ namespace Uninarok.World.UI
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        KeyBindings Keys => _testSources ? _testKeys : World != null ? World.Keys : null;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool IsOpen => _view != null && _view.Window.IsOpen;
-
-        void OnEnable()
-        {
-            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
-        }
 
         void Start()
         {
@@ -79,9 +73,11 @@ namespace Uninarok.World.UI
             _itemLoad.Completed += OnItemsLoaded;
         }
 
+        // SPEC-0024 FR-16: a tecla vem do KeyBindings (remapeável); o casamento exato de Alt/Ctrl já exclui o AltGr.
         void Update()
         {
-            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleWindow();
+            KeyBindings keys = Keys;
+            if (keys != null && ShortcutsAllowed && keys.WasPressed(KeyActions.Equipment)) ToggleWindow();
         }
 
         // Só redesenha se uma das versões mudou (EquipmentView.Refresh).
@@ -283,16 +279,22 @@ namespace Uninarok.World.UI
 
         // ---- para os testes ----
 
-        // Antes de ativar o componente: troca as fontes do jogo (sessão, ação, atalhos, preferências e dados de item).
+        // Antes de ativar o componente: troca as fontes do jogo (sessão, atalhos, preferências, dados de item e teclas). "action" já
+        // não é lido; sem "keys", vale o teclado real com as teclas padrão.
         internal void UseSources(WorldSession session, InputAction action, Func<bool> hotkeys, IEquipmentPrefs prefs,
-            ItemDatabase items)
+            ItemDatabase items, KeyBindings keys = null)
         {
             _testSources = true;
             _testSession = session;
-            _testAction = action;
             _testHotkeys = hotkeys;
             _testPrefs = prefs;
             _testItems = items;
+            _testKeys = keys ?? new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
         }
 
         // O retrato pronto (com o carregador do teste), no lugar do que o jogo cria com o WorldPresenter.

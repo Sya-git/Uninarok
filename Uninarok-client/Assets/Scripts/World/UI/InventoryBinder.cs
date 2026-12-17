@@ -19,7 +19,6 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class InventoryBinder : MonoBehaviour
     {
-        const string ActionName = "World/InventoryWindow";
         const float DefaultXRatio = 0.55f, DefaultYRatio = 0.25f;   // em fração da tela; a posição lembrada vale mais
         const float DescriptionXRatio = 0.3f;                       // a descrição nasce à esquerda da janela
         const float IdentifyXRatio = 0.4f;
@@ -40,13 +39,12 @@ namespace Uninarok.World.UI
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
-        InputAction _testAction;
         Func<bool> _testHotkeys;
         IInventoryPrefs _testPrefs;
         ItemDatabase _testItems;
+        KeyBindings _testKeys;
         bool _testSources;
 
-        InputAction _action;
         AsyncOperationHandle<ItemDatabase> _itemLoad;
         ItemDatabase _items;
         ItemIconCache _icons;
@@ -60,32 +58,33 @@ namespace Uninarok.World.UI
         bool _destroyed;
 
         WorldSession Session => _testSources ? _testSession : World != null ? World.Session : null;
+        KeyBindings Keys => _testSources ? _testKeys : World != null ? World.Keys : null;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         /// <summary>A janela de inventário está aberta (minimizada conta).</summary>
         public bool IsOpen => _view != null && _view.Window.IsOpen;
 
-        // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, atalhos, preferências e dados de
-        // item) pelas dele.
+        // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, atalhos, preferências, dados de item e
+        // teclas) pelas dele. "action" já não é lido; sem "keys", vale o teclado real com as teclas padrão.
         internal void UseSources(WorldSession session, InputAction action, Func<bool> hotkeys, IInventoryPrefs prefs,
-            ItemDatabase items)
+            ItemDatabase items, KeyBindings keys = null)
         {
             _testSources = true;
             _testSession = session;
-            _testAction = action;
             _testHotkeys = hotkeys;
             _testPrefs = prefs;
             _testItems = items;
+            _testKeys = keys ?? new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
         }
 
         internal InventoryView View => _view;
         internal InventoryWindowModel Model => _model;
         internal ItemDescriptionWindow Description => _description;
         internal IdentifyWindow Identify => _identify;
-
-        void OnEnable()
-        {
-            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
-        }
 
         void Start()
         {
@@ -103,7 +102,10 @@ namespace Uninarok.World.UI
         {
             WorldSession session = Session;
             if (session != _listened) Listen(session);
-            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) Toggle();
+            // SPEC-0024 FR-16: as duas ações (padrão Alt+E e Ctrl+E) vêm do KeyBindings; o casamento exato de Alt/Ctrl exclui o AltGr.
+            KeyBindings keys = Keys;
+            if (keys != null && ShortcutsAllowed && (keys.WasPressed(KeyActions.Inventory) || keys.WasPressed(KeyActions.InventoryAlt)))
+                Toggle();
         }
 
         // Só redesenha se uma das versões mudou (InventoryView.Refresh).
