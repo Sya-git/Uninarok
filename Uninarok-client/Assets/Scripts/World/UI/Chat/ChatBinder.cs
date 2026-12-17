@@ -26,7 +26,8 @@ namespace Uninarok.World.UI.Chat
         // janela da frente (10). O menu de contexto fecha antes de tudo, depois só da skill armada (0).
         const int SubmitPriority = 20;
         const int MenuEscapePriority = 1;
-        const int EscapePriority = 9;
+        // SPEC-0024 FR-1, D9: o campo de texto sai antes da mira (0), do menu de contexto (1) e do resto da pilha.
+        const int EscapePriority = -1;
         const string HeightActionName = "World/ChatHeight";
         const string ScrollActionName = "World/ChatScroll";
         const string PanelsActionName = "World/ChatPanels";

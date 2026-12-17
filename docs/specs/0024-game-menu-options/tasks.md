@@ -86,7 +86,7 @@
 - [x] **T4.2** [core] Em `RestartPrompt`, criar `IsDead`, `MenuOpen`, `Visible`, `CanResurrect`, `ResurrectInPlace`, `CloseMenu`; `ToggleByEscape` vivo e em jogo abre ou fecha `MenuOpen`; `Update` fecha `MenuOpen` fora de `InGame` ou morto; `TryEscape` compara `Visible` (plan §4.6). Retirar o `Ignore`. (FR-1, FR-2, FR-6, FR-7)
   *Done when:* `RestartPromptMenuTests` passa e os testes do aviso de morte da SPEC-0011 seguem verdes.
 
-- [ ] **T4.3** [core] Alterar `EscapePriority` do chat de 9 para -1 (D9) e criar `EscapeOrderPlayTests` em `Tests/PlayMode/World/UI/`: campo do chat, mira, janela da frente, menu, nesta ordem, uma ação por `Esc`. (FR-1)
+- [x] **T4.3** [core] Alterar `EscapePriority` do chat de 9 para -1 (D9) e criar `EscapeOrderPlayTests` em `Tests/PlayMode/World/UI/`: campo do chat, mira, janela da frente, menu, nesta ordem, uma ação por `Esc`. (FR-1)
   *Done when:* `EscapeOrderPlayTests` passa; com campo de chat focado e mira armada, o primeiro `Esc` só sai do campo.
 
 - [ ] **T4.4** [core] Criar `RestartPrompt.uxml` e `.uss` com os botões do plan §4.6 (`open-game`, `open-video`, `open-audio`, `open-keys`, `save-point`, `resurrect`, `char-select`, `quit`, `close`) e as classes `restart-button--dead` e `restart-button--alive`; `RestartPromptView` troca as classes só quando o estado muda e o título só na troca. Ligar `save-point`, `resurrect`, `char-select`, `quit` e `close` ao `RestartPrompt`/`OwnLeave`. Criar `GameMenuViewPlayTests` (estados vivo, morto e morto com token). (FR-2, FR-3, FR-4, FR-6, FR-7)

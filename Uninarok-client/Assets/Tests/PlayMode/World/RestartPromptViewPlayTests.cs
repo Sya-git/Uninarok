@@ -70,7 +70,11 @@ namespace Uninarok.World.PlayTests
             _rig.Enter("nowhere.gat");
             yield return _rig.WaitInGame();
             yield return Frames();
-            Assert.IsFalse(_view.TryEscape(), "alive: Esc is not consumed");
+            // SPEC-0024 FR-1: vivo, o Esc abre o menu (consumido); aqui o fechamos para seguir o teste da morte.
+            Assert.IsTrue(_view.TryEscape(), "alive: Esc opens the menu");
+            Assert.IsTrue(_rig.World.Session.Restart.MenuOpen);
+            _rig.World.Session.Restart.CloseMenu();
+            yield return Frames();
             Assert.IsFalse(_view.Shown, "alive: hidden");
             Assert.AreEqual(DisplayStyle.None, _view.Window.resolvedStyle.display);
 
