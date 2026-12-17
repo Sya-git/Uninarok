@@ -521,7 +521,7 @@ namespace Uninarok.World.PlayTests
             binder.CastRowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Skills/SkillCastRow.uxml");
             binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),
-                actions.FindAction("World/SkillWindow"), () => _hotkeysAllowed, new MemoryLevelStore());
+                null, () => _hotkeysAllowed, new MemoryLevelStore());
             if (portrait != null) binder.UsePortrait(portrait);
             go.SetActive(true);
             return binder;

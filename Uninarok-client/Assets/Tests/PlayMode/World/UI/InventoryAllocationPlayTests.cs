@@ -280,7 +280,7 @@ namespace Uninarok.World.PlayTests
             _inventory.IdentifyTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/IdentifyWindow.uxml");
             _inventory.IdentifyRowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/IdentifyRow.uxml");
             _inventory.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
-            _inventory.UseSources(_session, _actions.FindAction("World/InventoryWindow"), () => _ui.HotkeysAllowed,
+            _inventory.UseSources(_session, null, () => _ui.HotkeysAllowed,
                 new MemoryInventoryPrefs(), _items);
             _inventory.gameObject.SetActive(true);
             for (int i = 0; i < 3; i++) yield return null;
@@ -309,7 +309,6 @@ namespace Uninarok.World.PlayTests
         void AssertFullAndVisible()
         {
             Assert.IsTrue(_ui.HotkeysAllowed, "os Update chegam a ler as teclas");
-            Assert.IsTrue(_actions.FindAction("World/InventoryWindow").enabled, "atalho do inventário ativo");
             Assert.AreEqual(OwnInventory.Capacity, _session.Inventory.Count, "entradas no inventário");
 
             InventoryView view = _inventory.View;

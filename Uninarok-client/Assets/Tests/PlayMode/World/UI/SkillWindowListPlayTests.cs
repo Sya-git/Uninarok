@@ -248,7 +248,7 @@ namespace Uninarok.World.PlayTests
             _binder.SkillSkin = AssetDatabase.LoadAssetAtPath<SkillWindowSkin>("Assets/Data/UI/SkillWindowSkin.asset");
             _binder.DefaultPositionRatio = new Vector2(0.02f, 0.02f);
             _binder.UseSources(_session, _db, _clock, _manager, AssetDatabase.LoadAssetAtPath<UiSkin>("Assets/Data/UI/UiSkin.asset"),
-                actions.FindAction("World/SkillWindow"), () => true, new MemoryLevelStore());
+                null, () => true, new MemoryLevelStore());
             if (persist) _binder.UseModeStore();
             go.SetActive(true);
             return _binder;

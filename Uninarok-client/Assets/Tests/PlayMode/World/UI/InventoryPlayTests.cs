@@ -207,7 +207,7 @@ namespace Uninarok.World.PlayTests
             binder.IdentifyTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/IdentifyWindow.uxml");
             binder.IdentifyRowTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Inventory/IdentifyRow.uxml");
             binder.Skin = AssetDatabase.LoadAssetAtPath<InventorySkin>("Assets/Data/UI/InventorySkin.asset");
-            binder.UseSources(_session, _actions.FindAction("World/InventoryWindow"), hotkeys ?? (() => true), new MemoryPrefs(),
+            binder.UseSources(_session, null, hotkeys ?? (() => true), new MemoryPrefs(),
                 new ItemDatabase(_itemTable));
             _binderObject.SetActive(true);
             return binder;

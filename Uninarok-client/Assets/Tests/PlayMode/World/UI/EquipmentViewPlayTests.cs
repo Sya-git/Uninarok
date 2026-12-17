@@ -608,7 +608,7 @@ namespace Uninarok.World.PlayTests
             binder.Style = Load<StyleSheet>("Assets/UI/Equipment/Equipment.uss");
             binder.Skin = Load<EquipmentSkin>("Assets/Data/UI/EquipmentSkin.asset");
             binder.WindowTree = Load<VisualTreeAsset>("Assets/UI/Equipment/EquipmentWindow.uxml");
-            binder.UseSources(_session, _actions.FindAction("World/EquipmentWindow"), hotkeys ?? (() => true),
+            binder.UseSources(_session, null, hotkeys ?? (() => true),
                 prefs ?? new MemoryPrefs(), new ItemDatabase(_itemTable));
             if (portrait != null) binder.UsePortrait(portrait);
             go.SetActive(true);
