@@ -98,7 +98,8 @@ namespace Uninarok.World.PlayTests
             yield return Frames(5);
 
             CollectionAssert.AreEqual(new[] { "One", BobName }, RowNames);
-            Assert.AreEqual("geffen", Text(Row(BobName), "party-row-map"));
+            Assert.AreEqual("(geffen)", Text(Row(BobName), "party-row-map"));
+            Assert.AreEqual("Lv.50", Text(Row(BobName), "party-row-level"));
             Assert.IsTrue(Shown(Row("One").Q("party-icon-crown")));
             Assert.IsFalse(Shown(Row(BobName).Q("party-icon-crown")));
         }
@@ -196,24 +197,64 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator PartyRows_HpBarAndNumbers_OnlyForOthersWithKnownHp()
+        public IEnumerator PartyRows_HpBarAndNumbers_OnlyWithKnownMaxHp()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            _rig.World.Session.Status.MaxHp = 0;
+            yield return Frames(5);
+            Assert.IsFalse(Shown(Row(BobName).Q("party-row-hp")), "sem HP recebido, a barra fica escondida");
+            Assert.IsFalse(Shown(Row("One").Q("party-row-hp")), "o próprio sem MaxHp no Status também");
+
+            Hp(BobId, 30, 100);
+            yield return Frames(5);
+
+            VisualElement row = Row(BobName);
+            Assert.IsTrue(Shown(row.Q("party-row-hp")));
+            Assert.AreEqual(60f, row.Q("party-row-hp-bar").layout.width, 1f);
+            Assert.AreEqual(5f, row.Q("party-row-hp-bar").layout.height, 1f);
+            Assert.AreEqual(0.3f, row.Q("party-row-hp-fill").layout.width / row.Q("party-row-hp-bar").layout.width, 0.05f);
+            Assert.AreEqual("30/100", Text(row, "party-row-hp-text"));
+        }
+
+        [UnityTest]
+        public IEnumerator PartyRows_OwnHpComesFromTheStatus_AndFollowsIt()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            OwnStatus status = _rig.World.Session.Status;
+            status.Hp = 40;
+            status.MaxHp = 80;
+            yield return Frames(5);
+
+            VisualElement own = Row("One");
+            Assert.IsTrue(Shown(own.Q("party-row-hp")));
+            Assert.AreEqual("40/80", Text(own, "party-row-hp-text"));
+            Assert.AreEqual(0.5f, own.Q("party-row-hp-fill").layout.width / own.Q("party-row-hp-bar").layout.width, 0.05f);
+
+            status.Hp = 20;
+            yield return Frames(5);
+            Assert.AreEqual("20/80", Text(Row("One"), "party-row-hp-text"));
+        }
+
+        [UnityTest]
+        public IEnumerator PartyRows_Badge_IsMeOnOrOff()
         {
             yield return InGameWithParty();
             yield return Open();
             TwoMembers();
             yield return Frames(5);
-            Assert.IsFalse(Shown(Row(BobName).Q("party-row-hp")), "sem HP recebido, a barra fica escondida");
 
-            Hp(_rig.OwnId, 40, 40);
-            Hp(BobId, 30, 100);
+            Assert.IsNotNull(Skin.BadgeMe);
+            AssertBadge("One", "party-row__badge--me", Skin.BadgeMe);
+            AssertBadge(BobName, "party-row__badge--on", Skin.BadgeOn);
+
+            TwoMembers(bobOnline: false);
             yield return Frames(5);
-
-            Assert.IsFalse(Shown(Row("One").Q("party-row-hp")), "o próprio não tem barra");
-            VisualElement row = Row(BobName);
-            Assert.IsTrue(Shown(row.Q("party-row-hp")));
-            Assert.AreEqual(0.3f, row.Q("party-row-hp-fill").layout.width / row.Q("party-row-hp-bar").layout.width, 0.05f);
-            StringAssert.Contains("30", Text(row, "party-row-hp-text"));
-            StringAssert.Contains("100", Text(row, "party-row-hp-text"));
+            AssertBadge(BobName, "party-row__badge--off", Skin.BadgeOff);
+            Assert.IsFalse(Row(BobName).Q("party-row-badge").ClassListContains("party-row__badge--on"));
         }
 
         [UnityTest]
@@ -246,8 +287,10 @@ namespace Uninarok.World.PlayTests
             CollectionAssert.AreEqual(new[] { BobName, CarolName }, RowNames);
             AssertFriend(BobName, online: true);
             AssertFriend(CarolName, online: false);
-            Assert.IsFalse(Shown(Row(BobName).Q("party-row-map")));
-            Assert.IsFalse(Shown(Row(BobName).Q("party-row-hp")));
+            foreach (string hidden in new[] { "party-icon", "party-row-level", "party-row-map", "party-row-hp", "party-row-badge" })
+                Assert.IsFalse(Shown(Row(BobName).Q(hidden)), hidden);
+            Assert.AreEqual(23f, Row(BobName).layout.height, 1f);
+            Assert.AreEqual(28f, Row(BobName).Q("party-row-name").worldBound.x - Row(BobName).worldBound.x, 1f);
 
             FriendState(BobId, BobCharId, BobName, false);
             yield return Frames(5);
@@ -495,9 +538,15 @@ namespace Uninarok.World.PlayTests
             VisualElement row = Row(name);
             Assert.IsTrue(row.ClassListContains("party-row--friend"), name);
             Assert.AreEqual(online, row.ClassListContains("party-row--online"), name);
-            VisualElement mark = row.Q("party-row-mark");
-            Assert.AreEqual(online, mark.ClassListContains("party-row__mark--online"), name);
-            Assert.AreEqual(!online, mark.ClassListContains("party-row__mark--offline"), name);
+        }
+
+        void AssertBadge(string name, string stateClass, Sprite sprite)
+        {
+            VisualElement badge = Row(name).Q("party-row-badge");
+            Assert.IsTrue(badge.ClassListContains(stateClass), name);
+            Assert.AreSame(sprite, badge.resolvedStyle.backgroundImage.sprite, name);
+            Assert.AreEqual(26f, badge.layout.width, 1f);
+            Assert.AreEqual(11f, badge.layout.height, 1f);
         }
 
         // ---- skill ----

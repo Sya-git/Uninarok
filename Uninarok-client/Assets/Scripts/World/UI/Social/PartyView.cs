@@ -18,16 +18,18 @@ namespace Uninarok.World.UI.Social
         const int MinColumns = 14, MaxColumns = 20, DefaultColumns = 14;
         const int MinRows = 3, MaxRows = 10, DefaultRows = 7;
         const int MaxMembers = 12;
-        const string OnlineClass = "party-row__mark--online",
-            OfflineClass = "party-row__mark--offline", PlainMarkClass = "party-row__mark--plain";
+        const string BadgeMe = "party-row__badge--me", BadgeOn = "party-row__badge--on", BadgeOff = "party-row__badge--off",
+            BadgePlain = "party-row__badge--plain";
 
         // Uma linha, reaproveitada por posição.
         sealed class Row
         {
-            public VisualElement Root, Mark, Hp, Fill;
+            public VisualElement Root, Hp, Fill;
             public PartyJobIcon Icon;
-            public Label Name, Map, HpText;
-            public int ShownHp = -1, ShownMaxHp = -1;
+            public Label Level, Name, Map, HpText, Badge;
+            public long ShownHp = -1, ShownMaxHp = -1;
+            public int ShownLevel = -1;
+            public string ShownName, ShownMap, ShownBadge;
             public bool Online;
             public PartyMember Member;   // nulo: linha de amigo
             public Friend Friend;        // nulo: linha de grupo
@@ -52,6 +54,7 @@ namespace Uninarok.World.UI.Social
         int _shownPartyVersion = -1, _shownFriendsVersion = -1;
         PartyTab? _shownTab;
         int _shownCount = -1;
+        long _shownOwnHp = -1, _shownOwnMaxHp = -1;
 
         public PartyView(UiRoot root, PartyPrefs prefs, PartySkin skin, StyleSheet style, VisualTreeAsset windowTree,
             VisualTreeAsset rowTree, Action<string> openWhisper)
@@ -123,8 +126,13 @@ namespace Uninarok.World.UI.Social
             PartyTab tab = _prefs.Tab;
             OwnParty party = session.Party;
             OwnFriends friends = session.Friends;
+            // O HP do próprio vem do Status, que não mexe na Version do grupo: dois long por frame.
+            OwnStatus status = session.Status;
             if (session == _shownSession && tab == _shownTab && party.Version == _shownPartyVersion &&
-                friends.Version == _shownFriendsVersion) return;
+                friends.Version == _shownFriendsVersion && status.Hp == _shownOwnHp && status.MaxHp == _shownOwnMaxHp) return;
+
+            _shownOwnHp = status.Hp;
+            _shownOwnMaxHp = status.MaxHp;
 
             _shownSession = session;
             _shownTab = tab;
@@ -165,12 +173,27 @@ namespace Uninarok.World.UI.Social
                 row.Online = member.Online;
                 row.Member = member;
                 row.Friend = null;
-                row.Name.text = member.Name;
-                row.Map.text = member.Map;
-                Show(row.Mark, false);
-                Show(row.Icon.Root, true);
+                if (row.ShownLevel != member.Level)
+                {
+                    row.ShownLevel = member.Level;
+                    row.Level.text = "Lv." + member.Level;
+                }
+                if (row.ShownName != member.Name)
+                {
+                    row.ShownName = member.Name;
+                    row.Name.text = member.Name;
+                }
+                if (row.ShownMap != member.Map)
+                {
+                    row.ShownMap = member.Map;
+                    row.Map.text = "(" + member.Map + ")";
+                }
+                bool isOwn = member.CharId == (uint)own;
+                SetBadge(row, isOwn ? BadgeMe : member.Online ? BadgeOn : BadgeOff);
                 row.Icon.Set(member.Job, member.Leader, member.Online, member.Dead);
-                SetHp(row, member.CharId != (uint)own && member.MaxHp > 0, member.Hp, member.MaxHp);
+                // FR-4: o HP do próprio vem do Status; dos outros, do último valor recebido. Sem máximo, sem barra.
+                if (isOwn) SetHp(row, session.Status.MaxHp > 0, session.Status.Hp, session.Status.MaxHp);
+                else SetHp(row, member.MaxHp > 0, member.Hp, member.MaxHp);
             }
 
             HideFrom(count);
@@ -190,11 +213,12 @@ namespace Uninarok.World.UI.Social
                 row.Online = friend.Online;
                 row.Member = null;
                 row.Friend = friend;
-                row.Name.text = friend.Name;
-                Show(row.Icon.Root, false);
-                Show(row.Mark, true);
-                SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass);
-                // Na linha de amigo o Party.uss esconde o HP; o estilo posto pela aba de grupo sai.
+                if (row.ShownName != friend.Name)
+                {
+                    row.ShownName = friend.Name;
+                    row.Name.text = friend.Name;
+                }
+                // Na linha de amigo o Party.uss esconde ícone, nível, mapa, HP e selo; o estilo posto pela aba de grupo sai.
                 row.Hp.style.display = StyleKeyword.Null;
             }
 
@@ -210,13 +234,14 @@ namespace Uninarok.World.UI.Social
                 var row = new Row
                 {
                     Root = element,
-                    Mark = element.Q("party-row-mark"),
                     Icon = new PartyJobIcon(element.Q("party-icon"), _skin),
+                    Level = element.Q<Label>("party-row-level"),
                     Name = element.Q<Label>("party-row-name"),
                     Map = element.Q<Label>("party-row-map"),
                     Hp = element.Q("party-row-hp"),
                     Fill = element.Q("party-row-hp-fill"),
                     HpText = element.Q<Label>("party-row-hp-text"),
+                    Badge = element.Q<Label>("party-row-badge"),
                 };
                 element.RegisterCallback<ClickEvent>(evt => OnRowClick(row, evt));
                 element.RegisterCallback<PointerDownEvent>(evt => OnRowPointerDown(row, evt));
@@ -263,23 +288,30 @@ namespace Uninarok.World.UI.Social
             else _friendMenu?.Invoke(evt.position, row.Friend);
         }
 
-        static void SetHp(Row row, bool shown, int hp, int maxHp)
+        static void SetHp(Row row, bool shown, long hp, long maxHp)
         {
             Show(row.Hp, shown);
             if (!shown || (hp == row.ShownHp && maxHp == row.ShownMaxHp)) return;
 
             row.ShownHp = hp;
             row.ShownMaxHp = maxHp;
-            row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)hp / maxHp));
+            row.Fill.style.width = Length.Percent(100f * Mathf.Clamp01((float)((double)hp / maxHp)));
             row.HpText.text = $"{hp}/{maxHp}";
         }
 
-        // Marca da linha de amigo (a de membro tem o PartyJobIcon). A cor vem do Party.uss.
-        static void SetMark(VisualElement mark, string state)
+        // Selo ME/ON/OFF: a imagem do PartySkin; sem ela, o texto sobre uma cor do Party.uss. Só muda quando o estado muda.
+        void SetBadge(Row row, string state)
         {
-            mark.EnableInClassList(OnlineClass, state == OnlineClass);
-            mark.EnableInClassList(OfflineClass, state == OfflineClass);
-            mark.EnableInClassList(PlainMarkClass, state != null);
+            if (row.ShownBadge == state) return;
+
+            row.ShownBadge = state;
+            Sprite sprite = _skin == null ? null : state == BadgeMe ? _skin.BadgeMe : state == BadgeOn ? _skin.BadgeOn : _skin.BadgeOff;
+            row.Badge.EnableInClassList(BadgeMe, state == BadgeMe);
+            row.Badge.EnableInClassList(BadgeOn, state == BadgeOn);
+            row.Badge.EnableInClassList(BadgeOff, state == BadgeOff);
+            row.Badge.EnableInClassList(BadgePlain, sprite == null);
+            row.Badge.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.Null);
+            row.Badge.text = sprite != null ? string.Empty : state == BadgeMe ? "ME" : state == BadgeOn ? "ON" : "OFF";
         }
 
         // ---- abas, cadeado e tamanho ----

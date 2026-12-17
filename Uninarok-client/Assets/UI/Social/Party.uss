@@ -34,48 +34,32 @@
 }
 
 /* ---- linha ---- */
+/* Membro: 33 de altura; amigo: 23. Os filhos ficam em posição absoluta, nas medidas do original (PLAN-0031 4.5). */
 .party-row {
-    flex-direction: row;
-    align-items: center;
     flex-shrink: 0;
-    height: 30px;
-    padding: 0 4px;
+    height: 33px;
+}
+
+.party-row--friend {
+    height: 23px;
 }
 
 .party-row:hover {
     background-color: rgb(205, 220, 245);
 }
 
-.party-row__mark {
-    flex-shrink: 0;
-    width: 12px;
-    height: 12px;
-    margin-right: 4px;
-}
-
-.party-row__mark--plain.party-row__mark--leader {
-    background-color: rgb(250, 190, 60);
-}
-
-.party-row__mark--plain.party-row__mark--online {
-    background-color: rgb(60, 190, 80);
-}
-
-.party-row__mark--plain.party-row__mark--offline {
-    background-color: rgb(170, 170, 170);
-}
-
 /* FR-18, FR-19: ícone da classe com a coroa do líder. Offline: cinza só no ícone, não na coroa. */
 .party-icon {
-    flex-shrink: 0;
-    width: 24px;
-    height: 24px;
-    margin-right: 4px;
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    width: 25px;
+    height: 25px;
 }
 
 .party-icon__art {
-    width: 24px;
-    height: 24px;
+    width: 25px;
+    height: 25px;
 }
 
 .party-icon__art.party-icon--plain {
@@ -88,46 +72,60 @@
 
 .party-icon__crown {
     position: absolute;
-    left: 0;
-    top: -3px;
+    left: 2px;
+    top: -5px;
     display: none;
 }
 
-.party-row__info {
-    flex-grow: 1;
-    flex-shrink: 1;
+/* FR-4, FR-20: "Lv.N" em x 37 e "Nome(Mapa)" em seguida, cortado com reticências antes de x 252. */
+.party-row__line {
+    position: absolute;
+    left: 37px;
+    right: 28px;
+    top: 3px;
+    height: 17px;
+    flex-direction: row;
+    align-items: center;
     overflow: hidden;
 }
 
-.party-row__line {
-    flex-direction: row;
-    justify-content: space-between;
-}
-
+.party-row__level,
 .party-row__name,
 .party-row__map,
 .party-row__hp-text {
     margin: 0;
     padding: 0;
-    font-size: 11px;
+    font-size: 12px;
+    -unity-font-style: bold;
     color: rgb(0, 0, 0);
     white-space: nowrap;
 }
 
-.party-row__map,
-.party-row__hp-text {
-    font-size: 9px;
+.party-row__level {
+    flex-shrink: 0;
+    margin-right: 4px;
 }
 
+.party-row__name,
+.party-row__map {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* HP: barra 60x5 em (48, 24); "atual/máximo" em x 114, 9px. */
 .party-row__hp {
-    flex-direction: row;
-    align-items: center;
+    position: absolute;
+    left: 48px;
+    top: 24px;
+    width: 60px;
+    height: 5px;
 }
 
 .party-row__hp-bar {
-    width: 100px;
+    width: 60px;
     height: 5px;
-    margin-right: 4px;
     background-color: rgb(80, 80, 80);
 }
 
@@ -137,9 +135,56 @@
     background-color: rgb(60, 190, 80);
 }
 
+.party-row__hp-text {
+    position: absolute;
+    left: 66px;
+    top: -4px;
+    font-size: 9px;
+}
+
+/* Selo ME/ON/OFF 26x11 em x 220, y 19 (preso à direita quando a janela é mais larga). Sem a imagem, vale o texto. */
+.party-row__badge {
+    position: absolute;
+    right: 34px;
+    top: 19px;
+    width: 26px;
+    height: 11px;
+    margin: 0;
+    padding: 0;
+    font-size: 8px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+}
+
+.party-row__badge--plain.party-row__badge--me {
+    background-color: rgb(40, 70, 150);
+}
+
+.party-row__badge--plain.party-row__badge--on {
+    background-color: rgb(60, 150, 100);
+}
+
+.party-row__badge--plain.party-row__badge--off {
+    background-color: rgb(140, 140, 140);
+}
+
+/* FR-8: linha de amigo, só o nome (x 28, 11px). */
+.party-row--friend .party-icon,
+.party-row--friend .party-row__level,
 .party-row--friend .party-row__map,
-.party-row--friend .party-row__hp {
+.party-row--friend .party-row__hp,
+.party-row--friend .party-row__badge {
     display: none;
+}
+
+.party-row--friend .party-row__line {
+    left: 28px;
+    top: 4px;
+}
+
+.party-row--friend .party-row__name {
+    font-size: 11px;
+    -unity-font-style: normal;
 }
 
 /* FR-8: amigo online em destaque. */
@@ -149,6 +194,7 @@
 }
 
 /* FR-4: offline em cinza. */
+.party-row--offline .party-row__level,
 .party-row--offline .party-row__name,
 .party-row--offline .party-row__map,
 .party-row--offline .party-row__hp-text {
