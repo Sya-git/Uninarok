@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **How to use this file**
 - Tarefas de teste vêm antes da implementação (test-first) e ficam com `[Ignore("pending Tn.m")]` até a tarefa de implementação retirar o `Ignore`.
@@ -15,7 +15,7 @@
 
 ## Fase 0: Preparar
 
-- [ ] **T0.1** [quick] Adicionar `Unity.InputSystem` às referências de `Uninarok.World.asmdef` e `Uninarok.World.Tests.asmdef` (plan §3, §7). (FR-15, FR-16)
+- [x] **T0.1** [quick] Adicionar `Unity.InputSystem` às referências de `Uninarok.World.asmdef` e `Uninarok.World.Tests.asmdef` (plan §3, §7). (FR-15, FR-16)
   *Done when:* os dois asmdef listam `Unity.InputSystem` e o projeto compila sem erro novo (Unity-MCP).
 
 ## Fase 1: Pacotes, fluxo de saída e menu de sair

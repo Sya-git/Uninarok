@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved |
+| **Status** | Implementing |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0022](../0022-chat/spec.md) (comandos `/`, emotes, digitação), [SPEC-0023](../0023-game-entry/spec.md) (seleção de personagem), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, `Esc`), [SPEC-0011](../0011-combat/spec.md) (aviso de morte, barras, miss, `/noctrl`), [SPEC-0012](../0012-effects/spec.md) (efeitos, tremor), [SPEC-0013](../0013-audio/spec.md) e [SPEC-0016](../0016-music/spec.md) (volumes), [SPEC-0015](../0015-skills/spec.md) (mira, `Shift`), [SPEC-0009](../0009-unit-display/spec.md) (câmera), [SPEC-0020](../0020-hotbar/spec.md) (teclas das barras) |
