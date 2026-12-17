@@ -12,5 +12,8 @@ namespace Uninarok.World
         public bool Leader, Online;
         /// <summary><see cref="MaxHp"/> 0: nunca recebido.</summary>
         public int Hp, MaxHp;
+        /// <summary><c>class_</c> e nível base do servidor (FR-18).</summary>
+        public int Job, Level;
+        public bool Dead;
     }
 }

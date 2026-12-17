@@ -110,6 +110,8 @@ namespace Uninarok.World
         public bool ChangeOptions(PartyExp exp, bool shareShared) =>
             Send(new PARTY_CHANGE_OPTIONS((uint)exp, Flag(ItemPickupShared), Flag(shareShared)));
 
+        public bool ChangeOptions(PartyExp exp, bool pickupShared, bool shareShared) => throw new NotImplementedException();
+
         public bool TryGetMember(uint accountId, out PartyMember member)
         {
             foreach (var m in _members)

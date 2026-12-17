@@ -10,8 +10,8 @@ using static Uninarok.World.Tests.WorldSessionTests;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0031 FR-2, FR-3, FR-4, FR-6, FR-7 (plano §4.2, §5, §6; T2.1): o grupo do personagem próprio, com a conexão
-    // simulada e sem cena. A tabela de mensagens é a do OwnChatKit: o id N é "mN".
+    // SPEC-0031 FR-2, FR-3, FR-4, FR-6, FR-7, FR-18, FR-19 (plano §4.2, §5, §6; T2.1, T9.3): o grupo do personagem
+    // próprio, com a conexão simulada e sem cena. A tabela de mensagens é a do OwnChatKit: o id N é "mN".
     public sealed class OwnPartyTests
     {
         const string OwnName = "One", BobName = "Bob", CarolName = "Carol", Party = "Grupo";
@@ -54,18 +54,24 @@ namespace Uninarok.World.Tests
         static string Text(string s, int bytes = 24) => ChatKit.FixedChars(s, bytes);
 
         // No fio: líder 0 = sim; offline 1 = sim.
-        static string Entry(uint aid, uint cid, string name, string map = "prontera.gat", bool leader = false, bool online = true) =>
-            Le(aid) + Le(cid) + Text(name) + Text(map, 16) + (leader ? "00" : "01") + (online ? "00" : "01") + Le16(7) + Le16(50);
+        static string Entry(uint aid, uint cid, string name, string map = "prontera.gat", bool leader = false, bool online = true,
+                            ushort job = 7, ushort level = 50) =>
+            Le(aid) + Le(cid) + Text(name) + Text(map, 16) + (leader ? "00" : "01") + (online ? "00" : "01") + Le16(job) + Le16(level);
 
         void List(params string[] entries) => _rig.Client.Deliver(new PARTY_LIST(Hex(Text(Party) + string.Concat(entries))));
 
         void Member(uint aid, uint cid, string name, string map = "prontera.gat", bool leader = false, bool online = true,
-                    bool pickup = false, bool loot = false) =>
-            _rig.Client.Deliver(new PARTY_MEMBER(Hex(Le(aid) + Le(cid) + Le(leader ? 0u : 1u) + Le16(7) + Le16(50) + Le16(150) + Le16(200) +
+                    bool pickup = false, bool loot = false, ushort job = 7, ushort level = 50) =>
+            _rig.Client.Deliver(new PARTY_MEMBER(Hex(Le(aid) + Le(cid) + Le(leader ? 0u : 1u) + Le16(job) + Le16(level) + Le16(150) + Le16(200) +
                                                      (online ? "00" : "01") + Text(Party) + Text(name) + Text(map, 16) +
                                                      (pickup ? "01" : "00") + (loot ? "01" : "00"))));
 
         void Hp(uint aid, int hp, int maxHp) => _rig.Client.Deliver(new PARTY_HP(Hex(Le(aid) + Le((uint)hp) + Le((uint)maxHp))));
+
+        void JobLevel(uint aid, ushort job, ushort level) =>
+            _rig.Client.Deliver(new PARTY_MEMBER_JOB_LEVEL(Hex(Le(aid) + Le16(job) + Le16(level))));
+
+        void Dead(uint aid, bool dead) => _rig.Client.Deliver(new PARTY_MEMBER_DEAD(Hex(Le(aid) + (dead ? "01" : "00"))));
 
         void Left(uint aid, string name, int result = 0) =>
             _rig.Client.Deliver(new PARTY_MEMBER_LEFT(Hex(Le(aid) + Text(name) + $"{result:X2}")));
@@ -194,6 +200,90 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual((77u, Party), invite);
             Assert.IsFalse(_party.InParty, "o convite não entra no grupo");
+        }
+
+        // ---- classe, nível e morte (FR-4, FR-18, FR-19) ----
+
+        [Test]
+        [Ignore("pending T9.4")]
+        public void OwnParty_JobLevel_UpdatesClassAndLevel()
+        {
+            Pair();
+            Assert.AreEqual((7, 50), (Of(BobId).Job, Of(BobId).Level), "os da lista");
+            int version = _party.Version;
+
+            JobLevel(BobId, 4008, 99);
+            JobLevel(CarolId, 4009, 10);
+
+            Assert.AreNotEqual(version, _party.Version);
+            Assert.AreEqual((4008, 99), (Of(BobId).Job, Of(BobId).Level));
+            CollectionAssert.AreEqual(new[] { OwnName, BobName }, Names, "quem não é membro é ignorado");
+        }
+
+        // A classe do 0x0AE5 pode estar velha: só vale para quem ainda não estava na lista.
+        [Test]
+        [Ignore("pending T9.4")]
+        public void OwnParty_List_KeepsTheClass_OfAListedMember_AndTakesTheLevel()
+        {
+            Pair();
+            JobLevel(BobId, 4008, 99);
+
+            List(Entry(OwnId, OwnCharId, OwnName, leader: true), Entry(BobId, BobCharId, BobName, job: 7, level: 60),
+                 Entry(CarolId, CarolCharId, CarolName, job: 9, level: 20));
+
+            Assert.AreEqual((4008, 60), (Of(BobId).Job, Of(BobId).Level));
+            Assert.AreEqual((9, 20), (Of(CarolId).Job, Of(CarolId).Level));
+
+            Member(BobId, BobCharId, BobName, job: 12, level: 61);
+
+            Assert.AreEqual((12, 61), (Of(BobId).Job, Of(BobId).Level), "o 0x0AE4 sempre vale");
+        }
+
+        [Test]
+        [Ignore("pending T9.4")]
+        public void OwnParty_Dead_FollowsThePartyMemberDeadPacket()
+        {
+            Pair();
+            int version = _party.Version;
+
+            Dead(BobId, true);
+
+            Assert.AreNotEqual(version, _party.Version);
+            Assert.IsTrue(Of(BobId).Dead);
+            version = _party.Version;
+
+            Dead(BobId, false);
+
+            Assert.AreNotEqual(version, _party.Version);
+            Assert.IsFalse(Of(BobId).Dead);
+        }
+
+        [Test]
+        [Ignore("pending T9.4")]
+        public void OwnParty_Dead_FollowsTheHp()
+        {
+            Pair();
+            Hp(BobId, 30, 100);
+
+            Hp(BobId, 0, 100);
+            Assert.IsTrue(Of(BobId).Dead);
+
+            Hp(BobId, 1, 100);
+            Assert.IsFalse(Of(BobId).Dead);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        [Ignore("pending T9.4")]
+        public void OwnParty_OfflineMember_IsNotDead(bool fromList)
+        {
+            Pair();
+            Dead(BobId, true);
+
+            if (fromList) List(Entry(OwnId, OwnCharId, OwnName, leader: true), Entry(BobId, BobCharId, BobName, online: false));
+            else Member(BobId, BobCharId, BobName, online: false);
+
+            Assert.IsFalse(Of(BobId).Dead);
         }
 
         // ---- criação e convite (FR-2, FR-3) ----
@@ -354,6 +444,24 @@ namespace Uninarok.World.Tests
 
             Assert.AreEqual(version, _party.Version, "o estado só muda com a resposta");
             CollectionAssert.AreEqual(new[] { OwnName, BobName }, Names);
+        }
+
+        [Test]
+        [Ignore("pending T9.4")]
+        public void OwnParty_ChangeOptions_SendsThePickupRule_AndChangesNothing()
+        {
+            Pair();
+            Options(0, pickup: true);
+            _rig.Client.ClearRecords();
+            int version = _party.Version;
+
+            Assert.IsTrue(_party.ChangeOptions(PartyExp.Even, false, true));
+            AssertOnlySent(new PARTY_CHANGE_OPTIONS(1, 0, 1));
+            Assert.IsTrue(_party.ChangeOptions(PartyExp.Each, true, false));
+            AssertOnlySent(new PARTY_CHANGE_OPTIONS(0, 1, 0));
+
+            Assert.AreEqual(version, _party.Version, "o estado só muda com a resposta");
+            Assert.IsTrue(_party.ItemPickupShared);
         }
 
         [Test]
