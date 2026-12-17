@@ -25,7 +25,8 @@ namespace Uninarok.World.UI.Social
         const int LeaveMessage = 357, ExpelMessage = 363, PassLeadershipMessage = 1533, RemoveFriendMessage = 356;
 
         const string TalkOption = "Abrir Chat particular";
-        const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow";
+        const string PartyActionName = "World/PartyWindow", FriendsActionName = "World/FriendsWindow",
+            ConfigActionName = "World/PartyConfigWindow";
 
         public WorldBootstrap World;
         public UiWorldBinder Ui;
@@ -42,7 +43,7 @@ namespace Uninarok.World.UI.Social
         PartyView _view;
         // Nasce com a janela.
         PartyForms _forms;
-        InputAction _partyAction, _friendsAction;
+        InputAction _partyAction, _friendsAction, _configAction;
         // Sessão cujos Invited e Requested estão assinados.
         WorldSession _listened;
 
@@ -56,6 +57,7 @@ namespace Uninarok.World.UI.Social
             InputActionAsset actions = Input != null ? Input.Actions : null;
             _partyAction = actions != null ? actions.FindAction(PartyActionName) : null;
             _friendsAction = actions != null ? actions.FindAction(FriendsActionName) : null;
+            _configAction = actions != null ? actions.FindAction(ConfigActionName) : null;
         }
 
         void Start()
@@ -77,6 +79,7 @@ namespace Uninarok.World.UI.Social
             if (World.Session != _listened) Listen(World.Session);
             if (_partyAction != null && _partyAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Party);
             if (_friendsAction != null && _friendsAction.WasPressedThisFrame() && ShortcutsAllowed) Toggle(PartyTab.Friends);
+            if (_configAction != null && _configAction.WasPressedThisFrame() && ShortcutsAllowed) ToggleConfig();
         }
 
         void OnDestroy()
@@ -240,7 +243,7 @@ namespace Uninarok.World.UI.Social
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
             _forms = new PartyForms(Root, CreateTree, ConfigTree, Style, () => World.Session?.Party, _view.Window);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
-            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend);
+            _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.
             var panel = Root.HudLayer.panel;

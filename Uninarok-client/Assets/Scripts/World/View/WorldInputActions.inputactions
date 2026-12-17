@@ -245,6 +245,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "PartyConfigWindow",
+                    "type": "Button",
+                    "id": "e05325fc-832f-4fc1-80aa-39ae1a708973",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -586,6 +596,39 @@
                     "processors": "",
                     "groups": "",
                     "action": "FriendsWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Alt+P",
+                    "id": "87244216-2fd1-4708-89de-76aad7d88dbe",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PartyConfigWindow",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "26be6d64-4f6b-4408-8806-067762aef47d",
+                    "path": "<Keyboard>/alt",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PartyConfigWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "4e58115d-6ac9-4d2b-b738-e2a951351fc2",
+                    "path": "<Keyboard>/p",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PartyConfigWindow",
                     "isComposite": false,
                     "isPartOfComposite": true
                 },

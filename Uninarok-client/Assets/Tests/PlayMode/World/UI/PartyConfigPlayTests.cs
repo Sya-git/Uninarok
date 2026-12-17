@@ -10,7 +10,7 @@ using Uninarok.UI;
 namespace Uninarok.World.PlayTests
 {
     // SPEC-0031 FR-7, FR-23 (plano §4.10, §6; T13.1): a janela "Configurar Grupo". O PartyBinder.ToggleConfig é o ponto de
-    // entrada (a lupa e o Alt+P chegam na T13.2). O líder muda as três regras e o OK as envia; cancel e X só fecham; quem
+    // entrada (a lupa e o Alt+P o chamam, T13.2). O líder muda as três regras e o OK as envia; cancel e X só fecham; quem
     // não é líder vê tudo desabilitado.
     public sealed class PartyConfigPlayTests : PartyPlayFixture
     {
@@ -125,6 +125,49 @@ namespace Uninarok.World.PlayTests
             Call(_party, "ToggleConfig");
             yield return Frames(3);
             Assert.IsFalse(Config.IsOpen, "o segundo pedido fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator AltP_OpensAndClosesWithThePartyWindowClosed_AndDoesNothingWithoutAParty()
+        {
+            yield return InGameWithParty();
+            yield return Tap(_keyboard.pKey, _keyboard.leftAltKey);
+            Assert.IsNull(Config, "sem grupo, Alt+P não faz nada");
+
+            TwoMembers();
+            yield return Frames(3);
+            yield return Tap(_keyboard.pKey);
+            Assert.IsNull(Config, "sem o Alt nada abre");
+
+            yield return Tap(_keyboard.pKey, _keyboard.leftAltKey);
+            Assert.IsNotNull(Config);
+            Assert.IsTrue(Config.IsOpen, "Alt+P abre");
+            Assert.IsFalse(IsOpen, "a janela de grupo continua fechada");
+
+            yield return Tap(_keyboard.pKey, _keyboard.leftAltKey);
+            Assert.IsFalse(Config.IsOpen, "Alt+P de novo fecha");
+        }
+
+        [UnityTest]
+        public IEnumerator Magnifier_OpensAndClosesTheConfigWindow_AndLeavingThePartyClosesIt()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(3);
+            yield return Open();
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-config"));
+            yield return Frames(3);
+            Assert.IsTrue(Config.IsOpen, "a lupa abre");
+            yield return Click(PartyWindow.Q<Button>("party-btn-config"));
+            yield return Frames(3);
+            Assert.IsFalse(Config.IsOpen, "a lupa de novo fecha");
+
+            yield return Click(PartyWindow.Q<Button>("party-btn-config"));
+            yield return Frames(3);
+            _rig.Client.Deliver(new PARTY_MEMBER_LEFT(Hex(Le(_rig.OwnId) + Name("One") + "00")));
+            yield return Frames(5);
+            Assert.IsFalse(Config.IsOpen, "sair do grupo fecha");
         }
 
         [UnityTest]

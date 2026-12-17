@@ -146,11 +146,12 @@ namespace Uninarok.World.UI.Social
         }
 
         /// <summary>
-        /// FR-21, FR-22: as ações dos botões das barras. Convidar e sair são da aba de grupo; o 1:1 abre a conversa do amigo
-        /// selecionado e a lixeira pede a remoção dele. Configurar, agência, folha, "?", contatos e ordenar ficam sem ação.
+        /// FR-21, FR-22: as ações dos botões das barras. Configurar, convidar e sair são da aba de grupo; o 1:1 abre a conversa do amigo
+        /// selecionado e a lixeira pede a remoção dele. Agência, folha, "?", contatos e ordenar ficam sem ação.
         /// </summary>
-        public void BindBar(Action invite, Action leave, Action<Friend> removeFriend)
+        public void BindBar(Action invite, Action leave, Action<Friend> removeFriend, Action config)
         {
+            _barParty.Q<Button>("party-btn-config").clicked += () => config?.Invoke();
             _barParty.Q<Button>("party-btn-invite").clicked += () => invite?.Invoke();
             _barParty.Q<Button>("party-btn-leave").clicked += () => leave?.Invoke();
             _barFriends.Q<Button>("party-btn-chat").clicked += () =>
