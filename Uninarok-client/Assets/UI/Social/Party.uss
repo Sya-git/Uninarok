@@ -419,6 +419,16 @@
     margin: 3px 6px;
 }
 
+/* O formulário dentro da aba de grupo (sem grupo): ocupa a área no lugar da lista. */
+.party-form--inline {
+    width: auto;
+    display: none;
+}
+
+.party-form__row--end {
+    justify-content: flex-end;
+}
+
 .party-form__label {
     flex-shrink: 0;
     width: 48px;

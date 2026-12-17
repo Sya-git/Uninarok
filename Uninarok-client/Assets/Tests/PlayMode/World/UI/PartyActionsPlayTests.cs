@@ -27,14 +27,29 @@ namespace Uninarok.World.PlayTests
 
         // ---- botões e formulários (FR-2, FR-3, FR-6, FR-7) ----
 
-        [UnityTest, Ignore("pending T13.3")]
-        public IEnumerator Create_SendsNamePickupAndShare_AndClosesTheForm([Values(0, 1)] int pickup, [Values(0, 1)] int share)
+        // FR-2: sem grupo, a aba de grupo mostra o formulário de criação no lugar da lista.
+        [UnityTest]
+        public IEnumerator Create_WithoutAParty_TheTabShowsTheForm_AndAPartyShowsTheList()
         {
             yield return InGameWithParty();
             yield return Open();
-            yield return Click(PartyWindow.Q<Button>("party-create"));
+
+            Assert.IsTrue(Shown(Element<VisualElement>("party-create-form")), "o formulário sem grupo");
+            Assert.IsFalse(Shown(PartyWindow.Q("party-list")), "a lista escondida");
+
+            TwoMembers();
             yield return Frames(5);
-            Assert.IsTrue(FormOpen("party-create-form"), "o formulário Criar aberto");
+
+            Assert.IsFalse(Shown(Element<VisualElement>("party-create-form")), "o formulário some com o grupo");
+            Assert.IsTrue(Shown(PartyWindow.Q("party-list")), "a lista volta");
+        }
+
+        [UnityTest]
+        public IEnumerator Create_SendsNamePickupAndShare_FromTheTab([Values(0, 1)] int pickup, [Values(0, 1)] int share)
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            Assert.IsTrue(Shown(Element<VisualElement>("party-create-form")), "o formulário Criar na aba");
 
             Element<TextField>("party-create-name").value = PartyName;
             Element<RadioButtonGroup>("party-create-pickup").value = pickup;
@@ -42,7 +57,35 @@ namespace Uninarok.World.PlayTests
             yield return Click(Element<Button>("party-create-confirm"));
 
             AssertSent(PacketIds.PARTY_CREATE, Name(PartyName) + Byte(pickup) + Byte(share));
-            Assert.IsFalse(FormOpen("party-create-form"));
+        }
+
+        [UnityTest]
+        public IEnumerator Create_WithoutAName_SendsNothing()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+
+            yield return Click(Element<Button>("party-create-confirm"));
+
+            Assert.AreEqual(0, _rig.Client.Sent.Count);
+        }
+
+        // FR-2: o servidor recusa o nome em uso (resultado 1) e a recusa aparece no chat.
+        [UnityTest]
+        public IEnumerator Create_NameInUse_ShowsALineInTheChat()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            Element<TextField>("party-create-name").value = PartyName;
+            yield return Click(Element<Button>("party-create-confirm"));
+
+            _rig.Client.Deliver(new PARTY_CREATE_ACK(Hex(Byte(1))));
+            yield return Frames(5);
+
+            string refused = TableText(78);
+            Assert.IsFalse(string.IsNullOrEmpty(refused), "a mensagem 78 na tabela");
+            LineWith(refused);
+            Assert.IsTrue(Shown(Element<VisualElement>("party-create-form")), "o formulário continua, sem grupo");
         }
 
         [UnityTest]

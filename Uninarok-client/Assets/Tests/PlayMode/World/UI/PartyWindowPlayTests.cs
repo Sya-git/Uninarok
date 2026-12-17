@@ -82,6 +82,8 @@ namespace Uninarok.World.PlayTests
         {
             yield return InGameWithParty();
             yield return Open();
+            TwoMembers();   // sem grupo a lista dá lugar ao formulário de criação (FR-2)
+            yield return Frames(5);
 
             Assert.AreEqual(7 * 33f, ListHeight, 1f);
             Assert.AreEqual(14 * 20f, PartyWindow.Q("party-body").layout.width, 1f);
@@ -568,6 +570,8 @@ namespace Uninarok.World.PlayTests
         {
             yield return InGameWithParty();
             yield return Open();
+            TwoMembers();   // sem grupo a lista dá lugar ao formulário de criação (FR-2)
+            yield return Frames(5);
 
             yield return Drag(PartyWindow.Q("party-resize"), new Vector2(-2000f, -2000f));
             float smallest = ListHeight;

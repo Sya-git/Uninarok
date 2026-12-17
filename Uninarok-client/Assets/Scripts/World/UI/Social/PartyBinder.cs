@@ -37,7 +37,7 @@ namespace Uninarok.World.UI.Social
         public PartySkin Skin;               // Data/UI/PartySkin.asset
         public VisualTreeAsset WindowTree;   // UI/Social/PartyWindow.uxml
         public VisualTreeAsset RowTree;      // UI/Social/PartyRow.uxml
-        public VisualTreeAsset CreateTree;   // UI/Social/PartyCreateWindow.uxml
+        public VisualTreeAsset CreateTree;   // sem uso: a criação é inline no PartyWindow.uxml; a T16.1 tira o campo da cena
         public VisualTreeAsset ConfigTree;   // UI/Social/PartyConfigWindow.uxml
 
         PartyView _view;
@@ -62,8 +62,7 @@ namespace Uninarok.World.UI.Social
 
         void Start()
         {
-            if (World == null || Root == null || WindowTree == null || RowTree == null || CreateTree == null ||
-                ConfigTree == null)
+            if (World == null || Root == null || WindowTree == null || RowTree == null || ConfigTree == null)
             {
                 Debug.LogWarning("[World] party binder without world, UI root or a window UXML: the party window is not shown");
                 enabled = false;
@@ -241,8 +240,9 @@ namespace Uninarok.World.UI.Social
         void CreateWindow(UiWindowManager windows)
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
-            _forms = new PartyForms(Root, CreateTree, ConfigTree, Style, () => World.Session?.Party, _view.Window);
+            _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window);
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
+            _view.BindCreate((name, pickup, share) => World.Session?.Party.Create(name, pickup, share) ?? false);
             _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig);
 
             // O tamanho do painel em pixels de painel; antes do primeiro layout, o da tela.

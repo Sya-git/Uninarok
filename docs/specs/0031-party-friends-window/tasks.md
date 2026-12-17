@@ -203,7 +203,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T13.2** [core] Lupa da barra do grupo e ação `PartyConfigWindow` (`Alt+P`) em `WorldInputActions.inputactions`, atrás de `Ui.ShortcutsAllowed && !AltAndCtrlPressed` (plan §4.8): abre ou fecha só essa janela, sem grupo não faz nada, sair do grupo fecha. (FR-23)
   *Done when:* em `PartyConfigPlayTests`, `Alt+P` abre e fecha com a de grupo fechada, e a lupa faz o mesmo.
 
-- [ ] **T13.3** [core] (retrabalho de T6.2) Criação inline: sem grupo, a aba de grupo mostra o formulário (nome, coleta "cada um" ou "grupo", divisão "individual" ou "compartilhada", botão "Criar") dentro de `PartyWindow.uxml`; `Criar` chama `OwnParty.Create`; nome em uso mostra a linha no chat. Deixar de usar `PartyCreateWindow` em `PartyForms`. Ajustar os casos de formulário de `PartyActionsPlayTests`. (FR-2, FR-3)
+- [x] **T13.3** [core] (retrabalho de T6.2) Criação inline: sem grupo, a aba de grupo mostra o formulário (nome, coleta "cada um" ou "grupo", divisão "individual" ou "compartilhada", botão "Criar") dentro de `PartyWindow.uxml`; `Criar` chama `OwnParty.Create`; nome em uso mostra a linha no chat. Deixar de usar `PartyCreateWindow` em `PartyForms`. Ajustar os casos de formulário de `PartyActionsPlayTests`. (FR-2, FR-3)
   *Done when:* sem grupo, criar pela aba funciona e um nome em uso aparece no chat (casos de `PartyActionsPlayTests`).
 
 ## Fase 14 (F14): Opções de sussurro e Configurar Contatos (SPEC-0022 FR-11)

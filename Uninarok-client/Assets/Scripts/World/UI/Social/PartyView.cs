@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Uninarok.UI;
+using Uninarok.World.UI;
 
 namespace Uninarok.World.UI.Social
 {
@@ -46,6 +47,11 @@ namespace Uninarok.World.UI.Social
         readonly ScrollView _list;
         readonly Button _partyTab, _friendsTab;
         readonly Label _title, _count, _countLabel;
+        // FR-2: o formulário de criação, no lugar da lista quando a aba de grupo está sem grupo.
+        readonly VisualElement _createForm;
+        readonly TextField _createName;
+        readonly RadioButtonGroup _createPickup, _createShare;
+        Func<string, bool, bool, bool> _create;
         readonly List<Row> _rows = new List<Row>();
         readonly HotbarTooltip _tooltip;
 
@@ -98,6 +104,20 @@ namespace Uninarok.World.UI.Social
                 SetArt(_artTop, skin.FriendArtTop);
                 SetArt(_artBottom, skin.FriendArtBottom);
             }
+
+            _createForm = _body.Q("party-create-form");
+            _createName = _body.Q<TextField>("party-create-name");
+            // Como os campos do chat: o Esc continua fechando a janela com o campo focado.
+            _createName.AddToClassList(UiWorldBinder.ChatFieldClass);
+            _createName.AddToClassList(UiWorldBinder.AuxChatFieldClass);
+            _createPickup = _body.Q<RadioButtonGroup>("party-create-pickup");
+            _createShare = _body.Q<RadioButtonGroup>("party-create-share");
+            _body.Q<Button>("party-create-confirm").clicked += Create;
+            // Uma janela escondida não perde o foco sozinha.
+            root.Windows.Closed += window =>
+            {
+                if (window == Window) _createName.Blur();
+            };
 
             _count = footer.Q<Label>("party-count");
             _countLabel = footer.Q<Label>("party-count-label");
@@ -166,6 +186,15 @@ namespace Uninarok.World.UI.Social
             };
         }
 
+        /// <summary>FR-2: a ação do botão "Criar" (nome, coleta compartilhada, divisão compartilhada); devolve se o pedido saiu.</summary>
+        public void BindCreate(Func<string, bool, bool, bool> create) => _create = create;
+
+        void Create()
+        {
+            if (_create != null && _create(_createName.value, _createPickup.value == 1, _createShare.value == 1))
+                _createName.SetValueWithoutNotify(string.Empty);
+        }
+
         /// <summary>Desenha a sessão, se ela, a aba ou uma das versões mudou.</summary>
         public void Refresh(WorldSession session)
         {
@@ -189,6 +218,10 @@ namespace Uninarok.World.UI.Social
 
             bool partyTab = tab == PartyTab.Party;
             ApplyTabs(partyTab);
+            // FR-2: sem grupo, a aba de grupo oferece o formulário no lugar da lista.
+            bool createForm = partyTab && !party.InParty;
+            Show(_createForm, createForm);
+            Show(_list, !createForm);
             if (partyTab) DrawParty(session, party);
             else DrawFriends(friends);
         }

@@ -6,10 +6,10 @@ using Uninarok.UI;
 
 namespace Uninarok.World.UI.Social
 {
-    // SPEC-0031 FR-2, FR-3, FR-7, FR-23; PLAN-0031 4.5 e 4.10. Os formulários do grupo: criar (PartyCreateWindow.uxml) e
-    // "Configurar Grupo" (PartyConfigWindow.uxml, criada na primeira vez que é pedida), cada um na sua UiWindow, e convidar
-    // pelo nome, na caixa do UiDialogs. Um pedido que não sai mantém o formulário aberto. A recusa do servidor vira linha
-    // no chat (OwnParty). Thread principal.
+    // SPEC-0031 FR-2, FR-3, FR-7, FR-23; PLAN-0031 4.5 e 4.10. Os formulários do grupo: "Configurar Grupo"
+    // (PartyConfigWindow.uxml, criada na primeira vez que é pedida), na sua UiWindow, e convidar pelo nome, na caixa do
+    // UiDialogs. A criação do grupo é inline na janela (PartyView). Um pedido que não sai mantém o formulário aberto.
+    // A recusa do servidor vira linha no chat (OwnParty). Thread principal.
     internal sealed class PartyForms
     {
         const int InviteNameMaxLength = PARTY_INVITE_BY_NAME.NameBytes - 1;
@@ -19,9 +19,7 @@ namespace Uninarok.World.UI.Social
         readonly Func<OwnParty> _party;
         readonly VisualTreeAsset _configTree;
         readonly StyleSheet _style;
-        readonly UiWindow _create, _partyWindow;
-        readonly TextField _name;
-        readonly RadioButtonGroup _pickup, _createShare;
+        readonly UiWindow _partyWindow;
 
         UiWindow _config;
         RadioButtonGroup _configExp, _configPickup, _configShare;
@@ -34,7 +32,7 @@ namespace Uninarok.World.UI.Social
         bool _configLeader;
 
         // party: o grupo da sessão atual, ou null sem sessão. partyWindow: a janela de grupo, onde "Configurar Grupo" encosta.
-        public PartyForms(UiRoot root, VisualTreeAsset createTree, VisualTreeAsset configTree, StyleSheet style,
+        public PartyForms(UiRoot root, VisualTreeAsset configTree, StyleSheet style,
             Func<OwnParty> party, UiWindow partyWindow)
         {
             _root = root;
@@ -42,31 +40,6 @@ namespace Uninarok.World.UI.Social
             _configTree = configTree;
             _style = style;
             _partyWindow = partyWindow;
-
-            _create = Form("party.create", "Criar grupo", createTree, style, "party-create-form", "party-create-confirm",
-                Create);
-            _name = _create.Q<TextField>("party-create-name");
-            // Como os campos do formulário de sala: o Esc continua fechando a janela com o campo focado.
-            _name.AddToClassList(UiWorldBinder.ChatFieldClass);
-            _name.AddToClassList(UiWorldBinder.AuxChatFieldClass);
-            _pickup = _create.Q<RadioButtonGroup>("party-create-pickup");
-            _createShare = _create.Q<RadioButtonGroup>("party-create-share");
-
-            // Uma janela escondida não perde o foco sozinha.
-            root.Windows.Closed += window =>
-            {
-                if (window == _create) _name.Blur();
-            };
-        }
-
-        /// <summary>FR-2: o formulário de criação, em branco.</summary>
-        public void OpenCreate()
-        {
-            _name.SetValueWithoutNotify(string.Empty);
-            _pickup.SetValueWithoutNotify(0);
-            _createShare.SetValueWithoutNotify(0);
-            _root.Windows.Open(_create);
-            _name.Focus();
         }
 
         /// <summary>FR-23: a janela "Configurar Grupo" está aberta.</summary>
@@ -114,18 +87,10 @@ namespace Uninarok.World.UI.Social
         public void AskInvite() =>
             _root.Dialogs.Input("Nome do jogador", false, InviteNameMaxLength, name => _party()?.Invite(name));
 
-        /// <summary>Fecha os dois formulários; a caixa de convite é do <see cref="UiDialogs"/>.</summary>
+        /// <summary>Fecha "Configurar Grupo"; a caixa de convite é do <see cref="UiDialogs"/>.</summary>
         public void Close()
         {
-            _root.Windows.Close(_create);
             _root.Windows.Close(_config);
-        }
-
-        void Create()
-        {
-            OwnParty party = _party();
-            if (party != null && party.Create(_name.value, _pickup.value == 1, _createShare.value == 1))
-                _root.Windows.Close(_create);
         }
 
         // OK pede a mudança e fecha; se o pedido não sai, a janela fica aberta. Cancel e o X só fecham.
@@ -187,25 +152,6 @@ namespace Uninarok.World.UI.Social
                 _config.MoveTo(_root.Positions.TryLoad(_config.Id, out Vector2 saved) ? saved : DefaultPosition);
                 _configDocked = false;
             }
-        }
-
-        // O corpo do UXML vai para o conteúdo e o botão para o rodapé. A folha vai na janela: o <Style> do UXML se perde
-        // quando os elementos saem da raiz clonada.
-        UiWindow Form(string id, string title, VisualTreeAsset tree, StyleSheet style, string body, string confirm,
-            Action submit)
-        {
-            var window = new UiWindow(id, title, _root.Skin);
-            window.AddToClassList("party-form-window");
-            if (style != null) window.styleSheets.Add(style);
-
-            TemplateContainer template = tree.CloneTree();
-            window.Content.Add(template.Q(body));
-            Button button = template.Q<Button>(confirm);
-            button.clicked += submit;
-            window.Footer.Add(button);
-
-            _root.Windows.Add(window, DefaultPosition);
-            return window;
         }
     }
 }
