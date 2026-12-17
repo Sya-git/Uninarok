@@ -127,7 +127,7 @@
 - [x] **T5.5** [core] Trocar as teclas por `Keys.WasPressed` em `StatusBinder`, `EquipmentBinder`, `InventoryBinder` (duas ações) e `SkillWindowBinder` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
   *Done when:* os casos padrão e remapeado de cada um desses binders abrem a janela certa; a antiga deixa de abrir.
 
-- [ ] **T5.6** [core] Trocar as teclas por `Keys.WasPressed` em `PartyBinder` (três ações) e `BasicInfoBinder` (`BasicInfo`); `BasicInfoBinder` refaz `SetShortcut` com `Keys.Label` no `Changed` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
+- [x] **T5.6** [core] Trocar as teclas por `Keys.WasPressed` em `PartyBinder` (três ações) e `BasicInfoBinder` (`BasicInfo`); `BasicInfoBinder` refaz `SetShortcut` com `Keys.Label` no `Changed` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)
   *Done when:* os casos de `PartyBinder` e `BasicInfoBinder` passam; o rótulo do botão da tela mostra a tecla nova.
 
 - [ ] **T5.7** [core] Trocar as teclas por `Keys.WasPressed` em `ChatBinder` (`EmoteList`, `Macros`, `RoomCreate`, `Macro(0..9)`, `ChatHeight`, `ChatHide`, `ChatPageUp`, `ChatPageDown`) e `OwnInput` (`Sit`); a ajuda de `/chat` e `/emotion` usa `Label(RoomCreate)` e `Label(EmoteList)` (plan §4.8). Acrescentar os casos ao `ConsumerKeyTests`. (FR-16, FR-17)

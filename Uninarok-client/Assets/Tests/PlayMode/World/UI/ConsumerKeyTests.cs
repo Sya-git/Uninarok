@@ -23,6 +23,7 @@ using Uninarok.SkillData;
 using Uninarok.UI;
 using Uninarok.Units;
 using Uninarok.World.UI;
+using Uninarok.World.View;
 
 namespace Uninarok.World.PlayTests
 {
@@ -54,7 +55,8 @@ namespace Uninarok.World.PlayTests
         const int Bash = 5, Heal = 28;
 
         static readonly string[] PositionKeys =
-            { "Uninarok.UI.Window." + HotbarView.BarsId, "Uninarok.UI.Window." + HotbarView.ExtrasId };
+            { "Uninarok.UI.Window." + HotbarView.BarsId, "Uninarok.UI.Window." + HotbarView.ExtrasId,
+              "Uninarok.UI.Window.party", "Uninarok.UI.Window." + BasicInfoView.PositionId };
 
         readonly Dictionary<string, string> _savedPositions = new Dictionary<string, string>();
         readonly List<UnityEngine.Object> _created = new List<UnityEngine.Object>();
@@ -545,6 +547,147 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(_skills.IsOpen, "a antiga não abre");
             yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
             Assert.IsTrue(_skills.IsOpen, "a nova abre");
+        }
+
+        // ---- PartyBinder e BasicInfoBinder (FR-16, FR-17) ----
+
+        sealed class MemoryBasicInfoPrefs : IBasicInfoPrefs
+        {
+            public bool Compact { get; set; }
+            public bool MenuOpen { get; set; } = true;
+        }
+
+        WorldBootstrap _world;
+        Uninarok.World.UI.Social.PartyBinder _party;
+        BasicInfoBinder _basicInfo;
+        FakeNetworkClient _worldClient;
+        FakeClock _worldLocal;
+        NetworkFlow _worldFlow;
+
+        // O PartyBinder lê a sessão e as teclas do WorldBootstrap; uma sessão sem login basta para abrir a janela.
+        IEnumerator StartParty()
+        {
+            _keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+            _worldClient = new FakeNetworkClient();
+            _worldLocal = new FakeClock { NowMs = 1_000 };
+            _worldFlow = new NetworkFlow(_worldClient, _worldLocal, new NetworkSettings(),
+                new ServerEndpoint("127.0.0.1", 6900, default, 0, 0, 0));
+            GameObject go = TestObject("World");
+            _world = go.AddComponent<WorldBootstrap>();
+            _world.Settings = Make<WorldSettings>();
+            _world.Connect(_worldClient, _worldFlow, _worldLocal);
+            _world.Keys = _keys;
+            go.SetActive(true);
+
+            _ui = TestObject("Ui Binder").AddComponent<UiWorldBinder>();
+            _ui.Root = _root;
+            _ui.gameObject.SetActive(true);
+            typeof(UiWorldBinder).GetProperty(nameof(UiWorldBinder.InGame)).SetValue(_ui, true);
+
+            go = TestObject("Party Binder");
+            _party = go.AddComponent<Uninarok.World.UI.Social.PartyBinder>();
+            _party.World = _world;
+            _party.Ui = _ui;
+            _party.Root = _root;
+            _party.WindowTree = Load<VisualTreeAsset>("Assets/UI/Social/PartyWindow.uxml");
+            _party.RowTree = Load<VisualTreeAsset>("Assets/UI/Social/PartyRow.uxml");
+            _party.ConfigTree = Load<VisualTreeAsset>("Assets/UI/Social/PartyConfigWindow.uxml");
+            _party.Style = Load<StyleSheet>("Assets/UI/Social/Party.uss");
+            _party.Skin = Load<Uninarok.World.UI.Social.PartySkin>("Assets/Data/UI/PartySkin.asset");
+            go.SetActive(true);
+            yield return InputFrames();
+        }
+
+        [UnityTest]
+        public IEnumerator Party_DefaultKeys_OpenTheTabs_AndRemappedReplaceThem()
+        {
+            yield return StartParty();
+
+            yield return TapChord(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_party.IsOpen, "Alt+Z abre");
+            yield return TapChord(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_party.IsOpen, "Alt+Z fecha");
+            yield return TapChord(_keyboard.hKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_party.IsOpen, "Alt+H abre os amigos");
+            yield return TapChord(_keyboard.hKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_party.IsOpen, "Alt+H fecha");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Party, new KeyChord(Key.Semicolon, alt: true)));
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Friends, new KeyChord(Key.Semicolon, ctrl: true)));
+            yield return TapChord(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_party.IsOpen, "a antiga Alt+Z não abre");
+            yield return TapChord(_keyboard.hKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_party.IsOpen, "a antiga Alt+H não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_party.IsOpen, "a nova do grupo abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_party.IsOpen);
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftCtrlKey);
+            Assert.IsTrue(_party.IsOpen, "a nova dos amigos abre");
+        }
+
+        [UnityTest]
+        public IEnumerator Party_AltGr_DoesNotOpen()
+        {
+            yield return StartParty();
+
+            Press(_keyboard.leftAltKey);
+            Press(_keyboard.leftCtrlKey);
+            yield return InputFrames(1);
+            yield return TapChord(_keyboard.zKey, null);
+            Release(_keyboard.leftCtrlKey);
+            Release(_keyboard.leftAltKey);
+            yield return InputFrames(1);
+            Assert.IsFalse(_party.IsOpen, "Alt+Ctrl+Z não casa com Alt+Z");
+        }
+
+        IEnumerator StartBasicInfo()
+        {
+            yield return StartParty();
+            GameObject go = TestObject("BasicInfo Binder");
+            _basicInfo = go.AddComponent<BasicInfoBinder>();
+            _basicInfo.World = _world;
+            _basicInfo.Root = _root;
+            _basicInfo.Style = Load<StyleSheet>("Assets/UI/BasicInfo/BasicInfo.uss");
+            _basicInfo.Skin = Load<BasicInfoSkin>("Assets/Data/UI/BasicInfoSkin.asset");
+            _basicInfo.WindowTree = Load<VisualTreeAsset>("Assets/UI/BasicInfo/BasicInfo.uxml");
+            _basicInfo.Party = _party;
+            _basicInfo.UseSources(_world.Session, null, () => true, () => true, new MemoryBasicInfoPrefs(), null, _keys);
+            go.SetActive(true);
+            yield return InputFrames();
+        }
+
+        string PartyButtonTooltip => _root.HudLayer.Q<Button>("menu-party").tooltip;
+
+        [UnityTest]
+        public IEnumerator BasicInfo_DefaultKey_TogglesTheForm_AndRemappedReplacesIt()
+        {
+            yield return StartBasicInfo();
+            Assert.IsFalse(_basicInfo.Model.Compact);
+
+            yield return TapChord(_keyboard.vKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_basicInfo.Model.Compact, "Alt+V compacta");
+            yield return TapChord(_keyboard.vKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_basicInfo.Model.Compact, "Alt+V volta");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.BasicInfo, new KeyChord(Key.Semicolon, alt: true)));
+            yield return TapChord(_keyboard.vKey, _keyboard.leftAltKey);
+            Assert.IsFalse(_basicInfo.Model.Compact, "a antiga não age");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(_basicInfo.Model.Compact, "a nova age");
+        }
+
+        [UnityTest]
+        public IEnumerator BasicInfo_MenuButtonLabel_FollowsTheKeyBindings()
+        {
+            yield return StartBasicInfo();
+            StringAssert.Contains("(" + _keys.Label(KeyActions.Party) + ")", PartyButtonTooltip);
+            StringAssert.Contains("(Alt+Z)", PartyButtonTooltip);
+
+            _keys.Assign(KeyActions.Party, new KeyChord(Key.Semicolon, alt: true));
+            yield return InputFrames(2);
+            StringAssert.Contains("(" + _keys.Label(KeyActions.Party) + ")", PartyButtonTooltip);
+            StringAssert.DoesNotContain("Alt+Z", PartyButtonTooltip);
         }
 
         // ---- HotbarBinder: rótulo do tooltip (FR-17) ----

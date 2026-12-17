@@ -28,6 +28,11 @@ namespace Uninarok.World.PlayTests
         // SPEC-0031 FR-25: o registro das mini-janelas do personagem do teste.
         protected static string MiniKey => "Uninarok.party.mini." + OwnCharId;
 
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
         readonly List<Action> _restoreParty = new List<Action>();
         protected GameObject _partyObject;
         protected MonoBehaviour _party;
@@ -89,6 +94,8 @@ namespace Uninarok.World.PlayTests
         {
             Type type = typeof(UiWorldBinder).Assembly.GetType("Uninarok.World.UI.Social.PartyBinder");
             Assert.IsNotNull(type, "sem o tipo Uninarok.World.UI.Social.PartyBinder");
+            // SPEC-0024 FR-16: as teclas vêm do KeyBindings do mundo; sem o GameOptionsBinder na cena, o teste põe as dele.
+            if (_rig.World.Keys == null) _rig.World.Keys = new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
             _partyObject = new GameObject("Party Binder");
             _partyObject.SetActive(false);
             _party = (MonoBehaviour)_partyObject.AddComponent(type);

@@ -20,8 +20,6 @@ namespace Uninarok.World.UI
     [DisallowMultipleComponent]
     public sealed class BasicInfoBinder : MonoBehaviour
     {
-        const string ActionName = "World/BasicInfo";
-
         public WorldBootstrap World;
         public UiWorldBinder Ui;          // InGame, ShortcutsAllowed (PLAN-0022 4.5)
         public UiRoot Root;               // HudLayer, Positions, Skin (depois do Awake)
@@ -38,16 +36,18 @@ namespace Uninarok.World.UI
         // FR-8: o que cada botão do menu faz e o atalho do tooltip, no índice do valor de GameMenuButton; nulo sem registro.
         readonly Action[] _menuToggles = new Action[GameMenuButtons.Count];
         readonly string[] _menuShortcuts = new string[GameMenuButtons.Count];
+        // SPEC-0024 FR-17: a ação de tecla de cada botão (-1: o atalho é texto fixo); o Changed refaz o rótulo.
+        readonly int[] _menuActions = NoActions();
 
         // Fontes dos testes: no jogo vêm de World, Ui, Input, PlayerPrefs e Addressables.
         WorldSession _testSession;
-        InputAction _testAction;
         Func<bool> _testInGame, _testHotkeys;
         IBasicInfoPrefs _testPrefs;
         ClientMessageTable _testMessages;
+        KeyBindings _testKeys;
         bool _testSources;
 
-        InputAction _action;
+        KeyBindings _listenedKeys;
         WorldSession _bound;              // a sessão que a vista mostra
         BasicInfoModel _model;
         BasicInfoView _view;
@@ -67,19 +67,33 @@ namespace Uninarok.World.UI
         bool InGame => _testSources ? _testInGame == null || _testInGame() : Ui != null && Ui.InGame;
         bool ShortcutsAllowed => _testSources ? _testHotkeys == null || _testHotkeys() : Ui != null && Ui.ShortcutsAllowed;
         bool InventoryOpen => Inventory != null && Inventory.IsOpen;
+        KeyBindings Keys => _testSources ? _testKeys : World != null ? World.Keys : null;
 
-        // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, ação, estado de jogo, atalhos,
-        // preferências e mensagens do cliente) pelas dele.
+        static int[] NoActions()
+        {
+            var actions = new int[GameMenuButtons.Count];
+            for (int i = 0; i < actions.Length; i++) actions[i] = -1;
+            return actions;
+        }
+
+        // Só para os testes, antes de ativar o componente: troca as fontes do jogo (sessão, estado de jogo, atalhos,
+        // preferências, mensagens do cliente e teclas) pelas dele. "action" já não é lido (a tecla vem do KeyBindings); sem
+        // "keys", vale o teclado real com as teclas padrão.
         internal void UseSources(WorldSession session, InputAction action, Func<bool> inGame, Func<bool> hotkeys,
-            IBasicInfoPrefs prefs, ClientMessageTable messages)
+            IBasicInfoPrefs prefs, ClientMessageTable messages, KeyBindings keys = null)
         {
             _testSources = true;
             _testSession = session;
-            _testAction = action;
             _testInGame = inGame;
             _testHotkeys = hotkeys;
             _testPrefs = prefs;
             _testMessages = messages;
+            _testKeys = keys ?? new KeyBindings(new MemoryKeyPrefs(), new InputKeyboardState());
+        }
+
+        sealed class MemoryKeyPrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
         }
 
         internal BasicInfoModel Model => _model;
@@ -87,11 +101,6 @@ namespace Uninarok.World.UI
 
         // SPEC-0031 FR-27: o bloco de informações básicas e menus, em coordenadas do painel; vazio antes do Start.
         internal Rect Block => _view != null ? _view.Block : default;
-
-        void OnEnable()
-        {
-            _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;
-        }
 
         void Start()
         {
@@ -103,11 +112,15 @@ namespace Uninarok.World.UI
             }
 
             // FR-8: os botões do menu que já têm janela (plan §4.6).
-            if (Status != null) Register(GameMenuButton.Status, Status.ToggleWindow, "Alt+A");
-            if (Equipment != null) Register(GameMenuButton.Equipment, Equipment.ToggleWindow, "Alt+Q");
-            if (Inventory != null) Register(GameMenuButton.Inventory, Inventory.Toggle, "Alt+E");
-            if (Skills != null) Register(GameMenuButton.Skills, Skills.Toggle, "Alt+S");
-            if (Party != null) Register(GameMenuButton.Party, () => Party.Toggle(PartyTab.Party), "Alt+Z");
+            // FR-17: o atalho do tooltip é o rótulo da tecla da ação, e acompanha o remapeamento.
+            if (Status != null) RegisterKey(GameMenuButton.Status, Status.ToggleWindow, KeyActions.Status);
+            if (Equipment != null) RegisterKey(GameMenuButton.Equipment, Equipment.ToggleWindow, KeyActions.Equipment);
+            if (Inventory != null) RegisterKey(GameMenuButton.Inventory, Inventory.Toggle, KeyActions.Inventory);
+            if (Skills != null) RegisterKey(GameMenuButton.Skills, Skills.Toggle, KeyActions.Skills);
+            if (Party != null) RegisterKey(GameMenuButton.Party, () => Party.Toggle(PartyTab.Party), KeyActions.Party);
+
+            _listenedKeys = Keys;
+            if (_listenedKeys != null) _listenedKeys.Changed += OnKeysChanged;
 
             _model = new BasicInfoModel(_testSources ? _testPrefs : new PlayerPrefsBasicInfoPrefs());
             _view = new BasicInfoView(Root, Skin, Style, WindowTree);
@@ -129,7 +142,8 @@ namespace Uninarok.World.UI
 
         void Update()
         {
-            if (_action != null && _action.WasPressedThisFrame() && ShortcutsAllowed && !UiWorldBinder.AltAndCtrlPressed) ToggleCompact();
+            KeyBindings keys = Keys;
+            if (keys != null && ShortcutsAllowed && keys.WasPressed(KeyActions.BasicInfo)) ToggleCompact();
         }
 
         // FR-5: sem sessão, a janela mostra o último estado.
@@ -159,8 +173,33 @@ namespace Uninarok.World.UI
         public void Register(GameMenuButton button, Action toggle, string shortcut)
         {
             _menuToggles[(int)button] = toggle;
+            _menuActions[(int)button] = -1;
             _menuShortcuts[(int)button] = shortcut;
             _view?.SetShortcut(button, shortcut);
+        }
+
+        // FR-17: como Register, mas o atalho é o rótulo da tecla da ação.
+        void RegisterKey(GameMenuButton button, Action toggle, int action)
+        {
+            Register(button, toggle, KeyLabel(action));
+            _menuActions[(int)button] = action;
+        }
+
+        string KeyLabel(int action)
+        {
+            KeyBindings keys = Keys;
+            return keys != null ? keys.Label(action) : KeyActions.Default(action).ToString();
+        }
+
+        // FR-17: refaz o tooltip dos botões que seguem uma tecla.
+        void OnKeysChanged()
+        {
+            for (int i = 0; i < _menuActions.Length; i++)
+            {
+                if (_menuActions[i] < 0) continue;
+                _menuShortcuts[i] = KeyLabel(_menuActions[i]);
+                _view?.SetShortcut((GameMenuButton)i, _menuShortcuts[i]);
+            }
         }
 
         // FR-7: o modelo grava a escolha; o LateUpdate redesenha.
@@ -236,6 +275,7 @@ namespace Uninarok.World.UI
         {
             _destroyed = true;
             Unlisten();
+            if (_listenedKeys != null) _listenedKeys.Changed -= OnKeysChanged;
             if (_view != null)
             {
                 _view.CompactToggleRequested -= ToggleCompact;
