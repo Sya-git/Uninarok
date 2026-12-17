@@ -127,8 +127,8 @@ namespace Uninarok.World.UI.Social
             _partyTab.clicked += () => SelectTab(PartyTab.Party);
             _friendsTab.clicked += () => SelectTab(PartyTab.Friends);
 
-            _barParty = _body.Q("party-bar-party");
-            _barFriends = _body.Q("party-bar-friends");
+            _barParty = footer.Q("party-bar-party");
+            _barFriends = footer.Q("party-bar-friends");
             SetupBars();
             _locks = new[] { new Lock(_barParty.Q<Button>("party-lock")), new Lock(_barFriends.Q<Button>("party-lock-friends")) };
             foreach (Lock padlock in _locks) padlock.Wire(this);

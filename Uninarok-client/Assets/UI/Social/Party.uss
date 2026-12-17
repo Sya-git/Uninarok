@@ -5,6 +5,7 @@
 /* ---- corpo ---- */
 .party-body {
     width: 280px;
+    padding-bottom: 10px;       /* T18.2 (D17): a parte da barra que sai do rodapé */
 }
 
 .party-area {
@@ -261,9 +262,19 @@
 .party-footer {
     position: absolute;
     left: 0;
-    top: 0;
+    top: 11px;                  /* T18.2 (D17): os 21 px sob a barra */
     right: 0;
     bottom: 0;
+}
+
+/* T18.2 (D17): a barra sobe 10 px sobre a moldura (y -10 do Footer); o filho do rodapé é desenhado depois do conteúdo.
+   O party-footer começa em y 11 do Footer, então a posição relativa a ele é -21 (-10 - 11). */
+.party-bars {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -21px;
+    height: 21px;
 }
 
 /* Rádios "Amigo" e "Grupo": o círculo é do USS. */

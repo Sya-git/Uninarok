@@ -305,7 +305,6 @@ namespace Uninarok.World.PlayTests
         static readonly Color32 DotBlue = new Color32(40, 70, 150, 255);
 
         // FR-1, FR-21: sob a barra sobram 21 px até a base da janela; abaixo da lista são 42 (21 da barra + 21 do rodapé).
-        [Ignore("pending T18.2")]
         [UnityTest]
         public IEnumerator Footer_StripBelowBar_Is21px()
         {
