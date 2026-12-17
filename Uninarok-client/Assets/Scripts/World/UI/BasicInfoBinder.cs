@@ -85,6 +85,9 @@ namespace Uninarok.World.UI
         internal BasicInfoModel Model => _model;
         internal BasicInfoView View => _view;
 
+        // SPEC-0031 FR-27: o bloco de informações básicas e menus, em coordenadas do painel; vazio antes do Start.
+        internal Rect Block => _view != null ? _view.Block : default;
+
         void OnEnable()
         {
             _action = _testSources ? _testAction : Input != null && Input.Actions != null ? Input.Actions.FindAction(ActionName) : null;

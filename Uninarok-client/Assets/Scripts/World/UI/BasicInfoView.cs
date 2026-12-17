@@ -57,6 +57,9 @@ namespace Uninarok.World.UI
         long _shownHp, _shownMaxHp, _shownSp, _shownMaxSp, _shownWeight, _shownMaxWeight, _shownZeny;
         int _shownBaseLevel, _shownJobLevel, _shownBaseExp, _shownJobExp;
 
+        /// <summary>O bloco da janela e dos menus em coordenadas do painel (SPEC-0031 FR-27).</summary>
+        internal Rect Block => _block.worldBound;
+
         public BasicInfoView(UiRoot root, BasicInfoSkin skin, StyleSheet style, VisualTreeAsset tree)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));

@@ -8,10 +8,72 @@ namespace Uninarok.World.Tests
     // Convenção de Slot: top é a base do bloco de informações básicas quando ele está sobre a coluna, senão 0.
     // Primeiro lugar em (4, top + 4); passo de 39 em y; cabem as janelas com y + 37 <= panelHeight; o resto vai para a
     // coluna seguinte, 153 px à direita, recomeçando em top + 4.
-    [Ignore("pending T15.2")]
     public sealed class PartyMiniLayoutTests
     {
         const float Step = 39f, ColumnStep = 153f, Height = 37f;
+
+        // O registro em memória: sem PlayerPrefs, sem UI.
+        sealed class Memory
+        {
+            public readonly System.Collections.Generic.Dictionary<string, string> Texts =
+                new System.Collections.Generic.Dictionary<string, string>();
+
+            public PartyMiniPrefs Prefs() => new PartyMiniPrefs(
+                key => Texts.TryGetValue(key, out string v) ? v : string.Empty,
+                (key, value) => Texts[key] = value);
+        }
+
+        [Test]
+        public void Prefs_AddRemove_RoundTripsPerOwnCharId()
+        {
+            var memory = new Memory();
+            var prefs = memory.Prefs();
+            prefs.Load(7);
+            prefs.Add(150001, new Vector2(10f, 20.5f));
+            prefs.Add(150002, new Vector2(3f, 4f));
+            prefs.Remove(150002);
+
+            var again = memory.Prefs();
+            again.Load(7);
+            Assert.IsTrue(again.Contains(150001));
+            Assert.IsFalse(again.Contains(150002));
+            Assert.IsTrue(again.TryLoad("150001", out Vector2 position));
+            Assert.AreEqual(new Vector2(10f, 20.5f), position);
+            Assert.IsTrue(memory.Texts.ContainsKey("Uninarok.party.mini.7"));
+            Assert.IsTrue(memory.Texts["Uninarok.party.mini.7"].StartsWith("["));
+
+            var other = memory.Prefs();
+            other.Load(8);
+            Assert.IsFalse(other.Contains(150001));
+        }
+
+        [Test]
+        public void Prefs_Save_UpdatesRegisteredOnly()
+        {
+            var prefs = new Memory().Prefs();
+            prefs.Load(1);
+            prefs.Add(5, Vector2.zero);
+            prefs.Save("5", new Vector2(9f, 9f));
+            prefs.Save("6", new Vector2(1f, 1f));
+
+            Assert.IsTrue(prefs.TryLoad("5", out Vector2 position));
+            Assert.AreEqual(new Vector2(9f, 9f), position);
+            Assert.IsFalse(prefs.Contains(6));
+        }
+
+        [Test]
+        public void Prefs_UnreadableText_BecomesEmptyListWithWarning()
+        {
+            var memory = new Memory();
+            memory.Texts["Uninarok.party.mini.1"] = "isto não é json {";
+            var prefs = memory.Prefs();
+
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[PartyMini\]"));
+            prefs.Load(1);
+
+            Assert.IsFalse(prefs.TryLoad("1", out _));
+            Assert.IsFalse(prefs.Contains(1));
+        }
 
         [Test]
         public void Slot_First_IsAtFourAndFour_WhenBlockIsNotOverTheColumn()

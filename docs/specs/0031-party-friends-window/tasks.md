@@ -222,7 +222,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T15.1** [core] Escrever `PartyMiniLayoutTests` (posição inicial x 4, y = base do bloco + 4 quando sobre a coluna, senão 4; passo de 39; próxima coluna a cada 153; sem sobrepor; ordem da lista) e o esqueleto de `PartyMiniLayout.Slot`, com `[Ignore("pending T15.2")]`. (FR-27)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
-- [ ] **T15.2** [core] Implementar `PartyMiniLayout.Slot` e `PartyMiniPrefs` (`IWindowPositionStore`, JSON `[{charId, x, y}]` na chave `Uninarok.party.mini.<CharId próprio>`; texto ilegível vira lista vazia com `LogWarning`); expor `BasicInfoBinder.Block` (`internal Rect`); remover os `Ignore`. (FR-25, FR-27)
+- [x] **T15.2** [core] Implementar `PartyMiniLayout.Slot` e `PartyMiniPrefs` (`IWindowPositionStore`, JSON `[{charId, x, y}]` na chave `Uninarok.party.mini.<CharId próprio>`; texto ilegível vira lista vazia com `LogWarning`); expor `BasicInfoBinder.Block` (`internal Rect`); remover os `Ignore`. (FR-25, FR-27)
   *Done when:* `PartyMiniLayoutTests` passa, incluindo o caso de JSON ilegível.
 
 - [ ] **T15.3** [core] Criar `PartyMini.uxml` (151 x 37, `PartyJobIcon` em (5, 6), "Lv.N Nome" em x 35, y 5, com reticências, barra 64x5 em (35, 26); filhos sem ponteiro) e `PartyMiniWindows` na `HudLayer` com `ui-blocks-world`, escondidas fora de jogo: `Add` sem duplicar, `Remove` apaga o registro, sair do grupo tira as janelas sem apagar o registro, membro que sai tira a sua, trocar de personagem recarrega pelo `CharId` novo; `Refresh` no `LateUpdate` do `PartyBinder`; offline fica na tela, cinza. Criar `PartyMiniPlayTests` (adicionar, sem duplicar, remover, sair, persistência, offline). (FR-24, FR-25, FR-26)
