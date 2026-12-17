@@ -66,7 +66,7 @@
 
 ## Fase 3: Vídeo, câmera, tremor e barra de HP
 
-- [ ] **T3.1** [core] Escrever `VideoModelTests` e `RoCameraFarZoomTests` com `[Ignore]` (plan §6). (FR-10, FR-11, FR-13)
+- [x] **T3.1** [core] Escrever `VideoModelTests` e `RoCameraFarZoomTests` com `[Ignore]` (plan §6). (FR-10, FR-11, FR-13)
   *Done when:* os dois arquivos existem, compilam e os casos aparecem como ignorados.
 
 - [ ] **T3.2** [core] Criar `IScreenDriver`, `IVideoPrefs` e `VideoModel` (plan §4.5), com prazo de confirmação injetável (padrão 15 s, tempo não escalado). Retirar o `Ignore` de `VideoModelTests`. (FR-11, FR-13)
