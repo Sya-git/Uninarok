@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Uninarok.UI;
 using Uninarok.Networking.Packets;
 using Uninarok.Networking.Packets.In.Map;
 using Uninarok.World.UI;
@@ -163,6 +164,84 @@ namespace Uninarok.World.PlayTests
             yield return Click("char-select");
             Assert.AreEqual(1, _rig.Client.SentCount(PacketIds.RESTART), "selecionar personagem");
             Assert.IsFalse(_view.Shown);
+        }
+
+        // Um UiRoot (com os diálogos) e o UiWorldBinder sobre o mesmo mundo; o binder liga as respostas de sair (FR-4, FR-5).
+        UIDocument BindBinder(out UiRoot root, System.Collections.Generic.List<Object> created)
+        {
+            var go = new GameObject("UI Root");
+            created.Add(go);
+            go.SetActive(false);
+            var document = go.AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/GamePanelSettings.asset");
+            document.sortingOrder = 2;
+            root = go.AddComponent<UiRoot>();
+            var settings = ScriptableObject.CreateInstance<UiSettings>();
+            created.Add(settings);
+            root.settings = settings;
+            root.windowStyles = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Window.uss");
+            root.dialogTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/Dialog.uxml");
+            root.contextMenuTree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/Window/ContextMenu.uxml");
+            go.SetActive(true);
+
+            var binderGo = new GameObject("Binder");
+            created.Add(binderGo);
+            binderGo.SetActive(false);
+            var binder = binderGo.AddComponent<UiWorldBinder>();
+            binder.Root = root;
+            binder.World = _rig.World;
+            binderGo.SetActive(true);
+            return document;
+        }
+
+        static bool HasLabel(UIDocument document, string text)
+        {
+            bool found = false;
+            document.rootVisualElement.Query<Label>().ForEach(l => found |= l.text == text);
+            return found;
+        }
+
+        [UnityTest]
+        public IEnumerator LeaveRefused_ShowsTheWarning_AndTheGameKeepsRunning()
+        {
+            var created = new System.Collections.Generic.List<Object>();
+            var document = BindBinder(out var root, created);
+            yield return EnterGame();
+
+            // 0x018B com resultado 1: o servidor recusa sair (FR-5).
+            _rig.Client.Deliver(new DISCONNECT_ACK(new byte[] { 1, 0 }));
+            yield return Frames();
+
+            Assert.IsTrue(root.Dialogs.IsOpen, "a recusa abre o aviso");
+            Assert.IsTrue(HasLabel(document, "Espere alguns segundos depois de lutar para sair."), "texto exato do aviso");
+            root.Dialogs.CloseAll();
+            foreach (var o in created) Object.Destroy(o);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator QuitAccepted_RunsGameQuit_WithoutConfirmation()
+        {
+            var created = new System.Collections.Generic.List<Object>();
+            var document = BindBinder(out var root, created);
+            yield return EnterGame();
+            int quits = 0;
+            GameQuit.Override = () => quits++;
+            try
+            {
+                // 0x018B com resultado 0: o servidor aceita sair (FR-4).
+                _rig.Client.Deliver(new DISCONNECT_ACK(new byte[] { 0, 0 }));
+                yield return Frames();
+
+                Assert.AreEqual(1, quits, "o aceite fecha o aplicativo");
+                Assert.IsFalse(root.Dialogs.IsOpen, "sem confirmação");
+            }
+            finally
+            {
+                GameQuit.Override = null;
+                foreach (var o in created) Object.Destroy(o);
+            }
+            yield return null;
         }
     }
 }
