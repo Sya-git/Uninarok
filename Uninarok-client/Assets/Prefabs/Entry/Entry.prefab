@@ -465,6 +465,7 @@ GameObject:
   - component: {fileID: 1115822696227883459}
   - component: {fileID: 2962992306462066026}
   - component: {fileID: 5711670794045022952}
+  - component: {fileID: 3399700742913347891}
   m_Layer: 0
   m_Name: UI Root
   m_TagString: Untagged
@@ -782,6 +783,21 @@ MonoBehaviour:
   ContactsTree: {fileID: 9197481963319205126, guid: a7fae779ce9de234496ad1767d4a9459, type: 3}
   MiniTree: {fileID: 9197481963319205126, guid: d226fb3be11c1484fbe822d716119822, type: 3}
   BasicInfo: {fileID: 2962992306462066026}
+--- !u!114 &3399700742913347891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9115160951793848006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10419eb0473433b4cb0d473de64462c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Uninarok.World.UI::Uninarok.World.UI.GameOptionsBinder
+  World: {fileID: 6985866249090792734}
+  Root: {fileID: 3765908307240943278}
+  Ui: {fileID: 9179686401199735370}
 --- !u!1001 &7122307861016993572
 PrefabInstance:
   m_ObjectHideFlags: 0

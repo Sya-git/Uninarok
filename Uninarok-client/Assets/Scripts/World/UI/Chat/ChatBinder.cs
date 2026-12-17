@@ -161,18 +161,7 @@ namespace Uninarok.World.UI.Chat
         {
             PlayerMenu.Add(100, target => new UiMenuItem("Conversa 1:1", () => WithName(target, OpenWhisper)));
             PlayerMenu.Add(200, target => new UiMenuItem("Bloquear", () => WithName(target, Block)));
-
-            // SPEC-0024 FR-13: o áudio guardado vale já no arranque, antes de existir sessão. Provisório até o GameOptionsBinder
-            // (plano §4.3), que assume o carregamento e a aplicação.
-            if (World != null)
-            {
-                World.Options.Load(new PlayerPrefsGameOptionsPrefs());
-                GameOptionsAudio.Apply(World.Options);
-                World.Options.Changed += OnGameOptionsChanged;
-            }
         }
-
-        void OnGameOptionsChanged() => GameOptionsAudio.Apply(World.Options);
 
         void Start()
         {
@@ -320,8 +309,6 @@ namespace Uninarok.World.UI.Chat
             if (Settings != null) session.Chat.UseJokeLines(Settings.FrostJokeLines, Settings.ScreamLines);
             if (Emotes != null)
                 session.Chat.UseEmotes(Array.ConvertAll(Emotes.Entries, e => (e.Type, e.Command, e.Aliases)));
-            // O mixer pode ignorar um volume escrito no Awake: reaplica o áudio ao ligar a sessão.
-            GameOptionsAudio.Apply(World.Options);
             session.Chat.UsePrefs(Prefs);
             session.Chat.UseCurrentTab(() => _tabs.Active);
             // FR-31: as ferramentas de dev ficam no objeto do mundo; este assembly não as conhece.
@@ -728,7 +715,6 @@ namespace Uninarok.World.UI.Chat
         void OnDestroy()
         {
             _destroyed = true;
-            if (World != null) World.Options.Changed -= OnGameOptionsChanged;
             // O que ainda está carregando é solto pelo próprio Completed.
             if (!Pending(_messageLoad)) Release(ref _messageLoad);
             if (!Pending(_itemLoad)) ReleaseItems();
