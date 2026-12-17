@@ -31,6 +31,8 @@ namespace Uninarok.World.View
         public SkillSettings Skills;
         /// <summary><c>sprite_unit.mat</c>.</summary>
         public Material UnitMaterial;
+        /// <summary>As opções de jogo e de áudio (SPEC-0024 FR-13); existem antes de qualquer <c>Awake</c>.</summary>
+        public readonly GameOptions Options = new GameOptions();
         [Tooltip("Configurações dos efeitos (SPEC-0012); sem elas nenhum efeito é desenhado.")]
         public EffectSettings Effects;
 
@@ -139,6 +141,7 @@ namespace Uninarok.World.View
             Clock = new ServerClock(clock);
             // Before this component listens: the session ends the old world first.
             Session = new WorldSession(client, flow, Clock, Settings);
+            Session.UseOptions(Options);
             if (Combat != null)
             {
                 Session.UseCombat(Combat);

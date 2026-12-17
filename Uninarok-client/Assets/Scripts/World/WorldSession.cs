@@ -192,6 +192,12 @@ namespace Uninarok.World
         /// <summary>The own character's attacks and pickups (SPEC-0011 FR-2, FR-3, FR-10).</summary>
         public OwnCombat Combat { get; }
 
+        /// <summary>As opções de jogo e de áudio (SPEC-0024 FR-13); a mesma instância do <c>WorldBootstrap</c>, nula até <see cref="UseOptions"/>.</summary>
+        public GameOptions Options { get; private set; }
+
+        /// <summary>Liga a sessão às opções do jogo (SPEC-0024 plano §4.3); quem aplica cada opção as lê por aqui.</summary>
+        public void UseOptions(GameOptions options) => Options = options ?? throw new ArgumentNullException(nameof(options));
+
         /// <summary>The own character's death prompt (SPEC-0011 FR-8), without its view.</summary>
         public RestartPrompt Restart { get; }
 

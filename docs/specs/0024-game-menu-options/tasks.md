@@ -52,7 +52,7 @@
 - [x] **T2.2** [quick] Criar os enums `SoundChannel` (em `Audio/Data/`), `GameOption` e a interface `IGameOptionsPrefs`, com os valores do plan §4.3 e §4.4. (FR-8, FR-12)
   *Done when:* os enums têm exatamente os membros do plan, na ordem dele, e o projeto compila.
 
-- [ ] **T2.3** [core] Criar `GameOptions` (padrões, `Toggle`, `Set`, faixa 0-127 presa, `Changed`, `ResetGame`, `ResetAudio`), `PlayerPrefsGameOptionsPrefs` (prefixo `Uninarok.Options.`, migração de `Uninarok.chat.*`, valor ilegível volta ao padrão com `LogWarning`), o campo `WorldBootstrap.Options` e `WorldSession.UseOptions` (plan §4.3, D10). Retirar o `Ignore` de `GameOptionsTests`. (FR-8, FR-9, FR-10, FR-12, FR-13)
+- [x] **T2.3** [core] Criar `GameOptions` (padrões, `Toggle`, `Set`, faixa 0-127 presa, `Changed`, `ResetGame`, `ResetAudio`), `PlayerPrefsGameOptionsPrefs` (prefixo `Uninarok.Options.`, migração de `Uninarok.chat.*`, valor ilegível volta ao padrão com `LogWarning`), o campo `WorldBootstrap.Options` e `WorldSession.UseOptions` (plan §4.3, D10). Retirar o `Ignore` de `GameOptionsTests`. (FR-8, FR-9, FR-10, FR-12, FR-13)
   *Done when:* `GameOptionsTests` passa, incluindo migração e leitura de chave ilegível.
 
 - [ ] **T2.4** [core] Criar `SoundSystem.SetChannel(channel, on, volume01)` para os seis canais (plan §4.4), mantendo `SetSfx` até T2.5. Criar `AudioChannelsTests` em `Uninarok.Audio.PlayTests`, com `FakeSoundCentre`. (FR-12)
