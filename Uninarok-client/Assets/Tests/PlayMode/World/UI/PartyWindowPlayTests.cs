@@ -54,6 +54,34 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual("Amigos (1/40)", Title);
         }
 
+        // FR-1, FR-17, FR-23 (T17.1): título com as peças azuis (17 px) e fechar em texto, sem imagem.
+        [UnityTest]
+        public IEnumerator Title_PartyWindow_HasTheBluePieces_AndTextButtons()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            var skin = Load<PartySkin>("Assets/Data/UI/PartySkin.asset");
+            Assert.IsNotNull(skin.TitleLeft, "PartySkin.TitleLeft atribuída");
+
+            VisualElement bar = PartyWindow.Q("window-title-bar");
+            Assert.AreEqual(skin.TitleMid.rect.height, bar.resolvedStyle.height, 0.5f);
+            Assert.AreEqual(17f, bar.resolvedStyle.height, 0.5f);
+            Assert.AreSame(skin.TitleLeft, bar.Q("piece-left").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(skin.TitleMid, bar.Q("piece-mid").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(skin.TitleRight, bar.Q("piece-right").resolvedStyle.backgroundImage.sprite);
+
+            foreach (string name in new[] { "window-close", "window-minimize" })
+            {
+                Button button = PartyWindow.Q<Button>(name);
+                Background image = button.resolvedStyle.backgroundImage;
+                Assert.IsTrue(image.sprite == null && image.texture == null && image.vectorImage == null, $"{name} sem imagem");
+                Assert.IsTrue(button.ClassListContains("ui-window__button--text"), name);
+                Assert.IsFalse(button.ClassListContains("ui-window__button--skinned"), name);
+            }
+            Assert.AreEqual("X", PartyWindow.Q<Button>("window-close").text);
+            Assert.AreEqual("-", PartyWindow.Q<Button>("window-minimize").text);
+        }
+
         // ---- moldura (FR-1, FR-11) ----
 
         [UnityTest]

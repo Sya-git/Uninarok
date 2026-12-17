@@ -269,7 +269,8 @@ namespace Uninarok.World.UI.Social
         void CreateWindow(UiWindowManager windows)
         {
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
-            _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window, ContactsTree, Chat);
+            _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window, ContactsTree, Chat,
+                PartySkin.TitleStyleOf(Skin));
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
             _view.BindCreate((name, pickup, share) => World.Session?.Party.Create(name, pickup, share) ?? false);
             _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig, ToggleContacts,

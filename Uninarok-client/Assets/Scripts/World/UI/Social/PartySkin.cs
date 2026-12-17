@@ -25,7 +25,7 @@ namespace Uninarok.World.UI.Social
 
     // SPEC-0031 FR-1, FR-18, FR-19, FR-21, FR-22; PLAN-0031 4.8. Peças de imagem da janela de grupo e amigos, vindas de
     // texture/유저인터페이스/ do cliente original. Gerado por RoPartySkinImporter (Data/UI/PartySkin.asset), nunca editado
-    // à mão. Peça nula: vale o estilo do Party.uss. Título, fechar e minimizar vêm do UiSkin.
+    // à mão. Peça nula: vale o estilo do Party.uss. O ícone do título, o rodapé e as imagens de fechar e minimizar vêm do UiSkin.
     public sealed class PartySkin : ScriptableObject
     {
         // Ícones por classe (renewalparty/icon_jobs_*), só das classes que o cliente tem.
@@ -42,6 +42,14 @@ namespace Uninarok.World.UI.Social
         public Sprite FriendArtBottom;
         public Sprite MiniBackground;
 
+        // Título azul (titlebar_*, 17 px) e fundo da barra de botões (btnbar_*, 21 px); PLAN-0031 4.12.
+        public Sprite TitleLeft;
+        public Sprite TitleMid;
+        public Sprite TitleRight;
+        public Sprite BarLeft;
+        public Sprite BarMid;
+        public Sprite BarRight;
+
         // Barra de botões (PLAN-0031 4.5).
         public PartyButtonArt Agency;       // mesbtn_partymaster_01
         public PartyButtonArt Leaf;         // mesbtn_01
@@ -57,6 +65,14 @@ namespace Uninarok.World.UI.Social
 
         Dictionary<int, PartyJobArt> _jobs;
         PartyJobArt[] _indexed;   // o importador troca o array: o dicionário é refeito
+
+        // O título azul e os botões em texto das janelas de grupo; sem as três peças (ou sem skin), nulo e a janela fica como
+        // as outras (PLAN-0031 4.12).
+        public static Uninarok.UI.UiTitleStyle TitleStyleOf(PartySkin skin)
+        {
+            if (skin == null || skin.TitleLeft == null || skin.TitleMid == null || skin.TitleRight == null) return null;
+            return new Uninarok.UI.UiTitleStyle(skin.TitleLeft, skin.TitleMid, skin.TitleRight, true);
+        }
 
         public bool TryGetJob(int job, out PartyJobArt art)
         {

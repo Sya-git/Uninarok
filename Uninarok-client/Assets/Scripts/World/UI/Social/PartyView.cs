@@ -79,7 +79,7 @@ namespace Uninarok.World.UI.Social
             _rowTree = rowTree;
             _openWhisper = openWhisper;
 
-            Window = new UiWindow(WindowId, "Party", root.Skin);
+            Window = new UiWindow(WindowId, "Party", root.Skin, PartySkin.TitleStyleOf(skin));
             Window.AddToClassList("party-window");
             if (style != null) Window.styleSheets.Add(style);
 

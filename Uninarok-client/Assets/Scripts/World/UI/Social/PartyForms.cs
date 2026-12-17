@@ -23,6 +23,7 @@ namespace Uninarok.World.UI.Social
         readonly UiWindow _partyWindow;
         readonly VisualTreeAsset _contactsTree;
         readonly ChatBinder _chat;
+        readonly UiTitleStyle _titleStyle;
 
         UiWindow _contacts;
         Toggle _contactsStranger, _contactsContact, _contactsNotify;
@@ -39,8 +40,9 @@ namespace Uninarok.World.UI.Social
 
         // party: o grupo da sessão atual, ou null sem sessão. partyWindow: a janela de grupo, onde "Configurar Grupo" encosta.
         public PartyForms(UiRoot root, VisualTreeAsset configTree, StyleSheet style,
-            Func<OwnParty> party, UiWindow partyWindow, VisualTreeAsset contactsTree = null, ChatBinder chat = null)
+            Func<OwnParty> party, UiWindow partyWindow, VisualTreeAsset contactsTree = null, ChatBinder chat = null, UiTitleStyle titleStyle = null)
         {
+            _titleStyle = titleStyle;
             _contactsTree = contactsTree;
             _chat = chat;
             _root = root;
@@ -135,7 +137,7 @@ namespace Uninarok.World.UI.Social
 
         void CreateConfig()
         {
-            _config = new UiWindow("party.config", "Configurar Grupo", _root.Skin);
+            _config = new UiWindow("party.config", "Configurar Grupo", _root.Skin, _titleStyle);
             _config.AddToClassList("party-form-window");
             _config.AddToClassList("party-config-window");
             if (_style != null) _config.styleSheets.Add(_style);
@@ -158,7 +160,7 @@ namespace Uninarok.World.UI.Social
         // Cada marca vale na hora, pelas propriedades do chat (plan 4.11).
         void CreateContacts()
         {
-            _contacts = new UiWindow("party.contacts", "Configurar Contatos", _root.Skin);
+            _contacts = new UiWindow("party.contacts", "Configurar Contatos", _root.Skin, _titleStyle);
             _contacts.AddToClassList("party-form-window");
             if (_style != null) _contacts.styleSheets.Add(_style);
 

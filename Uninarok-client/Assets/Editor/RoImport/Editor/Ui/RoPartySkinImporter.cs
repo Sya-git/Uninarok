@@ -39,6 +39,12 @@ namespace Uninarok.RoImport.Editor.Ui
             (RenewalFolder + "img_friend1.bmp", (skin, sprite) => skin.FriendArtTop = sprite),
             (RenewalFolder + "img_friend2.bmp", (skin, sprite) => skin.FriendArtBottom = sprite),
             (RenewalFolder + "img_partymini_bg.tga", (skin, sprite) => skin.MiniBackground = sprite),
+            (BasicFolder + "titlebar_left.bmp", (skin, sprite) => skin.TitleLeft = sprite),
+            (BasicFolder + "titlebar_mid.bmp", (skin, sprite) => skin.TitleMid = sprite),
+            (BasicFolder + "titlebar_right.bmp", (skin, sprite) => skin.TitleRight = sprite),
+            (BasicFolder + "btnbar_left.bmp", (skin, sprite) => skin.BarLeft = sprite),
+            (BasicFolder + "btnbar_mid.bmp", (skin, sprite) => skin.BarMid = sprite),
+            (BasicFolder + "btnbar_right.bmp", (skin, sprite) => skin.BarRight = sprite),
         };
 
         // Botões: nome base (sem estado nem extensão) e destino no skin.

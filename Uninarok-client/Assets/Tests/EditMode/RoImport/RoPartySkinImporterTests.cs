@@ -38,6 +38,12 @@ namespace Uninarok.RoImport.Tests
             ("FriendArtTop", s => s.FriendArtTop, Renewal + "img_friend1.bmp"),
             ("FriendArtBottom", s => s.FriendArtBottom, Renewal + "img_friend2.bmp"),
             ("MiniBackground", s => s.MiniBackground, Renewal + "img_partymini_bg.tga"),
+            ("TitleLeft", s => s.TitleLeft, Basic + "titlebar_left.bmp"),
+            ("TitleMid", s => s.TitleMid, Basic + "titlebar_mid.bmp"),
+            ("TitleRight", s => s.TitleRight, Basic + "titlebar_right.bmp"),
+            ("BarLeft", s => s.BarLeft, Basic + "btnbar_left.bmp"),
+            ("BarMid", s => s.BarMid, Basic + "btnbar_mid.bmp"),
+            ("BarRight", s => s.BarRight, Basic + "btnbar_right.bmp"),
         };
 
         static readonly string[] Buttons =
