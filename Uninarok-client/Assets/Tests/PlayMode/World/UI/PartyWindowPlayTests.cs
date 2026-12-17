@@ -496,8 +496,6 @@ namespace Uninarok.World.PlayTests
 
             UiWindow config = _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
             UiWindow contacts = _partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts");
-            // O "-" nasce escondido (T18.9 o mostra); aqui ele é exibido para ter medida resolvida.
-            PartyWindow.ShowMinimize = true;
             yield return Frames(3);
             AssertCircle(PartyWindow.Q<Button>("window-close"), "X de grupo");
             AssertCircle(PartyWindow.Q<Button>("window-minimize"), "- de grupo");
@@ -535,7 +533,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1: o "-" só existe na janela de grupo; o clique deixa só o título e o seguinte restaura; não é gravado.
-        [Ignore("pending T18.9")]
         [UnityTest]
         public IEnumerator Minimize_CollapsesToTitleAndRestores()
         {

@@ -83,6 +83,10 @@ namespace Uninarok.World.UI.Social
             Window.AddToClassList("party-window");
             if (style != null) Window.styleSheets.Add(style);
 
+            // FR-1: o "-" recolhe a janela até o título; o estado não é gravado (sem PartyPrefs).
+            Window.ShowMinimize = true;
+            Window.MinimizeClicked += () => Window.Collapsed = !Window.Collapsed;
+
             TemplateContainer template = windowTree.CloneTree();
             _body = template.Q("party-body");
             VisualElement footer = template.Q("party-footer");
