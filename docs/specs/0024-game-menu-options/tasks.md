@@ -35,7 +35,7 @@
 - [x] **T1.5** [critical] Em `NetworkFlow`, implementar `RequestCharacterSelect`, `RequestQuit` e `RequestStandingResurrection` (só em `InGame`, senão `Reject` com log de aviso); a volta à seleção (`Disconnect`, `DeactivateManager`, `Activate`, `ReturningToCharacters = true`, `ConnectingToChar`, `Connect` no `CharacterServer`); `LeaveRefused`, `QuitAccepted` depois de `Disconnect`; descarte do fechamento do mapa vindo do servidor depois do `Disconnect` nosso (plan §4.2). Retirar o `Ignore` de T1.3. (FR-3, FR-4, FR-5)
   *Done when:* `NetworkFlowLeaveTests` passa inteiro: volta à seleção chega a `CharSelection` com `ReturningToCharacters`; `0x018B` 1 deixa `InGame`; `0x018B` 0 dispara `QuitAccepted`; pedido fora de `InGame` é recusado.
 
-- [ ] **T1.6** [core] Em `FrontScreens.For(state, mapReady, returning)`, `ConnectingToChar` com `returning` mostra `Loading`, não a lista de servidores; `FrontController` passa `_flow.ReturningToCharacters` (plan §3, §4.2, D5). (FR-3)
+- [x] **T1.6** [core] Em `FrontScreens.For(state, mapReady, returning)`, `ConnectingToChar` com `returning` mostra `Loading`, não a lista de servidores; `FrontController` passa `_flow.ReturningToCharacters` (plan §3, §4.2, D5). (FR-3)
   *Done when:* `FrontScreensTests` (criado aqui) passa: `ConnectingToChar` com `returning = true` dá `Loading`; com `false` mantém o comportamento atual.
 
 - [ ] **T1.7** [core] Escrever `OwnLeaveTests` com `[Ignore("pending T1.8")]` (plan §6): `CanResurrect` com cada id da cadeia (7621, 6293, 6316), sem item e vivo; `ResurrectInPlace` envia 0x0292. (FR-7)

@@ -7,12 +7,15 @@ namespace Uninarok.Front
 
     public static class FrontScreens
     {
-        public static FrontScreen For(FlowState state, bool mapReady)
+        // SPEC-0024 FR-3: ao voltar à seleção de personagens, ConnectingToChar mostra o carregamento
+        // (a lista de servidores piscaria).
+        public static FrontScreen For(FlowState state, bool mapReady, bool returning = false)
         {
             switch (state)
             {
-                case FlowState.ServerSelection:
                 case FlowState.ConnectingToChar:
+                    return returning ? FrontScreen.Loading : FrontScreen.ServerList;
+                case FlowState.ServerSelection:
                     return FrontScreen.ServerList;
                 case FlowState.CharSelection:
                 case FlowState.CreatingCharacter:

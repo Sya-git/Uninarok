@@ -242,7 +242,7 @@ namespace Uninarok.Front
                 _wasMapReady = mapReady;
                 _wasDevDriving = devDriving;
                 // FR-20: o auto-login de dev pula as telas.
-                Show(devDriving ? FrontScreen.None : FrontScreens.For(_flow.State, mapReady));
+                Show(devDriving ? FrontScreen.None : FrontScreens.For(_flow.State, mapReady, _flow.ReturningToCharacters));
                 UpdateFailureNotice();
             }
 
