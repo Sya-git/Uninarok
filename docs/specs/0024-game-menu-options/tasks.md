@@ -23,7 +23,7 @@
 - [x] **T1.1** [quick] Escrever os testes de bytes dos quatro pacotes (`QuitGamePacketTests`, `StandingResurrectionPacketTests`, `RestartAckPacketTests`, `DisconnectAckPacketTests`) com `[Ignore("pending T1.2")]` (plan §4.1, §6). (FR-3, FR-4, FR-5, FR-7)
   *Done when:* os quatro arquivos existem em `Tests/EditMode/Networking/` e aparecem como ignorados, com o motivo.
 
-- [ ] **T1.2** [quick] Criar `QUIT_GAME` (0x018A), `STANDING_RESURRECTION` (0x0292), `RESTART_ACK` (0x00B3), `DISCONNECT_ACK` (0x018B), as constantes em `PacketIds` e `RESTART.CharacterSelect = 1`; retirar o `Ignore` de T1.1. Na mesma tarefa, as quatro páginas em `Packets/`, a linha de cada pacote em `INDEX.md` e `RESTART.md` sem o "não enviado" do tipo 1 (plan §3, §4.1, §7). Conferir 0x0292 e 0x018B contra `packets_shuffle_main.h` antes de marcar `Verificado`. (FR-3, FR-4, FR-5, FR-7)
+- [x] **T1.2** [quick] Criar `QUIT_GAME` (0x018A), `STANDING_RESURRECTION` (0x0292), `RESTART_ACK` (0x00B3), `DISCONNECT_ACK` (0x018B), as constantes em `PacketIds` e `RESTART.CharacterSelect = 1`; retirar o `Ignore` de T1.1. Na mesma tarefa, as quatro páginas em `Packets/`, a linha de cada pacote em `INDEX.md` e `RESTART.md` sem o "não enviado" do tipo 1 (plan §3, §4.1, §7). Conferir 0x0292 e 0x018B contra `packets_shuffle_main.h` antes de marcar `Verificado`. (FR-3, FR-4, FR-5, FR-7)
   *Done when:* os quatro testes de T1.1 passam; `INDEX.md` lista os quatro pacotes; as páginas trazem `Verificado` só depois da conferência.
 
 - [ ] **T1.3** [core] Escrever `NetworkFlowLeaveTests` com `[Ignore("pending T1.5")]` (plan §6), com os casos de volta à seleção, recusa e saída. (FR-3, FR-4, FR-5)

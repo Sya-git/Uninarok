@@ -73,6 +73,7 @@ namespace Uninarok.Networking.Packets
         public const ushort DROP_ITEM_ACK = 0x00AF;                  // in
         public const ushort PARAMETER_CHANGE = 0x00B0;               // in
         public const ushort RESTART = 0x00B2;                        // out
+        public const ushort RESTART_ACK = 0x00B3;                    // in
         public const ushort NPC_DIALOG_TEXT = 0x00B4;                // in
         public const ushort NPC_DIALOG_NEXT = 0x00B5;                // in
         public const ushort NPC_DIALOG_CLOSE = 0x00B6;               // in
@@ -139,6 +140,8 @@ namespace Uninarok.Networking.Packets
         public const ushort IDENTIFY_LIST = 0x0177;                  // in
         public const ushort IDENTIFY_SELECT = 0x0178;                 // out
         public const ushort IDENTIFY_ACK = 0x0179;                   // in
+        public const ushort QUIT_GAME = 0x018A;                      // out
+        public const ushort DISCONNECT_ACK = 0x018B;                 // in
         public const ushort STORAGE_CLOSE_REQUEST = 0x0193;          // out
         public const ushort STATUS_CHANGE_END = 0x0196;              // in
         public const ushort NPC_ILLUSTRATION = 0x01B3;               // in
@@ -153,6 +156,7 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_SLIDE = 0x01FF;                     // in
         public const ushort MAP_ENTRY_ACCEPTANCE = 0x0283;           // in
         public const ushort TABLE_MESSAGE = 0x0291;                   // in
+        public const ushort STANDING_RESURRECTION = 0x0292;           // out
         public const ushort COLOR_MESSAGE = 0x02C1;                  // in
         public const ushort TABLE_MESSAGE_TEXT = 0x02C2;              // in
         public const ushort PARTY_INVITE_BY_NAME = 0x02C4;           // out
