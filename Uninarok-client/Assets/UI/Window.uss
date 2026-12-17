@@ -97,14 +97,19 @@
     font-size: 12px;
     -unity-font-style: bold;
     color: rgb(0, 0, 0);
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
-    border-radius: 0;
+    background-color: rgb(232, 238, 250);
+    /* Círculo azul-escuro de 1 px em volta do X e do "-" (T18.8); raio 7 px em caixa de 13 px. */
+    border-width: 1px;
+    border-color: rgb(40, 70, 150);
+    border-radius: 7px;
+    padding: 0;
+    margin: 0;
     -unity-text-align: middle-center;
 }
 
 .ui-window__button--text:hover {
     color: rgb(0, 40, 120);
+    background-color: rgb(246, 249, 255);
 }
 
 /* Slot e botão (UiSkin.ApplySlot e UiSkin.ApplyButton), com o quadro simples de quando falta a imagem. */

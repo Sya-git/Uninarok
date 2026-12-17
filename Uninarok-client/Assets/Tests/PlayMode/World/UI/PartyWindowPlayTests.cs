@@ -483,7 +483,6 @@ namespace Uninarok.World.PlayTests
         }
 
         // FR-1, FR-17, FR-23: X e "-" em círculo de 13 px com borda azul-escura; as outras janelas ficam como estão.
-        [Ignore("pending T18.8")]
         [UnityTest]
         public IEnumerator TitleButtons_AreCircles()
         {
@@ -497,6 +496,9 @@ namespace Uninarok.World.PlayTests
 
             UiWindow config = _partyRoot.HudLayer.parent.Q<UiWindow>("party.config");
             UiWindow contacts = _partyRoot.HudLayer.parent.Q<UiWindow>("party.contacts");
+            // O "-" nasce escondido (T18.9 o mostra); aqui ele é exibido para ter medida resolvida.
+            PartyWindow.ShowMinimize = true;
+            yield return Frames(3);
             AssertCircle(PartyWindow.Q<Button>("window-close"), "X de grupo");
             AssertCircle(PartyWindow.Q<Button>("window-minimize"), "- de grupo");
             AssertCircle(config.Q<Button>("window-close"), "X de Configurar Grupo");
