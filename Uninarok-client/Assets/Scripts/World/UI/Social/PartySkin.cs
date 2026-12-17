@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Uninarok.World.UI.Social
@@ -12,51 +13,62 @@ namespace Uninarok.World.UI.Social
         public Sprite Dead;
     }
 
-    // SPEC-0031 FR-1; PLAN-0031 4.8. Peças de imagem da janela de grupo e amigos, vindas de
-    // texture/유저인터페이스/basic_interface/ do cliente original. Gerado por RoPartySkinImporter
-    // (Data/UI/PartySkin.asset), nunca editado à mão. Peça nula: vale o estilo do Party.uss. Título, fechar e minimizar
-    // vêm do UiSkin.
+    // Estados de um botão da barra (mesbtn_*). Disabled é nulo quando o cliente não tem a arte.
+    [Serializable]
+    public struct PartyButtonArt
+    {
+        public Sprite Normal;
+        public Sprite Over;
+        public Sprite Pressed;
+        public Sprite Disabled;
+    }
+
+    // SPEC-0031 FR-1, FR-18, FR-19, FR-21, FR-22; PLAN-0031 4.8. Peças de imagem da janela de grupo e amigos, vindas de
+    // texture/유저인터페이스/ do cliente original. Gerado por RoPartySkinImporter (Data/UI/PartySkin.asset), nunca editado
+    // à mão. Peça nula: vale o estilo do Party.uss. Título, fechar e minimizar vêm do UiSkin.
     public sealed class PartySkin : ScriptableObject
     {
-        // Marcas das linhas: líder do grupo, online e offline (grp_*).
-        public Sprite LeaderMark;
-        public Sprite OnlineMark;
-        public Sprite OfflineMark;
-
-        // Cadeado fechado (lock_dragwnd) e aberto (unlock_dragwnd).
-        public Sprite LockClosed;
-        public Sprite LockOpen;
-
-        // Abas do rodapé, com o texto embutido: não selecionada e selecionada.
-        public Sprite PartyTabOff;
-        public Sprite PartyTabOn;
-        public Sprite FriendTabOff;
-        public Sprite FriendTabOn;
-
-        // Botões de ação (mesbtn_*): normal, hover e pressionado.
-        public Sprite CreateNormal;
-        public Sprite CreateOver;
-        public Sprite CreatePressed;
-        public Sprite InviteNormal;
-        public Sprite InviteOver;
-        public Sprite InvitePressed;
-        public Sprite OptionsNormal;
-        public Sprite OptionsOver;
-        public Sprite OptionsPressed;
-        public Sprite LeaveNormal;
-        public Sprite LeaveOver;
-        public Sprite LeavePressed;
-
-        // Esqueleto da tabela nova (PLAN-0031 4.8), preenchido na T10.2.
+        // Ícones por classe (renewalparty/icon_jobs_*), só das classes que o cliente tem.
         public PartyJobArt[] Jobs;
+
+        // Coroa do líder e selos da linha de membro.
         public Sprite Crown;
         public Sprite BadgeMe;
         public Sprite BadgeOn;
         public Sprite BadgeOff;
+
+        // Porings do fundo da aba de amigos e fundo da mini-janela.
         public Sprite FriendArtTop;
         public Sprite FriendArtBottom;
         public Sprite MiniBackground;
 
-        public bool TryGetJob(int job, out PartyJobArt art) => throw new NotImplementedException();
+        // Barra de botões (PLAN-0031 4.5).
+        public PartyButtonArt Agency;       // mesbtn_partymaster_01
+        public PartyButtonArt Leaf;         // mesbtn_01
+        public PartyButtonArt PrivateChat;  // mesbtn_02
+        public PartyButtonArt Help;         // mesbtn_03
+        public PartyButtonArt Config;       // mesbtn_04
+        public PartyButtonArt Delete;       // mesbtn_05
+        public PartyButtonArt LockClosed;   // mesbtn_06
+        public PartyButtonArt LockOpen;     // mesbtn_07
+        public PartyButtonArt Leave;        // mesbtn_09
+        public PartyButtonArt Invite;       // mesbtn_010
+        public PartyButtonArt Sort;         // mesbtn_011
+
+        Dictionary<int, PartyJobArt> _jobs;
+        PartyJobArt[] _indexed;   // o importador troca o array: o dicionário é refeito
+
+        public bool TryGetJob(int job, out PartyJobArt art)
+        {
+            if (_jobs == null || _indexed != Jobs)
+            {
+                _indexed = Jobs;
+                _jobs = new Dictionary<int, PartyJobArt>();
+                if (Jobs != null)
+                    foreach (PartyJobArt entry in Jobs) _jobs[entry.Id] = entry;
+            }
+
+            return _jobs.TryGetValue(job, out art);
+        }
     }
 }

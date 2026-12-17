@@ -189,7 +189,7 @@ namespace Uninarok.World.UI.Social
                 row.Friend = null;
                 row.Name.text = member.Name;
                 row.Map.text = member.Map;
-                SetMark(row.Mark, member.Leader ? LeaderClass : null, _skin != null ? _skin.LeaderMark : null);
+                SetMark(row.Mark, member.Leader ? LeaderClass : null);
                 SetHp(row, member.CharId != (uint)own && member.MaxHp > 0, member.Hp, member.MaxHp);
             }
 
@@ -211,8 +211,7 @@ namespace Uninarok.World.UI.Social
                 row.Member = null;
                 row.Friend = friend;
                 row.Name.text = friend.Name;
-                SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass,
-                    _skin == null ? null : friend.Online ? _skin.OnlineMark : _skin.OfflineMark);
+                SetMark(row.Mark, friend.Online ? OnlineClass : OfflineClass);
                 // Na linha de amigo o Party.uss esconde o HP; o estilo posto pela aba de grupo sai.
                 row.Hp.style.display = StyleKeyword.Null;
             }
@@ -292,15 +291,13 @@ namespace Uninarok.World.UI.Social
             row.HpText.text = $"{hp}/{maxHp}";
         }
 
-        // state nulo: linha sem marca. Sem a imagem, vale a cor do Party.uss.
-        static void SetMark(VisualElement mark, string state, Sprite sprite)
+        // state nulo: linha sem marca. A cor vem do Party.uss.
+        static void SetMark(VisualElement mark, string state)
         {
             mark.EnableInClassList(LeaderClass, state == LeaderClass);
             mark.EnableInClassList(OnlineClass, state == OnlineClass);
             mark.EnableInClassList(OfflineClass, state == OfflineClass);
-            bool image = state != null && sprite != null;
-            mark.EnableInClassList(PlainMarkClass, state != null && !image);
-            mark.style.backgroundImage = image ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.Null);
+            mark.EnableInClassList(PlainMarkClass, state != null);
         }
 
         // ---- abas, cadeado e tamanho ----
@@ -309,27 +306,20 @@ namespace Uninarok.World.UI.Social
         {
             _partyTab.EnableInClassList("party-tab--selected", partyTab);
             _friendsTab.EnableInClassList("party-tab--selected", !partyTab);
-            if (_skin == null) return;
-
-            SetImage(_partyTab, partyTab ? _skin.PartyTabOn : _skin.PartyTabOff);
-            SetImage(_friendsTab, partyTab ? _skin.FriendTabOff : _skin.FriendTabOn);
         }
 
         void ApplySkin(VisualElement footer)
         {
-            if (_skin.PartyTabOff != null && _skin.PartyTabOn != null) _partyTab.RemoveFromClassList("party-tab--plain");
-            if (_skin.FriendTabOff != null && _skin.FriendTabOn != null) _friendsTab.RemoveFromClassList("party-tab--plain");
-            if (_skin.LockClosed != null && _skin.LockOpen != null)
+            if (_skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null)
                 footer.Q("party-lock").RemoveFromClassList("party-lock--plain");
 
-            SkinAction("party-create", _skin.CreateNormal, _skin.CreateOver, _skin.CreatePressed);
-            SkinAction("party-invite", _skin.InviteNormal, _skin.InviteOver, _skin.InvitePressed);
-            SkinAction("party-options", _skin.OptionsNormal, _skin.OptionsOver, _skin.OptionsPressed);
-            SkinAction("party-leave", _skin.LeaveNormal, _skin.LeaveOver, _skin.LeavePressed);
+            SkinAction("party-invite", _skin.Invite);
+            SkinAction("party-options", _skin.Config);
+            SkinAction("party-leave", _skin.Leave);
         }
 
-        void SkinAction(string name, Sprite normal, Sprite over, Sprite pressed) =>
-            UiSkin.ApplyStates(_actions.Q(name), "ui-button--skinned", normal, over, pressed);
+        void SkinAction(string name, PartyButtonArt art) =>
+            UiSkin.ApplyStates(_actions.Q(name), "ui-button--skinned", art.Normal, art.Over, art.Pressed);
 
         void ToggleLock(Button button)
         {
@@ -341,14 +331,9 @@ namespace Uninarok.World.UI.Social
         {
             bool locked = _prefs.Locked;
             button.EnableInClassList("party-lock--on", locked);
-            if (_skin != null && _skin.LockClosed != null && _skin.LockOpen != null)
-                SetImage(button, locked ? _skin.LockClosed : _skin.LockOpen);
-        }
-
-        // Sem a imagem, o elemento fica com o estilo do Party.uss.
-        static void SetImage(VisualElement element, Sprite sprite)
-        {
-            if (sprite != null && !element.ClassListContains("party-tab--plain")) element.style.backgroundImage = new StyleBackground(sprite);
+            // Sem as imagens, o botão fica com o estilo do Party.uss.
+            if (_skin != null && _skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null)
+                button.style.backgroundImage = new StyleBackground(locked ? _skin.LockClosed.Normal : _skin.LockOpen.Normal);
         }
 
         static int Stored(int value, int min, int max, int fallback) => value == 0 ? fallback : Mathf.Clamp(value, min, max);

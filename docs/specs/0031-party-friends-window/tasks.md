@@ -159,7 +159,7 @@
 - [x] **T10.1** [core] (retrabalho de T4.2) Trocar em `RoPartySkinImporterTests` os casos da tabela antiga (`grp_*`, `lock_dragwnd`, abas, `mesbtn_*` antigos) pelos da tabela de plan §4.8: ícones por classe com `_die`, nome fora do padrão, `_disable` ausente sem aviso, segunda execução idêntica; casos com `[Ignore("pending T10.3")]`. Usa o GRF do cliente. (FR-1, FR-18, FR-19, FR-21, FR-22)
   *Done when:* o arquivo compila e os casos novos aparecem como ignorados.
 
-- [ ] **T10.2** [core] (retrabalho de T4.1) Reescrever `PartySkin` (campos de plan §4.8, `PartyJobArt`, `TryGetJob` com dicionário montado uma vez) e `RoPartySkinImporter` (tabela nova, `IRoSource.Enumerate` com a regex de plan §4.8), removendo a tabela antiga; ajustar as referências existentes aos campos novos. Imagem ausente segue como antes (nula e `LogWarning`). Menu `Tools/Ragnarok/UI/Import Party Skin` mantido. (FR-1, FR-18, FR-19, FR-21, FR-22)
+- [x] **T10.2** [core] (retrabalho de T4.1) Reescrever `PartySkin` (campos de plan §4.8, `PartyJobArt`, `TryGetJob` com dicionário montado uma vez) e `RoPartySkinImporter` (tabela nova, `IRoSource.Enumerate` com a regex de plan §4.8), removendo a tabela antiga; ajustar as referências existentes aos campos novos. Imagem ausente segue como antes (nula e `LogWarning`). Menu `Tools/Ragnarok/UI/Import Party Skin` mantido. (FR-1, FR-18, FR-19, FR-21, FR-22)
   *Done when:* o projeto compila e o importador não contém mais `grp_leader` nem `lock_dragwnd`.
 
 - [ ] **T10.3** [quick] (retrabalho de T4.3) Reimportar `Data/UI/PartySkin.asset` pelo menu com o GRF presente e remover os `Ignore` de `RoPartySkinImporterTests`. (FR-1, FR-18, FR-19, FR-21, FR-22)
