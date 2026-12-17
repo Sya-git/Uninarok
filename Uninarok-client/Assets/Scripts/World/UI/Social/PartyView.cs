@@ -230,9 +230,14 @@ namespace Uninarok.World.UI.Social
             else DrawFriends(friends);
         }
 
+        /// <summary>FR-17, FR-23: a aba mudou de verdade (clique, atalho ou ciclo); traz a aba nova.</summary>
+        public event Action<PartyTab> TabChanged;
+
         public void SelectTab(PartyTab tab)
         {
+            bool changed = _prefs.Tab != tab;
             _prefs.Tab = tab;
+            if (changed) TabChanged?.Invoke(tab);
             Refresh(_shownSession);
         }
 

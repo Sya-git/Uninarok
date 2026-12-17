@@ -120,7 +120,13 @@ namespace Uninarok.World.UI.Social
         public void AskInvite() =>
             _root.Dialogs.Input("Nome do jogador", false, InviteNameMaxLength, name => _party()?.Invite(name));
 
-        /// <summary>Fecha "Configurar Grupo"; a caixa de convite é do <see cref="UiDialogs"/>.</summary>
+        /// <summary>FR-23: fecha só "Configurar Grupo" (ao ir para a aba de amigos).</summary>
+        public void CloseConfig() => _root.Windows.Close(_config);
+
+        /// <summary>FR-17: fecha só "Configurar Contatos" (ao ir para a aba de grupo).</summary>
+        public void CloseContacts() => _root.Windows.Close(_contacts);
+
+        /// <summary>Fecha as duas configurações; a caixa de convite é do <see cref="UiDialogs"/>.</summary>
         public void Close()
         {
             _root.Windows.Close(_config);

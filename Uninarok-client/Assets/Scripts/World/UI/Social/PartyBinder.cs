@@ -271,6 +271,16 @@ namespace Uninarok.World.UI.Social
             _view = new PartyView(Root, new PartyPrefs(), Skin, Style, WindowTree, RowTree, OpenWhisper);
             _forms = new PartyForms(Root, ConfigTree, Style, () => World.Session?.Party, _view.Window, ContactsTree, Chat,
                 PartySkin.TitleStyleOf(Skin));
+            // PLAN-0031 4.12: as configurações acompanham a janela: fecham com ela e ao trocar de aba.
+            windows.Closed += window =>
+            {
+                if (window == _view.Window) _forms.Close();
+            };
+            _view.TabChanged += tab =>
+            {
+                if (tab == PartyTab.Friends) _forms.CloseConfig();
+                else _forms.CloseContacts();
+            };
             _view.BindRowMenus(ShowMemberMenu, ShowFriendMenu);
             _view.BindCreate((name, pickup, share) => World.Session?.Party.Create(name, pickup, share) ?? false);
             _view.BindBar(() => _forms.AskInvite(), ConfirmLeave, ConfirmRemoveFriend, ToggleConfig, ToggleContacts,

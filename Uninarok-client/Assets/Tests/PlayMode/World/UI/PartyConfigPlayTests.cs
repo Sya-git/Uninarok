@@ -218,6 +218,100 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(Btn("party-config-ok").enabledInHierarchy);
         }
 
+        // ---- as configurações acompanham a janela de grupo e amigos (FR-17, FR-23; T17.5) ----
+
+        [UnityTest]
+        public IEnumerator ClosingThePartyWindow_ClosesTheConfig_AndTheContacts([Values(false, true)] bool byToggle)
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(3);
+            yield return Open();
+            yield return OpenConfig();
+            yield return OpenContacts();
+
+            if (byToggle) Call(_party, "Toggle");
+            else yield return Click(PartyWindow.Q<Button>("window-close"));
+            yield return Frames(3);
+
+            Assert.IsFalse(IsOpen, "a janela de grupo fechou");
+            Assert.IsFalse(Config.IsOpen, "Configurar Grupo fecha junto");
+            Assert.IsFalse(Contacts.IsOpen, "Configurar Contatos fecha junto");
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchingTab_ClosesOnlyTheConfigOfTheOtherTab()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(3);
+            yield return Open();
+            yield return OpenConfig();
+            yield return OpenContacts();
+
+            // Grupo -> amigos: fecha só "Configurar Grupo".
+            yield return ShowTab("party-tab-friends");
+            Assert.IsFalse(Config.IsOpen, "ir para amigos fecha Configurar Grupo");
+            Assert.IsTrue(Contacts.IsOpen, "Configurar Contatos fica");
+
+            // Amigos -> grupo: fecha só "Configurar Contatos".
+            yield return OpenConfig();
+            yield return ShowTab("party-tab-party");
+            Assert.IsFalse(Contacts.IsOpen, "ir para grupo fecha Configurar Contatos");
+            Assert.IsTrue(Config.IsOpen, "Configurar Grupo fica");
+
+            // Clicar na aba já escolhida não muda nada.
+            yield return ShowTab("party-tab-party");
+            Assert.IsTrue(Config.IsOpen, "a mesma aba não fecha nada");
+        }
+
+        [UnityTest]
+        public IEnumerator Shortcuts_AltZ_CloseTheWindowAndItsConfigs_AndAltHSwitchesTabs()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(3);
+            yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsTrue(IsOpen, "Alt+Z abre na aba de grupo");
+            yield return OpenConfig();
+            yield return OpenContacts();
+
+            // Alt+H com a janela na aba de grupo troca para amigos: só a configuração do grupo sai.
+            yield return Tap(_keyboard.hKey, _keyboard.leftAltKey);
+            Assert.IsFalse(Config.IsOpen, "Alt+H fecha Configurar Grupo");
+            Assert.IsTrue(Contacts.IsOpen);
+
+            // Alt+Z volta ao grupo: Configurar Contatos sai.
+            yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsTrue(IsOpen);
+            Assert.IsFalse(Contacts.IsOpen, "Alt+Z de volta ao grupo fecha Configurar Contatos");
+
+            // Alt+Z na aba de grupo fecha a janela e Configurar Grupo.
+            yield return OpenConfig();
+            yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsFalse(IsOpen, "Alt+Z fecha a janela");
+            Assert.IsFalse(Config.IsOpen, "e Configurar Grupo com ela");
+        }
+
+        [UnityTest]
+        public IEnumerator AltP_AloneStillOpensOnlyTheConfig_AndClosingThePartyWindowLater_IsHarmless()
+        {
+            yield return InGameWithParty();
+            TwoMembers();
+            yield return Frames(3);
+            yield return Tap(_keyboard.pKey, _keyboard.leftAltKey);
+            Assert.IsTrue(Config.IsOpen, "Alt+P abre a configuração");
+            Assert.IsFalse(IsOpen, "sem abrir a janela de grupo");
+
+            yield return Open();
+            yield return Tap(_keyboard.zKey, _keyboard.leftAltKey);
+            Assert.IsFalse(IsOpen);
+            Assert.IsFalse(Config.IsOpen, "fechar a janela de grupo leva a configuração");
+
+            yield return Tap(_keyboard.pKey, _keyboard.leftAltKey);
+            Assert.IsTrue(Config.IsOpen, "Alt+P de novo abre");
+        }
+
         // FR-23 (T17.3): o ponto do rádio fica no centro do círculo (até 0,5 px), nos três blocos.
         [UnityTest]
         public IEnumerator Radios_TheDotIsCenteredInTheCircle()
