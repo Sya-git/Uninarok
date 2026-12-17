@@ -487,7 +487,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(DotBlue, (Color32)mark.resolvedStyle.unityBackgroundImageTintColor, what + ": tinta da imagem");
         }
 
-        // FR-1, FR-17, FR-23: X e "-" em círculo de 13 px com borda azul-escura; as outras janelas ficam como estão.
+        // FR-1, FR-17, FR-23: X e "-" em círculo de 9 px (medido no original) com borda azul-escura; as outras janelas ficam como estão.
         [UnityTest]
         public IEnumerator TitleButtons_AreCircles()
         {
@@ -529,8 +529,10 @@ namespace Uninarok.World.PlayTests
             IResolvedStyle s = button.resolvedStyle;
             Assert.AreEqual(1f, s.borderTopWidth, 0.01f, what + " borda 1 px");
             Assert.AreEqual(1f, s.borderLeftWidth, 0.01f, what + " borda 1 px");
-            Assert.GreaterOrEqual(s.borderTopLeftRadius, 6f, what + " raio");
-            Assert.GreaterOrEqual(s.borderBottomRightRadius, 6f, what + " raio");
+            Assert.GreaterOrEqual(s.borderTopLeftRadius, 4f, what + " raio");
+            Assert.GreaterOrEqual(s.borderBottomRightRadius, 4f, what + " raio");
+            Assert.AreEqual(9f, button.layout.width, 0.6f, what + " largura 9 px");
+            Assert.AreEqual(9f, button.layout.height, 0.6f, what + " altura 9 px");
             Color32 c = (Color32)s.borderTopColor;
             Assert.Less(c.r, 80, what + " cor da borda");
             Assert.Greater(c.b, 100, what + " cor da borda");
