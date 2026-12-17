@@ -513,6 +513,10 @@ namespace Uninarok.World.UI.Social
         {
             if (_skin == null) return;
 
+            // FR-21: a moldura cinza de borda a borda atrás dos botões; sem as três peças, vale o estilo atual.
+            UiSkin.ApplyStrip(_barParty, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
+            UiSkin.ApplyStrip(_barFriends, "party-bar--skinned", _skin.BarLeft, _skin.BarMid, _skin.BarRight);
+
             Bar(_barParty, ("party-btn-agency", _skin.Agency), ("party-btn-config", _skin.Config),
                 ("party-btn-invite", _skin.Invite), ("party-btn-leave", _skin.Leave), ("party-btn-sort", _skin.Sort));
             Bar(_barFriends, ("party-btn-leaf", _skin.Leaf), ("party-btn-chat", _skin.PrivateChat),

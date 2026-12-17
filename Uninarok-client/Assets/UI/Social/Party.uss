@@ -341,6 +341,11 @@
     padding-left: 6px;
 }
 
+/* Com as peças btnbar_* (21 de altura, de borda a borda), os botões ficam sobre elas. */
+.party-bar--skinned {
+    height: 21px;
+}
+
 .party-bar__button {
     position: relative;
     flex-shrink: 0;

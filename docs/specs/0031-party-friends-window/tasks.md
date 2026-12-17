@@ -249,7 +249,7 @@ Plan §4.12. Rodar só os testes da própria tarefa.
 - [x] **T17.1** [core] Título azul e botões de texto: `PartySkin` ganha `TitleLeft/Mid/Right` e `BarLeft/Mid/Right` (`titlebar_*` e `btnbar_*`), na tabela do `RoPartySkinImporter` e no `PartySkin.asset` (atribuir pelas imagens já importadas, sem reimportar tudo); `UiWindow` ganha `UiTitleStyle` opcional; as três janelas de grupo o usam; `ui-window__button--text` em Window.uss. Casos novos em `RoPartySkinImporterTests` e `PartyWindowPlayTests`. (FR-1, FR-17, FR-23)
   *Done when:* os testes mostram o título com as peças azuis e os botões como "X" e "-" sem imagem, e `UiWindow` sem o parâmetro continua igual (testes da SPEC-0018 verdes).
 
-- [ ] **T17.2** [core] Barra de botões de largura inteira com `btnbar_*` nas duas abas (`PartyView`, `Party.uss`, `PartyWindow.uxml` se preciso). (FR-21, FR-22)
+- [x] **T17.2** [core] Barra de botões de largura inteira com `btnbar_*` nas duas abas (`PartyView`, `Party.uss`, `PartyWindow.uxml` se preciso). (FR-21, FR-22)
   *Done when:* `PartyWindowPlayTests` confere que cada barra tem as três peças e a largura da janela.
 
 - [ ] **T17.3** [core] Rádios com ponto centralizado: `party-tab__mark` nas abas (UXML, USS, `PartyView`), e o `checkmark` dos rádios de "Configurar Grupo" e do formulário em posição explícita. (FR-1, FR-23)

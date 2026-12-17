@@ -160,6 +160,31 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(6f, Btn("party-btn-agency").layout.x, 1f);
         }
 
+        // FR-21, FR-22 (T17.2): cada barra tem as três peças btnbar_* e ocupa a largura inteira da janela.
+        [UnityTest]
+        public IEnumerator Bars_BothTabs_HaveTheThreePieces_AndTheWindowWidth()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            Assert.IsNotNull(Skin.BarLeft, "PartySkin.BarLeft atribuída");
+            TwoFriends();
+            TwoMembers();
+            yield return Frames(5);
+
+            foreach (string tab in new[] { "party-tab-party", "party-tab-friends" })
+            {
+                yield return ShowTab(tab);
+                VisualElement bar = PartyWindow.Q(tab == "party-tab-party" ? "party-bar-party" : "party-bar-friends");
+                Assert.AreSame(Skin.BarLeft, bar.Q("piece-left").resolvedStyle.backgroundImage.sprite, tab);
+                Assert.AreSame(Skin.BarMid, bar.Q("piece-mid").resolvedStyle.backgroundImage.sprite, tab);
+                Assert.AreSame(Skin.BarRight, bar.Q("piece-right").resolvedStyle.backgroundImage.sprite, tab);
+                Assert.AreEqual(21f, bar.layout.height, 0.5f, tab);
+                Assert.AreEqual(PartyWindow.layout.width, bar.layout.width, 1f, tab + ": largura da janela");
+                Assert.AreEqual(bar.worldBound.xMin, bar.Q("piece-left").worldBound.xMin, 0.5f, tab);
+                Assert.AreEqual(bar.worldBound.xMax, bar.Q("piece-right").worldBound.xMax, 0.5f, tab);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Bars_PartyTab_DisabledStateFollowsTheGroupAndLeadership()
         {
