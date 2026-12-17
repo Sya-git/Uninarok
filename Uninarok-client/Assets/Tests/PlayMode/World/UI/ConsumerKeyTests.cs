@@ -460,6 +460,65 @@ namespace Uninarok.World.PlayTests
             StringAssert.DoesNotContain("Alt+Z", PartyButtonTooltip);
         }
 
+        // ---- GameOptionsBinder: Options (FR-18) ----
+
+        [UnityTest]
+        public IEnumerator Options_DefaultKey_Toggles_AndRemappedReplacesIt()
+        {
+            yield return StartHotbar();
+            GameObject go = TestObject("Options Binder");
+            var world = go.AddComponent<WorldBootstrap>();
+            world.Keys = _keys;
+            var options = go.AddComponent<GameOptionsBinder>();
+            options.World = world;
+            options.Root = _root;
+            options.Ui = _ui;
+            options.GameTree = Load<VisualTreeAsset>("Assets/UI/Options/OptionsGame.uxml");
+            options.Style = Load<StyleSheet>("Assets/UI/Options/Options.uss");
+            options.Prefs = new OptionsPrefs();
+            options.VideoFactory = () => new VideoModel(new ScreenStub(), new VideoPrefsStub(), 0.1f);
+            go.SetActive(true);
+            yield return InputFrames();
+
+            bool Open()
+            {
+                UiWindow window = _root.GetComponent<UIDocument>().rootVisualElement.Q<UiWindow>(OptionsWindowGame.Id);
+                return window != null && window.IsOpen;
+            }
+
+            yield return TapChord(_keyboard.oKey, _keyboard.leftAltKey);
+            Assert.IsTrue(Open(), "Alt+O abre");
+            yield return TapChord(_keyboard.oKey, _keyboard.leftAltKey);
+            Assert.IsFalse(Open(), "Alt+O fecha");
+
+            Assert.AreEqual(KeyAssign.Assigned, _keys.Assign(KeyActions.Options, new KeyChord(Key.Semicolon, alt: true)));
+            yield return TapChord(_keyboard.oKey, _keyboard.leftAltKey);
+            Assert.IsFalse(Open(), "a antiga não abre");
+            yield return TapChord(_keyboard.semicolonKey, _keyboard.leftAltKey);
+            Assert.IsTrue(Open(), "a nova abre");
+        }
+
+        sealed class OptionsPrefs : IGameOptionsPrefs
+        {
+            public int Get(string key, int fallback) => fallback;
+            public void Set(string key, int value) { }
+        }
+
+        sealed class ScreenStub : IScreenDriver
+        {
+            public IReadOnlyList<Vector2Int> Resolutions { get; } = new[] { new Vector2Int(800, 600) };
+            public Vector2Int Current { get; private set; } = new Vector2Int(800, 600);
+            public bool Fullscreen { get; private set; }
+            public void Apply(Vector2Int size, bool fullscreen) { Current = size; Fullscreen = fullscreen; }
+        }
+
+        sealed class VideoPrefsStub : IVideoPrefs
+        {
+            public Vector2Int Size { get; set; } = new Vector2Int(800, 600);
+            public bool Fullscreen { get; set; }
+            public bool HasValue { get; set; }
+        }
+
         // ---- HotbarBinder: rótulo do tooltip (FR-17) ----
 
         [UnityTest]

@@ -178,8 +178,8 @@ namespace Uninarok.World.UI
             _view?.SetShortcut(button, shortcut);
         }
 
-        // FR-17: como Register, mas o atalho é o rótulo da tecla da ação.
-        void RegisterKey(GameMenuButton button, Action toggle, int action)
+        // FR-17: como Register, mas o atalho é o rótulo da tecla da ação (e acompanha o remapeamento). Também usado pelo GameOptionsBinder.
+        internal void RegisterKey(GameMenuButton button, Action toggle, int action)
         {
             Register(button, toggle, KeyLabel(action));
             _menuActions[(int)button] = action;

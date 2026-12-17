@@ -19,6 +19,9 @@ namespace Uninarok.World.UI
         public UiRoot Root;
         public UiWorldBinder Ui;
 
+        /// <summary>A janela de informações básicas: seus botões Opções e Atalhos abrem as janelas (FR-2). Opcional.</summary>
+        public BasicInfoBinder BasicInfo;
+
         /// <summary><c>UI/Options/OptionsGame.uxml</c>: o conteúdo da janela das opções de jogo.</summary>
         public VisualTreeAsset GameTree;
 
@@ -74,8 +77,22 @@ namespace Uninarok.World.UI
             ApplyAll();
         }
 
+        void Start()
+        {
+            // FR-2: os botões Opções e Atalhos do menu da tela; o tooltip mostra a tecla da ação (Options) e acompanha o remapeamento.
+            if (BasicInfo != null)
+            {
+                BasicInfo.RegisterKey(GameMenuButton.Options, () => Toggle(OptionsWindow.Game), KeyActions.Options);
+                BasicInfo.Register(GameMenuButton.Shortcuts, () => Toggle(OptionsWindow.Keys), null);
+            }
+        }
+
         void Update()
         {
+            // FR-18: o atalho abre e fecha a janela de jogo; não vale digitando no chat (ShortcutsAllowed).
+            if (World.Keys != null && (Ui == null || Ui.ShortcutsAllowed) && World.Keys.WasPressed(KeyActions.Options))
+                Toggle(OptionsWindow.Game);
+
             // O mixer pode ignorar um volume escrito no Awake: reaplica o áudio ao ligar a sessão.
             WorldSession session = World.Session;
             if (session != _session)
@@ -142,9 +159,11 @@ namespace Uninarok.World.UI
             if (World != null && enabled) ApplyCursor(focus);
         }
 
-        // O nome do botão do menu (RestartPromptView). open-keys fica para T5.9: a janela de atalhos ainda não existe.
+        // O nome do botão do menu (RestartPromptView).
         void OnOpenOptionsRequested(string button)
         {
+            if (button == "open-keys") Open(OptionsWindow.Keys);
+            else
             if (button == "open-game") Open(OptionsWindow.Game);
             else if (button == "open-video") Open(OptionsWindow.Video);
             else if (button == "open-audio") Open(OptionsWindow.Audio);
