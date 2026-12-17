@@ -151,7 +151,7 @@
 - [x] **T9.3** [core] (retrabalho de T2.1) Acrescentar a `OwnPartyTests` os casos novos: classe e nível por `0x0ABD`; `0x0AE5` não troca a classe de membro já listado; morte por `0x0AB2` e por `0x080E` com HP 0; membro offline volta a `Dead = false`; `ChangeOptions` com `pickupShared`. Incluir o esqueleto da sobrecarga `ChangeOptions(exp, pickupShared, shareShared)` (lança `NotImplementedException`); casos com `[Ignore("pending T9.4")]`. (FR-4, FR-6, FR-7, FR-18, FR-19)
   *Done when:* o arquivo compila e os casos novos aparecem como ignorados; os casos antigos seguem verdes.
 
-- [ ] **T9.4** [core] (retrabalho de T2.2) Implementar as regras de plan §4.2 em `OwnParty` (classe e nível por `0x0ABD`, `0x0AE5` sem trocar classe conhecida, `Dead` por `0x0AB2` e `0x080E`), registrar `0x0ABD` e `0x0AB2` em `Register`, e trocar a sobrecarga antiga de `ChangeOptions` pela nova; ajustar a chamada de `PartyForms` e os testes antigos; remover os `Ignore`. (FR-4, FR-6, FR-7, FR-18, FR-19)
+- [x] **T9.4** [core] (retrabalho de T2.2) Implementar as regras de plan §4.2 em `OwnParty` (classe e nível por `0x0ABD`, `0x0AE5` sem trocar classe conhecida, `Dead` por `0x0AB2` e `0x080E`), registrar `0x0ABD` e `0x0AB2` em `Register`, e trocar a sobrecarga antiga de `ChangeOptions` pela nova; ajustar a chamada de `PartyForms` e os testes antigos; remover os `Ignore`. (FR-4, FR-6, FR-7, FR-18, FR-19)
   *Done when:* `OwnPartyTests` passa por inteiro, sem `Ignore`.
 
 ## Fase 10 (F10): Skin e importador (retrabalho de F4)

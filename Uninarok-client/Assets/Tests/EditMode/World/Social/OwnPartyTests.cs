@@ -205,7 +205,6 @@ namespace Uninarok.World.Tests
         // ---- classe, nível e morte (FR-4, FR-18, FR-19) ----
 
         [Test]
-        [Ignore("pending T9.4")]
         public void OwnParty_JobLevel_UpdatesClassAndLevel()
         {
             Pair();
@@ -222,7 +221,6 @@ namespace Uninarok.World.Tests
 
         // A classe do 0x0AE5 pode estar velha: só vale para quem ainda não estava na lista.
         [Test]
-        [Ignore("pending T9.4")]
         public void OwnParty_List_KeepsTheClass_OfAListedMember_AndTakesTheLevel()
         {
             Pair();
@@ -240,7 +238,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T9.4")]
         public void OwnParty_Dead_FollowsThePartyMemberDeadPacket()
         {
             Pair();
@@ -259,7 +256,6 @@ namespace Uninarok.World.Tests
         }
 
         [Test]
-        [Ignore("pending T9.4")]
         public void OwnParty_Dead_FollowsTheHp()
         {
             Pair();
@@ -274,7 +270,6 @@ namespace Uninarok.World.Tests
 
         [TestCase(false)]
         [TestCase(true)]
-        [Ignore("pending T9.4")]
         public void OwnParty_OfflineMember_IsNotDead(bool fromList)
         {
             Pair();
@@ -439,15 +434,14 @@ namespace Uninarok.World.Tests
             AssertOnlySent(new PARTY_EXPEL(BobId, BobName));
             Assert.IsTrue(_party.PassLeadership(bob));
             AssertOnlySent(new PARTY_PASS_LEADERSHIP(BobId));
-            Assert.IsTrue(_party.ChangeOptions(PartyExp.Even, true));
-            AssertOnlySent(new PARTY_CHANGE_OPTIONS(1, 1, 1)); // a coleta vai como está
+            Assert.IsTrue(_party.ChangeOptions(PartyExp.Even, true, true));
+            AssertOnlySent(new PARTY_CHANGE_OPTIONS(1, 1, 1));
 
             Assert.AreEqual(version, _party.Version, "o estado só muda com a resposta");
             CollectionAssert.AreEqual(new[] { OwnName, BobName }, Names);
         }
 
         [Test]
-        [Ignore("pending T9.4")]
         public void OwnParty_ChangeOptions_SendsThePickupRule_AndChangesNothing()
         {
             Pair();
@@ -502,7 +496,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(_party.Leave());
             Assert.IsFalse(_party.Expel(bob));
             Assert.IsFalse(_party.PassLeadership(bob));
-            Assert.IsFalse(_party.ChangeOptions(PartyExp.Even, false));
+            Assert.IsFalse(_party.ChangeOptions(PartyExp.Even, false, false));
             Assert.AreEqual(0, _rig.Client.Sent.Count);
         }
 

@@ -44,6 +44,8 @@ namespace Uninarok.World
         readonly PacketHandler<PARTY_OPTIONS> _onOptions;
         readonly PacketHandler<PARTY_HP> _onHp;
         readonly PacketHandler<PARTY_LEADER> _onLeader;
+        readonly PacketHandler<PARTY_MEMBER_JOB_LEVEL> _onJobLevel;
+        readonly PacketHandler<PARTY_MEMBER_DEAD> _onDead;
 
         internal OwnParty(WorldSession session, INetworkClient client, NetworkFlow flow)
         {
@@ -61,6 +63,8 @@ namespace Uninarok.World
             _onOptions = OnOptions;
             _onHp = OnHp;
             _onLeader = OnLeader;
+            _onJobLevel = OnJobLevel;
+            _onDead = OnDead;
         }
 
         /// <summary>Muda a cada mudança do grupo ou de um membro: a vista só redesenha então.</summary>
@@ -106,11 +110,8 @@ namespace Uninarok.World
 
         public bool PassLeadership(PartyMember member) => member != null && Send(new PARTY_PASS_LEADERSHIP(member.AccountId));
 
-        /// <summary>A coleta de itens vai como está.</summary>
-        public bool ChangeOptions(PartyExp exp, bool shareShared) =>
-            Send(new PARTY_CHANGE_OPTIONS((uint)exp, Flag(ItemPickupShared), Flag(shareShared)));
-
-        public bool ChangeOptions(PartyExp exp, bool pickupShared, bool shareShared) => throw new NotImplementedException();
+        public bool ChangeOptions(PartyExp exp, bool pickupShared, bool shareShared) =>
+            Send(new PARTY_CHANGE_OPTIONS((uint)exp, Flag(pickupShared), Flag(shareShared)));
 
         public bool TryGetMember(uint accountId, out PartyMember member)
         {
@@ -149,6 +150,8 @@ namespace Uninarok.World
             subscriptions.Add(_onOptions);
             subscriptions.Add(_onHp);
             subscriptions.Add(_onLeader);
+            subscriptions.Add(_onJobLevel);
+            subscriptions.Add(_onDead);
         }
 
         /// <summary>Outro personagem ou login. A troca de mapa não passa por aqui (plano §5).</summary>
@@ -164,7 +167,7 @@ namespace Uninarok.World
 
         // ---- lista e membros (FR-4) ----
 
-        // Substitui a lista; quem continua (AID + CID) é o mesmo objeto, com o HP que tinha.
+        // Substitui a lista; quem continua (AID + CID) é o mesmo objeto, com o HP e a classe que tinha.
         void OnList(in PARTY_LIST p)
         {
             var previous = _members.ToArray();
@@ -172,8 +175,10 @@ namespace Uninarok.World
             _name = p.PartyName;
             foreach (var entry in p.Members)
             {
+                // A classe do 0x0AE5 pode estar velha: só vale para quem ainda não estava na lista (FR-18).
                 var member = Find(previous, entry.AccountId, entry.CharId)
-                             ?? new PartyMember { AccountId = entry.AccountId, CharId = entry.CharId };
+                             ?? new PartyMember { AccountId = entry.AccountId, CharId = entry.CharId, Job = entry.Class };
+                member.Level = entry.Level;
                 Set(member, entry.Name, entry.Map, entry.Leader, entry.Online);
                 _members.Add(member);
             }
@@ -187,6 +192,8 @@ namespace Uninarok.World
             var member = Find(_members, p.AccountId, p.CharId);
             if (member == null) _members.Add(member = new PartyMember { AccountId = p.AccountId, CharId = p.CharId });
             _name = p.PartyName;
+            member.Job = p.Class;
+            member.Level = p.Level;
             Set(member, p.Name, p.Map, p.Leader, p.Online);
             ItemPickupShared = p.SharePickup;
             ItemShareShared = p.ShareLoot;
@@ -206,14 +213,34 @@ namespace Uninarok.World
             member.Map = MapSceneKeys.MapName(map);
             member.Leader = leader;
             member.Online = online;
-            if (!online) member.Hp = member.MaxHp = 0;
+            if (online) return;
+            member.Hp = member.MaxHp = 0;
+            member.Dead = false;
         }
 
         void OnHp(in PARTY_HP p)
         {
-            if (!TryGetMember(p.AccountId, out var member) || (member.Hp == p.Hp && member.MaxHp == p.MaxHp)) return;
+            if (!TryGetMember(p.AccountId, out var member)) return;
+            bool dead = p.Hp == 0;
+            if (member.Hp == p.Hp && member.MaxHp == p.MaxHp && member.Dead == dead) return;
             member.Hp = p.Hp;
             member.MaxHp = p.MaxHp;
+            member.Dead = dead;
+            Version++;
+        }
+
+        void OnJobLevel(in PARTY_MEMBER_JOB_LEVEL p)
+        {
+            if (!TryGetMember(p.AccountId, out var member) || (member.Job == p.Class && member.Level == p.Level)) return;
+            member.Job = p.Class;
+            member.Level = p.Level;
+            Version++;
+        }
+
+        void OnDead(in PARTY_MEMBER_DEAD p)
+        {
+            if (!TryGetMember(p.AccountId, out var member) || member.Dead == p.Dead) return;
+            member.Dead = p.Dead;
             Version++;
         }
 

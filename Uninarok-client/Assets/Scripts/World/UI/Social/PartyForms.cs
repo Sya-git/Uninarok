@@ -90,7 +90,7 @@ namespace Uninarok.World.UI.Social
         void ChangeOptions()
         {
             OwnParty party = _party();
-            if (party != null && party.ChangeOptions((PartyExp)_exp.value, _optionsShare.value == 1))
+            if (party != null && party.ChangeOptions((PartyExp)_exp.value, party.ItemPickupShared, _optionsShare.value == 1))
                 _root.Windows.Close(_options);
         }
 
