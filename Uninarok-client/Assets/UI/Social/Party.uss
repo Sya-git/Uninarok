@@ -493,6 +493,35 @@
     color: rgb(0, 0, 0);
 }
 
+/* O original usa rádios de 13 px; o do tema tem 24. */
+.party-config__choices .unity-radio-button__checkmark-background,
+.party-form__choices .unity-radio-button__checkmark-background {
+    width: 13px;
+    height: 13px;
+    border-radius: 7px;
+}
+
+.party-config__choices .unity-radio-button__checkmark,
+.party-form__choices .unity-radio-button__checkmark {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+}
+
+.party-config__choices .unity-radio-button__text,
+.party-form__choices .unity-radio-button__text {
+    height: 16px;
+    margin: 0 0 0 4px;
+    padding: 0;
+    -unity-text-align: middle-left;
+}
+
+.party-config__choices .unity-radio-button__input,
+.party-form__choices .unity-radio-button__input {
+    height: 16px;
+    align-items: center;
+}
+
 .party-config__choices .unity-radio-button:disabled .unity-radio-button__text {
     color: rgb(110, 110, 110);
 }
