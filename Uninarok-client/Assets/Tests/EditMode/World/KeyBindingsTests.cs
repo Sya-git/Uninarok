@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine.InputSystem;
 
 namespace Uninarok.World.Tests
 {
-    // SPEC-0024 FR-15 a FR-17 (plano §4.8, §6): as teclas de atalho. Escritos antes do código (T5.1): os casos ficam
-    // ignorados e não citam os tipos novos (KeyBindings, KeyActions, KeyChord); T5.2 e T5.3 trocam os corpos pelos reais.
+    // SPEC-0024 FR-15 a FR-17 (plano §4.8, §6): as teclas de atalho. Escritos antes do código (T5.1); T5.2 e T5.3
+    // trocaram os corpos ignorados pelos reais.
     public sealed class KeyBindingsTests
     {
         // Padrões de hoje, lidos de WorldInputActions.inputactions e dos binders (ChatBinder, OwnInput). Formato do rótulo:
@@ -126,80 +127,250 @@ namespace Uninarok.World.Tests
                 Assert.That(chords.Add(KeyActions.Default(id)), Is.True, "padrão repetido: " + KeyActions.Title(id));
         }
 
-        [Test, Ignore("pending T5.3")]
+        // Teclado falso: o que o teste marca como apertado neste frame.
+        sealed class FakeKeyboard : IKeyboardState
+        {
+            public readonly HashSet<Key> Pressed = new HashSet<Key>();
+            public bool Alt { get; set; }
+            public bool Ctrl { get; set; }
+            public bool Shift { get; set; }
+
+            public bool WasPressedThisFrame(Key key) => Pressed.Contains(key);
+            public bool IsDown(Key key) => Pressed.Contains(key);
+
+            public bool TryReadPressed(out Key key)
+            {
+                foreach (Key k in Pressed)
+                {
+                    key = k;
+                    return true;
+                }
+                key = Key.None;
+                return false;
+            }
+
+            public void Press(Key key, bool alt = false, bool ctrl = false, bool shift = false)
+            {
+                Pressed.Clear();
+                Pressed.Add(key);
+                Alt = alt;
+                Ctrl = ctrl;
+                Shift = shift;
+            }
+        }
+
+        sealed class FakePrefs : IKeyBindingsPrefs
+        {
+            public string Overrides { get; set; } = "";
+        }
+
+        static KeyBindings Make(out FakeKeyboard kb, out FakePrefs prefs)
+        {
+            kb = new FakeKeyboard();
+            prefs = new FakePrefs();
+            return new KeyBindings(prefs, kb);
+        }
+
+        [Test]
         public void WasPressed_AltExato_NaoDisparaComCtrlNemSemAlt()
         {
-            // Alt+A: A com Alt dispara; A sozinho, Ctrl+A e Alt+Ctrl+A (AltGr) não. Shift é ignorado.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out var kb, out _);
+            kb.Press(Key.A, alt: true);
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.True);
+            kb.Press(Key.A);
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.False, "A sozinho");
+            kb.Press(Key.A, ctrl: true);
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.False, "Ctrl+A");
+            kb.Press(Key.A, alt: true, ctrl: true);
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.False, "Alt+Ctrl+A");
+            kb.Press(Key.A, alt: true, shift: true);
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.True, "Shift é ignorado");
+            kb.Pressed.Clear();
+            kb.Alt = true;
+            Assert.That(keys.WasPressed(KeyActions.Status), Is.False, "tecla não apertada neste frame");
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void WasPressed_CtrlExato_NaoDisparaComAltNemSemCtrl()
         {
-            // Ctrl+E (InventoryAlt) distinto de Alt+E (Inventory) e da tecla E sozinha (slot da barra).
-            Assert.Fail("pending T5.3");
+            var keys = Make(out var kb, out _);
+            kb.Press(Key.E, ctrl: true);
+            Assert.That(keys.WasPressed(KeyActions.InventoryAlt), Is.True);
+            Assert.That(keys.WasPressed(KeyActions.Inventory), Is.False);
+            Assert.That(keys.WasPressed(KeyActions.BarSlot(11)), Is.False, "slot E exige nenhum modificador");
+            kb.Press(Key.E, alt: true);
+            Assert.That(keys.WasPressed(KeyActions.Inventory), Is.True);
+            Assert.That(keys.WasPressed(KeyActions.InventoryAlt), Is.False);
+            kb.Press(Key.E);
+            Assert.That(keys.WasPressed(KeyActions.BarSlot(11)), Is.True);
+            Assert.That(keys.WasPressed(KeyActions.InventoryAlt), Is.False);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void WasPressed_AltGr_DescartadoEmAtalhoDeAlt()
         {
-            // AltGr chega como Ctrl+Alt: não dispara atalho de Alt (regra que cada binder repetia).
-            Assert.Fail("pending T5.3");
+            var keys = Make(out var kb, out _);
+            kb.Press(Key.Q, alt: true, ctrl: true);   // AltGr chega como Ctrl+Alt
+            Assert.That(keys.WasPressed(KeyActions.Equipment), Is.False);
+            Assert.That(keys.WasPressed(KeyActions.Macro(0)), Is.False);
+            kb.Press(Key.Digit1, alt: true, ctrl: true);
+            Assert.That(keys.WasPressed(KeyActions.Macro(0)), Is.False);
+            kb.Press(Key.Digit1, alt: true);
+            Assert.That(keys.WasPressed(KeyActions.Macro(0)), Is.True);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void IsReserved_RecusaEsc_EnterShiftEModificadoresSozinhos()
         {
-            // FR-16: teclas reservadas são recusadas e Assign devolve Reserved sem mudar nada.
-            Assert.Fail("pending T5.3");
+            Key[] reserved =
+            {
+                Key.Escape, Key.Enter, Key.NumpadEnter, Key.Space, Key.UpArrow, Key.DownArrow, Key.Tab, Key.PrintScreen, Key.F11,
+                Key.LeftShift, Key.RightShift, Key.LeftCtrl, Key.RightCtrl, Key.LeftAlt, Key.RightAlt,
+            };
+            foreach (Key k in reserved)
+            {
+                Assert.That(KeyBindings.IsReserved(new KeyChord(k)), Is.True, k.ToString());
+                Assert.That(KeyBindings.IsReserved(new KeyChord(k, alt: true)), Is.True, "Alt+" + k);
+            }
+            Assert.That(KeyBindings.IsReserved(new KeyChord(Key.A, alt: true)), Is.False);
+            Assert.That(KeyBindings.IsReserved(new KeyChord(Key.F12)), Is.False);
+
+            var keys = Make(out _, out var prefs);
+            var before = keys.Chord(KeyActions.Status);
+            int version = keys.Version;
+            Assert.That(keys.Assign(KeyActions.Status, new KeyChord(Key.Escape)), Is.EqualTo(KeyAssign.Reserved));
+            Assert.That(keys.Assign(KeyActions.Status, new KeyChord(Key.Enter, alt: true)), Is.EqualTo(KeyAssign.Reserved));
+            Assert.That(keys.Chord(KeyActions.Status), Is.EqualTo(before));
+            Assert.That(keys.Version, Is.EqualTo(version));
+            Assert.That(prefs.Overrides, Is.Empty);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Assign_ConflitoPedeConfirmacao_ETomarDeixaAOutraSemTecla()
         {
-            // Sem takeFromOther: NeedsConfirmation e nada muda. Com ele: a outra ação fica sem tecla ("—") e a nova assume.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out _, out _);
+            var alvo = KeyActions.Default(KeyActions.Skills);   // Alt+S
+            int version = keys.Version;
+
+            Assert.That(keys.Assign(KeyActions.Status, alvo), Is.EqualTo(KeyAssign.NeedsConfirmation));
+            Assert.That(keys.Chord(KeyActions.Status), Is.EqualTo(KeyActions.Default(KeyActions.Status)));
+            Assert.That(keys.Chord(KeyActions.Skills), Is.EqualTo(alvo));
+            Assert.That(keys.Version, Is.EqualTo(version));
+            Assert.That(keys.TryFindOwner(alvo, KeyActions.Status, out int owner), Is.True);
+            Assert.That(owner, Is.EqualTo(KeyActions.Skills));
+
+            Assert.That(keys.Assign(KeyActions.Status, alvo, takeFromOther: true), Is.EqualTo(KeyAssign.Assigned));
+            Assert.That(keys.Chord(KeyActions.Status), Is.EqualTo(alvo));
+            Assert.That(keys.Chord(KeyActions.Skills).IsNone, Is.True);
+            Assert.That(keys.Label(KeyActions.Skills), Is.EqualTo("—"));
+            Assert.That(keys.Label(KeyActions.Status), Is.EqualTo("Alt+S"));
+            Assert.That(keys.WasPressed(KeyActions.Skills), Is.False);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Assign_ComShift_Recusado()
         {
-            // D4: Shift não faz parte da combinação.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out var kb, out _);
+            // A combinação não carrega Shift: apertar uma tecla com Shift não vira captura, e Shift sozinho é reservado.
+            kb.Press(Key.B, shift: true);
+            Assert.That(keys.TryCapture(out _), Is.False);
+            Assert.That(keys.Assign(KeyActions.Status, new KeyChord(Key.LeftShift)), Is.EqualTo(KeyAssign.Reserved));
+            Assert.That(keys.Assign(KeyActions.Status, new KeyChord(Key.RightShift, ctrl: true)), Is.EqualTo(KeyAssign.Reserved));
+            Assert.That(keys.Chord(KeyActions.Status), Is.EqualTo(KeyActions.Default(KeyActions.Status)));
+
+            kb.Press(Key.B, alt: true);
+            Assert.That(keys.TryCapture(out var chord), Is.True);
+            Assert.That(chord, Is.EqualTo(new KeyChord(Key.B, alt: true)));
+            kb.Press(Key.Escape);
+            Assert.That(keys.TryCapture(out _), Is.False);
+            kb.Pressed.Clear();
+            Assert.That(keys.TryCapture(out _), Is.False);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Reset_Aba_RestauraSoOsPadroesDaAba()
         {
-            // FR-13: Reset(tab) mexe só nas ações da aba; as outras abas mantêm as teclas trocadas.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out _, out var prefs);
+            keys.Assign(KeyActions.BarSlot(0), new KeyChord(Key.F8, ctrl: true));
+            keys.Assign(KeyActions.Status, new KeyChord(Key.F7, alt: true));
+            keys.Assign(KeyActions.EmoteList, new KeyChord(Key.F6, alt: true));
+            int version = keys.Version;
+            int changed = 0;
+            keys.Changed += () => changed++;
+
+            keys.Reset(KeyTab.Interface);
+            Assert.That(keys.Chord(KeyActions.Status), Is.EqualTo(KeyActions.Default(KeyActions.Status)));
+            Assert.That(keys.Chord(KeyActions.BarSlot(0)), Is.EqualTo(new KeyChord(Key.F8, ctrl: true)));
+            Assert.That(keys.Chord(KeyActions.EmoteList), Is.EqualTo(new KeyChord(Key.F6, alt: true)));
+            Assert.That(keys.Version, Is.GreaterThan(version));
+            Assert.That(changed, Is.EqualTo(1));
+
+            keys.Reset(KeyTab.Bars);
+            keys.Reset(KeyTab.Emotes);
+            for (int i = 0; i < KeyActions.Count; i++)
+                Assert.That(keys.Chord(i), Is.EqualTo(KeyActions.Default(i)), KeyActions.Title(i));
+            Assert.That(prefs.Overrides, Is.Empty);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Persistencia_GravaSoODiferenteDoPadrao_ERelê()
         {
-            // JSON em Uninarok.Keys.Overrides, Key guardado pelo nome; uma nova instância lê a mesma tecla.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out var kb, out var prefs);
+            Assert.That(prefs.Overrides, Is.Empty);
+            keys.Assign(KeyActions.Status, new KeyChord(Key.F7, alt: true));
+            Assert.That(prefs.Overrides, Does.Contain("F7"));
+            Assert.That(prefs.Overrides, Does.Not.Contain("Equipment"));
+
+            var again = new KeyBindings(prefs, kb);
+            Assert.That(again.Chord(KeyActions.Status), Is.EqualTo(new KeyChord(Key.F7, alt: true)));
+            Assert.That(again.Chord(KeyActions.Skills), Is.EqualTo(KeyActions.Default(KeyActions.Skills)));
+            Assert.That(again.Label(KeyActions.Status), Is.EqualTo("Alt+F7"));
+
+            // Só uma ação difere: só uma entrada no JSON.
+            Assert.That(prefs.Overrides.Split(new[] { "\"a\"" }, System.StringSplitOptions.None).Length - 1, Is.EqualTo(1));
+
+            // Voltar ao padrão esvazia o JSON.
+            keys.Assign(KeyActions.Status, KeyActions.Default(KeyActions.Status));
+            Assert.That(prefs.Overrides, Is.Empty);
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Persistencia_JsonIlegivel_VoltaAosPadroesSemLancar()
         {
-            Assert.Fail("pending T5.3");
+            var kb = new FakeKeyboard();
+            var prefs = new FakePrefs { Overrides = "{ isto nao e json" };
+            KeyBindings keys = null;
+            UnityEngine.TestTools.LogAssert.Expect(UnityEngine.LogType.Warning, new System.Text.RegularExpressions.Regex("key bindings"));
+            Assert.DoesNotThrow(() => keys = new KeyBindings(prefs, kb));
+            for (int i = 0; i < KeyActions.Count; i++)
+                Assert.That(keys.Chord(i), Is.EqualTo(KeyActions.Default(i)), KeyActions.Title(i));
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Label_TrocaDeTecla_SobeVersionEDisparaChanged()
         {
-            // FR-17: o rótulo mostra a tecla nova e Version sobe para as vistas redesenharem.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out _, out _);
+            int version = keys.Version, changed = 0;
+            keys.Changed += () => changed++;
+            Assert.That(keys.Label(KeyActions.Status), Is.EqualTo("Alt+A"));
+
+            keys.Assign(KeyActions.Status, new KeyChord(Key.F5, ctrl: true));
+            Assert.That(keys.Label(KeyActions.Status), Is.EqualTo("Ctrl+F5"));
+            Assert.That(keys.Version, Is.GreaterThan(version));
+            Assert.That(changed, Is.EqualTo(1));
         }
 
-        [Test, Ignore("pending T5.3")]
+        [Test]
         public void Label_NaoAloca_PorChamada()
         {
-            // Texto em cache: duas chamadas devolvem a mesma instância e GC.GetAllocatedBytesForCurrentThread não muda.
-            Assert.Fail("pending T5.3");
+            var keys = Make(out _, out _);
+            int id = KeyActions.Status;
+            string a = keys.Label(id);
+            Assert.That(keys.Label(id), Is.SameAs(a));
+            keys.Label(id);   // aquece
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) keys.Label(id);
+            Assert.That(System.GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
         }
     }
 }
