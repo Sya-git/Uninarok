@@ -87,6 +87,133 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(14 * 20f, PartyWindow.Q("party-body").layout.width, 1f);
         }
 
+        // ---- barras de botões (FR-21, FR-22) ----
+
+        static string[] ButtonNames(VisualElement bar) => bar.Query<Button>().ToList().Select(b => b.name).ToArray();
+
+        Button Btn(string name) => PartyWindow.Q<Button>(name);
+
+        // Desabilitado: sem clique (enabledSelf) e com a marca de aparência.
+        void AssertDisabled(string name, bool disabled)
+        {
+            Assert.AreEqual(!disabled, Btn(name).enabledSelf, $"{name} habilitado");
+            Assert.AreEqual(disabled, Btn(name).ClassListContains("party-bar__button--disabled"), $"{name} marcado desabilitado");
+        }
+
+        [UnityTest]
+        public IEnumerator Bars_PartyTab_HasTheButtonsInTheOriginalOrder_WithTheSkinArt()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoMembers();
+            yield return Frames(5);
+
+            VisualElement bar = PartyWindow.Q("party-bar-party");
+            Assert.IsTrue(Shown(bar));
+            Assert.IsFalse(Shown(PartyWindow.Q("party-bar-friends")));
+            CollectionAssert.AreEqual(new[] { "party-btn-agency", "party-btn-config", "party-lock", "party-btn-invite",
+                "party-btn-leave", "party-btn-sort" }, ButtonNames(bar));
+            Assert.AreSame(Skin.Agency.Normal, Btn("party-btn-agency").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Config.Normal, Btn("party-btn-config").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.LockOpen.Normal, Btn("party-lock").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Invite.Normal, Btn("party-btn-invite").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Leave.Normal, Btn("party-btn-leave").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Sort.Normal, Btn("party-btn-sort").resolvedStyle.backgroundImage.sprite);
+
+            // Lado a lado, da esquerda para a direita, a partir de x 6.
+            float previous = -1f;
+            foreach (string name in ButtonNames(bar))
+            {
+                Assert.Greater(Btn(name).layout.x, previous, name);
+                previous = Btn(name).layout.x;
+            }
+            Assert.AreEqual(6f, Btn("party-btn-agency").layout.x, 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator Bars_PartyTab_DisabledStateFollowsTheGroupAndLeadership()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+
+            // Sem grupo: só o cadeado serve; a agência está sempre desabilitada.
+            AssertDisabled("party-btn-agency", true);
+            AssertDisabled("party-btn-config", true);
+            AssertDisabled("party-btn-invite", true);
+            AssertDisabled("party-btn-leave", true);
+            AssertDisabled("party-btn-sort", true);
+            Assert.IsTrue(Btn("party-lock").enabledSelf, "o cadeado nunca desabilita");
+
+            TwoMembers();
+            yield return Frames(5);
+            AssertDisabled("party-btn-agency", true);
+            AssertDisabled("party-btn-config", false);
+            AssertDisabled("party-btn-invite", false);
+            AssertDisabled("party-btn-leave", false);
+            AssertDisabled("party-btn-sort", false);
+
+            // Sem liderança, convidar sai.
+            TwoMembers(ownLeader: false);
+            yield return Frames(5);
+            AssertDisabled("party-btn-invite", true);
+            AssertDisabled("party-btn-config", false);
+            AssertDisabled("party-btn-leave", false);
+            AssertDisabled("party-btn-sort", false);
+        }
+
+        [UnityTest]
+        public IEnumerator Bars_FriendsTab_HasTheButtonsInTheOriginalOrder_AndTheLockIsTheSame()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            yield return ShowTab("party-tab-friends");
+
+            VisualElement bar = PartyWindow.Q("party-bar-friends");
+            Assert.IsTrue(Shown(bar));
+            Assert.IsFalse(Shown(PartyWindow.Q("party-bar-party")));
+            CollectionAssert.AreEqual(new[] { "party-btn-leaf", "party-btn-chat", "party-btn-help", "party-btn-contacts",
+                "party-btn-delete", "party-lock-friends" }, ButtonNames(bar));
+            Assert.AreSame(Skin.Leaf.Normal, Btn("party-btn-leaf").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.PrivateChat.Normal, Btn("party-btn-chat").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Help.Normal, Btn("party-btn-help").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Config.Normal, Btn("party-btn-contacts").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.Delete.Normal, Btn("party-btn-delete").resolvedStyle.backgroundImage.sprite);
+            Assert.AreEqual(6f, Btn("party-btn-leaf").layout.x, 1f);
+
+            // O cadeado é um só: o clique na barra de amigos vale para a de grupo.
+            yield return Click(Btn("party-lock-friends"));
+            Assert.IsTrue(Btn("party-lock").ClassListContains("party-lock--on"));
+            Assert.AreSame(Skin.LockClosed.Normal, Btn("party-lock-friends").resolvedStyle.backgroundImage.sprite);
+            Assert.AreSame(Skin.LockClosed.Normal, Btn("party-lock").resolvedStyle.backgroundImage.sprite);
+        }
+
+        [UnityTest]
+        public IEnumerator Bars_FriendsTab_DisabledStateFollowsTheSelection()
+        {
+            yield return InGameWithParty();
+            yield return Open();
+            TwoFriends();
+            yield return ShowTab("party-tab-friends");
+
+            AssertDisabled("party-btn-leaf", true);
+            AssertDisabled("party-btn-help", true);
+            AssertDisabled("party-btn-chat", true);
+            AssertDisabled("party-btn-contacts", false);
+            AssertDisabled("party-btn-delete", false);
+            Assert.IsTrue(Btn("party-lock-friends").enabledSelf);
+
+            yield return ClickRow(BobName, 1);
+            AssertDisabled("party-btn-chat", false);
+            AssertDisabled("party-btn-leaf", true);
+            AssertDisabled("party-btn-help", true);
+
+            // O amigo selecionado que sai da lista leva a seleção.
+            _rig.Client.Deliver(new FRIEND_REMOVED(Hex(Le(BobId) + Le(BobCharId))));
+            yield return Frames(5);
+            AssertDisabled("party-btn-chat", true);
+        }
+
         // ---- linhas (FR-4, FR-8) ----
 
         [UnityTest]

@@ -11,6 +11,24 @@
             <ui:VisualElement name="party-friend-art-bottom" picking-mode="Ignore" class="party-friend-art party-friend-art--bottom" />
             <ui:ScrollView name="party-list" mode="Vertical" horizontal-scroller-visibility="Hidden" focusable="false" class="party-list" />
         </ui:VisualElement>
+        <!-- FR-21, FR-22 (PLAN-0031 4.5): uma barra de botões por aba, na ordem da arte. O código põe as imagens e o estado
+             desabilitado; sem imagem vale o estilo plain. -->
+        <ui:VisualElement name="party-bar-party" class="party-bar">
+            <ui:Button name="party-btn-agency" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-config" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-lock" focusable="false" class="party-bar__button party-bar__button--plain party-lock" />
+            <ui:Button name="party-btn-invite" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-leave" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-sort" focusable="false" class="party-bar__button party-bar__button--plain" />
+        </ui:VisualElement>
+        <ui:VisualElement name="party-bar-friends" class="party-bar">
+            <ui:Button name="party-btn-leaf" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-chat" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-help" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-contacts" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-btn-delete" focusable="false" class="party-bar__button party-bar__button--plain" />
+            <ui:Button name="party-lock-friends" focusable="false" class="party-bar__button party-bar__button--plain party-lock" />
+        </ui:VisualElement>
     </ui:VisualElement>
     <!-- Só o rodapé é levado para a janela; a moldura dá a ele uma altura no UI Builder. -->
     <ui:VisualElement name="party-footer-preview" style="height: 21px;">
@@ -25,7 +43,6 @@
             </ui:Button>
             <ui:Label name="party-count-label" text="Nº." picking-mode="Ignore" class="party-count-label" />
             <ui:Label name="party-count" picking-mode="Ignore" class="party-count" />
-            <ui:Button name="party-lock" focusable="false" class="party-lock party-lock--plain" />
             <ui:VisualElement name="party-resize" class="party-resize party-resize--plain" />
         </ui:VisualElement>
     </ui:VisualElement>

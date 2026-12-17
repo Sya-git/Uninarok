@@ -333,31 +333,66 @@
     -unity-text-align: middle-center;
 }
 
-/* O cadeado sai do rodapé para a barra de botões em T11.5. */
-.party-lock {
-    position: absolute;
-    left: 258px;
-    top: 5px;
-    width: 14px;
-    height: 11px;
+/* ---- barra de botões (FR-21, FR-22): 22 de altura, o primeiro botão em x 6; cada aba tem a sua ---- */
+.party-bar {
+    flex-direction: row;
+    align-items: center;
+    height: 22px;
+    padding-left: 6px;
+}
+
+.party-bar__button {
+    position: relative;
+    flex-shrink: 0;
+    width: 26px;
+    height: 20px;
     min-width: 0;
     min-height: 0;
-    margin: 0;
+    margin: 0 2px 0 0;
     padding: 0;
     border-width: 0;
     border-radius: 0;
     background-color: rgba(0, 0, 0, 0);
 }
 
-.party-lock--plain {
-    height: 14px;
+.party-bar__button:hover,
+.party-bar__button:active {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+/* Sem a imagem do PartySkin: um quadrado liso. */
+.party-bar__button--plain {
     background-color: rgb(235, 235, 235);
     border-width: 1px;
     border-color: rgb(130, 130, 130);
 }
 
-.party-lock--plain.party-lock--on {
+.party-bar__button--plain:hover,
+.party-bar__button--plain:active {
+    background-color: rgb(235, 235, 235);
+}
+
+.party-bar__button--plain.party-lock--on {
     background-color: rgb(250, 190, 120);
+}
+
+/* Desabilitado: com _disable, a imagem dele cobre o botão; sem, o botão fica cinza e esmaecido (--gray). */
+.party-bar__disabled-art {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+}
+
+.party-bar__button--disabled .party-bar__disabled-art {
+    display: flex;
+}
+
+.party-bar__button--disabled.party-bar__button--gray {
+    filter: grayscale(100%);
+    opacity: 0.5;
 }
 
 .party-resize {

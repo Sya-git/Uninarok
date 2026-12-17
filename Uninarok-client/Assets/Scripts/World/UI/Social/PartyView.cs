@@ -41,7 +41,8 @@ namespace Uninarok.World.UI.Social
         readonly PartySkin _skin;
         readonly VisualTreeAsset _rowTree;
         readonly Action<string> _openWhisper;
-        readonly VisualElement _body, _artTop, _artBottom;
+        readonly VisualElement _body, _artTop, _artBottom, _barParty, _barFriends;
+        Lock[] _locks;
         readonly ScrollView _list;
         readonly Button _partyTab, _friendsTab;
         readonly Label _title, _count, _countLabel;
@@ -106,10 +107,12 @@ namespace Uninarok.World.UI.Social
             _partyTab.clicked += () => SelectTab(PartyTab.Party);
             _friendsTab.clicked += () => SelectTab(PartyTab.Friends);
 
-            if (skin != null) ApplySkin(footer);
-            Button lockButton = footer.Q<Button>("party-lock");
-            lockButton.clicked += () => ToggleLock(lockButton);
-            ApplyLock(lockButton);
+            _barParty = _body.Q("party-bar-party");
+            _barFriends = _body.Q("party-bar-friends");
+            SetupBars();
+            _locks = new[] { new Lock(_barParty.Q<Button>("party-lock")), new Lock(_barFriends.Q<Button>("party-lock-friends")) };
+            foreach (Lock padlock in _locks) padlock.Wire(this);
+            ApplyLock();
 
             _size = new Vector2Int(Stored(prefs.Columns, MinColumns, MaxColumns, DefaultColumns),
                 Stored(prefs.Rows, MinRows, MaxRows, DefaultRows));
@@ -276,6 +279,8 @@ namespace Uninarok.World.UI.Social
                     : row.Member != null && _hasMemberSelection && row.Member.AccountId == _selectedMemberAid;
                 row.Root.EnableInClassList("party-row--selected", selected);
             }
+
+            UpdateBars();   // o 1:1 depende da seleção do amigo
         }
 
         void Select(Row row)
@@ -411,12 +416,94 @@ namespace Uninarok.World.UI.Social
             Show(_countLabel, partyTab);
             Show(_artTop, !partyTab && _skin != null && _skin.FriendArtTop != null);
             Show(_artBottom, !partyTab && _skin != null && _skin.FriendArtBottom != null);
+            Show(_barParty, partyTab);
+            Show(_barFriends, !partyTab);
         }
 
-        void ApplySkin(VisualElement footer)
+        // ---- barras de botões (FR-21, FR-22) ----
+
+        // O cadeado das duas barras: o mesmo estado, a imagem de fechado ou aberto e os estados do ponteiro.
+        sealed class Lock
         {
-            if (_skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null)
-                footer.Q("party-lock").RemoveFromClassList("party-lock--plain");
+            public readonly Button Button;
+            bool _over, _down;
+
+            public Lock(Button button) => Button = button;
+
+            public void Wire(PartyView view)
+            {
+                Button.clicked += view.ToggleLock;
+                Button.RegisterCallback<PointerEnterEvent>(_ => { _over = true; view.ApplyLock(); });
+                Button.RegisterCallback<PointerLeaveEvent>(_ => { _over = false; view.ApplyLock(); });
+                Button.RegisterCallback<PointerDownEvent>(evt => { _down = evt.button == 0; view.ApplyLock(); },
+                    TrickleDown.TrickleDown);
+                Button.RegisterCallback<PointerUpEvent>(_ => { _down = false; view.ApplyLock(); }, TrickleDown.TrickleDown);
+                Button.RegisterCallback<PointerCaptureOutEvent>(_ => { _down = false; view.ApplyLock(); });
+            }
+
+            // Sem a imagem de um estado, vale a do anterior, como no UiSkin.ApplyStates.
+            public Sprite Pick(PartyButtonArt art)
+            {
+                Sprite over = art.Over != null ? art.Over : art.Normal;
+                Sprite pressed = art.Pressed != null ? art.Pressed : over;
+                return _down ? pressed : _over ? over : art.Normal;
+            }
+        }
+
+        // Cria os botões na ordem da arte; o desabilitado é só classe e SetEnabled (SetBarButtons).
+        void SetupBars()
+        {
+            if (_skin == null) return;
+
+            Bar(_barParty, ("party-btn-agency", _skin.Agency), ("party-btn-config", _skin.Config),
+                ("party-btn-invite", _skin.Invite), ("party-btn-leave", _skin.Leave), ("party-btn-sort", _skin.Sort));
+            Bar(_barFriends, ("party-btn-leaf", _skin.Leaf), ("party-btn-chat", _skin.PrivateChat),
+                ("party-btn-help", _skin.Help), ("party-btn-contacts", _skin.Config), ("party-btn-delete", _skin.Delete));
+        }
+
+        // Com a imagem normal, o botão ganha as três imagens por UiSkin.ApplyStates e, se existir, o overlay da _disable;
+        // sem a _disable, a classe --gray faz o cinza e o esmaecido. Sem a normal, o botão fica liso (--plain).
+        static void Bar(VisualElement bar, params (string Name, PartyButtonArt Art)[] buttons)
+        {
+            foreach ((string name, PartyButtonArt art) in buttons)
+            {
+                Button button = bar.Q<Button>(name);
+                if (button == null || art.Normal == null) continue;
+
+                button.RemoveFromClassList("party-bar__button--plain");
+                UiSkin.ApplyStates(button, "party-bar__button--skinned", art.Normal, art.Over, art.Pressed);
+                if (art.Disabled != null)
+                {
+                    var overlay = new VisualElement { pickingMode = PickingMode.Ignore };
+                    overlay.AddToClassList("party-bar__disabled-art");
+                    overlay.style.backgroundImage = new StyleBackground(art.Disabled);
+                    button.Add(overlay);
+                }
+                else button.AddToClassList("party-bar__button--gray");
+            }
+        }
+
+        static void Disable(VisualElement element, bool disabled)
+        {
+            element.EnableInClassList("party-bar__button--disabled", disabled);
+            element.SetEnabled(!disabled);
+        }
+
+        // FR-21, FR-22: agência, folha e "?" sempre; configurar, sair e ordenar sem grupo; convidar sem liderança; 1:1 sem seleção.
+        void UpdateBars()
+        {
+            WorldSession session = _shownSession;
+            if (session == null) return;
+
+            bool inParty = session.Party.InParty;
+            Disable(_barParty.Q("party-btn-agency"), true);
+            Disable(_barParty.Q("party-btn-config"), !inParty);
+            Disable(_barParty.Q("party-btn-invite"), !inParty || !session.Party.IsLeader);
+            Disable(_barParty.Q("party-btn-leave"), !inParty);
+            Disable(_barParty.Q("party-btn-sort"), !inParty);
+            Disable(_barFriends.Q("party-btn-leaf"), true);
+            Disable(_barFriends.Q("party-btn-help"), true);
+            Disable(_barFriends.Q("party-btn-chat"), SelectedFriend == null);
         }
 
         static void SetArt(VisualElement element, Sprite sprite)
@@ -427,19 +514,24 @@ namespace Uninarok.World.UI.Social
             element.style.height = sprite.rect.height;
         }
 
-        void ToggleLock(Button button)
+        void ToggleLock()
         {
             _prefs.Locked = !_prefs.Locked;
-            ApplyLock(button);
+            ApplyLock();
         }
 
-        void ApplyLock(Button button)
+        void ApplyLock()
         {
             bool locked = _prefs.Locked;
-            button.EnableInClassList("party-lock--on", locked);
-            // Sem as imagens, o botão fica com o estilo do Party.uss.
-            if (_skin != null && _skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null)
-                button.style.backgroundImage = new StyleBackground(locked ? _skin.LockClosed.Normal : _skin.LockOpen.Normal);
+            bool art = _skin != null && _skin.LockClosed.Normal != null && _skin.LockOpen.Normal != null;
+            foreach (Lock padlock in _locks)
+            {
+                Button button = padlock.Button;
+                button.EnableInClassList("party-lock--on", locked);
+                // Sem as imagens, o botão fica com o estilo do Party.uss.
+                button.EnableInClassList("party-bar__button--plain", !art);
+                if (art) button.style.backgroundImage = new StyleBackground(padlock.Pick(locked ? _skin.LockClosed : _skin.LockOpen));
+            }
         }
 
         static int Stored(int value, int min, int max, int fallback) => value == 0 ? fallback : Mathf.Clamp(value, min, max);

@@ -181,7 +181,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 - [x] **T11.4** [core] Dica, cores e seleção nas linhas: dica com `HotbarTooltip` sobre um `Label` do UXML com `Nome(Mapa)` inteiro (FR-20); nome do próprio em azul escuro, dos outros em verde azulado, offline em cinza; amigo online alterna azul escuro e verde azulado por linha, offline preto; seleção de amigo guardada por AID e CID (destaque azul), e a linha de membro também destaca o clique. (FR-8, FR-20)
   *Done when:* em `PartyWindowPlayTests`, dica, cor do próprio nome e seleção por AID e CID passam.
 
-- [ ] **T11.5** [core] Barras de botões do grupo e dos amigos (plan §4.5), na ordem da tabela: `_a`/`_b` por `UiSkin.ApplyStates`, `_disable` ou `filter: grayscale(100%)` com opacidade reduzida quando não existe; desabilitados conforme a tabela (agência sempre; configurar, sair e ordenar sem grupo; convidar sem liderança; folha e "?" sempre; 1:1 sem seleção). Só a aparência; as ações vêm em F12 e F13. (FR-21, FR-22)
+- [x] **T11.5** [core] Barras de botões do grupo e dos amigos (plan §4.5), na ordem da tabela: `_a`/`_b` por `UiSkin.ApplyStates`, `_disable` ou `filter: grayscale(100%)` com opacidade reduzida quando não existe; desabilitados conforme a tabela (agência sempre; configurar, sair e ordenar sem grupo; convidar sem liderança; folha e "?" sempre; 1:1 sem seleção). Só a aparência; as ações vêm em F12 e F13. (FR-21, FR-22)
   *Done when:* em `PartyWindowPlayTests`, a ordem dos botões e o estado desabilitado de cada um passam.
 
 ## Fase 12 (F12): Menus, cadeado e ações da barra
