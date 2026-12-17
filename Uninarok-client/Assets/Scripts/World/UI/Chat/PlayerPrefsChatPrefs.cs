@@ -12,8 +12,7 @@ namespace Uninarok.World.UI.Chat
         public const string HeightKey = "Uninarok.chat.height";
         public const string HiddenKey = "Uninarok.chat.hidden";
         public const string TabsKey = "Uninarok.chat.tabs";
-        public const string OpenWhisperKey = "Uninarok.chat.openWhisper";
-        /// <summary>FR-17 (SPEC-0031): as três opções de sussurro; vêm desligadas.</summary>
+        /// <summary>FR-17 (SPEC-0031): as três opções de sussurro; vêm desligadas. A antiga "Uninarok.chat.openWhisper" não é lida.</summary>
         public const string OpenWhisperStrangerKey = "Uninarok.chat.openWhisperStranger";
         public const string OpenWhisperContactKey = "Uninarok.chat.openWhisperContact";
         public const string NotifyWhisperKey = "Uninarok.chat.notifyWhisper";
@@ -29,7 +28,9 @@ namespace Uninarok.World.UI.Chat
         bool _alwaysFocus = PlayerPrefs.GetInt(AlwaysFocusKey, 0) != 0;
         float _height = PlayerPrefs.GetFloat(HeightKey, 0f);
         bool _hidden = PlayerPrefs.GetInt(HiddenKey, 0) != 0;
-        bool _openOnWhisper = PlayerPrefs.GetInt(OpenWhisperKey, 0) != 0;
+        bool _openOnStranger = PlayerPrefs.GetInt(OpenWhisperStrangerKey, 0) != 0;
+        bool _openOnContact = PlayerPrefs.GetInt(OpenWhisperContactKey, 0) != 0;
+        bool _notifyOnWhisper = PlayerPrefs.GetInt(NotifyWhisperKey, 0) != 0;
         bool _locked = PlayerPrefs.GetInt(LockedKey, 0) != 0;
 
         string[] _macros;
@@ -68,14 +69,38 @@ namespace Uninarok.World.UI.Chat
             }
         }
 
-        /// <summary>FR-11: sussurro de nome sem conversa aberta abre uma e toca o som; vem desligada.</summary>
-        internal bool OpenOnWhisper
+        /// <summary>FR-17: sussurro de quem não é contato abre a 1:1; vem desligada.</summary>
+        internal bool OpenOnStrangerWhisper
         {
-            get => _openOnWhisper;
+            get => _openOnStranger;
             set
             {
-                _openOnWhisper = value;
-                PlayerPrefs.SetInt(OpenWhisperKey, value ? 1 : 0);
+                _openOnStranger = value;
+                PlayerPrefs.SetInt(OpenWhisperStrangerKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>FR-17: sussurro de um contato abre a 1:1; vem desligada.</summary>
+        internal bool OpenOnContactWhisper
+        {
+            get => _openOnContact;
+            set
+            {
+                _openOnContact = value;
+                PlayerPrefs.SetInt(OpenWhisperContactKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>FR-17: sussurro de alguém novo toca o som de botão; vem desligada.</summary>
+        internal bool NotifyOnWhisper
+        {
+            get => _notifyOnWhisper;
+            set
+            {
+                _notifyOnWhisper = value;
+                PlayerPrefs.SetInt(NotifyWhisperKey, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }

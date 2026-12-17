@@ -70,6 +70,8 @@ namespace Uninarok.World.UI.Chat
         ChatDestination _destination;
         ChatTabs _tabs;
         WhisperWindows _whispers;
+        // FR-17: quem já sussurrou desde a entrada no mundo; limpo em WorldLeft.
+        readonly HashSet<string> _heard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         MacroWindow _macros;
         EmoteListWindow _emoteList;
         RoomCreateWindow _roomCreate;
@@ -107,32 +109,25 @@ namespace Uninarok.World.UI.Chat
         /// <summary>FR-11: abre a conversa 1:1 com <paramref name="name"/>; já aberta, vem à frente.</summary>
         public void OpenWhisper(string name) => _whispers?.Open(name);
 
-        /// <summary>FR-11: a opção de abrir a 1:1 ao receber sussurro; a marca fica na janela de grupo e amigos (SPEC-0031).</summary>
-        public bool OpenOnWhisper
-        {
-            get => Prefs.OpenOnWhisper;
-            set => Prefs.OpenOnWhisper = value;
-        }
-
-        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem não está na lista de amigos; vem desligada. Esqueleto (T14.2).</summary>
+        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem não está na lista de amigos; vem desligada.</summary>
         public bool OpenOnStrangerWhisper
         {
-            get => throw new NotImplementedException();
-            set => throw new NotImplementedException();
+            get => Prefs.OpenOnStrangerWhisper;
+            set => Prefs.OpenOnStrangerWhisper = value;
         }
 
-        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem está na lista de amigos; vem desligada. Esqueleto (T14.2).</summary>
+        /// <summary>FR-17: abre a 1:1 ao receber sussurro de quem está na lista de amigos; vem desligada.</summary>
         public bool OpenOnContactWhisper
         {
-            get => throw new NotImplementedException();
-            set => throw new NotImplementedException();
+            get => Prefs.OpenOnContactWhisper;
+            set => Prefs.OpenOnContactWhisper = value;
         }
 
-        /// <summary>FR-17: toca o som de botão ao receber sussurro de alguém novo; vem desligada. Esqueleto (T14.2).</summary>
+        /// <summary>FR-17: toca o som de botão ao receber sussurro de alguém novo; vem desligada.</summary>
         public bool NotifyOnWhisper
         {
-            get => throw new NotImplementedException();
-            set => throw new NotImplementedException();
+            get => Prefs.NotifyOnWhisper;
+            set => Prefs.NotifyOnWhisper = value;
         }
 
         /// <summary>O centro de som do jogo; os testes trocam por um falso.</summary>
@@ -388,17 +383,30 @@ namespace Uninarok.World.UI.Chat
             _view.Add(line, _listened.Chat.Log.Tabs[tab].Lines.Count);
         }
 
-        // FR-11: o sussurro também vai para a conversa 1:1 do nome. Com a opção ligada, o recebido de um nome sem conversa
-        // aberta abre uma e toca o som; a recusa de um envio (recebido falso) não.
+        // FR-11, FR-17: o sussurro também vai para a conversa 1:1 do nome. Só o recebido conta (a recusa de um envio, não).
+        // Abrir a janela depende da opção de contato ou de não-contato; "alguém novo" (sem conversa aberta e não ouvido desde
+        // a entrada no mundo) toca o som uma vez se "Avisar" estiver ligado, com a janela aberta ou não.
         void OnWhispered(string name, ChatLine line, bool received)
         {
-            if (received && Prefs.OpenOnWhisper && !_whispers.IsOpen(name))
+            if (received)
             {
-                _whispers.Open(name);
-                PlayButtonSound();
+                bool open = _whispers.IsOpen(name);
+                bool firstTime = _heard.Add(name);
+                bool contact = IsContact(name);
+                if (!open && (contact ? Prefs.OpenOnContactWhisper : Prefs.OpenOnStrangerWhisper)) _whispers.Open(name);
+                if (!open && firstTime && Prefs.NotifyOnWhisper) PlayButtonSound();
             }
 
             _whispers.Add(name, line);
+        }
+
+        // Sem diferenciar caixa.
+        bool IsContact(string name)
+        {
+            if (_listened?.Friends == null) return false;
+            foreach (Friend friend in _listened.Friends.List)
+                if (string.Equals(friend.Name, name, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         // FR-14: vale também com a janela do chat escondida.
@@ -702,6 +710,7 @@ namespace Uninarok.World.UI.Chat
             _view.Recipient.Blur();
             _view.Recipient.value = string.Empty;
             _whispers.Reset();
+            _heard.Clear();
             _roomCreate.Close();
             _announcement.Hide();
             _balloons.Clear();

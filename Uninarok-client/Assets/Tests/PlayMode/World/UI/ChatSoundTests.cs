@@ -17,12 +17,14 @@ namespace Uninarok.World.PlayTests
     {
         int Clicks => _sounds.Calls.Count(c => c.Kind == SoundCallKind.PlayUi && c.Cue == _click);
 
-        // A marca vem com a janela de grupo e amigos (SPEC-0031); aqui se liga a preferência.
-        object ChatPreferences => GetMember(_chat, "Prefs");
+        // FR-11 (SPEC-0022) segundo o FR-17 (SPEC-0031): abrir para quem não é contato e avisar.
+        void TurnTheOptionOn()
+        {
+            SetMember(_chat, "OpenOnStrangerWhisper", true);
+            SetMember(_chat, "NotifyOnWhisper", true);
+        }
 
-        void TurnTheOptionOn() => SetMember(ChatPreferences, "OpenOnWhisper", true);
-
-        bool OptionOn => (bool)GetMember(ChatPreferences, "OpenOnWhisper");
+        bool OptionOn => (bool)GetMember(_chat, "OpenOnStrangerWhisper") && (bool)GetMember(_chat, "NotifyOnWhisper");
 
         [UnityTest]
         public IEnumerator ButtonSound_PlaysTheCueOfTheSettings_AsAUiSound()
@@ -113,8 +115,6 @@ namespace Uninarok.World.PlayTests
 
         // ---- opções de sussurro (SPEC-0031 FR-17, plano §4.11; T14.1, código na T14.2) ----
 
-        const string Pending = "pending T14.2";
-
         bool Option(string name) => (bool)GetMember(_chat, name);
 
         void Set(string name, bool value) => SetMember(_chat, name, value);
@@ -131,7 +131,7 @@ namespace Uninarok.World.PlayTests
             w.name != null && w.name.StartsWith("chat.whisper.") && w.IsOpen &&
             w.Query<Label>().ToList().Any(l => string.Equals(l.text, "Conversa com " + name, System.StringComparison.OrdinalIgnoreCase)));
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator WhisperOptions_AllStartOff_AndAreRemembered()
         {
             yield return InGameWithChat();
@@ -150,7 +150,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(Option("NotifyOnWhisper"), "lembrada");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator StrangerOption_OpensOnlyForANameOutsideTheFriendsList()
         {
             yield return InGameWithChat();
@@ -166,7 +166,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(IsOpen("Bob"), "FR-17");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator ContactOption_OpensOnlyForAFriend_IgnoringCase()
         {
             yield return InGameWithChat();
@@ -182,7 +182,7 @@ namespace Uninarok.World.PlayTests
             Assert.IsTrue(IsOpen("aNA"), "FR-17: sem diferenciar caixa");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator Notify_PlaysOncePerNewPerson_WithoutOpeningTheWindow()
         {
             yield return InGameWithChat();
@@ -203,7 +203,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(2, Clicks, "outra pessoa nova toca");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator OpeningWithoutNotify_IsSilent()
         {
             yield return InGameWithChat();
@@ -217,7 +217,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(0, Clicks, "abrir sozinho não toca");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator OpeningWithNotify_PlaysOnce()
         {
             yield return InGameWithChat();
@@ -234,7 +234,7 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, Clicks, "FR-17: uma vez, abrindo a janela");
         }
 
-        [UnityTest, Ignore(Pending)]
+        [UnityTest]
         public IEnumerator AllOff_WhisperIsSilentAndStaysClosed()
         {
             yield return InGameWithChat();
