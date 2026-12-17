@@ -2,7 +2,7 @@
 
 **Referência gerada por máquina, não normativa.** Lista todo pacote que o Hercules define para o servidor de mapa e que ainda não está documentado um por arquivo. Para implementar um: crie seu doc a partir do template em `Packet-Implementation.md` e depois siga o fluxo normal de tarefas. Os tamanhos vêm de `packets2022_len_main.h` e das structs C em `packets_struct.h` (avaliadas para PACKETVER 20220406); `tamanho verificado` significa que o tamanho da struct é igual ao tamanho da tabela.
 
-## Servidor para cliente (servidor de mapa): 171 pacotes definidos por struct
+## Servidor para cliente (servidor de mapa): 172 pacotes definidos por struct
 
 | ID | Nome no Hercules | Size | Verificação | Campos | Doc |
 |---|---|---:|---|---|---|
@@ -116,9 +116,10 @@
 | `0x0AA0` | ZC_OPEN_REFINING_UI | 2 | tamanho verificado | packetType |  |
 | `0x0AA2` | ZC_REFINING_MATERIAL_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, itemIndex, blacksmithBlessing, ... |  |
 | `0x0AA7` | ZC_MOVE_ITEM_FAILED | 6 | tamanho verificado | packetType, itemIndex, itemCount |  |
+| `0x0AB2` | ZC_GROUP_ISALIVE | 7 | tamanho verificado | packetType, AID, isDead | [PARTY_MEMBER_DEAD](In/MapServer/PARTY_MEMBER_DEAD.md) |
 | `0x0AB4` | ZC_RANDOM_UPGRADE_ITEM_UI_OPEN | 6 | tamanho verificado | packetType, itemId |  |
 | `0x0AB7` | ZC_ACK_RANDOM_UPGRADE_ITEM | 4 | tamanho verificado | packetType, result |  |
-| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level |  |
+| `0x0ABD` | ZC_NOTIFY_MEMBERINFO_TO_GROUPM | 10 | tamanho verificado | AID, job, level | [PARTY_MEMBER_JOB_LEVEL](In/MapServer/PARTY_MEMBER_JOB_LEVEL.md) |
 | `0x0ADA` | ZC_BROADCAST_ITEMREFINING_RESULT | 32 | tamanho verificado | packetType, name[NAME_LENGTH], itemId, refine_level, status |  |
 | `0x0ADB` | ZC_DEBUGMSG | -1 | variável (layout sem tamanho automático) | packetType, packetLength, color, ... | [SERVICE_MESSAGE](In/MapServer/SERVICE_MESSAGE.md) |
 | `0x0ADD` | dropflooritem | 24 | tamanho verificado | ITAID, ITID, type, IsIdentified, xPos, yPos, subX, subY, count, showdropeffect, dropeffectmode | [ITEM_FALL_ENTRY](In/MapServer/ITEM_FALL_ENTRY.md) |

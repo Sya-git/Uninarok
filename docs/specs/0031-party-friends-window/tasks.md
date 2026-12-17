@@ -145,7 +145,7 @@
 - [x] **T9.1** [core] Escrever os testes de decodificação de `0x0ABD` (AID L, job W, level W) e `0x0AB2` (AID L, dead B) em `PacketDecodeTests.Social.cs` e os de tamanho em `PacketSizeTests`, com `[Ignore("pending T9.2")]`. (FR-18, FR-19)
   *Done when:* os casos compilam e aparecem como ignorados.
 
-- [ ] **T9.2** [core] Implementar `PARTY_MEMBER_JOB_LEVEL` e `PARTY_MEMBER_DEAD` em `In/Map` (plan §4.1), com `PacketIds`, os dois docs e as linhas de `INDEX.md` e `CATALOG.md`; remover o `Ignore`. (FR-18, FR-19)
+- [x] **T9.2** [core] Implementar `PARTY_MEMBER_JOB_LEVEL` e `PARTY_MEMBER_DEAD` em `In/Map` (plan §4.1), com `PacketIds`, os dois docs e as linhas de `INDEX.md` e `CATALOG.md`; remover o `Ignore`. (FR-18, FR-19)
   *Done when:* os casos de T9.1 passam e os dois docs aparecem em `INDEX.md`.
 
 - [ ] **T9.3** [core] (retrabalho de T2.1) Acrescentar a `OwnPartyTests` os casos novos: classe e nível por `0x0ABD`; `0x0AE5` não troca a classe de membro já listado; morte por `0x0AB2` e por `0x080E` com HP 0; membro offline volta a `Dead = false`; `ChangeOptions` com `pickupShared`. Incluir o esqueleto da sobrecarga `ChangeOptions(exp, pickupShared, shareShared)` (lança `NotImplementedException`); casos com `[Ignore("pending T9.4")]`. (FR-4, FR-6, FR-7, FR-18, FR-19)

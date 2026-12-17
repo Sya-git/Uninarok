@@ -297,7 +297,6 @@ namespace Uninarok.Networking.Tests
         // SPEC-0031 FR-18, FR-19 (plano 4.1, T9.1): classe, nível e morte de um membro, achados pelo ID.
         [TestCase(0x0ABD, 10)]
         [TestCase(0x0AB2, 7)]
-        [Ignore("pending T9.2")]
         public void PartyMemberStatePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
     }
 }

@@ -207,6 +207,8 @@ namespace Uninarok.Networking.Packets
         public const ushort UNIT_NAME_ACK = 0x0A30;                  // in
         public const ushort TABLE_MESSAGE_TEXT_COLOR = 0x0A6F;        // in
         public const ushort ONECLICK_IDENTIFY = 0x0A35;               // out
+        public const ushort PARTY_MEMBER_DEAD = 0x0AB2;              // in
+        public const ushort PARTY_MEMBER_JOB_LEVEL = 0x0ABD;         // in
         public const ushort MAP_SERVER_CHANGE = 0x0AC7;              // in
         public const ushort LONG_PARAMETER_CHANGE = 0x0ACB;          // in
         public const ushort EXP_GAIN = 0x0ACC;                       // in

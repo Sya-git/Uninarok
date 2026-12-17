@@ -219,6 +219,8 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x09FF` | [UNIT_STAND_ENTRY](In/MapServer/UNIT_STAND_ENTRY.md) | variável | verified | hot |
 | Servidor de mapa para cliente | `0x0A30` | [UNIT_NAME_ACK](In/MapServer/UNIT_NAME_ACK.md) | 106 | implemented | warm |
 | Servidor de mapa para cliente | `0x0A6F` | [TABLE_MESSAGE_TEXT_COLOR](In/MapServer/TABLE_MESSAGE_TEXT_COLOR.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x0AB2` | [PARTY_MEMBER_DEAD](In/MapServer/PARTY_MEMBER_DEAD.md) | 7 | implemented | cold |
+| Servidor de mapa para cliente | `0x0ABD` | [PARTY_MEMBER_JOB_LEVEL](In/MapServer/PARTY_MEMBER_JOB_LEVEL.md) | 10 | implemented | cold |
 | Servidor de mapa para cliente | `0x0AC7` | [MAP_SERVER_CHANGE](In/MapServer/MAP_SERVER_CHANGE.md) | 156 | implemented | cold |
 | Servidor de mapa para cliente | `0x0ACB` | [LONG_PARAMETER_CHANGE](In/MapServer/LONG_PARAMETER_CHANGE.md) | 12 | verified | warm |
 | Servidor de mapa para cliente | `0x0ACC` | [EXP_GAIN](In/MapServer/EXP_GAIN.md) | 18 | verified | warm |

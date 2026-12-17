@@ -239,7 +239,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0ABD: classe e nível (10 bytes) ----
 
-        [Test, Ignore("pending T9.2")]
+        [Test]
         public void PartyMemberJobLevel_Decodes_AccountClassAndLevel()
         {
             var p = Decode(0x0ABD, Hex("80841E00" + "A80F" + "6300"));
@@ -252,7 +252,7 @@ namespace Uninarok.Networking.Tests
 
         // ---- 0x0AB2: morto ou vivo (7 bytes) ----
 
-        [Test, Ignore("pending T9.2")]
+        [Test]
         public void PartyMemberDead_Decodes_AccountAndState()
         {
             var p = Decode(0x0AB2, Hex("80841E00" + "01"));
