@@ -153,6 +153,7 @@ namespace Uninarok.World
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
             Chat = new OwnChat(this, client, _flow);
+            Options.Changed += Chat.ApplyOptions;
             Attributes = new OwnAttributes(this, client, _flow);
             Rooms = new OwnChatRooms(this, client, _flow);
             Party = new OwnParty(this, client, _flow);
@@ -192,11 +193,22 @@ namespace Uninarok.World
         /// <summary>The own character's attacks and pickups (SPEC-0011 FR-2, FR-3, FR-10).</summary>
         public OwnCombat Combat { get; }
 
-        /// <summary>As opções de jogo e de áudio (SPEC-0024 FR-13); a mesma instância do <c>WorldBootstrap</c>, nula até <see cref="UseOptions"/>.</summary>
-        public GameOptions Options { get; private set; }
+        /// <summary>
+        /// As opções de jogo e de áudio (SPEC-0024 FR-13); a mesma instância do <c>WorldBootstrap</c> depois de
+        /// <see cref="UseOptions"/>. Antes disso, uma só desta sessão, com os padrões.
+        /// </summary>
+        public GameOptions Options { get; private set; } = new GameOptions();
 
         /// <summary>Liga a sessão às opções do jogo (SPEC-0024 plano §4.3); quem aplica cada opção as lê por aqui.</summary>
-        public void UseOptions(GameOptions options) => Options = options ?? throw new ArgumentNullException(nameof(options));
+        public void UseOptions(GameOptions options)
+        {
+            if (options == null) throw new ArgumentNullException(nameof(options));
+            if (ReferenceEquals(options, Options)) return;
+            Options.Changed -= Chat.ApplyOptions;
+            Options = options;
+            Options.Changed += Chat.ApplyOptions;
+            Chat.ApplyOptions();
+        }
 
         /// <summary>The own character's death prompt (SPEC-0011 FR-8), without its view.</summary>
         public RestartPrompt Restart { get; }

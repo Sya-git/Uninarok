@@ -59,25 +59,10 @@ namespace Uninarok.Audio
             }
         }
 
-        // SPEC-0022 FR-19, plano 4.9: liga, desliga e ajusta os sons sobre o volume padrão de cada categoria (sem acumular).
-        // A música tem os próprios controles (IMusicPlayer). Sem o centro do jogo, nada a fazer.
-        public static void SetSfx(bool on, float volume)
-        {
-            if (s_game == null) return;
-            var settings = s_game.Settings;
-            if (settings.Categories == null) return;
-            float scale = on ? Mathf.Clamp01(volume) : 0f;
-            foreach (var entry in settings.Categories)
-            {
-                if (entry.Category != null && entry.Category != settings.MusicCategory)
-                    s_game.SetCategoryVolume(entry.Category, entry.Volume * scale);
-            }
-        }
-
         static int s_missingWarned;   // bits por SoundChannel: categoria ausente já avisada
 
         // SPEC-0024 FR-12, plano 4.4: liga, desliga e ajusta um canal; cada canal é independente dos demais.
-        // Sem o centro do jogo, nada a fazer. SetSfx fica até a troca do ChatBinder (T2.5).
+        // Sem o centro do jogo, nada a fazer.
         public static void SetChannel(SoundChannel channel, bool on, float volume01)
             => ApplyChannel(s_game, Music, Ambient, channel, on, volume01);
 

@@ -14,7 +14,7 @@ namespace Uninarok.World.Chat
         /// <summary>FR-5: janela escondida pelo jogador.</summary>
         bool Hidden { get; set; }
 
-        /// <summary>FR-19: um liga e desliga ou volume de <see cref="ChatOptions"/>, pelo nome da preferência.</summary>
+        /// <summary>FR-19: um liga e desliga de <see cref="ChatOptions"/>, pelo nome da preferência.</summary>
         int GetOption(string name, int fallback);
 
         void SetOption(string name, int value);

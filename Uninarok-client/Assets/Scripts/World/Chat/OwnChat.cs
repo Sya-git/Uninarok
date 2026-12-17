@@ -123,8 +123,11 @@ namespace Uninarok.World.Chat
 
         public ChatCommands Commands { get; } = new ChatCommands();
 
-        /// <summary>Os liga e desliga e os volumes (FR-19). O áudio é aplicado por quem ouve <see cref="ChatOptions.Changed"/>.</summary>
+        /// <summary>Os liga e desliga do chat: <c>/skillfail</c> e <c>/nm</c> (FR-19).</summary>
         public ChatOptions Options { get; } = new ChatOptions();
+
+        /// <summary>As opções de jogo e de áudio da sessão (SPEC-0024 plano §4.7), que os comandos de barra escrevem.</summary>
+        internal GameOptions GameOptions => _session.Options;
 
         /// <summary>Unidade e texto: a fala que abre um balão (FR-9).</summary>
         public event Action<uint, string> Spoke;
@@ -200,11 +203,12 @@ namespace Uninarok.World.Chat
         /// </summary>
         internal void ApplyOptions()
         {
-            _session.Combat.NoCtrl = Options.NoCtrl;
-            if (_session.Timeline != null) _session.Timeline.ShowMiss = Options.Miss;
+            var game = _session.Options;
+            _session.Combat.NoCtrl = game.Get(GameOption.NoCtrl);
+            if (_session.Timeline != null) _session.Timeline.ShowMiss = game.Get(GameOption.Miss);
             var skills = _session.SkillTimeline;
             if (skills == null) return;
-            skills.Moments.EffectsEnabled = Options.Effect;
+            skills.Moments.EffectsEnabled = game.Get(GameOption.Effects);
             skills.ShowRefusalLabel = Options.SkillFail;
         }
 
