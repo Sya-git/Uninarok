@@ -112,7 +112,7 @@
 
 ## Fase 5: Teclas de atalho
 
-- [ ] **T5.1** [core] Escrever `KeyBindingsTests` com `[Ignore]` (plan §6): tabela fixa de padrões (valores iguais aos de hoje, lidos dos bindings atuais), `WasPressed` exato em Alt, Ctrl e AltGr, `IsReserved`, conflito, `Reset(tab)`, JSON ilegível e `Label` sem alocar. (FR-15, FR-16, FR-17)
+- [x] **T5.1** [core] Escrever `KeyBindingsTests` com `[Ignore]` (plan §6): tabela fixa de padrões (valores iguais aos de hoje, lidos dos bindings atuais), `WasPressed` exato em Alt, Ctrl e AltGr, `IsReserved`, conflito, `Reset(tab)`, JSON ilegível e `Label` sem alocar. (FR-15, FR-16, FR-17)
   *Done when:* o arquivo existe, compila e os casos aparecem como ignorados.
 
 - [ ] **T5.2** [core] Criar `KeyChord`, `KeyTab`, `KeyAssign`, `KeyActions` (ids, `BarSlot`, `BarFunction`, `Macro`, `Tab`, `Title`, `Default`), `IKeyboardState` e `IKeyBindingsPrefs` (plan §4.8). Retirar o `Ignore` só do caso de padrões. (FR-15)
