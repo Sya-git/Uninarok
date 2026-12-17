@@ -219,7 +219,7 @@ Capturas do original (1.png a 11.png), usadas pelas tarefas desta fase e pela F1
 
 ## Fase 15 (F15): Mini-janelas
 
-- [ ] **T15.1** [core] Escrever `PartyMiniLayoutTests` (posição inicial x 4, y = base do bloco + 4 quando sobre a coluna, senão 4; passo de 39; próxima coluna a cada 153; sem sobrepor; ordem da lista) e o esqueleto de `PartyMiniLayout.Slot`, com `[Ignore("pending T15.2")]`. (FR-27)
+- [x] **T15.1** [core] Escrever `PartyMiniLayoutTests` (posição inicial x 4, y = base do bloco + 4 quando sobre a coluna, senão 4; passo de 39; próxima coluna a cada 153; sem sobrepor; ordem da lista) e o esqueleto de `PartyMiniLayout.Slot`, com `[Ignore("pending T15.2")]`. (FR-27)
   *Done when:* o arquivo compila e os casos aparecem como ignorados.
 
 - [ ] **T15.2** [core] Implementar `PartyMiniLayout.Slot` e `PartyMiniPrefs` (`IWindowPositionStore`, JSON `[{charId, x, y}]` na chave `Uninarok.party.mini.<CharId próprio>`; texto ilegível vira lista vazia com `LogWarning`); expor `BasicInfoBinder.Block` (`internal Rect`); remover os `Ignore`. (FR-25, FR-27)
