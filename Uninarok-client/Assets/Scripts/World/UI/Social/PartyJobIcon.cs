@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,6 +9,7 @@ namespace Uninarok.World.UI.Social
     // janela e na mini-janela. A hierarquia (party-icon com os filhos party-icon-art e party-icon-crown) vem do UXML. Morto
     // troca a arte pela caveira (_die); offline ganha a classe party-icon--offline (cinza só no ícone, não na coroa, pelo
     // Party.uss). Classe sem arte: quadrado liso do USS e um LogWarning por classe. Thread principal.
+    [NoAutoStaticsCleanup] // só evita repetir o aviso por classe; sobreviver a um reinício do Play é inofensivo
     internal sealed class PartyJobIcon
     {
         public const string OfflineClass = "party-icon--offline", PlainClass = "party-icon--plain";
