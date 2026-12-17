@@ -153,7 +153,7 @@ namespace Uninarok.World
             Inventory = new OwnInventory(this, client, _flow);
             NpcDialog = new OwnNpcDialog(this, client, _flow);
             Chat = new OwnChat(this, client, _flow);
-            Options.Changed += Chat.ApplyOptions;
+            Options.Changed += ApplyOptions;
             Attributes = new OwnAttributes(this, client, _flow);
             Rooms = new OwnChatRooms(this, client, _flow);
             Party = new OwnParty(this, client, _flow);
@@ -204,10 +204,25 @@ namespace Uninarok.World
         {
             if (options == null) throw new ArgumentNullException(nameof(options));
             if (ReferenceEquals(options, Options)) return;
-            Options.Changed -= Chat.ApplyOptions;
+            Options.Changed -= ApplyOptions;
             Options = options;
-            Options.Changed += Chat.ApplyOptions;
-            Chat.ApplyOptions();
+            Options.Changed += ApplyOptions;
+            ApplyOptions();
+        }
+
+        /// <summary>
+        /// Leva as opções de jogo e os liga e desliga do chat às regras do mundo (SPEC-0024 FR-8, FR-9; plano §4.7). Chamado
+        /// em <c>Changed</c>, ao criar as linhas do tempo e ao começar o mapa.
+        /// </summary>
+        internal void ApplyOptions()
+        {
+            Combat.NoCtrl = Options.Get(GameOption.NoCtrl);
+            SkillUse.NoShift = Options.Get(GameOption.NoShift);
+            if (Timeline != null) Timeline.ShowMiss = Options.Get(GameOption.Miss);
+            var skills = SkillTimeline;
+            if (skills == null) return;
+            skills.Moments.EffectsEnabled = Options.Get(GameOption.Effects);
+            skills.ShowRefusalLabel = Chat.Options.SkillFail;
         }
 
         /// <summary>The own character's death prompt (SPEC-0011 FR-8), without its view.</summary>
@@ -225,7 +240,7 @@ namespace Uninarok.World
             Timeline = new CombatTimeline(settings, slots);
             Timeline.Use(Model);
             SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
-            Chat.ApplyOptions();
+            ApplyOptions();
         }
 
         /// <summary>As skills do personagem próprio, mantidas entre mapas (SPEC-0015 FR-1).</summary>
@@ -322,7 +337,7 @@ namespace Uninarok.World
             SkillTimeline.Moments.Use(db, null, null, sounds, settings.EffectsCategory);
             SkillTimeline.Use(Model, SkillUnits, Casts, Timeline);
             SkillTimeline.Event += ForwardSkillEvent;
-            Chat.ApplyOptions();
+            ApplyOptions();
             Preloads = sounds != null ? new SkillPreloads(sounds) : null;
             Preloads?.UseData(db);
             if (Model != null) Preloads?.OnMapBegun(Skills);
@@ -375,6 +390,7 @@ namespace Uninarok.World
             SkillTimeline?.Use(Model, SkillUnits, Casts, Timeline);
             AddOwn();
             Preloads?.OnMapBegun(Skills);
+            ApplyOptions();
         }
 
         // FR-1: the selected character on the cell and facing the server gave. The character server's data are from before the first

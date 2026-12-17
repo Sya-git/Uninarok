@@ -79,6 +79,9 @@ namespace Uninarok.World
 
         public SkillUseState State => _state;
 
+        /// <summary>Opção Curar sem Shift (SPEC-0024 FR-9): suporte em monstro sem segurar Shift. Escrita por <c>WorldSession.ApplyOptions</c>.</summary>
+        public bool NoShift { get; internal set; }
+
         /// <summary>A skill escolhida (armada, em aproximação ou pedida); 0 em <see cref="SkillUseState.Idle"/>.</summary>
         public int ArmedSkill => _skill;
 
@@ -133,6 +136,7 @@ namespace Uninarok.World
         public SkillUseResult UseOnUnit(uint id, bool shift)
         {
             if (_state != SkillUseState.Armed) return SkillUseResult.NoData;
+            shift |= NoShift; // FR-9: com a opção, a skill de suporte em monstro dispensa o Shift
             if (_target != SkillTarget.Unit || SkillRules.IsTrap(_inf)) return SkillUseResult.NotAllowedTarget; // R9
             var result = CheckOwn(out var model, out int own);
             if (result != SkillUseResult.Sent) return result;

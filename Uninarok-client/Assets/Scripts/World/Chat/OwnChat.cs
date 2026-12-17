@@ -115,7 +115,7 @@ namespace Uninarok.World.Chat
             session.Combat.PickupRefused += OnPickupRefused;
             session.SkillEvent += OnSkillEvent;
 
-            Options.Changed += ApplyOptions;
+            Options.Changed += session.ApplyOptions;
             GameCommands.Register(this, session.Own);
         }
 
@@ -197,20 +197,6 @@ namespace Uninarok.World.Chat
         /// nenhuma fonte.
         /// </summary>
         public void UseCommandSources(Func<IReadOnlyList<IChatCommandSource>> sources) => _commandSources = sources;
-
-        /// <summary>
-        /// Leva as <see cref="Options"/> às regras do mundo (FR-19). A sessão chama de novo ao criar as linhas do tempo.
-        /// </summary>
-        internal void ApplyOptions()
-        {
-            var game = _session.Options;
-            _session.Combat.NoCtrl = game.Get(GameOption.NoCtrl);
-            if (_session.Timeline != null) _session.Timeline.ShowMiss = game.Get(GameOption.Miss);
-            var skills = _session.SkillTimeline;
-            if (skills == null) return;
-            skills.Moments.EffectsEnabled = game.Get(GameOption.Effects);
-            skills.ShowRefusalLabel = Options.SkillFail;
-        }
 
         /// <summary>O índice da aba que está na tela, para o <c>/savechat</c> (FR-30); sem ela, a primeira.</summary>
         public void UseCurrentTab(Func<int> currentTab) => _currentTab = currentTab;
