@@ -196,7 +196,7 @@ namespace Uninarok.RoImport.Tests
             AssertJob(skin, 23, Job23, Job23Die);
         }
 
-        [Test, Ignore("pending T10.3")] // (D)
+        [Test] // (D)
         public void RealClientImages_WholeTable_Converts_AndTheAssetIsSaved()
         {
             Import(AllFiles());
@@ -204,7 +204,7 @@ namespace Uninarok.RoImport.Tests
             AssertEveryPieceFilled(AssetDatabase.LoadAssetAtPath<PartySkin>(AssetPath));
         }
 
-        [Test, Ignore("pending T10.3")] // (D) FR-18, FR-19
+        [Test] // (D) FR-18, FR-19
         public void JobIcons_AreGroupedByClass_WithTheDieArt()
         {
             var skin = Import(AllFiles());
@@ -215,7 +215,7 @@ namespace Uninarok.RoImport.Tests
             Assert.IsFalse(skin.TryGetJob(1, out _));
         }
 
-        [Test, Ignore("pending T10.3")] // (D) FR-19
+        [Test] // (D) FR-19
         public void JobIcon_NonStandardName_IsUsed_WhenItIsTheOnlyOne()
         {
             var skin = Import(AllFiles().Where(f => f != Job23Die));
@@ -223,7 +223,7 @@ namespace Uninarok.RoImport.Tests
             AssertJob(skin, 23, Job23, Job23DieOddName);
         }
 
-        [Test, Ignore("pending T10.3")] // (D) FR-21, FR-22
+        [Test] // (D) FR-21, FR-22
         public void AbsentDisableArt_LeavesDisabledNull_WithoutWarning()
         {
             var skin = Import(AllFiles());
@@ -232,7 +232,7 @@ namespace Uninarok.RoImport.Tests
             CollectionAssert.IsEmpty(_warnings); // a tabela inteira está visível: nenhum aviso, nem de _disable
         }
 
-        [Test, Ignore("pending T10.3")] // (D)
+        [Test] // (D)
         public void MissingSource_LeavesThePieceNull_WithoutError()
         {
             LogAssert.Expect(LogType.Warning, new Regex(@"\[PartySkin\].*ico_partycrown"));
@@ -242,7 +242,7 @@ namespace Uninarok.RoImport.Tests
             foreach (var (name, get, file) in Pieces) AssertSprite(file == Crown ? null : file, get(skin), name);
         }
 
-        [Test, Ignore("pending T10.3")] // (D)
+        [Test] // (D)
         public void RealClientImages_SecondRun_IsIdentical()
         {
             var first = Import(AllFiles());
