@@ -113,6 +113,11 @@
     background-color: rgb(190, 205, 240);
 }
 
+/* O hífen em 8 px sai fino e claro; no original o "-" é um traço escuro de uns 5 x 2 px (T18.10). */
+#window-minimize.ui-window__button--text {
+    font-size: 14px;
+}
+
 /* Título com X e "-" em texto: o X fica a 5 px da borda direita (o padding comum é de 2 px). */
 .ui-window__title--text-buttons {
     padding-right: 5px;
