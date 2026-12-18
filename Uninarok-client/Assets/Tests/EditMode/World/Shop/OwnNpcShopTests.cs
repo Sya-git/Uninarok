@@ -10,10 +10,9 @@ using static Uninarok.World.Tests.WorldSessionTests;
 namespace Uninarok.World.Tests
 {
     // SPEC-0029 FR-1, FR-3, FR-4, FR-5, FR-7 a FR-10 (PLAN-0029 4.2, 6; T2.6): a loja de NPC com a conexão simulada e sem cena.
-    // Escritos antes do código; a T2.7 remove o Ignore. Usa WorldSession.Shop quando a sessão já o tiver (T2.8); antes disso,
+    // Escritos antes do código (T2.7 os ativou). Usa WorldSession.Shop quando a sessão já o tiver (T2.8); antes disso,
     // uma loja própria inscrita à parte. Troca de mapa e morte só fecham a loja pelo WorldSession depois da T2.8: sem a
     // ligação, o teste chama Close, como o OwnNpcDialogTests.
-    [Ignore("pending T2.7")]
     public class OwnNpcShopTests
     {
         const uint NpcId = 0x06000123;
@@ -578,6 +577,7 @@ namespace Uninarok.World.Tests
         [Test]
         public void Confirm_Buy_SendsOneEntryPerStackableLine_AndOnePerEquipmentUnit()
         {
+            _rig.Session.Status.Zeny = 100_000; // 10 poções, 3 facas e 200 flechas custam 2.760z: o zeny de SetUp (1000) cortaria as flechas (FR-7)
             OpenBuy();
             _shop.Add(0, 10);
             _shop.Add(1, 3);
