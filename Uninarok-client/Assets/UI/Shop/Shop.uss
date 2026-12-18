@@ -1,0 +1,86 @@
+/* SPEC-0029 FR-1, FR-2, FR-3, FR-5, FR-12 (PLAN-0029 4.6): as telas da loja de NPC, claras e desenhadas aqui, sem imagem.
+   As imagens (ShopSkin) entram pelo código. */
+
+.shop-choice {
+    position: absolute;
+    flex-shrink: 0;
+    flex-direction: row;
+    padding: 6px;
+    background-color: rgb(255, 255, 255);
+    border-width: 1px;
+    border-color: rgb(90, 110, 150);
+    border-radius: 4px;
+}
+
+.shop-window {
+    flex-shrink: 0;
+    padding: 6px;
+}
+
+.shop-window__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    min-height: 20px;
+    margin-top: 4px;
+}
+
+.shop-window__totals {
+    flex-direction: column;
+}
+
+.shop-window__deal-buttons {
+    flex-direction: row;
+}
+
+#shop-items {
+    flex-grow: 1;
+}
+
+.shop-button {
+    min-width: 60px;
+    height: 22px;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+/* Linha do item: ícone, nome, quantidade (na venda), preço e subtotal. */
+.shop-row {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.shop-row__icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+}
+
+.shop-row__name {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.shop-row__qty,
+.shop-row__price,
+.shop-row__subtotal {
+    min-width: 60px;
+    -unity-text-align: middle-right;
+}
+
+/* Compra: a caixa de vender tudo não existe. */
+.shop--buy #sell-all {
+    display: none;
+}
+
+/* Alça de tamanho (UiResizer, FR-12). */
+#resize {
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+    background-color: rgb(90, 110, 150);
+}
