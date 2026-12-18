@@ -52,6 +52,7 @@ namespace Uninarok.World
         readonly PacketHandler<UNIT_STAND_ENTRY> _onStand;
         readonly PacketHandler<UNIT_NEW_ENTRY> _onNew;
         readonly PacketHandler<UNIT_MOVE_ENTRY> _onMoveEntry;
+        readonly PacketHandler<UNIT_STATE_CHANGE> _onStateChange;
         readonly PacketHandler<UNIT_MOVE> _onMove;
         readonly PacketHandler<PLAYER_MOVE> _onOwnMove;
         readonly PacketHandler<UNIT_STOP_MOVE> _onStop;
@@ -106,6 +107,7 @@ namespace Uninarok.World
             _onStand = OnStand;
             _onNew = OnNew;
             _onMoveEntry = OnMoveEntry;
+            _onStateChange = OnStateChange;
             _onMove = OnMove;
             _onOwnMove = OnOwnMove;
             _onStop = OnStop;
@@ -572,6 +574,7 @@ namespace Uninarok.World
             _subscriptions.Add(_onStand);
             _subscriptions.Add(_onNew);
             _subscriptions.Add(_onMoveEntry);
+            _subscriptions.Add(_onStateChange);
             _subscriptions.Add(_onMove);
             _subscriptions.Add(_onOwnMove);
             _subscriptions.Add(_onStop);
@@ -603,6 +606,7 @@ namespace Uninarok.World
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
             DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, StateOf(p.State));
+            Model.SetOptions(p.UnitId, p.EffectState);
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
 
@@ -612,6 +616,7 @@ namespace Uninarok.World
             var look = Look(p.Job, p.HairStyle, p.Weapon, p.Shield, p.HeadBottom, p.HeadTop, p.HeadMid, p.HairColour, p.ClothColour, p.Robe, p.Sex, p.BodyStyle);
             DropStalePlates(p.UnitId, KindOf(p.ObjectType, p.CharacterId));
             Model.Upsert(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Position.X, p.Position.Y, p.Position.Direction, (HeadDirection)p.HeadDirection, EntityState.Standing);
+            Model.SetOptions(p.UnitId, p.EffectState);
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
 
@@ -623,8 +628,12 @@ namespace Uninarok.World
             Model.UpsertWalking(p.UnitId, KindOf(p.ObjectType, p.CharacterId), look, p.Speed, p.Move.SourceX, p.Move.SourceY, p.Move.DestX, p.Move.DestY,
                                 (HeadDirection)p.HeadDirection, p.MoveStartTime, _clock.Now);
             // From PACKETVER 20131223 a monster's HP comes in this entry, re-sent after each change (SPEC-0011 H10).
+            Model.SetOptions(p.UnitId, p.EffectState);
             Model.SetHp(p.UnitId, p.Hp, p.MaxHp);
         }
+
+        // SPEC-0028 FR-13: o 0x0229 muda as opções (camuflagem) de uma unidade já presente.
+        void OnStateChange(in UNIT_STATE_CHANGE p) => Model?.SetOptions(p.UnitId, p.EffectState);
 
         // SPEC-0022 D16: o 0x00D7 de um jogador vem depois do pacote de entrada, então a placa guardada dele é velha. Só de
         // jogador: a do NPC chega antes da entrada.

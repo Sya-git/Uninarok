@@ -98,7 +98,7 @@ namespace Uninarok.World.Tests
 
         // ---- sessão ----
 
-        [Test, Ignore("pending T8.5")]
+        [Test]
         public void WorldSession_Stand_AppliesOptions()
         {
             using var rig = new Rig().ToInGame();
@@ -113,7 +113,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(rig.Get(NpcId).Cloaked, "reenvio sem o bit");
         }
 
-        [Test, Ignore("pending T8.5")]
+        [Test]
         public void WorldSession_New_AppliesOptions()
         {
             using var rig = new Rig().ToInGame();
@@ -124,7 +124,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(rig.Get(NpcId).Cloaked);
         }
 
-        [Test, Ignore("pending T8.5")]
+        [Test]
         public void WorldSession_MoveEntry_AppliesOptions()
         {
             using var rig = new Rig().ToInGame();
@@ -135,7 +135,7 @@ namespace Uninarok.World.Tests
             Assert.IsFalse(rig.Get(NpcId).Cloaked);
         }
 
-        [Test, Ignore("pending T8.5")]
+        [Test]
         public void WorldSession_StateChange_TurnsCloakOnAndOff()
         {
             using var rig = new Rig().ToInGame();
