@@ -91,7 +91,7 @@
 - [x] **T5.4** [core] Escrever e rodar `ShopViewPlayTests` (PlayMode, plan §6): escolha com três botões; compra com duas janelas, ícone, nome e preço; duplo clique e arrasto; caixa na compra com `Initial = 1` e total somado; `preço → final`; não passa do zeny; `OK` envia; `Cancelar`, X e `Esc` fecham sem envio; botão direito abre a descrição; altura pela alça muda as quatro e é lembrada. (FR-1, FR-2, FR-4, FR-6, FR-7, FR-8, FR-9, FR-11, FR-12)
   *Done when:* `ShopViewPlayTests` passa.
 
-- [ ] **T5.5** [core] Escrever e rodar `ShopSellPlayTests` (PlayMode, plan §6): item vestido e favorito fora da lista; venda de pilha pergunta a quantidade; caixa `não perguntar a quantidade, vender tudo` ligada move a pilha sem caixa e a escolha fica lembrada; `Alt`+direito move tudo com a opção ligada ou não; equipamento de 1 em 1; digitar 30001 na compra vira 30000. (FR-3, FR-4, FR-5)
+- [x] **T5.5** [core] Escrever e rodar `ShopSellPlayTests` (PlayMode, plan §6): item vestido e favorito fora da lista; venda de pilha pergunta a quantidade; caixa `não perguntar a quantidade, vender tudo` ligada move a pilha sem caixa e a escolha fica lembrada; `Alt`+direito move tudo com a opção ligada ou não; equipamento de 1 em 1; digitar 30001 na compra vira 30000. (FR-3, FR-4, FR-5)
   *Done when:* `ShopSellPlayTests` passa.
 
 - [ ] **T5.6** [core] Escrever e rodar `ShopAllocationPlayTests` (PlayMode, plan §6): as quatro janelas abertas e paradas não alocam por frame, medido pelo marcador `GC.Alloc` como nos demais testes de alocação; corrigir o que alocar no `ShopBinder` e nas vistas. (FR-1, FR-2)
