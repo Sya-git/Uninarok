@@ -20,6 +20,12 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | `Convert All Palettes` | Converte todas as paletas de `palette/`. |
 | `Register Map Scenes` | Registra no Addressables as cenas de mapa convertidas, para o jogo carregá-las. |
 
+## Relatórios (`Tools > Ragnarok > Reports`)
+
+| Menu | O que faz |
+|---|---|
+| `Map Water Survey…` | Lê um `.grf` pela biblioteca GRF e grava `docs/specs/0006-rsw-map-scene/evidence/water-survey.md`: versão do RSW e do GND, valores de água, zonas de água do GND e cubos sob o nível, por mapa. |
+
 ## Catálogo de sprites (`Tools > Ragnarok`)
 
 | Menu | O que faz |
@@ -78,13 +84,13 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | `Equipment bonus skin` | Converte as imagens da janela Bônus de Equip (fundo `bg` e abas `tab_total_*` e `tab_category1_*` a `tab_category7_*`, ligadas e desligadas, de `texture/유저인터페이스/equipmentpropertieswnd/`; alça `btn_comparison_resize` de `basic_interface/`) e grava `Assets/Data/UI/EquipBonusSkin.asset`. Peça ausente fica nula, com um aviso. |
 | `Basic info skin` | Converte as imagens da janela de informações básicas e do menu (fundos `basewin_bg2` e `basewin_mini` e barras `gzeblue_*`, `gzered_*` e `gze_bg_*` de `texture/유저인터페이스/basic_interface/`; fundo `bg_menu.tga`, seta `bt_menu_*` e `bt_menu_close_*`, os 21 botões do menu, normais e pressionados, e os `_new` de status, inventário e skills, de `menu_icon/`) e grava `Assets/Data/UI/BasicInfoSkin.asset`. Peça ausente fica nula, com um aviso. |
 | `NPC dialog skin` | Converte as imagens dos botões da conversa com NPCs (`btn_next`, `btn_close`, `btn_ok` e `btn_cancel` da raiz de `texture/유저인터페이스/`, cada um com `_a`, hover, e `_b`, pressionado) e grava `Assets/Data/UI/NpcSkin.asset`. Peça ausente fica nula, com um aviso. |
+| `Shop skin` | Converte as imagens da loja de NPC (`btn_buy`, `btn_sell`, `btn_ok` e `btn_cancel` da raiz de `texture/유저인터페이스/`, cada um com `_a`, hover, e `_b`, pressionado; alça `btn_comparison_resize` de `basic_interface/`) e grava `Assets/Data/UI/ShopSkin.asset`. Peça ausente fica nula, com um aviso. |
 | `NPC illustrations` | Converte as ilustrações dos NPCs (`.bmp` e `.png` de `texture/유저인터페이스/illust/`; o resto é ignorado) e as registra no grupo Addressables `NpcIllustrations` (um bundle por imagem), no endereço `npc-illust/<nome em minúsculas, sem extensão>`. Nome nas duas extensões gera só a entrada do `.bmp`. Imagem sem conversão fica fora do grupo, com um aviso. A primeira execução é demorada (barra de progresso, pode ser cancelada e retomada). Rodar de novo sem mudanças não altera nada. |
 | `Front skin` | Converte as imagens das telas de entrada (fundo em mosaico `t_배경{1-3}-{1-4}` da raiz de `texture/유저인터페이스/` e, de `login_interface/`, as janelas de login e de servidores, a caixa "Salvar ID" e os botões; de `select_character_ver3/` e `select_character/`, as molduras dos slots, o painel do personagem, as setas de página e os botões de iniciar e excluir; de `make_character_ver2/`, a janela de criação e os controles de raça, sexo, estilo, cor e giro) e grava `Assets/Data/UI/FrontSkin.asset`. Peça ausente fica nula, com um aviso. Converte também as imagens de carregamento (`loading??.jpg`), registra cada uma no grupo Addressables `front-loading` (um bundle por imagem) e grava as referências no mesmo asset. |
 | `Client messages` | Lê `msgstringtable_ml.csv` e grava `Assets/Data/Client/ClientMessages.asset`: o texto de cada id de mensagem do servidor (pt; en quando o pt está vazio). Garante o grupo Addressables `client-data`. Rodar de novo sem mudanças não altera nada. |
 | `Client titles` | Lê `datainfo/titletable_ptbr.lub` e grava `Assets/Data/Client/ClientTitles.asset`: o texto de cada id de título de jogador. Garante o grupo Addressables `client-data`. Sem o arquivo, o asset é mantido como está. Rodar de novo sem mudanças não altera nada. |
 | `Item data` | Lê `System/iteminfo_new.lub` (no idioma da configuração de importação; português por padrão) e grava `Assets/Data/Client/ItemTable.asset`: nome, nome não identificado, número de slots, descrição (identificada e não identificada, com as cores `^RRGGBB` já em rich text), ícones e ilustrações de cada item. Os ícones (`texture/유저인터페이스/item/<recurso>.bmp`) viram sprites em `Assets/Art/Imported/texture/유저인터페이스/item`, entrada de pasta do grupo Addressables `client-item-icons`; as ilustrações (`texture/유저인터페이스/collection/<recurso>.bmp`) seguem o mesmo caminho, na pasta `collection` e no grupo `client-item-illustrations`. As imagens ausentes são listadas num aviso e o item fica sem elas. A primeira execução é demorada (barra de progresso, pode ser cancelada e retomada). Rodar de novo sem mudanças não altera nada. |
 
-| `Shop skin` | Converte as imagens da loja de NPC (`btn_buy`, `btn_sell`, `btn_ok` e `btn_cancel` da raiz de `texture/유저인터페이스/`, cada um com `_a`, hover, e `_b`, pressionado; alça `btn_comparison_resize` de `basic_interface/`) e grava `Assets/Data/UI/ShopSkin.asset`. Peça ausente fica nula, com um aviso. |
 ## Pré-visualização
 
 | Menu | O que faz |
