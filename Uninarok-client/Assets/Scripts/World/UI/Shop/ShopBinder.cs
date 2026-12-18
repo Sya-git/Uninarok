@@ -202,6 +202,107 @@ namespace Uninarok.World.UI
             UiWindowManager windows = Root.Windows;
             windows.Closed += OnWindowClosed;
             _subscribedTo = windows;
+
+            foreach (ShopListView view in new[] { _buyList, _buyDeal, _sellList, _sellDeal })
+            {
+                ShopListView captured = view;
+                view.MoveRequested += (source, alt) => OnMove(captured.Side, source, alt);
+                view.DropReceived += (origin, source) => OnMove(origin, source, false);
+                view.DescriptionRequested += (itemId, index) => OnDescription(captured, itemId, index);
+                if (view.IsDeal)
+                {
+                    view.OkClicked += () => Shop?.Confirm();
+                    view.CancelClicked += () => Shop?.Cancel();
+                }
+            }
+        }
+
+        // ---- gestos (FR-4, FR-5, FR-11) ----
+
+        // Move da lista para o carrinho (origem List) ou de volta (origem Cart). A quantidade é decidida pelo modelo
+        // (PlanAdd/PlanRemove); aqui só se executa o plano. wholeStack = opção lembrada ou Alt+botão direito (D6).
+        void OnMove(ShopSide origin, int source, bool alt)
+        {
+            OwnNpcShop shop = Shop;
+            if (shop == null || _model == null || (shop.Stage != ShopStage.Buying && shop.Stage != ShopStage.Selling)) return;
+
+            bool wholeStack = _model.SellWholeStack || alt;
+            bool add = origin == ShopSide.List;
+            ShopMove move = add ? shop.PlanAdd(source, wholeStack) : shop.PlanRemove(source, wholeStack);
+            switch (move.Kind)
+            {
+                case ShopMoveKind.Direct:
+                    Execute(shop, add, source, move.Initial);
+                    break;
+                case ShopMoveKind.Ask:
+                    AskAmount(shop, add, source, move);
+                    break;
+            }
+        }
+
+        static bool Execute(OwnNpcShop shop, bool add, int source, int amount) =>
+            add ? shop.Add(source, amount) : shop.Remove(source, amount);
+
+        // A chave do item na posição: compra, o id; venda, o índice do inventário; carrinho, a chave da linha.
+        static bool TryKey(OwnNpcShop shop, bool add, int source, out uint key)
+        {
+            key = 0;
+            if (add)
+            {
+                if (shop.Stage == ShopStage.Buying)
+                {
+                    if ((uint)source >= (uint)shop.Offers.Count) return false;
+                    key = shop.Offers[source].ItemId;
+                    return true;
+                }
+                if ((uint)source >= (uint)shop.SellOffers.Count) return false;
+                key = shop.SellOffers[source].Index;
+                return true;
+            }
+            if ((uint)source >= (uint)shop.Cart.Count) return false;
+            key = shop.Cart[source].Key;
+            return true;
+        }
+
+        // Acha de novo a posição do mesmo item (a lista pode ter mudado com a caixa aberta, como o Drop do 0026).
+        static int Find(OwnNpcShop shop, bool add, uint key)
+        {
+            if (add)
+            {
+                if (shop.Stage == ShopStage.Buying)
+                {
+                    for (int i = 0; i < shop.Offers.Count; i++)
+                        if (shop.Offers[i].ItemId == key) return i;
+                    return -1;
+                }
+                for (int i = 0; i < shop.SellOffers.Count; i++)
+                    if (shop.SellOffers[i].Index == key) return i;
+                return -1;
+            }
+            for (int i = 0; i < shop.Cart.Count; i++)
+                if (shop.Cart[i].Key == key) return i;
+            return -1;
+        }
+
+        void AskAmount(OwnNpcShop shop, bool add, int source, ShopMove move)
+        {
+            if (Root.Dialogs == null || !TryKey(shop, add, source, out uint key)) return;
+
+            Root.Dialogs.Amount(move.Max, amount =>
+            {
+                OwnNpcShop current = Shop;
+                if (current == null || (current.Stage != ShopStage.Buying && current.Stage != ShopStage.Selling)) return;
+                int now = Find(current, add, key);
+                if (now >= 0) Execute(current, add, now, amount);
+            }, null, move.Initial);
+        }
+
+        // FR-11: botão direito abre a descrição como o inventário; venda pelo índice, compra pelo id.
+        void OnDescription(ShopListView view, uint itemId, ushort index)
+        {
+            if (Inventory == null) return;
+            if (view.IsSelling) Inventory.ShowDescriptionOf(index);
+            else Inventory.ShowDescription(itemId);
         }
 
         ShopListView CreateList(ShopListRole role, float xRatio)
