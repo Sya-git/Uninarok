@@ -176,7 +176,7 @@
 - [x] **T8.6** [core] Em `Scripts/World/View/EntityLookMapping.cs`: `IsHidden(in Entity e) => e.Cloaked || IsInvisible(e.Look)`. Em `WorldPresenter`: `bool[] _hidden` (redimensionado em `Resize`, zerado em `Release`); `Show` desenha só se não `IsHidden`; `Update`, dentro do `if (_versions[slot] != e.Version)`, chama `view.Clear()` quando `IsHidden` e `SetLook` quando volta a ser visível ou muda o look; sem alocação por quadro. Criar `WorldPresenterPlayTests` (PlayMode) com: NPC camuflado sem sprite nem sombra; some ao ligar o bit e reaparece ao desligar. (FR-13)
   *Done when:* os casos do presenter em `WorldPresenterPlayTests` passam.
 
-- [ ] **T8.7** [core] Trocar `!e.IsItem && IsInvisible(e.Look)` por `!e.IsItem && IsHidden(e)` em `Scripts/World/View/Combat/UnitPicker.cs`, em `OwnInput.TargetKindOf` e em `Scripts/World/UI/TargetNamesView.cs`; `TargetRules` não muda. Acrescentar a `WorldPresenterPlayTests` o caso "picker não acha o NPC camuflado" e remover o `Ignore` do caso de `TargetRulesTests`. (FR-13)
+- [x] **T8.7** [core] Trocar `!e.IsItem && IsInvisible(e.Look)` por `!e.IsItem && IsHidden(e)` em `Scripts/World/View/Combat/UnitPicker.cs`, em `OwnInput.TargetKindOf` e em `Scripts/World/UI/TargetNamesView.cs`; `TargetRules` não muda. Acrescentar a `WorldPresenterPlayTests` o caso "picker não acha o NPC camuflado" e remover o `Ignore` do caso de `TargetRulesTests`. (FR-13)
   *Done when:* o caso do picker passa e `TargetRulesTests` passa por completo.
 
 - [ ] **T8.8** [quick] Rodar só os testes da FR-13 (casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, `WorldModelOptionsTests`, `TargetRulesTests` e `WorldPresenterPlayTests`) e conferir `Logs/Editor.log`. (FR-13)

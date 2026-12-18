@@ -93,7 +93,7 @@ namespace Uninarok.World.Tests
 
         // SPEC-0028 FR-13: quem decide é o predicado IsHidden que os chamadores (UnitPicker, OwnInput, TargetNamesView) passam como
         // "invisible"; o TargetRules em si não muda.
-        [Test, Ignore("pending T8.7")]
+        [Test]
         public void TargetRules_CloakedNpc_NotTarget()
         {
             var cloaked = Unit(EntityKind.Npc, job: 112);

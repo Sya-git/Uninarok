@@ -167,7 +167,7 @@ namespace Uninarok.World.UI
                 return;
             }
             ref readonly var e = ref model[slot];
-            var kind = TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsInvisible(e.Look));
+            var kind = TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsHidden(in e));
             var text = TextOf(e, kind);
             if (text == null || !Anchor(id, out var feet))
             {

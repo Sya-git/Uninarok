@@ -146,6 +146,57 @@ namespace Uninarok.World.PlayTests
             Assert.IsFalse(DrawsSomething(view), "nem corpo nem sombra");
         }
 
+        // SPEC-0028 FR-13: o picker não acha o NPC camuflado (mesmo sem desenho, a área mínima o pegaria), e acha o visível.
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator Picker_DoesNotFind_TheCloakedNpc()
+        {
+            Npc(5, 10, 20, Entity.OptionCloak);
+            Npc(6, 30, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(6);
+
+            var cameraObject = new GameObject("Pick Camera");
+            cameraObject.transform.SetParent(_root.transform, false);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 15f;
+            camera.targetTexture = new RenderTexture(1280, 720, 24);
+            camera.enabled = false;
+            UnitSystem.Camera = camera;
+            try
+            {
+                camera.transform.rotation = Quaternion.Euler(50f, 0f, 0f);
+                var picker = new UnitPicker();
+                Vector3 Centre(int x, int y)
+                {
+                    var position = WorldPresenter.Position(_map, x, y);
+                    Assert.IsTrue(_map.TryGetHeight(position, out position.y));
+                    return position;
+                }
+
+                camera.transform.position = Centre(20, 20) - camera.transform.forward * 60f;
+                _presenter.Sync(_model);
+                UnitSystem.Tick(0.016f);
+
+                Vector2 ScreenOf(int x, int y) => camera.WorldToScreenPoint(Centre(x, y));
+                bool Pick(Vector2 at, out TargetCandidate best) =>
+                    picker.TryPick(_presenter, _model, camera, at, -1, -1, AimMode.Walk, _settings.UnitClickAreaPx, _settings.ItemClickAreaPx, out best);
+
+                Assert.IsTrue(Pick(ScreenOf(30, 20), out var found), "o NPC visível é achado");
+                Assert.AreEqual((6u, TargetKind.Npc), (found.Id, found.Kind));
+                Assert.IsFalse(Pick(ScreenOf(10, 20), out _), "o NPC camuflado não é achado");
+
+                _model.SetOptions(5, 0);
+                _presenter.Sync(_model);
+                UnitSystem.Tick(0.016f);
+                Assert.IsTrue(Pick(ScreenOf(10, 20), out found), "sem o bit volta a ser achado");
+                Assert.AreEqual(5u, found.Id);
+            }
+            finally
+            {
+                UnitSystem.Camera = null;
+            }
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator ANpc_Vanishes_WhenCloakIsSet_AndReturns_WhenItIsCleared()
         {

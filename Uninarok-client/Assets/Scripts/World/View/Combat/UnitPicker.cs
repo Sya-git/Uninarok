@@ -30,7 +30,7 @@ namespace Uninarok.World.View
             {
                 if (!model.IsUsed(slot)) continue;
                 ref readonly var e = ref model[slot];
-                var kind = TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsInvisible(e.Look));
+                var kind = TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsHidden(in e));
                 if (TargetRules.Rank(kind, mode) < 0) continue;
 
                 Vector3 origin;

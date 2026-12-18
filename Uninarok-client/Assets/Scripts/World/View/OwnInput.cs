@@ -268,7 +268,7 @@ namespace Uninarok.World.View
         {
             if (unit == 0 || !model.TryGetSlot(unit, out int slot)) return TargetKind.None;
             ref readonly var e = ref model[slot];
-            return TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsInvisible(e.Look));
+            return TargetRules.KindOf(e, model.OwnId, !e.IsItem && EntityLookMapping.IsHidden(in e));
         }
 
         // FR-16: o alvo é o do aperto; _holding fica falso, então segurar e mover o mouse não anda nem troca o alvo.
