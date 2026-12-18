@@ -298,5 +298,18 @@ namespace Uninarok.Networking.Tests
         [TestCase(0x0ABD, 10)]
         [TestCase(0x0AB2, 7)]
         public void PartyMemberStatePackets_DeclareTheirSizes(int id, int size) => AssertDeclaredById(id, size, true);
+
+        // SPEC-0029 FR-1, FR-2, FR-3, FR-6, FR-8 (plano 4.1, T1.1): pacotes da loja de NPC. O tamanho vem da tabela do Hercules.
+        [Test]
+        public void NpcShopPackets_DeclareTheirSizes()
+        {
+            AssertDeclared<NPC_BUY_LIST>(0x0B77, -1);
+            AssertDeclared<NPC_SELL_LIST>(0x00C7, -1);
+            AssertDeclared<NPC_BUY_RESULT>(0x00CA, 3);
+            AssertDeclared<NPC_SELL_RESULT>(0x00CB, 3);
+            AssertDeclared<NPC_SHOP_CHOICE>(0x00C5, 7);
+            AssertDeclared<NPC_BUY_REQUEST>(0x00C8, -1);
+            AssertDeclared<NPC_SELL_REQUEST>(0x00C9, -1);
+        }
     }
 }

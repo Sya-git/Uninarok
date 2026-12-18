@@ -507,11 +507,11 @@ namespace Uninarok.World.Tests
         // ---- loja e armazém (FR-11, H8, H9) ----
 
         [Test]
-        public void Shop_SendsNothing_AndDoesNotLock()
+        public void Shop_SendsNothing_AndTheLockBelongsToTheShop()
         {
             Shop();
             Assert.AreEqual(0, SentCount);
-            AssertClosed();
+            AssertDialogClosedAndShopHoldsTheLock();
         }
 
         [Test]
@@ -520,7 +520,20 @@ namespace Uninarok.World.Tests
             Say("Bem-vindo");
             Shop();
             Assert.AreEqual(0, SentCount);
-            AssertClosed();
+            AssertDialogClosedAndShopHoldsTheLock();
+        }
+
+        // SPEC-0029 (FR-10): desde a loja, o 0x00C4 abre a OwnNpcShop, que toma a trava Shop; a conversa só fecha.
+        void AssertDialogClosedAndShopHoldsTheLock()
+        {
+            Assert.IsFalse(Dialog.IsOpen, "IsOpen");
+            Assert.IsFalse(Dialog.BoxOpen, "BoxOpen");
+            Assert.AreEqual(NpcPrompt.None, Dialog.Prompt);
+            Assert.AreEqual("", Dialog.Text);
+            Assert.IsTrue(_rig.Session.Shop.IsOpen, "a loja abriu");
+            Assert.IsTrue(Own.Locked, "trava da loja");
+            _rig.Session.Shop.Close();
+            Assert.IsFalse(Own.Locked, "trava solta ao fechar a loja");
         }
 
         [TestCase(0, TestName = "Storage_Empty_IsClosedAtOnce")]

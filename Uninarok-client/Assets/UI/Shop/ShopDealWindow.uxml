@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0029 FR-2, FR-6, FR-7, FR-12 (PLAN-0029 4.6, T4.6): a janela do carrinho (compra ou venda), instanciada pelo
+         ShopListView dentro de uma UiWindow. O rodapé (movido pelo código para o rodapé listrado da UiSkin) tem o total à esquerda (com o zeny do jogador, pequeno) e os botões
+         de confirmar e Cancelar à direita, com a alça de tamanho no canto (FR-12); o texto dos botões depende do modo e vem do código. -->
+    <Style src="Shop.uss" />
+    <ui:VisualElement name="shop-deal" class="shop-window">
+        <ui:ScrollView name="shop-items" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" />
+        <ui:VisualElement name="shop-deal-footer" class="shop-window__footer shop-window__footer--deal">
+            <ui:VisualElement class="shop-window__totals">
+                <ui:Label name="total" text="Total : 0 Zeny" class="shop-window__total" />
+                <ui:Label name="zeny" text="Zeny: 0 Z" class="shop-window__zeny" />
+            </ui:VisualElement>
+            <ui:VisualElement class="shop-window__deal-buttons">
+                <ui:Button name="shop-ok" text="Comprar" focusable="false" class="shop-button" />
+                <ui:Button name="shop-deal-cancel" text="Cancelar" focusable="false" class="shop-button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="resize" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

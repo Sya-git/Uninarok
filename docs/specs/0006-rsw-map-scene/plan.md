@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implementa** | [spec.md](spec.md) (SPEC-0006) |
-| **Status** | Implemented |
+| **Status** | Draft |
 | **Público** | Arquitetos, desenvolvedores seniores, agentes de IA |
 
 > Este arquivo define o **como**. Os IDs de requisito (`FR-n`) remetem a `spec.md`. As regras compartilhadas (caminhos, unidades e eixos, texturas, materiais, writer, ledger, resultados, lote, a camada aditiva) vêm do [PLAN-0002](../0002-ro-import-foundation/plan.md). Os prefabs de modelo vêm do [PLAN-0003](../0003-rsm-models/plan.md), o terreno e `RoMapSpace` do [PLAN-0004](../0004-gnd-ground/plan.md), o asset de dados do mapa, `MapRoot` e o assembly de runtime `Uninarok.Map` do [PLAN-0005](../0005-gat-map-data/plan.md). Mapas e modelos de referência: [`../0003-rsm-models/reference-models.md`](../0003-rsm-models/reference-models.md).
@@ -63,6 +63,9 @@ Satisfaz FR-1, FR-5, FR-11.
 | `Assets/Editor/RoImport/Editor/Map/` | `RoMapConverter`, `RoMapSceneBuilder`, `RoMapOutputPaths`, `RoMapOpener`, `RoMapGizmos` | `Uninarok.RoImport.Editor` |
 | `Assets/Tests/EditMode/RoImport/Rsw/` | testes; mapas sintéticos construídos em código | `Uninarok.RoImport.Tests` |
 | `Assets/Shaders/Map/RoLit.shader` | `Uninarok/RoLit`, o shader dos materiais do terreno e dos modelos (§4.4, D21) | (shader) |
+| `Assets/Shaders/Map/RoWater.shadergraph` | `Uninarok/RoWater`, o shader da água (§4.10, D23) | (shader) |
+| `Assets/Editor/RoImport/Core/Water/` | `RoWaterMesh` (malha da água a partir do terreno e dos settings), `RoWaterAnimation` (troca de quadro e fase da onda, referência pura dos testes), `RoWaterRules` | `Uninarok.RoImport.Core` |
+| `Assets/Editor/RoImport/Editor/Water/` | `RoWaterTextureConverter` (32 quadros → `Texture2DArray` por tipo), `RoWaterPrefabBuilder` (malha, material e prefab por mapa) | `Uninarok.RoImport.Editor` |
 
 Saídas (por `RoOutputPaths.Scene`, PLAN-0002 §4.5), para uma origem `<name>.rsw` na raiz de dados (T0.1, D16):
 
@@ -202,7 +205,7 @@ Satisfaz FR-7.
 
 - O `MapData` do PLAN-0005 já tem o campo `settings` (`MapSettings`: largura e altura em cubos, zoom, nível da água em unidades Unity, tipo de água e valores de onda, cor ambiente, cor do sol, longitude, latitude, opacidade da sombra, versões de origem do GND, GAT e RSW). Este plano estende `RoMapDataConverter` de modo que, quando o RSW existir, ele também o leia (por `RoRswReader`) e preencha `settings`, defina `hasSettings` e registre o hash do RSW entre suas dependências. Se o RSW estiver ausente, o asset é convertido sem settings (a SPEC-0005 se sustenta sozinha).
 - **Nome da música.** Não lido e não armazenado: a música de fundo está fora de escopo (spec §6, D12). O RSW não o guarda, e a tabela de música do cliente não é usada.
-- Água: o nível do plano e os valores de onda são armazenados em unidades Unity, **nenhuma água é renderizada** (não objetivo); o nível da água também é armazenado para que uma spec posterior possa desenhá-la. A fonte (RSW até a 2.5, GND a partir da 2.6) é escolhida pelo reader.
+- Água: o nível do plano e os valores de onda são armazenados em unidades Unity, mais o período de troca da textura (`TextureCycling`, quadros de 60 Hz, novo campo `waterAnimPeriod`; §4.10). A água é desenhada pelo §4.10 (FR-14, FR-31). A fonte (RSW, ou GND com zonas) é escolhida pelo reader, regras no §4.10.
 
 ### 4.6 A cena: `RoMapConverter`, `RoMapSceneBuilder`
 
@@ -248,6 +251,45 @@ Satisfaz FR-13.
 
 - `[DrawGizmo(GizmoType.Selected | GizmoType.InSelectionHierarchy, typeof(MapRoot))]` desenha, para um objeto de mapa selecionado, o retângulo do mapa (a partir de `MapData.settings`), a origem e os eixos (X, para cima e a direção das linhas, rotulados) e o centro. Retorna imediatamente quando nada do mapa está selecionado; lê apenas o `MapData` que já está no projeto. Somente editor (FR-14 da SPEC-0002).
 
+### 4.10 Água: `RoWaterMesh`, `RoWaterTextureConverter`, `Uninarok/RoWater`
+
+Satisfaz FR-14, FR-31, FR-32. O RSM não participa: os modelos só ficam sobre a água.
+
+**Fonte dos valores (levantamento de 2026-12-18, `evidence/water-survey.md`).** Gerado por `RoMapWaterSurvey` (`Tools/Ragnarok/Reports/Map Water Survey…`), que lê `data.grf` e `event.grf` do cliente completo pela biblioteca GRF: 994 mapas, 0 falhas de leitura.
+
+| RSW | Mapas | GND | Água |
+|---|---|---|---|
+| 1.9 | 2 (alb_ship, moc_pryd03) | 1.7 | sem cubo sob o nível |
+| 2.1 | 856 | 1.7 | no RSW; tipos 0 a 9 |
+| 2.2 a 2.5 | 71 | 1.7 | no RSW |
+| 2.6 e 2.7 | 65 | 1.8 e 1.9 (45 com zonas) ou sem GND no GRF (20) | **nível 0 no RSW; a água está no GND** |
+
+Consequências para o plano:
+- **Nenhum RSW anterior à 1.9**; as regras abaixo de 1.8 do D22 são só defensivas. O período de troca (1.9 em diante) existe em todos os mapas: 934 usam 3, os outros de 1 a 15, então o campo `waterAnimPeriod` é necessário.
+- **RSW 2.6 e 2.7 (65 mapas, 6,5%) não têm nível de água no RSW** (todos 0): o reader **não pode** usar a água do RSW nessas versões, ou criaria água fantasma onde o terreno passa de 0 (D22). A água deles é do GND 1.8 e 1.9 (45 mapas com zonas; as divisões vistas são 1×1, 3×3, 4×4, 7×8, 8×8, 3×9 e 10×9): fora desta entrega, issue `WaterSourceUnsupported`.
+- **453 mapas com RSW anterior à 2.6 têm cubo sob o nível**; o maior é iz_dun02 (31.044 cubos). Tipos usados: 0 (275 mapas), 1 (34), 2 (40), 3 (60), 4 (7), 5 (23), 6 (3), 7 (1), 8 (6), 9 (4). **Os 10 tipos precisam de 32 quadros** (320 arquivos), e os opacos (4 e 6) são 10 mapas.
+- **22 mapas RSW anteriores à 2.6 (21 em 2.1 e `1@herbs` em 2.2) têm nível 0 e cubos sob ele** (por exemplo bra_fild01, gon_fild01, dic_in01, payg_cas01). O owner conferiu no cliente original (2026-12-18, dez mapas de campo, interior e castelo): **todos mostram água visível**. Logo o nível 0 é um nível válido e a regra de cubo vale para ele; nenhuma exceção para nível 0 (D25).
+- 22 mapas (variantes `_a`/`_b`/`_c`, `vr_*`, `itemmall`) não têm o GND com o nome do RSW dentro dos GRFs; o relatório os lista sem contagem de cubos.
+
+Regras (D22): RSW < 1.3 sem água; de 1.3 a 1.7 só o nível, com os demais valores padrão (tipo 0, altura 0,2, velocidade 2, pitch 50, período 3); de 1.8 em diante, tudo do arquivo; a 1.9 acrescenta o período; **RSW a partir da 2.6, ou GND com zonas, sem água por enquanto** (`WaterSourceUnsupported` uma vez e o mapa converte).
+
+**Dados.** `RoRswWater` ganha `TextureCycling`; `MapSettings` ganha `waterAnimPeriod` (`Assign` e `RoMapSettingsBuilder` o preenchem; `RoMapDataConverter.RulesVersion` sobe). `WaveHeight` já fica em unidades Unity; velocidade e pitch ficam como armazenados.
+
+**Malha (FR-14), pura.** `RoWaterMesh.Build(RoGnd gnd, MapSettings s)`: um quad por cubo com topo texturizado (`TileUp >= 0`) em que algum canto tem altura GND `> nível − altura da onda` (as duas grandezas em unidades Ragnarok, antes da conversão; o eixo Y do Ragnarok aponta para baixo, então altura maior é terreno mais fundo). Vértices compartilhados entre quads vizinhos (malha indexada), na altura constante do nível convertido por `RoMapSpace`; UV contínua `cubo / 5` com a textura em modo `Repeat` (repete a cada 5 cubos). Uma malha por mapa, formato de índice automático. Sem cubo que passe na regra, não há malha nem prefab.
+
+**Animação (FR-31), no shader, sem script.** `RoWaterAnimation` é a versão em C# das duas fórmulas, usada nos testes e na comparação; o shader as repete com `_Time`:
+- quadro da textura = `floor(t · 60 / período) mod 32`;
+- fase em graus = `(t · 60 · velocidade mod 360) − 180 + pitch · (cx + cz)`, com `cx, cz` o cubo em unidades Unity (um cubo é uma unidade); deslocamento vertical = `sin(fase) · altura`.
+O sinal de `cz` (linhas para o norte) e a constante de fase são ajustados pela comparação lado a lado (T11.8). Nenhum componente atualiza nada por quadro: o shader lê o tempo, então não há alocação (FR-31).
+
+**Shader e material (D23).** `Uninarok/RoWater` é um Shader Graph para o URP, Unlit, com `Texture2DArray` (32 quadros), deslocamento de vértice, opacidade e a neblina do URP; sem luz do sol (FR-31). Um material por mapa (`water_<mapa>.mat`: o array do tipo, altura, velocidade, pitch e período do mapa), porque as ondas mudam de mapa para mapa mesmo com o mesmo tipo. Tipos 4 e 6: superfície Opaque; os outros: Transparent com opacidade 0,6 (ajuste pela comparação). Sem sombra projetada nem recebida.
+
+**Texturas (FR-32).** `RoWaterTextureConverter` lê `texture/워터/water{tipo}{NN}.jpg`, NN de 00 a 31, pelo leitor de texturas do PLAN-0002 (nenhum parsing próprio) e grava **um `Texture2DArray` por tipo** em `Art/Imported`, uma dependência do mapa por `ctx` (memoizada: o tipo é convertido uma vez por lote) e do ledger (hash dos 32 arquivos). Um quadro ausente gera o issue `WaterTextureMissing` uma vez por tipo, nomeando o quadro; o mapa converte sem a água. As texturas de água ainda precisam ser extraídas à mão (spec §6): a T11.5 não começa antes.
+
+**Cena e saídas.** O builder cria, depois de `Effects` e antes de `Sun`, uma instância de prefab chamada `Water` diretamente sob a raiz do mapa (sem grupo e sem contagem), sem flags estáticas (o shader move os vértices). O prefab é por mapa, `Assets/Art/Imported/Water/<mapa>.prefab`, com malha (`<mapa>.mesh.asset`) e material próprios; a instância não tem overrides além do nome. `RoMapNames` ganha `Water` (contrato estável com a cena aditiva, §4.7) e `RoMapConverter.RulesVersion` sobe. A entrada do ledger lista malha, material e prefab como saídas, e o hash do array de texturas como dependência.
+
+**Fora desta revisão.** FR-15 (unidade coberta pela água) continua pendente: precisa de confirmação no cliente original (spec §6).
+
 ## 5. Threading e ciclo de vida
 
 Satisfaz FR-12.
@@ -270,6 +312,12 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | `RoMapIdempotencyTests` | 11, (0002 FR-5) | a segunda conversão é `Skipped`; uma segunda conversão forçada produz uma cena idêntica por estrutura e GUIDs inalterados para cena, dados do mapa, terreno e modelos; a entrada nas build settings sobrevive |
 | `RoMapAdditiveTests` | 11 | uma cena aditiva com um objeto personalizado é idêntica byte a byte após a reconversão e seu objeto ainda resolve sob os nomes estáveis |
 | `RoMapBatchTests` | 12 | um lote de três mapas sintéticos com um modelo compartilhado converte o modelo uma vez, termina com uma lista de resultados completa, um mapa com falha não impede os outros, um segundo lote não muda nada |
+| `RoWaterMeshTests` | 14 | um quad por cubo com topo texturizado e algum canto abaixo de `nível − altura`; cubo sem topo ou todo acima fica de fora; vértices compartilhados e todos na altura do nível; UV `cubo / 5`; nenhum cubo qualificado → malha vazia |
+| `RoWaterRulesTests` | 14, 31 | por versão do RSW: < 1.3 sem água, 1.3 a 1.7 com os padrões, ≥ 1.8 com os valores do arquivo (arquivos sintéticos de `RswTestFiles`); água no GND com zonas reporta `WaterSourceUnsupported` uma vez e converte sem água; `waterAnimPeriod` chega ao `MapSettings` |
+| `RoWaterAnimationTests` | 31 | quadro 0 a 31 e volta (período 3: 96 quadros por ciclo); fase e deslocamento para uma tabela de tempos, velocidades, pitches e posições; altura 0 não desloca |
+| `RoWaterTextureTests` (`NeedsData`) | 32 | cada um dos tipos 0 a 9 gera um `Texture2DArray` de 32 quadros; um quadro ausente gera `WaterTextureMissing` uma vez e o mapa converte sem água; a segunda conversão é `Skipped` |
+| `RoWaterShaderTests` | 31 | `Uninarok/RoWater` compila sem mensagens; um quad com altura de onda 0 mostra o quadro do tempo dado; os tipos 4 e 6 saem opacos e os outros com opacidade 0,6; a malha não recebe luz do sol |
+| `RoMapSceneTests` (ampliado) | 14 | mapa com cubo sob o nível tem `Water` entre `Effects` e `Sun`, instância do prefab, sem flags estáticas; mapa sem cubo sob o nível não tem `Water` |
 | `RoRswReaderTests` (`NeedsData`) | 1, 3 | os três mapas de referência são lidos pelo GRF com as contagens de `reference-models.md` §4 (1303, 552 e 570 referências de modelo, 62, 90 e 23 modelos distintos); uma cópia truncada retorna false com um motivo e nunca lança exceção |
 | `RoMapGroundContactTests` (`NeedsData`) | 4 | os 20 ou mais modelos de amostra de `ground-contact.json` ficam à distância vertical registrada do terreno dentro da tolerância registrada |
 | `RoMapReferenceTests` (`NeedsData`) | 1 a 12 | cada mapa de referência converte sem falha; o número de instâncias por grupo é igual às contagens do arquivo; todo modelo distinto convertido; um segundo lote pula tudo |
@@ -282,6 +330,7 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 - FR-8: iluminação de cada mapa de referência ao lado da do cliente de referência.
 - FR-11: adicionar um objeto personalizado na cena aditiva, reconverter, abrir com `Tools/Ragnarok/Open Map`.
 - FR-13: selecionar o objeto do mapa e ver o retângulo, a origem e os eixos.
+- FR-14, FR-31: prt_fild08 (tipo 1, onda lenta), prontera (fontes e canais) e izlude (mar) lado a lado com o cliente original: margem, ritmo da troca de textura, amplitude e ritmo das ondas, opacidade; iz_int sem água. Zero alocação por quadro parado no mapa com água (Profiler).
 
 ## 7. Migração e compatibilidade
 
@@ -318,8 +367,12 @@ Satisfaz todo FR da spec. Testes NUnit de EditMode em `Uninarok.RoImport.Tests` 
 | D20 | (revisão 2026-12-10, espaço de cor) Com o projeto em Gamma (`docs/color-space.md`), ambiente e sol continuam as cores do RSW como armazenadas: o Unity as soma em gama, como o cliente. Ajuste só se a comparação de antes e depois afastar o mapa do original, e ele vai em `RoRswLighting`, com reconversão das cenas | Compensar no código a mudança de Linear para Gamma (as cores do RSW já são valores de gama) |
 
 | D21 | Decisão do owner (2026-12-10): a luz do terreno e dos modelos é limitada a 1 por canal, como no cliente, por um shader próprio pequeno (`Uninarok/RoLit`) que reaproveita o URP Simple Lit e a função de luz do URP; os materiais existentes são refeitos pelo importador (regras do material 2, reconversão forçada de modelos e terrenos). Substitui o ajuste em `RoRswLighting` previsto na D20 | Manter o URP Lit (chão claro demais em prontera e izlude); calibrar o sol por mapa (só acerta o chão plano); cópia do URP Lit inteiro (centenas de linhas para mudar uma); Shader Graph (não limita, §4.4) |
+| D22 | (owner aprovou 2026-12-18) Regras por versão: RSW < 1.3 sem água; 1.3 a 1.7 só o nível, com os padrões; RSW a partir da 2.6 ou GND com zonas (65 e 45 mapas do cliente completo) sem água por enquanto, com issue; água do GND é uma spec ou revisão futura. Os mapas abaixo da 1.9 não existem nos GRFs; os testes dessas versões usam arquivos sintéticos | Aplicar nível 0 a RSW antigos (água fantasma onde o terreno passa de 0); suportar vários planos do GND já (nenhum dado para verificar) |
+| D23 | (owner aprovou 2026-12-18) A água é um Shader Graph URP Unlit com `Texture2DArray` e deslocamento de vértice, animado só por `_Time`; um material por mapa | Script que troca textura e fase por quadro (alocação e custo por mapa, contra FR-31); shader escrito à mão (o Shader Graph já cobre vértice, array, opacidade e neblina; regra de ecossistema do CLAUDE.md, conferir na T11.1 que o URP do projeto não traz água pronta que sirva); uma textura por quadro com material por quadro |
+| D24 | (owner aprovou 2026-12-18) Um prefab de água por mapa (malha e material do mapa), instanciado como `Water` sob a raiz, sem grupo | Um prefab único com malha trocada por instância (override por instância, contra D3); a água dentro do prefab do terreno (o terreno é independente do RSW, PLAN-0004) |
+| D25 | Decisão do owner (2026-12-18): nível de água 0 no RSW (< 2.6) é água de verdade; a regra de cubo do §4.10 vale sem exceção. Conferido no cliente original em dez mapas de campo, interior e castelo (bra_fild01, gon_fild01, cmd_fild03, dic_in01, payg_cas01, yuno_in03, pvp_2vs2, alde_dun04, arug_cas02, lhz_dun04) | Tratar nível 0 como "sem água" (esconderia a água de 22 mapas) |
 
-Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime.
+Itens para o owner: D22 a D25 aprovadas em 2026-12-18; aprovar D4 (sem flags de sombra por modelo) e D8, e os novos componentes marcadores de runtime.
 
 ## 9. Riscos
 
@@ -331,6 +384,9 @@ Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos
 | Um mapa com 1400 instâncias deixa `InstantiatePrefab` e o salvamento lentos | Medido na T7.2; as instâncias são criadas em ordem do arquivo em uma única passada; o chunking por 200 jobs limita a memória; se for lento demais, o fallback é criar a cena por batching de `PrefabUtility.LoadPrefabContents` (decisão registrada então) |
 | `SaveScene` em um caminho existente enquanto essa cena está aberta no editor | O converter fecha ou recarrega primeiro uma cópia aberta (e avisa uma vez); execuções em lote travam o editor (PLAN-0002 §4.10) |
 | A versão do RSW de um mapa tem um layout que o GRF lê errado | Valores errados aparecem como modelos mal posicionados na T0.3 e nos testes de referência; a versão é conferida na tabela de regras e uma desconhecida é reportada uma vez |
+| A malha de água do maior mapa (iz_dun02, 31.044 cubos, cerca de 31 mil quads) pesa demais ou estoura o índice de 16 bits | Malha indexada de vértices compartilhados com formato de índice automático; medido na T11.8 (alocação e custo de GPU parado, em iz_dun02 e izlude) |
+| A fórmula de fase, o sinal de `cz` ou a opacidade vindos do roBrowser diferem do cliente original | São constantes nomeadas em `RoWaterRules` ajustadas na comparação lado a lado (T11.8); a spec já registra os números como pista |
+| Texturas de água não extraídas (tipos 0 a 9, 320 arquivos) | A T11.5 só começa com `texture/워터` povoada; sem ela o mapa converte sem água, com `WaterTextureMissing` |
 | Muitos modelos ausentes ou com falha | Um aviso por modelo, os placeholders mantêm a estrutura, o lote os lista uma vez |
 
 ## 10. Rastreabilidade
@@ -350,3 +406,6 @@ Itens para o owner: aprovar D4 (sem flags de sombra por modelo) e D8, e os novos
 | FR-11 | 4.6, 4.7, 6 | `RoMapIdempotencyTests`, `RoMapAdditiveTests`, `RoMapBatchTests.OpenMap_…`; verificação do owner T8.4 |
 | FR-12 | 4.8, 6 | `RoMapBatchTests`, `RoMapReferenceTests`; T7.2 (todos os mapas, a segunda execução pula tudo) |
 | FR-13 | 4.9, 6 | T6.1 (gizmos no prt_fild08, 0 µs sem nada selecionado); owner T8.4 |
+| FR-14 | 4.5, 4.6, 4.10, 6, D22, D24 | `RoWaterMeshTests`, `RoWaterRulesTests`, `RoMapSceneTests` (ampliado); comparação do owner T11.8 |
+| FR-31 | 4.10, 6, D23 | `RoWaterAnimationTests`, `RoWaterShaderTests`; comparação do owner e Profiler T11.8 |
+| FR-32 | 4.10, 6 | `RoWaterTextureTests`; T11.8 |

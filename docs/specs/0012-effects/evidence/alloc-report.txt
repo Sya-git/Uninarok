@@ -1,19 +1,19 @@
 SPEC-0012 FR-9 allocation and frame time report (EffectAllocationTests, T9.3, T17.2)
-Generated: 2026-12-07 19:11:43  Unity 6000.7.0b7  Editor play mode  Direct3D12  Intel(R) Core(TM) i5-14600KF
+Generated: 2026-12-18 14:56:11  Unity 6000.7.0b7  Editor play mode  Direct3D12  Intel(R) Core(TM) i5-14600KF
 
 Load: 300 looped instances (STR 75 (3 layers, texture and blend changes), sprite 75 (converted fireball), cylinder 75 (20 sides), quad 75); 100 on moving transforms (25 per kind)
-Plus 90 looped instances with a context (both ends on moving entities, 5 hits): 50 data parts (part attached 13 (8 copies), part trajectory 12 (one copy per hit), spr 25 (3 copies)), 30 procedurals (fire_ball 8, fire_bolt 8, heal_312 7, heal_320 7), 10 shakes; 390 instances in all; frames with an impulse: 188
+Plus 90 looped instances with a context (both ends on moving entities, 5 hits): 50 data parts (part attached 13 (8 copies), part trajectory 12 (one copy per hit), spr 25 (3 copies)), 30 procedurals (fire_ball 8, fire_bolt 8, heal_312 7, heal_320 7), 10 shakes; 390 instances in all; frames with an impulse: 191
 Warm-up: at least 90 frames and 1.5 s with the load, and 1000 start and stop cycles (and 1000 with a context) before the measured ones
 Measured: 300 frames each; baseline = the same harness (camera, 100 moving transforms, runtime ticking, impulse query) with no effect
 Recorders: ProfilerRecorder "GC Allocated In Frame" (bytes, whole frame) and "GC.Alloc" marker (main thread, allocations per frame); around Tick and the cycles: in-frame deltas
 Materials created: 18  Runtime warnings: 0
 
 GC, whole frame (300 frames)          baseline      with effects
-  bytes total                         6860546       6804018
-  bytes max in one frame                80125         23685
-  main-thread allocations total        137801        137782
+  bytes total                         6802114       6802202
+  bytes max in one frame                22911         22947
+  main-thread allocations total        137779        137780
   frames with any allocation              300           300
-  difference (effects - baseline)  -56528 B, -19 allocations
+  difference (effects - baseline)  88 B, 1 allocations
   per-frame median of main-thread allocations  459 baseline, 459 with effects
 GC around EffectRuntime.Tick (300 ticks of 390): 0 main-thread allocations; 0 B process-wide
 GC over 1000 start and stop cycles: 0 main-thread allocations; 0 B process-wide
@@ -23,10 +23,10 @@ Main-thread allocations are the "GC.Alloc" marker (CollectOnlyOnCurrentThread): 
 "GC Allocated In Frame" counts every thread (editor background work too), so its bytes are reported, not asserted.
 
 Frame time (ms)              mean     median   p95      max
-  frame, baseline             16.678   16.672   17.521   19.369
-  frame, with effects         16.665   16.661   17.409   17.811
-  Tick, baseline (0 inst.)     0.008    0.007    0.011    0.044
-  Tick, 390 instances        1.315    1.298    1.602    1.869
+  frame, baseline             16.666   18.595   31.369   32.776
+  frame, with effects         16.579   16.726   20.464   33.342
+  Tick, baseline (0 inst.)     0.008    0.008    0.012    0.021
+  Tick, 390 instances        1.435    1.412    1.794    3.198
 
 Editor numbers (Unity's editor loop, the test runner and this machine); frame time is held near 16.7 ms by the
 editor's frame pacing, so the Tick time is the effect cost. T10.9 is this measurement run again on the owner's request.

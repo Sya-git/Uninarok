@@ -212,6 +212,28 @@
     margin-left: 4px;
 }
 
+/* SPEC-0029 FR-4: caixa de quantidade da loja (Amount com label): moldura clara e arredondada, nome do item, campo estreito e
+   só o OK, à direita. */
+.ui-dialog__box--compact {
+    width: 190px;
+    padding: 6px 8px 8px 8px;
+    border-width: 2px;
+    border-color: rgb(198, 198, 198);
+    border-radius: 6px;
+}
+
+.ui-dialog__box--compact .ui-dialog__field {
+    width: 100px;
+    margin: 2px 0 0 0;
+}
+
+.ui-dialog__box--compact .ui-dialog__buttons {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    margin-top: 0;
+}
+
 /* SPEC-0022 FR-6, FR-35, FR-36 (PLAN-0022 4.6): menu de contexto (UiContextMenu), com o fundo de tela inteira atrás. */
 .ui-context-menu__backdrop {
     position: absolute;

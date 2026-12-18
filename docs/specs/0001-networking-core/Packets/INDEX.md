@@ -54,6 +54,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Cliente para servidor de mapa | `0x00BB` | [STATUS_UP](Out/MapServer/STATUS_UP.md) | 5 | implemented | warm |
 | Cliente para servidor de mapa | `0x00BF` | [EMOTION_REQUEST](Out/MapServer/EMOTION_REQUEST.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00C1` | [USER_COUNT_REQUEST](Out/MapServer/USER_COUNT_REQUEST.md) | 2 | implemented | cold |
+| Cliente para servidor de mapa | `0x00C5` | [NPC_SHOP_CHOICE](Out/MapServer/NPC_SHOP_CHOICE.md) | 7 | implemented | cold |
+| Cliente para servidor de mapa | `0x00C8` | [NPC_BUY_REQUEST](Out/MapServer/NPC_BUY_REQUEST.md) | variável | implemented | cold |
+| Cliente para servidor de mapa | `0x00C9` | [NPC_SELL_REQUEST](Out/MapServer/NPC_SELL_REQUEST.md) | variável | implemented | cold |
 | Cliente para servidor de mapa | `0x00CF` | [WHISPER_IGNORE](Out/MapServer/WHISPER_IGNORE.md) | 27 | implemented | cold |
 | Cliente para servidor de mapa | `0x00D0` | [WHISPER_IGNORE_ALL](Out/MapServer/WHISPER_IGNORE_ALL.md) | 3 | implemented | cold |
 | Cliente para servidor de mapa | `0x00D3` | [WHISPER_IGNORE_LIST_REQUEST](Out/MapServer/WHISPER_IGNORE_LIST_REQUEST.md) | 2 | implemented | cold |
@@ -137,6 +140,9 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x00C0` | [EMOTION](In/MapServer/EMOTION.md) | 7 | implemented | warm |
 | Servidor de mapa para cliente | `0x00C2` | [USER_COUNT](In/MapServer/USER_COUNT.md) | 6 | implemented | cold |
 | Servidor de mapa para cliente | `0x00C4` | [NPC_SHOP_SELECT](In/MapServer/NPC_SHOP_SELECT.md) | 6 | implemented | cold |
+| Servidor de mapa para cliente | `0x00C7` | [NPC_SELL_LIST](In/MapServer/NPC_SELL_LIST.md) | variável | implemented | cold |
+| Servidor de mapa para cliente | `0x00CA` | [NPC_BUY_RESULT](In/MapServer/NPC_BUY_RESULT.md) | 3 | implemented | cold |
+| Servidor de mapa para cliente | `0x00CB` | [NPC_SELL_RESULT](In/MapServer/NPC_SELL_RESULT.md) | 3 | implemented | cold |
 | Servidor de mapa para cliente | `0x00D1` | [WHISPER_IGNORE_ACK](In/MapServer/WHISPER_IGNORE_ACK.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x00D2` | [WHISPER_IGNORE_ALL_ACK](In/MapServer/WHISPER_IGNORE_ALL_ACK.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x00D4` | [WHISPER_IGNORE_LIST](In/MapServer/WHISPER_IGNORE_LIST.md) | variável | implemented | cold |
@@ -241,5 +247,6 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B20` | [HOTKEY_LIST](In/MapServer/HOTKEY_LIST.md) | 271 | implemented | cold |
 | Servidor de mapa para cliente | `0x0B39` | [INVENTORY_LIST_EQUIP](In/MapServer/INVENTORY_LIST_EQUIP.md) | variável | implemented | cold |
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
+| Servidor de mapa para cliente | `0x0B77` | [NPC_BUY_LIST](In/MapServer/NPC_BUY_LIST.md) | variável | implemented | cold |
 
 206 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).

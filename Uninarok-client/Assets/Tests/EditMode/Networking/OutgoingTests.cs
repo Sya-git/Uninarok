@@ -15,7 +15,7 @@ using UnityEngine.TestTools.Constraints;
 namespace Uninarok.Networking.Tests
 {
     // SPEC-0001 FR-6 (no allocation), FR-8 (non-blocking, ordered, never partial); plan 4.4.
-    public class OutgoingTests
+    public partial class OutgoingTests
     {
         private LoopbackServer _server;
         private CollectingSink _sink;

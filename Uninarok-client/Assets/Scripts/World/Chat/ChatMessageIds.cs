@@ -22,6 +22,13 @@ namespace Uninarok.World.Chat
         public const int RoomFull = 67;                // MSI_TOO_MANY_PEOPLE_IN_ROOM
         public const int RoomKicked = 68;              // MSI_YOU_HAVE_BANNED_FROM_THE_ROOM
         public const int NotEnoughZeny = 55;           // MSI_INSUFFICIENT_MONEY
+        // Loja de NPC (SPEC-0029 FR-8): resultado da compra e da venda.
+        public const int ShopDealCompleted = 54;       // MSI_DEAL_SUCCESS
+        public const int ShopOverweight = 56;          // peso acima do limite
+        public const int ShopDealFailed = 57;          // falha na negociação
+        public const int ShopTooManyItems = 221;       // itens demais, sem espaço no inventário
+        public const int ShopAmountLimit = 3568;       // quantidade acima do limite
+
         public const int RoomEntered = 179;            // MSI_USERGETINTHEROOM
         public const int RoomLeft = 180;               // MSI_USERGETOUTOFTHEROOM
         public const int RoomMemberKicked = 181;       // MSI_USERGETOUTOFTHEROOMBYFORCE

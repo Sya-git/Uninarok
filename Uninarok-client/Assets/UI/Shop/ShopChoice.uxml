@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- SPEC-0029 FR-1 (PLAN-0029 4.6, T4.6): a escolha de negociação, montada pelo ShopChoiceView na HudLayer, com o bloco
+         Shop.Choice e a classe ui-blocks-world: título azul (imagem posta pelo código), mensagem e rodapé cinza com os botões
+         à direita. Os focos ficam desligados (como na 0028 §4.5). -->
+    <Style src="Shop.uss" />
+    <ui:VisualElement name="shop-choice" class="shop-choice shop--buy ui-blocks-world">
+        <ui:VisualElement name="shop-choice-title" picking-mode="Ignore" class="shop-choice__title" />
+        <ui:Label name="shop-choice-message" text="Selecione o tipo de negociação." picking-mode="Ignore" class="shop-choice__message" />
+        <ui:VisualElement name="shop-choice-footer" class="shop-choice__footer">
+            <ui:Button name="shop-buy" text="Comprar" focusable="false" class="shop-button" />
+            <ui:Button name="shop-sell" text="Vender" focusable="false" class="shop-button" />
+            <ui:Button name="shop-cancel" text="Cancelar" focusable="false" class="shop-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

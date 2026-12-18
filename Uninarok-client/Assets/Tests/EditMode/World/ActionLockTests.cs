@@ -205,6 +205,31 @@ namespace Uninarok.World.Tests
             Assert.AreEqual(0, SentCount);
         }
 
+        // ---- loja (SPEC-0029 FR-10) ----
+
+        [Test]
+        public void ActionLock_Shop_Locked_SendsNothing()
+        {
+            _r.Monster(MonsterA, Near, 200);
+            GroundItem(Near);
+            Own.SetLock(ActionLock.Shop, true);
+            Assert.IsTrue(Own.Locked);
+            Assert.AreEqual(WalkRequestResult.Locked, Own.RequestWalk(155, 200), "andar");
+            Assert.AreEqual(AttackResult.Locked, Combat.Attack(MonsterA, false), "atacar");
+            Assert.IsFalse(Combat.PickUp(Item), "pegar");
+            Assert.AreEqual(SkillUseResult.Locked, Skills.Choose(Endure.Id), "skill");
+            Assert.AreEqual(0, SentCount);
+        }
+
+        [Test]
+        public void ActionLock_Shop_Off_Unlocks()
+        {
+            Own.SetLock(ActionLock.Shop, true);
+            Own.SetLock(ActionLock.Shop, false);
+            Assert.IsFalse(Own.Locked);
+            Assert.AreEqual(WalkRequestResult.Sent, Own.RequestWalk(155, 200));
+        }
+
         [TestCase(Near, SkillUseState.Requested, TestName = "ActionLock_Locking_CancelsTheSkill_Requested")]
         [TestCase(Far, SkillUseState.Approaching, TestName = "ActionLock_Locking_CancelsTheSkill_Approaching")]
         public void ActionLock_Locking_CancelsTheSkill(int x, SkillUseState state)

@@ -267,7 +267,7 @@ namespace Uninarok.World
             Changed?.Invoke();
         }
 
-        // Sem a loja (SPEC-0029), nada é mostrado e nada é enviado: o NPC de loja não prende o personagem (FR-11, H8).
+        // A loja (SPEC-0029, OwnNpcShop) assina este mesmo pacote e abre a janela; aqui só se fecha a conversa, pois o NPC de loja não prende o personagem (FR-11, H8).
         void OnShop(in NPC_SHOP_SELECT p) => Close();
 
         // Sem a janela do armazém (SPEC-0030), ele é fechado na hora, qualquer que seja o conteúdo; aberto, o servidor
