@@ -56,6 +56,33 @@ namespace Uninarok.World.UI
         bool _applying;    // as aberturas e fechamentos daqui não são do jogador: Closed não cancela
         bool _destroyed;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Só para os testes, antes de ativar o componente: troca a sessão, os dados de item e as preferências do jogo.
+        bool _testSources;
+        WorldSession _testSession;
+        ItemDatabase _testItems;
+        IShopPrefs _testPrefs;
+
+        internal void UseSources(WorldSession session, ItemDatabase items, IShopPrefs prefs)
+        {
+            _testSources = true;
+            _testSession = session;
+            _testItems = items;
+            _testPrefs = prefs;
+        }
+#endif
+
+        WorldSession CurrentSession
+        {
+            get
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (_testSources) return _testSession;
+#endif
+                return World != null ? World.Session : null;
+            }
+        }
+
         OwnNpcShop Shop => _listened?.Shop;
 
         internal ShopChoiceView Choice => _choice;
@@ -67,13 +94,27 @@ namespace Uninarok.World.UI
 
         void Start()
         {
-            if (World == null || Root == null)
+            bool test = false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            test = _testSources;
+#endif
+            if ((World == null && !test) || Root == null)
             {
                 Debug.LogWarning("[Shop] binder da loja sem mundo ou sem raiz de UI: a loja não é mostrada");
                 enabled = false;
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_testSources)
+            {
+                _items = _testItems;
+                if (_items != null) _icons = new ItemIconCache(_items);
+                _itemsDone = true;
+                if (Ui != null) Ui.Escape.Register(EscapePriority, OnEscape);
+                return;
+            }
+#endif
             _itemLoad = ItemDatabase.LoadAsync();
             _itemLoad.Completed += OnItemsLoaded;
             // A pilha não tem remoção: o registro é um só, e o tratador consulta o estado.
@@ -82,7 +123,7 @@ namespace Uninarok.World.UI
 
         void Update()
         {
-            WorldSession session = World != null ? World.Session : null;
+            WorldSession session = CurrentSession;
             if (session != _listened) Listen(session);
         }
 
@@ -191,7 +232,11 @@ namespace Uninarok.World.UI
         {
             if (_buyList != null) return;
 
-            _model = new ShopWindowModel(new PlayerPrefsShopPrefs());
+            IShopPrefs prefs = null;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_testSources) prefs = _testPrefs;
+#endif
+            _model = new ShopWindowModel(prefs ?? new PlayerPrefsShopPrefs());
             _tooltip = CreateTooltip();
 
             _buyList = CreateList(ShopListRole.BuyList, ListXRatio);
