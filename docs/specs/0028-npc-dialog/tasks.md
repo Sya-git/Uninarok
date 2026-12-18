@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implementing (emenda FR-13 aprovada pelo dono em 2026-12-18: fase 8 em execução; fases 1 a 7 seguem implementadas) |
+| **Status** | Implemented (emenda FR-13 aprovada pelo dono em 2026-12-18: fase 8 concluída) |
 
 **How to use this file**
 - Pré-requisitos já entregues, não recriar: tarefa base, 0021 (`OwnInput.NpcPressed`, cursor, `ItemDatabase`) e 0023 (`UiRoot.Keyboard`, `UiDialogs`).

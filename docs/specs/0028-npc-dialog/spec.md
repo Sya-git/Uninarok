@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implementing (FR-13 adicionado e aprovado pelo dono em 2026-12-18, em execução; os demais FRs seguem Implemented) |
+| **Status** | Implemented (FR-13 adicionado e aprovado pelo dono em 2026-12-18; conferência visual no rAthena é do dono) |
 | **Created** | 2026-12-12 |
 | **Owner** | Jhonnatan |
 | **Depends on** | [SPEC-0021](../0021-world-interaction/spec.md) (clique e cursores), [SPEC-0023](../0023-game-entry/spec.md) (caixas de diálogo e teclado), [SPEC-0018](../0018-ui-windows/spec.md) (janelas, input), [SPEC-0010](../0010-world-session/spec.md) (sessão, cursor, clique no mundo), [SPEC-0002](../0002-ro-import-foundation/spec.md) (imagens), [SPEC-0001](../0001-networking-core/spec.md) (pacotes) |
@@ -43,7 +43,7 @@ NPCs falam com o jogador e perguntam o que ele quer: a Kafra, missões, guias, t
 | FR-10 | M | As caixas são arrastáveis e têm a posição lembrada, sem barra de título nem X, como no original. | Mover a caixa e falar de novo a mostra no mesmo lugar. | Implementado |
 | FR-11 | M | Enquanto o cliente não tiver a loja (SPEC-0029), o pedido de abrir uma é encerrado e o personagem volta a agir. O mesmo vale para o pedido de abrir o armazém, enquanto não houver a janela (SPEC-0030). | Falar com um vendedor, ou escolher o armazém na Kafra, não deixa o personagem preso. | Implementado |
 | FR-12 | M | Quando o script pede uma barra de progresso, o cliente espera o tempo pedido e responde, sem desenhar a barra. | Um script com barra de progresso continua depois do tempo, sem prender o personagem. | Implementado |
-| FR-13 | M | NPC camuflado pelo servidor (bit de camuflagem nas opções da unidade) não é desenhado, nem sua sombra e seu nome, e não é alvo de clique nem pega o cursor de conversa. A camuflagem vale na entrada da unidade e também quando a opção muda depois: sem o bit o NPC aparece, com o bit some. Vale para qualquer NPC do mapa. O tratamento é por opção da unidade, não por tipo de NPC. | No rAthena local, o Wounded Swordsman de `iz_int` aparece uma vez só (sprite deitado `4_TOWER_01`); depois do clique o segundo NPC aparece e o primeiro some. | Pendente |
+| FR-13 | M | NPC camuflado pelo servidor (bit de camuflagem nas opções da unidade) não é desenhado, nem sua sombra e seu nome, e não é alvo de clique nem pega o cursor de conversa. A camuflagem vale na entrada da unidade e também quando a opção muda depois: sem o bit o NPC aparece, com o bit some. Vale para qualquer NPC do mapa. O tratamento é por opção da unidade, não por tipo de NPC. | No rAthena local, o Wounded Swordsman de `iz_int` aparece uma vez só (sprite deitado `4_TOWER_01`); depois do clique o segundo NPC aparece e o primeiro some. | Implementado |
 
 ## 5. Critérios de sucesso
 

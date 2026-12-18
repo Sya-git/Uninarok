@@ -1,6 +1,6 @@
 # PLAN-0028: Conversa com NPCs
 
-| Implements | [spec.md](spec.md) | Status | Implementing (emenda FR-13 aprovada pelo dono em 2026-12-18, em execução) | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented (emenda FR-13 aprovada pelo dono em 2026-12-18) | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Fronteiras com os outros planos: [ONDA-1](../ONDA-1.md) (normativo). Pacotes: [INDEX](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
