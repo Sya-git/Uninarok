@@ -84,6 +84,7 @@ As conversões leem os dados de jogo de trabalho (`Uninarok-client/Assets/Editor
 | `Client titles` | Lê `datainfo/titletable_ptbr.lub` e grava `Assets/Data/Client/ClientTitles.asset`: o texto de cada id de título de jogador. Garante o grupo Addressables `client-data`. Sem o arquivo, o asset é mantido como está. Rodar de novo sem mudanças não altera nada. |
 | `Item data` | Lê `System/iteminfo_new.lub` (no idioma da configuração de importação; português por padrão) e grava `Assets/Data/Client/ItemTable.asset`: nome, nome não identificado, número de slots, descrição (identificada e não identificada, com as cores `^RRGGBB` já em rich text), ícones e ilustrações de cada item. Os ícones (`texture/유저인터페이스/item/<recurso>.bmp`) viram sprites em `Assets/Art/Imported/texture/유저인터페이스/item`, entrada de pasta do grupo Addressables `client-item-icons`; as ilustrações (`texture/유저인터페이스/collection/<recurso>.bmp`) seguem o mesmo caminho, na pasta `collection` e no grupo `client-item-illustrations`. As imagens ausentes são listadas num aviso e o item fica sem elas. A primeira execução é demorada (barra de progresso, pode ser cancelada e retomada). Rodar de novo sem mudanças não altera nada. |
 
+| `Shop skin` | Converte as imagens da loja de NPC (`btn_buy`, `btn_sell`, `btn_ok` e `btn_cancel` da raiz de `texture/유저인터페이스/`, cada um com `_a`, hover, e `_b`, pressionado; alça `btn_comparison_resize` de `basic_interface/`) e grava `Assets/Data/UI/ShopSkin.asset`. Peça ausente fica nula, com um aviso. |
 ## Pré-visualização
 
 | Menu | O que faz |
