@@ -84,3 +84,14 @@
     margin-left: 4px;
     background-color: rgb(90, 110, 150);
 }
+
+/* Tooltip das linhas (FR-11): o mesmo desenho do da barra e do inventário; o rótulo nasce no ShopBinder. */
+.hotbar-tooltip {
+    position: absolute;
+    margin: 0;
+    padding: 2px 4px;
+    background-color: rgba(60, 60, 60, 0.9);
+    color: rgb(255, 255, 255);
+    font-size: 10px;
+    white-space: pre;
+}

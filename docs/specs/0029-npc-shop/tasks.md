@@ -79,7 +79,7 @@
 
 ## Phase 5: ShopBinder, cena e alocação (F5)
 
-- [ ] **T5.1** [core] Implementar `ShopBinder` (plan §4.8, `DefaultExecutionOrder(973)`): cria escolha e as quatro `UiWindow` (`shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`) na primeira vez; assina `Shop.Changed` e abre/fecha por `Stage`; `UiWindowManager.Closed` de janela da loja chama `Shop.Cancel()` com guarda de reentrada; `Esc` com prioridade 9 na escolha, consumido só em `Choosing`; posições padrão em fração da tela; `LateUpdate` atualiza as listas abertas. (FR-1, FR-2, FR-9, FR-12)
+- [x] **T5.1** [core] Implementar `ShopBinder` (plan §4.8, `DefaultExecutionOrder(973)`): cria escolha e as quatro `UiWindow` (`shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`) na primeira vez; assina `Shop.Changed` e abre/fecha por `Stage`; `UiWindowManager.Closed` de janela da loja chama `Shop.Cancel()` com guarda de reentrada; `Esc` com prioridade 9 na escolha, consumido só em `Choosing`; posições padrão em fração da tela; `LateUpdate` atualiza as listas abertas. (FR-1, FR-2, FR-9, FR-12)
   *Done when:* o projeto compila e abrir a loja pelo `0x00C4` mostra a escolha, com `Cancelar` e `Esc` fechando-a sem envio (verificado em T5.4).
 
 - [ ] **T5.2** [core] Implementar as ações do `ShopBinder` (plan §4.6, §4.8): `PlanAdd`/`PlanRemove` com `wholeStack = SellWholeStack || Alt`; `Direct` chama `Add`/`Remove` com `Initial`; `Ask` abre `UiDialogs.Amount(Max, ok, null, Initial)` e, no OK, relê a oferta antes de `Add`/`Remove`; botões `OK` (`Confirm`) e `Cancelar` (`Cancel`); descrição por `InventoryBinder.ShowDescription`/`ShowDescriptionOf`. (FR-4, FR-5, FR-8, FR-11)
