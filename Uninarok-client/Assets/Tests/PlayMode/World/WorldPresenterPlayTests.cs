@@ -114,6 +114,67 @@ namespace Uninarok.World.PlayTests
             Assert.AreEqual(1, _presenter.ShownCount);
         }
 
+        // SPEC-0028 FR-13: NPC camuflado pelo servidor (OPTION_CLOAK) não tem sprite nem sombra desenhados.
+        void Npc(uint id, int x, int y, int options = 0)
+        {
+            _model.Upsert(id, EntityKind.Npc, new EntityLook { Job = 117 }, 200, x, y, UninarokDirection.South, HeadDirection.Straight, EntityState.Standing);
+            _model.SetOptions(id, options);
+        }
+
+        static bool DrawsSomething(UnitView view)
+        {
+            foreach (var r in view.GetComponentsInChildren<SpriteRenderer>())
+                if (r.enabled && r.sprite != null) return true;
+            return false;
+        }
+
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator ACloakedNpc_HasNoSprite_NoShadow()
+        {
+            Npc(5, 10, 20, Entity.OptionCloak);
+            _presenter.Sync(_model);
+            var view = _presenter.ViewOf(5);
+            Assert.IsNotNull(view, "a view existe; só não desenha");
+            for (int i = 0; i < 30; i++)
+            {
+                yield return null;
+                UnitSystem.Tick(0.016f);
+                _presenter.Sync(_model);
+            }
+            Assert.IsFalse(view.Loaded);
+            Assert.IsNull(view.Report, "nenhum visual foi pedido");
+            Assert.IsFalse(DrawsSomething(view), "nem corpo nem sombra");
+        }
+
+        [UnityTest, Category("NeedsData")]
+        public IEnumerator ANpc_Vanishes_WhenCloakIsSet_AndReturns_WhenItIsCleared()
+        {
+            Npc(5, 10, 20);
+            _presenter.Sync(_model);
+            yield return Loaded(5);
+            var view = _presenter.ViewOf(5);
+            UnitSystem.Tick(0.016f);
+            Assert.IsTrue(DrawsSomething(view), "sem o bit aparece");
+
+            _model.SetOptions(5, Entity.OptionCloak);
+            _presenter.Sync(_model);
+            UnitSystem.Tick(0.016f);
+            Assert.IsFalse(view.Loaded);
+            Assert.IsFalse(DrawsSomething(view), "com o bit some");
+
+            // outra mudança de versão com o bit ligado não pede visual de novo
+            _model.SetOptions(5, Entity.OptionCloak | 0x1000);
+            _presenter.Sync(_model);
+            Assert.IsNull(view.Report);
+
+            _model.SetOptions(5, 0);
+            _presenter.Sync(_model);
+            yield return Loaded(5);
+            UnitSystem.Tick(0.016f);
+            Assert.AreSame(view, _presenter.ViewOf(5));
+            Assert.IsTrue(DrawsSomething(view), "sem o bit reaparece, mesmo com o visual igual");
+        }
+
         [UnityTest, Category("NeedsData")]
         public IEnumerator AKnifeSentAsItsItemId_IsFound()
         {

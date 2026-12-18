@@ -10,8 +10,8 @@ namespace Uninarok.World.View
         /// <summary>Job ids that no sprite belongs to (<c>FAKE_NPC</c>, <c>INVISIBLE_CLASS</c>): nothing is drawn, and nothing is missing.</summary>
         public static bool IsInvisible(in EntityLook look) => look.Job < 0 || look.Job == 32767;
 
-        // SPEC-0028 FR-13: stub sem a camuflagem, para compilar os testes da T8.3; a T8.6 completa.
-        public static bool IsHidden(in Entity e) => IsInvisible(e.Look);
+        /// <summary>SPEC-0028 FR-13: a unidade não é desenhada nem alvo: sem sprite (<see cref="IsInvisible"/>) ou NPC camuflado pelo servidor.</summary>
+        public static bool IsHidden(in Entity e) => e.Cloaked || IsInvisible(e.Look);
 
         // The server sends the view id, or the item id of an item without one (T0.2). Weapon and shield views end at 102 and 4, items
         // start at 501; by item, the catalog also finds the sprite of its type (D22).

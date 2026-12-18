@@ -45,6 +45,8 @@ namespace Uninarok.World.View
         int[] _motionVersions = Array.Empty<int>();
         bool[] _inMotion = Array.Empty<bool>();
         bool[] _deathHeld = Array.Empty<bool>();
+        // SPEC-0028 FR-13: a unidade não é desenhada (sem sprite ou NPC camuflado).
+        bool[] _hidden = Array.Empty<bool>();
         int _limit;
 
         // The own character's view stays loaded between two maps, so the first frame of the new one shows it (FR-12, D24).
@@ -210,7 +212,8 @@ namespace Uninarok.World.View
             view.HeadFacing = (HeadFacing)e.Head;
             Place(view, e);
             view.gameObject.SetActive(true);
-            if (!EntityLookMapping.IsInvisible(e.Look)) view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
+            _hidden[slot] = EntityLookMapping.IsHidden(e);
+            if (!_hidden[slot]) view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
             Sounds?.Preload(view); // SPEC-0017 FR-3: a view própria é mantida entre mapas e não recarrega
             Animate(view, e);
             // It died before it came into view: it lies, it does not fall.
@@ -223,11 +226,19 @@ namespace Uninarok.World.View
             if (_versions[slot] != e.Version)
             {
                 _versions[slot] = e.Version;
-                if (!_looks[slot].Equals(e.Look))
+                // SPEC-0028 FR-13: o visual é refeito quando muda ou quando a unidade some/volta (camuflagem); sem mudança, nada.
+                bool hidden = EntityLookMapping.IsHidden(e);
+                if (hidden != _hidden[slot] || !_looks[slot].Equals(e.Look))
                 {
+                    bool shown = _hidden[slot] && !hidden;
                     _looks[slot] = e.Look;
-                    if (EntityLookMapping.IsInvisible(e.Look)) view.Clear();
-                    else view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
+                    _hidden[slot] = hidden;
+                    if (hidden) view.Clear();
+                    else
+                    {
+                        view.SetLook(EntityLookMapping.ToUnitLook(e.Kind, e.Look));
+                        if (shown && !_inMotion[slot]) Animate(view, e); // o Clear voltou a animação ao repouso
+                    }
                 }
                 view.Facing = e.Facing;
                 view.HeadFacing = (HeadFacing)e.Head;
@@ -451,6 +462,7 @@ namespace Uninarok.World.View
         void Release(int slot)
         {
             _generations[slot] = 0;
+            _hidden[slot] = false;
             var item = _items[slot];
             if (!ReferenceEquals(item, null))
             {
@@ -490,6 +502,7 @@ namespace Uninarok.World.View
             Array.Resize(ref _motionVersions, capacity);
             Array.Resize(ref _inMotion, capacity);
             Array.Resize(ref _deathHeld, capacity);
+            Array.Resize(ref _hidden, capacity);
         }
     }
 }
