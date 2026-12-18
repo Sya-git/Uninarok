@@ -64,7 +64,8 @@ namespace Uninarok.UI
         }
 
         // SPEC-0026 FR-11; PLAN-0026 4.5. Quantidade já preenchida com o total; confirma com o valor preso em 1..max.
-        public void Amount(int max, Action<int> ok, Action cancel)
+        // SPEC-0029 FR-4; PLAN-0029 4.7. initial (null = max) é o valor com que o campo nasce, preso em 1..max.
+        public void Amount(int max, Action<int> ok, Action cancel, int? initial = null)
         {
             var dialog = new Dialog
             {
@@ -75,7 +76,8 @@ namespace Uninarok.UI
             };
             // 10 dígitos: acima de max o valor é preso, não cortado, e ainda cabe num long.
             var field = new TextField { maxLength = 10 };
-            field.SetValueWithoutNotify(max.ToString(CultureInfo.InvariantCulture));
+            int start = initial.HasValue ? Math.Max(1, Math.Min(initial.Value, max)) : max;
+            field.SetValueWithoutNotify(start.ToString(CultureInfo.InvariantCulture));
             field.RegisterValueChangedCallback(evt => KeepDigits(field, evt.newValue));
             OpenField(dialog, "Quantidade", field);
         }

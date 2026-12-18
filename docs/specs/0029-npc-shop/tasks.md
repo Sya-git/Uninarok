@@ -51,7 +51,7 @@
 
 ## Phase 3: Quantidade e skin (F3)
 
-- [ ] **T3.1** [core] Acrescentar `int? initial = null` a `UiDialogs.Amount` (plan §4.7): valor inicial preso em `1..max`, sem `initial` o comportamento fica igual; ampliar `UiDialogsTests` com o caso de `initial`. (FR-4)
+- [x] **T3.1** [core] Acrescentar `int? initial = null` a `UiDialogs.Amount` (plan §4.7): valor inicial preso em `1..max`, sem `initial` o comportamento fica igual; ampliar `UiDialogsTests` com o caso de `initial`. (FR-4)
   *Done when:* `UiDialogsTests` passa com o caso de `initial`, e as chamadas existentes compilam sem mudança.
 
 - [ ] **T3.2** [core] Criar `ShopSkin` (ScriptableObject com Comprar, Vender, OK, Cancelar nos estados `_a` e `_b` e a alça, plan §4.9) e `RoShopSkinImporter` no menu `Uninarok/RO Import/Shop skin`, lendo pelo GRF e com peça ausente nula e um aviso por peça; escrever `RoShopSkinImporterTests` com imagens sintéticas; acrescentar o menu em `docs/editor-tools.md` no mesmo commit. (FR-2)
