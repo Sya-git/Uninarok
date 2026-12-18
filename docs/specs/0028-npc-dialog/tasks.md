@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved (emenda FR-13 aprovada pelo dono em 2026-12-18: fase 8 nova, a executar; fases 1 a 7 seguem implementadas) |
+| **Status** | Implementing (emenda FR-13 aprovada pelo dono em 2026-12-18: fase 8 em execução; fases 1 a 7 seguem implementadas) |
 
 **How to use this file**
 - Pré-requisitos já entregues, não recriar: tarefa base, 0021 (`OwnInput.NpcPressed`, cursor, `ItemDatabase`) e 0023 (`UiRoot.Keyboard`, `UiDialogs`).
@@ -158,7 +158,7 @@
 
 ## Fase 8: NPC camuflado (FR-13, plano P7)
 
-- [ ] **T8.1** [quick] Escrever os casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, com `[Ignore("pending T8.2")]`: `UnitId`, `EffectState` (bit `0x4` ligado e desligado), `BodyState`, `HealthState` e `Karma` nos 15 bytes conforme plano §4.8; payload curto (14 bytes) gera `PacketFormatException`. (FR-13)
+- [x] **T8.1** [quick] Escrever os casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, com `[Ignore("pending T8.2")]`: `UnitId`, `EffectState` (bit `0x4` ligado e desligado), `BodyState`, `HealthState` e `Karma` no payload de 13 bytes (`Size` 15 com o id de 2 bytes, como `UNIT_MOVE`: `Size` 16 e payload de teste de 14) conforme plano §4.8; payload curto (12 bytes) gera `PacketFormatException`. Como na T1.3, um stub sem atributo nem lógica de `UNIT_STATE_CHANGE` (assinatura do plano §4.8) entra junto para o projeto compilar; a T8.2 o completa. (FR-13)
   *Done when:* os casos existem, todos ignorados, e o projeto compila.
 
 - [ ] **T8.2** [core] Implementar o pacote `UNIT_STATE_CHANGE` (0x0229, 15 bytes) em `Scripts/Networking/Runtime/Packets/In/Map/UNIT_STATE_CHANGE.cs`, com `UNIT_STATE_CHANGE = 0x0229` em `PacketIds` na posição ordenada. No mesmo commit: `docs/specs/0001-networking-core/Packets/In/MapServer/UNIT_STATE_CHANGE.md` (doc novo), `CATALOG.md` e `INDEX.md`. Remover o `Ignore`. (FR-13)
