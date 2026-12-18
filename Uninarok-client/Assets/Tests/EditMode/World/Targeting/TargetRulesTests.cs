@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Uninarok.World.View;
 
 namespace Uninarok.World.Tests
 {
@@ -88,6 +89,23 @@ namespace Uninarok.World.Tests
 
             foreach (var mode in new[] { AimMode.Walk, AimMode.Offensive, AimMode.Support, AimMode.GroundSkill })
                 AssertRanks(mode, (TargetKind.None, -1));
+        }
+
+        // SPEC-0028 FR-13: quem decide é o predicado IsHidden que os chamadores (UnitPicker, OwnInput, TargetNamesView) passam como
+        // "invisible"; o TargetRules em si não muda.
+        [Test, Ignore("pending T8.7")]
+        public void TargetRules_CloakedNpc_NotTarget()
+        {
+            var cloaked = Unit(EntityKind.Npc, job: 112);
+            cloaked.Options = Entity.OptionCloak;
+            Assert.AreEqual(TargetKind.None, TargetRules.KindOf(in cloaked, OwnId, !cloaked.IsItem && EntityLookMapping.IsHidden(in cloaked)));
+
+            var visible = Unit(EntityKind.Npc, job: 112);
+            Assert.AreEqual(TargetKind.Npc, TargetRules.KindOf(in visible, OwnId, !visible.IsItem && EntityLookMapping.IsHidden(in visible)));
+
+            var player = Unit(EntityKind.Player, job: 0);
+            player.Options = Entity.OptionCloak;
+            Assert.AreEqual(TargetKind.Player, TargetRules.KindOf(in player, OwnId, !player.IsItem && EntityLookMapping.IsHidden(in player)), "jogador não é camuflado aqui");
         }
 
         [Test]

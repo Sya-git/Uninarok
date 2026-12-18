@@ -125,6 +125,11 @@ namespace Uninarok.World
         public Blow LastBlow;
         /// <summary>Dead by <see cref="VanishReason.FeignedDeath"/> (Trick Dead), not by a death.</summary>
         public bool Feigning;
+        // SPEC-0028 FR-13: stub sem lógica para compilar os testes da T8.3; a T8.4 completa.
+        /// <summary>Opções da unidade (OPTION_*), do servidor; 0: nenhuma.</summary>
+        public int Options;
+        public const int OptionCloak = 0x4;
+        public readonly bool Cloaked => false;
 
         /// <summary>A dead unit that is removed at <see cref="RemoveAt"/>.</summary>
         internal bool Removing;

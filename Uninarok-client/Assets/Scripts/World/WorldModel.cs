@@ -301,6 +301,9 @@ namespace Uninarok.World
             e.Version++;
         }
 
+        // SPEC-0028 FR-13: stub sem lógica para compilar os testes da T8.3; a T8.4 completa.
+        public void SetOptions(uint id, int options) { }
+
         /// <summary>A blow: the attacker's target, last blow and facing (FR-4, FR-9). It moves nobody and stops no walk.</summary>
         public void Strike(in Blow blow)
         {

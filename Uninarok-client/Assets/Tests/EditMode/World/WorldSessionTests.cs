@@ -105,20 +105,20 @@ namespace Uninarok.World.Tests
         internal static string MoveData(int sx, int sy, int dx, int dy) =>
             $"{(sx >> 2) & 0xFF:X2}{((sx << 6) | ((sy >> 4) & 0x3F)) & 0xFF:X2}{((sy << 4) | ((dx >> 6) & 0xF)) & 0xFF:X2}{((dx << 2) | ((dy >> 8) & 3)) & 0xFF:X2}{dy & 0xFF:X2}88";
 
-        static string Head(byte type, uint id, uint gid, short job, short speed = 200) =>
-            $"{type:X2}" + Le(id) + Le(gid) + Le16(speed) + "0000" + "0000" + "00000000" + Le16(job) + "0300" + "B1040000" + "35080000" + "0500";
+        static string Head(byte type, uint id, uint gid, short job, short speed = 200, int effect = 0) =>
+            $"{type:X2}" + Le(id) + Le(gid) + Le16(speed) + "0000" + "0000" + Le((uint)effect) + Le16(job) + "0300" + "B1040000" + "35080000" + "0500";
 
         const string Middle = "1000" + "0A00" + "0700" + "0200" + "0200" + "0300" + "11000000" + "0100" + "0200" + "04000000" + "01" + "01";
         const string Tail = "6300" + "0000" + "10270000" + "E8030000" + "00" + "0100" + "000000000000000000000000000000000000000000000000";
 
-        internal static UNIT_STAND_ENTRY Stand(uint id, int x, int y, byte type = 5, uint gid = 0, short job = 1002, byte state = 0, int dir = 4) =>
-            new UNIT_STAND_ENTRY(Hex(Head(type, id, gid, job) + Middle + Pos(x, y, dir) + "0505" + $"{state:X2}" + Tail));
+        internal static UNIT_STAND_ENTRY Stand(uint id, int x, int y, byte type = 5, uint gid = 0, short job = 1002, byte state = 0, int dir = 4, int effect = 0) =>
+            new UNIT_STAND_ENTRY(Hex(Head(type, id, gid, job, effect: effect) + Middle + Pos(x, y, dir) + "0505" + $"{state:X2}" + Tail));
 
-        internal static UNIT_NEW_ENTRY New(uint id, int x, int y, byte type = 5, uint gid = 0, short job = 1002) =>
-            new UNIT_NEW_ENTRY(Hex(Head(type, id, gid, job) + Middle + Pos(x, y, 4) + "0505" + Tail));
+        internal static UNIT_NEW_ENTRY New(uint id, int x, int y, byte type = 5, uint gid = 0, short job = 1002, int effect = 0) =>
+            new UNIT_NEW_ENTRY(Hex(Head(type, id, gid, job, effect: effect) + Middle + Pos(x, y, 4) + "0505" + Tail));
 
-        internal static UNIT_MOVE_ENTRY MoveEntry(uint id, int sx, int sy, int dx, int dy, uint tick, byte type = 5, short speed = 200) =>
-            new UNIT_MOVE_ENTRY(Hex(Head(type, id, 0, 1002, speed) + Le(tick) + Middle + MoveData(sx, sy, dx, dy) + "0505" + Tail));
+        internal static UNIT_MOVE_ENTRY MoveEntry(uint id, int sx, int sy, int dx, int dy, uint tick, byte type = 5, short speed = 200, int effect = 0) =>
+            new UNIT_MOVE_ENTRY(Hex(Head(type, id, 0, 1002, speed, effect) + Le(tick) + Middle + MoveData(sx, sy, dx, dy) + "0505" + Tail));
 
         internal static UNIT_MOVE Move(uint id, int sx, int sy, int dx, int dy, uint tick) => new UNIT_MOVE(Hex(Le(id) + MoveData(sx, sy, dx, dy) + Le(tick)));
         internal static PLAYER_MOVE OwnMove(int sx, int sy, int dx, int dy, uint tick) => new PLAYER_MOVE(Hex(Le(tick) + MoveData(sx, sy, dx, dy)));
