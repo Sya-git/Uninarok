@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Approved |
+| **Status** | Implementing |
 
 **How to use this file**
 - Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -17,7 +17,7 @@
 
 ## Phase 1: Pacotes (F1)
 
-- [ ] **T1.1** [core] Escrever os testes de pacotes da loja com stubs mínimos dos sete structs (plan §4.1, §6): `PacketDecodeTests.NpcShop` e `OutgoingTests.NpcShop` (lista vazia, uma e várias entradas, resto que não fecha o tamanho), e `PacketSizeTests` de `0x00C5`, `0x0B77`, `0x00C7`, `0x00C8`, `0x00C9`, `0x00CA` e `0x00CB`, com `[Ignore("pending T1.2")]`. (FR-1, FR-2, FR-3, FR-6, FR-8)
+- [x] **T1.1** [core] Escrever os testes de pacotes da loja com stubs mínimos dos sete structs (plan §4.1, §6): `PacketDecodeTests.NpcShop` e `OutgoingTests.NpcShop` (lista vazia, uma e várias entradas, resto que não fecha o tamanho), e `PacketSizeTests` de `0x00C5`, `0x0B77`, `0x00C7`, `0x00C8`, `0x00C9`, `0x00CA` e `0x00CB`, com `[Ignore("pending T1.2")]`. (FR-1, FR-2, FR-3, FR-6, FR-8)
   *Done when:* o projeto compila e os testes aparecem como ignorados com `pending T1.2`; nenhum falha.
 
 - [ ] **T1.2** [core] Implementar os sete pacotes em `Scripts/Networking/Runtime/Packets/In/Map/` (`NPC_BUY_LIST`, `NPC_SELL_LIST`, `NPC_BUY_RESULT`, `NPC_SELL_RESULT`) e `Out/Map/` (`NPC_SHOP_CHOICE`, `NPC_BUY_REQUEST`, `NPC_SELL_REQUEST`), seguindo o molde de `INVENTORY_LIST_NORMAL` para as listas e de `NPC_TEXT_ANSWER` para os pedidos (plan §4.1); adicionar as 7 constantes em `PacketIds.cs`; criar os sete docs em `docs/specs/0001-networking-core/Packets/{In,Out}/MapServer/` e a entrada em `INDEX.md` no mesmo commit; conferir os tamanhos (var, var, 3, 3, 7) em `HerculesPacketTable.g.cs` sem editá-lo; atualizar a linha de 0027 a 0029 em `docs/specs/RATHENA.md` (plan §7); remover os `Ignore` de T1.1. (FR-1, FR-2, FR-3, FR-6, FR-8)

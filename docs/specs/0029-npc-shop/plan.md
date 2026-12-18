@@ -1,6 +1,6 @@
 # PLAN-0029: Loja de NPC (comprar e vender)
 
-| Implements | [spec.md](spec.md) | Status | Approved | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implementing | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Base: conversa e trava de ação do [PLAN-0028](../0028-npc-dialog/plan.md); inventário, quantidade, tooltip e descrição do [PLAN-0026](../0026-inventory-window/plan.md); janelas, arrasto e `Esc` do [PLAN-0018](../0018-ui-windows/plan.md); divisão de donos em [ONDA-1.md](../ONDA-1.md) (normativo). Pacotes: [INDEX.md](../0001-networking-core/Packets/INDEX.md) (normativo, atualizado no mesmo commit do código). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
