@@ -3196,6 +3196,33 @@
             "Dependencies": []
         },
         {
+            "Source": "texture/유저인터페이스/btn_buy.bmp",
+            "SourceHash": "bbe515f3125fed9e52c397ce7473037d4bd2748aad501ae953d1ae52771b4938",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_buy.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_buy_a.bmp",
+            "SourceHash": "f32dc53a32d1da94847747e246bead3cb0fb62b843bacce0e1cd4e7d06e02be4",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_buy_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_buy_b.bmp",
+            "SourceHash": "d017e2f8af6bd89dab732c77339785f176c546054bb0fe6d892f069f104e43f2",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_buy_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
             "Source": "texture/유저인터페이스/btn_cancel.bmp",
             "SourceHash": "9f82eebe330637962a5460ef1e291477b3ec8ba5ecc03876939fa4ea7ad5997a",
             "Rules": 2,
@@ -3300,6 +3327,33 @@
             "Rules": 2,
             "Outputs": [
                 "Assets/Art/Imported/texture/유저인터페이스/btn_ok_b.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_sell.bmp",
+            "SourceHash": "1b2794031cf4bd5446e27624253207233d484d891014c9cd00382beff38634da",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_sell.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_sell_a.bmp",
+            "SourceHash": "c1c82cd53657bb3efc7f0f41820a8539d28d660641f1ef848b3df0e5f9547f95",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_sell_a.png"
+            ],
+            "Dependencies": []
+        },
+        {
+            "Source": "texture/유저인터페이스/btn_sell_b.bmp",
+            "SourceHash": "c10251b89a0dad095be9d823469b9850db5bae5aaeaf04b41467130e2eccb21f",
+            "Rules": 2,
+            "Outputs": [
+                "Assets/Art/Imported/texture/유저인터페이스/btn_sell_b.png"
             ],
             "Dependencies": []
         },
