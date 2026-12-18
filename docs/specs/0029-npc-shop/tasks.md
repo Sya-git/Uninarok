@@ -68,7 +68,7 @@
 - [x] **T4.2** [core] Implementar `ShopChoiceView` (plan §4.6): bloco `Shop.Choice` com `UiDragMover`, classe `ui-blocks-world`, três botões com `focusable = false`, peça nula vira rótulo simples; ligar ao `ShopChoice.uxml` por nome. (FR-1)
   *Done when:* o projeto compila e a escolha montada expõe os botões `shop-buy`, `shop-sell` e `shop-cancel` com foco desligado.
 
-- [ ] **T4.3** [quick] Implementar `PlayerPrefsShopPrefs` em `Scripts/World/UI/` com as chaves `Uninarok.Shop.Rows` (padrão 5) e `Uninarok.Shop.SellWholeStack` (padrão desligada), plan §4.4. (FR-5, FR-12)
+- [x] **T4.3** [quick] Implementar `PlayerPrefsShopPrefs` em `Scripts/World/UI/` com as chaves `Uninarok.Shop.Rows` (padrão 5) e `Uninarok.Shop.SellWholeStack` (padrão desligada), plan §4.4. (FR-5, FR-12)
   *Done when:* o projeto compila e as duas chaves e os padrões estão no arquivo.
 
 - [ ] **T4.4** [core] Implementar `ShopListView` (plan §4.4, §4.6): pool de linhas clonadas de `ShopRow.uxml`, com ícone (`ItemIconCache`), nome, quantidade na venda, preço (`ShopFormat.Price`), subtotal; rodapé `Total`/`Zeny` na janela de carrinho; toggle `sell-all` ligado a `SellWholeStack` e escondido na compra; `UiResizer` de 2 a 9 linhas que muda as quatro listas; refresh só quando `Version` muda. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-12)
