@@ -96,6 +96,14 @@ namespace Uninarok.World.UI
             Window.Content.Add(_body);
             Window.Content.AddToClassList("shop-content");
             ShopStripes.Apply(Window.Content);
+            // A moldura é dupla (cinza, branco, cinza), como nas peças do rodapé; a linha interna do corpo continua a do rodapé.
+            foreach (string side in new[] { "left", "right" })
+            {
+                var inner = new VisualElement { name = "shop-border-" + side, pickingMode = PickingMode.Ignore };
+                inner.AddToClassList("shop-border");
+                inner.AddToClassList("shop-border--" + side);
+                Window.Content.Add(inner);
+            }
             VisualElement footer = _body.Q(IsDeal ? "shop-deal-footer" : "shop-list-footer");
             if (footer == null) throw new InvalidOperationException($"{WindowTreeName}: sem o rodapé.");
             // O rodapé da loja vai para dentro do da UiSkin (listrado), por cima das peças de imagem.

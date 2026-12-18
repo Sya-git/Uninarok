@@ -17,6 +17,28 @@
     border-right-color: rgb(198, 198, 198);
 }
 
+/* Linha interna da moldura dupla (a externa é a borda do corpo): encosta na externa, com 1 px branco entre as duas, e fecha
+   com a linha interna das peças do rodapé. */
+.shop-border {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: rgb(255, 255, 255);
+}
+
+.shop-border--left {
+    left: 0;
+    border-right-width: 1px;
+    border-right-color: rgb(194, 194, 194);
+}
+
+.shop-border--right {
+    right: 0;
+    border-left-width: 1px;
+    border-left-color: rgb(194, 194, 194);
+}
+
 /* Escolha Comprar/Vender/Cancelar: caixa branca com título azul, mensagem e rodapé cinza com os botões à direita. */
 .shop-choice {
     position: absolute;
