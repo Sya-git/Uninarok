@@ -102,7 +102,8 @@
 
 ## Phase 6: Verificação (F6)
 
-- [ ] **T6.1** [quick] Rodar só os grupos de teste desta spec: EditMode `PacketDecodeTests.NpcShop`, `OutgoingTests.NpcShop`, `PacketSizeTests`, `ShopCartTests`, `ShopFormatTests`, `ShopWindowModelTests`, `ShopResultMessageTests`, `OwnNpcShopTests`, `ActionLockTests`, `UiDialogsTests`, `RoShopSkinImporterTests`; PlayMode `ShopViewPlayTests`, `ShopSellPlayTests`, `ShopAllocationPlayTests`. Conferir `Logs/Editor.log` sem warning novo. (FR-1 a FR-12)
+- [x] **T6.1** [quick] Rodar só os grupos de teste desta spec: EditMode `PacketDecodeTests.NpcShop`, `OutgoingTests.NpcShop`, `PacketSizeTests`, `ShopCartTests`, `ShopFormatTests`, `ShopWindowModelTests`, `ShopResultMessageTests`, `OwnNpcShopTests`, `ActionLockTests`, `UiDialogsTests`, `RoShopSkinImporterTests`; PlayMode `ShopViewPlayTests`, `ShopSellPlayTests`, `ShopAllocationPlayTests`. Conferir `Logs/Editor.log` sem warning novo. (FR-1 a FR-12)
+  - Evidência: EditMode ShopCartTests 13, OwnNpcShopTests 73, ShopFormatTests 5, ShopWindowModelTests 16, ShopResultMessageTests 12, UiDialogsTests 21, RoShopSkinImporterTests 4, PacketSizeTests 95, ActionLockTests 18, PacketDecodeTests 264, OutgoingTests 52, OwnNpcDialogTests 52 (dois testes da SPEC-0028 ajustados: a trava agora é da loja); PlayMode ShopViewPlayTests 14, ShopSellPlayTests 7, ShopAllocationPlayTests 1. Todos verdes.
   *Done when:* todos passam, nenhum `Ignore` de `pending` sobra nos testes desta spec, e o log não ganha warning novo.
 
 ---
