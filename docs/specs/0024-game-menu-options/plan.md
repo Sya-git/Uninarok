@@ -362,7 +362,7 @@ public sealed class KeyBindings
 | `StatusBinder`, `EquipmentBinder`, `InventoryBinder` (duas), `SkillWindowBinder`, `PartyBinder` (três), `BasicInfoBinder` (`BasicInfo`) | janelas |
 | `ChatBinder` | `EmoteList`, `Macros`, `RoomCreate`, `Macro(0..9)`, `ChatHeight`, `ChatHide`, `ChatPageUp`, `ChatPageDown` |
 | `OwnInput` | `Sit` (recebe `Keys`) |
-| `GameOptionsBinder` | `Options` (`Alt+O`, FR-18) |
+| `GameOptionsBinder` | `Options` (`Alt+O`, FR-18); a engrenagem da tela chama `RestartPromptView.TryEscape` (FR-2) |
 
 - **Tooltips e rótulos (FR-17):** `HotbarTooltip` e o rótulo de tecla do slot usam `Keys.Label(BarSlot(i))`, e as vistas redesenham quando `Keys.Version` muda. `BasicInfoBinder` guarda a ação de cada botão do menu da tela e refaz `SetShortcut` com `Keys.Label` no `Changed`. A ajuda de `/chat` e `/emotion` usa `Label(RoomCreate)` e `Label(EmoteList)`.
 - As ações `World/Menu` (`Esc`), `AttackModifier` (Ctrl), `TurnModifier` (Shift), `Walk`, `SkillCancel`, `Position`, `Dialog*` e `Enter` **não** são remapeáveis e ficam no `.inputactions`. As ações remapeadas saem do `.inputactions` na task de limpeza (depois do último consumidor).

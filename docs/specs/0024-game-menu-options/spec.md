@@ -34,7 +34,7 @@
 | ID | Pri | Requisito | Aceitação (observável) | Status |
 |---|---|---|---|---|
 | FR-1 | M | Cada `Esc` faz só uma coisa, nesta ordem: sai do campo de texto em uso; cancela a mira de skill; fecha a janela ou conversa da frente (SPEC-0018 FR-3); abre ou fecha o menu. | Com uma janela aberta, o primeiro `Esc` a fecha e o segundo abre o menu. | Implementado |
-| FR-2 | M | O menu usa os botões do cliente original: configurações de jogo, de vídeo, de áudio e de atalho, selecionar personagem, sair do jogo e continuar. Com ele aberto o mundo segue rodando. | Continuar e `Esc` fecham o menu. | Implementado |
+| FR-2 | M | O menu usa os botões do cliente original: configurações de jogo, de vídeo, de áudio e de atalho, selecionar personagem, sair do jogo e continuar. Com ele aberto o mundo segue rodando. A engrenagem do menu da tela abre este mesmo menu, como o `Esc`. | Continuar e `Esc` fecham o menu; a engrenagem o abre. | Implementado |
 | FR-3 | M | Selecionar personagem leva à seleção (SPEC-0023), sem novo login, sem nada da sessão do mapa. | Voltar, escolher outro personagem e entrar funciona. | Implementado |
 | FR-4 | M | Sair do jogo encerra a sessão no servidor e fecha o cliente. | O personagem some para os outros jogadores. | Implementado |
 | FR-5 | M | Quando o servidor recusa sair ou voltar (até 10 s após lutar), um aviso diz para esperar e o jogo continua. | Sair logo após apanhar mostra o aviso. | Implementado |
@@ -50,7 +50,7 @@
 | FR-15 | M | A janela de atalhos lista ação e tecla em três abas: barras de atalhos, interface (janelas e ações do personagem) e emotes. Só aparecem ações que o jogo tem. | As teclas mostradas são as que funcionam. | Implementado |
 | FR-16 | M | O jogador escolhe uma ação e pressiona a nova tecla ou combinação. `Esc` cancela. Teclas reservadas são recusadas. Tecla já usada pede confirmação e sai da outra ação. | Mudar o slot 1 para outra tecla faz ela usar a skill. | Implementado |
 | FR-17 | M | A tecla nova vale em todo o jogo, inclusive nos tooltips. | O tooltip do slot mostra a tecla nova. | Implementado |
-| FR-18 | S | `Alt+O` abre as configurações de jogo sem passar pelo menu. As janelas de opções seguem a SPEC-0018. | `Alt+O` abre e fecha a janela. | Implementado |
+| FR-18 | S | `Alt+O` abre as configurações de jogo sem passar pelo menu (a engrenagem da tela é o menu do `Esc`, não este atalho). As janelas de opções seguem a SPEC-0018. | `Alt+O` abre e fecha a janela. | Implementado |
 
 ## 5. Critérios de sucesso
 

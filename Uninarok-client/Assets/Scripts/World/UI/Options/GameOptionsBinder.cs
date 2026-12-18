@@ -79,10 +79,10 @@ namespace Uninarok.World.UI
 
         void Start()
         {
-            // FR-2: os botões Opções e Atalhos do menu da tela; o tooltip mostra a tecla da ação (Options) e acompanha o remapeamento.
+            // FR-2: a engrenagem (Opções) abre o mesmo menu do Esc; o botão Atalhos abre a janela de atalhos.
             if (BasicInfo != null)
             {
-                BasicInfo.RegisterKey(GameMenuButton.Options, () => Toggle(OptionsWindow.Game), KeyActions.Options);
+                BasicInfo.Register(GameMenuButton.Options, () => { if (Ui != null && Ui.Prompt != null) Ui.Prompt.TryEscape(); }, "Esc");
                 BasicInfo.Register(GameMenuButton.Shortcuts, () => Toggle(OptionsWindow.Keys), null);
             }
         }

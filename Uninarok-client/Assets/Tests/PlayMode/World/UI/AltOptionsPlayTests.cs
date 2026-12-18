@@ -130,24 +130,17 @@ namespace Uninarok.World.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator OptionsButton_AndTheShortcut_OpenTheSameWindow()
+        public IEnumerator OptionsGear_IsTheEscMenu_NotTheGameWindow()
         {
             yield return StartOptions();
 
             Button button = _root.HudLayer.Q<Button>("menu-options");
             Assert.IsNotNull(button);
-            StringAssert.Contains("(" + _keys.Label(KeyActions.Options) + ")", button.tooltip);
+            StringAssert.Contains("(Esc)", button.tooltip, "a engrenagem é o menu do Esc");
 
             Click(button);
             yield return InputFrames(1);
-            Assert.IsTrue(IsOpen(OptionsWindowGame.Id), "o botão abre");
-            UiWindow byButton = WindowOf(OptionsWindowGame.Id);
-
-            yield return AltTap(_keyboard.oKey);
-            Assert.IsFalse(byButton.IsOpen, "o atalho fecha a mesma janela");
-            yield return AltTap(_keyboard.oKey);
-            Assert.AreSame(byButton, WindowOf(OptionsWindowGame.Id), "só existe uma janela de jogo");
-            Assert.IsTrue(byButton.IsOpen);
+            Assert.IsFalse(IsOpen(OptionsWindowGame.Id), "a engrenagem não abre a janela de jogo direto");
         }
 
         [UnityTest]
