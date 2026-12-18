@@ -3,16 +3,16 @@
 | | |
 |---|---|
 | **Implements** | [plan.md](plan.md) → [spec.md](spec.md) |
-| **Status** | Implemented |
+| **Status** | Approved (emenda FR-13 aprovada pelo dono em 2026-12-18: fase 8 nova, a executar; fases 1 a 7 seguem implementadas) |
 
 **How to use this file**
 - Pré-requisitos já entregues, não recriar: tarefa base, 0021 (`OwnInput.NpcPressed`, cursor, `ItemDatabase`) e 0023 (`UiRoot.Keyboard`, `UiDialogs`).
-- Fases numeradas como as fases P1 a P6 do plano (§6).
+- Fases numeradas como as fases P1 a P6 do plano (§6). A fase 7 é a emenda de UXML (sem fase própria no plano); a fase 8 é o plano P7 (FR-13), com ids `T8.x`.
 - Tarefas `(owner)` dependem de GRF ou de servidor. Não bloqueiam as fases seguintes.
 - Fase 6 só roda com a `main` integrada (cena `Bootstrap`).
 - Pacote, texto, modelo e trava são test-first: a tarefa de testes entra com `[Ignore("pending Tn.m")]`, e a de implementação remove o `Ignore`.
 - Esta spec não muda `docs/devtools-commands.md` (sem comando nem tecla de dev).
-- Verificação manual no Hercules e build de release ficam em "Acceptance by the owner", não em tarefas.
+- Verificação manual no Hercules, no rAthena (FR-13) e build de release ficam em "Acceptance by the owner", não em tarefas.
 
 ---
 
@@ -156,6 +156,32 @@
 - [x] **T7.4** [core] Corrigir a rolagem da caixa de texto (emenda de FR-3, plano §4.5): texto que cabe na área começa no topo (o `ScrollToEnd` usava `highValue` negativo e empurrava o texto para o rodapé); o texto longo continua rolando até o fim. (FR-3)
   *Done when:* `NpcDialogViewTests` passa, com texto curto no topo e texto longo no fim.
 
+## Fase 8: NPC camuflado (FR-13, plano P7)
+
+- [ ] **T8.1** [quick] Escrever os casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, com `[Ignore("pending T8.2")]`: `UnitId`, `EffectState` (bit `0x4` ligado e desligado), `BodyState`, `HealthState` e `Karma` nos 15 bytes conforme plano §4.8; payload curto (14 bytes) gera `PacketFormatException`. (FR-13)
+  *Done when:* os casos existem, todos ignorados, e o projeto compila.
+
+- [ ] **T8.2** [core] Implementar o pacote `UNIT_STATE_CHANGE` (0x0229, 15 bytes) em `Scripts/Networking/Runtime/Packets/In/Map/UNIT_STATE_CHANGE.cs`, com `UNIT_STATE_CHANGE = 0x0229` em `PacketIds` na posição ordenada. No mesmo commit: `docs/specs/0001-networking-core/Packets/In/MapServer/UNIT_STATE_CHANGE.md` (doc novo), `CATALOG.md` e `INDEX.md`. Remover o `Ignore`. (FR-13)
+  *Done when:* o caso do pacote passa; o doc novo e as linhas de `CATALOG.md` e `INDEX.md` existem no mesmo commit.
+
+- [ ] **T8.3** [core] Escrever `WorldModelOptionsTests` (EditMode) e o caso de `TargetRulesTests` para NPC camuflado: entrada com bit `0x4` é `Cloaked` em NPC e não em jogador; `SetOptions` muda e sobe `Version`, valor repetido não sobe, id desconhecido não falha; `WorldSession` aplica na entrada (`OnNew`, `OnStand`, `OnMoveEntry`) e no `0x0229`, com bit ligado e desligado; NPC camuflado dá `TargetKind.None`. Cada caso com `[Ignore("pending T8.4")]`, `T8.5` ou `T8.7`, conforme o ponto. (FR-13)
+  *Done when:* os arquivos existem com esses casos, ignorados, e o projeto compila.
+
+- [ ] **T8.4** [core] Em `Scripts/World/Entity.cs`: campo `Options` (`int`, 0 = nenhuma), `OptionCloak = 0x4` e `Cloaked` (só `EntityKind.Npc`). Em `WorldModel`: `SetOptions(uint id, int options)`; id desconhecido grava `NetLog.Trace` e nada mais; valor igual não muda nada; senão grava e sobe `Version`; sem alocação. Remover os `Ignore` do modelo em `WorldModelOptionsTests`. (FR-13)
+  *Done when:* os casos de `Cloaked` e `SetOptions` de `WorldModelOptionsTests` passam.
+
+- [ ] **T8.5** [core] Em `Scripts/World/WorldSession.cs`: `SetOptions(p.UnitId, p.EffectState)` logo depois de `Upsert`/`UpsertWalking` em `OnStand`, `OnNew` e `OnMoveEntry`, sem mudar a assinatura do `Upsert`; `OnStateChange(in UNIT_STATE_CHANGE p)` chama `Model?.SetOptions(...)` e é registrado em `Subscribe()`. Remover os `Ignore` de `WorldSession` em `WorldModelOptionsTests`. (FR-13)
+  *Done when:* `WorldModelOptionsTests` passa por completo.
+
+- [ ] **T8.6** [core] Em `Scripts/World/View/EntityLookMapping.cs`: `IsHidden(in Entity e) => e.Cloaked || IsInvisible(e.Look)`. Em `WorldPresenter`: `bool[] _hidden` (redimensionado em `Resize`, zerado em `Release`); `Show` desenha só se não `IsHidden`; `Update`, dentro do `if (_versions[slot] != e.Version)`, chama `view.Clear()` quando `IsHidden` e `SetLook` quando volta a ser visível ou muda o look; sem alocação por quadro. Criar `WorldPresenterPlayTests` (PlayMode) com: NPC camuflado sem sprite nem sombra; some ao ligar o bit e reaparece ao desligar. (FR-13)
+  *Done when:* os casos do presenter em `WorldPresenterPlayTests` passam.
+
+- [ ] **T8.7** [core] Trocar `!e.IsItem && IsInvisible(e.Look)` por `!e.IsItem && IsHidden(e)` em `Scripts/World/View/Combat/UnitPicker.cs`, em `OwnInput.TargetKindOf` e em `Scripts/World/UI/TargetNamesView.cs`; `TargetRules` não muda. Acrescentar a `WorldPresenterPlayTests` o caso "picker não acha o NPC camuflado" e remover o `Ignore` do caso de `TargetRulesTests`. (FR-13)
+  *Done when:* o caso do picker passa e `TargetRulesTests` passa por completo.
+
+- [ ] **T8.8** [quick] Rodar só os testes da FR-13 (casos de `UNIT_STATE_CHANGE` em `PacketDecodeTests.World`, `WorldModelOptionsTests`, `TargetRulesTests` e `WorldPresenterPlayTests`) e conferir `Logs/Editor.log`. (FR-13)
+  *Done when:* todos passam, e não há warning novo em `Logs/Editor.log`.
+
 ---
 
 ## Acceptance by the owner (not tasks)
@@ -165,3 +191,4 @@
 - Num script com `progressbar`: a conversa continua depois do tempo (FR-12).
 - Comparar o visual com o cliente original (critério §5).
 - Conferir no jogo se o armazém da guild usa o mesmo `0x00F2`/`0x0193` (risco do plano §9).
+- No rAthena local, em `iz_int` (56,32): o Wounded Swordsman aparece uma vez só (sprite deitado `4_TOWER_01`); depois do clique o segundo NPC aparece e o primeiro some (FR-13). Guardar capturas antes e depois do clique, lado a lado, como evidência.

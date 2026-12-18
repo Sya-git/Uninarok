@@ -1,6 +1,6 @@
 # PLAN-0028: Conversa com NPCs
 
-| Implements | [spec.md](spec.md) | Status | Implemented | Audience | Architects, senior devs, AI |
+| Implements | [spec.md](spec.md) | Status | Implemented (emenda FR-13 aprovada pelo dono em 2026-12-18; código pendente) | Audience | Architects, senior devs, AI |
 |---|---|---|---|---|---|
 
 Fronteiras com os outros planos: [ONDA-1](../ONDA-1.md) (normativo). Pacotes: [INDEX](../0001-networking-core/Packets/INDEX.md). Caminhos relativos a `Uninarok-client/Assets/`, salvo indicação.
@@ -40,10 +40,11 @@ Fronteiras com os outros planos: [ONDA-1](../ONDA-1.md) (normativo). Pacotes: [I
 | H8 | NPC de loja (`0x00C4`) não prende o personagem no servidor; `0x00C5` só serve para abrir a loja | Na loja, o FR-11 é só não mostrar nada e não travar |
 | H9 | Abrir o armazém envia as listas (`invType` 2) e sempre o `0x00F2`; com ele aberto o servidor recusa andar, até um `0x0193` (`storage.cpp` 181-214, `clif.cpp` 4865, 14422, `packets.h` 367) | Todo `0x00F2` é respondido com `0x0193` (FR-11) |
 | H10 | `progressbar` para o script, envia `0x02F0` (cor, segundos) e espera o `0x02F1`; resposta antes do prazo encerra o script; `0x02F2` cancela a barra (`script.cpp` 24896, `clif.cpp` 11817) | O cliente responde só depois do tempo (FR-12) |
+| H11 | `cloakonnpc`/`cloakoffnpc` mudam `OPTION_CLOAK` (`0x4`, `status.hpp` 3028) e o servidor avisa com `0x0229` (`clif_changeoption`, `clif.cpp` 4380 no rAthena, 4310 e 4339 no Hercules): `<id>.L <body>.W <health>.W <option>.L <karma>.B`, 15 bytes em 20220406. Na entrada, o rAthena inverte o bit por jogador (`cloaked_npc`, `clif.cpp` 1120); `npc.cpp` 1059 manda o `0x0229` só ao jogador alvo. `0x0984` não é isso: é `ZC_EFST_SET_ENTER2` (ícone de status). O `0x028A` (`clif_changeoption2`) também leva opções, mas só de status em NPC/monstro, não de camuflagem | O cliente só lê o bit recebido (FR-13); `0x0984` e `0x028A` ficam fora |
 
 ## 2. Architecture
 
-Satisfies FR-1 a FR-12.
+Satisfies FR-1 a FR-13.
 
 ```mermaid
 flowchart LR
@@ -92,6 +93,11 @@ Nenhum assembly novo.
 | `Scripts/UI/RoColorText.cs` | novo | `Uninarok.UI` |
 | `Scripts/World/UI/Npc/NpcDialogBinder.cs`, `NpcTextBoxView.cs`, `NpcMenuView.cs`, `NpcInputView.cs`, `NpcIllustrationView.cs`, `NpcIllustrationCache.cs`, `NpcSkin.cs` | novos | `Uninarok.World.UI` (+ referência a `Uninarok.ClientData`) |
 | `UI/Npc/NpcDialog.uss`, `NpcTextBox.uxml`, `NpcIllustration.uxml`, `NpcMenu.uxml`, `NpcMenuRow.uxml`, `NpcInput.uxml` | novos (emenda T7.1 a T7.3: o `.uss` saiu de `Scripts/World/UI/Npc/`) | |
+| `Scripts/Networking/Runtime/Packets/In/Map/UNIT_STATE_CHANGE.cs` (FR-13) | novo | `Uninarok.Networking` |
+| `PacketIds.cs` | `UNIT_STATE_CHANGE = 0x0229` | idem |
+| `docs/specs/0001-networking-core/Packets/In/MapServer/UNIT_STATE_CHANGE.md`, `CATALOG.md`, `INDEX.md` (FR-13) | doc novo e linhas, no mesmo commit do código | |
+| `Scripts/World/Entity.cs`, `WorldModel.cs`, `WorldSession.cs` (FR-13) | alterados: `Entity.Options`, `Cloaked`, `SetOptions`; tratadores de entrada e do `0x0229` | `Uninarok.World` |
+| `Scripts/World/View/EntityLookMapping.cs`, `WorldPresenter.cs`, `Combat/UnitPicker.cs`, `OwnInput.cs`, `Scripts/World/UI/TargetNamesView.cs` (FR-13) | alterados: `IsHidden` no lugar de `IsInvisible` | `Uninarok.World.View`, `Uninarok.World.UI` |
 | `Scripts/World/UI/UiWorldBinder.cs` | `public UiEscapeStack Escape` (também usado pela 0022) | idem |
 | `Scripts/World/View/WorldInputActions.inputactions` | ações `DialogSpace`, `DialogUp`, `DialogDown` no mapa `World` | |
 | `Editor/RoImport/Editor/Ui/RoNpcSkinImporter.cs`, `RoNpcIllustrationImporter.cs` | novos | `Uninarok.RoImport.Editor` |
@@ -99,7 +105,7 @@ Nenhum assembly novo.
 | `Scenes/Bootstrap.unity` | `NpcDialogBinder` ligado (só na tarefa de ligação) | |
 | `docs/editor-tools.md` (raiz do repo) | dois menus novos | |
 
-Sem comando nem tecla de dev nesta spec: `docs/devtools-commands.md` não muda.
+Sem comando nem tecla de dev nesta spec (nem no FR-13): `docs/devtools-commands.md` não muda.
 
 ## 4. Component contracts
 
@@ -279,6 +285,64 @@ Satisfies FR-4, FR-5, FR-7.
 - `RoNpcIllustrationImporter` (menu `Uninarok/RO Import/NPC illustrations`): converte os `.bmp` e `.png` de `texture/유저인터페이스/illust/` (outros arquivos são ignorados) pelo `Context.Texture` (chave de cor), e registra no grupo Addressables `NpcIllustrations` com endereço `npc-illust/<nome em minúsculas, sem extensão>`. Nome nas duas extensões gera uma entrada só, a do `.bmp` (regra D19 da 0002). O `NpcIllustrationCache` tira `.bmp` ou `.png` do nome recebido e passa a minúsculas antes de montar o endereço (D16).
 - `NpcIllustrationCache`: carrega sob demanda pelo endereço e mantém **um** handle, liberado na troca de ilustração, em `WorldLeft` e no `OnDestroy`. Resposta atrasada de um nome que já não vale é liberada. Falha: um `LogWarning` por nome, sem imagem.
 
+### 4.8 NPC camuflado
+
+Satisfies FR-13. Fatos em H11. Desenho mínimo: um campo de opções no modelo, escrito pela entrada e pelo `0x0229`; a visão, o picker, o nome e o cursor passam a ler um único predicado.
+
+```mermaid
+flowchart LR
+    S[Servidor] -- 0x09FD/09FE/09FF EffectState --> W[WorldSession]
+    S -- 0x0229 --> W
+    W -- SetOptions --> M[WorldModel.Entity.Options]
+    M -- Cloaked --> H[EntityLookMapping.IsHidden]
+    H --> P[WorldPresenter: Clear / SetLook]
+    H --> K[TargetRules.KindOf = None]
+    K --> U[UnitPicker, TargetNamesView, OwnInput]
+```
+
+**Pacote** (`Uninarok.Networking`, doc normativo no mesmo commit):
+
+```csharp
+[InPacket(PacketIds.UNIT_STATE_CHANGE, Size)]          // 0x0229, 15 bytes
+public readonly struct UNIT_STATE_CHANGE
+{
+    public const int Size = 15;
+    public readonly uint UnitId;
+    public readonly ushort BodyState, HealthState;      // não usados
+    public readonly int EffectState;                    // opções (OPTION_*)
+    public readonly byte Karma;                         // não usado
+    public UNIT_STATE_CHANGE(ReadOnlySpan<byte> payload);
+}
+```
+
+Payload curto: `PacketFormatException` (padrão da 0001). `0x0119` (opção de 16 bits, `PACKETVER` < 7) não é enviado em 20220406.
+
+**Modelo** (`Uninarok.World`):
+
+```csharp
+// Entity
+public int Options;                                     // OPTION_*, do servidor; 0 = nenhuma
+public const int OptionCloak = 0x4;
+public readonly bool Cloaked => Kind == EntityKind.Npc && (Options & OptionCloak) != 0;  // só NPC (jogador: 0032)
+
+// WorldModel
+public void SetOptions(uint id, int options);           // id desconhecido: Trace e nada; sem mudança: nada; senão Options e Version++
+```
+
+`SetOptions` não aloca. `Upsert`/`UpsertWalking` mantêm a assinatura: o `WorldSession` chama `SetOptions(p.UnitId, p.EffectState)` logo depois, como já faz com `SetHp`; os dois ficam no mesmo tratador, então nenhum quadro desenha a unidade antes da opção. `OnStand`, `OnNew` e `OnMoveEntry` chamam; novo `OnStateChange(in UNIT_STATE_CHANGE p) => Model?.SetOptions(p.UnitId, p.EffectState)`, registrado no `Subscribe()`.
+
+**Visão** (`Uninarok.World.View`):
+
+```csharp
+public static bool IsHidden(in Entity e) => e.Cloaked || IsInvisible(e.Look);   // EntityLookMapping
+```
+
+- `WorldPresenter` ganha `bool[] _hidden` (redimensionado em `Resize`, zerado em `Release`). `Show` desenha só se `!IsHidden`; `Update`, dentro do `if (_versions[slot] != e.Version)`, refaz o look quando `IsHidden` ou o look mudou: oculto chama `view.Clear()` (sprite e sombra somem; é o caminho do `FAKE_NPC`), visível chama `SetLook`. Sem alocação por quadro: só a comparação por versão.
+- `UnitPicker`, `OwnInput.TargetKindOf` e `TargetNamesView` trocam `!e.IsItem && IsInvisible(e.Look)` por `!e.IsItem && IsHidden(e)`; `TargetRules.KindOf` devolve `None`, então a unidade não é alvo, não pega o cursor de conversa (`NpcPressed` só sai de `TargetKind.Npc`) e não tem nome. Nenhuma alteração em `TargetRules`.
+- Jogadores, monstros e o resto: `Cloaked` é falso, nada muda.
+
+Tratamento de erro: opção desconhecida é guardada e ignorada; unidade ainda não conhecida no `0x0229`: `NetLog.Trace`. Unity API só na main thread (os tratadores já rodam nela).
+
 ## 5. Threading and lifecycle
 
 - Tudo na thread principal; os tratadores já rodam nela.
@@ -299,6 +363,10 @@ Todos rodam sem servidor. Test-first: pacotes, texto, modelo e trava.
 | `ActionLockTests` (World): andar, atacar, pegar e skill recusados sem envio; `STOP_ATTACK` ao travar; destravar | FR-8 | não |
 | `NpcDialogViewTests` (World PlayMode): `Enter`/`Espaço`/`Esc`/setas, duplo clique, só dígitos, captura do teclado, posição lembrada, rich text com `<noparse>` | FR-3 a FR-6, FR-10 | não |
 | `RoNpcImporterTests` (RoImport): peças e uma ilustração | FR-4, FR-7 | **sim (GRF)** |
+| `PacketDecodeTests.World` (Networking, EditMode): `UNIT_STATE_CHANGE` (campos, payload curto); `EffectState` dos três de entrada, já coberto para o `0x09FF`, ampliar | FR-13 | não |
+| `WorldModelOptionsTests` (World, EditMode): entrada com bit 4 em NPC é `Cloaked`; mesmo bit em jogador não; `SetOptions` muda e sobe `Version`, repetido não sobe, id desconhecido não falha; `WorldSession` aplica na entrada e no `0x0229`, com bit ligado e desligado | FR-13 | não |
+| `TargetRulesTests` (World): NPC camuflado dá `TargetKind.None` | FR-13 | não |
+| `WorldPresenterPlayTests` (PlayMode): NPC camuflado não tem sprite nem sombra; some e reaparece ao mudar a opção; picker não o acha | FR-13 | não |
 | Manual, Hercules local, build de release: Kafra (menus, teleporte, armazém), NPC de número, NPC de área, vendedor, script com `progressbar`, comparação visual | critérios §5 | **sim (servidor)** |
 
 Ordem sugerida de tarefas (cada fase compila e passa sozinha):
@@ -310,6 +378,7 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 5. **P4:** importadores de skin e ilustrações.
 6. **P5:** vistas, binder, teclado.
 7. **P6:** cena `Bootstrap` (com a `main` integrada) e verificação manual.
+8. **P7 (FR-13, emenda):** pacote `UNIT_STATE_CHANGE` com docs (test-first); `Entity.Options`, `SetOptions` e ligação no `WorldSession` (test-first); `IsHidden` na visão, picker, nome e cursor; verificação manual no rAthena (`iz_int`, Wounded Swordsman).
 
 ## 7. Migration and compatibility
 
@@ -317,7 +386,8 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 - Até esta spec, o clique em NPC não fazia nada (a 0021 só levanta `NpcPressed`). Nada salvo muda de formato.
 - A 0022 consome `RoColorText`, `WireText.ReadString`/`WriteString`, `ActionLock`, `UiWorldBinder.Escape` e revê o teclado: o campo principal do chat deve ignorar `Enter`, `Espaço` e setas enquanto `NpcDialog.IsOpen` e não houver entrada aberta (FR-4). Com campo de 1:1 ou sala focado, é o `NpcDialogBinder` que não consome essas teclas (a 0022 acrescenta a condição).
 - A 0029 troca o tratamento do `0x00C4` e acrescenta o `0x00C5`. A 0030 remove a resposta automática ao `0x00F2`.
-- rAthena: sem diferença conhecida ([RATHENA](../RATHENA.md)); os pacotes novos não foram conferidos.
+- rAthena: sem diferença conhecida ([RATHENA](../RATHENA.md)) nos pacotes de diálogo, que não foram conferidos. A camuflagem (FR-13) é conferida nos dois servidores (H11).
+- FR-13 mexe em código já entregue, sem mudar assinatura pública: `WorldSession.OnStand/OnNew/OnMoveEntry` (uma chamada a mais cada), `Entity` (campo novo), `WorldModel`, `WorldPresenter.Show/Update/Release/Resize`, `UnitPicker.TryPick`, `OwnInput.TargetKindOf`, `TargetNamesView` (troca do predicado), `EntityLookMapping`. `IsInvisible` continua; `EquipmentBinder` e `SkillWindowBinder` o usam e não mudam.
 
 ## 8. Decisions
 
@@ -341,6 +411,8 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 | D16 | Endereço da ilustração sem extensão; `.bmp` vence o `.png` de mesmo nome | Extensão no endereço | Os scripts costumam mandar o nome sem extensão, e o `Context.Texture` já dá a mesma saída às duas (0002, D19) |
 | D17 | O armazém fecha com `0x0193` (2026-12-13, aprovado pelo responsável) | `0x00F7`, como o plano dizia | Em 20220406, Hercules (`packets.h` 367 e 641) e rAthena (`clif_packetdb.hpp` 503 e 1209) leem `0x00F7` como retirada de item, de 17 bytes |
 | D18 | Responder um pedido sem caixa encerra a conversa e solta a trava (2026-12-13, aprovado pelo responsável) | Manter a trava até o servidor mandar algo | Um script que termina sem `close` não envia mais nada, e o personagem ficaria preso sem nada na tela |
+| D19 | FR-13 (emenda 2026-12-18, spec revisada): `Entity.Options` escrito por `SetOptions` depois do `Upsert`; `Cloaked` só para `EntityKind.Npc`; predicado `IsHidden` reaproveita o caminho do look invisível (`Clear`) e o `KindOf` já existente | Parâmetro de opções em `Upsert`/`UpsertWalking`; esconder o `GameObject` no presenter; filtro por tipo de NPC ou nome do script; tratar o jogador também | Não quebra os chamadores e os testes do `Upsert`; sprite e sombra somem pelo mesmo caminho do `FAKE_NPC`, sem `SetActive` extra nem alocação; o FR-13 manda tratar por opção, não por NPC; jogador camuflado é da SPEC-0032 |
+
 
 ## 9. Risks
 
@@ -354,6 +426,8 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 | A 0023 não despachar `Submit` com campo focado | `Enter` não confirma a entrada | Conferir na P5; é requisito do contrato |
 | Nome de ilustração em coreano (CP949) decodificado como 1252 | Ilustração não aparece | Aviso no log; scripts do Hercules usam ASCII |
 | `<noparse>` se comportar diferente no TextCore | `<` do servidor interpretado | Teste PlayMode |
+| `0x0229` de unidade ainda desconhecida (chega antes da entrada) | A camuflagem se perde até a próxima entrada | O servidor manda a opção na entrada também (H11); só `Trace` |
+| `OPTION_HIDE` (`0x2`) e `OPTION_INVISIBLE` não são tratados (spec só pede o bit de camuflagem) | NPC escondido por `hideonnpc` e não tirado da visão aparece | Decisão do dono: o servidor manda `clearunit` nesses casos; reavaliar se aparecer |
 
 ## 10. Traceability
 
@@ -371,3 +445,4 @@ Ordem sugerida de tarefas (cada fase compila e passa sozinha):
 | FR-10 | 4.5 |
 | FR-11 | 1 (H8, H9), 3, 4.1, 4.2 (`0x00C4`, `0x00F2`), 6, 8 (D13) |
 | FR-12 | 1 (H10), 3, 4.1, 4.2 (`0x02F0`), 4.6, 5, 6, 8 (D14) |
+| FR-13 | 1 (H11), 3, 4.8, 6, 7, 8 (D19), 9 |
