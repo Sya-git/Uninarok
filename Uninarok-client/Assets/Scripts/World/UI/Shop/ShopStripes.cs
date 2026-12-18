@@ -3,8 +3,9 @@ using UnityEngine.UIElements;
 
 namespace Uninarok.World.UI
 {
-    // SPEC-0029 FR-2; PLAN-0029 4.6. O fundo listrado do corpo das janelas da loja, o mesmo padrão do rodapé da UiSkin
-    // (skill_botbar_mid: duas linhas 242 e duas 255, período de 4 px), repetido. A lista branca fica por cima. A textura é uma só.
+    // SPEC-0029 FR-2; PLAN-0029 4.6. O fundo listrado do corpo e do rodapé das janelas da loja, o mesmo padrão do rodapé da
+    // UiSkin (skill_botbar_mid: duas linhas 242 e duas 255, período de 4 px), repetido. A lista branca fica por cima do corpo.
+    // A textura é uma só.
     internal static class ShopStripes
     {
         static Texture2D _texture;

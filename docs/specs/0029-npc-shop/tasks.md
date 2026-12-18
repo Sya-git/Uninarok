@@ -86,6 +86,9 @@
 - [x] **T4.8** [core] Terceiro ajuste visual: scroll some, borda, alça, fundo do item e slots vazios (`evidence/detail-1..6.png`; plan §4.4, §4.6, D9): barra de rolagem inteira só com o que rolar (`Auto`), sem cor azul atrás das setas, do trilho e do polegar, alça cinza (`btn_resize`) no canto nas quatro janelas, cada uma com altura própria (carrinhos incluídos), fundo de slot do `UiSkin` em toda linha e slots vazios nos carrinhos até a altura da janela. (FR-2, FR-12)
   *Done when:* `ShopViewPlayTests`, `ShopSellPlayTests`, `ShopAllocationPlayTests`, `ShopFormatTests`, `ShopWindowModelTests` e `RoShopSkinImporterTests` passam e `evidence/ours-*.png` foi comparado com `ref-2..4` e `detail-1..6`.
 
+- [x] **T4.9** [core] Quarto ajuste visual: moldura simples no rodapé e no corpo (plan §4.6, §4.9): no cliente original a borda lateral é uma só linha cinza, contínua do corpo ao rodapé; o rodapé da loja deixa as peças `skill_botbar_*` (moldura dupla, escondidas só na loja) e ganha o listrado do corpo com moldura de 1 px, 29 px de altura e cantos de baixo chanfrados no `Shop.uss`; sai a linha interna do corpo (`.shop-border`). (FR-2)
+  *Done when:* `ShopViewPlayTests`, `ShopSellPlayTests` e `ShopAllocationPlayTests` passam e as laterais e os cantos de baixo das quatro janelas em `evidence/ours-buy.png` e `ours-sell.png` foram comparados com a referência (linha lateral única).
+
 ## Phase 5: ShopBinder, cena e alocação (F5)
 
 - [x] **T5.1** [core] Implementar `ShopBinder` (plan §4.8, `DefaultExecutionOrder(973)`): cria escolha e as quatro `UiWindow` (`shop.buy.list`, `shop.buy.deal`, `shop.sell.list`, `shop.sell.deal`) na primeira vez; assina `Shop.Changed` e abre/fecha por `Stage`; `UiWindowManager.Closed` de janela da loja chama `Shop.Cancel()` com guarda de reentrada; `Esc` com prioridade 9 na escolha, consumido só em `Choosing`; posições padrão em fração da tela; `LateUpdate` atualiza as listas abertas. (FR-1, FR-2, FR-9, FR-12)

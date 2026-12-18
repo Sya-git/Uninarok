@@ -16,8 +16,8 @@ namespace Uninarok.World.UI
     // Version muda (loja, carrinho, inventário, zeny, ícones) ou a altura; parada, só compara inteiros e não aloca. A altura
     // (2 a 9 linhas) é individual por janela de lista (D9): vem do ShopWindowModel pelo id, e a vista a relê no Refresh. Os
     // carrinhos também têm alça e altura própria (T4.8) e, com menos itens que linhas, mostram slots vazios (só o fundo do
-    // slot) até preencher a altura. O fundo listrado e o rodapé são os da UiSkin (rodapé) e a textura listrada do cliente
-    // (corpo); a lista branca fica por cima do corpo e é a que rola. Thread principal.
+    // slot) até preencher a altura. Corpo e rodapé têm o fundo listrado do cliente (ShopStripes) e a moldura simples do
+    // Shop.uss (T4.9); a lista branca fica por cima do corpo e é a que rola. Thread principal.
     internal sealed class ShopListView
     {
         public const string BuyListId = "shop.buy.list", BuyDealId = "shop.buy.deal",
@@ -96,17 +96,14 @@ namespace Uninarok.World.UI
             Window.Content.Add(_body);
             Window.Content.AddToClassList("shop-content");
             ShopStripes.Apply(Window.Content);
-            // A moldura é dupla (cinza, branco, cinza), como nas peças do rodapé; a linha interna do corpo continua a do rodapé.
-            foreach (string side in new[] { "left", "right" })
-            {
-                var inner = new VisualElement { name = "shop-border-" + side, pickingMode = PickingMode.Ignore };
-                inner.AddToClassList("shop-border");
-                inner.AddToClassList("shop-border--" + side);
-                Window.Content.Add(inner);
-            }
+            // T4.9: o rodapé da loja não usa as peças da UiSkin (skill_botbar_*, de moldura dupla): o Shop.uss as esconde e desenha
+            // a moldura simples do cliente original (uma linha cinza, cantos de baixo chanfrados) sobre o mesmo listrado do corpo.
+            // A altura vem do Shop.uss; a inline posta pelo UiSkin.ApplyStrip sai.
+            ShopStripes.Apply(Window.Footer);
+            Window.Footer.style.height = StyleKeyword.Null;
             VisualElement footer = _body.Q(IsDeal ? "shop-deal-footer" : "shop-list-footer");
             if (footer == null) throw new InvalidOperationException($"{WindowTreeName}: sem o rodapé.");
-            // O rodapé da loja vai para dentro do da UiSkin (listrado), por cima das peças de imagem.
+            // O rodapé da loja vai para dentro do rodapé da janela (listrado).
             footer.EnableInClassList("shop--buy", !IsSelling);
             Window.Footer.Add(footer);
 

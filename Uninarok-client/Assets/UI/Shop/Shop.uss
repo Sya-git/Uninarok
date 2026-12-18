@@ -8,7 +8,7 @@
 }
 
 /* Corpo: fundo listrado (ShopStripes, pelo código) com a lista branca por cima; sobra à esquerda uma faixa de 19 px e à
-   direita de 2 px, como no cliente original. As bordas laterais cinza são do próprio corpo (o rodapé traz as suas). */
+   direita de 2 px, como no cliente original. A borda lateral é uma só linha cinza, a mesma do rodapé logo abaixo (T4.9). */
 .shop-content {
     padding: 0 2px 0 19px;
     border-left-width: 1px;
@@ -17,26 +17,22 @@
     border-right-color: rgb(198, 198, 198);
 }
 
-/* Linha interna da moldura dupla (a externa é a borda do corpo): encosta na externa, com 1 px branco entre as duas, e fecha
-   com a linha interna das peças do rodapé. */
-.shop-border {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
+/* Rodapé (T4.9): no cliente original a moldura é simples, uma linha cinza em volta (separador em cima, laterais na linha do
+   corpo, base com os cantos chanfrados), sobre o listrado (ShopStripes, pelo código). As peças skill_botbar_* da UiSkin têm
+   moldura dupla e ficam escondidas só nas janelas da loja. */
+.shop-frame > .ui-window__footer > .ui-window__piece {
+    display: none;
+}
+
+.shop-frame > .ui-window__footer {
+    height: 29px;
     background-color: rgb(255, 255, 255);
-}
-
-.shop-border--left {
-    left: 0;
-    border-right-width: 1px;
-    border-right-color: rgb(194, 194, 194);
-}
-
-.shop-border--right {
-    right: 0;
-    border-left-width: 1px;
-    border-left-color: rgb(194, 194, 194);
+    border-width: 1px;
+    border-color: rgb(198, 198, 198);
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    /* Como no original, logo abaixo do separador vem uma só linha escura, e as duas últimas antes da base são claras. */
+    background-position-y: 1px;
 }
 
 /* Escolha Comprar/Vender/Cancelar: caixa branca com título azul, mensagem e rodapé cinza com os botões à direita. */
