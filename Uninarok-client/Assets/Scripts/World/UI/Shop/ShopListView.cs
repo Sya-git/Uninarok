@@ -32,6 +32,10 @@ namespace Uninarok.World.UI
             public int Source = -1;
             public uint ItemId;
             public ushort Index;
+            public bool Identified = true;
+            public bool Active;                           // linha com conteúdo (as escondidas não reagem a gestos)
+            public string Tip;                            // texto do tooltip, refeito só quando a linha é preenchida
+            public readonly ShopDragPayload Payload = new ShopDragPayload();
         }
 
         readonly ShopListRole _role;
@@ -44,6 +48,13 @@ namespace Uninarok.World.UI
         readonly Toggle _sellAll;
         readonly Label _total, _zeny;
         readonly List<Row> _rows = new List<Row>();
+        readonly UiRoot _root;
+        readonly ShopSide _side;
+
+        // O tooltip é o mesmo da barra de atalhos (HotbarTooltip); o binder o passa. Nulo: sem tooltip.
+        HotbarTooltip _tooltip;
+        Row _hovered;
+        Vector2 _pointer;
 
         WorldSession _shownSession;
         int _shownShop = -1, _shownCart = -1, _shownInventory = -1, _shownStatus = -1, _shownIcons = -1, _shownRows = -1;
@@ -58,7 +69,9 @@ namespace Uninarok.World.UI
             if (windowTree == null) throw new ArgumentNullException(nameof(windowTree));
             if (rowTree == null) throw new ArgumentNullException(nameof(rowTree));
 
+            _root = root;
             _role = role;
+            _side = IsDealRole(role) ? ShopSide.Cart : ShopSide.List;
             _model = model;
             _items = items;
             _icons = icons;
@@ -66,6 +79,8 @@ namespace Uninarok.World.UI
 
             Window = new UiWindow(IdOf(role), TitleOf(role), root.Skin);
             Window.ShowMinimize = false;
+            // FR-4: a janela inteira recebe o arrasto da outra lista.
+            Window.userData = new DropTarget(this);
             // O estilo das linhas e da moldura é aplicado na janela: o que vem do <Style> do UXML fica no contêiner clonado.
             if (style != null) Window.styleSheets.Add(style);
 
@@ -132,6 +147,29 @@ namespace Uninarok.World.UI
         /// <summary>O botão Cancelar do carrinho (só nas janelas de carrinho).</summary>
         public event Action CancelClicked;
 
+        /// <summary>
+        /// Duplo clique (alt = false) ou Alt + botão direito na lista do jogador (alt = true) numa linha: mover para a outra lista
+        /// (FR-4, FR-5). source é a posição na lista de origem. Quem decide a quantidade (PlanAdd/PlanRemove, opção de vender
+        /// tudo) é o binder; a vista só repassa o gesto.
+        /// </summary>
+        public event Action<int, bool> MoveRequested;
+        /// <summary>Uma linha da outra janela foi solta aqui (FR-4): o lado de origem e a posição nela.</summary>
+        public event Action<ShopSide, int> DropReceived;
+        /// <summary>Botão direito numa linha (sem Alt na venda): o id do item e o índice do inventário (venda; 0 na compra) (FR-11).</summary>
+        public event Action<uint, ushort> DescriptionRequested;
+
+        /// <summary>O tooltip compartilhado com a barra de atalhos (o binder o cria na camada acima das janelas).</summary>
+        internal void SetTooltip(HotbarTooltip tooltip)
+        {
+            _tooltip?.Hide();
+            _tooltip = tooltip;
+            _hovered = null;
+        }
+
+        internal ShopSide Side => _side;
+
+        static bool IsDealRole(ShopListRole role) => role == ShopListRole.BuyDeal || role == ShopListRole.SellDeal;
+
         internal bool IsDeal => _role == ShopListRole.BuyDeal || _role == ShopListRole.SellDeal;
         internal bool IsSelling => _role == ShopListRole.SellList || _role == ShopListRole.SellDeal;
         internal int ActiveRows => _active;
@@ -194,8 +232,15 @@ namespace Uninarok.World.UI
 
             // A janela do outro modo não tem o que mostrar.
             int count = shop.IsOpen && shop.Selling == IsSelling ? Fill(session, shop) : 0;
-            for (int i = count; i < _rows.Count; i++) _rows[i].Root.style.display = DisplayStyle.None;
+            for (int i = count; i < _rows.Count; i++)
+            {
+                Row hidden = _rows[i];
+                hidden.Root.style.display = DisplayStyle.None;
+                hidden.Active = false;
+                hidden.Source = -1;
+            }
             _active = count;
+            UpdateTooltip();
 
             if (IsDeal)
             {
@@ -215,7 +260,8 @@ namespace Uninarok.World.UI
                     {
                         ShopOffer offer = shop.Offers[i];
                         Row row = RowFor(shown++);
-                        Set(row, i, offer.ItemId, 0, FullName(offer.ItemId, true, 0), true, -1, offer.Price, offer.FinalPrice, -1);
+                        Set(row, i, offer.ItemId, 0, FullName(offer.ItemId, true, 0), true, offer.Stackable, -1, offer.Price,
+                            offer.FinalPrice, -1);
                     }
                     break;
 
@@ -229,7 +275,7 @@ namespace Uninarok.World.UI
                         if (available <= 0) continue;
                         Row row = RowFor(shown++);
                         Set(row, i, item.ItemId, offer.Index, FullName(item.ItemId, item.Identified, item.Refine), item.Identified,
-                            available, offer.Price, offer.FinalPrice, -1);
+                            item.Type != 4 && item.Type != 5, available, offer.Price, offer.FinalPrice, -1);
                     }
                     break;
 
@@ -248,8 +294,8 @@ namespace Uninarok.World.UI
                             name = FullName(item.ItemId, item.Identified, item.Refine);
                         }
                         else name = FullName(line.ItemId, true, 0);
-                        Set(row, i, line.ItemId, index, name, identified, line.Amount, line.ListPrice, line.FinalPrice,
-                            (long)line.FinalPrice * line.Amount);
+                        Set(row, i, line.ItemId, index, name, identified, line.Stackable, line.Amount, line.ListPrice,
+                            line.FinalPrice, (long)line.FinalPrice * line.Amount);
                     }
                     break;
             }
@@ -257,12 +303,16 @@ namespace Uninarok.World.UI
         }
 
         // qty < 0 esconde a quantidade; subtotal < 0 esconde o subtotal (lista da loja não tem nenhum dos dois na compra).
-        void Set(Row row, int source, uint itemId, ushort index, string name, bool identified, int qty, uint listPrice,
-            uint finalPrice, long subtotal)
+        void Set(Row row, int source, uint itemId, ushort index, string name, bool identified, bool stackable, int qty,
+            uint listPrice, uint finalPrice, long subtotal)
         {
             row.Source = source;
             row.ItemId = itemId;
             row.Index = index;
+            row.Identified = identified;
+            row.Active = true;
+            // FR-11: tooltip com o nome; empilhável com quantidade mostra "nome: quantidade". Só refeito quando a linha muda.
+            row.Tip = stackable && qty >= 0 ? name + ": " + qty : name;
             row.Root.style.display = DisplayStyle.Flex;
             row.Name.text = name;
             row.Price.text = ShopFormat.Price(listPrice, finalPrice);
@@ -300,10 +350,97 @@ namespace Uninarok.World.UI
                 };
                 // Nomes vêm dos dados do cliente: sem rich text.
                 row.Name.enableRichText = false;
+                WireGestures(row);
                 _list.Add(root);
                 _rows.Add(row);
             }
             return _rows[position];
+        }
+
+        // ---- gestos (FR-4, FR-5, FR-11): a vista só avisa; as regras de quantidade são do OwnNpcShop, via binder ----
+
+        // Uma vez por linha do pool: os callbacks e o arrasto nascem com ela.
+        void WireGestures(Row row)
+        {
+            row.Root.RegisterCallback<PointerEnterEvent>(evt => Hover(row, evt.position));
+            row.Root.RegisterCallback<PointerMoveEvent>(evt => Hover(row, evt.position));
+            row.Root.RegisterCallback<PointerLeaveEvent>(_ => Unhover(row));
+            row.Root.RegisterCallback<PointerDownEvent>(evt => OnRowPress(row, evt));
+            row.Root.RegisterCallback<ClickEvent>(evt => OnRowClick(row, evt));
+            // Soltar fora da interface não faz nada (droppedOutside nulo).
+            _root.Drag.MakeDraggable(row.Root, () => BeginDrag(row), null);
+        }
+
+        // Botão direito: com Alt na lista do jogador (venda) move a pilha inteira; sem Alt, abre a descrição.
+        void OnRowPress(Row row, PointerDownEvent evt)
+        {
+            if (evt.button != 1 || !row.Active) return;
+            if (evt.altKey && _role == ShopListRole.SellList) MoveRequested?.Invoke(row.Source, true);
+            else DescriptionRequested?.Invoke(row.ItemId, row.Index);
+        }
+
+        void OnRowClick(Row row, ClickEvent evt)
+        {
+            if (evt.button != 0 || evt.clickCount != 2 || !row.Active) return;
+            MoveRequested?.Invoke(row.Source, false);
+        }
+
+        (Sprite icon, object payload) BeginDrag(Row row)
+        {
+            if (!row.Active) return default;   // linha vazia: payload nulo, não arrasta
+            _hovered = null;
+            _tooltip?.Hide();
+            row.Payload.Origin = _side;
+            row.Payload.Index = row.Source;
+            Sprite icon = null;
+            _icons?.TryGet(row.ItemId, row.Identified, out icon);
+            return (icon, row.Payload);
+        }
+
+        // Solta nesta janela: só vale o payload do outro lado (lista ↔ carrinho).
+        bool AcceptsDrop(object payload) => payload is ShopDragPayload drag && drag.Origin != _side;
+
+        void ReceiveDrop(object payload)
+        {
+            if (payload is ShopDragPayload drag) DropReceived?.Invoke(drag.Origin, drag.Index);
+        }
+
+        sealed class DropTarget : IUiDropTarget
+        {
+            readonly ShopListView _view;
+            public DropTarget(ShopListView view) { _view = view; }
+            public bool Accepts(object payload) => _view.AcceptsDrop(payload);
+            public void Drop(object payload) => _view.ReceiveDrop(payload);
+        }
+
+        // ---- tooltip (FR-11) ----
+
+        void Hover(Row row, Vector2 panelPosition)
+        {
+            if (!row.Active) return;
+            _hovered = row;
+            _pointer = panelPosition;
+            _tooltip?.Show(row.Tip, _pointer);
+        }
+
+        void Unhover(Row row)
+        {
+            if (_hovered != row) return;
+            _hovered = null;
+            _tooltip?.Hide();
+        }
+
+        // A linha sob o ponteiro pode ter mudado de conteúdo ou sumido sem o ponteiro se mover.
+        void UpdateTooltip()
+        {
+            if (_hovered == null || _tooltip == null) return;
+            if (!_hovered.Active)
+            {
+                _hovered = null;
+                _tooltip.Hide();
+                return;
+            }
+            _tooltip.Show(_hovered.Tip, _pointer);
         }
 
         // A altura da lista é o número de linhas vezes a altura de uma linha; a barra de rolagem entra com mais itens.

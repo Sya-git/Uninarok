@@ -74,7 +74,7 @@
 - [x] **T4.4** [core] Implementar `ShopListView` (plan §4.4, §4.6): pool de linhas clonadas de `ShopRow.uxml`, com ícone (`ItemIconCache`), nome, quantidade na venda, preço (`ShopFormat.Price`), subtotal; rodapé `Total`/`Zeny` na janela de carrinho; toggle `sell-all` ligado a `SellWholeStack` e escondido na compra; `UiResizer` de 2 a 9 linhas que muda as quatro listas; refresh só quando `Version` muda. (FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-12)
   *Done when:* o projeto compila e a lista de compra monta linhas com nome e preço a partir de um modelo de teste; o teste de altura entra em T5.4.
 
-- [ ] **T4.5** [core] Implementar os gestos das linhas (plan §4.6, tabela de gestos): `ShopDragPayload` reaproveitado, `UiRoot.Drag.MakeDraggable` sem `droppedOutside`, janelas como `IUiDropTarget` que aceitam só o payload da outra lista, duplo clique, `Alt`+botão direito na venda, botão direito para a descrição, tooltip pelo `HotbarTooltip`. A vista só repassa o gesto ao binder. (FR-4, FR-5, FR-11)
+- [x] **T4.5** [core] Implementar os gestos das linhas (plan §4.6, tabela de gestos): `ShopDragPayload` reaproveitado, `UiRoot.Drag.MakeDraggable` sem `droppedOutside`, janelas como `IUiDropTarget` que aceitam só o payload da outra lista, duplo clique, `Alt`+botão direito na venda, botão direito para a descrição, tooltip pelo `HotbarTooltip`. A vista só repassa o gesto ao binder. (FR-4, FR-5, FR-11)
   *Done when:* o projeto compila e cada gesto da tabela do §4.6 está ligado a um evento da linha, sem regra de quantidade na vista.
 
 ## Phase 5: ShopBinder, cena e alocação (F5)
