@@ -191,6 +191,7 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0207` | [FRIEND_REQUEST](In/MapServer/FRIEND_REQUEST.md) | 34 | implemented | cold |
 | Servidor de mapa para cliente | `0x0209` | [FRIEND_REQUEST_RESULT](In/MapServer/FRIEND_REQUEST_RESULT.md) | 36 | implemented | cold |
 | Servidor de mapa para cliente | `0x020A` | [FRIEND_REMOVED](In/MapServer/FRIEND_REMOVED.md) | 10 | implemented | cold |
+| Servidor de mapa para cliente | `0x0229` | [UNIT_STATE_CHANGE](In/MapServer/UNIT_STATE_CHANGE.md) | 15 | implemented | warm |
 | Servidor de mapa para cliente | `0x0283` | [MAP_ENTRY_ACCEPTANCE](In/MapServer/MAP_ENTRY_ACCEPTANCE.md) | 6 | verified | cold |
 | Servidor de mapa para cliente | `0x0291` | [TABLE_MESSAGE](In/MapServer/TABLE_MESSAGE.md) | 4 | implemented | cold |
 | Servidor de mapa para cliente | `0x02C1` | [COLOR_MESSAGE](In/MapServer/COLOR_MESSAGE.md) | variável | implemented | warm |
@@ -249,4 +250,4 @@ Uma linha por pacote documentado (SPEC-0001, PACKETVER 20220406). Gerado a parti
 | Servidor de mapa para cliente | `0x0B41` | [ITEM_PICKUP_ACK](In/MapServer/ITEM_PICKUP_ACK.md) | 70 | implemented | warm |
 | Servidor de mapa para cliente | `0x0B77` | [NPC_BUY_LIST](In/MapServer/NPC_BUY_LIST.md) | variável | implemented | cold |
 
-206 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).
+207 pacotes documentados. Os dados compartilhados por vários pacotes estão documentados em `docs/data/` (`AccountSex`, `CharInfo`, `UninarokPosition`, `UninarokMoveData`, `HotkeyEntry`, `ItemCards`).

@@ -47,7 +47,7 @@
 | `0x01D3` | ZC_SOUND | 35 | tamanho verificado | name[NAME_LENGTH], act, term, AID |  |
 | `0x01DE` | ZC_NOTIFY_SKILL | 33 | tamanho verificado | SKID, AID, targetID, startTime, attackMT, attackedMT, damage, level, count, action | [SKILL_DAMAGE](In/MapServer/SKILL_DAMAGE.md) |
 | `0x01E1` | ZC_SPIRITS2 | 8 | tamanho verificado | AID, num |  |
-| `0x0229` | ZC_STATE_CHANGE | 15 | tamanho verificado | packetType, AID, bodyState, healthState, effectState, isPKModeON |  |
+| `0x0229` | ZC_STATE_CHANGE | 15 | tamanho verificado | packetType, AID, bodyState, healthState, effectState, isPKModeON | [UNIT_STATE_CHANGE](In/MapServer/UNIT_STATE_CHANGE.md) |
 | `0x025A` | ZC_MAKINGITEM_LIST | -1 | variável (layout sem tamanho automático) | packetType, packetLength, makeItem, ... |  |
 | `0x02C5` | ZC_PARTY_JOIN_REQ_ACK | 30 | tamanho verificado | characterName[NAME_LENGTH], result | [PARTY_INVITE_ACK](In/MapServer/PARTY_INVITE_ACK.md) |
 | `0x02C6` | ZC_PARTY_JOIN_REQ | 30 | tamanho verificado | GRID, groupName[NAME_LENGTH] | [PARTY_INVITE](In/MapServer/PARTY_INVITE.md) |

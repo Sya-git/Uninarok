@@ -438,7 +438,7 @@ namespace Uninarok.Networking.Tests
         // ---- opções da unidade (T8.1, FR-13) ----
 
         // Payload de 13 bytes sem o id: UnitId, BodyState, HealthState, EffectState e Karma (plano 4.8).
-        [Test, Ignore("pending T8.2")]
+        [Test]
         public void UNIT_STATE_CHANGE_DecodesTheUnitId_AndTheHealthAndBodyStates()
         {
             var p = new UNIT_STATE_CHANGE(Hex("ECB58E06" + "0201" + "0403" + "00000000" + "05"));
@@ -447,28 +447,28 @@ namespace Uninarok.Networking.Tests
             Assert.AreEqual(0x0304, (int)p.HealthState);
         }
 
-        [Test, Ignore("pending T8.2")]
+        [Test]
         public void UNIT_STATE_CHANGE_EffectState_CloakBitOn()
         {
             var p = new UNIT_STATE_CHANGE(Hex("ECB58E06" + "0000" + "0000" + "04000000" + "00"));
             Assert.AreEqual(0x4, p.EffectState & 0x4);
         }
 
-        [Test, Ignore("pending T8.2")]
+        [Test]
         public void UNIT_STATE_CHANGE_EffectState_CloakBitOff()
         {
             var p = new UNIT_STATE_CHANGE(Hex("ECB58E06" + "0000" + "0000" + "00000000" + "00"));
             Assert.AreEqual(0, p.EffectState & 0x4);
         }
 
-        [Test, Ignore("pending T8.2")]
+        [Test]
         public void UNIT_STATE_CHANGE_ReadsTheKarmaByte()
         {
             var p = new UNIT_STATE_CHANGE(Hex("ECB58E06" + "0000" + "0000" + "00000000" + "05"));
             Assert.AreEqual(5, (int)p.Karma);
         }
 
-        [Test, Ignore("pending T8.2")]
+        [Test]
         public void UNIT_STATE_CHANGE_ShortPayload_Throws()
         {
             Assert.Throws<PacketFormatException>(() => new UNIT_STATE_CHANGE(new byte[12]));
